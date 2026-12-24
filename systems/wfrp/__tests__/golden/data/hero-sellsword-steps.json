@@ -1,0 +1,459 @@
+{
+ "drafted": {
+  "alignment": null,
+  "archetype": null,
+  "background": null,
+  "campaignId": "camp",
+  "characteristics": {
+   "advances": {
+    "ag": 0,
+    "bs": 0,
+    "dex": 0,
+    "fel": 0,
+    "i": 0,
+    "int": 0,
+    "s": 0,
+    "t": 0,
+    "wp": 0,
+    "ws": 0
+   },
+   "base": {
+    "ag": 21,
+    "bs": 35,
+    "dex": 40,
+    "fel": 17,
+    "i": 22,
+    "int": 29,
+    "s": 34,
+    "t": 43,
+    "wp": 48,
+    "ws": 49
+   },
+   "career": {
+    "careerId": "Sellsword",
+    "ticks": [
+     "trapping:whetstone"
+    ],
+    "tier": 1
+   },
+   "extraWounds": 0,
+   "fate": 2,
+   "fortune": 2,
+   "ledger": [],
+   "move": 3,
+   "skillAdvances": {
+    "cool": 5,
+    "dodge": 10,
+    "drink": 5,
+    "endurance": 5,
+    "language:old-script": 30,
+    "language:stone-tongue": 30,
+    "melee:basic": 5,
+    "melee:two-handed": 15,
+    "ranged:crossbow": 15,
+    "trade:smelting": 5
+   },
+   "spentArchived": 0,
+   "talents": {
+    "Blade Practice": 1,
+    "Dogged Pursuit": 1,
+    "Grim Resolve": 1,
+    "Night Owl": 1,
+    "Pack Mule": 1,
+    "Spell Ward": 1
+   }
+  },
+  "class": "",
+  "constitution": 10,
+  "controlledBy": "player-1",
+  "experience": 0,
+  "goals": [],
+  "id": "hero-2",
+  "initiative": 10,
+  "inventory": {
+   "attuned": [],
+   "backpack": [],
+   "characterId": "hero-2",
+   "copper": 74,
+   "equipped": {},
+   "gold": 0,
+   "items": [
+    {
+     "name": "Clothing",
+     "quantity": 1
+    },
+    {
+     "name": "Dagger",
+     "quantity": 1
+    },
+    {
+     "name": "Pouch",
+     "quantity": 1
+    },
+    {
+     "name": "Hand Weapon",
+     "quantity": 1
+    },
+    {
+     "name": "Short blade",
+     "quantity": 1
+    },
+    {
+     "name": "Crossbow and bolts",
+     "quantity": 1
+    },
+    {
+     "name": "Leather jerkin",
+     "quantity": 1
+    },
+    {
+     "name": "Whetstone",
+     "quantity": 1
+    }
+   ],
+   "silver": 0,
+   "stash": []
+  },
+  "knownSpells": [],
+  "level": 1,
+  "name": "Sellsword",
+  "race": "Delver",
+  "resources": {},
+  "sheetEffects": [],
+  "status": "pending",
+  "type": "player"
+ },
+ "steps": [
+  {
+   "name": "career.trapping",
+   "result": {
+    "characteristics": {
+     "advances": {
+      "ag": 0,
+      "bs": 0,
+      "dex": 0,
+      "fel": 0,
+      "i": 0,
+      "int": 0,
+      "s": 0,
+      "t": 0,
+      "wp": 0,
+      "ws": 0
+     },
+     "base": {
+      "ag": 21,
+      "bs": 35,
+      "dex": 40,
+      "fel": 17,
+      "i": 22,
+      "int": 29,
+      "s": 34,
+      "t": 43,
+      "wp": 48,
+      "ws": 49
+     },
+     "career": {
+      "careerId": "Sellsword",
+      "ticks": [
+       "trapping:whetstone",
+       "trapping:dice cup"
+      ],
+      "tier": 1
+     },
+     "extraWounds": 0,
+     "fate": 2,
+     "fortune": 2,
+     "ledger": [],
+     "move": 3,
+     "skillAdvances": {
+      "cool": 5,
+      "dodge": 10,
+      "drink": 5,
+      "endurance": 5,
+      "language:old-script": 30,
+      "language:stone-tongue": 30,
+      "melee:basic": 5,
+      "melee:two-handed": 15,
+      "ranged:crossbow": 15,
+      "trade:smelting": 5
+     },
+     "spentArchived": 0,
+     "talents": {
+      "Blade Practice": 1,
+      "Dogged Pursuit": 1,
+      "Grim Resolve": 1,
+      "Night Owl": 1,
+      "Pack Mule": 1,
+      "Spell Ward": 1
+     }
+    }
+   }
+  },
+  {
+   "name": "career.trapping",
+   "result": {
+    "refused": "wfrpErrors.careerNotFound",
+    "status": 409
+   }
+  },
+  {
+   "name": "advance",
+   "result": {
+    "available": 1375,
+    "characteristics": {
+     "advances": {
+      "ag": 0,
+      "bs": 0,
+      "dex": 0,
+      "fel": 0,
+      "i": 0,
+      "int": 0,
+      "s": 0,
+      "t": 0,
+      "wp": 0,
+      "ws": 5
+     },
+     "base": {
+      "ag": 21,
+      "bs": 35,
+      "dex": 40,
+      "fel": 17,
+      "i": 22,
+      "int": 29,
+      "s": 34,
+      "t": 43,
+      "wp": 48,
+      "ws": 49
+     },
+     "career": {
+      "careerId": "Sellsword",
+      "ticks": [
+       "trapping:whetstone",
+       "trapping:dice cup",
+       "characteristic:ws"
+      ],
+      "tier": 1
+     },
+     "extraWounds": 0,
+     "fate": 2,
+     "fortune": 2,
+     "ledger": [
+      {
+       "at": "<time>",
+       "cost": 125,
+       "from": 0,
+       "id": "<uuid>",
+       "key": "ws",
+       "kind": "characteristic",
+       "tick": "characteristic:ws",
+       "to": 5
+      }
+     ],
+     "move": 3,
+     "skillAdvances": {
+      "cool": 5,
+      "dodge": 10,
+      "drink": 5,
+      "endurance": 5,
+      "language:old-script": 30,
+      "language:stone-tongue": 30,
+      "melee:basic": 5,
+      "melee:two-handed": 15,
+      "ranged:crossbow": 15,
+      "trade:smelting": 5
+     },
+     "spentArchived": 0,
+     "talents": {
+      "Blade Practice": 1,
+      "Dogged Pursuit": 1,
+      "Grim Resolve": 1,
+      "Night Owl": 1,
+      "Pack Mule": 1,
+      "Spell Ward": 1
+     }
+    },
+    "entry": {
+     "at": "<time>",
+     "cost": 125,
+     "from": 0,
+     "id": "<uuid>",
+     "key": "ws",
+     "kind": "characteristic",
+     "tick": "characteristic:ws",
+     "to": 5
+    },
+    "experience": 1500
+   }
+  },
+  {
+   "name": "advance",
+   "result": {
+    "available": 1275,
+    "characteristics": {
+     "advances": {
+      "ag": 0,
+      "bs": 0,
+      "dex": 0,
+      "fel": 0,
+      "i": 0,
+      "int": 0,
+      "s": 0,
+      "t": 0,
+      "wp": 0,
+      "ws": 5
+     },
+     "base": {
+      "ag": 21,
+      "bs": 35,
+      "dex": 40,
+      "fel": 17,
+      "i": 22,
+      "int": 29,
+      "s": 34,
+      "t": 43,
+      "wp": 48,
+      "ws": 49
+     },
+     "career": {
+      "careerId": "Sellsword",
+      "ticks": [
+       "trapping:whetstone",
+       "trapping:dice cup",
+       "characteristic:ws",
+       "talent:Formation Drill"
+      ],
+      "tier": 1
+     },
+     "extraWounds": 0,
+     "fate": 2,
+     "fortune": 2,
+     "ledger": [
+      {
+       "at": "<time>",
+       "cost": 125,
+       "from": 0,
+       "id": "<uuid>",
+       "key": "ws",
+       "kind": "characteristic",
+       "tick": "characteristic:ws",
+       "to": 5
+      },
+      {
+       "at": "<time>",
+       "cost": 100,
+       "from": 0,
+       "id": "<uuid>",
+       "key": "Formation Drill",
+       "kind": "talent",
+       "tick": "talent:Formation Drill",
+       "to": 1
+      }
+     ],
+     "move": 3,
+     "skillAdvances": {
+      "cool": 5,
+      "dodge": 10,
+      "drink": 5,
+      "endurance": 5,
+      "language:old-script": 30,
+      "language:stone-tongue": 30,
+      "melee:basic": 5,
+      "melee:two-handed": 15,
+      "ranged:crossbow": 15,
+      "trade:smelting": 5
+     },
+     "spentArchived": 0,
+     "talents": {
+      "Blade Practice": 1,
+      "Dogged Pursuit": 1,
+      "Formation Drill": 1,
+      "Grim Resolve": 1,
+      "Night Owl": 1,
+      "Pack Mule": 1,
+      "Spell Ward": 1
+     }
+    },
+    "entry": {
+     "at": "<time>",
+     "cost": 100,
+     "from": 0,
+     "id": "<uuid>",
+     "key": "Formation Drill",
+     "kind": "talent",
+     "tick": "talent:Formation Drill",
+     "to": 1
+    },
+    "experience": 1500
+   }
+  },
+  {
+   "name": "advance",
+   "result": {
+    "refused": "wfrpErrors.advanceOutOfCareer",
+    "status": 409
+   }
+  },
+  {
+   "name": "corruption.grant",
+   "result": {
+    "corruption": {
+     "last": {
+      "after": {
+       "points": 2
+      },
+      "at": "<time>",
+      "before": {
+       "points": 0
+      },
+      "id": "<uuid>",
+      "reason": "whispers",
+      "summary": {
+       "points": 2,
+       "threshold": 8,
+       "total": 2
+      }
+     },
+     "mutations": [],
+     "points": 2
+    },
+    "grantId": "<uuid>",
+    "summary": {
+     "points": 2,
+     "threshold": 8,
+     "total": 2
+    }
+   }
+  },
+  {
+   "name": "downtime.set",
+   "result": {
+    "downtime": {
+     "ailments": [
+      {
+       "daysLeft": 12,
+       "id": "<uuid>",
+       "kind": "injury",
+       "label": "Broken arm"
+      },
+      {
+       "daysLeft": 4,
+       "id": "<uuid>",
+       "kind": "festering",
+       "label": "Festering"
+      }
+     ],
+     "endeavour": {
+      "kind": "rest",
+      "params": {}
+     },
+     "endeavours": [
+      {
+       "kind": "rest",
+       "params": {}
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

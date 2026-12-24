@@ -1,0 +1,160 @@
+[
+ {
+  "changed": {
+   "friend": {},
+   "mage": {
+    "actionFlags.hasUsedAction": true,
+    "battleData.system.data.channelledNow": true,
+    "battleData.system.data.channelledSl": 9
+   }
+  },
+  "en": [
+   "mage channels with a double: +5 SL, banked 9"
+  ],
+  "step": "channel mage {\"roll\":11}",
+  "uk": [
+   "mage каналізує з дублем: +5 РУ, у пулі 9"
+  ]
+ },
+ {
+  "changed": {
+   "friend": {
+    "battleData.turnStartPosition": {
+     "x": 1,
+     "y": 0
+    }
+   },
+   "mage": {}
+  },
+  "en": [],
+  "step": "the turn ends",
+  "uk": []
+ },
+ {
+  "changed": {
+   "friend": {},
+   "mage": {
+    "actionFlags.hasUsedAction": false,
+    "battleData.system.data.channelledNow": null,
+    "battleData.turnStartPosition": {
+     "x": 0,
+     "y": 0
+    }
+   }
+  },
+  "en": [],
+  "step": "the turn ends",
+  "uk": []
+ },
+ {
+  "changed": {
+   "friend": {},
+   "mage": {
+    "actionFlags.hasUsedAction": true,
+    "battleData.system.data.channelledSl": null,
+    "battleData.system.data.lastCast": {
+     "at": {
+      "x": 1,
+      "y": 0
+     },
+     "sl": 16,
+     "spell": "Mending Gleam",
+     "targets": [
+      {
+       "x": 1,
+       "y": 0
+      }
+     ]
+    },
+    "battleData.system.data.lastHand": "cast"
+   }
+  },
+  "en": [
+   "mage casts Mending Gleam | mage casts Mending Gleam: 3 / 75, SL 16 (CN 8) — success | mage makes a resist test: 63 vs 70, SL -2 (failed)"
+  ],
+  "step": "cast mage {\"spellId\":\"Mending Gleam\",\"targetIds\":[\"friend\"],\"castRoll\":3}",
+  "uk": [
+   "mage застосовує Mending Gleam | mage читає «Mending Gleam»: 3 / 75, РУ 16 (СН 8) — успіх | mage робить тест опору: 63 проти 70, SL -2 (провал)"
+  ]
+ },
+ {
+  "changed": {
+   "friend": {},
+   "mage": {
+    "battleData.system.data.lastHand": null
+   }
+  },
+  "en": [],
+  "step": "the turn ends",
+  "uk": []
+ },
+ {
+  "changed": {
+   "friend": {},
+   "mage": {
+    "actionFlags.hasUsedAction": false,
+    "battleData.system.data.lastCast": null
+   }
+  },
+  "en": [],
+  "step": "the turn ends",
+  "uk": []
+ },
+ {
+  "changed": {
+   "friend": {
+    "battleData.system.data.pending": {
+     "corruption": 2
+    }
+   },
+   "mage": {
+    "actionFlags.hasUsedAction": true,
+    "battleData.system.data.lastCast": {
+     "at": {
+      "x": 1,
+      "y": 0
+     },
+     "sl": 7,
+     "spell": "Tainted Gleam",
+     "targets": [
+      {
+       "x": 1,
+       "y": 0
+      }
+     ]
+    },
+    "battleData.system.data.lastHand": "cast"
+   }
+  },
+  "en": [
+   "mage casts Tainted Gleam | mage casts Tainted Gleam: 3 / 75, SL 7 (CN 0) — success | friend: corruption 2 to settle after the battle"
+  ],
+  "step": "cast mage {\"spellId\":\"Tainted Gleam\",\"targetIds\":[\"friend\"],\"castRoll\":3}",
+  "uk": [
+   "mage застосовує Tainted Gleam | mage читає «Tainted Gleam»: 3 / 75, РУ 7 (СН 0) — успіх | friend: порча 2 — зарахувати після бою"
+  ]
+ },
+ {
+  "changed": {
+   "friend": {},
+   "mage": {
+    "battleData.system.data.lastHand": null
+   }
+  },
+  "en": [],
+  "step": "the turn ends",
+  "uk": []
+ },
+ {
+  "changed": {
+   "friend": {},
+   "mage": {
+    "actionFlags.hasUsedAction": false,
+    "battleData.system.data.lastCast": null
+   }
+  },
+  "en": [],
+  "step": "the turn ends",
+  "uk": []
+ }
+]

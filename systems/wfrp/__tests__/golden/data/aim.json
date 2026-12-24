@@ -1,0 +1,242 @@
+{
+ "aimed": [
+  {
+   "changed": {
+    "archer": {
+     "actionFlags.hasUsedAction": true,
+     "battleData.system.data.aim": {
+      "targetId": "brute"
+     }
+    },
+    "brute": {},
+    "raider": {}
+   },
+   "en": [
+    "archer takes aim at Scarred Brute #1: +1 SL on the next shot"
+   ],
+   "step": "aim archer {\"targetId\":\"brute\"}",
+   "uk": [
+    "archer цілиться в Scarred Brute #1: +1 SL до наступного пострілу"
+   ]
+  },
+  {
+   "changed": {
+    "archer": {},
+    "brute": {
+     "battleData.turnStartPosition": {
+      "x": 6,
+      "y": 0
+     }
+    },
+    "raider": {}
+   },
+   "en": [],
+   "step": "the turn ends",
+   "uk": []
+  },
+  {
+   "changed": {
+    "archer": {},
+    "brute": {},
+    "raider": {
+     "battleData.turnStartPosition": {
+      "x": 8,
+      "y": 0
+     }
+    }
+   },
+   "en": [],
+   "step": "the turn ends",
+   "uk": []
+  },
+  {
+   "changed": {
+    "archer": {
+     "actionFlags.hasUsedAction": false,
+     "battleData.turnStartPosition": {
+      "x": 0,
+      "y": 0
+     }
+    },
+    "brute": {},
+    "raider": {}
+   },
+   "en": [],
+   "step": "the turn ends",
+   "uk": []
+  },
+  {
+   "changed": {
+    "archer": {
+     "actionFlags.hasUsedAction": true,
+     "battleData.system.data.aim": null,
+     "battleData.system.data.lastHand": "main"
+    },
+    "brute": {
+     "combatStats.currentHp": 13
+    },
+    "raider": {}
+   },
+   "en": [
+    "archer → Scarred Brute #1: 6 damage | 🎲 Test: 32 vs 55 (SL 3) | Aimed: +1 SL"
+   ],
+   "step": "attack archer {\"targetId\":\"brute\",\"attackId\":\"longbow\",\"d20Roll\":32}",
+   "uk": [
+    "archer → Scarred Brute #1: 6 шкоди | 🎲 Тест: 32 проти 55 (РУ 3) | Прицілювання: +1 SL"
+   ]
+  }
+ ],
+ "aimedElsewhere": [
+  {
+   "changed": {
+    "archer": {
+     "actionFlags.hasUsedAction": true,
+     "battleData.system.data.aim": {
+      "targetId": "raider"
+     }
+    },
+    "brute": {},
+    "raider": {}
+   },
+   "en": [
+    "archer takes aim at Scrap Raider #1: +1 SL on the next shot"
+   ],
+   "step": "aim archer {\"targetId\":\"raider\"}",
+   "uk": [
+    "archer цілиться в Scrap Raider #1: +1 SL до наступного пострілу"
+   ]
+  },
+  {
+   "changed": {
+    "archer": {},
+    "brute": {
+     "battleData.turnStartPosition": {
+      "x": 6,
+      "y": 0
+     }
+    },
+    "raider": {}
+   },
+   "en": [],
+   "step": "the turn ends",
+   "uk": []
+  },
+  {
+   "changed": {
+    "archer": {},
+    "brute": {},
+    "raider": {
+     "battleData.turnStartPosition": {
+      "x": 8,
+      "y": 0
+     }
+    }
+   },
+   "en": [],
+   "step": "the turn ends",
+   "uk": []
+  },
+  {
+   "changed": {
+    "archer": {
+     "actionFlags.hasUsedAction": false,
+     "battleData.turnStartPosition": {
+      "x": 0,
+      "y": 0
+     }
+    },
+    "brute": {},
+    "raider": {}
+   },
+   "en": [],
+   "step": "the turn ends",
+   "uk": []
+  },
+  {
+   "changed": {
+    "archer": {
+     "actionFlags.hasUsedAction": true,
+     "battleData.system.data.aim": null,
+     "battleData.system.data.lastHand": "main"
+    },
+    "brute": {
+     "combatStats.currentHp": 14
+    },
+    "raider": {}
+   },
+   "en": [
+    "archer → Scarred Brute #1: 5 damage | 🎲 Test: 32 vs 55 (SL 2)"
+   ],
+   "step": "attack archer {\"targetId\":\"brute\",\"attackId\":\"longbow\",\"d20Roll\":32}",
+   "uk": [
+    "archer → Scarred Brute #1: 5 шкоди | 🎲 Тест: 32 проти 55 (РУ 2)"
+   ]
+  }
+ ],
+ "plain": [
+  {
+   "changed": {
+    "archer": {},
+    "brute": {
+     "battleData.turnStartPosition": {
+      "x": 6,
+      "y": 0
+     }
+    },
+    "raider": {}
+   },
+   "en": [],
+   "step": "the turn ends",
+   "uk": []
+  },
+  {
+   "changed": {
+    "archer": {},
+    "brute": {},
+    "raider": {
+     "battleData.turnStartPosition": {
+      "x": 8,
+      "y": 0
+     }
+    }
+   },
+   "en": [],
+   "step": "the turn ends",
+   "uk": []
+  },
+  {
+   "changed": {
+    "archer": {
+     "battleData.turnStartPosition": {
+      "x": 0,
+      "y": 0
+     }
+    },
+    "brute": {},
+    "raider": {}
+   },
+   "en": [],
+   "step": "the turn ends",
+   "uk": []
+  },
+  {
+   "changed": {
+    "archer": {
+     "actionFlags.hasUsedAction": true,
+     "battleData.system.data.lastHand": "main"
+    },
+    "brute": {
+     "combatStats.currentHp": 14
+    },
+    "raider": {}
+   },
+   "en": [
+    "archer → Scarred Brute #1: 5 damage | 🎲 Test: 32 vs 55 (SL 2)"
+   ],
+   "step": "attack archer {\"targetId\":\"brute\",\"attackId\":\"longbow\",\"d20Roll\":32}",
+   "uk": [
+    "archer → Scarred Brute #1: 5 шкоди | 🎲 Тест: 32 проти 55 (РУ 2)"
+   ]
+  }
+ ]
+}

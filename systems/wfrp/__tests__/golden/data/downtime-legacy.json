@@ -1,0 +1,128 @@
+{
+ "again": {
+  "characters": [
+   {
+    "downtime": {
+     "ailments": [],
+     "endeavour": {
+      "kind": "train",
+      "params": {
+       "key": "navigation",
+       "kind": "skill"
+      }
+     },
+     "lastPeriod": {
+      "after": {
+       "ailmentIds": []
+      },
+      "at": "<time>",
+      "before": {
+       "ailments": []
+      },
+      "days": 5,
+      "id": "<uuid>",
+      "summary": {
+       "ailments": [],
+       "endeavour": {
+        "kind": "train",
+        "test": {
+         "outcome": "failure",
+         "roll": 57,
+         "sl": -1,
+         "target": 46
+        }
+       },
+       "event": {
+        "conditions": [],
+        "index": 1,
+        "roll": 17,
+        "text": {
+         "message": "wfrpDowntime.events.2"
+        }
+       },
+       "healed": 0
+      }
+     }
+    },
+    "id": "hero-5",
+    "resources": {}
+   }
+  ],
+  "periodId": "<uuid>"
+ },
+ "period": {
+  "characters": [
+   {
+    "downtime": {
+     "ailments": [],
+     "endeavour": {
+      "kind": "train",
+      "params": {
+       "key": "navigation",
+       "kind": "skill"
+      }
+     },
+     "lastPeriod": {
+      "after": {
+       "ailmentIds": []
+      },
+      "at": "<time>",
+      "before": {
+       "ailments": []
+      },
+      "days": 14,
+      "id": "<uuid>",
+      "summary": {
+       "ailments": [],
+       "endeavour": {
+        "kind": "train",
+        "test": {
+         "outcome": "failure",
+         "roll": 100,
+         "sl": -6,
+         "target": 46
+        }
+       },
+       "event": {
+        "conditions": [
+         {
+          "key": "fatigued",
+          "levels": 1
+         }
+        ],
+        "index": 5,
+        "roll": 51,
+        "text": {
+         "message": "wfrpDowntime.events.6"
+        }
+       },
+       "healed": 0
+      }
+     }
+    },
+    "id": "hero-5",
+    "resources": {}
+   }
+  ],
+  "periodId": "<uuid>"
+ },
+ "undone": {
+  "characters": [
+   {
+    "downtime": {
+     "ailments": [],
+     "endeavour": {
+      "kind": "train",
+      "params": {
+       "key": "navigation",
+       "kind": "skill"
+      }
+     }
+    },
+    "id": "hero-5",
+    "resources": {}
+   }
+  ],
+  "periodId": "<uuid>"
+ }
+}

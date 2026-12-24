@@ -1,0 +1,326 @@
+{
+ "keptInCheck": [
+  {
+   "changed": {
+    "foe": {},
+    "zealot": {
+     "battleData.system": {
+      "data": {
+       "psychologyTested": {
+        "animosity:raider": 1
+       }
+      },
+      "key": "wfrp"
+     }
+    }
+   },
+   "en": [
+    "Hold Delver #1: Animosity (Raiders) toward Scarred Brute #1 — test 16 / 50, SL 4: kept in check"
+   ],
+   "step": "the sides meet",
+   "uk": [
+    "Hold Delver #1: Ворожість (Raiders) щодо Scarred Brute #1 — тест 16 / 50, РУ 4: стримано"
+   ]
+  },
+  {
+   "refused": "wfrpErrors.passionNothingToVent",
+   "step": "passion zealot {\"mode\":\"release\"}"
+  },
+  {
+   "refused": "wfrpErrors.passionNothingToVent",
+   "step": "passion zealot {\"mode\":\"release\"}"
+  },
+  {
+   "changed": {
+    "foe": {
+     "battleData.turnStartPosition": {
+      "x": 1,
+      "y": 0
+     }
+    },
+    "zealot": {}
+   },
+   "en": [],
+   "step": "the turn ends",
+   "uk": []
+  },
+  {
+   "changed": {
+    "foe": {},
+    "zealot": {
+     "battleData.turnStartPosition": {
+      "x": 0,
+      "y": 0
+     }
+    }
+   },
+   "en": [],
+   "step": "the turn ends",
+   "uk": []
+  },
+  {
+   "changed": {
+    "foe": {},
+    "zealot": {}
+   },
+   "en": [],
+   "step": "the turn ends",
+   "uk": []
+  },
+  {
+   "changed": {
+    "foe": {},
+    "zealot": {}
+   },
+   "en": [],
+   "step": "the turn ends",
+   "uk": []
+  },
+  {
+   "changed": {
+    "foe": {},
+    "zealot": {}
+   },
+   "en": [],
+   "step": "the turn ends",
+   "uk": []
+  },
+  {
+   "changed": {
+    "foe": {},
+    "zealot": {}
+   },
+   "en": [],
+   "step": "the turn ends",
+   "uk": []
+  }
+ ],
+ "released": [
+  {
+   "changed": {
+    "foe": {},
+    "zealot": {
+     "battleData.system": {
+      "data": {
+       "compelled": {
+        "animosity:raider": {
+         "group": "Raiders",
+         "kind": "animosity",
+         "round": 1
+        }
+       },
+       "psychologyTested": {
+        "animosity:raider": 1
+       }
+      },
+      "key": "wfrp"
+     }
+    }
+   },
+   "en": [
+    "Hold Delver #1: Animosity (Raiders) toward Scarred Brute #1 — test 73 / 50, SL -2: failed, the urge takes over"
+   ],
+   "step": "the sides meet",
+   "uk": [
+    "Hold Delver #1: Ворожість (Raiders) щодо Scarred Brute #1 — тест 73 / 50, РУ -2: провал, поклик бере гору"
+   ]
+  },
+  {
+   "changed": {
+    "foe": {},
+    "zealot": {
+     "battleData.system.data.compelled": null
+    }
+   },
+   "en": [
+    "The GM releases Hold Delver #1 from Animosity (Raiders)"
+   ],
+   "step": "passion zealot {\"mode\":\"release\"}",
+   "uk": [
+    "ДМ знімає з Hold Delver #1 Ворожість (Raiders)"
+   ]
+  },
+  {
+   "refused": "wfrpErrors.passionNothingToVent",
+   "step": "passion zealot {\"mode\":\"release\"}"
+  },
+  {
+   "changed": {
+    "foe": {
+     "battleData.turnStartPosition": {
+      "x": 1,
+      "y": 0
+     }
+    },
+    "zealot": {}
+   },
+   "en": [],
+   "step": "the turn ends",
+   "uk": []
+  },
+  {
+   "changed": {
+    "foe": {},
+    "zealot": {
+     "battleData.turnStartPosition": {
+      "x": 0,
+      "y": 0
+     }
+    }
+   },
+   "en": [],
+   "step": "the turn ends",
+   "uk": []
+  },
+  {
+   "changed": {
+    "foe": {},
+    "zealot": {}
+   },
+   "en": [],
+   "step": "the turn ends",
+   "uk": []
+  },
+  {
+   "changed": {
+    "foe": {},
+    "zealot": {}
+   },
+   "en": [],
+   "step": "the turn ends",
+   "uk": []
+  },
+  {
+   "changed": {
+    "foe": {},
+    "zealot": {}
+   },
+   "en": [],
+   "step": "the turn ends",
+   "uk": []
+  },
+  {
+   "changed": {
+    "foe": {},
+    "zealot": {}
+   },
+   "en": [],
+   "step": "the turn ends",
+   "uk": []
+  }
+ ],
+ "vented": [
+  {
+   "changed": {
+    "foe": {},
+    "zealot": {
+     "battleData.system": {
+      "data": {
+       "compelled": {
+        "animosity:raider": {
+         "group": "Raiders",
+         "kind": "animosity",
+         "round": 1
+        }
+       },
+       "psychologyTested": {
+        "animosity:raider": 1
+       }
+      },
+      "key": "wfrp"
+     }
+    }
+   },
+   "en": [
+    "Hold Delver #1: Animosity (Raiders) toward Scarred Brute #1 — test 73 / 50, SL -2: failed, the urge takes over"
+   ],
+   "step": "the sides meet",
+   "uk": [
+    "Hold Delver #1: Ворожість (Raiders) щодо Scarred Brute #1 — тест 73 / 50, РУ -2: провал, поклик бере гору"
+   ]
+  },
+  {
+   "changed": {
+    "foe": {},
+    "zealot": {
+     "battleData.system.data.compelled": null
+    }
+   },
+   "en": [
+    "Hold Delver #1 insults and provokes Raiders, the urge is spent"
+   ],
+   "step": "passion zealot {\"mode\":\"vent\"}",
+   "uk": [
+    "Hold Delver #1 ображає й провокує Raiders, поклик вичерпано"
+   ]
+  },
+  {
+   "refused": "wfrpErrors.passionNothingToVent",
+   "step": "passion zealot {\"mode\":\"vent\"}"
+  },
+  {
+   "changed": {
+    "foe": {
+     "battleData.turnStartPosition": {
+      "x": 1,
+      "y": 0
+     }
+    },
+    "zealot": {}
+   },
+   "en": [],
+   "step": "the turn ends",
+   "uk": []
+  },
+  {
+   "changed": {
+    "foe": {},
+    "zealot": {
+     "battleData.turnStartPosition": {
+      "x": 0,
+      "y": 0
+     }
+    }
+   },
+   "en": [],
+   "step": "the turn ends",
+   "uk": []
+  },
+  {
+   "changed": {
+    "foe": {},
+    "zealot": {}
+   },
+   "en": [],
+   "step": "the turn ends",
+   "uk": []
+  },
+  {
+   "changed": {
+    "foe": {},
+    "zealot": {}
+   },
+   "en": [],
+   "step": "the turn ends",
+   "uk": []
+  },
+  {
+   "changed": {
+    "foe": {},
+    "zealot": {}
+   },
+   "en": [],
+   "step": "the turn ends",
+   "uk": []
+  },
+  {
+   "changed": {
+    "foe": {},
+    "zealot": {}
+   },
+   "en": [],
+   "step": "the turn ends",
+   "uk": []
+  }
+ ]
+}

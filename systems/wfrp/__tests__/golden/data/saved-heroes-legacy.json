@@ -1,0 +1,3729 @@
+{
+ "canon arcanist: career rise, every ledger kind": {
+  "participant": {
+   "abilities": {
+    "baseInitiative": 35,
+    "charisma": 10,
+    "constitution": 10,
+    "creatureType": "humanoid",
+    "dexterity": 10,
+    "initiative": 35,
+    "intelligence": 10,
+    "level": 1,
+    "modifiers": {
+     "charisma": 0,
+     "constitution": 0,
+     "dexterity": 0,
+     "intelligence": 0,
+     "strength": 0,
+     "wisdom": 0
+    },
+    "proficiencyBonus": 0,
+    "race": "Lowlander",
+    "raceId": "Lowlander",
+    "strength": 10,
+    "system": {
+     "data": {
+      "characteristics": {
+       "advances": {
+        "ag": 5,
+        "bs": 0,
+        "dex": 0,
+        "fel": 0,
+        "i": 0,
+        "int": 5,
+        "s": 0,
+        "t": 0,
+        "wp": 5,
+        "ws": 0
+       },
+       "base": {
+        "ag": 30,
+        "bs": 30,
+        "dex": 30,
+        "fel": 30,
+        "i": 35,
+        "int": 41,
+        "s": 30,
+        "t": 30,
+        "wp": 38,
+        "ws": 30
+       },
+       "career": {
+        "careerId": "career-arcanist",
+        "ticks": [],
+        "tier": 2
+       },
+       "extraWounds": 0,
+       "fate": 2,
+       "fortune": 3,
+       "ledger": [],
+       "move": 4,
+       "skillAdvances": {
+        "channelling:magic": 10,
+        "language:rune-script": 5,
+        "research": 5
+       },
+       "spentArchived": 0,
+       "talents": {
+        "Minor Gift": 1,
+        "Weave Seer": 1
+       }
+      },
+      "stats": {
+       "ag": 35,
+       "ap": {
+        "arm": 0,
+        "body": 0,
+        "head": 0,
+        "leg": 0
+       },
+       "diseases": 0,
+       "sb": 3,
+       "tb": 3
+      }
+     },
+     "key": "wfrp"
+    },
+    "wisdom": 10
+   },
+   "actionFlags": {
+    "hasExtraTurn": false,
+    "hasUsedAction": false,
+    "hasUsedBonusAction": false,
+    "hasUsedReaction": false
+   },
+   "basicInfo": {
+    "battleId": "b1",
+    "controlledBy": "player-1",
+    "id": "saved-0-<ms>",
+    "name": "Saved",
+    "side": "ally",
+    "sourceId": "saved",
+    "sourceType": "character"
+   },
+   "battleData": {
+    "abilityUsage": {},
+    "activeEffects": [],
+    "artifactSets": [],
+    "attacks": [
+     {
+      "attackBonus": 0,
+      "damageDice": "",
+      "damageType": "physical",
+      "id": "default-melee",
+      "name": "Unarmed Strike",
+      "type": "melee"
+     },
+     {
+      "attackBonus": 0,
+      "damageDice": "",
+      "damageType": "physical",
+      "id": "default-ranged",
+      "name": "Ranged Attack",
+      "type": "ranged"
+     }
+    ],
+    "equippedArtifacts": [],
+    "ingredientStock": {
+     "items": [],
+     "purseCp": 0,
+     "usedCp": 0
+    },
+    "pendingExtraActions": 0,
+    "resolvedAbilities": [
+     {
+      "effects": [
+       {
+        "count": 3,
+        "kind": "wfrpSpellPick",
+        "spellLists": [
+         "Cantrips"
+        ],
+        "xp": "petty"
+       }
+      ],
+      "id": "talent:Minor Gift#1.a1",
+      "key": "feat:Minor Gift:talent:Minor Gift#1.a1",
+      "name": "Minor Gift",
+      "source": {
+       "icon": null,
+       "id": "Minor Gift",
+       "name": "Minor Gift",
+       "type": "feat"
+      },
+      "trigger": {
+       "event": "passive"
+      }
+     },
+     {
+      "effects": [
+       {
+        "kind": "note",
+        "text": "You can perceive the currents of magic around you."
+       }
+      ],
+      "id": "talent:Weave Seer#1.a1",
+      "key": "feat:Weave Seer:talent:Weave Seer#1.a1",
+      "name": "Weave Seer",
+      "source": {
+       "icon": null,
+       "id": "Weave Seer",
+       "name": "Weave Seer",
+       "type": "feat"
+      },
+      "trigger": {
+       "event": "passive"
+      }
+     }
+    ],
+    "schoolMastery": {},
+    "system": {
+     "data": {
+      "fortune": 3
+     },
+     "key": "wfrp"
+    }
+   },
+   "combatStats": {
+    "armorClass": 10,
+    "currentHp": 13,
+    "maxHp": 13,
+    "maxTargets": 1,
+    "minTargets": 1,
+    "speed": 24,
+    "status": "active",
+    "tempHp": 0
+   },
+   "spellcasting": {
+    "knownSpells": [],
+    "slotSpells": [],
+    "spellSlots": {
+     "1": {
+      "current": 2,
+      "max": 2
+     }
+    }
+   }
+  },
+  "sheet": {
+   "data": {
+    "characteristics": [
+     {
+      "advances": 0,
+      "base": 30,
+      "bonus": 3,
+      "key": "ws",
+      "mod": 0,
+      "value": 30
+     },
+     {
+      "advances": 0,
+      "base": 30,
+      "bonus": 3,
+      "key": "bs",
+      "mod": 0,
+      "value": 30
+     },
+     {
+      "advances": 0,
+      "base": 30,
+      "bonus": 3,
+      "key": "s",
+      "mod": 0,
+      "value": 30
+     },
+     {
+      "advances": 0,
+      "base": 30,
+      "bonus": 3,
+      "key": "t",
+      "mod": 0,
+      "value": 30
+     },
+     {
+      "advances": 0,
+      "base": 35,
+      "bonus": 3,
+      "key": "i",
+      "mod": 0,
+      "value": 35
+     },
+     {
+      "advances": 5,
+      "base": 30,
+      "bonus": 3,
+      "key": "ag",
+      "mod": 0,
+      "value": 35
+     },
+     {
+      "advances": 0,
+      "base": 30,
+      "bonus": 3,
+      "key": "dex",
+      "mod": 0,
+      "value": 30
+     },
+     {
+      "advances": 5,
+      "base": 41,
+      "bonus": 4,
+      "key": "int",
+      "mod": 0,
+      "value": 46
+     },
+     {
+      "advances": 5,
+      "base": 38,
+      "bonus": 4,
+      "key": "wp",
+      "mod": 0,
+      "value": 43
+     },
+     {
+      "advances": 0,
+      "base": 30,
+      "bonus": 3,
+      "key": "fel",
+      "mod": 0,
+      "value": 30
+     }
+    ],
+    "corruption": {
+     "mutations": [],
+     "points": 0,
+     "threshold": 7
+    },
+    "fate": 2,
+    "fateLeft": 2,
+    "fortune": 3,
+    "fortuneMax": 3,
+    "move": {
+     "runYd": 16,
+     "value": 4,
+     "walkYd": 8
+    },
+    "sin": 0,
+    "skills": [
+     {
+      "advances": 0,
+      "characteristic": "ag",
+      "key": "athletics",
+      "kind": "basic",
+      "target": 35,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "fel",
+      "key": "bribery",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 10,
+      "characteristic": "wp",
+      "key": "channelling",
+      "kind": "advanced",
+      "spec": "magic",
+      "target": 53,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "wp",
+      "key": "charm-animal",
+      "kind": "basic",
+      "target": 43,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "fel",
+      "key": "charm",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "s",
+      "key": "climb",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "wp",
+      "key": "cool",
+      "kind": "basic",
+      "target": 43,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "ag",
+      "key": "dodge",
+      "kind": "basic",
+      "target": 35,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "t",
+      "key": "drink",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "ag",
+      "key": "drive",
+      "kind": "basic",
+      "target": 35,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "t",
+      "key": "endurance",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "fel",
+      "key": "entertain",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "int",
+      "key": "gamble",
+      "kind": "basic",
+      "target": 46,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "fel",
+      "key": "gossip",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "fel",
+      "key": "haggle",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "s",
+      "key": "intimidate",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "i",
+      "key": "intuition",
+      "kind": "basic",
+      "target": 35,
+      "trained": true
+     },
+     {
+      "advances": 5,
+      "characteristic": "int",
+      "key": "language",
+      "kind": "advanced",
+      "spec": "rune-script",
+      "target": 51,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "fel",
+      "key": "leadership",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "ws",
+      "key": "melee",
+      "kind": "basic",
+      "spec": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "i",
+      "key": "navigation",
+      "kind": "basic",
+      "target": 35,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "i",
+      "key": "perception",
+      "kind": "basic",
+      "target": 35,
+      "trained": true
+     },
+     {
+      "advances": 5,
+      "characteristic": "int",
+      "key": "research",
+      "kind": "advanced",
+      "target": 51,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "ag",
+      "key": "ride",
+      "kind": "basic",
+      "target": 35,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "s",
+      "key": "row",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "ag",
+      "key": "stealth",
+      "kind": "basic",
+      "target": 35,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "int",
+      "key": "survival",
+      "kind": "basic",
+      "target": 46,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "int",
+      "key": "animal-care",
+      "kind": "advanced",
+      "target": 46,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "int",
+      "key": "animal-training",
+      "kind": "advanced",
+      "target": 46,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "wp",
+      "key": "channelling",
+      "kind": "advanced",
+      "target": 43,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "int",
+      "key": "evaluate",
+      "kind": "advanced",
+      "target": 46,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "int",
+      "key": "heal",
+      "kind": "advanced",
+      "target": 46,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "dex",
+      "key": "lockpicking",
+      "kind": "advanced",
+      "target": 30,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "fel",
+      "key": "pray",
+      "kind": "advanced",
+      "target": 30,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "ag",
+      "key": "sail",
+      "kind": "advanced",
+      "target": 35,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "int",
+      "key": "signs",
+      "kind": "advanced",
+      "target": 46,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "dex",
+      "key": "sleight-of-hand",
+      "kind": "advanced",
+      "target": 30,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "s",
+      "key": "swim",
+      "kind": "advanced",
+      "target": 30,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "i",
+      "key": "track",
+      "kind": "advanced",
+      "target": 35,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "dex",
+      "key": "traps",
+      "kind": "advanced",
+      "target": 30,
+      "trained": false
+     }
+    ],
+    "wounds": {
+     "breakdown": [
+      {
+       "label": "characterProfile.sheet.lines.wounds",
+       "params": {
+        "extra": 0,
+        "sb": 3,
+        "tb": 3,
+        "wpb": 4
+       }
+      }
+     ],
+     "max": 13
+    }
+   },
+   "key": "wfrp"
+  }
+ },
+ "canon healer: mutations of both kinds, lost soul, paid career change": {
+  "participant": {
+   "abilities": {
+    "baseInitiative": 20,
+    "charisma": 10,
+    "constitution": 10,
+    "creatureType": "humanoid",
+    "dexterity": 10,
+    "initiative": 20,
+    "intelligence": 10,
+    "level": 1,
+    "modifiers": {
+     "charisma": 0,
+     "constitution": 0,
+     "dexterity": 0,
+     "intelligence": 0,
+     "strength": 0,
+     "wisdom": 0
+    },
+    "proficiencyBonus": 0,
+    "race": "Lowlander",
+    "raceId": "Lowlander",
+    "strength": 10,
+    "system": {
+     "data": {
+      "characteristics": {
+       "advances": {
+        "ag": 0,
+        "bs": 0,
+        "dex": 0,
+        "fel": 0,
+        "i": 0,
+        "int": 0,
+        "s": 0,
+        "t": 0,
+        "wp": 0,
+        "ws": 0
+       },
+       "base": {
+        "ag": 25,
+        "bs": 30,
+        "dex": 30,
+        "fel": 31,
+        "i": 20,
+        "int": 40,
+        "s": 30,
+        "t": 24,
+        "wp": 30,
+        "ws": 30
+       },
+       "career": {
+        "careerId": "career-shrine-minister",
+        "lastChange": {
+         "cost": 100,
+         "from": {
+          "careerId": "career-bonesetter",
+          "ticks": [
+           "skill:heal"
+          ],
+          "tier": 1
+         },
+         "ledgerTop": "adv-10"
+        },
+        "ticks": [],
+        "tier": 1
+       },
+       "extraWounds": 0,
+       "fate": 3,
+       "fortune": 1,
+       "ledger": [],
+       "move": 3,
+       "skillAdvances": {
+        "charm": 5,
+        "heal": 25
+       },
+       "spentArchived": 100,
+       "talents": {}
+      },
+      "stats": {
+       "ag": 25,
+       "ap": {
+        "arm": 0,
+        "body": 0,
+        "head": 0,
+        "leg": 0
+       },
+       "diseases": 0,
+       "sb": 3,
+       "tb": 2
+      }
+     },
+     "key": "wfrp"
+    },
+    "wisdom": 10
+   },
+   "actionFlags": {
+    "hasExtraTurn": false,
+    "hasUsedAction": false,
+    "hasUsedBonusAction": false,
+    "hasUsedReaction": false
+   },
+   "basicInfo": {
+    "battleId": "b1",
+    "controlledBy": "player-1",
+    "id": "saved-0-<ms>",
+    "name": "Saved",
+    "side": "ally",
+    "sourceId": "saved",
+    "sourceType": "character"
+   },
+   "battleData": {
+    "abilityUsage": {},
+    "activeEffects": [],
+    "artifactSets": [],
+    "attacks": [
+     {
+      "attackBonus": 0,
+      "damageDice": "",
+      "damageType": "physical",
+      "id": "default-melee",
+      "name": "Unarmed Strike",
+      "type": "melee"
+     },
+     {
+      "attackBonus": 0,
+      "damageDice": "",
+      "damageType": "physical",
+      "id": "default-ranged",
+      "name": "Ranged Attack",
+      "type": "ranged"
+     }
+    ],
+    "equippedArtifacts": [],
+    "ingredientStock": {
+     "items": [],
+     "purseCp": 0,
+     "usedCp": 0
+    },
+    "pendingExtraActions": 0,
+    "resolvedAbilities": [],
+    "schoolMastery": {},
+    "system": {
+     "data": {
+      "fortune": 1
+     },
+     "key": "wfrp"
+    }
+   },
+   "combatStats": {
+    "armorClass": 10,
+    "currentHp": 12,
+    "maxHp": 12,
+    "maxTargets": 1,
+    "minTargets": 1,
+    "speed": 18,
+    "status": "active",
+    "tempHp": 0
+   },
+   "spellcasting": {
+    "knownSpells": [],
+    "slotSpells": [],
+    "spellSlots": {
+     "1": {
+      "current": 2,
+      "max": 2
+     }
+    }
+   }
+  },
+  "sheet": {
+   "data": {
+    "characteristics": [
+     {
+      "advances": 0,
+      "base": 30,
+      "bonus": 3,
+      "key": "ws",
+      "mod": 0,
+      "value": 30
+     },
+     {
+      "advances": 0,
+      "base": 30,
+      "bonus": 3,
+      "key": "bs",
+      "mod": 0,
+      "value": 30
+     },
+     {
+      "advances": 0,
+      "base": 30,
+      "bonus": 3,
+      "key": "s",
+      "mod": 0,
+      "value": 30
+     },
+     {
+      "advances": 0,
+      "base": 24,
+      "bonus": 2,
+      "key": "t",
+      "mod": 0,
+      "value": 24
+     },
+     {
+      "advances": 0,
+      "base": 30,
+      "bonus": 2,
+      "key": "i",
+      "mod": -10,
+      "value": 20
+     },
+     {
+      "advances": 0,
+      "base": 30,
+      "bonus": 2,
+      "key": "ag",
+      "mod": -5,
+      "value": 25
+     },
+     {
+      "advances": 0,
+      "base": 30,
+      "bonus": 3,
+      "key": "dex",
+      "mod": 0,
+      "value": 30
+     },
+     {
+      "advances": 0,
+      "base": 40,
+      "bonus": 4,
+      "key": "int",
+      "mod": 0,
+      "value": 40
+     },
+     {
+      "advances": 0,
+      "base": 30,
+      "bonus": 3,
+      "key": "wp",
+      "mod": 0,
+      "value": 30
+     },
+     {
+      "advances": 0,
+      "base": 36,
+      "bonus": 3,
+      "key": "fel",
+      "mod": -5,
+      "value": 31
+     }
+    ],
+    "corruption": {
+     "mutations": [
+      {
+       "at": "<time>",
+       "effects": [
+        {
+         "amount": -1,
+         "type": "move"
+        }
+       ],
+       "id": "mut-1",
+       "kind": "physical",
+       "roll": 34,
+       "text": {
+        "message": "wfrpCorruption.mutations.physical.3"
+       }
+      },
+      {
+       "at": "<time>",
+       "effects": [
+        {
+         "amount": -10,
+         "key": "i",
+         "type": "characteristic"
+        }
+       ],
+       "id": "mut-2",
+       "kind": "mental",
+       "roll": 61,
+       "text": {
+        "message": "wfrpCorruption.mutations.mental.4"
+       }
+      },
+      {
+       "at": "<time>",
+       "effects": [
+        {
+         "amount": 2,
+         "type": "maxWounds"
+        },
+        {
+         "amount": -5,
+         "key": "fel",
+         "type": "characteristic"
+        }
+       ],
+       "id": "mut-3",
+       "kind": "physical",
+       "roll": 70,
+       "text": {
+        "message": "wfrpCorruption.mutations.physical.5"
+       }
+      },
+      {
+       "at": "<time>",
+       "effects": [
+        {
+         "amount": -5,
+         "key": "ag",
+         "type": "characteristic"
+        }
+       ],
+       "id": "mut-4",
+       "kind": "physical",
+       "roll": 5,
+       "text": {
+        "message": "wfrpCorruption.mutations.physical.1"
+       }
+      }
+     ],
+     "points": 16,
+     "soulLost": "physical",
+     "threshold": 5
+    },
+    "fate": 3,
+    "fateLeft": 3,
+    "fortune": 1,
+    "fortuneMax": 1,
+    "move": {
+     "runYd": 12,
+     "value": 3,
+     "walkYd": 6
+    },
+    "sin": 0,
+    "skills": [
+     {
+      "advances": 0,
+      "characteristic": "ag",
+      "key": "athletics",
+      "kind": "basic",
+      "target": 25,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "fel",
+      "key": "bribery",
+      "kind": "basic",
+      "target": 31,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "wp",
+      "key": "charm-animal",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 5,
+      "characteristic": "fel",
+      "key": "charm",
+      "kind": "basic",
+      "target": 36,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "s",
+      "key": "climb",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "wp",
+      "key": "cool",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "ag",
+      "key": "dodge",
+      "kind": "basic",
+      "target": 25,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "t",
+      "key": "drink",
+      "kind": "basic",
+      "target": 24,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "ag",
+      "key": "drive",
+      "kind": "basic",
+      "target": 25,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "t",
+      "key": "endurance",
+      "kind": "basic",
+      "target": 24,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "fel",
+      "key": "entertain",
+      "kind": "basic",
+      "target": 31,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "int",
+      "key": "gamble",
+      "kind": "basic",
+      "target": 40,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "fel",
+      "key": "gossip",
+      "kind": "basic",
+      "target": 31,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "fel",
+      "key": "haggle",
+      "kind": "basic",
+      "target": 31,
+      "trained": true
+     },
+     {
+      "advances": 25,
+      "characteristic": "int",
+      "key": "heal",
+      "kind": "advanced",
+      "target": 65,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "s",
+      "key": "intimidate",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "i",
+      "key": "intuition",
+      "kind": "basic",
+      "target": 20,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "fel",
+      "key": "leadership",
+      "kind": "basic",
+      "target": 31,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "ws",
+      "key": "melee",
+      "kind": "basic",
+      "spec": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "i",
+      "key": "navigation",
+      "kind": "basic",
+      "target": 20,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "i",
+      "key": "perception",
+      "kind": "basic",
+      "target": 20,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "ag",
+      "key": "ride",
+      "kind": "basic",
+      "target": 25,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "s",
+      "key": "row",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "ag",
+      "key": "stealth",
+      "kind": "basic",
+      "target": 25,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "int",
+      "key": "survival",
+      "kind": "basic",
+      "target": 40,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "int",
+      "key": "animal-care",
+      "kind": "advanced",
+      "target": 40,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "int",
+      "key": "animal-training",
+      "kind": "advanced",
+      "target": 40,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "wp",
+      "key": "channelling",
+      "kind": "advanced",
+      "target": 30,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "int",
+      "key": "evaluate",
+      "kind": "advanced",
+      "target": 40,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "dex",
+      "key": "lockpicking",
+      "kind": "advanced",
+      "target": 30,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "fel",
+      "key": "pray",
+      "kind": "advanced",
+      "target": 31,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "int",
+      "key": "research",
+      "kind": "advanced",
+      "target": 40,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "ag",
+      "key": "sail",
+      "kind": "advanced",
+      "target": 25,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "int",
+      "key": "signs",
+      "kind": "advanced",
+      "target": 40,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "dex",
+      "key": "sleight-of-hand",
+      "kind": "advanced",
+      "target": 30,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "s",
+      "key": "swim",
+      "kind": "advanced",
+      "target": 30,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "i",
+      "key": "track",
+      "kind": "advanced",
+      "target": 20,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "dex",
+      "key": "traps",
+      "kind": "advanced",
+      "target": 30,
+      "trained": false
+     }
+    ],
+    "wounds": {
+     "breakdown": [
+      {
+       "label": "characterProfile.sheet.lines.wounds",
+       "params": {
+        "extra": 0,
+        "sb": 3,
+        "tb": 2,
+        "wpb": 3
+       }
+      },
+      {
+       "label": "characterProfile.sheet.lines.woundsMutation",
+       "params": {
+        "amount": 2
+       }
+      }
+     ],
+     "max": 12
+    }
+   },
+   "key": "wfrp"
+  }
+ },
+ "canon sellsword: period closed, training spent, new endeavour planned": {
+  "participant": {
+   "abilities": {
+    "baseInitiative": 30,
+    "charisma": 10,
+    "constitution": 10,
+    "creatureType": "humanoid",
+    "dexterity": 10,
+    "initiative": 30,
+    "intelligence": 10,
+    "level": 1,
+    "modifiers": {
+     "charisma": 0,
+     "constitution": 0,
+     "dexterity": 0,
+     "intelligence": 0,
+     "strength": 0,
+     "wisdom": 0
+    },
+    "proficiencyBonus": 0,
+    "race": "Lowlander",
+    "raceId": "Lowlander",
+    "strength": 10,
+    "system": {
+     "data": {
+      "characteristics": {
+       "advances": {
+        "ag": 0,
+        "bs": 0,
+        "dex": 0,
+        "fel": 0,
+        "i": 0,
+        "int": 0,
+        "s": 0,
+        "t": 0,
+        "wp": 0,
+        "ws": 5
+       },
+       "base": {
+        "ag": 30,
+        "bs": 30,
+        "dex": 30,
+        "fel": 34,
+        "i": 30,
+        "int": 37,
+        "s": 39,
+        "t": 36,
+        "wp": 31,
+        "ws": 44
+       },
+       "career": {
+        "careerId": "career-sellsword",
+        "standingLoss": 1,
+        "ticks": [
+         "characteristic:ws",
+         "skill:melee:basic"
+        ],
+        "tier": 1
+       },
+       "extraWounds": 0,
+       "fate": 1,
+       "fortune": 2,
+       "ledger": [],
+       "move": 4,
+       "skillAdvances": {
+        "charm": 10,
+        "endurance": 5,
+        "heal": 10,
+        "melee:basic": 5,
+        "research": 15,
+        "trade:smith": 10
+       },
+       "spentArchived": 0,
+       "talents": {}
+      },
+      "stats": {
+       "ag": 30,
+       "ap": {
+        "arm": 0,
+        "body": 0,
+        "head": 0,
+        "leg": 0
+       },
+       "diseases": 1,
+       "sb": 3,
+       "tb": 3
+      }
+     },
+     "key": "wfrp"
+    },
+    "wisdom": 10
+   },
+   "actionFlags": {
+    "hasExtraTurn": false,
+    "hasUsedAction": false,
+    "hasUsedBonusAction": false,
+    "hasUsedReaction": false
+   },
+   "basicInfo": {
+    "battleId": "b1",
+    "controlledBy": "player-1",
+    "id": "saved-0-<ms>",
+    "name": "Saved",
+    "side": "ally",
+    "sourceId": "saved",
+    "sourceType": "character"
+   },
+   "battleData": {
+    "abilityUsage": {},
+    "activeEffects": [],
+    "artifactSets": [],
+    "attacks": [
+     {
+      "attackBonus": 0,
+      "damageDice": "",
+      "damageType": "physical",
+      "id": "default-melee",
+      "name": "Unarmed Strike",
+      "type": "melee"
+     },
+     {
+      "attackBonus": 0,
+      "damageDice": "",
+      "damageType": "physical",
+      "id": "default-ranged",
+      "name": "Ranged Attack",
+      "type": "ranged"
+     }
+    ],
+    "equippedArtifacts": [],
+    "ingredientStock": {
+     "items": [],
+     "purseCp": 0,
+     "usedCp": 0
+    },
+    "pendingExtraActions": 0,
+    "resolvedAbilities": [],
+    "schoolMastery": {},
+    "system": {
+     "data": {
+      "fortune": 2
+     },
+     "key": "wfrp"
+    }
+   },
+   "combatStats": {
+    "armorClass": 10,
+    "currentHp": 12,
+    "maxHp": 12,
+    "maxTargets": 1,
+    "minTargets": 1,
+    "speed": 24,
+    "status": "active",
+    "tempHp": 0
+   },
+   "spellcasting": {
+    "knownSpells": [],
+    "slotSpells": [],
+    "spellSlots": {
+     "1": {
+      "current": 2,
+      "max": 2
+     }
+    }
+   }
+  },
+  "sheet": {
+   "data": {
+    "characteristics": [
+     {
+      "advances": 5,
+      "base": 44,
+      "bonus": 4,
+      "key": "ws",
+      "mod": 0,
+      "value": 49
+     },
+     {
+      "advances": 0,
+      "base": 30,
+      "bonus": 3,
+      "key": "bs",
+      "mod": 0,
+      "value": 30
+     },
+     {
+      "advances": 0,
+      "base": 39,
+      "bonus": 3,
+      "key": "s",
+      "mod": 0,
+      "value": 39
+     },
+     {
+      "advances": 0,
+      "base": 36,
+      "bonus": 3,
+      "key": "t",
+      "mod": 0,
+      "value": 36
+     },
+     {
+      "advances": 0,
+      "base": 30,
+      "bonus": 3,
+      "key": "i",
+      "mod": 0,
+      "value": 30
+     },
+     {
+      "advances": 0,
+      "base": 30,
+      "bonus": 3,
+      "key": "ag",
+      "mod": 0,
+      "value": 30
+     },
+     {
+      "advances": 0,
+      "base": 30,
+      "bonus": 3,
+      "key": "dex",
+      "mod": 0,
+      "value": 30
+     },
+     {
+      "advances": 0,
+      "base": 37,
+      "bonus": 3,
+      "key": "int",
+      "mod": 0,
+      "value": 37
+     },
+     {
+      "advances": 0,
+      "base": 31,
+      "bonus": 3,
+      "key": "wp",
+      "mod": 0,
+      "value": 31
+     },
+     {
+      "advances": 0,
+      "base": 34,
+      "bonus": 3,
+      "key": "fel",
+      "mod": 0,
+      "value": 34
+     }
+    ],
+    "corruption": {
+     "mutations": [],
+     "points": 0,
+     "threshold": 6
+    },
+    "fate": 1,
+    "fateLeft": 1,
+    "fortune": 2,
+    "fortuneMax": 2,
+    "move": {
+     "runYd": 16,
+     "value": 4,
+     "walkYd": 8
+    },
+    "sin": 0,
+    "skills": [
+     {
+      "advances": 0,
+      "characteristic": "ag",
+      "key": "athletics",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "fel",
+      "key": "bribery",
+      "kind": "basic",
+      "target": 34,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "wp",
+      "key": "charm-animal",
+      "kind": "basic",
+      "target": 31,
+      "trained": true
+     },
+     {
+      "advances": 10,
+      "characteristic": "fel",
+      "key": "charm",
+      "kind": "basic",
+      "target": 44,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "s",
+      "key": "climb",
+      "kind": "basic",
+      "target": 39,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "wp",
+      "key": "cool",
+      "kind": "basic",
+      "target": 31,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "ag",
+      "key": "dodge",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "t",
+      "key": "drink",
+      "kind": "basic",
+      "target": 36,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "ag",
+      "key": "drive",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 5,
+      "characteristic": "t",
+      "key": "endurance",
+      "kind": "basic",
+      "target": 41,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "fel",
+      "key": "entertain",
+      "kind": "basic",
+      "target": 34,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "int",
+      "key": "gamble",
+      "kind": "basic",
+      "target": 37,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "fel",
+      "key": "gossip",
+      "kind": "basic",
+      "target": 34,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "fel",
+      "key": "haggle",
+      "kind": "basic",
+      "target": 34,
+      "trained": true
+     },
+     {
+      "advances": 10,
+      "characteristic": "int",
+      "key": "heal",
+      "kind": "advanced",
+      "target": 47,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "s",
+      "key": "intimidate",
+      "kind": "basic",
+      "target": 39,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "i",
+      "key": "intuition",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "fel",
+      "key": "leadership",
+      "kind": "basic",
+      "target": 34,
+      "trained": true
+     },
+     {
+      "advances": 5,
+      "characteristic": "ws",
+      "key": "melee",
+      "kind": "basic",
+      "spec": "basic",
+      "target": 54,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "i",
+      "key": "navigation",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "i",
+      "key": "perception",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 15,
+      "characteristic": "int",
+      "key": "research",
+      "kind": "advanced",
+      "target": 52,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "ag",
+      "key": "ride",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "s",
+      "key": "row",
+      "kind": "basic",
+      "target": 39,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "ag",
+      "key": "stealth",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "int",
+      "key": "survival",
+      "kind": "basic",
+      "target": 37,
+      "trained": true
+     },
+     {
+      "advances": 10,
+      "characteristic": "dex",
+      "key": "trade",
+      "kind": "advanced",
+      "spec": "smith",
+      "target": 40,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "int",
+      "key": "animal-care",
+      "kind": "advanced",
+      "target": 37,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "int",
+      "key": "animal-training",
+      "kind": "advanced",
+      "target": 37,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "wp",
+      "key": "channelling",
+      "kind": "advanced",
+      "target": 31,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "int",
+      "key": "evaluate",
+      "kind": "advanced",
+      "target": 37,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "dex",
+      "key": "lockpicking",
+      "kind": "advanced",
+      "target": 30,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "fel",
+      "key": "pray",
+      "kind": "advanced",
+      "target": 34,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "ag",
+      "key": "sail",
+      "kind": "advanced",
+      "target": 30,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "int",
+      "key": "signs",
+      "kind": "advanced",
+      "target": 37,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "dex",
+      "key": "sleight-of-hand",
+      "kind": "advanced",
+      "target": 30,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "s",
+      "key": "swim",
+      "kind": "advanced",
+      "target": 39,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "i",
+      "key": "track",
+      "kind": "advanced",
+      "target": 30,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "dex",
+      "key": "traps",
+      "kind": "advanced",
+      "target": 30,
+      "trained": false
+     }
+    ],
+    "wounds": {
+     "breakdown": [
+      {
+       "label": "characterProfile.sheet.lines.wounds",
+       "params": {
+        "extra": 0,
+        "sb": 3,
+        "tb": 3,
+        "wpb": 3
+       }
+      }
+     ],
+     "max": 12
+    }
+   },
+   "key": "wfrp"
+  }
+ },
+ "hero moved to 5e steps by the W6 migration": {
+  "participant": {
+   "abilities": {
+    "baseInitiative": 30,
+    "charisma": 10,
+    "constitution": 10,
+    "creatureType": "humanoid",
+    "dexterity": 10,
+    "initiative": 30,
+    "intelligence": 10,
+    "level": 1,
+    "modifiers": {
+     "charisma": 0,
+     "constitution": 0,
+     "dexterity": 0,
+     "intelligence": 0,
+     "strength": 0,
+     "wisdom": 0
+    },
+    "proficiencyBonus": 0,
+    "race": "Lowlander",
+    "raceId": "Lowlander",
+    "strength": 10,
+    "system": {
+     "data": {
+      "characteristics": {
+       "advances": {
+        "ag": 0,
+        "bs": 0,
+        "dex": 0,
+        "fel": 0,
+        "i": 0,
+        "int": 0,
+        "s": 0,
+        "t": 5,
+        "wp": 0,
+        "ws": 5
+       },
+       "base": {
+        "ag": 30,
+        "bs": 30,
+        "dex": 30,
+        "fel": 30,
+        "i": 30,
+        "int": 30,
+        "s": 30,
+        "t": 30,
+        "wp": 30,
+        "ws": 30
+       },
+       "extraWounds": 0,
+       "fate": 3,
+       "ledger": [],
+       "move": 4,
+       "skillAdvances": {
+        "dodge": 5
+       },
+       "spentArchived": 0,
+       "talents": {
+        "Hard Head": 1
+       }
+      },
+      "stats": {
+       "ag": 30,
+       "ap": {
+        "arm": 0,
+        "body": 0,
+        "head": 0,
+        "leg": 0
+       },
+       "diseases": 0,
+       "sb": 3,
+       "tb": 3
+      }
+     },
+     "key": "wfrp"
+    },
+    "wisdom": 10
+   },
+   "actionFlags": {
+    "hasExtraTurn": false,
+    "hasUsedAction": false,
+    "hasUsedBonusAction": false,
+    "hasUsedReaction": false
+   },
+   "basicInfo": {
+    "battleId": "b1",
+    "controlledBy": "player-1",
+    "id": "saved-0-<ms>",
+    "name": "Saved",
+    "side": "ally",
+    "sourceId": "saved",
+    "sourceType": "character"
+   },
+   "battleData": {
+    "abilityUsage": {},
+    "activeEffects": [],
+    "artifactSets": [],
+    "attacks": [
+     {
+      "attackBonus": 0,
+      "damageDice": "",
+      "damageType": "physical",
+      "id": "default-melee",
+      "name": "Unarmed Strike",
+      "type": "melee"
+     },
+     {
+      "attackBonus": 0,
+      "damageDice": "",
+      "damageType": "physical",
+      "id": "default-ranged",
+      "name": "Ranged Attack",
+      "type": "ranged"
+     }
+    ],
+    "equippedArtifacts": [],
+    "ingredientStock": {
+     "items": [],
+     "purseCp": 0,
+     "usedCp": 0
+    },
+    "pendingExtraActions": 0,
+    "resolvedAbilities": [
+     {
+      "effects": [
+       {
+        "condition": "stunned",
+        "kind": "wfrpConditionGuard",
+        "per": "encounter",
+        "reduce": 1
+       }
+      ],
+      "id": "talent:Hard Head#1.a1",
+      "key": "feat:Hard Head:talent:Hard Head#1.a1",
+      "name": "Hard Head",
+      "source": {
+       "icon": null,
+       "id": "Hard Head",
+       "name": "Hard Head",
+       "type": "feat"
+      },
+      "trigger": {
+       "event": "passive"
+      }
+     }
+    ],
+    "schoolMastery": {},
+    "system": {
+     "data": {
+      "fortune": 3
+     },
+     "key": "wfrp"
+    }
+   },
+   "combatStats": {
+    "armorClass": 10,
+    "currentHp": 12,
+    "maxHp": 12,
+    "maxTargets": 1,
+    "minTargets": 1,
+    "speed": 24,
+    "status": "active",
+    "tempHp": 0
+   },
+   "spellcasting": {
+    "knownSpells": [],
+    "slotSpells": [],
+    "spellSlots": {
+     "1": {
+      "current": 2,
+      "max": 2
+     }
+    }
+   }
+  },
+  "sheet": {
+   "data": {
+    "characteristics": [
+     {
+      "advances": 5,
+      "base": 30,
+      "bonus": 3,
+      "key": "ws",
+      "mod": 0,
+      "value": 35
+     },
+     {
+      "advances": 0,
+      "base": 30,
+      "bonus": 3,
+      "key": "bs",
+      "mod": 0,
+      "value": 30
+     },
+     {
+      "advances": 0,
+      "base": 30,
+      "bonus": 3,
+      "key": "s",
+      "mod": 0,
+      "value": 30
+     },
+     {
+      "advances": 5,
+      "base": 30,
+      "bonus": 3,
+      "key": "t",
+      "mod": 0,
+      "value": 35
+     },
+     {
+      "advances": 0,
+      "base": 30,
+      "bonus": 3,
+      "key": "i",
+      "mod": 0,
+      "value": 30
+     },
+     {
+      "advances": 0,
+      "base": 30,
+      "bonus": 3,
+      "key": "ag",
+      "mod": 0,
+      "value": 30
+     },
+     {
+      "advances": 0,
+      "base": 30,
+      "bonus": 3,
+      "key": "dex",
+      "mod": 0,
+      "value": 30
+     },
+     {
+      "advances": 0,
+      "base": 30,
+      "bonus": 3,
+      "key": "int",
+      "mod": 0,
+      "value": 30
+     },
+     {
+      "advances": 0,
+      "base": 30,
+      "bonus": 3,
+      "key": "wp",
+      "mod": 0,
+      "value": 30
+     },
+     {
+      "advances": 0,
+      "base": 30,
+      "bonus": 3,
+      "key": "fel",
+      "mod": 0,
+      "value": 30
+     }
+    ],
+    "corruption": {
+     "mutations": [],
+     "points": 0,
+     "threshold": 6
+    },
+    "fate": 3,
+    "fateLeft": 3,
+    "fortune": 3,
+    "fortuneMax": 3,
+    "move": {
+     "runYd": 16,
+     "value": 4,
+     "walkYd": 8
+    },
+    "sin": 0,
+    "skills": [
+     {
+      "advances": 0,
+      "characteristic": "ag",
+      "key": "athletics",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "fel",
+      "key": "bribery",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "wp",
+      "key": "charm-animal",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "fel",
+      "key": "charm",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "s",
+      "key": "climb",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "wp",
+      "key": "cool",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 5,
+      "characteristic": "ag",
+      "key": "dodge",
+      "kind": "basic",
+      "target": 35,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "t",
+      "key": "drink",
+      "kind": "basic",
+      "target": 35,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "ag",
+      "key": "drive",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "t",
+      "key": "endurance",
+      "kind": "basic",
+      "target": 35,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "fel",
+      "key": "entertain",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "int",
+      "key": "gamble",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "fel",
+      "key": "gossip",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "fel",
+      "key": "haggle",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "s",
+      "key": "intimidate",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "i",
+      "key": "intuition",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "fel",
+      "key": "leadership",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "ws",
+      "key": "melee",
+      "kind": "basic",
+      "spec": "basic",
+      "target": 35,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "i",
+      "key": "navigation",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "i",
+      "key": "perception",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "ag",
+      "key": "ride",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "s",
+      "key": "row",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "ag",
+      "key": "stealth",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "int",
+      "key": "survival",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "int",
+      "key": "animal-care",
+      "kind": "advanced",
+      "target": 30,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "int",
+      "key": "animal-training",
+      "kind": "advanced",
+      "target": 30,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "wp",
+      "key": "channelling",
+      "kind": "advanced",
+      "target": 30,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "int",
+      "key": "evaluate",
+      "kind": "advanced",
+      "target": 30,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "int",
+      "key": "heal",
+      "kind": "advanced",
+      "target": 30,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "dex",
+      "key": "lockpicking",
+      "kind": "advanced",
+      "target": 30,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "fel",
+      "key": "pray",
+      "kind": "advanced",
+      "target": 30,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "int",
+      "key": "research",
+      "kind": "advanced",
+      "target": 30,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "ag",
+      "key": "sail",
+      "kind": "advanced",
+      "target": 30,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "int",
+      "key": "signs",
+      "kind": "advanced",
+      "target": 30,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "dex",
+      "key": "sleight-of-hand",
+      "kind": "advanced",
+      "target": 30,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "s",
+      "key": "swim",
+      "kind": "advanced",
+      "target": 30,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "i",
+      "key": "track",
+      "kind": "advanced",
+      "target": 30,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "dex",
+      "key": "traps",
+      "kind": "advanced",
+      "target": 30,
+      "trained": false
+     }
+    ],
+    "wounds": {
+     "breakdown": [
+      {
+       "label": "characterProfile.sheet.lines.wounds",
+       "params": {
+        "extra": 0,
+        "sb": 3,
+        "tb": 3,
+        "wpb": 3
+       }
+      }
+     ],
+     "max": 12
+    }
+   },
+   "key": "wfrp"
+  }
+ },
+ "legacy hero: corruption points before mutations existed": {
+  "participant": {
+   "abilities": {
+    "baseInitiative": 30,
+    "charisma": 10,
+    "constitution": 10,
+    "creatureType": "humanoid",
+    "dexterity": 10,
+    "initiative": 30,
+    "intelligence": 10,
+    "level": 1,
+    "modifiers": {
+     "charisma": 0,
+     "constitution": 0,
+     "dexterity": 0,
+     "intelligence": 0,
+     "strength": 0,
+     "wisdom": 0
+    },
+    "proficiencyBonus": 0,
+    "race": "Lowlander",
+    "raceId": "Lowlander",
+    "strength": 10,
+    "system": {
+     "data": {
+      "characteristics": {
+       "advances": {
+        "ag": 0,
+        "bs": 0,
+        "dex": 0,
+        "fel": 0,
+        "i": 0,
+        "int": 0,
+        "s": 0,
+        "t": 0,
+        "wp": 0,
+        "ws": 2
+       },
+       "base": {
+        "ag": 30,
+        "bs": 30,
+        "dex": 30,
+        "fel": 30,
+        "i": 30,
+        "int": 30,
+        "s": 30,
+        "t": 30,
+        "wp": 30,
+        "ws": 30
+       },
+       "extraWounds": 0,
+       "fate": 3,
+       "ledger": [],
+       "move": 4,
+       "skillAdvances": {},
+       "spentArchived": 0,
+       "talents": {}
+      },
+      "stats": {
+       "ag": 30,
+       "ap": {
+        "arm": 0,
+        "body": 0,
+        "head": 0,
+        "leg": 0
+       },
+       "diseases": 0,
+       "sb": 3,
+       "tb": 3
+      }
+     },
+     "key": "wfrp"
+    },
+    "wisdom": 10
+   },
+   "actionFlags": {
+    "hasExtraTurn": false,
+    "hasUsedAction": false,
+    "hasUsedBonusAction": false,
+    "hasUsedReaction": false
+   },
+   "basicInfo": {
+    "battleId": "b1",
+    "controlledBy": "player-1",
+    "id": "saved-0-<ms>",
+    "name": "Saved",
+    "side": "ally",
+    "sourceId": "saved",
+    "sourceType": "character"
+   },
+   "battleData": {
+    "abilityUsage": {},
+    "activeEffects": [],
+    "artifactSets": [],
+    "attacks": [
+     {
+      "attackBonus": 0,
+      "damageDice": "",
+      "damageType": "physical",
+      "id": "default-melee",
+      "name": "Unarmed Strike",
+      "type": "melee"
+     },
+     {
+      "attackBonus": 0,
+      "damageDice": "",
+      "damageType": "physical",
+      "id": "default-ranged",
+      "name": "Ranged Attack",
+      "type": "ranged"
+     }
+    ],
+    "equippedArtifacts": [],
+    "ingredientStock": {
+     "items": [],
+     "purseCp": 0,
+     "usedCp": 0
+    },
+    "pendingExtraActions": 0,
+    "resolvedAbilities": [],
+    "schoolMastery": {},
+    "system": {
+     "data": {
+      "fortune": 3
+     },
+     "key": "wfrp"
+    }
+   },
+   "combatStats": {
+    "armorClass": 10,
+    "currentHp": 12,
+    "maxHp": 12,
+    "maxTargets": 1,
+    "minTargets": 1,
+    "speed": 24,
+    "status": "active",
+    "tempHp": 0
+   },
+   "spellcasting": {
+    "knownSpells": [],
+    "slotSpells": [],
+    "spellSlots": {
+     "1": {
+      "current": 2,
+      "max": 2
+     }
+    }
+   }
+  },
+  "sheet": {
+   "data": {
+    "characteristics": [
+     {
+      "advances": 2,
+      "base": 30,
+      "bonus": 3,
+      "key": "ws",
+      "mod": 0,
+      "value": 32
+     },
+     {
+      "advances": 0,
+      "base": 30,
+      "bonus": 3,
+      "key": "bs",
+      "mod": 0,
+      "value": 30
+     },
+     {
+      "advances": 0,
+      "base": 30,
+      "bonus": 3,
+      "key": "s",
+      "mod": 0,
+      "value": 30
+     },
+     {
+      "advances": 0,
+      "base": 30,
+      "bonus": 3,
+      "key": "t",
+      "mod": 0,
+      "value": 30
+     },
+     {
+      "advances": 0,
+      "base": 30,
+      "bonus": 3,
+      "key": "i",
+      "mod": 0,
+      "value": 30
+     },
+     {
+      "advances": 0,
+      "base": 30,
+      "bonus": 3,
+      "key": "ag",
+      "mod": 0,
+      "value": 30
+     },
+     {
+      "advances": 0,
+      "base": 30,
+      "bonus": 3,
+      "key": "dex",
+      "mod": 0,
+      "value": 30
+     },
+     {
+      "advances": 0,
+      "base": 30,
+      "bonus": 3,
+      "key": "int",
+      "mod": 0,
+      "value": 30
+     },
+     {
+      "advances": 0,
+      "base": 30,
+      "bonus": 3,
+      "key": "wp",
+      "mod": 0,
+      "value": 30
+     },
+     {
+      "advances": 0,
+      "base": 30,
+      "bonus": 3,
+      "key": "fel",
+      "mod": 0,
+      "value": 30
+     }
+    ],
+    "corruption": {
+     "mutations": [],
+     "points": 4,
+     "threshold": 6
+    },
+    "fate": 3,
+    "fateLeft": 3,
+    "fortune": 3,
+    "fortuneMax": 3,
+    "move": {
+     "runYd": 16,
+     "value": 4,
+     "walkYd": 8
+    },
+    "sin": 0,
+    "skills": [
+     {
+      "advances": 0,
+      "characteristic": "ag",
+      "key": "athletics",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "fel",
+      "key": "bribery",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "wp",
+      "key": "charm-animal",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "fel",
+      "key": "charm",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "s",
+      "key": "climb",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "wp",
+      "key": "cool",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "ag",
+      "key": "dodge",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "t",
+      "key": "drink",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "ag",
+      "key": "drive",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "t",
+      "key": "endurance",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "fel",
+      "key": "entertain",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "int",
+      "key": "gamble",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "fel",
+      "key": "gossip",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "fel",
+      "key": "haggle",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "s",
+      "key": "intimidate",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "i",
+      "key": "intuition",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "fel",
+      "key": "leadership",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "ws",
+      "key": "melee",
+      "kind": "basic",
+      "spec": "basic",
+      "target": 32,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "i",
+      "key": "navigation",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "i",
+      "key": "perception",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "ag",
+      "key": "ride",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "s",
+      "key": "row",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "ag",
+      "key": "stealth",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "int",
+      "key": "survival",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "int",
+      "key": "animal-care",
+      "kind": "advanced",
+      "target": 30,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "int",
+      "key": "animal-training",
+      "kind": "advanced",
+      "target": 30,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "wp",
+      "key": "channelling",
+      "kind": "advanced",
+      "target": 30,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "int",
+      "key": "evaluate",
+      "kind": "advanced",
+      "target": 30,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "int",
+      "key": "heal",
+      "kind": "advanced",
+      "target": 30,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "dex",
+      "key": "lockpicking",
+      "kind": "advanced",
+      "target": 30,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "fel",
+      "key": "pray",
+      "kind": "advanced",
+      "target": 30,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "int",
+      "key": "research",
+      "kind": "advanced",
+      "target": 30,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "ag",
+      "key": "sail",
+      "kind": "advanced",
+      "target": 30,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "int",
+      "key": "signs",
+      "kind": "advanced",
+      "target": 30,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "dex",
+      "key": "sleight-of-hand",
+      "kind": "advanced",
+      "target": 30,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "s",
+      "key": "swim",
+      "kind": "advanced",
+      "target": 30,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "i",
+      "key": "track",
+      "kind": "advanced",
+      "target": 30,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "dex",
+      "key": "traps",
+      "kind": "advanced",
+      "target": 30,
+      "trained": false
+     }
+    ],
+    "wounds": {
+     "breakdown": [
+      {
+       "label": "characterProfile.sheet.lines.wounds",
+       "params": {
+        "extra": 0,
+        "sb": 3,
+        "tb": 3,
+        "wpb": 3
+       }
+      }
+     ],
+     "max": 12
+    }
+   },
+   "key": "wfrp"
+  }
+ },
+ "legacy hero: one-point steps, single endeavour, text mutation": {
+  "participant": {
+   "abilities": {
+    "baseInitiative": 30,
+    "charisma": 10,
+    "constitution": 10,
+    "creatureType": "humanoid",
+    "dexterity": 10,
+    "initiative": 30,
+    "intelligence": 10,
+    "level": 1,
+    "modifiers": {
+     "charisma": 0,
+     "constitution": 0,
+     "dexterity": 0,
+     "intelligence": 0,
+     "strength": 0,
+     "wisdom": 0
+    },
+    "proficiencyBonus": 0,
+    "race": "Lowlander",
+    "raceId": "Lowlander",
+    "strength": 10,
+    "system": {
+     "data": {
+      "characteristics": {
+       "advances": {
+        "ag": 0,
+        "bs": 0,
+        "dex": 0,
+        "fel": 0,
+        "i": 0,
+        "int": 0,
+        "s": 0,
+        "t": 5,
+        "wp": 0,
+        "ws": 5
+       },
+       "base": {
+        "ag": 30,
+        "bs": 30,
+        "dex": 30,
+        "fel": 30,
+        "i": 30,
+        "int": 30,
+        "s": 30,
+        "t": 35,
+        "wp": 30,
+        "ws": 30
+       },
+       "career": {
+        "careerId": "career-vermin-warden",
+        "ticks": [
+         "characteristic:ws",
+         "skill:dodge",
+         "talent:Hard Head"
+        ],
+        "tier": 2
+       },
+       "extraWounds": 0,
+       "fate": 3,
+       "ledger": [],
+       "move": 3,
+       "skillAdvances": {
+        "dodge": 5
+       },
+       "spentArchived": 175,
+       "talents": {
+        "Hard Head": 1
+       }
+      },
+      "stats": {
+       "ag": 30,
+       "ap": {
+        "arm": 0,
+        "body": 0,
+        "head": 0,
+        "leg": 0
+       },
+       "diseases": 0,
+       "sb": 3,
+       "tb": 4
+      }
+     },
+     "key": "wfrp"
+    },
+    "wisdom": 10
+   },
+   "actionFlags": {
+    "hasExtraTurn": false,
+    "hasUsedAction": false,
+    "hasUsedBonusAction": false,
+    "hasUsedReaction": false
+   },
+   "basicInfo": {
+    "battleId": "b1",
+    "controlledBy": "player-1",
+    "id": "saved-0-<ms>",
+    "name": "Saved",
+    "side": "ally",
+    "sourceId": "saved",
+    "sourceType": "character"
+   },
+   "battleData": {
+    "abilityUsage": {},
+    "activeEffects": [],
+    "artifactSets": [],
+    "attacks": [
+     {
+      "attackBonus": 0,
+      "damageDice": "",
+      "damageType": "physical",
+      "id": "default-melee",
+      "name": "Unarmed Strike",
+      "type": "melee"
+     },
+     {
+      "attackBonus": 0,
+      "damageDice": "",
+      "damageType": "physical",
+      "id": "default-ranged",
+      "name": "Ranged Attack",
+      "type": "ranged"
+     }
+    ],
+    "equippedArtifacts": [],
+    "ingredientStock": {
+     "items": [],
+     "purseCp": 0,
+     "usedCp": 0
+    },
+    "pendingExtraActions": 0,
+    "resolvedAbilities": [
+     {
+      "effects": [
+       {
+        "condition": "stunned",
+        "kind": "wfrpConditionGuard",
+        "per": "encounter",
+        "reduce": 1
+       }
+      ],
+      "id": "talent:Hard Head#1.a1",
+      "key": "feat:Hard Head:talent:Hard Head#1.a1",
+      "name": "Hard Head",
+      "source": {
+       "icon": null,
+       "id": "Hard Head",
+       "name": "Hard Head",
+       "type": "feat"
+      },
+      "trigger": {
+       "event": "passive"
+      }
+     }
+    ],
+    "schoolMastery": {},
+    "system": {
+     "data": {
+      "fortune": 3
+     },
+     "key": "wfrp"
+    }
+   },
+   "combatStats": {
+    "armorClass": 10,
+    "currentHp": 16,
+    "maxHp": 16,
+    "maxTargets": 1,
+    "minTargets": 1,
+    "speed": 18,
+    "status": "active",
+    "tempHp": 0
+   },
+   "spellcasting": {
+    "knownSpells": [],
+    "slotSpells": [],
+    "spellSlots": {
+     "1": {
+      "current": 2,
+      "max": 2
+     }
+    }
+   }
+  },
+  "sheet": {
+   "data": {
+    "characteristics": [
+     {
+      "advances": 5,
+      "base": 30,
+      "bonus": 3,
+      "key": "ws",
+      "mod": 0,
+      "value": 35
+     },
+     {
+      "advances": 0,
+      "base": 30,
+      "bonus": 3,
+      "key": "bs",
+      "mod": 0,
+      "value": 30
+     },
+     {
+      "advances": 0,
+      "base": 30,
+      "bonus": 3,
+      "key": "s",
+      "mod": 0,
+      "value": 30
+     },
+     {
+      "advances": 5,
+      "base": 30,
+      "bonus": 4,
+      "key": "t",
+      "mod": 5,
+      "value": 40
+     },
+     {
+      "advances": 0,
+      "base": 30,
+      "bonus": 3,
+      "key": "i",
+      "mod": 0,
+      "value": 30
+     },
+     {
+      "advances": 0,
+      "base": 30,
+      "bonus": 3,
+      "key": "ag",
+      "mod": 0,
+      "value": 30
+     },
+     {
+      "advances": 0,
+      "base": 30,
+      "bonus": 3,
+      "key": "dex",
+      "mod": 0,
+      "value": 30
+     },
+     {
+      "advances": 0,
+      "base": 30,
+      "bonus": 3,
+      "key": "int",
+      "mod": 0,
+      "value": 30
+     },
+     {
+      "advances": 0,
+      "base": 30,
+      "bonus": 3,
+      "key": "wp",
+      "mod": 0,
+      "value": 30
+     },
+     {
+      "advances": 0,
+      "base": 30,
+      "bonus": 3,
+      "key": "fel",
+      "mod": 0,
+      "value": 30
+     }
+    ],
+    "corruption": {
+     "mutations": [
+      {
+       "at": "<time>",
+       "effects": [
+        {
+         "amount": 5,
+         "key": "t",
+         "type": "characteristic"
+        },
+        {
+         "amount": -1,
+         "type": "move"
+        },
+        {
+         "amount": 2,
+         "type": "maxWounds"
+        }
+       ],
+       "id": "mut-old-1",
+       "kind": "physical",
+       "roll": 42,
+       "text": "Scaled forearms"
+      }
+     ],
+     "points": 3,
+     "threshold": 7
+    },
+    "fate": 3,
+    "fateLeft": 3,
+    "fortune": 3,
+    "fortuneMax": 3,
+    "move": {
+     "runYd": 12,
+     "value": 3,
+     "walkYd": 6
+    },
+    "sin": 0,
+    "skills": [
+     {
+      "advances": 0,
+      "characteristic": "ag",
+      "key": "athletics",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "fel",
+      "key": "bribery",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "wp",
+      "key": "charm-animal",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "fel",
+      "key": "charm",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "s",
+      "key": "climb",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "wp",
+      "key": "cool",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 5,
+      "characteristic": "ag",
+      "key": "dodge",
+      "kind": "basic",
+      "target": 35,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "t",
+      "key": "drink",
+      "kind": "basic",
+      "target": 40,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "ag",
+      "key": "drive",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "t",
+      "key": "endurance",
+      "kind": "basic",
+      "target": 40,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "fel",
+      "key": "entertain",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "int",
+      "key": "gamble",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "fel",
+      "key": "gossip",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "fel",
+      "key": "haggle",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "s",
+      "key": "intimidate",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "i",
+      "key": "intuition",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "fel",
+      "key": "leadership",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "ws",
+      "key": "melee",
+      "kind": "basic",
+      "spec": "basic",
+      "target": 35,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "i",
+      "key": "navigation",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "i",
+      "key": "perception",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "ag",
+      "key": "ride",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "s",
+      "key": "row",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "ag",
+      "key": "stealth",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "int",
+      "key": "survival",
+      "kind": "basic",
+      "target": 30,
+      "trained": true
+     },
+     {
+      "advances": 0,
+      "characteristic": "int",
+      "key": "animal-care",
+      "kind": "advanced",
+      "target": 30,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "int",
+      "key": "animal-training",
+      "kind": "advanced",
+      "target": 30,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "wp",
+      "key": "channelling",
+      "kind": "advanced",
+      "target": 30,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "int",
+      "key": "evaluate",
+      "kind": "advanced",
+      "target": 30,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "int",
+      "key": "heal",
+      "kind": "advanced",
+      "target": 30,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "dex",
+      "key": "lockpicking",
+      "kind": "advanced",
+      "target": 30,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "fel",
+      "key": "pray",
+      "kind": "advanced",
+      "target": 30,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "int",
+      "key": "research",
+      "kind": "advanced",
+      "target": 30,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "ag",
+      "key": "sail",
+      "kind": "advanced",
+      "target": 30,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "int",
+      "key": "signs",
+      "kind": "advanced",
+      "target": 30,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "dex",
+      "key": "sleight-of-hand",
+      "kind": "advanced",
+      "target": 30,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "s",
+      "key": "swim",
+      "kind": "advanced",
+      "target": 30,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "i",
+      "key": "track",
+      "kind": "advanced",
+      "target": 30,
+      "trained": false
+     },
+     {
+      "advances": 0,
+      "characteristic": "dex",
+      "key": "traps",
+      "kind": "advanced",
+      "target": 30,
+      "trained": false
+     }
+    ],
+    "wounds": {
+     "breakdown": [
+      {
+       "label": "characterProfile.sheet.lines.wounds",
+       "params": {
+        "extra": 0,
+        "sb": 3,
+        "tb": 4,
+        "wpb": 3
+       }
+      },
+      {
+       "label": "characterProfile.sheet.lines.woundsMutation",
+       "params": {
+        "amount": 2
+       }
+      }
+     ],
+     "max": 16
+    }
+   },
+   "key": "wfrp"
+  }
+ }
+}

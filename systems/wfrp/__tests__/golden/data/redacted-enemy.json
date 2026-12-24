@@ -1,0 +1,1334 @@
+[
+ {
+  "abilities": {
+   "baseInitiative": 10,
+   "charisma": 10,
+   "constitution": 10,
+   "dexterity": 10,
+   "initiative": 10,
+   "intelligence": 10,
+   "level": 1,
+   "modifiers": {
+    "charisma": 0,
+    "constitution": 0,
+    "dexterity": 0,
+    "intelligence": 0,
+    "strength": 0,
+    "wisdom": 0
+   },
+   "proficiencyBonus": 0,
+   "race": "human",
+   "strength": 10,
+   "system": {
+    "data": {
+     "characteristics": {
+      "move": 4
+     },
+     "stats": {
+      "ag": 0,
+      "ap": {
+       "arm": 0,
+       "body": 0,
+       "head": 0,
+       "leg": 0
+      },
+      "sb": 0,
+      "tb": 0
+     }
+    },
+    "key": "wfrp"
+   },
+   "wisdom": 10
+  },
+  "actionFlags": {
+   "hasExtraTurn": false,
+   "hasUsedAction": false,
+   "hasUsedBonusAction": false,
+   "hasUsedReaction": false
+  },
+  "basicInfo": {
+   "battleId": "b1",
+   "controlledBy": "owner",
+   "id": "hero-arcanist",
+   "name": "Ottilie Brandt",
+   "side": "enemy",
+   "sourceId": "character-hero-arcanist",
+   "sourceType": "character"
+  },
+  "battleData": {
+   "activeEffects": [],
+   "attacks": [],
+   "equippedArtifacts": [],
+   "resolvedAbilities": [],
+   "system": {
+    "data": {
+     "actLastRound": 4,
+     "channelledNow": true,
+     "dispelProgress": {
+      "castId": "veil-of-ash-<ms>",
+      "progress": 3,
+      "targetId": "unit-master-caster"
+     },
+     "dispelRound": 4,
+     "gateFailed": [
+      "hero-holy-blade"
+     ],
+     "lastCast": {
+      "at": {
+       "x": 7,
+       "y": 4
+      },
+      "critBonus": "totalPower",
+      "sl": 3,
+      "spell": "Spark Flick",
+      "targets": [
+       {
+        "x": 11,
+        "y": 5
+       },
+       {
+        "x": 11,
+        "y": 6
+       }
+      ]
+     },
+     "lastHand": "cast",
+     "malignant": true,
+     "miscastSl": 4
+    },
+    "key": "wfrp"
+   }
+  },
+  "combatStats": {
+   "armorClass": 0,
+   "currentHp": 75,
+   "maxHp": 100,
+   "maxTargets": 1,
+   "minTargets": 1,
+   "morale": 0,
+   "speed": 30,
+   "status": "active",
+   "tempHp": 0
+  },
+  "spellcasting": {
+   "knownSpells": [],
+   "spellSlots": {}
+  }
+ },
+ {
+  "abilities": {
+   "baseInitiative": 10,
+   "charisma": 10,
+   "constitution": 10,
+   "dexterity": 10,
+   "initiative": 10,
+   "intelligence": 10,
+   "level": 1,
+   "modifiers": {
+    "charisma": 0,
+    "constitution": 0,
+    "dexterity": 0,
+    "intelligence": 0,
+    "strength": 0,
+    "wisdom": 0
+   },
+   "proficiencyBonus": 0,
+   "race": "human",
+   "strength": 10,
+   "system": {
+    "data": {
+     "characteristics": {
+      "move": 4
+     },
+     "stats": {
+      "ag": 0,
+      "ap": {
+       "arm": 0,
+       "body": 0,
+       "head": 0,
+       "leg": 0
+      },
+      "sb": 0,
+      "tb": 0
+     }
+    },
+    "key": "wfrp"
+   },
+   "wisdom": 10
+  },
+  "actionFlags": {
+   "hasExtraTurn": false,
+   "hasUsedAction": false,
+   "hasUsedBonusAction": false,
+   "hasUsedReaction": false
+  },
+  "basicInfo": {
+   "battleId": "b1",
+   "controlledBy": "owner",
+   "id": "hero-battle-arcanist",
+   "name": "Joris Vael",
+   "side": "enemy",
+   "sourceId": "character-hero-battle-arcanist",
+   "sourceType": "character"
+  },
+  "battleData": {
+   "activeEffects": [],
+   "attacks": [],
+   "equippedArtifacts": [],
+   "resolvedAbilities": [],
+   "system": {
+    "data": {
+     "conditionRules": {
+      "entangled": {
+       "lock": true,
+       "untilRound": 6
+      },
+      "prone": {
+       "endTest": "athletics",
+       "moveTest": {
+        "difficulty": "challenging",
+        "onFail": {
+         "condition": "prone",
+         "levels": 1
+        },
+        "test": "athletics"
+       },
+       "then": {
+        "condition": "fatigued",
+        "levels": 1,
+        "rounds": 2
+       }
+      },
+      "spellbound": {
+       "roundTest": {
+        "at": "roundStart",
+        "difficulty": "challenging",
+        "onFail": "loseTurn",
+        "test": "endurance"
+       },
+       "untilRound": 5
+      }
+     },
+     "entangledStrength": 45,
+     "lastCast": {
+      "at": {
+       "x": 3,
+       "y": 9
+      },
+      "sl": 2,
+      "spell": "Howling Skull"
+     },
+     "lastHand": "cast",
+     "noMagicThisTurn": true
+    },
+    "key": "wfrp"
+   }
+  },
+  "combatStats": {
+   "armorClass": 0,
+   "currentHp": 75,
+   "maxHp": 100,
+   "maxTargets": 1,
+   "minTargets": 1,
+   "morale": 0,
+   "speed": 30,
+   "status": "active",
+   "tempHp": 0
+  },
+  "spellcasting": {
+   "knownSpells": [],
+   "spellSlots": {}
+  }
+ },
+ {
+  "abilities": {
+   "baseInitiative": 10,
+   "charisma": 10,
+   "constitution": 10,
+   "dexterity": 10,
+   "initiative": 10,
+   "intelligence": 10,
+   "level": 1,
+   "modifiers": {
+    "charisma": 0,
+    "constitution": 0,
+    "dexterity": 0,
+    "intelligence": 0,
+    "strength": 0,
+    "wisdom": 0
+   },
+   "proficiencyBonus": 0,
+   "race": "human",
+   "strength": 10,
+   "system": {
+    "data": {
+     "characteristics": {
+      "move": 4
+     },
+     "stats": {
+      "ag": 0,
+      "ap": {
+       "arm": 0,
+       "body": 0,
+       "head": 0,
+       "leg": 0
+      },
+      "sb": 0,
+      "tb": 0
+     }
+    },
+    "key": "wfrp"
+   },
+   "wisdom": 10
+  },
+  "actionFlags": {
+   "hasExtraTurn": false,
+   "hasUsedAction": false,
+   "hasUsedBonusAction": false,
+   "hasUsedReaction": false
+  },
+  "basicInfo": {
+   "battleId": "b1",
+   "controlledBy": "owner",
+   "id": "hero-holy-blade",
+   "name": "Sister Maren",
+   "side": "enemy",
+   "sourceId": "character-hero-holy-blade",
+   "sourceType": "character"
+  },
+  "battleData": {
+   "activeEffects": [],
+   "attacks": [],
+   "equippedArtifacts": [],
+   "resolvedAbilities": [],
+   "system": {
+    "data": {
+     "conditionTests": [
+      "bleeding",
+      "poisoned"
+     ],
+     "fear": {
+      "unit-brute": {
+       "rating": 3,
+       "round": 3,
+       "sl": 1
+      }
+     },
+     "fearTestBy": "hero-lancer",
+     "guardUsed": {
+      "broken": true,
+      "stunned": true
+     },
+     "pending": {
+      "ailments": [
+       {
+        "kind": "festering",
+        "op": "inflict"
+       },
+       {
+        "kind": "disease",
+        "label": "Marsh Fever",
+        "op": "cure"
+       }
+      ],
+      "corruption": 1
+     },
+     "psychologyTested": {
+      "fear": 3,
+      "fear:unit-brute": 1
+     },
+     "sessionUsed": [
+      "feat:focused-mind:a1"
+     ],
+     "stabilisedUntil": 8
+    },
+    "key": "wfrp"
+   }
+  },
+  "combatStats": {
+   "armorClass": 0,
+   "currentHp": 40,
+   "maxHp": 100,
+   "maxTargets": 1,
+   "minTargets": 1,
+   "morale": 0,
+   "speed": 30,
+   "status": "active",
+   "tempHp": 0
+  },
+  "spellcasting": {
+   "knownSpells": [],
+   "spellSlots": {}
+  }
+ },
+ {
+  "abilities": {
+   "baseInitiative": 10,
+   "charisma": 10,
+   "constitution": 10,
+   "dexterity": 10,
+   "initiative": 10,
+   "intelligence": 10,
+   "level": 1,
+   "modifiers": {
+    "charisma": 0,
+    "constitution": 0,
+    "dexterity": 0,
+    "intelligence": 0,
+    "strength": 0,
+    "wisdom": 0
+   },
+   "proficiencyBonus": 0,
+   "race": "human",
+   "strength": 10,
+   "system": {
+    "data": {
+     "characteristics": {
+      "move": 4
+     },
+     "stats": {
+      "ag": 0,
+      "ap": {
+       "arm": 0,
+       "body": 0,
+       "head": 0,
+       "leg": 0
+      },
+      "sb": 0,
+      "tb": 0
+     }
+    },
+    "key": "wfrp"
+   },
+   "wisdom": 10
+  },
+  "actionFlags": {
+   "hasExtraTurn": false,
+   "hasUsedAction": false,
+   "hasUsedBonusAction": false,
+   "hasUsedReaction": false
+  },
+  "basicInfo": {
+   "battleId": "b1",
+   "controlledBy": "owner",
+   "id": "hero-sellsword",
+   "name": "Dace Harrow",
+   "side": "enemy",
+   "sourceId": "character-hero-sellsword",
+   "sourceType": "character"
+  },
+  "battleData": {
+   "activeEffects": [],
+   "attacks": [],
+   "equippedArtifacts": [],
+   "resolvedAbilities": [],
+   "system": {
+    "data": {
+     "actLastNext": true,
+     "actLastRound": 4,
+     "defensive": {
+      "skill": "dodge"
+     },
+     "engagedWith": {
+      "unit-brute": 2,
+      "unit-wolf": 1
+     },
+     "lastHand": "off",
+     "meleeHit": true,
+     "momentum": true,
+     "momentumAttack": true,
+     "moveMode": "run",
+     "oopsPenalty": "next",
+     "weaponWear": {
+      "arming-sword": 2,
+      "parrying-dagger": 1
+     }
+    },
+    "key": "wfrp"
+   }
+  },
+  "combatStats": {
+   "armorClass": 0,
+   "currentHp": 75,
+   "maxHp": 100,
+   "maxTargets": 1,
+   "minTargets": 1,
+   "morale": 0,
+   "speed": 30,
+   "status": "active",
+   "tempHp": 0
+  },
+  "spellcasting": {
+   "knownSpells": [],
+   "spellSlots": {}
+  }
+ },
+ {
+  "abilities": {
+   "baseInitiative": 10,
+   "charisma": 10,
+   "constitution": 10,
+   "dexterity": 10,
+   "initiative": 10,
+   "intelligence": 10,
+   "level": 1,
+   "modifiers": {
+    "charisma": 0,
+    "constitution": 0,
+    "dexterity": 0,
+    "intelligence": 0,
+    "strength": 0,
+    "wisdom": 0
+   },
+   "proficiencyBonus": 0,
+   "race": "human",
+   "strength": 10,
+   "system": {
+    "data": {
+     "characteristics": {
+      "move": 4
+     },
+     "stats": {
+      "ag": 0,
+      "ap": {
+       "arm": 0,
+       "body": 0,
+       "head": 0,
+       "leg": 0
+      },
+      "sb": 0,
+      "tb": 0
+     }
+    },
+    "key": "wfrp"
+   },
+   "wisdom": 10
+  },
+  "actionFlags": {
+   "hasExtraTurn": false,
+   "hasUsedAction": false,
+   "hasUsedBonusAction": false,
+   "hasUsedReaction": false
+  },
+  "basicInfo": {
+   "battleId": "b1",
+   "controlledBy": "owner",
+   "id": "hero-lancer",
+   "name": "Ser Aldous Crane",
+   "side": "enemy",
+   "sourceId": "character-hero-lancer",
+   "sourceType": "character"
+  },
+  "battleData": {
+   "activeEffects": [],
+   "attacks": [],
+   "equippedArtifacts": [],
+   "resolvedAbilities": [],
+   "system": {
+    "data": {
+     "actLastRound": 3,
+     "actLastSlot": 14,
+     "aim": {
+      "targetId": "unit-drake"
+     },
+     "momentum": true,
+     "mounted": {
+      "mountId": "unit-warhorse",
+      "sb": 5
+     },
+     "moveMode": "charge",
+     "oopsPenalty": "now"
+    },
+    "key": "wfrp"
+   }
+  },
+  "combatStats": {
+   "armorClass": 0,
+   "currentHp": 75,
+   "maxHp": 100,
+   "maxTargets": 1,
+   "minTargets": 1,
+   "morale": 0,
+   "speed": 30,
+   "status": "active",
+   "tempHp": 0
+  },
+  "spellcasting": {
+   "knownSpells": [],
+   "spellSlots": {}
+  }
+ },
+ {
+  "abilities": {
+   "baseInitiative": 10,
+   "charisma": 10,
+   "constitution": 10,
+   "dexterity": 10,
+   "initiative": 10,
+   "intelligence": 10,
+   "level": 1,
+   "modifiers": {
+    "charisma": 0,
+    "constitution": 0,
+    "dexterity": 0,
+    "intelligence": 0,
+    "strength": 0,
+    "wisdom": 0
+   },
+   "proficiencyBonus": 0,
+   "race": "human",
+   "strength": 10,
+   "system": {
+    "data": {
+     "characteristics": {
+      "move": 4
+     },
+     "stats": {
+      "ag": 0,
+      "ap": {
+       "arm": 0,
+       "body": 0,
+       "head": 0,
+       "leg": 0
+      },
+      "sb": 0,
+      "tb": 0
+     }
+    },
+    "key": "wfrp"
+   },
+   "wisdom": 10
+  },
+  "actionFlags": {
+   "hasExtraTurn": false,
+   "hasUsedAction": false,
+   "hasUsedBonusAction": false,
+   "hasUsedReaction": false
+  },
+  "basicInfo": {
+   "battleId": "b1",
+   "controlledBy": "owner",
+   "id": "hero-death-vower",
+   "name": "Brannoc Ironvow",
+   "side": "enemy",
+   "sourceId": "character-hero-death-vower",
+   "sourceType": "character"
+  },
+  "battleData": {
+   "activeEffects": [],
+   "attacks": [],
+   "equippedArtifacts": [],
+   "resolvedAbilities": [],
+   "system": {
+    "data": {
+     "compelled": {
+      "animosity:raiders": {
+       "group": "Raiders",
+       "kind": "animosity",
+       "round": 3
+      },
+      "hatred:beasts": {
+       "group": "Beasts",
+       "round": 2
+      }
+     },
+     "critWounds": 3,
+     "dyingRounds": 2,
+     "frenzy": true,
+     "frenzyTried": 2,
+     "hatredKill": "Beasts",
+     "momentum": true,
+     "psychologyTested": {
+      "animosity:raiders": 1,
+      "hatred:beasts": 1
+     }
+    },
+    "key": "wfrp"
+   }
+  },
+  "combatStats": {
+   "armorClass": 0,
+   "currentHp": 0,
+   "maxHp": 100,
+   "maxTargets": 1,
+   "minTargets": 1,
+   "morale": 0,
+   "speed": 30,
+   "status": "unconscious",
+   "tempHp": 0
+  },
+  "spellcasting": {
+   "knownSpells": [],
+   "spellSlots": {}
+  }
+ },
+ {
+  "abilities": {
+   "baseInitiative": 10,
+   "charisma": 10,
+   "constitution": 10,
+   "dexterity": 10,
+   "initiative": 10,
+   "intelligence": 10,
+   "level": 1,
+   "modifiers": {
+    "charisma": 0,
+    "constitution": 0,
+    "dexterity": 0,
+    "intelligence": 0,
+    "strength": 0,
+    "wisdom": 0
+   },
+   "proficiencyBonus": 0,
+   "race": "human",
+   "strength": 10,
+   "system": {
+    "data": {
+     "characteristics": {
+      "move": 4
+     },
+     "stats": {
+      "ag": 0,
+      "ap": {
+       "arm": 0,
+       "body": 0,
+       "head": 0,
+       "leg": 0
+      },
+      "sb": 0,
+      "tb": 0
+     }
+    },
+    "key": "wfrp"
+   },
+   "wisdom": 10
+  },
+  "actionFlags": {
+   "hasExtraTurn": false,
+   "hasUsedAction": false,
+   "hasUsedBonusAction": false,
+   "hasUsedReaction": false
+  },
+  "basicInfo": {
+   "battleId": "b1",
+   "controlledBy": "owner",
+   "id": "hero-courier",
+   "name": "Pim Tallow",
+   "side": "enemy",
+   "sourceId": "character-hero-courier",
+   "sourceType": "character"
+  },
+  "battleData": {
+   "activeEffects": [],
+   "attacks": [],
+   "equippedArtifacts": [],
+   "resolvedAbilities": [],
+   "system": {
+    "data": {
+     "critWounds": 3,
+     "moveMode": "flee",
+     "outOfFight": true
+    },
+    "key": "wfrp"
+   }
+  },
+  "combatStats": {
+   "armorClass": 0,
+   "currentHp": 0,
+   "maxHp": 100,
+   "maxTargets": 1,
+   "minTargets": 1,
+   "morale": 0,
+   "speed": 30,
+   "status": "unconscious",
+   "tempHp": 0
+  },
+  "spellcasting": {
+   "knownSpells": [],
+   "spellSlots": {}
+  }
+ },
+ {
+  "abilities": {
+   "baseInitiative": 10,
+   "charisma": 10,
+   "constitution": 10,
+   "dexterity": 10,
+   "initiative": 10,
+   "intelligence": 10,
+   "level": 1,
+   "modifiers": {
+    "charisma": 0,
+    "constitution": 0,
+    "dexterity": 0,
+    "intelligence": 0,
+    "strength": 0,
+    "wisdom": 0
+   },
+   "proficiencyBonus": 0,
+   "race": "human",
+   "strength": 10,
+   "wisdom": 10
+  },
+  "actionFlags": {
+   "hasExtraTurn": false,
+   "hasUsedAction": false,
+   "hasUsedBonusAction": false,
+   "hasUsedReaction": false
+  },
+  "basicInfo": {
+   "battleId": "b1",
+   "controlledBy": "owner",
+   "id": "unit-brute",
+   "name": "Blood-Fed Brute",
+   "side": "enemy",
+   "sourceId": "blood-fed-brute",
+   "sourceType": "unit"
+  },
+  "battleData": {
+   "activeEffects": [],
+   "attacks": [
+    {
+     "attackBonus": 0,
+     "damageDice": "",
+     "damageType": "physical",
+     "id": "blood-fed-brute-trait-unit:blood-fed-brute:claw-0",
+     "name": "Claw +9",
+     "noLevelDice": true,
+     "reachCells": 1,
+     "system": {
+      "data": {
+       "flaws": [],
+       "qualities": []
+      },
+      "key": "wfrp"
+     },
+     "type": "melee"
+    },
+    {
+     "attackBonus": 0,
+     "damageDice": "",
+     "damageType": "physical",
+     "id": "blood-fed-brute-trait-unit:blood-fed-brute:bite-0",
+     "name": "Bite +8",
+     "noLevelDice": true,
+     "reachCells": 1,
+     "system": {
+      "data": {
+       "flaws": [],
+       "qualities": []
+      },
+      "key": "wfrp"
+     },
+     "type": "melee"
+    }
+   ],
+   "equippedArtifacts": [],
+   "resolvedAbilities": [
+    {
+     "effects": [
+      {
+       "kind": "wfrpSize",
+       "size": "large"
+      }
+     ],
+     "id": "size",
+     "key": "unit:blood-fed-brute:size",
+     "name": "Size (Large)",
+     "source": {
+      "id": "blood-fed-brute",
+      "name": "Blood-Fed Brute",
+      "type": "unit"
+     },
+     "trigger": {
+      "event": "passive"
+     }
+    },
+    {
+     "effects": [
+      {
+       "arm": 1,
+       "body": 1,
+       "head": 1,
+       "kind": "wfrpArmour",
+       "leg": 1
+      }
+     ],
+     "id": "armour",
+     "key": "unit:blood-fed-brute:armour",
+     "name": "Armour 1",
+     "source": {
+      "id": "blood-fed-brute",
+      "name": "Blood-Fed Brute",
+      "type": "unit"
+     },
+     "trigger": {
+      "event": "passive"
+     }
+    },
+    {
+     "effects": [
+      {
+       "kind": "wfrpPsychology",
+       "psychology": "terror",
+       "value": 3
+      }
+     ],
+     "id": "fear",
+     "key": "unit:blood-fed-brute:fear",
+     "name": "Terror 3",
+     "source": {
+      "id": "blood-fed-brute",
+      "name": "Blood-Fed Brute",
+      "type": "unit"
+     },
+     "trigger": {
+      "event": "passive"
+     }
+    },
+    {
+     "effects": [
+      {
+       "group": "Living",
+       "kind": "wfrpPassion",
+       "passion": "hatred"
+      }
+     ],
+     "id": "hatred",
+     "key": "unit:blood-fed-brute:hatred",
+     "name": "Hatred (Living)",
+     "source": {
+      "id": "blood-fed-brute",
+      "name": "Blood-Fed Brute",
+      "type": "unit"
+     },
+     "trigger": {
+      "event": "passive"
+     }
+    },
+    {
+     "effects": [
+      {
+       "kind": "wfrpRegenerate"
+      }
+     ],
+     "id": "regenerate",
+     "key": "unit:blood-fed-brute:regenerate",
+     "name": "Regenerate",
+     "source": {
+      "id": "blood-fed-brute",
+      "name": "Blood-Fed Brute",
+      "type": "unit"
+     },
+     "trigger": {
+      "event": "passive"
+     }
+    },
+    {
+     "effects": [
+      {
+       "flag": "sense",
+       "kind": "flag",
+       "range": 60,
+       "sense": "darkvision"
+      }
+     ],
+     "id": "nightVision",
+     "key": "unit:blood-fed-brute:nightVision",
+     "name": "Night Vision",
+     "source": {
+      "id": "blood-fed-brute",
+      "name": "Blood-Fed Brute",
+      "type": "unit"
+     },
+     "trigger": {
+      "event": "passive"
+     }
+    },
+    {
+     "effects": [
+      {
+       "kind": "wfrpCreature",
+       "trait": "undead"
+      }
+     ],
+     "id": "undead",
+     "key": "unit:blood-fed-brute:undead",
+     "name": "Undead",
+     "source": {
+      "id": "blood-fed-brute",
+      "name": "Blood-Fed Brute",
+      "type": "unit"
+     },
+     "trigger": {
+      "event": "passive"
+     }
+    },
+    {
+     "effects": [
+      {
+       "attack": "claw",
+       "damage": 9,
+       "kind": "wfrpAttack"
+      }
+     ],
+     "id": "claw",
+     "key": "unit:blood-fed-brute:claw",
+     "name": "Claw +9",
+     "source": {
+      "id": "blood-fed-brute",
+      "name": "Blood-Fed Brute",
+      "type": "unit"
+     },
+     "trigger": {
+      "event": "passive"
+     }
+    },
+    {
+     "effects": [
+      {
+       "attack": "bite",
+       "damage": 8,
+       "kind": "wfrpAttack"
+      }
+     ],
+     "id": "bite",
+     "key": "unit:blood-fed-brute:bite",
+     "name": "Bite +8",
+     "source": {
+      "id": "blood-fed-brute",
+      "name": "Blood-Fed Brute",
+      "type": "unit"
+     },
+     "trigger": {
+      "event": "passive"
+     }
+    }
+   ],
+   "system": {
+    "data": {
+     "actLastRound": 4,
+     "compelled": {
+      "hatred:living": {
+       "group": "Living",
+       "round": 1
+      }
+     },
+     "critWounds": 1,
+     "engagedWith": {
+      "hero-sellsword": 2
+     },
+     "fireWounds": 6,
+     "grapple": {
+      "holder": true,
+      "with": "hero-battle-arcanist"
+     }
+    },
+    "key": "wfrp"
+   }
+  },
+  "combatStats": {
+   "armorClass": 0,
+   "currentHp": 75,
+   "maxHp": 100,
+   "maxTargets": 1,
+   "minTargets": 1,
+   "morale": 0,
+   "speed": 30,
+   "status": "active",
+   "tempHp": 0
+  },
+  "spellcasting": {
+   "knownSpells": [],
+   "spellSlots": {}
+  }
+ },
+ {
+  "abilities": {
+   "baseInitiative": 10,
+   "charisma": 10,
+   "constitution": 10,
+   "dexterity": 10,
+   "initiative": 10,
+   "intelligence": 10,
+   "level": 1,
+   "modifiers": {
+    "charisma": 0,
+    "constitution": 0,
+    "dexterity": 0,
+    "intelligence": 0,
+    "strength": 0,
+    "wisdom": 0
+   },
+   "proficiencyBonus": 0,
+   "race": "human",
+   "strength": 10,
+   "wisdom": 10
+  },
+  "actionFlags": {
+   "hasExtraTurn": false,
+   "hasUsedAction": false,
+   "hasUsedBonusAction": false,
+   "hasUsedReaction": false
+  },
+  "basicInfo": {
+   "battleId": "b1",
+   "controlledBy": "owner",
+   "id": "unit-drake",
+   "name": "Cinder Drake",
+   "side": "enemy",
+   "sourceId": "cinder-drake",
+   "sourceType": "unit"
+  },
+  "battleData": {
+   "activeEffects": [],
+   "attacks": [
+    {
+     "attackBonus": 0,
+     "damageDice": "",
+     "damageType": "physical",
+     "id": "cinder-drake-trait-unit:cinder-drake:claw-0",
+     "name": "Claw +8",
+     "noLevelDice": true,
+     "reachCells": 1,
+     "system": {
+      "data": {
+       "flaws": [],
+       "qualities": []
+      },
+      "key": "wfrp"
+     },
+     "type": "melee"
+    },
+    {
+     "attackBonus": 0,
+     "blastRadius": 3,
+     "damageDice": "",
+     "damageType": "physical",
+     "id": "cinder-drake-trait-unit:cinder-drake:breath-0",
+     "maxTargets": 12,
+     "name": "Breath +9",
+     "noLevelDice": true,
+     "range": "75 ft",
+     "system": {
+      "data": {
+       "breath": "fire",
+       "flaws": [],
+       "noSb": true,
+       "qualities": [
+        {
+         "key": "blast",
+         "value": 3
+        }
+       ]
+      },
+      "key": "wfrp"
+     },
+     "targetType": "aoe",
+     "type": "ranged"
+    }
+   ],
+   "equippedArtifacts": [],
+   "resolvedAbilities": [
+    {
+     "effects": [
+      {
+       "arm": 4,
+       "body": 4,
+       "head": 4,
+       "kind": "wfrpArmour",
+       "leg": 4
+      }
+     ],
+     "id": "armour",
+     "key": "unit:cinder-drake:armour",
+     "name": "Armour 4",
+     "source": {
+      "id": "cinder-drake",
+      "name": "Cinder Drake",
+      "type": "unit"
+     },
+     "trigger": {
+      "event": "passive"
+     }
+    },
+    {
+     "effects": [
+      {
+       "kind": "wfrpSize",
+       "size": "enormous"
+      }
+     ],
+     "id": "size",
+     "key": "unit:cinder-drake:size",
+     "name": "Size (Enormous)",
+     "source": {
+      "id": "cinder-drake",
+      "name": "Cinder Drake",
+      "type": "unit"
+     },
+     "trigger": {
+      "event": "passive"
+     }
+    },
+    {
+     "effects": [
+      {
+       "kind": "wfrpPsychology",
+       "psychology": "terror",
+       "value": 2
+      }
+     ],
+     "id": "fear",
+     "key": "unit:cinder-drake:fear",
+     "name": "Terror 2",
+     "source": {
+      "id": "cinder-drake",
+      "name": "Cinder Drake",
+      "type": "unit"
+     },
+     "trigger": {
+      "event": "passive"
+     }
+    },
+    {
+     "effects": [
+      {
+       "kind": "wfrpCreature",
+       "trait": "fly"
+      },
+      {
+       "flag": "ignoreDifficultTerrain",
+       "kind": "flag"
+      }
+     ],
+     "id": "flier",
+     "key": "unit:cinder-drake:flier",
+     "name": "Flier",
+     "source": {
+      "id": "cinder-drake",
+      "name": "Cinder Drake",
+      "type": "unit"
+     },
+     "trigger": {
+      "event": "passive"
+     }
+    },
+    {
+     "effects": [
+      {
+       "flag": "sense",
+       "kind": "flag",
+       "range": 60,
+       "sense": "darkvision"
+      }
+     ],
+     "id": "nightVision",
+     "key": "unit:cinder-drake:nightVision",
+     "name": "Night Vision",
+     "source": {
+      "id": "cinder-drake",
+      "name": "Cinder Drake",
+      "type": "unit"
+     },
+     "trigger": {
+      "event": "passive"
+     }
+    },
+    {
+     "effects": [
+      {
+       "attack": "claw",
+       "damage": 8,
+       "kind": "wfrpAttack"
+      }
+     ],
+     "id": "claw",
+     "key": "unit:cinder-drake:claw",
+     "name": "Claw +8",
+     "source": {
+      "id": "cinder-drake",
+      "name": "Cinder Drake",
+      "type": "unit"
+     },
+     "trigger": {
+      "event": "passive"
+     }
+    },
+    {
+     "effects": [
+      {
+       "attack": "breath",
+       "breath": "fire",
+       "damage": 9,
+       "kind": "wfrpAttack",
+       "rangeFt": 36
+      }
+     ],
+     "id": "breath",
+     "key": "unit:cinder-drake:breath",
+     "name": "Breath +9",
+     "source": {
+      "id": "cinder-drake",
+      "name": "Cinder Drake",
+      "type": "unit"
+     },
+     "trigger": {
+      "event": "passive"
+     }
+    },
+    {
+     "effects": [
+      {
+       "kind": "wfrpCreature",
+       "trait": "bestial"
+      }
+     ],
+     "id": "bestial",
+     "key": "unit:cinder-drake:bestial",
+     "name": "Bestial",
+     "source": {
+      "id": "cinder-drake",
+      "name": "Cinder Drake",
+      "type": "unit"
+     },
+     "trigger": {
+      "event": "passive"
+     }
+    }
+   ],
+   "system": {
+    "data": {
+     "breathRoll": {
+      "attackId": "trait:breath",
+      "roll": 37,
+      "seen": [
+       "hero-lancer",
+       "hero-holy-blade"
+      ]
+     },
+     "lastHand": "main",
+     "meleeHit": true,
+     "momentum": true,
+     "moveMode": "sprint"
+    },
+    "key": "wfrp"
+   }
+  },
+  "combatStats": {
+   "armorClass": 0,
+   "currentHp": 75,
+   "maxHp": 100,
+   "maxTargets": 1,
+   "minTargets": 1,
+   "morale": 0,
+   "speed": 30,
+   "status": "active",
+   "tempHp": 0
+  },
+  "spellcasting": {
+   "knownSpells": [],
+   "spellSlots": {}
+  }
+ }
+]

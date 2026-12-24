@@ -1,0 +1,111 @@
+[
+ {
+  "changed": {
+   "brute": {},
+   "mage": {
+    "actionFlags.hasUsedAction": true,
+    "battleData.system.data.channelledNow": true,
+    "battleData.system.data.channelledSl": 4
+   }
+  },
+  "en": [
+   "mage channels: 12 / 50, SL 4, banked 4"
+  ],
+  "step": "channel mage {\"roll\":12}",
+  "uk": [
+   "mage збирає силу: 12 / 50, РУ 4, накопичено 4"
+  ]
+ },
+ {
+  "changed": {
+   "brute": {
+    "battleData.turnStartPosition": {
+     "x": 1,
+     "y": 0
+    }
+   },
+   "mage": {}
+  },
+  "en": [],
+  "step": "the turn ends",
+  "uk": []
+ },
+ {
+  "changed": {
+   "brute": {
+    "actionFlags.hasUsedAction": true,
+    "battleData.system": {
+     "data": {
+      "engagedWith": {
+       "mage": 2
+      },
+      "meleeHit": true,
+      "momentum": true
+     },
+     "key": "wfrp"
+    }
+   },
+   "mage": {
+    "battleData.activeEffects": [
+     {
+      "abilityKey": "wfrp:crit:arm.1:disarmed:left",
+      "appliedAt": {
+       "round": 1,
+       "timestamp": "<time>"
+      },
+      "duration": 1,
+      "effects": [
+       {
+        "type": "disarmed:left",
+        "value": 1
+       }
+      ],
+      "id": "wfrp:crit:arm.1:disarmed:left@1#0",
+      "label": "A jolt through the wrist makes you drop what you hold.",
+      "name": "crit.wfrp.arm.1.disarmed:left",
+      "type": "debuff"
+     },
+     {
+      "abilityKey": "wfrp:cond:deafened",
+      "appliedAt": {
+       "round": 1,
+       "timestamp": "<time>"
+      },
+      "concealed": true,
+      "description": {
+       "message": "battleWfrp.conditions.deafened.description"
+      },
+      "duration": 99,
+      "effects": [
+       {
+        "type": "wfrp:deafened",
+        "value": 1
+       }
+      ],
+      "icon": "ui:deafened",
+      "id": "wfrp:cond:deafened@1#1",
+      "label": {
+       "message": "battleWfrp.conditions.deafened.label"
+      },
+      "name": "wfrp:cond:deafened",
+      "permanent": true,
+      "type": "condition"
+     }
+    ],
+    "battleData.system.data.channelledSl": null,
+    "battleData.system.data.critWounds": 1,
+    "battleData.system.data.engagedWith": {
+     "brute": 2
+    },
+    "combatStats.currentHp": 1
+   }
+  },
+  "en": [
+   "Scarred Brute #1 → mage: 13 damage (CRITICAL HIT!) | 🎲 Opposed: 11 vs 40 (SL 3) — defence parry: 63 vs 30 (SL -3), net 6 | ⚡ Momentum goes to the winner | 🩸 Critical wound for mage (Left arm): A jolt through the wrist makes you drop what you hold. | mage loses 4 SL of the pool, 0 left | mage suffers a miscast! A horrifying shriek rings in your ears. | mage: Deafened (A horrifying shriek rings in your ears.)"
+  ],
+  "step": "attack brute {\"targetId\":\"mage\",\"attackId\":\"Scarred Brute-trait-unit:Scarred Brute:weapon-0\",\"d20Roll\":11}",
+  "uk": [
+   "Scarred Brute #1 → mage: 13 шкоди (КРИТИЧНЕ ПОПАДАННЯ!) | 🎲 Протиборство: 11 проти 40 (РУ 3) — захист парирування: 63 проти 30 (РУ -3), різниця 6 | ⚡ Імпульс переходить до переможця | 🩸 Критична рана для mage (Ліва рука): A jolt through the wrist makes you drop what you hold. | mage втрачає 4 РУ пулу, лишилось 0 | mage: збій магії! A horrifying shriek rings in your ears. | mage: Оглушений звуком (A horrifying shriek rings in your ears.)"
+  ]
+ }
+]

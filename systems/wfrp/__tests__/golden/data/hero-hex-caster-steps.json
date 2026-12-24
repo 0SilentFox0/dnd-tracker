@@ -1,0 +1,449 @@
+{
+ "drafted": {
+  "alignment": null,
+  "archetype": null,
+  "background": null,
+  "campaignId": "camp",
+  "characteristics": {
+   "advances": {
+    "ag": 0,
+    "bs": 0,
+    "dex": 0,
+    "fel": 0,
+    "i": 0,
+    "int": 0,
+    "s": 0,
+    "t": 0,
+    "wp": 0,
+    "ws": 0
+   },
+   "base": {
+    "ag": 42,
+    "bs": 37,
+    "dex": 39,
+    "fel": 31,
+    "i": 50,
+    "int": 44,
+    "s": 35,
+    "t": 33,
+    "wp": 44,
+    "ws": 46
+   },
+   "career": {
+    "careerId": "Hex Caster",
+    "ticks": [],
+    "tier": 1
+   },
+   "extraWounds": 0,
+   "fate": 1,
+   "fortune": 2,
+   "ledger": [],
+   "move": 5,
+   "skillAdvances": {
+    "channelling:dusk": 15,
+    "charm": 10,
+    "cool": 5,
+    "heal": 15,
+    "language:court-speech": 30,
+    "language:old-script": 30,
+    "leadership": 5,
+    "perception": 5,
+    "ranged:bow": 5,
+    "swim": 5
+   },
+   "spentArchived": 0,
+   "talentStats": {
+    "charMods": {
+     "int": 5
+    }
+   },
+   "talents": {
+    "Clean Incantation": 1,
+    "Keen Sighting": 1,
+    "Lettered": 1,
+    "Night Owl": 1,
+    "Sharp Mind": 1,
+    "Weave Seer": 1
+   }
+  },
+  "class": "",
+  "constitution": 10,
+  "controlledBy": "player-1",
+  "experience": 0,
+  "goals": [],
+  "id": "hero-4",
+  "initiative": 10,
+  "inventory": {
+   "attuned": [],
+   "backpack": [],
+   "characterId": "hero-4",
+   "copper": 67,
+   "equipped": {},
+   "gold": 0,
+   "items": [
+    {
+     "name": "Clothing",
+     "quantity": 1
+    },
+    {
+     "name": "Dagger",
+     "quantity": 1
+    },
+    {
+     "name": "Pouch",
+     "quantity": 1
+    },
+    {
+     "name": "Sling Bag",
+     "quantity": 1
+    },
+    {
+     "name": "Candle",
+     "quantity": 2
+    },
+    {
+     "name": "Matches",
+     "quantity": 10
+    },
+    {
+     "name": "Hood or Mask",
+     "quantity": 1
+    },
+    {
+     "name": "Bundle of thorny twigs",
+     "quantity": 1
+    },
+    {
+     "name": "Stained herb pouch",
+     "quantity": 1
+    }
+   ],
+   "silver": 0,
+   "stash": []
+  },
+  "knownSpells": [],
+  "level": 1,
+  "name": "Hex Caster",
+  "race": "Veyl",
+  "resources": {},
+  "sheetEffects": [],
+  "status": "pending",
+  "type": "player"
+ },
+ "steps": [
+  {
+   "name": "advance",
+   "result": {
+    "refused": "wfrpErrors.advanceUnknown",
+    "status": 400
+   }
+  },
+  {
+   "name": "corruption.grant",
+   "result": {
+    "corruption": {
+     "last": {
+      "after": {
+       "mutationId": "<uuid>",
+       "points": 6
+      },
+      "at": "<time>",
+      "before": {
+       "points": 0
+      },
+      "id": "<uuid>",
+      "reason": "a dark bargain",
+      "summary": {
+       "mutation": {
+        "effects": [
+         {
+          "amount": -10,
+          "key": "fel",
+          "type": "characteristic"
+         }
+        ],
+        "kind": "physical",
+        "roll": 18,
+        "text": {
+         "message": "wfrpCorruption.mutations.physical.2"
+        },
+        "typeRoll": 4
+       },
+       "points": 10,
+       "pointsLost": 4,
+       "test": {
+        "outcome": "failure",
+        "roll": 83,
+        "sl": -5,
+        "target": 33
+       },
+       "threshold": 7,
+       "total": 10
+      }
+     },
+     "mutations": [
+      {
+       "at": "<time>",
+       "effects": [
+        {
+         "amount": -10,
+         "key": "fel",
+         "type": "characteristic"
+        }
+       ],
+       "id": "<uuid>",
+       "kind": "physical",
+       "roll": 18,
+       "text": {
+        "message": "wfrpCorruption.mutations.physical.2"
+       }
+      }
+     ],
+     "points": 6
+    },
+    "grantId": "<uuid>",
+    "summary": {
+     "mutation": {
+      "effects": [
+       {
+        "amount": -10,
+        "key": "fel",
+        "type": "characteristic"
+       }
+      ],
+      "kind": "physical",
+      "roll": 18,
+      "text": {
+       "message": "wfrpCorruption.mutations.physical.2"
+      },
+      "typeRoll": 4
+     },
+     "points": 10,
+     "pointsLost": 4,
+     "test": {
+      "outcome": "failure",
+      "roll": 83,
+      "sl": -5,
+      "target": 33
+     },
+     "threshold": 7,
+     "total": 10
+    }
+   }
+  },
+  {
+   "name": "corruption.grant",
+   "result": {
+    "corruption": {
+     "last": {
+      "after": {
+       "mutationId": "<uuid>",
+       "points": 12
+      },
+      "at": "<time>",
+      "before": {
+       "points": 6
+      },
+      "id": "<uuid>",
+      "reason": "another one",
+      "summary": {
+       "mutation": {
+        "effects": [
+         {
+          "amount": -5,
+          "key": "ag",
+          "type": "characteristic"
+         }
+        ],
+        "kind": "physical",
+        "roll": 3,
+        "text": {
+         "message": "wfrpCorruption.mutations.physical.1"
+        },
+        "typeRoll": 43
+       },
+       "points": 10,
+       "pointsLost": 4,
+       "test": {
+        "outcome": "failure",
+        "roll": 36,
+        "sl": 0,
+        "target": 33
+       },
+       "threshold": 7,
+       "total": 16
+      }
+     },
+     "mutations": [
+      {
+       "at": "<time>",
+       "effects": [
+        {
+         "amount": -10,
+         "key": "fel",
+         "type": "characteristic"
+        }
+       ],
+       "id": "<uuid>",
+       "kind": "physical",
+       "roll": 18,
+       "text": {
+        "message": "wfrpCorruption.mutations.physical.2"
+       }
+      },
+      {
+       "at": "<time>",
+       "effects": [
+        {
+         "amount": -5,
+         "key": "ag",
+         "type": "characteristic"
+        }
+       ],
+       "id": "<uuid>",
+       "kind": "physical",
+       "roll": 3,
+       "text": {
+        "message": "wfrpCorruption.mutations.physical.1"
+       }
+      }
+     ],
+     "points": 12
+    },
+    "grantId": "<uuid>",
+    "summary": {
+     "mutation": {
+      "effects": [
+       {
+        "amount": -5,
+        "key": "ag",
+        "type": "characteristic"
+       }
+      ],
+      "kind": "physical",
+      "roll": 3,
+      "text": {
+       "message": "wfrpCorruption.mutations.physical.1"
+      },
+      "typeRoll": 43
+     },
+     "points": 10,
+     "pointsLost": 4,
+     "test": {
+      "outcome": "failure",
+      "roll": 36,
+      "sl": 0,
+      "target": 33
+     },
+     "threshold": 7,
+     "total": 16
+    }
+   }
+  },
+  {
+   "name": "corruption.grant",
+   "result": {
+    "corruption": {
+     "last": {
+      "after": {
+       "points": 22
+      },
+      "at": "<time>",
+      "before": {
+       "points": 12
+      },
+      "id": "<uuid>",
+      "reason": "the last one",
+      "summary": {
+       "points": 10,
+       "test": {
+        "outcome": "success",
+        "roll": 9,
+        "sl": 3,
+        "target": 33
+       },
+       "threshold": 7,
+       "total": 22
+      }
+     },
+     "mutations": [
+      {
+       "at": "<time>",
+       "effects": [
+        {
+         "amount": -10,
+         "key": "fel",
+         "type": "characteristic"
+        }
+       ],
+       "id": "<uuid>",
+       "kind": "physical",
+       "roll": 18,
+       "text": {
+        "message": "wfrpCorruption.mutations.physical.2"
+       }
+      },
+      {
+       "at": "<time>",
+       "effects": [
+        {
+         "amount": -5,
+         "key": "ag",
+         "type": "characteristic"
+        }
+       ],
+       "id": "<uuid>",
+       "kind": "physical",
+       "roll": 3,
+       "text": {
+        "message": "wfrpCorruption.mutations.physical.1"
+       }
+      }
+     ],
+     "points": 22
+    },
+    "grantId": "<uuid>",
+    "summary": {
+     "points": 10,
+     "test": {
+      "outcome": "success",
+      "roll": 9,
+      "sl": 3,
+      "target": 33
+     },
+     "threshold": 7,
+     "total": 22
+    }
+   }
+  },
+  {
+   "name": "pending.settle",
+   "result": {
+    "ailments": 0,
+    "corruption": 2
+   }
+  },
+  {
+   "name": "downtime.set",
+   "result": {
+    "downtime": {
+     "ailments": [],
+     "endeavour": {
+      "kind": "tend",
+      "params": {
+       "patientId": "hero-2"
+      }
+     },
+     "endeavours": [
+      {
+       "kind": "tend",
+       "params": {
+        "patientId": "hero-2"
+       }
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

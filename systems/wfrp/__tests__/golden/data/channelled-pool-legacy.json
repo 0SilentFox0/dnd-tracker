@@ -1,0 +1,169 @@
+[
+ {
+  "changed": {
+   "brute": {},
+   "mage": {
+    "actionFlags.hasUsedAction": true,
+    "battleData.system.data.channelledSl": 3
+   }
+  },
+  "en": [
+   "mage channels: 21 / 50, SL 3, banked 3"
+  ],
+  "step": "channel mage {\"roll\":21}",
+  "uk": [
+   "mage збирає силу: 21 / 50, РУ 3, накопичено 3"
+  ]
+ },
+ {
+  "changed": {
+   "brute": {
+    "battleData.turnStartPosition": {
+     "x": 1,
+     "y": 0
+    }
+   },
+   "mage": {}
+  },
+  "en": [],
+  "step": "the turn ends",
+  "uk": []
+ },
+ {
+  "changed": {
+   "brute": {},
+   "mage": {
+    "actionFlags.hasUsedAction": false,
+    "battleData.turnStartPosition": {
+     "x": 0,
+     "y": 0
+    }
+   }
+  },
+  "en": [],
+  "step": "the turn ends",
+  "uk": []
+ },
+ {
+  "changed": {
+   "brute": {},
+   "mage": {
+    "actionFlags.hasUsedAction": true,
+    "battleData.system.data.channelledSl": 5
+   }
+  },
+  "en": [
+   "mage channels: 33 / 50, SL 2, banked 5"
+  ],
+  "step": "channel mage {\"roll\":33}",
+  "uk": [
+   "mage збирає силу: 33 / 50, РУ 2, накопичено 5"
+  ]
+ },
+ {
+  "changed": {
+   "brute": {},
+   "mage": {}
+  },
+  "en": [],
+  "step": "the turn ends",
+  "uk": []
+ },
+ {
+  "changed": {
+   "brute": {},
+   "mage": {
+    "actionFlags.hasUsedAction": false
+   }
+  },
+  "en": [],
+  "step": "the turn ends",
+  "uk": []
+ },
+ {
+  "changed": {
+   "brute": {},
+   "mage": {
+    "actionFlags.hasUsedAction": true
+   }
+  },
+  "en": [
+   "mage fails to channel: 58 / 50"
+  ],
+  "step": "channel mage {\"roll\":58}",
+  "uk": [
+   "mage не вдається зібрати силу: 58 / 50"
+  ]
+ },
+ {
+  "changed": {
+   "brute": {},
+   "mage": {}
+  },
+  "en": [],
+  "step": "the turn ends",
+  "uk": []
+ },
+ {
+  "changed": {
+   "brute": {},
+   "mage": {
+    "actionFlags.hasUsedAction": false
+   }
+  },
+  "en": [],
+  "step": "the turn ends",
+  "uk": []
+ },
+ {
+  "changed": {
+   "brute": {},
+   "mage": {
+    "actionFlags.hasUsedAction": true,
+    "battleData.system.data.channelledSl": null
+   }
+  },
+  "en": [
+   "mage fails to cast Pyre Lance | mage casts Pyre Lance: 34 / 75, SL 9 (CN 11) — failure"
+  ],
+  "step": "cast mage {\"spellId\":\"Pyre Lance\",\"targetIds\":[\"brute\"],\"castRoll\":34}",
+  "uk": [
+   "mage невдало застосовує Pyre Lance | mage читає «Pyre Lance»: 34 / 75, РУ 9 (СН 11) — невдача"
+  ]
+ },
+ {
+  "changed": {
+   "brute": {},
+   "mage": {}
+  },
+  "en": [],
+  "step": "the turn ends",
+  "uk": []
+ },
+ {
+  "changed": {
+   "brute": {},
+   "mage": {
+    "actionFlags.hasUsedAction": false
+   }
+  },
+  "en": [],
+  "step": "the turn ends",
+  "uk": []
+ },
+ {
+  "changed": {
+   "brute": {},
+   "mage": {
+    "actionFlags.hasUsedAction": true
+   }
+  },
+  "en": [
+   "mage fails to cast Pyre Lance | mage casts Pyre Lance: 34 / 75, SL 4 (CN 11) — failure"
+  ],
+  "step": "cast mage {\"spellId\":\"Pyre Lance\",\"targetIds\":[\"brute\"],\"castRoll\":34}",
+  "uk": [
+   "mage невдало застосовує Pyre Lance | mage читає «Pyre Lance»: 34 / 75, РУ 4 (СН 11) — невдача"
+  ]
+ }
+]

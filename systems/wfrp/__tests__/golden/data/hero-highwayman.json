@@ -1,0 +1,1217 @@
+{
+ "participant": {
+  "abilities": {
+   "baseInitiative": 57,
+   "charisma": 10,
+   "constitution": 10,
+   "creatureType": "humanoid",
+   "dexterity": 10,
+   "initiative": 57,
+   "initiativeBonus": 5,
+   "intelligence": 10,
+   "level": 1,
+   "modifiers": {
+    "charisma": 0,
+    "constitution": 0,
+    "dexterity": 0,
+    "intelligence": 0,
+    "strength": 0,
+    "wisdom": 0
+   },
+   "proficiencyBonus": 0,
+   "race": "Hearthkin",
+   "raceId": "Hearthkin",
+   "strength": 10,
+   "system": {
+    "data": {
+     "characteristics": {
+      "advances": {
+       "ag": 0,
+       "bs": 0,
+       "dex": 0,
+       "fel": 0,
+       "i": 0,
+       "int": 0,
+       "s": 0,
+       "t": 0,
+       "wp": 0,
+       "ws": 0
+      },
+      "base": {
+       "ag": 32,
+       "bs": 42,
+       "dex": 38,
+       "fel": 40,
+       "i": 52,
+       "int": 30,
+       "s": 18,
+       "t": 18,
+       "wp": 38,
+       "ws": 22
+      },
+      "career": {
+       "careerId": "Pathfinder",
+       "ticks": [
+        "skill:navigation"
+       ],
+       "tier": 1
+      },
+      "extraWounds": 0,
+      "fate": 2,
+      "fortune": 3,
+      "ledger": [],
+      "move": 3,
+      "skillAdvances": {
+       "athletics": 10,
+       "charm": 5,
+       "dodge": 5,
+       "intimidate": 15,
+       "language:hearth-cant": 30,
+       "language:trade-cant": 30,
+       "navigation": 5,
+       "perception": 5,
+       "sleight-of-hand": 5,
+       "stealth": 5,
+       "stealth:rural": 15
+      },
+      "spentArchived": 0,
+      "talentStats": {
+       "charMods": {
+        "fel": 5
+       }
+      },
+      "talents": {
+       "Hardened Against (Plague)": 1,
+       "Keen Sense (Taste)": 1,
+       "Looming Menace": 1,
+       "Night Owl": 1,
+       "Sharp Senses": 1,
+       "Winning Ways": 1
+      }
+     },
+     "stats": {
+      "ag": 32,
+      "ap": {
+       "arm": 1,
+       "body": 1,
+       "head": 0,
+       "leg": 0
+      },
+      "diseases": 0,
+      "sb": 1,
+      "tb": 1
+     }
+    },
+    "key": "wfrp"
+   },
+   "wisdom": 10
+  },
+  "actionFlags": {
+   "hasExtraTurn": false,
+   "hasUsedAction": false,
+   "hasUsedBonusAction": false,
+   "hasUsedReaction": false
+  },
+  "basicInfo": {
+   "battleId": "b1",
+   "controlledBy": "player-1",
+   "id": "hero-3-0-<ms>",
+   "name": "Highwayman",
+   "side": "ally",
+   "sourceId": "hero-3",
+   "sourceType": "character"
+  },
+  "battleData": {
+   "abilityUsage": {},
+   "activeEffects": [],
+   "ammo": {
+    "matchlock-pistol": 1
+   },
+   "artifactSets": [],
+   "attacks": [
+    {
+     "attackBonus": 0,
+     "damageBonus": 4,
+     "damageDice": "",
+     "damageType": "physical",
+     "id": "rapier",
+     "name": "Rapier",
+     "noLevelDice": true,
+     "reachCells": 1,
+     "system": {
+      "data": {
+       "bladed": true,
+       "flaws": [],
+       "group": "fencing",
+       "hand": "main",
+       "qualities": [
+        {
+         "key": "fast"
+        },
+        {
+         "key": "impale"
+        }
+       ],
+       "reach": "long"
+      },
+      "key": "wfrp"
+     },
+     "type": "melee"
+    },
+    {
+     "attackBonus": 0,
+     "damageBonus": 2,
+     "damageDice": "",
+     "damageType": "physical",
+     "id": "parrying-dagger",
+     "name": "Parrying Dagger",
+     "noLevelDice": true,
+     "reachCells": 1,
+     "system": {
+      "data": {
+       "bladed": true,
+       "flaws": [],
+       "group": "parry",
+       "hand": "off",
+       "qualities": [
+        {
+         "key": "fast"
+        }
+       ],
+       "reach": "very-short"
+      },
+      "key": "wfrp"
+     },
+     "type": "melee"
+    },
+    {
+     "ammo": {
+      "capacity": 1,
+      "reload": 2
+     },
+     "attackBonus": 0,
+     "damageBonus": 9,
+     "damageDice": "",
+     "damageType": "physical",
+     "id": "matchlock-pistol",
+     "ignoresEngagement": true,
+     "name": "Matchlock Pistol",
+     "noLevelDice": true,
+     "range": "60/180 ft",
+     "system": {
+      "data": {
+       "flaws": [
+        {
+         "key": "reload",
+         "value": 2
+        }
+       ],
+       "group": "blackpowder",
+       "hand": "main",
+       "noSb": true,
+       "qualities": [
+        {
+         "key": "pistol"
+        },
+        {
+         "key": "damaging"
+        },
+        {
+         "key": "blackpowder"
+        }
+       ]
+      },
+      "key": "wfrp"
+     },
+     "type": "ranged"
+    }
+   ],
+   "equippedArtifacts": [
+    {
+     "artifactId": "rapier",
+     "bonuses": {},
+     "modifiers": [],
+     "name": "Rapier",
+     "slot": "weapon"
+    },
+    {
+     "artifactId": "parrying-dagger",
+     "bonuses": {},
+     "modifiers": [],
+     "name": "Parrying Dagger",
+     "slot": "shield"
+    },
+    {
+     "artifactId": "matchlock-pistol",
+     "bonuses": {},
+     "modifiers": [],
+     "name": "Matchlock Pistol",
+     "slot": "range_weapon"
+    },
+    {
+     "artifactId": "boiled-jacket",
+     "bonuses": {},
+     "modifiers": [],
+     "name": "Boiled Jacket",
+     "slot": "armor"
+    }
+   ],
+   "ingredientStock": {
+    "items": [
+     {
+      "id": "legacy-0",
+      "key": "clothing",
+      "name": "Clothing",
+      "qty": 1,
+      "used": 0,
+      "worthGp": 0
+     },
+     {
+      "id": "legacy-1",
+      "key": "dagger",
+      "name": "Dagger",
+      "qty": 1,
+      "used": 0,
+      "worthGp": 0
+     },
+     {
+      "id": "legacy-2",
+      "key": "pouch",
+      "name": "Pouch",
+      "qty": 1,
+      "used": 0,
+      "worthGp": 0
+     },
+     {
+      "id": "legacy-3",
+      "key": "sling-bag",
+      "name": "Sling Bag",
+      "qty": 1,
+      "used": 0,
+      "worthGp": 0
+     },
+     {
+      "id": "legacy-4",
+      "key": "candle",
+      "name": "Candle",
+      "qty": 2,
+      "used": 0,
+      "worthGp": 0
+     },
+     {
+      "id": "legacy-5",
+      "key": "matches",
+      "name": "Matches",
+      "qty": 2,
+      "used": 0,
+      "worthGp": 0
+     },
+     {
+      "id": "legacy-6",
+      "key": "hood-or-mask",
+      "name": "Hood or Mask",
+      "qty": 1,
+      "used": 0,
+      "worthGp": 0
+     },
+     {
+      "id": "legacy-7",
+      "key": "cudgel",
+      "name": "Cudgel",
+      "qty": 1,
+      "used": 0,
+      "worthGp": 0
+     },
+     {
+      "id": "legacy-8",
+      "key": "tattered-cloak",
+      "name": "Tattered cloak",
+      "qty": 1,
+      "used": 0,
+      "worthGp": 0
+     },
+     {
+      "id": "legacy-9",
+      "key": "bandit-s-scarf",
+      "name": "Bandit's scarf",
+      "qty": 1,
+      "used": 0,
+      "worthGp": 0
+     },
+     {
+      "id": "legacy-10",
+      "key": "stolen-purse",
+      "name": "Stolen purse",
+      "qty": 1,
+      "used": 0,
+      "worthGp": 0
+     }
+    ],
+    "purseCp": 71,
+    "usedCp": 0
+   },
+   "pendingExtraActions": 0,
+   "resolvedAbilities": [
+    {
+     "effects": [
+      {
+       "advantage": "advantage",
+       "kind": "wfrpTestMod",
+       "test": "perception",
+       "when": "taste"
+      }
+     ],
+     "id": "talent:Keen Sense (Taste)#1.a1",
+     "key": "feat:Keen Sense (Taste):talent:Keen Sense (Taste)#1.a1",
+     "name": "Keen Sense (Taste)",
+     "source": {
+      "icon": null,
+      "id": "Keen Sense (Taste)",
+      "name": "Keen Sense (Taste)",
+      "type": "feat"
+     },
+     "trigger": {
+      "event": "passive"
+     }
+    },
+    {
+     "effects": [
+      {
+       "kind": "note",
+       "text": "Stays alert through the dark hours. The DM waives fatigue penalties for a night without sleep."
+      }
+     ],
+     "id": "talent:Night Owl#1.a1",
+     "key": "feat:Night Owl:talent:Night Owl#1.a1",
+     "name": "Night Owl",
+     "source": {
+      "icon": null,
+      "id": "Night Owl",
+      "name": "Night Owl",
+      "type": "feat"
+     },
+     "trigger": {
+      "event": "passive"
+     }
+    },
+    {
+     "effects": [
+      {
+       "advantage": "advantage",
+       "kind": "wfrpTestMod",
+       "test": "endurance",
+       "when": "resistDisease"
+      },
+      {
+       "kind": "wfrpSessionPower",
+       "power": "autoPass",
+       "test": "endurance",
+       "when": "resistDisease"
+      }
+     ],
+     "id": "talent:Hardened Against (Plague)#1.a1",
+     "key": "feat:Hardened Against (Plague):talent:Hardened Against (Plague)#1.a1",
+     "name": "Hardened Against (Plague)",
+     "source": {
+      "icon": null,
+      "id": "Hardened Against (Plague)",
+      "name": "Hardened Against (Plague)",
+      "type": "feat"
+     },
+     "trigger": {
+      "event": "passive"
+     }
+    },
+    {
+     "effects": [
+      {
+       "flat": 5,
+       "kind": "modifyStat",
+       "stat": "initiative"
+      }
+     ],
+     "id": "talent:Sharp Senses#1.a1",
+     "key": "feat:Sharp Senses:talent:Sharp Senses#1.a1",
+     "name": "Sharp Senses",
+     "source": {
+      "icon": null,
+      "id": "Sharp Senses",
+      "name": "Sharp Senses",
+      "type": "feat"
+     },
+     "trigger": {
+      "event": "passive"
+     }
+    },
+    {
+     "effects": [
+      {
+       "flat": 5,
+       "kind": "modifyStat",
+       "stat": "wfrpFel"
+      }
+     ],
+     "id": "talent:Winning Ways#1.a1",
+     "key": "feat:Winning Ways:talent:Winning Ways#1.a1",
+     "name": "Winning Ways",
+     "source": {
+      "icon": null,
+      "id": "Winning Ways",
+      "name": "Winning Ways",
+      "type": "feat"
+     },
+     "trigger": {
+      "event": "passive"
+     }
+    },
+    {
+     "effects": [
+      {
+       "advantage": "advantage",
+       "kind": "wfrpTestMod",
+       "test": "intimidate"
+      }
+     ],
+     "id": "talent:Looming Menace#1.a1",
+     "key": "feat:Looming Menace:talent:Looming Menace#1.a1",
+     "name": "Looming Menace",
+     "source": {
+      "icon": null,
+      "id": "Looming Menace",
+      "name": "Looming Menace",
+      "type": "feat"
+     },
+     "trigger": {
+      "event": "passive"
+     }
+    }
+   ],
+   "schoolMastery": {},
+   "system": {
+    "data": {
+     "fortune": 3
+    },
+    "key": "wfrp"
+   }
+  },
+  "combatStats": {
+   "armorClass": 10,
+   "currentHp": 5,
+   "maxHp": 6,
+   "maxTargets": 1,
+   "minTargets": 1,
+   "speed": 18,
+   "status": "active",
+   "tempHp": 0
+  },
+  "spellcasting": {
+   "knownSpells": [],
+   "slotSpells": [],
+   "spellSlots": {
+    "1": {
+     "current": 2,
+     "max": 2
+    }
+   }
+  }
+ },
+ "row": {
+  "characteristics": {
+   "advances": {
+    "ag": 0,
+    "bs": 0,
+    "dex": 0,
+    "fel": 0,
+    "i": 0,
+    "int": 0,
+    "s": 0,
+    "t": 0,
+    "wp": 0,
+    "ws": 0
+   },
+   "base": {
+    "ag": 32,
+    "bs": 42,
+    "dex": 38,
+    "fel": 40,
+    "i": 52,
+    "int": 30,
+    "s": 18,
+    "t": 18,
+    "wp": 38,
+    "ws": 22
+   },
+   "career": {
+    "careerId": "Pathfinder",
+    "ticks": [
+     "skill:navigation"
+    ],
+    "tier": 1
+   },
+   "downtime": {
+    "ailments": [],
+    "endeavour": {
+     "kind": "earn",
+     "params": {
+      "criminal": true,
+      "skill": "charm"
+     }
+    },
+    "endeavours": [
+     {
+      "kind": "earn",
+      "params": {
+       "criminal": true,
+       "skill": "charm"
+      }
+     },
+     {
+      "kind": "custom",
+      "params": {
+       "text": "Case the inn"
+      }
+     }
+    ],
+    "lastPeriod": {
+     "after": {
+      "ailmentIds": [],
+      "hp": 5
+     },
+     "at": "<time>",
+     "before": {
+      "ailments": []
+     },
+     "coins": {
+      "amount": 29,
+      "coin": "cp"
+     },
+     "days": 5,
+     "id": "<uuid>",
+     "summary": {
+      "ailments": [],
+      "endeavour": {
+       "coins": {
+        "amount": 29,
+        "coin": "cp"
+       },
+       "kind": "earn",
+       "test": {
+        "outcome": "success",
+        "roll": 43,
+        "sl": 3,
+        "target": 57
+       }
+      },
+      "endeavours": [
+       {
+        "coins": {
+         "amount": 29,
+         "coin": "cp"
+        },
+        "kind": "earn",
+        "test": {
+         "outcome": "success",
+         "roll": 43,
+         "sl": 3,
+         "target": 57
+        }
+       },
+       {
+        "kind": "custom"
+       }
+      ],
+      "event": {
+       "conditions": [],
+       "index": 2,
+       "roll": 28,
+       "text": {
+        "message": "wfrpDowntime.events.3"
+       },
+       "wounds": 1
+      },
+      "healed": 0
+     }
+    }
+   },
+   "extraWounds": 0,
+   "fate": 2,
+   "fortune": 3,
+   "ledger": [
+    {
+     "at": "<time>",
+     "cost": 50,
+     "from": 0,
+     "id": "<uuid>",
+     "key": "navigation",
+     "kind": "skill",
+     "tick": "skill:navigation",
+     "to": 5
+    }
+   ],
+   "move": 3,
+   "skillAdvances": {
+    "athletics": 10,
+    "charm": 5,
+    "dodge": 5,
+    "intimidate": 15,
+    "language:hearth-cant": 30,
+    "language:trade-cant": 30,
+    "navigation": 5,
+    "perception": 5,
+    "sleight-of-hand": 5,
+    "stealth": 5,
+    "stealth:rural": 15
+   },
+   "spentArchived": 0,
+   "talentStats": {
+    "charMods": {
+     "fel": 5
+    }
+   },
+   "talents": {
+    "Hardened Against (Plague)": 1,
+    "Keen Sense (Taste)": 1,
+    "Looming Menace": 1,
+    "Night Owl": 1,
+    "Sharp Senses": 1,
+    "Winning Ways": 1
+   }
+  },
+  "inventory": {
+   "attuned": [],
+   "backpack": [],
+   "characterId": "hero-3",
+   "copper": 71,
+   "equipped": {
+    "armor": "boiled-jacket",
+    "range_weapon": "matchlock-pistol",
+    "shield": "parrying-dagger",
+    "weapon": "rapier"
+   },
+   "gold": 0,
+   "items": [
+    {
+     "name": "Clothing",
+     "quantity": 1
+    },
+    {
+     "name": "Dagger",
+     "quantity": 1
+    },
+    {
+     "name": "Pouch",
+     "quantity": 1
+    },
+    {
+     "name": "Sling Bag",
+     "quantity": 1
+    },
+    {
+     "name": "Candle",
+     "quantity": 2
+    },
+    {
+     "name": "Matches",
+     "quantity": 2
+    },
+    {
+     "name": "Hood or Mask",
+     "quantity": 1
+    },
+    {
+     "name": "Cudgel",
+     "quantity": 1
+    },
+    {
+     "name": "Tattered cloak",
+     "quantity": 1
+    },
+    {
+     "name": "Bandit's scarf",
+     "quantity": 1
+    },
+    {
+     "name": "Stolen purse",
+     "quantity": 1
+    }
+   ],
+   "silver": 0,
+   "stash": []
+  },
+  "resources": {
+   "hp": 5
+  }
+ },
+ "sheet": {
+  "data": {
+   "characteristics": [
+    {
+     "advances": 0,
+     "base": 22,
+     "bonus": 2,
+     "key": "ws",
+     "mod": 0,
+     "value": 22
+    },
+    {
+     "advances": 0,
+     "base": 42,
+     "bonus": 4,
+     "key": "bs",
+     "mod": 0,
+     "value": 42
+    },
+    {
+     "advances": 0,
+     "base": 18,
+     "bonus": 1,
+     "key": "s",
+     "mod": 0,
+     "value": 18
+    },
+    {
+     "advances": 0,
+     "base": 18,
+     "bonus": 1,
+     "key": "t",
+     "mod": 0,
+     "value": 18
+    },
+    {
+     "advances": 0,
+     "base": 52,
+     "bonus": 5,
+     "key": "i",
+     "mod": 0,
+     "value": 52
+    },
+    {
+     "advances": 0,
+     "base": 32,
+     "bonus": 3,
+     "key": "ag",
+     "mod": 0,
+     "value": 32
+    },
+    {
+     "advances": 0,
+     "base": 38,
+     "bonus": 3,
+     "key": "dex",
+     "mod": 0,
+     "value": 38
+    },
+    {
+     "advances": 0,
+     "base": 30,
+     "bonus": 3,
+     "key": "int",
+     "mod": 0,
+     "value": 30
+    },
+    {
+     "advances": 0,
+     "base": 38,
+     "bonus": 3,
+     "key": "wp",
+     "mod": 0,
+     "value": 38
+    },
+    {
+     "advances": 0,
+     "base": 40,
+     "bonus": 4,
+     "key": "fel",
+     "mod": 0,
+     "value": 40
+    }
+   ],
+   "corruption": {
+    "mutations": [],
+    "points": 0,
+    "threshold": 4
+   },
+   "fate": 2,
+   "fateLeft": 2,
+   "fortune": 3,
+   "fortuneMax": 3,
+   "move": {
+    "runYd": 12,
+    "value": 3,
+    "walkYd": 6
+   },
+   "powers": [
+    {
+     "key": "feat:Hardened Against (Plague):talent:Hardened Against (Plague)#1.a1",
+     "power": "autoPass",
+     "source": "Hardened Against (Plague)",
+     "test": "endurance",
+     "used": false,
+     "when": "resistDisease"
+    }
+   ],
+   "sin": 0,
+   "situational": [
+    {
+     "source": "Keen Sense (Taste)",
+     "test": "perception",
+     "when": "taste"
+    },
+    {
+     "source": "Hardened Against (Plague)",
+     "test": "endurance",
+     "when": "resistDisease"
+    }
+   ],
+   "skills": [
+    {
+     "advances": 10,
+     "characteristic": "ag",
+     "key": "athletics",
+     "kind": "basic",
+     "target": 42,
+     "trained": true
+    },
+    {
+     "advances": 0,
+     "characteristic": "fel",
+     "key": "bribery",
+     "kind": "basic",
+     "target": 40,
+     "trained": true
+    },
+    {
+     "advances": 0,
+     "characteristic": "wp",
+     "key": "charm-animal",
+     "kind": "basic",
+     "target": 38,
+     "trained": true
+    },
+    {
+     "advances": 5,
+     "characteristic": "fel",
+     "key": "charm",
+     "kind": "basic",
+     "target": 45,
+     "trained": true
+    },
+    {
+     "advances": 0,
+     "characteristic": "s",
+     "key": "climb",
+     "kind": "basic",
+     "target": 18,
+     "trained": true
+    },
+    {
+     "advances": 0,
+     "characteristic": "wp",
+     "key": "cool",
+     "kind": "basic",
+     "target": 38,
+     "trained": true
+    },
+    {
+     "advances": 5,
+     "characteristic": "ag",
+     "key": "dodge",
+     "kind": "basic",
+     "target": 37,
+     "trained": true
+    },
+    {
+     "advances": 0,
+     "characteristic": "t",
+     "key": "drink",
+     "kind": "basic",
+     "target": 18,
+     "trained": true
+    },
+    {
+     "advances": 0,
+     "characteristic": "ag",
+     "key": "drive",
+     "kind": "basic",
+     "target": 32,
+     "trained": true
+    },
+    {
+     "advances": 0,
+     "characteristic": "t",
+     "key": "endurance",
+     "kind": "basic",
+     "target": 18,
+     "trained": true
+    },
+    {
+     "advances": 0,
+     "characteristic": "fel",
+     "key": "entertain",
+     "kind": "basic",
+     "target": 40,
+     "trained": true
+    },
+    {
+     "advances": 0,
+     "characteristic": "int",
+     "key": "gamble",
+     "kind": "basic",
+     "target": 30,
+     "trained": true
+    },
+    {
+     "advances": 0,
+     "characteristic": "fel",
+     "key": "gossip",
+     "kind": "basic",
+     "target": 40,
+     "trained": true
+    },
+    {
+     "advances": 0,
+     "characteristic": "fel",
+     "key": "haggle",
+     "kind": "basic",
+     "target": 40,
+     "trained": true
+    },
+    {
+     "advances": 15,
+     "characteristic": "s",
+     "key": "intimidate",
+     "kind": "basic",
+     "target": 33,
+     "trained": true
+    },
+    {
+     "advances": 0,
+     "characteristic": "i",
+     "key": "intuition",
+     "kind": "basic",
+     "target": 52,
+     "trained": true
+    },
+    {
+     "advances": 30,
+     "characteristic": "int",
+     "key": "language",
+     "kind": "advanced",
+     "spec": "hearth-cant",
+     "target": 60,
+     "trained": true
+    },
+    {
+     "advances": 30,
+     "characteristic": "int",
+     "key": "language",
+     "kind": "advanced",
+     "spec": "trade-cant",
+     "target": 60,
+     "trained": true
+    },
+    {
+     "advances": 0,
+     "characteristic": "fel",
+     "key": "leadership",
+     "kind": "basic",
+     "target": 40,
+     "trained": true
+    },
+    {
+     "advances": 0,
+     "characteristic": "ws",
+     "key": "melee",
+     "kind": "basic",
+     "spec": "basic",
+     "target": 22,
+     "trained": true
+    },
+    {
+     "advances": 5,
+     "characteristic": "i",
+     "key": "navigation",
+     "kind": "basic",
+     "target": 57,
+     "trained": true
+    },
+    {
+     "advances": 5,
+     "characteristic": "i",
+     "key": "perception",
+     "kind": "basic",
+     "target": 57,
+     "trained": true
+    },
+    {
+     "advances": 0,
+     "characteristic": "ag",
+     "key": "ride",
+     "kind": "basic",
+     "target": 32,
+     "trained": true
+    },
+    {
+     "advances": 0,
+     "characteristic": "s",
+     "key": "row",
+     "kind": "basic",
+     "target": 18,
+     "trained": true
+    },
+    {
+     "advances": 5,
+     "characteristic": "dex",
+     "key": "sleight-of-hand",
+     "kind": "advanced",
+     "target": 43,
+     "trained": true
+    },
+    {
+     "advances": 5,
+     "characteristic": "ag",
+     "key": "stealth",
+     "kind": "basic",
+     "target": 37,
+     "trained": true
+    },
+    {
+     "advances": 15,
+     "characteristic": "ag",
+     "key": "stealth",
+     "kind": "basic",
+     "spec": "rural",
+     "target": 47,
+     "trained": true
+    },
+    {
+     "advances": 0,
+     "characteristic": "int",
+     "key": "survival",
+     "kind": "basic",
+     "target": 30,
+     "trained": true
+    },
+    {
+     "advances": 0,
+     "characteristic": "int",
+     "key": "animal-care",
+     "kind": "advanced",
+     "target": 30,
+     "trained": false
+    },
+    {
+     "advances": 0,
+     "characteristic": "int",
+     "key": "animal-training",
+     "kind": "advanced",
+     "target": 30,
+     "trained": false
+    },
+    {
+     "advances": 0,
+     "characteristic": "wp",
+     "key": "channelling",
+     "kind": "advanced",
+     "target": 38,
+     "trained": false
+    },
+    {
+     "advances": 0,
+     "characteristic": "int",
+     "key": "evaluate",
+     "kind": "advanced",
+     "target": 30,
+     "trained": false
+    },
+    {
+     "advances": 0,
+     "characteristic": "int",
+     "key": "heal",
+     "kind": "advanced",
+     "target": 30,
+     "trained": false
+    },
+    {
+     "advances": 0,
+     "characteristic": "dex",
+     "key": "lockpicking",
+     "kind": "advanced",
+     "target": 38,
+     "trained": false
+    },
+    {
+     "advances": 0,
+     "characteristic": "fel",
+     "key": "pray",
+     "kind": "advanced",
+     "target": 40,
+     "trained": false
+    },
+    {
+     "advances": 0,
+     "characteristic": "int",
+     "key": "research",
+     "kind": "advanced",
+     "target": 30,
+     "trained": false
+    },
+    {
+     "advances": 0,
+     "characteristic": "ag",
+     "key": "sail",
+     "kind": "advanced",
+     "target": 32,
+     "trained": false
+    },
+    {
+     "advances": 0,
+     "characteristic": "int",
+     "key": "signs",
+     "kind": "advanced",
+     "target": 30,
+     "trained": false
+    },
+    {
+     "advances": 0,
+     "characteristic": "s",
+     "key": "swim",
+     "kind": "advanced",
+     "target": 18,
+     "trained": false
+    },
+    {
+     "advances": 0,
+     "characteristic": "i",
+     "key": "track",
+     "kind": "advanced",
+     "target": 52,
+     "trained": false
+    },
+    {
+     "advances": 0,
+     "characteristic": "dex",
+     "key": "traps",
+     "kind": "advanced",
+     "target": 38,
+     "trained": false
+    }
+   ],
+   "wounds": {
+    "breakdown": [
+     {
+      "label": "characterProfile.sheet.lines.wounds",
+      "params": {
+       "extra": 0,
+       "sb": 1,
+       "tb": 1,
+       "wpb": 3
+      }
+     }
+    ],
+    "max": 6
+   }
+  },
+  "key": "wfrp"
+ }
+}

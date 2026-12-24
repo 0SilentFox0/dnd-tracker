@@ -1,0 +1,476 @@
+{
+ "drafted": {
+  "alignment": null,
+  "archetype": null,
+  "background": null,
+  "campaignId": "camp",
+  "characteristics": {
+   "advances": {
+    "ag": 0,
+    "bs": 0,
+    "dex": 0,
+    "fel": 0,
+    "i": 0,
+    "int": 0,
+    "s": 0,
+    "t": 0,
+    "wp": 0,
+    "ws": 0
+   },
+   "base": {
+    "ag": 32,
+    "bs": 42,
+    "dex": 38,
+    "fel": 40,
+    "i": 52,
+    "int": 30,
+    "s": 18,
+    "t": 18,
+    "wp": 38,
+    "ws": 22
+   },
+   "career": {
+    "careerId": "Highwayman",
+    "ticks": [],
+    "tier": 1
+   },
+   "extraWounds": 0,
+   "fate": 2,
+   "fortune": 3,
+   "ledger": [],
+   "move": 3,
+   "skillAdvances": {
+    "athletics": 10,
+    "charm": 5,
+    "dodge": 5,
+    "intimidate": 15,
+    "language:hearth-cant": 30,
+    "language:trade-cant": 30,
+    "perception": 5,
+    "sleight-of-hand": 5,
+    "stealth": 5,
+    "stealth:rural": 15
+   },
+   "spentArchived": 0,
+   "talentStats": {
+    "charMods": {
+     "fel": 5
+    }
+   },
+   "talents": {
+    "Hardened Against (Plague)": 1,
+    "Keen Sense (Taste)": 1,
+    "Looming Menace": 1,
+    "Night Owl": 1,
+    "Sharp Senses": 1,
+    "Winning Ways": 1
+   }
+  },
+  "class": "",
+  "constitution": 10,
+  "controlledBy": "player-1",
+  "experience": 0,
+  "goals": [],
+  "id": "hero-3",
+  "initiative": 10,
+  "inventory": {
+   "attuned": [],
+   "backpack": [],
+   "characterId": "hero-3",
+   "copper": 42,
+   "equipped": {},
+   "gold": 0,
+   "items": [
+    {
+     "name": "Clothing",
+     "quantity": 1
+    },
+    {
+     "name": "Dagger",
+     "quantity": 1
+    },
+    {
+     "name": "Pouch",
+     "quantity": 1
+    },
+    {
+     "name": "Sling Bag",
+     "quantity": 1
+    },
+    {
+     "name": "Candle",
+     "quantity": 2
+    },
+    {
+     "name": "Matches",
+     "quantity": 2
+    },
+    {
+     "name": "Hood or Mask",
+     "quantity": 1
+    },
+    {
+     "name": "Cudgel",
+     "quantity": 1
+    },
+    {
+     "name": "Tattered cloak",
+     "quantity": 1
+    },
+    {
+     "name": "Bandit's scarf",
+     "quantity": 1
+    },
+    {
+     "name": "Stolen purse",
+     "quantity": 1
+    }
+   ],
+   "silver": 0,
+   "stash": []
+  },
+  "knownSpells": [],
+  "level": 1,
+  "name": "Highwayman",
+  "race": "Hearthkin",
+  "resources": {},
+  "sheetEffects": [],
+  "status": "pending",
+  "type": "player"
+ },
+ "steps": [
+  {
+   "name": "career.set",
+   "result": {
+    "characteristics": {
+     "advances": {
+      "ag": 0,
+      "bs": 0,
+      "dex": 0,
+      "fel": 0,
+      "i": 0,
+      "int": 0,
+      "s": 0,
+      "t": 0,
+      "wp": 0,
+      "ws": 0
+     },
+     "base": {
+      "ag": 32,
+      "bs": 42,
+      "dex": 38,
+      "fel": 40,
+      "i": 52,
+      "int": 30,
+      "s": 18,
+      "t": 18,
+      "wp": 38,
+      "ws": 22
+     },
+     "career": {
+      "careerId": "Dicer",
+      "lastChange": {
+       "cost": 100,
+       "from": {
+        "careerId": "Highwayman",
+        "ticks": [],
+        "tier": 1
+       },
+       "ledgerTop": null
+      },
+      "ticks": [],
+      "tier": 1
+     },
+     "extraWounds": 0,
+     "fate": 2,
+     "fortune": 3,
+     "ledger": [],
+     "move": 3,
+     "skillAdvances": {
+      "athletics": 10,
+      "charm": 5,
+      "dodge": 5,
+      "intimidate": 15,
+      "language:hearth-cant": 30,
+      "language:trade-cant": 30,
+      "perception": 5,
+      "sleight-of-hand": 5,
+      "stealth": 5,
+      "stealth:rural": 15
+     },
+     "spentArchived": 100,
+     "talentStats": {
+      "charMods": {
+       "fel": 5
+      }
+     },
+     "talents": {
+      "Hardened Against (Plague)": 1,
+      "Keen Sense (Taste)": 1,
+      "Looming Menace": 1,
+      "Night Owl": 1,
+      "Sharp Senses": 1,
+      "Winning Ways": 1
+     }
+    }
+   }
+  },
+  {
+   "name": "career.revert",
+   "result": {
+    "characteristics": {
+     "advances": {
+      "ag": 0,
+      "bs": 0,
+      "dex": 0,
+      "fel": 0,
+      "i": 0,
+      "int": 0,
+      "s": 0,
+      "t": 0,
+      "wp": 0,
+      "ws": 0
+     },
+     "base": {
+      "ag": 32,
+      "bs": 42,
+      "dex": 38,
+      "fel": 40,
+      "i": 52,
+      "int": 30,
+      "s": 18,
+      "t": 18,
+      "wp": 38,
+      "ws": 22
+     },
+     "career": {
+      "careerId": "Highwayman",
+      "ticks": [],
+      "tier": 1
+     },
+     "extraWounds": 0,
+     "fate": 2,
+     "fortune": 3,
+     "ledger": [],
+     "move": 3,
+     "skillAdvances": {
+      "athletics": 10,
+      "charm": 5,
+      "dodge": 5,
+      "intimidate": 15,
+      "language:hearth-cant": 30,
+      "language:trade-cant": 30,
+      "perception": 5,
+      "sleight-of-hand": 5,
+      "stealth": 5,
+      "stealth:rural": 15
+     },
+     "spentArchived": 0,
+     "talentStats": {
+      "charMods": {
+       "fel": 5
+      }
+     },
+     "talents": {
+      "Hardened Against (Plague)": 1,
+      "Keen Sense (Taste)": 1,
+      "Looming Menace": 1,
+      "Night Owl": 1,
+      "Sharp Senses": 1,
+      "Winning Ways": 1
+     }
+    }
+   }
+  },
+  {
+   "name": "career.set",
+   "result": {
+    "characteristics": {
+     "advances": {
+      "ag": 0,
+      "bs": 0,
+      "dex": 0,
+      "fel": 0,
+      "i": 0,
+      "int": 0,
+      "s": 0,
+      "t": 0,
+      "wp": 0,
+      "ws": 0
+     },
+     "base": {
+      "ag": 32,
+      "bs": 42,
+      "dex": 38,
+      "fel": 40,
+      "i": 52,
+      "int": 30,
+      "s": 18,
+      "t": 18,
+      "wp": 38,
+      "ws": 22
+     },
+     "career": {
+      "careerId": "Pathfinder",
+      "ticks": [],
+      "tier": 1
+     },
+     "extraWounds": 0,
+     "fate": 2,
+     "fortune": 3,
+     "ledger": [],
+     "move": 3,
+     "skillAdvances": {
+      "athletics": 10,
+      "charm": 5,
+      "dodge": 5,
+      "intimidate": 15,
+      "language:hearth-cant": 30,
+      "language:trade-cant": 30,
+      "perception": 5,
+      "sleight-of-hand": 5,
+      "stealth": 5,
+      "stealth:rural": 15
+     },
+     "spentArchived": 0,
+     "talentStats": {
+      "charMods": {
+       "fel": 5
+      }
+     },
+     "talents": {
+      "Hardened Against (Plague)": 1,
+      "Keen Sense (Taste)": 1,
+      "Looming Menace": 1,
+      "Night Owl": 1,
+      "Sharp Senses": 1,
+      "Winning Ways": 1
+     }
+    }
+   }
+  },
+  {
+   "name": "advance",
+   "result": {
+    "available": 850,
+    "characteristics": {
+     "advances": {
+      "ag": 0,
+      "bs": 0,
+      "dex": 0,
+      "fel": 0,
+      "i": 0,
+      "int": 0,
+      "s": 0,
+      "t": 0,
+      "wp": 0,
+      "ws": 0
+     },
+     "base": {
+      "ag": 32,
+      "bs": 42,
+      "dex": 38,
+      "fel": 40,
+      "i": 52,
+      "int": 30,
+      "s": 18,
+      "t": 18,
+      "wp": 38,
+      "ws": 22
+     },
+     "career": {
+      "careerId": "Pathfinder",
+      "ticks": [
+       "skill:navigation"
+      ],
+      "tier": 1
+     },
+     "extraWounds": 0,
+     "fate": 2,
+     "fortune": 3,
+     "ledger": [
+      {
+       "at": "<time>",
+       "cost": 50,
+       "from": 0,
+       "id": "<uuid>",
+       "key": "navigation",
+       "kind": "skill",
+       "tick": "skill:navigation",
+       "to": 5
+      }
+     ],
+     "move": 3,
+     "skillAdvances": {
+      "athletics": 10,
+      "charm": 5,
+      "dodge": 5,
+      "intimidate": 15,
+      "language:hearth-cant": 30,
+      "language:trade-cant": 30,
+      "navigation": 5,
+      "perception": 5,
+      "sleight-of-hand": 5,
+      "stealth": 5,
+      "stealth:rural": 15
+     },
+     "spentArchived": 0,
+     "talentStats": {
+      "charMods": {
+       "fel": 5
+      }
+     },
+     "talents": {
+      "Hardened Against (Plague)": 1,
+      "Keen Sense (Taste)": 1,
+      "Looming Menace": 1,
+      "Night Owl": 1,
+      "Sharp Senses": 1,
+      "Winning Ways": 1
+     }
+    },
+    "entry": {
+     "at": "<time>",
+     "cost": 50,
+     "from": 0,
+     "id": "<uuid>",
+     "key": "navigation",
+     "kind": "skill",
+     "tick": "skill:navigation",
+     "to": 5
+    },
+    "experience": 900
+   }
+  },
+  {
+   "name": "downtime.set",
+   "result": {
+    "downtime": {
+     "ailments": [],
+     "endeavour": {
+      "kind": "earn",
+      "params": {
+       "criminal": true,
+       "skill": "charm"
+      }
+     },
+     "endeavours": [
+      {
+       "kind": "earn",
+       "params": {
+        "criminal": true,
+        "skill": "charm"
+       }
+      },
+      {
+       "kind": "custom",
+       "params": {
+        "text": "Case the inn"
+       }
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

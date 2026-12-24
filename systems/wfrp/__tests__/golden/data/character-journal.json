@@ -1,0 +1,1369 @@
+{
+ "inventory": [
+  {
+   "actorUserId": "dm",
+   "campaignId": "camp",
+   "characterId": "hero-1",
+   "delta": {
+    "cp": 0,
+    "gp": 0,
+    "sp": 5
+   },
+   "kind": "money_gain",
+   "note": null
+  },
+  {
+   "actorUserId": "dm",
+   "campaignId": "camp",
+   "characterId": "hero-2",
+   "delta": {
+    "cp": 1,
+    "gp": 0,
+    "sp": 0
+   },
+   "kind": "money_gain",
+   "note": null
+  },
+  {
+   "actorUserId": "dm",
+   "campaignId": "camp",
+   "characterId": "hero-3",
+   "delta": {
+    "cp": 12,
+    "gp": 0,
+    "sp": 0
+   },
+   "kind": "money_gain",
+   "note": null
+  },
+  {
+   "actorUserId": "dm",
+   "campaignId": "camp",
+   "characterId": "hero-4",
+   "delta": {
+    "cp": 1,
+    "gp": 0,
+    "sp": 0
+   },
+   "kind": "money_gain",
+   "note": null
+  },
+  {
+   "actorUserId": "dm",
+   "campaignId": "camp",
+   "characterId": "hero-1",
+   "delta": {
+    "cp": 0,
+    "gp": 0,
+    "sp": -5
+   },
+   "kind": "money_spend",
+   "note": ""
+  },
+  {
+   "actorUserId": "dm",
+   "campaignId": "camp",
+   "characterId": "hero-2",
+   "delta": {
+    "cp": -1,
+    "gp": 0,
+    "sp": 0
+   },
+   "kind": "money_spend",
+   "note": ""
+  },
+  {
+   "actorUserId": "dm",
+   "campaignId": "camp",
+   "characterId": "hero-3",
+   "delta": {
+    "cp": -12,
+    "gp": 0,
+    "sp": 0
+   },
+   "kind": "money_spend",
+   "note": ""
+  },
+  {
+   "actorUserId": "dm",
+   "campaignId": "camp",
+   "characterId": "hero-4",
+   "delta": {
+    "cp": -1,
+    "gp": 0,
+    "sp": 0
+   },
+   "kind": "money_spend",
+   "note": ""
+  },
+  {
+   "actorUserId": "dm",
+   "campaignId": "camp",
+   "characterId": "hero-1",
+   "delta": {
+    "cp": 0,
+    "gp": 0,
+    "sp": 24
+   },
+   "kind": "money_gain",
+   "note": null
+  },
+  {
+   "actorUserId": "dm",
+   "campaignId": "camp",
+   "characterId": "hero-2",
+   "delta": {
+    "cp": 1,
+    "gp": 0,
+    "sp": 0
+   },
+   "kind": "money_gain",
+   "note": null
+  },
+  {
+   "actorUserId": "dm",
+   "campaignId": "camp",
+   "characterId": "hero-3",
+   "delta": {
+    "cp": 29,
+    "gp": 0,
+    "sp": 0
+   },
+   "kind": "money_gain",
+   "note": null
+  },
+  {
+   "actorUserId": "dm",
+   "campaignId": "camp",
+   "characterId": "hero-4",
+   "delta": {
+    "cp": 1,
+    "gp": 0,
+    "sp": 0
+   },
+   "kind": "money_gain",
+   "note": null
+  }
+ ],
+ "lines": [
+  {
+   "actorUserId": "player-1",
+   "campaignId": "camp",
+   "characterId": "hero-1",
+   "data": {
+    "cost": 125,
+    "from": 0,
+    "key": "wp",
+    "kind": "characteristic",
+    "to": 5
+   },
+   "kind": "advance",
+   "text": {
+    "en": "📈 Advance: wp 0 → 5 (−125 XP)",
+    "uk": "📈 Розвиток: wp 0 → 5 (−125 досвіду)"
+   }
+  },
+  {
+   "actorUserId": "player-1",
+   "campaignId": "camp",
+   "characterId": "hero-1",
+   "data": {
+    "cost": 150,
+    "from": 15,
+    "key": "channelling:magic",
+    "kind": "skill",
+    "to": 20
+   },
+   "kind": "advance",
+   "text": {
+    "en": "📈 Advance: channelling:magic 15 → 20 (−150 XP)",
+    "uk": "📈 Розвиток: channelling:magic 15 → 20 (−150 досвіду)"
+   }
+  },
+  {
+   "actorUserId": "player-1",
+   "campaignId": "camp",
+   "characterId": "hero-1",
+   "data": {
+    "cost": 100,
+    "from": 0,
+    "key": "Steadied Weave",
+    "kind": "talent",
+    "to": 1
+   },
+   "kind": "advance",
+   "text": {
+    "en": "📈 Advance: Steadied Weave 0 → 1 (−100 XP)",
+    "uk": "📈 Розвиток: Steadied Weave 0 → 1 (−100 досвіду)"
+   }
+  },
+  {
+   "actorUserId": "player-1",
+   "campaignId": "camp",
+   "characterId": "hero-1",
+   "data": {
+    "cost": 50,
+    "from": 0,
+    "key": "research",
+    "kind": "skill",
+    "to": 5
+   },
+   "kind": "advance",
+   "text": {
+    "en": "📈 Advance: research 0 → 5 (−50 XP)",
+    "uk": "📈 Розвиток: research 0 → 5 (−50 досвіду)"
+   }
+  },
+  {
+   "actorUserId": "player-1",
+   "campaignId": "camp",
+   "characterId": "hero-1",
+   "data": {
+    "cost": 50,
+    "from": 3,
+    "key": "Lantern Glow",
+    "kind": "spell",
+    "to": 4
+   },
+   "kind": "advance",
+   "text": {
+    "en": "📈 Advance: Lantern Glow 3 → 4 (−50 XP)",
+    "uk": "📈 Розвиток: Lantern Glow 3 → 4 (−50 досвіду)"
+   }
+  },
+  {
+   "actorUserId": "player-1",
+   "campaignId": "camp",
+   "characterId": "hero-1",
+   "data": {
+    "cost": 100,
+    "from": 4,
+    "key": "Palm Flame",
+    "kind": "spell",
+    "to": 5
+   },
+   "kind": "advance",
+   "text": {
+    "en": "📈 Advance: Palm Flame 4 → 5 (−100 XP)",
+    "uk": "📈 Розвиток: Palm Flame 4 → 5 (−100 досвіду)"
+   }
+  },
+  {
+   "actorUserId": "dm",
+   "campaignId": "camp",
+   "characterId": "hero-1",
+   "data": {
+    "cost": 100,
+    "from": 4,
+    "key": "Palm Flame",
+    "kind": "spell",
+    "to": 5,
+    "undo": true
+   },
+   "kind": "advance",
+   "text": {
+    "en": "↩ Advance undone: Palm Flame 5 → 4 (+100 XP)",
+    "uk": "↩ Відкат розвитку: Palm Flame 5 → 4 (+100 досвіду)"
+   }
+  },
+  {
+   "actorUserId": "dm",
+   "campaignId": "camp",
+   "characterId": "hero-1",
+   "data": {
+    "grantId": "<uuid>",
+    "mutation": false,
+    "points": 9,
+    "reason": "a cursed book",
+    "summary": {
+     "points": 9,
+     "test": {
+      "outcome": "success",
+      "roll": 24,
+      "sl": 0,
+      "target": 29
+     },
+     "threshold": 5,
+     "total": 9
+    },
+    "threshold": 5,
+    "total": 9
+   },
+   "kind": "corruption",
+   "text": {
+    "en": "☠ Corruption +9 (9/5) · a cursed book · Endurance 24 vs 29, SL 0: passed",
+    "uk": "☠ Порча +9 (9/5) · a cursed book · Витривалість 24 проти 29, РУ 0: успіх"
+   }
+  },
+  {
+   "actorUserId": "dm",
+   "campaignId": "camp",
+   "characterId": "hero-1",
+   "data": {
+    "grantId": "<uuid>",
+    "mutation": true,
+    "points": 2,
+    "reason": "warpstone dust",
+    "summary": {
+     "exposure": {
+      "degree": "moderate",
+      "skill": "endurance",
+      "test": {
+       "outcome": "failure",
+       "roll": 56,
+       "sl": -3,
+       "target": 29
+      }
+     },
+     "mutation": {
+      "effects": [
+       {
+        "amount": -5,
+        "key": "ag",
+        "type": "characteristic"
+       }
+      ],
+      "kind": "physical",
+      "roll": 16,
+      "text": {
+       "message": "wfrpCorruption.mutations.physical.1"
+      },
+      "typeRoll": 26
+     },
+     "points": 2,
+     "pointsLost": 3,
+     "test": {
+      "outcome": "failure",
+      "roll": 73,
+      "sl": -5,
+      "target": 29
+     },
+     "threshold": 5,
+     "total": 11
+    },
+    "threshold": 5,
+    "total": 11
+   },
+   "kind": "corruption",
+   "text": {
+    "en": "☠ Corruption +2 (11/5) · warpstone dust · Endurance 73 vs 29, SL -5: failed — mutation: One limb is twisted and bent, movements turn clumsy.",
+    "uk": "☠ Порча +2 (11/5) · warpstone dust · Витривалість 73 проти 29, РУ -5: провал — мутація: Одна кінцівка скручена й вигнута, рухи стали незграбними."
+   }
+  },
+  {
+   "actorUserId": "dm",
+   "campaignId": "camp",
+   "characterId": "hero-1",
+   "data": {
+    "careerId": "Arcanist",
+    "forced": true,
+    "tier": 2
+   },
+   "kind": "career_advance",
+   "text": {
+    "en": "🧭 Career tier reached: 2",
+    "uk": "🧭 Новий рівень кар'єри: 2"
+   }
+  },
+  {
+   "actorUserId": "player-1",
+   "campaignId": "camp",
+   "characterId": "hero-2",
+   "data": {
+    "cost": 125,
+    "from": 0,
+    "key": "ws",
+    "kind": "characteristic",
+    "to": 5
+   },
+   "kind": "advance",
+   "text": {
+    "en": "📈 Advance: ws 0 → 5 (−125 XP)",
+    "uk": "📈 Розвиток: ws 0 → 5 (−125 досвіду)"
+   }
+  },
+  {
+   "actorUserId": "player-1",
+   "campaignId": "camp",
+   "characterId": "hero-2",
+   "data": {
+    "cost": 100,
+    "from": 0,
+    "key": "Formation Drill",
+    "kind": "talent",
+    "to": 1
+   },
+   "kind": "advance",
+   "text": {
+    "en": "📈 Advance: Formation Drill 0 → 1 (−100 XP)",
+    "uk": "📈 Розвиток: Formation Drill 0 → 1 (−100 досвіду)"
+   }
+  },
+  {
+   "actorUserId": "dm",
+   "campaignId": "camp",
+   "characterId": "hero-2",
+   "data": {
+    "grantId": "<uuid>",
+    "mutation": false,
+    "points": 2,
+    "reason": "whispers",
+    "summary": {
+     "points": 2,
+     "threshold": 8,
+     "total": 2
+    },
+    "threshold": 8,
+    "total": 2
+   },
+   "kind": "corruption",
+   "text": {
+    "en": "☠ Corruption +2 (2/8) · whispers",
+    "uk": "☠ Порча +2 (2/8) · whispers"
+   }
+  },
+  {
+   "actorUserId": "dm",
+   "campaignId": "camp",
+   "characterId": "hero-3",
+   "data": {
+    "careerId": "Dicer",
+    "cost": 100,
+    "name": "Dicer"
+   },
+   "kind": "career_set",
+   "text": {
+    "en": "🧭 Career assigned: Dicer",
+    "uk": "🧭 Кар'єра призначена: Dicer"
+   }
+  },
+  {
+   "actorUserId": "dm",
+   "campaignId": "camp",
+   "characterId": "hero-3",
+   "data": {
+    "careerId": "Highwayman",
+    "revert": true
+   },
+   "kind": "career_set",
+   "text": {
+    "en": "🧭 Career assigned: ",
+    "uk": "🧭 Кар'єра призначена: "
+   }
+  },
+  {
+   "actorUserId": "dm",
+   "campaignId": "camp",
+   "characterId": "hero-3",
+   "data": {
+    "careerId": "Pathfinder",
+    "name": "Pathfinder"
+   },
+   "kind": "career_set",
+   "text": {
+    "en": "🧭 Career assigned: Pathfinder",
+    "uk": "🧭 Кар'єра призначена: Pathfinder"
+   }
+  },
+  {
+   "actorUserId": "player-1",
+   "campaignId": "camp",
+   "characterId": "hero-3",
+   "data": {
+    "cost": 50,
+    "from": 0,
+    "key": "navigation",
+    "kind": "skill",
+    "to": 5
+   },
+   "kind": "advance",
+   "text": {
+    "en": "📈 Advance: navigation 0 → 5 (−50 XP)",
+    "uk": "📈 Розвиток: navigation 0 → 5 (−50 досвіду)"
+   }
+  },
+  {
+   "actorUserId": "dm",
+   "campaignId": "camp",
+   "characterId": "hero-4",
+   "data": {
+    "grantId": "<uuid>",
+    "mutation": true,
+    "points": 10,
+    "reason": "a dark bargain",
+    "summary": {
+     "mutation": {
+      "effects": [
+       {
+        "amount": -10,
+        "key": "fel",
+        "type": "characteristic"
+       }
+      ],
+      "kind": "physical",
+      "roll": 18,
+      "text": {
+       "message": "wfrpCorruption.mutations.physical.2"
+      },
+      "typeRoll": 4
+     },
+     "points": 10,
+     "pointsLost": 4,
+     "test": {
+      "outcome": "failure",
+      "roll": 83,
+      "sl": -5,
+      "target": 33
+     },
+     "threshold": 7,
+     "total": 10
+    },
+    "threshold": 7,
+    "total": 10
+   },
+   "kind": "corruption",
+   "text": {
+    "en": "☠ Corruption +10 (10/7) · a dark bargain · Endurance 83 vs 33, SL -5: failed — mutation: The face is warped beyond recognition; people look away.",
+    "uk": "☠ Порча +10 (10/7) · a dark bargain · Витривалість 83 проти 33, РУ -5: провал — мутація: Обличчя спотворене до невпізнання, люди відводять погляд."
+   }
+  },
+  {
+   "actorUserId": "dm",
+   "campaignId": "camp",
+   "characterId": "hero-4",
+   "data": {
+    "grantId": "<uuid>",
+    "mutation": true,
+    "points": 10,
+    "reason": "another one",
+    "summary": {
+     "mutation": {
+      "effects": [
+       {
+        "amount": -5,
+        "key": "ag",
+        "type": "characteristic"
+       }
+      ],
+      "kind": "physical",
+      "roll": 3,
+      "text": {
+       "message": "wfrpCorruption.mutations.physical.1"
+      },
+      "typeRoll": 43
+     },
+     "points": 10,
+     "pointsLost": 4,
+     "test": {
+      "outcome": "failure",
+      "roll": 36,
+      "sl": 0,
+      "target": 33
+     },
+     "threshold": 7,
+     "total": 16
+    },
+    "threshold": 7,
+    "total": 16
+   },
+   "kind": "corruption",
+   "text": {
+    "en": "☠ Corruption +10 (16/7) · another one · Endurance 36 vs 33, SL 0: failed — mutation: One limb is twisted and bent, movements turn clumsy.",
+    "uk": "☠ Порча +10 (16/7) · another one · Витривалість 36 проти 33, РУ 0: провал — мутація: Одна кінцівка скручена й вигнута, рухи стали незграбними."
+   }
+  },
+  {
+   "actorUserId": "dm",
+   "campaignId": "camp",
+   "characterId": "hero-4",
+   "data": {
+    "grantId": "<uuid>",
+    "mutation": false,
+    "points": 10,
+    "reason": "the last one",
+    "summary": {
+     "points": 10,
+     "test": {
+      "outcome": "success",
+      "roll": 9,
+      "sl": 3,
+      "target": 33
+     },
+     "threshold": 7,
+     "total": 22
+    },
+    "threshold": 7,
+    "total": 22
+   },
+   "kind": "corruption",
+   "text": {
+    "en": "☠ Corruption +10 (22/7) · the last one · Endurance 9 vs 33, SL 3: passed",
+    "uk": "☠ Порча +10 (22/7) · the last one · Витривалість 9 проти 33, РУ 3: успіх"
+   }
+  },
+  {
+   "actorUserId": "player-1",
+   "campaignId": "camp",
+   "characterId": "hero-4",
+   "data": {
+    "grantId": "<uuid>",
+    "mutation": true,
+    "points": 2,
+    "reason": "",
+    "summary": {
+     "mutation": {
+      "effects": [
+       {
+        "amount": -1,
+        "type": "move"
+       }
+      ],
+      "kind": "physical",
+      "roll": 43,
+      "text": {
+       "message": "wfrpCorruption.mutations.physical.3"
+      },
+      "typeRoll": 37
+     },
+     "points": 2,
+     "pointsLost": 4,
+     "test": {
+      "outcome": "failure",
+      "roll": 77,
+      "sl": -4,
+      "target": 33
+     },
+     "threshold": 7,
+     "total": 24
+    },
+    "threshold": 7,
+    "total": 24
+   },
+   "kind": "corruption",
+   "text": {
+    "en": "☠ Corruption +2 (24/7) · Endurance 77 vs 33, SL -4: failed — mutation: The feet have fused into hooves, every step is harder.",
+    "uk": "☠ Порча +2 (24/7) · Витривалість 77 проти 33, РУ -4: провал — мутація: Ступні зрослися в копита, кожен крок дається важче."
+   }
+  },
+  {
+   "actorUserId": "player-1",
+   "campaignId": "camp",
+   "characterId": "hero-5",
+   "data": {
+    "cost": 125,
+    "from": 0,
+    "key": "t",
+    "kind": "characteristic",
+    "to": 1
+   },
+   "kind": "advance",
+   "text": {
+    "en": "📈 Advance: t 0 → 1 (−125 XP)",
+    "uk": "📈 Розвиток: t 0 → 1 (−125 досвіду)"
+   }
+  },
+  {
+   "actorUserId": "player-1",
+   "campaignId": "camp",
+   "characterId": "hero-5",
+   "data": {
+    "cost": 50,
+    "from": 0,
+    "key": "navigation",
+    "kind": "skill",
+    "to": 1
+   },
+   "kind": "advance",
+   "text": {
+    "en": "📈 Advance: navigation 0 → 1 (−50 XP)",
+    "uk": "📈 Розвиток: navigation 0 → 1 (−50 досвіду)"
+   }
+  },
+  {
+   "actorUserId": "player-1",
+   "campaignId": "camp",
+   "characterId": "hero-5",
+   "data": {
+    "cost": 200,
+    "from": 0,
+    "key": "Hale Constitution",
+    "kind": "talent",
+    "to": 1
+   },
+   "kind": "advance",
+   "text": {
+    "en": "📈 Advance: Hale Constitution 0 → 1 (−200 XP)",
+    "uk": "📈 Розвиток: Hale Constitution 0 → 1 (−200 досвіду)"
+   }
+  },
+  {
+   "actorUserId": "player-1",
+   "campaignId": "camp",
+   "characterId": "hero-5",
+   "data": {
+    "cost": 100,
+    "from": 0,
+    "key": "research",
+    "kind": "skill",
+    "to": 1
+   },
+   "kind": "advance",
+   "text": {
+    "en": "📈 Advance: research 0 → 1 (−100 XP)",
+    "uk": "📈 Розвиток: research 0 → 1 (−100 досвіду)"
+   }
+  },
+  {
+   "actorUserId": "dm",
+   "campaignId": "camp",
+   "characterId": "hero-5",
+   "data": {
+    "grantId": "<uuid>",
+    "mutation": true,
+    "points": 8,
+    "reason": "a beast pack",
+    "summary": {
+     "mutation": {
+      "effects": [
+       {
+        "amount": 5,
+        "key": "wp",
+        "type": "characteristic"
+       },
+       {
+        "amount": -10,
+        "key": "fel",
+        "type": "characteristic"
+       }
+      ],
+      "kind": "mental",
+      "roll": 71,
+      "text": {
+       "message": "wfrpCorruption.mutations.mental.5"
+      },
+      "typeRoll": 95
+     },
+     "points": 8,
+     "test": {
+      "outcome": "failure",
+      "roll": 47,
+      "sl": -1,
+      "target": 30
+     },
+     "threshold": 6,
+     "total": 8
+    },
+    "threshold": 6,
+    "total": 8
+   },
+   "kind": "corruption",
+   "text": {
+    "en": "☠ Corruption +8 (8/6) · a beast pack · Endurance 47 vs 30, SL -1: failed — mutation: Fanatic faith strengthens the will but severs ties with people.",
+    "uk": "☠ Порча +8 (8/6) · a beast pack · Витривалість 47 проти 30, РУ -1: провал — мутація: Фанатична віра додає волі, але ріже зв'язки з людьми."
+   }
+  },
+  {
+   "actorUserId": "dm",
+   "campaignId": "camp",
+   "characterId": "hero-1",
+   "data": {
+    "days": 14,
+    "periodId": "<uuid>",
+    "summary": {
+     "ailments": [],
+     "endeavour": {
+      "coins": {
+       "amount": 5,
+       "coin": "sp"
+      },
+      "kind": "earn",
+      "test": {
+       "outcome": "failure",
+       "roll": 69,
+       "sl": 0,
+       "target": 49
+      }
+     },
+     "endeavours": [
+      {
+       "coins": {
+        "amount": 5,
+        "coin": "sp"
+       },
+       "kind": "earn",
+       "test": {
+        "outcome": "failure",
+        "roll": 69,
+        "sl": 0,
+        "target": 49
+       }
+      },
+      {
+       "discount": 20,
+       "kind": "train",
+       "test": {
+        "outcome": "success",
+        "roll": 14,
+        "sl": 3,
+        "target": 44
+       }
+      }
+     ],
+     "event": {
+      "conditions": [
+       {
+        "key": "fatigued",
+        "levels": 1
+       }
+      ],
+      "index": 5,
+      "roll": 55,
+      "text": {
+       "message": "wfrpDowntime.events.6"
+      }
+     },
+     "healed": 0
+    }
+   },
+   "kind": "downtime",
+   "text": {
+    "en": "🕯 Downtime: 14 d",
+    "uk": "🕯 Простій: 14 дн."
+   }
+  },
+  {
+   "actorUserId": "dm",
+   "campaignId": "camp",
+   "characterId": "hero-2",
+   "data": {
+    "days": 14,
+    "periodId": "<uuid>",
+    "summary": {
+     "ailments": [
+      {
+       "daysLeft": 0,
+       "expired": true,
+       "id": "<uuid>",
+       "kind": "injury",
+       "label": "Broken arm"
+      },
+      {
+       "daysLeft": 7,
+       "id": "<uuid>",
+       "kind": "festering",
+       "label": "Festering",
+       "test": {
+        "outcome": "failure",
+        "roll": 83,
+        "sl": -4,
+        "target": 48
+       },
+       "wounds": 2
+      }
+     ],
+     "endeavour": {
+      "kind": "rest"
+     },
+     "endeavours": [
+      {
+       "kind": "rest"
+      }
+     ],
+     "event": {
+      "conditions": [],
+      "index": 6,
+      "roll": 66,
+      "text": {
+       "message": "wfrpDowntime.events.7"
+      }
+     },
+     "hardlyWorking": true,
+     "healed": 0,
+     "recovered": 2
+    }
+   },
+   "kind": "downtime",
+   "text": {
+    "en": "🕯 Downtime: 14 d",
+    "uk": "🕯 Простій: 14 дн."
+   }
+  },
+  {
+   "actorUserId": "dm",
+   "campaignId": "camp",
+   "characterId": "hero-3",
+   "data": {
+    "days": 14,
+    "periodId": "<uuid>",
+    "summary": {
+     "ailments": [],
+     "endeavour": {
+      "coins": {
+       "amount": 12,
+       "coin": "cp"
+      },
+      "kind": "earn",
+      "test": {
+       "outcome": "failure",
+       "roll": 92,
+       "sl": -2,
+       "target": 57
+      }
+     },
+     "endeavours": [
+      {
+       "coins": {
+        "amount": 12,
+        "coin": "cp"
+       },
+       "kind": "earn",
+       "test": {
+        "outcome": "failure",
+        "roll": 92,
+        "sl": -2,
+        "target": 57
+       }
+      },
+      {
+       "kind": "custom"
+      }
+     ],
+     "event": {
+      "conditions": [],
+      "index": 3,
+      "roll": 33,
+      "text": {
+       "message": "wfrpDowntime.events.4"
+      }
+     },
+     "healed": 0
+    }
+   },
+   "kind": "downtime",
+   "text": {
+    "en": "🕯 Downtime: 14 d",
+    "uk": "🕯 Простій: 14 дн."
+   }
+  },
+  {
+   "actorUserId": "dm",
+   "campaignId": "camp",
+   "characterId": "hero-4",
+   "data": {
+    "days": 14,
+    "periodId": "<uuid>",
+    "summary": {
+     "ailments": [],
+     "endeavour": {
+      "kind": "tend",
+      "patientId": "hero-2",
+      "test": {
+       "outcome": "failure",
+       "roll": 93,
+       "sl": -4,
+       "target": 59
+      }
+     },
+     "endeavours": [
+      {
+       "kind": "tend",
+       "patientId": "hero-2",
+       "test": {
+        "outcome": "failure",
+        "roll": 93,
+        "sl": -4,
+        "target": 59
+       }
+      }
+     ],
+     "event": {
+      "conditions": [],
+      "index": 7,
+      "roll": 73,
+      "text": {
+       "message": "wfrpDowntime.events.8"
+      }
+     },
+     "hardlyWorking": true,
+     "healed": 0
+    }
+   },
+   "kind": "downtime",
+   "text": {
+    "en": "🕯 Downtime: 14 d",
+    "uk": "🕯 Простій: 14 дн."
+   }
+  },
+  {
+   "actorUserId": "dm",
+   "campaignId": "camp",
+   "characterId": "hero-1",
+   "data": {
+    "periodId": "<uuid>",
+    "undo": true
+   },
+   "kind": "downtime",
+   "text": {
+    "en": "↩ Downtime undone",
+    "uk": "↩ Відкат простою"
+   }
+  },
+  {
+   "actorUserId": "dm",
+   "campaignId": "camp",
+   "characterId": "hero-2",
+   "data": {
+    "periodId": "<uuid>",
+    "undo": true
+   },
+   "kind": "downtime",
+   "text": {
+    "en": "↩ Downtime undone",
+    "uk": "↩ Відкат простою"
+   }
+  },
+  {
+   "actorUserId": "dm",
+   "campaignId": "camp",
+   "characterId": "hero-3",
+   "data": {
+    "periodId": "<uuid>",
+    "undo": true
+   },
+   "kind": "downtime",
+   "text": {
+    "en": "↩ Downtime undone",
+    "uk": "↩ Відкат простою"
+   }
+  },
+  {
+   "actorUserId": "dm",
+   "campaignId": "camp",
+   "characterId": "hero-4",
+   "data": {
+    "periodId": "<uuid>",
+    "undo": true
+   },
+   "kind": "downtime",
+   "text": {
+    "en": "↩ Downtime undone",
+    "uk": "↩ Відкат простою"
+   }
+  },
+  {
+   "actorUserId": "dm",
+   "campaignId": "camp",
+   "characterId": "hero-1",
+   "data": {
+    "days": 5,
+    "periodId": "<uuid>",
+    "summary": {
+     "ailments": [],
+     "endeavour": {
+      "coins": {
+       "amount": 24,
+       "coin": "sp"
+      },
+      "kind": "earn",
+      "test": {
+       "outcome": "success",
+       "roll": 55,
+       "sl": 1,
+       "target": 49
+      }
+     },
+     "endeavours": [
+      {
+       "coins": {
+        "amount": 24,
+        "coin": "sp"
+       },
+       "kind": "earn",
+       "test": {
+        "outcome": "success",
+        "roll": 55,
+        "sl": 1,
+        "target": 49
+       }
+      },
+      {
+       "kind": "train",
+       "test": {
+        "outcome": "failure",
+        "roll": 83,
+        "sl": -4,
+        "target": 44
+       }
+      }
+     ],
+     "event": {
+      "conditions": [],
+      "index": 9,
+      "roll": 95,
+      "text": {
+       "message": "wfrpDowntime.events.10"
+      }
+     },
+     "healed": 0
+    }
+   },
+   "kind": "downtime",
+   "text": {
+    "en": "🕯 Downtime: 5 d",
+    "uk": "🕯 Простій: 5 дн."
+   }
+  },
+  {
+   "actorUserId": "dm",
+   "campaignId": "camp",
+   "characterId": "hero-2",
+   "data": {
+    "days": 5,
+    "periodId": "<uuid>",
+    "summary": {
+     "ailments": [
+      {
+       "daysLeft": 7,
+       "id": "<uuid>",
+       "kind": "injury",
+       "label": "Broken arm"
+      },
+      {
+       "daysLeft": 7,
+       "id": "<uuid>",
+       "kind": "festering",
+       "label": "Festering",
+       "test": {
+        "outcome": "failure",
+        "roll": 84,
+        "sl": -4,
+        "target": 48
+       },
+       "wounds": 2
+      }
+     ],
+     "endeavour": {
+      "kind": "rest"
+     },
+     "endeavours": [
+      {
+       "kind": "rest"
+      }
+     ],
+     "event": {
+      "conditions": [],
+      "index": 6,
+      "roll": 64,
+      "text": {
+       "message": "wfrpDowntime.events.7"
+      }
+     },
+     "hardlyWorking": true,
+     "healed": 0,
+     "recovered": 2
+    }
+   },
+   "kind": "downtime",
+   "text": {
+    "en": "🕯 Downtime: 5 d",
+    "uk": "🕯 Простій: 5 дн."
+   }
+  },
+  {
+   "actorUserId": "dm",
+   "campaignId": "camp",
+   "characterId": "hero-3",
+   "data": {
+    "days": 5,
+    "periodId": "<uuid>",
+    "summary": {
+     "ailments": [],
+     "endeavour": {
+      "coins": {
+       "amount": 29,
+       "coin": "cp"
+      },
+      "kind": "earn",
+      "test": {
+       "outcome": "success",
+       "roll": 43,
+       "sl": 3,
+       "target": 57
+      }
+     },
+     "endeavours": [
+      {
+       "coins": {
+        "amount": 29,
+        "coin": "cp"
+       },
+       "kind": "earn",
+       "test": {
+        "outcome": "success",
+        "roll": 43,
+        "sl": 3,
+        "target": 57
+       }
+      },
+      {
+       "kind": "custom"
+      }
+     ],
+     "event": {
+      "conditions": [],
+      "index": 2,
+      "roll": 28,
+      "text": {
+       "message": "wfrpDowntime.events.3"
+      },
+      "wounds": 1
+     },
+     "healed": 0
+    }
+   },
+   "kind": "downtime",
+   "text": {
+    "en": "🕯 Downtime: 5 d",
+    "uk": "🕯 Простій: 5 дн."
+   }
+  },
+  {
+   "actorUserId": "dm",
+   "campaignId": "camp",
+   "characterId": "hero-4",
+   "data": {
+    "days": 5,
+    "periodId": "<uuid>",
+    "summary": {
+     "ailments": [],
+     "endeavour": {
+      "kind": "tend",
+      "patientId": "hero-2",
+      "test": {
+       "outcome": "success",
+       "roll": 3,
+       "sl": 5,
+       "target": 59
+      }
+     },
+     "endeavours": [
+      {
+       "kind": "tend",
+       "patientId": "hero-2",
+       "test": {
+        "outcome": "success",
+        "roll": 3,
+        "sl": 5,
+        "target": 59
+       }
+      }
+     ],
+     "event": {
+      "conditions": [],
+      "index": 1,
+      "roll": 14,
+      "text": {
+       "message": "wfrpDowntime.events.2"
+      }
+     },
+     "hardlyWorking": true,
+     "healed": 0
+    }
+   },
+   "kind": "downtime",
+   "text": {
+    "en": "🕯 Downtime: 5 d",
+    "uk": "🕯 Простій: 5 дн."
+   }
+  },
+  {
+   "actorUserId": "dm",
+   "campaignId": "camp",
+   "characterId": "hero-5",
+   "data": {
+    "days": 14,
+    "periodId": "<uuid>",
+    "summary": {
+     "ailments": [],
+     "endeavour": {
+      "kind": "train",
+      "test": {
+       "outcome": "failure",
+       "roll": 100,
+       "sl": -6,
+       "target": 46
+      }
+     },
+     "event": {
+      "conditions": [
+       {
+        "key": "fatigued",
+        "levels": 1
+       }
+      ],
+      "index": 5,
+      "roll": 51,
+      "text": {
+       "message": "wfrpDowntime.events.6"
+      }
+     },
+     "healed": 0
+    }
+   },
+   "kind": "downtime",
+   "text": {
+    "en": "🕯 Downtime: 14 d",
+    "uk": "🕯 Простій: 14 дн."
+   }
+  },
+  {
+   "actorUserId": "dm",
+   "campaignId": "camp",
+   "characterId": "hero-5",
+   "data": {
+    "periodId": "<uuid>",
+    "undo": true
+   },
+   "kind": "downtime",
+   "text": {
+    "en": "↩ Downtime undone",
+    "uk": "↩ Відкат простою"
+   }
+  },
+  {
+   "actorUserId": "dm",
+   "campaignId": "camp",
+   "characterId": "hero-5",
+   "data": {
+    "days": 5,
+    "periodId": "<uuid>",
+    "summary": {
+     "ailments": [],
+     "endeavour": {
+      "kind": "train",
+      "test": {
+       "outcome": "failure",
+       "roll": 57,
+       "sl": -1,
+       "target": 46
+      }
+     },
+     "event": {
+      "conditions": [],
+      "index": 1,
+      "roll": 17,
+      "text": {
+       "message": "wfrpDowntime.events.2"
+      }
+     },
+     "healed": 0
+    }
+   },
+   "kind": "downtime",
+   "text": {
+    "en": "🕯 Downtime: 5 d",
+    "uk": "🕯 Простій: 5 дн."
+   }
+  }
+ ]
+}

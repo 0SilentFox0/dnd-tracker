@@ -1,0 +1,1414 @@
+{
+ "drafted": {
+  "alignment": null,
+  "archetype": null,
+  "background": null,
+  "campaignId": "camp",
+  "characteristics": {
+   "advances": {
+    "ag": 0,
+    "bs": 0,
+    "dex": 0,
+    "fel": 0,
+    "i": 0,
+    "int": 0,
+    "s": 0,
+    "t": 0,
+    "wp": 0,
+    "ws": 0
+   },
+   "base": {
+    "ag": 30,
+    "bs": 28,
+    "dex": 33,
+    "fel": 36,
+    "i": 32,
+    "int": 39,
+    "s": 34,
+    "t": 29,
+    "wp": 29,
+    "ws": 31
+   },
+   "career": {
+    "careerId": "Arcanist",
+    "ticks": [
+     "trapping:small brass bell",
+     "trapping:pointed hat"
+    ],
+    "tier": 1
+   },
+   "extraWounds": 0,
+   "fate": 5,
+   "fortune": 4,
+   "ledger": [],
+   "move": 4,
+   "skillAdvances": {
+    "channelling:magic": 15,
+    "charm": 5,
+    "cool": 5,
+    "gossip": 5,
+    "language:old-script": 5,
+    "language:rune-script": 10,
+    "language:trade-cant": 30,
+    "lore:magic": 10,
+    "melee:basic": 5,
+    "perception": 5
+   },
+   "spentArchived": 0,
+   "talentStats": {
+    "charMods": {
+     "int": 5
+    }
+   },
+   "talents": {
+    "Hard Head": 1,
+    "Keen Sighting": 1,
+    "Lettered": 1,
+    "Marked Fate": 1,
+    "Minor Gift": 1,
+    "Sharp Mind": 1
+   }
+  },
+  "class": "",
+  "constitution": 10,
+  "controlledBy": "player-1",
+  "experience": 0,
+  "goals": [],
+  "id": "hero-1",
+  "initiative": 10,
+  "inventory": {
+   "attuned": [],
+   "backpack": [],
+   "characterId": "hero-1",
+   "copper": 54,
+   "equipped": {},
+   "gold": 0,
+   "items": [
+    {
+     "name": "Clothing",
+     "quantity": 1
+    },
+    {
+     "name": "Dagger",
+     "quantity": 1
+    },
+    {
+     "name": "Pouch",
+     "quantity": 1
+    },
+    {
+     "name": "Sling Bag",
+     "quantity": 1
+    },
+    {
+     "name": "Writing Kit",
+     "quantity": 1
+    },
+    {
+     "name": "Parchment",
+     "quantity": 1
+    },
+    {
+     "name": "Quarterstaff",
+     "quantity": 1
+    },
+    {
+     "name": "Grimy spellbook",
+     "quantity": 1
+    },
+    {
+     "name": "Small brass bell",
+     "quantity": 1
+    },
+    {
+     "name": "Pointed hat",
+     "quantity": 1
+    }
+   ],
+   "silver": 0,
+   "stash": []
+  },
+  "knownSpells": [],
+  "level": 1,
+  "name": "Arcanist",
+  "race": "Lowlander",
+  "resources": {},
+  "sheetEffects": [],
+  "status": "pending",
+  "type": "player"
+ },
+ "steps": [
+  {
+   "name": "advance",
+   "result": {
+    "available": 2875,
+    "characteristics": {
+     "advances": {
+      "ag": 0,
+      "bs": 0,
+      "dex": 0,
+      "fel": 0,
+      "i": 0,
+      "int": 0,
+      "s": 0,
+      "t": 0,
+      "wp": 5,
+      "ws": 0
+     },
+     "base": {
+      "ag": 30,
+      "bs": 28,
+      "dex": 33,
+      "fel": 36,
+      "i": 32,
+      "int": 39,
+      "s": 34,
+      "t": 29,
+      "wp": 29,
+      "ws": 31
+     },
+     "career": {
+      "careerId": "Arcanist",
+      "ticks": [
+       "trapping:small brass bell",
+       "trapping:pointed hat",
+       "characteristic:wp"
+      ],
+      "tier": 1
+     },
+     "extraWounds": 0,
+     "fate": 5,
+     "fortune": 4,
+     "ledger": [
+      {
+       "at": "<time>",
+       "cost": 125,
+       "from": 0,
+       "id": "<uuid>",
+       "key": "wp",
+       "kind": "characteristic",
+       "tick": "characteristic:wp",
+       "to": 5
+      }
+     ],
+     "move": 4,
+     "skillAdvances": {
+      "channelling:magic": 15,
+      "charm": 5,
+      "cool": 5,
+      "gossip": 5,
+      "language:old-script": 5,
+      "language:rune-script": 10,
+      "language:trade-cant": 30,
+      "lore:magic": 10,
+      "melee:basic": 5,
+      "perception": 5
+     },
+     "spentArchived": 0,
+     "talentStats": {
+      "charMods": {
+       "int": 5
+      }
+     },
+     "talents": {
+      "Hard Head": 1,
+      "Keen Sighting": 1,
+      "Lettered": 1,
+      "Marked Fate": 1,
+      "Minor Gift": 1,
+      "Sharp Mind": 1
+     }
+    },
+    "entry": {
+     "at": "<time>",
+     "cost": 125,
+     "from": 0,
+     "id": "<uuid>",
+     "key": "wp",
+     "kind": "characteristic",
+     "tick": "characteristic:wp",
+     "to": 5
+    },
+    "experience": 3000
+   }
+  },
+  {
+   "name": "advance",
+   "result": {
+    "available": 2725,
+    "characteristics": {
+     "advances": {
+      "ag": 0,
+      "bs": 0,
+      "dex": 0,
+      "fel": 0,
+      "i": 0,
+      "int": 0,
+      "s": 0,
+      "t": 0,
+      "wp": 5,
+      "ws": 0
+     },
+     "base": {
+      "ag": 30,
+      "bs": 28,
+      "dex": 33,
+      "fel": 36,
+      "i": 32,
+      "int": 39,
+      "s": 34,
+      "t": 29,
+      "wp": 29,
+      "ws": 31
+     },
+     "career": {
+      "careerId": "Arcanist",
+      "ticks": [
+       "trapping:small brass bell",
+       "trapping:pointed hat",
+       "characteristic:wp",
+       "skill:channelling:magic"
+      ],
+      "tier": 1
+     },
+     "extraWounds": 0,
+     "fate": 5,
+     "fortune": 4,
+     "ledger": [
+      {
+       "at": "<time>",
+       "cost": 125,
+       "from": 0,
+       "id": "<uuid>",
+       "key": "wp",
+       "kind": "characteristic",
+       "tick": "characteristic:wp",
+       "to": 5
+      },
+      {
+       "at": "<time>",
+       "cost": 150,
+       "from": 15,
+       "id": "<uuid>",
+       "key": "channelling:magic",
+       "kind": "skill",
+       "tick": "skill:channelling:magic",
+       "to": 20
+      }
+     ],
+     "move": 4,
+     "skillAdvances": {
+      "channelling:magic": 20,
+      "charm": 5,
+      "cool": 5,
+      "gossip": 5,
+      "language:old-script": 5,
+      "language:rune-script": 10,
+      "language:trade-cant": 30,
+      "lore:magic": 10,
+      "melee:basic": 5,
+      "perception": 5
+     },
+     "spentArchived": 0,
+     "talentStats": {
+      "charMods": {
+       "int": 5
+      }
+     },
+     "talents": {
+      "Hard Head": 1,
+      "Keen Sighting": 1,
+      "Lettered": 1,
+      "Marked Fate": 1,
+      "Minor Gift": 1,
+      "Sharp Mind": 1
+     }
+    },
+    "entry": {
+     "at": "<time>",
+     "cost": 150,
+     "from": 15,
+     "id": "<uuid>",
+     "key": "channelling:magic",
+     "kind": "skill",
+     "tick": "skill:channelling:magic",
+     "to": 20
+    },
+    "experience": 3000
+   }
+  },
+  {
+   "name": "advance",
+   "result": {
+    "available": 2625,
+    "characteristics": {
+     "advances": {
+      "ag": 0,
+      "bs": 0,
+      "dex": 0,
+      "fel": 0,
+      "i": 0,
+      "int": 0,
+      "s": 0,
+      "t": 0,
+      "wp": 5,
+      "ws": 0
+     },
+     "base": {
+      "ag": 30,
+      "bs": 28,
+      "dex": 33,
+      "fel": 36,
+      "i": 32,
+      "int": 39,
+      "s": 34,
+      "t": 29,
+      "wp": 29,
+      "ws": 31
+     },
+     "career": {
+      "careerId": "Arcanist",
+      "ticks": [
+       "trapping:small brass bell",
+       "trapping:pointed hat",
+       "characteristic:wp",
+       "skill:channelling:magic",
+       "talent:Steadied Weave"
+      ],
+      "tier": 1
+     },
+     "extraWounds": 0,
+     "fate": 5,
+     "fortune": 4,
+     "ledger": [
+      {
+       "at": "<time>",
+       "cost": 125,
+       "from": 0,
+       "id": "<uuid>",
+       "key": "wp",
+       "kind": "characteristic",
+       "tick": "characteristic:wp",
+       "to": 5
+      },
+      {
+       "at": "<time>",
+       "cost": 150,
+       "from": 15,
+       "id": "<uuid>",
+       "key": "channelling:magic",
+       "kind": "skill",
+       "tick": "skill:channelling:magic",
+       "to": 20
+      },
+      {
+       "at": "<time>",
+       "cost": 100,
+       "from": 0,
+       "id": "<uuid>",
+       "key": "Steadied Weave",
+       "kind": "talent",
+       "tick": "talent:Steadied Weave",
+       "to": 1
+      }
+     ],
+     "move": 4,
+     "skillAdvances": {
+      "channelling:magic": 20,
+      "charm": 5,
+      "cool": 5,
+      "gossip": 5,
+      "language:old-script": 5,
+      "language:rune-script": 10,
+      "language:trade-cant": 30,
+      "lore:magic": 10,
+      "melee:basic": 5,
+      "perception": 5
+     },
+     "spentArchived": 0,
+     "talentStats": {
+      "charMods": {
+       "int": 5
+      }
+     },
+     "talents": {
+      "Hard Head": 1,
+      "Keen Sighting": 1,
+      "Lettered": 1,
+      "Marked Fate": 1,
+      "Minor Gift": 1,
+      "Sharp Mind": 1,
+      "Steadied Weave": 1
+     }
+    },
+    "entry": {
+     "at": "<time>",
+     "cost": 100,
+     "from": 0,
+     "id": "<uuid>",
+     "key": "Steadied Weave",
+     "kind": "talent",
+     "tick": "talent:Steadied Weave",
+     "to": 1
+    },
+    "experience": 3000
+   }
+  },
+  {
+   "name": "advance",
+   "result": {
+    "available": 2575,
+    "characteristics": {
+     "advances": {
+      "ag": 0,
+      "bs": 0,
+      "dex": 0,
+      "fel": 0,
+      "i": 0,
+      "int": 0,
+      "s": 0,
+      "t": 0,
+      "wp": 5,
+      "ws": 0
+     },
+     "base": {
+      "ag": 30,
+      "bs": 28,
+      "dex": 33,
+      "fel": 36,
+      "i": 32,
+      "int": 39,
+      "s": 34,
+      "t": 29,
+      "wp": 29,
+      "ws": 31
+     },
+     "career": {
+      "careerId": "Arcanist",
+      "ticks": [
+       "trapping:small brass bell",
+       "trapping:pointed hat",
+       "characteristic:wp",
+       "skill:channelling:magic",
+       "talent:Steadied Weave",
+       "skill:research"
+      ],
+      "tier": 1
+     },
+     "extraWounds": 0,
+     "fate": 5,
+     "fortune": 4,
+     "ledger": [
+      {
+       "at": "<time>",
+       "cost": 125,
+       "from": 0,
+       "id": "<uuid>",
+       "key": "wp",
+       "kind": "characteristic",
+       "tick": "characteristic:wp",
+       "to": 5
+      },
+      {
+       "at": "<time>",
+       "cost": 150,
+       "from": 15,
+       "id": "<uuid>",
+       "key": "channelling:magic",
+       "kind": "skill",
+       "tick": "skill:channelling:magic",
+       "to": 20
+      },
+      {
+       "at": "<time>",
+       "cost": 100,
+       "from": 0,
+       "id": "<uuid>",
+       "key": "Steadied Weave",
+       "kind": "talent",
+       "tick": "talent:Steadied Weave",
+       "to": 1
+      },
+      {
+       "at": "<time>",
+       "cost": 50,
+       "from": 0,
+       "id": "<uuid>",
+       "key": "research",
+       "kind": "skill",
+       "tick": "skill:research",
+       "to": 5
+      }
+     ],
+     "move": 4,
+     "skillAdvances": {
+      "channelling:magic": 20,
+      "charm": 5,
+      "cool": 5,
+      "gossip": 5,
+      "language:old-script": 5,
+      "language:rune-script": 10,
+      "language:trade-cant": 30,
+      "lore:magic": 10,
+      "melee:basic": 5,
+      "perception": 5,
+      "research": 5
+     },
+     "spentArchived": 0,
+     "talentStats": {
+      "charMods": {
+       "int": 5
+      }
+     },
+     "talents": {
+      "Hard Head": 1,
+      "Keen Sighting": 1,
+      "Lettered": 1,
+      "Marked Fate": 1,
+      "Minor Gift": 1,
+      "Sharp Mind": 1,
+      "Steadied Weave": 1
+     }
+    },
+    "entry": {
+     "at": "<time>",
+     "cost": 50,
+     "from": 0,
+     "id": "<uuid>",
+     "key": "research",
+     "kind": "skill",
+     "tick": "skill:research",
+     "to": 5
+    },
+    "experience": 3000
+   }
+  },
+  {
+   "name": "advance",
+   "result": {
+    "available": 2525,
+    "characteristics": {
+     "advances": {
+      "ag": 0,
+      "bs": 0,
+      "dex": 0,
+      "fel": 0,
+      "i": 0,
+      "int": 0,
+      "s": 0,
+      "t": 0,
+      "wp": 5,
+      "ws": 0
+     },
+     "base": {
+      "ag": 30,
+      "bs": 28,
+      "dex": 33,
+      "fel": 36,
+      "i": 32,
+      "int": 39,
+      "s": 34,
+      "t": 29,
+      "wp": 29,
+      "ws": 31
+     },
+     "career": {
+      "careerId": "Arcanist",
+      "ticks": [
+       "trapping:small brass bell",
+       "trapping:pointed hat",
+       "characteristic:wp",
+       "skill:channelling:magic",
+       "talent:Steadied Weave",
+       "skill:research"
+      ],
+      "tier": 1
+     },
+     "extraWounds": 0,
+     "fate": 5,
+     "fortune": 4,
+     "ledger": [
+      {
+       "at": "<time>",
+       "cost": 125,
+       "from": 0,
+       "id": "<uuid>",
+       "key": "wp",
+       "kind": "characteristic",
+       "tick": "characteristic:wp",
+       "to": 5
+      },
+      {
+       "at": "<time>",
+       "cost": 150,
+       "from": 15,
+       "id": "<uuid>",
+       "key": "channelling:magic",
+       "kind": "skill",
+       "tick": "skill:channelling:magic",
+       "to": 20
+      },
+      {
+       "at": "<time>",
+       "cost": 100,
+       "from": 0,
+       "id": "<uuid>",
+       "key": "Steadied Weave",
+       "kind": "talent",
+       "tick": "talent:Steadied Weave",
+       "to": 1
+      },
+      {
+       "at": "<time>",
+       "cost": 50,
+       "from": 0,
+       "id": "<uuid>",
+       "key": "research",
+       "kind": "skill",
+       "tick": "skill:research",
+       "to": 5
+      },
+      {
+       "at": "<time>",
+       "cost": 50,
+       "from": 3,
+       "id": "<uuid>",
+       "key": "Lantern Glow",
+       "kind": "spell",
+       "to": 4
+      }
+     ],
+     "move": 4,
+     "skillAdvances": {
+      "channelling:magic": 20,
+      "charm": 5,
+      "cool": 5,
+      "gossip": 5,
+      "language:old-script": 5,
+      "language:rune-script": 10,
+      "language:trade-cant": 30,
+      "lore:magic": 10,
+      "melee:basic": 5,
+      "perception": 5,
+      "research": 5
+     },
+     "spentArchived": 0,
+     "talentStats": {
+      "charMods": {
+       "int": 5
+      }
+     },
+     "talents": {
+      "Hard Head": 1,
+      "Keen Sighting": 1,
+      "Lettered": 1,
+      "Marked Fate": 1,
+      "Minor Gift": 1,
+      "Sharp Mind": 1,
+      "Steadied Weave": 1
+     }
+    },
+    "entry": {
+     "at": "<time>",
+     "cost": 50,
+     "from": 3,
+     "id": "<uuid>",
+     "key": "Lantern Glow",
+     "kind": "spell",
+     "to": 4
+    },
+    "experience": 3000,
+    "knownSpells": [
+     "Spark Flick",
+     "Dazzle",
+     "Muffle",
+     "Lantern Glow"
+    ]
+   }
+  },
+  {
+   "name": "advance",
+   "result": {
+    "available": 2425,
+    "characteristics": {
+     "advances": {
+      "ag": 0,
+      "bs": 0,
+      "dex": 0,
+      "fel": 0,
+      "i": 0,
+      "int": 0,
+      "s": 0,
+      "t": 0,
+      "wp": 5,
+      "ws": 0
+     },
+     "base": {
+      "ag": 30,
+      "bs": 28,
+      "dex": 33,
+      "fel": 36,
+      "i": 32,
+      "int": 39,
+      "s": 34,
+      "t": 29,
+      "wp": 29,
+      "ws": 31
+     },
+     "career": {
+      "careerId": "Arcanist",
+      "ticks": [
+       "trapping:small brass bell",
+       "trapping:pointed hat",
+       "characteristic:wp",
+       "skill:channelling:magic",
+       "talent:Steadied Weave",
+       "skill:research"
+      ],
+      "tier": 1
+     },
+     "extraWounds": 0,
+     "fate": 5,
+     "fortune": 4,
+     "ledger": [
+      {
+       "at": "<time>",
+       "cost": 125,
+       "from": 0,
+       "id": "<uuid>",
+       "key": "wp",
+       "kind": "characteristic",
+       "tick": "characteristic:wp",
+       "to": 5
+      },
+      {
+       "at": "<time>",
+       "cost": 150,
+       "from": 15,
+       "id": "<uuid>",
+       "key": "channelling:magic",
+       "kind": "skill",
+       "tick": "skill:channelling:magic",
+       "to": 20
+      },
+      {
+       "at": "<time>",
+       "cost": 100,
+       "from": 0,
+       "id": "<uuid>",
+       "key": "Steadied Weave",
+       "kind": "talent",
+       "tick": "talent:Steadied Weave",
+       "to": 1
+      },
+      {
+       "at": "<time>",
+       "cost": 50,
+       "from": 0,
+       "id": "<uuid>",
+       "key": "research",
+       "kind": "skill",
+       "tick": "skill:research",
+       "to": 5
+      },
+      {
+       "at": "<time>",
+       "cost": 50,
+       "from": 3,
+       "id": "<uuid>",
+       "key": "Lantern Glow",
+       "kind": "spell",
+       "to": 4
+      },
+      {
+       "at": "<time>",
+       "cost": 100,
+       "from": 4,
+       "id": "<uuid>",
+       "key": "Palm Flame",
+       "kind": "spell",
+       "to": 5
+      }
+     ],
+     "move": 4,
+     "skillAdvances": {
+      "channelling:magic": 20,
+      "charm": 5,
+      "cool": 5,
+      "gossip": 5,
+      "language:old-script": 5,
+      "language:rune-script": 10,
+      "language:trade-cant": 30,
+      "lore:magic": 10,
+      "melee:basic": 5,
+      "perception": 5,
+      "research": 5
+     },
+     "spentArchived": 0,
+     "talentStats": {
+      "charMods": {
+       "int": 5
+      }
+     },
+     "talents": {
+      "Hard Head": 1,
+      "Keen Sighting": 1,
+      "Lettered": 1,
+      "Marked Fate": 1,
+      "Minor Gift": 1,
+      "Sharp Mind": 1,
+      "Steadied Weave": 1
+     }
+    },
+    "entry": {
+     "at": "<time>",
+     "cost": 100,
+     "from": 4,
+     "id": "<uuid>",
+     "key": "Palm Flame",
+     "kind": "spell",
+     "to": 5
+    },
+    "experience": 3000,
+    "knownSpells": [
+     "Spark Flick",
+     "Dazzle",
+     "Muffle",
+     "Lantern Glow",
+     "Palm Flame"
+    ]
+   }
+  },
+  {
+   "name": "advance",
+   "result": {
+    "refused": "wfrpErrors.advanceUnknown",
+    "status": 400
+   }
+  },
+  {
+   "name": "advance.undo",
+   "result": {
+    "refused": "errors.forbidden",
+    "status": 403
+   }
+  },
+  {
+   "name": "advance.undo",
+   "result": {
+    "available": 2525,
+    "characteristics": {
+     "advances": {
+      "ag": 0,
+      "bs": 0,
+      "dex": 0,
+      "fel": 0,
+      "i": 0,
+      "int": 0,
+      "s": 0,
+      "t": 0,
+      "wp": 5,
+      "ws": 0
+     },
+     "base": {
+      "ag": 30,
+      "bs": 28,
+      "dex": 33,
+      "fel": 36,
+      "i": 32,
+      "int": 39,
+      "s": 34,
+      "t": 29,
+      "wp": 29,
+      "ws": 31
+     },
+     "career": {
+      "careerId": "Arcanist",
+      "ticks": [
+       "trapping:small brass bell",
+       "trapping:pointed hat",
+       "characteristic:wp",
+       "skill:channelling:magic",
+       "talent:Steadied Weave",
+       "skill:research"
+      ],
+      "tier": 1
+     },
+     "extraWounds": 0,
+     "fate": 5,
+     "fortune": 4,
+     "ledger": [
+      {
+       "at": "<time>",
+       "cost": 125,
+       "from": 0,
+       "id": "<uuid>",
+       "key": "wp",
+       "kind": "characteristic",
+       "tick": "characteristic:wp",
+       "to": 5
+      },
+      {
+       "at": "<time>",
+       "cost": 150,
+       "from": 15,
+       "id": "<uuid>",
+       "key": "channelling:magic",
+       "kind": "skill",
+       "tick": "skill:channelling:magic",
+       "to": 20
+      },
+      {
+       "at": "<time>",
+       "cost": 100,
+       "from": 0,
+       "id": "<uuid>",
+       "key": "Steadied Weave",
+       "kind": "talent",
+       "tick": "talent:Steadied Weave",
+       "to": 1
+      },
+      {
+       "at": "<time>",
+       "cost": 50,
+       "from": 0,
+       "id": "<uuid>",
+       "key": "research",
+       "kind": "skill",
+       "tick": "skill:research",
+       "to": 5
+      },
+      {
+       "at": "<time>",
+       "cost": 50,
+       "from": 3,
+       "id": "<uuid>",
+       "key": "Lantern Glow",
+       "kind": "spell",
+       "to": 4
+      }
+     ],
+     "move": 4,
+     "skillAdvances": {
+      "channelling:magic": 20,
+      "charm": 5,
+      "cool": 5,
+      "gossip": 5,
+      "language:old-script": 5,
+      "language:rune-script": 10,
+      "language:trade-cant": 30,
+      "lore:magic": 10,
+      "melee:basic": 5,
+      "perception": 5,
+      "research": 5
+     },
+     "spentArchived": 0,
+     "talentStats": {
+      "charMods": {
+       "int": 5
+      }
+     },
+     "talents": {
+      "Hard Head": 1,
+      "Keen Sighting": 1,
+      "Lettered": 1,
+      "Marked Fate": 1,
+      "Minor Gift": 1,
+      "Sharp Mind": 1,
+      "Steadied Weave": 1
+     }
+    },
+    "entry": {
+     "at": "<time>",
+     "cost": 100,
+     "from": 4,
+     "id": "<uuid>",
+     "key": "Palm Flame",
+     "kind": "spell",
+     "to": 5
+    },
+    "experience": 3000,
+    "knownSpells": [
+     "Spark Flick",
+     "Dazzle",
+     "Muffle",
+     "Lantern Glow"
+    ]
+   }
+  },
+  {
+   "name": "corruption.grant",
+   "result": {
+    "corruption": {
+     "last": {
+      "after": {
+       "points": 9
+      },
+      "at": "<time>",
+      "before": {
+       "points": 0
+      },
+      "id": "<uuid>",
+      "reason": "a cursed book",
+      "summary": {
+       "points": 9,
+       "test": {
+        "outcome": "success",
+        "roll": 24,
+        "sl": 0,
+        "target": 29
+       },
+       "threshold": 5,
+       "total": 9
+      }
+     },
+     "mutations": [],
+     "points": 9
+    },
+    "grantId": "<uuid>",
+    "summary": {
+     "points": 9,
+     "test": {
+      "outcome": "success",
+      "roll": 24,
+      "sl": 0,
+      "target": 29
+     },
+     "threshold": 5,
+     "total": 9
+    }
+   }
+  },
+  {
+   "name": "corruption.grant",
+   "result": {
+    "corruption": {
+     "last": {
+      "after": {
+       "mutationId": "<uuid>",
+       "points": 8
+      },
+      "at": "<time>",
+      "before": {
+       "points": 9
+      },
+      "id": "<uuid>",
+      "reason": "warpstone dust",
+      "summary": {
+       "exposure": {
+        "degree": "moderate",
+        "skill": "endurance",
+        "test": {
+         "outcome": "failure",
+         "roll": 56,
+         "sl": -3,
+         "target": 29
+        }
+       },
+       "mutation": {
+        "effects": [
+         {
+          "amount": -5,
+          "key": "ag",
+          "type": "characteristic"
+         }
+        ],
+        "kind": "physical",
+        "roll": 16,
+        "text": {
+         "message": "wfrpCorruption.mutations.physical.1"
+        },
+        "typeRoll": 26
+       },
+       "points": 2,
+       "pointsLost": 3,
+       "test": {
+        "outcome": "failure",
+        "roll": 73,
+        "sl": -5,
+        "target": 29
+       },
+       "threshold": 5,
+       "total": 11
+      }
+     },
+     "mutations": [
+      {
+       "at": "<time>",
+       "effects": [
+        {
+         "amount": -5,
+         "key": "ag",
+         "type": "characteristic"
+        }
+       ],
+       "id": "<uuid>",
+       "kind": "physical",
+       "roll": 16,
+       "text": {
+        "message": "wfrpCorruption.mutations.physical.1"
+       }
+      }
+     ],
+     "points": 8
+    },
+    "grantId": "<uuid>",
+    "summary": {
+     "exposure": {
+      "degree": "moderate",
+      "skill": "endurance",
+      "test": {
+       "outcome": "failure",
+       "roll": 56,
+       "sl": -3,
+       "target": 29
+      }
+     },
+     "mutation": {
+      "effects": [
+       {
+        "amount": -5,
+        "key": "ag",
+        "type": "characteristic"
+       }
+      ],
+      "kind": "physical",
+      "roll": 16,
+      "text": {
+       "message": "wfrpCorruption.mutations.physical.1"
+      },
+      "typeRoll": 26
+     },
+     "points": 2,
+     "pointsLost": 3,
+     "test": {
+      "outcome": "failure",
+      "roll": 73,
+      "sl": -5,
+      "target": 29
+     },
+     "threshold": 5,
+     "total": 11
+    }
+   }
+  },
+  {
+   "name": "career.advance",
+   "result": {
+    "characteristics": {
+     "advances": {
+      "ag": 0,
+      "bs": 0,
+      "dex": 0,
+      "fel": 0,
+      "i": 0,
+      "int": 0,
+      "s": 0,
+      "t": 0,
+      "wp": 5,
+      "ws": 0
+     },
+     "base": {
+      "ag": 30,
+      "bs": 28,
+      "dex": 33,
+      "fel": 36,
+      "i": 32,
+      "int": 39,
+      "s": 34,
+      "t": 29,
+      "wp": 29,
+      "ws": 31
+     },
+     "career": {
+      "careerId": "Arcanist",
+      "ticks": [],
+      "tier": 2
+     },
+     "corruption": {
+      "last": {
+       "after": {
+        "mutationId": "<uuid>",
+        "points": 8
+       },
+       "at": "<time>",
+       "before": {
+        "points": 9
+       },
+       "id": "<uuid>",
+       "reason": "warpstone dust",
+       "summary": {
+        "exposure": {
+         "degree": "moderate",
+         "skill": "endurance",
+         "test": {
+          "outcome": "failure",
+          "roll": 56,
+          "sl": -3,
+          "target": 29
+         }
+        },
+        "mutation": {
+         "effects": [
+          {
+           "amount": -5,
+           "key": "ag",
+           "type": "characteristic"
+          }
+         ],
+         "kind": "physical",
+         "roll": 16,
+         "text": {
+          "message": "wfrpCorruption.mutations.physical.1"
+         },
+         "typeRoll": 26
+        },
+        "points": 2,
+        "pointsLost": 3,
+        "test": {
+         "outcome": "failure",
+         "roll": 73,
+         "sl": -5,
+         "target": 29
+        },
+        "threshold": 5,
+        "total": 11
+       }
+      },
+      "mutations": [
+       {
+        "at": "<time>",
+        "effects": [
+         {
+          "amount": -5,
+          "key": "ag",
+          "type": "characteristic"
+         }
+        ],
+        "id": "<uuid>",
+        "kind": "physical",
+        "roll": 16,
+        "text": {
+         "message": "wfrpCorruption.mutations.physical.1"
+        }
+       }
+      ],
+      "points": 8
+     },
+     "extraWounds": 0,
+     "fate": 5,
+     "fortune": 4,
+     "ledger": [
+      {
+       "at": "<time>",
+       "cost": 125,
+       "from": 0,
+       "id": "<uuid>",
+       "key": "wp",
+       "kind": "characteristic",
+       "tick": "characteristic:wp",
+       "to": 5
+      },
+      {
+       "at": "<time>",
+       "cost": 150,
+       "from": 15,
+       "id": "<uuid>",
+       "key": "channelling:magic",
+       "kind": "skill",
+       "tick": "skill:channelling:magic",
+       "to": 20
+      },
+      {
+       "at": "<time>",
+       "cost": 100,
+       "from": 0,
+       "id": "<uuid>",
+       "key": "Steadied Weave",
+       "kind": "talent",
+       "tick": "talent:Steadied Weave",
+       "to": 1
+      },
+      {
+       "at": "<time>",
+       "cost": 50,
+       "from": 0,
+       "id": "<uuid>",
+       "key": "research",
+       "kind": "skill",
+       "tick": "skill:research",
+       "to": 5
+      },
+      {
+       "at": "<time>",
+       "cost": 50,
+       "from": 3,
+       "id": "<uuid>",
+       "key": "Lantern Glow",
+       "kind": "spell",
+       "to": 4
+      }
+     ],
+     "move": 4,
+     "skillAdvances": {
+      "channelling:magic": 20,
+      "charm": 5,
+      "cool": 5,
+      "gossip": 5,
+      "language:old-script": 5,
+      "language:rune-script": 10,
+      "language:trade-cant": 30,
+      "lore:magic": 10,
+      "melee:basic": 5,
+      "perception": 5,
+      "research": 5
+     },
+     "spentArchived": 0,
+     "talentStats": {
+      "charMods": {
+       "int": 5
+      }
+     },
+     "talents": {
+      "Hard Head": 1,
+      "Keen Sighting": 1,
+      "Lettered": 1,
+      "Marked Fate": 1,
+      "Minor Gift": 1,
+      "Sharp Mind": 1,
+      "Steadied Weave": 1
+     }
+    }
+   }
+  },
+  {
+   "name": "downtime.set",
+   "result": {
+    "downtime": {
+     "ailments": [],
+     "endeavour": {
+      "kind": "earn",
+      "params": {
+       "skill": "charm"
+      }
+     },
+     "endeavours": [
+      {
+       "kind": "earn",
+       "params": {
+        "skill": "charm"
+       }
+      },
+      {
+       "kind": "train",
+       "params": {
+        "key": "int",
+        "kind": "characteristic"
+       }
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

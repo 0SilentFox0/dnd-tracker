@@ -1,0 +1,437 @@
+[
+ {
+  "abilities": {
+   "system": {
+    "data": {
+     "characteristics": {
+      "move": 4
+     },
+     "stats": {
+      "ag": 0,
+      "ap": {
+       "arm": 0,
+       "body": 0,
+       "head": 0,
+       "leg": 0
+      },
+      "sb": 0,
+      "tb": 0
+     }
+    },
+    "key": "wfrp"
+   }
+  },
+  "battleData": {
+   "system": {
+    "data": {
+     "actLastRound": 4,
+     "channelledNow": true,
+     "dispelProgress": {
+      "castId": "veil-of-ash-<ms>",
+      "progress": 3,
+      "targetId": "unit-master-caster"
+     },
+     "dispelRound": 4,
+     "gateFailed": [
+      "hero-holy-blade"
+     ],
+     "lastCast": {
+      "at": {
+       "x": 7,
+       "y": 4
+      },
+      "critBonus": "totalPower",
+      "sl": 3,
+      "spell": "Spark Flick",
+      "targets": [
+       {
+        "x": 11,
+        "y": 5
+       },
+       {
+        "x": 11,
+        "y": 6
+       }
+      ]
+     },
+     "lastHand": "cast",
+     "malignant": true,
+     "miscastSl": 4
+    },
+    "key": "wfrp"
+   }
+  },
+  "id": "hero-arcanist"
+ },
+ {
+  "abilities": {
+   "system": {
+    "data": {
+     "characteristics": {
+      "move": 4
+     },
+     "stats": {
+      "ag": 0,
+      "ap": {
+       "arm": 0,
+       "body": 0,
+       "head": 0,
+       "leg": 0
+      },
+      "sb": 0,
+      "tb": 0
+     }
+    },
+    "key": "wfrp"
+   }
+  },
+  "battleData": {
+   "system": {
+    "data": {
+     "conditionRules": {
+      "entangled": {
+       "lock": true,
+       "untilRound": 6
+      },
+      "prone": {
+       "endTest": "athletics",
+       "moveTest": {
+        "difficulty": "challenging",
+        "onFail": {
+         "condition": "prone",
+         "levels": 1
+        },
+        "test": "athletics"
+       },
+       "then": {
+        "condition": "fatigued",
+        "levels": 1,
+        "rounds": 2
+       }
+      },
+      "spellbound": {
+       "roundTest": {
+        "at": "roundStart",
+        "difficulty": "challenging",
+        "onFail": "loseTurn",
+        "test": "endurance"
+       },
+       "untilRound": 5
+      }
+     },
+     "entangledStrength": 45,
+     "lastCast": {
+      "at": {
+       "x": 3,
+       "y": 9
+      },
+      "sl": 2,
+      "spell": "Howling Skull"
+     },
+     "lastHand": "cast",
+     "noMagicThisTurn": true
+    },
+    "key": "wfrp"
+   }
+  },
+  "id": "hero-battle-arcanist"
+ },
+ {
+  "abilities": {
+   "system": {
+    "data": {
+     "characteristics": {
+      "move": 4
+     },
+     "stats": {
+      "ag": 0,
+      "ap": {
+       "arm": 0,
+       "body": 0,
+       "head": 0,
+       "leg": 0
+      },
+      "sb": 0,
+      "tb": 0
+     }
+    },
+    "key": "wfrp"
+   }
+  },
+  "battleData": {
+   "system": {
+    "data": {
+     "conditionTests": [
+      "bleeding",
+      "poisoned"
+     ],
+     "fear": {
+      "unit-brute": {
+       "rating": 3,
+       "round": 3,
+       "sl": 1
+      }
+     },
+     "fearTestBy": "hero-lancer",
+     "guardUsed": {
+      "broken": true,
+      "stunned": true
+     },
+     "pending": {
+      "ailments": [
+       {
+        "kind": "festering",
+        "op": "inflict"
+       },
+       {
+        "kind": "disease",
+        "label": "Marsh Fever",
+        "op": "cure"
+       }
+      ],
+      "corruption": 1
+     },
+     "psychologyTested": {
+      "fear": 3,
+      "fear:unit-brute": 1
+     },
+     "sessionUsed": [
+      "feat:focused-mind:a1"
+     ],
+     "stabilisedUntil": 8
+    },
+    "key": "wfrp"
+   }
+  },
+  "id": "hero-holy-blade"
+ },
+ {
+  "abilities": {
+   "system": {
+    "data": {
+     "characteristics": {
+      "move": 4
+     },
+     "stats": {
+      "ag": 0,
+      "ap": {
+       "arm": 0,
+       "body": 0,
+       "head": 0,
+       "leg": 0
+      },
+      "sb": 0,
+      "tb": 0
+     }
+    },
+    "key": "wfrp"
+   }
+  },
+  "battleData": {
+   "system": {
+    "data": {
+     "actLastNext": true,
+     "actLastRound": 4,
+     "defensive": {
+      "skill": "dodge"
+     },
+     "engagedWith": {
+      "unit-brute": 2,
+      "unit-wolf": 1
+     },
+     "lastHand": "off",
+     "meleeHit": true,
+     "momentum": true,
+     "momentumAttack": true,
+     "moveMode": "run",
+     "oopsPenalty": "next",
+     "weaponWear": {
+      "arming-sword": 2,
+      "parrying-dagger": 1
+     }
+    },
+    "key": "wfrp"
+   }
+  },
+  "id": "hero-sellsword"
+ },
+ {
+  "abilities": {
+   "system": {
+    "data": {
+     "characteristics": {
+      "move": 4
+     },
+     "stats": {
+      "ag": 0,
+      "ap": {
+       "arm": 0,
+       "body": 0,
+       "head": 0,
+       "leg": 0
+      },
+      "sb": 0,
+      "tb": 0
+     }
+    },
+    "key": "wfrp"
+   }
+  },
+  "battleData": {
+   "system": {
+    "data": {
+     "actLastRound": 3,
+     "actLastSlot": 14,
+     "aim": {
+      "targetId": "unit-drake"
+     },
+     "momentum": true,
+     "mounted": {
+      "mountId": "unit-warhorse",
+      "sb": 5
+     },
+     "moveMode": "charge",
+     "oopsPenalty": "now"
+    },
+    "key": "wfrp"
+   }
+  },
+  "id": "hero-lancer"
+ },
+ {
+  "abilities": {
+   "system": {
+    "data": {
+     "characteristics": {
+      "move": 4
+     },
+     "stats": {
+      "ag": 0,
+      "ap": {
+       "arm": 0,
+       "body": 0,
+       "head": 0,
+       "leg": 0
+      },
+      "sb": 0,
+      "tb": 0
+     }
+    },
+    "key": "wfrp"
+   }
+  },
+  "battleData": {
+   "system": {
+    "data": {
+     "compelled": {
+      "animosity:raiders": {
+       "group": "Raiders",
+       "kind": "animosity",
+       "round": 3
+      },
+      "hatred:beasts": {
+       "group": "Beasts",
+       "round": 2
+      }
+     },
+     "critWounds": 3,
+     "dyingRounds": 2,
+     "frenzy": true,
+     "frenzyTried": 2,
+     "hatredKill": "Beasts",
+     "momentum": true,
+     "psychologyTested": {
+      "animosity:raiders": 1,
+      "hatred:beasts": 1
+     }
+    },
+    "key": "wfrp"
+   }
+  },
+  "id": "hero-death-vower"
+ },
+ {
+  "abilities": {
+   "system": {
+    "data": {
+     "characteristics": {
+      "move": 4
+     },
+     "stats": {
+      "ag": 0,
+      "ap": {
+       "arm": 0,
+       "body": 0,
+       "head": 0,
+       "leg": 0
+      },
+      "sb": 0,
+      "tb": 0
+     }
+    },
+    "key": "wfrp"
+   }
+  },
+  "battleData": {
+   "system": {
+    "data": {
+     "critWounds": 3,
+     "moveMode": "flee",
+     "outOfFight": true
+    },
+    "key": "wfrp"
+   }
+  },
+  "id": "hero-courier"
+ },
+ {
+  "abilities": {},
+  "battleData": {
+   "system": {
+    "data": {
+     "actLastRound": 4,
+     "compelled": {
+      "hatred:living": {
+       "group": "Living",
+       "round": 1
+      }
+     },
+     "critWounds": 1,
+     "engagedWith": {
+      "hero-sellsword": 2
+     },
+     "fireWounds": 6,
+     "grapple": {
+      "holder": true,
+      "with": "hero-battle-arcanist"
+     }
+    },
+    "key": "wfrp"
+   }
+  },
+  "id": "unit-brute"
+ },
+ {
+  "abilities": {},
+  "battleData": {
+   "system": {
+    "data": {
+     "breathRoll": {
+      "attackId": "trait:breath",
+      "roll": 37,
+      "seen": [
+       "hero-lancer",
+       "hero-holy-blade"
+      ]
+     },
+     "lastHand": "main",
+     "meleeHit": true,
+     "momentum": true,
+     "moveMode": "sprint"
+    },
+    "key": "wfrp"
+   }
+  },
+  "id": "unit-drake"
+ }
+]

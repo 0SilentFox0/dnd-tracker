@@ -1,0 +1,988 @@
+{
+ "participant": {
+  "abilities": {
+   "baseInitiative": 52,
+   "charisma": 10,
+   "constitution": 10,
+   "creatureType": "humanoid",
+   "dexterity": 10,
+   "initiative": 52,
+   "intelligence": 10,
+   "level": 1,
+   "modifiers": {
+    "charisma": 0,
+    "constitution": 0,
+    "dexterity": 0,
+    "intelligence": 0,
+    "strength": 0,
+    "wisdom": 0
+   },
+   "proficiencyBonus": 0,
+   "race": "Thornkin",
+   "raceId": "Thornkin",
+   "strength": 10,
+   "system": {
+    "data": {
+     "characteristics": {
+      "advances": {
+       "ag": 0,
+       "bs": 0,
+       "dex": 0,
+       "fel": 0,
+       "i": 0,
+       "int": 0,
+       "s": 0,
+       "t": 1,
+       "wp": 0,
+       "ws": 0
+      },
+      "base": {
+       "ag": 40,
+       "bs": 38,
+       "dex": 43,
+       "fel": 26,
+       "i": 52,
+       "int": 45,
+       "s": 34,
+       "t": 29,
+       "wp": 42,
+       "ws": 41
+      },
+      "career": {
+       "careerId": "Pathfinder",
+       "ticks": [
+        "characteristic:t",
+        "skill:navigation"
+       ],
+       "tier": 1
+      },
+      "extraWounds": 0,
+      "fate": 1,
+      "fortune": 2,
+      "ledger": [],
+      "move": 5,
+      "skillAdvances": {
+       "navigation": 1,
+       "research": 1
+      },
+      "spentArchived": 0,
+      "talentStats": {
+       "charMods": {
+        "t": 5
+       }
+      },
+      "talents": {
+       "Hale Constitution": 1,
+       "Keen Sighting": 1,
+       "Night Owl": 1,
+       "Wildwalker": 1
+      }
+     },
+     "stats": {
+      "ag": 40,
+      "ap": {
+       "arm": 2,
+       "body": 3,
+       "head": 2,
+       "leg": 0
+      },
+      "castAp": 1,
+      "diseases": 0,
+      "sb": 3,
+      "tb": 3
+     }
+    },
+    "key": "wfrp"
+   },
+   "wisdom": 10
+  },
+  "actionFlags": {
+   "hasExtraTurn": false,
+   "hasUsedAction": false,
+   "hasUsedBonusAction": false,
+   "hasUsedReaction": false
+  },
+  "basicInfo": {
+   "battleId": "b1",
+   "controlledBy": "player-1",
+   "id": "hero-5-0-<ms>",
+   "name": "Warden",
+   "side": "ally",
+   "sourceId": "hero-5",
+   "sourceType": "character"
+  },
+  "battleData": {
+   "abilityUsage": {},
+   "activeEffects": [],
+   "artifactSets": [],
+   "attacks": [
+    {
+     "attackBonus": 0,
+     "damageBonus": 4,
+     "damageDice": "",
+     "damageType": "physical",
+     "id": "spear",
+     "name": "Spear",
+     "noLevelDice": true,
+     "reachCells": 2,
+     "system": {
+      "data": {
+       "flaws": [],
+       "group": "polearm",
+       "hand": "main",
+       "qualities": [
+        {
+         "key": "impale"
+        }
+       ]
+      },
+      "key": "wfrp"
+     },
+     "type": "melee"
+    },
+    {
+     "attackBonus": 0,
+     "damageBonus": 4,
+     "damageDice": "",
+     "damageType": "physical",
+     "id": "longbow",
+     "name": "Longbow",
+     "noLevelDice": true,
+     "range": "180 ft",
+     "system": {
+      "data": {
+       "flaws": [],
+       "group": "bow",
+       "hand": "main",
+       "qualities": [
+        {
+         "key": "damaging"
+        }
+       ]
+      },
+      "key": "wfrp"
+     },
+     "type": "ranged"
+    }
+   ],
+   "equippedArtifacts": [
+    {
+     "artifactId": "spear",
+     "bonuses": {},
+     "modifiers": [],
+     "name": "Spear",
+     "slot": "weapon"
+    },
+    {
+     "artifactId": "round-shield",
+     "bonuses": {},
+     "modifiers": [],
+     "name": "Round Shield",
+     "slot": "shield"
+    },
+    {
+     "artifactId": "longbow",
+     "bonuses": {},
+     "modifiers": [],
+     "name": "Longbow",
+     "slot": "range_weapon"
+    },
+    {
+     "artifactId": "leather-vest",
+     "bonuses": {},
+     "modifiers": [],
+     "name": "Leather Vest",
+     "slot": "armor"
+    }
+   ],
+   "ingredientStock": {
+    "items": [],
+    "purseCp": 0,
+    "usedCp": 0
+   },
+   "pendingExtraActions": 0,
+   "resolvedAbilities": [
+    {
+     "effects": [
+      {
+       "attackKind": "ranged",
+       "flat": 1,
+       "kind": "modifyStat",
+       "stat": "attackBonus"
+      }
+     ],
+     "id": "talent:Keen Sighting#1.a1",
+     "key": "feat:Keen Sighting:talent:Keen Sighting#1.a1",
+     "name": "Keen Sighting",
+     "source": {
+      "icon": null,
+      "id": "Keen Sighting",
+      "name": "Keen Sighting",
+      "type": "feat"
+     },
+     "trigger": {
+      "event": "passive"
+     }
+    },
+    {
+     "effects": [
+      {
+       "kind": "note",
+       "text": "Stays alert through the dark hours. The DM waives fatigue penalties for a night without sleep."
+      }
+     ],
+     "id": "talent:Night Owl#1.a1",
+     "key": "feat:Night Owl:talent:Night Owl#1.a1",
+     "name": "Night Owl",
+     "source": {
+      "icon": null,
+      "id": "Night Owl",
+      "name": "Night Owl",
+      "type": "feat"
+     },
+     "trigger": {
+      "event": "passive"
+     }
+    },
+    {
+     "effects": [
+      {
+       "advantage": "advantage",
+       "kind": "wfrpTestMod",
+       "test": "stealth:rural"
+      }
+     ],
+     "id": "talent:Wildwalker#1.a1",
+     "key": "feat:Wildwalker:talent:Wildwalker#1.a1",
+     "name": "Wildwalker",
+     "source": {
+      "icon": null,
+      "id": "Wildwalker",
+      "name": "Wildwalker",
+      "type": "feat"
+     },
+     "trigger": {
+      "event": "passive"
+     }
+    },
+    {
+     "effects": [
+      {
+       "flat": 5,
+       "kind": "modifyStat",
+       "stat": "wfrpT"
+      }
+     ],
+     "id": "talent:Hale Constitution#1.a1",
+     "key": "feat:Hale Constitution:talent:Hale Constitution#1.a1",
+     "name": "Hale Constitution",
+     "source": {
+      "icon": null,
+      "id": "Hale Constitution",
+      "name": "Hale Constitution",
+      "type": "feat"
+     },
+     "trigger": {
+      "event": "passive"
+     }
+    }
+   ],
+   "schoolMastery": {},
+   "system": {
+    "data": {
+     "fortune": 2
+    },
+    "key": "wfrp"
+   }
+  },
+  "combatStats": {
+   "armorClass": 10,
+   "currentHp": 13,
+   "maxHp": 13,
+   "maxTargets": 1,
+   "minTargets": 1,
+   "speed": 30,
+   "status": "active",
+   "tempHp": 0
+  },
+  "spellcasting": {
+   "knownSpells": [],
+   "slotSpells": [],
+   "spellSlots": {
+    "1": {
+     "current": 2,
+     "max": 2
+    }
+   }
+  }
+ },
+ "row": {
+  "characteristics": {
+   "advances": {
+    "ag": 0,
+    "bs": 0,
+    "dex": 0,
+    "fel": 0,
+    "i": 0,
+    "int": 0,
+    "s": 0,
+    "t": 1,
+    "wp": 0,
+    "ws": 0
+   },
+   "base": {
+    "ag": 40,
+    "bs": 38,
+    "dex": 43,
+    "fel": 36,
+    "i": 52,
+    "int": 45,
+    "s": 34,
+    "t": 29,
+    "wp": 37,
+    "ws": 41
+   },
+   "career": {
+    "careerId": "Pathfinder",
+    "ticks": [
+     "characteristic:t",
+     "skill:navigation"
+    ],
+    "tier": 1
+   },
+   "corruption": {
+    "last": {
+     "after": {
+      "mutationId": "<uuid>",
+      "points": 8
+     },
+     "at": "<time>",
+     "before": {
+      "points": 0
+     },
+     "id": "<uuid>",
+     "reason": "a beast pack",
+     "summary": {
+      "mutation": {
+       "effects": [
+        {
+         "amount": 5,
+         "key": "wp",
+         "type": "characteristic"
+        },
+        {
+         "amount": -10,
+         "key": "fel",
+         "type": "characteristic"
+        }
+       ],
+       "kind": "mental",
+       "roll": 71,
+       "text": {
+        "message": "wfrpCorruption.mutations.mental.5"
+       },
+       "typeRoll": 95
+      },
+      "points": 8,
+      "test": {
+       "outcome": "failure",
+       "roll": 47,
+       "sl": -1,
+       "target": 30
+      },
+      "threshold": 6,
+      "total": 8
+     }
+    },
+    "mutations": [
+     {
+      "at": "<time>",
+      "effects": [
+       {
+        "amount": 5,
+        "key": "wp",
+        "type": "characteristic"
+       },
+       {
+        "amount": -10,
+        "key": "fel",
+        "type": "characteristic"
+       }
+      ],
+      "id": "<uuid>",
+      "kind": "mental",
+      "roll": 71,
+      "text": {
+       "message": "wfrpCorruption.mutations.mental.5"
+      }
+     }
+    ],
+    "points": 8
+   },
+   "downtime": {
+    "ailments": [],
+    "endeavour": {
+     "kind": "train",
+     "params": {
+      "key": "navigation",
+      "kind": "skill"
+     }
+    },
+    "lastPeriod": {
+     "after": {
+      "ailmentIds": []
+     },
+     "at": "<time>",
+     "before": {
+      "ailments": []
+     },
+     "days": 5,
+     "id": "<uuid>",
+     "summary": {
+      "ailments": [],
+      "endeavour": {
+       "kind": "train",
+       "test": {
+        "outcome": "failure",
+        "roll": 57,
+        "sl": -1,
+        "target": 46
+       }
+      },
+      "event": {
+       "conditions": [],
+       "index": 1,
+       "roll": 17,
+       "text": {
+        "message": "wfrpDowntime.events.2"
+       }
+      },
+      "healed": 0
+     }
+    }
+   },
+   "extraWounds": 0,
+   "fate": 1,
+   "fortune": 2,
+   "ledger": [
+    {
+     "at": "<time>",
+     "cost": 125,
+     "from": 0,
+     "id": "<uuid>",
+     "key": "t",
+     "kind": "characteristic",
+     "tick": "characteristic:t",
+     "to": 1
+    },
+    {
+     "at": "<time>",
+     "cost": 50,
+     "from": 0,
+     "id": "<uuid>",
+     "key": "navigation",
+     "kind": "skill",
+     "tick": "skill:navigation",
+     "to": 1
+    },
+    {
+     "at": "<time>",
+     "cost": 200,
+     "from": 0,
+     "id": "<uuid>",
+     "key": "Hale Constitution",
+     "kind": "talent",
+     "to": 1
+    },
+    {
+     "at": "<time>",
+     "cost": 100,
+     "from": 0,
+     "id": "<uuid>",
+     "key": "research",
+     "kind": "skill",
+     "to": 1
+    }
+   ],
+   "move": 5,
+   "skillAdvances": {
+    "navigation": 1,
+    "research": 1
+   },
+   "spentArchived": 0,
+   "talentStats": {
+    "charMods": {
+     "t": 5
+    }
+   },
+   "talents": {
+    "Hale Constitution": 1,
+    "Keen Sighting": 1,
+    "Night Owl": 1,
+    "Wildwalker": 1
+   }
+  },
+  "inventory": {
+   "attuned": [],
+   "backpack": [],
+   "characterId": "hero-5",
+   "copper": 0,
+   "equipped": {
+    "armor": "leather-vest",
+    "range_weapon": "longbow",
+    "shield": "round-shield",
+    "weapon": "spear"
+   },
+   "gold": 0,
+   "items": [],
+   "silver": 0,
+   "stash": []
+  },
+  "resources": {}
+ },
+ "sheet": {
+  "data": {
+   "characteristics": [
+    {
+     "advances": 0,
+     "base": 41,
+     "bonus": 4,
+     "key": "ws",
+     "mod": 0,
+     "value": 41
+    },
+    {
+     "advances": 0,
+     "base": 38,
+     "bonus": 3,
+     "key": "bs",
+     "mod": 0,
+     "value": 38
+    },
+    {
+     "advances": 0,
+     "base": 34,
+     "bonus": 3,
+     "key": "s",
+     "mod": 0,
+     "value": 34
+    },
+    {
+     "advances": 1,
+     "base": 29,
+     "bonus": 3,
+     "key": "t",
+     "mod": 0,
+     "value": 30
+    },
+    {
+     "advances": 0,
+     "base": 52,
+     "bonus": 5,
+     "key": "i",
+     "mod": 0,
+     "value": 52
+    },
+    {
+     "advances": 0,
+     "base": 40,
+     "bonus": 4,
+     "key": "ag",
+     "mod": 0,
+     "value": 40
+    },
+    {
+     "advances": 0,
+     "base": 43,
+     "bonus": 4,
+     "key": "dex",
+     "mod": 0,
+     "value": 43
+    },
+    {
+     "advances": 0,
+     "base": 45,
+     "bonus": 4,
+     "key": "int",
+     "mod": 0,
+     "value": 45
+    },
+    {
+     "advances": 0,
+     "base": 37,
+     "bonus": 4,
+     "key": "wp",
+     "mod": 5,
+     "value": 42
+    },
+    {
+     "advances": 0,
+     "base": 36,
+     "bonus": 2,
+     "key": "fel",
+     "mod": -10,
+     "value": 26
+    }
+   ],
+   "corruption": {
+    "mutations": [
+     {
+      "at": "<time>",
+      "effects": [
+       {
+        "amount": 5,
+        "key": "wp",
+        "type": "characteristic"
+       },
+       {
+        "amount": -10,
+        "key": "fel",
+        "type": "characteristic"
+       }
+      ],
+      "id": "<uuid>",
+      "kind": "mental",
+      "roll": 71,
+      "text": {
+       "message": "wfrpCorruption.mutations.mental.5"
+      }
+     }
+    ],
+    "points": 8,
+    "threshold": 7
+   },
+   "fate": 1,
+   "fateLeft": 1,
+   "fortune": 2,
+   "fortuneMax": 2,
+   "move": {
+    "runYd": 20,
+    "value": 5,
+    "walkYd": 10
+   },
+   "sin": 0,
+   "skills": [
+    {
+     "advances": 0,
+     "characteristic": "ag",
+     "key": "athletics",
+     "kind": "basic",
+     "target": 40,
+     "trained": true
+    },
+    {
+     "advances": 0,
+     "characteristic": "fel",
+     "key": "bribery",
+     "kind": "basic",
+     "target": 26,
+     "trained": true
+    },
+    {
+     "advances": 0,
+     "characteristic": "wp",
+     "key": "charm-animal",
+     "kind": "basic",
+     "target": 42,
+     "trained": true
+    },
+    {
+     "advances": 0,
+     "characteristic": "fel",
+     "key": "charm",
+     "kind": "basic",
+     "target": 26,
+     "trained": true
+    },
+    {
+     "advances": 0,
+     "characteristic": "s",
+     "key": "climb",
+     "kind": "basic",
+     "target": 34,
+     "trained": true
+    },
+    {
+     "advances": 0,
+     "characteristic": "wp",
+     "key": "cool",
+     "kind": "basic",
+     "target": 42,
+     "trained": true
+    },
+    {
+     "advances": 0,
+     "characteristic": "ag",
+     "key": "dodge",
+     "kind": "basic",
+     "target": 40,
+     "trained": true
+    },
+    {
+     "advances": 0,
+     "characteristic": "t",
+     "key": "drink",
+     "kind": "basic",
+     "target": 30,
+     "trained": true
+    },
+    {
+     "advances": 0,
+     "characteristic": "ag",
+     "key": "drive",
+     "kind": "basic",
+     "target": 40,
+     "trained": true
+    },
+    {
+     "advances": 0,
+     "characteristic": "t",
+     "key": "endurance",
+     "kind": "basic",
+     "target": 30,
+     "trained": true
+    },
+    {
+     "advances": 0,
+     "characteristic": "fel",
+     "key": "entertain",
+     "kind": "basic",
+     "target": 26,
+     "trained": true
+    },
+    {
+     "advances": 0,
+     "characteristic": "int",
+     "key": "gamble",
+     "kind": "basic",
+     "target": 45,
+     "trained": true
+    },
+    {
+     "advances": 0,
+     "characteristic": "fel",
+     "key": "gossip",
+     "kind": "basic",
+     "target": 26,
+     "trained": true
+    },
+    {
+     "advances": 0,
+     "characteristic": "fel",
+     "key": "haggle",
+     "kind": "basic",
+     "target": 26,
+     "trained": true
+    },
+    {
+     "advances": 0,
+     "characteristic": "s",
+     "key": "intimidate",
+     "kind": "basic",
+     "target": 34,
+     "trained": true
+    },
+    {
+     "advances": 0,
+     "characteristic": "i",
+     "key": "intuition",
+     "kind": "basic",
+     "target": 52,
+     "trained": true
+    },
+    {
+     "advances": 0,
+     "characteristic": "fel",
+     "key": "leadership",
+     "kind": "basic",
+     "target": 26,
+     "trained": true
+    },
+    {
+     "advances": 0,
+     "characteristic": "ws",
+     "key": "melee",
+     "kind": "basic",
+     "spec": "basic",
+     "target": 41,
+     "trained": true
+    },
+    {
+     "advances": 1,
+     "characteristic": "i",
+     "key": "navigation",
+     "kind": "basic",
+     "target": 53,
+     "trained": true
+    },
+    {
+     "advances": 0,
+     "characteristic": "i",
+     "key": "perception",
+     "kind": "basic",
+     "target": 52,
+     "trained": true
+    },
+    {
+     "advances": 1,
+     "characteristic": "int",
+     "key": "research",
+     "kind": "advanced",
+     "target": 46,
+     "trained": true
+    },
+    {
+     "advances": 0,
+     "characteristic": "ag",
+     "key": "ride",
+     "kind": "basic",
+     "target": 40,
+     "trained": true
+    },
+    {
+     "advances": 0,
+     "characteristic": "s",
+     "key": "row",
+     "kind": "basic",
+     "target": 34,
+     "trained": true
+    },
+    {
+     "advances": 0,
+     "characteristic": "ag",
+     "key": "stealth",
+     "kind": "basic",
+     "target": 40,
+     "trained": true
+    },
+    {
+     "advances": 0,
+     "characteristic": "int",
+     "key": "survival",
+     "kind": "basic",
+     "target": 45,
+     "trained": true
+    },
+    {
+     "advances": 0,
+     "characteristic": "int",
+     "key": "animal-care",
+     "kind": "advanced",
+     "target": 45,
+     "trained": false
+    },
+    {
+     "advances": 0,
+     "characteristic": "int",
+     "key": "animal-training",
+     "kind": "advanced",
+     "target": 45,
+     "trained": false
+    },
+    {
+     "advances": 0,
+     "characteristic": "wp",
+     "key": "channelling",
+     "kind": "advanced",
+     "target": 42,
+     "trained": false
+    },
+    {
+     "advances": 0,
+     "characteristic": "int",
+     "key": "evaluate",
+     "kind": "advanced",
+     "target": 45,
+     "trained": false
+    },
+    {
+     "advances": 0,
+     "characteristic": "int",
+     "key": "heal",
+     "kind": "advanced",
+     "target": 45,
+     "trained": false
+    },
+    {
+     "advances": 0,
+     "characteristic": "dex",
+     "key": "lockpicking",
+     "kind": "advanced",
+     "target": 43,
+     "trained": false
+    },
+    {
+     "advances": 0,
+     "characteristic": "fel",
+     "key": "pray",
+     "kind": "advanced",
+     "target": 26,
+     "trained": false
+    },
+    {
+     "advances": 0,
+     "characteristic": "ag",
+     "key": "sail",
+     "kind": "advanced",
+     "target": 40,
+     "trained": false
+    },
+    {
+     "advances": 0,
+     "characteristic": "int",
+     "key": "signs",
+     "kind": "advanced",
+     "target": 45,
+     "trained": false
+    },
+    {
+     "advances": 0,
+     "characteristic": "dex",
+     "key": "sleight-of-hand",
+     "kind": "advanced",
+     "target": 43,
+     "trained": false
+    },
+    {
+     "advances": 0,
+     "characteristic": "s",
+     "key": "swim",
+     "kind": "advanced",
+     "target": 34,
+     "trained": false
+    },
+    {
+     "advances": 0,
+     "characteristic": "i",
+     "key": "track",
+     "kind": "advanced",
+     "target": 52,
+     "trained": false
+    },
+    {
+     "advances": 0,
+     "characteristic": "dex",
+     "key": "traps",
+     "kind": "advanced",
+     "target": 43,
+     "trained": false
+    }
+   ],
+   "wounds": {
+    "breakdown": [
+     {
+      "label": "characterProfile.sheet.lines.wounds",
+      "params": {
+       "extra": 0,
+       "sb": 3,
+       "tb": 3,
+       "wpb": 4
+      }
+     }
+    ],
+    "max": 13
+   }
+  },
+  "key": "wfrp"
+ }
+}

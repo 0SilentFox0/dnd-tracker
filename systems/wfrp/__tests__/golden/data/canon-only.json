@@ -1,0 +1,34 @@
+[
+ {
+  "refused": "wfrpErrors.momentumUnsupported",
+  "step": "disengage sword {\"roll\":2}"
+ },
+ {
+  "refused": "wfrpErrors.momentumUnsupported",
+  "step": "flee sword {}"
+ },
+ {
+  "refused": "wfrpErrors.momentumUnsupported",
+  "step": "aim sword {\"targetId\":\"brute\"}"
+ },
+ {
+  "refused": "wfrpErrors.momentumUnsupported",
+  "step": "grapple sword {\"choice\":\"free\",\"roll\":2}"
+ },
+ {
+  "refused": "wfrpErrors.momentumUnsupported",
+  "step": "passion sword {\"mode\":\"release\"}"
+ },
+ {
+  "refused": "wfrpErrors.momentumUnsupported",
+  "step": "frenzy sword {\"roll\":2}"
+ },
+ {
+  "refused": "wfrpErrors.momentumUnsupported",
+  "step": "dispel sword {\"targetId\":\"brute\",\"mode\":\"persistent\",\"roll\":2}"
+ },
+ {
+  "refused": "wfrpErrors.momentumUnsupported",
+  "step": "talent-action sword {\"targetId\":\"brute\",\"talent\":\"distract\",\"roll\":2}"
+ }
+]

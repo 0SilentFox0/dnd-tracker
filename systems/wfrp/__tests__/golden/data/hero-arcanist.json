@@ -1,0 +1,1267 @@
+{
+ "participant": {
+  "abilities": {
+   "baseInitiative": 32,
+   "charisma": 10,
+   "constitution": 10,
+   "creatureType": "humanoid",
+   "dexterity": 10,
+   "initiative": 32,
+   "intelligence": 10,
+   "level": 1,
+   "modifiers": {
+    "charisma": 0,
+    "constitution": 0,
+    "dexterity": 0,
+    "intelligence": 0,
+    "strength": 0,
+    "wisdom": 0
+   },
+   "proficiencyBonus": 0,
+   "race": "Lowlander",
+   "raceId": "Lowlander",
+   "strength": 10,
+   "system": {
+    "data": {
+     "characteristics": {
+      "advances": {
+       "ag": 0,
+       "bs": 0,
+       "dex": 0,
+       "fel": 0,
+       "i": 0,
+       "int": 0,
+       "s": 0,
+       "t": 0,
+       "wp": 5,
+       "ws": 0
+      },
+      "base": {
+       "ag": 25,
+       "bs": 28,
+       "dex": 33,
+       "fel": 36,
+       "i": 32,
+       "int": 39,
+       "s": 34,
+       "t": 29,
+       "wp": 29,
+       "ws": 31
+      },
+      "career": {
+       "careerId": "Arcanist",
+       "ticks": [],
+       "tier": 2
+      },
+      "extraWounds": 0,
+      "fate": 5,
+      "fortune": 4,
+      "ledger": [],
+      "move": 4,
+      "skillAdvances": {
+       "channelling:magic": 20,
+       "charm": 5,
+       "cool": 5,
+       "gossip": 5,
+       "language:old-script": 5,
+       "language:rune-script": 10,
+       "language:trade-cant": 30,
+       "lore:magic": 10,
+       "melee:basic": 5,
+       "perception": 5,
+       "research": 5
+      },
+      "spentArchived": 0,
+      "talentStats": {
+       "charMods": {
+        "int": 5
+       }
+      },
+      "talents": {
+       "Hard Head": 1,
+       "Keen Sighting": 1,
+       "Lettered": 1,
+       "Marked Fate": 1,
+       "Minor Gift": 1,
+       "Sharp Mind": 1,
+       "Steadied Weave": 1
+      }
+     },
+     "stats": {
+      "ag": 25,
+      "ap": {
+       "arm": 1,
+       "body": 1,
+       "head": 0,
+       "leg": 0
+      },
+      "diseases": 0,
+      "flexible": true,
+      "sb": 3,
+      "tb": 2
+     }
+    },
+    "key": "wfrp"
+   },
+   "wisdom": 10
+  },
+  "actionFlags": {
+   "hasExtraTurn": false,
+   "hasUsedAction": false,
+   "hasUsedBonusAction": false,
+   "hasUsedReaction": false
+  },
+  "basicInfo": {
+   "battleId": "b1",
+   "controlledBy": "player-1",
+   "id": "hero-1-0-<ms>",
+   "name": "Arcanist",
+   "side": "ally",
+   "sourceId": "hero-1",
+   "sourceType": "character"
+  },
+  "battleData": {
+   "abilityUsage": {},
+   "activeEffects": [],
+   "artifactSets": [],
+   "attacks": [
+    {
+     "attackBonus": 0,
+     "damageBonus": 2,
+     "damageDice": "",
+     "damageType": "physical",
+     "id": "long-knife",
+     "name": "Long Knife",
+     "noLevelDice": true,
+     "reachCells": 1,
+     "system": {
+      "data": {
+       "bladed": true,
+       "flaws": [],
+       "group": "basic",
+       "hand": "main",
+       "qualities": [],
+       "reach": "very-short"
+      },
+      "key": "wfrp"
+     },
+     "type": "melee"
+    },
+    {
+     "attackBonus": 0,
+     "damageDice": "",
+     "damageType": "physical",
+     "id": "default-ranged",
+     "name": "Ranged Attack",
+     "type": "ranged"
+    }
+   ],
+   "equippedArtifacts": [
+    {
+     "artifactId": "long-knife",
+     "bonuses": {},
+     "modifiers": [],
+     "name": "Long Knife",
+     "slot": "weapon"
+    },
+    {
+     "artifactId": "padded-jack",
+     "bonuses": {},
+     "modifiers": [],
+     "name": "Padded Jack",
+     "slot": "armor"
+    }
+   ],
+   "ingredientStock": {
+    "items": [
+     {
+      "id": "legacy-0",
+      "key": "clothing",
+      "name": "Clothing",
+      "qty": 1,
+      "used": 0,
+      "worthGp": 0
+     },
+     {
+      "id": "legacy-1",
+      "key": "dagger",
+      "name": "Dagger",
+      "qty": 1,
+      "used": 0,
+      "worthGp": 0
+     },
+     {
+      "id": "legacy-2",
+      "key": "pouch",
+      "name": "Pouch",
+      "qty": 1,
+      "used": 0,
+      "worthGp": 0
+     },
+     {
+      "id": "legacy-3",
+      "key": "sling-bag",
+      "name": "Sling Bag",
+      "qty": 1,
+      "used": 0,
+      "worthGp": 0
+     },
+     {
+      "id": "legacy-4",
+      "key": "writing-kit",
+      "name": "Writing Kit",
+      "qty": 1,
+      "used": 0,
+      "worthGp": 0
+     },
+     {
+      "id": "legacy-5",
+      "key": "parchment",
+      "name": "Parchment",
+      "qty": 1,
+      "used": 0,
+      "worthGp": 0
+     },
+     {
+      "id": "legacy-6",
+      "key": "quarterstaff",
+      "name": "Quarterstaff",
+      "qty": 1,
+      "used": 0,
+      "worthGp": 0
+     },
+     {
+      "id": "legacy-7",
+      "key": "grimy-spellbook",
+      "name": "Grimy spellbook",
+      "qty": 1,
+      "used": 0,
+      "worthGp": 0
+     },
+     {
+      "id": "legacy-8",
+      "key": "small-brass-bell",
+      "name": "Small brass bell",
+      "qty": 1,
+      "used": 0,
+      "worthGp": 0
+     },
+     {
+      "id": "legacy-9",
+      "key": "pointed-hat",
+      "name": "Pointed hat",
+      "qty": 1,
+      "used": 0,
+      "worthGp": 0
+     }
+    ],
+    "purseCp": 342,
+    "usedCp": 0
+   },
+   "pendingExtraActions": 0,
+   "resolvedAbilities": [
+    {
+     "effects": [
+      {
+       "kind": "note",
+       "text": "Knowing how your end will come steadies your nerve and grants a bonus."
+      }
+     ],
+     "id": "talent:Marked Fate#1.a1",
+     "key": "feat:Marked Fate:talent:Marked Fate#1.a1",
+     "name": "Marked Fate",
+     "source": {
+      "icon": null,
+      "id": "Marked Fate",
+      "name": "Marked Fate",
+      "type": "feat"
+     },
+     "trigger": {
+      "event": "passive"
+     }
+    },
+    {
+     "effects": [
+      {
+       "attackKind": "ranged",
+       "flat": 1,
+       "kind": "modifyStat",
+       "stat": "attackBonus"
+      }
+     ],
+     "id": "talent:Keen Sighting#1.a1",
+     "key": "feat:Keen Sighting:talent:Keen Sighting#1.a1",
+     "name": "Keen Sighting",
+     "source": {
+      "icon": null,
+      "id": "Keen Sighting",
+      "name": "Keen Sighting",
+      "type": "feat"
+     },
+     "trigger": {
+      "event": "passive"
+     }
+    },
+    {
+     "effects": [
+      {
+       "condition": "stunned",
+       "kind": "wfrpConditionGuard",
+       "per": "encounter",
+       "reduce": 1
+      }
+     ],
+     "id": "talent:Hard Head#1.a1",
+     "key": "feat:Hard Head:talent:Hard Head#1.a1",
+     "name": "Hard Head",
+     "source": {
+      "icon": null,
+      "id": "Hard Head",
+      "name": "Hard Head",
+      "type": "feat"
+     },
+     "trigger": {
+      "event": "passive"
+     }
+    },
+    {
+     "effects": [
+      {
+       "flat": 5,
+       "kind": "modifyStat",
+       "stat": "wfrpInt"
+      }
+     ],
+     "id": "talent:Sharp Mind#1.a1",
+     "key": "feat:Sharp Mind:talent:Sharp Mind#1.a1",
+     "name": "Sharp Mind",
+     "source": {
+      "icon": null,
+      "id": "Sharp Mind",
+      "name": "Sharp Mind",
+      "type": "feat"
+     },
+     "trigger": {
+      "event": "passive"
+     }
+    },
+    {
+     "effects": [
+      {
+       "kind": "note",
+       "text": "Can read and write. The DM allows reading documents and notes that others cannot."
+      }
+     ],
+     "id": "talent:Lettered#1.a1",
+     "key": "feat:Lettered:talent:Lettered#1.a1",
+     "name": "Lettered",
+     "source": {
+      "icon": null,
+      "id": "Lettered",
+      "name": "Lettered",
+      "type": "feat"
+     },
+     "trigger": {
+      "event": "passive"
+     }
+    },
+    {
+     "effects": [
+      {
+       "count": 3,
+       "kind": "wfrpSpellPick",
+       "spellLists": [
+        "Cantrips"
+       ],
+       "xp": "petty"
+      }
+     ],
+     "id": "talent:Minor Gift#1.a1",
+     "key": "feat:Minor Gift:talent:Minor Gift#1.a1",
+     "name": "Minor Gift",
+     "source": {
+      "icon": null,
+      "id": "Minor Gift",
+      "name": "Minor Gift",
+      "type": "feat"
+     },
+     "trigger": {
+      "event": "passive"
+     }
+    },
+    {
+     "effects": [
+      {
+       "kind": "wfrpTalent",
+       "talent": "aethyricAttunement"
+      }
+     ],
+     "id": "talent:Steadied Weave#1.a1",
+     "key": "feat:Steadied Weave:talent:Steadied Weave#1.a1",
+     "name": "Steadied Weave",
+     "source": {
+      "icon": null,
+      "id": "Steadied Weave",
+      "name": "Steadied Weave",
+      "type": "feat"
+     },
+     "trigger": {
+      "event": "passive"
+     }
+    }
+   ],
+   "schoolMastery": {},
+   "system": {
+    "data": {
+     "fortune": 4
+    },
+    "key": "wfrp"
+   }
+  },
+  "combatStats": {
+   "armorClass": 10,
+   "currentHp": 10,
+   "maxHp": 10,
+   "maxTargets": 1,
+   "minTargets": 1,
+   "speed": 24,
+   "status": "active",
+   "tempHp": 0
+  },
+  "spellcasting": {
+   "knownSpells": [
+    "Spark Flick",
+    "Dazzle",
+    "Muffle",
+    "Lantern Glow"
+   ],
+   "slotSpells": [
+    "Spark Flick",
+    "Dazzle",
+    "Muffle",
+    "Lantern Glow"
+   ],
+   "spellSlots": {
+    "1": {
+     "current": 2,
+     "max": 2
+    }
+   }
+  }
+ },
+ "row": {
+  "characteristics": {
+   "advances": {
+    "ag": 0,
+    "bs": 0,
+    "dex": 0,
+    "fel": 0,
+    "i": 0,
+    "int": 0,
+    "s": 0,
+    "t": 0,
+    "wp": 5,
+    "ws": 0
+   },
+   "base": {
+    "ag": 30,
+    "bs": 28,
+    "dex": 33,
+    "fel": 36,
+    "i": 32,
+    "int": 39,
+    "s": 34,
+    "t": 29,
+    "wp": 29,
+    "ws": 31
+   },
+   "career": {
+    "careerId": "Arcanist",
+    "ticks": [],
+    "tier": 2
+   },
+   "corruption": {
+    "last": {
+     "after": {
+      "mutationId": "<uuid>",
+      "points": 8
+     },
+     "at": "<time>",
+     "before": {
+      "points": 9
+     },
+     "id": "<uuid>",
+     "reason": "warpstone dust",
+     "summary": {
+      "exposure": {
+       "degree": "moderate",
+       "skill": "endurance",
+       "test": {
+        "outcome": "failure",
+        "roll": 56,
+        "sl": -3,
+        "target": 29
+       }
+      },
+      "mutation": {
+       "effects": [
+        {
+         "amount": -5,
+         "key": "ag",
+         "type": "characteristic"
+        }
+       ],
+       "kind": "physical",
+       "roll": 16,
+       "text": {
+        "message": "wfrpCorruption.mutations.physical.1"
+       },
+       "typeRoll": 26
+      },
+      "points": 2,
+      "pointsLost": 3,
+      "test": {
+       "outcome": "failure",
+       "roll": 73,
+       "sl": -5,
+       "target": 29
+      },
+      "threshold": 5,
+      "total": 11
+     }
+    },
+    "mutations": [
+     {
+      "at": "<time>",
+      "effects": [
+       {
+        "amount": -5,
+        "key": "ag",
+        "type": "characteristic"
+       }
+      ],
+      "id": "<uuid>",
+      "kind": "physical",
+      "roll": 16,
+      "text": {
+       "message": "wfrpCorruption.mutations.physical.1"
+      }
+     }
+    ],
+    "points": 8
+   },
+   "downtime": {
+    "ailments": [],
+    "endeavour": {
+     "kind": "earn",
+     "params": {
+      "skill": "charm"
+     }
+    },
+    "endeavours": [
+     {
+      "kind": "earn",
+      "params": {
+       "skill": "charm"
+      }
+     },
+     {
+      "kind": "train",
+      "params": {
+       "key": "int",
+       "kind": "characteristic"
+      }
+     }
+    ],
+    "lastPeriod": {
+     "after": {
+      "ailmentIds": []
+     },
+     "at": "<time>",
+     "before": {
+      "ailments": []
+     },
+     "coins": {
+      "amount": 24,
+      "coin": "sp"
+     },
+     "days": 5,
+     "id": "<uuid>",
+     "summary": {
+      "ailments": [],
+      "endeavour": {
+       "coins": {
+        "amount": 24,
+        "coin": "sp"
+       },
+       "kind": "earn",
+       "test": {
+        "outcome": "success",
+        "roll": 55,
+        "sl": 1,
+        "target": 49
+       }
+      },
+      "endeavours": [
+       {
+        "coins": {
+         "amount": 24,
+         "coin": "sp"
+        },
+        "kind": "earn",
+        "test": {
+         "outcome": "success",
+         "roll": 55,
+         "sl": 1,
+         "target": 49
+        }
+       },
+       {
+        "kind": "train",
+        "test": {
+         "outcome": "failure",
+         "roll": 83,
+         "sl": -4,
+         "target": 44
+        }
+       }
+      ],
+      "event": {
+       "conditions": [],
+       "index": 9,
+       "roll": 95,
+       "text": {
+        "message": "wfrpDowntime.events.10"
+       }
+      },
+      "healed": 0
+     }
+    }
+   },
+   "extraWounds": 0,
+   "fate": 5,
+   "fortune": 4,
+   "ledger": [
+    {
+     "at": "<time>",
+     "cost": 125,
+     "from": 0,
+     "id": "<uuid>",
+     "key": "wp",
+     "kind": "characteristic",
+     "tick": "characteristic:wp",
+     "to": 5
+    },
+    {
+     "at": "<time>",
+     "cost": 150,
+     "from": 15,
+     "id": "<uuid>",
+     "key": "channelling:magic",
+     "kind": "skill",
+     "tick": "skill:channelling:magic",
+     "to": 20
+    },
+    {
+     "at": "<time>",
+     "cost": 100,
+     "from": 0,
+     "id": "<uuid>",
+     "key": "Steadied Weave",
+     "kind": "talent",
+     "tick": "talent:Steadied Weave",
+     "to": 1
+    },
+    {
+     "at": "<time>",
+     "cost": 50,
+     "from": 0,
+     "id": "<uuid>",
+     "key": "research",
+     "kind": "skill",
+     "tick": "skill:research",
+     "to": 5
+    },
+    {
+     "at": "<time>",
+     "cost": 50,
+     "from": 3,
+     "id": "<uuid>",
+     "key": "Lantern Glow",
+     "kind": "spell",
+     "to": 4
+    }
+   ],
+   "move": 4,
+   "skillAdvances": {
+    "channelling:magic": 20,
+    "charm": 5,
+    "cool": 5,
+    "gossip": 5,
+    "language:old-script": 5,
+    "language:rune-script": 10,
+    "language:trade-cant": 30,
+    "lore:magic": 10,
+    "melee:basic": 5,
+    "perception": 5,
+    "research": 5
+   },
+   "spentArchived": 0,
+   "talentStats": {
+    "charMods": {
+     "int": 5
+    }
+   },
+   "talents": {
+    "Hard Head": 1,
+    "Keen Sighting": 1,
+    "Lettered": 1,
+    "Marked Fate": 1,
+    "Minor Gift": 1,
+    "Sharp Mind": 1,
+    "Steadied Weave": 1
+   }
+  },
+  "inventory": {
+   "attuned": [],
+   "backpack": [],
+   "characterId": "hero-1",
+   "copper": 54,
+   "equipped": {
+    "armor": "padded-jack",
+    "weapon": "long-knife"
+   },
+   "gold": 0,
+   "items": [
+    {
+     "name": "Clothing",
+     "quantity": 1
+    },
+    {
+     "name": "Dagger",
+     "quantity": 1
+    },
+    {
+     "name": "Pouch",
+     "quantity": 1
+    },
+    {
+     "name": "Sling Bag",
+     "quantity": 1
+    },
+    {
+     "name": "Writing Kit",
+     "quantity": 1
+    },
+    {
+     "name": "Parchment",
+     "quantity": 1
+    },
+    {
+     "name": "Quarterstaff",
+     "quantity": 1
+    },
+    {
+     "name": "Grimy spellbook",
+     "quantity": 1
+    },
+    {
+     "name": "Small brass bell",
+     "quantity": 1
+    },
+    {
+     "name": "Pointed hat",
+     "quantity": 1
+    }
+   ],
+   "silver": 24,
+   "stash": []
+  },
+  "resources": {}
+ },
+ "sheet": {
+  "data": {
+   "characteristics": [
+    {
+     "advances": 0,
+     "base": 31,
+     "bonus": 3,
+     "key": "ws",
+     "mod": 0,
+     "value": 31
+    },
+    {
+     "advances": 0,
+     "base": 28,
+     "bonus": 2,
+     "key": "bs",
+     "mod": 0,
+     "value": 28
+    },
+    {
+     "advances": 0,
+     "base": 34,
+     "bonus": 3,
+     "key": "s",
+     "mod": 0,
+     "value": 34
+    },
+    {
+     "advances": 0,
+     "base": 29,
+     "bonus": 2,
+     "key": "t",
+     "mod": 0,
+     "value": 29
+    },
+    {
+     "advances": 0,
+     "base": 32,
+     "bonus": 3,
+     "key": "i",
+     "mod": 0,
+     "value": 32
+    },
+    {
+     "advances": 0,
+     "base": 30,
+     "bonus": 2,
+     "key": "ag",
+     "mod": -5,
+     "value": 25
+    },
+    {
+     "advances": 0,
+     "base": 33,
+     "bonus": 3,
+     "key": "dex",
+     "mod": 0,
+     "value": 33
+    },
+    {
+     "advances": 0,
+     "base": 39,
+     "bonus": 3,
+     "key": "int",
+     "mod": 0,
+     "value": 39
+    },
+    {
+     "advances": 5,
+     "base": 29,
+     "bonus": 3,
+     "key": "wp",
+     "mod": 0,
+     "value": 34
+    },
+    {
+     "advances": 0,
+     "base": 36,
+     "bonus": 3,
+     "key": "fel",
+     "mod": 0,
+     "value": 36
+    }
+   ],
+   "corruption": {
+    "mutations": [
+     {
+      "at": "<time>",
+      "effects": [
+       {
+        "amount": -5,
+        "key": "ag",
+        "type": "characteristic"
+       }
+      ],
+      "id": "<uuid>",
+      "kind": "physical",
+      "roll": 16,
+      "text": {
+       "message": "wfrpCorruption.mutations.physical.1"
+      }
+     }
+    ],
+    "points": 8,
+    "threshold": 5
+   },
+   "fate": 5,
+   "fateLeft": 5,
+   "fortune": 4,
+   "fortuneMax": 4,
+   "move": {
+    "runYd": 16,
+    "value": 4,
+    "walkYd": 8
+   },
+   "sin": 0,
+   "skills": [
+    {
+     "advances": 0,
+     "characteristic": "ag",
+     "key": "athletics",
+     "kind": "basic",
+     "target": 25,
+     "trained": true
+    },
+    {
+     "advances": 0,
+     "characteristic": "fel",
+     "key": "bribery",
+     "kind": "basic",
+     "target": 36,
+     "trained": true
+    },
+    {
+     "advances": 20,
+     "characteristic": "wp",
+     "key": "channelling",
+     "kind": "advanced",
+     "spec": "magic",
+     "target": 54,
+     "trained": true
+    },
+    {
+     "advances": 0,
+     "characteristic": "wp",
+     "key": "charm-animal",
+     "kind": "basic",
+     "target": 34,
+     "trained": true
+    },
+    {
+     "advances": 5,
+     "characteristic": "fel",
+     "key": "charm",
+     "kind": "basic",
+     "target": 41,
+     "trained": true
+    },
+    {
+     "advances": 0,
+     "characteristic": "s",
+     "key": "climb",
+     "kind": "basic",
+     "target": 34,
+     "trained": true
+    },
+    {
+     "advances": 5,
+     "characteristic": "wp",
+     "key": "cool",
+     "kind": "basic",
+     "target": 39,
+     "trained": true
+    },
+    {
+     "advances": 0,
+     "characteristic": "ag",
+     "key": "dodge",
+     "kind": "basic",
+     "target": 25,
+     "trained": true
+    },
+    {
+     "advances": 0,
+     "characteristic": "t",
+     "key": "drink",
+     "kind": "basic",
+     "target": 29,
+     "trained": true
+    },
+    {
+     "advances": 0,
+     "characteristic": "ag",
+     "key": "drive",
+     "kind": "basic",
+     "target": 25,
+     "trained": true
+    },
+    {
+     "advances": 0,
+     "characteristic": "t",
+     "key": "endurance",
+     "kind": "basic",
+     "target": 29,
+     "trained": true
+    },
+    {
+     "advances": 0,
+     "characteristic": "fel",
+     "key": "entertain",
+     "kind": "basic",
+     "target": 36,
+     "trained": true
+    },
+    {
+     "advances": 0,
+     "characteristic": "int",
+     "key": "gamble",
+     "kind": "basic",
+     "target": 39,
+     "trained": true
+    },
+    {
+     "advances": 5,
+     "characteristic": "fel",
+     "key": "gossip",
+     "kind": "basic",
+     "target": 41,
+     "trained": true
+    },
+    {
+     "advances": 0,
+     "characteristic": "fel",
+     "key": "haggle",
+     "kind": "basic",
+     "target": 36,
+     "trained": true
+    },
+    {
+     "advances": 0,
+     "characteristic": "s",
+     "key": "intimidate",
+     "kind": "basic",
+     "target": 34,
+     "trained": true
+    },
+    {
+     "advances": 0,
+     "characteristic": "i",
+     "key": "intuition",
+     "kind": "basic",
+     "target": 32,
+     "trained": true
+    },
+    {
+     "advances": 5,
+     "characteristic": "int",
+     "key": "language",
+     "kind": "advanced",
+     "spec": "old-script",
+     "target": 44,
+     "trained": true
+    },
+    {
+     "advances": 10,
+     "characteristic": "int",
+     "key": "language",
+     "kind": "advanced",
+     "spec": "rune-script",
+     "target": 49,
+     "trained": true
+    },
+    {
+     "advances": 30,
+     "characteristic": "int",
+     "key": "language",
+     "kind": "advanced",
+     "spec": "trade-cant",
+     "target": 69,
+     "trained": true
+    },
+    {
+     "advances": 0,
+     "characteristic": "fel",
+     "key": "leadership",
+     "kind": "basic",
+     "target": 36,
+     "trained": true
+    },
+    {
+     "advances": 10,
+     "characteristic": "int",
+     "key": "lore",
+     "kind": "advanced",
+     "spec": "magic",
+     "target": 49,
+     "trained": true
+    },
+    {
+     "advances": 5,
+     "characteristic": "ws",
+     "key": "melee",
+     "kind": "basic",
+     "spec": "basic",
+     "target": 36,
+     "trained": true
+    },
+    {
+     "advances": 0,
+     "characteristic": "i",
+     "key": "navigation",
+     "kind": "basic",
+     "target": 32,
+     "trained": true
+    },
+    {
+     "advances": 5,
+     "characteristic": "i",
+     "key": "perception",
+     "kind": "basic",
+     "target": 37,
+     "trained": true
+    },
+    {
+     "advances": 5,
+     "characteristic": "int",
+     "key": "research",
+     "kind": "advanced",
+     "target": 44,
+     "trained": true
+    },
+    {
+     "advances": 0,
+     "characteristic": "ag",
+     "key": "ride",
+     "kind": "basic",
+     "target": 25,
+     "trained": true
+    },
+    {
+     "advances": 0,
+     "characteristic": "s",
+     "key": "row",
+     "kind": "basic",
+     "target": 34,
+     "trained": true
+    },
+    {
+     "advances": 0,
+     "characteristic": "ag",
+     "key": "stealth",
+     "kind": "basic",
+     "target": 25,
+     "trained": true
+    },
+    {
+     "advances": 0,
+     "characteristic": "int",
+     "key": "survival",
+     "kind": "basic",
+     "target": 39,
+     "trained": true
+    },
+    {
+     "advances": 0,
+     "characteristic": "int",
+     "key": "animal-care",
+     "kind": "advanced",
+     "target": 39,
+     "trained": false
+    },
+    {
+     "advances": 0,
+     "characteristic": "int",
+     "key": "animal-training",
+     "kind": "advanced",
+     "target": 39,
+     "trained": false
+    },
+    {
+     "advances": 0,
+     "characteristic": "wp",
+     "key": "channelling",
+     "kind": "advanced",
+     "target": 34,
+     "trained": false
+    },
+    {
+     "advances": 0,
+     "characteristic": "int",
+     "key": "evaluate",
+     "kind": "advanced",
+     "target": 39,
+     "trained": false
+    },
+    {
+     "advances": 0,
+     "characteristic": "int",
+     "key": "heal",
+     "kind": "advanced",
+     "target": 39,
+     "trained": false
+    },
+    {
+     "advances": 0,
+     "characteristic": "dex",
+     "key": "lockpicking",
+     "kind": "advanced",
+     "target": 33,
+     "trained": false
+    },
+    {
+     "advances": 0,
+     "characteristic": "fel",
+     "key": "pray",
+     "kind": "advanced",
+     "target": 36,
+     "trained": false
+    },
+    {
+     "advances": 0,
+     "characteristic": "ag",
+     "key": "sail",
+     "kind": "advanced",
+     "target": 25,
+     "trained": false
+    },
+    {
+     "advances": 0,
+     "characteristic": "int",
+     "key": "signs",
+     "kind": "advanced",
+     "target": 39,
+     "trained": false
+    },
+    {
+     "advances": 0,
+     "characteristic": "dex",
+     "key": "sleight-of-hand",
+     "kind": "advanced",
+     "target": 33,
+     "trained": false
+    },
+    {
+     "advances": 0,
+     "characteristic": "s",
+     "key": "swim",
+     "kind": "advanced",
+     "target": 34,
+     "trained": false
+    },
+    {
+     "advances": 0,
+     "characteristic": "i",
+     "key": "track",
+     "kind": "advanced",
+     "target": 32,
+     "trained": false
+    },
+    {
+     "advances": 0,
+     "characteristic": "dex",
+     "key": "traps",
+     "kind": "advanced",
+     "target": 33,
+     "trained": false
+    }
+   ],
+   "wounds": {
+    "breakdown": [
+     {
+      "label": "characterProfile.sheet.lines.wounds",
+      "params": {
+       "extra": 0,
+       "sb": 3,
+       "tb": 2,
+       "wpb": 3
+      }
+     }
+    ],
+    "max": 10
+   }
+  },
+  "key": "wfrp"
+ }
+}

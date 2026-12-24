@@ -1,0 +1,576 @@
+{
+ "drafted": {
+  "alignment": null,
+  "archetype": null,
+  "background": null,
+  "campaignId": "camp",
+  "characteristics": {
+   "advances": {
+    "ag": 0,
+    "bs": 0,
+    "dex": 0,
+    "fel": 0,
+    "i": 0,
+    "int": 0,
+    "s": 0,
+    "t": 0,
+    "wp": 0,
+    "ws": 0
+   },
+   "base": {
+    "ag": 40,
+    "bs": 38,
+    "dex": 43,
+    "fel": 36,
+    "i": 52,
+    "int": 45,
+    "s": 34,
+    "t": 29,
+    "wp": 37,
+    "ws": 41
+   },
+   "career": {
+    "careerId": "Pathfinder",
+    "ticks": [],
+    "tier": 1
+   },
+   "extraWounds": 0,
+   "fate": 1,
+   "fortune": 2,
+   "ledger": [],
+   "move": 5,
+   "skillAdvances": {},
+   "spentArchived": 0,
+   "talents": {
+    "Keen Sighting": 1,
+    "Night Owl": 1,
+    "Wildwalker": 1
+   }
+  },
+  "class": "",
+  "constitution": 10,
+  "controlledBy": "player-1",
+  "experience": 100,
+  "goals": [],
+  "id": "hero-5",
+  "initiative": 10,
+  "inventory": {
+   "attuned": [],
+   "backpack": [],
+   "characterId": "hero-5",
+   "copper": 0,
+   "equipped": {},
+   "gold": 0,
+   "items": [],
+   "silver": 0,
+   "stash": []
+  },
+  "knownSpells": [],
+  "level": 1,
+  "name": "Warden",
+  "race": "Thornkin",
+  "resources": {},
+  "sheetEffects": [],
+  "status": "pending",
+  "type": "player"
+ },
+ "steps": [
+  {
+   "name": "advance",
+   "result": {
+    "available": 875,
+    "characteristics": {
+     "advances": {
+      "ag": 0,
+      "bs": 0,
+      "dex": 0,
+      "fel": 0,
+      "i": 0,
+      "int": 0,
+      "s": 0,
+      "t": 1,
+      "wp": 0,
+      "ws": 0
+     },
+     "base": {
+      "ag": 40,
+      "bs": 38,
+      "dex": 43,
+      "fel": 36,
+      "i": 52,
+      "int": 45,
+      "s": 34,
+      "t": 29,
+      "wp": 37,
+      "ws": 41
+     },
+     "career": {
+      "careerId": "Pathfinder",
+      "ticks": [
+       "characteristic:t"
+      ],
+      "tier": 1
+     },
+     "extraWounds": 0,
+     "fate": 1,
+     "fortune": 2,
+     "ledger": [
+      {
+       "at": "<time>",
+       "cost": 125,
+       "from": 0,
+       "id": "<uuid>",
+       "key": "t",
+       "kind": "characteristic",
+       "tick": "characteristic:t",
+       "to": 1
+      }
+     ],
+     "move": 5,
+     "skillAdvances": {},
+     "spentArchived": 0,
+     "talents": {
+      "Keen Sighting": 1,
+      "Night Owl": 1,
+      "Wildwalker": 1
+     }
+    },
+    "entry": {
+     "at": "<time>",
+     "cost": 125,
+     "from": 0,
+     "id": "<uuid>",
+     "key": "t",
+     "kind": "characteristic",
+     "tick": "characteristic:t",
+     "to": 1
+    },
+    "experience": 1000
+   }
+  },
+  {
+   "name": "advance",
+   "result": {
+    "available": 825,
+    "characteristics": {
+     "advances": {
+      "ag": 0,
+      "bs": 0,
+      "dex": 0,
+      "fel": 0,
+      "i": 0,
+      "int": 0,
+      "s": 0,
+      "t": 1,
+      "wp": 0,
+      "ws": 0
+     },
+     "base": {
+      "ag": 40,
+      "bs": 38,
+      "dex": 43,
+      "fel": 36,
+      "i": 52,
+      "int": 45,
+      "s": 34,
+      "t": 29,
+      "wp": 37,
+      "ws": 41
+     },
+     "career": {
+      "careerId": "Pathfinder",
+      "ticks": [
+       "characteristic:t",
+       "skill:navigation"
+      ],
+      "tier": 1
+     },
+     "extraWounds": 0,
+     "fate": 1,
+     "fortune": 2,
+     "ledger": [
+      {
+       "at": "<time>",
+       "cost": 125,
+       "from": 0,
+       "id": "<uuid>",
+       "key": "t",
+       "kind": "characteristic",
+       "tick": "characteristic:t",
+       "to": 1
+      },
+      {
+       "at": "<time>",
+       "cost": 50,
+       "from": 0,
+       "id": "<uuid>",
+       "key": "navigation",
+       "kind": "skill",
+       "tick": "skill:navigation",
+       "to": 1
+      }
+     ],
+     "move": 5,
+     "skillAdvances": {
+      "navigation": 1
+     },
+     "spentArchived": 0,
+     "talents": {
+      "Keen Sighting": 1,
+      "Night Owl": 1,
+      "Wildwalker": 1
+     }
+    },
+    "entry": {
+     "at": "<time>",
+     "cost": 50,
+     "from": 0,
+     "id": "<uuid>",
+     "key": "navigation",
+     "kind": "skill",
+     "tick": "skill:navigation",
+     "to": 1
+    },
+    "experience": 1000
+   }
+  },
+  {
+   "name": "advance",
+   "result": {
+    "available": 625,
+    "characteristics": {
+     "advances": {
+      "ag": 0,
+      "bs": 0,
+      "dex": 0,
+      "fel": 0,
+      "i": 0,
+      "int": 0,
+      "s": 0,
+      "t": 1,
+      "wp": 0,
+      "ws": 0
+     },
+     "base": {
+      "ag": 40,
+      "bs": 38,
+      "dex": 43,
+      "fel": 36,
+      "i": 52,
+      "int": 45,
+      "s": 34,
+      "t": 29,
+      "wp": 37,
+      "ws": 41
+     },
+     "career": {
+      "careerId": "Pathfinder",
+      "ticks": [
+       "characteristic:t",
+       "skill:navigation"
+      ],
+      "tier": 1
+     },
+     "extraWounds": 0,
+     "fate": 1,
+     "fortune": 2,
+     "ledger": [
+      {
+       "at": "<time>",
+       "cost": 125,
+       "from": 0,
+       "id": "<uuid>",
+       "key": "t",
+       "kind": "characteristic",
+       "tick": "characteristic:t",
+       "to": 1
+      },
+      {
+       "at": "<time>",
+       "cost": 50,
+       "from": 0,
+       "id": "<uuid>",
+       "key": "navigation",
+       "kind": "skill",
+       "tick": "skill:navigation",
+       "to": 1
+      },
+      {
+       "at": "<time>",
+       "cost": 200,
+       "from": 0,
+       "id": "<uuid>",
+       "key": "Hale Constitution",
+       "kind": "talent",
+       "to": 1
+      }
+     ],
+     "move": 5,
+     "skillAdvances": {
+      "navigation": 1
+     },
+     "spentArchived": 0,
+     "talentStats": {
+      "charMods": {
+       "t": 5
+      }
+     },
+     "talents": {
+      "Hale Constitution": 1,
+      "Keen Sighting": 1,
+      "Night Owl": 1,
+      "Wildwalker": 1
+     }
+    },
+    "entry": {
+     "at": "<time>",
+     "cost": 200,
+     "from": 0,
+     "id": "<uuid>",
+     "key": "Hale Constitution",
+     "kind": "talent",
+     "to": 1
+    },
+    "experience": 1000
+   }
+  },
+  {
+   "name": "advance",
+   "result": {
+    "available": 525,
+    "characteristics": {
+     "advances": {
+      "ag": 0,
+      "bs": 0,
+      "dex": 0,
+      "fel": 0,
+      "i": 0,
+      "int": 0,
+      "s": 0,
+      "t": 1,
+      "wp": 0,
+      "ws": 0
+     },
+     "base": {
+      "ag": 40,
+      "bs": 38,
+      "dex": 43,
+      "fel": 36,
+      "i": 52,
+      "int": 45,
+      "s": 34,
+      "t": 29,
+      "wp": 37,
+      "ws": 41
+     },
+     "career": {
+      "careerId": "Pathfinder",
+      "ticks": [
+       "characteristic:t",
+       "skill:navigation"
+      ],
+      "tier": 1
+     },
+     "extraWounds": 0,
+     "fate": 1,
+     "fortune": 2,
+     "ledger": [
+      {
+       "at": "<time>",
+       "cost": 125,
+       "from": 0,
+       "id": "<uuid>",
+       "key": "t",
+       "kind": "characteristic",
+       "tick": "characteristic:t",
+       "to": 1
+      },
+      {
+       "at": "<time>",
+       "cost": 50,
+       "from": 0,
+       "id": "<uuid>",
+       "key": "navigation",
+       "kind": "skill",
+       "tick": "skill:navigation",
+       "to": 1
+      },
+      {
+       "at": "<time>",
+       "cost": 200,
+       "from": 0,
+       "id": "<uuid>",
+       "key": "Hale Constitution",
+       "kind": "talent",
+       "to": 1
+      },
+      {
+       "at": "<time>",
+       "cost": 100,
+       "from": 0,
+       "id": "<uuid>",
+       "key": "research",
+       "kind": "skill",
+       "to": 1
+      }
+     ],
+     "move": 5,
+     "skillAdvances": {
+      "navigation": 1,
+      "research": 1
+     },
+     "spentArchived": 0,
+     "talentStats": {
+      "charMods": {
+       "t": 5
+      }
+     },
+     "talents": {
+      "Hale Constitution": 1,
+      "Keen Sighting": 1,
+      "Night Owl": 1,
+      "Wildwalker": 1
+     }
+    },
+    "entry": {
+     "at": "<time>",
+     "cost": 100,
+     "from": 0,
+     "id": "<uuid>",
+     "key": "research",
+     "kind": "skill",
+     "to": 1
+    },
+    "experience": 1000
+   }
+  },
+  {
+   "name": "career.advance",
+   "result": {
+    "refused": "wfrpErrors.careerTicksMissing",
+    "status": 409
+   }
+  },
+  {
+   "name": "corruption.grant",
+   "result": {
+    "corruption": {
+     "last": {
+      "after": {
+       "mutationId": "<uuid>",
+       "points": 8
+      },
+      "at": "<time>",
+      "before": {
+       "points": 0
+      },
+      "id": "<uuid>",
+      "reason": "a beast pack",
+      "summary": {
+       "mutation": {
+        "effects": [
+         {
+          "amount": 5,
+          "key": "wp",
+          "type": "characteristic"
+         },
+         {
+          "amount": -10,
+          "key": "fel",
+          "type": "characteristic"
+         }
+        ],
+        "kind": "mental",
+        "roll": 71,
+        "text": {
+         "message": "wfrpCorruption.mutations.mental.5"
+        },
+        "typeRoll": 95
+       },
+       "points": 8,
+       "test": {
+        "outcome": "failure",
+        "roll": 47,
+        "sl": -1,
+        "target": 30
+       },
+       "threshold": 6,
+       "total": 8
+      }
+     },
+     "mutations": [
+      {
+       "at": "<time>",
+       "effects": [
+        {
+         "amount": 5,
+         "key": "wp",
+         "type": "characteristic"
+        },
+        {
+         "amount": -10,
+         "key": "fel",
+         "type": "characteristic"
+        }
+       ],
+       "id": "<uuid>",
+       "kind": "mental",
+       "roll": 71,
+       "text": {
+        "message": "wfrpCorruption.mutations.mental.5"
+       }
+      }
+     ],
+     "points": 8
+    },
+    "grantId": "<uuid>",
+    "summary": {
+     "mutation": {
+      "effects": [
+       {
+        "amount": 5,
+        "key": "wp",
+        "type": "characteristic"
+       },
+       {
+        "amount": -10,
+        "key": "fel",
+        "type": "characteristic"
+       }
+      ],
+      "kind": "mental",
+      "roll": 71,
+      "text": {
+       "message": "wfrpCorruption.mutations.mental.5"
+      },
+      "typeRoll": 95
+     },
+     "points": 8,
+     "test": {
+      "outcome": "failure",
+      "roll": 47,
+      "sl": -1,
+      "target": 30
+     },
+     "threshold": 6,
+     "total": 8
+    }
+   }
+  },
+  {
+   "name": "downtime.set",
+   "result": {
+    "downtime": {
+     "ailments": [],
+     "endeavour": {
+      "kind": "train",
+      "params": {
+       "key": "navigation",
+       "kind": "skill"
+      }
+     }
+    }
+   }
+  }
+ ]
+}

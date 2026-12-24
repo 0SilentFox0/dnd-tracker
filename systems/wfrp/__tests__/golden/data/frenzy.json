@@ -1,0 +1,127 @@
+[
+ {
+  "changed": {
+   "brute": {},
+   "zealot": {
+    "battleData.system.data.frenzyTried": 1
+   }
+  },
+  "en": [
+   "zealot fails to work into a Frenzy — Willpower test 88 / 50"
+  ],
+  "step": "frenzy zealot {\"roll\":88}",
+  "uk": [
+   "zealot не вдається впасти в Шал — тест Сили волі 88 / 50"
+  ]
+ },
+ {
+  "refused": "wfrpErrors.frenzyCannotEnter",
+  "step": "frenzy zealot {\"roll\":12}"
+ },
+ {
+  "changed": {
+   "brute": {
+    "battleData.turnStartPosition": {
+     "x": 1,
+     "y": 0
+    }
+   },
+   "zealot": {}
+  },
+  "en": [],
+  "step": "the turn ends",
+  "uk": []
+ },
+ {
+  "changed": {
+   "brute": {},
+   "zealot": {
+    "battleData.turnStartPosition": {
+     "x": 0,
+     "y": 0
+    }
+   }
+  },
+  "en": [],
+  "step": "the turn ends",
+  "uk": []
+ },
+ {
+  "changed": {
+   "brute": {},
+   "zealot": {
+    "battleData.system.data.frenzy": true,
+    "battleData.system.data.frenzyTried": 2
+   }
+  },
+  "en": [
+   "zealot works into a Frenzy — Willpower test 12 / 50 | zealot is Frenzied: must move towards and attack the nearest foe (Scarred Brute #1)"
+  ],
+  "step": "frenzy zealot {\"roll\":12}",
+  "uk": [
+   "zealot впадає в Шал — тест Сили волі 12 / 50 | zealot у Шалі: має йти до найближчого ворога й атакувати його (Scarred Brute #1)"
+  ]
+ },
+ {
+  "changed": {
+   "brute": {
+    "battleData.system": {
+     "data": {
+      "engagedWith": {
+       "zealot": 2
+      }
+     },
+     "key": "wfrp"
+    },
+    "combatStats.currentHp": 8
+   },
+   "zealot": {
+    "actionFlags.hasUsedAction": true,
+    "battleData.system.data.engagedWith": {
+     "brute": 2
+    },
+    "battleData.system.data.lastHand": "main",
+    "battleData.system.data.meleeHit": true,
+    "battleData.system.data.momentum": true
+   }
+  },
+  "en": [
+   "zealot → Scarred Brute #1: 11 damage | 🎲 Opposed: 23 vs 65 (SL 4) — defence parry: 63 vs 40 (SL -2), net 6 | ⚡ Momentum goes to the winner"
+  ],
+  "step": "attack zealot {\"targetId\":\"brute\",\"attackId\":\"arming-sword\",\"d20Roll\":23}",
+  "uk": [
+   "zealot → Scarred Brute #1: 11 шкоди | 🎲 Протиборство: 23 проти 65 (РУ 4) — захист парирування: 63 проти 40 (РУ -2), різниця 6 | ⚡ Імпульс переходить до переможця"
+  ]
+ },
+ {
+  "changed": {
+   "brute": {},
+   "zealot": {
+    "battleData.system.data.lastHand": null,
+    "battleData.system.data.meleeHit": null
+   }
+  },
+  "en": [],
+  "step": "the turn ends",
+  "uk": []
+ },
+ {
+  "changed": {
+   "brute": {
+    "battleData.system.data.engagedWith.zealot": 1
+   },
+   "zealot": {
+    "actionFlags.hasUsedAction": false,
+    "battleData.attacksLeft": 1,
+    "battleData.system.data.engagedWith.brute": 1
+   }
+  },
+  "en": [
+   "zealot is Frenzied: must move towards and attack the nearest foe (Scarred Brute #1)"
+  ],
+  "step": "the turn ends",
+  "uk": [
+   "zealot у Шалі: має йти до найближчого ворога й атакувати його (Scarred Brute #1)"
+  ]
+ }
+]

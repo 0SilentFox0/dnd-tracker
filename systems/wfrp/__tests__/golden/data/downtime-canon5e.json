@@ -1,0 +1,905 @@
+{
+ "again": {
+  "characters": [
+   {
+    "downtime": {
+     "ailments": [],
+     "endeavour": {
+      "kind": "earn",
+      "params": {
+       "skill": "charm"
+      }
+     },
+     "endeavours": [
+      {
+       "kind": "earn",
+       "params": {
+        "skill": "charm"
+       }
+      },
+      {
+       "kind": "train",
+       "params": {
+        "key": "int",
+        "kind": "characteristic"
+       }
+      }
+     ],
+     "lastPeriod": {
+      "after": {
+       "ailmentIds": []
+      },
+      "at": "<time>",
+      "before": {
+       "ailments": []
+      },
+      "coins": {
+       "amount": 24,
+       "coin": "sp"
+      },
+      "days": 5,
+      "id": "<uuid>",
+      "summary": {
+       "ailments": [],
+       "endeavour": {
+        "coins": {
+         "amount": 24,
+         "coin": "sp"
+        },
+        "kind": "earn",
+        "test": {
+         "outcome": "success",
+         "roll": 55,
+         "sl": 1,
+         "target": 49
+        }
+       },
+       "endeavours": [
+        {
+         "coins": {
+          "amount": 24,
+          "coin": "sp"
+         },
+         "kind": "earn",
+         "test": {
+          "outcome": "success",
+          "roll": 55,
+          "sl": 1,
+          "target": 49
+         }
+        },
+        {
+         "kind": "train",
+         "test": {
+          "outcome": "failure",
+          "roll": 83,
+          "sl": -4,
+          "target": 44
+         }
+        }
+       ],
+       "event": {
+        "conditions": [],
+        "index": 9,
+        "roll": 95,
+        "text": {
+         "message": "wfrpDowntime.events.10"
+        }
+       },
+       "healed": 0
+      }
+     }
+    },
+    "id": "hero-1",
+    "purse": {
+     "cp": 54,
+     "gp": 0,
+     "sp": 24
+    },
+    "resources": {}
+   },
+   {
+    "downtime": {
+     "ailments": [
+      {
+       "daysLeft": 7,
+       "id": "<uuid>",
+       "kind": "injury",
+       "label": "Broken arm"
+      },
+      {
+       "daysLeft": 7,
+       "id": "<uuid>",
+       "kind": "festering",
+       "label": "Festering"
+      }
+     ],
+     "endeavour": {
+      "kind": "rest",
+      "params": {}
+     },
+     "endeavours": [
+      {
+       "kind": "rest",
+       "params": {}
+      }
+     ],
+     "lastPeriod": {
+      "after": {
+       "ailmentIds": [
+        "<uuid>",
+        "<uuid>"
+       ]
+      },
+      "at": "<time>",
+      "before": {
+       "ailments": [
+        {
+         "daysLeft": 12,
+         "id": "<uuid>",
+         "kind": "injury",
+         "label": "Broken arm"
+        },
+        {
+         "daysLeft": 4,
+         "id": "<uuid>",
+         "kind": "festering",
+         "label": "Festering"
+        }
+       ]
+      },
+      "coins": {
+       "amount": 1,
+       "coin": "cp"
+      },
+      "days": 5,
+      "id": "<uuid>",
+      "summary": {
+       "ailments": [
+        {
+         "daysLeft": 7,
+         "id": "<uuid>",
+         "kind": "injury",
+         "label": "Broken arm"
+        },
+        {
+         "daysLeft": 7,
+         "id": "<uuid>",
+         "kind": "festering",
+         "label": "Festering",
+         "test": {
+          "outcome": "failure",
+          "roll": 84,
+          "sl": -4,
+          "target": 48
+         },
+         "wounds": 2
+        }
+       ],
+       "endeavour": {
+        "kind": "rest"
+       },
+       "endeavours": [
+        {
+         "kind": "rest"
+        }
+       ],
+       "event": {
+        "conditions": [],
+        "index": 6,
+        "roll": 64,
+        "text": {
+         "message": "wfrpDowntime.events.7"
+        }
+       },
+       "hardlyWorking": true,
+       "healed": 0,
+       "recovered": 2
+      }
+     }
+    },
+    "id": "hero-2",
+    "purse": {
+     "cp": 75,
+     "gp": 0,
+     "sp": 0
+    },
+    "resources": {}
+   },
+   {
+    "downtime": {
+     "ailments": [],
+     "endeavour": {
+      "kind": "earn",
+      "params": {
+       "criminal": true,
+       "skill": "charm"
+      }
+     },
+     "endeavours": [
+      {
+       "kind": "earn",
+       "params": {
+        "criminal": true,
+        "skill": "charm"
+       }
+      },
+      {
+       "kind": "custom",
+       "params": {
+        "text": "Case the inn"
+       }
+      }
+     ],
+     "lastPeriod": {
+      "after": {
+       "ailmentIds": [],
+       "hp": 5
+      },
+      "at": "<time>",
+      "before": {
+       "ailments": []
+      },
+      "coins": {
+       "amount": 29,
+       "coin": "cp"
+      },
+      "days": 5,
+      "id": "<uuid>",
+      "summary": {
+       "ailments": [],
+       "endeavour": {
+        "coins": {
+         "amount": 29,
+         "coin": "cp"
+        },
+        "kind": "earn",
+        "test": {
+         "outcome": "success",
+         "roll": 43,
+         "sl": 3,
+         "target": 57
+        }
+       },
+       "endeavours": [
+        {
+         "coins": {
+          "amount": 29,
+          "coin": "cp"
+         },
+         "kind": "earn",
+         "test": {
+          "outcome": "success",
+          "roll": 43,
+          "sl": 3,
+          "target": 57
+         }
+        },
+        {
+         "kind": "custom"
+        }
+       ],
+       "event": {
+        "conditions": [],
+        "index": 2,
+        "roll": 28,
+        "text": {
+         "message": "wfrpDowntime.events.3"
+        },
+        "wounds": 1
+       },
+       "healed": 0
+      }
+     }
+    },
+    "id": "hero-3",
+    "purse": {
+     "cp": 71,
+     "gp": 0,
+     "sp": 0
+    },
+    "resources": {
+     "hp": 5
+    }
+   },
+   {
+    "downtime": {
+     "ailments": [],
+     "endeavour": {
+      "kind": "tend",
+      "params": {
+       "patientId": "hero-2"
+      }
+     },
+     "endeavours": [
+      {
+       "kind": "tend",
+       "params": {
+        "patientId": "hero-2"
+       }
+      }
+     ],
+     "lastPeriod": {
+      "after": {
+       "ailmentIds": []
+      },
+      "at": "<time>",
+      "before": {
+       "ailments": []
+      },
+      "coins": {
+       "amount": 1,
+       "coin": "cp"
+      },
+      "days": 5,
+      "id": "<uuid>",
+      "summary": {
+       "ailments": [],
+       "endeavour": {
+        "kind": "tend",
+        "patientId": "hero-2",
+        "test": {
+         "outcome": "success",
+         "roll": 3,
+         "sl": 5,
+         "target": 59
+        }
+       },
+       "endeavours": [
+        {
+         "kind": "tend",
+         "patientId": "hero-2",
+         "test": {
+          "outcome": "success",
+          "roll": 3,
+          "sl": 5,
+          "target": 59
+         }
+        }
+       ],
+       "event": {
+        "conditions": [],
+        "index": 1,
+        "roll": 14,
+        "text": {
+         "message": "wfrpDowntime.events.2"
+        }
+       },
+       "hardlyWorking": true,
+       "healed": 0
+      }
+     }
+    },
+    "id": "hero-4",
+    "purse": {
+     "cp": 68,
+     "gp": 0,
+     "sp": 0
+    },
+    "resources": {}
+   }
+  ],
+  "periodId": "<uuid>"
+ },
+ "period": {
+  "characters": [
+   {
+    "downtime": {
+     "ailments": [],
+     "endeavour": {
+      "kind": "earn",
+      "params": {
+       "skill": "charm"
+      }
+     },
+     "endeavours": [
+      {
+       "kind": "earn",
+       "params": {
+        "skill": "charm"
+       }
+      },
+      {
+       "kind": "train",
+       "params": {
+        "key": "int",
+        "kind": "characteristic"
+       }
+      }
+     ],
+     "lastPeriod": {
+      "after": {
+       "ailmentIds": [],
+       "training": {
+        "discount": 20,
+        "key": "int",
+        "kind": "characteristic"
+       }
+      },
+      "at": "<time>",
+      "before": {
+       "ailments": []
+      },
+      "coins": {
+       "amount": 5,
+       "coin": "sp"
+      },
+      "days": 14,
+      "id": "<uuid>",
+      "summary": {
+       "ailments": [],
+       "endeavour": {
+        "coins": {
+         "amount": 5,
+         "coin": "sp"
+        },
+        "kind": "earn",
+        "test": {
+         "outcome": "failure",
+         "roll": 69,
+         "sl": 0,
+         "target": 49
+        }
+       },
+       "endeavours": [
+        {
+         "coins": {
+          "amount": 5,
+          "coin": "sp"
+         },
+         "kind": "earn",
+         "test": {
+          "outcome": "failure",
+          "roll": 69,
+          "sl": 0,
+          "target": 49
+         }
+        },
+        {
+         "discount": 20,
+         "kind": "train",
+         "test": {
+          "outcome": "success",
+          "roll": 14,
+          "sl": 3,
+          "target": 44
+         }
+        }
+       ],
+       "event": {
+        "conditions": [
+         {
+          "key": "fatigued",
+          "levels": 1
+         }
+        ],
+        "index": 5,
+        "roll": 55,
+        "text": {
+         "message": "wfrpDowntime.events.6"
+        }
+       },
+       "healed": 0
+      }
+     },
+     "training": {
+      "discount": 20,
+      "key": "int",
+      "kind": "characteristic"
+     }
+    },
+    "id": "hero-1",
+    "purse": {
+     "cp": 54,
+     "gp": 0,
+     "sp": 5
+    },
+    "resources": {}
+   },
+   {
+    "downtime": {
+     "ailments": [
+      {
+       "daysLeft": 7,
+       "id": "<uuid>",
+       "kind": "festering",
+       "label": "Festering"
+      }
+     ],
+     "endeavour": {
+      "kind": "rest",
+      "params": {}
+     },
+     "endeavours": [
+      {
+       "kind": "rest",
+       "params": {}
+      }
+     ],
+     "lastPeriod": {
+      "after": {
+       "ailmentIds": [
+        "<uuid>"
+       ]
+      },
+      "at": "<time>",
+      "before": {
+       "ailments": [
+        {
+         "daysLeft": 12,
+         "id": "<uuid>",
+         "kind": "injury",
+         "label": "Broken arm"
+        },
+        {
+         "daysLeft": 4,
+         "id": "<uuid>",
+         "kind": "festering",
+         "label": "Festering"
+        }
+       ]
+      },
+      "coins": {
+       "amount": 1,
+       "coin": "cp"
+      },
+      "days": 14,
+      "id": "<uuid>",
+      "summary": {
+       "ailments": [
+        {
+         "daysLeft": 0,
+         "expired": true,
+         "id": "<uuid>",
+         "kind": "injury",
+         "label": "Broken arm"
+        },
+        {
+         "daysLeft": 7,
+         "id": "<uuid>",
+         "kind": "festering",
+         "label": "Festering",
+         "test": {
+          "outcome": "failure",
+          "roll": 83,
+          "sl": -4,
+          "target": 48
+         },
+         "wounds": 2
+        }
+       ],
+       "endeavour": {
+        "kind": "rest"
+       },
+       "endeavours": [
+        {
+         "kind": "rest"
+        }
+       ],
+       "event": {
+        "conditions": [],
+        "index": 6,
+        "roll": 66,
+        "text": {
+         "message": "wfrpDowntime.events.7"
+        }
+       },
+       "hardlyWorking": true,
+       "healed": 0,
+       "recovered": 2
+      }
+     }
+    },
+    "id": "hero-2",
+    "purse": {
+     "cp": 75,
+     "gp": 0,
+     "sp": 0
+    },
+    "resources": {}
+   },
+   {
+    "downtime": {
+     "ailments": [],
+     "endeavour": {
+      "kind": "earn",
+      "params": {
+       "criminal": true,
+       "skill": "charm"
+      }
+     },
+     "endeavours": [
+      {
+       "kind": "earn",
+       "params": {
+        "criminal": true,
+        "skill": "charm"
+       }
+      },
+      {
+       "kind": "custom",
+       "params": {
+        "text": "Case the inn"
+       }
+      }
+     ],
+     "lastPeriod": {
+      "after": {
+       "ailmentIds": []
+      },
+      "at": "<time>",
+      "before": {
+       "ailments": []
+      },
+      "coins": {
+       "amount": 12,
+       "coin": "cp"
+      },
+      "days": 14,
+      "id": "<uuid>",
+      "summary": {
+       "ailments": [],
+       "endeavour": {
+        "coins": {
+         "amount": 12,
+         "coin": "cp"
+        },
+        "kind": "earn",
+        "test": {
+         "outcome": "failure",
+         "roll": 92,
+         "sl": -2,
+         "target": 57
+        }
+       },
+       "endeavours": [
+        {
+         "coins": {
+          "amount": 12,
+          "coin": "cp"
+         },
+         "kind": "earn",
+         "test": {
+          "outcome": "failure",
+          "roll": 92,
+          "sl": -2,
+          "target": 57
+         }
+        },
+        {
+         "kind": "custom"
+        }
+       ],
+       "event": {
+        "conditions": [],
+        "index": 3,
+        "roll": 33,
+        "text": {
+         "message": "wfrpDowntime.events.4"
+        }
+       },
+       "healed": 0
+      }
+     }
+    },
+    "id": "hero-3",
+    "purse": {
+     "cp": 54,
+     "gp": 0,
+     "sp": 0
+    },
+    "resources": {}
+   },
+   {
+    "downtime": {
+     "ailments": [],
+     "endeavour": {
+      "kind": "tend",
+      "params": {
+       "patientId": "hero-2"
+      }
+     },
+     "endeavours": [
+      {
+       "kind": "tend",
+       "params": {
+        "patientId": "hero-2"
+       }
+      }
+     ],
+     "lastPeriod": {
+      "after": {
+       "ailmentIds": []
+      },
+      "at": "<time>",
+      "before": {
+       "ailments": []
+      },
+      "coins": {
+       "amount": 1,
+       "coin": "cp"
+      },
+      "days": 14,
+      "id": "<uuid>",
+      "summary": {
+       "ailments": [],
+       "endeavour": {
+        "kind": "tend",
+        "patientId": "hero-2",
+        "test": {
+         "outcome": "failure",
+         "roll": 93,
+         "sl": -4,
+         "target": 59
+        }
+       },
+       "endeavours": [
+        {
+         "kind": "tend",
+         "patientId": "hero-2",
+         "test": {
+          "outcome": "failure",
+          "roll": 93,
+          "sl": -4,
+          "target": 59
+         }
+        }
+       ],
+       "event": {
+        "conditions": [],
+        "index": 7,
+        "roll": 73,
+        "text": {
+         "message": "wfrpDowntime.events.8"
+        }
+       },
+       "hardlyWorking": true,
+       "healed": 0
+      }
+     }
+    },
+    "id": "hero-4",
+    "purse": {
+     "cp": 68,
+     "gp": 0,
+     "sp": 0
+    },
+    "resources": {}
+   }
+  ],
+  "periodId": "<uuid>"
+ },
+ "undone": {
+  "characters": [
+   {
+    "downtime": {
+     "ailments": [],
+     "endeavour": {
+      "kind": "earn",
+      "params": {
+       "skill": "charm"
+      }
+     },
+     "endeavours": [
+      {
+       "kind": "earn",
+       "params": {
+        "skill": "charm"
+       }
+      },
+      {
+       "kind": "train",
+       "params": {
+        "key": "int",
+        "kind": "characteristic"
+       }
+      }
+     ]
+    },
+    "id": "hero-1",
+    "purse": {
+     "cp": 54,
+     "gp": 0,
+     "sp": 0
+    },
+    "resources": {}
+   },
+   {
+    "downtime": {
+     "ailments": [
+      {
+       "daysLeft": 12,
+       "id": "<uuid>",
+       "kind": "injury",
+       "label": "Broken arm"
+      },
+      {
+       "daysLeft": 4,
+       "id": "<uuid>",
+       "kind": "festering",
+       "label": "Festering"
+      }
+     ],
+     "endeavour": {
+      "kind": "rest",
+      "params": {}
+     },
+     "endeavours": [
+      {
+       "kind": "rest",
+       "params": {}
+      }
+     ]
+    },
+    "id": "hero-2",
+    "purse": {
+     "cp": 74,
+     "gp": 0,
+     "sp": 0
+    },
+    "resources": {}
+   },
+   {
+    "downtime": {
+     "ailments": [],
+     "endeavour": {
+      "kind": "earn",
+      "params": {
+       "criminal": true,
+       "skill": "charm"
+      }
+     },
+     "endeavours": [
+      {
+       "kind": "earn",
+       "params": {
+        "criminal": true,
+        "skill": "charm"
+       }
+      },
+      {
+       "kind": "custom",
+       "params": {
+        "text": "Case the inn"
+       }
+      }
+     ]
+    },
+    "id": "hero-3",
+    "purse": {
+     "cp": 42,
+     "gp": 0,
+     "sp": 0
+    },
+    "resources": {}
+   },
+   {
+    "downtime": {
+     "ailments": [],
+     "endeavour": {
+      "kind": "tend",
+      "params": {
+       "patientId": "hero-2"
+      }
+     },
+     "endeavours": [
+      {
+       "kind": "tend",
+       "params": {
+        "patientId": "hero-2"
+       }
+      }
+     ]
+    },
+    "id": "hero-4",
+    "purse": {
+     "cp": 67,
+     "gp": 0,
+     "sp": 0
+    },
+    "resources": {}
+   }
+  ],
+  "periodId": "<uuid>"
+ }
+}

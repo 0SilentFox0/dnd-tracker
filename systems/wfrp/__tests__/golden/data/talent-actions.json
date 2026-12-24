@@ -1,0 +1,371 @@
+[
+ {
+  "changed": {
+   "brute": {
+    "battleData.activeEffects": [
+     {
+      "abilityKey": "wfrp:distracted:trickster",
+      "appliedAt": {
+       "round": 1,
+       "timestamp": "<time>"
+      },
+      "duration": 2,
+      "effects": [
+       {
+        "type": "distracted",
+        "value": 1
+       }
+      ],
+      "id": "wfrp:distracted:trickster",
+      "label": {
+       "message": "battleWfrp.marker.distracted"
+      },
+      "name": "wfrp.distracted",
+      "type": "debuff"
+     }
+    ]
+   },
+   "trickster": {
+    "battleData.movementUsed": 4
+   }
+  },
+  "en": [
+   "trickster distracts Scarred Brute #1 (SL 7 against -4): the foe loses Momentum and cannot regain it"
+  ],
+  "step": "talent-action trickster {\"targetId\":\"brute\",\"talent\":\"distract\",\"roll\":6}",
+  "uk": [
+   "trickster відвертає увагу Scarred Brute #1 (РУ 7 проти -4): ворог втрачає Momentum і не може його здобути"
+  ]
+ },
+ {
+  "refused": "wfrpErrors.talentActionMoveUsed",
+  "step": "talent-action trickster {\"targetId\":\"brute\",\"talent\":\"distract\",\"roll\":6}"
+ },
+ {
+  "changed": {
+   "brute": {
+    "battleData.activeEffects": [
+     {
+      "abilityKey": "wfrp:distracted:trickster",
+      "appliedAt": {
+       "round": 1,
+       "timestamp": "<time>"
+      },
+      "duration": 2,
+      "effects": [
+       {
+        "type": "distracted",
+        "value": 1
+       }
+      ],
+      "id": "wfrp:distracted:trickster",
+      "label": {
+       "message": "battleWfrp.marker.distracted"
+      },
+      "name": "wfrp.distracted",
+      "type": "debuff"
+     },
+     {
+      "abilityKey": "wfrp:inFighting:trickster",
+      "appliedAt": {
+       "round": 1,
+       "timestamp": "<time>"
+      },
+      "duration": 2,
+      "effects": [
+       {
+        "type": "inFighting",
+        "value": 1
+       }
+      ],
+      "id": "wfrp:inFighting:trickster",
+      "label": {
+       "message": "battleWfrp.marker.inFighting"
+      },
+      "name": "wfrp.inFighting",
+      "type": "debuff"
+     }
+    ]
+   },
+   "trickster": {
+    "actionFlags.hasUsedAction": true
+   }
+  },
+  "en": [
+   "trickster closes in on Scarred Brute #1 (SL 6 against 4): weapons longer than Short count as Improvised"
+  ],
+  "step": "talent-action trickster {\"targetId\":\"brute\",\"talent\":\"inFighter\",\"roll\":8}",
+  "uk": [
+   "trickster стискає дистанцію з Scarred Brute #1 (РУ 6 проти 4): зброя довша за Short вважається імпровізованою"
+  ]
+ },
+ {
+  "changed": {
+   "brute": {
+    "battleData.activeEffects": [
+     {
+      "abilityKey": "wfrp:distracted:trickster",
+      "appliedAt": {
+       "round": 1,
+       "timestamp": "<time>"
+      },
+      "armed": true,
+      "duration": 2,
+      "effects": [
+       {
+        "type": "distracted",
+        "value": 1
+       }
+      ],
+      "id": "wfrp:distracted:trickster",
+      "label": {
+       "message": "battleWfrp.marker.distracted"
+      },
+      "name": "wfrp.distracted",
+      "type": "debuff"
+     },
+     {
+      "abilityKey": "wfrp:inFighting:trickster",
+      "appliedAt": {
+       "round": 1,
+       "timestamp": "<time>"
+      },
+      "armed": true,
+      "duration": 2,
+      "effects": [
+       {
+        "type": "inFighting",
+        "value": 1
+       }
+      ],
+      "id": "wfrp:inFighting:trickster",
+      "label": {
+       "message": "battleWfrp.marker.inFighting"
+      },
+      "name": "wfrp.inFighting",
+      "type": "debuff"
+     }
+    ],
+    "battleData.turnStartPosition": {
+     "x": 1,
+     "y": 0
+    }
+   },
+   "trickster": {}
+  },
+  "en": [],
+  "step": "the turn ends",
+  "uk": []
+ },
+ {
+  "changed": {
+   "brute": {
+    "actionFlags.hasUsedAction": true,
+    "battleData.system": {
+     "data": {
+      "engagedWith": {
+       "trickster": 2
+      },
+      "meleeHit": true
+     },
+     "key": "wfrp"
+    }
+   },
+   "trickster": {
+    "battleData.system.data.engagedWith": {
+     "brute": 2
+    },
+    "combatStats.currentHp": 5
+   }
+  },
+  "en": [
+   "Scarred Brute #1 → trickster: 7 damage | 🎲 Opposed: 31 vs 40 (SL 1) — defence parry: 53 vs 65 (SL 1), net 0 | ⚡ Momentum goes to the winner"
+  ],
+  "step": "attack brute {\"targetId\":\"trickster\",\"attackId\":\"Scarred Brute-trait-unit:Scarred Brute:weapon-0\",\"d20Roll\":31}",
+  "uk": [
+   "Scarred Brute #1 → trickster: 7 шкоди | 🎲 Протиборство: 31 проти 40 (РУ 1) — захист парирування: 53 проти 65 (РУ 1), різниця 0 | ⚡ Імпульс переходить до переможця"
+  ]
+ },
+ {
+  "changed": {
+   "brute": {
+    "battleData.activeEffects": [
+     {
+      "abilityKey": "wfrp:distracted:trickster",
+      "appliedAt": {
+       "round": 1,
+       "timestamp": "<time>"
+      },
+      "duration": 1,
+      "effects": [
+       {
+        "type": "distracted",
+        "value": 1
+       }
+      ],
+      "id": "wfrp:distracted:trickster",
+      "label": {
+       "message": "battleWfrp.marker.distracted"
+      },
+      "name": "wfrp.distracted",
+      "type": "debuff"
+     },
+     {
+      "abilityKey": "wfrp:inFighting:trickster",
+      "appliedAt": {
+       "round": 1,
+       "timestamp": "<time>"
+      },
+      "duration": 1,
+      "effects": [
+       {
+        "type": "inFighting",
+        "value": 1
+       }
+      ],
+      "id": "wfrp:inFighting:trickster",
+      "label": {
+       "message": "battleWfrp.marker.inFighting"
+      },
+      "name": "wfrp.inFighting",
+      "type": "debuff"
+     }
+    ],
+    "battleData.system.data.engagedWith.trickster": 1,
+    "battleData.system.data.meleeHit": null
+   },
+   "trickster": {
+    "actionFlags.hasUsedAction": false,
+    "battleData.movementUsed": 0,
+    "battleData.system.data.engagedWith.brute": 1,
+    "battleData.turnStartPosition": {
+     "x": 0,
+     "y": 0
+    }
+   }
+  },
+  "en": [],
+  "step": "the turn ends",
+  "uk": []
+ },
+ {
+  "changed": {
+   "brute": {
+    "battleData.activeEffects": [
+     {
+      "abilityKey": "wfrp:distracted:trickster",
+      "appliedAt": {
+       "round": 2,
+       "timestamp": "<time>"
+      },
+      "duration": 2,
+      "effects": [
+       {
+        "type": "distracted",
+        "value": 1
+       }
+      ],
+      "id": "wfrp:distracted:trickster",
+      "label": {
+       "message": "battleWfrp.marker.distracted"
+      },
+      "name": "wfrp.distracted",
+      "type": "debuff"
+     },
+     {
+      "abilityKey": "wfrp:inFighting:trickster",
+      "appliedAt": {
+       "round": 1,
+       "timestamp": "<time>"
+      },
+      "duration": 1,
+      "effects": [
+       {
+        "type": "inFighting",
+        "value": 1
+       }
+      ],
+      "id": "wfrp:inFighting:trickster",
+      "label": {
+       "message": "battleWfrp.marker.inFighting"
+      },
+      "name": "wfrp.inFighting",
+      "type": "debuff"
+     }
+    ]
+   },
+   "trickster": {
+    "battleData.movementUsed": 4
+   }
+  },
+  "en": [
+   "trickster distracts Scarred Brute #1 (SL -2 against -7): the foe loses Momentum and cannot regain it"
+  ],
+  "step": "talent-action trickster {\"targetId\":\"brute\",\"talent\":\"distract\",\"roll\":97}",
+  "uk": [
+   "trickster відвертає увагу Scarred Brute #1 (РУ -2 проти -7): ворог втрачає Momentum і не може його здобути"
+  ]
+ },
+ {
+  "changed": {
+   "brute": {
+    "battleData.activeEffects": [
+     {
+      "abilityKey": "wfrp:distracted:trickster",
+      "appliedAt": {
+       "round": 2,
+       "timestamp": "<time>"
+      },
+      "duration": 2,
+      "effects": [
+       {
+        "type": "distracted",
+        "value": 1
+       }
+      ],
+      "id": "wfrp:distracted:trickster",
+      "label": {
+       "message": "battleWfrp.marker.distracted"
+      },
+      "name": "wfrp.distracted",
+      "type": "debuff"
+     },
+     {
+      "abilityKey": "wfrp:inFighting:trickster",
+      "appliedAt": {
+       "round": 2,
+       "timestamp": "<time>"
+      },
+      "duration": 2,
+      "effects": [
+       {
+        "type": "inFighting",
+        "value": 1
+       }
+      ],
+      "id": "wfrp:inFighting:trickster",
+      "label": {
+       "message": "battleWfrp.marker.inFighting"
+      },
+      "name": "wfrp.inFighting",
+      "type": "debuff"
+     }
+    ]
+   },
+   "trickster": {
+    "actionFlags.hasUsedAction": true
+   }
+  },
+  "en": [
+   "trickster closes in on Scarred Brute #1 (SL -3 against -5): weapons longer than Short count as Improvised"
+  ],
+  "step": "talent-action trickster {\"targetId\":\"brute\",\"talent\":\"inFighter\",\"roll\":98}",
+  "uk": [
+   "trickster стискає дистанцію з Scarred Brute #1 (РУ -3 проти -5): зброя довша за Short вважається імпровізованою"
+  ]
+ },
+ {
+  "refused": "errors.actionUsed",
+  "step": "attack trickster {\"targetId\":\"brute\",\"attackId\":\"long-knife\",\"d20Roll\":21}"
+ }
+]

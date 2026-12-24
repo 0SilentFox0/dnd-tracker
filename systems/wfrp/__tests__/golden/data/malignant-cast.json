@@ -1,0 +1,213 @@
+{
+ "calmDouble": [
+  {
+   "changed": {
+    "brute": {},
+    "mage": {
+     "actionFlags.hasUsedAction": true,
+     "battleData.system.data.lastHand": "cast"
+    }
+   },
+   "en": [
+    "mage fails to cast Ember Dart | mage casts Ember Dart: 44 / 75, SL 3 (CN 4) — failure | mage suffers a miscast! Your tongue trips over every spell for a few rounds."
+   ],
+   "step": "cast mage {\"spellId\":\"Ember Dart\",\"targetIds\":[\"brute\"],\"castRoll\":44}",
+   "uk": [
+    "mage невдало застосовує Ember Dart | mage читає «Ember Dart»: 44 / 75, РУ 3 (СН 4) — невдача | mage: збій магії! Your tongue trips over every spell for a few rounds."
+   ]
+  }
+ ],
+ "malignantDouble": [
+  {
+   "changed": {
+    "brute": {},
+    "mage": {
+     "battleData.system.data.malignant": true
+    }
+   },
+   "en": [
+    "mage falls under a Malignant Influence"
+   ],
+   "step": "malignant mage {\"on\":true}",
+   "uk": [
+    "mage опиняється під Зловісним впливом"
+   ]
+  },
+  {
+   "changed": {
+    "brute": {},
+    "mage": {
+     "actionFlags.hasUsedAction": true,
+     "battleData.system.data.lastHand": "cast"
+    }
+   },
+   "en": [
+    "mage fails to cast Ember Dart | mage casts Ember Dart: 44 / 75, SL 3 (CN 4) — failure | mage suffers a miscast! A swarm of spectral vermin engages you."
+   ],
+   "step": "cast mage {\"spellId\":\"Ember Dart\",\"targetIds\":[\"brute\"],\"castRoll\":44}",
+   "uk": [
+    "mage невдало застосовує Ember Dart | mage читає «Ember Dart»: 44 / 75, РУ 3 (СН 4) — невдача | mage: збій магії! A swarm of spectral vermin engages you."
+   ]
+  },
+  {
+   "changed": {
+    "brute": {},
+    "mage": {
+     "battleData.system.data.malignant": null
+    }
+   },
+   "en": [
+    "The Malignant Influence over mage lifts"
+   ],
+   "step": "malignant mage {\"on\":false}",
+   "uk": [
+    "Зловісний вплив над mage зникає"
+   ]
+  }
+ ],
+ "malignantFumble": [
+  {
+   "changed": {
+    "brute": {},
+    "mage": {
+     "battleData.system.data.malignant": true
+    }
+   },
+   "en": [
+    "mage falls under a Malignant Influence"
+   ],
+   "step": "malignant mage {\"on\":true}",
+   "uk": [
+    "mage опиняється під Зловісним впливом"
+   ]
+  },
+  {
+   "changed": {
+    "brute": {},
+    "mage": {
+     "actionFlags.hasUsedAction": true,
+     "battleData.system.data.lastHand": "cast"
+    }
+   },
+   "en": [
+    "mage fails to cast Ember Dart | mage casts Ember Dart: 99 / 75, SL -2 (CN 4) — failure | mage suffers a miscast! A swarm of spectral vermin engages you."
+   ],
+   "step": "cast mage {\"spellId\":\"Ember Dart\",\"targetIds\":[\"brute\"],\"castRoll\":99}",
+   "uk": [
+    "mage невдало застосовує Ember Dart | mage читає «Ember Dart»: 99 / 75, РУ -2 (СН 4) — невдача | mage: збій магії! A swarm of spectral vermin engages you."
+   ]
+  },
+  {
+   "changed": {
+    "brute": {},
+    "mage": {
+     "battleData.system.data.malignant": null
+    }
+   },
+   "en": [
+    "The Malignant Influence over mage lifts"
+   ],
+   "step": "malignant mage {\"on\":false}",
+   "uk": [
+    "Зловісний вплив над mage зникає"
+   ]
+  }
+ ],
+ "malignantPlain": [
+  {
+   "changed": {
+    "brute": {},
+    "mage": {
+     "battleData.system.data.malignant": true
+    }
+   },
+   "en": [
+    "mage falls under a Malignant Influence"
+   ],
+   "step": "malignant mage {\"on\":true}",
+   "uk": [
+    "mage опиняється під Зловісним впливом"
+   ]
+  },
+  {
+   "changed": {
+    "brute": {
+     "battleData.activeEffects": [
+      {
+       "abilityKey": "wfrp:cond:ablaze",
+       "appliedAt": {
+        "round": 1,
+        "timestamp": "<time>"
+       },
+       "description": {
+        "message": "battleWfrp.conditions.ablaze.description"
+       },
+       "duration": 99,
+       "effects": [
+        {
+         "type": "wfrp:ablaze",
+         "value": 1
+        }
+       ],
+       "icon": "ui:ablaze",
+       "id": "wfrp:cond:ablaze@1#0",
+       "label": {
+        "message": "battleWfrp.conditions.ablaze.label"
+       },
+       "name": "wfrp:cond:ablaze",
+       "permanent": true,
+       "type": "condition"
+      }
+     ],
+     "battleData.system": {
+      "data": {
+       "fireWounds": 5
+      },
+      "key": "wfrp"
+     },
+     "combatStats.currentHp": 14
+    },
+    "mage": {
+     "actionFlags.hasUsedAction": true,
+     "battleData.system.data.lastCast": {
+      "at": {
+       "x": 1,
+       "y": 0
+      },
+      "sl": 4,
+      "spell": "Ember Dart",
+      "targets": [
+       {
+        "x": 1,
+        "y": 0
+       }
+      ]
+     },
+     "battleData.system.data.lastHand": "cast"
+    }
+   },
+   "en": [
+    "mage casts Ember Dart (damage: 5) | mage casts Ember Dart: 38 / 75, SL 4 (CN 4) — success |  | Scarred Brute #1: Ablaze (Ablaze)"
+   ],
+   "step": "cast mage {\"spellId\":\"Ember Dart\",\"targetIds\":[\"brute\"],\"castRoll\":38}",
+   "uk": [
+    "mage застосовує Ember Dart (шкода: 5) | mage читає «Ember Dart»: 38 / 75, РУ 4 (СН 4) — успіх |  | Scarred Brute #1: Горіння (Горіння)"
+   ]
+  },
+  {
+   "changed": {
+    "brute": {},
+    "mage": {
+     "battleData.system.data.malignant": null
+    }
+   },
+   "en": [
+    "The Malignant Influence over mage lifts"
+   ],
+   "step": "malignant mage {\"on\":false}",
+   "uk": [
+    "Зловісний вплив над mage зникає"
+   ]
+  }
+ ]
+}
