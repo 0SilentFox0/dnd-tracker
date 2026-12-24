@@ -1,4 +1,4 @@
-import { LEDGER_MAX } from '../characteristics/keys';
+import { LEDGER_MAX } from '@/systems/wfrp/rules/public';
 
 import { isRecord } from '@/lib/utils/common/is-record';
 

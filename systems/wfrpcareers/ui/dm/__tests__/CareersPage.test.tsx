@@ -6,7 +6,7 @@ import '@/components/ui/__tests__/match-media';
 import { ContentAccessProvider } from '@/lib/hooks/common';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
-import { CareersPage } from '@/systems/wfrp/ui/dm/CareersPage';
+import { CareersPage } from '@/systems/wfrpcareers/ui/dm/CareersPage';
 
 enableRealIntl();
 
@@ -26,7 +26,7 @@ const tier = (name: string) => ({
     trappings: [],
 });
 
-vi.mock('@/systems/wfrp/hooks/careers/useCareers', () => ({
+vi.mock('@/systems/wfrpcareers/hooks/useCareers', () => ({
     useCareers: () => ({
         isLoading: false,
         data: [
@@ -49,7 +49,7 @@ vi.mock('next/navigation', () => ({
     usePathname: () => '/campaigns/c/dm/system/careers',
     useSearchParams: () => new URLSearchParams(mocks.search),
 }));
-vi.mock('@/systems/wfrp/ui/careers/CareerEditPage', () => ({
+vi.mock('@/systems/wfrpcareers/ui/careers/CareerEditPage', () => ({
     CareerEditPage: ({ career }: { career?: { name: string } }) => (
         <p>{`editor:${career?.name ?? 'new'}`}</p>
     ),

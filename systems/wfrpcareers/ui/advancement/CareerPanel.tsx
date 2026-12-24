@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { skillLabel } from '../skill-label';
+import { skillLabel } from '@/systems/wfrp/ui/public';
 
 import { HudSection } from '@/components/hud/form';
 import { Button } from '@/components/ui/button';
@@ -11,16 +11,18 @@ import { SelectField } from '@/components/ui/select-field';
 import { useCampaignRules } from '@/lib/hooks/campaigns';
 import { useConfirm } from '@/lib/hooks/common';
 import { useFeats } from '@/lib/hooks/feats';
-import { useCareerOps } from '@/systems/wfrp/hooks/careers';
-import { useCareers } from '@/systems/wfrp/hooks/careers';
+import { useCareerOps } from '@/systems/wfrpcareers/hooks';
+import { useCareers } from '@/systems/wfrpcareers/hooks';
 import {
     CAREER_ADVANCE_XP,
     careerChangeCost,
-} from '@/systems/wfrp/rules/advancement';
-import type { CareerData } from '@/systems/wfrp/rules/careers/types';
-import type { Characteristics } from '@/systems/wfrp/rules/characteristics/keys';
-import { editionOf } from '@/systems/wfrp/rules/edition';
-import { parseSkillAdvanceKey } from '@/systems/wfrp/rules/skills/catalog';
+} from '@/systems/wfrpcareers/rules/advancement';
+import type { CareerData } from '@/systems/wfrpcareers/rules/types';
+import {
+    type Characteristics,
+    editionOf,
+    parseSkillAdvanceKey,
+} from '@/systems/wfrp/rules/public';
 
 interface Props {
     campaignId: string;

@@ -11,9 +11,9 @@ import { HudFormPage, HudSection } from '@/components/hud/form';
 import { Button } from '@/components/ui/button';
 import { useNotify } from '@/lib/hooks/common';
 import { errorMessage } from '@/lib/utils/common/error-message';
-import { useCareerForm, useDeleteCareer } from '@/systems/wfrp/hooks/careers';
-import type { CareerData } from '@/systems/wfrp/rules/careers/types';
-import { CareerPreviewCard } from '@/systems/wfrp/ui/careers/CareerPreviewCard';
+import { useCareerForm, useDeleteCareer } from '@/systems/wfrpcareers/hooks';
+import type { CareerData } from '@/systems/wfrpcareers/rules/types';
+import { CareerPreviewCard } from '@/systems/wfrpcareers/ui/careers/CareerPreviewCard';
 
 const FORM_ID = 'career-form';
 

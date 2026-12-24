@@ -10,11 +10,11 @@ import {
     deleteCareer,
     getCareers,
     updateCareer,
-} from '@/systems/wfrp/api/careers';
+} from '@/systems/wfrpcareers/api/careers';
 import type {
     CareerData,
     CareerFormData,
-} from '@/systems/wfrp/rules/careers/types';
+} from '@/systems/wfrpcareers/rules/types';
 
 const careerDependentKeys = (campaignId: string) => [
     careerKeys.list(campaignId),

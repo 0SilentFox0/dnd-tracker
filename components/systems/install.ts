@@ -118,6 +118,14 @@ export const LOADERS: Record<string, Loader> = {
                 (m) => m.WFRP_ABILITY_MODULE
             ),
     },
+    wfrpcareers: {
+        rules: () =>
+            import('@/systems/wfrpcareers').then((m) => m.WFRPCAREERS_MODULE),
+        ui: () =>
+            import('@/systems/wfrpcareers/ui').then(
+                (m) => m.WFRPCAREERS_MODULE_UI
+            ),
+    },
     wfrpcorruption: {
         rules: () =>
             import('@/systems/wfrpcorruption').then(

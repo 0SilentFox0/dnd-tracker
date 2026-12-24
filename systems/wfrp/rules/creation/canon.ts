@@ -1,5 +1,8 @@
-import { skillListed, trappingTickKey } from '../advancement/career';
-import type { CoinAmount } from '../careers/status';
+import {
+    skillListed,
+    trappingTickKey,
+} from '@/systems/wfrpcareers/rules/advancement/career';
+import type { CoinAmount } from '@/systems/wfrpcareers/rules/status';
 import {
     CHARACTERISTIC_KEYS,
     type CharacteristicKey,

@@ -8,7 +8,7 @@
  * out-of-career) entries, with a base that is not a multiple of step, or with negative available XP are
  * left unchanged and reported.
  */
-import type { Characteristics, LedgerEntry } from '../characteristics/keys';
+import type { Characteristics, LedgerEntry } from '@/systems/wfrp/rules/public';
 import { advancementFor } from './canon';
 import { advanceCost } from './cost';
 import type { AdvancementRules } from './rules';

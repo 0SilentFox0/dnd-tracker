@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { CareerPanel } from '../CareerPanel';
+import { CareerPanel } from '@/systems/wfrpcareers/ui/advancement/CareerPanel';
 
 import '@/lib/test/install-systems';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
@@ -38,7 +38,7 @@ vi.mock('@/lib/hooks/campaigns', () => ({
 vi.mock('@/lib/hooks/feats', () => ({
     useFeats: () => ({ data: [{ id: 'f1', name: 'Меткий' }] }),
 }));
-vi.mock('@/systems/wfrp/hooks/careers', async (orig) => ({
+vi.mock('@/systems/wfrpcareers/hooks', async (orig) => ({
     ...(await orig<object>()),
     useCareers: () => ({
         data: [

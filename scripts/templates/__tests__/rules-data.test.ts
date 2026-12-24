@@ -7,10 +7,8 @@ import { listPackKeys, readPack, TEMPLATES_DIR } from '../lib/pack';
 import { validatePack } from '../lib/validate';
 
 import { mergeRules, RulesetSchema } from '@/lib/utils/rules/schema';
-import {
-    WFRP_RULES,
-    WFRP_RULES_PRESET,
-} from '@/systems/wfrp/rules/rules-preset';
+import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
+import { WFRPCAREERS_RULES_PRESET } from '@/systems/wfrpcareers/rules/rules-preset';
 
 const rulesOf = (key: string) => readPack(key).rules;
 
@@ -44,7 +42,7 @@ const canonOver = <T extends { advancement: object }>(rules: T) => ({
     edition: { preset: 'canon5e' },
     advancement: {
         ...roundTrip(rules.advancement),
-        ...roundTrip(WFRP_RULES_PRESET.advancement),
+        ...roundTrip(WFRPCAREERS_RULES_PRESET.advancement),
     },
 });
 

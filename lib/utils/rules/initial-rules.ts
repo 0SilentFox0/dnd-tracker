@@ -19,12 +19,12 @@ const mergeSections = (
                 : value;
 };
 
-/** Raw rules JSON of a new campaign: base preset, then the key's preset, then `extra`; `modules` is always written explicitly (`[]` = the base with its builtin modules) */
+/** Raw rules JSON of a new campaign: presets of the base and its modules, then the key's preset, then `extra`; `modules` is always written explicitly (`[]` = the base with its builtin modules) */
 export function initialRules(
     system: SystemSelection,
     extra?: Record<string, unknown>
 ): Record<string, unknown> {
-    const { base } = composition(system);
+    const { base, modules } = composition(system);
 
     const meta = SYSTEM_META.find((m) =>
         (m.keys as readonly string[]).includes(system.key)
@@ -32,7 +32,7 @@ export function initialRules(
 
     const rules: Record<string, unknown> = {};
 
-    mergeSections(rules, RULES_PRESETS[base]);
+    for (const id of [base, ...modules]) mergeSections(rules, RULES_PRESETS[id]);
 
     if (meta && kindOf(meta) === 'preset')
         mergeSections(rules, RULES_PRESETS[meta.module]);

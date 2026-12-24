@@ -2,7 +2,7 @@ import type { Career } from '@prisma/client';
 
 import { careerTierSchema } from './schema';
 
-import type { CareerData } from '@/systems/wfrp/rules/careers/types';
+import type { CareerData } from '@/systems/wfrpcareers/rules/types';
 
 export function toCareerData(row: Career): CareerData {
     const tiers = Array.isArray(row.tiers)

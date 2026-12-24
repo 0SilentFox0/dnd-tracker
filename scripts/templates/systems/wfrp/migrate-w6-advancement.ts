@@ -8,7 +8,7 @@
  */
 import '@/lib/utils/rules/systems/registry';
 import { assertSeedTarget } from '@/scripts/shared/seed-target';
-import { migrateHero } from '@/systems/wfrp/rules/advancement/migrate-w6';
+import { migrateHero } from '@/systems/wfrpcareers/rules/advancement/migrate-w6';
 import { readCharacteristics } from '@/systems/wfrp/rules/characteristics/keys';
 import { editionOf } from '@/systems/wfrp/rules/edition';
 

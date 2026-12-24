@@ -15,7 +15,7 @@ import {
     createWfrpDraft,
     updateWfrpDraftIdentity,
 } from '@/systems/wfrp/api/draft';
-import { DEFAULT_ADVANCEMENT_RULES } from '@/systems/wfrp/rules/advancement/rules';
+import { DEFAULT_ADVANCEMENT_RULES } from '@/systems/wfrpcareers/rules/advancement/rules';
 import { WFRP_DRAFT_GOALS_MAX } from '@/systems/wfrp/rules/creation/story';
 
 const push = vi.hoisted(() => vi.fn());
@@ -37,7 +37,7 @@ vi.mock('@/lib/hooks/campaigns', () => ({
     }),
 }));
 
-vi.mock('@/systems/wfrp/hooks/careers', () => ({
+vi.mock('@/systems/wfrpcareers/hooks', () => ({
     useCareers: () => ({
         data: [
             { id: 'ca', name: 'A' },

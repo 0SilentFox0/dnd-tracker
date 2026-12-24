@@ -41,7 +41,7 @@ vi.mock('@/components/ui/select-field', () => ({
 
 const mutate = vi.hoisted(() => vi.fn());
 
-vi.mock('@/systems/wfrp/hooks/careers', () => ({
+vi.mock('@/systems/wfrpcareers/hooks', () => ({
     useCareers: () => ({
         data: [
             { id: 'ca', name: 'Soldier' },

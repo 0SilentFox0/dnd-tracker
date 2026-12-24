@@ -1,10 +1,16 @@
 import { describe, expect, it } from 'vitest';
 
-import { DEFAULT_CHARACTERISTICS } from '../../characteristics/keys';
-import { type CareerCtx, careerPrice } from '../career';
-import { DEFAULT_ADVANCEMENT_RULES as RULES } from '../defaults';
-import { planPurchase, type PurchaseInput } from '../plan';
-import { purchaseModsOf } from '../talent-mods';
+import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
+import {
+    type CareerCtx,
+    careerPrice,
+} from '@/systems/wfrpcareers/rules/advancement/career';
+import { DEFAULT_ADVANCEMENT_RULES as RULES } from '@/systems/wfrpcareers/rules/advancement/defaults';
+import {
+    planPurchase,
+    type PurchaseInput,
+} from '@/systems/wfrpcareers/rules/advancement/plan';
+import { purchaseModsOf } from '@/systems/wfrpcareers/rules/advancement/talent-mods';
 
 const feat = (...effects: object[]) => ({
     abilities: [{ id: 'a1', trigger: { event: 'passive' }, effects }],

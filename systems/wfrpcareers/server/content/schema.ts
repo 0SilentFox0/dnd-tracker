@@ -3,7 +3,7 @@ import { z } from 'zod';
 import {
     CHARACTERISTIC_KEYS,
     SKILL_ADVANCE_KEY_RE,
-} from '@/systems/wfrp/rules/characteristics/constants';
+} from '@/systems/wfrp/rules/public';
 
 const LIST_MAX = 40;
 

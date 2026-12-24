@@ -1,4 +1,3 @@
-import { CAREERS_UI } from './careers';
 import { CREATION_UI } from './creation';
 import { MAGIC_UI } from './magic';
 
@@ -7,7 +6,6 @@ import type { Addon } from '@/lib/utils/rules/systems/compose';
 
 /** Same order as `WFRP_GROUPS` */
 export const WFRP_UI_GROUPS: readonly Addon<SystemUi>[] = [
-    CAREERS_UI,
     CREATION_UI,
     MAGIC_UI,
 ];

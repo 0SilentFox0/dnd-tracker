@@ -3,8 +3,8 @@ import {
     gateOptions,
     requireCharacterAccess,
 } from '@/lib/server/systems/kit';
-import { advanceCharacter } from '@/systems/wfrp/server/advance-handler';
-import { advanceSchema } from '@/systems/wfrp/server/progression-schemas';
+import { advanceCharacter } from '@/systems/wfrpcareers/server/advance-handler';
+import { advanceSchema } from '@/systems/wfrpcareers/server/schemas';
 
 export const advanceOperation = defineCharacterOperation({
     name: 'advance',

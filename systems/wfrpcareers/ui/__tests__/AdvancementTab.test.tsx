@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { AdvancementTab } from '../AdvancementTab';
+import { AdvancementTab } from '@/systems/wfrpcareers/ui/AdvancementTab';
 
 import '@/lib/test/install-systems';
 import { sheetFixture } from '@/components/character-profile/__tests__/sheet-fixture';
@@ -26,11 +26,11 @@ const mocks = vi.hoisted(() => ({
 vi.mock('@/lib/hooks/characters', () => ({
     useCharacter: () => mocks.character,
 }));
-vi.mock('@/systems/wfrp/hooks/careers/useCareers', async (orig) => ({
+vi.mock('@/systems/wfrpcareers/hooks/useCareers', async (orig) => ({
     ...(await orig<object>()),
     useCareers: () => mocks.careers,
 }));
-vi.mock('@/systems/wfrp/hooks/careers', async (orig) => ({
+vi.mock('@/systems/wfrpcareers/hooks', async (orig) => ({
     ...(await orig<object>()),
     useCareerOps: () => ({
         setCareer: vi.fn(),

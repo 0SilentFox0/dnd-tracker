@@ -3,17 +3,17 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { skillName, specName } from '../skill-label';
+import { skillName, specName } from '@/systems/wfrp/ui/public';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SelectField } from '@/components/ui/select-field';
-import { SPEC_RE } from '@/systems/wfrp/rules/characteristics/constants';
 import {
     SKILL_CATALOG,
     skillAdvanceKey,
     skillDef,
-} from '@/systems/wfrp/rules/skills/catalog';
+    SPEC_RE,
+} from '@/systems/wfrp/rules/public';
 
 interface Props {
     cost: (advanceKey: string) => number | null;

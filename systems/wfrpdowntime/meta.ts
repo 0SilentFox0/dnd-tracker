@@ -4,7 +4,7 @@ export const WFRPDOWNTIME_META = {
     module: 'wfrpdowntime',
     kind: 'addon',
     keys: [],
-    requires: ['wfrp'],
+    requires: ['wfrp', 'wfrpcareers'],
     builtin: true,
     toggle: 'free',
     vocab: { characterLogTypes: [{ id: 'downtime' }] },

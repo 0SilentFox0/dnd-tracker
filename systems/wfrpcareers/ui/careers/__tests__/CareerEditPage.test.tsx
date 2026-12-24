@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import '@/components/ui/__tests__/match-media';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
-import { CareerEditPage } from '@/systems/wfrp/ui/careers/CareerEditPage';
+import { CareerEditPage } from '@/systems/wfrpcareers/ui/careers/CareerEditPage';
 
 enableRealIntl();
 
@@ -19,7 +19,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock('next/navigation', () => ({
     useRouter: () => ({ push: mocks.push }),
 }));
-vi.mock('@/systems/wfrp/hooks/careers', () => ({
+vi.mock('@/systems/wfrpcareers/hooks', () => ({
     useDeleteCareer: () => ({ mutateAsync: mocks.remove }),
     useCareerForm: () => ({
         form: {
@@ -30,7 +30,7 @@ vi.mock('@/systems/wfrp/hooks/careers', () => ({
         isPending: false,
     }),
 }));
-vi.mock('@/systems/wfrp/ui/careers/CareerForm', () => ({
+vi.mock('@/systems/wfrpcareers/ui/careers/CareerForm', () => ({
     CareerForm: () => <form id="career-form" />,
 }));
 vi.mock('@/lib/hooks/common', async (orig) => ({

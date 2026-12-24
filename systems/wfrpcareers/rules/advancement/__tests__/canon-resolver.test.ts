@@ -1,10 +1,18 @@
 import { describe, expect, it } from 'vitest';
 
-import { DEFAULT_CHARACTERISTICS } from '../../characteristics/keys';
-import { advancementFor, CANON_ADVANCE_MAX, CANON_TALENT_COST } from '../canon';
-import { advanceCost, advanceTarget, talentCost } from '../cost';
-import { DEFAULT_ADVANCEMENT_RULES } from '../defaults';
-import { planPurchase } from '../plan';
+import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
+import {
+    advancementFor,
+    CANON_ADVANCE_MAX,
+    CANON_TALENT_COST,
+} from '@/systems/wfrpcareers/rules/advancement/canon';
+import {
+    advanceCost,
+    advanceTarget,
+    talentCost,
+} from '@/systems/wfrpcareers/rules/advancement/cost';
+import { DEFAULT_ADVANCEMENT_RULES } from '@/systems/wfrpcareers/rules/advancement/defaults';
+import { planPurchase } from '@/systems/wfrpcareers/rules/advancement/plan';
 
 const CANON = { xpTables: 'canon5e' } as const;
 

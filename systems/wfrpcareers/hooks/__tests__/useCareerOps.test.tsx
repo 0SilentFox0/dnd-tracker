@@ -5,7 +5,7 @@ import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
-vi.mock('@/systems/wfrp/api/advancement', () => {
+vi.mock('@/systems/wfrpcareers/api/advancement', () => {
     const op = () => vi.fn(async () => ({ characteristics: {} }));
 
     return {
@@ -17,7 +17,7 @@ vi.mock('@/systems/wfrp/api/advancement', () => {
 });
 
 import { characterKeys } from '@/lib/hooks/characters/keys';
-import { useCareerOps } from '@/systems/wfrp/hooks/careers';
+import { useCareerOps } from '@/systems/wfrpcareers/hooks';
 
 describe('useCareerOps', () => {
     it.each([

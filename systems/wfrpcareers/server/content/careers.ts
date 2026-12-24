@@ -11,14 +11,14 @@ import {
     ReferenceKind,
 } from '@/lib/server/systems/kit';
 import { toInputJson } from '@/lib/utils/common/json';
-import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
-import type { CareerTierDef } from '@/systems/wfrp/rules/careers/types';
-import { careerNameTaken } from '@/systems/wfrp/server/careers/career-name';
-import { toCareerData } from '@/systems/wfrp/server/careers/row';
+import { WFRP_ERRORS } from '@/systems/wfrp/rules/public';
+import type { CareerTierDef } from '@/systems/wfrpcareers/rules/types';
+import { careerNameTaken } from '@/systems/wfrpcareers/server/content/career-name';
+import { toCareerData } from '@/systems/wfrpcareers/server/content/row';
 import {
     createCareerSchema,
     updateCareerSchema,
-} from '@/systems/wfrp/server/careers/schema';
+} from '@/systems/wfrpcareers/server/content/schema';
 
 const talentIds = (tiers?: CareerTierDef[]) =>
     tiers?.flatMap((t) => t.talents) ?? [];

@@ -8,6 +8,7 @@ import { MORALE_SECTIONS } from '@/systems/morale/rules/sections';
 import { OPPORTUNITY_SECTIONS } from '@/systems/opportunity/rules/sections';
 import { RETALIATION_SECTIONS } from '@/systems/retaliation/rules/sections';
 import { WFRP_SECTIONS } from '@/systems/wfrp/rules/sections';
+import { WFRPCAREERS_SECTIONS } from '@/systems/wfrpcareers/rules/sections';
 // </systems:generated>
 
 export const SECTION_CONTRIBUTIONS: Readonly<
@@ -22,5 +23,6 @@ export const SECTION_CONTRIBUTIONS: Readonly<
     opportunity: OPPORTUNITY_SECTIONS,
     retaliation: RETALIATION_SECTIONS,
     wfrp: WFRP_SECTIONS,
+    wfrpcareers: WFRPCAREERS_SECTIONS,
     // </systems:generated>
 };

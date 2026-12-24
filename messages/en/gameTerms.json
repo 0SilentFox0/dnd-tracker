@@ -508,6 +508,10 @@
       "name": "Opportunity attacks",
       "summary": "Leaving a melee reach provokes an attack of opportunity."
     },
+    "wfrpcareers": {
+      "name": "Careers and advancement",
+      "summary": "Careers with their levels, advances bought with XP, and the careers of the campaign."
+    },
     "wfrpcorruption": {
       "name": "Corruption",
       "summary": "Corruption points for dark temptations, and mutations of body and mind that change a hero's characteristics."

@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
-import { CareerPreviewCard } from '@/systems/wfrp/ui/careers/CareerPreviewCard';
+import { CareerPreviewCard } from '@/systems/wfrpcareers/ui/careers/CareerPreviewCard';
 
 enableRealIntl();
 

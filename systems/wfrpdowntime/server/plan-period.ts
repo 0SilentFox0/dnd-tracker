@@ -6,7 +6,11 @@ import type { CampaignAccessResult } from '@/lib/utils/api/api-auth';
 import { characterBaseHp } from '@/lib/utils/characters/hero-hp';
 import { applyStashAction } from '@/lib/utils/inventory/stash-actions';
 import { keepForeign, readCharacteristics } from '@/systems/wfrp/rules/public';
-import { loadTalentFeats, talentAbilitiesOf, toCareerData } from '@/systems/wfrp/server/public';
+import {
+    loadTalentFeats,
+    talentAbilitiesOf,
+} from '@/systems/wfrp/server/public';
+import { toCareerData } from '@/systems/wfrpcareers/server/content/row';
 import type { PeriodCareer } from '@/systems/wfrpdowntime/rules/career-duty';
 import type { PeriodHero } from '@/systems/wfrpdowntime/rules/plan-period';
 import { planPeriod } from '@/systems/wfrpdowntime/rules/plan-period';

@@ -11,7 +11,7 @@ import {
     safeParseRules,
 } from '@/lib/utils/rules/schema';
 import { defaultRulesFor } from '@/lib/utils/rules/section-registry';
-import { DEFAULT_ADVANCEMENT_RULES } from '@/systems/wfrp/rules/advancement/rules';
+import { DEFAULT_ADVANCEMENT_RULES } from '@/systems/wfrpcareers/rules/advancement/rules';
 
 const DEFAULT_RULES = defaultRulesFor({ key: 'homm' });
 

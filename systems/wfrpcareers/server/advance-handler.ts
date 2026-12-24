@@ -13,31 +13,31 @@ import {
     writeCharacterLog,
 } from '@/lib/server/systems/kit';
 import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
-import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
+import {
+    type Characteristics,
+    editionOf,
+    keepForeign,
+    type LedgerEntry,
+    readCharacteristics,
+    WFRP_ERRORS,
+    wfrpExt,
+} from '@/systems/wfrp/rules/public';
 import {
     advancementFor,
     availableXp,
     planPurchase,
     planUndo,
     purchaseModsOf,
-} from '@/systems/wfrp/rules/advancement';
-import type { PurchaseError } from '@/systems/wfrp/rules/advancement/plan';
-import { keepForeign } from '@/systems/wfrp/rules/characteristics/foreign';
-import type {
-    Characteristics,
-    LedgerEntry,
-} from '@/systems/wfrp/rules/characteristics/keys';
-import { readCharacteristics } from '@/systems/wfrp/rules/characteristics/keys';
-import { editionOf } from '@/systems/wfrp/rules/edition';
-import { wfrpExt } from '@/systems/wfrp/rules/extensions';
-import type { PurchasePatch } from '@/systems/wfrp/server/careers/purchase-kinds';
-import { toCareerData } from '@/systems/wfrp/server/careers/row';
-import { wfrpServerExt } from '@/systems/wfrp/server/extensions';
-import type { AdvanceInput } from '@/systems/wfrp/server/progression-schemas';
+} from '@/systems/wfrpcareers/rules/advancement';
+import type { PurchaseError } from '@/systems/wfrpcareers/rules/advancement/plan';
+import type { PurchasePatch } from '@/systems/wfrpcareers/server/purchase-kinds';
+import { toCareerData } from '@/systems/wfrpcareers/server/content/row';
 import {
     loadFeatsById,
+    wfrpServerExt,
     withStoredTalentStats,
-} from '@/systems/wfrp/server/talent-stats';
+} from '@/systems/wfrp/server/public';
+import type { AdvanceInput } from '@/systems/wfrpcareers/server/schemas';
 
 export type AdvanceResult = {
     characteristics: Characteristics;

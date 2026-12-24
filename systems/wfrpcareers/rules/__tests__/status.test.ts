@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { EARN_STATUS_DEFAULT, parseStatus, readStatus } from '../status';
+import {
+    EARN_STATUS_DEFAULT,
+    parseStatus,
+    readStatus,
+} from '@/systems/wfrpcareers/rules/status';
 
 describe('readStatus', () => {
     it('reads tier and level', () => {

@@ -3,7 +3,7 @@ import { z } from 'zod';
 import {
     FREE_POINT_MAX,
     FREE_POINT_MIN,
-} from '@/systems/wfrp/rules/advancement/rules';
+} from '@/systems/wfrpcareers/rules/advancement/rules';
 
 const CHARACTERISTIC_COUNT = 10;
 

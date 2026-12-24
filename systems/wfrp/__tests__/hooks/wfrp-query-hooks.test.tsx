@@ -13,7 +13,7 @@ import {
     useCreateCareer,
     useDeleteCareer,
     useUpdateCareer,
-} from '@/systems/wfrp/hooks/careers';
+} from '@/systems/wfrpcareers/hooks';
 import {
     useRaceProfiles,
     useSaveRaceProfile,
@@ -29,7 +29,7 @@ const api = vi.hoisted(() => ({
     saveRaceProfile: vi.fn(),
 }));
 
-vi.mock('@/systems/wfrp/api/careers', () => ({
+vi.mock('@/systems/wfrpcareers/api/careers', () => ({
     getCareers: api.getCareers,
     createCareer: api.createCareer,
     updateCareer: api.updateCareer,

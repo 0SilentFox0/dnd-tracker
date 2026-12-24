@@ -37,7 +37,7 @@ describe('content kind ownership', () => {
     });
 
     it('ownerOfContentKind finds the module', () => {
-        expect(ownerOfContentKind('careers')).toBe('wfrp');
+        expect(ownerOfContentKind('careers')).toBe('wfrpcareers');
         expect(ownerOfContentKind('main-skills')).toBe('skilltrees');
         expect(ownerOfContentKind('units')).toBeUndefined();
     });

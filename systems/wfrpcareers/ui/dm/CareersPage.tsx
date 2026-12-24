@@ -14,9 +14,9 @@ import { ContentCopyButton } from '@/components/content-copy/ContentCopyButton';
 import { Button } from '@/components/ui/button';
 import { groupDisplayName } from '@/lib/constants/ungrouped';
 import { useCanEditContent } from '@/lib/hooks/common';
-import { useCareersList } from '@/systems/wfrp/hooks/careers';
-import { CareerEditPage } from '@/systems/wfrp/ui/careers/CareerEditPage';
-import { CareerRow } from '@/systems/wfrp/ui/dm/CareerRow';
+import { useCareersList } from '@/systems/wfrpcareers/hooks';
+import { CareerEditPage } from '@/systems/wfrpcareers/ui/careers/CareerEditPage';
+import { CareerRow } from '@/systems/wfrpcareers/ui/dm/CareerRow';
 
 export function CareersPage({ campaignId }: { campaignId: string }) {
     const t = useTranslations('wfrpCareers');

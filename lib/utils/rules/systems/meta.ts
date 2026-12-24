@@ -16,6 +16,7 @@ import { OPPORTUNITY_META } from '@/systems/opportunity/meta';
 import { RETALIATION_META } from '@/systems/retaliation/meta';
 import { SKILLTREES_META } from '@/systems/skilltrees/meta';
 import { WFRP_META } from '@/systems/wfrp/meta';
+import { WFRPCAREERS_META } from '@/systems/wfrpcareers/meta';
 import { WFRPCORRUPTION_META } from '@/systems/wfrpcorruption/meta';
 import { WFRPDOWNTIME_META } from '@/systems/wfrpdowntime/meta';
 import { WFRPPSYCHOLOGY_META } from '@/systems/wfrppsychology/meta';
@@ -253,6 +254,7 @@ export const SYSTEM_META = [
     RETALIATION_META,
     SKILLTREES_META,
     WFRP_META,
+    WFRPCAREERS_META,
     WFRPCORRUPTION_META,
     WFRPDOWNTIME_META,
     WFRPPSYCHOLOGY_META,

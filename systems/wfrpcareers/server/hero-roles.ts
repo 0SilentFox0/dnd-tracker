@@ -1,6 +1,6 @@
 import { prisma } from '@/lib/server/systems/kit';
 import type { HeroRoleReader } from '@/lib/server/systems/types';
-import { readCharacteristics } from '@/systems/wfrp/rules/characteristics/keys';
+import { readCharacteristics } from '@/systems/wfrp/rules/public';
 
 export const wfrpHeroRoles: HeroRoleReader = async ({ campaignId, heroes }) => {
     const held = heroes.flatMap((hero) => {

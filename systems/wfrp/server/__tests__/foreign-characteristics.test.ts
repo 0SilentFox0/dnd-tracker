@@ -62,13 +62,13 @@ import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import {
     advanceCharacter,
     undoAdvance,
-} from '@/systems/wfrp/server/advance-handler';
+} from '@/systems/wfrpcareers/server/advance-handler';
 import {
     advanceCareer,
     revertCareer,
     setCareer,
     tickTrapping,
-} from '@/systems/wfrp/server/career-handler';
+} from '@/systems/wfrpcareers/server/career-handler';
 import { settlePending } from '@/systems/wfrp/server/pending-handler';
 import {
     grantCorruption,

@@ -1,4 +1,4 @@
-import type { CharacteristicReader } from '../characteristics/extension-types';
+import type { CharacteristicReader } from '@/systems/wfrp/rules/public';
 import { careerInput, type CareerState, readCareer } from './state';
 
 declare module '@/systems/wfrp/rules/characteristics/parts' {

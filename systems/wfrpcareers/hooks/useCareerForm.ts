@@ -8,7 +8,7 @@ import type {
     CareerData,
     CareerFormData,
     CareerTierDef,
-} from '@/systems/wfrp/rules/careers/types';
+} from '@/systems/wfrpcareers/rules/types';
 
 export const CAREER_TIERS = 4;
 

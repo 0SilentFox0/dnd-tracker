@@ -1,4 +1,4 @@
-import { line, type LogDescriber, num } from '../log/describe';
+import { line, type LogDescriber, num } from '@/systems/wfrp/rules/public';
 
 export const describeCareerLog: LogDescriber = (kind, d) => {
     switch (kind) {

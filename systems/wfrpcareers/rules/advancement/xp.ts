@@ -1,4 +1,4 @@
-import type { Characteristics } from '../characteristics/keys';
+import type { Characteristics } from '@/systems/wfrp/rules/public';
 
 export function availableXp(
     experience: number,

@@ -6,7 +6,7 @@ const findMany = vi.hoisted(() => vi.fn());
 
 vi.mock('@/lib/db', () => ({ prisma: { career: { findMany } } }));
 
-import { wfrpHeroRoles } from '@/systems/wfrp/server/hero-roles';
+import { wfrpHeroRoles } from '@/systems/wfrpcareers/server/hero-roles';
 
 const hero = (id: string, careerId?: string, tier = 1) => ({
     id,

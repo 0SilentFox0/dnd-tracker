@@ -3,7 +3,7 @@ import {
     parseStatus,
     type Status,
     STATUS_COIN,
-} from '../careers/status';
+} from '@/systems/wfrpcareers/rules/status';
 
 import { rollDice } from '@/lib/utils/common/dice';
 import type { Rng } from '@/lib/utils/common/rng';

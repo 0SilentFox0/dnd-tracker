@@ -75,8 +75,8 @@ import {
     readCharacteristics,
 } from '@/systems/wfrp/rules/characteristics/keys';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
-import { advanceOperation } from '@/systems/wfrp/server/operations/advance';
-import { advanceUndoOperation } from '@/systems/wfrp/server/operations/advance-undo';
+import { advanceOperation } from '@/systems/wfrpcareers/server/operations/advance';
+import { advanceUndoOperation } from '@/systems/wfrpcareers/server/operations/advance-undo';
 import type { DowntimePeriodResult } from '@/systems/wfrpdowntime/rules/api-types';
 import { downtimePeriodOperation } from '@/systems/wfrpdowntime/server/operations/period';
 import { downtimePeriodUndoOperation } from '@/systems/wfrpdowntime/server/operations/period-undo';

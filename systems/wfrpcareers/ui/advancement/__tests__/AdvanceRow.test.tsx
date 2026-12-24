@@ -2,7 +2,10 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { AdvanceRow, TILE_GRID } from '../AdvanceRow';
+import {
+    AdvanceRow,
+    TILE_GRID,
+} from '@/systems/wfrpcareers/ui/advancement/AdvanceRow';
 
 vi.mock('next-intl', () => ({
     useTranslations: () => (key: string, v?: { cost?: number }) =>

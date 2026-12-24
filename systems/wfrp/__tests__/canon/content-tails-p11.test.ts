@@ -4,7 +4,7 @@ import { describe, expect } from 'vitest';
 import { bookExample, CANON } from './book-example';
 
 import { equipmentIssues } from '@/scripts/templates/systems/wfrp/equipment';
-import { DEFAULT_ADVANCEMENT_RULES } from '@/systems/wfrp/rules/advancement/rules';
+import { DEFAULT_ADVANCEMENT_RULES } from '@/systems/wfrpcareers/rules/advancement/rules';
 import { extractWfrpAttacks } from '@/systems/wfrp/rules/combat/extract-attacks';
 import { type CreationCtx, planDraft } from '@/systems/wfrp/rules/creation';
 import { armourTestPenalties } from '@/systems/wfrp/rules/equipment/armour';

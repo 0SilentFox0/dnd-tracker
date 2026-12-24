@@ -10,16 +10,6 @@ const WFRP = 'systems/wfrp';
 
 /** Path patterns of what leaves for its own module; the rest of the folder is the base */
 const GROUPS: Record<string, readonly RegExp[]> = {
-    careers: [
-        /^rules\/(advancement|careers)\//,
-        /^rules\/import-/,
-        /^server\/careers\//,
-        /^server\/(advance-handler|career-handler|progression-schemas|hero-roles)\./,
-        /^server\/(operations\/(advance|career)|content\/careers)/,
-        /^hooks\/careers\//,
-        /^ui\/(Advancement|(advancement|careers|dm)\/|rules\/AdvancementSection)/,
-        /^api\/(careers|advancement)\./,
-    ],
     creation: [
         /^(rules|hooks|ui)\/creation\//,
         /^server\/(draft\/|race-profile)/,
@@ -43,10 +33,11 @@ const ASSEMBLY = [
     /^rules\/(sections|rules-preset)\.ts$/,
 ];
 
-const ALLOWED_BETWEEN = [
-    'creation -> careers',
-    'magic -> careers',
-];
+/** Modules already cut out that a group takes from; its future `requires` */
+const TAKES_FROM: Record<string, readonly string[]> = {
+    creation: ['wfrpcareers'],
+    magic: ['wfrpcareers'],
+};
 
 const groupOf = (file: string): string =>
     ASSEMBLY.some((re) => re.test(file))
@@ -91,6 +82,19 @@ const listed = (keep: (pair: string) => boolean) =>
         .map(({ from, to, pair }) => `${pair}: ${from} imports ${to}`)
         .sort();
 
+const fromModules = sources.flatMap((from) =>
+    importSpecs(
+        `${WFRP}/${from}`,
+        fs.readFileSync(path.join(ROOT, WFRP, from), 'utf8')
+    ).flatMap((spec) => {
+        const id = /^@\/systems\/(wfrp\w+)/.exec(spec)?.[1];
+
+        return id && !TAKES_FROM[groupOf(from)]?.includes(id)
+            ? [`${from} imports ${spec}`]
+            : [];
+    })
+);
+
 describe('boundaries of the groups that leave the wfrp base', () => {
     it.each(Object.keys(GROUPS))('%s has files in the folder', (id) => {
         expect(sources.some((f) => groupOf(f) === id)).toBe(true);
@@ -100,13 +104,16 @@ describe('boundaries of the groups that leave the wfrp base', () => {
         expect(listed((pair) => pair.startsWith('base -> '))).toEqual([]);
     });
 
-    it('a group takes from another one only along its `requires`', () => {
+    it('a group takes nothing from another one', () => {
         expect(
             listed(
                 (pair) =>
-                    !/^(base|assembly) -> | -> base$/.test(pair) &&
-                    !ALLOWED_BETWEEN.includes(pair)
+                    !/^(base|assembly) -> | -> base$/.test(pair)
             )
         ).toEqual([]);
+    });
+
+    it('a module that was cut out is read only by the groups that will require it', () => {
+        expect(fromModules).toEqual([]);
     });
 });

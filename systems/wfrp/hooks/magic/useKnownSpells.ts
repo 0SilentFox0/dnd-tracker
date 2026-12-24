@@ -3,7 +3,7 @@
 import { useCharacter, useUpdateCharacter } from '@/lib/hooks/characters';
 import { useFeats } from '@/lib/hooks/feats';
 import { useSpells } from '@/lib/hooks/spells';
-import { useAdvance } from '@/systems/wfrp/hooks/careers/useAdvance';
+import { useAdvance } from '@/systems/wfrpcareers/hooks/useAdvance';
 import { readCharacteristics } from '@/systems/wfrp/rules/characteristics/keys';
 import {
     allocatePicks,

@@ -1,4 +1,4 @@
-import type { CareerTierDef } from '@/systems/wfrp/rules/advancement/career';
+import type { CareerTierDef } from '@/systems/wfrpcareers/rules/advancement/career';
 
 export type { CareerTierDef };
 

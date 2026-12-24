@@ -1,6 +1,6 @@
-import { planCareerSet } from '../advancement/career';
-import type { AdvancementRules } from '../advancement/rules';
-import type { CoinAmount } from '../careers/status';
+import { planCareerSet } from '@/systems/wfrpcareers/rules/advancement/career';
+import type { AdvancementRules } from '@/systems/wfrpcareers/rules/advancement/rules';
+import type { CoinAmount } from '@/systems/wfrpcareers/rules/status';
 import {
     CHARACTERISTIC_KEYS,
     type Characteristics,
@@ -18,7 +18,7 @@ import type { StartingItem, StartingTrapping } from './trappings';
 import {
     FREE_POINT_MAX,
     FREE_POINT_MIN,
-} from '@/systems/wfrp/rules/advancement/rules';
+} from '@/systems/wfrpcareers/rules/advancement/rules';
 
 export type CreationPicks = {
     career: { mode: 'rolled' | 'choice' | 'free'; careerId: string };

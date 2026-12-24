@@ -4,7 +4,7 @@ import { parseProfile } from '../../species/schema';
 import type { CanonPicks } from '../canon';
 import { type CreationCtx, type CreationPicks, planDraft } from '../plan';
 
-import { DEFAULT_ADVANCEMENT_RULES } from '@/systems/wfrp/rules/advancement/rules';
+import { DEFAULT_ADVANCEMENT_RULES } from '@/systems/wfrpcareers/rules/advancement/rules';
 
 const profile = parseProfile({
     mods: { ws: 10 },

@@ -8,7 +8,7 @@ import { CatalogRow } from '@/components/common/catalog/CatalogRow';
 import { LevelTrack } from '@/components/common/catalog/LevelTrack';
 import { Button } from '@/components/ui/button';
 import { useCanEditContent } from '@/lib/hooks/common';
-import type { CareerData } from '@/systems/wfrp/rules/careers/types';
+import type { CareerData } from '@/systems/wfrpcareers/rules/types';
 
 export function CareerRow({
     career,

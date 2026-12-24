@@ -3,7 +3,7 @@ import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { ConfirmProvider } from '@/components/ui/confirm-dialog';
-import { useCareersList } from '@/systems/wfrp/hooks/careers/useCareersList';
+import { useCareersList } from '@/systems/wfrpcareers/hooks/useCareersList';
 
 const career = (id: string, name: string, cls: string | null) => ({
     id,
@@ -13,7 +13,7 @@ const career = (id: string, name: string, cls: string | null) => ({
     tiers: [{ name: `${name} I` }, { name: `${name} II` }],
 });
 
-vi.mock('@/systems/wfrp/hooks/careers/useCareers', () => ({
+vi.mock('@/systems/wfrpcareers/hooks/useCareers', () => ({
     useCareers: () => ({
         isLoading: false,
         data: [

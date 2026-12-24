@@ -5,7 +5,7 @@ import {
     LEDGER_MAX,
     type LedgerEntry,
     SKILL_ADVANCE_KEY_RE,
-} from '../characteristics/keys';
+} from '@/systems/wfrp/rules/public';
 import { isAdvancedSkill } from './canon';
 import { type CareerCtx, careerPrice, inCareer, tickKey } from './career';
 import { advanceCost, advanceTarget, talentCost } from './cost';

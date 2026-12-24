@@ -1,4 +1,4 @@
-import { parseSkillAdvanceKey, skillDef } from '../skills/catalog';
+import { parseSkillAdvanceKey, skillDef } from '@/systems/wfrp/rules/public';
 import type { AdvancementRules, AdvancementTrack } from './rules';
 
 /** Advancement XP Costs, p191: price of the Nth purchase (+5 each) */

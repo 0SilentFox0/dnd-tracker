@@ -11,7 +11,7 @@ import {
 } from '../quiz';
 
 import messages from '@/messages/uk/wfrpCreation.json';
-import { DEFAULT_ADVANCEMENT_RULES } from '@/systems/wfrp/rules/advancement/rules';
+import { DEFAULT_ADVANCEMENT_RULES } from '@/systems/wfrpcareers/rules/advancement/rules';
 
 const canon = { canon: true, needsPlayer: false, identityOnly: false };
 

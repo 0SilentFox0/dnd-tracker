@@ -19,7 +19,7 @@ import {
     createWfrpDraft,
     updateWfrpDraftIdentity,
 } from '@/systems/wfrp/api/draft';
-import { DEFAULT_ADVANCEMENT_RULES } from '@/systems/wfrp/rules/advancement/rules';
+import { DEFAULT_ADVANCEMENT_RULES } from '@/systems/wfrpcareers/rules/advancement/rules';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
@@ -64,7 +64,7 @@ vi.mock('@/lib/hooks/campaigns', () => ({
     }),
 }));
 
-vi.mock('@/systems/wfrp/hooks/careers', () => {
+vi.mock('@/systems/wfrpcareers/hooks', () => {
     const tier = {
         name: 'T',
         characteristics: ['ws', 'int', 'wp'],

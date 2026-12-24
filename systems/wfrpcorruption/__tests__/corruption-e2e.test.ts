@@ -66,7 +66,7 @@ import { preserveServerOwned } from '@/systems/wfrp/rules/characteristics/privac
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { PARTICIPANT_SLOT } from '@/systems/wfrp/rules/slots';
 import { SHEET_SLOT } from '@/systems/wfrp/rules/slots';
-import { advanceOperation } from '@/systems/wfrp/server/operations/advance';
+import { advanceOperation } from '@/systems/wfrpcareers/server/operations/advance';
 import type {
     CorruptionGrantResult,
     CorruptionUndoResult,

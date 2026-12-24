@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { parseRules } from '@/lib/utils/rules/schema';
-import { DEFAULT_ADVANCEMENT_RULES } from '@/systems/wfrp/rules/advancement/rules';
-import { AdvancementRulesSchema } from '@/systems/wfrp/rules/advancement/schema';
+import { DEFAULT_ADVANCEMENT_RULES } from '@/systems/wfrpcareers/rules/advancement/rules';
+import { AdvancementRulesSchema } from '@/systems/wfrpcareers/rules/advancement/schema';
 
 const { creation: _creation, ...withoutCreation } = DEFAULT_ADVANCEMENT_RULES;
 

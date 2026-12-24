@@ -4,14 +4,14 @@ import {
     type Characteristics,
     DEFAULT_CHARACTERISTICS,
     type LedgerEntry,
-} from '../../characteristics/keys';
+} from '@/systems/wfrp/rules/characteristics/keys';
 import {
     CANON_ADVANCE_MAX,
     CHARACTERISTIC_PURCHASE_COSTS,
     SKILL_PURCHASE_COSTS,
-} from '../canon';
-import { DEFAULT_ADVANCEMENT_RULES } from '../defaults';
-import { migrateHero } from '../migrate-w6';
+} from '@/systems/wfrpcareers/rules/advancement/canon';
+import { DEFAULT_ADVANCEMENT_RULES } from '@/systems/wfrpcareers/rules/advancement/defaults';
+import { migrateHero } from '@/systems/wfrpcareers/rules/advancement/migrate-w6';
 
 const RULES = {
     ...DEFAULT_ADVANCEMENT_RULES,

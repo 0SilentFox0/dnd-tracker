@@ -2,13 +2,13 @@
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { AdvanceLedger } from '../AdvanceLedger';
-import { AdvanceRow } from '../AdvanceRow';
-import { TalentRows } from '../TalentRows';
+import { AdvanceLedger } from '@/systems/wfrpcareers/ui/advancement/AdvanceLedger';
+import { AdvanceRow } from '@/systems/wfrpcareers/ui/advancement/AdvanceRow';
+import { TalentRows } from '@/systems/wfrpcareers/ui/advancement/TalentRows';
 
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
-import { DEFAULT_ADVANCEMENT_RULES } from '@/systems/wfrp/rules/advancement';
+import { DEFAULT_ADVANCEMENT_RULES } from '@/systems/wfrpcareers/rules/advancement';
 import type { LedgerEntry } from '@/systems/wfrp/rules/characteristics/keys';
 import type { FeatData } from '@/types/choices';
 

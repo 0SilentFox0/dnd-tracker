@@ -2,7 +2,10 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-import { bookExample, CANON } from './book-example';
+import {
+    bookExample,
+    CANON,
+} from '@/systems/wfrp/__tests__/canon/book-example';
 
 import {
     advanceCost,
@@ -14,13 +17,13 @@ import {
     planPurchase,
     planTrappingTick,
     talentCost,
-} from '@/systems/wfrp/rules/advancement';
-import { AdvancementRulesSchema } from '@/systems/wfrp/rules/advancement/schema';
+} from '@/systems/wfrpcareers/rules/advancement';
+import { AdvancementRulesSchema } from '@/systems/wfrpcareers/rules/advancement/schema';
+import { WFRPCAREERS_RULES_PRESET } from '@/systems/wfrpcareers/rules/rules-preset';
 import {
     DEFAULT_CHARACTERISTICS,
     readCharacteristics,
 } from '@/systems/wfrp/rules/characteristics/keys';
-import { WFRP_RULES_PRESET } from '@/systems/wfrp/rules/rules-preset';
 
 const PACKS = ['grim-d100', 'grim-d100-empty'] as const;
 
@@ -204,7 +207,7 @@ describe('canon: shipped tables match p191', () => {
     });
 
     it('the new-campaign preset carries the same tables', () => {
-        const { characteristic, skill } = WFRP_RULES_PRESET.advancement;
+        const { characteristic, skill } = WFRPCAREERS_RULES_PRESET.advancement;
 
         expect(characteristic.brackets.map((b) => b.cost)).toEqual(
             purchaseCosts('characteristic')

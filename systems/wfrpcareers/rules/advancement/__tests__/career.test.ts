@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
     type Characteristics,
     DEFAULT_CHARACTERISTICS,
-} from '../../characteristics/keys';
+} from '@/systems/wfrp/rules/characteristics/keys';
 import {
     type CareerCtx,
     careerPrice,
@@ -12,10 +12,13 @@ import {
     planCareerAdvance,
     planCareerSet,
     tickKey,
-} from '../career';
-import { DEFAULT_ADVANCEMENT_RULES as RULES } from '../defaults';
-import { planPurchase, type PurchaseInput } from '../plan';
-import { planUndo } from '../undo';
+} from '@/systems/wfrpcareers/rules/advancement/career';
+import { DEFAULT_ADVANCEMENT_RULES as RULES } from '@/systems/wfrpcareers/rules/advancement/defaults';
+import {
+    planPurchase,
+    type PurchaseInput,
+} from '@/systems/wfrpcareers/rules/advancement/plan';
+import { planUndo } from '@/systems/wfrpcareers/rules/advancement/undo';
 
 const tier = (over: Partial<CareerTierDef> = {}): CareerTierDef => ({
     name: 'T',

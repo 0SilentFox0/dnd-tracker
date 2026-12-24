@@ -25,7 +25,7 @@ vi.mock('@/lib/utils/characters/hero-hp', () => ({
 vi.mock('@/systems/wfrpdowntime/rules/plan-period', () => ({
     planPeriod: vi.fn(),
 }));
-vi.mock('@/systems/wfrp/server/careers/row', () => ({
+vi.mock('@/systems/wfrpcareers/server/content/row', () => ({
     toCareerData: (row: { tiers: unknown[] }) => ({ tiers: row.tiers }),
 }));
 

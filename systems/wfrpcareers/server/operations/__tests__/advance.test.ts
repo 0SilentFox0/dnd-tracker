@@ -47,8 +47,8 @@ fakeModule('@/lib/utils/api/api-auth', () => ({
     requireDM: h.access,
 }));
 
-import { advanceOperation } from '../advance';
-import { advanceUndoOperation } from '../advance-undo';
+import { advanceOperation } from '@/systems/wfrpcareers/server/operations/advance';
+import { advanceUndoOperation } from '@/systems/wfrpcareers/server/operations/advance-undo';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { ContentError } from '@/lib/server/content/errors';

@@ -5,7 +5,7 @@ export {
     type EditionProfile,
 } from '@/systems/wfrp/rules/edition/profiles';
 export { editionOf } from '@/systems/wfrp/rules/edition/read';
-export type { WfrpRulesRef } from '@/systems/wfrp/rules/extensions';
+export { wfrpExt, type WfrpRulesRef } from '@/systems/wfrp/rules/extensions';
 export { isInt, isStr } from '@/systems/wfrp/rules/guards';
 export {
     line,
@@ -22,7 +22,6 @@ export {
 export { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
 
 // Characteristics and skills
-export { type CareerState } from '@/systems/wfrp/rules/careers/state';
 export {
     bonus,
     skillTarget,
@@ -36,7 +35,7 @@ export type {
 } from '@/systems/wfrp/rules/characteristics/extension-types';
 export { foldCharacteristics } from '@/systems/wfrp/rules/characteristics/fold';
 export { keepForeign } from '@/systems/wfrp/rules/characteristics/foreign';
-export { CHARACTERISTIC_KEYS, type CharacteristicKey, type Characteristics, DEFAULT_CHARACTERISTICS, type LedgerEntry, readCharacteristics, SKILL_ADVANCE_KEY_RE, SPEC_RE } from '@/systems/wfrp/rules/characteristics/keys';
+export { CHARACTERISTIC_KEYS, type CharacteristicKey, type Characteristics, DEFAULT_CHARACTERISTICS, LEDGER_MAX, type LedgerEntry, readCharacteristics, SKILL_ADVANCE_KEY_RE, SPEC_RE } from '@/systems/wfrp/rules/characteristics/keys';
 export type { SheetWfrpBlock } from '@/systems/wfrp/rules/characteristics/sheet-block';
 export {
     parseSkillAdvanceKey,
@@ -45,15 +44,7 @@ export {
     skillDef,
 } from '@/systems/wfrp/rules/skills/catalog';
 
-// Careers, talents and the state a spell or a battle leaves pending
-export type { PurchaseDiscount } from '@/systems/wfrp/rules/advancement/extension-types';
-export {
-    type CoinAmount,
-    parseStatus,
-    type Status,
-    STATUS_COIN,
-    type StatusTier,
-} from '@/systems/wfrp/rules/careers/status';
+// Talents and the state a spell or a battle leaves pending
 export type {
     WfrpPending,
     WfrpPendingAilment,

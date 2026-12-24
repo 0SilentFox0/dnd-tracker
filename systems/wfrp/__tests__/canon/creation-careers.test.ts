@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { bookExample, CANON, LEGACY } from './book-example';
 
-import { DEFAULT_ADVANCEMENT_RULES } from '@/systems/wfrp/rules/advancement/defaults';
-import { planPurchase } from '@/systems/wfrp/rules/advancement/plan';
+import { DEFAULT_ADVANCEMENT_RULES } from '@/systems/wfrpcareers/rules/advancement/defaults';
+import { planPurchase } from '@/systems/wfrpcareers/rules/advancement/plan';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import {
     CAREER_ROLLS,

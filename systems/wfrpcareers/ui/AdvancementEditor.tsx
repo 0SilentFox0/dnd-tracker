@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 
-import { wfrpBinding } from './characteristics-binding';
+import { wfrpBinding } from '@/systems/wfrp/ui/public';
 import { TalentRankRow } from './TalentRankRow';
 
 import { HudSection } from '@/components/hud/form';
@@ -10,7 +10,7 @@ import type { AdvancementEditorProps } from '@/components/systems/types';
 import { Button } from '@/components/ui/button';
 import { SelectField } from '@/components/ui/select-field';
 import { useFeats } from '@/lib/hooks/feats';
-import { useCareers } from '@/systems/wfrp/hooks/careers';
+import { useCareers } from '@/systems/wfrpcareers/hooks';
 
 const TIERS = ['1', '2', '3', '4'];
 

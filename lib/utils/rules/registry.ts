@@ -31,8 +31,8 @@ export const MECHANIC_REGISTRY = {
     deathSaves: true,
     heroScaling: true,
     morale: true,
-    advancement: true,
     edition: true,
     tables: true,
+    advancement: true,
     // </systems:generated>
 } satisfies Record<MechanicKey, true>;

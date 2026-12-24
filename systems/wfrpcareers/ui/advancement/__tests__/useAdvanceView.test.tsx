@@ -2,7 +2,10 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { useAdvanceView, type ViewRow } from '../useAdvanceView';
+import {
+    useAdvanceView,
+    type ViewRow,
+} from '@/systems/wfrpcareers/ui/advancement/useAdvanceView';
 
 const row = (over: Partial<ViewRow> = {}): ViewRow => ({
     texts: ['Athletics'],

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
     createCareerSchema,
     updateCareerSchema,
-} from '@/systems/wfrp/server/careers/schema';
+} from '@/systems/wfrpcareers/server/content/schema';
 
 const tier = (over = {}) => ({
     name: 'T',

@@ -5,7 +5,7 @@ import {
     gateOptions,
     requireCharacterAccess,
 } from '@/lib/server/systems/kit';
-import { undoAdvance } from '@/systems/wfrp/server/advance-handler';
+import { undoAdvance } from '@/systems/wfrpcareers/server/advance-handler';
 
 export const advanceUndoOperation = defineCharacterOperation({
     name: 'advance-undo',

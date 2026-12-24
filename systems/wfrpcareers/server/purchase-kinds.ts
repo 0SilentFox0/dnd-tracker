@@ -1,6 +1,6 @@
-import type { PurchaseQuote } from '@/systems/wfrp/rules/advancement/extension-types';
-import type { Characteristics } from '@/systems/wfrp/rules/characteristics/keys';
-import type { Tx } from '@/systems/wfrp/server/locked-character';
+import type { PurchaseQuote } from '@/systems/wfrpcareers/rules/advancement/extension-types';
+import type { Characteristics } from '@/systems/wfrp/rules/public';
+import type { Tx } from '@/systems/wfrp/server/public';
 
 /** Character columns a purchase writes next to the ledger; they travel back in the response too */
 export interface PurchasePatch {

@@ -1,5 +1,8 @@
-import type { CareerSnapshot, CareerState } from '../careers/state';
-import type { Characteristics, LedgerEntry } from '../characteristics/keys';
+import type {
+    CareerSnapshot,
+    CareerState,
+} from '@/systems/wfrpcareers/rules/state';
+import type { Characteristics, LedgerEntry } from '@/systems/wfrp/rules/public';
 import type { AdvancementRules } from './rules';
 import { advanceModFor, type PurchaseMods } from './talent-mods';
 

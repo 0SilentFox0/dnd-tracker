@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { AdvancementEditor } from '../AdvancementEditor';
+import { AdvancementEditor } from '@/systems/wfrpcareers/ui/AdvancementEditor';
 
 import '@/lib/test/install-systems';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
@@ -33,7 +33,7 @@ vi.mock('@/components/ui/select-field', () => ({
         </select>
     ),
 }));
-vi.mock('@/systems/wfrp/hooks/careers', () => ({
+vi.mock('@/systems/wfrpcareers/hooks', () => ({
     useCareers: () => ({ data: [{ id: 'car', name: 'Soldier' }] }),
 }));
 vi.mock('@/lib/hooks/feats', () => ({

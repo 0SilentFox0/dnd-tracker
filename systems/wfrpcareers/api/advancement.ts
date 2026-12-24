@@ -1,8 +1,5 @@
-import type { PurchaseRequest } from '../rules/advancement/plan';
-import type {
-    Characteristics,
-    LedgerEntry,
-} from '../rules/characteristics/keys';
+import type { PurchaseRequest } from '@/systems/wfrpcareers/rules/advancement/plan';
+import type { Characteristics, LedgerEntry } from '@/systems/wfrp/rules/public';
 
 import { campaignDelete, campaignPost } from '@/lib/api/client';
 import { systemPath } from '@/lib/api/system';

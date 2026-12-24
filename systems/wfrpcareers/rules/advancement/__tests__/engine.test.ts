@@ -4,13 +4,16 @@ import {
     type Characteristics,
     DEFAULT_CHARACTERISTICS,
     readCharacteristics,
-} from '../../characteristics/keys';
-import { talentGroups } from '../../talents/groups';
-import { advanceCost } from '../cost';
-import { DEFAULT_ADVANCEMENT_RULES as RULES } from '../defaults';
-import { planPurchase, type PurchaseInput } from '../plan';
-import { planUndo } from '../undo';
-import { availableXp } from '../xp';
+} from '@/systems/wfrp/rules/characteristics/keys';
+import { talentGroups } from '@/systems/wfrp/rules/talents/groups';
+import { advanceCost } from '@/systems/wfrpcareers/rules/advancement/cost';
+import { DEFAULT_ADVANCEMENT_RULES as RULES } from '@/systems/wfrpcareers/rules/advancement/defaults';
+import {
+    planPurchase,
+    type PurchaseInput,
+} from '@/systems/wfrpcareers/rules/advancement/plan';
+import { planUndo } from '@/systems/wfrpcareers/rules/advancement/undo';
+import { availableXp } from '@/systems/wfrpcareers/rules/advancement/xp';
 
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { TRAINING_DISCOUNT } from '@/systems/wfrpdowntime/rules/training';

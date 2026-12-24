@@ -1,4 +1,4 @@
-import type { PurchaseDiscount } from '@/systems/wfrp/rules/public';
+import type { PurchaseDiscount } from '@/systems/wfrpcareers/rules/advancement/extension-types';
 
 /** A Training Endeavour makes one later advance cheaper; undoing the advance gives it back */
 export const TRAINING_DISCOUNT: PurchaseDiscount = {

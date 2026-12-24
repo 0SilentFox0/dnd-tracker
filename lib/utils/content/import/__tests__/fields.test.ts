@@ -16,7 +16,7 @@ import { createBackgroundSchema } from '@/systems/d20/rules/backgrounds/schema';
 import { createClassSchema } from '@/systems/d20/rules/classes/schema';
 import { createMainSkillSchema } from '@/systems/skilltrees/rules/schemas/main-skills';
 import { createSkillSchema } from '@/systems/skilltrees/rules/schemas/skills';
-import { createCareerSchema } from '@/systems/wfrp/server/careers/schema';
+import { createCareerSchema } from '@/systems/wfrpcareers/server/content/schema';
 import type { ImportKind } from '@/types/content-import';
 
 const CREATE: Record<ImportKind, ZodType> = {

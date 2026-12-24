@@ -2,7 +2,7 @@ import { vi } from 'vitest';
 
 import type { WfrpDraftFormState } from '../../types';
 
-import type { CareerData } from '@/systems/wfrp/rules/careers/types';
+import type { CareerData } from '@/systems/wfrpcareers/rules/types';
 import { CHARACTERISTIC_KEYS } from '@/systems/wfrp/rules/characteristics/constants';
 
 type FormOver = {

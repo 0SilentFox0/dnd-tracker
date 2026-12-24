@@ -4,50 +4,27 @@ import {
     withCharacterId,
 } from '@/lib/server/systems/kit';
 import type { SystemOperation, SystemServer } from '@/lib/server/systems/types';
-import type { Addon } from '@/lib/utils/rules/systems/compose';
-import {
-    WfrpAdvantageDrainSchema,
-    WfrpAilmentSchema,
-    WfrpApValueSchema,
-    WfrpCastModSchema,
-    WfrpCleanseSchema,
-    WfrpCorruptionSchema,
-    WfrpCritSchema,
-    WfrpDowntimeModSchema,
-    WfrpFortuneSchema,
-    WfrpIgnoreConditionModsSchema,
-    WfrpNoFortuneSchema,
-    WfrpOnCritTakenSchema,
-    WfrpRatingSchema,
-    WfrpRerollSchema,
-    WfrpSpellListSchema,
-    WfrpTestModSchema,
-    WfrpWeaponQualitySchema,
-} from '@/systems/wfrp/rules/ability-effects';
-import { QualityRefSchema } from '@/systems/wfrp/rules/equipment/stats';
-import {
-    MutationRowSchema,
-    RowSchema,
-} from '@/systems/wfrp/rules/tables/schema';
-import { WFRP_CONTENT_REFS } from '@/systems/wfrp/server/careers/content-refs';
-import { careerToImportRecord } from '@/systems/wfrp/server/careers/import-record';
-import { careerTierSchema } from '@/systems/wfrp/server/careers/schema';
-import { careersResource } from '@/systems/wfrp/server/content/careers';
-import { wfrpHeroRoles } from '@/systems/wfrp/server/hero-roles';
-import { advanceOperation } from '@/systems/wfrp/server/operations/advance';
-import { advanceUndoOperation } from '@/systems/wfrp/server/operations/advance-undo';
+import { defineAddon } from '@/lib/utils/rules/systems/compose';
+import { WFRP_SHARED_SCHEMAS } from '@/systems/wfrp/server/public';
+import { careersResource } from '@/systems/wfrpcareers/server/content/careers';
+import { careerToImportRecord } from '@/systems/wfrpcareers/server/content/import-record';
+import { WFRP_CONTENT_REFS } from '@/systems/wfrpcareers/server/content/refs';
+import { careerTierSchema } from '@/systems/wfrpcareers/server/content/schema';
+import { wfrpHeroRoles } from '@/systems/wfrpcareers/server/hero-roles';
+import { advanceOperation } from '@/systems/wfrpcareers/server/operations/advance';
+import { advanceUndoOperation } from '@/systems/wfrpcareers/server/operations/advance-undo';
 import {
     careerAdvanceOperation,
     careerRevertOperation,
     careerSetOperation,
     careerTrappingOperation,
-} from '@/systems/wfrp/server/operations/career';
+} from '@/systems/wfrpcareers/server/operations/career';
 import {
     advanceSchema,
     careerAdvanceSchema,
     careerSetSchema,
     careerTrappingSchema,
-} from '@/systems/wfrp/server/progression-schemas';
+} from '@/systems/wfrpcareers/server/schemas';
 
 const operations: Record<string, SystemOperation> = {
     advance: {
@@ -76,56 +53,30 @@ const operations: Record<string, SystemOperation> = {
     },
 };
 
-const routes: SystemServer['routes'] = {
-    character: {
-        advance: {
-            POST: { operation: 'advance' },
-            DELETE: { operation: 'advance.undo' },
+export const WFRPCAREERS_MODULE_SERVER = defineAddon<SystemServer>(() => ({
+    contentKinds: {
+        careers: {
+            resource: careersResource,
+            toImportRecord: careerToImportRecord,
+            sharedSchemas: [
+                [careerTierSchema, 'CareerTier'],
+                ...WFRP_SHARED_SCHEMAS,
+            ],
         },
-        career: { POST: { operation: 'career.set' } },
-        'career.advance': { POST: { operation: 'career.advance' } },
-        'career.revert': { POST: { operation: 'career.revert' } },
-        'career.trapping': { POST: { operation: 'career.trapping' } },
     },
-};
-
-const contentKinds: SystemServer['contentKinds'] = {
-    careers: {
-        resource: careersResource,
-        toImportRecord: careerToImportRecord,
-        sharedSchemas: [
-            [careerTierSchema, 'CareerTier'],
-            [RowSchema, 'WfrpTableRow'],
-            [MutationRowSchema, 'WfrpMutationRow'],
-            [WfrpApValueSchema, 'WfrpApValue'],
-            [WfrpRatingSchema, 'WfrpRating'],
-            [QualityRefSchema, 'WfrpQualityRef'],
-            [WfrpCleanseSchema, 'WfrpCleanse'],
-            [WfrpCritSchema, 'WfrpCrit'],
-            [WfrpCorruptionSchema, 'WfrpCorruption'],
-            [WfrpAilmentSchema, 'WfrpAilment'],
-            [WfrpOnCritTakenSchema, 'WfrpOnCritTaken'],
-            [WfrpNoFortuneSchema, 'WfrpNoFortune'],
-            [WfrpIgnoreConditionModsSchema, 'WfrpIgnoreConditionMods'],
-            [WfrpAdvantageDrainSchema, 'WfrpAdvantageDrain'],
-            [WfrpRerollSchema, 'WfrpReroll'],
-            [WfrpFortuneSchema, 'WfrpFortune'],
-            [WfrpTestModSchema, 'WfrpTestMod'],
-            [WfrpCastModSchema, 'WfrpCastMod'],
-            [WfrpWeaponQualitySchema, 'WfrpWeaponQuality'],
-            [WfrpSpellListSchema, 'WfrpSpellList'],
-            [WfrpDowntimeModSchema, 'WfrpDowntimeMod'],
-        ],
+    contentRefs: WFRP_CONTENT_REFS,
+    heroRoles: [wfrpHeroRoles],
+    operations,
+    routes: {
+        character: {
+            advance: {
+                POST: { operation: 'advance' },
+                DELETE: { operation: 'advance.undo' },
+            },
+            career: { POST: { operation: 'career.set' } },
+            'career.advance': { POST: { operation: 'career.advance' } },
+            'career.revert': { POST: { operation: 'career.revert' } },
+            'career.trapping': { POST: { operation: 'career.trapping' } },
+        },
     },
-};
-
-export const CAREERS_SERVER: Addon<SystemServer> = {
-    id: 'careers',
-    build: () => ({
-        contentKinds,
-        contentRefs: WFRP_CONTENT_REFS,
-        heroRoles: [wfrpHeroRoles],
-        operations,
-        routes,
-    }),
-};
+}));

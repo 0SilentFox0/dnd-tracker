@@ -34,10 +34,6 @@ export const WFRP_META = {
             { id: 'wfrpWp', timed: true, dynamic: true, numericOnly: true },
             { id: 'wfrpFel', timed: true, dynamic: true, numericOnly: true },
         ],
-        characterLogTypes: [
-            { id: 'career_set' },
-            { id: 'career_advance' },
-        ],
     },
     i18n: {
         server: ['wfrpErrors', 'wfrpTrappings'],
@@ -53,7 +49,6 @@ export const WFRP_META = {
             ],
             contentLibrary: [
                 'wfrpMagic',
-                'wfrpCareers',
                 'wfrpCreation',
                 'wfrpEquipmentEditor',
                 'wfrpTraits',
@@ -62,14 +57,9 @@ export const WFRP_META = {
             rules: ['wfrpTables'],
         },
         pages: {
-            character: ['wfrpCareers'],
             draft: ['wfrpCreation', 'wfrpStory'],
             dmSpells: ['wfrpMagicEditor'],
-            dmRules: [
-                'battleWfrp',
-                'wfrpCareers',
-                'wfrpMagic',
-            ],
+            dmRules: ['battleWfrp', 'wfrpMagic'],
         },
         budgetKb: {
             packs: {
@@ -114,24 +104,8 @@ export const WFRP_META = {
             audience: 'all',
         },
         {
-            id: '2026-11-20-wfrp-advancement',
-            date: '2026-11-20',
-            audience: 'all',
-        },
-        {
             id: '2026-11-20-wfrp-fate-fortune',
             date: '2026-11-20',
-            audience: 'all',
-        },
-        {
-            id: '2026-11-06-wfrp-careers',
-            date: '2026-11-06',
-            audience: 'dm',
-            href: '/help/dm-rule-systems',
-        },
-        {
-            id: '2026-11-05-wfrp-advancement',
-            date: '2026-11-05',
             audience: 'all',
         },
         {
@@ -145,17 +119,6 @@ export const WFRP_META = {
             date: '2026-11-04',
             audience: 'dm',
             href: '/help/dm-rule-systems',
-        },
-    ],
-    dmSections: ['careers'],
-    contentKinds: ['careers'],
-    contentTables: [
-        {
-            key: 'careers',
-            model: 'Career',
-            delegate: 'career',
-            kind: 'careers',
-            order: 4,
         },
     ],
     emptyCharacteristicsHashes: ['b4fa5afbf9ba101ee9ddc0c6cee20709f1e8785a'],

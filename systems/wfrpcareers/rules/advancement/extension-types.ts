@@ -1,4 +1,4 @@
-import type { Characteristics, LedgerEntry } from '../characteristics/keys';
+import type { Characteristics, LedgerEntry } from '@/systems/wfrp/rules/public';
 import type { PurchaseError, PurchaseRequest } from './plan';
 
 export type PurchaseQuote =

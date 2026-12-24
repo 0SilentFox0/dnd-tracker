@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { RulesetSchema } from '@/lib/utils/rules/schema';
-import type { CareerSnapshot } from '@/systems/wfrp/rules/careers/state';
+import type { CareerSnapshot } from '@/systems/wfrpcareers/rules/state';
 import {
     type Characteristics,
     DEFAULT_CHARACTERISTICS,

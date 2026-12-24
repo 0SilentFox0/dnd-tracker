@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { AdvancementSection } from '../AdvancementSection';
+import { AdvancementSection } from '@/systems/wfrpcareers/ui/rules/AdvancementSection';
 
 import '@/components/ui/__tests__/match-media';
 import { defaultRulesFor } from '@/lib/utils/rules/section-registry';

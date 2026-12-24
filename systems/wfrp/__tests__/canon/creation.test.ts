@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { bookExample, CANON, LEGACY } from './book-example';
 
-import { DEFAULT_ADVANCEMENT_RULES } from '@/systems/wfrp/rules/advancement/rules';
+import { DEFAULT_ADVANCEMENT_RULES } from '@/systems/wfrpcareers/rules/advancement/rules';
 import {
     beginningTrappings,
     BONUS_TRAPPINGS,

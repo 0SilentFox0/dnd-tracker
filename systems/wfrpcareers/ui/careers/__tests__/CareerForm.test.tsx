@@ -3,13 +3,13 @@ import { useState } from 'react';
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { CareerForm } from '../CareerForm';
+import { CareerForm } from '@/systems/wfrpcareers/ui/careers/CareerForm';
 
 import '@/components/ui/__tests__/match-media';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
-import type { useCareerForm } from '@/systems/wfrp/hooks/careers';
-import type { CareerFormData } from '@/systems/wfrp/rules/careers/types';
+import type { useCareerForm } from '@/systems/wfrpcareers/hooks';
+import type { CareerFormData } from '@/systems/wfrpcareers/rules/types';
 
 enableRealIntl();
 

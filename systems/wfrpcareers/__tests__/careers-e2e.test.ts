@@ -40,13 +40,13 @@ import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rule
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
-import { careersResource } from '@/systems/wfrp/server/content/careers';
-import { advanceOperation } from '@/systems/wfrp/server/operations/advance';
-import { advanceUndoOperation } from '@/systems/wfrp/server/operations/advance-undo';
+import { careersResource } from '@/systems/wfrpcareers/server/content/careers';
+import { advanceOperation } from '@/systems/wfrpcareers/server/operations/advance';
+import { advanceUndoOperation } from '@/systems/wfrpcareers/server/operations/advance-undo';
 import {
     careerAdvanceOperation,
     careerSetOperation,
-} from '@/systems/wfrp/server/operations/career';
+} from '@/systems/wfrpcareers/server/operations/career';
 
 type Chars = typeof DEFAULT_CHARACTERISTICS;
 

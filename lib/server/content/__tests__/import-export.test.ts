@@ -18,7 +18,7 @@ import {
     parseTable,
     transformRow,
 } from '@/lib/utils/content/import';
-import { careerToImportRecord } from '@/systems/wfrp/server/careers/import-record';
+import { careerToImportRecord } from '@/systems/wfrpcareers/server/content/import-record';
 import type { IdName } from '@/types/common';
 import type { ImportKind } from '@/types/content-import';
 

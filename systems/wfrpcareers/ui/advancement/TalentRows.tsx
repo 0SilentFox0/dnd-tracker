@@ -5,11 +5,11 @@ import { useTranslations } from 'next-intl';
 import { AdvanceRow, TILE_GRID_TALENTS } from './AdvanceRow';
 import type { AdvanceView } from './useAdvanceView';
 
-import type { AdvancePrice } from '@/systems/wfrp/hooks/careers';
+import type { AdvancePrice } from '@/systems/wfrpcareers/hooks';
 import {
     type AdvancementRules,
     talentCost,
-} from '@/systems/wfrp/rules/advancement';
+} from '@/systems/wfrpcareers/rules/advancement';
 import type { FeatData } from '@/types/choices';
 
 interface Props {

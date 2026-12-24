@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { X } from 'lucide-react';
 
-import { skillLabel } from '../skill-label';
+import { skillLabel } from '@/systems/wfrp/ui/public';
 import { CareerSkillPicker } from './CareerSkillPicker';
 
 import { HudSection } from '@/components/hud/form';
@@ -12,12 +12,12 @@ import { CommaListInput } from '@/components/ui/comma-list-input';
 import { Input } from '@/components/ui/input';
 import { FormField } from '@/components/ui/labeled-input';
 import { SelectField } from '@/components/ui/select-field';
-import type { CareerTierDef } from '@/systems/wfrp/rules/careers/types';
+import type { CareerTierDef } from '@/systems/wfrpcareers/rules/types';
 import {
     CHARACTERISTIC_KEYS,
     type CharacteristicKey,
-} from '@/systems/wfrp/rules/characteristics/constants';
-import { parseSkillAdvanceKey } from '@/systems/wfrp/rules/skills/catalog';
+    parseSkillAdvanceKey,
+} from '@/systems/wfrp/rules/public';
 import type { FeatData } from '@/types/choices';
 
 interface Props {

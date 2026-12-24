@@ -5,7 +5,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
-vi.mock('@/systems/wfrp/api/advancement', () => ({
+vi.mock('@/systems/wfrpcareers/api/advancement', () => ({
     advanceCharacter: vi.fn(),
     undoCharacterAdvance: vi.fn(),
 }));
@@ -14,8 +14,8 @@ import { characterKeys } from '@/lib/hooks/characters/keys';
 import {
     advanceCharacter,
     undoCharacterAdvance,
-} from '@/systems/wfrp/api/advancement';
-import { useAdvance } from '@/systems/wfrp/hooks/careers';
+} from '@/systems/wfrpcareers/api/advancement';
+import { useAdvance } from '@/systems/wfrpcareers/hooks';
 import type { Character } from '@/types/characters';
 
 const result = {

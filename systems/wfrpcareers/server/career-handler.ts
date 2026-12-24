@@ -9,7 +9,13 @@ import {
     writeCharacterLog,
 } from '@/lib/server/systems/kit';
 import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
-import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
+import {
+    type Characteristics,
+    editionOf,
+    keepForeign,
+    readCharacteristics,
+    WFRP_ERRORS,
+} from '@/systems/wfrp/rules/public';
 import {
     availableXp,
     CAREER_ADVANCE_XP,
@@ -18,18 +24,14 @@ import {
     planCareerRevert,
     planCareerSet,
     planTrappingTick,
-} from '@/systems/wfrp/rules/advancement';
-import { keepForeign } from '@/systems/wfrp/rules/characteristics/foreign';
-import type { Characteristics } from '@/systems/wfrp/rules/characteristics/keys';
-import { readCharacteristics } from '@/systems/wfrp/rules/characteristics/keys';
-import { editionOf } from '@/systems/wfrp/rules/edition';
-import { toCareerData } from '@/systems/wfrp/server/careers/row';
+} from '@/systems/wfrpcareers/rules/advancement';
+import { toCareerData } from '@/systems/wfrpcareers/server/content/row';
 import type {
     CareerAdvanceInput,
     CareerSetInput,
     CareerTrappingInput,
-} from '@/systems/wfrp/server/progression-schemas';
-import { parseSpeciesProfile } from '@/systems/wfrp/server/species-profile';
+} from '@/systems/wfrpcareers/server/schemas';
+import { parseSpeciesProfile } from '@/systems/wfrp/server/public';
 
 export type CareerResult = { characteristics: Characteristics };
 

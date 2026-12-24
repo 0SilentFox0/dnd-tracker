@@ -2,7 +2,7 @@ import {
     CHARACTERISTIC_KEYS,
     type Characteristics,
     type LedgerEntry,
-} from '../characteristics/keys';
+} from '@/systems/wfrp/rules/public';
 import type { PurchaseDiscount } from './extension-types';
 
 export type UndoResult =

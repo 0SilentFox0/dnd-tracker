@@ -14,10 +14,12 @@ import {
     purchaseExcluded,
     purchaseModsOf,
     talentFlagsOf,
-} from '@/systems/wfrp/rules/advancement';
-import { foldCharacteristics } from '@/systems/wfrp/rules/characteristics/fold';
-import { readCharacteristics } from '@/systems/wfrp/rules/characteristics/keys';
-import { editionOf } from '@/systems/wfrp/rules/edition';
+} from '@/systems/wfrpcareers/rules/advancement';
+import {
+    editionOf,
+    foldCharacteristics,
+    readCharacteristics,
+} from '@/systems/wfrp/rules/public';
 
 type Kind = 'characteristic' | 'skill' | 'talent';
 

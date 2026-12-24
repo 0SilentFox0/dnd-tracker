@@ -28,7 +28,7 @@ vi.mock('@/lib/server/campaigns/version', () => ({
     bumpContentVersion: vi.fn(),
 }));
 
-import { WFRP_CONTENT_REFS } from '@/systems/wfrp/server/careers/content-refs';
+import { WFRP_CONTENT_REFS } from '@/systems/wfrpcareers/server/content/refs';
 import {
     listRaceProfiles,
     saveRaceProfile,

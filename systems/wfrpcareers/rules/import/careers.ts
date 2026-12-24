@@ -10,7 +10,7 @@ import {
     nameField,
     textField,
 } from '@/lib/utils/battle/kit';
-import { CHARACTERISTIC_KEYS } from '@/systems/wfrp/rules/characteristics/constants';
+import { CHARACTERISTIC_KEYS } from '@/systems/wfrp/rules/public';
 import type { ImportRecord } from '@/types/content-import';
 
 const tiers = Array.from({ length: CAREER_TIER_COUNT }, (_, i) => i + 1);

@@ -1,5 +1,6 @@
 import { currentHp } from '@/lib/utils/characters/resources/hp';
-import { type CoinAmount, editionOf, foldCharacteristics } from '@/systems/wfrp/rules/public';
+import { editionOf, foldCharacteristics } from '@/systems/wfrp/rules/public';
+import { type CoinAmount } from '@/systems/wfrpcareers/rules/status';
 import {
     effectiveStatus,
     statusText,

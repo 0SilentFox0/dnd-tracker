@@ -10,7 +10,7 @@ import { useWfrpDraftForm } from '../useWfrpDraftForm';
 import '@/lib/test/install-systems';
 import { mulberry32 } from '@/lib/utils/common/rng';
 import { createWfrpDraft } from '@/systems/wfrp/api/draft';
-import { DEFAULT_ADVANCEMENT_RULES } from '@/systems/wfrp/rules/advancement/rules';
+import { DEFAULT_ADVANCEMENT_RULES } from '@/systems/wfrpcareers/rules/advancement/rules';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
@@ -38,7 +38,7 @@ const tier = {
     trappings: ['Rope'],
 };
 
-vi.mock('@/systems/wfrp/hooks/careers', () => ({
+vi.mock('@/systems/wfrpcareers/hooks', () => ({
     useCareers: () => ({
         data: [{ id: 'ca', name: 'A', tiers: [tier, tier, tier, tier] }],
     }),

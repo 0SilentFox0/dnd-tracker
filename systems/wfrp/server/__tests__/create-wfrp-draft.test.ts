@@ -46,7 +46,7 @@ vi.mock('@/systems/wfrp/rules/species/schema', () => ({ parseProfile: vi.fn() })
 vi.mock('@/systems/wfrp/server/talent-stats', () => ({
     withStoredTalentStats: async (_db: unknown, _campaignId: string, c: unknown) => c,
 }));
-vi.mock('@/systems/wfrp/server/careers/row', () => ({
+vi.mock('@/systems/wfrpcareers/server/content/row', () => ({
     toCareerData: vi.fn((c: { tiers: unknown[] }) => c),
 }));
 

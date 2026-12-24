@@ -12,8 +12,8 @@ import {
     useSearch,
 } from '@/lib/hooks/common';
 import { errorMessage } from '@/lib/utils/common/error-message';
-import { careerCatalogStats } from '@/systems/wfrp/rules/careers/catalog-stats';
-import type { CareerData } from '@/systems/wfrp/rules/careers/types';
+import { careerCatalogStats } from '@/systems/wfrpcareers/rules/catalog-stats';
+import type { CareerData } from '@/systems/wfrpcareers/rules/types';
 
 const searchFields = (c: CareerData) => [
     c.name,

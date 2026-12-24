@@ -2,7 +2,7 @@ import { createCampaignCrudApi } from '@/lib/api/client';
 import type {
     CareerData,
     CareerFormData,
-} from '@/systems/wfrp/rules/careers/types';
+} from '@/systems/wfrpcareers/rules/types';
 
 const careersApi = createCampaignCrudApi<
     CareerData,

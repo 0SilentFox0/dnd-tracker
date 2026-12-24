@@ -11,8 +11,11 @@ import {
     availableXp,
     planCareerAdvance,
     planCareerSet,
-} from '@/systems/wfrp/rules/advancement';
-import { advanceCareer, setCareer } from '@/systems/wfrp/server/career-handler';
+} from '@/systems/wfrpcareers/rules/advancement';
+import {
+    advanceCareer,
+    setCareer,
+} from '@/systems/wfrpcareers/server/career-handler';
 
 vi.mock('@/lib/db', () => ({
     prisma: {
@@ -28,7 +31,7 @@ vi.mock('@/lib/utils/rules/systems/lookup', async (orig) => ({
     ...(await orig<object>()),
     ruleSystemOf: vi.fn(),
 }));
-vi.mock('@/systems/wfrp/rules/advancement', async (orig) => ({
+vi.mock('@/systems/wfrpcareers/rules/advancement', async (orig) => ({
     ...(await orig<object>()),
     planCareerSet: vi.fn(),
     planCareerAdvance: vi.fn(),

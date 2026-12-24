@@ -28,7 +28,7 @@ import {
     nameKey,
 } from '@/lib/utils/content/import';
 import { mergeRules } from '@/lib/utils/rules/schema';
-import { parseStatus } from '@/systems/wfrp/rules/careers/status';
+import { parseStatus } from '@/systems/wfrpcareers/rules/status';
 import { CHARACTERISTIC_KEYS } from '@/systems/wfrp/rules/characteristics/constants';
 import { ARMOUR_KINDS, QUALITY_REGISTRY } from '@/systems/wfrp/rules/equipment';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';

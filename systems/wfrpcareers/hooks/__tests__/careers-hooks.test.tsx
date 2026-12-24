@@ -9,15 +9,15 @@ import {
     createCareer,
     getCareers,
     updateCareer,
-} from '@/systems/wfrp/api/careers';
+} from '@/systems/wfrpcareers/api/careers';
 import {
     careerKeys,
     useCareerForm,
     useCareers,
-} from '@/systems/wfrp/hooks/careers';
-import type { CareerData } from '@/systems/wfrp/rules/careers/types';
+} from '@/systems/wfrpcareers/hooks';
+import type { CareerData } from '@/systems/wfrpcareers/rules/types';
 
-vi.mock('@/systems/wfrp/api/careers', () => ({
+vi.mock('@/systems/wfrpcareers/api/careers', () => ({
     getCareers: vi.fn(),
     createCareer: vi.fn(),
     updateCareer: vi.fn(),

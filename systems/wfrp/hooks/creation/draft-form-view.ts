@@ -2,7 +2,7 @@ import type { WfrpDraftModel } from './useWfrpDraftModel';
 import type { useWfrpDraftPicks } from './useWfrpDraftPicks';
 import type { useWfrpSpecies } from './useWfrpSpecies';
 
-import { FREE_POINT_MAX } from '@/systems/wfrp/rules/advancement/rules';
+import { FREE_POINT_MAX } from '@/systems/wfrpcareers/rules/advancement/rules';
 import {
     CHARACTERISTIC_KEYS,
     type CharacteristicKey,

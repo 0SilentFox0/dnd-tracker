@@ -5,11 +5,11 @@ import type { ContentRefSource } from '@/lib/server/systems/types';
 import { collectKeysAndStrings } from '@/lib/server/templates/remap-ids';
 import type { SyncDb } from '@/lib/server/templates/sync/context';
 import { isRecord } from '@/lib/utils/common/is-record';
-import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
+import { WFRP_ERRORS } from '@/systems/wfrp/rules/public';
 import {
     parseSpeciesProfile,
     profileRefIds,
-} from '@/systems/wfrp/server/species-profile';
+} from '@/systems/wfrp/server/public';
 
 const speciesProfiles = async (db: SyncDb, campaignId: string) =>
     (

@@ -7,18 +7,19 @@ import { NewSkillPicker } from './NewSkillPicker';
 import type { AdvanceView } from './useAdvanceView';
 
 import { HudSection } from '@/components/hud/form';
-import { type AdvancePrice, useAdvance } from '@/systems/wfrp/hooks/careers';
+import { type AdvancePrice, useAdvance } from '@/systems/wfrpcareers/hooks';
 import {
     advanceCost,
     type advancementFor,
-} from '@/systems/wfrp/rules/advancement';
-import { value } from '@/systems/wfrp/rules/characteristics';
+} from '@/systems/wfrpcareers/rules/advancement';
 import {
     CHARACTERISTIC_KEYS,
     type Characteristics,
-} from '@/systems/wfrp/rules/characteristics/keys';
-import { skillAdvanceKey, skillDef } from '@/systems/wfrp/rules/skills/catalog';
-import { skillLabel } from '@/systems/wfrp/ui/skill-label';
+    skillAdvanceKey,
+    skillDef,
+    value,
+} from '@/systems/wfrp/rules/public';
+import { skillLabel } from '@/systems/wfrp/ui/public';
 
 export interface AdvanceSectionsCtx {
     /** As stored: what the prices count from */

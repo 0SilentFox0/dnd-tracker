@@ -1,4 +1,8 @@
-import type { CoinAmount, TestOutcome, WfrpConditionKey } from '@/systems/wfrp/rules/public';
+import type {
+    TestOutcome,
+    WfrpConditionKey,
+} from '@/systems/wfrp/rules/public';
+import type { CoinAmount } from '@/systems/wfrpcareers/rules/status';
 import type { LogLine } from '@/types/text';
 
 /** Mirror of `CareerSnapshot` */

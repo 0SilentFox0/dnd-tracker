@@ -3,7 +3,15 @@ import { type Ailment, type DowntimeState, type Endeavour, type PeriodSnapshot, 
 
 import { COINS } from '@/lib/constants/inventory';
 import { isRecord } from '@/lib/utils/common/is-record';
-import { AILMENTS_MAX, CHARACTERISTIC_KEYS, type CoinAmount, isInt, isStr, SKILL_ADVANCE_KEY_RE, SPEC_RE } from '@/systems/wfrp/rules/public';
+import {
+    AILMENTS_MAX,
+    CHARACTERISTIC_KEYS,
+    isInt,
+    isStr,
+    SKILL_ADVANCE_KEY_RE,
+    SPEC_RE,
+} from '@/systems/wfrp/rules/public';
+import { type CoinAmount } from '@/systems/wfrpcareers/rules/status';
 
 const AILMENT_KINDS: readonly unknown[] = ['festering', 'disease', 'injury'];
 

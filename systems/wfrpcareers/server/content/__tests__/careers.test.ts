@@ -31,7 +31,7 @@ vi.mock('@/lib/cache/reference-data', () => ({
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { ContentError } from '@/lib/server/content/errors';
 import type { Actor } from '@/lib/utils/api/actor';
-import { careersResource } from '@/systems/wfrp/server/content/careers';
+import { careersResource } from '@/systems/wfrpcareers/server/content/careers';
 
 const actor: Actor = {
     campaignId: 'c',

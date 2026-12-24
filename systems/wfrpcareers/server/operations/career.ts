@@ -10,12 +10,12 @@ import {
     revertCareer,
     setCareer,
     tickTrapping,
-} from '@/systems/wfrp/server/career-handler';
+} from '@/systems/wfrpcareers/server/career-handler';
 import {
     careerAdvanceSchema,
     careerSetSchema,
     careerTrappingSchema,
-} from '@/systems/wfrp/server/progression-schemas';
+} from '@/systems/wfrpcareers/server/schemas';
 
 export const careerSetOperation = defineCharacterOperation({
     name: 'career-set',

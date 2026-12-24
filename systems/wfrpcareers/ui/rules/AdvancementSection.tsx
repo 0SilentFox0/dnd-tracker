@@ -11,7 +11,7 @@ import type { RulesFormState } from '@/lib/hooks/campaigns';
 import type {
     AdvancementTrack,
     CreationRules,
-} from '@/systems/wfrp/rules/advancement/rules';
+} from '@/systems/wfrpcareers/rules/advancement/rules';
 
 type TrackKey = 'characteristic' | 'skill';
 

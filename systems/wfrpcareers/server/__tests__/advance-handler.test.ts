@@ -11,12 +11,12 @@ import {
     availableXp,
     planPurchase,
     planUndo,
-} from '@/systems/wfrp/rules/advancement';
+} from '@/systems/wfrpcareers/rules/advancement';
 import { quoteSpell } from '@/systems/wfrp/rules/magic/spell-purchase';
 import {
     advanceCharacter,
     undoAdvance,
-} from '@/systems/wfrp/server/advance-handler';
+} from '@/systems/wfrpcareers/server/advance-handler';
 
 vi.mock('@/lib/db', () => ({
     prisma: {
@@ -29,7 +29,7 @@ vi.mock('@/lib/db', () => ({
 }));
 vi.mock('@/lib/server/characters/lock', () => ({ lockCharacters: vi.fn() }));
 vi.mock('@/lib/server/characters/log', () => ({ writeCharacterLog: vi.fn() }));
-vi.mock('@/systems/wfrp/rules/advancement', async (orig) => ({
+vi.mock('@/systems/wfrpcareers/rules/advancement', async (orig) => ({
     ...(await orig<object>()),
     planPurchase: vi.fn(),
     planUndo: vi.fn(),
@@ -54,7 +54,7 @@ vi.mock('@/systems/wfrp/server/talent-stats', async (orig) => ({
         c: unknown
     ) => c,
 }));
-vi.mock('@/systems/wfrp/server/careers/row', async (orig) => ({
+vi.mock('@/systems/wfrpcareers/server/content/row', async (orig) => ({
     ...(await orig<object>()),
     toCareerData: (row: { tiers: unknown[] }) => ({ tiers: row.tiers }),
 }));

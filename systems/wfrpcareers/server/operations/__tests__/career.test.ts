@@ -37,7 +37,10 @@ fakeModule('@/lib/utils/api/api-auth', () => ({
     requireDM: h.access,
 }));
 
-import { careerAdvanceOperation, careerSetOperation } from '../career';
+import {
+    careerAdvanceOperation,
+    careerSetOperation,
+} from '@/systems/wfrpcareers/server/operations/career';
 
 import { ContentError } from '@/lib/server/content/errors';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';

@@ -4,8 +4,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
-import { CareerSkillPicker } from '@/systems/wfrp/ui/careers/CareerSkillPicker';
-import { CareerTierFields } from '@/systems/wfrp/ui/careers/CareerTierFields';
+import { CareerSkillPicker } from '@/systems/wfrpcareers/ui/careers/CareerSkillPicker';
+import { CareerTierFields } from '@/systems/wfrpcareers/ui/careers/CareerTierFields';
 
 enableRealIntl();
 

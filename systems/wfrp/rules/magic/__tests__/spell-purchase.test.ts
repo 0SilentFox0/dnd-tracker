@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { planPurchase, planUndo } from '../../advancement';
-import { DEFAULT_ADVANCEMENT_RULES } from '../../advancement/defaults';
+import {
+    planPurchase,
+    planUndo,
+} from '@/systems/wfrpcareers/rules/advancement';
+import { DEFAULT_ADVANCEMENT_RULES } from '@/systems/wfrpcareers/rules/advancement/defaults';
 import {
     boughtSpellsOf,
     quoteSpell,

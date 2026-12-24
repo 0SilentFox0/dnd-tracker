@@ -8,11 +8,11 @@ import { useCrudMutation } from '@/lib/hooks/common';
 import type {
     AdvanceBody,
     AdvanceResult,
-} from '@/systems/wfrp/api/advancement';
+} from '@/systems/wfrpcareers/api/advancement';
 import {
     advanceCharacter,
     undoCharacterAdvance,
-} from '@/systems/wfrp/api/advancement';
+} from '@/systems/wfrpcareers/api/advancement';
 import type { Character } from '@/types/characters';
 
 type AdvanceOp = { kind: 'buy'; request: AdvanceBody } | { kind: 'undo' };

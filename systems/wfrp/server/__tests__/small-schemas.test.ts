@@ -6,7 +6,7 @@ import {
     advanceSchema,
     careerAdvanceSchema,
     careerSetSchema,
-} from '@/systems/wfrp/server/progression-schemas';
+} from '@/systems/wfrpcareers/server/schemas';
 import {
     parseSpeciesProfile,
     profileRefIds,

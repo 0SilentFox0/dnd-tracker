@@ -8,9 +8,8 @@ import { WFRP_GROUPS } from '@/systems/wfrp/rules/groups';
 fakeModule('@/lib/db', () => ({ prisma: {} }));
 
 const EDGES: Record<string, Pick<SystemMeta, 'requires' | 'after'>> = {
-    careers: {},
-    creation: { requires: ['careers'] },
-    magic: { requires: ['careers'] },
+    creation: {},
+    magic: {},
 };
 
 const metas: SystemMeta[] = Object.entries(EDGES).map(([module, edges]) => ({

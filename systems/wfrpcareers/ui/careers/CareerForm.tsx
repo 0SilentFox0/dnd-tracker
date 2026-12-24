@@ -10,8 +10,8 @@ import { Input } from '@/components/ui/input';
 import { FormField } from '@/components/ui/labeled-input';
 import { useFeats } from '@/lib/hooks/feats';
 import { errorMessage } from '@/lib/utils/common/error-message';
-import type { useCareerForm } from '@/systems/wfrp/hooks/careers';
-import type { CareerTierDef } from '@/systems/wfrp/rules/careers/types';
+import type { useCareerForm } from '@/systems/wfrpcareers/hooks';
+import type { CareerTierDef } from '@/systems/wfrpcareers/rules/types';
 
 export interface CareerFormProps {
     formId: string;

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { careerCatalogStats } from '@/systems/wfrp/rules/careers/catalog-stats';
-import type { CareerData } from '@/systems/wfrp/rules/careers/types';
+import { careerCatalogStats } from '@/systems/wfrpcareers/rules/catalog-stats';
+import type { CareerData } from '@/systems/wfrpcareers/rules/types';
 
 const career = (cls: string | null, tiers: number) =>
     ({
