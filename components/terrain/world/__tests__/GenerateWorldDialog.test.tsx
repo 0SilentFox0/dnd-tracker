@@ -18,6 +18,7 @@ describe('GenerateWorldDialog', () => {
     const dialog = (extra: Partial<{ onAccept: () => void }> = {}) => ({
         open: true,
         onOpenChange: vi.fn(),
+        onStop: vi.fn(),
         onAccept: extra.onAccept ?? vi.fn(),
         generate,
         initialSeed: () => seeds.shift() ?? 99,
@@ -37,14 +38,15 @@ describe('GenerateWorldDialog', () => {
         await act(() => vi.runAllTimersAsync());
 
         expect(generate).toHaveBeenLastCalledWith(
-            expect.objectContaining({ seed: 11, size: { w: 768, h: 512 } })
+            expect.objectContaining({ seed: 11, size: { w: 768, h: 512 } }),
+            expect.any(AbortSignal)
         );
 
         fireEvent.click(screen.getByRole('button', { name: /another/ }));
 
         await act(() => vi.runAllTimersAsync());
 
-        expect(generate).toHaveBeenLastCalledWith(expect.objectContaining({ seed: 22 }));
+        expect(generate).toHaveBeenLastCalledWith(expect.objectContaining({ seed: 22 }), expect.any(AbortSignal));
     });
 
     it('opens the editor with the chosen seed and style', async () => {
@@ -74,7 +76,7 @@ describe('GenerateWorldDialog', () => {
 
         await act(() => vi.runAllTimersAsync());
 
-        expect(generate).toHaveBeenLastCalledWith(expect.objectContaining({ extra: expect.objectContaining({ clouds: false }) }));
+        expect(generate).toHaveBeenLastCalledWith(expect.objectContaining({ extra: expect.objectContaining({ clouds: false }) }), expect.any(AbortSignal));
 
         const form = document.getElementById('generate-world-form');
 
@@ -96,6 +98,7 @@ describe('GenerateWorldDialog', () => {
 
         expect(generate).toHaveBeenLastCalledWith(
             expect.objectContaining({ extra: expect.objectContaining({ settlements: false, clouds: true }) }),
+            expect.any(AbortSignal)
         );
     });
 });

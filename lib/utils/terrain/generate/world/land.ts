@@ -65,8 +65,10 @@ function sampler(data: Float32Array, grid: Grid) {
     };
 }
 
-/** Paints the coast, the biomes, the mountains and the hills. */
-export function paintLand(out: ChannelMasks, fields: LandFields, { grid, seed, params, worldScale }: LandOptions): void {
+const ROWS_PER_STEP = 16;
+
+/** Paints the coast, the biomes, the mountains and the hills; yields every few rows. */
+export function* paintLand(out: ChannelMasks, fields: LandFields, { grid, seed, params, worldScale }: LandOptions): Generator<void, void> {
     const { masks, read, write } = out;
 
     const hAt = sampler(fields.heights, grid);
@@ -92,6 +94,8 @@ export function paintLand(out: ChannelMasks, fields: LandFields, { grid, seed, p
     const blizzardNoise = valueNoise(seed + 78);
 
     for (let y = 0; y < masks.h; y++) {
+        if (y % ROWS_PER_STEP === 0) yield;
+
         for (let x = 0; x < masks.w; x++) {
             const u = (x + 0.5) / masks.w;
 

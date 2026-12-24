@@ -36,7 +36,71 @@ export interface Program {
     uniform(name: string): WebGLUniformLocation | null;
 }
 
-export function createProgram(gl: WebGL2RenderingContext, vs: string, fs: string): Program {
+export type ProgramSource = readonly [vs: string, fs: string];
+
+/** Programs compiled ahead of `createProgram`. */
+const warm = new WeakMap<WebGL2RenderingContext, Map<string, WebGLProgram>>();
+
+const POLL_MS = 16;
+
+function start(gl: WebGL2RenderingContext, sources: ProgramSource): WebGLProgram {
+    const program = gl.createProgram();
+
+    sources.forEach((src, i) => {
+        const shader = gl.createShader(i === 0 ? gl.VERTEX_SHADER : gl.FRAGMENT_SHADER);
+
+        if (!shader) return;
+
+        gl.shaderSource(shader, src);
+        gl.compileShader(shader);
+        gl.attachShader(program, shader);
+        gl.deleteShader(shader);
+    });
+    gl.linkProgram(program);
+
+    return program;
+}
+
+/** Compiles in the background of the browser; without the extension any question about the result would block, so nothing is done. */
+export async function warmPrograms(gl: WebGL2RenderingContext, sources: readonly ProgramSource[]): Promise<void> {
+    const ext = gl.getExtension('KHR_parallel_shader_compile') as { COMPLETION_STATUS_KHR: number } | null;
+
+    if (!ext || gl.isContextLost()) return;
+
+    const made = warm.get(gl) ?? new Map<string, WebGLProgram>();
+
+    warm.set(gl, made);
+
+    const programs = sources.map((source) => {
+        const program = start(gl, source);
+
+        made.set(source.join(''), program);
+
+        return program;
+    });
+
+    while (!gl.isContextLost() && programs.some((p) => gl.isProgram(p) && !gl.getProgramParameter(p, ext.COMPLETION_STATUS_KHR))) {
+        await new Promise((resolve) => setTimeout(resolve, POLL_MS));
+    }
+}
+
+function takeWarm(gl: WebGL2RenderingContext, source: ProgramSource): WebGLProgram | null {
+    const key = source.join('');
+
+    const program = warm.get(gl)?.get(key);
+
+    if (!program) return null;
+
+    warm.get(gl)?.delete(key);
+
+    if (gl.getProgramParameter(program, gl.LINK_STATUS)) return program;
+
+    gl.deleteProgram(program);
+
+    return null;
+}
+
+function link(gl: WebGL2RenderingContext, vs: string, fs: string): WebGLProgram {
     const program = gl.createProgram();
 
     if (!program) throw new Error('webgl: createProgram failed');
@@ -54,6 +118,13 @@ export function createProgram(gl: WebGL2RenderingContext, vs: string, fs: string
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
         throw new Error(`webgl: program link failed: ${gl.getProgramInfoLog(program)}`);
     }
+
+    return program;
+}
+
+export function createProgram(gl: WebGL2RenderingContext, vs: string, fs: string): Program {
+    // a program that failed in the background is built again for its error
+    const program = takeWarm(gl, [vs, fs]) ?? link(gl, vs, fs);
 
     const cache = new Map<string, WebGLUniformLocation | null>();
 

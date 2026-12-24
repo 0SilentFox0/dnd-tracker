@@ -160,6 +160,7 @@ export function TerrainEditor({ mount, ...props }: TerrainEditorProps) {
                     pointer={workbench.pointer}
                     viewport={viewport}
                     contextLost={contextLost}
+                    loading={workbench.loading}
                     cursor={busy ? null : cursor}
                     overlay={mount?.overlay?.(editor.api, { size, scale: viewport.cssScale })}
                 />

@@ -4,10 +4,11 @@ import { createMaskTextures } from '@/lib/utils/canvas/terrain/mask-upload';
 import { createMaterialPass } from '@/lib/utils/canvas/terrain/material-pass';
 import { onChange } from '@/lib/utils/canvas/terrain/on-change';
 import { createPathLayer, PATH_FS, PATH_VS } from '@/lib/utils/canvas/terrain/path-strokes';
+import { createProgramWarmer } from '@/lib/utils/canvas/terrain/programs';
 import { readFramePixels } from '@/lib/utils/canvas/terrain/read-pixels';
 import type { TerrainFrame, TerrainRenderer, TerrainView } from '@/lib/utils/canvas/terrain/renderer-types';
 import { createLocationSync } from '@/lib/utils/canvas/terrain/settlement/location-sync';
-import { FULLSCREEN_VS, LAYER_FS } from '@/lib/utils/canvas/terrain/shaders';
+import { FULLSCREEN_VS, LAYER_FS, STAMP_FS, STAMP_VS } from '@/lib/utils/canvas/terrain/shaders';
 import { createStampLayer } from '@/lib/utils/canvas/terrain/stamp-layer';
 import { createStampProgram, type StampProgram } from '@/lib/utils/canvas/terrain/stamp-program';
 import { createWorldLayers } from '@/lib/utils/canvas/terrain/world/world-layers';
@@ -193,6 +194,7 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement, sharedWorker?: 
     }
 
     return {
+        warm: createProgramWarmer(gl, [[STAMP_VS, STAMP_FS]]),
         setScene,
         setSettlementLabels: location.setLabels,
         uploadMasks,

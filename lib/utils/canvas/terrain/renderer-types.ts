@@ -22,6 +22,8 @@ export interface TerrainFrame {
 }
 
 export interface TerrainRenderer {
+    /** Prepares the programs `scene` needs without blocking the page; `setScene` works without it, only slower. */
+    warm(scene: TerrainScene): Promise<void>;
     setScene(scene: TerrainScene, textures: Map<string, TexImageSource>): void;
     setSettlementLabels(labels: { north: string }): void;
     /** Reaches the GPU with the next frame. Every edit has to be reported: the auto stamps follow the masks through it. */

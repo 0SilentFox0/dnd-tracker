@@ -230,6 +230,85 @@ describe('useWorldTerrainFlow', () => {
         expect(owner).toEqual({ kind: 'world', campaignId: 'c1', mapId: 'second-map' });
     });
 
+    describe('a generation that takes long', () => {
+        const slow = () => {
+            const signals: AbortSignal[] = [];
+
+            let finish = () => undefined as void;
+
+            const run = vi.fn(
+                (req: Parameters<typeof generate>[0], signal: AbortSignal) =>
+                    new Promise<ReturnType<typeof generate>>((resolve, reject) => {
+                        signals.push(signal);
+                        signal.addEventListener('abort', () => reject(signal.reason));
+                        finish = () => resolve(generate(req));
+                    })
+            );
+
+            const view = renderHook(() => useWorldTerrainFlow({ campaignId: 'c1', defaultName: 'Map', generate: run as never }), { wrapper });
+
+            return { ...view, signals, finish: () => finish() };
+        };
+
+        const start = async (t: ReturnType<typeof slow>) => {
+            await act(() => t.result.current.open('generate'));
+
+            let done: Promise<void> = Promise.resolve();
+
+            await act(async () => void (done = t.result.current.dialog.onAccept({ seed: 5, style: 'color' })));
+
+            return { done };
+        };
+
+        it('is busy from the click on, and opens the editor when it is done', async () => {
+            const t = slow();
+
+            await start(t);
+
+            expect(t.result.current.busy).toBe(true);
+            expect(t.result.current.editorProps).toBeNull();
+
+            await act(async () => t.finish());
+
+            expect(t.result.current.busy).toBe(false);
+            expect(t.result.current.dialog.open).toBe(false);
+            expect(t.result.current.editorProps?.initialScene.seed).toBe(1);
+        });
+
+        it('stops on demand: nothing opens, the dialog stays, and it can start again', async () => {
+            const t = slow();
+
+            const { done } = await start(t);
+
+            act(() => t.result.current.dialog.onStop());
+
+            expect(t.result.current.busy).toBe(false);
+            expect(t.signals[0].aborted).toBe(true);
+            await act(() => done);
+            expect(t.result.current.dialog.open).toBe(true);
+            expect(t.result.current.editorProps).toBeNull();
+
+            await start(t);
+            await act(async () => t.finish());
+
+            expect(t.result.current.editorProps).not.toBeNull();
+        });
+
+        it.each([
+            ['closing the dialog', (t: ReturnType<typeof slow>) => t.result.current.dialog.onOpenChange(false)],
+            ['leaving the page', (t: ReturnType<typeof slow>) => t.unmount()],
+        ])('%s stops it', async (_name, leave) => {
+            const t = slow();
+
+            const { done } = await start(t);
+
+            act(() => leave(t));
+
+            expect(t.signals[0].aborted).toBe(true);
+            await expect(done).resolves.toBeUndefined();
+        });
+    });
+
     describe('server record and replace confirmation', () => {
         const existing = (mapId: string) => ({
             campaignId: 'c1',

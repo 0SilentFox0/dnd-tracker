@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useQueryClient } from '@tanstack/react-query';
 
@@ -58,6 +58,17 @@ export function useWorldTerrainFlow(args: WorldTerrainFlowArgs) {
     const [busy, setBusy] = useState(false);
 
     const sessions = useRef(0);
+
+    /** The generation the DM waits for. */
+    const running = useRef<AbortController | null>(null);
+
+    const stop = () => {
+        running.current?.abort();
+        running.current = null;
+        setBusy(false);
+    };
+
+    useEffect(() => () => running.current?.abort(), []);
 
     const argsRef = useRef(args);
 
@@ -137,17 +148,23 @@ export function useWorldTerrainFlow(args: WorldTerrainFlowArgs) {
 
         if (target && !(await confirmReplace(t('description')))) return;
 
+        const job = new AbortController();
+
+        running.current?.abort();
+        running.current = job;
         setBusy(true);
 
         try {
-            const sceneVersion = target ? (await loadRecord(target)).sceneVersion : 0;
+            const [record, result] = await Promise.all([target ? loadRecord(target) : null, generate({ ...req, size }, job.signal)]);
 
-            const result = await generate({ ...req, size });
+            if (job.signal.aborted) return;
 
             setDialogOpen(false);
-            begin({ scene: result.scene, masks: result.masks, unsaved: true, sceneVersion });
+            begin({ scene: result.scene, masks: result.masks, unsaved: true, sceneVersion: record?.sceneVersion ?? 0 });
+        } catch (error) {
+            if (!job.signal.aborted) throw error;
         } finally {
-            setBusy(false);
+            if (running.current === job) stop();
         }
     };
 
@@ -182,8 +199,13 @@ export function useWorldTerrainFlow(args: WorldTerrainFlowArgs) {
         size,
         dialog: {
             open: dialogOpen,
-            onOpenChange: setDialogOpen,
+            onOpenChange: (next: boolean) => {
+                if (!next) stop();
+
+                setDialogOpen(next);
+            },
             onAccept: accept,
+            onStop: stop,
             generate,
             initialSeed: randomSeed,
             worldScale,

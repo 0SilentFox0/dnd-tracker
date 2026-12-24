@@ -6,6 +6,7 @@ const renderPreview = vi.fn();
 
 vi.mock('@/lib/utils/canvas/terrain/preview', () => ({
     renderTerrainPreview: (...a: unknown[]) => renderPreview(...a),
+    releaseTerrainPreview: () => undefined,
 }));
 vi.mock('@/lib/utils/common/idle', () => ({
     whenIdle: (fn: () => void) => {
@@ -27,24 +28,90 @@ afterEach(cleanup);
 const flush = () => act(async () => { await new Promise((r) => setTimeout(r, 0)); });
 
 function setup(generate = vi.fn(async () => ({ scene: {}, masks: {} }))) {
-    const ui = (seedValue: number) => (
+    const onStop = vi.fn();
+
+    const ui = (seedValue: number, busy = false) => (
         <GenerateTerrainDialog
             dialog={{
                 open: true,
                 onOpenChange: vi.fn(),
                 onAccept: vi.fn(),
+                onStop,
                 generate: generate as never,
                 initialSeed: () => seedValue,
             }}
             size={{ w: 100, h: 100 }}
             ns="terrain.world.generate"
             formId="f"
+            busy={busy}
             preview={{ edge: 50, fallback: vi.fn() }}
         />
     );
 
-    return { ui, generate };
+    return { ui, generate, onStop };
 }
+
+describe('GenerateTerrainDialog while the map is being generated', () => {
+    const image = { width: 1, height: 1 } as ImageData;
+
+    it('says so at once, offers to stop, and stops the preview that would delay the map', async () => {
+        const signals: AbortSignal[] = [];
+
+        const generate = vi.fn((_req: unknown, signal: AbortSignal) => new Promise<never>(() => void signals.push(signal)));
+
+        const { ui, onStop } = setup(generate as never);
+
+        const view = render(ui(1));
+
+        await flush();
+
+        expect(signals[0].aborted).toBe(false);
+
+        view.rerender(ui(1, true));
+
+        expect(screen.getByRole('status').textContent).toBe('Створюємо карту…');
+        expect(signals[0].aborted).toBe(true);
+
+        fireEvent.click(screen.getByRole('button', { name: 'Зупинити' }));
+
+        expect(onStop).toHaveBeenCalledTimes(1);
+
+        view.rerender(ui(1));
+        await flush();
+
+        expect(generate).toHaveBeenCalledTimes(2);
+    });
+
+    it('a finished preview is not drawn again after a stop', async () => {
+        renderPreview.mockResolvedValue(image);
+
+        const { ui, generate } = setup();
+
+        const view = render(ui(1));
+
+        await flush();
+        view.rerender(ui(1, true));
+        view.rerender(ui(1));
+        await flush();
+
+        expect(generate).toHaveBeenCalledTimes(1);
+        expect(screen.queryByRole('status')).toBeNull();
+    });
+
+    it('a failed preview does not load for ever', async () => {
+        const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+        const { ui } = setup(vi.fn(async () => Promise.reject(new Error('boom'))) as never);
+
+        render(ui(1));
+        await flush();
+
+        expect(screen.queryByRole('status')).toBeNull();
+        expect(log).toHaveBeenCalled();
+
+        log.mockRestore();
+    });
+});
 
 describe('GenerateTerrainDialog preview', () => {
     it('shows the busy state until the render resolves', async () => {

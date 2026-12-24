@@ -2,6 +2,7 @@ import { type PointerEvent, type ReactNode, type RefObject, useEffect, useRef, u
 import { useTranslations } from 'next-intl';
 
 import { BrushCursor } from './BrushCursor';
+import { BusyNote } from './BusyNote';
 import { ZoomControls } from './ZoomControls';
 
 import type { TerrainPoint, TerrainViewport } from '@/lib/hooks/terrain';
@@ -24,10 +25,14 @@ interface TerrainCanvasProps {
     cursor: { size: number; dashed: boolean } | null;
     /** Covers the blank canvas until its WebGL context is back. */
     contextLost?: boolean;
+    /** The first picture is not there yet. */
+    loading?: boolean;
 }
 
-export function TerrainCanvas({ canvasRef, size, pointer, viewport, overlay, cursor, contextLost }: TerrainCanvasProps) {
+export function TerrainCanvas({ canvasRef, size, pointer, viewport, overlay, cursor, contextLost, loading }: TerrainCanvasProps) {
     const t = useTranslations('terrain.contextLost');
+
+    const tc = useTranslations('terrain.canvas');
 
     const [hover, setHover] = useState<{ x: number; y: number } | null>(null);
 
@@ -60,12 +65,14 @@ export function TerrainCanvas({ canvasRef, size, pointer, viewport, overlay, cur
     };
 
     return (
-        <div className="relative min-w-0 flex-1 overflow-hidden rounded-xl border border-hud-accent-2 bg-hud-inset">
+        <div className="relative min-w-0 flex-1 select-none overflow-hidden rounded-xl border border-hud-accent-2 bg-hud-inset">
             <canvas
                 ref={canvasRef}
                 className={`absolute inset-0 block h-full w-full touch-none ${
                     spaceHeld ? 'cursor-grab' : showCursor ? 'cursor-none' : 'cursor-crosshair'
                 }`}
+                // a native drag (e.g. of a page selected with Ctrl+A) would cancel the pointer in the middle of a stroke
+                onDragStart={(e) => e.preventDefault()}
                 onPointerDown={(e) => {
                     e.currentTarget.setPointerCapture?.(e.pointerId);
 
@@ -120,6 +127,11 @@ export function TerrainCanvas({ canvasRef, size, pointer, viewport, overlay, cur
                 <BrushCursor at={hover} diameter={2 * cursor.size * cssScale} dashed={cursor.dashed} />
             )}
             <ZoomControls viewport={viewport} />
+            {loading && (
+                <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-6">
+                    <BusyNote>{tc('loading')}</BusyNote>
+                </div>
+            )}
             {contextLost && (
                 <div
                     role="status"

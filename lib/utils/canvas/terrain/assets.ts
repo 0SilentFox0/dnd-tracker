@@ -96,14 +96,15 @@ export async function loadTerrainAssets(
 
     const loaded = new Map<string, TexImageSource>();
 
-    await Promise.all(
-        fresh.map(async (key) => {
+    await Promise.all([
+        renderer.warm(scene),
+        ...fresh.map(async (key) => {
             // a missing texture keeps the flat fallback and is retried with backoff
             const image = await cache.loader.get(sources.get(key) ?? key);
 
             if (image) loaded.set(key, image);
-        })
-    );
+        }),
+    ]);
 
     if (cancelled()) return false;
 

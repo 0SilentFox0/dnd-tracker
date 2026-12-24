@@ -193,6 +193,8 @@ export function useTerrainRender(canvasRef: RefObject<HTMLCanvasElement | null>,
         renderer: restoring ? null : renderer,
         noWebgl,
         contextLost: restoring && !noWebgl,
+        /** The first picture is still being prepared: textures, programs and masks. */
+        loading: !restoring && !noWebgl && (!renderer || filled !== renderer),
         drawView,
         redraw,
         settle,

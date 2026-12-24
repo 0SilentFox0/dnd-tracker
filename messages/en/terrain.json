@@ -254,6 +254,13 @@
     "wm-village": "Village building (atlas)",
     "wm-volcano": "Volcano (atlas)"
   },
+  "generating": {
+    "title": "Generating the map…",
+    "stop": "Stop"
+  },
+  "canvas": {
+    "loading": "Drawing the map…"
+  },
   "contextLost": {
     "title": "Restoring the canvas…",
     "description": "The browser reset the graphics. Your edits are kept and you can save them now."

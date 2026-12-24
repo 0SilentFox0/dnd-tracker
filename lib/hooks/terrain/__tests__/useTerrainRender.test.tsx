@@ -9,6 +9,7 @@ import { createMaskSet } from '@/lib/utils/terrain/mask/layers';
 import { emptyWorldScene } from '@/lib/utils/terrain/world/scene';
 
 const stub = vi.hoisted(() => ({
+    warm: () => Promise.resolve(),
     setScene: vi.fn(),
     setSettlementLabels: vi.fn(),
     uploadMasks: vi.fn(),

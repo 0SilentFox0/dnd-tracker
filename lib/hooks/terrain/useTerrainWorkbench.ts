@@ -51,7 +51,7 @@ export function useTerrainWorkbench({ owner, mode, initialScene, initialMasks, m
 
     const [masks] = useState(() => initialMasks ?? emptyMasks(mode, initialScene));
 
-    const { renderer, noWebgl, contextLost, drawView, redraw, settle, syncScene, showStamps } = useTerrainRender(
+    const { renderer, noWebgl, contextLost, loading, drawView, redraw, settle, syncScene, showStamps } = useTerrainRender(
         canvasRef,
         masks
     );
@@ -112,6 +112,7 @@ export function useTerrainWorkbench({ owner, mode, initialScene, initialMasks, m
         session,
         noWebgl,
         contextLost,
+        loading,
         pointer: {
             down: (p: TerrainPoint) => {
                 if (!busy && !contextLost) stroke.down(p);

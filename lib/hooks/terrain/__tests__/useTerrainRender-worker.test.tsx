@@ -33,6 +33,7 @@ function scatterOnlyRenderer() {
     let current: MaskSet | null = null;
 
     return {
+        warm: () => Promise.resolve(),
         setScene: auto.setScene,
         setSettlementLabels: () => undefined,
         setStamps: () => undefined,

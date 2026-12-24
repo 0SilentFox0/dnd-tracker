@@ -143,6 +143,54 @@ describe('terrain worker client', () => {
         expect(await Promise.all(jobs)).toEqual([[], []]);
     });
 
+    it('an aborted job rejects at once and frees the worker for the others, without counting as a crash', async () => {
+        const worker = createTerrainWorker();
+
+        const stop = new AbortController();
+
+        const build = vi.fn(scatter);
+
+        const running = worker.run(scatter, stop.signal);
+
+        const waiting = worker.run(build);
+
+        stop.abort();
+
+        await expect(running).rejects.toThrow(/abort/i);
+        expect(FakeTerrainWorker.all.map((w) => w.terminated)).toEqual([true, false]);
+        expect(build).toHaveBeenCalledTimes(2);
+
+        await FakeTerrainWorker.last.answer();
+
+        expect(await waiting).toEqual([]);
+        expect(worker.broken).toBe(false);
+    });
+
+    it('aborting the only job stops the worker; one that is done or never started changes nothing', async () => {
+        const worker = createTerrainWorker();
+
+        const stop = new AbortController();
+
+        const only = worker.run(scatter, stop.signal);
+
+        stop.abort();
+
+        await expect(only).rejects.toThrow(/abort/i);
+        expect(FakeTerrainWorker.last.terminated).toBe(true);
+        await expect(worker.run(scatter, stop.signal)).rejects.toThrow(/abort/i);
+        expect(FakeTerrainWorker.all).toHaveLength(1);
+
+        const late = new AbortController();
+
+        const done = worker.run(scatter, late.signal);
+
+        await FakeTerrainWorker.last.answer();
+        await done;
+        late.abort();
+
+        expect(FakeTerrainWorker.last.terminated).toBe(false);
+    });
+
     it('dispose kills the worker, rejects what is awaited and starts nothing again', async () => {
         const worker = createTerrainWorker();
 

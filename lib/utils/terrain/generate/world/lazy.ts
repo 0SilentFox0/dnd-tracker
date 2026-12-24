@@ -1,19 +1,27 @@
+import { inSlices } from '@/lib/utils/common/in-slices';
 import { runTerrainJob } from '@/lib/workers/terrain-client';
 import type { TerrainGenerator } from '@/types/terrain';
 
-type Generated = Awaited<ReturnType<TerrainGenerator>>;
+const onPage: TerrainGenerator = async (req, signal) => {
+    const { worldSteps } = await import('@/lib/utils/terrain/generate/world');
 
-const inline: TerrainGenerator = async (req) => (await import('@/lib/utils/terrain/generate/world')).generateWorld(req);
+    const { scene, masks } = await inSlices(worldSteps(req), signal);
 
-/** Generates in a worker so the page stays responsive; falls back to loading the generator inline. */
-export const generateWorldLazy: TerrainGenerator = async (req) => {
-    const job = runTerrainJob({ kind: 'generate', req });
+    return { scene, masks };
+};
 
-    if (!job) return inline(req);
+/** Generates in a worker; without one the same generator runs on the page in short slices, slower but never blocking it. */
+export const generateWorldLazy: TerrainGenerator = async (req, signal) => {
+    const job = runTerrainJob({ kind: 'generate', req }, signal);
+
+    if (!job) return onPage(req, signal);
 
     try {
-        return (await job) as Generated;
-    } catch {
-        return inline(req);
+        return await job;
+    } catch (error) {
+        signal?.throwIfAborted();
+        console.error('[terrain] the generator worker failed, generating on the page', error);
+
+        return onPage(req, signal);
     }
 };
