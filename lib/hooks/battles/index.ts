@@ -50,6 +50,7 @@ export {
     useGridCalibration,
 } from './setup/useGridCalibration';
 export { usePlacementInput } from './setup/usePlacementInput';
+export { usePlacementView } from './setup/usePlacementView';
 export {
     usePlacementZones,
     type ZoneKeyEvent,

@@ -3,27 +3,23 @@
 import { useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 
+import { PlacementAnnouncement } from './PlacementAnnouncement';
 import { previewParticipantsOf, slotFaces } from './previewParticipants';
 import { UnplacedTray } from './UnplacedTray';
 import { ZoneToolbar } from './ZoneToolbar';
 
 import { BattleMap } from '@/components/battle/map';
 import { HudButton, HudToolbar } from '@/components/hud';
-import { START_ZONES_MAX } from '@/lib/constants/map-limits';
 import {
     type PlacementTiles,
     type useBattlePlacement,
     usePlacementInput,
+    usePlacementView,
     usePlacementZones,
-    type ZoneKeyEvent,
 } from '@/lib/hooks/battles';
-import { cellKey, isPreviewSafeBackground } from '@/lib/utils/battle/grid';
+import { isPreviewSafeBackground } from '@/lib/utils/battle/grid';
 import type { StartSlot } from '@/lib/utils/battle/placement';
-import type {
-    BattleMapConfig,
-    BattleMapMark,
-    BattleMapView,
-} from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle-grid';
 import type { SetupCharacter, SetupUnit } from '@/types/battle-setup';
 
 type Placement = ReturnType<typeof useBattlePlacement>;
@@ -37,24 +33,6 @@ interface PlacementStepProps {
     setZones: (zones: BattleMapConfig['startZones']) => void;
     /** false while the library map or its tiles are still loading: auto placement could land on a wall */
     ready: boolean;
-}
-
-function zoneAnnouncement(e: NonNullable<ZoneKeyEvent>) {
-    switch (e.type) {
-        case 'cursor':
-            return ['announce.cell', { x: e.x + 1, y: e.y + 1 }] as const;
-        case 'anchor':
-            return [
-                'zones.announce.anchor',
-                { x: e.x + 1, y: e.y + 1 },
-            ] as const;
-        case 'added':
-            return ['zones.announce.added', { w: e.w, h: e.h }] as const;
-        case 'cancelled':
-            return ['zones.announce.cancelled', {}] as const;
-        case 'full':
-            return ['zones.full', { max: START_ZONES_MAX }] as const;
-    }
 }
 
 const EDITING = { showBlocked: true, dmView: true } as const;
@@ -119,74 +97,12 @@ export function PlacementStep({
         setZones,
     });
 
-    const zoning = zones.mode !== 'off';
-
-    const zoneKeys = zones.keyboard;
-
-    const { cursor } = input;
-
-    const hint = cursor && selected ? placement.hint(cursor, selected) : null;
-
-    const selectedAt = selected ? positions[selected] : null;
-
-    // a move mark plus currentId makes the map treat the token as movable: drag it, drop lands in onCellClick
-    const view = useMemo<BattleMapView>(() => {
-        if (zoning) {
-            const marks = new Map<string, BattleMapMark>();
-
-            if (zoneKeys.cursor) marks.set(cellKey(zoneKeys.cursor), 'move');
-
-            if (zoneKeys.anchor) marks.set(cellKey(zoneKeys.anchor), 'pick');
-
-            return { zones: map?.startZones, hideHud: true, marks };
-        }
-
-        const at = cursor ?? selectedAt;
-
-        if (!selected || !at)
-            return {
-                selectedId: selected,
-                zones: map?.startZones,
-                hideHud: true,
-            };
-
-        const mark: BattleMapMark = selectedAt
-            ? hint === 'outside-zone'
-                ? 'move-danger'
-                : 'move'
-            : 'pick';
-
-        return {
-            selectedId: selected,
-            currentId: selectedAt ? selected : null,
-            marks: new Map([[cellKey(at), mark]]),
-            zones: map?.startZones,
-            hideHud: true,
-        };
-    }, [zoning, selected, selectedAt, cursor, hint, map?.startZones, zoneKeys]);
-
-    const actions = useMemo(
-        () =>
-            zoning
-                ? { onStroke: zones.paint }
-                : {
-                      onCellClick: input.map.placeAt,
-                      onTokenClick: input.map.tokenClick,
-                      onCellHover: input.map.hover,
-                  },
-        [
-            zoning,
-            zones.paint,
-            input.map.placeAt,
-            input.map.tokenClick,
-            input.map.hover,
-        ]
-    );
-
-    const wrapper = useMemo(
-        () => (zoning ? { onKeyDown: zoneKeys.onKeyDown } : input.wrapper),
-        [zoning, zoneKeys.onKeyDown, input.wrapper]
-    );
+    const { zoning, hint, view, actions, wrapper } = usePlacementView({
+        placement,
+        input,
+        zones,
+        startZones: map?.startZones,
+    });
 
     if (!previewMap || slots.length === 0)
         return (
@@ -194,28 +110,6 @@ export function PlacementStep({
                 {t(previewMap ? 'needRoster' : 'needMap')}
             </p>
         );
-
-    const { placedAt } = input;
-
-    const zoneEvent = zoning ? zoneKeys.event : null;
-
-    const zoneNote = zoneEvent ? zoneAnnouncement(zoneEvent) : null;
-
-    const announcement = zoneNote
-        ? t(zoneNote[0], zoneNote[1])
-        : placedAt
-          ? t('announce.placed', {
-                name: faces.get(placedAt.key)?.name ?? '',
-                x: placedAt.cell.x + 1,
-                y: placedAt.cell.y + 1,
-            })
-          : input.announceCell
-            ? t('announce.cell', {
-                  x: input.announceCell.x + 1,
-                  y: input.announceCell.y + 1,
-              }) +
-              (hint === 'outside-zone' ? ` ${t('announce.outsideZone')}` : '')
-            : '';
 
     const placedCount = slots.length - unplaced.length;
 
@@ -276,9 +170,13 @@ export function PlacementStep({
                 <p id="placement-keys" className="text-xs text-hud-muted">
                     {t('keys')}
                 </p>
-                <p aria-live="polite" className="sr-only">
-                    {announcement}
-                </p>
+                <PlacementAnnouncement
+                    faces={faces}
+                    zoneEvent={zoning ? zones.keyboard.event : null}
+                    placedAt={input.placedAt}
+                    announceCell={input.announceCell}
+                    outsideZone={hint === 'outside-zone'}
+                />
             </div>
             <aside
                 aria-label={t('trayLabel')}
