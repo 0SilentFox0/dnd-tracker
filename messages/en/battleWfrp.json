@@ -6,15 +6,15 @@
     },
     "fatigued": {
       "label": "Fatigued",
-      "description": "−10 to tests per level"
+      "description": "{model, select, sl {−1 SL} other {−10}} to tests per level"
     },
     "poisoned": {
       "label": "Poisoned",
-      "description": "−10 to tests per level"
+      "description": "{model, select, sl {At turn start −1 Wounds; −1 SL} other {−10}} to tests per level"
     },
     "stunned": {
       "label": "Stunned",
-      "description": "No action; −10 to tests per level"
+      "description": "{model, select, sl {Half movement; −1 SL} other {No action; −10}} to tests per level"
     },
     "ablaze": {
       "label": "Ablaze",
@@ -22,11 +22,11 @@
     },
     "broken": {
       "label": "Broken",
-      "description": "−10 to tests per level"
+      "description": "{model, select, sl {−1 SL} other {−10}} to tests per level"
     },
     "entangled": {
       "label": "Entangled",
-      "description": "Cannot move; −10 to tests per level"
+      "description": "Cannot move; {model, select, sl {−1 SL to movement tests} other {−10 to tests per level}}"
     },
     "prone": {
       "label": "Prone",

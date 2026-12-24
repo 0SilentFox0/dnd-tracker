@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
 import { applyWfrpConditionTo, reduceWfrpCondition } from '../apply';
+import type { WfrpConditionKey } from '../catalog';
 
 import { CombatStatus } from '@/lib/constants/battle';
+import { textOf } from '@/lib/i18n/test/text';
 import { textRef } from '@/lib/i18n/text-ref';
 import { makeParticipant, resolved } from '@/lib/utils/abilities/__tests__/fixtures';
+import { RulesetSchema } from '@/lib/utils/rules/schema';
+import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { withWfrpState } from '@/systems/wfrp/rules/state';
 
 const src = textRef('battleWfrp.log.removed', { target: 'x', condition: 'y' });
@@ -142,5 +146,43 @@ describe('applyWfrpConditionTo immunity', () => {
         );
 
         expect(r.participant.battleData.activeEffects).toHaveLength(1);
+    });
+});
+
+describe('applyWfrpConditionTo description', () => {
+    const described = (
+        key: WfrpConditionKey,
+        preset: 'legacy' | 'canon5e',
+        locale: 'uk' | 'en'
+    ) =>
+        textOf(
+            applyWfrpConditionTo(makeParticipant({ id: 'a' }), {
+                key,
+                round: 1,
+                sourceName: src,
+                rules: RulesetSchema.parse({
+                    ...WFRP_RULES,
+                    edition: { preset },
+                }),
+            }).participant.battleData.activeEffects[0].description ?? '',
+            locale
+        );
+
+    it.each([
+        'fatigued',
+        'poisoned',
+        'stunned',
+        'broken',
+        'entangled',
+    ] as const)('%s tells the test penalty of the edition in play', (key) => {
+        for (const [locale, sl] of [
+            ['uk', '−1 РУ'],
+            ['en', '−1 SL'],
+        ] as const) {
+            expect(described(key, 'canon5e', locale)).toContain(sl);
+            expect(described(key, 'canon5e', locale)).not.toContain('−10');
+            expect(described(key, 'legacy', locale)).toContain('−10');
+            expect(described(key, 'legacy', locale)).not.toContain(sl);
+        }
     });
 });

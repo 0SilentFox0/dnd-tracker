@@ -649,7 +649,10 @@
         "timestamp": "<time>"
        },
        "description": {
-        "message": "battleWfrp.conditions.broken.description"
+        "message": "battleWfrp.conditions.broken.description",
+        "params": {
+         "model": "sl"
+        }
        },
        "duration": 99,
        "effects": [

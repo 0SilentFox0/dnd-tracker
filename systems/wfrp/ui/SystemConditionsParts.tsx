@@ -11,8 +11,12 @@ import { SelectField } from '@/components/ui/select-field';
 import { CONDITION_LIMITS } from '@/lib/constants/battle';
 import { dynamicTextRef } from '@/lib/i18n/text-ref';
 import { useText } from '@/lib/i18n/use-text';
-import { useMountedSwitch } from '@/systems/wfrp/hooks/useMountedSwitch';
+import {
+    useBattleEdition,
+    useMountedSwitch,
+} from '@/systems/wfrp/hooks/useMountedSwitch';
 import { WFRP_CONDITIONS } from '@/systems/wfrp/rules/conditions';
+import { conditionDescription } from '@/systems/wfrp/rules/conditions/catalog';
 import { wfrpIcon } from '@/systems/wfrp/ui/icons';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -24,11 +28,11 @@ function ConditionGlyph({ name }: { name: string }) {
     return Icon ? <Icon size={18} /> : null;
 }
 
-function useConditionText() {
+function useConditionLabel() {
     const text = useText();
 
-    return (key: string, field: 'label' | 'description') =>
-        text(dynamicTextRef(`battleWfrp.conditions.${key}.${field}`));
+    return (key: string) =>
+        text(dynamicTextRef(`battleWfrp.conditions.${key}.label`));
 }
 
 export function CurrentConditions({
@@ -44,7 +48,7 @@ export function CurrentConditions({
 }) {
     const t = useTranslations('battleWfrp.ui.dialog');
 
-    const tCondition = useConditionText();
+    const labelOf = useConditionLabel();
 
     return (
         <div className="space-y-1 pb-2">
@@ -58,7 +62,7 @@ export function CurrentConditions({
                     className="flex items-center justify-between gap-2 text-sm"
                 >
                     <span>
-                        {tCondition(key, 'label')}
+                        {labelOf(key)}
                         {level > 1 ? ` ×${level}` : ''}
                     </span>
                     <span className="flex gap-1">
@@ -112,7 +116,11 @@ export function ConditionPicker({
 }) {
     const t = useTranslations('battleWfrp.ui.dialog');
 
-    const tCondition = useConditionText();
+    const labelOf = useConditionLabel();
+
+    const text = useText();
+
+    const edition = useBattleEdition();
 
     return (
         <div
@@ -130,10 +138,10 @@ export function ConditionPicker({
                         title: (
                             <span className="flex items-center gap-1.5">
                                 <ConditionGlyph name={key} />
-                                {tCondition(key, 'label')}
+                                {labelOf(key)}
                             </span>
                         ),
-                        note: tCondition(key, 'description'),
+                        note: text(conditionDescription(key, edition)),
                     }}
                 />
             ))}

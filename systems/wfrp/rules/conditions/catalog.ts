@@ -1,11 +1,14 @@
 import type { CharacteristicKey } from '../characteristics/constants';
+import type { EditionProfile } from '../edition';
 
 import { EffectMarker } from '@/lib/constants/battle';
+import { dynamicTextRef } from '@/lib/utils/battle/kit';
 import {
     WFRP_CONDITION_KEYS,
     WFRP_CONDITION_MAX_LEVEL,
     type WfrpConditionKey,
 } from '@/systems/wfrp/constants/conditions';
+import type { TextRef } from '@/types/text';
 
 export { WFRP_CONDITION_KEYS, WFRP_CONDITION_MAX_LEVEL, type WfrpConditionKey };
 
@@ -122,6 +125,16 @@ export const WFRP_CONDITION_REGISTRY: Record<
     // symptom whose Endurance test after a strenuous turn runs in `conditions/nausea.ts` (p182)
     nausea: { leveled: false, markers: [], endTest: null },
 };
+
+/** What the condition does under the rules of the edition in play */
+export const conditionDescription = (
+    key: string,
+    { conditionModel }: Pick<EditionProfile, 'conditionModel'>
+): TextRef =>
+    dynamicTextRef(
+        `battleWfrp.conditions.${key}.description`,
+        conditionModel === 'sl' ? { model: conditionModel } : undefined
+    );
 
 export const isWfrpConditionKey = (k: string): k is WfrpConditionKey =>
     (WFRP_CONDITION_KEYS as readonly string[]).includes(k);

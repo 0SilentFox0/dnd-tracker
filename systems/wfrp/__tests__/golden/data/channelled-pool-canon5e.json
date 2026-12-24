@@ -132,7 +132,10 @@
        "timestamp": "<time>"
       },
       "description": {
-       "message": "battleWfrp.conditions.ablaze.description"
+       "message": "battleWfrp.conditions.ablaze.description",
+       "params": {
+        "model": "sl"
+       }
       },
       "duration": 99,
       "effects": [

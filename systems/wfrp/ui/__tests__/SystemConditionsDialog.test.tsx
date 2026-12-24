@@ -14,7 +14,10 @@ vi.mock('@/systems/wfrpmagic/hooks/useMalignantToggle', () => ({
     }),
 }));
 
+const edition = vi.hoisted(() => ({ conditionModel: 'percent' }));
+
 vi.mock('@/systems/wfrp/hooks/useMountedSwitch', () => ({
+    useBattleEdition: () => edition,
     useMountedSwitch: () => ({
         available: false,
         mountId: '',
@@ -61,7 +64,24 @@ const open = (participant = hero) => {
 };
 
 describe('SystemConditionsDialog', () => {
-    afterEach(cleanup);
+    afterEach(() => {
+        cleanup();
+        edition.conditionModel = 'percent';
+    });
+
+    it('describes a condition by the edition in play', () => {
+        open();
+        expect(
+            screen.getByRole('radio', { name: /Втома.*−10 до тестів/ })
+        ).toBeTruthy();
+        cleanup();
+
+        edition.conditionModel = 'sl';
+        open();
+        expect(
+            screen.getByRole('radio', { name: /Втома.*−1 РУ до тестів/ })
+        ).toBeTruthy();
+    });
 
     it('applies the chosen condition with levels', () => {
         const onSubmit = open();

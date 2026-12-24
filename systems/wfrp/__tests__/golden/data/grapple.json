@@ -10,7 +10,10 @@
        "timestamp": "<time>"
       },
       "description": {
-       "message": "battleWfrp.conditions.entangled.description"
+       "message": "battleWfrp.conditions.entangled.description",
+       "params": {
+        "model": "sl"
+       }
       },
       "duration": 99,
       "effects": [
@@ -133,7 +136,10 @@
        "timestamp": "<time>"
       },
       "description": {
-       "message": "battleWfrp.conditions.entangled.description"
+       "message": "battleWfrp.conditions.entangled.description",
+       "params": {
+        "model": "sl"
+       }
       },
       "duration": 99,
       "effects": [
@@ -162,7 +168,10 @@
        "timestamp": "<time>"
       },
       "description": {
-       "message": "battleWfrp.conditions.entangled.description"
+       "message": "battleWfrp.conditions.entangled.description",
+       "params": {
+        "model": "sl"
+       }
       },
       "duration": 99,
       "effects": [
@@ -281,7 +290,10 @@
        "timestamp": "<time>"
       },
       "description": {
-       "message": "battleWfrp.conditions.entangled.description"
+       "message": "battleWfrp.conditions.entangled.description",
+       "params": {
+        "model": "sl"
+       }
       },
       "duration": 99,
       "effects": [

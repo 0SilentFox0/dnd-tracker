@@ -12,6 +12,9 @@ import { editionOf } from '@/systems/wfrp/rules/edition';
 import { wfrpState } from '@/systems/wfrp/rules/state';
 import type { BattleParticipant } from '@/types/battle';
 
+export const useBattleEdition = () =>
+    editionOf(useBattleSceneData().battle.rules);
+
 export function useMountedSwitch(participant: BattleParticipant) {
     const { battle } = useBattleSceneData();
 

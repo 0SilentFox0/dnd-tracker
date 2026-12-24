@@ -73,7 +73,10 @@
       },
       "concealed": true,
       "description": {
-       "message": "battleWfrp.conditions.deafened.description"
+       "message": "battleWfrp.conditions.deafened.description",
+       "params": {
+        "model": "sl"
+       }
       },
       "duration": 99,
       "effects": [

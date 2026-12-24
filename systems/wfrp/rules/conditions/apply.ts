@@ -4,6 +4,7 @@ import { participantStats } from '../combat/participant';
 import { editionOf, type EditionProfile } from '../edition';
 import { wfrpState, withWfrpState } from '../state';
 import {
+    conditionDescription,
     isWfrpConditionKey,
     WFRP_CONDITION_REGISTRY,
     wfrpConditionEffectKey,
@@ -42,6 +43,7 @@ function withConditionEffect(
     p: BattleParticipant,
     input: SystemConditionApply & {
         key: WfrpConditionKey;
+        edition?: Pick<EditionProfile, 'conditionModel'>;
         breakOnDamage?: true;
     },
     {
@@ -90,9 +92,7 @@ function withConditionEffect(
         input.round
     );
 
-    const description = dynamicTextRef(
-        `battleWfrp.conditions.${key}.description`
-    );
+    const description = conditionDescription(key, fullEdition(input));
 
     return {
         ...upserted,
