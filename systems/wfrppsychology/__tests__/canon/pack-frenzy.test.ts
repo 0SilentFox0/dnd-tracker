@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { withStats } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
-import { WfrpPassionSchema } from '@/systems/wfrp/rules/ability-effects';
+import { WfrpPassionSchema } from '@/systems/wfrp/rules/ability-effects-creature';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import { mitigateWfrpDamage } from '@/systems/wfrp/rules/combat/mitigate';
 import { wfrpAbilitiesOf } from '@/systems/wfrp/rules/combat/participant';

@@ -1,9 +1,13 @@
 import type { ZodType } from 'zod';
 
 import {
+    WfrpApValueSchema,
+    WfrpRatingSchema,
+} from '../rules/ability-effects-creature';
+
+import {
     WfrpAdvantageDrainSchema,
     WfrpAilmentSchema,
-    WfrpApValueSchema,
     WfrpCastModSchema,
     WfrpCleanseSchema,
     WfrpCorruptionSchema,
@@ -13,7 +17,6 @@ import {
     WfrpIgnoreConditionModsSchema,
     WfrpNoFortuneSchema,
     WfrpOnCritTakenSchema,
-    WfrpRatingSchema,
     WfrpRerollSchema,
     WfrpSpellListSchema,
     WfrpTestModSchema,
