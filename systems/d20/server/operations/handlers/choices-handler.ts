@@ -1,3 +1,7 @@
+import {
+    withClassPicks,
+    withClassSubclasses,
+} from '../../../rules/choices/picks';
 import { loadChoiceRefs } from '../../hero/choice-refs';
 import {
     characterClassMode,
@@ -19,12 +23,8 @@ import {
 } from '@/lib/server/systems/kit';
 import { PUBLIC_USER_SELECT } from '@/lib/server/users/db-user';
 import { mergeBackground } from '@/lib/utils/backgrounds/selection';
-import { choicesStateOf } from '@/lib/utils/characters/choices/picks';
-import {
-    withClassPicks,
-    withClassSubclasses,
-} from '../../../rules/choices/picks';
 import type { ChoiceRefs } from '@/lib/utils/characters/choices/owners';
+import { choicesStateOf } from '@/lib/utils/characters/choices/picks';
 import { validateClassEntries } from '@/lib/utils/characters/classes/application';
 import { subclassesLabel } from '@/lib/utils/characters/classes/derive';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';

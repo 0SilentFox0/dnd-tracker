@@ -1,3 +1,4 @@
+import { choiceSelections } from '../choices/selections';
 import { proficiencyForLevel } from '../proficiency/level';
 import { classAbilityGroups } from './class-groups';
 import { classPools } from './class-pools';
@@ -7,7 +8,6 @@ import { pickedSpellGrants } from './spell-grants';
 
 import { readChoiceList } from '@/lib/utils/abilities/read';
 import { choicesStateOf } from '@/lib/utils/characters/choices/picks';
-import { choiceSelections } from '../choices/selections';
 import { heroChoiceOwners } from '@/lib/utils/characters/choices/walk';
 import { classSaves, classSpellcastingAbility } from '@/lib/utils/characters/classes';
 import { applyClassArmor } from '@/lib/utils/characters/classes/armor-class';

@@ -8,7 +8,6 @@ import { parseGoals } from '@/lib/schemas/character-goals';
 import { staticInitiative } from '@/lib/utils/battle/turn/initiative';
 import { pactSlot, slotLevels } from '@/lib/utils/battle/view';
 import { describeFeatPicks } from '@/lib/utils/characters/choices/describe';
-import type { ChoiceSelections } from '@/types/choices';
 import { buildClassProgression } from '@/lib/utils/characters/classes';
 import { classTableLines } from '@/lib/utils/characters/classes/columns';
 import { characterBaseHp } from '@/lib/utils/characters/hero-hp';
@@ -32,6 +31,7 @@ import type {
     SheetEffectEntry,
     TokenColor,
 } from '@/types/characters';
+import type { ChoiceSelections } from '@/types/choices';
 import type { ResolvedClassEntry } from '@/types/classes';
 import type { StoryChapter } from '@/types/scenario';
 import type { BookSpell } from '@/types/spells';

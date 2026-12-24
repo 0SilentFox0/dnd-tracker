@@ -1,7 +1,7 @@
 import type { AbilityKey } from '@/lib/constants/abilities';
 import type { CHOICE_KINDS, FEAT_TYPES } from '@/lib/constants/choices';
-import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type { ScaleContext } from '@/lib/utils/abilities/class-columns';
+import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type { Ability, AbilitySource, DerivedAbility } from '@/types/abilities';
 import type { CharacterClassEntry } from '@/types/classes';
 import type { LogLine, TextRef } from '@/types/text';

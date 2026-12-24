@@ -7,11 +7,11 @@ import { useClasses } from '@/lib/hooks/classes';
 import { useFeats } from '@/lib/hooks/feats';
 import { useRaces } from '@/lib/hooks/races';
 import { useSpellRefs } from '@/lib/hooks/spells';
+import type { ChoiceRefs } from '@/lib/utils/characters/choices/owners';
 import {
     hasSpellChoice,
     readChoices,
 } from '@/lib/utils/characters/choices/read';
-import type { ChoiceRefs } from '@/lib/utils/characters/choices/owners';
 import { classesById } from '@/lib/utils/characters/classes/lookup';
 import type { Choice, FeatData, SpellRef } from '@/types/choices';
 import type { GameClassData } from '@/types/classes';

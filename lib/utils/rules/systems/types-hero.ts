@@ -2,7 +2,6 @@ import type { Prisma } from '@prisma/client';
 
 import type { AbilityKey } from '@/lib/constants/abilities';
 import type { CharacterFromPrisma } from '@/lib/utils/battle/types/participant';
-import type { ChoiceGroup, ChoiceSelections } from '@/types/choices';
 import type {
     ChoiceOwnerVisit,
     ChoiceRefs,
@@ -15,6 +14,7 @@ import type {
     BattleParticipant,
     SpellGrant,
 } from '@/types/battle';
+import type { ChoiceGroup, ChoiceSelections } from '@/types/choices';
 import type { ResolvedClassEntry } from '@/types/classes';
 
 /** Library rows the picks of a hero point at; `spellsById` is loaded for writes only */

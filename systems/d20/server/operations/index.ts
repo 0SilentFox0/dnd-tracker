@@ -1,10 +1,10 @@
+import { ChoicesBodySchema } from '../../rules/choices/schema';
 import { arcaneRecoveryOperation } from './arcane-recovery';
 import { choicesOperation } from './choices';
 import { LevelUpBodySchema } from './class-level-up';
 import { hitDiceOperation } from './hit-dice';
 import { levelUpOperation } from './level-up';
 
-import { ChoicesBodySchema } from '../../rules/choices/schema';
 import {
     arcaneRecoverySchema,
     hitDieSchema,

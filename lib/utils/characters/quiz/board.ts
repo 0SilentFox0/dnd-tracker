@@ -8,6 +8,10 @@ import {
     isChoiceOpen,
     resolveChoiceCount,
 } from '@/lib/utils/characters/choices/count';
+import type {
+    ChoiceRefs,
+    WalkRefs,
+} from '@/lib/utils/characters/choices/owners';
 import {
     pendingIssues,
     resolvedPickCount,
@@ -17,10 +21,6 @@ import {
     forEachChoiceOwner,
     visitPicks,
 } from '@/lib/utils/characters/choices/walk';
-import type {
-    ChoiceRefs,
-    WalkRefs,
-} from '@/lib/utils/characters/choices/owners';
 import {
     ownerName,
     picksAtStep,

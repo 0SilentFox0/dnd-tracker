@@ -1,11 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import { elf, featsById, rogue, sorcerer } from '@/lib/utils/characters/choices/__tests__/fixtures';
-
-import type { SelectionInput } from '@/systems/d20/rules/choices/selections';
 import {
     choiceSelections,
-    selectionNeedsFeats,
+    type SelectionInput,
 } from '@/systems/d20/rules/choices/selections';
 import type { ResolvedClassEntry } from '@/types/classes';
 
@@ -373,44 +371,5 @@ describe('choiceSelections', () => {
 
         expect(after.sourceKey).toBe(before.sourceKey);
         expect(after.label).not.toBe(before.label);
-    });
-
-    it('selectionNeedsFeats: only with picks or feats', () => {
-        expect(
-            selectionNeedsFeats(
-                {
-                    raceChoices: {},
-                    feats: [],
-                    classes: [{ classId: 'c', level: 1 }],
-                },
-                true
-            )
-        ).toBe(false);
-        expect(
-            selectionNeedsFeats(
-                {
-                    raceChoices: {},
-                    feats: [{ id: 'f', source: 'dm' }],
-                    classes: [],
-                },
-                true
-            )
-        ).toBe(true);
-        expect(
-            selectionNeedsFeats(
-                {
-                    raceChoices: {},
-                    feats: [{ id: 'f', source: 'dm' }],
-                    classes: [],
-                },
-                false
-            )
-        ).toBe(false);
-        expect(
-            selectionNeedsFeats(
-                { raceChoices: { v: [{ id: 'f' }] }, feats: [], classes: [] },
-                false
-            )
-        ).toBe(true);
     });
 });

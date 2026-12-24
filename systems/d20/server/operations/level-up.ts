@@ -1,6 +1,7 @@
 import type { NextResponse } from 'next/server';
 import type { Prisma } from '@prisma/client';
 
+import { withClassPicks } from '../../rules/choices/picks';
 import {
     classLevelUp,
     LevelUpBodySchema,
@@ -25,7 +26,6 @@ import {
 } from '@/lib/server/systems/kit';
 import { PUBLIC_USER_SELECT } from '@/lib/server/users/db-user';
 import { choicesStateOf } from '@/lib/utils/characters/choices/picks';
-import { withClassPicks } from '../../rules/choices/picks';
 import { hasPicks } from '@/lib/utils/characters/choices/read';
 import { applyLevelGain } from '@/lib/utils/characters/level-up/apply-level-gain';
 import { seenLevelOnLevelChange } from '@/lib/utils/characters/seen-level';

@@ -8,11 +8,11 @@ import { loadBookSpellsByIds } from '@/lib/server/spells/book-spells-by-ids';
 import { abilitySummary } from '@/lib/utils/abilities/summary';
 import { loadEquippedArtifactRows } from '@/lib/utils/battle/participant/extract-artifacts';
 import { getCharacterImmunities } from '@/lib/utils/characters/character-race-effects';
+import { walkOwners } from '@/lib/utils/characters/choices/owners';
 import {
     backgroundOpenCount,
     pendingCount,
 } from '@/lib/utils/characters/choices/pending';
-import { walkOwners } from '@/lib/utils/characters/choices/owners';
 import { buildCharacterSheet } from '@/lib/utils/characters/sheet';
 import { readSheetEffects } from '@/lib/utils/characters/sheet-effects/read';
 import {

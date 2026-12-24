@@ -9,7 +9,6 @@ import {
     unitAbilities,
 } from '@/lib/utils/abilities/read';
 import { ownedIn } from '@/lib/utils/abilities/registry/owned';
-import type { ChoiceGroup } from '@/types/choices';
 import { itemStatsFromRow } from '@/lib/utils/items/item-row';
 import {
     consumablePoolKey,
@@ -18,6 +17,7 @@ import {
 } from '@/lib/utils/items/pools';
 import type { Composition } from '@/lib/utils/rules/systems/catalog';
 import type { ResolvedAbility } from '@/types/abilities';
+import type { ChoiceGroup } from '@/types/choices';
 
 export type {
     ArtifactSetRowLike,

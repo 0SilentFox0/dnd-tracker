@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { empty, refs, scores } from '@/lib/utils/characters/choices/__tests__/fixtures';
-
 import { withBackground } from '@/lib/utils/backgrounds/selection';
+import { empty, refs, scores } from '@/lib/utils/characters/choices/__tests__/fixtures';
 import { planChoices } from '@/systems/d20/rules/choices/plan';
 import type { BackgroundData } from '@/types/backgrounds';
 import type { ChoicesState } from '@/types/choices';

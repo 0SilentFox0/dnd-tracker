@@ -8,6 +8,7 @@ import { characterKeys } from './keys';
 
 import { createDraft, updateDraft } from '@/lib/api/characters';
 import { classSkillChoice } from '@/lib/utils/characters/choices/class-skills';
+import type { ChoiceRefs } from '@/lib/utils/characters/choices/owners';
 import { pendingIssues } from '@/lib/utils/characters/choices/pending';
 import {
     draftChoicesState,
@@ -18,7 +19,6 @@ import {
     prunePicks,
     visitPicks,
 } from '@/lib/utils/characters/choices/walk';
-import type { ChoiceRefs } from '@/lib/utils/characters/choices/owners';
 import type { DraftInput } from '@/types/characters';
 import type { ChoiceIssue } from '@/types/choices';
 

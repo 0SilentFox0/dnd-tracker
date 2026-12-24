@@ -9,8 +9,8 @@ import { skillPicksBySource } from './picked';
 
 import type { AbilityKey } from '@/lib/constants/abilities';
 import { classSkillPool } from '@/lib/utils/characters/choices/class-skills';
-import { visitPicks } from '@/lib/utils/characters/choices/walk';
 import type { WalkRefs } from '@/lib/utils/characters/choices/owners';
+import { visitPicks } from '@/lib/utils/characters/choices/walk';
 import { halfProficiencyOf } from '@/lib/utils/characters/skills/half';
 import type { Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';

@@ -4,6 +4,7 @@ import {
     choicesBodyOf,
     choicesStateOf,
     keepStoredPicks,
+    selectionNeedsFeats,
 } from '@/lib/utils/characters/choices/picks';
 
 describe('picks helpers', () => {
@@ -78,6 +79,45 @@ describe('picks helpers', () => {
         expect(keepStoredPicks(next, null)).toEqual([
             { classId: 'c', level: 3 },
         ]);
+    });
+
+    it('selectionNeedsFeats: only with picks or feats', () => {
+        expect(
+            selectionNeedsFeats(
+                {
+                    raceChoices: {},
+                    feats: [],
+                    classes: [{ classId: 'c', level: 1 }],
+                },
+                true
+            )
+        ).toBe(false);
+        expect(
+            selectionNeedsFeats(
+                {
+                    raceChoices: {},
+                    feats: [{ id: 'f', source: 'dm' }],
+                    classes: [],
+                },
+                true
+            )
+        ).toBe(true);
+        expect(
+            selectionNeedsFeats(
+                {
+                    raceChoices: {},
+                    feats: [{ id: 'f', source: 'dm' }],
+                    classes: [],
+                },
+                false
+            )
+        ).toBe(false);
+        expect(
+            selectionNeedsFeats(
+                { raceChoices: { v: [{ id: 'f' }] }, feats: [], classes: [] },
+                false
+            )
+        ).toBe(true);
     });
 });
 

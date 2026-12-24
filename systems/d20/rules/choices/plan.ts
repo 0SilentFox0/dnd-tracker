@@ -1,3 +1,5 @@
+import { lineageName } from './picks';
+
 import type { AbilityKey } from '@/lib/constants/abilities';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
@@ -6,8 +8,8 @@ import {
     applyDelta,
     capIssues,
 } from '@/lib/utils/characters/choices/ability';
+import type { ChoiceRefs } from '@/lib/utils/characters/choices/owners';
 import { pendingIssues } from '@/lib/utils/characters/choices/pending';
-import { lineageName } from './picks';
 import { hasPicks } from '@/lib/utils/characters/choices/read';
 import {
     choiceIssue,
@@ -21,7 +23,6 @@ import {
     skillFlags,
     visitPicks,
 } from '@/lib/utils/characters/choices/walk';
-import type { ChoiceRefs } from '@/lib/utils/characters/choices/owners';
 import type {
     Choice,
     ChoiceErrorCode,

@@ -1,6 +1,7 @@
 import type { NextResponse } from 'next/server';
 import type { Prisma } from '@prisma/client';
 
+import { planChoices } from '../../rules/choices/plan';
 import { loadChoiceRefs } from './choice-refs';
 
 import 'server-only';
@@ -8,7 +9,6 @@ import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
 import { ContentError } from '@/lib/server/content/errors';
 import type { HeroDb } from '@/lib/server/systems/types';
 import { errorResponse } from '@/lib/utils/api/api-response';
-import { planChoices } from '../../rules/choices/plan';
 import type { ChoiceRefs } from '@/lib/utils/characters/choices/owners';
 import { classesEnabled } from '@/lib/utils/characters/classes/classes-enabled';
 import { toInputJson } from '@/lib/utils/common/json';

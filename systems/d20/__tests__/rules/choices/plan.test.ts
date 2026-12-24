@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import { empty, refs, rogue, scores, sorcerer } from '@/lib/utils/characters/choices/__tests__/fixtures';
-
 import {
     planChoices,
     type PlanInput,
