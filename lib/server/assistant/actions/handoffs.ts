@@ -15,6 +15,14 @@ export {
 } from './compendium-reads';
 export { buildAssistantHandoff, HANDOFF_INPUTS } from './handoff-navigation';
 
+/** They all open the compendium page */
+const COMPENDIUM_HANDOFFS: ReadonlySet<string> = new Set([
+    'compendium-read',
+    'compendium-preview',
+    'compendium-confirm',
+    'source-notes',
+]);
+
 const handoffs: AssistantActionDef[] = Object.entries(HANDOFF_INPUTS).map(
     ([kind, input]) => ({
         id: `handoff.${kind}`,
@@ -42,6 +50,7 @@ const handoffs: AssistantActionDef[] = Object.entries(HANDOFF_INPUTS).map(
                           : 'campaign:read',
             sessionOnly: true,
         },
+        ...(COMPENDIUM_HANDOFFS.has(kind) && { compendium: true as const }),
         effect: 'handoff',
         execute: async (caller, raw) =>
             buildAssistantHandoff(caller.actor, kind, raw, caller.locale),
@@ -59,6 +68,7 @@ export const HANDOFF_ACTIONS: readonly AssistantActionDef[] = [
                 'A permitted short summary; the human picks full materials and notes in the app.',
             input: COMPENDIUM_READ_INPUTS[operation],
             need: COMPENDIUM_NEED,
+            compendium: true,
             effect: 'read',
             handoff: async (caller) =>
                 caller.actor.via === 'token'

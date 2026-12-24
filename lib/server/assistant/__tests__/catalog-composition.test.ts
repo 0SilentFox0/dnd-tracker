@@ -6,6 +6,7 @@ fakeModule('@/lib/db', () => ({ prisma: {} }));
 
 import { CHARACTER_PROGRESSION_ACTIONS } from '@/lib/server/assistant/actions/character-progression';
 import { CHARACTER_ACTIONS } from '@/lib/server/assistant/actions/characters';
+import { HANDOFF_ACTIONS } from '@/lib/server/assistant/actions/handoffs';
 import { createActionCatalog } from '@/lib/server/assistant/catalog';
 import type { Actor } from '@/lib/utils/api/actor';
 import { parseRules } from '@/lib/utils/rules/schema';
@@ -24,6 +25,7 @@ beforeAll(async () => {
     const catalog = createActionCatalog([
         ...CHARACTER_ACTIONS,
         ...CHARACTER_PROGRESSION_ACTIONS,
+        ...HANDOFF_ACTIONS,
     ]);
 
     idsFor = (system) =>
@@ -37,6 +39,16 @@ const PROGRESSION = [
     'characters.progression.learn',
     'characters.progression.unlearn',
     'characters.progression.reset',
+];
+
+const COMPENDIUM = [
+    'handoff.compendium-read',
+    'handoff.compendium-preview',
+    'handoff.compendium-confirm',
+    'handoff.source-notes',
+    'compendium.options',
+    'compendium.reports',
+    'compendium.entries',
 ];
 
 describe('assistant catalog follows the campaign composition', () => {
@@ -72,10 +84,29 @@ describe('assistant catalog follows the campaign composition', () => {
             expect(ids).not.toContain(id);
     });
 
+    it.each(['dnd5e', 'homm'])('%s offers the compendium import', (key) => {
+        const ids = idsFor({ key });
+
+        for (const id of COMPENDIUM) expect(ids).toContain(id);
+    });
+
+    it('wfrp offers no compendium action and keeps the other handoffs', () => {
+        const ids = idsFor({ key: 'wfrp' });
+
+        for (const id of COMPENDIUM) expect(ids).not.toContain(id);
+
+        expect(ids).toContain('handoff.content-import');
+        expect(ids).toContain('handoff.credentials');
+    });
+
     it('without rules every action is listed', () => {
         const ids = idsFor();
 
-        for (const id of [...PROGRESSION, 'characters.advance'])
+        for (const id of [
+            ...PROGRESSION,
+            ...COMPENDIUM,
+            'characters.advance',
+        ])
             expect(ids).toContain(id);
     });
 });

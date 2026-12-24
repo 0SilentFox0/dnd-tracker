@@ -132,6 +132,8 @@ type ActionBase = {
     systemOperation?: string;
     /** Content kind the action works on; hidden where the campaign's composition lacks it */
     contentKind?: string;
+    /** Belongs to the JSON compendium import; hidden where the campaign's rule system has no adapters */
+    compendium?: true;
 };
 export type AssistantReadAction = ActionBase & {
     effect: 'read';
