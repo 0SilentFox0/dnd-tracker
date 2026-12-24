@@ -42,8 +42,8 @@ export async function loadScenes(
     );
 }
 
-/** The names come from the module metas, never from input */
-const MODULE_COLUMNS = Prisma.raw(
+/** `{ column: value }` of the module columns; the names come from the module metas, never from input */
+export const MODULE_COLUMNS_SQL = Prisma.raw(
     `jsonb_build_object(${Object.keys(MODULE_COLUMN_SELECT)
         .map((c) => `'${c}', "${c}"`)
         .join(', ')})`
@@ -66,7 +66,7 @@ export async function loadParticipants(
             columns: Record<string, unknown>;
         }[]
     >(
-        Prisma.sql`SELECT id, "battleId", snapshot::text AS "snapshotText", state::text AS "stateText", "snapshotHash", "isPending", ${MODULE_COLUMNS} AS columns FROM battle_participants WHERE "battleId" IN (${Prisma.join(sceneIds)}) ORDER BY "battleId", "orderIndex", id`
+        Prisma.sql`SELECT id, "battleId", snapshot::text AS "snapshotText", state::text AS "stateText", "snapshotHash", "isPending", ${MODULE_COLUMNS_SQL} AS columns FROM battle_participants WHERE "battleId" IN (${Prisma.join(sceneIds)}) ORDER BY "battleId", "orderIndex", id`
     );
 
     return rows.map((r) => ({

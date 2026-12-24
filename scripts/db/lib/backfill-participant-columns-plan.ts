@@ -1,42 +1,45 @@
 import { isRecord } from '@/lib/utils/common/is-record';
-import { slotWithColumns } from '@/lib/utils/rules/systems/participant-columns';
+import {
+    type ModuleColumns,
+    slotWithColumns,
+} from '@/lib/utils/rules/systems/participant-columns';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import { readSlot } from '@/scripts/db/lib/battle-state-shapes';
 
-export interface BattleMoraleRow {
+export interface ColumnsRow {
     id: string;
-    morale: number;
+    columns: ModuleColumns;
     /** `state::text`, for the compare-and-set of the write and the byte-exact revert */
     stateText: string;
 }
 
-export interface BattleMoraleChange {
+export interface ColumnsChange {
     id: string;
-    morale: number;
+    columns: ModuleColumns;
     before: string;
     after: string;
 }
 
-/** Rows whose slot does not say what the `morale` column says; settled by the rule every load of a battle applies, so nothing a player sees changes */
-export function planBattleMorale(rows: readonly BattleMoraleRow[]): {
-    changes: BattleMoraleChange[];
+/** Rows whose slot does not say what the module columns say; settled by the rule every load of a battle applies, so nothing a player sees changes */
+export function planParticipantColumns(rows: readonly ColumnsRow[]): {
+    changes: ColumnsChange[];
     unchanged: number;
 } {
-    const changes = rows.flatMap(({ id, morale, stateText }) => {
+    const changes = rows.flatMap(({ id, columns, stateText }) => {
         const state: unknown = JSON.parse(stateText);
 
         if (!isRecord(state)) return [];
 
         const slot: SystemSlot | undefined = readSlot(state);
 
-        const system = slotWithColumns(slot, { morale });
+        const system = slotWithColumns(slot, columns);
 
         return system === slot
             ? []
             : [
                   {
                       id,
-                      morale,
+                      columns,
                       before: stateText,
                       after: JSON.stringify({ ...state, system }),
                   },

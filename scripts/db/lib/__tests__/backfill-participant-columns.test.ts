@@ -1,38 +1,38 @@
 import { describe, expect, it } from 'vitest';
 
 import legacyRows from '@/lib/utils/battle/store/__tests__/fixtures/e2-legacy/homm5-participants.json';
-import {
-    applyBattleMorale,
-    BATTLE_STATE_STORE,
-} from '@/scripts/db/lib/backfill-battle-morale-ext-db';
-import {
-    type BattleMoraleRow,
-    planBattleMorale,
-} from '@/scripts/db/lib/backfill-battle-morale-ext-plan';
 import type {
     ExtSnapshot,
     ExtSnapshotRow,
 } from '@/scripts/db/lib/backfill-ext-common';
 import { revertExtSnapshot } from '@/scripts/db/lib/backfill-ext-db';
+import {
+    applyParticipantColumns,
+    BATTLE_STATE_STORE,
+} from '@/scripts/db/lib/backfill-participant-columns-db';
+import {
+    type ColumnsRow,
+    planParticipantColumns,
+} from '@/scripts/db/lib/backfill-participant-columns-plan';
 import type { RawDb } from '@/scripts/db/lib/raw-db';
 
-const row = (id: string, morale: number, state: unknown): BattleMoraleRow => ({
+const row = (id: string, morale: number, state: unknown): ColumnsRow => ({
     id,
-    morale,
+    columns: { morale },
     stateText: JSON.stringify(state),
 });
 
 const d20 = (data: object) => ({ system: { key: 'd20', data } });
 
-const planned = (rows: BattleMoraleRow[]) =>
+const planned = (rows: ColumnsRow[]) =>
     Object.fromEntries(
-        planBattleMorale(rows).changes.map((c) => [c.id, JSON.parse(c.after)])
+        planParticipantColumns(rows).changes.map((c) => [c.id, JSON.parse(c.after)])
     );
 
 const as = <T>(rows: unknown): T => rows as T;
 
 /** `battle_participants` in memory: the three statements of the backfill */
-function fakeDb(rows: BattleMoraleRow[]) {
+function fakeDb(rows: ColumnsRow[]) {
     const table = new Map(rows.map((r) => [r.id, { ...r }]));
 
     const db: RawDb = {
@@ -46,11 +46,11 @@ function fakeDb(rows: BattleMoraleRow[]) {
                         .map((r) => ({ id: r.id, text: r.stateText }))
                 );
 
-            const [next, id, before, morale] = values as [
+            const [next, id, before, columns] = values as [
                 string,
                 string,
                 string,
-                number | undefined,
+                string | undefined,
             ];
 
             const stored = table.get(id);
@@ -58,7 +58,8 @@ function fakeDb(rows: BattleMoraleRow[]) {
             if (
                 !stored ||
                 stored.stateText !== before ||
-                (morale !== undefined && stored.morale !== morale)
+                (columns !== undefined &&
+                    JSON.stringify(stored.columns) !== columns)
             )
                 return as<T>([]);
 
@@ -81,7 +82,7 @@ const snapshotOf = (rows: ExtSnapshotRow[]): ExtSnapshot => ({
     rows,
 });
 
-describe('planBattleMorale', () => {
+describe('planParticipantColumns', () => {
     it('creates the slot of a row without one', () => {
         expect(planned([row('a', 1, { facing: 's' })])).toEqual({
             a: { facing: 's', ...d20({ ext: { morale: { value: 1 } } }) },
@@ -114,7 +115,7 @@ describe('planBattleMorale', () => {
     });
 
     it('leaves equal rows, a slot of another base and a zero without an entry', () => {
-        const { changes, unchanged } = planBattleMorale([
+        const { changes, unchanged } = planParticipantColumns([
             row('a', 1, d20({ ext: { morale: { cap: 3, value: 1 } } })),
             row('b', 1, { system: { key: 'wfrp', data: { sin: 1 } } }),
             row('c', 0, {}),
@@ -150,14 +151,14 @@ describe('apply and revert', () => {
 
         let saved: ExtSnapshotRow[] = [];
 
-        const result = await applyBattleMorale(
+        const result = await applyParticipantColumns(
             db,
-            planBattleMorale(rows()).changes,
+            planParticipantColumns(rows()).changes,
             (next) => (saved = next)
         );
 
         expect(result).toEqual({ written: 2, skipped: [] });
-        expect(planBattleMorale([...table.values()]).changes).toEqual([]);
+        expect(planParticipantColumns([...table.values()]).changes).toEqual([]);
 
         await revertExtSnapshot(
             db,
@@ -172,13 +173,13 @@ describe('apply and revert', () => {
     it('a row a battle wrote meanwhile is skipped and stays out of the snapshot', async () => {
         const { db, table } = fakeDb(rows());
 
-        const { changes } = planBattleMorale(rows());
+        const { changes } = planParticipantColumns(rows());
 
-        table.get('a')!.morale = 3;
+        table.get('a')!.columns = { morale: 3 };
 
         let saved: ExtSnapshotRow[] = [];
 
-        const result = await applyBattleMorale(
+        const result = await applyParticipantColumns(
             db,
             changes,
             (next) => (saved = next)
@@ -194,9 +195,9 @@ describe('apply and revert', () => {
 
         let saved: ExtSnapshotRow[] = [];
 
-        await applyBattleMorale(
+        await applyParticipantColumns(
             db,
-            planBattleMorale(rows()).changes,
+            planParticipantColumns(rows()).changes,
             (next) => (saved = next)
         );
         table.get('b')!.stateText = '{"facing":"n"}';

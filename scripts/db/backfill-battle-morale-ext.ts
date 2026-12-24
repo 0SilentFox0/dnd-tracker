@@ -9,15 +9,6 @@ import { mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import {
-    applyBattleMorale,
-    BATTLE_STATE_STORE,
-    loadBattleMorale,
-} from '@/scripts/db/lib/backfill-battle-morale-ext-db';
-import {
-    type BattleMoraleChange,
-    planBattleMorale,
-} from '@/scripts/db/lib/backfill-battle-morale-ext-plan';
-import {
     type ExtCliArgs,
     extRowKey,
     extSnapshotFileName,
@@ -26,6 +17,15 @@ import {
     writeSnapshotAtomically,
 } from '@/scripts/db/lib/backfill-ext-common';
 import { revertExtSnapshot } from '@/scripts/db/lib/backfill-ext-db';
+import {
+    applyParticipantColumns,
+    BATTLE_STATE_STORE,
+    loadParticipantColumns,
+} from '@/scripts/db/lib/backfill-participant-columns-db';
+import {
+    type ColumnsChange,
+    planParticipantColumns,
+} from '@/scripts/db/lib/backfill-participant-columns-plan';
 import type { RawDb } from '@/scripts/db/lib/raw-db';
 import { assertSeedTarget } from '@/scripts/shared/seed-target';
 
@@ -57,7 +57,7 @@ async function revert(db: RawDb, { revertFile, force }: ExtCliArgs) {
 
 async function apply(
     db: RawDb,
-    changes: readonly BattleMoraleChange[],
+    changes: readonly ColumnsChange[],
     snapshotDir: string,
     target: Target
 ) {
@@ -76,14 +76,17 @@ async function apply(
 
     mkdirSync(snapshotDir, { recursive: true });
 
-    const { written, skipped } = await applyBattleMorale(db, changes, (rows) =>
-        writeSnapshotAtomically(file, {
-            version: 1,
-            kind: KIND,
-            createdAt: now.toISOString(),
-            ...target,
-            rows,
-        })
+    const { written, skipped } = await applyParticipantColumns(
+        db,
+        changes,
+        (rows) =>
+            writeSnapshotAtomically(file, {
+                version: 1,
+                kind: KIND,
+                createdAt: now.toISOString(),
+                ...target,
+                rows,
+            })
     );
 
     console.log(`written ${written}/${changes.length} · snapshot: ${file}`);
@@ -112,8 +115,8 @@ async function main() {
 
         if (args.mode === 'revert') return await revert(db, args);
 
-        const { changes, unchanged } = planBattleMorale(
-            await loadBattleMorale(db)
+        const { changes, unchanged } = planParticipantColumns(
+            await loadParticipantColumns(db)
         );
 
         console.log(

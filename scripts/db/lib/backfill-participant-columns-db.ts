@@ -1,9 +1,5 @@
 import { Prisma } from '@prisma/client';
 
-import type {
-    BattleMoraleChange,
-    BattleMoraleRow,
-} from '@/scripts/db/lib/backfill-battle-morale-ext-plan';
 import {
     extRowKey,
     type ExtSnapshotRow,
@@ -13,13 +9,18 @@ import {
     EXT_TX_OPTIONS,
     type ExtTextStore,
 } from '@/scripts/db/lib/backfill-ext-db';
+import type {
+    ColumnsChange,
+    ColumnsRow,
+} from '@/scripts/db/lib/backfill-participant-columns-plan';
+import { MODULE_COLUMNS_SQL } from '@/scripts/db/lib/battle-state-db';
 import type { RawDb } from '@/scripts/db/lib/raw-db';
 
 const TABLE = 'battle_participants';
 
-export const loadBattleMorale = (db: RawDb): Promise<BattleMoraleRow[]> =>
-    db.$queryRaw<BattleMoraleRow[]>(
-        Prisma.sql`SELECT id, morale, state::text AS "stateText" FROM battle_participants WHERE morale <> 0 OR (state #> '{system,data,ext,morale,value}') IS NOT NULL ORDER BY id`
+export const loadParticipantColumns = (db: RawDb): Promise<ColumnsRow[]> =>
+    db.$queryRaw<ColumnsRow[]>(
+        Prisma.sql`SELECT id, ${MODULE_COLUMNS_SQL} AS columns, state::text AS "stateText" FROM battle_participants ORDER BY id`
     );
 
 async function writeState(
@@ -51,7 +52,7 @@ export const BATTLE_STATE_STORE: ExtTextStore = {
         writeState(tx, row.id, next, Prisma.sql`state::text = ${expected}`),
 };
 
-export const plannedRow = (c: BattleMoraleChange): ExtSnapshotRow => ({
+export const plannedRow = (c: ColumnsChange): ExtSnapshotRow => ({
     table: TABLE,
     id: c.id,
     before: c.before,
@@ -59,9 +60,9 @@ export const plannedRow = (c: BattleMoraleChange): ExtSnapshotRow => ({
 });
 
 /** A row a running battle wrote meanwhile is skipped, not an error: the next run picks it up. `save` gets what a revert may have to restore, before each batch commits and after it. */
-export async function applyBattleMorale(
+export async function applyParticipantColumns(
     db: RawDb,
-    changes: readonly BattleMoraleChange[],
+    changes: readonly ColumnsChange[],
     save: (rows: ExtSnapshotRow[]) => void
 ): Promise<{ written: number; skipped: string[] }> {
     const done: ExtSnapshotRow[] = [];
@@ -81,7 +82,7 @@ export async function applyBattleMorale(
                     tx,
                     c.id,
                     c.after,
-                    Prisma.sql`state::text = ${c.before} AND morale = ${c.morale}`
+                    Prisma.sql`state::text = ${c.before} AND ${MODULE_COLUMNS_SQL} = ${JSON.stringify(c.columns)}::jsonb`
                 );
 
                 if (text !== undefined) texts.set(c.id, text);
