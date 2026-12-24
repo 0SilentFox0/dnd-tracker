@@ -1,60 +1,25 @@
 'use client';
 
-import { useMemo } from 'react';
-import { useTranslations } from 'next-intl';
+import { systemUiOf } from '@/components/systems';
+import type { AbilityFieldProps } from '@/components/systems/types';
+import { useCampaignRules } from '@/lib/hooks/campaigns';
 
-import { Label } from '@/components/ui/label';
-import { SelectField } from '@/components/ui/select-field';
-import { useMainSkills, usePersonalSkills } from '@/lib/hooks/skills';
-import type { CharacterFormBindings } from '@/lib/utils/characters/form/bindings';
+/** Fields the active modules add to the hero's abilities; nothing without such a module */
+export function CharacterAbilitiesSection(props: AbilityFieldProps) {
+    const { data: rules } = useCampaignRules(props.campaignId);
 
-interface CharacterAbilitiesSectionProps {
-    campaignId: string;
-    abilities: CharacterFormBindings['abilities'];
-}
+    if (!rules) return null;
 
-export function CharacterAbilitiesSection({
-    campaignId,
-    abilities,
-}: CharacterAbilitiesSectionProps) {
-    const t = useTranslations('characters.form.personalAbility');
+    const fields = systemUiOf(rules.system.key, rules.system.modules).forms
+        ?.abilityFields;
 
-    const { data: mainSkills = [] } = useMainSkills(campaignId);
-
-    const personalMainSkillId = mainSkills.find(
-        (ms) => ms.role === 'personal'
-    )?.id;
-
-    const { data: personalSkills = [] } = usePersonalSkills(
-        campaignId,
-        personalMainSkillId
-    );
-
-    const options = useMemo(
-        () => personalSkills.map((s) => ({ value: s.id, label: s.name })),
-        [personalSkills]
-    );
+    if (!fields?.length) return null;
 
     return (
         <div className="w-full space-y-4">
-            <div className="w-full min-w-0">
-                <Label htmlFor="personalSkillId">{t('label')}</Label>
-                <SelectField
-                    id="personalSkillId"
-                    value={abilities.data.personalSkillId}
-                    onValueChange={(value) =>
-                        abilities.set('personalSkillId', value)
-                    }
-                    options={options}
-                    placeholder={t('placeholder')}
-                    triggerClassName="w-full mt-1"
-                    allowNone
-                    noneLabel={t('none')}
-                />
-                <p className="mt-1 text-xs text-muted-foreground">
-                    {t('hint')}
-                </p>
-            </div>
+            {fields.map((Field, i) => (
+                <Field key={i} {...props} />
+            ))}
         </div>
     );
 }

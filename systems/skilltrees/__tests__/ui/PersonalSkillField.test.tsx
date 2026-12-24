@@ -2,7 +2,7 @@
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { CharacterAbilitiesSection } from '@/components/characters/abilities/CharacterAbilitiesSection';
+import { PersonalSkillField } from '@/systems/skilltrees/ui/character/PersonalSkillField';
 
 const hooks = vi.hoisted(() => ({
     useMainSkills: vi.fn(),
@@ -25,7 +25,7 @@ vi.mock('@/components/ui/select-field', () => ({
 
 const abilities = { data: { personalSkillId: '' }, set: vi.fn() };
 
-describe('CharacterAbilitiesSection', () => {
+describe('PersonalSkillField', () => {
     beforeEach(() => {
         hooks.usePersonalSkills.mockReturnValue({
             data: [{ id: 's1', name: 'Поклик', icon: null, description: null }],
@@ -45,7 +45,7 @@ describe('CharacterAbilitiesSection', () => {
             ],
         });
         render(
-            <CharacterAbilitiesSection campaignId="c" abilities={abilities} />
+            <PersonalSkillField campaignId="c" abilities={abilities} />
         );
 
         expect(hooks.usePersonalSkills).toHaveBeenCalledWith('c', 'm2');
@@ -58,7 +58,7 @@ describe('CharacterAbilitiesSection', () => {
         });
         hooks.usePersonalSkills.mockReturnValue({ data: undefined });
         render(
-            <CharacterAbilitiesSection campaignId="c" abilities={abilities} />
+            <PersonalSkillField campaignId="c" abilities={abilities} />
         );
 
         expect(hooks.usePersonalSkills).toHaveBeenCalledWith('c', undefined);

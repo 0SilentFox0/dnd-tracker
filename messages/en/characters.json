@@ -80,12 +80,6 @@
       "skillChoiceAny": "Choose any {count, plural, one {# skill} other {# skills}}",
       "level": "Level",
       "fromLevelHint": "A subclass is chosen from level {level}; the field is disabled until then."
-    },
-    "personalAbility": {
-      "label": "Ability (Personal)",
-      "placeholder": "Choose a skill from the Personal group",
-      "none": "Not chosen",
-      "hint": "A skill from the \"Personal\" main skill group"
     }
   },
   "stats": {

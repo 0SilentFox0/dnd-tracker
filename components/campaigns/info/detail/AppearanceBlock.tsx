@@ -13,7 +13,7 @@ import { Textarea } from '@/components/ui/textarea';
 interface AppearanceBlockProps {
     text: string | null;
     canEdit: boolean;
-    onSave: (text: string) => Promise<unknown>;
+    onSave?: (text: string) => Promise<unknown>;
     kind?: 'spell' | 'skill';
 }
 
@@ -44,7 +44,7 @@ export function AppearanceBlock({
         setSaving(true);
 
         try {
-            await onSave(draft);
+            await onSave?.(draft);
             setEditing(false);
         } finally {
             setSaving(false);

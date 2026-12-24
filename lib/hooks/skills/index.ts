@@ -15,4 +15,3 @@ export {
     useSkills,
     useUpdateSkill,
 } from './useSkills';
-export { useUpdateSkillAppearance } from './useUpdateSkillAppearance';

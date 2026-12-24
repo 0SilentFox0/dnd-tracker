@@ -150,5 +150,11 @@
     "saveFailed": "save failed",
     "saved": "Trees saved: {list}",
     "noneSaved": "No trees were saved"
+  },
+  "personalSkill": {
+    "label": "Ability (Personal)",
+    "placeholder": "Choose a skill from the Personal group",
+    "none": "Not chosen",
+    "hint": "A skill from the \"Personal\" main skill group"
   }
 }

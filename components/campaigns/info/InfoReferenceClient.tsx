@@ -148,12 +148,7 @@ export function InfoReferenceClient({
                 />
             )}
             {entry.kind === 'skill' && (
-                <SkillReferenceDetail
-                    key={entry.item.id}
-                    campaignId={campaignId}
-                    item={entry.item}
-                    isDM={isDM}
-                />
+                <SkillReferenceDetail key={entry.item.id} item={entry.item} />
             )}
             {entry.kind === 'artifact' && (
                 <ArtifactReferenceDetail

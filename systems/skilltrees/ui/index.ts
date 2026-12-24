@@ -1,6 +1,7 @@
 import { MainSkillsPage } from './content/MainSkillsPage';
 import { SkillsPage } from './content/SkillsPage';
 import { SkillTreesPage } from './content/SkillTreesPage';
+import { PersonalSkillField } from './character/PersonalSkillField';
 import { LevelUpOverlay } from './progression/LevelUpOverlay';
 import { SkillTreePanel } from './SkillTreePanel';
 
@@ -9,6 +10,7 @@ import { defineAddon } from '@/lib/utils/rules/systems/compose';
 import { useRaceSkillCount } from '@/systems/skilltrees/hooks';
 
 export const SKILLTREES_MODULE_UI = defineAddon<SystemUi>(() => ({
+    forms: { abilityFields: [PersonalSkillField] },
     sheet: { pathPanels: [SkillTreePanel], overlays: [LevelUpOverlay] },
     races: { useSkillCount: useRaceSkillCount },
     dmPages: {

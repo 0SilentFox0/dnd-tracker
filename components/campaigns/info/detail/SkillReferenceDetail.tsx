@@ -11,34 +11,14 @@ import {
     DetailSection,
 } from './DetailParts';
 
-import { useUpdateSkillAppearance } from '@/lib/hooks/skills';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import { formatMechanicsSkill } from '@/lib/utils/campaigns/info-reference';
 import type { SkillForReference } from '@/types/info-reference';
 
-interface SkillReferenceDetailProps {
-    campaignId: string;
-    item: SkillForReference;
-    isDM: boolean;
-}
-
-export function SkillReferenceDetail({
-    campaignId,
-    item,
-    isDM,
-}: SkillReferenceDetailProps) {
+export function SkillReferenceDetail({ item }: { item: SkillForReference }) {
     const ts = useTranslations('dashboard.reference.skill');
 
     const translate = useTranslator();
-
-    const {
-        draft: { data: appearance, set: setAppearance },
-        saveText,
-    } = useUpdateSkillAppearance(
-        campaignId,
-        item.id,
-        item.appearanceDescription ?? ''
-    );
 
     return (
         <DetailRoot>
@@ -56,12 +36,8 @@ export function SkillReferenceDetail({
             />
             <AppearanceBlock
                 kind="skill"
-                text={isDM ? appearance : (item.appearanceDescription ?? '')}
-                canEdit={isDM}
-                onSave={async (text) => {
-                    setAppearance(text);
-                    saveText(text);
-                }}
+                text={item.appearanceDescription ?? ''}
+                canEdit={false}
             />
             {item.description && (
                 <DetailSection title={ts('description')}>

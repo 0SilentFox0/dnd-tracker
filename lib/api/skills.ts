@@ -2,7 +2,6 @@ import {
     ApiError,
     campaignDelete,
     campaignGet,
-    campaignPatch,
     campaignPost,
     createCampaignCrudApi,
 } from '@/lib/api/client';
@@ -47,16 +46,6 @@ export async function deleteSkill(
     skillId: string
 ): Promise<{ ok: true }> {
     return campaignDelete<{ ok: true }>(campaignId, `/skills/${skillId}`);
-}
-
-export async function updateSkillAppearance(
-    campaignId: string,
-    skillId: string,
-    appearanceDescription: string | null
-): Promise<Skill> {
-    return campaignPatch<Skill>(campaignId, `/skills/${skillId}`, {
-        appearanceDescription,
-    });
 }
 
 export async function duplicateSkill(
