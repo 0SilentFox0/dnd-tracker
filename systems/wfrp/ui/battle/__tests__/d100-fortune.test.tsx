@@ -3,11 +3,15 @@ import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { FORTUNE_INPUT } from '../../../rules/percentile/fortune';
+import { WFRP_RULES } from '../../../rules/rules-preset';
+import { SCENE_SLOT } from '../../../rules/slots';
 import { D100RollBody } from '../D100RollBody';
 
 import type { RollBodyProps } from '@/components/systems/types';
+import { ParticipantSide } from '@/lib/constants/battle';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
+import { RulesetSchema } from '@/lib/utils/rules/schema';
 
 enableRealIntl();
 
@@ -86,5 +90,53 @@ describe('D100RollBody Fortune', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Кинути' }));
 
         expect(actions.roll).toHaveBeenCalledWith(73, 12);
+    });
+});
+
+describe('D100RollBody Momentum', () => {
+    afterEach(cleanup);
+
+    const shown = (
+        preset: 'legacy' | 'canon5e',
+        held: { side?: boolean; own?: boolean }
+    ) => {
+        const { wizard } = model(false);
+
+        const { view } = wizard as unknown as {
+            view: Record<string, unknown>;
+        };
+
+        view.rules = RulesetSchema.parse({ ...WFRP_RULES, edition: { preset } });
+        view.judged = {
+            target: null,
+            attackerSide: ParticipantSide.ALLY,
+            sceneState: SCENE_SLOT.write(
+                held.side ? { [ParticipantSide.ALLY]: true } : {}
+            ),
+        };
+        view.attacker = {
+            basicInfo: { id: 'a', side: ParticipantSide.ALLY },
+            abilities: {},
+            battleData: {
+                activeEffects: [],
+                system: { key: 'wfrp', data: { momentum: held.own || undefined } },
+            },
+        };
+
+        render(<D100RollBody wizard={wizard} />);
+
+        return screen.getByText(/Momentum/).textContent;
+    };
+
+    it('canon reads the Momentum of the attacker, not of the side', () => {
+        expect(shown('canon5e', { own: true })).toBe('Momentum: у вас');
+        cleanup();
+        expect(shown('canon5e', { side: true })).toBe('Momentum немає');
+    });
+
+    it('legacy keeps the Momentum of the side', () => {
+        expect(shown('legacy', { side: true })).toBe('Momentum: ваша сторона');
+        cleanup();
+        expect(shown('legacy', { own: true })).toBe('Momentum немає');
     });
 });

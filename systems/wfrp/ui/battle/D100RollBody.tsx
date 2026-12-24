@@ -2,7 +2,7 @@ import { useTranslations } from 'next-intl';
 
 import { isHelpless } from '../../rules/combat/attack-mods/helpless';
 import { fateLeftOf } from '../../rules/combat/fate';
-import { heldBy } from '../../rules/combat/momentum';
+import { hasMomentum, heldBy } from '../../rules/combat/momentum';
 import { canFeint } from '../../rules/combat/talent-flags';
 import { editionOf } from '../../rules/edition';
 import { SCENE_SLOT } from '../../rules/slots';
@@ -44,9 +44,16 @@ export function D100RollBody({
             ? view.targets.find((p) => p.basicInfo.id === state.targetIds[0])
             : undefined;
 
-    const momentum =
-        judged.attackerSide !== undefined &&
-        heldBy(SCENE_SLOT.read(judged.sceneState) ?? {}, judged.attackerSide);
+    const personal =
+        editionOf(view.rules).momentumModel === 'participant';
+
+    const momentum = personal
+        ? !!attacker && hasMomentum(attacker)
+        : judged.attackerSide !== undefined &&
+          heldBy(
+              SCENE_SLOT.read(judged.sceneState) ?? {},
+              judged.attackerSide
+          );
 
     return (
         <>
@@ -69,7 +76,9 @@ export function D100RollBody({
             )}
             <div className="mt-1 text-sm text-[var(--hud-muted)]">
                 {momentum
-                    ? t('momentum.held', { side: t('momentum.side') })
+                    ? t('momentum.held', {
+                          side: t(personal ? 'momentum.own' : 'momentum.side'),
+                      })
                     : t('momentum.none')}
             </div>
             {editionOf(view.rules).combatModsModel === 'canon' && (

@@ -56,7 +56,8 @@
         "momentum": {
           "held": "Momentum: {side}",
           "none": "No Momentum",
-          "side": "your side"
+          "side": "your side",
+          "own": "yours"
         }
       }
     },

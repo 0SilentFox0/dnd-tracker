@@ -56,7 +56,8 @@
         "momentum": {
           "held": "Momentum: {side}",
           "none": "Momentum немає",
-          "side": "ваша сторона"
+          "side": "ваша сторона",
+          "own": "у вас"
         }
       }
     },
