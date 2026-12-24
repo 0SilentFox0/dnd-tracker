@@ -15,71 +15,70 @@ export interface Hydrology {
     lakeDepth: Float32Array;
 }
 
-class MinHeap {
-    private keys: number[] = [];
-    private vals: number[] = [];
+/** Smallest key first, the smaller cell on a tie. A cell goes in at most once. */
+class CellHeap {
+    size = 0;
 
-    get size() {
-        return this.keys.length;
+    private readonly keys: Float32Array;
+    private readonly cells: Int32Array;
+
+    constructor(capacity: number) {
+        this.keys = new Float32Array(capacity);
+        this.cells = new Int32Array(capacity);
     }
 
-    push(key: number, val: number) {
-        let i = this.keys.length;
+    push(key: number, cell: number) {
+        const { keys, cells } = this;
 
-        this.keys.push(key);
-        this.vals.push(val);
+        let i = this.size++;
 
         while (i > 0) {
             const parent = (i - 1) >> 1;
 
-            if (this.less(parent, i)) break;
+            if (keys[parent] < key || (keys[parent] === key && cells[parent] < cell)) break;
 
-            this.swap(parent, i);
+            keys[i] = keys[parent];
+            cells[i] = cells[parent];
             i = parent;
         }
+
+        keys[i] = key;
+        cells[i] = cell;
     }
 
     pop(): number {
-        const top = this.vals[0];
+        const { keys, cells } = this;
 
-        const lastKey = this.keys.pop() as number;
+        const top = cells[0];
 
-        const lastVal = this.vals.pop() as number;
+        const size = --this.size;
 
-        if (this.keys.length > 0) {
-            this.keys[0] = lastKey;
-            this.vals[0] = lastVal;
+        const key = keys[size];
 
-            let i = 0;
+        const cell = cells[size];
 
-            for (;;) {
-                const l = 2 * i + 1;
+        let i = 0;
 
-                const r = l + 1;
+        for (;;) {
+            let child = 2 * i + 1;
 
-                let s = i;
+            if (child >= size) break;
 
-                if (l < this.keys.length && this.less(l, s)) s = l;
+            const right = child + 1;
 
-                if (r < this.keys.length && this.less(r, s)) s = r;
+            if (right < size && (keys[right] < keys[child] || (keys[right] === keys[child] && cells[right] < cells[child]))) child = right;
 
-                if (s === i) break;
+            if (key < keys[child] || (key === keys[child] && cell < cells[child])) break;
 
-                this.swap(s, i);
-                i = s;
-            }
+            keys[i] = keys[child];
+            cells[i] = cells[child];
+            i = child;
         }
 
+        keys[i] = key;
+        cells[i] = cell;
+
         return top;
-    }
-
-    private less(a: number, b: number) {
-        return this.keys[a] < this.keys[b] || (this.keys[a] === this.keys[b] && this.vals[a] < this.vals[b]);
-    }
-
-    private swap(a: number, b: number) {
-        [this.keys[a], this.keys[b]] = [this.keys[b], this.keys[a]];
-        [this.vals[a], this.vals[b]] = [this.vals[b], this.vals[a]];
     }
 }
 
@@ -93,13 +92,28 @@ export function priorityFlood(heights: Float32Array, grid: Grid): Hydrology {
 
     const done = new Uint8Array(n);
 
-    const heap = new MinHeap();
+    const heap = new CellHeap(n);
+
+    const touchesLand = (i: number): boolean => {
+        const x = i % grid.w;
+
+        const y = (i - x) / grid.w;
+
+        for (let ny = Math.max(0, y - 1); ny <= Math.min(grid.h - 1, y + 1); ny++) {
+            for (let nx = Math.max(0, x - 1); nx <= Math.min(grid.w - 1, x + 1); nx++) {
+                if (heights[ny * grid.w + nx] > SEA_LEVEL) return true;
+            }
+        }
+
+        return false;
+    };
 
     for (let i = 0; i < n; i++) {
         if (heights[i] <= SEA_LEVEL) {
             fill[i] = heights[i];
             done[i] = 1;
-            heap.push(heights[i], i);
+
+            if (touchesLand(i)) heap.push(heights[i], i);
         }
     }
 
@@ -110,14 +124,8 @@ export function priorityFlood(heights: Float32Array, grid: Grid): Hydrology {
 
         const cy = (cur - cx) / grid.w;
 
-        for (let dy = -1; dy <= 1; dy++) {
-            for (let dx = -1; dx <= 1; dx++) {
-                const nx = cx + dx;
-
-                const ny = cy + dy;
-
-                if ((dx === 0 && dy === 0) || nx < 0 || ny < 0 || nx >= grid.w || ny >= grid.h) continue;
-
+        for (let ny = Math.max(0, cy - 1); ny <= Math.min(grid.h - 1, cy + 1); ny++) {
+            for (let nx = Math.max(0, cx - 1); nx <= Math.min(grid.w - 1, cx + 1); nx++) {
                 const ni = ny * grid.w + nx;
 
                 if (done[ni]) continue;
@@ -143,18 +151,25 @@ export interface River {
     cells: number[];
 }
 
-/** Upstream cell count per cell (itself included); `fill` strictly rises away from the sea, so a descending sweep visits sources first. */
-export function flowAccumulation(hydro: Hydrology): Float32Array {
-    const n = hydro.fill.length;
+/** Upstream cell count per cell (itself included). */
+export function flowAccumulation({ dir }: Pick<Hydrology, 'dir'>): Float32Array {
+    const flow = new Float32Array(dir.length).fill(1);
 
-    const order = Array.from({ length: n }, (_, i) => i).sort((a, b) => hydro.fill[b] - hydro.fill[a]);
+    const inflows = new Uint8Array(dir.length);
 
-    const flow = new Float32Array(n).fill(1);
+    for (const to of dir) if (to >= 0) inflows[to]++;
 
-    for (const i of order) {
-        const to = hydro.dir[i];
+    const waits = inflows.slice();
 
-        if (to >= 0) flow[to] += flow[i];
+    for (let source = 0; source < dir.length; source++) {
+        if (inflows[source] > 0) continue;
+
+        // down to the first cell that still waits for another inflow
+        for (let cur = source, to = dir[cur]; to >= 0; cur = to, to = dir[cur]) {
+            flow[to] += flow[cur];
+
+            if (--waits[to] > 0) break;
+        }
     }
 
     return flow;

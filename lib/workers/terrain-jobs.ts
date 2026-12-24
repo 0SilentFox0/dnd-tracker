@@ -1,5 +1,6 @@
 import type { AutoColumns } from '@/lib/utils/canvas/terrain/auto-columns';
 import type { BakedMap, PictureSubject } from '@/lib/utils/canvas/terrain/picture';
+import type { SettlementSwatchId } from '@/lib/utils/canvas/terrain/settlement/swatches';
 import type { PaintedWater, WaterField, WaterSource } from '@/lib/utils/canvas/terrain/settlement/water-tex';
 import type { LocationGenParams, SettlementNames } from '@/lib/utils/terrain/generate/settlement/params';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
@@ -29,6 +30,10 @@ export interface TerrainJobs {
     preview: { subject: PictureSubject };
     /** The files of a map. */
     bake: { subject: PictureSubject };
+    /** Thumbnails of the palette of a settlement, as data URLs. */
+    swatches: { style: TerrainStyle; look: StampLook };
+    /** Pictures of the style cards of a settlement. */
+    cards: object;
 }
 
 /** Blurred biomes under the stamps placed by hand; undefined = as in the last answer, null = the biome is nowhere. */
@@ -47,6 +52,8 @@ export interface TerrainJobResults {
     /** Null where a worker cannot draw. */
     preview: ImageData | null;
     bake: BakedMap | null;
+    swatches: Map<SettlementSwatchId, string>;
+    cards: Map<string, string>;
 }
 
 export type TerrainJobKind = keyof TerrainJobs;
