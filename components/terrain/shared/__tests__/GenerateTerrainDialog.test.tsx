@@ -131,6 +131,27 @@ describe('GenerateTerrainDialog preview', () => {
         expect(screen.queryByRole('status')).toBeNull();
     });
 
+    it('back at the variant already shown there is nothing to wait for', async () => {
+        renderPreview.mockResolvedValueOnce({ width: 1, height: 1 } as ImageData);
+        renderPreview.mockReturnValue(new Promise<ImageData>(() => undefined));
+
+        const { ui } = setup();
+
+        render(ui(1));
+        await flush();
+        expect(screen.queryByRole('status')).toBeNull();
+
+        const seed = screen.getByRole('spinbutton');
+
+        fireEvent.change(seed, { target: { value: '2' } });
+        await flush();
+        expect(screen.getByRole('status')).toBeTruthy();
+
+        fireEvent.change(seed, { target: { value: '1' } });
+        await flush();
+        expect(screen.queryByRole('status')).toBeNull();
+    });
+
     it('ignores a render that resolves after the dialog unmounted', async () => {
         let resolve!: (i: ImageData) => void;
 

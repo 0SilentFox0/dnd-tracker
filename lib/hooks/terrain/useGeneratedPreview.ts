@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { releaseTerrainPreview, renderTerrainPreview } from '@/lib/utils/canvas/terrain/preview';
@@ -39,39 +39,41 @@ function show(canvas: HTMLCanvasElement | null, image: ImageData): void {
 export function useGeneratedPreview<P>({ open, paused, generate, request, size, preview }: Args<P>) {
     const north = useTranslations('terrain.location')('compassNorth');
 
-    const [rendering, setRendering] = useState(true);
-
     const canvasRef = useRef<HTMLCanvasElement>(null);
 
     /** The request whose picture is on the canvas. */
-    const shown = useRef('');
+    const [shown, setShown] = useState('');
+
+    const [failed, setFailed] = useState('');
 
     useEffect(() => releaseTerrainPreview, []);
 
     const { seed, style, params, param } = request;
 
-    useEffect(() => {
-        if (!open || paused) return;
-
+    const req = useMemo((): GenerateRequest => {
         const k = Math.min(1, preview.edge / Math.max(size.w, size.h));
 
-        const req: GenerateRequest = {
+        return {
             seed,
             style,
             size: { w: Math.max(1, Math.round(size.w * k)), h: Math.max(1, Math.round(size.h * k)) },
             ...(params && { extra: params.extra(param) }),
         };
+    }, [seed, style, params, param, preview.edge, size.w, size.h]);
 
-        const key = JSON.stringify([req, north]);
+    const key = JSON.stringify([req, north]);
 
-        if (shown.current === key) return;
+    const drawn = shown === key;
+
+    useEffect(() => {
+        if (!open || paused || drawn) return;
 
         const job = new AbortController();
 
         const { signal } = job;
 
         const draw = async () => {
-            setRendering(true);
+            setFailed('');
 
             try {
                 const { scene, masks } = await generate(req, signal);
@@ -83,14 +85,13 @@ export function useGeneratedPreview<P>({ open, paused, generate, request, size, 
                 if (signal.aborted) return;
 
                 show(canvasRef.current, image);
-                shown.current = key;
+                setShown(key);
             } catch (error) {
                 if (signal.aborted) return;
 
                 console.error('[terrain] preview failed', error);
+                setFailed(key);
             }
-
-            setRendering(false);
         };
 
         const cancelIdle = whenIdle(() => void draw());
@@ -99,7 +100,7 @@ export function useGeneratedPreview<P>({ open, paused, generate, request, size, 
             job.abort();
             cancelIdle();
         };
-    }, [open, paused, generate, seed, style, params, param, preview, size.w, size.h, north]);
+    }, [open, paused, drawn, generate, req, key, preview, north]);
 
-    return { canvasRef, rendering };
+    return { canvasRef, rendering: !drawn && failed !== key };
 }
