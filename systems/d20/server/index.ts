@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { CoreActionBody } from '../rules/actions/schema';
 import { backgroundsResource } from './content/backgrounds';
 import { classesResource } from './content/classes';
+import { D20_CONTENT } from './content/content-contribution';
 import { prepareClasses } from './hero/load-classes';
 import { D20_BALANCE } from './balance';
 import { D20_DRAFTS } from './draft';
@@ -10,6 +11,7 @@ import { D20_HERO_SERVER } from './hero';
 import { D20_OPERATIONS } from './operations';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { ClassColumnSchema } from '@/lib/schemas/classes';
 import type { SystemServer } from '@/lib/server/systems/types';
 import type { LegendaryActionBody } from '@/lib/utils/battle/actions/schema';
 import { D20_ERRORS } from '@/systems/d20/constants/errors';
@@ -25,9 +27,13 @@ export const D20_MODULE_SERVER: SystemServer = {
     participant: { prepareContext: [prepareClasses] },
     compendium: async () => (await import('./compendium')).D20_COMPENDIUM,
     contentKinds: {
-        classes: { resource: classesResource },
+        classes: {
+            resource: classesResource,
+            sharedSchemas: [[ClassColumnSchema, 'ClassColumn']],
+        },
         backgrounds: { resource: backgroundsResource },
     },
+    content: D20_CONTENT,
     routes: {
         character: {
             'level-up': { POST: { operation: 'level-up' } },

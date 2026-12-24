@@ -60,7 +60,6 @@ import {
 } from '@/lib/utils/abilities/read';
 import type { Actor } from '@/lib/utils/api/actor';
 import { localeOrRequest } from '@/lib/utils/api/translate-error';
-import { toGameClassData } from '@/lib/utils/characters/classes/row';
 import { byName } from '@/lib/utils/common/text';
 import { IMPORT_KINDS } from '@/lib/utils/content/import/kinds';
 import { importUnitsIntoCampaign } from '@/lib/utils/units/import-units';
@@ -156,16 +155,6 @@ const CORE_ABILITY_SOURCES: readonly AbilitySource[] = [
             prisma.unit.findMany({ where, select: { id: true, name: true } }),
     },
     {
-        source: 'class',
-        contentKind: 'classes',
-        order: 60,
-        load: (where) =>
-            prisma.gameClass.findMany({
-                where,
-                select: { id: true, name: true },
-            }),
-    },
-    {
         source: 'feat',
         contentKind: 'feats',
         order: 70,
@@ -206,8 +195,6 @@ async function owner(kind: OwnerKind, actor: Actor, ownerId: string) {
             return prisma.artifact.findFirst({ where });
         case OwnerKind.UNIT:
             return prisma.unit.findFirst({ where });
-        case OwnerKind.CLASS:
-            return prisma.gameClass.findFirst({ where });
         case OwnerKind.FEAT:
             return prisma.feat.findFirst({ where });
         default:
@@ -274,19 +261,6 @@ async function abilityGet(ctx: OperationContext) {
     const row = await owner(kind, actor, param('ownerId'));
 
     if (!row) throw new ContentError(API_ERRORS.NOT_FOUND, 404);
-
-    if (kind === OwnerKind.CLASS && 'features' in row) {
-        const cls = toGameClassData(
-            row as Parameters<typeof toGameClassData>[0]
-        );
-
-        return {
-            abilities: [
-                ...cls.features,
-                ...cls.subclasses.flatMap((s) => s.features),
-            ].flatMap((f) => f.abilities),
-        };
-    }
 
     return { abilities: readAbilities(kind, row).abilities };
 }

@@ -7,7 +7,6 @@ import {
     FeatPrerequisiteSchema,
     SpellGrantPolicySchema,
 } from '@/lib/schemas/choices';
-import { ClassColumnSchema } from '@/lib/schemas/classes';
 import {
     UnitSpellcastingSchema,
     UnitSpellGrantSchema,
@@ -116,7 +115,6 @@ const CORE_SHARED_SCHEMAS: ReadonlyArray<Entry> = [
     [WeaponStatsSchema, 'WeaponStats'],
     [ArmorStatsSchema, 'ArmorStats'],
     [ItemStatsSchema, 'ItemStats'],
-    [ClassColumnSchema, 'ClassColumn'],
     [ChoiceSchema, 'Choice'],
     [FeatPrerequisiteSchema, 'FeatPrerequisite'],
     [RulesetPatchSchema, 'RulesetPatch'],
