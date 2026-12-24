@@ -184,10 +184,13 @@
     "types/battle-scene.ts": 2,
     "types/battle.ts": 2,
     "types/campaigns.ts": 1,
-    "types/characters.ts": 9,
+    "types/character-sheet.ts": 2,
+    "types/character-state.ts": 1,
+    "types/characters.ts": 4,
     "types/content-import.ts": 2,
     "types/info-reference.ts": 6,
     "types/inventory.ts": 1,
+    "types/sheet-rolls.ts": 2,
     "types/units.ts": 1
   },
   "schema": [
