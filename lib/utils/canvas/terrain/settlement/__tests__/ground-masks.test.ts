@@ -138,6 +138,54 @@ describe('createSettlementGround', () => {
         expect(ground.touch({ x0: 10, y0: 20, x1: 14, y1: 30 }, [0])).toEqual([(7 * s.w) / W, (17 * s.h) / W, (17 * s.w) / W, (33 * s.h) / W]);
     });
 
+    describe('another scene over the same masks', () => {
+        const STROKE = { x: 30, y: 30, radius: 10, softness: 0, strength: 1 };
+
+        const CORNER = [-3, -3, 67, 67].map((v, i) => (v * (i % 2 ? scene().settlement!.h : scene().settlement!.w)) / 256);
+
+        function painted() {
+            const set = createMaskSet(256, 256, 1);
+
+            paintDab(set, 0, STROKE, 'paint');
+            paintDab(set, 1, { ...STROKE, x: 200 }, 'paint');
+
+            return { set, ...setup(set) };
+        }
+
+        it('has nothing to paint for a material that lies nowhere yet, and keeps the water', () => {
+            const { ground } = painted();
+
+            const water = ground.water();
+
+            expect(ground.follow({ ...scene(), materials: [...scene().materials, 'dirt'] }, [])).toEqual([]);
+            expect(ground.water()).toBe(water);
+        });
+
+        it('paints the part of a material that came or went, or whose picture has arrived', () => {
+            const { ground, set } = painted();
+
+            const { materials } = scene();
+
+            const texture = getMaterial('cobble').look.color.texture;
+
+            expect(ground.follow(scene(), ['/elsewhere.webp'])).toEqual([]);
+            expect(ground.follow(scene(), [texture])).toEqual([CORNER]);
+            expect(ground.follow({ ...scene(), materials: ['dirt', ...materials.slice(1)] }, [])).toEqual([CORNER, CORNER]);
+            paintDab(set, 2, STROKE, 'paint');
+            expect(ground.follow({ ...scene(), materials: ['dirt', materials[1], 'cobble'] }, [])).toEqual([CORNER]);
+        });
+
+        it('is painted whole in another style, seed or size', () => {
+            const { ground } = painted();
+
+            const { settlement } = scene();
+
+            expect(ground.follow({ ...scene(), style: 'ink' }, [])).toBeNull();
+            expect(ground.follow({ ...scene(), style: 'ink', seed: 99 }, [])).toBeNull();
+            expect(ground.follow({ ...scene(), style: 'ink', seed: 99, settlement: { ...settlement!, w: 2 * settlement!.w } }, [])).toBeNull();
+        });
+    });
+
     it('a part without the material is not painted', () => {
         const set = createMaskSet(256, 256, 1);
 

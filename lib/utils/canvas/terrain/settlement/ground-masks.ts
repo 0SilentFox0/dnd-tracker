@@ -1,4 +1,4 @@
-import { getMaterial } from '@/lib/constants/terrain';
+import { getMaterial, TERRAIN_MATERIALS } from '@/lib/constants/terrain';
 import { createCanvas as defaultCanvas } from '@/lib/utils/canvas/create-canvas';
 import { fillMaterial } from '@/lib/utils/canvas/terrain/material-fill';
 import { type Coverage, createCoverage } from '@/lib/utils/canvas/terrain/settlement/coverage';
@@ -42,6 +42,11 @@ export function groundAlpha(
     return out;
 }
 
+const MATERIAL_TEXTURES = new Set(Object.values(TERRAIN_MATERIALS).flatMap(({ look }) => Object.values(look).map(({ texture }) => texture)));
+
+/** Whether only the painted ground is made of this picture. */
+export const isMaterialTexture = (key: string): boolean => MATERIAL_TEXTURES.has(key);
+
 const isWaterMaterial = (id: string) => (SETTLEMENT_WATER_MATERIALS as readonly string[]).includes(id);
 
 function groundMaterial(id: string) {
@@ -56,8 +61,8 @@ function groundMaterial(id: string) {
 
 interface Layer {
     id: string;
-    /** Index of the mask texture it is painted in. */
-    mask: number;
+    /** Place in the materials of the scene, four to a mask texture. */
+    index: number;
     cover: Coverage;
 }
 
@@ -70,7 +75,8 @@ interface Layers {
     pool: Coverage;
 }
 
-function layersOf(scene: TerrainScene, set: MaskSet, createCanvas: MakeCanvas): Layers {
+/** Layers of the materials that stay where they were in the list are taken from `before`. */
+function layersOf(scene: TerrainScene, set: MaskSet, createCanvas: MakeCanvas, before?: Layers): Layers {
     const { w, h } = set;
 
     const noise = makeNoise(mulberry32(hashSeed(`m${scene.seed}`)));
@@ -82,10 +88,18 @@ function layersOf(scene: TerrainScene, set: MaskSet, createCanvas: MakeCanvas): 
     scene.materials.forEach((id, i) => {
         if (!set.data[i >> 2] || !groundMaterial(id)) return;
 
-        const cover = createCoverage(w, h, createCanvas, (out, rect) => groundAlpha(set.data[i >> 2], w, h, i & 3, noise, out, rect));
+        const list = isWaterMaterial(id) ? 'water' : 'ground';
 
-        (isWaterMaterial(id) ? water : ground).push({ id, mask: i >> 2, cover });
+        const layer = before?.[list].find((l) => l.id === id && l.index === i) ?? {
+            id,
+            index: i,
+            cover: createCoverage(w, h, createCanvas, (out, rect) => groundAlpha(set.data[i >> 2], w, h, i & 3, noise, out, rect)),
+        };
+
+        (list === 'water' ? water : ground).push(layer);
     });
+
+    if (before && before.water.length === water.length && water.every((l) => before.water.includes(l))) return { ...before, ground };
 
     const pool = createCoverage(w, h, createCanvas, (out, rect) => {
         const { x0, y0, x1, y1 } = rect;
@@ -97,6 +111,13 @@ function layersOf(scene: TerrainScene, set: MaskSet, createCanvas: MakeCanvas): 
     });
 
     return { w, h, ground, water, pool };
+}
+
+/** A part of the masks in su, with what the scaling mixes into it. */
+function boxOf({ x0, y0, x1, y1 }: DirtyRect, { w, h }: Layers, s: { w: number; h: number }): Box {
+    const [kx, ky] = [s.w / w, s.h / h];
+
+    return [(x0 - SCALING_REACH) * kx, (y0 - SCALING_REACH) * ky, (x1 + SCALING_REACH) * kx, (y1 + SCALING_REACH) * ky];
 }
 
 const wholeOf = ({ w, h }: Layers): DirtyRect => ({ x0: 0, y0: 0, x1: w, y1: h });
@@ -123,8 +144,10 @@ type PaintPart = (c: CanvasRenderingContext2D, area?: Box) => void;
  * channel and drawn between the generated ground and the fields; water materials only feed the water field.
  */
 export interface SettlementGround {
-    /** Another scene, other masks, materials or textures. */
+    /** Other masks: everything is read anew. */
     setSource(source: GroundSource): void;
+    /** Another scene over the same masks, or pictures that have arrived: the parts to paint anew, null = everything. */
+    follow(scene: TerrainScene, loaded: readonly string[]): Box[] | null;
     /** The masks changed inside `rect` of the textures `only` (absent = anywhere): the part of the settlement to paint anew. */
     touch(rect?: DirtyRect | null, only?: readonly number[] | null): Box | null;
     paint: PaintPart;
@@ -219,24 +242,50 @@ export function createSettlementGround(createCanvas: MakeCanvas = defaultCanvas)
             layers = layersOf(next.scene, next.set, createCanvas);
             water = null;
         },
+        follow(scene, loaded) {
+            if (!source || !layers) return [];
+
+            const { scene: before, set } = source;
+
+            const s = scene.settlement;
+
+            source = { ...source, scene, style: scene.style };
+
+            if (scene.style !== before.style || scene.seed !== before.seed || s?.w !== before.settlement?.w || s?.h !== before.settlement?.h) {
+                this.setSource(source);
+
+                return null;
+            }
+
+            const old = [...layers.ground, ...layers.water];
+
+            const kept = layersOf(scene, set, createCanvas, layers);
+
+            const now = [...kept.ground, ...kept.water];
+
+            const others = [
+                ...old.filter((l) => !now.includes(l)),
+                ...now.filter((l) => !old.includes(l) || loaded.includes(getMaterial(l.id).look[scene.style].texture)),
+            ];
+
+            layers = kept;
+
+            return s ? others.flatMap((l) => l.cover.filled().map((rect) => boxOf(rect, kept, s))) : [];
+        },
         touch(rect, only) {
             const s = source?.scene.settlement;
 
             if (!layers || !s) return null;
 
-            const touched = (l: Layer) => !only || only.includes(l.mask);
+            const touched = (l: Layer) => !only || only.includes(l.index >> 2);
 
-            const { w, h, ground, water: wet, pool } = layers;
+            const { ground, water: wet, pool } = layers;
 
             for (const l of [...ground, ...wet]) if (touched(l)) l.cover.touch(rect ?? null);
 
             if (wet.some(touched)) pool.touch(rect ?? null);
 
-            const { x0, y0, x1, y1 } = rect ?? wholeOf(layers);
-
-            const [kx, ky] = [s.w / w, s.h / h];
-
-            return [(x0 - SCALING_REACH) * kx, (y0 - SCALING_REACH) * ky, (x1 + SCALING_REACH) * kx, (y1 + SCALING_REACH) * ky];
+            return boxOf(rect ?? wholeOf(layers), layers, s);
         },
         paint(c, area) {
             const s = source?.scene.settlement;

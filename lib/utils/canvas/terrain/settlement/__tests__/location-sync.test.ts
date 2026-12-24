@@ -12,7 +12,7 @@ const pass = vi.hoisted(() => ({
     animated: false,
 }));
 
-const ground = vi.hoisted(() => ({ setSource: vi.fn(), touch: vi.fn(() => [1, 2, 3, 4]), paint: vi.fn(), cut: vi.fn(), water: vi.fn(() => null) }));
+const ground = vi.hoisted(() => ({ setSource: vi.fn(), follow: vi.fn((): number[][] | null => null), touch: vi.fn(() => [1, 2, 3, 4]), paint: vi.fn(), cut: vi.fn(), water: vi.fn(() => null) }));
 
 vi.mock('@/lib/utils/canvas/terrain/settlement/pass', () => ({ createSettlementPass: () => pass }));
 vi.mock('@/lib/utils/canvas/terrain/settlement/ground-masks', () => ({ createSettlementGround: () => ground }));
@@ -100,16 +100,33 @@ describe('createLocationSync', () => {
 
         sync.setScene({ ...scene, settlement: { ...settlement!, w: settlement!.w * 2 } }, new Map());
 
-        expect(ground.setSource).toHaveBeenCalledTimes(1);
+        expect(ground.follow).toHaveBeenCalledTimes(1);
+        expect(pass.touchGround).toHaveBeenCalledWith(null);
     });
 
-    it('reads the masks whole when the materials change', () => {
+    it('paints only the parts of the materials that are others or whose picture has arrived', () => {
         const { sync } = opened();
 
-        sync.setScene({ ...scene, materials: ['cobble'] }, new Map());
+        const next = { ...scene, materials: ['cobble'] };
 
-        expect(ground.setSource).toHaveBeenCalledTimes(1);
-        expect(pass.touchGround).toHaveBeenCalledWith(null);
+        const picture = {} as TexImageSource;
+
+        ground.follow.mockReturnValueOnce([[1, 2, 3, 4], [5, 6, 7, 8]]).mockReturnValueOnce([]);
+        sync.setScene(next, new Map());
+
+        expect(ground.follow).toHaveBeenLastCalledWith(next, []);
+        expect(pass.touchGround.mock.calls).toEqual([[[1, 2, 3, 4]], [[5, 6, 7, 8]]]);
+        expect(pass.setPaintedWater).toHaveBeenCalledTimes(1);
+
+        sync.setScene(next, new Map([['/cobble.webp', picture]]));
+
+        expect(ground.follow).toHaveBeenLastCalledWith(next, ['/cobble.webp']);
+
+        sync.setScene(next, new Map([['/cobble.webp', picture]]));
+
+        expect(ground.follow).toHaveBeenCalledTimes(2);
+        expect(ground.setSource).not.toHaveBeenCalled();
+        expect(pass.touchGround).toHaveBeenCalledTimes(2);
     });
 
     it('replays the labels onto a pass created later', () => {

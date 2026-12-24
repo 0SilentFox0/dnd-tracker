@@ -48,6 +48,19 @@ export function createLocationSync(gl: WebGL2RenderingContext, triVao: WebGLVert
         settle();
     }
 
+    /** Paints what another scene or the pictures that came with it change in the painted ground. */
+    function follow(next: TerrainScene, loaded: string[]): void {
+        if (!masks) return;
+
+        const parts = ground.follow(next, loaded);
+
+        if (!parts) pass?.touchGround(null);
+
+        for (const part of parts ?? []) pass?.touchGround(part);
+
+        settle();
+    }
+
     function settle(): void {
         pass?.setPaintedWater(ground.water());
     }
@@ -69,18 +82,20 @@ export function createLocationSync(gl: WebGL2RenderingContext, triVao: WebGLVert
 
             if (labels) pass.setLabels(labels);
 
-            for (const [key, value] of textures) images.set(key, value);
+            const loaded = [...textures].filter(([key, value]) => images.get(key) !== value);
+
+            for (const [key, value] of loaded) images.set(key, value);
 
             pass.setScene(next, textures);
 
             const { settlement } = next;
 
-            const nextSig = [next.style, next.seed, next.materials, images.size, settlement?.w, settlement?.h].join('|');
+            const nextSig = [next.style, next.seed, next.materials, settlement?.w, settlement?.h].join('|');
 
-            if (nextSig !== sig) {
-                sig = nextSig;
-                reload();
-            }
+            if (nextSig === sig && loaded.length === 0) return;
+
+            sig = nextSig;
+            follow(next, loaded.map(([key]) => key));
         },
         setLabels(next) {
             labels = next;

@@ -10,6 +10,7 @@ vi.mock('@/lib/utils/canvas/terrain/settlement/paint-base', () => ({ paintBase: 
 vi.mock('@/lib/utils/canvas/terrain/settlement/paint-top', () => ({ paintTop: (...a: unknown[]) => paintTop(...a) }));
 vi.mock('@/lib/utils/canvas/terrain/settlement/painted/paint-top', () => ({ paintTopPainted: (...a: unknown[]) => paintTopPainted(...a) }));
 
+import { getMaterial } from '@/lib/constants/terrain';
 import { mockFactory } from '@/lib/utils/canvas/terrain/settlement/__tests__/mock-ctx';
 import { createSettlementPass } from '@/lib/utils/canvas/terrain/settlement/pass';
 import * as waterTex from '@/lib/utils/canvas/terrain/settlement/water-tex';
@@ -131,6 +132,17 @@ describe('SettlementPass', () => {
         expect(painted()).toEqual({ base: 4 * TILES, top: 3 * TILES });
         expect(paintTopPainted).toHaveBeenCalledTimes(TILES);
         expect(paintBase.mock.lastCall![2]).toMatchObject({ look: 'painted' });
+    });
+
+    it('the picture of a material leaves what does not use it alone', () => {
+        const { pass, scene } = opened();
+
+        pass.setScene(scene, new Map([[getMaterial('cobble').look.color.texture, {} as TexImageSource]]));
+        pass.draw(frame);
+        expect(painted()).toEqual({ base: TILES, top: TILES });
+        pass.setScene(scene, new Map([['roof-slate', { width: 8, height: 8 } as TexImageSource]]));
+        pass.draw(frame);
+        expect(painted()).toEqual({ base: 2 * TILES, top: 2 * TILES });
     });
 
     it('paints the first picture in slices and gives the page back between them', async () => {

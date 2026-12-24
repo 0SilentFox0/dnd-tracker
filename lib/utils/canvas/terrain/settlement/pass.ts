@@ -5,6 +5,7 @@ import { changesOf, labelChanges, waterChanged } from '@/lib/utils/canvas/terrai
 import { createComposite } from '@/lib/utils/canvas/terrain/settlement/composite';
 import type { MakeCanvas, SettlementFrame, SettlementView } from '@/lib/utils/canvas/terrain/settlement/frame';
 import { drawFullPicture } from '@/lib/utils/canvas/terrain/settlement/full-picture';
+import { isMaterialTexture } from '@/lib/utils/canvas/terrain/settlement/ground-masks';
 import { createLayerPainter, type PaintedGround } from '@/lib/utils/canvas/terrain/settlement/layer-painter';
 import { createScreen } from '@/lib/utils/canvas/terrain/settlement/screen';
 import { createSheets } from '@/lib/utils/canvas/terrain/settlement/sheets';
@@ -216,7 +217,7 @@ export function createSettlementPass(
 
         if (fresh.includes(SETTLEMENT_TEXTURES.sea)) water.invalidateSea();
 
-        if (fresh.length > 0) texturesDirty = true;
+        if (!fresh.every(isMaterialTexture)) texturesDirty = true;
 
         const nextS = settlementOf(nextScene);
 

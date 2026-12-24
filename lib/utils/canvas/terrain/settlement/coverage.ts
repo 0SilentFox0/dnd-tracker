@@ -12,6 +12,8 @@ export interface Coverage {
     touch(rect: DirtyRect | null): void;
     /** Brings the part up to date and says whether anything lies there. */
     anyIn(rect: DirtyRect): boolean;
+    /** The blocks where something lies. */
+    filled(): DirtyRect[];
     /** The coverage as the alpha of a canvas, up to date where `anyIn` was asked. */
     canvas(): HTMLCanvasElement;
 }
@@ -112,6 +114,11 @@ export function createCoverage(w: number, h: number, createCanvas: MakeCanvas, c
             });
 
             return any;
+        },
+        filled() {
+            this.anyIn({ x0: 0, y0: 0, x1: w, y1: h });
+
+            return Array.from(filled.keys()).filter((i) => filled[i]).map(blockOf);
         },
         canvas() {
             if (!ctx) {
