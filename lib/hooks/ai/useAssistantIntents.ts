@@ -22,6 +22,7 @@ import {
     type IntentFilters,
     rejectAssistantIntent,
 } from '@/lib/api/assistant';
+import { proposalReceipt } from '@/lib/utils/ai/proposal-receipt';
 import type { IntentDetail } from '@/types/assistant';
 
 export function useAssistantIntents(
@@ -94,28 +95,7 @@ export function useAssistantIntents(
             return applyAiProposal(campaignId, id);
         },
         onSuccess: async (result, id) => {
-            await consumeReceipt({
-                id: `legacy:${id}`,
-                status: 'applied',
-                effectsStatus: 'complete',
-                result: {
-                    data: null,
-                    affected: [
-                        'deck' in result
-                            ? {
-                                  domain: 'show',
-                                  id: result.deck.id,
-                                  name: 'Show',
-                              }
-                            : {
-                                  domain: 'scenario',
-                                  id: result.id,
-                                  name: 'Scenario',
-                              },
-                    ],
-                    warnings: [],
-                },
-            });
+            await consumeReceipt(proposalReceipt(id, result));
         },
         onSettled: refresh,
     });
