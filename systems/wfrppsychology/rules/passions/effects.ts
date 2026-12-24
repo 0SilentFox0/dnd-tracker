@@ -4,7 +4,8 @@ import { isFrenzied } from '@/systems/wfrppsychology/rules/frenzy';
 import { compelTargets, groupsOf } from '@/systems/wfrppsychology/rules/passions/table';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
-import { inGroup, psychBlocked, wfrpState, withWfrpState } from '@/systems/wfrp/rules/public';
+import { inGroup, psychBlocked } from '@/systems/wfrp/rules/public';
+import { psychologyState, withPsychologyState } from '@/systems/wfrppsychology/rules/state';
 
 const isAnimosity = (e: { kind?: string }) => e.kind === 'animosity';
 
@@ -22,7 +23,7 @@ export function animosityDue(
     )
         return [];
 
-    return Object.entries(wfrpState(p).compelled ?? {}).flatMap(([key, e]) =>
+    return Object.entries(psychologyState(p).compelled ?? {}).flatMap(([key, e]) =>
         isAnimosity(e) && compelTargets(ps, p, e.group, map).length > 0
             ? [{ key, group: e.group }]
             : []
@@ -34,12 +35,12 @@ const without = (
     drop: (key: string, e: { group: string; kind?: string }) => boolean
 ): BattleParticipant => {
     const left = Object.fromEntries(
-        Object.entries(wfrpState(p).compelled ?? {}).filter(
+        Object.entries(psychologyState(p).compelled ?? {}).filter(
             ([k, e]) => !drop(k, e)
         )
     );
 
-    return withWfrpState(p, {
+    return withPsychologyState(p, {
         compelled: Object.keys(left).length ? left : undefined,
     });
 };
@@ -61,7 +62,7 @@ export function ventOnAttack(
 
     if (!attacker) return ps;
 
-    const hit = Object.values(wfrpState(attacker).compelled ?? {}).filter(
+    const hit = Object.values(psychologyState(attacker).compelled ?? {}).filter(
         (e) => isAnimosity(e) && inGroup(defender, e.group)
     );
 

@@ -12,7 +12,8 @@ import { compelTargets, passionsOf } from '@/systems/wfrppsychology/rules/passio
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';
-import { applyWfrpCondition, conditionLevel, editionOf, groupLabel, inGroup, isPsychImmune, norm, psychologyOf, selfTest, wfrpState, willTarget, withWfrpState } from '@/systems/wfrp/rules/public';
+import { applyWfrpCondition, conditionLevel, editionOf, groupLabel, inGroup, isPsychImmune, norm, psychologyOf, selfTest, willTarget } from '@/systems/wfrp/rules/public';
+import { psychologyState, withPsychologyState } from '@/systems/wfrppsychology/rules/state';
 
 const extendedOf = (rules?: Ruleset) =>
     editionOf(rules).psychologyModel === 'extended';
@@ -36,7 +37,7 @@ function endFrenzy(
     ctx: { round: number; rules?: Ruleset; rng?: Rng }
 ): SystemConditionResult {
     const cleared = ps.map((p) =>
-        p.basicInfo.id === id ? withWfrpState(p, { frenzy: undefined }) : p
+        p.basicInfo.id === id ? withPsychologyState(p, { frenzy: undefined }) : p
     );
 
     const name = cleared.find((p) => p.basicInfo.id === id)?.basicInfo.name;
@@ -76,7 +77,7 @@ export function wfrpFrenzyRoundStart(
     const messages: LogLine[] = [];
 
     for (const p of ps)
-        if (wfrpState(p).frenzy && frenzyEnds(ps, p, ctx)) {
+        if (psychologyState(p).frenzy && frenzyEnds(ps, p, ctx)) {
             const r = endFrenzy(participants, p.basicInfo.id, ctx);
 
             participants = r.participants;
@@ -121,8 +122,8 @@ export function tryEnterFrenzy(
     if (
         !me ||
         !extendedOf(ctx.rules) ||
-        wfrpState(me).frenzy ||
-        wfrpState(me).frenzyTried === ctx.round ||
+        psychologyState(me).frenzy ||
+        psychologyState(me).frenzyTried === ctx.round ||
         !inPlay(me) ||
         conditionLevel(me, 'stunned') > 0 ||
         !ps.some((o) => inPlay(o) && isHostile(ctx.map, me, o))
@@ -142,14 +143,14 @@ export function tryEnterFrenzy(
     if (!passed)
         return {
             participants: ps.map((p) =>
-                p === me ? withWfrpState(p, { frenzyTried: ctx.round }) : p
+                p === me ? withPsychologyState(p, { frenzyTried: ctx.round }) : p
             ),
             messages: [textRef('battleWfrp.log.frenzyFail', args)],
         };
 
     const entered = ps.map((p) =>
         p === me
-            ? withWfrpState(p, {
+            ? withPsychologyState(p, {
                   frenzy: true,
                   frenzyTried: ctx.round,
                   fear: undefined,
@@ -187,7 +188,7 @@ export function wfrpFrenzyTurnStart(
 
     if (!me || !extendedOf(ctx.rules)) return none;
 
-    if (wfrpState(me).frenzy) {
+    if (psychologyState(me).frenzy) {
         if (!frenzyEnds(ps, me, ctx))
             return { ...none, messages: chargeLine(ps, me, ctx.map) };
 
@@ -239,7 +240,7 @@ export function wfrpPassionsJoin(
 
             const current = participants.find((p) => p.basicInfo.id === id)!;
 
-            if (wfrpState(current).psychologyTested?.[key]) continue;
+            if (psychologyState(current).psychologyTested?.[key]) continue;
 
             const isNew = !fresh || fresh.has(id);
 
@@ -279,14 +280,14 @@ export function wfrpPassionsJoin(
 
             participants = participants.map((p) =>
                 p.basicInfo.id === id
-                    ? withWfrpState(p, {
+                    ? withPsychologyState(p, {
                           psychologyTested: {
-                              ...wfrpState(p).psychologyTested,
+                              ...psychologyState(p).psychologyTested,
                               [key]: 1,
                           },
                           ...(!passed && {
                               compelled: {
-                                  ...wfrpState(p).compelled,
+                                  ...psychologyState(p).compelled,
                                   [key]: {
                                       group,
                                       round: ctx.round,
@@ -324,13 +325,13 @@ export function wfrpPassionsRoundStart(
     let participants = ps;
 
     for (const p of ps) {
-        const entries = Object.entries(wfrpState(p).compelled ?? {});
+        const entries = Object.entries(psychologyState(p).compelled ?? {});
 
         if (entries.length === 0) continue;
 
         const id = p.basicInfo.id;
 
-        const kept = { ...wfrpState(p).compelled };
+        const kept = { ...psychologyState(p).compelled };
 
         for (const [key, entry] of entries) {
             if (compelTargets(ps, p, entry.group, ctx.map).length === 0) {
@@ -370,7 +371,7 @@ export function wfrpPassionsRoundStart(
 
         participants = participants.map((o) =>
             o.basicInfo.id === id
-                ? withWfrpState(o, {
+                ? withPsychologyState(o, {
                       compelled: Object.keys(kept).length ? kept : undefined,
                   })
                 : o

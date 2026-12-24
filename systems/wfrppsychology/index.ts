@@ -1,4 +1,9 @@
-import { isAfraid, isAfraidOf } from '@/systems/wfrppsychology/rules/fear';
+import {
+    cleanseFear,
+    isAfraid,
+    isAfraidOf,
+} from '@/systems/wfrppsychology/rules/fear';
+import { markWarLeader } from '@/systems/wfrppsychology/rules/fear-test';
 import {
     assertFrenzyMove,
     assertPassions,
@@ -15,6 +20,10 @@ import { wfrpFlagellantFrenzy } from '@/systems/wfrppsychology/rules/passions/fl
 import { wfrpVentAfterAttack } from '@/systems/wfrppsychology/rules/passions/vent';
 import { wfrpFearRound, wfrpPsychology } from '@/systems/wfrppsychology/rules/psychology';
 import { wfrpPsychologyGate } from '@/systems/wfrppsychology/rules/psychology-gate';
+import {
+    PSYCHOLOGY,
+    redactPsychologySlot,
+} from '@/systems/wfrppsychology/rules/state';
 
 import { defineAddon } from '@/lib/utils/rules/systems/compose';
 import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
@@ -32,8 +41,18 @@ export const WFRPPSYCHOLOGY_MODULE = defineAddon<RuleSystemDefinition>(() => ({
                         isAfraidOf(target, attacker.basicInfo.id) ? 1 : 0,
                 ],
                 damageBonus: [frenzyDamage],
+                leadershipGained: [markWarLeader],
+                psychologyCleansed: [cleanseFear],
+                concealedLines: [
+                    'battleWfrp.log.psychologyPass',
+                    'battleWfrp.log.psychologyFail',
+                ],
             },
         },
+    },
+    participant: {
+        upgradeState: [PSYCHOLOGY.upgrade],
+        redactSlot: [redactPsychologySlot],
     },
     combat: {
         onDamaged: [wfrpFlagellantFrenzy],

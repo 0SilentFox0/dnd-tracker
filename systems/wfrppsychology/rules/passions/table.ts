@@ -1,7 +1,8 @@
 import { inPlay, isHostile,resolvedAbilitiesOf } from '@/lib/utils/battle/kit';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
-import { inGroup, type PassionKind, psychBlocked, traitEffects, wfrpState } from '@/systems/wfrp/rules/public';
+import { inGroup, type PassionKind, psychBlocked, traitEffects } from '@/systems/wfrp/rules/public';
+import { psychologyState } from '@/systems/wfrppsychology/rules/state';
 
 export const HATRED_SL_BONUS = 1;
 
@@ -45,7 +46,7 @@ export function hatredSl(
     attacker: BattleParticipant,
     target: BattleParticipant
 ): number {
-    const killed = wfrpState(attacker).hatredKill;
+    const killed = psychologyState(attacker).hatredKill;
 
     const hated = passionsOf(attacker).filter(
         (x) => x.passion === 'hatred' && x.group && inGroup(target, x.group)

@@ -8,6 +8,7 @@ import type {
     SystemConditionResult,
 } from '@/lib/utils/rules/systems/types';
 import type { BattleParticipant } from '@/types/battle';
+import type { LogLine } from '@/types/text';
 
 export interface WfrpCombatExtensions {
     /** Runs before the checks of the base; a throw rejects the action, `waivesAction` lets it through without one */
@@ -26,6 +27,17 @@ export interface WfrpCombatExtensions {
     damageBonus?: readonly ((
         ctx: MitigateCtx
     ) => { key: string; value: number })[];
+    /** Leadership has just lifted this ally */
+    leadershipGained?: readonly ((
+        ally: BattleParticipant,
+        leader: BattleParticipant
+    ) => BattleParticipant)[];
+    /** A cleanse of psychology removes more than Broken; null when there is nothing to remove */
+    psychologyCleansed?: readonly ((
+        p: BattleParticipant
+    ) => { participant: BattleParticipant; messages: LogLine[] } | null)[];
+    /** Log keys whose `target` number players must not see; the text has a twin `<key>Hidden` */
+    concealedLines?: readonly string[];
     /** A Condition has just been gained or has grown */
     conditionGained?: readonly ((
         participants: BattleParticipant[],

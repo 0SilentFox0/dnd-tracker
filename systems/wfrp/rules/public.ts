@@ -16,7 +16,6 @@ export {
 // Slots and the participant state
 export {
     ACTION_SLOT,
-    type FearEntry,
     PARTICIPANT_STATE,
     SHEET_SLOT,
 } from '@/systems/wfrp/rules/slots';

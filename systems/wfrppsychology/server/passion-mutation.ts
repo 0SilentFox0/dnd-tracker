@@ -16,7 +16,8 @@ import {
     textRef,
 } from '@/lib/utils/battle/kit';
 import { BattleAccessError } from '@/lib/utils/battle/store/errors';
-import { editionOf, groupLabel, WFRP_ERRORS, wfrpState } from '@/systems/wfrp/rules/public';
+import { editionOf, groupLabel, WFRP_ERRORS } from '@/systems/wfrp/rules/public';
+import { psychologyState } from '@/systems/wfrppsychology/rules/state';
 
 export const passionSchema = z
     .object({
@@ -57,7 +58,7 @@ export function passionMutation(
     )
         throw reject(API_ERRORS.ACTION_USED);
 
-    const entries = Object.entries(wfrpState(actor).compelled ?? {}).filter(
+    const entries = Object.entries(psychologyState(actor).compelled ?? {}).filter(
         ([key, e]) =>
             (body.mode === 'release' || e.kind === 'animosity') &&
             (!body.key || key === body.key)

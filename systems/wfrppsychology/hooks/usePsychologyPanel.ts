@@ -13,7 +13,8 @@ import { frenzyOp, intimidateOp, passionOp } from '@/systems/wfrppsychology/api/
 import { isFrenzied, mayFrenzy } from '@/systems/wfrppsychology/rules/frenzy';
 import { animosityDue, hatesTarget } from '@/systems/wfrppsychology/rules/passions';
 import type { BattleParticipant } from '@/types/battle';
-import { editionOf, groupLabel, wfrpState } from '@/systems/wfrp/rules/public';
+import { editionOf, groupLabel } from '@/systems/wfrp/rules/public';
+import { psychologyState } from '@/systems/wfrppsychology/rules/state';
 
 export interface PsychologyPanel {
     canFrenzy: boolean;
@@ -60,7 +61,7 @@ export function usePsychologyPanel(
     const canFrenzy =
         mayFrenzy(hero) &&
         !isFrenzied(hero) &&
-        wfrpState(hero).frenzyTried !== battle.currentRound &&
+        psychologyState(hero).frenzyTried !== battle.currentRound &&
         foes.length > 0;
 
     const vent = animosityDue(order, hero, battle.map).map((e) => ({
@@ -69,7 +70,7 @@ export function usePsychologyPanel(
     }));
 
     const release = viewer.isDM
-        ? Object.entries(wfrpState(hero).compelled ?? {}).map(([key, e]) => ({
+        ? Object.entries(psychologyState(hero).compelled ?? {}).map(([key, e]) => ({
               key,
               group: groupLabel(e.group),
               passion: e.kind ?? 'hatred',

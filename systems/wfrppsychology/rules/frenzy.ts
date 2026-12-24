@@ -12,7 +12,8 @@ import {
 } from '@/lib/utils/battle/kit';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridKind } from '@/types/battle-grid';
-import { conditionLevel, hasTalent, traitEffects, wfrpState } from '@/systems/wfrp/rules/public';
+import { conditionLevel, hasTalent, traitEffects } from '@/systems/wfrp/rules/public';
+import { psychologyState } from '@/systems/wfrppsychology/rules/state';
 
 export const FRENZY_DAMAGE_BONUS = 1;
 
@@ -31,7 +32,7 @@ export const hasFury = (p: BattleParticipant): boolean =>
 
 /** In a Frenzy until Stunned or down (p184); immune to other psychology meanwhile */
 export const isFrenzied = (p: BattleParticipant): boolean =>
-    wfrpState(p).frenzy === true &&
+    psychologyState(p).frenzy === true &&
     inPlay(p) &&
     conditionLevel(p, 'stunned') === 0;
 

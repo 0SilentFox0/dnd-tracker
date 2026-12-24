@@ -18,7 +18,8 @@ import {
 } from '@/lib/utils/battle/kit';
 import { applyMainActionUsed } from '@/lib/utils/battle/participant/helpers';
 import { rngOf } from '@/lib/utils/common/rng';
-import { armourPenaltyFor, COOL_REF, coolTarget, editionOf, isPsychImmune, participantChars, resolveModeSources, resolvePercentileTest, selfModes, selfSlMod, selfTest, selfTestMod, skillTarget, WFRP_ERRORS, wfrpState, withWfrpState } from '@/systems/wfrp/rules/public';
+import { armourPenaltyFor, COOL_REF, coolTarget, editionOf, isPsychImmune, participantChars, resolveModeSources, resolvePercentileTest, selfModes, selfSlMod, selfTest, selfTestMod, skillTarget, WFRP_ERRORS } from '@/systems/wfrp/rules/public';
+import { psychologyState, withPsychologyState } from '@/systems/wfrppsychology/rules/state';
 import { requireOwnTurnActor } from '@/systems/wfrp/server/public';
 
 export const intimidateSchema = z
@@ -176,11 +177,11 @@ export function intimidateMutation(
 
         if (!frightened || p.basicInfo.id !== body.targetId) return p;
 
-        const held = wfrpState(p).fear?.[id];
+        const held = psychologyState(p).fear?.[id];
 
-        return withWfrpState(p, {
+        return withPsychologyState(p, {
             fear: {
-                ...wfrpState(p).fear,
+                ...psychologyState(p).fear,
                 [id]: {
                     rating: Math.max(rating, held?.rating ?? 0),
                     sl: held?.sl ?? 0,

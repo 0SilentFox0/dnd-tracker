@@ -52,13 +52,6 @@ const STATE_FIELDS: OwnFields<WfrpParticipantState> = {
     conditionRules: true,
     guardUsed: true,
     sessionUsed: true,
-    psychologyTested: true,
-    fear: true,
-    fearTestBy: true,
-    frenzy: true,
-    frenzyTried: true,
-    compelled: true,
-    hatredKill: true,
     pending: true,
 };
 

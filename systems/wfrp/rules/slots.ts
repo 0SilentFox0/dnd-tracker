@@ -197,19 +197,6 @@ export interface WfrpParticipantState extends WfrpSpellState {
     /** Under a Malignant Influence: a Minor miscast becomes Major, canon5e (p237) */
     malignant?: true;
     conditionTests?: string[];
-    psychologyTested?: Partial<Record<string, number>>;
-    /** Unresolved Fear by source id, canon5e (p183): SL gathered so far toward `rating`, `round` of the last roll */
-    fear?: Record<string, FearEntry>;
-    /** In a Frenzy, canon5e (p184) */
-    frenzy?: true;
-    /** Round of the last Willpower test to enter a Frenzy: one try per turn */
-    frenzyTried?: number;
-    /** Hatred (must attack the group) or Animosity (`kind`: must insult or attack it) the fighter failed to master, canon5e (p183-184); `round` is when it took hold */
-    compelled?: Record<string, CompelEntry>;
-    /** Hatred group whose member this fighter killed: its `slAfterKill` Hatred then gives +2 SL (p227) */
-    hatredKill?: string;
-    /** The War Leader whose Leadership Test replaces Cool for this fighter's next Fear tests (p128) */
-    fearTestBy?: string;
     /** Conditions whose once-per-encounter guard already fired this battle */
     guardUsed?: Partial<Record<string, true>>;
     /** Once-per-session talent powers spent since the last session reset (ability keys) */
@@ -222,18 +209,6 @@ export interface LastCast {
     at?: { x: number; y: number };
     targets?: { x: number; y: number }[];
     critBonus?: 'criticalDamage' | 'totalPower' | 'unstoppableForce';
-}
-
-export interface CompelEntry {
-    group: string;
-    round: number;
-    kind?: 'animosity';
-}
-
-export interface FearEntry {
-    rating: number;
-    sl: number;
-    round: number;
 }
 
 const finite = (v: unknown): v is number =>
@@ -377,55 +352,6 @@ const readOutcome = (
 ): Partial<WfrpParticipantState> => {
     const weaponWear = numberMap(raw.weaponWear);
 
-    const tested = isRecord(raw.psychologyTested)
-        ? Object.fromEntries(
-              Object.entries(raw.psychologyTested).filter(([, v]) => finite(v))
-          )
-        : undefined;
-
-    const fear = isRecord(raw.fear)
-        ? Object.fromEntries(
-              Object.entries(raw.fear).flatMap(([id, e]) =>
-                  isRecord(e) &&
-                  finite(e.rating) &&
-                  finite(e.sl) &&
-                  finite(e.round)
-                      ? [
-                            [
-                                id,
-                                {
-                                    rating: e.rating,
-                                    sl: e.sl,
-                                    round: e.round,
-                                },
-                            ],
-                        ]
-                      : []
-              )
-          )
-        : undefined;
-
-    const compelled = isRecord(raw.compelled)
-        ? Object.fromEntries(
-              Object.entries(raw.compelled).flatMap(([k, e]) =>
-                  isRecord(e) && typeof e.group === 'string' && finite(e.round)
-                      ? [
-                            [
-                                k,
-                                {
-                                    group: e.group,
-                                    round: e.round,
-                                    ...(e.kind === 'animosity' && {
-                                        kind: 'animosity' as const,
-                                    }),
-                                },
-                            ],
-                        ]
-                      : []
-              )
-          )
-        : undefined;
-
     return {
         ...(finite(raw.fireWounds) && { fireWounds: raw.fireWounds }),
         ...(isRecord(raw.breathRoll) &&
@@ -462,25 +388,12 @@ const readOutcome = (
                 (k): k is string => typeof k === 'string'
             ),
         }),
-        ...(typeof raw.hatredKill === 'string' && {
-            hatredKill: raw.hatredKill,
-        }),
-        ...(typeof raw.fearTestBy === 'string' && {
-            fearTestBy: raw.fearTestBy,
-        }),
         ...(isRecord(raw.guardUsed) && {
             guardUsed: Object.fromEntries(
                 Object.entries(raw.guardUsed)
                     .filter(([, v]) => v === true)
                     .map(([k]) => [k, true as const])
             ),
-        }),
-        ...(raw.frenzy === true && { frenzy: true as const }),
-        ...(finite(raw.frenzyTried) && { frenzyTried: raw.frenzyTried }),
-        ...(fear && Object.keys(fear).length > 0 && { fear }),
-        ...(compelled && Object.keys(compelled).length > 0 && { compelled }),
-        ...(tested && {
-            psychologyTested: tested as Record<string, number>,
         }),
     };
 };

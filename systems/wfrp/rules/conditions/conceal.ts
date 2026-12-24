@@ -1,4 +1,6 @@
-import { textRef } from '@/lib/utils/battle/kit';
+import { wfrpExt } from '../extensions';
+
+import { dynamicTextRef, textRef } from '@/lib/utils/battle/kit';
 import type { LogLine } from '@/types/text';
 
 export function concealWfrpLine(line: LogLine): LogLine {
@@ -15,12 +17,11 @@ export function concealWfrpLine(line: LogLine): LogLine {
     if (
         message === 'battleWfrp.log.endTestSuccess' ||
         message === 'battleWfrp.log.endTestFail' ||
-        message === 'battleWfrp.log.psychologyPass' ||
-        message === 'battleWfrp.log.psychologyFail'
+        wfrpExt().combat?.concealedLines?.includes(message)
     ) {
         const { target: _target, ...rest } = params ?? {};
 
-        return textRef(`${message}Hidden`, rest);
+        return dynamicTextRef(`${message}Hidden`, rest);
     }
 
     return line;

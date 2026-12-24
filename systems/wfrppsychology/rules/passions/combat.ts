@@ -22,6 +22,7 @@ import {
     hatredSl,
 } from '@/systems/wfrppsychology/rules/passions/table';
 import { editionOf, groupLabel, inGroup, WFRP_ERRORS, wfrpState } from '@/systems/wfrp/rules/public';
+import { psychologyState } from '@/systems/wfrppsychology/rules/state';
 
 const FURY_DIE = 10;
 
@@ -53,7 +54,7 @@ export function assertPassions(ctx: ActionAssertCtx): void {
     if (ctx.kind === 'cast') return;
 
     for (const { group, kind } of Object.values(
-        wfrpState(actor).compelled ?? {}
+        psychologyState(actor).compelled ?? {}
     )) {
         if (
             kind !== 'animosity' &&

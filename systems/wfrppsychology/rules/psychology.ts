@@ -16,7 +16,8 @@ import type { SystemConditionResult } from '@/lib/utils/rules/systems/types';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';
-import { applyWfrpCondition, EDITION_PROFILES, editionOf, type EditionProfile, FEAR_REF, type FearEntry, frightensUndead, isPsychImmune, isSuccess, isUndead, PSYCHOLOGY_PASS_SL, type PsychologyKind, psychologyOf, resolvePercentileTest, selfSlMod, selfTest, selfTestMod, wfrpState, withWfrpState } from '@/systems/wfrp/rules/public';
+import { applyWfrpCondition, EDITION_PROFILES, editionOf, type EditionProfile, FEAR_REF, frightensUndead, isPsychImmune, isSuccess, isUndead, PSYCHOLOGY_PASS_SL, type PsychologyKind, psychologyOf, resolvePercentileTest, selfSlMod, selfTest, selfTestMod } from '@/systems/wfrp/rules/public';
+import { type FearEntry, psychologyState, withPsychologyState } from '@/systems/wfrppsychology/rules/state';
 
 interface Threat {
     kind: PsychologyKind;
@@ -87,7 +88,7 @@ function pickThreat(
         null
     );
 
-    const done = wfrpState(tester).psychologyTested ?? {};
+    const done = psychologyState(tester).psychologyTested ?? {};
 
     if (!top) return undefined;
 
@@ -226,7 +227,7 @@ function testTester(
 
     st.participants = st.participants.map((p) =>
         p.basicInfo.id === tester.basicInfo.id
-            ? withWfrpState(p, { psychologyTested: tested })
+            ? withPsychologyState(p, { psychologyTested: tested })
             : p
     );
 }
@@ -313,7 +314,7 @@ function fearRound(
 
     if (!tester) return ps;
 
-    const entries: Record<string, FearEntry> = { ...wfrpState(tester).fear };
+    const entries: Record<string, FearEntry> = { ...psychologyState(tester).fear };
 
     const rolledNow = Object.values(entries).some((e) => e.round >= ctx.round);
 
@@ -331,7 +332,7 @@ function fearRound(
     if (due.length === 0)
         return added.length
             ? ps.map((p) =>
-                  p === tester ? withWfrpState(p, { fear: entries }) : p
+                  p === tester ? withPsychologyState(p, { fear: entries }) : p
               )
             : ps;
 
@@ -392,7 +393,7 @@ function fearRound(
 
     return ps.map((p) =>
         p === tester
-            ? withWfrpState(p, {
+            ? withPsychologyState(p, {
                   fear: Object.keys(left).length ? left : undefined,
               })
             : p
@@ -416,7 +417,7 @@ export function wfrpFearRound(
     let participants = ps;
 
     for (const p of ps) {
-        const fear = wfrpState(p).fear;
+        const fear = psychologyState(p).fear;
 
         if (!fear || isFrenzied(p)) continue;
 
@@ -443,7 +444,7 @@ export function wfrpFearRound(
         const cut = cleared ? undefined : kept;
 
         participants = participants.map((x) =>
-            x === p ? withWfrpState(x, { fear: cut }) : x
+            x === p ? withPsychologyState(x, { fear: cut }) : x
         );
 
         if (cut)

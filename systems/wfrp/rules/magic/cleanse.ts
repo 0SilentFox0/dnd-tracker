@@ -7,7 +7,7 @@ import {
 } from '../conditions/catalog';
 import { conditionLocked } from '../conditions/condition-rules';
 import { conditionLevel } from '../conditions/levels';
-import { wfrpState, withWfrpState } from '../state';
+import { wfrpExt } from '../extensions';
 import { applyCasterCost } from './caster-cost';
 
 import type { Ruleset } from '@/lib/utils/battle/kit';
@@ -74,23 +74,22 @@ function cleanseOne(
     p: BattleParticipant,
     effect: WfrpCleanseEffect,
     levels: number | 'all',
-    messages: LogLine[]
+    messages: LogLine[],
+    rules?: Ruleset
 ): BattleParticipant {
     const { conditions } = effect;
 
     if (conditions === 'psychology') {
-        let next = reduceLogged(p, 'broken', levels, messages);
+        return (wfrpExt(rules).combat?.psychologyCleansed ?? []).reduce(
+            (next, cleanse) => {
+                const cleansed = cleanse(next);
 
-        if (wfrpState(next).fear) {
-            next = withWfrpState(next, { fear: undefined });
-            messages.push(
-                textRef('battleWfrp.log.fearCleansed', {
-                    target: p.basicInfo.name,
-                })
-            );
-        }
+                messages.push(...(cleansed?.messages ?? []));
 
-        return next;
+                return cleansed?.participant ?? next;
+            },
+            reduceLogged(p, 'broken', levels, messages)
+        );
     }
 
     if (conditions === 'any') {
@@ -175,7 +174,7 @@ export function applyWfrpCleanse(
 
         if (!target) continue;
 
-        const next = cleanseOne(target, effect, levels, messages);
+        const next = cleanseOne(target, effect, levels, messages, ctx.rules);
 
         if (next === target) continue;
 

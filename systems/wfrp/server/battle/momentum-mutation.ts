@@ -16,11 +16,10 @@ import {
 import { conditionLevel } from '../../rules/conditions/levels';
 import { selfSlMod, selfTestMod } from '../../rules/conditions/test-mod';
 import { editionOf } from '../../rules/edition';
+import { wfrpExt } from '../../rules/extensions';
 import { resolveModeSources } from '../../rules/percentile/advantage';
 import { resolvePercentileTest } from '../../rules/percentile/resolve';
 import { wfrpTestBonus } from '../../rules/percentile/test-bonus';
-import { withWfrpState } from '../../rules/state';
-import { hasTalent } from '../../rules/traits/talents';
 import { drilledTransfer, leaveInFighting } from './drilled-momentum';
 import { assertParticipantMomentum, requireOwnTurnActor } from './preamble';
 
@@ -175,9 +174,10 @@ function leadership(
 
         const lifted = withMomentum(p, true, ctx.meta.rules);
 
-        return hasTalent(actor, 'warLeader')
-            ? withWfrpState(lifted, { fearTestBy: id })
-            : lifted;
+        return (wfrpExt(ctx.meta.rules).combat?.leadershipGained ?? []).reduce(
+            (ally, gained) => gained(ally, actor),
+            lifted
+        );
     });
 
     const action = newBattleAction(

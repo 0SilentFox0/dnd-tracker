@@ -1,7 +1,8 @@
 import { replaceParticipant, textRef } from '@/lib/utils/battle/kit';
 import type { DamagedHook } from '@/lib/utils/rules/systems/types';
 import { mayFrenzy } from '@/systems/wfrppsychology/rules/frenzy';
-import { editionOf, hasTalent, wfrpState, withWfrpState } from '@/systems/wfrp/rules/public';
+import { editionOf, hasTalent } from '@/systems/wfrp/rules/public';
+import { psychologyState, withPsychologyState } from '@/systems/wfrppsychology/rules/state';
 
 /** Penance Bearer with a Frenzy of their own falls into it at the first wound, no test */
 export const wfrpFlagellantFrenzy: DamagedHook = (ctx, result) => {
@@ -10,14 +11,14 @@ export const wfrpFlagellantFrenzy: DamagedHook = (ctx, result) => {
     if (
         ctx.amount <= 0 ||
         p.combatStats.currentHp <= 0 ||
-        wfrpState(p).frenzy ||
+        psychologyState(p).frenzy ||
         !hasTalent(p, 'flagellant') ||
         !mayFrenzy(p) ||
         editionOf(ctx.rules).psychologyModel !== 'extended'
     )
         return result;
 
-    const frenzied = withWfrpState(p, { frenzy: true, fear: undefined });
+    const frenzied = withPsychologyState(p, { frenzy: true, fear: undefined });
 
     return {
         ...result,

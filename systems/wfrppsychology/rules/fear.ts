@@ -1,10 +1,26 @@
 import { isFrenzied } from '@/systems/wfrppsychology/rules/frenzy';
 
+import { textRef } from '@/lib/utils/battle/kit';
 import type { BattleParticipant } from '@/types/battle';
-import { wfrpState } from '@/systems/wfrp/rules/public';
+import {
+    psychologyState,
+    withPsychologyState,
+} from '@/systems/wfrppsychology/rules/state';
 
 export const isAfraid = (p: BattleParticipant): boolean =>
-    !isFrenzied(p) && Object.keys(wfrpState(p).fear ?? {}).length > 0;
+    !isFrenzied(p) && Object.keys(psychologyState(p).fear ?? {}).length > 0;
 
 export const isAfraidOf = (p: BattleParticipant, sourceId: string): boolean =>
-    !isFrenzied(p) && wfrpState(p).fear?.[sourceId] !== undefined;
+    !isFrenzied(p) && psychologyState(p).fear?.[sourceId] !== undefined;
+
+export const cleanseFear = (p: BattleParticipant) =>
+    psychologyState(p).fear
+        ? {
+              participant: withPsychologyState(p, { fear: undefined }),
+              messages: [
+                  textRef('battleWfrp.log.fearCleansed', {
+                      target: p.basicInfo.name,
+                  }),
+              ],
+          }
+        : null;
