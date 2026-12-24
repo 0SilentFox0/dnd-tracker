@@ -371,7 +371,7 @@ describe('лист персонажа: запити до БД', () => {
             { maxLevel: 20, rules: DEFAULT_RULES }
         );
 
-        expect(sheet.progression.freePoints).toBe(0);
+        expect(sheet.progression?.freePoints).toBe(0);
     });
 
     it('без вивчених вузлів і особистого скіла — без скілів, шкіл і заклинань кампанії', async () => {
@@ -429,6 +429,17 @@ describe('лист персонажа: запити до БД', () => {
             id: { in: ['attack'] },
         });
         expect(second.select.spells.where).toBeDefined();
+    });
+
+    it('a campaign without skill trees sends no personal skill, free points or levels', async () => {
+        const sheet = await buildSheetFor(
+            { ...character, characteristics: {} } as never,
+            { isDM: false, isOwner: true },
+            { maxLevel: 20, rules: defaultRulesFor({ key: 'wfrp' }) }
+        );
+
+        for (const part of ['personalSkill', 'progression', 'maxLevel'])
+            expect(sheet).not.toHaveProperty(part);
     });
 
     describe('hero role', () => {

@@ -431,20 +431,13 @@
     "pending": false,
     "note": null
   },
-  "maxLevel": 20,
   "identity": {
     "id": "ch1",
     "name": "Герой",
     "avatar": null,
-    "level": 3,
-    "className": "",
-    "archetype": "universal",
-    "subclass": null,
     "race": "Людина",
     "raceIcon": null,
-    "raceColor": null,
-    "classIcon": null,
-    "alignment": null
+    "raceColor": null
   },
   "hp": {
     "total": 12,
@@ -548,12 +541,6 @@
     },
     "artifacts": [],
     "sets": []
-  },
-  "personalSkill": null,
-  "progression": {
-    "freePoints": 0,
-    "level": 3,
-    "seenLevel": null
   },
   "story": {
     "biography": null,

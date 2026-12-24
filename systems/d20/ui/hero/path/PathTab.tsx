@@ -54,7 +54,7 @@ export function PathTab({ levelUp }: HeroPathTabProps) {
                     />
                     <ClassesHeader
                         progressions={progressions}
-                        maxLevel={sheet.maxLevel}
+                        maxLevel={sheet.maxLevel ?? 0}
                         onAddClass={
                             levelUp ? () => setAddingClass(true) : undefined
                         }

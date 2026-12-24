@@ -19,7 +19,8 @@ import type { HeroBuild } from '@/lib/utils/rules/systems/types';
 export interface CharacterContext {
     context: CampaignSpellContext;
     race: Prisma.RaceGetPayload<object> | null;
-    freePoints: number;
+    /** Absent when no module of the composition spends points */
+    freePoints?: number;
     /** null = the system has no hero build */
     build: HeroBuild | null;
 }
@@ -109,9 +110,8 @@ export async function loadCharacterContext(
 
     return {
         race,
-        freePoints:
-            contributions.find((c) => c.freePoints !== undefined)?.freePoints ??
-            0,
+        freePoints: contributions.find((c) => c.freePoints !== undefined)
+            ?.freePoints,
         build: hero?.build ?? null,
         context: {
             ext: Object.assign({}, ...contributions.map((c) => c.ext)),

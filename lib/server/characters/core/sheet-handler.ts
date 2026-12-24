@@ -173,10 +173,12 @@ export async function buildSheetFor(
                   description: personal.description,
               }
             : null,
-        progression: {
-            freePoints,
-            level: character.level,
-            seenLevel: character.seenLevel,
-        },
+        ...(freePoints !== undefined && {
+            progression: {
+                freePoints,
+                level: character.level,
+                seenLevel: character.seenLevel,
+            },
+        }),
     });
 }

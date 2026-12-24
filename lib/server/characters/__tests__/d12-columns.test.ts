@@ -333,7 +333,9 @@ describe('D12 sheet', () => {
             artifacts: [],
             spells: [],
             personalSkill: null,
-            progression: { freePoints: 0, level: 3, seenLevel: null },
+            ...(name === 'homm' && {
+                progression: { freePoints: 0, level: 3, seenLevel: null },
+            }),
         });
 
         await snap('sheet', name, sheet);

@@ -61,7 +61,7 @@ export function useLevelUpCelebration(campaignId: string, characterId: string) {
             characterKeys.sheetSummary(campaignId, characterId),
         ].forEach((key) =>
             queryClient.setQueryData<CharacterSheet>(key, (old) =>
-                old
+                old?.progression
                     ? {
                           ...old,
                           progression: {

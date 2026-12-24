@@ -157,7 +157,7 @@ export function ProfileEditor({ onDone }: { onDone: () => void }) {
                             Ui.hero?.LevelUp && (
                                 <Ui.hero.LevelUp
                                     level={form.formData.basicInfo.level}
-                                    maxLevel={sheet.maxLevel}
+                                    maxLevel={sheet.maxLevel ?? 0}
                                     onLevelUp={() =>
                                         void editor.dmActions.levelUp()
                                     }

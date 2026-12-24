@@ -23,7 +23,7 @@ export function SheetBadges({
 
     return (
         <>
-            {!hideProgression && (
+            {!hideProgression && sheet.progression && (
                 <LevelUpBadge
                     free={sheet.progression.freePoints}
                     onOpen={onLevelUp}

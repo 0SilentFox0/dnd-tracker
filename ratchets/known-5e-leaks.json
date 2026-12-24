@@ -39,15 +39,7 @@
     },
     "sheet": {
         "attack.ability": "lib/utils/characters/sheet/lines.ts#source: 'ability'",
-        "attack.proficiency": "lib/utils/characters/sheet/lines.ts#source: 'proficiency'",
-        "identity.alignment": "lib/utils/characters/sheet/build-sheet.ts#alignment: c.alignment",
-        "identity.classIcon": "lib/utils/characters/sheet/build-sheet.ts#classIcon: input.classIcon",
-        "identity.className": "lib/utils/characters/sheet/build-sheet.ts#className: c.class",
-        "identity.level": "lib/utils/characters/sheet/build-sheet.ts#level: c.level",
-        "identity.subclass": "lib/utils/characters/sheet/build-sheet.ts#subclass: c.subclass",
-        "maxLevel": "lib/utils/characters/sheet/build-sheet.ts#maxLevel: input.maxLevel",
-        "personalSkill": "lib/utils/characters/sheet/build-sheet.ts#personalSkill: input.personalSkill",
-        "progression": "lib/utils/characters/sheet/build-sheet.ts#progression: input.progression"
+        "attack.proficiency": "lib/utils/characters/sheet/lines.ts#source: 'proficiency'"
     },
     "rest": {},
     "unitRow": {

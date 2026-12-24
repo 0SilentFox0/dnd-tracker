@@ -61,7 +61,7 @@ export function useProgressionActions(campaignId: string, characterId: string) {
 
             sheetKeys.forEach((sheetKey) =>
                 queryClient.setQueryData<CharacterSheet>(sheetKey, (old) =>
-                    old
+                    old?.progression
                         ? {
                               ...old,
                               progression: {

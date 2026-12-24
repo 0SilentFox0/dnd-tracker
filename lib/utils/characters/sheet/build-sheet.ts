@@ -14,7 +14,9 @@ import { targetsOf } from '@/lib/utils/characters/sheet/targets';
 import { signed } from '@/lib/utils/common/format';
 import type { Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
+import { statColumnsOf } from '@/lib/utils/rules/systems/stats';
 import type {
+    RuleSystemDefinition,
     SheetBlockCtx,
     SheetBlockPart,
 } from '@/lib/utils/rules/systems/types';
@@ -87,11 +89,40 @@ export interface SheetInput {
     artifacts: SheetArtifact[];
     spells: BookSpell[];
     personalSkill: CharacterSheet['personalSkill'];
-    progression: CharacterSheet['progression'];
+    progression?: CharacterSheet['progression'];
     sheetEffects?: SheetEffectEntry[];
 }
 
 const strings = (raw: unknown) => (Array.isArray(raw) ? raw.map(String) : []);
+
+function sheetIdentity(
+    { character: c, ...input }: SheetInput,
+    system: RuleSystemDefinition
+): CharacterSheet['identity'] {
+    const { levels } = system.progression;
+
+    const hasClass = statColumnsOf(system).has('class');
+
+    const showSubrace =
+        !!input.choices &&
+        (!!input.classes?.some((e) => e.class) ||
+            input.choices.selections.lineage !== null);
+
+    return {
+        id: c.id,
+        name: c.name,
+        avatar: c.avatar,
+        ...(levels && { level: c.level }),
+        ...(hasClass && { className: c.class, subclass: c.subclass }),
+        race: c.race,
+        ...(showSubrace && c.subrace && { subrace: c.subrace }),
+        raceIcon: input.raceIcon,
+        raceColor: input.raceColor,
+        ...(hasClass && { classIcon: input.classIcon ?? null }),
+        ...(input.role && { role: input.role }),
+        ...(system.identity.alignments && { alignment: c.alignment }),
+    };
+}
 
 export function buildCharacterSheet(input: SheetInput): CharacterSheet {
     const { participant: p, character: c } = input;
@@ -103,10 +134,6 @@ export function buildCharacterSheet(input: SheetInput): CharacterSheet {
     const classEntries = input.classes?.some((e) => e.class)
         ? input.classes
         : null;
-
-    const showSubrace =
-        !!input.choices &&
-        (!!classEntries || input.choices.selections.lineage !== null);
 
     const { rules } = input;
 
@@ -166,22 +193,8 @@ export function buildCharacterSheet(input: SheetInput): CharacterSheet {
                     ? (c.reviewNote ?? null)
                     : null,
         },
-        maxLevel: input.maxLevel,
-        identity: {
-            id: c.id,
-            name: c.name,
-            avatar: c.avatar,
-            level: c.level,
-            className: c.class,
-            subclass: c.subclass,
-            race: c.race,
-            ...(showSubrace && c.subrace && { subrace: c.subrace }),
-            raceIcon: input.raceIcon,
-            raceColor: input.raceColor,
-            classIcon: input.classIcon ?? null,
-            ...(input.role && { role: input.role }),
-            alignment: c.alignment,
-        },
+        ...(system.progression.levels && { maxLevel: input.maxLevel }),
+        identity: sheetIdentity(input, system),
         ...blocks,
         hp: {
             total: p.combatStats.maxHp,
@@ -221,8 +234,10 @@ export function buildCharacterSheet(input: SheetInput): CharacterSheet {
             sets: p.battleData.artifactSets ?? [],
             ...(input.attunement && { attunement: input.attunement }),
         },
-        personalSkill: input.personalSkill,
-        progression: input.progression,
+        ...(statColumnsOf(system).has('personalSkillId') && {
+            personalSkill: input.personalSkill,
+        }),
+        ...(input.progression && { progression: input.progression }),
         story: {
             biography: c.background?.trim() ? c.background : null,
             goals: parseGoals(c.goals),

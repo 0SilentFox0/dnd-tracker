@@ -59,7 +59,6 @@ export function SheetIdentityPanel({
         subclass: draft ? draft.subclass : id.subclass,
         alignment: draft ? draft.alignment : id.alignment,
         avatar: (draft ? draft.avatar : id.avatar) || null,
-        level: draft?.level ?? id.level,
     };
 
     const { def: system } = useCampaignSystem(campaignId, sheet.system);
@@ -230,7 +229,9 @@ export function CompactHero() {
         <div className="flex items-center justify-between gap-2 px-4 pt-2 text-xs text-hud-muted">
             <span className="hud-sc truncate text-sm text-hud-ink">
                 {sheet.identity.name}
-                {!hideProgression && ` · ${sheet.identity.level}`}
+                {!hideProgression &&
+                    sheet.identity.level !== undefined &&
+                    ` · ${sheet.identity.level}`}
             </span>
             <span className="shrink-0 tabular-nums">
                 {hp}

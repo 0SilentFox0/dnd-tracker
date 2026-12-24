@@ -15,7 +15,6 @@
     "avatar": null,
     "level": 3,
     "className": "Чорнокнижник",
-    "archetype": "universal",
     "subclass": null,
     "race": "Людина",
     "raceIcon": null,
@@ -574,12 +573,6 @@
     },
     "artifacts": [],
     "sets": []
-  },
-  "personalSkill": null,
-  "progression": {
-    "freePoints": 0,
-    "level": 3,
-    "seenLevel": null
   },
   "story": {
     "biography": null,

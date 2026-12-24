@@ -27,17 +27,17 @@ export function HeroSummaryBody({ inBattle }: { inBattle: boolean }) {
 
     const { xp, hp } = sheet.rest ?? { xp: null, hp: null };
 
+    const free = sheet.progression?.freePoints ?? 0;
+
     return (
         <div className="flex flex-col gap-4">
             {!Ui.hideProgression && (
                 <div className="flex flex-col gap-3">
                     {xp && <SheetXpBar xp={xp} />}
-                    {sheet.progression.freePoints > 0 && (
+                    {free > 0 && (
                         <div className="flex items-center justify-between gap-3 rounded-lg border border-hud-accent/40 bg-hud-page/35 px-3 py-2">
                             <span className="text-sm text-hud-ink">
-                                {t('freePoints', {
-                                    free: sheet.progression.freePoints,
-                                })}
+                                {t('freePoints', { free })}
                             </span>
                             <Button asChild size="sm">
                                 <Link href={`/campaigns/${campaignId}/character`}>

@@ -102,9 +102,14 @@ describe('buildCharacterSheet system', () => {
         for (const part of [
             ...['abilities', 'primaryAbility', 'saves', 'skills', 'passives'],
             ...['armorClass', 'proficiency', 'proficiencies', 'bestToHit'],
-            ...['magic', 'hitDice', 'morale'],
+            ...['magic', 'hitDice', 'morale', 'maxLevel', 'personalSkill'],
         ])
             expect(sheet).not.toHaveProperty(part);
+
+        for (const part of [
+            ...['level', 'className', 'subclass', 'classIcon', 'alignment'],
+        ])
+            expect(sheet.identity).not.toHaveProperty(part);
     });
 
     it('fortune falls back to fate and trained skills come first', () => {

@@ -52,7 +52,7 @@ describe('useLevelUpCelebration', () => {
 
         expect(
             qc.getQueryData<CharacterSheet>(characterKeys.sheet('c', 'ch'))
-                ?.progression.seenLevel
+                ?.progression?.seenLevel
         ).toBe(5);
         expect(result.current.celebration).toBeNull();
     });

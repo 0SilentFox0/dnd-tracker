@@ -298,21 +298,21 @@ export interface CharacterSheet {
     systemSlot?: SystemSlot;
     viewer: { isDM: boolean; isOwner: boolean };
     review: { pending: boolean; note: string | null };
-    maxLevel: number;
+    maxLevel?: number;
     identity: {
         id: string;
         name: string;
         avatar: string | null;
-        level: number;
-        className: string;
-        subclass: string | null;
+        level?: number;
+        className?: string;
+        subclass?: string | null;
         race: string;
         subrace?: string | null;
         raceIcon: string | null;
         raceColor: string | null;
         classIcon?: string | null;
         role?: HeroRole;
-        alignment: string | null;
+        alignment?: string | null;
     };
     abilities?: SheetAbility[];
     primaryAbility?: AbilityKey | null;
@@ -345,7 +345,7 @@ export interface CharacterSheet {
         sets: SetProgress[];
         attunement?: { used: number; limit: number };
     };
-    personalSkill: {
+    personalSkill?: {
         id: string;
         name: string;
         icon: string | null;
@@ -358,7 +358,8 @@ export interface CharacterSheet {
         tokens: CharacterToken[];
         chapters: StoryChapter[];
     };
-    progression: {
+    /** Absent when nothing in the composition spends points */
+    progression?: {
         freePoints: number;
         level: number;
         seenLevel: number | null;
