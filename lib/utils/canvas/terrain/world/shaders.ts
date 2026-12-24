@@ -93,6 +93,7 @@ ${GLSL_SEA_HELPERS}
 vec3 tex2a(float L,vec2 px,float s){vec3 a=texture(uGround,vec3(px/s,L)).rgb;vec3 b=texture(uGround,vec3(mat2(.8,-.6,.6,.8)*px/(s*.53)+.37,L)).rgb;return mix(a,b,.45);}
 ${GLSL_INK_WASH}
 const vec3 INK=vec3(.27,.18,.1);
+const vec3 DEEP_WATER=vec3(.6,.72,.82);
 vec3 inkGround(vec3 paper,float L,vec2 px,float s,float k){return inkWash(paper,INK,textureLod(uGround,vec3(.5,.5,L),12.).rgb,tex2a(L,px,s),k,.15);}
 float swell(vec2 px,float s,float lo){float y=px.y/s+.22*sin(px.x/(s*1.7)),r=floor(y);return (1.-smoothstep(.08,.2,abs(y-r-.5)))*smoothstep(lo,lo+.08,vn(vec2(px.x/(s*2.6)+r*7.3,r+.5)));}
 float bio(float c,vec2 px,float sc,float off){return smoothstep(.42,.58,c+(fbm(px/sc+off)-.5)*.35);}
@@ -232,6 +233,7 @@ void main(){
    col=mix(col,ink,dash*.25);
   }
  }
+ if(uStyle<.5)col*=mix(vec3(1.),DEEP_WATER,smoothstep(.2,.8,wt.g+(fbm(px/46.+13.)-.5)*.35)*(1.-land));
  o=outside?vec4(0):vec4(col,1);
 }`;
 

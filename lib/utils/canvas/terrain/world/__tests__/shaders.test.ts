@@ -92,6 +92,12 @@ describe('world shaders atlas look', () => {
         expect(body()).toBe(fixture.replace(/\n$/, ''));
     });
 
+    it('darkens painted deep water in both colour looks: the open sea has no depth of its own to add to', () => {
+        const [, after] = WORLD_FS.split(body());
+
+        expect(after).toContain('if(uStyle<.5)col*=mix(vec3(1.),DEEP_WATER,smoothstep(.2,.8,wt.g+(fbm(px/46.+13.)-.5)*.35)*(1.-land));');
+    });
+
     it('keeps the atlas samplers outside the legacy sampler count', () => {
         expect(WORLD_FS).toContain('uniform mediump sampler2D uHeight');
         expect(WORLD_FS).toContain('uniform mediump sampler2D uShade');
