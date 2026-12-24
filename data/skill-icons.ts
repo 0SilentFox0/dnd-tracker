@@ -161,31 +161,3 @@ export const SKILL_ICONS: Record<string, string> = {
         ])
     ),
 };
-
-export type IconKind = 'skill' | 'spell' | 'artifact' | 'unit';
-
-export function iconBucket(
-    key: string,
-    kind: IconKind = 'skill'
-):
-    | 'skill-icons'
-    | 'main-skill-icons'
-    | 'spell-icons'
-    | 'artifact-icons'
-    | 'unit-icons' {
-    if (kind === 'spell') return 'spell-icons';
-
-    if (kind === 'artifact') return 'artifact-icons';
-
-    if (kind === 'unit') return 'unit-icons';
-
-    return key in BRANCH_ICONS ? 'main-skill-icons' : 'skill-icons';
-}
-
-export function iconPublicUrl(
-    supabaseUrl: string,
-    key: string,
-    kind: IconKind = 'skill'
-): string {
-    return `${supabaseUrl}/storage/v1/object/public/${iconBucket(key, kind)}/${key}.webp`;
-}

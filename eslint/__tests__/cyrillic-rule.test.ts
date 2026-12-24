@@ -60,9 +60,7 @@ describe('cyrillic ratchet', () => {
 
     it('ignores exempt paths (scripts, data, import aliases)', async () => {
         expect(await cyrillicErrors('scripts/x.tsx', jsx)).toHaveLength(0);
-        expect(await cyrillicErrors('data/library/x.ts', literal)).toHaveLength(
-            0
-        );
+        expect(await cyrillicErrors('data/x.ts', literal)).toHaveLength(0);
         expect(
             await cyrillicErrors('lib/constants/import-aliases/index.ts', literal)
         ).toHaveLength(0);

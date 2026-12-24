@@ -97,9 +97,9 @@ describe('system literals ratchet', () => {
         expect(
             isLiteralAllowed('scripts/assets/build-icon-prompts.ts', tokens)
         ).toBe(true);
-        expect(isLiteralAllowed('scripts/seed/seed-library.ts', tokens)).toBe(
-            true
-        );
+        expect(
+            isLiteralAllowed('scripts/seed/seed-example-demo.ts', tokens)
+        ).toBe(true);
         expect(isLiteralAllowed('scripts/srd/lib/source.ts', tokens)).toBe(
             true
         );
