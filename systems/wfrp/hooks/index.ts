@@ -4,7 +4,7 @@ export {
     type StatsKind,
     statsKindOf,
     useArtifactStatsDraft,
-} from './useArtifactStatsDraft';
+} from './equipment/useArtifactStatsDraft';
 export { useCareerOps } from './useCareerOps';
 export {
     useGrantCorruption,
@@ -16,7 +16,7 @@ export {
     useDowntime,
     useDowntimePeriod,
     useDowntimePeriodUndo,
-} from './useDowntime';
+} from './downtime/useDowntime';
 export { useEncumbrance } from './useEncumbrance';
 export { type EquippedAp, equippedApOf, useEquippedAp } from './useEquippedAp';
 export { type FateReactionRow, useFateReaction } from './useFateReaction';

@@ -1,4 +1,5 @@
 import { currentHp } from '@/lib/utils/characters/resources/hp';
+import type { CoinAmount } from '@/systems/wfrp/rules/careers/status';
 import {
     effectiveStatus,
     statusText,
@@ -16,10 +17,7 @@ import type {
     PeriodInput,
     Tallies,
 } from '@/systems/wfrp/rules/downtime/plan-period/types';
-import type {
-    CoinAmount,
-    Endeavour,
-} from '@/systems/wfrp/rules/downtime/types';
+import type { Endeavour } from '@/systems/wfrp/rules/downtime/types';
 import { editionOf } from '@/systems/wfrp/rules/edition/read';
 
 export function endeavoursOf(h: PeriodHero, canon: boolean): Endeavour[] {

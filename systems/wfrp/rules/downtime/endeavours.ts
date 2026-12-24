@@ -1,3 +1,8 @@
+import {
+    type CoinAmount,
+    parseStatus,
+    STATUS_COIN,
+} from '../careers/status';
 import { bonus, skillTarget } from '../characteristics/derive';
 import type { Characteristics } from '../characteristics/keys';
 import { EDITION_PROFILES, type EditionProfile } from '../edition/profiles';
@@ -6,7 +11,6 @@ import { parseSkillAdvanceKey } from '../skills/catalog';
 import {
     CANON_INCOME_DIFFICULTY,
     ENDEAVOUR_DIFFICULTY,
-    STATUS_COIN,
     TEND_DAYS_PER_SL,
     TEND_HEAL_PER_SL,
     TRAIN_DISCOUNT_BASE,
@@ -16,13 +20,7 @@ import { healEndeavourWounds } from './heal';
 import { rollIncome } from './income';
 import { type DowntimeMods, downtimeModsOf } from './mods';
 import { rollDowntimeTest } from './roll';
-import { parseStatus } from './status';
-import type {
-    CoinAmount,
-    Endeavour,
-    TestOutcome,
-    TrainingCredit,
-} from './types';
+import type { Endeavour, TestOutcome, TrainingCredit } from './types';
 
 import { rollDice } from '@/lib/utils/common/dice';
 import type { Rng } from '@/lib/utils/common/rng';

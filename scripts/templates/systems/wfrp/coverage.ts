@@ -29,7 +29,7 @@ import {
 } from '@/lib/utils/content/import';
 import { mergeRules } from '@/lib/utils/rules/schema';
 import { CHARACTERISTIC_KEYS } from '@/systems/wfrp/rules/characteristics/keys';
-import { parseStatus } from '@/systems/wfrp/rules/downtime/status';
+import { parseStatus } from '@/systems/wfrp/rules/careers/status';
 import { ARMOUR_KINDS, QUALITY_REGISTRY } from '@/systems/wfrp/rules/equipment';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { TRAIT_RECIPES } from '@/systems/wfrp/rules/traits/recipes';

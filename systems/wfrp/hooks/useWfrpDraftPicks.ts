@@ -5,7 +5,7 @@ import {
     STAT_COUNT,
     type StatsMode,
 } from './draft-form-helpers';
-import { useWfrpCanonPicks } from './useWfrpCanonPicks';
+import { useWfrpCanonPicks } from './creation/useWfrpCanonPicks';
 
 import {
     type CanonPicks,

@@ -1,9 +1,9 @@
 import { skillListed, trappingTickKey } from '../advancement/career';
+import type { CoinAmount } from '../careers/status';
 import {
     CHARACTERISTIC_KEYS,
     type CharacteristicKey,
 } from '../characteristics/keys';
-import type { CoinAmount } from '../downtime/types';
 import type { SpeciesProfile } from './profile';
 import {
     beginningTrappings,

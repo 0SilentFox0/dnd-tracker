@@ -1,10 +1,9 @@
 import {
-    CANON_INCOME_DICE_PER_LEVEL,
-    CANON_INCOME_DIE,
+    type CoinAmount,
+    type Status,
     STATUS_COIN,
-} from './constants';
-import type { Status } from './status';
-import type { CoinAmount } from './types';
+} from '../careers/status';
+import { CANON_INCOME_DICE_PER_LEVEL, CANON_INCOME_DIE } from './constants';
 
 import { rollDice } from '@/lib/utils/common/dice';
 import type { Rng } from '@/lib/utils/common/rng';

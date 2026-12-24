@@ -16,7 +16,7 @@ import type { SpeciesProfile } from '@/systems/wfrp/rules/creation';
 import {
     parseSpeciesProfile,
     profileRefIds,
-} from '@/systems/wfrp/server/profile-refs';
+} from '@/systems/wfrp/server/draft/profile-refs';
 
 const CAREER_REF: RefKindSpec = {
     count: (campaignId, ids) =>

@@ -17,7 +17,7 @@ import { CrestIcon } from '@/components/quiz/QuizIcons';
 import { useRovingIndex, useSearch } from '@/lib/hooks/common';
 import type { CareerData } from '@/systems/wfrp/rules/careers/types';
 import { CAREER_ROLLS } from '@/systems/wfrp/rules/creation';
-import { readStatus } from '@/systems/wfrp/rules/downtime/status';
+import { readStatus } from '@/systems/wfrp/rules/careers/status';
 
 const MODES = ['rolled', 'choice', 'free'] as const;
 

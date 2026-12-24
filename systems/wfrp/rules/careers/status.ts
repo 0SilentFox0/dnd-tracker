@@ -1,8 +1,18 @@
-import { EARN_STATUS_DEFAULT } from './constants';
+import type { Coin } from '@/lib/constants/inventory';
 
 export type StatusTier = 'brass' | 'silver' | 'gold';
 
 export type Status = { tier: StatusTier; level: number };
+
+export type CoinAmount = { coin: Coin; amount: number };
+
+export const EARN_STATUS_DEFAULT: Status = { tier: 'brass', level: 1 };
+
+export const STATUS_COIN: Record<StatusTier, Coin> = {
+    brass: 'cp',
+    silver: 'sp',
+    gold: 'gp',
+};
 
 /** Careers store the status as free text, so it may be anything */
 export function readStatus(raw?: string | null): Status | null {

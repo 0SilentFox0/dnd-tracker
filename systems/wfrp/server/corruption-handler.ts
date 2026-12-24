@@ -36,7 +36,7 @@ import type {
 import {
     loadTalentFeats,
     talentAbilitiesOf,
-} from '@/systems/wfrp/server/downtime/talent-abilities';
+} from '@/systems/wfrp/server/talents';
 
 export function prepare({ access, character }: CharacterGate) {
     const corruption = ruleSystemOf(access.campaign.rules).corruption;

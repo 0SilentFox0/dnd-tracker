@@ -16,7 +16,7 @@ import * as repo from '@/systems/wfrp/server/downtime/repo';
 import {
     loadTalentFeats,
     talentAbilitiesOf,
-} from '@/systems/wfrp/server/downtime/talent-abilities';
+} from '@/systems/wfrp/server/talents';
 import type { Income } from '@/systems/wfrp/server/downtime/types';
 import type { CharacterResources } from '@/types/characters';
 import type { FeatData } from '@/types/choices';

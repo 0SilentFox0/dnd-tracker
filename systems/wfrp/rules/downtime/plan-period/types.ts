@@ -1,5 +1,6 @@
 import { type Ruleset } from '@/lib/utils/battle/kit';
 import type { Rng } from '@/lib/utils/common/rng';
+import type { CoinAmount } from '@/systems/wfrp/rules/careers/status';
 import type {
     CareerState,
     Characteristics,
@@ -7,7 +8,6 @@ import type {
 import { type PeriodCareer } from '@/systems/wfrp/rules/downtime/career-duty';
 import type { EndeavourOutcome } from '@/systems/wfrp/rules/downtime/endeavours';
 import type {
-    CoinAmount,
     DowntimeState,
     EndeavourSummary,
     PeriodSnapshot,

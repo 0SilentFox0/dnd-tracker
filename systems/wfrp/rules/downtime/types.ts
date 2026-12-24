@@ -1,6 +1,6 @@
+import type { CoinAmount } from '../careers/status';
 import type { PercentileOutcome } from '../percentile/resolve';
 
-import type { Coin } from '@/lib/constants/inventory';
 import type { WfrpConditionKey } from '@/systems/wfrp/constants/conditions';
 import type { LogLine } from '@/types/text';
 
@@ -51,8 +51,6 @@ export type TestOutcome = {
     sl: number;
     outcome: PercentileOutcome;
 };
-
-export type CoinAmount = { coin: Coin; amount: number };
 
 export type EndeavourSummary = {
     kind: EndeavourKind;

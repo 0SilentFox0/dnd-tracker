@@ -24,7 +24,7 @@ import type { Characteristics } from '@/systems/wfrp/rules/characteristics/keys'
 import { readCharacteristics } from '@/systems/wfrp/rules/characteristics/keys';
 import { editionOf } from '@/systems/wfrp/rules/edition';
 import { toCareerData } from '@/systems/wfrp/server/careers/row';
-import { parseSpeciesProfile } from '@/systems/wfrp/server/profile-refs';
+import { parseSpeciesProfile } from '@/systems/wfrp/server/draft/profile-refs';
 import type {
     CareerAdvanceInput,
     CareerSetInput,

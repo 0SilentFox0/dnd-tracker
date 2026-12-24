@@ -36,7 +36,7 @@ import {
 import {
     loadTalentFeats,
     talentAbilitiesOf,
-} from '@/systems/wfrp/server/downtime/talent-abilities';
+} from '@/systems/wfrp/server/talents';
 import type { Income } from '@/systems/wfrp/server/downtime/types';
 import { planUndo } from '@/systems/wfrp/server/downtime/undo-period';
 import type {

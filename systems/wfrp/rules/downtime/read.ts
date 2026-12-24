@@ -1,3 +1,4 @@
+import type { CoinAmount } from '../careers/status';
 import {
     CHARACTERISTIC_KEYS,
     SKILL_ADVANCE_KEY_RE,
@@ -7,7 +8,6 @@ import { CANON_ENDEAVOURS_MAX, MAX_DAYS } from './constants';
 import {
     type Ailment,
     AILMENTS_MAX,
-    type CoinAmount,
     type DowntimeState,
     type Endeavour,
     type PeriodSnapshot,

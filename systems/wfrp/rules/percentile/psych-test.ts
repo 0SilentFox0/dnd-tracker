@@ -2,7 +2,7 @@ import { skillTarget, value } from '../characteristics/derive';
 import { participantChars } from '../combat/participant';
 import { selfSlMod, selfTestMod } from '../conditions/test-mod';
 import type { EditionProfile } from '../edition';
-import { resolvePercentileTest } from './';
+import { resolvePercentileTest } from './resolve';
 import { resolveModeSources } from './advantage';
 import {
     COOL_REF,

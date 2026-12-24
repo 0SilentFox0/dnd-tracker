@@ -1,15 +1,16 @@
+import {
+    type CoinAmount,
+    parseStatus,
+    type Status,
+    STATUS_COIN,
+} from '../careers/status';
 import { skillTarget } from '../characteristics/derive';
 import type { CareerState, Characteristics } from '../characteristics/keys';
 import type { SlModel } from '../percentile/resolve';
 import { parseSkillAdvanceKey } from '../skills/catalog';
-import {
-    CANON_INCOME_DIFFICULTY,
-    HARDLY_WORKING_COINS,
-    STATUS_COIN,
-} from './constants';
+import { CANON_INCOME_DIFFICULTY, HARDLY_WORKING_COINS } from './constants';
 import { rollDowntimeTest } from './roll';
-import { parseStatus, type Status } from './status';
-import type { CoinAmount, TestOutcome } from './types';
+import type { TestOutcome } from './types';
 
 import type { Rng } from '@/lib/utils/common/rng';
 

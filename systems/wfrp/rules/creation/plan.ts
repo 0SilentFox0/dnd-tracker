@@ -1,11 +1,11 @@
 import { planCareerSet } from '../advancement/career';
 import type { AdvancementRules } from '../advancement/rules';
+import type { CoinAmount } from '../careers/status';
 import {
     CHARACTERISTIC_KEYS,
     type Characteristics,
     DEFAULT_CHARACTERISTICS,
 } from '../characteristics/keys';
-import type { CoinAmount } from '../downtime/types';
 import {
     CANON_FREE_POINT_MAX,
     type CanonCtx,

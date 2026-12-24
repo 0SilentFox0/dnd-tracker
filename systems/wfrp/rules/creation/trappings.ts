@@ -1,6 +1,9 @@
-import { STATUS_COIN } from '../downtime/constants';
-import { parseStatus, type Status } from '../downtime/status';
-import type { CoinAmount } from '../downtime/types';
+import {
+    type CoinAmount,
+    parseStatus,
+    type Status,
+    STATUS_COIN,
+} from '../careers/status';
 
 import { rollDice } from '@/lib/utils/common/dice';
 import type { Rng } from '@/lib/utils/common/rng';
