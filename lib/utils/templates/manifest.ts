@@ -34,6 +34,8 @@ export interface TemplateManifest {
     extras?: readonly string[];
     icons: { bucketByKind?: Partial<Record<PackKind, IconBucket>> };
     compendium?: boolean;
+    /** Copied by the server itself (the demo campaign): never imported, published or listed; `include` names the rows it copies */
+    internal?: boolean;
     source?: { repo: string; path: string; sha: string; license: string };
     credits?: string;
     cover?: TemplateCover;

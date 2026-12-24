@@ -51,6 +51,17 @@ export function readManifest(
     return manifest;
 }
 
+/** Packs that become templates in the database; an internal pack is only read by the server code that copies it */
+export const listCatalogKeys = (dir = TEMPLATES_DIR): string[] =>
+    listPackKeys(dir).filter((key) => !readManifest(key, dir).internal);
+
+export function assertCatalogPack(manifest: TemplateManifest): void {
+    if (manifest.internal)
+        throw new Error(
+            `Pack "${manifest.key}" is internal: it is never built, imported or published as a template`
+        );
+}
+
 export type IconsFile = Record<string, Record<string, string>>;
 
 /** `extra`: columns outside the import specs (units.levelScaling), written by slug after the import. */

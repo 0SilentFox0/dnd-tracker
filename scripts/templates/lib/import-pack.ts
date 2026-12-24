@@ -10,6 +10,7 @@ import { JSON_REFS, mapJsonRefs, slugsToIds } from './json-refs';
 import { settleJsonRefs } from './json-refs-db';
 import { delegateFor } from './kind-delegate';
 import {
+    assertCatalogPack,
     type Pack,
     type PackProfile,
     type PackRow,
@@ -446,6 +447,8 @@ export async function importPack(
 
     const { manifest } = pack;
 
+    assertCatalogPack(manifest);
+
     const errors = validatePack(pack, { dir }).filter(
         (issue) => issue.level === 'error'
     );
@@ -737,6 +740,8 @@ export async function publishPack(
     const dir = opts.dir ?? TEMPLATES_DIR;
 
     const pack = readPack(key, dir);
+
+    assertCatalogPack(pack.manifest);
 
     const gaps = translationGaps(pack, dir);
 

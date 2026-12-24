@@ -25,6 +25,7 @@ const manifestShape = z.strictObject({
         bucketByKind: z.partialRecord(kind, z.enum(ICON_BUCKETS)).optional(),
     }),
     compendium: z.boolean().optional(),
+    internal: z.boolean().optional(),
     source: z
         .strictObject({
             repo: z.string(),

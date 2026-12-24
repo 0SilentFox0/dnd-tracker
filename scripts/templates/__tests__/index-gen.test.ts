@@ -9,6 +9,7 @@ import {
     writeIndex,
 } from '../lib/index-gen';
 import {
+    listCatalogKeys,
     listPackKeys,
     packPath,
     readManifest,
@@ -19,7 +20,7 @@ const read = (file: string) =>
     fs.readFileSync(path.join(TEMPLATES_DIR, file), 'utf8');
 
 const dictionaryPacks = () =>
-    listPackKeys().map((key) => ({
+    listCatalogKeys().map((key) => ({
         key,
         locales: readManifest(key).locales.filter(
             (locale) =>
@@ -31,7 +32,7 @@ const dictionaryPacks = () =>
 describe('template index', () => {
     it('generated modules are fresh', () => {
         expect(read('manifests.ts')).toBe(
-            renderManifestsModule(listPackKeys())
+            renderManifestsModule(listCatalogKeys())
         );
         expect(read('dictionaries.server.ts')).toBe(
             renderDictionariesModule(dictionaryPacks())

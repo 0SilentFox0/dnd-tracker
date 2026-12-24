@@ -2,6 +2,7 @@ import * as fs from 'fs';
 
 import { addSlugs } from './add-slugs';
 import {
+    assertCatalogPack,
     type Pack,
     packPath,
     type PackRow,
@@ -106,6 +107,8 @@ export async function buildPack(
         ).default.build({ dir, args: opts.args ?? [] });
 
     const current = readPack(key, dir, { lenient: true });
+
+    assertCatalogPack(current.manifest);
 
     const sources = Object.fromEntries(
         (current.manifest.include ?? []).map(({ from }) => [
