@@ -4,11 +4,12 @@ import { json, type NamedRow, type SrdIdOf, type Tx } from './lib';
 import { rangerAtLevel20 } from './ranger';
 
 import type { DemoHero } from '@/lib/schemas/demo-pack';
+import { CONTENT_RESOURCES } from '@/lib/server/content/resources';
 import { DEMO_RULES } from '@/lib/server/demo/pack';
 import { deriveClassApplication } from '@/lib/utils/characters/classes/application';
-import { toGameClassData } from '@/lib/utils/characters/classes/row';
 import { splitColumnView } from '@/lib/utils/rules/systems/column-view';
 import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
+import type { GameClassData } from '@/types/classes';
 
 function heroRowData<T extends object>(data: T) {
     const characteristics = splitColumnView(
@@ -29,11 +30,11 @@ interface HeroCtx {
 }
 
 async function classOf(tx: Tx, hero: DemoHero, ctx: HeroCtx) {
-    const cls = toGameClassData(
+    const cls = CONTENT_RESOURCES.classes.toItem?.(
         await tx.gameClass.findUniqueOrThrow({
             where: { id: ctx.srdId('classes', hero.class) },
         })
-    );
+    ) as GameClassData;
 
     const subclass = cls.subclasses.find((s) => s.name === hero.subclass);
 
