@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { makeClass } from '@/lib/utils/characters/classes/__tests__/class-fixtures';
 import { ClassForm } from '@/systems/d20/ui/content/classes/ClassForm';
 
-vi.mock('@/lib/hooks/classes', async () => {
+vi.mock('@/systems/d20/hooks/classes/useClassForm', async () => {
     return {
         useClassForm: (_c: string, _id: string, initial: unknown) => {
             const [data, set] = useState(initial);

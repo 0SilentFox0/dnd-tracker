@@ -11,7 +11,7 @@ import { EmptyState, LoadingState } from '@/components/common/states';
 import { SearchEmptyState } from '@/components/common/states/SearchEmptyState';
 import { ContentTransferButtons } from '@/components/content-import/shared/ContentTransferButtons';
 import { Button } from '@/components/ui/button';
-import { useClassesList } from '@/lib/hooks/classes';
+import { useClassesList } from '@/systems/d20/hooks/classes/useClassesList';
 import { useCanEditContent } from '@/lib/hooks/common';
 import { ClassRow } from '@/systems/d20/ui/content/classes/ClassRow';
 import { CreateClassDialog } from '@/systems/d20/ui/content/classes/CreateClassDialog';

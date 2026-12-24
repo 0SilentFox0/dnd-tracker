@@ -13,7 +13,7 @@ const editor = vi.hoisted(() => ({
     initial: undefined as unknown,
 }));
 
-vi.mock('@/lib/hooks/classes', async () => {
+vi.mock('@/systems/d20/hooks/classes/useClassForm', async () => {
     return {
         useClassForm: (_c: string, id: string, initial: unknown) => {
             const [data, set] = useState(initial);

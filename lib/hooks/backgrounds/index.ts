@@ -1,5 +1,4 @@
 export { backgroundKeys } from './keys';
-export { useBackgroundForm } from './useBackgroundForm';
 export {
     useBackground,
     useBackgrounds,
@@ -7,5 +6,4 @@ export {
     useDeleteBackground,
     useUpdateBackground,
 } from './useBackgrounds';
-export { useBackgroundsList } from './useBackgroundsList';
 export { useCreateBackgroundForm } from './useCreateBackgroundForm';

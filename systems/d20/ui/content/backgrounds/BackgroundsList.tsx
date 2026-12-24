@@ -10,7 +10,7 @@ import { EmptyState, LoadingState } from '@/components/common/states';
 import { SearchEmptyState } from '@/components/common/states/SearchEmptyState';
 import { ContentTransferButtons } from '@/components/content-import/shared/ContentTransferButtons';
 import { Button } from '@/components/ui/button';
-import { useBackgroundsList } from '@/lib/hooks/backgrounds';
+import { useBackgroundsList } from '@/systems/d20/hooks/backgrounds/useBackgroundsList';
 import { useCanEditContent } from '@/lib/hooks/common';
 import { BackgroundRow } from '@/systems/d20/ui/content/backgrounds/BackgroundRow';
 import { CreateBackgroundDialog } from '@/systems/d20/ui/content/backgrounds/CreateBackgroundDialog';

@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 
 import { AbilityFormActions } from '@/components/abilities';
-import { useClassForm } from '@/lib/hooks/classes';
+import { useClassForm } from '@/systems/d20/hooks/classes/useClassForm';
 
 export function ClassFormActions({
     formId,

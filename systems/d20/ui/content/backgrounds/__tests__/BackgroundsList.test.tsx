@@ -10,7 +10,7 @@ const h = vi.hoisted(() => ({
     writable: true,
 }));
 
-vi.mock('@/lib/hooks/backgrounds', () => ({
+vi.mock('@/systems/d20/hooks/backgrounds/useBackgroundsList', () => ({
     useBackgroundsList: () => h.list,
 }));
 vi.mock('@/lib/hooks/common', async (importActual) => ({

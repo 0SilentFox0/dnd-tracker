@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { backgroundCatalogStats } from '@/lib/utils/backgrounds/catalog-stats';
+import { backgroundCatalogStats } from '@/systems/d20/rules/backgrounds/catalog-stats';
 
 const choice = { id: 'c' } as never;
 

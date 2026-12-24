@@ -11,7 +11,7 @@ import { ClassProgressionMap } from './progression';
 import { SubclassesEditor } from './SubclassesEditor';
 
 import { HudForm, HudFormPage, type HudTab } from '@/components/hud/form';
-import { useClassForm } from '@/lib/hooks/classes';
+import { useClassForm } from '@/systems/d20/hooks/classes/useClassForm';
 import { useClassFormDerived } from '@/systems/d20/hooks/classes/useClassFormDerived';
 import {
     type ClassFormTabId,

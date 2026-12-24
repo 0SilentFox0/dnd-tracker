@@ -6,8 +6,8 @@ import { BackgroundsList } from '../../backgrounds/BackgroundsList';
 import { ClassesList } from '../ClassesList';
 import { ClassRow } from '../ClassRow';
 
-import { useBackgroundsList } from '@/lib/hooks/backgrounds';
-import { useClassesList } from '@/lib/hooks/classes';
+import { useBackgroundsList } from '@/systems/d20/hooks/backgrounds/useBackgroundsList';
+import { useClassesList } from '@/systems/d20/hooks/classes/useClassesList';
 import { ContentAccessProvider } from '@/lib/hooks/common';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
@@ -15,8 +15,8 @@ import { makeClass } from '@/lib/utils/characters/classes/__tests__/class-fixtur
 import type { BackgroundData } from '@/types/backgrounds';
 
 enableRealIntl();
-vi.mock('@/lib/hooks/classes', () => ({ useClassesList: vi.fn() }));
-vi.mock('@/lib/hooks/backgrounds', () => ({ useBackgroundsList: vi.fn() }));
+vi.mock('@/systems/d20/hooks/classes/useClassesList', () => ({ useClassesList: vi.fn() }));
+vi.mock('@/systems/d20/hooks/backgrounds/useBackgroundsList', () => ({ useBackgroundsList: vi.fn() }));
 vi.mock('@/components/content-import/shared/ContentTransferButtons', () => ({
     ContentTransferButtons: ({ kind }: { kind: string }) => (
         <p>transfer:{kind}</p>

@@ -2,9 +2,9 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { useClassesList } from '../useClassesList';
+import { useClassesList } from '@/systems/d20/hooks/classes/useClassesList';
 
-vi.mock('../useClasses', () => ({
+vi.mock('@/lib/hooks/classes', () => ({
     useClasses: () => ({
         data: [
             {

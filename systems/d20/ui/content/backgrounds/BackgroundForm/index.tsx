@@ -7,7 +7,7 @@ import { BackgroundBasicsTab } from './BackgroundBasicsTab';
 import { SourceNotes } from '@/components/content-import/shared/SourceNotes';
 import { HudForm, HudFormPage, HudSection } from '@/components/hud/form';
 import { Button } from '@/components/ui/button';
-import { useBackgroundForm } from '@/lib/hooks/backgrounds';
+import { useBackgroundForm } from '@/systems/d20/hooks/backgrounds/useBackgroundForm';
 import { useBackgroundFormView } from '@/systems/d20/hooks/backgrounds/useBackgroundFormView';
 import { BackgroundPreviewCard } from '@/systems/d20/ui/content/backgrounds/BackgroundPreviewCard';
 import { ChoiceListEditor } from '@/systems/d20/ui/hero/choices/editor/ChoiceListEditor';
