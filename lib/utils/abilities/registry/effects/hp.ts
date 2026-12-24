@@ -53,6 +53,16 @@ const abilityDamageResisted = ({
 }: EffectApplyInput<Of<'dealDamage'>>['ctx']): boolean =>
     !!ruleSystemOf(rules).combat.resistsAbilityDamage?.(rules);
 
+const damageTypeOf = ({
+    event,
+    effect,
+    ctx,
+}: EffectApplyInput<Of<'dealDamage'>>): string | undefined =>
+    effect.damageType ??
+    (event.type === 'hit' && abilityDamageResisted(ctx)
+        ? event.damageType
+        : undefined);
+
 function resistAbilityDamage(
     { event, ability, ctx }: EffectApplyInput<Of<'dealDamage'>>,
     hit: {
@@ -156,9 +166,7 @@ export function applyDealDamage(
 
         if (amount <= 0) continue;
 
-        const damageType =
-            effect.damageType ??
-            (abilityDamageResisted(ctx) ? hitEvent?.damageType : undefined);
+        const damageType = damageTypeOf(input);
 
         const { amount: dealt, perTurnSpent } = resistAbilityDamage(input, {
             target: t,

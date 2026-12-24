@@ -7,6 +7,7 @@ import type { FieldProps } from './FieldRenderer';
 import { ScaleColumnSelect } from './ScaleColumnSelect';
 
 import { useAbilityEditor } from '@/components/abilities/editor/editor-context';
+import { dropDraftOnEnter } from '@/components/ui/drop-draft-on-enter';
 import { Input } from '@/components/ui/input';
 import { SelectField } from '@/components/ui/select-field';
 import { useAbilityComposition } from '@/lib/hooks/abilities/useAbilityComposition';
@@ -115,17 +116,11 @@ export function FlatField({
                             setDraft(e.target.value);
                             emit(mode, e.target.value);
                         }}
-                        onKeyDown={(e) => {
-                            if (
-                                e.key === 'Enter' &&
-                                mode === 'number' &&
-                                draft !== null &&
-                                !Number.isFinite(Number(draft))
-                            ) {
-                                e.preventDefault();
-                                setDraft(null);
-                            }
-                        }}
+                        onKeyDown={(e) =>
+                            mode === 'number' &&
+                            !Number.isFinite(Number(text)) &&
+                            dropDraftOnEnter(e, setDraft)
+                        }
                         onBlur={() => setDraft(null)}
                     />
                 )}

@@ -7,6 +7,7 @@ import type { FieldProps } from './FieldRenderer';
 import { ScaleColumnSelect } from './ScaleColumnSelect';
 
 import { useAbilityEditor } from '@/components/abilities/editor/editor-context';
+import { dropDraftOnEnter } from '@/components/ui/drop-draft-on-enter';
 import { Input } from '@/components/ui/input';
 import { SelectField } from '@/components/ui/select-field';
 import { useAbilityComposition } from '@/lib/hooks/abilities/useAbilityComposition';
@@ -174,6 +175,8 @@ export function AmountField({
 
     const first = columns?.[0]?.key ?? '';
 
+    const unfinished = draft !== null && build(mode, draft, first) === null;
+
     const modes = (
         columns
             ? [
@@ -249,16 +252,9 @@ export function AmountField({
                             setDraft(e.target.value);
                             emit(build(mode, e.target.value, first));
                         }}
-                        onKeyDown={(e) => {
-                            if (
-                                e.key === 'Enter' &&
-                                draft !== null &&
-                                build(mode, draft, first) === null
-                            ) {
-                                e.preventDefault();
-                                setDraft(null);
-                            }
-                        }}
+                        onKeyDown={(e) =>
+                            unfinished && dropDraftOnEnter(e, setDraft)
+                        }
                         onBlur={() => setDraft(null)}
                     />
                 )}

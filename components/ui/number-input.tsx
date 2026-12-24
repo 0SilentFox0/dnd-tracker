@@ -2,6 +2,7 @@
 
 import { type ComponentProps, useState } from 'react';
 
+import { dropDraftOnEnter } from '@/components/ui/drop-draft-on-enter';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { clamp } from '@/lib/utils/common/clamp';
@@ -105,15 +106,13 @@ export function NumberInput({
                 onBlur?.(e);
             }}
             onKeyDown={(e) => {
-                // the number that is really stored is shown first, the next Enter submits the form
-                if (e.key === 'Enter' && draft !== null) {
-                    const next = resolve(draft);
+                const next = draft === null ? undefined : resolve(draft);
 
-                    if (next === null || next !== parse(draft, decimal)) {
-                        e.preventDefault();
-                        setDraft(null);
-                    }
-                }
+                if (
+                    draft !== null &&
+                    (next === null || next !== parse(draft, decimal))
+                )
+                    dropDraftOnEnter(e, setDraft);
 
                 if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
                     e.preventDefault();
