@@ -81,6 +81,20 @@ const uniqueBy = <T>(list: T[], key: (item: T) => string): T[] => {
 const prefixed = (abilities: Ability[], prefix: string): Ability[] =>
     abilities.map((a) => ({ ...a, id: `${prefix}.${a.id}` }));
 
+const optionAbilities = (
+    choice: Choice,
+    option: ChoiceOption,
+    ctx: OwnerCtx,
+    bound: ReturnType<typeof boundAbilityOf>
+): Ability[] => {
+    const abilities = prefixed(
+        withBoundAbility(option.abilities, bound),
+        `${ctx.path}.${choice.id}.${option.id}`
+    );
+
+    return ctx.scale ? applyClassScale(abilities, ctx.scale) : abilities;
+};
+
 export function choiceSelections(input: SelectionInput): ChoiceSelections {
     const out: ChoiceSelections = {
         groups: [],
@@ -116,17 +130,10 @@ export function choiceSelections(input: SelectionInput): ChoiceSelections {
         if (choice.lineage) out.lineage = picked[0].name;
 
         for (const o of picked) {
-            const abilities = prefixed(
-                withBoundAbility(o.abilities, bound),
-                `${ctx.path}.${choice.id}.${o.id}`
-            );
-
-            if (abilities.length > 0)
+            if (o.abilities.length > 0)
                 out.groups.push({
                     source: ctx.sourceFor(choice, o),
-                    abilities: ctx.scale
-                        ? applyClassScale(abilities, ctx.scale)
-                        : abilities,
+                    abilities: optionAbilities(choice, o, ctx, bound),
                 });
 
             for (const s of o.spells ?? []) {
