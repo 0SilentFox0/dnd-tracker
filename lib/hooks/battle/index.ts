@@ -17,7 +17,6 @@ export {
     type CoreActionChoice,
     useCoreActions,
     useReadiedAttack,
-    useSendCoreAction,
 } from './attack/useCoreActions';
 export { useGearSwap } from './attack/useGearSwap';
 export { type QuickAttackModel, useQuickAttack } from './attack/useQuickAttack';

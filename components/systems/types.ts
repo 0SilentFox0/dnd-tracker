@@ -143,6 +143,11 @@ export interface FormFieldProps {
     rules: Ruleset;
 }
 
+export interface AbilityFieldProps {
+    campaignId: string;
+    abilities: CharacterFormBindings['abilities'];
+}
+
 export interface CombatRowProps {
     sheet: CharacterSheet;
     rules: Ruleset;
@@ -256,17 +261,31 @@ export interface TurnStartPanelProps {
     gate: TurnGateControls;
 }
 
+export interface ParticipantToolDialogProps {
+    participant: BattleParticipant;
+    onClose: () => void;
+}
+
 /** A tile a module adds to the DM tools of a participant in an active battle; name and hint come from `battleDm.tools.<id>` */
-export interface ParticipantTool {
+export type ParticipantTool = {
     id: DmToolId;
     icon: PaletteIcon;
     /** A visible tool counts as in use, so the simple mode shows it too */
     visible(p: BattleParticipant): boolean;
     active?(p: BattleParticipant): boolean;
-    onClick(p: BattleParticipant, handlers: DmParticipantActions): void;
-    /** Core tile shown along with this one; the core reads it for the legendary tile only */
+    /** The tile of another module that is shown along with this one */
     needs?: DmToolId;
-}
+} & (
+    | {
+          onClick(p: BattleParticipant, handlers: DmParticipantActions): void;
+          Dialog?: undefined;
+      }
+    /** The tile opens this window; it stays bound to the participant while the battle changes */
+    | {
+          Dialog: ComponentType<ParticipantToolDialogProps>;
+          onClick?: undefined;
+      }
+);
 
 /** Every slot is optional: a missing slot is a missing mechanic */
 export interface SystemBattleUi {
@@ -344,8 +363,13 @@ export interface SystemUi {
     resourceDefaults?(sheet: CharacterSheet): Record<string, string>;
     /** Keys of `resourceDefaults` that are resource pools and travel in `pools` of the edit body */
     resourcePoolKeys?: readonly string[];
-    /** Extra fields of the character form's combat block; lists concatenate across modules */
-    forms?: { fields?: readonly ComponentType<FormFieldProps>[] };
+    /** Lists concatenate across modules */
+    forms?: {
+        /** Extra fields of the character form's combat block */
+        fields?: readonly ComponentType<FormFieldProps>[];
+        /** Fields next to the hero's abilities, in the editor and in the creation quiz */
+        abilityFields?: readonly ComponentType<AbilityFieldProps>[];
+    };
     sheet?: {
         /** Extra rows of the defense section */
         combatRows?: readonly ComponentType<CombatRowProps>[];

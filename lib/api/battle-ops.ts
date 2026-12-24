@@ -38,7 +38,6 @@ import type {
     SpellCastData,
     ZoneMoveData,
 } from '@/types/api';
-import type { LegendaryOption } from '@/types/battle';
 import type { BattleAction } from '@/types/battle-actions';
 import type { AddParticipantData } from '@/types/battle-setup';
 
@@ -112,8 +111,7 @@ export type CoreActionBody =
           participantId: string;
           targetId: string;
           mode: 'prone' | 'push';
-      }
-    | { action: 'legendary'; participantId: string; option: LegendaryOption };
+      };
 
 export type UnitControlData =
     | { mode: 'assign'; participantId: string; controlledBy: string }

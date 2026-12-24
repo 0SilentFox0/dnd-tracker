@@ -9,6 +9,7 @@ import {
     type DmParticipantActions,
     useBattleSceneData,
 } from '@/lib/hooks/battle';
+import { participantToolsOf } from '@/lib/utils/battle/dm-tools';
 import type { BattleParticipant } from '@/types/battle';
 
 const NO_TOOLS: readonly ParticipantTool[] = [];
@@ -21,7 +22,7 @@ export function useModuleTools(
     const { participantTools = NO_TOOLS } = useSystemBattleUi();
 
     return battle.status === BattleStatus.ACTIVE
-        ? participantTools.filter((tool) => tool.visible(participant))
+        ? participantToolsOf(participantTools, participant)
         : NO_TOOLS;
 }
 
@@ -43,7 +44,11 @@ export function ModuleTools({
             icon={tool.icon}
             compact
             active={tool.active?.(participant)}
-            onClick={() => tool.onClick(participant, handlers)}
+            onClick={() =>
+                tool.Dialog
+                    ? handlers.onToolDialog?.(participant, tool.id)
+                    : tool.onClick(participant, handlers)
+            }
         />
     ));
 }

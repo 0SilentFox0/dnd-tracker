@@ -15,6 +15,7 @@ import {
     DmToolsDrawer,
     type DmToolsDrawerProps,
 } from '@/components/battle/dm/tools/DmToolsDrawer';
+import { ParticipantToolDialog } from '@/components/battle/dm/tools/ParticipantToolDialog';
 import { BattlePlanEditor } from '@/components/battle/plan/BattlePlanEditor';
 import { DialogBoundary } from '@/components/battle/scene/BattleBoundaries';
 import { useSystemBattleUi } from '@/components/battle/use-system-battle-ui';
@@ -32,7 +33,6 @@ import {
     useModeDmPlace,
     useSpellBook,
 } from '@/lib/hooks/battle';
-import { LegendaryActionDialog } from '@/systems/d20/ui/battle/legendary/LegendaryActionDialog';
 
 type DmPanelProps = Pick<
     DmToolsDrawerProps,
@@ -68,7 +68,7 @@ export function DmPanel(drawerProps: DmPanelProps) {
 
     usePublishDmRow(dm.row);
 
-    const { conditions, systemConditions, legendary, initiative } = dm;
+    const { conditions, systemConditions, initiative } = dm;
 
     const SystemDialog = useSystemBattleUi().ConditionsDialog;
 
@@ -123,15 +123,7 @@ export function DmPanel(drawerProps: DmPanelProps) {
                     isPending={initiative.isReordering}
                 />
             </DialogBoundary>
-            <DialogBoundary
-                open={legendary.target?.basicInfo.id}
-                onClose={legendary.close}
-            >
-                <LegendaryActionDialog
-                    participant={legendary.target}
-                    onClose={legendary.close}
-                />
-            </DialogBoundary>
+            <ParticipantToolDialog dialog={dm.toolDialog} />
             <DialogBoundary
                 open={dialogs.addParticipant.open}
                 onClose={() => dialogs.addParticipant.setOpen(false)}

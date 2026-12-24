@@ -2,6 +2,7 @@
 
 import { useDmRow } from '@/components/battle/dm/tools/dm-row-store';
 import { ParticipantActions } from '@/components/battle/dm/tools/ParticipantActions';
+import { useSystemBattleUi } from '@/components/battle/use-system-battle-ui';
 import { useDmToolsMode, useDmToolsUsage } from '@/lib/hooks/battle';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -14,7 +15,7 @@ export function BubbleDmActions({
 
     const { mode } = useDmToolsMode();
 
-    const inUse = useDmToolsUsage();
+    const inUse = useDmToolsUsage(useSystemBattleUi().participantTools);
 
     if (!row) return null;
 

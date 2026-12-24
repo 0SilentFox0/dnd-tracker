@@ -13,6 +13,7 @@ import {
     type PaletteItemId,
 } from './palette-tools';
 
+import { useSystemBattleUi } from '@/components/battle/use-system-battle-ui';
 import {
     type BattleMapScene,
     useDmToolsMode,
@@ -42,7 +43,7 @@ export function MapDmTools({
 
     const { mode } = useDmToolsMode();
 
-    const inUse = useDmToolsUsage();
+    const inUse = useDmToolsUsage(useSystemBattleUi().participantTools);
 
     const { allHidden } = useHudBlock('palette');
 

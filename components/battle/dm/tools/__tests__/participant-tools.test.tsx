@@ -84,7 +84,7 @@ function Row({ p, mode }: { p: BattleParticipant; mode: DmToolsMode }) {
             participant={p}
             handlers={row}
             mode={mode}
-            inUse={useDmToolsUsage()}
+            inUse={useDmToolsUsage(useSystemBattleUi().participantTools)}
             layout="row"
         />
     );
@@ -145,7 +145,7 @@ const lairTile = () => screen.queryByRole('button', { name: 'Лігво' });
 
 const legendaryTile = () => screen.queryByRole('button', { name: 'Легендарна' });
 
-describe('lair tile of the DM tools', () => {
+describe('lair and legendary tiles of the DM tools', () => {
     it('stands between control and the legendary tile', () => {
         setup(monster({ lair: true, legendary: 3 }));
 
@@ -167,11 +167,11 @@ describe('lair tile of the DM tools', () => {
         expect(legendaryTile()).toBeTruthy();
     });
 
-    it('stays in simple mode as a tool in use', () => {
+    it('stays in simple mode as a tool in use, with the tile that opens its actions', () => {
         setup(monster({ lair: true }), { mode: 'simple' });
 
         expect(lairTile()).toBeTruthy();
-        expect(legendaryTile()).toBeNull();
+        expect(legendaryTile()).toBeTruthy();
         expect(screen.queryByRole('button', { name: 'Керувати' })).toBeNull();
     });
 
@@ -219,13 +219,23 @@ describe('lair tool in use', () => {
     const bare = { key: 'd20', modules: [] };
 
     it.each<[string, BattleParticipant, SceneOptions, string[]]>([
-        ['a lair creature', monster({ lair: true }), {}, ['pLair']],
-        ['a creature moved out', monster({ active: false }), {}, ['pLair']],
+        [
+            'a lair creature',
+            monster({ lair: true }),
+            {},
+            ['pLair', 'pLegendary'],
+        ],
+        [
+            'a creature moved out',
+            monster({ active: false }),
+            {},
+            ['pLair', 'pLegendary'],
+        ],
         [
             'a lair creature before the start',
             monster({ lair: true }),
             { status: 'prepared' },
-            ['pLair'],
+            ['pLair', 'pLegendary'],
         ],
         ['no lair creature', monster({}), {}, []],
         [
@@ -238,6 +248,12 @@ describe('lair tool in use', () => {
             'a lair creature without the module',
             monster({ lair: true, active: true }),
             { system: bare },
+            [],
+        ],
+        [
+            'legendary actions in a system without them',
+            monster({ legendary: 3 }),
+            { system: { key: 'wfrp' } },
             [],
         ],
     ])('party with %s', (_, p, scene, expected) => {

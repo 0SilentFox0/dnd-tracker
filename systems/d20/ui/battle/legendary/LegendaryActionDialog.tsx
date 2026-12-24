@@ -6,44 +6,66 @@ import { useTranslations } from 'next-intl';
 import { TargetRadioList } from '@/components/battle/hud/TargetRadioList';
 import { SpellBook } from '@/components/battle/wizards/SpellBook';
 import { OptionButton } from '@/components/hud/OptionButton';
+import type { ParticipantToolDialogProps } from '@/components/systems/types';
 import { Button } from '@/components/ui/button';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { useSpellBook } from '@/lib/hooks/battle';
 import { useText } from '@/lib/i18n/use-text';
 import { toggleAbilityTarget } from '@/lib/utils/battle/validation/ability-targets';
 import { useLegendaryAction } from '@/systems/d20/hooks/battle/useLegendaryAction';
-import type { BattleParticipant, LegendaryOption } from '@/types/battle';
+import {
+    type LegendaryChoice,
+    legendaryOptionOf,
+} from '@/systems/d20/rules/legendary/choices';
 
-interface LegendaryActionDialogProps {
-    participant: BattleParticipant | null;
-    onClose: () => void;
+function ChoiceList({
+    choices,
+    value,
+    onPick,
+}: {
+    choices: LegendaryChoice[];
+    value: string | null;
+    onPick: (id: string) => void;
+}) {
+    const t = useTranslations('battleD20.legendary');
+
+    const text = useText();
+
+    return (
+        <div
+            className="grid gap-1"
+            role="radiogroup"
+            aria-label={t('action')}
+        >
+            {choices.map((c) => (
+                <OptionButton
+                    key={c.id}
+                    role="radio"
+                    checked={value === c.id}
+                    disabled={!!c.blocked}
+                    onClick={() => onPick(c.id)}
+                    text={{
+                        title: c.label,
+                        meta: c.cost,
+                        note: c.blocked && (
+                            <span className="text-hud-danger">
+                                {text(c.blocked)}
+                            </span>
+                        ),
+                    }}
+                />
+            ))}
+        </div>
+    );
 }
 
 export function LegendaryActionDialog({
     participant,
     onClose,
-}: LegendaryActionDialogProps) {
-    return participant ? (
-        <LegendaryActionBody
-            key={participant.basicInfo.id}
-            participant={participant}
-            onClose={onClose}
-        />
-    ) : null;
-}
-
-function LegendaryActionBody({
-    participant,
-    onClose,
-}: {
-    participant: BattleParticipant;
-    onClose: () => void;
-}) {
+}: ParticipantToolDialogProps) {
     const t = useTranslations('battleD20.legendary');
 
     const tUi = useTranslations('common.ui');
-
-    const text = useText();
 
     const { legendary, choices, run, isPending } =
         useLegendaryAction(participant);
@@ -71,22 +93,15 @@ function LegendaryActionBody({
         !isPending &&
         (!choice.needsTarget || targets.length > 0);
 
-    const optionOf = (c: NonNullable<typeof choice>): LegendaryOption =>
-        c.kind === 'attack'
-            ? {
-                  kind: 'attack',
-                  attackIndex: c.attackIndex ?? 0,
-                  targetId: targets[0] ?? '',
-              }
-            : {
-                  kind: c.kind,
-                  abilityKey: c.abilityKey ?? '',
-                  ...(targets.length > 0 && { targetIds: targets }),
-              };
-
     const submit = async () => {
         if (choice?.spellId) book.actions.open();
-        else if (choice && (await run(optionOf(choice)))) onClose();
+        else if (choice && (await run(legendaryOptionOf(choice, targets))))
+            onClose();
+    };
+
+    const pick = (id: string) => {
+        setChoiceId(id);
+        setTargets([]);
     };
 
     const pickTarget = (id: string) =>
@@ -135,33 +150,11 @@ function LegendaryActionBody({
                 }
             >
                 <div className="space-y-3">
-                    <div
-                        className="grid gap-1"
-                        role="radiogroup"
-                        aria-label={t('action')}
-                    >
-                        {choices.map((c) => (
-                            <OptionButton
-                                key={c.id}
-                                role="radio"
-                                checked={choiceId === c.id}
-                                disabled={!!c.blocked}
-                                onClick={() => {
-                                    setChoiceId(c.id);
-                                    setTargets([]);
-                                }}
-                                text={{
-                                    title: c.label,
-                                    meta: c.cost,
-                                    note: c.blocked && (
-                                        <span className="text-hud-danger">
-                                            {text(c.blocked)}
-                                        </span>
-                                    ),
-                                }}
-                            />
-                        ))}
-                    </div>
+                    <ChoiceList
+                        choices={choices}
+                        value={choiceId}
+                        onPick={pick}
+                    />
                     {choice?.needsTarget && (
                         <TargetRadioList
                             targets={choice.candidates}

@@ -14,7 +14,6 @@ const NONE: DmToolUsageInput = {
     hasEdges: false,
     hasSpellZones: false,
     hasBarrier: false,
-    hasLegendary: false,
     moduleTools: [],
     reserveCount: 0,
     hasControlled: false,
@@ -49,8 +48,8 @@ const ADVANCED: Record<DmBlockId, DmToolId[]> = {
         'refreshSources',
         'reserve',
         'pControl',
-        'pLegendary',
         'pLair',
+        'pLegendary',
         'pToReserve',
     ],
     map: [
@@ -105,7 +104,6 @@ describe('dm tool catalog', () => {
 describe('toolsInUse', () => {
     it.each<[string, Partial<typeof NONE>, DmBlockId, DmToolId[]]>([
         ['fog', { hasFog: true }, 'map', ['fog']],
-        ['legendary', { hasLegendary: true }, 'party', ['pLegendary']],
         ['spell zone', { hasSpellZones: true }, 'map', ['eraseZone']],
         [
             'edges',
@@ -115,7 +113,12 @@ describe('toolsInUse', () => {
         ],
         ['reserve', { reserveCount: 2 }, 'party', ['reserve']],
         ['barrier', { hasBarrier: true }, 'map', ['barrier']],
-        ['module tool', { moduleTools: ['pLair'] }, 'party', ['pLair']],
+        [
+            'module tools',
+            { moduleTools: ['pLair', 'pLegendary', 'pLair'] },
+            'party',
+            ['pLair', 'pLegendary'],
+        ],
         ['controlled', { hasControlled: true }, 'party', ['pControl']],
         ['motion', { hasMotion: true }, 'map', ['motion']],
         ['moveColor', { hasMoveColor: true }, 'map', ['moveColor']],

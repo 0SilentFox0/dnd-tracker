@@ -122,9 +122,36 @@ describe('ParticipantActions mode', () => {
     });
 
     it('legendary icon only for participants with legendary actions', () => {
-        setup({ handlers: { onLegendary: vi.fn() } });
+        setup({ handlers: { onToolDialog: vi.fn() } });
 
         expect(screen.queryByRole('button', { name: 'Легендарна' })).toBeNull();
+    });
+
+    it('a tile with a window of its own asks the panel to open it', () => {
+        const dragon = makeParticipant({ id: 'dragon', side: 'enemy' });
+
+        dragon.battleData.legendary = {
+            actions: 3,
+            actionsLeft: 2,
+            resistLeft: 1,
+        };
+
+        const onToolDialog = vi.fn();
+
+        const { participant } = setup({
+            participant: dragon,
+            handlers: { onToolDialog },
+        });
+
+        fireEvent.click(screen.getByRole('button', { name: 'Легендарна' }));
+
+        expect(onToolDialog).toHaveBeenCalledExactlyOnceWith(
+            participant,
+            'pLegendary'
+        );
+        expect(screen.getByTestId('legendary-badge')).toHaveTextContent(
+            'Леґ. дії 2/3 · Леґ. опір 1'
+        );
     });
 });
 

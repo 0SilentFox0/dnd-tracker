@@ -10,8 +10,8 @@ import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 
 const noop = () => {};
 
-describe('useDmParticipantActions: легендарна дія', () => {
-    it('активний бій — onLegendary відкриває діалог для учасника', () => {
+describe('useDmParticipantActions: the window of a module tile', () => {
+    it('opens for the participant in an active battle', () => {
         const { wrapper, gob } = fakeScene({ isDM: true });
 
         const { result } = renderHook(
@@ -19,18 +19,19 @@ describe('useDmParticipantActions: легендарна дія', () => {
             { wrapper }
         );
 
-        expect(result.current.legendary.target).toBeNull();
+        expect(result.current.toolDialog.target).toBeNull();
 
-        act(() => result.current.row.onLegendary?.(gob));
+        act(() => result.current.row.onToolDialog?.(gob, 'pLegendary'));
 
-        expect(result.current.legendary.target?.basicInfo.id).toBe('gob');
+        expect(result.current.toolDialog.target?.basicInfo.id).toBe('gob');
+        expect(result.current.toolDialog.toolId).toBe('pLegendary');
 
-        act(() => result.current.legendary.close());
+        act(() => result.current.toolDialog.close());
 
-        expect(result.current.legendary.target).toBeNull();
+        expect(result.current.toolDialog.target).toBeNull();
     });
 
-    it('підготовлений бій — без onLegendary', () => {
+    it('has nothing to open before the battle starts', () => {
         const { wrapper } = fakeScene({ isDM: true, status: 'prepared' });
 
         const { result } = renderHook(
@@ -38,7 +39,7 @@ describe('useDmParticipantActions: легендарна дія', () => {
             { wrapper }
         );
 
-        expect(result.current.row.onLegendary).toBeUndefined();
+        expect(result.current.row.onToolDialog).toBeUndefined();
     });
 });
 

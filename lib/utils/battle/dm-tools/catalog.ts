@@ -82,8 +82,8 @@ export const DM_TOOLS: readonly DmToolDef[] = [
         'refreshSources',
         'reserve',
         'pControl',
-        'pLegendary',
         'pLair',
+        'pLegendary',
         'pToReserve',
     ]),
     ...def('map', 'simple', [

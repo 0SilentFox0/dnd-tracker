@@ -3,21 +3,18 @@
 import { useMemo } from 'react';
 
 import { useBattleSceneData } from '@/lib/hooks/battle/scene/useBattleScene';
-import { hasLegendaryActions } from '@/systems/d20/rules/legendary/options';
-import { type DmToolId, toolsInUse } from '@/lib/utils/battle/dm-tools';
+import {
+    type ParticipantToolRef,
+    participantToolsOf,
+    toolsInUse,
+} from '@/lib/utils/battle/dm-tools';
 import { fogModeOf } from '@/lib/utils/battle/fog/participant-visibility';
 import { activeModeWithConfig } from '@/lib/utils/battle/modes';
-import type { BattleParticipant } from '@/types/battle';
-
-interface ModuleTool {
-    id: DmToolId;
-    visible(p: BattleParticipant): boolean;
-}
-
-const NO_TOOLS: readonly ModuleTool[] = [];
 
 /** `moduleTools`: the `participantTools` slot, which hooks cannot read themselves */
-export function useDmToolsUsage(moduleTools = NO_TOOLS) {
+export function useDmToolsUsage(
+    moduleTools: readonly ParticipantToolRef[] | undefined
+) {
     const { battle, roster, dmControl } = useBattleSceneData();
 
     const { map, mapState } = battle;
@@ -36,10 +33,9 @@ export function useDmToolsUsage(moduleTools = NO_TOOLS) {
             hasBarrier: Object.values(map?.terrain ?? {}).some(
                 (cell) => cell.kind === 'barrier'
             ),
-            hasLegendary: fielded.some(hasLegendaryActions),
-            moduleTools: moduleTools
-                .filter((tool) => fielded.some((p) => tool.visible(p)))
-                .map((tool) => tool.id),
+            moduleTools: fielded.flatMap((p) =>
+                participantToolsOf(moduleTools ?? [], p).map((tool) => tool.id)
+            ),
             reserveCount: roster.reserve.length,
             hasControlled: dmControl.id !== null,
             hasMotion: !!map?.motion,

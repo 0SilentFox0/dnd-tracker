@@ -6,6 +6,7 @@ import { d20Defense } from './battle/defense';
 import { HeroStats as BattleHeroStats } from './battle/HeroStats';
 import { InitiativeSwapPanel } from './battle/InitiativeSwapPanel';
 import { InitiativeSwapPrompt } from './battle/InitiativeSwapPrompt';
+import { legendaryTool } from './battle/legendary/tool';
 import { ParticipantStats } from './battle/ParticipantStats';
 import { RiderChoiceDialog } from './battle/rider-choice/RiderChoiceDialog';
 import { SpellSlotsPanel } from './battle/SpellSlotsPanel';
@@ -70,6 +71,7 @@ export const D20_MODULE_UI: SystemUi = {
         defense: d20Defense,
         ParticipantStats,
         heroPanels: [SpellSlotsPanel, InitiativeSwapPanel],
+        participantTools: [legendaryTool],
         dialogs: [CritChoiceDialog, RiderChoiceDialog, InitiativeSwapPrompt],
         notices: [CritChoiceWaitingBanner],
     },

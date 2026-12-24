@@ -15,6 +15,7 @@ import {
 } from '@/lib/hooks/battle/scene/useBattleScene';
 import { useConfirm } from '@/lib/hooks/common';
 import { hasAnyStandardCondition } from '@/lib/utils/battle/conditions';
+import type { DmToolId } from '@/lib/utils/battle/dm-tools';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { PatchParticipantData } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';
@@ -33,7 +34,8 @@ export interface DmParticipantActions {
     onKill?: (p: BattleParticipant) => void;
     onConditions?: (p: BattleParticipant) => void;
     onSystemState?: (p: BattleParticipant, data: SystemStatePatch) => void;
-    onLegendary?: (p: BattleParticipant) => void;
+    /** Opens the window of a module's tile */
+    onToolDialog?: (p: BattleParticipant, toolId: DmToolId) => void;
     conditionsEnabled?: boolean;
     onDone?: () => void;
     unitControl?: UnitControlRow;
@@ -59,7 +61,10 @@ export function useDmParticipantActions({ onChangeHp, onDone }: Options) {
 
     const [conditionsId, setConditionsId] = useState<string | null>(null);
 
-    const [legendaryId, setLegendaryId] = useState<string | null>(null);
+    const [openTool, setOpenTool] = useState<{
+        toolId: DmToolId;
+        participantId: string;
+    } | null>(null);
 
     const isActive = battle.status === BattleStatus.ACTIVE;
 
@@ -116,8 +121,9 @@ export function useDmParticipantActions({ onChangeHp, onDone }: Options) {
             ? (p) => setConditionsId(p.basicInfo.id)
             : undefined,
         onSystemState: isActive ? update : undefined,
-        onLegendary: isActive
-            ? (p) => setLegendaryId(p.basicInfo.id)
+        onToolDialog: isActive
+            ? (p, toolId) =>
+                  setOpenTool({ toolId, participantId: p.basicInfo.id })
             : undefined,
         conditionsEnabled:
             (battle.rules
@@ -140,12 +146,12 @@ export function useDmParticipantActions({ onChangeHp, onDone }: Options) {
         [battle.initiativeOrder, conditionsId]
     );
 
-    const legendaryTarget = useMemo(
+    const toolTarget = useMemo(
         () =>
             (battle.initiativeOrder ?? []).find(
-                (p) => p.basicInfo.id === legendaryId
+                (p) => p.basicInfo.id === openTool?.participantId
             ) ?? null,
-        [battle.initiativeOrder, legendaryId]
+        [battle.initiativeOrder, openTool]
     );
 
     return {
@@ -166,9 +172,10 @@ export function useDmParticipantActions({ onChangeHp, onDone }: Options) {
             submit: actions.systemCondition.mutate,
             isPending: pending.has('systemCondition'),
         },
-        legendary: {
-            target: legendaryTarget,
-            close: () => setLegendaryId(null),
+        toolDialog: {
+            toolId: openTool?.toolId ?? null,
+            target: toolTarget,
+            close: () => setOpenTool(null),
         },
         initiative: {
             roll: rollInitiative,

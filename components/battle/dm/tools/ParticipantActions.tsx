@@ -3,7 +3,6 @@
 import { type ReactNode, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import {
-    Crown,
     EyeOff,
     Heart,
     LogIn,
@@ -32,10 +31,7 @@ import {
 import { useConfirm } from '@/lib/hooks/common';
 import { useText } from '@/lib/i18n/use-text';
 import { cn } from '@/lib/utils';
-import {
-    hasLegendaryActions,
-    legendaryBadge,
-} from '@/systems/d20/rules/legendary/options';
+import { offTurnActionsOf } from '@/lib/utils/battle/actions/access';
 import {
     type DmToolId,
     type DmToolsMode,
@@ -91,7 +87,6 @@ export function ParticipantActions({
         onToReserve,
         onKill,
         onConditions,
-        onLegendary,
         conditionsEnabled,
         unitControl,
     } = handlers;
@@ -102,7 +97,7 @@ export function ParticipantActions({
 
     const confirm = useConfirm();
 
-    const { dmControl } = useBattleSceneData();
+    const { battle, dmControl } = useBattleSceneData();
 
     const { pending } = useBattleSceneStatus();
 
@@ -116,7 +111,7 @@ export function ParticipantActions({
 
     const scale = scaleLabel(participant, text, t, hpLabel.scale);
 
-    const badge = legendaryBadge(participant);
+    const badge = offTurnActionsOf(battle.rules).badge(participant);
 
     const [hpOpen, setHpOpen] = useState(false);
 
@@ -129,11 +124,6 @@ export function ParticipantActions({
     const name = participant.basicInfo.name;
 
     const { currentHp, maxHp } = participant.combatStats;
-
-    const canLegendary =
-        !!onLegendary &&
-        (hasLegendaryActions(participant) ||
-            moduleTools.some((tool) => tool.needs === 'pLegendary'));
 
     const canKill =
         !!onKill &&
@@ -194,8 +184,6 @@ export function ParticipantActions({
                 participant={participant}
                 handlers={handlers}
             />
-            {canLegendary &&
-                tile('pLegendary', Crown, () => onLegendary(participant))}
             {!!onConditions &&
                 conditionsEnabled &&
                 tile('pConditions', ShieldAlert, () =>

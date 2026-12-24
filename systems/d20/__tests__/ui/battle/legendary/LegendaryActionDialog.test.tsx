@@ -24,10 +24,10 @@ vi.mock('@/lib/hooks/spells', async (importOriginal) => ({
     usePrefetchSpellsByIds: () => undefined,
 }));
 
-import { LegendaryActionDialog } from '@/systems/d20/ui/battle/legendary/LegendaryActionDialog';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 import { render } from '@/lib/i18n/test/render-uk';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
+import { LegendaryActionDialog } from '@/systems/d20/ui/battle/legendary/LegendaryActionDialog';
 import { lairStateData } from '@/systems/lair/rules/state';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -57,8 +57,8 @@ function sceneWithDragon(isMyTurn: boolean) {
 afterEach(cleanup);
 
 describe('LegendaryActionDialog', () => {
-    it('атака: вибір атаки й цілі → core-action legendary', async () => {
-        const { wrapper, dragon, coreAction } = sceneWithDragon(true);
+    it('sends the picked attack and target as the legendary operation', async () => {
+        const { wrapper, dragon, value } = sceneWithDragon(true);
 
         const onClose = vi.fn();
 
@@ -72,10 +72,12 @@ describe('LegendaryActionDialog', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Виконати' }));
 
         await waitFor(() =>
-            expect(coreAction).toHaveBeenCalledWith({
+            expect(value.actions.system.mutateAsync).toHaveBeenCalledWith({
                 action: 'legendary',
-                participantId: 'gob',
-                option: { kind: 'attack', attackIndex: 0, targetId: 'me' },
+                body: {
+                    participantId: 'gob',
+                    option: { kind: 'attack', attackIndex: 0, targetId: 'me' },
+                },
             })
         );
         await waitFor(() => expect(onClose).toHaveBeenCalled());
@@ -152,7 +154,7 @@ it('linked attack asks for its target; linked spell opens the regular spell dial
 });
 
 it('offers lair actions independently of legendary budget and sends kind lair', async () => {
-    const { wrapper, dragon, coreAction } = sceneWithDragon(false);
+    const { wrapper, dragon, value } = sceneWithDragon(false);
 
     dragon.battleData.legendary = { actions: 3, actionsLeft: 0, resistLeft: 0 };
     dragon.battleData = {
@@ -174,13 +176,15 @@ it('offers lair actions independently of legendary budget and sends kind lair', 
     fireEvent.click(screen.getByRole('radio', { name: /Туман лігва/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Виконати' }));
     await waitFor(() =>
-        expect(coreAction).toHaveBeenCalledWith(
-            expect.objectContaining({
+        expect(value.actions.system.mutateAsync).toHaveBeenCalledWith({
+            action: 'legendary',
+            body: {
+                participantId: 'gob',
                 option: {
                     kind: 'lair',
                     abilityKey: dragon.battleData.resolvedAbilities[0].key,
                 },
-            })
-        )
+            },
+        })
     );
 });

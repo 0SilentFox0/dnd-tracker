@@ -1,10 +1,16 @@
 import type { SystemOpBody } from '@/lib/api/battle-ops';
 import type { CritChoiceData } from '@/types/api';
+import type { LegendaryOption } from '@/types/battle';
 
 export const critChoiceOp = (body: CritChoiceData): SystemOpBody => ({
     action: 'crit-choice',
     body,
 });
+
+export const legendaryOp = (body: {
+    participantId: string;
+    option: LegendaryOption;
+}): SystemOpBody => ({ action: 'legendary', body });
 
 export const initiativeSwapOp = (body: {
     actorId: string;
