@@ -13,10 +13,10 @@ import { D20_HERO_SERVER } from './hero';
 import { D20_OPERATIONS } from './operations';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { ClassColumnSchema } from '@/systems/d20/rules/classes/schema';
 import type { SystemServer } from '@/lib/server/systems/types';
-import type { LegendaryActionBody } from '@/systems/d20/rules/legendary/schema';
 import { D20_ERRORS } from '@/systems/d20/constants/errors';
+import { ClassColumnSchema } from '@/systems/d20/rules/classes/schema';
+import type { LegendaryActionBody } from '@/systems/d20/rules/legendary/schema';
 
 type CoreActionRouteBody = CoreActionBody | LegendaryActionBody;
 

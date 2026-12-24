@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { createBackgroundSchema } from '@/systems/d20/rules/backgrounds/schema';
-import { createClassSchema } from '@/systems/d20/rules/classes/schema';
 import { createFeatSchema } from '@/lib/schemas/feats';
 import { createRaceSchema } from '@/lib/schemas/races';
 import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
+import { createBackgroundSchema } from '@/systems/d20/rules/backgrounds/schema';
+import { createClassSchema } from '@/systems/d20/rules/classes/schema';
 import { adaptCompendium } from '@/systems/d20/server/compendium/adapt';
 
 const base = {

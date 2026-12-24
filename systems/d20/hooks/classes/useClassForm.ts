@@ -3,10 +3,9 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-import { useUpdateClass } from '@/lib/hooks/classes';
-
 import { DEFAULT_SUBCLASS_LEVEL } from '@/lib/constants/classes';
 import { useAbilityValidity } from '@/lib/hooks/abilities';
+import { useUpdateClass } from '@/lib/hooks/classes';
 import { useNavigateFresh } from '@/lib/hooks/common';
 import type { ClassFormData } from '@/types/classes';
 

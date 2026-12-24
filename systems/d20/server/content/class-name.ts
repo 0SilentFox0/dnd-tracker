@@ -1,5 +1,5 @@
-import { prisma } from '@/lib/server/systems/kit';
 import { nameTaken } from '@/lib/server/content/name-taken';
+import { prisma } from '@/lib/server/systems/kit';
 
 export const classNameTaken = (
     campaignId: string,

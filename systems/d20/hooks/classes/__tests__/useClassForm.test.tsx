@@ -3,7 +3,6 @@ import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { buildClassBody, useClassForm } from '@/systems/d20/hooks/classes/useClassForm';
-
 import type { ClassFormData } from '@/types/classes';
 
 const mutate = vi.fn();

@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
+import { stubImportDeps } from '@/lib/server/content/__tests__/stub-import-deps';
 import {
     createBackgroundSchema,
     updateBackgroundSchema,
 } from '@/systems/d20/rules/backgrounds/schema';
-import { stubImportDeps } from '@/lib/server/content/__tests__/stub-import-deps';
 
 vi.mock('@/lib/db', () => ({ prisma: {} }));
 vi.mock('@/lib/cache/tags', () => ({ invalidateReference: vi.fn() }));
@@ -18,13 +18,13 @@ import { OPEN5E_SHA } from '../lib/source';
 import { SRD_KINDS, type SrdKind } from '../lib/types';
 
 import { createArtifactSchema, createRaceSchema, createSpellGroupSchema, createSpellSchema, patchArtifactSchema, updateRaceSchema, updateSpellGroupSchema, updateSpellSchema } from '@/lib/schemas';
-import { createClassSchema, updateClassSchema } from '@/systems/d20/rules/classes/schema';
 import { createFeatSchema, updateFeatSchema } from '@/lib/schemas/feats';
 import { createUnitSchema, updateUnitSchema } from '@/lib/schemas/units';
 import type { AnyContentResource } from '@/lib/server/content/define-resource';
 import { importContent } from '@/lib/server/content/import/import-content';
 import type { Actor } from '@/lib/utils/api/actor';
 import { isSlug } from '@/lib/utils/templates/slug';
+import { createClassSchema, updateClassSchema } from '@/systems/d20/rules/classes/schema';
 
 const SCHEMAS: Record<SrdKind, { create: ZodType; update: ZodType }> = {
     'spell-groups': {

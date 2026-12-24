@@ -7,12 +7,12 @@ import {
 import { prisma } from '@/lib/db';
 import type { HeroDb } from '@/lib/server/systems/types';
 import { readChoiceList } from '@/lib/utils/abilities/read';
-import { toBackgroundData } from '@/systems/d20/rules/backgrounds/row';
 import type { ChoiceRefs } from '@/lib/utils/characters/choices/owners';
 import { readSpellLists } from '@/lib/utils/characters/choices/read';
 import { classesById } from '@/lib/utils/characters/classes';
-import { toGameClassData } from '@/systems/d20/rules/classes/row';
 import { toFeatData } from '@/lib/utils/feats/row';
+import { toBackgroundData } from '@/systems/d20/rules/backgrounds/row';
+import { toGameClassData } from '@/systems/d20/rules/classes/row';
 
 export async function loadChoiceRefs(
     campaignId: string,

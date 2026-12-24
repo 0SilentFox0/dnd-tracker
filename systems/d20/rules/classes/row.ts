@@ -2,9 +2,9 @@ import type { GameClass } from '@prisma/client';
 
 import { isAbilityKey } from '@/lib/constants/abilities';
 import { CLASS_CASTERS, HIT_DICE } from '@/lib/constants/classes';
-import { ClassColumnSchema } from '@/systems/d20/rules/classes/schema';
 import { classFeatureAbilities } from '@/lib/utils/abilities/read';
 import { isRecord } from '@/lib/utils/common/is-record';
+import { ClassColumnSchema } from '@/systems/d20/rules/classes/schema';
 import type {
     ClassCaster,
     ClassColumn,

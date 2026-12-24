@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { useUpdateBackground } from '@/lib/hooks/backgrounds';
-
 import { useNavigateFresh } from '@/lib/hooks/common';
 import type { BackgroundData, BackgroundFormData } from '@/types/backgrounds';
 

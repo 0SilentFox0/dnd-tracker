@@ -6,12 +6,12 @@ import { BackgroundsList } from '../../backgrounds/BackgroundsList';
 import { ClassesList } from '../ClassesList';
 import { ClassRow } from '../ClassRow';
 
-import { useBackgroundsList } from '@/systems/d20/hooks/backgrounds/useBackgroundsList';
-import { useClassesList } from '@/systems/d20/hooks/classes/useClassesList';
 import { ContentAccessProvider } from '@/lib/hooks/common';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 import { makeClass } from '@/lib/utils/characters/classes/__tests__/class-fixtures';
+import { useBackgroundsList } from '@/systems/d20/hooks/backgrounds/useBackgroundsList';
+import { useClassesList } from '@/systems/d20/hooks/classes/useClassesList';
 import type { BackgroundData } from '@/types/backgrounds';
 
 enableRealIntl();

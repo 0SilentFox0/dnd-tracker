@@ -5,7 +5,6 @@ import type {
     HeroCreateInput,
     SystemHeroServer,
 } from '@/lib/server/systems/types';
-import { toBackgroundData } from '@/systems/d20/rules/backgrounds/row';
 import { backgroundFields } from '@/lib/utils/backgrounds/selection';
 import {
     classSkillIssues,
@@ -14,6 +13,7 @@ import {
 import { pickedKit } from '@/lib/utils/characters/choices/kit';
 import { hasPicks } from '@/lib/utils/characters/choices/read';
 import { toInputJson } from '@/lib/utils/common/json';
+import { toBackgroundData } from '@/systems/d20/rules/backgrounds/row';
 import { applyClasses } from '@/systems/d20/server/hero/apply-classes';
 import { startingSlots } from '@/systems/d20/server/hero/race-slots';
 import { resolveCharacterChoices } from '@/systems/d20/server/hero/resolve-choices';

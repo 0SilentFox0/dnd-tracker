@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { createClassSchema } from '@/systems/d20/rules/classes/schema';
 import {
     abilityColumnRefs,
     CLASS_REF_OUTSIDE,
@@ -9,6 +8,7 @@ import {
 } from '@/lib/utils/abilities/class-columns';
 import { validateAbilities } from '@/lib/utils/abilities/editor';
 import type { Ability } from '@/lib/utils/abilities/schema';
+import { createClassSchema } from '@/systems/d20/rules/classes/schema';
 import type { ClassColumn } from '@/types/classes';
 
 const values = Array.from({ length: 20 }, () => '2');

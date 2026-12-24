@@ -11,12 +11,12 @@ import {
     HERO_INITIATIVE_BOUNDS,
 } from '@/lib/constants/characters';
 import { HERO_ARCHETYPE_KEYS } from '@/lib/constants/hero-archetypes';
+import { CharacterClassesSchema } from '@/lib/schemas/character-classes';
 import {
     BackgroundSelectionFields,
     CharacterFeatsSchema,
     PicksSchema,
 } from '@/lib/schemas/choices';
-import { CharacterClassesSchema } from '@/lib/schemas/character-classes';
 import { SystemDataSchema } from '@/lib/schemas/common';
 import { skillLevelsInput } from '@/lib/utils/characters/skills/input';
 

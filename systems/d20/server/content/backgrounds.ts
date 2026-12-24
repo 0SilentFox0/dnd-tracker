@@ -3,11 +3,6 @@ import type { z } from 'zod';
 
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import {
-    createBackgroundSchema,
-    updateBackgroundSchema,
-} from '@/systems/d20/rules/backgrounds/schema';
-import { backgroundInUse } from '@/systems/d20/server/content/background-usage';
 import { nameTaken } from '@/lib/server/content/name-taken';
 import {
     ContentError,
@@ -16,10 +11,15 @@ import {
     prisma,
     ReferenceKind,
 } from '@/lib/server/systems/kit';
+import { toInputJson } from '@/lib/utils/common/json';
 import { backgroundAsiRules } from '@/systems/d20/rules/backgrounds/asi';
 import { backgroundSpellIds } from '@/systems/d20/rules/backgrounds/references';
 import { toBackgroundData } from '@/systems/d20/rules/backgrounds/row';
-import { toInputJson } from '@/lib/utils/common/json';
+import {
+    createBackgroundSchema,
+    updateBackgroundSchema,
+} from '@/systems/d20/rules/backgrounds/schema';
+import { backgroundInUse } from '@/systems/d20/server/content/background-usage';
 
 async function validateRefs(
     campaignId: string,

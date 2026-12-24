@@ -1,8 +1,8 @@
 import 'server-only';
 import { getCachedBackgrounds } from '@/lib/server/systems/kit';
 import type { ContextPreparer } from '@/lib/server/systems/types';
-import { toBackgroundData } from '@/systems/d20/rules/backgrounds/row';
 import { classesEnabled } from '@/lib/utils/characters/classes/classes-enabled';
+import { toBackgroundData } from '@/systems/d20/rules/backgrounds/row';
 import type { BackgroundData } from '@/types/backgrounds';
 
 export async function loadBackground(

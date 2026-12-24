@@ -1,6 +1,5 @@
-import { backgroundSpellIds } from '@/systems/d20/rules/backgrounds/references';
-
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { backgroundSpellIds } from '@/systems/d20/rules/backgrounds/references';
 
 export function backgroundReferenceError(
     background: { originFeatId?: unknown; choices?: unknown },

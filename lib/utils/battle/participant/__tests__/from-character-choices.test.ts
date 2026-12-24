@@ -15,7 +15,6 @@ vi.mock('@/lib/cache/reference-data', async (importOriginal) => ({
 import '@/lib/server/systems/registry';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { createBattleParticipantFromCharacter } from '@/lib/server/battles/participant/from-character';
-import * as backgroundRows from '@/systems/d20/rules/backgrounds/row';
 import type { CampaignSpellContext } from '@/lib/utils/battle/types/participant';
 import {
     alert,
@@ -25,6 +24,7 @@ import {
 import * as featRows from '@/lib/utils/feats/row';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { parseRules } from '@/lib/utils/rules/schema';
+import * as backgroundRows from '@/systems/d20/rules/backgrounds/row';
 import type { BackgroundData } from '@/types/backgrounds';
 
 const base = {

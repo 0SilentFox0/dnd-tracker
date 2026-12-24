@@ -1,16 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
-import {
-    createBackgroundSchema,
-    updateBackgroundSchema,
-} from '@/systems/d20/rules/backgrounds/schema';
-import { createClassSchema, updateClassSchema } from '@/systems/d20/rules/classes/schema';
 import { createFeatSchema, updateFeatSchema } from '@/lib/schemas/feats';
 import { createContentActions } from '@/lib/server/assistant/actions/content';
 import { createActionCatalog } from '@/lib/server/assistant/catalog';
 import { CONTENT_RESOURCES } from '@/lib/server/content/resources';
 import { NEED, needFailure } from '@/lib/utils/api/need';
+import {
+    createBackgroundSchema,
+    updateBackgroundSchema,
+} from '@/systems/d20/rules/backgrounds/schema';
+import { createClassSchema, updateClassSchema } from '@/systems/d20/rules/classes/schema';
 
 describe('constructor content schema identity', () => {
     const catalog = createActionCatalog(createContentActions());

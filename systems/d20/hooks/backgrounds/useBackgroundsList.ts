@@ -8,7 +8,6 @@ import {
     useCreateBackground,
     useDeleteBackground,
 } from '@/lib/hooks/backgrounds';
-
 import { useLibraryList, useSearch } from '@/lib/hooks/common';
 import { backgroundCatalogStats } from '@/systems/d20/rules/backgrounds/catalog-stats';
 import type { BackgroundData } from '@/types/backgrounds';
