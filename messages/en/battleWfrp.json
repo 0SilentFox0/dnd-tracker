@@ -2,7 +2,7 @@
   "conditions": {
     "bleeding": {
       "label": "Bleeding",
-      "description": "At turn start −1 Wounds per level; 10% chance per level to fall unconscious"
+      "description": "At turn start −1 Wounds per level; {model, select, sl {at 0 Wounds an Endurance test or Unconscious} other {10% chance per level to fall unconscious}}"
     },
     "fatigued": {
       "label": "Fatigued",
@@ -30,15 +30,15 @@
     },
     "prone": {
       "label": "Prone",
-      "description": "Cannot move; melee attacks against it get +20"
+      "description": "Cannot move; melee attacks against it get {model, select, sl {Advantage} other {+20}}"
     },
     "surprised": {
       "label": "Surprised",
-      "description": "No action; attacks against it get +20"
+      "description": "No action; attacks against it get {model, select, sl {+1 SL, no defence} other {+20}}"
     },
     "blinded": {
       "label": "Blinded",
-      "description": "−20 to own attacks; attacks against it get +20"
+      "description": "{model, select, sl {Disadvantage to own attacks; melee attacks against it get Advantage} other {−20 to own attacks; attacks against it get +20}}"
     },
     "deafened": {
       "label": "Deafened",
