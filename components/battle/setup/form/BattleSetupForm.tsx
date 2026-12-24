@@ -1,7 +1,6 @@
 'use client';
 
 import { type FormEvent, useState } from 'react';
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Lock } from 'lucide-react';
 
@@ -13,6 +12,7 @@ import { ParticipantCatalog } from '../participants/ParticipantCatalog';
 import { RosterBoard } from '../participants/RosterBoard';
 import { RosterPhoneBar } from '../participants/RosterPhoneBar';
 import { PlacementStep } from '../placement/PlacementStep';
+import { SetupActions } from './SetupActions';
 import { SetupHeader } from './SetupHeader';
 import { SetupSummary } from './SetupSummary';
 
@@ -26,7 +26,6 @@ import { BattleSetupSkeleton } from '@/components/battle/skeleton/BattleSetupSke
 import { HudFormMenu } from '@/components/hud';
 import { HudForm, HudFormPage, type HudTab } from '@/components/hud/form';
 import { OnboardingHint } from '@/components/onboarding/OnboardingHint';
-import { Button } from '@/components/ui/button';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import {
     type BattleSetup,
@@ -37,9 +36,6 @@ import {
     useBattleSetupView,
 } from '@/lib/hooks/battles';
 import { isMeaningfulMap } from '@/lib/utils/battle/grid';
-
-const SUBMIT_FIT =
-    'min-w-0 flex-1 basis-0 truncate px-3 sm:flex-none sm:basis-auto';
 
 interface BattleSetupFormProps {
     campaignId: string;
@@ -266,10 +262,6 @@ function BattleSetupLayout({
         });
     };
 
-    const saving = form.status.isSaving;
-
-    const formId = battleFormId(isEdit);
-
     return (
         <HudFormPage
             header={{
@@ -300,43 +292,12 @@ function BattleSetupLayout({
                         balance={balance}
                         map={map}
                     />
-                    <Button
-                        type="button"
-                        variant="outline"
-                        className="hidden sm:inline-flex"
-                        asChild
-                    >
-                        <Link href={`/campaigns/${campaignId}/dm/battles`}>
-                            {tActions('cancel')}
-                        </Link>
-                    </Button>
-                    {!isEdit && (
-                        <Button
-                            type="submit"
-                            form={formId}
-                            name="intent"
-                            value="start"
-                            variant="outline"
-                            className={SUBMIT_FIT}
-                            disabled={saving}
-                        >
-                            {t('createAndStart')}
-                        </Button>
-                    )}
-                    <Button
-                        type="submit"
-                        form={formId}
-                        className={SUBMIT_FIT}
-                        disabled={saving || locked}
-                    >
-                        {isEdit
-                            ? saving
-                                ? tActions('saving')
-                                : t('saveChanges')
-                            : saving
-                              ? tActions('creating')
-                              : t('title.create')}
-                    </Button>
+                    <SetupActions
+                        campaignId={campaignId}
+                        isEdit={isEdit}
+                        saving={form.status.isSaving}
+                        locked={locked}
+                    />
                 </>
             }
         >
@@ -348,7 +309,7 @@ function BattleSetupLayout({
             />
             {locked && <LockedBanner />}
             <HudForm
-                id={formId}
+                id={battleFormId(isEdit)}
                 onSubmit={onSubmit}
                 tabs={tabs}
                 tab={activeTab}
