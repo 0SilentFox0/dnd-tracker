@@ -24,6 +24,8 @@ const hotkeys = vi.hoisted(() => ({
     enabled: undefined as boolean | undefined,
 }));
 
+const quick = vi.hoisted(() => ({ open: false }));
+
 vi.mock('next/dynamic', () => ({
     default: (loader: () => Promise<React.ComponentType<object>>) => {
         const Lazy = lazy(() => loader().then((c) => ({ default: c })));
@@ -94,8 +96,9 @@ vi.mock('@/lib/hooks/battle/turn/useAutoEndTurnSetting', () => ({
 }));
 vi.mock('@/lib/hooks/battle/attack/useQuickAttack', () => ({
     useQuickAttack: () => ({
-        open: false,
+        open: quick.open,
         begin: vi.fn(),
+        view: { target: null, targets: [], weapons: [], status: 'idle' },
         actions: { close: vi.fn() },
     }),
 }));
@@ -182,6 +185,7 @@ describe('MyTurnControls: gating за прапорцями правил', () => 
         turnState.mapAim = null;
         turnState.mapPick = null;
         hotkeys.enabled = undefined;
+        quick.open = false;
     });
 
     it('у фазі gate панель старту ходу береться зі слота; без слота її немає', () => {
@@ -331,5 +335,31 @@ describe('MyTurnControls: gating за прапорцями правил', () => 
         open();
 
         expect(hotkeys.enabled).toBe(false);
+    });
+
+    it('the quick attack card stands above the action dock', () => {
+        rules.current = {
+            actionEconomy: { bonusAction: true, reaction: true },
+            spells: true,
+        };
+
+        const dock = document.body.appendChild(document.createElement('div'));
+
+        const controls = () => (
+            <SceneSlotsContext value={{ dock }}>
+                <MyTurnControls hero={hero} dock />
+            </SceneSlotsContext>
+        );
+
+        const { rerender } = render(controls());
+
+        quick.open = true;
+        rerender(controls());
+
+        expect(
+            [...dock.querySelectorAll('[data-quick-attack], .hud-dock')].map(
+                (el) => el.matches('.hud-dock')
+            )
+        ).toEqual([false, true]);
     });
 });

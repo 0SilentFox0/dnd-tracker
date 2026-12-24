@@ -20,6 +20,8 @@ interface MyTurnDockProps {
     my: ReturnType<typeof useMyTurn>;
     slot: HTMLElement;
     grid: ReactNode;
+    /** Stands above the dock in the scene slot */
+    above: ReactNode;
     children: ReactNode;
 }
 
@@ -28,6 +30,7 @@ export function MyTurnDock({
     my,
     slot,
     grid,
+    above,
     children,
 }: MyTurnDockProps) {
     const t = useTranslations('battle.actions');
@@ -47,34 +50,37 @@ export function MyTurnDock({
     const { open, set: setOpen } = dialogs.actions;
 
     return createPortal(
-        <ActionDock
-            status={{
-                actionUsed: actionUsed && !attackLeft,
-                bonusAvailable: my.dockBonusAvailable,
-                exhausted,
-                reactionAvailable: reactionAvailable(hero),
-            }}
-            economy={actionEconomy}
-            move={
-                battle.map && !ui ? movementOf(hero, battle.rules) : undefined
-            }
-            phase={turn.phase}
-            on={{
-                actions: () => setOpen(true),
-                end: () => void turn.actions.endTurn(),
-            }}
-            panel={{
-                open,
-                onOpenChange: setOpen,
-                title: t('popoverTitle', {
-                    name: hero.basicInfo.name,
-                    round: battle.currentRound,
-                }),
-                content: grid,
-            }}
-        >
-            {children}
-        </ActionDock>,
+        <>
+            {above}
+            <ActionDock
+                status={{
+                    actionUsed: actionUsed && !attackLeft,
+                    bonusAvailable: my.dockBonusAvailable,
+                    exhausted,
+                    reactionAvailable: reactionAvailable(hero),
+                }}
+                economy={actionEconomy}
+                move={
+                    battle.map && !ui ? movementOf(hero, battle.rules) : undefined
+                }
+                phase={turn.phase}
+                on={{
+                    actions: () => setOpen(true),
+                    end: () => void turn.actions.endTurn(),
+                }}
+                panel={{
+                    open,
+                    onOpenChange: setOpen,
+                    title: t('popoverTitle', {
+                        name: hero.basicInfo.name,
+                        round: battle.currentRound,
+                    }),
+                    content: grid,
+                }}
+            >
+                {children}
+            </ActionDock>
+        </>,
         slot
     );
 }

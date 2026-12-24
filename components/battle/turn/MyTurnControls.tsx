@@ -1,7 +1,5 @@
 'use client';
 
-import { createPortal } from 'react-dom';
-
 import { MyTurnActionGrid } from './MyTurnActionGrid';
 import { MyTurnDialogs } from './MyTurnDialogs';
 import { MyTurnDock } from './MyTurnDock';
@@ -101,8 +99,16 @@ export function MyTurnControls({
         </>
     );
 
+    const quickCard = quick.open && <QuickAttackCard quick={quick} />;
+
     const dockView = dockSlot ? (
-        <MyTurnDock hero={hero} my={my} slot={dockSlot} grid={grid}>
+        <MyTurnDock
+            hero={hero}
+            my={my}
+            slot={dockSlot}
+            grid={grid}
+            above={quickCard}
+        >
             {gatePanel}
             {restrictions}
             {zonePicker}
@@ -115,12 +121,7 @@ export function MyTurnControls({
         <>
             {dock ? dockView : full}
             {!dock && countdown}
-            {quick.open &&
-                (dockSlot ? (
-                    createPortal(<QuickAttackCard quick={quick} />, dockSlot)
-                ) : (
-                    <QuickAttackCard quick={quick} />
-                ))}
+            {!(dock && dockSlot) && quickCard}
             <MyTurnDialogs
                 hero={hero}
                 wizards={{ attack, book }}

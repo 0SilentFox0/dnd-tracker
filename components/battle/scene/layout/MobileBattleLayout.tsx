@@ -179,7 +179,7 @@ export const MobileBattleLayout = memo(function MobileBattleLayout({
                     >
                         <div
                             ref={bindDock}
-                            className="flex min-w-0 flex-col items-end"
+                            className="flex min-w-0 flex-col items-end gap-2"
                         />
                     </HudBlock>
                 </div>
