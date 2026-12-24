@@ -1,19 +1,22 @@
+import type { RefObject } from 'react';
+
 interface BrushCursorProps {
-    at: { x: number; y: number };
+    /** `useBrushRing` places it. */
+    ringRef: RefObject<HTMLDivElement | null>;
     diameter: number;
     dashed: boolean;
 }
 
-export function BrushCursor({ at, diameter, dashed }: BrushCursorProps) {
+export function BrushCursor({ ringRef, diameter, dashed }: BrushCursorProps) {
     return (
         <div
+            ref={ringRef}
             data-brush-cursor
             aria-hidden
             className="pointer-events-none absolute rounded-full border border-hud-text"
             style={{
                 left: 0,
                 top: 0,
-                transform: `translate(${at.x - diameter / 2}px, ${at.y - diameter / 2}px)`,
                 width: diameter,
                 height: diameter,
                 borderStyle: dashed ? 'dashed' : 'solid',

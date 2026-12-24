@@ -1,11 +1,11 @@
-import { type PointerEvent, type ReactNode, type RefObject, useEffect, useRef, useState } from 'react';
+import type { PointerEvent, ReactNode, RefObject } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { BrushCursor } from './BrushCursor';
 import { BusyNote } from './BusyNote';
 import { ZoomControls } from './ZoomControls';
 
-import type { TerrainPoint, TerrainViewport } from '@/lib/hooks/terrain';
+import { type TerrainPoint, type TerrainViewport, useBrushRing } from '@/lib/hooks/terrain';
 import type { Size } from '@/lib/utils/terrain/viewport';
 
 export interface CanvasPointer {
@@ -32,29 +32,11 @@ export function TerrainCanvas({ canvasRef, size, pointer, viewport, overlay, cur
 
     const tc = useTranslations('terrain.canvas');
 
-    const [hover, setHover] = useState<{ x: number; y: number } | null>(null);
-
-    const pendingHover = useRef<{ x: number; y: number } | null>(null);
-
-    const hoverFrame = useRef(0);
-
-    // One cursor re-render per frame however many pointer events arrive.
-    const scheduleHover = (p: { x: number; y: number } | null) => {
-        pendingHover.current = p;
-
-        if (hoverFrame.current) return;
-
-        hoverFrame.current = requestAnimationFrame(() => {
-            hoverFrame.current = 0;
-            setHover(pendingHover.current);
-        });
-    };
-
-    useEffect(() => () => cancelAnimationFrame(hoverFrame.current), []);
+    const ring = useBrushRing();
 
     const { view, cssScale, gestures, spaceHeld } = viewport;
 
-    const showCursor = !!cursor && !!hover && !spaceHeld;
+    const showCursor = !!cursor && ring.over && !spaceHeld;
 
     const localPoint = (e: PointerEvent<HTMLCanvasElement>) => {
         const rect = e.currentTarget.getBoundingClientRect();
@@ -85,7 +67,7 @@ export function TerrainCanvas({ canvasRef, size, pointer, viewport, overlay, cur
                 onPointerMove={(e) => {
                     if (gestures.panMove(e)) return;
 
-                    scheduleHover(localPoint(e));
+                    ring.moveTo(localPoint(e));
 
                     if (e.buttons) {
                         const native = e.nativeEvent;
@@ -104,7 +86,7 @@ export function TerrainCanvas({ canvasRef, size, pointer, viewport, overlay, cur
                     if (!gestures.panEnd(e)) pointer.up(viewport.toScenePoint(e));
                 }}
                 onPointerLeave={() => {
-                    scheduleHover(null);
+                    ring.moveTo(null);
                     pointer.hover(null);
                 }}
             />
@@ -121,8 +103,8 @@ export function TerrainCanvas({ canvasRef, size, pointer, viewport, overlay, cur
                     {overlay}
                 </div>
             )}
-            {showCursor && cursor && hover && (
-                <BrushCursor at={hover} diameter={2 * cursor.size * cssScale} dashed={cursor.dashed} />
+            {showCursor && cursor && (
+                <BrushCursor ringRef={ring.ref} diameter={2 * cursor.size * cssScale} dashed={cursor.dashed} />
             )}
             <ZoomControls viewport={viewport} />
             {cover === 'loading' && (

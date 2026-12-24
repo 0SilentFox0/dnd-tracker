@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { createRef } from 'react';
+import { createRef, Profiler } from 'react';
 import { cleanup, createEvent, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -13,7 +13,9 @@ enableRealIntl();
 
 afterEach(cleanup);
 
-async function setup(loading = false) {
+async function setup(loading = false, cursor: { size: number; dashed: boolean } | null = null) {
+    const rendered = vi.fn();
+
     const pointer = { down: vi.fn(), move: vi.fn(), up: vi.fn(), hover: vi.fn() };
 
     const viewport = {
@@ -28,7 +30,9 @@ async function setup(loading = false) {
     } as unknown as TerrainViewport;
 
     await renderWithIntl(
-        <TerrainCanvas canvasRef={createRef()} size={{ w: 100, h: 100 }} pointer={pointer} viewport={viewport} cursor={null} cover={loading ? 'loading' : undefined} />,
+        <Profiler id="canvas" onRender={rendered}>
+            <TerrainCanvas canvasRef={createRef()} size={{ w: 100, h: 100 }} pointer={pointer} viewport={viewport} cursor={cursor} cover={loading ? 'loading' : undefined} />
+        </Profiler>,
         { locale: 'en', namespaces: ['common', 'terrain'] }
     );
 
@@ -36,7 +40,7 @@ async function setup(loading = false) {
 
     if (!canvas) throw new Error('no canvas');
 
-    return { canvas, pointer };
+    return { canvas, pointer, rendered };
 }
 
 describe('TerrainCanvas', () => {
@@ -53,6 +57,31 @@ describe('TerrainCanvas', () => {
 
         expect(pointer.move.mock.calls.map(([p]) => p.x)).toEqual([15, 20, 30]);
         expect(pointer.up).toHaveBeenCalledTimes(1);
+    });
+
+    it('moves the ring of the brush with the pointer and renders nothing for it', async () => {
+        const { canvas, rendered } = await setup(false, { size: 12, dashed: false });
+
+        const ring = () => document.querySelector<HTMLElement>('[data-brush-cursor]');
+
+        expect(ring()).toBeNull();
+
+        fireEvent.pointerMove(canvas, { clientX: 10, clientY: 20, buttons: 0 });
+
+        expect(ring()?.style.transform).toContain('translate(10px, 20px)');
+
+        // React renders once more to see that a repeated value changes nothing
+        fireEvent.pointerMove(canvas, { clientX: 11, clientY: 20, buttons: 0 });
+        rendered.mockClear();
+
+        for (let x = 12; x < 40; x++) fireEvent.pointerMove(canvas, { clientX: x, clientY: 25, buttons: 1 });
+
+        expect(rendered).not.toHaveBeenCalled();
+        expect(ring()?.style.transform).toContain('translate(39px, 25px)');
+
+        fireEvent.pointerLeave(canvas);
+
+        expect(ring()).toBeNull();
     });
 
     it('does not let the browser start a drag of its own, which would cut the stroke', async () => {

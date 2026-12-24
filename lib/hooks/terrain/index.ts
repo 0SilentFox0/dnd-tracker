@@ -15,6 +15,7 @@ export { terrainKeys } from './keys';
 export { type AnimMaskImages, useAnimMask } from './useAnimMask';
 export { useBattleTerrain } from './useBattleTerrain';
 export { type BattleTerrainInitial, useBattleTerrainInitial } from './useBattleTerrainInitial';
+export { type BrushRing, useBrushRing } from './useBrushRing';
 export { useGeneratedPreview } from './useGeneratedPreview';
 export { type EditorLayout, useMapEditorUi } from './useMapEditorUi';
 export { useMaterialSwatches } from './useMaterialSwatches';
