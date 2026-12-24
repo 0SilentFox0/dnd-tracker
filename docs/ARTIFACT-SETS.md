@@ -1,64 +1,35 @@
 # Сети артефактів
 
-Сет об’єднує кілька артефактів кампанії. **Бонус сету** застосовується в бою лише якщо персонаж **екіпірував усі** артефакти, що належать цьому сету (поле `setId` у артефакта).
+Сет об'єднує кілька артефактів кампанії. **Бонус сету** діє, лише коли персонаж **екіпірував усі** артефакти, що належать цьому сету (поле `setId` артефакта). Сети дає модуль `artifactsets` бази `d20` (`systems/artifactsets/`): у кампанії без модуля виду `artifact-sets`, його сторінки й бонусів немає.
 
-## Створення (DM)
+## Створення (ДМ)
 
-1. **Кампанія → DM → Сети артефактів** — створити сет, заповнити форму бонусу повного комплекту, обрати артефакти-члени.
-2. Або при створенні/редагуванні артефакта обрати існуючий сет у полі «Сет».
+1. **Кампанія → ДМ → Сети артефактів** (`dm/system/artifact-sets`): створити сет, описати здібності повного комплекту, обрати артефакти-члени. Форма — `systems/artifactsets/ui/content/ArtifactSetForm.tsx`.
+2. Або при створенні чи редагуванні артефакта обрати наявний сет у полі «Сет».
 
-## Формат `setBonus` (у БД — JSON)
+## Дані
 
-У формі DM бонус задається через UI (`ArtifactSetBonusEditor`). Поле зберігається в `artifact_sets.setBonus`. Парсер: `parseArtifactSetBonus` у `lib/types/artifact-set-bonus.ts`. Приклад сирого JSON — у `lib/constants/artifact-sets.ts` (`ARTIFACT_SET_BONUS_JSON_PLACEHOLDER`).
+| Поле | Зміст |
+|------|-------|
+| `abilities` | Бонус повного комплекту у форматі здібностей (`AbilitiesSchema`, [architecture/abilities.md](architecture/abilities.md)) |
+| `setBonus` | Лише текст для довідки: `{ name?, description? }` |
+| `icon` | URL іконки сету |
+| `artifactIds` | Склад сету (вхідне поле API); сервер переписує `setId` артефактів (`server/content/sync-members.ts`) |
 
-| Ключ | Опис |
-|------|------|
-| `name`, `description` | Текст для довідки (опційно) |
-| `bonuses` | Плоскі числові бонуси: характеристики (`strength`…`charisma`), `armorClass`, `speed`, `initiative`, `morale`, `minTargets`, `maxTargets` |
-| `modifiers` | Як у артефакта: `type`, `value`, `isPercentage` — враховуються в бою для атаки/шкоди. Шкода: `ranged_damage`, `melee_damage`, `physical_damage`, `all_damage` (див. `matchesAttackType`). Бонус до кидка атаки: `attack` (обидва типи), `ranged_attack`, `melee_attack` (див. `matchesAttackBonusModifier`). |
-| `spellSlotBonus` | Об’єкт `{ "1": 1, "2": 1 }` — скільки **додати** до max/current відповідного рівня слотів |
-| `passiveEffects` | Масив `{ stat, type?, value? }` — підмножина пасивів як у скілів: `hp_bonus`, `advantage` (перевага на всі кидки), **`advantage_ranged`** (лише дальні атаки), `crit_threshold`, `spell_slots_lvl4_5`, `spell_targets_lvl4_5`, резисти тощо (див. `apply-set-passive-effects.ts`) |
-| `effectScope` | Опційно: `{ audience: "self" \| "all_allies" \| "all_enemies", immuneSpellIds?: string[] }`. За замовчуванням еквівалент `self`. Для `all_allies` / `all_enemies` бонус **не** зливається лише в носія: після створення всіх учасників бою викликається `distributePendingScopedArtifactBonuses` (див. `merge-set-bonus.ts`, `distribute-scoped-artifact-bonuses.ts`). `immuneSpellIds` — ID заклинань кампанії; ціль не отримує шкоду/лікування від цих заклинань (`spell-immunity.ts`, `process-damage.ts`). |
+Старих ключів `setBonus` (`bonuses`, `modifiers`, `spellSlotBonus`, `passiveEffects`, `effectScope`) немає: усе, що вони вміли, описують `abilities`.
 
-Приклад див. `lib/constants/artifact-sets.ts`.
+## Бій і лист
 
-### Приклад: дальній бій для всіх союзників
-
-У бонусі сету можна поєднати `effectScope.audience: "all_allies"` з модифікатором шкоди та пасивом переваги:
-
-```json
-{
-  "name": "Командна дальня підтримка",
-  "effectScope": { "audience": "all_allies" },
-  "modifiers": [
-    { "type": "ranged_damage", "value": 20, "isPercentage": true }
-  ],
-  "passiveEffects": [
-    { "stat": "advantage_ranged", "type": "flag", "value": 1 }
-  ]
-}
-```
-
-Після `distributePendingScopedArtifactBonuses` кожен союзник отримає +20% до шкоди дальніх атак і перевагу на кидки дальньої атаки.
-
-Для **артефактів** той самий об’єкт можна покласти в `passiveAbility.effectScope` (парсинг у `extract-artifacts.ts` → поля `effectAudience` / `immuneSpellIds` на `EquippedArtifact`).
+- `findSetProgress` (`systems/artifactsets/server/battle/apply-completed-sets.ts`) рахує, скільки предметів сету вдягнено; `findCompletedSets` лишає повні сети.
+- Здібності повних сетів додає джерело `artifactSet` (`systems/artifactsets/rules/ability-sources.ts`) одразу після здібностей артефактів.
+- Сети й склад завантажує `loadArtifactSetBattleMaps` (`load-maps.ts`), у контексті бою вони лежать в `ext.artifactsets`.
 
 ## API
 
 - `GET/POST /api/campaigns/:id/artifact-sets`
 - `GET/PATCH/DELETE /api/campaigns/:id/artifact-sets/:setId`
 
-Після зміни складу сету `setId` у артефактів оновлюється автоматично.
-
-Реалізація: Zod-схеми в `lib/schemas/artifact-sets.ts`, помилки в `app/api/campaigns/[id]/artifact-sets/route-errors.ts`, Prisma — `systems/artifactsets/server/content/queries.ts`, синхрон членів — `systems/artifactsets/server/content/sync-members.ts`.
-
-## Бій
-
-Логіка повного сету: `lib/utils/battle/artifact-sets/` (`apply-completed-sets`, `merge-set-bonus`, `distribute-scoped-artifact-bonuses`, `load-maps`, `attach-to-spell-context`).
-
-**Перевірка scoped (`all_allies` / `all_enemies`):** при старті бою після `Promise.all(createBattleParticipantFromCharacter…)` для всіх слотів викликається `distributePendingScopedArtifactBonuses(initiativeOrder)` — з усіх учасників збирається черга `pendingScopedArtifactBonuses`, черга очищується, і кожен запис застосовується до **усіх** одержувачів на відповідному боці (`distribute-scoped-artifact-bonuses.ts`). Те саме при **додаванні учасника** в активний бій (`add-participant/route.ts`). Для одного героя в прев’ю шкоди — `distributePendingScopedArtifactBonuses([participant])`.
-
-**Іконка сету (`artifact_sets.icon`):** URL для HUD — у битві біля портрета показується маркер повного сету (`battleData.artifactSetHudMarkers`), зокрема для носія scoped-сету та для кожного союзника після роздачі. Задається в формі редагування сету (DM).
+Обидва маршрути обслуговує спільна фабрика контенту; ресурс — `systems/artifactsets/server/content/artifact-sets.ts`, схеми — `schema.ts` поруч.
 
 ## Бібліотечні сети героїв
 
