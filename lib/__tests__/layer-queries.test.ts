@@ -3,17 +3,21 @@ import { describe, expect, it } from 'vitest';
 import { layerViolations } from './helpers/layer-queries';
 import { readSource, sources } from './helpers/source-files';
 
-/** The demo campaign is created from a bundle and owns all its rows. */
-const STORED_ROWS_ONLY = 'systems/d20/server/hero/demo.ts';
+/** Their campaigns own all their rows: a demo or a check created from a bundle, a finished backfill over several campaigns. */
+const STORED_ROWS_ONLY = new Set([
+    'systems/d20/server/hero/demo.ts',
+    'scripts/constructor/source-sync-check.ts',
+    'scripts/templates/systems/wfrp/archive/backfill-spell-missile.ts',
+]);
 
 const violations = (code: string) =>
     layerViolations('a.ts', code).map((v) => v.replace(/^a\.ts:\d+ /, ''));
 
 describe('queries over content models', () => {
     it('hold for the rows of a template base as well', () => {
-        const files = ['app', 'lib', 'systems']
+        const files = ['app', 'lib', 'systems', 'scripts']
             .flatMap(sources)
-            .filter((f) => f !== STORED_ROWS_ONLY);
+            .filter((f) => !STORED_ROWS_ONLY.has(f));
 
         expect(files.flatMap((f) => layerViolations(f, readSource(f)))).toEqual(
             []

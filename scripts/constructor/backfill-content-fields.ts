@@ -7,6 +7,7 @@ import { type CampaignRows, type Change, planBackfill } from './backfill/plan';
 
 import '@/lib/utils/rules/systems/registry';
 import { prisma } from '@/lib/db';
+import { bypassLayer } from '@/lib/db/content-layer';
 
 async function loadRows(campaignId: string): Promise<CampaignRows> {
     const [spells, spellGroups, mainSkills, races, units, characters] =
@@ -47,15 +48,15 @@ async function loadRows(campaignId: string): Promise<CampaignRows> {
     );
 
     const skills = await prisma.skill.findMany({
-        where: { id: { in: withSkill.map((c) => c.skillId) } },
+        where: { campaignId, id: { in: withSkill.map((c) => c.skillId) } },
         select: { id: true, abilities: true },
     });
 
-    const personalSkills = withSkill.map((c) => ({
-        id: c.skillId,
-        characterName: c.name,
-        abilities: skills.find((s) => s.id === c.skillId)?.abilities ?? [],
-    }));
+    const personalSkills = withSkill.flatMap((c) => {
+        const skill = skills.find((s) => s.id === c.skillId);
+
+        return skill ? [{ ...skill, characterName: c.name }] : [];
+    });
 
     return {
         spells,
@@ -128,7 +129,9 @@ async function main() {
         );
 
     for (const campaignId of ids) {
-        const { changes, warnings } = planBackfill(await loadRows(campaignId));
+        const { changes, warnings } = planBackfill(
+            await bypassLayer(() => loadRows(campaignId))
+        );
 
         console.log(`\n${campaignId}: ${changes.length} змін`);
         for (const c of changes)

@@ -747,7 +747,8 @@ const SPELL = {
     schema: castSpellSchema,
     dryRun: (b: any) => b.preview === true,
     mutate: createSpellMutation({
-        loadSpell: (id: string) => prisma.spell.findUnique({ where: { id } }),
+        loadSpell: (id: string, campaignId: string) =>
+            prisma.spell.findFirst({ where: { id, campaignId } }),
         ...summonDeps,
     } as any),
 };
@@ -1028,7 +1029,7 @@ async function prepare() {
             });
 
             for (const a of await prisma.artifact.findMany({
-                where: { setId: set.id },
+                where: { campaignId: campaign.id, setId: set.id },
             }))
                 equipped[a.slot === 'ring' ? 'ring1' : a.slot] = a.id;
         }

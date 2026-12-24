@@ -3,6 +3,7 @@ import { assertSeedTarget } from '../shared/seed-target';
 
 import '@/lib/utils/rules/systems/registry';
 import { prisma } from '@/lib/db';
+import { bypassLayer } from '@/lib/db/content-layer';
 import { planBattleTitles } from '@/lib/utils/audio/battle-titles';
 
 async function main() {
@@ -21,17 +22,15 @@ async function main() {
         `БД: ${host}${apply ? '' : ' (dry-run: додайте --apply, щоб записати)'}${campaignId ? `, кампанія ${campaignId}` : ', усі кампанії'}`
     );
 
-    const rows = await prisma.campaignTrack.findMany({
-        where: campaignId ? { campaignId } : {},
-        orderBy: [
-            { campaignId: 'asc' },
-            { sortOrder: 'asc' },
-            { createdAt: 'asc' },
-        ],
-        select: { id: true, campaignId: true, title: true },
-    });
+    const rows = await bypassLayer(() =>
+        prisma.campaignTrack.findMany({
+            where: campaignId ? { campaignId } : {},
+            orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
+            select: { id: true, campaignId: true, title: true },
+        })
+    );
 
-    const campaigns = [...new Set(rows.map((r) => r.campaignId))];
+    const campaigns = [...new Set(rows.map((r) => r.campaignId))].sort();
 
     let changed = 0;
 

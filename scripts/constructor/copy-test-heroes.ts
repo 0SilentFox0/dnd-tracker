@@ -92,10 +92,10 @@ export function missingPlayerIds(
     return [...new Set(controllers)].filter((id) => !existing.has(id));
 }
 
-async function buildSourceIdToNew(
+export async function buildSourceIdToNew(
     campaignId: string
 ): Promise<Map<string, string>> {
-    const where = { campaignId, sourceId: { not: null } };
+    const where = { campaignId };
 
     const select = { id: true, sourceId: true };
 
