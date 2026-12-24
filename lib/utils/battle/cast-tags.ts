@@ -121,7 +121,7 @@ export function tagFreshEffects(
         );
     });
 
-    return { participants, tagged };
+    return { participants: tagged ? participants : after, tagged };
 }
 
 function carriesCast(
