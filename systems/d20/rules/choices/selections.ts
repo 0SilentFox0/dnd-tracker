@@ -1,11 +1,8 @@
-import {
-    boundAbilityOf,
-    withBoundAbility,
-} from './bound-ability';
+import { applyClassScale, type ScaleContext } from '../classes/scale';
+import { boundAbilityOf, withBoundAbility } from './bound-ability';
 import { grantKey } from './grant-key';
 
 import { textRef } from '@/lib/i18n/text-ref';
-import type { ScaleContext } from '@/lib/utils/abilities/class-columns';
 import { isChoiceOpen } from '@/lib/utils/characters/choices/count';
 import { describeFeatPicks } from '@/lib/utils/characters/choices/describe';
 import { forEachChoiceOwner } from '@/lib/utils/characters/choices/walk';
@@ -119,14 +116,17 @@ export function choiceSelections(input: SelectionInput): ChoiceSelections {
         if (choice.lineage) out.lineage = picked[0].name;
 
         for (const o of picked) {
-            if (o.abilities.length > 0)
+            const abilities = prefixed(
+                withBoundAbility(o.abilities, bound),
+                `${ctx.path}.${choice.id}.${o.id}`
+            );
+
+            if (abilities.length > 0)
                 out.groups.push({
                     source: ctx.sourceFor(choice, o),
-                    abilities: prefixed(
-                        withBoundAbility(o.abilities, bound),
-                        `${ctx.path}.${choice.id}.${o.id}`
-                    ),
-                    ...(ctx.scale && { scale: ctx.scale }),
+                    abilities: ctx.scale
+                        ? applyClassScale(abilities, ctx.scale)
+                        : abilities,
                 });
 
             for (const s of o.spells ?? []) {

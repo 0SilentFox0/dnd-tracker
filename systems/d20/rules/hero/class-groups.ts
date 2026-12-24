@@ -1,3 +1,5 @@
+import { applyClassScale } from '../classes/scale';
+
 import type { ChoiceGroup } from '@/types/choices';
 import type { ClassFeature, ResolvedClassEntry } from '@/types/classes';
 
@@ -21,8 +23,7 @@ export const classAbilityGroups = (
                     name: cls.name,
                     icon: cls.icon,
                 },
-                abilities: upTo(cls.features, level),
-                scale,
+                abilities: applyClassScale(upTo(cls.features, level), scale),
             },
         ];
 
@@ -33,8 +34,10 @@ export const classAbilityGroups = (
                     id: subclass.id,
                     name: `${cls.name}: ${subclass.name}`,
                 },
-                abilities: upTo(subclass.features, level),
-                scale,
+                abilities: applyClassScale(
+                    upTo(subclass.features, level),
+                    scale
+                ),
             });
 
         return groups.filter((g) => g.abilities.length > 0);

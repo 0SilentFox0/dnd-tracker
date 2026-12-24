@@ -11,23 +11,13 @@ const ability = {
         {
             kind: 'modifyStat' as const,
             stat: 'armor' as const,
-            flat: { scale: 'bonus' },
+            flat: 2,
         },
     ],
 };
 
 describe('collectCharacterAbilities + choice groups', () => {
-    it('resolves group abilities with their source and class scale; no groups → same as before', () => {
-        const columns = [
-            {
-                key: 'bonus',
-                label: 'Bonus',
-                values: Array.from({ length: 20 }, (_, i) =>
-                    String(i < 4 ? 1 : 2)
-                ),
-            },
-        ];
-
+    it('resolves group abilities with their source; no groups → same as before', () => {
         const out = collectCharacterAbilities(
             {
                 skills: [],
@@ -38,7 +28,6 @@ describe('collectCharacterAbilities + choice groups', () => {
                     {
                         source: { type: 'feat', id: 'f1', name: 'Alert' },
                         abilities: [ability],
-                        scale: { classId: 'c', level: 5, columns },
                     },
                 ],
             },

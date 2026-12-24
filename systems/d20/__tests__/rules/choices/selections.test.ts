@@ -5,6 +5,7 @@ import {
     choiceSelections,
     type SelectionInput,
 } from '@/systems/d20/rules/choices/selections';
+import type { Ability } from '@/types/abilities';
 import type { ResolvedClassEntry } from '@/types/classes';
 
 const entry = (
@@ -92,9 +93,30 @@ describe('choiceSelections', () => {
         ]);
     });
 
-    it('class options carry the class scale; picks of closed choices do nothing', () => {
+    it('class options are scaled by the class level; picks of closed choices do nothing', () => {
+        const scaled: Ability = {
+            id: 'quickened',
+            name: 'Quickened',
+            trigger: { event: 'bonusAction' },
+            effects: [
+                {
+                    kind: 'heal',
+                    amount: { formula: 'class_level' },
+                    target: 'self',
+                },
+            ],
+        };
+
+        const cls = structuredClone(sorcerer);
+
+        cls.features
+            .flatMap((f) => f.choices ?? [])
+            .find((c) => c.id === 'metamagic')!.options![0].abilities = [
+            scaled,
+        ];
+
         const s = run({
-            classes: [entry(sorcerer, 2, { metamagic: [{ id: 'quickened' }] })],
+            classes: [entry(cls, 2, { metamagic: [{ id: 'quickened' }] })],
             level: 2,
         });
 
@@ -104,7 +126,7 @@ describe('choiceSelections', () => {
                 id: 'cls-sorc',
                 name: 'Sorcerer: Metamagic — Quickened Spell',
             },
-            scale: { classId: 'cls-sorc', level: 2 },
+            abilities: [{ effects: [{ amount: { formula: '2' } }] }],
         });
         expect(s.options).toEqual([
             {

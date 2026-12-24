@@ -2,7 +2,6 @@ import { resolveAbilities } from './resolve';
 import type { ArtifactSetRowLike, SkillEntry } from './source-types';
 import { SYSTEM_ABILITY_SOURCES } from './system-sources';
 
-import { applyClassScale } from '@/lib/utils/abilities/class-columns';
 import {
     artifactAbilities,
     raceAbilities,
@@ -96,10 +95,7 @@ export function collectCharacterAbilities(
     );
 
     const fromChoices = (input.choiceGroups ?? []).flatMap((g) =>
-        resolveAbilities(
-            g.source,
-            g.scale ? applyClassScale(g.abilities, g.scale) : g.abilities
-        )
+        resolveAbilities(g.source, g.abilities)
     );
 
     return [
