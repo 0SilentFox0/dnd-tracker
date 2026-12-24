@@ -1,9 +1,6 @@
-import { conditionKeysAll, conditionKeySegment } from './labels';
+import { typedConditionLabel } from './labels';
 
-import {
-    type AnyConditionKey,
-    type Condition,
-} from '@/lib/utils/abilities/schema';
+import type { Condition } from '@/lib/utils/abilities/schema';
 import { seg, type Segment } from '@/lib/utils/abilities/segments';
 import { isSuppressedAt } from '@/lib/utils/battle/participant/state';
 import type { BattleParticipant } from '@/types/battle';
@@ -24,20 +21,12 @@ export function describeCreatureType(c: Of<'targetCreatureType'>): Segment[] {
 }
 
 export function describeHasCondition(c: Of<'targetHasCondition'>): Segment[] {
-    const known = (conditionKeysAll() as readonly string[]).includes(
-        c.condition
-    );
-
     return [
         seg(
             c.bySelf
                 ? 'summary.conditions.targetHasConditionBySelf'
                 : 'summary.conditions.targetHasCondition',
-            {
-                condition: known
-                    ? conditionKeySegment(c.condition as AnyConditionKey)
-                    : c.condition,
-            }
+            { condition: typedConditionLabel(c.condition) }
         ),
     ];
 }

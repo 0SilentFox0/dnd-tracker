@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+
 import type { SpellOnlyEditorProps } from '../spell-only-types';
 import { SpellOnlyField } from '../SpellOnlyField';
 
@@ -17,7 +19,7 @@ export function HitRiderEditor({
 }: SpellOnlyEditorProps<'hitRider'>) {
     const t = useTranslator('editors');
 
-    const tc = useTranslator();
+    const tg = useTranslations('gameTerms.abilities');
 
     const { save } = effect;
 
@@ -85,7 +87,7 @@ export function HitRiderEditor({
                             value={save.ability}
                             options={ABILITY_KEYS.map((k) => ({
                                 value: k,
-                                label: tc(`common.abilities.${k}.label`),
+                                label: tg(`${k}.label`),
                             }))}
                             onValueChange={(a) =>
                                 onChange({

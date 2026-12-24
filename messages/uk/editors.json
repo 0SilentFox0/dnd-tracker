@@ -275,7 +275,8 @@
       "cost": {
         "action": "Дія",
         "bonusAction": "Бонусна дія",
-        "reaction": "Реакція"
+        "reaction": "Реакція",
+        "movement": "Рух"
       },
       "side": {
         "enemies": "Вороги",

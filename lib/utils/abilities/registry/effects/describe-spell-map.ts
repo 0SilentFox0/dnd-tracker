@@ -1,4 +1,4 @@
-import { conditionKeySegment } from '../labels';
+import { typedConditionLabel } from '../labels';
 import {
     type SpellDescribers,
     type SpellEffectOf,
@@ -78,7 +78,7 @@ export const MAP_DESCRIBERS: SpellDescribers<
         ...(effect.departCondition
             ? [
                   seg('summary.spellOnly.teleportSelfDepart', {
-                      condition: conditionKeySegment(effect.departCondition),
+                      condition: typedConditionLabel(effect.departCondition),
                   }),
               ]
             : []),

@@ -2,14 +2,15 @@
 
 import type { SpellOnlyEditorProps } from '../spell-only-types';
 
+import { useAbilityEditor } from '@/components/abilities/editor/editor-context';
 import { NestedEffectsEditor } from '@/components/abilities/editor/NestedEffectsEditor';
 import { EffectCard } from '@/components/abilities/flow/EffectCard';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
+import { useAbilityComposition } from '@/lib/hooks/abilities/useAbilityComposition';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import { newEffect } from '@/lib/utils/abilities/editor';
-import { allowedEffectKinds } from '@/lib/utils/abilities/editor';
 import type { Effect, Trigger } from '@/lib/utils/abilities/schema';
 import type { SheetModifier } from '@/lib/utils/characters/sheet-effects/modifier-schema';
 import { pruneEmpty } from '@/lib/utils/spells/editor/spell-only';
@@ -32,9 +33,9 @@ export function SheetEffectEditor({
 }: SpellOnlyEditorProps<'sheetEffect'>) {
     const t = useTranslator('editors');
 
-    const modifierKinds = allowedEffectKinds(PASSIVE).filter(
-        (k) => k !== 'note'
-    );
+    const modifierKinds = useAbilityComposition(useAbilityEditor().campaignId)
+        .kinds(PASSIVE)
+        .filter((k) => k !== 'note');
 
     return (
         <>

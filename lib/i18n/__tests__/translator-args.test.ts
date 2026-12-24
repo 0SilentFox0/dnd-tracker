@@ -10,11 +10,43 @@ const uses = collectKeyUses(repoSources());
 
 const mergedTarget = new Map(MERGES);
 
+const pathsOf = (node: unknown, path: string): string[] => [
+    path,
+    ...(typeof node === 'object' && node !== null
+        ? Object.entries(node).flatMap(([k, v]) => pathsOf(v, `${path}.${k}`))
+        : []),
+];
+
+const pathLists = new WeakMap<object, string>();
+
+function matchesAny(tree: object, pattern: string): boolean {
+    const list =
+        pathLists.get(tree) ??
+        Object.entries(tree)
+            .flatMap(([ns, node]) => pathsOf(node, ns))
+            .join('\n');
+
+    pathLists.set(tree, list);
+
+    const source = pattern
+        .split('*')
+        .map((s) => s.replace(/[.$]/g, '\\$&'))
+        .join('.+');
+
+    return new RegExp(`^${source}$`, 'm').test(list);
+}
+
 function resolves(tree: object, ns: string | null, key: string): boolean {
     if (ns === null)
         return ['', ...Object.keys(tree)].some((any) => resolves(tree, any, key));
 
     const [root, ...rest] = [ns, key].filter(Boolean).join('.').split('.');
+
+    if (key.includes('*'))
+        return matchesAny(
+            tree,
+            [mergedTarget.get(root) ?? root, ...rest].join('.')
+        );
 
     let node: unknown = tree;
 
@@ -57,6 +89,25 @@ describe('keys read through a passed or untyped `t`', () => {
         ]);
     });
 
+    it('reads a template as a pattern', () => {
+        const found = collectKeyUses([
+            [
+                'a.tsx',
+                `function Page({ k }: { k: string }) {
+                     const t = useTranslator();
+                     return t(\`common.abilities.\${k}.label\`) + t(\`\${k}\`);
+                 }`,
+            ],
+        ]);
+
+        expect(found.map((u) => u.key)).toEqual(['common.abilities.*.label']);
+
+        const tree = { common: { abilities: { wisdom: { label: 'Wis' } } } };
+
+        expect(resolves(tree, '', 'common.abilities.*.label')).toBe(true);
+        expect(resolves(tree, '', 'common.abilities.*.short')).toBe(false);
+    });
+
     it('sees the helpers of the ability forms', () => {
         const read = uses.map((u) => `${u.helper}:${u.ns}.${u.key}`);
 
@@ -66,7 +117,7 @@ describe('keys read through a passed or untyped `t`', () => {
         );
     });
 
-    it.each(LOCALES)('%s: every literal key has a text', async (locale) => {
+    it.each(LOCALES)('%s: every literal key and template has a text', async (locale) => {
         const messages = await loadMessages(locale, NAMESPACES);
 
         const missing = uses

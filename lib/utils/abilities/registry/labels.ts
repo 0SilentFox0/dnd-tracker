@@ -44,6 +44,10 @@ export const conditionKeySegment = (
         ? seg('summary.text', { value: k.slice('custom:'.length) })
         : seg(`options.condition.${k}`);
 
+/** A key typed by hand is shown as it is while no condition has it */
+export const typedConditionLabel = (k: string): Segment | string =>
+    conditionKeysAll().includes(k) ? conditionKeySegment(k) : k;
+
 export function flatSegment(flat: Flat | { spellRoll: number }): Segment {
     if (typeof flat === 'number')
         return seg('summary.flat.number', { value: signed(flat) });

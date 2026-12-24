@@ -219,7 +219,8 @@ export const describeDot = (e: Of<'dot'>): Segment[] => [
         tick: e.tick ?? 'turnStart',
         hasEndCheck: e.endCheck ? 'yes' : 'no',
         ...(e.endCheck && {
-            skill: seg(`options.skills.${e.endCheck.skill}`),
+            skill:
+                e.endCheck.skill && seg(`options.skills.${e.endCheck.skill}`),
             checkDc: e.endCheck.dc,
         }),
     }),

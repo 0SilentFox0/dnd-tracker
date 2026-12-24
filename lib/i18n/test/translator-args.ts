@@ -18,6 +18,7 @@ const FACTORIES = new Set([
 export interface KeyUse {
     /** null: the callers pass `t` in a way the scan cannot follow */
     ns: string | null;
+    /** `*` stands for an expression of a template */
     key: string;
     at: string;
     /** The helper that received `t`, absent when `t` was created in place */
@@ -225,7 +226,17 @@ function literalKeys(arg: ts.Expression | undefined): string[] {
 
     if (ts.isStringLiteralLike(arg)) return [arg.text];
 
-    if (ts.isParenthesizedExpression(arg)) return literalKeys(arg.expression);
+    if (ts.isParenthesizedExpression(arg) || ts.isAsExpression(arg))
+        return literalKeys(arg.expression);
+
+    if (ts.isTemplateExpression(arg)) {
+        const key = [
+            arg.head.text,
+            ...arg.templateSpans.map((s) => s.literal.text),
+        ].join('*');
+
+        return /[^*.]/.test(key) ? [key] : [];
+    }
 
     return ts.isConditionalExpression(arg)
         ? [...literalKeys(arg.whenTrue), ...literalKeys(arg.whenFalse)]

@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+
 import { EffectListEditor } from './EffectListEditor';
 
 import {
@@ -41,7 +43,7 @@ export function ZoneTriggerEditor({
 }: ZoneTriggerEditorProps) {
     const t = useTranslator('editors');
 
-    const tc = useTranslator();
+    const tg = useTranslations('gameTerms.abilities');
 
     const errors = useFieldErrors(path);
 
@@ -116,9 +118,7 @@ export function ZoneTriggerEditor({
                                     value={value.save.ability}
                                     options={ABILITY_KEYS.map((k) => ({
                                         value: k,
-                                        label: tc(
-                                            `common.abilities.${k}.label`
-                                        ),
+                                        label: tg(`${k}.label`),
                                     }))}
                                     onValueChange={(a) =>
                                         onChange(

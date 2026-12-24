@@ -275,7 +275,8 @@
       "cost": {
         "action": "Action",
         "bonusAction": "Bonus action",
-        "reaction": "Reaction"
+        "reaction": "Reaction",
+        "movement": "Movement"
       },
       "side": {
         "enemies": "Enemies",

@@ -1,11 +1,19 @@
 // @vitest-environment happy-dom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SheetEffectEditor } from '../editors/SheetEffectEditor';
 
 import { newSpellOnlyEffect } from '@/lib/utils/spells/editor/spell-only';
 import type { SheetEffectSpellEffect } from '@/lib/utils/spells/model/utility-effects';
+
+const wrapper = ({ children }: { children: ReactNode }) => (
+    <QueryClientProvider client={new QueryClient()}>
+        {children}
+    </QueryClientProvider>
+);
 
 describe('SheetEffectEditor', () => {
     afterEach(cleanup);
@@ -22,7 +30,8 @@ describe('SheetEffectEditor', () => {
                 effect={effect}
                 path="effects.0"
                 onChange={onChange}
-            />
+            />,
+            { wrapper }
         );
 
         fireEvent.change(
@@ -48,7 +57,8 @@ describe('SheetEffectEditor', () => {
                 effect={effect}
                 path="effects.0"
                 onChange={onChange}
-            />
+            />,
+            { wrapper }
         );
 
         fireEvent.change(

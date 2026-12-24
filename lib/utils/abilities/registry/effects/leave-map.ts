@@ -30,7 +30,9 @@ export const describeLeaveMap = (e: LeaveMapEffect): Segment[] => [
         rounds: durationOf(e.duration),
         hasEscape: e.escape ? 'yes' : 'no',
         ...(e.escape && {
-            ability: seg(`options.abilities.${e.escape.ability}`),
+            ability:
+                e.escape.ability &&
+                seg(`options.abilities.${e.escape.ability}`),
             dc: e.escape.dc,
         }),
         hasDot: e.dot ? 'yes' : 'no',
