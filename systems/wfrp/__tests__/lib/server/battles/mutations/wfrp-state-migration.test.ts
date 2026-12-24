@@ -14,6 +14,7 @@ import { wfrpChannel } from '@/systems/wfrpmagic/rules/channel';
 import { wfrpLoseChannelled } from '@/systems/wfrpmagic/rules/lose-channelled';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
+import { magicState } from '@/systems/wfrpmagic/rules/state';
 import { trait } from '@/systems/wfrp/rules/traits/__tests__/fixtures';
 import { wfrpPsychology } from '@/systems/wfrppsychology/rules/psychology';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
@@ -85,7 +86,7 @@ describe('channelled SL through the slot', () => {
         }).participant;
 
     it('channel banks SL into the slot', () => {
-        expect(wfrpState(banked()).channelledSl).toBe(2);
+        expect(magicState(banked()).channelledSl).toBe(2);
     });
 
     it('damage empties the bank', () => {
@@ -99,8 +100,8 @@ describe('channelled SL through the slot', () => {
             } as unknown as Parameters<DamagedHook>[1]
         );
 
-        expect(wfrpState(r.participant).channelledSl).toBeUndefined();
-        expect(wfrpState(r.participants[0]).channelledSl).toBeUndefined();
+        expect(magicState(r.participant).channelledSl).toBeUndefined();
+        expect(magicState(r.participants[0]).channelledSl).toBeUndefined();
     });
 
     it('a prayer keeps the bank', () => {
@@ -114,7 +115,7 @@ describe('channelled SL through the slot', () => {
 
         const after = r.casterUpdate?.(p) ?? p;
 
-        expect(wfrpState(after).channelledSl).toBeUndefined();
+        expect(magicState(after).channelledSl).toBeUndefined();
     });
 });
 

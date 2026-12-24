@@ -2,8 +2,8 @@ import {
     ACTION_SLOT,
     editionOf,
     wfrpResistTest,
-    wfrpState,
 } from '@/systems/wfrp/rules/public';
+import { magicState } from '@/systems/wfrpmagic/rules/state';
 import { armourSl } from '@/systems/wfrpmagic/rules/armour';
 import { wfrpLoreAttribute } from '@/systems/wfrpmagic/rules/attribute';
 import { channelBadge } from '@/systems/wfrpmagic/rules/badge';
@@ -80,7 +80,7 @@ export const WFRP_TESTED_MAGIC: RuleSystemTestedMagic = {
                 ? prayTargetOf(caster, rules)
                 : castTargetOf(caster, rules),
             channelTarget: channelTargetOf(caster, rules),
-            channelled: prayer ? 0 : (wfrpState(caster).channelledSl ?? 0),
+            channelled: prayer ? 0 : (magicState(caster).channelledSl ?? 0),
             armourSl: prayer ? 0 : armourSl(caster, edition),
         };
     },

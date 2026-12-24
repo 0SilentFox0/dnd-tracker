@@ -8,7 +8,7 @@ import { type Ruleset } from '@/lib/utils/rules';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { deathSavesOf } from '@/systems/deathsaves/rules/state';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
-import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
+import { magicState, withMagicState } from '@/systems/wfrpmagic/rules/state';
 import type { BattleParticipant } from '@/types/battle';
 
 const withRules = (deathSaves: Partial<Ruleset['deathSaves']>): Ruleset => ({
@@ -151,7 +151,7 @@ describe('dealResistedDamage with rules', () => {
 
 describe('applyDamageConsequences: channelled SL', () => {
     const channelling = () => {
-        const before = withWfrpState(createMockParticipant(), {
+        const before = withMagicState(createMockParticipant(), {
             channelledSl: 3,
         });
 
@@ -179,15 +179,15 @@ describe('applyDamageConsequences: channelled SL', () => {
 
         const r = applyDamageConsequences({ ...i, participants: [i.after] });
 
-        expect(wfrpState(r.participant).channelledSl).toBeUndefined();
-        expect(wfrpState(r.participants[0]).channelledSl).toBeUndefined();
+        expect(magicState(r.participant).channelledSl).toBeUndefined();
+        expect(magicState(r.participants[0]).channelledSl).toBeUndefined();
     });
 
     it('no damage keeps it', () => {
         const i = input(0, WFRP_RULES);
 
         expect(
-            wfrpState(
+            magicState(
                 applyDamageConsequences({ ...i, participants: [i.after] })
                     .participant
             ).channelledSl

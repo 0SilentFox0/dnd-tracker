@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/public';
+import { magicState, withMagicState } from '@/systems/wfrpmagic/rules/state';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
@@ -34,14 +34,14 @@ export function malignantMutation(
             API_ERRORS.MEMBER_NOT_FOUND
         );
 
-    if (!!wfrpState(target).malignant === body.on)
+    if (!!magicState(target).malignant === body.on)
         return {
             participants: ctx.participants,
             pending: ctx.pending,
             events: [],
         };
 
-    const next = withWfrpState(target, {
+    const next = withMagicState(target, {
         malignant: body.on ? true : undefined,
     });
 

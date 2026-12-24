@@ -1,14 +1,14 @@
-import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/public';
+import { magicState, withMagicState } from '@/systems/wfrpmagic/rules/state';
 
 import type { TurnStateReset } from '@/lib/utils/rules/systems/types';
 
 export const wfrpResetMagicState: TurnStateReset = (p, scope) => {
     if (scope !== 'turn') return p;
 
-    const { noMagicThisTurn, channelledNow, lastCast } = wfrpState(p);
+    const { noMagicThisTurn, channelledNow, lastCast } = magicState(p);
 
     return noMagicThisTurn || channelledNow || lastCast
-        ? withWfrpState(p, {
+        ? withMagicState(p, {
               noMagicThisTurn: undefined,
               channelledNow: undefined,
               lastCast: undefined,

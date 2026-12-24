@@ -2,8 +2,8 @@ import {
     hasMomentum,
     hasTalent,
     WFRP_ERRORS,
-    wfrpState,
 } from '@/systems/wfrp/rules/public';
+import { magicState } from '@/systems/wfrpmagic/rules/state';
 
 import { ruleErrorOf } from '@/lib/utils/battle/store/errors';
 import type { ActionAssertCtx } from '@/lib/utils/rules/systems/types';
@@ -21,14 +21,14 @@ export const warWizardWaiver = (
     p.actionFlags.hasUsedAction &&
     hasMomentum(p) &&
     hasTalent(p, 'warWizard') &&
-    !wfrpState(p).noMagicThisTurn;
+    !magicState(p).noMagicThisTurn;
 
 export function assertCast(
     ctx: ActionAssertCtx
 ): { waivesAction: true } | void {
     if (ctx.kind !== 'cast') return;
 
-    if (wfrpState(ctx.actor).noMagicThisTurn)
+    if (magicState(ctx.actor).noMagicThisTurn)
         throw ruleErrorOf('action_rejected', WFRP_ERRORS.WAR_WIZARD_NO_MAGIC);
 
     if (warWizardWaiver(ctx.actor, ctx.cn)) return { waivesAction: true };

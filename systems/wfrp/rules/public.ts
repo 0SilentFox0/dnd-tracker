@@ -17,7 +17,6 @@ export {
 // Slots and the participant state
 export {
     ACTION_SLOT,
-    type LastCast,
     PARTICIPANT_STATE,
     SHEET_SLOT,
     type WfrpParticipantState,

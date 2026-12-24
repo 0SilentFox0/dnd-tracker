@@ -76,5 +76,17 @@ export const PSYCHOLOGY_FIELDS = [
     'psychologyTested',
 ] as const satisfies readonly FlatField[];
 
+/** The flat fields `wfrpmagic` reads and writes now */
+export const MAGIC_FIELDS = [
+    'channelledNow',
+    'channelledSl',
+    'dispelProgress',
+    'dispelRound',
+    'lastCast',
+    'malignant',
+    'miscastSl',
+    'noMagicThisTurn',
+] as const satisfies readonly FlatField[];
+
 export const slotData = (row: StoredParticipant) =>
     (row.state.system as { data: Record<string, unknown> }).data;

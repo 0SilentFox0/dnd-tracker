@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { applyWfrpConditionTo } from '@/systems/wfrp/rules/conditions/apply';
 import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune';
 import { ACTION_SLOT } from '@/systems/wfrp/rules/slots';
-import { withWfrpState } from '@/systems/wfrp/rules/state';
+import { withMagicState } from '@/systems/wfrpmagic/rules/state';
 import { channelBadge } from '@/systems/wfrpmagic/rules/badge';
 import { wfrpCastTest } from '@/systems/wfrpmagic/rules/cast-test';
 import { MAX_OVERCAST_STEPS } from '@/systems/wfrpmagic/rules/constants';
@@ -322,7 +322,7 @@ describe('prayers', () => {
     });
 
     it('an ordinary spell spends the banked channelled SL', () => {
-        const banked = withWfrpState(caster(), { channelledSl: 2 });
+        const banked = withMagicState(caster(), { channelledSl: 2 });
 
         const r = run(30, { cn: 0 }, { caster: banked });
 

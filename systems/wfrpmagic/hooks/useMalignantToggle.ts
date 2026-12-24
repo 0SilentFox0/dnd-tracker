@@ -7,7 +7,8 @@ import {
     useBattleSceneStatus,
 } from '@/lib/hooks/battle';
 import { malignantOp } from '@/systems/wfrpmagic/api/battle';
-import { editionOf, wfrpState } from '@/systems/wfrp/rules/public';
+import { editionOf } from '@/systems/wfrp/rules/public';
+import { magicState } from '@/systems/wfrpmagic/rules/state';
 import type { BattleParticipant } from '@/types/battle';
 
 export function useMalignantToggle(participant: BattleParticipant) {
@@ -17,7 +18,7 @@ export function useMalignantToggle(participant: BattleParticipant) {
 
     const status = useBattleSceneStatus();
 
-    const on = wfrpState(participant).malignant === true;
+    const on = magicState(participant).malignant === true;
 
     return {
         available: editionOf(battle.rules).magicModel === 'canon5e',

@@ -18,6 +18,7 @@ import { caster as wfrpCaster } from '@/systems/wfrpmagic/rules/__tests__/fixtur
 import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
+import { magicState } from '@/systems/wfrpmagic/rules/state';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
@@ -146,7 +147,7 @@ describe('castSpell in a percentile magic system', () => {
         expect(r.fizzled).toBe(true);
         expect(hpLost(r)).toBe(0);
         expect(r.casterUpdated.actionFlags.hasUsedAction).toBe(true);
-        expect(wfrpState(r.casterUpdated).channelledSl ?? 0).toBe(0);
+        expect(magicState(r.casterUpdated).channelledSl ?? 0).toBe(0);
         expect(castOf(r.battleAction.actionDetails)?.outcome).toBe('failure');
     });
 
@@ -317,7 +318,7 @@ describe('prayers in castSpell', () => {
             caster
         );
 
-        expect(wfrpState(r.casterUpdated).channelledSl).toBe(2);
+        expect(magicState(r.casterUpdated).channelledSl).toBe(2);
         expect(castOf(r.battleAction.actionDetails)?.miscast).toBe('wrath');
         expect(wfrpState(r.casterUpdated).sin).toBe(3);
         expect(

@@ -1,4 +1,4 @@
-import type { LastCast } from '@/systems/wfrp/rules/public';
+import type { LastCast } from '@/systems/wfrpmagic/rules/state';
 import { dispelRangeYards } from '@/systems/wfrpmagic/rules/dispel';
 
 import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';

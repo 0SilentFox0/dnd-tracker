@@ -1,8 +1,5 @@
-import {
-    WfrpChannelGainSchema,
-    wfrpState,
-    withWfrpState,
-} from '@/systems/wfrp/rules/public';
+import { WfrpChannelGainSchema } from '@/systems/wfrp/rules/public';
+import { magicState, withMagicState } from '@/systems/wfrpmagic/rules/state';
 import { CHANNEL_MAX_SL } from '@/systems/wfrpmagic/rules/constants';
 
 import type { SpellPowerSource } from '@/lib/utils/rules/systems/types';
@@ -23,10 +20,10 @@ export function channelGainUpdate(
         if (gain <= 0) return undefined;
 
         return (caster) =>
-            withWfrpState(caster, {
+            withMagicState(caster, {
                 channelledSl: Math.min(
                     CHANNEL_MAX_SL,
-                    (wfrpState(caster).channelledSl ?? 0) + gain
+                    (magicState(caster).channelledSl ?? 0) + gain
                 ),
             });
     }

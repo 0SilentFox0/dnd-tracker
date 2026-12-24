@@ -4,6 +4,7 @@ import { wfrpSuffocateTurnStart } from '@/systems/wfrp/rules/conditions/suffocat
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { ACTION_SLOT, ATTACK_SLOT } from '@/systems/wfrp/rules/slots';
 import { wfrpState } from '@/systems/wfrp/rules/state';
+import { magicState } from '@/systems/wfrpmagic/rules/state';
 import { trait } from '@/systems/wfrp/rules/traits/__tests__/fixtures';
 import { attackWardSource, wardRoll } from '@/systems/wfrp/rules/traits/size';
 import { WFRP_MAGIC } from '@/systems/wfrpmagic/rules';
@@ -188,7 +189,7 @@ describe('E-CHAN soul-draw channel gain', () => {
         const me = caster({ channelledSl: 1 });
 
         expect(
-            wfrpState(r!.attackerUpdate!(me)).channelledSl
+            magicState(r!.attackerUpdate!(me)).channelledSl
         ).toBe(1 + Math.floor(r!.amount / 2));
     });
 
@@ -200,7 +201,7 @@ describe('E-CHAN soul-draw channel gain', () => {
         const r = soak(60);
 
         expect(
-            wfrpState(r!.attackerUpdate!(caster({ channelledSl: 9 })))
+            magicState(r!.attackerUpdate!(caster({ channelledSl: 9 })))
                 .channelledSl
         ).toBe(10);
     });

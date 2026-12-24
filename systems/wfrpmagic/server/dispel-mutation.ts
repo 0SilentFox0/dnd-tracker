@@ -2,11 +2,8 @@ import { z } from 'zod';
 
 import { isCanonDispel, wfrpDispelPersistent } from '@/systems/wfrpmagic/rules/dispel';
 import { dispelSpotsOf, isDispelRange } from '@/systems/wfrpmagic/rules/dispel-range';
-import {
-    WFRP_ERRORS,
-    wfrpState,
-    withWfrpState,
-} from '@/systems/wfrp/rules/public';
+import { WFRP_ERRORS } from '@/systems/wfrp/rules/public';
+import { magicState, withMagicState } from '@/systems/wfrpmagic/rules/state';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { newBattleAction } from '@/lib/utils/battle/common/new-action';
@@ -82,7 +79,7 @@ export function dispelMutation(
 
     if (!held?.cn) throw reject(WFRP_ERRORS.DISPEL_NO_TARGET);
 
-    const before = wfrpState(dispeller).dispelProgress;
+    const before = magicState(dispeller).dispelProgress;
 
     const result = wfrpDispelPersistent({
         dispeller,
@@ -99,7 +96,7 @@ export function dispelMutation(
         presetRoll: body.serverRoll ? undefined : body.roll,
     });
 
-    const next = withWfrpState(applyMainActionUsed(dispeller), {
+    const next = withMagicState(applyMainActionUsed(dispeller), {
         dispelProgress: result.done
             ? undefined
             : {

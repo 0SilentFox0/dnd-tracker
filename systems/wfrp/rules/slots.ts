@@ -140,25 +140,12 @@ export interface WfrpParticipantState extends WfrpSpellState {
     outOfFight?: true;
     /** Spent Momentum on the second weapon's attack this turn (p167) */
     momentumAttack?: true;
-    /** A War Wizard cast spent this turn's magic: no more casting or channelling (canon5e) */
-    noMagicThisTurn?: true;
     /** Hand of the last weapon attack this turn, or `cast` after a spell (p167) */
     lastHand?: WfrpHand | 'cast';
     /** A melee attack hit this turn: the Parry weapon's second attack is then unopposed (p304), canon gear */
     meleeHit?: true;
     /** Spell-granted Fortune/Fate that falls away at `untilRound`; only what is still unspent is taken back */
     fortuneTemp?: { pool: 'fortune' | 'fate'; n: number; untilRound: number }[];
-    channelledSl?: number;
-    /** Channelled this turn, so the pool needs no upkeep test (canon5e, p236) */
-    channelledNow?: true;
-    /** SL lost to a channelling mishap: the next miscast roll gets +10 per SL (canon5e, p236) */
-    miscastSl?: number;
-    /** The spell cast last, until the caster's next turn: read by the reactive Dispel window (canon5e, p237) */
-    lastCast?: LastCast;
-    /** Persistent Dispel in progress: SL gathered against the held spell (canon5e, p237) */
-    dispelProgress?: { targetId: string; castId: string; progress: number };
-    /** Round of the last reactive Dispel attempt: one per round (canon5e, p237) */
-    dispelRound?: number;
     /** Strength of the Entangled hold, to be beaten by an Opposed Strength Test (p186) */
     entangledStrength?: number;
     /** Movement chosen this turn, canon5e (p163); a Charge limits attacks to melee */
@@ -194,21 +181,11 @@ export interface WfrpParticipantState extends WfrpSpellState {
     sin?: number;
     /** Bearers of an attack gate this fighter failed against this turn: they cannot be picked again until its turn ends (p221) */
     gateFailed?: string[];
-    /** Under a Malignant Influence: a Minor miscast becomes Major, canon5e (p237) */
-    malignant?: true;
     conditionTests?: string[];
     /** Conditions whose once-per-encounter guard already fired this battle */
     guardUsed?: Partial<Record<string, true>>;
     /** Once-per-session talent powers spent since the last session reset (ability keys) */
     sessionUsed?: string[];
-}
-
-export interface LastCast {
-    spell: string;
-    sl: number;
-    at?: { x: number; y: number };
-    targets?: { x: number; y: number }[];
-    critBonus?: 'criticalDamage' | 'totalPower' | 'unstoppableForce';
 }
 
 const finite = (v: unknown): v is number =>
@@ -252,64 +229,10 @@ const readFlags = (
         ...(raw.momentumAttack === true && {
             momentumAttack: true as const,
         }),
-        ...(raw.noMagicThisTurn === true && {
-            noMagicThisTurn: true as const,
-        }),
         ...((raw.lastHand === 'main' ||
             raw.lastHand === 'off' ||
             raw.lastHand === 'cast') && { lastHand: raw.lastHand }),
         ...(raw.meleeHit === true && { meleeHit: true as const }),
-        ...(finite(raw.channelledSl) && { channelledSl: raw.channelledSl }),
-        ...(raw.channelledNow === true && {
-            channelledNow: true as const,
-        }),
-        ...(finite(raw.miscastSl) && { miscastSl: raw.miscastSl }),
-    };
-};
-
-const readCast = (
-    raw: Record<string, unknown>
-): Partial<WfrpParticipantState> => {
-    return {
-        ...(isRecord(raw.lastCast) &&
-            typeof raw.lastCast.spell === 'string' &&
-            finite(raw.lastCast.sl) && {
-                lastCast: {
-                    spell: raw.lastCast.spell,
-                    sl: raw.lastCast.sl,
-                    ...(isRecord(raw.lastCast.at) &&
-                        finite(raw.lastCast.at.x) &&
-                        finite(raw.lastCast.at.y) && {
-                            at: {
-                                x: raw.lastCast.at.x,
-                                y: raw.lastCast.at.y,
-                            },
-                        }),
-                    ...(Array.isArray(raw.lastCast.targets) && {
-                        targets: raw.lastCast.targets.flatMap((t: unknown) =>
-                            isRecord(t) && finite(t.x) && finite(t.y)
-                                ? [{ x: t.x, y: t.y }]
-                                : []
-                        ),
-                    }),
-                    ...((raw.lastCast.critBonus === 'criticalDamage' ||
-                        raw.lastCast.critBonus === 'totalPower' ||
-                        raw.lastCast.critBonus === 'unstoppableForce') && {
-                        critBonus: raw.lastCast.critBonus,
-                    }),
-                },
-            }),
-        ...(isRecord(raw.dispelProgress) &&
-            typeof raw.dispelProgress.targetId === 'string' &&
-            typeof raw.dispelProgress.castId === 'string' &&
-            finite(raw.dispelProgress.progress) && {
-                dispelProgress: {
-                    targetId: raw.dispelProgress.targetId,
-                    castId: raw.dispelProgress.castId,
-                    progress: raw.dispelProgress.progress,
-                },
-            }),
-        ...(finite(raw.dispelRound) && { dispelRound: raw.dispelRound }),
     };
 };
 
@@ -382,7 +305,6 @@ const readOutcome = (
         ...(finite(raw.critWounds) && { critWounds: raw.critWounds }),
         ...(finite(raw.dyingRounds) && { dyingRounds: raw.dyingRounds }),
         ...(finite(raw.sin) && { sin: raw.sin }),
-        ...(raw.malignant === true && { malignant: true as const }),
         ...(Array.isArray(raw.conditionTests) && {
             conditionTests: raw.conditionTests.filter(
                 (k): k is string => typeof k === 'string'
@@ -404,7 +326,6 @@ export const PARTICIPANT_STATE = defineSlot<WfrpParticipantState>(
         isRecord(raw)
             ? {
                   ...readFlags(raw),
-                  ...readCast(raw),
                   ...readMovement(raw),
                   ...readOutcome(raw),
                   ...readSpellState(raw),

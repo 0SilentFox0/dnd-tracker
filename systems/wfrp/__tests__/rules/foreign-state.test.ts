@@ -4,6 +4,7 @@ import {
     FLAT_FIELDS,
     type FlatField,
     LEGACY_PARTICIPANTS,
+    MAGIC_FIELDS,
     PSYCHOLOGY_FIELDS,
     slotData,
 } from './legacy-fixtures';
@@ -34,7 +35,10 @@ const withData = (data: Record<string, unknown>): BattleParticipant => {
     };
 };
 
-const MODULE_FIELDS: readonly string[] = PSYCHOLOGY_FIELDS;
+const MODULE_FIELDS: readonly string[] = [
+    ...PSYCHOLOGY_FIELDS,
+    ...MAGIC_FIELDS,
+];
 
 const BASE_FIELDS = FLAT_FIELDS.filter((f) => !MODULE_FIELDS.includes(f));
 

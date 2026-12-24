@@ -9,6 +9,7 @@ import {
     wfrpState,
     withWfrpState,
 } from '@/systems/wfrp/rules/public';
+import { magicState, withMagicState } from '@/systems/wfrpmagic/rules/state';
 import { CHANNEL_MISCAST_STEP, SIN_WRATH_STEP } from '@/systems/wfrpmagic/rules/constants';
 
 import { findParticipant, replaceParticipant, type Ruleset, textRef } from '@/lib/utils/battle/kit';
@@ -33,12 +34,12 @@ function applyMiscastWounds(
 
     const found = findParticipant(participants, casterId);
 
-    const pool = canonModel ? found && wfrpState(found).channelledSl : 0;
+    const pool = canonModel ? found && magicState(found).channelledSl : 0;
 
     // The pool is parked during the wound so it cannot trigger a second Cool test
     const before =
         pool && found
-            ? withWfrpState(found, { channelledSl: undefined })
+            ? withMagicState(found, { channelledSl: undefined })
             : found;
 
     if (wounds > 0 && before) {
@@ -58,7 +59,7 @@ function applyMiscastWounds(
         if (hurt)
             participants = replaceParticipant(
                 participants,
-                withWfrpState(hurt, { channelledSl: pool })
+                withMagicState(hurt, { channelledSl: pool })
             );
     }
 
@@ -117,7 +118,7 @@ export function wfrpMiscast(
 
     const sin = canonWrath ? (wfrpState(caster).sin ?? 0) : 0;
 
-    const lostSl = canonModel ? (wfrpState(caster).miscastSl ?? 0) : 0;
+    const lostSl = canonModel ? (magicState(caster).miscastSl ?? 0) : 0;
 
     const offset =
         sin * SIN_WRATH_STEP +
@@ -132,7 +133,7 @@ export function wfrpMiscast(
         const calm = lostSl
             ? replaceParticipant(
                   ps,
-                  withWfrpState(caster, { miscastSl: undefined })
+                  withMagicState(caster, { miscastSl: undefined })
               )
             : ps;
 
@@ -160,7 +161,7 @@ export function wfrpMiscast(
     let participants = lostSl
         ? replaceParticipant(
               ps,
-              withWfrpState(caster, { miscastSl: undefined })
+              withMagicState(caster, { miscastSl: undefined })
           )
         : ps;
 

@@ -22,7 +22,7 @@ import { castOf } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import { wfrpAbilitiesOf } from '@/systems/wfrp/rules/combat/participant';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
-import { wfrpState } from '@/systems/wfrp/rules/state';
+import { magicState } from '@/systems/wfrpmagic/rules/state';
 import { channelMutation } from '@/systems/wfrpmagic/server/channel-mutation';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -120,7 +120,7 @@ describe('wfrp magic end to end (engine)', () => {
         };
 
         apply(channelMutation(ctx, { participantId: 'hero', roll: 20 }));
-        expect(wfrpState(find(ctx.participants, 'hero')).channelledSl).toBe(2);
+        expect(magicState(find(ctx.participants, 'hero')).channelledSl).toBe(2);
 
         const hit = await cast(ctx, {
             casterId: 'hero',
@@ -150,7 +150,7 @@ describe('wfrp magic end to end (engine)', () => {
             expect.objectContaining({ key: 'ablaze' })
         );
         expect(
-            wfrpState(find(ctx.participants, 'hero')).channelledSl ?? 0
+            magicState(find(ctx.participants, 'hero')).channelledSl ?? 0
         ).toBe(0);
         expect(
             find(ctx.participants, 'gob').combatStats.currentHp

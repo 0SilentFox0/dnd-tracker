@@ -7,9 +7,8 @@ import {
     selfTestMod,
     skillTarget,
     value,
-    wfrpState,
-    withWfrpState,
 } from '@/systems/wfrp/rules/public';
+import { magicState, withMagicState } from '@/systems/wfrpmagic/rules/state';
 import { CHANNEL_LOSS_DIE } from '@/systems/wfrpmagic/rules/constants';
 import { wfrpMiscast } from '@/systems/wfrpmagic/rules/miscast';
 
@@ -57,7 +56,7 @@ export function channelShock(
 ): SystemConditionResult {
     const p = findParticipant(participants, id);
 
-    const held = p ? (wfrpState(p).channelledSl ?? 0) : 0;
+    const held = p ? (magicState(p).channelledSl ?? 0) : 0;
 
     if (!p || held <= 0) return { participants, messages: [] };
 
@@ -71,7 +70,7 @@ export function channelShock(
 
     const cleared = replaceParticipant(
         participants,
-        withWfrpState(p, {
+        withMagicState(p, {
             channelledSl: undefined,
             miscastSl: lost || undefined,
         })
@@ -80,7 +79,7 @@ export function channelShock(
     const miscast = wfrpMiscast(
         cleared,
         id,
-        wfrpState(p).malignant ? 'major' : 'minor',
+        magicState(p).malignant ? 'major' : 'minor',
         { ...ctx, applyDamage: applyDamageConsequences }
     );
 
@@ -91,7 +90,7 @@ export function channelShock(
             after && left > 0
                 ? replaceParticipant(
                       miscast.participants,
-                      withWfrpState(after, { channelledSl: left })
+                      withMagicState(after, { channelledSl: left })
                   )
                 : miscast.participants,
         messages: [
@@ -113,9 +112,9 @@ export function channelUpkeep(
 ): SystemConditionResult {
     const p = findParticipant(participants, id);
 
-    const held = p ? (wfrpState(p).channelledSl ?? 0) : 0;
+    const held = p ? (magicState(p).channelledSl ?? 0) : 0;
 
-    if (!p || held <= 0 || wfrpState(p).channelledNow)
+    if (!p || held <= 0 || magicState(p).channelledNow)
         return { participants, messages: [] };
 
     const test = testOf(p, 'endurance', 't', 'average', ctx);
@@ -133,7 +132,7 @@ export function channelUpkeep(
     return {
         participants: replaceParticipant(
             participants,
-            withWfrpState(p, { channelledSl: undefined })
+            withMagicState(p, { channelledSl: undefined })
         ),
         messages: [
             textRef('wfrpMagic.log.channelLost', {

@@ -13,7 +13,7 @@ import { RulesetSchema } from '@/lib/utils/rules/schema';
 import { slotOf } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
-import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
+import { magicState, withMagicState } from '@/systems/wfrpmagic/rules/state';
 import type { BattleParticipant } from '@/types/battle';
 
 const rulesOf = (preset: 'canon5e' | 'legacy') =>
@@ -32,7 +32,7 @@ const hero = (): BattleParticipant => {
 };
 
 const foe = (): BattleParticipant =>
-    withWfrpState(
+    withMagicState(
         participant('foe', {
             side: ParticipantSide.ENEMY,
             controlledBy: 'dm',
@@ -88,13 +88,13 @@ describe('Malignant Influence toggle', () => {
             on: true,
         });
 
-        expect(wfrpState(find(on, 'hero')).malignant).toBe(true);
+        expect(magicState(find(on, 'hero')).malignant).toBe(true);
 
         const off = malignantMutation(ctxOf(on.participants), {
             participantId: 'hero',
             on: false,
         });
 
-        expect(wfrpState(find(off, 'hero')).malignant).toBeUndefined();
+        expect(magicState(find(off, 'hero')).malignant).toBeUndefined();
     });
 });

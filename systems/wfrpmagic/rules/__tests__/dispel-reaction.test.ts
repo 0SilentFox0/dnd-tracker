@@ -2,8 +2,11 @@ import { describe, expect, it } from 'vitest';
 
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import { wfrpAbilitiesOf } from '@/systems/wfrp/rules/combat/participant';
-import { PARTICIPANT_STATE } from '@/systems/wfrp/rules/slots';
-import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
+import {
+    MAGIC_EXT,
+    magicState,
+    withMagicState,
+} from '@/systems/wfrpmagic/rules/state';
 import { wfrpCastReaction } from '@/systems/wfrpmagic/rules/dispel-reaction';
 
 import { ParticipantSide } from '@/lib/constants/battle';
@@ -65,7 +68,7 @@ const hero = mage('hero', { side: ParticipantSide.ALLY, at: { x: 10, y: 0 } });
 const resolvedOf = (
     last: object | undefined,
     caster = hero
-): BattleParticipant[] => [withWfrpState(caster, { lastCast: last as never })];
+): BattleParticipant[] => [withMagicState(caster, { lastCast: last as never })];
 
 const args = (participants: BattleParticipant[], rules = canon) => ({
     casterId: 'hero',
@@ -94,7 +97,7 @@ describe('wfrp cast reaction: mayReact', () => {
 
         const dead = mage('dead', { dead: true });
 
-        const spent = withWfrpState(mage('spent'), { dispelRound: 3 });
+        const spent = withMagicState(mage('spent'), { dispelRound: 3 });
 
         expect(
             wfrpCastReaction.mayReact(
@@ -108,7 +111,7 @@ describe('wfrp cast reaction: mayReact', () => {
                     ally,
                     untrained,
                     dead,
-                    withWfrpState(spent, { dispelRound: 2 }),
+                    withMagicState(spent, { dispelRound: 2 }),
                 ])
             )
         ).toBe(true);
@@ -129,7 +132,7 @@ describe('wfrp cast reaction: open', () => {
         expect(out?.offers).toEqual([
             { reactorId: 'near', label: 'wfrpMagic.dispel.react' },
         ]);
-        expect(PARTICIPANT_STATE.read(out?.data)?.lastCast).toMatchObject({
+        expect(MAGIC_EXT.read(out?.data)?.lastCast).toMatchObject({
             spell: 'Bolt',
             sl: 2,
         });
@@ -188,10 +191,17 @@ describe('wfrp cast reaction: open', () => {
     });
 });
 
-describe('wfrp cast reaction: answer', () => {
-    const data = PARTICIPANT_STATE.write({ lastCast: LAST });
+const DATA = {
+    key: 'wfrp',
+    data: { ext: { wfrpmagic: { lastCast: LAST } } },
+};
 
-    const answer = (participants: BattleParticipant[], seed: number) =>
+describe('wfrp cast reaction: answer', () => {
+    const answer = (
+        participants: BattleParticipant[],
+        seed: number,
+        data = DATA
+    ) =>
         wfrpCastReaction.answer({
             ...args(participants),
             reactorId: 'near',
@@ -215,15 +225,26 @@ describe('wfrp cast reaction: answer', () => {
         all.forEach((r) => {
             expect(r.lines.length).toBeGreaterThan(0);
             expect(
-                wfrpState(
+                magicState(
                     r.participants.find((p) => p.basicInfo.id === 'near')!
                 ).dispelRound
             ).toBe(3);
         });
     });
 
+    it('answers a window that was saved before the module', () => {
+        const old = { key: 'wfrp', data: { lastCast: LAST } };
+
+        expect(answer([hero, near], 7919, old as never)).toEqual(
+            answer([hero, near], 7919)
+        );
+        expect(
+            answer([hero, near], 7919, { key: 'wfrp', data: {} } as never).lines
+        ).toEqual([]);
+    });
+
     it('a second attempt in the same round is refused without a roll', () => {
-        const used = withWfrpState(near, { dispelRound: 3 });
+        const used = withMagicState(near, { dispelRound: 3 });
 
         const out = answer([hero, used], 1);
 

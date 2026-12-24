@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { wfrpState } from '@/systems/wfrp/rules/state';
+import { magicState } from '@/systems/wfrpmagic/rules/state';
 import { wfrpChannel } from '@/systems/wfrpmagic/rules/channel';
 import { CHANNEL_MAX_SL } from '@/systems/wfrpmagic/rules/constants';
 import { caster } from './fixtures';
@@ -17,16 +17,16 @@ describe('wfrpChannel', () => {
     it('banks SL and accumulates over repeated successes', () => {
         const once = channel(p, 20);
 
-        expect(wfrpState(once.participant).channelledSl).toBe(2);
+        expect(magicState(once.participant).channelledSl).toBe(2);
 
         expect(
-            wfrpState(channel(once.participant, 20).participant).channelledSl
+            magicState(channel(once.participant, 20).participant).channelledSl
         ).toBe(4);
     });
 
     it('caps at CHANNEL_MAX_SL', () => {
         expect(
-            wfrpState(
+            magicState(
                 channel(
                     caster({
                         skillAdvances: {},
@@ -41,7 +41,7 @@ describe('wfrpChannel', () => {
     it('a failure leaves the bank unchanged', () => {
         const r = channel(caster({ skillAdvances: {}, channelledSl: 3 }), 70);
 
-        expect(wfrpState(r.participant).channelledSl).toBe(3);
+        expect(magicState(r.participant).channelledSl).toBe(3);
         expect(r.lines[0]).toMatchObject({
             message: 'wfrpMagic.log.channelFail',
         });

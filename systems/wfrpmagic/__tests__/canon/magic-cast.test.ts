@@ -18,7 +18,8 @@ import { OVERCAST_COLUMNS } from '@/systems/wfrpmagic/rules/overcast';
 import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { ACTION_SLOT } from '@/systems/wfrp/rules/slots';
-import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
+import { wfrpState } from '@/systems/wfrp/rules/state';
+import { magicState, withMagicState } from '@/systems/wfrpmagic/rules/state';
 import { DEFAULT_TABLES } from '@/systems/wfrp/rules/tables/defaults';
 import { WfrpFortuneInputSchema } from '@/systems/wfrp/server/attack-input';
 
@@ -140,9 +141,9 @@ describe('canon5e casting', () => {
     });
 
     bookExample(237, 'Malignant Influence turns Minor into Major', () => {
-        const malignant = withWfrpState(caster(), { malignant: true });
+        const malignant = withMagicState(caster(), { malignant: true });
 
-        expect(wfrpState(malignant).malignant).toBe(true);
+        expect(magicState(malignant).malignant).toBe(true);
 
         const r = wfrpCastTest({
             caster: malignant,

@@ -7,6 +7,7 @@ import {
     wfrpLoseChannelled,
 } from '@/systems/wfrpmagic/rules/lose-channelled';
 import { wfrpResetMagicState } from '@/systems/wfrpmagic/rules/reset-state';
+import { MAGIC, redactMagicSlot } from '@/systems/wfrpmagic/rules/state';
 import { assertCast } from '@/systems/wfrpmagic/rules/war-wizard';
 
 export const WFRPMAGIC_MODULE = defineAddon<RuleSystemDefinition>(
@@ -19,6 +20,10 @@ export const WFRPMAGIC_MODULE = defineAddon<RuleSystemDefinition>(
                 },
                 tableSlots: ['miscastMinor', 'miscastMajor', 'wrath'],
             },
+        },
+        participant: {
+            upgradeState: [MAGIC.upgrade],
+            redactSlot: [redactMagicSlot],
         },
         magic: { ...magic, ...WFRP_MAGIC },
         spells: true,

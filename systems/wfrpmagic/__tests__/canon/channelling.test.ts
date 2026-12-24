@@ -18,6 +18,7 @@ import { wfrpMiscast } from '@/systems/wfrpmagic/rules/miscast';
 import { wfrpResetMagicState } from '@/systems/wfrpmagic/rules/reset-state';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
+import { magicState, withMagicState } from '@/systems/wfrpmagic/rules/state';
 
 const rulesOf = (preset: 'legacy' | 'canon5e'): Ruleset =>
     RulesetSchema.parse({ ...WFRP_RULES, edition: { preset } });
@@ -43,9 +44,9 @@ const plain = caster({ skillAdvances: {} });
 
 describe('canon5e channelling', () => {
     bookExample(236, 'SL accumulate with no cap', () => {
-        const r = channel(withWfrpState(plain, { channelledSl: 10 }), 20);
+        const r = channel(withMagicState(plain, { channelledSl: 10 }), 20);
 
-        expect(wfrpState(r.participant).channelledSl).toBe(12);
+        expect(magicState(r.participant).channelledSl).toBe(12);
     });
 
     bookExample(
@@ -54,7 +55,7 @@ describe('canon5e channelling', () => {
         () => {
             const r = channel(plain, 22);
 
-            expect(wfrpState(r.participant).channelledSl).toBe(2 + 4);
+            expect(magicState(r.participant).channelledSl).toBe(2 + 4);
             expect(r.miscast).toBeNull();
             expect(r.lines[0]).toMatchObject({
                 message: 'wfrpMagic.log.channelCritical',
@@ -67,33 +68,33 @@ describe('canon5e channelling', () => {
         'a double on a failure drains 1d10 SL and is a Minor miscast',
         () => {
             const r = channel(
-                withWfrpState(plain, { channelledSl: 7 }),
+                withMagicState(plain, { channelledSl: 7 }),
                 55,
                 canon,
                 () => 0.35
             );
 
             expect(r.miscast).toBe('minor');
-            expect(wfrpState(r.participant).channelledSl).toBe(3);
-            expect(wfrpState(r.participant).miscastSl).toBe(4);
+            expect(magicState(r.participant).channelledSl).toBe(3);
+            expect(magicState(r.participant).miscastSl).toBe(4);
         }
     );
 
     bookExample(236, 'the drain cannot exceed the pool', () => {
         const r = channel(
-            withWfrpState(plain, { channelledSl: 2 }),
+            withMagicState(plain, { channelledSl: 2 }),
             55,
             canon,
             () => 0.95
         );
 
-        expect(wfrpState(r.participant).channelledSl).toBeUndefined();
-        expect(wfrpState(r.participant).miscastSl).toBe(2);
+        expect(magicState(r.participant).channelledSl).toBeUndefined();
+        expect(magicState(r.participant).miscastSl).toBe(2);
     });
 
     bookExample(236, 'Malignant Influence makes it a Major miscast', () => {
         const r = channel(
-            withWfrpState(plain, { malignant: true, channelledSl: 3 }),
+            withMagicState(plain, { malignant: true, channelledSl: 3 }),
             55
         );
 
@@ -118,7 +119,7 @@ describe('canon5e channelling', () => {
                 },
             });
 
-            const p = withWfrpState(plain, { channelledSl: 5 });
+            const p = withMagicState(plain, { channelledSl: 5 });
 
             const r = wfrpMiscast([p], 'c', 'minor', {
                 round: 1,
@@ -134,23 +135,23 @@ describe('canon5e channelling', () => {
             const after = r.participants[0];
 
             expect(after.combatStats.currentHp).toBe(18);
-            expect(wfrpState(after).channelledSl).toBe(5);
+            expect(magicState(after).channelledSl).toBe(5);
             expect(JSON.stringify(r.messages)).not.toContain('channelLost');
         }
     );
 
     bookExample(236, 'a plain failure leaves the pool alone', () => {
-        const r = channel(withWfrpState(plain, { channelledSl: 3 }), 70);
+        const r = channel(withMagicState(plain, { channelledSl: 3 }), 70);
 
         expect(r.miscast).toBeNull();
-        expect(wfrpState(r.participant).channelledSl).toBe(3);
+        expect(magicState(r.participant).channelledSl).toBe(3);
     });
 
     bookExample(
         236,
         'the miscast roll gains +10 per SL lost, then the mark is cleared',
         () => {
-            const marked = withWfrpState(plain, { miscastSl: 4 });
+            const marked = withMagicState(plain, { miscastSl: 4 });
 
             const r = wfrpMiscast([marked], 'c', 'minor', {
                 round: 1,
@@ -163,7 +164,7 @@ describe('canon5e channelling', () => {
             expect(JSON.stringify(r.messages[0])).toContain(
                 JSON.stringify(dynamicTextRef('wfrpMagic.miscast.minor.3'))
             );
-            expect(wfrpState(r.participants[0]).miscastSl).toBeUndefined();
+            expect(magicState(r.participants[0]).miscastSl).toBeUndefined();
         }
     );
 
@@ -171,7 +172,7 @@ describe('canon5e channelling', () => {
         236,
         'damage while channelling: a failed Hard Cool test drains 1d10 SL',
         () => {
-            const p = withWfrpState(plain, { channelledSl: 5 });
+            const p = withMagicState(plain, { channelledSl: 5 });
 
             const r = wfrpLoseChannelled(
                 {
@@ -183,25 +184,25 @@ describe('canon5e channelling', () => {
                 { participant: p, participants: [p], messages: [] }
             );
 
-            expect(wfrpState(r.participant).channelledSl).toBe(1);
+            expect(magicState(r.participant).channelledSl).toBe(1);
             expect(r.messages.length).toBeGreaterThan(1);
         }
     );
 
     bookExample(236, 'a passed Hard Cool test keeps the whole pool', () => {
-        const p = withWfrpState(plain, { channelledSl: 5 });
+        const p = withMagicState(plain, { channelledSl: 5 });
 
         const r = wfrpLoseChannelled(
             { amount: 2, rules: canon, rng: seq(0.02), round: 1 } as never,
             { participant: p, participants: [p], messages: [] }
         );
 
-        expect(wfrpState(r.participant).channelledSl).toBe(5);
+        expect(magicState(r.participant).channelledSl).toBe(5);
         expect(r.messages).toEqual([]);
     });
 
     bookExample(236, 'momentum is still dropped by damage', () => {
-        const p = withWfrpState(plain, { channelledSl: 5, momentum: true });
+        const p = withMagicState(withWfrpState(plain, { momentum: true }), { channelledSl: 5 });
 
         const r = wfrpMomentumOnDamage(
             { amount: 2, rules: canon, rng: seq(0.02), round: 1 } as never,
@@ -215,18 +216,18 @@ describe('canon5e channelling', () => {
         236,
         'a paused pool needs an Average Endurance test each turn',
         () => {
-            const p = withWfrpState(plain, { channelledSl: 5 });
+            const p = withMagicState(plain, { channelledSl: 5 });
 
             const ctx = { rules: canon, round: 1 };
 
             const kept = channelUpkeep([p], 'c', { ...ctx, rng: seq(0.02) });
 
-            expect(wfrpState(kept.participants[0]).channelledSl).toBe(5);
+            expect(magicState(kept.participants[0]).channelledSl).toBe(5);
 
             const lost = channelUpkeep([p], 'c', { ...ctx, rng: seq(0.98) });
 
             expect(
-                wfrpState(lost.participants[0]).channelledSl
+                magicState(lost.participants[0]).channelledSl
             ).toBeUndefined();
         }
     );
@@ -234,7 +235,7 @@ describe('canon5e channelling', () => {
     bookExample(236, 'channelling this turn needs no upkeep test', () => {
         const r = channel(plain, 20);
 
-        expect(wfrpState(r.participant).channelledNow).toBe(true);
+        expect(magicState(r.participant).channelledNow).toBe(true);
 
         const after = channelUpkeep([r.participant], 'c', {
             rules: canon,
@@ -242,9 +243,9 @@ describe('canon5e channelling', () => {
             rng: seq(0.98),
         });
 
-        expect(wfrpState(after.participants[0]).channelledSl).toBe(2);
+        expect(magicState(after.participants[0]).channelledSl).toBe(2);
         expect(
-            wfrpState(wfrpResetMagicState(r.participant, 'turn'))
+            magicState(wfrpResetMagicState(r.participant, 'turn'))
                 .channelledNow
         ).toBeUndefined();
     });
@@ -263,22 +264,22 @@ describe('canon5e channelling', () => {
 describe('legacy channelling is unchanged', () => {
     it('caps the pool at 10 and ignores doubles', () => {
         const r = channel(
-            withWfrpState(plain, { channelledSl: 9 }),
+            withMagicState(plain, { channelledSl: 9 }),
             22,
             legacy
         );
 
-        expect(wfrpState(r.participant).channelledSl).toBe(10);
+        expect(magicState(r.participant).channelledSl).toBe(10);
     });
 
     it('damage drops the whole pool', () => {
-        const p = withWfrpState(plain, { channelledSl: 5 });
+        const p = withMagicState(plain, { channelledSl: 5 });
 
         const r = wfrpLoseChannelled(
             { amount: 2, rules: legacy, rng: seq(0.02) } as never,
             { participant: p, participants: [p], messages: [] }
         );
 
-        expect(wfrpState(r.participant).channelledSl).toBeUndefined();
+        expect(magicState(r.participant).channelledSl).toBeUndefined();
     });
 });

@@ -2,7 +2,8 @@ import { z } from 'zod';
 
 import { isCanonDispel } from '@/systems/wfrpmagic/rules/dispel';
 import { sustainableZonesOf, wfrpSustainTest } from '@/systems/wfrpmagic/rules/sustain-zone';
-import { WFRP_ERRORS, wfrpState } from '@/systems/wfrp/rules/public';
+import { WFRP_ERRORS } from '@/systems/wfrp/rules/public';
+import { magicState } from '@/systems/wfrpmagic/rules/state';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
@@ -95,7 +96,7 @@ export function sustainZoneMutation(
 
     assertCanAct(ctx, id);
 
-    if (wfrpState(actor).noMagicThisTurn)
+    if (magicState(actor).noMagicThisTurn)
         throw new BattleRuleError(
             'action_rejected',
             WFRP_ERRORS.WAR_WIZARD_NO_MAGIC

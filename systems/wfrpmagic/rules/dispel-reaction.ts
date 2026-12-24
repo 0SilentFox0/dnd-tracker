@@ -1,11 +1,12 @@
-import {
-    type LastCast,
-    PARTICIPANT_STATE,
-    wfrpState,
-    withWfrpState,
-} from '@/systems/wfrp/rules/public';
+import { PARTICIPANT_STATE } from '@/systems/wfrp/rules/public';
 import { canDispel, isCanonDispel, wfrpDispel } from '@/systems/wfrpmagic/rules/dispel';
 import { dispelSpotsOfCast, isDispelRange } from '@/systems/wfrpmagic/rules/dispel-range';
+import {
+    type LastCast,
+    MAGIC_EXT,
+    magicState,
+    withMagicState,
+} from '@/systems/wfrpmagic/rules/state';
 
 import { findParticipant, isActive, isHostile } from '@/lib/utils/battle/kit';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
@@ -23,10 +24,13 @@ const canReact = (
     isActive(p) &&
     isHostile(map, p, caster) &&
     canDispel(p) &&
-    wfrpState(p).dispelRound !== round;
+    magicState(p).dispelRound !== round;
 
-const heldOf = (data: SystemSlot): LastCast | undefined =>
-    PARTICIPANT_STATE.read(data)?.lastCast;
+const windowData = (lastCast: LastCast): SystemSlot => {
+    const slot = PARTICIPANT_STATE.write({});
+
+    return MAGIC_EXT.write(slot, { lastCast }) ?? slot;
+};
 
 export const wfrpCastReaction: RuleSystemCastReaction = {
     mayReact(args) {
@@ -43,7 +47,7 @@ export const wfrpCastReaction: RuleSystemCastReaction = {
 
         const resolved = findParticipant(args.resolved, args.casterId);
 
-        const last = resolved && wfrpState(resolved).lastCast;
+        const last = resolved && magicState(resolved).lastCast;
 
         if (!caster || !last || last.critBonus === 'unstoppableForce')
             return null;
@@ -64,7 +68,7 @@ export const wfrpCastReaction: RuleSystemCastReaction = {
         return offers.length > 0
             ? {
                   offers,
-                  data: PARTICIPANT_STATE.write({ lastCast: last }),
+                  data: windowData(last),
               }
             : null;
     },
@@ -73,7 +77,7 @@ export const wfrpCastReaction: RuleSystemCastReaction = {
 
         const dispeller = findParticipant(participants, reactorId);
 
-        const last = heldOf(data);
+        const last = MAGIC_EXT.read(data)?.lastCast;
 
         if (
             !caster ||
@@ -99,7 +103,7 @@ export const wfrpCastReaction: RuleSystemCastReaction = {
             rng,
         });
 
-        const next = withWfrpState(dispeller, { dispelRound: args.round });
+        const next = withMagicState(dispeller, { dispelRound: args.round });
 
         return {
             participants: participants.map((p) => (p === dispeller ? next : p)),

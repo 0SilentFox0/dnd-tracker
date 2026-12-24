@@ -9,10 +9,9 @@ import {
     skillTarget,
     value,
     WFRP_TEST_GROUPS,
-    wfrpState,
     wfrpTestBonus,
-    withWfrpState,
 } from '@/systems/wfrp/rules/public';
+import { magicState, withMagicState } from '@/systems/wfrpmagic/rules/state';
 import { CHANNEL_LOSS_DIE, CHANNEL_MAX_SL, WORST_ROLL } from '@/systems/wfrpmagic/rules/constants';
 
 import { type Ruleset, textRef } from '@/lib/utils/battle/kit';
@@ -66,14 +65,14 @@ export function wfrpChannel(
 
     const miscast = test.roll === WORST_ROLL ? 'minor' : null;
 
-    const held = wfrpState(p).channelledSl ?? 0;
+    const held = magicState(p).channelledSl ?? 0;
 
     const banked = success
         ? Math.min(CHANNEL_MAX_SL, held + Math.max(0, test.sl))
         : held;
 
     const participant = success
-        ? withWfrpState(p, { channelledSl: banked })
+        ? withMagicState(p, { channelledSl: banked })
         : p;
 
     const line = textRef(
@@ -96,7 +95,7 @@ function canonChannel(
     success: boolean,
     ctx: { rules: Ruleset; rng: Rng }
 ) {
-    const held = wfrpState(p).channelledSl ?? 0;
+    const held = magicState(p).channelledSl ?? 0;
 
     const params = {
         name: p.basicInfo.name,
@@ -112,7 +111,7 @@ function canonChannel(
         const banked = held + Math.max(0, test.sl) + extra;
 
         return {
-            participant: withWfrpState(p, {
+            participant: withMagicState(p, {
                 channelledSl: banked,
                 channelledNow: true,
             }),
@@ -132,7 +131,7 @@ function canonChannel(
 
     if (test.outcome !== 'fumble')
         return {
-            participant: withWfrpState(p, { channelledNow: true }),
+            participant: withMagicState(p, { channelledNow: true }),
             lines,
             miscast: null,
         };
@@ -150,13 +149,13 @@ function canonChannel(
     );
 
     return {
-        participant: withWfrpState(p, {
+        participant: withMagicState(p, {
             channelledSl: left || undefined,
             channelledNow: true,
             miscastSl: lost || undefined,
         }),
         lines,
-        miscast: wfrpState(p).malignant
+        miscast: magicState(p).malignant
             ? ('major' as const)
             : ('minor' as const),
     };

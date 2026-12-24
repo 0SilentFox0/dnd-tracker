@@ -20,10 +20,10 @@ const of = (
 describe('wfrpState read', () => {
     it('reads the slot', () => {
         const p = of({
-            system: { key: 'wfrp', data: { fortune: 2, channelledSl: 1 } },
+            system: { key: 'wfrp', data: { fortune: 2, critWounds: 1 } },
         });
 
-        expect(wfrpState(p)).toEqual({ fortune: 2, channelledSl: 1 });
+        expect(wfrpState(p)).toEqual({ fortune: 2, critWounds: 1 });
     });
 
     it('an empty slot is an empty state', () => {
@@ -64,12 +64,12 @@ describe('wfrpState read', () => {
 describe('wfrpStateData', () => {
     it('writes the slot with the patch merged in', () => {
         const p = of({
-            system: { key: 'wfrp', data: { fortune: 2, channelledSl: 1 } },
+            system: { key: 'wfrp', data: { fortune: 2, critWounds: 1 } },
         });
 
         expect(wfrpStateData(p, { fortune: 1 }).system).toEqual({
             key: 'wfrp',
-            data: { fortune: 1, channelledSl: 1 },
+            data: { fortune: 1, critWounds: 1 },
         });
     });
 
@@ -104,7 +104,7 @@ describe('wfrpStateData', () => {
 
     it('never writes an empty state into a missing slot', () => {
         expect(wfrpStateData(of({}), {})).toEqual({});
-        expect(wfrpStateData(of({}), { channelledSl: undefined })).toEqual({});
+        expect(wfrpStateData(of({}), { critWounds: undefined })).toEqual({});
     });
 
     it('an already written slot stays even when it empties', () => {

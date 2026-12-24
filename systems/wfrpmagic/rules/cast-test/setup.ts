@@ -5,9 +5,9 @@ import {
     resolveModeSources,
     selfSlMod,
     WFRP_TEST_GROUPS,
-    wfrpState,
     wfrpTestBonus,
 } from '@/systems/wfrp/rules/public';
+import { magicState } from '@/systems/wfrpmagic/rules/state';
 import { armourSl } from '@/systems/wfrpmagic/rules/armour';
 import { incomingCastSl, wfrpCastModSl } from '@/systems/wfrpmagic/rules/cast-mod';
 import {
@@ -26,7 +26,7 @@ export function castSetup(ctx: CastTestCtx) {
         ? prayTargetOf(caster, ctx.rules)
         : castTargetOf(caster, ctx.rules);
 
-    const channelled = prayer ? 0 : (wfrpState(caster).channelledSl ?? 0);
+    const channelled = prayer ? 0 : (magicState(caster).channelledSl ?? 0);
 
     const edition = editionOf(ctx.rules);
 

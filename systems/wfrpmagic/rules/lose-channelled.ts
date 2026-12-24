@@ -1,9 +1,8 @@
 import {
     editionOf,
     type WfrpCombatExtensions,
-    wfrpState,
-    withWfrpState,
 } from '@/systems/wfrp/rules/public';
+import { magicState, withMagicState } from '@/systems/wfrpmagic/rules/state';
 import { channelShock } from '@/systems/wfrpmagic/rules/channel-loss';
 
 import { replaceParticipant } from '@/lib/utils/battle/kit';
@@ -13,10 +12,10 @@ import type { DamagedHook } from '@/lib/utils/rules/systems/types';
 export const wfrpLoseChannelled: DamagedHook = (ctx, result) => {
     const { participant } = result;
 
-    if (ctx.amount <= 0 || !wfrpState(participant).channelledSl) return result;
+    if (ctx.amount <= 0 || !magicState(participant).channelledSl) return result;
 
     if (editionOf(ctx.rules).magicModel !== 'canon5e') {
-        const dropped = withWfrpState(participant, { channelledSl: undefined });
+        const dropped = withMagicState(participant, { channelledSl: undefined });
 
         return {
             ...result,

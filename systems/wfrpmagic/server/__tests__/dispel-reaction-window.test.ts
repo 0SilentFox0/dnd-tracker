@@ -16,7 +16,8 @@ import { RulesetSchema } from '@/lib/utils/rules/schema';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import { wfrpAbilitiesOf } from '@/systems/wfrp/rules/combat/participant';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
-import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
+import { withWfrpState } from '@/systems/wfrp/rules/state';
+import { magicState } from '@/systems/wfrpmagic/rules/state';
 import type { BattleParticipant } from '@/types/battle';
 
 const rules = RulesetSchema.parse({
@@ -184,7 +185,7 @@ describe('wfrp reactive Dispel through the cast window', () => {
 
             expect(out.scene?.pendingChoice).toBeNull();
 
-            const dispelRound = wfrpState(
+            const dispelRound = magicState(
                 out.participants.find((p) => p.basicInfo.id === 'gob')!
             ).dispelRound;
 

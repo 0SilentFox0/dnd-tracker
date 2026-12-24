@@ -7,6 +7,7 @@ import {
     withoutFreeReroll,
     withWfrpState,
 } from '@/systems/wfrp/rules/public';
+import { withMagicState } from '@/systems/wfrpmagic/rules/state';
 import type { CastOvercast } from '@/systems/wfrpmagic/rules/cast-test/outcome';
 import type { CastRoll } from '@/systems/wfrpmagic/rules/cast-test/roll';
 import type { CastSetup } from '@/systems/wfrpmagic/rules/cast-test/setup';
@@ -134,11 +135,17 @@ export function casterUpdateOf(
 
               const base = free ? withoutFreeReroll(p, 'failedTest') : p;
 
-              return withWfrpState(warWizard ? loseMomentum(base) : base, {
-                  ...applyFortuneGains(p, spent, gains),
+              const paid = withWfrpState(
+                  warWizard ? loseMomentum(base) : base,
+                  {
+                      ...applyFortuneGains(p, spent, gains),
+                      ...(canon && { aim: undefined }),
+                      ...(markCast && { lastHand: 'cast' as const }),
+                  }
+              );
+
+              return withMagicState(paid, {
                   ...(dropChannelled && { channelledSl: undefined }),
-                  ...(canon && { aim: undefined }),
-                  ...(markCast && { lastHand: 'cast' as const }),
                   ...(warWizard && { noMagicThisTurn: true as const }),
                   ...(remember && {
                       lastCast: {

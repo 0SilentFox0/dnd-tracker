@@ -1,4 +1,4 @@
-import { wfrpState } from '@/systems/wfrp/rules/public';
+import { magicState } from '@/systems/wfrpmagic/rules/state';
 
 import { textRef } from '@/lib/utils/battle/kit';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
@@ -6,7 +6,7 @@ import type { ActiveEffect, BattleParticipant } from '@/types/battle';
 const EPOCH = new Date(0);
 
 export function channelBadge(p: BattleParticipant): ActiveEffect | null {
-    const sl = wfrpState(p).channelledSl ?? 0;
+    const sl = magicState(p).channelledSl ?? 0;
 
     if (sl <= 0) return null;
 

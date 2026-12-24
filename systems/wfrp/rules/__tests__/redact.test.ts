@@ -31,7 +31,6 @@ const enemy = (): BattleParticipant => {
             system: PARTICIPANT_STATE.write({
                 fortune: 3,
                 sin: 2,
-                channelledSl: 4,
                 conditionTests: ['bleeding'],
             }),
         },
@@ -39,7 +38,7 @@ const enemy = (): BattleParticipant => {
 };
 
 describe('redactWfrpSlot', () => {
-    it('прибирає характеристики, броню, фортуну, гріх і канал ворога', () => {
+    it('прибирає характеристики, броню, фортуну й гріх ворога', () => {
         const [shown] = redactParticipantsForViewer(
             PLAYER_VIEWER,
             [enemy()],

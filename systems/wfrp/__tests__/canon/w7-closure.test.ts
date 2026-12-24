@@ -16,7 +16,7 @@ import { wfrpResetMagicState } from '@/systems/wfrpmagic/rules/reset-state';
 import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { ACTION_SLOT } from '@/systems/wfrp/rules/slots';
-import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
+import { magicState, withMagicState } from '@/systems/wfrpmagic/rules/state';
 import { WfrpFortuneInputSchema } from '@/systems/wfrp/server/attack-input';
 import { readCorruption } from '@/systems/wfrpcorruption/rules/read';
 import { planCorruptionUndo } from '@/systems/wfrpcorruption/rules/undo';
@@ -176,7 +176,7 @@ describe('W7 closure: Condition while channelling', () => {
         held: number | undefined,
         rng: () => number
     ) => {
-        const p = withWfrpState(caster({ skillAdvances: {} }), {
+        const p = withMagicState(caster({ skillAdvances: {} }), {
             channelledSl: held,
         });
 
@@ -218,13 +218,13 @@ describe('W7 closure: last cast for a reactive Dispel', () => {
 
         const after = r.casterUpdate?.(caster());
 
-        expect(after && wfrpState(after).lastCast).toMatchObject({
+        expect(after && magicState(after).lastCast).toMatchObject({
             spell: 'Bolt',
         });
 
         const cleared = after && wfrpResetMagicState(after, 'turn');
 
-        expect(cleared && wfrpState(cleared).lastCast).toBeUndefined();
+        expect(cleared && magicState(cleared).lastCast).toBeUndefined();
     });
 
     it('legacy stores nothing', () => {
@@ -232,7 +232,7 @@ describe('W7 closure: last cast for a reactive Dispel', () => {
 
         const after = r.casterUpdate?.(caster());
 
-        expect(after && wfrpState(after).lastCast).toBeUndefined();
+        expect(after && magicState(after).lastCast).toBeUndefined();
     });
 });
 

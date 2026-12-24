@@ -9,7 +9,7 @@ const NO_AP = Object.fromEntries(LOCATIONS.map((l) => [l, 0])) as Record<
     number
 >;
 
-/** An enemy keeps its size and walk speed; characteristics, armour, ward, fortune, sin and held channelling are the GM's secret */
+/** An enemy keeps its size and walk speed; characteristics, armour, ward, fortune and sin are the GM's secret */
 export const redactWfrpSlot: SlotRedactor = (slot, scope) => {
     if (slot.key !== 'wfrp') return slot;
 
@@ -46,7 +46,6 @@ export const redactWfrpSlot: SlotRedactor = (slot, scope) => {
         fate: _fa,
         fortuneTemp: _ft,
         sin: _s,
-        channelledSl: _c,
         ...open
     } = state;
 

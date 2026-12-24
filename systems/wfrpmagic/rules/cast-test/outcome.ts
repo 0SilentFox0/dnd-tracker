@@ -6,6 +6,7 @@ import {
     participantChars,
     wfrpState,
 } from '@/systems/wfrp/rules/public';
+import { magicState } from '@/systems/wfrpmagic/rules/state';
 import type { CastRoll } from '@/systems/wfrpmagic/rules/cast-test/roll';
 import type { CastSetup } from '@/systems/wfrpmagic/rules/cast-test/setup';
 import {
@@ -33,7 +34,7 @@ export function miscastOf(ctx: CastTestCtx, s: CastSetup, r: CastRoll) {
         ? fumbled || (sin > 0 && test.roll % 10 <= sin)
         : test.doubles && sin > 0 && test.roll % 10 <= sin;
 
-    const malignant = wfrpState(ctx.caster).malignant === true;
+    const malignant = magicState(ctx.caster).malignant === true;
 
     const canonMiscast =
         fumbled || critical ? (malignant ? 'major' : 'minor') : null;

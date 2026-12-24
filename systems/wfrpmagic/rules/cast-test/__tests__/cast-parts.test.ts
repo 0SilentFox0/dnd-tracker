@@ -26,6 +26,7 @@ import {
 import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
+import { magicState, withMagicState } from '@/systems/wfrpmagic/rules/state';
 
 const canonRules = RulesetSchema.parse({
     ...WFRP_RULES,
@@ -167,7 +168,7 @@ describe('castSetup', () => {
     });
 
     it('banked SL helps a spell but not a prayer', () => {
-        const banked = withWfrpState(caster(), { channelledSl: 3 });
+        const banked = withMagicState(caster(), { channelledSl: 3 });
 
         const spell = castSetup(ctxOf({ caster: banked }));
 
@@ -291,7 +292,7 @@ describe('miscastOf and critBonusOf', () => {
             miscast(
                 ctxOf({
                     presetRoll: 99,
-                    caster: withWfrpState(caster(), { malignant: true }),
+                    caster: withMagicState(caster(), { malignant: true }),
                 })
             )
         ).toBe('major');
@@ -468,10 +469,10 @@ describe('castLines and casterUpdateOf', () => {
     });
 
     it('a canon success remembers the cast and clears channelling and aim', () => {
-        const banked = withWfrpState(caster(), {
-            channelledSl: 2,
-            aim: { targetId: 'x' },
-        });
+        const banked = withMagicState(
+            withWfrpState(caster(), { aim: { targetId: 'x' } }),
+            { channelledSl: 2 }
+        );
 
         const ctx = ctxOf({
             caster: banked,
@@ -484,11 +485,11 @@ describe('castLines and casterUpdateOf', () => {
 
         const update = casterUpdateOf(ctx, s, r, crit)!;
 
-        const next = wfrpState(update(banked));
+        const next = update(banked);
 
-        expect(next.channelledSl).toBeUndefined();
-        expect(next.aim).toBeUndefined();
-        expect(next.lastCast).toMatchObject({
+        expect(wfrpState(next).aim).toBeUndefined();
+        expect(magicState(next).channelledSl).toBeUndefined();
+        expect(magicState(next).lastCast).toMatchObject({
             spell: 'Bolt',
             at: { x: 2, y: 3 },
         });
@@ -503,7 +504,7 @@ describe('castLines and casterUpdateOf', () => {
 
         const { s, r, crit } = report(ctx);
 
-        const next = wfrpState(
+        const next = magicState(
             casterUpdateOf(ctx, s, r, crit)!(ctx.caster, {
                 targets: [{ x: 9, y: 9 }],
             })
@@ -518,7 +519,7 @@ describe('castLines and casterUpdateOf', () => {
         const { s, r, crit } = report(ctx);
 
         expect(
-            wfrpState(casterUpdateOf(ctx, s, r, crit)!(ctx.caster)).lastCast
+            magicState(casterUpdateOf(ctx, s, r, crit)!(ctx.caster)).lastCast
         ).toBeUndefined();
     });
 

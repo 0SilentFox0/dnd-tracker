@@ -13,7 +13,8 @@ import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/ke
 import { hasMomentum } from '@/systems/wfrp/rules/combat/momentum';
 import { wfrpAbilitiesOf } from '@/systems/wfrp/rules/combat/participant';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
-import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
+import { withWfrpState } from '@/systems/wfrp/rules/state';
+import { magicState, withMagicState } from '@/systems/wfrpmagic/rules/state';
 import { trait } from '@/systems/wfrp/rules/traits/__tests__/fixtures';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -48,7 +49,7 @@ const bolt = (cn: number) =>
         ],
     }) as unknown as Spell;
 
-const hero = (talent: boolean, over = {}): BattleParticipant => {
+const hero = (talent: boolean): BattleParticipant => {
     const p = participant('hero', { controlledBy: 'user-1' });
 
     const characteristics = {
@@ -78,7 +79,7 @@ const hero = (talent: boolean, over = {}): BattleParticipant => {
                     : [],
             },
         },
-        { momentum: true, ...over }
+        { momentum: true }
     );
 };
 
@@ -110,7 +111,7 @@ describe('War Wizard cast through the spell mutation', () => {
         const after = heroOf(out.participants);
 
         expect(hasMomentum(after)).toBe(false);
-        expect(wfrpState(after).noMagicThisTurn).toBe(true);
+        expect(magicState(after).noMagicThisTurn).toBe(true);
     });
 
     it('refuses a CN 6 spell with the Action spent', async () => {
@@ -122,8 +123,10 @@ describe('War Wizard cast through the spell mutation', () => {
     });
 
     it('refuses a second cast once the War Wizard cast closed magic', async () => {
+        const spent = withMagicState(hero(true), { noMagicThisTurn: true });
+
         await expect(
-            run(bolt(2), [hero(true, { noMagicThisTurn: true }), goblin])
+            run(bolt(2), [spent, goblin])
         ).rejects.toMatchObject({ message: 'wfrpErrors.warWizardNoMagic' });
     });
 });

@@ -18,6 +18,7 @@ import { caster as wfrpCaster } from '@/systems/wfrpmagic/rules/__tests__/fixtur
 import { wfrpTestBonus } from '@/systems/wfrp/rules/percentile/test-bonus';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
+import { magicState } from '@/systems/wfrpmagic/rules/state';
 import type { BattleParticipant } from '@/types/battle';
 
 const RULES = RulesetSchema.parse({ ...WFRP_RULES, edition: { preset: 'canon5e' } });
@@ -250,7 +251,7 @@ describe('Grim row data through the cast', () => {
         const dealt = 40 - find(r, 'e').combatStats.currentHp;
 
         expect(dealt).toBeGreaterThan(1);
-        expect(wfrpState(find(r, 'c')).channelledSl).toBe(Math.min(10, Math.floor(dealt / 2)));
+        expect(magicState(find(r, 'c')).channelledSl).toBe(Math.min(10, Math.floor(dealt / 2)));
     });
 
     it('spellward-shout freezes the aura range (FB x 3 ft) on the caster', () => {
