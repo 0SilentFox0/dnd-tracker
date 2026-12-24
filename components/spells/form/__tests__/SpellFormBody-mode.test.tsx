@@ -68,3 +68,56 @@ describe('SpellFormBody execution mode', () => {
         expect(screen.queryByRole('tab', { name: /effects/ })).toBeNull();
     });
 });
+
+vi.mock('@/components/spells/form/fields/SpellFormPowerFields', async () => {
+    const { useAbilityEditor, useErrorsUnder } = await vi.importActual<
+        typeof import('@/components/abilities/editor/editor-context')
+    >('@/components/abilities/editor/editor-context');
+
+    return {
+        SpellFormPowerFields: () => (
+            <p data-testid="power">
+                {useAbilityEditor().campaignId}:
+                {useErrorsUnder('targeting.zone').length > 0 ? 'errors' : 'clean'}
+            </p>
+        ),
+    };
+});
+
+describe('SpellFormBody power tab', () => {
+    it('gives its fields the campaign and the errors of the zone', async () => {
+        mockMatchMedia(false);
+
+        const data = defaultSpellForm();
+
+        render(
+            <SpellFormBody
+                campaignId="c1"
+                form={{
+                    data: {
+                        ...data,
+                        targeting: {
+                            kind: 'template',
+                            shape: 'circle',
+                            size: 20,
+                            side: 'enemy',
+                            maxTargets: 5,
+                            zone: {
+                                rounds: 3,
+                                onEnter: { effects: [{ kind: 'damage' }] },
+                            },
+                        } as never,
+                    },
+                    set: vi.fn(),
+                    normalise: vi.fn(),
+                }}
+                spellGroups={[]}
+                submit={{ id: 'f', onSubmit: vi.fn() }}
+            />
+        );
+
+        fireEvent.mouseDown(screen.getByRole('tab', { name: /power/ }));
+
+        expect((await screen.findByTestId('power')).textContent).toBe('c1:errors');
+    });
+});

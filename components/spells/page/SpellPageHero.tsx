@@ -153,7 +153,11 @@ export function SpellPageHero({
                                     spell={spell}
                                     editHref={hrefs.edit}
                                     spellGroups={groups}
-                                    actions={{ onMoveToGroup: actions.moveToGroup }}
+                                    actions={{
+                                        onMoveToGroup: actions.moveToGroup,
+                                        onRemoveFromGroup: (id) =>
+                                            actions.moveToGroup(id, null),
+                                    }}
                                 />
                             </>
                         )}

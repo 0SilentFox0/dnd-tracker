@@ -22,6 +22,7 @@
     "column": "{branch} · {column}"
   },
   "editor": {
+    "race": "Race",
     "title": "Progression tree",
     "addRace": "Add a race to set up the tree",
     "unsaved": "Unsaved changes",

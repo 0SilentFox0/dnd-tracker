@@ -1,5 +1,6 @@
 'use client';
 
+import { useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import {
     BookOpen,
@@ -31,11 +32,13 @@ import { SPELL_FORM_TAB, type SpellFormTabId } from '../spell-form-tabs';
 import { SpellFormEffects } from './SpellFormEffects';
 import { SpellProfileEditor } from './SpellProfileEditor';
 
+import { AbilityEditorProvider } from '@/components/abilities/editor/editor-context';
 import { HudForm, type HudTab } from '@/components/hud/form';
 import { systemUiOf } from '@/components/systems';
 import { useAbilityComposition } from '@/lib/hooks/abilities/useAbilityComposition';
 import { useCampaignRules } from '@/lib/hooks/campaigns';
 import { useRuleSystem } from '@/lib/hooks/systems';
+import { spellCastErrors } from '@/lib/utils/spells/editor/effect-errors';
 import { isUtilitySpell } from '@/lib/utils/spells/model/execution';
 import type { IdName } from '@/types/common';
 
@@ -85,6 +88,13 @@ export function SpellFormBody({
 
     const utility = isUtilitySpell(formData);
 
+    const { targeting, resolution } = formData;
+
+    const errorsByPath = useMemo(
+        () => spellCastErrors({ targeting, resolution }),
+        [targeting, resolution]
+    );
+
     const setFx = (fx: SpellFormData['fx']) =>
         setFormData({ ...formData, fx });
 
@@ -116,14 +126,16 @@ export function SpellFormBody({
             label: t('spellEditor.tabs.power'),
             icon: <Zap />,
             content: (
-                <SpellFormPowerFields
-                    formData={formData}
-                    setFormData={setFormData}
-                    classesEnabled={classesEnabled}
-                    magic={magic}
-                    variables={variables}
-                    utility={utility}
-                />
+                <AbilityEditorProvider value={{ campaignId, errorsByPath }}>
+                    <SpellFormPowerFields
+                        formData={formData}
+                        setFormData={setFormData}
+                        classesEnabled={classesEnabled}
+                        magic={magic}
+                        variables={variables}
+                        utility={utility}
+                    />
+                </AbilityEditorProvider>
             ),
         },
         ...(utility

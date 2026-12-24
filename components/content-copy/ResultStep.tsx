@@ -19,9 +19,9 @@ const isReasonKey = (value: string): value is (typeof REASON_KEYS)[number] =>
     (REASON_KEYS as readonly string[]).includes(value);
 
 const STATUS_TONE = {
-    ok: 'text-emerald-400',
-    partial: 'text-amber-400',
-    failed: 'text-red-400',
+    ok: 'text-hud-good',
+    partial: 'text-hud-accent-fg',
+    failed: 'text-hud-danger',
 } as const;
 
 function TargetReport({
@@ -61,7 +61,7 @@ function TargetReport({
                 )}
             </div>
             {report.error ? (
-                <p role="alert" className="text-red-400">
+                <p role="alert" className="text-hud-danger">
                     {report.error}
                 </p>
             ) : (
@@ -83,7 +83,7 @@ function TargetReport({
                 </ul>
             )}
             {report.warnings.length > 0 && (
-                <p className="text-xs text-amber-400">
+                <p className="text-xs text-hud-accent-fg">
                     {t('warnings', { count: report.warnings.length })}
                 </p>
             )}

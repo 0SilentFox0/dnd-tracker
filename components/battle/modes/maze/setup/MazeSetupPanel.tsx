@@ -77,6 +77,7 @@ export function MazeSetupPanel({
             <div className="space-y-1.5">
                 <Label>{tMaps('editor.art.lights')}</Label>
                 <SelectField
+                    aria-label={tMaps('editor.art.lights')}
                     value={form.lamps.preset}
                     onValueChange={(preset) =>
                         setForm((f) => ({

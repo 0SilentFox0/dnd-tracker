@@ -80,6 +80,7 @@ export function AddBranchSheet({
                 }}
             >
                 <Input
+                    aria-label={t('namePlaceholder')}
                     placeholder={t('namePlaceholder')}
                     value={name}
                     onChange={(e) => setName(e.target.value)}

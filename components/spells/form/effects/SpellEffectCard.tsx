@@ -1,6 +1,7 @@
 'use client';
 
 import type { ComponentType } from 'react';
+import { useTranslations } from 'next-intl';
 import { X } from 'lucide-react';
 
 import { SPELL_ONLY_EDITORS } from './spell-only-editors';
@@ -39,6 +40,8 @@ export function SpellEffectCard({
     const t = useTranslator('editors');
 
     const tr = useTranslator('abilityRegistry');
+
+    const ta = useTranslations('abilities.effect');
 
     const text = useAbilityText();
 
@@ -96,6 +99,7 @@ export function SpellEffectCard({
             <div className="flex items-start gap-2">
                 <div className="flex-1">
                     <SelectField
+                        aria-label={ta('kind')}
                         value={effect.kind}
                         options={options}
                         onValueChange={switchKind}

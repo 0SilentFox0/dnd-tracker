@@ -88,6 +88,7 @@ export function MazeGenerateDialog({
             <div className="space-y-1.5">
                 <Label>{t('generate.exit')}</Label>
                 <SelectField
+                    aria-label={t('generate.exit')}
                     value={exit}
                     onValueChange={(v) =>
                         setExit(v as MazeGenerateInput['exit'])

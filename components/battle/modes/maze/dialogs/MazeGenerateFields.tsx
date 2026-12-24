@@ -59,6 +59,7 @@ export function MazeGenerateFields({
             <div className="space-y-1.5">
                 <Label>{t('generate.preset')}</Label>
                 <SelectField
+                    aria-label={t('generate.preset')}
                     value={activePreset}
                     onValueChange={applyPreset}
                     placeholder={t('generate.choosePreset')}
@@ -68,6 +69,7 @@ export function MazeGenerateFields({
             <div className="space-y-1.5">
                 <Label>{t('generate.level')}</Label>
                 <SelectField
+                    aria-label={t('generate.level')}
                     value={value.difficulty}
                     onValueChange={(v) =>
                         onChange({ difficulty: v as MazeDifficulty })
@@ -81,6 +83,7 @@ export function MazeGenerateFields({
             <div className="space-y-1.5">
                 <Label>{t('generate.shape')}</Label>
                 <SelectField
+                    aria-label={t('generate.shape')}
                     value={value.shape}
                     onValueChange={(v) => onChange({ shape: v as MazeShape })}
                     options={MAZE_SHAPES.map((key) => ({

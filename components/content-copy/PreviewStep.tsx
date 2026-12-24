@@ -22,7 +22,7 @@ export function PreviewStep({
 
     if (error)
         return (
-            <p role="alert" className="text-sm text-red-400">
+            <p role="alert" className="text-sm text-hud-danger">
                 {error}
             </p>
         );

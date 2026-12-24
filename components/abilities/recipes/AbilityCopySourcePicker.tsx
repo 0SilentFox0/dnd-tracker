@@ -59,6 +59,7 @@ export function AbilityCopySourcePicker({
     return (
         <div className="space-y-2">
             <Input
+                aria-label={t('search')}
                 placeholder={t('search')}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}

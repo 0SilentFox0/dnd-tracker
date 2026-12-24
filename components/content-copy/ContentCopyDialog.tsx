@@ -147,7 +147,7 @@ export function ContentCopyDialog({
                 (run.data ? (
                     <ResultStep result={run.data} />
                 ) : run.error ? (
-                    <p role="alert" className="text-sm text-red-400">
+                    <p role="alert" className="text-sm text-hud-danger">
                         {run.error.message}
                     </p>
                 ) : (

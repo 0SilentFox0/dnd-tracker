@@ -54,7 +54,7 @@ export function PreviewStep({ wizard }: { wizard: ContentImportState }) {
                                 key={r.row}
                                 className={
                                     r.status === 'error'
-                                        ? 'text-red-400'
+                                        ? 'text-hud-danger'
                                         : undefined
                                 }
                             >

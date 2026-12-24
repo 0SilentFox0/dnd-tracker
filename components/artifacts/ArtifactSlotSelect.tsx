@@ -56,6 +56,7 @@ export function ArtifactSlotSelect({
             disabled={update.isPending}
         >
             <SelectTrigger
+                aria-label={t('card.slotPlaceholder')}
                 className={
                     compact
                         ? 'h-8 w-[140px] text-xs'

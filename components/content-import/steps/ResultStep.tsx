@@ -14,7 +14,7 @@ export function ResultStep({ wizard }: { wizard: ContentImportState }) {
         <div className="space-y-3">
             <ImportCounts report={report} />
             {wizard.status.error && (
-                <p role="alert" className="text-sm text-red-400">
+                <p role="alert" className="text-sm text-hud-danger">
                     {wizard.status.error}
                 </p>
             )}

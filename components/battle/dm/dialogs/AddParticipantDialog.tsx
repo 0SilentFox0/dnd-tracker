@@ -96,7 +96,7 @@ export function AddParticipantDialog({
                     value={side}
                     onValueChange={(v) => set.side(v as ParticipantSide)}
                 >
-                    <SelectTrigger className="w-full">
+                    <SelectTrigger aria-label={t('side')} className="w-full">
                         <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -117,7 +117,7 @@ export function AddParticipantDialog({
                         set.type(v as ParticipantSourceTypeValue)
                     }
                 >
-                    <SelectTrigger className="w-full">
+                    <SelectTrigger aria-label={t('type')} className="w-full">
                         <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -134,7 +134,7 @@ export function AddParticipantDialog({
                 <div className="space-y-2">
                     <Label>{t('hero')}</Label>
                     <Select value={characterId} onValueChange={set.characterId}>
-                        <SelectTrigger className="w-full">
+                        <SelectTrigger aria-label={t('hero')} className="w-full">
                             <SelectValue placeholder={t('pickHero')} />
                         </SelectTrigger>
                         <SelectContent>
@@ -155,7 +155,7 @@ export function AddParticipantDialog({
                             value={picker.raceKey}
                             onValueChange={picker.selectRace}
                         >
-                            <SelectTrigger className="w-full">
+                            <SelectTrigger aria-label={t('race')} className="w-full">
                                 <SelectValue placeholder={t('pickRace')} />
                             </SelectTrigger>
                             <SelectContent>
@@ -174,7 +174,7 @@ export function AddParticipantDialog({
                             onValueChange={picker.setUnitId}
                             disabled={!picker.raceKey}
                         >
-                            <SelectTrigger className="w-full">
+                            <SelectTrigger aria-label={t('unit')} className="w-full">
                                 <SelectValue
                                     placeholder={
                                         picker.raceKey

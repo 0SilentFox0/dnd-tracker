@@ -18,7 +18,7 @@ export function TargetRangeField(props: TargetRangeFieldProps) {
 
     return (
         <div className="col-span-2">
-            <Label htmlFor="spell-range">{tp('range')}</Label>
+            <Label htmlFor={props.id}>{tp('range')}</Label>
             <NumberOrFormulaInput
                 {...props}
                 bounds={{

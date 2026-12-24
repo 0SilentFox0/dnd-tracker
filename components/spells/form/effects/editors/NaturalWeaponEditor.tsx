@@ -41,6 +41,7 @@ export function NaturalWeaponEditor({
                     {t('spellEffects.fields.naturalWeapon.ability')}
                 </Label>
                 <SelectField
+                    aria-label={t('spellEffects.fields.naturalWeapon.ability')}
                     value={attack.ability ?? NONE}
                     options={ABILITY_OPTIONS.map((value) => ({
                         value,

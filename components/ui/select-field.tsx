@@ -86,7 +86,7 @@ export function SelectField({
         >
             <SelectTrigger
                 id={id}
-                aria-label={ariaLabel}
+                aria-label={ariaLabel ?? (id ? undefined : placeholder)}
                 className={cn(triggerClassName, className)}
             >
                 <SelectValue

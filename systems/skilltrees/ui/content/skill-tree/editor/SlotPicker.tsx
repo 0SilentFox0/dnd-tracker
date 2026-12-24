@@ -85,6 +85,7 @@ export function SlotPicker({
                 >
                     <Input
                         className="mb-2 h-9 w-full border border-[#4a4036] bg-transparent px-2"
+                        aria-label={t('search')}
                         placeholder={t('search')}
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}

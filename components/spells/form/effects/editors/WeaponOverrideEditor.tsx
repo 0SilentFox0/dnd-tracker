@@ -68,6 +68,7 @@ export function WeaponOverrideEditor({
                     {label('ability')}
                 </Label>
                 <SelectField
+                    aria-label={label('ability')}
                     value={effect.ability ?? NONE}
                     options={ABILITY_OPTIONS.map((value) => ({
                         value,

@@ -122,7 +122,7 @@ export function ContentImportWizard({
         >
             <div className="space-y-3">
                 {error && wizard.step !== 'result' && (
-                    <p role="alert" className="text-sm text-red-400">
+                    <p role="alert" className="text-sm text-hud-danger">
                         {error}
                     </p>
                 )}

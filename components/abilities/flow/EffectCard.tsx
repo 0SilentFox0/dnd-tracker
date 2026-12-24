@@ -168,6 +168,7 @@ export function EffectCard({
             <div className="flex items-start gap-2">
                 <div className="flex-1">
                     <SelectField
+                        aria-label={t('kind')}
                         value={effect.kind}
                         options={options}
                         onValueChange={(k) =>

@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { cleanup, screen } from '@testing-library/react';
+import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SpellPageHero } from '../SpellPageHero';
@@ -15,7 +15,7 @@ enableRealIntl();
 
 afterEach(cleanup);
 
-const render = (s: Spell, canEdit = true) =>
+const render = (s: Spell, canEdit = true, moveToGroup = vi.fn()) =>
     renderWithIntl(
         <ContentAccessProvider canEdit={canEdit}>
             <SpellPageHero
@@ -26,7 +26,7 @@ const render = (s: Spell, canEdit = true) =>
                     edit: '/campaigns/c1/dm/spells/s1/edit',
                     print: '/campaigns/c1/dm/print/spells?spell=s1',
                 }}
-                actions={{ moveToGroup: vi.fn() }}
+                actions={{ moveToGroup }}
             />
         </ContentAccessProvider>,
         { locale: 'en', namespaces: NS }
@@ -65,6 +65,27 @@ describe('SpellPageHero', () => {
 
         expect(screen.queryByRole('link', { name: 'Edit' })).toBeNull();
         expect(screen.queryByRole('link', { name: 'Print' })).toBeNull();
+    });
+
+    it('removes the spell from its group', async () => {
+        const moveToGroup = vi.fn();
+
+        await render(
+            spell({
+                spellGroup: { id: 'g', name: 'Evocation' },
+            } as Partial<Spell>),
+            true,
+            moveToGroup
+        );
+
+        fireEvent.keyDown(screen.getByRole('button', { name: 'Spell actions' }), {
+            key: 'Enter',
+        });
+        fireEvent.click(
+            await screen.findByRole('menuitem', { name: 'Remove from group' })
+        );
+
+        expect(moveToGroup).toHaveBeenCalledWith('s1', null);
     });
 
     it('shows the group once in the type line', async () => {

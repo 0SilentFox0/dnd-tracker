@@ -91,9 +91,9 @@ export function SpellCardMenu({
                         ))}
                     </DropdownMenuSubContent>
                 </DropdownMenuSub>
-                {spell.spellGroup && (
+                {spell.spellGroup && actions?.onRemoveFromGroup && (
                     <DropdownMenuItem
-                        onClick={() => actions?.onRemoveFromGroup?.(spell.id)}
+                        onClick={() => actions.onRemoveFromGroup?.(spell.id)}
                     >
                         <X className="mr-2 size-4" />
                         {t('removeFromGroup')}

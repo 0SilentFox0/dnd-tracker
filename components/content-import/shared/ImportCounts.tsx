@@ -15,7 +15,7 @@ export function ImportCounts({ report }: { report: ImportReport }) {
                     key={s}
                     className={
                         s === 'error'
-                            ? 'rounded-sm border border-red-500/40 px-2 py-0.5 text-red-400'
+                            ? 'rounded-sm border border-hud-danger/40 px-2 py-0.5 text-hud-danger'
                             : 'rounded-sm border border-hud-muted/30 px-2 py-0.5'
                     }
                 >

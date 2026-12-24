@@ -110,7 +110,8 @@
   },
   "selected": {
     "empty": "The spellbook is empty. Pick spells from the list above.",
-    "title": "Spellbook:"
+    "title": "Spellbook:",
+    "remove": "Remove {name}"
   },
   "dropdown": {
     "loading": "Loading spells...",

@@ -50,7 +50,7 @@ function optionFor(
 }
 
 const CELL =
-    'relative flex aspect-square cursor-pointer flex-col items-center justify-center overflow-hidden rounded-sm border-2 border-amber-700/80 bg-stone-900/60 p-1 text-center shadow-inner transition-colors hover:border-amber-600/90 hover:bg-stone-800/80 disabled:opacity-50';
+    'relative flex aspect-square cursor-pointer flex-col items-center justify-center overflow-hidden rounded-sm border-2 border-hud-accent-2 bg-hud-inset p-1 text-center shadow-inner transition-colors hover:border-hud-accent hover:bg-hud-raised disabled:opacity-50';
 
 export function CharacterArtifactsSection({
     campaignId,
@@ -133,18 +133,18 @@ export function CharacterArtifactsSection({
                                                     src={current.icon}
                                                     name={current.name}
                                                     size={80}
-                                                    className="absolute inset-0 size-full rounded-sm bg-muted/80 text-lg font-medium text-amber-200"
+                                                    className="absolute inset-0 size-full rounded-sm bg-hud-raised text-lg font-medium text-hud-ink"
                                                 />
-                                                <span className="absolute inset-x-0 bottom-0 bg-black/60 py-0.5 text-center text-xs text-amber-200/90 uppercase">
+                                                <span className="absolute inset-x-0 bottom-0 bg-black/75 py-0.5 text-center text-xs text-amber-200 uppercase">
                                                     {label}
                                                 </span>
                                             </>
                                         ) : (
                                             <>
-                                                <span className="text-xs leading-tight text-amber-200/80 uppercase">
+                                                <span className="text-xs leading-tight text-hud-muted uppercase">
                                                     {label}
                                                 </span>
-                                                <span className="mt-0.5 w-full truncate text-xs font-medium text-amber-100">
+                                                <span className="mt-0.5 w-full truncate text-xs font-medium text-hud-ink">
                                                     —
                                                 </span>
                                             </>

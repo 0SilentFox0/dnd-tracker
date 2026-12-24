@@ -26,6 +26,7 @@ export function EditorHeader({
                 {t('editor.title')}
             </span>
             <SelectField
+                aria-label={t('editor.race')}
                 value={state.race ?? ''}
                 onValueChange={(v) => void actions.setRace(v)}
                 triggerClassName="w-40"

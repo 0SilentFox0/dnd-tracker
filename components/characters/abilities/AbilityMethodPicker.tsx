@@ -47,7 +47,7 @@ function MethodStatus({
                     data-invalid={!status.valid || undefined}
                     className={cn(
                         'text-sm tabular-nums',
-                        status.valid ? 'text-hud-muted' : 'text-[#f0b4a6]'
+                        status.valid ? 'text-hud-muted' : 'text-hud-danger'
                     )}
                 >
                     {t('spent', {
@@ -57,7 +57,7 @@ function MethodStatus({
                 </p>
             )}
             {method === 'standard' && !status.valid && (
-                <p data-invalid className="text-sm text-[#f0b4a6]">
+                <p data-invalid className="text-sm text-hud-danger">
                     {t('uniqueArray')}
                 </p>
             )}

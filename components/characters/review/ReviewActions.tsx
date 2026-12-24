@@ -130,6 +130,7 @@ export function ReviewActions({
                         rows={4}
                         value={note}
                         onChange={(e) => setNote(e.target.value)}
+                        aria-label={t('notePlaceholder')}
                         placeholder={t('notePlaceholder')}
                     />
                 </form>

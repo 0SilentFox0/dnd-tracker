@@ -47,6 +47,7 @@ export function NumberOrFormulaInput({
             <div className="flex gap-1">
                 <div className="w-24 shrink-0">
                     <SelectField
+                        aria-label={t('abilities.fields.mode')}
                         value={isFormula ? 'formula' : 'number'}
                         options={[
                             {

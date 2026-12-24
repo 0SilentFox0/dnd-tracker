@@ -58,7 +58,7 @@ export function DemoTourMenu() {
                             >
                                 {completed ? (
                                     <Check
-                                        className="size-4 shrink-0 text-emerald-400"
+                                        className="size-4 shrink-0 text-hud-good"
                                         aria-hidden
                                     />
                                 ) : (

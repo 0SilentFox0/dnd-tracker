@@ -73,6 +73,7 @@ export function AppearanceBlock({
             {editing ? (
                 <div className="space-y-2">
                     <Textarea
+                        aria-label={title}
                         value={draft}
                         onChange={(e) => setDraft(e.target.value)}
                         placeholder={t(

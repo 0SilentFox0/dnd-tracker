@@ -78,6 +78,9 @@ export function SelectedSpellsList({
                                                 onRemoveSpell(spell.id)
                                             }
                                             type="button"
+                                            aria-label={t('remove', {
+                                                name: spell.name,
+                                            })}
                                         >
                                             <X className="h-3 w-3" />
                                         </Button>

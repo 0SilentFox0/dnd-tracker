@@ -40,6 +40,7 @@ function FilterSelect({ name, value, onChange, options }: FilterSelectProps) {
                 {t(`${name}.label`)}
             </Label>
             <SelectField
+                aria-label={t(`${name}.label`)}
                 value={value ?? ''}
                 onValueChange={(v) => onChange(v || null)}
                 options={options}

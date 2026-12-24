@@ -67,6 +67,7 @@ export function UnitImmunities({ formData, onChange }: UnitImmunitiesProps) {
                                     variant="ghost"
                                     size="sm"
                                     className="h-5 w-5 p-0"
+                                    aria-label={t('remove', { name: immunity })}
                                     onClick={() => handleRemove(index)}
                                 >
                                     ×

@@ -151,7 +151,8 @@
     "prompt": "Enter the immunity name:",
     "own": "Unit immunities:",
     "all": "All immunities:",
-    "empty": "No immunities added. Click “Add immunity” to add one."
+    "empty": "No immunities added. Click “Add immunity” to add one.",
+    "remove": "Remove {name}"
   },
   "knownSpells": {
     "title": "Spells",
@@ -159,7 +160,8 @@
     "levelSuffix": " (level {level})",
     "known": "Known spells:",
     "empty": "No spells added. Pick a spell from the list above.",
-    "none": "No spells available in the campaign. Create spells in the “Spells” section."
+    "none": "No spells available in the campaign. Create spells in the “Spells” section.",
+    "remove": "Remove {name}"
   },
   "spellcasting": {
     "ability": "Block ability",

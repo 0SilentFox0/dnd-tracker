@@ -202,6 +202,7 @@ export function AmountField({
             <div className="flex gap-1">
                 <div className={columns ? 'w-32 shrink-0' : 'w-28 shrink-0'}>
                     <SelectField
+                        aria-label={t('mode')}
                         value={mode}
                         options={modes}
                         onValueChange={(m) => {

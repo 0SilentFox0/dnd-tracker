@@ -48,7 +48,7 @@ export function ColumnsStep({ wizard }: { wizard: ContentImportState }) {
                 {t('summary', { name: name ?? '', rows: table.rows.length })}
             </p>
             {wizard.mapping.missing.length > 0 && (
-                <p role="alert" className="text-sm text-red-400">
+                <p role="alert" className="text-sm text-hud-danger">
                     {t('missing', {
                         fields: wizard.mapping.missing
                             .map((f) => label(f.labelKey))
@@ -57,7 +57,7 @@ export function ColumnsStep({ wizard }: { wizard: ContentImportState }) {
                 </p>
             )}
             {duplicates.length > 0 && (
-                <p role="status" className="text-sm text-amber-400">
+                <p role="status" className="text-sm text-hud-accent-fg">
                     {t('duplicates', {
                         fields: duplicates
                             .map((f) => label(f.labelKey))

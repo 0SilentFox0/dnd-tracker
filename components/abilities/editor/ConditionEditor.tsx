@@ -93,6 +93,7 @@ export function ConditionEditor({
             <div className="flex items-start gap-2">
                 <div className="flex-1">
                     <SelectField
+                        aria-label={t('title')}
                         value={condition.type}
                         options={typeOptions}
                         onValueChange={(t) =>

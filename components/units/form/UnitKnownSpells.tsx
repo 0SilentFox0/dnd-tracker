@@ -90,6 +90,9 @@ export function UnitKnownSpells({
                                     variant="ghost"
                                     size="sm"
                                     className="h-5 w-5 p-0"
+                                    aria-label={t('remove', {
+                                        name: spell.name,
+                                    })}
                                     onClick={() => handleRemove(spell.id)}
                                 >
                                     <X className="h-4 w-4" />

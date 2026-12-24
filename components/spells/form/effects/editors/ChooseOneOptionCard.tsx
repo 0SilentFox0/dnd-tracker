@@ -1,6 +1,7 @@
 'use client';
 
 import type { ComponentType } from 'react';
+import { useTranslations } from 'next-intl';
 import { X } from 'lucide-react';
 
 import { GrantAbilityEditor } from './GrantAbilityEditor';
@@ -70,6 +71,8 @@ export function ChooseOneOptionCard({
 
     const tr = useTranslator('abilityRegistry');
 
+    const ta = useTranslations('abilities.effect');
+
     const kindOptions = OPTION_KINDS.map((k) => ({
         value: k,
         label: t(`spellEffects.kinds.${k}`),
@@ -123,6 +126,7 @@ export function ChooseOneOptionCard({
             <div className="flex items-start gap-2">
                 <div className="flex-1">
                     <SelectField
+                        aria-label={ta('kind')}
                         value={effect.kind}
                         options={options}
                         onValueChange={switchKind}

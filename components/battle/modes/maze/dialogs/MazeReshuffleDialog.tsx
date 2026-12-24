@@ -56,6 +56,7 @@ export function MazeReshuffleDialog({ open, onOpenChange, onSubmit }: Props) {
             <div className="space-y-1.5">
                 <Label>{t('mode')}</Label>
                 <SelectField
+                    aria-label={t('mode')}
                     value={mode}
                     onValueChange={(v) => setMode(v as MazeReshuffleMode)}
                     options={MODES.map((value) => ({
