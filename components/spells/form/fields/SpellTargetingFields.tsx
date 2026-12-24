@@ -6,16 +6,15 @@ import { useTranslations } from 'next-intl';
 import { resolutionKeysOf, TARGETING_KINDS } from '../spell-form-defaults';
 import { RANGED_KINDS, targetingOf } from '../targeting-of';
 import { labelOptions } from './label-options';
-import { NumberOrFormulaInput } from './NumberOrFormulaInput';
 import { SpellResolutionFields } from './SpellResolutionFields';
 import { SpellTargetFilterFields } from './SpellTargetFilterFields';
 import { GroupTargetFields } from './targeting/GroupTargetFields';
+import { TargetRangeField } from './targeting/TargetRangeField';
 import { TemplateShapeFields } from './targeting/TemplateShapeFields';
 
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { useTranslator } from '@/lib/i18n/use-translator';
-import { TARGETING_BOUNDS } from '@/lib/utils/spells/model/schema';
 import type { SpellResolution, SpellTargeting } from '@/types/spells';
 
 export { targetingOf };
@@ -104,33 +103,23 @@ export function SpellTargetingFields({
                     targeting.kind === 'template' &&
                     targeting.shape === 'emanation'
                 ) && (
-                    <div className="col-span-2">
-                        <Label htmlFor="spell-range">{tp('range')}</Label>
-                        <NumberOrFormulaInput
-                            id={id('spell-range')}
-                            bounds={{
-                                min: TARGETING_BOUNDS.range[0],
-                                max: TARGETING_BOUNDS.range[1],
-                                step: 5,
-                            }}
-                            optional
-                            placeholder={tp('rangePlaceholder')}
-                            value={
-                                (
-                                    targeting as {
-                                        range?: number | { formula: string };
-                                    }
-                                ).range
-                            }
-                            variables={variables}
-                            onChange={(range) =>
-                                setTargeting({
-                                    ...targeting,
-                                    range,
-                                } as SpellTargeting)
-                            }
-                        />
-                    </div>
+                    <TargetRangeField
+                        id={id('spell-range')}
+                        value={
+                            (
+                                targeting as {
+                                    range?: number | { formula: string };
+                                }
+                            ).range
+                        }
+                        variables={variables}
+                        onChange={(range) =>
+                            setTargeting({
+                                ...targeting,
+                                range,
+                            } as SpellTargeting)
+                        }
+                    />
                 )}
             {(targeting.kind === 'ally' ||
                 targeting.kind === 'enemy' ||
