@@ -42,6 +42,7 @@ export const asTab = (v: string | undefined): ProfileTabId => {
 interface ViewTabsFlags {
     withLog: boolean;
     withPath: boolean;
+    withCombat: boolean;
     withMagic: ComponentType | false;
     withAdvancement: ComponentType | false;
     withDowntime: ComponentType | false;
@@ -54,6 +55,7 @@ export function viewTabs(
     {
         withLog,
         withPath,
+        withCombat,
         withMagic: Magic,
         withAdvancement: Advancement,
         withDowntime: Downtime,
@@ -68,7 +70,7 @@ export function viewTabs(
             icon: <ChartColumn />,
             content: <SheetStatsPanel />,
         },
-        {
+        withCombat && {
             id: 'combat',
             label: t('combat'),
             icon: <Swords />,

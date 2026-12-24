@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { AttackRow } from '../combat/AttackRow';
 import { CombatRow } from '../combat/CombatRow';
 import { useProfile } from '../ProfileContext';
+import { combatParts } from './combat-parts';
 
 import { EmptyState } from '@/components/common/states';
 import { HudSection } from '@/components/hud/form';
@@ -13,7 +14,6 @@ import { systemUiOf } from '@/components/systems';
 import { useCampaignRules } from '@/lib/hooks/campaigns';
 import { useCampaignSystem } from '@/lib/hooks/systems';
 import { targetsLabel } from '@/lib/utils/characters/sheet/targets';
-import { statColumnsOf } from '@/lib/utils/rules/systems/stats';
 
 export function CombatTab() {
     const { campaignId, sheet } = useProfile();
@@ -33,11 +33,9 @@ export function CombatTab() {
 
     const Ui = systemUiOf(ref.key, ref.modules);
 
-    const armor = statColumnsOf(system).has('armorClass') && sheet.armorClass;
+    const { armor, defense, state } = combatParts(sheet, system, Ui);
 
     const { rest } = sheet;
-
-    const stateRows = Ui.sheet?.stateRows ?? [];
 
     return (
         <>
@@ -59,55 +57,57 @@ export function CombatTab() {
                     )}
                 </HudSection>
             )}
-            <HudSection
-                panel
-                header={<HudSheetHeading>{t('defense')}</HudSheetHeading>}
-                className="motion-rise [--i:1]"
-            >
-                {armor && (
-                    <>
+            {defense && (
+                <HudSection
+                    panel
+                    header={<HudSheetHeading>{t('defense')}</HudSheetHeading>}
+                    className="motion-rise [--i:1]"
+                >
+                    {armor && (
+                        <>
+                            <CombatRow
+                                label="AC"
+                                value={String(armor.total)}
+                                lines={armor.lines}
+                            />
+                            <CombatRow
+                                label={tg('stats.initiative')}
+                                value={String(sheet.initiative)}
+                            />
+                            <CombatRow
+                                label={tg('stats.speed')}
+                                value={String(sheet.speed)}
+                            />
+                        </>
+                    )}
+                    {rules &&
+                        Ui.sheet?.combatRows?.map((Extra, i) => (
+                            <Extra key={i} sheet={sheet} rules={rules} />
+                        ))}
+                    {system.attacks && (
                         <CombatRow
-                            label="AC"
-                            value={String(armor.total)}
-                            lines={armor.lines}
+                            label={t('targets')}
+                            hint={t('targetsHint')}
+                            value={targetsLabel(sheet.targets, (count) =>
+                                t('targetsRanged', { count })
+                            )}
                         />
+                    )}
+                    {sheet.immunities.length > 0 && (
                         <CombatRow
-                            label={tg('stats.initiative')}
-                            value={String(sheet.initiative)}
+                            label={t('immunities')}
+                            value={sheet.immunities.join(', ')}
                         />
-                        <CombatRow
-                            label={tg('stats.speed')}
-                            value={String(sheet.speed)}
-                        />
-                    </>
-                )}
-                {rules &&
-                    Ui.sheet?.combatRows?.map((Extra, i) => (
-                        <Extra key={i} sheet={sheet} rules={rules} />
-                    ))}
-                {system.attacks && (
-                    <CombatRow
-                        label={t('targets')}
-                        hint={t('targetsHint')}
-                        value={targetsLabel(sheet.targets, (count) =>
-                            t('targetsRanged', { count })
-                        )}
-                    />
-                )}
-                {sheet.immunities.length > 0 && (
-                    <CombatRow
-                        label={t('immunities')}
-                        value={sheet.immunities.join(', ')}
-                    />
-                )}
-            </HudSection>
-            {rest && (stateRows.length > 0 || rest.dead) && (
+                    )}
+                </HudSection>
+            )}
+            {rest && state && (
                 <HudSection
                     panel
                     header={<HudSheetHeading>{t('state')}</HudSheetHeading>}
                     className="motion-rise [--i:2]"
                 >
-                    {stateRows.map((Row, i) => (
+                    {Ui.sheet?.stateRows?.map((Row, i) => (
                         <Row key={i} rest={rest} />
                     ))}
                     {rest.dead && (

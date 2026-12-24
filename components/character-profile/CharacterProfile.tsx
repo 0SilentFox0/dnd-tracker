@@ -11,6 +11,7 @@ import { SheetNotices } from './sheet/SheetNotices';
 import { useScrolledPast } from './sheet/useScrolledPast';
 import { useSheetTab } from './sheet/useSheetTab';
 import { viewTabs } from './sheet/view-tabs';
+import { combatParts } from './tabs/combat-parts';
 import { MagicTab } from './tabs/MagicTab';
 import { ProfileProvider } from './ProfileContext';
 
@@ -78,6 +79,7 @@ function CharacterProfileView({
                     {
                         withLog: !!sheet.rest,
                         withPath: !ui.hideProgression,
+                        withCombat: combatParts(sheet, system, ui).any,
                         withMagic: system.spells && (ui.MagicTab ?? MagicTab),
                         withAdvancement:
                             (sheet.viewer.isDM || sheet.viewer.isOwner) &&

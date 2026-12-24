@@ -310,6 +310,37 @@ describe('CharacterProfile — перегляд', () => {
         expect(screen.getByText('Рівень + 6d8+1d6')).toBeTruthy();
     });
 
+    describe('a system without attacks and armour class', () => {
+        const open = (patch: Parameters<typeof withSheet>[0] = {}) => {
+            h.sheetQuery.data = withSheet({ system: 'wfrp', ...patch });
+            renderWithConfirm(
+                <CharacterProfile
+                    campaignId="c"
+                    characterId="ch"
+                    canEdit={false}
+                    initialTab="combat"
+                />
+            );
+        };
+
+        const tab = () =>
+            screen.queryByRole('tab', { name: 'characterProfile.tabs.combat' });
+
+        it('has no combat tab while nothing fills it', () => {
+            open();
+            expect(tab()).toBeNull();
+            expect(
+                screen.getByRole('tab', { name: 'characterProfile.tabs.stats' })
+            ).toHaveAttribute('data-state', 'active');
+        });
+
+        it('shows the tab with the immunities of the hero', () => {
+            open({ immunities: ['Fear'] });
+            expect(tab()).toHaveAttribute('data-state', 'active');
+            expect(screen.getByText('Fear')).toBeTruthy();
+        });
+    });
+
     it('без атак — порожній стан і «—» у чипі', () => {
         h.sheetQuery.data = withSheet({ attacks: [], bestToHit: null });
         renderWithConfirm(
