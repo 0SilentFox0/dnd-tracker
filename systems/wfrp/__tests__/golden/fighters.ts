@@ -6,7 +6,7 @@ import { ParticipantSide } from '@/lib/constants/battle';
 import { createBattleParticipantFromUnit } from '@/lib/utils/battle/participant/from-unit';
 import { unsafeCast } from '@/lib/utils/common/cast';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
-import type { MapCell } from '@/types/battle-grid';
+import type { GridPoint } from '@/types/battle-grid';
 
 const { ALLY, ENEMY } = ParticipantSide;
 
@@ -47,7 +47,7 @@ export async function unit(
     edition: Edition,
     id: string,
     source: string | ReturnType<typeof packUnit>,
-    { side = ENEMY, at }: { side?: ParticipantSide; at?: MapCell } = {}
+    { side = ENEMY, at }: { side?: ParticipantSide; at?: GridPoint } = {}
 ) {
     const row = typeof source === 'string' ? packUnit(source) : source;
 

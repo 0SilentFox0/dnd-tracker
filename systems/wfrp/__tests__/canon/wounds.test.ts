@@ -14,10 +14,7 @@ import {
     tickDeathTimer,
 } from '@/systems/wfrp/rules/combat/critical';
 import { wfrpOnZeroHp } from '@/systems/wfrp/rules/combat/on-zero-hp';
-import {
-    WFRP_RULES,
-    WFRP_RULES_PRESET,
-} from '@/systems/wfrp/rules/rules-preset';
+import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { wfrpState } from '@/systems/wfrp/rules/state';
 
 const CANON_RULES = RulesetSchema.parse({
