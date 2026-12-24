@@ -3,12 +3,12 @@ import { loadClassesById } from './load-classes';
 
 import 'server-only';
 import { loadBackground } from '@/lib/server/backgrounds/load';
-import { loadChoiceRefs } from '@/systems/d20/server/hero/choice-refs';
 import type { SystemHeroServer } from '@/lib/server/systems/types';
 import { readChoiceList } from '@/lib/utils/abilities/read';
 import { loadFeatsById } from '@/lib/utils/battle/participant/load-feats';
 import { choicesStateOf } from '@/lib/utils/characters/choices/picks';
 import { selectionNeedsFeats } from '@/lib/utils/characters/choices/selections';
+import { loadChoiceRefs } from '@/systems/d20/server/hero/choice-refs';
 
 export const loadRefs: SystemHeroServer['loadRefs'] = ({
     campaignId,
