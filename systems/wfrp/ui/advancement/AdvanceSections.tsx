@@ -15,13 +15,16 @@ import {
 import { value } from '@/systems/wfrp/rules/characteristics';
 import {
     CHARACTERISTIC_KEYS,
-    type readCharacteristics,
+    type Characteristics,
 } from '@/systems/wfrp/rules/characteristics/keys';
 import { skillAdvanceKey, skillDef } from '@/systems/wfrp/rules/skills/catalog';
 import { skillLabel } from '@/systems/wfrp/ui/skill-label';
 
 export interface AdvanceSectionsCtx {
-    c: ReturnType<typeof readCharacteristics>;
+    /** As stored: what the prices count from */
+    c: Characteristics;
+    /** With the modifiers of the groups */
+    current: Characteristics;
     price(
         kind: 'characteristic' | 'skill' | 'talent',
         key: string,
@@ -40,7 +43,8 @@ export function AdvanceCharacteristics({ ctx }: { ctx: AdvanceSectionsCtx }) {
 
     const tc = useTranslations('gameTerms.characteristics');
 
-    const { c, price, available, pending, buy, advancement, step, view } = ctx;
+    const { c, current, price, available, pending, buy, advancement, step, view } =
+        ctx;
 
     return (
         <HudSection title={t('characteristics')}>
@@ -77,7 +81,7 @@ export function AdvanceCharacteristics({ ctx }: { ctx: AdvanceSectionsCtx }) {
                         <AdvanceRow
                             key={key}
                             label={label}
-                            value={value(c, key)}
+                            value={value(current, key)}
                             hint={t('advances', { count })}
                             price={rowPrice}
                             available={available}

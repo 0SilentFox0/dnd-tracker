@@ -26,6 +26,10 @@ const mocks = vi.hoisted(() => ({
 vi.mock('@/lib/hooks/characters', () => ({
     useCharacter: () => mocks.character,
 }));
+vi.mock('@/systems/wfrp/hooks/careers/useCareers', async (orig) => ({
+    ...(await orig<object>()),
+    useCareers: () => mocks.careers,
+}));
 vi.mock('@/systems/wfrp/hooks/careers', async (orig) => ({
     ...(await orig<object>()),
     useCareerOps: () => ({
@@ -47,9 +51,6 @@ vi.mock('@/lib/hooks/feats', () => ({ useFeats: () => mocks.feats }));
 vi.mock('@/lib/hooks/common', async (importOriginal) => ({
     ...(await importOriginal<typeof import('@/lib/hooks/common')>()),
     useConfirm: () => vi.fn(),
-}));
-vi.mock('@/systems/wfrp/hooks/careers', () => ({
-    useCareers: () => mocks.careers,
 }));
 
 const feat = (

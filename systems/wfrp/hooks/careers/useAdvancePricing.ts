@@ -15,6 +15,7 @@ import {
     purchaseModsOf,
     talentFlagsOf,
 } from '@/systems/wfrp/rules/advancement';
+import { foldCharacteristics } from '@/systems/wfrp/rules/characteristics/fold';
 import { readCharacteristics } from '@/systems/wfrp/rules/characteristics/keys';
 import { editionOf } from '@/systems/wfrp/rules/edition';
 
@@ -79,6 +80,7 @@ export function useAdvancePricing(campaignId: string, characterId: string) {
 
     return {
         c,
+        current: foldCharacteristics(c, rules.data),
         feats: feats.data,
         featsById,
         edition,

@@ -31,11 +31,20 @@ export function AdvancementTab() {
 
     if (!pricing) return <LoadingState />;
 
-    const { c, feats, featsById, edition, advancement, price, available } =
-        pricing;
+    const {
+        c,
+        current,
+        feats,
+        featsById,
+        edition,
+        advancement,
+        price,
+        available,
+    } = pricing;
 
     const sections = {
         c,
+        current,
         price,
         available,
         pending: advance.isPending,

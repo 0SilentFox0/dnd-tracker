@@ -49,6 +49,28 @@ describe('CharacteristicsEditor', () => {
         expect(screen.getByText('34')).toBeInTheDocument();
     });
 
+    it('counts the mutations of the hero in the total', () => {
+        setup({
+            corruption: {
+                points: 1,
+                mutations: [
+                    {
+                        id: 'm',
+                        at: '2026-01-01T00:00:00.000Z',
+                        kind: 'physical',
+                        roll: 1,
+                        text: 'x',
+                        effects: [
+                            { type: 'characteristic', key: 'ws', amount: -10 },
+                        ],
+                    },
+                ],
+            },
+        });
+        expect(screen.getByText('24')).toBeInTheDocument();
+        expect(screen.queryByText('34')).toBeNull();
+    });
+
     it('commits a base change keeping the other characteristics', () => {
         const { set, data } = setup();
 
