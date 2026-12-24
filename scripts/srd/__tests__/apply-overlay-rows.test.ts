@@ -150,7 +150,7 @@ describe('applyOverlay', () => {
                     ['feats/b/name', 'Lucky', 'Той самий']
                 )
             )
-        ).toThrow(/Колізія назв \(feats\)/);
+        ).toThrow(/Name clash \(feats\)/);
     });
 });
 
@@ -265,7 +265,7 @@ describe('nested overlay references', () => {
                     ['units/wolf/attacks[=claw].name', 'Claw', 'STRIKE']
                 )
             )
-        ).toThrow(/Колізія/);
+        ).toThrow(/Name clash/);
     });
 
     it('falls back when a translation changes template placeholders', () => {
@@ -445,5 +445,5 @@ it('rejects artifact base-name collisions with whitespace and case differences',
                 ['artifacts/axe/name', 'Axe', 'МЕЧ']
             )
         )
-    ).toThrow(/Колізія/);
+    ).toThrow(/Name clash/);
 });
