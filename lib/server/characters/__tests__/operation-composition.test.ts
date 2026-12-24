@@ -101,15 +101,16 @@ describe('one composition gate for every system operation', () => {
         expect((hidden as NextResponse).status).toBe(404);
     });
 
-    it('downtime.set is 404 with its builtin module switched off', async () => {
-        expect(await gateOf('downtime.set', { key: 'wfrp' })).not.toBeInstanceOf(
+    it.each([
+        ['downtime.set', '-wfrpdowntime'],
+        ['corruption.grant', '-wfrpcorruption'],
+        ['corruption.undo', '-wfrpcorruption'],
+    ])('%s is 404 with %s', async (operation, off) => {
+        expect(await gateOf(operation, { key: 'wfrp' })).not.toBeInstanceOf(
             NextResponse
         );
 
-        const hidden = await gateOf('downtime.set', {
-            key: 'wfrp',
-            modules: ['-wfrpdowntime'],
-        });
+        const hidden = await gateOf(operation, { key: 'wfrp', modules: [off] });
 
         expect((hidden as NextResponse).status).toBe(404);
     });

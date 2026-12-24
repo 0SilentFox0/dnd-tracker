@@ -77,6 +77,16 @@ describe('route scope model', () => {
             );
             expect(routeNamespaces(route, off)).not.toContain('wfrpDowntime');
         }
+
+        for (const route of ['[id]/character', '[id]/dm/rules'] as const) {
+            const scope = routeNamespaces(route, {
+                key: 'wfrp',
+                modules: ['-wfrpcorruption'],
+            });
+
+            expect(scope).not.toContain('wfrpCorruption');
+            expect(scope).toContain('wfrpCareers');
+        }
     });
 
     it('module-owned DM sections carry the import/export/copy texts', () => {

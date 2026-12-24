@@ -191,6 +191,42 @@ describe('settlePending', () => {
         });
     });
 
+    it('keeps the points queued while corruption is switched off, and settles the ailments', async () => {
+        const corruption = { points: 3, mutations: [] };
+
+        lockWith(
+            {
+                corruption: 2,
+                ailments: [{ kind: 'festering', op: 'inflict' }],
+            },
+            { corruption }
+        );
+
+        const off = {
+            ...gate,
+            access: {
+                ...gate.access,
+                campaign: {
+                    id: 'camp',
+                    rules: {
+                        system: { key: 'wfrp', modules: ['-wfrpcorruption'] },
+                    },
+                },
+            },
+        } as unknown as Gate;
+
+        expect(await settlePending(off)).toEqual({
+            corruption: 0,
+            ailments: 1,
+        });
+        expect(grantCorruptionIn).not.toHaveBeenCalled();
+        expect(written().characteristics.corruption).toEqual(corruption);
+        expect(written().resources).toEqual({
+            other: 1,
+            wfrpPending: { corruption: 2 },
+        });
+    });
+
     it('logs a purge with its own marker and no grant row', async () => {
         lockWith(
             { corruption: -2 },

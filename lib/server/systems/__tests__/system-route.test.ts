@@ -178,6 +178,25 @@ describe('runSystemRoute', () => {
         expect(await statuses(['-wfrpdowntime'])).toEqual([404, 404]);
     });
 
+    it('answers 404 on the corruption routes once the module is switched off', async () => {
+        reachOperation('corruption.grant');
+        reachOperation('corruption.undo');
+
+        const statuses = async (modules?: string[]) => {
+            vi.mocked(apiAuth.requireCampaignAccess).mockResolvedValue(
+                access({ key: 'wfrp', modules })
+            );
+
+            return [
+                (await call('character', 'corruption')).status,
+                (await call('character', 'corruption.undo')).status,
+            ];
+        };
+
+        expect(await statuses()).toEqual([REACHED, REACHED]);
+        expect(await statuses(['-wfrpcorruption'])).toEqual([404, 404]);
+    });
+
     it('maps the method of one route onto different operations', async () => {
         const post = reachOperation('advance');
 

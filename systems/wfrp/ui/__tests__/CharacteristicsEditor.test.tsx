@@ -11,10 +11,15 @@ import {
     type Characteristics,
     DEFAULT_CHARACTERISTICS,
 } from '@/systems/wfrp/rules/characteristics/keys';
+import type { WfrpRulesRef } from '@/systems/wfrp/rules/extensions';
 
 enableRealIntl();
 
-const setup = (over: Partial<Characteristics> = {}, withExtras?: boolean) => {
+const setup = (
+    over: Partial<Characteristics> = {},
+    withExtras?: boolean,
+    rules?: WfrpRulesRef
+) => {
     const set = vi.fn();
 
     const data: Characteristics = {
@@ -30,6 +35,7 @@ const setup = (over: Partial<Characteristics> = {}, withExtras?: boolean) => {
                 { data, set } as unknown as SectionBinding<Characteristics>
             }
             withExtras={withExtras}
+            rules={rules}
         />
     );
 
@@ -49,8 +55,8 @@ describe('CharacteristicsEditor', () => {
         expect(screen.getByText('34')).toBeInTheDocument();
     });
 
-    it('counts the mutations of the hero in the total', () => {
-        setup({
+    describe('the mutations of the hero', () => {
+        const mutated: Partial<Characteristics> = {
             corruption: {
                 points: 1,
                 mutations: [
@@ -66,9 +72,21 @@ describe('CharacteristicsEditor', () => {
                     },
                 ],
             },
+        };
+
+        it('count in the total', () => {
+            setup(mutated, undefined, { system: { key: 'wfrp' } });
+            expect(screen.getByText('24')).toBeInTheDocument();
+            expect(screen.queryByText('34')).toBeNull();
         });
-        expect(screen.getByText('24')).toBeInTheDocument();
-        expect(screen.queryByText('34')).toBeNull();
+
+        it('do not count once the campaign plays without corruption', () => {
+            setup(mutated, undefined, {
+                system: { key: 'wfrp', modules: ['-wfrpcorruption'] },
+            });
+            expect(screen.getByText('34')).toBeInTheDocument();
+            expect(screen.queryByText('24')).toBeNull();
+        });
     });
 
     it('commits a base change keeping the other characteristics', () => {
