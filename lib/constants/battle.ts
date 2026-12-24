@@ -1,4 +1,6 @@
 import { MAX_DURATION_ROUNDS } from '@/lib/constants/duration';
+import { MAP_ART_LIMITS } from '@/lib/constants/map-art/limits';
+import { MAP_LIMITS } from '@/lib/constants/map-limits';
 import { clamp } from '@/lib/utils/common/clamp';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
@@ -217,7 +219,12 @@ export const MAZE_LIMITS = {
     emissiveLights: 48,
 } as const;
 
-export const LOOK_LIMITS = MAZE_LIMITS;
+/** A maze is at most 40 cells a side; a map outside the mode may be of any size and take the lamps of its art. */
+export const LOOK_LIMITS = {
+    ...MAZE_LIMITS,
+    lookLights: MAP_ART_LIMITS.lights,
+    lookPaintChunks: Math.ceil(MAP_LIMITS.tileMaxSide / MAP_LIMITS.chunk) ** 2,
+} as const;
 
 export const LOOK_WALL_THICKNESS = 0.125;
 

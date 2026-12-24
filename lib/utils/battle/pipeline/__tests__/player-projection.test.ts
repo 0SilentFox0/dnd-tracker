@@ -9,7 +9,7 @@ import {
     everyParticipant,
 } from '@/lib/utils/battle/__tests__/fixtures/every-field';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
-import { withoutPosition } from '@/lib/utils/battle/fog/participant-visibility';
+import { withoutPosition } from '@/lib/utils/battle/fog/place';
 import {
     redactDeltaForPlayers,
     toBattleResponse,

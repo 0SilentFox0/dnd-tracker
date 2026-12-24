@@ -8,7 +8,6 @@ import { HudButton } from '@/components/hud';
 import { type useAbilityPicker, useBattleSceneData } from '@/lib/hooks/battle';
 import { useText } from '@/lib/i18n/use-text';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
-import { IN_FOG } from '@/lib/utils/battle/validation/hidden-by-fog';
 import type { BattleParticipant } from '@/types/battle';
 
 interface BonusTargetsProps {
@@ -19,7 +18,7 @@ interface BonusTargetsProps {
 
 export function BonusTargets({
     participant,
-    aiming: { candidates, picked, max, inFog, choose, confirm },
+    aiming: { candidates, picked, max, unseenPlace, choose, confirm },
     isPending,
 }: BonusTargetsProps) {
     const t = useTranslations('battleWizards');
@@ -29,9 +28,11 @@ export function BonusTargets({
     const { battle } = useBattleSceneData();
 
     const trailing = (target: BattleParticipant) => {
-        if (inFog(target))
+        const unseen = unseenPlace(target);
+
+        if (unseen)
             return (
-                <span className="ml-auto text-sm italic">{text(IN_FOG)}</span>
+                <span className="ml-auto text-sm italic">{text(unseen)}</span>
             );
 
         if (isHostile(battle.map, participant, target))
@@ -52,7 +53,7 @@ export function BonusTargets({
                     participant={target}
                     tone="gold"
                     selected={picked.includes(target.basicInfo.id)}
-                    disabled={isPending || inFog(target)}
+                    disabled={isPending || !!unseenPlace(target)}
                     onClick={() => choose(target.basicInfo.id)}
                     trailing={trailing(target)}
                 />

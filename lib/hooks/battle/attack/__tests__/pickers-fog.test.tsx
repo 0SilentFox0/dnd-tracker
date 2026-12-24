@@ -15,7 +15,7 @@ import {
 } from '@/lib/hooks/battle/attack/useCoreActions';
 import { useQuickAttack } from '@/lib/hooks/battle/attack/useQuickAttack';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
-import { IN_FOG } from '@/lib/utils/battle/validation/hidden-by-fog';
+import { IN_FOG } from '@/lib/utils/battle/validation/unseen-place';
 
 afterEach(cleanup);
 

@@ -8,6 +8,7 @@ import type {
     MutationResult,
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import type { SummonDeps } from '@/lib/utils/battle/summon/ability-summons';
+import { runOnUnseenTargets } from '@/lib/utils/battle/validation/unseen-targets';
 
 export type AbilityUseSlot = 'action' | 'bonusAction';
 
@@ -28,16 +29,15 @@ export function createAbilityUseMutation<TBody extends AbilityUseBody>(
                 ? [data.targetParticipantId]
                 : [];
 
-        return runAbilityUse(
-            ctx,
-            {
-                participantId: data.participantId,
-                abilityKey: data.abilityKey,
-                targetIds: data.targetParticipantIds ?? single,
-                targetCell: data.targetCell,
-            },
-            slot,
-            deps
+        const request = {
+            participantId: data.participantId,
+            abilityKey: data.abilityKey,
+            targetIds: data.targetParticipantIds ?? single,
+            targetCell: data.targetCell,
+        };
+
+        return runOnUnseenTargets(ctx, data.participantId, request, (body) =>
+            runAbilityUse(ctx, body, slot, deps)
         );
     };
 }

@@ -7,7 +7,7 @@ import {
     useBattleSceneData,
     useBattleSceneIntents,
 } from '@/lib/hooks/battle/scene/useBattleScene';
-import { useInFog } from '@/lib/hooks/battle/scene/useInFog';
+import { useUnseenPlace } from '@/lib/hooks/battle/scene/useUnseenPlace';
 import { useSeenParticipants } from '@/lib/hooks/battle/scene/useSeenParticipants';
 import { useSpellMapTargeting } from '@/lib/hooks/battle/spells/useSpellMapTargeting';
 import {
@@ -90,7 +90,7 @@ export function useSpellBookTargets(
             { caster: caster ?? undefined, map }
         );
 
-    const inFog = useInFog(caster);
+    const unseenPlace = useUnseenPlace(caster);
 
     const inRange = (t: BattleParticipant) =>
         spellTargetInRange(
@@ -102,7 +102,7 @@ export function useSpellBookTargets(
             order
         ) &&
         !filteredOut(t) &&
-        !inFog(t);
+        !unseenPlace(t);
 
     const aimPick =
         flow.pick?.targetMode === 'template' ? flow.pick : undefined;
@@ -193,7 +193,7 @@ export function useSpellBookTargets(
         onMap,
         inRange,
         filteredOut,
-        inFog,
+        unseenPlace,
         hover,
         aimPreviewAt,
         mapTargeting,

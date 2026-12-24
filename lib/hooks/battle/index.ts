@@ -180,7 +180,7 @@ export {
     useHudBlock,
     useHudHotkey,
 } from './scene/useHudVisibility';
-export { useInFog } from './scene/useInFog';
+export { useUnseenPlace } from './scene/useUnseenPlace';
 export {
     MAP_TAB,
     type MobileBattleTab,

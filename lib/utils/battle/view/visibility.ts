@@ -2,6 +2,7 @@ import { bucketOfHp } from './hp-bucket';
 import { type BattleKnowledge, resolveObservedTraits } from './knowledge';
 
 import { ParticipantSide } from '@/lib/constants/battle';
+import { cellKey } from '@/lib/utils/battle/grid/geometry';
 import { lineKey } from '@/lib/i18n/text-ref';
 import { findFlags } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { withSelf } from '@/lib/utils/abilities/engine/core/participants';
@@ -103,7 +104,19 @@ export const PLAYER_VIEWER: Viewer = {
 export interface RedactionCtx {
     participants: BattleParticipant[];
     rules: Ruleset;
+    /** Cells of those the party does not see; unknown for past entries, which then keep no cell of an enemy's action */
+    unseenCells?: ReadonlySet<string>;
 }
+
+const aimsAtUnseen = (
+    { actionDetails }: BattleAction,
+    { unseenCells }: RedactionCtx,
+    byEnemy: boolean
+): boolean => {
+    const cell = actionDetails?.aimCell;
+
+    return !!cell && (unseenCells ? unseenCells.has(cellKey(cell)) : byEnemy);
+};
 
 export function sanitizeLogEntry(
     e: BattleAction,
@@ -155,6 +168,8 @@ export function sanitizeLogEntry(
         system: _s,
         ...rest
     } = details;
+
+    const hideAim = aimsAtUnseen(e, ctx, actorHidden);
 
     const hideNumbers = concealed || !e.targets?.length;
 
@@ -225,7 +240,8 @@ export function sanitizeLogEntry(
         !numbersChanged &&
         redacted === sys &&
         !linesChanged &&
-        !casterConditions
+        !casterConditions &&
+        !hideAim
     )
         return e;
 
@@ -235,6 +251,8 @@ export function sanitizeLogEntry(
         ...(hideNumbers ? rest : full),
         ...(spellAttacks && { spellAttacks }),
     };
+
+    if (hideAim) delete base.aimCell;
 
     const actionDetails = redacted ? { ...base, system: redacted } : base;
 

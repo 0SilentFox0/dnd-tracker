@@ -46,7 +46,6 @@ import {
 import { assertCanAct } from '@/lib/utils/battle/turn';
 import { assertAbilityAim } from '@/lib/utils/battle/validation/ability-aim';
 import { assertAbilityTargets } from '@/lib/utils/battle/validation/ability-targets';
-import { unseenTargetIds } from '@/lib/utils/battle/validation/unseen-targets';
 import { abilityOnMap } from '@/lib/utils/battle/view';
 import { emittersFor } from '@/lib/utils/battle/vision/emitters';
 import { rngOf } from '@/lib/utils/common/rng';
@@ -215,7 +214,6 @@ export async function runAbilityUse(
             owner: participant,
             onMap: abilityOnMap(ctx.meta.map, participant),
             map: ctx.meta.map,
-            unseen: unseenTargetIds(ctx, ctx.participants, participant),
         }
     );
 

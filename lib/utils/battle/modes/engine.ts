@@ -45,6 +45,25 @@ export function modeSees(
     );
 }
 
+const NOBODY: ReadonlySet<string> = new Set();
+
+export function modeUnseenIds(
+    map: MapArg,
+    participants: BattleParticipant[],
+    userIds: readonly (string | null)[]
+): ReadonlySet<string> {
+    const active = activeModeWithConfig(map);
+
+    return (
+        active?.mode.engine.unseenIds?.({
+            config: active.config,
+            map: active.map,
+            participants,
+            userIds,
+        }) ?? NOBODY
+    );
+}
+
 export function isHostile(
     map: MapArg,
     a: BattleParticipant,

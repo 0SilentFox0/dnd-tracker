@@ -6,7 +6,7 @@ import {
     useBattleSceneActions,
     useBattleSceneData,
     useBattleSceneStatus,
-    useInFog,
+    useUnseenPlace,
 } from '@/lib/hooks/systems-kit';
 import { attackKindOf, isActive } from '@/lib/utils/battle/kit';
 import {
@@ -170,7 +170,7 @@ export function useMomentumPanel(
 
     const status = useBattleSceneStatus();
 
-    const inFog = useInFog(hero);
+    const unseenPlace = useUnseenPlace(hero);
 
     if (
         editionOf(battle.rules).momentumModel !== 'participant' ||
@@ -264,7 +264,7 @@ export function useMomentumPanel(
     const foesList = (): Target[] =>
         battle.initiativeOrder
             .filter(
-                (p) => p.basicInfo.side !== side && isActive(p) && !inFog(p)
+                (p) => p.basicInfo.side !== side && isActive(p) && !unseenPlace(p)
             )
             .map((p) => ({ id: p.basicInfo.id, name: p.basicInfo.name }));
 
@@ -310,7 +310,7 @@ export function useMomentumPanel(
             distract: canDistract ? foesList() : [],
             inFight: canInFight
                 ? foes
-                      .filter((f) => !inFog(f))
+                      .filter((f) => !unseenPlace(f))
                       .map((f) => ({
                           id: f.basicInfo.id,
                           name: f.basicInfo.name,

@@ -1,4 +1,5 @@
 import { BattleStatus } from '@/lib/constants/battle';
+import { withoutPosition } from '@/lib/utils/battle/fog/place';
 import {
     applyEdgeDiff,
     diffSize,
@@ -52,12 +53,14 @@ function mergeParticipantPatch(
     current: BattleParticipant,
     patch: BattleParticipantPatch
 ): BattleParticipant {
+    const { battleData } = patch.unplaced ? withoutPosition(current) : current;
+
     return {
         basicInfo: mergeSection(current.basicInfo, patch.basicInfo),
         abilities: mergeSection(current.abilities, patch.abilities),
         combatStats: mergeSection(current.combatStats, patch.combatStats),
         spellcasting: mergeSection(current.spellcasting, patch.spellcasting),
-        battleData: mergeSection(current.battleData, patch.battleData),
+        battleData: mergeSection(battleData, patch.battleData),
         actionFlags: mergeSection(current.actionFlags, patch.actionFlags),
     };
 }

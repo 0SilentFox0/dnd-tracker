@@ -414,6 +414,8 @@ export interface BattleParticipantBattleData {
     schoolMastery?: Record<string, MasteryTier>;
     auraZones?: Record<string, number>;
     position?: GridPoint;
+    /** Sent to players, never stored: lit by a carrier they do not see, whose light their client cannot count */
+    litUnseen?: boolean;
     dormant?: boolean;
     facing?: Direction8;
     escaped?: boolean;

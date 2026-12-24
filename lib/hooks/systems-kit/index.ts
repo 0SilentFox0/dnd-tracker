@@ -18,7 +18,7 @@ export {
     useBattleSceneData,
     useBattleSceneStatus,
     useFxEnabled,
-    useInFog,
+    useUnseenPlace,
     useSpellBook,
 } from '@/lib/hooks/battle';
 export { battleKeys } from '@/lib/hooks/battles';

@@ -18,7 +18,7 @@ import { participant } from '@/lib/server/battles/__tests__/mutations/fixtures';
 import { mazeMap } from '@/lib/utils/battle/modes/maze/__tests__/fixtures';
 import { toReserve } from '@/lib/utils/battle/participant/reserve';
 import { toBattleResponse } from '@/lib/utils/battle/pipeline/battle-response';
-import { hiddenByFog } from '@/lib/utils/battle/validation/hidden-by-fog';
+import { hiddenByFog } from '@/lib/utils/battle/validation/unseen-place';
 import { unseenTargetIds } from '@/lib/utils/battle/validation/unseen-targets';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import type { BattleParticipant } from '@/types/battle';

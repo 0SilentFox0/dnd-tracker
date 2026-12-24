@@ -54,7 +54,7 @@ import {
 import { advanceTurn, assertCanAct } from '@/lib/utils/battle/turn';
 import { planHolds } from '@/lib/utils/battle/turn/victory';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
-import { withoutUnseenTargets } from '@/lib/utils/battle/validation/unseen-targets';
+import { runOnUnseenTargets } from '@/lib/utils/battle/validation/unseen-targets';
 import { rngOf } from '@/lib/utils/common/rng';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -108,6 +108,14 @@ function withAmmoSpent(
         : order;
 }
 
+interface AttackRequest {
+    ctx: BattleMutationContext;
+    body: AttackBody;
+    deps: AttackMutationDeps;
+    serverRolls?: boolean;
+    resume?: CritResume;
+}
+
 export function createAttackMutation(
     deps: AttackMutationDeps = defaultDeps,
     options: { serverRolls?: boolean } = {}
@@ -118,172 +126,222 @@ export function createAttackMutation(
         resume?: CritResume,
         replay: { serverRolls?: boolean } = {}
     ): Promise<MutationResult> => {
-        const serverRolls = replay.serverRolls ?? options.serverRolls;
+        const attack = (body: AttackBody) =>
+            runAttack({
+                ctx,
+                body,
+                deps,
+                serverRolls: replay.serverRolls ?? options.serverRolls,
+                resume,
+            });
 
         // a resumed attack is stored as it was checked the first time
-        const body = resume
-            ? currentAttackFields(sent)
-            : withoutUnseenTargets(ctx, sent.attackerId, sent);
+        return resume
+            ? attack(currentAttackFields(sent))
+            : runOnUnseenTargets(ctx, sent.attackerId, sent, attack);
+    };
+}
 
-        const { endTurn, ...rest } = body;
+async function runAttack({
+    ctx,
+    body,
+    deps,
+    serverRolls,
+    resume,
+}: AttackRequest): Promise<MutationResult> {
+    const { endTurn, ...rest } = body;
 
-        if (rest.targetSegmentId)
-            return attackSegmentMutation(
-                ctx,
-                { ...rest, targetSegmentId: rest.targetSegmentId },
-                endTurn,
-                serverRolls
-            );
-
-        const data = {
-            ...rest,
-            system: await parseSystemInput(
-                ctx.meta.rules,
-                'attackInput',
-                rest,
-                !!serverRolls || !!rest.serverRoll
-            ),
-        };
-
-        requireActor(ctx, data.attackerId, ATTACKER_TEXTS);
-        assertAttackInput(ctx, data);
-        assertCanAct(ctx, data.attackerId);
-
-        const blocked = resume
-            ? undefined
-            : targetGate({
-                  participants: ctx.participants,
-                  actorId: data.attackerId,
-                  targetIds: requestedTargetIds(data),
-                  rules: ctx.meta.rules,
-                  map: ctx.meta.map,
-                  rng: rngOf(ctx),
-              });
-
-        if (blocked)
-            return {
-                participants: blocked.participants,
-                pending: ctx.pending,
-                events: [
-                    systemEvent(ctx.scene.round, lineText(blocked.log, ' | ')),
-                ],
-            };
-
-        let participants = ctx.participants;
-
-        if (data.rerollToken) {
-            if (
-                !canUseInspiration(
-                    findParticipant(participants, data.attackerId),
-                    ctx.meta.rules
-                )
-            )
-                throw new BattleRuleError(
-                    'action_rejected',
-                    API_ERRORS.NO_INSPIRATION
-                );
-
-            participants = spendInspiration(
-                participants,
-                data.attackerId,
-                ctx.meta.rules
-            );
-        }
-
-        const hitSpells = await loadHitSpells(ctx, data.attackerId, deps);
-
-        const spells = await loadReactionSpells(
-            participants,
-            ctx.meta.rules,
-            (ids) => deps.loadSpells(ctx.scene.campaignId, ids)
+    if (rest.targetSegmentId)
+        return attackSegmentMutation(
+            ctx,
+            { ...rest, targetSegmentId: rest.targetSegmentId },
+            endTurn,
+            serverRolls
         );
 
-        return runWithCritChoice(ctx, {
-            action: 'attack',
-            actorId: data.attackerId,
-            request: body,
-            enabled: ctx.meta.critChoiceByDm,
-            serverRolls,
-            resume,
-            reactions: { spells },
-            run: async ({ rng, crit }) => {
-                const phase = runAttackPhase({
-                    battle: {
-                        initiativeOrder: participants,
-                        currentRound: ctx.scene.round,
-                        currentTurnIndex: ctx.scene.turnIndex,
-                    },
+    const data = {
+        ...rest,
+        system: await parseSystemInput(
+            ctx.meta.rules,
+            'attackInput',
+            rest,
+            !!serverRolls || !!rest.serverRoll
+        ),
+    };
+
+    requireActor(ctx, data.attackerId, ATTACKER_TEXTS);
+    assertAttackInput(ctx, data);
+    assertCanAct(ctx, data.attackerId);
+
+    const blocked = resume
+        ? undefined
+        : targetGate({
+              participants: ctx.participants,
+              actorId: data.attackerId,
+              targetIds: requestedTargetIds(data),
+              rules: ctx.meta.rules,
+              map: ctx.meta.map,
+              rng: rngOf(ctx),
+          });
+
+    if (blocked)
+        return {
+            participants: blocked.participants,
+            pending: ctx.pending,
+            events: [
+                systemEvent(ctx.scene.round, lineText(blocked.log, ' | ')),
+            ],
+        };
+
+    let participants = ctx.participants;
+
+    if (data.rerollToken) {
+        if (
+            !canUseInspiration(
+                findParticipant(participants, data.attackerId),
+                ctx.meta.rules
+            )
+        )
+            throw new BattleRuleError(
+                'action_rejected',
+                API_ERRORS.NO_INSPIRATION
+            );
+
+        participants = spendInspiration(
+            participants,
+            data.attackerId,
+            ctx.meta.rules
+        );
+    }
+
+    const hitSpells = await loadHitSpells(ctx, data.attackerId, deps);
+
+    const spells = await loadReactionSpells(
+        participants,
+        ctx.meta.rules,
+        (ids) => deps.loadSpells(ctx.scene.campaignId, ids)
+    );
+
+    return runWithCritChoice(ctx, {
+        action: 'attack',
+        actorId: data.attackerId,
+        request: body,
+        enabled: ctx.meta.critChoiceByDm,
+        serverRolls,
+        resume,
+        reactions: { spells },
+        run: (dice) =>
+            strike(
+                {
+                    ctx,
                     data,
-                    battleId: ctx.scene.id,
-                    userId: ctx.userId,
-                    isDM: ctx.isDM,
-                    rng,
-                    crit,
-                    serverRolls,
-                    map: ctx.meta.map,
-                    rules: ctx.meta.rules,
+                    participants,
                     hitSpells,
-                    sceneState: ctx.scene.sceneState,
-                });
+                    deps,
+                    serverRolls,
+                    endTurn,
+                },
+                dice
+            ),
+    });
+}
 
-                const summoned = await applyAbilitySummons(
-                    phase.summons,
-                    phase.finalInitiativeOrder,
-                    {
-                        campaignId: ctx.scene.campaignId,
-                        battleId: ctx.scene.id,
-                        rng,
-                        rules: ctx.meta.rules,
-                        deps,
-                    }
-                );
+interface Strike {
+    ctx: BattleMutationContext;
+    data: Parameters<typeof runAttackPhase>[0]['data'];
+    participants: BattleParticipant[];
+    hitSpells: Parameters<typeof runAttackPhase>[0]['hitSpells'];
+    deps: AttackMutationDeps;
+    serverRolls?: boolean;
+    endTurn?: boolean;
+}
 
-                const order = withAmmoSpent(
-                    summoned.order,
-                    data,
-                    ctx.meta.rules
-                );
+async function strike(
+    {
+        ctx,
+        data,
+        participants,
+        hitSpells,
+        deps,
+        serverRolls,
+        endTurn,
+    }: Strike,
+    { rng, crit }: Pick<Parameters<typeof runAttackPhase>[0], 'rng' | 'crit'>
+): Promise<MutationResult> {
+    const phase = runAttackPhase({
+        battle: {
+            initiativeOrder: participants,
+            currentRound: ctx.scene.round,
+            currentTurnIndex: ctx.scene.turnIndex,
+        },
+        data,
+        battleId: ctx.scene.id,
+        userId: ctx.userId,
+        isDM: ctx.isDM,
+        rng,
+        crit,
+        serverRolls,
+        map: ctx.meta.map,
+        rules: ctx.meta.rules,
+        hitSpells,
+        sceneState: ctx.scene.sceneState,
+    });
 
-                const actions = phase.allBattleActions.map((a, i, all) =>
-                    i === all.length - 1 ? withLines(a, summoned.messages) : a
-                );
+    const summoned = await applyAbilitySummons(
+        phase.summons,
+        phase.finalInitiativeOrder,
+        {
+            campaignId: ctx.scene.campaignId,
+            battleId: ctx.scene.id,
+            rng,
+            rules: ctx.meta.rules,
+            deps,
+        }
+    );
 
-                const events = actions.map(battleActionToEvent);
+    const order = withAmmoSpent(
+        summoned.order,
+        data,
+        ctx.meta.rules
+    );
 
-                const patch = sceneStatePatch(
-                    ctx.scene.sceneState,
-                    phase.sceneState
-                );
+    const actions = phase.allBattleActions.map((a, i, all) =>
+        i === all.length - 1 ? withLines(a, summoned.messages) : a
+    );
 
-                if (!endTurn)
-                    return {
-                        participants: order,
-                        pending: ctx.pending,
-                        events,
-                        ...(Object.keys(patch).length > 0 && { scene: patch }),
-                    };
+    const events = actions.map(battleActionToEvent);
 
-                const advanced = advanceTurn({
-                    participants: order,
-                    pending: ctx.pending,
-                    scene: ctx.scene,
-                    rng,
-                    map: ctx.meta.map,
-                    rules: ctx.meta.rules,
-                    hold: planHolds(ctx.meta.plan),
-                });
+    const patch = sceneStatePatch(
+        ctx.scene.sceneState,
+        phase.sceneState
+    );
 
-                return {
-                    participants: advanced.participants,
-                    pending: advanced.pending,
-                    scene: { ...patch, ...advanced.scene },
-                    events: [
-                        ...events,
-                        ...advanced.actions.map(battleActionToEvent),
-                    ],
-                };
-            },
-        });
+    if (!endTurn)
+        return {
+            participants: order,
+            pending: ctx.pending,
+            events,
+            ...(Object.keys(patch).length > 0 && { scene: patch }),
+        };
+
+    const advanced = advanceTurn({
+        participants: order,
+        pending: ctx.pending,
+        scene: ctx.scene,
+        rng,
+        map: ctx.meta.map,
+        rules: ctx.meta.rules,
+        hold: planHolds(ctx.meta.plan),
+    });
+
+    return {
+        participants: advanced.participants,
+        pending: advanced.pending,
+        scene: { ...patch, ...advanced.scene },
+        events: [
+            ...events,
+            ...advanced.actions.map(battleActionToEvent),
+        ],
     };
 }
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { fogHiddenForPlayers, fogHiddenIds, fogViewOf } from '../participant-visibility';
+import { fogSightOfPlayers, fogHiddenIds, fogViewOf } from '../participant-visibility';
 
 import { EffectMarker, ParticipantSide } from '@/lib/constants/battle';
 import { CONTROLLED_BY_DM } from '@/lib/constants/characters';
@@ -109,7 +109,7 @@ describe('players with different vision on one map', () => {
     });
 });
 
-describe('fogHiddenForPlayers', () => {
+describe('fogSightOfPlayers', () => {
     it('follows a door opened between two calls with the same participants', () => {
         const order = [
             token('a1', 'ann', LEFT),
@@ -120,7 +120,7 @@ describe('fogHiddenForPlayers', () => {
 
         const open = rooms({ doors: { '5:2:e': { open: true } } });
 
-        const hidden = (map: BattleMapConfig) => ids(fogHiddenForPlayers({ map, fog: FOG }, order));
+        const hidden = (map: BattleMapConfig) => ids(fogSightOfPlayers({ map, fog: FOG }, order).hiddenIds);
 
         expect([hidden(shut), hidden(open), hidden(shut)]).toEqual([['foe'], [], ['foe']]);
     });
@@ -183,7 +183,7 @@ describe('fogHiddenForPlayers', () => {
                 .map((p) => p.basicInfo.id)
                 .filter((id) => !alone.some((seen) => seen.has(id)));
 
-            expect(ids(fogHiddenForPlayers(ctx, order))).toEqual(unseen.sort());
+            expect(ids(fogSightOfPlayers(ctx, order).hiddenIds)).toEqual(unseen.sort());
         }
     });
 });

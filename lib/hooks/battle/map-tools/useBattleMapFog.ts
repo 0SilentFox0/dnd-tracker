@@ -91,7 +91,7 @@ export function useBattleMapFog(scene: BattleMapScene) {
                 participants,
                 dmEditing
                     ? []
-                    : lightViewersOf(participants, viewAsUserId, shareVision)
+                    : lightViewersOf(participants, [viewAsUserId], shareVision)
             ),
         [map, participants, dmEditing, viewAsUserId, shareVision]
     );

@@ -5,7 +5,7 @@ import { useMemo } from 'react';
 import { AttackType } from '@/lib/constants/battle';
 import { useModeView } from '@/lib/hooks/battle/modes/useModeView';
 import { useBattleSceneData } from '@/lib/hooks/battle/scene/useBattleScene';
-import { useInFog } from '@/lib/hooks/battle/scene/useInFog';
+import { useUnseenPlace } from '@/lib/hooks/battle/scene/useUnseenPlace';
 import {
     isAirborne,
     isDying,
@@ -14,7 +14,6 @@ import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
 import { attackReachError, shotObstacle } from '@/lib/utils/battle/grid';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
 import { isUp } from '@/lib/utils/battle/participant/state';
-import { IN_FOG } from '@/lib/utils/battle/validation/hidden-by-fog';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 
@@ -34,7 +33,7 @@ export function useAttackTargets(
 
     const { visible } = useModeView();
 
-    const inFog = useInFog(attacker);
+    const unseenPlace = useUnseenPlace(attacker);
 
     const alive = (p: BattleParticipant) => isUp(p) || isDying(p);
 
@@ -89,15 +88,15 @@ export function useAttackTargets(
             return out;
 
         for (const t of targets) {
-            const error = inFog(t)
-                ? IN_FOG
-                : attackReachError(map, order, attacker, attack, [t], rules);
+            const error =
+                unseenPlace(t) ??
+                attackReachError(map, order, attacker, attack, [t], rules);
 
             if (error) out.set(t.basicInfo.id, error);
         }
 
         return out;
-    }, [step, attacker, attack, map, order, rules, targets, inFog]);
+    }, [step, attacker, attack, map, order, rules, targets, unseenPlace]);
 
     return { targets, enemyTargets, cover, unreachable, visible };
 }

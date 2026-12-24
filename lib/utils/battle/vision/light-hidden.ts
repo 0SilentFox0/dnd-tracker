@@ -6,14 +6,14 @@ import { hasMapMode } from '@/lib/utils/battle/modes/registry';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
-/** The creatures `userId` looks through: the own ones that stand on the map, with `shareAllies` their whole side. */
+/** The creatures the players `userIds` look through: their own ones that stand on the map, with `shareAllies` their whole side. */
 export function lightViewersOf(
     participants: readonly BattleParticipant[],
-    userId: string | null,
+    userIds: readonly (string | null)[],
     shareAllies = false
 ): BattleParticipant[] {
     const own = new Set(
-        participants.filter((p) => p.basicInfo.controlledBy === userId)
+        participants.filter((p) => userIds.includes(p.basicInfo.controlledBy))
     );
 
     const sides = new Set(

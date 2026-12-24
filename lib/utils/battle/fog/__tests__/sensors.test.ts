@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { fogView } from '../fog-view';
-import { fogHiddenForPlayers } from '../participant-visibility';
+import { fogSightOfPlayers } from '../participant-visibility';
 import {
     dropDeadSensors,
     liveSensorsOf,
@@ -139,7 +139,7 @@ describe('sensor in the fog view', () => {
 
         const ctx = { map, fog: { mode: 'vision' as const, revealed: [], visionRadius: 2 } };
 
-        const hidden = fogHiddenForPlayers(ctx, [hero, dmCaster, enemy]);
+        const hidden = fogSightOfPlayers(ctx, [hero, dmCaster, enemy]).hiddenIds;
 
         expect(hidden.has('enemy')).toBe(true);
     });
@@ -149,9 +149,9 @@ describe('sensor in the fog view', () => {
 
         const ctx = { map, fog: { mode: 'vision' as const, revealed: [], visionRadius: 2 } };
 
-        expect(fogHiddenForPlayers(ctx, [hero, enemy]).has('enemy')).toBe(false);
+        expect(fogSightOfPlayers(ctx, [hero, enemy]).hiddenIds.has('enemy')).toBe(false);
         expect(
-            fogHiddenForPlayers({ ...ctx, map: baseMap }, [hero, enemy]).has('enemy')
+            fogSightOfPlayers({ ...ctx, map: baseMap }, [hero, enemy]).hiddenIds.has('enemy')
         ).toBe(true);
     });
 

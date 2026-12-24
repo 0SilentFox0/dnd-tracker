@@ -85,6 +85,13 @@ export interface ModeEngineHooks<C> {
         target: BattleParticipant;
         participants?: BattleParticipant[];
     }): boolean;
+    /** Whom the mode shows to none of the players `userIds`: the rule of its client view, the server sends no place of these. */
+    unseenIds?(args: {
+        config: C;
+        map: BattleMapConfig;
+        participants: BattleParticipant[];
+        userIds: readonly (string | null)[];
+    }): ReadonlySet<string>;
     areHostile?(args: {
         config: C;
         map: BattleMapConfig;

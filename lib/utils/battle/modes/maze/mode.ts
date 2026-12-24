@@ -17,6 +17,7 @@ import {
 } from './sight';
 import { startMaze } from './start';
 import { MAZE_TEXTS } from './texts';
+import { mazeUnseenIds } from './view';
 import { mazeFxVisible, mazeLogVisible } from './view-mask';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
@@ -90,6 +91,8 @@ export const mazeMode: MapModeDefinition<MazeConfig> = {
                 : undefined,
         sees: ({ map, viewer, target, participants }) =>
             seesTargetLit(map, viewer, target, participants),
+        unseenIds: ({ map, participants, userIds }) =>
+            mazeUnseenIds(map, participants, userIds),
         aimHiddenText: ({ map, caster, cell }) =>
             mazeAimHidden(map, caster, cell)
                 ? textRef(MAZE_TEXTS.aimOutOfSight)

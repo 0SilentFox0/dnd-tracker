@@ -5,7 +5,7 @@ import {
     useBattleSceneActions,
     useBattleSceneData,
     useBattleSceneStatus,
-    useInFog,
+    useUnseenPlace,
 } from '@/lib/hooks/systems-kit';
 import { isActive } from '@/lib/utils/battle/kit';
 import { editionOf } from '@/systems/wfrp/rules/public';
@@ -41,7 +41,7 @@ export function useDispelPanel(hero: BattleParticipant): DispelPanel | null {
 
     const status = useBattleSceneStatus();
 
-    const inFog = useInFog(hero);
+    const unseenPlace = useUnseenPlace(hero);
 
     if (
         editionOf(battle.rules).magicModel !== 'canon5e' ||
@@ -55,7 +55,7 @@ export function useDispelPanel(hero: BattleParticipant): DispelPanel | null {
     const targets = battle.initiativeOrder
         .filter(
             (p) =>
-                !inFog(p) &&
+                !unseenPlace(p) &&
                 isDispelRange(hero, dispelSpotsOf(p), battle.map, battle.rules)
         )
         .flatMap((p) =>

@@ -20,6 +20,7 @@ import type {
     SpellMutationDeps,
 } from '@/lib/server/battles/mutations/spell/cast-types';
 import { loadReactionSpells } from '@/lib/server/battles/reactions/load-reaction-spells';
+import { findParticipant } from '@/lib/utils/abilities/engine/core/participants';
 import { runWithCritChoice } from '@/lib/utils/battle/crit-choice/run-with-crit-choice';
 import type { CritResume } from '@/lib/utils/battle/crit-choice/types';
 import type {
@@ -27,6 +28,10 @@ import type {
     MutationResult,
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
+import {
+    runBlind,
+    unseenTargetsOf,
+} from '@/lib/utils/battle/validation/unseen-targets';
 import type { Rng } from '@/lib/utils/common/rng';
 
 const defaultDeps: SpellMutationDeps = {
@@ -50,6 +55,20 @@ interface SpellMutationOptions {
     rng?: Rng;
 }
 
+interface CastReplay {
+    serverRolls?: boolean;
+    seed?: number;
+    counteredBy?: string;
+}
+
+interface CastAttempt {
+    deps: SpellMutationDeps;
+    options: SpellMutationOptions;
+    repeated: boolean;
+    resume?: CritResume;
+    replay?: CastReplay;
+}
+
 export function createSpellMutation(
     deps: SpellMutationDeps = defaultDeps,
     options: SpellMutationOptions = {}
@@ -58,15 +77,35 @@ export function createSpellMutation(
         ctx: BattleMutationContext,
         data: SpellRequestData,
         resume?: CritResume,
-        replay?: { serverRolls?: boolean; seed?: number; counteredBy?: string }
+        replay?: CastReplay
     ): Promise<MutationResult> => {
+        const repeated =
+            !!resume ||
+            replay?.seed !== undefined ||
+            replay?.counteredBy !== undefined;
+
+        const cast = (request: SpellRequestData) =>
+            castOnce(ctx, request, { deps, options, repeated, resume, replay });
+
+        const caster = findParticipant(ctx.participants, data.casterId);
+
+        if (repeated || options.serverTargets || !caster) return cast(data);
+
+        const { invisible } = unseenTargetsOf(ctx, ctx.participants, caster);
+
+        return runBlind(data, invisible, cast);
+    };
+}
+
+async function castOnce(
+    ctx: BattleMutationContext,
+    data: SpellRequestData,
+    { deps, options, repeated, resume, replay }: CastAttempt
+): Promise<MutationResult> {
         const planned = await planCast(ctx, data, {
             deps,
             serverRolls: !!options.serverRolls,
-            repeated:
-                !!resume ||
-                replay?.seed !== undefined ||
-                replay?.counteredBy !== undefined,
+            repeated,
             serverTargets: !!options.serverTargets,
         });
 
@@ -97,7 +136,6 @@ export function createSpellMutation(
         }
 
         return runCast(plan, options, { resume, seed });
-    };
 }
 
 /** Others may answer the cast: it pauses for them, or goes on with the seed it was probed with. */

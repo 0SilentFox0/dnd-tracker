@@ -5,7 +5,7 @@ import {
     useBattleSceneActions,
     useBattleSceneData,
     useBattleSceneStatus,
-    useInFog,
+    useUnseenPlace,
 } from '@/lib/hooks/systems-kit';
 import { inPlay, isHostile } from '@/lib/utils/battle/kit';
 import { editionOf, groupLabel } from '@/systems/wfrp/rules/public';
@@ -44,7 +44,7 @@ export function usePsychologyPanel(
 
     const status = useBattleSceneStatus();
 
-    const inFog = useInFog(hero);
+    const unseenPlace = useUnseenPlace(hero);
 
     const participantId = hero.basicInfo.id;
 
@@ -86,7 +86,7 @@ export function usePsychologyPanel(
     const intimidate = hero.actionFlags.hasUsedAction
         ? []
         : foes
-              .filter((f) => !hatesTarget(f, hero) && !inFog(f))
+              .filter((f) => !hatesTarget(f, hero) && !unseenPlace(f))
               .map((f) => ({ id: f.basicInfo.id, name: f.basicInfo.name }));
 
     if (!canFrenzy && !vent.length && !release.length && !intimidate.length)

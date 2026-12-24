@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-    fogHiddenForPlayers,
+    fogSightOfPlayers,
     fogHiddenIds,
     fogModeOf,
-    withoutPosition,
 } from '../participant-visibility';
+import { withoutPosition } from '../place';
 
 import { CombatStatus, ParticipantSide } from '@/lib/constants/battle';
 import type { BattleParticipant } from '@/types/battle';
@@ -75,7 +75,7 @@ describe('fogHiddenIds', () => {
     });
 });
 
-describe('fogHiddenForPlayers', () => {
+describe('fogSightOfPlayers', () => {
     const foe = (id: string, x: number) => ({
         ...unit(id, 'dm', x),
         basicInfo: { ...unit(id, 'dm', x).basicInfo, side: ParticipantSide.ENEMY },
@@ -84,13 +84,13 @@ describe('fogHiddenForPlayers', () => {
     it('an enemy seen only by a teammate is visible to every player', () => {
         const all = [unit('h1', 'a', 1), unit('h2', 'b', 15), foe('e', 16)];
 
-        expect(fogHiddenForPlayers({ map, fog: vision }, all).size).toBe(0);
+        expect(fogSightOfPlayers({ map, fog: vision }, all).hiddenIds.size).toBe(0);
     });
 
     it('a DM-controlled ally shares its vision with the players', () => {
         const all = [unit('h1', 'a', 1), unit('summon', 'dm', 15), foe('e', 16)];
 
-        expect(fogHiddenForPlayers({ map, fog: vision }, all).size).toBe(0);
+        expect(fogSightOfPlayers({ map, fog: vision }, all).hiddenIds.size).toBe(0);
     });
 
     it('a downed hero stays known to its owner and allies; a fallen enemy is hidden', () => {
@@ -102,7 +102,7 @@ describe('fogHiddenForPlayers', () => {
 
         dead.combatStats.status = CombatStatus.DEAD;
 
-        const hidden = fogHiddenForPlayers({ map, fog: vision }, [unit('h1', 'a', 1), down, dead]);
+        const hidden = fogSightOfPlayers({ map, fog: vision }, [unit('h1', 'a', 1), down, dead]).hiddenIds;
 
         expect([...hidden]).toEqual(['e']);
     });

@@ -3,12 +3,13 @@ import {
     fogContextOf,
     fogFilterDelta,
     fogRedacted,
+    unseenCellsOf,
 } from './fog-filter';
 import { publicPending, redactPendingForPlayers } from './public-pending';
 
 import { BattleStatus } from '@/lib/constants/battle';
 import { CampaignRole } from '@/lib/constants/campaigns';
-import { fogSightOfPlayers } from '@/lib/utils/battle/fog/participant-visibility';
+import { partySightOf } from '@/lib/utils/battle/fog/party-sight';
 import { hazardsForPlayers } from '@/lib/utils/battle/fog/unseen-hazards';
 import { clientMapOf } from '@/lib/utils/battle/map-storage/persisted-map';
 import {
@@ -135,7 +136,7 @@ function sceneForPlayer(
 ): BattleScene {
     const { initiativeOrder, pendingSummons = [], map, mapState } = scene;
 
-    const sight = fogSightOfPlayers(fogContextOf(meta), initiativeOrder);
+    const sight = partySightOf(fogContextOf(meta), initiativeOrder);
 
     return {
         ...projectFields(scene, SCENE_FIELDS, {
@@ -176,14 +177,15 @@ export function redactDeltaForPlayers(
     if (delta.scene?.status === BattleStatus.PREPARED)
         return { delta: preparedDeltaForPlayer(delta), changed: true };
 
+    const mirrored = fog ? participants.map(columnMirror(rules)) : participants;
+
     const { entries, changed: logChanged } = redactLogForPlayers(delta.log, {
         participants,
         rules,
+        ...(fog && { unseenCells: unseenCellsOf(fog, mirrored) }),
     });
 
-    const fogged = fog
-        ? fogFilterDelta(delta, fog, participants.map(columnMirror(rules)))
-        : delta;
+    const fogged = fog ? fogFilterDelta(delta, fog, mirrored) : delta;
 
     const { scene } = fogged;
 
@@ -226,7 +228,7 @@ const sameDeltaPayload = (
     full: ClientBattleDelta,
     projected: ClientBattleDelta
 ): boolean =>
-    (Object.keys(full) as (keyof ClientBattleDelta)[]).every(
+    (Object.keys({ ...full, ...projected }) as (keyof ClientBattleDelta)[]).every(
         (key) =>
             full[key] === projected[key] ||
             // `plan: null` of a battle without a plan is nothing to hide

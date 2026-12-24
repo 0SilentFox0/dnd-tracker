@@ -138,6 +138,7 @@ const CORE_BATTLE_DATA = publicFields<
     schoolMastery: 'hidden',
     auraZones: 'public',
     position: 'public',
+    litUnseen: 'public',
     dormant: 'public',
     facing: 'public',
     escaped: 'public',
@@ -264,6 +265,7 @@ export const PATCH_FIELDS = publicFields<BattleParticipantPatch>({
     spellcasting: 'hidden',
     battleData: 'projected',
     actionFlags: 'projected',
+    unplaced: 'public',
 });
 
 export const SCENE_FIELDS = publicFields<BattleScene>({

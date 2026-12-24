@@ -12,7 +12,7 @@ import {
 } from '@/lib/utils/abilities/__tests__/fixtures';
 import { applyEffect } from '@/lib/utils/abilities/registry/effects';
 import { byId, placed } from '@/lib/utils/battle/__tests__/fixtures/placed';
-import { fogHiddenForPlayers } from '@/lib/utils/battle/fog/participant-visibility';
+import { fogSightOfPlayers } from '@/lib/utils/battle/fog/participant-visibility';
 import {
     isOnMap,
     occupiedBy,
@@ -121,10 +121,10 @@ describe('off-map state', () => {
             { mode: 'banish' }
         );
 
-        const hidden = fogHiddenForPlayers(
+        const hidden = fogSightOfPlayers(
             { map: null },
             [mine, foe, placed('plain', { at: { x: 5, y: 5 } })]
-        );
+        ).hiddenIds;
 
         expect(hidden.has('foe')).toBe(true);
         expect(hidden.has('mine')).toBe(false);

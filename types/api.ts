@@ -97,7 +97,11 @@ export interface BattleScene {
     planHold?: boolean;
 }
 
-export type BattleParticipantPatch = { id: string } & {
+export type BattleParticipantPatch = {
+    id: string;
+    /** The party lost sight of it: its cell goes, `battleData` cannot say that a field is gone */
+    unplaced?: true;
+} & {
     [K in keyof BattleParticipant]?: Partial<BattleParticipant[K]>;
 };
 

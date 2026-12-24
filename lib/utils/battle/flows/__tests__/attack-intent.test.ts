@@ -10,7 +10,7 @@ import {
 
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
-import { IN_FOG } from '@/lib/utils/battle/validation/hidden-by-fog';
+import { IN_FOG } from '@/lib/utils/battle/validation/unseen-place';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { withDeathSaves } from '@/systems/deathsaves/rules/state';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';

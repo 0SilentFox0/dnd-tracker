@@ -61,7 +61,8 @@ export function litSees(
         ...(env ?? sightEnvOf(map, [viewer, target])),
         inView: (cell: GridPoint) =>
             sightLineClear(map, from, cell, opaqueCellsOf(map)),
-        staticLit: (cell: GridPoint) => lit.has(cellKey(cell)),
+        staticLit: (cell: GridPoint) =>
+            !!target.battleData.litUnseen || lit.has(cellKey(cell)),
     };
 
     return cellsOf(target, gridOf(map)).some((cell) =>

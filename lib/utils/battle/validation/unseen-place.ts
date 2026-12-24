@@ -1,0 +1,45 @@
+import { textRef } from '@/lib/i18n/text-ref';
+import { fogModeOf } from '@/lib/utils/battle/fog/participant-visibility';
+import { occupiesCells } from '@/lib/utils/battle/grid/occupancy';
+import { isHostile } from '@/lib/utils/battle/modes/engine';
+import { canInteract, isOffMap } from '@/lib/utils/battle/participant/off-map';
+import { isUnseenInvisible } from '@/lib/utils/battle/vision/invisible';
+import { LIGHT_TEXTS } from '@/lib/utils/battle/vision/texts';
+import type { BattleParticipant } from '@/types/battle';
+import type { BattleMapConfig, BattleMapState } from '@/types/battle-grid';
+import type { LogLine } from '@/types/text';
+
+export const IN_FOG = textRef('battleWizards.spell.cast.inFog');
+
+export const OUT_OF_SIGHT = textRef(LIGHT_TEXTS.targetOutOfSight);
+
+interface PlayerScene {
+    map?: BattleMapConfig | null;
+    mapState?: BattleMapState;
+    participants: BattleParticipant[];
+    isDM: boolean;
+}
+
+/** Why a picker does not offer such an enemy: `unseenTargetIds` as a player's client can tell it, the scene comes without its position. */
+export function unseenPlaceReason(
+    { map, mapState, participants, isDM }: PlayerScene,
+    actor: BattleParticipant,
+    target: BattleParticipant
+): LogLine | null {
+    if (
+        isDM ||
+        !map ||
+        target.battleData.position ||
+        // all fighters get their cells at once: without the actor's nobody is placed yet
+        !actor.battleData.position ||
+        !occupiesCells(target) ||
+        !isHostile(map, actor, target) ||
+        (isOffMap(actor) && canInteract(actor, target)) ||
+        isUnseenInvisible(target, participants)
+    )
+        return null;
+
+    return fogModeOf({ map, fog: mapState?.fog }) === 'off'
+        ? OUT_OF_SIGHT
+        : IN_FOG;
+}

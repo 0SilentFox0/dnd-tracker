@@ -119,47 +119,23 @@ export const fogHiddenIds = (
 ): Set<string> =>
     fogSight(ctx, participants, viewerIds, shareAllies).hiddenIds;
 
-/** Players are allies: one visibility union over every player-controlled participant's owner, shared by GET and Pusher paths. */
+/** The players that own somebody in the battle */
+export const playerIdsOf = (
+    participants: readonly BattleParticipant[]
+): string[] => [
+    ...new Set(
+        participants
+            .map((p) => p.basicInfo.controlledBy)
+            .filter((id) => id !== CONTROLLED_BY_DM)
+    ),
+];
+
+/** Players are allies: one visibility union over every player-controlled participant's owner. The fog alone; what is sent is decided by `partySightOf`. */
 export function fogSightOfPlayers(
     ctx: FogContext,
     participants: readonly BattleParticipant[]
 ): FogSight {
-    const ids = new Set(
-        participants
-            .map((p) => p.basicInfo.controlledBy)
-            .filter((id) => id !== CONTROLLED_BY_DM)
-    );
+    const ids = playerIdsOf(participants);
 
-    return fogSight(ctx, participants, ids.size ? [...ids] : [null], true);
-}
-
-export const fogHiddenForPlayers = (
-    ctx: FogContext,
-    participants: readonly BattleParticipant[]
-): Set<string> => fogSightOfPlayers(ctx, participants).hiddenIds;
-
-const POSITION_KEYS = ['position', 'turnStartPosition', 'facing'] as const;
-
-export function withoutPosition<
-    T extends { battleData?: Partial<BattleParticipant['battleData']> },
->(item: T): T {
-    const data = item.battleData;
-
-    if (
-        !data ||
-        !(POSITION_KEYS.some((key) => key in data) || data.airborne?.landAt)
-    )
-        return item;
-
-    const rest = { ...data };
-
-    for (const key of POSITION_KEYS) delete rest[key];
-
-    if (rest.airborne?.landAt) {
-        const { landAt: _landAt, ...airborne } = rest.airborne;
-
-        rest.airborne = airborne;
-    }
-
-    return { ...item, battleData: rest };
+    return fogSight(ctx, participants, ids.length ? ids : [null], true);
 }

@@ -1,5 +1,4 @@
 import { findParticipant } from '@/lib/utils/abilities/engine/core/participants';
-import { hasCondition } from '@/lib/utils/battle/conditions/query';
 import { cellKey, gridOf } from '@/lib/utils/battle/grid/geometry';
 import {
     type CellMark,
@@ -22,7 +21,7 @@ import {
     lightHiddenIds,
     lightViewersOf,
 } from '@/lib/utils/battle/vision/light-hidden';
-import { isRevealed } from '@/lib/utils/battle/vision/sight';
+import { isUnseenInvisible } from '@/lib/utils/battle/vision/invisible';
 import type { BattleParticipant } from '@/types/battle';
 import type { GridKind } from '@/types/battle-grid';
 
@@ -59,10 +58,9 @@ export const canSee = (
     { isDM, viewer }: SceneViewer,
     participants: BattleParticipant[] = [p]
 ) =>
-    !hasCondition(p, 'invisible') ||
     isDM ||
     p.basicInfo.controlledBy === viewer.userId ||
-    isRevealed(participants, p);
+    !isUnseenInvisible(p, participants);
 
 export function resolveMode(
     input: MapSceneInput,
@@ -130,7 +128,7 @@ export function visibleToViewer({
     const inDark = lightHiddenIds(
         map,
         participants,
-        actor.isDM ? [] : lightViewersOf(participants, actor.viewer.userId)
+        actor.isDM ? [] : lightViewersOf(participants, [actor.viewer.userId])
     );
 
     return participants.filter(

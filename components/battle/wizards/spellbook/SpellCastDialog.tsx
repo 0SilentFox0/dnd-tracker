@@ -63,7 +63,7 @@ function BackCancel({ book, disabled }: { book: Book; disabled?: boolean }) {
 function blockReason(view: Book['view'], t: BattleParticipant) {
     if (view.filteredOut(t)) return 'notSuitable';
 
-    return view.inFog(t) ? 'inFog' : 'outOfRange';
+    return view.unseenPlace(t) ? 'unseenPlace' : 'outOfRange';
 }
 
 function TargetsStep({ book }: { book: Book }) {

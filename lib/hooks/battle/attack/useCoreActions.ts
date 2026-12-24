@@ -7,7 +7,7 @@ import {
     useBattleSceneData,
     useBattleSceneStatus,
 } from '@/lib/hooks/battle/scene/useBattleScene';
-import { useInFog } from '@/lib/hooks/battle/scene/useInFog';
+import { useUnseenPlace } from '@/lib/hooks/battle/scene/useUnseenPlace';
 import type { CoreActionBody } from '@/lib/hooks/battles';
 import { isAttackable } from '@/lib/utils/abilities/engine/core/participants';
 import {
@@ -83,7 +83,7 @@ export function useReadiedAttack(
 
     const { send, isPending } = useSendCoreAction(onDone);
 
-    const inFog = useInFog(participant);
+    const unseenPlace = useUnseenPlace(participant);
 
     return {
         available: canReadiedAttack(battle.rules, participant),
@@ -92,7 +92,7 @@ export function useReadiedAttack(
                 isHostile(battle.map, participant, p) &&
                 isAttackable(p) &&
                 !p.battleData.reserved &&
-                !inFog(p)
+                !unseenPlace(p)
         ),
         attack: (targetId: string) =>
             send({
@@ -112,11 +112,11 @@ export function useCoreActions(
 
     const { initiativeOrder, map } = battle;
 
-    const inFog = useInFog(participant);
+    const unseenPlace = useUnseenPlace(participant);
 
     const seen = useMemo(
-        () => initiativeOrder.filter((p) => !inFog(p)),
-        [initiativeOrder, inFog]
+        () => initiativeOrder.filter((p) => !unseenPlace(p)),
+        [initiativeOrder, unseenPlace]
     );
 
     const { send, isPending } = useSendCoreAction(onDone);

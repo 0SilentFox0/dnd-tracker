@@ -9,7 +9,7 @@ import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-batt
 import { BattleAccessError, BattleRuleError } from '@/lib/utils/battle/store';
 import {
     type PickedTargets,
-    withoutUnseenTargets,
+    runOnUnseenTargets,
 } from '@/lib/utils/battle/validation/unseen-targets';
 
 /** What the core reads in the body of a system action: who acts and whom the player picked */
@@ -65,9 +65,8 @@ export async function loadSystemOperation(
 
         const parsed = loaded.schema.parse(body) as SystemActionBody;
 
-        return loaded.mutate(
-            ctx,
-            withoutUnseenTargets(ctx, parsed.participantId, parsed)
+        return runOnUnseenTargets(ctx, parsed.participantId, parsed, (body) =>
+            loaded.mutate(ctx, body)
         );
     };
 

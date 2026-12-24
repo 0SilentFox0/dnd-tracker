@@ -6,9 +6,8 @@ import { pickAttack } from '@/lib/utils/battle/grid/attack-reach';
 import { canStartAttack } from '@/lib/utils/battle/interaction';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
 import {
-    hiddenByFog,
-    IN_FOG,
-} from '@/lib/utils/battle/validation/hidden-by-fog';
+    unseenPlaceReason,
+} from '@/lib/utils/battle/validation/unseen-place';
 import type { BattleScene } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
@@ -117,8 +116,13 @@ export function participantAttackIntent(
 
     const { map, mapState } = battle;
 
-    if (hiddenByFog({ map, mapState, isDM }, current, target))
-        return { reason: IN_FOG };
+    const unseen = unseenPlaceReason(
+        { map, mapState, participants: order, isDM },
+        current,
+        target
+    );
+
+    if (unseen) return { reason: unseen };
 
     const { attack, error } = pickAttack(
         battle.map ?? null,

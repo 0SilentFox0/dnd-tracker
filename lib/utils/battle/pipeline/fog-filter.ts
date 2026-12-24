@@ -1,14 +1,19 @@
-import {
-    type FogContext,
-    type FogSight,
-    fogSightOfPlayers,
-    withoutPosition,
+import type {
+    FogContext,
+    FogSight,
 } from '@/lib/utils/battle/fog/participant-visibility';
+import {
+    type PartySight,
+    partySightOf,
+} from '@/lib/utils/battle/fog/party-sight';
+import { placeOf, withoutPosition } from '@/lib/utils/battle/fog/place';
 import { hazardsForPlayers } from '@/lib/utils/battle/fog/unseen-hazards';
+import { cellKey, gridOf } from '@/lib/utils/battle/grid/geometry';
+import { cellsOf } from '@/lib/utils/battle/grid/occupancy';
 import { diffRecord } from '@/lib/utils/battle/grid/record-diff';
 import { diffTerrain } from '@/lib/utils/battle/grid/terrain';
 import type { LoadedBattle } from '@/lib/utils/battle/store';
-import type { ClientBattleDelta } from '@/types/api';
+import type { BattleParticipantPatch, ClientBattleDelta } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
@@ -62,14 +67,85 @@ function fogFilterScene(
     };
 }
 
+const sights = new WeakMap<DeltaFog, { was: PartySight; now: PartySight }>();
+
+/** Once per change: the channel and the answer of the same request ask for it */
+function sightsOf(fog: DeltaFog, participants: BattleParticipant[]) {
+    const known = sights.get(fog);
+
+    if (known) return known;
+
+    const sight = {
+        was: partySightOf(fog.before, fog.beforeParticipants),
+        now: partySightOf(fog.after, participants),
+    };
+
+    sights.set(fog, sight);
+
+    return sight;
+}
+
+/** The cells the players do not see somebody in, before or after the change */
+export function unseenCellsOf(
+    fog: DeltaFog,
+    participants: BattleParticipant[]
+): ReadonlySet<string> {
+    const { was, now } = sightsOf(fog, participants);
+
+    const cells = (
+        { map }: FogContext,
+        list: BattleParticipant[],
+        { hiddenIds }: PartySight
+    ) =>
+        list
+            .filter((p) => hiddenIds.has(p.basicInfo.id))
+            .flatMap((p) => cellsOf(p, gridOf(map)).map(cellKey));
+
+    return new Set([
+        ...cells(fog.before, fog.beforeParticipants, was),
+        ...cells(fog.after, participants, now),
+    ]);
+}
+
+const seenAs = (p: BattleParticipant, sight: PartySight): BattleParticipant => {
+    const { id } = p.basicInfo;
+
+    if (sight.hiddenIds.has(id)) return withoutPosition(p);
+
+    return sight.litUnseenIds.has(id)
+        ? { ...p, battleData: { ...p.battleData, litUnseen: true } }
+        : p;
+};
+
+/** What a patch has to say when the party's sight of `p` changes, though `p` itself may not have */
+function sightPatch(
+    p: BattleParticipant,
+    was: PartySight,
+    now: PartySight
+): Partial<BattleParticipantPatch> | null {
+    const { id } = p.basicInfo;
+
+    const hidden = now.hiddenIds.has(id);
+
+    if (hidden)
+        return was.hiddenIds.has(id) ? null : { unplaced: true };
+
+    const lit = now.litUnseenIds.has(id);
+
+    const place = {
+        ...(was.hiddenIds.has(id) && placeOf(p)),
+        ...(lit !== was.litUnseenIds.has(id) && { litUnseen: lit }),
+    };
+
+    return Object.keys(place).length ? { battleData: place } : null;
+}
+
 export function fogFilterDelta(
     full: ClientBattleDelta,
     fog: DeltaFog,
     participants: BattleParticipant[]
 ): ClientBattleDelta {
-    const now = fogSightOfPlayers(fog.after, participants);
-
-    const was = fogSightOfPlayers(fog.before, fog.beforeParticipants);
+    const { was, now } = sightsOf(fog, participants);
 
     const delta = {
         ...full,
@@ -78,43 +154,49 @@ export function fogFilterDelta(
             fogFilterScene(full.scene, fog, { was, now }, participants),
     };
 
-    const hidden = now.hiddenIds;
+    if (!now.hiddenIds.size && !was.hiddenIds.size) return delta;
 
-    const hiddenBefore = was.hiddenIds;
-
-    if (!hidden.size && !hiddenBefore.size) return delta;
+    const upserted = delta.upserted.map((p) => seenAs(p, now));
 
     const upsertedIds = new Set(delta.upserted.map((p) => p.basicInfo.id));
 
-    const flipped = participants.filter(
-        (p) =>
-            hidden.has(p.basicInfo.id) !== hiddenBefore.has(p.basicInfo.id) &&
-            !upsertedIds.has(p.basicInfo.id)
+    const patches = new Map(
+        delta.patched?.map((patch) => [
+            patch.id,
+            now.hiddenIds.has(patch.id) ? withoutPosition(patch) : patch,
+        ])
     );
 
-    const upserted = [...delta.upserted, ...flipped].map((p) =>
-        hidden.has(p.basicInfo.id) ? withoutPosition(p) : p
-    );
+    for (const p of participants) {
+        const { id } = p.basicInfo;
 
-    const patched = delta.patched?.map((patch) =>
-        hidden.has(patch.id) ? withoutPosition(patch) : patch
-    );
+        const seen = upsertedIds.has(id) ? null : sightPatch(p, was, now);
 
-    const same =
-        !flipped.length &&
-        upserted.every((p, i) => p === delta.upserted[i]) &&
-        (!patched || patched.every((p, i) => p === delta.patched?.[i]));
+        if (!seen) continue;
 
-    return same ? delta : { ...delta, upserted, ...(patched && { patched }) };
+        const { battleData, ...patch } = patches.get(id) ?? { id };
+
+        patches.set(id, {
+            ...patch,
+            ...seen,
+            ...((battleData || seen.battleData) && {
+                battleData: { ...battleData, ...seen.battleData },
+            }),
+        });
+    }
+
+    return {
+        ...delta,
+        upserted,
+        ...(patches.size > 0 && { patched: [...patches.values()] }),
+    };
 }
 
 export function fogRedacted(
     participants: BattleParticipant[],
-    { hiddenIds: hidden }: FogSight
+    sight: PartySight
 ): BattleParticipant[] {
-    if (!hidden.size) return participants;
-
-    return participants.map((p) =>
-        hidden.has(p.basicInfo.id) ? withoutPosition(p) : p
-    );
+    return sight.hiddenIds.size
+        ? participants.map((p) => seenAs(p, sight))
+        : participants;
 }
