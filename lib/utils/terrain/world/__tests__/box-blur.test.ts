@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { mulberry32 } from '@/lib/utils/common/rng';
 import { gaussBlur } from '@/lib/utils/terrain/world/blur';
-import { extentOf } from '@/lib/utils/terrain/world/box-blur';
+import { spansOf } from '@/lib/utils/terrain/world/box-blur';
 
 /** The blur as it was first written: one running sum per line, the whole picture. */
 function reference(src: Float32Array, w: number, h: number, radii: readonly number[]): Float32Array {
@@ -48,6 +48,8 @@ const SHAPES: Record<string, Shape> = {
     'left top corner': (x, y, rnd) => (x < 4 && y < 3 ? rnd() : 0),
     'right bottom corner': (x, y, rnd) => (x > 66 && y > 47 ? rnd() : 0),
     'two far points': (x, y) => ((x === 3 && y === 44) || (x === 60 && y === 5) ? 1 / 3 : 0),
+    'a slope over many magnitudes': (x, y, rnd) => (Math.abs(x - y) < 6 ? rnd() * 10 ** -((x + y) % 23) : 0),
+    'rows of dust': (x, y, rnd) => (y % 11 === 0 && rnd() < 0.1 ? 10 ** -Math.floor(rnd() * 30) : 0),
     empty: () => 0,
 };
 
@@ -66,15 +68,15 @@ describe('box blur', () => {
         }
     });
 
-    it('extentOf holds every point that is not 0 and no more', () => {
-        const src = new Float32Array(20 * 10);
+    it('spansOf holds every point that is not 0 and no more', () => {
+        const src = new Float32Array(20 * 4);
 
-        expect(extentOf(src, 20, 10)).toBeNull();
+        expect(spansOf(src, 20, 4)).toBeNull();
 
-        src[3 * 20 + 4] = 0.5;
-        src[6 * 20 + 2] = 0.5;
-        src[7 * 20 + 9] = 0.5;
+        src[1 * 20 + 4] = 0.5;
+        src[1 * 20 + 9] = 0.5;
+        src[3 * 20 + 2] = 0.5;
 
-        expect(extentOf(src, 20, 10)).toEqual({ x0: 2, y0: 3, x1: 10, y1: 8 });
+        expect(spansOf(src, 20, 4)).toEqual({ from: Int32Array.of(0, 4, 0, 2), to: Int32Array.of(0, 10, 0, 3) });
     });
 });

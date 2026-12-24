@@ -12,6 +12,7 @@ import { type Hydrology, priorityFlood, type River, traceRivers } from '@/lib/ut
 import { placeSettlements } from '@/lib/utils/terrain/generate/world/settlements';
 import { placeWorldStamps } from '@/lib/utils/terrain/generate/world/stamps';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
+import { type BlurredChannel, createBlurMemo } from '@/lib/utils/terrain/world/blur';
 import { reliefLow } from '@/lib/utils/terrain/world/relief';
 import { emptyWorldScene, worldMaskSet } from '@/lib/utils/terrain/world/scene';
 import type { TerrainScene, TerrainStyle } from '@/types/terrain';
@@ -28,6 +29,8 @@ export interface WorldDetail {
     hydrology: Hydrology;
     rivers: River[];
     params: WorldParams;
+    /** Fields of the finished masks; the scatter needs some that the generator made already. */
+    blurred: BlurredChannel;
 }
 
 interface Args {
@@ -74,8 +77,10 @@ export function* worldSteps({ seed, size, style, params, extra }: Args): Generat
 
     yield;
 
+    const blurred = createBlurMemo(masks, null);
+
     if (p.clouds && extra?.clouds !== false) {
-        const relief = reliefLow(masks, worldScale);
+        const relief = reliefLow(masks, worldScale, blurred);
 
         yield;
         autoClouds(masks, relief, seed);
@@ -110,7 +115,7 @@ export function* worldSteps({ seed, size, style, params, extra }: Args): Generat
         );
     }
 
-    return { scene, masks, grid, heights, hydrology, rivers, params: p };
+    return { scene, masks, grid, heights, hydrology, rivers, params: p, blurred };
 }
 
 export const generateWorldDetail = (args: Args): WorldDetail => atOnce(worldSteps(args));

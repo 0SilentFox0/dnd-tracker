@@ -3,7 +3,7 @@ import { bilerp } from '@/lib/utils/common/bilerp';
 import { clamp } from '@/lib/utils/common/clamp';
 import { smoothstep } from '@/lib/utils/common/easing';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
-import { gaussBlur, landSigma, maskSigma, readChannel } from '@/lib/utils/terrain/world/blur';
+import { type BlurredChannel, createBlurMemo, gaussBlur, landSigma, maskSigma, readChannel } from '@/lib/utils/terrain/world/blur';
 
 export interface ReliefField {
     w: number;
@@ -15,7 +15,7 @@ export interface ReliefField {
 // Wide blur centres a ridge on its stroke axis so peaks do not tie across a flat plateau.
 const SPINE_SHARE = 0.25;
 
-export function reliefLow(set: MaskSet, worldScale = 1): ReliefField {
+export function reliefLow(set: MaskSet, worldScale = 1, blurred: BlurredChannel = createBlurMemo(set, null)): ReliefField {
     const { w, h } = set;
 
     const land = readChannel(set, 'land');
@@ -24,13 +24,11 @@ export function reliefLow(set: MaskSet, worldScale = 1): ReliefField {
 
     const coast = gaussBlur(land, w, h, landSigma(1, set, worldScale));
 
-    const hills = gaussBlur(readChannel(set, 'hills'), w, h, maskSigma(6, set));
+    const hills = blurred('hills', maskSigma(6, set));
 
-    const mountRaw = readChannel(set, 'mount');
+    const mount = blurred('mount', maskSigma(3, set));
 
-    const mount = gaussBlur(mountRaw, w, h, maskSigma(3, set));
-
-    const spine = gaussBlur(mountRaw, w, h, maskSigma(12, set));
+    const spine = gaussBlur(readChannel(set, 'mount'), w, h, maskSigma(12, set));
 
     const data = new Float32Array(w * h);
 
@@ -39,10 +37,9 @@ export function reliefLow(set: MaskSet, worldScale = 1): ReliefField {
     for (let i = 0; i < data.length; i++) {
         if (coast[i] < 0.5) continue;
 
-        const v =
-            RELIEF.base * smoothstep(0.5, 1, baseBlur[i]) +
-            RELIEF.hills * hills[i] +
-            RELIEF.mount * Math.pow(mount[i], RELIEF.spinePow) * (1 - SPINE_SHARE + SPINE_SHARE * spine[i]);
+        const low = RELIEF.base * smoothstep(0.5, 1, baseBlur[i]) + RELIEF.hills * hills[i];
+
+        const v = mount[i] > 0 ? low + RELIEF.mount * Math.pow(mount[i], RELIEF.spinePow) * (1 - SPINE_SHARE + SPINE_SHARE * spine[i]) : low;
 
         data[i] = v;
 

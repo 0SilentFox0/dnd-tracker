@@ -1,5 +1,5 @@
 import type { AutoStamp } from './auto-stamp-types';
-import { createBlurMemo, landSigma, maskSigma, readChannel } from './blur';
+import { type BlurredChannel, createBlurMemo, landSigma, maskSigma, readChannel } from './blur';
 import { scatterCarpets } from './carpet-scatter';
 
 import { refScale, WORLD_BLUR } from '@/lib/constants/terrain/world-channels';
@@ -36,14 +36,13 @@ export function scatterAutoStamps(
     worldScale = 1,
     look: StampLook = 'schematic',
     tone: AtlasTone = 'inkarnate',
+    blurred: BlurredChannel = createBlurMemo(set),
 ): AutoStamp[] {
-    if (look === 'painted') return scatterCarpets(set, size, seed, style, worldScale, undefined, tone);
+    if (look === 'painted') return scatterCarpets(set, size, seed, style, worldScale, undefined, tone, blurred);
 
     const { w, h } = set;
 
     const rs = refScale(size, worldScale);
-
-    const blurred = createBlurMemo(set);
 
     const land = blurred('land', landSigma(WORLD_BLUR.land[1], set, worldScale));
 

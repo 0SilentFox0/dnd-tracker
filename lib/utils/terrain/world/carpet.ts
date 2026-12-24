@@ -125,7 +125,7 @@ export function carpetBudget(layers: CarpetLayer[], scene: Scene, max: number): 
         for (let i = 0; i < l.field.length; i++) {
             const v = l.field[i];
 
-            if (v > l.lo || l.lo < 0) sum += smooth(l.lo, l.hi, v);
+            if (v > l.lo || l.lo < 0) sum += v >= l.hi ? 1 : smooth(l.lo, l.hi, v);
         }
 
         n += ((scene.w * scene.h) / (l.cell.x * l.cell.y)) * (sum / l.field.length);

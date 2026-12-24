@@ -1,5 +1,5 @@
 import type { AutoStamp } from './auto-stamp-types';
-import { createBlurMemo, isBlank, landSigma, maskSigma } from './blur';
+import { type BlurredChannel, createBlurMemo, isBlank, landSigma, maskSigma } from './blur';
 import { carpetBudget, type CarpetLayer, carpetScatter } from './carpet';
 import { type CarpetKind, pickCarpetCategory } from './carpet-sets';
 import { biomeFields, createBiomeSampler } from './stamp-grade';
@@ -132,14 +132,13 @@ export function scatterCarpets(
     worldScale: number,
     catalog: Parameters<typeof pickCarpetCategory>[1] = STAMP_CATALOG[style],
     tone: AtlasTone = 'inkarnate',
+    blurred: BlurredChannel = createBlurMemo(set),
 ): AutoStamp[] {
     const carpet = atlasTable(tone, 'carpet');
 
     const { w, h } = set;
 
     const n = w * h;
-
-    const blurred = createBlurMemo(set);
 
     const land = blurred('land', landSigma(WORLD_BLUR.land[1], set, worldScale));
 
