@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+    dmPathOf,
     dmSectionHref,
     dmSectionsFor,
     dmTilesFor,
@@ -123,6 +124,15 @@ describe('dmSectionsFor', () => {
         expect(dmSectionHref('c1', careers)).toBe(
             '/campaigns/c1/dm/system/careers'
         );
+    });
+
+    it('a library path goes through the system page only when a module owns it', () => {
+        expect(['skills', 'careers', 'spells', 'music'].map(dmPathOf)).toEqual([
+            'system/skills',
+            'system/careers',
+            'spells',
+            'music',
+        ]);
     });
 
     it('template menu keeps the API tokens entry', () => {

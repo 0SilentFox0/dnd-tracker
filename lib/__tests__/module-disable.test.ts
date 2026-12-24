@@ -8,22 +8,14 @@ import {
 } from '@/lib/utils/rules/systems/catalog';
 import { ROOT } from '@/scripts/shared/system-ratchet';
 
-const OWNED_PAGES = [
-    'app/(app)/campaigns/[id]/dm/skills',
-    'app/(app)/campaigns/[id]/dm/main-skills',
-    'app/(app)/campaigns/[id]/dm/print/skills',
-] as const;
+const DM_PAGES = 'app/(app)/campaigns/[id]/dm';
 
-const walk = (rel: string): string[] =>
-    fs
-        .readdirSync(path.join(ROOT, rel), { withFileTypes: true })
-        .flatMap((e) =>
-            e.isDirectory()
-                ? walk(`${rel}/${e.name}`)
-                : /\.tsx?$/.test(e.name)
-                  ? [`${rel}/${e.name}`]
-                  : []
-        );
+const SECTION_PAGES = [
+    `${DM_PAGES}/system/[section]/[[...rest]]/page.tsx`,
+    `${DM_PAGES}/print/[section]/page.tsx`,
+];
+
+const read = (rel: string) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 
 describe('switching a module off closes its surface', () => {
     const bare = { key: 'd20', modules: [] as string[] };
@@ -48,26 +40,21 @@ describe('switching a module off closes its surface', () => {
         }
     );
 
-    it('every owned DM page layout is gated by dmSectionLayout', () => {
-        const ungated = OWNED_PAGES.filter(
-            (dir) =>
-                !walk(dir).some(
-                    (f) =>
-                        f.endsWith('layout.tsx') &&
-                        fs
-                            .readFileSync(path.join(ROOT, f), 'utf8')
-                            .includes('dmSectionLayout(')
-                )
-        );
+    it.each(['skills', 'main-skills', 'print/skills', 'artifact-sets'])(
+        'the core keeps no page of its own for %s',
+        (section) =>
+            expect(
+                fs.existsSync(path.join(ROOT, DM_PAGES, section))
+            ).toBe(false)
+    );
 
-        expect(ungated).toEqual([]);
-    });
+    it.each(SECTION_PAGES)(
+        '%s asks the composition and names no module',
+        (file) => {
+            const source = read(file);
 
-    it('the pages of skilltrees and artifactsets never import a module directly', () => {
-        const direct = OWNED_PAGES.flatMap(walk).filter((f) =>
-            fs.readFileSync(path.join(ROOT, f), 'utf8').includes('@/systems/')
-        );
-
-        expect(direct).toEqual([]);
-    });
+            expect(source).toContain('loadSystemDmPage(');
+            expect(source).not.toContain('@/systems/');
+        }
+    );
 });

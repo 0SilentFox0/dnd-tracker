@@ -1,11 +1,31 @@
 // @vitest-environment happy-dom
-import type { ComponentType } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/systems/skilltrees/ui/content/skills/SkillsList', () => ({
     SkillsList: (p: { campaignId: string }) => (
         <p>{`skills-list:${p.campaignId}`}</p>
+    ),
+}));
+vi.mock('@/systems/skilltrees/ui/content/skills/SkillsPrint', () => ({
+    SkillsPrint: (p: { campaignId: string; campaignName: string }) => (
+        <p>{`print:${p.campaignId}:${p.campaignName}`}</p>
+    ),
+}));
+vi.mock('@/lib/providers/prefetched-query-client', () => ({
+    SeedQuery: (p: {
+        queryKey: unknown[];
+        data: unknown[];
+        seededAt: number;
+        children: ReactNode;
+    }) => (
+        <div
+            data-testid="seed"
+            data-seed={JSON.stringify([p.queryKey, p.data, p.seededAt])}
+        >
+            {p.children}
+        </div>
     ),
 }));
 vi.mock('@/systems/skilltrees/ui/content/skills/EditSkill', () => ({
@@ -63,10 +83,22 @@ const formData = {
 describe('skilltrees content pages', () => {
     afterEach(cleanup);
 
-    it('skills section shows the list by default', () => {
-        renderPage('skills', { data: formData });
+    it('skills section shows the list by default, seeded with the server rows', () => {
+        renderPage('skills', { data: { skills: [{ id: 's' }], seededAt: 7 } });
 
         expect(screen.getByText('skills-list:c')).toBeTruthy();
+        expect(
+            JSON.parse(screen.getByTestId('seed').dataset.seed as string)
+        ).toEqual([['skills', 'c'], [{ id: 's' }], 7]);
+    });
+
+    it('skills print view gets the campaign and the loaded data', () => {
+        renderPage('skills', {
+            view: { type: 'print' },
+            data: { campaignName: 'Ashan' },
+        });
+
+        expect(screen.getByText('print:c:Ashan')).toBeTruthy();
     });
 
     it('skills new view hands the spell options to the create form', () => {

@@ -10,6 +10,8 @@ const mocks = vi.hoisted(() => ({
         throw new Error('NEXT_REDIRECT');
     }),
     findEdit: vi.fn(),
+    findMainSkill: vi.fn(),
+    loadPrint: vi.fn(),
 }));
 
 vi.mock('@/lib/server/campaigns/access', () => ({
@@ -22,6 +24,13 @@ vi.mock('next/navigation', () => ({
 vi.mock('@/systems/artifactsets/server/content/queries', async (orig) => ({
     ...(await orig<object>()),
     findArtifactSetForEdit: mocks.findEdit,
+}));
+vi.mock('@/systems/skilltrees/server/content/queries', async (orig) => ({
+    ...(await orig<object>()),
+    findMainSkillRow: mocks.findMainSkill,
+}));
+vi.mock('@/systems/skilltrees/server/content/print-data', () => ({
+    loadSkillsPrint: mocks.loadPrint,
 }));
 vi.mock('@/components/systems/SystemDmPage', () => ({
     SystemDmPage: () => null,
@@ -94,6 +103,47 @@ describe('DM system section page (server)', () => {
 
         await expect(call('artifact-sets', ['x'])).rejects.toThrow(
             'NEXT_NOT_FOUND'
+        );
+    });
+
+    it('serves a page the module resolves without a menu section, only with the module', async () => {
+        const at = new Date('2026-01-01T00:00:00.000Z');
+
+        mocks.findMainSkill.mockResolvedValue({
+            id: 'm1',
+            createdAt: at,
+            updatedAt: at,
+        });
+        mocks.requireCampaignDM.mockResolvedValue({
+            campaign: { rules: rulesOf('homm') },
+        });
+
+        const el = (await call('main-skills', ['m1'])) as ReactElement<
+            Record<string, unknown>
+        >;
+
+        expect(el.props.view).toEqual({ type: 'edit', id: 'm1' });
+
+        mocks.requireCampaignDM.mockResolvedValue({
+            campaign: { rules: rulesOf('dnd5e') },
+        });
+
+        await expect(call('main-skills', ['m1'])).rejects.toThrow(
+            'NEXT_NOT_FOUND'
+        );
+    });
+
+    it('sends a print view to the print address', async () => {
+        mocks.loadPrint.mockResolvedValue({});
+        mocks.requireCampaignDM.mockResolvedValue({
+            campaign: { rules: rulesOf('homm') },
+        });
+
+        await expect(call('skills', ['print'])).rejects.toThrow(
+            'NEXT_REDIRECT'
+        );
+        expect(mocks.redirect).toHaveBeenCalledWith(
+            '/campaigns/c1/dm/print/skills'
         );
     });
 

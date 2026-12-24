@@ -125,6 +125,18 @@ describe('T13 protected handoffs', () => {
             'assistant.handoffs.content-copy',
         ],
         [
+            'content-import',
+            { kind: 'skills' },
+            '/campaigns/campaign/dm/system/skills',
+            'assistant.handoffs.content-import',
+        ],
+        [
+            'content-import',
+            { kind: 'artifact-sets' },
+            '/campaigns/campaign/dm/system/artifact-sets',
+            'assistant.handoffs.content-import',
+        ],
+        [
             'ai-map',
             { kind: 'tracks' },
             '/campaigns/campaign/dm/music',
