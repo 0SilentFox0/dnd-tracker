@@ -28,6 +28,23 @@ const parseTier = (text: string): TierDice | undefined => {
     return text.trim() || undefined;
 };
 
+function TextField({
+    label,
+    value,
+    onChange,
+}: {
+    label: string;
+    value: string;
+    onChange: (text: string) => void;
+}) {
+    return (
+        <div className="col-span-3 space-y-1">
+            <Label className="text-xs text-muted-foreground">{label}</Label>
+            <DraftInput aria-label={label} value={value} onChange={onChange} />
+        </div>
+    );
+}
+
 export function WeaponOverrideEditor({
     effect,
     path,
@@ -84,38 +101,23 @@ export function WeaponOverrideEditor({
                     }
                 />
             </div>
-            <div className="col-span-3 space-y-1">
-                <Label className="text-xs text-muted-foreground">
-                    {label('die')}
-                </Label>
-                <DraftInput
-                    aria-label={label('die')}
-                    value={showTier(effect.die)}
-                    onChange={(text) => patch({ die: parseTier(text) })}
-                />
-            </div>
-            <div className="col-span-3 space-y-1">
-                <Label className="text-xs text-muted-foreground">
-                    {label('damageType')}
-                </Label>
-                <DraftInput
-                    aria-label={label('damageType')}
-                    value={effect.damageType ?? ''}
-                    onChange={(text) =>
-                        patch({ damageType: text.trim() || undefined })
-                    }
-                />
-            </div>
-            <div className="col-span-3 space-y-1">
-                <Label className="text-xs text-muted-foreground">
-                    {label('extraDice')}
-                </Label>
-                <DraftInput
-                    aria-label={label('extraDice')}
-                    value={showTier(effect.extraDice)}
-                    onChange={(text) => patch({ extraDice: parseTier(text) })}
-                />
-            </div>
+            <TextField
+                label={label('die')}
+                value={showTier(effect.die)}
+                onChange={(text) => patch({ die: parseTier(text) })}
+            />
+            <TextField
+                label={label('damageType')}
+                value={effect.damageType ?? ''}
+                onChange={(text) =>
+                    patch({ damageType: text.trim() || undefined })
+                }
+            />
+            <TextField
+                label={label('extraDice')}
+                value={showTier(effect.extraDice)}
+                onChange={(text) => patch({ extraDice: parseTier(text) })}
+            />
             {(['attackBonus', 'damageBonus', 'upcastEvery'] as const).map(
                 (name) => (
                     <div key={name} className="col-span-2 space-y-1">

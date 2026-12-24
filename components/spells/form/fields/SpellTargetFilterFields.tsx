@@ -33,6 +33,10 @@ const FILTER_CONDITIONS = [
     'unconscious',
 ] as const;
 
+const MAX_CR = { maxCr: 30, maxCrPerLevel: 5 } as const;
+
+const MAX_CR_ID = { maxCr: 'max-cr', maxCrPerLevel: 'max-cr-level' } as const;
+
 interface SpellTargetFilterFieldsProps {
     value: SpellTargetFilter | undefined;
     onChange: (next: SpellTargetFilter | undefined) => void;
@@ -132,32 +136,22 @@ export function SpellTargetFilterFields({
                 </div>
                 {!listsOnly && (
                     <>
-                <div>
-                    <Label htmlFor={`${idPrefix}-max-cr`}>{tf('maxCr')}</Label>
-                    <NumberInput
-                        id={`${idPrefix}-max-cr`}
-                        className="w-24"
-                        decimal
-                        min={0}
-                        max={30}
-                        value={value?.maxCr}
-                        onChange={(v) => set('maxCr', v)}
-                    />
-                </div>
-                <div>
-                    <Label htmlFor={`${idPrefix}-max-cr-level`}>
-                        {tf('maxCrPerLevel')}
-                    </Label>
-                    <NumberInput
-                        id={`${idPrefix}-max-cr-level`}
-                        className="w-24"
-                        decimal
-                        min={0}
-                        max={5}
-                        value={value?.maxCrPerLevel}
-                        onChange={(v) => set('maxCrPerLevel', v)}
-                    />
-                </div>
+                {(['maxCr', 'maxCrPerLevel'] as const).map((key) => (
+                    <div key={key}>
+                        <Label htmlFor={`${idPrefix}-${MAX_CR_ID[key]}`}>
+                            {tf(key)}
+                        </Label>
+                        <NumberInput
+                            id={`${idPrefix}-${MAX_CR_ID[key]}`}
+                            className="w-24"
+                            decimal
+                            min={0}
+                            max={MAX_CR[key]}
+                            value={value?.[key]}
+                            onChange={(v) => set(key, v)}
+                        />
+                    </div>
+                ))}
                 {sizeSelect('min')}
                 {sizeSelect('max')}
                 <div className="col-span-2 flex flex-wrap gap-1">

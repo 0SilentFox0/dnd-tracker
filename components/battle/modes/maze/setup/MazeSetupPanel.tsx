@@ -16,7 +16,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { MAZE_LIGHT_PRESETS } from '@/lib/constants/battle';
-import { useMazeSetup } from '@/lib/hooks/battle/modes/maze';
+import { type MazeSetupForm, useMazeSetup } from '@/lib/hooks/battle/modes/maze';
 import { useText } from '@/lib/i18n/use-text';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import type { BattleMapConfig } from '@/types/battle-grid';
@@ -28,6 +28,46 @@ const LAMP_PRESETS = Object.keys(
 ) as (keyof typeof MAZE_LIGHT_PRESETS)[];
 
 const MAX_LAMPS = 8;
+
+type Lamps = MazeSetupForm['lamps'];
+
+function LampFields({
+    lamps,
+    onChange,
+}: {
+    lamps: Lamps;
+    onChange: (patch: Partial<Lamps>) => void;
+}) {
+    const tLook = useTranslations('battleDm.look');
+
+    const tMaps = useTranslator('maps');
+
+    const title = tMaps('editor.art.lights');
+
+    return (
+        <div className="space-y-1.5">
+            <Label>{title}</Label>
+            <SelectField
+                aria-label={title}
+                value={lamps.preset}
+                onValueChange={(preset) =>
+                    onChange({ preset: preset as Lamps['preset'] })
+                }
+                options={LAMP_PRESETS.map((id) => ({
+                    value: id,
+                    label: tLook(id),
+                }))}
+            />
+            <RangeRow
+                id="maze-setup-lamps"
+                label={`${title}: ${lamps.count}`}
+                value={lamps.count}
+                range={{ min: 0, max: MAX_LAMPS, step: 1 }}
+                onChange={(count) => onChange({ count })}
+            />
+        </div>
+    );
+}
 
 export function MazeSetupPanel({
     map,
@@ -74,35 +114,12 @@ export function MazeSetupPanel({
                 value={form}
                 onChange={(patch) => setForm((f) => ({ ...f, ...patch }))}
             />
-            <div className="space-y-1.5">
-                <Label>{tMaps('editor.art.lights')}</Label>
-                <SelectField
-                    aria-label={tMaps('editor.art.lights')}
-                    value={form.lamps.preset}
-                    onValueChange={(preset) =>
-                        setForm((f) => ({
-                            ...f,
-                            lamps: {
-                                ...f.lamps,
-                                preset: preset as keyof typeof MAZE_LIGHT_PRESETS,
-                            },
-                        }))
-                    }
-                    options={LAMP_PRESETS.map((id) => ({
-                        value: id,
-                        label: tLook(id),
-                    }))}
-                />
-                <RangeRow
-                    id="maze-setup-lamps"
-                    label={`${tMaps('editor.art.lights')}: ${form.lamps.count}`}
-                    value={form.lamps.count}
-                    range={{ min: 0, max: MAX_LAMPS, step: 1 }}
-                    onChange={(count) =>
-                        setForm((f) => ({ ...f, lamps: { ...f.lamps, count } }))
-                    }
-                />
-            </div>
+            <LampFields
+                lamps={form.lamps}
+                onChange={(patch) =>
+                    setForm((f) => ({ ...f, lamps: { ...f.lamps, ...patch } }))
+                }
+            />
             <ToggleRow
                 id="maze-place-all"
                 label={t('setup.placeAll')}

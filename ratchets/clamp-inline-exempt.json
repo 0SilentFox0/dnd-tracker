@@ -30,9 +30,6 @@
     "file": "components/scenario/editor/rich-text/mention-suggestion.ts"
   },
   {
-    "file": "components/spells/form/fields/IngredientRow.tsx"
-  },
-  {
     "file": "components/ui/bounded-number-input.tsx"
   },
   {

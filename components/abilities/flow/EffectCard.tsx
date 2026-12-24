@@ -38,6 +38,24 @@ interface EffectCardProps {
     extraKinds?: { value: string; label: string }[];
 }
 
+function RemoveButton({ onRemove }: { onRemove?: () => void }) {
+    const t = useTranslations('abilities.effect');
+
+    return (
+        <Button
+            type="button"
+            size="icon"
+            variant="ghost"
+            onClick={onRemove}
+            disabled={!onRemove}
+            title={onRemove ? undefined : t('minOptions')}
+            aria-label={t('delete')}
+        >
+            <X className="h-4 w-4" />
+        </Button>
+    );
+}
+
 export function EffectCard({
     effect,
     trigger,
@@ -84,17 +102,7 @@ export function EffectCard({
             <div className="rounded-lg border border-dashed p-2 text-xs">
                 <div className="flex items-center justify-between font-medium">
                     {t('unknown')}
-                    <Button
-                        type="button"
-                        size="icon"
-                        variant="ghost"
-                        onClick={actions.onRemove}
-                        disabled={!actions.onRemove}
-                        title={actions.onRemove ? undefined : t('minOptions')}
-                        aria-label={t('delete')}
-                    >
-                        <X className="h-4 w-4" />
-                    </Button>
+                    <RemoveButton onRemove={actions.onRemove} />
                 </div>
                 <pre className="overflow-x-auto text-muted-foreground">
                     {JSON.stringify(effect)}
@@ -181,17 +189,7 @@ export function EffectCard({
                         }
                     />
                 </div>
-                <Button
-                    type="button"
-                    size="icon"
-                    variant="ghost"
-                    onClick={actions.onRemove}
-                    disabled={!actions.onRemove}
-                    title={actions.onRemove ? undefined : t('minOptions')}
-                    aria-label={t('delete')}
-                >
-                    <X className="h-4 w-4" />
-                </Button>
+                <RemoveButton onRemove={actions.onRemove} />
             </div>
             <FieldErrors errors={kindErrors} />
             <div className="grid grid-cols-6 items-end gap-2 [&>*]:min-w-0">

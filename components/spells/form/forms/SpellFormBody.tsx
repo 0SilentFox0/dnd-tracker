@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { type ComponentProps, useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import {
     BookOpen,
@@ -58,6 +58,24 @@ export interface SpellFormBodyProps {
     };
 }
 
+function SpellPowerTab({
+    campaignId,
+    ...fields
+}: ComponentProps<typeof SpellFormPowerFields> & { campaignId: string }) {
+    const { targeting, resolution } = fields.formData;
+
+    const errorsByPath = useMemo(
+        () => spellCastErrors({ targeting, resolution }),
+        [targeting, resolution]
+    );
+
+    return (
+        <AbilityEditorProvider value={{ campaignId, errorsByPath }}>
+            <SpellFormPowerFields {...fields} />
+        </AbilityEditorProvider>
+    );
+}
+
 export function SpellFormBody({
     campaignId,
     spellId,
@@ -88,15 +106,12 @@ export function SpellFormBody({
 
     const utility = isUtilitySpell(formData);
 
-    const { targeting, resolution } = formData;
-
-    const errorsByPath = useMemo(
-        () => spellCastErrors({ targeting, resolution }),
-        [targeting, resolution]
-    );
-
     const setFx = (fx: SpellFormData['fx']) =>
         setFormData({ ...formData, fx });
+
+    const fxFields = (only: ComponentProps<typeof SpellFxFields>['only']) => (
+        <SpellFxFields only={only} value={formData.fx} onChange={setFx} />
+    );
 
     const tabs: HudTab<SpellFormTabId>[] = [
         {
@@ -126,16 +141,15 @@ export function SpellFormBody({
             label: t('spellEditor.tabs.power'),
             icon: <Zap />,
             content: (
-                <AbilityEditorProvider value={{ campaignId, errorsByPath }}>
-                    <SpellFormPowerFields
-                        formData={formData}
-                        setFormData={setFormData}
-                        classesEnabled={classesEnabled}
-                        magic={magic}
-                        variables={variables}
-                        utility={utility}
-                    />
-                </AbilityEditorProvider>
+                <SpellPowerTab
+                    campaignId={campaignId}
+                    formData={formData}
+                    setFormData={setFormData}
+                    classesEnabled={classesEnabled}
+                    magic={magic}
+                    variables={variables}
+                    utility={utility}
+                />
             ),
         },
         ...(utility
@@ -186,11 +200,7 @@ export function SpellFormBody({
             icon: <Clapperboard />,
             content: (
                 <div className="space-y-4">
-                    <SpellFxFields
-                        only="archetype"
-                        value={formData.fx}
-                        onChange={setFx}
-                    />
+                    {fxFields('archetype')}
                     <SpellAppearanceField
                         formData={formData}
                         setFormData={setFormData}
@@ -202,25 +212,13 @@ export function SpellFormBody({
             id: SPELL_FORM_TAB.element,
             label: t('spellEditor.tabs.element'),
             icon: <Flame />,
-            content: (
-                <SpellFxFields
-                    only="element"
-                    value={formData.fx}
-                    onChange={setFx}
-                />
-            ),
+            content: fxFields('element'),
         },
         {
             id: SPELL_FORM_TAB.aura,
             label: t('spellEditor.tabs.aura'),
             icon: <Radio />,
-            content: (
-                <SpellFxFields
-                    only="aura"
-                    value={formData.fx}
-                    onChange={setFx}
-                />
-            ),
+            content: fxFields('aura'),
         },
         {
             id: SPELL_FORM_TAB.extra,

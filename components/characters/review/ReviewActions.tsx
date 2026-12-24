@@ -13,6 +13,80 @@ import { useConfirm, useNotify } from '@/lib/hooks/common';
 
 const FORM_ID = 'review-return-form';
 
+function ReturnDialog({
+    open,
+    onOpenChange,
+    review,
+}: {
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    review: ReturnType<typeof useReviewCharacter>;
+}) {
+    const t = useTranslations('characters.review');
+
+    const tc = useTranslations('common.actions');
+
+    const notify = useNotify();
+
+    const [note, setNote] = useState('');
+
+    const sendBack = async (e: FormEvent) => {
+        e.preventDefault();
+
+        try {
+            await review.returnWithNote(note.trim());
+            onOpenChange(false);
+            setNote('');
+            void notify(t('returned'));
+        } catch (error) {
+            void notify(
+                error instanceof Error && error.message
+                    ? error.message
+                    : t('returnFailed')
+            );
+        }
+    };
+
+    return (
+        <ResponsiveDialog
+            open={open}
+            onOpenChange={onOpenChange}
+            size="sm"
+            hud
+            title={t('returnWithNote')}
+            footer={
+                <>
+                    <Button
+                        variant="outline"
+                        onClick={() => onOpenChange(false)}
+                    >
+                        {tc('cancel')}
+                    </Button>
+                    <Button
+                        type="submit"
+                        form={FORM_ID}
+                        disabled={review.isPending || !note.trim()}
+                    >
+                        {t('return')}
+                    </Button>
+                </>
+            }
+        >
+            <form id={FORM_ID} onSubmit={(e) => void sendBack(e)}>
+                <Textarea
+                    required
+                    maxLength={1000}
+                    rows={4}
+                    value={note}
+                    onChange={(e) => setNote(e.target.value)}
+                    aria-label={t('notePlaceholder')}
+                    placeholder={t('notePlaceholder')}
+                />
+            </form>
+        </ResponsiveDialog>
+    );
+}
+
 export function ReviewActions({
     campaignId,
     characterId,
@@ -24,8 +98,6 @@ export function ReviewActions({
 }) {
     const t = useTranslations('characters.review');
 
-    const tc = useTranslations('common.actions');
-
     const tk = useTranslations('choices.kit');
 
     const review = useReviewCharacter(campaignId, characterId);
@@ -35,8 +107,6 @@ export function ReviewActions({
     const notify = useNotify();
 
     const [open, setOpen] = useState(false);
-
-    const [note, setNote] = useState('');
 
     const approve = () =>
         confirm({
@@ -53,23 +123,6 @@ export function ReviewActions({
                 );
             },
         });
-
-    const sendBack = async (e: FormEvent) => {
-        e.preventDefault();
-
-        try {
-            await review.returnWithNote(note.trim());
-            setOpen(false);
-            setNote('');
-            void notify(t('returned'));
-        } catch (error) {
-            void notify(
-                error instanceof Error && error.message
-                    ? error.message
-                    : t('returnFailed')
-            );
-        }
-    };
 
     return (
         <HudPanel className="mx-3 mt-3">
@@ -99,42 +152,7 @@ export function ReviewActions({
             >
                 <p className="text-sm text-hud-muted">{t('panelHint')}</p>
             </HudSection>
-            <ResponsiveDialog
-                open={open}
-                onOpenChange={setOpen}
-                size="sm"
-                hud
-                title={t('returnWithNote')}
-                footer={
-                    <>
-                        <Button
-                            variant="outline"
-                            onClick={() => setOpen(false)}
-                        >
-                            {tc('cancel')}
-                        </Button>
-                        <Button
-                            type="submit"
-                            form={FORM_ID}
-                            disabled={review.isPending || !note.trim()}
-                        >
-                            {t('return')}
-                        </Button>
-                    </>
-                }
-            >
-                <form id={FORM_ID} onSubmit={(e) => void sendBack(e)}>
-                    <Textarea
-                        required
-                        maxLength={1000}
-                        rows={4}
-                        value={note}
-                        onChange={(e) => setNote(e.target.value)}
-                        aria-label={t('notePlaceholder')}
-                        placeholder={t('notePlaceholder')}
-                    />
-                </form>
-            </ResponsiveDialog>
+            <ReturnDialog open={open} onOpenChange={setOpen} review={review} />
         </HudPanel>
     );
 }

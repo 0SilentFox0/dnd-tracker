@@ -68,6 +68,67 @@ function defaultFor(type: Condition['type']): Condition {
     }
 }
 
+type Group = Extract<Condition, { type: 'all' | 'any' }>;
+
+function ConditionGroup({
+    condition,
+    path,
+    actions,
+}: {
+    condition: Group;
+    path: string;
+    actions: { onChange: (c: Condition) => void; onRemove: () => void };
+}) {
+    const t = useTranslations('abilities.condition');
+
+    return (
+        <div className="space-y-2 pl-2">
+            {condition.conditions.map((c, i) => (
+                <ConditionEditor
+                    key={i}
+                    condition={c}
+                    path={`${path}.conditions.${i}`}
+                    actions={{
+                        onChange: (next) =>
+                            actions.onChange({
+                                ...condition,
+                                conditions: condition.conditions.map(
+                                    (x, j) => (j === i ? next : x)
+                                ),
+                            }),
+                        onRemove: () =>
+                            condition.conditions.length > 1
+                                ? actions.onChange({
+                                      ...condition,
+                                      conditions:
+                                          condition.conditions.filter(
+                                              (_, j) => j !== i
+                                          ),
+                                  })
+                                : actions.onRemove(),
+                    }}
+                />
+            ))}
+            <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() =>
+                    actions.onChange({
+                        ...condition,
+                        conditions: [
+                            ...condition.conditions,
+                            DEFAULT_CONDITION,
+                        ],
+                    })
+                }
+            >
+                {t('add')}
+            </Button>
+        </div>
+    );
+}
+
 export function ConditionEditor({
     condition,
     path,
@@ -127,50 +188,11 @@ export function ConditionEditor({
                     />
                 </div>
             ) : isGroup ? (
-                <div className="space-y-2 pl-2">
-                    {condition.conditions.map((c, i) => (
-                        <ConditionEditor
-                            key={i}
-                            condition={c}
-                            path={`${path}.conditions.${i}`}
-                            actions={{
-                                onChange: (next) =>
-                                    actions.onChange({
-                                        ...condition,
-                                        conditions: condition.conditions.map(
-                                            (x, j) => (j === i ? next : x)
-                                        ),
-                                    }),
-                                onRemove: () =>
-                                    condition.conditions.length > 1
-                                        ? actions.onChange({
-                                              ...condition,
-                                              conditions:
-                                                  condition.conditions.filter(
-                                                      (_, j) => j !== i
-                                                  ),
-                                          })
-                                        : actions.onRemove(),
-                            }}
-                        />
-                    ))}
-                    <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        onClick={() =>
-                            actions.onChange({
-                                ...condition,
-                                conditions: [
-                                    ...condition.conditions,
-                                    DEFAULT_CONDITION,
-                                ],
-                            })
-                        }
-                    >
-                        {t('add')}
-                    </Button>
-                </div>
+                <ConditionGroup
+                    condition={condition}
+                    path={path}
+                    actions={actions}
+                />
             ) : (
                 <div className="grid grid-cols-6 items-end gap-2 [&>*]:min-w-0">
                     {CONDITION_REGISTRY[condition.type].fields.map((f) => (
