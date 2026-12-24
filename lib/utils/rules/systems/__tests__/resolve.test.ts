@@ -13,8 +13,8 @@ describe('ruleSystemOf composition', () => {
         delete MODULES['t-b'];
     });
 
-    it('preset keys resolve to the plain base definition', () => {
-        expect(ruleSystemOf({ system: { key: 'wfrp' } })).toBe(MODULES.wfrp);
+    it('a base without modules resolves to its own definition', () => {
+        expect(ruleSystemOf({ system: { key: 'd20' } })).toBe(MODULES.d20);
         expect(ruleSystemOf(sel()).key).toBe('dnd5e');
     });
 

@@ -75,14 +75,16 @@ describe('partial install (client loads one composition)', () => {
     it('a bare key resolves from its own base only; other keys are absent, not throwing', async () => {
         const lookup = await fresh();
 
-        const { WFRP_MODULE } = await import('@/systems/wfrp');
+        const { D20_MODULE } = await import('@/systems/d20');
 
-        lookup.installModules({ wfrp: WFRP_MODULE });
+        const d20 = { system: { key: 'd20' } };
 
-        expect(lookup.ruleSystemOf(wfrp).key).toBe('wfrp');
-        expect(lookup.ruleSystemByKey('wfrp')).toBe(lookup.ruleSystemOf(wfrp));
+        lookup.installModules({ d20: D20_MODULE });
+
+        expect(lookup.ruleSystemOf(d20).key).toBe('d20');
+        expect(lookup.ruleSystemByKey('d20')).toBe(lookup.ruleSystemOf(d20));
         expect(lookup.ruleSystemByKey('dnd5e')).toBeUndefined();
-        expect(Object.keys(lookup.RULE_SYSTEM_REGISTRY)).toEqual(['wfrp']);
+        expect(Object.keys(lookup.RULE_SYSTEM_REGISTRY)).toEqual(['d20']);
         expect(lookup.RULE_SYSTEM_REGISTRY.dnd5e).toBeUndefined();
         expect(() => lookup.ruleSystemOf({ system: { key: 'dnd5e' } })).toThrow(
             /No definition/
@@ -92,18 +94,29 @@ describe('partial install (client loads one composition)', () => {
     it('a later install merges with the earlier one', async () => {
         const lookup = await fresh();
 
-        const { WFRP_MODULE } = await import('@/systems/wfrp');
-
         const { D20_MODULE } = await import('@/systems/d20');
+
+        const { MORALE_MODULE } = await import('@/systems/morale');
+
+        const played = { key: 'd20', modules: ['morale'] };
+
+        lookup.installModules({ d20: D20_MODULE });
+        expect(lookup.isInstalled(played)).toBe(false);
+
+        lookup.installModules({ morale: MORALE_MODULE });
+        expect(lookup.isInstalled(played)).toBe(true);
+        expect(lookup.ruleSystemOf({ system: played }).key).toBe('d20');
+        expect(lookup.ruleSystemByKey('d20')?.key).toBe('d20');
+    });
+
+    it('a base is not installed until its builtin modules are', async () => {
+        const lookup = await fresh();
+
+        const { WFRP_MODULE } = await import('@/systems/wfrp');
 
         lookup.installModules({ wfrp: WFRP_MODULE });
 
-        const before = lookup.ruleSystemOf(wfrp);
-
-        lookup.installModules({ d20: D20_MODULE });
-
-        expect(lookup.isInstalled({ key: 'wfrp' })).toBe(true);
-        expect(lookup.ruleSystemOf(wfrp).key).toBe(before.key);
-        expect(lookup.ruleSystemByKey('d20')?.key).toBe('d20');
+        expect(lookup.isInstalled({ key: 'wfrp' })).toBe(false);
+        expect(lookup.ruleSystemByKey('wfrp')).toBeUndefined();
     });
 });

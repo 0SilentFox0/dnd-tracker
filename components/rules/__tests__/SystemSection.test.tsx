@@ -144,11 +144,21 @@ describe('SystemSection module switches', () => {
         expect(on).toHaveLength(5);
     });
 
-    it('wfrp: no module block', () => {
+    it('wfrp: its builtin modules are on until the campaign switches one off', () => {
         renderWith(forSystem({ key: 'wfrp' }));
 
-        expect(screen.queryAllByRole('switch')).toHaveLength(0);
-        expect(screen.queryByText('rules.system.modules.title')).toBeNull();
+        expect(
+            screen
+                .getAllByRole('switch')
+                .every((s) => s.getAttribute('aria-checked') === 'true')
+        ).toBe(true);
+
+        cleanup();
+        renderWith(forSystem({ key: 'wfrp', modules: ['-wfrpdowntime'] }));
+
+        expect(switchOf('wfrpdowntime').getAttribute('aria-checked')).toBe(
+            'false'
+        );
     });
 
     it('unsaved changes disable every switch and show the hint', () => {

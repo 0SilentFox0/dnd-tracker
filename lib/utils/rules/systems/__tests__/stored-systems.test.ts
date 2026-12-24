@@ -58,6 +58,8 @@ describe('stored forms once a module is cut out of the wfrp base', () => {
         i18n: {},
     };
 
+    const builtin = composition({ key: 'wfrp' }).modules;
+
     beforeAll(() => void metas.push(cut));
 
     afterAll(() => void metas.splice(metas.indexOf(cut), 1));
@@ -74,7 +76,7 @@ describe('stored forms once a module is cut out of the wfrp base', () => {
 
         expect(rules.system.modules).toEqual(parsed);
         expect(composition(rules.system).modules).toEqual(
-            isOn ? ['wfrptest'] : []
+            isOn ? [...builtin, 'wfrptest'].sort() : builtin
         );
         expect(initialRules(system).system).toEqual({
             key: 'wfrp',

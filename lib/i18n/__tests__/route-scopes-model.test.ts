@@ -64,6 +64,21 @@ describe('route scope model', () => {
         expect(routeNamespaces('[id]/dm/rules', null)).not.toContain('battle');
     });
 
+    it('a builtin module that is switched off takes its texts away', () => {
+        const off = { key: 'wfrp', modules: ['-wfrpdowntime'] };
+
+        for (const route of [
+            '[id]/character',
+            '[id]/dm/characters',
+            '[id]/dm/rules',
+        ] as const) {
+            expect(routeNamespaces(route, { key: 'wfrp' })).toContain(
+                'wfrpDowntime'
+            );
+            expect(routeNamespaces(route, off)).not.toContain('wfrpDowntime');
+        }
+    });
+
     it('module-owned DM sections carry the import/export/copy texts', () => {
         for (const route of [
             '[id]/dm/classes',

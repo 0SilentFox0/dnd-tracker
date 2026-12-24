@@ -101,6 +101,19 @@ describe('one composition gate for every system operation', () => {
         expect((hidden as NextResponse).status).toBe(404);
     });
 
+    it('downtime.set is 404 with its builtin module switched off', async () => {
+        expect(await gateOf('downtime.set', { key: 'wfrp' })).not.toBeInstanceOf(
+            NextResponse
+        );
+
+        const hidden = await gateOf('downtime.set', {
+            key: 'wfrp',
+            modules: ['-wfrpdowntime'],
+        });
+
+        expect((hidden as NextResponse).status).toBe(404);
+    });
+
     it('progression passes in homm and is hidden without skilltrees', async () => {
         expect(await gateOf('progression', { key: 'homm' })).not.toBeInstanceOf(
             NextResponse

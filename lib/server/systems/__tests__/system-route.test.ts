@@ -159,6 +159,25 @@ describe('runSystemRoute', () => {
         expect((await call('character', 'advance')).status).toBe(404);
     });
 
+    it('answers 404 on the downtime routes once the module is switched off', async () => {
+        reachOperation('downtime.set');
+        reachOperation('downtime.period');
+
+        const statuses = async (modules?: string[]) => {
+            vi.mocked(apiAuth.requireCampaignAccess).mockResolvedValue(
+                access({ key: 'wfrp', modules })
+            );
+
+            return [
+                (await call('character', 'downtime', 'PUT')).status,
+                (await call('campaign', 'downtime.period')).status,
+            ];
+        };
+
+        expect(await statuses()).toEqual([REACHED, REACHED]);
+        expect(await statuses(['-wfrpdowntime'])).toEqual([404, 404]);
+    });
+
     it('maps the method of one route onto different operations', async () => {
         const post = reachOperation('advance');
 

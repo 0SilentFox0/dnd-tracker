@@ -144,7 +144,7 @@ const closure = (
     return into;
 };
 
-/** Every base alone, every preset, every add-on alone on each compatible base, and the full compatible set per base */
+/** Every base alone, every preset, every add-on alone on each compatible base, every builtin one switched off, and the full compatible set per base */
 export function matrixCases(metas: Metas): MatrixCase[] {
     const cases: MatrixCase[] = [];
 
@@ -187,6 +187,20 @@ export function matrixCases(metas: Metas): MatrixCase[] {
                         key,
                         base: base.module,
                         modules,
+                    });
+
+                const off = [`-${addon.module}`];
+
+                if (
+                    addon.builtin &&
+                    validateComposition({ key, modules: off }, metas).length ===
+                        0
+                )
+                    cases.push({
+                        label: `${addon.module} off ${key}`,
+                        key,
+                        base: base.module,
+                        modules: off,
                     });
 
                 const grown = [...new Set([...full, ...modules])].sort();
