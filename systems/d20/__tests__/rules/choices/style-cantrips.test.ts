@@ -82,7 +82,7 @@ const druidic = (...ids: string[]): ChoicePick => ({
 const plan = (
     after: ChoicesState,
     requireComplete = false,
-    known: typeof refs = refs
+    known: Parameters<typeof planChoices>[0]['refs'] = refs
 ) =>
     planChoices({
         before: { ...empty, classes: after.classes.map(({ classId, level }) => ({ classId, level })) },

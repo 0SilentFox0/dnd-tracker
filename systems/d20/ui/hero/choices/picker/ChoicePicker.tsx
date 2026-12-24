@@ -157,7 +157,9 @@ function FeatList({
     const brought = (id: string) => {
         const picked = value.find((p) => p.id === id);
 
-        const own = picked && broughtBy(choice, picked, ctx);
+        if (!picked) return null;
+
+        const own = broughtBy(choice, picked, ctx);
 
         if (!own?.choices.length) return null;
 
