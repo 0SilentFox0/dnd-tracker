@@ -1,7 +1,8 @@
 import { refPlaceholder } from './ai-refs';
 import { type BlockKind, describeLost, lostBlocks } from './block-inventory';
 import { EMPTY_DOC } from './doc';
-import { canonicalJson, isLosslessDoc, markdownToDoc } from './markdown';
+import { canonicalJson, isLosslessDoc } from './markdown-lossless';
+import { markdownToDoc } from './markdown-parse';
 import { newId } from './structure';
 import { wrapMentions } from './wrap-mentions';
 

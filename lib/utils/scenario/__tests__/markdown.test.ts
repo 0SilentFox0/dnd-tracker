@@ -1,11 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-    canonicalJson,
-    docToMarkdown,
-    isLosslessDoc,
-    markdownToDoc,
-} from '@/lib/utils/scenario/markdown';
+import { canonicalJson, isLosslessDoc } from '../markdown-lossless';
+import { markdownToDoc } from '../markdown-parse';
+
+import { docToMarkdown } from '@/lib/utils/scenario/markdown';
 import type { RichDoc, RichNode } from '@/types/scenario';
 
 const t = (text: string, ...marks: string[]): RichNode => ({

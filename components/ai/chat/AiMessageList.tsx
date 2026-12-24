@@ -7,7 +7,7 @@ import { AiToolChip, toolName } from './AiToolChip';
 import { ScenarioRichText } from '@/components/scenario/page/ScenarioRichText';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { markdownToDoc } from '@/lib/utils/scenario/markdown';
+import { markdownToDoc } from '@/lib/utils/scenario/markdown-parse';
 import type { AiMessageMetadata } from '@/types/ai';
 
 interface AiMessageListProps {

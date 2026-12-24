@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 
-import { markdownToDoc } from '@/lib/utils/scenario/markdown';
+import { markdownToDoc } from '@/lib/utils/scenario/markdown-parse';
 import { spellDescriptionBody } from '@/lib/utils/spells/description-body';
 import type { RichDoc } from '@/types/scenario';
 

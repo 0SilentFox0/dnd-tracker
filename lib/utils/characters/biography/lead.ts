@@ -1,4 +1,5 @@
-import { markdownToDoc } from '@/lib/utils/scenario/markdown';
+import { markdownToDoc } from '../../scenario/markdown-parse';
+
 import type { RichNode } from '@/types/scenario';
 
 const textOf = (node: RichNode): string =>
