@@ -49,6 +49,9 @@ vi.mock('@/lib/db', () => ({
         $transaction: (fn: (db: typeof h) => Promise<unknown>) => fn(h),
     },
 }));
+vi.mock('@/lib/server/characters/operations/list-baked-stats', () => ({
+    bakedStatsFor: async () => new Map(),
+}));
 vi.mock('@/lib/server/notifications/notify', () => ({
     notifyCharacterOwners: vi.fn(),
 }));

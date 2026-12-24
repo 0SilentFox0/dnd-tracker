@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { LEGACY_CHARACTERS } from '../rules/legacy-fixtures';
 import { expectGolden, inBoth } from './golden';
-import { grimRules } from './grim-pack';
+import { CAMPAIGN, grimRules } from './grim-pack';
 import { HEROES, type HeroPlan, PENDING } from './hero-plans';
 import {
     draftHero,
@@ -93,6 +93,11 @@ describe('a downtime period', () => {
             );
 
             const rules = grimRules(edition);
+
+            await db.campaign.update({
+                where: { id: CAMPAIGN },
+                data: { rules: unsafeCast(rules), maxLevel: 20 },
+            });
 
             const period = await operate(rules, 'downtime.period', '', {
                 days: 14,
