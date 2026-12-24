@@ -254,6 +254,16 @@ export type DamagePart = (
     attack: BattleAttack
 ) => DamagePartResult | null;
 
+export type DamageScaleKind = AttackType | 'magic';
+
+export interface DamageScale {
+    damage: number;
+    multiplier: number;
+    /** Names the scale in the damage breakdown and in its steps */
+    label: LogLine;
+    step: LogLine;
+}
+
 export interface InspirationRules {
     /** How the die shows up in the roll-mode reasons */
     label: TextRef;
@@ -434,6 +444,12 @@ export interface RuleSystemCombat {
     reach?: ReachRules;
     /** Extra dice and flat damage of an attack, base first, then modules */
     damageParts?: readonly DamagePart[];
+    /** Scales the whole damage of an attack or a spell by who deals it, before the target's protection; null and absent leave it as it is */
+    damageScale?(
+        p: BattleParticipant,
+        damage: number,
+        kind: DamageScaleKind
+    ): DamageScale | null;
     /** A die a participant holds and may add to a failed test; absent means none */
     heldDie?: HeldDieRules;
     /** A spendable boost to one attack roll; absent means none */

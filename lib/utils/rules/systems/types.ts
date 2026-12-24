@@ -240,8 +240,12 @@ export interface RuleSystemDefinition {
     /** Presence flags: the UI shows the tab; the handlers live in the system */
     downtime?: true;
     corruption?: true;
-    /** `role` captions what `SystemServer.heroRoles` names; absent when the class columns say it */
-    identity: { alignments: boolean; role?: TextRef };
+    /** `role` captions what `SystemServer.heroRoles` names; absent when the class columns say it. `archetypes` are the values of the `archetype` column, named by `characters.archetypes`; absent means a hero has none */
+    identity: {
+        alignments: boolean;
+        role?: TextRef;
+        archetypes?: readonly string[];
+    };
     creation?: true;
     /** Campaigns import JSON compendiums; the adapters are `SystemServer.compendium` */
     compendium?: true;
