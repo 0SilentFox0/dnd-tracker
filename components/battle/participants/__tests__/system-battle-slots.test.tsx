@@ -22,6 +22,7 @@ afterEach(cleanup);
 const view = {
     exact: true,
     acText: null,
+    poolText: null,
     hpLabel: { prefix: null } as HpLabel,
     current: false,
     marked: false,

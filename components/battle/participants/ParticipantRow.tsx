@@ -19,9 +19,7 @@ import { HudButton } from '@/components/hud';
 import type { SystemBattleUi } from '@/components/systems/types';
 import { useHitFx } from '@/lib/hooks/battle';
 import { useCreatureTypeLabel } from '@/lib/i18n/use-creature-type';
-import { useText } from '@/lib/i18n/use-text';
 import { cn } from '@/lib/utils';
-import { legendaryBadge } from '@/lib/utils/battle/actions/legendary-options';
 import type { FxImpact } from '@/lib/utils/battle/fx';
 import { isDown } from '@/lib/utils/battle/participant/state';
 import { type DisplayEffect, hpRatio } from '@/lib/utils/battle/view';
@@ -31,6 +29,8 @@ import type { BattleParticipant } from '@/types/battle';
 export interface ParticipantRowView {
     exact: boolean;
     acText: string | null;
+    /** Off-turn actions left */
+    poolText: string | null;
     hpLabel: HpLabel;
     current: boolean;
     marked: boolean;
@@ -49,6 +49,7 @@ interface ParticipantRowProps {
 const sameView = (a: ParticipantRowView, b: ParticipantRowView) =>
     a.exact === b.exact &&
     a.acText === b.acText &&
+    a.poolText === b.poolText &&
     a.hpLabel === b.hpLabel &&
     a.current === b.current &&
     a.marked === b.marked;
@@ -64,13 +65,11 @@ const sameProps = (a: ParticipantRowProps, b: ParticipantRowProps) =>
 export const ParticipantRow = memo(function ParticipantRow({
     participant: live,
     effects,
-    view: { exact, acText, hpLabel, current, marked },
+    view: { exact, acText, poolText, hpLabel, current, marked },
     impact,
     onSelect,
     badges,
 }: ParticipantRowProps) {
-    const text = useText();
-
     const creatureTypeLabel = useCreatureTypeLabel();
 
     const {
@@ -80,8 +79,6 @@ export const ParticipantRow = memo(function ParticipantRow({
     } = useHitFx<HTMLDivElement>(live, impact);
 
     const down = isDown(participant);
-
-    const badge = legendaryBadge(participant);
 
     return (
         <div
@@ -155,9 +152,9 @@ export const ParticipantRow = memo(function ParticipantRow({
                 {badges?.map((Badge, i) => (
                     <Badge key={i} participant={participant} place="row" />
                 ))}
-                {badge && (
+                {poolText && (
                     <div className="mt-1 text-xs text-[var(--hud-muted)]">
-                        {text(badge)}
+                        {poolText}
                     </div>
                 )}
             </div>

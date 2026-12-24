@@ -5,16 +5,39 @@ import {
 } from '@/lib/utils/abilities/engine/core/participants';
 import { reject } from '@/lib/utils/battle/actions/errors';
 import { actionReason } from '@/lib/utils/battle/actions/reasons';
-import type {
-    LegendaryAttackInput,
-    LegendaryAttackResult,
-} from '@/lib/utils/battle/actions/types';
 import { assertAttackAllowed } from '@/lib/utils/battle/attack/assert-allowed';
 import { getDisabledAttackKinds } from '@/lib/utils/battle/attack/disabled-attacks';
+import { resolveServerAttack } from '@/lib/utils/battle/attack/server-attack';
 import type { ActionFlow } from '@/lib/utils/battle/common/action-flow';
 import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
 import { attackReachError } from '@/lib/utils/battle/grid/reach-check';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
+import type { Ruleset } from '@/lib/utils/rules/schema';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
+import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
+import type { BattleParticipant } from '@/types/battle';
+import type { BattleAction } from '@/types/battle-actions';
+import type { BattleMapConfig } from '@/types/battle-grid';
+
+interface LegendaryAttackInput {
+    participants: BattleParticipant[];
+    actorId: string;
+    attackIndex: number;
+    targetId: string;
+    map: BattleMapConfig | null;
+    rules: Ruleset;
+    round: number;
+    rng: () => number;
+    battleId: string;
+    sceneState?: SystemSlot;
+}
+
+interface LegendaryAttackResult {
+    participants: BattleParticipant[];
+    action: BattleAction;
+    attackName: string;
+    sceneState?: SystemSlot;
+}
 
 export function legendaryAttack(
     input: LegendaryAttackInput
@@ -63,7 +86,7 @@ export function legendaryAttack(
         attack,
         [target],
         rules,
-        input.reach
+        ruleSystemOf(rules).combat.reach
     );
 
     if (reach) return reject(reach);
@@ -76,7 +99,7 @@ export function legendaryAttack(
         sceneState: input.sceneState,
     };
 
-    const { battleAction } = input.strike({
+    const { battleAction } = resolveServerAttack({
         flow,
         attackerId: actorId,
         targetId,

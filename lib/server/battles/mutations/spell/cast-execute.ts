@@ -7,11 +7,7 @@ import {
 } from '@/lib/utils/abilities/engine/core/participants';
 import type { Rng } from '@/lib/utils/abilities/engine/core/types';
 import { recordUse } from '@/lib/utils/abilities/engine/core/usage';
-import { lairOf } from '@/lib/utils/battle/actions/access';
-import {
-    legendaryCostOf,
-    spendLegendary,
-} from '@/lib/utils/battle/actions/legendary-options';
+import { lairOf, offTurnActionsOf } from '@/lib/utils/battle/actions/access';
 import type { CritPicker } from '@/lib/utils/battle/crit-choice/types';
 import { spellDiceRolls } from '@/lib/utils/battle/dice-record';
 import { FOG_DEFAULT_VISION_RADIUS } from '@/lib/utils/battle/fog/constants';
@@ -250,7 +246,7 @@ export function spendLegendaryCast(
 
         return ability.limits?.lair
             ? lairOf(ctx.meta.rules).spend(used, ctx.scene.round, ability.key)
-            : spendLegendary(used, legendaryCostOf(ability));
+            : offTurnActionsOf(ctx.meta.rules).spend(used, ability);
     });
 }
 

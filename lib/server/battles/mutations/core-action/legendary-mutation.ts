@@ -18,7 +18,7 @@ import {
 } from '@/lib/utils/abilities/engine/core/usage';
 import { evaluateCondition } from '@/lib/utils/abilities/registry/conditions';
 import { sceneActionsOf } from '@/lib/utils/battle/actions/access';
-import { legendaryAttack } from '@/lib/utils/battle/actions/dispatch';
+import { legendaryAttack } from '@/lib/utils/battle/actions/legendary-attack';
 import {
     legendaryAbilities,
     legendaryBlocker,

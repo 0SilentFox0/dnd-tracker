@@ -3,8 +3,6 @@ import type { MoveHook } from './types-turn';
 import type {
     CoreActionAvailability,
     CoreActionDef,
-    LegendaryAttackInput,
-    LegendaryAttackResult,
     MovementInput,
     MovementResult,
     RunCoreActionInput,
@@ -16,7 +14,7 @@ import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';
 
-/** Core actions (dash, grapple, …), movement and legendary strikes; a system without them answers with `noActions` */
+/** Core actions (dash, grapple, …) and movement; a system without them answers with `noActions` */
 export interface RuleSystemActions {
     /** The rules' `actions` section is switched on */
     enabled(rules: Ruleset): boolean;
@@ -42,7 +40,6 @@ export interface RuleSystemActions {
     /** Standing up from prone is possible with the movement left */
     canStandUp(p: BattleParticipant, rules: Ruleset): boolean;
     run(input: RunCoreActionInput): RunCoreActionResult;
-    legendaryAttack(input: LegendaryAttackInput): LegendaryAttackResult;
     /** A move with whatever it provokes (dragging a grappled foe, `onMove` hooks) */
     move(input: MovementInput): MovementResult;
     /** Hooks run on every move with a path, base first, then modules; the first that stops the mover ends the chain. The base's own `move` must run them (only d20 does) */

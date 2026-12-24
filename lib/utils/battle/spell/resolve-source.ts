@@ -4,12 +4,7 @@ import {
     poolLeft,
     withinCountLimits,
 } from '@/lib/utils/abilities/engine/core/usage';
-import { lairOf } from '@/lib/utils/battle/actions/access';
-import {
-    legendaryAbilities,
-    legendaryBlocker,
-    legendaryCostOf,
-} from '@/lib/utils/battle/actions/legendary-options';
+import { lairOf, offTurnActionsOf } from '@/lib/utils/battle/actions/access';
 import { currentOf } from '@/lib/utils/battle/common/control';
 import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { grantMoveBlock } from '@/lib/utils/battle/spell/grant-move';
@@ -37,8 +32,10 @@ export function resolveSpellSource(
 ) {
     const lair = lairOf(ctx.meta.rules);
 
+    const offTurn = offTurnActionsOf(ctx.meta.rules);
+
     const legendaryAbility = data.legendaryKey
-        ? [...legendaryAbilities(caster), ...lair.abilities(caster)].find(
+        ? [...offTurn.abilities(caster), ...lair.abilities(caster)].find(
               (a) =>
                   a.key === data.legendaryKey &&
                   a.perform?.kind === 'spell' &&
@@ -55,11 +52,7 @@ export function resolveSpellSource(
 
         const blocker = legendaryAbility.limits?.lair
             ? lair.blocker(caster, ctx.scene.round, legendaryAbility.key)
-            : legendaryBlocker(
-                  caster,
-                  currentOf(ctx),
-                  legendaryCostOf(legendaryAbility)
-              );
+            : offTurn.blocker(caster, currentOf(ctx), legendaryAbility);
 
         if (blocker) throw ruleErrorOf('action_rejected', blocker);
 

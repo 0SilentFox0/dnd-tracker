@@ -2,7 +2,6 @@ import type { ServerAttackInput } from '@/lib/utils/battle/attack/server-attack'
 import type { NewBattleEvent } from '@/lib/utils/battle/store';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
-import type { ReachRules } from '@/lib/utils/rules/systems/types';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleAction } from '@/types/battle-actions';
 import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
@@ -51,29 +50,6 @@ export interface RunCoreActionResult {
     actions?: BattleAction[];
     sceneState?: SystemSlot;
     map?: BattleMapConfig;
-}
-
-export interface LegendaryAttackInput {
-    participants: BattleParticipant[];
-    actorId: string;
-    attackIndex: number;
-    strike: ServerStrike;
-    /** The system's reach hook, handed over so the system does not import core back */
-    reach?: ReachRules;
-    targetId: string;
-    map: BattleMapConfig | null;
-    rules: Ruleset;
-    round: number;
-    rng: () => number;
-    battleId: string;
-    sceneState?: SystemSlot;
-}
-
-export interface LegendaryAttackResult {
-    participants: BattleParticipant[];
-    action: BattleAction;
-    attackName: string;
-    sceneState?: SystemSlot;
 }
 
 export interface MovementInput {

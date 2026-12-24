@@ -155,6 +155,24 @@ describe('поле бою', () => {
         expect(screen.getByText('9 / 40')).toBeTruthy();
     });
 
+    it('the off-turn actions left stand in the row', () => {
+        const value = scene(true);
+
+        const enemies = value.roster.enemies.map((e) => ({
+            ...e,
+            battleData: {
+                ...e.battleData,
+                legendary: { actions: 3, actionsLeft: 2, resistLeft: 1 },
+            },
+        }));
+
+        render(<ParticipantList side="enemy" />, {
+            wrapper: wrap({ ...value, roster: { ...value.roster, enemies } }),
+        });
+
+        expect(screen.getByText('Леґ. дії 2/3 · Леґ. опір 1')).toBeTruthy();
+    });
+
     it('track: this round only (no next-round boundary), extra turn «+»', () => {
         render(<InitiativeTrack />, { wrapper: wrap(scene()) });
 
@@ -356,6 +374,7 @@ describe('поле бою', () => {
                         view={{
                             exact: true,
                             acText: '15',
+                            poolText: null,
                             hpLabel: { prefix: null } as HpLabel,
                             current: false,
                             marked: false,
@@ -409,6 +428,7 @@ describe('поле бою', () => {
                         view={{
                             exact: true,
                             acText: '15',
+                            poolText: null,
                             hpLabel: { prefix: null } as HpLabel,
                             current: false,
                             marked: false,

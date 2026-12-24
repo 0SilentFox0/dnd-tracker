@@ -16,7 +16,9 @@ import {
     useFxImpacts,
     useModeMarked,
 } from '@/lib/hooks/battle';
+import { useText } from '@/lib/i18n/use-text';
 import { cn } from '@/lib/utils';
+import { offTurnActionsOf } from '@/lib/utils/battle/actions/access';
 import { canSeeExactStats, NO_EFFECTS } from '@/lib/utils/battle/view';
 
 export const ParticipantList = memo(function ParticipantList({
@@ -43,11 +45,15 @@ export const ParticipantList = memo(function ParticipantList({
 
     const isMarked = useModeMarked();
 
+    const text = useText();
+
     const list = side === ParticipantSide.ALLY ? allies : enemies;
 
     const reserved = reserve.filter((p) => p.basicInfo.side === side);
 
-    const { initiativeOrder: order, battleLog, knowledge } = battle;
+    const { initiativeOrder: order, battleLog, knowledge, rules } = battle;
+
+    const offTurn = offTurnActionsOf(rules);
 
     const rows = useMemo(
         () =>
@@ -62,14 +68,21 @@ export const ParticipantList = memo(function ParticipantList({
                         exact,
                     }) ?? null;
 
-                return { participant: p, exact, acText };
+                const pool = offTurn.badge(p);
+
+                return {
+                    participant: p,
+                    exact,
+                    acText,
+                    poolText: pool && text(pool),
+                };
             }),
-        [list, viewer, order, battleLog, knowledge, defense]
+        [list, viewer, order, battleLog, knowledge, defense, offTurn, text]
     );
 
     return (
         <div className={cn('px-4', className)}>
-            {rows.map(({ participant, exact, acText }) => (
+            {rows.map(({ participant, exact, acText, poolText }) => (
                 <ParticipantRow
                     key={participant.basicInfo.id}
                     participant={participant}
@@ -79,6 +92,7 @@ export const ParticipantList = memo(function ParticipantList({
                     view={{
                         exact,
                         acText,
+                        poolText,
                         hpLabel,
                         current:
                             current?.basicInfo.id === participant.basicInfo.id,

@@ -187,7 +187,6 @@ describe('legendary attack', () => {
         momentum?: SceneMomentum
     ) =>
         legendaryAttack({
-            strike,
             participants: [
                 mk('boss', ParticipantSide.ENEMY, 0),
                 mk('hero', ParticipantSide.ALLY, 1),

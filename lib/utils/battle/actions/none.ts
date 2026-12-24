@@ -1,6 +1,5 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { textRef } from '@/lib/i18n/text-ref';
-import { legendaryAttack } from '@/lib/utils/battle/actions/legendary-attack';
 import { actionReason } from '@/lib/utils/battle/actions/reasons';
 import { BattleRuleError } from '@/lib/utils/battle/store/errors';
 import { REJECT } from '@/lib/utils/battle/store/reject';
@@ -18,7 +17,7 @@ const disabled = (): never => {
     );
 };
 
-/** A system without core actions: the section is off, nothing to list or run; the legendary strike is a plain attack and still works */
+/** A system without core actions: the section is off, nothing to list or run */
 export const noActions: RuleSystemActions = {
     enabled: () => false,
     catalog: {},
@@ -30,7 +29,6 @@ export const noActions: RuleSystemActions = {
     }),
     canStandUp: () => false,
     run: disabled,
-    legendaryAttack,
     move: disabled,
     releaseInvalidGrapples: (participants) => ({ participants, messages: [] }),
 };

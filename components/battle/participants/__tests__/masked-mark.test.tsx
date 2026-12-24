@@ -29,6 +29,7 @@ const renderRow = (marked: boolean) => {
                     view={{
                         exact: true,
                         acText: '12',
+                        poolText: null,
                         hpLabel: { prefix: null } as HpLabel,
                         current: false,
                         marked,
