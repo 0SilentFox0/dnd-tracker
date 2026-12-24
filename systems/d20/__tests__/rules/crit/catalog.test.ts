@@ -89,7 +89,7 @@ describe('catalog', () => {
 
     it('ядро дістає каталог через правила кампанії', () => {
         expect(
-            critCatalogOf(parseRules({}))?.effects('attack', 'fail')
+            critCatalogOf(parseRules({ system: { key: 'dnd5e' } }))?.effects('attack', 'fail')
         ).toBe(CRITICAL_FAIL_EFFECTS);
         expect(critCatalogOf(undefined)).toBeUndefined();
         expect(

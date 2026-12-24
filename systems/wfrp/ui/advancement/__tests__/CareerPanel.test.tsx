@@ -27,21 +27,6 @@ const tier = (name: string, over = {}) => ({
     ...over,
 });
 
-vi.mock('@/systems/wfrp/hooks/careers', () => ({
-    useCareers: () => ({
-        data: [
-            {
-                id: 'car',
-                name: 'Воїн',
-                icon: null,
-                class: 'W',
-                tiers: [tier('Новобранець'), tier('B'), tier('C'), tier('D')],
-            },
-            { id: 'same', name: 'Same', icon: null, class: 'W', tiers: [] },
-            { id: 'other', name: 'Other', icon: null, class: 'R', tiers: [] },
-        ],
-    }),
-}));
 vi.mock('@/lib/hooks/campaigns', () => ({
     useCampaignRules: () => ({
         data: {
@@ -55,6 +40,19 @@ vi.mock('@/lib/hooks/feats', () => ({
 }));
 vi.mock('@/systems/wfrp/hooks/careers', async (orig) => ({
     ...(await orig<object>()),
+    useCareers: () => ({
+        data: [
+            {
+                id: 'car',
+                name: 'Воїн',
+                icon: null,
+                class: 'W',
+                tiers: [tier('Новобранець'), tier('B'), tier('C'), tier('D')],
+            },
+            { id: 'same', name: 'Same', icon: null, class: 'W', tiers: [] },
+            { id: 'other', name: 'Other', icon: null, class: 'R', tiers: [] },
+        ],
+    }),
     useCareerOps: () => ({
         setCareer: mocks.setCareer,
         advanceCareer: mocks.advanceCareer,

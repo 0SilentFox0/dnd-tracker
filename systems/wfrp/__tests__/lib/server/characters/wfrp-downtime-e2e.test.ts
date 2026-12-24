@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
+import '@/lib/server/systems/registry';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 
 type Row = {

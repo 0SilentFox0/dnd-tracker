@@ -7,7 +7,6 @@ import { lockPlayerDrafts } from '@/lib/server/characters/draft-lock';
 import { SECTION_DEFAULTS } from '@/lib/utils/rules/defaults';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { planDraft } from '@/systems/wfrp/rules/creation';
-import { parseProfile as realProfile } from '@/systems/wfrp/rules/species/schema';
 import { parseProfile } from '@/systems/wfrp/rules/species/schema';
 import { createWfrpDraft } from '@/systems/wfrp/server/draft/create-wfrp-draft';
 
@@ -230,6 +229,10 @@ describe('starting kit', () => {
         const { planDraft: real } = await vi.importActual<
             typeof import('@/systems/wfrp/rules/creation')
         >('@/systems/wfrp/rules/creation');
+
+        const { parseProfile: realProfile } = await vi.importActual<
+            typeof import('@/systems/wfrp/rules/species/schema')
+        >('@/systems/wfrp/rules/species/schema');
 
         vi.mocked(planDraft).mockImplementation(real);
         vi.mocked(parseProfile).mockReturnValue(

@@ -88,7 +88,7 @@ describe('damage goes through combat.damage only', () => {
         expect(
             D6POOL_SYSTEM.combat.damage({ rules: DEFAULT_RULES, crit: true })
                 .doubleDice
-        ).toBe(false);
+        ).toBeFalsy();
     });
 
     it("a hit takes its damage from the hook's mitigation", () => {

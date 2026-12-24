@@ -26,24 +26,20 @@ const walk = (dir: string): string[] =>
         );
 
 describe('TEMPLATE_REGISTRY', () => {
-    it('has one entry per pack folder', () => {
+    it('has one entry per pack folder, internal packs aside', () => {
+        const root = path.join(process.cwd(), 'data/templates');
+
+        const manifestOf = (key: string) =>
+            path.join(root, key, 'manifest.json');
+
         const folders = fs
-            .readdirSync(path.join(process.cwd(), 'data/templates'), {
-                withFileTypes: true,
-            })
+            .readdirSync(root)
+            .filter((key) => fs.existsSync(manifestOf(key)))
             .filter(
-                (e) =>
-                    e.isDirectory() &&
-                    fs.existsSync(
-                        path.join(
-                            process.cwd(),
-                            'data/templates',
-                            e.name,
-                            'manifest.json'
-                        )
-                    )
-            )
-            .map((e) => e.name);
+                (key) =>
+                    !JSON.parse(fs.readFileSync(manifestOf(key), 'utf8'))
+                        .internal
+            );
 
         expect(Object.keys(TEMPLATE_REGISTRY).sort()).toEqual(folders.sort());
     });

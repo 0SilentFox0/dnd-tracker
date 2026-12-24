@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
+import '@/lib/server/systems/registry';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 
 type Row = {
@@ -268,7 +269,7 @@ const maxTotal = (id: string) =>
     })?.total;
 
 const stats = (id: string) => ({
-    speed: sys().combat.baseStats?.(stored(id)).speed,
+    speed: sys().combat.baseStats?.(stored(id), undefined, WFRP_RULES).speed,
     fields: sys().combat.participantFields?.(stored(id)),
 });
 

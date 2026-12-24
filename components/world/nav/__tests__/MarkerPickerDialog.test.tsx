@@ -21,7 +21,7 @@ vi.mock('@/components/ui/responsive-dialog', () => ({
     ),
 }));
 vi.mock('@/components/world/WorldMapLink', () => ({
-    WorldMapLink: () => <a href="/w">Карта світу</a>,
+    WorldMapLink: () => <a href="#world">Карта світу</a>,
 }));
 vi.mock('@/lib/hooks/common', async (orig) => ({
     ...(await orig<object>()),

@@ -64,8 +64,10 @@ describe('system ui registry', () => {
             hommForms?.fields?.length,
             hommSheet?.combatRows?.length,
             dndForms,
-            dndSheet,
+            dndSheet?.combatRows,
         ]).toEqual([1, 1, undefined, undefined]);
+        expect(hommSheet?.stateRows).toEqual(dndSheet?.stateRows);
+        expect(dndSheet?.stateRows).toHaveLength(1);
         expect(hommSections).toMatchObject(dndSections ?? {});
         expect(Object.keys(hommSections ?? {})).toEqual(
             expect.arrayContaining(['morale', 'heroScaling'])

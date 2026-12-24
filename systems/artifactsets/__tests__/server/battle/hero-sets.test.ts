@@ -424,11 +424,11 @@ describe('Регалії Сар-Іссуса', () => {
 
         let ps = [zehir(pieces['crown-of-sar-issus']), hurt, foe('e')];
 
-        ps = runAbilities(ps, cast('Світло'), ctx).participants;
+        ps = runAbilities(ps, cast('light'), ctx).participants;
         expect(ps[1].combatStats.currentHp).toBe(55);
 
-        ps = runAbilities(ps, cast('Світло'), ctx).participants;
-        ps = runAbilities(ps, cast('Світло'), ctx).participants;
+        ps = runAbilities(ps, cast('light'), ctx).participants;
+        ps = runAbilities(ps, cast('light'), ctx).participants;
         expect(ps[1].combatStats.currentHp).toBe(60);
     });
 
@@ -437,17 +437,17 @@ describe('Регалії Сар-Іссуса', () => {
 
         const base = moraleIn(ps[1]);
 
-        ps = runAbilities(ps, cast('Темрява'), ctx).participants;
+        ps = runAbilities(ps, cast('darkness'), ctx).participants;
         expect(moraleIn(ps[1])).toBe(base - 1);
 
-        ps = runAbilities(ps, cast('Темрява'), ctx).participants;
+        ps = runAbilities(ps, cast('darkness'), ctx).participants;
         expect(moraleIn(ps[1])).toBe(base - 1);
     });
 
     it('посох: Хаос підпалює ворогів', () => {
         const r = runAbilities(
             [zehir(pieces['staff-of-sar-issus']), foe('e')],
-            cast('Хаос'),
+            cast('chaos'),
             ctx
         );
 
@@ -467,7 +467,7 @@ describe('Регалії Сар-Іссуса', () => {
             },
         };
 
-        const r = runAbilities([caster, foe('e')], cast('Природа'), ctx);
+        const r = runAbilities([caster, foe('e')], cast('nature'), ctx);
 
         expect(r.participants[0].spellcasting.spellSlots['1'].current).toBe(1);
     });

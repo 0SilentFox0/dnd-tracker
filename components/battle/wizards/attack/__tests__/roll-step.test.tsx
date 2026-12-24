@@ -21,6 +21,7 @@ import { RollStep } from '../RollStep';
 import type { AttackWizardModel } from '../shared';
 
 import '@/components/systems/registry';
+import '@/lib/test/install-systems';
 import { systemUiOf } from '@/components/systems';
 import { render } from '@/lib/i18n/test/render-uk';
 import type { BattleParticipant } from '@/types/battle';

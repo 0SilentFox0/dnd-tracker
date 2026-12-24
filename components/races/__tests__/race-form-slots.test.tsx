@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { RaceFormFields } from '@/components/races/RaceFormFields';
 import type { SystemHeroUi } from '@/components/systems/types';
 import { mockMatchMedia } from '@/components/ui/__tests__/match-media';
+import { ConfirmProvider } from '@/components/ui/confirm-dialog';
 import type { RaceFormData } from '@/types/races';
 
 const h = vi.hoisted(() => ({
@@ -35,12 +36,14 @@ const renderForm = (compact = false) => {
     const onValidity = vi.fn();
 
     render(
-        <RaceFormFields
-            campaignId="c1"
-            form={{ data, set: vi.fn() }}
-            compact={compact}
-            onAbilitiesValidityChange={onValidity}
-        />
+        <ConfirmProvider>
+            <RaceFormFields
+                campaignId="c1"
+                form={{ data, set: vi.fn() }}
+                compact={compact}
+                onAbilitiesValidityChange={onValidity}
+            />
+        </ConfirmProvider>
     );
 
     return onValidity;
