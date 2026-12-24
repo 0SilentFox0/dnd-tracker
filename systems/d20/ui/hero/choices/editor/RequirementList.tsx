@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/hooks/systems-kit';
 import { cn } from '@/lib/utils';
 import type { Requirement } from '@/lib/utils/characters/choices';
 

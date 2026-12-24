@@ -4,7 +4,11 @@ export {
     useAbilityText,
     useAbilityValidity,
 } from '@/lib/hooks/abilities';
-export { artifactKeys, useArtifactsList } from '@/lib/hooks/artifacts';
+export {
+    artifactKeys,
+    useArtifactRefs,
+    useArtifactsList,
+} from '@/lib/hooks/artifacts';
 export {
     isSystemActionPending,
     type TurnGateControls,
@@ -27,13 +31,23 @@ export {
 } from '@/lib/hooks/campaigns';
 export {
     characterKeys,
+    type CharacterQuizView,
     characterWriteKeys,
+    choiceIssuesOf,
+    draftPortraitsQuery,
+    levelUpInvalidateKeys,
+    type RollStep,
+    type SendHero,
     useAbilityMethod,
     useAlignmentLabel,
+    useArchetypeOptions,
     useCharacter,
     useCharacterQuiz,
     useCharacters,
     useCharacterSheet,
+    useDmQuiz,
+    useDraftPortraits,
+    useFirstOption,
     useRollReveal,
     useStash,
     useUpdateCharacter,
@@ -42,7 +56,6 @@ export { useHasSourceNotes } from '@/lib/hooks/compendium-import';
 export { useFeats } from '@/lib/hooks/feats';
 export { raceProfileKeys, useRaces } from '@/lib/hooks/races';
 export {
-    useSpellFacts,
     useSpellGroupActions,
     useSpellGroups,
     useSpellRefs,

@@ -5,7 +5,7 @@ import { BoundedNumberInput } from '@/components/ui/bounded-number-input';
 import { Disclosure } from '@/components/ui/disclosure';
 import { Label } from '@/components/ui/label';
 import { SwitchField } from '@/components/ui/switch-field';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/hooks/systems-kit';
 import type { AttributeEntry } from '@/lib/utils/spells/model/schema';
 import { AttributeSelect } from '@/systems/wfrpmagic/ui/spells/AttributeSelect';
 import { TEST_OPTIONS } from '@/systems/wfrpmagic/ui/spells/ResistTestFields';

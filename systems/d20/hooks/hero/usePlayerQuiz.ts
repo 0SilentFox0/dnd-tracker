@@ -15,9 +15,9 @@ import {
     useArchetypeOptions,
     useCharacterQuiz,
     useFirstOption,
-} from '@/lib/hooks/characters';
-import { useRaces } from '@/lib/hooks/races';
-import { useRuleSystem } from '@/lib/hooks/systems';
+    useRaces,
+    useRuleSystem,
+} from '@/lib/hooks/systems-kit';
 import { boardDone } from '@/systems/d20/rules/quiz/board';
 import { buildPlayerPreview } from '@/systems/d20/rules/quiz/player-preview';
 import {

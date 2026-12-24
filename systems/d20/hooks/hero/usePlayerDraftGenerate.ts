@@ -17,8 +17,8 @@ import {
 } from './draft-form-helpers';
 import { useDraftPortraitRoll } from './useDraftPortraitRoll';
 
-import type { RollStep } from '@/lib/hooks/characters';
-import type { Locale } from '@/lib/i18n/config';
+import type { RollStep } from '@/lib/hooks/systems-kit';
+import type { Locale } from '@/lib/utils/battle/kit';
 import {
     ARCHETYPE_PRIMARY,
     assignByPriority,

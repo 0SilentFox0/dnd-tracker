@@ -10,7 +10,7 @@ import { SelectField } from '@/components/ui/select-field';
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
 import { CHOICE_LIMITS } from '@/lib/constants/choices';
 import { MAX_SPELL_LEVEL } from '@/lib/constants/spells';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/hooks/systems-kit';
 import type { SpellGrantPolicy } from '@/types/choices';
 
 export function SpellGrantEditor({

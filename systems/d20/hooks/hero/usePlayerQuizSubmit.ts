@@ -6,8 +6,8 @@ import { useTranslations } from 'next-intl';
 import type { ChoiceRefsView } from './useChoiceRefs';
 import type { usePlayerDraftForm } from './usePlayerDraftForm';
 
-import type { CharacterQuizView } from '@/lib/hooks/characters';
 import { useEscape } from '@/lib/hooks/common';
+import type { CharacterQuizView } from '@/lib/hooks/systems-kit';
 import { type BoardItem, issueStep } from '@/systems/d20/rules/quiz/board';
 import type { PlayerQuizValues } from '@/systems/d20/rules/quiz/player-quiz';
 

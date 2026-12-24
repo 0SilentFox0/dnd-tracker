@@ -4,8 +4,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { scoresOf } from './draft-form-helpers';
 
-import { createDraft, updateDraft } from '@/lib/api/characters';
-import { characterKeys, choiceIssuesOf } from '@/lib/hooks/characters';
+import { createDraft, updateDraft } from '@/lib/api/systems-kit';
+import { characterKeys, choiceIssuesOf } from '@/lib/hooks/systems-kit';
 import {
     type ChoiceRefs,
     draftChoicesState,

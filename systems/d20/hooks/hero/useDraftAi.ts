@@ -8,9 +8,9 @@ import {
     generateBackstory,
     generateDraftAvatar,
     getBackstoryAvailability,
-} from '@/lib/api/characters';
-import { characterKeys, type RollStep } from '@/lib/hooks/characters';
+} from '@/lib/api/systems-kit';
 import { useOptionalNotify } from '@/lib/hooks/common';
+import { characterKeys, type RollStep } from '@/lib/hooks/systems-kit';
 import type { DraftInput } from '@/types/characters';
 
 interface Options {

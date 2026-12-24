@@ -8,7 +8,7 @@ import {
     draftPortraitsQuery,
     type RollStep,
     useDraftPortraits,
-} from '@/lib/hooks/characters';
+} from '@/lib/hooks/systems-kit';
 import { createRng, pick } from '@/lib/utils/characters/generate';
 import type { DraftInput } from '@/types/characters';
 

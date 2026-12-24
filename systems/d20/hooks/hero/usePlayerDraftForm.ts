@@ -6,9 +6,12 @@ import { useDraftAi } from './useDraftAi';
 import { usePlayerDraftGenerate } from './usePlayerDraftGenerate';
 import { usePlayerDraftSubmit } from './usePlayerDraftSubmit';
 
-import { useAbilityMethod, useRollReveal } from '@/lib/hooks/characters';
-import { useRaces } from '@/lib/hooks/races';
-import type { Locale } from '@/lib/i18n/config';
+import {
+    useAbilityMethod,
+    useRaces,
+    useRollReveal,
+} from '@/lib/hooks/systems-kit';
+import type { Locale } from '@/lib/utils/battle/kit';
 import {
     draftChoicesState,
     stateDraftChoices,

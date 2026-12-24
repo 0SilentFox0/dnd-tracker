@@ -1,8 +1,8 @@
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
 import { ALIGNMENTS } from '@/lib/constants/alignment';
 import { HERO_KINDS } from '@/lib/constants/hero-kinds';
-import type { RollStep } from '@/lib/hooks/characters';
-import type { Locale } from '@/lib/i18n/config';
+import type { RollStep } from '@/lib/hooks/systems-kit';
+import type { Locale } from '@/lib/utils/battle/kit';
 import {
     type AbilityScores,
     ARCHETYPE_PRIMARY,
