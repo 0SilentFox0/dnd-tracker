@@ -1,5 +1,5 @@
 import { WORLD_TEXTURES } from '@/lib/constants/terrain/world-channels';
-import type { Program } from '@/lib/utils/canvas/terrain/gl';
+import type { Program } from '@/lib/utils/canvas/gl';
 import type { TerrainFrame } from '@/lib/utils/canvas/terrain/renderer-types';
 import type { StampLayer } from '@/lib/utils/canvas/terrain/stamp-layer';
 import { type AutoScatter, createAutoScatter } from '@/lib/utils/canvas/terrain/world/auto-scatter';

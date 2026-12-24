@@ -1,4 +1,4 @@
-import { bindUnit, createProgram, type Program } from '@/lib/utils/canvas/terrain/gl';
+import { bindUnit, createProgram, type Program } from '@/lib/utils/canvas/gl';
 import { GLSL_LIFT_VERTEX } from '@/lib/utils/canvas/terrain/world/lift-glsl';
 import { catmullRom } from '@/lib/utils/terrain/paths/spline';
 import type { TerrainPath } from '@/types/terrain';

@@ -1,4 +1,4 @@
-import { createTexture } from '@/lib/utils/canvas/terrain/gl';
+import { createTexture } from '@/lib/utils/canvas/gl';
 
 function createTarget(gl: WebGL2RenderingContext, w: number, h: number) {
     const tex = createTexture(gl);

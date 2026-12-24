@@ -4,6 +4,12 @@ import { type RefObject, useEffect, useState } from 'react';
 
 type CanvasSource = HTMLCanvasElement | null | RefObject<HTMLCanvasElement | null>;
 
+interface ContextState {
+    /** The canvas that waits for its context: a new one starts with a live context of its own. */
+    lost: CanvasSource;
+    generation: number;
+}
+
 const elementOf = (source: CanvasSource) => (source && 'current' in source ? source.current : source);
 
 /**
@@ -11,7 +17,7 @@ const elementOf = (source: CanvasSource) => (source && 'current' in source ? sou
  * objects depends on both values and creates nothing while `lost`; keep the canvas mounted, or `restored` never comes.
  */
 export function useWebglContext(source: CanvasSource) {
-    const [context, setContext] = useState({ lost: false, generation: 0 });
+    const [{ lost, generation }, setContext] = useState<ContextState>({ lost: null, generation: 0 });
 
     useEffect(() => {
         const canvas = elementOf(source);
@@ -20,10 +26,10 @@ export function useWebglContext(source: CanvasSource) {
 
         const onLost = (e: Event) => {
             e.preventDefault();
-            setContext(({ generation }) => ({ lost: true, generation }));
+            setContext(({ generation }) => ({ lost: source, generation }));
         };
 
-        const onRestored = () => setContext(({ generation }) => ({ lost: false, generation: generation + 1 }));
+        const onRestored = () => setContext(({ generation }) => ({ lost: null, generation: generation + 1 }));
 
         canvas.addEventListener('webglcontextlost', onLost);
         canvas.addEventListener('webglcontextrestored', onRestored);
@@ -34,5 +40,5 @@ export function useWebglContext(source: CanvasSource) {
         };
     }, [source]);
 
-    return context;
+    return { lost: lost !== null && lost === source, generation };
 }

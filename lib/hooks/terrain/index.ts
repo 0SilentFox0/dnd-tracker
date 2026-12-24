@@ -24,7 +24,6 @@ export { useTerrainEditor } from './useTerrainEditor';
 export { useTerrainHotkeys } from './useTerrainHotkeys';
 export type { TerrainViewport } from './useTerrainViewport';
 export { type TerrainToolMount, type TerrainWorkbench, useTerrainWorkbench } from './useTerrainWorkbench';
-export { useWebglContext } from './useWebglContext';
 export { useWorldAnimMask, type WorldAnimMask } from './useWorldAnimMask';
 export { type PathKind, type RoadStyle, useWorldPaths } from './useWorldPaths';
 export { useWorldSwatches } from './useWorldSwatches';

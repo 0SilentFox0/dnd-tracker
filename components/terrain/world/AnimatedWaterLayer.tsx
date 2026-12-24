@@ -7,8 +7,8 @@ import {
     createAnimatedFloorRenderer,
 } from '@/components/battle/map/art/animated-floor-renderer';
 import { getMaterial } from '@/lib/constants/terrain';
-import { useReducedMotion } from '@/lib/hooks/common';
-import { useAnimMask, useWebglContext } from '@/lib/hooks/terrain';
+import { useReducedMotion, useWebglContext } from '@/lib/hooks/common';
+import { useAnimMask } from '@/lib/hooks/terrain';
 import { subscribe } from '@/lib/utils/canvas/ticker';
 
 const STATIC_T = 6;

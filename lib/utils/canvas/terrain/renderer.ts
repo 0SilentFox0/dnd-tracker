@@ -1,5 +1,5 @@
 import { atlasToneOf, BAKE_TIME, stampLookOf, WORLD_REF_EDGE, worldScaleOf } from '@/lib/constants/terrain/world-channels';
-import { createFullscreenTriangle, createProgram, getGl2, type Program } from '@/lib/utils/canvas/terrain/gl';
+import { createFullscreenTriangle, createProgram, getGl2, type Program } from '@/lib/utils/canvas/gl';
 import { createMaskTextures } from '@/lib/utils/canvas/terrain/mask-upload';
 import { createMaterialPass } from '@/lib/utils/canvas/terrain/material-pass';
 import { createPathLayer, PATH_FS, PATH_VS } from '@/lib/utils/canvas/terrain/path-strokes';

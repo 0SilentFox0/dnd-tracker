@@ -10,12 +10,14 @@ const mocks = vi.hoisted(() => ({
     subscribe: vi.fn(() => () => {}),
 }));
 
-vi.mock('@/lib/hooks/terrain', async () => ({
+vi.mock('@/lib/hooks/terrain', () => ({
     useWorldAnimMask: mocks.mask,
     useAnimMask: () => null,
-    ...(await vi.importActual('@/lib/hooks/terrain/useWebglContext')),
 }));
-vi.mock('@/lib/hooks/common', () => ({ useReducedMotion: mocks.reduced }));
+vi.mock('@/lib/hooks/common', async () => ({
+    useReducedMotion: mocks.reduced,
+    ...(await vi.importActual('@/lib/hooks/common/useWebglContext')),
+}));
 vi.mock('@/lib/utils/canvas/ticker', () => ({ subscribe: mocks.subscribe }));
 vi.mock('@/lib/utils/canvas/terrain/world/anim-renderer', () => ({ createWorldAnimRenderer: mocks.create }));
 vi.mock('@/lib/utils/canvas/terrain/settlement/anim-renderer', () => ({ createSettlementAnimRenderer: mocks.createSettlement }));

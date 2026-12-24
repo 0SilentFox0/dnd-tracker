@@ -8,7 +8,7 @@ import type { TerrainScene } from '@/types/terrain';
 
 const run = vi.fn();
 
-vi.mock('@/lib/utils/canvas/terrain/gl', () => ({
+vi.mock('@/lib/utils/canvas/gl', () => ({
     createProgram: () => ({ program: {}, uniform: () => null }),
     createTexture: () => ({}),
     bindUnit: () => undefined,

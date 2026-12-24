@@ -1,4 +1,4 @@
-import { createTexture } from '@/lib/utils/canvas/terrain/gl';
+import { createTexture } from '@/lib/utils/canvas/gl';
 import { type DirtyRect, unionRects } from '@/lib/utils/terrain/mask/brush';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 

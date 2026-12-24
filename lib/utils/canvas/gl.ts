@@ -1,10 +1,11 @@
-export function getGl2(canvas: HTMLCanvasElement): WebGL2RenderingContext | null {
+export function getGl2(canvas: HTMLCanvasElement, attributes?: WebGLContextAttributes): WebGL2RenderingContext | null {
     try {
         return canvas.getContext('webgl2', {
             alpha: true,
             premultipliedAlpha: true,
             antialias: false,
             preserveDrawingBuffer: false,
+            ...attributes,
         });
     } catch {
         return null;
@@ -14,7 +15,7 @@ export function getGl2(canvas: HTMLCanvasElement): WebGL2RenderingContext | null
 function compile(gl: WebGL2RenderingContext, type: number, src: string): WebGLShader {
     const shader = gl.createShader(type);
 
-    if (!shader) throw new Error('terrain: createShader failed');
+    if (!shader) throw new Error('webgl: createShader failed');
 
     gl.shaderSource(shader, src);
     gl.compileShader(shader);
@@ -24,7 +25,7 @@ function compile(gl: WebGL2RenderingContext, type: number, src: string): WebGLSh
 
         gl.deleteShader(shader);
 
-        throw new Error(`terrain: shader compile failed: ${log}`);
+        throw new Error(`webgl: shader compile failed: ${log}`);
     }
 
     return shader;
@@ -38,7 +39,7 @@ export interface Program {
 export function createProgram(gl: WebGL2RenderingContext, vs: string, fs: string): Program {
     const program = gl.createProgram();
 
-    if (!program) throw new Error('terrain: createProgram failed');
+    if (!program) throw new Error('webgl: createProgram failed');
 
     const v = compile(gl, gl.VERTEX_SHADER, vs);
 
@@ -51,7 +52,7 @@ export function createProgram(gl: WebGL2RenderingContext, vs: string, fs: string
     gl.deleteShader(f);
 
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-        throw new Error(`terrain: program link failed: ${gl.getProgramInfoLog(program)}`);
+        throw new Error(`webgl: program link failed: ${gl.getProgramInfoLog(program)}`);
     }
 
     const cache = new Map<string, WebGLUniformLocation | null>();
@@ -100,7 +101,7 @@ export interface TextureOptions {
 export function createTexture(gl: WebGL2RenderingContext, opts: TextureOptions = {}): WebGLTexture {
     const tex = gl.createTexture();
 
-    if (!tex) throw new Error('terrain: createTexture failed');
+    if (!tex) throw new Error('webgl: createTexture failed');
 
     const wrap = opts.repeat ? gl.REPEAT : gl.CLAMP_TO_EDGE;
 

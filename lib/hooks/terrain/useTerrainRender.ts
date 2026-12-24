@@ -4,9 +4,8 @@ import { type RefObject, useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl';
 
 import { useDrawFrames } from './useDrawFrames';
-import { useWebglContext } from './useWebglContext';
 
-import { useReducedMotion } from '@/lib/hooks/common';
+import { useReducedMotion, useWebglContext } from '@/lib/hooks/common';
 import { createTerrainAssetCache, loadTerrainAssets } from '@/lib/utils/canvas/terrain/assets';
 import { createTerrainRenderer, type TerrainRenderer } from '@/lib/utils/canvas/terrain/renderer';
 import type { DirtyRect } from '@/lib/utils/terrain/mask/brush';

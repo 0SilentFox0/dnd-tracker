@@ -12,10 +12,12 @@ const mocks = vi.hoisted(() => ({
 vi.mock('@/components/battle/map/art/animated-floor-renderer', () => ({
     createAnimatedFloorRenderer: mocks.create,
 }));
-vi.mock('@/lib/hooks/common', () => ({ useReducedMotion: mocks.reduced }));
-vi.mock('@/lib/hooks/terrain', async () => ({
+vi.mock('@/lib/hooks/common', async () => ({
+    useReducedMotion: mocks.reduced,
+    ...(await vi.importActual('@/lib/hooks/common/useWebglContext')),
+}));
+vi.mock('@/lib/hooks/terrain', () => ({
     useAnimMask: mocks.images,
-    ...(await vi.importActual('@/lib/hooks/terrain/useWebglContext')),
 }));
 vi.mock('@/lib/utils/canvas/ticker', () => ({ subscribe: mocks.subscribe }));
 

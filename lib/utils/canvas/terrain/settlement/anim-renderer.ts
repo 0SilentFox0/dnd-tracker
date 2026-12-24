@@ -1,4 +1,4 @@
-import { createProgram, createTexture, getGl2, uploadImage } from '@/lib/utils/canvas/terrain/gl';
+import { createProgram, createTexture, getGl2, uploadImage } from '@/lib/utils/canvas/gl';
 import { SETTLEMENT_ANIM_FS, SETTLEMENT_WATER_VS } from '@/lib/utils/canvas/terrain/settlement/water-shader';
 import { gaussBlur } from '@/lib/utils/terrain/world/blur';
 import type { TerrainStyle } from '@/types/terrain';

@@ -12,7 +12,10 @@ const renderer = vi.hoisted(() => ({
 }));
 
 vi.mock('../animated-floor-renderer', () => ({ createAnimatedFloorRenderer: () => renderer }));
-vi.mock('@/lib/hooks/common', () => ({ useCoarsePointer: () => false }));
+vi.mock('@/lib/hooks/common', () => ({
+    useCoarsePointer: () => false,
+    useWebglContext: () => ({ lost: false, generation: 0 }),
+}));
 
 afterEach(() => {
     cleanup();

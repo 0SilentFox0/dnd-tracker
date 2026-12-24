@@ -1,5 +1,5 @@
 import type { AtlasTone } from '@/lib/constants/terrain/atlas';
-import { bindUnit, createTexture, type Program } from '@/lib/utils/canvas/terrain/gl';
+import { bindUnit, createTexture, type Program } from '@/lib/utils/canvas/gl';
 import { createToneSet, type ToneSet } from '@/lib/utils/canvas/terrain/tone-program';
 import type { BlurTargets } from '@/lib/utils/canvas/terrain/world/blur-pass';
 import { HEIGHT_FS, RELIEF_VS, SHADE_FS } from '@/lib/utils/canvas/terrain/world/relief-glsl';

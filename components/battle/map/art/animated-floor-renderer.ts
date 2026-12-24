@@ -1,4 +1,7 @@
-import { FLOOR_FS, FLOOR_VS } from './animated-floor-shader';
+import { FLOOR_FS } from './animated-floor-shader';
+
+import { bindUnit, createTexture, uploadImage } from '@/lib/utils/canvas/gl';
+import { openGlScreen } from '@/lib/utils/canvas/gl-screen';
 
 export interface FloorLayer {
     mask: TexImageSource;
@@ -15,167 +18,86 @@ export interface AnimatedFloorRenderer {
     dispose(): void;
 }
 
-const UNIFORMS = ['uMask', 'uTex', 'uEmit', 'uGrid', 'uT', 'uSpeed', 'uPulse', 'uGlow'] as const;
+interface UploadedLayer {
+    mask: WebGLTexture;
+    texture: WebGLTexture;
+    emission: WebGLTexture | null;
+    speed: number;
+    pulse: number;
+}
 
 export function createAnimatedFloorRenderer(
     canvas: HTMLCanvasElement
 ): AnimatedFloorRenderer | null {
-    const gl = canvas.getContext('webgl2', {
-        premultipliedAlpha: true,
-        alpha: true,
-        antialias: false,
+    const screen = openGlScreen(canvas, {
+        fs: FLOOR_FS,
+        uniforms: ['uGrid', 'uT', 'uSpeed', 'uPulse', 'uGlow'],
+        samplers: ['uMask', 'uTex', 'uEmit'],
     });
 
-    if (!gl) return null;
+    if (!screen) return null;
 
-    const compile = (type: number, source: string) => {
-        const shader = gl.createShader(type);
+    const { gl, u } = screen;
 
-        if (!shader) return null;
-
-        gl.shaderSource(shader, source);
-        gl.compileShader(shader);
-
-        return gl.getShaderParameter(shader, gl.COMPILE_STATUS) ? shader : null;
-    };
-
-    const vs = compile(gl.VERTEX_SHADER, FLOOR_VS);
-
-    const fs = compile(gl.FRAGMENT_SHADER, FLOOR_FS);
-
-    const program = gl.createProgram();
-
-    const abort = () => {
-        if (vs) gl.deleteShader(vs);
-
-        if (fs) gl.deleteShader(fs);
-
-        if (program) gl.deleteProgram(program);
-
-        gl.getExtension('WEBGL_lose_context')?.loseContext();
-
-        return null;
-    };
-
-    if (!vs || !fs || !program) return abort();
-
-    gl.attachShader(program, vs);
-    gl.attachShader(program, fs);
-    gl.linkProgram(program);
-
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return abort();
-
-    gl.useProgram(program);
-
-    const buffer = gl.createBuffer();
-
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-    gl.bufferData(
-        gl.ARRAY_BUFFER,
-        new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]),
-        gl.STATIC_DRAW
-    );
-
-    const loc = gl.getAttribLocation(program, 'a');
-
-    gl.enableVertexAttribArray(loc);
-    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
-    const u = Object.fromEntries(
-        UNIFORMS.map((n) => [n, gl.getUniformLocation(program, n)])
-    ) as Record<(typeof UNIFORMS)[number], WebGLUniformLocation | null>;
-
-    gl.uniform1i(u.uMask, 0);
-    gl.uniform1i(u.uTex, 1);
-    gl.uniform1i(u.uEmit, 2);
-
-    let uploaded: { textures: WebGLTexture[]; layer: FloorLayer }[] = [];
+    let uploaded: UploadedLayer[] = [];
 
     const release = () => {
-        for (const { textures } of uploaded)
-            for (const t of new Set(textures)) gl.deleteTexture(t);
+        for (const { mask, texture, emission } of uploaded) {
+            gl.deleteTexture(mask);
+            gl.deleteTexture(texture);
+            gl.deleteTexture(emission);
+        }
 
         uploaded = [];
     };
 
     const upload = (source: TexImageSource, repeat: boolean) => {
-        const tex = gl.createTexture();
+        const texture = createTexture(gl, { repeat });
 
-        gl.bindTexture(gl.TEXTURE_2D, tex);
+        uploadImage(gl, texture, source);
 
-        const wrap = repeat ? gl.REPEAT : gl.CLAMP_TO_EDGE;
-
-        for (const [k, v] of [
-            [gl.TEXTURE_MIN_FILTER, gl.LINEAR],
-            [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
-            [gl.TEXTURE_WRAP_S, wrap],
-            [gl.TEXTURE_WRAP_T, wrap],
-        ])
-            gl.texParameteri(gl.TEXTURE_2D, k, v);
-
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
-
-        return tex;
+        return texture;
     };
 
     return {
         setLayers(layers) {
             release();
 
-            uploaded = layers.map((layer) => {
-                const textures: WebGLTexture[] = [];
+            if (gl.isContextLost()) return;
 
-                [
-                    [layer.mask, false],
-                    [layer.texture, true],
-                    [layer.emission, true],
-                ].forEach(([source, repeat], i) => {
-                    gl.activeTexture(gl.TEXTURE0 + i);
-                    textures.push(
-                        source
-                            ? upload(source as TexImageSource, repeat as boolean)
-                            : textures[1]
-                    );
-                });
-
-                return { textures, layer };
-            });
+            uploaded = layers.map(({ mask, texture, emission, speed, pulse }) => ({
+                mask: upload(mask, false),
+                texture: upload(texture, true),
+                emission: emission ? upload(emission, true) : null,
+                speed,
+                pulse,
+            }));
         },
 
         frame(tSec, grid) {
-            gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
-            gl.clearColor(0, 0, 0, 0);
-            gl.clear(gl.COLOR_BUFFER_BIT);
+            screen.clear();
             gl.uniform2f(u.uGrid, grid[0], grid[1]);
             gl.uniform1f(u.uT, tSec);
 
-            for (const { textures, layer } of uploaded) {
-                textures.forEach((t, i) => {
-                    gl.activeTexture(gl.TEXTURE0 + i);
-                    gl.bindTexture(gl.TEXTURE_2D, t);
-                });
-                gl.uniform1f(u.uSpeed, layer.speed);
-                gl.uniform1f(u.uPulse, layer.pulse);
-                gl.uniform1f(u.uGlow, layer.emission ? 1 : 0);
-                gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+            for (const { mask, texture, emission, speed, pulse } of uploaded) {
+                bindUnit(gl, 0, mask);
+                bindUnit(gl, 1, texture);
+                bindUnit(gl, 2, emission ?? texture);
+                gl.uniform1f(u.uSpeed, speed);
+                gl.uniform1f(u.uPulse, pulse);
+                gl.uniform1f(u.uGlow, emission ? 1 : 0);
+                screen.draw();
             }
         },
 
-        resize(w, h) {
-            if (canvas.width !== w) canvas.width = w;
-
-            if (canvas.height !== h) canvas.height = h;
-        },
+        resize: screen.resize,
 
         dispose() {
             release();
-            gl.deleteBuffer(buffer);
-            gl.deleteProgram(program);
-            gl.deleteShader(vs);
-            gl.deleteShader(fs);
-            gl.getExtension('WEBGL_lose_context')?.loseContext();
+            screen.dispose();
         },
     };
 }

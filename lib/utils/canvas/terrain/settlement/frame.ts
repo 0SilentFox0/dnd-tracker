@@ -1,4 +1,4 @@
-import type { Program } from '@/lib/utils/canvas/terrain/gl';
+import type { Program } from '@/lib/utils/canvas/gl';
 import type { Settlement } from '@/types/terrain';
 
 export interface SettlementView {

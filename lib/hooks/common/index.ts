@@ -122,3 +122,4 @@ export {
     useViewport,
     type ViewportOptions,
 } from './useViewport';
+export { useWebglContext } from './useWebglContext';

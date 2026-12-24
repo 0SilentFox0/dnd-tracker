@@ -62,4 +62,21 @@ describe('useWebglContext', () => {
         lose(second);
         expect(result.current.lost).toBe(true);
     });
+
+    it('does not hold a new canvas by the loss of the previous one', () => {
+        const first = document.createElement('canvas');
+
+        const { result, rerender } = renderHook(({ canvas }) => useWebglContext(canvas), {
+            initialProps: { canvas: first as HTMLCanvasElement | null },
+        });
+
+        lose(first);
+        expect(result.current.lost).toBe(true);
+
+        rerender({ canvas: null });
+        expect(result.current.lost).toBe(false);
+
+        rerender({ canvas: document.createElement('canvas') });
+        expect(result.current.lost).toBe(false);
+    });
 });

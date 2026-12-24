@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { BAKE_TIME, WORLD_REF_EDGE } from '@/lib/constants/terrain/world-channels';
-import { useReducedMotion } from '@/lib/hooks/common';
-import { useWebglContext, type WorldAnimMask } from '@/lib/hooks/terrain';
+import { useReducedMotion, useWebglContext } from '@/lib/hooks/common';
+import type { WorldAnimMask } from '@/lib/hooks/terrain';
 import { createWorldAnimRenderer, type WorldAnimRenderer } from '@/lib/utils/canvas/terrain/world/anim-renderer';
 import { subscribe } from '@/lib/utils/canvas/ticker';
 

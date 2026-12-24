@@ -1,6 +1,6 @@
 import { ATLAS_LABELS } from '@/lib/constants/terrain/atlas';
 import { atlasToneOf } from '@/lib/constants/terrain/world-channels';
-import { createProgram, createTexture, type Program, uploadImage } from '@/lib/utils/canvas/terrain/gl';
+import { createProgram, createTexture, type Program, uploadImage } from '@/lib/utils/canvas/gl';
 import { layoutLabels } from '@/lib/utils/canvas/terrain/world/label-layout';
 import { WORLD_VS } from '@/lib/utils/canvas/terrain/world/shaders';
 import type { AtlasTone, TerrainLabel, TerrainScene, TerrainStyle } from '@/types/terrain';

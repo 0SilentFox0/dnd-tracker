@@ -1,4 +1,4 @@
-import { bindUnit, createTexture, type Program, uploadImage } from '@/lib/utils/canvas/terrain/gl';
+import { bindUnit, createTexture, type Program, uploadImage } from '@/lib/utils/canvas/gl';
 import type { TerrainFrame } from '@/lib/utils/canvas/terrain/renderer-types';
 import { type AutoStampEntry, buildStampBatch } from '@/lib/utils/canvas/terrain/stamp-batch';
 import { drawStampPass } from '@/lib/utils/canvas/terrain/stamp-draw';
