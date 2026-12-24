@@ -218,6 +218,14 @@ describe('getArt / deleteArt', () => {
         });
     });
 
+    it('refuses to detach art from a map that has painted terrain', async () => {
+        h.state.terrain = { id: 't1' };
+
+        await expect(deleteArt('m1')).rejects.toMatchObject({ status: 409 });
+        expect(h.tx.battleMapArt.deleteMany).not.toHaveBeenCalled();
+        expect(h.clearArtBakedTx).not.toHaveBeenCalled();
+    });
+
     it('deletes the row and clears the baked flag in one transaction', async () => {
         await deleteArt('m1');
 

@@ -215,9 +215,14 @@ export async function saveMap(
     input: BattleMapSaveInput
 ): Promise<BattleMapBrief> {
     const { brief, released } = await prisma.$transaction(async (tx) => {
-        const hasArt = (await tx.battleMapArt.count({ where: { mapId } })) > 0;
+        const drawn =
+            (await tx.battleMapArt.count({ where: { mapId } })) > 0 ||
+            !!(await tx.terrainArt.findUnique({
+                where: { battleMapId: mapId },
+                select: { id: true },
+            }));
 
-        if (hasArt) return saveMapTx(tx, mapId, input);
+        if (drawn) return saveMapTx(tx, mapId, input);
 
         const { sightBlocked: _stale, ...map } = input.map;
 

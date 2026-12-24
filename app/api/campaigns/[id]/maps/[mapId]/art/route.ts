@@ -2,20 +2,14 @@ import { NextResponse } from 'next/server';
 
 import '@/lib/server/systems/registry';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { MAP_LIMITS } from '@/lib/constants/map-limits';
 import { battleMapSaveSchema } from '@/lib/schemas/battle-maps';
 import { MAP_ART_LIMITS, mapArtSaveSchema } from '@/lib/schemas/map-art';
 import { deleteArt, getArt, saveArt } from '@/lib/server/battle-maps/art-service';
-import { campaignMapMaxSide } from '@/lib/server/battle-maps/campaign-limits';
-import {
-    getMapMeta,
-    withStoredBackground,
-} from '@/lib/server/battle-maps/library-service';
-import { requireDM } from '@/lib/utils/api/api-auth';
+import { requireLibraryMap } from '@/lib/server/battle-maps/library-access';
+import { withStoredBackground } from '@/lib/server/battle-maps/library-service';
 import { errorResponse, privateJson } from '@/lib/utils/api/api-response';
 import { handleApiError } from '@/lib/utils/api/error-handler';
 import { ifNoneMatch, weakEtag } from '@/lib/utils/api/etag';
-import { loadOwned } from '@/lib/utils/api/load-owned';
 import { parseBody } from '@/lib/utils/api/parse-body';
 import { gridOf } from '@/lib/utils/battle/grid';
 import { composeArtSave } from '@/lib/utils/battle/map-art/compose';
@@ -24,21 +18,10 @@ type Ctx = { params: Promise<{ id: string; mapId: string }> };
 
 const REVALIDATE = 'private, max-age=0, must-revalidate';
 
-async function authorize(id: string, mapId: string) {
-    const access = await requireDM(id);
-
-    if (access instanceof NextResponse) return access;
-
-    if ((await campaignMapMaxSide(id)) < MAP_LIMITS.tileMaxSide)
-        return errorResponse(API_ERRORS.FORBIDDEN, 403);
-
-    return loadOwned(getMapMeta(mapId), id);
-}
-
 export async function GET(req: Request, { params }: Ctx) {
     const { id, mapId } = await params;
 
-    const meta = await authorize(id, mapId);
+    const meta = await requireLibraryMap(id, mapId);
 
     if (meta instanceof NextResponse) return meta;
 
@@ -68,7 +51,7 @@ export async function GET(req: Request, { params }: Ctx) {
 export async function PUT(req: Request, { params }: Ctx) {
     const { id, mapId } = await params;
 
-    const meta = await authorize(id, mapId);
+    const meta = await requireLibraryMap(id, mapId);
 
     if (meta instanceof NextResponse) return meta;
 
@@ -116,7 +99,7 @@ export async function PUT(req: Request, { params }: Ctx) {
 export async function DELETE(_req: Request, { params }: Ctx) {
     const { id, mapId } = await params;
 
-    const meta = await authorize(id, mapId);
+    const meta = await requireLibraryMap(id, mapId);
 
     if (meta instanceof NextResponse) return meta;
 

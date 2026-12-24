@@ -1,3 +1,4 @@
+import type { Prisma } from '@prisma/client';
 import { isDeepStrictEqual } from 'node:util';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
@@ -29,6 +30,16 @@ const EMPTY: MapArtRecord = {
 };
 
 const conflict = () => new ContentError(API_ERRORS.BATTLE_MAP_CONFLICT, 409);
+
+/** A map with painted terrain takes its picture and mechanics from there, so art edits of a stale tab are refused. */
+async function assertNoTerrain(tx: Prisma.TransactionClient, mapId: string) {
+    const terrain = await tx.terrainArt.findUnique({
+        where: { battleMapId: mapId },
+        select: { id: true },
+    });
+
+    if (terrain) throw conflict();
+}
 
 const toRecord = (row: {
     scene: unknown;
@@ -64,12 +75,7 @@ export async function saveArt(
     const { result, released } = await prisma.$transaction(async (tx) => {
         await lockMapRow(tx, mapId, 'update');
 
-        const terrain = await tx.terrainArt.findUnique({
-            where: { battleMapId: mapId },
-            select: { id: true },
-        });
-
-        if (terrain) throw conflict();
+        await assertNoTerrain(tx, mapId);
 
         const old = await tx.battleMapArt.findUnique({ where: { mapId } });
 
@@ -149,6 +155,8 @@ export async function saveArt(
 export async function deleteArt(mapId: string): Promise<void> {
     await prisma.$transaction(async (tx) => {
         await lockMapRow(tx, mapId, 'update');
+
+        await assertNoTerrain(tx, mapId);
 
         await tx.battleMapArt.deleteMany({ where: { mapId } });
 

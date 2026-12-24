@@ -878,7 +878,7 @@ describe('battle map library service', () => {
             ).toBeUndefined();
         });
 
-        it('a plain save keeps sightBlocked only while the map has art', async () => {
+        it('a plain save keeps sightBlocked only while the map has art or painted terrain', async () => {
             const withSight = (): BattleMapInput =>
                 input({
                     map: {
@@ -906,6 +906,12 @@ describe('battle map library service', () => {
             } as never);
             await save(arted.id, withSight());
             expect(header(arted.id).sightBlocked).toEqual(['3:3']);
+
+            const painted = await createMap('c1', input());
+
+            db.terrains.set(painted.id, { id: 't1', battleMapId: painted.id });
+            await save(painted.id, withSight());
+            expect(header(painted.id).sightBlocked).toEqual(['3:3']);
         });
 
         it('drops the flag when the background changes', async () => {

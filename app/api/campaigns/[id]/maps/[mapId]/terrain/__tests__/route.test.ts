@@ -20,6 +20,10 @@ const library = vi.hoisted(() => ({
 
 vi.mock('@/lib/server/battle-maps/library-service', () => library);
 
+const limits = vi.hoisted(() => ({ campaignMapMaxSide: vi.fn() }));
+
+vi.mock('@/lib/server/battle-maps/campaign-limits', () => limits);
+
 vi.mock('@/lib/server/battle-maps/background-upload', () => ({
     ownedBattleMapBackgroundPath: (_c: string, url: string) =>
         url.startsWith('https://cdn/') ? url : null,
@@ -28,6 +32,7 @@ vi.mock('@/lib/server/battle-maps/background-upload', () => ({
 import { POST } from '../bake/route';
 import { GET, PUT } from '../route';
 
+import { MAP_LIMITS } from '@/lib/constants/map-limits';
 import { emptyScene } from '@/lib/utils/terrain/scene';
 
 const ctx = { params: Promise.resolve({ id: 'c1', mapId: 'm1' }) };
@@ -52,6 +57,7 @@ const req = (method: string, body?: unknown, raw?: string) =>
 beforeEach(() => {
     vi.clearAllMocks();
     auth.requireDM.mockResolvedValue({ isDM: true });
+    limits.campaignMapMaxSide.mockResolvedValue(MAP_LIMITS.tileMaxSide);
     library.getMapMeta.mockResolvedValue({
         campaignId: 'c1',
         version: 2,
@@ -76,6 +82,22 @@ describe('battle terrain routes', () => {
 
         expect((await GET(req('GET'), ctx)).status).toBe(403);
         expect(svc.getTerrain).not.toHaveBeenCalled();
+    });
+
+    it('is closed without the map library, like the art route', async () => {
+        limits.campaignMapMaxSide.mockResolvedValue(MAP_LIMITS.tileMaxSide - 1);
+
+        const bake = { sceneVersion: 1, bakedUrl: 'https://cdn/b.webp', width: 320, height: 320 };
+
+        const answers = [
+            await GET(req('GET'), ctx),
+            await PUT(req('PUT', { scene, expectedSceneVersion: 0, save }), ctx),
+            await POST(req('POST', bake), ctx),
+        ];
+
+        expect(answers.map((r) => r.status)).toEqual([403, 403, 403]);
+        expect(svc.saveBattleTerrain).not.toHaveBeenCalled();
+        expect(svc.bakeTerrain).not.toHaveBeenCalled();
     });
 
     it('404s a missing map', async () => {

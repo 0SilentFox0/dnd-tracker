@@ -2,9 +2,8 @@ import { NextResponse } from 'next/server';
 
 import '@/lib/server/systems/registry';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { MAP_LIMITS } from '@/lib/constants/map-limits';
 import { battleMapTilePatchSchema } from '@/lib/schemas/battle-maps';
-import { campaignMapMaxSide } from '@/lib/server/battle-maps/campaign-limits';
+import { requireLibraryMap } from '@/lib/server/battle-maps/library-access';
 import { getMapMeta } from '@/lib/server/battle-maps/library-service';
 import { resolveMapReadVersion } from '@/lib/server/battle-maps/player-access';
 import { getPlayerTiles } from '@/lib/server/battle-maps/player-tiles';
@@ -12,7 +11,7 @@ import {
     getTileChunks,
     patchTileChunks,
 } from '@/lib/server/battle-maps/tiles-service';
-import { requireCampaignAccess, requireDM } from '@/lib/utils/api/api-auth';
+import { requireCampaignAccess } from '@/lib/utils/api/api-auth';
 import { errorResponse, privateJson } from '@/lib/utils/api/api-response';
 import { handleApiError } from '@/lib/utils/api/error-handler';
 import { loadOwned } from '@/lib/utils/api/load-owned';
@@ -74,14 +73,7 @@ export async function GET(req: Request, { params }: Ctx) {
 export async function PUT(req: Request, { params }: Ctx) {
     const { id, mapId } = await params;
 
-    const access = await requireDM(id);
-
-    if (access instanceof NextResponse) return access;
-
-    if ((await campaignMapMaxSide(id)) < MAP_LIMITS.tileMaxSide)
-        return errorResponse(API_ERRORS.FORBIDDEN, 403);
-
-    const meta = await loadOwned(getMapMeta(mapId), id);
+    const meta = await requireLibraryMap(id, mapId);
 
     if (meta instanceof NextResponse) return meta;
 

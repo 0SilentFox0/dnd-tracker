@@ -7,19 +7,15 @@ import { battleMapSaveSchema } from '@/lib/schemas/battle-maps';
 import { MAP_ART_LIMITS } from '@/lib/schemas/map-art';
 import { terrainSaveSchema } from '@/lib/schemas/terrain';
 import { ownedBattleMapBackgroundPath } from '@/lib/server/battle-maps/background-upload';
-import {
-    getMapMeta,
-    withStoredBackground,
-} from '@/lib/server/battle-maps/library-service';
+import { requireLibraryMap } from '@/lib/server/battle-maps/library-access';
+import { withStoredBackground } from '@/lib/server/battle-maps/library-service';
 import {
     getTerrain,
     saveBattleTerrain,
 } from '@/lib/server/terrain/art-service';
 import { terrainRecordResponse } from '@/lib/server/terrain/response';
-import { requireDM } from '@/lib/utils/api/api-auth';
 import { errorResponse, privateJson } from '@/lib/utils/api/api-response';
 import { handleApiError } from '@/lib/utils/api/error-handler';
-import { loadOwned } from '@/lib/utils/api/load-owned';
 import { parseBody } from '@/lib/utils/api/parse-body';
 import { gridOf } from '@/lib/utils/battle/grid';
 
@@ -29,18 +25,10 @@ const putSchema = terrainSaveSchema.extend({ save: battleMapSaveSchema });
 
 export type BattleTerrainPutBody = z.infer<typeof putSchema>;
 
-async function authorize(id: string, mapId: string) {
-    const access = await requireDM(id);
-
-    if (access instanceof NextResponse) return access;
-
-    return loadOwned(getMapMeta(mapId), id, API_ERRORS.BATTLE_MAP_NOT_FOUND);
-}
-
 export async function GET(req: Request, { params }: Ctx) {
     const { id, mapId } = await params;
 
-    const meta = await authorize(id, mapId);
+    const meta = await requireLibraryMap(id, mapId);
 
     if (meta instanceof NextResponse) return meta;
 
@@ -52,7 +40,7 @@ export async function GET(req: Request, { params }: Ctx) {
 export async function PUT(req: Request, { params }: Ctx) {
     const { id, mapId } = await params;
 
-    const meta = await authorize(id, mapId);
+    const meta = await requireLibraryMap(id, mapId);
 
     if (meta instanceof NextResponse) return meta;
 
