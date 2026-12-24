@@ -39,7 +39,11 @@ vi.mock('@/components/character-profile/ProfileContext', () => ({
 }));
 vi.mock('@/lib/hooks/systems', async (orig) => ({
     ...(await orig<object>()),
-    useCampaignSystem: () => ({ system: { key: 'base' }, ready: true }),
+    useCampaignSystem: () => ({
+        def: { spells: false, inventory: false },
+        system: { key: 'base' },
+        ready: true,
+    }),
 }));
 vi.mock('@/lib/hooks/notifications', () => ({
     useSeenOnOpen: () => new Set<string>(),
@@ -58,8 +62,6 @@ vi.mock('@/lib/hooks/characters', async (orig) => ({
             options: { membersLoading: false },
             dmActions: { levelUp: h.levelUp, applyClassLevelUp: h.saved },
         },
-        system: { spells: false, inventory: false },
-        current: { key: 'base' },
         remove: vi.fn(),
         classLevelUp: h.target,
         showChoices: true,

@@ -6,6 +6,7 @@ import {
     mergeLevelUpIntoForm,
 } from '@/lib/utils/characters/character-form';
 import { packSpellSlots } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
+import { fullSpellSlots } from '@/systems/d20/rules/hero/spell-slots';
 import type { Character } from '@/types/characters';
 
 describe('mergeLevelUpIntoForm', () => {
@@ -62,7 +63,10 @@ describe('characterToFormData: слоти за прогресією раси', (
     it('порожня таблиця слотів добудовується з прогресії раси, а не з таблиці персонажів', () => {
         const form = characterToFormData(
             { level: 9, spellSlots: {} },
-            packSpellSlots('humans')
+            {
+                raceProgression: packSpellSlots('humans'),
+                slots: fullSpellSlots,
+            }
         );
 
         expect(
@@ -72,6 +76,13 @@ describe('characterToFormData: слоти за прогресією раси', (
                 )
             )
         ).toEqual({ '1': 4, '2': 3, '3': 3, '4': 2, '5': 1 });
+    });
+
+    it('a system without a slot table leaves an empty one empty', () => {
+        expect(
+            characterToFormData({ level: 9, spellSlots: {} }).spellcasting
+                .spellSlots
+        ).toEqual({});
     });
 });
 

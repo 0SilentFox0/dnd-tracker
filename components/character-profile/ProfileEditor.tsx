@@ -17,8 +17,10 @@ import { useProfile } from './ProfileContext';
 import { FormAlert, LoadingState } from '@/components/common/states';
 import { HudFormMenu } from '@/components/hud';
 import { systemUiOf } from '@/components/systems';
+import { useNoClassMode } from '@/components/systems/compose';
 import { Button } from '@/components/ui/button';
 import { useProfileEditor } from '@/lib/hooks/characters';
+import { useCampaignSystem } from '@/lib/hooks/systems';
 
 export function ProfileEditor({ onDone }: { onDone: () => void }) {
     const { campaignId, characterId, sheet } = useProfile();
@@ -31,29 +33,37 @@ export function ProfileEditor({ onDone }: { onDone: () => void }) {
 
     const [tab, setTab] = useState<ProfileTabId>('basic');
 
+    const { def: system, system: current } = useCampaignSystem(
+        campaignId,
+        sheet.system
+    );
+
+    const Ui = systemUiOf(current.key, current.modules);
+
+    const useClassMode = Ui.hero?.useClassMode ?? useNoClassMode;
+
+    const classMode = useClassMode(campaignId);
+
     const state = useProfileEditor({
         campaignId,
         characterId,
-        systemKey: sheet.system,
+        classMode,
         hasChoices: !!sheet.choices,
         onDone,
     });
 
-    const { editor, system, current, remove, classLevelUp, showChoices } =
-        state;
+    const { editor, remove, classLevelUp, showChoices } = state;
 
     if (!editor.ready)
         return <LoadingState variant="form" label={t('editor.loading')} />;
 
     const { form } = editor;
 
-    const Ui = systemUiOf(current.key, current.modules);
-
     const tabs = [
         {
             id: 'basic' as const,
             label: tc('basic'),
-            content: <BasicEditTab editor={editor} />,
+            content: <BasicEditTab editor={editor} classMode={classMode} />,
         },
         {
             id: 'combat' as const,

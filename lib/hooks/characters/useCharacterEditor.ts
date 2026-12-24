@@ -6,10 +6,16 @@ import { useCharacterForm } from './useCharacterForm';
 import { useCharacter, useUpdateCharacter } from './useCharacters';
 
 import { ApiError } from '@/lib/api/client';
-import { useCampaignMembers } from '@/lib/hooks/campaigns';
+import {
+    useCampaignMembers,
+    useCampaignSystemSelection,
+} from '@/lib/hooks/campaigns';
 import { useRaces } from '@/lib/hooks/races';
-import { useRuleSystem } from '@/lib/hooks/systems';
-import { characterToFormData } from '@/lib/utils/characters/character-form';
+import {
+    characterToFormData,
+    mergeLevelUpIntoForm,
+} from '@/lib/utils/characters/character-form';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { statColumnsOf } from '@/lib/utils/rules/systems/stats';
 import type { Character } from '@/types/characters';
 import type { GameClassData } from '@/types/classes';
@@ -43,7 +49,10 @@ export function useCharacterEditor({
 
     const [equipped, setEquipped] = useState<EquippedItems>({});
 
-    const { system } = useRuleSystem({ campaignId });
+    // known from the first render, so the form is never seeded without the slot table
+    const selection = useCampaignSystemSelection(campaignId);
+
+    const system = selection && ruleSystemOf({ system: selection });
 
     const [seededFor, setSeededFor] = useState<string | null>(null);
 
@@ -80,6 +89,11 @@ export function useCharacterEditor({
 
     const { setFormData } = form.actions;
 
+    const mergeLevelUp = (updated: Character) =>
+        setFormData((prev) =>
+            mergeLevelUpIntoForm(prev, updated, { slots: heroForm?.slots })
+        );
+
     // Seed once from data fetched on this mount: a cached snapshot may predate saves made elsewhere,
     // and later refetches must not overwrite what the user is typing.
     const freshData = query.isFetchedAfterMount ? query.data : undefined;
@@ -96,6 +110,7 @@ export function useCharacterEditor({
         query,
         ready: seededFor === characterId,
         form,
+        mergeLevelUp,
         equipped,
         setEquipped,
         options: { members, membersLoading, races },

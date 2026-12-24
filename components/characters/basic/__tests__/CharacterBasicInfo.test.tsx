@@ -18,10 +18,6 @@ vi.mock('@/lib/hooks/characters', () => ({
     useAlignmentLabel: () => (v: string | null) => v ?? '',
 }));
 
-vi.mock('@/systems/d20/hooks/hero', () => ({
-    useClassEntriesField: () => vi.fn(),
-}));
-
 afterEach(cleanup);
 
 const bindings = {
@@ -131,19 +127,15 @@ describe('CharacterBasicInfo', () => {
         ).toHaveLength(10);
     });
 
-    it('class mode shows the class field of the system instead of the plain ones', () => {
+    it('the class field of the system replaces the plain ones', () => {
         render(
             <CharacterBasicInfo
                 basicInfo={bindings}
-                classMode={{
-                    classes: [],
-                    byId: {},
-                    Field: ({ value }) => <p>rows:{value.length}</p>,
-                }}
+                classSlots={{ field: <p>rows</p> }}
             />
         );
 
-        expect(screen.getByText('rows:0')).toBeTruthy();
+        expect(screen.getByText('rows')).toBeTruthy();
         expect(ids()).not.toContain('class');
         expect(ids()).not.toContain('level');
     });

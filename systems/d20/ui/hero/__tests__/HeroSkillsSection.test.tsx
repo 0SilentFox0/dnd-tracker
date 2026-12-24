@@ -7,10 +7,7 @@ const mocks = vi.hoisted(() => ({
     useChoiceRefs: vi.fn(() => ({ ready: true })),
 }));
 
-vi.mock('@/lib/hooks/characters', () => mocks);
-vi.mock('@/components/characters/stats/SystemFormFields', () => ({
-    SystemFormFields: () => null,
-}));
+vi.mock('@/systems/d20/hooks/hero', () => mocks);
 vi.mock('@/components/characters/skills/CharacterSkillsSection', () => ({
     CharacterSkillsSection: ({
         ledger,
@@ -23,11 +20,11 @@ vi.mock('@/components/characters/skills/CharacterSkillsSection', () => ({
     ),
 }));
 
-import { CombatEditTab } from '../profile-editor/CombatEditTab';
+import { HeroSkillsSection } from '@/systems/d20/ui/hero/HeroSkillsSection';
 
 afterEach(cleanup);
 
-const setup = (hideProgression = false) => {
+const setup = () => {
     const setSkillLevel = vi.fn();
 
     const cycle = vi.fn();
@@ -50,33 +47,16 @@ const setup = (hideProgression = false) => {
         },
     };
 
-    const state = {
-        editor: { form },
-        classesEnabled: true,
-        heroClassMode: true,
-    };
-
-    const Ui = { StatsFields: () => null, hideProgression };
-
-    render(
-        <CombatEditTab
-            state={state as never}
-            ui={Ui as never}
-            campaignId="c"
-            armorClass={undefined}
-        />
-    );
+    render(<HeroSkillsSection campaignId="c" form={form as never} classMode />);
 
     return { setSkillLevel, cycle };
 };
 
-describe('CombatEditTab skills ledger', () => {
+describe('HeroSkillsSection', () => {
     it('feeds the ledger with form state in edit mode', () => {
         const { setSkillLevel } = setup();
 
-        expect(mocks.useChoiceRefs).toHaveBeenCalledWith('c', 'elf', {
-            enabled: true,
-        });
+        expect(mocks.useChoiceRefs).toHaveBeenCalledWith('c', 'elf');
 
         const opts = mocks.useSkillLedger.mock.calls.at(-1)?.[0];
 
@@ -96,15 +76,5 @@ describe('CombatEditTab skills ledger', () => {
 
         fireEvent.click(screen.getByText('ledger'));
         expect(cycle).toHaveBeenCalledWith('stealth');
-    });
-
-    it('renders no skills section when progression is hidden', () => {
-        mocks.useChoiceRefs.mockClear();
-        setup(true);
-        expect(screen.queryByText('ledger')).toBeNull();
-        expect(mocks.useChoiceRefs).toHaveBeenCalledWith('c', 'elf', {
-            enabled: false,
-        });
-        expect(mocks.useSkillLedger.mock.calls.at(-1)?.[0].enabled).toBe(false);
     });
 });

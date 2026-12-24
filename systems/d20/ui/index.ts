@@ -33,6 +33,7 @@ import { StatsTab } from './StatsTab';
 import { UnitStatsFields } from './UnitStatsFields';
 
 import type { SystemUi } from '@/components/systems/types';
+import { useClassMode } from '@/systems/d20/hooks/classes';
 import { hasLegendaryActions } from '@/systems/d20/rules/legendary/options';
 
 // this chunk also loads in battle: the hero editors, the unit page and the DM windows come on demand
@@ -48,10 +49,12 @@ const ChoicesSection = dynamic(() =>
     import('./hero/choices/ChoicesSection').then((m) => m.ChoicesSection)
 );
 
-const CharacterClassesField = dynamic(() =>
-    import('./hero/class-field/CharacterClassesField').then(
-        (m) => m.CharacterClassesField
-    )
+const HeroClassField = dynamic(() =>
+    import('./hero/class-field/HeroClassField').then((m) => m.HeroClassField)
+);
+
+const HeroSkillsSection = dynamic(() =>
+    import('./hero/HeroSkillsSection').then((m) => m.HeroSkillsSection)
 );
 
 const RaceSpellSlots = dynamic(() =>
@@ -111,7 +114,9 @@ export const D20_MODULE_UI: SystemUi = {
         ChoicesSection,
         PendingPicks: PendingChoicesBadge,
         SpellPicksNudge,
-        ClassField: CharacterClassesField,
+        useClassMode,
+        ClassField: HeroClassField,
+        SkillsSection: HeroSkillsSection,
         RaceFormTabs: { Stats: RaceSpellSlots, Choices: RaceChoices },
         FeatFormTabs: { Choices: FeatChoices },
     },

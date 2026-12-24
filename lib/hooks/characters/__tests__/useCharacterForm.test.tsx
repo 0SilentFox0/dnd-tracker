@@ -3,6 +3,7 @@ import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { useCharacterForm } from '@/lib/hooks/characters';
+import type { GameClassData } from '@/types/classes';
 
 describe('useCharacterForm', () => {
     it("без мертвих прив'язок: roleplay, мови, known spells", () => {
@@ -38,6 +39,36 @@ describe('useCharacterForm', () => {
 
         expect(result.current.formData.basicInfo.type).toBe('npc_hero');
         expect(result.current.formData.spellcasting.spellSlots).toEqual({});
+    });
+
+    it('saves of the first class come from the hero build', () => {
+        const options = {
+            onSubmit: vi.fn(),
+            classesById: { f: { id: 'f' } as GameClassData },
+        };
+
+        const { result } = renderHook(() => useCharacterForm(options));
+
+        const built = renderHook(() =>
+            useCharacterForm({
+                ...options,
+                heroForm: {
+                    saves: ([entry]) =>
+                        entry?.class?.id === 'f' ? ['strength'] : [],
+                    slots: () => ({}),
+                },
+            })
+        );
+
+        for (const form of [result, built.result])
+            act(() =>
+                form.current.basicInfo.set('classes', [
+                    { classId: 'f', level: 1 },
+                ])
+            );
+
+        expect(result.current.skills.classSaves).toEqual([]);
+        expect(built.result.current.skills.classSaves).toEqual(['strength']);
     });
 
     it('set секції оновлює лише свій ключ', () => {

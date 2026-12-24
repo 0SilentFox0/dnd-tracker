@@ -11,20 +11,24 @@ import { systemUiOf } from '@/components/systems';
 import { Button } from '@/components/ui/button';
 import { useCampaignRules } from '@/lib/hooks/campaigns';
 import type { DmCharacterEditor } from '@/lib/hooks/characters';
-import { useClassMode } from '@/systems/d20/hooks/classes';
 import { useCampaignSystem } from '@/lib/hooks/systems';
+import { resolveClassEntries } from '@/lib/utils/characters/class-entries';
 import { characterBaseHp } from '@/lib/utils/characters/hero-hp';
 import { statColumnsOf } from '@/lib/utils/rules/systems/stats';
-import { resolveClassEntries } from '@/lib/utils/characters/class-entries';
+import type { HeroClassMode } from '@/types/classes';
 
-export function BasicEditTab({ editor }: { editor: DmCharacterEditor }) {
+export function BasicEditTab({
+    editor,
+    classMode,
+}: {
+    editor: DmCharacterEditor;
+    classMode: HeroClassMode;
+}) {
     const { form, options } = editor;
 
     const t = useTranslations('characterProfile.basic');
 
     const { campaignId, sheet } = useProfile();
-
-    const classMode = useClassMode(campaignId);
 
     const [converting, setConverting] = useState(false);
 
@@ -76,10 +80,13 @@ export function BasicEditTab({ editor }: { editor: DmCharacterEditor }) {
                 alignment: !def.identity.alignments,
                 archetype: !statColumnsOf(def).has('archetype'),
             }}
-            classMode={
-                classUi ? { ...classMode, Field: ClassField } : undefined
-            }
             classSlots={{
+                field: classUi ? (
+                    <ClassField
+                        basicInfo={form.basicInfo}
+                        classMode={classMode}
+                    />
+                ) : undefined,
                 action:
                     classMode.enabled && ClassField && !classUi ? (
                         <Button

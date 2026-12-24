@@ -1,8 +1,18 @@
 import type { SystemUi } from './types';
 
 import { type Addon, composeParts } from '@/lib/utils/rules/systems/compose';
+import type { HeroClassMode } from '@/types/classes';
 
 export const useNoSkillCount = (): number => 0;
+
+const NO_CLASS_MODE: HeroClassMode = {
+    enabled: false,
+    classes: [],
+    byId: {},
+    pending: false,
+};
+
+export const useNoClassMode = (): HeroClassMode => NO_CLASS_MODE;
 
 export const composeUi = (
     base: SystemUi,

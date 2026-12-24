@@ -6,16 +6,13 @@ import { LevelUpChoicesStep } from './LevelUpChoicesStep';
 import { MulticlassReasons } from './MulticlassReasons';
 
 import { FormAlert } from '@/components/common/states';
+import type { LevelUpCharacter } from '@/components/systems/types';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Radio } from '@/components/ui/radio';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { SelectField } from '@/components/ui/select-field';
-import {
-    type LevelUpCharacter,
-    NEW_CLASS,
-    useClassLevelUpForm,
-} from '@/systems/d20/hooks/hero';
+import { NEW_CLASS, useClassLevelUpForm } from '@/systems/d20/hooks/hero';
 import { SubclassCard } from '@/systems/d20/ui/hero/choices/picker/SubclassCard';
 import type { Character } from '@/types/characters';
 

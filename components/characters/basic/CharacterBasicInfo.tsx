@@ -1,13 +1,12 @@
 'use client';
 
-import type { ComponentType, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { AlignmentGrid } from '@/components/characters/basic/AlignmentGrid';
 import { BasicPanel } from '@/components/characters/basic/BasicPanel';
 import { SubraceField } from '@/components/characters/basic/SubraceField';
 import { HudSegmented } from '@/components/hud';
-import type { HeroClassFieldProps } from '@/components/systems/types';
 import { Label } from '@/components/ui/label';
 import { LabeledInput } from '@/components/ui/labeled-input';
 import { SelectField } from '@/components/ui/select-field';
@@ -16,11 +15,9 @@ import {
     type CharacterTypeValue,
 } from '@/lib/constants/characters';
 import { useArchetypeOptions } from '@/lib/hooks/characters';
-import { useClassEntriesField } from '@/systems/d20/hooks/hero';
 import { memberOptions } from '@/lib/utils/campaigns/member-options';
 import type { CharacterFormBindings } from '@/lib/utils/characters/form/bindings';
 import { CampaignMember } from '@/types/campaigns';
-import type { GameClassData } from '@/types/classes';
 import type { Race } from '@/types/races';
 
 interface CharacterBasicInfoProps {
@@ -37,12 +34,8 @@ interface CharacterBasicInfoProps {
         alignment?: boolean;
         archetype?: boolean;
     };
-    classMode?: {
-        classes: GameClassData[];
-        byId: Record<string, GameClassData>;
-        Field: ComponentType<HeroClassFieldProps>;
-    };
-    classSlots?: { action?: ReactNode; aside?: ReactNode };
+    /** `field` replaces level, class and archetype: the system levels this hero by its own rows */
+    classSlots?: { field?: ReactNode; action?: ReactNode; aside?: ReactNode };
 }
 
 export function CharacterBasicInfo({
@@ -51,7 +44,6 @@ export function CharacterBasicInfo({
     races = [],
     isPlayerView = false,
     hide = {},
-    classMode,
     classSlots,
 }: CharacterBasicInfoProps) {
     const {
@@ -74,7 +66,7 @@ export function CharacterBasicInfo({
 
     const { data, set } = basicInfo;
 
-    const setClasses = useClassEntriesField(basicInfo, classMode?.byId);
+    const classField = classSlots?.field;
 
     const {
         name,
@@ -89,10 +81,10 @@ export function CharacterBasicInfo({
         alignment,
     } = data;
 
-    const showLevel = !classMode && !hideProgression;
+    const showLevel = !classField && !hideProgression;
 
     const showArchetype =
-        !isPlayerView && !classMode && !hideProgression && !hideArchetype;
+        !isPlayerView && !classField && !hideProgression && !hideArchetype;
 
     const showClasses = showLevel || !hideClass || showArchetype;
 
@@ -214,14 +206,8 @@ export function CharacterBasicInfo({
                             title={ts('classes')}
                             action={classSlots?.action}
                         >
-                            {classMode && !hideClass && (
-                                <classMode.Field
-                                    value={data.classes ?? []}
-                                    classes={classMode.classes}
-                                    onChange={setClasses}
-                                />
-                            )}
-                            {!classMode && (
+                            {!hideClass && classField}
+                            {!classField && (
                                 <div className="ds-fields ds-fields--num">
                                     {showLevel && (
                                         <LabeledInput

@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 
 import { useClassLevelUp } from './useClassLevelUp';
 
-import type { AbilityKey } from '@/lib/constants/abilities';
+import type { LevelUpCharacter } from '@/components/systems/types';
 import { useClasses } from '@/systems/d20/hooks/classes';
 import { levelUpChoiceDefs } from '@/systems/d20/rules/choices/class-choices';
 import { buildClassProgression } from '@/systems/d20/rules/classes/progression';
@@ -20,18 +20,6 @@ import type {
     GameClassData,
     ProgressionRow,
 } from '@/types/classes';
-
-export interface LevelUpCharacter {
-    campaignId: string;
-    id: string;
-    entries: CharacterClassEntry[];
-    hero?: {
-        race: string;
-        level: number;
-        scores: Record<AbilityKey, number>;
-        skills: unknown;
-    };
-}
 
 interface UseClassLevelUpFormArgs {
     open: boolean;

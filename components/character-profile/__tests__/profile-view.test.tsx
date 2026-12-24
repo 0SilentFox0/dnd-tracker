@@ -62,6 +62,15 @@ vi.mock('next/navigation', () => ({
 vi.mock('@/systems/wfrp/ui/equipment/EquippedArmourSummary', () => ({
     EquippedArmourSummary: () => <div data-testid="wfrp-equipped-summary" />,
 }));
+vi.mock('@/systems/d20/hooks/classes', async (orig) => ({
+    ...(await orig<object>()),
+    useClassMode: () => ({
+        enabled: false,
+        classes: [],
+        byId: {},
+        pending: false,
+    }),
+}));
 vi.mock('@/systems/skilltrees/ui/progression', () => ({
     ProgressionPanel: () => <div>прокачка</div>,
     LevelUpOverlay: () => null,

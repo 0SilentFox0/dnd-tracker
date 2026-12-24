@@ -1,10 +1,23 @@
 import type { ComponentType, Dispatch, SetStateAction } from 'react';
 
-import type { LevelUpCharacter } from '@/systems/d20/hooks/hero';
+import type { AbilityKey } from '@/lib/constants/abilities';
+import type { CharacterFormBindings } from '@/lib/utils/characters/form/bindings';
 import type { Character, CharacterFormData } from '@/types/characters';
 import type { FeatFormData } from '@/types/choices';
-import type { CharacterClassEntry, GameClassData } from '@/types/classes';
+import type { CharacterClassEntry, HeroClassMode } from '@/types/classes';
 import type { RaceFormData } from '@/types/races';
+
+export interface LevelUpCharacter {
+    campaignId: string;
+    id: string;
+    entries: CharacterClassEntry[];
+    hero?: {
+        race: string;
+        level: number;
+        scores: Record<AbilityKey, number>;
+        skills: unknown;
+    };
+}
 
 /** A hero whose level goes up by a pick; without it the level is a plain number */
 export interface HeroLevelUpTarget {
@@ -29,9 +42,17 @@ export interface HeroChoicesSectionProps {
 }
 
 export interface HeroClassFieldProps {
-    value: CharacterClassEntry[];
-    classes: GameClassData[];
-    onChange(entries: CharacterClassEntry[]): void;
+    basicInfo: CharacterFormBindings['basicInfo'];
+    classMode: HeroClassMode;
+}
+
+export interface HeroSkillsSectionProps {
+    campaignId: string;
+    form: Pick<CharacterFormBindings, 'abilityScores' | 'skills'> & {
+        formData: CharacterFormData;
+    };
+    /** The hero has class rows, so its levels come from them */
+    classMode: boolean;
 }
 
 export interface HeroPicksNudgeProps {
@@ -71,8 +92,12 @@ export interface SystemHeroUi {
     PendingPicks?: ComponentType;
     /** Reminder of open spell picks on the «Path» and «Magic» tabs */
     SpellPicksNudge?: ComponentType<HeroPicksNudgeProps>;
-    /** Class rows of the character form and the quiz */
+    /** Whether heroes here level by class; a host without the slot calls `useNoClassMode` */
+    useClassMode?(campaignId: string): HeroClassMode;
+    /** Class rows of the character form */
     ClassField?: ComponentType<HeroClassFieldProps>;
+    /** Saves and skills of the editor with what the picks give; absent = plain checkboxes */
+    SkillsSection?: ComponentType<HeroSkillsSectionProps>;
     RaceFormTabs?: {
         /** Extra section of the stats tab */
         Stats?: ComponentType<RaceFormPartProps>;

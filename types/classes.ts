@@ -73,6 +73,14 @@ export interface ResolvedClassEntry extends CharacterClassEntry {
     subclass: Subclass | null;
 }
 
+/** Classes of a campaign whose system levels a hero by class */
+export interface HeroClassMode {
+    enabled: boolean;
+    classes: GameClassData[];
+    byId: Record<string, GameClassData>;
+    pending: boolean;
+}
+
 export type ClassFormData = Omit<GameClassData, 'id'>;
 
 export interface ProgressionItem {

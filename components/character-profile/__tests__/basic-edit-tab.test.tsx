@@ -3,10 +3,9 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { BasicEditTab } from '@/components/character-profile/tabs/BasicEditTab';
-import type { HeroClassFieldProps } from '@/components/systems/types';
 import type { DmCharacterEditor } from '@/lib/hooks/characters';
 
-const h = vi.hoisted(() => ({ hero: undefined as unknown, classes: false }));
+const h = vi.hoisted(() => ({ hero: undefined as unknown }));
 
 vi.mock('@/components/character-profile/ProfileContext', () => ({
     useProfile: () => ({
@@ -17,18 +16,14 @@ vi.mock('@/components/character-profile/ProfileContext', () => ({
 
 vi.mock('@/components/characters/basic/CharacterBasicInfo', () => ({
     CharacterBasicInfo: ({
-        classMode,
         classSlots,
     }: {
-        classMode?: { Field: React.ComponentType<HeroClassFieldProps> };
-        classSlots?: { action?: React.ReactNode; aside?: React.ReactNode };
+        classSlots?: Record<'field' | 'action' | 'aside', React.ReactNode>;
     }) => (
         <div>
             {classSlots?.action}
             {classSlots?.aside}
-            {classMode && (
-                <classMode.Field value={[]} classes={[]} onChange={vi.fn()} />
-            )}
+            {classSlots?.field}
         </div>
     ),
 }));
@@ -45,10 +40,6 @@ vi.mock('@/lib/hooks/campaigns', () => ({
     useCampaignRules: () => ({ data: null }),
 }));
 
-vi.mock('@/systems/d20/hooks/classes', () => ({
-    useClassMode: () => ({ enabled: h.classes, byId: {}, classes: [] }),
-}));
-
 vi.mock('@/lib/hooks/systems', () => ({
     useCampaignSystem: () => ({
         def: { lineage: true, identity: { alignments: true } },
@@ -63,7 +54,6 @@ vi.mock('@/lib/utils/rules/systems/stats', () => ({
 afterEach(() => {
     cleanup();
     h.hero = undefined;
-    h.classes = false;
 });
 
 const editor = {
@@ -75,9 +65,17 @@ const editor = {
     dmActions: { remove: vi.fn() },
 } as unknown as DmCharacterEditor;
 
+const show = (enabled = false) =>
+    render(
+        <BasicEditTab
+            editor={editor}
+            classMode={{ enabled, byId: {}, classes: [], pending: false }}
+        />
+    );
+
 describe('BasicEditTab', () => {
     it('renders the HP tile and no delete button', () => {
-        render(<BasicEditTab editor={editor} />);
+        show();
 
         expect(screen.getByText('hp-tile')).toBeTruthy();
         expect(screen.queryByText('characterProfile.basic.delete')).toBeNull();
@@ -85,15 +83,13 @@ describe('BasicEditTab', () => {
     });
 
     it('offers class rows only when the system has a class field', () => {
-        h.classes = true;
-
-        const { unmount } = render(<BasicEditTab editor={editor} />);
+        const { unmount } = show(true);
 
         expect(screen.queryByRole('button')).toBeNull();
         unmount();
 
         h.hero = { ClassField: () => <p>class-field</p> };
-        render(<BasicEditTab editor={editor} />);
+        show(true);
         expect(screen.queryByText('class-field')).toBeNull();
 
         fireEvent.click(

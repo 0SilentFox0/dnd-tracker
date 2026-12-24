@@ -18,11 +18,13 @@ import {
 } from '@/components/common/states';
 import { SearchEmptyState } from '@/components/common/states/SearchEmptyState';
 import { HudChipTabs, HudPage, HudPageHeader } from '@/components/hud/page';
+import { systemUiOf } from '@/components/systems';
 import { Button } from '@/components/ui/button';
 import {
     CharacterType,
     type CharacterTypeValue,
 } from '@/lib/constants/characters';
+import { useCampaignSystemSelection } from '@/lib/hooks/campaigns';
 import {
     type CharactersListView,
     useCharactersListView,
@@ -56,6 +58,11 @@ export function DMCharactersClient({
     const page = useDmCharactersPage(campaignId, type);
 
     const [view, setView] = useCharactersListView();
+
+    const system = useCampaignSystemSelection(campaignId);
+
+    const useClassMode =
+        system && systemUiOf(system.key, system.modules).hero?.useClassMode;
 
     const characterCount = page.query.data?.length ?? 0;
 
@@ -187,6 +194,7 @@ export function DMCharactersClient({
                                             character.id
                                         )}
                                         maxLevel={maxLevel}
+                                        useClassMode={useClassMode}
                                         actions={{
                                             onLevelUp:
                                                 character.level < maxLevel

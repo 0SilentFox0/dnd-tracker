@@ -6,19 +6,18 @@ import { useRouter } from 'next/navigation';
 import { useCharacterRoster } from './useCharacterRoster';
 import { useDmCharacterEditor } from './useDmCharacterEditor';
 
-import { useCampaignRules } from '@/lib/hooks/campaigns';
-import { useCampaignSystem } from '@/lib/hooks/systems';
+import type { HeroClassMode } from '@/types/classes';
 
 export function useProfileEditor({
     campaignId,
     characterId,
-    systemKey,
+    classMode,
     hasChoices,
     onDone,
 }: {
     campaignId: string;
     characterId: string;
-    systemKey: string;
+    classMode: HeroClassMode;
     hasChoices: boolean;
     onDone: () => void;
 }) {
@@ -27,15 +26,11 @@ export function useProfileEditor({
     const editor = useDmCharacterEditor({
         campaignId,
         characterId,
+        classesById: classMode.byId,
         onSaved: onDone,
     });
 
-    const classesEnabled = !!useCampaignRules(campaignId).data?.classes.enabled;
-
-    const { def: system, system: current } = useCampaignSystem(
-        campaignId,
-        systemKey
-    );
+    const { enabled: classesEnabled } = classMode;
 
     const roster = useCharacterRoster(campaignId);
 
@@ -61,9 +56,7 @@ export function useProfileEditor({
 
     const allClasses = formData.basicInfo.classes ?? [];
 
-    const heroClasses = allClasses.filter((e) => e.classId);
-
-    const heroClassMode = classesEnabled && heroClasses.length > 0;
+    const heroClassMode = classesEnabled && allClasses.some((e) => e.classId);
 
     const classLevelUp =
         classesEnabled && allClasses.length > 0
@@ -85,12 +78,9 @@ export function useProfileEditor({
 
     return {
         editor,
-        system,
-        current,
         holders,
         remove,
         classesEnabled,
-        heroClasses,
         heroClassMode,
         showChoices: heroClassMode || hasChoices,
         classLevelUp,

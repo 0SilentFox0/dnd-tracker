@@ -16,14 +16,6 @@ vi.mock('@/lib/hooks/campaigns', async (orig) => ({
     ...(await orig<object>()),
     useCampaignRules: () => ({ data: h.rules }),
 }));
-vi.mock('@/systems/d20/hooks/classes', () => ({
-    useClassMode: () => ({
-        enabled: false,
-        byId: {},
-        classes: [],
-        pending: false,
-    }),
-}));
 
 const hero = {
     id: 'a',
