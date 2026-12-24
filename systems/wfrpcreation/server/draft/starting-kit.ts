@@ -9,7 +9,7 @@ import {
     type CareerClass,
     type StartingItem,
     type StartingTrapping,
-} from '@/systems/wfrp/rules/creation';
+} from '@/systems/wfrpcreation/rules';
 
 // the book writes class names in the plural
 const nameKey = (name: string) => name.trim().toLowerCase().replace(/s$/, '');

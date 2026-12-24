@@ -5,14 +5,14 @@ import { parseRules } from '@/lib/utils/rules/schema';
 import {
     listRaceProfiles,
     saveRaceProfile,
-} from '@/systems/wfrp/server/race-profile';
+} from '@/systems/wfrpcreation/server/race-profile';
 
 vi.mock('@/lib/db', () => ({ prisma: {} }));
 vi.mock('@/lib/utils/api/api-auth', () => ({
     requireCampaignAccess: vi.fn(),
     requireDM: vi.fn(),
 }));
-vi.mock('@/systems/wfrp/server/race-profile', () => ({
+vi.mock('@/systems/wfrpcreation/server/race-profile', () => ({
     listRaceProfiles: vi.fn(),
     saveRaceProfile: vi.fn(),
 }));

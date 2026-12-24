@@ -6,9 +6,9 @@ import { prisma } from '@/lib/db';
 import { lockPlayerDrafts } from '@/lib/server/characters/draft-lock';
 import { SECTION_DEFAULTS } from '@/lib/utils/rules/defaults';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import { planDraft } from '@/systems/wfrp/rules/creation';
+import { planDraft } from '@/systems/wfrpcreation/rules';
 import { parseProfile } from '@/systems/wfrp/rules/species/schema';
-import { createWfrpDraft } from '@/systems/wfrp/server/draft/create-wfrp-draft';
+import { createWfrpDraft } from '@/systems/wfrpcreation/server/draft/create-wfrp-draft';
 
 vi.unmock('@/lib/i18n/translator');
 vi.mock('@/lib/db', () => ({
@@ -35,9 +35,9 @@ vi.mock('@/lib/supabase/avatar-storage', () => ({
     })),
 }));
 vi.mock('@/lib/utils/rules/systems', () => ({ ruleSystemOf: vi.fn() }));
-vi.mock('@/systems/wfrp/rules/creation', async (importOriginal) => ({
+vi.mock('@/systems/wfrpcreation/rules', async (importOriginal) => ({
     ...(await importOriginal<
-        typeof import('@/systems/wfrp/rules/creation')
+        typeof import('@/systems/wfrpcreation/rules')
     >()),
     planDraft: vi.fn(),
     isUsableProfile: vi.fn(() => true),
@@ -227,8 +227,8 @@ describe('starting kit', () => {
 
     beforeEach(async () => {
         const { planDraft: real } = await vi.importActual<
-            typeof import('@/systems/wfrp/rules/creation')
-        >('@/systems/wfrp/rules/creation');
+            typeof import('@/systems/wfrpcreation/rules')
+        >('@/systems/wfrpcreation/rules');
 
         const { parseProfile: realProfile } = await vi.importActual<
             typeof import('@/systems/wfrp/rules/species/schema')

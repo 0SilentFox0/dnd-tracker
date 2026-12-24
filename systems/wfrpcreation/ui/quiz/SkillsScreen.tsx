@@ -16,7 +16,7 @@ import {
     CAREER_SKILL_PURCHASES,
     LANGUAGE_PURCHASES,
     SKILL_PURCHASE_CAP,
-} from '@/systems/wfrp/rules/creation';
+} from '@/systems/wfrpcreation/rules';
 
 type Canon = NonNullable<WfrpDraftFormState['canon']>;
 

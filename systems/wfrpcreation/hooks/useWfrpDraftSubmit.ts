@@ -9,12 +9,12 @@ import { characterKeys, characterWriteKeys } from '@/lib/hooks/characters';
 import type {
     WfrpDraftIdentityInput,
     WfrpDraftInput,
-} from '@/systems/wfrp/api/draft';
+} from '@/systems/wfrpcreation/api/draft';
 import {
     createWfrpDraft,
     updateWfrpDraftIdentity,
-} from '@/systems/wfrp/api/draft';
-import type { CreationPicks } from '@/systems/wfrp/rules/creation';
+} from '@/systems/wfrpcreation/api/draft';
+import type { CreationPicks } from '@/systems/wfrpcreation/rules';
 
 export interface WfrpDraftSubmitOptions {
     campaignId: string;

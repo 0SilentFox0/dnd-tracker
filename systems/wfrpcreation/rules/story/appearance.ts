@@ -1,4 +1,4 @@
-import type { SpeciesProfile } from '../../species/profile';
+import type { SpeciesProfile } from '@/systems/wfrp/rules/public';
 
 import { rollDie } from '@/lib/utils/common/dice';
 import type { Rng } from '@/lib/utils/common/rng';

@@ -14,15 +14,15 @@ import { mulberry32 } from '@/lib/utils/common/rng';
 import {
     createWfrpDraft,
     updateWfrpDraftIdentity,
-} from '@/systems/wfrp/api/draft';
-import { WFRP_DRAFT_GOALS_MAX } from '@/systems/wfrp/rules/creation/story';
+} from '@/systems/wfrpcreation/api/draft';
+import { WFRP_DRAFT_GOALS_MAX } from '@/systems/wfrpcreation/rules/story';
 import { DEFAULT_ADVANCEMENT_RULES } from '@/systems/wfrpcareers/rules/advancement/rules';
 
 const push = vi.hoisted(() => vi.fn());
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
 
-vi.mock('@/systems/wfrp/api/draft', () => ({
+vi.mock('@/systems/wfrpcreation/api/draft', () => ({
     createWfrpDraft: vi.fn().mockResolvedValue({}),
     updateWfrpDraftIdentity: vi.fn().mockResolvedValue({}),
 }));
@@ -79,7 +79,7 @@ vi.mock('@/lib/hooks/races', () => ({
         isPending: false,
     }),
 }));
-vi.mock('@/systems/wfrp/hooks/creation/useRaceProfiles', () => ({
+vi.mock('@/systems/wfrpcreation/hooks/useRaceProfiles', () => ({
     useRaceProfiles: () => ({
         data: [
             { raceId: 'r1', profile },

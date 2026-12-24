@@ -10,7 +10,7 @@ import {
 import '@/lib/test/install-systems';
 import { mulberry32 } from '@/lib/utils/common/rng';
 import { CHARACTERISTIC_KEYS } from '@/systems/wfrp/rules/characteristics/constants';
-import type { SpeciesProfile } from '@/systems/wfrp/rules/creation';
+import type { SpeciesProfile } from '@/systems/wfrpcreation/rules';
 
 const profile: SpeciesProfile = {
     mods: {},

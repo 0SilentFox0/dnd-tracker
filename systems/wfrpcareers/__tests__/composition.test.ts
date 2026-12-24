@@ -36,7 +36,7 @@ const OPERATIONS = [
 ];
 
 /** The dependants go too: a stored list without them is the only valid one */
-const OFF = ['-wfrpcareers', '-wfrpdowntime', '-wfrpmagic'];
+const OFF = ['-wfrpcareers', '-wfrpcreation', '-wfrpdowntime', '-wfrpmagic'];
 
 const layersOf = (modules?: string[]) => {
     const system = { key: 'wfrp', modules };
@@ -78,7 +78,7 @@ describe('wfrpcareers module composition', () => {
     });
 
     it('takes its screens, section, kind, routes and operations away without it', () => {
-        const on = layersOf(['-wfrpdowntime', '-wfrpmagic']);
+        const on = layersOf(['-wfrpcreation', '-wfrpdowntime', '-wfrpmagic']);
 
         const off = layersOf(OFF);
 
@@ -106,12 +106,13 @@ describe('wfrpcareers module composition', () => {
         expect(missingFixed({ key: 'wfrp' })).toEqual([]);
         expect(missingFixed({ key: 'wfrp', modules: OFF })).toEqual([
             { code: 'missingRequires', module: 'wfrp', detail: 'wfrpcareers' },
+            { code: 'missingRequires', module: 'wfrp', detail: 'wfrpcreation' },
             { code: 'missingRequires', module: 'wfrp', detail: 'wfrpmagic' },
         ]);
     });
 
-    it('downtime and magic do not play without it', () => {
-        for (const id of ['-wfrpdowntime', '-wfrpmagic'])
+    it('creation, downtime and magic do not play without it', () => {
+        for (const id of ['-wfrpcreation', '-wfrpdowntime', '-wfrpmagic'])
             expect(
                 validateComposition({
                     key: 'wfrp',

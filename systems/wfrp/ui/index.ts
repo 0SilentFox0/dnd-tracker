@@ -3,7 +3,6 @@ import dynamic from 'next/dynamic';
 import { ActionResult } from './battle/ActionResult';
 import { D100RollBody } from './battle/D100RollBody';
 import { D100RollTitle } from './battle/D100RollTitle';
-import { WFRP_UI_GROUPS } from './groups';
 import { HeroStats } from './HeroStats';
 import { WFRP_UI_ICONS } from './icons';
 import { ResourceFields } from './ResourceFields';
@@ -15,7 +14,6 @@ import { SystemConditionsDialog } from './SystemConditionsDialog';
 import { UnitStatsFields } from './UnitStatsFields';
 
 import { type SystemBattleUi, type SystemUi } from '@/components/systems/types';
-import { composeParts } from '@/lib/utils/rules/systems/compose';
 import { WFRP_POOLS } from '@/systems/wfrp/rules/resource-pools';
 import { SHEET_SLOT } from '@/systems/wfrp/rules/slots';
 
@@ -71,7 +69,7 @@ export const WFRP_UI_ICON_MAP = Object.assign(
     ...Object.values(WFRP_UI_ICONS)
 ) as NonNullable<SystemUi['uiIcons']>;
 
-const WFRP_BASE_UI: SystemUi = {
+export const WFRP_MODULE_UI: SystemUi = {
     battle,
     uiIcons: WFRP_UI_ICON_MAP,
     rulesSections: {
@@ -100,5 +98,3 @@ const WFRP_BASE_UI: SystemUi = {
         };
     },
 };
-
-export const WFRP_MODULE_UI = composeParts(WFRP_BASE_UI, WFRP_UI_GROUPS);

@@ -46,6 +46,21 @@ export {
     skillDef,
 } from '@/systems/wfrp/rules/skills/catalog';
 
+// Species profiles
+export {
+    APPEARANCE_COLOURS,
+    type AppearanceColour,
+} from '@/systems/wfrp/rules/species/colours';
+export {
+    isUsableProfile,
+    type SpeciesProfile,
+    STAT_FLOOR,
+} from '@/systems/wfrp/rules/species/profile';
+export {
+    parseProfile,
+    SpeciesProfileSchema,
+} from '@/systems/wfrp/rules/species/schema';
+
 // Talents and the state a spell or a battle leaves pending
 export {
     type SpellXpKind,

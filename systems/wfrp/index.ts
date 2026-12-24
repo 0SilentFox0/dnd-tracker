@@ -42,7 +42,6 @@ import { WFRP_CONDITIONS } from './rules/conditions';
 import { WFRP_CONDITION_SET } from './rules/conditions/standard-set';
 import { editionOf } from './rules/edition';
 import { WFRP_EQUIPMENT } from './rules/equipment';
-import { WFRP_GROUPS } from './rules/groups';
 import { describeWfrpLog } from './rules/log/describe';
 import { wfrpAddPending, wfrpAddSessionUsed } from './rules/persist-added';
 import { redactWfrpSlot } from './rules/redact';
@@ -64,11 +63,10 @@ import { WFRP_TURN } from './rules/turn';
 import { COINS } from '@/lib/constants/inventory';
 import { sheetScores, textRef } from '@/lib/utils/battle/kit';
 import { noMagic } from '@/lib/utils/battle/spell/none';
-import { composeSystem } from '@/lib/utils/rules/systems/compose';
 import type { SystemData } from '@/lib/utils/rules/systems/slot';
 import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
 
-const WFRP_BASE: RuleSystemDefinition = {
+export const WFRP_MODULE: RuleSystemDefinition = {
     key: 'wfrp',
     participant: {
         fromCharacter: [sheetScores],
@@ -177,5 +175,3 @@ const WFRP_BASE: RuleSystemDefinition = {
     items: false,
     inventory: true,
 };
-
-export const WFRP_MODULE = composeSystem(WFRP_BASE, WFRP_GROUPS);

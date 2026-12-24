@@ -19,16 +19,18 @@ import { type CampaignAccessResult } from '@/lib/utils/api/api-auth';
 import { parseBody } from '@/lib/utils/api/parse-body';
 import { heroInitiativeRange } from '@/lib/utils/characters/initiative-range';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
+import {
+    editionOf,
+    parseProfile,
+    WFRP_ERRORS,
+} from '@/systems/wfrp/rules/public';
 import {
     type CanonCtx,
     isUsableProfile,
     planDraft,
     type StartingItem,
-} from '@/systems/wfrp/rules/creation';
-import { editionOf } from '@/systems/wfrp/rules/edition';
-import { parseProfile } from '@/systems/wfrp/rules/species/schema';
-import { withStoredTalentStats } from '@/systems/wfrp/server/talent-stats';
+} from '@/systems/wfrpcreation/rules';
+import { withStoredTalentStats } from '@/systems/wfrp/server/public';
 import { toCareerData } from '@/systems/wfrpcareers/server/content/row';
 
 type Campaign = CampaignAccessResult['campaign'];

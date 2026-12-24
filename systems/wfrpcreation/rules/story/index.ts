@@ -1,4 +1,7 @@
-export { APPEARANCE_COLOURS, type AppearanceColour } from '../../species/colours';
+export {
+    APPEARANCE_COLOURS,
+    type AppearanceColour,
+} from '@/systems/wfrp/rules/public';
 export { rollAppearance } from './appearance';
 export { rollStory, STORY_TABLES } from './tables';
 export {

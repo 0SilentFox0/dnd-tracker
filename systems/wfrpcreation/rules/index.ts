@@ -1,4 +1,8 @@
-export { isUsableProfile, type SpeciesProfile, STAT_FLOOR } from '../species/profile';
+export {
+    isUsableProfile,
+    type SpeciesProfile,
+    STAT_FLOOR,
+} from '@/systems/wfrp/rules/public';
 export {
     BONUS_TRAPPINGS,
     CANON_FREE_POINT_MAX,

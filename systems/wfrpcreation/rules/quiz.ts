@@ -1,4 +1,4 @@
-import type { SpeciesProfile } from '../species/profile';
+import type { SpeciesProfile } from '@/systems/wfrp/rules/public';
 import type { CreationPicks, PlanDraftResult } from './plan';
 import type { CreationRolls } from './roll';
 

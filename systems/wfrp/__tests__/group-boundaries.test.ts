@@ -9,13 +9,7 @@ const ROOT = path.resolve(__dirname, '../../..');
 const WFRP = 'systems/wfrp';
 
 /** Path patterns of what leaves for its own module; the rest of the folder is the base */
-const GROUPS: Record<string, readonly RegExp[]> = {
-    creation: [
-        /^(rules|hooks|ui)\/creation\//,
-        /^server\/(draft\/|race-profile)/,
-        /^api\/(draft|races)\./,
-    ],
-};
+const GROUPS: Record<string, readonly RegExp[]> = {};
 
 /** Files that put the parts together: the entries, the lists of groups and the public surface */
 const ASSEMBLY = [
@@ -26,9 +20,7 @@ const ASSEMBLY = [
 ];
 
 /** Modules already cut out that a group takes from; its future `requires` */
-const TAKES_FROM: Record<string, readonly string[]> = {
-    creation: ['wfrpcareers'],
-};
+const TAKES_FROM: Record<string, readonly string[]> = {};
 
 const groupOf = (file: string): string =>
     ASSEMBLY.some((re) => re.test(file))

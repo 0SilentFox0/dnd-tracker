@@ -5,12 +5,12 @@ import { errorResponse } from '@/lib/server/systems/kit';
 import type { SystemHandler } from '@/lib/server/systems/types';
 import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/cache-headers';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import type { SpeciesProfile } from '@/systems/wfrp/rules/creation';
-import { SpeciesProfileSchema } from '@/systems/wfrp/rules/species/schema';
+import type { SpeciesProfile } from '@/systems/wfrpcreation/rules';
+import { SpeciesProfileSchema } from '@/systems/wfrp/rules/public';
 import {
     listRaceProfiles,
     saveRaceProfile,
-} from '@/systems/wfrp/server/race-profile';
+} from '@/systems/wfrpcreation/server/race-profile';
 
 type SaveInput = { query: { raceId: string }; body: SpeciesProfile };
 

@@ -6,7 +6,7 @@ import {
     planDraft,
     type PlanDraftResult,
     type SpeciesProfile,
-} from '@/systems/wfrp/rules/creation';
+} from '@/systems/wfrpcreation/rules';
 
 type PlanRules = Parameters<typeof planDraft>[1]['rules'];
 

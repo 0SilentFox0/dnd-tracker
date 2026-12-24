@@ -7,7 +7,7 @@ import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 
 vi.mock('@/lib/db', () => ({ prisma: {} }));
 vi.mock('@/lib/utils/api/api-auth', () => ({ requireCampaignAccess: vi.fn() }));
-vi.mock('@/systems/wfrp/server/draft/create-wfrp-draft', () => ({
+vi.mock('@/systems/wfrpcreation/server/draft/create-wfrp-draft', () => ({
     createWfrpDraft: vi.fn(async () => NextResponse.json({ wfrp: true })),
 }));
 vi.mock('@/lib/server/systems/lookup', async (importOriginal) => {
@@ -24,7 +24,7 @@ vi.mock('@/lib/server/systems/lookup', async (importOriginal) => {
 });
 
 import * as apiAuth from '@/lib/utils/api/api-auth';
-import { createWfrpDraft } from '@/systems/wfrp/server/draft/create-wfrp-draft';
+import { createWfrpDraft } from '@/systems/wfrpcreation/server/draft/create-wfrp-draft';
 
 let createDraft: typeof import('../create-draft').createDraft;
 

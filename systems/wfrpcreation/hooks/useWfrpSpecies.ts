@@ -1,10 +1,10 @@
 import { useMemo } from 'react';
 
-import type { RaceProfileItem } from '@/systems/wfrp/api/races';
+import type { RaceProfileItem } from '@/systems/wfrpcreation/api/races';
 import {
     isUsableProfile,
     type SpeciesProfile,
-} from '@/systems/wfrp/rules/creation';
+} from '@/systems/wfrpcreation/rules';
 import type { Race } from '@/types/races';
 
 export function useWfrpSpecies({

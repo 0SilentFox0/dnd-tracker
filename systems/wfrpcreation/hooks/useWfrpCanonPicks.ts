@@ -1,11 +1,11 @@
 import { useCallback, useMemo, useState } from 'react';
 
-import type { CharacteristicKey } from '@/systems/wfrp/rules/characteristics/constants';
+import type { CharacteristicKey } from '@/systems/wfrp/rules/public';
 import {
     type CanonPicks,
     CAREER_SKILL_PURCHASES,
     SKILL_PURCHASE_CAP,
-} from '@/systems/wfrp/rules/creation';
+} from '@/systems/wfrpcreation/rules';
 
 type CareerBound = {
     careerId?: string;

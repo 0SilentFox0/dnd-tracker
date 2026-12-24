@@ -33,7 +33,7 @@ import { grimData } from '../systems/wfrp/__tests__/pack-helpers';
 import type { Row } from '../systems/wfrp/common';
 
 import { createCampaignForUser } from '@/lib/server/campaigns/create-campaign';
-import { listRaceProfiles } from '@/systems/wfrp/server/race-profile';
+import { listRaceProfiles } from '@/systems/wfrpcreation/server/race-profile';
 
 // whole packs are imported, which takes over 30 s on a busy machine
 vi.setConfig({ testTimeout: 120_000 });

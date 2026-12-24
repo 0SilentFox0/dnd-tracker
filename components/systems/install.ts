@@ -136,6 +136,14 @@ export const LOADERS: Record<string, Loader> = {
                 (m) => m.WFRPCORRUPTION_MODULE_UI
             ),
     },
+    wfrpcreation: {
+        rules: () =>
+            import('@/systems/wfrpcreation').then((m) => m.WFRPCREATION_MODULE),
+        ui: () =>
+            import('@/systems/wfrpcreation/ui').then(
+                (m) => m.WFRPCREATION_MODULE_UI
+            ),
+    },
     wfrpdowntime: {
         rules: () =>
             import('@/systems/wfrpdowntime').then((m) => m.WFRPDOWNTIME_MODULE),

@@ -9,9 +9,9 @@ import '@/lib/test/install-systems';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 import { mulberry32 } from '@/lib/utils/common/rng';
-import { useStoryQuiz } from '@/systems/wfrp/hooks/creation/useStoryQuiz';
-import { useWfrpIdentityDraft } from '@/systems/wfrp/hooks/creation/useWfrpIdentityDraft';
-import { STORY_BLOCKS } from '@/systems/wfrp/rules/creation/story/types';
+import { useStoryQuiz } from '@/systems/wfrpcreation/hooks/useStoryQuiz';
+import { useWfrpIdentityDraft } from '@/systems/wfrpcreation/hooks/useWfrpIdentityDraft';
+import { STORY_BLOCKS } from '@/systems/wfrpcreation/rules/story/types';
 
 enableRealIntl();
 afterEach(cleanup);

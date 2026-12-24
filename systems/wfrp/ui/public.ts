@@ -6,4 +6,9 @@ export {
 export { wfrpBinding } from '@/systems/wfrp/ui/characteristics-binding';
 export { HeroStatTile } from '@/systems/wfrp/ui/HeroStatTile';
 export { wfrpIcon } from '@/systems/wfrp/ui/icons';
-export { skillLabel, skillName, specName } from '@/systems/wfrp/ui/skill-label';
+export {
+    type GameTermsT,
+    skillLabel,
+    skillName,
+    specName,
+} from '@/systems/wfrp/ui/skill-label';

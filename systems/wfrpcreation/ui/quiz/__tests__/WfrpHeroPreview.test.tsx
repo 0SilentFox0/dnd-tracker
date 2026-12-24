@@ -7,7 +7,7 @@ import { makeCareer, makeForm } from './make-form';
 
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithConfirm } from '@/lib/i18n/test/render-uk';
-import type { SpeciesProfile } from '@/systems/wfrp/rules/creation';
+import type { SpeciesProfile } from '@/systems/wfrpcreation/rules';
 import { SpeciesProfileSchema } from '@/systems/wfrp/rules/species/schema';
 import type { Race } from '@/types/races';
 

@@ -10,8 +10,8 @@ import { raceProfileKeys } from '@/lib/hooks/races';
 import {
     useRaceProfiles,
     useSaveRaceProfile,
-} from '@/systems/wfrp/hooks/creation/useRaceProfiles';
-import { useWfrpSpecies } from '@/systems/wfrp/hooks/creation/useWfrpSpecies';
+} from '@/systems/wfrpcreation/hooks/useRaceProfiles';
+import { useWfrpSpecies } from '@/systems/wfrpcreation/hooks/useWfrpSpecies';
 import {
     careerKeys,
     useCareers,
@@ -35,7 +35,7 @@ vi.mock('@/systems/wfrpcareers/api/careers', () => ({
     updateCareer: api.updateCareer,
     deleteCareer: api.deleteCareer,
 }));
-vi.mock('@/systems/wfrp/api/races', () => ({
+vi.mock('@/systems/wfrpcreation/api/races', () => ({
     getRaceProfiles: api.getRaceProfiles,
     saveRaceProfile: api.saveRaceProfile,
 }));

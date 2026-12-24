@@ -12,7 +12,7 @@ import {
     type CreationPicks,
     type CreationRolls,
     DISTRIBUTION_CAP,
-} from '@/systems/wfrp/rules/creation';
+} from '@/systems/wfrpcreation/rules';
 
 const NO_BONUS: NonNullable<CanonPicks['distribution']> = {};
 

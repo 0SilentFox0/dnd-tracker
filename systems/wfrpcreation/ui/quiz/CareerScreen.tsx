@@ -15,7 +15,7 @@ import { BoardPanel } from '@/components/quiz/board/BoardPanel';
 import { BoardSection } from '@/components/quiz/board/BoardSection';
 import { CrestIcon } from '@/components/quiz/QuizIcons';
 import { useRovingIndex, useSearch } from '@/lib/hooks/common';
-import { CAREER_ROLLS } from '@/systems/wfrp/rules/creation';
+import { CAREER_ROLLS } from '@/systems/wfrpcreation/rules';
 import { readStatus } from '@/systems/wfrpcareers/rules/status';
 import type { CareerData } from '@/systems/wfrpcareers/rules/types';
 

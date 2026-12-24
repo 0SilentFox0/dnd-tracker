@@ -516,6 +516,10 @@
       "name": "Corruption",
       "summary": "Corruption points for dark temptations, and mutations of body and mind that change a hero's characteristics."
     },
+    "wfrpcreation": {
+      "name": "Hero creation",
+      "summary": "A step-by-step quiz for a new hero: species, career, characteristics, talents and story; the species profiles behind its rolls."
+    },
     "wfrpdowntime": {
       "name": "Downtime",
       "summary": "Endeavours between adventures: earning, training, healing, ailments and events of the passed period."

@@ -16,6 +16,7 @@ import { SKILLTREES_MODULE_UI } from '@/systems/skilltrees/ui';
 import { WFRP_MODULE_UI } from '@/systems/wfrp/ui';
 import { WFRPCAREERS_MODULE_UI } from '@/systems/wfrpcareers/ui';
 import { WFRPCORRUPTION_MODULE_UI } from '@/systems/wfrpcorruption/ui';
+import { WFRPCREATION_MODULE_UI } from '@/systems/wfrpcreation/ui';
 import { WFRPDOWNTIME_MODULE_UI } from '@/systems/wfrpdowntime/ui';
 import { WFRPMAGIC_MODULE_UI } from '@/systems/wfrpmagic/ui';
 import { WFRPPSYCHOLOGY_MODULE_UI } from '@/systems/wfrppsychology/ui';
@@ -36,6 +37,7 @@ export const MODULE_UI: Record<string, ModuleEntry<SystemUi>> = {
     wfrp: WFRP_MODULE_UI,
     wfrpcareers: WFRPCAREERS_MODULE_UI,
     wfrpcorruption: WFRPCORRUPTION_MODULE_UI,
+    wfrpcreation: WFRPCREATION_MODULE_UI,
     wfrpdowntime: WFRPDOWNTIME_MODULE_UI,
     wfrpmagic: WFRPMAGIC_MODULE_UI,
     wfrppsychology: WFRPPSYCHOLOGY_MODULE_UI,

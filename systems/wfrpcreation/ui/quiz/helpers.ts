@@ -3,10 +3,10 @@ import type { WfrpDraftFormState } from '../types';
 import {
     CHARACTERISTIC_KEYS,
     type CharacteristicKey,
-} from '@/systems/wfrp/rules/characteristics/constants';
-import { STAT_FLOOR } from '@/systems/wfrp/rules/creation';
-import type { WfrpQuestionId } from '@/systems/wfrp/rules/creation/quiz';
-import { type GameTermsT, skillLabel } from '@/systems/wfrp/ui/skill-label';
+} from '@/systems/wfrp/rules/public';
+import { STAT_FLOOR } from '@/systems/wfrpcreation/rules';
+import type { WfrpQuestionId } from '@/systems/wfrpcreation/rules/quiz';
+import { type GameTermsT, skillLabel } from '@/systems/wfrp/ui/public';
 
 /** The question is marked only after "Create" has pointed at it */
 export const isInvalid = (form: WfrpDraftFormState, question: WfrpQuestionId) =>

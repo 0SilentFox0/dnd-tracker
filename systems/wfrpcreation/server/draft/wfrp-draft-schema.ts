@@ -4,10 +4,12 @@ import { CharacterType, GoalKind } from '@/lib/constants/characters';
 import type {
     WfrpDraftIdentityInput,
     WfrpDraftInput,
-} from '@/systems/wfrp/api/draft';
-import { SKILL_ADVANCE_KEY_RE } from '@/systems/wfrp/rules/characteristics/constants';
-import { CHARACTERISTIC_KEYS } from '@/systems/wfrp/rules/characteristics/constants';
-import { WFRP_DRAFT_GOALS_MAX } from '@/systems/wfrp/rules/creation/story/types';
+} from '@/systems/wfrpcreation/api/draft';
+import {
+    CHARACTERISTIC_KEYS,
+    SKILL_ADVANCE_KEY_RE,
+} from '@/systems/wfrp/rules/public';
+import { WFRP_DRAFT_GOALS_MAX } from '@/systems/wfrpcreation/rules/story/types';
 
 const roll = z.array(z.number().int()).max(12);
 

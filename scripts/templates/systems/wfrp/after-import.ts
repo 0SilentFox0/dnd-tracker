@@ -7,8 +7,8 @@ import '@/lib/utils/rules/systems/registry';
 import { prisma } from '@/lib/db';
 import { jsonContent } from '@/lib/utils/common/json';
 import { nameKey } from '@/lib/utils/content/import';
-import type { SpeciesProfile } from '@/systems/wfrp/rules/creation';
-import { saveRaceProfile } from '@/systems/wfrp/server/race-profile';
+import type { SpeciesProfile } from '@/systems/wfrpcreation/rules';
+import { saveRaceProfile } from '@/systems/wfrpcreation/server/race-profile';
 
 type Ctx = Parameters<NonNullable<PackHooks['afterImport']>>[0];
 

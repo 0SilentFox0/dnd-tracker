@@ -7,9 +7,9 @@ import { describe, expect, it, vi } from 'vitest';
 import { useRaceProfiles, useSaveRaceProfile } from '../useRaceProfiles';
 
 import { raceProfileKeys } from '@/lib/hooks/races';
-import { getRaceProfiles, saveRaceProfile } from '@/systems/wfrp/api/races';
+import { getRaceProfiles, saveRaceProfile } from '@/systems/wfrpcreation/api/races';
 
-vi.mock('@/systems/wfrp/api/races', () => ({
+vi.mock('@/systems/wfrpcreation/api/races', () => ({
     getRaceProfiles: vi.fn(),
     saveRaceProfile: vi.fn(),
 }));

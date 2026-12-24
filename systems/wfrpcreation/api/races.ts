@@ -1,6 +1,6 @@
 import { campaignGet, campaignPut } from '@/lib/api/client';
 import { systemPath } from '@/lib/api/system';
-import type { SpeciesProfile } from '@/systems/wfrp/rules/species/profile';
+import type { SpeciesProfile } from '@/systems/wfrp/rules/public';
 
 export interface RaceProfileItem {
     raceId: string;

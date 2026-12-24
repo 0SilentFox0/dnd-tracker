@@ -1,8 +1,8 @@
 import {
     CHARACTERISTIC_KEYS,
     type CharacteristicKey,
-} from '../characteristics/constants';
-import type { SpeciesProfile } from '../species/profile';
+    type SpeciesProfile,
+} from '@/systems/wfrp/rules/public';
 import {
     beginningTrappings,
     type CareerClass,

@@ -14,13 +14,13 @@ import { useCampaignMembers } from '@/lib/hooks/campaigns';
 import { useCharacterQuiz } from '@/lib/hooks/characters';
 import { cryptoRandom } from '@/lib/utils/common/dice';
 import type { Rng } from '@/lib/utils/common/rng';
-import type { WfrpDraftIdentityInput } from '@/systems/wfrp/api/draft';
+import type { WfrpDraftIdentityInput } from '@/systems/wfrpcreation/api/draft';
 import {
     buildWfrpQuiz,
     stepOfError,
     wfrpFilled,
     type WfrpQuizStepId,
-} from '@/systems/wfrp/rules/creation/quiz';
+} from '@/systems/wfrpcreation/rules/quiz';
 
 export interface WfrpDraftFormOptions {
     campaignId: string;

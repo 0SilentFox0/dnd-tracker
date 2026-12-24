@@ -32,7 +32,7 @@ vi.mock('@/lib/cache/tags', async (orig) => ({
 import { importPack } from '../lib/import-pack';
 
 import { createCampaignForUser } from '@/lib/server/campaigns/create-campaign';
-import { listRaceProfiles } from '@/systems/wfrp/server/race-profile';
+import { listRaceProfiles } from '@/systems/wfrpcreation/server/race-profile';
 
 const marker = `grimload-${randomUUID()}`;
 

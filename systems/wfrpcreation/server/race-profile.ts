@@ -11,12 +11,12 @@ import {
     type RefKindSpec,
 } from '@/lib/server/systems/kit';
 import { jsonContentInput } from '@/lib/utils/common/json';
-import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
-import type { SpeciesProfile } from '@/systems/wfrp/rules/creation';
+import { WFRP_ERRORS } from '@/systems/wfrp/rules/public';
+import type { SpeciesProfile } from '@/systems/wfrpcreation/rules';
 import {
     parseSpeciesProfile,
     profileRefIds,
-} from '@/systems/wfrp/server/species-profile';
+} from '@/systems/wfrp/server/public';
 
 const CAREER_REF: RefKindSpec = {
     count: (campaignId, ids) =>

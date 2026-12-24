@@ -5,12 +5,12 @@ import type { useWfrpSpecies } from './useWfrpSpecies';
 import {
     CHARACTERISTIC_KEYS,
     type CharacteristicKey,
-} from '@/systems/wfrp/rules/characteristics/constants';
+} from '@/systems/wfrp/rules/public';
 import {
     CANON_FREE_POINT_MAX,
     type CanonCtx,
     DISTRIBUTION_CAP,
-} from '@/systems/wfrp/rules/creation';
+} from '@/systems/wfrpcreation/rules';
 import { FREE_POINT_MAX } from '@/systems/wfrpcareers/rules/advancement/rules';
 
 type Draft = ReturnType<typeof useWfrpDraftPicks>;

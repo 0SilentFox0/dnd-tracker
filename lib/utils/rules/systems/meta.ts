@@ -18,6 +18,7 @@ import { SKILLTREES_META } from '@/systems/skilltrees/meta';
 import { WFRP_META } from '@/systems/wfrp/meta';
 import { WFRPCAREERS_META } from '@/systems/wfrpcareers/meta';
 import { WFRPCORRUPTION_META } from '@/systems/wfrpcorruption/meta';
+import { WFRPCREATION_META } from '@/systems/wfrpcreation/meta';
 import { WFRPDOWNTIME_META } from '@/systems/wfrpdowntime/meta';
 import { WFRPMAGIC_META } from '@/systems/wfrpmagic/meta';
 import { WFRPPSYCHOLOGY_META } from '@/systems/wfrppsychology/meta';
@@ -257,6 +258,7 @@ export const SYSTEM_META = [
     WFRP_META,
     WFRPCAREERS_META,
     WFRPCORRUPTION_META,
+    WFRPCREATION_META,
     WFRPDOWNTIME_META,
     WFRPMAGIC_META,
     WFRPPSYCHOLOGY_META,

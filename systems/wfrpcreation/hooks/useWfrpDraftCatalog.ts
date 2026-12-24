@@ -4,7 +4,7 @@ import { useRaceProfiles } from './useRaceProfiles';
 
 import { useFeats } from '@/lib/hooks/feats';
 import { useRaces } from '@/lib/hooks/races';
-import type { CanonCtx } from '@/systems/wfrp/rules/creation';
+import type { CanonCtx } from '@/systems/wfrpcreation/rules';
 import { useCareers } from '@/systems/wfrpcareers/hooks';
 
 export function useWfrpDraftCatalog({

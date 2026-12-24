@@ -31,7 +31,7 @@ vi.mock('@/lib/server/campaigns/version', () => ({
 import {
     listRaceProfiles,
     saveRaceProfile,
-} from '@/systems/wfrp/server/race-profile';
+} from '@/systems/wfrpcreation/server/race-profile';
 import { WFRP_CONTENT_REFS } from '@/systems/wfrpcareers/server/content/refs';
 
 const marker = `rprof-${randomUUID()}`;

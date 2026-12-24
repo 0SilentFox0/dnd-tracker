@@ -3,10 +3,10 @@ import { useCallback, useMemo, useState } from 'react';
 import type { useRollReveal } from '@/lib/hooks/characters';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import type { Rng } from '@/lib/utils/common/rng';
-import type { SpeciesProfile } from '@/systems/wfrp/rules/creation';
-import { rollAppearance } from '@/systems/wfrp/rules/creation/story/appearance';
-import { composeStory } from '@/systems/wfrp/rules/creation/story/compose';
-import { rollStory } from '@/systems/wfrp/rules/creation/story/tables';
+import type { SpeciesProfile } from '@/systems/wfrpcreation/rules';
+import { rollAppearance } from '@/systems/wfrpcreation/rules/story/appearance';
+import { composeStory } from '@/systems/wfrpcreation/rules/story/compose';
+import { rollStory } from '@/systems/wfrpcreation/rules/story/tables';
 import {
     APPEARANCE_QUESTIONS,
     type RolledQuestionId,
@@ -14,7 +14,7 @@ import {
     STORY_QUESTIONS,
     type StoryAnswers,
     type StoryQuestionId,
-} from '@/systems/wfrp/rules/creation/story/types';
+} from '@/systems/wfrpcreation/rules/story/types';
 
 type Reveal = ReturnType<typeof useRollReveal<string>>;
 

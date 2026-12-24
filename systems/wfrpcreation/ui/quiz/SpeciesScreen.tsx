@@ -17,8 +17,8 @@ import { SwitchField } from '@/components/ui/switch-field';
 import { useConfirm } from '@/lib/hooks/common';
 import { memberOptions } from '@/lib/utils/campaigns/member-options';
 import { signedDelta } from '@/lib/utils/common/format';
-import { CHARACTERISTIC_KEYS } from '@/systems/wfrp/rules/characteristics/constants';
-import { LANGUAGE_PURCHASES } from '@/systems/wfrp/rules/creation';
+import { CHARACTERISTIC_KEYS } from '@/systems/wfrp/rules/public';
+import { LANGUAGE_PURCHASES } from '@/systems/wfrpcreation/rules';
 
 /** Every species at once: two rows, three when there are many */
 const columnsFor = (count: number) =>

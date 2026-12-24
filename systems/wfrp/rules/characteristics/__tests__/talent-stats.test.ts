@@ -150,7 +150,7 @@ describe('backfill plan (CMD-1)', () => {
 describe('writers of talents keep the cache in sync (CMD-1 guard)', () => {
     it.each([
         'systems/wfrp/server/advance-handler.ts',
-        'systems/wfrp/server/draft/create-wfrp-draft.ts',
+        'systems/wfrpcreation/server/draft/create-wfrp-draft.ts',
     ])('%s goes through withStoredTalentStats', (file) => {
         expect(readFileSync(file, 'utf8')).toContain('withStoredTalentStats(');
     });

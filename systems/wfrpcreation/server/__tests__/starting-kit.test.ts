@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
 import { exampleOf } from '@/lib/constants/import-aliases';
-import { careerClassReader } from '@/systems/wfrp/server/draft/starting-kit';
+import { careerClassReader } from '@/systems/wfrpcreation/server/draft/starting-kit';
 
 vi.unmock('@/lib/i18n/translator');
 vi.mock('@/lib/db', () => ({ prisma: {} }));

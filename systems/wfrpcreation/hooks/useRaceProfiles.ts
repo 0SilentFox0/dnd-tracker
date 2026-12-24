@@ -3,9 +3,9 @@ import { useQuery } from '@tanstack/react-query';
 import { useCrudMutation } from '@/lib/hooks/common';
 import { raceProfileKeys } from '@/lib/hooks/races';
 import { REFERENCE_STALE_MS } from '@/lib/providers/query-provider';
-import type { RaceProfileItem } from '@/systems/wfrp/api/races';
-import { getRaceProfiles, saveRaceProfile } from '@/systems/wfrp/api/races';
-import type { SpeciesProfile } from '@/systems/wfrp/rules/creation';
+import type { RaceProfileItem } from '@/systems/wfrpcreation/api/races';
+import { getRaceProfiles, saveRaceProfile } from '@/systems/wfrpcreation/api/races';
+import type { SpeciesProfile } from '@/systems/wfrpcreation/rules';
 
 export function useRaceProfiles(
     campaignId: string,

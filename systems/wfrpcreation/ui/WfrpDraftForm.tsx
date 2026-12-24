@@ -41,9 +41,9 @@ import type { CharacterTypeValue } from '@/lib/constants/characters';
 import { useEscape } from '@/lib/hooks/common';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import { errorMessage } from '@/lib/utils/common/error-message';
-import type { WfrpDraftIdentityInput } from '@/systems/wfrp/api/draft';
-import { useWfrpDraftForm } from '@/systems/wfrp/hooks/creation';
-import type { WfrpQuizStepId } from '@/systems/wfrp/rules/creation/quiz';
+import type { WfrpDraftIdentityInput } from '@/systems/wfrpcreation/api/draft';
+import { useWfrpDraftForm } from '@/systems/wfrpcreation/hooks';
+import type { WfrpQuizStepId } from '@/systems/wfrpcreation/rules/quiz';
 
 const STEPS: Record<
     WfrpQuizStepId,

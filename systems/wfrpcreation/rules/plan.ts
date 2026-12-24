@@ -2,8 +2,10 @@ import {
     CHARACTERISTIC_KEYS,
     type Characteristics,
     DEFAULT_CHARACTERISTICS,
-} from '../characteristics/keys';
-import { isUsableProfile, type SpeciesProfile, STAT_FLOOR } from '../species/profile';
+    isUsableProfile,
+    type SpeciesProfile,
+    STAT_FLOOR,
+} from '@/systems/wfrp/rules/public';
 import {
     CANON_FREE_POINT_MAX,
     type CanonCtx,

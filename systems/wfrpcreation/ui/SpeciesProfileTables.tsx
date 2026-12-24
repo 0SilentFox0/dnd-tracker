@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { AppearanceEditor } from './AppearanceEditor';
 import { type TableRow, TableRowsEditor } from './TableRowsEditor';
 
-import type { SpeciesProfile } from '@/systems/wfrp/rules/creation';
+import type { SpeciesProfile } from '@/systems/wfrpcreation/rules';
 
 const toRows = <K extends string>(
     rows: ({ max: number } & Record<K, string>)[],

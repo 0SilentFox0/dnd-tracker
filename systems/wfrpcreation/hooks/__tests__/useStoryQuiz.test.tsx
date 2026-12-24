@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import { useStoryQuiz } from '../useStoryQuiz';
 
-import type { SpeciesProfile } from '@/systems/wfrp/rules/creation';
+import type { SpeciesProfile } from '@/systems/wfrpcreation/rules';
 
 const fixedRng = (roll: number) => () => (roll - 1 + 0.5) / 100;
 

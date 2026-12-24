@@ -1,8 +1,8 @@
 import { ApiError } from '@/lib/api/client';
 import { RULE_SYSTEM_REGISTRY } from '@/lib/utils/rules/systems';
-import type { WfrpDraftIdentityInput } from '@/systems/wfrp/api/draft';
-import { CHARACTERISTIC_KEYS } from '@/systems/wfrp/rules/characteristics/constants';
-import type { CreationPicks } from '@/systems/wfrp/rules/creation';
+import type { WfrpDraftIdentityInput } from '@/systems/wfrpcreation/api/draft';
+import { CHARACTERISTIC_KEYS } from '@/systems/wfrp/rules/public';
+import type { CreationPicks } from '@/systems/wfrpcreation/rules';
 
 export type StatsMode = CreationPicks['stats']['mode'];
 

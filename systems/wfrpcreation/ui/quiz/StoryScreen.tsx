@@ -33,7 +33,7 @@ import { Textarea } from '@/components/ui/textarea';
 import type {
     StoryBlockId,
     StoryQuestionId,
-} from '@/systems/wfrp/rules/creation/story/types';
+} from '@/systems/wfrpcreation/rules/story/types';
 
 const BIOGRAPHY = 'biography';
 

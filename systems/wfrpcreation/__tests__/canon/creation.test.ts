@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { bookExample, CANON, LEGACY } from './book-example';
+import { bookExample, CANON, LEGACY } from '@/systems/wfrp/__tests__/canon/book-example';
 
 import {
     beginningTrappings,
@@ -13,7 +13,7 @@ import {
     planDraft,
     SKILL_PURCHASE_CAP,
     startingWealth,
-} from '@/systems/wfrp/rules/creation';
+} from '@/systems/wfrpcreation/rules';
 import { parseProfile } from '@/systems/wfrp/rules/species/schema';
 import { DEFAULT_ADVANCEMENT_RULES } from '@/systems/wfrpcareers/rules/advancement/rules';
 

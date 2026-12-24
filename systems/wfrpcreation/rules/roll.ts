@@ -1,6 +1,8 @@
-import { CHARACTERISTIC_KEYS } from '../characteristics/constants';
-import type { SpeciesProfile } from '../species/profile';
-import { rollTable } from '../tables/roll-table';
+import {
+    CHARACTERISTIC_KEYS,
+    rollTable,
+    type SpeciesProfile,
+} from '@/systems/wfrp/rules/public';
 
 import { rollDie } from '@/lib/utils/common/dice';
 import type { Rng } from '@/lib/utils/common/rng';

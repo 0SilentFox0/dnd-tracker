@@ -54,7 +54,7 @@ vi.mock('@/lib/hooks/feats', () => ({
     useFeats: () => ({ data: [{ id: 'f0', name: 'Hardy' }] }),
 }));
 
-vi.mock('@/systems/wfrp/hooks/creation', async (orig) => ({
+vi.mock('@/systems/wfrpcreation/hooks', async (orig) => ({
     ...(await orig<object>()),
     useRaceProfiles: () => ({
         isPending: false,

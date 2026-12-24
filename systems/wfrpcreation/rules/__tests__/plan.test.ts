@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { parseProfile } from '../../species/schema';
+import { parseProfile } from '@/systems/wfrp/rules/species/schema';
 import { type CreationCtx, type CreationPicks, planDraft } from '../plan';
 
 import { DEFAULT_ADVANCEMENT_RULES } from '@/systems/wfrpcareers/rules/advancement/rules';

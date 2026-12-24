@@ -91,6 +91,7 @@ describe('route scope model', () => {
                     key: 'wfrp',
                     modules: [
                         '-wfrpcareers',
+                        '-wfrpcreation',
                         '-wfrpdowntime',
                         '-wfrpmagic',
                     ],

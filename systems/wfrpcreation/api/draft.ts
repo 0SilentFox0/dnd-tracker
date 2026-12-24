@@ -1,4 +1,4 @@
-import type { CanonPicks } from '../rules/creation';
+import type { CanonPicks } from '@/systems/wfrpcreation/rules';
 
 import { campaignPatch, campaignPost } from '@/lib/api/client';
 import type { CharacterTypeValue, GoalKind } from '@/lib/constants/characters';

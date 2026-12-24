@@ -8,7 +8,7 @@ import {
     type CreationRolls,
     rollCreation,
     type SpeciesProfile,
-} from '@/systems/wfrp/rules/creation';
+} from '@/systems/wfrpcreation/rules';
 
 type Reveal = ReturnType<typeof useRollReveal<string>>;
 

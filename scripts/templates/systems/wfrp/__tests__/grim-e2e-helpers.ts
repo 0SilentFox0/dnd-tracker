@@ -16,7 +16,7 @@ import { mergeRules } from '@/lib/utils/rules/schema';
 import { unitCreateData } from '@/lib/utils/units/unit-create-data';
 import { woundsMax } from '@/systems/wfrp/rules/characteristics/derive';
 import { wfrpAbilitiesOf } from '@/systems/wfrp/rules/combat/participant';
-import { planDraft } from '@/systems/wfrp/rules/creation/plan';
+import { planDraft } from '@/systems/wfrpcreation/rules/plan';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { withWfrpState } from '@/systems/wfrp/rules/state';
 import { must } from '@/systems/wfrp/rules/traits/__tests__/fixtures';

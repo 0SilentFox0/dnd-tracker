@@ -43,7 +43,7 @@ import type { TranslationsV2 } from '@/lib/utils/templates/i18n/keys';
 import { translateAt } from '@/lib/utils/templates/i18n/overlay';
 import { slugify } from '@/lib/utils/templates/slug';
 import { readTranslations } from '@/scripts/templates/lib/i18n-store';
-import { listRaceProfiles } from '@/systems/wfrp/server/race-profile';
+import { listRaceProfiles } from '@/systems/wfrpcreation/server/race-profile';
 
 // whole packs are imported, which takes over 30 s on a busy machine
 vi.setConfig({ testTimeout: 120_000 });
