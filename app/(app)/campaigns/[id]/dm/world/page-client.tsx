@@ -39,9 +39,7 @@ function WorldEmptyView({
 }) {
     const host = useTerrainEntryHost();
 
-    const t = useTranslations('world');
-
-    const name = t('newMap.title');
+    const name = useTranslations('worldEditor.newMap')('title');
 
     const start = (kind: 'paint' | 'generate') =>
         host.start(

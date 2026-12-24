@@ -70,6 +70,7 @@ import type units from './messages/uk/units.json';
 import type validation from './messages/uk/validation.json';
 import type whatsNew from './messages/uk/whatsNew.json';
 import type world from './messages/uk/world.json';
+import type worldEditor from './messages/uk/worldEditor.json';
 import type worldLocation from './messages/uk/worldLocation.json';
 
 declare module 'next-intl' {
@@ -128,6 +129,7 @@ declare module 'next-intl' {
             mapStamps: typeof mapStamps;
             terrain: typeof terrain;
             terrainEntry: typeof terrainEntry;
+            worldEditor: typeof worldEditor;
             worldLocation: typeof worldLocation;
             richPage: typeof richPage;
             characterQuiz: typeof characterQuiz;

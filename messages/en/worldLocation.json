@@ -1,8 +1,21 @@
 {
+  "banner": {
+    "replace": "Replace banner",
+    "shownInJourney": "Also shown in “Where next”",
+    "remove": "Remove banner",
+    "uploading": "Uploading",
+    "uploadFailed": "Could not upload the banner",
+    "alt": "Banner of {name}"
+  },
   "tabs": {
+    "label": "Page sections",
+    "lore": "Lore",
     "facts": "Facts",
     "inside": "Inside",
     "settings": "Settings"
+  },
+  "lore": {
+    "empty": "Nothing is known about this place yet"
   },
   "facts": {
     "empty": "No facts about this place yet",

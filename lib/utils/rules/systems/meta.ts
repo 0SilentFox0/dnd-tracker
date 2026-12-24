@@ -51,6 +51,7 @@ export type PackKey =
     | 'showEditor'
     | 'scenarioDesk'
     | 'worldLocation'
+    | 'worldEditor'
     | 'richPage'
     | 'characterQuiz'
     | 'battle'

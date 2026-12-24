@@ -21,7 +21,7 @@ export function LocationLoreTab({
     gallery: { urls: string[]; onChange?: (urls: string[]) => void };
     onChange?: (doc: RichDoc) => void;
 }) {
-    const t = useTranslations('world.location.lore');
+    const t = useTranslations('worldLocation.lore');
 
     const image = useRichPageImage(campaignId);
 

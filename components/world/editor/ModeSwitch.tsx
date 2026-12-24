@@ -18,9 +18,9 @@ export function ModeSwitch({
     value: WorldMode;
     onChange(mode: WorldMode): void;
 }) {
-    const t = useTranslations('world.mode');
+    const t = useTranslations('worldEditor.mode');
 
-    const tips = useTranslations('world.viewControls.tips');
+    const tips = useTranslations('worldEditor.viewControls.tips');
 
     return (
         <div

@@ -25,9 +25,7 @@ export function LocationTabs({
     tabs: LocationTab[];
     onSelect: (tab: LocationTab) => void;
 }) {
-    const t = useTranslations('world.location.tabs');
-
-    const tl = useTranslations('worldLocation.tabs');
+    const t = useTranslations('worldLocation.tabs');
 
     const tn = useTranslations('world.notes');
 
@@ -63,11 +61,7 @@ export function LocationTabs({
                             : 'text-hud-muted hover:text-hud-ink'
                     )}
                 >
-                    {tab === 'lore'
-                        ? t('lore')
-                        : tab === 'notes'
-                          ? tn('tabs')
-                          : tl(tab)}
+                    {tab === 'notes' ? tn('tabs') : t(tab)}
                 </HudButton>
             ))}
         </div>

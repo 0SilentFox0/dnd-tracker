@@ -91,6 +91,7 @@ export const PACKS = {
     showEditor: ['showEditor'],
     scenarioDesk: ['scenarioDesk'],
     worldLocation: ['worldLocation'],
+    worldEditor: ['worldEditor'],
     richPage: ['richPage'],
     characterQuiz: ['characterQuiz'],
     battle: [...BATTLE_NAMESPACES, 'maps', 'tileLabels', 'music'],
@@ -248,6 +249,7 @@ export const ROUTE_SCOPES = {
     '[id]/dm/world': [
         ...STORY,
         'worldLocation',
+        'worldEditor',
         'richPage',
         'terrain',
         'mapStamps',

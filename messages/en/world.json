@@ -110,17 +110,6 @@
     "zone": "<key>Click</key> to add vertices{vertices, plural, =0 {} other { ({vertices})}} · <key>double-click</key> to close · <key>⌫</key> to step back · <key>Esc</key> to cancel",
     "enemy": "<key>Click</key> the map to place a hidden enemy · <key>Esc</key> to cancel"
   },
-  "newMap": {
-    "titleMarker": "Map for the marker",
-    "title": "New map",
-    "descriptionMarker": "Nested map for “{name}”: it opens when the heroes enter this place.",
-    "description": "A name and an image for the map. Markers, zones and nested maps are added in the editor.",
-    "uploading": "Uploading…",
-    "image": "Image",
-    "attachTo": "Attach to",
-    "newPoint": "New point on this map",
-    "noFreeMarkers": "This map has no free markers: a new point will be created."
-  },
   "dropzone": {
     "ariaLabel": "Map image",
     "prompt": "Drag an image here or click to choose",
@@ -290,9 +279,6 @@
     "close": "Close",
     "moveMap": "Move map…"
   },
-  "moveMap": {
-    "title": "Move map to a place"
-  },
   "search": {
     "label": "Search places",
     "placeholder": "Name or description",
@@ -300,22 +286,6 @@
     "kindPoint": "Points",
     "kindZone": "Zones",
     "legend": "Filters"
-  },
-  "viewControls": {
-    "show": "Show map controls",
-    "hide": "Hide map controls",
-    "tips": {
-      "tree": "Show or hide the map tree",
-      "layers": "Show or hide the layers panel",
-      "build": "Draw and edit markers, zones and layers",
-      "play": "Move heroes and run travel",
-      "eyes": "See the map as a hero does; the key cycles heroes"
-    }
-  },
-  "mode": {
-    "label": "Mode",
-    "build": "Build",
-    "play": "Play"
   },
   "trail": {
     "legend": "Trails",
@@ -434,22 +404,6 @@
     }
   },
   "location": {
-    "banner": {
-      "add": "Add banner",
-      "replace": "Replace banner",
-      "shownInJourney": "Also shown in “Where next”",
-      "remove": "Remove banner",
-      "uploading": "Uploading",
-      "uploadFailed": "Could not upload the banner",
-      "alt": "Banner of {name}"
-    },
-    "tabs": {
-      "label": "Page sections",
-      "lore": "Lore"
-    },
-    "lore": {
-      "empty": "Nothing is known about this place yet"
-    },
     "bubble": {
       "openPage": "Open page"
     }

@@ -39,6 +39,8 @@ function MapImageSection({
 }) {
     const t = useTranslations('world');
 
+    const tNew = useTranslations('worldEditor.newMap');
+
     const tWorld = useTranslations('terrain.world.entry');
 
     const tLocation = useTranslations('terrain.location.entry');
@@ -70,7 +72,7 @@ function MapImageSection({
                 mapId: map.id,
                 name: map.name,
                 mapSize: { width: map.width, height: map.height },
-                defaultName: t('newMap.title'),
+                defaultName: tNew('title'),
             },
             kind
         );

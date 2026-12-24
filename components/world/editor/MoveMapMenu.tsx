@@ -27,7 +27,7 @@ export function MoveMapMenu({
 }: MoveMapMenuProps) {
     const t = useTranslations('world.bubble');
 
-    const tMove = useTranslations('world.moveMap');
+    const tMove = useTranslations('worldEditor.moveMap');
 
     const [open, setOpen] = useState(false);
 

@@ -110,7 +110,7 @@ describe('location page tabs', () => {
 
         expect(tabNames()).toEqual(
             expect.arrayContaining([
-                'world.location.tabs.lore',
+                'worldLocation.tabs.lore',
                 'worldLocation.tabs.facts',
                 'worldLocation.tabs.inside',
             ])

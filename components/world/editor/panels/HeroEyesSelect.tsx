@@ -21,7 +21,7 @@ export function HeroEyesSelect({
 }: HeroEyesSelectProps) {
     const t = useTranslations('world.eyes');
 
-    const tips = useTranslations('world.viewControls.tips');
+    const tips = useTranslations('worldEditor.viewControls.tips');
 
     const options = [
         { id: null, name: t('dm') },

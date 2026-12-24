@@ -28,7 +28,7 @@ function BannerActions({
     onReplacing(on: boolean): void;
     onRemove(): void;
 }) {
-    const t = useTranslations('world.location.banner');
+    const t = useTranslations('worldLocation.banner');
 
     const tc = useTranslations('common.actions');
 
@@ -63,7 +63,7 @@ export function LocationBanner({
     shownInJourney?: boolean;
     onBanner?: (url: string | null) => void;
 }) {
-    const t = useTranslations('world.location.banner');
+    const t = useTranslations('worldLocation.banner');
 
     const tt = useTranslator('worldLocation');
 

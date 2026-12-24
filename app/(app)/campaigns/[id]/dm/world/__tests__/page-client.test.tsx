@@ -213,7 +213,7 @@ afterEach(() => {
 });
 
 const openViewControls = () => {
-    const toggle = screen.queryByLabelText('world.viewControls.show');
+    const toggle = screen.queryByLabelText('worldEditor.viewControls.show');
 
     if (toggle) fireEvent.click(toggle);
 };

@@ -35,7 +35,7 @@ export function EditorViewControls({
 
     const { layers, dialogs } = editor;
 
-    const tips = useTranslations('world.viewControls.tips');
+    const tc = useTranslations('worldEditor.viewControls');
 
     const { heroes } = editor.data.roster;
 
@@ -79,8 +79,8 @@ export function EditorViewControls({
                 onOpenChange={layout.set}
                 icon={mode.value === 'build' ? Hammer : Play}
                 labels={{
-                    show: t('viewControls.show'),
-                    hide: t('viewControls.hide'),
+                    show: tc('show'),
+                    hide: tc('hide'),
                 }}
             >
                 <div className="hud-tool-col-h flex min-w-0 flex-wrap items-center">
@@ -88,7 +88,7 @@ export function EditorViewControls({
                         label={t('tree.toggle')}
                         Icon={ListTree}
                         tour="world.places"
-                        hint={{ hotkey: VIEW_HOTKEYS.tree, tip: tips('tree') }}
+                        hint={{ hotkey: VIEW_HOTKEYS.tree, tip: tc('tips.tree') }}
                         state={{ active: treeShown }}
                         onClick={() => dialogs.tree.set(!treeShown)}
                     />
@@ -98,7 +98,7 @@ export function EditorViewControls({
                             Icon={Layers2}
                             hint={{
                                 hotkey: VIEW_HOTKEYS.layers,
-                                tip: tips('layers'),
+                                tip: tc('tips.layers'),
                             }}
                             state={{ active: layers.panel.open }}
                             onClick={() => layers.panel.set(!layers.panel.open)}

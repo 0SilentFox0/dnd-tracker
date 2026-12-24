@@ -34,7 +34,7 @@ export function NewWorldMapDialog(props: Props) {
 
     const attach = useNewMapAttach(ctx, !parentMarker);
 
-    const t = useTranslations('world');
+    const tn = useTranslations('worldEditor.newMap');
 
     const [name, setName] = useState(parentMarker?.name ?? '');
 
@@ -55,7 +55,7 @@ export function NewWorldMapDialog(props: Props) {
         let target;
 
         try {
-            target = await attach.resolve(name.trim() || t('newMap.title'));
+            target = await attach.resolve(name.trim() || tn('title'));
         } catch {
             return;
         }
@@ -66,7 +66,7 @@ export function NewWorldMapDialog(props: Props) {
                 mode: entryMode.mode,
                 campaignId,
                 name,
-                defaultName: t('newMap.title'),
+                defaultName: tn('title'),
                 parentMarkerId: parentMarker?.id ?? target.markerId,
                 onClosed: (id) => {
                     if (!id) {
@@ -125,6 +125,8 @@ function NewWorldMapDialogForm({
 
     const t = useTranslations('world');
 
+    const tn = useTranslations('worldEditor.newMap');
+
     const tc = useTranslations('common.actions');
 
     const [file, setFile] = useState<File | null>(null);
@@ -140,7 +142,7 @@ function NewWorldMapDialogForm({
     const busy = uploading || editor.map.create.isPending;
 
     const pointOptions = attach.options.map((o) =>
-        o.value === NEW_POINT ? { ...o, label: t('newMap.newPoint') } : o
+        o.value === NEW_POINT ? { ...o, label: tn('newPoint') } : o
     );
 
     const submit = async () => {
@@ -185,17 +187,15 @@ function NewWorldMapDialogForm({
                 dialog={{
                     open,
                     onOpenChange,
-                    title: parentMarker
-                        ? t('newMap.titleMarker')
-                        : t('newMap.title'),
+                    title: tn(parentMarker ? 'titleMarker' : 'title'),
                     description: parentMarker
-                        ? t('newMap.descriptionMarker', {
+                        ? tn('descriptionMarker', {
                               name: parentMarker.name,
                           })
-                        : t('newMap.description'),
+                        : tn('description'),
                 }}
                 submit={{
-                    label: busy ? t('newMap.uploading') : tc('create'),
+                    label: busy ? tn('uploading') : tc('create'),
                     canSubmit: !!file && !!name.trim(),
                     pending: busy,
                 }}
@@ -213,14 +213,14 @@ function NewWorldMapDialogForm({
                 />
                 {attach.needed && (
                     <FormField
-                        label={t('newMap.attachTo')}
+                        label={tn('attachTo')}
                         required
                         description={
-                            attach.hasFree ? undefined : t('newMap.noFreeMarkers')
+                            attach.hasFree ? undefined : tn('noFreeMarkers')
                         }
                     >
                         <SelectField
-                            aria-label={t('newMap.attachTo')}
+                            aria-label={tn('attachTo')}
                             value={attach.value}
                             onValueChange={attach.setValue}
                             options={pointOptions}
@@ -228,7 +228,7 @@ function NewWorldMapDialogForm({
                         />
                     </FormField>
                 )}
-                <FormField label={t('newMap.image')} required>
+                <FormField label={tn('image')} required>
                     <MapFileDropzone file={file} onFile={setFile} />
                 </FormField>
                 {entry.mode.showToggle && (

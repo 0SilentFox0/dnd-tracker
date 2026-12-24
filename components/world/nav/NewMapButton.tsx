@@ -6,7 +6,7 @@ import { Plus } from 'lucide-react';
 import { HudButton } from '@/components/hud';
 
 export function NewMapButton({ onClick }: { onClick(): void }) {
-    const t = useTranslations('world.newMap');
+    const t = useTranslations('worldEditor.newMap');
 
     return (
         <HudButton
