@@ -35,8 +35,6 @@ const ALLOWED: Record<string, string> = {
         'default attack of a hero without a weapon',
     'lib/utils/units/monster-core-traits.ts: Regeneration':
         'heading of a stat block trait, also the name of a spell',
-    'systems/wfrp/rules/combat/extract-attacks.ts: Unarmed Strike':
-        'default attack of a hero without a weapon',
 };
 
 const fileRuleOf = (hit: string): string | undefined => {

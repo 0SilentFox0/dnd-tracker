@@ -88,6 +88,14 @@ async function layeredSource(
     };
 }
 
+const localizedContent = async (
+    templateKey: string,
+    locale: TemplateContentLocale
+) => ({
+    locale,
+    translations: await templateTranslationsFor(templateKey, locale),
+});
+
 export async function prepareCampaignSource(
     db: TemplateDb,
     sourceId: string,
@@ -189,9 +197,9 @@ export async function prepareCampaignSource(
         contentLocale,
     };
 
-    const translations =
+    const localized =
         overlay && localization
-            ? await templateTranslationsFor(
+            ? await localizedContent(
                   localization.templateKey,
                   contentLocale as TemplateContentLocale
               )
@@ -201,20 +209,17 @@ export async function prepareCampaignSource(
         db,
         source,
         options.mode,
-        !!translations && Object.keys(translations).length > 0
+        !!localized && Object.keys(localized.translations).length > 0
     );
 
     if (layered) return { ...identity, ...layered };
 
-    const bundle = translations
+    const bundle = localized
         ? await localizedExport(
               db,
               source.id,
               source.contentVersion,
-              {
-                  translations,
-                  locale: contentLocale as TemplateContentLocale,
-              }
+              localized
           )
         : await cachedExport(db, source.id, source.contentVersion);
 

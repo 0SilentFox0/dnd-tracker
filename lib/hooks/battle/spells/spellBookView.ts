@@ -57,6 +57,42 @@ interface SpellBookViewInput {
     wideningOf: (s: BookSpell) => ReturnType<typeof spellWidening>;
 }
 
+/** `all` names every grant of the spell, `used` only the one this cast takes */
+function grantLabelsOf(
+    caster: BattleParticipant | null,
+    {
+        grantsOf,
+        grantOf,
+        paidOtherwise,
+    }: Pick<SpellBookViewInput['source'], 'grantsOf' | 'grantOf'> & {
+        paidOtherwise: boolean;
+    }
+) {
+    const all = (s: BookSpell) =>
+        s.grantKey
+            ? inlineGrantLabel(caster, inlineGrantOf(caster, s))
+            : grantLabelOf(caster, grantsOf(s));
+
+    const used = (s: BookSpell) => {
+        if (paidOtherwise) return undefined;
+
+        const grant = s.grantKey ? undefined : grantOf(s);
+
+        return grant ? grantLabelOf(caster, [grant]) : all(s);
+    };
+
+    return { all, used };
+}
+
+const sourceValueOf = (
+    grant: SpellBookViewInput['source']['selectedGrant'],
+    slotKey: SpellFlowState['slotKey']
+) => {
+    if (grant) return grantOptionValue(grant);
+
+    return slotKey ? `slot:${slotKey}` : '';
+};
+
 export function buildSpellBookView({
     scene,
     text,
@@ -96,18 +132,11 @@ export function buildSpellBookView({
 
     const map = scene.battle.map ?? null;
 
-    const labelOf = (s: BookSpell) =>
-        s.grantKey
-            ? inlineGrantLabel(caster, inlineGrantOf(caster, s))
-            : grantLabelOf(caster, grantsOf(s));
-
-    const usedGrantLabelOf = (s: BookSpell) => {
-        if (free || state.slotKey) return undefined;
-
-        const grant = s.grantKey ? undefined : grantOf(s);
-
-        return grant ? grantLabelOf(caster, [grant]) : labelOf(s);
-    };
+    const grantLabels = grantLabelsOf(caster, {
+        grantsOf,
+        grantOf,
+        paidOtherwise: free || !!state.slotKey,
+    });
 
     const castPreview =
         magic && caster && selected && state.pick?.castTest
@@ -154,13 +183,9 @@ export function buildSpellBookView({
         ingredients,
         pendingCast: caster?.battleData.pendingCast,
         canFastForward: scene.viewer.isDM,
-        grantLabel: labelOf,
+        grantLabel: grantLabels.all,
         sourceOptions,
-        sourceValue: selectedGrant
-            ? grantOptionValue(selectedGrant)
-            : flow.slotKey
-              ? `slot:${flow.slotKey}`
-              : '',
+        sourceValue: sourceValueOf(selectedGrant, flow.slotKey),
         castLevelOptions,
         castLevelValue: flow.castLevel ?? selectedGrant?.castLevel,
         magic,
@@ -174,7 +199,7 @@ export function buildSpellBookView({
         slotCostLabel: (s: BookSpell) =>
             slotCostLabelOf(s, {
                 special: !!special,
-                grantLabel: usedGrantLabelOf(s),
+                grantLabel: grantLabels.used(s),
                 fallback: {
                     free,
                     universal: universalSlot,

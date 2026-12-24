@@ -1,7 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import type { bakedStatsFor } from '@/lib/server/characters/operations/list-baked-stats';
 import { ContentError } from '@/lib/server/systems/kit';
 import type { CampaignAccessResult } from '@/lib/utils/api/api-auth';
 import { characterBaseHp } from '@/lib/utils/characters/hero-hp';
@@ -60,7 +59,7 @@ type HeroRefs = {
     campaign: Campaign;
     careerOf: ReturnType<typeof careerLookup>;
     /** Maximum of the sheet; a hero that failed to build is absent. */
-    stats: Awaited<ReturnType<typeof bakedStatsFor>>;
+    stats: ReadonlyMap<string, { maxHp: number }>;
     featsById: Record<string, FeatData>;
 };
 
