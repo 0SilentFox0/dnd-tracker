@@ -273,4 +273,34 @@ describe('InventoryTab', () => {
 
         expect(within(dialog).getByText('inventory.purse.spend')).toBeTruthy();
     });
+
+    it('desktop: «edit» drops the selection and opens the item in its dialog', async () => {
+        mockMatchMedia(true);
+        renderTab();
+
+        fireEvent.click(screen.getByLabelText('Зілля лікування'));
+        fireEvent.click(
+            screen.getByRole('button', { name: 'common.actions.edit' })
+        );
+
+        const dialog = await screen.findByRole('dialog');
+
+        expect(
+            within(dialog).getByDisplayValue('Зілля лікування')
+        ).toBeTruthy();
+        expect(screen.getByText('inventory.details.empty')).toBeTruthy();
+    });
+
+    it('DM: the add menu hands over to the grant dialog', async () => {
+        renderTab(viewer(true, false));
+
+        fireEvent.click(screen.getByLabelText('inventory.grid.add'));
+        fireEvent.click(
+            await screen.findByRole('button', { name: 'inventory.add.grant' })
+        );
+
+        expect(
+            await screen.findByText('inventory.grant.noArtifacts')
+        ).toBeTruthy();
+    });
 });

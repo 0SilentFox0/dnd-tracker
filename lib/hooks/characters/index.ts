@@ -57,6 +57,10 @@ export {
     useSpendHitDie,
     useUtilityCast,
 } from './useOutOfCombat';
+export {
+    type InventoryDialogsModel,
+    useInventoryDialogs,
+} from './useInventoryDialogs';
 export { useProfileEditor } from './useProfileEditor';
 export { useReviewCharacter } from './useReviewCharacter';
 export { type RollStep, useRollReveal } from './useRollReveal';

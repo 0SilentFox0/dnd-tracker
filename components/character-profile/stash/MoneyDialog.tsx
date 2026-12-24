@@ -13,9 +13,7 @@ import { type Coin, COINS } from '@/lib/constants/inventory';
 import { useStashAction } from '@/lib/hooks/characters';
 import { useNotify } from '@/lib/hooks/common';
 import type { CurrencyView } from '@/lib/hooks/systems';
-import type { Purse } from '@/types/inventory';
-
-export type MoneyMode = 'spend' | 'gain' | 'set';
+import type { MoneyMode, Purse } from '@/types/inventory';
 
 interface MoneyDialogProps {
     mode: MoneyMode;

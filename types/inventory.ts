@@ -63,6 +63,13 @@ export interface SpecialItem {
 
 export type Purse = Record<Coin, number>;
 
+export type MoneyMode = 'spend' | 'gain' | 'set';
+
+export type TransferTarget = {
+    artifact: { id: string; name: string; slot: string };
+    source: { slot: string } | { artifactId: string };
+};
+
 export interface StashState {
     equipped: EquippedItems;
     stash: string[];

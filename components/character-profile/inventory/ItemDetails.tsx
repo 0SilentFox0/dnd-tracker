@@ -10,12 +10,7 @@ import type {
 import { formatText } from '@/lib/i18n/text-ref';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import { moduleVocab } from '@/lib/utils/rules/systems/vocab';
-import type { SpecialItem } from '@/types/inventory';
-
-export type TransferTarget = {
-    artifact: { id: string; name: string; slot: string };
-    source: { slot: string } | { artifactId: string };
-};
+import type { SpecialItem, TransferTarget } from '@/types/inventory';
 
 interface ItemDetailsProps {
     inv: InventoryModel;

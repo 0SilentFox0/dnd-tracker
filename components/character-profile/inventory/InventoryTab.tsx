@@ -4,34 +4,20 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { useProfile } from '../ProfileContext';
-import { GrantArtifactDialog } from '../stash/GrantArtifactDialog';
 import { InventoryLogPanel } from '../stash/InventoryLogPanel';
-import { ItemDialog } from '../stash/ItemDialog';
-import { MoneyDialog, type MoneyMode } from '../stash/MoneyDialog';
-import { TransferArtifactDialog } from '../tokens/TransferArtifactDialog';
-import { AddMenu } from './AddMenu';
 import { BackpackGrid } from './BackpackGrid';
 import { EquipmentGrid } from './EquipmentGrid';
+import { InventoryDialogs } from './InventoryDialogs';
 import { InventorySkeleton } from './InventorySkeleton';
-import {
-    ItemActions,
-    ItemBody,
-    ItemDetails,
-    selectionTitle,
-    type TransferTarget,
-} from './ItemDetails';
+import { ItemDetails } from './ItemDetails';
 import { PurseBar } from './PurseBar';
 
 import { EmptyState, QueryState } from '@/components/common/states';
 import { systemUiOf } from '@/components/systems';
 import { Button } from '@/components/ui/button';
-import { Presence } from '@/components/ui/presence';
-import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
-import { useInventory } from '@/lib/hooks/characters';
-import { useLastDefined } from '@/lib/hooks/common';
+import { useInventory, useInventoryDialogs } from '@/lib/hooks/characters';
 import { useSeenOnOpen } from '@/lib/hooks/notifications';
 import { useCampaignSystem, useCurrency } from '@/lib/hooks/systems';
-import type { SpecialItem } from '@/types/inventory';
 
 export function InventoryTab({ inBattle = false }: { inBattle?: boolean }) {
     const { campaignId, characterId, sheet } = useProfile();
@@ -55,39 +41,9 @@ export function InventoryTab({ inBattle = false }: { inBattle?: boolean }) {
         enabled: sheet.viewer.isOwner && !sheet.viewer.isDM,
     });
 
-    const [transfer, setTransfer] = useState<TransferTarget | null>(null);
-
-    const [editing, setEditing] = useState<SpecialItem | 'new' | null>(null);
-
-    const [money, setMoney] = useState<MoneyMode | null>(null);
-
-    const shownTransfer = useLastDefined(transfer);
-
-    const shownEditing = useLastDefined(editing);
-
-    const shownMoney = useLastDefined(money);
-
-    const [grantOpen, setGrantOpen] = useState(false);
-
-    const [addOpen, setAddOpen] = useState(false);
+    const dialogs = useInventoryDialogs(inv);
 
     const [logOpen, setLogOpen] = useState(false);
-
-    const on = {
-        transfer: (t: TransferTarget) => {
-            inv.selection.set(null);
-            setTransfer(t);
-        },
-        edit: (item: SpecialItem) => {
-            inv.selection.set(null);
-            setEditing(item);
-        },
-    };
-
-    const onAdd = () =>
-        inv.access.isDM ? setAddOpen(true) : setEditing('new');
-
-    const selected = inv.selection.value;
 
     const { desktop } = inv.layout;
 
@@ -115,7 +71,7 @@ export function InventoryTab({ inBattle = false }: { inBattle?: boolean }) {
                     )}
                     {desktop && (
                         <div className="border-t border-hud-rule pt-4">
-                            <ItemDetails inv={inv} on={on} />
+                            <ItemDetails inv={inv} on={dialogs.onItem} />
                         </div>
                     )}
                 </div>
@@ -137,12 +93,12 @@ export function InventoryTab({ inBattle = false }: { inBattle?: boolean }) {
                                             <PurseBar
                                                 purse={view.purse}
                                                 access={inv.access}
-                                                onMode={setMoney}
+                                                onMode={dialogs.money.set}
                                                 currency={currency}
                                             />
                                             <BackpackGrid
                                                 inv={inv}
-                                                onAdd={onAdd}
+                                                onAdd={dialogs.openAdd}
                                                 newIds={newIds}
                                             />
                                             {!inBattle && (
@@ -174,72 +130,7 @@ export function InventoryTab({ inBattle = false }: { inBattle?: boolean }) {
                     {logOpen && <InventoryLogPanel />}
                 </div>
             )}
-            <ResponsiveDialog
-                hud
-                open={!desktop && !!selected}
-                onOpenChange={(o) => !o && inv.selection.set(null)}
-                title={selected ? selectionTitle(selected) : ''}
-                footer={<ItemActions inv={inv} on={on} />}
-            >
-                <ItemBody selection={selected} withTitle={false} />
-            </ResponsiveDialog>
-            <AddMenu
-                open={addOpen}
-                onOpenChange={setAddOpen}
-                isDM={inv.access.isDM}
-                on={{
-                    grant: () => {
-                        setAddOpen(false);
-                        setGrantOpen(true);
-                    },
-                    item: () => {
-                        setAddOpen(false);
-                        setEditing('new');
-                    },
-                }}
-            />
-            <Presence show={grantOpen}>
-                {(o) => (
-                    <GrantArtifactDialog open={o} onOpenChange={setGrantOpen} />
-                )}
-            </Presence>
-            <Presence show={!!editing}>
-                {(o) =>
-                    shownEditing && (
-                        <ItemDialog
-                            item={shownEditing === 'new' ? null : shownEditing}
-                            open={o}
-                            onOpenChange={(v) => !v && setEditing(null)}
-                        />
-                    )
-                }
-            </Presence>
-            <Presence show={!!money && !!inv.purse}>
-                {(o) =>
-                    shownMoney &&
-                    inv.purse && (
-                        <MoneyDialog
-                            mode={shownMoney}
-                            purse={inv.purse}
-                            currency={currency}
-                            open={o}
-                            onOpenChange={(v) => !v && setMoney(null)}
-                        />
-                    )
-                }
-            </Presence>
-            <Presence show={!!transfer}>
-                {(o) =>
-                    shownTransfer && (
-                        <TransferArtifactDialog
-                            artifact={shownTransfer.artifact}
-                            source={shownTransfer.source}
-                            open={o}
-                            onOpenChange={(v) => !v && setTransfer(null)}
-                        />
-                    )
-                }
-            </Presence>
+            <InventoryDialogs inv={inv} dialogs={dialogs} currency={currency} />
         </div>
     );
 }
