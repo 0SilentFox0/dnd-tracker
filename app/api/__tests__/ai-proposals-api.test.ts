@@ -16,7 +16,9 @@ fakeModule('@/lib/utils/api/api-auth', () => ({ requireDM: vi.fn() }));
 fakeModule('@/lib/db', () => {
     const tx = {
         $queryRaw: vi.fn(async () => [{ id: 'camp' }]),
+        $executeRaw: vi.fn(async () => 1),
         assistantIntent: { findUnique: vi.fn(async () => null) },
+        compendiumEntry: { count: vi.fn(async () => 0) },
         aiProposal: {
             findUnique: vi.fn(),
             findMany: vi.fn(),
