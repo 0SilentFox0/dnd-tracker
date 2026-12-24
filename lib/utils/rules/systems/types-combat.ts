@@ -208,12 +208,19 @@ export interface RuleSystemActionDetails {
     failed(details: SystemSlot): boolean;
 }
 
-export interface OffHandRules {
+export interface SecondaryAttackRules {
     allowed(attacker: BattleParticipant): boolean;
     ready(attacker: BattleParticipant): boolean;
-    /** Records a main-hand attack so that an off-hand follow-up becomes ready */
+    /** The attack a request for a second one means; undefined when the participant has none */
+    pick(
+        attacks: readonly BattleAttack[],
+        attackId: string | undefined
+    ): BattleAttack | undefined;
+    /** Throws when the second attack cannot be made now or with this weapon */
+    assert(attacker: BattleParticipant, attack: BattleAttack): void;
+    /** Records a main attack so that a second one becomes ready */
     arm(attacker: BattleParticipant, attack: BattleAttack): BattleParticipant;
-    /** This off-hand attack is made as part of the Attack action; returns the attacker with the free use spent, or null when the bonus action is needed */
+    /** This second attack is made as part of the Attack action; returns the attacker with the free use spent, or null when the bonus action is needed */
     free?(
         attacker: BattleParticipant,
         attack: BattleAttack,
@@ -420,8 +427,8 @@ export interface RuleSystemCombat {
     input?: { assert(system: SystemSlot, ctx: SystemInputCtx): void };
     /** Rejects an attack or a cast the actor's state forbids, or waives the Action a cast costs; absent means none */
     assertAction?(ctx: ActionAssertCtx): { waivesAction: true } | void;
-    /** Off-hand attacks; absent means never */
-    secondaryAttack?: OffHandRules;
+    /** A second attack with another weapon; absent means never */
+    secondaryAttack?: SecondaryAttackRules;
     /** The attacker cannot use this attack right now (e.g. a disarmed hand); absent means never */
     attackBlocked?(
         attacker: BattleParticipant,

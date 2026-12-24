@@ -1,5 +1,4 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { AttackType } from '@/lib/constants/battle';
 import { textRef } from '@/lib/i18n/text-ref';
 import {
     findParticipant,
@@ -13,12 +12,10 @@ import {
     hasPoolAttack,
 } from '@/lib/utils/battle/attack/attacks-left';
 import { effectiveAttack } from '@/lib/utils/battle/attack/effective-attack';
-import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
 import {
     type ActorScope,
     requireActor,
 } from '@/lib/utils/battle/common/control';
-import { hasTrait } from '@/lib/utils/battle/common/weapon-trait';
 import { restrictedActionBlock } from '@/lib/utils/battle/participant/restricted-actions';
 import {
     BattleAccessError,
@@ -62,77 +59,36 @@ export function requestedTargetIds(
 }
 
 export function findAttack(
-    ...args: Parameters<typeof pickAttack>
-): BattleAttack | undefined {
-    const found = pickAttack(...args);
-
-    return found && effectiveAttack(args[0], found);
-}
-
-function pickAttack(
     attacker: BattleParticipant,
-    attackId: string | undefined,
-    offHand?: boolean
+    attackId: string | undefined
 ): BattleAttack | undefined {
     const { attacks } = attacker.battleData;
 
-    if (offHand) {
-        const named = attackId
-            ? attacks.find((a) => a.id === attackId || a.name === attackId)
-            : undefined;
-
-        return named?.hand === 'off'
-            ? named
-            : attacks.find((a) => a.hand === 'off');
-    }
-
-    return (
+    const found =
         (attackId
             ? attacks.find((a) => a.id === attackId || a.name === attackId)
-            : undefined) ?? attacks.find((a) => a.hand !== 'off')
+            : undefined) ?? attacks.find((a) => a.hand !== 'off');
+
+    return found && effectiveAttack(attacker, found);
+}
+
+/** The attack the request means: the main one, or the second one the system picks */
+export function requestedAttack(
+    attacker: BattleParticipant,
+    data: Pick<AttackRequest, 'attackId' | 'offHand'>,
+    rules: Ruleset
+): BattleAttack | undefined {
+    if (!data.offHand) return findAttack(attacker, data.attackId);
+
+    const second = ruleSystemOf(rules).combat.secondaryAttack?.pick(
+        attacker.battleData.attacks,
+        data.attackId
     );
+
+    return second && effectiveAttack(attacker, second);
 }
 
 export { assertAttackAllowed };
-
-function assertOffHand(
-    attacker: BattleParticipant,
-    attack: BattleAttack,
-    rules: Ruleset
-): void {
-    const free = ruleSystemOf(rules).combat.secondaryAttack?.free?.(
-        attacker,
-        attack,
-        0
-    );
-
-    if (attacker.actionFlags.hasUsedBonusAction && !free)
-        throw new BattleRuleError('action_used', API_ERRORS.BONUS_ACTION_USED);
-
-    if (!ruleSystemOf(rules).combat.secondaryAttack?.ready(attacker))
-        throw new BattleRuleError(
-            'action_rejected',
-            API_ERRORS.OFF_HAND_NEEDS_ATTACK
-        );
-
-    if (hasTrait(attack, 'twoHanded'))
-        throw new BattleRuleError(
-            'action_rejected',
-            API_ERRORS.OFF_HAND_TWO_HANDED
-        );
-
-    if (attackKindOf(attack.type) !== AttackType.MELEE)
-        throw new BattleRuleError(
-            'action_rejected',
-            API_ERRORS.OFF_HAND_NOT_MELEE
-        );
-
-    if (!hasTrait(attack, 'light'))
-        throw new BattleRuleError(
-            'action_rejected',
-            API_ERRORS.OFF_HAND_NOT_LIGHT
-        );
-}
 
 export function assertMainHandWeapon(attack: BattleAttack): void {
     if (attack.hand === 'off')
@@ -232,20 +188,17 @@ export function validateAttackRequest(
             targetCount: chosenTargets.length,
         });
 
-    if (
-        data.offHand &&
-        !ruleSystemOf(rules).combat.secondaryAttack?.allowed(attacker)
-    )
+    const { secondaryAttack } = ruleSystemOf(rules).combat;
+
+    if (data.offHand && !secondaryAttack?.allowed(attacker))
         throw new BattleRuleError(
             'action_rejected',
             API_ERRORS.OFF_HAND_NOT_ALLOWED
         );
 
-    const attack = findAttack(attacker, data.attackId, data.offHand);
+    const attack = requestedAttack(attacker, data, rules);
 
-    const mainHand = !data.offHand;
-
-    if (mainHand) assertMainHandAvailable(attacker, attack);
+    if (!data.offHand) assertMainHandAvailable(attacker, attack);
 
     if (!attack)
         throw new BattleRuleError(
@@ -261,7 +214,7 @@ export function validateAttackRequest(
             API_ERRORS.ATTACK_HAND_DISABLED
         );
 
-    if (data.offHand) assertOffHand(attacker, attack, rules);
+    if (data.offHand) secondaryAttack?.assert(attacker, attack);
     else assertMainHandWeapon(attack);
 
     assertAttackAllowed(attacker, attack, chosenTargets, order);

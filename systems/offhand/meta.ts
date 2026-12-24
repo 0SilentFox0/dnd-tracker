@@ -7,7 +7,7 @@ export const OFFHAND_META = {
     aliases: ['offHand'],
     requires: ['d20'],
     toggle: 'free',
-    i18n: {},
+    i18n: { server: ['offhandErrors'] },
     vocab: {
         equipSlots: [{ id: 'offHand', weapon: true, needsLight: true }],
     },

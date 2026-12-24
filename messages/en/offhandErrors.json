@@ -1,0 +1,5 @@
+{
+  "notLight": "The off-hand weapon must be light",
+  "notMelee": "The off-hand weapon must be melee",
+  "twoHanded": "A two-handed weapon cannot be used for two-weapon fighting"
+}

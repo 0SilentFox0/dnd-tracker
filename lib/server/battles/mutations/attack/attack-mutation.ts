@@ -24,7 +24,7 @@ import {
 import {
     assertMainHandAvailable,
     assertMainHandWeapon,
-    findAttack,
+    requestedAttack,
     requestedTargetIds,
 } from '@/lib/utils/battle/attack-phase/request';
 import { runAttackPhase } from '@/lib/utils/battle/attack-phase/run-attack-phase';
@@ -73,9 +73,6 @@ const ATTACKER_TEXTS: ActorGuardTexts = {
 
 export type AttackBody = z.infer<typeof attackBodyInputSchema>;
 
-const attackOf = (p: BattleParticipant, data: Omit<AttackBody, 'endTurn'>) =>
-    findAttack(p, data.attackId, data.offHand);
-
 export function assertAmmo(
     attacker: BattleParticipant,
     attack: BattleAttack
@@ -97,7 +94,8 @@ function assertAttackInput(
 ): void {
     const attacker = findParticipant(ctx.participants, data.attackerId);
 
-    const attack = attacker && attackOf(attacker, data);
+    const attack =
+        attacker && requestedAttack(attacker, data, ctx.meta.rules);
 
     // without attacker or attack the attack phase reports the error itself
     if (!attacker || !attack) return;
@@ -188,7 +186,7 @@ function attackSegmentMutation(
         ATTACKER_TEXTS
     );
 
-    const attack = attackOf(attacker, data);
+    const attack = requestedAttack(attacker, data, ctx.meta.rules);
 
     assertMainHandAvailable(attacker, attack);
 
@@ -405,7 +403,8 @@ export function createAttackMutation(
 
                 const spent = findParticipant(summoned.order, data.attackerId);
 
-                const spentAttack = spent && attackOf(spent, data);
+                const spentAttack =
+                    spent && requestedAttack(spent, data, ctx.meta.rules);
 
                 const order =
                     spent && spentAttack

@@ -1,12 +1,19 @@
 import { describe, expect, it } from 'vitest';
 
-import { findAttack } from '../request';
-import { type AttackPhaseInput, runAttackPhase } from '../run-attack-phase';
-
+import { bareD20Rules } from '@/lib/__tests__/helpers/dnd5e-modules';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
 import { makeParticipant, seq } from '@/lib/utils/abilities/__tests__/fixtures';
+import {
+    findAttack,
+    requestedAttack,
+} from '@/lib/utils/battle/attack-phase/request';
+import {
+    type AttackPhaseInput,
+    runAttackPhase,
+} from '@/lib/utils/battle/attack-phase/run-attack-phase';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { OFFHAND_ERRORS } from '@/systems/offhand/constants/errors';
 import { OFFHAND } from '@/systems/offhand/rules/ext-codec';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 
@@ -71,10 +78,11 @@ const foe = makeParticipant({
 
 const run = (
     h: BattleParticipant,
-    data: Partial<AttackPhaseInput['data']> = {}
+    data: Partial<AttackPhaseInput['data']> = {},
+    rules = DEFAULT_RULES
 ) =>
     runAttackPhase({
-        rules: DEFAULT_RULES,
+        rules,
         battle: {
             initiativeOrder: [
                 {
@@ -156,7 +164,7 @@ describe('off-hand attack', () => {
                     })
                 )
             )
-        ).toBe(API_ERRORS.OFF_HAND_TWO_HANDED);
+        ).toBe(OFFHAND_ERRORS.TWO_HANDED);
     });
 
     it('non-light off-hand weapon', () => {
@@ -164,7 +172,7 @@ describe('off-hand attack', () => {
             message(() =>
                 run(hero({ attacks: [main, { ...off, traits: [] }] }))
             )
-        ).toBe(API_ERRORS.OFF_HAND_NOT_LIGHT);
+        ).toBe(OFFHAND_ERRORS.NOT_LIGHT);
     });
 
     it('off attack without offHand is rejected', () => {
@@ -192,13 +200,25 @@ describe('off-hand attack', () => {
                     })
                 )
             )
-        ).toBe(API_ERRORS.OFF_HAND_NOT_MELEE);
+        ).toBe(OFFHAND_ERRORS.NOT_MELEE);
     });
 
-    it('findAttack default skips the off-hand attack unless requested', () => {
+    it('without the module the request is rejected, whatever the hero holds', () => {
+        expect(message(() => run(hero(), {}, bareD20Rules()))).toBe(
+            API_ERRORS.OFF_HAND_NOT_ALLOWED
+        );
+    });
+
+    it('the off-hand attack is found only when requested', () => {
         const h = hero({ attacks: [off, main] });
 
+        const second = (attackId?: string, rules = DEFAULT_RULES) =>
+            requestedAttack(h, { attackId, offHand: true }, rules);
+
         expect(findAttack(h, undefined)).toBe(main);
-        expect(findAttack(h, undefined, true)).toBe(off);
+        expect(requestedAttack(h, {}, DEFAULT_RULES)).toBe(main);
+        expect(second()).toBe(off);
+        expect(second('m')).toBe(off);
+        expect(second(undefined, bareD20Rules())).toBeUndefined();
     });
 });
