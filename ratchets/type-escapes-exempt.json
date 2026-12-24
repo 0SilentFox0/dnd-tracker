@@ -91,7 +91,6 @@
     "scripts/import/compendium-coverage-report.ts#asUnknownAs": 1,
     "scripts/import/compendium-coverage-report.ts#eslintDisable": 2,
     "scripts/seed/seed-homm5-characters.ts#asUnknownAs": 2,
-    "scripts/seed/seed-library-lib.ts#asUnknownAs": 1,
     "scripts/sim/balance-library.ts#asNever": 2,
     "scripts/sim/balance-library.ts#asUnknownAs": 1,
     "scripts/sim/battle-sweep.ts#asUnknownAs": 2,
@@ -130,7 +129,7 @@
     "systems/wfrp/rules/ability-effect-row-kit.ts#asNever": 1,
     "systems/wfrp/rules/slots.ts#asUnknownAs": 1,
     "systems/wfrp/rules/traits/recipes.ts#asUnknownAs": 1,
-    "systems/wfrp/server/draft/create-wfrp-draft.ts#asNever": 1,
-    "systems/wfrp/server/draft/patch-wfrp-draft.ts#asNever": 1,
-    "systems/wfrp/ui/RollDialogBody.tsx#asUnknownAs": 1
+    "systems/wfrp/ui/RollDialogBody.tsx#asUnknownAs": 1,
+    "systems/wfrpcreation/server/draft/create-wfrp-draft.ts#asNever": 1,
+    "systems/wfrpcreation/server/draft/patch-wfrp-draft.ts#asNever": 1
 }

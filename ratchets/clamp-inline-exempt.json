@@ -96,13 +96,7 @@
     "file": "scripts/srd/convert/magic-items.ts"
   },
   {
-    "file": "systems/wfrp/hooks/creation/useWfrpCanonPicks.ts"
-  },
-  {
     "file": "systems/wfrp/rules/conditions/apply.ts"
-  },
-  {
-    "file": "systems/wfrp/rules/downtime/heal.ts"
   },
   {
     "file": "systems/wfrp/rules/equipment/encumbrance.ts"
