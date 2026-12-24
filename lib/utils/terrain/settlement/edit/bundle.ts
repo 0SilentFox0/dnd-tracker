@@ -4,6 +4,7 @@ import * as civic from '@/lib/utils/terrain/settlement/edit/factories-civic';
 import * as home from '@/lib/utils/terrain/settlement/edit/factories-home';
 import { type Factory, type FactoryCtx, type PlaceOptions, tempIds, ui } from '@/lib/utils/terrain/settlement/edit/factory-kit';
 import { type Bundle, emptyBundle, fpOfItems } from '@/lib/utils/terrain/settlement/edit/footprints';
+import type { PaintedShore } from '@/lib/utils/terrain/settlement/edit/painted-shore';
 import type { PaletteId } from '@/lib/utils/terrain/settlement/edit/palette';
 import { PALETTE_FLAGS } from '@/lib/utils/terrain/settlement/edit/palette';
 import { nearRoad, waterD } from '@/lib/utils/terrain/settlement/edit/queries';
@@ -42,6 +43,7 @@ export interface BundleExtra {
     seed: number;
     cluster?: boolean;
     dir?: number;
+    painted?: PaintedShore | null;
 }
 
 export function makeBundle(s: Settlement, id: PaletteId, x: number, y: number, opt: PlaceOptions, o: BundleExtra): Bundle | null {
@@ -52,7 +54,7 @@ export function makeBundle(s: Settlement, id: PaletteId, x: number, y: number, o
     const flags = PALETTE_FLAGS[id];
 
     const one = (px: number, py: number, a: number): Bundle | null => {
-        const ctx: FactoryCtx = { s, rng: seeded(o.seed), opt, nextId: tempIds() };
+        const ctx: FactoryCtx = { s, painted: o.painted, rng: seeded(o.seed), opt, nextId: tempIds() };
 
         return make(ctx, px, py, a, opt.size);
     };
@@ -97,7 +99,7 @@ export function makeBundle(s: Settlement, id: PaletteId, x: number, y: number, o
 
             if (!cand) continue;
 
-            if (!validate(s, cand)) {
+            if (!validate(s, cand, o.painted)) {
                 best = { cand, px, py };
 
                 break;
@@ -188,7 +190,7 @@ export function roadBundle(s: Settlement, raw: Pt[], road: PlaceOptions['road'])
     return add;
 }
 
-export function dockFree(s: Settlement, a: Pt, b: Pt, rng: () => number): Bundle {
+export function dockFree(s: Settlement, a: Pt, b: Pt, rng: () => number, painted?: PaintedShore | null): Bundle {
     const add = emptyBundle();
 
     const nextId = tempIds();
@@ -197,7 +199,7 @@ export function dockFree(s: Settlement, a: Pt, b: Pt, rng: () => number): Bundle
 
     add.docks.push({ id: nextId(), a, b, w: 6.5 });
 
-    if (waterD(s, b[0], b[1]) < -4 && L > 28) {
+    if (waterD(s, b[0], b[1], painted) < -4 && L > 28) {
         const ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
 
         const ctx: FactoryCtx = { s, rng, opt: { rot: 0, size: 1, yards: false, roof: 'auto', shape: 'auto', road: 'dirt', dens: 0, rad: 0 }, nextId };
@@ -223,6 +225,7 @@ export function clusterTick(
     opt: PlaceOptions,
     dir: number,
     rng: () => number,
+    painted?: PaintedShore | null,
 ): Bundle[] {
     const K = 1 + Math.floor(opt.dens * 3);
 
@@ -244,9 +247,9 @@ export function clusterTick(
 
             if (id !== 'tree' && cur.houses.some((h) => (h.kind === 'house' || h.kind === 'barn') && Math.hypot(h.x - qx, h.y - qy) < mind)) continue;
 
-            const add = makeBundle(cur, id, qx, qy, opt, { cluster: true, seed: 1 + Math.floor(rng() * 1e9), dir });
+            const add = makeBundle(cur, id, qx, qy, opt, { cluster: true, seed: 1 + Math.floor(rng() * 1e9), dir, painted });
 
-            if (add && !validate(cur, add)) {
+            if (add && !validate(cur, add, painted)) {
                 out.push(add);
 
                 cur = commitBundle(cur, add);

@@ -1,4 +1,4 @@
-import { PLACE_TOOL_ID, settlementOf, type Toolkit, toSu } from './settlementToolkit';
+import { PLACE_TOOL_ID, settlementOf, shoreOfPaint, type Toolkit, toSu } from './settlementToolkit';
 
 import type { TerrainEditorApi, TerrainPoint } from '@/lib/hooks/terrain';
 import { makeBundle } from '@/lib/utils/terrain/settlement/edit/bundle';
@@ -26,9 +26,11 @@ export function createPlaceGhost(t: Toolkit, schedule: Scheduler, pressed: () =>
 
         if (at.x < 0 || at.y < 0 || at.x > s.w || at.y > s.h) return t.setGhost(null);
 
-        const bundle = makeBundle(s, st.brush, at.x, at.y, st, { seed: st.vseed });
+        const painted = shoreOfPaint(api);
 
-        const reason: PlaceReason | null = !bundle ? 'needWater' : st.brush === 'dock' ? null : validate(s, bundle);
+        const bundle = makeBundle(s, st.brush, at.x, at.y, st, { seed: st.vseed, painted });
+
+        const reason: PlaceReason | null = !bundle ? 'needWater' : st.brush === 'dock' ? null : validate(s, bundle, painted);
 
         t.setGhost({ bundle, reason, at });
     };

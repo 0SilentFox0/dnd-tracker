@@ -4,6 +4,8 @@ import { createSettlementTools, ERASE_TOOL_ID, PLACE_TOOL_ID } from '../settleme
 
 import type { TerrainEditorApi } from '@/lib/hooks/terrain';
 import { DEFAULT_SETTLEMENT_TOOL_STATE, type SettlementToolState } from '@/lib/hooks/terrain-location';
+import { paintDab } from '@/lib/utils/terrain/mask/brush';
+import { createMaskSet, type MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { alpha, bare, dry } from '@/lib/utils/terrain/settlement/edit/__tests__/fixtures';
 import { makeBundle } from '@/lib/utils/terrain/settlement/edit/bundle';
 import { validate } from '@/lib/utils/terrain/settlement/edit/validate';
@@ -12,8 +14,8 @@ import type { Settlement, TerrainScene } from '@/types/terrain';
 
 const key = (k: string, extra: Partial<KeyboardEvent> = {}) => ({ key: k, metaKey: false, ctrlKey: false, altKey: false, shiftKey: false, ...extra }) as KeyboardEvent;
 
-function setup(settlement: Settlement, state: Partial<SettlementToolState> = {}, tool = PLACE_TOOL_ID) {
-    let scene: TerrainScene = { ...emptyLocationScene({ w: 1400, h: 1000 }, 1), settlement };
+function setup(settlement: Settlement, state: Partial<SettlementToolState> = {}, tool = PLACE_TOOL_ID, painted: { materials?: string[]; maskSet?: MaskSet } = {}) {
+    let scene: TerrainScene = { ...emptyLocationScene({ w: 1400, h: 1000 }, 1), settlement, materials: painted.materials ?? [] };
 
     const ref = { current: { ...DEFAULT_SETTLEMENT_TOOL_STATE, ...state } };
 
@@ -35,6 +37,7 @@ function setup(settlement: Settlement, state: Partial<SettlementToolState> = {},
         },
         tool,
         updateScene,
+        maskSet: painted.maskSet,
     } as unknown as TerrainEditorApi;
 
     const tools = createSettlementTools({ ref, set, setGhost, setStatus }, (fn) => fn());
@@ -136,6 +139,27 @@ describe('settlement place tool', () => {
 
         expect(t.updateScene).not.toHaveBeenCalled();
         expect(t.setStatus).toHaveBeenLastCalledWith('needWater');
+    });
+
+    it('painted water counts: a dock stands at it, a house does not stand in it', () => {
+        const s = bare(dry(base));
+
+        const maskSet = createMaskSet(700, 500, 1);
+
+        paintDab(maskSet, 0, { x: 350, y: 250, radius: 60, softness: 0, strength: 1 }, 'paint');
+
+        const dock = setup(s, { brush: 'dock' }, PLACE_TOOL_ID, { materials: ['river'], maskSet });
+
+        dock.tools.place.onHover?.({ x: 700, y: 360 }, dock.api);
+        expect(dock.setGhost).toHaveBeenLastCalledWith(expect.objectContaining({ reason: null }));
+        click(dock, { x: 700, y: 360 });
+        expect(dock.scene().settlement?.docks).toHaveLength(1);
+
+        const house = setup(s, { brush: 'hs' }, PLACE_TOOL_ID, { materials: ['river'], maskSet });
+
+        click(house, { x: 700, y: 500 });
+        expect(house.setStatus).toHaveBeenLastCalledWith('water');
+        expect(house.scene().settlement?.houses).toHaveLength(0);
     });
 
     it('a group stroke commits live without history and records exactly one undo step', () => {

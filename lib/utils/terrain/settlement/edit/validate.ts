@@ -1,11 +1,12 @@
 import { type Bundle, fpOfItems, obstacles } from '@/lib/utils/terrain/settlement/edit/footprints';
+import type { PaintedShore } from '@/lib/utils/terrain/settlement/edit/painted-shore';
 import { bboxOf, roadDist, waterD } from '@/lib/utils/terrain/settlement/edit/queries';
 import { closed, distPoly, pip, polyD, samples, satOverlap } from '@/lib/utils/terrain/settlement/geometry';
 import type { Settlement } from '@/types/terrain';
 
 export type PlaceReason = 'edge' | 'occupied' | 'water' | 'road' | 'field' | 'wall' | 'tree' | 'needWater';
 
-export function validate(s: Settlement, add: Bundle): PlaceReason | null {
+export function validate(s: Settlement, add: Bundle, painted?: PaintedShore | null): PlaceReason | null {
     const fps = fpOfItems(add);
 
     const ob = obstacles(s);
@@ -24,7 +25,7 @@ export function validate(s: Settlement, add: Bundle): PlaceReason | null {
         }
 
         for (const [x, y] of samples(f.poly)) {
-            if (waterD(s, x, y) < 2) return 'water';
+            if (waterD(s, x, y, painted) < 2) return 'water';
 
             if (roadDist(s, x, y) < 1.5) return 'road';
 
@@ -42,7 +43,7 @@ export function validate(s: Settlement, add: Bundle): PlaceReason | null {
 
     if (!add.houses.length) {
         for (const t of add.trees) {
-            if (waterD(s, t.x, t.y) < t.r * 0.4) return 'water';
+            if (waterD(s, t.x, t.y, painted) < t.r * 0.4) return 'water';
 
             if (roadDist(s, t.x, t.y) < t.r * 0.3) return 'road';
 

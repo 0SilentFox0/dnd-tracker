@@ -1,4 +1,5 @@
 import { nearestOnSegment } from '@/lib/utils/common/segment';
+import type { PaintedShore } from '@/lib/utils/terrain/settlement/edit/painted-shore';
 import { bbox, closed, distPoly, pip } from '@/lib/utils/terrain/settlement/geometry';
 import { type CoastFns, coastFns } from '@/lib/utils/terrain/settlement/scene';
 import type { Pt, Settlement, SettlementCoast,SRoad } from '@/types/terrain';
@@ -31,8 +32,8 @@ export function bboxOf(key: object, pts: Pt[]): [number, number, number, number]
     return b;
 }
 
-export function waterD(s: Settlement, x: number, y: number): number {
-    let d = 1e9;
+export function waterD(s: Settlement, x: number, y: number, painted?: PaintedShore | null): number {
+    let d = painted ? painted(x, y) : 1e9;
 
     if (s.river) d = Math.min(d, distPoly(s.river.pts, x, y) - s.river.w / 2);
 
@@ -53,12 +54,12 @@ export function waterD(s: Settlement, x: number, y: number): number {
     return d;
 }
 
-export function waterGrad(s: Settlement, x: number, y: number): [number, number] {
+export function waterGrad(s: Settlement, x: number, y: number, painted?: PaintedShore | null): [number, number] {
     const e = 3;
 
-    const gx = waterD(s, x + e, y) - waterD(s, x - e, y);
+    const gx = waterD(s, x + e, y, painted) - waterD(s, x - e, y, painted);
 
-    const gy = waterD(s, x, y + e) - waterD(s, x, y - e);
+    const gy = waterD(s, x, y + e, painted) - waterD(s, x, y - e, painted);
 
     const l = Math.hypot(gx, gy) || 1;
 
@@ -72,23 +73,23 @@ export interface Shore {
     gy: number;
 }
 
-export function shoreOf(s: Settlement, x: number, y: number): Shore | null {
+export function shoreOf(s: Settlement, x: number, y: number, painted?: PaintedShore | null): Shore | null {
     let px = x;
 
     let py = y;
 
     for (let i = 0; i < 4; i++) {
-        const d = waterD(s, px, py);
+        const d = waterD(s, px, py, painted);
 
         if (d > 1e8) return null;
 
-        const g = waterGrad(s, px, py);
+        const g = waterGrad(s, px, py, painted);
 
         px -= g[0] * d;
         py -= g[1] * d;
     }
 
-    const g = waterGrad(s, px, py);
+    const g = waterGrad(s, px, py, painted);
 
     return { x: px, y: py, gx: g[0], gy: g[1] };
 }

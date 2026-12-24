@@ -309,7 +309,7 @@ export const tower: Factory = (c, x, y, _a, s) => {
 };
 
 export const watermill: Factory = (c, x, y, _a, s) => {
-    const sh = shoreOf(c.s, x, y);
+    const sh = shoreOf(c.s, x, y, c.painted);
 
     if (!sh || Math.hypot(sh.x - x, sh.y - y) > 80) return null;
 
@@ -329,7 +329,7 @@ export const watermill: Factory = (c, x, y, _a, s) => {
 };
 
 export const dock: Factory = (c, x, y, _a, s) => {
-    const sh = shoreOf(c.s, x, y);
+    const sh = shoreOf(c.s, x, y, c.painted);
 
     if (!sh || Math.hypot(sh.x - x, sh.y - y) > 90) return null;
 
@@ -342,7 +342,7 @@ export const dock: Factory = (c, x, y, _a, s) => {
     let tOut: number | null = null;
 
     for (let t = 3; t <= 90; t += 2) {
-        const d = waterD(c.s, sh.x - sh.gx * t, sh.y - sh.gy * t);
+        const d = waterD(c.s, sh.x - sh.gx * t, sh.y - sh.gy * t, c.painted);
 
         if (d < -5) inside = true;
 
@@ -355,7 +355,7 @@ export const dock: Factory = (c, x, y, _a, s) => {
 
     if (tOut) len = Math.min(len, clamp(tOut * 0.7, 14, Infinity));
 
-    if (!tOut) while (len < 90 && waterD(c.s, sh.x - sh.gx * len, sh.y - sh.gy * len) > -4) len += 4;
+    if (!tOut) while (len < 90 && waterD(c.s, sh.x - sh.gx * len, sh.y - sh.gy * len, c.painted) > -4) len += 4;
 
     const w = ur(c, 6, 8) * Math.min(1.2, s);
 

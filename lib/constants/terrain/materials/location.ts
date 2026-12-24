@@ -3,8 +3,12 @@ import type {
     MaterialLook,
     TerrainMaterial,
 } from '@/lib/constants/terrain/types';
+import type { MaterialId } from '@/types/terrain';
 
 const LOC = ['location'] as const;
+
+/** What a dock can stand at and a house cannot stand on. */
+export const LOCATION_WATERS: readonly MaterialId[] = ['water', 'deep-water', 'river', 'harbor-water'];
 
 function ground(
     id: string,

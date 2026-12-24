@@ -1,5 +1,6 @@
 import { protoType,ROOFS, ROOFSETS } from '@/lib/constants/terrain/settlement';
 import { type Bundle, emptyBundle } from '@/lib/utils/terrain/settlement/edit/footprints';
+import type { PaintedShore } from '@/lib/utils/terrain/settlement/edit/painted-shore';
 import { rectCorners } from '@/lib/utils/terrain/settlement/geometry';
 import { partsOf } from '@/lib/utils/terrain/settlement/parts';
 import type { Pt, RoofKind, SBuilding, Settlement,SYard } from '@/types/terrain';
@@ -17,6 +18,7 @@ export interface PlaceOptions {
 
 export interface FactoryCtx {
     s: Settlement;
+    painted?: PaintedShore | null;
     rng: () => number;
     opt: PlaceOptions;
     nextId(): number;

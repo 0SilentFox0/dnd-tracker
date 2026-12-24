@@ -1,4 +1,4 @@
-import { settlementOf, type Spot, type Toolkit } from './settlementToolkit';
+import { settlementOf, shoreOfPaint, type Spot, type Toolkit } from './settlementToolkit';
 
 import type { TerrainEditorApi } from '@/lib/hooks/terrain';
 import { type Bundle, clusterTick, dockFree, makeBundle, roadBundle, wallBundle } from '@/lib/utils/terrain/settlement/edit/bundle';
@@ -38,9 +38,11 @@ const roadWidth = (road: 'path' | 'dirt' | 'street') => (road === 'path' ? 6 : r
 function place(t: Toolkit, api: TerrainEditorApi, s: Settlement, at: Spot, force: boolean, opts?: { undoable: boolean }): Bundle | null {
     const st = t.ref.current;
 
-    const bundle = makeBundle(s, st.brush, at.x, at.y, st, { seed: st.vseed });
+    const painted = shoreOfPaint(api);
 
-    const reason = !bundle ? 'needWater' : st.brush === 'dock' ? null : validate(s, bundle);
+    const bundle = makeBundle(s, st.brush, at.x, at.y, st, { seed: st.vseed, painted });
+
+    const reason = !bundle ? 'needWater' : st.brush === 'dock' ? null : validate(s, bundle, painted);
 
     if (!bundle || (reason && !force)) {
         t.setStatus(reason);
@@ -124,7 +126,7 @@ function groupGesture({ t, api: pressed, s: start, at: from }: Press): PlaceGest
 
         const st = t.ref.current;
 
-        const bundles = clusterTick(s, st.brush, at, st, dir, mulberry32(st.vseed * 7919 + ticks++));
+        const bundles = clusterTick(s, st.brush, at, st, dir, mulberry32(st.vseed * 7919 + ticks++), shoreOfPaint(api));
 
         if (!bundles.length) return;
 
@@ -171,12 +173,12 @@ function lineGesture({ t, s: pressed, at: from, force }: Press): PlaceGesture {
 
     const pts: Pt[] = [[from.x, from.y]];
 
-    const bundleTo = (s: Settlement, at: Spot): Bundle | null => {
+    const bundleTo = (api: TerrainEditorApi, s: Settlement, at: Spot): Bundle | null => {
         const st = t.ref.current;
 
         const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
 
-        if (st.brush === 'dock') return dockFree(s, a, b, mulberry32(st.vseed * 7919 + 1));
+        if (st.brush === 'dock') return dockFree(s, a, b, mulberry32(st.vseed * 7919 + 1), shoreOfPaint(api));
 
         if (len < 20) return null;
 
@@ -207,7 +209,7 @@ function lineGesture({ t, s: pressed, at: from, force }: Press): PlaceGesture {
         end(api, s, at) {
             if (t.ref.current.brush === 'dock' && Math.hypot(b[0] - a[0], b[1] - a[1]) < 16) return void place(t, api, s, at, force);
 
-            const add = bundleTo(s, at);
+            const add = bundleTo(api, s, at);
 
             if (add) api.updateScene({ settlement: commitBundle(s, add) });
         },

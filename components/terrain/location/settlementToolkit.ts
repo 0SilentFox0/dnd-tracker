@@ -1,5 +1,6 @@
 import type { TerrainEditorApi, TerrainPoint } from '@/lib/hooks/terrain';
 import type { SettlementTools } from '@/lib/hooks/terrain-location';
+import { paintedShore } from '@/lib/utils/terrain/settlement/edit/painted-shore';
 import { settlementScale } from '@/lib/utils/terrain/settlement/scene';
 import type { TerrainScene } from '@/types/terrain';
 
@@ -17,6 +18,9 @@ export interface Spot {
 }
 
 export const settlementOf = (api: TerrainEditorApi) => api.scene.settlement ?? null;
+
+/** The shore of the water painted with materials; null when none is. */
+export const shoreOfPaint = (api: TerrainEditorApi) => paintedShore(api.scene, api.maskSet);
 
 export function toSu(scene: TerrainScene, p: TerrainPoint): Spot {
     const k = settlementScale(scene);
