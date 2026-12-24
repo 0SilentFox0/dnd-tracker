@@ -1,7 +1,7 @@
 import { type PaintCtx, polyPath, TAU } from '@/lib/utils/canvas/terrain/settlement/style';
 import { bbox, centroid, rectCorners } from '@/lib/utils/terrain/settlement/geometry';
 import { itemRnd } from '@/lib/utils/terrain/settlement/rng';
-import type { Settlement, SYard } from '@/types/terrain';
+import type { Pt, Settlement, SYard } from '@/types/terrain';
 
 export function haystack(p: PaintCtx, x: number, y: number): void {
     const { c, st, S } = p;
@@ -39,6 +39,25 @@ const FIELD_PAL: Record<string, string[]> = {
     flax: ['#9fae5a', '#8a9bb0'],
     orchard: ['#7ea64a', '#6e9a3c'],
 };
+
+function drawHedge(c: CanvasRenderingContext2D, poly: Pt[], rnd: () => number): void {
+    for (let i = 0; i < poly.length; i++) {
+        const a = poly[i];
+
+        const b = poly[(i + 1) % poly.length];
+
+        const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+
+        for (let d = 0; d < L; d += 9 + rnd() * 4) {
+            const t = d / L;
+
+            c.fillStyle = rnd() < 0.5 ? '#3f6b25' : '#5b8a33';
+            c.beginPath();
+            c.arc(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, 2 + rnd() * 1.6, 0, TAU);
+            c.fill();
+        }
+    }
+}
 
 export function drawFields(p: PaintCtx, M: Settlement): void {
     const { c, st, S } = p;
@@ -100,22 +119,7 @@ export function drawFields(p: PaintCtx, M: Settlement): void {
             c.lineWidth = 1.6;
             c.stroke();
 
-            for (let i = 0; i < poly.length; i++) {
-                const a = poly[i];
-
-                const b = poly[(i + 1) % poly.length];
-
-                const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
-
-                for (let d = 0; d < L; d += 9 + rnd() * 4) {
-                    const t = d / L;
-
-                    c.fillStyle = rnd() < 0.5 ? '#3f6b25' : '#5b8a33';
-                    c.beginPath();
-                    c.arc(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, 2 + rnd() * 1.6, 0, TAU);
-                    c.fill();
-                }
-            }
+            drawHedge(c, poly, rnd);
         } else {
             c.fillStyle = 'rgba(240,228,198,.6)';
             c.fill();

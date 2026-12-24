@@ -142,31 +142,11 @@ export interface SettlementGround {
     water(): PaintedWater | null;
 }
 
-export function createSettlementGround(createCanvas: MakeCanvas = defaultCanvas): SettlementGround {
-    let source: GroundSource | null = null;
-
-    let layers: Layers | null = null;
-
-    let water: { version: number; value: PaintedWater | null } | null = null;
-
+/** A cleared canvas of that size; the last one is kept, parts of a map are all of one size. */
+function createScratch(createCanvas: MakeCanvas): (w: number, h: number) => CanvasRenderingContext2D {
     let spare: HTMLCanvasElement | null = null;
 
-    const textures = new Map<CanvasImageSource, HTMLCanvasElement>();
-
-    function textureOf(path: string): HTMLCanvasElement | null {
-        const img = source!.tex.get(path);
-
-        if (!img) return null;
-
-        const canvas = textures.get(img) ?? asCanvas(img, createCanvas);
-
-        textures.set(img, canvas);
-
-        return canvas;
-    }
-
-    /** A cleared canvas of that size; the last one is kept, parts of a map are all of one size. */
-    function scratch(w: number, h: number): CanvasRenderingContext2D {
+    return (w, h) => {
         const kept = spare?.width === w && spare.height === h;
 
         spare = kept ? spare! : createCanvas(w, h);
@@ -180,17 +160,41 @@ export function createSettlementGround(createCanvas: MakeCanvas = defaultCanvas)
         }
 
         return c;
-    }
+    };
+}
 
-    function maskRect({ w, h }: Layers, s: { w: number; h: number }, area: Box | undefined): DirtyRect {
-        const [x0, y0, x1, y1] = area ?? [0, 0, s.w, s.h];
+function maskRect({ w, h }: Layers, s: { w: number; h: number }, area: Box | undefined): DirtyRect {
+    const [x0, y0, x1, y1] = area ?? [0, 0, s.w, s.h];
 
-        return {
-            x0: Math.floor((x0 / s.w) * w) - SCALING_REACH,
-            y0: Math.floor((y0 / s.h) * h) - SCALING_REACH,
-            x1: Math.ceil((x1 / s.w) * w) + SCALING_REACH,
-            y1: Math.ceil((y1 / s.h) * h) + SCALING_REACH,
-        };
+    return {
+        x0: Math.floor((x0 / s.w) * w) - SCALING_REACH,
+        y0: Math.floor((y0 / s.h) * h) - SCALING_REACH,
+        x1: Math.ceil((x1 / s.w) * w) + SCALING_REACH,
+        y1: Math.ceil((y1 / s.h) * h) + SCALING_REACH,
+    };
+}
+
+export function createSettlementGround(createCanvas: MakeCanvas = defaultCanvas): SettlementGround {
+    let source: GroundSource | null = null;
+
+    let layers: Layers | null = null;
+
+    let water: { version: number; value: PaintedWater | null } | null = null;
+
+    const scratch = createScratch(createCanvas);
+
+    const textures = new Map<CanvasImageSource, HTMLCanvasElement>();
+
+    function textureOf(path: string): HTMLCanvasElement | null {
+        const img = source!.tex.get(path);
+
+        if (!img) return null;
+
+        const canvas = textures.get(img) ?? asCanvas(img, createCanvas);
+
+        textures.set(img, canvas);
+
+        return canvas;
     }
 
     function fill(t: CanvasRenderingContext2D, id: string, s: { w: number; h: number }): void {

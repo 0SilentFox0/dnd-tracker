@@ -1,12 +1,14 @@
 import { SETTLEMENT_TEXTURES, settlementLookOf } from '@/lib/constants/terrain/settlement';
 import { createProgram, createTexture, type Program, uploadImage } from '@/lib/utils/canvas/gl';
 import { changesOf, labelChanges, waterChanged } from '@/lib/utils/canvas/terrain/settlement/changes';
+import { createCloseUp } from '@/lib/utils/canvas/terrain/settlement/close-up';
 import { createComposite } from '@/lib/utils/canvas/terrain/settlement/composite';
 import { type MakeCanvas, MAX_EDGE, type SettlementFrame, type SettlementView } from '@/lib/utils/canvas/terrain/settlement/frame';
 import { createLayerPainter, type PaintedGround } from '@/lib/utils/canvas/terrain/settlement/layer-painter';
-import { needsSharp, SHARP_DELAY_MS, visibleRectSu } from '@/lib/utils/canvas/terrain/settlement/sharp';
+import { createScreen } from '@/lib/utils/canvas/terrain/settlement/screen';
+import { needsSharp, visibleRectSu } from '@/lib/utils/canvas/terrain/settlement/sharp';
 import { type Box, styleKey } from '@/lib/utils/canvas/terrain/settlement/style';
-import { createTileSurface, type Sheet, type SheetView } from '@/lib/utils/canvas/terrain/settlement/tile-surface';
+import { createTileSurface, type SheetView } from '@/lib/utils/canvas/terrain/settlement/tile-surface';
 import { captureTopAlpha, type TopAlpha } from '@/lib/utils/canvas/terrain/settlement/top-alpha';
 import { createWaterLayer } from '@/lib/utils/canvas/terrain/settlement/water-layer';
 import { SETTLEMENT_COMPOSITE_FS, SETTLEMENT_WATER_FS, SETTLEMENT_WATER_VS } from '@/lib/utils/canvas/terrain/settlement/water-shader';
@@ -122,7 +124,9 @@ export function createSettlementPass(
 
     const sharp = createTileSurface(gl, createCanvas, painter);
 
-    const composite = createComposite(gl, compProg);
+    const closeUp = createCloseUp(sharp, () => redraw());
+
+    const screen = createScreen(gl, triVao, water, createComposite(gl, compProg));
 
     const settlementOf = createSettlementOf();
 
@@ -137,8 +141,6 @@ export function createSettlementPass(
     let texturesDirty = true;
 
     let allDirty = true;
-
-    let rest: { key: string; timer: ReturnType<typeof setTimeout> } | null = null;
 
     let next: ReturnType<typeof setTimeout> | null = null;
 
@@ -162,25 +164,6 @@ export function createSettlementPass(
         draw(last);
     }
 
-    function clearFrame(a: SettlementFrame): void {
-        gl.viewport(0, 0, a.w, a.h);
-        gl.clearColor(0, 0, 0, 0);
-        gl.clear(gl.COLOR_BUFFER_BIT);
-    }
-
-    function drawFrame(a: SettlementFrame, { texture, rect, st }: Pick<Sheet, 'texture' | 'rect' | 'st'>): void {
-        if (!s) return;
-
-        clearFrame(a);
-        gl.enable(gl.BLEND);
-        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-        gl.bindVertexArray(triVao);
-        water.draw(a, s, k(), st);
-        composite.draw(a, s, k(), st, texture, rect);
-        gl.bindVertexArray(null);
-        gl.activeTexture(gl.TEXTURE0);
-    }
-
     function buildTextures(): void {
         if (!texturesDirty) return;
 
@@ -189,26 +172,16 @@ export function createSettlementPass(
         allDirty = true;
     }
 
-    /** The close picture is painted once the view has rested, and dropped as soon as it moves on. */
-    function followView(close: SheetView | null): void {
-        if (sharp.key !== null && sharp.key !== close?.key) sharp.clear();
+    function goOn(): void {
+        next = null;
 
-        const key = close && sharp.key === null ? close.key : null;
-
-        if (rest && rest.key !== key) {
-            clearTimeout(rest.timer);
-            rest = null;
-        }
-
-        if (!close || key === null || rest) return;
-
-        const timer = setTimeout(() => {
-            rest = null;
-            sharp.start(close);
+        try {
             redraw();
-        }, SHARP_DELAY_MS);
-
-        rest = { key, timer };
+        } catch (error) {
+            // out of canvas memory: whoever waits for the picture goes on with what there is
+            console.error('[terrain] painting the settlement failed', error);
+            complete.check(true);
+        }
     }
 
     /** What is seen goes first. */
@@ -221,13 +194,13 @@ export function createSettlementPass(
     function draw(a: SettlementFrame): void {
         last = a;
 
-        if (!s) return clearFrame(a);
+        if (!s) return screen.clear(a);
 
         buildTextures();
 
         const close = closeView(s, k(), a);
 
-        followView(close);
+        closeUp.follow(close);
 
         if (allDirty) {
             content.start(wholeView(s));
@@ -242,22 +215,10 @@ export function createSettlementPass(
 
         const sheet = sharp.shown ?? content.shown;
 
-        if (sheet) drawFrame(a, sheet);
-        else clearFrame(a);
+        if (sheet) screen.draw(a, s, k(), sheet);
+        else screen.clear(a);
 
-        if (content.busy || sharp.busy) {
-            next ??= setTimeout(() => {
-                next = null;
-
-                try {
-                    redraw();
-                } catch (error) {
-                    // out of canvas memory: whoever waits for the picture goes on with what there is
-                    console.error('[terrain] painting the settlement failed', error);
-                    complete.check(true);
-                }
-            }, 0);
-        }
+        if (content.busy || sharp.busy) next ??= setTimeout(goOn, 0);
 
         complete.check();
     }
@@ -281,7 +242,7 @@ export function createSettlementPass(
         topAlpha = captureTopAlpha(top, createCanvas);
         base.width = 0;
         top.width = 0;
-        drawFrame({ w, h, view: { x: 0, y: 0, zoom: w / scene.size.w }, time }, { texture, rect: { x: 0, y: 0, w: s.w, h: s.h }, st: painter.st });
+        screen.draw({ w, h, view: { x: 0, y: 0, zoom: w / scene.size.w }, time }, s, k(), { texture, rect: wholeView(s).rect, st: painter.st });
         gl.deleteTexture(texture);
     }
 
@@ -340,7 +301,9 @@ export function createSettlementPass(
         dispose() {
             disposed = true;
 
-            for (const timer of [rest?.timer, next]) if (timer) clearTimeout(timer);
+            closeUp.dispose();
+
+            if (next) clearTimeout(next);
 
             water.dispose();
             content.dispose();

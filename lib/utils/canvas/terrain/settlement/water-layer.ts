@@ -26,6 +26,13 @@ export interface WaterLayer {
 
 const sourceOf = ({ w, h, seedKey, kind, river, coast, ponds }: Settlement): WaterSource => ({ w, h, seedKey, kind, river, coast, ponds });
 
+function uploadField(gl: WebGL2RenderingContext, field: WaterField, mTex: WebGLTexture, fTex: WebGLTexture): void {
+    for (const [tx, data] of [[mTex, field.m], [fTex, field.flow]] as const) {
+        gl.bindTexture(gl.TEXTURE_2D, tx);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, field.w, field.h, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(data.buffer, data.byteOffset, data.byteLength));
+    }
+}
+
 /** The animated water under the settlement; the program stays with the caller, `onReady` tells that new water can be drawn. */
 export function createWaterLayer(gl: WebGL2RenderingContext, prog: Program, worker: Pick<TerrainWorker, 'run'>, onReady: () => void): WaterLayer {
     const mTex = createTexture(gl);
@@ -60,12 +67,7 @@ export function createWaterLayer(gl: WebGL2RenderingContext, prog: Program, work
     function show(next: WaterField | null): void {
         field = next;
 
-        if (!field) return;
-
-        for (const [tx, data] of [[mTex, field.m], [fTex, field.flow]] as const) {
-            gl.bindTexture(gl.TEXTURE_2D, tx);
-            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, field.w, field.h, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(data.buffer, data.byteOffset, data.byteLength));
-        }
+        if (field) uploadField(gl, field, mTex, fTex);
     }
 
     function finish(s: Settlement): void {

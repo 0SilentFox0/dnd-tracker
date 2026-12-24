@@ -23,7 +23,7 @@ export function createMaterialPass(gl: WebGL2RenderingContext, triVao: WebGLVert
     const u = prog.uniform.bind(prog);
 
     function drawLayer(
-        l: Pick<LayerUniform, 'palette' | 'edge' | 'shadow' | 'textureKey'> & { channel?: number },
+        l: Pick<LayerUniform, 'palette' | 'edge' | 'shadow' | 'wash' | 'textureKey'> & { channel?: number },
         mask: WebGLTexture,
         isBase: boolean
     ): void {
