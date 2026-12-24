@@ -56,6 +56,10 @@ export const guardFormula = (v: string) =>
 const unguardFormula = (v: string) =>
     /^'+[=+\-@\t\r]/.test(v) ? v.slice(1) : v;
 
+/** The first whole number of the text; a spreadsheet may split it into thousands by a comma or a space */
+const FIRST_INTEGER =
+    /[+-]?[1-9]\d{0,2}(?:[, \u00a0\u202f]\d{3})+(?!\d)|[+-]?\d+/;
+
 function parseInteger(field: ImportField, raw: unknown): ParsedValue {
     if (typeof raw === 'number')
         return Number.isFinite(raw)
@@ -68,10 +72,10 @@ function parseInteger(field: ImportField, raw: unknown): ParsedValue {
 
     if (word !== undefined) return { value: word };
 
-    const m = /[+-]?\d+/.exec(s);
+    const m = FIRST_INTEGER.exec(s);
 
     return m
-        ? { value: parseInt(m[0], 10) }
+        ? { value: Number(m[0].replace(/[, \u00a0\u202f]/g, '')) }
         : { issue: detail('integerExpectedGot', { got: s }) };
 }
 

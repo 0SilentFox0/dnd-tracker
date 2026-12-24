@@ -63,6 +63,24 @@ describe('parseFieldValue', () => {
         });
     });
 
+    it.each([
+        ['1,800', 1800],
+        ['25,000 XP', 25000],
+        ['1 200', 1200],
+        ['1\u00a0200', 1200],
+        ['12\u202f345\u202f678', 12345678],
+        ['-1,500', -1500],
+        ['135 (18d10 + 36)', 135],
+        ['30, 120', 30],
+        ['1234 567', 1234],
+        ['12,34', 12],
+        ['1,2345', 1],
+        ['0,125', 0],
+        ['30\n120', 30],
+    ])('int: thousands separators of %j give %i', (raw, value) => {
+        expect(parseFieldValue(f('int'), raw)).toEqual({ value });
+    });
+
     it('number — кома як крапка', () => {
         expect(parseFieldValue(f('number'), '0,25')).toEqual({ value: 0.25 });
     });
