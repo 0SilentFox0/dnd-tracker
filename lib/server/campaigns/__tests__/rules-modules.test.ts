@@ -29,6 +29,7 @@ import type { Actor } from '@/lib/utils/api/actor';
 import { parseRules, type RulesetPatch } from '@/lib/utils/rules/schema';
 import { sectionsOfSystem } from '@/lib/utils/rules/section-registry';
 import {
+    composition,
     moduleCatalog,
     moduleToggles,
     PRESETS,
@@ -336,6 +337,8 @@ describe('builtin modules through updateCampaignRules', () => {
 
     const added = [cut('wtest', 'free'), cut('wfixed', 'fixed')];
 
+    const own = composition({ key: 'wfrp' }).modules;
+
     beforeAll(() => void metas.push(...added));
 
     afterAll(() => void metas.splice(metas.indexOf(added[0]), added.length));
@@ -352,7 +355,7 @@ describe('builtin modules through updateCampaignRules', () => {
         const off = await updateCampaignRules(dm, modulesPatch(['-wtest']));
 
         expect(system()).toEqual({ key: 'wfrp', modules: ['-wtest'] });
-        expect(off.composition?.modules).toEqual(['wfixed']);
+        expect(off.composition?.modules).toEqual([...own, 'wfixed'].sort());
 
         await updateCampaignRules(dm, { outOfCombat: { xp: false } });
 
@@ -361,7 +364,9 @@ describe('builtin modules through updateCampaignRules', () => {
         const on = await updateCampaignRules(dm, modulesPatch([]));
 
         expect(system().modules).toEqual([]);
-        expect(on.composition?.modules).toEqual(['wfixed', 'wtest']);
+        expect(on.composition?.modules).toEqual(
+            [...own, 'wfixed', 'wtest'].sort()
+        );
     });
 
     it('a list that names builtin modules outright is stored without them', async () => {
