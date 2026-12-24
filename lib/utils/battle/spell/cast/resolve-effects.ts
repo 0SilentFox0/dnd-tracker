@@ -1,30 +1,19 @@
 import { findParticipant } from '@/lib/utils/abilities/engine/core/participants';
 import { resolveTargetIds } from '@/lib/utils/abilities/engine/core/targets';
 import type { CastTag } from '@/lib/utils/battle/cast-tags';
-import { feetToCells } from '@/lib/utils/battle/grid/template';
-import { isHostile } from '@/lib/utils/battle/modes/engine';
 import { runAutoReactions } from '@/lib/utils/battle/spell/auto-reaction';
 import { applyAnchoredZones } from '@/lib/utils/battle/spell/cast/anchored-zone';
 import { applyBursts } from '@/lib/utils/battle/spell/cast/burst';
-import { applyDepartCondition } from '@/lib/utils/battle/spell/cast/depart-condition';
+import { applyCastMovement } from '@/lib/utils/battle/spell/cast/cast-movement';
 import {
     applyHit,
     applyPoolHeal,
     applyTo,
     fireSpellHit,
 } from '@/lib/utils/battle/spell/cast/effects';
-import { applyGrantAbilities } from '@/lib/utils/battle/spell/cast/grant-ability';
 import { applyGrantCasts } from '@/lib/utils/battle/spell/cast/grant-cast';
-import { applyGrantLinkedDots, isGrantLinkedDot } from '@/lib/utils/battle/spell/cast/grant-linked-dot';
+import { isGrantLinkedDot } from '@/lib/utils/battle/spell/cast/grant-linked-dot';
 import { applyGrantSpells } from '@/lib/utils/battle/spell/cast/grant-spell';
-import { applyHitRiders } from '@/lib/utils/battle/spell/cast/hit-rider';
-import {
-    moveAdjacent,
-    moveToAimEnd,
-    teleportTo,
-} from '@/lib/utils/battle/spell/cast/move-self';
-import { moveSummon } from '@/lib/utils/battle/spell/cast/move-summon';
-import { applyNaturalWeapons } from '@/lib/utils/battle/spell/cast/natural-weapon';
 import { applyOnSuccessEffects } from '@/lib/utils/battle/spell/cast/on-success';
 import { resolveOutcome } from '@/lib/utils/battle/spell/cast/outcome';
 import { phantomRequests } from '@/lib/utils/battle/spell/cast/phantom';
@@ -36,8 +25,6 @@ import {
     chosenSpellOnly,
     isPerTarget,
     isPoolHeal,
-    moveSelfOf,
-    moveSummonOf,
     readsEventDamage,
     type SpellCastState,
     spellDiceOf,
@@ -45,13 +32,8 @@ import {
     teleportSelfOf,
 } from '@/lib/utils/battle/spell/cast/state';
 import { inlineSummonRequests } from '@/lib/utils/battle/spell/cast/summon-inline';
-import { applySuppressConditions } from '@/lib/utils/battle/spell/cast/suppress-conditions';
-import { castTeleportFeet } from '@/lib/utils/battle/spell/cast/teleport-feet';
+import { applyTargetGrants } from '@/lib/utils/battle/spell/cast/target-grants';
 import { transformRequests } from '@/lib/utils/battle/spell/cast/transform';
-import {
-    applyWeaponOverrides,
-    isWeaponOverride,
-} from '@/lib/utils/battle/spell/cast/weapon-override';
 import type {
     CastSpellParams,
     CastSpellResult,
@@ -154,95 +136,20 @@ function applyMainEffects({ state, params, source }: ResolveEffectsInput): void 
 }
 
 function applyAreaAndMovement(input: ResolveEffectsInput): void {
-    const { state, params, source, before, cast, castId } = input;
+    const { state, params, source, castId } = input;
 
-    const { flow, targetIds, spell, castLevel } = state;
+    const { flow, targetIds, spell } = state;
+
+    const { effects } = source.definition;
 
     const casterId = state.caster.basicInfo.id;
 
-    const effects = source.definition.effects;
-
     const upcastSteps = ruleSystemOf(params.rules).magic.upcast.steps(
         spell.level,
-        castLevel
+        state.castLevel
     );
 
-    applyHitRiders({
-        flow,
-        effects,
-        casterId,
-        targetIds,
-        ability: state.ability,
-        saveDc: state.saveDc,
-        round: params.currentRound,
-        upcastSteps,
-    });
-
-    applyGrantAbilities({
-        flow,
-        effects,
-        casterId,
-        targetIds,
-        outcomes: state.outcomes,
-        ability: state.ability,
-        saveDc: state.saveDc,
-        round: params.currentRound,
-        optionIndex: params.optionIndex,
-        castSl: state.castMargin,
-        spellDice: spellDiceOf(state),
-    });
-
-    applyGrantLinkedDots(state, effects);
-
-    applyNaturalWeapons({
-        flow,
-        effects,
-        casterId,
-        targetIds,
-        outcomes: state.outcomes,
-        ability: state.ability,
-        castId,
-        round: params.currentRound,
-        optionIndex: params.optionIndex,
-    });
-
-    const overrides = chosenSpellOnly(effects, params.optionIndex).filter(
-        isWeaponOverride
-    );
-
-    if (overrides.length > 0) {
-        const applied = applyWeaponOverrides({
-            participants: flow.ps,
-            caster: state.caster,
-            targetIds: targetIds.filter((id) => {
-                const o = state.outcomes?.get(id);
-
-                return !o || (!o.skip && !o.negateEffects);
-            }),
-            effects: overrides,
-            spell,
-            ability: state.ability,
-            castLevel,
-            round: params.currentRound,
-            rules: params.rules,
-            rng: flow.ctx.rng,
-        });
-
-        flow.ps = applied.participants;
-        flow.messages.push(...applied.messages);
-    }
-
-    applySuppressConditions({
-        flow,
-        effects: chosenSpellOnly(effects, params.optionIndex),
-        targetIds: targetIds.filter((id) => {
-            const o = state.outcomes?.get(id);
-
-            return !o || (!o.skip && !o.negateEffects);
-        }),
-        round: params.currentRound,
-        spellId: spell.id,
-    });
+    applyTargetGrants(state, params, { effects, castId, upcastSteps });
 
     applyAnchoredZones({
         flow,
@@ -257,7 +164,7 @@ function applyAreaAndMovement(input: ResolveEffectsInput): void {
         castSl: state.castMargin,
     });
 
-    applyBursts({
+    const burst = {
         flow,
         effects,
         casterId,
@@ -266,123 +173,41 @@ function applyAreaAndMovement(input: ResolveEffectsInput): void {
         spell,
         saveDc: state.saveDc,
         upcastSteps,
-    });
+    };
 
-    const lateBursts = () =>
-        applyBursts({
-            flow,
-            effects,
-            casterId,
-            centreId: targetIds[0],
-            targetIds,
-            aim: params.aim,
-            phase: 'late',
-            spell,
-            saveDc: state.saveDc,
-            upcastSteps,
-        });
-
-    const summonMove = moveSummonOf(effects);
-
-    if (summonMove?.kind === 'moveSummon' && !params.dryRun)
-        moveSummon({
-            flow,
-            casterId,
-            spell,
-            feet: summonMove.feet,
-            aim: params.aim,
-        });
-
-    const moveSelf = moveSelfOf(effects);
-
-    if (moveSelf && (moveSelf.to === 'aimEnd' || targetIds[0])) {
-        const moved =
-            moveSelf.to === 'aimEnd'
-                ? moveToAimEnd(
-                      flow.ctx.map,
-                      flow.ps,
-                      casterId,
-                      params.aim,
-                      spell.definition.targeting,
-                      flow.ctx.rules
-                  )
-                : moveAdjacent(
-                      flow.ctx.map,
-                      flow.ps,
-                      casterId,
-                      targetIds[0]
-                  );
-
-        flow.ps = moved.participants;
-
-        if (moved.message) flow.messages.push(moved.message);
-    }
-
-    const teleport = teleportSelfOf(effects);
-
-    if (teleport && !params.dryRun) {
-        const caster = findParticipant(flow.ps, casterId);
-
-        const candidate = params.passengerId
-            ? findParticipant(flow.ps, params.passengerId)
-            : undefined;
-
-        const passengerId =
-            teleport.passenger &&
-            candidate &&
-            caster &&
-            candidate.basicInfo.id !== casterId &&
-            !isHostile(flow.ctx.map, caster, candidate)
-                ? candidate.basicInfo.id
-                : undefined;
-
-        if (teleport.departCondition)
-            applyDepartCondition(state, teleport.departCondition);
-
-        const feet = castTeleportFeet(teleport, caster, state.castMargin ?? 0);
-
-        const teleported = teleportTo(
-            flow.ctx.map,
-            flow.ps,
-            casterId,
-            params.aim,
-            {
-                ...(feet !== undefined && {
-                    maxCells: feetToCells(feet, flow.ctx.rules),
-                }),
-                ...(passengerId && { passengerId }),
-                gate: {
-                    rules: flow.ctx.rules,
-                    rng: flow.ctx.rng,
-                    round: flow.ctx.round,
-                },
-            }
-        );
-
-        flow.ps = teleported.participants;
-
-        if (teleported.message) flow.messages.push(teleported.message);
-    }
+    applyBursts(burst);
+    applyCastMovement(state, params, effects);
 
     // a preview cannot place the burst around the post-teleport spot
-    if (!(teleport && params.dryRun)) lateBursts();
+    if (!(params.dryRun && teleportSelfOf(effects)))
+        applyBursts({ ...burst, aim: params.aim, phase: 'late' });
 
+    reactToAttack(input);
+}
+
+function reactToAttack({
+    state,
+    params,
+    before,
+    cast,
+}: ResolveEffectsInput): void {
     if (
-        spell.definition.resolution.kind === 'attack' &&
-        !params.grant?.inline?.auto
-    ) {
-        for (const id of targetIds)
-            runAutoReactions(
-                flow,
-                {
-                    attackerId: casterId,
-                    targetId: id,
-                    targetHpBefore:
-                        findParticipant(before, id)?.combatStats.currentHp ?? 0,
-                },
-                cast
-            );
-    }
+        state.spell.definition.resolution.kind !== 'attack' ||
+        params.grant?.inline?.auto
+    )
+        return;
+
+    for (const id of state.targetIds)
+        runAutoReactions(
+            state.flow,
+            {
+                attackerId: state.caster.basicInfo.id,
+                targetId: id,
+                targetHpBefore:
+                    findParticipant(before, id)?.combatStats.currentHp ?? 0,
+            },
+            cast
+        );
 }
 
 function registerFollowUps(input: ResolveEffectsInput): void {
