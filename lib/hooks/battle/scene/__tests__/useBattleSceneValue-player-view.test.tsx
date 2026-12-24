@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import { renderToString } from 'react-dom/server';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, cleanup, renderHook } from '@testing-library/react';
+import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
@@ -46,7 +46,7 @@ function setup() {
         </QueryClientProvider>
     );
 
-    return { Wrapper };
+    return { Wrapper, client, battle: s.battle };
 }
 
 describe('вигляд гравця і перший HTML ДМ', () => {
@@ -89,6 +89,75 @@ describe('вигляд гравця і перший HTML ДМ', () => {
         act(() => result.current?.playerView.toggle());
 
         expect(result.current?.viewer.isDM).toBe(false);
+    });
+
+    const intent = {
+        targetId: 'gob',
+        actorId: 'me',
+        round: 3,
+        turnIndex: 0,
+    };
+
+    it('the player view drops what the DM was about to do', () => {
+        const { Wrapper } = setup();
+
+        const { result } = renderHook(
+            () => useBattleSceneValue('c1', 'b1', 'u').value,
+            { wrapper: Wrapper }
+        );
+
+        act(() => {
+            result.current?.intents.requestAttack(intent);
+            result.current?.intents.setAttackReady('me');
+        });
+
+        expect(result.current?.intents).toMatchObject({
+            attack: intent,
+            attackReady: true,
+        });
+
+        act(() => result.current?.playerView.toggle());
+
+        expect(result.current?.intents).toMatchObject({
+            attack: null,
+            spellBook: null,
+            mapAim: null,
+            mapPick: null,
+            attackReady: false,
+        });
+    });
+
+    it('an attack intent ends with its turn, the opened log drops the selection', async () => {
+        const { Wrapper, client, battle } = setup();
+
+        const { result } = renderHook(
+            () => useBattleSceneValue('c1', 'b1', 'u').value,
+            { wrapper: Wrapper }
+        );
+
+        act(() => {
+            result.current?.intents.requestAttack(intent);
+            result.current?.intents.setAttackReady('me');
+            result.current?.select('gob');
+        });
+        act(() => result.current?.log.show(4));
+
+        expect(result.current?.selectedId).toBeNull();
+        expect(result.current?.log).toMatchObject({ open: true, focus: 4 });
+        expect(result.current?.intents.attack).toEqual(intent);
+
+        act(() => {
+            client.setQueryData(battleQueryKey('c1', 'b1'), {
+                ...battle,
+                currentTurnIndex: 1,
+            });
+        });
+
+        await waitFor(() =>
+            expect(result.current?.battle.currentTurnIndex).toBe(1)
+        );
+        expect(result.current?.intents.attack).toBeNull();
+        expect(result.current?.intents.attackReady).toBe(false);
     });
 
     // last: the module-level flag cache survives between tests, only the server snapshot is independent of it

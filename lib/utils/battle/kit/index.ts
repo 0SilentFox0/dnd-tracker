@@ -1,10 +1,13 @@
 // Core kit for systems: frequently imported battle/ability/rules helpers.
+export type { Locale } from '@/lib/i18n/config';
 export {
     type AppMessageKey,
     dynamicTextRef,
     joinLines,
     textRef,
 } from '@/lib/i18n/text-ref';
+export { translateIssue } from '@/lib/i18n/translate-issue';
+export type { Translator } from '@/lib/i18n/translator';
 export {
     castFormulaContext,
     castValueOr,
@@ -34,14 +37,32 @@ export {
     withSelf,
 } from '@/lib/utils/abilities/engine/core/participants';
 export {
+    resolveDowned,
+    runAbilities,
+} from '@/lib/utils/abilities/engine/core/run-abilities';
+export {
     applyRollUses,
+    cooldownLeft,
+    recordUse,
     type RollModUse,
+    withinCountLimits,
     withinLimits,
 } from '@/lib/utils/abilities/engine/core/usage';
 export type { AbilityVariables } from '@/lib/utils/abilities/engine/core/variables';
-export { applyRawDamage } from '@/lib/utils/abilities/engine/effects/hp';
+export {
+    applyRawDamage,
+    dropBreakOnDamage,
+} from '@/lib/utils/abilities/engine/effects/hp';
 export { countMarks } from '@/lib/utils/abilities/engine/effects/marks';
 export { upsertTimedEffect } from '@/lib/utils/abilities/engine/effects/timed-effects';
+export {
+    abilitiesJson,
+    OwnerKind,
+    readAbilities,
+    readChoiceList,
+    skillAbilities,
+    withAbilityIssues,
+} from '@/lib/utils/abilities/read';
 export {
     ABILITY_OPTIONS,
     flagSeg,
@@ -66,32 +87,60 @@ export {
     type Ability,
     type Amount,
     type AnyEffect,
+    type ConversionIssue,
     type Effect,
     type FlagKey,
     type StaticEffect,
     type StrikeRiderEffect,
     type Trigger,
 } from '@/lib/utils/abilities/schema';
+export { castLabel } from '@/lib/utils/abilities/schema/cast-value';
 export {
-    castLabel,
-    CastObjectSchema,
-    type CastValue,
-    CastValueSchema,
-    isCastValue,
-    withCast,
-} from '@/lib/utils/abilities/schema/cast-value';
-export { seg, type Segment } from '@/lib/utils/abilities/segments';
+    CONDITION_KEYS,
+    type CustomConditionKey,
+    isCustomConditionKey,
+    type SaveSourceTag,
+} from '@/lib/utils/abilities/schema/kinds';
+export {
+    type AbilityFlowSummary,
+    seg,
+    type Segment,
+} from '@/lib/utils/abilities/segments';
+export {
+    abilitySummary,
+    withAbilitySummary,
+} from '@/lib/utils/abilities/summary';
 export type {
     ParamDef,
     Recipe,
     RecipeValues,
 } from '@/lib/utils/abilities/templates/types';
 export {
+    actionsOf,
+    coreActionsOn,
+    sceneActionsOf,
+} from '@/lib/utils/battle/actions/access';
+export {
     coreTimedKey,
     helpAttackEffect,
     type LabeledEffectInput,
     upsertLabeled,
 } from '@/lib/utils/battle/actions/effects';
+export { actionReason } from '@/lib/utils/battle/actions/reasons';
+export type {
+    CoreActionAvailability,
+    CoreActionDef,
+    MovementInput,
+    MovementResult,
+    RunCoreActionInput,
+    RunCoreActionResult,
+    ServerStrike,
+} from '@/lib/utils/battle/actions/types';
+export {
+    hasPoolAttack,
+    spendFromPool,
+    withAttacksLeft,
+} from '@/lib/utils/battle/attack/attacks-left';
 export {
     forcedRollMode,
     rollModeReasonsOf,
@@ -125,6 +174,7 @@ export {
     requireActor,
 } from '@/lib/utils/battle/common/control';
 export { newBattleAction } from '@/lib/utils/battle/common/new-action';
+export { hasTrait } from '@/lib/utils/battle/common/weapon-trait';
 export {
     type ApplyConditionOptions,
     type ApplyConditionResult,
@@ -140,30 +190,66 @@ export {
 } from '@/lib/utils/battle/conditions';
 export { seesFrightSource } from '@/lib/utils/battle/conditions/frightened';
 export {
+    asShownCrit,
+    critPendingOf,
+} from '@/lib/utils/battle/crit-choice/pending';
+export type {
+    CritPicker,
+    CritTrigger,
+    RiderOffer,
+    RiderPicker,
+} from '@/lib/utils/battle/crit-choice/types';
+export {
     applyDamageConsequences,
     type DamageConsequencesResult,
     settleStatusChange,
 } from '@/lib/utils/battle/damage/consequences';
+export {
+    clearGuardedDamage,
+    isRegenDowned,
+    regenerationOf,
+    regenKeepsAlive,
+    regenSuppressed,
+} from '@/lib/utils/battle/damage/regen-guard';
 export { stepRow } from '@/lib/utils/battle/damage/rows';
 export { replaceTerrain } from '@/lib/utils/battle/grid';
 export {
+    adjacencyOf,
     isAdjacentInPlay,
     isAdjacentOnMap,
 } from '@/lib/utils/battle/grid/adjacency';
 export { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
+export { cellsConnected } from '@/lib/utils/battle/grid/edges';
 export {
+    cellDistance,
     cellKey,
+    difficultSet,
+    footprint,
     footprintDistance,
     gridOf,
     parseCellKey,
 } from '@/lib/utils/battle/grid/geometry';
-export { cellsOf, isOnMap } from '@/lib/utils/battle/grid/occupancy';
-export { movementBudget } from '@/lib/utils/battle/grid/path';
+export {
+    canStand,
+    cellsOf,
+    footprintSizeOf,
+    isOnMap,
+    sizeOf,
+} from '@/lib/utils/battle/grid/occupancy';
+export {
+    baseMovement,
+    movementBudget,
+    remainingMovement,
+} from '@/lib/utils/battle/grid/path';
 export { lineText, logFields, uniqueLines } from '@/lib/utils/battle/log/lines';
 export { isHostile } from '@/lib/utils/battle/modes/engine';
 export { abilityModOf } from '@/lib/utils/battle/participant/ability-mod';
 export { GRANTED_ATTACK_PREFIX } from '@/lib/utils/battle/participant/granted-attacks';
-export { applyMainActionUsed } from '@/lib/utils/battle/participant/helpers';
+export {
+    applyBonusActionUsed,
+    applyMainActionUsed,
+    getEffectiveArmorClass,
+} from '@/lib/utils/battle/participant/helpers';
 export { canInteract } from '@/lib/utils/battle/participant/off-map';
 export { endOwnActionStates } from '@/lib/utils/battle/participant/own-action';
 export { sheetScores } from '@/lib/utils/battle/participant/sheet-scores';
@@ -174,6 +260,7 @@ export type {
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 export { feetBetween, feetToCells } from '@/lib/utils/battle/reaction/offers';
 export { suppressionFilter } from '@/lib/utils/battle/spell/suppress';
+export { upcastSteps } from '@/lib/utils/battle/spell/upcast';
 export { missileBlockedBy } from '@/lib/utils/battle/spell/zone-missile';
 export {
     BattleAccessError,
@@ -181,11 +268,14 @@ export {
     BattleRuleError,
     dmEvent,
     rejectAction,
+    ruleErrorOf,
     systemEvent,
 } from '@/lib/utils/battle/store';
 export { REJECT } from '@/lib/utils/battle/store/reject';
-export { enterChangedTurn } from '@/lib/utils/battle/turn';
-export { assertCanAct } from '@/lib/utils/battle/turn';
+export { assertCanAct,enterChangedTurn } from '@/lib/utils/battle/turn';
+export { PINNED_INITIATIVE } from '@/lib/utils/battle/turn/initiative-constants';
+export type { AttackRollResult } from '@/lib/utils/battle/types/attack';
+export { defineContextExt } from '@/lib/utils/battle/types/context-ext';
 export type {
     CampaignSpellContext,
     CharacterFromPrisma,
@@ -198,6 +288,22 @@ export {
     sightEnvOf,
 } from '@/lib/utils/battle/vision/sight';
 export { readSpellLists } from '@/lib/utils/characters/choices/read';
+export type {
+    CharacterFormBindings,
+    SectionBinding,
+    SystemBinding,
+} from '@/lib/utils/characters/form/bindings';
+export {
+    characterBaseHp,
+    type HpBreakdownLine,
+} from '@/lib/utils/characters/hero-hp';
+export { heroInitiativeRange } from '@/lib/utils/characters/initiative-range';
+export {
+    compactResources,
+    currentHp,
+    withHp,
+} from '@/lib/utils/characters/resources/hp';
+export { sheetLineKey } from '@/lib/utils/characters/sheet/line-key';
 export {
     abilitiesField,
     ABILITY_ENUM,
@@ -210,7 +316,10 @@ export {
 export { type Ruleset, RulesetSchema } from '@/lib/utils/rules/schema';
 export type { SectionsContribution } from '@/lib/utils/rules/sections';
 export { attributesOf } from '@/lib/utils/spells/model/attributes';
-export type {
-    AttributeEntry,
-    SpellMagic,
+export {
+    type AttributeEntry,
+    type CastTargeting,
+    SPELL_MAGIC_KINDS,
+    type SpellMagic,
+    type SpellMagicKind,
 } from '@/lib/utils/spells/model/schema';

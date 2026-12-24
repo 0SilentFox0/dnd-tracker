@@ -1,5 +1,10 @@
-import { currentHp, withHp } from '@/lib/utils/characters/resources/hp';
-import { bonus, foldCharacteristics, skillTarget, WFRP_TEST_GROUPS } from '@/systems/wfrp/rules/public';
+import { currentHp, withHp } from '@/lib/utils/battle/kit';
+import {
+    bonus,
+    foldCharacteristics,
+    skillTarget,
+    WFRP_TEST_GROUPS,
+} from '@/systems/wfrp/rules/public';
 import { tickAilments } from '@/systems/wfrpdowntime/rules/ailments';
 import { REST_HEAL_MULTIPLIER } from '@/systems/wfrpdowntime/rules/constants';
 import { rollEvent } from '@/systems/wfrpdowntime/rules/event';

@@ -63,7 +63,6 @@ export const SHOW_INPUTS = {
     }),
 };
 
-/** Inactive until T14; the legacy proposal writer remains the T6 adapter. */
 export const SHOW_ACTIONS: readonly AssistantActionDef[] = Object.entries(
     SHOW_INPUTS
 ).map(([operation, input]): AssistantActionDef => {

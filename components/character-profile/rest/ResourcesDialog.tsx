@@ -13,7 +13,8 @@ import { Label } from '@/components/ui/label';
 import { useEditResources } from '@/lib/hooks/characters';
 import { useConfirm } from '@/lib/hooks/common';
 import { GRANT_POOL_PREFIX, ITEM_POOL_PREFIX } from '@/lib/utils/items/pools';
-import type { ResourcesEditBody, SheetRest } from '@/types/characters';
+import type { ResourcesEditBody } from '@/types/character-operations';
+import type { SheetRest } from '@/types/characters';
 
 const FORM_ID = 'resources-edit-form';
 

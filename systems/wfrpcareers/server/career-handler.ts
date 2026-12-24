@@ -1,22 +1,10 @@
-import { API_ERRORS } from '@/lib/constants/api-errors';
-import { CharacterStatus } from '@/lib/constants/characters';
-import { characteristicsJson } from '@/lib/server/characters/core/characteristics-json';
-import {
-    type CharacterGate,
-    ContentError,
-    lockCharacters,
-    prisma,
-    writeCharacterLog,
-} from '@/lib/server/systems/kit';
-import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
+import { type CharacterGate, ContentError } from '@/lib/server/systems/kit';
 import {
     type Characteristics,
     editionOf,
-    keepForeign,
-    readCharacteristics,
     WFRP_ERRORS,
 } from '@/systems/wfrp/rules/public';
-import { parseSpeciesProfile } from '@/systems/wfrp/server/public';
+import { parseSpeciesProfile, type Tx } from '@/systems/wfrp/server/public';
 import {
     availableXp,
     CAREER_ADVANCE_XP,
@@ -26,6 +14,7 @@ import {
     planCareerSet,
     planTrappingTick,
 } from '@/systems/wfrpcareers/rules/advancement';
+import { changeSheet } from '@/systems/wfrpcareers/server/change-sheet';
 import { toCareerData } from '@/systems/wfrpcareers/server/content/row';
 import type {
     CareerAdvanceInput,
@@ -42,16 +31,20 @@ const ADVANCE_ERRORS = {
     INSUFFICIENT_XP: WFRP_ERRORS.ADVANCE_INSUFFICIENT_XP,
 } as const;
 
-function advancementOf({ access, character }: CharacterGate) {
-    const advancement = ruleSystemOf(access.campaign.rules).advancement;
+async function assertInSpeciesTable(
+    tx: Tx,
+    { race, campaignId }: { race: string; campaignId: string },
+    careerId: string
+) {
+    const row = await tx.race.findFirst({
+        where: { name: race, campaignId },
+        select: { profile: true },
+    });
 
-    if (!advancement)
-        throw new ContentError(WFRP_ERRORS.ADVANCE_NOT_SUPPORTED, 409);
+    const table = parseSpeciesProfile(row?.profile)?.careerTable ?? [];
 
-    if (character.status !== CharacterStatus.ACTIVE)
-        throw new ContentError(API_ERRORS.XP_CHARACTERS_INVALID, 400);
-
-    return { planCareerSet, planCareerAdvance, availableXp };
+    if (table.length > 0 && !table.some((r) => r.careerId === careerId))
+        throw new ContentError(WFRP_ERRORS.CAREER_NOT_IN_SPECIES_TABLE, 409);
 }
 
 export async function setCareer(
@@ -60,48 +53,20 @@ export async function setCareer(
 ): Promise<CareerResult> {
     const { access, character } = gate;
 
-    const advancement = advancementOf(gate);
+    const { campaignId, race } = character;
 
-    return prisma.$transaction(async (tx) => {
-        const locked = (await lockCharacters(tx, [character.id])).get(
-            character.id
-        );
-
-        if (!locked)
-            throw new ContentError(API_ERRORS.CHARACTER_NOT_FOUND, 404);
-
+    return changeSheet(gate, async ({ tx, locked, current, save, log }) => {
         const career = await tx.career.findFirst({
-            where: { id: input.careerId, campaignId: character.campaignId },
+            where: { id: input.careerId, campaignId },
             select: { id: true, name: true, class: true },
         });
 
         if (!career) throw new ContentError(WFRP_ERRORS.CAREER_NOT_FOUND, 404);
 
-        const current = readCharacteristics(locked);
-
         const canon = editionOf(access.campaign.rules).xpTables === 'canon5e';
 
-        if (canon && !access.isDM && character.race) {
-            const race = await tx.race.findFirst({
-                where: {
-                    name: character.race,
-                    campaignId: character.campaignId,
-                },
-                select: { profile: true },
-            });
-
-            const profile = parseSpeciesProfile(race?.profile);
-
-            if (
-                profile &&
-                profile.careerTable.length > 0 &&
-                !profile.careerTable.some((r) => r.careerId === career.id)
-            )
-                throw new ContentError(
-                    WFRP_ERRORS.CAREER_NOT_IN_SPECIES_TABLE,
-                    409
-                );
-        }
+        if (canon && !access.isDM && race)
+            await assertInSpeciesTable(tx, { race, campaignId }, career.id);
 
         if (current.career?.careerId === career.id)
             throw new ContentError(WFRP_ERRORS.CAREER_SAME, 409);
@@ -109,10 +74,7 @@ export async function setCareer(
         const previous =
             canon && input.force !== true && current.career
                 ? await tx.career.findFirst({
-                      where: {
-                          id: current.career.careerId,
-                          campaignId: character.campaignId,
-                      },
+                      where: { id: current.career.careerId, campaignId },
                       select: { class: true },
                   })
                 : null;
@@ -124,30 +86,14 @@ export async function setCareer(
         if (cost > 0 && availableXp(locked.experience, current) < cost)
             throw new ContentError(WFRP_ERRORS.ADVANCE_INSUFFICIENT_XP, 409);
 
-        const next = advancement.planCareerSet(current, career.id, cost);
+        const next = planCareerSet(current, career.id, cost);
 
-        await tx.character.update({
-            where: { id: character.id },
-            data: {
-                characteristics: characteristicsJson(
-                    keepForeign(locked.characteristics, next)
-                ),
-            },
+        await save(next);
+        await log('career_set', {
+            careerId: career.id,
+            name: career.name,
+            ...(cost > 0 && { cost }),
         });
-
-        await writeCharacterLog(tx, [
-            {
-                campaignId: character.campaignId,
-                characterId: character.id,
-                actorUserId: access.userId,
-                kind: 'career_set',
-                data: {
-                    careerId: career.id,
-                    name: career.name,
-                    ...(cost > 0 && { cost }),
-                },
-            },
-        ]);
 
         return { characteristics: next };
     });
@@ -157,45 +103,28 @@ export async function advanceCareer(
     gate: CharacterGate,
     input: CareerAdvanceInput
 ): Promise<CareerResult> {
-    const { access, character } = gate;
+    const { rules } = gate.access.campaign;
 
-    const advancement = advancementOf(gate);
-
-    return prisma.$transaction(async (tx) => {
-        const locked = (await lockCharacters(tx, [character.id])).get(
-            character.id
-        );
-
-        if (!locked)
-            throw new ContentError(API_ERRORS.CHARACTER_NOT_FOUND, 404);
-
-        const current = readCharacteristics(locked);
-
-        const plan = advancement.planCareerAdvance(
-            current,
-            access.campaign.rules.advancement,
-            {
-                force: input.force === true,
-                ...(editionOf(access.campaign.rules).xpTables === 'canon5e' && {
-                    charge: {
-                        cost: CAREER_ADVANCE_XP,
-                        available: advancement.availableXp(
-                            locked.experience,
-                            current
-                        ),
-                    },
-                }),
-            }
-        );
+    return changeSheet(gate, async ({ locked, current, save, log }) => {
+        const plan = planCareerAdvance(current, rules.advancement, {
+            force: input.force === true,
+            ...(editionOf(rules).xpTables === 'canon5e' && {
+                charge: {
+                    cost: CAREER_ADVANCE_XP,
+                    available: availableXp(locked.experience, current),
+                },
+            }),
+        });
 
         if (!plan.ok) {
-            const career = readCharacteristics(locked).career;
+            const { career } = current;
 
             const issues =
                 plan.error === 'TICKS_MISSING' && career
                     ? {
-                          needed: access.campaign.rules.advancement.career
-                              .ticksRequired[career.tier - 1],
+                          needed: rules.advancement.career.ticksRequired[
+                              career.tier - 1
+                          ],
                           have: career.ticks.length,
                       }
                     : undefined;
@@ -205,48 +134,23 @@ export async function advanceCareer(
 
         const charged = plan.next.spentArchived - current.spentArchived;
 
-        await tx.character.update({
-            where: { id: character.id },
-            data: {
-                characteristics: characteristicsJson(
-                    keepForeign(locked.characteristics, plan.next)
-                ),
-            },
+        await save(plan.next);
+        await log('career_advance', {
+            careerId: plan.next.career?.careerId,
+            tier: plan.next.career?.tier,
+            forced: input.force === true,
+            ...(charged > 0 && { cost: charged }),
         });
-
-        await writeCharacterLog(tx, [
-            {
-                campaignId: character.campaignId,
-                characterId: character.id,
-                actorUserId: access.userId,
-                kind: 'career_advance',
-                data: {
-                    careerId: plan.next.career?.careerId,
-                    tier: plan.next.career?.tier,
-                    forced: input.force === true,
-                    ...(charged > 0 && { cost: charged }),
-                },
-            },
-        ]);
 
         return { characteristics: plan.next };
     });
 }
 
 export async function revertCareer(gate: CharacterGate): Promise<CareerResult> {
-    const { access, character } = gate;
+    const { campaignId } = gate.character;
 
-    advancementOf(gate);
-
-    return prisma.$transaction(async (tx) => {
-        const locked = (await lockCharacters(tx, [character.id])).get(
-            character.id
-        );
-
-        if (!locked)
-            throw new ContentError(API_ERRORS.CHARACTER_NOT_FOUND, 404);
-
-        const plan = planCareerRevert(readCharacteristics(locked));
+    return changeSheet(gate, async ({ tx, current, save, log }) => {
+        const plan = planCareerRevert(current);
 
         if (!plan.ok)
             throw new ContentError(
@@ -260,33 +164,17 @@ export async function revertCareer(gate: CharacterGate): Promise<CareerResult> {
 
         const career = restored
             ? await tx.career.findFirst({
-                  where: { id: restored, campaignId: character.campaignId },
+                  where: { id: restored, campaignId },
                   select: { name: true },
               })
             : null;
 
-        await tx.character.update({
-            where: { id: character.id },
-            data: {
-                characteristics: characteristicsJson(
-                    keepForeign(locked.characteristics, plan.next)
-                ),
-            },
+        await save(plan.next);
+        await log('career_set', {
+            careerId: restored,
+            ...(career && { name: career.name }),
+            revert: true,
         });
-
-        await writeCharacterLog(tx, [
-            {
-                campaignId: character.campaignId,
-                characterId: character.id,
-                actorUserId: access.userId,
-                kind: 'career_set',
-                data: {
-                    careerId: restored,
-                    ...(career && { name: career.name }),
-                    revert: true,
-                },
-            },
-        ]);
 
         return { characteristics: plan.next };
     });
@@ -303,26 +191,12 @@ export async function tickTrapping(
     gate: CharacterGate,
     input: CareerTrappingInput
 ): Promise<CareerResult> {
-    const { character } = gate;
+    const { campaignId } = gate.character;
 
-    advancementOf(gate);
-
-    return prisma.$transaction(async (tx) => {
-        const locked = (await lockCharacters(tx, [character.id])).get(
-            character.id
-        );
-
-        if (!locked)
-            throw new ContentError(API_ERRORS.CHARACTER_NOT_FOUND, 404);
-
-        const current = readCharacteristics(locked);
-
+    return changeSheet(gate, async ({ tx, current, save }) => {
         const row = current.career
             ? await tx.career.findFirst({
-                  where: {
-                      id: current.career.careerId,
-                      campaignId: character.campaignId,
-                  },
+                  where: { id: current.career.careerId, campaignId },
               })
             : null;
 
@@ -334,14 +208,7 @@ export async function tickTrapping(
 
         if (!plan.ok) throw new ContentError(TRAPPING_ERRORS[plan.error], 409);
 
-        await tx.character.update({
-            where: { id: character.id },
-            data: {
-                characteristics: characteristicsJson(
-                    keepForeign(locked.characteristics, plan.next)
-                ),
-            },
-        });
+        await save(plan.next);
 
         return { characteristics: plan.next };
     });

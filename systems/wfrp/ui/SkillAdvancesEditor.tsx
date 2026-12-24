@@ -3,25 +3,16 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { skillName, specName } from './skill-label';
+import { skillName } from './skill-label';
 import { SkillAdvanceRow } from './SkillAdvanceRow';
+import { SkillPickFields } from './SkillPickFields';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { SelectField } from '@/components/ui/select-field';
-import type { SectionBinding } from '@/lib/utils/characters/form/bindings';
-import { SPEC_RE } from '@/systems/wfrp/rules/characteristics/constants';
+import type { SectionBinding } from '@/lib/utils/battle/kit';
+import { useSkillPick } from '@/systems/wfrp/hooks/useSkillPick';
 import type { Characteristics } from '@/systems/wfrp/rules/characteristics/keys';
-import {
-    SKILL_CATALOG,
-    skillAdvanceKey,
-    skillDef,
-} from '@/systems/wfrp/rules/skills/catalog';
-
-const isSpecValid = (def: ReturnType<typeof skillDef>, spec: string) =>
-    def?.spec === 'none' ||
-    (def?.spec === 'fixed' && !!def.specs?.includes(spec)) ||
-    (def?.spec === 'open' && SPEC_RE.test(spec));
+import { SKILL_CATALOG } from '@/systems/wfrp/rules/skills/catalog';
 
 export function SkillAdvancesEditor({
     binding: { data, set },
@@ -34,22 +25,16 @@ export function SkillAdvancesEditor({
 
     const [query, setQuery] = useState('');
 
-    const [skill, setSkill] = useState('');
-
-    const [spec, setSpec] = useState('');
+    const pick = useSkillPick();
 
     const needle = query.trim().toLowerCase();
 
-    const options = SKILL_CATALOG.filter(
+    const skills = SKILL_CATALOG.filter(
         (s) =>
             !needle ||
             skillName(tg, s.key).toLowerCase().includes(needle) ||
             s.key.includes(needle)
-    ).map((s) => ({ value: s.key, label: skillName(tg, s.key) }));
-
-    const def = skillDef(skill);
-
-    const specValue = spec.trim().toLowerCase();
+    );
 
     const entries = Object.entries(data.skillAdvances);
 
@@ -57,16 +42,12 @@ export function SkillAdvancesEditor({
         set('skillAdvances', { ...data.skillAdvances, [key]: value });
 
     const add = () => {
-        if (!def || !isSpecValid(def, specValue)) return;
+        const key = pick.advanceKey;
 
-        const key = skillAdvanceKey(
-            def.key,
-            def.spec === 'none' ? undefined : specValue
-        );
+        if (!key) return;
 
         setAdvances(key, data.skillAdvances[key] ?? 1);
-        setSkill('');
-        setSpec('');
+        pick.reset();
     };
 
     const remove = (key: string) =>
@@ -84,42 +65,15 @@ export function SkillAdvancesEditor({
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                 />
-                <SelectField
-                    aria-label={t('skill')}
-                    value={skill}
-                    onValueChange={(v) => {
-                        setSkill(v);
-                        setSpec('');
-                    }}
-                    options={options}
-                    placeholder={t('skill')}
-                    triggerClassName="w-full"
+                <SkillPickFields
+                    pick={pick}
+                    skills={skills}
+                    texts={{ skill: t('skill'), spec: t('spec') }}
                 />
-                {def?.spec === 'fixed' && (
-                    <SelectField
-                        aria-label={t('spec')}
-                        value={spec}
-                        onValueChange={setSpec}
-                        options={(def.specs ?? []).map((s) => ({
-                            value: s,
-                            label: specName(tg, def.key, s),
-                        }))}
-                        placeholder={t('spec')}
-                        triggerClassName="w-full"
-                    />
-                )}
-                {def?.spec === 'open' && (
-                    <Input
-                        aria-label={t('spec')}
-                        placeholder={t('spec')}
-                        value={spec}
-                        onChange={(e) => setSpec(e.target.value)}
-                    />
-                )}
                 <Button
                     type="button"
                     variant="outline"
-                    disabled={!def || !isSpecValid(def, specValue)}
+                    disabled={!pick.advanceKey}
                     onClick={add}
                 >
                     {t('addSkill')}

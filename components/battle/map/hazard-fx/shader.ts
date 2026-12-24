@@ -1,7 +1,3 @@
-export const HAZARD_VS = `#version 300 es
-in vec2 a; out vec2 vUv;
-void main(){ vUv = vec2(a.x*.5+.5, .5-a.y*.5); gl_Position = vec4(a,0.,1.); }`;
-
 export const HAZARD_FS = `#version 300 es
 precision highp float;
 in vec2 vUv; out vec4 o;

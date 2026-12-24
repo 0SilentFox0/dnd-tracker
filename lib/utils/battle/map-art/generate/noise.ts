@@ -1,3 +1,6 @@
+import { bilerp } from '@/lib/utils/common/bilerp';
+import { smoothUnit } from '@/lib/utils/common/easing';
+
 const hash = (ix: number, iy: number, seed: number): number => {
     let h = Math.imul(ix | 0, 0x27d4eb2d) ^ Math.imul(iy | 0, 0x165667b1) ^ seed;
 
@@ -8,8 +11,6 @@ const hash = (ix: number, iy: number, seed: number): number => {
     return (h >>> 0) / 4294967296;
 };
 
-const smooth = (t: number): number => t * t * (3 - 2 * t);
-
 function octave(seed: number, x: number, y: number, scale: number): number {
     const fx = x / scale;
 
@@ -19,16 +20,14 @@ function octave(seed: number, x: number, y: number, scale: number): number {
 
     const iy = Math.floor(fy);
 
-    const tx = smooth(fx - ix);
-
-    const ty = smooth(fy - iy);
-
-    const top = hash(ix, iy, seed) * (1 - tx) + hash(ix + 1, iy, seed) * tx;
-
-    const bottom =
-        hash(ix, iy + 1, seed) * (1 - tx) + hash(ix + 1, iy + 1, seed) * tx;
-
-    return top * (1 - ty) + bottom * ty;
+    return bilerp(
+        hash(ix, iy, seed),
+        hash(ix + 1, iy, seed),
+        hash(ix, iy + 1, seed),
+        hash(ix + 1, iy + 1, seed),
+        smoothUnit(fx - ix),
+        smoothUnit(fy - iy)
+    );
 }
 
 const EXTRA_WEIGHT = 0.25;

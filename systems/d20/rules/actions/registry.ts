@@ -1,6 +1,6 @@
 import type { CoreActionKey } from './keys';
 
-import type { CoreActionDef } from '@/lib/utils/battle/actions/types';
+import type { CoreActionDef } from '@/lib/utils/battle/kit';
 
 export const CORE_ACTION_REGISTRY: Record<CoreActionKey, CoreActionDef> = {
     dash: { cost: 'action', target: 'none' },

@@ -1,4 +1,4 @@
-import { withAbilityIssues } from '@/lib/utils/abilities/read';
+import { withAbilityIssues } from '@/lib/utils/battle/kit';
 import {
     skillRowFields,
     type SkillRowForResponse,

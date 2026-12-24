@@ -1,4 +1,4 @@
-import { ApiError } from '@/lib/api/client';
+import { ApiError } from '@/lib/api/systems-kit';
 import { RULE_SYSTEM_REGISTRY } from '@/lib/utils/rules/systems';
 import { CHARACTERISTIC_KEYS } from '@/systems/wfrp/rules/public';
 import type { WfrpDraftIdentityInput } from '@/systems/wfrpcreation/api/draft';

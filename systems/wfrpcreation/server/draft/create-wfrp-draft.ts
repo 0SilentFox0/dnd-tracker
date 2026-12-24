@@ -11,13 +11,16 @@ import { CampaignRole } from '@/lib/constants/campaigns';
 import { CharacterStatus, CharacterType } from '@/lib/constants/characters';
 import { EMPTY_INVENTORY } from '@/lib/server/characters/core/empty-inventory';
 import { resolveCharacterOwner } from '@/lib/server/characters/core/resolve-character-owner';
-import { mergeDraftGoals } from '@/lib/server/characters/draft-goals';
 import { lockPlayerDrafts } from '@/lib/server/characters/draft-lock';
-import { errorResponse,prisma } from '@/lib/server/systems/kit';
-import { resolveAvatarForPersistence } from '@/lib/supabase/avatar-storage';
-import { type CampaignAccessResult } from '@/lib/utils/api/api-auth';
-import { parseBody } from '@/lib/utils/api/parse-body';
-import { heroInitiativeRange } from '@/lib/utils/characters/initiative-range';
+import {
+    type CampaignAccessResult,
+    errorResponse,
+    mergeDraftGoals,
+    parseBody,
+    prisma,
+    resolveAvatarForPersistence,
+} from '@/lib/server/systems/kit';
+import { heroInitiativeRange } from '@/lib/utils/battle/kit';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import {
     editionOf,

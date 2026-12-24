@@ -56,11 +56,14 @@ describe('WorldToolPanels swatches', () => {
         expect(onChange).toHaveBeenCalledWith({ ground: 'snow' });
     });
 
-    it.each([
-        ['schematic look', { stampLook: 'schematic' }],
-        ['ink style', { style: 'ink' }],
-    ])('hides the painted-only grounds on %s', (_n, patch) => {
-        setup('world-ground', vi.fn(), patch);
+    it('offers every ground in the parchment style', () => {
+        setup('world-ground', vi.fn(), { style: 'ink' });
+
+        for (const id of GROUND_CHANNELS) expect(screen.getByAltText(`terrain.world.ground.names.${id}`)).toBeTruthy();
+    });
+
+    it('hides the grounds that the schematic look does not draw', () => {
+        setup('world-ground', vi.fn(), { stampLook: 'schematic' });
 
         expect(screen.queryByAltText('terrain.world.ground.names.necrotic')).toBeNull();
         expect(screen.queryByAltText('terrain.world.ground.names.cave')).toBeNull();

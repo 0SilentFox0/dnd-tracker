@@ -1,5 +1,5 @@
 import { WORLD_BLUR, type WorldChannel, worldSlot } from '@/lib/constants/terrain/world-channels';
-import { createProgram, createTexture, type Program } from '@/lib/utils/canvas/terrain/gl';
+import { createProgram, createTexture, type Program } from '@/lib/utils/canvas/gl';
 import { BLUR_FS, WORLD_VS } from '@/lib/utils/canvas/terrain/world/shaders';
 import type { DirtyRect } from '@/lib/utils/terrain/mask/brush';
 import { blurPlan, landSigma, maskSigma } from '@/lib/utils/terrain/world/blur';

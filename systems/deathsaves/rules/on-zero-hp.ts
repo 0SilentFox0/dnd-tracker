@@ -3,9 +3,9 @@ import { startDying } from './start';
 import { clearDeathSaves, deathSavesOf } from './state';
 
 import { CombatStatus, ParticipantSourceType } from '@/lib/constants/battle';
-import { regenKeepsAlive } from '@/lib/utils/battle/damage/regen-guard';
 import {
     type DamageConsequencesResult,
+    regenKeepsAlive,
     replaceParticipant,
     textRef,
 } from '@/lib/utils/battle/kit';

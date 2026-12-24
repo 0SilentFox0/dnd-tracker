@@ -6,7 +6,6 @@ import {
     clamp01,
     easeOutCubic,
     envelope,
-    smoothstep,
 } from '@/components/fx/runtime/easing';
 import { type FxPoint, rand } from '@/components/fx/runtime/geometry';
 import { emit, flash, ring } from '@/components/fx/runtime/primitives';
@@ -20,6 +19,7 @@ import {
 } from '@/components/fx/runtime/stage';
 import { glow, sprite } from '@/components/fx/runtime/texture';
 import { ARCHETYPE_FX } from '@/lib/utils/battle/fx';
+import { smoothUnit } from '@/lib/utils/common/easing';
 
 const SOUL_MS = ARCHETYPE_FX.resurrect.impactMs;
 
@@ -206,7 +206,7 @@ function tickHomecoming(home: Homecoming, t: number, dt: number) {
 
     const s = clamp01((t - DESCEND_AT) / (SOUL_MS - DESCEND_AT));
 
-    const e = smoothstep(s);
+    const e = smoothUnit(s);
 
     home.soul = {
         x: target.x + Math.sin(e * Math.PI * 3) * 18 * (1 - e),

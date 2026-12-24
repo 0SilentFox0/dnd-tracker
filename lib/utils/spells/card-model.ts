@@ -6,6 +6,10 @@ import { readSpellDefinition } from '@/lib/utils/spells/model/read';
 import type { SpellDefinition } from '@/lib/utils/spells/model/schema';
 import type { Spell } from '@/types/spells';
 
+/** A library spell as well as the slimmer spell of a book */
+export type SpellCardSource = Pick<Spell, 'id' | 'name' | 'level'> &
+    Partial<Spell>;
+
 export interface SpellCardModel {
     id: string;
     name: string;
@@ -30,7 +34,7 @@ const SENTENCE_END = /(?<=[.!?])\s/;
 
 const MARKUP = /[#*_`>[\]]/g;
 
-function leadOf(description: string | null): string | null {
+function leadOf(description?: string | null): string | null {
     if (!description) return null;
 
     const plain = spellDescriptionBody(description).replace(MARKUP, '').trim();
@@ -72,7 +76,7 @@ export function splitComponents(raw: string | null): {
     return { components: match[1].trim() || null, material: match[2].trim() || null };
 }
 
-function componentsOf(spell: Spell): string | null {
+function componentsOf(spell: SpellCardSource): string | null {
     const flags = spell.componentFlags;
 
     if (!flags) return spell.components?.trim() || null;
@@ -84,7 +88,7 @@ function componentsOf(spell: Spell): string | null {
     return letters.length ? letters.join(' ') : null;
 }
 
-export function spellCardModel(spell: Spell): SpellCardModel {
+export function spellCardModel(spell: SpellCardSource): SpellCardModel {
     const def = readSpellDefinition({
         id: spell.id,
         dice: spell.dice,
@@ -118,7 +122,7 @@ export function spellCardModel(spell: Spell): SpellCardModel {
     return {
         id: spell.id,
         name: spell.name,
-        icon: spell.icon,
+        icon: spell.icon ?? null,
         level: spell.level,
         schoolKey: spell.spellGroup?.name ?? null,
         school: header?.school || null,

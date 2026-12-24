@@ -1,8 +1,7 @@
 'use client';
 
 import { useCallback, useMemo, useState } from 'react';
-import { useTranslations } from 'next-intl';
-import { skipToken, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 
 import { BattleStatus } from '@/lib/constants/battle';
 import {
@@ -11,21 +10,15 @@ import {
 } from '@/lib/hooks/battle/dm/useAwaitingDmDialog';
 import { useBattleActions } from '@/lib/hooks/battle/dm/useBattleActions';
 import { useBattleLogHistory } from '@/lib/hooks/battle/scene/useBattleLogHistory';
-import { useBattleSceneMap } from '@/lib/hooks/battle/scene/useBattleSceneMap';
 import { useDisplayEffectMap } from '@/lib/hooks/battle/scene/useDisplayEffectMap';
+import { useLiveBattle } from '@/lib/hooks/battle/scene/useLiveBattle';
 import { useParticipantClick } from '@/lib/hooks/battle/scene/useParticipantClick';
-import { usePusherBattleSync } from '@/lib/hooks/battle/scene/usePusherBattleSync';
+import { useSceneIntents } from '@/lib/hooks/battle/scene/useSceneIntents';
 import { useBattleToast } from '@/lib/hooks/battle/turn/useBattleToast';
-import { usePlanMessageToast } from '@/lib/hooks/battle/turn/usePlanMessageToast';
-import type {
-    BattleSceneValue,
-    SpellBookIntent,
-} from '@/lib/hooks/battle/types';
-import { battleQueryKey, useBattle } from '@/lib/hooks/battles';
+import type { BattleSceneValue } from '@/lib/hooks/battle/types';
+import { battleQueryKey } from '@/lib/hooks/battles';
 import { usePlayerView } from '@/lib/hooks/common';
 import { useText } from '@/lib/i18n/use-text';
-import { type AttackIntent, isIntentStale } from '@/lib/utils/battle/flows';
-import type { MapAim, MapPick } from '@/lib/utils/battle/interaction';
 import { deriveScene, NO_ORDER } from '@/lib/utils/battle/view';
 import type { BattleScene } from '@/types/api';
 import type { BattleLogState, DmControl, ResultFx } from '@/types/battle-scene';
@@ -50,8 +43,6 @@ export function useBattleSceneValue(
 ) {
     const queryClient = useQueryClient();
 
-    const t = useTranslations('battle.notify');
-
     const toast = useBattleToast();
 
     const text = useText();
@@ -61,24 +52,6 @@ export function useBattleSceneValue(
     const [dmControlledId, setDmControlledId] = useState<string | null>(null);
 
     const [selectedId, select] = useState<string | null>(null);
-
-    const [attackIntent, setAttackIntent] = useState<AttackIntent | null>(null);
-
-    const clearAttackIntent = useCallback(() => setAttackIntent(null), []);
-
-    const [spellBookIntent, setSpellBookIntent] =
-        useState<SpellBookIntent | null>(null);
-
-    const clearSpellBookIntent = useCallback(
-        () => setSpellBookIntent(null),
-        []
-    );
-
-    const [mapAim, setMapAim] = useState<MapAim | null>(null);
-
-    const [mapPick, setMapPick] = useState<MapPick | null>(null);
-
-    const [attackReadyId, setAttackReady] = useState<string | null>(null);
 
     const [log, setLog] = useState<BattleLogState>({
         open: false,
@@ -95,48 +68,15 @@ export function useBattleSceneValue(
         []
     );
 
-    const onTurnStarted = useCallback(
-        (name?: string) => {
-            show(name ? t('yourTurnNamed', { name }) : t('yourTurn'));
-            navigator.vibrate?.(200);
-        },
-        [show, t]
-    );
-
-    const { data: isDM = false } = useQuery({
-        queryKey: battleQueryKey(campaignId, battleId),
-        queryFn: skipToken,
-        select: (b: BattleScene) => b.isDM === true,
-    });
-
-    const { connectionState } = usePusherBattleSync(
-        campaignId,
-        battleId,
-        userId,
-        onTurnStarted,
-        isDM
-    );
-
-    const { data: rawBattle, isLoading: isBattleLoading } = useBattle(
-        campaignId,
-        battleId,
-        { pausePolling: connectionState === 'connected' }
-    );
-
-    const sceneMap = useBattleSceneMap(campaignId, rawBattle);
-
-    usePlanMessageToast(rawBattle?.battleLog, isDM, show, text);
-
     const {
         battle,
         isMapPending,
-        loading: isMapLoading,
+        loading: isLoading,
         error: mapError,
         retry,
         tiles,
-    } = sceneMap;
-
-    const isLoading = isBattleLoading || isMapLoading;
+        connection,
+    } = useLiveBattle({ campaignId, battleId }, userId, { notify: show, text });
 
     const actions = useBattleActions(campaignId, battleId, show);
 
@@ -170,20 +110,11 @@ export function useBattleSceneValue(
         [battle, userId, dmControlledId, playerViewOn]
     );
 
-    if (
-        playerViewOn &&
-        (attackIntent ||
-            spellBookIntent !== null ||
-            mapAim ||
-            mapPick ||
-            attackReadyId)
-    ) {
-        setAttackIntent(null);
-        setSpellBookIntent(null);
-        setMapAim(null);
-        setMapPick(null);
-        setAttackReady(null);
-    }
+    const intents = useSceneIntents({
+        battle,
+        currentId: derived?.turn.current?.basicInfo.id,
+        playerView: playerViewOn,
+    });
 
     const playerView = useMemo(
         () => ({
@@ -219,10 +150,6 @@ export function useBattleSceneValue(
 
     const anyPending = Object.values(actions).some((m) => m.isPending);
 
-    const attackReady =
-        !!attackReadyId &&
-        attackReadyId === derived?.turn.current?.basicInfo.id;
-
     const clickParticipant = useParticipantClick(
         battle && derived
             ? {
@@ -230,23 +157,13 @@ export function useBattleSceneValue(
                   isDM: derived.viewer.isDM,
                   turn: derived.turn,
                   anyPending,
-                  attackReady,
+                  attackReady: intents.attackReady,
                   select,
-                  requestAttack: setAttackIntent,
+                  requestAttack: intents.requestAttack,
                   notify: (reason) => show(text(reason)),
               }
             : null
     );
-
-    if (
-        attackIntent &&
-        battle &&
-        isIntentStale(attackIntent, {
-            round: battle.currentRound,
-            turnIndex: battle.currentTurnIndex,
-        })
-    )
-        setAttackIntent(null);
 
     if (!battle || !derived || isMapPending)
         return { value: null, loading: isLoading, error: mapError, retry };
@@ -262,26 +179,13 @@ export function useBattleSceneValue(
         ...derived,
         effects,
         dialogs: { awaitingDm, resultScreen },
-        connection: connectionState,
+        connection,
         dmControl,
         playerView,
         selectedId,
         select,
         clickParticipant,
-        intents: {
-            attack: attackIntent,
-            requestAttack: setAttackIntent,
-            clearAttack: clearAttackIntent,
-            spellBook: spellBookIntent,
-            requestSpellBook: setSpellBookIntent,
-            clearSpellBook: clearSpellBookIntent,
-            mapAim,
-            setMapAim,
-            mapPick,
-            setMapPick,
-            attackReady,
-            setAttackReady,
-        },
+        intents,
         toast,
         result: { fx: resultFx, show: showResult },
         log: { ...log, show: openLog, close: closeLog },

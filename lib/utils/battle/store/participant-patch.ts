@@ -3,6 +3,7 @@ import {
     type ModuleCombatStat,
 } from '@/lib/utils/battle/combat-stats';
 import { MAP_MODE_REGISTRY } from '@/lib/utils/battle/modes/registry';
+import { asRecord } from '@/lib/utils/common/json';
 import { stableStringify } from '@/lib/utils/common/stable-stringify';
 import type { BattleParticipantPatch } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';
@@ -70,13 +71,9 @@ export function buildParticipantPatch(
     for (const [section, fields] of Object.entries(
         PATCHABLE_PARTICIPANT_FIELDS
     )) {
-        const prev = before[
-            section as keyof BattleParticipant
-        ] as unknown as Record<string, unknown>;
+        const prev = asRecord(before[section as keyof BattleParticipant]);
 
-        const next = after[
-            section as keyof BattleParticipant
-        ] as unknown as Record<string, unknown>;
+        const next = asRecord(after[section as keyof BattleParticipant]);
 
         for (const field of fields) {
             if (stableStringify(prev[field]) === stableStringify(next[field]))

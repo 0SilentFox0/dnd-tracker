@@ -3,8 +3,11 @@ import { fitsOffHand } from './fits';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { AttackType } from '@/lib/constants/battle';
-import { hasTrait } from '@/lib/utils/battle/common/weapon-trait';
-import { attackKindOf, BattleRuleError } from '@/lib/utils/battle/kit';
+import {
+    attackKindOf,
+    BattleRuleError,
+    hasTrait,
+} from '@/lib/utils/battle/kit';
 import type {
     SecondaryAttackRules,
     TurnStateReset,

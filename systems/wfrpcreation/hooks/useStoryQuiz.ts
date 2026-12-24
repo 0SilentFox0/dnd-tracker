@@ -1,7 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 
-import type { useRollReveal } from '@/lib/hooks/characters';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { type useRollReveal, useTranslator } from '@/lib/hooks/systems-kit';
 import type { Rng } from '@/lib/utils/common/rng';
 import type { SpeciesProfile } from '@/systems/wfrpcreation/rules';
 import { rollAppearance } from '@/systems/wfrpcreation/rules/story/appearance';

@@ -31,11 +31,7 @@ export const defaultRefreshDeps: RefreshSourcesDeps = {
     ...defaultSourceLoaders,
     buildContext: async (campaignId, characters) =>
         (
-            await buildCampaignContextForStart(
-                campaignId,
-                characters as never,
-                []
-            )
+            await buildCampaignContextForStart(campaignId, characters, [])
         ).campaignContext,
 };
 

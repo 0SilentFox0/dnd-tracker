@@ -1,15 +1,15 @@
 'use client';
 
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { Trash2 } from 'lucide-react';
 
 import { CatalogMedallion } from '@/components/common/catalog/CatalogMedallion';
 import { CatalogRow } from '@/components/common/catalog/CatalogRow';
-import { ActionsMenu } from '@/components/common/entity/ActionsMenu';
+import {
+    CatalogDeleteMenu,
+    CatalogEditLink,
+} from '@/components/common/catalog/CatalogRowActions';
 import { HudPill } from '@/components/hud/page';
 import { useNoSkillCount } from '@/components/systems/compose';
-import { Button } from '@/components/ui/button';
 import { useCanEditContent } from '@/lib/hooks/common';
 import { raceCreatureType } from '@/lib/utils/races/catalog-stats';
 import {
@@ -34,8 +34,6 @@ export function RaceRow({
     useSkillCount = useNoSkillCount,
 }: RaceRowProps) {
     const t = useTranslations('races');
-
-    const tc = useTranslations('common.actions');
 
     const writable = useCanEditContent();
 
@@ -84,27 +82,9 @@ export function RaceRow({
                     </div>
                 ),
                 aside: writable && (
-                    <ActionsMenu
-                        triggerSize="sm"
-                        triggerClassName="h-8 w-8 p-0"
-                        label={tc('more')}
-                        actions={[
-                            {
-                                label: tc('delete'),
-                                icon: Trash2,
-                                onSelect: () => onDelete?.(race.id),
-                                destructive: true,
-                            },
-                        ]}
-                    />
+                    <CatalogDeleteMenu onDelete={() => onDelete?.(race.id)} />
                 ),
-                action: (
-                    <Button variant="outline" size="sm" asChild>
-                        <Link href={href}>
-                            {writable ? tc('edit') : tc('open')}
-                        </Link>
-                    </Button>
-                ),
+                action: <CatalogEditLink href={href} />,
             }}
         />
     );

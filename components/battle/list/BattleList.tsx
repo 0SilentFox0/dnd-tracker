@@ -19,7 +19,7 @@ import {
     type BattleListFilter,
     useBattleListSections,
 } from '@/lib/hooks/battles';
-import type { BattleListCardData } from '@/types/battle';
+import type { BattleListCardData } from '@/types/battle-list';
 
 const FILTERS: BattleListFilter[] = ['all', 'prepared', 'completed'];
 

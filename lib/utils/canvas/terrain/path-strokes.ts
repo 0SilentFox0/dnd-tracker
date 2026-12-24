@@ -1,5 +1,5 @@
 import { TERRAIN_MATERIALS } from '@/lib/constants/terrain';
-import type { Program } from '@/lib/utils/canvas/terrain/gl';
+import type { Program } from '@/lib/utils/canvas/gl';
 import { hexToRgb } from '@/lib/utils/terrain/color';
 import { catmullRom } from '@/lib/utils/terrain/paths/spline';
 import { riverWidths } from '@/lib/utils/terrain/paths/widths';

@@ -7,7 +7,11 @@ import { drawMasks, MASK_PX_PER_CELL, maskPixelSize } from './mask-texture';
 import { createHazardRenderer, type HazardRenderer } from './renderer';
 
 import { useFxEnabled } from '@/lib/hooks/battle';
-import { useCoarsePointer, usePageHidden } from '@/lib/hooks/common';
+import {
+    useCoarsePointer,
+    usePageHidden,
+    useWebglContext,
+} from '@/lib/hooks/common';
 import {
     gridOf,
     hazardMaskCells,
@@ -69,7 +73,7 @@ export function HazardFxCanvas({
 
     const t0Ref = useRef<number | null>(null);
 
-    const [generation, setGeneration] = useState(0);
+    const { lost, generation } = useWebglContext(canvas);
 
     const mask = useMemo(
         () => visibleHazardMask(hazardMaskCells(map.terrain), visibleCells),
@@ -90,13 +94,8 @@ export function HazardFxCanvas({
     useEffect(() => () => onLive(false), [onLive]);
 
     useEffect(() => {
-        if (!canvas || !hasCells) {
-            onLive(false);
-
-            return;
-        }
-
-        const next = createHazardRenderer(canvas);
+        const next =
+            canvas && hasCells && !lost ? createHazardRenderer(canvas) : null;
 
         if (!next) {
             onLive(false);
@@ -107,28 +106,11 @@ export function HazardFxCanvas({
         rendererRef.current = next;
         onLive(true);
 
-        const lost = (e: Event) => {
-            e.preventDefault();
+        return () => {
             rendererRef.current = null;
             next.dispose();
-            onLive(false);
         };
-
-        const restored = () => setGeneration((g) => g + 1);
-
-        canvas.addEventListener('webglcontextlost', lost);
-        canvas.addEventListener('webglcontextrestored', restored);
-
-        return () => {
-            canvas.removeEventListener('webglcontextlost', lost);
-            canvas.removeEventListener('webglcontextrestored', restored);
-
-            if (rendererRef.current === next) {
-                rendererRef.current = null;
-                next.dispose();
-            }
-        };
-    }, [canvas, hasCells, generation, onLive]);
+    }, [canvas, hasCells, lost, generation, onLive]);
 
     const dpr = Math.min(
         typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1,

@@ -28,18 +28,10 @@ import {
 
 import { mulberry32 } from '@/lib/utils/common/rng';
 
-export function buildStage(scene: Scene, renderer: WebGLRenderer) {
-    const pmrem = new PMREMGenerator(renderer);
+const EMBERS = 80;
 
-    const room = new RoomEnvironment();
-
-    const envMap = pmrem.fromScene(room, 0.04).texture;
-
-    room.dispose();
-    pmrem.dispose();
-    scene.environment = envMap;
-    scene.environmentIntensity = 0.5;
-
+/** Returns the light that flickers behind the dice. */
+function addLights(scene: Scene) {
     scene.add(new HemisphereLight(0xffd9a0, 0x1a120a, 0.35));
 
     const key = new DirectionalLight(0xffd9a0, 2.1);
@@ -65,6 +57,10 @@ export function buildStage(scene: Scene, renderer: WebGLRenderer) {
     kick.position.set(0, 1.2, 4.5);
     scene.add(kick);
 
+    return back;
+}
+
+function addStonework(scene: Scene) {
     const stone = stoneTextures();
 
     const stoneMaterial = new MeshStandardMaterial({
@@ -116,6 +112,18 @@ export function buildStage(scene: Scene, renderer: WebGLRenderer) {
     floorMesh.receiveShadow = true;
     scene.add(floorMesh);
 
+    return {
+        dispose() {
+            [stone.map, stone.bumpMap, floor].forEach((t) => t.dispose());
+            [stoneMaterial, floorMaterial].forEach((m) => m.dispose());
+            floorGeometry.dispose();
+            platform.forEach((m) => m.geometry.dispose());
+        },
+    };
+}
+
+/** The ring that turns and the glow that breathes under the dice. */
+function addRuneCircle(scene: Scene) {
     const runeMaterial = new MeshBasicMaterial({
         color: 0xe0b659,
         transparent: true,
@@ -157,8 +165,18 @@ export function buildStage(scene: Scene, renderer: WebGLRenderer) {
     glow.position.y = 0.17;
     scene.add(glow);
 
-    const EMBERS = 80;
+    return {
+        ringMeshes,
+        glowMaterial,
+        dispose() {
+            glowTexture.dispose();
+            [runeMaterial, glowMaterial].forEach((m) => m.dispose());
+            [...rings, glowGeometry].forEach((g) => g.dispose());
+        },
+    };
+}
 
+function addEmbers(scene: Scene) {
     const emberPos = new Float32Array(EMBERS * 3);
 
     const emberVel = new Float32Array(EMBERS * 2);
@@ -199,34 +217,65 @@ export function buildStage(scene: Scene, renderer: WebGLRenderer) {
     scene.add(embers);
 
     return {
-        envMap,
-        back,
-        glowMaterial,
-        ringMeshes,
-        EMBERS,
-        emberPos,
-        emberVel,
-        emberGeometry,
+        rise(time: number) {
+            for (let i = 0; i < EMBERS; i++) {
+                emberPos[i * 3 + 1] += 0.004 * emberVel[i * 2] * 6;
+                emberPos[i * 3] +=
+                    Math.sin(time * 0.7 + emberVel[i * 2 + 1]) * 0.003;
+
+                if (emberPos[i * 3 + 1] > 6.8) emberPos[i * 3 + 1] = -0.2;
+            }
+
+            emberGeometry.getAttribute('position').needsUpdate = true;
+        },
         dispose() {
-            [
-                stone.map,
-                stone.bumpMap,
-                floor,
-                glowTexture,
-                emberTexture,
-                envMap,
-            ].forEach((t) => t.dispose());
-            [
-                stoneMaterial,
-                floorMaterial,
-                runeMaterial,
-                glowMaterial,
-                emberMaterial,
-            ].forEach((m) => m.dispose());
-            [...rings, glowGeometry, emberGeometry, floorGeometry].forEach(
-                (g) => g.dispose()
-            );
-            platform.forEach((m) => m.geometry.dispose());
+            emberTexture.dispose();
+            emberMaterial.dispose();
+            emberGeometry.dispose();
+        },
+    };
+}
+
+export function buildStage(scene: Scene, renderer: WebGLRenderer) {
+    const pmrem = new PMREMGenerator(renderer);
+
+    const room = new RoomEnvironment();
+
+    const envMap = pmrem.fromScene(room, 0.04).texture;
+
+    room.dispose();
+    pmrem.dispose();
+    scene.environment = envMap;
+    scene.environmentIntensity = 0.5;
+
+    const back = addLights(scene);
+
+    const stonework = addStonework(scene);
+
+    const runes = addRuneCircle(scene);
+
+    const embers = addEmbers(scene);
+
+    return {
+        envMap,
+        /** `null` = the still picture of reduced motion */
+        animate(seconds: number | null) {
+            const time = seconds ?? 0;
+
+            runes.glowMaterial.opacity = 0.8 + Math.sin(time * 1.4) * 0.12;
+            back.intensity = 90 + Math.sin(time * 1.1) * 8;
+
+            runes.ringMeshes.forEach((m, i) => {
+                m.rotation.z = time * 0.05 * (i % 2 ? -1 : 1);
+            });
+
+            if (seconds !== null) embers.rise(time);
+        },
+        dispose() {
+            stonework.dispose();
+            runes.dispose();
+            embers.dispose();
+            envMap.dispose();
         },
     };
 }

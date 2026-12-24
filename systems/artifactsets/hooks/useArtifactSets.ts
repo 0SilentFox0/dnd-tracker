@@ -4,8 +4,8 @@ import { useQuery } from '@tanstack/react-query';
 
 import { artifactSetKeys } from './keys';
 
-import { artifactKeys } from '@/lib/hooks/artifacts';
 import { useCrudMutation } from '@/lib/hooks/common';
+import { artifactKeys } from '@/lib/hooks/systems-kit';
 import {
     type ArtifactSetCreatePayload,
     createArtifactSet,

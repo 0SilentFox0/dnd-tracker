@@ -2,39 +2,26 @@
 
 import { useTranslations } from 'next-intl';
 
-import { BackgroundField } from './BackgroundField';
+import { BackgroundChoices } from './BackgroundChoices';
+import { ChoicePickers, type EditorView } from './ChoicePickers';
+import { ClassChoices } from './ClassChoices';
+import { OriginFeatChoice } from './OriginFeatChoice';
 
-import { HudButton } from '@/components/hud';
 import { HudSection } from '@/components/hud/form';
-import { useTranslator } from '@/lib/i18n/use-translator';
 import { isChoiceOpen } from '@/lib/utils/characters/choices';
-import type { ChoiceRefsView } from '@/systems/d20/hooks/hero';
-import { classChoiceDefs } from '@/systems/d20/rules/choices/class-choices';
-import { ChoicePicker, type PickerContext } from '@/systems/d20/ui/hero/choices/picker/ChoicePicker';
-import {
-    classPickerContext,
-    issueFor,
-    pickerBase,
-} from '@/systems/d20/ui/hero/choices/picker/picker-context';
-import type {
-    Choice,
-    ChoiceHero,
-    ChoiceIssue,
-    ChoicePick,
-    ChoicesState,
-    Picks,
-} from '@/types/choices';
+import { pickerBase } from '@/systems/d20/ui/hero/choices/picker/picker-context';
+import type { ChoiceIssue, ChoicesState } from '@/types/choices';
 
-interface ChoicesEditorProps {
-    state: { data: ChoicesState; set: (next: ChoicesState) => void };
-    refs: ChoiceRefsView;
-    hero: ChoiceHero;
+interface ChoicesEditorProps extends Pick<
+    EditorView,
+    'state' | 'refs' | 'hero'
+> {
     check?: { issues?: ChoiceIssue[]; saved?: ChoicesState };
     only?: { classId: string; level: number; multiclass?: boolean };
 }
 
 export function ChoicesEditor({
-    state: { data, set },
+    state,
     refs,
     hero,
     check: { issues, saved } = {},
@@ -42,32 +29,18 @@ export function ChoicesEditor({
 }: ChoicesEditorProps) {
     const t = useTranslations('choices');
 
-    const tg = useTranslator('gameTerms');
+    const { data, set } = state;
 
     const base = pickerBase(data, refs, hero, saved);
 
-    const pickers = (
-        defs: readonly Choice[],
-        picks: Picks,
-        ctx: PickerContext,
-        path: string,
-        onPicks: (next: Picks) => void,
-        filter: (c: Choice) => boolean
-    ) =>
-        defs
-            .filter(filter)
-            .map((c) => (
-                <ChoicePicker
-                    key={c.id}
-                    choice={c}
-                    value={picks[c.id] ?? []}
-                    onChange={(list: ChoicePick[]) =>
-                        onPicks({ ...picks, [c.id]: list })
-                    }
-                    ctx={ctx}
-                    error={issueFor(issues, `${path}.${c.id}`)}
-                />
-            ));
+    const view: EditorView = {
+        state,
+        refs,
+        hero,
+        issues,
+        base,
+        heroCtx: { ...base, level: hero.level, maxSlotLevel: 0 },
+    };
 
     const raceDefs = refs.race?.choices ?? [];
 
@@ -75,246 +48,50 @@ export function ChoicesEditor({
         ? refs.backgroundsById?.[data.backgroundId]
         : null;
 
-    const backgroundFeat = background?.originFeatId
-        ? refs.featsById[background.originFeatId]
-        : null;
+    const freeOrigin =
+        !background && refs.feats.some((f) => f.type === 'origin');
 
-    const originFeats = refs.feats.filter((f) => f.type === 'origin');
-
-    const origin = data.feats.find((f) => f.source === 'origin');
-
-    const racePickers = pickers(
-        raceDefs,
-        data.raceChoices,
-        { ...base, level: hero.level, maxSlotLevel: 0 },
-        'raceChoices',
-        (raceChoices) => set({ ...data, raceChoices }),
-        (c) => isChoiceOpen(c, hero.level, 'race')
-    );
-
-    const bgCtx = { ...base, level: hero.level, maxSlotLevel: 0 };
-
-    const bgPickers = background
-        ? pickers(
-              background.choices,
-              data.backgroundChoices ?? {},
-              bgCtx,
-              'backgroundChoices',
-              (backgroundChoices) => set({ ...data, backgroundChoices }),
-              (c) => isChoiceOpen(c, hero.level, 'background')
-          )
-        : [];
-
-    const featPickers = backgroundFeat
-        ? pickers(
-              backgroundFeat.choices,
-              data.backgroundFeatPicks ?? {},
-              bgCtx,
-              'backgroundFeatPicks',
-              (backgroundFeatPicks) => set({ ...data, backgroundFeatPicks }),
-              () => true
-          )
-        : [];
-
-    const featHeading = backgroundFeat && (
-        <p className="hud-sc">
-            {t('editor.backgroundFeat', { name: backgroundFeat.name })}
-        </p>
-    );
-
-    const backgroundSelect = (
-        <BackgroundField
-            state={{ data, set }}
-            backgrounds={Object.values(refs.backgroundsById ?? {})}
-        />
-    );
-
-    const backgroundDetails = background && (
-        <>
-            {background.description && (
-                <p className="text-sm whitespace-pre-line">
-                    {background.description}
-                </p>
-            )}
-            <p>
-                {background.skillProficiencies
-                    .map((s) => tg(`dndSkills.${s}`))
-                    .join(', ')}
-            </p>
-            <p>{background.toolProficiencies.join(', ')}</p>
-            {background.equipmentText && (
-                <p className="text-sm whitespace-pre-line">
-                    {background.equipmentText}
-                </p>
-            )}
-            {origin && (
-                <div role="alert" className="text-sm text-hud-danger">
-                    {t('editor.originFirst')}
-                    <HudButton
-                        type="button"
-                        className="ml-2 underline"
-                        onClick={() =>
-                            set({
-                                ...data,
-                                feats: data.feats.filter(
-                                    (f) => f.source !== 'origin'
-                                ),
-                            })
-                        }
-                    >
-                        {t('editor.replaceOrigin')}
-                    </HudButton>
-                </div>
-            )}
-        </>
-    );
-
-    const backgroundIssue = issueFor(issues, 'backgroundId') && (
-        <p role="alert">{issueFor(issues, 'backgroundId')}</p>
-    );
+    const { classMode } = hero;
 
     return (
         <div className="ds-sections">
-            {!only &&
-                hero.classMode && (
-                    <HudSection title={t('editor.background')}>
-                        {backgroundSelect}
-                        {background && (
-                            <div className="space-y-3">
-                                {backgroundDetails}
-                                {bgPickers}
-                                {backgroundFeat && (
-                                    <div className="space-y-3">
-                                        {featHeading}
-                                        {featPickers}
-                                    </div>
-                                )}
-                            </div>
-                        )}
-                        {backgroundIssue}
-                    </HudSection>
-                )}
-            {!only &&
-                raceDefs.length > 0 && (
-                    <HudSection
-                        title={t('editor.race', { name: refs.race?.name ?? '' })}
-                    >
-                        <div className="space-y-4">{racePickers}</div>
-                    </HudSection>
-                )}
-
-            {!only &&
-                !background &&
-                hero.classMode &&
-                originFeats.length > 0 && (
-                    <HudSection title={t('editor.originFeat')}>
-                        <ChoicePicker
-                            choice={{
-                                id: 'origin',
-                                label: t('editor.originFeat'),
-                                level: 1,
-                                count: 1,
-                                kind: 'feat',
-                                featTypes: ['origin'],
-                            }}
-                            value={
-                                origin
-                                    ? [
-                                          {
-                                              id: origin.id,
-                                              ...(origin.picks && {
-                                                  picks: origin.picks,
-                                              }),
-                                          },
-                                      ]
-                                    : []
+            {!only && classMode && (
+                <BackgroundChoices view={view} background={background} />
+            )}
+            {!only && raceDefs.length > 0 && (
+                <HudSection
+                    title={t('editor.race', { name: refs.race?.name ?? '' })}
+                >
+                    <div className="space-y-4">
+                        <ChoicePickers
+                            defs={raceDefs.filter((c) =>
+                                isChoiceOpen(c, hero.level, 'race')
+                            )}
+                            picks={data.raceChoices}
+                            ctx={view.heroCtx}
+                            issues={issues}
+                            path="raceChoices"
+                            onPicks={(raceChoices) =>
+                                set({ ...data, raceChoices })
                             }
-                            onChange={(list) =>
-                                set({
-                                    ...data,
-                                    feats: [
-                                        ...data.feats.filter(
-                                            (f) => f.source !== 'origin'
-                                        ),
-                                        ...list.map((p) => ({
-                                            id: p.id,
-                                            source: 'origin' as const,
-                                            ...(p.picks && { picks: p.picks }),
-                                        })),
-                                    ],
-                                })
-                            }
-                            ctx={{
-                                ...base,
-                                level: hero.level,
-                                maxSlotLevel: 0,
-                            }}
-                            error={issueFor(issues, 'feats')}
                         />
-                    </HudSection>
-                )}
-
-            {hero.classMode &&
+                    </div>
+                </HudSection>
+            )}
+            {!only && classMode && freeOrigin && (
+                <OriginFeatChoice view={view} />
+            )}
+            {classMode &&
                 data.classes
                     .filter((e) => !only || e.classId === only.classId)
-                    .map((entry) => {
-                        const cls = refs.classesById[entry.classId];
-
-                        if (!cls) return null;
-
-                        const subclass =
-                            cls.subclasses.find(
-                                (s) => s.id === entry.subclassId
-                            ) ?? null;
-
-                        const defs = classChoiceDefs(
-                            cls,
-                            subclass,
-                            only
-                                ? !!only.multiclass
-                                : data.classes.indexOf(entry) > 0
-                        );
-
-                        const ctx = classPickerContext(base, cls, entry);
-
-                        const setPicks = (choices: Picks) =>
-                            set({
-                                ...data,
-                                classes: data.classes.map((e) =>
-                                    e.classId === entry.classId
-                                        ? { ...e, choices }
-                                        : e
-                                ),
-                            });
-
-                        const filter = only
-                            ? (c: Choice) =>
-                                  c.level <= only.level &&
-                                  (c.level === only.level ||
-                                      typeof c.count !== 'number')
-                            : (c: Choice) =>
-                                  isChoiceOpen(c, entry.level, 'class');
-
-                        const list = pickers(
-                            defs,
-                            entry.choices ?? {},
-                            ctx,
-                            `classes.${entry.classId}`,
-                            setPicks,
-                            filter
-                        );
-
-                        return (
-                            list.length > 0 && (
-                                <HudSection
-                                    key={entry.classId}
-                                    title={`${cls.name} ${entry.level}`}
-                                >
-                                    <div className="space-y-4">{list}</div>
-                                </HudSection>
-                            )
-                        );
-                    })}
+                    .map((entry) => (
+                        <ClassChoices
+                            key={entry.classId}
+                            view={view}
+                            entry={entry}
+                            only={only}
+                        />
+                    ))}
         </div>
     );
 }

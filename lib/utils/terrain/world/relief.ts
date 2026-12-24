@@ -1,4 +1,5 @@
 import { RELIEF } from '@/lib/constants/terrain/atlas';
+import { bilerp } from '@/lib/utils/common/bilerp';
 import { clamp } from '@/lib/utils/common/clamp';
 import { smoothstep } from '@/lib/utils/common/easing';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
@@ -64,16 +65,9 @@ export function reliefAt(f: ReliefField, u: number, v: number): number {
 
     const y1 = Math.min(f.h - 1, y0 + 1);
 
-    const fx = x - x0;
-
-    const fy = y - y0;
-
     const d = f.data;
 
-    return (
-        (d[y0 * f.w + x0] * (1 - fx) + d[y0 * f.w + x1] * fx) * (1 - fy) +
-        (d[y1 * f.w + x0] * (1 - fx) + d[y1 * f.w + x1] * fx) * fy
-    );
+    return bilerp(d[y0 * f.w + x0], d[y0 * f.w + x1], d[y1 * f.w + x0], d[y1 * f.w + x1], x - x0, y - y0);
 }
 
 export function ridgePeaks(f: ReliefField, minH: number, cell: number): { u: number; v: number; h: number }[] {

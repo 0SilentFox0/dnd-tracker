@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/hooks/systems-kit';
 import { CLASS_CASTERS } from '@/systems/d20/constants/classes';
 import { SpellListHint } from '@/systems/d20/ui/content/classes/SpellListHint';
 import type { ClassCaster, ClassFormData } from '@/types/classes';

@@ -17,10 +17,8 @@ import {
     conditionKnownAtUse,
     selfHpConditionMet,
 } from '@/lib/utils/abilities/registry/condition-known-at-use';
-import {
-    conditionRequiresStill,
-    evaluateCondition,
-} from '@/lib/utils/abilities/registry/conditions';
+import { conditionRequiresStill } from '@/lib/utils/abilities/registry/condition-needs';
+import { evaluateCondition } from '@/lib/utils/abilities/registry/conditions';
 import { sceneActionsOf } from '@/lib/utils/battle/actions/access';
 import { canActNow, currentOf } from '@/lib/utils/battle/common/control';
 import { adjacencyOf } from '@/lib/utils/battle/grid/adjacency';

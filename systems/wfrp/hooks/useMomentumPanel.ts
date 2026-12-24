@@ -7,9 +7,8 @@ import {
     useBattleSceneData,
     useBattleSceneStatus,
     useInFog,
-} from '@/lib/hooks/battle';
-import { isActive } from '@/lib/utils/abilities/engine/core/participants';
-import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
+} from '@/lib/hooks/systems-kit';
+import { attackKindOf, isActive } from '@/lib/utils/battle/kit';
 import {
     aimOp,
     defensiveOp,

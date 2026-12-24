@@ -6,8 +6,8 @@ import {
     useBattleSceneData,
     useBattleSceneStatus,
     useInFog,
-} from '@/lib/hooks/battle';
-import { isActive } from '@/lib/utils/abilities/engine/core/participants';
+} from '@/lib/hooks/systems-kit';
+import { isActive } from '@/lib/utils/battle/kit';
 import { editionOf } from '@/systems/wfrp/rules/public';
 import { dispelOp } from '@/systems/wfrpmagic/api/battle';
 import { canDispel } from '@/systems/wfrpmagic/rules/dispel';

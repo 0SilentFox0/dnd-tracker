@@ -8,7 +8,7 @@ import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { currencyValueOf } from '@/lib/utils/rules/systems';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
-import type { IngredientStock } from '@/types/battle';
+import type { IngredientStock } from '@/types/battle-participant-state';
 
 vi.mock('@/lib/server/artifacts/lock', () => ({
     lockCampaignArtifacts: vi.fn(),

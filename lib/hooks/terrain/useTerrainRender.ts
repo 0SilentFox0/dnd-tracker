@@ -4,9 +4,9 @@ import { type RefObject, useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl';
 
 import { useDrawFrames } from './useDrawFrames';
-import { useWebglContext } from './useWebglContext';
+import { useStrokeStamps } from './useStrokeStamps';
 
-import { useReducedMotion } from '@/lib/hooks/common';
+import { useReducedMotion, useWebglContext } from '@/lib/hooks/common';
 import { createTerrainAssetCache, loadTerrainAssets } from '@/lib/utils/canvas/terrain/assets';
 import { createTerrainRenderer, type TerrainRenderer } from '@/lib/utils/canvas/terrain/renderer';
 import type { DirtyRect } from '@/lib/utils/terrain/mask/brush';
@@ -81,6 +81,8 @@ export function useTerrainRender(canvasRef: RefObject<HTMLCanvasElement | null>,
         });
     }, [scheduleDraw, usable]);
 
+    const { latestRef, showStamps } = useStrokeStamps(usable, assets, scheduleDraw);
+
     // Created in an effect so StrictMode's mount/unmount/mount re-creates it on the same canvas.
     useEffect(() => {
         const canvas = canvasRef.current;
@@ -120,11 +122,16 @@ export function useTerrainRender(canvasRef: RefObject<HTMLCanvasElement | null>,
         (scene: TerrainScene) => {
             if (!renderer) return;
 
+            latestRef.current = scene;
+
             let cancelled = false;
 
             loadTerrainAssets(renderer, scene, assets.current, () => cancelled)
                 .then((done) => {
                     if (!done) return;
+
+                    // a stroke may have gone further while the images were loading
+                    if (latestRef.current && latestRef.current !== scene) renderer.setStamps(latestRef.current.stamps, assets.current.stamps);
 
                     // loadTerrainAssets already ran setScene; masks are uploaded once, later edits arrive through redraw
                     if (!renderer.hasMasks(masks)) renderer.uploadMasks(masks);
@@ -146,7 +153,7 @@ export function useTerrainRender(canvasRef: RefObject<HTMLCanvasElement | null>,
                 cancelled = true;
             };
         },
-        [renderer, builtFor, masks, scheduleDraw]
+        [renderer, builtFor, masks, scheduleDraw, latestRef]
     );
 
     const restoring = lost || builtFor !== generation || (generation > 0 && (!renderer || filled !== renderer));
@@ -156,9 +163,12 @@ export function useTerrainRender(canvasRef: RefObject<HTMLCanvasElement | null>,
         renderer: restoring ? null : renderer,
         noWebgl,
         contextLost: restoring && !noWebgl,
+        /** The first picture is still being prepared: textures, programs and masks. */
+        loading: !restoring && !noWebgl && (!renderer || filled !== renderer),
         drawView,
         redraw,
         settle,
         syncScene,
+        showStamps,
     };
 }

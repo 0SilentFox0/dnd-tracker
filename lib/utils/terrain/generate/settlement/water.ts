@@ -37,7 +37,20 @@ export function setupCoast(g: GenCtx): void {
     g.cx += away[0] * push;
     g.cy += away[1] * push;
 
-    g.markWhere(g.inCoast, 4);
+    // the shore depends on `u` alone, and a whole row or column of cells shares it
+    const shore = new Map<number, number>();
+
+    const inSea = (x: number, y: number) => {
+        const [u, v] = cf.toLocal(x, y);
+
+        const known = shore.get(u) ?? cf.coastV(u);
+
+        shore.set(u, known);
+
+        return v < known;
+    };
+
+    g.markWhere(inSea, 4);
 }
 
 export function setupRiver(g: GenCtx): void {

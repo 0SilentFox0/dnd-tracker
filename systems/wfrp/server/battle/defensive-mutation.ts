@@ -6,12 +6,12 @@ import { applyChanges, requireCanon, requireOwnTurnActor } from './preamble';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
+    applyMainActionUsed,
     type BattleMutationContext,
     BattleRuleError,
     type MutationResult,
     textRef,
 } from '@/lib/utils/battle/kit';
-import { applyMainActionUsed } from '@/lib/utils/battle/participant/helpers';
 
 export const defensiveSchema = z
     .object({

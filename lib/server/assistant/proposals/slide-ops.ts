@@ -1,7 +1,6 @@
 
-import { settle, type Settled } from './settle';
-import { Row } from './store';
-import type { ApplyResult, Tx } from './types';
+import type { Row } from './store';
+import type { ApplyFailure, Tx } from './types';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
@@ -15,23 +14,15 @@ import { assertDeckRoom } from '@/lib/server/show/deck-room';
 import { toSlideDeck } from '@/lib/server/show/deck-store';
 import { toInputJson } from '@/lib/utils/common/json';
 import type { AddSlideAiOp } from '@/types/ai';
+import type { SlideDeck } from '@/types/show';
 
 export async function applySlideOps(
     tx: Tx,
     campaignId: string,
-    proposal: Pick<Row, 'id' | 'pageId'>,
+    { pageId }: Pick<Row, 'pageId'>,
     ops: AddSlideAiOp[],
     locale: Locale
-): Promise<ApplyResult | Settled> {
-    const stale = () =>
-        settle(
-            tx,
-            proposal.id,
-            'stale',
-            409,
-            API_ERRORS.AI_PROPOSAL_STALE_DECK
-        );
-
+): Promise<{ ok: true; deck: SlideDeck } | ApplyFailure> {
     const slides = ops.map((o) => o.slide);
 
     let deck = null;
@@ -43,10 +34,16 @@ export async function applySlideOps(
             where: { id: deckId, campaignId },
         });
 
-        if (!deck) return stale();
+        if (!deck)
+            return {
+                ok: false,
+                status: 409,
+                error: API_ERRORS.AI_PROPOSAL_STALE_DECK,
+                closes: 'stale',
+            };
     } else {
         const page = await tx.scenarioPage.findFirst({
-            where: { id: proposal.pageId, campaignId },
+            where: { id: pageId, campaignId },
             select: { title: true },
         });
 
@@ -67,7 +64,7 @@ export async function applySlideOps(
                     (await getTranslator(locale, 'scenario'))(
                         'pageKinds.scene'
                     ),
-                scenarioPageId: proposal.pageId,
+                scenarioPageId: pageId,
                 sortOrder,
             },
         });
@@ -90,11 +87,6 @@ export async function applySlideOps(
 
     if (count === 0)
         return { ok: false, status: 409, error: API_ERRORS.DECK_CONFLICT };
-
-    await tx.aiProposal.update({
-        where: { id: proposal.id },
-        data: { status: 'applied' },
-    });
 
     return {
         ok: true,

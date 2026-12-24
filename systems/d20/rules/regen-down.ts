@@ -4,15 +4,13 @@ import { D20_CONDITION_SET } from './conditions';
 import { CombatStatus } from '@/lib/constants/battle';
 import {
     clearGuardedDamage,
+    type DamageConsequencesResult,
+    findParticipant,
     isRegenDowned,
+    PERMANENT_ROUNDS,
     regenerationOf,
     regenKeepsAlive,
     regenSuppressed,
-} from '@/lib/utils/battle/damage/regen-guard';
-import {
-    type DamageConsequencesResult,
-    findParticipant,
-    PERMANENT_ROUNDS,
     removeEffects,
     replaceParticipant,
     textRef,

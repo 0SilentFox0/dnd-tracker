@@ -1,4 +1,4 @@
-import type { Prisma } from '@prisma/client';
+import type { AssistantIntent, Prisma } from '@prisma/client';
 
 import { intentOwner } from './intent-store';
 import type { AssistantCaller, ReceiptDto } from './types';
@@ -12,6 +12,17 @@ import {
     receiptEffectsStatusSchema,
 } from '@/lib/schemas/assistant';
 import { ContentError, parseInput } from '@/lib/server/content/errors';
+
+export const receiptBase = (row: AssistantIntent) => ({
+    intentId: row.id,
+    campaignId: row.campaignId,
+    userId: row.userId,
+    originTokenId: row.originTokenId,
+    originKey: row.originKey,
+    requestId: row.requestId,
+    requestHash: row.requestHash,
+    actionId: row.actionId,
+});
 
 export async function readReceipt(
     caller: AssistantCaller,

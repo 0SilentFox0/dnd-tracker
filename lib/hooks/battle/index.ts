@@ -28,12 +28,12 @@ export {
     type MapCameraOptions,
     useMapCamera,
 } from './camera/useMapCamera';
+export { useMapReveal } from './camera/useMapReveal';
 export { useMoveRoutes } from './camera/useMoveRoutes';
 export {
     anchorRect,
     revealToken,
     type TokenAnchor,
-    useRevealListener,
     useTokenAnchor,
 } from './camera/useTokenAnchor';
 export { type GlideFrame, useTokenGlide } from './camera/useTokenGlide';
@@ -57,6 +57,7 @@ export {
     type DownedHeroPrompt,
     useDownedHeroPrompt,
 } from './dm/useDownedHeroPrompt';
+export { useParticipantRemoval } from './dm/useParticipantRemoval';
 export { usePhoneDmDrawer } from './dm/usePhoneDmDrawer';
 export { type PrepRoster, usePrepRoster } from './dm/usePrepRoster';
 export {
@@ -105,6 +106,7 @@ export {
     type MapMoveColorTool,
     useMapMoveColorTool,
 } from './map-tools/useMapMoveColorTool';
+export { useMapPainting } from './map-tools/useMapPainting';
 export {
     type MapTerrainTool,
     MAX_BARRIER_ROUNDS,
@@ -121,7 +123,6 @@ export {
     useMapWeatherTool,
 } from './map-tools/useMapWeatherTool';
 export { usePaletteFlyout } from './map-tools/usePaletteFlyout';
-export { useStrokePaint } from './map-tools/useStrokePaint';
 export * from './modes';
 export { BattleSceneContexts } from './scene/BattleSceneContexts';
 export {
@@ -171,7 +172,6 @@ export {
     type BattleViewMode,
     useBattleViewMode,
 } from './scene/useBattleViewMode';
-export { useCarriedLights } from './scene/useCarriedLights';
 export { useDesktopHud } from './scene/useDesktopHud';
 export {
     type HudBlockKey,
@@ -181,7 +181,6 @@ export {
     useHudHotkey,
 } from './scene/useHudVisibility';
 export { useInFog } from './scene/useInFog';
-export { useLightEmitters } from './scene/useLightEmitters';
 export {
     MAP_TAB,
     type MobileBattleTab,
@@ -198,6 +197,7 @@ export {
 } from './scene/useParticipantFace';
 export { useSceneChrome } from './scene/useSceneChrome';
 export { type SceneDrawerKey, useSceneDrawers } from './scene/useSceneDrawers';
+export { useStageLight } from './scene/useStageLight';
 export { useZoneMoveAim } from './scene/useZoneMove';
 export {
     useBattleSpellLibrary,
@@ -221,6 +221,7 @@ export { useInitiativeOrder, useTrackReorder } from './turn/useInitiativeOrder';
 export { useMyTurn } from './turn/useMyTurn';
 export { usePlayerTurn } from './turn/usePlayerTurn';
 export { useScrollToCurrent } from './turn/useScrollToCurrent';
+export { useScrollToCurrentChip } from './turn/useScrollToCurrentChip';
 export { useTurnCountdown, useTurnTimer } from './turn/useTurnTimer';
 export type { TurnGateControls } from './types';
 export type { BattleSceneChrome, BattleSceneValue } from './types';

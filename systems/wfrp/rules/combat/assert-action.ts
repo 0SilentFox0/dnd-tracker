@@ -4,8 +4,7 @@ import { ATTACK_SLOT } from '../slots';
 import { canonWeaponUse } from './weapon-use';
 
 import { AttackType } from '@/lib/constants/battle';
-import { attackKindOf } from '@/lib/utils/battle/kit';
-import { ruleErrorOf } from '@/lib/utils/battle/store/errors';
+import { attackKindOf, ruleErrorOf } from '@/lib/utils/battle/kit';
 import type { ActionAssertCtx } from '@/lib/utils/rules/systems/types-combat';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 

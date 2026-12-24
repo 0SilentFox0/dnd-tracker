@@ -10,3 +10,4 @@ export { type QuizBackgroundView, useQuizBackground } from './useQuizBackground'
 export { type QuizBoardView, useQuizBoard } from './useQuizBoard';
 export { type QuizItemArt, useQuizItemArt } from './useQuizItemArt';
 export { useSkillLedger } from './useSkillLedger';
+export { type DescribedSpell, useSpellPicks } from './useSpellPicks';

@@ -21,10 +21,23 @@ export function useTerrainDraft(scene: TerrainScene, masks: MaskSet) {
 
     const [, bump] = useState(0);
 
-    const commitScene = (next: TerrainScene) => {
+    /** React still shows the scene before the stroke. */
+    const ahead = useRef(false);
+
+    const replace = (next: TerrainScene) => {
         revision.current++;
         sceneRef.current = next;
+    };
+
+    const commitScene = (next: TerrainScene) => {
+        replace(next);
+        ahead.current = false;
         setSceneState(next);
+    };
+
+    const markChanged = () => {
+        setDirty(true);
+        bump((n) => n + 1);
     };
 
     return {
@@ -35,14 +48,23 @@ export function useTerrainDraft(scene: TerrainScene, masks: MaskSet) {
         /** Always fresh, also inside pointer handlers. */
         current: () => sceneRef.current,
         commitScene,
+        /** A step inside a stroke: `current` has it at once, React waits for `catchUp`. */
+        stageScene: (next: TerrainScene) => {
+            replace(next);
+            ahead.current = true;
+        },
+        catchUp: () => {
+            if (!ahead.current) return;
+
+            ahead.current = false;
+            setSceneState(sceneRef.current);
+            markChanged();
+        },
         touchMask: (mask: number) => {
             revision.current++;
             dirtyMasks.add(mask);
         },
-        markChanged: () => {
-            setDirty(true);
-            bump((n) => n + 1);
-        },
+        markChanged,
         /** Index of `id` in the scene, appending it with a mask if needed; -1 when no slot is left. */
         ensureMaterial: (id: MaterialId): number => {
             const current = sceneRef.current;

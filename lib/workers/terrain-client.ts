@@ -20,10 +20,11 @@ export interface TerrainPost<K extends TerrainJobKind> {
 
 export interface TerrainWorker {
     /**
-     * Null when there is no worker, so the caller falls back. `build` makes the message when it is posted, and once
-     * more if the worker crashed and was restarted: transferred buffers and the masks held by the old one are gone.
+     * Null when there is no worker, so the caller falls back. `build` makes the message when it is posted, and again
+     * whenever the worker is restarted: transferred buffers and the masks held by the old one are gone.
+     * Aborting `signal` rejects at once and restarts the worker, because a running job cannot be interrupted.
      */
-    run<K extends TerrainJobKind>(build: () => TerrainPost<K>): Promise<TerrainJobResults[K]> | null;
+    run<K extends TerrainJobKind>(build: () => TerrainPost<K>, signal?: AbortSignal): Promise<TerrainJobResults[K]> | null;
     /** Whose masks the worker keeps; null after a start, a failed job or a restart, then a full set has to be sent. */
     holder: object | null;
     /** The restarted worker crashed too: it is not started again. */
@@ -35,7 +36,7 @@ export interface TerrainWorker {
 interface Pending {
     send(target: Worker, id: number): void;
     resolve(result: TerrainResult): void;
-    reject(error: Error): void;
+    reject(error: unknown): void;
 }
 
 const isResultOf = <K extends TerrainJobKind>(kind: K | null, result: TerrainResult): result is TerrainResult<K> =>
@@ -119,8 +120,7 @@ export function createTerrainWorker({ idleMs }: { idleMs?: number } = {}): Terra
         }
     }
 
-    function crashed(): void {
-        crashes++;
+    function restart(): void {
         stop();
 
         const next = pending.size > 0 ? start() : null;
@@ -133,12 +133,28 @@ export function createTerrainWorker({ idleMs }: { idleMs?: number } = {}): Terra
         watch();
     }
 
+    function crashed(): void {
+        crashes++;
+        restart();
+    }
+
+    function abandon(id: number, reason: unknown): void {
+        const job = take(id);
+
+        if (!job) return;
+
+        job.reject(reason);
+        restart();
+    }
+
     const host: TerrainWorker = {
         holder: null,
         get broken() {
             return crashes > 1;
         },
-        run<K extends TerrainJobKind>(build: () => TerrainPost<K>) {
+        run<K extends TerrainJobKind>(build: () => TerrainPost<K>, signal?: AbortSignal) {
+            if (signal?.aborted) return Promise.reject(signal.reason);
+
             const target = start();
 
             if (!target) return null;
@@ -163,6 +179,7 @@ export function createTerrainWorker({ idleMs }: { idleMs?: number } = {}): Terra
                 };
 
                 pending.set(id, job);
+                signal?.addEventListener('abort', () => abandon(id, signal.reason), { once: true });
                 post(target, id, job);
 
                 if (pending.size <= 1) watch();
@@ -190,7 +207,8 @@ export function sharedTerrainWorker(): TerrainWorker {
 
 /** Runs a job off the main thread; null when workers are unavailable so the caller can fall back. */
 export function runTerrainJob<K extends TerrainJobKind>(
-    job: TerrainJobOf<K>
+    job: TerrainJobOf<K>,
+    signal?: AbortSignal
 ): Promise<TerrainJobResults[K]> | null {
-    return sharedTerrainWorker().run<K>(() => ({ job }));
+    return sharedTerrainWorker().run<K>(() => ({ job }), signal);
 }

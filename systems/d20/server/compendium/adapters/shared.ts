@@ -96,6 +96,35 @@ export function unsupported(
     return notes.join('\n');
 }
 
+/** Known skills of a `choose` row; `count` is left out of the format when it is one */
+export function skillChoice(
+    raw: unknown,
+    path: string,
+    ctx: AdapterContext
+): { count: number; from: string[] } {
+    const choose = object(raw);
+
+    const listed = array(choose.from);
+
+    const from = listed.flatMap((value, i) => {
+        const id = skillName(str(value));
+
+        if (!id)
+            ctx.issues.push(
+                issue('MANUAL_CUSTOM_SKILL', `${path}.from[${i}]`, 'warning')
+            );
+
+        return id ? [id] : [];
+    });
+
+    const count = num(choose.count) ?? (listed.length ? 1 : 0);
+
+    if (count > from.length)
+        ctx.issues.push(issue('MANUAL_CUSTOM_SKILL', path, 'warning'));
+
+    return { count, from };
+}
+
 export function skills(
     raw: unknown,
     ctx: AdapterContext
@@ -123,17 +152,13 @@ export function skills(
                 );
         }
 
-        const choose = object(row.choose);
-
-        const count = num(row.any) ?? num(choose.count);
-
-        const from =
+        const { count, from } =
             row.any !== undefined
-                ? [...SKILL_KEYS]
-                : array(choose.from).flatMap((s) =>
-                      typeof s === 'string' && skillName(s)
-                          ? [skillName(s)]
-                          : []
+                ? { count: num(row.any), from: [...SKILL_KEYS] }
+                : skillChoice(
+                      row.choose,
+                      `${ctx.path}.skillProficiencies[${i}].choose`,
+                      ctx
                   );
 
         if (count && from.length >= count)

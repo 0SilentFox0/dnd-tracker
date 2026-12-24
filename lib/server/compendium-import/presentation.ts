@@ -19,14 +19,20 @@ import {
 export function previewPresentation(
     { adapt }: Pick<CompendiumServer, 'adapt'>,
     input: ImportInput,
-    issues: ReadonlyArray<{ code: string; path: string }> = []
+    {
+        issues = [],
+        storedKeys,
+    }: {
+        issues?: ReadonlyArray<{ code: string; path: string }>;
+        storedKeys?: ReadonlyMap<string, string>;
+    } = {}
 ) {
     const adapted = adapt(parseCompendium(input.json), input);
 
     return {
         rulesDiff: input.rulesPatch ?? {},
         graph: adapted.entries.map((entry) => ({
-            key: entry.key,
+            key: storedKeys?.get(entry.key) ?? entry.key,
             name: entry.name,
             kind: entry.kind,
             inputPath: entry.inputPath,

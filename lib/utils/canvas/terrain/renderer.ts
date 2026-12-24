@@ -1,12 +1,14 @@
 import { atlasToneOf, BAKE_TIME, stampLookOf, WORLD_REF_EDGE, worldScaleOf } from '@/lib/constants/terrain/world-channels';
-import { createFullscreenTriangle, createProgram, getGl2, type Program } from '@/lib/utils/canvas/terrain/gl';
+import { createFullscreenTriangle, createProgram, getGl2, type Program } from '@/lib/utils/canvas/gl';
 import { createMaskTextures } from '@/lib/utils/canvas/terrain/mask-upload';
 import { createMaterialPass } from '@/lib/utils/canvas/terrain/material-pass';
+import { onChange } from '@/lib/utils/canvas/terrain/on-change';
 import { createPathLayer, PATH_FS, PATH_VS } from '@/lib/utils/canvas/terrain/path-strokes';
+import { createProgramWarmer } from '@/lib/utils/canvas/terrain/programs';
 import { readFramePixels } from '@/lib/utils/canvas/terrain/read-pixels';
 import type { TerrainFrame, TerrainRenderer, TerrainView } from '@/lib/utils/canvas/terrain/renderer-types';
 import { createLocationSync } from '@/lib/utils/canvas/terrain/settlement/location-sync';
-import { FULLSCREEN_VS, LAYER_FS } from '@/lib/utils/canvas/terrain/shaders';
+import { FULLSCREEN_VS, LAYER_FS, STAMP_FS, STAMP_VS } from '@/lib/utils/canvas/terrain/shaders';
 import { createStampLayer } from '@/lib/utils/canvas/terrain/stamp-layer';
 import { createStampProgram, type StampProgram } from '@/lib/utils/canvas/terrain/stamp-program';
 import { createWorldLayers } from '@/lib/utils/canvas/terrain/world/world-layers';
@@ -16,6 +18,14 @@ import { createTerrainWorker, type TerrainWorker } from '@/lib/workers/terrain-c
 import type { AtlasTone, TerrainScene } from '@/types/terrain';
 
 export type { TerrainRenderer };
+
+function beginFrame(gl: WebGL2RenderingContext, w: number, h: number): void {
+    gl.viewport(0, 0, w, h);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+}
 
 /** `sharedWorker` runs the auto-stamp scatter; without it the renderer has a worker of its own, closed by `dispose`. */
 export function createTerrainRenderer(canvas: HTMLCanvasElement, sharedWorker?: TerrainWorker): TerrainRenderer | null {
@@ -42,6 +52,10 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement, sharedWorker?: 
     const triangle = createFullscreenTriangle(gl, layerProg);
 
     const pathLayer = createPathLayer(gl, pathProg);
+
+    const setPaths = onChange((paths: TerrainScene['paths'], style: TerrainScene['style'], world: boolean, unit: number, rivers: boolean) =>
+        pathLayer.set(paths, style, { world, unit, rivers })
+    );
 
     const location = createLocationSync(gl, triangle.vao);
 
@@ -75,7 +89,7 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement, sharedWorker?: 
 
         const seaRivers = next.mode === 'world' && next.style === 'color' && stampLookOf(next) === 'painted';
 
-        pathLayer.set(next.paths, next.style, { world: next.mode === 'world', unit, rivers: !seaRivers });
+        setPaths(next.paths, next.style, next.mode === 'world', unit, !seaRivers);
 
         if (next.mode === 'world') world.setScene(next, textures, { tone, unit, seaRivers });
         else materials.setScene(next, textures);
@@ -93,11 +107,7 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement, sharedWorker?: 
 
         const lifted = frame.scene.mode === 'world';
 
-        gl.viewport(0, 0, w, h);
-        gl.clearColor(0, 0, 0, 0);
-        gl.clear(gl.COLOR_BUFFER_BIT);
-        gl.enable(gl.BLEND);
-        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+        beginFrame(gl, w, h);
 
         if (lifted) {
             world.drawGround(frame);
@@ -145,6 +155,8 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement, sharedWorker?: 
     }
 
     async function prepareBake(set: MaskSet): Promise<void> {
+        stamps.renew();
+
         if (scene?.mode !== 'world' || masks.current !== set) uploadMasks(set);
         else {
             masks.queue(set);
@@ -186,6 +198,7 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement, sharedWorker?: 
     }
 
     return {
+        warm: createProgramWarmer(gl, [[STAMP_VS, STAMP_FS]]),
         setScene,
         setSettlementLabels: location.setLabels,
         uploadMasks,

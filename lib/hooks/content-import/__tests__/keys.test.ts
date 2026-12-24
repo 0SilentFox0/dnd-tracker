@@ -8,8 +8,8 @@ import type { ImportKind } from '@/types/content-import';
 const C = 'C';
 
 const FROZEN: Record<ImportKind, unknown[]> = {
-    units: [['units', C], ['battle-balance', C]],
-    spells: [['spells', C]],
+    units: [['units', C], ['battle-balance', C], ['unit', C]],
+    spells: [['spells', C], ['spell', C]],
     skills: [['skills', C]],
     'main-skills': [['main-skills', C], ['skills', C]],
     'spell-groups': [['spell-groups', C], ['spells', C]],
@@ -24,7 +24,7 @@ const FROZEN: Record<ImportKind, unknown[]> = {
 
 describe('importInvalidateKeys', () => {
     it.each(Object.keys(FROZEN) as ImportKind[])(
-        '%s keeps the pre-W10 key set',
+        '%s: lists and open records of the kind',
         (kind) => {
             expect(importInvalidateKeys(C, kind)).toEqual(FROZEN[kind]);
         }

@@ -6,6 +6,7 @@ import { useQueryClient } from '@tanstack/react-query';
 
 import { terrainKeys } from './keys';
 import { useMapOwner } from './useMapOwner';
+import { useStoppableJob } from './useStoppableJob';
 import { openBlank, type OpenedScene, openStored, randomSeed } from './world-scenes';
 
 import { getTerrainScene } from '@/lib/api/terrain';
@@ -58,6 +59,9 @@ export function useWorldTerrainFlow(args: WorldTerrainFlowArgs) {
     const [busy, setBusy] = useState(false);
 
     const sessions = useRef(0);
+
+    /** The generation the DM waits for. */
+    const generation = useStoppableJob(setBusy);
 
     const argsRef = useRef(args);
 
@@ -137,18 +141,14 @@ export function useWorldTerrainFlow(args: WorldTerrainFlowArgs) {
 
         if (target && !(await confirmReplace(t('description')))) return;
 
-        setBusy(true);
+        await generation.run(async (signal) => {
+            const [record, result] = await Promise.all([target ? loadRecord(target) : null, generate({ ...req, size }, signal)]);
 
-        try {
-            const sceneVersion = target ? (await loadRecord(target)).sceneVersion : 0;
-
-            const result = await generate({ ...req, size });
+            if (signal.aborted) return;
 
             setDialogOpen(false);
-            begin({ scene: result.scene, masks: result.masks, unsaved: true, sceneVersion });
-        } finally {
-            setBusy(false);
-        }
+            begin({ scene: result.scene, masks: result.masks, unsaved: true, sceneVersion: record?.sceneVersion ?? 0 });
+        });
     };
 
     const close = () => {
@@ -182,8 +182,13 @@ export function useWorldTerrainFlow(args: WorldTerrainFlowArgs) {
         size,
         dialog: {
             open: dialogOpen,
-            onOpenChange: setDialogOpen,
+            onOpenChange: (next: boolean) => {
+                if (!next) generation.stop();
+
+                setDialogOpen(next);
+            },
             onAccept: accept,
+            onStop: generation.stop,
             generate,
             initialSeed: randomSeed,
             worldScale,

@@ -10,6 +10,7 @@ import { useFirstOption } from './useFirstOption';
 
 import type { CharacterTypeValue } from '@/lib/constants/characters';
 import { useCampaignMembers } from '@/lib/hooks/campaigns';
+import { useUnsavedChangesGuard } from '@/lib/hooks/common';
 import { useRaces } from '@/lib/hooks/races';
 import {
     buildDefaultQuiz,
@@ -44,6 +45,33 @@ export interface DmQuizOptions {
 }
 
 const PLAIN: SystemQuizCaps = {};
+
+/** Missing answers are marked only after the first try to create the hero */
+function useQuizSubmit(
+    quiz: Pick<
+        ReturnType<typeof useCharacterQuiz>,
+        'canCreate' | 'goTo' | 'goToFirstMissing'
+    >,
+    submit: (e: FormEvent<HTMLFormElement>) => unknown
+) {
+    const [revealed, setRevealed] = useState(false);
+
+    return {
+        revealed,
+        /** Opens the step of a refused answer */
+        reveal: (stepId: string) => {
+            setRevealed(true);
+            quiz.goTo(stepId);
+        },
+        onSubmit: (e: FormEvent<HTMLFormElement>) => {
+            if (quiz.canCreate) return void submit(e);
+
+            e.preventDefault();
+            setRevealed(true);
+            quiz.goToFirstMissing();
+        },
+    };
+}
 
 /** State of the DM creation quiz every system shares */
 export function useDmQuiz({
@@ -130,15 +158,19 @@ export function useDmQuiz({
         storageKey: `character-quiz:${campaignId}`,
     });
 
-    const [revealed, setRevealed] = useState(false);
+    // a default race or class is filled in by itself, so the form is compared by what only the DM can do
+    const started =
+        quiz.stepIndex > 0 ||
+        !!basicInfo.data.name.trim() ||
+        !!basicInfo.data.avatar;
 
-    const onSubmit = (e: FormEvent<HTMLFormElement>) => {
-        if (quiz.canCreate) return void form.actions.handleSubmit(e);
+    const [touched, setTouched] = useState(false);
 
-        e.preventDefault();
-        setRevealed(true);
-        quiz.goToFirstMissing();
-    };
+    if (started && !touched) setTouched(true);
+
+    useUnsavedChangesGuard(touched && !created);
+
+    const answers = useQuizSubmit(quiz, form.actions.handleSubmit);
 
     return {
         campaignId,
@@ -151,13 +183,7 @@ export function useDmQuiz({
         race,
         subraces,
         members,
-        revealed,
-        /** Opens the step of a refused answer */
-        reveal: (stepId: string) => {
-            setRevealed(true);
-            quiz.goTo(stepId);
-        },
-        onSubmit,
+        ...answers,
         status: {
             error: form.status.error,
             pending: form.status.isLoading || created,

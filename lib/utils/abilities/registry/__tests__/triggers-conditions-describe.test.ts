@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { enT, ukT } from '../../__tests__/describe-fixtures';
-import { describeCondition } from '../conditions';
+import { describeCondition } from '../condition-describe';
 import { describeTrigger, TRIGGER_REGISTRY } from '../triggers';
 
 import type {

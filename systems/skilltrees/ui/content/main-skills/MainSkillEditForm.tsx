@@ -8,7 +8,7 @@ import { SourceNotes } from '@/components/content-import/shared/SourceNotes';
 import { HudFormMenu } from '@/components/hud';
 import { HudForm, HudFormPage } from '@/components/hud/form';
 import { Button } from '@/components/ui/button';
-import { useHasSourceNotes } from '@/lib/hooks/compendium-import';
+import { useHasSourceNotes } from '@/lib/hooks/systems-kit';
 import { useMainSkillForm } from '@/systems/skilltrees/hooks';
 import type { MainSkill } from '@/systems/skilltrees/types';
 

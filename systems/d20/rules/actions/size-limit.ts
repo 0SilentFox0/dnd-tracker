@@ -1,4 +1,4 @@
-import { sizeOf } from '@/lib/utils/battle/grid/occupancy';
+import { sizeOf } from '@/lib/utils/battle/kit';
 import type { BattleParticipant } from '@/types/battle';
 
 /** Grapple and shove reach a target at most one size larger (footprint cells stand in for size). */

@@ -1,8 +1,12 @@
 import { lairStateData, lairStateOf, resistSpentOf } from './state';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { actionReason } from '@/lib/utils/battle/actions/reasons';
-import { hasCondition, isActive, textRef } from '@/lib/utils/battle/kit';
+import {
+    actionReason,
+    hasCondition,
+    isActive,
+    textRef,
+} from '@/lib/utils/battle/kit';
 import type { LairRules } from '@/lib/utils/rules/systems/types';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';

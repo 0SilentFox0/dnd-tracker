@@ -19,10 +19,8 @@ fakeModule('@/lib/db', () => ({
 import '@/lib/server/systems/registry';
 import { loadUnitLibraryStats } from '@/lib/server/battles/balance/unit-library';
 import { withD20Model } from '@/lib/utils/battle/balance/__tests__/d20-model';
-import {
-    computeFairScaling,
-    type PartyPower,
-} from '@/lib/utils/battle/balance/fair';
+import { computeFairScaling } from '@/lib/utils/battle/balance/fair';
+import type { PartyPower } from '@/lib/utils/battle/balance/party-power';
 import * as fromUnit from '@/lib/utils/battle/participant/from-unit';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 

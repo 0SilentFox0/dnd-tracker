@@ -5,8 +5,11 @@ import { ProgressVersionConflictError, writeProgress } from '../progress-store';
 import { loadProgressionContext } from './context';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { errorResponse,prisma } from '@/lib/server/systems/kit';
-import type { CampaignAccessResult } from '@/lib/utils/api/api-auth';
+import {
+    type CampaignAccessResult,
+    errorResponse,
+    prisma,
+} from '@/lib/server/systems/kit';
 import {
     canLearn,
     canUnlearn,

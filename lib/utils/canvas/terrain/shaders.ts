@@ -1,4 +1,5 @@
 import { atlasDefines } from '@/lib/constants/terrain/atlas';
+import { GLSL_INK_WASH } from '@/lib/utils/canvas/terrain/ink-wash';
 import { GLSL_LIFT_VERTEX } from '@/lib/utils/canvas/terrain/world/lift-glsl';
 
 export const FULLSCREEN_VS = `#version 300 es
@@ -36,9 +37,13 @@ vec3 tex2(vec2 px){
   vec3 b=texture(uTex,mat2(.8,-.6,.6,.8)*px/136.+.37).rgb;
   return mix(a,b,.45);
 }
+${GLSL_INK_WASH}
 
 vec3 surface(vec2 px,float n){
-  if(uStyle>.5){return uPal0*(.9+.14*fbm(px/60.))*(.97+.05*h(floor(px)));}
+  if(uStyle>.5){
+    vec3 paper=uPal0*(.9+.14*fbm(px/60.))*(.97+.05*h(floor(px)));
+    return inkWash(paper,uPal2*.75,textureLod(uTex,vec2(.5),12.).rgb,tex2(px),1.,.28);
+  }
   vec3 c=mix(tex2(px),uPal0,.3)*(.88+.24*n);
   c=mix(c,uPal1,smoothstep(.6,.85,n)*.25);
   return mix(c,uPal2,smoothstep(.4,.15,n)*.25);

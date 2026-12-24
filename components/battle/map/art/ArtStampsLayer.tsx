@@ -1,29 +1,17 @@
 'use client';
 
-import {
-    memo,
-    type PointerEvent,
-    useEffect,
-    useMemo,
-    useRef,
-    useState,
-} from 'react';
+import { memo, useMemo, useRef, useState } from 'react';
 
 import type { ArtPreviewState } from '../battle-map-types';
+import { StampFrame } from './StampFrame';
 import { svgPoint } from './svg-point';
 
 import { stampDef } from '@/lib/constants/map-art/stamps';
-import { useStampSelection } from '@/lib/hooks/battle-maps';
+import { useStampInput, useStampSelection } from '@/lib/hooks/battle-maps';
 import { gridOf, mapSize, unitOf } from '@/lib/utils/battle/grid';
 import { parseCellKey } from '@/lib/utils/battle/grid/geometry';
 import { cellPolygon } from '@/lib/utils/battle/grid/layout';
 import { stampCells } from '@/lib/utils/battle/map-art/stamp-cells';
-import {
-    fromStampLocal,
-    stampBox,
-    stampCorners,
-} from '@/lib/utils/battle/map-art/stamp-geometry';
-import { isTerrainEditorOpen } from '@/lib/utils/terrain/editor-open';
 import type { BattleMapConfig } from '@/types/battle-grid';
 import type { MapArtStamp } from '@/types/battle-map';
 
@@ -33,12 +21,6 @@ interface Props {
     editing: NonNullable<ArtPreviewState['stamps']>;
     wasDragged?: () => boolean;
 }
-
-const HANDLE_R = unitOf(0.14);
-
-const ROTATE_OFFSET = unitOf(0.6);
-
-const ACCENT = '#f5c542';
 
 export const ArtStampsLayer = memo(function ArtStampsLayer({
     stamps,
@@ -62,44 +44,12 @@ export const ArtStampsLayer = memo(function ArtStampsLayer({
 
     const selected = stamps.find((s) => s.id === api.selectedId);
 
-    const keyRef = useRef<(e: KeyboardEvent) => void>(() => undefined);
-
-    const { onKey } = sel;
-
-    useEffect(() => {
-        keyRef.current = (e) =>
-            void onKey(e, selectMode ? 'stamp-select' : 'stamp');
-    }, [onKey, selectMode]);
-
-    useEffect(() => {
-        const handler = (e: KeyboardEvent) => {
-            if (!isTerrainEditorOpen()) keyRef.current(e);
-        };
-
-        window.addEventListener('keydown', handler);
-
-        return () => window.removeEventListener('keydown', handler);
-    }, []);
-
-    const onWheel = sel.onWheel;
-
-    useEffect(() => {
-        const el = rectRef.current;
-
-        if (!el || !selectMode) return;
-
-        const handler = (e: WheelEvent) => {
-            if (!api.selectedId) return;
-
-            e.stopPropagation();
-            e.preventDefault();
-            onWheel(e.deltaY);
-        };
-
-        el.addEventListener('wheel', handler, { passive: false });
-
-        return () => el.removeEventListener('wheel', handler);
-    }, [selectMode, api.selectedId, onWheel]);
+    useStampInput({
+        surfaceRef: rectRef,
+        selectMode,
+        selectedId: api.selectedId,
+        selection: sel,
+    });
 
     const blocking = useMemo(
         () =>
@@ -111,39 +61,6 @@ export const ArtStampsLayer = memo(function ArtStampsLayer({
     );
 
     const ghostDef = !selectMode && api.asset ? stampDef(api.asset) : undefined;
-
-    const selDef = selected ? stampDef(selected.asset) : undefined;
-
-    const box = selected && selDef ? stampBox(selected, selDef) : null;
-
-    const corners = box ? stampCorners(box) : null;
-
-    const rotHandle = box
-        ? fromStampLocal(box, 0, -box.h / 2 - ROTATE_OFFSET)
-        : null;
-
-    const topMid = box ? fromStampLocal(box, 0, -box.h / 2) : null;
-
-    const handleProps = (
-        onMove: (at: { x: number; y: number }, shift: boolean) => void
-    ) => ({
-        style: { cursor: 'grab', touchAction: 'none' as const },
-        onPointerDown: (e: PointerEvent<SVGElement>) => {
-            e.stopPropagation();
-            e.currentTarget.setPointerCapture?.(e.pointerId);
-        },
-        onPointerMove: (e: PointerEvent<SVGElement>) => {
-            if (!e.currentTarget.hasPointerCapture?.(e.pointerId)) return;
-
-            const at = svgPoint(e);
-
-            if (at) onMove(at, e.shiftKey);
-        },
-        onPointerUp: (e: PointerEvent<SVGElement>) => {
-            e.currentTarget.releasePointerCapture?.(e.pointerId);
-            sel.onPointerUp();
-        },
-    });
 
     return (
         <g data-art-stamps="">
@@ -218,49 +135,8 @@ export const ArtStampsLayer = memo(function ArtStampsLayer({
                     }`}
                 />
             )}
-            {selectMode && corners && topMid && rotHandle && (
-                <g data-art-stamp-selection="">
-                    <polygon
-                        points={corners.map((c) => c.join(',')).join(' ')}
-                        fill="none"
-                        stroke={ACCENT}
-                        strokeWidth={2}
-                        strokeDasharray="8 6"
-                        pointerEvents="none"
-                    />
-                    <line
-                        x1={topMid.x}
-                        y1={topMid.y}
-                        x2={rotHandle.x}
-                        y2={rotHandle.y}
-                        stroke={ACCENT}
-                        strokeWidth={2}
-                        pointerEvents="none"
-                    />
-                    <circle
-                        data-art-stamp-rotate=""
-                        cx={rotHandle.x}
-                        cy={rotHandle.y}
-                        r={HANDLE_R}
-                        fill={ACCENT}
-                        stroke="#fff"
-                        strokeWidth={1.5}
-                        {...handleProps((at, shift) =>
-                            sel.onRotateHandle(at, { shiftKey: shift })
-                        )}
-                    />
-                    <rect
-                        data-art-stamp-scale=""
-                        x={corners[2][0] - HANDLE_R}
-                        y={corners[2][1] - HANDLE_R}
-                        width={HANDLE_R * 2}
-                        height={HANDLE_R * 2}
-                        fill={ACCENT}
-                        stroke="#fff"
-                        strokeWidth={1.5}
-                        {...handleProps((at) => sel.onScaleHandle(at))}
-                    />
-                </g>
+            {selectMode && selected && (
+                <StampFrame stamp={selected} selection={sel} />
             )}
         </g>
     );

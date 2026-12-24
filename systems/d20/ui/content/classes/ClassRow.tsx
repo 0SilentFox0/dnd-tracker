@@ -1,15 +1,15 @@
 'use client';
 
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { Trash2 } from 'lucide-react';
 
 import { CatalogMedallion } from '@/components/common/catalog/CatalogMedallion';
 import { CatalogRow } from '@/components/common/catalog/CatalogRow';
-import { ActionsMenu } from '@/components/common/entity/ActionsMenu';
+import {
+    CatalogDeleteMenu,
+    CatalogEditLink,
+} from '@/components/common/catalog/CatalogRowActions';
 import { EntityIcon } from '@/components/common/entity/EntityIcon';
 import { HudPill } from '@/components/hud/page';
-import { Button } from '@/components/ui/button';
 import { useCanEditContent } from '@/lib/hooks/common';
 import type { GameClassData } from '@/types/classes';
 
@@ -59,32 +59,14 @@ export function ClassRow({ gameClass, campaignId, onDelete }: ClassRowProps) {
                     </div>
                 ),
                 aside: writable && (
-                    <ActionsMenu
-                        triggerSize="sm"
-                        triggerClassName="h-8 w-8 p-0"
-                        label={t('common.actions.more')}
-                        actions={[
-                            {
-                                label: t('common.actions.delete'),
-                                icon: Trash2,
-                                onSelect: () => onDelete?.(gameClass.id),
-                                destructive: true,
-                            },
-                        ]}
+                    <CatalogDeleteMenu
+                        onDelete={() => onDelete?.(gameClass.id)}
                     />
                 ),
                 action: (
-                    <Button variant="outline" size="sm" asChild>
-                        <Link
-                            href={`/campaigns/${campaignId}/dm/classes/${gameClass.id}`}
-                        >
-                            {t(
-                                writable
-                                    ? 'common.actions.edit'
-                                    : 'common.actions.open'
-                            )}
-                        </Link>
-                    </Button>
+                    <CatalogEditLink
+                        href={`/campaigns/${campaignId}/dm/classes/${gameClass.id}`}
+                    />
                 ),
             }}
         />

@@ -5,7 +5,7 @@ import {
     useBattleSceneActions,
     useBattleSceneData,
     useBattleSceneStatus,
-} from '@/lib/hooks/battle';
+} from '@/lib/hooks/systems-kit';
 import { findFlags } from '@/lib/utils/battle/kit';
 import {
     initiativeSwapOp,

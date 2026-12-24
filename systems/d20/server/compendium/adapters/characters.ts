@@ -6,7 +6,7 @@ import {
     ABILITIES,
     abilityChoices,
     description,
-    skillName,
+    skillChoice,
     skills,
     uidRef,
     unsupported,
@@ -313,8 +313,6 @@ export const gameClass: Adapter = (row, ctx) => {
 
     const skill = object(array(prof.skills)[0]);
 
-    const choose = object(skill.choose);
-
     const anySkills = num(skill.any);
 
     const fields = {
@@ -335,14 +333,13 @@ export const gameClass: Adapter = (row, ctx) => {
             proficiencies: fields,
             spellcastingAbility:
                 ABILITIES[str(row.spellcastingAbility)] ?? null,
-            skillChoices: {
-                count: anySkills ?? num(choose.count) ?? 0,
-                from: anySkills
-                    ? [...SKILL_KEYS]
-                    : array(choose.from)
-                          .map((s) => skillName(str(s)))
-                          .filter(Boolean),
-            },
+            skillChoices: anySkills
+                ? { count: anySkills, from: [...SKILL_KEYS] }
+                : skillChoice(
+                      skill.choose,
+                      `${ctx.path}.startingProficiencies.skills[0].choose`,
+                      ctx
+                  ),
             features: [],
             subclasses: [],
             subclassLevel: null,

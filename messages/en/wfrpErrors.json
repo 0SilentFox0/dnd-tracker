@@ -22,7 +22,7 @@
   "careerNoCareer": "The character has no career",
   "careerSame": "The hero already has this career",
   "careerTicksMissing": "Not enough ticked advances to move to the next tier",
-  "characteristicsChanged": "The sheet changed — form refreshed, save again",
+  "characteristicsChanged": "The sheet changed meanwhile: characteristics and advances are refreshed, the rest of your edits is kept. Check it and save again",
   "chargeAfterMove": "Charge must be declared before moving",
   "chargeEngaged": "Cannot Charge while Engaged",
   "chargeTooFar": "The target is beyond Run range",

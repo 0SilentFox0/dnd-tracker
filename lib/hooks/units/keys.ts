@@ -7,6 +7,7 @@ export const unitKeys = {
         ['units', campaignId, 'knows'] as const,
     knowing: (campaignId: string, spellId: string) =>
         [...unitKeys.knowingAll(campaignId), spellId] as const,
+    details: (campaignId: string) => ['unit', campaignId] as const,
     detail: (campaignId: string, unitId: string) =>
         ['unit', campaignId, unitId] as const,
     // own root, so unit detail invalidation does not refetch the profile

@@ -1,6 +1,5 @@
-import type { SystemContentServer } from '@/lib/server/systems/content-types';
-import { prisma } from '@/lib/server/systems/kit';
-import { OwnerKind } from '@/lib/utils/abilities/read';
+import { prisma, type SystemContentServer } from '@/lib/server/systems/kit';
+import { OwnerKind } from '@/lib/utils/battle/kit';
 
 export const ARTIFACTSETS_CONTENT: SystemContentServer = {
     abilityOwners: {

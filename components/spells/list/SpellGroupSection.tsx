@@ -41,6 +41,7 @@ interface SpellGroupSectionProps {
 }
 
 function LevelBlock({
+    groupName,
     level,
     spells,
     campaignId,
@@ -48,6 +49,7 @@ function LevelBlock({
     actions,
     tour,
 }: {
+    groupName: string;
     level: number;
     spells: Spell[];
     campaignId: string;
@@ -72,11 +74,16 @@ function LevelBlock({
             title: t('deleteLevel.title'),
             description: t('deleteLevel.description', {
                 level: levelLabel,
+                group: groupName,
                 count: spells.length,
             }),
             confirmLabel: ta('delete'),
             destructive: true,
-            onConfirm: () => deleteLevel.mutateAsync(level),
+            onConfirm: () =>
+                deleteLevel.mutateAsync({
+                    level,
+                    spellIds: spells.map((spell) => spell.id),
+                }),
         });
 
     return (
@@ -189,6 +196,7 @@ export const SpellGroupSection = memo(function SpellGroupSection({
                     {levels.map(([level, spells], index) => (
                         <LevelBlock
                             key={level}
+                            groupName={displayName}
                             level={level}
                             spells={spells}
                             campaignId={campaignId}

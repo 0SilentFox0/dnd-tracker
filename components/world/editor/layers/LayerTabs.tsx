@@ -14,7 +14,7 @@ import { SelectField } from '@/components/ui/select-field';
 import { Slider } from '@/components/ui/slider';
 import { LAYER_ZONE_LABELS } from '@/lib/constants/world';
 import type { useLayerForm } from '@/lib/hooks/world';
-import type { RosterHero } from '@/types/characters';
+import type { RosterHero } from '@/types/character-roster';
 import type {
     LayerVisibility,
     LayerZoneLabels,

@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 
-import { useAbilityText } from '@/lib/hooks/abilities';
+import { useAbilityText } from '@/lib/hooks/systems-kit';
 import { cn } from '@/lib/utils';
 import type { SetProgress } from '@/types/characters';
 

@@ -1,5 +1,5 @@
 import { stampLookOf } from '@/lib/constants/terrain/world-channels';
-import { bindUnit, type Program } from '@/lib/utils/canvas/terrain/gl';
+import { bindUnit, type Program } from '@/lib/utils/canvas/gl';
 import type { TerrainScene } from '@/types/terrain';
 
 // Lifted mountains hang over the sea; kept off until the oblique look is reworked (RELIEF.liftK holds the tuned strength).

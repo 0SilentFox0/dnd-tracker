@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useTerrainViewport } from '../useTerrainViewport';
 
-import { fitViewport } from '@/lib/utils/terrain/viewport';
+import { fitCamera, viewOf } from '@/lib/utils/terrain/viewport';
 
 const scene = { w: 1000, h: 1000 };
 
@@ -41,7 +41,7 @@ describe('useTerrainViewport', () => {
     it('starts at the fit viewport and sizes the backing store by dpr', () => {
         const { hook, onChange } = setup();
 
-        expect(hook.result.current.view).toEqual(fitViewport(scene, backing));
+        expect(hook.result.current.view).toEqual(viewOf(fitCamera(scene, backing)));
         expect(canvas.width).toBe(2000);
         expect(canvas.height).toBe(1000);
         expect(hook.result.current.cssScale).toBeCloseTo(hook.result.current.view.zoom / 2);
@@ -106,6 +106,18 @@ describe('useTerrainViewport', () => {
         expect(hook.result.current.gestures.panEnd({ button: 1, clientX: 150, clientY: 100 })).toBe(true);
     });
 
+    it('a press after a pan whose release was lost belongs to the tool again', () => {
+        const { hook } = setup();
+
+        const { gestures } = hook.result.current;
+
+        act(() => void gestures.panStart({ button: 1, clientX: 100, clientY: 100 }));
+
+        expect(gestures.panStart({ button: 0, clientX: 200, clientY: 100 })).toBe(false);
+        expect(gestures.panMove({ button: 0, clientX: 220, clientY: 100 })).toBe(false);
+        expect(gestures.panEnd({ button: 0, clientX: 220, clientY: 100 })).toBe(false);
+    });
+
     it('does not start a pan while a stroke is active', () => {
         const { hook } = setup(() => true);
 
@@ -117,7 +129,7 @@ describe('useTerrainViewport', () => {
 
         act(() => hook.result.current.zoomBy(2));
 
-        expect(hook.result.current.view.zoom).not.toBe(fitViewport(scene, backing).zoom);
+        expect(hook.result.current.view.zoom).not.toBe(fitCamera(scene, backing).zoom);
 
         act(() => hook.result.current.actual());
 
@@ -125,6 +137,6 @@ describe('useTerrainViewport', () => {
 
         act(() => hook.result.current.fit());
 
-        expect(hook.result.current.view).toEqual(fitViewport(scene, backing));
+        expect(hook.result.current.view).toEqual(viewOf(fitCamera(scene, backing)));
     });
 });

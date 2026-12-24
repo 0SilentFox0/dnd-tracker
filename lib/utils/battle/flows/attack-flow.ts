@@ -1,120 +1,23 @@
-import { joinLines, textRef } from '@/lib/i18n/text-ref';
-import type { StrikeRiderEffect } from '@/lib/utils/abilities/schema';
-import type { PredictedAttack } from '@/lib/utils/battle/attack/bonus';
-import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
-import type { AttackData } from '@/types/api';
-import type { LogLine } from '@/types/text';
+import type {
+    AttackFlowAction,
+    AttackFlowState,
+    Strike,
+} from './attack-flow-types';
+import { isHit, nextHit, prevHit } from './attack-strikes';
 
-export type AttackMode = 'normal' | 'advantage' | 'disadvantage';
+export * from './attack-flow-types';
+export { attackPayload } from './attack-payload';
+export {
+    effectiveD20,
+    forcedModeOf,
+    lockedRollSource,
+    strikeMode,
+} from './attack-strikes';
 
-export type RollOutcome = 'hit' | 'crit' | 'miss' | 'critFail';
-
-export interface ForcedMode {
-    mode: AttackMode;
-    reason: LogLine;
-}
-
-export interface Strike {
-    targetId: string;
-    forced?: ForcedMode;
-    d20?: number;
-    second?: number;
-    outcome?: RollOutcome;
-    damage: number[];
-}
-
-export interface AttackOutcomeSummary {
-    kind: 'miss' | 'hit' | 'crit';
-    targetId: string;
-    damage: number;
-    downed: boolean;
-    splash?: boolean;
-}
-
-export interface AttackFlowState {
-    step:
-        | 'closed'
-        | 'weapon'
-        | 'target'
-        | 'roll'
-        | 'damage'
-        | 'summary'
-        | 'submitting'
-        | 'result';
-    weaponCount: number;
-    attackId?: string;
-    maxTargets: number;
-    diceSlots: number[];
-    targetIds: string[];
-    mode: AttackMode;
-    strikes: Strike[];
-    index: number;
-    error?: LogLine;
-    results: AttackOutcomeSummary[];
-    waitingCrit?: boolean;
-    /** one-click attack driven by the quick card: the wizard dialog stays closed */
-    quick?: boolean;
-    picked?: boolean;
-    offHand?: boolean;
-    inspiration?: boolean;
-    /** server-judged systems decide hit/miss on the server, so there is no damage step */
-    judge?: 'server';
-    cunningStrike?: StrikeRiderEffect[];
-    /** the system's own input of the attack, sent as is */
-    system?: SystemSlot;
-}
-
-export type AttackFlowAction =
-    | {
-          type: 'OPEN';
-          weaponCount: number;
-          attackId: string;
-          maxTargets: number;
-          diceSlots: number[];
-          targetIds?: string[];
-          picked?: boolean;
-          offHand?: boolean;
-      }
-    | {
-          type: 'SELECT_WEAPON';
-          attackId: string;
-          maxTargets: number;
-          diceSlots: number[];
-      }
-    | { type: 'CHANGE_WEAPON' }
-    | { type: 'TOGGLE_TARGET'; id: string }
-    | { type: 'SET_TARGETS'; ids: string[] }
-    | {
-          type: 'CONFIRM_TARGETS';
-          forced?: Record<string, ForcedMode | undefined>;
-      }
-    | { type: 'SET_MODE'; mode: AttackMode }
-    | { type: 'SET_INSPIRATION'; value: boolean; forced?: ForcedMode }
-    | { type: 'SET_SYSTEM_INPUT'; value: SystemSlot | null }
-    | { type: 'SET_CUNNING_STRIKE'; effects: StrikeRiderEffect[] }
-    | {
-          type: 'ROLL';
-          d20?: number;
-          second?: number;
-          outcome: RollOutcome;
-          judge?: 'server';
-          damage?: number[];
-      }
-    | {
-          type: 'QUICK_ROLL';
-          d20?: number;
-          second?: number;
-          outcome: RollOutcome;
-          damage: number[];
-          judge?: 'server';
-      }
-    | { type: 'DAMAGE'; values: number[] }
-    | { type: 'BACK' }
-    | { type: 'SUBMIT' }
-    | { type: 'WAIT_CRIT' }
-    | { type: 'SUCCESS'; results: AttackOutcomeSummary[] }
-    | { type: 'FAIL'; error: LogLine }
-    | { type: 'CLOSE' };
+type ActionOf<T extends AttackFlowAction['type']> = Extract<
+    AttackFlowAction,
+    { type: T }
+>;
 
 export const initialAttackFlow: AttackFlowState = {
     step: 'closed',
@@ -126,17 +29,6 @@ export const initialAttackFlow: AttackFlowState = {
     strikes: [],
     index: 0,
     results: [],
-};
-
-const isHit = (s: Strike) => s.outcome === 'hit' || s.outcome === 'crit';
-
-const nextHit = (strikes: Strike[], from: number) =>
-    strikes.findIndex((s, i) => i >= from && isHit(s));
-
-const prevHit = (strikes: Strike[], before: number) => {
-    for (let i = before - 1; i >= 0; i -= 1) if (isHit(strikes[i])) return i;
-
-    return -1;
 };
 
 const withSingleSystemInput = (s: AttackFlowState): AttackFlowState => {
@@ -153,17 +45,7 @@ export function attackFlow(
 ): AttackFlowState {
     switch (a.type) {
         case 'OPEN':
-            return {
-                ...initialAttackFlow,
-                step: a.weaponCount > 1 ? 'weapon' : 'target',
-                weaponCount: a.weaponCount,
-                attackId: a.attackId,
-                maxTargets: a.maxTargets,
-                diceSlots: a.diceSlots,
-                targetIds: (a.targetIds ?? []).slice(0, a.maxTargets),
-                ...(a.picked && { picked: true }),
-                ...(a.offHand && { offHand: true }),
-            };
+            return openFlow(a);
         case 'SELECT_WEAPON':
             return {
                 ...s,
@@ -184,22 +66,8 @@ export function attackFlow(
                       picked: false,
                   }
                 : s;
-        case 'TOGGLE_TARGET': {
-            if (s.maxTargets <= 1) return { ...s, targetIds: [a.id] };
-
-            if (s.targetIds.includes(a.id))
-                return withSingleSystemInput({
-                    ...s,
-                    targetIds: s.targetIds.filter((id) => id !== a.id),
-                });
-
-            return s.targetIds.length >= s.maxTargets
-                ? s
-                : withSingleSystemInput({
-                      ...s,
-                      targetIds: [...s.targetIds, a.id],
-                  });
-        }
+        case 'TOGGLE_TARGET':
+            return toggleTarget(s, a.id);
         case 'SET_TARGETS':
             return withSingleSystemInput({
                 ...s,
@@ -211,146 +79,26 @@ export function attackFlow(
             return a.value ? { ...rest, system: a.value } : rest;
         }
         case 'CONFIRM_TARGETS':
-            return s.targetIds.length === 0
-                ? s
-                : {
-                      ...s,
-                      step: 'roll',
-                      index: 0,
-                      error: undefined,
-                      inspiration: undefined,
-                      strikes: s.targetIds.map((targetId) => ({
-                          targetId,
-                          damage: [],
-                          ...(a.forced?.[targetId] && {
-                              forced: a.forced[targetId],
-                          }),
-                      })),
-                  };
+            return confirmTargets(s, a);
         case 'SET_MODE':
             return s.step === 'roll' && s.strikes[s.index]?.forced
                 ? s
                 : { ...s, mode: a.mode };
-        case 'SET_INSPIRATION': {
-            if (
-                s.step !== 'roll' ||
-                s.index !== 0 ||
-                s.strikes[0]?.d20 !== undefined
-            )
-                return s;
-
-            const strikes = s.strikes.map((st, i) => {
-                if (i !== 0) return st;
-
-                const { forced: _old, ...rest } = st;
-
-                return a.forced ? { ...rest, forced: a.forced } : rest;
-            });
-
-            return { ...s, strikes, inspiration: a.value || undefined };
-        }
+        case 'SET_INSPIRATION':
+            return setInspiration(s, a);
         case 'SET_CUNNING_STRIKE':
             return {
                 ...s,
                 cunningStrike: a.effects.length > 0 ? a.effects : undefined,
             };
-        case 'ROLL': {
-            const strikes = s.strikes.map((st, i) =>
-                i === s.index
-                    ? {
-                          ...st,
-                          d20: a.d20,
-                          second: a.second,
-                          outcome: a.outcome,
-                          damage: a.damage ?? [],
-                      }
-                    : st
-            );
-
-            if (s.index + 1 < strikes.length)
-                return {
-                    ...s,
-                    strikes,
-                    index: s.index + 1,
-                    ...(a.judge && { judge: a.judge }),
-                };
-
-            if (a.judge)
-                return {
-                    ...s,
-                    strikes,
-                    step: 'submitting',
-                    judge: a.judge,
-                    error: undefined,
-                };
-
-            const first = nextHit(strikes, 0);
-
-            return first === -1
-                ? { ...s, strikes, step: 'submitting', error: undefined }
-                : { ...s, strikes, step: 'damage', index: first };
-        }
-        case 'QUICK_ROLL': {
-            if (s.step !== 'roll' || s.strikes.length !== 1) return s;
-
-            const [st] = s.strikes;
-
-            const strike: Strike = {
-                ...st,
-                d20: a.d20,
-                second: a.second,
-                outcome: a.outcome,
-                damage: isHit({ ...st, outcome: a.outcome }) ? a.damage : [],
-            };
-
-            return {
-                ...s,
-                strikes: [strike],
-                index: 0,
-                step: 'submitting',
-                quick: true,
-                error: undefined,
-                ...(a.judge && { judge: a.judge }),
-            };
-        }
-        case 'DAMAGE': {
-            const strikes = s.strikes.map((st, i) =>
-                i === s.index ? { ...st, damage: a.values } : st
-            );
-
-            const next = nextHit(strikes, s.index + 1);
-
-            return next === -1
-                ? { ...s, strikes, step: 'summary' }
-                : { ...s, strikes, index: next };
-        }
-        case 'BACK': {
-            if (s.step === 'summary')
-                return {
-                    ...s,
-                    step: 'damage',
-                    index: prevHit(s.strikes, s.strikes.length),
-                    error: undefined,
-                };
-
-            if (s.step === 'damage') {
-                const prev = prevHit(s.strikes, s.index);
-
-                return prev === -1
-                    ? { ...s, step: 'roll', index: s.strikes.length - 1 }
-                    : { ...s, index: prev };
-            }
-
-            if (s.step === 'roll')
-                return s.index > 0
-                    ? { ...s, index: s.index - 1 }
-                    : { ...s, step: 'target', picked: false };
-
-            if (s.step === 'target' && s.weaponCount > 1)
-                return { ...s, step: 'weapon' };
-
-            return s;
-        }
+        case 'ROLL':
+            return rollStrike(s, a);
+        case 'QUICK_ROLL':
+            return quickRoll(s, a);
+        case 'DAMAGE':
+            return setDamage(s, a.values);
+        case 'BACK':
+            return stepBack(s);
         case 'SUBMIT':
             return s.step === 'summary'
                 ? { ...s, step: 'submitting', error: undefined }
@@ -366,135 +114,193 @@ export function attackFlow(
                 error: undefined,
                 waitingCrit: false,
             };
-        case 'FAIL': {
-            const toSummary =
-                !s.quick && s.strikes.some(isHit) && s.judge !== 'server';
-
-            return {
-                ...s,
-                waitingCrit: false,
-                step: toSummary ? 'summary' : 'roll',
-                index: toSummary ? s.index : s.strikes.length - 1,
-                error: a.error,
-            };
-        }
+        case 'FAIL':
+            return failSubmit(s, a);
         case 'CLOSE':
             return initialAttackFlow;
     }
 }
 
-export function forcedModeOf(
-    p: Pick<PredictedAttack, 'mode' | 'forced' | 'reasons'>
-): ForcedMode | undefined {
-    if (!p.forced) return undefined;
+const openFlow = (a: ActionOf<'OPEN'>): AttackFlowState => ({
+    ...initialAttackFlow,
+    step: a.weaponCount > 1 ? 'weapon' : 'target',
+    weaponCount: a.weaponCount,
+    attackId: a.attackId,
+    maxTargets: a.maxTargets,
+    diceSlots: a.diceSlots,
+    targetIds: (a.targetIds ?? []).slice(0, a.maxTargets),
+    ...(a.picked && { picked: true }),
+    ...(a.offHand && { offHand: true }),
+});
 
-    const { advantage, disadvantage } = p.reasons;
+function toggleTarget(s: AttackFlowState, id: string): AttackFlowState {
+    if (s.maxTargets <= 1) return { ...s, targetIds: [id] };
 
-    if (p.mode === 'advantage')
-        return {
-            mode: p.mode,
-            reason: textRef('battleWizards.flow.forced.advantage', {
-                reasons: joinLines(advantage, ', '),
-            }),
-        };
+    if (s.targetIds.includes(id))
+        return withSingleSystemInput({
+            ...s,
+            targetIds: s.targetIds.filter((x) => x !== id),
+        });
 
-    if (p.mode === 'disadvantage')
-        return {
-            mode: p.mode,
-            reason: textRef('battleWizards.flow.forced.disadvantage', {
-                reasons: joinLines(disadvantage, ', '),
-            }),
-        };
+    return s.targetIds.length >= s.maxTargets
+        ? s
+        : withSingleSystemInput({ ...s, targetIds: [...s.targetIds, id] });
+}
+
+function confirmTargets(
+    s: AttackFlowState,
+    { forced }: ActionOf<'CONFIRM_TARGETS'>
+): AttackFlowState {
+    if (s.targetIds.length === 0) return s;
 
     return {
-        mode: 'normal',
-        reason: textRef('battleWizards.flow.forced.cancelled', {
-            advantage: joinLines(advantage, ', '),
-            disadvantage: joinLines(disadvantage, ', '),
-        }),
+        ...s,
+        step: 'roll',
+        index: 0,
+        error: undefined,
+        inspiration: undefined,
+        strikes: s.targetIds.map((targetId) => ({
+            targetId,
+            damage: [],
+            ...(forced?.[targetId] && { forced: forced[targetId] }),
+        })),
     };
 }
 
-/** server-judged: the roll source is fixed by the first strike; undefined while it is still free to choose */
-export function lockedRollSource(
-    s: Pick<AttackFlowState, 'strikes' | 'index'>
-): 'server' | 'manual' | undefined {
-    if (s.index === 0 || s.strikes.length === 0) return undefined;
-
-    return s.strikes[0].d20 === undefined ? 'server' : 'manual';
-}
-
-export function strikeMode(
-    s: Pick<AttackFlowState, 'mode'>,
-    strike: Strike | undefined
-): AttackMode {
-    return strike?.forced?.mode ?? s.mode;
-}
-
-export function effectiveD20(strike: Strike, mode: AttackMode): number {
-    const d = strike.d20 ?? 0;
-
-    if (strike.second === undefined || mode === 'normal') return d;
-
-    return mode === 'advantage'
-        ? Math.max(d, strike.second)
-        : Math.min(d, strike.second);
-}
-
-export function attackPayload(
+function setInspiration(
     s: AttackFlowState,
-    attackerId: string
-): AttackData & { endTurn: boolean } {
-    const serverRoll = s.strikes.some((st) => st.d20 === undefined);
+    a: ActionOf<'SET_INSPIRATION'>
+): AttackFlowState {
+    if (s.step !== 'roll' || s.index !== 0 || s.strikes[0]?.d20 !== undefined)
+        return s;
 
-    const manual = s.mode !== 'normal' && s.strikes.some((st) => !st.forced);
+    const strikes = s.strikes.map((st, i) => {
+        if (i !== 0) return st;
 
-    const base = {
-        attackerId,
-        attackId: s.attackId,
-        ...(s.offHand && { secondary: true }),
-        ...(s.inspiration && { rerollToken: true }),
-        ...(s.cunningStrike && { riders: s.cunningStrike }),
-        ...(manual && { rollMode: s.mode }),
-        endTurn: false,
+        const { forced: _old, ...rest } = st;
+
+        return a.forced ? { ...rest, forced: a.forced } : rest;
+    });
+
+    return { ...s, strikes, inspiration: a.value || undefined };
+}
+
+function rollStrike(s: AttackFlowState, a: ActionOf<'ROLL'>): AttackFlowState {
+    const strikes = s.strikes.map((st, i) =>
+        i === s.index
+            ? {
+                  ...st,
+                  d20: a.d20,
+                  second: a.second,
+                  outcome: a.outcome,
+                  damage: a.damage ?? [],
+              }
+            : st
+    );
+
+    if (s.index + 1 < strikes.length)
+        return {
+            ...s,
+            strikes,
+            index: s.index + 1,
+            ...(a.judge && { judge: a.judge }),
+        };
+
+    if (a.judge)
+        return {
+            ...s,
+            strikes,
+            step: 'submitting',
+            judge: a.judge,
+            error: undefined,
+        };
+
+    const first = nextHit(strikes, 0);
+
+    return first === -1
+        ? { ...s, strikes, step: 'submitting', error: undefined }
+        : { ...s, strikes, step: 'damage', index: first };
+}
+
+function quickRoll(
+    s: AttackFlowState,
+    a: ActionOf<'QUICK_ROLL'>
+): AttackFlowState {
+    if (s.step !== 'roll' || s.strikes.length !== 1) return s;
+
+    const [st] = s.strikes;
+
+    const strike: Strike = {
+        ...st,
+        d20: a.d20,
+        second: a.second,
+        outcome: a.outcome,
+        damage: isHit({ ...st, outcome: a.outcome }) ? a.damage : [],
     };
 
-    if (s.strikes.length === 1) {
-        const [st] = s.strikes;
+    return {
+        ...s,
+        strikes: [strike],
+        index: 0,
+        step: 'submitting',
+        quick: true,
+        error: undefined,
+        ...(a.judge && { judge: a.judge }),
+    };
+}
 
-        const mode = strikeMode(s, st);
+function setDamage(s: AttackFlowState, values: number[]): AttackFlowState {
+    const strikes = s.strikes.map((st, i) =>
+        i === s.index ? { ...st, damage: values } : st
+    );
 
+    const next = nextHit(strikes, s.index + 1);
+
+    return next === -1
+        ? { ...s, strikes, step: 'summary' }
+        : { ...s, strikes, index: next };
+}
+
+function stepBack(s: AttackFlowState): AttackFlowState {
+    if (s.step === 'summary')
         return {
-            ...base,
-            targetIds: [st.targetId],
-            ...(serverRoll ? { serverRoll } : { attackRoll: st.d20 }),
-            ...(st.second !== undefined &&
-                s.judge !== 'server' &&
-                mode === 'advantage' && { advantageRoll: st.second }),
-            ...(st.second !== undefined &&
-                s.judge !== 'server' &&
-                mode === 'disadvantage' && { disadvantageRoll: st.second }),
-            ...(s.system && { system: s.system }),
-            ...(s.system &&
-                s.judge === 'server' &&
-                st.second !== undefined &&
-                !serverRoll && { secondRoll: st.second }),
-            damageRolls: isHit(st) ? st.damage : [],
-        } as AttackData & { endTurn: boolean };
+            ...s,
+            step: 'damage',
+            index: prevHit(s.strikes, s.strikes.length),
+            error: undefined,
+        };
+
+    if (s.step === 'damage') {
+        const prev = prevHit(s.strikes, s.index);
+
+        return prev === -1
+            ? { ...s, step: 'roll', index: s.strikes.length - 1 }
+            : { ...s, index: prev };
     }
 
-    const hits = s.strikes.filter(isHit);
+    if (s.step === 'roll')
+        return s.index > 0
+            ? { ...s, index: s.index - 1 }
+            : { ...s, step: 'target', picked: false };
+
+    if (s.step === 'target' && s.weaponCount > 1)
+        return { ...s, step: 'weapon' };
+
+    return s;
+}
+
+function failSubmit(
+    s: AttackFlowState,
+    { error }: ActionOf<'FAIL'>
+): AttackFlowState {
+    const toSummary =
+        !s.quick && s.strikes.some(isHit) && s.judge !== 'server';
 
     return {
-        ...base,
-        targetIds: s.strikes.map((st) => st.targetId),
-        ...(serverRoll
-            ? { serverRoll }
-            : { attackRolls: s.strikes.map((st) => st.d20 ?? 0) }),
-        ...(s.judge !== 'server' &&
-            s.strikes.some((st) => st.second !== undefined) && {
-                secondRolls: s.strikes.map((st) => st.second ?? null),
-            }),
-        damageRolls: hits.flatMap((st) => st.damage),
-    } as AttackData & { endTurn: boolean };
+        ...s,
+        waitingCrit: false,
+        step: toSummary ? 'summary' : 'roll',
+        index: toSummary ? s.index : s.strikes.length - 1,
+        error,
+    };
 }

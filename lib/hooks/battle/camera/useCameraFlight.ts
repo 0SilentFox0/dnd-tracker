@@ -9,14 +9,8 @@ import {
 } from 'react';
 
 import { useReducedMotion } from '@/lib/hooks/common';
-import {
-    type Camera,
-    clampCamera,
-    easeCamera,
-    type Frame,
-} from '@/lib/utils/battle/camera';
-
-export const IDENTITY: Camera = { zoom: 1, x: 0, y: 0 };
+import { clampCamera, easeCamera, type Frame } from '@/lib/utils/battle/camera';
+import { type Camera, IDENTITY } from '@/lib/utils/common/camera';
 
 export function useCameraFlight(frameRef: RefObject<Frame | null>) {
     const [cameraState, setCameraState] = useState(IDENTITY);

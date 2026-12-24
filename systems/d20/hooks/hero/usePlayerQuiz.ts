@@ -1,78 +1,34 @@
 'use client';
 
-import { type FormEvent, useMemo, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useMemo } from 'react';
 
-import { scoresOf } from './draft-form-helpers';
 import { useChoiceRefs } from './useChoiceRefs';
 import {
     type PlayerDraftFormOptions,
     usePlayerDraftForm,
 } from './usePlayerDraftForm';
+import { usePlayerQuizBoards } from './usePlayerQuizBoards';
+import { usePlayerQuizSubmit } from './usePlayerQuizSubmit';
 import { useQuizBackground } from './useQuizBackground';
-import { useQuizBoard } from './useQuizBoard';
-import { useSkillLedger } from './useSkillLedger';
 
-import type { AbilityKey } from '@/lib/constants/abilities';
 import {
     useArchetypeOptions,
     useCharacterQuiz,
     useFirstOption,
-} from '@/lib/hooks/characters';
-import { useEscape } from '@/lib/hooks/common';
-import { useRaces } from '@/lib/hooks/races';
-import { useRuleSystem } from '@/lib/hooks/systems';
-import { heroFeatures } from '@/lib/utils/characters/quiz/features';
-import { heroPortrait } from '@/lib/utils/characters/quiz/preview';
-import { skillCards } from '@/lib/utils/characters/skills/cards';
-import type { SkillLedgerView } from '@/lib/utils/characters/skills/ledger';
-import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
-import {
-    type ClassSkillChoice,
-    classSkillChoice,
-} from '@/systems/d20/rules/choices/class-skills';
-import { classSaveKeys } from '@/systems/d20/rules/classes/saves';
-import { boardDone, issueStep } from '@/systems/d20/rules/quiz/board';
-import { buildDraftPreview } from '@/systems/d20/rules/quiz/draft-preview';
+    useRaces,
+    useRuleSystem,
+} from '@/lib/hooks/systems-kit';
+import { boardDone } from '@/systems/d20/rules/quiz/board';
+import { buildPlayerPreview } from '@/systems/d20/rules/quiz/player-preview';
 import {
     buildPlayerQuiz,
     type PlayerQuizValues,
 } from '@/systems/d20/rules/quiz/player-quiz';
-import type { GameClassData } from '@/types/classes';
-import type { HeroFeature } from '@/types/quiz';
-
-const BOARD_QUESTIONS = new Set(['combat', 'choices']);
-
-const skillsBoard = ({
-    view,
-    scores,
-    cls,
-    pick,
-}: {
-    view: SkillLedgerView;
-    scores: Record<AbilityKey, number>;
-    cls: GameClassData | undefined;
-    pick: ClassSkillChoice & { toggle: (skill: SkillKey) => void };
-}) => ({
-    cards: skillCards({
-        view,
-        scores,
-        saves: { fromClass: classSaveKeys([{ class: cls ?? null }]) },
-    }),
-    budget: view.budget.map((row) =>
-        row.source === 'class'
-            ? { ...row, picked: pick.picked.length, allowed: pick.target }
-            : row
-    ),
-    pick,
-});
 
 export function usePlayerQuiz(o: PlayerDraftFormOptions) {
-    const t = useTranslations('characters.draft');
-
     const draft = usePlayerDraftForm(o);
 
-    const { form, choices, submit, scoreStatus, reveal } = draft;
+    const { form, choices, scoreStatus, reveal } = draft;
 
     const { values } = form;
 
@@ -103,54 +59,20 @@ export function usePlayerQuiz(o: PlayerDraftFormOptions) {
 
     const cls = form.classes?.list.find((c) => c.id === values.classId);
 
-    const { classSkills } = values;
-
-    const classPick = useMemo(
-        () => classSkillChoice(choices.data, refs, classSkills),
-        [choices.data, refs, classSkills]
-    );
-
-    const pickedSkills = useMemo(
-        () => Object.fromEntries(classPick.picked.map((skill) => [skill, 1])),
-        [classPick]
-    );
-
-    const hero = useMemo(
-        () => ({
-            level: 1,
-            scores: scoresOf(values),
-            skills: pickedSkills,
-            classMode: choices.enabled && !!values.classId,
-        }),
-        [values, pickedSkills, choices.enabled]
-    );
-
-    const board = useQuizBoard({
-        refs,
-        state: choices,
-        hero,
-        issues: submit.choiceIssues,
-    });
-
-    const { view: skillView } = useSkillLedger({
+    const { board, classPick, skills } = usePlayerQuizBoards({
         campaignId: o.campaignId,
         refs,
-        state: choices.data,
-        classMode: choices.enabled,
-        level: 1,
-        scores: board.finalScores,
-        manual: pickedSkills,
+        draft,
+        cls,
     });
+
+    const { hero } = board;
 
     const classBased = !!form.classes;
 
     const background = useQuizBackground(refs, choices);
 
     const hasBackgrounds = classBased && background.options.length > 0;
-
-    const hasArchetype = !!system?.identity.archetypes;
-
-    const scoresValid = scoreStatus.valid;
 
     const unclassed = classBased && !values.classId;
 
@@ -169,9 +91,9 @@ export function usePlayerQuiz(o: PlayerDraftFormOptions) {
         draft: values,
         status: {
             classBased,
-            hasArchetype,
+            hasArchetype: !!system?.identity.archetypes,
             hasBackgrounds,
-            scoresValid,
+            scoresValid: scoreStatus.valid,
             combatReady,
             skillsReady:
                 boardReady && classPick.picked.length === classPick.target,
@@ -197,130 +119,38 @@ export function usePlayerQuiz(o: PlayerDraftFormOptions) {
         storageKey: `character-quiz:player:${o.campaignId}`,
     });
 
-    const [revealed, setRevealed] = useState(false);
-
-    const [seen, setSeen] = useState({
-        error: submit.error,
-        issues: submit.choiceIssues,
+    const { revealed, blockedReason, footer, onSubmit } = usePlayerQuizSubmit({
+        draft,
+        quiz,
+        refs,
+        combat: board.combat,
+        noRaces: lineage && racesLoaded && races.length === 0,
     });
-
-    if (seen.error !== submit.error || seen.issues !== submit.choiceIssues) {
-        setSeen({ error: submit.error, issues: submit.choiceIssues });
-
-        if (submit.error) {
-            setRevealed(true);
-
-            if (submit.choiceIssues.length === 0) quiz.goToFirstMissing();
-            else quiz.goTo(issueStep(board.combat, submit.choiceIssues));
-        }
-    }
-
-    useEscape(reveal.rolling, reveal.skip, {
-        target: 'window',
-        observe: true,
-    });
-
-    const noRaces = lineage && racesLoaded && races.length === 0;
-
-    const notice = reveal.rolling ? t('waitAnimation') : null;
-
-    const blocker = noRaces ? t('noRaces') : null;
-
-    const blockedReason = notice ?? blocker;
-
-    const boardListed =
-        submit.choiceIssues.length > 0 &&
-        quiz.missing.some((m) => BOARD_QUESTIONS.has(m.questionId));
-
-    const onSubmit = (e: FormEvent<HTMLFormElement>) => {
-        e.preventDefault();
-
-        if (blockedReason) return;
-
-        const blocking = quiz.missing.find(
-            ({ questionId }) =>
-                !BOARD_QUESTIONS.has(questionId) &&
-                (questionId !== 'skills' || refs.ready)
-        );
-
-        if (blocking) {
-            setRevealed(true);
-            quiz.goTo(blocking.stepId);
-
-            return;
-        }
-
-        submit.run(refs.ready ? refs : undefined, quiz.canCreate);
-    };
-
-    const toggleSkill = (skill: SkillKey) => {
-        const { picked, target } = classPick;
-
-        if (picked.includes(skill))
-            choices.setSkills(picked.filter((s) => s !== skill));
-        else if (picked.length < target) choices.setSkills([...picked, skill]);
-    };
-
-    const display = reveal.rolling ? reveal.display : undefined;
-
-    // a new draft carries a default class text that is not a pick in class mode
-    const card = buildDraftPreview(
-        {
-            ...values,
-            ...board.finalScores,
-            ...(unclassed && { class: '' }),
-        },
-        display
-    );
-
-    const avatar = display?.avatar;
-
-    const race = races.find((r) => r.name === card.race);
-
-    const facts: { kind: HeroFeature['source']; text: string }[] = [
-        ...(lineage ? [{ kind: 'race' as const, text: card.race }] : []),
-        { kind: 'class', text: card.className },
-        ...(hasBackgrounds
-            ? [{ kind: 'background' as const, text: background.name ?? '' }]
-            : []),
-    ];
 
     return {
         draft,
         quiz,
         board,
-        skills:
-            hero.classMode && refs.ready && skillView
-                ? skillsBoard({
-                      view: skillView,
-                      scores: board.finalScores,
-                      cls,
-                      pick: { ...classPick, toggle: toggleSkill },
-                  })
-                : null,
+        skills,
         options: { races, archetypes },
         background,
         revealed,
         blockedReason,
-        footer: {
-            error: (boardListed ? null : submit.error) ?? blocker,
-            notice,
-        },
-        preview: {
-            card,
-            portraitRolling:
-                avatar !== undefined && !reveal.settled.has('avatar'),
-            portrait: heroPortrait(
-                avatar !== undefined ? String(avatar) : values.avatar,
-                race?.icon
-            ),
-            facts,
-            features: heroFeatures({
-                race,
-                cls,
-                feat: background.feat,
-            }),
-        },
+        footer,
+        preview: buildPlayerPreview({
+            // a new draft carries a default class text that is not a pick in class mode
+            draft: {
+                ...values,
+                ...board.finalScores,
+                ...(unclassed && { class: '' }),
+            },
+            display: reveal.rolling ? reveal.display : undefined,
+            portraitSettled: reveal.settled.has('avatar'),
+            races,
+            cls,
+            background,
+            shows: { lineage, background: hasBackgrounds },
+        }),
         onSubmit,
     };
 }

@@ -8,7 +8,7 @@ import { MainSkillFormFields } from './MainSkillFormFields';
 
 import { FormDialog } from '@/components/common/dialogs/FormDialog';
 import { useNotify } from '@/lib/hooks/common';
-import { useSpellGroups } from '@/lib/hooks/spells';
+import { useSpellGroups } from '@/lib/hooks/systems-kit';
 import { useCreateMainSkill } from '@/systems/skilltrees/hooks';
 import type { MainSkillFormData } from '@/systems/skilltrees/types';
 

@@ -7,6 +7,8 @@ export interface GroundSampler {
     snow(x: number, y: number): number;
     desert(x: number, y: number): number;
     reset(): void;
+    /** Another number means other answers. */
+    readonly version: number;
 }
 
 export function createGroundSampler(
@@ -14,6 +16,8 @@ export function createGroundSampler(
     getMasks: () => MaskSet | null
 ): GroundSampler {
     let sample: ReturnType<typeof createBiomeSampler> | null = null;
+
+    let resets = 0;
 
     const at = (x: number, y: number) => {
         const scene = getScene();
@@ -53,6 +57,10 @@ export function createGroundSampler(
         },
         reset: () => {
             sample = null;
+            resets++;
+        },
+        get version() {
+            return getMasks() ? resets : -1;
         },
     };
 }

@@ -1,9 +1,9 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CharacterStatus } from '@/lib/constants/characters';
-import { characteristicsJson } from '@/lib/server/characters/core/characteristics-json';
 import {
     assertNotInActiveBattle,
     type CharacterGate,
+    characteristicsJson,
     ContentError,
     lockCharacters,
     prisma,
@@ -23,17 +23,23 @@ export function assertActiveCharacter({ character }: CharacterGate): void {
         throw new ContentError(API_ERRORS.REST_CHARACTERS_INVALID, 400);
 }
 
+export async function lockCharacterRow(
+    tx: Tx,
+    characterId: string
+): Promise<LockedCharacter> {
+    const locked = (await lockCharacters(tx, [characterId])).get(characterId);
+
+    if (!locked) throw new ContentError(API_ERRORS.CHARACTER_NOT_FOUND, 404);
+
+    return locked;
+}
+
 export function withLockedCharacter<T>(
     { access, character }: CharacterGate,
     run: (tx: Tx, locked: LockedCharacter) => Promise<T>
 ) {
     return prisma.$transaction(async (tx) => {
-        const locked = (await lockCharacters(tx, [character.id])).get(
-            character.id
-        );
-
-        if (!locked)
-            throw new ContentError(API_ERRORS.CHARACTER_NOT_FOUND, 404);
+        const locked = await lockCharacterRow(tx, character.id);
 
         await assertNotInActiveBattle(
             access.campaign.id,

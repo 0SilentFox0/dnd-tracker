@@ -142,3 +142,14 @@ export function emptyBundle(): Bundle {
         roads: [],
     };
 }
+
+/** How far apart copies of a bundle stand side by side. */
+export function bundleSpan(add: Bundle): number {
+    const boxes = [...fpOfItems(add).map((f) => f.bb), ...(add.houses.length ? [] : add.trees.map((t) => [t.x - t.r, t.y - t.r, t.x + t.r, t.y + t.r]))];
+
+    if (!boxes.length) return 0;
+
+    const [x0, y0, x1, y1] = [0, 1, 2, 3].map((i) => (i < 2 ? Math.min : Math.max)(...boxes.map((b) => b[i])));
+
+    return Math.max(x1 - x0, y1 - y0);
+}

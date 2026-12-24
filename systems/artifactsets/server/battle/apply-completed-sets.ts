@@ -6,8 +6,10 @@ import {
 
 import type { CharacterRefLoader } from '@/lib/server/systems/types';
 import type { ArtifactSetRowLike } from '@/lib/utils/abilities/build/collect';
-import { abilitySummary } from '@/lib/utils/abilities/summary';
-import { type CampaignSpellContext } from '@/lib/utils/battle/kit';
+import {
+    abilitySummary,
+    type CampaignSpellContext,
+} from '@/lib/utils/battle/kit';
 import { refArtifactIds } from '@/lib/utils/items/ref';
 import type { EquippedArtifact } from '@/types/battle';
 import type { SetProgress } from '@/types/characters';

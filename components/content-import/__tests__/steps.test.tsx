@@ -3,6 +3,7 @@ import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ColumnsStep } from '../steps/ColumnsStep';
+import { FileStep } from '../steps/FileStep';
 import { PreviewStep } from '../steps/PreviewStep';
 import { ResultStep } from '../steps/ResultStep';
 
@@ -86,6 +87,32 @@ function wizard(over: Partial<ContentImportState> = {}): ContentImportState {
         ...over,
     } as unknown as ContentImportState;
 }
+
+describe('FileStep', () => {
+    it('forgets the picked file, so the same corrected file can be picked again', async () => {
+        const w = wizard({ step: 'file' });
+
+        await render(<FileStep wizard={w} />, 'en');
+
+        const input = document.querySelector<HTMLInputElement>(
+            'input[type="file"]'
+        )!;
+
+        const file = new File(['a'], 'units.csv');
+
+        const cleared = vi.fn();
+
+        Object.defineProperty(input, 'value', {
+            configurable: true,
+            get: () => 'C:\\fakepath\\units.csv',
+            set: cleared,
+        });
+        fireEvent.change(input, { target: { files: [file] } });
+
+        expect(w.actions.selectFile).toHaveBeenCalledWith(file);
+        expect(cleared).toHaveBeenCalledWith('');
+    });
+});
 
 describe('ColumnsStep', () => {
     it("підсвічує незіставлені обов'язкові поля, показує приклад значення", async () => {

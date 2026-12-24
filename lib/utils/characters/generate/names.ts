@@ -1,8 +1,8 @@
 import { GENERIC_EN, NAME_TABLES_EN } from './names.en';
 import { GENERIC_UK, NAME_TABLES_UK } from './names.uk';
-import { pick } from './rng';
 
 import type { Locale } from '@/lib/i18n/config';
+import { pick } from '@/lib/utils/common/rng';
 
 const TABLES = {
     uk: { tables: NAME_TABLES_UK, generic: GENERIC_UK },

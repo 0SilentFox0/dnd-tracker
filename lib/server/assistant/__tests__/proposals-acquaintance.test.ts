@@ -30,6 +30,9 @@ const tx = vi.hoisted(() => ({
 vi.mock('@/lib/db', () => ({
     prisma: { $transaction: (fn: (t: typeof tx) => unknown) => fn(tx) },
 }));
+vi.mock('@/lib/server/scenario/action-service/write', () => ({
+    settleContentWrite: vi.fn(),
+}));
 vi.mock('@/lib/server/scenario/versions', () => ({
     snapshotIfDue: vi.fn(),
     pruneVersions: vi.fn(),

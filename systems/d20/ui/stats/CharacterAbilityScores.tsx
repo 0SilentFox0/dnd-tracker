@@ -4,8 +4,8 @@ import { PrimaryAbilityPicker } from './PrimaryAbilityPicker';
 
 import { AbilityMethodPicker } from '@/components/characters/abilities/AbilityMethodPicker';
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
-import { useAbilityMethod } from '@/lib/hooks/characters';
-import type { CharacterFormBindings } from '@/lib/utils/characters/form/bindings';
+import { useAbilityMethod } from '@/lib/hooks/systems-kit';
+import type { CharacterFormBindings } from '@/lib/utils/battle/kit';
 import {
     type AbilityScores,
     recommendedPriority,

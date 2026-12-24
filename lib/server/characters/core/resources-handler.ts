@@ -80,6 +80,7 @@ export async function editResourcesFor(
 
     const built =
         body.hp !== undefined ||
+        body.hpChange !== undefined ||
         body.charges !== undefined ||
         body.slotsSpent !== undefined
             ? (await buildCharacterParticipant(character, { maxLevel, rules }))
@@ -88,7 +89,7 @@ export async function editResourcesFor(
 
     const tempHp = ruleSystemOf(rules).resources?.tempHp !== false;
 
-    const maxHp = body.hp === undefined ? undefined : built?.combatStats.maxHp;
+    const maxHp = built?.combatStats.maxHp;
 
     const after = await prisma.$transaction(async (tx) => {
         const before =

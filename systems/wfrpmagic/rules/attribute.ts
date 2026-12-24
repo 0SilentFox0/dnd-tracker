@@ -1,33 +1,22 @@
 import {
-    type AttributeEntry,
     attributesOf,
-    castFormulaContext,
-    dynamicTextRef,
-    freezeCastValues,
-    replaceParticipant,
-    roundsValue,
     type Ruleset,
     type SpellMagic,
 } from '@/lib/utils/battle/kit';
-import { clamp } from '@/lib/utils/common/clamp';
-import type { Rng } from '@/lib/utils/common/rng';
 import type { SystemConditionResult } from '@/lib/utils/rules/systems/types';
 import {
-    applyDisarmMarker,
-    applyWfrpConditionTo,
-    conditionLevel,
     DISARM_CONDITION,
-    editionOf,
     isWfrpConditionKey,
     WfrpArmourWearSchema,
     WfrpCleanseSchema,
-    type WfrpConditionKey,
-    type WfrpConditionRule,
-    wfrpResistTest,
-    withConditionRule,
 } from '@/systems/wfrp/rules/public';
 import { applyWfrpArmourWear } from '@/systems/wfrpmagic/rules/armour-wear';
-import { entryReaches } from '@/systems/wfrpmagic/rules/attribute-tags';
+import {
+    applyAttributeEntry,
+    applyDisarmEntry,
+    type AttributeCast,
+    type AttributeRun,
+} from '@/systems/wfrpmagic/rules/attribute-entry';
 import { applyWfrpBackfire } from '@/systems/wfrpmagic/rules/backfire';
 import { applyWfrpBodyEffects } from '@/systems/wfrpmagic/rules/body-effects';
 import { applyWfrpCleanse } from '@/systems/wfrpmagic/rules/cleanse';
@@ -39,83 +28,10 @@ import {
     withVariantExtras,
 } from '@/systems/wfrpmagic/rules/variant';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';
 
-/** A `wounded` resist only tests targets the cast hurt; the rest keep out of the entry */
-function resists(
-    resist: AttributeEntry['resist'],
-    target: BattleParticipant,
-    participants: BattleParticipant[],
-    messages: LogLine[],
-    cast: Parameters<typeof wfrpLoreAttribute>[5],
-    caster: BattleParticipant | undefined,
-    rules: Ruleset | undefined
-): boolean {
-    if (!resist) return false;
-
-    if (
-        resist.when === 'wounded' &&
-        !cast?.woundedIds?.includes(target.basicInfo.id)
-    )
-        return true;
-
-    if (!caster || !rules || !cast?.rng) return false;
-
-    const r = wfrpResistTest({
-        target,
-        caster,
-        participants,
-        test: resist.test,
-        difficulty: resist.difficulty,
-        castSl: cast.sl ?? 0,
-        rules,
-        map: cast.map,
-        rng: cast.rng,
-    });
-
-    messages.push(...r.lines);
-
-    return r.passed;
-}
-
-const MAX_CAST_LEVELS = 6;
-
-/** A cast formula is frozen with the cast's SL and clamped to 1..6 */
-function levelsOf(
-    levels: AttributeEntry['levels'],
-    caster: BattleParticipant | undefined,
-    sl = 0
-): number {
-    if (levels === undefined) return 1;
-
-    if (typeof levels === 'number') return levels;
-
-    if (!caster) return 1;
-
-    const n = Number(freezeCastValues<unknown>(levels, castFormulaContext(caster, sl)));
-
-    return clamp(n, 1, MAX_CAST_LEVELS);
-}
-
-export function wfrpLoreAttribute(
-    ps: BattleParticipant[],
-    targetIds: string[],
-    magic: SpellMagic,
-    round: number,
-    rules?: Ruleset,
-    cast?: {
-        sl?: number;
-        casterId?: string;
-        rng?: Rng;
-        effects?: readonly { kind: string }[];
-        woundedIds?: readonly string[];
-        map?: BattleMapConfig | null;
-    }
-): SystemConditionResult {
-    const castEffects = withVariantExtras(cast?.effects);
-
-    const entries = [
+const conditionEntries = (magic: SpellMagic, cast?: AttributeCast) =>
+    [
         ...attributesOf(magic),
         ...variantAttributes(castVariantOf(cast?.effects)),
     ].filter(
@@ -124,124 +40,43 @@ export function wfrpLoreAttribute(
             (!e.ifState || isWfrpConditionKey(e.ifState.swap))
     );
 
+export function wfrpLoreAttribute(
+    ps: BattleParticipant[],
+    targetIds: string[],
+    magic: SpellMagic,
+    round: number,
+    rules?: Ruleset,
+    cast?: AttributeCast
+): SystemConditionResult {
+    const { casterId, rng, sl = 0 } = cast ?? {};
+
+    const run: AttributeRun = {
+        targetIds,
+        round,
+        caster: ps.find((p) => p.basicInfo.id === casterId),
+        rules,
+        cast,
+    };
+
+    const castEffects = withVariantExtras(cast?.effects);
+
     let participants = ps;
 
     const messages: LogLine[] = [];
 
-    const caster = ps.find((p) => p.basicInfo.id === cast?.casterId);
+    const take = (step: SystemConditionResult) => {
+        participants = step.participants;
+        messages.push(...step.messages);
+    };
 
-    for (const entry of entries) {
-        const key = entry.condition as WfrpConditionKey;
+    for (const entry of conditionEntries(magic, cast))
+        take(applyAttributeEntry(participants, entry, run));
 
-        const levels = entry.perSl
-            ? Math.max(1, Math.floor((cast?.sl ?? 0) / entry.perSl))
-            : levelsOf(entry.levels, caster, cast?.sl);
+    for (const entry of attributesOf(magic))
+        if (entry.condition === DISARM_CONDITION)
+            take(applyDisarmEntry(participants, entry, run));
 
-        const rounds =
-            entry.rounds === undefined
-                ? undefined
-                : roundsValue(entry.rounds, caster, cast?.rng);
-
-        const strength =
-            entry.strength === undefined
-                ? undefined
-                : roundsValue(entry.strength, caster, cast?.rng);
-
-        const thenRounds =
-            entry.then?.rounds === undefined
-                ? undefined
-                : roundsValue(entry.then.rounds, caster, cast?.rng);
-
-        const rule: WfrpConditionRule = {
-            ...(entry.endTest && { endTest: entry.endTest }),
-            ...(entry.lock && { lock: true as const }),
-            ...(entry.roundTest && { roundTest: entry.roundTest }),
-            ...(entry.moveTest && { moveTest: entry.moveTest }),
-            ...(entry.then && {
-                then: {
-                    condition: entry.then.condition,
-                    ...(entry.then.levels && { levels: entry.then.levels }),
-                    ...(thenRounds !== undefined && { rounds: thenRounds }),
-                },
-                ...(rounds !== undefined && { untilRound: round + rounds }),
-            }),
-        };
-
-        for (const id of targetIds) {
-            const target = participants.find((p) => p.basicInfo.id === id);
-
-            if (!target || !entryReaches(entry, target)) continue;
-
-            if (resists(entry.resist, target, participants, messages, cast, caster, rules))
-                continue;
-
-            const swap = entry.ifState;
-
-            const swapped =
-                !!swap &&
-                conditionLevel(target, swap.condition as WfrpConditionKey) > 0;
-
-            const applyKey = swap && swapped ? (swap.swap as WfrpConditionKey) : key;
-
-            const applied = applyWfrpConditionTo(target, {
-                rng: cast?.rng,
-                key: applyKey,
-                levels,
-                round,
-                ...(rounds !== undefined && { rounds }),
-                ...(strength !== undefined && applyKey === 'entangled' && { strength }),
-                ...(swapped && applyKey === 'unconscious' && { asleep: true as const }),
-                ...(entry.breakOnDamage &&
-                    (swapped || !entry.ifState) && { breakOnDamage: true as const }),
-                sourceName: dynamicTextRef(
-                    `battleWfrp.conditions.${applyKey}.label`
-                ),
-                ...(rules && { edition: editionOf(rules) }),
-            });
-
-            messages.push(...applied.messages);
-
-            participants = replaceParticipant(
-                participants,
-                conditionLevel(applied.participant, applyKey) > 0
-                    ? withConditionRule(
-                          applied.participant,
-                          applyKey,
-                          Object.keys(rule).length > 0 ? rule : undefined
-                      )
-                    : applied.participant
-            );
-        }
-    }
-
-    for (const entry of attributesOf(magic).filter(
-        (e) => e.condition === DISARM_CONDITION
-    ))
-        for (const id of targetIds) {
-            const target = participants.find((p) => p.basicInfo.id === id);
-
-            if (
-                !target ||
-                !entryReaches(entry, target) ||
-                resists(entry.resist, target, participants, messages, cast, caster, rules)
-            )
-                continue;
-
-            participants = replaceParticipant(
-                participants,
-                applyDisarmMarker(target, round, messages)
-            );
-        }
-
-    const slain = applyWfrpSlay(
-        participants,
-        castEffects,
-        targetIds,
-        rules
-    );
-
-    participants = slain.participants;
-    messages.push(...slain.messages);
+    take(applyWfrpSlay(participants, castEffects, targetIds, rules));
 
     let itemsSpent = 0;
 
@@ -250,68 +85,62 @@ export function wfrpLoreAttribute(
 
         if (!parsed.success) continue;
 
-        const r = applyWfrpCleanse(participants, parsed.data, {
-            casterId: cast?.casterId,
+        const cleansed = applyWfrpCleanse(participants, parsed.data, {
+            casterId,
             targetIds,
-            sl: cast?.sl ?? 0,
+            sl,
             rules,
-            rng: cast?.rng,
+            rng,
             round,
         });
 
-        participants = r.participants;
-        itemsSpent += r.removed;
-        messages.push(...r.messages);
+        itemsSpent += cleansed.removed;
+        take(cleansed);
     }
 
     for (const e of castEffects) {
         const parsed = WfrpArmourWearSchema.safeParse(e);
 
-        if (!parsed.success) continue;
-
-        const r = applyWfrpArmourWear(participants, parsed.data, {
-            targetIds,
-            rng: cast?.rng,
-        });
-
-        participants = r.participants;
-        messages.push(...r.messages);
+        if (parsed.success)
+            take(
+                applyWfrpArmourWear(participants, parsed.data, {
+                    targetIds,
+                    rng,
+                })
+            );
     }
 
-    const smoked = applyVariantSuffocate(participants, castEffects, {
-        casterId: cast?.casterId,
-        targetIds,
-        round,
-    });
+    take(
+        applyVariantSuffocate(participants, castEffects, {
+            casterId,
+            targetIds,
+            round,
+        })
+    );
 
-    participants = smoked.participants;
-    messages.push(...smoked.messages);
+    take(
+        applyWfrpBackfire(participants, castEffects, {
+            casterId,
+            sl,
+            round,
+            rules,
+            rng,
+        })
+    );
 
-    const backfired = applyWfrpBackfire(participants, castEffects, {
-        casterId: cast?.casterId,
-        sl: cast?.sl ?? 0,
-        round,
-        rules,
-        rng: cast?.rng,
-    });
+    take(
+        applyWfrpBodyEffects(participants, castEffects, {
+            casterId,
+            targetIds,
+            woundedIds: cast?.woundedIds,
+            itemsSpent,
+            sl,
+            round,
+            rules,
+            rng,
+            map: cast?.map,
+        })
+    );
 
-    participants = backfired.participants;
-    messages.push(...backfired.messages);
-
-    const body = applyWfrpBodyEffects(participants, castEffects, {
-        casterId: cast?.casterId,
-        targetIds,
-        woundedIds: cast?.woundedIds,
-        itemsSpent,
-        sl: cast?.sl ?? 0,
-        round,
-        rules,
-        rng: cast?.rng,
-        map: cast?.map,
-    });
-
-    return {
-        participants: body.participants,
-        messages: [...messages, ...body.messages],
-    };
+    return { participants, messages };
 }

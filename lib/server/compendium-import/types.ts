@@ -50,6 +50,8 @@ export interface AdaptedEntry {
     mergeParent?: CompendiumRef;
     attribution?: JsonRecord;
     media?: MediaRef[];
+    /** The last part of the key's parent is a place in the file, see `keepStoredKeys` */
+    positional?: true;
 }
 export interface AdaptedCompendium {
     entries: AdaptedEntry[];

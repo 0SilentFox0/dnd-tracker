@@ -6,7 +6,7 @@ import { RollResultView } from '@/components/character-profile/combat/RollResult
 import type { RollDialogBodyProps } from '@/components/systems/types';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/hooks/systems-kit';
 import {
     useSheetFortune,
     useSheetSessionPowers,

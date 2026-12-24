@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SelectField } from '@/components/ui/select-field';
 import { MAX_CLASS_LEVEL } from '@/lib/constants/classes';
-import { useSpellRefs } from '@/lib/hooks/spells';
+import { useSpellRefs } from '@/lib/hooks/systems-kit';
 import type { ChoiceOption } from '@/types/choices';
 
 type Spells = NonNullable<ChoiceOption['spells']>;

@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Dices, RefreshCw } from 'lucide-react';
 
 import { FormDialog } from '@/components/common/dialogs/FormDialog';
+import { BusyNote } from '@/components/terrain/editor/BusyNote';
 import { Button } from '@/components/ui/button';
 import { LabeledInput } from '@/components/ui/labeled-input';
 import { SelectField } from '@/components/ui/select-field';
@@ -23,6 +24,8 @@ export interface GenerateTerrainDialogProps {
             style: TerrainStyle;
             extra?: Record<string, unknown>;
         }): Promise<void> | void;
+        /** Gives up the generation started by `onAccept`; the dialog stays. */
+        onStop(): void;
         generate: TerrainGenerator;
         initialSeed(): number;
     };
@@ -61,6 +64,8 @@ function GenerateTerrainForm<P>({
 }: SharedProps<P>) {
     const t = useTranslations(ns);
 
+    const tg = useTranslations('terrain.generating');
+
     const tc = useTranslations('common.actions');
 
     const ts = useTranslations('common.states');
@@ -77,6 +82,7 @@ function GenerateTerrainForm<P>({
 
     const { canvasRef, rendering } = useGeneratedPreview({
         open,
+        paused: busy,
         generate,
         request: { seed, style, params, param },
         size,
@@ -98,17 +104,29 @@ function GenerateTerrainForm<P>({
             form={{ id: formId }}
             onSubmit={() => dialog.onAccept({ seed, style, ...(extra && { extra }) })}
         >
-            <div>
+            <div className="relative">
                 <canvas
                     ref={canvasRef}
                     aria-label={t('preview')}
                     className="w-full rounded-lg border border-hud-line"
                     style={{ aspectRatio: `${size.w} / ${size.h}` }}
                 />
-                {rendering && (
-                    <p role="status" className="mt-1 text-xs text-hud-muted">
-                        {ts('loading')}
-                    </p>
+                {(busy || rendering) && (
+                    <div className="absolute inset-0 flex items-center justify-center p-3">
+                        {busy ? (
+                            <BusyNote
+                                action={
+                                    <Button type="button" variant="outline" size="sm" onClick={dialog.onStop}>
+                                        {tg('stop')}
+                                    </Button>
+                                }
+                            >
+                                {tg('title')}
+                            </BusyNote>
+                        ) : (
+                            <BusyNote>{ts('loading')}</BusyNote>
+                        )}
+                    </div>
                 )}
             </div>
             {params && <params.Field value={param} onChange={setParam} />}

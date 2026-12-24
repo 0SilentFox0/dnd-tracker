@@ -89,16 +89,16 @@ describe('campaign compendium flow', () => {
         ).toEqual(['background[2]']);
     });
 });
-it('projects only selected chapters while retaining book identity', () => {
+it('an excluded chapter leaves its place empty, so the others keep their position', () => {
     const root = {
         bookData: [{ id: 'b', data: [{ name: 'one' }, { name: 'two' }] }],
     };
 
     expect(
         JSON.parse(
-            projectInput(root, ['bookData'], {}, ['bookData[0].data[1]']).json
+            projectInput(root, ['bookData'], {}, ['bookData[0].data[0]']).json
         )
-    ).toEqual({ bookData: [{ id: 'b', data: [{ name: 'one' }] }] });
+    ).toEqual({ bookData: [{ id: 'b', data: [null, { name: 'two' }] }] });
 });
 
 const t = createTranslator({

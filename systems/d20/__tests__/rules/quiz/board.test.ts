@@ -4,6 +4,7 @@ import {
     alert,
     elf,
     featsById,
+    magicInitiate,
     refs as baseRefs,
     rogue,
 } from '@/systems/d20/__tests__/rules/choices/fixtures';
@@ -145,6 +146,68 @@ describe('boardItems', () => {
             { id: alert.id, source: 'origin' },
         ]);
         expect(boardPicks(next, item)).toEqual([{ id: alert.id }]);
+    });
+});
+
+describe('choices of a picked feat', () => {
+    const pickOrigin = (s: ChoicesState) => {
+        const origin = items(s).choices.find(
+            (i) => i.step.choice.id === 'origin'
+        );
+
+        return withBoardPicks(s, origin!, [{ id: magicInitiate.id }]);
+    };
+
+    const withDm: ChoicesState = {
+        ...state,
+        feats: [{ id: 'grappler', source: 'dm' }],
+    };
+
+    const nestedOf = (s: ChoicesState) =>
+        items(s).choices.filter((i) => i.within);
+
+    it('are categories of their own, with their pick written into the feat', () => {
+        const picked = pickOrigin(withDm);
+
+        const nested = nestedOf(picked);
+
+        expect(nested.map((i) => i.step.choice.id)).toEqual(
+            magicInitiate.choices.map((c) => c.id)
+        );
+        expect(nested[0].step).toMatchObject({
+            key: `feats.1.${magicInitiate.choices[0].id}`,
+            source: { owner: 'feat', name: magicInitiate.name },
+        });
+
+        const answered = withBoardPicks(picked, nested[0], [{ id: 'x' }]);
+
+        expect(boardPicks(answered, nested[0])).toEqual([{ id: 'x' }]);
+        expect(answered.feats).toEqual([
+            { id: 'grappler', source: 'dm' },
+            {
+                id: magicInitiate.id,
+                source: 'origin',
+                picks: { [magicInitiate.choices[0].id]: [{ id: 'x' }] },
+            },
+        ]);
+        expect(nestedOf(state)).toEqual([]);
+    });
+
+    it('show their own issues, the feat keeps the rest', () => {
+        const all = items(pickOrigin(state)).choices;
+
+        const [first] = all.filter((i) => i.within);
+
+        const issues: ChoiceIssue[] = [
+            {
+                path: first.step.key,
+                code: 'CHOICE_INCOMPLETE',
+                message: 'inner',
+            },
+        ];
+
+        expect(boardError(issues, first, all)).toBe('inner');
+        expect(boardError(issues, first.within!.item, all)).toBeUndefined();
     });
 });
 

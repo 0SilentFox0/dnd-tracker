@@ -113,7 +113,8 @@ export interface GenerateRequest {
 
 type Generated = { scene: TerrainScene; masks: MaskSet };
 
-export type TerrainGenerator = (req: GenerateRequest) => Generated | Promise<Generated>;
+/** Rejects with the reason of `signal` once it is aborted. */
+export type TerrainGenerator = (req: GenerateRequest, signal?: AbortSignal) => Generated | Promise<Generated>;
 
 export type Pt = [number, number];
 

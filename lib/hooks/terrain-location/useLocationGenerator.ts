@@ -4,6 +4,7 @@ import { useCallback, useRef } from 'react';
 
 import { protoType } from '@/lib/constants/terrain/settlement';
 import { useTranslator } from '@/lib/i18n/use-translator';
+import { painted } from '@/lib/utils/common/in-slices';
 import { DEFAULT_LOCATION_PARAMS, type LocationGenParams, type NameResolver } from '@/lib/utils/terrain/generate/settlement/scene';
 import type { TerrainGenerator } from '@/types/terrain';
 
@@ -25,8 +26,14 @@ export function useLocationGenerator() {
         loaded.current = (await import('@/lib/utils/terrain/generate/settlement/scene')).generateLocationScene;
     }, []);
 
-    const generate = useCallback<TerrainGenerator>((req) => {
-        if (!loaded.current) throw new Error('Location generator is not loaded');
+    const generate = useCallback<TerrainGenerator>(async (req, signal) => {
+        const run = loaded.current;
+
+        if (!run) throw new Error('Location generator is not loaded');
+
+        // it runs in one piece on the page, so whatever says that it is busy has to be drawn first
+        await painted();
+        signal?.throwIfAborted();
 
         const names: NameResolver = ({ prefix, suffix }, kind) => {
             const type = protoType(kind);
@@ -37,7 +44,7 @@ export function useLocationGenerator() {
             };
         };
 
-        return loaded.current(req, { ...DEFAULT_LOCATION_PARAMS, ...(req.extra as Partial<LocationGenParams> | undefined) }, names);
+        return run(req, { ...DEFAULT_LOCATION_PARAMS, ...(req.extra as Partial<LocationGenParams> | undefined) }, names);
     }, []);
 
     return { generate, load };

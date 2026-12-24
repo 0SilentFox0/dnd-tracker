@@ -1,7 +1,7 @@
 'use client';
 
-import { characterKeys, characterWriteKeys } from '@/lib/hooks/characters';
 import { useCrudMutation, useOptionalNotify } from '@/lib/hooks/common';
+import { characterKeys, characterWriteKeys } from '@/lib/hooks/systems-kit';
 
 /** An operation on one hero that changes the sheet and leaves a log row */
 export function useSheetMutation<B, R>(

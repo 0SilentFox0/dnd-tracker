@@ -25,6 +25,7 @@ import {
 import { floorRegionSeeds } from '@/lib/utils/battle/map-art/regions';
 import { CHUNK_SIDE, chunkKey } from '@/lib/utils/battle/map-storage/chunk-key';
 import { seedHash } from '@/lib/utils/battle/tiles/variant';
+import { bilerp } from '@/lib/utils/common/bilerp';
 import { smoothUnit } from '@/lib/utils/common/easing';
 import type { GridKind, GridPoint } from '@/types/battle-grid';
 
@@ -192,18 +193,14 @@ export function edgeNoise(seed: string, x: number, y: number): number {
 
     const iy = Math.floor(y);
 
-    const fx = smoothUnit(x - ix);
-
-    const fy = smoothUnit(y - iy);
-
-    const top =
-        lattice(seed, ix, iy) * (1 - fx) + lattice(seed, ix + 1, iy) * fx;
-
-    const bottom =
-        lattice(seed, ix, iy + 1) * (1 - fx) +
-        lattice(seed, ix + 1, iy + 1) * fx;
-
-    return top * (1 - fy) + bottom * fy;
+    return bilerp(
+        lattice(seed, ix, iy),
+        lattice(seed, ix + 1, iy),
+        lattice(seed, ix, iy + 1),
+        lattice(seed, ix + 1, iy + 1),
+        smoothUnit(x - ix),
+        smoothUnit(y - iy)
+    );
 }
 
 function paintStrip(

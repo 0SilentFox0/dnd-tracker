@@ -18,6 +18,7 @@ const scene = emptyScene('location', { w: 1024, h: 768 }, 'color', 1, 'grass');
 
 function setup() {
     const renderer = {
+        warm: () => Promise.resolve(),
         setScene: vi.fn(),
         setStamps: vi.fn(),
     } as unknown as TerrainRenderer;

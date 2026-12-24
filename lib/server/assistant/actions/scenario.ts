@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
+import { LEGACY_PROPOSAL_ACTION } from '../proposals/action';
 import type { AssistantActionDef } from '../types';
-import { LEGACY_PROPOSAL_ACTION } from './legacy-proposal';
 import { SCENARIO_EDIT_ACTION } from './scenario-edit';
 
 import { getTranslator } from '@/lib/i18n/translator';

@@ -1,8 +1,11 @@
 'use client';
 
-import { useCharacter, useUpdateCharacter } from '@/lib/hooks/characters';
-import { useFeats } from '@/lib/hooks/feats';
-import { useSpells } from '@/lib/hooks/spells';
+import {
+    useCharacter,
+    useFeats,
+    useSpells,
+    useUpdateCharacter,
+} from '@/lib/hooks/systems-kit';
 import { readCharacteristics } from '@/systems/wfrp/rules/public';
 import { useAdvance } from '@/systems/wfrpcareers/hooks/useAdvance';
 import {

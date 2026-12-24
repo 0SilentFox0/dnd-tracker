@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react';
 
-import { useArtifactRefs } from '@/lib/hooks/artifacts';
+import { useArtifactRefs } from '@/lib/hooks/systems-kit';
 import { slugTail } from '@/lib/utils/items/kit-label';
 
 export interface QuizItemArt {

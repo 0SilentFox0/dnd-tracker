@@ -2,24 +2,13 @@
 
 import { useMemo, useState } from 'react';
 
-import { TILE_CATALOG } from '@/lib/constants/tilesets/catalog';
+import { TILE_BY_ID } from '@/lib/constants/tilesets/catalog';
 import { useFogMemory } from '@/lib/hooks/battle/map-tools/useFogMemory';
 import type { BattleMapScene } from '@/lib/hooks/battle/scene/useBattleMapScene';
 import { fogModeOf, fogViewOf } from '@/lib/utils/battle/fog/participant-visibility';
 import { eyesVisibleTo } from '@/lib/utils/battle/fog/sensors';
 import { isFallen } from '@/lib/utils/battle/grid/occupancy';
 import { deriveTileCells } from '@/lib/utils/battle/tiles/derive';
-
-const TILE_CATALOG_CELLS = Object.fromEntries(
-    TILE_CATALOG.map((tile) => [
-        tile.id,
-        {
-            blocks: tile.blocks,
-            blocksSight: tile.blocksSight,
-            footprint: tile.footprint,
-        },
-    ])
-);
 
 export function useBattleMapFog(scene: BattleMapScene) {
     const { map, participants, battle, viewer, fogTool, tileChunks } = scene;
@@ -51,7 +40,7 @@ export function useBattleMapFog(scene: BattleMapScene) {
             tileChunks
                 ? deriveTileCells(
                       { chunks: tileChunks, cols, rows, version: tileVersion },
-                      TILE_CATALOG_CELLS,
+                      TILE_BY_ID,
                       { skipUnknown: true }
                   ).blocksSight
                 : undefined,

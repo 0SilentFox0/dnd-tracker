@@ -103,7 +103,7 @@ async function applyField(
         if (current !== storedUrl)
             await resource.update(
                 actor,
-                row as never,
+                row,
                 resource.schemas.update.parse({ [target.field]: storedUrl })
             );
     } catch (error) {

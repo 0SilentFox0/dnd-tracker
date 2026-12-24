@@ -1,0 +1,271 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`useViewport: the whole life of the view > a map cropped by its sheet 1`] = `
+{
+  "focus near a corner keeps the zoom": [
+    2.5,
+    -650,
+    0,
+  ],
+  "focus on a point": [
+    2.5,
+    0,
+    -375,
+  ],
+  "opened": [
+    1,
+    0,
+    0,
+  ],
+  "other limits": [
+    8,
+    -1603.4,
+    -420.2,
+  ],
+  "pan": [
+    1.21,
+    -40.7,
+    -63,
+  ],
+  "pan at the lower limit": [
+    0.6,
+    80,
+    60,
+  ],
+  "pan before any zoom": [
+    1,
+    50,
+    0,
+  ],
+  "pan past the far edge": [
+    1.21,
+    -134,
+    -63,
+  ],
+  "pinch out and move": [
+    1.864069,
+    -264.400215,
+    -145.358489,
+  ],
+  "reset": [
+    1,
+    0,
+    0,
+  ],
+  "the sheet gets narrower": [
+    2.5,
+    -455,
+    0,
+  ],
+  "the sheet gets wider": [
+    8,
+    -2244.76,
+    -588.28,
+  ],
+  "wheel in twice": [
+    1.21,
+    9.3,
+    -24,
+  ],
+  "wheel out": [
+    1.1,
+    -90,
+    -30,
+  ],
+  "wheel to the lower limit": [
+    0.6,
+    80,
+    60,
+  ],
+  "wheel to the upper limit": [
+    8,
+    -1603.4,
+    -420.2,
+  ],
+  "zoom button": [
+    2.42329,
+    -403.72028,
+    -233.966036,
+  ],
+}
+`;
+
+exports[`useViewport: the whole life of the view > a map smaller than its sheet 1`] = `
+{
+  "focus near a corner keeps the zoom": [
+    2.5,
+    -600,
+    0,
+  ],
+  "focus on a point": [
+    2.5,
+    0,
+    -375,
+  ],
+  "opened": [
+    1,
+    0,
+    0,
+  ],
+  "other limits": [
+    3,
+    -517.4,
+    -38.2,
+  ],
+  "pan": [
+    1.21,
+    -84,
+    -63,
+  ],
+  "pan at the lower limit": [
+    0.8,
+    0,
+    0,
+  ],
+  "pan before any zoom": [
+    1,
+    0,
+    0,
+  ],
+  "pan past the far edge": [
+    1.21,
+    -84,
+    -63,
+  ],
+  "pinch out and move": [
+    1.864069,
+    -179.669788,
+    -145.358489,
+  ],
+  "reset": [
+    1,
+    0,
+    0,
+  ],
+  "the sheet gets narrower": [
+    2.5,
+    -420,
+    0,
+  ],
+  "the sheet gets wider": [
+    3,
+    -724.36,
+    -53.48,
+  ],
+  "wheel in twice": [
+    1.21,
+    -51.2,
+    -24,
+  ],
+  "wheel out": [
+    1.1,
+    -40,
+    -30,
+  ],
+  "wheel to the lower limit": [
+    0.8,
+    0,
+    0,
+  ],
+  "wheel to the upper limit": [
+    3,
+    -517.4,
+    -38.2,
+  ],
+  "zoom button": [
+    2.42329,
+    -293.570725,
+    -233.966036,
+  ],
+}
+`;
+
+exports[`useViewport: the whole life of the view > a map that fits its sheet 1`] = `
+{
+  "focus near a corner keeps the zoom": [
+    2.5,
+    -600,
+    0,
+  ],
+  "focus on a point": [
+    2.5,
+    0,
+    -375,
+  ],
+  "opened": [
+    1,
+    0,
+    0,
+  ],
+  "other limits": [
+    3,
+    -517.4,
+    -38.2,
+  ],
+  "pan": [
+    1.21,
+    -84,
+    -63,
+  ],
+  "pan at the lower limit": [
+    1,
+    0,
+    0,
+  ],
+  "pan before any zoom": [
+    1,
+    0,
+    0,
+  ],
+  "pan past the far edge": [
+    1.21,
+    -84,
+    -63,
+  ],
+  "pinch out and move": [
+    1.864069,
+    -179.669788,
+    -145.358489,
+  ],
+  "reset": [
+    1,
+    0,
+    0,
+  ],
+  "the sheet gets narrower": [
+    2.5,
+    -420,
+    0,
+  ],
+  "the sheet gets wider": [
+    3,
+    -724.36,
+    -53.48,
+  ],
+  "wheel in twice": [
+    1.21,
+    -51.2,
+    -24,
+  ],
+  "wheel out": [
+    1.1,
+    -40,
+    -30,
+  ],
+  "wheel to the lower limit": [
+    1,
+    0,
+    0,
+  ],
+  "wheel to the upper limit": [
+    3,
+    -517.4,
+    -38.2,
+  ],
+  "zoom button": [
+    2.42329,
+    -293.570725,
+    -233.966036,
+  ],
+}
+`;

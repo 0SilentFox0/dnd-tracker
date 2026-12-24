@@ -1,7 +1,24 @@
 import { MAP_EDGES_PER_OP } from '@/lib/constants/battle';
 import type { TerrainBrushSettings } from '@/lib/hooks/battle/map-tools/terrain-brush';
-import type { EdgeSource, StateEdgeSource } from '@/lib/hooks/battle/map-tools/useMapTerrainTool';
-import type { MapWallsData } from '@/types/api';
+import type { MapEdgeRemoveData, MapWallsData } from '@/types/api';
+
+export interface StateEdgeSource {
+    present: ReadonlySet<string>;
+    removed: ReadonlySet<string>;
+    mutate: (data: MapEdgeRemoveData) => Promise<unknown>;
+}
+
+export interface EdgeSource {
+    walls?: string[];
+    bars?: string[];
+    mutate: (data: MapWallsData) => Promise<unknown>;
+}
+
+export interface EdgeBatchSource {
+    brush: TerrainBrushSettings;
+    edgeSource?: EdgeSource;
+    stateEdgeSource?: StateEdgeSource;
+}
 
 type Shown = { add: string[]; remove: string[] };
 
@@ -10,11 +27,7 @@ export function sendEdgeBatches(
         brush: b,
         edgeSource: src,
         stateEdgeSource: state,
-    }: {
-        brush: TerrainBrushSettings;
-        edgeSource?: EdgeSource;
-        stateEdgeSource?: StateEdgeSource;
-    },
+    }: EdgeBatchSource,
     { add, remove }: Shown,
     send: (shown: Shown, run: () => Promise<unknown>) => void
 ) {

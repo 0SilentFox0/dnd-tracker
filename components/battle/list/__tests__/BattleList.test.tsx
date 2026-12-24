@@ -10,7 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { BattleList } from '@/components/battle/list/BattleList';
 import { SEARCH_DEBOUNCE_MS } from '@/lib/hooks/common';
-import type { BattleListCardData } from '@/types/battle';
+import type { BattleListCardData } from '@/types/battle-list';
 
 vi.mock('@/lib/hooks/battles', async () => ({
     ...(await import('@/lib/hooks/battles/useBattleListSections')),

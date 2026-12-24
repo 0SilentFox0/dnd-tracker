@@ -11,7 +11,7 @@ import { SwitchField } from '@/components/ui/switch-field';
 import {
     type RulesFormState,
     useRemoveCustomCondition,
-} from '@/lib/hooks/campaigns';
+} from '@/lib/hooks/systems-kit';
 
 export function ConditionsSection({ form }: { form: RulesFormState }) {
     const t = useTranslations('rules');

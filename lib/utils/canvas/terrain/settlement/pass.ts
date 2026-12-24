@@ -1,5 +1,5 @@
 import { SETTLEMENT_TEXTURES, settlementLookOf } from '@/lib/constants/terrain/settlement';
-import { createProgram, type Program, uploadImage } from '@/lib/utils/canvas/terrain/gl';
+import { createProgram, type Program, uploadImage } from '@/lib/utils/canvas/gl';
 import { baseChanged, waterChanged } from '@/lib/utils/canvas/terrain/settlement/changes';
 import { createComposite } from '@/lib/utils/canvas/terrain/settlement/composite';
 import { createContentLayer } from '@/lib/utils/canvas/terrain/settlement/content-layer';

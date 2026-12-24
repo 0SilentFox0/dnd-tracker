@@ -8,12 +8,8 @@ import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { AbilityUsageCounter } from '@/types/abilities';
 import type { BattleAudioState } from '@/types/audio';
 import type {
-    AirborneState,
     BattleParticipant,
     BattlePreparationParticipant,
-    ForcedActionState,
-    IngredientStock,
-    RestrictedActionsState,
 } from '@/types/battle';
 import type {
     BattleMapConfig,
@@ -24,6 +20,12 @@ import type {
     MapBase,
     PendingHit,
 } from '@/types/battle-grid';
+import type {
+    AirborneState,
+    ForcedActionState,
+    IngredientStock,
+    RestrictedActionsState,
+} from '@/types/battle-participant-state';
 import type { BattlePlan } from '@/types/battle-plan';
 
 /** A pause the system raised for a decision: `shown` goes to clients, `hidden` stays on the server */

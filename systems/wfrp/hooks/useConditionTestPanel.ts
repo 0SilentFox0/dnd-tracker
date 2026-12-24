@@ -5,8 +5,8 @@ import {
     useBattleSceneActions,
     useBattleSceneData,
     useBattleSceneStatus,
-} from '@/lib/hooks/battle';
-import { dynamicTextRef } from '@/lib/i18n/text-ref';
+} from '@/lib/hooks/systems-kit';
+import { dynamicTextRef } from '@/lib/utils/battle/kit';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { conditionTestOp, fortuneConditionOp } from '@/systems/wfrp/api/battle';
 import { fateSpendsOn } from '@/systems/wfrp/rules/combat/fate';

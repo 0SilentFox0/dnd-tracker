@@ -97,32 +97,35 @@ async function fetchRows({
     campaignId,
 }: {
     where: Prisma.CharacterWhereInput;
-    select: Record<string, unknown>;
+    select: Prisma.CharacterSelect;
     withBaked: boolean;
     campaignId: string;
-}) {
-    const fetched = (await (withBaked
-        ? prisma.character.findMany({
-              where,
-              include: { inventory: true, user: LIST_SELECT.user },
-              orderBy: { createdAt: 'desc' },
-          })
-        : prisma.character.findMany({
-              where,
-              select,
-              orderBy: { createdAt: 'desc' },
-          }))) as unknown as ListRow[];
+}): Promise<{
+    rows: ListRow[];
+    baked: Awaited<ReturnType<typeof bakedStatsFor>> | null;
+}> {
+    const orderBy = { createdAt: 'desc' } as const;
 
-    if (!withBaked) return { rows: fetched, baked: null };
+    if (!withBaked)
+        return {
+            rows: await prisma.character.findMany({ where, select, orderBy }),
+            baked: null,
+        };
+
+    const fetched = await prisma.character.findMany({
+        where,
+        include: { inventory: true, user: LIST_SELECT.user },
+        orderBy,
+    });
 
     return {
         rows: fetched.map(
-            (row) =>
+            (row: ListRow) =>
                 Object.fromEntries(
                     Object.keys(select).map((k) => [k, row[k]])
                 ) as ListRow
         ),
-        baked: await bakedStatsFor(campaignId, fetched as never),
+        baked: await bakedStatsFor(campaignId, fetched),
     };
 }
 

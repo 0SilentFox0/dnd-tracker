@@ -78,24 +78,12 @@ const ROUTE_SCOPE_UNUSED_ALLOWED: {
     },
     {
         route: '[id]/character/draft',
-        ns: [
-            'rest',
-            'races',
-            'artifacts',
-            'spells',
-            'spellEditor',
-        ],
+        ns: ['rest', 'races', 'artifacts'],
         reason: PACK,
     },
     {
         route: '[id]/character/new',
-        ns: [
-            'rest',
-            'races',
-            'artifacts',
-            'spells',
-            'spellEditor',
-        ],
+        ns: ['rest', 'races', 'artifacts'],
         reason: PACK,
     },
     {
@@ -113,7 +101,6 @@ const ROUTE_SCOPE_UNUSED_ALLOWED: {
             'choices',
             'spells',
             'spellEditor',
-            'compendium',
         ],
         reason: PACK,
     },
@@ -204,13 +191,12 @@ const ROUTE_SCOPE_UNUSED_ALLOWED: {
     },
     {
         route: '[id]/dm/races',
-        ns: ['backgrounds', 'artifacts', 'editors', 'characterProfile', 'rest'],
+        ns: ['backgrounds', 'artifacts', 'characterProfile', 'rest'],
         reason: PACK,
     },
     {
         route: '[id]/dm/races/[raceId]',
         ns: [
-            'editors',
             'characterProfile',
             'rest',
             'backgrounds',
@@ -228,7 +214,6 @@ const ROUTE_SCOPE_UNUSED_ALLOWED: {
             'backgrounds',
             'skills',
             'artifacts',
-            'editors',
         ],
         reason: PACK,
     },
@@ -239,7 +224,6 @@ const ROUTE_SCOPE_UNUSED_ALLOWED: {
             'backgrounds',
             'skills',
             'artifacts',
-            'editors',
             'characterProfile',
             'rest',
         ],
@@ -253,7 +237,6 @@ const ROUTE_SCOPE_UNUSED_ALLOWED: {
     {
         route: '[id]/dm/feats/[featId]',
         ns: [
-            'editors',
             'characterProfile',
             'rest',
             'races',
@@ -271,7 +254,6 @@ const ROUTE_SCOPE_UNUSED_ALLOWED: {
             'races',
             'skills',
             'artifacts',
-            'editors',
         ],
         reason: PACK,
     },
@@ -281,7 +263,6 @@ const ROUTE_SCOPE_UNUSED_ALLOWED: {
             'races',
             'skills',
             'artifacts',
-            'editors',
             'characterProfile',
             'rest',
         ],
@@ -294,12 +275,12 @@ const ROUTE_SCOPE_UNUSED_ALLOWED: {
     },
     {
         route: '[id]/dm/artifacts/[artifactId]',
-        ns: ['editors', 'races', 'feats', 'backgrounds', 'skills', 'choices'],
+        ns: ['races', 'feats', 'backgrounds', 'skills', 'choices'],
         reason: PACK,
     },
     {
         route: '[id]/dm/artifacts/new',
-        ns: ['editors', 'races', 'feats', 'backgrounds', 'skills', 'choices'],
+        ns: ['races', 'feats', 'backgrounds', 'skills', 'choices'],
         reason: PACK,
     },
     {
@@ -429,12 +410,12 @@ const ROUTE_SCOPE_UNUSED_ALLOWED: {
     },
     {
         route: '[id]/dm/print',
-        ns: ['characterProfile', 'rest', 'races', 'editors'],
+        ns: ['characterProfile', 'rest', 'races'],
         reason: PACK,
     },
     {
         route: '[id]/dm/system',
-        ns: ['characterProfile', 'rest', 'races', 'editors'],
+        ns: ['characterProfile', 'rest', 'races'],
         reason: PACK,
     },
 ];

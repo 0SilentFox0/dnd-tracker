@@ -9,7 +9,8 @@ export interface ScatterInput {
     center: { x: number; y: number };
     radius: number;
     density: number;
-    existing: TerrainStamp[];
+    /** What already stands there; an index is worth making when several sprays follow each other. */
+    existing: readonly TerrainStamp[] | StampIndex;
     seed: number;
     minGap: number;
     /** Scene size in px; catalog footprints are fractions of its long side. */
@@ -17,6 +18,73 @@ export interface ScatterInput {
 }
 
 const MAX_ATTEMPTS = 200;
+
+type Spot = Pick<TerrainStamp, 'x' | 'y'>;
+
+export interface StampIndex {
+    add(stamps: readonly Spot[]): void;
+    /** Whether anything stands closer to the point than `gap`. */
+    crowded(x: number, y: number, gap: number): boolean;
+}
+
+/** Stamps by place, in cells of the gap asked for, so a spray does not walk the whole map. */
+export function createStampIndex(stamps: readonly Spot[]): StampIndex {
+    const all = [...stamps];
+
+    let cell = 0;
+
+    let cells = new Map<number, Map<number, Spot[]>>();
+
+    const put = (s: Spot) => {
+        const cx = Math.floor(s.x / cell);
+
+        const cy = Math.floor(s.y / cell);
+
+        const column = cells.get(cx) ?? new Map<number, Spot[]>();
+
+        const list = column.get(cy);
+
+        if (list) list.push(s);
+        else column.set(cy, [s]);
+
+        cells.set(cx, column);
+    };
+
+    return {
+        add(added) {
+            for (const s of added) {
+                all.push(s);
+
+                if (cell > 0) put(s);
+            }
+        },
+        crowded(x, y, gap) {
+            if (!(gap > 0)) return false;
+
+            if (gap > cell || gap < cell / 4) {
+                // a little wider than the gap: rounding never hides a neighbour two cells away
+                cell = gap * 1.001;
+                cells = new Map();
+                all.forEach(put);
+            }
+
+            const cx = Math.floor(x / cell);
+
+            const cy = Math.floor(y / cell);
+
+            for (let i = cx - 1; i <= cx + 1; i++) {
+                const column = cells.get(i);
+
+                if (!column) continue;
+
+                for (let j = cy - 1; j <= cy + 1; j++)
+                    if (column.get(j)?.some((o) => Math.hypot(o.x - x, o.y - y) < gap)) return true;
+            }
+
+            return false;
+        },
+    };
+}
 
 export function scatterStamps(input: ScatterInput): TerrainStamp[] {
     const variants = stampVariants(input.style, input.type);
@@ -41,7 +109,7 @@ export function scatterStamps(input: ScatterInput): TerrainStamp[] {
 
     const placed: TerrainStamp[] = [];
 
-    const all = [...input.existing];
+    const index = 'crowded' in input.existing ? input.existing : createStampIndex(input.existing);
 
     for (let i = 0; i < attempts; i++) {
         const angle = rnd() * Math.PI * 2;
@@ -60,7 +128,7 @@ export function scatterStamps(input: ScatterInput): TerrainStamp[] {
 
         const hue = Math.round((rnd() * 2 - 1) * 8);
 
-        if (all.some((o) => Math.hypot(o.x - x, o.y - y) < gap)) {
+        if (index.crowded(x, y, gap) || placed.some((o) => Math.hypot(o.x - x, o.y - y) < gap)) {
             continue;
         }
 
@@ -71,7 +139,6 @@ export function scatterStamps(input: ScatterInput): TerrainStamp[] {
         }
 
         placed.push(stamp);
-        all.push(stamp);
     }
 
     return placed;

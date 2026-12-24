@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import { BoldText } from '@/components/common/entity/BoldText';
 import { EntityPreviewCard } from '@/components/common/entity/EntityPreviewCard';
+import { ChoicePills } from '@/components/feats/ChoicePills';
 import { HudPill } from '@/components/hud/page';
 import { summarizeChoices } from '@/lib/utils/choices/summary';
 import type { FeatData } from '@/types/choices';
@@ -33,21 +34,7 @@ export function FeatPreviewCard({ feat }: { feat: FeatData }) {
                     {feat.repeatable && (
                         <HudPill>{t('card.repeatable')}</HudPill>
                     )}
-                    {choices.items.map((choice) => (
-                        <HudPill key={choice.id}>
-                            {choice.count > 1
-                                ? t('card.choice', {
-                                      label: choice.label,
-                                      count: choice.count,
-                                  })
-                                : choice.label}
-                        </HudPill>
-                    ))}
-                    {choices.more > 0 && (
-                        <HudPill>
-                            {t('card.choicesMore', { count: choices.more })}
-                        </HudPill>
-                    )}
+                    <ChoicePills summary={choices} ns="feats" />
                 </div>
             )}
             {feat.description && (

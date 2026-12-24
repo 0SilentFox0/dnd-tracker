@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { battleMapObject } from '../battles';
+import { battleMapObject } from '../battle-map-config';
 
 import { EffectSchema } from '@/lib/utils/abilities/schema';
 

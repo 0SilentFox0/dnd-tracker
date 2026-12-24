@@ -1,25 +1,29 @@
-import { textRef } from '@/lib/i18n/text-ref';
-import { conditionKeysOf } from '@/lib/utils/abilities/engine/core/condition-keys';
+import {
+    passesZoneTest,
+    rollZoneSave,
+    zoneAttackMisses,
+    type ZoneSave,
+} from './zone-checks';
+import type {
+    Fired,
+    FireSource,
+    TriggerKind,
+    ZoneCtx,
+    ZoneHit,
+    ZoneRun,
+} from './zone-fire-types';
+
 import {
     findParticipant,
     isActive,
     replaceParticipant,
 } from '@/lib/utils/abilities/engine/core/participants';
 import { resolveDowned } from '@/lib/utils/abilities/engine/core/run-abilities';
-import type { Rng } from '@/lib/utils/abilities/engine/core/types';
-import { applyRollUses } from '@/lib/utils/abilities/engine/core/usage';
 import { whenBranch } from '@/lib/utils/abilities/engine/core/when';
 import { applyEffect } from '@/lib/utils/abilities/registry/effects';
 import type { NonRandomEffect } from '@/lib/utils/abilities/schema';
-import type { CastTag } from '@/lib/utils/battle/cast-tags';
-import { diceBonusLine } from '@/lib/utils/battle/common/dice-bonus-line';
-import {
-    emitAndSettle,
-    saveResolvedEvent,
-} from '@/lib/utils/battle/common/emit-events';
+import { emitAndSettle } from '@/lib/utils/battle/common/emit-events';
 import { removeSpellZones } from '@/lib/utils/battle/grid/terrain';
-import { getEffectiveArmorClass } from '@/lib/utils/battle/participant/helpers';
-import { savesOf } from '@/lib/utils/battle/saves/access';
 import { hasTag } from '@/lib/utils/battle/spell/zone-barrier';
 import { tagCarried } from '@/lib/utils/battle/spell/zone-carry';
 import { rollDice } from '@/lib/utils/common/dice';
@@ -29,44 +33,13 @@ import type { ZoneTrigger } from '@/lib/utils/spells/model/schema';
 import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
-import type { LogLine } from '@/types/text';
 
-export type TriggerKind =
-    | 'onEnter'
-    | 'onTurnStart'
-    | 'onExit'
-    | 'onTurnEnd'
-    | 'onRound'
-    | 'onMove';
-
-export interface ZoneCtx {
-    map?: BattleMapConfig | null;
-    round: number;
-    rng: Rng;
-    rules: Ruleset;
-}
-
-export interface FireSource {
-    casterId: string;
-    spellId: string;
-    spellName: string;
-    dc?: number;
-    side: 'enemies' | 'allies' | 'all';
-    concentrationOf?: CastTag;
-    hitKey: string;
-    excludeId?: string;
-    attackBonus?: number;
-    anchorId?: string;
-    dice?: string;
-    zoneId?: string;
-}
-
-export interface Fired {
-    participants: BattleParticipant[];
-    messages: LogLine[];
-    failed: boolean;
-    map?: BattleMapConfig;
-}
+export type {
+    Fired,
+    FireSource,
+    TriggerKind,
+    ZoneCtx,
+} from './zone-fire-types';
 
 export function fireZoneTrigger(
     ps: BattleParticipant[],
@@ -136,6 +109,13 @@ function whoAllows(
     return !who.exceptTags?.some((t) => hasTag(target, t, rules));
 }
 
+const ONCE_PER_TURN: ReadonlySet<TriggerKind> = new Set([
+    'onEnter',
+    'onExit',
+    'onTurnStart',
+    'onTurnEnd',
+]);
+
 export function fireTrigger(
     ps: BattleParticipant[],
     src: FireSource,
@@ -165,167 +145,82 @@ export function fireTrigger(
     )
         return none;
 
-    const once =
-        kind === 'onEnter' ||
-        kind === 'onExit' ||
-        kind === 'onTurnStart' ||
-        kind === 'onTurnEnd';
+    const once = ONCE_PER_TURN.has(kind);
 
     // enter, turn start and turn end share one key: a creature triggers a zone once per turn
     const key = `${src.hitKey}:${kind === 'onExit' ? 'out' : 'in'}`;
 
     if (once && target.battleData.zoneHits?.[key] === ctx.round) return none;
 
-    let next = once
-        ? replaceParticipant(ps, {
-              ...target,
-              battleData: {
-                  ...target.battleData,
-                  zoneHits: {
-                      ...Object.fromEntries(
-                          Object.entries(
-                              target.battleData.zoneHits ?? {}
-                          ).filter(([, r]) => r >= ctx.round - 1)
-                      ),
-                      [key]: ctx.round,
-                  },
-              },
-          })
-        : ps;
+    const run: ZoneRun = {
+        participants: once ? markZoneHit(ps, target, key, ctx.round) : ps,
+        messages: [],
+    };
 
-    const messages: LogLine[] = [];
+    const hit: ZoneHit = { src, trigger, target, owner, ctx };
 
-    let halved = false;
+    const save = trigger.save && rollZoneSave(run, hit, trigger.save);
 
-    let save: { success: boolean; margin: number } | undefined;
+    if (
+        (save?.success && !trigger.saveHalf) ||
+        passesZoneTest(run, hit) ||
+        zoneAttackMisses(run, hit)
+    )
+        return { ...run, failed: false };
 
-    if (trigger.save) {
-        const res = savesOf(ctx.rules).roll({
-            target: findParticipant(next, targetId) ?? target,
-            ability: trigger.save.ability,
-            dc: src.dc,
-            participants: next,
-            rules: ctx.rules,
-            rng: ctx.rng,
-            vsSpell: true,
-            source: { conditions: conditionKeysOf(trigger.effects) },
-            round: ctx.round,
-            map: ctx.map,
-        });
+    const known =
+        findParticipant(run.participants, targetId)?.battleData.activeEffects ??
+        [];
 
-        next = applyRollUses(next, res.uses, ctx.round);
+    applyZoneEffects(run, hit, save);
 
-        if (res.rollModLines) messages.push(...res.rollModLines);
+    if (src.anchorId)
+        run.participants = bindToAnchor(run.participants, targetId, known, src);
 
-        save = {
-            success: res.success,
-            margin: src.dc === undefined ? 0 : res.total - src.dc,
-        };
-
-        if (res.bonusDice?.length)
-            messages.push(diceBonusLine(target.basicInfo.name, res.bonusDice));
-
-        messages.push(
-            textRef('battleLog.spellFx.zoneSave', {
-                target: target.basicInfo.name,
-                spell: src.spellName,
-                ability: trigger.save.ability.toUpperCase(),
-                total: res.total,
-                dc: src.dc ?? '-',
-                success: String(res.success),
-            })
+    if (src.zoneId && ctx.map?.spellZones?.[src.zoneId]?.move?.carry)
+        run.participants = tagCarried(
+            run.participants,
+            targetId,
+            known,
+            src.zoneId
         );
 
-        const settled = emitAndSettle(
-            next,
-            saveResolvedEvent({
-                actorId: src.casterId,
-                targetId,
-                ability: trigger.save.ability,
-                success: res.success,
-            }),
-            ctx
-        );
+    const map = afterFire(ctx.map, src.zoneId);
 
-        if (settled) {
-            next = settled.participants;
-            messages.push(...settled.messages);
-        }
+    return { ...run, failed: true, ...(map && { map }) };
+}
 
-        if (res.success && !trigger.saveHalf)
-            return { participants: next, messages, failed: false };
+const markZoneHit = (
+    ps: BattleParticipant[],
+    target: BattleParticipant,
+    key: string,
+    round: number
+): BattleParticipant[] =>
+    replaceParticipant(ps, {
+        ...target,
+        battleData: {
+            ...target.battleData,
+            zoneHits: {
+                ...Object.fromEntries(
+                    Object.entries(target.battleData.zoneHits ?? {}).filter(
+                        ([, r]) => r >= round - 1
+                    )
+                ),
+                [key]: round,
+            },
+        },
+    });
 
-        halved = res.success;
-    }
+function applyZoneEffects(
+    run: ZoneRun,
+    { src, trigger, target, owner, ctx }: ZoneHit,
+    save: ZoneSave | undefined
+): void {
+    const { round, rng, map, rules } = ctx;
 
-    if (trigger.systemTest) {
-        const resist = ruleSystemOf(ctx.rules).magic.tested?.resistTest;
+    const targetId = target.basicInfo.id;
 
-        if (!resist) {
-            messages.push(
-                textRef('battleLog.spellFx.zoneTestUnsupported', {
-                    target: target.basicInfo.name,
-                    spell: src.spellName,
-                })
-            );
-
-            return { participants: next, messages, failed: false };
-        }
-
-        const tested = resist({
-            target: findParticipant(next, targetId) ?? target,
-            caster: owner,
-            participants: next,
-            test: trigger.systemTest.test,
-            difficulty: trigger.systemTest.difficulty,
-            castSl: 0,
-            rules: ctx.rules,
-            map: ctx.map,
-            rng: ctx.rng,
-        });
-
-        messages.push(...tested.lines);
-
-        if (tested.passed) return { participants: next, messages, failed: false };
-    }
-
-    const zoneAttack = ruleSystemOf(ctx.rules).combat.zoneAttack;
-
-    // system rule: a base without combat.zoneAttack auto-hits, and the log says so
-    if (trigger.attack && !zoneAttack)
-        messages.push(
-            textRef('battleLog.spellFx.zoneAutoHit', {
-                target: target.basicInfo.name,
-                spell: src.spellName,
-            })
-        );
-
-    if (trigger.attack && zoneAttack) {
-        const bonus = src.attackBonus ?? 0;
-
-        const ac = getEffectiveArmorClass(
-            findParticipant(next, targetId) ?? target,
-            next
-        );
-
-        const { roll, hit } = zoneAttack({ rng: ctx.rng, bonus, ac });
-
-        messages.push(
-            textRef('battleLog.spellFx.zoneAttack', {
-                target: target.basicInfo.name,
-                spell: src.spellName,
-                roll,
-                bonus,
-                total: roll + bonus,
-                ac,
-                hit: String(hit),
-            })
-        );
-
-        if (!hit) return { participants: next, messages, failed: false };
-    }
-
-    const rolled = src.dice ? rollDice(src.dice, ctx.rng) : undefined;
+    const rolled = src.dice ? rollDice(src.dice, rng) : undefined;
 
     const event = {
         type: 'spellCast' as const,
@@ -333,82 +228,61 @@ export function fireTrigger(
         actorId: src.casterId,
         targetIds: [targetId],
         ...(rolled !== undefined && {
-            roll: halved ? Math.floor(rolled / 2) : rolled,
+            roll: save?.success ? Math.floor(rolled / 2) : rolled,
         }),
     };
 
-    const known =
-        findParticipant(next, targetId)?.battleData.activeEffects ?? [];
-
     const applyOne = (effect: NonRandomEffect, i: number) => {
         const r = applyEffect({
-            participants: next,
+            participants: run.participants,
             ability: zoneAbility(src),
             effectIndex: 200 + i,
             ownerId: src.casterId,
             effect,
             targetIds: [targetId],
             event,
-            ctx: {
-                round: ctx.round,
-                rng: ctx.rng,
-                map: ctx.map,
-                rules: ctx.rules,
-            },
+            ctx: { round, rng, map, rules },
         });
 
-        next = r.participants;
-        messages.push(...r.messages);
+        run.participants = r.participants;
+        run.messages.push(...r.messages);
 
         for (const downed of r.downed ?? []) {
-            const d = resolveDowned(next, downed, {
-                round: ctx.round,
-                rng: ctx.rng,
-                rules: ctx.rules,
+            const d = resolveDowned(run.participants, downed, {
+                round,
+                rng,
+                rules,
             });
 
-            next = d.participants;
-            messages.push(...d.messages);
+            run.participants = d.participants;
+            run.messages.push(...d.messages);
         }
 
         for (const ev of r.events ?? []) {
-            const settled = emitAndSettle(next, ev, ctx);
+            const settled = emitAndSettle(run.participants, ev, ctx);
 
             if (!settled) continue;
 
-            next = settled.participants;
-            messages.push(...settled.messages);
+            run.participants = settled.participants;
+            run.messages.push(...settled.messages);
         }
     };
 
     trigger.effects.forEach((effect, i) => {
         if (effect.kind !== 'when') return applyOne(effect, i);
 
-        const current = findParticipant(next, src.casterId) ?? owner;
+        const current =
+            findParticipant(run.participants, src.casterId) ?? owner;
 
         // the creature in the zone stands as actor so `actorIsEnemy` splits foes from allies
         whenBranch(effect, {
             owner: current,
             targetId,
-            participants: next,
+            participants: run.participants,
             event: { ...event, actorId: targetId },
-            ctx: { rules: ctx.rules, map: ctx.map, save },
+            ctx: { rules, map, save },
         }).forEach((branch) => applyOne(branch, i));
     });
-
-    if (src.anchorId) next = bindToAnchor(next, targetId, known, src);
-
-    if (src.zoneId && ctx.map?.spellZones?.[src.zoneId]?.move?.carry)
-        next = tagCarried(next, targetId, known, src.zoneId);
-
-    const map = afterFire(ctx.map, src.zoneId);
-
-    return {
-        participants: next,
-        messages,
-        failed: true,
-        ...(map && { map }),
-    };
 }
 
 function afterFire(

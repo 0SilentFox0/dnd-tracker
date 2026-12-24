@@ -1,13 +1,14 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import type { MaskEdit, TerrainEditorApi, TerrainPoint, TerrainPointerPhase, TerrainToolDef } from './editor-types';
 import { useTerrainBrush } from './useTerrainBrush';
-import { useTerrainDraft } from './useTerrainDraft';
+import { type TerrainDraft, useTerrainDraft } from './useTerrainDraft';
 import { useTerrainHistory } from './useTerrainHistory';
 import { useTerrainStroke } from './useTerrainStroke';
 
+import type { HistoryStep } from '@/lib/utils/terrain/history';
 import type { DirtyRect } from '@/lib/utils/terrain/mask/brush';
 import { growMaskSet, type MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { createTileLog } from '@/lib/utils/terrain/mask/tiles';
@@ -21,7 +22,38 @@ interface Args {
     initialTool?: string;
     stampTypes?: readonly string[];
     onMasksChanged?: (dirty?: DirtyRect | null, masks?: readonly number[]) => void;
+    /** Stamps of a stroke still being drawn: the picture shows them, React gets the scene with the release. */
+    onStampsChanged?: (scene: TerrainScene) => void;
     groundOf?: (p: TerrainPoint) => TerrainPoint;
+}
+
+/** Writes of a mode's tool to the masks; `commit` makes them one step. */
+function createMaskEdit(draft: TerrainDraft, record: (step: HistoryStep) => void, onMasksChanged: Args['onMasksChanged']): MaskEdit {
+    const { maskSet } = draft;
+
+    const tiles = createTileLog(maskSet);
+
+    return {
+        write(area, fn, only) {
+            const touched = only ?? maskSet.data.map((_, i) => i);
+
+            growMaskSet(maskSet, Math.max(-1, ...touched) + 1);
+            tiles.remember(area, touched);
+
+            const rect = fn(maskSet) ?? area;
+
+            for (const m of touched) draft.touchMask(m);
+
+            onMasksChanged?.(rect, touched);
+        },
+        commit() {
+            const diff = tiles.diff();
+
+            tiles.clear();
+
+            if (diff.length > 0) record({ kind: 'mask', diff });
+        },
+    };
 }
 
 // Pointer coordinates are in scene units.
@@ -33,6 +65,7 @@ export function useTerrainEditor({
     initialTool = 'material',
     stampTypes,
     onMasksChanged,
+    onStampsChanged,
     groundOf,
 }: Args) {
     const draft = useTerrainDraft(scene, masks);
@@ -43,7 +76,14 @@ export function useTerrainEditor({
 
     const settings = useTerrainBrush({ scene, mode, stampTypes, draft });
 
-    const { record, ...history } = useTerrainHistory(draft, onMasksChanged);
+    const { record, beginStroke, endStroke, ...history } = useTerrainHistory(draft, onMasksChanged);
+
+    const drawing = useRef(false);
+
+    const drawStamps = (next: TerrainScene) => {
+        draft.stageScene(next);
+        onStampsChanged?.(next);
+    };
 
     const stroke = useTerrainStroke({
         draft,
@@ -51,11 +91,16 @@ export function useTerrainEditor({
         settings,
         scale: masks.w / scene.size.w,
         onPainted: onMasksChanged,
+        onSprayed: drawStamps,
         onDone: record,
     });
 
     const updateScene: TerrainEditorApi['updateScene'] = (patch, opts) => {
         const current = draft.current();
+
+        const stampsOnly = !!patch.stamps && Object.keys(patch).length === 1;
+
+        if (opts?.undoable === false && drawing.current && stampsOnly) return drawStamps({ ...current, ...patch });
 
         const before: Partial<TerrainScene> = {};
 
@@ -68,31 +113,7 @@ export function useTerrainEditor({
         else record({ kind: 'scene', before: opts?.before ?? before, after: patch });
     };
 
-    const beginMaskEdit = (): MaskEdit => {
-        const tiles = createTileLog(maskSet);
-
-        return {
-            write(area, fn, only) {
-                const touched = only ?? maskSet.data.map((_, i) => i);
-
-                growMaskSet(maskSet, Math.max(-1, ...touched) + 1);
-                tiles.remember(area, touched);
-
-                const rect = fn(maskSet) ?? area;
-
-                for (const m of touched) draft.touchMask(m);
-
-                onMasksChanged?.(rect, touched);
-            },
-            commit() {
-                const diff = tiles.diff();
-
-                tiles.clear();
-
-                if (diff.length > 0) record({ kind: 'mask', diff });
-            },
-        };
-    };
+    const beginMaskEdit = () => createMaskEdit(draft, record, onMasksChanged);
 
     const api: TerrainEditorApi = {
         get scene() {
@@ -110,8 +131,19 @@ export function useTerrainEditor({
     const custom = extraTools.find((t) => t.id === tool);
 
     const route = (phase: TerrainPointerPhase) => (p: TerrainPoint) => {
+        if (phase === 'down') {
+            drawing.current = true;
+            beginStroke();
+        }
+
         if (custom) custom.onPointer(phase, p, api);
         else stroke[phase](p);
+
+        if (phase !== 'up') return;
+
+        drawing.current = false;
+        endStroke();
+        draft.catchUp();
     };
 
     return {

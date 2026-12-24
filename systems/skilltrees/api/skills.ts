@@ -4,7 +4,7 @@ import {
     campaignGet,
     campaignPost,
     createCampaignCrudApi,
-} from '@/lib/api/client';
+} from '@/lib/api/systems-kit';
 import type {
     GroupedSkillPayload,
     PersonalSkillOption,

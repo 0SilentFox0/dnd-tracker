@@ -1,7 +1,7 @@
 import { SUMMON_COUNT_BOUNDS } from '@/lib/constants/spells';
 import { castValueOr } from '@/lib/utils/abilities/engine/core/cast-values';
 import { whenBranch } from '@/lib/utils/abilities/engine/core/when';
-import { conditionReadsSave } from '@/lib/utils/abilities/registry/conditions';
+import { conditionReadsSave } from '@/lib/utils/abilities/registry/condition-needs';
 import { applyEffect } from '@/lib/utils/abilities/registry/effects';
 import { pickWeighted } from '@/lib/utils/abilities/registry/effects/forced';
 import type { Effect } from '@/lib/utils/abilities/schema';

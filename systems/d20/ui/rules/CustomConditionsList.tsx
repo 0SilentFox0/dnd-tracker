@@ -4,8 +4,7 @@ import { useTranslations } from 'next-intl';
 import { Trash2 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
-import type { RulesFormState } from '@/lib/hooks/campaigns';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { type RulesFormState, useTranslator } from '@/lib/hooks/systems-kit';
 
 type CustomConditions = NonNullable<
     RulesFormState['data']['conditions']['custom']

@@ -8,11 +8,14 @@ import {
     empty,
     featsById,
     refs,
+    rogue,
     scores,
     sorcerer,
     spells,
 } from '@/systems/d20/__tests__/rules/choices/fixtures';
+import type { ChoiceRefsView } from '@/systems/d20/hooks/hero';
 import { ChoicesEditor } from '@/systems/d20/ui/hero/choices/editor/ChoicesEditor';
+import type { BackgroundData } from '@/types/backgrounds';
 import type { ChoicesState } from '@/types/choices';
 import type { GameClassData } from '@/types/classes';
 
@@ -47,6 +50,18 @@ const kitClass: GameClassData = {
     ],
 };
 
+const sage: BackgroundData = {
+    id: 'sage',
+    name: 'Sage',
+    icon: null,
+    description: 'A scholar',
+    originFeatId: 'f-mi',
+    equipmentText: 'A book',
+    skillProficiencies: ['arcana', 'history'],
+    toolProficiencies: ['Ink', 'Quill'],
+    choices: [{ id: 'lore', label: 'Lore', level: 1, count: 1, kind: 'skill' }],
+};
+
 const kitView = {
     ...view,
     classesById: { ...view.classesById, [kitClass.id]: kitClass },
@@ -57,11 +72,13 @@ function Harness({
     classMode,
     level = 1,
     refs: harnessRefs = view,
+    only,
 }: {
     initial: ChoicesState;
     classMode: boolean;
     level?: number;
-    refs?: typeof view;
+    refs?: ChoiceRefsView;
+    only?: { classId: string; level: number; multiclass?: boolean };
 }) {
     const [data, set] = useState<ChoicesState>(initial);
 
@@ -80,6 +97,7 @@ function Harness({
                         },
                     ],
                 }}
+                only={only}
             />
             <output data-testid="json">{JSON.stringify(data)}</output>
         </>
@@ -143,5 +161,106 @@ describe('ChoicesEditor', () => {
         );
 
         expect(screen.queryByText('Starting Equipment')).toBeNull();
+    });
+
+    it('a background replaces a free origin feat and brings its own', () => {
+        render(
+            <Harness
+                initial={{
+                    ...empty,
+                    backgroundId: 'sage',
+                    feats: [
+                        { id: 'f-asi', source: 'dm' },
+                        { id: 'f-alert', source: 'origin' },
+                    ],
+                }}
+                classMode
+                refs={{ ...view, backgroundsById: { sage } }}
+            />
+        );
+
+        const section = screen
+            .getByRole('heading', { name: 'choices.editor.background' })
+            .closest('section');
+
+        expect(section?.textContent).toContain(
+            'A scholargameTerms.dndSkills.arcana, gameTerms.dndSkills.historyInk, QuillA bookchoices.editor.originFirst'
+        );
+        expect(
+            screen.getByText('choices.editor.backgroundFeat {"name":"Magic Initiate"}')
+        ).toBeTruthy();
+        expect(screen.getByText('Cantrips')).toBeTruthy();
+        expect(
+            screen.queryByRole('heading', { name: 'choices.editor.originFeat' })
+        ).toBeNull();
+
+        fireEvent.click(
+            screen.getByRole('button', { name: 'choices.editor.replaceOrigin' })
+        );
+
+        expect(json().feats).toEqual([{ id: 'f-asi', source: 'dm' }]);
+        expect(screen.queryByRole('alert')).not.toHaveTextContent(
+            'choices.editor.originFirst'
+        );
+    });
+
+    it('an origin feat is swapped without touching the others', () => {
+        render(
+            <Harness
+                initial={{
+                    ...empty,
+                    feats: [
+                        { id: 'f-alert', source: 'origin' },
+                        { id: 'f-asi', source: 'dm' },
+                    ],
+                }}
+                classMode
+            />
+        );
+
+        fireEvent.click(screen.getByRole('radio', { name: /Magic Initiate/ }));
+
+        expect(json().feats).toEqual([
+            { id: 'f-asi', source: 'dm' },
+            { id: 'f-mi', source: 'origin' },
+        ]);
+    });
+
+    it('a level-up shows one class: picks of the new level and growing ones', () => {
+        render(
+            <Harness
+                initial={{
+                    ...empty,
+                    classes: [
+                        { classId: rogue.id, level: 1 },
+                        { classId: sorcerer.id, level: 4 },
+                    ],
+                }}
+                classMode
+                level={5}
+                only={{ classId: sorcerer.id, level: 4, multiclass: true }}
+            />
+        );
+
+        expect(
+            screen.getAllByRole('heading').map((h) => h.textContent)
+        ).toEqual(['Sorcerer 4']);
+        expect(screen.getByText('Cantrips')).toBeTruthy();
+        expect(screen.getByText('Metamagic')).toBeTruthy();
+        expect(
+            screen.getAllByText('Ability Score Improvement').length
+        ).toBeGreaterThan(0);
+        expect(screen.queryByText('Prepared Spells')).toBeNull();
+
+        fireEvent.click(screen.getByRole('checkbox', { name: /Quickened/ }));
+
+        expect(json().classes).toEqual([
+            { classId: rogue.id, level: 1 },
+            {
+                classId: sorcerer.id,
+                level: 4,
+                choices: { metamagic: [{ id: 'quickened' }] },
+            },
+        ]);
     });
 });

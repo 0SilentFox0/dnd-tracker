@@ -6,16 +6,12 @@ import { loadTileImage, visibleTileIds as getVisibleTileIds } from './assets';
 import { clearTileRasterCache, drawCachedTileViewport } from './chunk-cache';
 import type { TileRasterAssets } from './painter';
 
-import { TILE_CATALOG, tileDefinition } from '@/lib/constants/tilesets/catalog';
+import { TILE_BY_ID, tileDefinition } from '@/lib/constants/tilesets/catalog';
 import type { TileDefinition } from '@/lib/constants/tilesets/types';
 import type { GridWindow } from '@/lib/utils/battle/grid';
 import type { TileLayerChunks } from '@/lib/utils/battle/tiles/derive';
 
 let mountedCanvases = 0;
-
-const CATALOG_BY_ID = Object.fromEntries(
-    TILE_CATALOG.map((definition) => [definition.id, definition])
-);
 
 export interface TileRenderState {
     mapId: string;
@@ -137,7 +133,7 @@ export function TileCanvas({
             version: tiles.version,
             chunks: tiles.chunks,
             assets,
-            catalog: CATALOG_BY_ID,
+            catalog: TILE_BY_ID,
             window: viewport,
             cellPx,
             pixelRatio,

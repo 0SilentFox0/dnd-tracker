@@ -16,7 +16,6 @@ import {
     runBattleAction,
 } from '@/lib/server/battles/action-service';
 
-/** Registration and legacy transport activation are deliberately deferred to T14. */
 const operations: readonly AssistantActionDef[] = [
     ...BATTLE_READS,
     ...BATTLE_RECORD_WRITES,

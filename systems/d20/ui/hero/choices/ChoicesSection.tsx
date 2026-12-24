@@ -2,7 +2,7 @@ import { CharacterChoicesPanel } from './CharacterChoicesPanel';
 
 import { useProfile } from '@/components/character-profile/ProfileContext';
 import type { HeroChoicesSectionProps } from '@/components/systems/types';
-import { useCampaignRules } from '@/lib/hooks/campaigns';
+import { useCampaignRules } from '@/lib/hooks/systems-kit';
 
 export function ChoicesSection({ formData, onSaved }: HeroChoicesSectionProps) {
     const { campaignId, characterId } = useProfile();

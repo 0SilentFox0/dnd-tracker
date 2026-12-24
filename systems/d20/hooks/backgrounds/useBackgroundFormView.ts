@@ -1,6 +1,6 @@
 import { useDeferredValue, useMemo } from 'react';
 
-import { useFeats } from '@/lib/hooks/feats';
+import { useFeats } from '@/lib/hooks/systems-kit';
 import type { BackgroundData, BackgroundFormData } from '@/types/backgrounds';
 
 export function useBackgroundFormView(

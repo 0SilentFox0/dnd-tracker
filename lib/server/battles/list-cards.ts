@@ -10,12 +10,12 @@ import { prisma } from '@/lib/db';
 import { isPreviewSafeBackground } from '@/lib/utils/battle/grid/map-editor';
 import { battleSceneListSelect } from '@/lib/utils/battle/store/scene-list-select';
 import { fromJson } from '@/lib/utils/common/json';
+import type { BattlePreparationParticipant } from '@/types/battle';
 import type {
     BattleFace,
     BattleListCardData,
-    BattlePreparationParticipant,
     BattleSideSummary,
-} from '@/types/battle';
+} from '@/types/battle-list';
 
 const MAX_FACES = 5;
 

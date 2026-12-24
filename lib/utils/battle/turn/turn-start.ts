@@ -1,11 +1,8 @@
-import {
-    applyDOTEffects,
-    applyHOTEffects,
-    armEffects,
-    countDownAtTurnStart,
-} from './effects';
-import { runTurnHooks } from './hooks';
 import { resetTurnFlags } from './turn-flags';
+import {
+    applyStartOfTurnDamage,
+    type StartOfTurnHazard,
+} from './turn-start-damage';
 
 import { CombatStatus, isRecharge } from '@/lib/constants/battle';
 import { textRef } from '@/lib/i18n/text-ref';
@@ -13,7 +10,6 @@ import {
     findParticipant,
     isActive,
     replaceParticipant,
-    sitsOutTurn,
     updateParticipant,
 } from '@/lib/utils/abilities/engine/core/participants';
 import {
@@ -21,39 +17,24 @@ import {
     runAbilities,
 } from '@/lib/utils/abilities/engine/core/run-abilities';
 import type { Rng } from '@/lib/utils/abilities/engine/core/types';
-import { dropBreakOnDamage } from '@/lib/utils/abilities/engine/effects/hp';
 import { forcedSkipsTurn } from '@/lib/utils/abilities/registry/effects/forced';
 import { dropHelpFrom } from '@/lib/utils/battle/actions/effects';
-import {
-    damageTakenEvent,
-    emitAndSettle,
-    healedEvent,
-} from '@/lib/utils/battle/common/emit-events';
-import { applyDamageConsequences } from '@/lib/utils/battle/damage/consequences';
+import { emitAndSettle } from '@/lib/utils/battle/common/emit-events';
 import { clearGuardedDamage } from '@/lib/utils/battle/damage/regen-guard';
-import {
-    hazardHit,
-    hazardLabel,
-    hazardUnder,
-} from '@/lib/utils/battle/grid/hazard';
 import { landDive } from '@/lib/utils/battle/maneuvers';
 import { offMapOf } from '@/lib/utils/battle/participant/off-map';
 import {
     autoUnconscious,
     hasEffectMarker,
 } from '@/lib/utils/battle/participant/state';
-import { hasAnchors } from '@/lib/utils/battle/spell/anchored-zone';
 import { pruneDeadInlineGrants } from '@/lib/utils/battle/spell/inline-grant';
-import { resolvePendingHits } from '@/lib/utils/battle/spell/pending-hits';
-import { zoneCasterTurnStart } from '@/lib/utils/battle/spell/zone-schedule';
-import { zoneTurnStart } from '@/lib/utils/battle/spell/zone-triggers';
 import { rollDie } from '@/lib/utils/common/dice';
 import type { Ruleset } from '@/lib/utils/rules';
-import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import type { AbilityEvent } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';
+
+export type { StartOfTurnHazard } from './turn-start-damage';
 
 export interface StartOfTurnResult {
     participant: BattleParticipant;
@@ -68,14 +49,6 @@ export interface StartOfTurnResult {
     pending?: true;
     hazard?: StartOfTurnHazard;
     map?: BattleMapConfig;
-}
-
-export interface StartOfTurnHazard {
-    message: LogLine;
-    damage: number;
-    hpBefore: number;
-    label: LogLine;
-    damageType: string;
 }
 
 function rechargePools(
@@ -125,269 +98,6 @@ function rechargePools(
     return { participant: updated, messages };
 }
 
-interface StartOfTurnDamage {
-    participant: BattleParticipant;
-    others: BattleParticipant[];
-    damageMessages: LogLine[];
-    healMessages: LogLine[];
-    expiredEffects: LogLine[];
-    hazard?: StartOfTurnHazard;
-    killedByRules: boolean;
-    systemDowned: boolean;
-    systemSkip: boolean;
-    systemPending: boolean;
-    events: AbilityEvent[];
-    map?: BattleMapConfig;
-}
-
-function applyStartOfTurnDamage(
-    participant: BattleParticipant,
-    allParticipants: BattleParticipant[],
-    currentRound: number,
-    rng: Rng,
-    map: BattleMapConfig | null | undefined,
-    rules: Ruleset
-): StartOfTurnDamage {
-    let updatedParticipant = participant;
-
-    let others = allParticipants;
-
-    const damageMessages: LogLine[] = [];
-
-    const healMessages: LogLine[] = [];
-
-    let expiredEffects: LogLine[] = [];
-
-    let hazardResult: StartOfTurnHazard | undefined;
-
-    let killedByRules = false;
-
-    let zoneMap: BattleMapConfig | undefined;
-
-    let systemDowned = false;
-
-    let systemSkip = false;
-
-    let systemPending = false;
-
-    const events: (AbilityEvent | null)[] = [];
-
-    if (updatedParticipant.battleData.pendingHits?.length) {
-        const hits = resolvePendingHits(
-            replaceParticipant(allParticipants, updatedParticipant),
-            updatedParticipant.basicInfo.id,
-            { round: currentRound, rng, rules }
-        );
-
-        others = hits.participants;
-        updatedParticipant =
-            findParticipant(others, updatedParticipant.basicInfo.id) ??
-            updatedParticipant;
-        damageMessages.push(...hits.messages);
-    }
-
-    if (
-        updatedParticipant.combatStats.status !== CombatStatus.DEAD &&
-        updatedParticipant.combatStats.status !== CombatStatus.UNCONSCIOUS &&
-        !sitsOutTurn(updatedParticipant, currentRound)
-    ) {
-        const dotResult = applyDOTEffects(updatedParticipant, others, rng);
-
-        const beforeDot = updatedParticipant;
-
-        const dotDamage = beforeDot.combatStats.currentHp - dotResult.newHp;
-
-        const hurt = dropBreakOnDamage(
-            {
-                ...updatedParticipant,
-                combatStats: {
-                    ...updatedParticipant.combatStats,
-                    currentHp: dotResult.newHp,
-                },
-            },
-            dotDamage
-        );
-
-        const dotRules =
-            dotDamage > 0
-                ? applyDamageConsequences({
-                      before: beforeDot,
-                      after: hurt,
-                      amount: dotDamage,
-                      rules,
-                      rng,
-                      participants: others,
-                  })
-                : null;
-
-        events.push(
-            damageTakenEvent({
-                actorId:
-                    beforeDot.battleData.activeEffects.find((e) => e.dotDamage)
-                        ?.source?.participantId ?? null,
-                targetId: beforeDot.basicInfo.id,
-                amount: dotDamage,
-                damageType: beforeDot.battleData.activeEffects.find(
-                    (e) => e.dotDamage
-                )?.dotDamage?.damageType,
-            })
-        );
-        updatedParticipant = dotRules?.participant ?? hurt;
-        others = dotRules?.participants ?? others;
-        killedByRules =
-            updatedParticipant.combatStats.status === CombatStatus.DEAD;
-        damageMessages.push(
-            ...dotResult.damageMessages,
-            ...(dotRules?.messages ?? [])
-        );
-
-        const startHooks = ruleSystemOf(rules).combat.turn?.onTurnStart;
-
-        const ticks =
-            startHooks &&
-            runTurnHooks(startHooks, {
-                participants: replaceParticipant(others, updatedParticipant),
-                id: updatedParticipant.basicInfo.id,
-                round: currentRound,
-                rng,
-                rules,
-                applyDamage: applyDamageConsequences,
-            });
-
-        if (ticks) {
-            others = ticks.participants;
-            updatedParticipant =
-                findParticipant(others, updatedParticipant.basicInfo.id) ??
-                updatedParticipant;
-            damageMessages.push(...ticks.messages);
-            systemDowned = ticks.downed === true;
-            systemSkip = ticks.skipTurn === true;
-            systemPending = ticks.pending === true;
-        }
-
-        const hazard =
-            map && updatedParticipant.combatStats.currentHp > 0
-                ? hazardUnder(map, updatedParticipant, undefined, {
-                      participants: others,
-                      rules,
-                  })
-                : null;
-
-        const hit =
-            hazard &&
-            hazardHit(
-                updatedParticipant,
-                hazard,
-                currentRound,
-                others,
-                rng,
-                rules
-            );
-
-        if (hit) {
-            hazardResult = {
-                message: hit.message,
-                damage: hit.damage,
-                hpBefore: updatedParticipant.combatStats.currentHp,
-                label: hazardLabel(hazard.label),
-                damageType: hazard.damage?.type ?? '',
-            };
-            events.push(
-                damageTakenEvent({
-                    actorId: hazard.damage?.casterId ?? null,
-                    targetId: updatedParticipant.basicInfo.id,
-                    amount: hit.damage,
-                    damageType: hazard.damage?.type,
-                })
-            );
-            updatedParticipant = hit.participant;
-            others = hit.participants;
-            killedByRules =
-                updatedParticipant.combatStats.status === CombatStatus.DEAD;
-            damageMessages.push(...hit.consequences);
-        }
-
-        if (
-            map &&
-            (map.spellZones || hasAnchors([...others, updatedParticipant])) &&
-            updatedParticipant.combatStats.currentHp > 0
-        ) {
-            const id = updatedParticipant.basicInfo.id;
-
-            const zones = zoneTurnStart(
-                map,
-                replaceParticipant(others, updatedParticipant),
-                id,
-                { round: currentRound, rng, rules }
-            );
-
-            const sched = zoneCasterTurnStart({
-                map: zones.map ?? map,
-                participants: zones.participants,
-                casterId: id,
-                round: currentRound,
-                rng,
-                rules,
-            });
-
-            if (sched.map && sched.map !== map) zoneMap = sched.map;
-
-            others = sched.participants;
-            updatedParticipant = findParticipant(others, id) ?? updatedParticipant;
-            killedByRules =
-                updatedParticipant.combatStats.status === CombatStatus.DEAD;
-            damageMessages.push(...zones.messages, ...sched.messages);
-        }
-
-        const hotResult = applyHOTEffects(
-            updatedParticipant,
-            replaceParticipant(others, updatedParticipant)
-        );
-
-        events.push(
-            healedEvent({
-                actorId:
-                    updatedParticipant.battleData.activeEffects.find(
-                        (e) => e.hotHeal && !e.hotHeal.temp
-                    )?.source?.participantId ?? null,
-                targetId: updatedParticipant.basicInfo.id,
-                amount:
-                    hotResult.newHp - updatedParticipant.combatStats.currentHp,
-            })
-        );
-
-        updatedParticipant = {
-            ...updatedParticipant,
-            combatStats: {
-                ...updatedParticipant.combatStats,
-                currentHp: hotResult.newHp,
-                tempHp: hotResult.newTempHp,
-            },
-        };
-        healMessages.push(...hotResult.healMessages);
-
-        const counted = countDownAtTurnStart(updatedParticipant);
-
-        expiredEffects = counted.expired;
-        updatedParticipant = armEffects(counted.participant);
-    }
-
-    return {
-        participant: updatedParticipant,
-        others,
-        damageMessages,
-        healMessages,
-        expiredEffects,
-        hazard: hazardResult,
-        killedByRules,
-        systemDowned,
-        systemSkip,
-        systemPending,
-        events: events.filter((e): e is AbilityEvent => !!e),
-        ...(zoneMap && { map: zoneMap }),
-    };
-}
-
 /** `map`: a hazard cell under the participant damages after DoT. */
 export function processStartOfTurn(
     participant: BattleParticipant,
@@ -404,10 +114,7 @@ export function processStartOfTurn(
     const damage = applyStartOfTurnDamage(
         recharged.participant,
         allParticipants,
-        currentRound,
-        rng,
-        map,
-        rules
+        { round: currentRound, rng, map, rules }
     );
 
     const {

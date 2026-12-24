@@ -13,7 +13,6 @@ const base = 'campaigns/[id]/battles';
 
 const battle = `${base}/[battleId]`;
 
-/** Coverage metadata only; T14 activates the executable catalog and transports together. */
 export const battleActionCoverage = () => {
     const system = systemOperations();
 

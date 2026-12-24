@@ -75,4 +75,86 @@ describe('ActionGrid groups', () => {
 
         expect(p.actions.magic).toHaveBeenCalledTimes(1);
     });
+
+    describe('every tile at once', () => {
+        const all = (over: { status?: object; pending?: boolean } = {}) => {
+            const run = vi.fn();
+
+            render(
+                <ActionGrid
+                    turn={
+                        {
+                            ...(turn(over.status ?? {}) as object),
+                            gateResult: 'none',
+                            strikeAndReturn: { available: true, run },
+                        } as never
+                    }
+                    channelLabel="Канал"
+                    gateLabel="Брама"
+                    pending={over.pending ?? false}
+                    available={{
+                        channel: true,
+                        magic: true,
+                        bonus: true,
+                        ability: true,
+                        core: true,
+                        gear: true,
+                        endTurn: false,
+                    }}
+                    actions={{
+                        ...props().actions,
+                        channel: vi.fn(),
+                        ability: vi.fn(),
+                        core: vi.fn(),
+                        gear: vi.fn(),
+                    }}
+                />
+            );
+
+            return { run, tiles: screen.getAllByRole('button') };
+        };
+
+        const usedOf = (tiles: HTMLElement[]) =>
+            tiles.map((tile) => (tile as HTMLButtonElement).disabled);
+
+        it('keeps the order, the gate result takes no digit', () => {
+            const { tiles } = all();
+
+            expect(tiles).toHaveLength(9);
+            expect(tiles[2]).toHaveTextContent('Канал');
+            expect(tiles[5]).toHaveTextContent('Брама');
+            expect(
+                tiles.map((tile) => tile.querySelector('kbd')?.textContent)
+            ).toEqual(['1', '2', '3', '4', '5', undefined, '6', '7', '8']);
+            expect(usedOf(tiles)).toEqual(tiles.map((_, i) => i === 5));
+        });
+
+        it('the spent action, the skipped turn and a pending request block their tiles', () => {
+            const spent = usedOf(all({ status: { actionUsed: true } }).tiles);
+
+            cleanup();
+
+            const skipped = usedOf(all({ status: { skipped: true } }).tiles);
+
+            cleanup();
+
+            const pending = usedOf(all({ pending: true }).tiles);
+
+            const [open, off] = [false, true];
+
+            expect(spent).toEqual([
+                off,
+                off,
+                off,
+                off,
+                open,
+                off,
+                open,
+                open,
+                open,
+            ]);
+            expect(skipped).toEqual([...Array(8).fill(off), open]);
+            expect(pending).toEqual(Array(9).fill(off));
+        });
+    });
 });

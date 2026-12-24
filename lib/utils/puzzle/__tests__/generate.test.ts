@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { generatePuzzle, mulberry32, pieceSize } from '../generate';
+import { generatePuzzle, pieceSize } from '../generate';
 
 import { PUZZLE_MAX_PIECES, PUZZLE_MIN_PIECES } from '@/lib/constants/show';
 import type { PuzzleCut, PuzzleSpec } from '@/types/show';
@@ -168,21 +168,5 @@ describe('generatePuzzle', () => {
         expect(pieceSize(pieces)).toBeGreaterThan(70);
         expect(pieceSize(pieces)).toBeLessThan(130);
         expect(pieceSize([])).toBe(0);
-    });
-});
-
-describe('mulberry32', () => {
-    it('детермінований і в [0,1)', () => {
-        const a = mulberry32(1);
-
-        const b = mulberry32(1);
-
-        for (let i = 0; i < 20; i++) {
-            const v = a();
-
-            expect(v).toBe(b());
-            expect(v).toBeGreaterThanOrEqual(0);
-            expect(v).toBeLessThan(1);
-        }
     });
 });

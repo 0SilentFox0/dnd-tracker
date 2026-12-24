@@ -30,8 +30,8 @@ const initial: Ability = {
     effects: [{ kind: 'note', text: 'x' }],
 };
 
-function Harness() {
-    const [ability, setAbility] = useState(initial);
+function Harness({ effects = initial.effects }: Partial<Ability>) {
+    const [ability, setAbility] = useState({ ...initial, effects });
 
     return (
         <AbilityEditorProvider value={{ errorsByPath: {} } as never}>
@@ -67,6 +67,33 @@ describe('AbilityPanel flow', () => {
         expect(
             container.querySelector('[data-part="when"]')?.textContent
         ).toContain('triggers.turnStart.label');
+    });
+
+    it.each<[string, Ability['effects'][number], string]>([
+        ['text of a note', { kind: 'note', text: '7' }, 'effects.note'],
+        ['amount', { kind: 'heal', amount: 7 }, 'summary.text'],
+        [
+            'duration',
+            {
+                kind: 'guard',
+                percent: 50,
+                duration: { rounds: 7 },
+                target: 'eventTarget',
+            },
+            'summary.text',
+        ],
+    ])('keeps working while the %s is empty', (_name, effect, chip) => {
+        const { container } = render(<Harness effects={[effect]} />);
+
+        const input = screen.getByDisplayValue('7');
+
+        fireEvent.change(input, { target: { value: '' } });
+        expect(
+            container.querySelector('[data-part="then"]')?.textContent
+        ).toContain(chip);
+
+        fireEvent.change(input, { target: { value: '8' } });
+        expect(screen.getByDisplayValue('8')).toBe(input);
     });
 
     it('scrolls the matching section into view and highlights it on chip click', () => {

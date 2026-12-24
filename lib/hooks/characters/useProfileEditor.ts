@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useCharacterRoster } from './useCharacterRoster';
 import { useDmCharacterEditor } from './useDmCharacterEditor';
 
+import { useUnsavedChangesGuard } from '@/lib/hooks/common';
 import type { HeroClassMode } from '@/types/classes';
 
 export function useProfileEditor({
@@ -29,6 +30,12 @@ export function useProfileEditor({
         classesById: classMode.byId,
         onSaved: onDone,
     });
+
+    const mayLeave = useUnsavedChangesGuard(editor.dirty);
+
+    const cancel = async () => {
+        if (await mayLeave()) onDone();
+    };
 
     const { enabled: classesEnabled } = classMode;
 
@@ -80,6 +87,7 @@ export function useProfileEditor({
         editor,
         holders,
         remove,
+        cancel,
         classesEnabled,
         heroClassMode,
         showChoices: heroClassMode || hasChoices,

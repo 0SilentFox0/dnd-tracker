@@ -3,8 +3,7 @@ import { cannotSpendFortune } from '../percentile/no-fortune';
 import { wfrpState } from '../state';
 import { fateLeftOf } from './fate';
 
-import { REJECT } from '@/lib/utils/battle/kit';
-import { ruleErrorOf } from '@/lib/utils/battle/store/errors';
+import { REJECT, ruleErrorOf } from '@/lib/utils/battle/kit';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { SystemInputCtx } from '@/lib/utils/rules/systems/types';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';

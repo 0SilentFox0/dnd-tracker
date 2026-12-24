@@ -302,7 +302,7 @@ describe('мій герой', () => {
 });
 
 describe('canCastBonusSpell', () => {
-    const healingWord = { level: 1, cost: 'bonusAction' };
+    const healingWord = { id: 'word', level: 1, cost: 'bonusAction' };
 
     const hero = (current: number, hasUsedBonusAction = false) => {
         const p = createMockParticipant();
@@ -324,7 +324,7 @@ describe('canCastBonusSpell', () => {
         expect(can(hero(1))).toBe(true);
         expect(can(hero(0))).toBe(false);
         expect(can(hero(1, true))).toBe(false);
-        expect(can(hero(1), { level: 1, cost: 'action' })).toBe(false);
+        expect(can(hero(1), { ...healingWord, cost: 'action' })).toBe(false);
     });
 
     it('a system without slots asks only for the bonus action', () => {
@@ -334,6 +334,20 @@ describe('canCastBonusSpell', () => {
         expect(canCastBonusSpell(hero(0, true), [healingWord], rules)).toBe(
             false
         );
+    });
+
+    it('a spell given by an ability asks for no slot', () => {
+        const p = hero(0);
+
+        const grants = [{ spellId: 'word' }];
+
+        expect(
+            canCastBonusSpell(
+                { ...p, spellcasting: { ...p.spellcasting, grants } },
+                [healingWord],
+                DEFAULT_RULES
+            )
+        ).toBe(true);
     });
 });
 

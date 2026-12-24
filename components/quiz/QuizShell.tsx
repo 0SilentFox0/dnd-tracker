@@ -8,6 +8,7 @@ import {
 } from 'react';
 
 import './quiz.css';
+import './picks.css';
 
 interface QuizShellProps {
     header: ReactNode;

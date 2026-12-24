@@ -13,7 +13,7 @@ import {
     defineResource,
     storedEffectOwners,
 } from '@/lib/server/systems/kit';
-import { withAbilityIssues } from '@/lib/utils/abilities/read';
+import { withAbilityIssues } from '@/lib/utils/battle/kit';
 import {
     buildArtifactSetPatchInput,
     deleteArtifactSetAndClearArtifacts,

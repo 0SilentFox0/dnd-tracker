@@ -1,0 +1,137 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`drawAtlas call log > arcane-nebula { sides: 4 } 1`] = `
+{
+  "layers": {
+    "albedo": 797,
+    "bump": 37,
+    "emissive": 771,
+    "gradient": 20,
+  },
+  "order": "b999caa711f8",
+}
+`;
+
+exports[`drawAtlas call log > bone { sides: 10, units: true } 1`] = `
+{
+  "layers": {
+    "albedo": 9856,
+    "bump": 184,
+    "gradient": 50,
+  },
+  "order": "06eadd9bd26e",
+}
+`;
+
+exports[`drawAtlas call log > classic { sides: 6, image: true } 1`] = `
+{
+  "layers": {
+    "albedo": 58,
+  },
+  "order": "ff201da05afe",
+}
+`;
+
+exports[`drawAtlas call log > classic { sides: 20 } 1`] = `
+{
+  "layers": {
+    "albedo": 125,
+  },
+  "order": "bbe53513bd6b",
+}
+`;
+
+exports[`drawAtlas call log > dragon-gold { sides: 12 } 1`] = `
+{
+  "layers": {
+    "albedo": 1367,
+    "bump": 102,
+    "gradient": 96,
+    "rough": 1160,
+  },
+  "order": "431fe04f80e9",
+}
+`;
+
+exports[`drawAtlas call log > druid-oak { sides: 6 } 1`] = `
+{
+  "layers": {
+    "albedo": 90,
+    "bump": 54,
+    "gradient": 30,
+  },
+  "order": "5cef659de0fd",
+}
+`;
+
+exports[`drawAtlas call log > ice-crystal { sides: 8 } 1`] = `
+{
+  "layers": {
+    "albedo": 122,
+    "bump": 69,
+    "gradient": 48,
+  },
+  "order": "94be11a7a97c",
+}
+`;
+
+exports[`drawAtlas call log > jade { sides: 6 } 1`] = `
+{
+  "layers": {
+    "albedo": 126,
+    "bump": 54,
+    "emissive": 52,
+    "gradient": 48,
+  },
+  "order": "9e2f63134757",
+}
+`;
+
+exports[`drawAtlas call log > obsidian { sides: 10, tens: true, image: true } 1`] = `
+{
+  "layers": {
+    "albedo": 9886,
+    "bump": 184,
+    "emissive": 85,
+    "gradient": 50,
+  },
+  "order": "f4e18382841d",
+}
+`;
+
+exports[`drawAtlas call log > obsidian { sides: 20 } 1`] = `
+{
+  "layers": {
+    "albedo": 19641,
+    "bump": 306,
+    "emissive": 165,
+    "gradient": 100,
+  },
+  "order": "49fc4dd86c26",
+}
+`;
+
+exports[`drawAtlas call log > spells out one plain face 1`] = `
+[
+  "albedo.scale(0.25,0.25)",
+  "albedo.fillStyle=#2f76b8",
+  "albedo.fillRect(0,0,768,512)",
+  "albedo.globalAlpha=0.6",
+  "albedo.drawImage(<image>,0,0,256,256)",
+  "albedo.globalAlpha=1",
+  "albedo.font=800 124px system-ui, sans-serif",
+  "albedo.textAlign=center",
+  "albedo.textBaseline=middle",
+  "albedo.lineJoin=round",
+  "albedo.fillStyle=#ffffff",
+  "albedo.fillText(1,128,128)",
+  "albedo.globalAlpha=0.6",
+  "albedo.drawImage(<image>,256,0,256,256)",
+  "albedo.globalAlpha=1",
+  "albedo.font=800 124px system-ui, sans-serif",
+  "albedo.textAlign=center",
+  "albedo.textBaseline=middle",
+  "albedo.lineJoin=round",
+  "albedo.fillStyle=#ffffff",
+]
+`;

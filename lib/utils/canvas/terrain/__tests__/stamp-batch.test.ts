@@ -109,7 +109,7 @@ describe('carpet clearance, atlas packing and sea symbols', () => {
 
         const batch = buildStampBatch(scene, [], new Map(names.map((n) => [n, big])), names.map((name, i) => ({ name, x: i, y: i, w: 0, h: 0, k: 0.5, f: 0 as const })));
 
-        expect(batch.atlas.height).toBeLessThanOrEqual(2048);
+        expect(batch.atlas.size.h).toBeLessThanOrEqual(2048);
         expect(batch.count).toBe(150);
 
         const u = batch.data[8] * 2048;

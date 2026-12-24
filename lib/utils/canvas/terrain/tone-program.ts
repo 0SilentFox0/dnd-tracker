@@ -1,5 +1,5 @@
 import { type AtlasTone, toneShader } from '@/lib/constants/terrain/atlas';
-import { createProgram, type Program } from '@/lib/utils/canvas/terrain/gl';
+import { createProgram, type Program } from '@/lib/utils/canvas/gl';
 
 export interface ToneProgram {
     get(tone: AtlasTone): Program;

@@ -2,9 +2,7 @@
 
 import { useMemo } from 'react';
 
-import { useFeats } from '@/lib/hooks/feats';
-import { useRaces } from '@/lib/hooks/races';
-import { useSpellRefs } from '@/lib/hooks/spells';
+import { useFeats, useRaces, useSpellRefs } from '@/lib/hooks/systems-kit';
 import {
     type ChoiceRefs,
     hasSpellChoice,

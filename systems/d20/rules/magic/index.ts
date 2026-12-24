@@ -7,7 +7,7 @@ import { d20SpellAttackBonus } from './spell-attack';
 import { d20SaveCrit, d20SpellAttackRoll } from './spell-roll';
 import { d20Spellcasting } from './spellcasting';
 
-import { upcastSteps } from '@/lib/utils/battle/spell/upcast';
+import { upcastSteps } from '@/lib/utils/battle/kit';
 import type { RuleSystemMagic } from '@/lib/utils/rules/systems/types';
 import { D20_SUSTAIN } from '@/systems/d20/rules/concentration/sustain';
 

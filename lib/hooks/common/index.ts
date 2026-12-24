@@ -25,6 +25,7 @@ export {
     type StorageValue,
     useStorageValue,
 } from './storage-value';
+export { useActiveTabInView } from './useActiveTabInView';
 export { useCheckedIds } from './useCheckedIds';
 export { useCoarsePointer } from './useCoarsePointer';
 export { useConfirm } from './useConfirm';
@@ -121,3 +122,4 @@ export {
     useViewport,
     type ViewportOptions,
 } from './useViewport';
+export { useWebglContext } from './useWebglContext';

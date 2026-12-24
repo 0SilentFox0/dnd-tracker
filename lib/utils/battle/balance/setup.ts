@@ -1,13 +1,12 @@
+import type { Power } from './enemy-scale';
+import { computeFairScaling, type FairScaling } from './fair';
+import type { HitModel } from './hit-model';
 import {
     buildPartyPower,
-    computeFairScaling,
-    type FairScaling,
     type PartyMember,
     type PartyPower,
-    type Power,
     unitMember,
-} from './fair';
-import type { HitModel } from './hit-model';
+} from './party-power';
 import type { UnitStats } from './stats';
 import {
     computeXpBudget,

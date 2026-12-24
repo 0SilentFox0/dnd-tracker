@@ -1,4 +1,4 @@
-import type { SystemOpBody } from '@/lib/api/battle-ops';
+import type { SystemOpBody } from '@/lib/api/systems-kit';
 import type { CritChoiceData } from '@/types/api';
 import type { LegendaryOption } from '@/types/battle';
 

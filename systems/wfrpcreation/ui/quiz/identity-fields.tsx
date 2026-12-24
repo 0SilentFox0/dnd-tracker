@@ -12,7 +12,7 @@ import { NameQuestion } from '@/components/quiz/NameQuestion';
 import { SelectField } from '@/components/ui/select-field';
 import { Textarea } from '@/components/ui/textarea';
 import { ALIGNMENTS } from '@/lib/constants/alignment';
-import { useAlignmentLabel } from '@/lib/hooks/characters';
+import { useAlignmentLabel } from '@/lib/hooks/systems-kit';
 import { RULE_SYSTEM_REGISTRY } from '@/lib/utils/rules/systems';
 
 export function NameSection({ form }: { form: WfrpDraftFormState }) {

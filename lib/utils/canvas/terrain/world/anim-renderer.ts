@@ -1,6 +1,6 @@
 import { atlasDefines, type AtlasTone, toneShader } from '@/lib/constants/terrain/atlas';
 import { refScale } from '@/lib/constants/terrain/world-channels';
-import { createProgram, createTexture, getGl2 } from '@/lib/utils/canvas/terrain/gl';
+import { createProgram, createTexture, getGl2 } from '@/lib/utils/canvas/gl';
 import { GLSL_FX2 } from '@/lib/utils/canvas/terrain/world/fx2-glsl';
 import { GLSL_MOTES } from '@/lib/utils/canvas/terrain/world/motes-glsl';
 import { GLSL_FLAKES, GLSL_FX, GLSL_NOISE, GLSL_RING, GLSL_WAVES, WORLD_VS } from '@/lib/utils/canvas/terrain/world/shaders';

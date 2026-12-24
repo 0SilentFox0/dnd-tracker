@@ -6,7 +6,7 @@ import {
     moduleVocab,
     type ModuleVocabId,
 } from '@/lib/utils/rules/systems/vocab';
-import type { CharacterLogEntry } from '@/types/characters';
+import type { CharacterLogEntry } from '@/types/character-operations';
 import type { LogLine } from '@/types/text';
 
 type CoreLogKind = Exclude<

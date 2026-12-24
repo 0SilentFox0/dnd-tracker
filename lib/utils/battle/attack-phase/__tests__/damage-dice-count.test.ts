@@ -121,6 +121,64 @@ describe('single target', () => {
     });
 });
 
+describe('a miss the client predicted that the server calls a hit', () => {
+    const counting = () => {
+        const state = { calls: 0 };
+
+        return {
+            state,
+            rng: () => {
+                state.calls += 1;
+
+                return 0.5;
+            },
+        };
+    };
+
+    it('the server rolls the weapon dice', () => {
+        const { lost, actions } = single(15, []);
+
+        // rng 0.5 rolls 4 on each d6
+        expect(lost).toEqual(single(15, [4, 4]).lost);
+        expect(
+            actions[0].actionDetails.damageRolls?.flatMap((r) => r.results)
+        ).toEqual([4, 4]);
+        expect(JSON.stringify(actions[0])).toContain(
+            'battleLog.attack.serverDamageDice'
+        );
+        expect(
+            actions[0].actionDetails.diceRolls
+                ?.find((g) => g.kind === 'damage')
+                ?.dice.every((d) => d.server)
+        ).toBe(true);
+    });
+
+    it('a crit still gets both sets', () => {
+        expect(single(20, []).lost).toEqual(single(20, [4, 4, 4, 4]).lost);
+    });
+
+    it('a real miss rolls nothing', () => {
+        const callsFor = (attackRoll: number, damageRolls: number[]) => {
+            const { state, rng } = counting();
+
+            run(
+                weapon(),
+                { targetId: 't1', attackRoll, damageRolls },
+                { rng }
+            );
+
+            return state.calls;
+        };
+
+        expect(callsFor(2, [])).toBe(callsFor(2, [6, 5]));
+        expect(callsFor(15, [])).toBe(callsFor(15, [6, 5]) + 2);
+    });
+
+    it('an area attack: the only hit gets its own set', () => {
+        expect(multi([15, 2], []).lost).toEqual(multi([15, 2], [4, 4]).lost);
+    });
+});
+
 describe('shared pool of an area attack', () => {
     it('honest dice of every hit are kept', () => {
         const both = multi([15, 15], [6, 5, 4, 3]);

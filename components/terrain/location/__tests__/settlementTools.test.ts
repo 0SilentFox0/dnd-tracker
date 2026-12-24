@@ -74,6 +74,42 @@ describe('settlement place tool', () => {
         expect(t.ref.current.vseed).toBe(2);
     });
 
+    it.each(['hs', 'tree'] as const)('a held button lines %s up along the way as one undo step', (brush) => {
+        const s = { ...dry(base), houses: [], trees: [], roads: [], fields: [], yards: [], lots: [], decor: [], wallPoly: null } as unknown as Settlement;
+
+        const t = setup(s, { brush });
+
+        const count = () => t.scene().settlement!.houses.filter((h) => h.kind === 'house').length + (brush === 'tree' ? t.scene().settlement!.trees.length : 0);
+
+        t.tools.place.onPointer('down', { x: 300, y: 500 }, t.api);
+
+        for (let x = 303; x <= 900; x += 3) t.tools.place.onPointer('move', { x, y: 500 }, t.api);
+
+        const drawn = count();
+
+        t.tools.place.onPointer('up', { x: 900, y: 500 }, t.api);
+
+        expect(drawn).toBeGreaterThan(4);
+        expect(count()).toBe(drawn);
+
+        const calls = t.updateScene.mock.calls as unknown as [Partial<TerrainScene>, { undoable?: boolean; before?: Partial<TerrainScene> } | undefined][];
+
+        expect(calls.filter(([, o]) => o?.undoable !== false)).toEqual([[{ settlement: t.scene().settlement }, { before: { settlement: s } }]]);
+    });
+
+    it('a press that slips places a single building where it began', () => {
+        const s = { ...dry(base), houses: [], trees: [], roads: [], fields: [], yards: [], lots: [], decor: [], wallPoly: null } as unknown as Settlement;
+
+        const t = setup(s, { brush: 'tavern' });
+
+        t.tools.place.onPointer('down', { x: 500, y: 500 }, t.api);
+        t.tools.place.onPointer('move', { x: 560, y: 500 }, t.api);
+        t.tools.place.onPointer('up', { x: 560, y: 500 }, t.api);
+
+        expect(t.updateScene).toHaveBeenCalledTimes(1);
+        expect(Math.abs(t.scene().settlement!.houses[0].x - 500)).toBeLessThan(40);
+    });
+
     it('refuses on a road with a reason, and alt forces the placement', () => {
         const road = base.roads[0].pts[Math.floor(base.roads[0].pts.length / 2)];
 

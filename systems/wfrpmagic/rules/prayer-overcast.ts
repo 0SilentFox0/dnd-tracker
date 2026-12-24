@@ -1,8 +1,5 @@
+import type { CastTargeting, SpellMagicKind } from '@/lib/utils/battle/kit';
 import type { CastExtension } from '@/lib/utils/rules/systems/types';
-import type {
-    CastTargeting,
-    SpellMagicKind,
-} from '@/lib/utils/spells/model/schema';
 import {
     BLESSING_OVERCAST,
     type BlessingDimension,

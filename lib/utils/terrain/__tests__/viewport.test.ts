@@ -1,89 +1,108 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-    clampViewport,
-    fitViewport,
-    panBy,
-    toBacking,
-    toScene,
-    zoomAt,
-    zoomLimits,
-} from '../viewport';
+import { centreOf, fitCamera, sceneLimits, viewOf } from '../viewport';
 
-const limits = { min: 0.1, max: 4 };
+import { panCamera, toContent, toScreen, zoomCamera } from '@/lib/utils/common/camera';
 
-describe('viewport math', () => {
+const scene = { w: 1000, h: 1000 };
+
+const canvas = { w: 800, h: 600 };
+
+describe('terrain camera', () => {
     it('fits a wide scene by width and centres it', () => {
-        const v = fitViewport({ w: 2000, h: 1000 }, { w: 1000, h: 1000 });
+        const cam = fitCamera({ w: 2000, h: 1000 }, { w: 1000, h: 1000 });
 
-        expect(v.zoom).toBeCloseTo(0.48);
+        expect(cam.zoom).toBeCloseTo(0.48);
 
-        const c = toBacking(v, { x: 1000, y: 500 });
+        const c = toScreen(cam, { x: 1000, y: 500 });
 
         expect(c.x).toBeCloseTo(500);
         expect(c.y).toBeCloseTo(500);
     });
 
     it('fits a tall scene by height', () => {
-        expect(fitViewport({ w: 1000, h: 2000 }, { w: 1000, h: 1000 }).zoom).toBeCloseTo(0.48);
+        expect(fitCamera({ w: 1000, h: 2000 }, { w: 1000, h: 1000 }).zoom).toBeCloseTo(0.48);
     });
 
     it('derives zoom limits from fit and dpr', () => {
-        expect(zoomLimits({ x: 0, y: 0, zoom: 0.4 }, 2)).toEqual({ min: 0.2, max: 8 });
+        const { min, max } = sceneLimits(scene, { w: 1000, h: 1000 }, 2);
+
+        expect(min).toBeCloseTo(0.48);
+        expect(max).toBe(8);
+        expect(sceneLimits(scene, { w: 9000, h: 9000 }, 1).min).toBe(0.5);
     });
 
     it('zooms around the anchor keeping the scene point put', () => {
-        const v = { x: 10, y: 20, zoom: 0.5 };
+        const cam = fitCamera(scene, canvas);
 
         const anchor = { x: 300, y: 200 };
 
-        const next = zoomAt(v, anchor, 2, limits);
+        const next = zoomCamera(cam, 2, anchor, sceneLimits(scene, canvas, 1));
 
-        expect(next.zoom).toBeCloseTo(1);
-        expect(toScene(next, anchor).x).toBeCloseTo(toScene(v, anchor).x, 9);
-        expect(toScene(next, anchor).y).toBeCloseTo(toScene(v, anchor).y, 9);
+        expect(next.zoom).toBeCloseTo(cam.zoom * 2);
+        expect(toContent(next, anchor).x).toBeCloseTo(toContent(cam, anchor).x, 9);
+        expect(toContent(next, anchor).y).toBeCloseTo(toContent(cam, anchor).y, 9);
     });
 
-    it('clamps zoom to the limits', () => {
-        const v = { x: 0, y: 0, zoom: 1 };
+    it('stops a pan where the edge of the scene reaches the middle of the canvas', () => {
+        const cam = panCamera(fitCamera(scene, canvas), 9999, -9999, sceneLimits(scene, canvas, 1));
 
-        expect(zoomAt(v, { x: 0, y: 0 }, 100, limits).zoom).toBe(4);
-        expect(zoomAt(v, { x: 0, y: 0 }, 0.0001, limits).zoom).toBe(0.1);
+        const middle = toContent(cam, centreOf(canvas));
+
+        expect(middle.x).toBeCloseTo(0);
+        expect(middle.y).toBeCloseTo(1000);
     });
 
-    it('pans by backing pixels', () => {
-        const v = { x: 3, y: 4, zoom: 2 };
+    const corners = [
+        { x: 0, y: 0 },
+        { x: 1000, y: 0 },
+        { x: 0, y: 1000 },
+        { x: 1000, y: 1000 },
+    ];
 
-        const next = panBy(v, 10, -5);
+    it.each(corners)('the wheel brings the corner $x:$y closer and it stays under the cursor', (corner) => {
+        const limits = sceneLimits(scene, canvas, 1);
 
-        expect(toScene(next, { x: 10, y: -5 })).toEqual(toScene(v, { x: 0, y: 0 }));
+        let cam = fitCamera(scene, canvas);
+
+        const cursor = toScreen(cam, corner);
+
+        for (let i = 0; i < 40; i++) {
+            cam = zoomCamera(cam, 1.1, cursor, limits);
+            expect(toContent(cam, cursor).x).toBeCloseTo(corner.x, 6);
+            expect(toContent(cam, cursor).y).toBeCloseTo(corner.y, 6);
+        }
+
+        expect(cam.zoom).toBe(limits.max);
     });
 
-    it('pulls an off-canvas scene centre back to the canvas edge', () => {
-        const scene = { w: 1000, h: 1000 };
+    it.each(corners)('a pan at the largest zoom reaches the corner $x:$y', (corner) => {
+        const limits = sceneLimits(scene, canvas, 1);
 
-        const canvas = { w: 800, h: 600 };
+        const near = zoomCamera(fitCamera(scene, canvas), 100, centreOf(canvas), limits);
 
-        const v = clampViewport({ x: -10000, y: 10000, zoom: 1 }, scene, canvas);
+        const cam = panCamera(near, corner.x ? -1e6 : 1e6, corner.y ? -1e6 : 1e6, limits);
 
-        const c = toBacking(v, { x: 500, y: 500 });
+        const { x, y } = toScreen(cam, corner);
 
-        expect(c.x).toBeCloseTo(800);
-        expect(c.y).toBeCloseTo(0);
+        expect(x).toBeCloseTo(canvas.w / 2);
+        expect(y).toBeCloseTo(canvas.h / 2);
     });
 
-    it('leaves a viewport with an on-canvas centre untouched', () => {
-        const v = fitViewport({ w: 1000, h: 1000 }, { w: 800, h: 600 });
+    it('leaves a camera over the scene untouched', () => {
+        const cam = fitCamera(scene, canvas);
 
-        expect(clampViewport(v, { w: 1000, h: 1000 }, { w: 800, h: 600 })).toEqual(v);
+        expect(sceneLimits(scene, canvas, 1).hold(cam)).toEqual(cam);
     });
 
-    it('round-trips scene and backing coordinates', () => {
-        const v = { x: 12, y: -7, zoom: 1.7 };
+    it('tells the renderer the scene point in the corner of the canvas', () => {
+        const cam = fitCamera(scene, canvas);
 
-        const p = toScene(v, toBacking(v, { x: 33, y: 44 }));
+        const view = viewOf(cam);
 
-        expect(p.x).toBeCloseTo(33);
-        expect(p.y).toBeCloseTo(44);
+        expect(view.zoom).toBe(cam.zoom);
+        expect(toScreen(cam, view).x).toBeCloseTo(0, 9);
+        expect(toScreen(cam, view).y).toBeCloseTo(0, 9);
+        expect(viewOf({ zoom: 2, x: 0, y: 0 })).toEqual({ zoom: 2, x: 0, y: 0 });
     });
 });

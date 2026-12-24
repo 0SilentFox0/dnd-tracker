@@ -8,7 +8,7 @@ import { SkillAdvancesEditor } from './SkillAdvancesEditor';
 
 import { HudSection } from '@/components/hud/form';
 import type { StatsFieldsProps } from '@/components/systems/types';
-import { useCampaignRules } from '@/lib/hooks/campaigns';
+import { useCampaignRules } from '@/lib/hooks/systems-kit';
 
 export function StatsFields({ bindings, campaignId, part }: StatsFieldsProps) {
     const t = useTranslations('characters.wfrp');

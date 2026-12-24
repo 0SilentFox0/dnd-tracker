@@ -13,7 +13,7 @@ import {
 } from '@/lib/server/characters/draft-store';
 import { errorResponse } from '@/lib/server/systems/kit';
 import type { SystemDrafts } from '@/lib/server/systems/types';
-import { heroInitiativeRange } from '@/lib/utils/characters/initiative-range';
+import { heroInitiativeRange } from '@/lib/utils/battle/kit';
 import { columnViewDto } from '@/lib/utils/rules/systems/column-view';
 import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
 

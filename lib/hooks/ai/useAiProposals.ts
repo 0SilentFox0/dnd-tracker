@@ -20,6 +20,7 @@ import {
 import { useOptionalNotify } from '@/lib/hooks/common';
 import { scenarioKeys } from '@/lib/hooks/scenario/keys';
 import { showKeys } from '@/lib/hooks/show/keys';
+import { proposalReceipt } from '@/lib/utils/ai/proposal-receipt';
 import type { ScenarioPage } from '@/types/scenario';
 
 type Options = {
@@ -80,28 +81,7 @@ export function useAiProposals(
         onSuccess: (result, id) => {
             if (!result) return;
 
-            void consumeReceipt({
-                id: `legacy:${id}`,
-                status: 'applied',
-                effectsStatus: 'complete',
-                result: {
-                    data: null,
-                    affected: [
-                        'deck' in result
-                            ? {
-                                  domain: 'show',
-                                  id: result.deck.id,
-                                  name: 'Show',
-                              }
-                            : {
-                                  domain: 'scenario',
-                                  id: result.id,
-                                  name: 'Scenario',
-                              },
-                    ],
-                    warnings: [],
-                },
-            });
+            void consumeReceipt(proposalReceipt(id, result));
 
             if ('deck' in result) {
                 queryClient.invalidateQueries({

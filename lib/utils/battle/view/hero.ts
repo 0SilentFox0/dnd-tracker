@@ -26,6 +26,10 @@ import { effectiveAttack } from '@/lib/utils/battle/attack/effective-attack';
 import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
 import { attackDamageParts } from '@/lib/utils/battle/damage/attack-parts';
 import { averageAttackDamage } from '@/lib/utils/battle/damage/average';
+import {
+    canCastFromSlot,
+    castableByGrant,
+} from '@/lib/utils/battle/flows/spell-grants';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
 import { isUp } from '@/lib/utils/battle/participant/state';
 import { castSpendsSlot } from '@/lib/utils/battle/spell/picks-slot';
@@ -197,28 +201,35 @@ export function slotArcHeight(
     return Math.max(portrait, Math.ceil(low));
 }
 
+type SpellRef = { id: string; level: number };
+
+/** A spell from an ability or an item is paid by its grant, any other by a slot */
+const canPayFor = (
+    p: BattleParticipant,
+    { id, level }: SpellRef,
+    rules: Pick<Ruleset, 'system'>
+): boolean =>
+    castableByGrant(p, id) ||
+    (canCastFromSlot(p, id) &&
+        (!castSpendsSlot(level, rules) || spellSlotLeft(p, level) > 0));
+
 export function canCastBonusSpell(
     p: BattleParticipant,
-    spells: { level: number; cost?: string | null }[],
+    spells: (SpellRef & { cost?: string | null })[],
     rules: Pick<Ruleset, 'system'>
 ): boolean {
     if (p.actionFlags.hasUsedBonusAction) return false;
 
     return spells.some(
-        (s) =>
-            s.cost === 'bonusAction' &&
-            (!castSpendsSlot(s.level, rules) || spellSlotLeft(p, s.level) > 0)
+        (s) => s.cost === 'bonusAction' && canPayFor(p, s, rules)
     );
 }
 
 export const canCastAnySpell = (
     p: BattleParticipant,
-    spells: { level: number }[],
+    spells: SpellRef[],
     rules: Pick<Ruleset, 'system'>
-): boolean =>
-    spells.some(
-        (s) => !castSpendsSlot(s.level, rules) || spellSlotLeft(p, s.level) > 0
-    );
+): boolean => spells.some((s) => canPayFor(p, s, rules));
 
 export interface AbilityCharge {
     key: string;

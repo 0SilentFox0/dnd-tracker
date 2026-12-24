@@ -47,6 +47,10 @@ export {
     useInventory,
 } from './useInventory';
 export {
+    type InventoryDialogsModel,
+    useInventoryDialogs,
+} from './useInventoryDialogs';
+export {
     useAwardXp,
     useCharacterLog,
     useEditResources,
@@ -60,6 +64,7 @@ export {
 export { useProfileEditor } from './useProfileEditor';
 export { useReviewCharacter } from './useReviewCharacter';
 export { type RollStep, useRollReveal } from './useRollReveal';
+export { useInstantSheetRoll, useSheetRollThrow } from './useSheetRollThrow';
 export { useSpellBrowser } from './useSpellBrowser';
 export {
     useFreeArtifacts,

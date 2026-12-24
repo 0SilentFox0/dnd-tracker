@@ -21,7 +21,11 @@ import {
 } from '@/lib/api/spells';
 import { useCrudMutation } from '@/lib/hooks/common';
 import { REFERENCE_STALE_MS } from '@/lib/providers/query-provider';
-import type { CreateSpellInput, UpdateSpellInput } from '@/lib/schemas/spells';
+import type {
+    CreateSpellInput,
+    DeleteSpellsByLevelInput,
+    UpdateSpellInput,
+} from '@/lib/schemas/spells';
 import type { Spell, SpellGroup } from '@/types/spells';
 
 export type { Spell, SpellGroup };
@@ -159,7 +163,8 @@ export function useDeleteSpell(campaignId: string, spellId: string) {
 export function useDeleteSpellsByLevel(campaignId: string) {
     return useCrudMutation({
         scope: spellWriteScope(campaignId),
-        mutationFn: (level: number) => deleteSpellsByLevel(campaignId, level),
+        mutationFn: (input: DeleteSpellsByLevelInput) =>
+            deleteSpellsByLevel(campaignId, input),
         invalidateKeys: [spellKeys.list(campaignId)],
     });
 }

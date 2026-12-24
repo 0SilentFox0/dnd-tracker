@@ -136,4 +136,9 @@ export const updateSpellGroupSchema = z.object({
 
 export const deleteSpellsByLevelSchema = z.object({
     level: z.number().int().min(0).max(9),
+    spellIds: z.array(z.string().min(1).max(200)).min(1).max(5000),
 });
+
+export type DeleteSpellsByLevelInput = z.infer<
+    typeof deleteSpellsByLevelSchema
+>;

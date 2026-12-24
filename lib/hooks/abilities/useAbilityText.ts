@@ -7,6 +7,7 @@ import { describeEffect } from '@/lib/utils/abilities/registry/effects';
 import type { Effect } from '@/lib/utils/abilities/schema';
 import {
     type AbilityFlowSummary,
+    draftSegments,
     flowSegments,
     joinSegments,
     linesText,
@@ -20,7 +21,10 @@ export function useAbilityText() {
     return useMemo(
         () => ({
             effect: (e: Effect | SpellEffect) =>
-                joinSegments(t, describeEffect(e)),
+                joinSegments(
+                    t,
+                    draftSegments(() => describeEffect(e))
+                ),
             segments: (s: readonly Segment[]) => joinSegments(t, s),
             flows: (list: readonly AbilityFlowSummary[]) =>
                 linesText(t, list.map(flowSegments)),

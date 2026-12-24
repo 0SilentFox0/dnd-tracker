@@ -7,12 +7,11 @@ import {
     type BattleMapPlaygroundLogEntry,
     type BattleMapPlaygroundMode,
     type BattleMapPlaygroundSnapshot,
-    DEMO_RANGE,
-    DEMO_TEMPLATE,
     DEMO_TERRAIN,
     initial,
     LOG_LIMIT,
 } from '@/lib/hooks/battle/dev/playground-demo';
+import { usePlaygroundView } from '@/lib/hooks/battle/dev/usePlaygroundView';
 
 export type {
     BattleMapPlaygroundLogEntry,
@@ -26,15 +25,12 @@ import {
     DEFAULT_BATTLE_MAP,
     MAZE_MARK_SYMBOLS,
 } from '@/lib/constants/battle';
-import { PREVIEW_RULES } from '@/lib/utils/battle/fx/preview-rules';
-import { marginCells, moveMarks, moveZoneMarks, placeParticipants, targetMarks } from '@/lib/utils/battle/grid';
-import { aimView, deriveTrajectory, type MapAim } from '@/lib/utils/battle/interaction';
+import { marginCells, placeParticipants } from '@/lib/utils/battle/grid';
 import { clamp } from '@/lib/utils/common/clamp';
 import type { BattleParticipant } from '@/types/battle';
 import type {
     BattleMapActions,
     BattleMapConfig,
-    BattleMapView,
     GridPoint,
     MazeMarkSymbol,
 } from '@/types/battle-grid';
@@ -80,87 +76,17 @@ export function useBattleMapPlayground(
         participants.find((p) => p.basicInfo.id === activeId) ??
         participants[0];
 
-    const attack = active.battleData.attacks[0];
-
     const [aim, setAim] = useState<GridPoint | null>(null);
 
-    const mapAim = useMemo<MapAim>(
-        () => ({
-            template: DEMO_TEMPLATE,
-            casterId: active.basicInfo.id,
-            range: DEMO_RANGE,
-            onAim: () => undefined,
-        }),
-        [active.basicInfo.id]
-    );
-
-    const aimed =
-        mode === 'template'
-            ? (hover &&
-                  aimView(
-                      { map, participants, rules: PREVIEW_RULES },
-                      mapAim,
-                      hover
-                  )) ||
-              (aim &&
-                  aimView(
-                      { map, participants, rules: PREVIEW_RULES },
-                      mapAim,
-                      aim
-                  ))
-            : null;
-
-    const marks = useMemo(
-        () =>
-            mode === 'move'
-                ? moveZoneMarks(map, participants, active, {
-                      rules: PREVIEW_RULES,
-                  })
-                : mode === 'attack' && attack
-                  ? targetMarks(
-                        map,
-                        participants,
-                        active,
-                        [attack],
-                        PREVIEW_RULES
-                    )
-                  : new Map(),
-        [mode, map, participants, active, attack]
-    );
-
-    const costs = useMemo(
-        () => moveMarks(map, participants, active, { rules: PREVIEW_RULES }),
-        [map, participants, active]
-    );
-
-    const trajectory =
-        mode === 'attack'
-            ? deriveTrajectory(
-                  {
-                      map,
-                      participants,
-                      marks,
-                      current: active,
-                      rules: PREVIEW_RULES,
-                  },
-                  hover
-              )
-            : null;
-
-    const hud = useMemo(
-        () =>
-            new Map(participants.map((p) => [p.basicInfo.id, { exact: true }])),
-        [participants]
-    );
-
-    const view: BattleMapView = {
-        selectedId: activeId,
-        currentId: activeId,
-        marks: aimed?.marks ?? marks,
-        aim: aimed?.aim ?? null,
-        trajectory,
-        hud,
-    };
+    const { view, marks, costs, mapAim } = usePlaygroundView({
+        map,
+        participants,
+        active,
+        activeId,
+        mode,
+        hover,
+        aim,
+    });
 
     const pushLog = useCallback(
         (entry: BattleMapPlaygroundLogEntry) =>

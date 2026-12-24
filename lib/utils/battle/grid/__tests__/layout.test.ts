@@ -1,22 +1,21 @@
 import { describe, expect, it } from 'vitest';
 
+import { playableBounds, visibleGridWindow } from '../grid-window';
 import {
-    cellAtScreenPoint,
     cellAtUnitPoint,
     cellCenter,
     cellPolygon,
-    cellScreenPoint,
-    edgeAtScreenPoint,
-    fitMapBox,
-    fitMapView,
     mapSize,
-    playableBounds,
-    screenToUnit,
     tokenBox,
     UNIT,
-    viewCellPx,
-    visibleGridWindow,
 } from '../layout';
+import { fitMapBox, fitMapView, viewCellPx } from '../map-fit';
+import {
+    cellAtScreenPoint,
+    cellScreenPoint,
+    edgeAtScreenPoint,
+    screenToUnit,
+} from '../screen-point';
 
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 

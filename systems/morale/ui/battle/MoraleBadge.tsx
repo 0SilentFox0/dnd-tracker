@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 
 import type { BattleBadgeProps } from '@/components/systems/types';
-import { useBattleSceneData } from '@/lib/hooks/battle';
+import { useBattleSceneData } from '@/lib/hooks/systems-kit';
 import { cn } from '@/lib/utils';
 import { signed } from '@/lib/utils/common/format';
 import { effectiveMorale } from '@/systems/morale/rules/effective-morale';

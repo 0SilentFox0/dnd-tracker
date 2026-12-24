@@ -2,7 +2,7 @@ import { stampImage } from '@/lib/constants/terrain';
 import { atlasTable, STAMP_HUE } from '@/lib/constants/terrain/atlas';
 import { stampVariants } from '@/lib/constants/terrain/stamps';
 import { atlasToneOf, SEA_STAMP_CATEGORIES } from '@/lib/constants/terrain/world-channels';
-import { packStampAtlas, type StampAtlas } from '@/lib/utils/canvas/terrain/stamp-atlas';
+import { type AtlasChange, createStampAtlas, type StampAtlas } from '@/lib/utils/canvas/terrain/stamp-atlas';
 import { clearAroundSymbols } from '@/lib/utils/canvas/terrain/stamp-clear';
 import { stampGradeOn } from '@/lib/utils/canvas/terrain/stamp-draw';
 import type { GroundSampler } from '@/lib/utils/canvas/terrain/world/ground-sample';
@@ -30,10 +30,11 @@ export interface AutoStampEntry {
 }
 
 /** What the stamps take from the ground of a painted world; any part may be missing. */
-export type StampGround = Partial<Pick<GroundSampler, 'tint' | 'snow' | 'desert'>>;
+export type StampGround = Partial<Pick<GroundSampler, 'tint' | 'snow' | 'desert' | 'version'>>;
 
 export interface StampBatch {
-    atlas: HTMLCanvasElement;
+    atlas: StampAtlas;
+    change: AtlasChange;
     data: Float32Array;
     count: number;
 }
@@ -43,6 +44,8 @@ interface HandStamp {
     image: ReturnType<typeof stampImage>;
     /** A mountain on the sand of a bright world. */
     onSand: boolean;
+    /** Made once its picture is in the atlas. */
+    item?: Item;
 }
 
 interface Item {
@@ -60,8 +63,22 @@ interface Item {
 
 const NO_TINT = [0, 0, 0] as const;
 
+/** What one batch leaves for the next: a map changes stamp by stamp, the rest is the same. */
+export interface StampCache {
+    atlas: StampAtlas;
+    /** Stamps never change in place, so each is looked up once while scene and ground stay as `key` says. */
+    hand: { key: string; of: WeakMap<TerrainStamp, HandStamp> };
+}
+
+export const createStampCache = (): StampCache => ({ atlas: createStampAtlas(), hand: { key: '', of: new WeakMap() } });
+
+const cellPxOf = (scene: TerrainScene) => (scene.battle ? scene.size.w / scene.battle.cols : 16);
+
+const handKeyOf = (scene: TerrainScene, { version = 0 }: StampGround) =>
+    [scene.style, atlasToneOf(scene), stampGradeOn(scene), scene.size.w, scene.size.h, cellPxOf(scene), version].join();
+
 /** Hand-placed stamps keep their type, but trees on snow and mountains on sand take the drawing of their ground. */
-function resolveStamps(scene: TerrainScene, stamps: TerrainStamp[], { snow, desert }: StampGround): HandStamp[] {
+function resolveStamps(scene: TerrainScene, stamps: TerrainStamp[], { snow, desert }: StampGround, known: WeakMap<TerrainStamp, HandStamp>): HandStamp[] {
     const { style } = scene;
 
     const bright = atlasToneOf(scene) === 'bright';
@@ -71,25 +88,37 @@ function resolveStamps(scene: TerrainScene, stamps: TerrainStamp[], { snow, dese
     const snowy = (s: TerrainStamp) => !!snow && snow(s.x, s.y) > SNOW_LEVEL;
 
     return stamps.map((s) => {
+        const before = known.get(s);
+
+        if (before) return before;
+
         const onSand = bright && !!desert && isMountSymbol(s.t) && desert(s.x, s.y) > DESERT_LEVEL && !snowy(s);
 
         const drawn = isTreeSymbol(s.t) && snowy(s) ? snowTreeOf(s, variants) : onSand ? desertMountOf(s, variants) : s;
 
-        return { stamp: s, image: stampImage(style, drawn), onSand };
+        const resolved: HandStamp = { stamp: s, image: stampImage(style, drawn), onSand };
+
+        known.set(s, resolved);
+
+        return resolved;
     });
 }
 
 function handItems(scene: TerrainScene, hand: HandStamp[], atlas: StampAtlas, ground: StampGround): Item[] {
-    const cellPx = scene.battle ? scene.size.w / scene.battle.cols : 16;
+    const cellPx = cellPxOf(scene);
 
     const seat = stampGradeOn(scene);
 
     const tints = atlasTable(atlasToneOf(scene), 'stampTints');
 
-    return hand.flatMap(({ stamp: s, image, onSand }): Item[] => {
+    return hand.flatMap((known): Item | [] => {
+        const { stamp: s, image, onSand } = known;
+
         const e = image && atlas.entries.get(image.file);
 
         if (!e) return [];
+
+        if (known.item) return known.item;
 
         const graded = seat && !isSeaStamp(s.t);
 
@@ -101,20 +130,20 @@ function handItems(scene: TerrainScene, hand: HandStamp[], atlas: StampAtlas, gr
 
         const gradeOf = () => (isSettlementSymbol(s.t) ? SETTLEMENT_GRADE : sandy ? DESERT_MOUNT.grade : 1);
 
-        return [
-            {
-                name: image.file,
-                x: s.x,
-                y: s.y,
-                w: image.cells ? image.cells.cols * cellPx * s.s : draw.w,
-                h: image.cells ? image.cells.rows * cellPx * s.s : draw.h,
-                r: s.r,
-                f: s.f ? 1 : 0,
-                tint: graded ? tintOf() : NO_TINT,
-                grade: graded ? gradeOf() : 0,
-                hue: graded && scene.style === 'color' && Math.abs(s.hue ?? 0) > STAMP_HUE.min ? (s.hue as number) : 0,
-            },
-        ];
+        known.item = {
+            name: image.file,
+            x: s.x,
+            y: s.y,
+            w: image.cells ? image.cells.cols * cellPx * s.s : draw.w,
+            h: image.cells ? image.cells.rows * cellPx * s.s : draw.h,
+            r: s.r,
+            f: s.f ? 1 : 0,
+            tint: graded ? tintOf() : NO_TINT,
+            grade: graded ? gradeOf() : 0,
+            hue: graded && scene.style === 'color' && Math.abs(s.hue ?? 0) > STAMP_HUE.min ? (s.hue as number) : 0,
+        };
+
+        return known.item;
     });
 }
 
@@ -130,7 +159,7 @@ function autoItems(scene: TerrainScene, auto: AutoStampEntry[], atlas: StampAtla
     });
 }
 
-function instanceData(items: Item[], { canvas, entries }: StampAtlas): Float32Array {
+function instanceData(items: Item[], { size, entries }: StampAtlas): Float32Array {
     const data = new Float32Array(items.length * STAMP_STRIDE);
 
     items.forEach((it, i) => {
@@ -138,25 +167,21 @@ function instanceData(items: Item[], { canvas, entries }: StampAtlas): Float32Ar
 
         if (!e) return;
 
-        data.set(
-            [
-                it.x,
-                it.y,
-                it.w,
-                it.h,
-                it.r,
-                it.f,
-                it.hue,
-                0,
-                e.u0 / canvas.width,
-                e.v0 / canvas.height,
-                e.u1 / canvas.width,
-                e.v1 / canvas.height,
-                ...it.tint,
-                it.grade,
-            ],
-            i * STAMP_STRIDE,
-        );
+        const at = i * STAMP_STRIDE;
+
+        data[at] = it.x;
+        data[at + 1] = it.y;
+        data[at + 2] = it.w;
+        data[at + 3] = it.h;
+        data[at + 4] = it.r;
+        data[at + 5] = it.f;
+        data[at + 6] = it.hue;
+        data[at + 8] = e.u0 / size.w;
+        data[at + 9] = e.v0 / size.h;
+        data[at + 10] = e.u1 / size.w;
+        data[at + 11] = e.v1 / size.h;
+        data.set(it.tint, at + 12);
+        data[at + 15] = it.grade;
     });
 
     return data;
@@ -168,16 +193,23 @@ export function buildStampBatch(
     images: Map<string, TexImageSource>,
     auto: AutoStampEntry[] = [],
     ground: StampGround = {},
+    cache: StampCache = createStampCache(),
 ): StampBatch {
-    const hand = resolveStamps(scene, stamps, ground);
+    const key = handKeyOf(scene, ground);
+
+    if (key !== cache.hand.key) cache.hand = { key, of: new WeakMap() };
+
+    const hand = resolveStamps(scene, stamps, ground, cache.hand.of);
 
     const kept = stampGradeOn(scene) ? clearAroundSymbols(auto, stamps, scene.style, scene.size) : auto;
 
-    const atlas = packStampAtlas(images, new Set(hand.flatMap((h) => h.image?.file ?? [])), kept.map((a) => a.name));
+    const { atlas } = cache;
+
+    const change = atlas.fit(images, new Set(hand.flatMap((h) => h.image?.file ?? [])), new Set(kept.map((a) => a.name)));
 
     const items = [...handItems(scene, hand, atlas, ground), ...autoItems(scene, kept, atlas)].sort((a, b) => a.y - b.y);
 
-    return { atlas: atlas.canvas, data: instanceData(items, atlas), count: items.length };
+    return { atlas, change, data: instanceData(items, atlas), count: items.length };
 }
 
 /** Instances drawn with a contact shadow: exactly the graded (painted) ones. */

@@ -1,6 +1,5 @@
-import type { Program } from './gl';
-
 import { refScaleOf, stampLookOf } from '@/lib/constants/terrain/world-channels';
+import type { Program } from '@/lib/utils/canvas/gl';
 import type { TerrainScene } from '@/types/terrain';
 
 /** Land-shadow offset of the base pass, in ref px. */

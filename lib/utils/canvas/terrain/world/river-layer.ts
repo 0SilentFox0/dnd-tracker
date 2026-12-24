@@ -1,5 +1,5 @@
 import { atlasDefines,type AtlasTone } from '@/lib/constants/terrain/atlas';
-import { bindUnit, type Program } from '@/lib/utils/canvas/terrain/gl';
+import { bindUnit, type Program } from '@/lib/utils/canvas/gl';
 import { createBlankTexture } from '@/lib/utils/canvas/terrain/texture-map';
 import { createToneProgram } from '@/lib/utils/canvas/terrain/tone-program';
 import { GLSL_ATLAS_GRADE, GLSL_ATLAS_WATER, GLSL_SEA_HELPERS } from '@/lib/utils/canvas/terrain/world/atlas-glsl';

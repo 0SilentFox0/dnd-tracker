@@ -5,7 +5,7 @@ import { Shield, Swords } from 'lucide-react';
 
 import { EntityIcon } from '@/components/common/entity/EntityIcon';
 import { cn } from '@/lib/utils';
-import type { BattleSideSummary } from '@/types/battle';
+import type { BattleSideSummary } from '@/types/battle-list';
 
 function Side({
     summary,

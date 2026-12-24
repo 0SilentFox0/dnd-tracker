@@ -1,7 +1,5 @@
-import { readProposalOps } from './proposal-ops';
-
 import 'server-only';
-import { prisma } from '@/lib/db';
+import { openSlideUrls } from '@/lib/server/assistant/proposals/media';
 import { urlsUsedElsewhere } from '@/lib/server/show/deck-store';
 import {
     ownedSlidePath,
@@ -20,19 +18,7 @@ export async function discardGeneratedImage(
 
     if ((await urlsUsedElsewhere(campaignId, '')).has(url)) return 'kept';
 
-    const open = await prisma.aiProposal.findMany({
-        where: { campaignId, status: { in: ['pending', 'stale'] } },
-        select: { ops: true },
-    });
-
-    if (
-        open.some((r) =>
-            readProposalOps(r.ops).some(
-                (o) => o.op === 'addSlide' && o.slide.imageUrl === url
-            )
-        )
-    )
-        return 'kept';
+    if ((await openSlideUrls(campaignId)).includes(url)) return 'kept';
 
     if (strict) await removeSlideFiles(campaignId, [url], { strict: true });
     else await removeSlideFiles(campaignId, [url]);

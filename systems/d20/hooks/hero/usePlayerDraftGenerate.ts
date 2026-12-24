@@ -6,40 +6,30 @@ import {
     useRef,
 } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useQueryClient } from '@tanstack/react-query';
 
 import {
-    avatarStep,
     backgroundStep,
+    heroSteps,
+    heroValues,
+    nameStep,
     type RollKey,
     scoreSteps,
 } from './draft-form-helpers';
+import { useDraftPortraitRoll } from './useDraftPortraitRoll';
 
-import { ALIGNMENTS } from '@/lib/constants/alignment';
-import { HERO_KINDS } from '@/lib/constants/hero-kinds';
-import {
-    characterKeys,
-    draftPortraitsQuery,
-    type RollStep,
-    useDraftPortraits,
-} from '@/lib/hooks/characters';
-import type { Locale } from '@/lib/i18n/config';
+import type { RollStep } from '@/lib/hooks/systems-kit';
+import type { Locale } from '@/lib/utils/battle/kit';
 import {
     ARCHETYPE_PRIMARY,
-    archetypeClasses,
     assignByPriority,
     assignStandardArray,
     classPrimaryAbilities,
-    createRng,
     generateBackstory as generateLocalBackstory,
     generateCharacter,
     generateName,
-    pick,
 } from '@/lib/utils/characters/generate';
 import type { DraftInput } from '@/types/characters';
 import type { GameClassData } from '@/types/classes';
-
-const seedNow = () => Date.now();
 
 export interface PlayerDraftGenerateOptions {
     campaignId: string;
@@ -68,134 +58,50 @@ export function usePlayerDraftGenerate({
 
     const tArchetype = useTranslations('characters.archetypes');
 
-    const queryClient = useQueryClient();
+    const portraits = useDraftPortraitRoll({
+        campaignId,
+        values,
+        setValues,
+        start,
+    });
 
-    const raceStep = useCallback(
-        (race: string): RollStep<RollKey> => ({
-            key: 'race',
-            pool: () =>
-                raceNames.length ? pick(Math.random, raceNames) : race,
-            final: race,
-        }),
-        [raceNames]
-    );
-
-    const nameStep = useCallback(
-        (name: string, race: string): RollStep<RollKey> => ({
-            key: 'name',
-            pool: () => generateName(race, Math.random, locale),
-            final: name,
-        }),
-        [locale]
-    );
-
-    const portraitPools = useDraftPortraits(campaignId);
-
-    const portraitPool = useCallback(
-        (race: string) =>
-            queryClient.getQueryData<Record<string, string[]>>(
-                characterKeys.draftPortraits(campaignId)
-            )?.[race] ?? [],
-        [queryClient, campaignId]
-    );
-
-    const canReroll = (portraitPools.data?.[values.race]?.length ?? 0) > 0;
+    const { forHero } = portraits;
 
     const all = useCallback(() => {
-        const seed = seedNow();
+        const seed = Date.now();
 
-        const g = generateCharacter({
+        const hero = generateCharacter({
             races: raceNames,
             seed,
             classes: classBased ? classes : undefined,
             locale,
         });
 
-        const pool = portraitPool(g.race);
-
-        const portrait = pool.length ? pick(createRng(seed), pool) : undefined;
-
-        if (!pool.length && g.race) {
-            queryClient
-                .fetchQuery(draftPortraitsQuery(campaignId))
-                .then((pools) => {
-                    const loaded = pools[g.race] ?? [];
-
-                    if (loaded.length)
-                        setValues((prev) =>
-                            prev.race === g.race
-                                ? {
-                                      ...prev,
-                                      avatar: pick(createRng(seed), loaded),
-                                  }
-                                : prev
-                        );
-                })
-                .catch(() => undefined);
-        }
+        const portrait = forHero(hero.race, seed);
 
         setValues((prev) => ({
             ...prev,
-            name: g.name,
-            race: g.race,
-            archetype: g.archetype,
-            class: g.class,
-            classId: g.classId,
-            alignment: g.alignment,
-            method: g.method,
-            ...g.scores,
-            primaryAbility: g.primaryAbility,
-            background: g.background,
-            goals: g.goals,
-            ...(portrait && { avatar: portrait }),
+            ...heroValues(hero),
+            ...(portrait && { avatar: portrait.url }),
         }));
 
-        start([
-            raceStep(g.race),
-            ...(portrait ? [avatarStep(portrait, pool)] : []),
-            ...(classBased
-                ? []
-                : [
-                      {
-                          key: 'archetype' as const,
-                          pool: () =>
-                              tArchetype(
-                                  `${pick(Math.random, HERO_KINDS)}.name`
-                              ),
-                          final: tArchetype(`${g.archetype}.name`),
-                      },
-                  ]),
-            {
-                key: 'class',
-                pool: () =>
-                    classBased
-                        ? pick(Math.random, classes).name
-                        : archetypeClasses(locale)[
-                              pick(Math.random, HERO_KINDS)
-                          ],
-                final: g.class,
-            },
-            {
-                key: 'alignment',
-                pool: () => pick(Math.random, ALIGNMENTS),
-                final: g.alignment,
-            },
-            nameStep(g.name, g.race),
-            ...scoreSteps(g.scores),
-            backgroundStep(g.background),
-        ]);
+        start(
+            heroSteps(hero, {
+                raceNames,
+                classes: classBased ? classes : null,
+                locale,
+                archetypeName: (archetype) => tArchetype(`${archetype}.name`),
+                portrait,
+            })
+        );
     }, [
         setValues,
         raceNames,
-        raceStep,
         start,
-        portraitPool,
-        queryClient,
-        campaignId,
+        forHero,
         classBased,
         classes,
         tArchetype,
-        nameStep,
         locale,
     ]);
 
@@ -204,8 +110,8 @@ export function usePlayerDraftGenerate({
 
         setValues((prev) => ({ ...prev, name: next }));
 
-        start([nameStep(next, values.race)]);
-    }, [setValues, start, values.race, locale, nameStep]);
+        start([nameStep(next, values.race, locale)]);
+    }, [setValues, start, values.race, locale]);
 
     const scores = useCallback(() => {
         const cls = classBased
@@ -261,32 +167,16 @@ export function usePlayerDraftGenerate({
         locale,
     ]);
 
-    const portrait = useCallback(() => {
-        const pool = portraitPool(values.race);
-
-        const options =
-            pool.length > 1
-                ? pool.filter((url) => url !== values.avatar)
-                : pool;
-
-        if (!options.length) return;
-
-        const next = pick(createRng(seedNow()), options);
-
-        setValues((prev) => ({ ...prev, avatar: next }));
-        start([avatarStep(next, pool)]);
-    }, [setValues, portraitPool, start, values.race, values.avatar]);
-
     const autoGenerated = useRef(false);
 
     useEffect(() => {
-        if (!autoGenerate || autoGenerated.current || portraitPools.isPending)
+        if (!autoGenerate || autoGenerated.current || portraits.isPending)
             return;
 
         autoGenerated.current = true;
 
         all();
-    }, [autoGenerate, portraitPools.isPending, all]);
+    }, [autoGenerate, portraits.isPending, all]);
 
     return {
         generate: {
@@ -294,8 +184,8 @@ export function usePlayerDraftGenerate({
             name,
             scores,
             backstory,
-            portrait,
-            canPortrait: canReroll,
+            portrait: portraits.reroll,
+            canPortrait: portraits.canReroll,
         },
     };
 }

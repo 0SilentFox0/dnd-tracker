@@ -187,6 +187,90 @@ describe('sea stamps tool', () => {
     });
 });
 
+describe('a held button', () => {
+    const along = (t: ReturnType<typeof setup>, from: number, to: number) => {
+        act(() => t.hook.result.current.pointer.down({ x: from, y: 700 }));
+
+        for (let x = from + 4; x <= to; x += 4) act(() => t.hook.result.current.pointer.move({ x, y: 700 }));
+
+        act(() => t.hook.result.current.pointer.up({ x: to, y: 700 }));
+    };
+
+    it.each([
+        ['land', createWorldLandStampsTool, { landStamp: 'castle' }],
+        ['sea', createWorldSeaStampsTool, {}],
+    ] as const)('places %s symbols side by side as one undo step', (kind, make, patch) => {
+        const t = setup(make, patch);
+
+        t.fillLand(kind === 'land' ? 255 : 0);
+        along(t, 200, 1300);
+
+        const { stamps } = t.hook.result.current.sceneDraft;
+
+        expect(stamps.length).toBeGreaterThan(3);
+
+        for (let i = 1; i < stamps.length; i++) expect(stamps[i].x - stamps[i - 1].x).toBeGreaterThan(20);
+
+        act(() => t.hook.result.current.undo());
+
+        expect(t.hook.result.current.sceneDraft.stamps).toHaveLength(0);
+        expect(t.hook.result.current.canUndo).toBe(false);
+
+        act(() => t.hook.result.current.redo());
+
+        expect(t.hook.result.current.sceneDraft.stamps).toEqual(stamps);
+    });
+
+    it.each([
+        ['shape', createWorldShapeTool, { shape: 'land' }, 'land'],
+        ['ground', createWorldGroundTool, { ground: 'desert' }, 'desert'],
+        ['water', createWorldWaterTool, { water: 'shallow' }, 'shallow'],
+        ['effects', createWorldFxTool, { fx: 'fog' }, 'fog'],
+        ['land objects', createWorldLandStampsTool, { landStamp: 'forest' }, 'forest'],
+    ] as const)('%s: a slow stroke paints all the way, however short the moves are', (_name, make, patch, channel) => {
+        const t = setup(make, { size: 80, ...patch } as Partial<WorldToolsState>);
+
+        if (channel !== 'land' && channel !== 'shallow') t.fillLand(255);
+
+        along(t, 300, 900);
+
+        for (const x of [300, 500, 700, 880]) expect(t.at(channel, x, 700)).toBeGreaterThan(100);
+
+        act(() => t.hook.result.current.undo());
+
+        expect(t.at(channel, 700, 700)).toBe(0);
+        expect(t.hook.result.current.canUndo).toBe(false);
+    });
+
+    it('a hand that shakes during a click still places one symbol', () => {
+        const t = setup(createWorldLandStampsTool, { landStamp: 'castle' });
+
+        t.fillLand(255);
+        along(t, 700, 712);
+
+        expect(t.hook.result.current.sceneDraft.stamps).toHaveLength(1);
+    });
+
+    it('erasing symbols together with the nature under them is one undo step', () => {
+        const t = setup(createWorldEraseTool);
+
+        const forest = worldSlot('forest');
+
+        t.masks.data[forest.mask].fill(255);
+        act(() => t.hook.result.current.api.updateScene({ stamps: [{ t: 'castle', v: 0, x: 700, y: 700, s: 1, r: 0 }] }, { undoable: false }));
+        along(t, 600, 800);
+
+        expect(t.hook.result.current.sceneDraft.stamps).toHaveLength(0);
+        expect(t.at('forest', 700, 700)).toBeLessThan(40);
+
+        act(() => t.hook.result.current.undo());
+
+        expect(t.hook.result.current.sceneDraft.stamps).toHaveLength(1);
+        expect(t.at('forest', 700, 700)).toBe(255);
+        expect(t.hook.result.current.canUndo).toBe(false);
+    });
+});
+
 describe('world erase tool', () => {
     const withStamps = (t: ReturnType<typeof setup>) => {
         act(() =>

@@ -1,15 +1,20 @@
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
-import type { RollStep } from '@/lib/hooks/characters';
-import type { Locale } from '@/lib/i18n/config';
+import { ALIGNMENTS } from '@/lib/constants/alignment';
+import { HERO_KINDS } from '@/lib/constants/hero-kinds';
+import type { RollStep } from '@/lib/hooks/systems-kit';
+import type { Locale } from '@/lib/utils/battle/kit';
 import {
     type AbilityScores,
     ARCHETYPE_PRIMARY,
     archetypeClasses,
+    generateCharacter,
+    generateName,
     pick,
     recommendedScores,
     STANDARD_ARRAY,
 } from '@/lib/utils/characters/generate';
 import type { DraftInput } from '@/types/characters';
+import type { GameClassData } from '@/types/classes';
 
 export type RollKey =
     | 'race'
@@ -52,3 +57,68 @@ export const avatarStep = (url: string, pool: string[]): RollStep<RollKey> => ({
     pool: () => pick(Math.random, pool),
     final: url,
 });
+
+export const nameStep = (
+    name: string,
+    race: string,
+    locale: Locale
+): RollStep<RollKey> => ({
+    key: 'name',
+    pool: () => generateName(race, Math.random, locale),
+    final: name,
+});
+
+type GeneratedHero = ReturnType<typeof generateCharacter>;
+
+export const heroValues = ({ scores, ...hero }: GeneratedHero) => ({
+    ...hero,
+    classId: hero.classId,
+    ...scores,
+});
+
+interface HeroStepSources {
+    raceNames: string[];
+    /** null: the hero picks an archetype, not a campaign class */
+    classes: GameClassData[] | null;
+    locale: Locale;
+    archetypeName: (archetype: GeneratedHero['archetype']) => string;
+    portrait?: { url: string; pool: string[] };
+}
+
+export const heroSteps = (
+    hero: GeneratedHero,
+    { raceNames, classes, locale, archetypeName, portrait }: HeroStepSources
+): Array<RollStep<RollKey>> => [
+    {
+        key: 'race',
+        pool: () =>
+            raceNames.length ? pick(Math.random, raceNames) : hero.race,
+        final: hero.race,
+    },
+    ...(portrait ? [avatarStep(portrait.url, portrait.pool)] : []),
+    ...(classes
+        ? []
+        : [
+              {
+                  key: 'archetype' as const,
+                  pool: () => archetypeName(pick(Math.random, HERO_KINDS)),
+                  final: archetypeName(hero.archetype),
+              },
+          ]),
+    {
+        key: 'class',
+        pool: () =>
+            classes
+                ? pick(Math.random, classes).name
+                : archetypeClasses(locale)[pick(Math.random, HERO_KINDS)],
+        final: hero.class,
+    },
+    {
+        key: 'alignment',
+        pool: () => pick(Math.random, ALIGNMENTS),
+        final: hero.alignment,
+    },
+    nameStep(hero.name, hero.race, locale),
+    ...scoreSteps(hero.scores),
+    backgroundStep(hero.background),
+];

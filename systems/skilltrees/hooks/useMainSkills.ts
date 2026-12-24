@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { skillKeys } from './keys';
 
 import { useCrudMutation } from '@/lib/hooks/common';
-import { REFERENCE_STALE_MS } from '@/lib/providers/query-provider';
+import { REFERENCE_STALE_MS } from '@/lib/hooks/systems-kit';
 import {
     createMainSkill,
     deleteMainSkill,

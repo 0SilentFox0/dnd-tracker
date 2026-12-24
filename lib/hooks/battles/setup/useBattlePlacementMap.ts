@@ -4,12 +4,12 @@ import { useMemo } from 'react';
 
 import type { BattleLibraryMap } from './useBattleLibraryMap';
 
+import { TILE_BY_ID } from '@/lib/constants/tilesets/catalog';
 import { useBattleMap, useBattleMapTiles } from '@/lib/hooks/battle-maps';
 import { hasMapMode } from '@/lib/utils/battle/modes';
 import {
     decodeTileLayers,
     hasTileChunks,
-    TILE_PROPERTIES,
 } from '@/lib/utils/battle/tiles/decode-layers';
 import { deriveTileCells } from '@/lib/utils/battle/tiles/derive';
 import type { BattleMapConfig } from '@/types/battle-grid';
@@ -103,7 +103,7 @@ export function useBattlePlacementMap({
                 rows: zoned.rows,
                 version: tileData.version,
             },
-            TILE_PROPERTIES,
+            TILE_BY_ID,
             { skipUnknown: true }
         );
 

@@ -4,8 +4,8 @@ import {
     resolveDraftClass,
 } from './draft-class';
 
-import { resolveAvatarForPersistence } from '@/lib/supabase/avatar-storage';
-import type { Ruleset } from '@/lib/utils/rules/schema';
+import { resolveAvatarForPersistence } from '@/lib/server/systems/kit';
+import type { Ruleset } from '@/lib/utils/battle/kit';
 
 type DraftCampaign = { id: string; maxLevel: number; rules: Ruleset };
 

@@ -1,11 +1,15 @@
-import { compactResources, withHp } from './hp';
+import { compactResources, currentHp, withHp } from './hp';
 import { clampPool, resetPools } from './pools';
 
 import { clamp } from '@/lib/utils/common/clamp';
+import { applyHpChange } from '@/lib/utils/characters/hp';
 import { isConsumablePool } from '@/lib/utils/items/pools';
 import type { ResourcePoolSpec } from '@/lib/utils/rules/systems/types';
 import type { AbilityPool } from '@/types/battle';
-import type { ResourcesEditBody, ResourcesStored } from '@/types/characters';
+import type {
+    ResourcesEditBody,
+    ResourcesStored,
+} from '@/types/character-operations';
 
 export function editResources(
     r: ResourcesStored,
@@ -46,6 +50,23 @@ export function editResources(
             maxHp === undefined
                 ? { ...next, hp: patch.hp }
                 : withHp(next, patch.hp, maxHp);
+
+    if (patch.hpChange && maxHp !== undefined) {
+        const { hp, tempHp } = applyHpChange(
+            {
+                hp: currentHp(next, maxHp),
+                max: maxHp,
+                temp: opts.tempHp === false ? 0 : (next.tempHp ?? 0),
+            },
+            patch.hpChange
+        );
+
+        next = withHp(
+            opts.tempHp === false ? next : { ...next, tempHp },
+            hp,
+            maxHp
+        );
+    }
 
     if (patch.dead === true)
         next = { ...next, dead: true, hp: 0, tempHp: undefined };

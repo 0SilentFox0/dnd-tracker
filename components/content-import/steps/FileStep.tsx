@@ -21,6 +21,9 @@ export function FileStep({ wizard }: { wizard: ContentImportState }) {
                 onChange={(e) => {
                     const file = e.target.files?.[0];
 
+                    // Without it the browser is silent when the same file is picked again
+                    e.target.value = '';
+
                     if (file) void wizard.actions.selectFile(file);
                 }}
             />

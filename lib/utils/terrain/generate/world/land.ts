@@ -1,4 +1,5 @@
 import type { WorldChannel, WorldScale } from '@/lib/constants/terrain/world-channels';
+import { bilerp } from '@/lib/utils/common/bilerp';
 import { clamp } from '@/lib/utils/common/clamp';
 import { smoothstep } from '@/lib/utils/common/easing';
 import { classifyLand } from '@/lib/utils/terrain/generate/world/biomes';
@@ -58,21 +59,16 @@ function sampler(data: Float32Array, grid: Grid) {
 
         const y0 = Math.floor(y);
 
-        const fx = x - x0;
-
-        const fy = y - y0;
-
         const i = y0 * grid.w + x0;
 
-        return (
-            (data[i] * (1 - fx) + data[i + 1] * fx) * (1 - fy) +
-            (data[i + grid.w] * (1 - fx) + data[i + grid.w + 1] * fx) * fy
-        );
+        return bilerp(data[i], data[i + 1], data[i + grid.w], data[i + grid.w + 1], x - x0, y - y0);
     };
 }
 
-/** Paints the coast, the biomes, the mountains and the hills. */
-export function paintLand(out: ChannelMasks, fields: LandFields, { grid, seed, params, worldScale }: LandOptions): void {
+const ROWS_PER_STEP = 16;
+
+/** Paints the coast, the biomes, the mountains and the hills; yields every few rows. */
+export function* paintLand(out: ChannelMasks, fields: LandFields, { grid, seed, params, worldScale }: LandOptions): Generator<void, void> {
     const { masks, read, write } = out;
 
     const hAt = sampler(fields.heights, grid);
@@ -98,6 +94,8 @@ export function paintLand(out: ChannelMasks, fields: LandFields, { grid, seed, p
     const blizzardNoise = valueNoise(seed + 78);
 
     for (let y = 0; y < masks.h; y++) {
+        if (y % ROWS_PER_STEP === 0) yield;
+
         for (let x = 0; x < masks.w; x++) {
             const u = (x + 0.5) / masks.w;
 

@@ -45,7 +45,7 @@ export function ProfileEditor({ onDone }: { onDone: () => void }) {
         onDone,
     });
 
-    const { editor, remove, classLevelUp, showChoices } = state;
+    const { editor, remove, cancel, classLevelUp, showChoices } = state;
 
     if (!editor.ready)
         return <LoadingState variant="form" label={t('editor.loading')} />;
@@ -170,7 +170,7 @@ export function ProfileEditor({ onDone }: { onDone: () => void }) {
                                 saving={form.status.isLoading}
                                 disabled={editor.options.membersLoading}
                                 onDelete={() => void remove()}
-                                onCancel={onDone}
+                                onCancel={() => void cancel()}
                             />
                         }
                         body={

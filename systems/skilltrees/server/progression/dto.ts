@@ -3,8 +3,7 @@ import type { Prisma } from '@prisma/client';
 import type { ProgressionContext } from './context';
 
 import { prisma } from '@/lib/server/systems/kit';
-import { skillAbilities } from '@/lib/utils/abilities/read';
-import { abilitySummary } from '@/lib/utils/abilities/summary';
+import { abilitySummary, skillAbilities } from '@/lib/utils/battle/kit';
 import { damageAffinity } from '@/systems/skilltrees/rules/damage-affinity';
 import type { CharacterProgressionDto } from '@/systems/skilltrees/rules/progression/dto';
 import { toSpellSkillInfo } from '@/systems/skilltrees/rules/spells/spell-learning-internals';

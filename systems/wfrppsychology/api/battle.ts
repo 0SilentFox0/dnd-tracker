@@ -1,4 +1,4 @@
-import type { SystemOpBody } from '@/lib/api/battle-ops';
+import type { SystemOpBody } from '@/lib/api/systems-kit';
 
 export const frenzyOp = (body: {
     participantId: string;

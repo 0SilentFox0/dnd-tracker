@@ -1,5 +1,6 @@
-import type { Camera, Frame } from './camera';
+import type { Frame } from './camera';
 
+import { type Camera, ORIGIN, type Point, toContent } from '@/lib/utils/common/camera';
 import { clamp } from '@/lib/utils/common/clamp';
 
 const unit = (v: number) => clamp(v, 0, 1);
@@ -10,13 +11,17 @@ export function minimapViewport(
 ): { x: number; y: number; w: number; h: number } {
     const { avail, content } = frame;
 
-    const x0 = unit(-cam.x / cam.zoom / content.width);
+    const from = toContent(cam, ORIGIN);
 
-    const y0 = unit(-cam.y / cam.zoom / content.height);
+    const to = toContent(cam, { x: avail.width, y: avail.height });
 
-    const x1 = unit((avail.width - cam.x) / cam.zoom / content.width);
+    const x0 = unit(from.x / content.width);
 
-    const y1 = unit((avail.height - cam.y) / cam.zoom / content.height);
+    const y0 = unit(from.y / content.height);
+
+    const x1 = unit(to.x / content.width);
+
+    const y1 = unit(to.y / content.height);
 
     return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
 }
@@ -25,6 +30,6 @@ export function minimapPointToContent(
     nx: number,
     ny: number,
     frame: Frame
-): { x: number; y: number } {
+): Point {
     return { x: nx * frame.content.width, y: ny * frame.content.height };
 }

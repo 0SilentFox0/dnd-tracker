@@ -1,13 +1,13 @@
-import { type Ruleset } from '@/lib/utils/battle/kit';
+import type {
+    CastTargeting,
+    Ruleset,
+    SpellMagic,
+    SpellMagicKind,
+} from '@/lib/utils/battle/kit';
 import type {
     CastExtension,
     CastTestCtx,
 } from '@/lib/utils/rules/systems/types';
-import type {
-    CastTargeting,
-    SpellMagic,
-    SpellMagicKind,
-} from '@/lib/utils/spells/model/schema';
 import {
     editionOf,
     FORTUNE_INPUT,

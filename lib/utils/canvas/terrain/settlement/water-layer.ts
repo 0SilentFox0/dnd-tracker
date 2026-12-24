@@ -1,5 +1,5 @@
 import { SETTLEMENT_TEXTURES } from '@/lib/constants/terrain/settlement';
-import { bindUnit, createTexture, type Program, uploadImage } from '@/lib/utils/canvas/terrain/gl';
+import { bindUnit, createTexture, type Program, uploadImage } from '@/lib/utils/canvas/gl';
 import { setFrameUniforms, type SettlementFrame } from '@/lib/utils/canvas/terrain/settlement/frame';
 import type { StyleKey } from '@/lib/utils/canvas/terrain/settlement/style';
 import { hasWater, waterField } from '@/lib/utils/canvas/terrain/settlement/water-tex';

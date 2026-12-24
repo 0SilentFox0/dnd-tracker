@@ -26,6 +26,7 @@ import { emptyScene } from '@/lib/utils/terrain/scene';
 enableRealIntl();
 
 const stubRenderer = vi.hoisted(() => ({
+    warm: () => Promise.resolve(),
     setScene: vi.fn(),
     setSettlementLabels: vi.fn(),
     uploadMasks: vi.fn(),

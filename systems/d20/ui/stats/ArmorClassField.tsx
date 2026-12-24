@@ -3,8 +3,8 @@ import { useTranslations } from 'next-intl';
 import { intOr } from './int-or';
 
 import { LabeledInput } from '@/components/ui/labeled-input';
-import { translateIssue } from '@/lib/i18n/translate-issue';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/hooks/systems-kit';
+import { translateIssue } from '@/lib/utils/battle/kit';
 import type { SheetTotal } from '@/types/characters';
 
 export function ArmorClassField({

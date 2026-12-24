@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import '@/lib/server/systems/registry';
 import '@/lib/test/install-systems';
 import { fakeModule } from '@/lib/test/fake-modules';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';

@@ -7,43 +7,17 @@ import {
     type IconStatItem,
     IconStatRow,
 } from '@/components/common/entity/IconStatRow';
+import { useSpellFacts } from '@/lib/hooks/spells';
 import type { SpellCardModel } from '@/lib/utils/spells/card-model';
-
-const COSTS = new Set(['action', 'bonusAction', 'reaction', 'long']);
 
 export function SpellCardStats({ model }: { model: SpellCardModel }) {
     const t = useTranslations('spells.card');
 
-    const tc = useTranslations('spells.costs');
-
-    const unit = useTranslations('gameTerms.distanceUnit');
-
-    const { timeLabelKey, range } = model;
-
-    const rangeText = (value: string) =>
-        value === 'self'
-            ? t('self')
-            : /^\d+$/.test(value)
-              ? `${value} ${unit('ft')}`
-              : value;
+    const { time, range } = useSpellFacts()(model);
 
     const items: Array<IconStatItem | null> = [
-        timeLabelKey
-            ? {
-                  icon: Clock,
-                  value: COSTS.has(timeLabelKey)
-                      ? tc(timeLabelKey as 'action')
-                      : timeLabelKey,
-                  label: t('stats.time'),
-              }
-            : null,
-        range
-            ? {
-                  icon: Target,
-                  value: rangeText(range),
-                  label: t('stats.range'),
-              }
-            : null,
+        time ? { icon: Clock, value: time, label: t('stats.time') } : null,
+        range ? { icon: Target, value: range, label: t('stats.range') } : null,
         model.damage
             ? {
                   icon: Flame,

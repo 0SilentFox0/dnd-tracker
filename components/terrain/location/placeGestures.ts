@@ -3,12 +3,16 @@ import { settlementOf, type Spot, type Toolkit } from './settlementToolkit';
 import type { TerrainEditorApi } from '@/lib/hooks/terrain';
 import { type Bundle, clusterTick, dockFree, makeBundle, roadBundle, wallBundle } from '@/lib/utils/terrain/settlement/edit/bundle';
 import { commitBundle } from '@/lib/utils/terrain/settlement/edit/commit';
+import { bundleSpan } from '@/lib/utils/terrain/settlement/edit/footprints';
 import { PALETTE_FLAGS } from '@/lib/utils/terrain/settlement/edit/palette';
 import { validate } from '@/lib/utils/terrain/settlement/edit/validate';
 import { mulberry32 } from '@/lib/utils/terrain/settlement/rng';
 import type { Pt, Settlement } from '@/types/terrain';
 
 const CLICK_SLOP = 8;
+
+/** How far a drag goes on before it tries a refused place again. */
+const RETRY_STEP = 6;
 
 const SNAP_TOWER = 14;
 
@@ -31,31 +35,72 @@ interface Press {
 
 const roadWidth = (road: 'path' | 'dirt' | 'street') => (road === 'path' ? 6 : road === 'street' ? 15 : 11);
 
-function place(t: Toolkit, api: TerrainEditorApi, s: Settlement, at: Spot, force: boolean) {
+function place(t: Toolkit, api: TerrainEditorApi, s: Settlement, at: Spot, force: boolean, opts?: { undoable: boolean }): Bundle | null {
     const st = t.ref.current;
 
     const bundle = makeBundle(s, st.brush, at.x, at.y, st, { seed: st.vseed });
 
-    if (!bundle) return t.setStatus('needWater');
+    const reason = !bundle ? 'needWater' : st.brush === 'dock' ? null : validate(s, bundle);
 
-    const reason = st.brush === 'dock' ? null : validate(s, bundle);
+    if (!bundle || (reason && !force)) {
+        t.setStatus(reason);
 
-    if (reason && !force) return t.setStatus(reason);
+        return null;
+    }
 
-    api.updateScene({ settlement: commitBundle(s, bundle) });
+    api.updateScene({ settlement: commitBundle(s, bundle) }, opts);
     t.set({ vseed: st.vseed + 1 });
     t.setStatus(null);
+
+    return bundle;
 }
 
-function clickGesture({ t, at: from, force }: Press): PlaceGesture {
-    let moved = 0;
+const isClick = (from: Spot, to: Spot) => Math.hypot(to.x - from.x, to.y - from.y) < CLICK_SLOP;
+
+/** One object; a hand that moved on during the press still means the place it pressed. */
+const singleGesture = ({ t, at: from, force }: Press): PlaceGesture => ({
+    move: () => undefined,
+    end: (api, s, at) => void place(t, api, s, isClick(from, at) ? at : from, force),
+});
+
+/** A click places one object; a drag lines them up from the press on, side by side, as one undo step. */
+function rowGesture({ t, s: start, at: from, force }: Press): PlaceGesture {
+    let dragged = false;
+
+    let placed: Spot | null = null;
+
+    let gap = 0;
+
+    let tried = from;
+
+    const add = (api: TerrainEditorApi, at: Spot) => {
+        const s = settlementOf(api);
+
+        if (!s || (placed && Math.hypot(at.x - placed.x, at.y - placed.y) < gap)) return;
+
+        tried = at;
+
+        const bundle = place(t, api, s, at, force, { undoable: false });
+
+        if (!bundle) return;
+
+        placed = at;
+        gap = bundleSpan(bundle);
+    };
 
     return {
-        move(_api, _s, at) {
-            moved = Math.max(moved, Math.hypot(at.x - from.x, at.y - from.y));
+        move(api, _s, at) {
+            if (!dragged && isClick(from, at)) return;
+
+            if (!dragged) add(api, from);
+
+            dragged = true;
+
+            if (Math.hypot(at.x - tried.x, at.y - tried.y) >= RETRY_STEP) add(api, at);
         },
         end(api, s, at) {
-            if (moved < CLICK_SLOP) place(t, api, s, at, force);
+            if (!dragged) place(t, api, s, at, force);
+            else if (placed) api.updateScene({ settlement: s }, { before: { settlement: start } });
         },
     };
 }
@@ -160,7 +205,7 @@ function lineGesture({ t, s: pressed, at: from, force }: Press): PlaceGesture {
                 });
         },
         end(api, s, at) {
-            if (t.ref.current.brush === 'dock' && Math.hypot(b[0] - a[0], b[1] - a[1]) < 16) return place(t, api, s, at, force);
+            if (t.ref.current.brush === 'dock' && Math.hypot(b[0] - a[0], b[1] - a[1]) < 16) return void place(t, api, s, at, force);
 
             const add = bundleTo(s, at);
 
@@ -176,5 +221,7 @@ export function startPlacing(press: Press): PlaceGesture {
 
     if (flags.line || flags.drag) return lineGesture(press);
 
-    return mode === 'group' && flags.cl ? groupGesture(press) : clickGesture(press);
+    if (!flags.cl) return singleGesture(press);
+
+    return mode === 'group' ? groupGesture(press) : rowGesture(press);
 }

@@ -1,7 +1,6 @@
-import { shuffle } from './rng';
-
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
 import { type HeroKind } from '@/lib/constants/hero-kinds';
+import { shuffled } from '@/lib/utils/common/rng';
 import type { GameClassData } from '@/types/classes';
 
 export const STANDARD_ARRAY = [15, 14, 13, 12, 10, 8] as const;
@@ -87,7 +86,7 @@ export function assignByPriority(
 ): AbilityScores {
     const order = [
         ...primary,
-        ...shuffle(
+        ...shuffled(
             rng,
             ABILITY_KEYS.filter((k) => !primary.includes(k))
         ),

@@ -1,8 +1,8 @@
 import { z } from 'zod';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { newBattleAction } from '@/lib/utils/battle/common/new-action';
 import {
+    BattleAccessError,
     battleActionToEvent,
     type BattleMutationContext,
     BattleRuleError,
@@ -10,12 +10,20 @@ import {
     dynamicTextRef,
     logFields,
     type MutationResult,
+    newBattleAction,
     requireActor,
     textRef,
 } from '@/lib/utils/battle/kit';
-import { BattleAccessError } from '@/lib/utils/battle/store/errors';
-import { editionOf, groupLabel, WFRP_ERRORS } from '@/systems/wfrp/rules/public';
-import { animosityDue, releasePassion, ventAnimosity } from '@/systems/wfrppsychology/rules/passions';
+import {
+    editionOf,
+    groupLabel,
+    WFRP_ERRORS,
+} from '@/systems/wfrp/rules/public';
+import {
+    animosityDue,
+    releasePassion,
+    ventAnimosity,
+} from '@/systems/wfrppsychology/rules/passions';
 import { psychologyState } from '@/systems/wfrppsychology/rules/state';
 
 export const passionSchema = z

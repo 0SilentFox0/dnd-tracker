@@ -1,12 +1,11 @@
+import type { ForcedResult } from './resolve';
 import { testKeyMatches, type WfrpTestRef } from './test-bonus';
 import { situationMatches } from './test-groups';
 
 import { collectModifiers } from '@/lib/utils/battle/kit';
 import { isRecord } from '@/lib/utils/common/is-record';
 import type { WfrpEffect } from '@/systems/wfrp/rules/ability-effects';
-import type {
-    SessionPowerKind,
-} from '@/systems/wfrp/rules/ability-effects-talent';
+import type { SessionPowerKind } from '@/systems/wfrp/rules/ability-effects-talent';
 import type { BattleParticipant } from '@/types/battle';
 
 export interface SessionPowerOffer {
@@ -78,7 +77,9 @@ export const sessionUsedOf = (resources: unknown): string[] => {
         return raw.filter((v): v is string => typeof v === 'string');
 
     return isRecord(raw)
-        ? Object.keys(raw).filter((k) => typeof raw[k] === 'number' && raw[k] > 0)
+        ? Object.keys(raw).filter(
+              (k) => typeof raw[k] === 'number' && raw[k] > 0
+          )
         : [];
 };
 
@@ -86,4 +87,17 @@ export const sessionUsedRecord = (
     keys: readonly string[]
 ): Record<string, number> => Object.fromEntries(keys.map((k) => [k, 1]));
 
-export const keepPositive = (n: number): number => Math.max(0, n);
+const keepPositive = (n: number): number => Math.max(0, n);
+
+const asIs = (n: number): number => n;
+
+/** `ignoreNegatives` drops every negative modifier of the test */
+export const softenerOf = (
+    power: SessionPowerOffer | undefined
+): ((n: number) => number) =>
+    power?.power === 'ignoreNegatives' ? keepPositive : asIs;
+
+export const powerForced = (
+    power: SessionPowerOffer | undefined
+): ForcedResult | undefined =>
+    power?.power === 'autoPass' ? { outcome: 'success', minSl: 0 } : undefined;

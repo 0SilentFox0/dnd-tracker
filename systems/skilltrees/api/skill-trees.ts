@@ -1,4 +1,4 @@
-import { campaignGet, campaignPatch } from '@/lib/api/client';
+import { campaignGet, campaignPatch } from '@/lib/api/systems-kit';
 import type { RawTree } from '@/systems/skilltrees/rules/tree';
 import type { SkillTreeRow } from '@/systems/skilltrees/types';
 

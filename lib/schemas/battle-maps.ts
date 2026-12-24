@@ -3,10 +3,10 @@ import { z } from 'zod';
 import { MAP_LIMITS } from '@/lib/constants/map-limits';
 import {
     battleMapObject,
-    edgeKeySchema,
     mapBackgroundSchema,
     mapSide,
-} from '@/lib/schemas/battles';
+} from '@/lib/schemas/battle-map-config';
+import { edgeKeySchema } from '@/lib/schemas/battles';
 import { lookIssues } from '@/lib/schemas/look-parts';
 import { edgeOnGrid } from '@/lib/utils/battle/grid/edge-keys';
 import { gridOf, inBounds } from '@/lib/utils/battle/grid/geometry';

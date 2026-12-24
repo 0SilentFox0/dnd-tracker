@@ -4,11 +4,10 @@ import { useCallback, useEffect, useReducer } from 'react';
 import {
     compendiumImportReducer,
     initialCompendiumImportState,
-    withExcludedKey,
 } from './compendium-import-state';
 import { type CompendiumPhase, compendiumPhaseOf } from './compendium-phase';
+import { compendiumImportRunner } from './compendiumImportRunner';
 import { compendiumRunOpener } from './compendiumRunOpener';
-import { compendiumKeys } from './keys';
 import { useCompendiumFileSelect } from './useCompendiumFileSelect';
 import { useCompendiumMedia } from './useCompendiumMedia';
 import { useCompendiumRequests } from './useCompendiumRequests';
@@ -16,12 +15,7 @@ import { useCompendiumSelection } from './useCompendiumSelection';
 
 import { useImportCore } from '@/lib/hooks/content-import';
 import { useTranslator } from '@/lib/i18n/use-translator';
-import {
-    compendiumErrorMessage,
-    excludeAllBlocked,
-    projectInput,
-} from '@/lib/utils/compendium-import/flow';
-import { reportMediaProgress } from '@/lib/utils/compendium-import/media-loop';
+import { compendiumErrorMessage } from '@/lib/utils/compendium-import/flow';
 import type { CompendiumOptions } from '@/types/compendium-import';
 
 export type { CompendiumPhase };
@@ -65,9 +59,6 @@ export function useCompendiumImport(campaignId: string, initialFile?: File) {
         setChapterExclusions,
     } = useCompendiumSelection(invalidate);
 
-    const fail = (error: unknown, failureKey: string) =>
-        dispatch({ type: 'failure', failure: { error, key: failureKey } });
-
     const changeOptions = (value: CompendiumOptions) => {
         dispatch({ type: 'options', options: value, invalidate: true });
     };
@@ -84,89 +75,16 @@ export function useCompendiumImport(campaignId: string, initialFile?: File) {
         if (initialFile) void selectFile(initialFile);
     }, [initialFile, selectFile]);
 
-    async function runPreview(nextOptions = options) {
-        if (!root) return;
-
-        dispatch({ type: 'previewStarted' });
-
-        const abort = startRequest();
-
-        try {
-            const next = projectInput(
-                root,
-                categories,
-                nextOptions,
-                excludedChapters
-            );
-
-            const data = await requests.preview.mutateAsync({
-                next,
-                signal: abort.signal,
-            });
-
-            if (abort.signal.aborted) return;
-
-            dispatch({
-                type: 'previewed',
-                preview: data,
-                input: next,
-                idempotencyKey: crypto.randomUUID(),
-            });
-        } catch (e) {
-            if (!abort.signal.aborted) fail(e, 'errors.previewFailed');
-        }
-    }
-
-    async function confirm() {
-        if (!preview || !input || !rights || busy) return;
-
-        dispatch({ type: 'failure', failure: null });
-
-        const abort = startRequest();
-
-        try {
-            const report = await requests.confirm.mutateAsync({
-                body: {
-                    input,
-                    token: preview.token,
-                    idempotencyKey: state.idempotencyKey,
-                    rightsConfirmed: rights,
-                },
-                signal: abort.signal,
-            });
-
-            if (abort.signal.aborted) return;
-
-            dispatch({ type: 'confirmed', result: report });
-
-            const queued = reportMediaProgress(report);
-
-            if (queued && queued.pending > 0) media.start(queued);
-
-            void core.invalidate([compendiumKeys.all(campaignId)]);
-        } catch (e) {
-            if (!abort.signal.aborted) fail(e, 'errors.confirmFailed');
-        }
-    }
-
-    function applyExclusion(next: CompendiumOptions) {
-        dispatch({ type: 'options', options: next });
-        void runPreview(next);
-    }
-
-    const excludeBlockedRows = () => {
-        if (preview)
-            applyExclusion(
-                excludeAllBlocked(
-                    options,
-                    preview.graph,
-                    preview.report.nextActions
-                )
-            );
-    };
-
-    const excludeRow = (rowKey: string) =>
-        applyExclusion(withExcludedKey(options, rowKey));
+    const runner = compendiumImportRunner({
+        campaignId,
+        state,
+        selection: { categories, excludedChapters },
+        busy,
+        dispatch,
+        core,
+        requests,
+        media,
+    });
 
     const openRun = compendiumRunOpener({
         media,
@@ -217,7 +135,6 @@ export function useCompendiumImport(campaignId: string, initialFile?: File) {
         actions: {
             selectFile,
             changeOptions,
-            applyOptions: applyExclusion,
             setOptions: (value: CompendiumOptions) =>
                 dispatch({ type: 'options', options: value }),
             toggleCategory,
@@ -226,10 +143,7 @@ export function useCompendiumImport(campaignId: string, initialFile?: File) {
             setChapterExclusions,
             setRights: (value: boolean) =>
                 dispatch({ type: 'rights', rights: value }),
-            runPreview,
-            confirm,
-            excludeBlockedRows,
-            excludeRow,
+            ...runner,
             openRun,
             close,
             media: {

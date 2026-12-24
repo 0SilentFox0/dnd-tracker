@@ -16,7 +16,7 @@ import {
     useRemoveLayer,
     type useWorldEditor,
 } from '@/lib/hooks/world';
-import type { RosterHero } from '@/types/characters';
+import type { RosterHero } from '@/types/character-roster';
 import type { WorldLayer } from '@/types/world';
 
 interface LayerRowProps {

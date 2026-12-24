@@ -1,4 +1,4 @@
-import type { SpellMagicKind } from '@/lib/utils/spells/model/schema';
+import type { SpellMagicKind } from '@/lib/utils/battle/kit';
 
 // p235
 export const CAST_SKILL = { key: 'language', spec: 'magick' } as const;

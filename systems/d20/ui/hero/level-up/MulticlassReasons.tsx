@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/hooks/systems-kit';
 import type { MulticlassReason } from '@/systems/d20/rules/classes/multiclass';
 
 export function MulticlassReasons({

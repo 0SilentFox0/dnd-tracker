@@ -9,6 +9,7 @@ import { createMaskSet } from '@/lib/utils/terrain/mask/layers';
 import { emptyWorldScene } from '@/lib/utils/terrain/world/scene';
 
 const stub = vi.hoisted(() => ({
+    warm: () => Promise.resolve(),
     setScene: vi.fn(),
     setSettlementLabels: vi.fn(),
     uploadMasks: vi.fn(),
@@ -25,9 +26,15 @@ const create = vi.hoisted(() => vi.fn());
 
 vi.mock('@/lib/utils/canvas/terrain/renderer', () => ({ createTerrainRenderer: create }));
 
-vi.mock('@/lib/utils/common/image-decode', () => ({ loadImage: () => Promise.reject(new Error('no network')) }));
+const loadImage = vi.hoisted(() => vi.fn());
+
+vi.mock('@/lib/utils/common/image-decode', () => ({ loadImage }));
 
 const scene = emptyWorldScene({ w: 100, h: 100 }, 'color', 1);
+
+beforeEach(() => {
+    loadImage.mockReset().mockRejectedValue(new Error('no network'));
+});
 
 describe('useTerrainRender redraw', () => {
     beforeEach(() => {
@@ -72,6 +79,65 @@ describe('useTerrainRender redraw', () => {
         act(() => result.current.redraw(scene, { x0: 0, y0: 0, x1: 2, y1: 2 }, false));
         act(() => result.current.redraw(scene, undefined, false));
         expect(stub.uploadMasks).toHaveBeenCalledTimes(2);
+    });
+});
+
+describe('stamps of an unfinished stroke', () => {
+    const symbol = (x: number) => ({ t: 'castle', v: 0, x, y: 5, s: 1, r: 0 });
+
+    const wait = () => new Promise((done) => setTimeout(done, 20));
+
+    beforeEach(() => {
+        vi.clearAllMocks();
+        create.mockReturnValue(stub);
+        vi.stubGlobal('requestAnimationFrame', () => 1);
+    });
+
+    it('go to the picture once per pointer event, without the rest of the scene', async () => {
+        loadImage.mockResolvedValue({ width: 4, height: 4 });
+
+        const { result } = renderHook(() => useTerrainRender({ current: document.createElement('canvas') }, createMaskSet(4, 4, 1)));
+
+        await act(async () => {
+            result.current.syncScene({ ...scene, stamps: [symbol(1)] });
+            await wait();
+        });
+
+        stub.setScene.mockClear();
+        stub.setStamps.mockClear();
+        loadImage.mockClear();
+
+        const [one, two] = [[symbol(1), symbol(2)], [symbol(1), symbol(2), symbol(3)]];
+
+        await act(async () => {
+            result.current.showStamps({ ...scene, stamps: one });
+            result.current.showStamps({ ...scene, stamps: two });
+            await wait();
+        });
+
+        expect(stub.setStamps.mock.calls.map(([stamps]) => stamps)).toEqual([two]);
+        expect(stub.setScene).not.toHaveBeenCalled();
+        expect(loadImage).not.toHaveBeenCalled();
+    });
+
+    it('are not taken back by a scene that was still loading', async () => {
+        const { result } = renderHook(() => useTerrainRender({ current: document.createElement('canvas') }, createMaskSet(4, 4, 1)));
+
+        let arrive = (_: unknown) => {};
+
+        loadImage.mockReturnValue(new Promise((done) => (arrive = done)));
+
+        const stamps = [symbol(1), symbol(2)];
+
+        await act(async () => {
+            result.current.syncScene({ ...scene, stamps: [symbol(1)] });
+            await wait();
+            result.current.showStamps({ ...scene, stamps });
+            arrive({ width: 4, height: 4 });
+            await wait();
+        });
+
+        expect(stub.setStamps.mock.lastCall?.[0]).toBe(stamps);
     });
 });
 

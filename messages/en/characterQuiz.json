@@ -135,7 +135,7 @@
   "board": {
     "loading": "Loading choices…",
     "optional": "optional",
-    "choose": "{count, plural, one {Choose #} other {Choose #}}",
+    "choose": "Choose {count}",
     "categories": "Choice categories",
     "noOptions": "No options",
     "pickWeapon": "Pick a weapon",
@@ -143,10 +143,56 @@
     "otherWeapons": "Other weapons",
     "gold": "{count} gp",
     "kitFull": "Full contents: {text}. Weapons, armor, shields and gold go to the inventory.",
-    "kitMissing": "Dimmed items do not exist in this campaign, so the hero will not get them.",
-    "kitHint": "Point at a package to see what is inside. The hero gets the items and gold once created or approved by the DM.",
-    "styleHint": "Point at a style to read what it gives the hero.",
-    "masteryHint": "{count, plural, one {Choose # kind of weapon} other {Choose # kinds of weapons}} whose mastery property the hero can use.",
+    "kitMissing": "Dimmed items do not exist in this campaign, the hero will not get them.",
+    "kitHint": "Point at a package to see its contents. The hero gets the items and gold once created or approved by the DM.",
+    "styleHint": "Point at a style to read what it gives.",
+    "masteryHint": "Choose {count, plural, one {# kind of weapon} other {# kinds of weapons}} whose mastery property the hero can use.",
+    "owned": "already proficient",
+    "needsProficiency": "Expertise needs a skill the hero is proficient in. Not available yet: {skills}.",
+    "showLocked": "Show those not available yet ({count})",
+    "hideLocked": "Hide those not available",
+    "readHint": "Point at an option or pick it to read the full text.",
+    "fullText": "Full text: {name}",
+    "opensMore": "This feat brings more to choose:",
+    "spellLevel": "Level",
+    "healing": "healing",
+    "spellsLoading": "Loading descriptions…",
+    "spellsFailed": "The spell descriptions did not load.",
+    "about": {
+      "skill": "The hero adds the proficiency bonus to checks with these skills.",
+      "expertise": "The proficiency bonus is doubled for checks with these skills.",
+      "cantrip": "Cantrips use no spell slots and can be cast any number of times.",
+      "spell": "These spells will be prepared. Each casting uses a spell slot."
+    },
+    "points": {
+      "left": "{left, plural, =0 {All points are spent} other {Points left: # of {total}}}",
+      "split": "Ways to split: {options}",
+      "or": "or",
+      "most": "No more than +{count} to one ability.",
+      "max": "The highest score is {max}.",
+      "modifier": "Modifier",
+      "value": "{ability}: {score}, modifier {modifier}"
+    },
+    "skillHints": {
+      "acrobatics": "Keep your balance, tumble, slip out of a hold",
+      "animalHandling": "Calm or train an animal, ride",
+      "arcana": "Lore about spells, magic items and other planes",
+      "athletics": "Climb, jump, swim and wrestle",
+      "deception": "Lie, pass yourself off as someone else",
+      "history": "Lore about past events, peoples and realms",
+      "insight": "Read intentions, moods and lies",
+      "intimidation": "Frighten someone with threats or force",
+      "investigation": "Search for clues and draw conclusions",
+      "medicine": "Diagnose an illness, save the dying",
+      "nature": "Lore about terrain, plants, animals and weather",
+      "perception": "Spot what is hidden, hear danger",
+      "performance": "Win a crowd with music, dance or a story",
+      "persuasion": "Win someone over with honesty and tact",
+      "religion": "Lore about gods, rites and holy symbols",
+      "sleightOfHand": "Pick a pocket, hide a thing unnoticed",
+      "stealth": "Hide and move without a sound",
+      "survival": "Follow tracks, hunt, find the way"
+    },
     "skills": {
       "save": "Save {bonus}",
       "saveLabel": "Save {bonus}, {ability}",
@@ -154,15 +200,15 @@
     },
     "noSkills": {
       "title": "No skills here",
-      "text": "This hero does not pick skills in the draft. The DM can set them on the hero page."
+      "text": "The DM sets the skills on the hero page."
     },
     "noCombat": {
       "title": "Nothing to choose here yet",
-      "text": "In this campaign the class has no equipment packages or combat choices. You can hand out weapons later on the hero page."
+      "text": "The class has no equipment packages or combat choices. You can hand out weapons later on the hero page."
     },
     "noChoices": {
       "title": "Everything is settled",
-      "text": "The race, background and class of this hero need no further choices."
+      "text": "The race, background and class need no other choices."
     },
     "from": {
       "race": "Origin: {name}",

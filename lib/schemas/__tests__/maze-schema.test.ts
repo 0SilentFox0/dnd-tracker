@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { battleMapSchema, mazeActionSchema, mazeSchema } from '../battles';
+import { battleMapSchema } from '../battle-map-config';
+import { mazeActionSchema, mazeSchema } from '../battles';
 
 import { WALL_MATERIALS } from '@/lib/constants/map-art/materials';
 import { paintCells } from '@/lib/utils/battle/look/paint';

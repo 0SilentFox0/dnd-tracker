@@ -370,7 +370,82 @@ describe('feat prerequisites, resist and spells', () => {
     });
 });
 
+describe('background skills', () => {
+    const imported = (skillProficiencies: unknown[]) => {
+        const { body, issues } = adapt('background', { skillProficiencies });
+
+        return {
+            fixed: body.skillProficiencies,
+            choices: body.choices,
+            manual: issues
+                .filter((i) => i.code === 'MANUAL_CUSTOM_SKILL')
+                .map((i) => i.path),
+        };
+    };
+
+    const choice = (count: number, skills: string[]) => [
+        expect.objectContaining({ kind: 'skill', count, skills }),
+    ];
+
+    it('a choice without a count is a choice of one', () => {
+        expect(
+            imported([
+                {
+                    history: true,
+                    choose: { from: ['arcana', 'nature', 'religion'] },
+                },
+            ])
+        ).toEqual({
+            fixed: ['history'],
+            choices: choice(1, ['arcana', 'nature', 'religion']),
+            manual: [],
+        });
+    });
+
+    it('a custom skill of the list is named in the report, the rest is offered', () => {
+        expect(
+            imported([{ choose: { from: ['arcana', 'brewing|Test'] } }])
+        ).toEqual({
+            fixed: [],
+            choices: choice(1, ['arcana']),
+            manual: ['background[0].skillProficiencies[0].choose.from[1]'],
+        });
+    });
+
+    it('a choice larger than the skills left is reported, not dropped', () => {
+        expect(
+            imported([
+                { choose: { from: ['arcana', 'brewing|Test'], count: 2 } },
+            ])
+        ).toMatchObject({
+            choices: [],
+            manual: [
+                'background[0].skillProficiencies[0].choose.from[1]',
+                'background[0].skillProficiencies[0].choose',
+            ],
+        });
+    });
+});
+
 describe('class skills', () => {
+    it('a custom skill of the list is named in the report', () => {
+        const { body, issues } = adapt('class', {
+            hd: { faces: 8 },
+            proficiency: ['dex', 'cha'],
+            startingProficiencies: {
+                skills: [{ choose: { from: ['arcana', 'brewing|Test'] } }],
+            },
+        });
+
+        expect(body.skillChoices).toEqual({ count: 1, from: ['arcana'] });
+        expect(issues).toContainEqual(
+            expect.objectContaining({
+                code: 'MANUAL_CUSTOM_SKILL',
+                path: 'class[0].startingProficiencies.skills[0].choose.from[1]',
+            })
+        );
+    });
+
     it.each([
         [
             'any of them',
@@ -379,9 +454,15 @@ describe('class skills', () => {
         ],
         [
             'a list',
-            { choose: { from: ['arcana', 'sleight of hand'], count: 1 } },
+            { choose: { from: ['arcana', 'sleight of hand'], count: 2 } },
+            { count: 2, from: ['arcana', 'sleightOfHand'] },
+        ],
+        [
+            'a list without a count, which means one',
+            { choose: { from: ['arcana', 'sleight of hand'] } },
             { count: 1, from: ['arcana', 'sleightOfHand'] },
         ],
+        ['nothing to choose', {}, { count: 0, from: [] }],
     ])('imports %s', (_, skills, expected) => {
         const { body } = adapt('class', {
             hd: { faces: 8 },

@@ -7,7 +7,7 @@ import { EffectFields, effectsMax, newEffect } from './TableEffectFields';
 import { BoundedNumberInput } from '@/components/ui/bounded-number-input';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/hooks/systems-kit';
 import {
     SLOT_EFFECTS,
     type TableRow,

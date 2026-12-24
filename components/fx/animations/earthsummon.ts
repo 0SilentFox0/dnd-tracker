@@ -3,7 +3,6 @@ import type { FxAnimation } from './types';
 import {
     clamp01,
     easeOutCubic,
-    smoothstep,
 } from '@/components/fx/runtime/easing';
 import { figurePath, summonSpot } from '@/components/fx/runtime/figure';
 import { chance, type FxPoint, rand } from '@/components/fx/runtime/geometry';
@@ -18,6 +17,7 @@ import {
 } from '@/components/fx/runtime/stage';
 import { glow, spritePx } from '@/components/fx/runtime/texture';
 import { ARCHETYPE_FX } from '@/lib/utils/battle/fx';
+import { smoothUnit } from '@/lib/utils/common/easing';
 
 const BURST_MS = 300;
 
@@ -172,7 +172,7 @@ function drawFlying(
 
     const pull = clamp01((t - (b.arrive - 260)) / 260);
 
-    const e = smoothstep(pull);
+    const e = smoothUnit(pull);
 
     const airX = b.air.x * up;
 

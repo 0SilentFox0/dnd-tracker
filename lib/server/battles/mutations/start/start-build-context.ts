@@ -2,13 +2,13 @@ import { Prisma } from '@prisma/client';
 
 import { prisma } from '@/lib/db';
 import { systemServerOf } from '@/lib/server/systems/lookup';
-import type { CampaignSpellContext } from '@/lib/utils/battle/types/participant';
+import type {
+    CampaignSpellContext,
+    CharacterFromPrisma,
+} from '@/lib/utils/battle/types/participant';
 import { inventoryArtifactIds } from '@/lib/utils/items/resolve';
 import { parseRules } from '@/lib/utils/rules/schema';
 
-type CharacterWithRelations = Prisma.CharacterGetPayload<{
-    include: { inventory: true };
-}> & { personalSkillId?: string | null };
 type UnitRow = { id: string; raceId: string | null };
 
 export interface BuildContextResult {
@@ -50,7 +50,7 @@ async function assembleCampaignContext({
     rules,
 }: {
     campaignId: string;
-    characters: CharacterWithRelations[];
+    characters: CharacterFromPrisma[];
     spells: CampaignSpellContext['spells'];
     batchArtifacts: Prisma.ArtifactGetPayload<object>[];
     racesByName: CampaignSpellContext['racesByName'];
@@ -86,7 +86,7 @@ async function assembleCampaignContext({
 /** Only skills referenced by characters and spell rows without descriptions (egress saving). */
 export async function buildCampaignContextForStart(
     campaignId: string,
-    characters: CharacterWithRelations[],
+    characters: CharacterFromPrisma[],
     units: UnitRow[]
 ): Promise<BuildContextResult> {
     const uniqueRaceNames = [

@@ -14,6 +14,7 @@ import {
 } from './service/types';
 import { digest } from './identity';
 import { buildImportPlan, type PlannedWrite } from './plan';
+import { keepStoredKeys } from './stored-keys';
 import { type AdaptedEntry, type CompendiumServer, issue } from './types';
 
 import type { Locale } from '@/lib/i18n/config';
@@ -63,7 +64,7 @@ async function planFor(
     { root, compendium }: ImportSource,
     repository: ImportRepository,
     locale?: Locale
-): Promise<PlannedImport> {
+): Promise<PlannedImport & { storedKeys: ReadonlyMap<string, string> }> {
     const started = Date.now();
 
     const adapted = compendium.adapt(root, { ...input, locale });
@@ -78,7 +79,9 @@ async function planFor(
         entry.kind === 'scenarioPages' ||
         ctx.activeKinds.has(entry.kind);
 
-    const entries = [...adapted.entries, ...(ctx.extraEntries ?? [])];
+    const kept = keepStoredKeys(adapted.entries, ctx.existing);
+
+    const entries = [...kept.entries, ...(ctx.extraEntries ?? [])];
 
     const plan = buildImportPlan(
         { ...adapted, entries: entries.filter(kindActive) },
@@ -101,6 +104,7 @@ async function planFor(
 
     return {
         plan,
+        storedKeys: kept.storedKeys,
         adapterVersion: compendium.version,
         sources: adapted.sources,
         embedded: adapted.embedded,
@@ -133,6 +137,8 @@ export async function previewImport(
     return {
         token: tokenFor(actor, source.fingerprint, planned.plan.hash, secret),
         report: reportOf(source.root, planned),
+        /** Key of the adapter -> key the row is stored under, where they differ */
+        storedKeys: planned.storedKeys,
     };
 }
 

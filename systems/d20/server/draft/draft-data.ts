@@ -2,9 +2,9 @@ import type { Prisma } from '@prisma/client';
 
 import type { DraftData } from './draft-schema';
 
-import { mergeDraftGoals } from '@/lib/server/characters/draft-goals';
+import { mergeDraftGoals } from '@/lib/server/systems/kit';
+import type { Ruleset } from '@/lib/utils/battle/kit';
 import { toInputJson } from '@/lib/utils/common/json';
-import type { Ruleset } from '@/lib/utils/rules/schema';
 import { splitColumnView } from '@/lib/utils/rules/systems/column-view';
 import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
 import { statColumnsOf } from '@/lib/utils/rules/systems/stats';

@@ -1,15 +1,14 @@
 'use client';
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Check, Plus, X } from 'lucide-react';
+import { Plus } from 'lucide-react';
 
 import { useProfile } from '../ProfileContext';
+import { type GoalDraft, GoalDraftFields } from './GoalDraftFields';
 import { GoalItem, goalName } from './GoalItem';
 
 import { HudSection } from '@/components/hud/form';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
 import {
     GOAL_TEXT_MAX,
     GOAL_TITLE_MAX,
@@ -47,11 +46,7 @@ export function GoalList() {
 
     const viewer = sheet.viewer;
 
-    const [draft, setDraft] = useState<{
-        id: string | null;
-        title: string;
-        text: string;
-    } | null>(null);
+    const [draft, setDraft] = useState<GoalDraft | null>(null);
 
     const send = (next: CharacterGoal[]) =>
         isDM
@@ -128,51 +123,12 @@ export function GoalList() {
                 ))}
             </ul>
             {draft ? (
-                <div className="mt-2 flex items-start gap-2">
-                    <div className="flex min-w-0 flex-1 flex-col gap-2">
-                        <Input
-                            aria-label={t('nameField')}
-                            placeholder={t('namePlaceholder')}
-                            maxLength={GOAL_TITLE_MAX}
-                            value={draft.title}
-                            onChange={(e) =>
-                                setDraft({ ...draft, title: e.target.value })
-                            }
-                            className="h-11"
-                        />
-                        <Textarea
-                            aria-label={t('textField')}
-                            maxLength={GOAL_TEXT_MAX}
-                            value={draft.text}
-                            onChange={(e) =>
-                                setDraft({ ...draft, text: e.target.value })
-                            }
-                            onKeyDown={(e) => {
-                                if (e.key !== 'Enter' || e.shiftKey) return;
-
-                                e.preventDefault();
-                                void commit();
-                            }}
-                            autoFocus
-                        />
-                    </div>
-                    <Button
-                        type="button"
-                        aria-label={t('save')}
-                        disabled={isPending || !draft.text.trim()}
-                        onClick={() => void commit()}
-                    >
-                        <Check className="size-4" />
-                    </Button>
-                    <Button
-                        type="button"
-                        variant="ghost"
-                        aria-label={tc('cancel')}
-                        onClick={() => setDraft(null)}
-                    >
-                        <X className="size-4" />
-                    </Button>
-                </div>
+                <GoalDraftFields
+                    draft={draft}
+                    pending={isPending}
+                    onChange={setDraft}
+                    onCommit={() => void commit()}
+                />
             ) : (
                 canAddGoal(viewer) && (
                     <Button

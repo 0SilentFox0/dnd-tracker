@@ -3,9 +3,9 @@ import { grappleKey } from './links';
 import type { GrappleActionInput, GrappleActionResult } from './types';
 
 import { reject } from '@/lib/utils/battle/actions/errors';
-import { actionReason } from '@/lib/utils/battle/actions/reasons';
 import { pushAway } from '@/lib/utils/battle/grid/push';
 import {
+    actionReason,
     conditionSourceIds,
     coreTimedKey,
     findParticipant,

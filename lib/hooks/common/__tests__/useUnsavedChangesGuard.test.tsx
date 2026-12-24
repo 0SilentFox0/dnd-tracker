@@ -96,6 +96,22 @@ describe('useUnsavedChangesGuard', () => {
         expect(confirm).not.toHaveBeenCalled();
     });
 
+    it('the returned question asks only while there is something to lose', async () => {
+        const { result, rerender } = renderHook(
+            ({ active }) => useUnsavedChangesGuard(active),
+            { wrapper, initialProps: { active: false } }
+        );
+
+        expect(await result.current()).toBe(true);
+        expect(confirm).not.toHaveBeenCalled();
+
+        rerender({ active: true });
+        confirm.mockResolvedValueOnce(false);
+
+        expect(await result.current()).toBe(false);
+        expect(confirm).toHaveBeenCalledOnce();
+    });
+
     it('one question answers for every active guard, a refusal for none', async () => {
         const form = vi.fn();
 

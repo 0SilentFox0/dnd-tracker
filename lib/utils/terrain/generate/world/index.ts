@@ -1,4 +1,5 @@
 import { WORLD_SCALES, type WorldScale } from '@/lib/constants/terrain/world-channels';
+import { atOnce } from '@/lib/utils/common/in-slices';
 import { mulberry32 } from '@/lib/utils/common/rng';
 import { channelMasks } from '@/lib/utils/terrain/generate/world/channel-masks';
 import { generateClimate } from '@/lib/utils/terrain/generate/world/climate';
@@ -43,7 +44,8 @@ function worldScaleFrom(extra: Args['extra']): WorldScale {
     return (WORLD_SCALES as readonly number[]).includes(s) ? (s as WorldScale) : 1;
 }
 
-export function generateWorldDetail({ seed, size, style, params, extra }: Args): WorldDetail {
+/** The whole generator; it yields between its parts so that a page without workers can run it in slices. */
+export function* worldSteps({ seed, size, style, params, extra }: Args): Generator<void, WorldDetail> {
     const p = params ?? randomWorldParams(seed);
 
     const worldScale = worldScaleFrom(extra);
@@ -56,6 +58,8 @@ export function generateWorldDetail({ seed, size, style, params, extra }: Args):
 
     const { heights, volcano } = generateHeights(p, grid, seed, worldScale);
 
+    yield;
+
     const { temperature, moisture } = generateClimate(p, grid, heights, seed);
 
     const hydrology = priorityFlood(heights, grid);
@@ -64,11 +68,19 @@ export function generateWorldDetail({ seed, size, style, params, extra }: Args):
 
     const channels = channelMasks(masks);
 
-    paintLand(channels, { heights, volcano, temperature, moisture, lakeDepth: hydrology.lakeDepth }, { grid, seed, params: p, worldScale });
+    yield* paintLand(channels, { heights, volcano, temperature, moisture, lakeDepth: hydrology.lakeDepth }, { grid, seed, params: p, worldScale });
 
     const paths = layRivers(channels, { rivers, hydrology, grid, size });
 
-    if (p.clouds && extra?.clouds !== false) autoClouds(masks, reliefLow(masks, worldScale), seed);
+    yield;
+
+    if (p.clouds && extra?.clouds !== false) {
+        const relief = reliefLow(masks, worldScale);
+
+        yield;
+        autoClouds(masks, relief, seed);
+        yield;
+    }
 
     const scene = emptyWorldScene(size, style, seed);
 
@@ -100,6 +112,8 @@ export function generateWorldDetail({ seed, size, style, params, extra }: Args):
 
     return { scene, masks, grid, heights, hydrology, rivers, params: p };
 }
+
+export const generateWorldDetail = (args: Args): WorldDetail => atOnce(worldSteps(args));
 
 export function generateWorld(args: Args): { scene: TerrainScene; masks: MaskSet } {
     const { scene, masks } = generateWorldDetail(args);

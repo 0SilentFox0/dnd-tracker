@@ -4,7 +4,7 @@ import { ATLAS_TONES, atlasDefines } from '@/lib/constants/terrain/atlas';
 
 const created: string[] = [];
 
-vi.mock('@/lib/utils/canvas/terrain/gl', () => ({
+vi.mock('@/lib/utils/canvas/gl', () => ({
     createProgram: (_gl: unknown, _vs: string, fs: string) => {
         created.push(fs);
 

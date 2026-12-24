@@ -411,7 +411,7 @@ export const triggerOptions = (
 
 export const describeTrigger = (trigger: Trigger): Segment[] => [
     seg(`triggers.${trigger.event}.label`),
-    ...(triggerDefinition(trigger.event)?.describe?.(trigger as never) ?? []),
+    ...(triggerDefinition(trigger.event)?.describe?.(trigger) ?? []),
 ];
 
 export function triggerMatches(
@@ -422,7 +422,7 @@ export function triggerMatches(
 ): boolean {
     return (
         triggerDefinition(trigger.event)?.matches(
-            trigger as never,
+            trigger,
             event,
             owner,
             ps

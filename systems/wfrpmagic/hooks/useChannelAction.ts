@@ -7,7 +7,7 @@ import {
     useBattleSceneActions,
     useBattleSceneData,
     useBattleSceneStatus,
-} from '@/lib/hooks/battle';
+} from '@/lib/hooks/systems-kit';
 import { castPreviewOf } from '@/systems/wfrpmagic/rules/cast-preview';
 import type { BattleParticipant } from '@/types/battle';
 

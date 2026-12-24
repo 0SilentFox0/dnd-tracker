@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import { useCharacterForm } from './useCharacterForm';
 import { useCharacter, useUpdateCharacter } from './useCharacters';
@@ -15,9 +15,11 @@ import {
     characterToFormData,
     mergeLevelUpIntoForm,
 } from '@/lib/utils/characters/character-form';
+import { rebaseFormData } from '@/lib/utils/characters/form/rebase';
+import { jsonEqual } from '@/lib/utils/common/stable-stringify';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { statColumnsOf } from '@/lib/utils/rules/systems/stats';
-import type { Character } from '@/types/characters';
+import type { Character, CharacterFormData } from '@/types/characters';
 import type { GameClassData } from '@/types/classes';
 import type { EquippedItems } from '@/types/inventory';
 
@@ -54,7 +56,10 @@ export function useCharacterEditor({
 
     const system = selection && ruleSystemOf({ system: selection });
 
-    const [seededFor, setSeededFor] = useState<string | null>(null);
+    const [seed, setSeed] = useState<{
+        id: string;
+        data: CharacterFormData;
+    } | null>(null);
 
     const heroForm = system?.heroBuild?.form;
 
@@ -73,42 +78,68 @@ export function useCharacterEditor({
             const saved = await update
                 .mutateAsync(data)
                 .catch(async (e: unknown) => {
-                    if (e instanceof ApiError && e.status === 409) {
-                        await query.refetch();
-                        setSeededFor(null);
-                    }
+                    if (e instanceof ApiError && e.status === 409)
+                        await rebaseOnFresh();
 
                     throw e;
                 });
 
             onSaved();
 
-            return toFormData(saved);
+            const next = toFormData(saved);
+
+            setSeed({ id: characterId, data: next });
+
+            return next;
         },
     });
 
     const { setFormData } = form.actions;
 
-    const mergeLevelUp = (updated: Character) =>
-        setFormData((prev) =>
-            mergeLevelUpIntoForm(prev, updated, { slots: heroForm?.slots })
-        );
+    const rebaseOnFresh = async () => {
+        const { data } = await query.refetch();
+
+        if (!data || !seed) return;
+
+        const fresh = toFormData(data);
+
+        setFormData((prev) => rebaseFormData(seed.data, prev, fresh));
+        setSeed({ id: characterId, data: fresh });
+    };
+
+    const mergeLevelUp = (updated: Character) => {
+        const merge = (prev: CharacterFormData) =>
+            mergeLevelUpIntoForm(prev, updated, { slots: heroForm?.slots });
+
+        setFormData(merge);
+        setSeed((prev) => prev && { ...prev, data: merge(prev.data) });
+    };
 
     // Seed once from data fetched on this mount: a cached snapshot may predate saves made elsewhere,
     // and later refetches must not overwrite what the user is typing.
     const freshData = query.isFetchedAfterMount ? query.data : undefined;
 
     useEffect(() => {
-        if (!freshData || seededFor === characterId) return;
+        if (!freshData || seed?.id === characterId) return;
 
-        setFormData(toFormData(freshData));
+        const data = toFormData(freshData);
+
+        setFormData(data);
         setEquipped((freshData.inventory?.equipped as EquippedItems) ?? {}); // eslint-disable-line react-hooks/set-state-in-effect -- seed from the first server snapshot
-        setSeededFor(characterId);
-    }, [freshData, characterId, seededFor, setFormData]); // eslint-disable-line react-hooks/exhaustive-deps -- races and rules only inform the default of an empty slot table
+        setSeed({ id: characterId, data });
+    }, [freshData, characterId, seed, setFormData]); // eslint-disable-line react-hooks/exhaustive-deps -- races and rules only inform the default of an empty slot table
+
+    const ready = seed?.id === characterId;
+
+    const dirty = useMemo(
+        () => ready && !jsonEqual(seed.data, form.formData),
+        [ready, seed, form.formData]
+    );
 
     return {
         query,
-        ready: seededFor === characterId,
+        ready,
+        dirty,
         form,
         mergeLevelUp,
         equipped,

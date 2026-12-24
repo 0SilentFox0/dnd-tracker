@@ -5,8 +5,8 @@ import {
     useBattleSceneActions,
     useBattleSceneData,
     useBattleSceneStatus,
-} from '@/lib/hooks/battle';
-import { asShownCrit } from '@/lib/utils/battle/crit-choice/pending';
+} from '@/lib/hooks/systems-kit';
+import { asShownCrit } from '@/lib/utils/battle/kit';
 import { fateReactionOp } from '@/systems/wfrp/api/battle';
 import { TRADE_COST_PREFIX } from '@/systems/wfrp/rules/combat/resolve-attack/steps/trade-damage';
 import { TRAP_BLADE_COST } from '@/systems/wfrp/rules/combat/trap-blade';

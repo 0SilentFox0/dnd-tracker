@@ -3,14 +3,18 @@ import { describe, expect, it } from 'vitest';
 import { wfrpAbilitiesOf } from '../../combat/participant';
 import { applyWfrpConditionTo } from '../apply';
 import type { WfrpConditionKey } from '../catalog';
-import { attemptWfrpConditionEnd } from '../end-test';
+import { attemptWfrpConditionEnd, conditionEndPowers } from '../end-test';
 import { conditionLevel } from '../levels';
 
 import { textRef } from '@/lib/i18n/text-ref';
-import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
+import {
+    makeParticipant,
+    resolved,
+} from '@/lib/utils/abilities/__tests__/fixtures';
 import type { Characteristics } from '@/systems/wfrp/rules/characteristics/keys';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
+import { withWfrpState } from '@/systems/wfrp/rules/state';
 import type { BattleParticipant } from '@/types/battle';
 
 const src = textRef('battleWfrp.log.removed', { target: 'x', condition: 'y' });
@@ -123,5 +127,54 @@ describe('attemptWfrpConditionEnd', () => {
 
         expect(r.messages[0]).toMatchObject({ params: { roll: 5 } });
         expect(r.success).toBe(true);
+    });
+});
+
+describe('conditionEndPowers', () => {
+    const powered = (test?: string): BattleParticipant => {
+        const p = make([['bleeding', 1]]);
+
+        return {
+            ...p,
+            battleData: {
+                ...p.battleData,
+                resolvedAbilities: [
+                    resolved({
+                        id: 'power',
+                        trigger: { event: 'passive' },
+                        effects: [
+                            {
+                                kind: 'wfrpSessionPower',
+                                power: 'autoPass',
+                                ...(test && { test }),
+                            },
+                        ],
+                    } as never),
+                ],
+            },
+        };
+    };
+
+    const keys = (p: BattleParticipant, condition = 'bleeding') =>
+        conditionEndPowers(p, condition).map((o) => o.key);
+
+    it('offers a power that fits the end test', () => {
+        expect(keys(powered())).toHaveLength(1);
+        expect(keys(powered('endurance'))).toHaveLength(1);
+        expect(keys(powered('cool'))).toEqual([]);
+    });
+
+    it('offers nothing once the power is spent', () => {
+        const [key] = keys(powered());
+
+        expect(keys(withWfrpState(powered(), { sessionUsed: [key] }))).toEqual(
+            []
+        );
+    });
+
+    it('offers nothing for an unknown condition or one without a roll', () => {
+        expect(keys(powered(), 'nonsense')).toEqual([]);
+        expect(keys(powered(), 'prone')).toEqual([]);
+        expect(keys(powered(), 'fatigued')).toEqual([]);
     });
 });

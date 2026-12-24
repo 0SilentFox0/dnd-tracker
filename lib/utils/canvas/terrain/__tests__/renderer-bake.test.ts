@@ -32,7 +32,7 @@ vi.mock('@/lib/utils/canvas/terrain/world/sprites', async (original) => ({
 
 vi.mock('@/lib/utils/canvas/terrain/stamp-batch', async (original) => ({
     ...(await original<typeof import('@/lib/utils/canvas/terrain/stamp-batch')>()),
-    buildStampBatch: vi.fn(() => ({ data: new Float32Array(0), count: 0 })),
+    buildStampBatch: vi.fn(() => ({ change: { added: [] }, data: new Float32Array(0), count: 0 })),
 }));
 
 const scene = { ...emptyWorldScene({ w: 520, h: 360 }, 'color', 5), stampLook: 'schematic' as const };

@@ -2,6 +2,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
+import type { TerrainToolDef } from '../editor-types';
 import { useTerrainEditor } from '../useTerrainEditor';
 
 import { createMaskSet } from '@/lib/utils/terrain/mask/layers';
@@ -16,18 +17,24 @@ vi.mock('@/lib/constants/terrain/stamps', () => ({
         style === 'color' && type === 'tree' ? ['a.webp', 'b.webp'] : [],
 }));
 
-const setup = () => {
+const setup = (extraTools?: TerrainToolDef[]) => {
     const scene = emptyScene('world', { w: 100, h: 100 }, 'color', 7, 'grass');
 
     const masks = createMaskSet(100, 100, 1);
 
     const onMasksChanged = vi.fn();
 
-    const hook = renderHook(() =>
-        useTerrainEditor({ scene, masks, mode: 'world', onMasksChanged })
-    );
+    const onStampsChanged = vi.fn();
 
-    return { hook, masks, onMasksChanged };
+    let renders = 0;
+
+    const hook = renderHook(() => {
+        renders++;
+
+        return useTerrainEditor({ scene, masks, mode: 'world', extraTools, onMasksChanged, onStampsChanged });
+    });
+
+    return { hook, masks, onMasksChanged, onStampsChanged, renders: () => renders };
 };
 
 const stroke = (hook: ReturnType<typeof setup>['hook'], from: number, to: number) => {
@@ -90,6 +97,76 @@ describe('useTerrainEditor', () => {
         act(() => hook.result.current.undo());
 
         expect(hook.result.current.sceneDraft.stamps).toHaveLength(0);
+    });
+
+    it('a spray is drawn while the pointer moves and rendered once, on release', () => {
+        const { hook, onStampsChanged, renders } = setup();
+
+        act(() => hook.result.current.setTool('stamp'));
+        act(() => hook.result.current.setBrush({ size: 5, density: 1 }));
+
+        const before = renders();
+
+        act(() => hook.result.current.pointer.down({ x: 5, y: 50 }));
+
+        for (let x = 10; x < 95; x += 5) act(() => hook.result.current.pointer.move({ x, y: 50 }));
+
+        const drawn = onStampsChanged.mock.lastCall?.[0];
+
+        expect(renders()).toBe(before);
+        expect(onStampsChanged.mock.calls.length).toBeGreaterThan(5);
+        expect(drawn.stamps.length).toBeGreaterThan(5);
+        expect(hook.result.current.api.scene).toBe(drawn);
+
+        act(() => hook.result.current.pointer.up({ x: 95, y: 50 }));
+
+        expect(renders()).toBe(before + 1);
+        expect(hook.result.current.sceneDraft).toBe(drawn);
+        expect(hook.result.current.dirty).toBe(true);
+
+        act(() => hook.result.current.undo());
+
+        expect(hook.result.current.sceneDraft.stamps).toHaveLength(0);
+        expect(hook.result.current.canUndo).toBe(false);
+    });
+
+    it('a tool that takes stamps away step by step is rendered on release too', () => {
+        const eraser: TerrainToolDef = {
+            id: 'sweep',
+            onPointer: (phase, _p, api) => {
+                if (phase === 'move') api.updateScene({ stamps: api.scene.stamps.slice(1) }, { undoable: false });
+            },
+        } as TerrainToolDef;
+
+        const { hook, onStampsChanged, renders } = setup([eraser]);
+
+        act(() => hook.result.current.setTool('stamp'));
+        act(() => hook.result.current.setBrush({ size: 30, density: 1 }));
+        stroke(hook, 30, 70);
+
+        const count = hook.result.current.sceneDraft.stamps.length;
+
+        act(() => hook.result.current.setTool('sweep'));
+        onStampsChanged.mockClear();
+
+        const before = renders();
+
+        act(() => hook.result.current.pointer.down({ x: 5, y: 50 }));
+        act(() => hook.result.current.pointer.move({ x: 6, y: 50 }));
+        act(() => hook.result.current.pointer.move({ x: 7, y: 50 }));
+
+        expect(renders()).toBe(before);
+        expect(onStampsChanged).toHaveBeenCalledTimes(2);
+
+        act(() => hook.result.current.pointer.up({ x: 7, y: 50 }));
+
+        expect(hook.result.current.sceneDraft.stamps).toHaveLength(count - 2);
+
+        // outside a stroke the change is rendered at once
+        act(() => hook.result.current.api.updateScene({ stamps: [] }, { undoable: false }));
+
+        expect(hook.result.current.sceneDraft.stamps).toHaveLength(0);
+        expect(onStampsChanged).toHaveBeenCalledTimes(2);
     });
 
     it('erases painted channels', () => {

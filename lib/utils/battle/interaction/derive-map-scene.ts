@@ -1,5 +1,5 @@
 import { gridOf } from '@/lib/utils/battle/grid/geometry';
-import type { GridWindow } from '@/lib/utils/battle/grid/layout';
+import type { GridWindow } from '@/lib/utils/battle/grid/grid-window';
 import { rangeWindow } from '@/lib/utils/battle/grid/map-scene';
 import { cellsOf } from '@/lib/utils/battle/grid/occupancy';
 import { isCenteredTemplate } from '@/lib/utils/battle/grid/template';

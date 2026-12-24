@@ -1,16 +1,18 @@
-
 import {
+    cellsOf,
     footprint,
     footprintDistance,
+    footprintSizeOf,
     gridOf,
-} from '@/lib/utils/battle/grid/geometry';
-import { cellsOf, footprintSizeOf } from '@/lib/utils/battle/grid/occupancy';
-import {
     inPlay,
     isHostile,
     resolvedAbilitiesOf,
 } from '@/lib/utils/battle/kit';
-import { conditionLevel, hasTalent, traitEffects } from '@/systems/wfrp/rules/public';
+import {
+    conditionLevel,
+    hasTalent,
+    traitEffects,
+} from '@/systems/wfrp/rules/public';
 import { psychologyState } from '@/systems/wfrppsychology/rules/state';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridKind } from '@/types/battle-grid';

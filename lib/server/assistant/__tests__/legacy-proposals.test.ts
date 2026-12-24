@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { linkLegacyProposal } from '@/lib/server/assistant/legacy-proposals';
+import { linkLegacyProposal } from '@/lib/server/assistant/proposals/link';
 
 const db = vi.hoisted(() => ({
     $queryRaw: vi.fn(async () => [{ id: 'c' }]),

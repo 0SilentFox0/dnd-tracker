@@ -3,9 +3,12 @@ import { calculateAttackRoll } from './roll';
 
 import { autoCritsAdjacent } from '@/lib/utils/battle/attack/adjacent-crit';
 import { cancelCritIfImmune } from '@/lib/utils/battle/attack/crit-immunity';
-import { findFlags,textRef } from '@/lib/utils/battle/kit';
-import { getEffectiveArmorClass } from '@/lib/utils/battle/participant/helpers';
-import type { AttackRollResult } from '@/lib/utils/battle/types/attack';
+import {
+    type AttackRollResult,
+    findFlags,
+    getEffectiveArmorClass,
+    textRef,
+} from '@/lib/utils/battle/kit';
 import { rollDie } from '@/lib/utils/common/dice';
 import type {
     ResolveAttackCtx,

@@ -26,13 +26,14 @@ export const previewCompendium = (
 
 export const confirmCompendium = (
     campaignId: string,
-    body: CompendiumConfirmBody,
-    signal?: AbortSignal
+    body: CompendiumConfirmBody
 ) =>
-    campaignPost<CompendiumReport>(campaignId, '/compendium/confirm', body, {
-        ...NO_STORE,
-        signal,
-    });
+    campaignPost<CompendiumReport>(
+        campaignId,
+        '/compendium/confirm',
+        body,
+        NO_STORE
+    );
 
 export const processCompendiumMedia = (
     campaignId: string,

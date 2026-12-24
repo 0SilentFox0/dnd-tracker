@@ -1,4 +1,5 @@
 import { atlasDefines } from '@/lib/constants/terrain/atlas';
+import { GLSL_INK_WASH } from '@/lib/utils/canvas/terrain/ink-wash';
 import { GLSL_ATLAS, GLSL_SEA_HELPERS } from '@/lib/utils/canvas/terrain/world/atlas-glsl';
 import { GLSL_FX2 } from '@/lib/utils/canvas/terrain/world/fx2-glsl';
 import { GLSL_LIFT_GROUND } from '@/lib/utils/canvas/terrain/world/lift-glsl';
@@ -90,6 +91,10 @@ float field(vec2 uv,vec2 px){float a=texture(uFields,uv).r,b=texture(uFields,uv)
  return mix(a,b,.55)+(fbm(px/110.+uSeed)-.5)*.55+(fbm(px/23.+uSeed*1.7)-.5)*.16;}
 ${GLSL_SEA_HELPERS}
 vec3 tex2a(float L,vec2 px,float s){vec3 a=texture(uGround,vec3(px/s,L)).rgb;vec3 b=texture(uGround,vec3(mat2(.8,-.6,.6,.8)*px/(s*.53)+.37,L)).rgb;return mix(a,b,.45);}
+${GLSL_INK_WASH}
+const vec3 INK=vec3(.27,.18,.1);
+vec3 inkGround(vec3 paper,float L,vec2 px,float s,float k){return inkWash(paper,INK,textureLod(uGround,vec3(.5,.5,L),12.).rgb,tex2a(L,px,s),k,.15);}
+float swell(vec2 px,float s,float lo){float y=px.y/s+.22*sin(px.x/(s*1.7)),r=floor(y);return (1.-smoothstep(.08,.2,abs(y-r-.5)))*smoothstep(lo,lo+.08,vn(vec2(px.x/(s*2.6)+r*7.3,r+.5)));}
 float bio(float c,vec2 px,float sc,float off){return smoothstep(.42,.58,c+(fbm(px/sc+off)-.5)*.35);}
 vec3 cellv(vec2 px,float s,float k){vec2 c=floor(px/s);vec2 jp=c*s+s*.5+(vec2(h(c+k),h(c+k+3.1))-.5)*s*.6;return vec3(px-jp,h(c+k+7.));}
 vec2 vor(vec2 p){vec2 i=floor(p),f=fract(p);float d1=8.,d2=8.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(float(x),float(y));float d=length(g+vec2(h(i+g),h(i+g+17.3))-f);if(d<d1){d2=d1;d1=d;}else if(d<d2)d2=d;}return vec2(d1,d2);}
@@ -178,7 +183,10 @@ void main(){
   float ph=fract(uTime*.07),waves=0.;
   float rc=6.+2.*shF-4.*dpF;
   for(int i=0;i<8;i++){float k=float(i)+ph;float t=.5-k*.058;waves+=ring(wm,t,.9)*max(1.-k/6.,0.)*smoothstep(0.,.35,k)*step(float(i)+.5,rc);}
-  vec3 ink=vec3(.27,.18,.1);
+  vec3 ink=INK;
+  water=mix(water,ink,swell(px,15.,.62)*.18*calm*(1.-shF));
+  vec3 sd=cellv(px,7.,23.);water=mix(water*(1.+.04*shF),ink,(1.-smoothstep(.4,1.,length(sd.xy)))*step(.45,sd.z)*shF*.5);
+  water=mix(water,ink,swell(px,8.,.3)*dpF*.32);
   water=mix(water,ink,waves*.55*uAnim*(1.-icF));
   vec2 ice=vor(px/34.);float crk=1.-smoothstep(0.,.07,ice.y-ice.x);
   water=mix(water,ink,icF*crk*.8);
@@ -186,11 +194,23 @@ void main(){
   water=mix(water,ink,(1.-smoothstep(.5,1.1,length(px-wj)))*step(.35,h(wc+7.))*cuF*.7);
   water=mix(water,ink,step(.8,fract((px.x*.6+px.y)/6.+sin(px.x/11.)*.3))*lgF*.3);
   water*=1.-shadow*.12;
-  vec3 gr=paper*vec3(1.02,1.,.96);
+  vec3 land0=paper*vec3(1.02,1.,.96);
+  vec3 gr=inkGround(land0,0.,px,210.,.3);
+  gr=mix(gr,inkGround(land0,6.,px,250.,.9),sav*.9);
+  gr=mix(gr,inkGround(land0,11.,px,240.,.9),stp*.9);
+  gr=mix(gr,inkGround(land0,5.,px,200.,1.),jun*.92);
+  gr=mix(gr,inkGround(land0,4.,px,220.,.9),swp*.92);
+  gr=mix(gr,inkGround(land0,2.,px,240.,.8),des*.95);
+  gr=mix(gr,inkGround(land0,8.,px,230.,.9),bad*.95);
+  gr=mix(gr,inkGround(land0,10.,px,230.,.9),ash*.95);
+  gr=mix(gr,inkGround(land0,7.,px,190.,1.),vol*.95);
+  gr=mix(gr,inkGround(land0,13.,px,220.,.9),gmo*.95);
+  gr=mix(gr,inkGround(land0,14.,px,200.,.9),crs*.95);
+  gr=mix(gr,inkGround(land0,17.,px,200.,1.),nec*.95);
+  gr=mix(gr,inkGround(land0,18.,px,200.,1.),cav*.95);
   vec3 dt=cellv(px,5.,0.);float st=(1.-smoothstep(.5,1.1,length(dt.xy)))*step(.55,dt.z)*des;gr=mix(gr,ink,st*.6);
-  gr=mix(gr,paper*1.06,snw*.6);
+  gr=mix(gr,inkGround(paper*1.1,3.,px,240.,.6),snw*.95);
   gr=mix(gr,ink,step(.7,fract(px.y/4.))*swp*.3);
-  
   vec2 bv=vor(px/26.);gr=mix(gr,ink,(1.-smoothstep(0.,.06,bv.y-bv.x))*bad*.6);
   vec3 ad=cellv(px,6.,11.);gr=mix(gr,ink,(1.-smoothstep(.4,.9,length(ad.xy)))*step(.8,ad.z)*ash*.55);
   vec3 sk=cellv(px,7.,13.);gr=mix(gr,ink,step(abs(sk.x),.6)*step(abs(sk.y+1.),2.2)*step(.7,sk.z)*stp*.6);

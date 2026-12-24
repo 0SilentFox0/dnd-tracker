@@ -3,32 +3,96 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { pickerContextOf } from './board-context';
-import { KitCollage, KitContents } from './KitParts';
-import { MasteryList, MasterySlots } from './MasteryParts';
+import { columnsFor, optionsOf, pickedIds, styleTiles } from './combat-tiles';
+import { KitCollage } from './KitParts';
+import { MasterySlots } from './MasteryParts';
+import { QuizCombatPanel } from './QuizCombatPanel';
 
-import { MarkdownLite } from '@/components/common/entity/MarkdownLite';
 import { LoadingState } from '@/components/common/states';
 import { CrossedSwordsIcon } from '@/components/hud/icons/battle/game';
 import { BoardEmpty } from '@/components/quiz/board/BoardEmpty';
-import { BoardCounter, BoardPanel } from '@/components/quiz/board/BoardPanel';
+import { BoardCounter } from '@/components/quiz/board/BoardPanel';
 import { BoardSection } from '@/components/quiz/board/BoardSection';
-import { type Tile, TileQuestion } from '@/components/quiz/TileQuestion';
-import { isUnmet, requirementsOf } from '@/lib/utils/characters/choices';
-import { slugTail } from '@/lib/utils/items/kit-label';
-import { type QuizBoardView, useQuizItemArt } from '@/systems/d20/hooks/hero';
+import { TileQuestion } from '@/components/quiz/TileQuestion';
+import {
+    type QuizBoardView,
+    type QuizItemArt,
+    useQuizItemArt,
+} from '@/systems/d20/hooks/hero';
+import { togglePick } from '@/systems/d20/rules/choices/pick-rows';
 import type { BoardItem } from '@/systems/d20/rules/quiz/board';
-import { ChoicePicker } from '@/systems/d20/ui/hero/choices/picker/ChoicePicker';
-import type { FeatData } from '@/types/choices';
 
-const MIN_COLUMNS = 4;
+function CombatSection({
+    board,
+    item,
+    artOf,
+    open,
+    actions,
+}: {
+    board: QuizBoardView;
+    item: BoardItem;
+    artOf: (slug: string) => QuizItemArt | undefined;
+    open: boolean;
+    actions: {
+        onOpen: () => void;
+        onToggle: (id: string) => void;
+        onPreview: (id: string | null) => void;
+    };
+}) {
+    const t = useTranslations('characterQuiz.board');
 
-const MAX_COLUMNS = 6;
+    const { label } = item.step.choice;
 
-const columnsFor = (count: number) =>
-    count > 2 * MIN_COLUMNS
-        ? MAX_COLUMNS
-        : Math.max(MIN_COLUMNS, Math.ceil(count / 2));
+    const isKit = item.kind === 'kit';
+
+    const ids = pickedIds(board, item);
+
+    const tiles = isKit
+        ? optionsOf(item).map((o) => ({
+              id: o.id,
+              label: o.name,
+              art: <KitCollage option={o} artOf={artOf} />,
+          }))
+        : styleTiles(board, item);
+
+    return (
+        <BoardSection
+            index={board.combat.indexOf(item) + 1}
+            title={label}
+            invalid={!!board.errorOf(item)}
+            note={
+                isKit ? (
+                    t('optional')
+                ) : (
+                    <BoardCounter picked={item.picked} target={item.target} />
+                )
+            }
+        >
+            {item.kind === 'mastery' ? (
+                <MasterySlots
+                    target={item.target}
+                    picked={optionsOf(item).filter((o) => ids.includes(o.id))}
+                    artOf={artOf}
+                    open={open}
+                    onOpen={actions.onOpen}
+                />
+            ) : (
+                <TileQuestion
+                    tiles={tiles}
+                    value={ids[0] ?? null}
+                    onPick={actions.onToggle}
+                    columns={
+                        isKit
+                            ? Math.max(3, tiles.length)
+                            : columnsFor(tiles.length)
+                    }
+                    onPreview={actions.onPreview}
+                    labels={{ group: label, empty: t('noOptions') }}
+                />
+            )}
+        </BoardSection>
+    );
+}
 
 export function QuizCombatBoard({
     campaignId,
@@ -39,9 +103,9 @@ export function QuizCombatBoard({
 }) {
     const t = useTranslations('characterQuiz.board');
 
-    const { combat, refs, hero } = board;
+    const { combat } = board;
 
-    const { artOf, isMissing } = useQuizItemArt(
+    const art = useQuizItemArt(
         campaignId,
         combat.some((i) => i.kind !== 'style')
     );
@@ -69,242 +133,49 @@ export function QuizCombatBoard({
         combat.find((i) => i.picked > 0) ??
         combat[0];
 
-    const idsOf = (item: BoardItem) => board.picksOf(item).map((p) => p.id);
-
-    const optionsOf = ({ step }: BoardItem) => step.choice.options ?? [];
-
-    const feats = (item: BoardItem): FeatData[] =>
-        refs.feats.filter((f) => item.step.choice.featTypes?.includes(f.type));
-
-    const styleTiles = (item: BoardItem): Tile[] => {
-        const { featCounts } = pickerContextOf(board, item);
-
-        const taken = (f: FeatData) =>
-            !f.repeatable && (featCounts?.get(f.id) ?? 0) > 0;
-
-        return [
-            ...optionsOf(item).map((o) => ({ id: o.id, label: o.name })),
-            ...feats(item).map((f) => ({
-                id: f.id,
-                label: f.name,
-                image: f.icon ?? undefined,
-                disabled:
-                    !idsOf(item).includes(f.id) &&
-                    (taken(f) ||
-                        requirementsOf(f, {
-                            totalLevel: hero.level,
-                            level: hero.level,
-                            scores: hero.scores,
-                        }).some(isUnmet)),
-            })),
-        ];
-    };
-
-    const kitTiles = (item: BoardItem): Tile[] =>
-        optionsOf(item).map((o) => ({
-            id: o.id,
-            label: o.name,
-            art: <KitCollage option={o} artOf={artOf} />,
-        }));
-
     const toggle = (item: BoardItem, id: string) => {
         const picks = board.picksOf(item);
 
         setActiveKey(item.step.key);
 
-        if (picks.some((p) => p.id === id))
-            return board.pick(
-                item,
-                picks.filter((p) => p.id !== id)
-            );
+        const next = togglePick(picks, id, item.target);
 
-        if (item.target === 1) return board.pick(item, [{ id }]);
-
-        if (picks.length < item.target) board.pick(item, [...picks, { id }]);
-    };
-
-    const kitItem = combat.find((i) => i.kind === 'kit');
-
-    const kit =
-        kitItem &&
-        optionsOf(kitItem).find((o) => idsOf(kitItem).includes(o.id))?.kit;
-
-    const owned = new Set(
-        (kit?.items ?? []).map(({ artifact }) => slugTail(artifact))
-    );
-
-    const panel = (item: BoardItem) => {
-        const { choice } = item.step;
-
-        const ids = idsOf(item);
-
-        const error = board.errorOf(item);
-
-        const counter = (
-            <BoardCounter picked={item.picked} target={item.target} />
-        );
-
-        if (item.kind === 'mastery')
-            return (
-                <BoardPanel
-                    title={choice.label}
-                    counter={counter}
-                    error={error}
-                >
-                    <p className="quiz-panel-note">
-                        {t('masteryHint', { count: item.target })}
-                    </p>
-                    <MasteryList
-                        options={optionsOf(item)}
-                        ids={ids}
-                        full={ids.length >= item.target}
-                        owned={owned}
-                        artOf={artOf}
-                        onToggle={(id) => toggle(item, id)}
-                    />
-                </BoardPanel>
-            );
-
-        const shownId =
-            hovered?.key === item.step.key ? hovered.id : ids.at(-1);
-
-        const option = optionsOf(item).find((o) => o.id === shownId);
-
-        if (item.kind === 'kit' && option) {
-            const lead = option.kit?.items
-                .map((i) => artOf(i.artifact)?.icon)
-                .find(Boolean);
-
-            return (
-                <BoardPanel title={option.name} image={lead} error={error}>
-                    <KitContents
-                        option={option}
-                        artOf={artOf}
-                        isMissing={isMissing}
-                    />
-                </BoardPanel>
-            );
-        }
-
-        const feat = feats(item).find((f) => f.id === shownId);
-
-        const shown = option ?? feat;
-
-        if (!shown)
-            return (
-                <BoardPanel
-                    title={choice.label}
-                    icon={<CrossedSwordsIcon />}
-                    error={error}
-                >
-                    <p>{item.kind === 'kit' ? t('kitHint') : t('styleHint')}</p>
-                </BoardPanel>
-            );
-
-        const picks = board.picksOf(item);
-
-        const nested = picks.find((p) => p.id === feat?.id);
-
-        return (
-            <BoardPanel
-                title={shown.name}
-                image={feat?.icon ?? undefined}
-                error={error}
-            >
-                <MarkdownLite text={shown.description ?? ''} />
-                {nested &&
-                    feat?.choices.map((c) => (
-                        <ChoicePicker
-                            key={c.id}
-                            choice={c}
-                            value={nested.picks?.[c.id] ?? []}
-                            onChange={(list) =>
-                                board.pick(
-                                    item,
-                                    picks.map((p) =>
-                                        p.id === nested.id
-                                            ? {
-                                                  ...p,
-                                                  picks: {
-                                                      ...p.picks,
-                                                      [c.id]: list,
-                                                  },
-                                              }
-                                            : p
-                                    )
-                                )
-                            }
-                            ctx={{
-                                ...pickerContextOf(board, item),
-                                level: hero.level,
-                                columns: [],
-                            }}
-                        />
-                    ))}
-            </BoardPanel>
-        );
+        if (next !== picks) board.pick(item, next);
     };
 
     return (
         <div className="quiz-board" data-board="combat">
             <div className="quiz-board-main">
-                {combat.map((item, i) => {
-                    const { key, choice } = item.step;
-
-                    const tiles =
-                        item.kind === 'kit' ? kitTiles(item) : styleTiles(item);
+                {combat.map((item) => {
+                    const { key } = item.step;
 
                     return (
-                        <BoardSection
+                        <CombatSection
                             key={key}
-                            index={i + 1}
-                            title={choice.label}
-                            invalid={!!board.errorOf(item)}
-                            note={
-                                item.kind === 'kit' ? (
-                                    t('optional')
-                                ) : (
-                                    <BoardCounter
-                                        picked={item.picked}
-                                        target={item.target}
-                                    />
-                                )
-                            }
-                        >
-                            {item.kind === 'mastery' ? (
-                                <MasterySlots
-                                    target={item.target}
-                                    picked={optionsOf(item).filter((o) =>
-                                        idsOf(item).includes(o.id)
-                                    )}
-                                    artOf={artOf}
-                                    open={current === item}
-                                    onOpen={() => setActiveKey(key)}
-                                />
-                            ) : (
-                                <TileQuestion
-                                    tiles={tiles}
-                                    value={idsOf(item)[0] ?? null}
-                                    onPick={(id) => toggle(item, id)}
-                                    columns={
-                                        item.kind === 'kit'
-                                            ? Math.max(3, tiles.length)
-                                            : columnsFor(tiles.length)
-                                    }
-                                    onPreview={(id) =>
-                                        setHovered(id ? { key, id } : null)
-                                    }
-                                    labels={{
-                                        group: choice.label,
-                                        empty: t('noOptions'),
-                                    }}
-                                />
-                            )}
-                        </BoardSection>
+                            board={board}
+                            item={item}
+                            artOf={art.artOf}
+                            open={current === item}
+                            actions={{
+                                onOpen: () => setActiveKey(key),
+                                onToggle: (id) => toggle(item, id),
+                                onPreview: (id) =>
+                                    setHovered(id ? { key, id } : null),
+                            }}
+                        />
                     );
                 })}
             </div>
-            {panel(current)}
+            <QuizCombatPanel
+                campaignId={campaignId}
+                board={board}
+                item={current}
+                hoveredId={
+                    hovered?.key === current.step.key ? hovered.id : undefined
+                }
+                art={art}
+                onToggle={(id) => toggle(current, id)}
+            />
         </div>
     );
 }

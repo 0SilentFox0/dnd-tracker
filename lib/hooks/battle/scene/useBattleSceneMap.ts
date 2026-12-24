@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 
 import { BattleStatus } from '@/lib/constants/battle';
+import { TILE_BY_ID } from '@/lib/constants/tilesets/catalog';
 import { useBattleMapEdges, useBattleMapTiles } from '@/lib/hooks/battle-maps';
 import {
     composeEffectiveMap,
@@ -9,7 +10,6 @@ import {
 import {
     decodeTileLayers,
     hasTileChunks,
-    TILE_PROPERTIES,
 } from '@/lib/utils/battle/tiles/decode-layers';
 import { deriveTileCells } from '@/lib/utils/battle/tiles/derive';
 import type { BattleScene } from '@/types/api';
@@ -62,7 +62,7 @@ export function useBattleSceneMap(
             hasTileChunks(tileChunks)
                 ? deriveTileCells(
                       { chunks: tileChunks, cols, rows, version: tileVersion },
-                      TILE_PROPERTIES,
+                      TILE_BY_ID,
                       { skipUnknown: true }
                   ).blocked
                 : undefined,

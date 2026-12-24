@@ -7,7 +7,7 @@ import { FORM_ID } from './artifact-set-form-tabs';
 
 import { withAbilityErrors } from '@/components/abilities';
 import { Button } from '@/components/ui/button';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/hooks/systems-kit';
 import type { useArtifactSetForm } from '@/systems/artifactsets/hooks';
 
 export function ArtifactSetFormActions({

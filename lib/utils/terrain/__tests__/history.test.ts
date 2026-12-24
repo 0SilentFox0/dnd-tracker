@@ -92,6 +92,25 @@ describe('history', () => {
         expect(h.canRedo).toBe(false);
     });
 
+    it('an entry weighs what it changed, not the whole map', () => {
+        const stamps = Array.from({ length: 3000 }, (_, i) => ({ t: 'castle', v: 0, x: i, y: i, s: 1, r: 0 }));
+
+        const added = { t: 'castle', v: 1, x: 5, y: 5, s: 1, r: 0 };
+
+        const h = createHistory();
+
+        h.push({ kind: 'scene', before: { stamps }, after: { stamps: [...stamps, added] } });
+
+        expect(h.bytes).toBeLessThan(60_000);
+        expect(h.bytes).toBeGreaterThan(JSON.stringify(added).length);
+
+        const one = h.bytes;
+
+        h.push({ kind: 'stroke', steps: [{ kind: 'scene', before: { stamps }, after: { stamps: [] } }, { kind: 'scene', before: { seed: 1 }, after: { seed: 2 } }] });
+
+        expect(h.bytes - one).toBeGreaterThan(JSON.stringify(stamps).length);
+    });
+
     it('drops oldest entries over budget, leaving the mask untouched', () => {
         const { set, diff } = make();
 

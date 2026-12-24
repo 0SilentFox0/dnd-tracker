@@ -3,8 +3,8 @@
 import { useTranslations } from 'next-intl';
 
 import { WaitingNotice } from '@/components/hud';
-import { useBattleSceneData } from '@/lib/hooks/battle';
-import { asShownCrit } from '@/lib/utils/battle/crit-choice/pending';
+import { useBattleSceneData } from '@/lib/hooks/systems-kit';
+import { asShownCrit } from '@/lib/utils/battle/kit';
 
 export function CritChoiceWaitingBanner() {
     const t = useTranslations('battle.critChoice');

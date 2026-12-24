@@ -51,7 +51,7 @@ export function useTerrainWorkbench({ owner, mode, initialScene, initialMasks, m
 
     const [masks] = useState(() => initialMasks ?? emptyMasks(mode, initialScene));
 
-    const { renderer, noWebgl, contextLost, drawView, redraw, settle, syncScene } = useTerrainRender(
+    const { renderer, noWebgl, contextLost, loading, drawView, redraw, settle, syncScene, showStamps } = useTerrainRender(
         canvasRef,
         masks
     );
@@ -64,6 +64,7 @@ export function useTerrainWorkbench({ owner, mode, initialScene, initialMasks, m
         initialTool: firstTool(mount),
         stampTypes: mount?.stampTypes,
         onMasksChanged: (dirty, touched) => redraw(initialScene, dirty, false, false, touched),
+        onStampsChanged: showStamps,
         groundOf: (p) => renderer?.groundPoint(p) ?? p,
     });
 
@@ -111,6 +112,7 @@ export function useTerrainWorkbench({ owner, mode, initialScene, initialMasks, m
         session,
         noWebgl,
         contextLost,
+        loading,
         pointer: {
             down: (p: TerrainPoint) => {
                 if (!busy && !contextLost) stroke.down(p);
@@ -125,10 +127,12 @@ export function useTerrainWorkbench({ owner, mode, initialScene, initialMasks, m
             canUndo: editor.canUndo,
             canRedo: editor.canRedo,
             undo: () => {
+                stroke.finish();
                 editor.undo();
                 settle();
             },
             redo: () => {
+                stroke.finish();
                 editor.redo();
                 settle();
             },

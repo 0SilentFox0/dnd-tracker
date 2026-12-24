@@ -7,7 +7,7 @@ import { heroSlots } from './slots';
 import { pickedSpellGrants } from './spell-grants';
 import { fullSpellSlots } from './spell-slots';
 
-import { readChoiceList } from '@/lib/utils/abilities/read';
+import { readChoiceList } from '@/lib/utils/battle/kit';
 import { choicesStateOf } from '@/lib/utils/characters/choices';
 import { resolveClassEntries } from '@/lib/utils/characters/class-entries';
 import type {

@@ -9,6 +9,8 @@ import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
 import { worldBrushRange, type WorldToolsState } from '@/lib/hooks/terrain';
 import type { WorldSwatchId } from '@/lib/utils/canvas/terrain/world/swatches';
+import { worldSwatchColor } from '@/lib/utils/terrain/world/swatch-colors';
+import type { TerrainStyle } from '@/types/terrain';
 
 export interface PanelProps {
     state: WorldToolsState;
@@ -91,6 +93,7 @@ export function SwatchPicker<T extends WorldSwatchId>({
     value,
     onSelect,
     swatches,
+    style,
     children,
 }: {
     label: string;
@@ -98,6 +101,7 @@ export function SwatchPicker<T extends WorldSwatchId>({
     value: string;
     onSelect(id: T): void;
     swatches: Map<WorldSwatchId, string>;
+    style: TerrainStyle;
     children?: ReactNode;
 }) {
     return (
@@ -108,7 +112,7 @@ export function SwatchPicker<T extends WorldSwatchId>({
                     label={option.name}
                     active={value === option.id}
                     onSelect={() => onSelect(option.id)}
-                    art={{ src: swatches.get(option.id), unoptimized: true }}
+                    art={{ src: swatches.get(option.id), unoptimized: true, color: worldSwatchColor(option.id, style) }}
                 />
             ))}
             {children}

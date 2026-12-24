@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
 
 import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
 
@@ -9,6 +9,7 @@ interface BoardPanelProps {
     icon?: ReactNode;
     counter?: ReactNode;
     error?: string;
+    ref?: Ref<HTMLElement>;
     children: ReactNode;
 }
 
@@ -18,10 +19,11 @@ export function BoardPanel({
     icon,
     counter,
     error,
+    ref,
     children,
 }: BoardPanelProps) {
     return (
-        <aside className="quiz-panel">
+        <aside ref={ref} className="quiz-panel">
             {(image || icon) && (
                 <div className="quiz-panel-art" data-icon={!image || undefined}>
                     {image ? (

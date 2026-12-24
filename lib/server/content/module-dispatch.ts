@@ -19,7 +19,9 @@ import { errorResponse } from '@/lib/utils/api/api-response';
 
 type Method = 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
 
-type Handler = (req: Request, ctx: RouteCtx) => Promise<NextResponse>;
+type RouteHandler = (req: Request, ctx: RouteCtx) => Promise<NextResponse>;
+
+type Handler = (req: Request) => Promise<NextResponse>;
 
 type DispatchCtx = {
     params: Promise<{ id: string; kind: string; rest?: string[] }>;
@@ -100,7 +102,7 @@ function handlersFor(
 
         const routes = (
             isItem ? itemRoutes(resource) : collectionRoutes(resource)
-        ) as Partial<Record<Method, Handler>>;
+        ) as Partial<Record<Method, RouteHandler>>;
 
         const allowed: readonly string[] = isItem
             ? resource.http.item
@@ -149,5 +151,5 @@ export const moduleContentRoute =
             return response;
         }
 
-        return handler(req, ctx as unknown as RouteCtx);
+        return handler(req);
     };

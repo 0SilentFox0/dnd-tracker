@@ -1,6 +1,5 @@
 import 'server-only';
-import { getCachedBackgrounds } from '@/lib/cache/reference-data';
-import { ContentError } from '@/lib/server/content/errors';
+import { ContentError, getCachedBackgrounds } from '@/lib/server/systems/kit';
 import type {
     HeroCreateInput,
     SystemHeroServer,

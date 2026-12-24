@@ -1,5 +1,4 @@
-import { campaignGet, campaignPost } from '@/lib/api/client';
-import { systemPath } from '@/lib/api/system';
+import { campaignGet, campaignPost, systemPath } from '@/lib/api/systems-kit';
 import type { CharacterProgressionDto } from '@/systems/skilltrees/rules/progression/dto';
 
 const base = (characterId: string) => `/characters/${characterId}/progression`;

@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
-import type { RosterHero } from '@/types/characters';
+import type { RosterHero } from '@/types/character-roster';
 
 interface LayerHeroPickerProps {
     heroes: Pick<RosterHero, 'id' | 'name'>[];

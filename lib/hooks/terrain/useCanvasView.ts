@@ -1,15 +1,8 @@
 import { type RefObject, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
-import {
-    clampViewport,
-    fitViewport,
-    panBy,
-    type Size,
-    toScene,
-    type Viewport,
-    zoomAt,
-    zoomLimits,
-} from '@/lib/utils/terrain/viewport';
+import type { TerrainView } from '@/lib/utils/canvas/terrain/renderer-types';
+import { type Camera, panCamera, showAt, toContent, zoomCamera } from '@/lib/utils/common/camera';
+import { centreOf, fitCamera, sceneLimits, type Size, viewOf } from '@/lib/utils/terrain/viewport';
 
 const MAX_BACKING_PX = 3072;
 
@@ -19,7 +12,7 @@ interface Args {
     /** Must keep its identity. */
     canvasRef: RefObject<HTMLCanvasElement | null>;
     scene: Size;
-    onChange(v: Viewport): void;
+    onChange(v: TerrainView): void;
 }
 
 const currentDpr = () => (typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1);
@@ -98,11 +91,13 @@ function useDensityChange(onChange: () => void) {
  * of the screen: the whole scene stays in view until the user moves it, then its centre does.
  */
 export function useCanvasView({ canvasRef, scene, onChange }: Args) {
-    const [view, setView] = useState<Viewport>(() => fitViewport(scene, scene));
+    const [initial] = useState(() => fitCamera(scene, scene));
+
+    const [view, setView] = useState<TerrainView>(() => viewOf(initial));
 
     const [cssRatio, setCssRatio] = useState(1);
 
-    const viewRef = useRef(view);
+    const cameraRef = useRef(initial);
 
     const backing = useRef<Size>({ w: scene.w, h: scene.h });
 
@@ -119,10 +114,12 @@ export function useCanvasView({ canvasRef, scene, onChange }: Args) {
         sceneRef.current = scene;
     });
 
-    const commit = useCallback((v: Viewport) => {
-        viewRef.current = v;
-        setView(v);
-        onChangeRef.current(v);
+    const commit = useCallback((cam: Camera) => {
+        const seen = viewOf(cam);
+
+        cameraRef.current = cam;
+        setView(seen);
+        onChangeRef.current(seen);
     }, []);
 
     const refresh = useCallback(() => {
@@ -134,7 +131,7 @@ export function useCanvasView({ canvasRef, scene, onChange }: Args) {
 
         const prev = backing.current;
 
-        const old = viewRef.current;
+        const old = cameraRef.current;
 
         density.current = next.density;
         setCssRatio(next.density);
@@ -147,14 +144,12 @@ export function useCanvasView({ canvasRef, scene, onChange }: Args) {
         if (canvas.height !== h) canvas.height = h;
 
         if (!moved.current) {
-            commit(fitViewport(sceneRef.current, next.size));
+            commit(fitCamera(sceneRef.current, next.size));
 
             return;
         }
 
-        const centre = toScene(old, { x: prev.w / 2, y: prev.h / 2 });
-
-        commit({ zoom: old.zoom, x: centre.x - w / 2 / old.zoom, y: centre.y - h / 2 / old.zoom });
+        commit(showAt(toContent(old, centreOf(prev)), centreOf(next.size), old.zoom));
     }, [canvasRef, commit]);
 
     useBoxChange(canvasRef, refresh);
@@ -175,9 +170,11 @@ export function useCanvasView({ canvasRef, scene, onChange }: Args) {
         return { x: (e.clientX - left) * sx, y: (e.clientY - top) * sy };
     };
 
-    const move = (v: Viewport) => {
+    const limits = () => sceneLimits(sceneRef.current, backing.current, density.current);
+
+    const move = (cam: Camera) => {
         moved.current = true;
-        commit(clampViewport(v, sceneRef.current, backing.current));
+        commit(cam);
     };
 
     return {
@@ -187,23 +184,21 @@ export function useCanvasView({ canvasRef, scene, onChange }: Args) {
         refresh,
         fit: () => {
             moved.current = false;
-            commit(fitViewport(sceneRef.current, backing.current));
+            commit(fitCamera(sceneRef.current, backing.current));
         },
         /** Zooms by `factor` around `at`, or around the centre. */
         zoomBy: (factor: number, at?: ClientPoint) => {
-            const anchor = at ? anchorOf(at) : { x: backing.current.w / 2, y: backing.current.h / 2 };
+            const anchor = at ? anchorOf(at) : centreOf(backing.current);
 
-            const limits = zoomLimits(fitViewport(sceneRef.current, backing.current), density.current);
-
-            move(zoomAt(viewRef.current, anchor, factor, limits));
+            move(zoomCamera(cameraRef.current, factor, anchor, limits()));
         },
         /** The zoom factor that brings one scene unit to one CSS pixel. */
-        toActual: () => density.current / viewRef.current.zoom,
+        toActual: () => density.current / cameraRef.current.zoom,
         panBy: (dx: number, dy: number) => {
             const { sx, sy } = measure();
 
-            move(panBy(viewRef.current, dx * sx, dy * sy));
+            move(panCamera(cameraRef.current, dx * sx, dy * sy, limits()));
         },
-        scenePoint: (e: ClientPoint) => toScene(viewRef.current, anchorOf(e)),
+        scenePoint: (e: ClientPoint) => toContent(cameraRef.current, anchorOf(e)),
     };
 }

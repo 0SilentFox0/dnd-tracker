@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 
 import { SETTLEMENT_TEXTURE_FILES, SETTLEMENT_TEXTURES } from '@/lib/constants/terrain/settlement';
 import { BAKE_TIME } from '@/lib/constants/terrain/world-channels';
-import { useReducedMotion } from '@/lib/hooks/common';
-import { useWebglContext, type WorldAnimMask } from '@/lib/hooks/terrain';
+import { useReducedMotion, useWebglContext } from '@/lib/hooks/common';
+import type { WorldAnimMask } from '@/lib/hooks/terrain';
 import { createSettlementAnimRenderer } from '@/lib/utils/canvas/terrain/settlement/anim-renderer';
 import { subscribe } from '@/lib/utils/canvas/ticker';
 

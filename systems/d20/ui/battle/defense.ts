@@ -1,5 +1,5 @@
 import type { DefenseCtx } from '@/components/systems/types';
-import { getEffectiveArmorClass } from '@/lib/utils/battle/participant/helpers';
+import { getEffectiveArmorClass } from '@/lib/utils/battle/kit';
 import {
     formatKnownArmorClass,
     resolveKnownArmorClass,

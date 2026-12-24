@@ -49,3 +49,7 @@ export interface EffectDefinition<K extends EffectKind> {
         input: EffectApplyInput<Extract<AnyEffect, { kind: K }>>
     ) => EffectApplyResult;
 }
+
+export type EffectRows<K extends EffectKind> = {
+    [P in K]: EffectDefinition<P>;
+};

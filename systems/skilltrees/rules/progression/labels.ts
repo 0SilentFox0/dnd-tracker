@@ -1,4 +1,4 @@
-import type { Translator } from '@/lib/i18n/translator';
+import type { Translator } from '@/lib/utils/battle/kit';
 import type { CharacterProgressionDto } from '@/systems/skilltrees/rules/progression/dto';
 import type { ProgressionNode } from '@/systems/skilltrees/rules/tree';
 

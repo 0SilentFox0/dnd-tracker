@@ -41,6 +41,7 @@ export type PackKey =
     | 'characterSheet'
     | 'abilityDisplay'
     | 'abilityEditor'
+    | 'spellForm'
     | 'contentLibrary'
     | 'contentTransfer'
     | 'story'

@@ -1,4 +1,5 @@
 import { ATLAS_CARPET } from '@/lib/constants/terrain/atlas';
+import { bilerp } from '@/lib/utils/common/bilerp';
 import { clamp } from '@/lib/utils/common/clamp';
 import { smoothstep } from '@/lib/utils/common/easing';
 import { mulberry32 } from '@/lib/utils/common/rng';
@@ -47,11 +48,7 @@ function clumpNoise(gx: number, gy: number, step: number, salt: number, seed: nu
 
     const ty = smooth(0, 1, v - y0);
 
-    const top = lat(x0, y0) * (1 - tx) + lat(x0 + 1, y0) * tx;
-
-    const bot = lat(x0, y0 + 1) * (1 - tx) + lat(x0 + 1, y0 + 1) * tx;
-
-    return top * (1 - ty) + bot * ty;
+    return bilerp(lat(x0, y0), lat(x0 + 1, y0), lat(x0, y0 + 1), lat(x0 + 1, y0 + 1), tx, ty);
 }
 
 function sampleField(l: CarpetLayer, scene: Scene, x: number, y: number): number {

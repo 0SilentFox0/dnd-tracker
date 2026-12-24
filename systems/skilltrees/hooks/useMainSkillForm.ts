@@ -7,7 +7,7 @@ import { useTranslations } from 'next-intl';
 import { useDeleteMainSkill, useUpdateMainSkill } from './useMainSkills';
 
 import { useNavigateFresh } from '@/lib/hooks/common';
-import { useSpellGroups } from '@/lib/hooks/spells';
+import { useSpellGroups } from '@/lib/hooks/systems-kit';
 import { errorMessage } from '@/lib/utils/common/error-message';
 import type { MainSkill, MainSkillFormData } from '@/systems/skilltrees/types';
 

@@ -1,24 +1,11 @@
-import type { Prisma } from '@prisma/client';
 import { randomUUID } from 'node:crypto';
 
-import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CharacterLogKind } from '@/lib/constants/character-log';
-import { CharacterStatus } from '@/lib/constants/characters';
-import { characteristicsJson } from '@/lib/server/characters/core/characteristics-json';
-import {
-    type CharacterGate,
-    ContentError,
-    lockCharacters,
-    prisma,
-    writeCharacterLog,
-} from '@/lib/server/systems/kit';
-import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
+import { type CharacterGate, ContentError } from '@/lib/server/systems/kit';
 import {
     type Characteristics,
     editionOf,
-    keepForeign,
     type LedgerEntry,
-    readCharacteristics,
     WFRP_ERRORS,
     wfrpExt,
 } from '@/systems/wfrp/rules/public';
@@ -35,6 +22,10 @@ import {
     purchaseModsOf,
 } from '@/systems/wfrpcareers/rules/advancement';
 import type { PurchaseError } from '@/systems/wfrpcareers/rules/advancement/plan';
+import {
+    changeSheet,
+    type SheetChange,
+} from '@/systems/wfrpcareers/server/change-sheet';
 import { toCareerData } from '@/systems/wfrpcareers/server/content/row';
 import type { PurchasePatch } from '@/systems/wfrpcareers/server/purchase-kinds';
 import type { AdvanceInput } from '@/systems/wfrpcareers/server/schemas';
@@ -63,123 +54,86 @@ const UNDO_ERRORS = {
     LEDGER_STALE: WFRP_ERRORS.ADVANCE_LEDGER_STALE,
 } as const;
 
-function advancementOf({ access, character }: CharacterGate) {
-    const advancement = ruleSystemOf(access.campaign.rules).advancement;
+/** What the price of a purchase depends on, read under the row lock */
+async function loadPurchase(
+    { tx, current }: SheetChange,
+    { access, character }: CharacterGate,
+    { kind, key }: AdvanceInput
+) {
+    const { campaignId } = character;
 
-    if (!advancement)
-        throw new ContentError(WFRP_ERRORS.ADVANCE_NOT_SUPPORTED, 409);
+    const talent =
+        kind === 'talent'
+            ? await tx.feat.findFirst({
+                  where: { id: key, campaignId },
+                  select: {
+                      id: true,
+                      xpCost: true,
+                      maxRank: true,
+                      abilities: true,
+                  },
+              })
+            : null;
 
-    if (character.status !== CharacterStatus.ACTIVE)
-        throw new ContentError(API_ERRORS.XP_CHARACTERS_INVALID, 400);
+    const feats = await loadFeatsById(
+        tx,
+        campaignId,
+        Object.keys(current.talents)
+    );
 
-    return { planPurchase, planUndo, availableXp };
-}
-
-const saveAdvance = (
-    tx: Prisma.TransactionClient,
-    id: string,
-    locked: { characteristics: unknown },
-    next: Characteristics,
-    patch: PurchasePatch | undefined
-) =>
-    tx.character.update({
-        where: { id },
-        data: {
-            characteristics: characteristicsJson(
-                keepForeign(locked.characteristics, next)
-            ),
-            ...patch,
-        },
+    const own = await wfrpServerExt(access.campaign.rules).purchaseKinds?.[
+        kind
+    ]?.quote(tx, {
+        campaignId,
+        characterId: character.id,
+        key,
+        characteristics: current,
+        feats,
     });
+
+    const state = current.career;
+
+    const row = state
+        ? await tx.career.findFirst({
+              where: { id: state.careerId, campaignId },
+          })
+        : null;
+
+    return {
+        talent: talent ?? undefined,
+        mods: purchaseModsOf(current.talents, feats, current.skillAdvances),
+        own,
+        career:
+            state && row
+                ? { state, tiers: toCareerData(row).tiers }
+                : undefined,
+    };
+}
 
 export async function advanceCharacter(
     gate: CharacterGate,
     input: AdvanceInput
 ): Promise<AdvanceResult> {
-    const { access, character } = gate;
+    const { rules } = gate.access.campaign;
 
-    const advancement = advancementOf(gate);
+    return changeSheet(gate, async (change) => {
+        const { tx, locked, current } = change;
 
-    return prisma.$transaction(async (tx) => {
-        const locked = (await lockCharacters(tx, [character.id])).get(
-            character.id
-        );
+        const { own, ...known } = await loadPurchase(change, gate, input);
 
-        if (!locked)
-            throw new ContentError(API_ERRORS.CHARACTER_NOT_FOUND, 404);
+        const edition = editionOf(rules);
 
-        const feat =
-            input.kind === 'talent'
-                ? await tx.feat.findFirst({
-                      where: {
-                          id: input.key,
-                          campaignId: character.campaignId,
-                      },
-                      select: {
-                          id: true,
-                          xpCost: true,
-                          maxRank: true,
-                          abilities: true,
-                      },
-                  })
-                : null;
-
-        const owned = readCharacteristics(locked);
-
-        const talentFeats = await loadFeatsById(
-            tx,
-            character.campaignId,
-            Object.keys(owned.talents)
-        );
-
-        const mods = purchaseModsOf(
-            owned.talents,
-            talentFeats,
-            owned.skillAdvances
-        );
-
-        const own = await wfrpServerExt(access.campaign.rules).purchaseKinds?.[
-            input.kind
-        ]?.quote(tx, {
-            campaignId: character.campaignId,
-            characterId: character.id,
-            key: input.key,
-            characteristics: owned,
-            feats: talentFeats,
-        });
-
-        const state = owned.career;
-
-        const row = state
-            ? await tx.career.findFirst({
-                  where: {
-                      id: state.careerId,
-                      campaignId: character.campaignId,
-                  },
-              })
-            : null;
-
-        const edition = editionOf(access.campaign.rules);
-
-        const plan = advancement.planPurchase({
-            characteristics: readCharacteristics(locked),
-            available: advancement.availableXp(
-                locked.experience,
-                readCharacteristics(locked)
-            ),
+        const plan = planPurchase({
+            ...known,
+            characteristics: current,
+            available: availableXp(locked.experience, current),
             request: input,
-            rules: advancementFor(access.campaign.rules.advancement, edition),
+            rules: advancementFor(rules.advancement, edition),
             step: edition.advanceStep,
             flatTalent: edition.xpTables === 'canon5e',
             careerOnly: edition.xpTables === 'canon5e',
-            talent: feat ?? undefined,
-            mods,
             quoted: own?.quote,
-            discount: wfrpExt(access.campaign.rules).purchaseDiscount,
-            career:
-                state && row
-                    ? { state, tiers: toCareerData(row).tiers }
-                    : undefined,
+            discount: wfrpExt(rules).purchaseDiscount,
             now: new Date().toISOString(),
             id: randomUUID(),
         });
@@ -192,32 +146,25 @@ export async function advanceCharacter(
 
         const next = await withStoredTalentStats(
             tx,
-            character.campaignId,
+            gate.character.campaignId,
             plan.next
         );
 
-        await saveAdvance(tx, character.id, locked, next, own?.patch);
+        const { from, to, cost } = plan.entry;
 
-        await writeCharacterLog(tx, [
-            {
-                campaignId: character.campaignId,
-                characterId: character.id,
-                actorUserId: access.userId,
-                kind: CharacterLogKind.ADVANCE,
-                data: {
-                    kind: input.kind,
-                    key: input.key,
-                    from: plan.entry.from,
-                    to: plan.entry.to,
-                    cost: plan.entry.cost,
-                },
-            },
-        ]);
+        await change.save(next, own?.patch);
+        await change.log(CharacterLogKind.ADVANCE, {
+            kind: input.kind,
+            key: input.key,
+            from,
+            to,
+            cost,
+        });
 
         return {
             characteristics: next,
             experience: locked.experience,
-            available: advancement.availableXp(locked.experience, next),
+            available: availableXp(locked.experience, next),
             entry: plan.entry,
             ...own?.patch,
         };
@@ -227,18 +174,9 @@ export async function advanceCharacter(
 export async function undoAdvance(gate: CharacterGate): Promise<AdvanceResult> {
     const { access, character } = gate;
 
-    const advancement = advancementOf(gate);
-
-    return prisma.$transaction(async (tx) => {
-        const locked = (await lockCharacters(tx, [character.id])).get(
-            character.id
-        );
-
-        if (!locked)
-            throw new ContentError(API_ERRORS.CHARACTER_NOT_FOUND, 404);
-
-        const plan = advancement.planUndo(
-            readCharacteristics(locked),
+    return changeSheet(gate, async ({ tx, locked, current, save, log }) => {
+        const plan = planUndo(
+            current,
             // the credit goes back to the stored sheet even with its module switched off
             wfrpExt().purchaseDiscount
         );
@@ -251,33 +189,26 @@ export async function undoAdvance(gate: CharacterGate): Promise<AdvanceResult> {
             plan.next
         );
 
-        const patch = await wfrpServerExt(access.campaign.rules).purchaseKinds?.[
-            plan.entry.kind
-        ]?.undo(tx, { characterId: character.id, key: plan.entry.key });
+        const { kind, key, from, to, cost } = plan.entry;
 
-        await saveAdvance(tx, character.id, locked, next, patch);
+        const patch = await wfrpServerExt(
+            access.campaign.rules
+        ).purchaseKinds?.[kind]?.undo(tx, { characterId: character.id, key });
 
-        await writeCharacterLog(tx, [
-            {
-                campaignId: character.campaignId,
-                characterId: character.id,
-                actorUserId: access.userId,
-                kind: CharacterLogKind.ADVANCE,
-                data: {
-                    undo: true,
-                    kind: plan.entry.kind,
-                    key: plan.entry.key,
-                    from: plan.entry.from,
-                    to: plan.entry.to,
-                    cost: plan.entry.cost,
-                },
-            },
-        ]);
+        await save(next, patch);
+        await log(CharacterLogKind.ADVANCE, {
+            undo: true,
+            kind,
+            key,
+            from,
+            to,
+            cost,
+        });
 
         return {
             characteristics: next,
             experience: locked.experience,
-            available: advancement.availableXp(locked.experience, next),
+            available: availableXp(locked.experience, next),
             entry: plan.entry,
             ...patch,
         };

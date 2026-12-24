@@ -1,6 +1,11 @@
 import { AttackType } from '@/lib/constants/battle';
-import { attackKindOf, dynamicTextRef, type Ruleset, textRef } from '@/lib/utils/battle/kit';
-import type { AttackRollResult } from '@/lib/utils/battle/types/attack';
+import {
+    attackKindOf,
+    type AttackRollResult,
+    dynamicTextRef,
+    type Ruleset,
+    textRef,
+} from '@/lib/utils/battle/kit';
 import type { ResolveAttackCtx } from '@/lib/utils/rules/systems/types';
 import { value } from '@/systems/wfrp/rules/characteristics/derive';
 import { participantChars } from '@/systems/wfrp/rules/combat/participant';

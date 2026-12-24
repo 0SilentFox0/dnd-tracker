@@ -7,7 +7,7 @@ import { CommaListInput } from '@/components/ui/comma-list-input';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/hooks/systems-kit';
 import { toggleItem } from '@/lib/utils/common/collections';
 import { D20_SKILLS } from '@/systems/d20/constants/skills';
 import type { ClassFormData } from '@/types/classes';

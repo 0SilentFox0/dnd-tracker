@@ -6,8 +6,9 @@ import type { TerrainPoint } from './editor-types';
 import { useCanvasView } from './useCanvasView';
 import { useSpaceHeld } from './useSpaceHeld';
 
-import { wheelDeltaPx } from '@/lib/utils/common/viewport-math';
-import type { Size, Viewport } from '@/lib/utils/terrain/viewport';
+import type { TerrainView } from '@/lib/utils/canvas/terrain/renderer-types';
+import { wheelDeltaPx } from '@/lib/utils/common/camera';
+import type { Size } from '@/lib/utils/terrain/viewport';
 
 const WHEEL_DIVISOR = 500;
 
@@ -30,12 +31,12 @@ interface WheelLike {
 interface Args {
     canvasRef: RefObject<HTMLCanvasElement | null>;
     scene: Size;
-    onChange(v: Viewport): void;
+    onChange(v: TerrainView): void;
     strokeActive(): boolean;
 }
 
 export interface TerrainViewport {
-    view: Viewport;
+    view: TerrainView;
     cssScale: number;
     fit(): void;
     actual(): void;
@@ -97,6 +98,9 @@ export function useTerrainViewport({
 
     const panStart = (e: PointerLike) => {
         if (strokeRef.current()) return false;
+
+        // the release of the last pan may have been lost outside the window
+        panning.current = null;
 
         if (e.button !== BUTTON_MIDDLE && !(e.button === 0 && space.ref.current)) return false;
 

@@ -1,6 +1,6 @@
 import { REF_HERO_HIT, REF_UNIT_HIT } from '@/lib/constants/battle-balance';
 import { hitChance } from '@/lib/utils/battle/balance/hit-chance';
-import { getEffectiveArmorClass } from '@/lib/utils/battle/participant/helpers';
+import { getEffectiveArmorClass } from '@/lib/utils/battle/kit';
 import { diceAverage } from '@/lib/utils/common/dice';
 import type { RuleSystemCombat } from '@/lib/utils/rules/systems/types';
 import type { BattleParticipant } from '@/types/battle';

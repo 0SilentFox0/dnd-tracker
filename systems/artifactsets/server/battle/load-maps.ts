@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/server/systems/kit';
-import { defineContextExt } from '@/lib/utils/battle/types/context-ext';
+import { defineContextExt } from '@/lib/utils/battle/kit';
 
 export type ArtifactSetBattleMaps = {
     artifactSetsById: Record<

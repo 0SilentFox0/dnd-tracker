@@ -6,6 +6,7 @@ import { useInfoReferenceFilters } from '@/lib/hooks/campaigns/useInfoReferenceF
 import type {
     ArtifactForReference,
     ClassForReference,
+    SectionTab,
     SpellForReference,
 } from '@/types/info-reference';
 
@@ -158,5 +159,42 @@ describe('useInfoReferenceFilters: заклинання', () => {
             'a',
             'b',
         ]);
+    });
+});
+
+describe('useInfoReferenceFilters: sections', () => {
+    const shown = (classes: ClassForReference[] | null, section: SectionTab) => {
+        const { result } = renderHook(() =>
+            useInfoReferenceFilters([], [], [], classes)
+        );
+
+        act(() => result.current.filters.section.set(section));
+
+        const { filters, ui } = result.current;
+
+        return {
+            visible: Object.entries(filters.visible)
+                .filter(([, on]) => on)
+                .map(([name]) => name),
+            nothingFound: ui.nothingFound,
+        };
+    };
+
+    it.each([
+        ['all', ['skills', 'spells', 'artifacts'], true],
+        ['skills', ['skills'], false],
+        ['spells', ['spells'], false],
+        ['artifacts', ['artifacts'], false],
+        ['classes', [], false],
+    ] as const)('without classes, %s', (section, visible, nothingFound) => {
+        expect(shown(null, section)).toEqual({ visible, nothingFound });
+    });
+
+    it.each([
+        ['all', ['spells', 'artifacts', 'classes'], true],
+        ['skills', [], false],
+        ['classes', ['classes'], false],
+    ] as const)('with classes, %s', (section, visible, nothingFound) => {
+        expect(shown([], section)).toEqual({ visible, nothingFound });
     });
 });

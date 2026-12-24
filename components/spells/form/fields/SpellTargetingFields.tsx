@@ -1,29 +1,20 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { useTranslations } from 'next-intl';
 
-import {
-    AREA_SIDE_KEYS,
-    resolutionKeysOf,
-    SPELL_SIDE_KEYS,
-    TARGETING_KINDS,
-    TEMPLATE_SHAPE_KEYS,
-} from '../spell-form-defaults';
+import { resolutionKeysOf, TARGETING_KINDS } from '../spell-form-defaults';
 import { RANGED_KINDS, targetingOf } from '../targeting-of';
-import { NumberOrFormulaInput } from './NumberOrFormulaInput';
+import { GroupTargetFields } from './targeting/GroupTargetFields';
+import { TargetRangeField } from './targeting/TargetRangeField';
+import { TemplateShapeFields } from './targeting/TemplateShapeFields';
+import { labelOptions } from './label-options';
 import { SpellResolutionFields } from './SpellResolutionFields';
 import { SpellTargetFilterFields } from './SpellTargetFilterFields';
 
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
-import { Switch } from '@/components/ui/switch';
 import { useTranslator } from '@/lib/i18n/use-translator';
-import {
-    castLabel,
-    isCastValue,
-} from '@/lib/utils/abilities/schema/cast-value';
-import { TARGETING_BOUNDS } from '@/lib/utils/spells/model/schema';
-import type { TemplateShape } from '@/types/battle-grid';
 import type { SpellResolution, SpellTargeting } from '@/types/spells';
 
 export { targetingOf };
@@ -55,17 +46,17 @@ export function SpellTargetingFields({
 }: SpellTargetingFieldsProps) {
     const t = useTranslator();
 
+    const tp = useTranslations('spellEditor.power');
+
     const { targeting, resolution } = value;
 
     const id = (name: string) => (idPrefix ? `${idPrefix}.${name}` : name);
 
-    const tp = (key: string, values?: Record<string, string | number>) =>
-        t(`spellEditor.power.${key}`, values);
+    const setTargeting = (next: SpellTargeting) =>
+        onChange({ ...value, targeting: next });
 
-    const options = (keys: string[], prefix: string) =>
-        keys.map((k) => ({ value: k, label: t(`${prefix}.${k}`) }));
-
-    const resolutionOptions = options(
+    const resolutionOptions = labelOptions(
+        t,
         resolutionKeysOf(magic),
         'spellEditor.power.resolution'
     );
@@ -78,251 +69,57 @@ export function SpellTargetingFields({
                     id={id('targeting')}
                     value={targeting.kind}
                     onValueChange={(kind) =>
-                        onChange({
-                            ...value,
-                            targeting: targetingOf(
-                                kind,
-                                targeting,
-                                classesEnabled
-                            ),
-                        })
+                        setTargeting(
+                            targetingOf(kind, targeting, classesEnabled)
+                        )
                     }
                     placeholder={tp('targets')}
-                    options={options(TARGETING_KINDS, 'spells.targeting')}
+                    options={labelOptions(
+                        t,
+                        TARGETING_KINDS,
+                        'spells.targeting'
+                    )}
                 />
             </div>
             {targeting.kind === 'template' && (
-                <>
-                    <div>
-                        <Label htmlFor={id('template-shape')}>
-                            {tp('shape')}
-                        </Label>
-                        <SelectField
-                            id={id('template-shape')}
-                            value={targeting.shape}
-                            onValueChange={(shape) =>
-                                onChange({
-                                    ...value,
-                                    targeting: {
-                                        ...targeting,
-                                        shape: shape as TemplateShape,
-                                        hollow:
-                                            shape === 'circle'
-                                                ? targeting.hollow
-                                                : undefined,
-                                        exact:
-                                            shape === 'circle'
-                                                ? (targeting.exact ??
-                                                  (classesEnabled || undefined))
-                                                : undefined,
-                                        ...(shape === 'emanation' && {
-                                            range: undefined,
-                                        }),
-                                    },
-                                })
-                            }
-                            placeholder={tp('shape')}
-                            options={options(
-                                TEMPLATE_SHAPE_KEYS,
-                                'spells.shapes'
-                            )}
-                        />
-                    </div>
-                    <div>
-                        <Label htmlFor={id('template-size')}>
-                            {tp('size')}
-                        </Label>
-                        <NumberOrFormulaInput
-                            id={id('template-size')}
-                            bounds={{
-                                min: TARGETING_BOUNDS.size[0],
-                                max: TARGETING_BOUNDS.size[1],
-                            }}
-                            value={targeting.size}
-                            variables={variables}
-                            onChange={(v) =>
-                                v !== undefined &&
-                                onChange({
-                                    ...value,
-                                    targeting: { ...targeting, size: v },
-                                })
-                            }
-                        />
-                    </div>
-                </>
-            )}
-            {targeting.kind === 'template' && targeting.shape === 'circle' && (
-                <div className="col-span-2 flex items-center gap-2">
-                    <Switch
-                        id={id('template-exact')}
-                        checked={!!targeting.exact}
-                        onCheckedChange={(on) =>
-                            onChange({
-                                ...value,
-                                targeting: {
-                                    ...targeting,
-                                    exact: on || undefined,
-                                },
-                            })
-                        }
-                    />
-                    <Label htmlFor={id('template-exact')}>{tp('exact')}</Label>
-                </div>
-            )}
-            {targeting.kind === 'template' && targeting.shape === 'circle' && (
-                <div className="col-span-2 flex items-center gap-2">
-                    <Switch
-                        id={id('template-hollow')}
-                        checked={!!targeting.hollow}
-                        onCheckedChange={(on) =>
-                            onChange({
-                                ...value,
-                                targeting: {
-                                    ...targeting,
-                                    hollow: on || undefined,
-                                },
-                            })
-                        }
-                    />
-                    <Label htmlFor={id('template-hollow')}>
-                        {tp('hollow')}
-                    </Label>
-                </div>
+                <TemplateShapeFields
+                    targeting={targeting}
+                    onChange={setTargeting}
+                    classesEnabled={classesEnabled}
+                    id={id}
+                    variables={variables}
+                />
             )}
             {(targeting.kind === 'area' || targeting.kind === 'template') && (
-                <>
-                    <div>
-                        <Label htmlFor={id('targeting-side')}>
-                            {tp(
-                                targeting.kind === 'template'
-                                    ? 'sideNoMap'
-                                    : 'side'
-                            )}
-                        </Label>
-                        <SelectField
-                            id={id('targeting-side')}
-                            value={targeting.side}
-                            onValueChange={(side) =>
-                                onChange({
-                                    ...value,
-                                    targeting:
-                                        targeting.kind === 'template'
-                                            ? {
-                                                  ...targeting,
-                                                  side: side as
-                                                      | 'ally'
-                                                      | 'enemy'
-                                                      | 'all',
-                                              }
-                                            : {
-                                                  ...targeting,
-                                                  side: side as
-                                                      | 'ally'
-                                                      | 'enemy',
-                                              },
-                                })
-                            }
-                            placeholder={tp('side')}
-                            options={options(
-                                targeting.kind === 'template'
-                                    ? SPELL_SIDE_KEYS
-                                    : AREA_SIDE_KEYS,
-                                'spellEditor.power.sides'
-                            )}
-                        />
-                    </div>
-                    <div>
-                        <Label htmlFor={id('targeting-max')}>
-                            {tp(
-                                targeting.kind === 'template'
-                                    ? 'maxTargetsNoMap'
-                                    : 'maxTargets'
-                            )}
-                        </Label>
-                        {isCastValue(targeting.maxTargets) ? (
-                            <p
-                                id={id('targeting-max')}
-                                className="text-muted-foreground text-sm"
-                            >
-                                {castLabel(targeting.maxTargets)}
-                            </p>
-                        ) : (
-                            <NumberOrFormulaInput
-                                id={id('targeting-max')}
-                                bounds={{
-                                    min: TARGETING_BOUNDS.maxTargets[0],
-                                    max: TARGETING_BOUNDS.maxTargets[1],
-                                }}
-                                value={targeting.maxTargets}
-                                variables={variables}
-                                onChange={(v) =>
-                                    v !== undefined &&
-                                    onChange({
-                                        ...value,
-                                        targeting: {
-                                            ...targeting,
-                                            maxTargets: v,
-                                        },
-                                    })
-                                }
-                            />
-                        )}
-                    </div>
-                </>
-            )}
-            {targeting.kind === 'area' && (
-                <div className="col-span-2 flex items-center gap-2">
-                    <Switch
-                        id={id('targeting-chain')}
-                        checked={!!targeting.chain}
-                        onCheckedChange={(on) =>
-                            onChange({
-                                ...value,
-                                targeting: {
-                                    ...targeting,
-                                    chain: on || undefined,
-                                },
-                            })
-                        }
-                    />
-                    <Label htmlFor={id('targeting-chain')}>{tp('chain')}</Label>
-                </div>
+                <GroupTargetFields
+                    targeting={targeting}
+                    onChange={setTargeting}
+                    id={id}
+                    variables={variables}
+                />
             )}
             {RANGED_KINDS.includes(targeting.kind) &&
                 !(
                     targeting.kind === 'template' &&
                     targeting.shape === 'emanation'
                 ) && (
-                    <div className="col-span-2">
-                        <Label htmlFor="spell-range">{tp('range')}</Label>
-                        <NumberOrFormulaInput
-                            id={id('spell-range')}
-                            bounds={{
-                                min: TARGETING_BOUNDS.range[0],
-                                max: TARGETING_BOUNDS.range[1],
-                                step: 5,
-                            }}
-                            optional
-                            placeholder={tp('rangePlaceholder')}
-                            value={
-                                (
-                                    targeting as {
-                                        range?: number | { formula: string };
-                                    }
-                                ).range
-                            }
-                            variables={variables}
-                            onChange={(range) =>
-                                onChange({
-                                    ...value,
-                                    targeting: {
-                                        ...targeting,
-                                        range,
-                                    } as SpellTargeting,
-                                })
-                            }
-                        />
-                    </div>
+                    <TargetRangeField
+                        id={id('spell-range')}
+                        value={
+                            (
+                                targeting as {
+                                    range?: number | { formula: string };
+                                }
+                            ).range
+                        }
+                        variables={variables}
+                        onChange={(range) =>
+                            setTargeting({
+                                ...targeting,
+                                range,
+                            } as SpellTargeting)
+                        }
+                    />
                 )}
             {(targeting.kind === 'ally' ||
                 targeting.kind === 'enemy' ||
@@ -334,12 +131,11 @@ export function SpellTargetingFields({
                     onChange={(filter) => {
                         const { filter: _f, ...rest } = targeting;
 
-                        onChange({
-                            ...value,
-                            targeting: (filter
+                        setTargeting(
+                            (filter
                                 ? { ...rest, filter }
-                                : rest) as SpellTargeting,
-                        });
+                                : rest) as SpellTargeting
+                        );
                     }}
                 />
             )}

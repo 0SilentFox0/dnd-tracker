@@ -22,6 +22,7 @@ describe('GenerateLocationDialog', () => {
     const dialog = (onAccept = vi.fn()) => ({
         open: true,
         onOpenChange: vi.fn(),
+        onStop: vi.fn(),
         onAccept,
         generate,
         initialSeed: () => seeds.shift() ?? 99,
@@ -40,12 +41,15 @@ describe('GenerateLocationDialog', () => {
 
         await act(() => vi.runAllTimersAsync());
 
-        expect(generate).toHaveBeenLastCalledWith({
-            seed: 11,
-            style: 'color',
-            size: { w: 1024, h: 640 },
-            extra: DEFAULTS,
-        });
+        expect(generate).toHaveBeenLastCalledWith(
+            {
+                seed: 11,
+                style: 'color',
+                size: { w: 1024, h: 640 },
+                extra: DEFAULTS,
+            },
+            expect.any(AbortSignal)
+        );
     });
 
     it('does not regenerate when the host re-renders with an equal size', async () => {
@@ -67,7 +71,7 @@ describe('GenerateLocationDialog', () => {
         fireEvent.click(screen.getByRole('button', { name: /another/ }));
         await act(() => vi.runAllTimersAsync());
 
-        expect(generate).toHaveBeenLastCalledWith(expect.objectContaining({ seed: 22 }));
+        expect(generate).toHaveBeenLastCalledWith(expect.objectContaining({ seed: 22 }), expect.any(AbortSignal));
     });
 
     it('passes a switched-off option to the generator', async () => {
@@ -78,7 +82,7 @@ describe('GenerateLocationDialog', () => {
         fireEvent.click(screen.getByRole('switch', { name: /river/i }));
         await act(() => vi.runAllTimersAsync());
 
-        expect(generate).toHaveBeenLastCalledWith(expect.objectContaining({ extra: { ...DEFAULTS, river: false } }));
+        expect(generate).toHaveBeenLastCalledWith(expect.objectContaining({ extra: { ...DEFAULTS, river: false } }), expect.any(AbortSignal));
     });
 
     it('accepts with the seed, style and kind', async () => {

@@ -1,4 +1,4 @@
-import type { Ruleset } from '@/lib/utils/rules/section-shapes';
+import type { Ruleset } from '@/lib/utils/battle/kit';
 
 type RetaliationRules = Pick<Ruleset['actions'], 'retaliation'>;
 

@@ -4,7 +4,7 @@ import { ATTACK_SLOT } from '../../slots';
 import { calledShotMod } from './ranged';
 import type { AttackMod, AttackModSource } from './types';
 
-import { cellKey, difficultSet } from '@/lib/utils/battle/grid/geometry';
+import { cellKey, difficultSet } from '@/lib/utils/battle/kit';
 
 const HIGH_GROUND_SL = 1;
 

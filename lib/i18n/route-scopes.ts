@@ -50,7 +50,8 @@ export const PACKS = {
         'battleTerms',
         'battleCommon',
     ],
-    abilityEditor: ['abilityEditor', 'spellEditor', 'editors'],
+    abilityEditor: ['abilityEditor', 'spellEditor'],
+    spellForm: ['editors'],
     contentLibrary: [
         'spells',
         'races',
@@ -128,7 +129,10 @@ const FORM_UNREAD = [
 
 const SPELL_FORM = [
     'contentLibrary',
-    ...EDITOR,
+    'abilityDisplay',
+    'abilityEditor',
+    'spellForm',
+    'characterSheet',
     'richPage',
     'scenarioTexts',
 ] as const;
@@ -245,10 +249,9 @@ export const ROUTE_SCOPES = {
 export type RouteKey = keyof typeof ROUTE_SCOPES;
 
 /** A system's UnitStatsFields slot reads characterProfile through the sheet line keys */
-const UNIT_DROP = [
-    ...FORM_UNREAD.filter((ns) => ns !== 'characterProfile'),
-    'editors',
-] as const satisfies readonly Namespace[];
+const UNIT_DROP: readonly Namespace[] = FORM_UNREAD.filter(
+    (ns) => ns !== 'characterProfile'
+);
 
 /** Core namespaces left out of a route's packs (system namespaces of those packs still load) */
 const SPELL_LIST_DROP = [
@@ -314,19 +317,14 @@ const HERO_CARD_DROP = (PACKS.characterSheet as readonly Namespace[]).filter(
     (ns) => !HERO_CARD_KEEP.includes(ns)
 );
 
-const CONTENT_TRANSFER_DROP = [
-    'contentImport',
-    'contentCopy',
-] as const satisfies readonly Namespace[];
-
 const CLASSES_DROP = ['classes'] as const satisfies readonly Namespace[];
 
 const ROUTE_CORE_DROP: Partial<Record<RouteKey, readonly Namespace[]>> = {
-    '[id]/character/draft': CONTENT_TRANSFER_DROP,
-    '[id]/character/new': CONTENT_TRANSFER_DROP,
-    '[id]/character/edit': CONTENT_TRANSFER_DROP,
-    '[id]/dm/characters': CONTENT_TRANSFER_DROP,
-    '[id]/dm/characters/[characterId]': CONTENT_TRANSFER_DROP,
+    '[id]/character/draft': PACKS.contentTransfer,
+    '[id]/character/new': PACKS.contentTransfer,
+    '[id]/character/edit': PACKS.contentTransfer,
+    '[id]/dm/characters': PACKS.contentTransfer,
+    '[id]/dm/characters/[characterId]': PACKS.contentTransfer,
     '[id]/dm/spells': SPELL_LIST_DROP,
     '[id]/dm/spells/[spellId]': SPELL_VIEW_DROP,
     '[id]/dm/spell-groups/[groupId]': SPELL_GROUP_EDIT_DROP,

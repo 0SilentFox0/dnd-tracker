@@ -46,6 +46,7 @@ const CODES = [
     'otp_expired',
     'flow_state_not_found',
     'bad_code_verifier',
+    'pkce_code_verifier_not_found',
     'session_not_found',
     'reauthentication_needed',
     'access_denied',
@@ -86,13 +87,25 @@ describe.each(LOCALES)('authErrorMessage (%s)', (locale) => {
         ).toBe(t('errors.invalid_credentials'));
     });
 
+    it('a link opened in another browser says so, whatever the library calls it', () => {
+        expect(authErrorMessage('pkce_code_verifier_not_found', t)).toBe(
+            t('errors.bad_code_verifier')
+        );
+    });
+
     it('interpolates the minimum password length', () => {
         expect(authErrorMessage('weak_password', t)).toContain('8');
     });
 
+    it('a code from the address bar without a text is never shown as is', () => {
+        expect(authErrorMessage('some_new_code', t)).toBe(t('errors.fallback'));
+        expect(authErrorMessage('Call this number', t)).toBe(
+            t('errors.fallback')
+        );
+    });
+
     it('falls back to the raw message, then to a generic text', () => {
         expect(authErrorMessage({ message: 'Boom' }, t)).toBe('Boom');
-        expect(authErrorMessage('some_new_code', t)).toBe('some_new_code');
         expect(authErrorMessage({}, t)).toBe(t('errors.fallback'));
         expect(authErrorMessage(null, t)).toBe(t('errors.fallback'));
     });

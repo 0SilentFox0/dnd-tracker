@@ -26,10 +26,9 @@ import type { Rng } from '@/lib/utils/common/rng';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
+import type { PoolValues, ResourcesStored } from '@/types/character-operations';
 import type {
     CharacterResources,
-    PoolValues,
-    ResourcesStored,
     SheetRollBody,
     SheetRollResult,
 } from '@/types/characters';
@@ -351,10 +350,12 @@ export interface RuleSystemEquipment {
 }
 
 export type * from './types-actions';
+export type * from './types-attack-hooks';
 export type * from './types-attacks';
 export type * from './types-combat';
 export type * from './types-conditions';
 export type * from './types-hero';
+export type * from './types-hit';
 export type * from './types-magic';
 export type * from './types-participant';
 export type * from './types-sheet';

@@ -1,10 +1,11 @@
 import { type RefObject, useCallback, useMemo } from 'react';
 
+import type { BattleMapFrame } from '../useBattleMapFrame';
+
 import { type ModeTools, useMapCamera } from '@/lib/hooks/battle';
 import {
     cellPointPx,
     followTarget,
-    type Frame,
     participantsCenterPx,
 } from '@/lib/utils/battle/camera';
 import type { BattleParticipant } from '@/types/battle';
@@ -13,38 +14,30 @@ import type { BattleMapView, GridKind } from '@/types/battle-grid';
 const ZOOM_STEP = 1.2;
 
 interface Params {
-    frame: Frame | null;
-    cameraMode: boolean;
-    scrolls: boolean;
+    mapFrame: BattleMapFrame;
     drawing: boolean;
     modeTools: ModeTools | null;
     containerRef: RefObject<HTMLDivElement | null>;
     view?: BattleMapView;
     participants: BattleParticipant[];
-    win: { x: number; y: number; cols: number; rows: number };
-    pxPerUnit: number;
     grid: GridKind;
     phone: boolean;
-    rotated: boolean;
-    locked?: boolean;
+    locked: boolean;
 }
 
 export function useBattleMapCamera({
-    frame,
-    cameraMode,
-    scrolls,
+    mapFrame: { frame, cameraMode, scrolls, win, pxPerUnit, renderedFit },
     drawing,
     modeTools,
     containerRef,
     view,
     participants,
-    win,
-    pxPerUnit,
     grid,
     phone,
-    rotated,
-    locked = false,
+    locked,
 }: Params) {
+    const { rotated } = renderedFit;
+
     const currentId = view?.currentId ?? null;
 
     const selfId = view?.camera?.selfId ?? null;
@@ -117,5 +110,17 @@ export function useBattleMapCamera({
 
     const zoomOut = useCallback(() => zoomBy(1 / ZOOM_STEP), [zoomBy]);
 
-    return { camera, zoomIn, zoomOut, cameraTarget, selfTarget };
+    const { zoom, x, y } = camera.camera;
+
+    const offset = useMemo(() => ({ x, y }), [x, y]);
+
+    return {
+        camera,
+        zoom,
+        offset,
+        zoomIn,
+        zoomOut,
+        canRecenter: cameraMode ? !!selfTarget || !!cameraTarget : zoom > 1,
+        userMoved: cameraMode ? camera.userMoved : zoom > 1,
+    };
 }

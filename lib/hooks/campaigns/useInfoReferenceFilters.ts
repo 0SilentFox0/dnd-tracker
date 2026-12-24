@@ -71,49 +71,54 @@ function spellTypeOptions(spells: SpellForReference[], t: Translator) {
     );
 }
 
-export function useInfoReferenceFilters(
-    skills: SkillForReference[],
-    spells: SpellForReference[],
-    artifacts: ArtifactForReference[] = [],
-    classes: ClassForReference[] | null = null
+interface ReferenceSource {
+    skills: SkillForReference[];
+    spells: SpellForReference[];
+    artifacts: ArtifactForReference[];
+    classes: ClassForReference[] | null;
+}
+
+function filterOptions(
+    { skills, spells, artifacts }: Omit<ReferenceSource, 'classes'>,
+    t: Translator
 ) {
-    const t = useTranslator();
+    const slots = new Map(
+        artifacts.map((a) => [a.slot, t(`artifacts.slots.${a.slot}`)])
+    );
 
-    const classMode = classes !== null;
+    return {
+        mainSkill: uniqueSorted(skills, (s) => s.mainSkillName),
+        spellLevel: uniqueSorted(
+            spells,
+            (s) => s.level,
+            (a, b) => a - b
+        ),
+        spellGroup: uniqueSorted(spells, (s) => s.groupName),
+        spellType: spellTypeOptions(spells, t),
+        artifactRarity: uniqueSorted(artifacts, (a) => a.rarity),
+        artifactSlot: Array.from(slots, ([value, label]) => ({
+            value,
+            label,
+        })).sort((a, b) => a.label.localeCompare(b.label)),
+        itemSet: uniqueSorted(artifacts, (a) => a.setName),
+    };
+}
 
-    const [searchQuery, setSearchQuery] = useState('');
+const visibleSections = (
+    section: SectionTab,
+    classMode: boolean
+): ReferenceFilters['visible'] => ({
+    skills: !classMode && (section === 'all' || section === 'skills'),
+    spells: section === 'all' || section === 'spells',
+    artifacts: section === 'all' || section === 'artifacts',
+    classes: classMode && (section === 'all' || section === 'classes'),
+});
 
-    const [section, setSection] = useState<SectionTab>('all');
-
-    const [values, setValues] = useState<FilterValues>(NO_FILTERS);
-
-    const [filtersOpen, setFiltersOpen] = useState(false);
-
-    const deferredSearch = useDeferredValue(searchQuery);
-
-    const options = useMemo(() => {
-        const slots = new Map(
-            artifacts.map((a) => [a.slot, t(`artifacts.slots.${a.slot}`)])
-        );
-
-        return {
-            mainSkill: uniqueSorted(skills, (s) => s.mainSkillName),
-            spellLevel: uniqueSorted(
-                spells,
-                (s) => s.level,
-                (a, b) => a - b
-            ),
-            spellGroup: uniqueSorted(spells, (s) => s.groupName),
-            spellType: spellTypeOptions(spells, t),
-            artifactRarity: uniqueSorted(artifacts, (a) => a.rarity),
-            artifactSlot: Array.from(slots, ([value, label]) => ({
-                value,
-                label,
-            })).sort((a, b) => a.label.localeCompare(b.label)),
-            itemSet: uniqueSorted(artifacts, (a) => a.setName),
-        };
-    }, [skills, spells, artifacts, t]);
-
+function useReferenceResults(
+    { skills, spells, artifacts, classes }: ReferenceSource,
+    { values, search }: { values: FilterValues; search: string },
+    t: Translator
+) {
     const skillTexts = useMemo(
         () => new Map(skills.map((s) => [s.id, skillSearchText(s, t)])),
         [skills, t]
@@ -139,17 +144,17 @@ export function useInfoReferenceFilters(
         () =>
             skills.filter(
                 (s) =>
-                    matchSearch(skillTexts.get(s.id) ?? '', deferredSearch) &&
+                    matchSearch(skillTexts.get(s.id) ?? '', search) &&
                     (!values.mainSkill || s.mainSkillName === values.mainSkill)
             ),
-        [skills, skillTexts, deferredSearch, values.mainSkill]
+        [skills, skillTexts, search, values.mainSkill]
     );
 
     const filteredSpells = useMemo(
         () =>
             spells.filter(
                 (s) =>
-                    matchSearch(spellTexts.get(s.id) ?? '', deferredSearch) &&
+                    matchSearch(spellTexts.get(s.id) ?? '', search) &&
                     (values.spellLevel == null ||
                         s.level === values.spellLevel) &&
                     (!values.spellGroup || s.groupName === values.spellGroup) &&
@@ -158,7 +163,7 @@ export function useInfoReferenceFilters(
         [
             spells,
             spellTexts,
-            deferredSearch,
+            search,
             values.spellLevel,
             values.spellGroup,
             values.spellType,
@@ -171,7 +176,7 @@ export function useInfoReferenceFilters(
                 (a) =>
                     matchSearch(
                         artifactTexts.get(a.id) ?? '',
-                        deferredSearch
+                        search
                     ) &&
                     (!values.artifactRarity ||
                         a.rarity === values.artifactRarity) &&
@@ -181,7 +186,7 @@ export function useInfoReferenceFilters(
         [
             artifacts,
             artifactTexts,
-            deferredSearch,
+            search,
             values.artifactRarity,
             values.artifactSlot,
             values.itemSet,
@@ -191,9 +196,48 @@ export function useInfoReferenceFilters(
     const filteredClasses = useMemo(
         () =>
             (classes ?? []).filter((c) =>
-                matchSearch(classTexts.get(c.id) ?? '', deferredSearch)
+                matchSearch(classTexts.get(c.id) ?? '', search)
             ),
-        [classes, classTexts, deferredSearch]
+        [classes, classTexts, search]
+    );
+
+    return {
+        filteredSkills,
+        filteredSpells,
+        filteredArtifacts,
+        filteredClasses,
+    };
+}
+
+export function useInfoReferenceFilters(
+    skills: SkillForReference[],
+    spells: SpellForReference[],
+    artifacts: ArtifactForReference[] = [],
+    classes: ClassForReference[] | null = null
+) {
+    const t = useTranslator();
+
+    const classMode = classes !== null;
+
+    const [searchQuery, setSearchQuery] = useState('');
+
+    const [section, setSection] = useState<SectionTab>('all');
+
+    const [values, setValues] = useState<FilterValues>(NO_FILTERS);
+
+    const [filtersOpen, setFiltersOpen] = useState(false);
+
+    const deferredSearch = useDeferredValue(searchQuery);
+
+    const options = useMemo(
+        () => filterOptions({ skills, spells, artifacts }, t),
+        [skills, spells, artifacts, t]
+    );
+
+    const results = useReferenceResults(
+        { skills, spells, artifacts, classes },
+        { values, search: deferredSearch },
+        t
     );
 
     const field = <K extends keyof FilterValues>(key: K) => ({
@@ -211,23 +255,16 @@ export function useInfoReferenceFilters(
         setValues(NO_FILTERS);
     };
 
-    const showSkills =
-        !classMode && (section === 'all' || section === 'skills');
+    const visible = visibleSections(section, classMode);
 
-    const showSpells = section === 'all' || section === 'spells';
+    const classesEmpty = visible.classes && results.filteredClasses.length === 0;
 
-    const showArtifacts = section === 'all' || section === 'artifacts';
+    const skillsEmpty = visible.skills && results.filteredSkills.length === 0;
 
-    const showClasses =
-        classMode && (section === 'all' || section === 'classes');
+    const spellsEmpty = visible.spells && results.filteredSpells.length === 0;
 
-    const classesEmpty = showClasses && filteredClasses.length === 0;
-
-    const skillsEmpty = showSkills && filteredSkills.length === 0;
-
-    const spellsEmpty = showSpells && filteredSpells.length === 0;
-
-    const artifactsEmpty = showArtifacts && filteredArtifacts.length === 0;
+    const artifactsEmpty =
+        visible.artifacts && results.filteredArtifacts.length === 0;
 
     const filters: ReferenceFilters = {
         search: { value: searchQuery, set: setSearchQuery },
@@ -236,12 +273,7 @@ export function useInfoReferenceFilters(
         hasActive: hasActiveFilters,
         classMode,
         clearAll: clearAllFilters,
-        visible: {
-            skills: showSkills,
-            spells: showSpells,
-            artifacts: showArtifacts,
-            classes: showClasses,
-        },
+        visible,
         skill: {
             mainSkill: { ...field('mainSkill'), options: options.mainSkill },
         },
@@ -265,18 +297,13 @@ export function useInfoReferenceFilters(
 
     return {
         filters,
-        results: {
-            filteredSkills,
-            filteredSpells,
-            filteredArtifacts,
-            filteredClasses,
-        },
+        results,
         ui: {
             shown: {
-                skills: showSkills && !skillsEmpty,
-                spells: showSpells && !spellsEmpty,
-                artifacts: showArtifacts && !artifactsEmpty,
-                classes: showClasses && !classesEmpty,
+                skills: visible.skills && !skillsEmpty,
+                spells: visible.spells && !spellsEmpty,
+                artifacts: visible.artifacts && !artifactsEmpty,
+                classes: visible.classes && !classesEmpty,
             },
             skillsEmpty,
             spellsEmpty,
@@ -284,10 +311,10 @@ export function useInfoReferenceFilters(
             classesEmpty,
             nothingFound:
                 section === 'all' &&
-                (!showSkills || skillsEmpty) &&
+                (!visible.skills || skillsEmpty) &&
                 spellsEmpty &&
                 artifactsEmpty &&
-                (!showClasses || classesEmpty),
+                (!visible.classes || classesEmpty),
         },
     };
 }

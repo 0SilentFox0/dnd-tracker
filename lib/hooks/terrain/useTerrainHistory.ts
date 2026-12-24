@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import type { TerrainDraft } from './useTerrainDraft';
 
-import { createHistory, type HistoryEntry } from '@/lib/utils/terrain/history';
+import { createHistory, type HistoryStep, stepsOf } from '@/lib/utils/terrain/history';
 import { type DirtyRect, unionRects } from '@/lib/utils/terrain/mask/brush';
 import { applyDiff, TILE } from '@/lib/utils/terrain/mask/tiles';
 
@@ -13,42 +13,69 @@ export function useTerrainHistory(
 ) {
     const [history] = useState(() => createHistory());
 
+    /** Steps of the stroke being drawn; null between strokes. */
+    const pending = useRef<HistoryStep[] | null>(null);
+
+    const apply = (step: HistoryStep, dir: 'undo' | 'redo') => {
+        if (step.kind === 'scene') {
+            draft.commitScene({ ...draft.current(), ...(dir === 'undo' ? step.before : step.after) });
+
+            return;
+        }
+
+        applyDiff(draft.maskSet, step.diff, dir);
+
+        let rect: DirtyRect | null = null;
+
+        for (const { mask, tx, ty } of step.diff) {
+            draft.touchMask(mask);
+            rect = unionRects(rect, {
+                x0: tx * TILE,
+                y0: ty * TILE,
+                x1: (tx + 1) * TILE,
+                y1: (ty + 1) * TILE,
+            });
+        }
+
+        onMasksChanged?.(rect, [...new Set(step.diff.map((t) => t.mask))]);
+    };
+
     const replay = (dir: 'undo' | 'redo') => {
         const entry = dir === 'undo' ? history.undo() : history.redo();
 
         if (!entry) return;
 
-        if (entry.kind === 'mask') {
-            applyDiff(draft.maskSet, entry.diff, dir);
+        const steps = stepsOf(entry);
 
-            let rect: DirtyRect | null = null;
-
-            for (const { mask, tx, ty } of entry.diff) {
-                draft.touchMask(mask);
-                rect = unionRects(rect, {
-                    x0: tx * TILE,
-                    y0: ty * TILE,
-                    x1: (tx + 1) * TILE,
-                    y1: (ty + 1) * TILE,
-                });
-            }
-
-            onMasksChanged?.(rect, [...new Set(entry.diff.map((t) => t.mask))]);
-        } else {
-            draft.commitScene({
-                ...draft.current(),
-                ...(dir === 'undo' ? entry.before : entry.after),
-            });
-        }
+        for (const step of dir === 'undo' ? [...steps].reverse() : steps) apply(step, dir);
 
         draft.markChanged();
     };
 
+    const endStroke = () => {
+        const steps = pending.current;
+
+        pending.current = null;
+
+        if (!steps?.length) return;
+
+        history.push(steps.length === 1 ? steps[0] : { kind: 'stroke', steps });
+        draft.markChanged();
+    };
+
     return {
-        record: (entry: HistoryEntry) => {
-            history.push(entry);
+        record: (step: HistoryStep) => {
+            if (pending.current) return void pending.current.push(step);
+
+            history.push(step);
             draft.markChanged();
         },
+        /** Everything recorded until `endStroke` is one undo step. */
+        beginStroke: () => {
+            endStroke();
+            pending.current = [];
+        },
+        endStroke,
         undo: () => replay('undo'),
         redo: () => replay('redo'),
         canUndo: history.canUndo,

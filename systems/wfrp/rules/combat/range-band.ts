@@ -2,9 +2,12 @@ import { editionOf } from '../edition';
 import { ATTACK_SLOT } from '../slots';
 import { isFlier } from '../traits/creature';
 
-import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
-import { footprintDistance, gridOf } from '@/lib/utils/battle/grid/geometry';
-import { cellsOf } from '@/lib/utils/battle/grid/occupancy';
+import {
+    cellFeetOf,
+    cellsOf,
+    footprintDistance,
+    gridOf,
+} from '@/lib/utils/battle/kit';
 import type { ResolveAttackCtx } from '@/lib/utils/rules/systems/types';
 import type { BattleParticipant } from '@/types/battle';
 import type { GridKind } from '@/types/battle-grid';

@@ -26,7 +26,6 @@ import {
     actionResultSchema,
     preparedPreviewSchema,
 } from '@/lib/schemas/assistant';
-import { rejectProposal } from '@/lib/server/assistant/proposals';
 import { lockCampaignRow } from '@/lib/server/campaigns/lock';
 import { ContentError, parseInput } from '@/lib/server/content/errors';
 import { runContentWriteContext } from '@/lib/server/content/write-context';
@@ -96,12 +95,9 @@ async function rejectIntentTransaction(
 
         if (!row) throw new ContentError(API_ERRORS.AI_PROPOSAL_NOT_FOUND, 404);
 
-        await authorizeAssistant(
-            caller,
-            deps.catalog.getAction(row.actionId).need,
-            'prepare',
-            tx
-        );
+        const action = deps.catalog.getAction(row.actionId);
+
+        await authorizeAssistant(caller, action.need, 'prepare', tx);
         await lockCampaignRow(tx, caller.actor.campaignId);
         await tx.$queryRaw`SELECT id FROM assistant_intents WHERE id = ${id} FOR UPDATE`;
 
@@ -112,16 +108,13 @@ async function rejectIntentTransaction(
         if (!fresh || !['pending', 'stale', 'expired'].includes(fresh.status))
             throw conflict();
 
-        const legacyProposalId = fresh.legacyProposalId;
-
-        if (legacyProposalId) {
+        if ('onClosed' in action)
             await runContentWriteContext(
                 caller.actor.campaignId,
                 tx,
-                () => rejectProposal(caller.actor.campaignId, legacyProposalId),
+                async () => action.onClosed?.(tx, fresh, 'rejected'),
                 callbacks
             );
-        }
 
         return intentSummary(
             await tx.assistantIntent.update({

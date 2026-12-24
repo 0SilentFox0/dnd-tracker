@@ -4,6 +4,7 @@ export * from './conditions';
 export * from './conversion-issue';
 export * from './damage-kind';
 export * from './effects';
+export type { Maneuver } from './effects-action';
 export type { ForcedActionKind, RestrictedActionKind } from './kinds';
 export * from './nested-effects';
 export * from './params';

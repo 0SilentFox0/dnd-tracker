@@ -34,6 +34,54 @@ describe('editResources', () => {
     });
 });
 
+describe('editResources: hpChange', () => {
+    it('counts from the stored row, not from what the sheet showed', () => {
+        expect(
+            editResources(
+                { hp: 20 },
+                { hpChange: { kind: 'damage', amount: 5 } },
+                30
+            )
+        ).toEqual({ hp: 15 });
+        expect(
+            editResources(
+                {},
+                { hpChange: { kind: 'damage', amount: 5 } },
+                30
+            )
+        ).toEqual({ hp: 25 });
+    });
+
+    it('damage eats the stored temporary HP first, healing stops at the maximum', () => {
+        expect(
+            editResources(
+                { hp: 20, tempHp: 4 },
+                { hpChange: { kind: 'damage', amount: 6 } },
+                30
+            )
+        ).toEqual({ hp: 18 });
+        expect(
+            editResources(
+                { hp: 20, tempHp: 4 },
+                { hpChange: { kind: 'heal', amount: 50 } },
+                30
+            )
+        ).toEqual({ tempHp: 4 });
+    });
+
+    it('temporary HP is ignored in a system without it', () => {
+        expect(
+            editResources(
+                { hp: 6 },
+                { hpChange: { kind: 'temp', amount: 6 } },
+                10,
+                {},
+                { tempHp: false }
+            )
+        ).toEqual({ hp: 6 });
+    });
+});
+
 describe('editResources: slotsSpent', () => {
     const slotMax = { '1': 4, '2': 2, pact: 2 };
 

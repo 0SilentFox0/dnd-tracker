@@ -2,9 +2,9 @@ import { heroClassEntries } from '../../rules/hero/entries';
 import { loadClassesById } from './load-classes';
 
 import 'server-only';
+import { loadFeatsById } from '@/lib/server/systems/kit';
 import type { SystemHeroServer } from '@/lib/server/systems/types';
-import { readChoiceList } from '@/lib/utils/abilities/read';
-import { loadFeatsById } from '@/lib/utils/battle/participant/load-feats';
+import { readChoiceList } from '@/lib/utils/battle/kit';
 import {
     choicesStateOf,
     selectionNeedsFeats,

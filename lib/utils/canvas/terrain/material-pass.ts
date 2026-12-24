@@ -1,4 +1,4 @@
-import { bindUnit, type Program } from '@/lib/utils/canvas/terrain/gl';
+import { bindUnit, type Program } from '@/lib/utils/canvas/gl';
 import type { TerrainFrame } from '@/lib/utils/canvas/terrain/renderer-types';
 import { createTextureMap } from '@/lib/utils/canvas/terrain/texture-map';
 import { buildLayerUniforms, type LayerUniform, type LayerUniforms } from '@/lib/utils/canvas/terrain/uniforms';

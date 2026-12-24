@@ -1,7 +1,7 @@
 'use client';
 
+import type { CharacterFormBindings } from '@/lib/utils/battle/kit';
 import { resolveClassEntries } from '@/lib/utils/characters/class-entries';
-import type { CharacterFormBindings } from '@/lib/utils/characters/form/bindings';
 import {
     classesLabel,
     classTotalLevel,

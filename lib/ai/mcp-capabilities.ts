@@ -7,6 +7,7 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
 import { getTranslator } from '@/lib/i18n/translator';
 import { authorizeAssistant } from '@/lib/server/assistant/authorize';
+import type { AssistantCaller } from '@/lib/server/assistant/types';
 import { listPages } from '@/lib/server/scenario/page-store';
 import { listWorldMaps } from '@/lib/server/world/map-store';
 import { publicToolData } from '@/lib/utils/common/public-tool-data';
@@ -53,21 +54,11 @@ function registerResource(
     );
 }
 
-export function registerMcpCapabilities(
+function registerResources(
     server: McpServer,
-    context: AiToolContext
+    context: AiToolContext,
+    caller: AssistantCaller
 ): void {
-    const caller = context.caller;
-
-    if (
-        !caller ||
-        caller.actor.campaignId !== context.campaignId ||
-        caller.actor.userId !== context.userId ||
-        caller.actor.via !== 'token' ||
-        caller.channel !== 'mcp'
-    )
-        return;
-
     if (hasScope(context.scopes, 'campaign:read')) {
         registerResource(
             server,
@@ -169,10 +160,15 @@ export function registerMcpCapabilities(
             }
         );
     }
+}
 
+function registerPrompts(
+    server: McpServer,
+    scopes: AiToolContext['scopes']
+): void {
     if (
-        hasScope(context.scopes, 'campaign:read') &&
-        hasScope(context.scopes, 'scenario:read')
+        hasScope(scopes, 'campaign:read') &&
+        hasScope(scopes, 'scenario:read')
     ) {
         server.registerPrompt(
             'prepare_session',
@@ -201,7 +197,7 @@ export function registerMcpCapabilities(
         );
     }
 
-    if (hasScope(context.scopes, 'world:read')) {
+    if (hasScope(scopes, 'world:read')) {
         server.registerPrompt(
             'summarize_world_travel',
             {
@@ -226,7 +222,7 @@ export function registerMcpCapabilities(
         );
     }
 
-    if (hasScope(context.scopes, 'scenario:read')) {
+    if (hasScope(scopes, 'scenario:read')) {
         server.registerPrompt(
             'prepare_scene',
             {
@@ -254,4 +250,23 @@ export function registerMcpCapabilities(
             })
         );
     }
+}
+
+export function registerMcpCapabilities(
+    server: McpServer,
+    context: AiToolContext
+): void {
+    const caller = context.caller;
+
+    if (
+        !caller ||
+        caller.actor.campaignId !== context.campaignId ||
+        caller.actor.userId !== context.userId ||
+        caller.actor.via !== 'token' ||
+        caller.channel !== 'mcp'
+    )
+        return;
+
+    registerResources(server, context, caller);
+    registerPrompts(server, context.scopes);
 }

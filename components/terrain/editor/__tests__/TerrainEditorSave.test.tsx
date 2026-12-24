@@ -25,6 +25,7 @@ import type { TerrainOwnerRef } from '@/types/terrain';
 enableRealIntl();
 
 const stubRenderer = vi.hoisted(() => ({
+    warm: () => Promise.resolve(),
     setScene: vi.fn(),
     setSettlementLabels: vi.fn(),
     uploadMasks: vi.fn(),

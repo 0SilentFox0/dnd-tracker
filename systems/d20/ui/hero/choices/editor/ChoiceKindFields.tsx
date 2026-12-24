@@ -14,7 +14,7 @@ import { SelectField } from '@/components/ui/select-field';
 import { ABILITY_KEYS, ABILITY_SCORE_CAP } from '@/lib/constants/abilities';
 import { CHOICE_LIMITS, FEAT_TYPES } from '@/lib/constants/choices';
 import { MAX_SPELL_LEVEL } from '@/lib/constants/spells';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/hooks/systems-kit';
 import { toggleItem } from '@/lib/utils/common/collections';
 import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 import type { Choice, ChoiceOwner } from '@/types/choices';

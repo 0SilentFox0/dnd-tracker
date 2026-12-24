@@ -3,13 +3,13 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { Check, Download, ExternalLink } from 'lucide-react';
+import { Download, ExternalLink } from 'lucide-react';
 
-import { BattleMapThumb } from '@/components/battle/list/BattleMapThumb';
+import { LibraryMapTile } from './LibraryMapTile';
+
 import { BattleMap } from '@/components/battle/map';
 import { SearchInput } from '@/components/common/fields/SearchInput';
 import { SearchEmptyState } from '@/components/common/states/SearchEmptyState';
-import { HudButton } from '@/components/hud';
 import { MapCatalogDialog } from '@/components/maps/MapCatalogDialog';
 import { Button } from '@/components/ui/button';
 import { useBattleMap } from '@/lib/hooks/battle-maps';
@@ -49,6 +49,26 @@ function SelectedPreview({
                 editing={PREVIEW_EDITING}
             />
         </div>
+    );
+}
+
+function EditorLink({
+    campaignId,
+    mapId,
+}: {
+    campaignId: string;
+    mapId: string;
+}) {
+    const t = useTranslations('battleSetup.library');
+
+    return (
+        <Link
+            href={`/campaigns/${campaignId}/dm/maps/${mapId}`}
+            className="inline-flex items-center gap-1 text-sm text-hud-ink underline"
+        >
+            {t('openInEditor')}
+            <ExternalLink aria-hidden="true" className="h-3.5 w-3.5" />
+        </Link>
     );
 }
 
@@ -150,75 +170,15 @@ export function LibraryMapGrid({
                         />
                     ) : (
                         <ul className="grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-3">
-                            {maps.map((m) => {
-                                const selected = m.id === library.selectedId;
-
-                                const tooLarge =
-                                    Math.max(m.cols, m.rows) > library.maxSide;
-
-                                const disabled = library.isLocked || tooLarge;
-
-                                return (
-                                    <li key={m.id}>
-                                        <HudButton
-                                            type="button"
-                                            aria-pressed={selected}
-                                            aria-disabled={
-                                                disabled || undefined
-                                            }
-                                            title={
-                                                tooLarge
-                                                    ? t('tooLarge', {
-                                                          max: library.maxSide,
-                                                      })
-                                                    : undefined
-                                            }
-                                            onClick={() => {
-                                                if (!disabled) pick(m.id);
-                                            }}
-                                            className={cn(
-                                                'ds-interactive relative block w-full rounded-lg p-1.5 text-left',
-                                                selected &&
-                                                    'ring-2 ring-hud-accent',
-                                                disabled && 'opacity-50'
-                                            )}
-                                        >
-                                            <BattleMapThumb
-                                                size="tile"
-                                                map={{
-                                                    background: m.thumb,
-                                                    cols: m.cols,
-                                                    rows: m.rows,
-                                                    gridType: 'square',
-                                                }}
-                                            />
-                                            {selected ? (
-                                                <span
-                                                    role="img"
-                                                    aria-label={t(
-                                                        'selectedMark'
-                                                    )}
-                                                    className="absolute top-3 right-3 rounded-full bg-hud-accent p-0.5 text-hud-accent-fg"
-                                                >
-                                                    <Check
-                                                        aria-hidden="true"
-                                                        className="h-4 w-4"
-                                                    />
-                                                </span>
-                                            ) : null}
-                                            <span className="mt-1.5 block truncate text-sm font-medium text-hud-ink">
-                                                {m.name}
-                                            </span>
-                                            <span className="block text-xs text-hud-muted tabular-nums">
-                                                {t('size', {
-                                                    cols: m.cols,
-                                                    rows: m.rows,
-                                                })}
-                                            </span>
-                                        </HudButton>
-                                    </li>
-                                );
-                            })}
+                            {maps.map((m) => (
+                                <li key={m.id}>
+                                    <LibraryMapTile
+                                        library={library}
+                                        map={m}
+                                        onPick={pick}
+                                    />
+                                </li>
+                            ))}
                         </ul>
                     )}
                 </div>
@@ -229,28 +189,10 @@ export function LibraryMapGrid({
                             campaignId={campaignId}
                             mapId={chosen.id}
                         />
-                        <Link
-                            href={`/campaigns/${campaignId}/dm/maps/${chosen.id}`}
-                            className="inline-flex items-center gap-1 text-sm text-hud-ink underline"
-                        >
-                            {t('openInEditor')}
-                            <ExternalLink
-                                aria-hidden="true"
-                                className="h-3.5 w-3.5"
-                            />
-                        </Link>
+                        <EditorLink campaignId={campaignId} mapId={chosen.id} />
                     </div>
                 ) : chosen ? (
-                    <Link
-                        href={`/campaigns/${campaignId}/dm/maps/${chosen.id}`}
-                        className="inline-flex items-center gap-1 text-sm text-hud-ink underline"
-                    >
-                        {t('openInEditor')}
-                        <ExternalLink
-                            aria-hidden="true"
-                            className="h-3.5 w-3.5"
-                        />
-                    </Link>
+                    <EditorLink campaignId={campaignId} mapId={chosen.id} />
                 ) : null}
             </div>
             {library.catalogOpen ? (

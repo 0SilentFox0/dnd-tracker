@@ -1,12 +1,11 @@
 import {
-    effectiveUnit,
     type Entry,
-    type PartyPower,
-    type RosterEntry,
     scaleEntries,
     targetEnemyPower,
     weakestPerTier,
-} from './fair';
+} from './enemy-scale';
+import type { RosterEntry } from './fair';
+import { effectiveUnit, type PartyPower } from './party-power';
 import type { UnitStats } from './stats';
 
 import {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { battleMapSchema, mapUpdateSchema } from '../battles';
+import { battleMapSchema } from '../battle-map-config';
+import { mapUpdateSchema } from '../battles';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 

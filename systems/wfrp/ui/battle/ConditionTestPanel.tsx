@@ -10,7 +10,7 @@ import { HudButton } from '@/components/hud';
 import type { ConditionTestPanelProps } from '@/components/systems/types';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
-import { useText } from '@/lib/i18n/use-text';
+import { useText } from '@/lib/hooks/systems-kit';
 import { cn } from '@/lib/utils';
 import { useConditionTestPanel } from '@/systems/wfrp/hooks/useConditionTestPanel';
 

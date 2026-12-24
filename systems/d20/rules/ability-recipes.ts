@@ -1,6 +1,5 @@
 import { CONDITION_5E_KEYS } from './conditions/keys';
 
-import { CONDITION_KEYS } from '@/lib/utils/abilities/schema/kinds';
 import {
     ability,
     both,
@@ -11,7 +10,7 @@ import {
     range,
     rounds,
 } from '@/lib/utils/abilities/templates/kit';
-import { type Recipe } from '@/lib/utils/battle/kit';
+import { CONDITION_KEYS, type Recipe } from '@/lib/utils/battle/kit';
 
 export const D20_ABILITY_RECIPES: readonly Recipe[] = [
     {

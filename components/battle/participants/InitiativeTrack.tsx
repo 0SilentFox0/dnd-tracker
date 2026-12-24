@@ -1,30 +1,66 @@
 'use client';
 
-import {
-    type CSSProperties,
-    memo,
-    useEffect,
-    useMemo,
-    useRef,
-    useState,
-} from 'react';
+import { type CSSProperties, memo, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { ChevronsRight } from 'lucide-react';
 
+import { RoundDivider } from './RoundDivider';
+
 import { Portrait } from '@/components/battle/hud';
 import { HudButton, HudIconButton } from '@/components/hud';
-import { ROMAN_NUMERALS } from '@/lib/constants/spells';
-import { useBattleSceneData, useInitiativeDrag } from '@/lib/hooks/battle';
+import {
+    useBattleSceneData,
+    useInitiativeDrag,
+    useScrollToCurrentChip,
+} from '@/lib/hooks/battle';
 import {
     useElementSize,
     useFlip,
     useReducedMotion,
 } from '@/lib/hooks/common';
 import { cn } from '@/lib/utils';
-import { currentRoundQueue, queueKeys } from '@/lib/utils/battle/view';
-import { clamp } from '@/lib/utils/common/clamp';
+import {
+    currentRoundQueue,
+    queueItemSize,
+    queueKeys,
+    type QueueLayout,
+    wrapItemSize,
+} from '@/lib/utils/battle/view';
 
-const roman = (n: number) => ROMAN_NUMERALS[n] ?? String(n);
+const NextRoundToggle = memo(function NextRoundToggle({
+    compact,
+    vertical,
+    shown,
+    onChange,
+}: Omit<QueueLayout, 'wrap'> & {
+    shown: boolean;
+    onChange: (shown: boolean) => void;
+}) {
+    const t = useTranslations('battle.initiative');
+
+    return (
+        <HudIconButton
+            type="button"
+            data-next-round-toggle=""
+            aria-pressed={shown}
+            aria-label={t(shown ? 'hideNextRound' : 'showNextRound')}
+            onClick={() => onChange(!shown)}
+            className={cn(
+                'flex shrink-0 items-center justify-center rounded-full text-[var(--hud-muted)] hover:text-[var(--ink)]',
+                shown && 'text-hud-accent-fg'
+            )}
+        >
+            <ChevronsRight
+                className={cn(
+                    compact ? 'size-3' : 'size-4',
+                    shown && 'rotate-180',
+                    vertical && 'rotate-90',
+                    vertical && shown && '-rotate-90'
+                )}
+            />
+        </HudIconButton>
+    );
+});
 
 export const InitiativeTrack = memo(function InitiativeTrack({
     onReorder,
@@ -44,7 +80,7 @@ export const InitiativeTrack = memo(function InitiativeTrack({
         select,
     } = useBattleSceneData();
 
-    const t = useTranslations('battle.initiative');
+    const layout: QueueLayout = { compact, vertical, wrap };
 
     const [showNext, setShowNext] = useState(false);
 
@@ -78,70 +114,17 @@ export const InitiativeTrack = memo(function InitiativeTrack({
         (e) => e.kind !== 'round' && e.current
     );
 
-    const wrapSize = useMemo(() => {
-        if (!wrap || trackSize.width <= 0) return 38;
-
-        let slots = 1;
-
-        let row = 0;
-
-        let hasCurrent = false;
-
-        const close = () => {
-            slots = Math.max(slots, row + (hasCurrent ? 1 : 0));
-            row = 0;
-            hasCurrent = false;
-        };
-
-        for (const e of queue) {
-            if (e.kind === 'round') close();
-            else {
-                row += 1;
-                hasCurrent ||= e.current;
-            }
-        }
-
-        close();
-
-        const fit = (trackSize.width - 16 - (slots - 1) * 4) / slots - 8;
-
-        return clamp(Math.floor(fit), 16, 38);
-    }, [wrap, trackSize.width, queue]);
-
-    const itemSize = (current: boolean) =>
-        compact
-            ? vertical
-                ? current
-                    ? 46
-                    : 40
-                : current
-                  ? 24
-                  : 19
-            : wrap
-              ? current
-                  ? wrapSize + 6
-                  : wrapSize
-              : current
-                ? 48
-                : 38;
+    const wrapSize = useMemo(
+        () => wrapItemSize(queue, wrap ? trackSize.width : 0),
+        [wrap, trackSize.width, queue]
+    );
 
     const currentKey = currentIndex < 0 ? null : keys[currentIndex];
 
-    const placed = useRef(false);
-
-    useEffect(() => {
-        if (!currentKey) return;
-
-        const first = !placed.current;
-
-        placed.current = true;
-
-        track.current?.querySelector('[data-current]')?.scrollIntoView?.({
-            inline: vertical ? 'nearest' : 'center',
-            block: vertical ? 'center' : 'nearest',
-            behavior: reduceMotion || first ? 'auto' : 'smooth',
-        });
-    }, [currentKey, reduceMotion, vertical, track]);
+    useScrollToCurrentChip(track, currentKey, {
+        vertical,
+        instant: reduceMotion,
+    });
 
     return (
         <div
@@ -164,45 +147,13 @@ export const InitiativeTrack = memo(function InitiativeTrack({
             )}
         >
             {queue.map((e, i) => {
-                if (e.kind === 'round' && wrap)
-                    return (
-                        <span
-                            key="round"
-                            data-flip="round"
-                            data-round-divider=""
-                            aria-hidden
-                            className="relative my-2 h-px basis-full bg-white/20"
-                        >
-                            <span className="hud-sc absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-sm bg-[color-mix(in_srgb,var(--palette-art-shadow)_72%,transparent)] px-1 text-xs text-[var(--hud-ink)]">
-                                {roman(e.round)}
-                            </span>
-                        </span>
-                    );
-
                 if (e.kind === 'round')
                     return (
-                        <span
+                        <RoundDivider
                             key="round"
-                            data-flip="round"
-                            data-round-divider=""
-                            className={cn(
-                                'relative shrink-0 bg-white/30',
-                                vertical
-                                    ? 'my-0.5 ml-3 h-px w-9'
-                                    : 'mx-0.5 mb-3 h-9 w-px'
-                            )}
-                        >
-                            <span
-                                className={cn(
-                                    'hud-sc absolute rounded-sm bg-[color-mix(in_srgb,var(--palette-art-shadow)_72%,transparent)] px-1 text-xs text-[var(--hud-ink)]',
-                                    vertical
-                                        ? 'top-1/2 left-0 -translate-x-full -translate-y-1/2'
-                                        : 'top-0 left-1/2 -translate-x-1/2 -translate-y-full'
-                                )}
-                            >
-                                {roman(e.round)}
-                            </span>
-                        </span>
+                            round={e.round}
+                            layout={layout}
+                        />
                     );
 
                 return (
@@ -230,7 +181,11 @@ export const InitiativeTrack = memo(function InitiativeTrack({
                                         'animate-[hud-turn_.6s_ease-out]'
                                 )}
                                 participant={e.participant}
-                                size={itemSize(e.current)}
+                                size={queueItemSize(
+                                    layout,
+                                    wrapSize,
+                                    e.current
+                                )}
                                 current={e.current}
                                 marks={{
                                     me:
@@ -257,26 +212,12 @@ export const InitiativeTrack = memo(function InitiativeTrack({
             })}
             {wrap && <span aria-hidden className="basis-full" />}
             {!onReorder && hasNext && (
-                <HudIconButton
-                    type="button"
-                    data-next-round-toggle=""
-                    aria-pressed={showNext}
-                    aria-label={t(showNext ? 'hideNextRound' : 'showNextRound')}
-                    onClick={() => setShowNext((v) => !v)}
-                    className={cn(
-                        'flex shrink-0 items-center justify-center rounded-full text-[var(--hud-muted)] hover:text-[var(--ink)]',
-                        showNext && 'text-hud-accent-fg'
-                    )}
-                >
-                    <ChevronsRight
-                        className={cn(
-                            compact ? 'size-3' : 'size-4',
-                            showNext && 'rotate-180',
-                            vertical && 'rotate-90',
-                            vertical && showNext && '-rotate-90'
-                        )}
-                    />
-                </HudIconButton>
+                <NextRoundToggle
+                    compact={compact}
+                    vertical={vertical}
+                    shown={showNext}
+                    onChange={setShowNext}
+                />
             )}
         </div>
     );

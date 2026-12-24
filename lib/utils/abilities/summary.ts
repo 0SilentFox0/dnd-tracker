@@ -1,10 +1,10 @@
 import { type OwnerKind, readAbilities } from './read';
 import { AbilitySchema } from './schema';
 import { type AbilityFlowSummary } from './segments';
-import { summarizeAbility } from './summarize-ability';
+import { summarizeAbility, summarizeDraft } from './summarize-ability';
 
 export type { AbilityFlowSummary };
-export { summarizeAbility };
+export { summarizeAbility, summarizeDraft };
 
 export function abilitySummary(
     kind: OwnerKind,

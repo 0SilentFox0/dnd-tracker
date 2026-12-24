@@ -17,6 +17,8 @@ import type { TerrainScene } from '@/types/terrain';
 export interface TerrainAssetCache {
     textures: Set<string>;
     stamps: Map<string, TexImageSource>;
+    /** Stamp images on their way. */
+    stampLoads: Map<string, Promise<void>>;
     loader: RetryingLoader<TexImageSource>;
 }
 
@@ -24,6 +26,7 @@ export function createTerrainAssetCache(): TerrainAssetCache {
     return {
         textures: new Set(),
         stamps: new Map(),
+        stampLoads: new Map(),
         loader: createRetryingLoader<TexImageSource>(loadImage),
     };
 }
@@ -35,6 +38,34 @@ export function settlementSpriteFiles(scene: TerrainScene): string[] {
     return Object.entries(STAMP_CATALOG[scene.style])
         .filter(([cat]) => cat.startsWith(SPRITE_CATEGORY_PREFIX))
         .flatMap(([, def]) => def.variants);
+}
+
+const filesOf = ({ style, stamps }: TerrainScene) => stamps.flatMap((s) => stampImage(style, s)?.file ?? []);
+
+function loadStamp(name: string, cache: TerrainAssetCache): Promise<void> {
+    const running = cache.stampLoads.get(name);
+
+    if (running) return running;
+
+    const load = loadImage(name)
+        .then((img) => {
+            cache.stamps.set(name, img);
+            recordTone(name, img);
+        })
+        // skipped stamps simply do not render
+        .catch(() => undefined)
+        .finally(() => cache.stampLoads.delete(name));
+
+    cache.stampLoads.set(name, load);
+
+    return load;
+}
+
+/** Loads the images of placed stamps; null when all of them are there. */
+export function loadPlacedStamps(scene: TerrainScene, cache: TerrainAssetCache): Promise<unknown> | null {
+    const missing = [...new Set(filesOf(scene))].filter((name) => !cache.stamps.has(name));
+
+    return missing.length > 0 ? Promise.all(missing.map((name) => loadStamp(name, cache))) : null;
 }
 
 /** Uploads missing textures and stamps for `scene` into `renderer`; returns false when cancelled midway. */
@@ -65,14 +96,15 @@ export async function loadTerrainAssets(
 
     const loaded = new Map<string, TexImageSource>();
 
-    await Promise.all(
-        fresh.map(async (key) => {
+    await Promise.all([
+        renderer.warm(scene),
+        ...fresh.map(async (key) => {
             // a missing texture keeps the flat fallback and is retried with backoff
             const image = await cache.loader.get(sources.get(key) ?? key);
 
             if (image) loaded.set(key, image);
-        })
-    );
+        }),
+    ]);
 
     if (cancelled()) return false;
 
@@ -80,26 +112,13 @@ export async function loadTerrainAssets(
 
     for (const key of loaded.keys()) cache.textures.add(key);
 
-    const names = new Set(scene.stamps.flatMap((s) => stampImage(scene.style, s)?.file ?? []));
+    const names = new Set(filesOf(scene));
 
     if (scene.mode === 'world' && stampLookOf(scene) === 'painted') {
         [...PAINTED_CATEGORIES, ...WM_NATURE_CATEGORIES, ...CARPET_CATEGORIES].forEach((cat) => stampVariants(scene.style, cat).forEach((file) => names.add(file)));
     }
 
-    await Promise.all(
-        [...names]
-            .filter((name) => !cache.stamps.has(name))
-            .map(async (name) => {
-                try {
-                    const img = await loadImage(name);
-
-                    cache.stamps.set(name, img);
-                    recordTone(name, img);
-                } catch {
-                    // skipped stamps simply do not render
-                }
-            })
-    );
+    await Promise.all([...names].filter((name) => !cache.stamps.has(name)).map((name) => loadStamp(name, cache)));
 
     if (cancelled()) return false;
 

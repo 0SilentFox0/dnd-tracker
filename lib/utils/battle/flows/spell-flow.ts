@@ -9,6 +9,7 @@ import type {
     SpellPick,
 } from './spell-flow-types';
 import { withInputCount } from './spell-pick';
+import { aimTemplate, toggleTarget } from './spell-targets';
 
 export * from './spell-costs';
 export {
@@ -20,6 +21,11 @@ export {
 export * from './spell-flow-types';
 export { spellPayload } from './spell-payload';
 export * from './spell-pick';
+export {
+    withAllTargets,
+    withChainTargets,
+    withLiveAimTargets,
+} from './spell-targets';
 
 export const initialSpellFlow: SpellFlowState = {
     step: 'closed',
@@ -131,31 +137,7 @@ export function spellFlow(
                 levelPinned: true,
             };
         case 'PICK':
-            return {
-                ...s,
-                step: 'spell',
-                pick: a.pick,
-                slotKey: a.slotKey,
-                grantKey: a.grantKey,
-                castLevel: a.castLevel,
-                optionIndex: undefined,
-                pickedId: undefined,
-                pickedIds: undefined,
-                inputCount: a.pick.inputDice ? 1 : undefined,
-                targetIds: [],
-                aim: undefined,
-                cell: undefined,
-                passengerId: undefined,
-                saves: {},
-                attacks: {},
-                damage: a.pick.diceSlots.map(() => undefined),
-                castRoll: undefined,
-                castSecond: undefined,
-                castServer: undefined,
-                castSystem: undefined,
-                useIngredient: undefined,
-                error: undefined,
-            };
+            return pickSpell(s, a);
         case 'SET_SLOT':
             return reconcileSpellPick(s, a.pick, {
                 slotKey: a.slotKey,
@@ -215,67 +197,12 @@ export function spellFlow(
                 selfCentered(s.pick)
                 ? afterTargets(s)
                 : { ...s, step: 'targets' };
-        case 'TOGGLE_TARGET': {
-            if (s.pick?.targetMode === 'single')
-                return {
-                    ...s,
-                    targetIds: [a.id],
-                    cell: undefined,
-                    saves: {},
-                    pickedIds: undefined,
-                };
-
-            if (s.targetIds.includes(a.id)) {
-                const { [a.id]: _gone, ...saves } = s.saves;
-
-                return {
-                    ...s,
-                    targetIds: s.targetIds.filter((id) => id !== a.id),
-                    saves,
-                    pickedIds: keepIds(
-                        s.pickedIds,
-                        s.targetIds.filter((id) => id !== a.id)
-                    ),
-                };
-            }
-
-            if (
-                s.pick?.maxTargets !== undefined &&
-                s.targetIds.length >= s.pick.maxTargets
-            )
-                return s;
-
-            return { ...s, targetIds: [...s.targetIds, a.id] };
-        }
-        case 'PICK_TARGET': {
-            if (s.step !== 'targets') return s;
-
-            const next = spellFlow(s, { type: 'TOGGLE_TARGET', id: a.id });
-
-            return next.pick?.targetMode === 'single' &&
-                !next.pick.chain &&
-                !next.pick.destination
-                ? spellFlow(next, { type: 'CONFIRM_TARGETS' })
-                : next;
-        }
-        case 'SET_AIM': {
-            if (s.step !== 'targets' || s.pick?.targetMode !== 'template')
-                return s;
-
-            const saves = Object.fromEntries(
-                Object.entries(s.saves).filter(([id]) =>
-                    a.targetIds.includes(id)
-                )
-            );
-
-            return {
-                ...s,
-                aim: a.aim,
-                targetIds: a.targetIds,
-                saves,
-                pickedIds: keepIds(s.pickedIds, a.targetIds),
-            };
-        }
+        case 'TOGGLE_TARGET':
+            return toggleTarget(s, a.id);
+        case 'PICK_TARGET':
+            return pickTarget(s, a.id);
+        case 'SET_AIM':
+            return aimTemplate(s, a);
         case 'SET_CELL':
             return s.step === 'targets' && s.pick?.destination
                 ? { ...s, cell: a.cell }
@@ -283,14 +210,7 @@ export function spellFlow(
         case 'SET_PASSENGER':
             return s.pick?.passenger ? { ...s, passengerId: a.id } : s;
         case 'CONFIRM_TARGETS':
-            if (s.step !== 'targets') return s;
-
-            if (s.pick?.targetMode === 'template')
-                return s.aim ? afterTargets(s) : s;
-
-            if (s.pick?.destination && !s.cell) return s;
-
-            return s.targetIds.length === 0 ? s : afterTargets(s);
+            return confirmTargets(s);
         case 'SET_SAVE': {
             const { [a.id]: _cleared, ...rest } = s.saves;
 
@@ -314,7 +234,6 @@ export function spellFlow(
             };
         case 'SET_CAST_INGREDIENT':
             return { ...s, useIngredient: a.value };
-
         case 'SET_CAST_SYSTEM':
             return {
                 ...s,
@@ -352,52 +271,54 @@ export function spellFlow(
     }
 }
 
-const keepIds = (
-    picked: Record<string, string> | undefined,
-    ids: string[]
-) =>
-    picked &&
-    Object.fromEntries(Object.entries(picked).filter(([id]) => ids.includes(id)));
-
-function withTargets(s: SpellFlowState, ids: string[]): SpellFlowState {
-    if (
-        ids.length === s.targetIds.length &&
-        ids.every((id, i) => id === s.targetIds[i])
-    )
-        return s;
-
-    return {
-        ...s,
-        targetIds: ids,
-        saves: Object.fromEntries(
-            Object.entries(s.saves).filter(([id]) => ids.includes(id))
-        ),
-        pickedIds: keepIds(s.pickedIds, ids),
-    };
-}
-
-export function withLiveAimTargets(
+const pickSpell = (
     s: SpellFlowState,
-    liveIds: string[]
-): SpellFlowState {
-    return s.pick?.targetMode === 'template' && (s.aim || selfCentered(s.pick))
-        ? withTargets(s, liveIds)
-        : s;
+    a: Extract<SpellFlowAction, { type: 'PICK' }>
+): SpellFlowState => ({
+    ...s,
+    step: 'spell',
+    pick: a.pick,
+    slotKey: a.slotKey,
+    grantKey: a.grantKey,
+    castLevel: a.castLevel,
+    optionIndex: undefined,
+    pickedId: undefined,
+    pickedIds: undefined,
+    inputCount: a.pick.inputDice ? 1 : undefined,
+    targetIds: [],
+    aim: undefined,
+    cell: undefined,
+    passengerId: undefined,
+    saves: {},
+    attacks: {},
+    damage: a.pick.diceSlots.map(() => undefined),
+    castRoll: undefined,
+    castSecond: undefined,
+    castServer: undefined,
+    castSystem: undefined,
+    useIngredient: undefined,
+    error: undefined,
+});
+
+/** A single target without a chain or a destination needs no confirmation. */
+function pickTarget(s: SpellFlowState, id: string): SpellFlowState {
+    if (s.step !== 'targets') return s;
+
+    const next = toggleTarget(s, id);
+
+    return next.pick?.targetMode === 'single' &&
+        !next.pick.chain &&
+        !next.pick.destination
+        ? confirmTargets(next)
+        : next;
 }
 
-export function withAllTargets(
-    s: SpellFlowState,
-    sideIds: string[]
-): SpellFlowState {
-    return s.pick?.targetMode === 'all' ? withTargets(s, sideIds) : s;
-}
+function confirmTargets(s: SpellFlowState): SpellFlowState {
+    if (s.step !== 'targets') return s;
 
-export function withChainTargets(
-    s: SpellFlowState,
-    chainIds: string[]
-): SpellFlowState {
-    return s.pick?.chain && s.targetIds.length > 0
-        ? withTargets(s, chainIds)
-        : s;
-}
+    if (s.pick?.targetMode === 'template') return s.aim ? afterTargets(s) : s;
 
+    if (s.pick?.destination && !s.cell) return s;
+
+    return s.targetIds.length === 0 ? s : afterTargets(s);
+}

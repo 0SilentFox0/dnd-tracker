@@ -143,4 +143,79 @@ describe('useCharacterForm', () => {
         );
         expect(onSubmit).not.toHaveBeenCalled();
     });
+
+    it('a player without a controller is not sent, a failed request is told', async () => {
+        const onSubmit = vi.fn(async () => {
+            throw new Error('Сервер мовчить');
+        });
+
+        const { result } = renderHook(() =>
+            useCharacterForm({ type: 'player', onSubmit })
+        );
+
+        const event = { preventDefault: vi.fn() } as unknown as React.FormEvent;
+
+        act(() => result.current.basicInfo.set('race', 'Ельф'));
+        act(() => result.current.basicInfo.set('class', 'Воїн'));
+        act(() => result.current.basicInfo.set('controlledBy', ''));
+        await act(() => result.current.actions.handleSubmit(event));
+        expect(result.current.status.error).toBe(
+            'characters.form.validation.controllerRequired'
+        );
+        expect(onSubmit).not.toHaveBeenCalled();
+
+        act(() => result.current.basicInfo.set('controlledBy', 'u1'));
+        await act(() => result.current.actions.handleSubmit(event));
+        expect(result.current.status).toEqual({
+            isLoading: false,
+            error: 'Сервер мовчить',
+        });
+    });
+
+    it('skill edits touch one skill and keep their identity between renders', () => {
+        const { result } = renderHook(() =>
+            useCharacterForm({ onSubmit: vi.fn() })
+        );
+
+        const { toggleSkill, toggleSavingThrow, setSkillLevel } =
+            result.current.actions;
+
+        act(() => toggleSavingThrow('wisdom'));
+        act(() => setSkillLevel('arcana', 2));
+        act(() => toggleSkill('stealth'));
+
+        expect(result.current.formData.skills).toMatchObject({
+            savingThrows: { wisdom: true },
+            skills: { arcana: 2, stealth: 1 },
+        });
+
+        act(() => toggleSkill('arcana'));
+
+        expect(result.current.formData.skills.skills.arcana).toBe(0);
+        expect(result.current.actions.toggleSkill).toBe(toggleSkill);
+    });
+
+    it('the characteristics are seeded only when the character has none', () => {
+        const seedCharacteristics = vi.fn(() => ({ ws: 30 }));
+
+        const { result } = renderHook(() =>
+            useCharacterForm({ seedCharacteristics, onSubmit: vi.fn() })
+        );
+
+        expect(result.current.characteristics.data).toEqual({ ws: 30 });
+
+        const saved = renderHook(() =>
+            useCharacterForm({
+                initialData: {
+                    ...result.current.formData,
+                    characteristics: { ws: 41 },
+                },
+                seedCharacteristics,
+                onSubmit: vi.fn(),
+            })
+        );
+
+        expect(saved.result.current.characteristics.data).toEqual({ ws: 41 });
+        expect(seedCharacteristics).toHaveBeenCalledTimes(1);
+    });
 });

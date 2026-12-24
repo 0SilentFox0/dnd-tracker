@@ -33,8 +33,7 @@ import { D20_STAT_COLUMNS } from './rules/stats';
 import { D20_TURN } from './rules/turn';
 import { d20OnZeroHp } from './rules/zero-hp';
 
-import { textRef } from '@/lib/i18n/text-ref';
-import { sheetScores } from '@/lib/utils/battle/kit';
+import { sheetScores, textRef } from '@/lib/utils/battle/kit';
 import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
 import { D20_SKILLS } from '@/systems/d20/constants/skills';
 import { D20_DAMAGE_MODEL } from '@/systems/d20/rules/damage-model';

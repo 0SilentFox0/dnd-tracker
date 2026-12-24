@@ -2,8 +2,11 @@
 
 import { useMemo } from 'react';
 
-import { useCampaignRules } from '@/lib/hooks/campaigns';
-import { useCharacterSheet, useStash } from '@/lib/hooks/characters';
+import {
+    useCampaignRules,
+    useCharacterSheet,
+    useStash,
+} from '@/lib/hooks/systems-kit';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import { editionOf } from '@/systems/wfrp/rules/edition';
 import {

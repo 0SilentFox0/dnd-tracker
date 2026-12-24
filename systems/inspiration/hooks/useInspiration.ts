@@ -2,8 +2,8 @@
 
 import { useTranslations } from 'next-intl';
 
-import { characterKeys } from '@/lib/hooks/characters';
 import { useCrudMutation } from '@/lib/hooks/common';
+import { characterKeys } from '@/lib/hooks/systems-kit';
 import { postInspiration } from '@/systems/inspiration/api/inspiration';
 
 export function useInspiration(campaignId: string, characterId: string) {

@@ -20,6 +20,7 @@ import { ContentError, parseInput } from '@/lib/server/content/errors';
 import { withCampaignRuntimeWrite } from '@/lib/server/content/write';
 import { markContentDirty } from '@/lib/server/content/write-context';
 import type { Actor } from '@/lib/utils/api/actor';
+import type { SummaryInputPage } from '@/lib/utils/scenario/summary/input';
 import type { ScenarioContent } from '@/types/scenario';
 
 type Checked = { content: ScenarioContent; stored: ScenarioContent };
@@ -85,15 +86,12 @@ async function writeScenarioContent(
     if (!changed.count)
         throw new ContentError(API_ERRORS.SCENARIO_CONFLICT, 409);
 
-    await markIfCompendiumBound(actor.campaignId, [id]);
-    await notifyRevealForContentChange(actor.campaignId, id, stored, content);
-    await refreshPageFacts(id, actor.campaignId, expectedVersion + 1, content);
-    await refreshSummaryFreshness(id, expectedVersion + 1, {
-        title: page.title,
-        kind: page.kind,
-        arc: page.arc,
-        content,
-    });
+    await settleContentWrite(
+        actor.campaignId,
+        { ...page, version: expectedVersion + 1 },
+        stored,
+        content
+    );
 
     return toPage({
         ...page,
@@ -101,6 +99,21 @@ async function writeScenarioContent(
         version: expectedVersion + 1,
         updatedAt: new Date(),
     });
+}
+
+/** What every write of page content owes the rest of the campaign; call it in the transaction of the write. */
+export async function settleContentWrite(
+    campaignId: string,
+    page: Omit<SummaryInputPage, 'content'> & { id: string; version: number },
+    before: ScenarioContent,
+    content: ScenarioContent
+) {
+    const { id, version, title, kind, arc } = page;
+
+    await markIfCompendiumBound(campaignId, [id]);
+    await notifyRevealForContentChange(campaignId, id, before, content);
+    await refreshPageFacts(id, campaignId, version, content);
+    await refreshSummaryFreshness(id, version, { title, kind, arc, content });
 }
 
 export async function markIfCompendiumBound(

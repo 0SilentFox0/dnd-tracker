@@ -29,11 +29,11 @@ import {
 } from '@/lib/utils/abilities/schema/common';
 import { ConditionSchema } from '@/lib/utils/abilities/schema/conditions';
 import {
-    AbilityKeySchema,
     AnyConditionSchema,
     EffectSchema,
     NonRandomEffectSchema,
 } from '@/lib/utils/abilities/schema/effects';
+import { AbilityKeySchema } from '@/lib/utils/abilities/schema/effects-flag';
 import { LinkedToConditionSchema } from '@/lib/utils/abilities/schema/effects-state';
 import { SYSTEM_EFFECT_SCHEMAS } from '@/lib/utils/abilities/schema/system-effects';
 import { TriggerSchema } from '@/lib/utils/abilities/schema/triggers';
@@ -71,11 +71,14 @@ export const pascal = (s: string) =>
 type Entry = readonly [ZodType, string];
 
 // the discriminator value lives in _zod.propValues; refined members (summon) have no .shape
-export const effectKind = (s: ZodType) =>
-    [
-        ...(s._zod as unknown as { propValues: { kind: Set<string> } })
-            .propValues.kind,
-    ][0];
+export const effectKind = (s: ZodType) => {
+    const [kind] = s._zod.propValues?.kind ?? [];
+
+    if (typeof kind !== 'string')
+        throw new Error('Effect schema has no kind literal');
+
+    return kind;
+};
 
 const CORE_SHARED_SCHEMAS: ReadonlyArray<Entry> = [
     [AbilitySchema, 'Ability'],

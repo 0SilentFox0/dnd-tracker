@@ -3,7 +3,7 @@
 import { SlotGrid } from './SlotGrid';
 
 import type { HeroPanelProps } from '@/components/systems/types';
-import { useBattleRules } from '@/lib/hooks/battle';
+import { useBattleRules } from '@/lib/hooks/systems-kit';
 
 export function SpellSlotsPanel({ hero }: HeroPanelProps) {
     const { spells } = useBattleRules();

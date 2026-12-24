@@ -4,10 +4,6 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import { getTranslator } from '@/lib/i18n/translator';
 import { proposeScenarioEditSchema } from '@/lib/schemas/ai';
 import { readAcquaintancesEnabled } from '@/lib/server/acquaintances/store';
-import {
-    applyProposal,
-    createProposal,
-} from '@/lib/server/assistant/proposals';
 import { ContentError } from '@/lib/server/content/errors';
 import { withCampaignRuntimeWrite } from '@/lib/server/content/write';
 import {
@@ -15,12 +11,12 @@ import {
     scenarioResult,
     scenarioState,
 } from '@/lib/server/scenario/action-service';
+import { applyScenarioOps } from '@/lib/server/scenario/apply-ops';
 import { readContentStrict } from '@/lib/server/scenario/page-store';
 import { externalLinks } from '@/lib/utils/ai/external-links';
 import { jsonContent } from '@/lib/utils/common/json';
 import { resolveAiOps } from '@/lib/utils/scenario/ai-ops';
 
-/** Both proposal aliases and generic actions use T6's sole proposal writer. */
 export const SCENARIO_EDIT_ACTION: AssistantWriteAction = {
     id: 'scenario.propose-edit',
     title: 'Edit scenario',
@@ -114,28 +110,17 @@ export const SCENARIO_EDIT_ACTION: AssistantWriteAction = {
                 resolved.error.params
             );
 
-        const proposal = await createProposal(
-            {
-                campaignId: ctx.caller.actor.campaignId,
-                threadId: ctx.caller.threadId,
-            },
-            input.pageId,
-            input.summary,
-            resolved.ops
-        );
+        const written = await applyScenarioOps(ctx.db, {
+            campaignId: ctx.caller.actor.campaignId,
+            userId: ctx.caller.actor.userId,
+            pageId: input.pageId,
+            ops: resolved.ops,
+        });
 
-        const result = await applyProposal(
-            ctx.caller.actor.campaignId,
-            ctx.caller.actor.userId,
-            proposal.id,
-            ctx.intentId,
-            ctx.caller.locale
-        );
-
-        if (!result.ok) throw new ContentError(result.error, result.status);
+        if (!written.ok) throw new ContentError(written.error, written.status);
 
         return scenarioResult(
-            'page' in result ? { page: result.page } : { deck: result.deck },
+            { page: written.page },
             undefined,
             ctx.caller.locale
         );

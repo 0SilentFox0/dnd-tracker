@@ -4,7 +4,7 @@ import {
     FLAT_KEYS,
     isScaleRef,
 } from '@/lib/utils/abilities/class-columns';
-import type { Ability, Effect } from '@/lib/utils/abilities/schema';
+import type { Ability, Effect } from '@/lib/utils/battle/kit';
 import { columnValueAt } from '@/lib/utils/characters/choices';
 import { classPoolKey } from '@/lib/utils/items/pools';
 import type { ClassColumn } from '@/types/classes';

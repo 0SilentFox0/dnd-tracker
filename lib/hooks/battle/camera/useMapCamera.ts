@@ -2,18 +2,18 @@
 
 import { type RefObject, useCallback, useRef, useState } from 'react';
 
-import { IDENTITY, useCameraFlight } from '@/lib/hooks/battle/camera/useCameraFlight';
+import { useCameraFlight } from '@/lib/hooks/battle/camera/useCameraFlight';
 import { useCameraFollow } from '@/lib/hooks/battle/camera/useCameraFollow';
-import { usePanPinch } from '@/lib/hooks/common';
+import { useCameraGestures } from '@/lib/hooks/battle/camera/useCameraGestures';
 import {
     centerOn,
     fitAllCamera,
     focusZoomOf,
     type Frame,
     minimapPointToContent,
-    panBy,
     zoomAround,
 } from '@/lib/utils/battle/camera';
+import { IDENTITY } from '@/lib/utils/common/camera';
 
 export interface CameraTarget {
     point: { x: number; y: number };
@@ -40,8 +40,6 @@ export interface MapCameraOptions {
         startOverview?: boolean;
     };
 }
-
-const WHEEL_STEP = 1.1;
 
 export function useMapCamera({
     enabled,
@@ -74,90 +72,15 @@ export function useMapCamera({
         );
     }, [follow.currentId]);
 
-    const onPan = useCallback(
-        (dx: number, dy: number) => {
-            const activeFrame = frameRef.current;
-
-            if (!activeFrame) return;
-
-            cancelAnimation();
-            updateCamera(panBy(cameraRef.current, dx, dy, activeFrame));
-            markMoved();
-        },
-        [cameraRef, cancelAnimation, frameRef, markMoved, updateCamera]
-    );
-
-    const onPinch = useCallback(
-        (step: {
-            factor: number;
-            mx: number;
-            my: number;
-            dmx: number;
-            dmy: number;
-        }) => {
-            const activeFrame = frameRef.current;
-
-            if (!activeFrame) return;
-
-            cancelAnimation();
-
-            const zoomed = zoomAround(
-                cameraRef.current,
-                step.factor,
-                { x: step.mx, y: step.my },
-                activeFrame
-            );
-
-            updateCamera(panBy(zoomed, step.dmx, step.dmy, activeFrame));
-            markMoved();
-        },
-        [cameraRef, cancelAnimation, frameRef, markMoved, updateCamera]
-    );
-
-    const onWheel = useCallback(
-        (e: WheelEvent, rect: DOMRect) => {
-            const activeFrame = frameRef.current;
-
-            if (!enabled || !activeFrame) return;
-
-            if (
-                wheelScrolls &&
-                cameraRef.current.zoom === 1 &&
-                !e.ctrlKey &&
-                !e.metaKey
-            )
-                return;
-
-            e.preventDefault();
-            cancelAnimation();
-            updateCamera(
-                zoomAround(
-                    cameraRef.current,
-                    e.deltaY < 0 ? WHEEL_STEP : 1 / WHEEL_STEP,
-                    { x: e.clientX - rect.left, y: e.clientY - rect.top },
-                    activeFrame
-                )
-            );
-            markMoved();
-        },
-        [
-            cameraRef,
-            cancelAnimation,
-            enabled,
-            frameRef,
-            markMoved,
-            updateCamera,
-            wheelScrolls,
-        ]
-    );
-
-    const gestures = usePanPinch({
-        enabled: enabled && gesturesOn,
+    const gestures = useCameraGestures({
+        enabled,
+        gesturesOn,
         panLocked,
+        wheelScrolls,
         containerRef,
-        onPan: (dx, dy) => onPan(dx, dy),
-        onPinch: (step) => onPinch(step),
-        onWheel,
+        frameRef,
+        flight,
+        markMoved,
     });
 
     useCameraFollow({

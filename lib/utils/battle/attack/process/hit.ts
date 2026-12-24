@@ -1,6 +1,11 @@
+import {
+    abilityDamageRows,
+    type AbilityHit,
+    withAbilityDamage,
+} from './ability-hit';
 import { computeHitDamage, type ComputeHitDamageResult } from './compute';
 import { applyDamageToTarget } from './damage';
-import { fireWaveVictims } from './fire-wave';
+import { applyFireWave } from './fire-wave';
 import { splitGuardedDamage } from './guard';
 import { applyVampirism } from './hit-effects';
 import { applyHitRiders } from './hit-rider';
@@ -8,7 +13,6 @@ import { castHitSpell } from './hit-spell';
 import { applyThorns } from './thorns';
 
 import { textRef } from '@/lib/i18n/text-ref';
-import { findFlags } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { isActive } from '@/lib/utils/abilities/engine/core/participants';
 import type {
     StaticEffect,
@@ -25,13 +29,11 @@ import {
     settleDowned,
 } from '@/lib/utils/battle/common/action-flow';
 import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
-import { dealResistedHits } from '@/lib/utils/battle/damage/resisted-ability-damage';
 import { markPerTurnSpent } from '@/lib/utils/battle/resistance';
 import type { AttackRollResult } from '@/lib/utils/battle/types/attack';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BattleAttack } from '@/types/battle';
-import type { DamageRow } from '@/types/battle-actions';
 import type { LogLine } from '@/types/text';
 
 export interface ResolveHitParams {
@@ -83,15 +85,41 @@ export function resolveHit(p: ResolveHitParams): {
     put(flow, hitDamage.updatedAttacker);
     put(flow, hitDamage.updatedTarget);
 
-    if (hitDamage.afterHit && !hitDamage.redirectTo) {
-        const applied = hitDamage.afterHit(
-            getP(flow, targetId),
-            p.currentRound
-        );
+    const { tempHpBefore } = landDamage(p, hitDamage);
 
-        put(flow, applied.participant);
-        flow.messages.push(applied.message);
-    }
+    applyThorns(flow, { attackerId, targetId, attack, tempHpBefore });
+
+    const abilityHit = runHitTriggers(p, hitDamage);
+
+    applyFireWave(flow, attackerId, targetId, hitDamage.totalFinalDamage);
+    castHitSpells(p);
+
+    const vampirism = applyVampirism(
+        flow.ps,
+        attackerId,
+        hitDamage.totalFinalDamage,
+        attack.type,
+        flow.ctx.rules
+    );
+
+    if (vampirism.updatedAttacker) put(flow, vampirism.updatedAttacker);
+
+    return {
+        hitDamage: abilityHit
+            ? withAbilityDamage(hitDamage, abilityHit)
+            : hitDamage,
+        vampirismHeal: vampirism.vampirismHeal,
+    };
+}
+
+/** Damage and follow-ups of the hit itself: on the target, on the guardian who takes a share of it, or on the redirect. */
+function landDamage(
+    p: ResolveHitParams,
+    hitDamage: ComputeHitDamageResult
+): { tempHpBefore: number } {
+    const { flow, attackerId, targetId } = p;
+
+    if (!hitDamage.redirectTo) applyAfterHit(p, hitDamage, targetId);
 
     const guarded = hitDamage.redirectTo
         ? {
@@ -101,84 +129,85 @@ export function resolveHit(p: ResolveHitParams): {
           }
         : splitGuardedDamage(flow.ps, targetId, hitDamage.totalFinalDamage);
 
-    const targetBefore = getP(flow, targetId);
+    const { tempHp } = getP(flow, targetId).combatStats;
 
-    if (!hitDamage.redirectTo) {
-        put(flow, applyDamageToTarget(
-            targetBefore,
-            guarded.targetDamage,
-            flow.ctx.rules
-        ));
-        applyFlowDamage(
-            flow,
-            targetBefore,
-            guarded.targetDamage,
-            p.attackRoll.isCritical,
-            p.attackRoll.location,
-            attack.damageType,
-            attackerId
-        );
-    }
+    if (!hitDamage.redirectTo) damageOne(p, targetId, guarded.targetDamage);
 
     if (hitDamage.perTurnSpent)
         put(flow, markPerTurnSpent(getP(flow, targetId)));
 
     if (guarded.guardianId) {
-        const guardian = getP(flow, guarded.guardianId);
+        const { guardianId, guardianDamage } = guarded;
 
-        put(flow, applyDamageToTarget(
-            guardian,
-            guarded.guardianDamage,
-            flow.ctx.rules
-        ));
-        applyFlowDamage(
-            flow,
-            guardian,
-            guarded.guardianDamage,
-            p.attackRoll.isCritical,
-            p.attackRoll.location,
-            attack.damageType,
-            attackerId
-        );
+        const guardian = getP(flow, guardianId).basicInfo.name;
 
-        if (
-            hitDamage.afterHit &&
-            (hitDamage.redirectTo || guarded.guardianDamage > 0)
-        ) {
-            const applied = hitDamage.afterHit(
-                getP(flow, guarded.guardianId),
-                p.currentRound
-            );
+        damageOne(p, guardianId, guardianDamage);
 
-            put(flow, applied.participant);
-            flow.messages.push(applied.message);
-        }
+        if (hitDamage.redirectTo || guardianDamage > 0)
+            applyAfterHit(p, hitDamage, guardianId);
 
         flow.messages.push(
             textRef('battleLog.attack.guard', {
-                guardian: guardian.basicInfo.name,
-                damage: guarded.guardianDamage,
+                guardian,
+                damage: guardianDamage,
                 target: getP(flow, targetId).basicInfo.name,
             })
         );
-        settleDowned(flow, guarded.guardianId, attackerId);
+        settleDowned(flow, guardianId, attackerId);
     }
 
     settleDowned(flow, targetId, attackerId);
 
-    applyThorns(flow, {
-        attackerId,
-        targetId,
-        attack,
-        tempHpBefore: targetBefore.combatStats.tempHp,
-    });
+    return { tempHpBefore: tempHp };
+}
 
-    const hpBeforeHit = getP(flow, targetId).combatStats.currentHp;
+function damageOne(p: ResolveHitParams, id: string, damage: number): void {
+    const { flow, attackRoll } = p;
 
-    const messagesBeforeHit = flow.messages.length;
+    const before = getP(flow, id);
+
+    put(flow, applyDamageToTarget(before, damage, flow.ctx.rules));
+    applyFlowDamage(
+        flow,
+        before,
+        damage,
+        attackRoll.isCritical,
+        attackRoll.location,
+        p.attack.damageType,
+        p.attackerId
+    );
+}
+
+function applyAfterHit(
+    { flow, currentRound }: ResolveHitParams,
+    { afterHit }: ComputeHitDamageResult,
+    id: string
+): void {
+    if (!afterHit) return;
+
+    const applied = afterHit(getP(flow, id), currentRound);
+
+    put(flow, applied.participant);
+    flow.messages.push(applied.message);
+}
+
+/** The `hit` event, riders and masteries; returns what they took from the target on top of the hit. */
+function runHitTriggers(
+    p: ResolveHitParams,
+    hitDamage: ComputeHitDamageResult
+): AbilityHit | null {
+    const { flow, attackerId, targetId, attack } = p;
+
+    const crit = p.attackRoll.isCritical;
+
+    const { attack: attackHooks } = ruleSystemOf(flow.ctx.rules).combat;
+
+    const hpBefore = getP(flow, targetId).combatStats.currentHp;
+
+    const messagesBefore = flow.messages.length;
 
     const riders = p.riders?.length
-        ? ruleSystemOf(flow.ctx.rules).combat.attack?.hitRiders?.({
+        ? attackHooks?.hitRiders?.({
               attacker: getP(flow, attackerId),
               round: p.currentRound,
               effects: p.riders,
@@ -199,22 +228,17 @@ export function resolveHit(p: ResolveHitParams): {
         ),
         ...eventRollMode(p.attackRoll),
         ...(forgo > 0 && { cunningDice: forgo }),
-        crit: p.attackRoll.isCritical,
+        crit,
         damageType: attack.damageType,
         ...hitTraits(attack),
     });
 
-    applyHitRiders(flow, {
-        attackerId,
-        targetId,
-        attack,
-        crit: p.attackRoll.isCritical,
-    });
+    applyHitRiders(flow, { attackerId, targetId, attack, crit });
 
     if (riders?.apply(flow, targetId, fired))
         settleDowned(flow, targetId, attackerId);
 
-    ruleSystemOf(flow.ctx.rules).combat.attack?.masteries?.onStrike({
+    attackHooks?.masteries?.onStrike({
         flow,
         attackerId,
         targetId,
@@ -222,71 +246,42 @@ export function resolveHit(p: ResolveHitParams): {
         hit: true,
     });
 
-    const abilityDamage = Math.max(
-        0,
-        hpBeforeHit - getP(flow, targetId).combatStats.currentHp
-    );
+    const target = getP(flow, targetId);
 
-    const abilityLines =
-        abilityDamage > 0
-            ? abilityDamageLines(
-                  flow.messages.slice(messagesBeforeHit),
-                  getP(flow, targetId).basicInfo.name,
-                  abilityDamage
-              )
-            : [];
+    const damage = hpBefore - target.combatStats.currentHp;
 
-    applyFireWave(flow, attackerId, targetId, hitDamage.totalFinalDamage);
+    return damage > 0
+        ? {
+              damage,
+              rows: abilityDamageRows(
+                  flow.messages.slice(messagesBefore),
+                  target.basicInfo.name,
+                  damage
+              ),
+          }
+        : null;
+}
 
-    if (p.hitSpells && p.hitSpells.size > 0 && isActive(getP(flow, targetId))) {
-        const cast = castHitSpell({
-            attacker: getP(flow, attackerId),
-            targetId,
-            participants: flow.ps,
-            spells: p.hitSpells,
-            round: p.currentRound,
-            battleId: p.battleId,
-            attackKind: attackKindOf(attack.type),
-            map: flow.ctx.map,
-            rng: flow.ctx.rng,
-            rules: flow.ctx.rules,
-        });
+function castHitSpells(p: ResolveHitParams): void {
+    const { flow, attackerId, targetId } = p;
 
-        flow.ps = cast.participants;
-        flow.messages.push(...cast.messages);
-    }
+    if (!p.hitSpells?.size || !isActive(getP(flow, targetId))) return;
 
-    const vampirism = applyVampirism(
-        flow.ps,
-        attackerId,
-        hitDamage.totalFinalDamage,
-        attack.type,
-        flow.ctx.rules
-    );
+    const cast = castHitSpell({
+        attacker: getP(flow, attackerId),
+        targetId,
+        participants: flow.ps,
+        spells: p.hitSpells,
+        round: p.currentRound,
+        battleId: p.battleId,
+        attackKind: attackKindOf(p.attack.type),
+        map: flow.ctx.map,
+        rng: flow.ctx.rng,
+        rules: flow.ctx.rules,
+    });
 
-    if (vampirism.updatedAttacker) put(flow, vampirism.updatedAttacker);
-
-    if (abilityDamage <= 0)
-        return { hitDamage, vampirismHeal: vampirism.vampirismHeal };
-
-    const total = hitDamage.damageCalculation.totalDamage + abilityDamage;
-
-    return {
-        hitDamage: {
-            ...hitDamage,
-            physicalDamage: hitDamage.physicalDamage + abilityDamage,
-            totalFinalDamage: hitDamage.totalFinalDamage + abilityDamage,
-            damageCalculation: {
-                ...hitDamage.damageCalculation,
-                totalDamage: total,
-                breakdown: [
-                    ...hitDamage.damageCalculation.breakdown,
-                    ...abilityLines,
-                ],
-            },
-        },
-        vampirismHeal: vampirism.vampirismHeal,
-    };
+    flow.ps = cast.participants;
+    flow.messages.push(...cast.messages);
 }
 
 // the default melee attack is the unarmed strike
@@ -298,119 +293,3 @@ const hitTraits = (attack: { id?: string; traits?: string[] }) => {
 
     return traits.length ? { attackTraits: traits } : {};
 };
-
-const ABILITY_HIT_LINE = /^💥 (.+?): .+ −(\d+) HP$/;
-
-const HIT_KEYS: ReadonlySet<string> = new Set([
-    'battleLog.maneuver.damage',
-    'abilityText.log.damage',
-]);
-
-/** An ability hit on the target from a line: a legacy string, or a ref with `{ ability, target, dealt | amount }`. */
-function abilityHitOf(
-    line: LogLine,
-    targetName: string
-): { name: LogLine; amount: number } | null {
-    if (typeof line === 'string') {
-        const match = ABILITY_HIT_LINE.exec(line);
-
-        return match && line.includes(`${match[1]}: ${targetName} −`)
-            ? { name: match[1], amount: Number(match[2]) }
-            : null;
-    }
-
-    const { params } = line;
-
-    if (!HIT_KEYS.has(line.message) || !params || params.target !== targetName)
-        return null;
-
-    const { ability } = params;
-
-    return {
-        name: typeof ability === 'number' ? String(ability) : ability,
-        amount: Number(params.dealt ?? params.amount),
-    };
-}
-
-function abilityDamageLines(
-    messages: LogLine[],
-    targetName: string,
-    total: number
-): DamageRow[] {
-    const rows = messages.flatMap((m) => {
-        const hit = abilityHitOf(m, targetName);
-
-        return hit
-            ? [
-                  {
-                      label: textRef('battleLog.damage.rows.abilityHit', {
-                          name: hit.name,
-                          amount: hit.amount,
-                      }),
-                      tone: 'note' as const,
-                  },
-              ]
-            : [];
-    });
-
-    return rows.length > 0
-        ? rows
-        : [
-              {
-                  label: textRef('battleLog.damage.rows.abilityTotal', {
-                      total,
-                  }),
-                  tone: 'note',
-              },
-          ];
-}
-
-function applyFireWave(
-    flow: ActionFlow,
-    attackerId: string,
-    targetId: string,
-    hitDamage: number
-): void {
-    for (const f of findFlags(flow.ps, attackerId, 'fireWave')) {
-        const amount = Math.floor((hitDamage * f.percent) / 100);
-
-        if (amount <= 0) continue;
-
-        const victims = fireWaveVictims(
-            flow.ctx.map,
-            flow.ps,
-            getP(flow, attackerId),
-            targetId,
-            f.size,
-            flow.ctx.rules
-        );
-
-        const r = dealResistedHits(
-            flow.ps,
-            victims.map((targetId) => ({ targetId, amount })),
-            {
-                actorId: attackerId,
-                damageType: 'fire',
-                rules: flow.ctx.rules,
-                rng: flow.ctx.rng,
-            }
-        );
-
-        flow.ps = r.participants;
-        flow.messages.push(...r.messages);
-
-        const parts = r.results.map(
-            ({ targetId: id, dealt }) =>
-                `${getP(flow, id).basicInfo.name} (−${dealt})`
-        );
-
-        for (const d of r.downed) settleDowned(flow, d.victimId, attackerId);
-
-        if (parts.length > 0)
-            flow.messages.push(
-                textRef('battleLog.attack.fireWave', {
-                    parts: parts.join(', '),
-                })
-            );
-    }
-}

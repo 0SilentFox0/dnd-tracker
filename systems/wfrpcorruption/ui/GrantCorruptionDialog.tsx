@@ -7,7 +7,7 @@ import { GrantFields } from './GrantFields';
 import { GrantSummaryView } from './GrantSummaryView';
 
 import { UndoableResultDialog } from '@/components/common/dialogs/UndoableResultDialog';
-import { useCampaignRules } from '@/lib/hooks/campaigns';
+import { useCampaignRules } from '@/lib/hooks/systems-kit';
 import { editionOf } from '@/systems/wfrp/rules/public';
 import {
     useGrantCorruption,

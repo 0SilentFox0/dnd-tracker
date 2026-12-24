@@ -35,7 +35,8 @@ import type {
     EquippedArtifact,
     MasteryTier,
 } from '@/types/battle';
-import type { HeroRole, SetProgress } from '@/types/characters';
+import type { HeroRole } from '@/types/character-roster';
+import type { SetProgress } from '@/types/characters';
 import type { ImportRecord } from '@/types/content-import';
 
 export interface SystemSchemas {

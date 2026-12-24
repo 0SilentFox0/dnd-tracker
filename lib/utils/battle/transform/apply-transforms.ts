@@ -11,7 +11,8 @@ import { restoreSaved, transformKey } from '@/lib/utils/battle/transform/revert'
 import type { TransformRequest } from '@/lib/utils/battle/transform/types';
 import type { UnitFromPrisma } from '@/lib/utils/battle/types/participant';
 import type { Ruleset } from '@/lib/utils/rules';
-import type { BattleParticipant, TransformState } from '@/types/battle';
+import type { BattleParticipant } from '@/types/battle';
+import type { TransformState } from '@/types/battle-participant-state';
 import type { LogLine } from '@/types/text';
 
 function savedForm(p: BattleParticipant): TransformState['saved'] {

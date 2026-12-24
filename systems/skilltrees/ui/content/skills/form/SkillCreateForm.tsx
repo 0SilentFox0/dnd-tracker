@@ -9,7 +9,7 @@ import { AbilityListEditor } from '@/components/abilities';
 import { SourceNotes } from '@/components/content-import/shared/SourceNotes';
 import { HudFormMenu } from '@/components/hud';
 import { HudForm, HudFormPage, type HudTab } from '@/components/hud/form';
-import { useHasSourceNotes } from '@/lib/hooks/compendium-import';
+import { useHasSourceNotes } from '@/lib/hooks/systems-kit';
 import { useSkillForm } from '@/systems/skilltrees/hooks';
 import type { MainSkill, Skill } from '@/systems/skilltrees/types';
 import { SkillBasicInfo } from '@/systems/skilltrees/ui/content/skills/form/basic';

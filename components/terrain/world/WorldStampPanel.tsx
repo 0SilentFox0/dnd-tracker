@@ -43,6 +43,7 @@ export function WorldLandStampPanel(
                 value={state.landStamp}
                 onSelect={(landStamp) => onChange({ landStamp })}
                 swatches={swatches}
+                style={style}
             >
                 {landSymbols(style, look).map((type) => (
                     <SymbolTile

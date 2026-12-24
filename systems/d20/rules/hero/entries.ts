@@ -1,5 +1,5 @@
 import { CharacterClassesSchema } from '@/lib/schemas/character-classes';
-import type { Ruleset } from '@/lib/utils/rules/schema';
+import type { Ruleset } from '@/lib/utils/battle/kit';
 import type { CharacterClassEntry } from '@/types/classes';
 
 /** Stored class rows the rules let the hero play with */

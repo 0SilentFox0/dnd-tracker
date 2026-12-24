@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/button';
 import { useCharacterTokens } from '@/lib/hooks/characters';
 import { useConfirm } from '@/lib/hooks/common';
 import { cn } from '@/lib/utils';
-import type { TokenColor } from '@/types/characters';
+import type { TokenColor } from '@/types/character-tokens';
 
 const COUNTERS: TokenColor[] = ['red', 'green'];
 

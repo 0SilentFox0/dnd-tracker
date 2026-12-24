@@ -38,34 +38,38 @@ export const UNTIMED_CONDITIONS: ReadonlySet<WfrpConditionKey> = new Set([
 const labelKey = (key: WfrpConditionKey) =>
     `battleWfrp.conditions.${key}.label`;
 
+type ConditionInput = SystemConditionApply & {
+    key: WfrpConditionKey;
+    edition?: Pick<EditionProfile, 'conditionModel'>;
+    /** Unconscious as a mere state: the fighter stays in the fight (a sleep spell) */
+    asleep?: true;
+    breakOnDamage?: true;
+};
+
+const isCanon = ({ edition }: ConditionInput) =>
+    edition?.conditionModel === 'sl';
+
 function withConditionEffect(
-    current: BattleParticipant,
     p: BattleParticipant,
-    input: SystemConditionApply & {
-        key: WfrpConditionKey;
-        edition?: Pick<EditionProfile, 'conditionModel'>;
-        breakOnDamage?: true;
-    },
-    {
-        effectKey,
-        levels,
-        rounds,
-        halvesMove,
-        markers,
-        stackable,
-    }: {
-        effectKey: string;
-        stackable: boolean;
-        levels: number;
-        rounds: number | undefined;
-        halvesMove: boolean;
-        markers: readonly string[];
-    }
+    input: ConditionInput,
+    levels: number
 ): BattleParticipant {
     const { key } = input;
 
+    const def = WFRP_CONDITION_REGISTRY[key];
+
+    const effectKey = wfrpConditionEffectKey(key);
+
+    const halvesMove = key === 'stunned' && isCanon(input);
+
+    const markers: readonly string[] = halvesMove ? [] : def.markers;
+
+    const rounds = UNTIMED_CONDITIONS.has(key)
+        ? undefined
+        : (input.rounds ?? def.rounds);
+
     const upserted = upsertLabeled(
-        current,
+        p,
         {
             timedKey: effectKey,
             name: effectKey,
@@ -73,7 +77,7 @@ function withConditionEffect(
             type: 'condition',
             rounds: rounds ?? PERMANENT_ROUNDS,
             permanent: !rounds,
-            stackable,
+            stackable: !!def.leveled,
             source: input.source,
             ...(halvesMove &&
                 conditionLevel(p, key) === 0 && {
@@ -133,15 +137,60 @@ const fullEdition = (
         ? (input.edition as EditionProfile)
         : editionOf(input.rules);
 
+/** Entangled remembers the strongest hold on the target */
+function withHold(
+    p: BattleParticipant,
+    { key, strength }: ConditionInput
+): BattleParticipant {
+    if (key !== 'entangled') return p;
+
+    if (conditionLevel(p, key) === 0)
+        return withWfrpState(p, { entangledStrength: strength });
+
+    if (strength === undefined) return p;
+
+    return withWfrpState(p, {
+        entangledStrength: Math.max(
+            wfrpState(p).entangledStrength ?? 0,
+            strength
+        ),
+    });
+}
+
+function withKnockout(
+    p: BattleParticipant,
+    input: ConditionInput
+): BattleParticipant {
+    if (input.key !== 'unconscious') return p;
+
+    const out =
+        input.asleep || p.combatStats.status === CombatStatus.DEAD
+            ? p
+            : {
+                  ...p,
+                  combatStats: {
+                      ...p.combatStats,
+                      status: CombatStatus.UNCONSCIOUS,
+                  },
+              };
+
+    return isCanon(input)
+        ? reduceWfrpCondition(out, 'stunned', 'all').participant
+        : out;
+}
+
+/** Canon: more Stunned than Toughness Bonus knocks the target out */
+function faintsFromStun(p: BattleParticipant, input: ConditionInput): boolean {
+    if (!isCanon(input) || input.key !== 'stunned') return false;
+
+    const stats = participantStats(p);
+
+    return stats !== undefined && conditionLevel(p, 'stunned') > stats.tb;
+}
+
 export function applyWfrpConditionTo(
     p: BattleParticipant,
-    input: SystemConditionApply & {
-        key: WfrpConditionKey;
-        edition?: Pick<EditionProfile, 'conditionModel'>;
-        /** Unconscious as a mere state: the fighter stays in the fight (a sleep spell) */
-        asleep?: true;
-        breakOnDamage?: true;
-    }
+    input: ConditionInput
 ): { participant: BattleParticipant; messages: LogLine[] } {
     const { key } = input;
 
@@ -175,25 +224,11 @@ export function applyWfrpConditionTo(
 
     p = guard.participant;
 
-    const def = WFRP_CONDITION_REGISTRY[key];
+    const { leveled } = WFRP_CONDITION_REGISTRY[key];
 
-    const effectKey = wfrpConditionEffectKey(key);
+    const room = leveled ? leveled.max - conditionLevel(p, key) : 1;
 
-    const halvesMove =
-        key === 'stunned' && input.edition?.conditionModel === 'sl';
-
-    const markers = halvesMove ? [] : def.markers;
-
-    const levels = def.leveled
-        ? Math.min(
-              Math.max(guard.levels, 1),
-              def.leveled.max - conditionLevel(p, key)
-          )
-        : 1;
-
-    const rounds = UNTIMED_CONDITIONS.has(key)
-        ? undefined
-        : (input.rounds ?? def.rounds);
+    const levels = leveled ? Math.min(Math.max(guard.levels, 1), room) : 1;
 
     const message = textRef('battleWfrp.log.applied', {
         target: p.basicInfo.name,
@@ -202,55 +237,14 @@ export function applyWfrpConditionTo(
         source: input.sourceName,
     });
 
-    let next = p;
+    const held = withHold(p, input);
 
-    if (key === 'entangled' && conditionLevel(p, key) === 0)
-        next = withWfrpState(next, { entangledStrength: input.strength });
-    else if (key === 'entangled' && input.strength !== undefined)
-        next = withWfrpState(next, {
-            entangledStrength: Math.max(
-                wfrpState(p).entangledStrength ?? 0,
-                input.strength
-            ),
-        });
+    const next = withKnockout(
+        room > 0 ? withConditionEffect(held, input, levels) : held,
+        input
+    );
 
-    if (!def.leveled || conditionLevel(p, key) < def.leveled.max)
-        next = withConditionEffect(next, p, input, {
-            effectKey,
-            levels,
-            rounds,
-            halvesMove,
-            markers,
-            stackable: !!def.leveled,
-        });
-
-    if (
-        key === 'unconscious' &&
-        !input.asleep &&
-        next.combatStats.status !== CombatStatus.DEAD
-    )
-        next = {
-            ...next,
-            combatStats: {
-                ...next.combatStats,
-                status: CombatStatus.UNCONSCIOUS,
-            },
-        };
-
-    const canon = input.edition?.conditionModel === 'sl';
-
-    if (canon && key === 'unconscious')
-        next = reduceWfrpCondition(next, 'stunned', 'all').participant;
-
-    const stats = participantStats(next);
-
-    const knockedOut =
-        canon &&
-        key === 'stunned' &&
-        stats !== undefined &&
-        conditionLevel(next, 'stunned') > stats.tb;
-
-    if (knockedOut) {
+    if (faintsFromStun(next, input)) {
         const faint = applyWfrpConditionTo(next, {
             key: 'unconscious',
             round: input.round,

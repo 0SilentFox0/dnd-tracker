@@ -13,9 +13,16 @@ import { SummarySection } from './SummarySection';
 import { useProfile } from '@/components/character-profile/ProfileContext';
 import { LoadingState } from '@/components/common/states';
 import { CharacterType } from '@/lib/constants/characters';
-import { useCampaignRules } from '@/lib/hooks/campaigns';
-import { useCharacter, useCharacters } from '@/lib/hooks/characters';
-import { editionOf, readCharacteristics, SHEET_SLOT } from '@/systems/wfrp/rules/public';
+import {
+    useCampaignRules,
+    useCharacter,
+    useCharacters,
+} from '@/lib/hooks/systems-kit';
+import {
+    editionOf,
+    readCharacteristics,
+    SHEET_SLOT,
+} from '@/systems/wfrp/rules/public';
 import { useDowntime } from '@/systems/wfrpdowntime/hooks';
 import type { Endeavour } from '@/systems/wfrpdowntime/rules/types';
 

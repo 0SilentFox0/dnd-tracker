@@ -1,18 +1,16 @@
 import { calculateDamageWithModifiers } from '../../damage';
 import { attackDamageContext } from '../../damage/attack-parts';
-import {
-    applyBalanceDamageMultiplier,
-    scaleAdditionalDamage,
-} from '../../damage/balance-multiplier';
+import { scaleAdditionalDamage } from '../../damage/balance-multiplier';
 import { applyObstacle, obstacleStep } from '../../damage/obstacle';
-import { multiplierRow, ruleRow, stepRow, totalRow } from '../../damage/rows';
-import { scaleDamage } from '../../damage/scale';
+import { multiplierRow, ruleRow } from '../../damage/rows';
 import { applyResistance } from '../../resistance';
 import { suppressionFilter } from '../../spell/suppress';
 import type { DamageCalculationResult } from '../../types/damage-calculations';
 import { applyCriticalEffect } from '../critical';
 import { applyResistanceForAdditional } from './damage';
+import { mitigateHit } from './mitigate-hit';
 import {
+    applyAttackerMultipliers,
     applyCriticalDamage,
     applyWeaponFlatStep,
     type PhysicalState,
@@ -26,16 +24,11 @@ import {
     attackDamageModifier,
 } from '@/lib/utils/battle/attack/ability';
 import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
-import { effectName } from '@/lib/utils/battle/common/terms';
-import {
-    dealsNoDamage,
-    findEffectMarker,
-} from '@/lib/utils/battle/participant/state';
+import { dealsNoDamage } from '@/lib/utils/battle/participant/state';
 import { type Ruleset } from '@/lib/utils/rules';
-import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { MitigateResult } from '@/lib/utils/rules/systems/types';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
-import type { DamageRow, DamageStep } from '@/types/battle-actions';
+import type { DamageStep } from '@/types/battle-actions';
 import type { CriticalEffect } from '@/types/battle-crits';
 import type { BattleMapConfig } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';
@@ -87,87 +80,12 @@ export interface ComputeHitDamageResult {
 export function computeHitDamage(
     params: ComputeHitDamageParams
 ): ComputeHitDamageResult {
-    const {
-        attacker,
-        target,
-        attack,
-        damageRolls,
-        allParticipants,
-        attackRoll,
-        damageMultiplier,
-        currentRound,
-    } = params;
+    const { attack, allParticipants, damageMultiplier, rules, rng } = params;
 
-    let updatedAttacker = { ...attacker };
+    const { baseDamage, statModifier, damageCalculation } =
+        rollHitDamage(params);
 
-    let updatedTarget = { ...target };
-
-    const baseDamage = damageRolls.reduce((sum, roll) => sum + roll, 0);
-
-    const abilityModifier = attackDamageModifier(
-        updatedAttacker,
-        attack,
-        params.rules,
-        allParticipants
-    );
-
-    const statModifier = params.noAbilityMod
-        ? Math.min(0, abilityModifier)
-        : abilityModifier;
-
-    const additionalDamageModifiers: Array<{ type: string; value: number }> =
-        [];
-
-    const damageCalculation = calculateDamageWithModifiers(
-        updatedAttacker,
-        baseDamage,
-        statModifier,
-        attack.type as AttackType,
-        {
-            allParticipants,
-            targetId: target.basicInfo.id,
-            additionalDamage: additionalDamageModifiers,
-            ...attackDamageContext(
-                updatedAttacker,
-                attack,
-                damageRolls,
-                params.rules
-            ),
-            actionModifiers: params.actionModifiers,
-            statKey: attackAbilityFor(updatedAttacker, attack, params.rules),
-            rng: params.rng,
-            suppressed: suppressionFilter(
-                {
-                    map: params.map,
-                    participants: allParticipants,
-                    rules: params.rules,
-                },
-                updatedAttacker
-            ),
-        }
-    );
-
-    let criticalEffectApplied: CriticalEffect | undefined;
-
-    if (attackRoll.isCritical && attackRoll.criticalEffect) {
-        criticalEffectApplied = attackRoll.criticalEffect;
-
-        if (criticalEffectApplied.effect.target === 'target') {
-            updatedTarget = applyCriticalEffect(
-                updatedTarget,
-                criticalEffectApplied,
-                currentRound,
-                { offTurn: params.offTurn }
-            );
-        } else if (criticalEffectApplied.effect.target === 'self') {
-            updatedAttacker = applyCriticalEffect(
-                updatedAttacker,
-                criticalEffectApplied,
-                currentRound,
-                { offTurn: params.offTurn, source: target.basicInfo.id }
-            );
-        }
-    }
+    const sides = applyCriticalToSides(params);
 
     const state: PhysicalState = {
         damage: damageCalculation.totalDamage,
@@ -175,19 +93,19 @@ export function computeHitDamage(
         breakdown: damageCalculation.breakdown,
     };
 
-    applyCriticalDamage(state, criticalEffectApplied, {
-        attacker: updatedAttacker,
+    applyCriticalDamage(state, sides.criticalEffect, {
+        attacker: sides.attacker,
         attack,
         statModifier,
-        rules: params.rules,
-        rng: params.rng,
+        rules,
+        rng,
     });
-    applyWeaponFlatStep(state, criticalEffectApplied, attack);
+    applyWeaponFlatStep(state, sides.criticalEffect, attack);
     applyAttackerMultipliers(state, {
-        original: attacker,
-        attacker: updatedAttacker,
+        original: params.attacker,
+        attacker: sides.attacker,
         attack,
-        rules: params.rules,
+        rules,
         bonusPercent: params.bonusPercent,
         bonusLabel: params.bonusLabel,
     });
@@ -197,271 +115,246 @@ export function computeHitDamage(
             ? damageMultiplier
             : 1;
 
-    const physicalDamageForTarget = Math.floor(state.damage * dmgMult);
+    const physicalForTarget = Math.floor(state.damage * dmgMult);
 
-    const resistanceResult = applyResistance(
-        updatedTarget,
-        physicalDamageForTarget,
-        attack.damageType ?? 'physical',
-        {
-            participants: allParticipants,
-            attackKind: attackKindOf(attack.type),
-            rules: params.rules,
-            rng: params.rng,
-            attacker: updatedAttacker,
-        }
-    );
+    const resisted = resistHit(params, sides, {
+        physical: physicalForTarget,
+        additional: damageCalculation.additionalDamage,
+        dmgMult,
+    });
 
-    const { totalAdditionalDamage, additionalDamageBreakdown, perTurnSpent } =
-        applyResistanceForAdditional(
-            updatedTarget,
-            scaleAdditionalDamage(
-                updatedAttacker,
-                damageCalculation.additionalDamage
-            ),
-            dmgMult,
-            allParticipants,
-            attackKindOf(attack.type),
-            params.rules,
-            {
-                rng: params.rng,
-                perTurnSpent: resistanceResult.perTurnSpent,
-                attacker: updatedAttacker,
-            }
-        );
+    const immune = physicalForTarget > 0 && resisted.physical.finalDamage <= 0;
 
-    const immune =
-        physicalDamageForTarget > 0 && resistanceResult.finalDamage <= 0;
-
-    const mitigated = mitigateHit(
-        { ...params, rules: params.rules },
-        {
-            attacker: updatedAttacker,
-            target: updatedTarget,
-            weapon: baseDamage,
-            amount: immune ? 0 : Math.max(resistanceResult.finalDamage, 1),
-        }
-    );
+    const mitigated = mitigateHit({
+        attack,
+        attackRoll: params.attackRoll,
+        attacker: sides.attacker,
+        target: sides.target,
+        weapon: baseDamage,
+        amount: immune ? 0 : Math.max(resisted.physical.finalDamage, 1),
+        participants: allParticipants,
+        map: params.map,
+        offTurn: params.offTurn,
+        rules,
+        rng,
+    });
 
     if (mitigated) {
         state.steps = mitigated.steps;
         damageCalculation.breakdown = mitigated.rows;
-
-        if (mitigated.attackerUpdate)
-            updatedAttacker = mitigated.attackerUpdate(updatedAttacker);
     }
 
     const targetDamage = mitigated
         ? Math.floor(mitigated.amount * dmgMult)
-        : resistanceResult.finalDamage;
+        : resisted.physical.finalDamage;
 
-    const unhalvedDamage = targetDamage + totalAdditionalDamage;
-
-    const pacified = dealsNoDamage(attacker);
-
-    const totalFinalDamage = pacified
-        ? 0
-        : params.obstacle
-          ? applyObstacle(unhalvedDamage)
-          : unhalvedDamage;
-
-    if (pacified)
-        damageCalculation.breakdown.push({
-            label: textRef('battleLog.damage.rows.pacified'),
-            tone: 'note',
-        });
-
-    if (dmgMult !== 1)
-        state.steps.push({
-            label: textRef('battleLog.damage.steps.share'),
-            side: 'attacker',
-            kind: 'multiplier',
-            value: dmgMult,
-            after: mitigated ? targetDamage : physicalDamageForTarget,
-        });
-
-    state.steps.push(...resistanceResult.steps);
-
-    if (totalAdditionalDamage > 0)
-        state.steps.push({
-            label: textRef('battleLog.damage.steps.additional'),
-            side: 'attacker',
-            kind: 'flat',
-            value: totalAdditionalDamage,
-            after: unhalvedDamage,
-        });
-
-    if (params.obstacle) {
-        state.steps.push(obstacleStep(unhalvedDamage));
-        state.breakdown.push(
-            ruleRow(),
-            multiplierRow(
-                textRef('battleLog.damage.rows.obstacle'),
-                '0.5',
-                totalFinalDamage
-            )
-        );
-    }
+    const totalFinalDamage = settleFinalDamage(state, {
+        calculation: damageCalculation,
+        dmgMult,
+        shared: mitigated ? targetDamage : physicalForTarget,
+        targetDamage,
+        resistanceSteps: resisted.physical.steps,
+        additionalDamage: resisted.additional.totalAdditionalDamage,
+        pacified: dealsNoDamage(params.attacker),
+        obstacle: params.obstacle,
+    });
 
     return {
         damageCalculation,
         physicalDamage: state.damage,
         totalFinalDamage,
-        resistanceResult,
-        perTurnSpent,
-        additionalDamageBreakdown,
+        resistanceResult: resisted.physical,
+        perTurnSpent: resisted.additional.perTurnSpent,
+        additionalDamageBreakdown:
+            resisted.additional.additionalDamageBreakdown,
         dmgMult,
         statModifier,
-        updatedAttacker,
-        updatedTarget,
-        criticalEffectApplied,
+        updatedAttacker:
+            mitigated?.attackerUpdate?.(sides.attacker) ?? sides.attacker,
+        updatedTarget: sides.target,
+        criticalEffectApplied: sides.criticalEffect,
         damageSteps: state.steps,
-        oldHp: updatedTarget.combatStats.currentHp,
+        oldHp: sides.target.combatStats.currentHp,
         ...(mitigated?.afterHit && { afterHit: mitigated.afterHit }),
         ...(mitigated?.redirectTo && { redirectTo: mitigated.redirectTo }),
     };
 }
 
-function applyAttackerMultipliers(
-    state: PhysicalState,
-    ctx: {
-        original: BattleParticipant;
-        attacker: BattleParticipant;
-        attack: BattleAttack;
-        rules: Ruleset;
-        bonusPercent?: number;
-        bonusLabel?: LogLine;
-    }
-): void {
-    const weakened = findEffectMarker(ctx.original, 'weakened_next_hit');
+function rollHitDamage(params: ComputeHitDamageParams): {
+    baseDamage: number;
+    statModifier: number;
+    damageCalculation: DamageCalculationResult;
+} {
+    const { attacker, attack, damageRolls, allParticipants, rules } = params;
 
-    if (weakened) {
-        state.damage = Math.floor(state.damage * weakened.value);
-        state.steps.push({
-            label: effectName(weakened.effect),
-            side: 'attacker',
-            kind: 'multiplier',
-            value: weakened.value,
-            after: state.damage,
-        });
-    }
+    const baseDamage = damageRolls.reduce((sum, roll) => sum + roll, 0);
 
-    const scaled = scaleDamage(
-        ctx.rules,
-        ctx.attacker,
-        state.damage,
-        ctx.attack.type
+    const abilityModifier = attackDamageModifier(
+        attacker,
+        attack,
+        rules,
+        allParticipants
     );
 
-    state.damage = scaled.damage;
+    const statModifier = params.noAbilityMod
+        ? Math.min(0, abilityModifier)
+        : abilityModifier;
 
-    if (scaled.log) {
-        state.breakdown.push(ruleRow(), scaled.log.row);
-        state.steps.push(scaled.log.step);
+    const damageCalculation = calculateDamageWithModifiers(
+        attacker,
+        baseDamage,
+        statModifier,
+        attack.type as AttackType,
+        {
+            allParticipants,
+            targetId: params.target.basicInfo.id,
+            additionalDamage: [],
+            ...attackDamageContext(attacker, attack, damageRolls, rules),
+            actionModifiers: params.actionModifiers,
+            statKey: attackAbilityFor(attacker, attack, rules),
+            rng: params.rng,
+            suppressed: suppressionFilter(
+                { map: params.map, participants: allParticipants, rules },
+                attacker
+            ),
+        }
+    );
+
+    return { baseDamage, statModifier, damageCalculation };
+}
+
+interface HitSides {
+    attacker: BattleParticipant;
+    target: BattleParticipant;
+    criticalEffect?: CriticalEffect;
+}
+
+function applyCriticalToSides(params: ComputeHitDamageParams): HitSides {
+    const { attackRoll, currentRound, offTurn } = params;
+
+    const attacker = { ...params.attacker };
+
+    const target = { ...params.target };
+
+    if (!attackRoll.isCritical || !attackRoll.criticalEffect)
+        return { attacker, target };
+
+    const { criticalEffect } = attackRoll;
+
+    if (criticalEffect.effect.target === 'target')
+        return {
+            attacker,
+            target: applyCriticalEffect(target, criticalEffect, currentRound, {
+                offTurn,
+            }),
+            criticalEffect,
+        };
+
+    if (criticalEffect.effect.target === 'self')
+        return {
+            attacker: applyCriticalEffect(
+                attacker,
+                criticalEffect,
+                currentRound,
+                { offTurn, source: target.basicInfo.id }
+            ),
+            target,
+            criticalEffect,
+        };
+
+    return { attacker, target, criticalEffect };
+}
+
+function resistHit(
+    params: ComputeHitDamageParams,
+    { attacker, target }: HitSides,
+    damage: {
+        physical: number;
+        additional: DamageCalculationResult['additionalDamage'];
+        dmgMult: number;
     }
+) {
+    const { attack, allParticipants, rules, rng } = params;
 
-    const balance = applyBalanceDamageMultiplier(ctx.attacker, state.damage);
+    const attackKind = attackKindOf(attack.type);
 
-    if (balance.multiplier !== 1) {
-        state.damage = balance.damage;
+    const physical = applyResistance(
+        target,
+        damage.physical,
+        attack.damageType ?? 'physical',
+        { participants: allParticipants, attackKind, rules, rng, attacker }
+    );
+
+    const additional = applyResistanceForAdditional(
+        target,
+        scaleAdditionalDamage(attacker, damage.additional),
+        damage.dmgMult,
+        allParticipants,
+        attackKind,
+        rules,
+        { rng, perTurnSpent: physical.perTurnSpent, attacker }
+    );
+
+    return { physical, additional };
+}
+
+/** Writes the target's side of the log and returns the damage that lands. */
+function settleFinalDamage(
+    state: PhysicalState,
+    hit: {
+        calculation: DamageCalculationResult;
+        dmgMult: number;
+        shared: number;
+        targetDamage: number;
+        resistanceSteps: DamageStep[];
+        additionalDamage: number;
+        pacified: boolean;
+        obstacle?: boolean;
+    }
+): number {
+    const unhalved = hit.targetDamage + hit.additionalDamage;
+
+    const landed = hit.obstacle ? applyObstacle(unhalved) : unhalved;
+
+    const total = hit.pacified ? 0 : landed;
+
+    if (hit.pacified)
+        hit.calculation.breakdown.push({
+            label: textRef('battleLog.damage.rows.pacified'),
+            tone: 'note',
+        });
+
+    if (hit.dmgMult !== 1)
+        state.steps.push({
+            label: textRef('battleLog.damage.steps.share'),
+            side: 'attacker',
+            kind: 'multiplier',
+            value: hit.dmgMult,
+            after: hit.shared,
+        });
+
+    state.steps.push(...hit.resistanceSteps);
+
+    if (hit.additionalDamage > 0)
+        state.steps.push({
+            label: textRef('battleLog.damage.steps.additional'),
+            side: 'attacker',
+            kind: 'flat',
+            value: hit.additionalDamage,
+            after: unhalved,
+        });
+
+    if (hit.obstacle) {
+        state.steps.push(obstacleStep(unhalved));
         state.breakdown.push(
             ruleRow(),
             multiplierRow(
-                textRef('battleLog.damage.rows.fairBattle'),
-                balance.multiplier.toFixed(2),
-                state.damage
+                textRef('battleLog.damage.rows.obstacle'),
+                '0.5',
+                total
             )
         );
-        state.steps.push({
-            label: textRef('battleLog.damage.steps.fairBattle'),
-            side: 'attacker',
-            kind: 'multiplier',
-            value: balance.multiplier,
-            after: state.damage,
-        });
     }
 
-    if (ctx.bonusPercent) {
-        const factor = 1 + ctx.bonusPercent / 100;
-
-        state.damage = Math.floor(state.damage * factor);
-        state.steps.push({
-            label: ctx.bonusLabel ?? textRef('battleLog.damage.steps.counter'),
-            side: 'attacker',
-            kind: 'multiplier',
-            value: factor,
-            after: state.damage,
-        });
-    }
-}
-
-function mitigateHit(
-    params: ComputeHitDamageParams & { rules: Ruleset },
-    input: {
-        attacker: BattleParticipant;
-        target: BattleParticipant;
-        weapon: number;
-        amount: number;
-    }
-): {
-    amount: number;
-    steps: DamageStep[];
-    rows: DamageRow[];
-    afterHit?: MitigateResult['afterHit'];
-    attackerUpdate?: MitigateResult['attackerUpdate'];
-    redirectTo?: string;
-} | null {
-    const { margin, location, totalAttackValue } = params.attackRoll;
-
-    if (margin === undefined) return null;
-
-    const result = ruleSystemOf(params.rules).combat.damage({
-        rules: params.rules,
-        crit: params.attackRoll.isCritical,
-        hit: {
-            ...input,
-            weapon: input.weapon + (params.attack.damageBonus ?? 0),
-            margin,
-            location: location ?? '',
-            attackRoll: totalAttackValue,
-            attack: params.attack,
-            map: params.map,
-            participants: params.allParticipants,
-            rng: params.rng ?? Math.random,
-            ...(params.offTurn && { offTurn: true }),
-        },
-    }).mitigated;
-
-    if (!result) return null;
-
-    let running = 0;
-
-    const steps = result.steps.map<DamageStep>((s) => {
-        running += s.value;
-
-        return {
-            label: s.label,
-            side: s.side,
-            kind: 'flat',
-            value: s.value,
-            after: running,
-        };
-    });
-
-    const rows = [
-        ...result.steps.map((s) =>
-            stepRow(s.label, s.value > 0 ? `+${s.value}` : s.value)
-        ),
-        ruleRow(),
-        totalRow(result.totalLabel, result.amount),
-    ];
-
-    return {
-        amount: result.amount,
-        steps,
-        rows,
-        afterHit: result.afterHit,
-        attackerUpdate: result.attackerUpdate,
-        ...(result.redirectTo && { redirectTo: result.redirectTo }),
-    };
+    return total;
 }

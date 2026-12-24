@@ -1,5 +1,6 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { textRef } from '@/lib/i18n/text-ref';
+import { applyCastToMap } from '@/lib/server/battles/mutations/spell/cast-map';
 import type { CastPlan } from '@/lib/server/battles/mutations/spell/cast-types';
 import {
     findParticipant,
@@ -10,8 +11,6 @@ import { recordUse } from '@/lib/utils/abilities/engine/core/usage';
 import { lairOf, offTurnActionsOf } from '@/lib/utils/battle/actions/access';
 import type { CritPicker } from '@/lib/utils/battle/crit-choice/types';
 import { spellDiceRolls } from '@/lib/utils/battle/dice-record';
-import { FOG_DEFAULT_VISION_RADIUS } from '@/lib/utils/battle/fog/constants';
-import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import { withLines, withPrefix } from '@/lib/utils/battle/log/lines';
 import { viewerOf } from '@/lib/utils/battle/pipeline/battle-response';
 import type { MutationResult } from '@/lib/utils/battle/pipeline/run-battle-mutation';
@@ -25,25 +24,15 @@ import {
     spentSummary,
 } from '@/lib/utils/battle/spell/ingredients';
 import { recordSpellUse } from '@/lib/utils/battle/spell/limits';
-import { spellMapEffects } from '@/lib/utils/battle/spell/map-effects';
-import { castingAbilityOf, spellSaveDc } from '@/lib/utils/battle/spell/save-dc';
-import { tagCastCarried } from '@/lib/utils/battle/spell/zone-carry';
-import { burnByCast } from '@/lib/utils/battle/spell/zone-dissipate';
-import {
-    spellTerrainEffects,
-    spellZoneHazard,
-    zoneIdOf,
-} from '@/lib/utils/battle/spell/zone-hazard';
 import { battleActionToEvent, BattleRuleError } from '@/lib/utils/battle/store';
 import { applyAbilitySummons } from '@/lib/utils/battle/summon/ability-summons';
 import { applyTransforms } from '@/lib/utils/battle/transform/apply-transforms';
+import type { CastSpellResult } from '@/lib/utils/battle/types/spell-process';
 import { sanitizeLogEntry } from '@/lib/utils/battle/view';
 import { currencyValueOf, ruleSystemOf } from '@/lib/utils/rules/systems';
-import {
-    battleMapEffectsOf,
-    worldTravelOf,
-} from '@/lib/utils/spells/model/execution';
 import type { BattleParticipant } from '@/types/battle';
+import type { BattleAction } from '@/types/battle-actions';
+import type { LogLine } from '@/types/text';
 
 const healsByDefinition = (effects: Parameters<typeof flatEffects>[0]) => {
     const flat = flatEffects(effects);
@@ -194,40 +183,40 @@ export async function executeCast(
     return finalizeCast(plan, result, rng);
 }
 
-function fizzleResult(
+function payIngredients(
     { ctx, caster, ingredients }: CastPlan,
-    result: ReturnType<typeof castSpell>
-): MutationResult {
+    order: BattleParticipant[]
+): { order: BattleParticipant[]; lines: LogLine[] } {
     const stock = caster.battleData.ingredientStock;
 
-    if (!ingredients || !stock)
-        return {
-            participants: result.allParticipantsUpdated,
-            pending: ctx.pending,
-            events: [battleActionToEvent(result.battleAction)],
-        };
-
-    const participants = updateParticipant(
-        result.allParticipantsUpdated,
-        caster.basicInfo.id,
-        (p) => spendIngredients(p, ingredients)
-    );
-
-    const action = withLines(result.battleAction, [
-        textRef('battleLog.spell.ingredientsSpent', {
-            name: caster.basicInfo.name,
-            list: spentSummary(
-                stock,
-                ingredients,
-                currencyValueOf(ctx.meta.rules)
-            ),
-        }),
-    ]);
+    if (!ingredients || !stock) return { order, lines: [] };
 
     return {
-        participants,
-        pending: ctx.pending,
-        events: [battleActionToEvent(action)],
+        order: updateParticipant(order, caster.basicInfo.id, (p) =>
+            spendIngredients(p, ingredients)
+        ),
+        lines: [
+            textRef('battleLog.spell.ingredientsSpent', {
+                name: caster.basicInfo.name,
+                list: spentSummary(
+                    stock,
+                    ingredients,
+                    currencyValueOf(ctx.meta.rules)
+                ),
+            }),
+        ],
+    };
+}
+
+function fizzleResult(plan: CastPlan, result: CastSpellResult): MutationResult {
+    const paid = payIngredients(plan, result.allParticipantsUpdated);
+
+    return {
+        participants: paid.order,
+        pending: plan.ctx.pending,
+        events: [
+            battleActionToEvent(withLines(result.battleAction, paid.lines)),
+        ],
     };
 }
 
@@ -252,14 +241,20 @@ export function spendLegendaryCast(
 
 async function finalizeCast(
     plan: CastPlan,
-    result: ReturnType<typeof castSpell>,
+    result: CastSpellResult,
     rng: Rng
 ): Promise<MutationResult> {
-    const { ctx, spell, caster, resolution, deps, data } = plan;
-
-    const { legendaryAbility, grant } = plan.source;
-
     if (result.fizzled) return fizzleResult(plan, result);
+
+    const { ctx, resolution, deps } = plan;
+
+    const scene = {
+        campaignId: ctx.scene.campaignId,
+        battleId: ctx.scene.id,
+        rules: ctx.meta.rules,
+        deps,
+        round: ctx.scene.round,
+    };
 
     const summoned = await applyAbilitySummons(
         result.summons.map((r) =>
@@ -268,198 +263,66 @@ async function finalizeCast(
                 : r
         ),
         result.allParticipantsUpdated,
-        {
-            campaignId: ctx.scene.campaignId,
-            battleId: ctx.scene.id,
-            rng,
-            rules: ctx.meta.rules,
-            deps,
-            map: ctx.meta.map,
-            round: ctx.scene.round,
-        }
+        { ...scene, rng, map: ctx.meta.map }
     );
 
     const transformed = await applyTransforms(
         summoned.order,
         result.transforms ?? [],
-        {
-            campaignId: ctx.scene.campaignId,
-            battleId: ctx.scene.id,
-            rules: ctx.meta.rules,
-            deps,
-            round: ctx.scene.round,
-        }
+        scene
     );
 
-    summoned.order = transformed.order;
-    summoned.messages.push(...transformed.messages);
+    const paid = payIngredients(plan, spendUses(plan, transformed.order));
 
-    if (legendaryAbility)
-        summoned.order = spendLegendaryCast(
-            summoned.order,
-            plan,
-            legendaryAbility
-        );
+    const onMap = applyCastToMap(plan, result, paid.order, rng);
 
-    if (legendaryAbility)
-        result.battleAction = withPrefix(
-            result.battleAction,
-            `${legendaryAbility.limits?.lair ? '🏰' : '👑'} ${legendaryAbility.name} — `
-        );
-
-    if (!plan.source.free)
-        summoned.order = updateParticipant(
-            summoned.order,
-            caster.basicInfo.id,
-            (p) =>
-                recordSpellUse(
-                    p,
-                    spell.id,
-                    spell.definition.casting?.limits,
-                    ctx.scene.round,
-                    spell.name
-                )
-        );
-
-    const { ingredients } = plan;
-
-    const stock = caster.battleData.ingredientStock;
-
-    if (ingredients && stock) {
-        summoned.order = updateParticipant(
-            summoned.order,
-            caster.basicInfo.id,
-            (p) => spendIngredients(p, ingredients)
-        );
-        summoned.messages.push(
-            textRef('battleLog.spell.ingredientsSpent', {
-                name: caster.basicInfo.name,
-                list: spentSummary(
-                    stock,
-                    ingredients,
-                    currencyValueOf(ctx.meta.rules)
-                ),
-            })
-        );
-    }
-
-    const action = withLines(result.battleAction, summoned.messages);
-
-    const dc =
-        grant?.dc ??
-        spellSaveDc(
-            ctx.meta.rules,
-            caster,
-            castingAbilityOf(caster, spell.id, grant?.dcAbility)
-        );
-
-    const zoneMap = spellZoneHazard({
-        map: ctx.meta.map,
-        spell,
-        cells: resolution.cells,
-        round: ctx.scene.round,
-        spellDamage: result.spellDamage,
-        concentrationOf: result.concentration,
-        casterId: caster.basicInfo.id,
-        caster,
-        dc,
-        dice: result.spellDice,
-        centre: resolution.centre,
-        castKey: result.concentration?.castId,
-        castLevel: plan.castLevel,
-    });
-
-    const castZoneId = zoneIdOf(
-        caster.basicInfo.id,
-        spell,
-        ctx.scene.round,
-        result.concentration?.castId
-    );
-
-    if (zoneMap?.spellZones?.[castZoneId]?.move?.carry)
-        summoned.order = tagCastCarried(
-            summoned.order,
-            plan.order,
-            resolution.targetIds,
-            castZoneId
-        );
-
-    const terrainMap = spellTerrainEffects({
-        map: zoneMap ?? ctx.meta.map,
-        effects: spell.definition.effects.filter(
-            (e) => e.kind === 'createTerrain'
-        ),
-        spell,
-        caster,
-        participants: summoned.order,
-        targetIds: resolution.targetIds,
-        cells: resolution.cells,
-        round: ctx.scene.round,
-        concentrationOf: result.concentration,
-        dc,
-        cellFeet: cellFeetOf(ctx.meta.rules),
-        castLevel: plan.castLevel,
-    });
-
-    const mapEffects = spellMapEffects({
-        map: terrainMap ?? zoneMap ?? ctx.meta.map,
-        effects: battleMapEffectsOf(spell.definition, data.optionIndex),
-        spell,
-        caster,
-        participants: summoned.order,
-        targetIds: resolution.targetIds,
-        centre: resolution.centre,
-        round: ctx.scene.round,
-        concentrationOf: result.concentration,
-        rules: ctx.meta.rules,
-        visionRadius:
-            ctx.meta.mapState?.fog?.visionRadius ?? FOG_DEFAULT_VISION_RADIUS,
-    });
-
-    const afterMapFx = mapEffects.map ?? terrainMap ?? zoneMap ?? ctx.meta.map;
-
-    const burned =
-        afterMapFx &&
-        flatEffects(spell.definition.effects).some(
-            (e) => isDamageEffect(e) && 'damageType' in e && e.damageType === 'fire'
-        )
-            ? burnByCast({
-                  map: afterMapFx,
-                  participants: summoned.order,
-                  cells: resolution.cells,
-                  targetIds: resolution.targetIds,
-                  ctx: {
-                      round: ctx.scene.round,
-                      rng,
-                      rules: ctx.meta.rules,
-                  },
-              })
-            : null;
-
-    if (burned) summoned.order = burned.participants;
-
-    const map = burned?.map ?? mapEffects.map ?? terrainMap ?? zoneMap;
-
-    const mapLines = [
-        ...mapEffects.messages,
-        ...(burned?.messages ?? []),
-        ...(worldTravelOf(spell.definition) &&
-        spell.definition.effects.every((e) => e.kind === 'worldTravel')
-            ? [
-                  textRef('battleLog.spellFx.outOfBattleOnly', {
-                      spell: spell.name,
-                  }),
-              ]
-            : []),
-    ];
+    const action = withLines(prefixed(plan, result.battleAction), [
+        ...summoned.messages,
+        ...transformed.messages,
+        ...paid.lines,
+    ]);
 
     return {
-        participants: summoned.order,
+        participants: onMap.order,
         pending: ctx.pending,
-        events: [battleActionToEvent(withLines(action, mapLines))],
-        ...(map && { scene: { map } }),
+        events: [battleActionToEvent(withLines(action, onMap.lines))],
+        ...(onMap.map && { scene: { map: onMap.map } }),
         ...(result.interruptedIds && {
             response: { interruptedIds: result.interruptedIds },
         }),
     };
 }
+
+function spendUses(
+    plan: CastPlan,
+    order: BattleParticipant[]
+): BattleParticipant[] {
+    const { ctx, spell, caster, source } = plan;
+
+    const spent = source.legendaryAbility
+        ? spendLegendaryCast(order, plan, source.legendaryAbility)
+        : order;
+
+    if (source.free) return spent;
+
+    return updateParticipant(spent, caster.basicInfo.id, (p) =>
+        recordSpellUse(
+            p,
+            spell.id,
+            spell.definition.casting?.limits,
+            ctx.scene.round,
+            spell.name
+        )
+    );
+}
+
+const prefixed = (
+    { source: { legendaryAbility } }: CastPlan,
+    action: BattleAction
+): BattleAction =>
+    legendaryAbility
+        ? withPrefix(
+              action,
+              `${legendaryAbility.limits?.lair ? '🏰' : '👑'} ${legendaryAbility.name} — `
+          )
+        : action;

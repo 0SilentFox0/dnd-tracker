@@ -11,19 +11,19 @@ import {
 import { DRAG_THRESHOLD, usePanPinch } from './usePanPinch';
 
 import {
-    clampOffset,
-    focusAt,
-    INITIAL_VIEWPORT,
-    type Viewport,
-    zoomAt,
-    type ZoomBounds,
-} from '@/lib/utils/common/viewport-math';
+    aimCamera,
+    type Camera,
+    IDENTITY,
+    panCamera,
+    type SheetBounds,
+    sheetLimits,
+    wheelFactor,
+    zoomCamera,
+} from '@/lib/utils/common/camera';
 
 const DEFAULT_MIN_ZOOM = 1;
 
 const DEFAULT_MAX_ZOOM = 3;
-
-const WHEEL_STEP = 1.1;
 
 export { DRAG_THRESHOLD };
 
@@ -34,8 +34,16 @@ export interface ViewportOptions {
     containerRef?: RefObject<HTMLDivElement | null>;
     minZoom?: number;
     maxZoom?: number;
-    crop?: ZoomBounds['crop'];
+    crop?: SheetBounds['crop'];
 }
+
+type Sheet = Pick<DOMRect, 'width' | 'height'>;
+
+/** A point of the sheet by its share of each side; the middle by default. */
+const pointOf = (sheet: Sheet | undefined, nx = 0.5, ny = 0.5) => ({
+    x: nx * (sheet?.width ?? 0),
+    y: ny * (sheet?.height ?? 0),
+});
 
 export function useViewport({
     panLocked = false,
@@ -46,9 +54,9 @@ export function useViewport({
     maxZoom = DEFAULT_MAX_ZOOM,
     crop,
 }: ViewportOptions = {}) {
-    const [view, setView] = useState<Viewport>(INITIAL_VIEWPORT);
+    const [view, setView] = useState<Camera>(IDENTITY);
 
-    const bounds = useRef<ZoomBounds>({ min: minZoom, max: maxZoom });
+    const bounds = useRef<SheetBounds>({ min: minZoom, max: maxZoom });
 
     const cropX = crop?.x ?? 0;
 
@@ -64,6 +72,16 @@ export function useViewport({
         };
     }, [minZoom, maxZoom, cropped, cropX, cropY]);
 
+    const limitsOf = useCallback(
+        (sheet: Sheet | undefined) =>
+            sheetLimits(
+                bounds.current,
+                sheet?.width ?? 0,
+                sheet?.height ?? 0
+            ),
+        []
+    );
+
     const ownRef = useRef<HTMLDivElement>(null);
 
     const containerRef = suppliedRef ?? ownRef;
@@ -75,24 +93,15 @@ export function useViewport({
 
             if (!rect) return;
 
-            const crop = bounds.current.crop;
+            const { crop } = bounds.current;
+
+            const limits = limitsOf(rect);
 
             setView((v) =>
-                v.zoom > 1 || crop
-                    ? {
-                          ...v,
-                          x: clampOffset(v.x + dx, v.zoom, rect.width, crop?.x),
-                          y: clampOffset(
-                              v.y + dy,
-                              v.zoom,
-                              rect.height,
-                              crop?.y
-                          ),
-                      }
-                    : v
+                v.zoom > 1 || crop ? panCamera(v, dx, dy, limits) : v
             );
         },
-        [containerRef]
+        [containerRef, limitsOf]
     );
 
     const gestures = usePanPinch({
@@ -102,15 +111,7 @@ export function useViewport({
         onPan: panBy,
         onPinch: ({ factor, mx, my }, rect) => {
             setView((v) =>
-                zoomAt(
-                    v,
-                    v.zoom * factor,
-                    mx,
-                    my,
-                    rect.width,
-                    rect.height,
-                    bounds.current
-                )
+                zoomCamera(v, factor, { x: mx, y: my }, limitsOf(rect))
             );
         },
         onWheel: (e, rect) => {
@@ -119,52 +120,41 @@ export function useViewport({
 
             e.preventDefault();
 
-            const factor = e.deltaY < 0 ? WHEEL_STEP : 1 / WHEEL_STEP;
+            const at = { x: e.clientX - rect.left, y: e.clientY - rect.top };
 
-            setView((v) =>
-                zoomAt(
-                    v,
-                    v.zoom * factor,
-                    e.clientX - rect.left,
-                    e.clientY - rect.top,
-                    rect.width,
-                    rect.height,
-                    bounds.current
-                )
-            );
+            const factor = wheelFactor(e);
+
+            setView((v) => zoomCamera(v, factor, at, limitsOf(rect)));
         },
     });
 
-    const reset = useCallback(() => setView(INITIAL_VIEWPORT), []);
+    const reset = useCallback(() => setView(IDENTITY), []);
 
     const zoomBy = useCallback(
         (factor: number) => {
-            const el = containerRef.current;
-
-            const rect = el?.getBoundingClientRect();
-
-            const w = rect?.width ?? 0;
-
-            const h = rect?.height ?? 0;
+            const sheet = containerRef.current?.getBoundingClientRect();
 
             setView((v) =>
-                zoomAt(v, v.zoom * factor, w / 2, h / 2, w, h, bounds.current)
+                zoomCamera(v, factor, pointOf(sheet), limitsOf(sheet))
             );
         },
-        [containerRef]
+        [containerRef, limitsOf]
     );
 
     const focusOn = useCallback(
         (nx: number, ny: number, zoom: number) => {
-            const rect = containerRef.current?.getBoundingClientRect();
+            const sheet = containerRef.current?.getBoundingClientRect();
 
-            const w = rect?.width ?? 0;
-
-            const h = rect?.height ?? 0;
-
-            setView((v) => focusAt(v, nx, ny, zoom, w, h, bounds.current));
+            setView((v) =>
+                aimCamera(
+                    pointOf(sheet, nx, ny),
+                    pointOf(sheet),
+                    Math.max(v.zoom, zoom),
+                    limitsOf(sheet)
+                )
+            );
         },
-        [containerRef]
+        [containerRef, limitsOf]
     );
 
     const rescale = useCallback(
@@ -173,19 +163,19 @@ export function useViewport({
 
             const { crop, min } = bounds.current;
 
-            setView((v) => {
-                if (!crop || !rect) return { ...v, x: v.x * k, y: v.y * k };
+            const { hold } = limitsOf(rect);
 
-                const zoom = Math.max(v.zoom, min);
-
-                return {
-                    zoom,
-                    x: clampOffset(v.x * k, zoom, rect.width, crop.x),
-                    y: clampOffset(v.y * k, zoom, rect.height, crop.y),
-                };
-            });
+            setView((v) =>
+                crop && rect
+                    ? hold({
+                          zoom: Math.max(v.zoom, min),
+                          x: v.x * k,
+                          y: v.y * k,
+                      })
+                    : { ...v, x: v.x * k, y: v.y * k }
+            );
         },
-        [containerRef]
+        [containerRef, limitsOf]
     );
 
     return {

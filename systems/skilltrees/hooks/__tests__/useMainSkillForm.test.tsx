@@ -11,7 +11,10 @@ const h = vi.hoisted(() => ({
 }));
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: h.push }) }));
-vi.mock('@/lib/hooks/common', () => ({ useNavigateFresh: () => h.navigate }));
+vi.mock('@/lib/hooks/common', async (importOriginal) => ({
+    ...(await importOriginal<object>()),
+    useNavigateFresh: () => h.navigate,
+}));
 vi.mock('@/systems/skilltrees/hooks/useMainSkills', () => ({
     useUpdateMainSkill: () => ({
         mutateAsync: h.mutateAsync,

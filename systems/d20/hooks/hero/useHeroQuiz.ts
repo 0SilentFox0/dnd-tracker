@@ -9,8 +9,7 @@ import { useOpenSpellPicks } from './useOpenSpellPicks';
 import { type QuizCreateLive, useQuizCreate } from './useQuizCreate';
 
 import type { CharacterTypeValue } from '@/lib/constants/characters';
-import { useDmQuiz, useFirstOption } from '@/lib/hooks/characters';
-import { useRaces } from '@/lib/hooks/races';
+import { useDmQuiz, useFirstOption, useRaces } from '@/lib/hooks/systems-kit';
 import type { SystemSelection } from '@/lib/utils/rules/systems/catalog';
 import { useClassMode } from '@/systems/d20/hooks/classes';
 import { issueStep } from '@/systems/d20/rules/quiz/board';

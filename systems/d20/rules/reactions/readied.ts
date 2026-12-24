@@ -2,21 +2,19 @@ import { D20_REACH } from '../attack/ability';
 import { pickMeleeAttack, reactionBlocker } from './reaction';
 
 import { reject } from '@/lib/utils/battle/actions/errors';
-import { actionReason } from '@/lib/utils/battle/actions/reasons';
-import type {
-    RunCoreActionInput,
-    RunCoreActionResult,
-} from '@/lib/utils/battle/actions/types';
 import { assertAttackAllowed } from '@/lib/utils/battle/attack/assert-allowed';
 import { getDisabledAttackKinds } from '@/lib/utils/battle/attack/disabled-attacks';
 import { attackReachError } from '@/lib/utils/battle/grid/reach-check';
 import {
     type ActionFlow,
+    actionReason,
     attackKindOf,
     findParticipant,
     isAttackable,
     isHostile,
     replaceParticipant,
+    type RunCoreActionInput,
+    type RunCoreActionResult,
 } from '@/lib/utils/battle/kit';
 import type { BattleParticipant } from '@/types/battle';
 

@@ -45,11 +45,13 @@ export function projectInput(
                 ...book,
                 ...(Array.isArray(book.data)
                     ? {
-                          data: book.data.filter(
-                              (_, chapter) =>
-                                  !excludedChapters.includes(
-                                      `${kind}[${index}].data[${chapter}]`
-                                  )
+                          // null keeps the place: a chapter is identified by its position
+                          data: book.data.map((chapter, at) =>
+                              excludedChapters.includes(
+                                  `${kind}[${index}].data[${at}]`
+                              )
+                                  ? null
+                                  : chapter
                           ),
                       }
                     : {}),

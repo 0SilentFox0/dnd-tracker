@@ -7,8 +7,8 @@ import {
     useBattleSceneActions,
     useBattleSceneData,
     useBattleSceneStatus,
-} from '@/lib/hooks/battle';
-import { useSpellsByIds } from '@/lib/hooks/spells';
+    useSpellsByIds,
+} from '@/lib/hooks/systems-kit';
 import { legendaryOp } from '@/systems/d20/api/battle';
 import { legendaryChoices } from '@/systems/d20/rules/legendary/choices';
 import type { BattleParticipant, LegendaryOption } from '@/types/battle';

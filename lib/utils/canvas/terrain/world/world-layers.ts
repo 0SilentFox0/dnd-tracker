@@ -1,5 +1,6 @@
 import { WORLD_TEXTURES } from '@/lib/constants/terrain/world-channels';
-import type { Program } from '@/lib/utils/canvas/terrain/gl';
+import type { Program } from '@/lib/utils/canvas/gl';
+import { onChange } from '@/lib/utils/canvas/terrain/on-change';
 import type { TerrainFrame } from '@/lib/utils/canvas/terrain/renderer-types';
 import type { StampLayer } from '@/lib/utils/canvas/terrain/stamp-layer';
 import { type AutoScatter, createAutoScatter } from '@/lib/utils/canvas/terrain/world/auto-scatter';
@@ -10,9 +11,11 @@ import { createRoadLayer, type RoadLayer } from '@/lib/utils/canvas/terrain/worl
 import type { DirtyRect } from '@/lib/utils/terrain/mask/brush';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import type { TerrainWorker } from '@/lib/workers/terrain-client';
-import type { AtlasTone, TerrainScene } from '@/types/terrain';
+import type { AtlasTone, TerrainPath, TerrainScene } from '@/types/terrain';
 
 const LIFT_UNIT = 5;
+
+const NO_PATHS: readonly TerrainPath[] = [];
 
 export interface WorldSceneLook {
     tone: AtlasTone;
@@ -62,6 +65,10 @@ export function createWorldLayers(gl: WebGL2RenderingContext, triVao: WebGLVerte
         stamps: stamps.setAuto,
     });
 
+    const setRivers = onChange((paths: readonly TerrainPath[], unit: number) => rivers?.set(paths, unit));
+
+    const setRoads = onChange((paths: readonly TerrainPath[], unit: number) => roads?.set(paths, unit));
+
     const bindLift = (prog: Program) => pass?.bindLift(prog, LIFT_UNIT);
 
     return {
@@ -74,9 +81,9 @@ export function createWorldLayers(gl: WebGL2RenderingContext, triVao: WebGLVerte
             scene = next;
             rivers ??= createRiverLayer(gl);
             rivers?.setTone(tone);
-            rivers?.set(seaRivers ? next.paths : [], unit);
+            setRivers(seaRivers ? next.paths : NO_PATHS, unit);
             roads ??= createRoadLayer(gl);
-            roads?.set(next.style === 'ink' ? [] : next.paths, unit);
+            setRoads(next.style === 'ink' ? NO_PATHS : next.paths, unit);
             pass ??= createWorldPass(gl, triVao);
 
             if (!pass) throw new Error('terrain: world pass unavailable');

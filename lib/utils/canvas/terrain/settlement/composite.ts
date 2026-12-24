@@ -1,4 +1,4 @@
-import { bindUnit, type Program } from '@/lib/utils/canvas/terrain/gl';
+import { bindUnit, type Program } from '@/lib/utils/canvas/gl';
 import { setFrameUniforms, type SettlementFrame, type SuRect } from '@/lib/utils/canvas/terrain/settlement/frame';
 import type { StyleKey } from '@/lib/utils/canvas/terrain/settlement/style';
 import type { Settlement } from '@/types/terrain';

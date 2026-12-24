@@ -10,7 +10,7 @@ import {
     WORLD_TEXTURES,
     worldScaleOf,
 } from '@/lib/constants/terrain/world-channels';
-import { bindUnit, type Program } from '@/lib/utils/canvas/terrain/gl';
+import { bindUnit, type Program } from '@/lib/utils/canvas/gl';
 import type { TerrainFrame } from '@/lib/utils/canvas/terrain/renderer-types';
 import { createTextureMap } from '@/lib/utils/canvas/terrain/texture-map';
 import { createToneSet, type ToneSet } from '@/lib/utils/canvas/terrain/tone-program';

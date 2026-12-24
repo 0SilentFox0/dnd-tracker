@@ -5,7 +5,8 @@ import { removeEffects } from '@/lib/utils/battle/conditions/query';
 import { isFallen } from '@/lib/utils/battle/grid/occupancy';
 import type { Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import type { BattleParticipant, TransformState } from '@/types/battle';
+import type { BattleParticipant } from '@/types/battle';
+import type { TransformState } from '@/types/battle-participant-state';
 import type { LogLine } from '@/types/text';
 
 export const transformKey = (castId: string) => `transform:${castId}`;

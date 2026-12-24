@@ -1,15 +1,14 @@
 import type { Prisma } from '@prisma/client';
 
-import { discardSlideFiles, slideUrls } from '../proposal-media';
+import { discardSlideFiles, slideUrls } from './media';
+import { reconcileLegacyProposal } from './reconcile';
 
 import 'server-only';
 import { readProposalOps } from '@/lib/ai/proposal-ops';
 import { prisma } from '@/lib/db';
-import { reconcileLegacyProposal } from '@/lib/server/assistant/legacy-proposals';
 import { withCampaignRuntimeWrite } from '@/lib/server/content/write';
 import { afterContentCommit } from '@/lib/server/content/write-context';
-import { toInputJson } from '@/lib/utils/common/json';
-import type { AiProposal, AiProposalOp, AiProposalStatus } from '@/types/ai';
+import type { AiProposal, AiProposalStatus } from '@/types/ai';
 
 export const SELECT = {
     id: true,
@@ -30,26 +29,6 @@ const toProposal = (r: Row): AiProposal => ({
     status: r.status as AiProposalStatus,
     createdAt: r.createdAt.toISOString(),
 });
-
-export async function createProposal(
-    ctx: { campaignId: string; threadId: string | null },
-    pageId: string,
-    summary: string,
-    ops: AiProposalOp[]
-): Promise<AiProposal> {
-    const row = await prisma.aiProposal.create({
-        data: {
-            campaignId: ctx.campaignId,
-            threadId: ctx.threadId,
-            pageId,
-            summary,
-            ops: toInputJson(ops),
-        },
-        select: SELECT,
-    });
-
-    return toProposal(row);
-}
 
 export async function listProposals(
     campaignId: string,

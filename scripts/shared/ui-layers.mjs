@@ -30,6 +30,7 @@ export const SYSTEM_UI_KIT = [
     '@/components/abilities/flow/AbilityFlow',
     '@/components/artifacts/ArtifactCard',
     '@/components/content-copy/ContentCopyButton',
+    '@/components/feats/ChoicePills',
     '@/components/content-import/shared/ContentTransferButtons',
     '@/components/content-import/shared/SourceNotes',
     '@/components/onboarding/OnboardingHint',

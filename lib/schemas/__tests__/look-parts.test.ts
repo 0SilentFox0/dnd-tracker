@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { battleMapObject } from '../battles';
+import { battleMapObject } from '../battle-map-config';
 import { lookLightSchema, mapLookSchema } from '../look-parts';
 
 import { MAZE_LIMITS } from '@/lib/constants/battle';

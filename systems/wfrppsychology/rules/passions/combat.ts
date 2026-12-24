@@ -1,8 +1,15 @@
 import { AttackType } from '@/lib/constants/battle';
-import { withAttacksLeft } from '@/lib/utils/battle/attack/attacks-left';
-import { attackKindOf, BattleRuleError } from '@/lib/utils/battle/kit';
-import { ruleErrorOf } from '@/lib/utils/battle/store/errors';
-import { EXPLODE_SAFETY_CAP, explodeRolls, rollDie } from '@/lib/utils/common/dice';
+import {
+    attackKindOf,
+    BattleRuleError,
+    ruleErrorOf,
+    withAttacksLeft,
+} from '@/lib/utils/battle/kit';
+import {
+    EXPLODE_SAFETY_CAP,
+    explodeRolls,
+    rollDie,
+} from '@/lib/utils/common/dice';
 import type {
     ActionAssertCtx,
     MitigateCtx,
@@ -10,7 +17,13 @@ import type {
     ResolveAttackCtx,
     TurnStateReset,
 } from '@/lib/utils/rules/systems/types';
-import { editionOf, groupLabel, inGroup, WFRP_ERRORS, wfrpState } from '@/systems/wfrp/rules/public';
+import {
+    editionOf,
+    groupLabel,
+    inGroup,
+    WFRP_ERRORS,
+    wfrpState,
+} from '@/systems/wfrp/rules/public';
 import {
     FRENZY_DAMAGE_BONUS,
     frenzyMoveAllowed,

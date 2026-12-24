@@ -1,7 +1,8 @@
 import { type CampaignLayer } from '@/lib/db/layer/cache';
 import { type LayerConfig } from '@/lib/db/layer/config';
-import { baseVisible, planArgs, resolveRelations } from '@/lib/db/layer/read';
+import { planArgs, resolveRelations } from '@/lib/db/layer/relations';
 import { asLocalShape, assertSupported, campaignLayer, type Ctx, expose, local, localByPublicId, localWhere, overlayOf, type Query, type Row, splitWhere, touch, UNSUPPORTED_OPS } from '@/lib/db/layer/shared';
+import { baseVisible } from '@/lib/db/layer/visible';
 import { currentContentWrite } from '@/lib/server/content/write-context';
 import { contentRowHash } from '@/lib/utils/content/row-hash';
 

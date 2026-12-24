@@ -10,11 +10,13 @@ import {
     actionExpected,
     actionExternalResult,
     externalRun,
+    preconditionsHold,
     readExternalState,
 } from './execution-state';
 import { executionModeFor, type ExecutorDeps } from './executor-deps';
 import { intentOwner } from './intent-store';
 import { confirmationFor } from './policy';
+import { receiptBase } from './receipts';
 import type {
     ActionExecutionContext,
     AssistantCaller,
@@ -34,7 +36,6 @@ import {
 import { lockCampaignRow } from '@/lib/server/campaigns/lock';
 import { ContentError, parseInput } from '@/lib/server/content/errors';
 import { runContentWriteContext } from '@/lib/server/content/write-context';
-import { requestDigest } from '@/lib/utils/battle/store/stable-json';
 import { toInputJson } from '@/lib/utils/common/json';
 
 export type IntentTransactionOutcome =
@@ -193,7 +194,7 @@ async function authorizeExecution(
     );
 }
 
-async function markStale({ tx, row, done }: ExecScope) {
+async function markStale({ tx, row, done, action }: ExecScope) {
     await tx.assistantIntent.update({
         where: { id: row.id },
         data: { status: 'stale' },
@@ -205,27 +206,8 @@ async function markStale({ tx, row, done }: ExecScope) {
             data: { status: 'stale' },
         });
 
-    if (row.legacyProposalId)
-        await tx.aiProposal.updateMany({
-            where: {
-                id: row.legacyProposalId,
-                campaignId: row.campaignId,
-                status: 'pending',
-            },
-            data: { status: 'stale' },
-        });
+    await action.onClosed?.(tx, row, 'stale');
 }
-
-const receiptBase = (row: AssistantIntent) => ({
-    intentId: row.id,
-    campaignId: row.campaignId,
-    userId: row.userId,
-    originTokenId: row.originTokenId,
-    originKey: row.originKey,
-    requestId: row.requestId,
-    requestHash: row.requestHash,
-    actionId: row.actionId,
-});
 
 async function startExternalRun(
     { tx, row, action }: ExecScope,
@@ -350,11 +332,7 @@ async function executeInScope(
             ? null
             : parseInput(preparedPreviewSchema, prepared);
 
-    if (
-        !fresh ||
-        requestDigest(fresh.preconditions) !==
-            requestDigest(actionExpected(row.expected))
-    ) {
+    if (!fresh || !preconditionsHold(fresh, row.expected)) {
         await markStale(scope);
 
         return { kind: 'conflict', error: conflict() };

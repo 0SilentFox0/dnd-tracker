@@ -4,11 +4,11 @@ import {
     grappleKey,
     releaseGrapples,
 } from '@/lib/utils/battle/conditions/grapple-links';
-import { isAdjacentOnMap } from '@/lib/utils/battle/grid/adjacency';
-import { canStand } from '@/lib/utils/battle/grid/occupancy';
 import {
+    canStand,
     hasCondition,
     isActive,
+    isAdjacentOnMap,
     replaceParticipant,
     textRef,
 } from '@/lib/utils/battle/kit';

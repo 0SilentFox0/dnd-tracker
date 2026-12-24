@@ -3,6 +3,12 @@
 import { useMemo, useReducer } from 'react';
 
 import { AttackType } from '@/lib/constants/battle';
+import {
+    ammoView,
+    hitsUnknownDefense,
+    judgedTargets,
+    riderView,
+} from '@/lib/hooks/battle/attack/attack-view';
 import { useAttackActions } from '@/lib/hooks/battle/attack/useAttackActions';
 import { useAttackSteps } from '@/lib/hooks/battle/attack/useAttackSteps';
 import { useAttackSubmit } from '@/lib/hooks/battle/attack/useAttackSubmit';
@@ -10,8 +16,6 @@ import { useAttackTargets } from '@/lib/hooks/battle/attack/useAttackTargets';
 import { useSegmentTargets } from '@/lib/hooks/battle/attack/useSegmentTargets';
 import { useBattleRules } from '@/lib/hooks/battle/scene/useBattleRules';
 import { useBattleSceneData } from '@/lib/hooks/battle/scene/useBattleScene';
-import type { StrikeRiderEffect } from '@/lib/utils/abilities/schema';
-import { ammoStatus } from '@/lib/utils/battle/ammo';
 import { attackCounter } from '@/lib/utils/battle/attack/attacks-left';
 import { critDoublesDice } from '@/lib/utils/battle/attack/crit-dice';
 import { effectiveAttack } from '@/lib/utils/battle/attack/effective-attack';
@@ -22,7 +26,7 @@ import {
     initialAttackFlow,
     strikeMode,
 } from '@/lib/utils/battle/flows';
-import { canSeeExactStats, weaponPreview } from '@/lib/utils/battle/view';
+import { weaponPreview } from '@/lib/utils/battle/view';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -89,36 +93,12 @@ export function useAttackWizard(
         [attacker, attacks, order, isOpen, scene.battle.rules]
     );
 
-    const attackTarget = ruleSystemOf(scene.battle.rules).combat.attackTarget;
-
-    const judged = {
-        target:
-            serverJudged && attacker && attack
-                ? (attackTarget?.(attacker, attack, scene.battle.rules) ?? null)
-                : null,
-        sceneState,
-        attackerSide: attacker?.basicInfo.side,
-        weaponTargets:
-            serverJudged && attacker && isOpen
-                ? Object.fromEntries(
-                      attacks.map((a) => [
-                          a.id ?? a.name,
-                          attackTarget?.(attacker, a, scene.battle.rules)
-                              ?.target,
-                      ])
-                  )
-                : {},
-    };
-
-    const unknownDefense = state.strikes.some((s) => {
-        const t = byId(s.targetId);
-
-        return (
-            (s.outcome === 'hit' || s.outcome === 'crit') &&
-            !!t &&
-            !canSeeExactStats(t, scene.viewer)
-        );
-    });
+    const { target, weaponTargets } = judgedTargets(
+        serverJudged ? attacker : null,
+        attack,
+        isOpen ? attacks : [],
+        rules
+    );
 
     const currentStrike = state.strikes[state.index];
 
@@ -154,38 +134,9 @@ export function useAttackWizard(
 
     const view = {
         rules: scene.battle.rules,
-        cunning: cunningOffer && {
-            options: cunningOffer.options.map((o) => ({
-                ...o,
-                effect: o.effect as StrikeRiderEffect,
-                selected: !!state.cunningStrike?.includes(
-                    o.effect as StrikeRiderEffect
-                ),
-            })),
-            maxEffects: cunningOffer.maxEffects,
-            sneakDice: cunningOffer.sneakDice,
-        },
+        cunning: riderView(cunningOffer, state.cunningStrike),
         attacker,
-        ammo: attacker
-            ? Object.fromEntries(
-                  attacks.flatMap((a) =>
-                      a.id && a.ammo?.capacity
-                          ? [
-                                [
-                                    a.id,
-                                    {
-                                        status: ammoStatus(attacker, a),
-                                        left:
-                                            attacker.battleData.ammo?.[a.id] ??
-                                            a.ammo.capacity,
-                                        capacity: a.ammo.capacity,
-                                    },
-                                ] as const,
-                            ]
-                          : []
-                  )
-              )
-            : {},
+        ammo: ammoView(attacker, attacks),
         attack,
         attacks,
         pools: attackPools,
@@ -194,11 +145,16 @@ export function useAttackWizard(
         estimate,
         cover,
         unreachable,
-        unknownDefense,
+        unknownDefense: hitsUnknownDefense(state.strikes, order, scene.viewer),
         previews,
         dice,
         serverJudged,
-        judged,
+        judged: {
+            target,
+            sceneState,
+            attackerSide: attacker?.basicInfo.side,
+            weaponTargets,
+        },
         attackKind: attack
             ? attackKindOf(attack.type) === AttackType.RANGED
                 ? ('ranged' as const)

@@ -16,7 +16,7 @@ import { fortuneControls } from './fortune-controls';
 import { btn } from '@/components/battle/wizards/attack/shared';
 import { HudButton } from '@/components/hud';
 import type { RollBodyProps } from '@/components/systems/types';
-import { useText } from '@/lib/i18n/use-text';
+import { useText } from '@/lib/hooks/systems-kit';
 import { cn } from '@/lib/utils';
 import { lockedRollSource } from '@/lib/utils/battle/flows/attack-flow';
 

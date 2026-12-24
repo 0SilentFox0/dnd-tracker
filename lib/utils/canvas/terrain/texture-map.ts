@@ -1,4 +1,4 @@
-import { createTexture, uploadImage } from '@/lib/utils/canvas/terrain/gl';
+import { createTexture, uploadImage } from '@/lib/utils/canvas/gl';
 
 /** One light grey texel: stands in for a texture that is still loading. */
 export function createBlankTexture(gl: WebGL2RenderingContext): WebGLTexture {

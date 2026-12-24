@@ -1,74 +1,74 @@
-import type { Dispatch } from 'react';
-
-import type {
-    BattleSceneData,
-    BattleSceneRun,
-} from '@/lib/hooks/battle/types';
+import type { SpellBookActionsContext } from '@/lib/hooks/battle/spells/spell-actions-types';
+import { spellSourceActions } from '@/lib/hooks/battle/spells/spell-source-actions';
 import { textRef } from '@/lib/i18n/text-ref';
-import {
-    buildSpellPick,
-    defaultGrant,
-    slotOptions,
-    type SpellFlowAction,
-    type SpellFlowState,
-    spellPayload,
-    spellSourceModel,
-} from '@/lib/utils/battle/flows';
+import { spellPayload } from '@/lib/utils/battle/flows';
 import { slotLevels } from '@/lib/utils/battle/view';
 import { cryptoRandom, rollDie } from '@/lib/utils/common/dice';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { BattleParticipant } from '@/types/battle';
-import type { BookSpell } from '@/types/spells';
 
-type Grants = ReturnType<typeof spellSourceModel>;
+/** Rolls the dice the caster has not entered: damage always, saves and attacks where they are missing */
+function rollMissing({
+    flow: { state, dispatch },
+    saveTargetIds,
+    dice,
+}: SpellBookActionsContext) {
+    state.pick?.diceSlots.forEach((sides, i) =>
+        dispatch({
+            type: 'SET_DAMAGE',
+            index: i,
+            value: rollDie(sides, cryptoRandom),
+        })
+    );
 
-export interface SpellBookActionsContext {
-    caster: BattleParticipant | null;
-    selected: BookSpell | null;
-    levels: number[];
-    flow: { state: SpellFlowState; dispatch: Dispatch<SpellFlowAction> };
-    root: SpellFlowState;
-    scene: Pick<BattleSceneData, 'battle' | 'viewer'>;
-    ops: BattleSceneRun;
-    source: Pick<
-        Grants,
-        'grantsOf' | 'canSlot' | 'slotChoices' | 'selectedGrant'
-    >;
-    build(
-        s: BookSpell,
-        opts?: { castLevel?: number; test?: boolean }
-    ): ReturnType<typeof buildSpellPick>;
-    inRange(p: BattleParticipant): boolean;
-    saveTargetIds: string[];
-    bypassCost: boolean;
-    dice: { attack?: number; save?: number };
-    setFinishLong(value: boolean): void;
-    onDone?: () => void;
+    const saveDice = dice.save;
+
+    if (saveDice)
+        saveTargetIds.forEach(
+            (id) =>
+                state.saves[id] === undefined &&
+                dispatch({
+                    type: 'SET_SAVE',
+                    id,
+                    value: rollDie(saveDice, cryptoRandom),
+                })
+        );
+
+    const attackDice = dice.attack;
+
+    if (state.pick?.needsAttackRolls && attackDice)
+        state.targetIds.forEach(
+            (id) =>
+                state.attacks[id] === undefined &&
+                dispatch({
+                    type: 'SET_ATTACK',
+                    id,
+                    value: rollDie(attackDice, cryptoRandom),
+                })
+        );
 }
 
-export function spellBookActions({
-    caster,
-    selected,
-    levels,
-    flow: { state, dispatch },
-    root: flow,
-    scene,
-    ops,
-    source: { grantsOf, canSlot, slotChoices, selectedGrant },
-    build,
-    inRange,
-    saveTargetIds,
-    bypassCost,
-    dice,
-    setFinishLong,
-    onDone,
-}: SpellBookActionsContext) {
+export function spellBookActions(context: SpellBookActionsContext) {
+    const {
+        caster,
+        selected,
+        levels,
+        flow: { state, dispatch },
+        root: flow,
+        scene,
+        ops,
+        inRange,
+        setFinishLong,
+        onDone,
+    } = context;
+
     const order = scene.battle.initiativeOrder;
 
     const firstUsable = (who: BattleParticipant) =>
         slotLevels(who).find((l) => l.current > 0)?.level ?? 0;
 
-    const actions = {
+    return {
+        ...spellSourceActions(context),
         open: (level?: number, casterOverride?: BattleParticipant) => {
             const who = casterOverride ?? caster;
 
@@ -81,78 +81,6 @@ export function spellBookActions({
                 });
         },
         setLevel: (level: number) => dispatch({ type: 'SET_LEVEL', level }),
-        pick: (s: BookSpell) => {
-            const grants = grantsOf(s);
-
-            const choices =
-                !bypassCost && canSlot(s)
-                    ? slotOptions(caster, s.level, scene.battle.rules)
-                    : [];
-
-            const first = grants.length === 0 ? choices[0] : undefined;
-
-            const grant = defaultGrant(grants, {
-                hasSlotChoices: choices.length > 0,
-                spellLevel: s.level,
-            });
-
-            dispatch({
-                type: 'PICK',
-                pick: build(s, {
-                    castLevel: grant?.castLevel ?? first?.castLevel,
-                    test: !grant,
-                }),
-                ...(first && { slotKey: first.key }),
-                ...(grant?.key && { grantKey: grant.key }),
-                ...(grant?.upcast &&
-                    grant.castLevel !== undefined && {
-                        castLevel: grant.castLevel,
-                    }),
-            });
-        },
-        setSlot: (key: string) => {
-            const option = selected && slotChoices.find((o) => o.key === key);
-
-            if (selected && option)
-                dispatch({
-                    type: 'SET_SLOT',
-                    slotKey: key,
-                    pick: build(selected, { castLevel: option.castLevel }),
-                });
-        },
-        setSource: (value: string) => {
-            if (!selected) return;
-
-            if (value.startsWith('slot:'))
-                return actions.setSlot(value.slice('slot:'.length));
-
-            const grant = grantsOf(selected).find(
-                (g) => g.key === value.slice('grant:'.length)
-            );
-
-            if (grant?.key) {
-                dispatch({
-                    type: 'SET_GRANT',
-                    grantKey: grant.key,
-                    pick: build(selected, {
-                        castLevel: grant.castLevel,
-                        test: false,
-                    }),
-                    ...(grant.upcast &&
-                        grant.castLevel !== undefined && {
-                            castLevel: grant.castLevel,
-                        }),
-                });
-            }
-        },
-        setCastLevel: (castLevel: number) => {
-            if (selected && selectedGrant)
-                dispatch({
-                    type: 'SET_CAST_LEVEL',
-                    castLevel,
-                    pick: build(selected, { castLevel, test: false }),
-                });
-        },
         setOption: (index: number) => dispatch({ type: 'SET_OPTION', index }),
         setPassenger: (id: string | undefined) =>
             dispatch({ type: 'SET_PASSENGER', id }),
@@ -219,41 +147,7 @@ export function spellBookActions({
             dispatch({ type: 'SET_SAVE', id, value: v }),
         setDamage: (i: number, v: number | undefined) =>
             dispatch({ type: 'SET_DAMAGE', index: i, value: v }),
-        aiDamage: () => {
-            state.pick?.diceSlots.forEach((sides, i) =>
-                dispatch({
-                    type: 'SET_DAMAGE',
-                    index: i,
-                    value: rollDie(sides, cryptoRandom),
-                })
-            );
-
-            const saveDice = dice.save;
-
-            if (saveDice)
-                saveTargetIds.forEach(
-                    (id) =>
-                        state.saves[id] === undefined &&
-                        dispatch({
-                            type: 'SET_SAVE',
-                            id,
-                            value: rollDie(saveDice, cryptoRandom),
-                        })
-                );
-
-            const attackDice = dice.attack;
-
-            if (state.pick?.needsAttackRolls && attackDice)
-                state.targetIds.forEach(
-                    (id) =>
-                        state.attacks[id] === undefined &&
-                        dispatch({
-                            type: 'SET_ATTACK',
-                            id,
-                            value: rollDie(attackDice, cryptoRandom),
-                        })
-                );
-        },
+        aiDamage: () => rollMissing(context),
         setCastRoll: (roll?: number, second?: number) =>
             dispatch({ type: 'SET_CAST_ROLL', roll, second }),
         setUseIngredient: (value: boolean) =>
@@ -265,6 +159,4 @@ export function spellBookActions({
         submit: () => dispatch({ type: 'SUBMIT' }),
         close: () => dispatch({ type: 'CLOSE' }),
     };
-
-    return actions;
 }

@@ -1,0 +1,77 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`usePlayerDraftGenerate > class mode rolls a campaign class, a ready portrait goes second 1`] = `"/a.webp"`;
+
+exports[`usePlayerDraftGenerate > rerolls the name, the scores and the story one at a time 1`] = `
+{
+  "archetype": "warrior",
+  "background": "Дитинство Елраніль минуло серед народу Elf, серед торговців, мандрівників і чуток про війну. Роки в ополченні загартували його, а перша велика битва назавжди змінила погляд на життя. Тепер він вирушає в мандри, щоб довести, що навіть звичайна людина здатна змінити хід історії.",
+  "charisma": 8,
+  "class": "Warrior",
+  "constitution": 14,
+  "dexterity": 13,
+  "goals": [
+    {
+      "kind": "main",
+      "text": "Знайти давній артефакт, що може змінити долю Ашану.",
+    },
+    {
+      "kind": "personal",
+      "text": "Дізнатися правду про своє походження.",
+    },
+  ],
+  "intelligence": 12,
+  "method": "standard",
+  "name": "Елраніль",
+  "primaryAbility": "strength",
+  "race": "Elf",
+  "strength": 15,
+  "wisdom": 10,
+}
+`;
+
+exports[`usePlayerDraftGenerate > rolls a whole hero field by field and shows what it wrote 1`] = `
+{
+  "pools": [
+    "Elf",
+    "characters.archetypes.mage.name",
+    "Розбійник",
+    "True Neutral",
+    "Енваель",
+    14,
+    12,
+    10,
+    14,
+    15,
+    10,
+    "",
+  ],
+  "values": {
+    "alignment": "Chaotic Evil",
+    "archetype": "rogue",
+    "background": "Рід Таленділ серед народу Elf колись був шанованим, та давній скандал зруйнував його добре ім'я. Невдале пограбування звело його з людиною, що показала справжнє ремесло тіні. Тепер він вирушає в мандри, щоб довести, що навіть звичайна людина здатна змінити хід історії.",
+    "charisma": 10,
+    "class": "Розбійник",
+    "classId": undefined,
+    "constitution": 13,
+    "dexterity": 15,
+    "goals": [
+      {
+        "kind": "main",
+        "text": "Знайти давній артефакт, що може змінити долю Ашану.",
+      },
+      {
+        "kind": "personal",
+        "text": "Знайти зниклого родича, про якого давно немає звісток.",
+      },
+    ],
+    "intelligence": 14,
+    "method": "standard",
+    "name": "Таленділ",
+    "primaryAbility": "dexterity",
+    "race": "Elf",
+    "strength": 8,
+    "wisdom": 12,
+  },
+}
+`;

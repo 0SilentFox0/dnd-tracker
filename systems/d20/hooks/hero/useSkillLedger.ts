@@ -5,7 +5,7 @@ import { useCallback, useMemo } from 'react';
 import type { ChoiceRefsView } from './useChoiceRefs';
 
 import type { AbilityKey } from '@/lib/constants/abilities';
-import { useCampaignRules } from '@/lib/hooks/campaigns';
+import { useCampaignRules } from '@/lib/hooks/systems-kit';
 import {
     nextManualLevel,
     type SkillLevel,

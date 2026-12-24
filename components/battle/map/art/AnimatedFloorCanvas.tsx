@@ -8,7 +8,7 @@ import {
     type FloorLayer,
 } from './animated-floor-renderer';
 
-import { useCoarsePointer } from '@/lib/hooks/common';
+import { useCoarsePointer, useWebglContext } from '@/lib/hooks/common';
 import { bakePixelSize } from '@/lib/utils/battle/map-art/bake-size';
 import type { MapDims } from '@/lib/utils/battle/map-art/scene';
 import type { AnimatedFloorGroup, FloorAnimationMode } from '@/lib/utils/canvas/map-art/animated-cells';
@@ -40,7 +40,7 @@ export function AnimatedFloorCanvas({ map, groups, assets, mode, css, onLive }: 
 
     const t0Ref = useRef<number | null>(null);
 
-    const [generation, setGeneration] = useState(0);
+    const { lost, generation } = useWebglContext(canvas);
 
     const mask = useMemo(
         () => bakePixelSize(map, FLOOR_MASK_PX),
@@ -71,7 +71,7 @@ export function AnimatedFloorCanvas({ map, groups, assets, mode, css, onLive }: 
     useEffect(() => {
         if (!canvas) return;
 
-        const next = createAnimatedFloorRenderer(canvas);
+        const next = lost ? null : createAnimatedFloorRenderer(canvas);
 
         if (!next) {
             onLive(false);
@@ -81,28 +81,11 @@ export function AnimatedFloorCanvas({ map, groups, assets, mode, css, onLive }: 
 
         rendererRef.current = next;
 
-        const lost = (e: Event) => {
-            e.preventDefault();
+        return () => {
             rendererRef.current = null;
             next.dispose();
-            onLive(false);
         };
-
-        const restored = () => setGeneration((g) => g + 1);
-
-        canvas.addEventListener('webglcontextlost', lost);
-        canvas.addEventListener('webglcontextrestored', restored);
-
-        return () => {
-            canvas.removeEventListener('webglcontextlost', lost);
-            canvas.removeEventListener('webglcontextrestored', restored);
-
-            if (rendererRef.current === next) {
-                rendererRef.current = null;
-                next.dispose();
-            }
-        };
-    }, [canvas, generation, onLive]);
+    }, [canvas, lost, generation, onLive]);
 
     useEffect(() => {
         const renderer = rendererRef.current;

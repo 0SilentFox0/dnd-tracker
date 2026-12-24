@@ -1,4 +1,4 @@
-import { createTexture, uploadImage } from '@/lib/utils/canvas/terrain/gl';
+import { createTexture, uploadImage } from '@/lib/utils/canvas/gl';
 import { createShadowCache } from '@/lib/utils/canvas/terrain/settlement/filter';
 import { type MakeCanvas, MAX_EDGE, type SettlementFrame, type SettlementView, type SuRect } from '@/lib/utils/canvas/terrain/settlement/frame';
 import type { LayerPainter } from '@/lib/utils/canvas/terrain/settlement/layer-painter';

@@ -8,7 +8,7 @@ import type { LightLevel } from '@/lib/constants/battle-light';
 import type { WEATHER_KINDS } from '@/lib/constants/battle-weather';
 import type { MapBiome } from '@/lib/constants/map-biomes';
 import type { FxImpact } from '@/lib/utils/battle/fx';
-import type { GridWindow } from '@/lib/utils/battle/grid/layout';
+import type { GridWindow } from '@/lib/utils/battle/grid/grid-window';
 import type { ModeView } from '@/lib/utils/battle/modes/types';
 import type { ZoneTrigger } from '@/lib/utils/spells/model/schema';
 import type { ActiveEffect } from '@/types/battle';

@@ -85,6 +85,43 @@ describe('terrainZoneSpell', () => {
         });
     });
 
+    describe('a zone that also hurts or saves is left to the DM with a warning', () => {
+        const sphere =
+            'A 20-foot-radius sphere of cold darkness opens at a point within range. The area is difficult terrain.';
+
+        const hurts =
+            'A creature that starts its turn in the area takes {@damage 2d6} cold damage.';
+
+        const saves =
+            'A creature that ends its turn in the area must succeed on a Dexterity saving throw or fall {@condition prone}.';
+
+        it.each([
+            ['damage named by the row', [sphere, hurts], { damageInflict: ['cold'] }, 'ZONE_OR_TRIGGER'],
+            [
+                'damage named by the text only',
+                [sphere, hurts],
+                {},
+                'ZONE_OR_TRIGGER',
+            ],
+            [
+                'damage and a save',
+                [sphere, `${hurts} ${saves}`],
+                { damageInflict: ['cold'], savingThrow: ['dexterity'] },
+                'ZONE_OR_TRIGGER',
+            ],
+            [
+                'a save besides the one for leaving',
+                [...entries, saves],
+                { savingThrow: ['strength', 'dexterity'] },
+                'UNMODELED_EFFECT',
+            ],
+        ])('%s', (_, text, extra, blocker) => {
+            const d = spellRow(text, { ...timed, level: 3, ...extra });
+
+            expect(d).toMatchObject({ blocker });
+        });
+    });
+
     it('fog only: no exit trigger', () => {
         const d = spellRow(
             [

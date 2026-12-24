@@ -11,12 +11,12 @@ export type SyncProfileScope = (typeof SYNC_PROFILE_SCOPES)[number];
 
 type SyncScope = SyncTableScope | SyncProfileScope | 'rules' | 'settings';
 
-export const SYNC_SCOPES = [
+export const SYNC_SCOPES: readonly SyncScope[] = [
     ...SYNC_TABLE_SCOPES,
     ...SYNC_PROFILE_SCOPES,
     'rules',
     'settings',
-] as unknown as readonly [SyncScope, ...SyncScope[]];
+];
 
 export const SYNC_STATUSES = [
     'new',

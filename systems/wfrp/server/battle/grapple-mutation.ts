@@ -32,6 +32,7 @@ import {
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
+    applyMainActionUsed,
     type BattleMutationContext,
     BattleRuleError,
     findParticipant,
@@ -40,7 +41,6 @@ import {
     REJECT,
     textRef,
 } from '@/lib/utils/battle/kit';
-import { applyMainActionUsed } from '@/lib/utils/battle/participant/helpers';
 import { type Rng, rngOf } from '@/lib/utils/common/rng';
 import type { BattleParticipant } from '@/types/battle';
 

@@ -1,11 +1,10 @@
-import type { PickerContext } from './ChoicePicker';
-
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
 import type { ChoiceRefsView } from '@/systems/d20/hooks/hero';
 import {
     abilityPicksOf,
     abilityScoreDelta,
 } from '@/systems/d20/rules/choices/ability';
+import type { PickerContext } from '@/systems/d20/rules/choices/pick-rows';
 import {
     countFeats,
     grantedSkills,

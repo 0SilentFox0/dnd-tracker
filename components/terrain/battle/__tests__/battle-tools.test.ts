@@ -10,8 +10,8 @@ function fakeApi() {
         scene: emptyScene('battle', { w: 64, h: 64 }, 'color', 1, 'grass'),
         maskSet: { w: 64, h: 64, data: [] },
         tool: 'battle-cell',
-        updateScene: vi.fn((patch: Record<string, unknown>) => {
-            Object.assign(api.scene, patch);
+        updateScene: vi.fn((patch: Record<string, unknown>, _opts?: unknown) => {
+            api.scene = { ...api.scene, ...patch };
         }),
     };
 
@@ -53,6 +53,35 @@ describe('battle tools', () => {
         pick('battle-door').onPointer('down', { x: 31, y: 8 }, api);
 
         expect(api.scene.battle?.openings['1:0:e']).toMatchObject({ kind: 'door' });
+    });
+
+    it('cells are marked along a drag and walls start at the first edge on the way, each as one undo step', () => {
+        const api = fakeApi();
+
+        const start = api.scene.battle;
+
+        const cell = pick('battle-cell', 'none');
+
+        for (const x of [20, 36, 40, 52]) cell.onPointer(x === 20 ? 'down' : 'move', { x, y: 36 }, api);
+
+        cell.onPointer('up', { x: 52, y: 36 }, api);
+
+        const { battle } = api.scene;
+
+        expect(battle?.cellOverrides).toEqual({ '1:2': 'none', '2:2': 'none', '3:2': 'none' });
+
+        const steps = () => api.updateScene.mock.calls.filter(([, opts]) => (opts as { undoable?: boolean } | undefined)?.undoable !== false);
+
+        expect(steps()).toEqual([[{ battle }, { before: { battle: start } }]]);
+
+        const wall = pick('battle-wall');
+
+        wall.onPointer('down', { x: 31, y: 8 }, api);
+        wall.onPointer('move', { x: 31, y: 24 }, api);
+        wall.onPointer('up', { x: 31, y: 24 }, api);
+
+        expect(steps().slice(1)).toEqual([[{ battle: api.scene.battle }, { before: { battle } }]]);
+        expect(Object.keys(api.scene.battle?.walls ?? {})).toHaveLength(2);
     });
 
     it('light tool places a light at the cell centre', () => {

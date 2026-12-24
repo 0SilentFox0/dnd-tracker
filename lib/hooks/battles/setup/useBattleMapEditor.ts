@@ -3,16 +3,18 @@
 import {
     type SetStateAction,
     useCallback,
-    useMemo,
     useReducer,
     useState,
 } from 'react';
 
-import { NO_PLAYABLE_NOTICE } from './mapEditorNotices';
+import { type HazardBrush, useCellStroke } from './useCellStroke';
+import { useEditorLook } from './useEditorLook';
+import { useEditorMotion } from './useEditorMotion';
 import { useMapBackground } from './useMapBackground';
 import { useMapEdgeEditing } from './useMapEdgeEditing';
 import { NO_MARGINS, useMapGridSizing } from './useMapGridSizing';
 import { supportsGrid, useMapModes } from './useMapModes';
+import { useMapWriters } from './useMapWriters';
 
 import {
     DEFAULT_BATTLE_MAP,
@@ -20,45 +22,21 @@ import {
     DEFAULT_HAZARD_DICE,
     DEFAULT_MAP_BACKGROUND,
 } from '@/lib/constants/battle';
-import type { MapBiome } from '@/lib/constants/map-biomes';
-import {
-    type MapLookTool,
-    useLocalLookController,
-    useMapLookTool,
-} from '@/lib/hooks/battle/look';
-import { useMapMotionTool } from '@/lib/hooks/battle/map-tools/useMapMotionTool';
 import { useImageSize } from '@/lib/hooks/common';
 import {
     gridOf,
-    hasPlayableArea,
-    hazardDamage,
     impliedCellPx,
     inferMargins,
-    isEdgeTool,
     isPreviewSafeBackground,
     type Margins,
     MAX_SIDE,
-    paintCells,
     type SetupTool,
     showsBackground,
-    withPlainGrid,
 } from '@/lib/utils/battle/grid';
 import type { MapModeKey } from '@/lib/utils/battle/modes';
 import { withClippedZones } from '@/lib/utils/battle/placement';
-import type {
-    BattleMapConfig,
-    GridPoint,
-    MapMotion,
-} from '@/types/battle-grid';
-import type { ArtMapPatch } from '@/types/battle-map';
+import type { BattleMapConfig } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';
-
-/** Hazard brush; empty dice means a hazard without damage */
-export interface HazardBrush {
-    label: string;
-    dice: string;
-    damageType: string;
-}
 
 const DEFAULT_BRUSH: HazardBrush = {
     label: '',
@@ -158,11 +136,6 @@ export function useBattleMapEditor(
         maxSide,
     });
 
-    const setOpacity = useCallback(
-        (opacity: number) => setMap((m) => ({ ...m, opacity })),
-        []
-    );
-
     const {
         setBackground,
         replaceBackground,
@@ -203,22 +176,7 @@ export function useBattleMapEditor(
         []
     );
 
-    const startPlainGrid = useCallback(
-        () => setMap((m) => withPlainGrid(m)),
-        []
-    );
-
-    const replaceMap = useCallback((next: BattleMapConfig) => setMap(next), []);
-
-    const applyArt = useCallback(
-        (patch: ArtMapPatch) =>
-            setMap((m) => ({
-                ...m,
-                ...patch,
-                sightBlocked: patch.sightBlocked,
-            })),
-        []
-    );
+    const { setMotion, ...writers } = useMapWriters(setMap);
 
     const { setMode, setGridType, activeMode } = useMapModes({
         map,
@@ -227,97 +185,17 @@ export function useBattleMapEditor(
         setNotice,
     });
 
-    const setStartZones = useCallback(
-        (startZones: BattleMapConfig['startZones']) =>
-            setMap(({ startZones: _zones, ...m }) =>
-                startZones ? { ...m, startZones } : m
-            ),
-        []
-    );
-
-    const lookController = useLocalLookController({ map, setMap });
-
-    const grid = useMemo(
-        () => ({ cols: map.cols, rows: map.rows }),
-        [map.cols, map.rows]
-    );
-
-    const lookBase = useMapLookTool({
-        controller: activeMode ? null : lookController,
-        grid,
+    const { look, setTool } = useEditorLook({
+        map,
+        setMap,
+        modeActive: !!activeMode,
+        setToolState,
+        setNotice,
     });
 
-    const closeLook = lookBase?.setTool;
+    const motionTool = useEditorMotion(map.motion ?? null, setMotion);
 
-    const setTool = useCallback(
-        (value: SetupTool | null) => {
-            if (value) closeLook?.('none');
-
-            setToolState(value);
-            setNotice(null);
-        },
-        [closeLook]
-    );
-
-    const look = useMemo<MapLookTool | null>(
-        () =>
-            lookBase && {
-                ...lookBase,
-                setTool: (kind) => {
-                    if (kind !== 'none') setToolState(null);
-
-                    lookBase.setTool(kind);
-                },
-            },
-        [lookBase]
-    );
-
-    const setBiome = useCallback(
-        (biome: MapBiome | undefined) => setMap((m) => ({ ...m, biome })),
-        []
-    );
-
-    const setMotion = useCallback(
-        (motion: MapMotion | null) => setMap((m) => ({ ...m, motion })),
-        []
-    );
-
-    const motionMutation = useMemo(
-        () => ({
-            mutate: ({ motion }: { motion: MapMotion | null }) =>
-                setMotion(motion),
-            isPending: false,
-        }),
-        [setMotion]
-    );
-
-    const motionTool = useMapMotionTool({
-        isDM: true,
-        current: map.motion ?? null,
-        mutation: motionMutation,
-    });
-
-    const onStroke = useCallback(
-        (cells: GridPoint[]) => {
-            if (!tool || isEdgeTool(tool) || cells.length === 0) return;
-
-            const hazard =
-                tool === 'hazard'
-                    ? {
-                          label: brush.label.trim(),
-                          damage: hazardDamage(brush.dice, brush.damageType),
-                      }
-                    : undefined;
-
-            const next = paintCells(map, cells, tool, hazard);
-
-            if (!hasPlayableArea(next)) return setNotice(NO_PLAYABLE_NOTICE);
-
-            setNotice(null);
-            setMap(next);
-        },
-        [tool, map, brush]
-    );
+    const onStroke = useCellStroke({ map, setMap, tool, brush, setNotice });
 
     const edgeEditing = useMapEdgeEditing({
         map,
@@ -350,6 +228,7 @@ export function useBattleMapEditor(
         motionTool,
         look,
         actions: {
+            ...writers,
             setEnabled,
             setSize,
             setCellSize,
@@ -357,21 +236,15 @@ export function useBattleMapEditor(
             applyCalibration,
             keepCalibration,
             dropCalibration,
-            setOpacity,
             setMargins,
             setTool,
             setDoorLocked,
             setBackground,
             replaceBackground,
             replaceMapFromImport,
-            applyArt,
-            startPlainGrid,
-            replaceMap,
             setBrush,
             setMode,
             setGridType,
-            setBiome,
-            setStartZones,
             onStroke,
         },
     };

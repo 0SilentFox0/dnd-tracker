@@ -185,4 +185,62 @@ describe('MazeIllusionDialog', () => {
         );
         expect(onClear).toHaveBeenCalled();
     });
+
+    it('removes a member down to two, and a group with its button', () => {
+        const mask = (id: string) => ({
+            id,
+            disguise: { name: 'Орк', unitId: 'u1' },
+        });
+
+        const { onApply } = setup([
+            { heroes: [mask('h1'), mask('h2'), mask('h3')] },
+            { heroes: [mask('h3'), mask('h4')] },
+        ]);
+
+        const removes = () =>
+            screen.getAllByRole('button', { name: 'Прибрати' });
+
+        expect(removes()).toHaveLength(7);
+        fireEvent.click(removes()[2]);
+        expect(removes().map((b) => b.hasAttribute('disabled'))).toEqual([
+            false,
+            true,
+            true,
+            false,
+            true,
+            true,
+        ]);
+        fireEvent.click(removes()[3]);
+        fireEvent.click(screen.getByRole('button', { name: 'Застосувати' }));
+
+        expect(onApply).toHaveBeenCalledWith([
+            { heroes: [mask('h1'), mask('h3')] },
+        ]);
+    });
+
+    it('starts with an empty group again when it is reopened without groups', () => {
+        const dialog = (open: boolean) => (
+            <MazeIllusionDialog
+                open={open}
+                onOpenChange={() => {}}
+                campaignId="c1"
+                heroes={HEROES}
+                groups={[]}
+                onApply={() => {}}
+                onClear={() => {}}
+            />
+        );
+
+        const { rerender } = render(dialog(false));
+
+        rerender(dialog(true));
+        expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(1);
+
+        fireEvent.click(screen.getAllByRole('button', { name: 'Прибрати' })[0]);
+        expect(screen.queryAllByRole('heading', { level: 3 })).toHaveLength(0);
+
+        rerender(dialog(false));
+        rerender(dialog(true));
+        expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(1);
+    });
 });

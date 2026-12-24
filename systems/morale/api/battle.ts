@@ -1,4 +1,4 @@
-import type { SystemOpBody } from '@/lib/api/battle-ops';
+import type { SystemOpBody } from '@/lib/api/systems-kit';
 import type { MoraleCheckResult } from '@/systems/morale/rules/threshold';
 import type { MoraleCheckInput as MoraleCheckData } from '@/systems/morale/server/battle/schema';
 
