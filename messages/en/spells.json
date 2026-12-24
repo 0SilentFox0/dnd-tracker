@@ -65,7 +65,7 @@
     "count": "{count, plural, one {# spell} other {# spells}}",
     "deleteLevel": {
       "title": "Delete the spells of this level?",
-      "description": "Level \"{level}\", group \"{group}\": {count, plural, one {# spell} other {# spells}} will be deleted, only those shown in the list now. This cannot be undone.",
+      "description": "Level \"{level}\", group \"{group}\": {count, plural, one {# spell} other {# spells}} will be deleted, only those shown in the list. This cannot be undone.",
       "tooltip": "Delete the spells of this level in the group"
     }
   },
