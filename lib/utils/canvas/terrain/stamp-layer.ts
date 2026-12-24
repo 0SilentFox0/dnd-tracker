@@ -52,7 +52,8 @@ export function createStampLayer(gl: WebGL2RenderingContext, program: StampProgr
 
     let auto = NO_AUTO_STAMPS;
 
-    let sprites = new Map<string, TexImageSource>();
+    /** Null until a stamp asks for them: a painted world has none. */
+    let sprites: Map<string, TexImageSource> | null = null;
 
     let spritesKey = '';
 
@@ -61,19 +62,20 @@ export function createStampLayer(gl: WebGL2RenderingContext, program: StampProgr
         dirty = true;
     }
 
-    /** The drawn trees and mountains of a schematic world; a painted one has none. */
-    function spritesOf({ style, seed }: TerrainScene): Map<string, TexImageSource> {
+    /** The drawn trees and mountains of a schematic world. */
+    function spritesOf({ style, seed }: TerrainScene): Iterable<[string, TexImageSource]> {
         const key = `${style}:${seed}`;
 
-        if (key !== spritesKey && auto.names.some(isWorldSprite)) {
-            // the new pictures have the names of the old ones, so the kept sheet would not take them
-            if (sprites.size) cache.atlas.reset();
-
+        if (key !== spritesKey) {
             spritesKey = key;
-            sprites = makeWorldSprites(style, seed);
+            sprites = null;
+            // new sprites have the names of the old ones, and the place of a picture in the sheet shows in its pixels: no map depends on the one before
+            cache.atlas.reset();
         }
 
-        return sprites;
+        if (!sprites && auto.names.some(isWorldSprite)) sprites = makeWorldSprites(style, seed);
+
+        return sprites ?? [];
     }
 
     return {

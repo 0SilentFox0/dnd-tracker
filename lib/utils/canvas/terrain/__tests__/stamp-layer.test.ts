@@ -268,7 +268,7 @@ describe('drawn trees and mountains of a schematic world', () => {
         expect(frame(next).whole).toBe(1);
     });
 
-    it('a painted world draws no sprites, and another seed leaves its pictures in place', () => {
+    it('a painted world draws no sprites, and another seed packs its pictures anew, as if it were the first', () => {
         const painted: TerrainScene = { ...world, stampLook: 'painted' };
 
         const { layer, frame } = layerOf(painted);
@@ -283,8 +283,9 @@ describe('drawn trees and mountains of a schematic world', () => {
         layer.dropAuto();
         layer.setAuto(carpet);
 
-        expect(frame({ ...painted, seed: 4 })).toEqual({ whole: 0, patches: 0, batches: 1 });
-        expect(canvases).not.toHaveBeenCalled();
+        expect(frame({ ...painted, seed: 4 })).toEqual({ whole: 1, patches: 0, batches: 1 });
+        // the sheet itself, no sprite
+        expect(canvases).toHaveBeenCalledTimes(1);
     });
 
     it('the stamps on screen stay until the new ones are scattered', () => {
