@@ -239,7 +239,11 @@ function unitAbilities(
         ? readSaveProficiencies(unit.saveProficiencies)
         : [];
 
-    const baseStats = ruleSystemOf(rules).combat.baseStats?.(unit);
+    const baseStats = ruleSystemOf(rules).combat.baseStats?.(
+        unit,
+        undefined,
+        rules
+    );
 
     return {
         level: unit.level,
@@ -276,7 +280,9 @@ function unitCombatStats(
         currentHp: unit.maxHp,
         tempHp: 0,
         armorClass: unit.armorClass,
-        speed: ruleSystemOf(rules).combat.baseStats?.(unit).speed ?? unit.speed,
+        speed:
+            ruleSystemOf(rules).combat.baseStats?.(unit, undefined, rules)
+                .speed ?? unit.speed,
         gridSize: unit.gridSize ?? 1,
         status: CombatStatus.ACTIVE,
         minTargets: unit.minTargets ?? 1,

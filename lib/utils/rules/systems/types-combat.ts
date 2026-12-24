@@ -528,7 +528,8 @@ export interface RuleSystemCombat {
     /** Starting values the participant builders use instead of the d20 sheet columns */
     baseStats?(
         row: { characteristics?: unknown },
-        gear?: ArmourGear
+        gear: ArmourGear | undefined,
+        rules: Ruleset
     ): {
         initiative: number;
         speed: number;

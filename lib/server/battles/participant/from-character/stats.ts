@@ -170,7 +170,8 @@ export function assembleParticipant(a: {
 
     const baseStats = ruleSystemOf(rules).combat.baseStats?.(
         character,
-        equipmentGear
+        equipmentGear,
+        rules
     );
 
     return {

@@ -152,6 +152,7 @@ export function buildCharacterSheet(input: SheetInput): CharacterSheet {
         characteristics: c.characteristics,
         resources: readResources(c.resources),
         participant: p,
+        rules,
     });
 
     const blockCtx: SheetBlockCtx = {

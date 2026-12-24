@@ -45,7 +45,11 @@ export interface SheetBlockInput {
     characteristics: unknown;
     resources: CharacterResources;
     participant?: BattleParticipant;
+    rules: Pick<Ruleset, 'system'>;
 }
+
+/** What a base opens to its own modules beyond the slots above; the base declares the shape by declaration merging, lists concatenate in composition order */
+export interface SystemExtensions {}
 
 export type ResourcePoolRow = {
     characteristics: unknown;
@@ -238,6 +242,7 @@ export interface RuleSystemDefinition {
     creation?: true;
     /** Campaigns import JSON compendiums; the adapters are `SystemServer.compendium` */
     compendium?: true;
+    ext?: SystemExtensions;
     lineage: boolean;
     attacks: boolean;
     spells: boolean;

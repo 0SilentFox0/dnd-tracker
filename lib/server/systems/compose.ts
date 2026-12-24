@@ -7,14 +7,14 @@ import {
     CompositionError,
 } from '@/lib/utils/rules/systems/compose';
 
-const baseOnly = (addon: Addon<SystemServer>): Addon<SystemServer> => ({
+const singleDraftsOwner = (addon: Addon<SystemServer>): Addon<SystemServer> => ({
     ...addon,
     build: (prev) => {
         const part = addon.build(prev);
 
-        if (part.drafts !== undefined)
+        if (part.drafts !== undefined && prev.drafts !== undefined)
             throw new CompositionError(
-                `${addon.id}: drafts is an exclusive slot of the base`
+                `${addon.id}: drafts already has an owner`
             );
 
         return part;
@@ -48,7 +48,7 @@ export const composeServer = (
     addons: readonly Addon<SystemServer>[]
 ): SystemServer =>
     withHeroProgress(
-        composeParts(base, addons.map(baseOnly), {
+        composeParts(base, addons.map(singleDraftsOwner), {
             dictionaries: [
                 'operations',
                 'legacyInput',

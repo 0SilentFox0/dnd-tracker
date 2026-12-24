@@ -287,7 +287,11 @@ export interface SystemBattleUi {
 
 export type SystemUiIcon = ComponentType<{ className?: string }>;
 
+/** UI half of `SystemExtensions` */
+export interface SystemUiExtensions {}
+
 export interface SystemUi {
+    ext?: SystemUiExtensions;
     battle: SystemBattleUi;
     fx?: SystemFx;
     /** Glyphs a module draws itself; an effect points at one with `icon: "ui:<key>"` */

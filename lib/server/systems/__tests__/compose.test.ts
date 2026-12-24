@@ -51,13 +51,23 @@ describe('composeServer', () => {
         expect(out.ai?.heroSelect).toEqual({ hp: true, mana: true });
     });
 
-    it('an addon that sets drafts is a composition error', () => {
+    it('drafts have one owner, the base or a module', () => {
         const drafts = { create: vi.fn(), update: vi.fn() } as never;
 
-        expect(() =>
-            composeServer(base, [{ id: 'm', build: () => ({ drafts }) }])
-        ).toThrowError(CompositionError);
+        const other = { create: vi.fn(), update: vi.fn() } as never;
+
+        const owner = { id: 'm', build: () => ({ drafts }) };
+
+        const second = { id: 'n', build: () => ({ drafts: other }) };
+
         expect(composeServer({ ...base, drafts }, []).drafts).toBe(drafts);
+        expect(composeServer(base, [owner]).drafts).toBe(drafts);
+        expect(() =>
+            composeServer({ ...base, drafts: other }, [owner])
+        ).toThrowError(CompositionError);
+        expect(() => composeServer(base, [owner, second])).toThrowError(
+            CompositionError
+        );
     });
 
     it('throws on a duplicate key in an operations or toolNotes dictionary', () => {

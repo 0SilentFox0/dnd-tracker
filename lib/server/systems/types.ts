@@ -289,6 +289,9 @@ export interface DemoSeedHook {
     seed(tx: Prisma.TransactionClient, ctx: DemoSeedCtx): Promise<void>;
 }
 
+/** Server half of `SystemExtensions` */
+export interface SystemServerExtensions {}
+
 export interface SystemServer {
     schemas: SystemSchemas;
     levelResets?: readonly LevelResetWriter[];
@@ -300,7 +303,7 @@ export interface SystemServer {
     contentRefs?: readonly ContentRefSource[];
     /** Operations, ability owners, template hooks and assistant surface of the module's content */
     content?: SystemContentServer;
-    /** Exclusive slot of a base; an addon never sets it */
+    /** One module of a composition owns it */
     drafts?: SystemDrafts;
     /** Goes together with `heroBuild` of the rules side */
     hero?: SystemHeroServer;
@@ -354,6 +357,7 @@ export interface SystemServer {
         mishap?: boolean;
     }) => Record<string, unknown> | undefined;
     demoSeeds?: readonly DemoSeedHook[];
+    ext?: SystemServerExtensions;
 }
 
 export type * from './types-drafts';
