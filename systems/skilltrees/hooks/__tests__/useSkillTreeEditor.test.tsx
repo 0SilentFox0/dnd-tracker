@@ -5,9 +5,9 @@ import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createMainSkill } from '@/systems/skilltrees/api/main-skills';
-import { buildTreeJson } from '@/systems/skilltrees/rules/tree';
 import * as updateApi from '@/systems/skilltrees/api/skill-trees';
 import { useSkillTreeEditor } from '@/systems/skilltrees/hooks';
+import { buildTreeJson } from '@/systems/skilltrees/rules/tree';
 
 vi.mock('@/systems/skilltrees/api/skill-trees');
 

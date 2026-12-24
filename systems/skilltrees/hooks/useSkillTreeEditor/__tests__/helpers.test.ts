@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import type { RawTree } from '@/systems/skilltrees/rules/tree';
-import { RACIAL_BRANCH_ID } from '@/systems/skilltrees/rules/tree';
 import {
     buildEditorView,
     isDraftDirty,
@@ -10,6 +8,8 @@ import {
     toBranchInput,
 } from '@/systems/skilltrees/hooks/useSkillTreeEditor/helpers';
 import * as treeEdit from '@/systems/skilltrees/rules/progression';
+import type { RawTree } from '@/systems/skilltrees/rules/tree';
+import { RACIAL_BRANCH_ID } from '@/systems/skilltrees/rules/tree';
 import type { MainSkill, Skill } from '@/systems/skilltrees/types';
 
 const main = (id: string) => ({ id, name: id, color: '#fff' });

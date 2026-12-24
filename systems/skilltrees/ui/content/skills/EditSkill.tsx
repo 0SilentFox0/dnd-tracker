@@ -10,10 +10,10 @@ import {
 } from '@/components/common/states';
 import { HudFormPage } from '@/components/hud/form';
 import { Button } from '@/components/ui/button';
+import { useSkill } from '@/systems/skilltrees/hooks';
+import type { MainSkill } from '@/systems/skilltrees/types';
 import { SkillCreateForm } from '@/systems/skilltrees/ui/content/skills/form/SkillCreateForm';
 import type { IdName } from '@/types/common';
-import type { MainSkill } from '@/systems/skilltrees/types';
-import { useSkill } from '@/systems/skilltrees/hooks';
 
 interface EditSkillClientProps {
     campaignId: string;

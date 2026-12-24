@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 
 import { skillKeys } from './keys';
 
+import { useCrudMutation } from '@/lib/hooks/common';
 import {
     createSkill,
     deleteAllSkills,
@@ -13,7 +14,6 @@ import {
     getSkillsByMainSkill,
     updateSkill,
 } from '@/systems/skilltrees/api/skills';
-import { useCrudMutation } from '@/lib/hooks/common';
 import type {
     GroupedSkillPayload,
     PersonalSkillOption,

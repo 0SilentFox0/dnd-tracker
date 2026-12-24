@@ -1,8 +1,8 @@
 import { z } from 'zod';
 
-import { SKILL_NAME_MAX } from '@/systems/skilltrees/constants/skills';
 import { urlField } from '@/lib/schemas/common';
 import { AbilitiesSchema } from '@/lib/utils/abilities/schema';
+import { SKILL_NAME_MAX } from '@/systems/skilltrees/constants/skills';
 
 export const createSkillSchema = z.object({
     basicInfo: z.object({

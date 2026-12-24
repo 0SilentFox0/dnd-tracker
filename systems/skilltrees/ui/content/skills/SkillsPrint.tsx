@@ -9,13 +9,13 @@ import { PrintPageShell } from '@/components/common/shell/PrintPageShell';
 import { groupDisplayName } from '@/lib/constants/ungrouped';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import {
-    PLACEMENT_UNPLACED,
-    skillPlacements,
-} from '@/systems/skilltrees/rules/tree';
-import {
     convertGroupedSkillsToArray,
     groupSkillsByMainSkill,
 } from '@/systems/skilltrees/rules/skill-groups';
+import {
+    PLACEMENT_UNPLACED,
+    skillPlacements,
+} from '@/systems/skilltrees/rules/tree';
 import type { MainSkill, Skill } from '@/systems/skilltrees/types';
 
 export interface SkillsPrintProps {

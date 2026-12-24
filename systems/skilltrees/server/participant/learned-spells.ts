@@ -8,10 +8,10 @@ import {
     type CharacterFromPrisma,
 } from '@/lib/utils/battle/kit';
 import { logger } from '@/lib/utils/common/logger';
-import { normalizeTree, resolveLearned } from '@/systems/skilltrees/rules/tree';
 import { schoolMasteryFromLearned } from '@/systems/skilltrees/rules/spells/school-mastery';
 import { learnedSpellIdsFromNodes } from '@/systems/skilltrees/rules/spells/spell-learning-from-tree';
 import { toSpellSkillInfo } from '@/systems/skilltrees/rules/spells/spell-learning-internals';
+import { normalizeTree, resolveLearned } from '@/systems/skilltrees/rules/tree';
 import type { MasteryTier } from '@/types/battle';
 
 // a personal skill is not in the tree, so its spells are added separately

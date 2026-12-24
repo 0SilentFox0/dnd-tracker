@@ -28,9 +28,9 @@ vi.mock('next/link', () => ({
     }) => <a href={href}>{children}</a>,
 }));
 
-import { SkillRow } from '@/systems/skilltrees/ui/content/skills/list/SkillRow';
 import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
 import type { Skill } from '@/systems/skilltrees/types';
+import { SkillRow } from '@/systems/skilltrees/ui/content/skills/list/SkillRow';
 
 function minimalSkill(overrides: Partial<Skill> = {}): Skill {
     return {

@@ -3,9 +3,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 
-import { markLevelSeen } from '@/systems/skilltrees/api/character-progression';
 import { useCharacterSheet } from '@/lib/hooks/characters';
 import { characterKeys } from '@/lib/hooks/characters';
+import { markLevelSeen } from '@/systems/skilltrees/api/character-progression';
 import type { CharacterSheet } from '@/types/characters';
 
 export function useLevelUpCelebration(campaignId: string, characterId: string) {

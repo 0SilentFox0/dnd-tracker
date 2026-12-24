@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { normalizeTree } from '@/systems/skilltrees/rules/tree';
 import { RAW } from '@/systems/skilltrees/__tests__/rules/tree/fixtures';
 import {
     addBranch,
@@ -11,6 +10,7 @@ import {
     setCellSkill,
     skillLocations,
 } from '@/systems/skilltrees/rules/progression';
+import { normalizeTree } from '@/systems/skilltrees/rules/tree';
 
 describe('edit', () => {
     it('setCellSkill ставить і прибирає скіл слота, рівня, расового, ультимейта', () => {

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { skillPlacements } from '@/systems/skilltrees/rules/tree';
 import { RAW } from './fixtures';
+
+import { skillPlacements } from '@/systems/skilltrees/rules/tree';
 
 describe('skillPlacements', () => {
     it('місце скіла в деревах: рівні гілки, кола, раса, ультимейт; перше входження виграє', () => {

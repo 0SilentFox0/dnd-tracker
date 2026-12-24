@@ -1,6 +1,6 @@
 import { normalizeTree } from '@/systems/skilltrees/rules/tree';
-import type { Race } from '@/types/races';
 import type { Skill } from '@/systems/skilltrees/types';
+import type { Race } from '@/types/races';
 
 export function countTreeSkills(rawTree: unknown): number {
     const { nodes } = normalizeTree({ id: '', skills: rawTree });

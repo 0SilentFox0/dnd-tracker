@@ -4,13 +4,13 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import * as api from '@/systems/skilltrees/api/character-progression';
 import { ApiError } from '@/lib/api/client';
 import { characterKeys } from '@/lib/hooks/characters/keys';
-import { buildTreeJson } from '@/systems/skilltrees/rules/tree';
+import * as api from '@/systems/skilltrees/api/character-progression';
 import { useProgressionActions } from '@/systems/skilltrees/hooks';
-import type { CharacterSheet } from '@/types/characters';
 import { skillKeys } from '@/systems/skilltrees/hooks/keys';
+import { buildTreeJson } from '@/systems/skilltrees/rules/tree';
+import type { CharacterSheet } from '@/types/characters';
 
 vi.mock('@/systems/skilltrees/api/character-progression');
 

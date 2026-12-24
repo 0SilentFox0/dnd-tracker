@@ -28,9 +28,17 @@ import type {
     zoneMoveSchema,
 } from '@/lib/schemas/battles';
 import type { mapLookBodySchema } from '@/lib/schemas/look-parts';
+// Battles API
+import type { MapModeKey } from '@/lib/utils/battle/modes';
+import type { BattleKnowledge } from '@/lib/utils/battle/view/knowledge';
 import type { Ruleset } from '@/lib/utils/rules';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { BattleAudioState } from '@/types/audio';
+import type {
+    BattleParticipant,
+    BattlePreparationParticipant,
+} from '@/types/battle';
+import type { BattleAction } from '@/types/battle-actions';
 import type {
     BattleMapConfig,
     BattleMapRef,
@@ -45,15 +53,6 @@ import type {
     TerrainDiff,
     WallSegment,
 } from '@/types/battle-grid';
-
-// Battles API
-import type { MapModeKey } from '@/lib/utils/battle/modes';
-import type { BattleKnowledge } from '@/lib/utils/battle/view/knowledge';
-import type {
-    BattleParticipant,
-    BattlePreparationParticipant,
-} from '@/types/battle';
-import type { BattleAction } from '@/types/battle-actions';
 import type { BattlePlan } from '@/types/battle-plan';
 
 export interface BattleScene {

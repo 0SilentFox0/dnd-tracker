@@ -8,10 +8,10 @@ vi.mock('@/systems/skilltrees/api/skill-trees', () => ({
     updateSkillTree: vi.fn(async () => ({ id: 't1', race: 'Elf', skills: {} })),
 }));
 
-import { buildTreeJson } from '@/systems/skilltrees/rules/tree';
 import { updateSkillTree } from '@/systems/skilltrees/api/skill-trees';
-import { useSaveSkillTree } from '@/systems/skilltrees/hooks/useSaveSkillTree';
 import { skillKeys } from '@/systems/skilltrees/hooks/keys';
+import { useSaveSkillTree } from '@/systems/skilltrees/hooks/useSaveSkillTree';
+import { buildTreeJson } from '@/systems/skilltrees/rules/tree';
 
 afterEach(cleanup);
 

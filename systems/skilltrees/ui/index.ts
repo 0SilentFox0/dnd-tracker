@@ -1,7 +1,7 @@
+import { PersonalSkillField } from './character/PersonalSkillField';
 import { MainSkillsPage } from './content/MainSkillsPage';
 import { SkillsPage } from './content/SkillsPage';
 import { SkillTreesPage } from './content/SkillTreesPage';
-import { PersonalSkillField } from './character/PersonalSkillField';
 import { LevelUpOverlay } from './progression/LevelUpOverlay';
 import { SkillTreePanel } from './SkillTreePanel';
 

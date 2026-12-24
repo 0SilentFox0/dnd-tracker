@@ -74,12 +74,12 @@ import { rollDiceList } from '@/lib/utils/common/dice';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { columnValueOf } from '@/lib/utils/rules/systems/participant-columns';
 import { moduleVocab } from '@/lib/utils/rules/systems/vocab';
+import { d20RowData } from '@/scripts/shared/d20-row-data';
 import {
     branchLevelNodeId,
     buildTreeJson,
     racialNodeId,
 } from '@/scripts/templates/systems/skilltrees/tree';
-import { d20RowData } from '@/scripts/shared/d20-row-data';
 import type { BattleMutationResponse, BattleScene } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleAction } from '@/types/battle-actions';

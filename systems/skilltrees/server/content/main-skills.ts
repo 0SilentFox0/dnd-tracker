@@ -5,10 +5,6 @@ import { getCachedMainSkills } from './queries';
 
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import {
-    createMainSkillSchema,
-    updateMainSkillSchema,
-} from '@/systems/skilltrees/rules/schemas/main-skills';
 import { detachRefs } from '@/lib/server/content/detach-refs';
 import {
     assertCampaignRefs,
@@ -16,6 +12,10 @@ import {
     prisma,
     ReferenceKind,
 } from '@/lib/server/systems/kit';
+import {
+    createMainSkillSchema,
+    updateMainSkillSchema,
+} from '@/systems/skilltrees/rules/schemas/main-skills';
 
 export const mainSkillsResource = defineResource<
     MainSkillRow,

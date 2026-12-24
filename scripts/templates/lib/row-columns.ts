@@ -3,8 +3,8 @@ import { z } from 'zod';
 import type { PackRow } from './pack';
 
 import '@/lib/utils/rules/systems/registry';
-import { saveSkillTreeSchema } from '@/scripts/templates/systems/skilltrees/tree';
 import type { PackKind } from '@/lib/utils/templates/manifest';
+import { saveSkillTreeSchema } from '@/scripts/templates/systems/skilltrees/tree';
 
 /** Columns the import specs do not carry; a pack row may hold only these in `extra`. */
 export const EXTRA_COLUMNS: Partial<Record<PackKind, readonly string[]>> = {

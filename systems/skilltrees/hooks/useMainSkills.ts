@@ -3,14 +3,14 @@ import { useQuery } from '@tanstack/react-query';
 
 import { skillKeys } from './keys';
 
+import { useCrudMutation } from '@/lib/hooks/common';
+import { REFERENCE_STALE_MS } from '@/lib/providers/query-provider';
 import {
     createMainSkill,
     deleteMainSkill,
     getMainSkills,
     updateMainSkill,
 } from '@/systems/skilltrees/api/main-skills';
-import { useCrudMutation } from '@/lib/hooks/common';
-import { REFERENCE_STALE_MS } from '@/lib/providers/query-provider';
 import type { MainSkill, MainSkillFormData } from '@/systems/skilltrees/types';
 
 export function useMainSkills(

@@ -5,8 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { renderSkillTree } from './render-intl';
 
-import * as api from '@/systems/skilltrees/api/character-progression';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
+import * as api from '@/systems/skilltrees/api/character-progression';
 import { LevelUpOverlay } from '@/systems/skilltrees/ui/progression';
 
 enableRealIntl();

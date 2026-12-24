@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { validateTree } from '@/systems/skilltrees/rules/tree';
 import { RAW } from './fixtures';
+
+import { validateTree } from '@/systems/skilltrees/rules/tree';
 
 const ALL_SKILLS = new Set([
     'atk-b',

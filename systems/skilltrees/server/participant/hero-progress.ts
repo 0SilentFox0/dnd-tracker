@@ -2,15 +2,15 @@ import { skillTreeContext } from './context';
 
 import type { HeroProgressReader } from '@/lib/server/systems/types';
 import {
-    branchLevels,
-    normalizeTree,
-    resolveLearned,
-} from '@/systems/skilltrees/rules/tree';
-import {
     getNonMagicBranchDpr,
     getSpellDprFromBranchLevels,
 } from '@/systems/skilltrees/rules/balance/branch-dpr';
 import { magicMainSkillIds } from '@/systems/skilltrees/rules/balance/magic-school';
+import {
+    branchLevels,
+    normalizeTree,
+    resolveLearned,
+} from '@/systems/skilltrees/rules/tree';
 
 export const skillTreeHeroProgress: HeroProgressReader = ({
     character,

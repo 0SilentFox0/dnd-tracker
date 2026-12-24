@@ -3,16 +3,6 @@ import type { Skill as SkillRow } from '@prisma/client';
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
-    type CreateSkillInput,
-    createSkillSchema,
-    listSkillsQuerySchema,
-    type UpdateSkillInput,
-    updateSkillSchema,
-} from '@/systems/skilltrees/rules/schemas/skills';
-import { buildSkillUpdateData } from '@/systems/skilltrees/server/content/build-skill-update-data';
-import { formatSkillResponse } from '@/systems/skilltrees/server/content/format-skill-response';
-import { readSkillsList } from '@/systems/skilltrees/server/content/read-skills-list';
-import {
     assertCampaignEffects,
     assertCampaignRefs,
     defineResource,
@@ -22,6 +12,16 @@ import {
     storedEffectOwners,
 } from '@/lib/server/systems/kit';
 import { abilitiesJson } from '@/lib/utils/abilities/read';
+import {
+    type CreateSkillInput,
+    createSkillSchema,
+    listSkillsQuerySchema,
+    type UpdateSkillInput,
+    updateSkillSchema,
+} from '@/systems/skilltrees/rules/schemas/skills';
+import { buildSkillUpdateData } from '@/systems/skilltrees/server/content/build-skill-update-data';
+import { formatSkillResponse } from '@/systems/skilltrees/server/content/format-skill-response';
+import { readSkillsList } from '@/systems/skilltrees/server/content/read-skills-list';
 
 const withRefs = { spell: true, spellGroup: true, grantedSpell: true } as const;
 

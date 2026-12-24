@@ -4,10 +4,10 @@ import { useTranslations } from 'next-intl';
 import { Edit, X } from 'lucide-react';
 
 import { GroupAccordionItem } from '@/components/common/entity/GroupAccordionItem';
-import type { SkillCardActions } from '@/systems/skilltrees/ui/content/skills/list/SkillCard';
-import { SkillRow } from '@/systems/skilltrees/ui/content/skills/list/SkillRow';
 import { groupDisplayName } from '@/lib/constants/ungrouped';
 import type { Skill } from '@/systems/skilltrees/types';
+import type { SkillCardActions } from '@/systems/skilltrees/ui/content/skills/list/SkillCard';
+import { SkillRow } from '@/systems/skilltrees/ui/content/skills/list/SkillRow';
 
 export interface SkillGroupAccordionItemProps {
     groupName: string;

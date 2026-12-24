@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { learnedInTree, readUnlocked, writeUnlocked } from '@/systems/skilltrees/rules/tree';
 import { TREE } from './fixtures';
+
+import { learnedInTree, readUnlocked, writeUnlocked } from '@/systems/skilltrees/rules/tree';
 
 describe('progress', () => {
     it('читає під id рядка', () => {

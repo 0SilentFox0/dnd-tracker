@@ -1,7 +1,7 @@
 import { Prisma } from '@prisma/client';
 
-import type { UpdateSkillInput } from '@/systems/skilltrees/rules/schemas/skills';
 import { abilitiesJson } from '@/lib/utils/abilities/read';
+import type { UpdateSkillInput } from '@/systems/skilltrees/rules/schemas/skills';
 
 export type UpdateSkillData = UpdateSkillInput;
 

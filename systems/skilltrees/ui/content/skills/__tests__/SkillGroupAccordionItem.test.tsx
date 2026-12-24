@@ -6,8 +6,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
 import { Accordion } from '@/components/ui/accordion';
-import { SkillGroupAccordionItem } from '@/systems/skilltrees/ui/content/skills/list/SkillGroupAccordionItem';
 import type { Skill } from '@/systems/skilltrees/types';
+import { SkillGroupAccordionItem } from '@/systems/skilltrees/ui/content/skills/list/SkillGroupAccordionItem';
 
 function renderItem(
     props: React.ComponentProps<typeof SkillGroupAccordionItem>

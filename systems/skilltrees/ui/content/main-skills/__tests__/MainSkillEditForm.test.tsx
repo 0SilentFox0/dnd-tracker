@@ -3,8 +3,8 @@ import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
-import { MainSkillEditForm } from '@/systems/skilltrees/ui/content/main-skills/MainSkillEditForm';
 import type { MainSkill } from '@/systems/skilltrees/types';
+import { MainSkillEditForm } from '@/systems/skilltrees/ui/content/main-skills/MainSkillEditForm';
 
 const submit = vi.hoisted(() =>
     vi.fn((e: { preventDefault: () => void }) => e.preventDefault())

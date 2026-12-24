@@ -12,8 +12,8 @@ import {
     MAIN_SKILL_NAME_MAX,
     MAIN_SKILL_ROLES,
 } from '@/systems/skilltrees/constants/main-skills';
-import type { IdName } from '@/types/common';
 import type { MainSkillFormData } from '@/systems/skilltrees/types';
+import type { IdName } from '@/types/common';
 
 interface MainSkillFormFieldsProps {
     form: MainSkillFormData;

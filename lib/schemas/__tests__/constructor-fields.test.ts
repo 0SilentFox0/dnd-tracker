@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { updateMainSkillSchema } from '@/systems/skilltrees/rules/schemas/main-skills';
 import {
     updateSpellGroupSchema,
     updateSpellSchema,
 } from '@/lib/schemas/spells';
+import { updateMainSkillSchema } from '@/systems/skilltrees/rules/schemas/main-skills';
 
 describe('constructor content fields', () => {
     it('spell fx: valid passes, unknown archetype fails, null clears', () => {

@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
+import { lvl, TREE } from './fixtures';
+
 import {
     type BranchLevel,
     branchLevels,
     resolveLearned,
     uniqueSkills,
 } from '@/systems/skilltrees/rules/tree';
-import { lvl, TREE } from './fixtures';
 
 describe('resolveLearned', () => {
     it('вузли поточного дерева з рівнем/колом; сироти й чужі ключі відкинуті', () => {

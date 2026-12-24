@@ -5,12 +5,12 @@ import { SlotButton } from './SlotButton';
 import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
 import { BRANCH_LEVEL_METAL } from '@/components/hud';
 import { Button } from '@/components/ui/button';
-import { branchLevelNodeId } from '@/systems/skilltrees/rules/tree';
 import type {
     BranchRow as Row,
     NodeState,
 } from '@/systems/skilltrees/rules/progression';
 import type { CharacterProgressionDto } from '@/systems/skilltrees/rules/progression/dto';
+import { branchLevelNodeId } from '@/systems/skilltrees/rules/tree';
 
 export function BranchRow({
     row,

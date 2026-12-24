@@ -11,11 +11,11 @@ import { HudFormMenu } from '@/components/hud';
 import { HudForm, HudFormPage, type HudTab } from '@/components/hud/form';
 import { useHasSourceNotes } from '@/lib/hooks/compendium-import';
 import { useSkillForm } from '@/systems/skilltrees/hooks';
+import type { MainSkill, Skill } from '@/systems/skilltrees/types';
 import { SkillBasicInfo } from '@/systems/skilltrees/ui/content/skills/form/basic';
 import { SkillMainSkillSection } from '@/systems/skilltrees/ui/content/skills/form/main-skill';
 import { SkillSpellSection } from '@/systems/skilltrees/ui/content/skills/form/spell';
 import type { IdName } from '@/types/common';
-import type { MainSkill, Skill } from '@/systems/skilltrees/types';
 
 const FORM_ID = 'skill-form';
 

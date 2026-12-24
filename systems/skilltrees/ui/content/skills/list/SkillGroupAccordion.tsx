@@ -2,10 +2,10 @@
 
 import { groupRenameParts } from '@/components/common/entity/group-rename';
 import { GroupAccordion } from '@/components/common/entity/GroupAccordion';
-import type { SkillCardActions } from '@/systems/skilltrees/ui/content/skills/list/SkillCard';
 import { useSpellGroupActions } from '@/lib/hooks/spells';
-import { SkillGroupAccordionItem } from '@/systems/skilltrees/ui/content/skills/list/SkillGroupAccordionItem';
 import type { Skill } from '@/systems/skilltrees/types';
+import type { SkillCardActions } from '@/systems/skilltrees/ui/content/skills/list/SkillCard';
+import { SkillGroupAccordionItem } from '@/systems/skilltrees/ui/content/skills/list/SkillGroupAccordionItem';
 import type { SpellGroup } from '@/types/spells';
 
 interface SkillGroupAccordionProps {

@@ -6,10 +6,10 @@ import { raceImmunityAbility } from './race-immunities-from-text';
 import { SPELL_GROUP_LOOK_BY_NAME } from './spell-group-look-by-name';
 
 import '@/lib/utils/rules/systems/registry';
-import type { MainSkillRole } from '@/scripts/templates/systems/skilltrees/tree';
 import { parseSpellFx } from '@/lib/utils/battle/fx/spell-fx-schema';
 import type { SpellFx } from '@/lib/utils/battle/fx/spells';
 import { packLibrary } from '@/scripts/shared/pack-library';
+import type { MainSkillRole } from '@/scripts/templates/systems/skilltrees/tree';
 
 export type CampaignRows = {
     spells: { id: string; name: string; fx: unknown }[];

@@ -1,6 +1,6 @@
 import type { Translator } from '@/lib/i18n/translator';
-import type { ProgressionNode } from '@/systems/skilltrees/rules/tree';
 import type { CharacterProgressionDto } from '@/systems/skilltrees/rules/progression/dto';
+import type { ProgressionNode } from '@/systems/skilltrees/rules/tree';
 
 export function nodeLabel(
     node: ProgressionNode,

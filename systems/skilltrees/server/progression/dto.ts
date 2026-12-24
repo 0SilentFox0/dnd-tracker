@@ -5,15 +5,15 @@ import type { ProgressionContext } from './context';
 import { prisma } from '@/lib/server/systems/kit';
 import { skillAbilities } from '@/lib/utils/abilities/read';
 import { abilitySummary } from '@/lib/utils/abilities/summary';
+import { damageAffinity } from '@/systems/skilltrees/rules/damage-affinity';
+import type { CharacterProgressionDto } from '@/systems/skilltrees/rules/progression/dto';
+import { toSpellSkillInfo } from '@/systems/skilltrees/rules/spells/spell-learning-internals';
 import {
     normalizeTree,
     readTreeJson,
     readUnlocked,
     stripTreeForClient,
 } from '@/systems/skilltrees/rules/tree';
-import { damageAffinity } from '@/systems/skilltrees/rules/damage-affinity';
-import { toSpellSkillInfo } from '@/systems/skilltrees/rules/spells/spell-learning-internals';
-import type { CharacterProgressionDto } from '@/systems/skilltrees/rules/progression/dto';
 
 export const PROGRESSION_SKILL_SELECT = {
     id: true,

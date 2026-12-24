@@ -7,10 +7,10 @@ import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { useAbilityText } from '@/lib/hooks/abilities';
 import { useLastDefined } from '@/lib/hooks/common';
 import { useTranslator } from '@/lib/i18n/use-translator';
-import { BRANCH_MIN_LEVEL } from '@/systems/skilltrees/rules/tree';
 import type { SheetTarget } from '@/systems/skilltrees/hooks';
-import { nodeLabel } from '@/systems/skilltrees/rules/progression/labels';
 import type { CharacterProgressionDto } from '@/systems/skilltrees/rules/progression/dto';
+import { nodeLabel } from '@/systems/skilltrees/rules/progression/labels';
+import { BRANCH_MIN_LEVEL } from '@/systems/skilltrees/rules/tree';
 
 export type { SheetTarget };
 

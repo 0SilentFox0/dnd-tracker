@@ -2,6 +2,9 @@
 
 import { useCallback, useMemo, useState } from 'react';
 
+import { useMainSkills } from './useMainSkills';
+import { useDeleteAllSkills, useDeleteSkill, useDuplicateSkill, useSkills } from './useSkills';
+
 import { useSearch } from '@/lib/hooks/common';
 import { skillCatalogStats } from '@/systems/skilltrees/rules/catalog-stats';
 import {
@@ -9,8 +12,6 @@ import {
     groupSkillsByMainSkill,
 } from '@/systems/skilltrees/rules/skill-groups';
 import type { Skill } from '@/systems/skilltrees/types';
-import { useMainSkills } from './useMainSkills';
-import { useDeleteAllSkills, useDeleteSkill, useDuplicateSkill, useSkills } from './useSkills';
 
 export interface SkillListGroup {
     name: string;

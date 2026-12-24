@@ -5,8 +5,8 @@ import { useTranslations } from 'next-intl';
 import { SkillSpellSelector } from './SkillSpellSelector';
 
 import { HudSection } from '@/components/hud/form';
-import type { IdName } from '@/types/common';
 import type { SkillFormBinding } from '@/systems/skilltrees/types';
+import type { IdName } from '@/types/common';
 
 export function SkillSpellSection({
     form,

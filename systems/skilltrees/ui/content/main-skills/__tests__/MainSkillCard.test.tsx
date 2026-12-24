@@ -2,8 +2,8 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { MainSkillCard } from '@/systems/skilltrees/ui/content/main-skills/MainSkillCard';
 import type { MainSkill } from '@/systems/skilltrees/types';
+import { MainSkillCard } from '@/systems/skilltrees/ui/content/main-skills/MainSkillCard';
 
 vi.mock('next/link', () => ({
     default: ({

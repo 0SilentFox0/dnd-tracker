@@ -177,6 +177,8 @@ import {
     columnValueOf,
 } from '@/lib/utils/rules/systems/participant-columns';
 import { moduleVocab } from '@/lib/utils/rules/systems/vocab';
+import { spellEffects } from '@/lib/utils/spells/model/read';
+import { fullSpellSlots } from '@/lib/utils/spells/spell-slots';
 import {
     branchLevelNodeId,
     canLearn,
@@ -184,8 +186,6 @@ import {
     racialNodeId,
     writeUnlocked,
 } from '@/scripts/templates/systems/skilltrees/tree';
-import { spellEffects } from '@/lib/utils/spells/model/read';
-import { fullSpellSlots } from '@/lib/utils/spells/spell-slots';
 import type { BattleParticipant } from '@/types/battle';
 
 const cappedStatCap = (p: BattleParticipant): number => {

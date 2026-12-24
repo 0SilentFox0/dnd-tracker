@@ -1,5 +1,5 @@
-import { MAIN_SKILL_ROLES } from '@/systems/skilltrees/constants/main-skills';
 import { defineSpec, nameField, textField } from '@/lib/utils/battle/kit';
+import { MAIN_SKILL_ROLES } from '@/systems/skilltrees/constants/main-skills';
 export const MAIN_SKILLS_IMPORT = defineSpec({
     kind: 'main-skills',
     fields: [

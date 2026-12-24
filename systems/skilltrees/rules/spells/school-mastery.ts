@@ -1,5 +1,5 @@
-import type { LearnedNode } from '@/systems/skilltrees/rules/tree';
 import type { MasteryOf } from '@/lib/utils/spells/model/dice';
+import type { LearnedNode } from '@/systems/skilltrees/rules/tree';
 import type { MasteryTier } from '@/types/battle';
 
 const MASTERY_ORDER: Record<MasteryTier, number> = {

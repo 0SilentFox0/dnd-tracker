@@ -3,8 +3,8 @@ import { skillTreeContext } from './context';
 
 import { prisma } from '@/lib/server/systems/kit';
 import type { ContextPreparer } from '@/lib/server/systems/types';
-import { normalizeTree } from '@/systems/skilltrees/rules/tree';
 import { referencedSkillIds } from '@/systems/skilltrees/rules/referenced-skills';
+import { normalizeTree } from '@/systems/skilltrees/rules/tree';
 
 export const prepareSkillTreeContext: ContextPreparer = async (
     campaignId,

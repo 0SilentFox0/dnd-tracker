@@ -45,7 +45,9 @@ const show = (skills: Skill[]) =>
     );
 
 const sectionOf = (heading: string) =>
-    screen.getByRole('heading', { name: heading, level: 2 }).closest('section')!;
+    screen
+        .getByRole('heading', { name: heading, level: 2 })
+        .closest('section') as HTMLElement;
 
 describe('SkillsPrint', () => {
     afterEach(cleanup);

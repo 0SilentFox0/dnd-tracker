@@ -6,13 +6,13 @@ import { skillTreeContext } from './context';
 import { prisma } from '@/lib/server/systems/kit';
 import type { CharacterContextLoader } from '@/lib/server/systems/types';
 import { type CharacterFromPrisma } from '@/lib/utils/battle/kit';
+import { referencedSkillIds } from '@/systems/skilltrees/rules/referenced-skills';
 import {
     normalizeTree,
     readUnlocked,
     resolveLearned,
     skillPoints,
 } from '@/systems/skilltrees/rules/tree';
-import { referencedSkillIds } from '@/systems/skilltrees/rules/referenced-skills';
 
 type Tree = Prisma.SkillTreeGetPayload<object>;
 

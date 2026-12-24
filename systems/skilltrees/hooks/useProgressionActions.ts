@@ -3,24 +3,25 @@
 import { useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 
-import {
-    learnNode,
-    resetProgression,
-    unlearnNodes,
-} from '@/systems/skilltrees/api/character-progression';
+import { skillKeys } from './keys';
+
 import { ApiError } from '@/lib/api/client';
 import { battleKeys } from '@/lib/hooks/battles';
 import { characterKeys } from '@/lib/hooks/characters';
 import { useNotify, useSingleFlight } from '@/lib/hooks/common';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import {
+    learnNode,
+    resetProgression,
+    unlearnNodes,
+} from '@/systems/skilltrees/api/character-progression';
+import type { CharacterProgressionDto } from '@/systems/skilltrees/rules/progression/dto';
+import {
     BRANCH_MIN_LEVEL,
     normalizeTree,
     skillPoints,
 } from '@/systems/skilltrees/rules/tree';
 import type { CharacterSheet } from '@/types/characters';
-import type { CharacterProgressionDto } from '@/systems/skilltrees/rules/progression/dto';
-import { skillKeys } from './keys';
 
 const SHEET_REFRESH_DELAY_MS = 1000;
 

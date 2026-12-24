@@ -4,8 +4,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import * as progressionApi from '@/systems/skilltrees/api/character-progression';
 import { characterKeys } from '@/lib/hooks/characters/keys';
+import * as progressionApi from '@/systems/skilltrees/api/character-progression';
 import { useLevelUpCelebration } from '@/systems/skilltrees/hooks';
 import type { CharacterSheet } from '@/types/characters';
 

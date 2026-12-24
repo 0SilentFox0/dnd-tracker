@@ -9,8 +9,8 @@ import { MainSkillFormFields } from './MainSkillFormFields';
 import { FormDialog } from '@/components/common/dialogs/FormDialog';
 import { useNotify } from '@/lib/hooks/common';
 import { useSpellGroups } from '@/lib/hooks/spells';
-import type { MainSkillFormData } from '@/systems/skilltrees/types';
 import { useCreateMainSkill } from '@/systems/skilltrees/hooks';
+import type { MainSkillFormData } from '@/systems/skilltrees/types';
 
 const EMPTY: MainSkillFormData = {
     name: '',

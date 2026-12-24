@@ -6,14 +6,14 @@ import { renderSkillTree } from './render-intl';
 
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import {
+    progressionView,
+    rankOffers,
+} from '@/systems/skilltrees/rules/progression';
+import {
     buildTreeJson,
     normalizeTree,
     resolveLearned,
 } from '@/systems/skilltrees/rules/tree';
-import {
-    progressionView,
-    rankOffers,
-} from '@/systems/skilltrees/rules/progression';
 import { ProgressionPanel } from '@/systems/skilltrees/ui/progression';
 
 enableRealIntl();

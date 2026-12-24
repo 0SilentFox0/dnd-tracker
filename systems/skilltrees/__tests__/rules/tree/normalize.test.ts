@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { normalizeTree } from '@/systems/skilltrees/rules/tree';
 import { lvl, RAW, TREE } from './fixtures';
+
+import { normalizeTree } from '@/systems/skilltrees/rules/tree';
 
 describe('normalizeTree', () => {
     it('гілки в порядку JSON без псевдогілок', () => {
