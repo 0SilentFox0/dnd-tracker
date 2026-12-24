@@ -78,6 +78,9 @@ export function PickList({
 
     const isFull = target > 1 && ids.length >= target;
 
+    // a short list of a campaign may offer nothing new, the choice must still close
+    const hasFresh = rows.filter((r) => !r.owned).length >= target;
+
     const onKeyDown = (e: KeyboardEvent, index: number) => {
         const next =
             e.key === 'Home'
@@ -106,7 +109,9 @@ export function PickList({
                 id={`${baseId}-${row.id}`}
                 state={{
                     checked,
-                    blocked: !checked && (!!row.locked || isFull),
+                    blocked:
+                        !checked &&
+                        (!!row.locked || isFull || (!!row.owned && hasFresh)),
                     shown: row.id === shownId,
                     isStop: row.id === stop,
                 }}

@@ -16,6 +16,8 @@ export interface PickRow {
     more?: boolean;
     note?: string;
     locked?: boolean;
+    /** the hero has it already, a pick would be wasted */
+    owned?: boolean;
 }
 
 export interface PickActions {
@@ -98,7 +100,7 @@ export function PickOption({
                     {row.note && (
                         <span
                             className="quiz-pick-note"
-                            data-locked={row.locked || undefined}
+                            data-locked={row.locked || row.owned || undefined}
                         >
                             {row.note}
                         </span>

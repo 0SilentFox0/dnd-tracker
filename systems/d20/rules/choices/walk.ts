@@ -192,17 +192,39 @@ export const skillPicksOf = (
 
 export const skillFlags = (raw: unknown): SkillKey[] => proficientSkills(raw);
 
+const backgroundSkills = (
+    { backgroundId }: Pick<ChoicesState, 'backgroundId'>,
+    refs: Pick<WalkRefs, 'backgroundsById'>
+): readonly SkillKey[] =>
+    (backgroundId && refs.backgroundsById?.[backgroundId]?.skillProficiencies) ||
+    [];
+
 /** Skills the background and the picks give, without the class list */
 export const grantedSkills = (
     state: Pick<ChoicesState, 'backgroundId'>,
     refs: Pick<WalkRefs, 'backgroundsById'>,
     visits: readonly PickVisit[]
 ): SkillKey[] => [
-    ...((state.backgroundId &&
-        refs.backgroundsById?.[state.backgroundId]?.skillProficiencies) ||
-        []),
+    ...backgroundSkills(state, refs),
     ...skillPicksOf(visits, 'skill'),
 ];
+
+/** How many of the same sources give each skill */
+export function countSkills(
+    state: Pick<ChoicesState, 'backgroundId'>,
+    refs: Pick<WalkRefs, 'backgroundsById'>,
+    visits: readonly PickVisit[]
+): Map<SkillKey, number> {
+    const counts = new Map<SkillKey, number>();
+
+    for (const skill of [
+        ...backgroundSkills(state, refs),
+        ...visits.flatMap((v) => skillPicksOf([v], 'skill')),
+    ])
+        counts.set(skill, (counts.get(skill) ?? 0) + 1);
+
+    return counts;
+}
 
 /** `hero` also drops what its level does not allow: without it a saved hero keeps every known pick */
 export const prunePicks = (

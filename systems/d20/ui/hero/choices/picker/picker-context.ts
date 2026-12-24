@@ -7,6 +7,7 @@ import {
 import type { PickerContext } from '@/systems/d20/rules/choices/pick-rows';
 import {
     countFeats,
+    countSkills,
     grantedSkills,
     skillFlags,
     visitPicks,
@@ -52,6 +53,7 @@ export function pickerBase(
             ...grantedSkills(data, refs, visits),
             ...skillFlags(hero.skills),
         ]),
+        skillCounts: countSkills(data, refs, visits),
         scores: hero.scores,
         scoreAfter: Object.fromEntries(
             ABILITY_KEYS.map((k) => [k, hero.scores[k] + (delta[k] ?? 0)])

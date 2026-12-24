@@ -47,7 +47,7 @@ export function SkillPicks({
         return tq.has(key) ? tq(key) : undefined;
     };
 
-    const rows = skillRows(choice, value, ctx.proficient);
+    const rows = skillRows(choice, value, ctx);
 
     const locked = rows.filter((r) => !r.available);
 
@@ -70,11 +70,17 @@ export function SkillPicks({
                         ),
                         lead: hintOf(skill),
                         note: owned ? t('owned') : undefined,
+                        owned,
                     }))}
                 read={(id) =>
                     isSkillKey(id) && (
                         <p>
-                            {[abilityOf(id, 'label'), hintOf(id)]
+                            {[
+                                rows.some((r) => r.skill === id && r.owned)
+                                    ? t('owned')
+                                    : abilityOf(id, 'label'),
+                                hintOf(id),
+                            ]
                                 .filter(Boolean)
                                 .join(' · ')}
                         </p>

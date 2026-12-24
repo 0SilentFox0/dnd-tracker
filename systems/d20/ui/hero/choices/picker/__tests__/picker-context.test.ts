@@ -1,8 +1,46 @@
 import { describe, expect, it } from 'vitest';
 
-import { issueFor } from '../picker-context';
+import { issueFor, pickerBase } from '../picker-context';
 
+import {
+    elf,
+    empty,
+    refs,
+    scores,
+} from '@/systems/d20/__tests__/rules/choices/fixtures';
+import type { ChoiceRefsView } from '@/systems/d20/hooks/hero';
 import type { ChoiceIssue } from '@/types/choices';
+
+describe('pickerBase', () => {
+    it('counts every source of a skill, so a pick the background repeats is seen', () => {
+        const { skillCounts } = pickerBase(
+            {
+                ...empty,
+                backgroundId: 'bg',
+                raceChoices: {
+                    'keen-senses': [{ id: 'insight' }],
+                },
+            },
+            {
+                ...refs,
+                race: elf,
+                backgroundsById: {
+                    bg: {
+                        id: 'bg',
+                        skillProficiencies: ['insight', 'religion'],
+                        choices: [],
+                    },
+                },
+            } as unknown as ChoiceRefsView,
+            { level: 1, scores, skills: {}, classMode: true }
+        );
+
+        expect(Object.fromEntries(skillCounts ?? [])).toEqual({
+            insight: 2,
+            religion: 1,
+        });
+    });
+});
 
 describe('issueFor', () => {
     it('ignores Zod issues whose path is an array', () => {

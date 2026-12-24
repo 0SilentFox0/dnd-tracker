@@ -30,6 +30,7 @@ export interface PickerContext {
     featsById: Readonly<Record<string, FeatData>>;
     spells: SpellRef[];
     proficient: ReadonlySet<SkillKey>;
+    skillCounts?: ReadonlyMap<SkillKey, number>;
     scores: Record<AbilityKey, number>;
     scoreAfter?: Record<AbilityKey, number>;
     featCounts?: ReadonlyMap<string, number>;
@@ -157,7 +158,7 @@ export interface SkillRow {
 export function skillRows(
     choice: Choice,
     value: readonly ChoicePick[],
-    proficient: ReadonlySet<SkillKey>
+    { proficient, skillCounts }: Pick<PickerContext, 'proficient' | 'skillCounts'>
 ): SkillRow[] {
     const isExpertise = choice.kind === 'expertise';
 
@@ -169,7 +170,9 @@ export function skillRows(
         return {
             skill,
             available: !isExpertise || known || picked,
-            owned: !isExpertise && known && !picked,
+            owned:
+                !isExpertise &&
+                (picked ? (skillCounts?.get(skill) ?? 0) > 1 : known),
         };
     });
 }

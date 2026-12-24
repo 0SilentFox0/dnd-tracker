@@ -114,25 +114,31 @@ describe('pointSplits', () => {
 describe('skillRows', () => {
     const skills: Choice['skills'] = ['stealth', 'perception'];
 
-    const known = new Set(['stealth'] as const);
+    const proficient = new Set(['stealth'] as const);
+
+    const pick = choice({ kind: 'skill', skills });
 
     it('marks a skill another source gives, but not the pick itself', () => {
-        const pick = choice({ kind: 'skill', skills });
-
-        expect(skillRows(pick, [], known)).toEqual([
+        expect(skillRows(pick, [], { proficient })).toEqual([
             { skill: 'stealth', available: true, owned: true },
             { skill: 'perception', available: true, owned: false },
         ]);
-        expect(skillRows(pick, [{ id: 'stealth' }], known)[0].owned).toBe(
-            false
-        );
+
+        const owned = (sources: number) =>
+            skillRows(pick, [{ id: 'stealth' }], {
+                proficient,
+                skillCounts: new Map([['stealth', sources]]),
+            })[0].owned;
+
+        expect(owned(1)).toBe(false);
+        expect(owned(2)).toBe(true);
     });
 
     it('offers expertise only in known skills', () => {
         expect(
-            skillRows(choice({ kind: 'expertise', skills }), [], known).map(
-                (r) => r.available
-            )
+            skillRows(choice({ kind: 'expertise', skills }), [], {
+                proficient,
+            }).map((r) => r.available)
         ).toEqual([true, false]);
     });
 });

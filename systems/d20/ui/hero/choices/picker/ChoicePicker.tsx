@@ -90,7 +90,7 @@ export function ChoicePicker({
             )}
             {(choice.kind === 'skill' || choice.kind === 'expertise') && (
                 <div className="flex flex-wrap gap-2">
-                    {skillRows(choice, value, ctx.proficient).map(
+                    {skillRows(choice, value, ctx).map(
                         ({ skill: s, available }) => (
                             <Card
                                 key={s}
