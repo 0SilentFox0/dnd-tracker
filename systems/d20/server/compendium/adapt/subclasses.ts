@@ -1,8 +1,6 @@
 import { description, unsupported } from '../adapters/shared';
-import {
-    resolveCompendiumFeatures,
-    resolveOptionalProgression,
-} from '../feature-resolution';
+import { resolveCompendiumFeatures } from '../feature-resolution';
+import { resolveOptionalProgression } from '../optional-progression';
 import { type AdaptState, addEntry, isEnabled } from './state';
 
 import { nestedId } from '@/lib/server/systems/kit/compendium';

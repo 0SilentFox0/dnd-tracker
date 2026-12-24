@@ -1,5 +1,5 @@
 import { effectiveEdition } from '../adapters/shared';
-import type { FeatureResolutionContext } from '../feature-resolution';
+import type { FeatureResolutionContext } from '../feature-choices';
 
 import {
     type AdaptedCompendium,

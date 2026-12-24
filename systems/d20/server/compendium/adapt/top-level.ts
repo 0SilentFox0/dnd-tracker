@@ -1,10 +1,8 @@
 import { background, feat, gameClass, race } from '../adapters/characters';
 import { item, materialPage, monster, spell } from '../adapters/content';
 import { deriveCustomConditions } from '../adapters/custom-conditions';
-import {
-    resolveCompendiumFeatures,
-    resolveOptionalProgression,
-} from '../feature-resolution';
+import { resolveCompendiumFeatures } from '../feature-resolution';
+import { resolveOptionalProgression } from '../optional-progression';
 import { type AdaptState, addEntry, isEnabled } from './state';
 
 import {
