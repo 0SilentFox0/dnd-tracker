@@ -2,6 +2,7 @@ import { CORE_RECIPES } from './catalog';
 import { SYSTEM_ABILITY_RECIPES } from './system-recipes';
 import type { Recipe } from './types';
 
+import { statsInComposition } from '@/lib/utils/abilities/editor';
 import { ownedIn } from '@/lib/utils/abilities/registry/owned';
 import type { Composition } from '@/lib/utils/rules/systems/catalog';
 
@@ -23,10 +24,21 @@ export const RECIPES: readonly Recipe[] = [
     ...SYSTEM_ABILITY_RECIPES.flatMap((o) => o.items),
 ];
 
-export const recipesOf = (c: Composition): readonly Recipe[] => [
-    ...CORE_RECIPES,
-    ...ownedIn(SYSTEM_ABILITY_RECIPES, c).flat(),
-];
+export function recipesOf(c: Composition): readonly Recipe[] {
+    const stats = new Set<string>(statsInComposition(c));
+
+    return [
+        ...CORE_RECIPES,
+        ...ownedIn(SYSTEM_ABILITY_RECIPES, c).flat(),
+    ].map((r) => ({
+        ...r,
+        params: r.params.map((p) =>
+            p.kind === 'stat'
+                ? { ...p, options: p.options?.filter((o) => stats.has(o)) }
+                : p
+        ),
+    }));
+}
 
 export const ABILITY_TEMPLATES = RECIPES.filter((r) =>
     r.scopes.includes('ability')

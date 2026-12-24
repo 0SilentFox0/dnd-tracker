@@ -88,6 +88,25 @@ describe('recipes by owner', () => {
     });
 });
 
+describe('stat options by owner', () => {
+    const offered = (key: string) =>
+        recipesOf(composition({ key })).find((r) => r.id === 'stats')?.params[0]
+            .options ?? [];
+
+    it('a campaign is offered the stats of its own systems only', () => {
+        expect(offered('dnd5e')).toEqual(
+            expect.arrayContaining(['armor', 'speed'])
+        );
+        expect(offered('dnd5e').filter((s) => s.startsWith('wfrp'))).toEqual(
+            []
+        );
+        expect(offered('dnd5e')).not.toContain('morale');
+        expect(offered('dnd5e')).not.toContain('spellSlots');
+        expect(offered('homm')).toContain('morale');
+        expect(offered('wfrp')).toContain('wfrpWs');
+    });
+});
+
 describe('ability sources by owner', () => {
     it('skills need skilltrees and completed sets need artifactsets', () => {
         expect(collectCharacterAbilities(input, BARE)).toEqual([]);
