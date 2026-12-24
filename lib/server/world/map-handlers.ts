@@ -10,6 +10,7 @@ import {
 import { clearShowWorld } from '@/lib/server/show/show-store';
 import { listEnemies } from '@/lib/server/world/enemy-store';
 import { listDmLayers } from '@/lib/server/world/layer-store';
+import { bannersOf, withBanners } from '@/lib/server/world/location-banners';
 import { assertWorldMapRoom } from '@/lib/server/world/map-room';
 import {
     listWorldMaps,
@@ -187,7 +188,8 @@ export function getWorldMapHandler(campaignId: string, mapId: string) {
 
         if (detail instanceof NextResponse) return detail;
 
-        const [heroes, notes, enemies, layers, animUrl] = await Promise.all([
+        const [banners, heroes, notes, enemies, layers, animUrl] = await Promise.all([
+            bannersOf([mapId]),
             listHeroesOnMap(campaignId, mapId),
             listPublicMapNotes(mapId, access.userId),
             listEnemies(mapId),
@@ -197,7 +199,7 @@ export function getWorldMapHandler(campaignId: string, mapId: string) {
 
         return NextResponse.json({
             map: animUrl ? { ...detail.map, animUrl } : detail.map,
-            markers: detail.markers,
+            markers: withBanners(detail.markers, banners),
             heroes,
             notes,
             enemies,

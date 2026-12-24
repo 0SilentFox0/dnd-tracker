@@ -1,6 +1,7 @@
 import { CampaignRole } from '@/lib/constants/campaigns';
 import { prisma } from '@/lib/db';
 import { listLayerInputsOf } from '@/lib/server/world/layer-store';
+import { bannersOf, withBanners } from '@/lib/server/world/location-banners';
 import {
     listWorldMaps,
     readWorldMapDetails,
@@ -36,6 +37,7 @@ export async function readScenes(
 ): Promise<{ scenes: WorldScene[]; playerOf: (userId: string) => Player }> {
     const [
         details,
+        banners,
         layers,
         notes,
         allMaps,
@@ -46,6 +48,7 @@ export async function readScenes(
         shownMapId,
     ] = await Promise.all([
         readWorldMapDetails(mapIds),
+        bannersOf(mapIds),
         listLayerInputsOf(mapIds),
         listNoteRows({ in: mapIds }),
         listWorldMaps(campaignId),
@@ -80,7 +83,7 @@ export async function readScenes(
         scenes: [...details.values()].map(({ map, markers }) => ({
             ...world,
             map,
-            markers,
+            markers: withBanners(markers, banners),
             layers: layers.get(map.id) ?? [],
         })),
         playerOf: (userId) => ({

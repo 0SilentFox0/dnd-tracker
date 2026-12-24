@@ -38,6 +38,7 @@ vi.mock('@/lib/db', () => ({
         character: { findMany: m.chars },
         worldEnemyPin: { findMany: m.enemyFind },
         terrainArt: { findUnique: vi.fn(async () => null) },
+        worldLocationPage: { findMany: async () => [] },
     },
 }));
 vi.mock('@/lib/server/world/map-store', () => ({

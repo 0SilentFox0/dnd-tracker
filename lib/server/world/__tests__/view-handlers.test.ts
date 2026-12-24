@@ -22,6 +22,7 @@ vi.mock('@/lib/db', () => ({
         campaignShow: { findUnique: mocks.show },
         worldNote: { findMany: mocks.notes },
         terrainArt: { findUnique: mocks.art },
+        worldLocationPage: { findMany: async () => [] },
     },
 }));
 vi.mock('@/lib/server/world/map-store', () => ({

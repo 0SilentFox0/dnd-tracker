@@ -17,6 +17,9 @@ import {
     saveLocationPage,
 } from '@/lib/server/world/location-page-store';
 import { ownedMarker } from '@/lib/server/world/map-handlers';
+import { toWorldMarker } from '@/lib/server/world/map-store';
+import { rowChange } from '@/lib/server/world/world-change';
+import { publishWorldChanged } from '@/lib/server/world/world-events';
 import { ownedLocationPath } from '@/lib/supabase/world-map-storage';
 import { requireCampaignAccess } from '@/lib/utils/api/api-auth';
 import { errorResponse } from '@/lib/utils/api/api-response';
@@ -155,7 +158,8 @@ export async function getLocationPageHandler(
 export async function saveSubjectPage(
     req: Request,
     campaignId: string,
-    subject: LocationSubject
+    subject: LocationSubject,
+    onBannerChange?: (previous: string | null) => void
 ) {
     const body = await parseBody(updateLocationPageSchema, req, undefined, {
         maxBytes: BODY_LIMITS.locationPage,
@@ -195,6 +199,9 @@ export async function saveSubjectPage(
         });
     }
 
+    if ('bannerUrl' in patch && saved.bannerUrl !== previous.bannerUrl)
+        onBannerChange?.(previous.bannerUrl);
+
     const kept = new Set([saved.bannerUrl, ...saved.gallery]);
 
     const dropped = trackFiles
@@ -232,6 +239,15 @@ export function putLocationPageHandler(
 
         if (owned instanceof NextResponse) return owned;
 
-        return saveSubjectPage(req, campaignId, { markerId });
+        return saveSubjectPage(req, campaignId, { markerId }, (previous) =>
+            publishWorldChanged(
+                campaignId,
+                owned.mapId,
+                rowChange('markers', markerId, {
+                    ...toWorldMarker(owned),
+                    bannerUrl: previous ?? undefined,
+                })
+            )
+        );
     });
 }

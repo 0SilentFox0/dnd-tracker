@@ -5,6 +5,7 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
 import { worldViewQuerySchema } from '@/lib/schemas/world';
 import { listLayerInputs } from '@/lib/server/world/layer-store';
+import { bannersOf, withBanners } from '@/lib/server/world/location-banners';
 import {
     listWorldMaps,
     readWorldMapDetail,
@@ -186,8 +187,9 @@ export async function viewHandler(req: Request, campaignId: string) {
         if (!target || !summary || !allowed.has(target))
             return errorResponse(API_ERRORS.WORLD_MAP_NOT_FOUND, 404);
 
-        const [detail, layers, notes, heroNames, animUrl] = await Promise.all([
+        const [detail, banners, layers, notes, heroNames, animUrl] = await Promise.all([
             readWorldMapDetail(target),
+            bannersOf([target]),
             listLayerInputs(target),
             listNoteRows(target, publicOr(asHero ? null : access.userId)),
             heroNamesOf(campaignId, positions),
@@ -202,7 +204,7 @@ export async function viewHandler(req: Request, campaignId: string) {
             buildWorldView({
                 map: detail.map,
                 animUrl,
-                markers: detail.markers,
+                markers: withBanners(detail.markers, banners),
                 layers,
                 allMaps,
                 positions,

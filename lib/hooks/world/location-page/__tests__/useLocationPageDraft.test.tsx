@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { enemyPageKeys, locationPageKeys } from '../../keys';
+import { enemyPageKeys, locationPageKeys, worldKeys } from '../../keys';
 import { useLocationPageDraft } from '../useLocationPageDraft';
 
 import { ApiError } from '@/lib/api/client';
@@ -141,6 +141,29 @@ describe('useLocationPageDraft', () => {
                 locationPageKeys.detail('c1', 'k1')
             )?.collected
         ).toEqual(collected);
+    });
+
+    it('a saved banner shows on the cached map of the editor at once', async () => {
+        const client = new QueryClient();
+
+        const other = { id: 'k2', bannerUrl: '/u/other.webp' };
+
+        const key = worldKeys.map('c1', 'root');
+
+        client.setQueryData(key, { markers: [{ id: 'k1' }, other] });
+        vi.mocked(saveLocationPage).mockResolvedValue({
+            page: page({ version: 2, bannerUrl: '/u/new.webp' }),
+            canEdit: true,
+        });
+
+        const { result } = setup(response(), client);
+
+        act(() => result.current.edit({ bannerUrl: '/u/new.webp' }));
+        await act(() => vi.advanceTimersByTimeAsync(LOCATION_AUTOSAVE_MS));
+
+        expect(client.getQueryData(key)).toEqual({
+            markers: [{ id: 'k1', bannerUrl: '/u/new.webp' }, other],
+        });
     });
 
     it('sends the next save with the bumped version', async () => {

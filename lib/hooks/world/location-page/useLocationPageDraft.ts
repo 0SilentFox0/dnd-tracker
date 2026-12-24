@@ -4,10 +4,12 @@ import { useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import { useQueryClient } from '@tanstack/react-query';
 
+import { worldKeys } from '../keys';
 import { LOCATION_SUBJECTS } from './subjects';
 
 import { LOCATION_AUTOSAVE_MS } from '@/lib/constants/world';
 import { useVersionedDraft } from '@/lib/hooks/common/useVersionedDraft';
+import type { WorldMapDetail } from '@/types/world';
 import type {
     LocationPage,
     LocationPageResponse,
@@ -62,11 +64,29 @@ export function useLocationPageDraft({
             read: () => read(campaignId, markerId),
             valuesOf: (r: LocationPageSaveResponse) => pick(r.page),
             versionOf: (r: LocationPageSaveResponse) => r.page.version,
-            onSaved: (saved: LocationPageSaveResponse) =>
+            onSaved: (saved: LocationPageSaveResponse) => {
                 queryClient.setQueryData<LocationPageResponse>(
                     key(campaignId, markerId),
                     (old) => (old ? { ...old, ...saved } : old)
-                ),
+                );
+
+                const bannerUrl = saved.page.bannerUrl ?? undefined;
+
+                queryClient.setQueriesData<WorldMapDetail>(
+                    { queryKey: worldKeys.mapAll(campaignId) },
+                    (map) =>
+                        map?.markers.some(
+                            (m) => m.id === markerId && m.bannerUrl !== bannerUrl
+                        )
+                            ? {
+                                  ...map,
+                                  markers: map.markers.map((m) =>
+                                      m.id === markerId ? { ...m, bannerUrl } : m
+                                  ),
+                              }
+                            : map
+                );
+            },
             onReloaded: (fresh: LocationPageSaveResponse) =>
                 queryClient.setQueryData(key(campaignId, markerId), fresh),
         }),

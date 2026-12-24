@@ -22,6 +22,7 @@ const m = vi.hoisted(() => ({
     queryRaw: vi.fn(),
     countBattles: vi.fn(),
     countTracks: vi.fn(),
+    publish: vi.fn(),
 }));
 
 vi.mock('@/lib/db', () => ({
@@ -52,6 +53,9 @@ vi.mock('@/lib/utils/api/api-auth', () => ({
 }));
 vi.mock('@/lib/server/world/map-handlers', () => ({
     ownedMarker: m.ownedMarker,
+}));
+vi.mock('@/lib/server/world/world-events', () => ({
+    publishWorldChanged: m.publish,
 }));
 vi.mock('@/lib/server/world/travel-store', () => ({
     activePlayerHeroes: m.heroes,
@@ -418,6 +422,7 @@ describe('PUT location page', () => {
 
         expect(res.status).toBe(200);
         expect(m.removeFiles).toHaveBeenCalledWith('c1', ['https://s/old.jpg']);
+        expect(m.publish).toHaveBeenCalledOnce();
     });
 
     it('leaves an inline image removed from the lore to the deferred sweep', async () => {

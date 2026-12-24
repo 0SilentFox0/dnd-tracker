@@ -110,6 +110,8 @@ export interface WorldMarker {
     layerId: string | null;
     labelMode: ZoneLabelMode | null;
     fillOpacity: number | null;
+    /** Only on the markers of a map view; elsewhere the banner is simply not read. */
+    bannerUrl?: string;
 }
 
 export interface WorldMapDetail {

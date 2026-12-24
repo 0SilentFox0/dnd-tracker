@@ -51,6 +51,10 @@ describe('getWorldMapHandler', () => {
         vi.doMock('@/lib/server/world/note-store', () => ({ listPublicMapNotes: async () => [] }));
         vi.doMock('@/lib/server/world/enemy-store', () => ({ listEnemies: async () => [] }));
         vi.doMock('@/lib/server/world/layer-store', () => ({ listDmLayers: async () => [] }));
+        vi.doMock('@/lib/server/world/location-banners', () => ({
+            bannersOf: async () => new Map(),
+            withBanners: (markers: unknown[]) => markers,
+        }));
         vi.doMock('@/lib/server/billing/entitlements', () => ({}));
         vi.doMock('@/lib/server/show/show-store', () => ({}));
         vi.doMock('@/lib/server/world/world-events', () => ({}));

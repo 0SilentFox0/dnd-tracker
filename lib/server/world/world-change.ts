@@ -34,7 +34,10 @@ export type WorldChange =
 
 type Part = 'markers' | 'notes' | 'layers';
 
-/** One row was created (`old` = null), edited or deleted. */
+/**
+ * One row was created (`old` = null), edited or deleted. What `old` does not name (the banner of a marker)
+ * counts as unchanged.
+ */
 export const rowChange = <P extends Part>(
     part: P,
     id: string,
@@ -45,7 +48,7 @@ export const rowChange = <P extends Part>(
         const rows: { id: string }[] = scene[part];
 
         const kept = rows.flatMap((row) =>
-            row.id !== id ? [row] : old ? [old] : []
+            row.id !== id ? [row] : old ? [{ ...row, ...old }] : []
         );
 
         return {
