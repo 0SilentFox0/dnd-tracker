@@ -238,7 +238,7 @@
     "lib/hooks/world/useMapDrawing.ts#useMapDrawing": 137,
     "lib/hooks/world/useTravelPanel.ts#useTravelPanel": 152,
     "lib/hooks/world/useWorldPlay.ts#useWorldPlay": 153,
-    "lib/i18n/test/route-namespaces.ts#parse": 187,
+    "lib/i18n/test/namespace-parser.ts#parse": 187,
     "lib/schemas/map-art.ts#refineSceneForMap": 121,
     "lib/server/account/delete-account.ts#deleteAccount": 168,
     "lib/server/admin/overview.ts#buildOverview": 150,

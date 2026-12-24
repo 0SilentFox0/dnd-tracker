@@ -67,7 +67,7 @@ export async function requireArtifactsInCampaign(
         throw new ContentError(API_ERRORS.ARTIFACT_NOT_FOUND, 404);
 }
 
-export async function checkOffHand(
+export async function checkSecondHand(
     tx: Tx,
     scope: { campaignId: string; rules: ReturnType<typeof parseRules> },
     nextEquipped: EquippedItems | undefined,

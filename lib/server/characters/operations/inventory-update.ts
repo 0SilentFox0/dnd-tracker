@@ -9,7 +9,7 @@ import {
 } from '../operation-runner';
 import {
     checkEquippedConflicts,
-    checkOffHand,
+    checkSecondHand,
     type CurrentInventory,
     planEquipSlot,
     requireArtifactsInCampaign,
@@ -108,7 +108,7 @@ async function updateInventoryCore(
                 data.equipSlot
             ));
 
-        await checkOffHand(tx, { campaignId, rules }, nextEquipped, current);
+        await checkSecondHand(tx, { campaignId, rules }, nextEquipped, current);
 
         if (nextEquipped)
             await checkEquippedConflicts(
