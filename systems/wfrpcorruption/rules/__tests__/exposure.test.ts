@@ -3,7 +3,9 @@ import { describe, expect, it } from 'vitest';
 import type { ExposureDegree } from '../constants';
 import { planExposureTest } from '../exposure';
 
+import { RulesetSchema } from '@/lib/utils/rules/schema';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
+import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 
 const run = (
     degree: ExposureDegree,
@@ -54,12 +56,17 @@ describe('planExposureTest', () => {
 });
 
 describe('planExposureTest sheet effects', () => {
-    const at = (effects: object[], presetRoll: number) =>
+    const at = (
+        effects: object[],
+        presetRoll: number,
+        preset: 'legacy' | 'canon5e' = 'legacy'
+    ) =>
         planExposureTest({
             characteristics: {
                 ...DEFAULT_CHARACTERISTICS,
                 base: { ...DEFAULT_CHARACTERISTICS.base, t: 60 },
             },
+            rules: RulesetSchema.parse({ ...WFRP_RULES, edition: { preset } }),
             degree: 'major',
             skill: 'endurance',
             rng: () => 0.5,
@@ -72,6 +79,19 @@ describe('planExposureTest sheet effects', () => {
 
         expect(at([], rollForSl(0)).test.sl).toBe(0);
         expect(at([mod], rollForSl(0)).test.sl).toBe(2);
+    });
+
+    it('[p132] in canon the SL left after the modifiers decides the test', () => {
+        const mod = { kind: 'wfrpTestMod', test: 'corruption', sl: 2 };
+
+        expect(at([], 71, 'canon5e').test).toMatchObject({
+            sl: -1,
+            outcome: 'failure',
+        });
+        expect(at([mod], 71, 'canon5e').test).toMatchObject({
+            sl: 1,
+            outcome: 'success',
+        });
     });
 
     it('ignores other groups', () => {

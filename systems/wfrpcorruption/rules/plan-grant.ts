@@ -167,6 +167,7 @@ export function planGrant({
         const r = resolvePercentileTest({
             target,
             slModifier: DIFFICULTY_SL[CORRUPTION_TEST_DIFFICULTY],
+            slModel: editionOf(rules).slModel,
             doubles: false,
             mode: 'normal',
             rng,

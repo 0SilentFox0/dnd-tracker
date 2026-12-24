@@ -9,6 +9,7 @@ import type { Rng } from '@/lib/utils/common/rng';
 import {
     type Characteristics,
     DIFFICULTY_SL,
+    editionOf,
     foldCharacteristics,
     resolvePercentileTest,
     skillTarget,
@@ -77,6 +78,7 @@ export function planExposureTest({
         slModifier:
             DIFFICULTY_SL[CORRUPTION_TEST_DIFFICULTY] +
             corruptionSl(effects, skill),
+        slModel: editionOf(rules).slModel,
         doubles: false,
         mode: 'normal',
         rng,
