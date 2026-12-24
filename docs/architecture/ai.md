@@ -181,7 +181,7 @@ Guard-стан превʼю й виконання не читає повні р�
 
 ### Refactor S2–S4/S8
 
-`execute.ts` є facade: transaction authority — `execution-transaction.ts`, recovery/effects — `execution-effects.ts`, persisted external JSON boundary — `execution-state.ts`; runtime limits — `lib/constants/assistant.ts` і доменні власники. `actions/handoff-navigation.ts` будує safe app hrefs, `compendium-reads.ts` володіє bounded read projections; `handoffs.ts` зберігає compatibility exports. Recovery run/receipt selects bounded, pending/status mapping і одна оплачувана operation/run збережені.
+`execute.ts` є facade: transaction authority — `execution-transaction.ts` (права учасника й токена — `authorize-execution.ts`), recovery/effects — `execution-effects.ts`, persisted external JSON boundary — `execution-state.ts`; runtime limits — `lib/constants/assistant.ts` і доменні власники. `actions/handoff-navigation.ts` будує safe app hrefs, `compendium-reads.ts` володіє bounded read projections; `handoffs.ts` зберігає compatibility exports. Recovery run/receipt selects bounded, pending/status mapping і одна оплачувана operation/run збережені.
 
 UI cache identity — `lib/hooks/ai/keys.ts`, polling — `assistant-polling.ts` (intents10s, executing receipt2s). Receipt dedup scoped QueryClient/campaign із retry після invalidation failure; broad campaign invalidation збережено для cascades/unknown domains. Disclosure approval не переживає зміну campaign/thread/focus/notes/configuration; save-before-apply fail closed. Synthetic browser та SQL evidence розділено в [S8 checkpoint](../archive/superpowers/plans/2026-10-26-constructor-refactor-s8-progress.md).
 
