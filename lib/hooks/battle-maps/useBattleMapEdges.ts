@@ -4,7 +4,7 @@ import { skipToken, useQuery } from '@tanstack/react-query';
 
 import { battleMapKeys } from './keys';
 
-import { getBattleMap } from '@/lib/api/battle-maps';
+import { getBattleMapEdges } from '@/lib/api/battle-maps';
 import type { LibraryEdges } from '@/lib/utils/battle/map-storage/effective-map';
 import type { BattleMapRef } from '@/types/battle-grid';
 
@@ -18,7 +18,7 @@ export function useBattleMapEdges(
         queryKey: battleMapKeys.edges(campaignId, ref),
         queryFn: ref
             ? async () => {
-                  const { walls, bars } = await getBattleMap(
+                  const { walls, bars } = await getBattleMapEdges(
                       campaignId,
                       ref.mapId,
                       ref.version

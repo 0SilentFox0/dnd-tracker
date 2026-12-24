@@ -16,11 +16,11 @@ vi.mock('@/lib/api/battles', async (orig) => ({
     getBattle: vi.fn(),
 }));
 vi.mock('@/lib/api/battle-maps', () => ({
-    getBattleMap: vi.fn(),
+    getBattleMapEdges: vi.fn(),
     getBattleMapTiles: vi.fn(),
 }));
 
-import { getBattleMap, getBattleMapTiles } from '@/lib/api/battle-maps';
+import { getBattleMapEdges, getBattleMapTiles } from '@/lib/api/battle-maps';
 import { useBattleSceneValue } from '@/lib/hooks/battle';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 import { battleQueryKey } from '@/lib/hooks/battles';
@@ -34,7 +34,7 @@ enableRealIntl();
 
 afterEach(() => {
     cleanup();
-    vi.mocked(getBattleMap).mockReset();
+    vi.mocked(getBattleMapEdges).mockReset();
     vi.mocked(getBattleMapTiles).mockReset();
 });
 
@@ -76,11 +76,11 @@ describe('ефективна карта в сцені', () => {
         });
 
         expect(result.current.value?.battle.map?.walls).toEqual(['2:2:s']);
-        expect(getBattleMap).not.toHaveBeenCalled();
+        expect(getBattleMapEdges).not.toHaveBeenCalled();
     });
 
     it('linked: поки ребра вантажаться, сцена не віддається', async () => {
-        vi.mocked(getBattleMap).mockReturnValue(new Promise(() => {}));
+        vi.mocked(getBattleMapEdges).mockReturnValue(new Promise(() => {}));
 
         const { result } = setup({
             map: header,
@@ -92,7 +92,7 @@ describe('ефективна карта в сцені', () => {
     });
 
     it('linked: помилка завантаження ребер не лишає вічний лоадер', async () => {
-        vi.mocked(getBattleMap).mockRejectedValue(new Error('boom'));
+        vi.mocked(getBattleMapEdges).mockRejectedValue(new Error('boom'));
 
         const { result } = setup({
             map: header,
@@ -104,7 +104,7 @@ describe('ефективна карта в сцені', () => {
         expect(result.current.value).toBeNull();
         expect(result.current.error).toBeInstanceOf(Error);
 
-        vi.mocked(getBattleMap).mockResolvedValue({
+        vi.mocked(getBattleMapEdges).mockResolvedValue({
             walls: ['1:1:e'],
             bars: [],
         } as never);
@@ -117,7 +117,7 @@ describe('ефективна карта в сцені', () => {
     });
 
     it('linked: після завантаження компонує ребра бібліотеки мінус стан', async () => {
-        vi.mocked(getBattleMap).mockResolvedValue({
+        vi.mocked(getBattleMapEdges).mockResolvedValue({
             walls: ['1:1:e', '3:3:e'],
             bars: ['0:0:s'],
         } as never);
@@ -132,11 +132,11 @@ describe('ефективна карта в сцені', () => {
 
         expect(result.current.value?.battle.map?.walls).toEqual(['1:1:e']);
         expect(result.current.value?.battle.map?.bars).toEqual(['0:0:s']);
-        expect(getBattleMap).toHaveBeenCalledWith('c1', 'm1', 1);
+        expect(getBattleMapEdges).toHaveBeenCalledWith('c1', 'm1', 1);
     });
 
     it('linked: додає блокувальні тайли пінованої версії до карти бою', async () => {
-        vi.mocked(getBattleMap).mockResolvedValue({
+        vi.mocked(getBattleMapEdges).mockResolvedValue({
             walls: [],
             bars: [],
         } as never);
@@ -165,7 +165,7 @@ describe('ефективна карта в сцені', () => {
     });
 
     it('a tile this build does not know leaves the cell open instead of failing the scene', async () => {
-        vi.mocked(getBattleMap).mockResolvedValue({
+        vi.mocked(getBattleMapEdges).mockResolvedValue({
             walls: [],
             bars: [],
         } as never);
@@ -191,7 +191,7 @@ describe('ефективна карта в сцені', () => {
     });
 
     it('an HP delta keeps the map object of a battle with blocking tiles', async () => {
-        vi.mocked(getBattleMap).mockResolvedValue({
+        vi.mocked(getBattleMapEdges).mockResolvedValue({
             walls: ['1:1:e'],
             bars: [],
         } as never);
@@ -244,7 +244,7 @@ describe('ефективна карта в сцені', () => {
     });
 
     it('map-update-дельта з новою версією підтягує нові ребра', async () => {
-        vi.mocked(getBattleMap).mockImplementation(((
+        vi.mocked(getBattleMapEdges).mockImplementation(((
             _c: string,
             _m: string,
             v: number
@@ -277,7 +277,7 @@ describe('ефективна карта в сцені', () => {
     it('нова версія вантажиться: сцена не блимає лоадером, тримає попередні ребра', async () => {
         let release: (v: unknown) => void = () => {};
 
-        vi.mocked(getBattleMap).mockImplementation(((
+        vi.mocked(getBattleMapEdges).mockImplementation(((
             _c: string,
             _m: string,
             v: number
@@ -302,7 +302,7 @@ describe('ефективна карта в сцені', () => {
             })
         );
 
-        await waitFor(() => expect(getBattleMap).toHaveBeenCalledTimes(2));
+        await waitFor(() => expect(getBattleMapEdges).toHaveBeenCalledTimes(2));
 
         expect(result.current.value?.battle.map?.walls).toEqual(['1:1:e']);
         expect(result.current.loading).toBe(false);

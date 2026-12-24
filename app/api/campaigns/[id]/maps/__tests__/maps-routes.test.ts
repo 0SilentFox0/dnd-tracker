@@ -157,6 +157,38 @@ describe('maps routes', () => {
         expect(svc.getMap).toHaveBeenCalledWith('m1', 1);
     });
 
+    it('GET ?version=N gives a player the edges only: hazards and start zones wait behind the fog', async () => {
+        const stored = {
+            ...full,
+            walls: ['0:0:e'],
+            bars: ['1:1:s'],
+            map: {
+                cols: 20,
+                rows: 20,
+                terrain: { '3:3': { kind: 'hazard', label: 'Lava' } },
+                startZones: { enemies: ['4:4'] },
+            },
+        };
+
+        svc.getMap.mockResolvedValue(stored);
+
+        const read = async () =>
+            (
+                await GET(send('GET', undefined, undefined, '?version=2'), ctx)
+            ).json();
+
+        const seen = await read();
+
+        expect(seen).toMatchObject({ walls: ['0:0:e'], bars: ['1:1:s'] });
+        expect(seen).not.toHaveProperty('map');
+
+        auth.requireCampaignAccess.mockResolvedValue({
+            userId: 'dm',
+            isDM: true,
+        });
+        expect((await read()).map).toEqual(stored.map);
+    });
+
     it('GET ?version=N of another campaign is 403 before any geometry is loaded', async () => {
         svc.getMapMeta.mockResolvedValue({ ...full, campaignId: 'other' });
 

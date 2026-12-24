@@ -75,9 +75,10 @@ export async function GET(req: Request, { params }: Ctx) {
 
     const etag = weakEtag(map.id, map.version);
 
-    const { campaignId: _campaignId, ...body } = map;
+    const { campaignId: _campaignId, map: header, ...open } = map;
 
-    return NextResponse.json(body, {
+    // The header holds what the fog hides (hazards, start zones); a player gets the redacted one with the scene
+    return NextResponse.json(access.isDM ? { ...open, map: header } : open, {
         headers: {
             ETag: etag,
             'Cache-Control': version === undefined ? REVALIDATE : IMMUTABLE,

@@ -22,15 +22,20 @@ import type {
 export const getBattleMaps = (campaignId: string) =>
     campaignGet<BattleMapBrief[]>(campaignId, '/maps', { cache: 'no-store' });
 
-export const getBattleMap = (
+export const getBattleMap = (campaignId: string, mapId: string) =>
+    campaignGet<BattleMapFull>(campaignId, `/maps/${mapId}`, {
+        cache: 'no-store',
+    });
+
+/** A player gets this route without `map` */
+export const getBattleMapEdges = (
     campaignId: string,
     mapId: string,
-    version?: number
+    version: number
 ) =>
-    campaignGet<BattleMapFull>(
+    campaignGet<Pick<BattleMapFull, 'walls' | 'bars'>>(
         campaignId,
-        `/maps/${mapId}${version === undefined ? '' : `?version=${version}`}`,
-        version === undefined ? { cache: 'no-store' } : {}
+        `/maps/${mapId}?version=${version}`
     );
 
 export const createBattleMap = (campaignId: string, data: BattleMapInput) =>
