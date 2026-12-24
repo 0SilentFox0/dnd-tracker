@@ -6,6 +6,9 @@ import { buildTreeJson } from '@/systems/skilltrees/rules/tree';
 
 const db = vi.hoisted(() => ({
     calls: {} as Record<string, number>,
+    /** Reads that wait for an earlier one */
+    steps: 0,
+    open: 0,
     args: {} as Record<string, unknown[]>,
     results: {} as Record<string, unknown>,
 }));
@@ -30,6 +33,11 @@ vi.mock('@/lib/db', () => {
 
                     db.calls[key] = (db.calls[key] ?? 0) + 1;
                     (db.args[key] ??= []).push(arg);
+
+                    if (db.open++ === 0) db.steps++;
+
+                    await new Promise((done) => setImmediate(done));
+                    db.open--;
 
                     const result = db.results[key];
 
@@ -199,24 +207,21 @@ const total = () => Object.values(db.calls).reduce((a, b) => a + b, 0);
 describe('лист персонажа: запити до БД', () => {
     beforeEach(() => {
         db.calls = {};
+        db.steps = 0;
         db.args = {};
         db.results = {
             'character.findUnique': character,
             'skillTreeProgress.findUnique': {
                 progress: character.skillTreeProgress,
             },
-            'campaign.findUnique': {
-                races: [
-                    {
-                        id: 'race',
-                        name: 'Ельф',
-                        icon: 'elf.png',
-                        color: '#336699',
-                        passiveAbility: null,
-                        spellSlotProgression: [],
-                        abilities: [],
-                    },
-                ],
+            'race.findFirst': {
+                id: 'race',
+                name: 'Ельф',
+                icon: 'elf.png',
+                color: '#336699',
+                passiveAbility: null,
+                spellSlotProgression: [],
+                abilities: [],
             },
             'skill.findMany': [skill('atk-b'), skill('o1'), skill('p1')],
             'mainSkill.findMany': [
@@ -233,7 +238,7 @@ describe('лист персонажа: запити до БД', () => {
         };
     });
 
-    it('персонаж із деревом, артефактами, особистим скілом і заклинаннями — не більше 9 викликів Prisma', async () => {
+    it('персонаж із деревом, артефактами, особистим скілом і заклинаннями — не більше 10 викликів Prisma за 6 кроків', async () => {
         const loaded = await loadSheetCharacter('ch');
 
         const sheet = await buildSheetFor(
@@ -242,8 +247,9 @@ describe('лист персонажа: запити до БД', () => {
             { maxLevel: 20, rules: DEFAULT_RULES }
         );
 
-        expect(total()).toBeLessThanOrEqual(9);
-        expect(db.calls['race.findFirst']).toBeUndefined();
+        expect(total()).toBeLessThanOrEqual(10);
+        expect(db.steps).toBeLessThanOrEqual(6);
+        expect(db.calls['race.findFirst']).toBe(1);
         expect(db.calls['skillTree.findFirst']).toBe(1);
         expect(db.calls['campaign.findUnique']).toBe(1);
         expect(db.calls['skill.findMany']).toBe(1);
@@ -360,7 +366,7 @@ describe('лист персонажа: запити до БД', () => {
 
     it('без дерева раси — 0 вільних очок', async () => {
         db.results['skillTree.findFirst'] = null;
-        db.results['campaign.findUnique'] = { races: [] };
+        db.results['race.findFirst'] = null;
 
         const sheet = await buildSheetFor(
             character as never,

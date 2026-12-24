@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
     campaign: vi.fn(),
+    race: vi.fn(),
     artifacts: vi.fn(),
     skillTree: vi.fn(),
     artifactSets: vi.fn(),
@@ -13,6 +14,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock('@/lib/db', () => ({
     prisma: {
         campaign: { findUnique: mocks.campaign },
+        race: { findFirst: mocks.race },
         artifact: { findMany: mocks.artifacts },
         skillTree: { findFirst: mocks.skillTree },
         skillTreeProgress: { findUnique: vi.fn(async () => null) },
@@ -79,7 +81,8 @@ const settings = {
 describe('loadCharacterContext choice refs', () => {
     beforeEach(() => {
         vi.resetAllMocks();
-        mocks.campaign.mockResolvedValue({ races: [] });
+        mocks.campaign.mockResolvedValue({});
+        mocks.race.mockResolvedValue(null);
         mocks.skillTree.mockResolvedValue(null);
         mocks.classes.mockResolvedValue([
             { ...sorcerer, campaignId: character.campaignId },
@@ -145,20 +148,16 @@ describe('loadCharacterContext choice refs', () => {
     });
 
     it('race choices can need feats without class mode', async () => {
-        mocks.campaign.mockResolvedValue({
-            races: [
+        mocks.race.mockResolvedValue({
+            id: 'elf',
+            name: 'Elf',
+            choices: [
                 {
-                    id: 'elf',
-                    name: 'Elf',
-                    choices: [
-                        {
-                            id: 'gift',
-                            label: 'Gift',
-                            level: 1,
-                            count: 1,
-                            kind: 'feat',
-                        },
-                    ],
+                    id: 'gift',
+                    label: 'Gift',
+                    level: 1,
+                    count: 1,
+                    kind: 'feat',
                 },
             ],
         });
@@ -183,7 +182,8 @@ describe('loadCharacterContext choice refs', () => {
 describe('loadCharacterContext WFRP talents', () => {
     it('loads the campaign feats when the hero owns talents', async () => {
         vi.resetAllMocks();
-        mocks.campaign.mockResolvedValue({ races: [] });
+        mocks.campaign.mockResolvedValue({});
+        mocks.race.mockResolvedValue(null);
         mocks.skillTree.mockResolvedValue(null);
         mocks.feats.mockResolvedValue([feat]);
 
@@ -218,7 +218,8 @@ describe('loadCharacterContext module slices', () => {
 
     beforeEach(() => {
         vi.resetAllMocks();
-        mocks.campaign.mockResolvedValue({ races: [] });
+        mocks.campaign.mockResolvedValue({});
+        mocks.race.mockResolvedValue(null);
         mocks.skillTree.mockResolvedValue(null);
         mocks.artifacts
             .mockResolvedValueOnce([{ id: 'a1', setId: 's1' }])

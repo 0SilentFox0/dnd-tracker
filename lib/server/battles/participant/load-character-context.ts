@@ -48,18 +48,18 @@ export async function loadCharacterContext(
 
     const loaders = systemServerOf(rules).participant?.characterContext ?? [];
 
-    const [campaign, artifacts] = await Promise.all([
+    const [campaign, race, artifacts] = await Promise.all([
         prisma.campaign.findUnique({
             where: { id: campaignId },
             select: {
                 gameMinutes: true,
-                races: { where: { name: raceName }, take: 1 },
                 ...(Object.assign(
                     {},
                     ...loaders.map((l) => l.select?.(character))
                 ) as Record<never, never>),
             },
         }),
+        prisma.race.findFirst({ where: { campaignId, name: raceName } }),
         artifactIds.length > 0
             ? prisma.artifact.findMany({
                   where: { id: { in: artifactIds }, campaignId },
@@ -67,26 +67,25 @@ export async function loadCharacterContext(
             : [],
     ]);
 
-    const race = campaign?.races[0] ?? null;
-
-    const contributions = await Promise.all(
-        loaders.map((l) =>
-            l.load({
-                character,
-                campaignId,
-                campaign,
-                artifacts: artifacts as Record<string, unknown>[],
-            })
-        )
-    );
+    const [contributions, hero] = await Promise.all([
+        Promise.all(
+            loaders.map((l) =>
+                l.load({
+                    character,
+                    campaignId,
+                    campaign,
+                    artifacts: artifacts as Record<string, unknown>[],
+                })
+            )
+        ),
+        loadHeroBuild({
+            character: withColumnView(character, system),
+            race,
+            rules,
+        }),
+    ]);
 
     const skills = contributions.flatMap((c) => c.skills ?? []);
-
-    const hero = await loadHeroBuild({
-        character: withColumnView(character, system),
-        race,
-        rules,
-    });
 
     const hasTalents =
         Object.keys(system.advancement?.talentsOf(character) ?? {}).length > 0;

@@ -86,11 +86,12 @@ async function loadLibrary(campaignId: string, needs: LearnedNeeds) {
 
 export const skillTreeCharacterContext: CharacterContextLoader = {
     load: async ({ character, campaignId }) => {
-        const tree: Tree | null = await prisma.skillTree.findFirst({
-            where: { campaignId, race: character.race },
-        });
-
-        const progress = await readProgressTable(character.id);
+        const [tree, progress]: [Tree | null, unknown] = await Promise.all([
+            prisma.skillTree.findFirst({
+                where: { campaignId, race: character.race },
+            }),
+            readProgressTable(character.id),
+        ]);
 
         const needs = learnedNeeds(character, tree, progress);
 
