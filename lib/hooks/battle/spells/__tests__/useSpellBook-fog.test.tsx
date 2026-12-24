@@ -120,7 +120,7 @@ const FREE_CASES: [string, Case][] = [
     ['the DM', { isDM: true, foeAt: { x: 4, y: 3 } }],
     ['the DM, enemy without a cell', { isDM: true }],
     ['no map', { map: null }],
-    ['the fog is off', { fog: 'off' }],
+    ['the fog is off', { fog: 'off', foeAt: { x: 4, y: 3 } }],
 ];
 
 describe.each(['dnd5e', 'wfrp'])('%s: the spell picker and the fog', (system) => {

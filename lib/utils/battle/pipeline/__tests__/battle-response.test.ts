@@ -926,7 +926,7 @@ describe('server-side fog', () => {
         expect(out.delta.patched?.[0].battleData).toEqual({ dying: true });
     });
 
-    it('delta: an enemy that steps out of sight is upserted without position', () => {
+    it('delta: an enemy that steps out of sight loses its position by a patch', () => {
         const before = [
             mine,
             { ...far, ...at(goblin, 4), basicInfo: far.basicInfo },
@@ -947,11 +947,11 @@ describe('server-side fog', () => {
             fog(before)
         );
 
-        expect(out.delta.upserted.map((p) => p.basicInfo.id)).toEqual(['far']);
-        expect(out.delta.upserted[0].battleData.position).toBeUndefined();
+        expect(out.delta.upserted).toEqual([]);
+        expect(out.delta.patched).toEqual([{ id: 'far', unplaced: true }]);
     });
 
-    it('delta: an enemy that comes into sight is upserted with position', () => {
+    it('delta: an enemy that comes into sight gets its position by a patch', () => {
         const before = [mine, far];
 
         const after = [mine, { ...at(goblin, 4), basicInfo: far.basicInfo }];
@@ -969,10 +969,13 @@ describe('server-side fog', () => {
             fog(before)
         );
 
-        expect(out.delta.upserted[0].battleData.position).toEqual({
-            x: 4,
-            y: 2,
-        });
+        expect(out.delta.upserted).toEqual([]);
+        expect(out.delta.patched).toEqual([
+            {
+                id: 'far',
+                battleData: { position: { x: 4, y: 2 }, facing: 'n' },
+            },
+        ]);
     });
 
     it('public pusher delta hides what no player sees; DM twin stays full', () => {

@@ -324,6 +324,8 @@ const darkState = (ps: BattleParticipant[], over = {}): State => ({
 
 const near = data(foeAt(FAR), { position: NEAR });
 
+const scout = ally('hero', { x: 5, y: 2 }, 'u1');
+
 const LIT_BY_HERO = torch(ally('hero', { x: 1, y: 2 }, 'u1'), 90);
 
 const APPEARS: [string, State, State][] = [
@@ -354,10 +356,10 @@ const APPEARS: [string, State, State][] = [
     ],
     [
         'a wall of the maze opens',
-        { map: MAZE, ps: [hero, mate, foeAt({ x: 7, y: 2 })] },
+        { map: MAZE, ps: [scout, mate, foeAt({ x: 7, y: 2 })] },
         {
             map: mazeMap({ walls: WALL.filter((w) => w !== '6:2:e') }, 16, 6),
-            ps: [hero, mate, foeAt({ x: 7, y: 2 })],
+            ps: [scout, mate, foeAt({ x: 7, y: 2 })],
         },
     ],
 ];

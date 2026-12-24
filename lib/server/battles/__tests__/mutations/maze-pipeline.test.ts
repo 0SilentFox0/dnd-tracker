@@ -293,7 +293,11 @@ describe('maze у конвеєрі', () => {
 
         expect(delta.patched).toContainEqual({
             id: 'gob',
-            battleData: { dormant: false, mazeWakeRound: 2 },
+            battleData: {
+                dormant: false,
+                mazeWakeRound: 2,
+                position: { x: 4, y: 0 },
+            },
         });
         expect(delta.log.map((e) => eventTextOf(e))).toEqual([
             `${hero.basicInfo.name} помітив Гоблін`,

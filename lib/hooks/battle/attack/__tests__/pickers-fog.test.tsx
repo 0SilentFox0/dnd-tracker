@@ -15,7 +15,11 @@ import {
 } from '@/lib/hooks/battle/attack/useCoreActions';
 import { useQuickAttack } from '@/lib/hooks/battle/attack/useQuickAttack';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
-import { IN_FOG } from '@/lib/utils/battle/validation/unseen-place';
+import {
+    IN_FOG,
+    OUT_OF_SIGHT,
+} from '@/lib/utils/battle/validation/unseen-place';
+import type { LogLine } from '@/types/text';
 
 afterEach(cleanup);
 
@@ -87,17 +91,22 @@ const coreOf = (given: FogCase) => {
     };
 };
 
-describe('an enemy in the fog', () => {
+const HIDDEN_CASES: [string, FogCase, LogLine][] = [
+    ['the fog', {}, IN_FOG],
+    ['the dark', { fog: 'off' }, OUT_OF_SIGHT],
+];
+
+describe.each(HIDDEN_CASES)('an enemy in %s', (_name, given, reason) => {
     it('cannot be taken in the attack list, the reason is shown', () => {
-        const { wizard, quick } = attackOf({});
+        const { wizard, quick } = attackOf(given);
 
         expect(ids(wizard.view.targets)).toEqual(['gob']);
-        expect(wizard.view.unreachable.get('gob')).toEqual(IN_FOG);
+        expect(wizard.view.unreachable.get('gob')).toEqual(reason);
         expect(quick.view.targets).toEqual([]);
     });
 
     it('is skipped by "all enemies"', () => {
-        const { me, wrapper } = fogScene({});
+        const { me, wrapper } = fogScene(given);
 
         const { result } = renderHook(() => useAttackWizard(me), { wrapper });
 
@@ -108,14 +117,14 @@ describe('an enemy in the fog', () => {
     });
 
     it('cannot be picked for an ability', () => {
-        const { unseen, bonusAction } = abilityOf({});
+        const { unseen, bonusAction } = abilityOf(given);
 
-        expect(unseen).toEqual(IN_FOG);
+        expect(unseen).toEqual(reason);
         expect(bonusAction).not.toHaveBeenCalled();
     });
 
     it('is not offered by a core action or a readied attack', () => {
-        expect(coreOf({})).toEqual({ readied: [], grapple: [], offered: false });
+        expect(coreOf(given)).toEqual({ readied: [], grapple: [], offered: false });
     });
 });
 

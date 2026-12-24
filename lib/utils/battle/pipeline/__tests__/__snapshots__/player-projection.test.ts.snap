@@ -273,6 +273,7 @@ exports[`what a player gets from fully filled objects > a patch of an enemy 1`] 
       "extraTurnActive": true,
       "facing": "n",
       "hazardHitRound": 1,
+      "litUnseen": true,
       "mazeWakeRound": 2,
       "movement": {
         "fly": 60,
@@ -650,6 +651,7 @@ exports[`what a player gets from fully filled objects > an enemy: the same in th
     "extraTurnActive": true,
     "facing": "n",
     "hazardHitRound": 1,
+    "litUnseen": true,
     "mazeWakeRound": 2,
     "movement": {
       "fly": 60,

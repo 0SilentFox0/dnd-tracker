@@ -153,16 +153,20 @@ async function runOn(
 async function foeAfter(maps: ReturnType<typeof loadedMap>, mutate: Mutate) {
     const { published } = await runOn(maps, mutate);
 
-    const { upserted } = published[0].payload as ClientBattleDelta;
+    const { upserted, patched } = published[0].payload as ClientBattleDelta;
 
-    const sent = upserted.find((p) => p.basicInfo.id === 'foe');
+    expect(upserted).toEqual([]);
 
-    return sent ? { position: sent.battleData.position } : 'not sent';
+    const sent = patched?.find((p) => p.id === 'foe');
+
+    if (!sent) return 'not sent';
+
+    return sent.unplaced ? 'hidden' : { position: sent.battleData?.position };
 }
 
 const SHOWN = { position: FOE_AT };
 
-const HIDDEN = { position: undefined };
+const HIDDEN = 'hidden';
 
 const toggle = (open: boolean) => (ctx: BattleMutationContext) =>
     mapDoorToggleMutation(ctx, { edge: GAP, open });

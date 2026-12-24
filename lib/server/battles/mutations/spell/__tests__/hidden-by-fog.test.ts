@@ -9,6 +9,7 @@ import {
     far,
     foe,
     FOG,
+    MAP,
     near,
     type Over,
     withEffect,
@@ -22,6 +23,10 @@ import { unseenPlaceReason } from '@/lib/utils/battle/validation/unseen-place';
 import { unseenTargetIds } from '@/lib/utils/battle/validation/unseen-targets';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import type { BattleParticipant } from '@/types/battle';
+
+const OFF = { ...FOG, mode: 'off' as const };
+
+const VEIL = { effects: [{ type: 'invisible', value: 0 }] } as never;
 
 const ally = at(participant('mate', { controlledBy: 'dm' }), 25);
 
@@ -77,8 +82,7 @@ describe.each([
     it.each<[string, BattleParticipant[], Over]>([
         ['the DM', [hero, near, far], { isDM: true }],
         ['no map', [hero, near, far], { map: null }],
-        ['the fog is off', [hero, far], { fog: { ...FOG, mode: 'off' } }],
-        ['a map mode has its own rules', [hero, far], { map: mazeMap() }],
+        ['the fog is off', [hero, far], { fog: OFF }],
         ['nobody is placed yet', [casterOf(rules), foe('far')], {}],
         ['a creature in reserve', [hero, toReserve(foe('far'))], {}],
         ['a banished creature', [hero, offMap(far, { mode: 'banish' })], {}],
@@ -89,6 +93,32 @@ describe.each([
         ],
     ])('nobody: %s', (_case, party, over) => {
         expect(verdicts(party, over)).toEqual({ server: [], client: [] });
+    });
+
+    it.each<[string, BattleParticipant[], Over]>([
+        ['a map mode', [hero, near, far], { map: mazeMap({}, 30, 10) }],
+        [
+            'the dark',
+            [hero, near, far],
+            { fog: OFF, map: { ...MAP, ambientLight: 'darkness' } },
+        ],
+    ])('is hidden by %s too', (_case, party, over) => {
+        expect(verdicts(party, over)).toEqual({ server: ['far'], client: ['far'] });
+    });
+
+    it('one hidden by invisibility alone is refused by neither', () => {
+        expect(
+            verdicts([hero, withEffect(near, VEIL), far], { fog: OFF })
+        ).toEqual({ server: [], client: [] });
+    });
+
+    it('the client cannot tell an invisible one that also stands in the dark', () => {
+        expect(
+            verdicts([hero, near, withEffect(far, VEIL)], {
+                fog: OFF,
+                map: { ...MAP, ambientLight: 'darkness' },
+            })
+        ).toEqual({ server: ['far'], client: [] });
     });
 
     it('a body in the fog is not said to be hidden: a body in sight has no position either', () => {

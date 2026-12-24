@@ -80,8 +80,11 @@ const offered = (given: FogCase) => {
 };
 
 describe('the action panels and the fog', () => {
-    it('do not offer an enemy hidden by the fog', () => {
-        expect(offered({})).toEqual({
+    it.each<[string, FogCase]>([
+        ['the fog', {}],
+        ['the dark', { fog: 'off' }],
+    ])('do not offer an enemy hidden by %s', (_name, given) => {
+        expect(offered(given)).toEqual({
             charge: [],
             aim: [],
             distract: [],

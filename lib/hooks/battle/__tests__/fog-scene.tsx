@@ -1,5 +1,6 @@
 import { fakeScene } from './fake-scene';
 
+import { makeEffect } from '@/lib/utils/abilities/__tests__/fixtures';
 import type { BattleParticipant } from '@/types/battle';
 import type { FogMode, GridPoint } from '@/types/battle-grid';
 
@@ -10,14 +11,20 @@ export interface FogCase {
     map?: typeof MAP | null;
     fog?: FogMode;
     foeAt?: GridPoint;
+    invisible?: boolean;
 }
 
-/** Cases in which the enemy stays a target; an empty `FogCase` hides it */
+/** Cases in which the enemy stays a target; an empty `FogCase` hides it in the fog, one with the fog off in the dark */
 export const SEEN_CASES: [string, FogCase][] = [
     ['it stands in sight', { foeAt: { x: 4, y: 3 } }],
     ['the DM looks', { isDM: true }],
     ['there is no map', { map: null }],
-    ['the fog is off', { fog: 'off' }],
+    ['the fog is off', { fog: 'off', foeAt: { x: 4, y: 4 } }],
+    ['it is invisible', { fog: 'off', invisible: true }],
+];
+
+const VEIL = [
+    makeEffect('veil', { effects: [{ type: 'invisible', value: 0 }] }),
 ];
 
 const put = (p: BattleParticipant, position?: GridPoint) => ({
@@ -25,9 +32,9 @@ const put = (p: BattleParticipant, position?: GridPoint) => ({
     battleData: { ...p.battleData, position },
 });
 
-/** A player's scene: an enemy in the fog comes without its cell */
+/** A player's scene: an enemy nobody of the party sees comes without its cell */
 export function fogScene(
-    { isDM = false, map = MAP, fog = 'vision', foeAt }: FogCase,
+    { isDM = false, map = MAP, fog = 'vision', foeAt, invisible }: FogCase,
     {
         system,
         prepare = (p) => p,
@@ -42,7 +49,14 @@ export function fogScene(
 
     const me = put(prepare(scene.me), { x: 3, y: 3 });
 
-    const foe = put(prepare(scene.gob), foeAt);
+    const placed = put(prepare(scene.gob), foeAt);
+
+    const foe = invisible
+        ? {
+              ...placed,
+              battleData: { ...placed.battleData, activeEffects: VEIL },
+          }
+        : placed;
 
     value.battle = {
         ...value.battle,

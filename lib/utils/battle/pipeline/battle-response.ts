@@ -202,7 +202,8 @@ export function redactDeltaForPlayers(
     const pending =
         delta.pending && redactPendingForViewer(viewer, delta.pending, rules);
 
-    const projected = projectFields(delta, DELTA_FIELDS, {
+    // somebody who came into sight or left it has a patch even when the change itself patched nobody
+    const projected = projectFields({ ...delta, patched }, DELTA_FIELDS, {
         scene:
             scene &&
             projectFields(scene, DELTA_SCENE_FIELDS, {
