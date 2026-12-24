@@ -1,6 +1,6 @@
 import type { QuizBoardView } from '@/systems/d20/hooks/hero';
+import type { PickerContext } from '@/systems/d20/rules/choices/pick-rows';
 import type { BoardItem } from '@/systems/d20/rules/quiz/board';
-import type { PickerContext } from '@/systems/d20/ui/hero/choices/picker/ChoicePicker';
 import {
     pickerBase,
     pickerContextFor,

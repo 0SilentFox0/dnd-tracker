@@ -9,24 +9,22 @@ import {
     CardGroups,
     ChoiceSummary,
     OptionCards,
-    type PickerContext,
     SpellList,
 } from './ChoicePickerParts';
 
 import { useTranslator } from '@/lib/i18n/use-translator';
-import {
-    isUnmet,
-    requirementsOf,
-    resolveChoiceCount,
-} from '@/lib/utils/characters/choices';
-import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
+import { resolveChoiceCount } from '@/lib/utils/characters/choices';
 import { MULTICLASS_SKILLS_ID } from '@/systems/d20/rules/choices/class-choices';
-import { featSpellList } from '@/systems/d20/rules/choices/feat-spell-list';
+import {
+    featRows,
+    isKnownPick,
+    type PickerContext,
+    skillRows,
+    togglePick,
+} from '@/systems/d20/rules/choices/pick-rows';
 import { summarize } from '@/systems/d20/rules/classes/summary';
 import { ChoiceCard } from '@/systems/d20/ui/hero/choices/editor/ChoiceCard';
 import type { Choice, ChoicePick, Picks } from '@/types/choices';
-
-export type { PickerContext };
 
 interface ChoicePickerProps {
     choice: Choice;
@@ -51,12 +49,10 @@ export function ChoicePicker({
 
     const ids = value.map((p) => p.id);
 
-    const toggle = (id: string, extra?: Partial<ChoicePick>) => {
-        if (ids.includes(id)) return onChange(value.filter((p) => p.id !== id));
+    const toggle = (id: string) => {
+        const next = togglePick(value, id, target);
 
-        if (target === 1) return onChange([{ id, ...extra }]);
-
-        if (value.length < target) onChange([...value, { id, ...extra }]);
+        if (next !== value) onChange(next);
     };
 
     const header = (
@@ -82,7 +78,7 @@ export function ChoicePicker({
             {choice.kind === 'option' && (
                 <OptionCards
                     choice={choice}
-                    ids={ids}
+                    value={value}
                     level={ctx.level}
                     onToggle={toggle}
                 />
@@ -97,17 +93,13 @@ export function ChoicePicker({
             )}
             {(choice.kind === 'skill' || choice.kind === 'expertise') && (
                 <div data-slot="choice-skills" className="flex flex-wrap gap-2">
-                    {(choice.skills?.length ? choice.skills : SKILL_KEYS).map(
-                        (s) => (
+                    {skillRows(choice, value, ctx.proficient).map(
+                        ({ skill: s, available }) => (
                             <Card
                                 key={s}
                                 role="checkbox"
                                 checked={ids.includes(s)}
-                                disabled={
-                                    choice.kind === 'expertise' &&
-                                    !ctx.proficient.has(s) &&
-                                    !ids.includes(s)
-                                }
+                                disabled={!available}
                                 onClick={() => toggle(s)}
                                 title={tg(`dndSkills.${s}`)}
                             />
@@ -120,8 +112,7 @@ export function ChoicePicker({
                     choice={choice}
                     value={value}
                     onChange={onChange}
-                    scores={ctx.scores}
-                    after={ctx.scoreAfter}
+                    ctx={ctx}
                 />
             )}
             {choice.kind === 'spell' && (
@@ -132,7 +123,7 @@ export function ChoicePicker({
                     onToggle={toggle}
                 />
             )}
-            {value.some((p) => !isKnown(choice, p, ctx)) && (
+            {value.some((p) => !isKnownPick(choice, p, ctx)) && (
                 <p className="text-xs text-hud-danger">
                     {t('picker.notFound')}
                 </p>
@@ -144,21 +135,6 @@ export function ChoicePicker({
             )}
         </div>
     );
-}
-
-function isKnown(choice: Choice, p: ChoicePick, ctx: PickerContext) {
-    if (choice.kind === 'option')
-        return !!choice.options?.some((o) => o.id === p.id);
-
-    if (choice.kind === 'feat')
-        return (
-            !!ctx.featsById[p.id] ||
-            !!choice.options?.some((o) => o.id === p.id)
-        );
-
-    if (choice.kind === 'spell') return ctx.spells.some((s) => s.id === p.id);
-
-    return true;
 }
 
 function FeatList({
@@ -176,10 +152,6 @@ function FeatList({
     };
 }) {
     const t = useTranslations('choices');
-
-    const feats = ctx.feats.filter((f) =>
-        (choice.featTypes ?? []).includes(f.type)
-    );
 
     const setNested = (id: string, picks: Picks) =>
         actions.onChange(value.map((p) => (p.id === id ? { ...p, picks } : p)));
@@ -204,28 +176,16 @@ function FeatList({
                 />
             ),
         })),
-        ...feats.map((f): CardEntry => {
-            const requirements = requirementsOf(f, {
-                totalLevel: ctx.totalLevel,
-                level: ctx.totalLevel,
-                scores: ctx.scores,
-            });
-
-            const picked = value.find((p) => p.id === f.id);
-
-            const taken =
-                !f.repeatable &&
-                !picked &&
-                (ctx.featCounts?.get(f.id) ?? 0) > 0;
-
-            const available = !requirements.some(isUnmet) && !taken;
-
-            const list = featSpellList(f);
-
-            const title =
-                list && feats.some((o) => o !== f && o.name === f.name)
-                    ? `${f.name} (${list})`
-                    : f.name;
+        ...featRows(choice, value, ctx).map((row): CardEntry => {
+            const {
+                feat: f,
+                title,
+                list,
+                pick: picked,
+                taken,
+                requirements,
+                available,
+            } = row;
 
             return {
                 key: f.id,

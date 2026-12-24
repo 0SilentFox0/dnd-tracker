@@ -1,10 +1,8 @@
 'use client';
 
 import type { ChoiceRefsView } from '@/systems/d20/hooks/hero';
-import {
-    ChoicePicker,
-    type PickerContext,
-} from '@/systems/d20/ui/hero/choices/picker/ChoicePicker';
+import type { PickerContext } from '@/systems/d20/rules/choices/pick-rows';
+import { ChoicePicker } from '@/systems/d20/ui/hero/choices/picker/ChoicePicker';
 import {
     issueFor,
     type PickerBase,

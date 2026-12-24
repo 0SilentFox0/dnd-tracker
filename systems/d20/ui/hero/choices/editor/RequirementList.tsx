@@ -11,12 +11,12 @@ interface RequirementListProps {
     names?: Record<string, string>;
 }
 
-export function RequirementList({ items = [], names }: RequirementListProps) {
+export function useRequirementText(names?: Record<string, string>) {
     const t = useTranslations('choices');
 
     const tg = useTranslator('gameTerms');
 
-    const text = (r: Requirement) => {
+    return (r: Requirement): string => {
         if (r.kind === 'level')
             return t('requirement.level', { need: r.need, have: r.have });
 
@@ -39,6 +39,10 @@ export function RequirementList({ items = [], names }: RequirementListProps) {
 
         return r.text;
     };
+}
+
+export function RequirementList({ items = [], names }: RequirementListProps) {
+    const text = useRequirementText(names);
 
     if (items.length === 0) return null;
 

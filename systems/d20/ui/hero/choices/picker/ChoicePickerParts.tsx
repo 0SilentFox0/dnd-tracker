@@ -6,35 +6,21 @@ import { useTranslations } from 'next-intl';
 import { EntityIcon } from '@/components/common/entity/EntityIcon';
 import { HudButton } from '@/components/hud';
 import { OptionButton } from '@/components/hud/OptionButton';
-import {
-    ABILITY_KEYS,
-    ABILITY_SCORE_CAP,
-    type AbilityKey,
-} from '@/lib/constants/abilities';
+import type { AbilityKey } from '@/lib/constants/abilities';
 import { useTranslator } from '@/lib/i18n/use-translator';
-import { isUnmet, requirementsOf } from '@/lib/utils/characters/choices';
-import { type SkillKey } from '@/lib/utils/rules/systems/skill-keys';
+import {
+    abilityRaise,
+    optionRows,
+    type PickerContext,
+    spellPool,
+    withoutLastPick,
+} from '@/systems/d20/rules/choices/pick-rows';
 import { summarize } from '@/systems/d20/rules/classes/summary';
 import {
     ChoiceCard,
     DetailsButton,
 } from '@/systems/d20/ui/hero/choices/editor/ChoiceCard';
-import type { Choice, ChoicePick, FeatData, SpellRef } from '@/types/choices';
-import type { ClassColumn } from '@/types/classes';
-
-export interface PickerContext {
-    level: number;
-    totalLevel: number;
-    columns?: readonly ClassColumn[];
-    maxSlotLevel: number;
-    feats: FeatData[];
-    featsById: Readonly<Record<string, FeatData>>;
-    spells: SpellRef[];
-    proficient: ReadonlySet<SkillKey>;
-    scores: Record<AbilityKey, number>;
-    scoreAfter?: Record<AbilityKey, number>;
-    featCounts?: ReadonlyMap<string, number>;
-}
+import type { Choice, ChoicePick } from '@/types/choices';
 
 export function Card({
     role,
@@ -64,10 +50,6 @@ export function Card({
         />
     );
 }
-
-export const NO_SCORES = Object.fromEntries(
-    ABILITY_KEYS.map((k) => [k, 0])
-) as Record<AbilityKey, number>;
 
 export function ChoiceSummary({
     title,
@@ -141,12 +123,12 @@ export function CardGroups({
 
 export function OptionCards({
     choice,
-    ids,
+    value,
     level,
     onToggle,
 }: {
     choice: Choice;
-    ids: string[];
+    value: ChoicePick[];
     level: number;
     onToggle: (id: string) => void;
 }) {
@@ -154,40 +136,33 @@ export function OptionCards({
         (choice.options ?? []).map((o) => [o.id, o.name])
     );
 
-    const picked = new Set(ids);
+    const entries = optionRows(choice, value, level).map(
+        ({ option: o, requirements, available }): CardEntry => {
+            const checked = value.some((p) => p.id === o.id);
 
-    const entries = (choice.options ?? []).map((o): CardEntry => {
-        const requirements = requirementsOf(o, {
-            totalLevel: level,
-            level,
-            scores: NO_SCORES,
-            picked,
-        });
-
-        const available = !requirements.some(isUnmet);
-
-        return {
-            key: o.id,
-            available,
-            card: (
-                <ChoiceCard
-                    control={{
-                        role: 'checkbox',
-                        checked: picked.has(o.id),
-                        disabled: !available && !picked.has(o.id),
-                        onClick: () => onToggle(o.id),
-                    }}
-                    content={{
-                        title: o.name,
-                        name: o.name,
-                        summary: summarize(o.description),
-                        description: o.description,
-                    }}
-                    requirements={{ items: requirements, names }}
-                />
-            ),
-        };
-    });
+            return {
+                key: o.id,
+                available,
+                card: (
+                    <ChoiceCard
+                        control={{
+                            role: 'checkbox',
+                            checked,
+                            disabled: !available && !checked,
+                            onClick: () => onToggle(o.id),
+                        }}
+                        content={{
+                            title: o.name,
+                            name: o.name,
+                            summary: summarize(o.description),
+                            description: o.description,
+                        }}
+                        requirements={{ items: requirements, names }}
+                    />
+                ),
+            };
+        }
+    );
 
     return <CardGroups entries={entries} layout="grid gap-2 sm:grid-cols-2" />;
 }
@@ -196,77 +171,47 @@ export function AbilityPoints({
     choice,
     value,
     onChange,
-    scores,
-    after: scoreAfter,
+    ctx,
 }: {
     choice: Choice;
     value: ChoicePick[];
     onChange: (next: ChoicePick[]) => void;
-    scores: Record<AbilityKey, number>;
-    after?: Record<AbilityKey, number>;
+    ctx: Pick<PickerContext, 'scores' | 'scoreAfter'>;
 }) {
     const tg = useTranslator('gameTerms');
 
-    const points = choice.points ?? 1;
-
-    const max = choice.max ?? ABILITY_SCORE_CAP;
-
-    const allowed = choice.abilities?.length ? choice.abilities : ABILITY_KEYS;
+    const label = (a: AbilityKey) => tg(`abilities.${a}.label`);
 
     return (
         <div className="space-y-1">
-            {allowed.map((a) => {
-                const added = value.filter((p) => p.id === a).length;
-
-                const after = scoreAfter?.[a] ?? scores[a] + added;
-
-                return (
+            {abilityRaise(choice, value, ctx).rows.map(
+                ({ ability: a, added, after, canAdd }) => (
                     <div key={a} className="flex items-center gap-2 text-sm">
-                        <span className="w-28">
-                            {tg(`abilities.${a}.label`)}
-                        </span>
+                        <span className="w-28">{label(a)}</span>
                         <HudButton
                             type="button"
-                            aria-label={`−1 ${tg(`abilities.${a}.label`)}`}
+                            aria-label={`−1 ${label(a)}`}
                             disabled={added === 0}
-                            onClick={() =>
-                                onChange(
-                                    value.filter(
-                                        (p, i) =>
-                                            !(
-                                                p.id === a &&
-                                                i ===
-                                                    value
-                                                        .map((x) => x.id)
-                                                        .lastIndexOf(a)
-                                            )
-                                    )
-                                )
-                            }
+                            onClick={() => onChange(withoutLastPick(value, a))}
                             className="rounded-sm border border-hud-line/50 px-2 disabled:opacity-50"
                         >
                             −
                         </HudButton>
                         <HudButton
                             type="button"
-                            aria-label={`+1 ${tg(`abilities.${a}.label`)}`}
-                            disabled={
-                                value.length >= points ||
-                                after + 1 > max ||
-                                (choice.maxPerAbility !== undefined &&
-                                    added >= choice.maxPerAbility)
-                            }
+                            aria-label={`+1 ${label(a)}`}
+                            disabled={!canAdd}
                             onClick={() => onChange([...value, { id: a }])}
                             className="rounded-sm border border-hud-line/50 px-2 disabled:opacity-50"
                         >
                             +
                         </HudButton>
-                        {after !== scores[a] && (
-                            <span className="text-xs text-hud-muted">{`${scores[a]} → ${after}`}</span>
+                        {after !== ctx.scores[a] && (
+                            <span className="text-xs text-hud-muted">{`${ctx.scores[a]} → ${after}`}</span>
                         )}
                     </div>
-                );
-            })}
+                )
+            )}
         </div>
     );
 }
@@ -286,23 +231,13 @@ export function SpellList({
 
     const tg = useTranslator('gameTerms');
 
-    const rule = choice.spells;
+    const pool = spellPool(choice, ctx);
 
-    if (!rule) return null;
-
-    const max = rule.maxLevel === 'slots' ? ctx.maxSlotLevel : rule.maxLevel;
-
-    const shown = ctx.spells.filter(
-        (s) =>
-            s.level >= rule.minLevel &&
-            s.level <= max &&
-            (rule.lists.length === 0 ||
-                s.lists.some((l) => rule.lists.includes(l)))
-    );
+    if (!pool) return null;
 
     return (
         <div className="grid max-h-72 gap-1 overflow-y-auto sm:grid-cols-2">
-            {shown.map((s) => (
+            {pool.spells.map((s) => (
                 <Card
                     key={s.id}
                     role="checkbox"
@@ -310,7 +245,7 @@ export function SpellList({
                     onClick={() => onToggle(s.id)}
                     title={s.name}
                     note={
-                        rule.minLevel === max
+                        pool.levels.length === 1
                             ? undefined
                             : tg(`spellLevels.${s.level}`)
                     }
@@ -323,10 +258,10 @@ export function SpellList({
                     }
                 />
             ))}
-            {shown.length === 0 && (
+            {pool.spells.length === 0 && (
                 <p className="text-xs text-hud-muted">
                     {t('picker.noSpells', {
-                        lists: rule.lists.join(', ') || '—',
+                        lists: pool.lists.join(', ') || '—',
                     })}
                 </p>
             )}

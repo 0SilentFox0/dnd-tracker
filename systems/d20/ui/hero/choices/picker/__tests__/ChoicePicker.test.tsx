@@ -3,10 +3,7 @@ import { useState } from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import {
-    ChoicePicker,
-    type PickerContext,
-} from '../ChoicePicker';
+import { ChoicePicker } from '../ChoicePicker';
 
 import {
     alert,
@@ -17,6 +14,7 @@ import {
     sorcerer,
     spells,
 } from '@/systems/d20/__tests__/rules/choices/fixtures';
+import type { PickerContext } from '@/systems/d20/rules/choices/pick-rows';
 import type { Choice, ChoicePick } from '@/types/choices';
 
 const ctx = (
