@@ -1,6 +1,35 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { imageSizeOf } from '../image-decode';
+import { imageSizeOf, loadImage } from '../image-decode';
+
+describe('loadImage in a worker', () => {
+    afterEach(() => vi.unstubAllGlobals());
+
+    const setup = (ok: boolean) => {
+        const bitmap = {};
+
+        const fetch = vi.fn(async () => ({ ok, blob: async () => new Blob(['x']) }));
+
+        vi.stubGlobal('fetch', fetch);
+        vi.stubGlobal('self', { location: { origin: 'https://app.test' } });
+        vi.stubGlobal('createImageBitmap', vi.fn(async () => bitmap));
+
+        return { bitmap, fetch };
+    };
+
+    it('gives the bitmap of a file of the app', async () => {
+        const { bitmap, fetch } = setup(true);
+
+        expect(await loadImage('/assets/a.webp')).toBe(bitmap);
+        expect(fetch).toHaveBeenCalledWith(new URL('https://app.test/assets/a.webp'));
+    });
+
+    it('fails where there is no picture', async () => {
+        setup(false);
+
+        await expect(loadImage('/assets/a.webp')).rejects.toThrow('/assets/a.webp');
+    });
+});
 
 describe('imageSizeOf', () => {
     afterEach(() => vi.unstubAllGlobals());

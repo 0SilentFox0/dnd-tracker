@@ -14,7 +14,7 @@ import { createStampProgram, type StampProgram } from '@/lib/utils/canvas/terrai
 import { createWorldLayers, type WorldLayers } from '@/lib/utils/canvas/terrain/world/world-layers';
 import type { DirtyRect } from '@/lib/utils/terrain/mask/brush';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
-import { createTerrainWorker, type TerrainWorker } from '@/lib/workers/terrain-client';
+import type { TerrainWorker } from '@/lib/workers/terrain-client';
 import type { AtlasTone, TerrainScene } from '@/types/terrain';
 
 export type { TerrainRenderer };
@@ -72,8 +72,8 @@ function drawLayers(gl: WebGL2RenderingContext, { world, materials, paths, stamp
     gl.activeTexture(gl.TEXTURE0);
 }
 
-/** `sharedWorker` runs the auto-stamp scatter; without it the renderer has a worker of its own, closed by `dispose`. */
-export function createTerrainRenderer(canvas: HTMLCanvasElement, sharedWorker?: TerrainWorker): TerrainRenderer | null {
+/** `worker` runs the auto-stamp scatter and the water; it stays with the caller. */
+export function createTerrainRenderer(canvas: HTMLCanvasElement, worker: TerrainWorker): TerrainRenderer | null {
     const ctx0 = getGl2(canvas);
 
     if (!ctx0) return null;
@@ -99,8 +99,6 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement, sharedWorker?: 
     const masks = createMaskTextures(gl);
 
     const stamps = createStampLayer(gl, stampProgram);
-
-    const worker = sharedWorker ?? createTerrainWorker();
 
     const location = createLocationSync(gl, triangle.vao, worker);
 
@@ -139,8 +137,8 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement, sharedWorker?: 
         masks.queue(set, dirty, only);
     }
 
-    function render(w: number, h: number, view: TerrainView, time: number, anim: boolean, bake = false): void {
-        if (scene?.mode === 'location') return void (bake ? location.bake(w, h, time) : location.draw(w, h, view, time));
+    function render(w: number, h: number, view: TerrainView, time: number, anim: boolean, bake?: { topAlpha: boolean }): void {
+        if (scene?.mode === 'location') return void (bake ? location.bake({ w, h, time }, bake.topAlpha) : location.draw(w, h, view, time));
 
         masks.flush();
 
@@ -188,13 +186,13 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement, sharedWorker?: 
         else settle();
     }
 
-    function readPixels(w: number, h: number, opts: { anim?: boolean; time?: number } = {}): ImageData {
+    function readPixels(w: number, h: number, { anim = false, time = BAKE_TIME, topAlpha = true }: { anim?: boolean; time?: number; topAlpha?: boolean } = {}): ImageData {
         if (!scene) throw new Error('terrain: readPixels before setScene');
 
         const current = scene;
 
         const pixels = readFramePixels(gl, w, h, () =>
-            render(w, h, { x: 0, y: 0, zoom: w / current.size.w }, opts.time ?? BAKE_TIME, opts.anim ?? false, true)
+            render(w, h, { x: 0, y: 0, zoom: w / current.size.w }, time, anim, { topAlpha })
         );
 
         // programs of a lost or disposed renderer are invalid for good, even when the canvas has a new context
@@ -205,9 +203,6 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement, sharedWorker?: 
 
     function dispose(): void {
         world.dispose();
-
-        if (!sharedWorker) worker.dispose();
-
         materials.dispose();
         masks.dispose();
         stamps.dispose();
@@ -242,7 +237,7 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement, sharedWorker?: 
             return gl.isContextLost();
         },
         readPixels,
-        settlementTopAlpha: () => location.topAlpha(),
+        settlementBake: location.baked,
         groundPoint: world.groundAt,
         dispose,
     };

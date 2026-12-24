@@ -1,25 +1,28 @@
 import { describe, expect, it } from 'vitest';
 
 import { settlementAnimMaskPixels } from '@/lib/utils/canvas/terrain/settlement/anim-mask';
+import { waterField } from '@/lib/utils/canvas/terrain/settlement/water-tex';
 import { generateSettlement } from '@/lib/utils/terrain/generate/settlement';
 import { animFormatOf } from '@/lib/utils/terrain/world/anim-mask';
-import type { Settlement } from '@/types/terrain';
+import type { Settlement, TerrainStyle } from '@/types/terrain';
 
 const village = (river: boolean): Settlement => generateSettlement({ seedKey: 'alpha', kind: 'village', w: 1400, h: 1000, wall: false, river, coast: false }).settlement;
+
+const maskOf = (s: Settlement, style: TerrainStyle, top?: Parameters<typeof settlementAnimMaskPixels>[3]) => settlementAnimMaskPixels(s, style, waterField(s), top);
 
 const sample = (m: { w: number; rgba: Uint8ClampedArray }, k: number, x: number, y: number) => m.rgba[(Math.floor(y * k) * m.w + Math.floor(x * k)) * 4];
 
 describe('settlementAnimMaskPixels', () => {
     it('has no mask without water', () => {
-        expect(settlementAnimMaskPixels({ ...village(false), ponds: [] }, 'color')).toBeNull();
+        expect(maskOf({ ...village(false), ponds: [] }, 'color')).toBeNull();
     });
 
     it('stamps the format per style and keeps the long edge at 512', () => {
         const s = village(true);
 
-        const color = settlementAnimMaskPixels(s, 'color')!;
+        const color = maskOf(s, 'color')!;
 
-        const ink = settlementAnimMaskPixels(s, 'ink')!;
+        const ink = maskOf(s, 'ink')!;
 
         expect(Math.max(color.w, color.h)).toBe(512);
         expect(color.rgba[3]).toBe(150);
@@ -41,7 +44,7 @@ describe('settlementAnimMaskPixels', () => {
 
         const withBridge = { ...s, bridges: [{ id: 1, x: a[0], y: a[1], a: 0, w: 12, l: 30 }] };
 
-        const m = settlementAnimMaskPixels(withBridge, 'color')!;
+        const m = maskOf(withBridge, 'color')!;
 
         const k = m.w / s.w;
 
@@ -52,7 +55,7 @@ describe('settlementAnimMaskPixels', () => {
     it('codes the settlement size into the format', () => {
         const big = generateSettlement({ seedKey: 'alpha', kind: 'city', w: 2000, h: 1430, wall: false, river: true, coast: false }).settlement;
 
-        expect(animFormatOf(settlementAnimMaskPixels(big, 'color')!.rgba).settlementLong).toBe(2000);
+        expect(animFormatOf(maskOf(big, 'color')!.rgba).settlementLong).toBe(2000);
     });
 });
 
@@ -75,7 +78,7 @@ describe('animFormatOf', () => {
 
         const a = s.river!.pts[Math.floor(s.river!.pts.length / 2)];
 
-        const open = settlementAnimMaskPixels(s, 'color')!;
+        const open = maskOf(s, 'color')!;
 
         const k = open.w / s.w;
 
@@ -83,7 +86,7 @@ describe('animFormatOf', () => {
 
         const data = new Uint8Array(open.w * open.h).fill(255);
 
-        const covered = settlementAnimMaskPixels(s, 'color', null, { w: open.w, h: open.h, data })!;
+        const covered = maskOf(s, 'color', { w: open.w, h: open.h, data })!;
 
         expect(sample(covered, k, a[0], a[1])).toBe(0);
     });

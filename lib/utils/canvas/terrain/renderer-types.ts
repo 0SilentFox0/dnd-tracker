@@ -1,3 +1,4 @@
+import type { SettlementBake } from '@/lib/utils/canvas/terrain/settlement/pass';
 import type { AutoStampEntry } from '@/lib/utils/canvas/terrain/stamp-batch';
 import type { DirtyRect } from '@/lib/utils/terrain/mask/brush';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
@@ -45,9 +46,13 @@ export interface TerrainRenderer {
     readonly animated: boolean;
     /** The WebGL context is gone (true even before its event fires): calls draw nothing and may throw. */
     readonly lost: boolean;
-    /** Throws when the context was lost since the renderer was created, instead of returning a blank picture. */
-    readPixels(w: number, h: number, opts?: { anim?: boolean; time?: number }): ImageData;
-    settlementTopAlpha(): { w: number; h: number; data: Uint8Array } | null;
+    /**
+     * Throws when the context was lost since the renderer was created, instead of returning a blank picture.
+     * Without `topAlpha` the one of `settlementBake` stays empty: it costs a wait for the GPU.
+     */
+    readPixels(w: number, h: number, opts?: { anim?: boolean; time?: number; topAlpha?: boolean }): ImageData;
+    /** What the last `readPixels` of a settlement found out for its animation mask. */
+    settlementBake(): SettlementBake;
     groundPoint(p: { x: number; y: number }): { x: number; y: number };
     dispose(): void;
 }

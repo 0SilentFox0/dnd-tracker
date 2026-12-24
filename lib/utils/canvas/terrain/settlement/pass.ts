@@ -1,4 +1,5 @@
 import { SETTLEMENT_TEXTURES, settlementLookOf } from '@/lib/constants/terrain/settlement';
+import { createCanvas as defaultCanvas } from '@/lib/utils/canvas/create-canvas';
 import { createProgram, type Program } from '@/lib/utils/canvas/gl';
 import { changesOf, labelChanges, waterChanged } from '@/lib/utils/canvas/terrain/settlement/changes';
 import { createComposite } from '@/lib/utils/canvas/terrain/settlement/composite';
@@ -11,12 +12,18 @@ import { type Box, styleKey } from '@/lib/utils/canvas/terrain/settlement/style'
 import type { TopAlpha } from '@/lib/utils/canvas/terrain/settlement/top-alpha';
 import { createWaterLayer } from '@/lib/utils/canvas/terrain/settlement/water-layer';
 import { SETTLEMENT_COMPOSITE_FS, SETTLEMENT_WATER_FS, SETTLEMENT_WATER_VS } from '@/lib/utils/canvas/terrain/settlement/water-shader';
-import type { PaintedWater } from '@/lib/utils/canvas/terrain/settlement/water-tex';
+import type { PaintedWater, WaterField } from '@/lib/utils/canvas/terrain/settlement/water-tex';
 import { emptySettlement, settlementSize } from '@/lib/utils/terrain/settlement/scene';
 import type { TerrainWorker } from '@/lib/workers/terrain-client';
 import type { Settlement, TerrainScene } from '@/types/terrain';
 
 export type { SettlementView };
+
+export interface SettlementBake {
+    /** Alpha of the top layer from the last `renderFull` that was asked for it, downsampled to the anim-mask size. */
+    topAlpha: TopAlpha | null;
+    water: WaterField | null;
+}
 
 export interface SettlementPass {
     setScene(scene: TerrainScene, images: Map<string, TexImageSource>): void;
@@ -31,21 +38,11 @@ export interface SettlementPass {
     painted(): Promise<void>;
     /** Resolves when `renderFull` has nothing to wait for. */
     ready(): Promise<void>;
-    renderFull(w: number, h: number, time: number): void;
-    /** Alpha of the top layer from the last `renderFull`, downsampled to the anim-mask size. */
-    topAlpha(): TopAlpha | null;
+    renderFull(frame: { w: number; h: number; time: number }, withTopAlpha: boolean): void;
+    baked(): SettlementBake;
     readonly animated: boolean;
     dispose(): void;
 }
-
-const defaultCanvas: MakeCanvas = (w, h) => {
-    const c = document.createElement('canvas');
-
-    c.width = w;
-    c.height = h;
-
-    return c;
-};
 
 /** A location scene without a settlement is drawn as an empty one, the same object until the scene is another. */
 function createSettlementOf(): (scene: TerrainScene) => Settlement {
@@ -200,7 +197,7 @@ export function createSettlementPass(
         release();
     }
 
-    function renderFull(w: number, h: number, time: number): void {
+    function renderFull(frame: { w: number; h: number; time: number }, withTopAlpha: boolean): void {
         if (!s) return;
 
         buildTextures();
@@ -211,7 +208,7 @@ export function createSettlementPass(
 
         water.finish(s);
 
-        topAlpha = drawFullPicture({ gl, createCanvas, painter, screen }, s, k(), { w, h, time });
+        topAlpha = drawFullPicture({ gl, createCanvas, painter, screen }, s, k(), frame, withTopAlpha);
     }
 
     function setScene(nextScene: TerrainScene, images: Map<string, TexImageSource>): void {
@@ -263,7 +260,7 @@ export function createSettlementPass(
             return ready.wait();
         },
         renderFull,
-        topAlpha: () => topAlpha,
+        baked: () => ({ topAlpha, water: water.field }),
         get animated() {
             return !!s && water.presentIn(s);
         },

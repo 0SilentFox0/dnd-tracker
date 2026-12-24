@@ -1,3 +1,4 @@
+import type { BakedMap, PictureSubject } from '@/lib/utils/canvas/terrain/picture';
 import type { PaintedWater, WaterField, WaterSource } from '@/lib/utils/canvas/terrain/settlement/water-tex';
 import type { LocationGenParams, SettlementNames } from '@/lib/utils/terrain/generate/settlement/params';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
@@ -24,6 +25,10 @@ export interface TerrainJobs {
     encode: { pixels: Uint8ClampedArray<ArrayBuffer>; w: number; h: number; quality: number };
     /** The water of a settlement. */
     water: { source: WaterSource; painted?: PaintedWater };
+    /** A whole map drawn at the size of its scene. */
+    preview: { subject: PictureSubject };
+    /** The files of a map. */
+    bake: { subject: PictureSubject };
 }
 
 /** Blurred biomes under the stamps placed by hand; undefined = as in the last answer, null = the biome is nowhere. */
@@ -39,6 +44,9 @@ export interface TerrainJobResults {
     scatter: { stamps: AutoStamp[]; ground: GroundUpdate };
     encode: Blob;
     water: WaterField | null;
+    /** Null where a worker cannot draw. */
+    preview: ImageData | null;
+    bake: BakedMap | null;
 }
 
 export type TerrainJobKind = keyof TerrainJobs;

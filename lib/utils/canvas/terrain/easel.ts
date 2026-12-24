@@ -1,6 +1,7 @@
 import { createTerrainAssetCache, type TerrainAssetCache } from './assets';
 import { createTerrainRenderer, type TerrainRenderer } from './renderer';
 
+import { createCanvas } from '@/lib/utils/canvas/create-canvas';
 import type { TerrainWorker } from '@/lib/workers/terrain-client';
 
 export interface Easel {
@@ -34,7 +35,7 @@ export function createEaselStand(worker: () => TerrainWorker): EaselStand {
             if (easel?.renderer.lost) release();
 
             if (!easel) {
-                const canvas = document.createElement('canvas');
+                const canvas = createCanvas(w, h);
 
                 const renderer = createTerrainRenderer(canvas, worker());
 

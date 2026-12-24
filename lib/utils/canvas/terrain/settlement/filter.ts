@@ -1,3 +1,4 @@
+import { createCanvas } from '@/lib/utils/canvas/create-canvas';
 import { gaussBlur } from '@/lib/utils/terrain/world/blur';
 
 export interface ShadowCache {
@@ -92,10 +93,8 @@ export function blurInto(dst: CanvasRenderingContext2D, src: HTMLCanvasElement, 
         img.data[i * 4 + 3] = Math.round(b[i] * 255);
     }
 
-    const tmp = src.ownerDocument.createElement('canvas');
+    const tmp = createCanvas(w, h);
 
-    tmp.width = w;
-    tmp.height = h;
     tmp.getContext('2d')!.putImageData(img, 0, 0);
     dst.drawImage(tmp, -margin, -margin);
     dst.restore();

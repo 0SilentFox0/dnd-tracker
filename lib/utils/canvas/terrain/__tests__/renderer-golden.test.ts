@@ -12,6 +12,7 @@ import { generateLocationScene } from '@/lib/utils/terrain/generate/settlement/s
 import { createMaskSet, type MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { emptyScene } from '@/lib/utils/terrain/scene';
 import { emptyWorldScene, worldMaskSet } from '@/lib/utils/terrain/world/scene';
+import { createTerrainWorker } from '@/lib/workers/terrain-client';
 import type { TerrainScene, TerrainStamp, TerrainStyle } from '@/types/terrain';
 
 const image = (name: string, w = 64, h = 64) => ({ name, width: w, height: h }) as unknown as TexImageSource;
@@ -34,7 +35,7 @@ function play(size = { w: 640, h: 400 }) {
     canvas.width = size.w;
     canvas.height = size.h;
 
-    const renderer = createTerrainRenderer(canvas)!;
+    const renderer = createTerrainRenderer(canvas, createTerrainWorker())!;
 
     return {
         renderer,
@@ -268,7 +269,7 @@ describe('terrain renderer: golden calls', () => {
                 r.draw(view, 10);
             });
             step('pixels', (r) => r.readPixels(300, 214));
-            steps.topAlpha = { calls: 0, digest: digestOf(renderer.settlementTopAlpha()) };
+            steps.topAlpha = { calls: 0, digest: digestOf(renderer.settlementBake().topAlpha) };
             step('without a settlement', (r) => {
                 r.setScene({ ...scene, settlement: undefined }, new Map());
                 r.draw(near, 11);

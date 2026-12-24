@@ -37,7 +37,7 @@ vi.mock('@/lib/utils/canvas/terrain/stamp-batch', async (original) => ({
 
 const scene = { ...emptyWorldScene({ w: 520, h: 360 }, 'color', 5), stampLook: 'schematic' as const };
 
-function setup(shared?: TerrainWorker) {
+function setup(worker: TerrainWorker = createTerrainWorker()) {
     const texImage2D = vi.fn();
 
     const texSubImage2D = vi.fn();
@@ -59,7 +59,7 @@ function setup(shared?: TerrainWorker) {
 
     const canvas = { width: 8, height: 8, getContext: () => gl } as unknown as HTMLCanvasElement;
 
-    const renderer = createTerrainRenderer(canvas, shared)!;
+    const renderer = createTerrainRenderer(canvas, worker)!;
 
     const masks = createMaskSet(130, 90, 8);
 
@@ -159,16 +159,12 @@ describe('terrain renderer: masks of a world', () => {
         expect(autoNames()).toEqual([]);
     });
 
-    it('closes its own worker, not a shared one', () => {
-        const shared = createTerrainWorker();
+    it('leaves the worker to its owner', () => {
+        const { renderer } = setup();
 
-        for (const { renderer } of [setup(), setup(shared)]) {
-            void renderer.settleAsync(() => undefined);
-            renderer.dispose();
-        }
+        void renderer.settleAsync(() => undefined);
+        renderer.dispose();
 
-        expect(FakeTerrainWorker.all.map((w) => w.terminated)).toEqual([true, false]);
-
-        shared.dispose();
+        expect(FakeTerrainWorker.last.terminated).toBe(false);
     });
 });

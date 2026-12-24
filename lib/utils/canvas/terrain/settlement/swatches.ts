@@ -1,3 +1,4 @@
+import { createCanvas as defaultCanvas } from '@/lib/utils/canvas/create-canvas';
 import { paintBase } from '@/lib/utils/canvas/terrain/settlement/paint-base';
 import { paintTop } from '@/lib/utils/canvas/terrain/settlement/paint-top';
 import { paintTopPainted } from '@/lib/utils/canvas/terrain/settlement/painted/paint-top';
@@ -24,15 +25,6 @@ const TREE_SPOTS: Pt[] = [[24, 40], [44, 68], [66, 34], [80, 66], [52, 46]];
 const WATER_ITEMS: readonly PaletteId[] = ['dock', 'watermill'];
 
 export type MakeCanvas = (w: number, h: number) => HTMLCanvasElement;
-
-const defaultCanvas: MakeCanvas = (w, h) => {
-    const c = document.createElement('canvas');
-
-    c.width = w;
-    c.height = h;
-
-    return c;
-};
 
 function sceneFor(id: PaletteId): Settlement {
     const base = emptySettlement({ w: SU, h: SU }, `swatch-${id}`);

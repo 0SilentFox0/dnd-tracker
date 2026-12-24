@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createTerrainRenderer } from '../renderer';
 
 import { emptyScene } from '@/lib/utils/terrain/scene';
+import { createTerrainWorker } from '@/lib/workers/terrain-client';
 
 /** A context that accepts every call; its programs are valid until it is lost, also after it comes back. */
 function fakeCanvas() {
@@ -43,7 +44,7 @@ describe('terrain renderer and its WebGL context', () => {
     const setup = () => {
         const { canvas, state } = fakeCanvas();
 
-        const renderer = createTerrainRenderer(canvas);
+        const renderer = createTerrainRenderer(canvas, createTerrainWorker());
 
         renderer?.setScene(emptyScene('battle', { w: 32, h: 32 }, 'color', 1, 'grass'), new Map());
 

@@ -362,7 +362,7 @@ describe('SettlementPass', () => {
 
             const [ready, whole] = [waits(pass.ready()), waits(pass.painted())];
 
-            pass.renderFull(400, 285, 0);
+            pass.renderFull({ w: 400, h: 285, time: 0 }, true);
             await vi.advanceTimersByTimeAsync(10);
             expect(await ready()).toBe(false);
             expect(await whole()).toBe(false);
@@ -416,7 +416,7 @@ describe('SettlementPass', () => {
 
         expect(before).toBe(3);
         expect(other.count('texImage2D')).toBe(1);
-        other.pass.renderFull(400, 285, 0);
+        other.pass.renderFull({ w: 400, h: 285, time: 0 }, true);
         expect(other.count('texImage2D')).toBe(4);
     });
 
@@ -424,7 +424,7 @@ describe('SettlementPass', () => {
         const { pass, made } = setup();
 
         pass.setScene(sceneOf(), new Map());
-        pass.renderFull(4096, 2926, 0);
+        pass.renderFull({ w: 4096, h: 2926, time: 0 }, true);
 
         expect(made.some((m) => m.ctx.canvas.width === 4096 && m.ctx.canvas.height === 2926)).toBe(true);
         expect(paintTop).toHaveBeenCalledTimes(1);
@@ -447,11 +447,11 @@ describe('SettlementPass', () => {
         const a = { ...sceneOf(), stampLook: 'painted' as const };
 
         pass.setScene(a, new Map());
-        pass.renderFull(400, 285, 0);
+        pass.renderFull({ w: 400, h: 285, time: 0 }, true);
         expect(paintTopPainted).toHaveBeenCalledTimes(1);
 
         pass.setScene({ ...a, style: 'ink' }, new Map());
-        pass.renderFull(400, 285, 0);
+        pass.renderFull({ w: 400, h: 285, time: 0 }, true);
         expect(paintTopPainted).toHaveBeenCalledTimes(1);
         expect(paintTop).toHaveBeenCalledTimes(1);
     });

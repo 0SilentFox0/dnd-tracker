@@ -1,19 +1,16 @@
-import { loadTerrainAssets } from './assets';
-import { createEaselStand } from './easel';
+import { createPictureDesk } from './picture';
 
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
+import { pictureOffPage } from '@/lib/workers/picture-client';
 import { sharedTerrainWorker } from '@/lib/workers/terrain-client';
 import type { TerrainScene } from '@/types/terrain';
 
-const stand = createEaselStand(sharedTerrainWorker);
+const desk = createPictureDesk(sharedTerrainWorker);
 
-/** Frees the GPU memory of the previews. */
-export const releaseTerrainPreview = stand.release;
+/** Frees the GPU memory of the previews drawn on the page. */
+export const releaseTerrainPreview = desk.release;
 
-/**
- * Renders `scene` with the real renderer on an offscreen canvas; falls back to `fallback` without WebGL2 or on failure.
- * One picture at a time: a newer call comes only after the older one is `cancelled`.
- */
+/** Renders `scene` with the real renderer, in a worker where it can; falls back to `fallback` without WebGL2 or on failure. */
 export async function renderTerrainPreview(
     scene: TerrainScene,
     masks: MaskSet,
@@ -21,31 +18,15 @@ export async function renderTerrainPreview(
     cancelled: () => boolean = () => false,
     labels?: { north: string }
 ): Promise<ImageData> {
-    const current = stand.of(scene.size);
-
-    if (!current) return fallback(scene, masks);
-
-    const { renderer, assets } = current;
+    const subject = { scene, masks, labels };
 
     try {
-        if (labels) renderer.setSettlementLabels(labels);
+        const image = (await pictureOffPage('preview', subject)) ?? (await desk.preview(subject, cancelled));
 
-        const ok = await loadTerrainAssets(renderer, scene, assets, cancelled);
-
-        if (!ok) return new ImageData(1, 1);
-
-        renderer.uploadMasks(masks);
-        await renderer.settleAsync(() => undefined);
-
-        if (cancelled()) return new ImageData(1, 1);
-
-        return renderer.readPixels(scene.size.w, scene.size.h);
+        if (image) return image;
     } catch (error) {
-        if (cancelled()) return new ImageData(1, 1);
-
-        console.error('[terrain] preview render failed', error);
-        releaseTerrainPreview();
-
-        return fallback(scene, masks);
+        if (!cancelled()) console.error('[terrain] preview render failed', error);
     }
+
+    return cancelled() ? new ImageData(1, 1) : fallback(scene, masks);
 }

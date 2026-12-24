@@ -8,6 +8,8 @@ import { encodeMaskPng } from '@/lib/utils/canvas/terrain/png';
 import type { TerrainRenderer } from '@/lib/utils/canvas/terrain/renderer';
 import { settlementAnimMaskPixels } from '@/lib/utils/canvas/terrain/settlement/anim-mask';
 import { groundWaterExtra } from '@/lib/utils/canvas/terrain/settlement/ground-masks';
+import type { SettlementBake } from '@/lib/utils/canvas/terrain/settlement/pass';
+import { waterField } from '@/lib/utils/canvas/terrain/settlement/water-tex';
 import { loadLabelFonts } from '@/lib/utils/canvas/terrain/world/labels';
 import { riverCover } from '@/lib/utils/canvas/terrain/world/river-cover';
 import { type BakeStep,bakeSteps } from '@/lib/utils/terrain/bake-size';
@@ -15,7 +17,6 @@ import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { materialSlot } from '@/lib/utils/terrain/scene';
 import { worldAnimMaskPixels } from '@/lib/utils/terrain/world/anim-mask';
 import { isWorldChannelScene } from '@/lib/utils/terrain/world/scene';
-import { sharedTerrainWorker } from '@/lib/workers/terrain-client';
 import type { TerrainScene } from '@/types/terrain';
 
 export { ANIM_MASK_MAX_PX };
@@ -27,11 +28,15 @@ export class TerrainBakeTooLarge extends Error {
     }
 }
 
+/** `read` gives the pixels anew every time: an encoder may take them over. */
+export type FrameEncoder = (read: () => ImageData, quality: number) => Promise<Blob>;
+
 export interface BakeInput {
     renderer: TerrainRenderer;
     scene: TerrainScene;
     masks: MaskSet;
     steps?: BakeStep[];
+    encode?: FrameEncoder;
 }
 
 export interface BakeOutput {
@@ -41,32 +46,19 @@ export interface BakeOutput {
     step: number;
 }
 
-function encodeWebp(image: ImageData, quality: number): Promise<Blob> {
+export const encodeWebp: FrameEncoder = (read, quality) => {
+    const image = read();
+
     const canvas = defaultCreateCanvas(image.width, image.height);
 
     canvas.ctx.putImageData(image, 0, 0);
 
     return encodeOpaqueImage(canvas, quality);
-}
-
-/** Encodes in the worker, which takes the pixels over; where that is impossible or fails they are read again for this thread. */
-async function encodeFrame(read: () => ImageData, quality: number): Promise<Blob> {
-    const job = typeof OffscreenCanvas === 'undefined'
-        ? null
-        : sharedTerrainWorker().run<'encode'>(() => {
-            const { data, width: w, height: h } = read();
-
-            const pixels = data as Uint8ClampedArray<ArrayBuffer>;
-
-            return { job: { kind: 'encode', pixels, w, h, quality }, transfer: [pixels.buffer] };
-        });
-
-    return (await job?.catch(() => null)) ?? encodeWebp(read(), quality);
-}
+};
 
 // Textures and stamps must already be loaded in the renderer; scene and masks are refreshed here.
 export async function bakeTerrainImage(input: BakeInput): Promise<BakeOutput> {
-    const { renderer, scene, masks } = input;
+    const { renderer, scene, masks, encode = encodeWebp } = input;
 
     const steps = input.steps ?? bakeSteps(scene.mode, scene.size, scene.battle);
 
@@ -84,7 +76,7 @@ export async function bakeTerrainImage(input: BakeInput): Promise<BakeOutput> {
     for (let i = 0; i < steps.length; i++) {
         const { w, h } = steps[i];
 
-        const blob = await encodeFrame(() => renderer.readPixels(w, h), quality);
+        const blob = await encode(() => renderer.readPixels(w, h), quality);
 
         if (blob.size <= maxBytes) return { blob, w, h, step: i };
     }
@@ -165,9 +157,12 @@ export function animMaskPixels(
     return { w, h, rgba };
 }
 
-export async function bakeAnimMask(scene: TerrainScene, set: MaskSet, topAlpha?: { w: number; h: number; data: Uint8Array } | null): Promise<Blob | null> {
+/** `baked`: what the renderer knows after `readPixels`; without it the water is computed anew. */
+export async function bakeAnimMask(scene: TerrainScene, set: MaskSet, baked?: SettlementBake): Promise<Blob | null> {
     if (scene.mode === 'location' && scene.settlement) {
-        const pixels = settlementAnimMaskPixels(scene.settlement, scene.style, groundWaterExtra(scene, set), topAlpha);
+        const water = baked ? baked.water : waterField(scene.settlement, groundWaterExtra(scene, set) ?? undefined);
+
+        const pixels = settlementAnimMaskPixels(scene.settlement, scene.style, water, baked?.topAlpha);
 
         return pixels ? encodeMaskPng(pixels.rgba, pixels.w, pixels.h) : null;
     }

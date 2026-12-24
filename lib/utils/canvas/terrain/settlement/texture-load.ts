@@ -1,17 +1,9 @@
 import { SETTLEMENT_TEXTURE_FILES } from '@/lib/constants/terrain/settlement';
+import { createCanvas } from '@/lib/utils/canvas/create-canvas';
 import { buildSettlementTextures, type SettlementTextures } from '@/lib/utils/canvas/terrain/settlement/textures';
 import { loadImage } from '@/lib/utils/common/image-decode';
 
 let cached: Promise<SettlementTextures> | null = null;
-
-const make = (w: number, h: number): HTMLCanvasElement => {
-    const c = document.createElement('canvas');
-
-    c.width = w;
-    c.height = h;
-
-    return c;
-};
 
 /** Roof/biome textures for the editor's ghost and swatches (the render pass owns its own copy); retried after a failure. */
 export function loadSettlementTextures(): Promise<SettlementTextures> {
@@ -28,7 +20,7 @@ export function loadSettlementTextures(): Promise<SettlementTextures> {
             })
         );
 
-        return buildSettlementTextures(images, make(1, 1).getContext('2d')!, make);
+        return buildSettlementTextures(images, createCanvas(1, 1).getContext('2d')!, createCanvas);
     })().catch((err) => {
         cached = null;
 

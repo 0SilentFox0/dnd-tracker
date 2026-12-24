@@ -281,3 +281,18 @@ describe('useTerrainRender after a lost WebGL context', () => {
         expect(first.draw).not.toHaveBeenCalled();
     });
 });
+
+describe('useTerrainRender worker', () => {
+    it('is closed together with the renderer', () => {
+        create.mockClear().mockReturnValue(stub);
+
+        const { unmount } = renderHook(() => useTerrainRender({ current: document.createElement('canvas') }, createMaskSet(4, 4, 1)));
+
+        const dispose = vi.spyOn(create.mock.lastCall?.[1], 'dispose');
+
+        unmount();
+
+        expect(stub.dispose).toHaveBeenCalled();
+        expect(dispose).toHaveBeenCalled();
+    });
+});

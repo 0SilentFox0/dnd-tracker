@@ -1,3 +1,4 @@
+import { createCanvas as make } from '@/lib/utils/canvas/create-canvas';
 import { paintBase } from '@/lib/utils/canvas/terrain/settlement/paint-base';
 import { paintTop } from '@/lib/utils/canvas/terrain/settlement/paint-top';
 import { type PaintCtx, STY, styleKey } from '@/lib/utils/canvas/terrain/settlement/style';
@@ -6,15 +7,6 @@ import { emptySettlement, settlementSize } from '@/lib/utils/terrain/settlement/
 import type { TerrainScene } from '@/types/terrain';
 
 const WATER = { c: '#6fa3b4', p: '#c9d6c6' } as const;
-
-const make = (w: number, h: number): HTMLCanvasElement => {
-    const c = document.createElement('canvas');
-
-    c.width = w;
-    c.height = h;
-
-    return c;
-};
 
 /** Dialog preview without WebGL2: the Canvas2D layers over a flat water fill. */
 export function renderSettlementPreviewCpu(scene: TerrainScene): ImageData {

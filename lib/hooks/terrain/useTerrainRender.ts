@@ -11,6 +11,7 @@ import { createTerrainAssetCache, loadTerrainAssets } from '@/lib/utils/canvas/t
 import { createTerrainRenderer, type TerrainRenderer } from '@/lib/utils/canvas/terrain/renderer';
 import type { DirtyRect } from '@/lib/utils/terrain/mask/brush';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
+import { createTerrainWorker } from '@/lib/workers/terrain-client';
 import type { TerrainScene } from '@/types/terrain';
 
 /**
@@ -91,7 +92,9 @@ export function useTerrainRender(canvasRef: RefObject<HTMLCanvasElement | null>,
 
         const cache = assets.current;
 
-        const created = createTerrainRenderer(canvas);
+        const worker = createTerrainWorker();
+
+        const created = createTerrainRenderer(canvas, worker);
 
         rendererRef.current = created;
         setRenderer(created);
@@ -102,6 +105,7 @@ export function useTerrainRender(canvasRef: RefObject<HTMLCanvasElement | null>,
         return () => {
             cancelDraw();
             created?.dispose();
+            worker.dispose();
             rendererRef.current = null;
             cache.textures.clear();
         };

@@ -1,6 +1,5 @@
 import { createSettlementGround } from '@/lib/utils/canvas/terrain/settlement/ground-masks';
-import { createSettlementPass, type SettlementPass, type SettlementView } from '@/lib/utils/canvas/terrain/settlement/pass';
-import type { TopAlpha } from '@/lib/utils/canvas/terrain/settlement/top-alpha';
+import { createSettlementPass, type SettlementBake, type SettlementPass, type SettlementView } from '@/lib/utils/canvas/terrain/settlement/pass';
 import type { DirtyRect } from '@/lib/utils/terrain/mask/brush';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import type { TerrainWorker } from '@/lib/workers/terrain-client';
@@ -19,8 +18,8 @@ export interface LocationSync {
     painted(): Promise<void>;
     /** Resolves when `bake` has nothing to wait for. */
     ready(): Promise<void>;
-    bake(w: number, h: number, time: number): void;
-    topAlpha(): TopAlpha | null;
+    bake(frame: { w: number; h: number; time: number }, topAlpha: boolean): void;
+    baked(): SettlementBake;
     readonly animated: boolean;
     dispose(): void;
 }
@@ -104,8 +103,8 @@ export function createLocationSync(gl: WebGL2RenderingContext, triVao: WebGLVert
         draw: (w, h, view, time) => pass?.draw({ w, h, view, time }),
         painted: () => pass?.painted() ?? Promise.resolve(),
         ready: () => pass?.ready() ?? Promise.resolve(),
-        bake: (w, h, time) => pass?.renderFull(w, h, time),
-        topAlpha: () => pass?.topAlpha() ?? null,
+        bake: (frame, topAlpha) => pass?.renderFull(frame, topAlpha),
+        baked: () => pass?.baked() ?? { topAlpha: null, water: null },
         get animated() {
             return !!pass?.animated;
         },

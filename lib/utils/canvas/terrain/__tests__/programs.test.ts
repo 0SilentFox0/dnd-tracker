@@ -6,6 +6,7 @@ import { createTerrainRenderer } from '../renderer';
 import { traceCanvases, tracingGl } from '@/lib/utils/canvas/__tests__/trace';
 import { emptyLocationScene } from '@/lib/utils/terrain/settlement/scene';
 import { emptyWorldScene, worldMaskSet } from '@/lib/utils/terrain/world/scene';
+import { createTerrainWorker } from '@/lib/workers/terrain-client';
 import type { TerrainScene } from '@/types/terrain';
 
 const DONE = 0x91b1;
@@ -44,7 +45,7 @@ function setup({ parallel = true, polls = 3 } = {}) {
 
     traceCanvases(() => gl as unknown as WebGL2RenderingContext);
 
-    const renderer = createTerrainRenderer(document.createElement('canvas'));
+    const renderer = createTerrainRenderer(document.createElement('canvas'), createTerrainWorker());
 
     if (!renderer) throw new Error('no renderer');
 

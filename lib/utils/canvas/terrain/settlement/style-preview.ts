@@ -1,3 +1,4 @@
+import { createCanvas as defaultCanvas } from '@/lib/utils/canvas/create-canvas';
 import { type MakeCanvas, paintSettlementUrl } from '@/lib/utils/canvas/terrain/settlement/swatches';
 import type { SettlementTextures } from '@/lib/utils/canvas/terrain/settlement/textures';
 import { makeBundle, type PlaceOptions, roadBundle } from '@/lib/utils/terrain/settlement/edit/bundle';
@@ -49,15 +50,6 @@ const cache = new Map<string, string>();
 export function cachedSettlementPreviews(): Map<string, string> {
     return new Map(cache);
 }
-
-const defaultCanvas: MakeCanvas = (w, h) => {
-    const c = document.createElement('canvas');
-
-    c.width = w;
-    c.height = h;
-
-    return c;
-};
 
 /** Renders the missing style cards once with the map painter; later calls reuse the cache. */
 export function renderSettlementPreviews(tex: SettlementTextures, createCanvas: MakeCanvas = defaultCanvas): Map<string, string> {

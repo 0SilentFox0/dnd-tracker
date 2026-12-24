@@ -1,4 +1,5 @@
 import { getMaterial } from '@/lib/constants/terrain';
+import { createCanvas as defaultCanvas } from '@/lib/utils/canvas/create-canvas';
 import { fillMaterial } from '@/lib/utils/canvas/terrain/material-fill';
 import { type Coverage, createCoverage } from '@/lib/utils/canvas/terrain/settlement/coverage';
 import type { MakeCanvas } from '@/lib/utils/canvas/terrain/settlement/frame';
@@ -40,15 +41,6 @@ export function groundAlpha(
 
     return out;
 }
-
-const defaultCanvas: MakeCanvas = (w, h) => {
-    const c = document.createElement('canvas');
-
-    c.width = w;
-    c.height = h;
-
-    return c;
-};
 
 const isWaterMaterial = (id: string) => (SETTLEMENT_WATER_MATERIALS as readonly string[]).includes(id);
 

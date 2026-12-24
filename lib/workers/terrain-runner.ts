@@ -1,6 +1,8 @@
-import type { GroundUpdate, MaskUpdate, TerrainJob, TerrainJobResults, TerrainJobs, TerrainResult } from './terrain-jobs';
+import type { TerrainPost, TerrainWorker } from './terrain-client';
+import type { GroundUpdate, MaskUpdate, TerrainJob, TerrainJobKind, TerrainJobResults, TerrainJobs, TerrainResult } from './terrain-jobs';
 
 import { encodeOpaqueImage } from '@/lib/utils/canvas/encode-opaque';
+import { createPictureDesk } from '@/lib/utils/canvas/terrain/picture';
 import { waterField } from '@/lib/utils/canvas/terrain/settlement/water-tex';
 import { generateLocationScene } from '@/lib/utils/terrain/generate/settlement/scene';
 import { generateWorld } from '@/lib/utils/terrain/generate/world';
@@ -65,11 +67,21 @@ export function createTerrainRunner() {
         };
     }
 
-    return {
+    /** Renderers of this worker have their own jobs done on the spot. */
+    const here: TerrainWorker = {
+        holder: null,
+        broken: false,
+        run: <K extends TerrainJobKind>(build: () => TerrainPost<K>) => Promise.resolve(runner.run(build().job as TerrainJob) as TerrainJobResults[K]),
+        dispose: () => undefined,
+    };
+
+    const desk = createPictureDesk(() => here);
+
+    const runner = {
         get masks() {
             return held;
         },
-        run(job: TerrainJob): TerrainJobResults[TerrainJob['kind']] | Promise<Blob> {
+        run(job: TerrainJob): TerrainJobResults[TerrainJob['kind']] | Promise<TerrainJobResults['encode' | 'preview' | 'bake']> {
             if (job.kind === 'generate') return generateWorld(job.req);
 
             if (job.kind === 'settlement') return generateLocationScene(job.req, job.params, job.names);
@@ -78,6 +90,10 @@ export function createTerrainRunner() {
 
             if (job.kind === 'water') return waterField(job.source, job.painted);
 
+            if (job.kind === 'preview') return desk.preview(job.subject);
+
+            if (job.kind === 'bake') return desk.bake(job.subject);
+
             const { size, seed, style, worldScale, look, tone } = job.params;
 
             const masks = sync(job.update);
@@ -85,4 +101,6 @@ export function createTerrainRunner() {
             return { stamps: scatterAutoStamps(masks, size, seed, style, worldScale, look, tone), ground: groundOf(masks) };
         },
     };
+
+    return runner;
 }

@@ -17,6 +17,8 @@ export interface WaterLayer {
     /** Starts what is to be computed; the water of before is drawn until it is ready. */
     update(s: Settlement, images: Map<string, CanvasImageSource>): void;
     readonly busy: boolean;
+    /** The water that is drawn; null = none. */
+    readonly field: WaterField | null;
     /** For a picture that cannot wait for the worker. */
     finish(s: Settlement): void;
     draw(frame: SettlementFrame, s: Settlement, k: number, st: StyleKey): void;
@@ -45,8 +47,8 @@ function createFieldTextures(gl: WebGL2RenderingContext) {
                 gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, field.w, field.h, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(data.buffer, data.byteOffset, data.byteLength));
             }
         },
-        get empty() {
-            return !field;
+        get value() {
+            return field;
         },
         bind(): void {
             bindUnit(gl, UNIT.m, mTex);
@@ -148,9 +150,12 @@ export function createWaterLayer(gl: WebGL2RenderingContext, prog: Program, work
         get busy() {
             return fieldDirty || !!running;
         },
+        get field() {
+            return field.value;
+        },
         finish,
         draw(frame, s, k, st) {
-            if (field.empty) return;
+            if (!field.value) return;
 
             gl.useProgram(prog.program);
             setFrameUniforms(gl, prog, frame, s, k);

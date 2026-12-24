@@ -196,14 +196,19 @@ export function createTerrainWorker({ idleMs }: { idleMs?: number } = {}): Terra
     return host;
 }
 
-let shared: TerrainWorker | null = null;
+/** A worker for one-off jobs; a broken one is replaced. */
+export function createSharedWorker(): () => TerrainWorker {
+    let shared: TerrainWorker | null = null;
 
-/** For one-off jobs (generator, its preview, encoding a bake): the editor has its own worker, closed with it. */
-export function sharedTerrainWorker(): TerrainWorker {
-    if (!shared || shared.broken) shared = createTerrainWorker({ idleMs: IDLE_MS });
+    return () => {
+        if (!shared || shared.broken) shared = createTerrainWorker({ idleMs: IDLE_MS });
 
-    return shared;
+        return shared;
+    };
 }
+
+/** For the generator and the encoding of a bake: the editor has its own worker, closed with it. */
+export const sharedTerrainWorker = createSharedWorker();
 
 /** Runs a job off the main thread; null when workers are unavailable so the caller can fall back. */
 export function runTerrainJob<K extends TerrainJobKind>(

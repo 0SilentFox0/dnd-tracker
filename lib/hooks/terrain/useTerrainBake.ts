@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { discardUploads, isRefused } from './discard-uploads';
@@ -9,7 +10,7 @@ import { terrainKeys } from './keys';
 import { postTerrainBake, uploadTerrainImage, uploadTerrainMask } from '@/lib/api/terrain';
 import { battleMapKeys } from '@/lib/hooks/battle-maps/keys';
 import { worldKeys } from '@/lib/hooks/world/keys';
-import { bakeAnimMask, bakeTerrainImage } from '@/lib/utils/canvas/terrain/bake';
+import { bakeMap } from '@/lib/utils/canvas/terrain/bake-map';
 import type { TerrainRenderer } from '@/lib/utils/canvas/terrain/renderer';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import type { TerrainArtRecord, TerrainOwnerRef } from '@/types/terrain';
@@ -24,6 +25,8 @@ interface BakeArgs {
 
 /** A null `renderer` (its context is lost) fails the bake, so it can be retried once there is one again. */
 export function useTerrainBake(initialRef: TerrainOwnerRef | null) {
+    const north = useTranslations('terrain.location')('compassNorth');
+
     const queryClient = useQueryClient();
 
     const [phase, setPhase] = useState<TerrainBakePhase>('idle');
@@ -52,9 +55,7 @@ export function useTerrainBake(initialRef: TerrainOwnerRef | null) {
         try {
             setPhase('baking');
 
-            const baked = await bakeTerrainImage({ renderer, scene, masks });
-
-            const anim = await bakeAnimMask(scene, masks, renderer.settlementTopAlpha());
+            const { image: baked, anim } = await bakeMap({ scene, masks, labels: { north } }, renderer);
 
             setPhase('uploading');
 

@@ -1,4 +1,5 @@
 import { ROOF_FALLBACK, ROOFS } from '@/lib/constants/terrain/settlement';
+import { createCanvas as defaultMake } from '@/lib/utils/canvas/create-canvas';
 import { canvasFilterSupported, colorAdjust } from '@/lib/utils/canvas/terrain/settlement/filter';
 import type { SettlementTextures } from '@/lib/utils/canvas/terrain/settlement/style';
 import type { RoofKind } from '@/types/terrain';
@@ -24,15 +25,6 @@ const sizeOf = (im: CanvasImageSource) => ({
 });
 
 type MakeCanvas = (w: number, h: number) => HTMLCanvasElement;
-
-const defaultMake: MakeCanvas = (w, h) => {
-    const c = document.createElement('canvas');
-
-    c.width = w;
-    c.height = h;
-
-    return c;
-};
 
 /** A pattern of an image element is decoded again for every canvas it is used on (~40 ms); one of a canvas is not. */
 export function asCanvas(im: CanvasImageSource, make: MakeCanvas): HTMLCanvasElement {

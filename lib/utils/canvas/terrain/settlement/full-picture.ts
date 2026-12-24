@@ -6,12 +6,13 @@ import { wholeView } from '@/lib/utils/canvas/terrain/settlement/sheets';
 import { captureTopAlpha, type TopAlpha } from '@/lib/utils/canvas/terrain/settlement/top-alpha';
 import type { Settlement } from '@/types/terrain';
 
-/** Draws the whole settlement in one go at the size of the frame, for a bake; returns the alpha of what stands on it. */
+/** Draws the whole settlement in one go at the size of the frame; returns the alpha of what stands on it when asked. */
 export function drawFullPicture(
     { gl, createCanvas, painter, screen }: { gl: WebGL2RenderingContext; createCanvas: MakeCanvas; painter: LayerPainter; screen: Screen },
     s: Settlement,
     k: number,
-    { w, h, time }: { w: number; h: number; time: number }
+    { w, h, time }: { w: number; h: number; time: number },
+    withTopAlpha: boolean
 ): TopAlpha | null {
     const base = createCanvas(w, h);
 
@@ -23,7 +24,7 @@ export function drawFullPicture(
 
     uploadImage(gl, texture, top, { premultiply: true });
 
-    const topAlpha = captureTopAlpha(top, createCanvas);
+    const topAlpha = withTopAlpha ? captureTopAlpha(top, createCanvas) : null;
 
     base.width = 0;
     top.width = 0;

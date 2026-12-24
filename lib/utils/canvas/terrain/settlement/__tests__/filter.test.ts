@@ -39,12 +39,14 @@ describe('blurInto', () => {
             width: 8,
             height: 8,
             getContext: () => mockCtx(8, 8).ctx,
-            ownerDocument: { createElement: () => ({ width: 0, height: 0, getContext: () => mockCtx(8, 8).ctx }) },
         } as unknown as HTMLCanvasElement;
+
+        vi.stubGlobal('OffscreenCanvas', class { getContext = () => mockCtx(8, 8).ctx; });
 
         expect(canvasFilterSupported(dst.ctx)).toBe(false);
         blurInto(dst.ctx, src, 3, 0.5);
         expect(spy).toHaveBeenCalled();
         spy.mockRestore();
+        vi.unstubAllGlobals();
     });
 });

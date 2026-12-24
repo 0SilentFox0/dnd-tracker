@@ -7,6 +7,7 @@ vi.mock('@/lib/utils/canvas/map-art/bake', () => ({
 }));
 
 import { bakeTerrainImage, TerrainBakeTooLarge } from '../bake';
+import { encodeOffPage } from '../bake-map';
 
 import { MAX_WORLD_MAP_BYTES } from '@/lib/constants/world';
 import { encodeOpaqueImage } from '@/lib/utils/canvas/encode-opaque';
@@ -36,7 +37,7 @@ const setup = () => {
         }),
     };
 
-    const bake = () => bakeTerrainImage({ renderer: renderer as never, scene, masks: createMaskSet(8, 8, 3), steps });
+    const bake = () => bakeTerrainImage({ renderer: renderer as never, scene, masks: createMaskSet(8, 8, 3), steps, encode: encodeOffPage });
 
     return { renderer, frames, bake };
 };

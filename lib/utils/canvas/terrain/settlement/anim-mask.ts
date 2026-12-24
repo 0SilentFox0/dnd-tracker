@@ -1,6 +1,6 @@
 import { SETTLEMENT_ANIM_FORMAT, settlementLongCode } from '@/lib/constants/terrain/settlement';
 import { ANIM_MASK_MAX_PX } from '@/lib/constants/terrain/world-channels';
-import { hasWater, waterField } from '@/lib/utils/canvas/terrain/settlement/water-tex';
+import type { WaterField } from '@/lib/utils/canvas/terrain/settlement/water-tex';
 import { clamp } from '@/lib/utils/common/clamp';
 import { pip, rectCorners } from '@/lib/utils/terrain/settlement/geometry';
 import type { Pt, Settlement, TerrainStyle } from '@/types/terrain';
@@ -21,12 +21,8 @@ function footprints(s: Settlement): Pt[][] {
     return out;
 }
 
-/** R = water (calm-water mask) minus bridge, dock, boat footprints and anything the top layer paints over it (`top` alpha); G/B = river flow; A = format. Null without water. */
-export function settlementAnimMaskPixels(s: Settlement, style: TerrainStyle, extra?: { mask: Uint8Array; w: number; h: number } | null, top?: { w: number; h: number; data: Uint8Array } | null): { w: number; h: number; rgba: Uint8ClampedArray } | null {
-    if (!hasWater(s) && !extra) return null;
-
-    const field = waterField(s, extra ?? undefined);
-
+/** R = water (calm-water mask) minus bridge, dock, boat footprints and anything the top layer paints over it (`top` alpha); G/B = river flow; A = format. Null without water (`field`). */
+export function settlementAnimMaskPixels(s: Settlement, style: TerrainStyle, field: WaterField | null, top?: { w: number; h: number; data: Uint8Array } | null): { w: number; h: number; rgba: Uint8ClampedArray } | null {
     if (!field) return null;
 
     const k = Math.min(1, ANIM_MASK_MAX_PX / Math.max(field.w, field.h));

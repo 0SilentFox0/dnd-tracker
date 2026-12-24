@@ -52,7 +52,7 @@ describe('renderTerrainPreview', () => {
         const fallback = vi.fn();
 
         expect(await renderTerrainPreview(scene, masks, fallback)).toBe(image);
-        expect(renderer.readPixels).toHaveBeenCalledWith(64, 48);
+        expect(renderer.readPixels).toHaveBeenCalledWith(64, 48, { topAlpha: false });
         expect(renderer.uploadMasks).toHaveBeenCalledWith(masks);
         expect(renderer.settleAsync.mock.invocationCallOrder[0]).toBeLessThan(
             renderer.readPixels.mock.invocationCallOrder[0]

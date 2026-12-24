@@ -34,7 +34,7 @@ const record = {
     sceneVersion: 3,
 } as unknown as TerrainArtRecord;
 
-const renderer = { settlementTopAlpha: () => null } as unknown as TerrainRenderer;
+const renderer = { settlementBake: () => ({ topAlpha: null, water: null }) } as unknown as TerrainRenderer;
 
 const masks = createMaskSet(2, 2, 1);
 
@@ -110,7 +110,7 @@ describe('useTerrainBake', () => {
 
         await act(async () => expect(await result.current.retry(renderer)).toBe(true));
 
-        expect(bakeTerrainImage).toHaveBeenCalledWith({ renderer, scene: record.scene, masks });
+        expect(bakeTerrainImage).toHaveBeenCalledWith({ renderer, scene: record.scene, masks, encode: expect.any(Function) });
         expect(result.current.phase).toBe('idle');
     });
 
