@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { type CSSProperties, useCallback, useMemo, useState } from 'react';
 
 import { StageSheet } from '../stage/StageSheet';
 import { MapHitFloat } from '../tokens/MapHitFloat';
@@ -8,6 +8,7 @@ import {
     MIN_LINE_BOX_PX,
     tokenBoxPx,
     tokenPortraitPx,
+    tokenRim,
 } from '../tokens/token-box';
 import type { PlacedToken } from '../tokens/useMapStageTokens';
 import { useMapZoom } from './map-zoom-context';
@@ -39,6 +40,12 @@ interface Props {
     state: MapTokensLayerState;
     handlers: MapTokensLayerHandlers;
 }
+
+const sheetStyle = (zoom: number, painting: boolean) =>
+    ({
+        '--token-rim': tokenRim(zoom),
+        ...(painting && { opacity: 0.35 }),
+    }) as CSSProperties;
 
 export function MapTokensLayer({
     placed,
@@ -95,7 +102,7 @@ export function MapTokensLayer({
         <div
             data-map-tokens
             className={cn(rotated && '*:-rotate-90')}
-            style={painting ? { opacity: 0.35 } : undefined}
+            style={sheetStyle(zoom, painting)}
         >
             {placed.map(({ p, placement }, index) => (
                 <MapToken

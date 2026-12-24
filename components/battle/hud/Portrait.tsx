@@ -33,6 +33,9 @@ export function Portrait({
 
     const ring = side === ParticipantSide.ALLY ? 'var(--ally)' : 'var(--enemy)';
 
+    // `--token-rim`: the map widens the rings when it is zoomed out
+    const rim = (px: number) => `0 0 0 calc(${px}px * var(--token-rim, 1))`;
+
     return (
         <span
             data-fx-participant={fx ? participant.basicInfo.id : undefined}
@@ -46,12 +49,12 @@ export function Portrait({
                 width: size,
                 height: size,
                 boxShadow: current
-                    ? `0 0 0 2px var(--bone), 0 0 0 4px ${ring}`
+                    ? `${rim(2)} var(--bone), ${rim(4)} ${ring}`
                     : marks?.me
                       ? `0 0 0 2px ${ring}, 0 0 0 3px #000, 0 0 0 5px var(--hud-accent)`
                       : marks?.extra
                         ? `0 0 0 2px var(--hud-accent), 0 0 0 3px #000`
-                        : `0 0 0 2px ${ring}, 0 0 0 3px #000`,
+                        : `${rim(2)} ${ring}, ${rim(3)} #000`,
             }}
         >
             {camera ? (

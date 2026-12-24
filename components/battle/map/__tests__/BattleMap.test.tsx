@@ -200,6 +200,33 @@ describe('BattleMap', () => {
             expect(container.querySelector('[data-map-hud="p1"] [data-map-hud-strip]')).not.toBeNull();
         });
 
+        it.each([
+            [60, 40],
+            [100, 100],
+        ])('%ix%i seen whole: the side and the turn still show on a token', (cols, rows) => {
+            avail = { width: 1200, height: 800 };
+
+            const { container } = render(
+                <BattleMap
+                    map={{ ...square, cols, rows }}
+                    participants={[at('p1', 5, 5), at('p2', 9, 9)]}
+                    view={{ currentId: 'p1', selectedId: 'p2', camera: { follow: false, selfId: null, isDM: true } }}
+                />
+            );
+
+            const tokens = container.querySelector('[data-map-tokens]') as HTMLElement;
+
+            expect(scaleOf(tokens)).toBeLessThan(0.75);
+
+            const rim = Number(tokens.style.getPropertyValue('--token-rim')) * scaleOf(tokens);
+
+            const portrait = container.querySelector('[data-fx-participant="p2"][data-fx-anchor="map"] .bg-hud-raised') as HTMLElement;
+
+            expect(portrait.style.boxShadow).toContain('calc(2px * var(--token-rim, 1))');
+            expect(2 * rim).toBeGreaterThanOrEqual(1.5);
+            expect(2 * rim).toBeLessThan(2.5);
+        });
+
         it('keeps the lines of the grid at their own width', async () => {
             const { container } = await open();
 

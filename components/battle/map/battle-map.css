@@ -305,11 +305,11 @@
 
 .map-token-active {
   position: absolute;
-  inset: -6px;
+  inset: calc(-6px * var(--token-rim, 1));
   border-radius: 9999px;
   pointer-events: none;
   z-index: 1;
-  border: 4px solid var(--hud-accent, #f2c14e);
+  border: calc(4px * var(--token-rim, 1)) solid var(--hud-accent, #f2c14e);
   box-shadow: 0 0 0 1.5px #000, 0 0 10px 3px var(--hud-accent, #f2c14e);
   animation: map-token-active 1.4s ease-in-out infinite;
 }
