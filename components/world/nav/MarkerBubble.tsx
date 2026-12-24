@@ -142,9 +142,8 @@ function MarkerBubbleCompact({
                 ({ key, Icon: ActionIcon, label, tour, onClick }) => (
                     <HudIconButton
                         key={key}
-                        size="sm"
+                        size="md"
                         tone="muted"
-                        className="size-9"
                         data-tour={tour}
                         aria-label={label}
                         title={label}
@@ -155,9 +154,8 @@ function MarkerBubbleCompact({
                 )
             )}
             <HudIconButton
-                size="sm"
+                size="md"
                 tone="muted"
-                className="size-9"
                 aria-label={t('close')}
                 title={t('close')}
                 onClick={actions.onClose}

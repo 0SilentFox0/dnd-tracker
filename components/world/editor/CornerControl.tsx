@@ -16,7 +16,8 @@ const SIDES = {
     },
     right: {
         position:
-            'top-2 right-[calc(var(--world-location-w,0px)+0.5rem)] items-start lg:max-w-[calc(100%-var(--world-location-w,0px)-1rem)]',
+            // beside a docked location page both strips do not fit in one row
+            'top-2 lg:max-[104rem]:top-[calc(0.5rem+min(3.25rem,var(--world-location-w,0px)))] right-[calc(var(--world-location-w,0px)+0.5rem)] items-start lg:max-w-[calc(100%-var(--world-location-w,0px)-1rem)]',
         Collapse: ChevronRight,
         enter: 'slide-in-from-right-2',
     },

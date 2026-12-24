@@ -30,6 +30,8 @@ export function EditorViewport({
 }) {
     const t = useTranslations('world');
 
+    const tc = useTranslations('common.actions');
+
     const { editor, isDesktop } = page;
 
     const { eyes, drawing, mode, snap } = editor.tools;
@@ -90,18 +92,16 @@ export function EditorViewport({
             {drawing.tool === 'zone' && drawing.draft.length > 0 ? (
                 <div className="absolute bottom-3 left-1/2 z-30 flex -translate-x-1/2 gap-2">
                     <Button
-                        size="sm"
                         disabled={drawing.draft.length < 3}
                         onClick={drawing.finish}
                     >
                         {t('toolbar.done')}
                     </Button>
                     <Button
-                        size="sm"
                         variant="outline"
                         onClick={drawing.cancel}
                     >
-                        {t('toolbar.cancel')}
+                        {tc('cancel')}
                     </Button>
                 </div>
             ) : null}

@@ -17,7 +17,37 @@ import { cn } from '@/lib/utils';
 import type { WorldMarker } from '@/types/world';
 
 const BANNER_ACTION =
-    'min-h-9 rounded-lg border border-hud-rule bg-hud-panel px-3 py-1 text-base';
+    'min-h-10 rounded-lg border border-hud-rule bg-hud-panel px-3 py-1 text-base';
+
+function BannerActions({
+    replacing,
+    onReplacing,
+    onRemove,
+}: {
+    replacing: boolean;
+    onReplacing(on: boolean): void;
+    onRemove(): void;
+}) {
+    const t = useTranslations('world.location.banner');
+
+    const tc = useTranslations('common.actions');
+
+    return (
+        <div className="flex justify-center gap-2">
+            <HudButton
+                className={BANNER_ACTION}
+                onClick={() => onReplacing(!replacing)}
+            >
+                {replacing ? tc('cancel') : t('replace')}
+            </HudButton>
+            {replacing ? null : (
+                <HudButton className={BANNER_ACTION} onClick={onRemove}>
+                    {t('remove')}
+                </HudButton>
+            )}
+        </div>
+    );
+}
 
 export function LocationBanner({
     campaignId,
@@ -105,29 +135,12 @@ export function LocationBanner({
                     <span className="size-1.5 rotate-45 bg-hud-faint-deco" />
                     <span className="h-px flex-1 bg-hud-line" />
                 </div>
-                {onBanner && bannerUrl && !showDropzone ? (
-                    <div className="flex justify-center gap-2">
-                        <HudButton
-                            className={BANNER_ACTION}
-                            onClick={() => setReplacing(true)}
-                        >
-                            {t('replace')}
-                        </HudButton>
-                        <HudButton
-                            className={BANNER_ACTION}
-                            onClick={() => onBanner(null)}
-                        >
-                            {t('remove')}
-                        </HudButton>
-                    </div>
-                ) : null}
-                {showDropzone && bannerUrl ? (
-                    <HudButton
-                        className={BANNER_ACTION}
-                        onClick={() => setReplacing(false)}
-                    >
-                        {t('cancel')}
-                    </HudButton>
+                {onBanner && bannerUrl ? (
+                    <BannerActions
+                        replacing={replacing}
+                        onReplacing={setReplacing}
+                        onRemove={() => onBanner(null)}
+                    />
                 ) : null}
                 {onBanner && shownInJourney ? (
                     <p className="text-sm text-hud-muted">

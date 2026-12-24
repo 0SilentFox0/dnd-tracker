@@ -22,7 +22,7 @@ export function WorldPanelHeader({
             </span>
             <div className="min-w-0">
                 {hideTitle ? null : (
-                    <h2 className="line-clamp-2 break-words text-hud-ink">
+                    <h2 className="line-clamp-3 break-words text-hud-ink">
                         {title}
                     </h2>
                 )}
@@ -46,7 +46,7 @@ export function QuietDeleteButton({
             <HudButton
                 type="button"
                 onClick={onClick}
-                className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-hud-crimson-fg bg-[linear-gradient(180deg,var(--color-hud-crimson),var(--color-hud-crimson-2))] px-3 text-base font-medium text-hud-crimson-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.18)] transition-colors hover:brightness-110"
+                className="flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border border-hud-crimson-fg bg-[linear-gradient(180deg,var(--color-hud-crimson),var(--color-hud-crimson-2))] px-3 text-base font-medium text-hud-crimson-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.18)] transition-colors hover:brightness-110"
             >
                 <Trash2 aria-hidden className="size-5 shrink-0" />
                 {label}

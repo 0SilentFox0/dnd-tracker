@@ -96,17 +96,10 @@ export function WorldJourneyHud({
         (marker) => !places.hidden.has(marker.layerId ?? NO_LAYER_KEY)
     );
 
-    const pickMarker = (id: string) => {
+    const leaving = (act: (id: string) => void) => (id: string) => {
         setPlacesOpen(false);
-        actions.pickMarker(id);
+        act(id);
     };
-
-    const openMap = (id: string) => {
-        setPlacesOpen(false);
-        actions.openMap(id);
-    };
-
-    const { addPicture } = actions;
 
     const rows = (
         <JourneyPlaces
@@ -115,14 +108,9 @@ export function WorldJourneyHud({
             parent={places.parent}
             selectedId={places.selectedId}
             actions={{
-                pickMarker,
-                openMap,
-                addPicture:
-                    addPicture &&
-                    ((id) => {
-                        setPlacesOpen(false);
-                        addPicture(id);
-                    }),
+                pickMarker: leaving(actions.pickMarker),
+                openMap: leaving(actions.openMap),
+                addPicture: actions.addPicture && leaving(actions.addPicture),
             }}
         />
     );

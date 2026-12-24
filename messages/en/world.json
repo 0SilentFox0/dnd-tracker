@@ -101,7 +101,6 @@
     "snap": "Snapping",
     "snapHint": "Vertices snap to neighbouring zones (Alt disables)",
     "done": "Done",
-    "cancel": "Cancel",
     "enemy": "Enemy"
   },
   "hint": {
@@ -333,9 +332,7 @@
     "new": "New session",
     "empty": "No sessions yet",
     "active": "Active",
-    "edit": "Edit",
     "end": "End",
-    "delete": "Delete",
     "formNewTitle": "New session",
     "formEditTitle": "Edit session",
     "formDescription": "Hero journeys will be recorded into the active session",
@@ -440,12 +437,11 @@
     "banner": {
       "add": "Add banner",
       "replace": "Replace banner",
-      "shownInJourney": "The banner is also the picture in “Where next”",
+      "shownInJourney": "Also shown in “Where next”",
       "remove": "Remove banner",
       "uploading": "Uploading",
       "uploadFailed": "Could not upload the banner",
-      "alt": "Banner of {name}",
-      "cancel": "Cancel"
+      "alt": "Banner of {name}"
     },
     "tabs": {
       "label": "Page sections",

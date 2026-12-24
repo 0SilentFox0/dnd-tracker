@@ -106,7 +106,7 @@ export function PlaceSearchBar({ markers, onPick }: PlaceSearchBarProps) {
                             </li>
                         ))
                     ) : (
-                        <li className="px-2 py-1 text-xs text-hud-muted">
+                        <li className="px-2 py-1 text-sm text-hud-muted">
                             {t('search.empty')}
                         </li>
                     )}

@@ -64,7 +64,10 @@ function SessionFormDialogBody({
                 hint: tf('nameRequired'),
             }}
             cancel={{ label: tc('cancel') }}
-            form={{ id: 'world-session-form' }}
+            form={{
+                id: 'world-session-form',
+                className: 'world-fields space-y-3',
+            }}
             onSubmit={submit}
         >
             <LabeledInput
@@ -97,7 +100,7 @@ function SessionFormDialogBody({
                             aria-checked={fields.color === c}
                             aria-label={t('colorOption', { color: c })}
                             className={cn(
-                                'size-7 rounded-full border-2 border-transparent',
+                                'size-9 rounded-full border-2 border-transparent pointer-coarse:size-11',
                                 fields.color === c &&
                                     'ring-2 ring-offset-2 ring-offset-black'
                             )}

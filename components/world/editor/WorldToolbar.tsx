@@ -142,7 +142,7 @@ export function WorldToolbar({
                             onClick={() => openMap(parent.id)}
                             className={cn(
                                 TOOL_BUTTON,
-                                'world-tool-wide gap-1 px-2 text-xs'
+                                'world-tool-wide gap-1 px-2 text-sm'
                             )}
                         >
                             <CornerLeftUp aria-hidden />
@@ -202,7 +202,7 @@ export function WorldToolHint({
     return (
         <p
             role="status"
-            className="pointer-events-none w-max max-w-[min(22rem,calc(100vw-2rem))] rounded-lg border border-hud-line bg-black/80 px-3 py-1.5 text-center text-xs text-hud-ink"
+            className="pointer-events-none w-max max-w-[min(22rem,calc(100vw-2rem))] rounded-lg border border-hud-line bg-hud-panel px-3 py-1.5 text-center text-sm text-hud-ink"
         >
             {t.rich(tool, { key, vertices })}
         </p>

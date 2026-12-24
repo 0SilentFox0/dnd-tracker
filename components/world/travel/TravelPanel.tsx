@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { Crosshair, DoorOpen, LogIn, Moon, Route } from 'lucide-react';
 
@@ -26,6 +27,21 @@ export interface TravelPanelProps {
     target: { point: MapPoint | null; marker: WorldMarker | null };
     session?: { hasActive?: boolean; selection?: HeroSelection };
     actions: { onPickTarget(): void; onMoved?(e: TravelMoved): void };
+}
+
+function PanelSection({
+    title,
+    children,
+}: {
+    title: string;
+    children: ReactNode;
+}) {
+    return (
+        <div>
+            <h2 className="mb-2 text-base font-medium text-hud-ink">{title}</h2>
+            {children}
+        </div>
+    );
 }
 
 export function TravelPanel({
@@ -59,11 +75,8 @@ export function TravelPanel({
     });
 
     return (
-        <HudPanel as="div" className="flex flex-col gap-4">
-            <div>
-                <h2 className="mb-2 text-base font-medium text-hud-ink">
-                    {t('heroes')}
-                </h2>
+        <HudPanel as="div" className="world-fields flex flex-col gap-4">
+            <PanelSection title={t('heroes')}>
                 <HudChipTabs
                     wrap
                     size="lg"
@@ -83,12 +96,9 @@ export function TravelPanel({
                         })),
                     ]}
                 />
-            </div>
+            </PanelSection>
 
-            <div>
-                <h2 className="mb-2 text-base font-medium text-hud-ink">
-                    {t('restTitle')}
-                </h2>
+            <PanelSection title={t('restTitle')}>
                 <HudChipTabs
                     wrap
                     size="lg"
@@ -100,7 +110,7 @@ export function TravelPanel({
                         onSelect: () => panel.setRest(r),
                     }))}
                 />
-            </div>
+            </PanelSection>
 
             <LabeledInput
                 label={t('hours')}
@@ -176,12 +186,9 @@ export function TravelPanel({
                 <p className="text-sm text-hud-muted">{t('restOff')}</p>
             ) : null}
 
-            <div>
-                <h2 className="mb-2 text-base font-medium text-hud-ink">
-                    {t('log')}
-                </h2>
+            <PanelSection title={t('log')}>
                 <TravelLog campaignId={campaignId} />
-            </div>
+            </PanelSection>
         </HudPanel>
     );
 }

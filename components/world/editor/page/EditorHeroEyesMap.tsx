@@ -67,7 +67,7 @@ export function EditorHeroEyesMap({ page }: { page: EditorPage }) {
                                 hint: (
                                     <p
                                         role="status"
-                                        className="pointer-events-none rounded-lg border border-hud-line bg-black/80 px-3 py-1.5 text-xs text-hud-ink"
+                                        className="pointer-events-none rounded-lg border border-hud-line bg-hud-panel px-3 py-1.5 text-sm text-hud-ink"
                                     >
                                         {t('eyes.player')}
                                     </p>

@@ -27,7 +27,7 @@ function SheetHeader({
     return (
         <div className="flex shrink-0 items-center border-b border-hud-line">
             <DialogPrimitive.Title className="hud-sc min-h-12 min-w-0 flex-1 px-4 py-2.5 text-xl leading-7 font-normal text-hud-ink">
-                <span className="line-clamp-2 break-words">{title}</span>
+                <span className="line-clamp-3 break-words">{title}</span>
             </DialogPrimitive.Title>
             {closeLabel ? (
                 <DialogPrimitive.Close

@@ -4,10 +4,10 @@ import { useTranslations } from 'next-intl';
 
 import { FieldRow } from './FieldRow';
 import { MarkerColorField } from './MarkerColorField';
+import { OpacityRange } from './OpacityRange';
 
 import { Button } from '@/components/ui/button';
 import { SelectField } from '@/components/ui/select-field';
-import { Slider } from '@/components/ui/slider';
 import {
     WORLD_ZONE_OPACITY_MIN,
     ZONE_FILL_DEFAULT,
@@ -15,8 +15,6 @@ import {
 } from '@/lib/constants/world';
 import type { useMarkerFields } from '@/lib/hooks/world';
 import type { WorldMarker, WorldViewLayer, ZoneLabelMode } from '@/types/world';
-
-const OPACITY_STEP = 0.05;
 
 interface MarkerStyleFieldsProps {
     marker: WorldMarker;
@@ -86,7 +84,7 @@ export function MarkerStyleFields({
                     <FieldRow label={ts('labelMode.label')}>
                         <SelectField
                             aria-label={ts('labelMode.label')}
-                            value={form.labelMode ?? ''}
+                            value={form.labelMode ?? (layer ? '' : 'auto')}
                             onValueChange={(v) =>
                                 void form.setLabelMode(
                                     (v || null) as ZoneLabelMode | null
@@ -101,14 +99,11 @@ export function MarkerStyleFields({
                         />
                     </FieldRow>
                     <FieldRow label={ts('opacity')}>
-                        <Slider
-                            aria-label={ts('opacity')}
-                            className="min-w-0 flex-1"
+                        <OpacityRange
+                            label={ts('opacity')}
                             value={opacity}
                             min={WORLD_ZONE_OPACITY_MIN}
-                            max={1}
-                            step={OPACITY_STEP}
-                            onValueChange={form.changeFillOpacity}
+                            onChange={form.changeFillOpacity}
                         />
                         {form.fillOpacity !== null ? (
                             <Button

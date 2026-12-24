@@ -12,6 +12,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { LocationPagePanel } from '../LocationPagePanel';
 
+import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { PlayerMarkerBubble } from '@/components/world/play/PlayerMarkerBubble';
 import { getLocationPage } from '@/lib/api/world';
 import { ConfirmContext } from '@/lib/hooks/common/confirm-context';
@@ -282,6 +283,35 @@ describe('LocationPagePanel non-modal behaviour', () => {
         await screen.findByText('Founded by dwarves');
 
         expect(screen.getByRole('dialog', { name: 'Town' })).toBeTruthy();
+    });
+
+    it('below the desktop width lies over the sheet of the marker it was opened from', async () => {
+        render(
+            wrap(
+                <ResponsiveDialog open onOpenChange={vi.fn()} title="Sheet">
+                    <LocationPagePanel
+                        campaignId="c1"
+                        marker={marker}
+                        open
+                        onOpenChange={vi.fn()}
+                    />
+                </ResponsiveDialog>
+            )
+        );
+        await screen.findByText('Founded by dwarves');
+
+        const sheet = screen.getByRole('dialog', { name: 'Sheet', hidden: true });
+
+        const panel = screen.getByRole('dialog', { name: 'Town' });
+
+        const layer = (el: Element, at = '') =>
+            Number(el.className.match(`(?:^|\\s)${at}z-(\\d+)`)?.[1]);
+
+        expect(layer(panel, 'max-lg:')).toBeGreaterThanOrEqual(layer(sheet));
+        expect(
+            sheet.compareDocumentPosition(panel) &
+                Node.DOCUMENT_POSITION_FOLLOWING
+        ).toBeTruthy();
     });
 
     it('docks flush below the real header bottom and cleans up', async () => {

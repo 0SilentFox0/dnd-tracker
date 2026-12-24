@@ -200,7 +200,7 @@ function NewWorldMapDialogForm({
                     pending: busy,
                 }}
                 cancel={{ label: tc('cancel') }}
-                form={{ id: 'new-world-map-form' }}
+                form={{ id: 'new-world-map-form', className: 'world-fields space-y-3' }}
                 onSubmit={submit}
             >
                 <LabeledInput

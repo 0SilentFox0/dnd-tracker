@@ -418,12 +418,39 @@
   position: absolute;
   z-index: 11;
   top: .65rem;
-  left: 50%;
-  max-width: calc(100% - 1.25rem);
-  transform: translateX(-50%);
+  inset-inline: .625rem calc(var(--world-location-w, 0px) + .625rem);
+  width: fit-content;
+  margin-inline: auto;
   border-radius: 10px;
   padding: .38rem .7rem;
   color: var(--color-hud-ink);
+}
+
+.world-scene-heading nav {
+  flex-wrap: wrap;
+  justify-content: center;
+  overflow: visible;
+  text-align: center;
+  white-space: normal;
+}
+
+/* The strips of tools take 29rem and 19rem of the first row, 10rem more with the button of the parent map */
+.world-game-editor-body .world-scene-heading { max-width: calc(100% - 58rem); }
+
+.world-game-editor-body .world-scene-heading:has(nav button) { max-width: calc(100% - 78rem); }
+
+@media (width < 80rem) {
+  .world-game-editor-body .world-scene-heading { top: 3.75rem; max-width: none; }
+}
+
+@media (width < 104rem) {
+  .world-game-editor-body .world-scene-heading:has(nav button) { top: 3.75rem; max-width: none; }
+
+  :root[style*="--world-location-w"] .world-game-editor-body .world-scene-heading { display: none; }
+}
+
+@media (width < 64rem) {
+  .world-game-editor-body:has(.world-game-travel:not([hidden])) .world-scene-heading { display: none; }
 }
 
 .world-scene-heading [aria-current="page"] {
@@ -1084,6 +1111,7 @@ body:has([data-shell-fit]) {
 
 @media (pointer: coarse) {
   .world-journey-add { min-height: 44px; }
+  :is(.world-settings, .world-layer-manager, .world-fields) :is([data-slot="input"]:not([type="color"]), [role="combobox"]) { min-height: 2.75rem; }
 }
 
 .world-journey-add:hover { background: color-mix(in srgb, var(--color-hud-accent) 12%, var(--color-hud-panel)); }

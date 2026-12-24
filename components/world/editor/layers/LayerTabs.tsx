@@ -6,12 +6,12 @@ import { ImagePlus, Move } from 'lucide-react';
 import { FieldRow } from '../FieldRow';
 import { ICON_OPTIONS } from '../marker-icon-options';
 import { MarkerColorField } from '../MarkerColorField';
+import { OpacityRange } from '../OpacityRange';
 import { LayerHeroPicker } from './LayerHeroPicker';
 
 import { Button } from '@/components/ui/button';
 import { FileButton } from '@/components/ui/file-button';
 import { SelectField } from '@/components/ui/select-field';
-import { Slider } from '@/components/ui/slider';
 import { LAYER_ZONE_LABELS } from '@/lib/constants/world';
 import type { useLayerForm } from '@/lib/hooks/world';
 import type { RosterHero } from '@/types/character-roster';
@@ -22,8 +22,6 @@ import type {
 } from '@/types/world';
 
 const VISIBILITIES: LayerVisibility[] = ['dm', 'all', 'heroes'];
-
-const OPACITY_STEP = 0.05;
 
 interface LayerTabProps {
     layer: WorldLayer;
@@ -60,14 +58,11 @@ export function LayerAppearanceTab({ layer, form }: LayerTabProps) {
                 />
             </FieldRow>
             <FieldRow label={t('zoneOpacity')}>
-                <Slider
-                    aria-label={t('zoneOpacity')}
-                    className="min-w-0 flex-1"
+                <OpacityRange
+                    label={t('zoneOpacity')}
                     value={form.zoneOpacity.value}
                     min={form.zoneOpacity.min}
-                    max={1}
-                    step={OPACITY_STEP}
-                    onValueChange={form.zoneOpacity.change}
+                    onChange={form.zoneOpacity.change}
                 />
                 {form.zoneOpacity.isCustom ? (
                     <Button
@@ -177,14 +172,12 @@ export function LayerImageTab({
             </div>
             {layer.imageUrl ? (
                 <FieldRow label={t('opacity')}>
-                    <Slider
-                        aria-label={t('opacity')}
-                        className="min-w-0 flex-1"
+                    <OpacityRange
+                        label={t('opacity')}
                         value={form.opacity}
                         min={form.opacityRange.min}
                         max={form.opacityRange.max}
-                        step={OPACITY_STEP}
-                        onValueChange={form.changeOpacity}
+                        onChange={form.changeOpacity}
                     />
                 </FieldRow>
             ) : null}

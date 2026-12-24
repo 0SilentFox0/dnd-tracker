@@ -74,7 +74,7 @@ function DialogContent({
                 {showCloseButton && (
                     <DialogPrimitive.Close
                         data-slot="dialog-close"
-                        className="ds-interactive absolute top-2 right-2 inline-flex size-10 items-center justify-center rounded-lg text-hud-muted hover:bg-hud-panel-2 hover:text-hud-ink disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
+                        className="ds-interactive absolute top-2 right-2 inline-flex size-10 pointer-coarse:size-11 items-center justify-center rounded-lg text-hud-muted hover:bg-hud-panel-2 hover:text-hud-ink disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
                     >
                         <XIcon />
                         <span className="sr-only">{t('ui.close')}</span>

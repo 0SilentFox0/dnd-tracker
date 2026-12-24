@@ -70,7 +70,7 @@ export function ChildMapList({
                     <HudButton
                         type="button"
                         onClick={() => onOpen(m.id)}
-                        className="flex min-h-11 w-full items-center justify-between gap-2.5 rounded-lg border border-hud-rule bg-hud-field px-3 py-1.5 text-left text-base leading-5 hover:border-hud-muted"
+                        className="flex min-h-12 w-full items-center justify-between gap-2.5 rounded-lg border border-hud-rule bg-hud-field px-3 py-1.5 text-left text-base leading-5 hover:border-hud-muted"
                     >
                         <Layers
                             className="size-5 shrink-0 text-hud-accent-fg"
@@ -88,7 +88,7 @@ export function ChildMapList({
                 <li>
                     <HudButton
                         type="button"
-                        className="min-h-9 text-sm text-hud-accent-fg hover:underline"
+                        className="min-h-10 text-sm text-hud-accent-fg hover:underline"
                         onClick={() => setExpanded(!expanded)}
                     >
                         {expanded

@@ -32,6 +32,9 @@ interface Props {
 
 const markerFields = (m: WorldMarker) => [m.name];
 
+const ROW_CLASS =
+    'h-auto min-h-10 justify-start py-1.5 text-left leading-5 whitespace-normal';
+
 function MarkerList({
     campaignId,
     mapId,
@@ -86,7 +89,7 @@ function MarkerList({
                         key={m.id}
                         type="button"
                         variant="outline"
-                        className="justify-start"
+                        className={ROW_CLASS}
                         onClick={() => onPick(m.id)}
                     >
                         <MapPin className="size-4" aria-hidden /> {m.name}
@@ -139,7 +142,7 @@ export function MarkerPickerDialog({
                     key={m.id}
                     type="button"
                     variant={m.id === mapId ? 'outline' : 'ghost'}
-                    className="justify-start"
+                    className={ROW_CLASS}
                     style={{ paddingLeft: 12 + treeDepth(maps, m.id) * 14 }}
                     onClick={() => setMapId(m.id)}
                 >

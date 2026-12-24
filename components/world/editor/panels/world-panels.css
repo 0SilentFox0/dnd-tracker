@@ -26,8 +26,8 @@
   font-weight: 600;
 }
 
-[data-slot="sheet"] .world-panel-header {
-  position: static;
+:is([data-slot="sheet"], [data-slot="dialog-content"]) .world-panel-header {
+  position: relative;
   padding-top: 0;
   background: none;
 }
@@ -75,16 +75,16 @@
   pointer-events: none;
 }
 
-:is(.world-settings, .world-layer-manager) .hud-range { --m2: var(--color-hud-accent-fg); height: 2.25rem; }
+:is(.world-settings, .world-layer-manager, .world-fields) .hud-range { --m2: var(--color-hud-accent-fg); height: 2.25rem; }
 
-:is(.world-settings, .world-layer-manager) .hud-range::-webkit-slider-runnable-track { height: 8px; }
+:is(.world-settings, .world-layer-manager, .world-fields) .hud-range::-webkit-slider-runnable-track { height: 8px; }
 
-:is(.world-settings, .world-layer-manager) .hud-range::-moz-range-track,
-:is(.world-settings, .world-layer-manager) .hud-range::-moz-range-progress { height: 8px; }
+:is(.world-settings, .world-layer-manager, .world-fields) .hud-range::-moz-range-track,
+:is(.world-settings, .world-layer-manager, .world-fields) .hud-range::-moz-range-progress { height: 8px; }
 
-:is(.world-settings, .world-layer-manager) .hud-range::-webkit-slider-thumb { width: 24px; height: 24px; margin-top: -9px; border: 2px solid var(--color-hud-accent-fg); }
+:is(.world-settings, .world-layer-manager, .world-fields) .hud-range::-webkit-slider-thumb { width: 24px; height: 24px; margin-top: -9px; border: 2px solid var(--color-hud-accent-fg); }
 
-:is(.world-settings, .world-layer-manager) .hud-range::-moz-range-thumb { width: 22px; height: 22px; border: 2px solid var(--color-hud-accent-fg); }
+:is(.world-settings, .world-layer-manager, .world-fields) .hud-range::-moz-range-thumb { width: 22px; height: 22px; border: 2px solid var(--color-hud-accent-fg); }
 
 .world-settings [data-slot="button"][data-variant="outline"],
 .world-settings button[class*="border-hud-rule"] {
@@ -183,8 +183,7 @@
 }
 
 @media (pointer: coarse) {
-  :is(.world-settings, .world-layer-manager) .hud-range { height: 2.75rem; }
-  :is(.world-settings, .world-layer-manager, .world-fields) :is([data-slot="input"]:not([type="color"]), [role="combobox"]) { min-height: 2.75rem; }
+  :is(.world-settings, .world-layer-manager, .world-fields) .hud-range { height: 2.75rem; }
 }
 
 @media (height < 46rem) and (width >= 64rem) {

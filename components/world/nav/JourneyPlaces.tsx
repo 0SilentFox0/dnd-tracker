@@ -38,7 +38,7 @@ function ParentRow({
                     <span className="world-journey-parent-badge">
                         {t('parentMap')}
                     </span>
-                    <span className="line-clamp-2 font-semibold break-words">
+                    <span className="block font-semibold break-words">
                         {parent.name}
                     </span>
                 </span>
@@ -91,11 +91,11 @@ function PlaceRow({
                     )}
                 </span>
                 <span className="min-w-0">
-                    <span className="line-clamp-2 font-semibold break-words">
+                    <span className="block font-semibold break-words">
                         {marker.name}
                     </span>
                     {child && (
-                        <span className="line-clamp-2 text-sm break-words text-hud-muted">
+                        <span className="block text-sm break-words text-hud-muted">
                             {child.name}
                         </span>
                     )}
