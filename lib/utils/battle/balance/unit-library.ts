@@ -1,4 +1,5 @@
-import { getUnitStats, type UnitSpellInput, type UnitStats } from './stats';
+import type { UnitStats } from './stats';
+import { getUnitStats, type UnitSpellInput } from './unit-stats';
 
 type UnitAttacks = Array<{
     damageDice?: string;

@@ -6,7 +6,8 @@ import {
     resolved,
     seq,
 } from '@/lib/utils/abilities/__tests__/fixtures';
-import { type AttackPhaseInput, runAttackPhase } from '@/lib/utils/battle/attack-phase/run-attack-phase';
+import type { AttackPhaseInput } from '@/lib/utils/battle/attack-phase/phase-types';
+import { runAttackPhase } from '@/lib/utils/battle/attack-phase/run-attack-phase';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { RulesetSchema } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';

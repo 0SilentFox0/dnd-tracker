@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { type AttackPhaseInput, runAttackPhase } from '../run-attack-phase';
+import type { AttackPhaseInput } from '../phase-types';
+import { runAttackPhase } from '../run-attack-phase';
 
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
 import {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { getUnitStats } from '@/lib/utils/battle/balance';
-import type { UnitStatsInput } from '@/lib/utils/battle/balance/stats';
+import type { UnitStatsInput } from '@/lib/utils/battle/balance/unit-stats';
 
 const fire = {
     kind: 'dealDamage',

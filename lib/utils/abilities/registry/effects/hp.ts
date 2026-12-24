@@ -32,10 +32,8 @@ import { applyDamageConsequences } from '@/lib/utils/battle/damage/consequences'
 import { isLethal, lethalAmount } from '@/lib/utils/battle/damage/lethal';
 import { regenSuppressed } from '@/lib/utils/battle/damage/regen-guard';
 import { keepsDown } from '@/lib/utils/battle/participant/state';
-import {
-    applyResistance,
-    markPerTurnSpent,
-} from '@/lib/utils/battle/resistance';
+import { applyResistance } from '@/lib/utils/battle/resistance';
+import { markPerTurnSpent } from '@/lib/utils/battle/resistance/reductions';
 import { weakenedAmount } from '@/lib/utils/battle/spell/weaken';
 import { forgoDice } from '@/lib/utils/common/dice';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';

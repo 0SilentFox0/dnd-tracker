@@ -1,37 +1,18 @@
+import {
+    allResistances,
+    ignoreSources,
+    isPartial,
+    matchingResistances,
+} from './match';
+import { damageThreshold, reductionStep } from './reductions';
+import type { ResistanceOptions, ResistanceResult } from './types';
+
 import { BATTLE_CONSTANTS } from '@/lib/constants/battle';
-import { PHYSICAL_DAMAGE_TYPES } from '@/lib/constants/damage';
 import { textRef } from '@/lib/i18n/text-ref';
-import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
-import { withSelf } from '@/lib/utils/abilities/engine/core/participants';
-import type { AttackKind, StaticEffect } from '@/lib/utils/abilities/schema';
-import { diceAverage, rollDice } from '@/lib/utils/common/dice';
-import type { Rng } from '@/lib/utils/common/rng';
-import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BattleParticipant } from '@/types/battle';
 import type { DamageStep } from '@/types/battle-actions';
 import type { LogLine } from '@/types/text';
-
-export interface ResistanceOptions {
-    participants?: BattleParticipant[];
-    fromSpell?: boolean;
-    attackKind?: AttackKind;
-    extra?: StaticEffect[];
-    school?: string | null;
-    rules?: Ruleset;
-    rng?: Rng;
-    perTurnSpent?: boolean;
-    attacker?: BattleParticipant;
-}
-
-export interface ResistanceResult {
-    finalDamage: number;
-    perTurnSpent?: boolean;
-    immunityApplied: boolean;
-    resistanceApplied: boolean;
-    breakdown: LogLine[];
-    steps: DamageStep[];
-}
 
 export function immunityNote(targetName: string, steps: DamageStep[]): LogLine {
     const step = steps.find((s) => s.kind === 'immunity');
@@ -64,93 +45,6 @@ function netPercent(
             ? combine(percents, opts.rules)
             : percents.reduce((sum, percent) => sum + percent, 0)
     );
-}
-
-function matchesDamageType(
-    flagType: string,
-    damageType: string,
-    fromSpell: boolean
-): boolean {
-    const t = damageType.toLowerCase();
-
-    const f = flagType.toLowerCase();
-
-    return (
-        f === 'all' ||
-        f === t ||
-        (f === 'physical' && PHYSICAL_DAMAGE_TYPES.includes(t)) ||
-        (f === 'spell' && (fromSpell || t === 'spell' || t === 'magic'))
-    );
-}
-
-export function ignoresResistance(
-    attacker: BattleParticipant,
-    damageType: string,
-    opts: ResistanceOptions = {}
-): boolean {
-    return ignoreSources(attacker, damageType, opts).length > 0;
-}
-
-function ignoreSources(
-    attacker: BattleParticipant,
-    damageType: string,
-    opts: ResistanceOptions
-) {
-    const { entries } = collectModifiers(
-        withSelf(opts.participants ?? [], attacker),
-        attacker.basicInfo.id,
-        { flag: 'ignoreResistance' }
-    );
-
-    return entries.filter(
-        (e) =>
-            e.flag?.flag === 'ignoreResistance' &&
-            (!e.flag.damageTypes ||
-                e.flag.damageTypes.some((t) =>
-                    matchesDamageType(t, damageType, opts.fromSpell === true)
-                ))
-    );
-}
-
-const isPartial = (percent: number) => percent > 0 && percent < 100;
-
-function allResistances(
-    target: BattleParticipant,
-    damageType: string,
-    opts: ResistanceOptions
-) {
-    const { entries } = collectModifiers(
-        withSelf(opts.participants ?? [], target),
-        target.basicInfo.id,
-        { flag: 'resistance' },
-        opts.extra
-    );
-
-    return entries.flatMap((e) =>
-        e.flag?.flag === 'resistance' &&
-        (!e.flag.attackKind || e.flag.attackKind === opts.attackKind) &&
-        (!e.flag.school ||
-            (opts.fromSpell === true && e.flag.school === opts.school)) &&
-        matchesDamageType(
-            e.flag.damageType,
-            damageType,
-            opts.fromSpell === true
-        )
-            ? [{ label: e.label, percent: e.flag.percent, icon: e.icon }]
-            : []
-    );
-}
-
-function matchingResistances(
-    target: BattleParticipant,
-    damageType: string,
-    opts: ResistanceOptions = {}
-) {
-    const all = allResistances(target, damageType, opts);
-
-    return opts.attacker && ignoresResistance(opts.attacker, damageType, opts)
-        ? all.filter((m) => !isPartial(m.percent))
-        : all;
 }
 
 function ignoredNote(
@@ -254,109 +148,6 @@ export function applyResistance(
             },
         ],
     };
-}
-
-function matchingReductions(
-    target: BattleParticipant,
-    damageType: string,
-    opts: ResistanceOptions = {}
-) {
-    const { entries } = collectModifiers(
-        withSelf(opts.participants ?? [], target),
-        target.basicInfo.id,
-        { flag: 'damageReduction' },
-        opts.extra
-    );
-
-    return entries.flatMap((e) =>
-        e.flag?.flag === 'damageReduction' &&
-        (!e.flag.damageTypes ||
-            e.flag.damageTypes.some((t) =>
-                matchesDamageType(t, damageType, opts.fromSpell === true)
-            ))
-            ? [{ label: e.label, amount: e.flag.amount, perTurn: !!e.flag.perTurn }]
-            : []
-    );
-}
-
-export function markPerTurnSpent(p: BattleParticipant): BattleParticipant {
-    return p.battleData.damageReductionUsed
-        ? p
-        : { ...p, battleData: { ...p.battleData, damageReductionUsed: true } };
-}
-
-function reductionStep(
-    target: BattleParticipant,
-    damageType: string,
-    result: ResistanceResult,
-    opts: ResistanceOptions = {}
-): ResistanceResult {
-    if (result.immunityApplied || result.finalDamage <= 0) return result;
-
-    const spent = !!target.battleData.damageReductionUsed || !!opts.perTurnSpent;
-
-    const active = matchingReductions(target, damageType, opts).filter(
-        (r) => !r.perTurn || !spent
-    );
-
-    if (!active.length) return result;
-
-    const consumed = active.some((r) => r.perTurn);
-
-    const value = active.reduce(
-        (sum, r) =>
-            sum +
-            (typeof r.amount === 'number'
-                ? r.amount
-                : opts.rng
-                  ? rollDice(r.amount, opts.rng)
-                  : Math.floor(diceAverage(r.amount))),
-        0
-    );
-
-    const finalDamage = Math.max(0, result.finalDamage - value);
-
-    return {
-        ...result,
-        finalDamage,
-        ...(consumed && { perTurnSpent: true }),
-        breakdown: [
-            ...result.breakdown,
-            textRef('battleLog.resistance.reduction', {
-                label: active.map((r) => r.label).join(', '),
-                value,
-            }),
-        ],
-        steps: [
-            ...result.steps,
-            {
-                label: active.map((r) => r.label).join(', '),
-                side: 'target',
-                kind: 'flat',
-                value: -value,
-                after: finalDamage,
-            },
-        ],
-    };
-}
-
-function damageThreshold(
-    target: BattleParticipant,
-    opts: ResistanceOptions = {}
-): number {
-    const { entries } = collectModifiers(
-        withSelf(opts.participants ?? [], target),
-        target.basicInfo.id,
-        { flag: 'damageThreshold' },
-        opts.extra
-    );
-
-    return Math.max(
-        0,
-        ...entries.map((e) =>
-            e.flag?.flag === 'damageThreshold' ? e.flag.value : 0
-        )
-    );
 }
 
 function applyPercentResistance(

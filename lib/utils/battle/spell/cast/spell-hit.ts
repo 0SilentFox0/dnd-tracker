@@ -11,7 +11,7 @@ import {
     put,
 } from '@/lib/utils/battle/common/action-flow';
 import { healedEvent } from '@/lib/utils/battle/common/emit-events';
-import { markPerTurnSpent } from '@/lib/utils/battle/resistance';
+import { markPerTurnSpent } from '@/lib/utils/battle/resistance/reductions';
 import {
     applySoakAfterHit,
     type SpellSoak,

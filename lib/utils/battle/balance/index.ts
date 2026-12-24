@@ -22,4 +22,5 @@ export {
 export type { PickedEnemy, PickResult } from './pick';
 export { pickEnemyRoster } from './pick';
 export type { ExtraDpr, GetCharacterStatsParams, UnitStats } from './stats';
-export { getCharacterStats, getUnitStats } from './stats';
+export { getCharacterStats } from './stats';
+export { getUnitStats } from './unit-stats';

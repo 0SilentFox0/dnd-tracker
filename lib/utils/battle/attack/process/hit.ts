@@ -29,7 +29,7 @@ import {
     settleDowned,
 } from '@/lib/utils/battle/common/action-flow';
 import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
-import { markPerTurnSpent } from '@/lib/utils/battle/resistance';
+import { markPerTurnSpent } from '@/lib/utils/battle/resistance/reductions';
 import type { AttackRollResult } from '@/lib/utils/battle/types/attack';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';

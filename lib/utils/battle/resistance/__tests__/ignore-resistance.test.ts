@@ -9,8 +9,8 @@ import {
 import {
     applyResistance,
     getCombinedResistancePercent,
-    ignoresResistance,
 } from '@/lib/utils/battle/resistance';
+import { ignoresResistance } from '@/lib/utils/battle/resistance/match';
 
 const target = (effects: StaticEffect[]) =>
     grantPassive(

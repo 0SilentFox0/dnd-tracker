@@ -4,14 +4,12 @@ import { bareD20Rules } from '@/lib/__tests__/helpers/dnd5e-modules';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
 import { makeParticipant, seq } from '@/lib/utils/abilities/__tests__/fixtures';
+import type { AttackPhaseInput } from '@/lib/utils/battle/attack-phase/phase-types';
 import {
     findAttack,
     requestedAttack,
 } from '@/lib/utils/battle/attack-phase/request';
-import {
-    type AttackPhaseInput,
-    runAttackPhase,
-} from '@/lib/utils/battle/attack-phase/run-attack-phase';
+import { runAttackPhase } from '@/lib/utils/battle/attack-phase/run-attack-phase';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { OFFHAND_ERRORS } from '@/systems/offhand/constants/errors';
 import { OFFHAND } from '@/systems/offhand/rules/ext-codec';
