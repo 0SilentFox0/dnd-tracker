@@ -204,7 +204,7 @@ const ATLAS_BASE = {
 } as const;
 
 type Loose<T> = {
-    -readonly [P in keyof T]: T[P] extends number ? number : T[P] extends readonly number[] ? number[] : T[P] extends object ? Loose<T[P]> : T[P];
+    -readonly [P in keyof T]: T[P] extends number ? number : T[P] extends readonly number[] ? readonly number[] : T[P] extends object ? Loose<T[P]> : T[P];
 };
 
 type DeepPartial<T> = { [P in keyof T]?: T[P] extends readonly unknown[] ? T[P] : T[P] extends object ? DeepPartial<T[P]> : T[P] };
@@ -283,8 +283,7 @@ function merge(base: Record<string, unknown>, over: Record<string, unknown>): Re
     return out;
 }
 
-// The tables are authored `as const` and read through their widened Loose shape.
-export const loose = <T>(v: unknown): T => v as T;
+const BASE_TABLES: AtlasTables = ATLAS_BASE;
 
 const tableCache = new WeakMap<object, unknown>();
 
@@ -292,7 +291,7 @@ const tableCache = new WeakMap<object, unknown>();
 export function atlasTable<K extends keyof AtlasTables>(tone: AtlasTone, key: K): AtlasTables[K] {
     const over = ATLAS_TONES[tone][key];
 
-    if (!over) return loose<AtlasTables[K]>(ATLAS_BASE[key]);
+    if (!over) return BASE_TABLES[key];
 
     if (!tableCache.has(over)) tableCache.set(over, merge(ATLAS_BASE[key] as Record<string, unknown>, over as Record<string, unknown>));
 

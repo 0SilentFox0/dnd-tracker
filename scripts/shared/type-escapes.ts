@@ -2,7 +2,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { collectTypeEscapes } from '@/lib/__tests__/helpers/type-escapes';
+import {
+    collectTypeEscapes,
+    ESCAPE_KINDS,
+} from '@/lib/__tests__/helpers/type-escapes';
 import {
     enforceNoGrowth,
     readCountsFile,
@@ -30,6 +33,8 @@ if (process.argv.includes('--write')) {
             .reduce((a, [, n]) => a + n, 0);
 
     console.log(
-        `asNever ${sum('asNever')}, asUnknownAs ${sum('asUnknownAs')}, eslintDisable ${sum('eslintDisable')}`
+        Object.keys(ESCAPE_KINDS)
+            .map((kind) => `${kind} ${sum(kind)}`)
+            .join(', ')
     );
 }

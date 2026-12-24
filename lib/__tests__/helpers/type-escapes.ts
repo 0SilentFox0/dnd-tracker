@@ -23,14 +23,23 @@ export const ESCAPE_KINDS = {
     asNever: /\bas never\b/g,
     asUnknownAs: /\bas unknown as\b/g,
     eslintDisable: /eslint-disable/g,
+    /** The old helper by name, or any `<T>(v: unknown): T => v as T` that hides casts behind a call */
+    unsafeCast: /\bunsafeCast\b|<(\w+)>\(\w+: unknown\): \1 =>\s*\w+ as \1\b/g,
+    /** Calls only: a JSON column read or written without a schema */
+    jsonCast: /\b(?:fromJson|toInputJson|toInputJsonObject)\s*[<(]/g,
 } as const;
 
 export type EscapeKind = keyof typeof ESCAPE_KINDS;
 
+const timesIn = (text: string, kind: EscapeKind) =>
+    text.match(ESCAPE_KINDS[kind])?.length ?? 0;
+
 export const countEscapes = (text: string): Record<EscapeKind, number> => ({
-    asNever: text.match(ESCAPE_KINDS.asNever)?.length ?? 0,
-    asUnknownAs: text.match(ESCAPE_KINDS.asUnknownAs)?.length ?? 0,
-    eslintDisable: text.match(ESCAPE_KINDS.eslintDisable)?.length ?? 0,
+    asNever: timesIn(text, 'asNever'),
+    asUnknownAs: timesIn(text, 'asUnknownAs'),
+    eslintDisable: timesIn(text, 'eslintDisable'),
+    unsafeCast: timesIn(text, 'unsafeCast'),
+    jsonCast: timesIn(text, 'jsonCast'),
 });
 
 export const listSourceFiles = (
@@ -59,8 +68,6 @@ export const collectTypeEscapes = (): Record<string, number> => {
 
     for (const file of listSourceFiles()) {
         const text = fs.readFileSync(path.join(ROOT, file), 'utf8');
-
-        if (!text.includes('as ') && !text.includes('eslint-disable')) continue;
 
         const counts = countEscapes(text);
 

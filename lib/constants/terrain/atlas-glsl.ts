@@ -3,7 +3,6 @@ import {
     atlasTable,
     type AtlasTables,
     GLOW_LOGIT_K,
-    loose,
     STAMP_HUE,
 } from './atlas';
 
@@ -40,11 +39,11 @@ export function atlasDefines(tone: AtlasTone = 'inkarnate'): string {
 
     lines.push(`#define ATLAS_LIGHT ${vec(ATLAS_LIGHT)}`);
 
-    for (const [k, v] of Object.entries(loose<Record<string, readonly number[]>>(atlasTable(tone, 'palette')))) lines.push(`#define PAL_${upper(k)} ${vec(v)}`);
+    for (const [k, v] of Object.entries(atlasTable(tone, 'palette'))) lines.push(`#define PAL_${upper(k)} ${vec(v)}`);
 
     for (const [k, v] of t('seaGrade')) lines.push(`#define SEA_GRADE_${upper(k)} ${f(v)}`);
 
-    for (const [k, v] of Object.entries(loose<Record<string, number | readonly number[]>>(atlasTable(tone, 'coast')))) {
+    for (const [k, v] of Object.entries(atlasTable(tone, 'coast'))) {
         const name = `COAST_${upper(k)}`;
 
         if (typeof v === 'number') lines.push(`#define ${name} ${f(v)}`);
