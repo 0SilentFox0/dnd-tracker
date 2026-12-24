@@ -71,17 +71,22 @@ export async function warmPrograms(gl: WebGL2RenderingContext, sources: readonly
 
     warm.set(gl, made);
 
-    const programs = sources.map((source) => {
-        const program = start(gl, source);
+    const keys = sources.map((source) => {
+        const key = source.join('');
 
-        made.set(source.join(''), program);
+        made.set(key, start(gl, source));
 
-        return program;
+        return key;
     });
 
-    while (!gl.isContextLost() && programs.some((p) => gl.isProgram(p) && !gl.getProgramParameter(p, ext.COMPLETION_STATUS_KHR))) {
-        await new Promise((resolve) => setTimeout(resolve, POLL_MS));
-    }
+    // every other question waits for the GPU process; a program that was taken is ready or gone
+    const pending = (key: string) => {
+        const program = made.get(key);
+
+        return !!program && !gl.getProgramParameter(program, ext.COMPLETION_STATUS_KHR);
+    };
+
+    while (!gl.isContextLost() && keys.some(pending)) await new Promise((resolve) => setTimeout(resolve, POLL_MS));
 }
 
 function takeWarm(gl: WebGL2RenderingContext, source: ProgramSource): WebGLProgram | null {

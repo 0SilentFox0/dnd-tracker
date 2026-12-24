@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createTerrainRenderer } from '../renderer';
 
 import { traceCanvases, tracingGl } from '@/lib/utils/canvas/__tests__/trace';
+import { createProgram, warmPrograms } from '@/lib/utils/canvas/gl';
 import { emptyLocationScene } from '@/lib/utils/terrain/settlement/scene';
 import { emptyWorldScene, worldMaskSet } from '@/lib/utils/terrain/world/scene';
 import { createTerrainWorker } from '@/lib/workers/terrain-client';
@@ -19,11 +20,18 @@ function setup({ parallel = true, polls = 3 } = {}) {
 
     let links = 0;
 
+    let trips = 0;
+
     const plain = tracingGl(() => undefined) as unknown as Record<string, unknown>;
 
     const own: Record<string, unknown> = {
         getExtension: (name: string) => (parallel && name === 'KHR_parallel_shader_compile' ? { COMPLETION_STATUS_KHR: DONE } : null),
-        isProgram: () => true,
+        // answered by the GPU process, after everything it was told to compile
+        isProgram: () => {
+            trips++;
+
+            return true;
+        },
         isContextLost: () => false,
         linkProgram: () => void links++,
         getProgramParameter: (program: unknown, what: unknown) => {
@@ -51,8 +59,9 @@ function setup({ parallel = true, polls = 3 } = {}) {
 
     blocked.length = 0;
     links = 0;
+    trips = 0;
 
-    return { renderer, blocked, links: () => links };
+    return { gl: gl as unknown as WebGL2RenderingContext, renderer, blocked, links: () => links, trips: () => trips };
 }
 
 const size = { w: 300, h: 200 };
@@ -76,13 +85,14 @@ describe('programs prepared before the scene', () => {
     it.each(cases)('%s waits for no program once it is warm', async (_name, scene) => {
         vi.stubGlobal('Worker', undefined);
 
-        const { renderer, blocked, links } = setup();
+        const { renderer, blocked, links, trips } = setup();
 
         await renderer.warm(scene);
 
         const prepared = links();
 
         expect(prepared).toBeGreaterThan(1);
+        expect(trips()).toBe(0);
 
         renderer.setScene(scene, new Map());
         renderer.uploadMasks(worldMaskSet(size));
@@ -96,6 +106,15 @@ describe('programs prepared before the scene', () => {
         expect(links()).toBe(prepared);
         // a settlement would go on painting without the canvases of the test
         renderer.dispose();
+    });
+
+    it('no longer waits for a program that is in use', async () => {
+        const { gl } = setup({ polls: Infinity });
+
+        const warming = warmPrograms(gl, [['vs', 'fs']]);
+
+        createProgram(gl, 'vs', 'fs');
+        await warming;
     });
 
     it('does nothing where the browser cannot compile in the background', async () => {
