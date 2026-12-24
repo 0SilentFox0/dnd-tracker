@@ -1,5 +1,6 @@
-import { inArea } from '@/lib/utils/canvas/terrain/settlement/bounds';
+import { type Dots, dotsPerPoly, eachDot, strew } from '@/lib/utils/canvas/terrain/settlement/dots';
 import { hatchPoly, type PaintCtx, polyPath } from '@/lib/utils/canvas/terrain/settlement/style';
+import { memoLast } from '@/lib/utils/common/memo-last';
 import { bbox, offsetLine } from '@/lib/utils/terrain/settlement/geometry';
 import { hashSeed, mulberry32 } from '@/lib/utils/terrain/settlement/rng';
 import type { Settlement, SField } from '@/types/terrain';
@@ -18,6 +19,37 @@ const FIELD_INK: Record<SField['kind'], string> = {
 
 const on = (p: PaintCtx) => p.st === 'c';
 
+/** Dark tufts, then light ones, drawn from one stream. */
+const tuftDots = memoLast((seedKey: string, w: number, h: number): Dots[] => {
+    const rnd = mulberry32(hashSeed(`pg${seedKey}`));
+
+    const n = Math.round((w * h) / 240);
+
+    return [0, 1].map(() =>
+        strew(n / 2, 3, (d, i) => {
+            d[i] = rnd() * w;
+            d[i + 1] = rnd() * h;
+            d[i + 2] = 2.2 + rnd() * 2.4;
+        })
+    );
+});
+
+const stoneDots = dotsPerPoly((seedKey, poly) => {
+    const rnd = mulberry32(hashSeed(`pc${seedKey}`));
+
+    const [x0, y0, x1, y1] = bbox(poly);
+
+    return strew(Math.round(((x1 - x0) * (y1 - y0)) / 26), 5, (d, i) => {
+        d[i] = x0 + rnd() * (x1 - x0);
+        d[i + 1] = y0 + rnd() * (y1 - y0);
+        d[i + 2] = rnd() < 0.5 ? 1 : 0;
+        d[i + 3] = 2.4 + rnd() * 1.2;
+        d[i + 4] = 1.6 + rnd() * 0.8;
+    });
+});
+
+const TUFTS = [['#2d6a1d', 0.5], ['#93d058', 0.5]] as const;
+
 /** Saturated grass with hand-drawn tufts; runs right after the base ground, so water is still cut out afterwards. */
 export function paintedGround(p: PaintCtx, s: Settlement): void {
     if (!on(p)) return;
@@ -33,36 +65,26 @@ export function paintedGround(p: PaintCtx, s: Settlement): void {
     c.fillRect(0, 0, s.w, s.h);
     c.restore();
 
-    const rnd = mulberry32(hashSeed(`pg${s.seedKey}`));
-
-    const n = Math.round((s.w * s.h) / 240);
-
     c.save();
     c.lineCap = 'round';
     c.lineWidth = 0.8;
 
-    for (const [col, alpha] of [['#2d6a1d', 0.5], ['#93d058', 0.5]] as const) {
+    tuftDots(s.seedKey, s.w, s.h).forEach((dots, k) => {
+        const [col, alpha] = TUFTS[k];
+
         c.strokeStyle = col;
         c.globalAlpha = alpha;
         c.beginPath();
-
-        for (let i = 0; i < n / 2; i++) {
-            const x = rnd() * s.w;
-
-            const y = rnd() * s.h;
-
-            const l = 2.2 + rnd() * 2.4;
-
-            if (!inArea(p.area, x, y, 6)) continue;
+        eachDot(dots, p.area, 6, (i, x, y) => {
+            const l = dots.data[i + 2];
 
             for (const d of [-0.5, 0, 0.5]) {
                 c.moveTo(x, y);
                 c.lineTo(x + d * l, y - l * (d === 0 ? 1 : 0.8));
             }
-        }
-
+        });
         c.stroke();
-    }
+    });
 
     c.restore();
 }
@@ -119,26 +141,10 @@ export function paintedCobble(p: PaintCtx, s: Settlement): void {
 
     const { c } = p;
 
-    const rnd = mulberry32(hashSeed(`pc${s.seedKey}`));
+    const dots = stoneDots(s.seedKey, s.cityPoly);
 
-    const [x0, y0, x1, y1] = bbox(s.cityPoly);
-
-    const n = Math.round(((x1 - x0) * (y1 - y0)) / 26);
-
-    for (let i = 0; i < n; i++) {
-        const x = x0 + rnd() * (x1 - x0);
-
-        const y = y0 + rnd() * (y1 - y0);
-
-        const dark = rnd() < 0.5;
-
-        const w = 2.4 + rnd() * 1.2;
-
-        const h = 1.6 + rnd() * 0.8;
-
-        if (!inArea(p.area, x, y, 5)) continue;
-
-        c.fillStyle = dark ? 'rgba(52,44,30,.2)' : 'rgba(250,240,210,.26)';
-        c.fillRect(x, y, w, h);
-    }
+    eachDot(dots, p.area, 5, (i, x, y) => {
+        c.fillStyle = dots.data[i + 2] ? 'rgba(52,44,30,.2)' : 'rgba(250,240,210,.26)';
+        c.fillRect(x, y, dots.data[i + 3], dots.data[i + 4]);
+    });
 }

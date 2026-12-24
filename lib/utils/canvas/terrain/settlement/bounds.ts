@@ -134,7 +134,3 @@ export function itemsIn(s: Settlement, area: Box | undefined): Settlement {
 
     return { ...s, ...Object.fromEntries(seen) };
 }
-
-/** Whether a dot of `reach` su around the point can be seen in `area`. */
-export const inArea = (area: Box | undefined, x: number, y: number, reach: number): boolean =>
-    !area || (x > area[0] - reach && x < area[2] + reach && y > area[1] - reach && y < area[3] + reach);

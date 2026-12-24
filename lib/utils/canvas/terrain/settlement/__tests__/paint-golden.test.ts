@@ -1,4 +1,25 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+
+const streams = vi.hoisted(() => ({ ground: (): number => NaN }));
+
+// The ground takes its streams from the key of the settlement; the golden was recorded on the seeds 99 and 5.
+vi.mock('@/lib/utils/terrain/settlement/rng', async (original) => {
+    const real = await original<typeof import('@/lib/utils/terrain/settlement/rng')>();
+
+    const seeds: [string, number][] = [['rground-', 99], ['gground-', 5]];
+
+    return {
+        ...real,
+        hashSeed: (key: string) => seeds.find(([start]) => key.startsWith(start))?.[1] ?? real.hashSeed(key),
+        mulberry32: (seed: number) => {
+            const rnd = real.mulberry32(seed);
+
+            if (seed === 99) streams.ground = rnd;
+
+            return rnd;
+        },
+    };
+});
 
 import { createTrace, tracing2d } from '@/lib/utils/canvas/__tests__/trace';
 import { drawDome } from '@/lib/utils/canvas/terrain/settlement/buildings';
@@ -6,7 +27,6 @@ import { groundLayer } from '@/lib/utils/canvas/terrain/settlement/ground-cover'
 import { drawRoofPart } from '@/lib/utils/canvas/terrain/settlement/roofs';
 import { type PaintCtx, type SettlementTextures, STY,type StyleKey } from '@/lib/utils/canvas/terrain/settlement/style';
 import { drawTree } from '@/lib/utils/canvas/terrain/settlement/trees';
-import { makeNoise, mulberry32 } from '@/lib/utils/terrain/settlement/rng';
 import { emptySettlement } from '@/lib/utils/terrain/settlement/scene';
 import type { RoofKind, SBuilding, SPart, STree } from '@/types/terrain';
 
@@ -107,12 +127,8 @@ describe('settlement painters: golden calls', () => {
             for (const biome of ['savanna-grass-1', 'jungle-floor-2'] as const) {
                 const { p, trace, scratch } = setup(st);
 
-                const M = { ...emptySettlement({ w: 460, h: 320 }, '7'), biome };
-
-                const rnd = mulberry32(99);
-
-                groundLayer(p, M, rnd, makeNoise(mulberry32(5)));
-                steps[biome] = { ...trace.cut(), scratch: scratch.map((s) => ({ size: s.size, ...s.trace.cut() })), next: rnd() };
+                groundLayer(p, { ...emptySettlement({ w: 460, h: 320 }, '7'), biome, seedKey: `ground-${biome}` });
+                steps[biome] = { ...trace.cut(), scratch: scratch.map((s) => ({ size: s.size, ...s.trace.cut() })), next: streams.ground() };
             }
 
             expect(steps).toMatchSnapshot();

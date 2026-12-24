@@ -1,11 +1,12 @@
-import { inArea, itemsIn } from '@/lib/utils/canvas/terrain/settlement/bounds';
+import { itemsIn } from '@/lib/utils/canvas/terrain/settlement/bounds';
+import { dotsPerPoly, eachDot, strew } from '@/lib/utils/canvas/terrain/settlement/dots';
 import { drawFields, drawFountain, drawYard } from '@/lib/utils/canvas/terrain/settlement/ground';
 import { groundLayer } from '@/lib/utils/canvas/terrain/settlement/ground-cover';
 import { paintedCobble, paintedFields, paintedGround, paintedRuts } from '@/lib/utils/canvas/terrain/settlement/painted/ground-style';
 import { bankPass, cutWater, drawPaths, drawRoad } from '@/lib/utils/canvas/terrain/settlement/roads';
 import { hash2, hsl, type PaintCtx, polyPath, TAU } from '@/lib/utils/canvas/terrain/settlement/style';
 import { bbox, centroid } from '@/lib/utils/terrain/settlement/geometry';
-import { hashSeed, itemRnd, makeNoise, mulberry32 } from '@/lib/utils/terrain/settlement/rng';
+import { itemRnd } from '@/lib/utils/terrain/settlement/rng';
 import { coastFns } from '@/lib/utils/terrain/settlement/scene';
 import type { Settlement, StampLook } from '@/types/terrain';
 
@@ -82,6 +83,32 @@ function paintLots(p: PaintCtx, s: Settlement): void {
     }
 }
 
+const plazaDots = dotsPerPoly((seedKey, poly) => {
+    const rnd = itemRnd({ seedKey }, 'plaza', poly[0].join());
+
+    const [x0, y0, x1, y1] = bbox(poly);
+
+    return strew(2200, 3, (d, i) => {
+        d[i + 2] = rnd() < 0.5 ? 1 : 0;
+        d[i] = x0 + rnd() * (x1 - x0);
+        d[i + 1] = y0 + rnd() * (y1 - y0);
+    });
+});
+
+const cityDots = dotsPerPoly((seedKey, poly) => {
+    const rnd = itemRnd({ seedKey }, 'city', 0);
+
+    const [x0, y0, x1, y1] = bbox(poly);
+
+    return strew(9000, 5, (d, i) => {
+        d[i] = x0 + rnd() * (x1 - x0);
+        d[i + 1] = y0 + rnd() * (y1 - y0);
+        d[i + 2] = rnd() < 0.5 ? 1 : 0;
+        d[i + 3] = 2 + rnd() * 1.5;
+        d[i + 4] = 1.4 + rnd();
+    });
+});
+
 function paintPlazas(p: PaintCtx, s: Settlement): void {
     const { c, st, S } = p;
 
@@ -94,23 +121,12 @@ function paintPlazas(p: PaintCtx, s: Settlement): void {
             c.save();
             c.clip();
 
-            const rnd = itemRnd(s, 'plaza', pl[0].join());
+            const dots = plazaDots(s.seedKey, pl);
 
-            const [x0, y0, x1, y1] = bbox(pl);
-
-            for (let i = 0; i < 2200; i++) {
-                const dark = rnd() < 0.5;
-
-                const x = x0 + rnd() * (x1 - x0);
-
-                const y = y0 + rnd() * (y1 - y0);
-
-                if (!inArea(p.area, x, y, 4)) continue;
-
-                c.fillStyle = dark ? 'rgba(80,68,48,.2)' : 'rgba(255,250,230,.3)';
+            eachDot(dots, p.area, 4, (i, x, y) => {
+                c.fillStyle = dots.data[i + 2] ? 'rgba(80,68,48,.2)' : 'rgba(255,250,230,.3)';
                 c.fillRect(x, y, 2.4, 1.8);
-            }
-
+            });
             c.restore();
         }
 
@@ -134,26 +150,12 @@ function paintCity(p: PaintCtx, s: Settlement, painted: boolean): void {
     if (st === 'c') {
         c.clip();
 
-        const rnd = itemRnd(s, 'city', 0);
+        const dots = cityDots(s.seedKey, s.cityPoly);
 
-        const [x0, y0, x1, y1] = bbox(s.cityPoly);
-
-        for (let i = 0; i < 9000; i++) {
-            const x = x0 + rnd() * (x1 - x0);
-
-            const y = y0 + rnd() * (y1 - y0);
-
-            const dark = rnd() < 0.5;
-
-            const w = 2 + rnd() * 1.5;
-
-            const h = 1.4 + rnd();
-
-            if (!inArea(p.area, x, y, 5)) continue;
-
-            c.fillStyle = dark ? 'rgba(60,48,30,.16)' : 'rgba(240,230,200,.2)';
-            c.fillRect(x, y, w, h);
-        }
+        eachDot(dots, p.area, 5, (i, x, y) => {
+            c.fillStyle = dots.data[i + 2] ? 'rgba(60,48,30,.16)' : 'rgba(240,230,200,.2)';
+            c.fillRect(x, y, dots.data[i + 3], dots.data[i + 4]);
+        });
 
         if (painted) paintedCobble(p, s);
     }
@@ -167,17 +169,13 @@ export function paintBase(p: PaintCtx, whole: Settlement, opts: PaintBaseOpts = 
 
     const s = itemsIn(whole, p.area);
 
-    const rnd = mulberry32(hashSeed(`r${s.seedKey}`));
-
-    const Nz = makeNoise(mulberry32(hashSeed(`g${s.seedKey}`)));
-
     c.clearRect(0, 0, s.w, s.h);
     c.lineCap = 'round';
     c.lineJoin = 'round';
 
     const painted = opts.look === 'painted';
 
-    groundLayer(p, s, rnd, Nz);
+    groundLayer(p, s);
 
     if (painted) paintedGround(p, s);
 

@@ -1,13 +1,16 @@
-import { inArea } from '@/lib/utils/canvas/terrain/settlement/bounds';
+import { eachDot, strew } from '@/lib/utils/canvas/terrain/settlement/dots';
 import { hslToRgb, type PaintCtx, patMatrix, TAU } from '@/lib/utils/canvas/terrain/settlement/style';
 import { clamp } from '@/lib/utils/common/clamp';
-import type { ProtoNoise } from '@/lib/utils/terrain/settlement/rng';
+import { memoLast } from '@/lib/utils/common/memo-last';
+import { hashSeed, makeNoise, mulberry32, type ProtoNoise } from '@/lib/utils/terrain/settlement/rng';
 import type { Settlement } from '@/types/terrain';
 
 /** Writes the RGBA of the point at `i`. */
 type PaintPixel = (out: Uint8ClampedArray, i: number, x: number, y: number) => void;
 
-const pickC = (rnd: () => number, a: string[]) => a[Math.floor(rnd() * a.length)];
+const noiseFor = memoLast((seedKey: string) => makeNoise(mulberry32(hashSeed(`g${seedKey}`))));
+
+const streamFor = (seedKey: string) => mulberry32(hashSeed(`r${seedKey}`));
 
 /** Paints the whole map from a picture of a quarter of its size. */
 function drawNoise(p: PaintCtx, { w, h, seedKey, biome }: Settlement, paint: PaintPixel): void {
@@ -91,65 +94,66 @@ function layTexture({ c }: PaintCtx, tx: CanvasImageSource, W: number, H: number
     lay(0.9, 12, 0.18, 'soft-light');
 }
 
-function drawBlades({ c, area }: PaintCtx, W: number, H: number, rnd: () => number): void {
-    const n = (W * H) / 270;
+const FLOWERS = ['rgba(255,250,230,.85)', 'rgba(250,225,90,.85)', 'rgba(245,170,200,.8)', 'rgba(190,170,240,.8)'];
 
-    for (let i = 0; i < n; i++) {
-        const x = rnd() * W;
+/** Blades of grass and the flowers between them, drawn from one stream. */
+const meadowDots = memoLast((seedKey: string, W: number, H: number) => {
+    const rnd = streamFor(seedKey);
 
-        const y = rnd() * H;
+    const N = noiseFor(seedKey);
 
-        const light = rnd() < 0.5;
+    const blades = strew((W * H) / 270, 5, (d, i) => {
+        d[i] = rnd() * W;
+        d[i + 1] = rnd() * H;
+        d[i + 2] = rnd() < 0.5 ? 1 : 0;
+        d[i + 3] = rnd() * 3 - 1.5;
+        d[i + 4] = 2 + rnd() * 3;
+    });
 
-        const dx = rnd() * 3 - 1.5;
+    const flowers = strew((W * H) / 2200, 4, (d, i) => {
+        d[i] = rnd() * W;
+        d[i + 1] = rnd() * H;
 
-        const dy = 2 + rnd() * 3;
+        if (N.fbm(d[i] / 60 + 9, d[i + 1] / 60, 2) < 0.5) return false;
 
-        if (!inArea(area, x, y, 6)) continue;
+        d[i + 2] = Math.floor(rnd() * FLOWERS.length);
+        d[i + 3] = 0.9 + rnd() * 0.7;
+    });
 
-        c.strokeStyle = light ? 'rgba(190,215,110,.24)' : 'rgba(40,70,20,.24)';
+    return { blades, flowers };
+});
+
+function drawMeadow({ c, area }: PaintCtx, { seedKey, w, h }: Settlement): void {
+    const { blades, flowers } = meadowDots(seedKey, w, h);
+
+    eachDot(blades, area, 6, (i, x, y) => {
+        c.strokeStyle = blades.data[i + 2] ? 'rgba(190,215,110,.24)' : 'rgba(40,70,20,.24)';
         c.lineWidth = 1;
         c.beginPath();
         c.moveTo(x, y);
-        c.lineTo(x + dx, y - dy);
+        c.lineTo(x + blades.data[i + 3], y - blades.data[i + 4]);
         c.stroke();
-    }
-}
-
-function drawFlowers({ c, area }: PaintCtx, W: number, H: number, rnd: () => number, N: ProtoNoise): void {
-    for (let i = 0; i < (W * H) / 2200; i++) {
-        const x = rnd() * W;
-
-        const y = rnd() * H;
-
-        if (N.fbm(x / 60 + 9, y / 60, 2) < 0.5) continue;
-
-        const col = pickC(rnd, ['rgba(255,250,230,.85)', 'rgba(250,225,90,.85)', 'rgba(245,170,200,.8)', 'rgba(190,170,240,.8)']);
-
-        const r = 0.9 + rnd() * 0.7;
-
-        if (!inArea(area, x, y, 2)) continue;
-
-        c.fillStyle = col;
+    });
+    eachDot(flowers, area, 2, (i, x, y) => {
+        c.fillStyle = FLOWERS[flowers.data[i + 2]];
         c.beginPath();
-        c.arc(x, y, r, 0, TAU);
+        c.arc(x, y, flowers.data[i + 3], 0, TAU);
         c.fill();
-    }
+    });
 }
 
-function meadow(p: PaintCtx, M: Settlement, rnd: () => number, N: ProtoNoise): void {
+function meadow(p: PaintCtx, M: Settlement): void {
     const { c } = p;
 
     const tx = p.tex.biome[M.biome];
 
     c.imageSmoothingQuality = 'high';
-    drawNoise(p, M, grassPixel(M, N));
+    drawNoise(p, M, grassPixel(M, noiseFor(M.seedKey)));
 
     if (tx) layTexture(p, tx, M.w, M.h);
 
     c.save();
-    drawBlades(p, M.w, M.h, rnd);
-    drawFlowers(p, M.w, M.h, rnd, N);
+    drawMeadow(p, M);
     c.restore();
 }
 
@@ -170,39 +174,49 @@ function stainPixel(N: ProtoNoise): PaintPixel {
     };
 }
 
-/** Fibres of the paper, tufts of grass and dots on the bare ground. */
-function drawPenMarks({ c, area }: PaintCtx, W: number, H: number, rnd: () => number, N: ProtoNoise): void {
-    for (let i = 0; i < (W * H) / 540; i++) {
-        const x = rnd() * W;
+/** Fibres of the paper, tufts of grass and specks on the bare ground, drawn from one stream. */
+const penDots = memoLast((seedKey: string, W: number, H: number) => {
+    const rnd = streamFor(seedKey);
 
-        const y = rnd() * H;
+    const N = noiseFor(seedKey);
 
-        const alpha = 0.05 + rnd() * 0.08;
+    const fibres = strew((W * H) / 540, 5, (d, i) => {
+        d[i] = rnd() * W;
+        d[i + 1] = rnd() * H;
+        d[i + 2] = 0.05 + rnd() * 0.08;
+        d[i + 3] = rnd() * 10 - 5;
+        d[i + 4] = rnd() * 10 - 5;
+    });
 
-        const dx = rnd() * 10 - 5;
+    const tufts = strew((W * H) / 2100, 2, (d, i) => {
+        d[i] = rnd() * W;
+        d[i + 1] = rnd() * H;
+    });
 
-        const dy = rnd() * 10 - 5;
+    const specks = strew((W * H) / 700, 2, (d, i) => {
+        d[i] = rnd() * W;
+        d[i + 1] = rnd() * H;
 
-        if (!inArea(area, x, y, 6)) continue;
+        return N.fbm(d[i] / 34 + 90, d[i + 1] / 34 + 14, 3) >= 0.64;
+    });
 
-        c.strokeStyle = `rgba(90,60,25,${alpha})`;
+    return { fibres, tufts, specks };
+});
+
+function drawPenMarks({ c, area }: PaintCtx, { seedKey, w, h }: Settlement): void {
+    const { fibres, tufts, specks } = penDots(seedKey, w, h);
+
+    eachDot(fibres, area, 6, (i, x, y) => {
+        c.strokeStyle = `rgba(90,60,25,${fibres.data[i + 2]})`;
         c.lineWidth = 0.8;
         c.beginPath();
         c.moveTo(x, y);
-        c.lineTo(x + dx, y + dy);
+        c.lineTo(x + fibres.data[i + 3], y + fibres.data[i + 4]);
         c.stroke();
-    }
-
+    });
     c.strokeStyle = 'rgba(69,48,26,.35)';
     c.lineWidth = 1;
-
-    for (let i = 0; i < (W * H) / 2100; i++) {
-        const x = rnd() * W;
-
-        const y = rnd() * H;
-
-        if (!inArea(area, x, y, 6)) continue;
-
+    eachDot(tufts, area, 6, (_, x, y) => {
         c.beginPath();
         c.moveTo(x - 3, y);
         c.lineTo(x - 1, y - 4);
@@ -211,34 +225,24 @@ function drawPenMarks({ c, area }: PaintCtx, W: number, H: number, rnd: () => nu
         c.moveTo(x + 3, y);
         c.lineTo(x + 1, y - 4);
         c.stroke();
-    }
-
+    });
     c.fillStyle = 'rgba(69,48,26,.4)';
-
-    for (let i = 0; i < (W * H) / 700; i++) {
-        const x = rnd() * W;
-
-        const y = rnd() * H;
-
-        if (!inArea(area, x, y, 2) || N.fbm(x / 34 + 90, y / 34 + 14, 3) < 0.64) continue;
-
-        c.fillRect(x, y, 1.2, 1.2);
-    }
+    eachDot(specks, area, 2, (_, x, y) => c.fillRect(x, y, 1.2, 1.2));
 }
 
-function parchment(p: PaintCtx, M: Settlement, rnd: () => number, N: ProtoNoise): void {
+function parchment(p: PaintCtx, M: Settlement): void {
     const { c } = p;
 
     c.fillStyle = p.S.ground;
     c.fillRect(0, 0, M.w, M.h);
-    drawNoise(p, M, stainPixel(N));
+    drawNoise(p, M, stainPixel(noiseFor(M.seedKey)));
     c.save();
-    drawPenMarks(p, M.w, M.h, rnd, N);
+    drawPenMarks(p, M);
     c.restore();
 }
 
-/** Ground without anything on it. The generator that follows continues the draws of `rnd`. */
-export function groundLayer(p: PaintCtx, M: Settlement, rnd: () => number, N: ProtoNoise): void {
-    if (p.st === 'c') meadow(p, M, rnd, N);
-    else parchment(p, M, rnd, N);
+/** Ground without anything on it. */
+export function groundLayer(p: PaintCtx, M: Settlement): void {
+    if (p.st === 'c') meadow(p, M);
+    else parchment(p, M);
 }

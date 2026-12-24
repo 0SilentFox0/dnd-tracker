@@ -8,8 +8,16 @@ vi.mock('@/lib/utils/canvas/terrain/settlement/bounds', async (original) => {
     return {
         ...real,
         itemsIn: (...a: Parameters<typeof real.itemsIn>) => (cull.on ? real.itemsIn(...a) : a[0]),
-        inArea: (...a: Parameters<typeof real.inArea>) => !cull.on || real.inArea(...a),
         meets: (...a: Parameters<typeof real.meets>) => !cull.on || real.meets(...a),
+    };
+});
+
+vi.mock('@/lib/utils/canvas/terrain/settlement/dots', async (original) => {
+    const real = await original<typeof import('@/lib/utils/canvas/terrain/settlement/dots')>();
+
+    return {
+        ...real,
+        eachDot: (...[dots, area, ...rest]: Parameters<typeof real.eachDot>) => real.eachDot(dots, cull.on ? area : undefined, ...rest),
     };
 });
 

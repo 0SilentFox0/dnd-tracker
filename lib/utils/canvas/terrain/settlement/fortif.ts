@@ -1,10 +1,16 @@
 import { drawCone } from '@/lib/utils/canvas/terrain/settlement/roofs';
 import { linePath, type PaintCtx, polyPath, TAU } from '@/lib/utils/canvas/terrain/settlement/style';
+import { memoOn } from '@/lib/utils/common/memo-last';
 import { offsetLine, rectCorners, segInt } from '@/lib/utils/terrain/settlement/geometry';
 import { coastFns } from '@/lib/utils/terrain/settlement/scene';
 import type { Pt, Settlement, SGate, STower } from '@/types/terrain';
 
-export function wallRuns(s: Settlement): Pt[][] {
+/** The painter asks for these once for every tile, with another copy of the settlement each time. */
+const WALL = ['wallPoly', 'opts', 'river'] as const;
+
+const SHORE = ['wallPoly', 'opts', 'coast', 'seedKey', 'kind', 'w', 'h'] as const;
+
+export const wallRuns = memoOn<Settlement, (typeof SHORE)[number], Pt[][]>(SHORE, (s) => {
     const wp = s.wallPoly;
 
     if (!wp || !s.opts.wall) return [];
@@ -44,7 +50,7 @@ export function wallRuns(s: Settlement): Pt[][] {
     }
 
     return runs;
-}
+});
 
 export interface RiverCrossing {
     x: number;
@@ -52,7 +58,7 @@ export interface RiverCrossing {
     ang: number;
 }
 
-export function riverCrossings(s: Settlement): RiverCrossing[] {
+export const riverCrossings = memoOn<Settlement, (typeof WALL)[number], RiverCrossing[]>(WALL, (s) => {
     const wp = s.wallPoly;
 
     if (!wp || !s.opts.wall || !s.river) return [];
@@ -74,9 +80,11 @@ export function riverCrossings(s: Settlement): RiverCrossing[] {
     }
 
     return out;
-}
+});
 
-export function wallTowers(s: Settlement): STower[] {
+const TOWERS = [...WALL, ...SHORE, 'gates', 'gateIdx'] as const;
+
+export const wallTowers = memoOn<Settlement, (typeof TOWERS)[number], STower[]>(TOWERS, (s) => {
     const wp = s.wallPoly;
 
     if (!wp || !s.opts.wall) return [];
@@ -118,7 +126,7 @@ export function wallTowers(s: Settlement): STower[] {
     }
 
     return out;
-}
+});
 
 export function drawWallRun(p: PaintCtx, run: Pt[]): void {
     const { c, st, S } = p;
