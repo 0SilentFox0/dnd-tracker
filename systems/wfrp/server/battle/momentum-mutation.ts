@@ -175,7 +175,7 @@ function leadership(
         const lifted = withMomentum(p, true, ctx.meta.rules);
 
         return (wfrpExt(ctx.meta.rules).combat?.leadershipGained ?? []).reduce(
-            (ally, gained) => gained(ally, actor),
+            (next, gained) => gained(next, actor),
             lifted
         );
     });
