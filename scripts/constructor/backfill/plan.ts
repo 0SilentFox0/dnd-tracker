@@ -6,9 +6,10 @@ import { raceImmunityAbility } from './race-immunities-from-text';
 import { SPELL_GROUP_LOOK_BY_NAME } from './spell-group-look-by-name';
 
 import '@/lib/utils/rules/systems/registry';
-import { SPELL_FX_BY_NAME } from '@/data/library/spell-fx-by-name';
 import type { MainSkillRole } from '@/lib/constants/main-skills';
+import { parseSpellFx } from '@/lib/utils/battle/fx/spell-fx-schema';
 import type { SpellFx } from '@/lib/utils/battle/fx/spells';
+import { packLibrary } from '@/scripts/shared/pack-library';
 
 export type CampaignRows = {
     spells: { id: string; name: string; fx: unknown }[];
@@ -44,6 +45,31 @@ export type Change =
           data: { abilities: unknown[] };
           reason: string;
       };
+
+/** Campaigns made before the rename keep the old name */
+const FORMER_SPELL_NAMES: Record<string, string> = {
+    'Підняття мертвих': 'Лісове відродження',
+};
+
+function spellFxByName(): ReadonlyMap<string, SpellFx> {
+    const fxByName = new Map(
+        packLibrary('heroes-homm', 'uk')
+            .rows('spells')
+            .flatMap((row) => {
+                const fx = parseSpellFx(row.fx);
+
+                return fx ? [[String(row.name), fx] as const] : [];
+            })
+    );
+
+    for (const [former, name] of Object.entries(FORMER_SPELL_NAMES)) {
+        const fx = fxByName.get(name);
+
+        if (fx) fxByName.set(former, fx);
+    }
+
+    return fxByName;
+}
 
 function planRace(
     race: CampaignRows['races'][number],
@@ -93,8 +119,10 @@ export function planBackfill(rows: CampaignRows): {
 
     const warnings: string[] = [];
 
+    const fxByName = spellFxByName();
+
     for (const s of rows.spells) {
-        const fx = SPELL_FX_BY_NAME[s.name];
+        const fx = fxByName.get(s.name);
 
         if (s.fx == null && fx)
             changes.push({ table: 'spell', id: s.id, data: { fx } });

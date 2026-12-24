@@ -50,6 +50,24 @@ describe('planBackfill', () => {
         );
     });
 
+    it('takes the spell effect from the pack, also under the former name', () => {
+        const fxOf = (name: string) =>
+            planBackfill({ ...empty, spells: [{ id: 's', name, fx: null }] })
+                .changes;
+
+        const rebirth = [
+            {
+                table: 'spell',
+                id: 's',
+                data: { fx: { archetype: 'rebirth', element: 'nature' } },
+            },
+        ];
+
+        expect(fxOf('Лісове відродження')).toEqual(rebirth);
+        expect(fxOf('Підняття мертвих')).toEqual(rebirth);
+        expect(fxOf('Вогняна куля')).toEqual([]);
+    });
+
     it('race gets elf eye AND immunities in one change (abilities merged, immunity computed from the original row)', () => {
         const { changes } = planBackfill({
             ...empty,
