@@ -32,6 +32,7 @@ const book = (cast: object | null) =>
         view: {
             cast,
             selected: { id: 's', name: 'Іскра', level: 1 },
+            sourceOptions: [],
             slot: {
                 options: [{ key: '1', label: 'Слот 1', castLevel: 1, left: 1 }],
                 value: '1',

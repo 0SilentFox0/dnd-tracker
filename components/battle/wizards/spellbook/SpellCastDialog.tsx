@@ -3,9 +3,9 @@ import { Loader2, Sparkles } from 'lucide-react';
 
 import { btn, primaryBtn } from '../attack/shared';
 import { TargetButton } from '../TargetButton';
+import { CastSource } from './CastSource';
 import { IngredientsLine } from './IngredientsLine';
 import { SaveRolls } from './SaveRolls';
-import { SlotSelect } from './SlotSelect';
 import { SpellSummary } from './SpellSummary';
 
 import { AiRollButton, DamageDice } from '@/components/battle/hud/DiceInput';
@@ -402,7 +402,9 @@ export function SpellCastDialog({ book }: { book: Book }) {
             title={view.selected?.name ?? tw('fallbackName')}
             className={HUD_SURFACE}
         >
-            {step !== 'submitting' && !view.cast && <SlotSelect book={book} />}
+            {step !== 'submitting' &&
+                !view.cast &&
+                view.slot.options.length > 0 && <CastSource book={book} />}
             {step === 'targets' && <TargetsStep book={book} />}
             {step === 'rolls' && <RollsStep book={book} />}
             {(step === 'summary' || step === 'submitting') && (

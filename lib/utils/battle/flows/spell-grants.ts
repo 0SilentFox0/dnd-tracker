@@ -92,12 +92,13 @@ export function poolUsage(
     };
 }
 
+export const grantOptionValue = (grant: SpellGrant): string =>
+    `grant:${grant.key ?? grant.spellId}`;
+
 export function grantLabel(
     caster: BattleParticipant | null,
-    spellId: string
+    grants: SpellGrant[]
 ): LogLine | undefined {
-    const grants = grantsFor(caster, spellId);
-
     if (grants.length === 0 || !caster) return undefined;
 
     return joinLines(
@@ -154,7 +155,7 @@ export function sourceOptions(
             const usage = caster ? poolUsage(caster, grant.pool) : undefined;
 
             return {
-                value: `grant:${grant.key ?? grant.spellId}`,
+                value: grantOptionValue(grant),
                 label: itemLabel(grant, usage),
                 disabled: !!usage && usage.left < (grant.cost ?? 1),
             };

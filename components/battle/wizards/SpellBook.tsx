@@ -3,8 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { Swords } from 'lucide-react';
 
-import { CastSourceSelect } from './spellbook/CastSourceSelect';
-import { SlotSelect } from './spellbook/SlotSelect';
+import { CastSource } from './spellbook/CastSource';
 import { SpellAimPanel } from './spellbook/SpellAimPanel';
 import { SpellCastDialog } from './spellbook/SpellCastDialog';
 
@@ -103,11 +102,7 @@ export function SpellBook({ book }: { book: Book }) {
                 )}
                 {state.step === 'spell' && (
                     <div className="mt-4">
-                        {view.sourceOptions.length > 0 ? (
-                            <CastSourceSelect book={book} />
-                        ) : (
-                            <SlotSelect book={book} />
-                        )}
+                        <CastSource book={book} />
                     </div>
                 )}
                 <HudButton

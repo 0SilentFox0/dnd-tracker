@@ -8,6 +8,7 @@ import { reactionBlockerOf } from '@/lib/utils/battle/actions/access';
 import {
     costBlocked,
     grantLabel as grantLabelOf,
+    grantOptionValue,
     inlineGrantLabel,
     inlineGrantOf,
     spellBlockedBySlots,
@@ -98,7 +99,15 @@ export function buildSpellBookView({
     const labelOf = (s: BookSpell) =>
         s.grantKey
             ? inlineGrantLabel(caster, inlineGrantOf(caster, s))
-            : grantLabelOf(caster, s.id);
+            : grantLabelOf(caster, grantsOf(s));
+
+    const usedGrantLabelOf = (s: BookSpell) => {
+        if (free || state.slotKey) return undefined;
+
+        const grant = s.grantKey ? undefined : grantOf(s);
+
+        return grant ? grantLabelOf(caster, [grant]) : labelOf(s);
+    };
 
     const castPreview =
         magic && caster && selected && state.pick?.castTest
@@ -147,8 +156,8 @@ export function buildSpellBookView({
         canFastForward: scene.viewer.isDM,
         grantLabel: labelOf,
         sourceOptions,
-        sourceValue: flow.grantKey
-            ? `grant:${flow.grantKey}`
+        sourceValue: selectedGrant
+            ? grantOptionValue(selectedGrant)
             : flow.slotKey
               ? `slot:${flow.slotKey}`
               : '',
@@ -165,7 +174,7 @@ export function buildSpellBookView({
         slotCostLabel: (s: BookSpell) =>
             slotCostLabelOf(s, {
                 special: !!special,
-                grantLabel: labelOf(s),
+                grantLabel: usedGrantLabelOf(s),
                 fallback: {
                     free,
                     universal: universalSlot,

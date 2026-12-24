@@ -143,10 +143,10 @@ describe('poolUsage / labels', () => {
             { p: { max: 2 } }
         );
 
-        expect(textOf(grantLabel(c, 'fog')!)).toBe(
+        expect(textOf(grantLabel(c, grantsFor(c, 'fog'))!)).toBe(
             'Туман: Лише легендарна / лігво · 2/2 за відпочинок · Дар: За бажанням'
         );
-        expect(grantLabel(c, 'none')).toBeUndefined();
+        expect(grantLabel(c, grantsFor(c, 'none'))).toBeUndefined();
     });
 });
 
