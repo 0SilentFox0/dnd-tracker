@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { createBackgroundSchema } from '@/lib/schemas/backgrounds';
-import { createClassSchema } from '@/lib/schemas/classes';
+import { createBackgroundSchema } from '@/systems/d20/rules/backgrounds/schema';
+import { createClassSchema } from '@/systems/d20/rules/classes/schema';
 import { createFeatSchema } from '@/lib/schemas/feats';
 import { createRaceSchema } from '@/lib/schemas/races';
 import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';

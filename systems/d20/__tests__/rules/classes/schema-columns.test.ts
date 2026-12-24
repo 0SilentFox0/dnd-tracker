@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { createClassSchema, updateClassSchema } from '@/lib/schemas/classes';
+import { createClassSchema, updateClassSchema } from '@/systems/d20/rules/classes/schema';
 
 const values = Array.from({ length: 20 }, (_, i) => String(i + 1));
 

@@ -16,7 +16,7 @@ vi.mock('@/systems/d20/server/content/class-name', () => ({
 }));
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { createClassSchema, updateClassSchema } from '@/lib/schemas';
+import { createClassSchema, updateClassSchema } from '@/systems/d20/rules/classes/schema';
 import type { Actor } from '@/lib/utils/api/actor';
 import { classesResource } from '@/systems/d20/server/content/classes';
 

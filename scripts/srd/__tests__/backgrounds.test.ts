@@ -9,7 +9,7 @@ import {
 import { convertFeats } from '../convert/feats';
 import { FIXTURE_4F4_DIR, loadOpen5e } from '../lib/open5e';
 
-import { createBackgroundSchema } from '@/lib/schemas/backgrounds';
+import { createBackgroundSchema } from '@/systems/d20/rules/backgrounds/schema';
 
 const read = (name: string) =>
     JSON.parse(

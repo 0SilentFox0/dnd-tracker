@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { createBackgroundSchema } from '@/lib/schemas/backgrounds';
+import { createBackgroundSchema } from '@/systems/d20/rules/backgrounds/schema';
 
 describe('background schema', () => {
     it('defaults optional benefits without altering biography', () => {

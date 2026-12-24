@@ -7,7 +7,7 @@ vi.mock('@/lib/utils/api/translate-error', () => ({
 }));
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { createClassSchema } from '@/lib/schemas';
+import { createClassSchema } from '@/systems/d20/rules/classes/schema';
 import { importContent } from '@/lib/server/content/import/import-content';
 import { translateImportReport } from '@/lib/server/content/import/translate-report';
 import type { ImportReport } from '@/types/content-import';

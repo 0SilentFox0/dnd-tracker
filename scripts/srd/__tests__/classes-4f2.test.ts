@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { columnKey, convertClasses } from '../convert/classes';
 import { FIXTURE_4F2_DIR, loadOpen5e } from '../lib/open5e';
 
-import { createClassSchema } from '@/lib/schemas/classes';
+import { createClassSchema } from '@/systems/d20/rules/classes/schema';
 import { applyClassScale } from '@/lib/utils/abilities/class-columns';
 import type { Ability } from '@/lib/utils/abilities/schema';
 import { classPools } from '@/systems/d20/rules/hero/class-pools';

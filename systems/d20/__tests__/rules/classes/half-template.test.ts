@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import classes from '@/data/templates/srd-5.2/classes.json';
-import { createClassSchema } from '@/lib/schemas';
+import { createClassSchema } from '@/systems/d20/rules/classes/schema';
 import { toGameClassData } from '@/systems/d20/rules/classes/row';
 
 describe('SRD Bard template', () => {

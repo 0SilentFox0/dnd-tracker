@@ -30,11 +30,8 @@ vi.mock('@/lib/server/campaigns/campaign-refs', () => ({
               ),
 }));
 
-import {
-    createClassSchema,
-    createRaceSchema,
-    createSpellSchema,
-} from '@/lib/schemas';
+import { createRaceSchema, createSpellSchema } from '@/lib/schemas';
+import { createClassSchema } from '@/systems/d20/rules/classes/schema';
 import { racesResource } from '@/lib/server/content/resources/races';
 import { spellsResource } from '@/lib/server/content/resources/spells';
 import type { Actor } from '@/lib/utils/api/actor';

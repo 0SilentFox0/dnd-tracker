@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 import type { getTranslator, Translator } from '@/lib/i18n/translator';
-import { createClassSchema } from '@/lib/schemas';
+import { createClassSchema } from '@/systems/d20/rules/classes/schema';
 import { translateErrorBody } from '@/lib/utils/api/translate-error';
 
 vi.unmock('@/lib/i18n/translator');

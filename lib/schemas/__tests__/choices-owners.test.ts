@@ -1,12 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-    createClassSchema,
-    createRaceSchema,
-    createSpellSchema,
-    updateClassSchema,
-    updateSpellSchema,
-} from '@/lib/schemas';
+import { createRaceSchema, createSpellSchema, updateSpellSchema } from '@/lib/schemas';
+import { createClassSchema, updateClassSchema } from '@/systems/d20/rules/classes/schema';
 
 const column = (key: string) => ({
     key,

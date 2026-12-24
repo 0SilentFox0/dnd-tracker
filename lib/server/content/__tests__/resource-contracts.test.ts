@@ -4,8 +4,8 @@ import { z } from 'zod';
 import {
     createBackgroundSchema,
     updateBackgroundSchema,
-} from '@/lib/schemas/backgrounds';
-import { createClassSchema, updateClassSchema } from '@/lib/schemas/classes';
+} from '@/systems/d20/rules/backgrounds/schema';
+import { createClassSchema, updateClassSchema } from '@/systems/d20/rules/classes/schema';
 import { createFeatSchema, updateFeatSchema } from '@/lib/schemas/feats';
 import { createContentActions } from '@/lib/server/assistant/actions/content';
 import { createActionCatalog } from '@/lib/server/assistant/catalog';

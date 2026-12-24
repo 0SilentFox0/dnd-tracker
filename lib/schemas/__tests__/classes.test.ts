@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { CharacterClassesSchema, createClassSchema } from '@/lib/schemas';
+import { CharacterClassesSchema } from '@/lib/schemas';
+import { createClassSchema } from '@/systems/d20/rules/classes/schema';
 
 describe('createClassSchema', () => {
     it('fills defaults', () => {

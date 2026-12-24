@@ -4,7 +4,7 @@ import '@/lib/test/install-systems';
 import {
     createBackgroundSchema,
     updateBackgroundSchema,
-} from '@/lib/schemas/backgrounds';
+} from '@/systems/d20/rules/backgrounds/schema';
 import { stubImportDeps } from '@/lib/server/content/__tests__/stub-import-deps';
 
 vi.mock('@/lib/db', () => ({ prisma: {} }));
@@ -17,18 +17,8 @@ import { readSrdData, readSrdManifest, toImportRows } from '../lib/data-files';
 import { OPEN5E_SHA } from '../lib/source';
 import { SRD_KINDS, type SrdKind } from '../lib/types';
 
-import {
-    createArtifactSchema,
-    createClassSchema,
-    createRaceSchema,
-    createSpellGroupSchema,
-    createSpellSchema,
-    patchArtifactSchema,
-    updateClassSchema,
-    updateRaceSchema,
-    updateSpellGroupSchema,
-    updateSpellSchema,
-} from '@/lib/schemas';
+import { createArtifactSchema, createRaceSchema, createSpellGroupSchema, createSpellSchema, patchArtifactSchema, updateRaceSchema, updateSpellGroupSchema, updateSpellSchema } from '@/lib/schemas';
+import { createClassSchema, updateClassSchema } from '@/systems/d20/rules/classes/schema';
 import { createFeatSchema, updateFeatSchema } from '@/lib/schemas/feats';
 import { createUnitSchema, updateUnitSchema } from '@/lib/schemas/units';
 import type { AnyContentResource } from '@/lib/server/content/define-resource';

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { readSrdData, toImportRows } from '../lib/data-files';
 
-import { createClassSchema } from '@/lib/schemas/classes';
+import { createClassSchema } from '@/systems/d20/rules/classes/schema';
 import {
     applyClassScale,
     columnRefIssues,

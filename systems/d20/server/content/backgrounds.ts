@@ -6,7 +6,7 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
     createBackgroundSchema,
     updateBackgroundSchema,
-} from '@/lib/schemas/backgrounds';
+} from '@/systems/d20/rules/backgrounds/schema';
 import { backgroundInUse } from '@/systems/d20/server/content/background-usage';
 import { nameTaken } from '@/lib/server/content/name-taken';
 import {
