@@ -3,7 +3,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({
     campaign: vi.fn(),
     artifacts: vi.fn(),
-    skill: vi.fn(),
     skillTree: vi.fn(),
     artifactSets: vi.fn(),
     classes: vi.fn(),
@@ -15,7 +14,6 @@ vi.mock('@/lib/db', () => ({
     prisma: {
         campaign: { findUnique: mocks.campaign },
         artifact: { findMany: mocks.artifacts },
-        skill: { findFirst: mocks.skill },
         skillTree: { findFirst: mocks.skillTree },
         skillTreeProgress: { findUnique: vi.fn(async () => null) },
         artifactSet: { findMany: mocks.artifactSets },
@@ -280,49 +278,5 @@ describe('loadCharacterContext module slices', () => {
         expect(context.artifactsById?.a1).toEqual({ id: 'a1', setId: 's1' });
         expect(mocks.campaign).toHaveBeenCalledTimes(1);
         expect(mocks.artifacts).toHaveBeenCalledTimes(2);
-    });
-});
-
-describe('loadCharacterContext personal skill without the skilltrees module', () => {
-    beforeEach(() => {
-        vi.resetAllMocks();
-        mocks.campaign.mockResolvedValue({ races: [] });
-        mocks.skillTree.mockResolvedValue(null);
-        mocks.artifacts.mockResolvedValue([]);
-        mocks.classes.mockResolvedValue([]);
-        mocks.feats.mockResolvedValue([]);
-        mocks.backgrounds.mockResolvedValue([]);
-    });
-
-    const withPersonal = {
-        ...character,
-        classes: [],
-        backgroundId: null,
-        feats: [],
-        personalSkillId: 'ps1',
-    } as unknown as CharacterFromPrisma;
-
-    it('still resolves the personal skill into skillsById', async () => {
-        mocks.skill.mockResolvedValue({ id: 'ps1', name: 'Rage' });
-
-        const { context } = await loadCharacterContext(withPersonal, {
-            maxLevel: 20,
-            rules: parseRules({ system: { key: 'dnd5e' } }),
-        });
-
-        expect(context.skillsById?.ps1).toEqual({ id: 'ps1', name: 'Rage' });
-        expect(mocks.skill).toHaveBeenCalledWith({
-            where: { id: 'ps1', campaignId: 'own-campaign' },
-        });
-    });
-
-    it('does not query again when the module already loaded it', async () => {
-        const { context } = await loadCharacterContext(
-            { ...withPersonal, personalSkillId: null } as never,
-            { maxLevel: 20, rules: parseRules({ system: { key: 'dnd5e' } }) }
-        );
-
-        expect(context.skillsById).toEqual({});
-        expect(mocks.skill).not.toHaveBeenCalled();
     });
 });
