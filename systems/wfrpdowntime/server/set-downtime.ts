@@ -4,8 +4,8 @@ import type {
     Ailment,
     DowntimeState,
     Endeavour,
-} from '@/systems/wfrp/rules/downtime/types';
-import type { DowntimeSetInput } from '@/systems/wfrp/server/downtime-schemas';
+} from '@/systems/wfrpdowntime/rules/types';
+import type { DowntimeSetInput } from '@/systems/wfrpdowntime/server/schemas';
 
 export const endeavourList = (input: DowntimeSetInput): Endeavour[] =>
     input.endeavours ?? (input.endeavour ? [input.endeavour] : []);

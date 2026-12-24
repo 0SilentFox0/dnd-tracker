@@ -2,8 +2,8 @@ import {
     campaignGate,
     defineCharacterOperation,
 } from '@/lib/server/systems/kit';
-import { undoPeriod } from '@/systems/wfrp/server/downtime';
-import { downtimePeriodUndoSchema } from '@/systems/wfrp/server/downtime-schemas';
+import { undoPeriod } from '@/systems/wfrpdowntime/server/handler';
+import { downtimePeriodUndoSchema } from '@/systems/wfrpdowntime/server/schemas';
 
 export const downtimePeriodUndoOperation = defineCharacterOperation({
     name: 'downtime.period.undo',

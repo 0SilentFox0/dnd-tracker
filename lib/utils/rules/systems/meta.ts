@@ -16,6 +16,7 @@ import { OPPORTUNITY_META } from '@/systems/opportunity/meta';
 import { RETALIATION_META } from '@/systems/retaliation/meta';
 import { SKILLTREES_META } from '@/systems/skilltrees/meta';
 import { WFRP_META } from '@/systems/wfrp/meta';
+import { WFRPDOWNTIME_META } from '@/systems/wfrpdowntime/meta';
 // </systems:generated>
 
 export type SystemPageScope =
@@ -248,6 +249,7 @@ export const SYSTEM_META = [
     RETALIATION_META,
     SKILLTREES_META,
     WFRP_META,
+    WFRPDOWNTIME_META,
     // </systems:generated>
 ] as const satisfies readonly SystemMeta[];
 

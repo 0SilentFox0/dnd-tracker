@@ -77,7 +77,7 @@ import {
     passPeriod,
     setDowntime,
     undoPeriod,
-} from '@/systems/wfrp/server/downtime/handler';
+} from '@/systems/wfrpdowntime/server/handler';
 import { settlePending } from '@/systems/wfrp/server/pending-handler';
 
 const FOREIGN = {

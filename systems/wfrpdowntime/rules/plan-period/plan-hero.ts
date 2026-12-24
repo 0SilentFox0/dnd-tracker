@@ -1,41 +1,36 @@
 import { currentHp, withHp } from '@/lib/utils/characters/resources/hp';
-import {
-    bonus,
-    skillTarget,
-} from '@/systems/wfrp/rules/characteristics/derive';
-import { foldCharacteristics } from '@/systems/wfrp/rules/characteristics/fold';
-import { tickAilments } from '@/systems/wfrp/rules/downtime/ailments';
-import { REST_HEAL_MULTIPLIER } from '@/systems/wfrp/rules/downtime/constants';
-import { rollEvent } from '@/systems/wfrp/rules/downtime/event';
+import { bonus, foldCharacteristics, skillTarget, WFRP_TEST_GROUPS } from '@/systems/wfrp/rules/public';
+import { tickAilments } from '@/systems/wfrpdowntime/rules/ailments';
+import { REST_HEAL_MULTIPLIER } from '@/systems/wfrpdowntime/rules/constants';
+import { rollEvent } from '@/systems/wfrpdowntime/rules/event';
 import {
     healFumbleWounds,
     healWounds,
     rollDailyRecovery,
-} from '@/systems/wfrp/rules/downtime/heal';
+} from '@/systems/wfrpdowntime/rules/heal';
 import {
     downtimeModsOf,
     healWoundsOf,
-} from '@/systems/wfrp/rules/downtime/mods';
+} from '@/systems/wfrpdowntime/rules/mods';
 import {
     dutyOf,
     markOf,
     reduceNearest,
-} from '@/systems/wfrp/rules/downtime/plan-period/duty';
-import { endeavoursOf } from '@/systems/wfrp/rules/downtime/plan-period/endeavours';
-import { finishHero } from '@/systems/wfrp/rules/downtime/plan-period/finish';
+} from '@/systems/wfrpdowntime/rules/plan-period/duty';
+import { endeavoursOf } from '@/systems/wfrpdowntime/rules/plan-period/endeavours';
+import { finishHero } from '@/systems/wfrpdowntime/rules/plan-period/finish';
 import type {
     Ctx,
     Duty,
     Finish,
     PeriodHero,
     PlannedHero,
-} from '@/systems/wfrp/rules/downtime/plan-period/types';
+} from '@/systems/wfrpdowntime/rules/plan-period/types';
 import type {
     Ailment,
     DowntimeState,
     PeriodSummary,
-} from '@/systems/wfrp/rules/downtime/types';
-import { WFRP_TEST_GROUPS } from '@/systems/wfrp/rules/percentile/test-groups';
+} from '@/systems/wfrpdowntime/rules/types';
 
 export function dailyRecovery(
     h: PeriodHero,

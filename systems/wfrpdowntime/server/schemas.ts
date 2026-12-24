@@ -1,8 +1,8 @@
 import { z } from 'zod';
 
-import { CANON_ENDEAVOURS_MAX } from '@/systems/wfrp/rules/downtime/constants';
-import { AilmentInputSchema, EndeavourSchema } from '@/systems/wfrp/rules/downtime/schema';
-import { AILMENTS_MAX } from '@/systems/wfrp/rules/spell-state';
+import { CANON_ENDEAVOURS_MAX } from '@/systems/wfrpdowntime/rules/constants';
+import { AilmentInputSchema, EndeavourSchema } from '@/systems/wfrpdowntime/rules/schema';
+import { AILMENTS_MAX } from '@/systems/wfrp/rules/public';
 
 const characterIds = z.array(z.string().min(1).max(64)).min(1).max(50);
 

@@ -4,18 +4,15 @@ import { ContentError } from '@/lib/server/systems/kit';
 import type { CampaignAccessResult } from '@/lib/utils/api/api-auth';
 import { applyStashAction } from '@/lib/utils/inventory/stash-actions';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
-import { keepForeign } from '@/systems/wfrp/rules/characteristics/foreign';
-import type { Characteristics } from '@/systems/wfrp/rules/characteristics/keys';
-import { readCharacteristics } from '@/systems/wfrp/rules/characteristics/keys';
+import { type Characteristics, keepForeign, readCharacteristics, WFRP_ERRORS } from '@/systems/wfrp/rules/public';
 import type {
     CareerMark,
     DowntimeState,
     PeriodSnapshot,
-} from '@/systems/wfrp/rules/downtime/types';
-import type { Locked, Tx } from '@/systems/wfrp/server/downtime/repo';
-import * as repo from '@/systems/wfrp/server/downtime/repo';
-import type { Income } from '@/systems/wfrp/server/downtime/types';
+} from '@/systems/wfrpdowntime/rules/types';
+import type { Locked, Tx } from '@/systems/wfrpdowntime/server/repo';
+import * as repo from '@/systems/wfrpdowntime/server/repo';
+import type { Income } from '@/systems/wfrpdowntime/server/types';
 import type { CharacterResources } from '@/types/characters';
 
 type Campaign = CampaignAccessResult['campaign'];

@@ -1,5 +1,4 @@
-import type { CharacteristicReader } from '../characteristics/extension-types';
-import type { Characteristics } from '../characteristics/keys';
+import type { CharacteristicReader, Characteristics } from '@/systems/wfrp/rules/public';
 import { readDowntime } from './read';
 import type { DowntimeState } from './types';
 

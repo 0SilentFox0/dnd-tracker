@@ -1,16 +1,9 @@
-import type { CoinAmount } from '../careers/status';
-import {
-    CHARACTERISTIC_KEYS,
-    SKILL_ADVANCE_KEY_RE,
-    SPEC_RE,
-} from '../characteristics/constants';
-import { AILMENTS_MAX } from '../spell-state';
+import { AILMENTS_MAX, CHARACTERISTIC_KEYS, type CoinAmount, isInt, isStr, SKILL_ADVANCE_KEY_RE, SPEC_RE } from '@/systems/wfrp/rules/public';
 import { CANON_ENDEAVOURS_MAX, MAX_DAYS } from './constants';
 import { type Ailment, type DowntimeState, type Endeavour, type PeriodSnapshot, type TrainingCredit } from './types';
 
 import { COINS } from '@/lib/constants/inventory';
 import { isRecord } from '@/lib/utils/common/is-record';
-import { isInt, isStr } from '@/systems/wfrp/rules/guards';
 
 const AILMENT_KINDS: readonly unknown[] = ['festering', 'disease', 'injury'];
 

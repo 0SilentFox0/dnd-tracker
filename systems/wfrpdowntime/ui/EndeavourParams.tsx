@@ -3,11 +3,8 @@ import { useTranslations } from 'next-intl';
 import { Input } from '@/components/ui/input';
 import { SelectField } from '@/components/ui/select-field';
 import { SwitchField } from '@/components/ui/switch-field';
-import {
-    CHARACTERISTIC_KEYS,
-    SPEC_RE,
-} from '@/systems/wfrp/rules/characteristics/constants';
-import type { Endeavour } from '@/systems/wfrp/rules/downtime/types';
+import { CHARACTERISTIC_KEYS, SPEC_RE } from '@/systems/wfrp/rules/public';
+import type { Endeavour } from '@/systems/wfrpdowntime/rules/types';
 
 type Earn = Extract<Endeavour, { kind: 'earn' }>;
 

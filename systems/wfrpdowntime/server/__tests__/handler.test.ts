@@ -11,12 +11,12 @@ import { ContentError } from '@/lib/server/content/errors';
 import { writeInventoryLog } from '@/lib/server/inventory/log';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
-import { planPeriod } from '@/systems/wfrp/rules/downtime/plan-period';
+import { planPeriod } from '@/systems/wfrpdowntime/rules/plan-period';
 import {
     passPeriod,
     setDowntime,
     undoPeriod,
-} from '@/systems/wfrp/server/downtime';
+} from '@/systems/wfrpdowntime/server/handler';
 
 vi.mock('@/lib/db', () => ({
     prisma: {
@@ -50,7 +50,7 @@ vi.mock('@/lib/utils/rules/systems', async (orig) => ({
 vi.mock('@/lib/utils/characters/hero-hp', () => ({
     characterBaseHp: () => ({ total: 20 }),
 }));
-vi.mock('@/systems/wfrp/rules/downtime/plan-period', () => ({
+vi.mock('@/systems/wfrpdowntime/rules/plan-period', () => ({
     planPeriod: vi.fn(),
 }));
 vi.mock('@/systems/wfrp/server/careers/row', () => ({

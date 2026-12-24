@@ -1,5 +1,4 @@
-import type { SlModel } from '../percentile/resolve';
-import { difficultyStepSl } from '../percentile/test-bonus';
+import { difficultyStepSl, type SlModel } from '@/systems/wfrp/rules/public';
 import {
     ENDEAVOUR_DIFFICULTY,
     FESTERING_FAIL_WOUNDS,

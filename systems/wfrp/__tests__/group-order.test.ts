@@ -11,7 +11,6 @@ const EDGES: Record<string, Pick<SystemMeta, 'requires' | 'after'>> = {
     careers: {},
     corruption: {},
     creation: { requires: ['careers'] },
-    downtime: { requires: ['careers'] },
     magic: { requires: ['careers'], after: ['psychology'] },
     psychology: {},
 };

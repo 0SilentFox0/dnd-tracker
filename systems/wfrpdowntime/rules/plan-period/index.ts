@@ -1,18 +1,18 @@
-import { collectOutcomes } from '@/systems/wfrp/rules/downtime/plan-period/endeavours';
-import { planHero } from '@/systems/wfrp/rules/downtime/plan-period/plan-hero';
+import { collectOutcomes } from '@/systems/wfrpdowntime/rules/plan-period/endeavours';
+import { planHero } from '@/systems/wfrpdowntime/rules/plan-period/plan-hero';
 import type {
     Ctx,
     PeriodInput,
     PlannedHero,
-} from '@/systems/wfrp/rules/downtime/plan-period/types';
-import { editionOf } from '@/systems/wfrp/rules/edition/read';
+} from '@/systems/wfrpdowntime/rules/plan-period/types';
+import { editionOf } from '@/systems/wfrp/rules/public';
 
 export type {
     PeriodHero,
     PeriodInput,
     PeriodPresets,
     PlannedHero,
-} from '@/systems/wfrp/rules/downtime/plan-period/types';
+} from '@/systems/wfrpdowntime/rules/plan-period/types';
 
 export function planPeriod(input: PeriodInput): PlannedHero[] {
     const edition = editionOf(input.rules);

@@ -34,7 +34,7 @@ vi.mock('@/lib/hooks/characters', () => ({
         ],
     }),
 }));
-vi.mock('@/systems/wfrp/hooks/downtime', async (orig) => ({
+vi.mock('@/systems/wfrpdowntime/hooks', async (orig) => ({
     ...(await orig<object>()),
     useDowntime: () => ({ mutateOk: mocks.save, isPending: false }),
 }));

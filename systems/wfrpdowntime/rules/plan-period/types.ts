@@ -1,18 +1,14 @@
 import { type Ruleset } from '@/lib/utils/battle/kit';
 import type { Rng } from '@/lib/utils/common/rng';
-import type { CareerState } from '@/systems/wfrp/rules/careers/state';
-import type { CoinAmount } from '@/systems/wfrp/rules/careers/status';
-import type { Characteristics } from '@/systems/wfrp/rules/characteristics/keys';
-import { type PeriodCareer } from '@/systems/wfrp/rules/downtime/career-duty';
-import type { EndeavourOutcome } from '@/systems/wfrp/rules/downtime/endeavours';
+import { type CareerState, type Characteristics, type CoinAmount, editionOf, type WfrpRulesRef } from '@/systems/wfrp/rules/public';
+import { type PeriodCareer } from '@/systems/wfrpdowntime/rules/career-duty';
+import type { EndeavourOutcome } from '@/systems/wfrpdowntime/rules/endeavours';
 import type {
     DowntimeState,
     EndeavourSummary,
     PeriodSnapshot,
     PeriodSummary,
-} from '@/systems/wfrp/rules/downtime/types';
-import { editionOf } from '@/systems/wfrp/rules/edition/read';
-import type { WfrpRulesRef } from '@/systems/wfrp/rules/extensions';
+} from '@/systems/wfrpdowntime/rules/types';
 import type { Ability } from '@/types/abilities';
 import type { CharacterResources } from '@/types/characters';
 

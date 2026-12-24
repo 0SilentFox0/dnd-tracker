@@ -1,5 +1,4 @@
-import type { WfrpPendingAilment } from '../spell-state';
-import { AILMENTS_MAX } from '../spell-state';
+import { AILMENTS_MAX, type WfrpPendingAilment } from '@/systems/wfrp/rules/public';
 import { FESTERING_RENEW_DAYS } from './constants';
 import { type Ailment } from './types';
 

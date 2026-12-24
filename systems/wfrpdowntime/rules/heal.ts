@@ -1,4 +1,4 @@
-import type { TestOutcome } from '../percentile/resolve';
+import type { TestOutcome } from '@/systems/wfrp/rules/public';
 import { CANON_RECOVERY_DIFFICULTY } from './constants';
 import { rollDowntimeTest } from './roll';
 

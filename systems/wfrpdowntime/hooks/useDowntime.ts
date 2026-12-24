@@ -9,12 +9,12 @@ import {
     postDowntimePeriod,
     postDowntimePeriodUndo,
     putDowntime,
-} from '@/systems/wfrp/api/downtime';
+} from '@/systems/wfrpdowntime/api/downtime';
 import type {
     DowntimePeriodBody,
     DowntimePeriodUndoBody,
     DowntimeSetBody,
-} from '@/systems/wfrp/rules/downtime/api-types';
+} from '@/systems/wfrpdowntime/rules/api-types';
 import type { Character } from '@/types/characters';
 
 const periodKeys = (c: string) => [

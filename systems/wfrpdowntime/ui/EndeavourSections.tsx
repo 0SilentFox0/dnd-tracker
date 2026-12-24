@@ -10,8 +10,8 @@ import {
 
 import { HudSection } from '@/components/hud/form';
 import { Button } from '@/components/ui/button';
-import { CANON_ENDEAVOURS_MAX } from '@/systems/wfrp/rules/downtime/constants';
-import type { Endeavour } from '@/systems/wfrp/rules/downtime/types';
+import { CANON_ENDEAVOURS_MAX } from '@/systems/wfrpdowntime/rules/constants';
+import type { Endeavour } from '@/systems/wfrpdowntime/rules/types';
 
 type Patient = { id: string; name: string };
 

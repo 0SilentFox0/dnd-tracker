@@ -3,15 +3,15 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import '@/lib/test/install-systems';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { applyStashAction } from '@/lib/utils/inventory/stash-actions';
-import { planPeriod } from '@/systems/wfrp/rules/downtime/plan-period';
+import { planPeriod } from '@/systems/wfrpdowntime/rules/plan-period';
 import {
     careerLookup,
     gainPeriodIncomes,
     planDowntimePeriod,
-} from '@/systems/wfrp/server/downtime/plan-period';
-import * as repo from '@/systems/wfrp/server/downtime/repo';
+} from '@/systems/wfrpdowntime/server/plan-period';
+import * as repo from '@/systems/wfrpdowntime/server/repo';
 
-vi.mock('@/systems/wfrp/server/downtime/repo', () => ({
+vi.mock('@/systems/wfrpdowntime/server/repo', () => ({
     lockHeroes: vi.fn(),
     lockArtifacts: vi.fn(),
     loadStash: vi.fn(),
@@ -22,7 +22,7 @@ vi.mock('@/lib/utils/inventory/stash-actions', () => ({
 vi.mock('@/lib/utils/characters/hero-hp', () => ({
     characterBaseHp: () => ({ total: 20 }),
 }));
-vi.mock('@/systems/wfrp/rules/downtime/plan-period', () => ({
+vi.mock('@/systems/wfrpdowntime/rules/plan-period', () => ({
     planPeriod: vi.fn(),
 }));
 vi.mock('@/systems/wfrp/server/careers/row', () => ({

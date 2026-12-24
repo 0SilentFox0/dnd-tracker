@@ -507,6 +507,10 @@
     "opportunity": {
       "name": "Opportunity attacks",
       "summary": "Leaving a melee reach provokes an attack of opportunity."
+    },
+    "wfrpdowntime": {
+      "name": "Downtime",
+      "summary": "Endeavours between adventures: earning, training, healing, ailments and events of the passed period."
     }
   },
   "alignments": {

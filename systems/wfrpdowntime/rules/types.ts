@@ -1,7 +1,5 @@
-import type { CoinAmount } from '../careers/status';
-import type { TestOutcome } from '../percentile/resolve';
+import type { CoinAmount, TestOutcome, WfrpConditionKey } from '@/systems/wfrp/rules/public';
 
-import type { WfrpConditionKey } from '@/systems/wfrp/constants/conditions';
 import type { LogLine } from '@/types/text';
 
 /** Mirror of `CareerSnapshot` */

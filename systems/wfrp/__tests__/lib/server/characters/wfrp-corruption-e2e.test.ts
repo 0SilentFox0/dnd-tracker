@@ -77,7 +77,7 @@ import {
 import { advanceOperation } from '@/systems/wfrp/server/operations/advance';
 import { corruptionGrantOperation } from '@/systems/wfrp/server/operations/corruption';
 import { corruptionUndoOperation } from '@/systems/wfrp/server/operations/corruption-undo';
-import { downtimeSetOperation } from '@/systems/wfrp/server/operations/downtime';
+import { downtimeSetOperation } from '@/systems/wfrpdowntime/server/operations/set';
 
 const hero = (
     id: string,

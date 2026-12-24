@@ -1,10 +1,6 @@
 import { z } from 'zod';
 
-import {
-    CHARACTERISTIC_KEYS,
-    SKILL_ADVANCE_KEY_RE,
-    SPEC_RE,
-} from '../characteristics/constants';
+import { CHARACTERISTIC_KEYS, SKILL_ADVANCE_KEY_RE, SPEC_RE } from '@/systems/wfrp/rules/public';
 
 const TrainParamsSchema = z
     .strictObject({

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { AILMENTS_MAX } from '../../spell-state';
+import { AILMENTS_MAX } from '@/systems/wfrp/rules/spell-state';
 import { settlePendingAilments } from '../pending-ailments';
 import { type Ailment } from '../types';
 

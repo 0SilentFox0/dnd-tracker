@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { bookExample, CANON, LEGACY } from './book-example';
+import { bookExample, CANON, LEGACY } from '@/systems/wfrp/__tests__/canon/book-example';
 
 import { bonus } from '@/systems/wfrp/rules/characteristics/derive';
 import {
@@ -11,23 +11,23 @@ import {
     burdenOfPower,
     effectiveStatus,
     regainStanding,
-} from '@/systems/wfrp/rules/downtime/career-duty';
-import { CANON_ENDEAVOURS_MAX } from '@/systems/wfrp/rules/downtime/constants';
-import { resolveEndeavour } from '@/systems/wfrp/rules/downtime/endeavours';
+} from '@/systems/wfrpdowntime/rules/career-duty';
+import { CANON_ENDEAVOURS_MAX } from '@/systems/wfrpdowntime/rules/constants';
+import { resolveEndeavour } from '@/systems/wfrpdowntime/rules/endeavours';
 import {
     healEndeavourWounds,
     healFumbleWounds,
     rollDailyRecovery,
-} from '@/systems/wfrp/rules/downtime/heal';
+} from '@/systems/wfrpdowntime/rules/heal';
 import {
     type PeriodHero,
     type PeriodInput,
     planPeriod,
-} from '@/systems/wfrp/rules/downtime/plan-period';
+} from '@/systems/wfrpdowntime/rules/plan-period';
 import type {
     DowntimeState,
     Endeavour,
-} from '@/systems/wfrp/rules/downtime/types';
+} from '@/systems/wfrpdowntime/rules/types';
 
 const rng = () => 0.5;
 

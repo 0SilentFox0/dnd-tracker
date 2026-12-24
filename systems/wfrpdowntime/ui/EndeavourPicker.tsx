@@ -2,20 +2,16 @@
 
 import { useTranslations } from 'next-intl';
 
-import { skillLabel } from '../skill-label';
+import { skillLabel } from '@/systems/wfrp/ui/public';
 import { EarnParams, TrainParams } from './EndeavourParams';
 
 import { Input } from '@/components/ui/input';
 import { SelectField } from '@/components/ui/select-field';
-import {
-    CHARACTERISTIC_KEYS,
-    SPEC_RE,
-} from '@/systems/wfrp/rules/characteristics/constants';
+import { CHARACTERISTIC_KEYS, skillAdvanceKey, SPEC_RE } from '@/systems/wfrp/rules/public';
 import type {
     Endeavour,
     EndeavourKind,
-} from '@/systems/wfrp/rules/downtime/types';
-import { skillAdvanceKey } from '@/systems/wfrp/rules/skills/catalog';
+} from '@/systems/wfrpdowntime/rules/types';
 
 const KINDS: EndeavourKind[] = ['earn', 'train', 'tend', 'rest', 'custom'];
 

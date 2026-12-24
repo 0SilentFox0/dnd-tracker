@@ -9,39 +9,39 @@ import {
 import {
     effectiveStatus,
     hardlyWorkingCoins,
-} from '@/systems/wfrp/rules/downtime/career-duty';
+} from '@/systems/wfrpdowntime/rules/career-duty';
 import {
     careerDuty,
     dutyOf,
     markOf,
     reduceNearest,
-} from '@/systems/wfrp/rules/downtime/plan-period/duty';
+} from '@/systems/wfrpdowntime/rules/plan-period/duty';
 import {
     collectOutcomes,
     endeavoursOf,
     runEndeavour,
     sumCoins,
-} from '@/systems/wfrp/rules/downtime/plan-period/endeavours';
+} from '@/systems/wfrpdowntime/rules/plan-period/endeavours';
 import {
     finishHero,
     snapshotAfter,
-} from '@/systems/wfrp/rules/downtime/plan-period/finish';
+} from '@/systems/wfrpdowntime/rules/plan-period/finish';
 import {
     dailyRecovery,
     periodSummary,
     planHero,
-} from '@/systems/wfrp/rules/downtime/plan-period/plan-hero';
+} from '@/systems/wfrpdowntime/rules/plan-period/plan-hero';
 import type {
     Ctx,
     Outcome,
     PeriodHero,
     PeriodInput,
-} from '@/systems/wfrp/rules/downtime/plan-period/types';
+} from '@/systems/wfrpdowntime/rules/plan-period/types';
 import type {
     Ailment,
     DowntimeState,
     Endeavour,
-} from '@/systems/wfrp/rules/downtime/types';
+} from '@/systems/wfrpdowntime/rules/types';
 import { editionOf } from '@/systems/wfrp/rules/edition/read';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 

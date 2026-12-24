@@ -5,19 +5,14 @@ import { ContentError } from '@/lib/server/systems/kit';
 import type { CampaignAccessResult } from '@/lib/utils/api/api-auth';
 import { characterBaseHp } from '@/lib/utils/characters/hero-hp';
 import { applyStashAction } from '@/lib/utils/inventory/stash-actions';
-import { keepForeign } from '@/systems/wfrp/rules/characteristics/foreign';
-import { readCharacteristics } from '@/systems/wfrp/rules/characteristics/keys';
-import type { PeriodCareer } from '@/systems/wfrp/rules/downtime/career-duty';
-import type { PeriodHero } from '@/systems/wfrp/rules/downtime/plan-period';
-import { planPeriod } from '@/systems/wfrp/rules/downtime/plan-period';
-import { toCareerData } from '@/systems/wfrp/server/careers/row';
-import type { HeroRow, Locked, Tx } from '@/systems/wfrp/server/downtime/repo';
-import * as repo from '@/systems/wfrp/server/downtime/repo';
-import type { Income } from '@/systems/wfrp/server/downtime/types';
-import {
-    loadTalentFeats,
-    talentAbilitiesOf,
-} from '@/systems/wfrp/server/talents';
+import { keepForeign, readCharacteristics } from '@/systems/wfrp/rules/public';
+import type { PeriodCareer } from '@/systems/wfrpdowntime/rules/career-duty';
+import type { PeriodHero } from '@/systems/wfrpdowntime/rules/plan-period';
+import { planPeriod } from '@/systems/wfrpdowntime/rules/plan-period';
+import { loadTalentFeats, talentAbilitiesOf, toCareerData } from '@/systems/wfrp/server/public';
+import type { HeroRow, Locked, Tx } from '@/systems/wfrpdowntime/server/repo';
+import * as repo from '@/systems/wfrpdowntime/server/repo';
+import type { Income } from '@/systems/wfrpdowntime/server/types';
 import type { CharacterResources } from '@/types/characters';
 import type { FeatData } from '@/types/choices';
 

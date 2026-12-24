@@ -9,42 +9,35 @@ import {
 } from '@/lib/server/systems/kit';
 import type { CampaignAccessResult } from '@/lib/utils/api/api-auth';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
-import { foldCharacteristics } from '@/systems/wfrp/rules/characteristics/fold';
-import { keepForeign } from '@/systems/wfrp/rules/characteristics/foreign';
-import { readCharacteristics } from '@/systems/wfrp/rules/characteristics/keys';
+import { editionOf, foldCharacteristics, keepForeign, readCharacteristics, WFRP_ERRORS } from '@/systems/wfrp/rules/public';
 import type {
     DowntimePeriodResult,
     DowntimeSetResult,
-} from '@/systems/wfrp/rules/downtime/api-types';
-import { MAX_DAYS } from '@/systems/wfrp/rules/downtime/constants';
+} from '@/systems/wfrpdowntime/rules/api-types';
+import { MAX_DAYS } from '@/systems/wfrpdowntime/rules/constants';
 import {
     endeavourMods,
     validateEndeavour,
-} from '@/systems/wfrp/rules/downtime/endeavours';
-import type { DowntimeState } from '@/systems/wfrp/rules/downtime/types';
-import { editionOf } from '@/systems/wfrp/rules/edition';
+} from '@/systems/wfrpdowntime/rules/endeavours';
+import type { DowntimeState } from '@/systems/wfrpdowntime/rules/types';
 import {
     careerLookup,
     planDowntimePeriod,
-} from '@/systems/wfrp/server/downtime/plan-period';
-import * as repo from '@/systems/wfrp/server/downtime/repo';
+} from '@/systems/wfrpdowntime/server/plan-period';
+import * as repo from '@/systems/wfrpdowntime/server/repo';
 import {
     endeavourList,
     nextDowntimeState,
     tendPatientIds,
-} from '@/systems/wfrp/server/downtime/set-downtime';
-import type { Income } from '@/systems/wfrp/server/downtime/types';
-import { planUndo } from '@/systems/wfrp/server/downtime/undo-period';
+} from '@/systems/wfrpdowntime/server/set-downtime';
+import type { Income } from '@/systems/wfrpdowntime/server/types';
+import { planUndo } from '@/systems/wfrpdowntime/server/undo-period';
 import type {
     DowntimePeriodInput,
     DowntimePeriodUndoInput,
     DowntimeSetInput,
-} from '@/systems/wfrp/server/downtime-schemas';
-import {
-    loadTalentFeats,
-    talentAbilitiesOf,
-} from '@/systems/wfrp/server/talents';
+} from '@/systems/wfrpdowntime/server/schemas';
+import { loadTalentFeats, talentAbilitiesOf } from '@/systems/wfrp/server/public';
 import type { Purse } from '@/types/inventory';
 
 function assertDowntimeSupported(access: CampaignAccessResult) {

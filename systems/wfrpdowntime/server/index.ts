@@ -3,16 +3,16 @@ import {
     withCharacterId,
 } from '@/lib/server/systems/kit';
 import type { SystemOperation, SystemServer } from '@/lib/server/systems/types';
-import type { Addon } from '@/lib/utils/rules/systems/compose';
-import { AILMENT_SETTLER } from '@/systems/wfrp/server/downtime/settle-ailments';
+import { defineAddon } from '@/lib/utils/rules/systems/compose';
+import { AILMENT_SETTLER } from '@/systems/wfrpdowntime/server/settle-ailments';
 import {
     downtimePeriodSchema,
     downtimePeriodUndoSchema,
     downtimeSetSchema,
-} from '@/systems/wfrp/server/downtime-schemas';
-import { downtimeSetOperation } from '@/systems/wfrp/server/operations/downtime';
-import { downtimePeriodOperation } from '@/systems/wfrp/server/operations/downtime-period';
-import { downtimePeriodUndoOperation } from '@/systems/wfrp/server/operations/downtime-period-undo';
+} from '@/systems/wfrpdowntime/server/schemas';
+import { downtimeSetOperation } from '@/systems/wfrpdowntime/server/operations/set';
+import { downtimePeriodOperation } from '@/systems/wfrpdowntime/server/operations/period';
+import { downtimePeriodUndoOperation } from '@/systems/wfrpdowntime/server/operations/period-undo';
 
 const operations: Record<string, SystemOperation> = {
     'downtime.set': {
@@ -29,21 +29,18 @@ const operations: Record<string, SystemOperation> = {
     },
 };
 
-export const DOWNTIME_SERVER: Addon<SystemServer> = {
-    id: 'downtime',
-    build: () => ({
-        ext: { wfrp: { pendingSettlers: [AILMENT_SETTLER] } },
-        operations,
-        routes: {
-            character: {
-                downtime: { PUT: { operation: 'downtime.set' } },
-            },
-            campaign: {
-                'downtime.period': { POST: { operation: 'downtime.period' } },
-                'downtime.period-undo': {
-                    POST: { operation: 'downtime.period.undo' },
-                },
+export const WFRPDOWNTIME_MODULE_SERVER = defineAddon<SystemServer>(() => ({
+    ext: { wfrp: { pendingSettlers: [AILMENT_SETTLER] } },
+    operations,
+    routes: {
+        character: {
+            downtime: { PUT: { operation: 'downtime.set' } },
+        },
+        campaign: {
+            'downtime.period': { POST: { operation: 'downtime.period' } },
+            'downtime.period-undo': {
+                POST: { operation: 'downtime.period.undo' },
             },
         },
-    }),
-};
+    },
+}));

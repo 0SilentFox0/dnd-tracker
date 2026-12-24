@@ -4,7 +4,7 @@ import {
     downtimePeriodSchema,
     downtimePeriodUndoSchema,
     downtimeSetSchema,
-} from '@/systems/wfrp/server/downtime-schemas';
+} from '@/systems/wfrpdowntime/server/schemas';
 
 const ailment = { kind: 'injury', daysLeft: 3, label: 'Leg' };
 

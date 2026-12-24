@@ -5,7 +5,7 @@ import {
     DEFAULT_CHARACTERISTICS,
     readCharacteristics,
 } from '../../characteristics/keys';
-import { TRAINING_DISCOUNT } from '../../downtime/training';
+import { TRAINING_DISCOUNT } from '@/systems/wfrpdowntime/rules/training';
 import { talentGroups } from '../../talents/groups';
 import { advanceCost } from '../cost';
 import { DEFAULT_ADVANCEMENT_RULES as RULES } from '../defaults';

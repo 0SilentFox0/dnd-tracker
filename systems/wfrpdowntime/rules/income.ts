@@ -1,8 +1,4 @@
-import {
-    type CoinAmount,
-    type Status,
-    STATUS_COIN,
-} from '../careers/status';
+import { type CoinAmount, type Status, STATUS_COIN } from '@/systems/wfrp/rules/public';
 import { CANON_INCOME_DICE_PER_LEVEL, CANON_INCOME_DIE } from './constants';
 
 import { rollDice } from '@/lib/utils/common/dice';

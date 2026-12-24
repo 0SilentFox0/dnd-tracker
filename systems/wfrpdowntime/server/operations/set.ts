@@ -3,8 +3,8 @@ import {
     gateOptions,
     requireCharacterAccess,
 } from '@/lib/server/systems/kit';
-import { setDowntime } from '@/systems/wfrp/server/downtime';
-import { downtimeSetSchema } from '@/systems/wfrp/server/downtime-schemas';
+import { setDowntime } from '@/systems/wfrpdowntime/server/handler';
+import { downtimeSetSchema } from '@/systems/wfrpdowntime/server/schemas';
 
 export const downtimeSetOperation = defineCharacterOperation({
     name: 'downtime.set',

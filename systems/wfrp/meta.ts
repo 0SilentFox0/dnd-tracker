@@ -37,7 +37,6 @@ export const WFRP_META = {
         characterLogTypes: [
             { id: 'career_set' },
             { id: 'career_advance' },
-            { id: 'downtime' },
             { id: 'corruption' },
         ],
     },
@@ -64,15 +63,13 @@ export const WFRP_META = {
             rules: ['wfrpTables'],
         },
         pages: {
-            character: ['wfrpDowntime', 'wfrpCorruption', 'wfrpCareers'],
+            character: ['wfrpCorruption', 'wfrpCareers'],
             dashboard: ['wfrpCorruption'],
             draft: ['wfrpCreation', 'wfrpStory'],
-            dmCharacter: ['wfrpDowntime', 'wfrpCorruption'],
-            dmCharacters: ['wfrpDowntime'],
+            dmCharacter: ['wfrpCorruption'],
             dmSpells: ['wfrpMagicEditor'],
             dmRules: [
                 'battleWfrp',
-                'wfrpDowntime',
                 'wfrpCorruption',
                 'wfrpCareers',
                 'wfrpMagic',
@@ -126,11 +123,6 @@ export const WFRP_META = {
             audience: 'all',
         },
         {
-            id: '2026-11-20-wfrp-downtime-5e',
-            date: '2026-11-20',
-            audience: 'all',
-        },
-        {
             id: '2026-11-20-wfrp-psychology',
             date: '2026-11-20',
             audience: 'all',
@@ -145,7 +137,6 @@ export const WFRP_META = {
             date: '2026-11-09',
             audience: 'all',
         },
-        { id: '2026-11-08-wfrp-downtime', date: '2026-11-08', audience: 'all' },
         {
             id: '2026-11-06-wfrp-careers',
             date: '2026-11-06',

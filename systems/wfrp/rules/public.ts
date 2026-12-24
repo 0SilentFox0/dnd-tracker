@@ -1,8 +1,17 @@
 // Edition, errors and guards
 export { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
-export type { EditionProfile } from '@/systems/wfrp/rules/edition/profiles';
+export {
+    EDITION_PROFILES,
+    type EditionProfile,
+} from '@/systems/wfrp/rules/edition/profiles';
 export { editionOf } from '@/systems/wfrp/rules/edition/read';
+export type { WfrpRulesRef } from '@/systems/wfrp/rules/extensions';
 export { isInt, isStr } from '@/systems/wfrp/rules/guards';
+export {
+    line,
+    type LogDescriber,
+    num,
+} from '@/systems/wfrp/rules/log/describe';
 
 // Slots and the participant state
 export {
@@ -19,6 +28,8 @@ export {
     skillTarget,
     value,
 } from '@/systems/wfrp/rules/characteristics/derive';
+export type { CharacteristicReader } from '@/systems/wfrp/rules/characteristics/extension-types';
+export { foldCharacteristics } from '@/systems/wfrp/rules/characteristics/fold';
 export { keepForeign } from '@/systems/wfrp/rules/characteristics/foreign';
 export { CHARACTERISTIC_KEYS, type CharacteristicKey, type Characteristics, DEFAULT_CHARACTERISTICS, type LedgerEntry, readCharacteristics, SKILL_ADVANCE_KEY_RE, SPEC_RE } from '@/systems/wfrp/rules/characteristics/keys';
 export type { SheetWfrpBlock } from '@/systems/wfrp/rules/characteristics/sheet-block';
@@ -29,13 +40,27 @@ export {
     skillDef,
 } from '@/systems/wfrp/rules/skills/catalog';
 
-// Careers and downtime, open while the first modules leave the base
-export { type Ailment } from '@/systems/wfrp/rules/downtime/types';
-export type { WfrpPending } from '@/systems/wfrp/rules/spell-state';
+// Careers, talents and the state a spell or a battle leaves pending
+export type { PurchaseDiscount } from '@/systems/wfrp/rules/advancement/extension-types';
+export {
+    type CoinAmount,
+    parseStatus,
+    type Status,
+    STATUS_COIN,
+    type StatusTier,
+} from '@/systems/wfrp/rules/careers/status';
+export type {
+    WfrpPending,
+    WfrpPendingAilment,
+} from '@/systems/wfrp/rules/spell-state';
 export { AILMENTS_MAX } from '@/systems/wfrp/rules/spell-state';
 export { WFRP_ADVANCEMENT } from '@/systems/wfrp/rules/talents';
 
 // Percentile tests and tables
+export {
+    WfrpDowntimeModSchema,
+    WfrpTestModSchema,
+} from '@/systems/wfrp/rules/ability-effects';
 export { resolveModeSources } from '@/systems/wfrp/rules/percentile/advantage';
 export {
     DIFFICULTY_KEYS,
@@ -59,6 +84,7 @@ export {
     resolvePercentileTest,
     type SlModel,
     type TestMode,
+    type TestOutcome,
 } from '@/systems/wfrp/rules/percentile/resolve';
 export {
     COOL_REF,

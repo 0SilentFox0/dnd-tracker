@@ -11,8 +11,8 @@ import type { DowntimePeriodPanelProps } from '@/components/systems/types';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useCheckedIds } from '@/lib/hooks/common';
-import { useDowntimePeriod, useDowntimePeriodUndo } from '@/systems/wfrp/hooks/downtime';
-import { MAX_DAYS } from '@/systems/wfrp/rules/downtime/constants';
+import { useDowntimePeriod, useDowntimePeriodUndo } from '@/systems/wfrpdowntime/hooks';
+import { MAX_DAYS } from '@/systems/wfrpdowntime/rules/constants';
 
 const DEFAULT_DAYS = 7;
 

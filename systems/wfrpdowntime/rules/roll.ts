@@ -1,11 +1,4 @@
-import { DIFFICULTY_SL, type DifficultyKey } from '../percentile/difficulty';
-import type { TestOutcome } from '../percentile/resolve';
-import {
-    resolvePercentileTest,
-    type SlModel,
-    type TestMode,
-} from '../percentile/resolve';
-import { unitsSlOf } from '../percentile/units-sl';
+import { DIFFICULTY_SL, type DifficultyKey, resolvePercentileTest, type SlModel, type TestMode, type TestOutcome, unitsSlOf } from '@/systems/wfrp/rules/public';
 import { ENDEAVOUR_DIFFICULTY } from './constants';
 
 import type { Rng } from '@/lib/utils/common/rng';

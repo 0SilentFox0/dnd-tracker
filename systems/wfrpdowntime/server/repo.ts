@@ -17,11 +17,9 @@ import {
     writeCharacterLog,
 } from '@/lib/server/systems/kit';
 import type { CampaignAccessResult } from '@/lib/utils/api/api-auth';
-import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
-import type { Characteristics } from '@/systems/wfrp/rules/characteristics/keys';
-import { readCharacteristics } from '@/systems/wfrp/rules/characteristics/keys';
-import { toCareerData } from '@/systems/wfrp/server/careers/row';
-import type { Income } from '@/systems/wfrp/server/downtime/types';
+import { type Characteristics, readCharacteristics, WFRP_ERRORS } from '@/systems/wfrp/rules/public';
+import { toCareerData } from '@/systems/wfrp/server/public';
+import type { Income } from '@/systems/wfrpdowntime/server/types';
 import type { CharacterResources } from '@/types/characters';
 
 export type Tx = Prisma.TransactionClient;

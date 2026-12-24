@@ -15,6 +15,7 @@ import { INSPIRATION_MODULE_SERVER } from '@/systems/inspiration/server';
 import { MORALE_MODULE_SERVER } from '@/systems/morale/server';
 import { SKILLTREES_MODULE_SERVER } from '@/systems/skilltrees/server';
 import { WFRP_MODULE_SERVER } from '@/systems/wfrp/server';
+import { WFRPDOWNTIME_MODULE_SERVER } from '@/systems/wfrpdowntime/server';
 // </systems:generated>
 
 export * from './lookup';
@@ -27,6 +28,7 @@ export const MODULE_SERVER: Record<string, ModuleEntry<SystemServer>> = {
     morale: MORALE_MODULE_SERVER,
     skilltrees: SKILLTREES_MODULE_SERVER,
     wfrp: WFRP_MODULE_SERVER,
+    wfrpdowntime: WFRPDOWNTIME_MODULE_SERVER,
     // </systems:generated>
 };
 

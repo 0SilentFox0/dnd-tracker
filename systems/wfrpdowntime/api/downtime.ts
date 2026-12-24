@@ -6,7 +6,7 @@ import type {
     DowntimePeriodUndoBody,
     DowntimeSetBody,
     DowntimeSetResult,
-} from '@/systems/wfrp/rules/downtime/api-types';
+} from '@/systems/wfrpdowntime/rules/api-types';
 
 export const putDowntime = (
     campaignId: string,

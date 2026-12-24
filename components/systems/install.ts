@@ -118,6 +118,14 @@ export const LOADERS: Record<string, Loader> = {
                 (m) => m.WFRP_ABILITY_MODULE
             ),
     },
+    wfrpdowntime: {
+        rules: () =>
+            import('@/systems/wfrpdowntime').then((m) => m.WFRPDOWNTIME_MODULE),
+        ui: () =>
+            import('@/systems/wfrpdowntime/ui').then(
+                (m) => m.WFRPDOWNTIME_MODULE_UI
+            ),
+    },
     // </systems:generated>
 };
 

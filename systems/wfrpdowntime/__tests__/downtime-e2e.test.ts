@@ -74,13 +74,13 @@ import {
     DEFAULT_CHARACTERISTICS,
     readCharacteristics,
 } from '@/systems/wfrp/rules/characteristics/keys';
-import type { DowntimePeriodResult } from '@/systems/wfrp/rules/downtime/api-types';
+import type { DowntimePeriodResult } from '@/systems/wfrpdowntime/rules/api-types';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { advanceOperation } from '@/systems/wfrp/server/operations/advance';
 import { advanceUndoOperation } from '@/systems/wfrp/server/operations/advance-undo';
-import { downtimeSetOperation } from '@/systems/wfrp/server/operations/downtime';
-import { downtimePeriodOperation } from '@/systems/wfrp/server/operations/downtime-period';
-import { downtimePeriodUndoOperation } from '@/systems/wfrp/server/operations/downtime-period-undo';
+import { downtimeSetOperation } from '@/systems/wfrpdowntime/server/operations/set';
+import { downtimePeriodOperation } from '@/systems/wfrpdowntime/server/operations/period';
+import { downtimePeriodUndoOperation } from '@/systems/wfrpdowntime/server/operations/period-undo';
 
 const INT4_MAX = 2_147_483_647;
 

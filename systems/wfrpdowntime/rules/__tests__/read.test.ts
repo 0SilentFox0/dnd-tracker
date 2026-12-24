@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { readCharacteristics } from '../../characteristics/keys';
-import { CharacteristicsSchema } from '../../characteristics/schema';
+import { readCharacteristics } from '@/systems/wfrp/rules/characteristics/keys';
+import { CharacteristicsSchema } from '@/systems/wfrp/rules/characteristics/schema';
 import { readDowntime } from '../read';
 import { AilmentInputSchema, EndeavourSchema } from '../schema';
 

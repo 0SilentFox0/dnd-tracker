@@ -14,6 +14,7 @@ import { OPPORTUNITY_MODULE_UI } from '@/systems/opportunity/ui';
 import { RETALIATION_MODULE_UI } from '@/systems/retaliation/ui';
 import { SKILLTREES_MODULE_UI } from '@/systems/skilltrees/ui';
 import { WFRP_MODULE_UI } from '@/systems/wfrp/ui';
+import { WFRPDOWNTIME_MODULE_UI } from '@/systems/wfrpdowntime/ui';
 // </systems:generated>
 
 export const MODULE_UI: Record<string, ModuleEntry<SystemUi>> = {
@@ -29,6 +30,7 @@ export const MODULE_UI: Record<string, ModuleEntry<SystemUi>> = {
     retaliation: RETALIATION_MODULE_UI,
     skilltrees: SKILLTREES_MODULE_UI,
     wfrp: WFRP_MODULE_UI,
+    wfrpdowntime: WFRPDOWNTIME_MODULE_UI,
     // </systems:generated>
 };
 

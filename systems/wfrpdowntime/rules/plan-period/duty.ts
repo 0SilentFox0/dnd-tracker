@@ -1,19 +1,17 @@
-import type { CareerState } from '@/systems/wfrp/rules/careers/state';
-import { foldCharacteristics } from '@/systems/wfrp/rules/characteristics/fold';
+import { type CareerState, editionOf, foldCharacteristics } from '@/systems/wfrp/rules/public';
 import {
     burdenOfPower,
     effectiveStatus,
     hardlyWorkingCoins,
     regainStanding,
-} from '@/systems/wfrp/rules/downtime/career-duty';
+} from '@/systems/wfrpdowntime/rules/career-duty';
 import type {
     Ctx,
     Duty,
     PeriodHero,
     PeriodInput,
-} from '@/systems/wfrp/rules/downtime/plan-period/types';
-import type { Ailment } from '@/systems/wfrp/rules/downtime/types';
-import { editionOf } from '@/systems/wfrp/rules/edition/read';
+} from '@/systems/wfrpdowntime/rules/plan-period/types';
+import type { Ailment } from '@/systems/wfrpdowntime/rules/types';
 
 export const markOf = ({
     careerId,

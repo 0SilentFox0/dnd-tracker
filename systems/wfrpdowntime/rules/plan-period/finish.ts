@@ -1,16 +1,16 @@
-import { sumCoins } from '@/systems/wfrp/rules/downtime/plan-period/endeavours';
+import { sumCoins } from '@/systems/wfrpdowntime/rules/plan-period/endeavours';
 import type {
     Ctx,
     Duty,
     Finish,
     PlannedHero,
-} from '@/systems/wfrp/rules/downtime/plan-period/types';
+} from '@/systems/wfrpdowntime/rules/plan-period/types';
 import type {
     Ailment,
     DowntimeState,
     PeriodSnapshot,
     PeriodSummary,
-} from '@/systems/wfrp/rules/downtime/types';
+} from '@/systems/wfrpdowntime/rules/types';
 import type { CharacterResources } from '@/types/characters';
 
 export function snapshotAfter(

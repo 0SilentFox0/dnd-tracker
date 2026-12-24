@@ -30,11 +30,6 @@ const GROUPS: Record<string, readonly RegExp[]> = {
         /^server\/(draft\/|race-profile)/,
         /^api\/(draft|races)\./,
     ],
-    downtime: [
-        /^(rules|server|hooks|ui)\/downtime\//,
-        /^server\/(downtime-|operations\/downtime)/,
-        /^api\/downtime\./,
-    ],
     psychology: [
         /^rules\/traits\/(passions\/|(psychology|frenzy|fear|fear-test)\.)/,
         /^rules\/turn\/psychology-gate\./,
@@ -63,7 +58,6 @@ const ASSEMBLY = [
 
 const ALLOWED_BETWEEN = [
     'creation -> careers',
-    'downtime -> careers',
     'magic -> careers',
 ];
 

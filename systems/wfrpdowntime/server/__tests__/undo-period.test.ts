@@ -4,13 +4,13 @@ import '@/lib/test/install-systems';
 import { applyStashAction } from '@/lib/utils/inventory/stash-actions';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
-import * as repo from '@/systems/wfrp/server/downtime/repo';
+import * as repo from '@/systems/wfrpdowntime/server/repo';
 import {
     checkUndoable,
     planUndo,
-} from '@/systems/wfrp/server/downtime/undo-period';
+} from '@/systems/wfrpdowntime/server/undo-period';
 
-vi.mock('@/systems/wfrp/server/downtime/repo', () => ({
+vi.mock('@/systems/wfrpdowntime/server/repo', () => ({
     lockHeroes: vi.fn(),
     lockArtifacts: vi.fn(),
     loadStash: vi.fn(),

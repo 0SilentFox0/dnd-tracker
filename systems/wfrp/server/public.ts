@@ -4,3 +4,8 @@ export {
     loadFeatsById,
     withStoredTalentStats,
 } from '@/systems/wfrp/server/talent-stats';
+export {
+    loadTalentFeats,
+    talentAbilitiesOf,
+} from '@/systems/wfrp/server/talents';
+export type { PendingSettler } from '@/systems/wfrp/server/extensions';

@@ -1,15 +1,4 @@
-import type { CareerState } from '../careers/state';
-import {
-    type CoinAmount,
-    parseStatus,
-    type Status,
-    STATUS_COIN,
-} from '../careers/status';
-import { skillTarget } from '../characteristics/derive';
-import type { Characteristics } from '../characteristics/keys';
-import type { SlModel } from '../percentile/resolve';
-import type { TestOutcome } from '../percentile/resolve';
-import { parseSkillAdvanceKey } from '../skills/catalog';
+import { type CareerState, type Characteristics, type CoinAmount, parseSkillAdvanceKey, parseStatus, skillTarget, type SlModel, type Status, STATUS_COIN, type TestOutcome } from '@/systems/wfrp/rules/public';
 import { CANON_INCOME_DIFFICULTY, HARDLY_WORKING_COINS } from './constants';
 import { rollDowntimeTest } from './roll';
 

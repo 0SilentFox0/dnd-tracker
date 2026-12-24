@@ -15,11 +15,9 @@ import { LoadingState } from '@/components/common/states';
 import { CharacterType } from '@/lib/constants/characters';
 import { useCampaignRules } from '@/lib/hooks/campaigns';
 import { useCharacter, useCharacters } from '@/lib/hooks/characters';
-import { useDowntime } from '@/systems/wfrp/hooks/downtime';
-import { readCharacteristics } from '@/systems/wfrp/rules/characteristics/keys';
-import type { Endeavour } from '@/systems/wfrp/rules/downtime/types';
-import { editionOf } from '@/systems/wfrp/rules/edition';
-import { SHEET_SLOT } from '@/systems/wfrp/rules/slots';
+import { useDowntime } from '@/systems/wfrpdowntime/hooks';
+import { editionOf, readCharacteristics, SHEET_SLOT } from '@/systems/wfrp/rules/public';
+import type { Endeavour } from '@/systems/wfrpdowntime/rules/types';
 
 export function DowntimeTab() {
     const { campaignId, characterId, sheet } = useProfile();

@@ -1,14 +1,4 @@
-import {
-    type CoinAmount,
-    parseStatus,
-    STATUS_COIN,
-} from '../careers/status';
-import { bonus, skillTarget } from '../characteristics/derive';
-import type { Characteristics } from '../characteristics/keys';
-import { EDITION_PROFILES, type EditionProfile } from '../edition/profiles';
-import type { TestOutcome } from '../percentile/resolve';
-import { difficultyStepSl, type WfrpTestRef } from '../percentile/test-bonus';
-import { parseSkillAdvanceKey } from '../skills/catalog';
+import { bonus, type Characteristics, type CoinAmount, difficultyStepSl, EDITION_PROFILES, type EditionProfile, parseSkillAdvanceKey, parseStatus, skillTarget, STATUS_COIN, type TestOutcome, type WfrpTestRef } from '@/systems/wfrp/rules/public';
 import {
     CANON_INCOME_DIFFICULTY,
     ENDEAVOUR_DIFFICULTY,

@@ -1,25 +1,23 @@
 import { currentHp } from '@/lib/utils/characters/resources/hp';
-import type { CoinAmount } from '@/systems/wfrp/rules/careers/status';
-import { foldCharacteristics } from '@/systems/wfrp/rules/characteristics/fold';
+import { type CoinAmount, editionOf, foldCharacteristics } from '@/systems/wfrp/rules/public';
 import {
     effectiveStatus,
     statusText,
-} from '@/systems/wfrp/rules/downtime/career-duty';
-import { CANON_ENDEAVOURS_MAX } from '@/systems/wfrp/rules/downtime/constants';
+} from '@/systems/wfrpdowntime/rules/career-duty';
+import { CANON_ENDEAVOURS_MAX } from '@/systems/wfrpdowntime/rules/constants';
 import {
     endeavourMods,
     resolveEndeavour,
     validateEndeavour,
-} from '@/systems/wfrp/rules/downtime/endeavours';
-import { healWoundsOf } from '@/systems/wfrp/rules/downtime/mods';
+} from '@/systems/wfrpdowntime/rules/endeavours';
+import { healWoundsOf } from '@/systems/wfrpdowntime/rules/mods';
 import type {
     Outcome,
     PeriodHero,
     PeriodInput,
     Tallies,
-} from '@/systems/wfrp/rules/downtime/plan-period/types';
-import type { Endeavour } from '@/systems/wfrp/rules/downtime/types';
-import { editionOf } from '@/systems/wfrp/rules/edition/read';
+} from '@/systems/wfrpdowntime/rules/plan-period/types';
+import type { Endeavour } from '@/systems/wfrpdowntime/rules/types';
 
 export function endeavoursOf(h: PeriodHero, canon: boolean): Endeavour[] {
     const d = h.characteristics.downtime;

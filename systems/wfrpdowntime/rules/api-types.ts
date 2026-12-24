@@ -2,7 +2,7 @@ import type {
     Ailment,
     DowntimeState,
     Endeavour,
-} from '@/systems/wfrp/rules/downtime/types';
+} from '@/systems/wfrpdowntime/rules/types';
 import type { CharacterResources } from '@/types/characters';
 import type { Purse } from '@/types/inventory';
 
