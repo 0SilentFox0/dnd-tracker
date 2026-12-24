@@ -7,7 +7,6 @@ import { useConfirm, useNotify } from '@/lib/hooks/common';
 import { useTranslator } from '@/lib/hooks/systems-kit';
 import { translateIssue } from '@/lib/utils/battle/kit';
 import { downloadText } from '@/lib/utils/common/download-text';
-import type { RawTree } from '@/systems/skilltrees/rules/tree';
 import {
     exportSkillTrees,
     isTreeImportFailure,
@@ -100,7 +99,7 @@ export function useSkillTreeTransfer(campaignId: string) {
                 await save.mutateAsync({
                     treeId: plan.treeId,
                     race: plan.race,
-                    skills: plan.skills as unknown as RawTree,
+                    skills: plan.skills,
                 });
                 saved.push(plan.race);
             } catch (e) {

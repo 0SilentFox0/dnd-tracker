@@ -10,7 +10,7 @@ import {
     YAxis,
 } from 'recharts';
 
-import { ChartTooltipBody, type TooltipEntry } from './ChartTooltip';
+import { ChartTooltipBody } from './ChartTooltip';
 import type { BarBreakdownProps } from './types';
 
 const ROW = 30;
@@ -47,9 +47,7 @@ export default function BarBreakdownView({
                             active && payload?.length ? (
                                 <ChartTooltipBody
                                     title={String(payload[0].payload.label)}
-                                    entries={
-                                        payload as unknown as TooltipEntry[]
-                                    }
+                                    entries={payload}
                                     format={format}
                                     single
                                 />

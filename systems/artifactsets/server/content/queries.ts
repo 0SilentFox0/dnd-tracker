@@ -10,25 +10,28 @@ import {
 
 const memberListSelect = { id: true, name: true, slot: true } as const;
 
-const memberDetailSelect = {
-    id: true,
-    name: true,
-    slot: true,
-    icon: true,
-} as const;
+const membersWhere = (campaignId: string, setIds: string[]) => ({
+    campaignId,
+    setId: { in: setIds },
+});
+
+const listMembers = (campaignId: string) => (setIds: string[]) =>
+    prisma.artifact.findMany({
+        where: membersWhere(campaignId, setIds),
+        select: { ...memberListSelect, setId: true },
+    });
+
+const detailMembers = (campaignId: string) => (setIds: string[]) =>
+    prisma.artifact.findMany({
+        where: membersWhere(campaignId, setIds),
+        select: { ...memberListSelect, icon: true, setId: true },
+    });
 
 async function withMembers<
     T extends { id: string },
-    S extends Prisma.ArtifactSelect,
->(campaignId: string, sets: T[], select: S) {
-    const members = sets.length
-        ? ((await prisma.artifact.findMany({
-              where: { campaignId, setId: { in: sets.map((s) => s.id) } },
-              select: { ...select, setId: true } as Prisma.ArtifactSelect,
-          })) as unknown as (Prisma.ArtifactGetPayload<{ select: S }> & {
-              setId: string;
-          })[])
-        : [];
+    M extends { setId: string | null },
+>(sets: T[], load: (setIds: string[]) => Promise<M[]>) {
+    const members = sets.length ? await load(sets.map((s) => s.id)) : [];
 
     return sets.map((set) => ({
         ...set,
@@ -86,7 +89,7 @@ export async function listArtifactSets(campaignId: string) {
         orderBy: { createdAt: 'desc' },
     });
 
-    return (await withMembers(campaignId, sets, memberListSelect)).map((s) =>
+    return (await withMembers(sets, listMembers(campaignId))).map((s) =>
         withAbilitySummary('artifactSet', s)
     );
 }
@@ -101,7 +104,7 @@ export async function findArtifactSetInCampaign(
 
     if (!row) return null;
 
-    return (await withMembers(campaignId, [row], memberDetailSelect))[0];
+    return (await withMembers([row], detailMembers(campaignId)))[0];
 }
 
 export async function reloadArtifactSetDetail(
@@ -116,7 +119,7 @@ export async function reloadArtifactSetDetail(
         throw new Error(`ArtifactSet not found: ${setId}`);
     }
 
-    return (await withMembers(campaignId, [row], memberDetailSelect))[0];
+    return (await withMembers([row], detailMembers(campaignId)))[0];
 }
 
 export async function insertArtifactSet(

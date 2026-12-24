@@ -23,7 +23,7 @@ import {
     timeFormats,
 } from './chart-format';
 import { ChartLegend } from './ChartLegend';
-import { ChartTooltipBody, type TooltipEntry } from './ChartTooltip';
+import { ChartTooltipBody } from './ChartTooltip';
 import type { TimeSeriesChartProps } from './types';
 
 const ACTIVE_DOT = { r: 4, stroke: 'var(--hud-panel-2)', strokeWidth: 2 };
@@ -59,7 +59,7 @@ export default function TimeSeriesChartView({
                 active && payload?.length ? (
                     <ChartTooltipBody
                         title={fmt.full(Number(label))}
-                        entries={payload as unknown as TooltipEntry[]}
+                        entries={payload}
                         format={format}
                         single={series.length === 1}
                     />

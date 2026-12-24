@@ -231,7 +231,7 @@ export function rulesetPatchSchemaFor(
     for (const section of Object.values(sections))
         Object.assign(shape, section.patchExtras);
 
-    return z.strictObject(shape) as unknown as z.ZodType<RulesetPatch>;
+    return z.strictObject(shape) as z.ZodType<RulesetPatch>;
 }
 
 export const RulesetPatchSchema = rulesetPatchSchemaFor(ALL_SECTIONS);

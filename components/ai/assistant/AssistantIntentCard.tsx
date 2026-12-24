@@ -7,7 +7,7 @@ import { PagerNav } from '@/components/common/shell/PagerNav';
 import { Button } from '@/components/ui/button';
 import { ASSISTANT_PAGE_SIZES } from '@/lib/constants/ai';
 import { useExpiry, usePager } from '@/lib/hooks/common';
-import type { ScenarioAiOp } from '@/types/ai';
+import { isScenarioAiOps } from '@/lib/utils/scenario/ai-refs';
 import type { AssistantReviewReceipt, IntentDetail } from '@/types/assistant';
 
 interface IntentCardProps {
@@ -123,12 +123,14 @@ export function AssistantIntentCard({
 
     const changes = intent.preview.changes;
 
-    const isOps = (change: Change) =>
+    const opsOf = ({ path, after }: Change) =>
         intent.actionId === 'scenario.propose-edit' &&
-        change.path === 'ops' &&
-        Array.isArray(change.after);
+        path === 'ops' &&
+        isScenarioAiOps(after)
+            ? [after]
+            : [];
 
-    const generic = changes.filter((c) => !isOps(c));
+    const generic = changes.filter((c) => opsOf(c).length === 0);
 
     const pager = usePager(generic, ASSISTANT_PAGE_SIZES.changes);
 
@@ -192,10 +194,10 @@ export function AssistantIntentCard({
                     </ul>
                 </div>
             ))}
-            {changes.filter(isOps).map((change, i) => (
+            {changes.flatMap(opsOf).map((ops, i) => (
                 <ScenarioOpList
                     key={i}
-                    ops={change.after as unknown as ScenarioAiOp[]}
+                    ops={ops}
                     campaignId={campaignId}
                 />
             ))}

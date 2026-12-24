@@ -1,6 +1,8 @@
 import type { BranchLevel, Circle } from './types';
 import { RACIAL_BRANCH_ID, RACIAL_BRANCH_NAME } from './types';
 
+import { isRecord } from '@/lib/utils/common/is-record';
+
 export interface RawSlot {
     id: string;
     name?: string;
@@ -40,22 +42,23 @@ export const CIRCLE_KEY: Record<Circle, keyof RawCircles> = {
     inner: 'circle1',
 };
 
+const isRawBranch = (b: unknown): b is RawBranch =>
+    isRecord(b) && typeof b.id === 'string';
+
+/** The least the server asks of a tree before it checks the slots. */
+export const isRawTree = (skills: unknown): skills is RawTree =>
+    isRecord(skills) &&
+    Array.isArray(skills.mainSkills) &&
+    skills.mainSkills.every(isRawBranch);
+
 export function readTreeJson(skills: unknown): RawTree {
-    if (!skills || typeof skills !== 'object' || Array.isArray(skills))
-        return { mainSkills: [] };
+    if (!isRecord(skills)) return { mainSkills: [] };
 
-    const obj = skills as Record<string, unknown>;
-
-    const mainSkills = Array.isArray(obj.mainSkills)
-        ? (obj.mainSkills as unknown[]).filter(
-              (b): b is RawBranch =>
-                  !!b &&
-                  typeof b === 'object' &&
-                  typeof (b as RawBranch).id === 'string'
-          )
+    const mainSkills = Array.isArray(skills.mainSkills)
+        ? skills.mainSkills.filter(isRawBranch)
         : [];
 
-    return { ...obj, mainSkills } as RawTree;
+    return { ...skills, mainSkills };
 }
 
 export interface BuildTreeInput {

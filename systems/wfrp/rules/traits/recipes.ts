@@ -38,6 +38,7 @@ const select = (
 
 const MAGICAL = select('magical', 'no', ['no', 'yes']);
 
+// the static Effect type leaves the system kinds out (see AnyEffect); the ability schema takes them at run time
 const trait = (e: WfrpEffect) => e as unknown as Effect;
 
 const passive = (

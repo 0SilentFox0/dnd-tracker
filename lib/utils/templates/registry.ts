@@ -6,7 +6,7 @@ import type {
 } from '@/lib/utils/templates/manifest';
 
 export const TEMPLATE_REGISTRY: Readonly<Record<string, TemplateManifest>> =
-    MANIFESTS as unknown as Record<string, TemplateManifest>;
+    MANIFESTS as Record<string, TemplateManifest>;
 
 export const DEFAULT_TEMPLATE_KEY = 'srd-5.2-empty';
 

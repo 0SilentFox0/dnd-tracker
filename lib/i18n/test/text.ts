@@ -6,14 +6,10 @@ import type { Translator } from '../translator';
 import type { BattleAction } from '@/types/battle-actions';
 import type { LogLine } from '@/types/text';
 
-const files = (
-    import.meta as unknown as {
-        glob: (
-            pattern: string,
-            options: { eager: true; import: 'default' }
-        ) => Record<string, Record<string, unknown>>;
-    }
-).glob('../../../messages/*/*.json', { eager: true, import: 'default' });
+const files = import.meta.glob<Record<string, unknown>>(
+    '../../../messages/*/*.json',
+    { eager: true, import: 'default' }
+);
 
 export function catalog(locale: Locale): Record<string, unknown> {
     const own = (ns: string) =>

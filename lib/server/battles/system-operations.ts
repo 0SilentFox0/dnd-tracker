@@ -67,7 +67,7 @@ export async function loadSystemOperation(
 
         return loaded.mutate(
             ctx,
-            withoutUnseenTargets(ctx, parsed.participantId, parsed) as never
+            withoutUnseenTargets(ctx, parsed.participantId, parsed)
         );
     };
 

@@ -1,4 +1,5 @@
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
+import type { EffectApplyInput } from '@/lib/utils/abilities/registry/effects/types';
 import {
     type FieldMeta,
     seg,
@@ -75,8 +76,10 @@ const rollModifier = {
                 rangeFeet: e.rangeFeet ?? 0,
             }),
         ],
-        apply: (input: { participants: unknown }) =>
-            ({ participants: input.participants, messages: [] }) as never,
+        apply: ({ participants }: EffectApplyInput) => ({
+            participants,
+            messages: [],
+        }),
     },
     defaults: { roll: 'damage', mode: 'keepHigher' },
 } as const;

@@ -16,7 +16,7 @@ import {
     DIFFICULTY_KEYS,
     type DifficultyKey,
 } from '@/systems/wfrp/rules/percentile/difficulty';
-import type { SheetPercentileRollResult } from '@/systems/wfrp/rules/sheet-test/types';
+import { isSheetPercentileRoll } from '@/systems/wfrp/rules/sheet-test/types';
 import { FortunePicker } from '@/systems/wfrp/ui/battle/FortunePicker';
 import { SessionPowerPicker } from '@/systems/wfrp/ui/sheet-roll/SessionPowerPicker';
 import { SituationPicker } from '@/systems/wfrp/ui/sheet-roll/SituationPicker';
@@ -44,8 +44,8 @@ export function RollDialogBody({
     const powers = useSheetSessionPowers({ request, extra, setExtra });
 
     const shown =
-        result?.kind === 'system'
-            ? (result.data as unknown as SheetPercentileRollResult)
+        result?.kind === 'system' && isSheetPercentileRoll(result.data)
+            ? result.data
             : null;
 
     return (

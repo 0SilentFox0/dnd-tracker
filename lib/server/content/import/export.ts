@@ -46,7 +46,7 @@ const query = (campaignId: string) => ({
 const asRecords = (rows: object[]) => rows as ImportRecord[];
 
 const moduleRecord = (kind: ImportKind) => (row: object) =>
-    (systemContentKinds()[kind]?.toImportRecord?.(row as never) ??
+    (systemContentKinds()[kind]?.toImportRecord?.(row) ??
         row) as ImportRecord;
 
 export const EXPORT_LOADERS: Record<

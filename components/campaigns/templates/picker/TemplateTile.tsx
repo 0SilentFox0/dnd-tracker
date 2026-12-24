@@ -10,6 +10,7 @@ import { HudButton } from '@/components/hud';
 import { HudPill } from '@/components/hud/page';
 import { nativeLanguageName } from '@/lib/i18n/native-language-names';
 import { ruleSystemLabelKey } from '@/lib/i18n/system-scope';
+import { useTranslator } from '@/lib/i18n/use-translator';
 import { cn } from '@/lib/utils';
 import type { TemplateTileModel } from '@/lib/utils/campaigns/template-tiles';
 import { templateDisplayName } from '@/lib/utils/templates/registry';
@@ -29,7 +30,7 @@ const PLATE = { dark: 'bg-black', light: 'bg-white' } as const;
 export function TemplateTile({ tile, actions }: TemplateTileProps) {
     const t = useTranslations('campaigns.templatePicker');
 
-    const tg = useTranslations('gameTerms');
+    const tg = useTranslator('gameTerms');
 
     const uiLocale = useLocale();
 

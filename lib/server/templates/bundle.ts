@@ -295,7 +295,10 @@ export interface RowDelegate {
     deleteMany(args: {
         where: Record<string, unknown>;
     }): Promise<{ count: number }>;
+    groupBy(args: unknown): Promise<CampaignGroup[]>;
 }
+
+type CampaignGroup = { campaignId: string; _count: { _all: number } };
 
 export const delegateOf = (db: TemplateDb, t: BundleTableDef) =>
     unsafeCast<RowDelegate>(

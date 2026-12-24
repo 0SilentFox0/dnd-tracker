@@ -152,7 +152,7 @@ export function defenseAbilities(row: Record<string, unknown>): Defenses {
                     {
                         kind: 'flag',
                         flag: 'conditionImmunity',
-                        conditions: valid as never,
+                        conditions: valid,
                     },
                 ],
             });

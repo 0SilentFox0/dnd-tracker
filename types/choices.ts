@@ -75,10 +75,11 @@ export interface Choice {
     castWithBound?: true;
 }
 
-export interface ChoicePick {
+// alias: an interface is not assignable to a JSON column
+export type ChoicePick = {
     id: string;
     picks?: Picks;
-}
+};
 
 export type Picks = Record<string, ChoicePick[]>;
 

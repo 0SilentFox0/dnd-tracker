@@ -4,17 +4,41 @@ import { isRecord } from '@/lib/utils/common/is-record';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { SceneStateReset } from '@/lib/utils/rules/systems/types';
 import { D20_SCENE } from '@/systems/d20/rules/public';
+import type { LogLine } from '@/types/text';
 
 interface MoraleSceneState {
     pending: PendingMoraleCheckPayload | null;
 }
 
-const parsePayload = (raw: unknown): PendingMoraleCheckPayload | null =>
-    isRecord(raw) &&
-    typeof raw.participantId === 'string' &&
-    isRecord(raw.moraleResult)
-        ? (raw as unknown as PendingMoraleCheckPayload)
-        : null;
+const parseMessage = (raw: unknown): LogLine => {
+    if (typeof raw === 'string') return raw;
+
+    return isRecord(raw) && typeof raw.message === 'string'
+        ? { ...raw, message: raw.message }
+        : '';
+};
+
+const parsePayload = (raw: unknown): PendingMoraleCheckPayload | null => {
+    if (
+        !isRecord(raw) ||
+        typeof raw.participantId !== 'string' ||
+        !isRecord(raw.moraleResult)
+    )
+        return null;
+
+    const result = raw.moraleResult;
+
+    return {
+        participantId: raw.participantId,
+        d10Roll: typeof raw.d10Roll === 'number' ? raw.d10Roll : 0,
+        moraleResult: {
+            shouldSkipTurn: result.shouldSkipTurn === true,
+            hasExtraTurn: result.hasExtraTurn === true,
+            moralePositive: result.moralePositive === true,
+            message: parseMessage(result.message),
+        },
+    };
+};
 
 export const MORALE_SCENE = D20_SCENE.extend<MoraleSceneState>(
     'morale',

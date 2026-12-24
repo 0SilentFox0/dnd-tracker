@@ -2,7 +2,6 @@ import { PrintSpellsPageClient } from './page-client';
 
 import { requireCampaignDM } from '@/lib/server/campaigns/access';
 import { readPrintSpells } from '@/lib/server/spells/print-data';
-import type { Spell } from '@/types/spells';
 
 export default async function PrintSpellsPage({
     params,
@@ -17,16 +16,12 @@ export default async function PrintSpellsPage({
 
     const { campaign } = await requireCampaignDM(id);
 
-    const [spells] = await readPrintSpells(id);
-
-    const spellsForClient = (spells as unknown as Spell[]).filter(
-        (s) => !spell || s.id === spell
-    );
+    const spells = await readPrintSpells(id);
 
     return (
         <PrintSpellsPageClient
             campaignName={campaign.name}
-            initialSpells={spellsForClient}
+            initialSpells={spells.filter((s) => !spell || s.id === spell)}
         />
     );
 }

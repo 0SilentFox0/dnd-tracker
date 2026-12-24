@@ -16,6 +16,9 @@ export type SpellOnlyEffect<K extends SpellOnlyKind = SpellOnlyKind> = Extract<
 export const isSpellOnlyKind = (k: string): k is SpellOnlyKind =>
     (SPELL_ONLY_EFFECT_KINDS as readonly string[]).includes(k);
 
+export const isSpellOnlyEffect = (e: SpellEffect): e is SpellOnlyEffect =>
+    isSpellOnlyKind(e.kind);
+
 export const SPELL_ONLY_LABEL_KEYS = Object.fromEntries(
     SPELL_ONLY_EFFECT_KINDS.map((k) => [k, `spellEffects.kinds.${k}`])
 ) as Record<SpellOnlyKind, string>;

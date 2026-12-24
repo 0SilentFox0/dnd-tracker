@@ -69,6 +69,7 @@ export function FieldRenderer({
         label: tr(`targets.${value}`),
     }));
 
+    // each field takes its own value type, picked by `meta.input` at run time
     const props = { id: path, value: value as never, onChange, meta };
 
     if (owner === 'flags.spellTargeting' && meta.name === 'school') {

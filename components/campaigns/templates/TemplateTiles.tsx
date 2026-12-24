@@ -8,6 +8,7 @@ import { HudCard, HudPill } from '@/components/hud/page';
 import { SelectField } from '@/components/ui/select-field';
 import { nativeLanguageName } from '@/lib/i18n/native-language-names';
 import { ruleSystemLabelKey } from '@/lib/i18n/system-scope';
+import { useTranslator } from '@/lib/i18n/use-translator';
 import {
     groupTemplates,
     pickVariant,
@@ -32,7 +33,7 @@ export interface TemplateTile {
 function TemplateGroupTile({ group }: { group: TemplateGroup<TemplateTile> }) {
     const t = useTranslations('campaigns.templatePicker');
 
-    const tg = useTranslations('gameTerms');
+    const tg = useTranslator('gameTerms');
 
     const uiLocale = useLocale();
 

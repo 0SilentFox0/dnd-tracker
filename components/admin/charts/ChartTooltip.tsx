@@ -2,9 +2,9 @@
 
 import { cn } from '@/lib/utils';
 
-export interface TooltipEntry {
+interface TooltipEntry {
     name?: string | number;
-    value?: number | string | null;
+    value?: number | string | null | readonly (number | string)[];
     color?: string;
 }
 
@@ -15,7 +15,7 @@ export function ChartTooltipBody({
     single,
 }: {
     title: string;
-    entries: TooltipEntry[];
+    entries: readonly TooltipEntry[];
     format: (v: number) => string;
     single: boolean;
 }) {

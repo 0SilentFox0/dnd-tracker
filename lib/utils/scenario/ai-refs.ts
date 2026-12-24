@@ -1,3 +1,4 @@
+import { isRecord } from '@/lib/utils/common/is-record';
 import type { ScenarioAiOp } from '@/types/ai';
 import type { RichDoc, RichNode } from '@/types/scenario';
 
@@ -46,6 +47,24 @@ export const substituteRefs = (
         v.startsWith(REF_PREFIX)
             ? (ids.get(v.slice(REF_PREFIX.length)) ?? v)
             : v
+    );
+
+const OP_KINDS = {
+    replaceRow: true,
+    insertRow: true,
+    addSection: true,
+    renameSection: true,
+    createAcquaintance: true,
+} satisfies Record<ScenarioAiOp['op'], true>;
+
+/** The preview of a stored proposal arrives as plain JSON. */
+export const isScenarioAiOps = (value: unknown): value is ScenarioAiOp[] =>
+    Array.isArray(value) &&
+    value.every(
+        (op) =>
+            isRecord(op) &&
+            typeof op.op === 'string' &&
+            Object.hasOwn(OP_KINDS, op.op)
     );
 
 export function hasRefPlaceholder(ops: ScenarioAiOp[]): boolean {

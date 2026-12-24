@@ -34,10 +34,14 @@ type Fn = (...args: never[]) => unknown;
 const resettable: Array<{ mockReset(): void }> = [];
 
 /** vi.fn per export that calls the file's fake when one is set, else the real function; mockReset falls back to that dispatch. */
+type Fakeable<T> = {
+    [K in keyof T]: T[K] extends Fn ? ReturnType<typeof vi.fn<T[K]>> : T[K];
+};
+
 export function fakeableFunctions<T extends Record<string, unknown>>(
     spec: FakedModule,
     real: T
-): { [K in keyof T]: T[K] extends Fn ? ReturnType<typeof vi.fn<T[K]>> : T[K] } {
+): Fakeable<T> {
     const out: Record<string, unknown> = {};
 
     for (const [key, value] of Object.entries(real)) {
@@ -57,7 +61,7 @@ export function fakeableFunctions<T extends Record<string, unknown>>(
 
     resettable.push(...Object.values(out).filter(vi.isMockFunction));
 
-    return out as never;
+    return out as Fakeable<T>;
 }
 
 export function resetFakeModules(): void {

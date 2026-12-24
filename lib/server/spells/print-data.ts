@@ -1,14 +1,21 @@
 import { prisma } from '@/lib/db';
+import {
+    ComponentFlagsSchema,
+    readStoredIngredients,
+} from '@/lib/schemas/spell-ingredients';
+import type { Spell } from '@/types/spells';
 
-export const readPrintSpells = (campaignId: string) =>
-    Promise.all([
-        prisma.spell.findMany({
-            where: { campaignId },
-            include: { spellGroup: true },
-            orderBy: [{ level: 'asc' }, { name: 'asc' }],
-        }),
-        prisma.spellGroup.findMany({
-            where: { campaignId },
-            orderBy: { name: 'asc' },
-        }),
-    ]);
+export async function readPrintSpells(campaignId: string): Promise<Spell[]> {
+    const rows = await prisma.spell.findMany({
+        where: { campaignId },
+        include: { spellGroup: true },
+        orderBy: [{ level: 'asc' }, { name: 'asc' }],
+    });
+
+    return rows.map(({ executionMode: _mode, casting: _casting, lists: _lists, ...row }) => ({
+        ...row,
+        ingredients: readStoredIngredients(row.ingredients),
+        componentFlags:
+            ComponentFlagsSchema.safeParse(row.componentFlags).data ?? null,
+    }));
+}

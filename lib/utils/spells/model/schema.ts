@@ -13,9 +13,9 @@ import {
     FormulaSchema,
 } from '@/lib/utils/abilities/schema/common';
 import {
-    BASE_EFFECTS,
     NonRandomEffectSchema,
     RandomOfSchema,
+    RUNTIME_EFFECTS,
     WhenSchema,
 } from '@/lib/utils/abilities/schema/effects';
 import { REACTION_ON } from '@/lib/utils/abilities/schema/kinds';
@@ -382,8 +382,7 @@ export const SPELL_ONLY_EFFECT_KINDS = SPELL_ONLY_EFFECTS.map(
 
 // system kinds (e.g. a cast-time Fortune gain) are read by the rule system's cast; the static type stays the base union
 export const SpellEffectSchema = z.discriminatedUnion('kind', [
-    ...BASE_EFFECTS,
-    ...(SYSTEM_EFFECT_SCHEMAS as unknown as typeof BASE_EFFECTS),
+    ...RUNTIME_EFFECTS,
     RandomOfSchema,
     WhenSchema,
     ...SPELL_ONLY_EFFECTS,

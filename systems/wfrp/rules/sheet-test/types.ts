@@ -1,3 +1,5 @@
+import type { SystemData } from '@/lib/utils/rules/systems/slot';
+
 export interface SheetPercentileRollResult {
     label: string;
     rawRoll: number;
@@ -23,3 +25,13 @@ export interface WfrpSheetExtra {
     /** Ability key of the once-per-session power to spend */
     power?: string;
 }
+
+export const isSheetPercentileRoll = (
+    data: SystemData
+): data is SystemData & SheetPercentileRollResult =>
+    typeof data.label === 'string' &&
+    typeof data.roll === 'number' &&
+    typeof data.rawRoll === 'number' &&
+    typeof data.target === 'number' &&
+    typeof data.sl === 'number' &&
+    typeof data.outcome === 'string';

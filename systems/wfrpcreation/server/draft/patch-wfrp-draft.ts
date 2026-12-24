@@ -62,7 +62,7 @@ export async function patchWfrpDraft(
             name: data.name,
             alignment: data.alignment ?? null,
             background: data.background ?? null,
-            goals: mergeDraftGoals(character.goals, data.goals) as never,
+            goals: mergeDraftGoals(character.goals, data.goals),
             avatar: avatar.avatar,
         },
     });

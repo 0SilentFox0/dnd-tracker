@@ -94,8 +94,8 @@ function UsageFields({ ability, path, onChange }: LimitFieldsProps) {
                             input: 'flat',
                             optional: true,
                         }}
-                        value={ability.limits?.perRest?.uses as never}
-                        onChange={(v) => setRest({ uses: v as never })}
+                        value={ability.limits?.perRest?.uses}
+                        onChange={(v) => setRest({ uses: v })}
                     />
                 </div>
             ) : (

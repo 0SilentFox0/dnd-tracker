@@ -202,12 +202,15 @@ export const BaseEffectSchema = z.discriminatedUnion('kind', [
 ]);
 
 // system kinds exist at runtime only: the static Effect type stays the spell-compatible base union (see AnyEffect)
-export const EffectSchema = z.discriminatedUnion('kind', [
+export const RUNTIME_EFFECTS = [
     ...BASE_EFFECTS,
-    ...(SYSTEM_EFFECT_SCHEMAS as unknown as typeof BASE_EFFECTS),
-    RandomOfSchema,
-    WhenSchema,
-]) as unknown as typeof BaseEffectSchema;
+    ...SYSTEM_EFFECT_SCHEMAS,
+] as unknown as typeof BASE_EFFECTS;
+
+export const EffectSchema: typeof BaseEffectSchema = z.discriminatedUnion(
+    'kind',
+    [...RUNTIME_EFFECTS, RandomOfSchema, WhenSchema]
+);
 
 export type Effect = z.infer<typeof BaseEffectSchema>;
 

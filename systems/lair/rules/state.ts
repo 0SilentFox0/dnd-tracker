@@ -37,7 +37,7 @@ export const LAIR = participantExt(
 
 // legacy read stays while the snapshot keeps `battleData.lair` (save never rewrites an unchanged snapshot); drop only if active-battles-report shows legacyBattleData lair = 0 and legacyResistSpent = 0 on prod
 const legacyLair = (battleData: BattleData): Record<string, unknown> | null => {
-    const raw = (battleData as unknown as Record<string, unknown>).lair;
+    const raw = 'lair' in battleData ? battleData.lair : null;
 
     return isRecord(raw) ? raw : null;
 };

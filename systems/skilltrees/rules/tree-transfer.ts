@@ -1,6 +1,7 @@
 import type { ErrorParams } from '@/lib/constants/api-errors';
 import { isRecord } from '@/lib/utils/common/is-record';
 import { nameKey } from '@/lib/utils/content/import/mapping';
+import { isRawTree, type RawTree } from '@/systems/skilltrees/rules/tree';
 import type { IdName } from '@/types/common';
 
 export const SKILL_TREE_FILE_FORMAT = 'skill-tree/1';
@@ -19,7 +20,7 @@ export type TransferMessage = { message: string; params?: ErrorParams };
 export type TreeImportPlan = {
     race: string;
     treeId: string;
-    skills: Record<string, unknown>;
+    skills: RawTree;
     warnings?: TransferMessage[];
 };
 
@@ -205,6 +206,12 @@ export function planSkillTreeImport(
             >
         ).filter(([key]) => key !== 'id' && key !== 'race')
     );
+
+    if (!isRawTree(skills))
+        return {
+            race: race.name,
+            error: { message: 'skillTree.transfer.notTreeFile' },
+        };
 
     const existing = ctx.trees.find(
         (t) => nameKey(t.race) === nameKey(race.name)

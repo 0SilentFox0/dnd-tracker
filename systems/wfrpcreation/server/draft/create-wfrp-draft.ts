@@ -229,7 +229,7 @@ async function persistDraft(args: PersistArgs) {
                 archetype: null,
                 alignment: data.alignment ?? null,
                 background: data.background ?? null,
-                goals: mergeDraftGoals(undefined, data.goals) as never,
+                goals: mergeDraftGoals(undefined, data.goals),
                 campaignId,
                 type: data.owner?.type ?? CharacterType.PLAYER,
                 status: dmOwner

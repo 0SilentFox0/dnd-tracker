@@ -1,6 +1,6 @@
 import { Prisma } from '@prisma/client';
 
-import { BUNDLE_TABLES } from './bundle';
+import { BUNDLE_TABLES, delegateOf } from './bundle';
 
 import '@/lib/server/systems/registry';
 import { API_ERRORS } from '@/lib/constants/api-errors';
@@ -116,19 +116,7 @@ async function withDetachedCounts<T extends CountedRow>(
 
     const extra = await Promise.all(
         DETACHED_TABLES.map(async (t) => {
-            const groups = await (
-                prisma as unknown as Record<
-                    string,
-                    {
-                        groupBy(args: unknown): Promise<
-                            Array<{
-                                campaignId: string;
-                                _count: { _all: number };
-                            }>
-                        >;
-                    }
-                >
-            )[t.delegate].groupBy({
+            const groups = await delegateOf(prisma, t).groupBy({
                 by: ['campaignId'],
                 where: { campaignId: { in: ids } },
                 _count: { _all: true },

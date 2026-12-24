@@ -13,11 +13,11 @@ import { EffectCard } from '@/components/abilities/flow/EffectCard';
 import { Button } from '@/components/ui/button';
 import { SelectField } from '@/components/ui/select-field';
 import { useAbilityText } from '@/lib/hooks/abilities';
-import { useText } from '@/lib/i18n/use-text';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import { allowedEffectKinds, newEffect } from '@/lib/utils/abilities/editor';
 import type { Effect, EffectKind } from '@/lib/utils/abilities/schema';
 import {
+    isSpellOnlyEffect,
     isSpellOnlyKind,
     newSpellOnlyEffect,
     SPELL_EFFECT_TRIGGER,
@@ -58,13 +58,13 @@ export function SpellEffectCard({
                 : newEffect(kind as EffectKind, SPELL_EFFECT_TRIGGER)
         );
 
-    const Editor = isSpellOnlyKind(effect.kind)
+    const Editor = isSpellOnlyEffect(effect)
         ? (SPELL_ONLY_EDITORS[effect.kind] as
               | ComponentType<SpellOnlyEditorProps>
               | undefined)
         : undefined;
 
-    if (!isSpellOnlyKind(effect.kind) || !Editor) {
+    if (!isSpellOnlyEffect(effect) || !Editor) {
         return (
             <>
                 <EffectCard
@@ -119,9 +119,9 @@ export function SpellEffectCard({
             <FieldErrors errors={errors} />
             <div className="grid grid-cols-6 items-end gap-2 [&>*]:min-w-0">
                 <Editor
-                    effect={effect as never}
+                    effect={effect}
                     path={path}
-                    onChange={(next) => actions.onChange(next as SpellEffect)}
+                    onChange={actions.onChange}
                 />
             </div>
             <p className="text-xs text-primary">

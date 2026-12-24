@@ -9,11 +9,11 @@ import { useAbilityComposition } from '@/lib/hooks/abilities/useAbilityCompositi
 export function StatSelect(props: FieldProps<string | undefined>) {
     const { campaignId } = useAbilityEditor();
 
-    const { stats } = useAbilityComposition(campaignId);
+    const stats: readonly string[] = useAbilityComposition(campaignId).stats;
 
     // a stat stored before the composition changed stays visible
     const options = (props.meta.options ?? []).filter(
-        (o) => o.value === props.value || stats.includes(o.value as never)
+        (o) => o.value === props.value || stats.includes(o.value)
     );
 
     return <SelectInput {...props} meta={{ ...props.meta, options }} />;

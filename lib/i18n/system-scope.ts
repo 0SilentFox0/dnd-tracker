@@ -52,9 +52,8 @@ export const systemPackScope = (
 ): readonly Namespace[] =>
     unique(metasOf(system).flatMap((meta) => meta.i18n.packs?.[pack] ?? []));
 
-/** Keys of `gameTerms.ruleSystem.*` follow the open set of system keys, so the typed translator cannot check them. */
-export const ruleSystemLabelKey = (key: string): never =>
-    `ruleSystem.${key}` as never;
+/** A key of `gameTerms`; the set of system keys is open, so it goes through `useTranslator`. */
+export const ruleSystemLabelKey = (key: string) => `ruleSystem.${key}`;
 
 /** Rules-form texts of every installed module (`meta.i18n.rules`) */
 export const rulesFormScope = (): readonly Namespace[] => [

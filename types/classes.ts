@@ -55,12 +55,13 @@ export interface GameClassData {
     spellList?: string | null;
 }
 
-export interface CharacterClassEntry {
+// alias: an interface is not assignable to a JSON column
+export type CharacterClassEntry = {
     classId: string;
     subclassId?: string | null;
     level: number;
     choices?: Picks;
-}
+};
 
 export interface ClassLevelUpPick {
     classId?: string;

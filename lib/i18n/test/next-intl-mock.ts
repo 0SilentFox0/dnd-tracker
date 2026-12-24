@@ -32,9 +32,11 @@ export function switchableNextIntl(real: NextIntl) {
             realIntl
                 ? createElement(real.NextIntlClientProvider, props)
                 : props.children,
-        useTranslations: (namespace?: string) =>
+        useTranslations: (
+            namespace?: Parameters<NextIntl['useTranslations']>[0]
+        ) =>
             realIntl
-                ? real.useTranslations(namespace as never)
+                ? real.useTranslations(namespace)
                 : makeT(namespace),
         useLocale: () => (realIntl ? real.useLocale() : 'uk'),
         useFormatter: () => (realIntl ? real.useFormatter() : keyFormatter),

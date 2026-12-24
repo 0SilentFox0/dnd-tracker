@@ -131,7 +131,7 @@ async function applyClassLevelUp(
     const updated = await tx.character.update({
         where: { id: characterId },
         data: {
-            classes: fresh.classes as unknown as Prisma.InputJsonValue,
+            classes: fresh.classes,
             level: fresh.level,
             class: fresh.class,
             subclass: fresh.subclass,

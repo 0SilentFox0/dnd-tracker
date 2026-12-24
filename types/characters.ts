@@ -34,14 +34,15 @@ import type {
 
 export type { AbilityKey };
 
-export interface CharacterGoal {
+// alias: an interface is not assignable to a JSON column
+export type CharacterGoal = {
     id: string;
     text: string;
     title?: string;
     kind?: GoalKind;
     status: GoalStatus;
     author: GoalAuthorValue;
-}
+};
 
 export interface CharacterFormData {
     characteristics?: SystemData | null;
