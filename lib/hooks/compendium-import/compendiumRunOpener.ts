@@ -1,6 +1,7 @@
 import type { CompendiumMediaController } from './useCompendiumMedia';
 
 import { reportMediaProgress } from '@/lib/utils/compendium-import/media-loop';
+import { reportKinds } from '@/lib/utils/compendium-import/report-kinds';
 import type {
     CompendiumReport,
     CompendiumRun,
@@ -30,7 +31,7 @@ export const compendiumRunOpener =
 
             const loaded = reportMediaProgress(report);
 
-            if (loaded) media.load(loaded);
+            if (loaded) media.load(loaded, reportKinds(report));
         };
 
         invalidate();

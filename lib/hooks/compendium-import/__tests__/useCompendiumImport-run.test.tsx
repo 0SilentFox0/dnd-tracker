@@ -39,7 +39,7 @@ vi.mock('../useCompendiumRequests', () => ({
     }),
 }));
 
-import { compendiumKeys } from '../keys';
+import { compendiumWriteKeys } from '../keys';
 import { useCompendiumImport } from '../useCompendiumImport';
 
 const ref = (key: string) => ({ key, kind: 'spell', name: key });
@@ -194,9 +194,16 @@ describe('useCompendiumImport exclusions', () => {
 
 describe('useCompendiumImport confirm', () => {
     const report = (pending: number) => ({
-        rows: [],
+        rows: [
+            { kind: 'units', status: 'update' },
+            { kind: 'units', status: 'create' },
+            { kind: 'spells', status: 'unchanged' },
+        ],
         media: { runId: 'r', pending },
     });
+
+    const refreshed = () =>
+        h.invalidate.mock.calls.map(([filters]) => filters.queryKey);
 
     const ready = async () => {
         const view = await mount();
@@ -249,10 +256,54 @@ describe('useCompendiumImport confirm', () => {
             preview: null,
             options: {},
         });
-        expect(h.start).toHaveBeenCalledWith(report(2).media);
-        expect(h.invalidate).toHaveBeenCalledWith({
-            queryKey: compendiumKeys.all('c'),
+        expect(h.start).toHaveBeenCalledWith(report(2).media, [
+            'units',
+            'spells',
+        ]);
+        expect(refreshed()).toEqual(compendiumWriteKeys('c', ['units']));
+    });
+
+    it('patched rules are read again', async () => {
+        const view = await mount();
+
+        act(() =>
+            view.result.current.actions.setOptions({
+                rulesPatch: { classes: { enabled: true } },
+            })
+        );
+        await runPreview(view);
+        act(() => view.result.current.actions.setRights(true));
+        h.confirm.mockResolvedValueOnce(report(0));
+        await confirm(view);
+
+        expect(refreshed()).toEqual(compendiumWriteKeys('c', ['units'], true));
+    });
+
+    it('the lists are refreshed even when the DM has left before the answer', async () => {
+        const view = await ready();
+
+        let answer!: (value: unknown) => void;
+
+        h.confirm.mockReturnValueOnce(
+            new Promise((resolve) => {
+                answer = resolve;
+            })
+        );
+
+        let sending!: Promise<void>;
+
+        act(() => {
+            sending = view.result.current.actions.confirm();
         });
+        view.unmount();
+        expect(h.confirm.mock.calls[0][0].signal).toBeUndefined();
+
+        await act(async () => {
+            answer(report(2));
+            await sending;
+        });
+        expect(refreshed()).toEqual(compendiumWriteKeys('c', ['units']));
+        expect(h.start).not.toHaveBeenCalled();
     });
 
     it('no queued media: the loop is not started', async () => {
@@ -261,7 +312,6 @@ describe('useCompendiumImport confirm', () => {
         h.confirm.mockResolvedValueOnce(report(0));
         await confirm(view);
         expect(h.start).not.toHaveBeenCalled();
-        expect(h.invalidate).toHaveBeenCalledOnce();
     });
 
     it('a failure keeps the preview for another try with the same key', async () => {

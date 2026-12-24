@@ -7,7 +7,7 @@ import { battleKeys } from '@/lib/hooks/battles/keys';
 import { invalidateCampaignQueries } from '@/lib/hooks/campaigns/invalidate';
 import { characterKeys } from '@/lib/hooks/characters/keys';
 import { trackKeys } from '@/lib/hooks/music/keys';
-import { scenarioKeys } from '@/lib/hooks/scenario/keys';
+import { scenarioWriteKeys } from '@/lib/hooks/scenario/keys';
 import { showKeys } from '@/lib/hooks/show/keys';
 import { spellKeys } from '@/lib/hooks/spells/keys';
 import { moduleQueryKeys } from '@/lib/hooks/systems/module-queries';
@@ -31,13 +31,7 @@ const DOMAIN_KEYS: Record<
     string,
     (campaignId: string) => readonly (readonly unknown[])[]
 > = {
-    scenario: (c) => [
-        scenarioKeys.list(c),
-        ['scenario-page', c],
-        ['scenario-versions', c],
-        ['scenario-mentions', c],
-        ['scenario-search', c],
-    ],
+    scenario: scenarioWriteKeys,
     show: (c) => [
         showKeys.decks(c),
         ['show-deck', c],
@@ -56,8 +50,8 @@ const DOMAIN_KEYS: Record<
         ...moduleQueryKeys('characters', c),
         battleKeys.balance(c),
     ],
-    spells: (c) => [spellKeys.list(c), ['spell', c], spellKeys.groups(c)],
-    units: (c) => [unitKeys.list(c), ['unit', c], battleKeys.balance(c)],
+    spells: (c) => [spellKeys.list(c), spellKeys.details(c), spellKeys.groups(c)],
+    units: (c) => [unitKeys.list(c), unitKeys.details(c), battleKeys.balance(c)],
     tracks: (c) => [trackKeys.list(c)],
 };
 

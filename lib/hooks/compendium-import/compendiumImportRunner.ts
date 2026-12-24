@@ -5,7 +5,7 @@ import {
     type CompendiumImportState,
     withExcludedKey,
 } from './compendium-import-state';
-import { compendiumKeys } from './keys';
+import { compendiumWriteKeys } from './keys';
 import type { useCompendiumMedia } from './useCompendiumMedia';
 import type { useCompendiumRequests } from './useCompendiumRequests';
 
@@ -15,6 +15,7 @@ import {
     projectInput,
 } from '@/lib/utils/compendium-import/flow';
 import { reportMediaProgress } from '@/lib/utils/compendium-import/media-loop';
+import { reportKinds } from '@/lib/utils/compendium-import/report-kinds';
 import type { CompendiumOptions } from '@/types/compendium-import';
 
 interface RunnerContext {
@@ -94,8 +95,16 @@ export function compendiumImportRunner({
                     idempotencyKey: state.idempotencyKey,
                     rightsConfirmed: rights,
                 },
-                signal: abort.signal,
             });
+
+            // Before the check below: the rows are written even if the DM has left the page
+            void core.invalidate(
+                compendiumWriteKeys(
+                    campaignId,
+                    reportKinds(report, 'written'),
+                    !!input.rulesPatch
+                )
+            );
 
             if (abort.signal.aborted) return;
 
@@ -103,9 +112,8 @@ export function compendiumImportRunner({
 
             const queued = reportMediaProgress(report);
 
-            if (queued && queued.pending > 0) media.start(queued);
-
-            void core.invalidate([compendiumKeys.all(campaignId)]);
+            if (queued && queued.pending > 0)
+                media.start(queued, reportKinds(report));
         } catch (e) {
             if (!abort.signal.aborted) fail(e, 'errors.confirmFailed');
         }

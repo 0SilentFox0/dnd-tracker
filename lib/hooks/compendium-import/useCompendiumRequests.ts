@@ -29,11 +29,9 @@ export function useCompendiumRequests(
     const confirmMutation = useMutation({
         mutationFn: ({
             body,
-            signal,
         }: {
             body: Parameters<typeof confirmCompendium>[1];
-            signal: AbortSignal;
-        }) => confirmCompendium(campaignId, body, signal),
+        }) => confirmCompendium(campaignId, body),
     });
 
     const openRunMutation = useMutation({

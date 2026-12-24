@@ -2,12 +2,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 
-import { compendiumKeys } from './keys';
+import { compendiumWriteKeys } from './keys';
 
 import { ApiError } from '@/lib/api/client';
 import { processCompendiumMedia } from '@/lib/api/compendium';
 import { runMediaLoop } from '@/lib/utils/compendium-import/media-loop';
-import type { MediaProgress } from '@/types/compendium-import';
+import type { MediaProgress, TargetKind } from '@/types/compendium-import';
 
 const isRetryable = (error: unknown) =>
     !(error instanceof ApiError) ||
@@ -23,7 +23,8 @@ export function useCompendiumMedia(campaignId: string) {
         [paused, setPaused] = useState(false);
 
     const abort = useRef<AbortController | null>(null),
-        current = useRef<MediaProgress | null>(null);
+        current = useRef<MediaProgress | null>(null),
+        kinds = useRef<readonly TargetKind[]>([]);
 
     const stop = useCallback(() => {
         abort.current?.abort();
@@ -43,6 +44,8 @@ export function useCompendiumMedia(campaignId: string) {
             abort.current?.abort();
 
             const controller = new AbortController();
+
+            const written = kinds.current;
 
             abort.current = controller;
             update(initial);
@@ -65,28 +68,34 @@ export function useCompendiumMedia(campaignId: string) {
                 }
             );
 
+            // An aborted run has stored images too
+            for (const queryKey of compendiumWriteKeys(
+                campaignId,
+                written
+            ))
+                void queryClient.invalidateQueries({ queryKey });
+
             if (end === 'aborted') return;
 
             abort.current = null;
             setRunning(false);
             setPaused(end === 'paused');
-            void queryClient.invalidateQueries({
-                queryKey: compendiumKeys.all(campaignId),
-            });
         },
         [campaignId, queryClient, update]
     );
 
     const start = useCallback(
-        (initial: MediaProgress) => {
+        (initial: MediaProgress, written: readonly TargetKind[]) => {
+            kinds.current = written;
             void run(initial, false);
         },
         [run]
     );
 
     const load = useCallback(
-        (initial: MediaProgress) => {
+        (initial: MediaProgress, written: readonly TargetKind[]) => {
             stop();
+            kinds.current = written;
             update(initial);
             setPaused(initial.pending > 0);
         },

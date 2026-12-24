@@ -14,3 +14,13 @@ export const scenarioKeys = {
         ['scenario-summaries', campaignId] as const,
     index: (campaignId: string) => ['scenario-index', campaignId] as const,
 };
+
+/** Queries that show the pages, their text included */
+export const scenarioWriteKeys = (campaignId: string) =>
+    [
+        scenarioKeys.list(campaignId),
+        ['scenario-page', campaignId],
+        ['scenario-versions', campaignId],
+        ['scenario-mentions', campaignId],
+        ['scenario-search', campaignId],
+    ] as const;
