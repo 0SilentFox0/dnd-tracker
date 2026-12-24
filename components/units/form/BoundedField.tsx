@@ -19,8 +19,9 @@ export function BoundedField({
     bounds: [min, max],
     onChange,
 }: BoundedFieldProps) {
+    // keyed: a row that takes another index drops the draft typed into the old one
     return (
-        <div>
+        <div key={id}>
             <Label htmlFor={id}>{label}</Label>
             <NumberInput
                 id={id}
