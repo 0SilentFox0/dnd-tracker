@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 
 import {
+    type FogCanvasSetup,
     useCloudMotion,
     useFogCanvas,
     useFogQuality,
@@ -56,13 +57,15 @@ export function WorldFog({
 
     const masksRef = useRef<MaskPair | null>(null);
 
+    const { width: boxW, height: boxH } = box;
+
     const cropX = crop?.x ?? 0;
 
     const cropY = crop?.y ?? 0;
 
-    const paintWidth = box.width - 2 * cropX;
+    const paintWidth = boxW - 2 * cropX;
 
-    const paintHeight = box.height - 2 * cropY;
+    const paintHeight = boxH - 2 * cropY;
 
     const cropped = !!crop;
 
@@ -77,8 +80,7 @@ export function WorldFog({
         repaint.current();
     }, [zoom, offset.x, offset.y]);
 
-    const requestPaint = useFogCanvas(
-        ref,
+    const setup = useCallback<FogCanvasSetup>(
         ({ canvas, ctx }) => {
             if (paintWidth <= 0 || paintHeight <= 0) return null;
 
@@ -109,7 +111,7 @@ export function WorldFog({
                 ctx,
                 shapes,
                 radius,
-                box,
+                box: { width: boxW, height: boxH },
                 crop: { x: cropX, y: cropY },
                 cropped,
                 paint: { width: paintWidth, height: paintHeight },
@@ -132,16 +134,19 @@ export function WorldFog({
         [
             shapes,
             radius,
-            box.width,
-            box.height,
+            boxW,
+            boxH,
             cropX,
             cropY,
             paintWidth,
             paintHeight,
             cropped,
             still,
+            motionRef,
         ]
     );
+
+    const requestPaint = useFogCanvas(ref, setup);
 
     useEffect(() => {
         repaint.current = requestPaint;

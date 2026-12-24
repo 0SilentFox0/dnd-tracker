@@ -6,16 +6,24 @@ import { useMapMutations } from './useMapMutations';
 import { useMarkerMutations } from './useMarkerMutations';
 import { useWorldLayers } from './useWorldLayers';
 
-type Settled = {
-    status: string;
+type EditorMutation = {
+    isPending: boolean;
     mutate: unknown;
     mutateAsync: unknown;
     mutateOk: unknown;
 };
 
-function useStable<T extends Settled>(m: T): T {
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- m is a fresh object every render; status plus the stable callbacks cover every state change consumers read
-    return useMemo(() => m, [m.status, m.mutate, m.mutateAsync, m.mutateOk]);
+/** useMutation answers with a new object every render: only what the editor reads is kept */
+function useStable<T extends EditorMutation>({
+    isPending,
+    mutate,
+    mutateAsync,
+    mutateOk,
+}: T): Pick<T, keyof EditorMutation> {
+    return useMemo(
+        () => ({ isPending, mutate, mutateAsync, mutateOk }),
+        [isPending, mutate, mutateAsync, mutateOk]
+    );
 }
 
 export function useWorldEditor(campaignId: string, mapId: string | null) {

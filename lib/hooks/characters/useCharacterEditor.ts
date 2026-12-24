@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import { useCharacterForm } from './useCharacterForm';
 import { useCharacter, useUpdateCharacter } from './useCharacters';
@@ -119,15 +119,13 @@ export function useCharacterEditor({
     // and later refetches must not overwrite what the user is typing.
     const freshData = query.isFetchedAfterMount ? query.data : undefined;
 
-    useEffect(() => {
-        if (!freshData || seed?.id === characterId) return;
-
+    if (freshData && seed?.id !== characterId) {
         const data = toFormData(freshData);
 
         setFormData(data);
-        setEquipped((freshData.inventory?.equipped as EquippedItems) ?? {}); // eslint-disable-line react-hooks/set-state-in-effect -- seed from the first server snapshot
+        setEquipped((freshData.inventory?.equipped as EquippedItems) ?? {});
         setSeed({ id: characterId, data });
-    }, [freshData, characterId, seed, setFormData]); // eslint-disable-line react-hooks/exhaustive-deps -- races and rules only inform the default of an empty slot table
+    }
 
     const ready = seed?.id === characterId;
 

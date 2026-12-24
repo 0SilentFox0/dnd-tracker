@@ -86,13 +86,51 @@ export function useBattleSceneStatusValue({
 export function useBattleSceneIntentsValue(
     value: BattleSceneValue
 ): BattleSceneIntentsSlice {
-    const { intents } = value;
-
-    const { attack, spellBook, mapAim, mapPick, attackReady } = intents;
+    const {
+        attack,
+        requestAttack,
+        clearAttack,
+        spellBook,
+        requestSpellBook,
+        clearSpellBook,
+        mapAim,
+        setMapAim,
+        mapPick,
+        setMapPick,
+        attackReady,
+        setAttackReady,
+    } = value.intents;
 
     return useMemo(
-        () => ({ intents }),
-        // eslint-disable-next-line react-hooks/exhaustive-deps -- the intents object is rebuilt every render; its fields decide identity
-        [attack, spellBook, mapAim, mapPick, attackReady]
+        () => ({
+            intents: {
+                attack,
+                requestAttack,
+                clearAttack,
+                spellBook,
+                requestSpellBook,
+                clearSpellBook,
+                mapAim,
+                setMapAim,
+                mapPick,
+                setMapPick,
+                attackReady,
+                setAttackReady,
+            },
+        }),
+        [
+            attack,
+            requestAttack,
+            clearAttack,
+            spellBook,
+            requestSpellBook,
+            clearSpellBook,
+            mapAim,
+            setMapAim,
+            mapPick,
+            setMapPick,
+            attackReady,
+            setAttackReady,
+        ]
     );
 }

@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { useLayoutEffect } from 'react';
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
@@ -17,14 +18,16 @@ describe('useWorldSelection', () => {
         expect(result.current.enemy.id).toBeNull();
     });
 
-    it('a changed initialSelectedId is selected in the same render', () => {
+    it('a changed initialSelectedId is selected in the same commit', () => {
         const seen: (string | null)[] = [];
 
         const { rerender, result } = renderHook(
             (p: Props) => {
                 const s = useWorldSelection(p);
 
-                seen.push(s.marker.id);
+                useLayoutEffect(() => {
+                    seen.push(s.marker.id);
+                });
 
                 return s;
             },
@@ -33,7 +36,7 @@ describe('useWorldSelection', () => {
 
         rerender({ mapId: 'm1', initialSelectedId: 'k2' });
 
-        expect(seen[1]).toBe('k2');
+        expect(seen).toEqual([null, 'k2']);
         expect(result.current.marker.id).toBe('k2');
     });
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 
 interface Options {
     mapId: string | null;
@@ -17,7 +17,7 @@ interface EnemyState {
     mapId: string | null;
 }
 
-/** Selected marker / enemy pin; both are derived from props so a prop change never needs a setState during render. */
+/** Selected marker / enemy pin: a newly passed initialSelectedId wins, a pin of another map is forgotten. */
 export function useWorldSelection({ mapId, initialSelectedId }: Options) {
     const [marker, setMarker] = useState<MarkerState>({
         id: initialSelectedId ?? null,
@@ -26,31 +26,13 @@ export function useWorldSelection({ mapId, initialSelectedId }: Options) {
 
     const [enemy, setEnemy] = useState<EnemyState>({ id: null, mapId });
 
-    // a newly passed initialSelectedId wins immediately; the effect below persists it
-    const selectedId =
-        initialSelectedId && marker.seen !== initialSelectedId
-            ? initialSelectedId
-            : marker.id;
+    if (marker.seen !== initialSelectedId)
+        setMarker({
+            id: initialSelectedId ?? marker.id,
+            seen: initialSelectedId,
+        });
 
-    // an enemy pin of another map is never shown; the effect below forgets it for good
-    const enemyId = enemy.mapId === mapId ? enemy.id : null;
-
-    useEffect(() => {
-        // eslint-disable-next-line react-hooks/set-state-in-effect -- persists the prop-derived selection above
-        setMarker((s) =>
-            s.seen === initialSelectedId
-                ? s
-                : {
-                      id: initialSelectedId ?? s.id,
-                      seen: initialSelectedId,
-                  }
-        );
-    }, [initialSelectedId]);
-
-    useEffect(() => {
-        // eslint-disable-next-line react-hooks/set-state-in-effect -- forgets the pin of the previous map for good
-        setEnemy((s) => (s.mapId === mapId ? s : { id: null, mapId }));
-    }, [mapId]);
+    if (enemy.mapId !== mapId) setEnemy({ id: null, mapId });
 
     const select = useCallback(
         (id: string | null) => setMarker((s) => ({ ...s, id })),
@@ -63,7 +45,7 @@ export function useWorldSelection({ mapId, initialSelectedId }: Options) {
     );
 
     return {
-        marker: { id: selectedId, select },
-        enemy: { id: enemyId, set: setEnemyId },
+        marker: { id: marker.id, select },
+        enemy: { id: enemy.id, set: setEnemyId },
     };
 }

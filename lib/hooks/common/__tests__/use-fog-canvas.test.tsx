@@ -26,7 +26,7 @@ const handle: { requestPaint: () => void } = { requestPaint: () => {} };
 function Harness({ setup }: { setup: Setup }) {
     const ref = useRef<HTMLCanvasElement>(null);
 
-    const requestPaint = useFogCanvas(ref, setup, []);
+    const requestPaint = useFogCanvas(ref, setup);
 
     useEffect(() => {
         handle.requestPaint = requestPaint;

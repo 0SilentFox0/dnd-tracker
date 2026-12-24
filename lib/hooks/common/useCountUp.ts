@@ -37,7 +37,7 @@ export function useCountUp(
 
         shown.current = 0;
         setValue(0);
-    }, []); // eslint-disable-line react-hooks/exhaustive-deps
+    }, [enabled, animateOnMount]);
 
     useEffect(() => {
         if (!enabled || prefersReducedMotion() || shown.current === target) {

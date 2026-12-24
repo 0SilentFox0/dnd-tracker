@@ -1,5 +1,4 @@
 import {
-    type DependencyList,
     type RefObject,
     useCallback,
     useEffect,
@@ -37,15 +36,23 @@ export function useCloudMotion(enabled: boolean) {
     return motionRef;
 }
 
-// `offscreen: "skip"` keeps the subscription and just drops frames while offscreen; the default stops and resumes it.
-// Owns the ticker subscription and on-screen/visibility gating; `setup` paints the first frame and returns the painter.
+/** Memoize it: a new identity paints the canvas anew */
+export type FogCanvasSetup = (context: FogCanvasContext) => FogPainter | null;
+
+interface FogCanvasOptions {
+    /** `skip` keeps the subscription and just drops frames while offscreen; the default stops and resumes it. */
+    offscreen?: 'stop' | 'skip';
+    /** Runs `setup` again on a change it cannot see in its own inputs (the palette read from CSS) */
+    version?: number;
+}
+
+/** Owns the ticker subscription and on-screen/visibility gating; `setup` paints the first frame and returns the painter. */
 export function useFogCanvas(
     canvasRef: RefObject<HTMLCanvasElement | null>,
-    setup: (context: FogCanvasContext) => FogPainter | null,
-    deps: DependencyList,
-    options: { offscreen?: 'stop' | 'skip' } = {}
+    setup: FogCanvasSetup,
+    { offscreen, version }: FogCanvasOptions = {}
 ) {
-    const skipOffscreen = options.offscreen === 'skip';
+    const skipOffscreen = offscreen === 'skip';
 
     const paintRef = useRef<((now: number) => void) | null>(null);
 
@@ -119,9 +126,7 @@ export function useFogCanvas(
             observer?.disconnect();
             document.removeEventListener('visibilitychange', resume);
         };
-        // Callers pass the dependency list explicitly; `setup` closes over it.
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [canvasRef, ...deps]);
+    }, [canvasRef, setup, skipOffscreen, version]);
 
     return useCallback(() => paintRef.current?.(performance.now()), []);
 }
