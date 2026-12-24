@@ -60,8 +60,17 @@ vi.mock('@/lib/hooks/races', () => ({
     },
 }));
 
-vi.mock('@/lib/hooks/systems', () => ({
-    useRuleSystem: () => ({ key: null }),
+const selection = vi.hoisted(() => vi.fn());
+
+vi.mock('@/lib/hooks/campaigns', () => ({
+    useCampaignSystemSelection: selection,
+}));
+
+vi.mock('@/components/systems', () => ({
+    systemUiOf: (_key: string, modules: string[] = []) =>
+        modules.includes('-creation')
+            ? {}
+            : { RaceProfileEditor: () => <p>species-profile</p> },
 }));
 
 beforeEach(() => mockMatchMedia(false));
@@ -93,5 +102,29 @@ describe('RaceEditForm preview', () => {
         });
 
         expect(side()).toHaveTextContent('card-Dwarf');
+    });
+
+    it.each([
+        ['with hero creation', undefined, 1],
+        ['stored without the creation module', ['-creation'], 0],
+    ])('a campaign %s: species profile editor', (_, modules, shown) => {
+        selection.mockReturnValue({ key: 'stub', modules });
+
+        renderWithConfirm(
+            <RaceEditForm
+                campaignId="c1"
+                race={
+                    {
+                        id: 'r1',
+                        campaignId: 'c1',
+                        name: 'Elf',
+                        availableSkills: [],
+                        disabledSkills: [],
+                    } as unknown as Race
+                }
+            />
+        );
+
+        expect(screen.queryAllByText('species-profile')).toHaveLength(shown);
     });
 });

@@ -11,8 +11,8 @@ import { SourceNotes } from '@/components/content-import/shared/SourceNotes';
 import { HudForm, HudFormPage, HudSection } from '@/components/hud/form';
 import { RacePreviewCard } from '@/components/races/preview/RacePreviewCard';
 import { systemUiOf } from '@/components/systems';
+import { useCampaignSystemSelection } from '@/lib/hooks/campaigns';
 import { useRaceForm } from '@/lib/hooks/races';
-import { useRuleSystem } from '@/lib/hooks/systems';
 import { errorMessage } from '@/lib/utils/common/error-message';
 import { getInitialRaceFormData } from '@/lib/utils/races/race-form';
 import { toRacePreview } from '@/lib/utils/races/reference-preview';
@@ -30,9 +30,10 @@ export function RaceEditForm({ campaignId, race }: RaceEditFormProps) {
 
     const tc = useTranslations('common');
 
-    const { key } = useRuleSystem({ campaignId });
+    const system = useCampaignSystemSelection(campaignId);
 
-    const ProfileEditor = key && systemUiOf(key).RaceProfileEditor;
+    const ProfileEditor =
+        system && systemUiOf(system.key, system.modules).RaceProfileEditor;
 
     const editor = useRaceForm(
         campaignId,

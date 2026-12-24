@@ -19,8 +19,8 @@ vi.mock('@/lib/hooks/races', () => ({
         actions: { submit, cancel: vi.fn() },
     }),
 }));
-vi.mock('@/lib/hooks/systems', () => ({
-    useRuleSystem: () => ({ key: null }),
+vi.mock('@/lib/hooks/campaigns', () => ({
+    useCampaignSystemSelection: () => undefined,
 }));
 vi.mock('@/components/races/RaceFormFields', () => ({
     RaceFormFields: () => <div data-testid="fields" />,
