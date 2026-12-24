@@ -1,39 +1,10 @@
 'use client';
 
 import { useMemo } from 'react';
-import { useTranslations } from 'next-intl';
-import { useQueryClient } from '@tanstack/react-query';
 
-import { worldKeys } from './keys';
+import { useMapMutations } from './useMapMutations';
+import { useMarkerMutations } from './useMarkerMutations';
 import { useWorldLayers } from './useWorldLayers';
-
-import { ApiError } from '@/lib/api/client';
-import {
-    createWorldMap,
-    createWorldMarker,
-    deleteWorldMap,
-    deleteWorldMarker,
-    updateWorldMap,
-    updateWorldMarker,
-} from '@/lib/api/world';
-import { API_ERRORS } from '@/lib/constants/api-errors';
-import { useCrudMutation, useOptionalNotify } from '@/lib/hooks/common';
-import type {
-    CreateWorldMapData,
-    CreateWorldMarkerData,
-    UpdateWorldMapData,
-    UpdateWorldMarkerData,
-    WorldMapDetail,
-} from '@/types/world';
-
-const MOVE_ERROR_KEYS: Record<
-    string,
-    'worldMoveCycle' | 'worldRootImmovable' | 'worldNestedExists'
-> = {
-    [API_ERRORS.WORLD_MOVE_CYCLE]: 'worldMoveCycle',
-    [API_ERRORS.WORLD_ROOT_IMMOVABLE]: 'worldRootImmovable',
-    [API_ERRORS.WORLD_NESTED_EXISTS]: 'worldNestedExists',
-};
 
 type Settled = {
     status: string;
@@ -48,158 +19,23 @@ function useStable<T extends Settled>(m: T): T {
 }
 
 export function useWorldEditor(campaignId: string, mapId: string | null) {
-    const queryClient = useQueryClient();
+    const maps = useMapMutations(campaignId, mapId);
 
-    const t = useTranslations('world.errors');
+    const createMap = useStable(maps.create);
 
-    const tErrors = useTranslations('validation');
+    const updateMap = useStable(maps.update);
 
-    const notify = useOptionalNotify();
+    const moveMap = useStable(maps.move);
 
-    const mapKey = worldKeys.map(campaignId, mapId ?? '');
+    const removeMap = useStable(maps.remove);
 
-    const mapKeys = () => [
-        worldKeys.maps(campaignId),
-        ...(mapId ? [mapKey] : []),
-    ];
+    const markers = useMarkerMutations(campaignId, mapId);
 
-    const patchDetail = (fn: (d: WorldMapDetail) => WorldMapDetail) =>
-        queryClient.setQueryData<WorldMapDetail>(mapKey, (d) =>
-            d ? fn(d) : d
-        );
+    const createMarker = useStable(markers.create);
 
-    const snapshot = async () => {
-        await queryClient.cancelQueries({ queryKey: mapKey });
+    const updateMarker = useStable(markers.update);
 
-        return queryClient.getQueryData<WorldMapDetail>(mapKey) ?? null;
-    };
-
-    const restore = (
-        _e: unknown,
-        _v: unknown,
-        prev: WorldMapDetail | null | undefined
-    ) => {
-        if (prev) queryClient.setQueryData(mapKey, prev);
-    };
-
-    const createMap = useStable(
-        useCrudMutation({
-            mutationFn: (data: CreateWorldMapData) =>
-                createWorldMap(campaignId, data),
-            invalidateKeys: mapKeys,
-            errorText: t('createMap'),
-        })
-    );
-
-    const updateMap = useStable(
-        useCrudMutation({
-            mutationFn: ({
-                id,
-                data,
-            }: {
-                id: string;
-                data: UpdateWorldMapData;
-            }) => updateWorldMap(campaignId, id, data),
-            invalidateKeys: (_d, { id }) => [
-                worldKeys.maps(campaignId),
-                worldKeys.map(campaignId, id),
-            ],
-            errorText: t('saveMap'),
-        })
-    );
-
-    const moveMap = useStable(
-        useCrudMutation({
-            mutationFn: ({
-                id,
-                parentMarkerId,
-            }: {
-                id: string;
-                parentMarkerId: string;
-            }) => updateWorldMap(campaignId, id, { parentMarkerId }),
-            invalidateKeys: [
-                worldKeys.maps(campaignId),
-                worldKeys.mapAll(campaignId),
-            ],
-            onError: (e) => {
-                const key =
-                    e instanceof ApiError && e.errorKey
-                        ? MOVE_ERROR_KEYS[e.errorKey]
-                        : undefined;
-
-                notify(key ? tErrors(key) : t('saveMap'));
-            },
-        })
-    );
-
-    const removeMap = useStable(
-        useCrudMutation({
-            mutationFn: (id: string) => deleteWorldMap(campaignId, id),
-            invalidateKeys: [
-                worldKeys.maps(campaignId),
-                worldKeys.mapAll(campaignId),
-            ],
-            errorText: t('deleteMap'),
-        })
-    );
-
-    const createMarker = useStable(
-        useCrudMutation({
-            mutationFn: (data: CreateWorldMarkerData) =>
-                createWorldMarker(campaignId, data),
-            invalidateKeys: () => [worldKeys.map(campaignId, mapId ?? '')],
-            errorText: t('createMarker'),
-        })
-    );
-
-    const updateMarker = useStable(
-        useCrudMutation({
-            mutationFn: ({
-                id,
-                data,
-            }: {
-                id: string;
-                data: UpdateWorldMarkerData;
-            }) => updateWorldMarker(campaignId, id, data),
-            onMutate: async ({ id, data }) => {
-                const prev = await snapshot();
-
-                patchDetail((d) => ({
-                    ...d,
-                    markers: d.markers.map((m) =>
-                        m.id === id ? { ...m, ...data } : m
-                    ),
-                }));
-
-                return prev;
-            },
-            onError: restore,
-            invalidateKeys: () => [worldKeys.map(campaignId, mapId ?? '')],
-            errorText: t('saveMarker'),
-        })
-    );
-
-    const removeMarker = useStable(
-        useCrudMutation({
-            mutationFn: (id: string) => deleteWorldMarker(campaignId, id),
-            onMutate: async (id) => {
-                const prev = await snapshot();
-
-                patchDetail((d) => ({
-                    ...d,
-                    markers: d.markers.filter((m) => m.id !== id),
-                }));
-
-                return prev;
-            },
-            onError: restore,
-            invalidateKeys: () => [
-                worldKeys.maps(campaignId),
-                worldKeys.map(campaignId, mapId ?? ''),
-            ],
-            errorText: t('deleteMarker'),
-        })
-    );
+    const removeMarker = useStable(markers.remove);
 
     const layerOps = useWorldLayers(campaignId, mapId ?? '');
 
