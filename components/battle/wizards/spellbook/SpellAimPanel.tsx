@@ -62,7 +62,7 @@ export function SpellAimPanel({
         (state.pick?.targetMode === 'multi' || !!state.pick?.chain);
 
     const chosen = state.targetIds.flatMap(
-        (id) => view.targets.find((t) => t.basicInfo.id === id) ?? []
+        (id) => view.namedTargets.find((t) => t.basicInfo.id === id) ?? []
     );
 
     return (

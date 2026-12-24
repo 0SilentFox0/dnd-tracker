@@ -1,9 +1,34 @@
 import { isDimmed, litSees } from './lit-sees';
 import { sightEnvOf } from './sight';
 
+import { isFallen } from '@/lib/utils/battle/grid/occupancy';
 import { hasMapMode } from '@/lib/utils/battle/modes/registry';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
+
+/** The creatures `userId` looks through: the own ones that stand on the map, with `shareAllies` their whole side. */
+export function lightViewersOf(
+    participants: readonly BattleParticipant[],
+    userId: string | null,
+    shareAllies = false
+): BattleParticipant[] {
+    const own = new Set(
+        participants.filter((p) => p.basicInfo.controlledBy === userId)
+    );
+
+    const sides = new Set(
+        shareAllies ? [...own].map((p) => p.basicInfo.side) : []
+    );
+
+    return participants.filter(
+        (p) =>
+            !!p.battleData.position &&
+            !p.battleData.reserved &&
+            !p.battleData.escaped &&
+            !isFallen(p) &&
+            (own.has(p) || sides.has(p.basicInfo.side))
+    );
+}
 
 /** Enemies no viewer can see on a dimmed map; the party's own side is always shown and no viewers (DM) hides nothing; a map mode owns its own visibility. */
 export function lightHiddenIds(

@@ -29,23 +29,17 @@ export function SpellSummary({
 
     const text = useText();
 
+    const names = state.targetIds.flatMap(
+        (id) =>
+            targets.find((p) => p.basicInfo.id === id)?.basicInfo.name ?? []
+    );
+
     return (
         <>
             <div className="hud-sc text-xl font-bold">{spell.name}</div>
             <div className="mt-2 text-base">
-                {state.targetIds.length > 0 && (
-                    <p>
-                        {tw('targets', {
-                            targets: state.targetIds
-                                .map(
-                                    (id) =>
-                                        targets.find(
-                                            (t) => t.basicInfo.id === id
-                                        )?.basicInfo.name
-                                )
-                                .join(', '),
-                        })}
-                    </p>
+                {names.length > 0 && (
+                    <p>{tw('targets', { targets: names.join(', ') })}</p>
                 )}
                 {state.pick?.targetMode === 'none' && (
                     <p>

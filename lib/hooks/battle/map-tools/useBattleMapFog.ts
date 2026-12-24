@@ -7,8 +7,11 @@ import { useFogMemory } from '@/lib/hooks/battle/map-tools/useFogMemory';
 import type { BattleMapScene } from '@/lib/hooks/battle/scene/useBattleMapScene';
 import { fogModeOf, fogViewOf } from '@/lib/utils/battle/fog/participant-visibility';
 import { eyesVisibleTo } from '@/lib/utils/battle/fog/sensors';
-import { isFallen } from '@/lib/utils/battle/grid/occupancy';
 import { deriveTileCells } from '@/lib/utils/battle/tiles/derive';
+import {
+    lightHiddenIds,
+    lightViewersOf,
+} from '@/lib/utils/battle/vision/light-hidden';
 
 export function useBattleMapFog(scene: BattleMapScene) {
     const { map, participants, battle, viewer, fogTool, tileChunks } = scene;
@@ -81,34 +84,26 @@ export function useBattleMapFog(scene: BattleMapScene) {
         return all;
     }, [fogMode, memory.explored, view.visible]);
 
-    const visibleParticipants = useMemo(
+    const inDark = useMemo(
         () =>
-            participants.filter((participant) =>
-                view.visibleIds.has(participant.basicInfo.id)
+            lightHiddenIds(
+                map,
+                participants,
+                dmEditing
+                    ? []
+                    : lightViewersOf(participants, viewAsUserId, shareVision)
             ),
-        [participants, view.visibleIds]
+        [map, participants, dmEditing, viewAsUserId, shareVision]
     );
 
-    const lightViewers = useMemo(() => {
-        if (dmEditing) return [];
-
-        const own = participants.filter(
-            (p) => p.basicInfo.controlledBy === viewAsUserId
-        );
-
-        const ownIds = new Set(own);
-
-        const sides = new Set(shareVision ? own.map((p) => p.basicInfo.side) : []);
-
-        return participants.filter(
-            (p) =>
-                !!p.battleData.position &&
-                !p.battleData.reserved &&
-                !p.battleData.escaped &&
-                !isFallen(p) &&
-                (ownIds.has(p) || sides.has(p.basicInfo.side))
-        );
-    }, [participants, dmEditing, viewAsUserId, shareVision]);
+    const visibleParticipants = useMemo(
+        () =>
+            participants.filter(
+                ({ basicInfo: { id } }) =>
+                    view.visibleIds.has(id) && !inDark.has(id)
+            ),
+        [participants, view.visibleIds, inDark]
+    );
 
     const sensors = useMemo(
         () => eyesVisibleTo(map, participants, viewer),
@@ -133,7 +128,6 @@ export function useBattleMapFog(scene: BattleMapScene) {
     return {
         mode: fogMode,
         visibleParticipants,
-        lightViewers,
         editing,
         preview: {
             participantId: viewAsParticipantId,

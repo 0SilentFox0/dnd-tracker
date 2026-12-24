@@ -31,6 +31,7 @@ import { useElementSize } from '@/lib/hooks/common';
 import { cn } from '@/lib/utils';
 import { minimapViewport } from '@/lib/utils/battle/camera';
 import { gridOf } from '@/lib/utils/battle/grid';
+import { drawnParticipants } from '@/lib/utils/battle/view';
 import type { BattleMapActions, BattleMapView } from '@/types/battle-grid';
 
 export type { BattleMapActions, BattleMapView };
@@ -106,6 +107,13 @@ export function BattleMap({
 
     const containerRef = useRef<HTMLDivElement>(null);
 
+    const mode = view?.mode;
+
+    const drawn = useMemo(
+        () => drawnParticipants(participants, mode),
+        [participants, mode]
+    );
+
     const {
         camera,
         zoom,
@@ -121,6 +129,7 @@ export function BattleMap({
         containerRef,
         view,
         participants,
+        drawn,
         grid,
         phone,
         locked,
@@ -141,7 +150,7 @@ export function BattleMap({
     useMapReveal({
         outerRef,
         containerRef,
-        participants,
+        participants: drawn,
         focusPoint: cameraPans ? camera.focusPoint : null,
         projection: { win, pxPerUnit, rotated, grid },
     });
@@ -241,7 +250,7 @@ export function BattleMap({
                 <MapMinimap
                     map={map}
                     win={win}
-                    participants={participants}
+                    participants={drawn}
                     viewport={minimapViewport(camera.camera, frame)}
                     onPick={camera.flyToMinimap}
                     layout={minimapLayout}

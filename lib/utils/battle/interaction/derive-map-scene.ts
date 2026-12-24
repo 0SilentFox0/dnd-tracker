@@ -56,7 +56,7 @@ export function deriveMapScene(input: MapSceneInput): MapScene {
         map,
         rules,
         participants,
-        seen: visibleToViewer({ participants, actor, modeView }),
+        seen: visibleToViewer({ map, participants, actor, modeView }),
         actor,
         ...modeState,
         canAttack: actor.attackReady && canStartAttack(current),

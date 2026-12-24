@@ -149,7 +149,7 @@ export function cellClickOf(s: SceneState, p: GridPoint): MapClick {
     const { current, canAct } = s.actor;
 
     if (s.pick) {
-        const occupant = s.participants.find(
+        const occupant = s.seen.find(
             (x) =>
                 isOnMap(x) &&
                 cellsOf(x, gridOf(s.map)).some((c) => cellKey(c) === key)

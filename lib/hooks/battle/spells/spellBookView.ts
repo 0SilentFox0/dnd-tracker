@@ -93,6 +93,12 @@ const sourceValueOf = (
     return slotKey ? `slot:${slotKey}` : '';
 };
 
+const passengersOf = (...scene: Parameters<typeof passengerCandidates>) =>
+    passengerCandidates(...scene).map((p) => ({
+        id: p.basicInfo.id,
+        label: p.basicInfo.name,
+    }));
+
 export function buildSpellBookView({
     scene,
     text,
@@ -104,6 +110,7 @@ export function buildSpellBookView({
     flags: { magic, attackDice, free, special, bypassCost, universalSlot },
     targeting: {
         targets,
+        namedTargets,
         inRange,
         filteredOut,
         inFog,
@@ -147,24 +154,20 @@ export function buildSpellBookView({
               ) ?? null)
             : null;
 
-    const passengerOptions =
-        state.pick?.passenger && caster
-            ? passengerCandidates(map, order, caster).map((p) => ({
-                  id: p.basicInfo.id,
-                  label: p.basicInfo.name,
-              }))
-            : null;
-
     return {
         rules: scene.battle.rules,
         castChoices,
-        passengerOptions,
+        passengerOptions:
+            state.pick?.passenger && caster
+                ? passengersOf(map, order, caster)
+                : null,
         cast: castPreview,
         caster,
         spells,
         byLevel,
         selected,
         targets,
+        namedTargets,
         saveTargets,
         hover,
         aimPreviewAt,

@@ -4,7 +4,6 @@ import { inWindow } from '../grid/grid-style';
 import type { MapPlacement } from './token-box';
 
 import { useMoveRoutes } from '@/lib/hooks/battle';
-import { isEscaped } from '@/lib/utils/abilities/engine/core/participants';
 import {
     centreCell,
     footprintSizeOf,
@@ -13,7 +12,7 @@ import {
     isMoveMark,
     tokenBox,
 } from '@/lib/utils/battle/grid';
-import { lightHiddenIds } from '@/lib/utils/battle/vision/light-hidden';
+import { drawnParticipants } from '@/lib/utils/battle/view';
 import type { BattleParticipant } from '@/types/battle';
 import type {
     BattleMapActions,
@@ -31,7 +30,6 @@ export interface PlacedToken {
 interface Params {
     map: BattleMapConfig;
     participants: BattleParticipant[];
-    viewers?: readonly BattleParticipant[];
     view?: BattleMapView;
     actions?: BattleMapActions;
     size: { width: number; height: number };
@@ -55,7 +53,6 @@ function isOutOfRange(
 export function useMapStageTokens({
     map,
     participants,
-    viewers,
     view,
     actions,
     size,
@@ -63,8 +60,6 @@ export function useMapStageTokens({
     wasDragged,
 }: Params) {
     const grid = gridOf(map);
-
-    const modeView = view?.mode;
 
     const onTokenClickProp = actions?.onTokenClick;
 
@@ -74,58 +69,46 @@ export function useMapStageTokens({
 
     const casterId = view?.rangeCasterId;
 
-    const routes = useMoveRoutes(map, participants);
+    const mode = view?.mode;
 
-    const lightHidden = useMemo(
-        () => lightHiddenIds(map, participants, viewers ?? []),
-        [map, participants, viewers]
+    const drawn = useMemo(
+        () => drawnParticipants(participants, mode),
+        [participants, mode]
     );
+
+    const routes = useMoveRoutes(map, drawn);
 
     // fallen tokens stay until the hit animation lands; the lethal-hit number outlives them
     const placed = useMemo<PlacedToken[]>(
         () =>
-            participants
-                .filter(
-                    (p) =>
-                        !p.battleData.reserved &&
-                        !lightHidden.has(p.basicInfo.id)
-                )
-                .filter(
-                    (p) =>
-                        !modeView ||
-                        (!isEscaped(p) &&
-                            modeView.visibleIds.has(p.basicInfo.id))
-                )
-                .flatMap((p) => {
-                    const box = tokenBox(p, grid);
+            drawn.flatMap((p) => {
+                const box = tokenBox(p, grid);
 
-                    return box
-                        ? [
-                              {
-                                  p,
+                return box
+                    ? [
+                          {
+                              p,
+                              box,
+                              placement: {
+                                  grid,
                                   box,
-                                  placement: {
-                                      grid,
-                                      box,
-                                      cells: footprintSizeOf(p, grid),
-                                      mapSize: size,
-                                      pxPerUnit,
-                                      route: routes.get(p.basicInfo.id),
-                                      dimmed: isOutOfRange(
-                                          p,
-                                          range,
-                                          casterId,
-                                          grid
-                                      ),
-                                  } satisfies MapPlacement,
-                              },
-                          ]
-                        : [];
-                }),
+                                  cells: footprintSizeOf(p, grid),
+                                  mapSize: size,
+                                  pxPerUnit,
+                                  route: routes.get(p.basicInfo.id),
+                                  dimmed: isOutOfRange(
+                                      p,
+                                      range,
+                                      casterId,
+                                      grid
+                                  ),
+                              } satisfies MapPlacement,
+                          },
+                      ]
+                    : [];
+            }),
         [
-            participants,
-            lightHidden,
-            modeView,
+            drawn,
             size,
             pxPerUnit,
             routes,

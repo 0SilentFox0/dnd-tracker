@@ -8,6 +8,7 @@ import {
     useBattleSceneIntents,
 } from '@/lib/hooks/battle/scene/useBattleScene';
 import { useInFog } from '@/lib/hooks/battle/scene/useInFog';
+import { useSeenParticipants } from '@/lib/hooks/battle/scene/useSeenParticipants';
 import { useSpellMapTargeting } from '@/lib/hooks/battle/spells/useSpellMapTargeting';
 import {
     spellAimTargets,
@@ -63,6 +64,8 @@ export function useSpellBookTargets(
     const map = scene.battle.map ?? null;
 
     const { visible } = useModeView();
+
+    const seen = useSeenParticipants();
 
     const pickSide =
         flow.pick?.targetMode === 'template'
@@ -147,7 +150,7 @@ export function useSpellBookTargets(
 
     const aimPreviewAt = (cell: GridPoint) => ({
         targets: touchedAt(cell)
-            .filter(visible)
+            .filter(seen)
             .map((p) => ({
                 participant: p,
                 ally: !!caster && !isHostile(map, caster, p),
@@ -182,6 +185,11 @@ export function useSpellBookTargets(
 
     return {
         targets,
+        /** An area or a chain must not tell who stands unseen in its way; whom the caster chose by name stays. */
+        namedTargets: targets.filter(
+            (p) =>
+                seen(p) || (!aimPick && flow.targetIds.includes(p.basicInfo.id))
+        ),
         onMap,
         inRange,
         filteredOut,
@@ -189,7 +197,7 @@ export function useSpellBookTargets(
         hover,
         aimPreviewAt,
         mapTargeting,
-        chain: chain.filter(visible),
+        chain: chain.filter(seen),
         state,
     };
 }

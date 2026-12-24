@@ -7,6 +7,7 @@ export * from './damage-taken';
 export * from './derive-scene';
 export * from './dock-status';
 export * from './downed-heroes';
+export * from './drawn-participants';
 export * from './effect-summary';
 export * from './health';
 export * from './hero';

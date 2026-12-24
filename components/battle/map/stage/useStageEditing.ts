@@ -15,7 +15,6 @@ export function useStageEditing(editing: BattleMapEditing): MapStageEditing {
         doors = null,
         doorLocks,
         dmView,
-        lightViewers,
         showDefaultBackground,
         fog,
     } = editing;
@@ -31,7 +30,6 @@ export function useStageEditing(editing: BattleMapEditing): MapStageEditing {
             doors,
             doorLocks,
             dmView,
-            lightViewers,
             showDefaultBackground,
             fogActive: !!fog?.active,
             fog,
@@ -45,7 +43,6 @@ export function useStageEditing(editing: BattleMapEditing): MapStageEditing {
             doors,
             doorLocks,
             dmView,
-            lightViewers,
             showDefaultBackground,
             fog,
             art,

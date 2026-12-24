@@ -213,7 +213,7 @@ function SummaryStep({ book }: { book: Book }) {
                 <SpellSummary
                     spell={selected}
                     state={state}
-                    targets={view.targets}
+                    targets={view.namedTargets}
                     formula={view.formulaOf(selected)}
                     targeting={view.definitionOf(selected).targeting}
                     slotCost={view.magic ? null : view.slotCostLabel(selected)}

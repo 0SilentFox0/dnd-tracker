@@ -201,6 +201,95 @@ describe('deriveMapScene: danger', () => {
     });
 });
 
+describe('deriveMapScene: an enemy the player does not see leaves no marks', () => {
+    const own = {
+        ...at('h', { x: 0, y: 0 }, ParticipantSide.ALLY),
+        combatStats: { ...hero.combatStats, speed: 60 },
+    };
+
+    own.basicInfo.controlledBy = 'u1';
+
+    const foe = at('e1', { x: 5, y: 2 }, ParticipantSide.ENEMY);
+
+    const unseen = {
+        ...foe,
+        battleData: {
+            ...foe.battleData,
+            activeEffects: [
+                {
+                    id: 'inv',
+                    name: 'Invisible',
+                    type: 'condition' as const,
+                    duration: 3,
+                    appliedAt: { round: 1, timestamp: new Date(0) },
+                    effects: [{ type: 'invisible', value: 1 }],
+                },
+            ],
+        },
+    };
+
+    const dark: BattleMapConfig = { ...map, ambientLight: 'darkness' };
+
+    const pick = (id: string): MapPick => ({
+        casterId: 'h',
+        targets: [{ id, reachable: true }],
+        selectedIds: [],
+        onPick: () => undefined,
+    });
+
+    it.each([
+        ['in the dark', dark, foe],
+        ['invisible', map, unseen],
+    ])('%s', (_, ground, enemy) => {
+        const scene = (
+            participants: BattleParticipant[],
+            mode?: Partial<MapSceneMode>
+        ) =>
+            deriveMapScene(
+                input({
+                    map: ground,
+                    participants,
+                    actor: { current: own },
+                    mode,
+                })
+            );
+
+        const alone = scene([own]);
+
+        const both = scene([own, enemy]);
+
+        expect(alone.view.marks?.size).toBeGreaterThan(10);
+        expect(both.view.marks).toEqual(alone.view.marks);
+
+        const picking = scene([own, enemy], { pick: pick('e1') });
+
+        expect(picking.view.marks?.size).toBe(0);
+        expect(picking.cellClick({ x: 5, y: 2 })).toEqual({ kind: 'none' });
+    });
+
+    it('the DM keeps them', () => {
+        const s = deriveMapScene(
+            input({
+                map: dark,
+                participants: [own, foe],
+                actor: {
+                    current: own,
+                    isDM: true,
+                    viewer: {
+                        userId: 'dm',
+                        isDM: true,
+                        readOnly: false,
+                        canSeeEnemyHp: true,
+                    },
+                },
+            })
+        );
+
+        expect(s.view.marks?.get('5:2')).toBe('invalid-target');
+        expect(s.view.marks?.get('4:2')).toBe('move-danger');
+    });
+});
+
 describe('deriveMapScene', () => {
     it('не показує невидимий чужий токен у звичайній мапі, але лишає власний і зберігає DM-керування', () => {
         const invisible = (p: BattleParticipant) => ({

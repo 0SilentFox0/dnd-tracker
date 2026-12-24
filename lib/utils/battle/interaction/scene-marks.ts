@@ -10,7 +10,6 @@ import {
 import { cellsOf, isOnMap } from '@/lib/utils/battle/grid/occupancy';
 import { aimView } from '@/lib/utils/battle/interaction/aim-view';
 import type {
-    MapAim,
     MapPick,
     MapSceneActor,
     MapSceneInput,
@@ -19,20 +18,24 @@ import type {
     SceneState,
 } from '@/lib/utils/battle/interaction/types';
 import { modeMoveZone } from '@/lib/utils/battle/modes/engine';
-import type { ModeView } from '@/lib/utils/battle/modes/types';
+import {
+    lightHiddenIds,
+    lightViewersOf,
+} from '@/lib/utils/battle/vision/light-hidden';
 import { isRevealed } from '@/lib/utils/battle/vision/sight';
-import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, GridKind } from '@/types/battle-grid';
+import type { GridKind } from '@/types/battle-grid';
+
+type SceneViewer = Pick<MapSceneActor, 'isDM' | 'viewer'>;
 
 function openMoveZone({
     map,
-    participants,
+    seen,
     mover,
     dmUserId,
     rules,
 }: MoveZoneInput): MoveZone {
-    const { steps, search } = moveReach(map, participants, mover, {
+    const { steps, search } = moveReach(map, seen, mover, {
         dmUserId,
         rules,
     });
@@ -40,7 +43,7 @@ function openMoveZone({
     return {
         steps,
         search,
-        marks: moveZoneMarks(map, participants, mover, {
+        marks: moveZoneMarks(map, seen, mover, {
             dmUserId,
             rules,
             steps,
@@ -53,7 +56,7 @@ export const moveZone = (input: MoveZoneInput): MoveZone =>
 
 export const canSee = (
     p: BattleParticipant,
-    { isDM, viewer }: MapSceneActor,
+    { isDM, viewer }: SceneViewer,
     participants: BattleParticipant[] = [p]
 ) =>
     !hasCondition(p, 'invisible') ||
@@ -115,20 +118,27 @@ export function pickMarks(
     return marks;
 }
 
+/** Whose place the marks may show: the rest are neither seen by a creature of the viewer nor drawn. */
 export function visibleToViewer({
+    map,
     participants,
     actor,
     modeView,
-}: Pick<MapSceneInput, 'actor' | 'modeView'> & {
-    participants: BattleParticipant[];
+}: Pick<MapSceneInput, 'map' | 'participants' | 'modeView'> & {
+    actor: SceneViewer;
 }): BattleParticipant[] {
-    return (
-        modeView
-            ? participants.filter((p) =>
-                  modeView.visibleIds.has(p.basicInfo.id)
-              )
-            : participants
-    ).filter((p) => canSee(p, actor, participants));
+    const inDark = lightHiddenIds(
+        map,
+        participants,
+        actor.isDM ? [] : lightViewersOf(participants, actor.viewer.userId)
+    );
+
+    return participants.filter(
+        (p) =>
+            (!modeView || modeView.visibleIds.has(p.basicInfo.id)) &&
+            !inDark.has(p.basicInfo.id) &&
+            canSee(p, actor, participants)
+    );
 }
 
 export function buildMarks(
@@ -137,6 +147,7 @@ export function buildMarks(
         | 'map'
         | 'rules'
         | 'participants'
+        | 'seen'
         | 'actor'
         | 'placing'
         | 'tool'
@@ -146,17 +157,15 @@ export function buildMarks(
         | 'attacks'
     >,
     aimed: ReturnType<typeof aimView>,
-    modeView: ModeView | null | undefined
+    modeView: MapSceneInput['modeView']
 ): {
     marks: Map<string, CellMark | number>;
     steps: SceneState['steps'];
     search: SceneState['search'];
 } {
-    const { map, rules, participants, actor, aim, pick } = state;
+    const { map, rules, participants, seen, actor, aim, pick } = state;
 
     const { current, viewer, canAct, isDM } = actor;
-
-    const seen = visibleToViewer({ participants, actor, modeView });
 
     const marks = new Map<string, CellMark | number>();
 
@@ -198,7 +207,7 @@ export function buildMarks(
     }
 
     if (pick)
-        for (const [key, mark] of pickMarks(participants, pick, gridOf(map)))
+        for (const [key, mark] of pickMarks(seen, pick, gridOf(map)))
             marks.set(key, mark);
 
     return {

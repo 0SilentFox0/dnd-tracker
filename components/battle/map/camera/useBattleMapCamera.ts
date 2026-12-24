@@ -20,6 +20,8 @@ interface Params {
     containerRef: RefObject<HTMLDivElement | null>;
     view?: BattleMapView;
     participants: BattleParticipant[];
+    /** see `drawnParticipants` */
+    drawn: BattleParticipant[];
     grid: GridKind;
     phone: boolean;
     locked: boolean;
@@ -32,6 +34,7 @@ export function useBattleMapCamera({
     containerRef,
     view,
     participants,
+    drawn,
     grid,
     phone,
     locked,
@@ -43,8 +46,8 @@ export function useBattleMapCamera({
     const selfId = view?.camera?.selfId ?? null;
 
     const cameraTarget = useMemo(
-        () => followTarget(currentId, participants, grid),
-        [currentId, participants, grid]
+        () => followTarget(currentId, drawn, grid),
+        [currentId, drawn, grid]
     );
 
     const selfTarget = useMemo(
@@ -77,7 +80,7 @@ export function useBattleMapCamera({
         if (phone) return null;
 
         const point = participantsCenterPx(
-            participants,
+            drawn,
             win,
             pxPerUnit,
             rotated,
@@ -85,7 +88,7 @@ export function useBattleMapCamera({
         );
 
         return point && { point };
-    }, [phone, participants, win, pxPerUnit, rotated, grid]);
+    }, [phone, drawn, win, pxPerUnit, rotated, grid]);
 
     const camera = useMapCamera({
         enabled: true,

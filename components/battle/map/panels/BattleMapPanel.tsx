@@ -132,7 +132,6 @@ function BattleMapPanelContent({
             look: lookTool?.editing ?? null,
             fog: fog.editing,
             dmView,
-            lightViewers: fog.lightViewers,
         }),
         [
             strokeTool,
@@ -141,7 +140,6 @@ function BattleMapPanelContent({
             modeTools,
             lookTool?.editing,
             fog.editing,
-            fog.lightViewers,
             dmView,
         ]
     );
