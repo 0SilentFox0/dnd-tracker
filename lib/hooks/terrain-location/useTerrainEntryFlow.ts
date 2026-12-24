@@ -14,20 +14,14 @@ const REGION_SCALE: WorldScale = 1;
 
 /** World-map flow that switches to the settlement generator and editor for location maps; a nested region defaults to the region scale. */
 export function useTerrainEntryFlow({ mode, nested = false, ...args }: Args) {
-    const location = useLocationGenerator();
+    const generateLocation = useLocationGenerator();
 
     const flow = useWorldTerrainFlow({
         ...args,
         mode,
         worldScale: nested ? REGION_SCALE : undefined,
-        generate: mode === 'location' ? location.generate : generateWorldLazy,
+        generate: mode === 'location' ? generateLocation : generateWorldLazy,
     });
 
-    const open = async (kind: 'paint' | 'generate') => {
-        if (mode === 'location' && kind === 'generate') await location.load();
-
-        await flow.open(kind);
-    };
-
-    return { flow, open, mode };
+    return { flow, open: flow.open, mode };
 }

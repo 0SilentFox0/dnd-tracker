@@ -1,5 +1,6 @@
 import { createGenCtx, type GenCtx, type GenOpts } from '@/lib/utils/terrain/generate/settlement/context';
 import { KIND_PARAMS } from '@/lib/utils/terrain/generate/settlement/kinds';
+import { NAME_PARTS } from '@/lib/utils/terrain/generate/settlement/params';
 import { marketStalls } from '@/lib/utils/terrain/generate/settlement/stalls';
 import { buildTown } from '@/lib/utils/terrain/generate/settlement/town';
 import { scatterTrees } from '@/lib/utils/terrain/generate/settlement/trees';
@@ -27,9 +28,9 @@ export function generateSettlementRaw(o: GenOpts): RawSettlement {
     scatterTrees(g);
 
     // name syllables are drawn last so the R stream matches the prototype; names are resolved to text by the caller
-    const prefix = Math.floor(g.R() * 14);
+    const prefix = Math.floor(g.R() * NAME_PARTS.prefix);
 
-    const suffix = Math.floor(g.R() * 5);
+    const suffix = Math.floor(g.R() * NAME_PARTS.suffix);
 
     const M = g.M;
 

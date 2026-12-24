@@ -4,52 +4,40 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { useLocationGenerator } from '../useLocationGenerator';
 
-import { DEFAULT_LOCATION_PARAMS, generateLocationScene } from '@/lib/utils/terrain/generate/settlement/scene';
+import { FakeTerrainWorker, stubTerrainWorker } from '@/lib/workers/__tests__/fake-terrain-worker';
 
 const req = { seed: 5, size: { w: 256, h: 180 }, style: 'color' as const };
 
-async function setup() {
-    const { result } = renderHook(() => useLocationGenerator());
-
-    await result.current.load();
-
-    return result.current.generate;
-}
-
 describe('useLocationGenerator', () => {
     afterEach(() => {
+        FakeTerrainWorker.last?.crash();
         vi.unstubAllGlobals();
     });
 
-    it('lets the page show that it works before it starts, and starts nothing once it is stopped', async () => {
-        const frames: FrameRequestCallback[] = [];
+    it('sends the worker the translated names of the kind and gives back a named settlement', async () => {
+        stubTerrainWorker(vi.stubGlobal);
 
-        const generate = await setup();
+        const { result } = renderHook(() => useLocationGenerator());
 
-        vi.stubGlobal('requestAnimationFrame', (frame: FrameRequestCallback) => frames.push(frame));
+        const made = result.current({ ...req, extra: { kind: 'capital', size: 'small' } });
 
-        const stop = new AbortController();
+        const worker = FakeTerrainWorker.last;
 
-        const job = generate(req, stop.signal);
+        const { job } = worker.inbox[0];
 
-        expect(frames).toHaveLength(1);
+        if (job.kind !== 'settlement') throw new Error(job.kind);
 
-        stop.abort();
-        frames[0](0);
+        expect(job.params).toMatchObject({ kind: 'capital', size: 'small', wall: true });
+        expect(job.names.prefix).toHaveLength(14);
+        expect(job.names.suffix).toHaveLength(5);
+        expect(job.names.suffix[2]).toContain('names.suffix.city.2');
+        expect(job.names.subtitle).toContain('subtitle.capital');
 
-        await expect(job).rejects.toThrow(/abort/i);
-    });
+        await worker.answer();
 
-    it('makes the settlement of the seed, also on a hidden page that draws no frames', async () => {
-        const generate = await setup();
+        const { settlement } = (await made).scene;
 
-        vi.stubGlobal('requestAnimationFrame', () => 0);
-
-        const { scene } = await generate(req);
-
-        const same = generateLocationScene(req, DEFAULT_LOCATION_PARAMS, () => ({ name: '', subtitle: '' })).scene;
-
-        expect(scene.settlement?.houses).toEqual(same.settlement?.houses);
-        expect(scene.settlement?.houses.length).toBeGreaterThan(0);
+        expect(settlement?.subtitle).toBe(job.names.subtitle);
+        expect(job.names.prefix.some((prefix) => settlement?.name.startsWith(prefix))).toBe(true);
     });
 });

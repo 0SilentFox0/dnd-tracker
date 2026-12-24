@@ -7,7 +7,8 @@ import { SETTLEMENT_TEXTURE_FILES } from '@/lib/constants/terrain/settlement';
 import { STAMP_CATALOG } from '@/lib/constants/terrain/stamps';
 import { WORLD_TEXTURE_FILES, worldSlot } from '@/lib/constants/terrain/world-channels';
 import { createTrace, digestOf, type Golden, traceCanvases, tracingGl } from '@/lib/utils/canvas/__tests__/trace';
-import { generateLocationScene, type LocationGenParams } from '@/lib/utils/terrain/generate/settlement/scene';
+import type { LocationGenParams } from '@/lib/utils/terrain/generate/settlement/params';
+import { generateLocationScene } from '@/lib/utils/terrain/generate/settlement/scene';
 import { createMaskSet, type MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { emptyScene } from '@/lib/utils/terrain/scene';
 import { emptyWorldScene, worldMaskSet } from '@/lib/utils/terrain/world/scene';
@@ -210,7 +211,11 @@ describe('terrain renderer: golden calls', () => {
         ['parchment town', 'ink', {}, {}],
     ] as [string, TerrainStyle, Partial<LocationGenParams>, Partial<TerrainScene>][]) {
         it(`location, ${name}`, () => {
-            const made = generateLocationScene({ seed: 5, size: { w: 1024, h: 730 }, style }, { ...LOCATION, ...params }, () => ({ name: 'Oakford', subtitle: 'by the river' }));
+            const made = generateLocationScene({ seed: 5, size: { w: 1024, h: 730 }, style }, { ...LOCATION, ...params }, {
+                prefix: Array(14).fill('Oak'),
+                suffix: Array(5).fill('ford'),
+                subtitle: 'by the river',
+            });
 
             const scene: TerrainScene = { ...made.scene, ...patch };
 

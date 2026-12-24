@@ -8,7 +8,7 @@ vi.mock('@/lib/utils/canvas/terrain/settlement/preview-cpu', () => ({
 
 import { GenerateLocationDialog } from '../GenerateLocationDialog';
 
-import { DEFAULT_LOCATION_PARAMS } from '@/lib/utils/terrain/generate/settlement/scene';
+import { DEFAULT_LOCATION_PARAMS } from '@/lib/utils/terrain/generate/settlement/params';
 
 const DEFAULTS = { ...DEFAULT_LOCATION_PARAMS };
 

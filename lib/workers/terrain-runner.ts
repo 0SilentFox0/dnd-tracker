@@ -2,6 +2,7 @@ import type { MaskUpdate, TerrainJob, TerrainJobResults, TerrainJobs } from './t
 
 import { encodeOpaqueImage } from '@/lib/utils/canvas/encode-opaque';
 import { waterField } from '@/lib/utils/canvas/terrain/settlement/water-tex';
+import { generateLocationScene } from '@/lib/utils/terrain/generate/settlement/scene';
 import { generateWorld } from '@/lib/utils/terrain/generate/world';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { applyDiff } from '@/lib/utils/terrain/mask/tiles';
@@ -38,6 +39,8 @@ export function createTerrainRunner() {
         },
         run(job: TerrainJob): TerrainJobResults[TerrainJob['kind']] | Promise<Blob> {
             if (job.kind === 'generate') return generateWorld(job.req);
+
+            if (job.kind === 'settlement') return generateLocationScene(job.req, job.params, job.names);
 
             if (job.kind === 'encode') return encode(job);
 
