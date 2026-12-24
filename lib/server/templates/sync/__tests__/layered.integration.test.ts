@@ -442,6 +442,40 @@ describe.skipIf(!isLocalDevDatabaseEnv())('sync over layers', () => {
         ).toBeNull();
     });
 
+    it('accepting a base row deleted upstream nulls references to it', async () => {
+        const campaignId = await fresh();
+
+        await raw.skill.create({
+            data: {
+                id: `${marker}-sk-${campaignId}`,
+                campaignId,
+                name: 'K',
+                spellId: spellId('b'),
+            } as never,
+        });
+        await raw.spellBase.updateMany({
+            where: { id: spellId('b') },
+            data: { validTo: 2 },
+        });
+        await raw.campaign.update({
+            where: { id: tpl },
+            data: { contentVersion: 2 },
+        });
+
+        const gone = (await diffOf(campaignId)).find(
+            (i) => i.key === spellId('b')
+        )!;
+
+        expect(gone).toMatchObject({ status: 'deletedInSource', localId: null });
+
+        await apply(campaignId, { apply: [ref(gone)], ignore: [] });
+
+        expect(
+            (await raw.skill.findFirstOrThrow({ where: { campaignId } }))
+                .spellId
+        ).toBeNull();
+    });
+
     it('keeps a template-only career held by a species profile when deleted upstream, without a dangling warning', async () => {
         const campaignId = await fresh();
 

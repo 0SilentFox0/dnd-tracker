@@ -237,16 +237,22 @@ async function applyItem(
 
         await refs.deleted(i.scope);
     } else {
-        const pinned =
-            i.status === 'deletedInSource' && e.baseline
-                ? await refs.blockedBy(i.scope, [i.key], i.name)
-                : null;
+        if (i.status !== 'deletedInSource') return;
 
-        if (!pinned) return;
+        const pinned = e.baseline
+            ? await refs.blockedBy(i.scope, [i.key], i.name)
+            : null;
 
-        await pinBaseline(db, campaignId, e);
+        const kind = DETACH_KIND_BY_TABLE[i.scope];
 
-        warnings.push(pinned);
+        if (pinned) {
+            await pinBaseline(db, campaignId, e);
+            warnings.push(pinned);
+        } else if (kind)
+            await detachRefs(db, campaignId, kind, [i.key], {
+                keepCascaded: true,
+            });
+        else return;
     }
 
     markContentDirty();

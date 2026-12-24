@@ -38,17 +38,20 @@ export const DETACH_KIND_BY_TABLE: Record<string, DetachKind> = {
     ),
 };
 
-/** Content FKs are gone (base rows can be referenced), so the old ON DELETE SET NULL is done here; `ids: "all"` nulls every reference of that kind. */
+/** Content FKs are gone (base rows can be referenced), so the old ON DELETE SET NULL is done here; `ids: "all"` nulls every reference of that kind. `keepCascaded` leaves rows that would be deleted, such as hero progress. */
 export async function detachRefs(
     db: Db,
     campaignId: string,
     kind: DetachKind,
-    ids: string[] | 'all'
+    ids: string[] | 'all',
+    { keepCascaded = false }: { keepCascaded?: boolean } = {}
 ): Promise<void> {
     if (ids !== 'all' && !ids.length) return;
 
     for (const { model, column, cascade, viaCharacter } of REFERRERS[kind] ??
         []) {
+        if (cascade && keepCascaded) continue;
+
         const match = { [column]: ids === 'all' ? { not: null } : { in: ids } };
 
         const where = viaCharacter

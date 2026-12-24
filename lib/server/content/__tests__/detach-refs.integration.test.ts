@@ -259,6 +259,14 @@ describe.skipIf(!isLocalDevDatabaseEnv())(
             });
 
             await detachRefs(raw, cid, 'artifactSet', [id('as')]);
+            await detachRefs(raw, cid, 'skillTree', [id('t')], {
+                keepCascaded: true,
+            });
+
+            expect(
+                await raw.characterSkills.count({ where: { id: id('cs') } })
+            ).toBe(1);
+
             await detachRefs(raw, cid, 'skillTree', [id('t')]);
 
             expect(
