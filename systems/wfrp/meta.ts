@@ -42,11 +42,7 @@ export const WFRP_META = {
             abilityDisplay: ['wfrpRegistry'],
             battle: ['battleWfrp'],
             characterSheet: ['battleWfrp', 'wfrpAdvancement', 'wfrpEquipment'],
-            contentLibrary: [
-                'wfrpEquipmentEditor',
-                'wfrpTraits',
-                'wfrpTables',
-            ],
+            contentLibrary: ['wfrpEquipmentEditor', 'wfrpTraits', 'wfrpTables'],
             rules: ['wfrpTables'],
         },
         pages: {

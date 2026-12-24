@@ -60,7 +60,9 @@ describe('route scope model', () => {
                 'wfrpMagic',
             ])
         );
-        expect(routeNamespaces('[id]/character', wfrp)).toContain('wfrpCareers');
+        expect(routeNamespaces('[id]/character', wfrp)).toContain(
+            'wfrpCareers'
+        );
         expect(routeNamespaces('[id]/dm/rules', null)).not.toContain('battle');
     });
 
@@ -130,7 +132,11 @@ describe('route scope model', () => {
             '[id]/dm/system',
         ] as const)
             expect(routeNamespaces(route, null)).toEqual(
-                expect.arrayContaining(['compendium', 'contentImport', 'contentCopy'])
+                expect.arrayContaining([
+                    'compendium',
+                    'contentImport',
+                    'contentCopy',
+                ])
             );
     });
 

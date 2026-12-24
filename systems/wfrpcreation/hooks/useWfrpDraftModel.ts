@@ -9,8 +9,8 @@ import { useCampaignRules } from '@/lib/hooks/campaigns';
 import { useRollReveal } from '@/lib/hooks/characters';
 import { useRuleSystem } from '@/lib/hooks/systems';
 import type { Rng } from '@/lib/utils/common/rng';
-import { CAREER_ROLLS } from '@/systems/wfrpcreation/rules';
 import { editionOf } from '@/systems/wfrp/rules/public';
+import { CAREER_ROLLS } from '@/systems/wfrpcreation/rules';
 
 export function useWfrpDraftModel({
     campaignId,

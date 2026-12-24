@@ -15,11 +15,11 @@ import { WfrpDraftForm } from '../WfrpDraftForm';
 import '@/lib/test/install-systems';
 import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
 import { ApiError } from '@/lib/api/client';
+import { DEFAULT_ADVANCEMENT_RULES } from '@/systems/wfrpcareers/rules/advancement/rules';
 import {
     createWfrpDraft,
     updateWfrpDraftIdentity,
 } from '@/systems/wfrpcreation/api/draft';
-import { DEFAULT_ADVANCEMENT_RULES } from '@/systems/wfrpcareers/rules/advancement/rules';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 

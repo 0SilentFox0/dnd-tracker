@@ -1,15 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
 import { bookExample, CANON, LEGACY } from '@/systems/wfrp/__tests__/canon/book-example';
-
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
+import { DEFAULT_ADVANCEMENT_RULES } from '@/systems/wfrpcareers/rules/advancement/defaults';
+import { planPurchase } from '@/systems/wfrpcareers/rules/advancement/plan';
 import {
     CAREER_ROLLS,
     rollCreation,
     type SpeciesProfile,
 } from '@/systems/wfrpcreation/rules';
-import { DEFAULT_ADVANCEMENT_RULES } from '@/systems/wfrpcareers/rules/advancement/defaults';
-import { planPurchase } from '@/systems/wfrpcareers/rules/advancement/plan';
 
 const profile: SpeciesProfile = {
     mods: {},

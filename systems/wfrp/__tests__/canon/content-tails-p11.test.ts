@@ -5,11 +5,11 @@ import { bookExample, CANON } from './book-example';
 
 import { equipmentIssues } from '@/scripts/templates/systems/wfrp/equipment';
 import { extractWfrpAttacks } from '@/systems/wfrp/rules/combat/extract-attacks';
-import { type CreationCtx, planDraft } from '@/systems/wfrpcreation/rules';
 import { armourTestPenalties } from '@/systems/wfrp/rules/equipment/armour';
 import { parseProfile } from '@/systems/wfrp/rules/species/schema';
 import { TALENT_KINDS } from '@/systems/wfrp/rules/trait-kinds';
 import { DEFAULT_ADVANCEMENT_RULES } from '@/systems/wfrpcareers/rules/advancement/rules';
+import { type CreationCtx, planDraft } from '@/systems/wfrpcreation/rules';
 
 const grim = (file: string) =>
     JSON.parse(

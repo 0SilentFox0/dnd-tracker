@@ -11,12 +11,12 @@ import '@/lib/test/install-systems';
 import { ApiError } from '@/lib/api/client';
 import { CharacterType } from '@/lib/constants/characters';
 import { mulberry32 } from '@/lib/utils/common/rng';
+import { DEFAULT_ADVANCEMENT_RULES } from '@/systems/wfrpcareers/rules/advancement/rules';
 import {
     createWfrpDraft,
     updateWfrpDraftIdentity,
 } from '@/systems/wfrpcreation/api/draft';
 import { WFRP_DRAFT_GOALS_MAX } from '@/systems/wfrpcreation/rules/story';
-import { DEFAULT_ADVANCEMENT_RULES } from '@/systems/wfrpcareers/rules/advancement/rules';
 
 const push = vi.hoisted(() => vi.fn());
 

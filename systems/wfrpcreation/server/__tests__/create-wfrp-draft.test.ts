@@ -6,8 +6,8 @@ import { prisma } from '@/lib/db';
 import { lockPlayerDrafts } from '@/lib/server/characters/draft-lock';
 import { SECTION_DEFAULTS } from '@/lib/utils/rules/defaults';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import { planDraft } from '@/systems/wfrpcreation/rules';
 import { parseProfile } from '@/systems/wfrp/rules/species/schema';
+import { planDraft } from '@/systems/wfrpcreation/rules';
 import { createWfrpDraft } from '@/systems/wfrpcreation/server/draft/create-wfrp-draft';
 
 vi.unmock('@/lib/i18n/translator');
@@ -39,9 +39,7 @@ vi.mock('@/lib/utils/rules/systems', async (importOriginal) => ({
     ruleSystemOf: vi.fn(),
 }));
 vi.mock('@/systems/wfrpcreation/rules', async (importOriginal) => ({
-    ...(await importOriginal<
-        typeof import('@/systems/wfrpcreation/rules')
-    >()),
+    ...(await importOriginal<typeof import('@/systems/wfrpcreation/rules')>()),
     planDraft: vi.fn(),
     isUsableProfile: vi.fn(() => true),
 }));
@@ -51,7 +49,11 @@ vi.mock('@/systems/wfrp/rules/species/schema', async (importOriginal) => ({
 }));
 vi.mock('@/systems/wfrp/server/talent-stats', async (importOriginal) => ({
     ...(await importOriginal<object>()),
-    withStoredTalentStats: async (_db: unknown, _campaignId: string, c: unknown) => c,
+    withStoredTalentStats: async (
+        _db: unknown,
+        _campaignId: string,
+        c: unknown
+    ) => c,
 }));
 vi.mock('@/systems/wfrpcareers/server/content/row', () => ({
     toCareerData: vi.fn((c: { tiers: unknown[] }) => c),
@@ -216,7 +218,10 @@ describe('starting kit', () => {
         ] as never);
 
         const res = await createWfrpDraft(
-            body({ stats: { mode: 'rolled', rolls: Array(10).fill(9) }, canon }),
+            body({
+                stats: { mode: 'rolled', rolls: Array(10).fill(9) },
+                canon,
+            }),
             {
                 ...(campaign as object),
                 rules: { advancement: {}, edition: { preset: 'canon5e' } },
@@ -270,19 +275,22 @@ describe('starting kit', () => {
         ['en', 'Academic'],
         ['en', 'Academics'],
         [null, 'Учений'],
-    ])('is English when the campaign says %s, class %s', async (locale, cls) => {
-        expect(await inventory(locale, cls)).toEqual([
-            ...rows(
-                'Clothing',
-                'Dagger',
-                'Pouch',
-                'Sling Bag',
-                'Writing Kit'
-            ),
-            { name: 'Parchment', quantity: 6 },
-            ...rows('Rope', 'Lens'),
-        ]);
-    });
+    ])(
+        'is English when the campaign says %s, class %s',
+        async (locale, cls) => {
+            expect(await inventory(locale, cls)).toEqual([
+                ...rows(
+                    'Clothing',
+                    'Dagger',
+                    'Pouch',
+                    'Sling Bag',
+                    'Writing Kit'
+                ),
+                { name: 'Parchment', quantity: 6 },
+                ...rows('Rope', 'Lens'),
+            ]);
+        }
+    );
 
     it.each([null, 'Мандрівник'])(
         'of the class %s is only what everyone has',

@@ -1,7 +1,7 @@
-import type { SpeciesProfile } from '@/systems/wfrp/rules/public';
 import type { CreationPicks, PlanDraftResult } from './plan';
 import type { CreationRolls } from './roll';
 
+import type { SpeciesProfile } from '@/systems/wfrp/rules/public';
 import type { QuizDef, QuizStep } from '@/types/quiz';
 
 export type WfrpQuizStepId =

@@ -6,12 +6,12 @@ import {
     CHARACTERISTIC_KEYS,
     type CharacteristicKey,
 } from '@/systems/wfrp/rules/public';
+import { FREE_POINT_MAX } from '@/systems/wfrpcareers/rules/advancement/rules';
 import {
     CANON_FREE_POINT_MAX,
     type CanonCtx,
     DISTRIBUTION_CAP,
 } from '@/systems/wfrpcreation/rules';
-import { FREE_POINT_MAX } from '@/systems/wfrpcareers/rules/advancement/rules';
 
 type Draft = ReturnType<typeof useWfrpDraftPicks>;
 

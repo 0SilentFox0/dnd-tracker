@@ -24,14 +24,14 @@ import {
     parseProfile,
     WFRP_ERRORS,
 } from '@/systems/wfrp/rules/public';
+import { withStoredTalentStats } from '@/systems/wfrp/server/public';
+import { toCareerData } from '@/systems/wfrpcareers/server/content/row';
 import {
     type CanonCtx,
     isUsableProfile,
     planDraft,
     type StartingItem,
 } from '@/systems/wfrpcreation/rules';
-import { withStoredTalentStats } from '@/systems/wfrp/server/public';
-import { toCareerData } from '@/systems/wfrpcareers/server/content/row';
 
 type Campaign = CampaignAccessResult['campaign'];
 

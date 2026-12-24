@@ -1,7 +1,7 @@
-import { rollTable } from '@/systems/wfrp/rules/public';
 import { type RolledQuestionId,STORY_QUESTIONS } from './types';
 
 import type { Rng } from '@/lib/utils/common/rng';
+import { rollTable } from '@/systems/wfrp/rules/public';
 
 const ROWS = 10;
 

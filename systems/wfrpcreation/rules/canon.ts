@@ -1,9 +1,4 @@
 import {
-    CHARACTERISTIC_KEYS,
-    type CharacteristicKey,
-    type SpeciesProfile,
-} from '@/systems/wfrp/rules/public';
-import {
     beginningTrappings,
     type CareerClass,
     type StartingItem,
@@ -12,6 +7,11 @@ import {
 } from './trappings';
 
 import type { Rng } from '@/lib/utils/common/rng';
+import {
+    CHARACTERISTIC_KEYS,
+    type CharacteristicKey,
+    type SpeciesProfile,
+} from '@/systems/wfrp/rules/public';
 import {
     skillListed,
     trappingTickKey,

@@ -1,9 +1,4 @@
 export {
-    isUsableProfile,
-    type SpeciesProfile,
-    STAT_FLOOR,
-} from '@/systems/wfrp/rules/public';
-export {
     BONUS_TRAPPINGS,
     CANON_FREE_POINT_MAX,
     type CanonCtx,
@@ -25,3 +20,8 @@ export {
     type StartingTrapping,
     startingWealth,
 } from './trappings';
+export {
+    isUsableProfile,
+    type SpeciesProfile,
+    STAT_FLOOR,
+} from '@/systems/wfrp/rules/public';

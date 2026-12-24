@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { parseProfile } from '@/systems/wfrp/rules/species/schema';
 import { rollCreation } from '../roll';
 
 import { mulberry32 } from '@/lib/utils/common/rng';
+import { parseProfile } from '@/systems/wfrp/rules/species/schema';
 
 const profile = parseProfile({
     careerTable: [

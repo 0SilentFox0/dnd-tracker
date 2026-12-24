@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { parseProfile } from '@/systems/wfrp/rules/species/schema';
 import { type CreationCtx, type CreationPicks, planDraft } from '../plan';
 
+import { parseProfile } from '@/systems/wfrp/rules/species/schema';
 import { DEFAULT_ADVANCEMENT_RULES } from '@/systems/wfrpcareers/rules/advancement/rules';
 
 const profile = parseProfile({

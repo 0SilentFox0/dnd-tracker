@@ -105,8 +105,20 @@ describe('one composition gate for every system operation', () => {
         ['downtime.set', '-wfrpdowntime'],
         ['corruption.grant', '-wfrpcorruption'],
         ['corruption.undo', '-wfrpcorruption'],
-        ['advance', '-wfrpcareers', '-wfrpcreation', '-wfrpdowntime', '-wfrpmagic'],
-        ['career.set', '-wfrpcareers', '-wfrpcreation', '-wfrpdowntime', '-wfrpmagic'],
+        [
+            'advance',
+            '-wfrpcareers',
+            '-wfrpcreation',
+            '-wfrpdowntime',
+            '-wfrpmagic',
+        ],
+        [
+            'career.set',
+            '-wfrpcareers',
+            '-wfrpcreation',
+            '-wfrpdowntime',
+            '-wfrpmagic',
+        ],
     ])('%s is 404 with %s', async (operation, ...off) => {
         expect(await gateOf(operation, { key: 'wfrp' })).not.toBeInstanceOf(
             NextResponse

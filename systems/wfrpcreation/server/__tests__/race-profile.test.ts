@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { prisma } from '@/lib/db';
+import { WFRP_CONTENT_REFS } from '@/systems/wfrpcareers/server/content/refs';
 import type { SpeciesProfile } from '@/systems/wfrpcreation/rules';
 import {
     listRaceProfiles,
     saveRaceProfile,
 } from '@/systems/wfrpcreation/server/race-profile';
-import { WFRP_CONTENT_REFS } from '@/systems/wfrpcareers/server/content/refs';
 
 vi.mock('@/lib/cache/tags', () => ({
     invalidateReference: vi.fn(),

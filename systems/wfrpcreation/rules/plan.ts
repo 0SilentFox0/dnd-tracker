@@ -1,12 +1,4 @@
 import {
-    CHARACTERISTIC_KEYS,
-    type Characteristics,
-    DEFAULT_CHARACTERISTICS,
-    isUsableProfile,
-    type SpeciesProfile,
-    STAT_FLOOR,
-} from '@/systems/wfrp/rules/public';
-import {
     CANON_FREE_POINT_MAX,
     type CanonCtx,
     type CanonPicks,
@@ -14,6 +6,14 @@ import {
 } from './canon';
 import type { StartingItem, StartingTrapping } from './trappings';
 
+import {
+    CHARACTERISTIC_KEYS,
+    type Characteristics,
+    DEFAULT_CHARACTERISTICS,
+    isUsableProfile,
+    type SpeciesProfile,
+    STAT_FLOOR,
+} from '@/systems/wfrp/rules/public';
 import { planCareerSet } from '@/systems/wfrpcareers/rules/advancement/career';
 import type { AdvancementRules } from '@/systems/wfrpcareers/rules/advancement/rules';
 import {

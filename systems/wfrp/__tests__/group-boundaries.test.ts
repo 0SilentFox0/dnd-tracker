@@ -89,10 +89,7 @@ describe('boundaries of the groups that leave the wfrp base', () => {
 
     it('a group takes nothing from another one', () => {
         expect(
-            listed(
-                (pair) =>
-                    !/^(base|assembly) -> | -> base$/.test(pair)
-            )
+            listed((pair) => !/^(base|assembly) -> | -> base$/.test(pair))
         ).toEqual([]);
     });
 

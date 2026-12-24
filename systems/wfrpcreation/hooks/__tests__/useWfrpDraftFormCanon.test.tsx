@@ -9,8 +9,8 @@ import { useWfrpDraftForm } from '../useWfrpDraftForm';
 
 import '@/lib/test/install-systems';
 import { mulberry32 } from '@/lib/utils/common/rng';
-import { createWfrpDraft } from '@/systems/wfrpcreation/api/draft';
 import { DEFAULT_ADVANCEMENT_RULES } from '@/systems/wfrpcareers/rules/advancement/rules';
+import { createWfrpDraft } from '@/systems/wfrpcreation/api/draft';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 

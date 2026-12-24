@@ -27,11 +27,7 @@ beforeAll(async () => {
 
 const valid = { move: 4, fate: 2, careerTable: [{ max: 100, careerId: 'c1' }] };
 
-const access = (
-    system: 'wfrp' | 'dnd5e',
-    isDM: boolean,
-    modules?: string[]
-) =>
+const access = (system: 'wfrp' | 'dnd5e', isDM: boolean, modules?: string[]) =>
     ({
         userId: 'u',
         isDM,

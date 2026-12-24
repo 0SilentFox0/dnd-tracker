@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { bookExample, CANON, LEGACY } from '@/systems/wfrp/__tests__/canon/book-example';
-
+import { parseProfile } from '@/systems/wfrp/rules/species/schema';
+import { DEFAULT_ADVANCEMENT_RULES } from '@/systems/wfrpcareers/rules/advancement/rules';
 import {
     beginningTrappings,
     BONUS_TRAPPINGS,
@@ -14,8 +15,6 @@ import {
     SKILL_PURCHASE_CAP,
     startingWealth,
 } from '@/systems/wfrpcreation/rules';
-import { parseProfile } from '@/systems/wfrp/rules/species/schema';
-import { DEFAULT_ADVANCEMENT_RULES } from '@/systems/wfrpcareers/rules/advancement/rules';
 
 const profile = parseProfile({
     move: 4,

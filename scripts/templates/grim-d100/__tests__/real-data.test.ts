@@ -11,9 +11,9 @@ import { mergeRules } from '@/lib/utils/rules/schema';
 import { isSlug } from '@/lib/utils/templates/slug';
 import { CHAR_STATS } from '@/systems/wfrp/rules/characteristics/char-stat-keys';
 import { CHARACTERISTIC_KEYS } from '@/systems/wfrp/rules/characteristics/constants';
+import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { planDraft } from '@/systems/wfrpcreation/rules/plan';
 import { rollCreation } from '@/systems/wfrpcreation/rules/roll';
-import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 
 const pack = readPack('grim-d100');
 

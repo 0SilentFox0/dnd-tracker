@@ -1,11 +1,10 @@
+import { rollDie } from '@/lib/utils/common/dice';
+import type { Rng } from '@/lib/utils/common/rng';
 import {
     CHARACTERISTIC_KEYS,
     rollTable,
     type SpeciesProfile,
 } from '@/systems/wfrp/rules/public';
-
-import { rollDie } from '@/lib/utils/common/dice';
-import type { Rng } from '@/lib/utils/common/rng';
 
 const TALENT_REROLL_ATTEMPTS = 20;
 

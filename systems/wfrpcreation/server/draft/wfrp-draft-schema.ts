@@ -1,14 +1,14 @@
 import { z } from 'zod';
 
 import { CharacterType, GoalKind } from '@/lib/constants/characters';
-import type {
-    WfrpDraftIdentityInput,
-    WfrpDraftInput,
-} from '@/systems/wfrpcreation/api/draft';
 import {
     CHARACTERISTIC_KEYS,
     SKILL_ADVANCE_KEY_RE,
 } from '@/systems/wfrp/rules/public';
+import type {
+    WfrpDraftIdentityInput,
+    WfrpDraftInput,
+} from '@/systems/wfrpcreation/api/draft';
 import { WFRP_DRAFT_GOALS_MAX } from '@/systems/wfrpcreation/rules/story/types';
 
 const roll = z.array(z.number().int()).max(12);

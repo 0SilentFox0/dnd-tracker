@@ -1,7 +1,6 @@
-import type { SpeciesProfile } from '@/systems/wfrp/rules/public';
-
 import { rollDie } from '@/lib/utils/common/dice';
 import type { Rng } from '@/lib/utils/common/rng';
+import type { SpeciesProfile } from '@/systems/wfrp/rules/public';
 
 type Appearance = NonNullable<SpeciesProfile['appearance']>;
 

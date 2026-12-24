@@ -8,17 +8,17 @@ import '@/lib/test/install-systems';
 import { characterKeys } from '@/lib/hooks/characters/keys';
 import { raceProfileKeys } from '@/lib/hooks/races';
 import {
-    useRaceProfiles,
-    useSaveRaceProfile,
-} from '@/systems/wfrpcreation/hooks/useRaceProfiles';
-import { useWfrpSpecies } from '@/systems/wfrpcreation/hooks/useWfrpSpecies';
-import {
     careerKeys,
     useCareers,
     useCreateCareer,
     useDeleteCareer,
     useUpdateCareer,
 } from '@/systems/wfrpcareers/hooks';
+import {
+    useRaceProfiles,
+    useSaveRaceProfile,
+} from '@/systems/wfrpcreation/hooks/useRaceProfiles';
+import { useWfrpSpecies } from '@/systems/wfrpcreation/hooks/useWfrpSpecies';
 
 const api = vi.hoisted(() => ({
     getCareers: vi.fn(),
