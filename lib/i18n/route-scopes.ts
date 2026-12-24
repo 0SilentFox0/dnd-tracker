@@ -1,6 +1,11 @@
 import type { Namespace } from './config';
 import { BATTLE_NAMESPACES, BATTLE_PLAN_NAMESPACES } from './core-namespaces';
-import { MAP_EDITOR_DROP, MAPS_DROP } from './route-drops';
+import {
+    GRAPH_DROP,
+    MAP_EDITOR_DROP,
+    MAPS_DROP,
+    MUSIC_DROP,
+} from './route-drops';
 import {
     logScope,
     rulesFormScope,
@@ -340,8 +345,10 @@ const ROUTE_CORE_DROP: Partial<Record<RouteKey, readonly Namespace[]>> = {
     '[id]/dm/artifacts/[artifactId]': CLASSES_DROP,
     '[id]/dm/artifacts/new': CLASSES_DROP,
     '[id]/dm/rules': ['abilityText'],
+    '[id]/dm/graph': GRAPH_DROP,
     '[id]/dm/maps': MAPS_DROP,
     '[id]/dm/maps/[mapId]': MAP_EDITOR_DROP,
+    '[id]/dm/music': MUSIC_DROP,
     '[id]/dm/units/[unitId]/edit': UNIT_DROP,
     '[id]/dm/units/new': UNIT_DROP,
 };

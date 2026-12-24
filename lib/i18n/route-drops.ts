@@ -16,3 +16,28 @@ export const MAP_EDITOR_DROP = [
     ...MAPS_DROP,
     'contentCopy',
 ] as const satisfies readonly Namespace[];
+
+export const GRAPH_DROP = [
+    'show',
+    'acquaintances',
+    'world',
+    'music',
+    'maps',
+    'tileLabels',
+    'quests',
+    'rest',
+    'contentCopy',
+    'campaigns',
+] as const satisfies readonly Namespace[];
+
+export const MUSIC_DROP = [
+    'scenario',
+    'scenarioGraph',
+    'show',
+    'acquaintances',
+    'world',
+    'maps',
+    'tileLabels',
+    'quests',
+    'rest',
+] as const satisfies readonly Namespace[];
