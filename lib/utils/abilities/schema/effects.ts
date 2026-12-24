@@ -1,8 +1,27 @@
 import { z } from 'zod';
 
-import { AbilityTargetSchema, AmountSchema, DurationSchema, FlatSchema, FormulaSchema } from './common';
+import { AbilityTargetSchema, AmountSchema, DurationSchema } from './common';
 import { ConditionSchema } from './conditions';
-import { AnyConditionSchema, ApplyConditionSchema } from './effects-condition';
+import {
+    BerserkSchema,
+    BreakConcentrationSchema,
+    CharmSchema,
+    ForcedActionSchema,
+    GrantActionSchema,
+    GuardSchema,
+    HelpSchema,
+    ManeuverSchema,
+    MovementModeSchema,
+} from './effects-action';
+import { target, timed } from './effects-base';
+import { ApplyConditionSchema } from './effects-condition';
+import { FlagSchema } from './effects-flag';
+import { DamageBonusSchema, ModifyStatSchema } from './effects-modifier';
+import {
+    DrainSpellSlotSchema,
+    RestoreSpellSlotLevelsSchema,
+    RestoreSpellSlotSchema,
+} from './effects-spell-slot';
 import {
     CleanseSchema,
     DealDamageSchema,
@@ -11,36 +30,12 @@ import {
     EndEffectSchema,
     HealSchema,
     HotSchema,
-    LinkedToConditionSchema,
 } from './effects-state';
-import { flagBase, ignoreDifficultTerrainFlag, linkableFlagBase } from './flag-base';
-import { DAMAGE_FLAG_SCHEMAS } from './flags-damage';
-import { SAVE_FLAG_SCHEMAS } from './flags-save';
-import { SPELL_FLAG_SCHEMAS } from './flags-spell';
-import {
-    ATTACK_KINDS,
-    CUNNING_ACTION_KEYS,
-    DAMAGE_FILTER_KINDS,
-    FORCED_ACTIONS,
-    MANEUVERS,
-    MOVEMENT_MODES,
-    RESTRICTED_ACTION_KINDS,
-    ROLL_STATS,
-    SAVE_SOURCE_TAGS,
-    SENSE_FLAG_KEYS,
-    STAT_KEYS,
-    statFlag,
-    type StatKey,
-} from './kinds';
 import { LeaveMapSchema } from './leave-map';
 import { MODULE_EFFECT_SCHEMAS } from './module-effects';
 import { PushSchema } from './push';
 import { SummonSchema } from './summon';
 import { SYSTEM_EFFECT_SCHEMAS, type SystemEffect } from './system-effects';
-import { SYSTEM_FLAG_SCHEMAS } from './system-flags';
-
-import { ABILITY_KEYS } from '@/lib/constants/abilities';
-import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 
 export { AnyConditionSchema, CustomConditionKeySchema, type SaveTally } from './effects-condition';
 export {
@@ -59,378 +54,15 @@ export {
 } from './kinds';
 export { type SummonScaling, SummonScalingSchema } from './summon';
 
-const target = { target: AbilityTargetSchema.optional() };
-
-const timed = { ...target, duration: DurationSchema.optional() };
-
-const AT_LEAST_TIMED = ['armor', 'speed'] as const;
-
-export const DiceBonusSchema = z.string().regex(/^[+-]?\d+d\d+$/);
-
-const hasValue = (e: { flat?: unknown; percent?: unknown; roll?: unknown }) =>
-    e.flat !== undefined || e.percent !== undefined || e.roll !== undefined;
-
-function atLeastAllowed(e: {
-    stat: StatKey;
-    atLeast?: number;
-    duration?: unknown;
-}): boolean {
-    if ((ABILITY_KEYS as readonly string[]).includes(e.stat))
-        return (e.atLeast ?? 0) <= 30;
-
-    return (
-        (AT_LEAST_TIMED as readonly string[]).includes(e.stat) &&
-        e.duration !== undefined
-    );
-}
-
-const ModifyStatSchema = z
-    .object({
-        kind: z.literal('modifyStat'),
-        stat: z.enum(STAT_KEYS),
-        flat: FlatSchema.optional(),
-        percent: FlatSchema.optional(),
-        atLeast: z.number().int().min(1).max(120).optional(),
-        attackKind: z.enum(ATTACK_KINDS).optional(),
-        saveAbility: z.enum(ABILITY_KEYS).optional(),
-        skill: z.enum(SKILL_KEYS).optional(),
-        checkAbility: z.enum(ABILITY_KEYS).optional(),
-        roll: DiceBonusSchema.optional(),
-        spellLevels: z.array(z.number().int().min(1).max(9)).min(1).optional(),
-        until: z.literal('turnEnd').optional(),
-        linkedToCondition: LinkedToConditionSchema.optional(),
-        ...timed,
-    })
-    .refine((e) => hasValue(e) || e.atLeast !== undefined, {
-        message: 'abilities.validation.needValue',
-    })
-    .refine(
-        (e) =>
-            e.atLeast === undefined ||
-            (e.flat === undefined && e.percent === undefined),
-        { message: 'abilities.validation.atLeastNoFlat', path: ['atLeast'] }
-    )
-    .refine((e) => e.atLeast === undefined || atLeastAllowed(e), {
-        message: 'abilities.validation.atLeastScope',
-        path: ['atLeast'],
-    })
-    .refine(
-        (e) =>
-            !statFlag(e.stat, 'numericOnly') ||
-            ((e.flat === undefined || typeof e.flat === 'number') &&
-                (e.percent === undefined || typeof e.percent === 'number')),
-        { message: 'abilities.validation.numericStatOnly', path: ['flat'] }
-    )
-    .refine(
-        (e) =>
-            e.roll === undefined ||
-            (ROLL_STATS as readonly string[]).includes(e.stat),
-        { message: 'abilities.validation.rollStat', path: ['roll'] }
-    )
-    .refine(
-        (e) =>
-            e.stat === 'checkBonus' ||
-            (e.skill === undefined && e.checkAbility === undefined),
-        { message: 'abilities.validation.checkOnly', path: ['skill'] }
-    );
-
-const SpellRollFlatSchema = z.object({
-    spellRoll: z
-        .number()
-        .int()
-        .min(-500)
-        .max(500)
-        .refine((n) => n !== 0),
-});
-
-const DamageBonusSchema = z
-    .object({
-        kind: z.literal('damageBonus'),
-        filter: z.object({
-            kind: z.enum(DAMAGE_FILTER_KINDS),
-            school: z.string().min(1).optional(),
-            ability: z.enum(ABILITY_KEYS).optional(),
-        }),
-        flat: z.union([FlatSchema, SpellRollFlatSchema]).optional(),
-        percent: FlatSchema.optional(),
-        roll: DiceBonusSchema.optional(),
-        perMark: z.string().min(1).optional(),
-        ...timed,
-    })
-    .refine(hasValue, { message: 'abilities.validation.needFlatOrPercent' });
-
-export const AbilityKeySchema = z.enum(ABILITY_KEYS);
-
-const SkillKeySchema = z.enum(SKILL_KEYS);
-
-const SkillsOrAll = z.union([z.literal('all'), z.array(SkillKeySchema).min(1)]);
-
-const AbilitiesOrAll = z.union([
-    z.literal('all'),
-    z.array(AbilityKeySchema).min(1),
-]);
-
-const creatureTypeList = z
-    .array(z.string().trim().min(1).max(40))
-    .min(1)
-    .max(10);
-
-const FlagSchema = z.discriminatedUnion('flag', [
-    z.object({
-        ...flagBase,
-        flag: z.literal('sense'),
-        sense: z.enum(SENSE_FLAG_KEYS),
-        range: z.number().int().min(5).max(1000),
-    }),
-    z.object({
-        ...linkableFlagBase,
-        flag: z.literal('advantage'),
-        attackKind: z.enum([...ATTACK_KINDS, 'all']),
-        attackAbility: AbilityKeySchema.optional(),
-        againstId: z.string().optional(),
-        consumeOn: z.literal('ownAttack').optional(),
-        until: z.literal('turnEnd').optional(),
-    }),
-    z.object({
-        ...linkableFlagBase,
-        flag: z.literal('disadvantage'),
-        consumeOn: z.literal('ownAttack').optional(),
-    }),
-    z.object({
-        ...linkableFlagBase,
-        flag: z.literal('disadvantageForAttackers'),
-        vsCreatureTypes: creatureTypeList.optional(),
-    }),
-    z.object({
-        ...linkableFlagBase,
-        flag: z.literal('advantageForAttackers'),
-        vsCreatureTypes: creatureTypeList.optional(),
-    }),
-    z.object({ ...flagBase, flag: z.literal('guaranteedHit') }),
-    z.object({ ...flagBase, flag: z.literal('healMaximize') }),
-    z.object({ ...flagBase, flag: z.literal('noHealing') }),
-    z.object({
-        ...linkableFlagBase,
-        flag: z.literal('resistance'),
-        damageType: z.string().min(1),
-        percent: z
-            .number()
-            .min(-100)
-            .max(100)
-            .refine((n) => n !== 0),
-        attackKind: z.enum(ATTACK_KINDS).optional(),
-        school: z.string().min(1).optional(),
-    }),
-    z.object({
-        ...flagBase,
-        flag: z.literal('spellAbsorb'),
-        school: z.string().min(1),
-        percent: z.number().int().min(1).max(100),
-    }),
-    z.object({
-        ...flagBase,
-        flag: z.literal('castSpellOnHit'),
-        spellIds: z.array(z.string().min(1)).min(1),
-        chance: z.number().int().min(1).max(100).optional(),
-        attackKind: z.enum(ATTACK_KINDS).optional(),
-    }),
-    z.object({
-        ...flagBase,
-        flag: z.literal('counterAttack'),
-        // old records may hold "magic" — spells never trigger retaliation
-        attackKinds: z.preprocess(
-            (v) => (Array.isArray(v) ? v.filter((k) => k !== 'magic') : v),
-            z.array(z.enum(ATTACK_KINDS))
-        ),
-        bonusPercent: z.number().min(0),
-    }),
-    z.object({
-        ...flagBase,
-        flag: z.literal('thorns'),
-        damage: z.number().int().min(1).max(500),
-        damageType: z.string().min(1),
-        attackKinds: z.array(z.enum(ATTACK_KINDS)).min(1),
-        whileTempHp: z.boolean().optional(),
-        upcastDamage: z.number().int().min(1).max(100).optional(),
-    }),
-    z.object({
-        ...flagBase,
-        flag: z.literal('spellTargeting'),
-        mode: z.enum(['area', 'all']),
-        spellIds: z.array(z.string().min(1)).min(1).optional(),
-        school: z.string().min(1).optional(),
-        maxTargets: z.number().int().min(2).optional(),
-        maxLevel: z.number().int().min(1).max(9).optional(),
-    }),
-    z.object({ ...flagBase, flag: z.literal('attackHitsAllEnemies') }),
-    z.object({ ...flagBase, flag: z.literal('seeEnemyHp') }),
-    z.object({
-        ...flagBase,
-        flag: z.literal('lifesteal'),
-        percent: z.number().int().min(1).max(100),
-    }),
-    z.object({
-        ...flagBase,
-        flag: z.literal('multiTargetFalloff'),
-        percent: z.number().int().min(1).max(100),
-    }),
-    z.object({
-        ...flagBase,
-        flag: z.literal('chainShot'),
-        jumps: z.number().int().min(1).max(5),
-        percent: z.number().int().min(1).max(100),
-    }),
-    z.object({ ...flagBase, flag: z.literal('strikeAndReturn') }),
-    ...DAMAGE_FLAG_SCHEMAS,
-    z.object({
-        ...flagBase,
-        flag: z.literal('extraSummons'),
-        count: z.number().int().min(1).max(5),
-        spellIds: z.array(z.string().min(1)).min(1).optional(),
-    }),
-    z.object({ ...flagBase, flag: z.literal('piercingShot') }),
-    z.object({
-        ...flagBase,
-        flag: z.literal('fireWave'),
-        percent: z.number().int().min(1).max(100),
-        size: z.number().int().min(5).max(120),
-    }),
-    z.object({
-        ...flagBase,
-        flag: z.literal('banishSummons'),
-        percent: z.number().int().min(1).max(100),
-    }),
-    ...SAVE_FLAG_SCHEMAS,
-    ...SPELL_FLAG_SCHEMAS,
-    z.object({
-        ...linkableFlagBase,
-        flag: z.literal('saveDisadvantage'),
-        abilities: AbilitiesOrAll,
-        vsTags: z.array(z.enum(SAVE_SOURCE_TAGS)).min(1).optional(),
-    }),
-    z.object({
-        ...flagBase,
-        flag: z.literal('autoFailSave'),
-        abilities: z.array(AbilityKeySchema).min(1),
-    }),
-    z.object({
-        ...linkableFlagBase,
-        flag: z.literal('checkAdvantage'),
-        skills: SkillsOrAll,
-    }),
-    z.object({
-        ...linkableFlagBase,
-        flag: z.literal('checkDisadvantage'),
-        skills: SkillsOrAll,
-    }),
-    z.object({ ...flagBase, flag: z.literal('autoCritAdjacent') }),
-    z.object({ ...flagBase, flag: z.literal('proneDefense') }),
-    z.object({ ...flagBase, flag: z.literal('twoWeaponFighting') }),
-    z.object({ ...flagBase, flag: z.literal('evasion') }),
-    z.object({
-        ...flagBase,
-        flag: z.literal('cunningAction'),
-        actions: z.array(z.enum(CUNNING_ACTION_KEYS)).min(1).optional(),
-    }),
-    z.object({ ...flagBase, flag: z.literal('critImmunity') }),
-    z.object({ ...flagBase, flag: z.literal('passesWalls') }),
-    ignoreDifficultTerrainFlag,
-    z.object({
-        ...flagBase,
-        flag: z.literal('conditionImmunity'),
-        conditions: z.union([
-            z.literal('all'),
-            z
-                .array(
-                    z.union([
-                        AnyConditionSchema,
-                        z.enum(['fear', 'berserk', 'charm']),
-                    ])
-                )
-                .min(1),
-        ]),
-    }),
-    ...SYSTEM_FLAG_SCHEMAS,
-]);
-
 const NoteSchema = z.object({
     kind: z.literal('note'),
     text: z.string().min(1),
 });
 
-const GrantActionSchema = z
-    .object({
-        kind: z.literal('grantAction'),
-        extraActions: z.number().int().min(1).optional(),
-        only: z.array(z.enum(RESTRICTED_ACTION_KINDS)).min(1).optional(),
-        itemAttacks: z.number().int().min(1).max(4).optional(),
-        free: z.literal(true).optional(),
-        refreshAction: z.boolean().optional(),
-        refreshBonusAction: z.boolean().optional(),
-        refreshReaction: z.boolean().optional(),
-        ...target,
-    })
-    .refine(
-        (e) =>
-            e.extraActions ||
-            e.itemAttacks ||
-            e.refreshAction ||
-            e.refreshBonusAction ||
-            e.refreshReaction,
-        {
-            message: 'abilities.validation.emptyAction',
-        }
-    )
-    .refine((e) => !e.only || !!e.extraActions, {
-        path: ['only'],
-        message: 'abilities.validation.onlyNeedsExtraActions',
-    });
-
 const TempHpSchema = z.object({
     kind: z.literal('tempHp'),
     amount: AmountSchema,
     upcastAmount: z.number().int().min(1).max(100).optional(),
-    ...target,
-});
-
-const BerserkSchema = z.object({
-    kind: z.literal('berserk'),
-    damageBonusPercent: z.number().min(0).max(300),
-    duration: DurationSchema,
-    affectsHeroes: z.boolean().optional(),
-    ...target,
-});
-
-const CharmSchema = z.object({
-    kind: z.literal('charm'),
-    duration: DurationSchema,
-    affectsHeroes: z.boolean().optional(),
-    linkedToCondition: LinkedToConditionSchema.optional(),
-    ...target,
-});
-
-const RestoreSpellSlotSchema = z
-    .object({
-        kind: z.literal('restoreSpellSlot'),
-        count: z.number().int().min(1),
-        level: z.literal('cast').optional(),
-        maxSlotLevel: z.number().int().min(1).max(9).optional(),
-        ...target,
-    })
-    .refine((e) => e.maxSlotLevel === undefined || e.level === 'cast', {
-        message: 'maxSlotLevel needs level',
-        path: ['maxSlotLevel'],
-    });
-
-const RestoreSpellSlotLevelsSchema = z.object({
-    kind: z.literal('restoreSpellSlotLevels'),
-    budget: z.union([z.number().int().min(1), FormulaSchema]),
-    maxSlotLevel: z.number().int().min(1).max(9),
-});
-
-const DrainSpellSlotSchema = z.object({
-    kind: z.literal('drainSpellSlot'),
-    count: z.number().int().min(1),
     ...target,
 });
 
@@ -446,25 +78,6 @@ const RepeatSaveSchema = z.object({
     kind: z.literal('repeatSave'),
     target: AbilityTargetSchema,
     match: EffectMatchSchema,
-});
-
-const ForcedActionSchema = z.object({
-    kind: z.literal('forcedAction'),
-    action: z.enum(FORCED_ACTIONS),
-    ...target,
-});
-
-const BreakConcentrationSchema = z.object({
-    kind: z.literal('breakConcentration'),
-    save: z.object({ ability: AbilityKeySchema }).optional(),
-    ...target,
-});
-
-const GuardSchema = z.object({
-    kind: z.literal('guard'),
-    percent: z.number().int().min(1).max(100),
-    duration: DurationSchema,
-    ...target,
 });
 
 const RaiseDeadSchema = z.object({
@@ -493,8 +106,6 @@ const MaxHpBoostSchema = z
         }
     );
 
-const HelpSchema = z.object({ kind: z.literal('help'), ...target });
-
 const CopySpellBuffsSchema = z.object({
     kind: z.literal('copySpellBuffs'),
     ...target,
@@ -507,21 +118,6 @@ const MarkSchema = z.object({
     duration: DurationSchema,
     amount: AmountSchema.optional(),
     ...target,
-});
-
-export type Maneuver = (typeof MANEUVERS)[number];
-
-const ManeuverSchema = z.object({
-    kind: z.literal('maneuver'),
-    maneuver: z.enum(MANEUVERS),
-    percentOfAttack: z.number().int().min(1).max(500),
-});
-
-const MovementModeSchema = z.object({
-    kind: z.literal('movementMode'),
-    mode: z.enum(MOVEMENT_MODES),
-    feet: z.number().int().min(5).max(300).multipleOf(5).optional(),
-    ...timed,
 });
 
 const EmitLightSchema = z.object({

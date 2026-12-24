@@ -29,11 +29,11 @@ import {
 } from '@/lib/utils/abilities/schema/common';
 import { ConditionSchema } from '@/lib/utils/abilities/schema/conditions';
 import {
-    AbilityKeySchema,
     AnyConditionSchema,
     EffectSchema,
     NonRandomEffectSchema,
 } from '@/lib/utils/abilities/schema/effects';
+import { AbilityKeySchema } from '@/lib/utils/abilities/schema/effects-flag';
 import { LinkedToConditionSchema } from '@/lib/utils/abilities/schema/effects-state';
 import { SYSTEM_EFFECT_SCHEMAS } from '@/lib/utils/abilities/schema/system-effects';
 import { TriggerSchema } from '@/lib/utils/abilities/schema/triggers';

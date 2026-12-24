@@ -1,5 +1,5 @@
 import { describeCondition } from '../condition-describe';
-import { DURATION_FIELD, type FieldMeta, TARGET_FIELD } from '../fields';
+import { DURATION_FIELD, TARGET_FIELD } from '../fields';
 import { limitsSegments } from '../labels';
 import { describeTrigger } from '../triggers';
 import { CLEANSE_ROW } from './state/cleanse-row';
@@ -8,53 +8,26 @@ import {
     applyBreakConcentration,
     describeBreakConcentration,
 } from './concentration';
-import { describeApplyCondition } from './condition-describe';
-import { APPLY_CONDITION_FIELDS } from './condition-fields';
-import {
-    applyBerserk,
-    applyCharm,
-    describeBerserk,
-    describeCharm,
-} from './control';
-import { applyCopySpellBuffs } from './copy-buffs';
-import { DEAL_DAMAGE_TAIL_FIELDS } from './damage-fields';
+import { CONTROL_EFFECT_ROWS } from './control-rows';
 import { describeSpellOnly, isSpellOnlyEffect } from './describe-spell-only';
-import { matchParams } from './effect-match';
 import { describeEmitLight } from './emit-light';
-import { applyEndEffect, applyRepeatSave } from './end-effects';
 import { describeFlag, FLAG_FIELDS, FLAG_KEYS, FLAG_OPTIONS } from './flags';
 import {
     applyForcedAction,
     describeForcedAction,
 } from './forced';
-import {
-    applyDealDamage,
-    applyHeal,
-    applyTempHp,
-    describeDealDamage,
-    describeHeal,
-    describeTempHp,
-} from './hp';
-import { applyDot, applyHot, describeDot, describeHot } from './hp-dot';
+import { HP_EFFECT_ROWS } from './hp-rows';
 import { applyLeaveMap, describeLeaveMap } from './leave-map';
 import { LEAVE_MAP_FIELDS } from './leave-map-fields';
 import { applyManeuver, describeManeuver } from './maneuver';
-import { applyMaxHpBoost, describeMaxHpBoost } from './max-hp-boost';
+import { MARK_EFFECT_ROWS } from './mark-rows';
 import { MODULE_EFFECT_ROWS } from './module-effect-rows';
 import { describeMovementMode } from './movement-mode';
 import { isEffectInSystem } from './ownership';
 import { applyPush, describePush } from './push';
-import { DOT_FIELDS, PUSH_FIELDS } from './push-dot-fields';
+import { PUSH_FIELDS } from './push-dot-fields';
 import { applyRandomOf, describeRandomOf, RANDOM_OF_FIELDS } from './random-of';
-import {
-    applyCondition,
-    applyGrantAction,
-    applyGuard,
-    applyHelp,
-    applyMark,
-    applyRemoveMark,
-    describeGrantAction,
-} from './state';
+import { applyHelp } from './state';
 import {
     applyStatic,
     damageBonusFields,
@@ -62,12 +35,7 @@ import {
     describeModifyStat,
     modifyStatFields,
 } from './static';
-import {
-    applyRaiseDead,
-    applySummon,
-    describeRaiseDead,
-    describeSummon,
-} from './summon';
+import { SUMMON_EFFECT_ROWS } from './summon-rows';
 import { SYSTEM_EFFECT_OWNERSHIP, SYSTEM_EFFECT_ROWS } from './system-rows';
 import type {
     EffectApplyInput,
@@ -88,12 +56,10 @@ import {
     FORCED_ACTIONS,
     MANEUVERS,
     MOVEMENT_MODES,
-    RESTRICTED_ACTION_KINDS,
 } from '@/lib/utils/abilities/schema/kinds';
 import type { ModuleEffectKind } from '@/lib/utils/abilities/schema/module-effects';
 import type { SystemEffect } from '@/lib/utils/abilities/schema/system-effects';
 import {
-    durationSeg,
     joinSegments,
     seg,
     type Segment,
@@ -108,10 +74,6 @@ export type { EffectApplyInput, EffectApplyResult };
 const applyTimedStatic = (
     i: EffectApplyInput<Extract<AnyEffect, { kind: 'movementMode' | 'emitLight' }>>
 ) => applyStatic(i as never, describeEffectText);
-
-const AMOUNT: FieldMeta = { name: 'amount', input: 'amount' };
-
-const REQUIRED_DURATION: FieldMeta = { ...DURATION_FIELD, optional: false };
 
 const BASE_EFFECT_REGISTRY: {
     [K in Exclude<
@@ -167,137 +129,8 @@ const BASE_EFFECT_REGISTRY: {
             messages: [`📜 ${i.ability.name}: ${i.effect.text}`],
         }),
     },
-    dealDamage: {
-        kind: 'dealDamage',
-        static: false,
-        fields: [
-            AMOUNT,
-            { name: 'damageType', input: 'text', optional: true },
-            { name: 'killIfHpAtMost', input: 'number', optional: true },
-            { name: 'falloff', input: 'numberList', optional: true },
-            { name: 'byDistance', input: 'distanceDice', optional: true },
-            ...DEAL_DAMAGE_TAIL_FIELDS,
-            TARGET_FIELD,
-        ],
-        describe: describeDealDamage,
-        apply: applyDealDamage,
-    },
-    heal: {
-        kind: 'heal',
-        static: false,
-        fields: [
-            AMOUNT,
-            { name: 'revive', input: 'toggle', optional: true },
-            { name: 'unlessDamagedBy', input: 'strings', optional: true },
-            { name: 'upcastAmount', input: 'number', optional: true },
-            { name: 'pool', input: 'toggle', optional: true },
-            TARGET_FIELD,
-        ],
-        describe: describeHeal,
-        apply: applyHeal,
-    },
-    tempHp: {
-        kind: 'tempHp',
-        static: false,
-        fields: [
-            AMOUNT,
-            { name: 'upcastAmount', input: 'number', optional: true },
-            TARGET_FIELD,
-        ],
-        describe: describeTempHp,
-        apply: applyTempHp,
-    },
-    maxHpBoost: {
-        kind: 'maxHpBoost',
-        static: false,
-        fields: [
-            AMOUNT,
-            { name: 'upcastAmount', input: 'number', optional: true },
-            { name: 'reduce', input: 'toggle', optional: true },
-            {
-                name: 'fromDamageDealt',
-                input: 'toggle',
-                optional: true,
-                visibleWhen: (e) => e.reduce === true,
-            },
-            { ...DURATION_FIELD, visibleWhen: (e) => e.reduce === true },
-            TARGET_FIELD,
-        ],
-        describe: describeMaxHpBoost,
-        apply: applyMaxHpBoost,
-    },
-    dot: {
-        kind: 'dot',
-        static: false,
-        fields: DOT_FIELDS,
-        describe: describeDot,
-        apply: applyDot,
-    },
-    hot: {
-        kind: 'hot',
-        static: false,
-        fields: [
-            { ...AMOUNT, name: 'healPerRound' },
-            { name: 'temp', input: 'toggle', optional: true },
-            TARGET_FIELD,
-            REQUIRED_DURATION,
-        ],
-        describe: describeHot,
-        apply: applyHot,
-    },
-    berserk: {
-        kind: 'berserk',
-        static: false,
-        fields: [
-            { name: 'damageBonusPercent', input: 'number' },
-            { name: 'affectsHeroes', input: 'toggle', optional: true },
-            TARGET_FIELD,
-            REQUIRED_DURATION,
-        ],
-        describe: describeBerserk,
-        apply: applyBerserk,
-    },
-    charm: {
-        kind: 'charm',
-        static: false,
-        fields: [
-            TARGET_FIELD,
-            REQUIRED_DURATION,
-            { name: 'affectsHeroes', input: 'toggle', optional: true },
-            { name: 'linkedToCondition', input: 'toggle', optional: true },
-        ],
-        describe: describeCharm,
-        apply: applyCharm,
-    },
-    applyCondition: {
-        kind: 'applyCondition',
-        static: false,
-        fields: APPLY_CONDITION_FIELDS,
-        describe: describeApplyCondition,
-        apply: applyCondition,
-    },
-    grantAction: {
-        kind: 'grantAction',
-        static: false,
-        fields: [
-            { name: 'extraActions', input: 'number', optional: true },
-            {
-                name: 'only',
-                input: 'multiselect',
-                optional: true,
-                options: RESTRICTED_ACTION_KINDS.map((value) => ({ value })),
-                visibleWhen: (v) => !!v.extraActions,
-            },
-            { name: 'itemAttacks', input: 'number', optional: true },
-            { name: 'free', input: 'toggle', optional: true },
-            { name: 'refreshAction', input: 'toggle', optional: true },
-            { name: 'refreshBonusAction', input: 'toggle', optional: true },
-            { name: 'refreshReaction', input: 'toggle', optional: true },
-            TARGET_FIELD,
-        ],
-        describe: describeGrantAction,
-        apply: applyGrantAction,
-    },
+    ...HP_EFFECT_ROWS,
+    ...CONTROL_EFFECT_ROWS,
     restoreSpellSlotLevels: {
         kind: 'restoreSpellSlotLevels',
         static: false,
@@ -313,104 +146,8 @@ const BASE_EFFECT_REGISTRY: {
         apply: (input) => ({ participants: input.participants, messages: [] }),
     },
     ...SLOT_EFFECT_ROWS,
-    mark: {
-        kind: 'mark',
-        static: false,
-        fields: [
-            { name: 'markId', input: 'text' },
-            { ...AMOUNT, optional: true },
-            { name: 'positive', input: 'toggle', optional: true },
-            TARGET_FIELD,
-            REQUIRED_DURATION,
-        ],
-        describe: (e) => [
-            seg('summary.effects.mark', {
-                rounds: durationSeg(e.duration.rounds),
-            }),
-        ],
-        apply: applyMark,
-    },
-    removeMark: {
-        kind: 'removeMark',
-        static: false,
-        fields: [{ name: 'markId', input: 'text' }, TARGET_FIELD],
-        describe: () => [seg('summary.effects.removeMark')],
-        apply: applyRemoveMark,
-    },
-    repeatSave: {
-        kind: 'repeatSave',
-        static: false,
-        fields: [{ name: 'match', input: 'match' }, TARGET_FIELD],
-        describe: (e) => [
-            seg('summary.effects.repeatSave', matchParams(e.match)),
-        ],
-        apply: applyRepeatSave,
-    },
-    endEffect: {
-        kind: 'endEffect',
-        static: false,
-        fields: [{ name: 'match', input: 'match' }, TARGET_FIELD],
-        describe: (e) => [
-            seg('summary.effects.endEffect', matchParams(e.match)),
-        ],
-        apply: applyEndEffect,
-    },
-    copySpellBuffs: {
-        kind: 'copySpellBuffs',
-        static: false,
-        fields: [TARGET_FIELD],
-        describe: () => [seg('summary.effects.copySpellBuffs')],
-        apply: applyCopySpellBuffs,
-    },
-    guard: {
-        kind: 'guard',
-        static: false,
-        fields: [
-            { name: 'percent', input: 'number' },
-            TARGET_FIELD,
-            REQUIRED_DURATION,
-        ],
-        describe: (e) => [
-            seg('summary.effects.guard', {
-                percent: e.percent,
-                rounds: durationSeg(e.duration.rounds),
-            }),
-        ],
-        apply: applyGuard,
-    },
-    summon: {
-        kind: 'summon',
-        static: false,
-        fields: [
-            { name: 'unitId', input: 'unit', optional: true },
-            {
-                name: 'at',
-                input: 'select',
-                options: [{ value: 'target' }],
-                optional: true,
-            },
-            { name: 'group', input: 'text', optional: true },
-            { name: 'tier', input: 'number', optional: true },
-            { name: 'count', input: 'number', optional: true },
-            DURATION_FIELD,
-            { name: 'startCondition', input: 'text', optional: true },
-            { name: 'endsWithCaster', input: 'toggle', optional: true },
-            { name: 'scaling.hp', input: 'text', optional: true },
-            { name: 'scaling.ac', input: 'text', optional: true },
-            { name: 'scaling.attackBonus', input: 'text', optional: true },
-            { name: 'scaling.damage', input: 'text', optional: true },
-            { name: 'scaling.attacks', input: 'text', optional: true },
-        ],
-        describe: describeSummon,
-        apply: applySummon,
-    },
-    raiseDead: {
-        kind: 'raiseDead',
-        static: false,
-        fields: [{ name: 'hpPercent', input: 'number' }, TARGET_FIELD],
-        describe: describeRaiseDead,
-        apply: applyRaiseDead,
-    },
+    ...MARK_EFFECT_ROWS,
+    ...SUMMON_EFFECT_ROWS,
     cleanse: CLEANSE_ROW,
     maneuver: {
         kind: 'maneuver',

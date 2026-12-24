@@ -53,6 +53,13 @@ export const DURATION_FIELD: FieldMeta = {
     optional: true,
 };
 
+export const REQUIRED_DURATION_FIELD: FieldMeta = {
+    ...DURATION_FIELD,
+    optional: false,
+};
+
+export const AMOUNT_FIELD: FieldMeta = { name: 'amount', input: 'amount' };
+
 export interface LocalizedFieldMeta extends Omit<FieldMeta, 'options'> {
     label: string;
     options?: readonly { value: string; label: string; group?: string }[];

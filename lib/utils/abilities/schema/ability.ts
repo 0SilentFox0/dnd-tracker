@@ -3,13 +3,13 @@ import { z } from 'zod';
 import { FormulaSchema, ScaleSchema } from './common';
 import { ConditionSchema } from './conditions';
 import {
-    AbilityKeySchema,
     type Effect,
     EffectSchema,
     isBakedStat,
     isStaticEffect,
     TIMED_STATS,
 } from './effects';
+import { AbilityKeySchema } from './effects-flag';
 import { isAreaTarget, PASSIVE_TARGETS, statFlag } from './kinds';
 import { nestedEffects } from './nested-effects';
 import { AbilityParamsSchema } from './params';
