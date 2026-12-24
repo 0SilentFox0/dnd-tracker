@@ -39,7 +39,7 @@ import { QuizShell } from '@/components/quiz/QuizShell';
 import { buttonVariants } from '@/components/ui/button';
 import type { CharacterTypeValue } from '@/lib/constants/characters';
 import { useEscape } from '@/lib/hooks/common';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/hooks/systems-kit';
 import { errorMessage } from '@/lib/utils/common/error-message';
 import type { WfrpDraftIdentityInput } from '@/systems/wfrpcreation/api/draft';
 import { useWfrpDraftForm } from '@/systems/wfrpcreation/hooks';

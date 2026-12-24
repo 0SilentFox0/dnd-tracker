@@ -1,6 +1,6 @@
 import { useTranslations } from 'next-intl';
 
-import { useAbilityText } from '@/lib/hooks/abilities';
+import { useAbilityText } from '@/lib/hooks/systems-kit';
 import type { AbilityFlowSummary } from '@/lib/utils/battle/kit';
 
 export type LibrarySkill = {

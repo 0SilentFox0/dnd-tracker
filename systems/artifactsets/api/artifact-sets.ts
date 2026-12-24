@@ -1,4 +1,4 @@
-import { createCampaignCrudApi } from '@/lib/api/client';
+import { createCampaignCrudApi } from '@/lib/api/systems-kit';
 import type { Ability } from '@/lib/utils/battle/kit';
 import type { ArtifactSetRow } from '@/systems/artifactsets/types';
 

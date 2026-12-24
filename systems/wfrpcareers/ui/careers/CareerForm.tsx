@@ -8,7 +8,7 @@ import { CareerTierFields } from './CareerTierFields';
 import { HudForm, HudSection, type HudTab } from '@/components/hud/form';
 import { Input } from '@/components/ui/input';
 import { FormField } from '@/components/ui/labeled-input';
-import { useFeats } from '@/lib/hooks/feats';
+import { useFeats } from '@/lib/hooks/systems-kit';
 import { errorMessage } from '@/lib/utils/common/error-message';
 import type { useCareerForm } from '@/systems/wfrpcareers/hooks';
 import type { CareerTierDef } from '@/systems/wfrpcareers/rules/types';

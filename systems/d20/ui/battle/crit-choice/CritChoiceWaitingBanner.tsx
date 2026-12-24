@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 
 import { WaitingNotice } from '@/components/hud';
-import { useBattleSceneData } from '@/lib/hooks/battle';
+import { useBattleSceneData } from '@/lib/hooks/systems-kit';
 import { asShownCrit } from '@/lib/utils/battle/kit';
 
 export function CritChoiceWaitingBanner() {

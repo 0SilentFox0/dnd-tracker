@@ -5,9 +5,11 @@ import { useWfrpDraftPlan } from './useWfrpDraftPlan';
 import { useWfrpDraftRolls } from './useWfrpDraftRolls';
 import { useWfrpSpecies } from './useWfrpSpecies';
 
-import { useCampaignRules } from '@/lib/hooks/campaigns';
-import { useRollReveal } from '@/lib/hooks/characters';
-import { useRuleSystem } from '@/lib/hooks/systems';
+import {
+    useCampaignRules,
+    useRollReveal,
+    useRuleSystem,
+} from '@/lib/hooks/systems-kit';
 import type { Rng } from '@/lib/utils/common/rng';
 import { editionOf } from '@/systems/wfrp/rules/public';
 import { CAREER_ROLLS } from '@/systems/wfrpcreation/rules';

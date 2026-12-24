@@ -151,11 +151,9 @@ function ExtraFields({
                             'fortune',
                             e.target.value === ''
                                 ? undefined
-                                : clamp(
-                                      Math.trunc(Number(e.target.value)),
-                                      0,
-                                      9
-                                  )
+                                : clamp(Math.trunc(
+                                              Number(e.target.value)
+                                          ), 0, 9)
                         )
                     }
                 />

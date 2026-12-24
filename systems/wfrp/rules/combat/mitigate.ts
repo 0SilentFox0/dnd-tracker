@@ -176,11 +176,7 @@ function mitigationAfterHit({
             : undefined;
 
         for (const key of remove)
-            participant = reduceWfrpCondition(
-                participant,
-                key,
-                'all'
-            ).participant;
+            participant = reduceWfrpCondition(participant, key, 'all').participant;
 
         for (const { key, strength } of conditions) {
             const applied = applyWfrpConditionTo(participant, {
@@ -200,13 +196,7 @@ function mitigationAfterHit({
         if (fire) participant = withFireWounds(participant, total);
 
         if (crit) {
-            const applied = applyWfrpCrit(
-                participant,
-                crit,
-                round,
-                edition,
-                react
-            );
+            const applied = applyWfrpCrit(participant, crit, round, edition, react);
 
             participant = applied.participant;
 

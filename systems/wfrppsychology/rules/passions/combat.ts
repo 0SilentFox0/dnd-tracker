@@ -125,6 +125,4 @@ export function frenzyDamage(ctx: MitigateCtx): { key: string; value: number } {
 }
 
 export const wfrpFrenzyReset: TurnStateReset = (p, scope) =>
-    scope === 'turn' && isFrenzied(p) && !hasFury(p)
-        ? withAttacksLeft(p, 1)
-        : p;
+    scope === 'turn' && isFrenzied(p) && !hasFury(p) ? withAttacksLeft(p, 1) : p;

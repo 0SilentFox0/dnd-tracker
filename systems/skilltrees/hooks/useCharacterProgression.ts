@@ -5,9 +5,12 @@ import { useQuery } from '@tanstack/react-query';
 
 import { skillKeys } from './keys';
 
-import { ENTITY_STALE_MS } from '@/lib/providers/query-provider';
+import { ENTITY_STALE_MS } from '@/lib/hooks/systems-kit';
 import { getCharacterProgression } from '@/systems/skilltrees/api/character-progression';
-import { progressionView, rankOffers } from '@/systems/skilltrees/rules/progression';
+import {
+    progressionView,
+    rankOffers,
+} from '@/systems/skilltrees/rules/progression';
 import { normalizeTree, resolveLearned } from '@/systems/skilltrees/rules/tree';
 
 export function useCharacterProgression(

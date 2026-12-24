@@ -2,7 +2,7 @@ import { useTranslations } from 'next-intl';
 
 import { RulesSection } from '@/components/rules/RulesSection';
 import { SwitchField } from '@/components/ui/switch-field';
-import type { RulesFormState } from '@/lib/hooks/campaigns';
+import type { RulesFormState } from '@/lib/hooks/systems-kit';
 
 export function SavesSection({ form }: { form: RulesFormState }) {
     const t = useTranslations('rules');

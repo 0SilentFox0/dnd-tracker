@@ -6,7 +6,7 @@ import {
     useBattleSceneData,
     useBattleSceneStatus,
     useInFog,
-} from '@/lib/hooks/battle';
+} from '@/lib/hooks/systems-kit';
 import { inPlay, isHostile } from '@/lib/utils/battle/kit';
 import { editionOf, groupLabel } from '@/systems/wfrp/rules/public';
 import {
@@ -76,13 +76,11 @@ export function usePsychologyPanel(
     }));
 
     const release = viewer.isDM
-        ? Object.entries(psychologyState(hero).compelled ?? {}).map(
-              ([key, e]) => ({
-                  key,
-                  group: groupLabel(e.group),
-                  passion: e.kind ?? 'hatred',
-              })
-          )
+        ? Object.entries(psychologyState(hero).compelled ?? {}).map(([key, e]) => ({
+              key,
+              group: groupLabel(e.group),
+              passion: e.kind ?? 'hatred',
+          }))
         : [];
 
     const intimidate = hero.actionFlags.hasUsedAction

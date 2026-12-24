@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { CONDITION_LIMITS } from '@/lib/constants/battle';
-import { useText } from '@/lib/i18n/use-text';
+import { useText } from '@/lib/hooks/systems-kit';
 import { dynamicTextRef } from '@/lib/utils/battle/kit';
 import { useMountedSwitch } from '@/systems/wfrp/hooks/useMountedSwitch';
 import { WFRP_CONDITIONS } from '@/systems/wfrp/rules/conditions';

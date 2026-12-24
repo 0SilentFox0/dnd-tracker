@@ -2,8 +2,7 @@
 
 import { useMemo } from 'react';
 
-import { useCampaignRules } from '@/lib/hooks/campaigns';
-import { useCharacterSheet } from '@/lib/hooks/characters';
+import { useCampaignRules, useCharacterSheet } from '@/lib/hooks/systems-kit';
 import type { Ruleset } from '@/lib/utils/battle/kit';
 import type { HitLocation } from '@/systems/wfrp/rules/combat/constants';
 import { editionOf } from '@/systems/wfrp/rules/edition';

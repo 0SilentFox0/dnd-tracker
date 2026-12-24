@@ -33,7 +33,8 @@ vi.mock('@/lib/hooks/races', () => ({
     useRaces: () => ({ data: [{ id: 'r1', name: 'Ельфи' }] }),
 }));
 vi.mock('@/lib/hooks/spells', () => ({ useSpellGroups: () => ({ data: [] }) }));
-vi.mock('@/lib/hooks/common', () => ({
+vi.mock('@/lib/hooks/common', async (importOriginal) => ({
+    ...(await importOriginal<object>()),
     useNotify: () => notify,
     useConfirm: () => confirm,
 }));

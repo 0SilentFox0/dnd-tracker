@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 
-import { useSpellRefs } from '@/lib/hooks/spells';
+import { useSpellRefs } from '@/lib/hooks/systems-kit';
 
 export function SpellListHint({
     campaignId,

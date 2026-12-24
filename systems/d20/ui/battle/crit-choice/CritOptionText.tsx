@@ -1,6 +1,6 @@
 'use client';
 
-import { useText } from '@/lib/i18n/use-text';
+import { useText } from '@/lib/hooks/systems-kit';
 import { type CritTrigger, dynamicTextRef } from '@/lib/utils/battle/kit';
 
 export function CritOptionText({

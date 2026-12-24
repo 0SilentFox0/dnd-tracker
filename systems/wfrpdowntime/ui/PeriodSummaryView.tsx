@@ -3,7 +3,7 @@
 import { Fragment } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { useText } from '@/lib/i18n/use-text';
+import { useText } from '@/lib/hooks/systems-kit';
 import { dynamicTextRef } from '@/lib/utils/battle/kit';
 import { RULE_SYSTEM_REGISTRY } from '@/lib/utils/rules/systems';
 import type { PeriodSummary } from '@/systems/wfrpdowntime/rules/types';

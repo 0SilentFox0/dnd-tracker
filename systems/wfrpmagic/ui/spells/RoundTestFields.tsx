@@ -1,8 +1,8 @@
 'use client';
 
 import type { SelectOption } from '@/components/ui/select-field';
-import { useTranslator } from '@/lib/i18n/use-translator';
-import type { AttributeEntry } from '@/lib/utils/spells/model/schema';
+import { useTranslator } from '@/lib/hooks/systems-kit';
+import type { AttributeEntry } from '@/lib/utils/battle/kit';
 import { DIFFICULTY_KEYS } from '@/systems/wfrp/rules/public';
 import { AttributeSelect } from '@/systems/wfrpmagic/ui/spells/AttributeSelect';
 

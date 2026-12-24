@@ -251,12 +251,9 @@ export async function undoAdvance(gate: CharacterGate): Promise<AdvanceResult> {
             plan.next
         );
 
-        const patch = await wfrpServerExt(
-            access.campaign.rules
-        ).purchaseKinds?.[plan.entry.kind]?.undo(tx, {
-            characterId: character.id,
-            key: plan.entry.key,
-        });
+        const patch = await wfrpServerExt(access.campaign.rules).purchaseKinds?.[
+            plan.entry.kind
+        ]?.undo(tx, { characterId: character.id, key: plan.entry.key });
 
         await saveAdvance(tx, character.id, locked, next, patch);
 

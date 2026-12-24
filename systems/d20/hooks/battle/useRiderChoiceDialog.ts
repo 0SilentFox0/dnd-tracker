@@ -5,7 +5,7 @@ import {
     useBattleSceneActions,
     useBattleSceneData,
     useBattleSceneStatus,
-} from '@/lib/hooks/battle';
+} from '@/lib/hooks/systems-kit';
 import { asShownCrit, type RiderOffer } from '@/lib/utils/battle/kit';
 import { critChoiceOp } from '@/systems/d20/api/battle';
 

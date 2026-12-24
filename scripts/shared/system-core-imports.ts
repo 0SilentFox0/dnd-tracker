@@ -35,11 +35,16 @@ const UI_ALLOWED_ROOTS = [
     '@/components/common',
     '@/components/systems/types',
     '@/lib/hooks/common',
+    '@/lib/hooks/systems-kit',
 ];
 
 const UI_ALLOWED_EXACT: readonly string[] = ['@/lib/utils', ...SYSTEM_UI_KIT];
 
 const UI_LAYERS = ['ui', 'hooks'];
+
+const API_KIT = '@/lib/api/systems-kit';
+
+const API_LAYERS = ['api', 'hooks'];
 
 const under = (roots: readonly string[], spec: string): boolean =>
     roots.some((root) => spec === root || spec.startsWith(`${root}/`));
@@ -48,6 +53,7 @@ export const isAllowedCorePath = (spec: string, layer = 'rules'): boolean =>
     spec.startsWith('@/systems/') ||
     under(ALLOWED_ROOTS, spec) ||
     ALLOWED_EXACT.includes(spec) ||
+    (API_LAYERS.includes(layer) && spec === API_KIT) ||
     (UI_LAYERS.includes(layer) &&
         (under(UI_ALLOWED_ROOTS, spec) || UI_ALLOWED_EXACT.includes(spec)));
 

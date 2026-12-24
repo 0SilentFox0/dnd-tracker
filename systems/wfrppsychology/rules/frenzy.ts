@@ -29,10 +29,7 @@ export const mayFrenzy = (p: BattleParticipant): boolean =>
 /** Pack Frenzy: no free attack, and +1d10 (exploding) on the first melee hit of the turn instead of +1 */
 export const hasFury = (p: BattleParticipant): boolean =>
     traitEffects(resolvedAbilitiesOf(p)).some(
-        (e) =>
-            e.kind === 'wfrpPassion' &&
-            e.passion === 'frenzy' &&
-            e.fury === true
+        (e) => e.kind === 'wfrpPassion' && e.passion === 'frenzy' && e.fury === true
     );
 
 /** In a Frenzy until Stunned or down (p184); immune to other psychology meanwhile */

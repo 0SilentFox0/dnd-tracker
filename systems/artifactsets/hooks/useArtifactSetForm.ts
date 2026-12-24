@@ -5,10 +5,13 @@ import { useTranslations } from 'next-intl';
 
 import { useDeleteArtifactSet, useSaveArtifactSet } from './useArtifactSets';
 
-import { abilitySaveError, useAbilityValidity } from '@/lib/hooks/abilities';
-import { useArtifactsList } from '@/lib/hooks/artifacts';
 import { useConfirm, useNavigateFresh } from '@/lib/hooks/common';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import {
+    abilitySaveError,
+    useAbilityValidity,
+    useArtifactsList,
+    useTranslator,
+} from '@/lib/hooks/systems-kit';
 import { filterArtifactsSelectableForSet } from '@/lib/utils/artifacts/artifact-set-form';
 import type { Ability } from '@/lib/utils/battle/kit';
 

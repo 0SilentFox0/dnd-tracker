@@ -5,7 +5,7 @@ import {
     useBattleSceneActions,
     useBattleSceneData,
     useBattleSceneStatus,
-} from '@/lib/hooks/battle';
+} from '@/lib/hooks/systems-kit';
 import { critCatalogOf } from '@/lib/utils/battle/attack/crit-rules';
 import { asShownCrit, type CritTrigger } from '@/lib/utils/battle/kit';
 import { critChoiceOp } from '@/systems/d20/api/battle';

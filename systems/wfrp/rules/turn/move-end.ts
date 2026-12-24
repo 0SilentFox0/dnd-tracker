@@ -69,7 +69,8 @@ function moveEndChecks(ctx: MoveEndCtx): TurnHookResult {
 
     const feet = cost * cellFeetOf(rules);
 
-    if (!target || feet < yardsToFeet(participantChars(mover).move)) return out;
+    if (!target || feet < yardsToFeet(participantChars(mover).move))
+        return out;
 
     const charged = withMomentum(mover, true, rules);
 

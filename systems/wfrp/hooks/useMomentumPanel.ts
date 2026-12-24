@@ -7,7 +7,7 @@ import {
     useBattleSceneData,
     useBattleSceneStatus,
     useInFog,
-} from '@/lib/hooks/battle';
+} from '@/lib/hooks/systems-kit';
 import { attackKindOf, isActive } from '@/lib/utils/battle/kit';
 import {
     aimOp,

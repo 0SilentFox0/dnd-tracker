@@ -18,7 +18,7 @@ import {
 } from '@/components/common/states';
 import { HUD_SURFACE } from '@/components/hud';
 import { useConfirm } from '@/lib/hooks/common';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/hooks/systems-kit';
 import type { Translator } from '@/lib/utils/battle/kit';
 import { useSkillTreeEditor } from '@/systems/skilltrees/hooks';
 import type { CellRef } from '@/systems/skilltrees/rules/progression';

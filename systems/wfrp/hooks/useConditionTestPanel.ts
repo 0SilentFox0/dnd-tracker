@@ -5,7 +5,7 @@ import {
     useBattleSceneActions,
     useBattleSceneData,
     useBattleSceneStatus,
-} from '@/lib/hooks/battle';
+} from '@/lib/hooks/systems-kit';
 import { dynamicTextRef } from '@/lib/utils/battle/kit';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { conditionTestOp, fortuneConditionOp } from '@/systems/wfrp/api/battle';
@@ -71,12 +71,10 @@ export function useConditionTestPanel(
                     stand: info.endTest === 'stand' && !ruleTest,
                     testable,
                     powers: testable
-                        ? conditionEndPowers(hero, key).map(
-                              ({ key: id, source }) => ({
-                                  key: id,
-                                  source,
-                              })
-                          )
+                        ? conditionEndPowers(hero, key).map(({ key: id, source }) => ({
+                              key: id,
+                              source,
+                          }))
                         : [],
                 },
             ];

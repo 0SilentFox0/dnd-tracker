@@ -7,7 +7,7 @@ import { NumberField } from '@/components/rules/NumberField';
 import { RulesSection } from '@/components/rules/RulesSection';
 import { BoundedNumberInput } from '@/components/ui/bounded-number-input';
 import { Button } from '@/components/ui/button';
-import type { RulesFormState } from '@/lib/hooks/campaigns';
+import type { RulesFormState } from '@/lib/hooks/systems-kit';
 import type {
     AdvancementTrack,
     CreationRules,

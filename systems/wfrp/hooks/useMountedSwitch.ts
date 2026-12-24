@@ -5,7 +5,7 @@ import {
     useBattleSceneActions,
     useBattleSceneData,
     useBattleSceneStatus,
-} from '@/lib/hooks/battle';
+} from '@/lib/hooks/systems-kit';
 import { isActive } from '@/lib/utils/battle/kit';
 import { mountedOp } from '@/systems/wfrp/api/battle';
 import { editionOf } from '@/systems/wfrp/rules/edition';

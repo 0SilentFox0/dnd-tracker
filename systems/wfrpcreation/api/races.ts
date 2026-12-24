@@ -1,5 +1,4 @@
-import { campaignGet, campaignPut } from '@/lib/api/client';
-import { systemPath } from '@/lib/api/system';
+import { campaignGet, campaignPut, systemPath } from '@/lib/api/systems-kit';
 import type { SpeciesProfile } from '@/systems/wfrp/rules/public';
 
 export interface RaceProfileItem {

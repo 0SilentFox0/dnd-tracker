@@ -64,8 +64,7 @@ export function conditionTestMutation(
 
     if (
         !info ||
-        (info.endTest === null &&
-            !conditionRuleOf(actor, body.condition)?.endTest) ||
+        (info.endTest === null && !conditionRuleOf(actor, body.condition)?.endTest) ||
         !conditions.list(actor).some((c) => c.key === body.condition) ||
         (wfrpState(actor).conditionTests ?? []).includes(body.condition)
     )

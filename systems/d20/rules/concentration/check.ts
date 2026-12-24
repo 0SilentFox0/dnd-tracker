@@ -44,11 +44,7 @@ export function concentrationCheck(input: {
     )
         return dropConcentration(ps, id, '');
 
-    const dc = clamp(
-        Math.floor(damage / 2),
-        10,
-        rules.concentration.dcCap ?? Infinity
-    );
+    const dc = clamp(Math.floor(damage / 2), 10, rules.concentration.dcCap ?? Infinity);
 
     const rolled = rollSave({
         target: caster,

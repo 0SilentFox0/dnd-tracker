@@ -5,7 +5,7 @@ import { GraduationCap } from 'lucide-react';
 
 import { EntityPreviewCard } from '@/components/common/entity/EntityPreviewCard';
 import { HudPill } from '@/components/hud/page';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/hooks/systems-kit';
 import { classSummaryText } from '@/lib/utils/campaigns/info-reference';
 import type { ClassFormData } from '@/types/classes';
 import type { ClassForReference } from '@/types/info-reference';

@@ -57,7 +57,10 @@ export function skillTarget(
     )
         return null;
 
-    if (def.spec === 'open' && (spec ? !SPEC_RE.test(spec) : !def.specOptional))
+    if (
+        def.spec === 'open' &&
+        (spec ? !SPEC_RE.test(spec) : !def.specOptional)
+    )
         return null;
 
     const key = skillAdvanceKey(skillKey, spec);

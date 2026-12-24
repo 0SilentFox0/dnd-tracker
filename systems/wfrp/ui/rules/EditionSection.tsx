@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import { RulesSection } from '@/components/rules/RulesSection';
 import { SelectField } from '@/components/ui/select-field';
-import type { RulesFormState } from '@/lib/hooks/campaigns';
+import type { RulesFormState } from '@/lib/hooks/systems-kit';
 import { EDITION_PRESETS } from '@/systems/wfrp/rules/edition/profiles';
 
 export function EditionSection({ form }: { form: RulesFormState }) {

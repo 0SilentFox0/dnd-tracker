@@ -2,7 +2,10 @@
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { buildClassBody, useClassForm } from '@/systems/d20/hooks/classes/useClassForm';
+import {
+    buildClassBody,
+    useClassForm,
+} from '@/systems/d20/hooks/classes/useClassForm';
 import type { ClassFormData } from '@/types/classes';
 
 const mutate = vi.fn();
@@ -10,7 +13,8 @@ const mutate = vi.fn();
 const navigateFresh = vi.fn();
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
-vi.mock('@/lib/hooks/common', () => ({
+vi.mock('@/lib/hooks/common', async (importOriginal) => ({
+    ...(await importOriginal<object>()),
     useNavigateFresh: () => navigateFresh,
 }));
 vi.mock('@/systems/d20/hooks/classes', () => ({

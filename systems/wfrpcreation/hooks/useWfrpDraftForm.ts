@@ -10,8 +10,7 @@ import {
     CharacterType,
     type CharacterTypeValue,
 } from '@/lib/constants/characters';
-import { useCampaignMembers } from '@/lib/hooks/campaigns';
-import { useCharacterQuiz } from '@/lib/hooks/characters';
+import { useCampaignMembers, useCharacterQuiz } from '@/lib/hooks/systems-kit';
 import { cryptoRandom } from '@/lib/utils/common/dice';
 import type { Rng } from '@/lib/utils/common/rng';
 import type { WfrpDraftIdentityInput } from '@/systems/wfrpcreation/api/draft';

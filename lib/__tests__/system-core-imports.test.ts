@@ -121,6 +121,21 @@ describe('system core-imports ratchet', () => {
         });
     });
 
+    it('the hooks kit serves ui and hooks, the api kit serves api and hooks', () => {
+        const source = [
+            "import { useCampaignRules } from '@/lib/hooks/systems-kit';",
+            "import { campaignPost } from '@/lib/api/systems-kit';",
+        ].join('\n');
+
+        const left = (layer: string) =>
+            coreImportsOf(`systems/fake/${layer}/x.ts`, source);
+
+        expect(left('hooks')).toEqual([]);
+        expect(left('ui')).toEqual(['@/lib/api/systems-kit']);
+        expect(left('api')).toEqual(['@/lib/hooks/systems-kit']);
+        expect(left('rules')).toHaveLength(2);
+    });
+
     it('the UI kits are free for ui and hooks only', () => {
         const source = [
             "import { Button } from '@/components/ui/button';",

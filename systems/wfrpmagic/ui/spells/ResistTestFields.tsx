@@ -4,7 +4,7 @@ import type { SpellMagicFieldsProps } from '@/components/systems/types';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { SwitchField } from '@/components/ui/switch-field';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/hooks/systems-kit';
 import {
     CHARACTERISTIC_KEYS,
     DIFFICULTY_KEYS,

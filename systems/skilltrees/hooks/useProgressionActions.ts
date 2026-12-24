@@ -5,11 +5,13 @@ import { useQueryClient } from '@tanstack/react-query';
 
 import { skillKeys } from './keys';
 
-import { ApiError } from '@/lib/api/client';
-import { battleKeys } from '@/lib/hooks/battles';
-import { characterKeys } from '@/lib/hooks/characters';
+import { ApiError } from '@/lib/api/systems-kit';
 import { useNotify, useSingleFlight } from '@/lib/hooks/common';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import {
+    battleKeys,
+    characterKeys,
+    useTranslator,
+} from '@/lib/hooks/systems-kit';
 import {
     learnNode,
     resetProgression,

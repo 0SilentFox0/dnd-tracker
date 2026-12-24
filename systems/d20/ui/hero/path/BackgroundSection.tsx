@@ -6,7 +6,7 @@ import { EntityIcon } from '@/components/common/entity/EntityIcon';
 import { HudPill } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
 import { Disclosure } from '@/components/ui/disclosure';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/hooks/systems-kit';
 import { translateIssue } from '@/lib/utils/battle/kit';
 import { useBackgroundFacts } from '@/systems/d20/ui/hero/choices/picker/useBackgroundFacts';
 import type { SheetBackground } from '@/types/choices';

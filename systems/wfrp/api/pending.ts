@@ -1,5 +1,4 @@
-import { campaignPost } from '@/lib/api/client';
-import { systemPath } from '@/lib/api/system';
+import { campaignPost, systemPath } from '@/lib/api/systems-kit';
 import type { PendingSettleResult } from '@/systems/wfrp/rules/pending-settle';
 
 export const postPendingSettle = (campaignId: string, characterId: string) =>

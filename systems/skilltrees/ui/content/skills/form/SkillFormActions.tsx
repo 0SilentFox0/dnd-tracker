@@ -2,7 +2,7 @@ import { useTranslations } from 'next-intl';
 
 import { withAbilityErrors } from '@/components/abilities';
 import { Button } from '@/components/ui/button';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/hooks/systems-kit';
 
 export function SkillFormActions({
     formId,

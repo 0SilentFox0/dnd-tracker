@@ -6,9 +6,8 @@ import { useTranslations } from 'next-intl';
 import { HudSection } from '@/components/hud/form';
 import { Button } from '@/components/ui/button';
 import { SelectField } from '@/components/ui/select-field';
-import { useCampaignRules } from '@/lib/hooks/campaigns';
 import { useConfirm } from '@/lib/hooks/common';
-import { useFeats } from '@/lib/hooks/feats';
+import { useCampaignRules, useFeats } from '@/lib/hooks/systems-kit';
 import {
     type Characteristics,
     editionOf,

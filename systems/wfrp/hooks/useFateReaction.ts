@@ -5,7 +5,7 @@ import {
     useBattleSceneActions,
     useBattleSceneData,
     useBattleSceneStatus,
-} from '@/lib/hooks/battle';
+} from '@/lib/hooks/systems-kit';
 import { asShownCrit } from '@/lib/utils/battle/kit';
 import { fateReactionOp } from '@/systems/wfrp/api/battle';
 import { TRADE_COST_PREFIX } from '@/systems/wfrp/rules/combat/resolve-attack/steps/trade-damage';

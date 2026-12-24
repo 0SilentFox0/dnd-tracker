@@ -8,7 +8,7 @@ import { HudSection } from '@/components/hud/form';
 import type { AdvancementEditorProps } from '@/components/systems/types';
 import { Button } from '@/components/ui/button';
 import { SelectField } from '@/components/ui/select-field';
-import { useFeats } from '@/lib/hooks/feats';
+import { useFeats } from '@/lib/hooks/systems-kit';
 import { wfrpBinding } from '@/systems/wfrp/ui/public';
 import { useCareers } from '@/systems/wfrpcareers/hooks';
 

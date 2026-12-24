@@ -5,8 +5,7 @@ import { useTranslations } from 'next-intl';
 
 import { LoadingState } from '@/components/common/states';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
-import { useCampaignRules } from '@/lib/hooks/campaigns';
-import { useCharacter } from '@/lib/hooks/characters';
+import { useCampaignRules, useCharacter } from '@/lib/hooks/systems-kit';
 import { choicesStateOf } from '@/lib/utils/characters/choices';
 import { useChoiceRefs } from '@/systems/d20/hooks/hero';
 import { ChoiceWizard } from '@/systems/d20/ui/hero/choices/picker/ChoiceWizard';

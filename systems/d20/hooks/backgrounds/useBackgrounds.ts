@@ -3,9 +3,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { backgroundKeys } from './keys';
 
-import { characterKeys } from '@/lib/hooks/characters';
 import { useCrudMutation } from '@/lib/hooks/common';
-import { REFERENCE_STALE_MS } from '@/lib/providers/query-provider';
+import { characterKeys, REFERENCE_STALE_MS } from '@/lib/hooks/systems-kit';
 import {
     createBackground,
     deleteBackground,

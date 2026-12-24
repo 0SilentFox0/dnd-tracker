@@ -1,5 +1,4 @@
-import { campaignPost, campaignPut } from '@/lib/api/client';
-import { systemPath } from '@/lib/api/system';
+import { campaignPost, campaignPut, systemPath } from '@/lib/api/systems-kit';
 import type {
     DowntimePeriodBody,
     DowntimePeriodResult,

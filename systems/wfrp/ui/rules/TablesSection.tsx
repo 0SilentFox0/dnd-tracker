@@ -8,8 +8,7 @@ import { RowFields } from './TableRowFields';
 import { RulesSection } from '@/components/rules/RulesSection';
 import { Button } from '@/components/ui/button';
 import { SelectField } from '@/components/ui/select-field';
-import type { RulesFormState } from '@/lib/hooks/campaigns';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { type RulesFormState, useTranslator } from '@/lib/hooks/systems-kit';
 import { DEFAULT_TABLES } from '@/systems/wfrp/rules/tables/defaults';
 import { openTableSlots } from '@/systems/wfrp/rules/tables/open-slots';
 import type {

@@ -3,7 +3,7 @@ import { useTranslations } from 'next-intl';
 import { RulesItems } from '@/components/rules/RulesPaths';
 import { RulesSection } from '@/components/rules/RulesSection';
 import { SwitchField } from '@/components/ui/switch-field';
-import type { RulesFormState } from '@/lib/hooks/campaigns';
+import type { RulesFormState } from '@/lib/hooks/systems-kit';
 
 export function ActionsSection({ form }: { form: RulesFormState }) {
     const t = useTranslations('rules');

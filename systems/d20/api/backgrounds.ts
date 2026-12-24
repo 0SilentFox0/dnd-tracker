@@ -1,4 +1,4 @@
-import { createCampaignCrudApi } from '@/lib/api/client';
+import { createCampaignCrudApi } from '@/lib/api/systems-kit';
 import type { BackgroundData, BackgroundFormData } from '@/types/backgrounds';
 
 const backgroundsApi = createCampaignCrudApi<

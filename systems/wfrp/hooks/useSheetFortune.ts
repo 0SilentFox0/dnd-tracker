@@ -2,7 +2,7 @@
 
 import { useProfile } from '@/components/character-profile/ProfileContext';
 import type { RollDialogBodyProps } from '@/components/systems/types';
-import { useCampaignRules } from '@/lib/hooks/campaigns';
+import { useCampaignRules } from '@/lib/hooks/systems-kit';
 import { editionOf } from '@/systems/wfrp/rules/edition';
 import type {
     FortuneKind,

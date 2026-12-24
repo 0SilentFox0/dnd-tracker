@@ -1,10 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { useCrudMutation } from '@/lib/hooks/common';
-import { raceProfileKeys } from '@/lib/hooks/races';
-import { REFERENCE_STALE_MS } from '@/lib/providers/query-provider';
+import { raceProfileKeys, REFERENCE_STALE_MS } from '@/lib/hooks/systems-kit';
 import type { RaceProfileItem } from '@/systems/wfrpcreation/api/races';
-import { getRaceProfiles, saveRaceProfile } from '@/systems/wfrpcreation/api/races';
+import {
+    getRaceProfiles,
+    saveRaceProfile,
+} from '@/systems/wfrpcreation/api/races';
 import type { SpeciesProfile } from '@/systems/wfrpcreation/rules';
 
 export function useRaceProfiles(

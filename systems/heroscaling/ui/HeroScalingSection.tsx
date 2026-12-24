@@ -7,7 +7,7 @@ import { DiceTableEditor } from './DiceTableEditor';
 import { NumberField } from '@/components/rules/NumberField';
 import { RulesSection } from '@/components/rules/RulesSection';
 import { AttackType } from '@/lib/constants/battle';
-import type { RulesFormState } from '@/lib/hooks/campaigns';
+import type { RulesFormState } from '@/lib/hooks/systems-kit';
 
 export function HeroScalingSection({ form }: { form: RulesFormState }) {
     const t = useTranslations('rulesHeroScaling');

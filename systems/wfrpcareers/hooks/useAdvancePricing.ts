@@ -4,9 +4,11 @@ import { useTranslations } from 'next-intl';
 
 import { useCareers } from './useCareers';
 
-import { useCampaignRules } from '@/lib/hooks/campaigns';
-import { useCharacter } from '@/lib/hooks/characters';
-import { useFeats } from '@/lib/hooks/feats';
+import {
+    useCampaignRules,
+    useCharacter,
+    useFeats,
+} from '@/lib/hooks/systems-kit';
 import {
     editionOf,
     foldCharacteristics,

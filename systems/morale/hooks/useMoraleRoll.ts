@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 
+import { usePageHidden } from '@/lib/hooks/common';
 import {
     isSystemActionPending,
     type TurnGateControls,
@@ -10,8 +11,7 @@ import {
     useBattleSceneData,
     useBattleSceneStatus,
     useFxEnabled,
-} from '@/lib/hooks/battle';
-import { usePageHidden } from '@/lib/hooks/common';
+} from '@/lib/hooks/systems-kit';
 import {
     moraleCheckOp,
     type MoraleCheckResponse,

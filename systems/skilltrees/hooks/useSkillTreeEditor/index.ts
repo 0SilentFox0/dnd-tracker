@@ -13,7 +13,7 @@ import { useTreeDraft } from './useTreeDraft';
 import { useTreeModel } from './useTreeModel';
 
 import { useConfirm, useNotify } from '@/lib/hooks/common';
-import { useRaces } from '@/lib/hooks/races';
+import { useRaces } from '@/lib/hooks/systems-kit';
 import * as edit from '@/systems/skilltrees/rules/tree';
 
 export function useSkillTreeEditor(campaignId: string) {

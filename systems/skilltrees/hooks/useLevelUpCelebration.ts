@@ -3,8 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 
-import { useCharacterSheet } from '@/lib/hooks/characters';
-import { characterKeys } from '@/lib/hooks/characters';
+import { characterKeys, useCharacterSheet } from '@/lib/hooks/systems-kit';
 import { markLevelSeen } from '@/systems/skilltrees/api/character-progression';
 import type { CharacterSheet } from '@/types/characters';
 

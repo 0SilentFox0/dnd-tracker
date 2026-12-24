@@ -213,15 +213,14 @@ const saveAgain: Handler<'saveAgain'> = ({
 
         const r = rollEffectEnds(current, e.id, ps, rules, rng, round);
 
-        ps = applyRollUses(
-            replaceParticipant(ps, r.participant),
-            r.uses,
-            round
-        );
+        ps = applyRollUses(replaceParticipant(ps, r.participant), r.uses, round);
         lines.push(...r.messages);
     }
 
-    const result = done('🎲', findParticipant(ps, actor.basicInfo.id) ?? spent);
+    const result = done(
+        '🎲',
+        findParticipant(ps, actor.basicInfo.id) ?? spent
+    );
 
     return {
         participants: ps,
@@ -279,11 +278,7 @@ const hide: Handler<'hide'> = ({
 
     const result =
         check.total < dc
-            ? done(
-                  '🫥',
-                  spent,
-                  textRef('battleActions.core.hideSpotted', params)
-              )
+            ? done('🫥', spent, textRef('battleActions.core.hideSpotted', params))
             : done(
                   '🫥',
                   upsertLabeled(spent, hiddenEffect(actor.basicInfo.id), round),
@@ -416,8 +411,7 @@ const breakFree: Handler<'breakFree'> = (
     const result = runBreakFree({
         actor,
         participants: ps,
-        targetId:
-            body.targetId ?? breakFreeTargets(actor, ps, map)[0]?.basicInfo.id,
+        targetId: body.targetId ?? breakFreeTargets(actor, ps, map)[0]?.basicInfo.id,
         rng,
         rules,
         map,
@@ -438,8 +432,7 @@ const stanch: Handler<'stanch'> = (
     const result = runStanch({
         actor,
         participants: ps,
-        targetId:
-            body.targetId ?? stanchTargets(actor, ps, map)[0]?.basicInfo.id,
+        targetId: body.targetId ?? stanchTargets(actor, ps, map)[0]?.basicInfo.id,
         rules,
         rng,
         round,

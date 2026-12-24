@@ -5,7 +5,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { cleanIdentity, serverIssueCodes } from './draft-form-helpers';
 
 import type { CharacterTypeValue } from '@/lib/constants/characters';
-import { characterKeys, characterWriteKeys } from '@/lib/hooks/characters';
+import { characterKeys, characterWriteKeys } from '@/lib/hooks/systems-kit';
 import type {
     WfrpDraftIdentityInput,
     WfrpDraftInput,

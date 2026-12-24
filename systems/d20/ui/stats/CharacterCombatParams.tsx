@@ -6,7 +6,7 @@ import { intOr } from './int-or';
 
 import { LabeledInput } from '@/components/ui/labeled-input';
 import { clampHeroInitiative } from '@/lib/constants/characters';
-import { useCampaignRules } from '@/lib/hooks/campaigns';
+import { useCampaignRules } from '@/lib/hooks/systems-kit';
 import {
     type CharacterFormBindings,
     heroInitiativeRange,

@@ -7,12 +7,20 @@ import { useTranslations } from 'next-intl';
 import { useMainSkills } from './useMainSkills';
 import { useCreateSkill, useDeleteSkill, useUpdateSkill } from './useSkills';
 
-import { abilitySaveError, useAbilityValidity } from '@/lib/hooks/abilities';
 import { useNavigateFresh } from '@/lib/hooks/common';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import {
+    abilitySaveError,
+    useAbilityValidity,
+    useTranslator,
+} from '@/lib/hooks/systems-kit';
 import { initialSkillFormValues } from '@/systems/skilltrees/rules/form/normalize';
 import { buildSkillFormPayload } from '@/systems/skilltrees/rules/form/payload';
-import type { MainSkill, Skill, SkillFormBinding, SkillFormValues } from '@/systems/skilltrees/types';
+import type {
+    MainSkill,
+    Skill,
+    SkillFormBinding,
+    SkillFormValues,
+} from '@/systems/skilltrees/types';
 
 export function useSkillForm(
     campaignId: string,

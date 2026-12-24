@@ -3,7 +3,7 @@ import { useTranslations } from 'next-intl';
 import { HudSegmented } from '@/components/hud/HudSegmented';
 import { NumberField } from '@/components/rules/NumberField';
 import { RulesSection } from '@/components/rules/RulesSection';
-import type { RulesFormState } from '@/lib/hooks/campaigns';
+import type { RulesFormState } from '@/lib/hooks/systems-kit';
 
 export function InitiativeSection({ form }: { form: RulesFormState }) {
     const t = useTranslations('rules');

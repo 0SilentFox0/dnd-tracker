@@ -65,9 +65,7 @@ export function passionMutation(
     )
         throw reject(API_ERRORS.ACTION_USED);
 
-    const entries = Object.entries(
-        psychologyState(actor).compelled ?? {}
-    ).filter(
+    const entries = Object.entries(psychologyState(actor).compelled ?? {}).filter(
         ([key, e]) =>
             (body.mode === 'release' || e.kind === 'animosity') &&
             (!body.key || key === body.key)
