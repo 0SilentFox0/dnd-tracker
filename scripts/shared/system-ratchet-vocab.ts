@@ -15,15 +15,14 @@ const HOMONYMS: Record<string, Record<string, string>> = {
     legendary: {
         'lib/constants/artifacts.ts': 'item rarity',
         'lib/constants/import-aliases/index.ts': 'item rarity',
-        'lib/server/compendium-import/adapters/content/item.ts': 'item rarity',
     },
     fate: {
         'lib/utils/characters/generate/backstory.en.ts': 'plain word of a story',
+        'lib/server/demo/seed/ranger.ts': 'Boon of Fate feat',
     },
     wound: {
         'components/fx/animations/sunbeam.ts': 'burn marks of the animation',
         'lib/constants/import-aliases/kinds/spells.ts': 'Cure Wounds spell',
-        'lib/server/demo/seed/heroes.ts': 'Cure Wounds spell',
     },
 };
 
