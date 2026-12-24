@@ -1,11 +1,14 @@
 import type { Spell } from '@prisma/client';
 import { describe, expect, it } from 'vitest';
 
-import { context, goblin, participant } from './fixtures';
-
 import '@/lib/server/systems/registry';
 import { castSpellSchema } from '@/lib/schemas/battles';
-import { createLegendaryMutation } from '@/lib/server/battles/mutations/core-action/legendary-mutation';
+import {
+    context,
+    goblin,
+    participant,
+} from '@/lib/server/battles/__tests__/mutations/fixtures';
+import { createLegendaryMutation } from '@/systems/d20/server/battle/legendary/mutation';
 import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { lairStateData, lairStateOf } from '@/systems/lair/rules/state';

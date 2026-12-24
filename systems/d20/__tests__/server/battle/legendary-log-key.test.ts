@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { legendaryLogKey } from '../../mutations/core-action/legendary-mutation';
-
 import en from '@/messages/en/lairLog.json';
+import { legendaryLogKey } from '@/systems/d20/server/battle/legendary/mutation';
 
 describe('legendaryLogKey', () => {
     it('keeps the plain legendary keys without a scene kind', () => {

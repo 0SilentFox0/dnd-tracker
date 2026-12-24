@@ -50,7 +50,7 @@ export async function loadSystemOperation(
         },
         legendary: async (ctx, request) => {
             const { legendaryMutation } = await import(
-                '@/lib/server/battles/mutations/core-action/legendary-mutation'
+                '@/systems/d20/server/battle/legendary/mutation'
             );
 
             return legendaryMutation(ctx, request);

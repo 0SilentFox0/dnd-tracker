@@ -5,10 +5,10 @@ import { SEEDED } from '../seeded-random';
 import '@/lib/server/systems/registry';
 import { prisma } from '@/lib/db';
 import { counterWindowSchema } from '@/lib/schemas/battles';
-import { legendaryMutation } from '@/lib/server/battles/mutations/core-action/legendary-mutation';
+import { legendaryMutation } from '@/systems/d20/server/battle/legendary/mutation';
 import { createCounterWindowMutation } from '@/lib/server/battles/mutations/counter-window/counter-window-mutation';
 import { mutateSystemOperation } from '@/lib/server/battles/system-operations';
-import { legendaryActionSchema } from '@/lib/utils/battle/actions/schema';
+import { legendaryActionSchema } from '@/systems/d20/rules/legendary/schema';
 import { storedColumnUpdate } from '@/lib/utils/rules/systems/stored-columns';
 
 const ROLL = { serverRoll: true };

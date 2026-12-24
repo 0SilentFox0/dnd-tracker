@@ -1,14 +1,17 @@
 import { describe, expect, it } from 'vitest';
 
-import { context, hero, participant } from './fixtures';
-
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { patchParticipantSchema } from '@/lib/schemas/battles';
-import { legendaryMutation } from '@/lib/server/battles/mutations/core-action/legendary-mutation';
+import {
+    context,
+    hero,
+    participant,
+} from '@/lib/server/battles/__tests__/mutations/fixtures';
+import { legendaryMutation } from '@/systems/d20/server/battle/legendary/mutation';
 import { patchParticipantMutation } from '@/lib/server/battles/mutations/participants/patch-participant-mutation';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
-import { legendaryActionSchema } from '@/lib/utils/battle/actions/schema';
+import { legendaryActionSchema } from '@/systems/d20/rules/legendary/schema';
 import { textsOf } from '@/lib/utils/battle/log/__tests__/event-text';
 import {
     joinParticipant,

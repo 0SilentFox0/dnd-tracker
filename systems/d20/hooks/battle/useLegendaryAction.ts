@@ -2,8 +2,7 @@
 
 import { useMemo } from 'react';
 
-import { useSendCoreAction } from '@/lib/hooks/battle/attack/useCoreActions';
-import { useBattleSceneData } from '@/lib/hooks/battle/scene/useBattleScene';
+import { useBattleSceneData, useSendCoreAction } from '@/lib/hooks/battle';
 import { useSpellsByIds } from '@/lib/hooks/spells';
 import { textRef } from '@/lib/i18n/text-ref';
 import { isAttackable } from '@/lib/utils/abilities/engine/core/participants';
@@ -19,7 +18,7 @@ import {
     legendaryAbilities,
     legendaryBlocker,
     legendaryCostOf,
-} from '@/lib/utils/battle/actions/legendary-options';
+} from '@/systems/d20/rules/legendary/options';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
 import { abilityMaxTargets } from '@/lib/utils/battle/validation/ability-targets';
 import {

@@ -7,7 +7,7 @@ import { OrnateCorners } from '@/components/common/entity/OrnateCorners';
 import { LoadingState, QueryState } from '@/components/common/states';
 import { HudPage } from '@/components/hud/page';
 import { UnitMagicBlock } from '@/components/units/list/card/UnitMagicBlock';
-import { LegendaryPanel } from '@/components/units/page/LegendaryPanel';
+import { LegendaryPanel } from '@/systems/d20/ui/units/LegendaryPanel';
 import { UnitProfileSection } from '@/components/units/page/profile/UnitProfileSection';
 import { UnitActionsPanel } from '@/components/units/page/UnitActionsPanel';
 import { UnitFactsPanel } from '@/components/units/page/UnitFactsPanel';

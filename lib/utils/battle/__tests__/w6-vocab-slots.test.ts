@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { isWeaponSlot } from '@/lib/utils/artifacts/weapon-slot';
-import { legendaryActionSchema } from '@/lib/utils/battle/actions/schema';
+import { legendaryActionSchema } from '@/systems/d20/rules/legendary/schema';
 import { extractAttacksFromCharacter } from '@/lib/utils/battle/participant/extract-attacks';
 import { UNITS_IMPORT } from '@/lib/utils/content/import/fields/units';
 

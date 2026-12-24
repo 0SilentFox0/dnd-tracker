@@ -4,7 +4,7 @@ import {
     legendaryBlocker,
     legendaryCostOf,
     spendLegendary,
-} from '@/lib/utils/battle/actions/legendary-options';
+} from '@/systems/d20/rules/legendary/options';
 import type { OffTurnActionRules } from '@/lib/utils/rules/systems/types';
 import type { ResolvedAbility } from '@/types/abilities';
 

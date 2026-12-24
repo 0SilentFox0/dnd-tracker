@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 
 import { useBattleSceneData } from '@/lib/hooks/battle/scene/useBattleScene';
-import { hasLegendaryActions } from '@/lib/utils/battle/actions/legendary-options';
+import { hasLegendaryActions } from '@/systems/d20/rules/legendary/options';
 import { type DmToolId, toolsInUse } from '@/lib/utils/battle/dm-tools';
 import { fogModeOf } from '@/lib/utils/battle/fog/participant-visibility';
 import { activeModeWithConfig } from '@/lib/utils/battle/modes';

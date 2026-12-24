@@ -16,7 +16,7 @@ import type { SyncDb } from '@/lib/server/templates/sync/context';
 import type { ArtifactSetRowLike } from '@/lib/utils/abilities/build/collect';
 import type { CampaignAccessResult } from '@/lib/utils/api/api-auth';
 import type { BattleRateLimitScope } from '@/lib/utils/api/rate-limit';
-import type { LegendaryActionBody } from '@/lib/utils/battle/actions/schema';
+import type { LegendaryActionBody } from '@/systems/d20/rules/legendary/schema';
 import type { getCharacterStats, UnitStats } from '@/lib/utils/battle/balance';
 import type { CritResume } from '@/lib/utils/battle/crit-choice/types';
 import type { SkillRowEntry } from '@/lib/utils/battle/participant/extract-skills';

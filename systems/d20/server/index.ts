@@ -15,7 +15,7 @@ import { D20_OPERATIONS } from './operations';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { ClassColumnSchema } from '@/systems/d20/rules/classes/schema';
 import type { SystemServer } from '@/lib/server/systems/types';
-import type { LegendaryActionBody } from '@/lib/utils/battle/actions/schema';
+import type { LegendaryActionBody } from '@/systems/d20/rules/legendary/schema';
 import { D20_ERRORS } from '@/systems/d20/constants/errors';
 
 type CoreActionRouteBody = CoreActionBody | LegendaryActionBody;
@@ -59,7 +59,7 @@ export const D20_MODULE_SERVER: SystemServer = {
                 );
 
                 const { legendaryActionSchema } = await import(
-                    '@/lib/utils/battle/actions/schema'
+                    '@/systems/d20/rules/legendary/schema'
                 );
 
                 const { coreActionMutation } = await import(

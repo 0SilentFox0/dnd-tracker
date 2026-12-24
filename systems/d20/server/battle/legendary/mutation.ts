@@ -18,14 +18,14 @@ import {
 } from '@/lib/utils/abilities/engine/core/usage';
 import { evaluateCondition } from '@/lib/utils/abilities/registry/conditions';
 import { sceneActionsOf } from '@/lib/utils/battle/actions/access';
-import { legendaryAttack } from '@/lib/utils/battle/actions/legendary-attack';
+import { legendaryAttack } from '@/systems/d20/rules/legendary/strike';
 import {
     legendaryAbilities,
     legendaryBlocker,
     legendaryCostOf,
     spendLegendary,
-} from '@/lib/utils/battle/actions/legendary-options';
-import type { LegendaryActionBody } from '@/lib/utils/battle/actions/schema';
+} from '@/systems/d20/rules/legendary/options';
+import type { LegendaryActionBody } from '@/systems/d20/rules/legendary/schema';
 import { currentOf } from '@/lib/utils/battle/common/control';
 import { adjacencyOf } from '@/lib/utils/battle/grid/adjacency';
 import { logFields } from '@/lib/utils/battle/log/lines';

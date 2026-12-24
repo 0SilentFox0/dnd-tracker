@@ -35,7 +35,7 @@ import { cn } from '@/lib/utils';
 import {
     hasLegendaryActions,
     legendaryBadge,
-} from '@/lib/utils/battle/actions/legendary-options';
+} from '@/systems/d20/rules/legendary/options';
 import {
     type DmToolId,
     type DmToolsMode,

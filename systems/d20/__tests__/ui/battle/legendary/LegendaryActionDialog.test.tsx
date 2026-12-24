@@ -24,7 +24,7 @@ vi.mock('@/lib/hooks/spells', async (importOriginal) => ({
     usePrefetchSpellsByIds: () => undefined,
 }));
 
-import { LegendaryActionDialog } from '@/components/battle/dm/LegendaryActionDialog';
+import { LegendaryActionDialog } from '@/systems/d20/ui/battle/legendary/LegendaryActionDialog';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 import { render } from '@/lib/i18n/test/render-uk';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';

@@ -8,7 +8,7 @@ import { textOf } from '../test/text';
 import { LOCALES } from '@/lib/i18n/config';
 import { localSource } from '@/lib/i18n/local-source';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
-import { legendaryBadge } from '@/lib/utils/battle/actions/legendary-options';
+import { legendaryBadge } from '@/systems/d20/rules/legendary/options';
 import {
     ACTION_REASONS,
     actionReason,

@@ -1,7 +1,6 @@
-import { actionReason } from './reasons';
-
 import { joinLines, textRef } from '@/lib/i18n/text-ref';
 import { isActive } from '@/lib/utils/abilities/engine/core/participants';
+import { actionReason } from '@/lib/utils/battle/actions/reasons';
 import { hasCondition } from '@/lib/utils/battle/conditions/query';
 import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';

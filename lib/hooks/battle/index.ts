@@ -17,12 +17,9 @@ export {
     type CoreActionChoice,
     useCoreActions,
     useReadiedAttack,
+    useSendCoreAction,
 } from './attack/useCoreActions';
 export { useGearSwap } from './attack/useGearSwap';
-export {
-    type LegendaryChoice,
-    useLegendaryAction,
-} from './attack/useLegendaryAction';
 export { type QuickAttackModel, useQuickAttack } from './attack/useQuickAttack';
 export { useFollowTurnSetting } from './camera/useFollowTurnSetting';
 export { useGridWindow } from './camera/useGridWindow';

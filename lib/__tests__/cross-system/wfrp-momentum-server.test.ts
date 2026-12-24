@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
-import { legendaryAttack } from '@/lib/utils/battle/actions/legendary-attack';
+import { legendaryAttack } from '@/systems/d20/rules/legendary/strike';
 import { resolveServerAttack } from '@/lib/utils/battle/attack/server-attack';
 import { pathTo } from '@/lib/utils/battle/grid/path';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';

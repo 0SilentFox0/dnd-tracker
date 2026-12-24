@@ -5,7 +5,6 @@ import { useTranslations } from 'next-intl';
 
 import { InitiativeOrderDialog } from './dialogs/InitiativeOrderDialog';
 import { ConditionsDialog } from './ConditionsDialog';
-import { LegendaryActionDialog } from './LegendaryActionDialog';
 
 import { AddParticipantDialog } from '@/components/battle/dm/dialogs/AddParticipantDialog';
 import { AwaitingDmDialog } from '@/components/battle/dm/dialogs/AwaitingDmDialog';
@@ -33,6 +32,7 @@ import {
     useModeDmPlace,
     useSpellBook,
 } from '@/lib/hooks/battle';
+import { LegendaryActionDialog } from '@/systems/d20/ui/battle/legendary/LegendaryActionDialog';
 
 type DmPanelProps = Pick<
     DmToolsDrawerProps,
