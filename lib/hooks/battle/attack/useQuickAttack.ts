@@ -17,12 +17,14 @@ import {
 } from '@/lib/utils/battle/grid/attack-reach';
 import { lineOfFire } from '@/lib/utils/battle/grid/line-of-fire';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
-import type { BattleParticipant } from '@/types/battle';
+import type { BattleAttack, BattleParticipant } from '@/types/battle';
 
 interface Selection {
     targetId: string | null;
     attackId?: string;
 }
+
+const attackKey = (attack: BattleAttack) => attack.id ?? attack.name;
 
 export type QuickAttackModel = ReturnType<typeof useQuickAttack>;
 
@@ -66,10 +68,10 @@ export function useQuickAttack(
               )
             : [];
 
-    const latest = useRef({ quick: state.quick, close: actions.close });
+    const latest = useRef({ quick: state.quick, close: actions.close, map });
 
     useEffect(() => {
-        latest.current = { quick: state.quick, close: actions.close };
+        latest.current = { quick: state.quick, close: actions.close, map };
     });
 
     const targetId =
@@ -106,14 +108,12 @@ export function useQuickAttack(
             rules
         );
 
-        return attack ? (attack.id ?? attack.name) : undefined;
+        return attack ? attackKey(attack) : undefined;
     })();
 
     const isReachable = (id?: string) =>
         !!id &&
-        weapons.some(
-            (w) => w.reachable && (w.attack.id ?? w.attack.name) === id
-        );
+        weapons.some((w) => w.reachable && attackKey(w.attack) === id);
 
     const attackId = isReachable(sel?.attackId)
         ? sel?.attackId
@@ -122,7 +122,7 @@ export function useQuickAttack(
           : undefined;
 
     const chosen = weapons.find(
-        (w) => (w.attack.id ?? w.attack.name) === attackId
+        (w) => attackKey(w.attack) === attackId
     )?.attack;
 
     const forced =
@@ -154,7 +154,8 @@ export function useQuickAttack(
 
             setSel({ targetId: targetId ?? null, attackId });
 
-            if (targetId) select(targetId);
+            // without a map a selection opens the details dialog over the quick attack
+            if (targetId && latest.current.map) select(targetId);
         },
         [select]
     );

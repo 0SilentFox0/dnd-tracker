@@ -74,6 +74,28 @@ describe('QuickAttackCard', () => {
         expect(screen.getByRole('button', { name: /Майстер атаки/ })).toBeTruthy();
     });
 
+    it('without a map a picked target keeps the card on top: no selection, so no details dialog', async () => {
+        const { wrapper, me, value } = fakeScene();
+
+        render(<Harness attacker={me} targetId="gob" />, { wrapper });
+
+        expect(
+            await screen.findByRole('button', { name: 'Атакувати' })
+        ).toBeTruthy();
+        expect(value.select).not.toHaveBeenCalled();
+    });
+
+    it('on a map the picked target is selected on it', async () => {
+        const { wrapper, me, value } = setup();
+
+        render(<Harness attacker={me} targetId="gob" />, { wrapper });
+
+        expect(
+            await screen.findByRole('button', { name: 'Атакувати' })
+        ).toBeTruthy();
+        expect(value.select).toHaveBeenCalledWith('gob');
+    });
+
     it('«Атакувати» відправляє удар без діалогу візарда', async () => {
         const { wrapper, me, mutateAsync } = setup();
 
