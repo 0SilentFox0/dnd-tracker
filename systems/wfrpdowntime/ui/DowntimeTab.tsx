@@ -19,6 +19,12 @@ import { editionOf, readCharacteristics, SHEET_SLOT } from '@/systems/wfrp/rules
 import { useDowntime } from '@/systems/wfrpdowntime/hooks';
 import type { Endeavour } from '@/systems/wfrpdowntime/rules/types';
 
+type Draft = {
+    endeavour?: Endeavour;
+    endeavours?: Endeavour[];
+    ailments?: AilmentDraft[];
+};
+
 export function DowntimeTab() {
     const { campaignId, characterId, sheet } = useProfile();
 
@@ -32,11 +38,7 @@ export function DowntimeTab() {
 
     const canon = editionOf(rules).downtimeModel === 'canon5e';
 
-    const [draft, setDraft] = useState<{
-        endeavour?: Endeavour;
-        endeavours?: Endeavour[];
-        ailments?: AilmentDraft[];
-    }>({});
+    const [draft, setDraft] = useState<Draft>({});
 
     if (!character.data) return <LoadingState />;
 
@@ -64,11 +66,14 @@ export function DowntimeTab() {
 
     const skills = SHEET_SLOT.read(sheet.systemSlot)?.skills ?? [];
 
-    const send = (body: {
-        endeavour: Endeavour | null;
-        endeavours?: Endeavour[];
-        ailments?: AilmentDraft[];
-    }) => void save.mutateOk(body).then((ok) => ok && setDraft({}));
+    const send = (
+        body: {
+            endeavour: Endeavour | null;
+            endeavours?: Endeavour[];
+            ailments?: AilmentDraft[];
+        },
+        unsent: (draft: Draft) => Draft = () => ({})
+    ) => void save.mutateOk(body).then((ok) => ok && setDraft(unsent));
 
     return (
         <div className="px-3 py-3">
@@ -107,7 +112,10 @@ export function DowntimeTab() {
                     }
                     clear={{
                         enabled: !!state.endeavour,
-                        onClick: () => send({ endeavour: null }),
+                        onClick: () =>
+                            send({ endeavour: null }, ({ ailments }) => ({
+                                ailments,
+                            })),
                     }}
                 />
             )}
@@ -118,13 +126,16 @@ export function DowntimeTab() {
                 pending={save.isPending}
                 onChange={(a) => setDraft((d) => ({ ...d, ailments: a }))}
                 onSave={() =>
-                    send({
-                        endeavour: state.endeavour ?? null,
-                        ...(state.endeavours
-                            ? { endeavours: state.endeavours }
-                            : {}),
-                        ailments: draft.ailments,
-                    })
+                    send(
+                        {
+                            endeavour: state.endeavour ?? null,
+                            ...(state.endeavours
+                                ? { endeavours: state.endeavours }
+                                : {}),
+                            ailments: draft.ailments,
+                        },
+                        ({ ailments: _sent, ...rest }) => rest
+                    )
                 }
             />
             <SummarySection summary={state.lastPeriod?.summary} />

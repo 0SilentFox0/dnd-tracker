@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import { cleanup, fireEvent, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DowntimeTab } from '../DowntimeTab';
@@ -221,5 +221,49 @@ describe('DowntimeTab', () => {
 
         expect(screen.getByText(/3 з 3/)).toBeTruthy();
         expect((add as HTMLButtonElement).disabled).toBe(true);
+    });
+
+    it('saving an ailment keeps an endeavour that is not saved yet', async () => {
+        mocks.rules = { edition: { preset: 'canon5e' } };
+        mount({ isDM: true, downtime: { ailments: [ailment] } });
+
+        fireEvent.click(screen.getByRole('button', { name: 'Додати заняття' }));
+        fireEvent.change(screen.getByDisplayValue('Лихоманка'), {
+            target: { value: 'Гарячка' },
+        });
+        await act(async () => {
+            fireEvent.click(
+                screen.getAllByRole('button', { name: 'Зберегти' })[1]
+            );
+        });
+
+        expect(mocks.save).toHaveBeenCalledExactlyOnceWith({
+            endeavour: null,
+            ailments: [{ ...ailment, label: 'Гарячка' }],
+        });
+        expect(screen.getByText(/1 з 3/)).toBeTruthy();
+        expect(screen.getAllByRole('button', { name: 'Зберегти' })).toHaveLength(
+            1
+        );
+    });
+
+    it('clearing the endeavour keeps an ailment that is not saved yet', async () => {
+        mount({
+            isDM: true,
+            downtime: {
+                endeavour: { kind: 'rest', params: {} },
+                ailments: [ailment],
+            },
+        });
+
+        fireEvent.change(screen.getByDisplayValue('Лихоманка'), {
+            target: { value: 'Гарячка' },
+        });
+        await act(async () => {
+            fireEvent.click(screen.getByRole('button', { name: 'Зняти' }));
+        });
+
+        expect(mocks.save).toHaveBeenCalledExactlyOnceWith({ endeavour: null });
+        expect(screen.getByDisplayValue('Гарячка')).toBeTruthy();
     });
 });
