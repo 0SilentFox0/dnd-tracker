@@ -24,7 +24,7 @@ import type { SpellSlots } from '@/systems/d20/rules/hero/spell-slots';
 import type { CharacterClassEntry } from '@/types/classes';
 
 async function classesOf(
-    { campaign, data, current }: HeroPatchInput,
+    { campaign, data, current, db }: HeroPatchInput,
     entries: CharacterClassEntry[] | undefined
 ): Promise<ClassesApplied | null> {
     if (!entries) return null;
@@ -36,6 +36,7 @@ async function classesOf(
         entries,
         spellcastingAbility:
             data.spellcastingAbility ?? current.spellcastingAbility,
+        db,
     });
 
     if (!applied.ok)

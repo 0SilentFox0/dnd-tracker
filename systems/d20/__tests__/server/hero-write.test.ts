@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
     classes: [] as unknown[],
+    cachedClasses: vi.fn(),
     backgrounds: [] as unknown[],
     feats: [] as unknown[],
     race: vi.fn(async () => null as unknown),
@@ -14,7 +15,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('@/lib/cache/reference-data', async (importOriginal) => ({
     ...(await importOriginal<object>()),
-    getCachedClasses: async () => mocks.classes,
+    getCachedClasses: mocks.cachedClasses,
     getCachedBackgrounds: async () => mocks.backgrounds,
     getCachedFeats: async () => mocks.feats,
 }));
@@ -59,9 +60,10 @@ const createBody = (over: object) =>
         ...over,
     });
 
-const patch = (current: object, data: object) =>
+const patch = (current: object, data: object, db?: object) =>
     D20_HERO_SERVER.onPatch({
         campaign,
+        db: db as never,
         isDM: true,
         current: heroRow({ ...current }) as never,
         data: updateCharacterSchema.parse(data),
@@ -71,6 +73,7 @@ const patch = (current: object, data: object) =>
 beforeEach(() => {
     vi.clearAllMocks();
     mocks.classes = Object.values(HERO_LIBRARY.classesById);
+    mocks.cachedClasses.mockImplementation(async () => mocks.classes);
     mocks.backgrounds = Object.values(HERO_LIBRARY.backgroundsById);
     mocks.feats = Object.values(HERO_LIBRARY.featsById);
     mocks.race.mockResolvedValue(HERO_RACES.Knight);
@@ -175,6 +178,20 @@ describe('hero write: patch', () => {
                 { classId: 'cls-warlock', level: 1 },
             ],
         });
+    });
+
+    it('inside a transaction the classes are read through it, no second connection', async () => {
+        const findMany = vi.fn(async () => mocks.classes);
+
+        const columns = await patch(
+            asFighter,
+            { classes: [{ classId: 'cls-fighter', level: 4 }] },
+            { gameClass: { findMany } }
+        );
+
+        expect(columns).toMatchObject({ level: 4, class: 'Fighter 4' });
+        expect(findMany).toHaveBeenCalledTimes(1);
+        expect(mocks.cachedClasses).not.toHaveBeenCalled();
     });
 
     it('leaving the classes brings back the slot table of the race', async () => {

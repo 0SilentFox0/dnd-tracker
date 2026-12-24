@@ -91,7 +91,7 @@ async function applyClassLevelUp(
     const row = withColumnView(stored, ruleSystemOf(campaign.rules));
 
     const fresh = await orThrow(
-        classLevelUp({ campaign, character: row, pick })
+        classLevelUp({ campaign, character: row, pick, db: tx })
     );
 
     if (!fresh) throw new ContentError(API_ERRORS.CLASS_REQUIRED, 422);
