@@ -2,6 +2,7 @@ import { createTerrainAssetCache, loadTerrainAssets } from './assets';
 import { createTerrainRenderer } from './renderer';
 
 import { getMaterial } from '@/lib/constants/terrain';
+import { drawInkWash } from '@/lib/utils/canvas/terrain/ink-wash';
 import { emptyScene } from '@/lib/utils/terrain/scene';
 import type { MaterialId, TerrainMode, TerrainScene, TerrainStyle } from '@/types/terrain';
 
@@ -32,7 +33,7 @@ export function cachedSwatches(ids: readonly MaterialId[], style: TerrainStyle, 
 }
 
 /** Same texture as the ground it resembles, so linear materials show as a diagonal band over the surroundings. */
-function drawBand(ctx: CanvasRenderingContext2D, source: CanvasImageSource | null, palette: readonly string[], px: number, bank: string): void {
+function drawBand(ctx: CanvasRenderingContext2D, surface: () => void, palette: readonly string[], px: number, bank: string): void {
     ctx.fillStyle = bank;
     ctx.fillRect(0, 0, px, px);
 
@@ -44,11 +45,7 @@ function drawBand(ctx: CanvasRenderingContext2D, source: CanvasImageSource | nul
     ctx.lineTo(px * 0.25, px);
     ctx.closePath();
     ctx.clip();
-    ctx.fillStyle = palette[0];
-    ctx.fillRect(0, 0, px, px);
-
-    if (source) ctx.drawImage(source, 0, 0, px, px);
-
+    surface();
     ctx.restore();
 
     ctx.strokeStyle = palette[2] ?? palette[0];
@@ -83,7 +80,7 @@ async function renderLocationSwatches(ids: readonly MaterialId[], style: Terrain
         try {
             const look = getMaterial(id).look[style];
 
-            const image = style === 'ink' ? null : await shared.loader.get(look.texture);
+            const source = (await shared.loader.get(look.texture)) as CanvasImageSource | null;
 
             const out = document.createElement('canvas');
 
@@ -94,14 +91,19 @@ async function renderLocationSwatches(ids: readonly MaterialId[], style: Terrain
 
             if (!ctx) continue;
 
-            ctx.fillStyle = look.palette[0];
-            ctx.fillRect(0, 0, px, px);
+            const surface = () => {
+                const texture = () => void (source && ctx.drawImage(source, 0, 0, px, px));
 
-            const source = image as CanvasImageSource | null;
+                if (style === 'ink') return drawInkWash(ctx, look.palette[0], { w: px, h: px }, texture);
 
-            if (id === 'river' || id === 'road-dirt') drawBand(ctx, source, look.palette, px, getMaterial('grass').look[style].palette[0]);
+                ctx.fillStyle = look.palette[0];
+                ctx.fillRect(0, 0, px, px);
+                texture();
+            };
+
+            if (id === 'river' || id === 'road-dirt') drawBand(ctx, surface, look.palette, px, getMaterial('grass').look[style].palette[0]);
             else {
-                if (source) ctx.drawImage(source, 0, 0, px, px);
+                surface();
 
                 if (id === 'harbor-water') drawPier(ctx, px);
             }

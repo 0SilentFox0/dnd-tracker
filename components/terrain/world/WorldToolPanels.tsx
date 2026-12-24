@@ -23,7 +23,8 @@ import { landSymbols } from '@/lib/utils/terrain/world/symbols';
 
 const GROUND_IDS = ['grass', ...GROUND_CHANNELS] as const;
 
-const PAINTED_ONLY_GROUNDS: readonly string[] = ['necrotic', 'cave'];
+/** Grounds that the schematic colour look does not draw. */
+const NOT_SCHEMATIC: readonly string[] = ['necrotic', 'cave'];
 
 const SHAPES = ['shape-land', 'shape-sea'] as const;
 
@@ -47,7 +48,7 @@ export function WorldToolPanels({ api, ...base }: Omit<PanelProps, 'sceneSize'> 
 
     const look = stampLookOf(api.scene);
 
-    const paintedLook = style === 'color' && look === 'painted';
+    const schematic = style === 'color' && look !== 'painted';
 
     const symbolThumb = stampVariants(style, landSymbols(style, look)[0] ?? '')[0];
 
@@ -72,6 +73,7 @@ export function WorldToolPanels({ api, ...base }: Omit<PanelProps, 'sceneSize'> 
                             value={`shape-${state.shape}`}
                             onSelect={(id) => onChange({ shape: id === 'shape-land' ? 'land' : 'sea' })}
                             swatches={swatches}
+                            style={style}
                         />
                         <BrushBlock panel={props} density={false} />
                     </>
@@ -81,10 +83,11 @@ export function WorldToolPanels({ api, ...base }: Omit<PanelProps, 'sceneSize'> 
                     <>
                         <SwatchPicker
                             label={t('ground.label')}
-                            options={GROUND_IDS.filter((id) => paintedLook || !PAINTED_ONLY_GROUNDS.includes(id)).map((id) => ({ id, name: t(`ground.names.${id}`) }))}
+                            options={GROUND_IDS.filter((id) => !schematic || !NOT_SCHEMATIC.includes(id)).map((id) => ({ id, name: t(`ground.names.${id}`) }))}
                             value={state.ground}
                             onSelect={(ground) => onChange({ ground })}
                             swatches={swatches}
+                            style={style}
                         />
                         <BrushBlock panel={props} />
                     </>
@@ -98,6 +101,7 @@ export function WorldToolPanels({ api, ...base }: Omit<PanelProps, 'sceneSize'> 
                             value={state.water}
                             onSelect={(water) => onChange({ water })}
                             swatches={swatches}
+                            style={style}
                         />
                         <BrushBlock panel={props} erase={{ value: state.waterErase, onChange: (waterErase) => onChange({ waterErase }) }} />
                     </>
@@ -111,6 +115,7 @@ export function WorldToolPanels({ api, ...base }: Omit<PanelProps, 'sceneSize'> 
                             value={state.fx}
                             onSelect={(fx) => onChange({ fx })}
                             swatches={swatches}
+                            style={style}
                         />
                         <BrushBlock panel={props} erase={{ value: state.fxErase, onChange: (fxErase) => onChange({ fxErase }) }} />
                     </>

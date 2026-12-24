@@ -79,4 +79,18 @@ describe('renderMaterialSwatches in location mode', () => {
 
         expect(new Set(urls).size).toBe(2);
     });
+
+    it('shows the texture through the paper in the parchment style', async () => {
+        const drawImage = vi.fn();
+
+        const ctx = { fillRect: vi.fn(), drawImage, save: vi.fn(), restore: vi.fn(), globalCompositeOperation: '' };
+
+        HTMLCanvasElement.prototype.getContext = vi.fn(() => ctx) as never;
+
+        const out = await renderMaterialSwatches(['grass', 'cobble'], 'ink', 8, 'location');
+
+        expect(out.size).toBe(2);
+        expect(drawImage).toHaveBeenCalledTimes(2);
+        expect(ctx.globalCompositeOperation).toBe('multiply');
+    });
 });

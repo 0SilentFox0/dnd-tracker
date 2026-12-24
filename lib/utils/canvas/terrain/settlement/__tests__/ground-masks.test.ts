@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { getMaterial } from '@/lib/constants/terrain';
 import { mockFactory } from '@/lib/utils/canvas/terrain/settlement/__tests__/mock-ctx';
 import { groundAlpha, groundWaterExtra, settlementGround } from '@/lib/utils/canvas/terrain/settlement/ground-masks';
 import { createMaskSet } from '@/lib/utils/terrain/mask/layers';
@@ -63,6 +64,22 @@ describe('settlementGround', () => {
 
         expect(g.water).toBeNull();
         expect(f.made).toHaveLength(1);
+    });
+
+    it.each(['color', 'ink'] as const)('paints cobble with its texture in %s', (style) => {
+        const set = createMaskSet(W, W, 1);
+
+        for (let i = 0; i < W * W; i++) set.data[0][i * 4] = 255;
+
+        const f = mockFactory();
+
+        const texture = { width: 8, height: 8 } as unknown as TexImageSource;
+
+        const textures = new Map([[getMaterial('cobble').look[style].texture, texture]]);
+
+        settlementGround({ ...scene(), style }, set, textures, style, f.createCanvas).paint(f.createCanvas(10, 10).getContext('2d')!);
+
+        expect(f.made.flatMap((rec) => rec.calls).some(({ name, args }) => name === 'createPattern' && args[0] === texture)).toBe(true);
     });
 
     it('river paint feeds the water mask and is not painted as ground', () => {

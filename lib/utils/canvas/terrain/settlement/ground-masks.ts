@@ -1,4 +1,5 @@
 import { getMaterial } from '@/lib/constants/terrain';
+import { drawInkWash } from '@/lib/utils/canvas/terrain/ink-wash';
 import { patMatrix } from '@/lib/utils/canvas/terrain/settlement/style';
 import { smoothstep } from '@/lib/utils/common/easing';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
@@ -103,7 +104,7 @@ export interface SettlementGround {
 }
 
 /**
- * Painted ground materials for a settlement scene: each is a texture (flat colour in ink) masked by its soft-edged
+ * Painted ground materials for a settlement scene: each is a texture (a wash over paper in ink) masked by its soft-edged
  * channel and drawn between the generated ground and the fields; water materials only feed the water field.
  */
 export function settlementGround(scene: TerrainScene, set: MaskSet, tex: Map<string, CanvasImageSource>, style: TerrainStyle, createCanvas: MakeCanvas = defaultCanvas): SettlementGround {
@@ -158,15 +159,16 @@ export function settlementGround(scene: TerrainScene, set: MaskSet, tex: Map<str
                     c,
                     l.alpha,
                     (t) => {
-                        if (style === 'ink' || !img) t.fillStyle = look.palette[0];
-                        else {
-                            const pat = t.createPattern(img, 'repeat');
+                        const fill = () => {
+                            const pat = img ? t.createPattern(img, 'repeat') : null;
 
                             pat?.setTransform(patMatrix(0, 0, 0, TEXTURE_SU_PER_PX));
                             t.fillStyle = pat ?? look.palette[0];
-                        }
+                            t.fillRect(0, 0, s.w, s.h);
+                        };
 
-                        t.fillRect(0, 0, s.w, s.h);
+                        if (style === 'ink' && img) drawInkWash(t, look.palette[0], s, fill);
+                        else fill();
                     },
                     'destination-in'
                 );

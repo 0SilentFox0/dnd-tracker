@@ -4,7 +4,7 @@ exports[`terrain renderer: golden calls > battle, color 1`] = `
 {
   "create": {
     "calls": 101,
-    "digest": "c8c3cbdcf74ab9c0",
+    "digest": "f42e13714b2ee2ad",
   },
   "dispose": {
     "calls": 16,
@@ -41,7 +41,7 @@ exports[`terrain renderer: golden calls > battle, ink 1`] = `
 {
   "create": {
     "calls": 101,
-    "digest": "c8c3cbdcf74ab9c0",
+    "digest": "f42e13714b2ee2ad",
   },
   "dispose": {
     "calls": 16,
@@ -82,7 +82,7 @@ exports[`terrain renderer: golden calls > location, painted village 1`] = `
   },
   "create": {
     "calls": 101,
-    "digest": "c8c3cbdcf74ab9c0",
+    "digest": "f42e13714b2ee2ad",
   },
   "dispose": {
     "calls": 18,
@@ -167,7 +167,7 @@ exports[`terrain renderer: golden calls > location, parchment town 1`] = `
   },
   "create": {
     "calls": 101,
-    "digest": "c8c3cbdcf74ab9c0",
+    "digest": "f42e13714b2ee2ad",
   },
   "dispose": {
     "calls": 18,
@@ -252,7 +252,7 @@ exports[`terrain renderer: golden calls > location, schematic city by the sea 1`
   },
   "create": {
     "calls": 101,
-    "digest": "c8c3cbdcf74ab9c0",
+    "digest": "f42e13714b2ee2ad",
   },
   "dispose": {
     "calls": 18,
@@ -333,7 +333,7 @@ exports[`terrain renderer: golden calls > world, bright 1`] = `
 {
   "create": {
     "calls": 101,
-    "digest": "c8c3cbdcf74ab9c0",
+    "digest": "f42e13714b2ee2ad",
   },
   "dispose": {
     "calls": 58,
@@ -393,7 +393,7 @@ exports[`terrain renderer: golden calls > world, bright 1`] = `
   },
   "scene": {
     "calls": 363,
-    "digest": "1b518352b353dab8",
+    "digest": "db07392eabe11451",
   },
   "settle": {
     "calls": 0,
@@ -426,7 +426,7 @@ exports[`terrain renderer: golden calls > world, painted 1`] = `
 {
   "create": {
     "calls": 101,
-    "digest": "c8c3cbdcf74ab9c0",
+    "digest": "f42e13714b2ee2ad",
   },
   "dispose": {
     "calls": 58,
@@ -474,7 +474,7 @@ exports[`terrain renderer: golden calls > world, painted 1`] = `
   },
   "other tone": {
     "calls": 1157,
-    "digest": "38b10cb2d49657ab",
+    "digest": "c9b2e6e0dd5c60c3",
   },
   "pixels": {
     "calls": 144,
@@ -486,7 +486,7 @@ exports[`terrain renderer: golden calls > world, painted 1`] = `
   },
   "scene": {
     "calls": 241,
-    "digest": "69603006ca62006f",
+    "digest": "aa6625a6c54e7939",
   },
   "settle": {
     "calls": 0,
@@ -519,7 +519,7 @@ exports[`terrain renderer: golden calls > world, parchment 1`] = `
 {
   "create": {
     "calls": 101,
-    "digest": "c8c3cbdcf74ab9c0",
+    "digest": "f42e13714b2ee2ad",
   },
   "dispose": {
     "calls": 52,
@@ -579,7 +579,7 @@ exports[`terrain renderer: golden calls > world, parchment 1`] = `
   },
   "scene": {
     "calls": 241,
-    "digest": "d9804a26b32794b5",
+    "digest": "26b1b6e38571be09",
   },
   "settle": {
     "calls": 0,
@@ -612,7 +612,7 @@ exports[`terrain renderer: golden calls > world, schematic, scale 4 1`] = `
 {
   "create": {
     "calls": 101,
-    "digest": "c8c3cbdcf74ab9c0",
+    "digest": "f42e13714b2ee2ad",
   },
   "dispose": {
     "calls": 52,
@@ -672,7 +672,7 @@ exports[`terrain renderer: golden calls > world, schematic, scale 4 1`] = `
   },
   "scene": {
     "calls": 241,
-    "digest": "d9098176aaffdabd",
+    "digest": "144b1229d7409962",
   },
   "settle": {
     "calls": 0,
@@ -713,7 +713,7 @@ exports[`terrain renderer: golden calls > world: a bake derives everything anew 
   },
   "opened": {
     "calls": 1601,
-    "digest": "8204a5e65d597c8d",
+    "digest": "173c36e2df34f126",
   },
   "prepared": {
     "calls": 0,
