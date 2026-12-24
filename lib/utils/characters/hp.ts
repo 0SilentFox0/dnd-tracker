@@ -4,8 +4,10 @@ export interface HpState {
     temp: number;
 }
 
+export const HP_CHANGE_KINDS = ['damage', 'heal', 'temp'] as const;
+
 export interface HpChange {
-    kind: 'damage' | 'heal' | 'temp';
+    kind: (typeof HP_CHANGE_KINDS)[number];
     amount: number;
 }
 

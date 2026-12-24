@@ -1,7 +1,7 @@
 import type { ResourcePoolSpec } from '@/lib/utils/rules/systems/types';
 import type { ResourcesEditBody } from '@/types/character-operations';
 
-const OWNER_EDITABLE = new Set(['hp', 'tempHp', 'slotsSpent']);
+const OWNER_EDITABLE = new Set(['hp', 'tempHp', 'hpChange', 'slotsSpent']);
 
 export const ownerMayEdit = (
     body: ResourcesEditBody,

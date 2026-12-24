@@ -73,7 +73,7 @@ describe('SheetVitals', () => {
         mutateOk.mockClear();
     });
 
-    it('DM damage consumes temp hp first', async () => {
+    it('damage sends the change, not a computed value', async () => {
         await inProfile(dmSheet(true), <SheetVitals />);
 
         fireEvent.change(screen.getByLabelText('Amount'), {
@@ -82,21 +82,25 @@ describe('SheetVitals', () => {
         fireEvent.click(screen.getByLabelText('− Damage'));
 
         await waitFor(() =>
-            expect(mutateOk).toHaveBeenCalledWith({ hp: 17, tempHp: 0 })
+            expect(mutateOk).toHaveBeenCalledWith({
+                hpChange: { kind: 'damage', amount: 8 },
+            })
         );
     });
 
-    it('DM heal caps at max, default step is 1', async () => {
+    it('heal sends the change, default step is 1', async () => {
         await inProfile(dmSheet(true), <SheetVitals />);
 
         fireEvent.click(screen.getByLabelText('+ Heal'));
 
         await waitFor(() =>
-            expect(mutateOk).toHaveBeenCalledWith({ hp: 21, tempHp: 5 })
+            expect(mutateOk).toHaveBeenCalledWith({
+                hpChange: { kind: 'heal', amount: 1 },
+            })
         );
     });
 
-    it('DM temp opens a dialog and keeps the larger pool', async () => {
+    it('temp opens a dialog and sends the change', async () => {
         await inProfile(dmSheet(true), <SheetVitals />);
 
         fireEvent.click(screen.getByRole('button', { name: 'Temp' }));
@@ -111,8 +115,18 @@ describe('SheetVitals', () => {
         fireEvent.click(screen.getByText('Apply'));
 
         await waitFor(() =>
-            expect(mutateOk).toHaveBeenCalledWith({ hp: 20, tempHp: 9 })
+            expect(mutateOk).toHaveBeenCalledWith({
+                hpChange: { kind: 'temp', amount: 9 },
+            })
         );
+    });
+
+    it('Enter in the amount does not submit the hero form around it', async () => {
+        await inProfile(dmSheet(true), <SheetVitals />);
+
+        expect(
+            fireEvent.keyDown(screen.getByLabelText('Amount'), { key: 'Enter' })
+        ).toBe(false);
     });
 
     it('hp bar exposes values and a temp overlay', async () => {

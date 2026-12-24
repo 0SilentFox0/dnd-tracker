@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { CONDITION_LIMITS } from '@/lib/constants/battle';
+import { HP_CHANGE_KINDS } from '@/lib/utils/characters/hp';
 import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 
 const characterIds = z.array(z.string().min(1).max(100)).min(1).max(50);
@@ -90,6 +91,12 @@ export const resourcesEditSchema = z
     .object({
         hp: z.number().int().min(0).max(9999).optional(),
         tempHp: z.number().int().min(0).max(999).optional(),
+        hpChange: z
+            .object({
+                kind: z.enum(HP_CHANGE_KINDS),
+                amount: z.number().int().min(1).max(9999),
+            })
+            .optional(),
         exhaustion: z.number().int().min(0).max(CONDITION_LIMITS.levels).optional(),
         dead: z.boolean().optional(),
         pools: z

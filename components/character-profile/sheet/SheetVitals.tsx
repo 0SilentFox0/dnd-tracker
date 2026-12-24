@@ -18,7 +18,6 @@ import { useEditResources } from '@/lib/hooks/characters';
 import { useCountUp, useGhostValue } from '@/lib/hooks/common';
 import { useCampaignSystem } from '@/lib/hooks/systems';
 import { cn } from '@/lib/utils';
-import { applyHpChange } from '@/lib/utils/characters/hp';
 
 const FORM_ID = 'sheet-vitals-form';
 
@@ -94,7 +93,7 @@ export function SheetVitals({ card = false }: { card?: boolean }) {
                     {sheet.hp.total}
                 </HudButton>
             )}
-            {canAdjust && hp && <HpControls hp={hp} />}
+            {canAdjust && hp && <HpControls />}
             {open && <Breakdown lines={sheet.hp.lines} />}
         </div>
     );
@@ -170,7 +169,7 @@ function HpReadout({
     );
 }
 
-function HpControls({ hp }: { hp: Hp }) {
+function HpControls() {
     const { campaignId, characterId } = useProfile();
 
     const tv = useTranslations('characterProfile.hero.vitals');
@@ -184,12 +183,7 @@ function HpControls({ hp }: { hp: Hp }) {
     const change = (kind: 'damage' | 'heal') => {
         if (!amount || amount < 1) return;
 
-        void edit.mutateOk(
-            applyHpChange(
-                { hp: hp.current, max: hp.max, temp: hp.temp },
-                { kind, amount }
-            )
-        );
+        void edit.mutateOk({ hpChange: { kind, amount } });
     };
 
     return (
@@ -199,6 +193,10 @@ function HpControls({ hp }: { hp: Hp }) {
                 min={1}
                 value={amount}
                 onChange={setAmount}
+                // Enter would save the hero form around the sheet
+                onKeyDown={(e) => {
+                    if (e.key === 'Enter') e.preventDefault();
+                }}
                 className="hud-num h-11 w-16 rounded-sm text-center text-xl"
             />
             <HudButton
@@ -246,7 +244,6 @@ function TempButton({ hp }: { hp: Hp }) {
                 {tv('temp')}
             </HudButton>
             <TempHpDialog
-                hp={hp}
                 open={tempOpen}
                 onClose={() => setTempOpen(false)}
             />
@@ -255,11 +252,9 @@ function TempButton({ hp }: { hp: Hp }) {
 }
 
 function TempHpDialog({
-    hp,
     open,
     onClose,
 }: {
-    hp: Hp;
     open: boolean;
     onClose: () => void;
 }) {
@@ -280,12 +275,7 @@ function TempHpDialog({
         if (!amount || amount < 1) return;
 
         void edit
-            .mutateOk(
-                applyHpChange(
-                    { hp: hp.current, max: hp.max, temp: hp.temp },
-                    { kind: 'temp', amount }
-                )
-            )
+            .mutateOk({ hpChange: { kind: 'temp', amount } })
             .then((ok) => ok && close());
     };
 

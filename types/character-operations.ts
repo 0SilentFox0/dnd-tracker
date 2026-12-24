@@ -1,6 +1,7 @@
 import type { CharacterResources } from './characters';
 
 import type { CharacterLogKindValue } from '@/lib/constants/character-log';
+import type { HpChange } from '@/lib/utils/characters/hp';
 
 /** Flat partial PATCH body (fields outside the nested form shape). */
 export interface CharacterFlatPatch {
@@ -28,6 +29,7 @@ export type ResourcesEditBody = {
     pools?: PoolValues;
     hp?: number;
     tempHp?: number;
+    hpChange?: HpChange;
     exhaustion?: number;
     dead?: boolean;
     reset?: true;
