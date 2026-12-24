@@ -8,6 +8,7 @@ import { HazardFxCanvas } from '../hazard-fx/HazardFxCanvas';
 
 import { type StatefulGl, statefulGl } from '@/lib/utils/canvas/__tests__/gl-state';
 import { tracing2d } from '@/lib/utils/canvas/__tests__/trace';
+import type { BattleMapConfig } from '@/types/battle-grid';
 
 const frames = vi.hoisted(() => ({ run: new Set<(now: number) => void>() }));
 
@@ -46,7 +47,7 @@ const floor = () => (
 
 const fire = { '1:1': { kind: 'hazard' as const, damage: { dice: '1d6', type: 'fire' } } };
 
-const hazards = (terrain: object = fire) => (
+const hazards = (terrain: BattleMapConfig['terrain'] = fire) => (
     <HazardFxCanvas map={{ cols: 4, rows: 4, background: null, opacity: 0.3, terrain }} isDM phone={false} onLive={onLive} />
 );
 
