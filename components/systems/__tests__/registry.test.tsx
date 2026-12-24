@@ -40,8 +40,8 @@ describe('system ui registry', () => {
         } = systemUiOf('dnd5e');
 
         expect(hommRest).toEqual(dndRest);
-        expect(hommRaces?.useSkillSummary).toBeDefined();
-        expect(dndRaces?.useSkillSummary).toBeDefined();
+        expect(hommRaces?.useSkillCount).toBeDefined();
+        expect(dndRaces?.useSkillCount).toBeDefined();
         expect(hommArtifactSets).toBeDefined();
         expect(hommFx?.dice).toHaveLength(1);
         expect(dndFx).toBeUndefined();

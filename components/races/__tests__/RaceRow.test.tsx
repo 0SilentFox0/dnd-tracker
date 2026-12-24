@@ -1,11 +1,6 @@
 // @vitest-environment happy-dom
 import { cleanup, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
-
-vi.mock('@/lib/hooks/skills', () => ({
-    useSkills: () => ({ data: [{ id: 's1' }, { id: 's2' }] }),
-    useMainSkills: () => ({ data: [] }),
-}));
+import { afterEach, describe, expect, it } from 'vitest';
 
 import { RaceRow } from '../RaceRow';
 
@@ -40,7 +35,7 @@ describe('RaceRow', () => {
                         statModifiers: { dexterity: { bonus: true } },
                     },
                 })}
-                useSkillSummary={() => ({ treeSkillCount: 7 })}
+                useSkillCount={() => 7}
             />
         );
         expect(screen.getByText('Humanoid')).toBeTruthy();

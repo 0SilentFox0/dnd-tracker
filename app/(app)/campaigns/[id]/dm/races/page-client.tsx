@@ -34,8 +34,8 @@ export function DMRacesPageClient({
 
     const canEdit = useCanEditContent();
 
-    const useSkillSummary = systemUiOf(system.key, system.modules).races
-        ?.useSkillSummary;
+    const useSkillCount = systemUiOf(system.key, system.modules).races
+        ?.useSkillCount;
 
     const { visible, groups, stats, rail, search, total } = list;
 
@@ -145,7 +145,7 @@ export function DMRacesPageClient({
                         campaignId={campaignId}
                         leaving={list.leavingIds.has(race.id)}
                         onDelete={list.actions.deleteRace}
-                        useSkillSummary={useSkillSummary}
+                        useSkillCount={useSkillCount}
                     />
                 ))
             )}

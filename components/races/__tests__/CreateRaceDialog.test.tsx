@@ -7,8 +7,6 @@ import { CreateRaceDialog } from '@/components/races/CreateRaceDialog';
 import { mockMatchMedia } from '@/components/ui/__tests__/match-media';
 import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
 
-vi.mock('@/lib/hooks/skills', () => ({ useMainSkills: () => ({ data: [] }) }));
-
 describe('CreateRaceDialog', () => {
     afterEach(cleanup);
 

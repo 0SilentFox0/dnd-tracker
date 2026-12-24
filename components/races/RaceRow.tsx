@@ -1,6 +1,5 @@
 'use client';
 
-import { useMemo } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Trash2 } from 'lucide-react';
@@ -9,13 +8,11 @@ import { CatalogMedallion } from '@/components/common/catalog/CatalogMedallion';
 import { CatalogRow } from '@/components/common/catalog/CatalogRow';
 import { ActionsMenu } from '@/components/common/entity/ActionsMenu';
 import { HudPill } from '@/components/hud/page';
-import { useNoSkillSummary } from '@/components/systems/compose';
+import { useNoSkillCount } from '@/components/systems/compose';
 import { Button } from '@/components/ui/button';
 import { useCanEditContent } from '@/lib/hooks/common';
-import { useSkills } from '@/lib/hooks/skills';
 import { raceCreatureType } from '@/lib/utils/races/catalog-stats';
 import {
-    countRaceSkills,
     modifiedAbilityScores,
     normalizePassiveAbility,
 } from '@/lib/utils/races/race-summary';
@@ -26,10 +23,7 @@ interface RaceRowProps {
     campaignId: string;
     onDelete?: (raceId: string) => void;
     leaving?: boolean;
-    useSkillSummary?: (
-        campaignId: string,
-        raceName: string
-    ) => { treeSkillCount: number | null };
+    useSkillCount?: (campaignId: string, race: Race) => number;
 }
 
 export function RaceRow({
@@ -37,7 +31,7 @@ export function RaceRow({
     campaignId,
     onDelete,
     leaving,
-    useSkillSummary = useNoSkillSummary,
+    useSkillCount = useNoSkillCount,
 }: RaceRowProps) {
     const t = useTranslations('races');
 
@@ -45,14 +39,7 @@ export function RaceRow({
 
     const writable = useCanEditContent();
 
-    const { data: allSkills = [] } = useSkills(campaignId);
-
-    const { treeSkillCount } = useSkillSummary(campaignId, race.name);
-
-    const skillsCount = useMemo(
-        () => countRaceSkills(race, allSkills, treeSkillCount),
-        [race, allSkills, treeSkillCount]
-    );
+    const skillsCount = useSkillCount(campaignId, race);
 
     const disabledCount = Array.isArray(race.disabledSkills)
         ? race.disabledSkills.length

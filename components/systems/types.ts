@@ -33,6 +33,7 @@ import type {
     SheetRollResult,
     SheetTotal,
 } from '@/types/characters';
+import type { Race } from '@/types/races';
 import type { Unit } from '@/types/units';
 
 export interface SheetRollRequest {
@@ -333,13 +334,8 @@ export interface SystemUi {
         AttackOption: ComponentType<RerollTokenControlProps>;
         SheetOption: ComponentType<RerollTokenControlProps>;
     };
-    /** Skill-tree contribution to a race card; the core calls it unconditionally (null object when absent) */
-    races?: {
-        useSkillSummary(
-            campaignId: string,
-            raceName: string
-        ): { treeSkillCount: number | null };
-    };
+    /** How many skills a race card counts; the core calls it unconditionally (null object when absent) */
+    races?: { useSkillCount(campaignId: string, race: Race): number };
     EquippedSummary?: ComponentType<EquippedSummaryProps>;
     DowntimeTab?: ComponentType;
     DowntimePeriodPanel?: ComponentType<DowntimePeriodPanelProps>;

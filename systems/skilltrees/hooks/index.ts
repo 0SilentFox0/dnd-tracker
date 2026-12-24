@@ -8,7 +8,7 @@ export {
     type SheetTarget,
     useProgressionPanel,
 } from './useProgressionPanel';
-export { useRacialSkills } from './useRacialSkills';
+export { useRaceSkillCount } from './useRaceSkillCount';
 export { useSkillForm } from './useSkillForm';
 export { type SkillListGroup, useSkillsList } from './useSkillsList';
 export { useSkillTreeEditor } from './useSkillTreeEditor';

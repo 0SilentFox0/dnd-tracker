@@ -1,42 +1,5 @@
 import { ABILITY_SCORES } from '@/lib/constants/abilities';
-import type { MainSkill } from '@/types/main-skills';
-import type { Race, RacePassiveAbility, StatModifier } from '@/types/races';
-import type { Skill } from '@/types/skills';
-
-export function countRaceSkills(
-    race: Race,
-    skills: Skill[],
-    treeSkillCount?: number | null
-): number {
-    if (treeSkillCount != null) return treeSkillCount;
-
-    const allowedMainSkills = Array.isArray(race.availableSkills)
-        ? race.availableSkills
-        : [];
-
-    if (allowedMainSkills.length === 0) return skills.length;
-
-    return skills.filter(
-        (skill) =>
-            !skill.mainSkillId || allowedMainSkills.includes(skill.mainSkillId)
-    ).length;
-}
-
-export function raceMainSkillsForDisplay(
-    race: Race,
-    mainSkills: MainSkill[]
-): MainSkill[] {
-    const ids = Array.isArray(race.availableSkills) ? race.availableSkills : [];
-
-    if (ids.length === 0)
-        return mainSkills.filter(
-            (ms) => ms.id !== 'racial' && ms.id !== 'ultimate'
-        );
-
-    return ids
-        .map((id) => mainSkills.find((ms) => ms.id === id))
-        .filter((ms): ms is MainSkill => ms != null);
-}
+import type { RacePassiveAbility, StatModifier } from '@/types/races';
 
 export function normalizePassiveAbility(race: {
     passiveAbility?: unknown;

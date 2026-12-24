@@ -2,9 +2,7 @@ import type { SystemUi } from './types';
 
 import { type Addon, composeParts } from '@/lib/utils/rules/systems/compose';
 
-export const useNoSkillSummary = (): { treeSkillCount: number | null } => ({
-    treeSkillCount: 0,
-});
+export const useNoSkillCount = (): number => 0;
 
 export const composeUi = (
     base: SystemUi,
@@ -20,7 +18,5 @@ export const composeUi = (
         ],
     });
 
-    return ui.races
-        ? ui
-        : { ...ui, races: { useSkillSummary: useNoSkillSummary } };
+    return ui.races ? ui : { ...ui, races: { useSkillCount: useNoSkillCount } };
 };
