@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { backgroundReferenceError } from '@/lib/utils/backgrounds/integrity';
+import { backgroundReferenceError } from '@/systems/d20/rules/backgrounds/integrity';
 
 describe('backgroundReferenceError', () => {
     it('rejects a non-origin feat', () => {

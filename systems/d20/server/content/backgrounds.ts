@@ -16,9 +16,9 @@ import {
     prisma,
     ReferenceKind,
 } from '@/lib/server/systems/kit';
-import { backgroundAsiRules } from '@/lib/utils/backgrounds/asi';
-import { backgroundSpellIds } from '@/lib/utils/backgrounds/references';
-import { toBackgroundData } from '@/lib/utils/backgrounds/row';
+import { backgroundAsiRules } from '@/systems/d20/rules/backgrounds/asi';
+import { backgroundSpellIds } from '@/systems/d20/rules/backgrounds/references';
+import { toBackgroundData } from '@/systems/d20/rules/backgrounds/row';
 import { toInputJson } from '@/lib/utils/common/json';
 
 async function validateRefs(

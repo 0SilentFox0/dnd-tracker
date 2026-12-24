@@ -1,8 +1,8 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import type { SystemTemplateServer } from '@/lib/server/systems/content-types';
 import { collectKeysAndStrings } from '@/lib/server/templates/remap-ids';
-import { backgroundAsiRules } from '@/lib/utils/backgrounds/asi';
-import { backgroundReferenceError } from '@/lib/utils/backgrounds/integrity';
+import { backgroundAsiRules } from '@/systems/d20/rules/backgrounds/asi';
+import { backgroundReferenceError } from '@/systems/d20/rules/backgrounds/integrity';
 
 type ResultCheck = NonNullable<SystemTemplateServer['resultError']>[string];
 type RowOf = Parameters<ResultCheck>[1]['before'];

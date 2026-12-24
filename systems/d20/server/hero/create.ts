@@ -5,7 +5,7 @@ import type {
     HeroCreateInput,
     SystemHeroServer,
 } from '@/lib/server/systems/types';
-import { toBackgroundData } from '@/lib/utils/backgrounds/row';
+import { toBackgroundData } from '@/systems/d20/rules/backgrounds/row';
 import { backgroundFields } from '@/lib/utils/backgrounds/selection';
 import {
     classSkillIssues,
