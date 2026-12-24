@@ -7,14 +7,17 @@ import type {
     RuleSystemReactions,
 } from './types-actions';
 import type {
+    AttackAbilityResult,
     AttacksOf,
+    DamageScale,
+    DamageScaleKind,
+    ReachRules,
     SecondaryAttackRules,
     TuneAttacks,
 } from './types-attacks';
 import type { ActionDetailsView } from './types-sheet';
 import type { RuleSystemTurn } from './types-turn';
 
-import type { AbilityKey } from '@/lib/constants/abilities';
 import type { AttackType } from '@/lib/constants/battle';
 import type { RollModUse } from '@/lib/utils/abilities/engine/core/usage';
 import type { Amount, StaticEffect } from '@/lib/utils/abilities/schema';
@@ -230,19 +233,6 @@ export interface LairRules {
     rejectKey: string;
 }
 
-export interface AttackAbilityResult {
-    key: AbilityKey;
-    roll: number;
-    damage: number;
-}
-
-export interface ReachRules {
-    /** Cells a melee attack reaches, before the attack's own `reachCells` */
-    meleeCells(p: BattleParticipant, attack: BattleAttack): number;
-    /** Ranged attacks of this attacker take range and nearby-enemy penalties, thrown melee counts as ranged, and shooting is never blocked by engagement */
-    rangedPenalties(p: BattleParticipant): boolean;
-}
-
 export interface DamagePartResult {
     dice?: string;
     flat?: number;
@@ -254,16 +244,6 @@ export type DamagePart = (
     attack: BattleAttack
 ) => DamagePartResult | null;
 
-export type DamageScaleKind = AttackType | 'magic';
-
-export interface DamageScale {
-    damage: number;
-    multiplier: number;
-    /** Names the scale in the damage breakdown and in its steps */
-    label: LogLine;
-    step: LogLine;
-}
-
 export interface InspirationRules {
     /** How the die shows up in the roll-mode reasons */
     label: TextRef;
@@ -273,7 +253,10 @@ export interface InspirationRules {
     spend(p: BattleParticipant): BattleParticipant;
 }
 
-export type CritRules = Pick<Ruleset['criticals'], 'critOn' | 'fumbleOn' | 'effects'>;
+export type CritRules = Pick<
+    Ruleset['criticals'],
+    'critOn' | 'fumbleOn' | 'effects'
+>;
 
 export interface AttackRiderOffer {
     options: { effect: string; dice: number; label: TextRef }[];

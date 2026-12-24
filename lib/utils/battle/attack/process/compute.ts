@@ -212,11 +212,8 @@ export function computeHitDamage(
         }
     );
 
-    const {
-        totalAdditionalDamage,
-        additionalDamageBreakdown,
-        perTurnSpent,
-    } = applyResistanceForAdditional(
+    const { totalAdditionalDamage, additionalDamageBreakdown, perTurnSpent } =
+        applyResistanceForAdditional(
             updatedTarget,
             scaleAdditionalDamage(
                 updatedAttacker,
@@ -353,9 +350,7 @@ function applyAttackerMultipliers(
         ctx.rules,
         ctx.attacker,
         state.damage,
-        ctx.attack.type === AttackType.MELEE
-            ? AttackType.MELEE
-            : AttackType.RANGED
+        ctx.attack.type
     );
 
     state.damage = scaled.damage;
