@@ -15,7 +15,7 @@ import { LoadingState } from '@/components/common/states';
 import { CharacterType } from '@/lib/constants/characters';
 import { useCampaignRules } from '@/lib/hooks/campaigns';
 import { useCharacter, useCharacters } from '@/lib/hooks/characters';
-import { useDowntime } from '@/systems/wfrp/hooks';
+import { useDowntime } from '@/systems/wfrp/hooks/downtime';
 import { readCharacteristics } from '@/systems/wfrp/rules/characteristics/keys';
 import type { Endeavour } from '@/systems/wfrp/rules/downtime/types';
 import { editionOf } from '@/systems/wfrp/rules/edition';

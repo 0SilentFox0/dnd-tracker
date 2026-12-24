@@ -1,4 +1,4 @@
-import { expireFortune } from '../magic/fortune-spell';
+import { expireFortune } from '../percentile/fortune-temp';
 import { wfrpState, withWfrpState } from '../state';
 
 import type { TurnHook, TurnHookCtx } from '@/lib/utils/rules/systems/types';

@@ -11,7 +11,7 @@ import { SelectField } from '@/components/ui/select-field';
 import { useCampaignRules } from '@/lib/hooks/campaigns';
 import { useConfirm } from '@/lib/hooks/common';
 import { useFeats } from '@/lib/hooks/feats';
-import { useCareerOps } from '@/systems/wfrp/hooks';
+import { useCareerOps } from '@/systems/wfrp/hooks/careers';
 import { useCareers } from '@/systems/wfrp/hooks/careers';
 import {
     CAREER_ADVANCE_XP,

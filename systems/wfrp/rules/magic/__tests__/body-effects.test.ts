@@ -8,7 +8,7 @@ import { WFRP_RULES } from '../../rules-preset';
 import { wfrpState, withWfrpState } from '../../state';
 import { wfrpLoreAttribute } from '../attribute';
 import { applyWfrpBodyEffects } from '../body-effects';
-import { pendingOf } from '../spell-state';
+import { pendingOf } from '../../spell-state';
 import { caster } from './fixtures';
 
 import { CombatStatus } from '@/lib/constants/battle';

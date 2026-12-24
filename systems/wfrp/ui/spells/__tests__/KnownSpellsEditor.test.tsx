@@ -11,7 +11,7 @@ const characteristics = vi.hoisted(() => ({
     aLists: [] as string[],
 }));
 
-vi.mock('@/systems/wfrp/hooks/useAdvance', () => ({
+vi.mock('@/systems/wfrp/hooks/careers/useAdvance', () => ({
     useAdvance: () => ({ buy: vi.fn(), isPending: false, error: null }),
 }));
 

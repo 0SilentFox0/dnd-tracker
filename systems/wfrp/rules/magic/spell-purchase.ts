@@ -5,7 +5,7 @@ import {
     poolKnown,
     type SpellPick,
     spellXpPrice,
-} from '../magic/spell-picks';
+} from './spell-picks';
 
 export type SpellPurchaseCtx = {
     picks: SpellPick[];

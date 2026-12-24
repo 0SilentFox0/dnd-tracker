@@ -10,7 +10,7 @@ import type { SlModel } from '../percentile/resolve';
 import { parseSkillAdvanceKey } from '../skills/catalog';
 import { CANON_INCOME_DIFFICULTY, HARDLY_WORKING_COINS } from './constants';
 import { rollDowntimeTest } from './roll';
-import type { TestOutcome } from './types';
+import type { TestOutcome } from '../percentile/resolve';
 
 import type { Rng } from '@/lib/utils/common/rng';
 

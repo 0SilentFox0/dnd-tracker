@@ -14,7 +14,7 @@ import {
     advanceCharacter,
     undoCharacterAdvance,
 } from '@/systems/wfrp/api/characters';
-import { useAdvance } from '@/systems/wfrp/hooks';
+import { useAdvance } from '@/systems/wfrp/hooks/careers';
 import type { Character } from '@/types/characters';
 
 const result = {

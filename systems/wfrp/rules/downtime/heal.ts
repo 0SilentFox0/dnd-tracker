@@ -1,6 +1,6 @@
 import { CANON_RECOVERY_DIFFICULTY } from './constants';
 import { rollDowntimeTest } from './roll';
-import type { TestOutcome } from './types';
+import type { TestOutcome } from '../percentile/resolve';
 
 import type { Rng } from '@/lib/utils/common/rng';
 

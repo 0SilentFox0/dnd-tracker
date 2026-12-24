@@ -20,7 +20,8 @@ import { healEndeavourWounds } from './heal';
 import { rollIncome } from './income';
 import { type DowntimeMods, downtimeModsOf } from './mods';
 import { rollDowntimeTest } from './roll';
-import type { Endeavour, TestOutcome, TrainingCredit } from './types';
+import type { Endeavour, TrainingCredit } from './types';
+import type { TestOutcome } from '../percentile/resolve';
 
 import { rollDice } from '@/lib/utils/common/dice';
 import type { Rng } from '@/lib/utils/common/rng';

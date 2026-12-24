@@ -7,9 +7,9 @@ import { lockPlayerDrafts } from '@/lib/server/characters/draft-lock';
 import { SECTION_DEFAULTS } from '@/lib/utils/rules/defaults';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { planDraft } from '@/systems/wfrp/rules/creation';
-import { parseProfile as realProfile } from '@/systems/wfrp/rules/creation/schema';
+import { parseProfile as realProfile } from '@/systems/wfrp/rules/species/schema';
 import { createWfrpDraft } from '@/systems/wfrp/server/draft/create-wfrp-draft';
-import { parseProfile } from '@/systems/wfrp/server/schemas';
+import { parseProfile } from '@/systems/wfrp/rules/species/schema';
 
 vi.unmock('@/lib/i18n/translator');
 vi.mock('@/lib/db', () => ({
@@ -43,7 +43,7 @@ vi.mock('@/systems/wfrp/rules/creation', async (importOriginal) => ({
     planDraft: vi.fn(),
     isUsableProfile: vi.fn(() => true),
 }));
-vi.mock('@/systems/wfrp/server/schemas', () => ({ parseProfile: vi.fn() }));
+vi.mock('@/systems/wfrp/rules/species/schema', () => ({ parseProfile: vi.fn() }));
 vi.mock('@/systems/wfrp/server/talent-stats', () => ({
     withStoredTalentStats: async (_db: unknown, _campaignId: string, c: unknown) => c,
 }));

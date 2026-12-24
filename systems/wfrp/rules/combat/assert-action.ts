@@ -2,7 +2,8 @@ import { editionOf } from '../edition';
 import { ATTACK_SLOT } from '../slots';
 import { wfrpState } from '../state';
 import { isFrenzied, nearestFoes } from '../traits/frenzy';
-import { compelTargets, groupLabel, inGroup } from '../traits/passions';
+import { compelTargets } from '../traits/passions';
+import { groupLabel, inGroup } from '../traits/creature-group';
 import { warWizardWaiver } from './war-wizard';
 import { canonWeaponUse } from './weapon-use';
 

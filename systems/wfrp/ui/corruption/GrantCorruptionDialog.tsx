@@ -12,7 +12,7 @@ import {
     useGrantCorruption,
     useGrantForm,
     useUndoCorruption,
-} from '@/systems/wfrp/hooks';
+} from '@/systems/wfrp/hooks/corruption';
 import { editionOf } from '@/systems/wfrp/rules/edition';
 
 export function GrantCorruptionDialog({

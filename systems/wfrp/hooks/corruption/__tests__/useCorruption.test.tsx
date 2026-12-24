@@ -26,7 +26,7 @@ import {
     useGrantCorruption,
     useSettlePending,
     useUndoCorruption,
-} from '@/systems/wfrp/hooks';
+} from '@/systems/wfrp/hooks/corruption';
 
 const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider

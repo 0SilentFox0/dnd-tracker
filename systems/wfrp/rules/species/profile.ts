@@ -1,5 +1,5 @@
 import type { CharacteristicKey } from '../characteristics/keys';
-import type { AppearanceColour } from './story/colours';
+import type { AppearanceColour } from './colours';
 
 export const STAT_FLOOR = 20;
 

@@ -1,9 +1,6 @@
 import type { FortuneInput } from '../percentile/fortune';
-import {
-    BLESSING_OVERCAST,
-    type BlessingDimension,
-    OVERCAST_SL_STEP,
-} from './constants';
+import { BLESSING_OVERCAST, type BlessingDimension } from '../percentile/blessing';
+import { OVERCAST_SL_STEP } from './constants';
 
 import type { CastExtension } from '@/lib/utils/rules/systems/types';
 import type {

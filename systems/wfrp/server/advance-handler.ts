@@ -23,7 +23,7 @@ import {
     purchaseModsOf,
 } from '@/systems/wfrp/rules/advancement';
 import type { PurchaseError } from '@/systems/wfrp/rules/advancement/plan';
-import type { SpellPurchaseCtx } from '@/systems/wfrp/rules/advancement/spell-purchase';
+import type { SpellPurchaseCtx } from '@/systems/wfrp/rules/magic/spell-purchase';
 import { keepForeign } from '@/systems/wfrp/rules/characteristics/foreign';
 import type {
     Characteristics,

@@ -1,5 +1,3 @@
-import { AILMENTS_MAX } from '../downtime/types';
-
 import { clamp } from '@/lib/utils/common/clamp';
 import { isRecord } from '@/lib/utils/common/is-record';
 
@@ -27,6 +25,8 @@ export interface WfrpPending {
     corruption?: number;
     ailments?: WfrpPendingAilment[];
 }
+
+export const AILMENTS_MAX = 20;
 
 const QUEUE_BOUND = 99;
 

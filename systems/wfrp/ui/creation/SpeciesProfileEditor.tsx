@@ -14,13 +14,13 @@ import { ProfileTables } from './SpeciesProfileTables';
 import { TalentChoicesEditor } from './TalentChoicesEditor';
 
 import { useFeats } from '@/lib/hooks/feats';
-import { useRaceProfiles, useSaveRaceProfile } from '@/systems/wfrp/hooks';
+import { useRaceProfiles, useSaveRaceProfile } from '@/systems/wfrp/hooks/creation';
 import { useCareers } from '@/systems/wfrp/hooks/careers';
 import type { SpeciesProfile } from '@/systems/wfrp/rules/creation';
 import {
     parseProfile,
     SpeciesProfileSchema,
-} from '@/systems/wfrp/rules/creation/schema';
+} from '@/systems/wfrp/rules/species/schema';
 
 const TABLE_ERRORS: Record<string, 'tableAscending' | 'tableEnd'> = {
     'creation.tableAscending': 'tableAscending',

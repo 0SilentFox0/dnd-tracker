@@ -5,7 +5,7 @@ import {
     isPendingEmpty,
     mergePending,
     pendingOf,
-} from '@/systems/wfrp/rules/magic/spell-state';
+} from '@/systems/wfrp/rules/spell-state';
 import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
 
 export const WFRP_UTILITY_KINDS = ['wfrpCorruption', 'wfrpAilment', 'wfrpCrit'] as const;

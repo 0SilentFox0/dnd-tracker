@@ -7,7 +7,7 @@ import {
     isPendingEmpty,
     pendingOf,
     type WfrpPending,
-} from '../magic/spell-state';
+} from '../spell-state';
 import {
     type SessionPowerOffer,
     sessionPowerOffers,

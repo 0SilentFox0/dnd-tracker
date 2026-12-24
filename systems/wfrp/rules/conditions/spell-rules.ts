@@ -2,7 +2,7 @@ import { editionOf } from '../edition';
 import {
     mergePending,
     type WfrpConditionRule,
-} from '../magic/spell-state';
+} from '../spell-state';
 import { wfrpResistTest } from '../percentile/resist-test';
 import { wfrpState, withWfrpState } from '../state';
 import { applyWfrpConditionTo } from './apply';

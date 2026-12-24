@@ -5,14 +5,8 @@ import {
     SPEC_RE,
 } from '../characteristics/constants';
 import { CANON_ENDEAVOURS_MAX, MAX_DAYS } from './constants';
-import {
-    type Ailment,
-    AILMENTS_MAX,
-    type DowntimeState,
-    type Endeavour,
-    type PeriodSnapshot,
-    type TrainingCredit,
-} from './types';
+import { type Ailment, type DowntimeState, type Endeavour, type PeriodSnapshot, type TrainingCredit } from './types';
+import { AILMENTS_MAX } from '../spell-state';
 
 import { COINS } from '@/lib/constants/inventory';
 import { isRecord } from '@/lib/utils/common/is-record';

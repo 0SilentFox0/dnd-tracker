@@ -10,7 +10,7 @@ import {
     listRaceProfiles,
     saveRaceProfile,
 } from '@/systems/wfrp/server/race-profile';
-import { SpeciesProfileSchema } from '@/systems/wfrp/server/schemas';
+import { SpeciesProfileSchema } from '@/systems/wfrp/rules/species/schema';
 
 type SaveInput = { query: { raceId: string }; body: SpeciesProfile };
 

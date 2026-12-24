@@ -21,7 +21,7 @@ const mocks = vi.hoisted(() => ({
     undo: vi.fn(async () => true),
 }));
 
-vi.mock('@/systems/wfrp/hooks', async (orig) => ({
+vi.mock('@/systems/wfrp/hooks/downtime', async (orig) => ({
     ...(await orig<object>()),
     useDowntimePeriod: () => mocks.period,
     useDowntimePeriodUndo: () => ({ mutateOk: mocks.undo, isPending: false }),

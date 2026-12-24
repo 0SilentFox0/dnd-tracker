@@ -14,13 +14,8 @@ import { selfTest, willTarget } from '@/systems/wfrp/rules/percentile/psych-test
 import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
 import { isFrenzied, nearestFoes } from '@/systems/wfrp/rules/traits/frenzy';
 import { isPsychImmune } from '@/systems/wfrp/rules/traits/passions/effects';
-import {
-    compelTargets,
-    groupLabel,
-    inGroup,
-    norm,
-    passionsOf,
-} from '@/systems/wfrp/rules/traits/passions/table';
+import { compelTargets, passionsOf } from '@/systems/wfrp/rules/traits/passions/table';
+import { groupLabel, inGroup, norm } from '@/systems/wfrp/rules/traits/creature-group';
 import { psychologyOf } from '@/systems/wfrp/rules/traits/read';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';

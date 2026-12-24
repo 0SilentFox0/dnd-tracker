@@ -1,7 +1,7 @@
 import { ContentError, prisma } from '@/lib/server/systems/kit';
 import { readSpellLists } from '@/lib/utils/battle/kit';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
-import { boughtSpellsOf } from '@/systems/wfrp/rules/advancement/spell-purchase';
+import { boughtSpellsOf } from '@/systems/wfrp/rules/magic/spell-purchase';
 import { readCharacteristics } from '@/systems/wfrp/rules/characteristics/keys';
 import {
     pickViolation,

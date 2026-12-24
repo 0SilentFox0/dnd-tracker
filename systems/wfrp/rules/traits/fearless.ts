@@ -1,4 +1,4 @@
-import { inGroup } from './passions/table';
+import { inGroup } from './creature-group';
 import { traitEffects } from './read';
 
 import { resolvedAbilitiesOf } from '@/lib/utils/battle/kit';

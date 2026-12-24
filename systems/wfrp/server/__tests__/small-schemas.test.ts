@@ -9,7 +9,7 @@ import {
 import {
     parseSpeciesProfile,
     profileRefIds,
-} from '@/systems/wfrp/server/draft/profile-refs';
+} from '@/systems/wfrp/server/species-profile';
 import {
     advanceSchema,
     careerAdvanceSchema,

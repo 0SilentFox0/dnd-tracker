@@ -94,7 +94,7 @@ vi.mock('@/lib/hooks/races', () => ({
     useRaces: () => ({ data: data.races, ...data.state.races }),
 }));
 
-vi.mock('@/systems/wfrp/hooks/useRaceProfiles', () => ({
+vi.mock('@/systems/wfrp/hooks/creation/useRaceProfiles', () => ({
     useRaceProfiles: () => ({ data: data.profiles, ...data.state.profiles }),
 }));
 

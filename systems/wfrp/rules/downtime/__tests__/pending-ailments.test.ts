@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { type Ailment, AILMENTS_MAX } from '../../downtime/types';
+import { type Ailment } from '../types';
+import { AILMENTS_MAX } from '../../spell-state';
 import { settlePendingAilments } from '../pending-ailments';
 
 const a = (id: string, kind: Ailment['kind']): Ailment => ({

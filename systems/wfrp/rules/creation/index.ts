@@ -11,7 +11,7 @@ export {
 } from './canon';
 export type { CreationCtx, CreationPicks, PlanDraftResult } from './plan';
 export { planDraft } from './plan';
-export { isUsableProfile, type SpeciesProfile, STAT_FLOOR } from './profile';
+export { isUsableProfile, type SpeciesProfile, STAT_FLOOR } from '../species/profile';
 export { CAREER_ROLLS, type CreationRolls, rollCreation } from './roll';
 export {
     beginningTrappings,

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { CanonPicks } from '../canon';
 import { type CreationCtx, type CreationPicks, planDraft } from '../plan';
-import { parseProfile } from '../schema';
+import { parseProfile } from '../../species/schema';
 
 import { DEFAULT_ADVANCEMENT_RULES } from '@/systems/wfrp/rules/advancement/rules';
 

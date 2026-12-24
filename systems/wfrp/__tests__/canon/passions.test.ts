@@ -29,14 +29,8 @@ import { wfrpResetState } from '@/systems/wfrp/rules/state-parts';
 import { trait } from '@/systems/wfrp/rules/traits/__tests__/fixtures';
 import { isAfraid } from '@/systems/wfrp/rules/traits/fear';
 import { isFrenzied } from '@/systems/wfrp/rules/traits/frenzy';
-import {
-    hatesTarget,
-    inGroup,
-    wfrpFrenzyRoundStart,
-    wfrpFrenzyTurnStart,
-    wfrpPassionsJoin,
-    wfrpPassionsRoundStart,
-} from '@/systems/wfrp/rules/traits/passions';
+import { hatesTarget, wfrpFrenzyRoundStart, wfrpFrenzyTurnStart, wfrpPassionsJoin, wfrpPassionsRoundStart } from '@/systems/wfrp/rules/traits/passions';
+import { inGroup } from '@/systems/wfrp/rules/traits/creature-group';
 import { wfrpPsychology } from '@/systems/wfrp/rules/traits/psychology';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 

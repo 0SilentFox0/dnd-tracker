@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 
-import { useWfrpCanonPicks } from './creation/useWfrpCanonPicks';
+import { useWfrpCanonPicks } from './useWfrpCanonPicks';
 import {
     type CareerMode,
     STAT_COUNT,

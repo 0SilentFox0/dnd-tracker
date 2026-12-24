@@ -38,7 +38,7 @@ import { WFRP_BATTLE_ROUTES } from '@/systems/wfrp/server/battle-routes';
 import { careerToImportRecord } from '@/systems/wfrp/server/careers/import-record';
 import { careerTierSchema } from '@/systems/wfrp/server/careers/schema';
 import { careersResource } from '@/systems/wfrp/server/content/careers';
-import { WFRP_CONTENT_REFS } from '@/systems/wfrp/server/content/refs';
+import { WFRP_CONTENT_REFS } from '@/systems/wfrp/server/careers/content-refs';
 import { wfrpHeroRoles } from '@/systems/wfrp/server/hero-roles';
 import { soulLostGuard } from '@/systems/wfrp/server/join-guard';
 import { guardWfrpKnownSpells } from '@/systems/wfrp/server/known-spells-guard';

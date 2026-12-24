@@ -6,7 +6,7 @@ import type {
     CorruptionUndoBody,
     CorruptionUndoResult,
 } from '@/systems/wfrp/rules/corruption/api-types';
-import type { PendingSettleResult } from '@/systems/wfrp/rules/magic/pending-settle-result';
+import type { PendingSettleResult } from '@/systems/wfrp/rules/pending-settle';
 
 export const postCorruptionGrant = (
     campaignId: string,

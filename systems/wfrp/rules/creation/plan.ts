@@ -12,7 +12,7 @@ import {
     type CanonPicks,
     planCanon,
 } from './canon';
-import { isUsableProfile, type SpeciesProfile, STAT_FLOOR } from './profile';
+import { isUsableProfile, type SpeciesProfile, STAT_FLOOR } from '../species/profile';
 import type { StartingItem, StartingTrapping } from './trappings';
 
 import {

@@ -5,7 +5,7 @@ import {
     type CharacteristicKey,
     SKILL_ADVANCE_KEY_RE,
 } from '../characteristics/keys';
-import { APPEARANCE_COLOURS } from './story/colours';
+import { APPEARANCE_COLOURS } from './colours';
 import type { SpeciesProfile } from './profile';
 
 const max = z.number().int().min(1).max(100);

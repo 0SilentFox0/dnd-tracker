@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { AdvanceRow, TILE_GRID_TALENTS } from './AdvanceRow';
 import type { AdvanceView } from './useAdvanceView';
 
-import type { AdvancePrice } from '@/systems/wfrp/hooks';
+import type { AdvancePrice } from '@/systems/wfrp/hooks/careers';
 import {
     type AdvancementRules,
     talentCost,

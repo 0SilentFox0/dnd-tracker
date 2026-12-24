@@ -72,7 +72,7 @@ vi.mock('@/lib/hooks/races', () => ({
     useRaces: () => ({ data: [{ id: 'r1', name: 'Human' }], isPending: false }),
 }));
 
-vi.mock('@/systems/wfrp/hooks/useRaceProfiles', () => ({
+vi.mock('@/systems/wfrp/hooks/creation/useRaceProfiles', () => ({
     useRaceProfiles: () => ({
         data: [{ raceId: 'r1', profile }],
         isPending: false,

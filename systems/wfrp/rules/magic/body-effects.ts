@@ -1,11 +1,11 @@
 import { healCritWounds } from '../combat/critical';
 import { participantChars, participantStats } from '../combat/participant';
-import { AILMENTS_MAX } from '../downtime/types';
+import { AILMENTS_MAX } from '../spell-state';
 import { wfrpResistTest } from '../percentile/resist-test';
 import { skillDef } from '../skills/catalog';
 import { wfrpState, withWfrpState } from '../state';
 import { applyCasterCost } from './caster-cost';
-import { mergePending, type WfrpPending } from './spell-state';
+import { mergePending, type WfrpPending } from '../spell-state';
 
 import { ParticipantSourceType } from '@/lib/constants/battle';
 import {

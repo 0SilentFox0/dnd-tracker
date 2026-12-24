@@ -7,7 +7,7 @@ import { NewSkillPicker } from './NewSkillPicker';
 import type { AdvanceView } from './useAdvanceView';
 
 import { HudSection } from '@/components/hud/form';
-import { type AdvancePrice, useAdvance } from '@/systems/wfrp/hooks';
+import { type AdvancePrice, useAdvance } from '@/systems/wfrp/hooks/careers';
 import {
     advanceCost,
     type advancementFor,

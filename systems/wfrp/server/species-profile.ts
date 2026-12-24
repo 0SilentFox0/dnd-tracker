@@ -1,5 +1,5 @@
 import type { SpeciesProfile } from '@/systems/wfrp/rules/creation';
-import { SpeciesProfileSchema } from '@/systems/wfrp/server/schemas';
+import { SpeciesProfileSchema } from '@/systems/wfrp/rules/species/schema';
 
 export type ProfileRefIds = { careers: string[]; feats: string[] };
 

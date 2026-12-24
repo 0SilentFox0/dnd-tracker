@@ -16,7 +16,7 @@ vi.mock('@/systems/wfrp/api/characters', () => {
 });
 
 import { characterKeys } from '@/lib/hooks/characters/keys';
-import { useCareerOps } from '@/systems/wfrp/hooks';
+import { useCareerOps } from '@/systems/wfrp/hooks/careers';
 
 describe('useCareerOps', () => {
     it.each([

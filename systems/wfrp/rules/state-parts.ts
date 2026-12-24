@@ -1,5 +1,5 @@
 import { fortuneMax } from './characteristics/keys';
-import { expireFortune } from './magic/fortune-spell';
+import { expireFortune } from './percentile/fortune-temp';
 import { sessionUsedOf } from './percentile/session-power';
 import { hasFury, isFrenzied } from './traits/frenzy';
 import { editionOf } from './edition';

@@ -16,8 +16,8 @@ import {
 import {
     useRaceProfiles,
     useSaveRaceProfile,
-} from '@/systems/wfrp/hooks/useRaceProfiles';
-import { useWfrpSpecies } from '@/systems/wfrp/hooks/useWfrpSpecies';
+} from '@/systems/wfrp/hooks/creation/useRaceProfiles';
+import { useWfrpSpecies } from '@/systems/wfrp/hooks/creation/useWfrpSpecies';
 
 const api = vi.hoisted(() => ({
     getCareers: vi.fn(),

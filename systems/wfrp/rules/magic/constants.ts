@@ -4,8 +4,6 @@ import type { SpellMagicKind } from '@/lib/utils/spells/model/schema';
 export const CAST_SKILL = { key: 'language', spec: 'magick' } as const;
 // legacy overcast model; canon uses the Overcast table (p236)
 export const OVERCAST_SL_STEP = 2;
-// p237
-export const ARMOUR_SL_PER_AP = 1;
 // legacy only; canon5e has no cap (p236)
 export const CHANNEL_MAX_SL = 10;
 
@@ -32,15 +30,6 @@ export const WORST_ROLL = 100;
 export const CRIT_BONUS_DEFAULT = 'totalPower' as const;
 
 export const SIN_WRATH_STEP = 10;
-
-/** canon5e prayer overcast (p217-222): every OVERCAST_SL_STEP SL grants one bonus; a Blessing picks one dimension, the default is the first */
-export const BLESSING_OVERCAST = [
-    { dimension: 'rangeYards', per: 6 },
-    { dimension: 'targets', per: 1 },
-    { dimension: 'durationRounds', per: 6 },
-] as const;
-
-export type BlessingDimension = (typeof BLESSING_OVERCAST)[number]['dimension'];
 
 /** canon5e dispelling (p237) */
 export const DISPEL_PERSISTENT_SL_OWN = 1;

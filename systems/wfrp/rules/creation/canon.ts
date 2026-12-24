@@ -4,7 +4,7 @@ import {
     CHARACTERISTIC_KEYS,
     type CharacteristicKey,
 } from '../characteristics/keys';
-import type { SpeciesProfile } from './profile';
+import type { SpeciesProfile } from '../species/profile';
 import {
     beginningTrappings,
     type CareerClass,

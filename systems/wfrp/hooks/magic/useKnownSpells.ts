@@ -3,11 +3,11 @@
 import { useCharacter, useUpdateCharacter } from '@/lib/hooks/characters';
 import { useFeats } from '@/lib/hooks/feats';
 import { useSpells } from '@/lib/hooks/spells';
-import { useAdvance } from '@/systems/wfrp/hooks/useAdvance';
+import { useAdvance } from '@/systems/wfrp/hooks/careers/useAdvance';
 import {
     boughtSpellsOf,
     quoteSpell,
-} from '@/systems/wfrp/rules/advancement/spell-purchase';
+} from '@/systems/wfrp/rules/magic/spell-purchase';
 import { readCharacteristics } from '@/systems/wfrp/rules/characteristics/keys';
 import {
     allocatePicks,

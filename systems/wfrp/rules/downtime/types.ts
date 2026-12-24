@@ -1,5 +1,5 @@
 import type { CoinAmount } from '../careers/status';
-import type { PercentileOutcome } from '../percentile/resolve';
+import type { TestOutcome } from '../percentile/resolve';
 
 import type { WfrpConditionKey } from '@/systems/wfrp/constants/conditions';
 import type { LogLine } from '@/types/text';
@@ -43,13 +43,6 @@ export type TrainingCredit = {
     kind: 'characteristic' | 'skill';
     key: string;
     discount: number;
-};
-
-export type TestOutcome = {
-    roll: number;
-    target: number;
-    sl: number;
-    outcome: PercentileOutcome;
 };
 
 export type EndeavourSummary = {
@@ -126,5 +119,3 @@ export type DowntimeState = {
     training?: TrainingCredit;
     lastPeriod?: PeriodSnapshot;
 };
-
-export const AILMENTS_MAX = 20;

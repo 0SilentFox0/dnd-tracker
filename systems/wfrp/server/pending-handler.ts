@@ -17,9 +17,9 @@ import { readCharacteristics } from '@/systems/wfrp/rules/characteristics/keys';
 import { GRANT_MAX } from '@/systems/wfrp/rules/corruption/constants';
 import { purgeCorruption } from '@/systems/wfrp/rules/corruption/purge';
 import { EMPTY_CORRUPTION } from '@/systems/wfrp/rules/corruption/types';
-import { settlePendingAilments } from '@/systems/wfrp/rules/magic/pending-ailments';
-import type { PendingSettleResult } from '@/systems/wfrp/rules/magic/pending-settle-result';
-import { pendingOf } from '@/systems/wfrp/rules/magic/spell-state';
+import { settlePendingAilments } from '@/systems/wfrp/rules/downtime/pending-ailments';
+import type { PendingSettleResult } from '@/systems/wfrp/rules/pending-settle';
+import { pendingOf } from '@/systems/wfrp/rules/spell-state';
 
 export async function settlePending(
     gate: CharacterGate

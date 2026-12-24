@@ -13,11 +13,8 @@ import { frenzyOp, intimidateOp, passionOp } from '@/systems/wfrp/api/battle';
 import { editionOf } from '@/systems/wfrp/rules/edition';
 import { wfrpState } from '@/systems/wfrp/rules/state';
 import { isFrenzied, mayFrenzy } from '@/systems/wfrp/rules/traits/frenzy';
-import {
-    animosityDue,
-    groupLabel,
-    hatesTarget,
-} from '@/systems/wfrp/rules/traits/passions';
+import { animosityDue, hatesTarget } from '@/systems/wfrp/rules/traits/passions';
+import { groupLabel } from '@/systems/wfrp/rules/traits/creature-group';
 import type { BattleParticipant } from '@/types/battle';
 
 export interface PsychologyPanel {

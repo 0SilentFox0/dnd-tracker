@@ -1,6 +1,7 @@
-import { FESTERING_RENEW_DAYS } from '../downtime/constants';
-import { type Ailment, AILMENTS_MAX } from '../downtime/types';
-import type { WfrpPendingAilment } from './spell-state';
+import { FESTERING_RENEW_DAYS } from './constants';
+import { type Ailment } from './types';
+import { AILMENTS_MAX } from '../spell-state';
+import type { WfrpPendingAilment } from '../spell-state';
 
 const DISEASE_DAYS = 7;
 

@@ -1,5 +1,5 @@
 import type { CharacteristicKey } from '../characteristics/constants';
-import type { TestOutcome } from '../downtime/types';
+import type { TestOutcome } from '../percentile/resolve';
 import type { ExposureDegree, ExposureSkill } from './constants';
 
 import type { LogLine } from '@/types/text';

@@ -1,6 +1,6 @@
 import { participantStats } from '../combat/participant';
 import type { EditionProfile } from '../edition/profiles';
-import { ARMOUR_SL_PER_AP } from './constants';
+import { ARMOUR_SL_PER_AP } from '../equipment/constants';
 
 import type { BattleParticipant } from '@/types/battle';
 

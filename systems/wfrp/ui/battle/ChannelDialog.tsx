@@ -9,7 +9,7 @@ import { HUD_SURFACE, HudButton } from '@/components/hud';
 import type { ChannelDialogProps } from '@/components/systems/types';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { cn } from '@/lib/utils';
-import { useChannelAction } from '@/systems/wfrp/hooks/useChannelAction';
+import { useChannelAction } from '@/systems/wfrp/hooks/magic/useChannelAction';
 
 export function ChannelDialog({
     hero,

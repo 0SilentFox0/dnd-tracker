@@ -8,7 +8,8 @@ import {
 import { advanceCost } from '../cost';
 import { DEFAULT_ADVANCEMENT_RULES as RULES } from '../defaults';
 import { planPurchase, type PurchaseInput } from '../plan';
-import { availableXp, talentGroups } from '../talent-groups';
+import { availableXp } from '../xp';
+import { talentGroups } from '../../talents/groups';
 import { planUndo } from '../undo';
 
 import { ruleSystemOf } from '@/lib/utils/rules/systems';

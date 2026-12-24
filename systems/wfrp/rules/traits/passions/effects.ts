@@ -5,11 +5,8 @@ import { hasCreatureTrait, isSwarm } from '@/systems/wfrp/rules/traits/creature'
 import { isAfraid } from '@/systems/wfrp/rules/traits/fear';
 import { isFrenzied } from '@/systems/wfrp/rules/traits/frenzy';
 import { psychBlocked } from '@/systems/wfrp/rules/traits/passions/blocked';
-import {
-    compelTargets,
-    groupsOf,
-    inGroup,
-} from '@/systems/wfrp/rules/traits/passions/table';
+import { compelTargets, groupsOf } from '@/systems/wfrp/rules/traits/passions/table';
+import { inGroup } from '@/systems/wfrp/rules/traits/creature-group';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 

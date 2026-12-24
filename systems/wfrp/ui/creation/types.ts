@@ -1,3 +1,3 @@
-import type { useWfrpDraftForm } from '@/systems/wfrp/hooks';
+import type { useWfrpDraftForm } from '@/systems/wfrp/hooks/creation';
 
 export type WfrpDraftFormState = ReturnType<typeof useWfrpDraftForm>;

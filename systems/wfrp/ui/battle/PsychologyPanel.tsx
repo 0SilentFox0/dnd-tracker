@@ -6,7 +6,7 @@ import { HudButton } from '@/components/hud';
 import type { HeroPanelProps } from '@/components/systems/types';
 import { dynamicTextRef } from '@/lib/i18n/text-ref';
 import { useText } from '@/lib/i18n/use-text';
-import { usePsychologyPanel } from '@/systems/wfrp/hooks/usePsychologyPanel';
+import { usePsychologyPanel } from '@/systems/wfrp/hooks/psychology/usePsychologyPanel';
 import { wfrpIcon } from '@/systems/wfrp/ui/icons';
 
 function PassionGlyph({ passion }: { passion: string }) {

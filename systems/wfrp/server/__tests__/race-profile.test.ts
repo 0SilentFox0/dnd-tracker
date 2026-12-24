@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { prisma } from '@/lib/db';
 import type { SpeciesProfile } from '@/systems/wfrp/rules/creation';
-import { WFRP_CONTENT_REFS } from '@/systems/wfrp/server/content/refs';
+import { WFRP_CONTENT_REFS } from '@/systems/wfrp/server/careers/content-refs';
 import {
     listRaceProfiles,
     saveRaceProfile,

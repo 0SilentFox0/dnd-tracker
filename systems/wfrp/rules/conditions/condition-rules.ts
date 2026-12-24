@@ -1,4 +1,4 @@
-import type { WfrpConditionRule, WfrpConditionRules } from '../magic/spell-state';
+import type { WfrpConditionRule, WfrpConditionRules } from '../spell-state';
 import { wfrpState, withWfrpState } from '../state';
 
 import type { BattleParticipant } from '@/types/battle';

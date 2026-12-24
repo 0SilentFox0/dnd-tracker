@@ -25,7 +25,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock('@/lib/hooks/characters', () => ({
     useCharacter: () => mocks.character,
 }));
-vi.mock('@/systems/wfrp/hooks', async (orig) => ({
+vi.mock('@/systems/wfrp/hooks/careers', async (orig) => ({
     ...(await orig<object>()),
     useCareerOps: () => ({
         setCareer: vi.fn(),

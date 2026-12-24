@@ -1,6 +1,6 @@
 import { useTranslations } from 'next-intl';
 
-import { BLESSING_OVERCAST } from '../../rules/magic/constants';
+import { BLESSING_OVERCAST } from '../../rules/percentile/blessing';
 import type { FortuneInput } from '../../rules/percentile/fortune';
 
 import { HudButton } from '@/components/hud';

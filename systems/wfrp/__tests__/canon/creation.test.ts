@@ -15,7 +15,7 @@ import {
     SKILL_PURCHASE_CAP,
     startingWealth,
 } from '@/systems/wfrp/rules/creation';
-import { parseProfile } from '@/systems/wfrp/rules/creation/schema';
+import { parseProfile } from '@/systems/wfrp/rules/species/schema';
 
 const profile = parseProfile({
     move: 4,

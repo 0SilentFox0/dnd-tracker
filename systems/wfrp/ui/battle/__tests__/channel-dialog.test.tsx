@@ -12,7 +12,7 @@ const actions = vi.hoisted(() => ({
 
 const hook = vi.hoisted(() => vi.fn());
 
-vi.mock('@/systems/wfrp/hooks/useChannelAction', () => ({
+vi.mock('@/systems/wfrp/hooks/magic/useChannelAction', () => ({
     useChannelAction: hook,
 }));
 

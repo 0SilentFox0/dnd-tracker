@@ -52,7 +52,7 @@ vi.mock('@/lib/hooks/campaigns', () => ({
 vi.mock('@/lib/hooks/feats', () => ({
     useFeats: () => ({ data: [{ id: 'f1', name: 'Меткий' }] }),
 }));
-vi.mock('@/systems/wfrp/hooks', async (orig) => ({
+vi.mock('@/systems/wfrp/hooks/careers', async (orig) => ({
     ...(await orig<object>()),
     useCareerOps: () => ({
         setCareer: mocks.setCareer,

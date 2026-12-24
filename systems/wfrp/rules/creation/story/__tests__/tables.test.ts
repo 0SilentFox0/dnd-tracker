@@ -1,7 +1,7 @@
 import { createTranslator } from 'use-intl/core';
 import { describe, expect, it } from 'vitest';
 
-import { APPEARANCE_COLOURS } from '../colours';
+import { APPEARANCE_COLOURS } from '@/systems/wfrp/rules/species/colours';
 import { rollStory, STORY_TABLES } from '../tables';
 import {
     APPEARANCE_QUESTIONS,

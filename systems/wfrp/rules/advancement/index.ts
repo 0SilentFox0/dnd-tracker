@@ -1,8 +1,3 @@
-import { readCharacteristics } from '../characteristics/keys';
-import { talentGroups } from './talent-groups';
-
-import type { RuleSystemAdvancement } from '@/lib/utils/rules/systems/types';
-
 export { advancementFor, CANON_TALENT_COST } from './canon';
 export {
     CAREER_ADVANCE_XP,
@@ -32,13 +27,6 @@ export {
 } from './plan';
 export type { AdvancementRules, AdvancementTrack } from './rules';
 export {
-    boughtSpellsOf,
-    quoteSpell,
-    type SpellPurchaseCtx,
-    type SpellQuote,
-} from './spell-purchase';
-export { availableXp, talentGroups } from './talent-groups';
-export {
     type AdvanceMod,
     advanceModFor,
     NO_MODS,
@@ -48,8 +36,4 @@ export {
     talentFlagsOf,
 } from './talent-mods';
 export { planUndo, type UndoResult } from './undo';
-
-export const WFRP_ADVANCEMENT: RuleSystemAdvancement = {
-    talentsOf: (row) => readCharacteristics(row).talents,
-    talentGroups,
-};
+export { availableXp } from './xp';

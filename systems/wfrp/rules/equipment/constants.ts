@@ -69,3 +69,6 @@ export const WEAPON_SLOTS: ReadonlySet<string> = new Set([
 
 /** Only a two-handed weapon wielded in the melee slot frees no hand for a shield; a stowed bow does not */
 export const MELEE_SLOT = 'weapon';
+
+/** Casting SL lost per AP worn (p237) */
+export const ARMOUR_SL_PER_AP = 1;

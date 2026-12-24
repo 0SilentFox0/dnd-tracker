@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { SwitchField } from '@/components/ui/switch-field';
-import type { GrantForm } from '@/systems/wfrp/hooks';
+import type { GrantForm } from '@/systems/wfrp/hooks/corruption';
 import {
     EXPOSURE_DEGREES,
     EXPOSURE_SKILLS,

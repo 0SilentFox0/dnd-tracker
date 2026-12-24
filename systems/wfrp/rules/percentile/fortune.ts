@@ -1,6 +1,6 @@
 import { ACCEPTED_SPOTS, type HitSpot } from '../combat/constants';
 import { fateLeftOf } from '../combat/fate';
-import { BLESSING_OVERCAST, type BlessingDimension } from '../magic/constants';
+import { BLESSING_OVERCAST, type BlessingDimension } from './blessing';
 import type { WfrpParticipantState } from '../slots';
 import { wfrpState } from '../state';
 import type { ForcedResult } from './resolve';

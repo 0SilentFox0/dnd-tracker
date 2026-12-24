@@ -8,6 +8,14 @@ export type SlModel = 'clamped' | 'final';
 
 export type PercentileOutcome = 'critical' | 'success' | 'failure' | 'fumble';
 
+/** A finished test as journals and summaries keep it */
+export type TestOutcome = {
+    roll: number;
+    target: number;
+    sl: number;
+    outcome: PercentileOutcome;
+};
+
 export interface PercentileTestInput {
     target: number;
     slModifier?: number;

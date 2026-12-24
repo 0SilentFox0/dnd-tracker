@@ -9,28 +9,8 @@ import { conditionLevel } from '@/systems/wfrp/rules/conditions/levels';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
 import { trait } from '@/systems/wfrp/rules/traits/__tests__/fixtures';
-import {
-    animosityDue,
-    animosityToward,
-    compelTargets,
-    groupKey,
-    groupLabel,
-    groupsOf,
-    hatesTarget,
-    HATRED_SL_BONUS,
-    inGroup,
-    isPsychImmune,
-    norm,
-    passionsOf,
-    releasePassion,
-    tryEnterFrenzy,
-    ventAnimosity,
-    ventOnAttack,
-    wfrpFrenzyRoundStart,
-    wfrpFrenzyTurnStart,
-    wfrpPassionsJoin,
-    wfrpPassionsRoundStart,
-} from '@/systems/wfrp/rules/traits/passions';
+import { animosityDue, animosityToward, compelTargets, groupsOf, hatesTarget, HATRED_SL_BONUS, isPsychImmune, passionsOf, releasePassion, tryEnterFrenzy, ventAnimosity, ventOnAttack, wfrpFrenzyRoundStart, wfrpFrenzyTurnStart, wfrpPassionsJoin, wfrpPassionsRoundStart } from '@/systems/wfrp/rules/traits/passions';
+import { groupKey, groupLabel, inGroup, norm } from '@/systems/wfrp/rules/traits/creature-group';
 import type { BattleParticipant } from '@/types/battle';
 
 const canon = RulesetSchema.parse({

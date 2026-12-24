@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 
-vi.mock('@/systems/wfrp/hooks/useMalignantToggle', () => ({
+vi.mock('@/systems/wfrp/hooks/magic/useMalignantToggle', () => ({
     useMalignantToggle: () => ({
         available: false,
         on: false,

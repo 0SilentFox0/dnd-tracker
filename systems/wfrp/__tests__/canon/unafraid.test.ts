@@ -5,7 +5,7 @@ import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import { wfrpAbilitiesOf } from '@/systems/wfrp/rules/combat/participant';
 import { trait } from '@/systems/wfrp/rules/traits/__tests__/fixtures';
-import { groupKey } from '@/systems/wfrp/rules/traits/passions/table';
+import { groupKey } from '@/systems/wfrp/rules/traits/creature-group';
 import { wfrpPsychology } from '@/systems/wfrp/rules/traits/psychology';
 import type { BattleParticipant } from '@/types/battle';
 

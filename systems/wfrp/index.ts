@@ -1,4 +1,4 @@
-import { WFRP_ADVANCEMENT } from './rules/advancement';
+import { WFRP_ADVANCEMENT } from './rules/talents';
 import { woundsBreakdown, woundsMax } from './rules/characteristics/derive';
 import { keepForeign } from './rules/characteristics/foreign';
 import {
@@ -38,7 +38,7 @@ import {
     wfrpAttackTarget,
 } from './rules/combat/resolve-attack';
 import { wfrpFlagellantFrenzy } from './rules/combat/talent-flags';
-import { wfrpVentAfterAttack } from './rules/combat/vent-after-attack';
+import { wfrpVentAfterAttack } from './rules/traits/passions/vent';
 import { tuneWfrpReload } from './rules/combat/weapon-flaws';
 import { WFRP_CONDITIONS } from './rules/conditions';
 import { WFRP_CONDITION_SET } from './rules/conditions/standard-set';

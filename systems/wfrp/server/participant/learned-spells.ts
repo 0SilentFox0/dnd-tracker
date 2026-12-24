@@ -3,7 +3,7 @@ import type { LearnedSpellsLoader } from '@/lib/server/systems/types';
 import { readSpellLists } from '@/lib/utils/battle/kit';
 import { logger } from '@/lib/utils/common/logger';
 import { WfrpSpellListSchema } from '@/systems/wfrp/rules/ability-effects';
-import { WFRP_ADVANCEMENT } from '@/systems/wfrp/rules/advancement';
+import { WFRP_ADVANCEMENT } from '@/systems/wfrp/rules/talents';
 
 type SpellRow = { id: string; lists?: unknown };
 

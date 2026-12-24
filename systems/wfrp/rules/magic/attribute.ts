@@ -14,7 +14,7 @@ import { applyWfrpBackfire } from './backfire';
 import { applyWfrpBodyEffects } from './body-effects';
 import { applyWfrpCleanse } from './cleanse';
 import { applyWfrpSlay } from './slay';
-import type { WfrpConditionRule } from './spell-state';
+import type { WfrpConditionRule } from '../spell-state';
 import {
     applyVariantSuffocate,
     castVariantOf,

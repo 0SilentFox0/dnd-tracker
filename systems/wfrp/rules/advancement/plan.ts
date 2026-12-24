@@ -15,7 +15,7 @@ import {
     boughtSpellsOf,
     quoteSpell,
     type SpellPurchaseCtx,
-} from './spell-purchase';
+} from '../magic/spell-purchase';
 import {
     advanceModFor,
     purchaseExcluded,

@@ -40,12 +40,10 @@ export {
 } from '@/systems/wfrp/rules/skills/catalog';
 
 // Careers and downtime, open while the first modules leave the base
-export { WFRP_ADVANCEMENT } from '@/systems/wfrp/rules/advancement';
-export {
-    type Ailment,
-    AILMENTS_MAX,
-} from '@/systems/wfrp/rules/downtime/types';
-export type { WfrpPending } from '@/systems/wfrp/rules/magic/spell-state';
+export { WFRP_ADVANCEMENT } from '@/systems/wfrp/rules/talents';
+export { type Ailment } from '@/systems/wfrp/rules/downtime/types';
+export { AILMENTS_MAX } from '@/systems/wfrp/rules/spell-state';
+export type { WfrpPending } from '@/systems/wfrp/rules/spell-state';
 
 // Percentile tests and tables
 export { resolveModeSources } from '@/systems/wfrp/rules/percentile/advantage';

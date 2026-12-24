@@ -16,7 +16,7 @@ import {
     pendingOf,
     type WfrpPending,
     type WfrpPendingAilment,
-} from '@/systems/wfrp/rules/magic/spell-state';
+} from '@/systems/wfrp/rules/spell-state';
 import { sessionUsedOf } from '@/systems/wfrp/rules/percentile/session-power';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { withWfrpState } from '@/systems/wfrp/rules/state';

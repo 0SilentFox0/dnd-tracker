@@ -4,7 +4,7 @@ import {
     pendingOf,
     readPending,
     takePending,
-} from './magic/spell-state';
+} from './spell-state';
 import { sessionUsedOf, sessionUsedRecord } from './percentile/session-power';
 import { wfrpState } from './state';
 

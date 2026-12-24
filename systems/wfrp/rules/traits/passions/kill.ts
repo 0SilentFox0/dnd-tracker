@@ -2,7 +2,8 @@ import { inPlay, replaceParticipant } from '@/lib/utils/battle/kit';
 import type { AfterAttackHook } from '@/lib/utils/rules/systems/types';
 import { editionOf } from '@/systems/wfrp/rules/edition';
 import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
-import { inGroup, passionsOf } from '@/systems/wfrp/rules/traits/passions/table';
+import { inGroup } from '@/systems/wfrp/rules/traits/creature-group';
+import { passionsOf } from '@/systems/wfrp/rules/traits/passions/table';
 
 /** A blow that drops a member of a `slAfterKill` Hatred group marks it on the attacker; a mark whose Hatred is gone is dropped (p227) */
 export const wfrpHatredKill: AfterAttackHook = (ctx) => {

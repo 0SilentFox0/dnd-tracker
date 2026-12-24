@@ -5,7 +5,7 @@ import { WEAPON_REACHES } from './equipment/constants';
 import { qualityList } from './equipment/guard';
 import type { QualityRef } from './equipment/qualities';
 import type { WfrpWeaponStats } from './equipment/stats';
-import { readSpellState, type WfrpSpellState } from './magic/spell-state';
+import { readSpellState, type WfrpSpellState } from './spell-state';
 import type {
     PercentileAttackDetails,
     PercentileCastDetails,

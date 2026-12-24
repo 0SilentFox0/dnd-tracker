@@ -1,5 +1,5 @@
 import { loadFeatsById } from '@/lib/server/systems/kit';
-import { WFRP_ADVANCEMENT } from '@/systems/wfrp/rules/advancement';
+import { WFRP_ADVANCEMENT } from '@/systems/wfrp/rules/talents';
 import type { Characteristics } from '@/systems/wfrp/rules/characteristics/keys';
 import type { Ability } from '@/types/abilities';
 import type { FeatData } from '@/types/choices';

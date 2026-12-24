@@ -9,7 +9,7 @@ import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 import {
     parseSpeciesProfile,
     profileRefIds,
-} from '@/systems/wfrp/server/draft/profile-refs';
+} from '@/systems/wfrp/server/species-profile';
 
 const speciesProfiles = async (db: SyncDb, campaignId: string) =>
     (

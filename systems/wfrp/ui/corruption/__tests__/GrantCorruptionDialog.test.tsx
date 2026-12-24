@@ -24,7 +24,7 @@ vi.mock('@/lib/hooks/campaigns', async (orig) => ({
     useCampaignRules: () => mocks.rules,
 }));
 
-vi.mock('@/systems/wfrp/hooks', async (orig) => ({
+vi.mock('@/systems/wfrp/hooks/corruption', async (orig) => ({
     ...(await orig<object>()),
     useGrantCorruption: () => mocks.grant,
     useUndoCorruption: () => ({ mutateOk: mocks.undo, isPending: false }),

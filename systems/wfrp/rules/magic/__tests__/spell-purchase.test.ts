@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { DEFAULT_ADVANCEMENT_RULES } from '../defaults';
-import type { PurchaseInput } from '../plan';
+import { DEFAULT_ADVANCEMENT_RULES } from '../../advancement/defaults';
+import type { PurchaseInput } from '../../advancement/plan';
 import type { SpellPurchaseCtx } from '../spell-purchase';
-import { planPurchase, planUndo } from '..';
+import { planPurchase, planUndo } from '../../advancement';
 
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import { type SpellPick, spellXpPrice } from '@/systems/wfrp/rules/magic/spell-picks';

@@ -7,7 +7,7 @@ import { ContentError } from '@/lib/server/content/errors';
 import { writeCharacterLog } from '@/lib/server/systems/kit';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
-import { AILMENTS_MAX } from '@/systems/wfrp/rules/downtime/types';
+import { AILMENTS_MAX } from '@/systems/wfrp/rules/spell-state';
 import { grantCorruptionIn } from '@/systems/wfrp/server/corruption-handler';
 import { settlePending } from '@/systems/wfrp/server/pending-handler';
 

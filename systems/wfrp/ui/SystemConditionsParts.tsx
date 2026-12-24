@@ -11,7 +11,7 @@ import { SelectField } from '@/components/ui/select-field';
 import { CONDITION_LIMITS } from '@/lib/constants/battle';
 import { dynamicTextRef } from '@/lib/i18n/text-ref';
 import { useText } from '@/lib/i18n/use-text';
-import { useMalignantToggle } from '@/systems/wfrp/hooks/useMalignantToggle';
+import { useMalignantToggle } from '@/systems/wfrp/hooks/magic/useMalignantToggle';
 import { useMountedSwitch } from '@/systems/wfrp/hooks/useMountedSwitch';
 import { WFRP_CONDITIONS } from '@/systems/wfrp/rules/conditions';
 import { wfrpIcon } from '@/systems/wfrp/ui/icons';

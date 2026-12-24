@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { rollAppearance } from '../appearance';
 
-import type { SpeciesProfile } from '@/systems/wfrp/rules/creation/profile';
+import type { SpeciesProfile } from '@/systems/wfrp/rules/species/profile';
 
 const a: NonNullable<SpeciesProfile['appearance']> = {
     age: { base: 14, dice: 2 },

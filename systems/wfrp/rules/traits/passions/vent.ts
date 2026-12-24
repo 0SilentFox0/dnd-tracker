@@ -1,4 +1,4 @@
-import { ventOnAttack } from '../traits/passions';
+import { ventOnAttack } from './effects';
 
 import type { AfterAttackHook } from '@/lib/utils/rules/systems/types';
 

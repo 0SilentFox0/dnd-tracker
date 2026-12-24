@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { armourSl } from '../armour';
 import { wfrpCastTest } from '../cast-test';
-import { ARMOUR_SL_PER_AP } from '../constants';
+import { ARMOUR_SL_PER_AP } from '../../equipment/constants';
 import { caster } from './fixtures';
 
 import { mulberry32 } from '@/lib/utils/common/rng';

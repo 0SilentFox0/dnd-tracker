@@ -42,7 +42,7 @@ import { useEscape } from '@/lib/hooks/common';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import { errorMessage } from '@/lib/utils/common/error-message';
 import type { WfrpDraftIdentityInput } from '@/systems/wfrp/api/types';
-import { useWfrpDraftForm } from '@/systems/wfrp/hooks';
+import { useWfrpDraftForm } from '@/systems/wfrp/hooks/creation';
 import type { WfrpQuizStepId } from '@/systems/wfrp/rules/creation/quiz';
 
 const STEPS: Record<

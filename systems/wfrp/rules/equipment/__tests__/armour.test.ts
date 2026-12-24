@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { ARMOUR_SL_PER_AP } from '../../magic/constants';
+import { ARMOUR_SL_PER_AP } from '../constants';
 import { armourAp } from '../armour';
 import { AP_CAP } from '../constants';
 

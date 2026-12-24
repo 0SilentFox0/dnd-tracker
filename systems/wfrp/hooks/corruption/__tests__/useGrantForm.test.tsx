@@ -2,7 +2,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { useGrantForm } from '@/systems/wfrp/hooks/useGrantForm';
+import { useGrantForm } from '@/systems/wfrp/hooks/corruption/useGrantForm';
 import { useOpenSections } from '@/systems/wfrp/ui/battle/momentum/useOpenSections';
 
 describe('useGrantForm', () => {

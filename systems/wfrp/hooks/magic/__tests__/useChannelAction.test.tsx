@@ -3,7 +3,7 @@ import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
-import { useChannelAction } from '@/systems/wfrp/hooks/useChannelAction';
+import { useChannelAction } from '@/systems/wfrp/hooks/magic/useChannelAction';
 
 const setup = () => {
     const scene = fakeScene({ system: 'wfrp' });
