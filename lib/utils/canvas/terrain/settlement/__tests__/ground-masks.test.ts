@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest';
 
 import { getMaterial } from '@/lib/constants/terrain';
 import { mockFactory } from '@/lib/utils/canvas/terrain/settlement/__tests__/mock-ctx';
-import { groundAlpha, groundWaterExtra, settlementGround } from '@/lib/utils/canvas/terrain/settlement/ground-masks';
-import { createMaskSet } from '@/lib/utils/terrain/mask/layers';
+import { createSettlementGround, groundAlpha, groundWaterExtra } from '@/lib/utils/canvas/terrain/settlement/ground-masks';
+import { paintDab } from '@/lib/utils/terrain/mask/brush';
+import { createMaskSet, type MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { hashSeed, makeNoise, mulberry32 } from '@/lib/utils/terrain/settlement/rng';
 import { emptyLocationScene } from '@/lib/utils/terrain/settlement/scene';
+import type { TerrainScene, TerrainStyle } from '@/types/terrain';
 
 const noise = makeNoise(mulberry32(hashSeed('t')));
 
@@ -48,73 +50,106 @@ describe('groundAlpha', () => {
     });
 });
 
-describe('settlementGround', () => {
-    const scene = () => ({ ...emptyLocationScene({ w: 1400, h: 1000 }, 3), materials: ['cobble', 'river'] });
+describe('createSettlementGround', () => {
+    const scene = (): TerrainScene => ({ ...emptyLocationScene({ w: 1400, h: 1000 }, 3), materials: ['cobble', 'river'] });
+
+    const fill = (set: MaskSet, channel: number) => {
+        for (let i = 0; i < W * W; i++) set.data[0][i * 4 + channel] = 255;
+    };
+
+    function setup(set: MaskSet, style: TerrainStyle = 'color', textures = new Map<string, CanvasImageSource>()) {
+        const f = mockFactory();
+
+        const ground = createSettlementGround(f.createCanvas);
+
+        ground.setSource({ scene: { ...scene(), style }, set, tex: textures, style });
+
+        const out = f.createCanvas(10, 10).getContext('2d')!;
+
+        const calls = () => f.made.flatMap((rec) => rec.calls);
+
+        return { f, ground, out, calls };
+    }
 
     it('without painted masks paints nothing and has no water', () => {
-        const set = createMaskSet(W, W, 1);
+        const { f, ground, out } = setup(createMaskSet(W, W, 1));
 
-        const f = mockFactory();
+        ground.paint(out);
+        ground.cut(out);
 
-        const g = settlementGround(scene(), set, new Map(), 'color', f.createCanvas);
-
-        const out = f.createCanvas(10, 10);
-
-        g.paint(out.getContext('2d')!);
-
-        expect(g.water).toBeNull();
+        expect(ground.water()).toBeNull();
         expect(f.made).toHaveLength(1);
+        expect(f.made[0].calls).toHaveLength(0);
     });
 
-    it.each(['color', 'ink'] as const)('paints cobble with its texture in %s', (style) => {
+    it.each(['color', 'ink'] as const)('paints cobble with its texture in %s, copied to a canvas once', (style) => {
         const set = createMaskSet(W, W, 1);
 
-        for (let i = 0; i < W * W; i++) set.data[0][i * 4] = 255;
-
-        const f = mockFactory();
+        fill(set, 0);
 
         const texture = { width: 8, height: 8 } as unknown as CanvasImageSource;
 
-        const textures = new Map([[getMaterial('cobble').look[style].texture, texture]]);
+        const { ground, out, calls } = setup(set, style, new Map([[getMaterial('cobble').look[style].texture, texture]]));
 
-        settlementGround({ ...scene(), style }, set, textures, style, f.createCanvas).paint(f.createCanvas(10, 10).getContext('2d')!);
+        ground.paint(out);
+        ground.paint(out);
 
-        expect(f.made.flatMap((rec) => rec.calls).some(({ name, args }) => name === 'createPattern' && args[0] === texture)).toBe(true);
+        expect(calls().filter(({ name, args }) => name === 'drawImage' && args[0] === texture)).toHaveLength(1);
+        expect(calls().filter(({ name }) => name === 'createPattern')).toHaveLength(2);
     });
 
     it('river paint feeds the water mask and is not painted as ground', () => {
         const set = createMaskSet(W, W, 1);
 
-        for (let i = 0; i < W * W; i++) set.data[0][i * 4 + 1] = 255;
+        fill(set, 1);
 
-        const f = mockFactory();
+        const { f, ground, out } = setup(set);
 
-        const g = settlementGround(scene(), set, new Map(), 'color', f.createCanvas);
+        ground.paint(out);
 
-        const out = f.createCanvas(10, 10);
-
-        const before = f.made.length;
-
-        g.paint(out.getContext('2d')!);
-
-        expect(g.water?.mask.some((v) => v > 0)).toBe(true);
-        expect(f.made.length).toBe(before);
+        expect(f.made).toHaveLength(1);
+        expect(ground.water()?.mask.some((v) => v > 0)).toBe(true);
         expect(groundWaterExtra(scene(), set)?.w).toBe(W);
     });
 
-    it('a painted ground channel draws through a mask layer', () => {
+    it('keeps the water object until the painted water changes', () => {
         const set = createMaskSet(W, W, 1);
 
-        for (let i = 0; i < W * W; i++) set.data[0][i * 4] = 255;
+        fill(set, 1);
 
-        const f = mockFactory();
+        const { ground } = setup(set);
 
-        const g = settlementGround(scene(), set, new Map(), 'ink', f.createCanvas);
+        const water = ground.water();
 
-        const out = f.createCanvas(10, 10);
+        const stroke = (channel: number, mode: 'paint' | 'erase') => ground.touch(paintDab(set, channel, { x: 20, y: 20, radius: 6, softness: 0, strength: 1 }, mode), [0]);
 
-        g.paint(out.getContext('2d')!);
+        stroke(1, 'paint');
+        expect(ground.water()).toBe(water);
+        stroke(1, 'erase');
+        expect(ground.water()).not.toBe(water);
+        expect(ground.water()?.mask[20 * W + 20]).toBe(0);
+    });
 
-        expect(f.made.length).toBeGreaterThan(1);
+    it('a touched rect of the masks is told in units of the settlement, with what the scaling mixes in', () => {
+        const { ground } = setup(createMaskSet(W, W, 1));
+
+        const s = scene().settlement!;
+
+        expect(ground.touch({ x0: 10, y0: 20, x1: 14, y1: 30 }, [0])).toEqual([(7 * s.w) / W, (17 * s.h) / W, (17 * s.w) / W, (33 * s.h) / W]);
+    });
+
+    it('a part without the material is not painted', () => {
+        const set = createMaskSet(256, 256, 1);
+
+        paintDab(set, 0, { x: 30, y: 30, radius: 10, softness: 0, strength: 1 }, 'paint');
+
+        const { ground, out, calls } = setup(set);
+
+        const s = scene().settlement!;
+
+        ground.paint(out, [s.w / 2, s.h / 2, s.w, s.h]);
+        expect(calls()).toHaveLength(0);
+        ground.paint(out, [0, 0, s.w / 4, s.h / 4]);
+        expect(calls().some(({ name }) => name === 'putImageData')).toBe(true);
     });
 });

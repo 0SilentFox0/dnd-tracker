@@ -1,7 +1,12 @@
 import { getMaterial } from '@/lib/constants/terrain';
 import { drawInkWash } from '@/lib/utils/canvas/terrain/ink-wash';
-import { patMatrix } from '@/lib/utils/canvas/terrain/settlement/style';
+import { type Coverage, createCoverage } from '@/lib/utils/canvas/terrain/settlement/coverage';
+import type { MakeCanvas } from '@/lib/utils/canvas/terrain/settlement/frame';
+import { type Box, patMatrix } from '@/lib/utils/canvas/terrain/settlement/style';
+import { asCanvas } from '@/lib/utils/canvas/terrain/settlement/textures';
+import type { PaintedWater } from '@/lib/utils/canvas/terrain/settlement/water-tex';
 import { smoothstep } from '@/lib/utils/common/easing';
+import type { DirtyRect } from '@/lib/utils/terrain/mask/brush';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { hashSeed, makeNoise, mulberry32, type ProtoNoise } from '@/lib/utils/terrain/settlement/rng';
 import type { TerrainScene, TerrainStyle } from '@/types/terrain';
@@ -12,24 +17,29 @@ const TEXTURE_SU_PER_PX = 0.45;
 
 const EDGE_NOISE = 0.3;
 
-/** Soft, noisy-edged coverage of one mask channel. */
-export function groundAlpha(mask: Uint8Array | Uint8ClampedArray, w: number, h: number, channel: number, noise: ProtoNoise): Uint8ClampedArray {
-    const out = new Uint8ClampedArray(w * h);
+/** Mask px around a point that the smooth scaling of a mask canvas mixes into it. */
+const SCALING_REACH = 3;
 
-    for (let y = 0; y < h; y++) {
-        for (let x = 0; x < w; x++) {
+/** Soft, noisy-edged coverage of one mask channel, written into `out` inside `rect`. */
+export function groundAlpha(
+    mask: Uint8Array | Uint8ClampedArray,
+    w: number,
+    h: number,
+    channel: number,
+    noise: ProtoNoise,
+    out: Uint8ClampedArray = new Uint8ClampedArray(w * h),
+    { x0, y0, x1, y1 }: DirtyRect = { x0: 0, y0: 0, x1: w, y1: h }
+): Uint8ClampedArray {
+    for (let y = y0; y < y1; y++) {
+        for (let x = x0; x < x1; x++) {
             const m = mask[(y * w + x) * 4 + channel] / 255;
 
-            if (m <= 0) continue;
-
-            out[y * w + x] = Math.round(smoothstep(0.35, 0.65, m + (noise.fbm(x / 9, y / 9, 3) - 0.5) * EDGE_NOISE) * 255);
+            out[y * w + x] = m <= 0 ? 0 : Math.round(smoothstep(0.35, 0.65, m + (noise.fbm(x / 9, y / 9, 3) - 0.5) * EDGE_NOISE) * 255);
         }
     }
 
     return out;
 }
-
-type MakeCanvas = (w: number, h: number) => HTMLCanvasElement;
 
 const defaultCanvas: MakeCanvas = (w, h) => {
     const c = document.createElement('canvas');
@@ -54,10 +64,23 @@ function groundMaterial(id: string) {
 
 interface Layer {
     id: string;
-    alpha: Uint8ClampedArray;
+    /** Index of the mask texture it is painted in. */
+    mask: number;
+    cover: Coverage;
 }
 
-function layersOf(scene: TerrainScene, set: MaskSet) {
+interface Layers {
+    w: number;
+    h: number;
+    ground: Layer[];
+    water: Layer[];
+    /** All painted water together. */
+    pool: Coverage;
+}
+
+function layersOf(scene: TerrainScene, set: MaskSet, createCanvas: MakeCanvas): Layers {
+    const { w, h } = set;
+
     const noise = makeNoise(mulberry32(hashSeed(`m${scene.seed}`)));
 
     const ground: Layer[] = [];
@@ -65,126 +88,197 @@ function layersOf(scene: TerrainScene, set: MaskSet) {
     const water: Layer[] = [];
 
     scene.materials.forEach((id, i) => {
-        const data = set.data[i >> 2];
+        if (!set.data[i >> 2] || !groundMaterial(id)) return;
 
-        if (!data || !groundMaterial(id)) return;
+        const cover = createCoverage(w, h, createCanvas, (out, rect) => groundAlpha(set.data[i >> 2], w, h, i & 3, noise, out, rect));
 
-        const alpha = groundAlpha(data, set.w, set.h, i & 3, noise);
-
-        if (!alpha.some((v) => v > 0)) return;
-
-        (isWaterMaterial(id) ? water : ground).push({ id, alpha });
+        (isWaterMaterial(id) ? water : ground).push({ id, mask: i >> 2, cover });
     });
 
-    return { ground, water };
+    const pool = createCoverage(w, h, createCanvas, (out, rect) => {
+        const { x0, y0, x1, y1 } = rect;
+
+        const some = water.filter((l) => l.cover.anyIn(rect));
+
+        for (let y = y0; y < y1; y++)
+            for (let i = y * w + x0; i < y * w + x1; i++) out[i] = some.reduce((max, l) => Math.max(max, l.cover.alpha[i]), 0);
+    });
+
+    return { w, h, ground, water, pool };
 }
 
-function waterMask(layers: Layer[], size: number): Uint8Array {
-    const out = new Uint8Array(size);
+const wholeOf = ({ w, h }: Layers): DirtyRect => ({ x0: 0, y0: 0, x1: w, y1: h });
 
-    for (const l of layers) for (let i = 0; i < size; i++) if (l.alpha[i] > out[i]) out[i] = l.alpha[i];
-
-    return out;
-}
+const waterOf = (l: Layers): PaintedWater | null => (l.pool.anyIn(wholeOf(l)) ? { mask: new Uint8Array(l.pool.alpha.buffer), w: l.w, h: l.h } : null);
 
 /** Painted water as a coverage mask for the water field; null without any water material painted. */
-export function groundWaterExtra(scene: TerrainScene, set: MaskSet): { mask: Uint8Array; w: number; h: number } | null {
-    if (scene.mode !== 'location') return null;
-
-    const { water } = layersOf(scene, set);
-
-    return water.length ? { mask: waterMask(water, set.w * set.h), w: set.w, h: set.h } : null;
+export function groundWaterExtra(scene: TerrainScene, set: MaskSet): PaintedWater | null {
+    return scene.mode === 'location' ? waterOf(layersOf(scene, set, defaultCanvas)) : null;
 }
 
-export interface SettlementGround {
-    paint(c: CanvasRenderingContext2D): void;
-    /** Clears the painted water out of the content so the water shader shows through. */
-    cut(c: CanvasRenderingContext2D): void;
-    water: { mask: Uint8Array; w: number; h: number } | null;
+export interface GroundSource {
+    scene: TerrainScene;
+    set: MaskSet;
+    tex: Map<string, CanvasImageSource>;
+    style: TerrainStyle;
 }
+
+/** `area` is the part of the settlement the canvas shows; absent = all of it. */
+type PaintPart = (c: CanvasRenderingContext2D, area?: Box) => void;
 
 /**
  * Painted ground materials for a settlement scene: each is a texture (a wash over paper in ink) masked by its soft-edged
  * channel and drawn between the generated ground and the fields; water materials only feed the water field.
  */
-export function settlementGround(scene: TerrainScene, set: MaskSet, tex: Map<string, CanvasImageSource>, style: TerrainStyle, createCanvas: MakeCanvas = defaultCanvas): SettlementGround {
-    const { ground, water } = layersOf(scene, set);
+export interface SettlementGround {
+    /** Another scene, other masks, materials or textures. */
+    setSource(source: GroundSource): void;
+    /** The masks changed inside `rect` of the textures `only` (absent = anywhere): the part of the settlement to paint anew. */
+    touch(rect?: DirtyRect | null, only?: readonly number[] | null): Box | null;
+    paint: PaintPart;
+    /** Clears the painted water out of the content so the water shader shows through. */
+    cut: PaintPart;
+    /** The same object until the painted water changes. */
+    water(): PaintedWater | null;
+}
 
-    const s = scene.settlement;
+export function createSettlementGround(createCanvas: MakeCanvas = defaultCanvas): SettlementGround {
+    let source: GroundSource | null = null;
 
-    const maskCanvas = (alpha: Uint8ClampedArray) => {
-        const cv = createCanvas(set.w, set.h);
+    let layers: Layers | null = null;
 
-        const ctx = cv.getContext('2d')!;
+    let water: { version: number; value: PaintedWater | null } | null = null;
 
-        const img = ctx.createImageData(set.w, set.h);
+    let spare: HTMLCanvasElement | null = null;
 
-        for (let i = 0; i < alpha.length; i++) img.data[i * 4 + 3] = alpha[i];
+    const textures = new Map<CanvasImageSource, HTMLCanvasElement>();
 
-        ctx.putImageData(img, 0, 0);
+    function textureOf(path: string): HTMLCanvasElement | null {
+        const img = source!.tex.get(path);
 
-        return cv;
-    };
+        if (!img) return null;
 
-    const withMask = (c: CanvasRenderingContext2D, alpha: Uint8ClampedArray, draw: (t: CanvasRenderingContext2D) => void, op: 'destination-in' | 'destination-out') => {
-        if (!s) return;
+        const canvas = textures.get(img) ?? asCanvas(img, createCanvas);
 
-        const m = c.getTransform();
+        textures.set(img, canvas);
 
-        const t = createCanvas(c.canvas.width, c.canvas.height);
+        return canvas;
+    }
 
-        const tc = t.getContext('2d')!;
+    /** A cleared canvas of that size; the last one is kept, parts of a map are all of one size. */
+    function scratch(w: number, h: number): CanvasRenderingContext2D {
+        const kept = spare?.width === w && spare.height === h;
 
-        tc.setTransform(m);
-        draw(tc);
-        tc.globalCompositeOperation = op;
-        tc.imageSmoothingQuality = 'high';
-        tc.drawImage(maskCanvas(alpha), 0, 0, s.w, s.h);
-        c.save();
-        c.setTransform(1, 0, 0, 1, 0, 0);
-        c.drawImage(t, 0, 0);
-        c.restore();
-    };
+        spare = kept ? spare! : createCanvas(w, h);
+
+        const c = spare.getContext('2d')!;
+
+        if (kept) {
+            c.setTransform(1, 0, 0, 1, 0, 0);
+            c.globalCompositeOperation = 'source-over';
+            c.clearRect(0, 0, w, h);
+        }
+
+        return c;
+    }
+
+    function maskRect({ w, h }: Layers, s: { w: number; h: number }, area: Box | undefined): DirtyRect {
+        const [x0, y0, x1, y1] = area ?? [0, 0, s.w, s.h];
+
+        return {
+            x0: Math.floor((x0 / s.w) * w) - SCALING_REACH,
+            y0: Math.floor((y0 / s.h) * h) - SCALING_REACH,
+            x1: Math.ceil((x1 / s.w) * w) + SCALING_REACH,
+            y1: Math.ceil((y1 / s.h) * h) + SCALING_REACH,
+        };
+    }
+
+    function fill(t: CanvasRenderingContext2D, id: string, s: { w: number; h: number }): void {
+        const { style } = source!;
+
+        const look = getMaterial(id).look[style];
+
+        const img = textureOf(look.texture);
+
+        const lay = () => {
+            const pat = img ? t.createPattern(img, 'repeat') : null;
+
+            pat?.setTransform(patMatrix(0, 0, 0, TEXTURE_SU_PER_PX));
+            t.fillStyle = pat ?? look.palette[0];
+            t.fillRect(0, 0, s.w, s.h);
+        };
+
+        if (style === 'ink' && img) drawInkWash(t, look.palette[0], s, lay);
+        else lay();
+    }
 
     return {
-        paint(c) {
-            if (!s) return;
+        setSource(next) {
+            source = next;
+            layers = layersOf(next.scene, next.set, createCanvas);
+            water = null;
+        },
+        touch(rect, only) {
+            const s = source?.scene.settlement;
 
-            for (const l of ground) {
-                const look = getMaterial(l.id).look[style];
+            if (!layers || !s) return null;
 
-                const img = tex.get(look.texture);
+            const touched = (l: Layer) => !only || only.includes(l.mask);
 
-                withMask(
-                    c,
-                    l.alpha,
-                    (t) => {
-                        const fill = () => {
-                            const pat = img ? t.createPattern(img, 'repeat') : null;
+            const { w, h, ground, water: wet, pool } = layers;
 
-                            pat?.setTransform(patMatrix(0, 0, 0, TEXTURE_SU_PER_PX));
-                            t.fillStyle = pat ?? look.palette[0];
-                            t.fillRect(0, 0, s.w, s.h);
-                        };
+            for (const l of [...ground, ...wet]) if (touched(l)) l.cover.touch(rect ?? null);
 
-                        if (style === 'ink' && img) drawInkWash(t, look.palette[0], s, fill);
-                        else fill();
-                    },
-                    'destination-in'
-                );
+            if (wet.some(touched)) pool.touch(rect ?? null);
+
+            const { x0, y0, x1, y1 } = rect ?? wholeOf(layers);
+
+            const [kx, ky] = [s.w / w, s.h / h];
+
+            return [(x0 - SCALING_REACH) * kx, (y0 - SCALING_REACH) * ky, (x1 + SCALING_REACH) * kx, (y1 + SCALING_REACH) * ky];
+        },
+        paint(c, area) {
+            const s = source?.scene.settlement;
+
+            if (!layers || !s) return;
+
+            const rect = maskRect(layers, s, area);
+
+            for (const l of layers.ground) {
+                if (!l.cover.anyIn(rect)) continue;
+
+                const t = scratch(c.canvas.width, c.canvas.height);
+
+                t.setTransform(c.getTransform());
+                fill(t, l.id, s);
+                t.globalCompositeOperation = 'destination-in';
+                t.imageSmoothingQuality = 'high';
+                t.drawImage(l.cover.canvas(), 0, 0, s.w, s.h);
+                c.save();
+                c.setTransform(1, 0, 0, 1, 0, 0);
+                c.drawImage(t.canvas, 0, 0);
+                c.restore();
             }
         },
-        cut(c) {
-            if (!s || !water.length) return;
+        cut(c, area) {
+            const s = source?.scene.settlement;
 
-            const merged = waterMask(water, set.w * set.h);
+            if (!layers || !s || !layers.pool.anyIn(maskRect(layers, s, area))) return;
 
             c.save();
             c.globalCompositeOperation = 'destination-out';
             c.imageSmoothingQuality = 'high';
-            c.drawImage(maskCanvas(new Uint8ClampedArray(merged)), 0, 0, s.w, s.h);
+            c.drawImage(layers.pool.canvas(), 0, 0, s.w, s.h);
             c.restore();
         },
-        water: water.length ? { mask: waterMask(water, set.w * set.h), w: set.w, h: set.h } : null,
+        water() {
+            if (!layers) return null;
+
+            const value = waterOf(layers);
+
+            if (water?.version !== layers.pool.version) water = { version: layers.pool.version, value };
+
+            return water.value;
+        },
     };
 }

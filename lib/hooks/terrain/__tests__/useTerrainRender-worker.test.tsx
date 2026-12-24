@@ -42,6 +42,7 @@ function scatterOnlyRenderer() {
             auto.touch(set, ...change);
         },
         hasMasks: (set: MaskSet) => current === set,
+        painted: () => Promise.resolve(),
         settleAsync: auto.settleAsync,
         draw: () => undefined,
         animated: false,

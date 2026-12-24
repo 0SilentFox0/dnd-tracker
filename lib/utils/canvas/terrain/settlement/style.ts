@@ -31,6 +31,9 @@ export const STY = {
     },
 };
 
+/** A part of the settlement in su: x0, y0, x1, y1. */
+export type Box = readonly [number, number, number, number];
+
 export type StyleKey = 'c' | 'p';
 
 export type StyleDef = (typeof STY)['c'];
@@ -57,6 +60,10 @@ export interface PaintCtx {
     labels?: { north: string };
     /** Thumbnails: no cartouche or compass. */
     bare?: true;
+    /** The canvas shows only this part of the settlement: what cannot be seen there is left out. */
+    area?: Box;
+    /** Keeps the small picture under the ground between paints: only its first paint computes the noise. */
+    noise?: (key: string, make: () => HTMLCanvasElement) => HTMLCanvasElement;
 }
 
 export const hsl = (h: number, s: number, l: number) => `hsl(${h},${s}%,${clamp(l, 4, 96)}%)`;

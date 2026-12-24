@@ -34,6 +34,17 @@ const defaultMake: MakeCanvas = (w, h) => {
     return c;
 };
 
+/** A pattern of an image element is decoded again for every canvas it is used on (~40 ms); one of a canvas is not. */
+export function asCanvas(im: CanvasImageSource, make: MakeCanvas): HTMLCanvasElement {
+    const { w, h } = sizeOf(im);
+
+    const copy = make(w, h);
+
+    copy.getContext('2d')!.drawImage(im, 0, 0);
+
+    return copy;
+}
+
 function adjusted(im: CanvasImageSource, adj: [number, number], make: MakeCanvas): HTMLCanvasElement {
     const { w, h } = sizeOf(im);
 
@@ -68,7 +79,7 @@ export function buildSettlementTextures(
     for (const b of ['savanna-grass-1', 'jungle-floor-2'] as const) {
         const im = images.get(b);
 
-        if (im) out.biome[b] = im;
+        if (im) out.biome[b] = asCanvas(im, make);
     }
 
     for (const k of ROOFS) {
@@ -83,7 +94,7 @@ export function buildSettlementTextures(
 
         const adj = ADJ[k];
 
-        const src: CanvasImageSource = adj ? adjusted(im, adj, make) : im;
+        const src = adj ? adjusted(im, adj, make) : asCanvas(im, make);
 
         out.roofSrc[k] = src;
         out.pat[k] = ctx.createPattern(src, 'repeat');

@@ -40,19 +40,26 @@ export function shadowCanvases(p: { createCanvas(w: number, h: number): HTMLCanv
     return p.shadows ? p.shadows(w, h) : [p.createCanvas(w, h), p.createCanvas(w, h)];
 }
 
+/** Blur of the shadows in su. */
+export const SHADOW_SIGMA = { contact: 2.6, cast: 1.8 } as const;
+
+/** Canvas px the widest shadow blur reaches. */
+export const shadowMargin = (scale: number): number => Math.ceil(3 * SHADOW_SIGMA.contact * scale) + 2;
+
 export function canvasFilterSupported(ctx: CanvasRenderingContext2D): boolean {
     return typeof (ctx as { filter?: unknown }).filter === 'string';
 }
 
 // shadow layers are single-colour, so on engines without ctx.filter only the alpha channel is blurred
-export function blurInto(dst: CanvasRenderingContext2D, src: HTMLCanvasElement, sigmaPx: number, alpha: number): void {
+// `margin`: how many px the source is wider than `dst` on each side
+export function blurInto(dst: CanvasRenderingContext2D, src: HTMLCanvasElement, sigmaPx: number, alpha: number, margin = 0): void {
     dst.save();
     dst.setTransform(1, 0, 0, 1, 0, 0);
     dst.globalAlpha = alpha;
 
     if (canvasFilterSupported(dst)) {
         dst.filter = `blur(${sigmaPx}px)`;
-        dst.drawImage(src, 0, 0);
+        dst.drawImage(src, -margin, -margin);
         dst.restore();
 
         return;
@@ -90,7 +97,7 @@ export function blurInto(dst: CanvasRenderingContext2D, src: HTMLCanvasElement, 
     tmp.width = w;
     tmp.height = h;
     tmp.getContext('2d')!.putImageData(img, 0, 0);
-    dst.drawImage(tmp, 0, 0);
+    dst.drawImage(tmp, -margin, -margin);
     dst.restore();
 }
 

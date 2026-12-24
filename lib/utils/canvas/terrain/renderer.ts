@@ -57,8 +57,6 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement, sharedWorker?: 
         pathLayer.set(paths, style, { world, unit, rivers })
     );
 
-    const location = createLocationSync(gl, triangle.vao);
-
     const materials = createMaterialPass(gl, triangle.vao, layerProg);
 
     const masks = createMaskTextures(gl);
@@ -66,6 +64,8 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement, sharedWorker?: 
     const stamps = createStampLayer(gl, stampProgram);
 
     const worker = sharedWorker ?? createTerrainWorker();
+
+    const location = createLocationSync(gl, triangle.vao, worker);
 
     const world = createWorldLayers(gl, triangle.vao, worker, stamps);
 
@@ -96,7 +96,7 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement, sharedWorker?: 
     }
 
     function uploadMasks(set: MaskSet, dirty?: DirtyRect | null, only?: readonly number[] | null): void {
-        if (scene?.mode === 'location') return location.uploadMasks(set);
+        if (scene?.mode === 'location') return location.uploadMasks(set, dirty, only);
 
         world.touchMasks(set, dirty, only);
         masks.queue(set, dirty, only);
@@ -151,11 +151,19 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement, sharedWorker?: 
         settle();
         onReady();
 
-        return Promise.resolve();
+        return scene?.mode === 'location' ? location.ready() : Promise.resolve();
     }
 
     async function prepareBake(set: MaskSet): Promise<void> {
         stamps.renew();
+
+        if (scene?.mode === 'location') {
+            if (!location.hasMasks(set)) location.uploadMasks(set);
+
+            location.settle();
+
+            return location.ready();
+        }
 
         if (scene?.mode !== 'world' || masks.current !== set) uploadMasks(set);
         else {
@@ -212,6 +220,7 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement, sharedWorker?: 
         },
         settle,
         settleAsync,
+        painted: () => (scene?.mode === 'location' ? location.painted() : Promise.resolve()),
         prepareBake,
         get animated() {
             return scene?.mode === 'world' || location.animated;

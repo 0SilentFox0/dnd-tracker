@@ -33,6 +33,7 @@ const stubRenderer = vi.hoisted(() => ({
     setStamps: vi.fn(),
     draw: vi.fn(),
     settle: vi.fn(),
+    painted: () => Promise.resolve(),
     settleAsync: vi.fn(async (onReady: () => void) => onReady()),
     settlementTopAlpha: vi.fn(() => null),
     animated: false,

@@ -1,9 +1,9 @@
+import { itemsIn, meets, wallBox } from '@/lib/utils/canvas/terrain/settlement/bounds';
 import { compassCenter, drawCompass, drawTitle } from '@/lib/utils/canvas/terrain/settlement/cartouche';
 import { drawStall } from '@/lib/utils/canvas/terrain/settlement/decor';
-import { blurInto, shadowCanvases } from '@/lib/utils/canvas/terrain/settlement/filter';
 import { riverCrossings, wallRuns } from '@/lib/utils/canvas/terrain/settlement/fortif';
 import { drawGroundFlat } from '@/lib/utils/canvas/terrain/settlement/ground-items';
-import { clearRiverCrossings, drawGateRoads, shadowLayers } from '@/lib/utils/canvas/terrain/settlement/paint-top';
+import { castShadows, clearRiverCrossings, drawGateRoads, startTop } from '@/lib/utils/canvas/terrain/settlement/paint-top';
 import { drawBoatStanding, drawDockStanding } from '@/lib/utils/canvas/terrain/settlement/painted/boats';
 import { drawBuildingOblique } from '@/lib/utils/canvas/terrain/settlement/painted/building';
 import { cachedFacades, facadePatterns } from '@/lib/utils/canvas/terrain/settlement/painted/facade';
@@ -17,39 +17,19 @@ import type { Pt, SBoat, Settlement } from '@/types/terrain';
 /** Cast shadows are stretched to match the raised walls. */
 const SHADOW_MUL = 1.25;
 
-export function paintTopPainted(p: PaintCtx, s: Settlement, base: CanvasImageSource, scale: number, origin: Pt = [0, 0], sprites: SettlementSprites | null = null): void {
+export function paintTopPainted(p: PaintCtx, whole: Settlement, base: CanvasImageSource, scale: number, origin: Pt = [0, 0], sprites: SettlementSprites | null = null): void {
     const { c } = p;
 
-    const pw = c.canvas.width;
+    const s = itemsIn(whole, p.area);
 
-    const ph = c.canvas.height;
-
-    c.setTransform(1, 0, 0, 1, 0, 0);
-    c.clearRect(0, 0, pw, ph);
-    c.drawImage(base, 0, 0);
-    c.setTransform(scale, 0, 0, scale, -origin[0] * scale, -origin[1] * scale);
-    c.lineCap = 'round';
-    c.lineJoin = 'round';
-
+    startTop(p, base, scale, origin);
     drawGroundFlat(p, s, true);
 
     for (const d of s.docks) drawDockStanding(p, d);
 
     const walled = !!(s.wallPoly && s.opts.wall);
 
-    const runs = wallRuns(s);
-
-    const [shA, shB] = shadowCanvases(p, pw, ph);
-
-    const sc = shA.getContext('2d') as CanvasRenderingContext2D;
-
-    const ac = shB.getContext('2d') as CanvasRenderingContext2D;
-
-    for (const k of [sc, ac]) k.setTransform(scale, 0, 0, scale, -origin[0] * scale, -origin[1] * scale);
-
-    shadowLayers(p, s, sc, ac, runs, SHADOW_MUL);
-    blurInto(c, shB, 2.6 * scale, 0.38);
-    blurInto(c, shA, 1.8 * scale, 1);
+    castShadows(p, s, wallRuns(s), scale, origin, SHADOW_MUL);
 
     if (walled) {
         drawGateRoads(p, s);
@@ -89,6 +69,8 @@ export function paintTopPainted(p: PaintCtx, s: Settlement, base: CanvasImageSou
                 drawTowerOblique(p, it.o);
                 break;
             case 'wall': {
+                if (p.area && !meets(wallBox(it.a, it.b), p.area)) break;
+
                 const mx = (it.a[0] + it.b[0]) / 2;
 
                 const my = (it.a[1] + it.b[1]) / 2;

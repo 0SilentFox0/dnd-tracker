@@ -3,7 +3,7 @@ import { facadeFor,type FacadeKind } from '@/lib/utils/canvas/terrain/settlement
 import { drawConeOblique } from '@/lib/utils/canvas/terrain/settlement/painted/fortif';
 import type { RoofLift } from '@/lib/utils/canvas/terrain/settlement/roof-planes';
 import { drawApse, drawRoofPart } from '@/lib/utils/canvas/terrain/settlement/roofs';
-import { hash2, type PaintCtx, TAU } from '@/lib/utils/canvas/terrain/settlement/style';
+import { hash2, type PaintCtx, patMatrix, TAU } from '@/lib/utils/canvas/terrain/settlement/style';
 import { rectCorners } from '@/lib/utils/terrain/settlement/geometry';
 import { liftSu, roofRiseSu } from '@/lib/utils/terrain/settlement/oblique';
 import { partsOf } from '@/lib/utils/terrain/settlement/parts';
@@ -89,6 +89,7 @@ function drawDomeOblique(p: PaintCtx, b: SBuilding, fac: Record<FacadeKind, Canv
 
     const pat = p.tex.pat.lead;
 
+    pat?.setTransform(patMatrix(b.x, b.y, 0, 0.12));
     c.fillStyle = pat ?? '#5d8a86';
     c.fill();
 

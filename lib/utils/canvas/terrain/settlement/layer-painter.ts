@@ -1,14 +1,15 @@
 import { STAMP_CATALOG } from '@/lib/constants/terrain/stamps';
 import type { MakeCanvas } from '@/lib/utils/canvas/terrain/settlement/frame';
+import type { SettlementGround } from '@/lib/utils/canvas/terrain/settlement/ground-masks';
 import { paintBase } from '@/lib/utils/canvas/terrain/settlement/paint-base';
 import { paintTop } from '@/lib/utils/canvas/terrain/settlement/paint-top';
 import { paintTopPainted } from '@/lib/utils/canvas/terrain/settlement/painted/paint-top';
 import { createSettlementSprites, type SettlementSprites } from '@/lib/utils/canvas/terrain/settlement/painted/sprites';
-import { type PaintCtx, STY, type StyleKey } from '@/lib/utils/canvas/terrain/settlement/style';
+import { type Box, type PaintCtx, STY, type StyleKey } from '@/lib/utils/canvas/terrain/settlement/style';
 import { buildSettlementTextures, type SettlementTextures } from '@/lib/utils/canvas/terrain/settlement/textures';
 import type { Settlement, StampLook } from '@/types/terrain';
 
-type PaintGround = (c: CanvasRenderingContext2D) => void;
+export type PaintedGround = Pick<SettlementGround, 'paint' | 'cut'>;
 
 export interface LayerTarget {
     base: HTMLCanvasElement;
@@ -17,6 +18,8 @@ export interface LayerTarget {
     scale: number;
     /** The su point in the corner of the canvases. */
     origin: [number, number];
+    /** What the canvases show; absent = the whole settlement. */
+    area?: Box;
     shadows?: PaintCtx['shadows'];
 }
 
@@ -29,8 +32,9 @@ export interface LayerPainter {
     setStyle(st: StyleKey, look: StampLook): void;
     /** False when the labels are the same. */
     setLabels(next: { north: string }): boolean;
-    setGround(paint: PaintGround | null, cut: PaintGround | undefined): void;
-    buildTextures(c: CanvasRenderingContext2D): void;
+    /** Null = nothing is painted on the ground. */
+    setGround(next: PaintedGround | null): void;
+    buildTextures(): void;
     paint(s: Settlement, target: LayerTarget, withBase: boolean): void;
 }
 
@@ -48,9 +52,15 @@ export function createLayerPainter(createCanvas: MakeCanvas): LayerPainter {
 
     let labels: { north: string } | undefined;
 
-    let ground: PaintGround | undefined;
+    let ground: PaintedGround | null = null;
 
-    let groundCut: PaintGround | undefined;
+    let noise: { key: string; canvas: HTMLCanvasElement } | null = null;
+
+    const noiseOf = (key: string, make: () => HTMLCanvasElement): HTMLCanvasElement => {
+        if (noise?.key !== key) noise = { key, canvas: make() };
+
+        return noise.canvas;
+    };
 
     const spritesFor = () => {
         if (sprites?.st !== st) sprites = { st, value: createSettlementSprites(images, STAMP_CATALOG[st === 'c' ? 'color' : 'ink']) };
@@ -58,7 +68,7 @@ export function createLayerPainter(createCanvas: MakeCanvas): LayerPainter {
         return sprites.value;
     };
 
-    const ctxFor = (c: CanvasRenderingContext2D, shadows?: PaintCtx['shadows']): PaintCtx => ({
+    const ctxFor = (c: CanvasRenderingContext2D, { area, shadows }: LayerTarget): PaintCtx => ({
         c,
         st,
         S: STY[st],
@@ -66,15 +76,19 @@ export function createLayerPainter(createCanvas: MakeCanvas): LayerPainter {
         createCanvas,
         labels,
         shadows,
+        area,
+        noise: noiseOf,
     });
 
-    function paintGround(s: Settlement, { base, scale, origin }: LayerTarget): void {
+    function paintGround(s: Settlement, target: LayerTarget): void {
+        const { base, scale, origin, area } = target;
+
         const c = base.getContext('2d')!;
 
         c.setTransform(1, 0, 0, 1, 0, 0);
         c.clearRect(0, 0, base.width, base.height);
         c.setTransform(scale, 0, 0, scale, -origin[0] * scale, -origin[1] * scale);
-        paintBase(ctxFor(c), s, { ground, cut: groundCut, look });
+        paintBase(ctxFor(c, target), s, { ground: (g) => ground?.paint(g, area), cut: (g) => ground?.cut(g, area), look });
     }
 
     return {
@@ -105,19 +119,18 @@ export function createLayerPainter(createCanvas: MakeCanvas): LayerPainter {
 
             return true;
         },
-        setGround(paint, cut) {
-            ground = paint ?? undefined;
-            groundCut = cut;
+        setGround(next) {
+            ground = next;
         },
-        buildTextures(c) {
-            tex = buildSettlementTextures(images, c, createCanvas);
+        buildTextures() {
+            tex = buildSettlementTextures(images, createCanvas(1, 1).getContext('2d')!, createCanvas);
         },
         paint(s, target, withBase) {
             if (withBase) paintGround(s, target);
 
-            const { base, top, scale, origin, shadows } = target;
+            const { base, top, scale, origin } = target;
 
-            const p = ctxFor(top.getContext('2d')!, shadows);
+            const p = ctxFor(top.getContext('2d')!, target);
 
             if (look === 'painted') paintTopPainted(p, s, base, scale, origin, spritesFor());
             else paintTop(p, s, base, scale, origin);

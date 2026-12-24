@@ -127,7 +127,7 @@ export function useTerrainRender(canvasRef: RefObject<HTMLCanvasElement | null>,
             let cancelled = false;
 
             loadTerrainAssets(renderer, scene, assets.current, () => cancelled)
-                .then((done) => {
+                .then(async (done) => {
                     if (!done) return;
 
                     // a stroke may have gone further while the images were loading
@@ -136,12 +136,14 @@ export function useTerrainRender(canvasRef: RefObject<HTMLCanvasElement | null>,
                     // loadTerrainAssets already ran setScene; masks are uploaded once, later edits arrive through redraw
                     if (!renderer.hasMasks(masks)) renderer.uploadMasks(masks);
 
-                    setFilled(renderer);
-
                     renderer.settleAsync(() => {
                         scheduleDraw();
                         setAnimated(renderer.animated);
                     });
+
+                    await renderer.painted();
+
+                    if (!cancelled) setFilled(renderer);
                 })
                 .catch((error: unknown) => {
                     console.error('[terrain] asset load failed', error);

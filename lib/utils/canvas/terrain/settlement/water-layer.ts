@@ -2,31 +2,32 @@ import { SETTLEMENT_TEXTURES } from '@/lib/constants/terrain/settlement';
 import { bindUnit, createTexture, type Program, uploadImage } from '@/lib/utils/canvas/gl';
 import { setFrameUniforms, type SettlementFrame } from '@/lib/utils/canvas/terrain/settlement/frame';
 import type { StyleKey } from '@/lib/utils/canvas/terrain/settlement/style';
-import { hasWater, waterField } from '@/lib/utils/canvas/terrain/settlement/water-tex';
+import { hasWater, type PaintedWater, type WaterField, waterField, type WaterSource } from '@/lib/utils/canvas/terrain/settlement/water-tex';
+import type { TerrainWorker } from '@/lib/workers/terrain-client';
 import type { Settlement } from '@/types/terrain';
 
 const UNIT = { m: 0, f: 1, t: 2 } as const;
-
-export interface PaintedWater {
-    mask: Uint8Array;
-    w: number;
-    h: number;
-}
 
 export interface WaterLayer {
     /** The rivers, the coast or the ponds changed. */
     invalidate(): void;
     invalidateSea(): void;
     /** Water painted with ground materials, on top of the water of the settlement. */
-    setPainted(water: PaintedWater | undefined): void;
+    setPainted(water: PaintedWater | null): void;
+    /** Starts what is to be computed; the water of before is drawn until it is ready. */
     update(s: Settlement, images: Map<string, CanvasImageSource>): void;
+    readonly busy: boolean;
+    /** For a picture that cannot wait for the worker. */
+    finish(s: Settlement): void;
     draw(frame: SettlementFrame, s: Settlement, k: number, st: StyleKey): void;
     presentIn(s: Settlement): boolean;
     dispose(): void;
 }
 
-/** The animated water under the settlement; the program stays with the caller. */
-export function createWaterLayer(gl: WebGL2RenderingContext, prog: Program): WaterLayer {
+const sourceOf = ({ w, h, seedKey, kind, river, coast, ponds }: Settlement): WaterSource => ({ w, h, seedKey, kind, river, coast, ponds });
+
+/** The animated water under the settlement; the program stays with the caller, `onReady` tells that new water can be drawn. */
+export function createWaterLayer(gl: WebGL2RenderingContext, prog: Program, worker: Pick<TerrainWorker, 'run'>, onReady: () => void): WaterLayer {
     const mTex = createTexture(gl);
 
     const fTex = createTexture(gl);
@@ -37,9 +38,14 @@ export function createWaterLayer(gl: WebGL2RenderingContext, prog: Program): Wat
 
     let fieldDirty = true;
 
-    let painted: PaintedWater | undefined;
+    let painted: PaintedWater | null = null;
 
-    let field: ReturnType<typeof waterField> = null;
+    let field: WaterField | null = null;
+
+    /** The water in work; an answer to an older one is dropped. */
+    let running: object | null = null;
+
+    let disposed = false;
 
     function uploadSea(images: Map<string, CanvasImageSource>): void {
         if (!seaDirty) return;
@@ -51,11 +57,8 @@ export function createWaterLayer(gl: WebGL2RenderingContext, prog: Program): Wat
         seaDirty = false;
     }
 
-    function uploadField(s: Settlement): void {
-        if (!fieldDirty) return;
-
-        fieldDirty = false;
-        field = waterField(s, painted);
+    function show(next: WaterField | null): void {
+        field = next;
 
         if (!field) return;
 
@@ -63,6 +66,42 @@ export function createWaterLayer(gl: WebGL2RenderingContext, prog: Program): Wat
             gl.bindTexture(gl.TEXTURE_2D, tx);
             gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, field.w, field.h, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(data.buffer, data.byteOffset, data.byteLength));
         }
+    }
+
+    function finish(s: Settlement): void {
+        if (!fieldDirty && !running) return;
+
+        fieldDirty = false;
+        running = null;
+        show(waterField(s, painted ?? undefined));
+    }
+
+    function request(s: Settlement): void {
+        // one at a time: what changes meanwhile is asked for once, after the answer
+        if (!fieldDirty || running) return;
+
+        if (!hasWater(s) && !painted) return finish(s);
+
+        const extra = painted ?? undefined;
+
+        const job = worker.run<'water'>(() => ({ job: { kind: 'water', source: sourceOf(s), painted: extra } }));
+
+        if (!job) return finish(s);
+
+        const own = {};
+
+        running = own;
+        fieldDirty = false;
+
+        const settle = (apply: () => void) => () => {
+            if (disposed || running !== own) return;
+
+            running = null;
+            apply();
+            onReady();
+        };
+
+        job.then((next) => settle(() => show(next))(), settle(() => show(waterField(s, extra))));
     }
 
     return {
@@ -73,13 +112,19 @@ export function createWaterLayer(gl: WebGL2RenderingContext, prog: Program): Wat
             seaDirty = true;
         },
         setPainted(water) {
+            if (painted === water) return;
+
             painted = water;
             fieldDirty = true;
         },
         update(s, images) {
             uploadSea(images);
-            uploadField(s);
+            request(s);
         },
+        get busy() {
+            return fieldDirty || !!running;
+        },
+        finish,
         draw(frame, s, k, st) {
             if (!field) return;
 
@@ -97,6 +142,8 @@ export function createWaterLayer(gl: WebGL2RenderingContext, prog: Program): Wat
         },
         presentIn: (s) => hasWater(s) || !!painted,
         dispose() {
+            disposed = true;
+
             for (const t of [mTex, fTex, seaTex]) gl.deleteTexture(t);
         },
     };

@@ -1,5 +1,6 @@
 import { type PaintCtx, polyPath, smPath, strokeLine, TAU } from '@/lib/utils/canvas/terrain/settlement/style';
 import { centroid } from '@/lib/utils/terrain/settlement/geometry';
+import { itemRnd } from '@/lib/utils/terrain/settlement/rng';
 import type { CoastFns } from '@/lib/utils/terrain/settlement/scene';
 import type { Pt, Settlement, SPathLine, SRoad } from '@/types/terrain';
 
@@ -59,10 +60,12 @@ export function drawRoad(p: PaintCtx, r: SRoad, rnd: () => number): void {
     }
 }
 
-export function drawPaths(p: PaintCtx, M: Settlement, rnd: () => number): void {
+export function drawPaths(p: PaintCtx, M: Settlement): void {
     const { c, st } = p;
 
     for (const pl of M.paths as SPathLine[]) {
+        const rnd = itemRnd(M, 'path', pl.id);
+
         if (st === 'c') {
             if (pl.apron) {
                 strokeLine(c, pl.pts, pl.w, 'rgba(140,110,66,.16)');

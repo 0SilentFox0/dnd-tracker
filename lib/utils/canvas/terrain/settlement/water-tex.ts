@@ -2,13 +2,23 @@ import { coastFns } from '@/lib/utils/terrain/settlement/scene';
 import { gaussBlur } from '@/lib/utils/terrain/world/blur';
 import type { Pt, Settlement } from '@/types/terrain';
 
-export const hasWater = (s: Settlement): boolean => !!(s.river || s.coast || s.ponds.length);
+export const hasWater = (s: Pick<Settlement, 'river' | 'coast' | 'ponds'>): boolean => !!(s.river || s.coast || s.ponds.length);
+
+/** Water painted with ground materials: a coverage mask over the whole settlement. */
+export interface PaintedWater {
+    mask: Uint8Array;
+    w: number;
+    h: number;
+}
+
+/** What the water field is computed from. */
+export type WaterSource = Pick<Settlement, 'w' | 'h' | 'seedKey' | 'kind' | 'river' | 'coast' | 'ponds'>;
 
 export interface WaterField {
     w: number;
     h: number;
-    m: Uint8ClampedArray;
-    flow: Uint8ClampedArray;
+    m: Uint8ClampedArray<ArrayBuffer>;
+    flow: Uint8ClampedArray<ArrayBuffer>;
 }
 
 const PAD = 80;
@@ -108,7 +118,7 @@ function smoothPoly(p: Pt[]): Pt[] {
     return out;
 }
 
-function hardMask(s: Settlement, g: Grid, extra?: { mask: Uint8Array; w: number; h: number }): Float32Array {
+function hardMask(s: WaterSource, g: Grid, extra?: PaintedWater): Float32Array {
     const out = new Float32Array(g.w * g.h);
 
     const shift = (p: Pt): Pt => [p[0] + PAD, p[1] + PAD];
@@ -159,7 +169,7 @@ function crop(src: Float32Array, g: Grid, w: number, h: number): Float32Array {
 const toByte = (v: number) => Math.round(clamp01(v) * 255);
 
 /** CPU port of buildWaterTex (location.html 943-959) in settlement units; null when there is no water. */
-export function waterField(s: Settlement, extra?: { mask: Uint8Array; w: number; h: number }): WaterField | null {
+export function waterField(s: WaterSource, extra?: PaintedWater): WaterField | null {
     if (!hasWater(s) && !extra) return null;
 
     const w = Math.max(1, Math.round(s.w));

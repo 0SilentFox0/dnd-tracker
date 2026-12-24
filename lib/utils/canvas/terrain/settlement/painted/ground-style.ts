@@ -1,3 +1,4 @@
+import { inArea } from '@/lib/utils/canvas/terrain/settlement/bounds';
 import { hatchPoly, type PaintCtx, polyPath } from '@/lib/utils/canvas/terrain/settlement/style';
 import { bbox, offsetLine } from '@/lib/utils/terrain/settlement/geometry';
 import { hashSeed, mulberry32 } from '@/lib/utils/terrain/settlement/rng';
@@ -51,6 +52,8 @@ export function paintedGround(p: PaintCtx, s: Settlement): void {
             const y = rnd() * s.h;
 
             const l = 2.2 + rnd() * 2.4;
+
+            if (!inArea(p.area, x, y, 6)) continue;
 
             for (const d of [-0.5, 0, 0.5]) {
                 c.moveTo(x, y);
@@ -127,7 +130,15 @@ export function paintedCobble(p: PaintCtx, s: Settlement): void {
 
         const y = y0 + rnd() * (y1 - y0);
 
-        c.fillStyle = rnd() < 0.5 ? 'rgba(52,44,30,.2)' : 'rgba(250,240,210,.26)';
-        c.fillRect(x, y, 2.4 + rnd() * 1.2, 1.6 + rnd() * 0.8);
+        const dark = rnd() < 0.5;
+
+        const w = 2.4 + rnd() * 1.2;
+
+        const h = 1.6 + rnd() * 0.8;
+
+        if (!inArea(p.area, x, y, 5)) continue;
+
+        c.fillStyle = dark ? 'rgba(52,44,30,.2)' : 'rgba(250,240,210,.26)';
+        c.fillRect(x, y, w, h);
     }
 }

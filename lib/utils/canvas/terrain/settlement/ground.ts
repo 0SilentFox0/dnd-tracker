@@ -1,5 +1,6 @@
 import { type PaintCtx, polyPath, TAU } from '@/lib/utils/canvas/terrain/settlement/style';
 import { bbox, centroid, rectCorners } from '@/lib/utils/terrain/settlement/geometry';
+import { itemRnd } from '@/lib/utils/terrain/settlement/rng';
 import type { Settlement, SYard } from '@/types/terrain';
 
 export function haystack(p: PaintCtx, x: number, y: number): void {
@@ -39,11 +40,13 @@ const FIELD_PAL: Record<string, string[]> = {
     orchard: ['#7ea64a', '#6e9a3c'],
 };
 
-export function drawFields(p: PaintCtx, M: Settlement, rnd: () => number): void {
+export function drawFields(p: PaintCtx, M: Settlement): void {
     const { c, st, S } = p;
 
     for (const f of M.fields) {
         const poly = f.poly;
+
+        const rnd = itemRnd(M, 'field', f.id);
 
         c.save();
         polyPath(c, poly);

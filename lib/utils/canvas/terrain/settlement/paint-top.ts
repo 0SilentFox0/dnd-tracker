@@ -1,7 +1,8 @@
+import { itemsIn } from '@/lib/utils/canvas/terrain/settlement/bounds';
 import { drawBuilding } from '@/lib/utils/canvas/terrain/settlement/buildings';
 import { compassCenter, drawCompass, drawTitle } from '@/lib/utils/canvas/terrain/settlement/cartouche';
 import { drawDecorItem, drawStall } from '@/lib/utils/canvas/terrain/settlement/decor';
-import { blurInto, shadowCanvases } from '@/lib/utils/canvas/terrain/settlement/filter';
+import { blurInto, SHADOW_SIGMA, shadowCanvases, shadowMargin } from '@/lib/utils/canvas/terrain/settlement/filter';
 import { drawBaileyWall, drawGatehouse, drawWallRun, drawWallTower, riverCrossings, wallRuns, wallTowers } from '@/lib/utils/canvas/terrain/settlement/fortif';
 import { drawGroundItems, drawUserFortif } from '@/lib/utils/canvas/terrain/settlement/ground-items';
 import { drawRoad } from '@/lib/utils/canvas/terrain/settlement/roads';
@@ -9,13 +10,11 @@ import { type PaintCtx, polyPath, TAU } from '@/lib/utils/canvas/terrain/settlem
 import { drawTree } from '@/lib/utils/canvas/terrain/settlement/trees';
 import { rectCorners } from '@/lib/utils/terrain/settlement/geometry';
 import { partsOf } from '@/lib/utils/terrain/settlement/parts';
-import { hashSeed, mulberry32 } from '@/lib/utils/terrain/settlement/rng';
+import { itemRnd } from '@/lib/utils/terrain/settlement/rng';
 import type { Pt, Settlement } from '@/types/terrain';
 
 export function drawGateRoads(p: PaintCtx, s: Settlement): void {
     const { c, S } = p;
-
-    const rnd = mulberry32(hashSeed(`t${s.seedKey}`));
 
     for (const g of s.gates) {
         c.save();
@@ -25,7 +24,7 @@ export function drawGateRoads(p: PaintCtx, s: Settlement): void {
         c.fillStyle = S.street[1];
         c.fillRect(g.x - 20, g.y - 20, 40, 40);
 
-        for (const r of s.roads) drawRoad(p, r, rnd);
+        for (const r of s.roads) drawRoad(p, r, itemRnd(s, 'road', r.id));
 
         c.restore();
     }
@@ -186,36 +185,44 @@ export function shadowLayers(p: PaintCtx, s: Settlement, sc: CanvasRenderingCont
     }
 }
 
-export function paintTop(p: PaintCtx, s: Settlement, base: CanvasImageSource, scale: number, origin: Pt = [0, 0]): void {
-    const { c } = p;
-
-    const pw = c.canvas.width;
-
-    const ph = c.canvas.height;
-
+/** The ground on the canvas, ready for what stands on it. */
+export function startTop({ c }: PaintCtx, base: CanvasImageSource, scale: number, origin: Pt): void {
     c.setTransform(1, 0, 0, 1, 0, 0);
-    c.clearRect(0, 0, pw, ph);
+    c.clearRect(0, 0, c.canvas.width, c.canvas.height);
     c.drawImage(base, 0, 0);
     c.setTransform(scale, 0, 0, scale, -origin[0] * scale, -origin[1] * scale);
     c.lineCap = 'round';
     c.lineJoin = 'round';
+}
 
-    drawGroundItems(p, s);
+/** The blur of a part has to see the shadows around it: their canvases are wider than the part. */
+export function castShadows(p: PaintCtx, s: Settlement, runs: Pt[][], scale: number, origin: Pt, mul = 1): void {
+    const { c } = p;
 
-    const runs = wallRuns(s);
+    const margin = p.area ? shadowMargin(scale) : 0;
 
-    const [shA, shB] = shadowCanvases(p, pw, ph);
+    const [shA, shB] = shadowCanvases(p, c.canvas.width + 2 * margin, c.canvas.height + 2 * margin);
 
     const sc = shA.getContext('2d')!;
 
     const ac = shB.getContext('2d')!;
 
-    for (const k of [sc, ac]) k.setTransform(scale, 0, 0, scale, -origin[0] * scale, -origin[1] * scale);
+    for (const k of [sc, ac]) k.setTransform(scale, 0, 0, scale, margin - origin[0] * scale, margin - origin[1] * scale);
 
-    shadowLayers(p, s, sc, ac, runs);
+    shadowLayers(p, s, sc, ac, runs, mul);
+    blurInto(c, shB, SHADOW_SIGMA.contact * scale, 0.38, margin);
+    blurInto(c, shA, SHADOW_SIGMA.cast * scale, 1, margin);
+}
 
-    blurInto(c, shB, 2.6 * scale, 0.38);
-    blurInto(c, shA, 1.8 * scale, 1);
+export function paintTop(p: PaintCtx, whole: Settlement, base: CanvasImageSource, scale: number, origin: Pt = [0, 0]): void {
+    const s = itemsIn(whole, p.area);
+
+    startTop(p, base, scale, origin);
+    drawGroundItems(p, s);
+
+    const runs = wallRuns(s);
+
+    castShadows(p, s, runs, scale, origin);
 
     if (s.castle) drawBaileyWall(p, s.castle.poly);
 

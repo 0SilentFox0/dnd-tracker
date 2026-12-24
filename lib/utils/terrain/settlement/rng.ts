@@ -17,6 +17,9 @@ export function hashSeed(s: string): number {
     return (h ^ (h >>> 16)) >>> 0;
 }
 
+/** The stream of one item: what is drawn before it does not move its dots. */
+export const itemRnd = (s: { seedKey: string }, kind: string, id: number | string) => mulberry32(hashSeed(`${kind}${id}/${s.seedKey}`));
+
 export interface ProtoNoise {
     (x: number, y: number): number;
     fbm(x: number, y: number, o?: number): number;

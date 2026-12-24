@@ -122,7 +122,7 @@ export function buildCoastFns(N: ProtoNoise, w: number, h: number, c: Settlement
     };
 }
 
-export function coastFns(s: Settlement): CoastFns | null {
+export function coastFns(s: Pick<Settlement, 'coast' | 'seedKey' | 'kind' | 'w' | 'h'>): CoastFns | null {
     if (!s.coast) return null;
 
     const N = makeNoise(mulberry32(hashSeed(`${s.seedKey}|${protoType(s.kind)}`)));

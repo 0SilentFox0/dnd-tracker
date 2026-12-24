@@ -1,4 +1,4 @@
-import { type PaintCtx, TAU } from '@/lib/utils/canvas/terrain/settlement/style';
+import { type Box, type PaintCtx, TAU } from '@/lib/utils/canvas/terrain/settlement/style';
 
 export function drawTitle(p: PaintCtx, name: string, subtitle: string, W: number): void {
     if (!name) return;
@@ -102,4 +102,13 @@ export function drawCompass(p: PaintCtx, x: number, y: number): void {
 
 export function compassCenter(h: number): [number, number] {
     return [84, h - 84];
+}
+
+/** Where the title can be, however long it is. */
+export const titleBox = (w: number): Box => [0, 0, w, 100];
+
+export function compassBox(h: number): Box {
+    const [x, y] = compassCenter(h);
+
+    return [0, y - 62, x + 84, y + 46];
 }

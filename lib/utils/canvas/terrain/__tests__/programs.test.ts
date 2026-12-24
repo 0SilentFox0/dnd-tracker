@@ -93,6 +93,8 @@ describe('programs prepared before the scene', () => {
         await renderer.warm(scene);
 
         expect(links()).toBe(prepared);
+        // a settlement would go on painting without the canvases of the test
+        renderer.dispose();
     });
 
     it('does nothing where the browser cannot compile in the background', async () => {

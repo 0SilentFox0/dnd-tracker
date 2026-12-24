@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const paintBase = vi.fn();
 
@@ -13,7 +13,8 @@ vi.mock('@/lib/utils/canvas/terrain/settlement/painted/paint-top', () => ({ pain
 import { mockFactory } from '@/lib/utils/canvas/terrain/settlement/__tests__/mock-ctx';
 import { createSettlementPass } from '@/lib/utils/canvas/terrain/settlement/pass';
 import { emptyLocationScene } from '@/lib/utils/terrain/settlement/scene';
-import type { TerrainScene } from '@/types/terrain';
+import type { TerrainWorker } from '@/lib/workers/terrain-client';
+import type { Pt, Settlement, SRoad, STree, TerrainScene } from '@/types/terrain';
 
 function mockGl() {
     const calls: { name: string; args: unknown[] }[] = [];
@@ -35,19 +36,29 @@ function mockGl() {
     return { gl, calls };
 }
 
-function setup() {
+type Run = TerrainWorker['run'];
+
+/** Every paint takes `clock.cost` ms; a draw paints for a slice of 24. */
+const clock = { now: 0, cost: 0 };
+
+function setup(run: Run = () => null) {
     const { gl, calls } = mockGl();
 
     const f = mockFactory();
 
-    const pass = createSettlementPass(gl, {} as WebGLVertexArrayObject, f.createCanvas)!;
+    const pass = createSettlementPass(gl, {} as WebGLVertexArrayObject, { run }, f.createCanvas)!;
 
-    return { pass, calls, made: f.made, canvases: f };
+    const count = (name: string) => calls.filter((c) => c.name === name).length;
+
+    return { pass, count, made: f.made };
 }
 
-const view = { x: 0, y: 0, zoom: 0.3 };
+const frame = { w: 800, h: 570, view: { x: 0, y: 0, zoom: 0.3 }, time: 0 };
 
-const frame = { w: 800, h: 570, view, time: 0 };
+const CLOSE = { ...frame, view: { x: 0, y: 0, zoom: 1 } };
+
+/** 1400 x 1000 su at two px per su, in tiles of 512. */
+const TILES = 24;
 
 const sceneOf = (patch: Partial<TerrainScene['settlement'] & object> = {}, style: TerrainScene['style'] = 'color'): TerrainScene => {
     const base = { ...emptyLocationScene({ w: 4096, h: 2926 }, 7), stampLook: 'schematic' as const };
@@ -55,78 +66,156 @@ const sceneOf = (patch: Partial<TerrainScene['settlement'] & object> = {}, style
     return { ...base, style, settlement: { ...base.settlement!, ...patch } };
 };
 
+const TREE: STree = { id: 1, x: 100, y: 100, r: 8, sp: 'oak', j: 0.5 };
+
+const ROAD: SRoad = { id: 2, kind: 'dirt', w: 10, pts: [[60, 60], [90, 90]] };
+
+const painted = () => ({ base: paintBase.mock.calls.length, top: paintTop.mock.calls.length });
+
+const POND: Pt[][] = [[[1, 1], [9, 1], [9, 9]]];
+
 beforeEach(() => {
-    paintBase.mockClear();
-    paintTop.mockClear();
-    paintTopPainted.mockClear();
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    Object.assign(clock, { now: 0, cost: 0 });
+    vi.spyOn(performance, 'now').mockImplementation(() => clock.now);
+
+    for (const paint of [paintBase, paintTop, paintTopPainted]) paint.mockReset();
+
+    for (const paint of [paintTop, paintTopPainted]) paint.mockImplementation(() => (clock.now += clock.cost));
+});
+
+afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
 });
 
 describe('SettlementPass', () => {
-    it('repaints only the top layer when just the houses change', () => {
-        const { pass } = setup();
+    function opened(scene = sceneOf(), run?: Run) {
+        const map = setup(run);
 
-        const a = sceneOf();
+        map.pass.setScene(scene, new Map());
+        map.pass.draw(frame);
 
-        pass.setScene(a, new Map());
+        return { ...map, scene, edit: (patch: Partial<Settlement>) => map.pass.setScene({ ...scene, settlement: { ...scene.settlement!, ...patch } }, new Map()) };
+    }
+
+    it('paints the ground anew only under what lies on it', () => {
+        const { pass, edit } = opened();
+
+        expect(painted()).toEqual({ base: TILES, top: TILES });
+        edit({ trees: [TREE] });
         pass.draw(frame);
-        expect(paintBase).toHaveBeenCalledTimes(1);
-        expect(paintTop).toHaveBeenCalledTimes(1);
-
-        pass.setScene({ ...a, settlement: { ...a.settlement!, houses: [] } }, new Map());
+        expect(painted()).toEqual({ base: TILES, top: TILES + 1 });
+        edit({ trees: [TREE], roads: [ROAD] });
         pass.draw(frame);
-        expect(paintBase).toHaveBeenCalledTimes(1);
-        expect(paintTop).toHaveBeenCalledTimes(2);
+        expect(painted()).toEqual({ base: TILES + 1, top: TILES + 2 });
     });
 
-    it('repaints both layers when the roads change', () => {
-        const { pass } = setup();
+    it('paints everything anew in another style, look or order of the items', () => {
+        const { pass, scene, edit } = opened(sceneOf({ trees: [TREE, { ...TREE, id: 3 }] }));
 
-        const a = sceneOf();
-
-        pass.setScene(a, new Map());
+        edit({ trees: scene.settlement!.trees.toReversed() });
         pass.draw(frame);
-        pass.setScene({ ...a, settlement: { ...a.settlement!, roads: [] } }, new Map());
+        expect(painted()).toEqual({ base: 2 * TILES, top: 2 * TILES });
+        pass.setScene({ ...scene, style: 'ink' }, new Map());
         pass.draw(frame);
-        expect(paintBase).toHaveBeenCalledTimes(2);
-        expect(paintTop).toHaveBeenCalledTimes(2);
+        expect(painted()).toEqual({ base: 3 * TILES, top: 3 * TILES });
+        pass.setScene({ ...scene, stampLook: 'painted' }, new Map());
+        pass.draw(frame);
+        expect(painted()).toEqual({ base: 4 * TILES, top: 3 * TILES });
+        expect(paintTopPainted).toHaveBeenCalledTimes(TILES);
+        expect(paintBase.mock.lastCall![2]).toMatchObject({ look: 'painted' });
     });
 
-    it('repaints both layers and rebuilds the roof textures when the style changes', () => {
-        const { pass } = setup();
+    it('paints the first picture in slices and gives the page back between them', async () => {
+        clock.cost = 10;
 
-        const a = sceneOf();
+        const { pass, count } = opened();
 
-        pass.setScene(a, new Map());
-        pass.draw(frame);
-        pass.setScene({ ...a, style: 'ink' }, new Map());
-        pass.draw(frame);
-        expect(paintBase).toHaveBeenCalledTimes(2);
-        expect(paintTop).toHaveBeenCalledTimes(2);
+        const done = vi.fn();
+
+        void pass.painted().then(done);
+
+        expect(painted().top).toBe(3);
+        expect(count('drawArrays')).toBe(0);
+        await vi.advanceTimersByTimeAsync(0);
+        expect(painted().top).toBe(6);
+        await vi.advanceTimersByTimeAsync(100);
+        expect(painted().top).toBe(TILES);
+        expect(count('drawArrays')).toBeGreaterThan(0);
+        expect(done).toHaveBeenCalledTimes(1);
+        await vi.advanceTimersByTimeAsync(100);
+        expect(painted().top).toBe(TILES);
     });
 
-    it('repaints when a ground hook is installed', () => {
-        const { pass } = setup();
+    it('keeps the last whole picture while another one is painted', async () => {
+        const { pass, count, scene } = opened();
 
-        pass.setScene(sceneOf(), new Map());
+        clock.cost = 10;
+
+        const drawn = count('drawArrays');
+
+        pass.setScene({ ...scene, style: 'ink' }, new Map());
         pass.draw(frame);
-        pass.setGround(() => {});
-        pass.draw(frame);
-        expect(paintBase).toHaveBeenCalledTimes(2);
+        expect(count('deleteTexture')).toBe(0);
+        expect(count('drawArrays')).toBeGreaterThan(drawn);
+        await vi.advanceTimersByTimeAsync(100);
+        expect(count('deleteTexture')).toBe(1);
     });
 
-    it('passes the ground cut to paintBase and keeps the water field until the stroke settles', () => {
-        const { pass } = setup();
+    it('nobody waits for a picture that cannot be painted', async () => {
+        const logged = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
-        const cut = () => {};
+        clock.cost = 10;
 
-        pass.setScene(sceneOf(), new Map());
+        const { pass } = opened();
+
+        paintTop.mockImplementation(() => {
+            throw new Error('no canvas memory');
+        });
+
+        const waiting = pass.painted();
+
+        await vi.advanceTimersByTimeAsync(10);
+        await waiting;
+        expect(logged).toHaveBeenCalledTimes(1);
+    });
+
+    it('a disposed map paints no more and leaves nobody waiting', async () => {
+        clock.cost = 10;
+
+        const { pass } = opened();
+
+        const waiting = pass.painted();
+
+        pass.dispose();
+        await waiting;
+
+        const { top } = painted();
+
+        await vi.advanceTimersByTimeAsync(500);
+        expect(painted().top).toBe(top);
+    });
+
+    it('hands the painted ground to the ground painter, for the part it paints', () => {
+        const { pass } = opened();
+
+        const ground = { paint: vi.fn(), cut: vi.fn() };
+
+        pass.setGround(ground);
+        pass.touchGround([10, 10, 20, 20]);
         pass.draw(frame);
-        pass.setGround(() => {}, { mask: new Uint8Array(4), w: 2, h: 2 }, { cut, settled: false });
+        expect(painted().base).toBe(TILES + 1);
+
+        const { ground: paint, cut } = paintBase.mock.lastCall![2];
+
+        paint('canvas');
+        cut('canvas');
+        expect(ground.paint).toHaveBeenCalledWith('canvas', [0, 0, 256, 256]);
+        expect(ground.cut).toHaveBeenCalledWith('canvas', [0, 0, 256, 256]);
+        pass.touchGround(null);
         pass.draw(frame);
-        expect(paintBase).toHaveBeenLastCalledWith(expect.anything(), expect.anything(), expect.objectContaining({ cut }));
-        expect(pass.animated).toBe(false);
-        pass.setGround(() => {}, { mask: new Uint8Array(4), w: 2, h: 2 }, { cut, settled: true });
-        expect(pass.animated).toBe(true);
+        expect(painted().base).toBe(2 * TILES + 1);
     });
 
     it('is animated exactly when there is water', () => {
@@ -134,21 +223,75 @@ describe('SettlementPass', () => {
 
         pass.setScene(sceneOf(), new Map());
         expect(pass.animated).toBe(false);
-        pass.setScene(sceneOf({ ponds: [[[1, 1], [9, 1], [9, 9]]] }), new Map());
+        pass.setPaintedWater({ mask: new Uint8Array(4), w: 2, h: 2 });
+        expect(pass.animated).toBe(true);
+        pass.setPaintedWater(null);
+        pass.setScene(sceneOf({ ponds: POND }), new Map());
         expect(pass.animated).toBe(true);
     });
 
-    it('bakes into a canvas at the requested size and scale', () => {
+    it('waits for the water of the worker, asks once at a time and draws what it has meanwhile', async () => {
+        const answers: ((field: unknown) => void)[] = [];
+
+        const run = vi.fn((build: () => unknown) => {
+            build();
+
+            return new Promise((resolve) => answers.push(resolve));
+        });
+
+        const { pass, edit, count } = opened(sceneOf({ ponds: POND }), run as unknown as Run);
+
+        const done = vi.fn();
+
+        void pass.painted().then(done);
+        void pass.ready().then(done);
+        await vi.advanceTimersByTimeAsync(50);
+        expect(done).not.toHaveBeenCalled();
+        edit({ ponds: [...POND, ...POND] });
+        pass.draw(frame);
+        expect(run).toHaveBeenCalledTimes(1);
+
+        const drawn = count('drawArrays');
+
+        const field = { w: 1, h: 1, m: new Uint8ClampedArray(4), flow: new Uint8ClampedArray(4) };
+
+        answers[0](field);
+        await vi.advanceTimersByTimeAsync(0);
+        expect(count('drawArrays')).toBeGreaterThan(drawn);
+        expect(run).toHaveBeenCalledTimes(2);
+        expect(done).not.toHaveBeenCalled();
+        answers[1](field);
+        await vi.advanceTimersByTimeAsync(0);
+        expect(done).toHaveBeenCalledTimes(2);
+    });
+
+    it('computes the water itself when the worker fails, or when a bake cannot wait', async () => {
+        const { pass, count } = opened(sceneOf({ ponds: POND }), (() => Promise.reject(new Error('gone'))) as Run);
+
+        await pass.ready();
+
+        const uploads = () => count('texImage2D');
+
+        const before = uploads();
+
+        const other = opened(sceneOf({ ponds: POND }), (() => new Promise(() => undefined)) as Run);
+
+        expect(before).toBe(3);
+        expect(other.count('texImage2D')).toBe(1);
+        other.pass.renderFull(400, 285, 0);
+        expect(other.count('texImage2D')).toBe(4);
+    });
+
+    it('bakes in one go into a canvas at the requested size and scale', () => {
         const { pass, made } = setup();
 
         pass.setScene(sceneOf(), new Map());
         pass.renderFull(4096, 2926, 0);
 
         expect(made.some((m) => m.ctx.canvas.width === 4096 && m.ctx.canvas.height === 2926)).toBe(true);
-
-        const scale = paintTop.mock.calls[0][3] as number;
-
-        expect(scale).toBeCloseTo(4096 / 1400, 5);
+        expect(paintTop).toHaveBeenCalledTimes(1);
+        expect(paintTop.mock.calls[0][0].area).toBeUndefined();
+        expect(paintTop.mock.calls[0][3] as number).toBeCloseTo(4096 / 1400, 5);
     });
 
     it('survives a scene without a settlement model', () => {
@@ -158,24 +301,6 @@ describe('SettlementPass', () => {
 
         pass.setScene(bare, new Map());
         expect(() => pass.draw(frame)).not.toThrow();
-    });
-
-    it('switches the top painter with the look and repaints both layers', () => {
-        const { pass } = setup();
-
-        const a = sceneOf();
-
-        pass.setScene(a, new Map());
-        pass.draw(frame);
-        expect(paintTop).toHaveBeenCalledTimes(1);
-        expect(paintTopPainted).not.toHaveBeenCalled();
-
-        pass.setScene({ ...a, stampLook: 'painted' }, new Map());
-        pass.draw(frame);
-        expect(paintTopPainted).toHaveBeenCalledTimes(1);
-        expect(paintTop).toHaveBeenCalledTimes(1);
-        expect(paintBase).toHaveBeenCalledTimes(2);
-        expect(paintBase.mock.calls[1][2]).toMatchObject({ look: 'painted' });
     });
 
     it('renders the chosen look in renderFull and keeps the parchment style schematic', () => {
@@ -193,28 +318,47 @@ describe('SettlementPass', () => {
         expect(paintTop).toHaveBeenCalledTimes(1);
     });
 
-    it('reuses the sharp window canvases and its base while only the top layer changes', () => {
-        vi.useFakeTimers();
+    it('paints a close view once it has rested, then only what changed in it, and drops it with the view', () => {
+        const { pass, edit, made } = opened();
 
-        const { pass, made } = setup();
-
-        const zoomed = { w: 800, h: 570, view: { x: 0, y: 0, zoom: 1 }, time: 0 };
-
-        const a = sceneOf();
-
-        pass.setScene(a, new Map());
-        pass.draw(zoomed);
+        pass.draw(CLOSE);
+        vi.advanceTimersByTime(100);
+        pass.draw({ ...CLOSE, view: { ...CLOSE.view, x: 1 } });
+        vi.advanceTimersByTime(100);
+        expect(painted().base).toBe(TILES);
+        pass.draw(CLOSE);
         vi.advanceTimersByTime(300);
-        expect(paintBase).toHaveBeenCalledTimes(2);
+
+        // 800 x 570 px
+        const close = 4;
+
+        expect(painted()).toEqual({ base: TILES + close, top: TILES + close });
 
         const canvases = made.length;
 
-        pass.setScene({ ...a, settlement: { ...a.settlement!, houses: [] } }, new Map());
-        pass.draw(zoomed);
+        edit({ trees: [TREE] });
+        pass.draw(CLOSE);
+        expect(painted()).toEqual({ base: TILES + close, top: TILES + close + 2 });
+        pass.draw(frame);
+        pass.draw(CLOSE);
         vi.advanceTimersByTime(300);
-        expect(paintBase).toHaveBeenCalledTimes(2);
-        expect(paintTop).toHaveBeenCalledTimes(4);
+        expect(painted().base).toBe(TILES + 2 * close);
         expect(made.length).toBe(canvases);
-        vi.useRealTimers();
+    });
+
+    it('paints what is seen first', () => {
+        const { pass, edit } = opened();
+
+        pass.draw(CLOSE);
+        vi.advanceTimersByTime(300);
+        paintTop.mockClear();
+        clock.cost = 30;
+        edit({ trees: [TREE] });
+        pass.draw(CLOSE);
+        expect(paintTop).toHaveBeenCalledTimes(1);
+        expect(paintTop.mock.calls[0][3] as number).toBeCloseTo(4096 / 1400, 5);
+        vi.advanceTimersByTime(50);
+        expect(paintTop).toHaveBeenCalledTimes(2);
+        expect(paintTop.mock.calls[1][3]).toBe(2);
     });
 });

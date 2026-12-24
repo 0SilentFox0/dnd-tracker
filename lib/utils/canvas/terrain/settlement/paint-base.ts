@@ -1,10 +1,11 @@
+import { inArea, itemsIn } from '@/lib/utils/canvas/terrain/settlement/bounds';
 import { drawFields, drawFountain, drawYard } from '@/lib/utils/canvas/terrain/settlement/ground';
 import { groundLayer } from '@/lib/utils/canvas/terrain/settlement/ground-cover';
 import { paintedCobble, paintedFields, paintedGround, paintedRuts } from '@/lib/utils/canvas/terrain/settlement/painted/ground-style';
 import { bankPass, cutWater, drawPaths, drawRoad } from '@/lib/utils/canvas/terrain/settlement/roads';
 import { hash2, hsl, type PaintCtx, polyPath, TAU } from '@/lib/utils/canvas/terrain/settlement/style';
 import { bbox, centroid } from '@/lib/utils/terrain/settlement/geometry';
-import { hashSeed, makeNoise, mulberry32 } from '@/lib/utils/terrain/settlement/rng';
+import { hashSeed, itemRnd, makeNoise, mulberry32 } from '@/lib/utils/terrain/settlement/rng';
 import { coastFns } from '@/lib/utils/terrain/settlement/scene';
 import type { Settlement, StampLook } from '@/types/terrain';
 
@@ -81,7 +82,7 @@ function paintLots(p: PaintCtx, s: Settlement): void {
     }
 }
 
-function paintPlazas(p: PaintCtx, s: Settlement, rnd: () => number): void {
+function paintPlazas(p: PaintCtx, s: Settlement): void {
     const { c, st, S } = p;
 
     for (const pl of s.plazas) {
@@ -93,11 +94,21 @@ function paintPlazas(p: PaintCtx, s: Settlement, rnd: () => number): void {
             c.save();
             c.clip();
 
+            const rnd = itemRnd(s, 'plaza', pl[0].join());
+
             const [x0, y0, x1, y1] = bbox(pl);
 
             for (let i = 0; i < 2200; i++) {
-                c.fillStyle = rnd() < 0.5 ? 'rgba(80,68,48,.2)' : 'rgba(255,250,230,.3)';
-                c.fillRect(x0 + rnd() * (x1 - x0), y0 + rnd() * (y1 - y0), 2.4, 1.8);
+                const dark = rnd() < 0.5;
+
+                const x = x0 + rnd() * (x1 - x0);
+
+                const y = y0 + rnd() * (y1 - y0);
+
+                if (!inArea(p.area, x, y, 4)) continue;
+
+                c.fillStyle = dark ? 'rgba(80,68,48,.2)' : 'rgba(255,250,230,.3)';
+                c.fillRect(x, y, 2.4, 1.8);
             }
 
             c.restore();
@@ -110,8 +121,51 @@ function paintPlazas(p: PaintCtx, s: Settlement, rnd: () => number): void {
     }
 }
 
-export function paintBase(p: PaintCtx, s: Settlement, opts: PaintBaseOpts = {}): void {
+function paintCity(p: PaintCtx, s: Settlement, painted: boolean): void {
     const { c, st, S } = p;
+
+    if (!s.cityPoly) return;
+
+    c.save();
+    polyPath(c, s.cityPoly);
+    c.fillStyle = S.cityBase;
+    c.fill();
+
+    if (st === 'c') {
+        c.clip();
+
+        const rnd = itemRnd(s, 'city', 0);
+
+        const [x0, y0, x1, y1] = bbox(s.cityPoly);
+
+        for (let i = 0; i < 9000; i++) {
+            const x = x0 + rnd() * (x1 - x0);
+
+            const y = y0 + rnd() * (y1 - y0);
+
+            const dark = rnd() < 0.5;
+
+            const w = 2 + rnd() * 1.5;
+
+            const h = 1.4 + rnd();
+
+            if (!inArea(p.area, x, y, 5)) continue;
+
+            c.fillStyle = dark ? 'rgba(60,48,30,.16)' : 'rgba(240,230,200,.2)';
+            c.fillRect(x, y, w, h);
+        }
+
+        if (painted) paintedCobble(p, s);
+    }
+
+    c.restore();
+}
+
+/** What lies on the ground takes its dots from a stream of its own, so that they stay when a neighbour goes. */
+export function paintBase(p: PaintCtx, whole: Settlement, opts: PaintBaseOpts = {}): void {
+    const { c, st, S } = p;
+
+    const s = itemsIn(whole, p.area);
 
     const rnd = mulberry32(hashSeed(`r${s.seedKey}`));
 
@@ -128,35 +182,11 @@ export function paintBase(p: PaintCtx, s: Settlement, opts: PaintBaseOpts = {}):
     if (painted) paintedGround(p, s);
 
     opts.ground?.(c);
-    drawFields(p, s, rnd);
+    drawFields(p, s);
 
     if (painted) paintedFields(p, s);
 
-    if (s.cityPoly) {
-        c.save();
-        polyPath(c, s.cityPoly);
-        c.fillStyle = S.cityBase;
-        c.fill();
-
-        if (st === 'c') {
-            c.clip();
-
-            const [x0, y0, x1, y1] = bbox(s.cityPoly);
-
-            for (let i = 0; i < 9000; i++) {
-                const x = x0 + rnd() * (x1 - x0);
-
-                const y = y0 + rnd() * (y1 - y0);
-
-                c.fillStyle = rnd() < 0.5 ? 'rgba(60,48,30,.16)' : 'rgba(240,230,200,.2)';
-                c.fillRect(x, y, 2 + rnd() * 1.5, 1.4 + rnd());
-            }
-
-            if (painted) paintedCobble(p, s);
-        }
-
-        c.restore();
-    }
+    paintCity(p, s, painted);
 
     for (const g of s.greens) {
         c.save();
@@ -171,13 +201,13 @@ export function paintBase(p: PaintCtx, s: Settlement, opts: PaintBaseOpts = {}):
     }
 
     paintLots(p, s);
-    paintPlazas(p, s, rnd);
+    paintPlazas(p, s);
 
     for (const y of s.yards) drawYard(p, y);
 
-    drawPaths(p, s, rnd);
+    drawPaths(p, s);
 
-    for (const r of s.roads) drawRoad(p, r, rnd);
+    for (const r of s.roads) drawRoad(p, r, itemRnd(s, 'road', r.id));
 
     if (painted) paintedRuts(p, s);
 
@@ -188,8 +218,8 @@ export function paintBase(p: PaintCtx, s: Settlement, opts: PaintBaseOpts = {}):
 
     opts.cut?.(c);
 
-    if (s.plazas[0] && !s.houses.some((h) => h.id === s.hallId)) {
-        const cen = centroid(s.plazas[0]);
+    if (whole.plazas[0] && !whole.houses.some((h) => h.id === whole.hallId)) {
+        const cen = centroid(whole.plazas[0]);
 
         drawFountain(p, cen[0], cen[1], 11);
     }

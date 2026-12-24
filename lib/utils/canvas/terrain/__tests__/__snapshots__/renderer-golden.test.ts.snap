@@ -77,24 +77,24 @@ exports[`terrain renderer: golden calls > battle, ink 1`] = `
 exports[`terrain renderer: golden calls > location, painted village 1`] = `
 {
   "another river": {
-    "calls": 48,
-    "digest": "746be5e6e160e748",
+    "calls": 100,
+    "digest": "98def9f14aeaa14c",
   },
   "create": {
     "calls": 101,
     "digest": "f42e13714b2ee2ad",
   },
   "dispose": {
-    "calls": 18,
-    "digest": "8ecf6abb2235dcc9",
+    "calls": 17,
+    "digest": "315d888cfe28a9ec",
   },
   "fewer houses": {
-    "calls": 88,
-    "digest": "8bc12fc0d2ad956c",
+    "calls": 64,
+    "digest": "9446a19f022b81e6",
   },
   "first frame": {
-    "calls": 69,
-    "digest": "babdb5172d1c18e8",
+    "calls": 120,
+    "digest": "79954df86dd496fc",
   },
   "masks": {
     "calls": 0,
@@ -106,51 +106,51 @@ exports[`terrain renderer: golden calls > location, painted village 1`] = `
   },
   "new label": {
     "calls": 44,
-    "digest": "359994b33937c329",
+    "digest": "3aed7abfe4b0eb33",
   },
   "no roads": {
-    "calls": 44,
-    "digest": "f4423bf5420f58b7",
+    "calls": 85,
+    "digest": "b01e34b367a482fd",
   },
   "painted ground": {
-    "calls": 48,
-    "digest": "50589d2a7e038d81",
+    "calls": 96,
+    "digest": "ef0496e25a9f147b",
   },
   "painted ground settled": {
-    "calls": 48,
-    "digest": "7636ea526205aa5e",
+    "calls": 40,
+    "digest": "8549ed1d921da0f6",
   },
   "pixels": {
-    "calls": 74,
-    "digest": "3f47881bf881ce60",
+    "calls": 81,
+    "digest": "4fc7a09e96451abe",
   },
   "same frame later": {
     "calls": 40,
     "digest": "34f35c60be84e728",
   },
   "scene": {
-    "calls": 60,
-    "digest": "28ef6206aa6fcb55",
+    "calls": 48,
+    "digest": "bd9d03e25850f408",
   },
   "sharp frame": {
     "calls": 40,
     "digest": "f76155c9e0e8a477",
   },
   "sharp window": {
-    "calls": 44,
-    "digest": "7d206c315dae0a5a",
+    "calls": 55,
+    "digest": "aa7ad1612be56cb3",
   },
   "topAlpha": {
     "calls": 0,
     "digest": "a4f534acb2c79bb1",
   },
   "with it again": {
-    "calls": 48,
-    "digest": "a2d25930eed6c470",
+    "calls": 100,
+    "digest": "f6f333d5018385ee",
   },
   "without a settlement": {
-    "calls": 27,
-    "digest": "0e67238cc515fa34",
+    "calls": 127,
+    "digest": "c3a877d96e8e53c3",
   },
   "zoomed frame": {
     "calls": 40,
@@ -162,24 +162,24 @@ exports[`terrain renderer: golden calls > location, painted village 1`] = `
 exports[`terrain renderer: golden calls > location, parchment town 1`] = `
 {
   "another river": {
-    "calls": 27,
-    "digest": "9fe94d50e14d65ea",
+    "calls": 79,
+    "digest": "83f6f8880cd1c0b3",
   },
   "create": {
     "calls": 101,
     "digest": "f42e13714b2ee2ad",
   },
   "dispose": {
-    "calls": 18,
-    "digest": "8ecf6abb2235dcc9",
+    "calls": 17,
+    "digest": "315d888cfe28a9ec",
   },
   "fewer houses": {
-    "calls": 88,
-    "digest": "9cadc55f73689366",
+    "calls": 48,
+    "digest": "35d7b22de6ff200b",
   },
   "first frame": {
-    "calls": 69,
-    "digest": "b6624225b5cd3216",
+    "calls": 120,
+    "digest": "a7a451f0fdf709c9",
   },
   "masks": {
     "calls": 0,
@@ -191,51 +191,51 @@ exports[`terrain renderer: golden calls > location, parchment town 1`] = `
   },
   "new label": {
     "calls": 44,
-    "digest": "0190d1b2454485ff",
+    "digest": "45574d633d611acf",
   },
   "no roads": {
-    "calls": 44,
-    "digest": "9874dfb0dab848b9",
+    "calls": 69,
+    "digest": "0b45a40c18e4a507",
   },
   "painted ground": {
-    "calls": 48,
-    "digest": "f747b86fd4f85e31",
+    "calls": 96,
+    "digest": "aae8131aacff2beb",
   },
   "painted ground settled": {
-    "calls": 48,
-    "digest": "2c2c38b8e7ec45b1",
+    "calls": 40,
+    "digest": "5bf7c103ddbea39e",
   },
   "pixels": {
-    "calls": 74,
-    "digest": "8a964efd3496b169",
+    "calls": 81,
+    "digest": "7ac5234f3992d8a7",
   },
   "same frame later": {
     "calls": 40,
     "digest": "9d0af1564217363d",
   },
   "scene": {
-    "calls": 60,
-    "digest": "28ef6206aa6fcb55",
+    "calls": 48,
+    "digest": "bd9d03e25850f408",
   },
   "sharp frame": {
     "calls": 40,
     "digest": "08a5ded1d326c1a8",
   },
   "sharp window": {
-    "calls": 44,
-    "digest": "f38b0cb78067e0ba",
+    "calls": 55,
+    "digest": "0cd917adcd1cfc81",
   },
   "topAlpha": {
     "calls": 0,
     "digest": "a4f534acb2c79bb1",
   },
   "with it again": {
-    "calls": 48,
-    "digest": "a5c7a72bf8e71dc1",
+    "calls": 100,
+    "digest": "b6745f9670aba2ae",
   },
   "without a settlement": {
-    "calls": 27,
-    "digest": "4857151fda01975e",
+    "calls": 127,
+    "digest": "0975876dfca6d241",
   },
   "zoomed frame": {
     "calls": 40,
@@ -247,24 +247,24 @@ exports[`terrain renderer: golden calls > location, parchment town 1`] = `
 exports[`terrain renderer: golden calls > location, schematic city by the sea 1`] = `
 {
   "another river": {
-    "calls": 48,
-    "digest": "ce176acbcb0ef36f",
+    "calls": 100,
+    "digest": "3b4b35d528ea3215",
   },
   "create": {
     "calls": 101,
     "digest": "f42e13714b2ee2ad",
   },
   "dispose": {
-    "calls": 18,
-    "digest": "8ecf6abb2235dcc9",
+    "calls": 17,
+    "digest": "315d888cfe28a9ec",
   },
   "fewer houses": {
-    "calls": 88,
-    "digest": "56bcdf3ab830e482",
+    "calls": 52,
+    "digest": "264a4a1365790f1f",
   },
   "first frame": {
-    "calls": 69,
-    "digest": "ef072485bb2d30ef",
+    "calls": 120,
+    "digest": "3af72a938ddf6f32",
   },
   "masks": {
     "calls": 0,
@@ -276,51 +276,51 @@ exports[`terrain renderer: golden calls > location, schematic city by the sea 1`
   },
   "new label": {
     "calls": 44,
-    "digest": "09db6e4aef691244",
+    "digest": "b61f61619be437a4",
   },
   "no roads": {
-    "calls": 44,
-    "digest": "ada431647144d6b1",
+    "calls": 85,
+    "digest": "6abd0559f6068127",
   },
   "painted ground": {
-    "calls": 48,
-    "digest": "28bccdde701d3d4b",
+    "calls": 96,
+    "digest": "0f9eab2898c57cec",
   },
   "painted ground settled": {
-    "calls": 48,
-    "digest": "74301e3ffd8cc14e",
+    "calls": 40,
+    "digest": "8549ed1d921da0f6",
   },
   "pixels": {
-    "calls": 74,
-    "digest": "415049c1972ceecd",
+    "calls": 81,
+    "digest": "c623fbb5938d8f93",
   },
   "same frame later": {
     "calls": 40,
     "digest": "34f35c60be84e728",
   },
   "scene": {
-    "calls": 60,
-    "digest": "28ef6206aa6fcb55",
+    "calls": 48,
+    "digest": "bd9d03e25850f408",
   },
   "sharp frame": {
     "calls": 40,
     "digest": "f76155c9e0e8a477",
   },
   "sharp window": {
-    "calls": 44,
-    "digest": "3766894cac4ed3b2",
+    "calls": 55,
+    "digest": "0b94cc8ed41136c1",
   },
   "topAlpha": {
     "calls": 0,
     "digest": "a4f534acb2c79bb1",
   },
   "with it again": {
-    "calls": 48,
-    "digest": "aac0e0529350748d",
+    "calls": 100,
+    "digest": "7d7e8a02719f2ee8",
   },
   "without a settlement": {
-    "calls": 27,
-    "digest": "3e79569c9bebe755",
+    "calls": 127,
+    "digest": "e1ff5ca5e2b4c32d",
   },
   "zoomed frame": {
     "calls": 40,

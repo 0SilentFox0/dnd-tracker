@@ -1,3 +1,4 @@
+import { inArea } from '@/lib/utils/canvas/terrain/settlement/bounds';
 import { hslToRgb, type PaintCtx, patMatrix, TAU } from '@/lib/utils/canvas/terrain/settlement/style';
 import { clamp } from '@/lib/utils/common/clamp';
 import type { ProtoNoise } from '@/lib/utils/terrain/settlement/rng';
@@ -9,21 +10,26 @@ type PaintPixel = (out: Uint8ClampedArray, i: number, x: number, y: number) => v
 const pickC = (rnd: () => number, a: string[]) => a[Math.floor(rnd() * a.length)];
 
 /** Paints the whole map from a picture of a quarter of its size. */
-function drawNoise(p: PaintCtx, { w, h }: Settlement, paint: PaintPixel): void {
-    const lw = Math.round(w / 4);
+function drawNoise(p: PaintCtx, { w, h, seedKey, biome }: Settlement, paint: PaintPixel): void {
+    const picture = () => {
+        const lw = Math.round(w / 4);
 
-    const lh = Math.round(h / 4);
+        const lh = Math.round(h / 4);
 
-    const small = p.createCanvas(lw, lh);
+        const small = p.createCanvas(lw, lh);
 
-    const sc = small.getContext('2d')!;
+        const sc = small.getContext('2d')!;
 
-    const id = sc.createImageData(lw, lh);
+        const id = sc.createImageData(lw, lh);
 
-    for (let y = 0; y < lh; y++) for (let x = 0; x < lw; x++) paint(id.data, (y * lw + x) * 4, x, y);
+        for (let y = 0; y < lh; y++) for (let x = 0; x < lw; x++) paint(id.data, (y * lw + x) * 4, x, y);
 
-    sc.putImageData(id, 0, 0);
-    p.c.drawImage(small, 0, 0, w, h);
+        sc.putImageData(id, 0, 0);
+
+        return small;
+    };
+
+    p.c.drawImage(p.noise ? p.noise([p.st, biome, seedKey, w, h].join('|'), picture) : picture(), 0, 0, w, h);
 }
 
 /** Mottled grass with dry and bare patches. */
@@ -85,7 +91,7 @@ function layTexture({ c }: PaintCtx, tx: CanvasImageSource, W: number, H: number
     lay(0.9, 12, 0.18, 'soft-light');
 }
 
-function drawBlades({ c }: PaintCtx, W: number, H: number, rnd: () => number): void {
+function drawBlades({ c, area }: PaintCtx, W: number, H: number, rnd: () => number): void {
     const n = (W * H) / 270;
 
     for (let i = 0; i < n; i++) {
@@ -95,16 +101,22 @@ function drawBlades({ c }: PaintCtx, W: number, H: number, rnd: () => number): v
 
         const light = rnd() < 0.5;
 
+        const dx = rnd() * 3 - 1.5;
+
+        const dy = 2 + rnd() * 3;
+
+        if (!inArea(area, x, y, 6)) continue;
+
         c.strokeStyle = light ? 'rgba(190,215,110,.24)' : 'rgba(40,70,20,.24)';
         c.lineWidth = 1;
         c.beginPath();
         c.moveTo(x, y);
-        c.lineTo(x + rnd() * 3 - 1.5, y - 2 - rnd() * 3);
+        c.lineTo(x + dx, y - dy);
         c.stroke();
     }
 }
 
-function drawFlowers({ c }: PaintCtx, W: number, H: number, rnd: () => number, N: ProtoNoise): void {
+function drawFlowers({ c, area }: PaintCtx, W: number, H: number, rnd: () => number, N: ProtoNoise): void {
     for (let i = 0; i < (W * H) / 2200; i++) {
         const x = rnd() * W;
 
@@ -112,9 +124,15 @@ function drawFlowers({ c }: PaintCtx, W: number, H: number, rnd: () => number, N
 
         if (N.fbm(x / 60 + 9, y / 60, 2) < 0.5) continue;
 
-        c.fillStyle = pickC(rnd, ['rgba(255,250,230,.85)', 'rgba(250,225,90,.85)', 'rgba(245,170,200,.8)', 'rgba(190,170,240,.8)']);
+        const col = pickC(rnd, ['rgba(255,250,230,.85)', 'rgba(250,225,90,.85)', 'rgba(245,170,200,.8)', 'rgba(190,170,240,.8)']);
+
+        const r = 0.9 + rnd() * 0.7;
+
+        if (!inArea(area, x, y, 2)) continue;
+
+        c.fillStyle = col;
         c.beginPath();
-        c.arc(x, y, 0.9 + rnd() * 0.7, 0, TAU);
+        c.arc(x, y, r, 0, TAU);
         c.fill();
     }
 }
@@ -153,17 +171,25 @@ function stainPixel(N: ProtoNoise): PaintPixel {
 }
 
 /** Fibres of the paper, tufts of grass and dots on the bare ground. */
-function drawPenMarks({ c }: PaintCtx, W: number, H: number, rnd: () => number, N: ProtoNoise): void {
+function drawPenMarks({ c, area }: PaintCtx, W: number, H: number, rnd: () => number, N: ProtoNoise): void {
     for (let i = 0; i < (W * H) / 540; i++) {
         const x = rnd() * W;
 
         const y = rnd() * H;
 
-        c.strokeStyle = `rgba(90,60,25,${0.05 + rnd() * 0.08})`;
+        const alpha = 0.05 + rnd() * 0.08;
+
+        const dx = rnd() * 10 - 5;
+
+        const dy = rnd() * 10 - 5;
+
+        if (!inArea(area, x, y, 6)) continue;
+
+        c.strokeStyle = `rgba(90,60,25,${alpha})`;
         c.lineWidth = 0.8;
         c.beginPath();
         c.moveTo(x, y);
-        c.lineTo(x + rnd() * 10 - 5, y + rnd() * 10 - 5);
+        c.lineTo(x + dx, y + dy);
         c.stroke();
     }
 
@@ -174,6 +200,8 @@ function drawPenMarks({ c }: PaintCtx, W: number, H: number, rnd: () => number, 
         const x = rnd() * W;
 
         const y = rnd() * H;
+
+        if (!inArea(area, x, y, 6)) continue;
 
         c.beginPath();
         c.moveTo(x - 3, y);
@@ -192,7 +220,7 @@ function drawPenMarks({ c }: PaintCtx, W: number, H: number, rnd: () => number, 
 
         const y = rnd() * H;
 
-        if (N.fbm(x / 34 + 90, y / 34 + 14, 3) < 0.64) continue;
+        if (!inArea(area, x, y, 2) || N.fbm(x / 34 + 90, y / 34 + 14, 3) < 0.64) continue;
 
         c.fillRect(x, y, 1.2, 1.2);
     }

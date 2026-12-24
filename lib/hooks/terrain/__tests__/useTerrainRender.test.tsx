@@ -17,6 +17,7 @@ const stub = vi.hoisted(() => ({
     setStamps: vi.fn(),
     draw: vi.fn(),
     settle: vi.fn(),
+    painted: vi.fn(() => Promise.resolve()),
     settleAsync: vi.fn((onReady: () => void) => onReady()),
     animated: false,
     dispose: vi.fn(),
@@ -70,6 +71,25 @@ describe('useTerrainRender redraw', () => {
 
         expect(stub.uploadMasks).toHaveBeenCalledTimes(1);
         expect(stub.settleAsync).toHaveBeenCalledTimes(2);
+    });
+
+    it('is loading until the first picture is complete', async () => {
+        let complete = () => {};
+
+        stub.painted.mockReturnValueOnce(new Promise((resolve) => (complete = resolve)));
+
+        const { result } = setup();
+
+        await act(async () => {
+            result.current.syncScene(scene);
+            await new Promise((r) => setTimeout(r, 20));
+        });
+
+        expect(result.current.loading).toBe(true);
+
+        await act(async () => complete());
+
+        expect(result.current.loading).toBe(false);
     });
 
     it('redraw always uploads (mask edits, undo)', () => {

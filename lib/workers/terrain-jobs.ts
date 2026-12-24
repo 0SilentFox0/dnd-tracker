@@ -1,3 +1,4 @@
+import type { PaintedWater, WaterField, WaterSource } from '@/lib/utils/canvas/terrain/settlement/water-tex';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import type { TilePatch } from '@/lib/utils/terrain/mask/tiles';
 import type { AutoStamp } from '@/lib/utils/terrain/world/auto-stamp-types';
@@ -19,12 +20,15 @@ export interface TerrainJobs {
     generate: { req: GenerateRequest };
     scatter: { update: MaskUpdate; params: ScatterParams };
     encode: { pixels: Uint8ClampedArray<ArrayBuffer>; w: number; h: number; quality: number };
+    /** The water of a settlement. */
+    water: { source: WaterSource; painted?: PaintedWater };
 }
 
 export interface TerrainJobResults {
     generate: { scene: TerrainScene; masks: MaskSet };
     scatter: AutoStamp[];
     encode: Blob;
+    water: WaterField | null;
 }
 
 export type TerrainJobKind = keyof TerrainJobs;

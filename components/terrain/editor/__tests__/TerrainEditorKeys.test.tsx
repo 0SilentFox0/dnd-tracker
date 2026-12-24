@@ -22,6 +22,7 @@ const renderer = vi.hoisted(() => ({
     setStamps: vi.fn(),
     draw: vi.fn(),
     settle: vi.fn(),
+    painted: () => Promise.resolve(),
     settleAsync: vi.fn(async (onReady: () => void) => onReady()),
     animated: false,
     dispose: vi.fn(),

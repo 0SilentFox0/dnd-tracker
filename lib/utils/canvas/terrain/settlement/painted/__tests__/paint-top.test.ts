@@ -20,7 +20,8 @@ vi.mock('@/lib/utils/canvas/terrain/settlement/ground-items', () => ({ drawGroun
 vi.mock('@/lib/utils/canvas/terrain/settlement/paint-top', () => ({
     drawGateRoads: () => order.push('gate-roads'),
     clearRiverCrossings: () => order.push('river'),
-    shadowLayers: () => order.push('shadows'),
+    startTop: () => undefined,
+    castShadows: () => order.push('shadows'),
 }));
 vi.mock('@/lib/utils/canvas/terrain/settlement/decor', () => ({ drawStall: () => order.push('stall'), drawDecorItem: () => order.push('decor') }));
 

@@ -1,19 +1,24 @@
-import { settlementGround } from '@/lib/utils/canvas/terrain/settlement/ground-masks';
+import { createSettlementGround } from '@/lib/utils/canvas/terrain/settlement/ground-masks';
 import { createSettlementPass, type SettlementPass, type SettlementView } from '@/lib/utils/canvas/terrain/settlement/pass';
 import type { TopAlpha } from '@/lib/utils/canvas/terrain/settlement/top-alpha';
+import type { DirtyRect } from '@/lib/utils/terrain/mask/brush';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
+import type { TerrainWorker } from '@/lib/workers/terrain-client';
 import type { TerrainScene } from '@/types/terrain';
-
-const GROUND_INTERVAL_MS = 120;
 
 export interface LocationSync {
     setScene(scene: TerrainScene, textures: Map<string, TexImageSource>): void;
     setLabels(labels: { north: string }): void;
-    uploadMasks(set: MaskSet): void;
-    /** Applies ground and the painted water field once the masks have come to rest (after a stroke, undo or load). */
+    /** Without `dirty` every mask is read anew; `only` names the mask textures that changed. */
+    uploadMasks(set: MaskSet, dirty?: DirtyRect | null, only?: readonly number[] | null): void;
+    /** Applies the painted water once the masks have come to rest (after a stroke, undo or load). */
     settle(): void;
     hasMasks(set: MaskSet): boolean;
     draw(w: number, h: number, view: SettlementView, time: number): void;
+    /** Resolves when the view drawn last is complete. */
+    painted(): Promise<void>;
+    /** Resolves when `bake` has nothing to wait for. */
+    ready(): Promise<void>;
     bake(w: number, h: number, time: number): void;
     topAlpha(): TopAlpha | null;
     readonly animated: boolean;
@@ -21,7 +26,7 @@ export interface LocationSync {
 }
 
 /** Owns the settlement pass of the renderer and keeps painted ground materials (masks) in sync with it. */
-export function createLocationSync(gl: WebGL2RenderingContext, triVao: WebGLVertexArrayObject): LocationSync {
+export function createLocationSync(gl: WebGL2RenderingContext, triVao: WebGLVertexArrayObject, worker: Pick<TerrainWorker, 'run'>): LocationSync {
     let pass: SettlementPass | null = null;
 
     let labels: { north: string } | undefined;
@@ -32,27 +37,30 @@ export function createLocationSync(gl: WebGL2RenderingContext, triVao: WebGLVert
 
     const images = new Map<string, TexImageSource>();
 
+    const ground = createSettlementGround();
+
     let sig = '';
 
-    let lastAt = -Infinity;
-
-    /** The masks as they are now went into the ground and the water field. */
-    let settledNow = false;
-
-    function refresh(settled: boolean): void {
+    function reload(): void {
         if (!pass || !scene || !masks) return;
 
-        const ground = settlementGround(scene, masks, images as Map<string, CanvasImageSource>, scene.style);
+        ground.setSource({ scene, set: masks, tex: images as Map<string, CanvasImageSource>, style: scene.style });
+        pass.touchGround(null);
+        settle();
+    }
 
-        pass.setGround(ground.paint, ground.water ?? undefined, { cut: ground.cut, settled });
-        lastAt = performance.now();
-        settledNow = settled;
+    function settle(): void {
+        pass?.setPaintedWater(ground.water());
     }
 
     return {
         setScene(next, textures) {
             scene = next;
-            pass ??= createSettlementPass(gl, triVao);
+
+            if (!pass) {
+                pass = createSettlementPass(gl, triVao, worker);
+                pass?.setGround(ground);
+            }
 
             if (!pass) {
                 console.error('[terrain] settlement pass unavailable');
@@ -72,24 +80,30 @@ export function createLocationSync(gl: WebGL2RenderingContext, triVao: WebGLVert
 
             if (nextSig !== sig) {
                 sig = nextSig;
-                refresh(true);
+                reload();
             }
         },
         setLabels(next) {
             labels = next;
             pass?.setLabels(next);
         },
-        uploadMasks(set) {
-            masks = set;
-            settledNow = false;
+        uploadMasks(set, dirty, only) {
+            if (masks !== set || !dirty) {
+                masks = set;
+                reload();
 
-            if (performance.now() - lastAt >= GROUND_INTERVAL_MS) refresh(false);
+                return;
+            }
+
+            const box = ground.touch(dirty, only);
+
+            if (box) pass?.touchGround(box);
         },
-        settle() {
-            if (!settledNow) refresh(true);
-        },
+        settle,
         hasMasks: (set) => masks === set,
         draw: (w, h, view, time) => pass?.draw({ w, h, view, time }),
+        painted: () => pass?.painted() ?? Promise.resolve(),
+        ready: () => pass?.ready() ?? Promise.resolve(),
         bake: (w, h, time) => pass?.renderFull(w, h, time),
         topAlpha: () => pass?.topAlpha() ?? null,
         get animated() {
