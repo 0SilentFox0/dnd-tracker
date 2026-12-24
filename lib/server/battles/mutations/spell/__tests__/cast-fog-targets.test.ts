@@ -18,6 +18,8 @@ import {
     type Over,
     row,
     UNKNOWN,
+    VEIL,
+    withEffect,
 } from './fog-fixtures';
 
 import { participant } from '@/lib/server/battles/__tests__/mutations/fixtures';
@@ -69,6 +71,30 @@ describe.each([
                 cast(rules, row(), party, { targetIds: ['far'], preview: true })
             )
         ).toEqual(UNKNOWN);
+    });
+
+    it.each([
+        ['one', row()],
+        ['an area', area()],
+    ])('a preview never tries for free where an invisible enemy is: %s', async (
+        _n,
+        spell
+    ) => {
+        const veiled = withEffect(near, VEIL);
+
+        const run = (over: Record<string, unknown>) =>
+            answer(
+                cast(
+                    rules,
+                    spell,
+                    [hero, veiled],
+                    { targetIds: ['near'], ...over },
+                    { fog: { ...FOG, mode: 'off' } }
+                )
+            );
+
+        expect(await run({ preview: true })).toEqual(UNKNOWN);
+        expect(await run({})).toBe('accepted');
     });
 
     describe('a preview of an area over seen and hidden enemies', () => {

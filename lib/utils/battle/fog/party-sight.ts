@@ -62,7 +62,7 @@ function litByUnseen(
     );
 }
 
-/** What the players see together, by the rules their clients draw with: fog, darkness, map mode, invisibility. The server sends them no place of `hiddenIds`. */
+/** What the players see together, by the rules their clients draw with: fog, darkness, map mode, invisibility. The server sends them no place of `hiddenIds`; with nobody of the party standing neither the dark nor invisibility hides. */
 export function partySightOf(
     ctx: FogContext,
     participants: BattleParticipant[]
@@ -80,11 +80,9 @@ export function partySightOf(
 
     const userIds = playerIdsOf(participants);
 
-    const inDark = lightHiddenIds(
-        map,
-        participants,
-        lightViewersOf(participants, userIds, true)
-    );
+    const eyes = lightViewersOf(participants, userIds, true);
+
+    const inDark = lightHiddenIds(map, participants, eyes);
 
     const unseen = modeUnseenIds(map, participants, userIds);
 
@@ -100,7 +98,7 @@ export function partySightOf(
             continue;
 
         if (inDark.has(id) || unseen.has(id)) hiddenIds.add(id);
-        else if (isUnseenInvisible(p, participants)) {
+        else if (eyes.length && isUnseenInvisible(p, participants)) {
             hiddenIds.add(id);
             invisibleIds.add(id);
         }

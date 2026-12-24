@@ -181,7 +181,9 @@ describe('what the other side sees', () => {
         },
     };
 
-    it('everything but the size of the held pool', () => {
+    it('everything but the size of the held pool and the cells of the last spell', () => {
+        const { at: _at, targets: _targets, ...open } = CAST;
+
         expect(redactMagicSlot(slot, 'battle', full)).toEqual({
             key: 'wfrp',
             data: {
@@ -189,12 +191,22 @@ describe('what the other side sees', () => {
                 ext: {
                     wfrpmagic: {
                         malignant: true,
-                        lastCast: CAST,
+                        lastCast: open,
                         held: [HELD],
                     },
                 },
             },
         });
+        expect(
+            JSON.stringify(
+                redactMagicSlot(slot, 'battle', {
+                    key: 'wfrp',
+                    data: {
+                        lastCast: { spell: 'Bolt', sl: 2, at: { x: 7, y: 7 } },
+                    },
+                })
+            )
+        ).not.toContain('"x"');
     });
 
     it('nothing is left of a caster who only holds a pool', () => {

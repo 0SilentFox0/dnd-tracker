@@ -11,6 +11,7 @@ import {
 import { CONTROLLED_BY_DM } from '@/lib/constants/characters';
 import { createRollbackMutation } from '@/lib/server/battles/mutations/rollback/rollback-mutation';
 import { prepareSave } from '@/lib/server/battles/store/prepare-save';
+import { readBattleScene } from '@/lib/server/battles/read-battle';
 import { makeEffect, resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { placed, testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import { applyBattleDelta } from '@/lib/utils/battle/client/apply-delta';
@@ -24,8 +25,17 @@ import {
     diffParticipants,
     type LoadedBattle,
     splitParticipant,
+    type StoredBattleEvent,
 } from '@/lib/utils/battle/store';
+import {
+    actorEvent,
+    eventToBattleAction,
+} from '@/lib/utils/battle/store/event-mapping';
 import { buildSnapshotState } from '@/lib/utils/battle/store/snapshot-state';
+import {
+    lightHiddenIds,
+    lightViewersOf,
+} from '@/lib/utils/battle/vision/light-hidden';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { ClientBattleDelta } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';
@@ -227,7 +237,45 @@ const CAUSES: [string, State][] = [
 const patchFoe = (ps: BattleParticipant[], over: Partial<BattleParticipant['battleData']>) =>
     ps.map((p) => (p.basicInfo.id === 'foe' ? data(p, over) : p));
 
+const AIM = actorEvent(1, foeAt(FAR), 'spell', {
+    actionDetails: { aimCell: FAR },
+});
+
+const askedBy = ({ map, ps }: State, isDM: boolean) => {
+    const { deps } = memoryPipeline(loadedOf({ map, ps }, isDM));
+
+    return {
+        ...deps,
+        getUserId: async () => (isDM ? 'dm' : 'u1'),
+        loadRecentEvents: async () => [
+            eventToBattleAction({ ...AIM, seq: 4 } as StoredBattleEvent, 'b1'),
+        ],
+    };
+};
+
 describe.each(CAUSES)('an enemy hidden from the party by %s', (_, state) => {
+    it('has no place in the answer of GET, which is also the first HTML', async () => {
+        const body = async (isDM: boolean) =>
+            (
+                await readBattleScene(
+                    { id: 'c1', battleId: 'b1' },
+                    askedBy(state, isDM)
+                )
+            ).text();
+
+        expect(await body(false)).toContain('"foe"');
+        expect(await body(false)).not.toContain('"x":13');
+        expect(await body(true)).toContain('"aimCell":{"x":13,"y":4}');
+    });
+
+    it('leaves no cell in the log of its spell', async () => {
+        const sent = await change(state, {}, { over: { events: [AIM] } });
+
+        expect(sent.public.log).toHaveLength(1);
+        expect(JSON.stringify(sent.public)).not.toContain('"x":13');
+        expect(JSON.stringify(sent.dm.log)).toContain('"x":13');
+    });
+
     it('has no place in the full scene of a player', () => {
         const ps = patchFoe(state.ps, {
             turnStartPosition: FARTHER,
@@ -396,6 +444,52 @@ describe.each([
     });
 });
 
+describe('an enemy in the light of a carrier nobody sees', () => {
+    const bearer = (at: GridPoint) => unseen(torch(foeAt(at, 'bearer'), 10));
+
+    const party = (at: GridPoint) =>
+        darkState([hero, mate, foeAt(FAR), bearer(at)]);
+
+    const drawn = (scene: ReturnType<typeof get>) =>
+        lightHiddenIds(
+            scene.map,
+            scene.initiativeOrder,
+            lightViewersOf(scene.initiativeOrder, ['u1'], true)
+        );
+
+    it('is shown, and the carrier is not', () => {
+        const scene = get(party(FARTHER));
+
+        expect(placeOf(scene.initiativeOrder).position).toEqual(FAR);
+        expect(placeOf(scene.initiativeOrder, 'bearer')).toEqual(NOWHERE);
+        expect([...drawn(scene)]).toEqual([]);
+    });
+
+    it('is gone with the light', async () => {
+        const away = party({ x: 15, y: 0 }).ps.map((p) =>
+            p.basicInfo.id === 'bearer'
+                ? data(p, { resolvedAbilities: [] })
+                : p
+        );
+
+        for (const [before, after] of [
+            [party(FARTHER).ps, away],
+            [away, party(FARTHER).ps],
+        ]) {
+            const sent = await change(darkState(before), { ps: after });
+
+            const scene = wire(get(darkState(after), undefined, 2));
+
+            const cached = sent.cached as typeof scene;
+
+            expect(placeOf(cached.initiativeOrder)).toEqual(
+                placeOf(scene.initiativeOrder)
+            );
+            expect(JSON.stringify(sent.public)).not.toMatch(/"x":1[45]/);
+        }
+    });
+});
+
 describe('who is one of the party', () => {
     const lit = { x: 12, y: 4 };
 
@@ -425,9 +519,9 @@ describe('who is one of the party', () => {
             combatStats: { ...hero.combatStats, status: CombatStatus.DEAD },
         };
 
-        for (const map of [DARK, MAZE])
+        for (const [, { map, ps }] of CAUSES)
             expect(
-                placeOf(get({ map, ps: [down, foeAt(FAR)] }).initiativeOrder)
+                placeOf(get({ map, ps: [down, ps[3]] }).initiativeOrder)
                     .position
             ).toEqual(FAR);
     });

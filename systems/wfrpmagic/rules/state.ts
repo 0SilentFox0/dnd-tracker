@@ -152,11 +152,18 @@ export const withMagicState = (
     patch: MagicState
 ): BattleParticipant => MAGIC.with(p, { ...magicState(p), ...patch });
 
-/** The pool a foe holds is the GM's secret, the rest of its magic everyone sees */
+/** The pool a foe holds and the cells its last spell was aimed at are the GM's secret, the rest of its magic everyone sees */
 export const redactMagicSlot: SlotRedactor = (slot, scope, full) => {
     if (scope !== 'battle') return slot;
 
-    const { channelledSl: _pool, ...open } = MAGIC_EXT.read(full) ?? {};
+    const { channelledSl: _pool, lastCast, ...rest } = MAGIC_EXT.read(full) ?? {};
 
-    return MAGIC_EXT.write(slot, open) ?? slot;
+    const { at: _at, targets: _targets, ...cast } = lastCast ?? {};
+
+    return (
+        MAGIC_EXT.write(slot, {
+            ...rest,
+            ...(lastCast && { lastCast: cast as LastCast }),
+        }) ?? slot
+    );
 };

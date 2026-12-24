@@ -34,11 +34,7 @@ import { resolveSpellSource } from '@/lib/utils/battle/spell/resolve-source';
 import { splitSaveRolls } from '@/lib/utils/battle/spell/save-rolls';
 import { BattleRuleError, systemEvent } from '@/lib/utils/battle/store';
 import { REJECT } from '@/lib/utils/battle/store/reject';
-import {
-    ALL_SEEN,
-    type UnseenTargets,
-    unseenTargetsOf,
-} from '@/lib/utils/battle/validation/unseen-targets';
+import { ALL_SEEN, unseenTargetsOf } from '@/lib/utils/battle/validation/unseen-targets';
 import { rngOf } from '@/lib/utils/common/rng';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BattleParticipant } from '@/types/battle';
@@ -192,8 +188,11 @@ async function openCast(
     return {
         spell,
         caster,
+        // a preview is free, so an invisible enemy could be sought with it as well
         order: data.preview
-            ? knownInPreview(order, data, definition, { unseen, invisible })
+            ? order.filter(
+                  ({ basicInfo: { id } }) => !unseen.has(id) && !invisible.has(id)
+              )
             : order,
         unseen,
     };
@@ -201,21 +200,6 @@ async function openCast(
 
 /** Only a creature picked by name can be refused; a template or area hits whoever stands in it */
 const PICKED_KINDS = new Set(['ally', 'enemy']);
-
-/** A preview is free, so it must not tell a player where somebody unseen stands: only one named by id is left in it */
-function knownInPreview(
-    order: BattleParticipant[],
-    { targetIds }: SpellRequestData,
-    { targeting }: SpellDefinition,
-    { unseen, invisible }: UnseenTargets
-): BattleParticipant[] {
-    const named = PICKED_KINDS.has(targeting.kind) ? targetIds : [];
-
-    return order.filter(
-        ({ basicInfo: { id } }) =>
-            !unseen.has(id) && (!invisible.has(id) || named.includes(id))
-    );
-}
 
 const pickedTargetGate = (
     ctx: BattleMutationContext,

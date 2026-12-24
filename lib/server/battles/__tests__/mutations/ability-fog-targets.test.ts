@@ -6,8 +6,14 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { abilityActionMutation } from '@/lib/server/battles/mutations/ability-action/ability-action-mutation';
 import { bonusActionMutation } from '@/lib/server/battles/mutations/bonus-action/bonus-action-mutation';
+import {
+    VEIL,
+    withEffect,
+} from '@/lib/server/battles/mutations/spell/__tests__/fog-fixtures';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
+import { mazeMap } from '@/lib/utils/battle/modes/maze/__tests__/fixtures';
 import type { BattleParticipant } from '@/types/battle';
+import type { BattleMapConfig } from '@/types/battle-grid';
 
 const curse = (event: 'action' | 'bonusAction') =>
     resolved({
@@ -49,24 +55,41 @@ const hero = at(
 const foe = (id: string, x: number) =>
     at(participant(id, { side: ParticipantSide.ENEMY, controlledBy: 'dm' }), x);
 
+type Hiding = 'fog' | 'dark' | 'maze' | 'invisible';
+
 const run = {
-    action: (id: string, isDM = false) =>
-        abilityActionMutation(ctx(isDM), {
+    action: (id: string, isDM = false, by: Hiding = 'fog') =>
+        abilityActionMutation(ctx(isDM, by), {
             participantId: 'hero',
             abilityKey: abilities.action.key,
             targetParticipantIds: [id],
         }),
-    bonusAction: (id: string, isDM = false) =>
-        bonusActionMutation(ctx(isDM), {
+    bonusAction: (id: string, isDM = false, by: Hiding = 'fog') =>
+        bonusActionMutation(ctx(isDM, by), {
             participantId: 'hero',
             abilityKey: abilities.bonusAction.key,
             targetParticipantId: id,
         }),
 };
 
-function ctx(isDM: boolean) {
+const MAP = { cols: 30, rows: 5, background: null, opacity: 1 };
+
+const MAPS: Record<Hiding, BattleMapConfig> = {
+    fog: MAP,
+    dark: { ...MAP, ambientLight: 'darkness' },
+    maze: mazeMap({}, MAP.cols, MAP.rows),
+    invisible: MAP,
+};
+
+function ctx(isDM: boolean, by: Hiding) {
+    const far = foe('far', 20);
+
     const c = context({
-        participants: [hero, foe('near', 3), foe('far', 20)],
+        participants: [
+            hero,
+            foe('near', 3),
+            by === 'invisible' ? withEffect(far, VEIL) : far,
+        ],
         isDM,
     });
 
@@ -74,11 +97,15 @@ function ctx(isDM: boolean) {
         ...c,
         meta: {
             ...c.meta,
-            map: { cols: 30, rows: 5, background: null, opacity: 1 },
+            map: MAPS[by],
             mapState: {
                 removedEdges: [],
                 doors: {},
-                fog: { mode: 'vision' as const, revealed: [], visionRadius: 3 },
+                fog: {
+                    mode: by === 'fog' ? ('vision' as const) : ('off' as const),
+                    revealed: [],
+                    visionRadius: 3,
+                },
             },
         },
     };
@@ -87,22 +114,25 @@ function ctx(isDM: boolean) {
 describe.each(['action', 'bonusAction'] as const)(
     'an ability used as %s in a battle with fog',
     (slot) => {
-        it.each([
-            ['an id that is not in the battle', 'ghost'],
-            ['an enemy in the fog', 'far'],
-        ])('%s is refused', async (_name, id) => {
-            await expect(run[slot](id)).rejects.toMatchObject({
+        it.each<[string, string, Hiding]>([
+            ['an id that is not in the battle', 'ghost', 'fog'],
+            ['an enemy in the fog', 'far', 'fog'],
+            ['an enemy in the dark', 'far', 'dark'],
+            ['an enemy behind the bend of a maze', 'far', 'maze'],
+        ])('%s is refused', async (_name, id, by) => {
+            await expect(run[slot](id, false, by)).rejects.toMatchObject({
                 code: 'invalid_target',
                 message: API_ERRORS.NOT_FOUND,
                 params: undefined,
             });
         });
 
-        it.each([
-            ['an enemy in sight', 'near', false],
-            ['the DM picks an enemy in the fog', 'far', true],
-        ])('%s: accepted', async (_name, id, isDM) => {
-            const out = await run[slot](id, isDM);
+        it.each<[string, string, boolean, Hiding]>([
+            ['an enemy in sight', 'near', false, 'fog'],
+            ['the DM picks an enemy in the fog', 'far', true, 'fog'],
+            ['an invisible enemy', 'far', false, 'invisible'],
+        ])('%s: accepted', async (_name, id, isDM, by) => {
+            const out = await run[slot](id, isDM, by);
 
             expect(
                 out.participants.find((p) => p.basicInfo.id === id)?.combatStats

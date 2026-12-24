@@ -160,6 +160,25 @@ describe('redactParticipantsForViewer', () => {
         ).toBe(pending);
     });
 
+    it('pending: a waiting enemy has no place, an ally keeps it', () => {
+        const at = { x: 7, y: 7 };
+
+        const placed = (p: BattleParticipant): BattleParticipant => ({
+            ...p,
+            battleData: { ...p.battleData, position: at, facing: 'e' },
+        });
+
+        const [enemy, ally] = redactPendingForViewer(
+            player,
+            [placed(foe()), placed(base)],
+            DEFAULT_RULES
+        );
+
+        expect(enemy.battleData.position).toBeUndefined();
+        expect(enemy.battleData.facing).toBeUndefined();
+        expect(ally.battleData.position).toEqual(at);
+    });
+
     it('pending: порожній список лишається порожнім', () => {
         expect(redactPendingForViewer(player, [], DEFAULT_RULES)).toEqual([]);
     });

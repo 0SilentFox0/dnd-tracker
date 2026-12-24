@@ -13,8 +13,12 @@ import {
     foe,
     FOG,
     hurt,
+    MAP,
     near,
     type Over,
+    UNLIT,
+    VEIL,
+    withEffect,
 } from '@/lib/server/battles/mutations/spell/__tests__/fog-fixtures';
 import { critPendingOf } from '@/lib/utils/battle/crit-choice/pending';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
@@ -46,6 +50,8 @@ const armed = (
         ...rest,
     },
 });
+
+const OPEN: Over = { fog: { ...FOG, mode: 'off' } };
 
 const attack = createAttackMutation({
     loadPool: async () => ({ units: [], races: [] }),
@@ -108,6 +114,66 @@ describe.each([
 
         expect(hidden).not.toBe('accepted');
         expect(hidden).toEqual(unknown);
+    });
+
+    it.each(UNLIT)('the same in %s', async (_n, over) => {
+        for (const sent of [
+            { targetId: 'HIDDEN' },
+            { targetId: 'HIDDEN', serverRoll: true },
+            { targetIds: ['HIDDEN'] },
+        ]) {
+            const [hidden, unknown] = await Promise.all(
+                pair(sent).map((b) => answer(strike(b, [hero, near, far], over)))
+            );
+
+            expect(hidden).not.toBe('accepted');
+            expect(hidden).toEqual(unknown);
+        }
+    });
+
+    describe('an invisible enemy', () => {
+        const veiled = withEffect(far, VEIL);
+
+        const sent = (targetId: string, attacker: BattleParticipant, over = OPEN) =>
+            answer(strike({ targetId }, [attacker, near, veiled], over));
+
+        it('in reach is a target', async () => {
+            expect(await sent('far', armed(hero, { range: '600 ft' }))).toBe(
+                'accepted'
+            );
+        });
+
+        it.each<[string, BattleParticipant, Over]>([
+            ['too far', hero, OPEN],
+            ['a weapon that cannot reach', armed(hero, { type: AttackType.MELEE }), OPEN],
+            [
+                'behind a wall',
+                armed(hero, { range: '600 ft' }),
+                {
+                    ...OPEN,
+                    map: {
+                        ...MAP,
+                        walls: Array.from(
+                            { length: MAP.rows },
+                            (_v, y) => `10:${y}:e`
+                        ),
+                    },
+                },
+            ],
+            [
+                'the action is used',
+                {
+                    ...armed(hero, { range: '600 ft' }),
+                    actionFlags: { ...hero.actionFlags, hasUsedAction: true },
+                },
+                OPEN,
+            ],
+        ])('%s: the answer for an unknown target', async (_n, attacker, over) => {
+            const hidden = await sent('far', attacker, over);
+
+            expect(hidden).not.toBe('accepted');
+            expect(hidden).toEqual(await sent('ghost', attacker, over));
+        });
     });
 
     it.each([

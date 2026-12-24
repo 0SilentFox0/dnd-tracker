@@ -8,8 +8,12 @@ import {
     at,
     contextOf,
     far,
+    MAP,
     near,
     type Over,
+    UNLIT,
+    VEIL,
+    withEffect,
 } from '@/lib/server/battles/mutations/spell/__tests__/fog-fixtures';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { eventTextOf } from '@/lib/utils/battle/log/__tests__/event-text';
@@ -98,8 +102,8 @@ describe('aura-zone mutation', () => {
             1
         );
 
-        const pick = (id: string, over: Over = {}) =>
-            auraZoneMutation(contextOf(DEFAULT_RULES, [witch, near, far], over), {
+        const pick = (id: string, over: Over = {}, there = far) =>
+            auraZoneMutation(contextOf(DEFAULT_RULES, [witch, near, there], over), {
                 participantId: 'hero',
                 auraId: `${curse.key}:nearbyEnemies`,
                 targetIds: ['near', id],
@@ -112,6 +116,15 @@ describe('aura-zone mutation', () => {
 
         expect(() => pick('ghost')).toThrow(refused);
         expect(() => pick('far')).toThrow(refused);
+
+        for (const [, over] of UNLIT)
+            expect(() => pick('far', over)).toThrow(refused);
+
+        const [, open] = UNLIT[0];
+
+        expect(() =>
+            pick('far', { ...open, map: MAP }, withEffect(far, VEIL))
+        ).not.toThrow();
         expect(() => pick('near')).not.toThrow();
         expect(() => pick('far', { isDM: true })).not.toThrow();
     });

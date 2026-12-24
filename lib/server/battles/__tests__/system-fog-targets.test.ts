@@ -7,10 +7,14 @@ import {
     casterOf,
     contextOf,
     D20,
+    far,
     foe,
     FOG,
     near,
     type Over,
+    UNLIT,
+    VEIL,
+    withEffect,
 } from '@/lib/server/battles/mutations/spell/__tests__/fog-fixtures';
 import { mutateSystemOperation } from '@/lib/server/battles/system-operations';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
@@ -167,6 +171,45 @@ describe.each(CASES)('%s and an enemy in the fog', (_name, sample) => {
 
         expect(hidden).not.toBe('accepted');
         expect(hidden).toEqual(await answer(act('ghost', DARK)));
+    });
+
+    it.each(UNLIT)('the same in %s', async (_n, over) => {
+        const [actor] = party;
+
+        const sent = (targetId: string) =>
+            answer(
+                run(
+                    sample.rules,
+                    sample.operation,
+                    { ...sample.body, targetId },
+                    [actor, far],
+                    over
+                )
+            );
+
+        const hidden = await sent('far');
+
+        expect(hidden).not.toBe('accepted');
+        expect(hidden).toEqual(await sent('ghost'));
+    });
+
+    it('an invisible one is acted on like a seen one, or gets the same answer', async () => {
+        const sent = (targetId: string, p: BattleParticipant) =>
+            answer(
+                run(
+                    sample.rules,
+                    sample.operation,
+                    { ...sample.body, targetId },
+                    [party[0], p],
+                    OPEN
+                )
+            );
+
+        const seen = await sent(id, enemy);
+
+        expect(await sent(id, withEffect(enemy, VEIL))).toEqual(
+            seen === 'accepted' ? seen : await sent('ghost', enemy)
+        );
     });
 
     it.each<[string, Over]>([

@@ -447,7 +447,8 @@ describe('readBattleEvents redaction', () => {
         events: [
             {
                 targets: [{ participantId: 'e', participantName: 'x' }],
-                actionDetails: { targetAC: 15 },
+                actorId: 'e',
+                actionDetails: { targetAC: 15, aimCell: { x: 9, y: 9 } },
                 log: ['ok'],
             },
         ],
@@ -477,9 +478,10 @@ describe('readBattleEvents redaction', () => {
             readDeps(false)
         );
 
-        expect((await res.json()).events[0].actionDetails).not.toHaveProperty(
-            'targetAC'
-        );
+        const { actionDetails } = (await res.json()).events[0];
+
+        expect(actionDetails).not.toHaveProperty('targetAC');
+        expect(actionDetails).not.toHaveProperty('aimCell');
     });
 
     it('бій зник — 404 замість правил за замовчуванням', async () => {

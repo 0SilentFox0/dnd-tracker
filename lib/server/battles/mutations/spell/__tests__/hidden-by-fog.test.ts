@@ -12,6 +12,7 @@ import {
     MAP,
     near,
     type Over,
+    VEIL,
     withEffect,
 } from './fog-fixtures';
 
@@ -25,8 +26,6 @@ import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import type { BattleParticipant } from '@/types/battle';
 
 const OFF = { ...FOG, mode: 'off' as const };
-
-const VEIL = { effects: [{ type: 'invisible', value: 0 }] } as never;
 
 const ally = at(participant('mate', { controlledBy: 'dm' }), 25);
 

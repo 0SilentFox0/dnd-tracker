@@ -15,6 +15,7 @@ import {
 import { canSeeExactStats, type Viewer } from './visibility';
 
 import { NEUTRAL_HIDDEN_STATS } from '@/lib/utils/battle/combat-stats';
+import { withoutPosition } from '@/lib/utils/battle/fog/place';
 import { stubReserve } from '@/lib/utils/battle/participant/reserve';
 import { jsonEqual } from '@/lib/utils/common/stable-stringify';
 import type { Ruleset } from '@/lib/utils/rules/schema';
@@ -245,7 +246,13 @@ export const redactPendingForViewer = (
 ): BattleParticipant[] =>
     viewer.isDM
         ? pending
-        : stubReserve(redactParticipantsForViewer(viewer, pending, rules));
+        : stubReserve(
+              redactParticipantsForViewer(
+                  viewer,
+                  pending.map((p) => (isExact(p, viewer) ? p : withoutPosition(p))),
+                  rules
+              )
+          );
 
 const filled = <T extends object>(value: T | undefined): T | undefined =>
     value && Object.keys(value).length ? value : undefined;

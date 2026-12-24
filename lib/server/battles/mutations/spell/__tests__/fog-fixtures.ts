@@ -5,6 +5,7 @@ import { CombatStatus, ParticipantSide } from '@/lib/constants/battle';
 import { context, participant } from '@/lib/server/battles/__tests__/mutations/fixtures';
 import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
 import { makeEffect } from '@/lib/utils/abilities/__tests__/fixtures';
+import { mazeMap } from '@/lib/utils/battle/modes/maze/__tests__/fixtures';
 import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { initialRules } from '@/lib/utils/rules/initial-rules';
 import { parseRules, type Ruleset } from '@/lib/utils/rules/schema';
@@ -75,6 +76,8 @@ export const withEffect = (
     },
 });
 
+export const VEIL = { effects: [{ type: 'invisible', value: 0 }] } as never;
+
 export const fallen = (p: BattleParticipant): BattleParticipant => ({
     ...p,
     combatStats: {
@@ -137,6 +140,18 @@ export const contextOf = (
         },
     };
 };
+
+/** What else than the fog hides an enemy as far as `far` from the party */
+export const UNLIT: [string, Over][] = [
+    [
+        'the dark',
+        {
+            fog: { ...FOG, mode: 'off' },
+            map: { ...MAP, ambientLight: 'darkness' },
+        },
+    ],
+    ['a maze', { map: mazeMap({ exit: { x: 0, y: 0 } }, MAP.cols, MAP.rows) }],
+];
 
 export const mutation = (spell: Spell) =>
     createSpellMutation({
