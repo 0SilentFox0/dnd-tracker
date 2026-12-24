@@ -27,7 +27,13 @@ export interface TriggerDefinition<E extends TriggerEvent> {
     fields: readonly FieldMeta[];
     matches: Matcher<E>;
     describe?: (trigger: Extract<Trigger, { event: E }>) => Segment[];
+    /** Fields of a new trigger of a module; core events keep theirs in the editor */
+    defaults?: Omit<Extract<Trigger, { event: E }>, 'event'>;
 }
+
+export type SystemTriggerRows<E extends TriggerEvent> = {
+    [P in E]: TriggerDefinition<P>;
+};
 
 export const ATTACK_KIND: FieldMeta = {
     name: 'attackKind',

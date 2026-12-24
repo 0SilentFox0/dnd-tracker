@@ -141,6 +141,7 @@ const SYSTEM_ROOTS = [
     'lib/utils/abilities/registry/effects/system-rows.ts',
     'lib/utils/abilities/schema/system-flags.ts',
     'lib/utils/abilities/registry/effects/system-flag-rows.ts',
+    'lib/utils/abilities/schema/system-triggers.ts',
     'lib/utils/abilities/schema/module-effects.ts',
     'lib/utils/abilities/registry/effects/module-effect-rows.ts',
     'lib/utils/abilities/registry/system-variables.ts',

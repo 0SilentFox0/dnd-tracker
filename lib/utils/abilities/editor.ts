@@ -10,6 +10,7 @@ import {
     SYSTEM_EFFECT_ROWS,
 } from '@/lib/utils/abilities/registry/effects/system-rows';
 import { onAbilityInstall } from '@/lib/utils/abilities/registry/install';
+import { triggerDefinition } from '@/lib/utils/abilities/registry/triggers';
 import {
     AbilitiesSchema,
     type Ability,
@@ -277,10 +278,8 @@ export function newTrigger(event: TriggerEvent): Trigger {
             return { event, phase: 'after', role: 'caster' };
         case 'reaction':
             return { event, on: 'hitAgainst' };
-        case 'moraleCheck':
-            return { event, result: 'success', whose: 'self' };
         default:
-            return { event } as Trigger;
+            return { event, ...triggerDefinition(event)?.defaults } as Trigger;
     }
 }
 

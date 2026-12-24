@@ -1,12 +1,15 @@
 import type { OwnedFlagRows } from './effects/system-flag-row';
 import type { SystemEffectRowInput } from './effects/system-row';
+import type { SystemTriggerRows } from './trigger-kit';
 
 import type { AbilityVariables } from '@/lib/utils/abilities/engine/core/variables';
+import type { TriggerEvent } from '@/lib/utils/abilities/schema';
 
 export interface AbilityModule {
     effectRows?: readonly SystemEffectRowInput[];
     moduleEffectRows?: readonly SystemEffectRowInput[];
     flagRows?: OwnedFlagRows['rows'];
+    triggerRows?: Partial<SystemTriggerRows<TriggerEvent>>;
     variables?: AbilityVariables;
 }
 

@@ -352,6 +352,22 @@ export const ROOT_SPECS: readonly RootSpec[] = [
         ],
     },
     {
+        file: 'lib/utils/abilities/schema/system-triggers.ts',
+        blocks: [
+            {
+                layer: (id) => `systems/${id}/rules/ability-triggers.ts`,
+                line: imp(
+                    (id) => `${upper(id)}_TRIGGER_SCHEMAS`,
+                    (id) => `@/systems/${id}/rules/ability-triggers`
+                ),
+            },
+            {
+                layer: (id) => `systems/${id}/rules/ability-triggers.ts`,
+                line: (id) => `${upper(id)}_TRIGGER_SCHEMAS,`,
+            },
+        ],
+    },
+    {
         file: 'lib/utils/abilities/schema/module-effects.ts',
         blocks: [
             {

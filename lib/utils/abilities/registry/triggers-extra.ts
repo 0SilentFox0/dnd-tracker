@@ -1,42 +1,9 @@
-import { ATTACK_KIND, id, sameSide, type TriggerDefinition } from './trigger-kit';
+import { ATTACK_KIND, id, type TriggerDefinition } from './trigger-kit';
 
-import { findParticipant } from '@/lib/utils/abilities/engine/core/participants';
 import type { TriggerEvent } from '@/lib/utils/abilities/schema';
 import { seg } from '@/lib/utils/abilities/segments';
 
 export const EXTRA_TRIGGER_ROWS = {
-    moraleCheck: {
-        event: 'moraleCheck',
-        group: 'other',
-        fields: [
-            {
-                name: 'result',
-                input: 'select',
-                options: [
-                    { value: 'success' },
-                    { value: 'fail' },
-                    { value: 'any' },
-                ],
-            },
-            {
-                name: 'whose',
-                input: 'select',
-                options: [{ value: 'self' }, { value: 'ally' }],
-            },
-        ],
-        matches: (t, e, o, ps) => {
-            if (
-                e.type !== 'moraleCheck' ||
-                (t.result !== 'any' && t.result !== e.result)
-            )
-                return false;
-
-            return t.whose === 'self'
-                ? e.actorId === id(o)
-                : e.actorId !== id(o) &&
-                      sameSide(findParticipant(ps, e.actorId), o);
-        },
-    },
     reaction: {
         event: 'reaction',
         group: 'incoming',

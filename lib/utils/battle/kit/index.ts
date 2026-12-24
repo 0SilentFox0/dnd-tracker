@@ -58,6 +58,10 @@ export {
 } from '@/lib/utils/abilities/registry/fields';
 export type { AbilityModule } from '@/lib/utils/abilities/registry/install';
 export {
+    sameSide,
+    type SystemTriggerRows,
+} from '@/lib/utils/abilities/registry/trigger-kit';
+export {
     AbilitiesSchema,
     type Ability,
     type Amount,

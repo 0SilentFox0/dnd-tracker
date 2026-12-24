@@ -18,8 +18,8 @@ import {
 } from '@/lib/utils/abilities/editor';
 import {
     TRIGGER_GROUPS,
-    TRIGGER_REGISTRY,
-    TRIGGERS_BY_GROUP,
+    triggerDefinition,
+    triggerOptions,
 } from '@/lib/utils/abilities/registry/triggers';
 import type { Trigger, TriggerEvent } from '@/lib/utils/abilities/schema';
 
@@ -39,7 +39,7 @@ export function TriggerSection({
 
     const groups = TRIGGER_GROUPS.map((group) => ({
         label: te(`triggerGroups.${group}`),
-        options: TRIGGERS_BY_GROUP[group]
+        options: triggerOptions(group, ability.trigger.event)
             .filter(
                 (event) =>
                     event !== 'effectExpired' ||
@@ -52,7 +52,7 @@ export function TriggerSection({
             })),
     })).filter((g) => g.options.length);
 
-    const fields = TRIGGER_REGISTRY[ability.trigger.event].fields;
+    const fields = triggerDefinition(ability.trigger.event)?.fields ?? [];
 
     const errors = useFieldErrors(`${path}.trigger`);
 

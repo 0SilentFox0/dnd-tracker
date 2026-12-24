@@ -1,4 +1,5 @@
 import type { FieldMeta } from './fields';
+import { SYSTEM_TRIGGER_ROWS } from './system-trigger-rows';
 import {
     ATTACK_KIND,
     id,
@@ -13,7 +14,9 @@ import {
     findParticipant,
     isActive,
 } from '@/lib/utils/abilities/engine/core/participants';
+import { onAbilityInstall } from '@/lib/utils/abilities/registry/install';
 import type { Trigger, TriggerEvent } from '@/lib/utils/abilities/schema';
+import type { SystemTriggerEvent } from '@/lib/utils/abilities/schema/system-triggers';
 import { seg, type Segment } from '@/lib/utils/abilities/segments';
 import type { AbilityEvent } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
@@ -64,7 +67,9 @@ const sourceMatches = (
     return s === 'any' || (s === 'spell') === !!spellId;
 };
 
-export const TRIGGER_REGISTRY: { [E in TriggerEvent]: TriggerDefinition<E> } = {
+const CORE_TRIGGER_ROWS: {
+    [E in Exclude<TriggerEvent, SystemTriggerEvent>]: TriggerDefinition<E>;
+} = {
     ...EXTRA_TRIGGER_ROWS,
     passive: {
         event: 'passive',
@@ -374,26 +379,42 @@ function spellTargetMatches(
     });
 }
 
-export const TRIGGERS_BY_GROUP: Record<TriggerGroup, TriggerEvent[]> =
-    Object.fromEntries(
-        TRIGGER_GROUPS.map((g) => [
-            g,
-            Object.values(TRIGGER_REGISTRY)
-                .filter((d) => d.group === g)
-                .map((d) => d.event),
-        ])
-    ) as Record<TriggerGroup, TriggerEvent[]>;
+/** A module's event has a row only once its module is installed, so lookups go through `triggerDefinition` */
+export const TRIGGER_REGISTRY = { ...CORE_TRIGGER_ROWS } as {
+    [E in TriggerEvent]: TriggerDefinition<E>;
+};
 
-export function describeTrigger(trigger: Trigger): Segment[] {
-    const def = TRIGGER_REGISTRY[
-        trigger.event
-    ] as TriggerDefinition<TriggerEvent>;
+const TRIGGERS_BY_GROUP = Object.fromEntries(
+    TRIGGER_GROUPS.map((g) => [g, []])
+) as unknown as Record<TriggerGroup, TriggerEvent[]>;
 
-    return [
-        seg(`triggers.${trigger.event}.label`),
-        ...(def.describe?.(trigger as never) ?? []),
-    ];
-}
+onAbilityInstall(() => {
+    Object.assign(TRIGGER_REGISTRY, SYSTEM_TRIGGER_ROWS);
+
+    for (const group of TRIGGER_GROUPS)
+        TRIGGERS_BY_GROUP[group] = Object.values(TRIGGER_REGISTRY)
+            .filter((d) => d.group === group)
+            .map((d) => d.event);
+});
+
+export const triggerDefinition = (
+    event: TriggerEvent
+): TriggerDefinition<TriggerEvent> | undefined =>
+    TRIGGER_REGISTRY[event] as TriggerDefinition<TriggerEvent> | undefined;
+
+/** Events of a group to pick from; `current` stays listed when its module is not installed */
+export const triggerOptions = (
+    group: TriggerGroup,
+    current: TriggerEvent
+): TriggerEvent[] =>
+    group === 'other' && !triggerDefinition(current)
+        ? [...TRIGGERS_BY_GROUP[group], current]
+        : TRIGGERS_BY_GROUP[group];
+
+export const describeTrigger = (trigger: Trigger): Segment[] => [
+    seg(`triggers.${trigger.event}.label`),
+    ...(triggerDefinition(trigger.event)?.describe?.(trigger as never) ?? []),
+];
 
 export function triggerMatches(
     trigger: Trigger,
@@ -401,9 +422,12 @@ export function triggerMatches(
     owner: BattleParticipant,
     ps: BattleParticipant[]
 ): boolean {
-    const def = TRIGGER_REGISTRY[
-        trigger.event
-    ] as TriggerDefinition<TriggerEvent>;
-
-    return def.matches(trigger as never, event, owner, ps);
+    return (
+        triggerDefinition(trigger.event)?.matches(
+            trigger as never,
+            event,
+            owner,
+            ps
+        ) ?? false
+    );
 }
