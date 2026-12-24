@@ -52,6 +52,11 @@ vi.mock('@/lib/db', () => {
         $queryRaw: vi.fn(async () => []),
         character: { findUnique: vi.fn(), update: vi.fn() },
         race: { findFirst: vi.fn(async () => null) },
+        gameClass: {
+            findMany: vi.fn(async () =>
+                (await import('@/lib/cache/reference-data')).getCachedClasses('camp')
+            ),
+        },
     };
 
     prisma.$transaction = vi.fn(async (fn: (tx: unknown) => unknown) =>
