@@ -228,7 +228,10 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement, worker: Terrain
         },
         settle,
         settleAsync,
-        painted: () => (scene?.mode === 'location' ? location.painted() : Promise.resolve()),
+        painted: async () => {
+            if (scene?.mode === 'location') await location.painted();
+            else if (scene) await stamps.flushInSlices(scene, world.ground);
+        },
         prepareBake,
         get animated() {
             return scene?.mode === 'world' || location.animated;

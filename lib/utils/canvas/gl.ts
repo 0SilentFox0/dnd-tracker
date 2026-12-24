@@ -208,6 +208,27 @@ export function uploadImage(
     if (opts.mipmap) gl.generateMipmap(gl.TEXTURE_2D);
 }
 
+/** An empty texture for `patchImage` to fill. */
+export function reserveImage(gl: WebGL2RenderingContext, tex: WebGLTexture, { w, h }: { w: number; h: number }): void {
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+}
+
+/** Copies the rows `y0` to `y1` of a canvas as large as the texture. */
+export function patchRows(
+    gl: WebGL2RenderingContext,
+    tex: WebGLTexture,
+    { canvas, y0, y1 }: { canvas: HTMLCanvasElement; y0: number; y1: number },
+    opts: Pick<TextureOptions, 'premultiply'> = {},
+): void {
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, opts.premultiply ? 1 : 0);
+    gl.pixelStorei(gl.UNPACK_SKIP_ROWS, y0);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, y0, canvas.width, y1 - y0, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
+    gl.pixelStorei(gl.UNPACK_SKIP_ROWS, 0);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, 0);
+}
+
 /** Puts small pictures into a texture made by `uploadImage` with the same options. */
 export function patchImage(
     gl: WebGL2RenderingContext,

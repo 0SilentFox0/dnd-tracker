@@ -8,6 +8,7 @@ import { createStampLayer } from '../stamp-layer';
 import type { StampProgram } from '../stamp-program';
 
 import { STAMP_CATALOG, stampImage } from '@/lib/constants/terrain/stamps';
+import { createStampAtlas, drawSheet, drawSheetInParts } from '@/lib/utils/canvas/terrain/stamp-atlas';
 import type { GroundSampler } from '@/lib/utils/canvas/terrain/world/ground-sample';
 import { autoStampName } from '@/lib/utils/canvas/terrain/world/sprites';
 import { mulberry32 } from '@/lib/utils/common/rng';
@@ -42,7 +43,7 @@ function sheet() {
 
     return {
         take({ change }: StampBatch) {
-            if (change.whole) held = [...(drawn.get(change.whole) ?? [])];
+            if (change.whole) held = [...(drawn.get(drawSheet(change.whole)) ?? [])];
 
             for (const { canvas, x, y } of change.added) held.push(...(drawn.get(canvas) ?? []).map((d) => ({ ...d, x: d.x + x, y: d.y + y })));
         },
@@ -160,6 +161,12 @@ function layerOf(scene: TerrainScene) {
 
             return { ...calls };
         },
+        async slices() {
+            Object.assign(calls, { whole: 0, patches: 0, batches: 0 });
+            await layer.flushInSlices(scene, ground);
+
+            return { ...calls };
+        },
     };
 }
 
@@ -228,6 +235,47 @@ describe('uploads of the stamp layer', () => {
         const { whole, patches } = frame();
 
         expect(whole + patches).toBe(1);
+    });
+
+    it('a sheet uploaded in parts holds the same pictures in the same places', () => {
+        const files = Object.values(STAMP_CATALOG.color).flatMap((def) => def.variants).slice(0, 120);
+
+        const change = createStampAtlas().fit(new Map(files.map((file, i) => [file, { file, width: 60 + (i % 9) * 40, height: 50 + (i % 5) * 70 } as unknown as TexImageSource])), new Set(files), new Set());
+
+        if (!change.whole) throw new Error('no sheet');
+
+        const seen: Drawn[] = [];
+
+        let bottom = 0;
+
+        for (const { canvas, y0, y1 } of drawSheetInParts(change.whole)) {
+            const added = (drawn.get(canvas) ?? []).slice(seen.length);
+
+            expect([canvas.width, canvas.height]).toEqual([change.whole.w, change.whole.h]);
+            expect(y0).toBeGreaterThanOrEqual(bottom);
+            expect(added.every((d) => d.y >= y0 && d.y + d.h <= y1)).toBe(true);
+
+            seen.push(...added);
+            bottom = y1;
+        }
+
+        expect(seen).toEqual(drawn.get(drawSheet(change.whole)));
+        expect(seen.length).toBeGreaterThan(60);
+    });
+
+    it('in slices the sheet is filled part by part, the stamps follow once, and a second time there is nothing to do', async () => {
+        const { layer, slices, frame } = layerOf(scene);
+
+        const all = Array.from({ length: 400 }, () => randomStamp(rnd));
+
+        layer.set(all, images);
+
+        const { whole, patches, batches } = await slices();
+
+        expect([whole, batches]).toEqual([1, 1]);
+        expect(patches).toBeGreaterThan(2);
+        expect(await slices()).toEqual({ whole: 0, patches: 0, batches: 0 });
+        expect(frame()).toEqual({ whole: 0, patches: 0, batches: 0 });
     });
 
     it('a bake packs its pictures from scratch', () => {

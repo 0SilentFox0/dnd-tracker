@@ -77,6 +77,8 @@ export function createPictureDesk(worker: () => TerrainWorker): PictureDesk {
                 renderer.uploadMasks(masks);
                 await renderer.settleAsync(() => undefined);
 
+                if (scene.mode === 'world' && !cancelled()) await renderer.painted();
+
                 return cancelled() ? null : renderer.readPixels(scene.size.w, scene.size.h, { topAlpha: false });
             }),
         bake: (subject) =>

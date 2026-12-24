@@ -8,6 +8,9 @@ const ATLAS_MAX_HEIGHT = 4096;
 /** Free rows of a sheet that had to grow, so the next new pictures go into it without another full upload. */
 const SPARE_ROWS = 1024;
 
+/** Handing over the pictures is the slow part of a sheet. */
+const PART_PICTURES = 16;
+
 export interface AtlasEntry {
     u0: number;
     v0: number;
@@ -18,10 +21,22 @@ export interface AtlasEntry {
     nh: number;
 }
 
+interface Patch {
+    canvas: HTMLCanvasElement;
+    x: number;
+    y: number;
+}
+
+export interface AtlasSheet {
+    w: number;
+    h: number;
+    pictures: readonly Placed[];
+}
+
 /** What the texture has to take over: a whole new sheet or only the pictures added to it. */
 export interface AtlasChange {
-    whole?: HTMLCanvasElement;
-    added: { canvas: HTMLCanvasElement; x: number; y: number }[];
+    whole?: AtlasSheet;
+    added: Patch[];
 }
 
 export interface StampAtlas {
@@ -65,7 +80,7 @@ function pictureOf(name: string, src: TexImageSource, small: boolean): Picture {
     return { name, src, natural, w: Math.max(1, Math.round(natural.w * k)), h: Math.max(1, Math.round(natural.h * k)) };
 }
 
-function draw(w: number, h: number, pictures: readonly Placed[]): HTMLCanvasElement {
+function createSheet(w: number, h: number) {
     const canvas = document.createElement('canvas');
 
     canvas.width = w;
@@ -73,13 +88,41 @@ function draw(w: number, h: number, pictures: readonly Placed[]): HTMLCanvasElem
 
     const ctx = canvas.getContext('2d');
 
-    if (ctx) {
-        ctx.imageSmoothingQuality = 'high';
+    if (ctx) ctx.imageSmoothingQuality = 'high';
 
-        for (const p of pictures) ctx.drawImage(p.src as CanvasImageSource, p.x, p.y, p.w, p.h);
-    }
+    return {
+        canvas,
+        put(pictures: readonly Placed[]) {
+            for (const p of pictures) ctx?.drawImage(p.src as CanvasImageSource, p.x, p.y, p.w, p.h);
+        },
+    };
+}
+
+export function drawSheet({ w, h, pictures }: AtlasSheet): HTMLCanvasElement {
+    const { canvas, put } = createSheet(w, h);
+
+    put(pictures);
 
     return canvas;
+}
+
+/** The same sheet a few rows at a time: `y0` to `y1` of the canvas are finished. */
+export function* drawSheetInParts({ w, h, pictures }: AtlasSheet): Generator<{ canvas: HTMLCanvasElement; y0: number; y1: number }, void> {
+    const { canvas, put } = createSheet(w, h);
+
+    for (let from = 0; from < pictures.length; ) {
+        let to = Math.min(from + PART_PICTURES, pictures.length);
+
+        while (to < pictures.length && pictures[to].y === pictures[to - 1].y) to++;
+
+        const part = pictures.slice(from, to);
+
+        put(part);
+
+        yield { canvas, y0: part[0].y, y1: Math.max(...part.map((p) => p.y + p.h)) };
+
+        from = to;
+    }
 }
 
 /** Rows of pictures from the top down; `place` returns null when a picture does not fit above `limit`. */
@@ -160,7 +203,7 @@ export function createStampAtlas(): StampAtlas {
         placed.forEach(register);
         height = clamp(shelf.used + spare, 1, ATLAS_MAX_HEIGHT);
 
-        return { whole: draw(ATLAS_WIDTH, height, placed), added: [] };
+        return { whole: { w: ATLAS_WIDTH, h: height, pictures: placed }, added: [] };
     }
 
     function extend(pictures: readonly Picture[]): AtlasChange | null {
@@ -176,7 +219,7 @@ export function createStampAtlas(): StampAtlas {
 
         placed.forEach(register);
 
-        return { added: placed.map((p) => ({ canvas: draw(p.w, p.h, [{ ...p, x: 0, y: 0 }]), x: p.x, y: p.y })) };
+        return { added: placed.map((p) => ({ canvas: drawSheet({ w: p.w, h: p.h, pictures: [{ ...p, x: 0, y: 0 }] }), x: p.x, y: p.y })) };
     }
 
     return {

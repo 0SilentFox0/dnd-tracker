@@ -23,6 +23,7 @@ function fakeRenderer(image = { width: 64, height: 48 } as ImageData) {
         setStamps: vi.fn(),
         uploadMasks: vi.fn(),
         settleAsync: vi.fn(() => Promise.resolve()),
+        painted: () => Promise.resolve(),
         readPixels: vi.fn(() => image),
         dispose: vi.fn(),
     };

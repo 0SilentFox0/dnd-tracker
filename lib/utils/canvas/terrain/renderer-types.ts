@@ -1,5 +1,5 @@
-import type { SettlementBake } from '@/lib/utils/canvas/terrain/settlement/pass';
 import type { AutoColumns } from '@/lib/utils/canvas/terrain/auto-columns';
+import type { SettlementBake } from '@/lib/utils/canvas/terrain/settlement/pass';
 import type { DirtyRect } from '@/lib/utils/terrain/mask/brush';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import type { TerrainScene, TerrainStamp } from '@/types/terrain';
@@ -39,7 +39,7 @@ export interface TerrainRenderer {
     settle(): void;
     /** Settles with the auto-stamp scatter in a worker; `onReady` fires right away and again once the stamps are queued; resolves then. */
     settleAsync(onReady: () => void): Promise<void>;
-    /** Resolves when the view drawn last is complete: a settlement is painted in parts, over several frames. */
+    /** Resolves when nothing is left to do in parts: a settlement is painted over several frames, the stamps of a world not shown yet get their sheet. */
     painted(): Promise<void>;
     /** Derives everything from the masks anew for `readPixels`; the scatter runs in the worker, or is reused while no edit came since. */
     prepareBake(set: MaskSet): Promise<void>;

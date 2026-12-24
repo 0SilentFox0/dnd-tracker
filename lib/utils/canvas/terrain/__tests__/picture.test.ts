@@ -5,6 +5,7 @@ import { bakeAnimMask, bakeTerrainImage } from '../bake';
 import { createPictureDesk } from '../picture';
 
 import { emptyScene } from '@/lib/utils/terrain/scene';
+import { emptyWorldScene } from '@/lib/utils/terrain/world/scene';
 
 const create = vi.hoisted(() => vi.fn());
 
@@ -26,6 +27,7 @@ function fakeRenderer() {
         setStamps: vi.fn(),
         uploadMasks: vi.fn(),
         settleAsync: vi.fn(() => Promise.resolve()),
+        painted: vi.fn(() => Promise.resolve()),
         readPixels: vi.fn(() => picture),
         settlementBake: () => BAKED,
         dispose: vi.fn(),
@@ -94,6 +96,25 @@ describe('createPictureDesk', () => {
         expect(await image).toBe(picture);
         expect(create).toHaveBeenCalledTimes(1);
         expect(renderer.setScene.mock.calls.map(([, loaded]) => loaded.size)).toEqual([expect.any(Number), 0]);
+    });
+
+    it('the stamps of a world get ready in parts before its picture is read', async () => {
+        const renderer = fakeRenderer();
+
+        create.mockReturnValue(renderer);
+
+        let done = () => undefined as void;
+
+        renderer.painted.mockReturnValueOnce(new Promise((resolve) => (done = resolve)));
+
+        const image = createPictureDesk(vi.fn()).preview({ ...subject, scene: emptyWorldScene({ w: 64, h: 48 }, 'color', 1) });
+
+        await vi.waitFor(() => expect(renderer.painted).toHaveBeenCalled());
+        expect(renderer.readPixels).not.toHaveBeenCalled();
+
+        done();
+
+        expect(await image).toBe(picture);
     });
 
     it('a warm-up given up leaves the renderer alone, a failed one is left to the picture', async () => {

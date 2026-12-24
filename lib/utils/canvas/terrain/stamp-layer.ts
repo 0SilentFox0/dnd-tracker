@@ -1,11 +1,13 @@
-import { bindUnit, createTexture, patchImage, type Program, uploadImage } from '@/lib/utils/canvas/gl';
+import { bindUnit, createTexture, patchImage, patchRows, type Program, reserveImage, uploadImage } from '@/lib/utils/canvas/gl';
 import { type AutoColumns, NO_AUTO_STAMPS } from '@/lib/utils/canvas/terrain/auto-columns';
 import type { TerrainFrame } from '@/lib/utils/canvas/terrain/renderer-types';
+import { type AtlasChange, type AtlasSheet, drawSheet, drawSheetInParts } from '@/lib/utils/canvas/terrain/stamp-atlas';
 import { buildStampBatch, createStampCache } from '@/lib/utils/canvas/terrain/stamp-batch';
 import { drawStampPass } from '@/lib/utils/canvas/terrain/stamp-draw';
 import type { StampProgram } from '@/lib/utils/canvas/terrain/stamp-program';
 import type { GroundSampler } from '@/lib/utils/canvas/terrain/world/ground-sample';
 import { isWorldSprite, makeWorldSprites } from '@/lib/utils/canvas/terrain/world/sprites';
+import { inSlices } from '@/lib/utils/common/in-slices';
 import type { TerrainScene, TerrainStamp } from '@/types/terrain';
 
 const ATLAS_UNIT = 2;
@@ -25,6 +27,8 @@ export interface StampLayer {
     renew(): void;
     /** Builds the batch when something changed; `ground` tints the stamps of a world. */
     flush(scene: TerrainScene, ground: GroundSampler): void;
+    /** The same for a picture nobody sees yet: the page goes on between the parts of a new sheet. */
+    flushInSlices(scene: TerrainScene, ground: GroundSampler): Promise<void>;
     draw(frame: TerrainFrame, bindLift?: (prog: Program) => void): void;
     dispose(): void;
 }
@@ -78,6 +82,45 @@ export function createStampLayer(gl: WebGL2RenderingContext, program: StampProgr
         return sprites ?? [];
     }
 
+    /** Built lazily, so the stamps of a load and the settle that follows it cost one atlas; null when nothing changed. */
+    function build(scene: TerrainScene, ground: GroundSampler): { atlas: WebGLTexture; change: AtlasChange; data: Float32Array } | null {
+        const look = lookKeyOf(scene);
+
+        if (!dirty && !(unsure && look !== builtFor)) return null;
+
+        // symbols take their look from the ground: they come with it, not before in other colours
+        if (scene.mode === 'world' && !ground.ready) return null;
+
+        dirty = false;
+        unsure = false;
+        builtFor = look;
+
+        const batch =
+            scene.mode === 'world'
+                ? buildStampBatch(scene, stamps, new Map([...images, ...spritesOf(scene)]), auto, ground, cache)
+                : buildStampBatch(scene, stamps, images, NO_AUTO_STAMPS, {}, cache);
+
+        count = batch.count;
+
+        if (!atlas) {
+            atlas = createTexture(gl, { mipmap: true });
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAX_LEVEL, 3);
+        }
+
+        return { atlas, change: batch.change, data: batch.data };
+    }
+
+    function* uploadInParts(target: WebGLTexture, sheet: AtlasSheet): Generator<void, void> {
+        reserveImage(gl, target, sheet);
+
+        for (const part of drawSheetInParts(sheet)) {
+            patchRows(gl, target, part, { premultiply: true });
+            yield;
+        }
+
+        patchImage(gl, target, [], ATLAS_TEXTURE);
+    }
+
     return {
         set(nextStamps, nextImages, nextAuto = auto) {
             if (nextStamps === stamps && nextImages === images && nextImages.size === imageCount && nextAuto === auto) {
@@ -99,37 +142,29 @@ export function createStampLayer(gl: WebGL2RenderingContext, program: StampProgr
             cache.atlas.reset();
             dirty = true;
         },
-        // Built lazily so a load's stamps and the settle that follows it cost one atlas.
         flush(scene, ground) {
-            const look = lookKeyOf(scene);
+            const next = build(scene, ground);
 
-            if (!dirty && !(unsure && look !== builtFor)) return;
+            if (!next) return;
 
-            // symbols take their look from the ground: they come with it, not before in other colours
-            if (scene.mode === 'world' && !ground.ready) return;
+            const { whole, added } = next.change;
 
-            dirty = false;
-            unsure = false;
-            builtFor = look;
+            if (whole) uploadImage(gl, next.atlas, drawSheet(whole), ATLAS_TEXTURE);
+            else if (added.length > 0) patchImage(gl, next.atlas, added, ATLAS_TEXTURE);
 
-            const batch =
-                scene.mode === 'world'
-                    ? buildStampBatch(scene, stamps, new Map([...images, ...spritesOf(scene)]), auto, ground, cache)
-                    : buildStampBatch(scene, stamps, images, NO_AUTO_STAMPS, {}, cache);
+            program.upload(next.data);
+        },
+        async flushInSlices(scene, ground) {
+            const next = build(scene, ground);
 
-            count = batch.count;
+            if (!next) return;
 
-            if (!atlas) {
-                atlas = createTexture(gl, { mipmap: true });
-                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAX_LEVEL, 3);
-            }
+            const { whole, added } = next.change;
 
-            const { whole, added } = batch.change;
+            if (whole) await inSlices(uploadInParts(next.atlas, whole));
+            else if (added.length > 0) patchImage(gl, next.atlas, added, ATLAS_TEXTURE);
 
-            if (whole) uploadImage(gl, atlas, whole, ATLAS_TEXTURE);
-            else if (added.length > 0) patchImage(gl, atlas, added, ATLAS_TEXTURE);
-
-            program.upload(batch.data);
+            program.upload(next.data);
         },
         draw({ scene, view, w, h }, bindLift) {
             if (count === 0 || !atlas) return;
