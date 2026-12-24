@@ -1,13 +1,20 @@
 import { attackDamageParts } from '../../damage/attack-parts';
+import { applyBalanceDamageMultiplier } from '../../damage/balance-multiplier';
+import { multiplierRow, ruleRow } from '../../damage/rows';
+import { scaleDamage } from '../../damage/scale';
 import { applyWeaponFlat } from '../../damage/weapon-flat';
 
 import { ParticipantSourceType } from '@/lib/constants/battle';
+import { textRef } from '@/lib/i18n/text-ref';
 import { critNameRef } from '@/lib/utils/battle/attack/critical';
+import { effectName } from '@/lib/utils/battle/common/terms';
+import { findEffectMarker } from '@/lib/utils/battle/participant/state';
 import { maxOf, parseDice, parseDiceLenient, rollGroups } from '@/lib/utils/common/dice';
 import type { Ruleset } from '@/lib/utils/rules';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 import type { DamageRow, DamageStep } from '@/types/battle-actions';
 import type { CriticalEffect } from '@/types/battle-crits';
+import type { LogLine } from '@/types/text';
 
 export interface PhysicalState {
     damage: number;
@@ -95,3 +102,75 @@ export function applyWeaponFlatStep(
     }
 }
 
+export function applyAttackerMultipliers(
+    state: PhysicalState,
+    ctx: {
+        original: BattleParticipant;
+        attacker: BattleParticipant;
+        attack: BattleAttack;
+        rules: Ruleset;
+        bonusPercent?: number;
+        bonusLabel?: LogLine;
+    }
+): void {
+    const weakened = findEffectMarker(ctx.original, 'weakened_next_hit');
+
+    if (weakened) {
+        state.damage = Math.floor(state.damage * weakened.value);
+        state.steps.push({
+            label: effectName(weakened.effect),
+            side: 'attacker',
+            kind: 'multiplier',
+            value: weakened.value,
+            after: state.damage,
+        });
+    }
+
+    const scaled = scaleDamage(
+        ctx.rules,
+        ctx.attacker,
+        state.damage,
+        ctx.attack.type
+    );
+
+    state.damage = scaled.damage;
+
+    if (scaled.log) {
+        state.breakdown.push(ruleRow(), scaled.log.row);
+        state.steps.push(scaled.log.step);
+    }
+
+    const balance = applyBalanceDamageMultiplier(ctx.attacker, state.damage);
+
+    if (balance.multiplier !== 1) {
+        state.damage = balance.damage;
+        state.breakdown.push(
+            ruleRow(),
+            multiplierRow(
+                textRef('battleLog.damage.rows.fairBattle'),
+                balance.multiplier.toFixed(2),
+                state.damage
+            )
+        );
+        state.steps.push({
+            label: textRef('battleLog.damage.steps.fairBattle'),
+            side: 'attacker',
+            kind: 'multiplier',
+            value: balance.multiplier,
+            after: state.damage,
+        });
+    }
+
+    if (ctx.bonusPercent) {
+        const factor = 1 + ctx.bonusPercent / 100;
+
+        state.damage = Math.floor(state.damage * factor);
+        state.steps.push({
+            label: ctx.bonusLabel ?? textRef('battleLog.damage.steps.counter'),
+            side: 'attacker',
+            kind: 'multiplier',
+            value: factor,
+            after: state.damage,
+        });
+    }
+}
