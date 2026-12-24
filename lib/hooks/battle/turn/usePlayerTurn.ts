@@ -73,7 +73,7 @@ export function usePlayerTurn(
         };
     }, []);
 
-    const { map, initiativeOrder } = battle;
+    const { map, initiativeOrder, rules } = battle;
 
     const canReturn =
         !!map &&
@@ -213,7 +213,7 @@ export function usePlayerTurn(
             actionUsed: participant.actionFlags.hasUsedAction,
             attackLeft: canAttackFromPool(participant),
             bonusAvailable: !participant.actionFlags.hasUsedBonusAction,
-            bonusSpellReady: canCastBonusSpell(participant, bonusSpells),
+            bonusSpellReady: canCastBonusSpell(participant, bonusSpells, rules),
             skipped: gateResult === 'skip',
             exhausted: exhaustedOf(participant, canReturn),
         },

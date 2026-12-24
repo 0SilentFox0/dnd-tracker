@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { SKILL_ADVANCE_KEY_RE } from '../../characteristics/schema';
+import { SKILL_ADVANCE_KEY_RE } from '../../characteristics/constants';
 import {
     parseSkillAdvanceKey,
     SKILL_CATALOG,

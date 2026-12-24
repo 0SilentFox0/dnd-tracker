@@ -21,8 +21,6 @@ import { seg, type Segment } from '@/lib/utils/abilities/segments';
 import type { AbilityEvent } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
 
-export type { TriggerGroup } from './trigger-kit';
-
 export const TRIGGER_GROUPS: readonly TriggerGroup[] = [
     'always',
     'boundaries',

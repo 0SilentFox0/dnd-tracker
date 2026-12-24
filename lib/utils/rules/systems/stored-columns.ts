@@ -119,7 +119,7 @@ export function writeStoredColumn(
     return entry && setAtPath(row.characteristics, entry.path, value);
 }
 
-export function isStoredColumnActive(
+function isStoredColumnActive(
     rules: { system: SystemSelection },
     column: string
 ): boolean {

@@ -1,5 +1,6 @@
 import type { ErrorIssue } from '@/lib/constants/api-errors';
 import { columnRefIssues } from '@/lib/utils/abilities/class-columns';
+import { repeated } from '@/lib/utils/common/collections';
 import type { Choice } from '@/types/choices';
 import type { ClassColumn } from '@/types/classes';
 
@@ -43,9 +44,6 @@ export function classChoiceIdIssues(
         (list ?? []).flatMap((f) => (f.choices ?? []).map((c) => c.id));
 
     const own = ids(features);
-
-    const repeated = (list: string[]) =>
-        list.filter((id, i) => list.indexOf(id) !== i);
 
     const ownRepeated = new Set(repeated(own));
 

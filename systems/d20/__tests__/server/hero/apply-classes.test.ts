@@ -167,6 +167,24 @@ describe('applyClasses', () => {
         });
     });
 
+    it('inside a write the rows come through its client, not the cache', async () => {
+        const findMany = vi.fn(async () => [row(cls())]);
+
+        vi.mocked(getCachedClasses).mockClear();
+
+        const res = await applyClasses({
+            ...base,
+            entries: [{ classId: 'c1', level: 3 }],
+            db: { gameClass: { findMany } } as never,
+        });
+
+        expect(res).toMatchObject({ ok: true, data: { level: 3 } });
+        expect(findMany).toHaveBeenCalledWith({
+            where: { campaignId: 'camp', id: { in: ['c1'] } },
+        });
+        expect(getCachedClasses).not.toHaveBeenCalled();
+    });
+
     it('keeps manual spellcasting ability', async () => {
         const res = await applyClasses({
             ...base,

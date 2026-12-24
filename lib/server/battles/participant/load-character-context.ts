@@ -82,17 +82,6 @@ export async function loadCharacterContext(
 
     const skills = contributions.flatMap((c) => c.skills ?? []);
 
-    const personalId = character.personalSkillId?.trim();
-
-    // A campaign without the skill-trees module still shows a stored personal skill on the sheet
-    if (personalId && !skills.some((s) => s.id === personalId)) {
-        const personal = await prisma.skill.findFirst({
-            where: { id: personalId, campaignId },
-        });
-
-        if (personal) skills.push(personal);
-    }
-
     const hero = await loadHeroBuild({
         character: withColumnView(character, system),
         race,

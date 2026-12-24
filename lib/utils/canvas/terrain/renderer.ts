@@ -15,7 +15,7 @@ import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { createTerrainWorker, type TerrainWorker } from '@/lib/workers/terrain-client';
 import type { AtlasTone, TerrainScene } from '@/types/terrain';
 
-export type { TerrainRenderer, TerrainView };
+export type { TerrainRenderer };
 
 /** `sharedWorker` runs the auto-stamp scatter; without it the renderer has a worker of its own, closed by `dispose`. */
 export function createTerrainRenderer(canvas: HTMLCanvasElement, sharedWorker?: TerrainWorker): TerrainRenderer | null {

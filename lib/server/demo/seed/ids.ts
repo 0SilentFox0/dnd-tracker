@@ -85,7 +85,7 @@ type Deep<T> = { [K in keyof T]: T[K] extends string ? string : Deep<T[K]> };
 
 export type DemoIds = Deep<typeof DEMO_ID_SUFFIXES> & { campaign: string };
 
-export const scopedId = (campaignId: string, suffix: string): string =>
+const scopedId = (campaignId: string, suffix: string): string =>
     `d${createHash('sha1').update(`${campaignId}:${suffix}`).digest('hex').slice(0, 24)}`;
 
 const scoped = <T>(node: T, campaignId: string): Deep<T> =>

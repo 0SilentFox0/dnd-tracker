@@ -62,6 +62,7 @@ import { rollDiceList } from '@/lib/utils/common/dice';
 import { byName } from '@/lib/utils/common/text';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { d20RowData } from '@/scripts/shared/d20-row-data';
+import { HEROES_PACK } from '@/scripts/shared/pack-library';
 import { importPack } from '@/scripts/templates/lib/import-pack';
 import {
     branchLevelNodeId,
@@ -84,8 +85,6 @@ if (!/@(localhost|127\.0\.0\.1)[:/]/.test(url)) {
 }
 
 const CAMPAIGN_NAME = 'SIM: баланс бібліотеки';
-
-const PACK = 'heroes-homm';
 
 const arg = (name: string, fallback: string) =>
     process.argv.find((a) => a.startsWith(`--${name}=`))?.split('=')[1] ??
@@ -831,12 +830,12 @@ async function setupCampaign() {
         create: SIM_PLAYER,
     });
 
-    const { templateId, perKind } = await importPack(PACK, {
+    const { templateId, perKind } = await importPack(HEROES_PACK, {
         owner: SIM_USER.id,
     });
 
     if (!templateId || Object.values(perKind).some((c) => c.errors > 0))
-        throw new Error(`Пакет ${PACK} не імпортовано`);
+        throw new Error(`Пакет ${HEROES_PACK} не імпортовано`);
 
     const created = await createCampaignForUser(
         SIM_USER.id,
@@ -844,7 +843,7 @@ async function setupCampaign() {
         { locale: 'uk', defer: () => {} }
     );
 
-    if (!created.ok) throw new Error(`Шаблон ${PACK}: ${created.status}`);
+    if (!created.ok) throw new Error(`Шаблон ${HEROES_PACK}: ${created.status}`);
 
     const { campaign } = created;
 

@@ -10,7 +10,8 @@ import {
     woundsMax,
 } from '../derive';
 import { foldCharacteristics, heroWounds } from '../fold';
-import { type Characteristics, CharacteristicsSchema } from '../schema';
+import type { Characteristics } from '../keys';
+import { CharacteristicsSchema } from '../schema';
 
 import type { MutationEffect } from '@/systems/wfrpcorruption/rules/types';
 

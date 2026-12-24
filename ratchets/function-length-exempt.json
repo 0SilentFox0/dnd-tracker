@@ -262,7 +262,7 @@
     "lib/hooks/common/usePanPinch.ts#usePanPinch": 181,
     "lib/hooks/common/useViewport.ts#useViewport": 164,
     "lib/hooks/compendium-import/useCompendiumImport.ts#useCompendiumImport": 214,
-    "lib/hooks/content-import/useContentImport.ts#useContentImport": 231,
+    "lib/hooks/content-import/useContentImport.ts#useContentImport": 230,
     "lib/hooks/feedback/useFeedbackForm.ts#useFeedbackForm": 128,
     "lib/hooks/music/useMusicLibrary.ts#useMusicLibrary": 164,
     "lib/hooks/scenario/useScenarioDraft.ts#useScenarioDraft": 123,

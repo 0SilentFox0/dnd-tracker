@@ -38,7 +38,7 @@ export function turnExhausted(
         !canAttackFromPool(p) &&
         !bonusLeft &&
         !(bonusAction && canSecondaryAttack(p, rules)) &&
-        !(bonusAction && canCastBonusSpell(p, bonusSpells)) &&
+        !(bonusAction && canCastBonusSpell(p, bonusSpells, rules)) &&
         !canReturn &&
         !(
             !!p.battleData.position &&

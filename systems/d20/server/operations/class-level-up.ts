@@ -8,6 +8,7 @@ import { BODY_LIMITS } from '@/lib/constants/body-limits';
 import { CharacterClassesSchema } from '@/lib/schemas/character-classes';
 import { PicksSchema } from '@/lib/schemas/choices';
 import { errorResponse, readLimitedBody } from '@/lib/server/systems/kit';
+import type { HeroDb } from '@/lib/server/systems/types';
 import { type Ruleset } from '@/lib/utils/battle/kit';
 import { type ClassesApplied } from '@/systems/d20/rules/classes/application';
 import { multiclassBlockedBy } from '@/systems/d20/rules/classes/multiclass';
@@ -60,12 +61,14 @@ interface ClassLevelUpInput {
         | 'charisma'
     >;
     pick: LevelUpPick;
+    db?: Pick<HeroDb, 'gameClass'>;
 }
 
 export async function classLevelUp({
     campaign,
     character,
     pick,
+    db,
 }: ClassLevelUpInput): Promise<NextResponse | ClassesApplied | null> {
     const current = CharacterClassesSchema.safeParse(character.classes);
 
@@ -100,6 +103,7 @@ export async function classLevelUp({
         maxLevel: campaign.maxLevel,
         entries: next,
         spellcastingAbility: character.spellcastingAbility,
+        db,
     });
 
     if (!applied.ok)

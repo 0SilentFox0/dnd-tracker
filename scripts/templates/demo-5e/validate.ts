@@ -5,6 +5,7 @@ import '@/lib/utils/rules/systems/registry';
 import { type DemoPack, DemoPackSchema } from '@/lib/schemas/demo-pack';
 import { demoIds } from '@/lib/server/demo/seed/ids';
 import { demoIdOf, resolveTokens } from '@/lib/server/demo/seed/tokens';
+import { repeated } from '@/lib/utils/common/collections';
 import type { PackKind } from '@/lib/utils/templates/manifest';
 
 const IDS = demoIds('demo-5e');
@@ -21,9 +22,6 @@ const messageOf = (run: () => unknown): string[] => {
         return [(e as Error).message];
     }
 };
-
-const repeated = (values: string[]) =>
-    values.filter((value, i) => values.indexOf(value) !== i);
 
 function includedRows(pack: Pack) {
     const rows = new Map<string, PackRow[]>();

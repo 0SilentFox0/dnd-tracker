@@ -34,8 +34,8 @@ export interface ParticipantExt<T> {
     upgrade: StateUpgrade;
 }
 
-const extOf = (data: SystemData): SystemData =>
-    isRecord(data.ext) ? data.ext : {};
+export const extOf = (data: unknown): SystemData =>
+    isRecord(data) && isRecord(data.ext) ? data.ext : {};
 
 const omit = (source: SystemData, keys: readonly string[]): SystemData =>
     Object.fromEntries(

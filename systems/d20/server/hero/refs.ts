@@ -9,22 +9,7 @@ import {
     choicesStateOf,
     selectionNeedsFeats,
 } from '@/lib/utils/characters/choices';
-import { loadChoiceRefs } from '@/systems/d20/server/hero/choice-refs';
 import { loadBackground } from '@/systems/d20/server/hero/load-backgrounds';
-
-export const loadRefs: SystemHeroServer['loadRefs'] = ({
-    campaignId,
-    race,
-    rules,
-    states,
-    db,
-}) =>
-    loadChoiceRefs(campaignId, race, {
-        classMode:
-            rules.classes.enabled && states.some((s) => s.classes.length > 0),
-        backgroundIds: states.map((s) => s.backgroundId),
-        db,
-    });
 
 export const loadBuildRefs: SystemHeroServer['loadBuildRefs'] = async ({
     character,

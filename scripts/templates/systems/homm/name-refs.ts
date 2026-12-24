@@ -37,6 +37,17 @@ const namesOf = (rows: PackRow[] | undefined) =>
         )
     );
 
+export const rowIssue = (
+    kind: string,
+    row: PackRow,
+    message: string
+): PackIssue => ({
+    level: 'error',
+    kind,
+    slug: row.slug,
+    message: `${kind} "${row.slug}": ${message}`,
+});
+
 /** String references that stay names in the database must match a row name of the pack exactly (D30). */
 export function nameRefIssues(pack: Pack): PackIssue[] {
     if (pack.manifest.include?.length) return [];
@@ -45,13 +56,6 @@ export function nameRefIssues(pack: Pack): PackIssue[] {
 
     const mainSkills = namesOf(pack.rows['main-skills']);
 
-    const issue = (kind: string, row: PackRow, message: string): PackIssue => ({
-        level: 'error',
-        kind,
-        slug: row.slug,
-        message: `${kind} "${row.slug}": ${message}`,
-    });
-
     const rowRefs = Object.entries(pack.rows)
         .filter(([kind]) => kind !== 'skillTrees')
         .flatMap(([kind, rows]) =>
@@ -59,7 +63,7 @@ export function nameRefIssues(pack: Pack): PackIssue[] {
                 [...new Set(raceNameRefs(row))]
                     .filter((name) => !races.has(name))
                     .map((name) =>
-                        issue(
+                        rowIssue(
                             kind,
                             row,
                             `race name "${name}" is not a race of the pack`
@@ -78,7 +82,7 @@ export function nameRefIssues(pack: Pack): PackIssue[] {
             ...(races.has(String(row.race))
                 ? []
                 : [
-                      issue(
+                      rowIssue(
                           'skillTrees',
                           row,
                           `race "${String(row.race)}" is not a race of the pack`
@@ -87,7 +91,7 @@ export function nameRefIssues(pack: Pack): PackIssue[] {
             ...branches.flatMap((branch) =>
                 typeof branch.name === 'string' && !mainSkills.has(branch.name)
                     ? [
-                          issue(
+                          rowIssue(
                               'skillTrees',
                               row,
                               `branch name "${branch.name}" is not a main skill of the pack`

@@ -1,1 +1,1 @@
-export { type PsychologyPanel, usePsychologyPanel } from '@/systems/wfrppsychology/hooks/usePsychologyPanel';
+export { usePsychologyPanel } from '@/systems/wfrppsychology/hooks/usePsychologyPanel';

@@ -24,7 +24,7 @@ const numberAt = (section: unknown): number | undefined =>
         : undefined;
 
 /** Pre-ext snapshots carry the cap in `combatStats` or (older) `abilities`; remove once active-battles-report shows the moraleCap legacy shape = 0 on prod */
-export const legacyMoraleCap = (parts: {
+const legacyMoraleCap = (parts: {
     combatStats?: unknown;
     abilities?: unknown;
 }): number | undefined =>

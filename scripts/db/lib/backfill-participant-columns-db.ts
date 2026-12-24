@@ -52,7 +52,7 @@ export const BATTLE_STATE_STORE: ExtTextStore = {
         writeState(tx, row.id, next, Prisma.sql`state::text = ${expected}`),
 };
 
-export const plannedRow = (c: ColumnsChange): ExtSnapshotRow => ({
+const plannedRow = (c: ColumnsChange): ExtSnapshotRow => ({
     table: TABLE,
     id: c.id,
     before: c.before,

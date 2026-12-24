@@ -17,7 +17,7 @@
     "lib/utils/rules/systems/types-combat.ts": 517,
     "scripts/seed/seed-homm5-characters.ts": 800,
     "scripts/shared/systems-index.ts": 602,
-    "scripts/sim/balance-library.ts": 1204,
+    "scripts/sim/balance-library.ts": 1203,
     "scripts/sim/battle-sweep.ts": 5913,
     "scripts/sim/simulate-battle-scenario.ts": 876,
     "scripts/sim/simulate-battle.ts": 2513,

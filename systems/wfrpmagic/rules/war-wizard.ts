@@ -8,7 +8,7 @@ import {
 import { magicState } from '@/systems/wfrpmagic/rules/state';
 import type { BattleParticipant } from '@/types/battle';
 
-export const WAR_WIZARD_MAX_CN = 5;
+const WAR_WIZARD_MAX_CN = 5;
 
 /** War Wizard: with the Action spent, Momentum buys one more cast of a low-CN spell */
 export const warWizardWaiver = (

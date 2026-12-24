@@ -4,7 +4,9 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import '@/lib/test/install-systems';
 import * as api from '@/lib/api/content-import';
+import { campaignKeys } from '@/lib/hooks/campaigns';
 import { useContentImport } from '@/lib/hooks/content-import';
 import type { ImportReport } from '@/types/content-import';
 
@@ -50,10 +52,18 @@ const csvFile = (rows: number, name = 'u.csv') =>
         name
     );
 
-function setup() {
+const aggregateJson = () =>
+    new File(
+        ['{"spell":[{"name":"Private synthetic", "source":"Test"}]}'],
+        'synthetic.json'
+    );
+
+function setup(system = 'dnd5e') {
     const qc = new QueryClient({
-        defaultOptions: { queries: { retry: false } },
+        defaultOptions: { queries: { retry: false, staleTime: Infinity } },
     });
+
+    qc.setQueryData(campaignKeys.system('c1'), { key: system });
 
     const invalidate = vi.spyOn(qc, 'invalidateQueries');
 
@@ -92,18 +102,34 @@ describe('useContentImport', () => {
     it('aggregate bypasses column mapping, AI and persistent mapping storage', async () => {
         const { result } = setup();
 
-        const file = new File(
-            ['{"spell":[{"name":"Private synthetic", "source":"Test"}]}'],
-            'synthetic.json'
-        );
+        const file = aggregateJson();
 
         await act(() => result.current.actions.selectFile(file));
+        expect(result.current.compendium).toBe(true);
         expect(result.current.aggregateFile).toBe(file);
         expect(result.current.step).toBe('file');
         expect(api.getImportAiAvailability).not.toHaveBeenCalled();
         expect(api.suggestImportMapping).not.toHaveBeenCalled();
         expect(api.importContentRows).not.toHaveBeenCalled();
         expect(window.localStorage.length).toBe(0);
+    });
+
+    it('a system without compendiums refuses an aggregate and says why', async () => {
+        const { result } = setup('wfrp');
+
+        await act(() => result.current.actions.selectFile(aggregateJson()));
+
+        expect(result.current.compendium).toBe(false);
+        expect(result.current.aggregateFile).toBeNull();
+        expect(result.current.step).toBe('file');
+        expect(result.current.status.error).toBe(
+            'compendium.errors.compendiumUnsupported'
+        );
+
+        await act(() => result.current.actions.selectFile(csvFile(1)));
+
+        expect(result.current.step).toBe('columns');
+        expect(result.current.status.error).toBeNull();
     });
 
     it('XLSX — помилка з підказкою, крок не змінюється', async () => {

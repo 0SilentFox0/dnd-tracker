@@ -235,6 +235,17 @@ describe('level-up with choices', () => {
         ).toMatchObject({ classes: freshClasses });
         expect(prisma.$queryRaw).toHaveBeenCalled();
     });
+
+    it('under the lock the classes are read through the transaction', async () => {
+        await post({ classId: sorcerer.id });
+
+        const [before, locked] = vi
+            .mocked(classLevelUp)
+            .mock.calls.map(([input]) => input.db);
+
+        expect(before).toBeUndefined();
+        expect(locked).toBe(prisma);
+    });
 });
 
 vi.mock('@/lib/server/content/write', () => ({

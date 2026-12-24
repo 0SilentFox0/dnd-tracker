@@ -135,7 +135,6 @@ export interface VocabShapes {
         timed?: true;
         capped?: true;
         defaultValue?: number;
-        sheetKey?: string;
         needsDuration?: true;
         areaOk?: true;
         numericOnly?: true;

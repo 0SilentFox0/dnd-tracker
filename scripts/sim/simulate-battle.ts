@@ -3,7 +3,7 @@ import type { Prisma } from '@prisma/client';
 import { z } from 'zod';
 
 import { resultTextOf } from './log-text';
-import { awaitsMoraleCheck } from './morale-gate';
+import { awaitsMoraleCheck, START_CHECK_COLUMN } from './morale-gate';
 import { racePassivesCheck } from './race-passives-check';
 import {
     artifactRows,
@@ -72,7 +72,7 @@ import { PATCHABLE_PARTICIPANT_FIELDS } from '@/lib/utils/battle/store/participa
 import { stableStringify } from '@/lib/utils/battle/store/stable-json';
 import { rollDiceList } from '@/lib/utils/common/dice';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { columnValueOf } from '@/lib/utils/rules/systems/participant-columns';
+import { columnMirror, columnValueOf } from '@/lib/utils/rules/systems/participant-columns';
 import { moduleVocab } from '@/lib/utils/rules/systems/vocab';
 import { d20RowData } from '@/scripts/shared/d20-row-data';
 import {
@@ -840,7 +840,7 @@ async function scenario() {
     check(
         'ignoreMorale: Лірі з моральлю +2 перевірка не потрібна',
         !awaitsMorale('Ліра'),
-        `мораль ${columnValueOf(by('Ліра'), 'morale')}`
+        `мораль ${columnValueOf(by('Ліра'), START_CHECK_COLUMN)}`
     );
 
     const lyraMorale = await call('morale-check', MORALE, {
@@ -888,7 +888,7 @@ async function scenario() {
     check(
         'noNegativeMorale: Мирону з моральлю −2 перевірка не потрібна',
         !awaitsMorale('Мирон'),
-        `мораль ${columnValueOf(by('Мирон'), 'morale')}`
+        `мораль ${columnValueOf(by('Мирон'), START_CHECK_COLUMN)}`
     );
 
     const myronMorale = await call('morale-check', MORALE, {
@@ -1225,7 +1225,7 @@ async function scenario() {
             )
         );
 
-    const drifted = (reloaded?.participants ?? []).filter(
+    const drifted = (reloaded?.participants ?? []).map(columnMirror(DEFAULT_RULES)).filter(
         (p) =>
             patchable(p) !==
             patchable(

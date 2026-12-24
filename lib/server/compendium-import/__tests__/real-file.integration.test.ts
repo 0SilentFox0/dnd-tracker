@@ -67,6 +67,7 @@ type Loose = any;
 interface JsonProbe {
     kind?: string;
     side?: string;
+    filter?: { creatureTypes?: string[]; maxCr?: number; movement?: string };
 }
 
 const FILE = process.env.COMPENDIUM_REAL_FILE;
@@ -629,7 +630,7 @@ describe.skipIf(!FILE)('real file import', () => {
                                         (a, b) => dist(me(), a) - dist(me(), b)
                                     )[0];
 
-                                if (!target) break;
+                                if (!target || !alive(me())) break;
 
                                 const r = await call('attack', ATTACK, {
                                     attackerId: id,
@@ -866,6 +867,12 @@ describe.skipIf(!FILE)('real file import', () => {
 
             byMechanic.set(key, tally);
 
+            // an area spell may kill the caster, and a death is carried into the next battle
+            await prisma.character.update({
+                where: { id: hero.id },
+                data: { resources: {} },
+            });
+
             const battleId = (
                 await prisma.battleScene.create({
                     data: {
@@ -959,13 +966,32 @@ describe.skipIf(!FILE)('real file import', () => {
                 },
             });
 
+            const filter = (spell.targeting as JsonProbe | null)?.filter;
+
+            const acceptable = (p: any) => ({
+                ...p,
+                abilities: {
+                    ...p.abilities,
+                    ...(filter?.creatureTypes && {
+                        creatureType: filter.creatureTypes[0],
+                    }),
+                    ...(filter?.maxCr !== undefined && { cr: 0 }),
+                },
+                battleData: {
+                    ...p.battleData,
+                    ...(filter?.movement === 'fly' && {
+                        movement: { ...p.battleData.movement, fly: 30 },
+                    }),
+                },
+            });
+
             await run(battleId, {
                 access: 'dm',
                 requireStatus: 'active',
                 mutate: (c: BattleMutationContext) => ({
                     participants: c.participants.map((p: any) =>
                         p.basicInfo.id === foe.basicInfo.id
-                            ? close(p, 1)
+                            ? acceptable(close(p, 1))
                             : p.basicInfo.id === friend.basicInfo.id
                               ? close(p, -1)
                               : p
@@ -995,6 +1021,8 @@ describe.skipIf(!FILE)('real file import', () => {
                 ...(kind === 'template' && {
                     targetCell: foe.battleData.position,
                 }),
+                ...(key.includes('chooseOne') && { optionIndex: 0 }),
+                ...(key.includes('inputDice') && { inputCount: 1 }),
                 diceRolls: [],
             };
 

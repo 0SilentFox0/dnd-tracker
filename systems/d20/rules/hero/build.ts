@@ -68,8 +68,6 @@ export const D20_HERO_BUILD: RuleSystemHeroBuild = {
         slots: fullSpellSlots,
         scores: previewScores,
     },
-    choiceOwners: (state, refs, { level }) =>
-        heroChoiceOwners(state, refs, { level, classMode: true }),
     resolve(input) {
         const { character, race, refs, rules } = input;
 

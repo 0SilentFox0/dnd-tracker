@@ -38,6 +38,9 @@ export interface PackLibrary {
     rows(kind: PackKind): readonly PackLibraryRow[];
 }
 
+/** The pack the simulators and backfills play with */
+export const HEROES_PACK = 'heroes-homm';
+
 type LocalizeRow = (kind: PackKind, row: PackLibraryRow) => PackLibraryRow;
 
 function rowReader(pack: Pack) {

@@ -29,7 +29,6 @@ export const MORALE_META = {
                 timed: true,
                 capped: true,
                 defaultValue: 0,
-                sheetKey: 'morale',
                 needsDuration: true,
                 areaOk: true,
                 fearBlock: true,

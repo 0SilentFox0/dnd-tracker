@@ -20,3 +20,7 @@ export const toggleItem = <T>(list: readonly T[] | undefined, item: T): T[] =>
     (list ?? []).includes(item)
         ? (list ?? []).filter((x) => x !== item)
         : [...(list ?? []), item];
+
+/** Every occurrence of a value after its first one */
+export const repeated = <T>(list: readonly T[]): T[] =>
+    list.filter((value, i) => list.indexOf(value) !== i);

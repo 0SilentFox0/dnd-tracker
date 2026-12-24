@@ -126,7 +126,6 @@ export {
     withoutFreeReroll,
 } from '@/systems/wfrp/rules/percentile/free-reroll';
 export {
-    type PercentileOutcome,
     type PercentileTestResult,
     resolvePercentileTest,
     type SlModel,
@@ -189,8 +188,6 @@ export type {
 } from '@/systems/wfrp/rules/trait-kinds';
 export { PSYCHOLOGY_PASS_SL } from '@/systems/wfrp/rules/traits/constants';
 export {
-    hasCreatureTrait,
-    isSwarm,
     isUndead,
     targetHasTag,
 } from '@/systems/wfrp/rules/traits/creature';
@@ -205,14 +202,12 @@ export {
     psychBlocked,
 } from '@/systems/wfrp/rules/traits/psych-immune';
 export {
-    type CanonSize,
     frightensUndead,
     psychologyOf,
     traitEffects,
 } from '@/systems/wfrp/rules/traits/read';
 export { withFireWounds } from '@/systems/wfrp/rules/traits/regeneration';
 export {
-    canonSizeOfParticipant,
     wardRoll,
 } from '@/systems/wfrp/rules/traits/size';
 export {
@@ -250,7 +245,6 @@ export {
 } from '@/systems/wfrp/rules/combat/participant';
 export {
     isInvisible,
-    wfrpTargetable,
     withoutInvisibility,
 } from '@/systems/wfrp/rules/combat/targetable';
 export { ARMOUR_SL_PER_AP } from '@/systems/wfrp/rules/equipment/constants';

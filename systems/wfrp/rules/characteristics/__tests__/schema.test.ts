@@ -2,11 +2,10 @@ import { describe, expect, it } from 'vitest';
 
 import {
     CHARACTERISTIC_KEYS,
-    CharacteristicsSchema,
     DEFAULT_CHARACTERISTICS,
     readCharacteristics,
-    UnitCharacteristicsSchema,
-} from '../schema';
+} from '../keys';
+import { CharacteristicsSchema, UnitCharacteristicsSchema } from '../schema';
 
 describe('CharacteristicsSchema', () => {
     it('parse({}) gives defaults', () => {

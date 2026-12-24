@@ -26,7 +26,7 @@ export type WfrpHeroView = {
 export const WFRP_SYSTEM_LINE =
     'Rule system: Grim d100 (percentile). Tests roll d100 against a characteristic; success levels (SL) measure the margin. Heroes have Wounds instead of hit points, Fate/Fortune points and careers with tiers; battles track Momentum. There is no AC and no ability scores.';
 
-export const characteristicValues = (
+const characteristicValues = (
     c: Characteristics
 ): Record<CharacteristicKey, number> =>
     Object.fromEntries(

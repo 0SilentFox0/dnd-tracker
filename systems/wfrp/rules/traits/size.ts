@@ -95,7 +95,7 @@ const sizeOf = (p: BattleParticipant) =>
 
 const canonStepOf = (p: BattleParticipant) => canonSizeStep(sizeOf(p));
 
-export const canonSizeOfParticipant = (p: BattleParticipant): CanonSize =>
+const canonSizeOfParticipant = (p: BattleParticipant): CanonSize =>
     canonSizeOf(sizeOf(p));
 
 const TO_5E: Record<CanonSize, CreatureSize> = {
