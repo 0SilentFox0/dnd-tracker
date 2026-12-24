@@ -24,7 +24,7 @@
   - відповіді `create`/`update` проходять через `toItem`, тож форма та сама, що в `GET`;
   - після запису скидаються теги `invalidates`.
 
-  Правила (`lib/server/campaigns/rules.ts`) і дерева скілів (`lib/server/skills/skill-tree-service.ts`) — окремі сервіси з тією ж перевіркою прав.
+  Правила (`lib/server/campaigns/rules.ts`) і дерева скілів (`systems/skilltrees/server/service/skill-tree-service.ts`) — окремі сервіси з тією ж перевіркою прав.
 - **Актор** — `lib/utils/api/actor.ts`: `{ campaignId, userId, isDM, via: "session" | "token", scopes }`. `scopes` = `null` для сесії, права токена для Bearer.
   - `resolveActor`: за наявності `Authorization: Bearer` діє лише токен, без відкату до cookie. Недійсний токен → 401; інша кампанія, немає права або `sessionOnly` → 403. Через токен актор = ДМ.
   - Кожен запит із токеном (і читання) спершу проходить `refuseToken` (`lib/ai/token-admission.ts`, спільна з `/api/mcp`): план ДМ без `mcpTokens` → 403 `PLAN_FEATURE`, далі ліміти токена й кампанії (429). Квота одна на токен для REST і MCP. Cookie-сесій це не стосується.
@@ -364,7 +364,7 @@ Compendium orchestration — `systems/d20/server/compendium/adapt.ts`, nested cl
   - `loadNames` для треків не годиться (поле `title`) — `names.ts` бере `name` або `title` за колонками таблиці бандла.
   - `errors` — server-only namespace, тому ключі помилок цілей перекладаються в самому роуті (`translateErrorBody`) для тіла 200-відповіді; клієнт отримує вже текст.
   - Інвалідація довідкових кешів — через `afterContentCommit` після коміту транзакції цілі. На клієнті `useContentCopy.run` інвалідує всі react-query кеші, ключ яких містить id цілі, що отримала записи (`touchesCampaign`).
-  - Handoff-вид `careers` веде на `dm/system/careers` (`handoff-navigation.ts`, `assistant-handoff.ts`).
+  - Види, чию бібліотеку показує модуль (`careers`, `skills`, `artifact-sets`), ведуть на `dm/system/<kind>` — `dmPathOf` (`handoff-navigation.ts`, `assistant-handoff.ts`).
 
 ## Sync поверх шарів
 

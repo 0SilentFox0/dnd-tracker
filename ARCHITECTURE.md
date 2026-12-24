@@ -70,7 +70,7 @@
 - **`dm/`** — панель DM:
   - `dm/characters` — список персонажів із вкладками «Усі / Гравці / NPC-герої» (`?type=player|npc_hero`); `[characterId]` — редагування; `new?type=` — створення.
   - `dm/battles` — список боїв; `[battleId]` — редагування; `new` — створення.
-  - `dm/spells`, `dm/units`, `dm/races`, `dm/artifacts`, `dm/main-skills`, `dm/skill-trees` — відповідні розділи налаштувань.
+  - `dm/spells`, `dm/units`, `dm/races`, `dm/artifacts` — відповідні розділи налаштувань; розділи модулів (`skills`, `main-skills`, `skill-trees`, `artifact-sets`, `careers`) — `dm/system/<section>`, друк — `dm/print/<section>`.
 
 Сторінки часто розділені: `page.tsx` (серверний компонент, дані) + `*-client` / `page-client` (клієнтський UI з `"use client"`).
 
@@ -150,7 +150,7 @@ React-хуки згруповані по папках за доменом; ко�
 - **`lib/hooks/battle/`** — логіка одного бою: `useBattleSceneValue`/`useBattleScene` (контекст сцени), `usePusherBattleSync` (`battle-delta`), `useAttackWizard`, `useSpellBook`, `usePlayerTurn`, `useBattleToast`, `useHpChange`, `useBattlePageDialogs` (DM-діалоги).
 - **`lib/hooks/campaigns/`** — `useCampaignMembers`.
 - **`lib/hooks/characters/`** — персонажі та форма: `useCharacterForm`, `useCharacterView`, `useCharacters`, `useDamageCalculator`, `useHeroScalingCoefficients`; тип `Character`.
-- **`lib/hooks/skills/`** — скіли та прокачка: `useSkills`, `useMainSkills`, `useSkillForm`, `useCharacterProgression`, `useProgressionActions`, `useLevelUpCelebration`, `useSkillTreeEditor`; тип `SkillFromLibrary`.
+- **`systems/skilltrees/hooks/`** — скіли та прокачка: `useSkills`, `useMainSkills`, `useSkillForm`, `useCharacterProgression`, `useProgressionActions`, `useLevelUpCelebration`, `useSkillTreeEditor`; тип `SkillFromLibrary`.
 - **`lib/hooks/spells/`** — заклинання: `useSpells`, `useSpellGroups`, `useSpellGroupActions`, `useSpellSelection` та мутації (create, update, delete, move, …).
 - **`lib/hooks/units/`** — юніти: `useUnits`, `useUnit`, `useUnitGroups`, `useCreateUnitGroup` та мутації.
 - **`lib/hooks/races/`** — раси: `useRaces`, `useCreateRace`, `useUpdateRace`, `useDeleteRace`.
@@ -189,10 +189,10 @@ React-хуки згруповані по папках за доменом; ко�
 - **`build/`** — збирання умінь учасника («найвищий рівень у лінії», школа магії) і запікання статів при побудові.
 - **`read.ts`** — єдине читання колонки `abilities` (`skillAbilities` / `raceAbilities` / … для бою, `readAbilities` для редакторів; колонка `NOT NULL DEFAULT '[]'`, невалідні записи відкидаються з попередженням). Форми пишуть `abilities` напряму; `summary.ts` рахує короткі описи для списків.
 
-#### `lib/utils/skills/`
+#### `systems/skilltrees/rules/`
 
-- **`progression/`** — єдиний рушій прокачки: `normalizeTree` (вузли дерева), `canLearn`/`canUnlearn` (правила), `progressionView`/`rankOffers` (UI гравця), `resolveLearned` (бій, баланс, заклинання), `validateTree` і редагування JSON для DM.
-- **`skills.ts`** (групування скілів за основними навичками) і **`form/`** (нормалізація й payload форми скіла).
+- **`tree/`** — єдиний рушій прокачки: `normalizeTree` (вузли дерева), `canLearn`/`canUnlearn` (правила), `resolveLearned` (бій, баланс, заклинання), `validateTree` і редагування JSON для DM; UI гравця — `progression/`.
+- **`skill-groups.ts`** (групування скілів за основними навичками) і **`form/`** (нормалізація й payload форми скіла).
 
 #### `lib/utils/spells/`
 
@@ -234,14 +234,11 @@ React-провайдери: **`query-provider.tsx`** (TanStack Query), можл�
 
 Централізовані інтерфейси та типи для всього проекту.
 
-- **`index.ts`** — реекспорт усього з types (artifacts, battle, campaigns, characters, hooks, inventory, races, skills, spells, units, api, main-skills, skill-tree, utils).
+- **`index.ts`** — реекспорт усього з types (artifacts, battle, campaigns, characters, inventory, races, spells, units, api, utils).
 - **`battle.ts`** — BattleParticipant, BattleAction, SkillEffect, ActiveSkill тощо (бойова модель).
 - **`api.ts`** — типи для API (BattleScene тощо).
-- **`characters.ts`**, **`campaigns.ts`**, **`races.ts`**, **`skills.ts`**, **`spells.ts`**, **`units.ts`**, **`artifacts.ts`**, **`inventory.ts`** — сутності відповідних доменів.
-- **`skill-tree.ts`** — `SkillLevel`, `SkillLevelType`; формат дерева — `RawTree` у `lib/utils/skills/progression`.
-- **`progression.ts`** — `CharacterProgressionDto`.
-- **`main-skills.ts`** — MainSkill (API/форма), MainSkillFormData.
-- **`hooks.ts`** — типи для хуків (GroupedSkillPayload, SkillEffect тощо).
+- **`characters.ts`**, **`campaigns.ts`**, **`races.ts`**, **`spells.ts`**, **`units.ts`**, **`artifacts.ts`**, **`inventory.ts`** — сутності відповідних доменів.
+- Навички й дерева — `systems/skilltrees/{types.ts,constants/skill-level.ts,rules/tree/types.ts,rules/progression/dto.ts}`.
 - **`utils.ts`** — допоміжні типи.
 
 При зміні контрактів API або моделей оновлюйте відповідні файли тут і в Prisma-моделях.
