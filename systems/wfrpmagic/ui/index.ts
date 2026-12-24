@@ -8,28 +8,36 @@ import { MagicTab } from '@/systems/wfrpmagic/ui/MagicTab';
 import { withCastResult } from '@/systems/wfrpmagic/ui/spells/withCastResult';
 import { withMalignantToggle } from '@/systems/wfrpmagic/ui/spells/withMalignantToggle';
 
-const ChannelDialog = dynamic(() =>
-    import('@/systems/wfrpmagic/ui/battle/ChannelDialog').then(
-        (m) => m.ChannelDialog
-    )
+const ChannelDialog = dynamic(
+    () =>
+        import('@/systems/wfrpmagic/ui/battle/ChannelDialog').then(
+            (m) => m.ChannelDialog
+        ),
+    { loading: () => null }
 );
 
-const DispelPanel = dynamic(() =>
-    import('@/systems/wfrpmagic/ui/battle/DispelPanel').then(
-        (m) => m.DispelPanel
-    )
+const DispelPanel = dynamic(
+    () =>
+        import('@/systems/wfrpmagic/ui/battle/DispelPanel').then(
+            (m) => m.DispelPanel
+        ),
+    { loading: () => null }
 );
 
-const SustainZonePanel = dynamic(() =>
-    import('@/systems/wfrpmagic/ui/battle/SustainZonePanel').then(
-        (m) => m.SustainZonePanel
-    )
+const SustainZonePanel = dynamic(
+    () =>
+        import('@/systems/wfrpmagic/ui/battle/SustainZonePanel').then(
+            (m) => m.SustainZonePanel
+        ),
+    { loading: () => null }
 );
 
-const SpellMagicFields = dynamic(() =>
-    import('@/systems/wfrpmagic/ui/spells/SpellMagicFields').then(
-        (m) => m.SpellMagicFields
-    )
+const SpellMagicFields = dynamic(
+    () =>
+        import('@/systems/wfrpmagic/ui/spells/SpellMagicFields').then(
+            (m) => m.SpellMagicFields
+        ),
+    { loading: () => null }
 );
 
 export const WFRPMAGIC_MODULE_UI = defineAddon<SystemUi>((prev) => ({

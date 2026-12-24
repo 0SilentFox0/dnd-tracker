@@ -32,55 +32,78 @@ import { StatsFields } from './StatsFields';
 import { StatsTab } from './StatsTab';
 import { UnitStatsFields } from './UnitStatsFields';
 
+import { SlotLoading } from '@/components/common/states/SlotLoading';
 import type { SystemUi } from '@/components/systems/types';
 import { useClassMode } from '@/systems/d20/hooks/classes';
 import { hasLegendaryActions } from '@/systems/d20/rules/legendary/options';
 
 // this chunk also loads in battle: the hero editors, the unit page and the DM windows come on demand
-const PathTab = dynamic(() =>
-    import('./hero/path/PathTab').then((m) => m.PathTab)
+const PathTab = dynamic(
+    () =>
+        import('./hero/path/PathTab').then((m) => m.PathTab),
+    { loading: SlotLoading }
 );
 
-const LevelUpAction = dynamic(() =>
-    import('./hero/level-up/LevelUpAction').then((m) => m.LevelUpAction)
+const LevelUpAction = dynamic(
+    () =>
+        import('./hero/level-up/LevelUpAction').then((m) => m.LevelUpAction),
+    { loading: () => null }
 );
 
-const ChoicesSection = dynamic(() =>
-    import('./hero/choices/ChoicesSection').then((m) => m.ChoicesSection)
+const ChoicesSection = dynamic(
+    () =>
+        import('./hero/choices/ChoicesSection').then((m) => m.ChoicesSection),
+    { loading: SlotLoading }
 );
 
-const HeroClassField = dynamic(() =>
-    import('./hero/class-field/HeroClassField').then((m) => m.HeroClassField)
+const HeroClassField = dynamic(
+    () =>
+        import('./hero/class-field/HeroClassField').then((m) => m.HeroClassField),
+    { loading: () => null }
 );
 
-const HeroDraftForm = dynamic(() =>
-    import('./hero/quiz/HeroDraftForm').then((m) => m.HeroDraftForm)
+const HeroDraftForm = dynamic(
+    () =>
+        import('./hero/quiz/HeroDraftForm').then((m) => m.HeroDraftForm),
+    { loading: SlotLoading }
 );
 
-const HeroSkillsSection = dynamic(() =>
-    import('./hero/HeroSkillsSection').then((m) => m.HeroSkillsSection)
+const HeroSkillsSection = dynamic(
+    () =>
+        import('./hero/HeroSkillsSection').then((m) => m.HeroSkillsSection),
+    { loading: () => null }
 );
 
-const RaceSpellSlots = dynamic(() =>
-    import('./hero/race/RaceSpellSlots').then((m) => m.RaceSpellSlots)
+const RaceSpellSlots = dynamic(
+    () =>
+        import('./hero/race/RaceSpellSlots').then((m) => m.RaceSpellSlots),
+    { loading: () => null }
 );
 
-const RaceChoices = dynamic(() =>
-    import('./hero/race/RaceChoices').then((m) => m.RaceChoices)
+const RaceChoices = dynamic(
+    () =>
+        import('./hero/race/RaceChoices').then((m) => m.RaceChoices),
+    { loading: () => null }
 );
 
-const FeatChoices = dynamic(() =>
-    import('./hero/feat/FeatChoices').then((m) => m.FeatChoices)
+const FeatChoices = dynamic(
+    () =>
+        import('./hero/feat/FeatChoices').then((m) => m.FeatChoices),
+    { loading: () => null }
 );
 
-const LegendaryActionDialog = dynamic(() =>
-    import('./battle/legendary/LegendaryActionDialog').then(
-        (m) => m.LegendaryActionDialog
-    )
+const LegendaryActionDialog = dynamic(
+    () =>
+        import('./battle/legendary/LegendaryActionDialog').then(
+            (m) => m.LegendaryActionDialog
+        ),
+    { loading: () => null }
 );
 
-const LegendaryPanel = dynamic(() =>
-    import('./units/LegendaryPanel').then((m) => m.LegendaryPanel)
+const LegendaryPanel = dynamic(
+    () =>
+        import('./units/LegendaryPanel').then((m) => m.LegendaryPanel),
+    { loading: () => null }
 );
 
 export const D20_MODULE_UI: SystemUi = {

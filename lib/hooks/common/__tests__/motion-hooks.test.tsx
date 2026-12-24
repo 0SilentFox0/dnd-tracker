@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
-import { act, renderHook } from '@testing-library/react';
+import { Suspense, use } from 'react';
+import { act, cleanup, render, renderHook, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -26,6 +27,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+    cleanup();
     vi.useRealTimers();
     window.matchMedia = ORIGINAL;
 });
@@ -84,6 +86,44 @@ describe('useCountUp', () => {
         rerender({ n: 20 });
         act(() => void vi.advanceTimersByTime(400));
         expect(result.current).toBe(20);
+    });
+
+    it('keeps the number when a suspended neighbour hides and shows it again', async () => {
+        let load = () => {};
+
+        const chunk = new Promise<void>((resolve) => {
+            load = resolve;
+        });
+
+        const Hp = () => <b>{useCountUp(23, { duration: 200 })}</b>;
+
+        const Lazy = () => {
+            use(chunk);
+
+            return <i>tab</i>;
+        };
+
+        const page = (open: boolean) => (
+            <Suspense fallback="loading">
+                <Hp />
+                {open && <Lazy />}
+            </Suspense>
+        );
+
+        const { rerender } = render(page(false));
+
+        act(() => void vi.advanceTimersByTime(400));
+        expect(screen.getByText('23')).toBeTruthy();
+
+        await act(async () => rerender(page(true)));
+        expect(screen.getByText('loading')).toBeTruthy();
+
+        await act(async () => {
+            load();
+            await chunk;
+        });
+        expect(screen.getByText('tab')).toBeTruthy();
+        expect(screen.getByText('23')).toBeTruthy();
     });
 
     it('returns the target at once when disabled', () => {

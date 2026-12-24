@@ -25,7 +25,14 @@ export function useCountUp(
 
     const shown = useRef(target);
 
+    const mounted = useRef(false);
+
     useLayoutEffect(() => {
+        // Suspense re-runs layout effects, but not passive ones, when it shows hidden content again
+        if (mounted.current) return;
+
+        mounted.current = true;
+
         if (!enabled || !animateOnMount || prefersReducedMotion()) return;
 
         shown.current = 0;

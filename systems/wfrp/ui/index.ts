@@ -13,45 +13,62 @@ import { StatsTab } from './StatsTab';
 import { SystemConditionsDialog } from './SystemConditionsDialog';
 import { UnitStatsFields } from './UnitStatsFields';
 
+import { SlotLoading } from '@/components/common/states/SlotLoading';
 import { type SystemBattleUi, type SystemUi } from '@/components/systems/types';
 import { WFRP_POOLS } from '@/systems/wfrp/rules/resource-pools';
 import { SHEET_SLOT } from '@/systems/wfrp/rules/slots';
 
-const ArtifactStatsEditor = dynamic(() =>
-    import('./equipment/ArtifactStatsEditor').then((m) => m.ArtifactStatsEditor)
+const ArtifactStatsEditor = dynamic(
+    () =>
+        import('./equipment/ArtifactStatsEditor').then((m) => m.ArtifactStatsEditor),
+    { loading: () => null }
 );
 
-const EquippedSummary = dynamic(() =>
-    import('./equipment/EquippedArmourSummary').then(
-        (m) => m.EquippedArmourSummary
-    )
+const EquippedSummary = dynamic(
+    () =>
+        import('./equipment/EquippedArmourSummary').then(
+            (m) => m.EquippedArmourSummary
+        ),
+    { loading: () => null }
 );
 
 // rules sections pull zod via the tables schema; the player profile graph must stay zod-free
-const EditionSection = dynamic(() =>
-    import('@/systems/wfrp/ui/rules/EditionSection').then(
-        (m) => m.EditionSection
-    )
+const EditionSection = dynamic(
+    () =>
+        import('@/systems/wfrp/ui/rules/EditionSection').then(
+            (m) => m.EditionSection
+        ),
+    { loading: SlotLoading }
 );
 
-const TablesSection = dynamic(() =>
-    import('@/systems/wfrp/ui/rules/TablesSection').then((m) => m.TablesSection)
+const TablesSection = dynamic(
+    () =>
+        import('@/systems/wfrp/ui/rules/TablesSection').then((m) => m.TablesSection),
+    { loading: SlotLoading }
 );
 
-const ConditionTestPanel = dynamic(() =>
-    import('./battle/ConditionTestPanel').then((m) => m.ConditionTestPanel)
+const ConditionTestPanel = dynamic(
+    () =>
+        import('./battle/ConditionTestPanel').then((m) => m.ConditionTestPanel),
+    { loading: () => null }
 );
 
-const FateReactionDialog = dynamic(() =>
-    import('./battle/FateReactionDialog').then((m) => m.FateReactionDialog)
+const FateReactionDialog = dynamic(
+    () =>
+        import('./battle/FateReactionDialog').then((m) => m.FateReactionDialog),
+    { loading: () => null }
 );
 
-const FateWaitingNotice = dynamic(() =>
-    import('./battle/FateWaitingNotice').then((m) => m.FateWaitingNotice)
+const FateWaitingNotice = dynamic(
+    () =>
+        import('./battle/FateWaitingNotice').then((m) => m.FateWaitingNotice),
+    { loading: () => null }
 );
 
-const MomentumPanel = dynamic(() =>
-    import('./battle/momentum/MomentumPanel').then((m) => m.MomentumPanel)
+const MomentumPanel = dynamic(
+    () =>
+        import('./battle/momentum/MomentumPanel').then((m) => m.MomentumPanel),
+    { loading: () => null }
 );
 
 const battle: SystemBattleUi = {
