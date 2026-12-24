@@ -1,8 +1,9 @@
 import type { Pack, PackRow } from '../lib/pack';
+import { rowIssue as issue } from '../systems/homm/name-refs';
 import type { PackIssue } from '../systems/types';
 
 import type { Ability } from '@/lib/utils/abilities/schema';
-import type { PackKind } from '@/lib/utils/templates/manifest';
+import { repeated } from '@/lib/utils/common/collections';
 
 const MIN_APPEARANCE = 80;
 
@@ -12,22 +13,10 @@ const TIERS = [1, 2, 3, 4, 5, 6, 7];
 
 const UNITS_PER_TIER = 3;
 
-type Report = (kind: PackKind, row: PackRow, message: string) => PackIssue;
-
-const issue: Report = (kind, row, message) => ({
-    level: 'error',
-    kind,
-    slug: row.slug,
-    message: `${kind} "${row.slug}": ${message}`,
-});
-
 const textOf = (value: unknown) =>
     typeof value === 'string' ? value.trim() : '';
 
 const listOf = <T>(value: unknown) => (Array.isArray(value) ? value : []) as T[];
-
-const repeated = <T>(values: T[]) =>
-    values.filter((value, i) => values.indexOf(value) !== i);
 
 function textIssues(pack: Pack): PackIssue[] {
     const described = ['spells', 'skills', 'artifacts', 'artifact-sets'] as const;
