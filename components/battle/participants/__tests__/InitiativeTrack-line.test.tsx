@@ -143,3 +143,78 @@ describe('InitiativeTrack line', () => {
         expect(container.querySelector('[data-next-round-toggle]')).toBeNull();
     });
 });
+
+describe('InitiativeTrack layouts', () => {
+    afterEach(() => {
+        cleanup();
+        vi.unstubAllGlobals();
+    });
+
+    const sizes = (container: HTMLElement) =>
+        [
+            ...container.querySelectorAll<HTMLElement>('[data-fx-participant]'),
+        ].map((el) => el.style.width);
+
+    it('a wrapped track fits its longest round into one row', () => {
+        vi.stubGlobal(
+            'ResizeObserver',
+            class {
+                constructor(
+                    private cb: (
+                        e: { contentRect: { width: number; height: number } }[]
+                    ) => void
+                ) {}
+                observe() {
+                    this.cb([{ contentRect: { width: 120, height: 40 } }]);
+                }
+                disconnect() {}
+                unobserve() {}
+            }
+        );
+
+        const { container } = render(
+            <InitiativeTrack wrap onReorder={vi.fn()} />,
+            { wrapper: fakeScene({ isMyTurn: false }).wrapper }
+        );
+
+        expect(sizes(container)).toEqual([
+            '30px',
+            '24px',
+            '24px',
+            '24px',
+            '24px',
+        ]);
+        expect(
+            container.querySelector('[data-round-divider]')
+        ).toHaveTextContent('IV');
+    });
+
+    it.each([
+        [{}, ['48px', '38px']],
+        [{ wrap: true }, ['44px', '38px']],
+        [{ compact: true }, ['24px', '19px']],
+        [{ compact: true, vertical: true }, ['46px', '40px']],
+    ])('portrait sizes of %o before the first measure', (layout, expected) => {
+        const { container } = render(<InitiativeTrack {...layout} />, {
+            wrapper: fakeScene({ isMyTurn: false }).wrapper,
+        });
+
+        expect(sizes(container)).toEqual(expected);
+    });
+
+    it('a vertical track scrolls down its own axis', () => {
+        const scroll = vi
+            .spyOn(Element.prototype, 'scrollIntoView')
+            .mockImplementation(() => undefined);
+
+        render(<InitiativeTrack vertical />, {
+            wrapper: fakeScene().wrapper,
+        });
+
+        expect(scroll).toHaveBeenCalledWith({
+            inline: 'nearest',
+            block: 'center',
+            behavior: 'auto',
+        });
+    });
+});

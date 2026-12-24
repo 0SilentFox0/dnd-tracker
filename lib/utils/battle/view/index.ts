@@ -15,6 +15,7 @@ export * from './log-entry';
 export * from './my-turn-key';
 export * from './personal-effects';
 export * from './queue';
+export * from './queue-fit';
 export * from './redact-participants';
 export * from './result-fx';
 export * from './rollback';

@@ -220,6 +220,7 @@ export { useInitiativeOrder, useTrackReorder } from './turn/useInitiativeOrder';
 export { useMyTurn } from './turn/useMyTurn';
 export { usePlayerTurn } from './turn/usePlayerTurn';
 export { useScrollToCurrent } from './turn/useScrollToCurrent';
+export { useScrollToCurrentChip } from './turn/useScrollToCurrentChip';
 export { useTurnCountdown, useTurnTimer } from './turn/useTurnTimer';
 export type { TurnGateControls } from './types';
 export type { BattleSceneChrome, BattleSceneValue } from './types';
