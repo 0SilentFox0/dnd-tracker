@@ -108,7 +108,7 @@
     "file": "scripts/srd/convert/magic-items.ts"
   },
   {
-    "file": "systems/wfrp/hooks/useWfrpCanonPicks.ts"
+    "file": "systems/wfrp/hooks/creation/useWfrpCanonPicks.ts"
   },
   {
     "file": "systems/wfrp/rules/conditions/apply.ts"
