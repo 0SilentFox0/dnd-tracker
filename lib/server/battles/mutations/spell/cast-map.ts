@@ -6,13 +6,16 @@ import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import {
     flatEffects,
     isDamageEffect,
-} from '@/lib/utils/battle/spell/cast/state';
+} from '@/lib/utils/battle/spell/cast/effect-queries';
 import { spellMapEffects } from '@/lib/utils/battle/spell/map-effects';
-import { castingAbilityOf, spellSaveDc } from '@/lib/utils/battle/spell/save-dc';
+import {
+    castingAbilityOf,
+    spellSaveDc,
+} from '@/lib/utils/battle/spell/save-dc';
+import { spellTerrainEffects } from '@/lib/utils/battle/spell/terrain-effects';
 import { tagCastCarried } from '@/lib/utils/battle/spell/zone-carry';
 import { burnByCast } from '@/lib/utils/battle/spell/zone-dissipate';
 import {
-    spellTerrainEffects,
     spellZoneHazard,
     zoneIdOf,
 } from '@/lib/utils/battle/spell/zone-hazard';

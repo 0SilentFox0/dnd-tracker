@@ -5,8 +5,8 @@ import {
     replaceParticipant,
 } from '@/lib/utils/abilities/engine/core/participants';
 import type { ActionFlow } from '@/lib/utils/battle/common/action-flow';
+import { grantSpellsOf } from '@/lib/utils/battle/spell/cast/effect-queries';
 import { withGrant } from '@/lib/utils/battle/spell/cast/grant-cast';
-import { grantSpellsOf } from '@/lib/utils/battle/spell/cast/state';
 import { castPoolKey } from '@/lib/utils/items/pools';
 import type { SpellEffect } from '@/lib/utils/spells/model/schema';
 import type { SpellGrant } from '@/types/battle';

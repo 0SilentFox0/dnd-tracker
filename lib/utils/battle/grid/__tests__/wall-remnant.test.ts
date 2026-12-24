@@ -6,8 +6,8 @@ import '@/lib/server/systems/registry';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { placed, testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
+import { spellTerrainEffects } from '@/lib/utils/battle/spell/terrain-effects';
 import { fireZoneTrigger } from '@/lib/utils/battle/spell/zone-fire';
-import { spellTerrainEffects } from '@/lib/utils/battle/spell/zone-hazard';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type {

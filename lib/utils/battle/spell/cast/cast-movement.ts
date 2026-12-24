@@ -3,17 +3,17 @@ import { feetToCells } from '@/lib/utils/battle/grid/template';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
 import { applyDepartCondition } from '@/lib/utils/battle/spell/cast/depart-condition';
 import {
+    moveSelfOf,
+    moveSummonOf,
+    teleportSelfOf,
+} from '@/lib/utils/battle/spell/cast/effect-queries';
+import {
     moveAdjacent,
     moveToAimEnd,
     teleportTo,
 } from '@/lib/utils/battle/spell/cast/move-self';
 import { moveSummon } from '@/lib/utils/battle/spell/cast/move-summon';
-import {
-    moveSelfOf,
-    moveSummonOf,
-    type SpellCastState,
-    teleportSelfOf,
-} from '@/lib/utils/battle/spell/cast/state';
+import type { SpellCastState } from '@/lib/utils/battle/spell/cast/state';
 import { castTeleportFeet } from '@/lib/utils/battle/spell/cast/teleport-feet';
 import type { CastSpellParams } from '@/lib/utils/battle/types/spell-process';
 import type { SpellEffect } from '@/lib/utils/spells/model/schema';

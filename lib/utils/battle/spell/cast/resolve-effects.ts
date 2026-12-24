@@ -6,6 +6,14 @@ import { applyAnchoredZones } from '@/lib/utils/battle/spell/cast/anchored-zone'
 import { applyBursts } from '@/lib/utils/battle/spell/cast/burst';
 import { applyCastMovement } from '@/lib/utils/battle/spell/cast/cast-movement';
 import {
+    chosenSpellOnly,
+    isPerTarget,
+    isPoolHeal,
+    readsEventDamage,
+    targetOf,
+    teleportSelfOf,
+} from '@/lib/utils/battle/spell/cast/effect-queries';
+import {
     applyHit,
     applyPoolHeal,
     applyTo,
@@ -22,14 +30,8 @@ import {
     runProjectiles,
 } from '@/lib/utils/battle/spell/cast/projectiles';
 import {
-    chosenSpellOnly,
-    isPerTarget,
-    isPoolHeal,
-    readsEventDamage,
     type SpellCastState,
     spellDiceOf,
-    targetOf,
-    teleportSelfOf,
 } from '@/lib/utils/battle/spell/cast/state';
 import { inlineSummonRequests } from '@/lib/utils/battle/spell/cast/summon-inline';
 import { applyTargetGrants } from '@/lib/utils/battle/spell/cast/target-grants';

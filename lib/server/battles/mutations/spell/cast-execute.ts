@@ -18,7 +18,7 @@ import { castSpell } from '@/lib/utils/battle/spell';
 import {
     flatEffects,
     isDamageEffect,
-} from '@/lib/utils/battle/spell/cast/state';
+} from '@/lib/utils/battle/spell/cast/effect-queries';
 import {
     spendIngredients,
     spentSummary,

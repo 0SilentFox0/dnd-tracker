@@ -1,9 +1,9 @@
+import { chosenSpellOnly } from '@/lib/utils/battle/spell/cast/effect-queries';
 import { applyGrantAbilities } from '@/lib/utils/battle/spell/cast/grant-ability';
 import { applyGrantLinkedDots } from '@/lib/utils/battle/spell/cast/grant-linked-dot';
 import { applyHitRiders } from '@/lib/utils/battle/spell/cast/hit-rider';
 import { applyNaturalWeapons } from '@/lib/utils/battle/spell/cast/natural-weapon';
 import {
-    chosenSpellOnly,
     type SpellCastState,
     spellDiceOf,
 } from '@/lib/utils/battle/spell/cast/state';

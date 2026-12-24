@@ -6,23 +6,25 @@ import { applyEffect } from '@/lib/utils/abilities/registry/effects';
 import { pickWeighted } from '@/lib/utils/abilities/registry/effects/forced';
 import type { Effect } from '@/lib/utils/abilities/schema';
 import { isCastValue } from '@/lib/utils/abilities/schema/cast-value-guard';
+import { fire, fireNested, getP } from '@/lib/utils/battle/common/action-flow';
 import {
-    fire,
-    fireNested,
-    getP,
-} from '@/lib/utils/battle/common/action-flow';
-import { baseFor, casterIdOf, dealSpellDamage } from '@/lib/utils/battle/spell/cast/deal-damage';
-import { freezeCasterFormulas } from '@/lib/utils/battle/spell/cast/freeze-caster-formulas';
-import { outcomeFor } from '@/lib/utils/battle/spell/cast/outcome';
-import { settleSpellHits } from '@/lib/utils/battle/spell/cast/spell-hit';
+    baseFor,
+    casterIdOf,
+    dealSpellDamage,
+} from '@/lib/utils/battle/spell/cast/deal-damage';
 import {
     canDealDamage,
     hasOwnDamage,
     isDamageEffect,
     NO_TARGET_KINDS,
-    type Outcome,
-    type SpellCastState,
     usesRoll,
+} from '@/lib/utils/battle/spell/cast/effect-queries';
+import { freezeCasterFormulas } from '@/lib/utils/battle/spell/cast/freeze-caster-formulas';
+import { outcomeFor } from '@/lib/utils/battle/spell/cast/outcome';
+import { settleSpellHits } from '@/lib/utils/battle/spell/cast/spell-hit';
+import type {
+    Outcome,
+    SpellCastState,
 } from '@/lib/utils/battle/spell/cast/state';
 import { weakerOf } from '@/lib/utils/battle/spell/cast/suppression-roll';
 import { weakenEffect } from '@/lib/utils/battle/spell/weaken';

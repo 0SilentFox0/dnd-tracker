@@ -20,10 +20,12 @@ import {
 import { endOwnActionStates } from '@/lib/utils/battle/participant/own-action';
 import { diffAppliedEffects } from '@/lib/utils/battle/spell/applied-effects';
 import {
-    actionOf,
     flatEffects,
     isDamageEffect,
     SPELL_ONLY_KINDS,
+} from '@/lib/utils/battle/spell/cast/effect-queries';
+import {
+    actionOf,
     type SpellCastState,
     spellDiceOf,
 } from '@/lib/utils/battle/spell/cast/state';

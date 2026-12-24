@@ -8,7 +8,7 @@ import {
     seq,
 } from '@/lib/utils/abilities/__tests__/fixtures';
 import { syncAllGrantedAttacks } from '@/lib/utils/battle/participant/granted-attacks';
-import { chosenSpellOnly } from '@/lib/utils/battle/spell/cast/state';
+import { chosenSpellOnly } from '@/lib/utils/battle/spell/cast/effect-queries';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import {
     type SpellEffect,

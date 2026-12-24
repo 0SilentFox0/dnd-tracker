@@ -26,7 +26,7 @@ import { applyEffect } from '@/lib/utils/abilities/registry/effects';
 import type { NonRandomEffect } from '@/lib/utils/abilities/schema';
 import { emitAndSettle } from '@/lib/utils/battle/common/emit-events';
 import { removeSpellZones } from '@/lib/utils/battle/grid/terrain';
-import { hasOwnDamage } from '@/lib/utils/battle/spell/cast/state';
+import { hasOwnDamage } from '@/lib/utils/battle/spell/cast/effect-queries';
 import { hasTag } from '@/lib/utils/battle/spell/zone-barrier';
 import { tagCarried } from '@/lib/utils/battle/spell/zone-carry';
 import { rollDice } from '@/lib/utils/common/dice';

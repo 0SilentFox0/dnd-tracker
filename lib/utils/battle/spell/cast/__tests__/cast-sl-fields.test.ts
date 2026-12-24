@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import { fixedTeleportFeet } from '../effect-queries';
 import { freezeSummonCount } from '../effects';
-import { fixedTeleportFeet } from '../state';
 import { castTeleportFeet } from '../teleport-feet';
 
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';

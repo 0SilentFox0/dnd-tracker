@@ -5,7 +5,7 @@ import {
     replaceParticipant,
 } from '@/lib/utils/abilities/engine/core/participants';
 import type { ActionFlow } from '@/lib/utils/battle/common/action-flow';
-import { grantCastsOf } from '@/lib/utils/battle/spell/cast/state';
+import { grantCastsOf } from '@/lib/utils/battle/spell/cast/effect-queries';
 import { durationRef } from '@/lib/utils/duration/format';
 import { castPoolKey } from '@/lib/utils/items/pools';
 import { cantripTier } from '@/lib/utils/spells/model/dice';

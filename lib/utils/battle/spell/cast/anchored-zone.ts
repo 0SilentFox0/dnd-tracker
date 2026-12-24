@@ -14,7 +14,7 @@ import {
 } from '@/lib/utils/abilities/engine/effects/timed-effects';
 import type { CastValue } from '@/lib/utils/abilities/schema/cast-value';
 import type { ActionFlow } from '@/lib/utils/battle/common/action-flow';
-import { anchoredZonesOf } from '@/lib/utils/battle/spell/cast/state';
+import { anchoredZonesOf } from '@/lib/utils/battle/spell/cast/effect-queries';
 import { clamp } from '@/lib/utils/common/clamp';
 import type { SpellEffect } from '@/lib/utils/spells/model/schema';
 import type { ResolvedAbility } from '@/types/abilities';

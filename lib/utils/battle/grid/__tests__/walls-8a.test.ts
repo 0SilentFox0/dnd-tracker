@@ -8,7 +8,7 @@ import { ringCells } from '../ring';
 
 import { ParticipantSide } from '@/lib/constants/battle';
 import { placed, testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
-import { spellTerrainEffects } from '@/lib/utils/battle/spell/zone-hazard';
+import { spellTerrainEffects } from '@/lib/utils/battle/spell/terrain-effects';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import type { CreateTerrainEffect } from '@/lib/utils/spells/model/schema';
 

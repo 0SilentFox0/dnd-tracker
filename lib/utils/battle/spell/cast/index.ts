@@ -1,5 +1,6 @@
 import { buildCastState } from '@/lib/utils/battle/spell/cast/build-state';
 import { completeCast } from '@/lib/utils/battle/spell/cast/complete-cast';
+import { expandChosen } from '@/lib/utils/battle/spell/cast/effect-queries';
 import { initCast } from '@/lib/utils/battle/spell/cast/init-cast';
 import {
     castCostOf,
@@ -10,10 +11,7 @@ import {
     refuseManual,
     refuseSystemMismatch,
 } from '@/lib/utils/battle/spell/cast/refusals';
-import {
-    type ChosenSpell,
-    expandChosen,
-} from '@/lib/utils/battle/spell/cast/state';
+import type { ChosenSpell } from '@/lib/utils/battle/spell/cast/state';
 import { testedResolutionOk } from '@/lib/utils/battle/spell/cast/tested-resolution';
 import { castUtility } from '@/lib/utils/battle/spell/cast/utility';
 import { resolveTargeting } from '@/lib/utils/battle/spell/targeting/values';

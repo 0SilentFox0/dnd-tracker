@@ -11,15 +11,13 @@ import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import { gridOf } from '@/lib/utils/battle/grid/geometry';
 import { dealsNoDamage } from '@/lib/utils/battle/participant/state';
 import { applyResistance, immunityNote } from '@/lib/utils/battle/resistance';
+import { isDamageEffect } from '@/lib/utils/battle/spell/cast/effect-queries';
 import { soakSpellHit } from '@/lib/utils/battle/spell/cast/soak';
 import {
     addSpellHitPart,
     reductionSpentThisHit,
 } from '@/lib/utils/battle/spell/cast/spell-hit';
-import {
-    isDamageEffect,
-    type SpellCastState,
-} from '@/lib/utils/battle/spell/cast/state';
+import type { SpellCastState } from '@/lib/utils/battle/spell/cast/state';
 import { weakerOf } from '@/lib/utils/battle/spell/cast/suppression-roll';
 import { computeSpellPower } from '@/lib/utils/battle/spell/power';
 import { objectsNear } from '@/lib/utils/battle/summon/objects-near';

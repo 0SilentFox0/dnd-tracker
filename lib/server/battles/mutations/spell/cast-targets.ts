@@ -8,18 +8,22 @@ import type {
 import { findParticipant } from '@/lib/utils/abilities/engine/core/participants';
 import { evaluateCondition } from '@/lib/utils/abilities/registry/conditions';
 import { adjacencyOf } from '@/lib/utils/battle/grid/adjacency';
-import { cellDistance, gridOf, inBounds } from '@/lib/utils/battle/grid/geometry';
+import {
+    cellDistance,
+    gridOf,
+    inBounds,
+} from '@/lib/utils/battle/grid/geometry';
 import { feetToCells } from '@/lib/utils/battle/grid/template';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
 import { canInteract } from '@/lib/utils/battle/participant/off-map';
 import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-battle-mutation';
-import { passengerAdjacent } from '@/lib/utils/battle/spell/cast/move-self';
 import {
     cellPushOf,
     fixedTeleportFeet,
     inputDiceOf,
     teleportSelfOf,
-} from '@/lib/utils/battle/spell/cast/state';
+} from '@/lib/utils/battle/spell/cast/effect-queries';
+import { passengerAdjacent } from '@/lib/utils/battle/spell/cast/move-self';
 import { casterSpellDice } from '@/lib/utils/battle/spell/caster-dice';
 import {
     pacifiedBlock,

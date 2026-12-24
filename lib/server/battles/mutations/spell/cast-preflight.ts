@@ -24,7 +24,7 @@ import type {
     MutationResult,
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { armorPenalty } from '@/lib/utils/battle/proficiency';
-import { optionInRange } from '@/lib/utils/battle/spell/cast/state';
+import { optionInRange } from '@/lib/utils/battle/spell/cast/effect-queries';
 import { testedResolutionOk } from '@/lib/utils/battle/spell/cast/tested-resolution';
 import {
     peekInlineGrant,

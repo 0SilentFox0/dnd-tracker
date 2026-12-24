@@ -2,7 +2,7 @@ import { castValueOr } from '@/lib/utils/abilities/engine/core/cast-values';
 import {
     TELEPORT_FEET_BOUNDS,
     teleportSelfOf,
-} from '@/lib/utils/battle/spell/cast/state';
+} from '@/lib/utils/battle/spell/cast/effect-queries';
 import type { BattleParticipant } from '@/types/battle';
 
 export const castTeleportFeet = (

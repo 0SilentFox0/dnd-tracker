@@ -8,7 +8,7 @@ import { cellsOf, footprintDistance } from '@/lib/utils/battle/grid';
 import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import { gridOf } from '@/lib/utils/battle/grid/geometry';
 import { isOnMap } from '@/lib/utils/battle/grid/occupancy';
-import { burstsOf } from '@/lib/utils/battle/spell/cast/state';
+import { burstsOf } from '@/lib/utils/battle/spell/cast/effect-queries';
 import { fireTrigger } from '@/lib/utils/battle/spell/zone-fire';
 import { rollDice } from '@/lib/utils/common/dice';
 import type { SpellEffect } from '@/lib/utils/spells/model/schema';

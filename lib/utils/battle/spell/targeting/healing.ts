@@ -3,7 +3,10 @@ import {
     isTargetable,
 } from '@/lib/utils/abilities/engine/core/participants';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
-import { flatEffects, isPerTarget } from '@/lib/utils/battle/spell/cast/state';
+import {
+    flatEffects,
+    isPerTarget,
+} from '@/lib/utils/battle/spell/cast/effect-queries';
 import type { SpellEffect } from '@/lib/utils/spells/model/schema';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';

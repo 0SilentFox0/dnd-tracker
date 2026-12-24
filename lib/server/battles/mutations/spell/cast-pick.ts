@@ -7,7 +7,7 @@ import type {
 } from '@/lib/server/battles/mutations/spell/cast-types';
 import { findParticipant } from '@/lib/utils/abilities/engine/core/participants';
 import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-battle-mutation';
-import { chosenSpellOnly } from '@/lib/utils/battle/spell/cast/state';
+import { chosenSpellOnly } from '@/lib/utils/battle/spell/cast/effect-queries';
 import { BattleRuleError } from '@/lib/utils/battle/store';
 import { formAllowed, formFor } from '@/lib/utils/battle/transform/form-rules';
 import type { CastSpellParams } from '@/lib/utils/battle/types/spell-process';

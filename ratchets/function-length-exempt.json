@@ -296,7 +296,7 @@
     "lib/utils/battle/spell/cast/grant-ability.ts#applyGrantAbilities": 154,
     "lib/utils/battle/spell/map-effects.ts#spellMapEffects": 192,
     "lib/utils/battle/spell/resolve-source.ts#resolveSpellSource": 182,
-    "lib/utils/battle/spell/zone-hazard.ts#spellTerrainEffects": 133,
+    "lib/utils/battle/spell/terrain-effects.ts#spellTerrainEffects": 133,
     "lib/utils/battle/spell/zone-triggers.ts#spellZonesMove": 125,
     "lib/utils/battle/turn/berserk.ts#runBerserkTurn": 128,
     "lib/utils/battle/turn/run-advance-turn-loop.ts#startTurnEntries": 148,

@@ -1,10 +1,12 @@
-import { applyHit, fireSpellHit } from '@/lib/utils/battle/spell/cast/effects';
-import { resolveOutcome } from '@/lib/utils/battle/spell/cast/outcome';
 import {
     isPerTarget,
-    type Outcome,
     readsEventDamage,
-    type SpellCastState,
+} from '@/lib/utils/battle/spell/cast/effect-queries';
+import { applyHit, fireSpellHit } from '@/lib/utils/battle/spell/cast/effects';
+import { resolveOutcome } from '@/lib/utils/battle/spell/cast/outcome';
+import type {
+    Outcome,
+    SpellCastState,
 } from '@/lib/utils/battle/spell/cast/state';
 import { weakerOf } from '@/lib/utils/battle/spell/cast/suppression-roll';
 import { computeSpellPower } from '@/lib/utils/battle/spell/power';

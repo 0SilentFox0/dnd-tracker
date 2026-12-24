@@ -7,7 +7,7 @@ import {
     SPELL_ONLY_LABEL_KEYS,
 } from '../spell-only';
 
-import { SPELL_ONLY_KINDS } from '@/lib/utils/battle/spell/cast/state';
+import { SPELL_ONLY_KINDS } from '@/lib/utils/battle/spell/cast/effect-queries';
 import {
     SPELL_ONLY_EFFECT_KINDS,
     SpellEffectSchema,

@@ -14,10 +14,8 @@ import {
     GRANTED_ATTACK_PREFIX,
     syncGrantedAttacks,
 } from '@/lib/utils/battle/participant/granted-attacks';
-import {
-    chosenSpellOnly,
-    type Outcome,
-} from '@/lib/utils/battle/spell/cast/state';
+import { chosenSpellOnly } from '@/lib/utils/battle/spell/cast/effect-queries';
+import type { Outcome } from '@/lib/utils/battle/spell/cast/state';
 import { spellAttackBonus } from '@/lib/utils/battle/spell/power';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';

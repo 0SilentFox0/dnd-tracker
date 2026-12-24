@@ -10,7 +10,7 @@ import {
 } from '@/lib/utils/abilities/engine/effects/timed-effects';
 import type { NonRandomEffect } from '@/lib/utils/abilities/schema';
 import type { ActionFlow } from '@/lib/utils/battle/common/action-flow';
-import { hitRidersOf } from '@/lib/utils/battle/spell/cast/state';
+import { hitRidersOf } from '@/lib/utils/battle/spell/cast/effect-queries';
 import type { SpellEffect } from '@/lib/utils/spells/model/schema';
 import type { ResolvedAbility } from '@/types/abilities';
 

@@ -17,11 +17,9 @@ import type { Ability, StaticEffect } from '@/lib/utils/abilities/schema';
 import type { ActionFlow } from '@/lib/utils/battle/common/action-flow';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
 import { syncGrantedAttacks } from '@/lib/utils/battle/participant/granted-attacks';
+import { grantAbilitiesOf } from '@/lib/utils/battle/spell/cast/effect-queries';
 import { freezeSpellRoll } from '@/lib/utils/battle/spell/cast/freeze-spell-roll';
-import {
-    grantAbilitiesOf,
-    type Outcome,
-} from '@/lib/utils/battle/spell/cast/state';
+import type { Outcome } from '@/lib/utils/battle/spell/cast/state';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { SpellEffect } from '@/lib/utils/spells/model/schema';
 import type { ResolvedAbility } from '@/types/abilities';

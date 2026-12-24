@@ -4,10 +4,10 @@ import type { Rounds } from '@/lib/utils/abilities/schema';
 import { type CastTag, uniqueCastId } from '@/lib/utils/battle/cast-tags';
 import type { ActionFlow } from '@/lib/utils/battle/common/action-flow';
 import {
-    type ChosenSpell,
     chosenSpellOnly,
     flatEffects,
-} from '@/lib/utils/battle/spell/cast/state';
+} from '@/lib/utils/battle/spell/cast/effect-queries';
+import type { ChosenSpell } from '@/lib/utils/battle/spell/cast/state';
 import type { CastSpellParams } from '@/lib/utils/battle/types/spell-process';
 import type { Rng } from '@/lib/utils/common/rng';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';

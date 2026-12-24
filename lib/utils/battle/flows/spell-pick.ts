@@ -28,7 +28,7 @@ import {
     cellPushOf,
     fixedTeleportFeet,
     inputDiceOf,
-} from '@/lib/utils/battle/spell/cast/state';
+} from '@/lib/utils/battle/spell/cast/effect-queries';
 import { casterSpellDice } from '@/lib/utils/battle/spell/caster-dice';
 import { casterPicksSlot } from '@/lib/utils/battle/spell/picks-slot';
 import {

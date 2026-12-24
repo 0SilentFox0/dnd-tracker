@@ -2,16 +2,14 @@ import { describe, expect, it } from 'vitest';
 
 import { ParticipantSide } from '@/lib/constants/battle';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
-import { lineOfFire,reachable } from '@/lib/utils/battle/grid';
+import { lineOfFire, reachable } from '@/lib/utils/battle/grid';
 import {
     diffTerrain,
     pruneExpiredTerrain,
 } from '@/lib/utils/battle/grid/terrain';
 import { textsOf } from '@/lib/utils/battle/log/__tests__/event-text';
-import {
-    spellTerrainEffects,
-    spellZoneHazard,
-} from '@/lib/utils/battle/spell/zone-hazard';
+import { spellTerrainEffects } from '@/lib/utils/battle/spell/terrain-effects';
+import { spellZoneHazard } from '@/lib/utils/battle/spell/zone-hazard';
 import {
     sweepDeadZones,
     zoneMove,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { chosenSpellOnly, expandChosen, flatEffects } from '../state';
+import { chosenSpellOnly, expandChosen, flatEffects } from '../effect-queries';
 
 import type { SpellEffect } from '@/lib/utils/spells/model/schema';
 
