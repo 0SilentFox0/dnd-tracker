@@ -2,12 +2,16 @@ import { createTexture } from '@/lib/utils/canvas/gl';
 import { meets } from '@/lib/utils/canvas/terrain/settlement/bounds';
 import { createShadowCache } from '@/lib/utils/canvas/terrain/settlement/filter';
 import type { MakeCanvas, SuRect } from '@/lib/utils/canvas/terrain/settlement/frame';
+import { createKeptPictures } from '@/lib/utils/canvas/terrain/settlement/kept-pictures';
 import type { LayerPainter } from '@/lib/utils/canvas/terrain/settlement/layer-painter';
 import type { Box, StyleKey } from '@/lib/utils/canvas/terrain/settlement/style';
 import type { Pt, Settlement } from '@/types/terrain';
 
 /** Canvas px; a small edit repaints one to four of these. */
 export const TILE = 512;
+
+/** Tiles whose bare ground is kept for the next stroke: 1 MB each. */
+const BARE_TILES = 12;
 
 /** Bounds end at the last px an item covers; its soft edge may take one more. */
 const SOFT_EDGE_PX = 1;
@@ -82,6 +86,8 @@ function tilesOf({ rect, scale }: SheetView, w: number, h: number): Tile[] {
 export function createTileSurface(gl: WebGL2RenderingContext, createCanvas: MakeCanvas, painter: LayerPainter): TileSurface {
     const shadows = createShadowCache(createCanvas);
 
+    const bare = createKeptPictures<Tile>(createCanvas, BARE_TILES);
+
     // fresh canvases cost GPU memory allocations: those of a dropped picture are used again
     const pool: HTMLCanvasElement[] = [];
 
@@ -93,7 +99,11 @@ export function createTileSurface(gl: WebGL2RenderingContext, createCanvas: Make
 
     function drop(d: Draft | null): null {
         if (d) {
-            for (const t of d.tiles) if (t.base) pool.push(t.base);
+            for (const t of d.tiles) {
+                if (t.base) pool.push(t.base);
+
+                bare.forget(t);
+            }
 
             gl.deleteTexture(d.texture);
         }
@@ -125,7 +135,7 @@ export function createTileSurface(gl: WebGL2RenderingContext, createCanvas: Make
 
         const origin: Pt = [t.area[0], t.area[1]];
 
-        painter.paint(s, { base: t.base, top, scale: d.scale, origin, area: t.area, shadows: shadows.get }, withBase);
+        painter.paint(s, { base: t.base, top, scale: d.scale, origin, area: t.area, shadows: shadows.get, bare: bare.of(t) }, withBase);
         gl.bindTexture(gl.TEXTURE_2D, d.texture);
         gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, 1);
         gl.texSubImage2D(gl.TEXTURE_2D, 0, t.x, t.y, t.w, t.h, gl.RGBA, gl.UNSIGNED_BYTE, top);
@@ -190,6 +200,7 @@ export function createTileSurface(gl: WebGL2RenderingContext, createCanvas: Make
         dispose() {
             clear();
             shadows.dispose();
+            bare.dispose();
 
             for (const canvas of [...pool, ...(top ? [top] : [])]) canvas.width = 0;
 

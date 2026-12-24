@@ -222,6 +222,15 @@ function context(canvas: CellCanvas): unknown {
     function drawImage(img: { id?: string; width: number; height: number } | CellCanvas, dx: number, dy: number, dw = img.width, dh = img.height): void {
         const box = cross(boxOf(corners(dx, dy, dw, dh)), s.clip);
 
+        if (s.style.globalCompositeOperation === 'copy') {
+            if (!(img instanceof CellCanvas) || dx || dy || img.width !== canvas.width || img.height !== canvas.height || s.m.join() !== '1,0,0,1,0,0' || s.clip !== EVERYWHERE)
+                throw new Error('cell canvas: only a whole canvas is copied');
+
+            canvas.cells = img.cells.slice();
+
+            return;
+        }
+
         const own = hashText([dx, dy, dw, dh].join() + s.m.join());
 
         const state = mix(own, stateHash([...PAINT, 'imageSmoothingQuality']));

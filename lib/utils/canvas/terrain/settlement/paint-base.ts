@@ -2,6 +2,7 @@ import { itemsIn } from '@/lib/utils/canvas/terrain/settlement/bounds';
 import { dotsPerPoly, eachDot, strew } from '@/lib/utils/canvas/terrain/settlement/dots';
 import { drawFields, drawFountain, drawYard } from '@/lib/utils/canvas/terrain/settlement/ground';
 import { groundLayer } from '@/lib/utils/canvas/terrain/settlement/ground-cover';
+import type { KeptPicture } from '@/lib/utils/canvas/terrain/settlement/kept-pictures';
 import { paintedCobble, paintedFields, paintedGround, paintedRuts } from '@/lib/utils/canvas/terrain/settlement/painted/ground-style';
 import { bankPass, cutWater, drawPaths, drawRoad } from '@/lib/utils/canvas/terrain/settlement/roads';
 import { hash2, hsl, type PaintCtx, polyPath, TAU } from '@/lib/utils/canvas/terrain/settlement/style';
@@ -16,6 +17,8 @@ export interface PaintBaseOpts {
     cut?: (c: CanvasRenderingContext2D) => void;
     /** Painted look: richer grass, ruts, cobbles and stronger field rows (colour style only). */
     look?: StampLook;
+    /** The bare ground of the last time: nothing an edit does changes it. */
+    bare?: KeptPicture;
 }
 
 const hasWater = (s: Settlement) => !!(s.river || s.coast || s.ponds.length);
@@ -175,9 +178,13 @@ export function paintBase(p: PaintCtx, whole: Settlement, opts: PaintBaseOpts = 
 
     const painted = opts.look === 'painted';
 
-    groundLayer(p, s);
+    if (!opts.bare?.restore(c)) {
+        groundLayer(p, s);
 
-    if (painted) paintedGround(p, s);
+        if (painted) paintedGround(p, s);
+
+        opts.bare?.keep(c);
+    }
 
     opts.ground?.(c);
     drawFields(p, s);

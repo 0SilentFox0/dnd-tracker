@@ -1,7 +1,7 @@
 import { STAMP_CATALOG } from '@/lib/constants/terrain/stamps';
 import type { MakeCanvas } from '@/lib/utils/canvas/terrain/settlement/frame';
 import type { SettlementGround } from '@/lib/utils/canvas/terrain/settlement/ground-masks';
-import { paintBase } from '@/lib/utils/canvas/terrain/settlement/paint-base';
+import { paintBase, type PaintBaseOpts } from '@/lib/utils/canvas/terrain/settlement/paint-base';
 import { paintTop } from '@/lib/utils/canvas/terrain/settlement/paint-top';
 import { paintTopPainted } from '@/lib/utils/canvas/terrain/settlement/painted/paint-top';
 import { createSettlementSprites, type SettlementSprites } from '@/lib/utils/canvas/terrain/settlement/painted/sprites';
@@ -21,6 +21,7 @@ export interface LayerTarget {
     /** What the canvases show; absent = the whole settlement. */
     area?: Box;
     shadows?: PaintCtx['shadows'];
+    bare?: PaintBaseOpts['bare'];
 }
 
 export interface LayerPainter {
@@ -88,7 +89,7 @@ export function createLayerPainter(createCanvas: MakeCanvas): LayerPainter {
         c.setTransform(1, 0, 0, 1, 0, 0);
         c.clearRect(0, 0, base.width, base.height);
         c.setTransform(scale, 0, 0, scale, -origin[0] * scale, -origin[1] * scale);
-        paintBase(ctxFor(c, target), s, { ground: (g) => ground?.paint(g, area), cut: (g) => ground?.cut(g, area), look });
+        paintBase(ctxFor(c, target), s, { ground: (g) => ground?.paint(g, area), cut: (g) => ground?.cut(g, area), look, bare: target.bare });
     }
 
     return {
