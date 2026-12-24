@@ -81,8 +81,6 @@ function MapStageImpl({
 
     const cellPx = unitOf(pxPerUnit);
 
-    const round = view?.round;
-
     const gridScene = useGridScene({ view, layout, editing, emitters });
 
     const { placed, onTokenClick, onTokenHover, movingId } =
@@ -165,7 +163,7 @@ function MapStageImpl({
             <StageLabels
                 map={map}
                 layout={layout}
-                tagsRound={fxLive && dmView ? (round ?? null) : null}
+                tagsRound={fxLive && dmView ? (view?.round ?? null) : null}
             />
             <LightingCanvas
                 map={lightMap}

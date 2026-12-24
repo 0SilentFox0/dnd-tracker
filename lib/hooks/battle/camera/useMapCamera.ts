@@ -7,9 +7,8 @@ import { useCameraFollow } from '@/lib/hooks/battle/camera/useCameraFollow';
 import { useCameraGestures } from '@/lib/hooks/battle/camera/useCameraGestures';
 import {
     centerOn,
-    fitAllCamera,
-    focusZoomOf,
     type Frame,
+    homeCamera,
     minimapPointToContent,
     zoomAround,
 } from '@/lib/utils/battle/camera';
@@ -114,6 +113,8 @@ export function useMapCamera({
         [cameraRef, cancelAnimation, fly, frameRef, updateCamera]
     );
 
+    const { self, target, overview, calm } = follow;
+
     const recenter = useCallback(() => {
         const activeFrame = frameRef.current;
 
@@ -121,30 +122,21 @@ export function useMapCamera({
 
         cancelAnimation();
 
-        const target = follow.calm ? null : (follow.self ?? follow.target);
-
         updateCamera(
-            target
-                ? centerOn(
-                      target.point,
-                      Math.max(
-                          cameraRef.current.zoom,
-                          focusZoomOf(activeFrame)
-                      ),
-                      activeFrame
-                  )
-                : follow.overview
-                  ? centerOn(follow.overview.point, 1, activeFrame)
-                  : fitAllCamera(activeFrame)
+            homeCamera(
+                { self, target, overview, calm },
+                activeFrame,
+                cameraRef.current.zoom
+            )
         );
         setMovedTurn(null);
     }, [
         cameraRef,
         cancelAnimation,
-        follow.self,
-        follow.target,
-        follow.overview,
-        follow.calm,
+        self,
+        target,
+        overview,
+        calm,
         frameRef,
         updateCamera,
     ]);

@@ -10,7 +10,9 @@ import {
     focusCellPx,
     focusZoomOf,
     type Frame,
+    homeCamera,
     inComfort,
+    keepCentre,
     lockedZoom,
     needsCamera,
     panBy,
@@ -292,5 +294,50 @@ describe('containZoom / lockedZoom', () => {
             1.75,
             5
         );
+    });
+});
+
+describe('homeCamera / keepCentre', () => {
+    const frame: Frame = {
+        avail: { width: 400, height: 300 },
+        content: { width: 400, height: 300 },
+        bounds: { min: 1, max: 4 },
+        focusZoom: 2,
+    };
+
+    const at = (x: number, y: number) => ({ point: { x, y } });
+
+    it('looks at the hero before the turn, at least at the focus zoom', () => {
+        const home = { self: at(150, 150), target: at(300, 200) };
+
+        expect(homeCamera(home, frame)).toEqual(
+            centerOn({ x: 150, y: 150 }, 2, frame)
+        );
+        expect(homeCamera(home, frame, 3).zoom).toBe(3);
+        expect(homeCamera({ ...home, self: null }, frame)).toEqual(
+            centerOn({ x: 300, y: 200 }, 2, frame)
+        );
+    });
+
+    it('a calm camera shows the overview, without one the whole content', () => {
+        const home = { self: at(150, 150), target: null, calm: true };
+
+        expect(homeCamera(home, frame)).toEqual(fitAllCamera(frame));
+        expect(
+            homeCamera({ ...home, overview: at(200, 100) }, frame)
+        ).toEqual(centerOn({ x: 200, y: 100 }, 1, frame));
+    });
+
+    it('a resized frame keeps the content point in the middle', () => {
+        const to = { ...frame, avail: { width: 300, height: 200 } };
+
+        const cam = keepCentre(
+            centerOn({ x: 200, y: 150 }, 2, frame),
+            frame,
+            to
+        );
+
+        expect((150 - cam.x) / cam.zoom).toBeCloseTo(200);
+        expect((100 - cam.y) / cam.zoom).toBeCloseTo(150);
     });
 });

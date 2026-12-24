@@ -55,6 +55,15 @@ const outerClass = (
     );
 };
 
+/** A swipe goes to the browser for scrolling only; zoom, pinch and terrain strokes are ours */
+const touchClass = (
+    { cameraMode, scrolls, scrollsX, scrollsY }: BattleMapFrame,
+    idle: boolean
+) =>
+    !cameraMode && scrolls && idle
+        ? cn(scrollsX && 'touch-pan-x', scrollsY && 'touch-pan-y')
+        : 'touch-none';
+
 export function BattleMap({
     map,
     participants,
@@ -156,15 +165,6 @@ export function BattleMap({
 
     const stageEditing = useStageEditing(editing);
 
-    // swipe goes to the browser for scrolling only; zoom, pinch and terrain strokes are ours
-    const touch =
-        !cameraMode && scrolls && zoom === 1 && !drawing
-            ? cn(
-                  mapFrame.scrollsX && 'touch-pan-x',
-                  mapFrame.scrollsY && 'touch-pan-y'
-              )
-            : 'touch-none';
-
     return (
         <div
             ref={outerRef}
@@ -181,7 +181,7 @@ export function BattleMap({
                 data-attack-cursor={attackCursor}
                 className={cn(
                     'relative shrink-0 overflow-hidden bg-black select-none',
-                    touch,
+                    touchClass(mapFrame, zoom === 1 && !drawing),
                     // the weapon cursor must beat the inline cursor: pointer on cells and tokens
                     attackCursor &&
                         'cursor-(--attack-cursor)! **:cursor-(--attack-cursor)!'

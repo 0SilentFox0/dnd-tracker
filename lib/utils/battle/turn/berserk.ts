@@ -206,41 +206,20 @@ export function runBerserkTurn(params: BerserkTurnParams): {
         !attack ||
         attackDisabled(attack.type)
     ) {
-        const reason = textRef(
-            cannotAct
-                ? 'battleLog.berserk.losesAction'
-                : 'battleLog.berserk.noTarget'
-        );
+        const { name } = berserker.basicInfo;
 
-        if (forced)
-            return finishTurn(
-                participants,
-                [
-                    note(
-                        berserker,
-                        params,
-                        textRef('battleLog.forced.noTarget', {
-                            name: berserker.basicInfo.name,
-                        })
-                    ),
-                ],
-                params
-            );
+        const line = forced
+            ? textRef('battleLog.forced.noTarget', { name })
+            : textRef('battleLog.berserk.line', {
+                  name,
+                  reason: textRef(
+                      cannotAct
+                          ? 'battleLog.berserk.losesAction'
+                          : 'battleLog.berserk.noTarget'
+                  ),
+              });
 
-        return finishTurn(
-            participants,
-            [
-                note(
-                    berserker,
-                    params,
-                    textRef('battleLog.berserk.line', {
-                        name: berserker.basicInfo.name,
-                        reason,
-                    })
-                ),
-            ],
-            params
-        );
+        return finishTurn(participants, [note(berserker, params, line)], params);
     }
 
     const target = forced

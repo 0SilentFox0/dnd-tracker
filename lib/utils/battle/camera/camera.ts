@@ -134,6 +134,35 @@ export function centerOn(p: Point, zoom: number, frame: Frame): Camera {
     );
 }
 
+export interface CameraHome {
+    self: { point: Point } | null;
+    target: { point: Point } | null;
+    overview?: { point: Point } | null;
+    calm?: boolean;
+}
+
+/** Where the camera starts and returns to; `zoom` is the least zoom for a token */
+export function homeCamera(home: CameraHome, frame: Frame, zoom = 0): Camera {
+    const token = home.calm ? null : (home.self ?? home.target);
+
+    if (token)
+        return centerOn(token.point, Math.max(zoom, focusZoomOf(frame)), frame);
+
+    return home.overview
+        ? centerOn(home.overview.point, 1, frame)
+        : fitAllCamera(frame);
+}
+
+/** The camera of a resized frame: the content point in the middle stays there */
+export function keepCentre(cam: Camera, from: Frame, to: Frame): Camera {
+    const middle = toContent(cam, centreOf(from.avail));
+
+    return snapCamera(
+        clampCamera(showAt(middle, centreOf(to.avail), cam.zoom), to),
+        to
+    );
+}
+
 export function snapCamera(cam: Camera, frame: Frame): Camera {
     return { ...cam, y: snapEdge(cam.y, frame, cam.zoom) };
 }

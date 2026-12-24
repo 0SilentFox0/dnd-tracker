@@ -6,12 +6,11 @@ import type { useCameraFlight } from '@/lib/hooks/battle/camera/useCameraFlight'
 import type { CameraTarget } from '@/lib/hooks/battle/camera/useMapCamera';
 import {
     centerOn,
-    clampCamera,
-    fitAllCamera,
     focusZoomOf,
     type Frame,
+    homeCamera,
     inComfort,
-    snapCamera,
+    keepCentre,
 } from '@/lib/utils/battle/camera';
 
 type Flight = ReturnType<typeof useCameraFlight>;
@@ -50,6 +49,8 @@ export function useCameraFollow({
     follow,
     flight: { cameraRef, animationRef, cancelAnimation, updateCamera, fly },
 }: CameraFollowOptions) {
+    const { self, target, overview, calm } = follow;
+
     const initialized = useRef(false);
 
     const lastModeKey = useRef(modeKey);
@@ -75,15 +76,10 @@ export function useCameraFollow({
         }
 
         if (!initialized.current) {
-            const target = follow.calm
-                ? null
-                : (follow.self ?? follow.target);
-
-            const initial = target
-                ? centerOn(target.point, focusZoomOf(frame), frame)
-                : follow.overview
-                  ? centerOn(follow.overview.point, 1, frame)
-                  : fitAllCamera(frame);
+            const initial = homeCamera(
+                { self, target, overview, calm },
+                frame
+            );
 
             initialized.current = true;
             animationRef.current = requestAnimationFrame(() => {
@@ -97,28 +93,7 @@ export function useCameraFollow({
         if (previous && previous !== frame) {
             cancelAnimation();
 
-            const point = {
-                x:
-                    (previous.avail.width / 2 - cameraRef.current.x) /
-                    cameraRef.current.zoom,
-                y:
-                    (previous.avail.height / 2 - cameraRef.current.y) /
-                    cameraRef.current.zoom,
-            };
-
-            const resized = snapCamera(
-                clampCamera(
-                {
-                    zoom: cameraRef.current.zoom,
-                    x: frame.avail.width / 2 - point.x * cameraRef.current.zoom,
-                    y:
-                        frame.avail.height / 2 -
-                        point.y * cameraRef.current.zoom,
-                },
-                frame
-                ),
-                frame
-            );
+            const resized = keepCentre(cameraRef.current, previous, frame);
 
             animationRef.current = requestAnimationFrame(() => {
                 animationRef.current = null;
@@ -132,10 +107,10 @@ export function useCameraFollow({
         frame,
         frameRef,
         modeKey,
-        follow.self,
-        follow.target,
-        follow.overview,
-        follow.calm,
+        self,
+        target,
+        overview,
+        calm,
         updateCamera,
         cancelAnimation,
     ]);
@@ -150,23 +125,23 @@ export function useCameraFollow({
         if (previousTurn.current === follow.currentId && !switchedOn) return;
 
         previousTurn.current = follow.currentId;
-        previousTarget.current = follow.target?.point ?? null;
+        previousTarget.current = target?.point ?? null;
 
-        if (!follow.enabled || !follow.target || !frame) return;
+        if (!follow.enabled || !target || !frame) return;
 
-        const { point } = follow.target;
+        const { point } = target;
 
         const { zoom } = cameraRef.current;
 
-        if (!follow.calm) fly(centerOn(point, Math.max(zoom, focusZoomOf(frame)), frame));
+        if (!calm) fly(centerOn(point, Math.max(zoom, focusZoomOf(frame)), frame));
         else if (!inComfort(cameraRef.current, point, frame)) fly(centerOn(point, zoom, frame));
     }, [
         cameraRef,
         enabled,
         follow.currentId,
         follow.enabled,
-        follow.calm,
-        follow.target,
+        calm,
+        target,
         frame,
         fly,
     ]);

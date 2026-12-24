@@ -27,7 +27,27 @@ import {
 } from '@/lib/utils/battle/spell/spell-targeting';
 import { matchesTargetFilter } from '@/lib/utils/battle/spell/target-filter';
 import type { BattleParticipant } from '@/types/battle';
-import type { GridPoint } from '@/types/battle-grid';
+import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
+
+function wholeSide(
+    pick: SpellFlowState['pick'],
+    order: BattleParticipant[],
+    caster: BattleParticipant,
+    map: BattleMapConfig | null
+): string[] {
+    if (
+        pick?.targetMode !== 'all' ||
+        (pick.targetSide !== 'ally' && pick.targetSide !== 'enemy')
+    )
+        return [];
+
+    return sightedTargets(
+        map,
+        order,
+        caster,
+        skillAllTargets(order, caster, pick.targetSide, map, pick.heals)
+    );
+}
 
 export function useSpellBookTargets(
     caster: BattleParticipant | null,
@@ -148,24 +168,6 @@ export function useSpellBookTargets(
               )
             : [];
 
-    const allSide =
-        flow.pick?.targetMode === 'all' &&
-        caster &&
-        (flow.pick.targetSide === 'ally' || flow.pick.targetSide === 'enemy')
-            ? sightedTargets(
-                  map,
-                  order,
-                  caster,
-                  skillAllTargets(
-                      order,
-                      caster,
-                      flow.pick.targetSide,
-                      map,
-                      flow.pick.heals
-                  )
-              )
-            : [];
-
     // measured from the point, not the id at click time: moving before the cast changes who is hit
     const state = withAllTargets(
         withChainTargets(
@@ -175,7 +177,7 @@ export function useSpellBookTargets(
             ),
             chain.map((p) => p.basicInfo.id)
         ),
-        allSide
+        caster ? wholeSide(flow.pick, order, caster, map) : []
     );
 
     return {
