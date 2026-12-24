@@ -13,6 +13,7 @@ import { useMapFocus } from '@/lib/hooks/world/useMapFocus';
 import { useMapFullscreen } from '@/lib/hooks/world/useMapFullscreen';
 
 interface Options {
+    mapId: string | null;
     data: WorldEditorData;
     tools: WorldEditorTools;
     selection: ReturnType<typeof useWorldSelection>;
@@ -20,12 +21,15 @@ interface Options {
 }
 
 export function useWorldEditorView({
+    mapId,
     data,
     tools,
     selection,
     details,
 }: Options) {
-    const { focus, focusPoint } = useMapFocus();
+    const { focus, focusPoint } = useMapFocus(
+        `${mapId}:${data.eyes.asHeroId}`
+    );
 
     const fullscreen = useMapFullscreen();
 

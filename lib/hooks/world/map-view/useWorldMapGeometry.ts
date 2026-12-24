@@ -36,10 +36,12 @@ export function useWorldMapGeometry({ aspect, cover, mode, snap, focus }: Option
 
     const { zoom, offset, containerRef, focusOn, rescale } = viewport;
 
+    const sized = box.width > 0;
+
     useEffect(() => {
-        if (focus)
+        if (focus && sized)
             focusOn(focus.point.x, focus.point.y, focus.zoom ?? FOCUS_ZOOM);
-    }, [focus, focusOn]);
+    }, [focus, focusOn, sized]);
 
     const lastWidth = useRef(0);
 

@@ -680,6 +680,32 @@ describe('WorldMapView', () => {
             'translate(-800px, -600px) scale(3)'
         );
     });
+
+    it('a focus given on mount waits until the sheet has a size', () => {
+        vi.spyOn(
+            HTMLElement.prototype,
+            'getBoundingClientRect'
+        ).mockImplementation(function (this: HTMLElement) {
+            const sheet = this.dataset.testid === 'world-map-box';
+
+            const width = sheet ? parseFloat(this.style.width) : 800;
+
+            const height = sheet ? parseFloat(this.style.height) : 600;
+
+            return new DOMRect(0, 0, width, height);
+        });
+
+        render(
+            <WorldMapView
+                detail={detail([])}
+                focus={{ point: { x: 0.5, y: 0.5 }, seq: 1 }}
+            />
+        );
+
+        expect((box().firstElementChild as HTMLElement).style.transform).toBe(
+            'translate(-800px, -600px) scale(3)'
+        );
+    });
 });
 
 describe('WorldMapView zone snapping', () => {

@@ -42,7 +42,7 @@ export function useWorldPlay(
 
     const [selectedId, select] = useState<string | null>(markerId ?? null);
 
-    const { focus, focusPoint } = useMapFocus();
+    const { focus, focusPoint } = useMapFocus(mapId);
 
     const linkedFocus = useMemo<MapFocus | undefined>(() => {
         const marker = view.data?.markers.find((item) => item.id === markerId);

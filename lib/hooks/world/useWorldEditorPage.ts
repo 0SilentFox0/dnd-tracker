@@ -46,6 +46,7 @@ export function useWorldEditorPage({
     const tools = useWorldEditorTools({ mapId, data, selection, closePanel });
 
     const { focus, focusPoint, fullscreen } = useWorldEditorView({
+        mapId,
         data,
         tools,
         selection,
