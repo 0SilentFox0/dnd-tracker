@@ -3,6 +3,7 @@
 import { useMemo } from 'react';
 
 import { useChoiceRefs } from './useChoiceRefs';
+import { useDraftLeaveGuard } from './useDraftLeaveGuard';
 import {
     type PlayerDraftFormOptions,
     usePlayerDraftForm,
@@ -117,6 +118,13 @@ export function usePlayerQuiz(o: PlayerDraftFormOptions) {
         values: quizValues,
         role: 'player',
         storageKey: `character-quiz:player:${o.campaignId}`,
+    });
+
+    useDraftLeaveGuard({
+        initial: o.initial,
+        values,
+        stepIndex: quiz.stepIndex,
+        saved: draft.submit.isSuccess,
     });
 
     const { revealed, blockedReason, footer, onSubmit } = usePlayerQuizSubmit({

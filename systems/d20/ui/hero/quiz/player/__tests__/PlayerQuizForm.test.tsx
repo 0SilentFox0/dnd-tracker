@@ -1,11 +1,12 @@
 // @vitest-environment happy-dom
 
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PlayerQuizForm } from '../PlayerQuizForm';
 
 import '@/lib/test/install-systems';
+import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
 import { parseRules } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 
@@ -93,7 +94,9 @@ vi.mock('@/components/common/fields/ImageUpload', () => ({
 vi.mock('../AbilityScoresPicker', () => ({ AbilityScoresPicker: () => null }));
 
 const show = (characterId?: string) =>
-    render(<PlayerQuizForm campaignId="c1" characterId={characterId} />);
+    renderWithConfirm(
+        <PlayerQuizForm campaignId="c1" characterId={characterId} />
+    );
 
 const submit = () =>
     screen.getByRole<HTMLButtonElement>('button', {

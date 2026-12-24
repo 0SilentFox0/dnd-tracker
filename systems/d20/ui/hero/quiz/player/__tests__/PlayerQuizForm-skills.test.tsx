@@ -40,6 +40,9 @@ const refs = vi.hoisted(() => ({
     spells: [],
 }));
 
+vi.mock('next/navigation', () => ({
+    useRouter: () => ({ push: vi.fn() }),
+}));
 vi.mock('@/lib/api/characters', () => ({
     createDraft: vi.fn(),
     updateDraft: vi.fn(),

@@ -31,6 +31,7 @@ const state = vi.hoisted(() => ({
     setSkills: vi.fn(),
     view: null as unknown,
     ledger: null as unknown,
+    guard: vi.fn(),
 }));
 
 const baseValues = () => ({
@@ -79,6 +80,7 @@ vi.mock('../usePlayerDraftForm', () => ({
         },
     }),
 }));
+vi.mock('../useDraftLeaveGuard', () => ({ useDraftLeaveGuard: state.guard }));
 vi.mock('../useChoiceRefs', () => ({ useChoiceRefs: () => state.refs }));
 vi.mock('../useSkillLedger', () => ({
     useSkillLedger: (options: unknown) => {
@@ -166,6 +168,19 @@ describe('usePlayerQuiz', () => {
         render();
         expect(state.set).toHaveBeenCalledWith('race', 'Elf');
         expect(state.setClass).toHaveBeenCalledWith('fighter');
+    });
+
+    it('hands the answers and the step to the question before leaving', () => {
+        const { result } = render({ initial: 'generate' });
+
+        act(() => result.current.quiz.goTo('story'));
+        expect(state.guard).toHaveBeenLastCalledWith({
+            initial: 'generate',
+            values: state.values,
+            stepIndex: result.current.quiz.stepIndex,
+            saved: false,
+        });
+        expect(result.current.quiz.stepIndex).toBeGreaterThan(0);
     });
 
     describe('class skills', () => {
