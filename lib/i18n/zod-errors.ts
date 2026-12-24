@@ -3,12 +3,18 @@ type Issue = {
     minimum?: unknown;
     origin?: string;
     format?: string;
+    input?: unknown;
 };
 
 const MEASURED = new Set(['number', 'bigint', 'date']);
 
+const MISSING = new Set(['invalid_type', 'invalid_union', 'invalid_value']);
+
 function zodIssueKey(issue: Issue): string {
     const measured = MEASURED.has(issue.origin ?? '');
+
+    if ('input' in issue && issue.input === undefined && MISSING.has(issue.code))
+        return 'validation.required';
 
     switch (issue.code) {
         case 'too_small':

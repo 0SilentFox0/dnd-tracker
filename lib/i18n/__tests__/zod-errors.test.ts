@@ -54,6 +54,21 @@ describe('zodErrorMap', () => {
         );
     });
 
+    it('an absent value is "required", not "invalid"', () => {
+        for (const schema of [
+            z.string(),
+            z.enum(['a']),
+            z.union([z.number(), z.string()]),
+        ])
+            expect(messageOf(schema, undefined, zodErrorMap)).toBe(
+                'validation.required'
+            );
+
+        expect(messageOf(z.string(), 5, zodErrorMap)).toBe(
+            'validation.invalid'
+        );
+    });
+
     it('explicit schema messages win', () => {
         expect(messageOf(z.number().min(3, 'своє'), 1, zodErrorMap)).toBe(
             'своє'

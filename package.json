@@ -5,7 +5,9 @@
   "sideEffects": [
     "*.css",
     "**/systems/registry.ts",
-    "**/lib/zod/jitless.ts"
+    "**/systems/install.ts",
+    "**/lib/zod/jitless.ts",
+    "**/lib/zod/locale.ts"
   ],
   "scripts": {
     "dev": "pnpm db:local && next dev",

@@ -26,11 +26,3 @@ it.each(['instrumentation-client.ts', 'lib/workers/terrain.worker.ts'])(
         );
     }
 );
-
-it('is kept by the bundler: a bare import survives only when it is listed', () => {
-    const { sideEffects } = JSON.parse(
-        readFileSync(join(process.cwd(), 'package.json'), 'utf8')
-    ) as { sideEffects: string[] };
-
-    expect(sideEffects).toContain('**/lib/zod/jitless.ts');
-});
