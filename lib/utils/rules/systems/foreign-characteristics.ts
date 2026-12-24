@@ -1,10 +1,8 @@
 import { isRecord } from '@/lib/utils/common/is-record';
+import { extOf } from '@/lib/utils/rules/systems/module-ext';
 import type { SystemData } from '@/lib/utils/rules/systems/slot';
 import { keepStoredColumns } from '@/lib/utils/rules/systems/stored-columns';
 import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
-
-const extOf = (value: unknown): SystemData =>
-    isRecord(value) && isRecord(value.ext) ? value.ext : {};
 
 /**
  * Whole write of a unit's `characteristics`: `own` plus what the base does not know, module entries of `ext` and

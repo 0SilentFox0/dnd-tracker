@@ -1,4 +1,5 @@
 import { isRecord } from '@/lib/utils/common/is-record';
+import { num } from '@/lib/utils/common/json-read';
 import {
     defineModuleExt,
     participantExt,
@@ -11,15 +12,12 @@ export interface MoraleParticipantState {
     value?: number;
 }
 
-const finite = (raw: unknown): number | undefined =>
-    typeof raw === 'number' && Number.isFinite(raw) ? raw : undefined;
-
 function parseMorale(raw: unknown): MoraleParticipantState | undefined {
     if (!isRecord(raw)) return undefined;
 
-    const cap = finite(raw.cap);
+    const cap = num(raw.cap);
 
-    const value = finite(raw.value);
+    const value = num(raw.value);
 
     return cap === undefined && value === undefined
         ? undefined
