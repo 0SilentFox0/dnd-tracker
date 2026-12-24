@@ -31,7 +31,7 @@ const SHORT_LEAD = 50;
 const columnsOf = (count: number) =>
     count < PAIRED_FROM ? 1 : count < 13 ? 2 : 3;
 
-export const isLong = (rows: readonly PickRow[]) =>
+export const isLong = (rows: readonly unknown[]) =>
     rows.length >= COMPACT_FROM;
 
 /** The longer the list, the less a row says itself: the reader below tells the rest */

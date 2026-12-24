@@ -3,7 +3,7 @@
 .quiz-picks > * { flex: none; }
 
 /* rows give up air before the list scrolls, but never less than their content */
-.quiz-pick-list { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: minmax(min-content, calc(54 * var(--u))); align-content: start; gap: calc(7 * var(--u)); }
+.quiz-pick-list { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: minmax(min-content, max(44px, calc(54 * var(--u)))); align-content: start; gap: calc(7 * var(--u)); }
 .quiz-pick { position: relative; display: flex; align-items: center; gap: calc(12 * var(--u)); width: 100%; min-width: 0; min-height: max(44px, calc(54 * var(--u))); padding: calc(8 * var(--u)) calc(14 * var(--u)); border: 0; border-radius: calc(10 * var(--u)); text-align: start; color: var(--hud-text); background: linear-gradient(180deg, var(--palette-panel-2), var(--palette-inset)); box-shadow: inset 0 0 0 max(1px, calc(1.5 * var(--u))) var(--quiz-edge); }
 .quiz-pick:is(:hover, [data-shown]) { box-shadow: inset 0 0 0 1px var(--quiz-edge-hover); }
 .quiz-pick:focus-visible { outline: 2px solid var(--hud-ink); outline-offset: -2px; }
@@ -27,12 +27,18 @@
 .quiz-pick-list[data-scrolls] .quiz-pick-lead { -webkit-line-clamp: 2; }
 .quiz-pick-list[data-compact] .quiz-pick { min-height: 44px; padding: calc(4 * var(--u)) calc(10 * var(--u)); gap: calc(8 * var(--u)); }
 .quiz-pick-list[data-compact] .quiz-pick-text { flex-flow: row wrap; align-items: baseline; justify-content: space-between; column-gap: calc(10 * var(--u)); }
+/* names without a picture: one line a row, or 18 skills do not fit a tablet */
+.quiz-pick-list[data-compact]:not(:has(.quiz-thumb)) .quiz-pick-text { flex-wrap: nowrap; }
+.quiz-pick-list[data-compact] .quiz-pick-note { white-space: nowrap; }
 .quiz-pick-list:not([data-columns="1"], [data-scrolls]) .quiz-pick { padding: calc(6 * var(--u)) calc(12 * var(--u)); }
 .quiz-pick-list:not([data-columns="1"], [data-scrolls]) .quiz-thumb { width: max(30px, calc(36 * var(--u))); height: max(30px, calc(36 * var(--u))); }
 
 @container quiz-picks (max-width: 339.98px) {
   .quiz-pick-list[data-compact] .quiz-pick-fact { display: none; }
   .quiz-pick-list[data-compact] .quiz-pick-name { font-size: max(14px, calc(17 * var(--u))); }
+}
+@container quiz-picks (max-width: 439.98px) {
+  .quiz-pick-list[data-compact]:not(:has(.quiz-thumb)) .quiz-pick-fact { display: none; }
 }
 @container quiz-picks (min-width: 230px) {
   .quiz-pick-list[data-compact] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -112,7 +118,7 @@
   .quiz-raise-actions { margin-top: calc(6 * var(--u)); }
 }
 
-.quiz-nested { display: flex; flex-direction: column; gap: calc(8 * var(--u)); padding-top: calc(12 * var(--u)); border-top: 1px solid var(--hud-line); }
+.quiz-nested { flex: none; display: flex; flex-direction: column; gap: calc(8 * var(--u)); padding-bottom: calc(12 * var(--u)); border-bottom: 1px solid var(--hud-line); }
 .quiz-nested-head { display: flex; align-items: center; justify-content: space-between; gap: calc(10 * var(--u)); font-size: max(16px, calc(19 * var(--u))); color: var(--hud-ink); }
 
 @media (max-width: 767.98px) {
@@ -138,7 +144,9 @@
   [data-board="choices"] .quiz-reader { flex: 1 0 calc(120 * var(--u)); min-height: 0; }
   [data-board="choices"] .quiz-pick-list[data-scrolls] ~ .quiz-reader { flex-basis: calc(190 * var(--u)); }
   [data-board="choices"] .quiz-reader[data-brief] { flex: 0 0 max(56px, calc(66 * var(--u))); }
-  .quiz-pick-list .quiz-pick, .quiz-pick-list[data-compact] .quiz-pick { min-height: 32px; }
+  .quiz-pick-list .quiz-pick { min-height: 32px; }
+  /* rows share the free height of the panel; 24px is the least a pointer target may be */
+  .quiz-pick-list[data-compact] .quiz-pick { min-height: 24px; }
   .quiz-pick-list:not([data-scrolls]) { gap: calc(5 * var(--u)) calc(7 * var(--u)); }
   [data-board="choices"] .quiz-raises { flex: 1 1 0; min-height: 0; max-height: calc(460 * var(--u)); grid-auto-rows: minmax(min-content, 1fr); overflow: hidden auto; }
   @container quiz-picks (min-width: 440px) {
@@ -158,8 +166,11 @@
 
 /* a low window, or a hint above the quiz: tiles in a column and long lists give up air */
 @container quiz (max-height: 690px) {
-  .quiz-pick-list[data-compact] { row-gap: calc(4 * var(--u)); }
-  .quiz-pick-list[data-compact] .quiz-pick { min-height: 27px; padding-block: calc(2 * var(--u)); }
+  .quiz-pick-list[data-compact] { row-gap: calc(3 * var(--u)); }
+  .quiz-pick-list[data-compact] .quiz-pick { padding-block: 0; }
+  .quiz-panel:has(.quiz-pick-list[data-compact]) .quiz-panel-head { padding-block: calc(8 * var(--u)) calc(4 * var(--u)); }
+  .quiz-panel-body:has(.quiz-pick-list[data-compact]) { padding-bottom: calc(10 * var(--u)); }
+  .quiz-picks:has(.quiz-pick-list[data-compact]) { gap: calc(8 * var(--u)); }
   @container quiz-picks (max-width: 439.98px) {
     .quiz-raise { padding-block: calc(6 * var(--u)); }
     .quiz-raise-score b { font-size: max(22px, calc(34 * var(--u))); }

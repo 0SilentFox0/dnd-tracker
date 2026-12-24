@@ -371,6 +371,20 @@ describe('QuizChoiceBoard: lists', () => {
         expect(picks().c).toEqual([{ id: 'perception' }]);
     });
 
+    it('a long list marks known skills in one short word, the reader says it in full', () => {
+        render(<Board choices={[choice({ kind: 'skill' })]} />);
+
+        const known = options().find(
+            (o) => o.getAttribute('aria-disabled') === 'true'
+        )!;
+
+        expect(options().length).toBeGreaterThan(9);
+        expect(known).toHaveAccessibleDescription(/board\.ownedShort/);
+
+        fireEvent.click(known);
+        expect(reader()).toHaveTextContent(/board\.owned(?!Short)/);
+    });
+
     it('lets take a known skill when the list has nothing else', () => {
         render(
             <Board choices={[choice({ kind: 'skill', skills: ['stealth'] })]} />

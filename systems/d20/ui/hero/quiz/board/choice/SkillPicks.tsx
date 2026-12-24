@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import type { ChoiceViewProps } from './choice-view';
 import { PickBoard } from './PickBoard';
+import { isLong } from './PickList';
 
 import { useTranslator } from '@/lib/hooks/systems-kit';
 import { getAbilityModifier } from '@/lib/utils/common/calculations';
@@ -49,7 +50,12 @@ export function SkillPicks({
 
     const rows = skillRows(choice, value, ctx);
 
+    const available = rows.filter((r) => r.available);
+
     const locked = rows.filter((r) => !r.available);
+
+    // a row of a long list is one line, the reader has the full words
+    const ownedNote = t(isLong(available) ? 'ownedShort' : 'owned');
 
     return (
         <>
@@ -58,20 +64,18 @@ export function SkillPicks({
                 picked={{ ids: value.map((p) => p.id), target }}
                 onToggle={onToggle}
                 intro={intro}
-                rows={rows
-                    .filter((r) => r.available)
-                    .map(({ skill, owned }) => ({
-                        id: skill,
-                        name: nameOf(skill),
-                        facts: !owned && (
-                            <span className="quiz-pick-fact">
-                                {abilityOf(skill, 'short')}
-                            </span>
-                        ),
-                        lead: hintOf(skill),
-                        note: owned ? t('owned') : undefined,
-                        owned,
-                    }))}
+                rows={available.map(({ skill, owned }) => ({
+                    id: skill,
+                    name: nameOf(skill),
+                    facts: !owned && (
+                        <span className="quiz-pick-fact">
+                            {abilityOf(skill, 'short')}
+                        </span>
+                    ),
+                    lead: hintOf(skill),
+                    note: owned ? ownedNote : undefined,
+                    owned,
+                }))}
                 read={(id) =>
                     isSkillKey(id) && (
                         <p>

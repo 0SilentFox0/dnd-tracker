@@ -148,6 +148,7 @@
     "styleHint": "Point at a style to read what it gives.",
     "masteryHint": "Choose {count, plural, one {# kind of weapon} other {# kinds of weapons}} whose mastery property the hero can use.",
     "owned": "already proficient",
+    "ownedShort": "known",
     "needsProficiency": "Expertise needs a skill the hero is proficient in. Not available yet: {skills}.",
     "showLocked": "Show those not available yet ({count})",
     "hideLocked": "Hide those not available",

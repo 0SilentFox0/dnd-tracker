@@ -651,6 +651,13 @@ button.quiz-skill-row[aria-pressed="true"]:enabled { box-shadow: inset 0 0 0 1.5
   .quiz-skills-budget { position: absolute; top: 0; right: 0; height: max(26px, calc(36 * var(--u))); align-items: center; }
 }
 
+/* a finger gets 44px wherever the card has them; the save keeps its look and answers around itself */
+@media (min-width: 768px) and (pointer: coarse) {
+  .quiz-skill-list li { flex-basis: max(44px, calc(42 * var(--u))); }
+  button.quiz-save { position: relative; }
+  button.quiz-save::before { content: ""; position: absolute; inset: -16px -8px -8px; }
+}
+
 /* a narrow card gives the first line to the name of the ability */
 @container quiz-skill (max-width: 14.5em) {
   .quiz-skill-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; row-gap: calc(3 * var(--u)); }

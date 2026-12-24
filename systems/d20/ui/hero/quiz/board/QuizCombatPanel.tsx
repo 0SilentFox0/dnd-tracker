@@ -165,13 +165,13 @@ export function QuizCombatPanel({
             image={feat?.icon ?? undefined}
             error={error}
         >
-            <MarkdownLite inline text={shown.description ?? ''} />
             <StyleChoices
                 campaignId={campaignId}
                 board={board}
                 item={item}
                 styleId={shown.id}
             />
+            <MarkdownLite inline text={shown.description ?? ''} />
         </BoardPanel>
     );
 }

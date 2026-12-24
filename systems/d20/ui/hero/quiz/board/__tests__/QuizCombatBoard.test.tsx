@@ -304,6 +304,12 @@ describe('QuizCombatBoard', () => {
         expect(panel().queryByText('Stance')).toBeNull();
 
         fireEvent.click(tile);
+        // the question comes before the long text, or a low window hides it
+        expect(
+            panel()
+                .getByText('Stance')
+                .compareDocumentPosition(panel().getByText('One blade'))
+        ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
         fireEvent.click(panel().getByRole('option', { name: /Low/ }));
         expect(picks()['style-1']).toEqual([
             { id: 'duelist', picks: { stance: [{ id: 'low' }] } },
