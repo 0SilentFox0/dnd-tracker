@@ -98,7 +98,14 @@ export function TablesSection({ form }: { form: RulesFormState }) {
             })
         );
 
-    const secondLast = rows && rows.length > 1 ? rows[rows.length - 2].max : 0;
+    const secondLast = rows?.at(-2)?.max ?? 0;
+
+    const addRow = (current: TableRow[]) =>
+        setRows([
+            ...current.slice(0, -1),
+            { max: Math.min(99, secondLast + 1), effects: [] },
+            current[current.length - 1],
+        ]);
 
     return (
         <RulesSection mechanic="tables">
@@ -150,16 +157,7 @@ export function TablesSection({ form }: { form: RulesFormState }) {
                             disabled={
                                 rows.length >= MAX_ROWS || secondLast >= 99
                             }
-                            onClick={() =>
-                                setRows([
-                                    ...rows.slice(0, -1),
-                                    {
-                                        max: Math.min(99, secondLast + 1),
-                                        effects: [],
-                                    },
-                                    rows[rows.length - 1],
-                                ])
-                            }
+                            onClick={() => addRow(rows)}
                         >
                             <Plus className="mr-1 size-4" />
                             {t('addRow')}

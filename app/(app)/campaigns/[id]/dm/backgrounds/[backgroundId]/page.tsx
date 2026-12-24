@@ -5,6 +5,7 @@ import { getRequestLocale } from '@/lib/i18n/request-locale';
 import { getTranslator } from '@/lib/i18n/translator';
 import { requireCampaignDM } from '@/lib/server/campaigns/access';
 import { systemServerOf } from '@/lib/server/systems/registry';
+import { classesEnabled } from '@/lib/utils/rules/classes-enabled';
 import { parseRules } from '@/lib/utils/rules/schema';
 
 export default async function EditBackgroundPage({
@@ -18,7 +19,7 @@ export default async function EditBackgroundPage({
 
     const rules = parseRules(campaign.rules);
 
-    if (!rules.classes.enabled)
+    if (!classesEnabled(rules))
         return (
             <p className="p-4">
                 {(await getTranslator(await getRequestLocale(), 'backgrounds'))(
