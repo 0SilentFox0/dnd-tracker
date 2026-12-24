@@ -3,6 +3,7 @@
 import type { ComponentType } from 'react';
 import { useTranslations } from 'next-intl';
 
+import { StepIndicator } from '@/components/common/shell/StepIndicator';
 import {
     ChecklistIcon,
     CrossedSwordsIcon,
@@ -10,7 +11,6 @@ import {
 } from '@/components/hud/icons/battle/game';
 import type { GameIconProps } from '@/components/hud/icons/battle/game/types';
 import { CompassStarIcon, DieIcon, HeroIcon } from '@/components/quiz/QuizIcons';
-import { QuizStepper } from '@/components/quiz/QuizStepper';
 import type { CharacterQuizView } from '@/lib/hooks/characters';
 
 const STEP_ICON: Record<string, ComponentType<GameIconProps>> = {
@@ -26,22 +26,24 @@ export function QuizStepperBar<V>({ quiz }: { quiz: CharacterQuizView<V> }) {
     const t = useTranslations('characterQuiz');
 
     return (
-        <QuizStepper
+        <StepIndicator
+            variant="quiz"
             steps={quiz.steps.map((s) => {
                 const Icon = STEP_ICON[s.id];
 
+                const { filled, total } = quiz.progress[s.id];
+
                 return {
-                id: s.id,
-                icon: Icon && <Icon aria-hidden />,
-                label: t(`step.${s.id}` as Parameters<typeof t>[0]),
-                done:
-                    quiz.progress[s.id].total > 0 &&
-                    quiz.progress[s.id].filled === quiz.progress[s.id].total,
+                    id: s.id,
+                    icon: Icon && <Icon aria-hidden />,
+                    label: t(`step.${s.id}` as Parameters<typeof t>[0]),
+                    done: total > 0 && filled === total,
                 };
             })}
-            currentId={quiz.step.id}
+            current={quiz.step.id}
             onSelect={quiz.goTo}
-            labels={{ nav: t('stepper.label'), done: t('stepper.done') }}
+            label={t('stepper.label')}
+            doneLabel={t('stepper.done')}
         />
     );
 }

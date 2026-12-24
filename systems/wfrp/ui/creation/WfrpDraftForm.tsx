@@ -14,6 +14,7 @@ import { TalentsScreen } from './quiz/TalentsScreen';
 import { WfrpHeroPreview } from './quiz/WfrpHeroPreview';
 import type { WfrpDraftFormState } from './types';
 
+import { StepIndicator } from '@/components/common/shell/StepIndicator';
 import {
     EmptyState,
     ErrorState,
@@ -35,7 +36,6 @@ import {
     HeroIcon,
 } from '@/components/quiz/QuizIcons';
 import { QuizShell } from '@/components/quiz/QuizShell';
-import { QuizStepper } from '@/components/quiz/QuizStepper';
 import { buttonVariants } from '@/components/ui/button';
 import type { CharacterTypeValue } from '@/lib/constants/characters';
 import { useEscape } from '@/lib/hooks/common';
@@ -176,7 +176,8 @@ function Stepper({ quiz }: Pick<WfrpDraftFormState, 'quiz'>) {
     const tq = useTranslations('characterQuiz.stepper');
 
     return (
-        <QuizStepper
+        <StepIndicator
+            variant="quiz"
             steps={quiz.steps.map((s) => {
                 const id = s.id as Exclude<WfrpQuizStepId, 'identity'>;
 
@@ -191,9 +192,10 @@ function Stepper({ quiz }: Pick<WfrpDraftFormState, 'quiz'>) {
                     done: filled === total,
                 };
             })}
-            currentId={quiz.step.id}
+            current={quiz.step.id}
             onSelect={quiz.goTo}
-            labels={{ nav: tq('label'), done: tq('done') }}
+            label={tq('label')}
+            doneLabel={tq('done')}
         />
     );
 }
