@@ -213,14 +213,16 @@ describe('видимість', () => {
         ).toEqual([applied]);
     });
 
-    it('wfrp: ціль тесту психології ворожого учасника ховається для гравця, DM бачить усе', () => {
+    it.each(['wfrpPsychology.log', 'battleWfrp.log'])(
+        'wfrp: the target number of an enemy psychology test (%s) is hidden from a player, the DM sees all',
+        (ns) => {
         const enemy = {
             ...side(ParticipantSide.ENEMY),
             basicInfo: { ...side(ParticipantSide.ENEMY).basicInfo, id: 'e' },
         } as BattleParticipant;
 
         const fail = {
-            message: 'battleWfrp.log.psychologyFail',
+            message: `${ns}.psychologyFail`,
             params: {
                 name: 'x',
                 source: 'm',
@@ -241,7 +243,7 @@ describe('видимість', () => {
         expect(
             sanitizeLogEntry(entry, player, ctxOf([enemy])).log?.[0]
         ).toEqual({
-            message: 'battleWfrp.log.psychologyFailHidden',
+            message: `${ns}.psychologyFailHidden`,
             params: {
                 name: 'x',
                 source: 'm',
@@ -255,7 +257,8 @@ describe('видимість', () => {
             sanitizeLogEntry(entry, { ...player, isDM: true }, ctxOf([enemy]))
                 .log
         ).toEqual([fail]);
-    });
+        }
+    );
 
     it('wfrp: умови miscast ворожого заклинача ховаються від гравця, DM бачить, d20 без змін', () => {
         const wizard = {

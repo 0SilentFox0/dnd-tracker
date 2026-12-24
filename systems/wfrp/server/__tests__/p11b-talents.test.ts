@@ -16,7 +16,8 @@ import { RulesetSchema } from '@/lib/utils/rules/schema';
 import { slotOf } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
-import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
+import { withWfrpState } from '@/systems/wfrp/rules/state';
+import { psychologyState } from '@/systems/wfrppsychology/rules/state';
 import type { BattleParticipant } from '@/types/battle';
 
 const rules = RulesetSchema.parse({
@@ -102,13 +103,13 @@ describe('E-WL: War Leader hand-off', () => {
             lead
         );
 
-        expect(wfrpState(find(out, 'ally')).fearTestBy).toBe('hero');
+        expect(psychologyState(find(out, 'ally')).fearTestBy).toBe('hero');
     });
 
     it('does nothing without the talent', () => {
         const out = momentumMutation(ctxOf([heroWith([]), ally()]), lead);
 
-        expect(wfrpState(find(out, 'ally')).fearTestBy).toBeUndefined();
+        expect(psychologyState(find(out, 'ally')).fearTestBy).toBeUndefined();
     });
 });
 

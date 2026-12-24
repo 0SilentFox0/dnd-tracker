@@ -4,6 +4,7 @@ import {
     FLAT_FIELDS,
     type FlatField,
     LEGACY_PARTICIPANTS,
+    PSYCHOLOGY_FIELDS,
     slotData,
 } from './legacy-fixtures';
 
@@ -32,6 +33,10 @@ const withData = (data: Record<string, unknown>): BattleParticipant => {
         battleData: { ...p.battleData, system: { key: 'wfrp', data } },
     };
 };
+
+const MODULE_FIELDS: readonly string[] = PSYCHOLOGY_FIELDS;
+
+const BASE_FIELDS = FLAT_FIELDS.filter((f) => !MODULE_FIELDS.includes(f));
 
 const dataOf = (p: BattleParticipant) => p.battleData.system?.data;
 
@@ -63,7 +68,7 @@ describe('a write of the participant state', () => {
 
     it('drops a broken value of an own field instead of taking it for a foreign one', () => {
         const next = withWfrpState(
-            withData({ zzz: 1, fortune: 'many', fear: 'yes' }),
+            withData({ zzz: 1, fortune: 'many', momentum: 'yes' }),
             { sin: 1 }
         );
 
@@ -109,7 +114,7 @@ describe('a write of the participant state', () => {
         }
     );
 
-    it.each(FLAT_FIELDS)('clears %s for good', (field) => {
+    it.each(BASE_FIELDS)('clears %s for good', (field) => {
         const { [field]: gone, ...rest } = slotData(holderOf(field));
 
         expect(gone).toBeDefined();

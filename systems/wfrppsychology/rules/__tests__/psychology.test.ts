@@ -8,8 +8,7 @@ import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import { wfrpAbilitiesOf } from '@/systems/wfrp/rules/combat/participant';
 import { conditionLevel } from '@/systems/wfrp/rules/conditions/levels';
-import type { WfrpParticipantState } from '@/systems/wfrp/rules/slots';
-import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
+import { type PsychologyState, psychologyState, withPsychologyState } from '@/systems/wfrppsychology/rules/state';
 import type { BattleParticipant } from '@/types/battle';
 
 const HERO_WP = {
@@ -27,7 +26,7 @@ const make = (
     id: string,
     side: ParticipantSide,
     effects: unknown[] = [],
-    over: Partial<WfrpParticipantState> = {}
+    over: PsychologyState = {}
 ): BattleParticipant => {
     const p = makeParticipant({
         id,
@@ -35,7 +34,7 @@ const make = (
         abilities: effects.length ? [trait(effects, { key: `t-${id}` })] : [],
     });
 
-    return withWfrpState(
+    return withPsychologyState(
         { ...p, abilities: { ...p.abilities, ...wfrpAbilitiesOf(HERO_WP) } },
         over
     );
@@ -53,7 +52,7 @@ const terror = (value: number) => ({
     value,
 });
 
-const hero = (id = 'h', over: Partial<WfrpParticipantState> = {}) =>
+const hero = (id = 'h', over: PsychologyState = {}) =>
     make(id, ParticipantSide.ALLY, [], over);
 
 const monster = (id: string, ...effects: unknown[]) =>
@@ -70,7 +69,7 @@ describe('wfrpPsychology', () => {
         });
 
         expect(conditionLevel(find(r.participants, 'h'), 'broken')).toBe(0);
-        expect(wfrpState(find(r.participants, 'h')).psychologyTested).toEqual({
+        expect(psychologyState(find(r.participants, 'h')).psychologyTested).toEqual({
             fear: 1,
         });
         expect(r.testerIds).toEqual(['h']);
@@ -136,7 +135,7 @@ describe('wfrpPsychology', () => {
         expect(conditionLevel(find(r.participants, 'h'), 'broken')).toBe(
             1 + 3 + 1
         );
-        expect(wfrpState(find(r.participants, 'h')).psychologyTested).toEqual({
+        expect(psychologyState(find(r.participants, 'h')).psychologyTested).toEqual({
             terror: 2,
             fear: 2,
         });

@@ -2,10 +2,11 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { WFRP_MODULE_SERVER } from '../../server';
 
-import '@/lib/server/systems/registry';
 import { getBattleOperation } from '@/lib/server/battles/operations';
+import { systemServerOf } from '@/lib/server/systems/registry';
 import { withoutVersion } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 
 describe('WFRP_MODULE_SERVER.battle', () => {
     it('channel loads its schema and mutation', async () => {
@@ -36,9 +37,9 @@ describe('WFRP_MODULE_SERVER.battle', () => {
     });
 });
 
-describe('WFRP_MODULE_SERVER.battle version envelope', () => {
+describe('version envelope of the wfrp battle actions', () => {
     it('every action schema accepts a body carrying expectedVersion', async () => {
-        const ops = Object.entries(WFRP_MODULE_SERVER.battle ?? {});
+        const ops = Object.entries(systemServerOf(WFRP_RULES).battle ?? {});
 
         expect(ops.length).toBeGreaterThan(10);
 

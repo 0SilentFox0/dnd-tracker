@@ -7,7 +7,7 @@ import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/ke
 import { wfrpAbilitiesOf } from '@/systems/wfrp/rules/combat/participant';
 import { conditionLevel } from '@/systems/wfrp/rules/conditions/levels';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
-import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
+import { psychologyState, withPsychologyState } from '@/systems/wfrppsychology/rules/state';
 import { trait } from '@/systems/wfrp/rules/traits/__tests__/fixtures';
 import { groupKey, groupLabel, inGroup, norm } from '@/systems/wfrp/rules/traits/creature-group';
 import { animosityDue, animosityToward, compelTargets, groupsOf, hatesTarget, HATRED_SL_BONUS, passionsOf, releasePassion, tryEnterFrenzy, ventAnimosity, ventOnAttack, wfrpFrenzyRoundStart, wfrpFrenzyTurnStart, wfrpPassionsJoin, wfrpPassionsRoundStart } from '@/systems/wfrppsychology/rules/passions';
@@ -180,7 +180,7 @@ describe('passion table', () => {
 
 describe('passion effects', () => {
     const compelled = (kind?: 'animosity', group = 'Goblin', round = 1) =>
-        withWfrpState(dwarf(), {
+        withPsychologyState(dwarf(), {
             compelled: {
                 [`x:${group}`]: { group, round, ...(kind && { kind }) },
             },
@@ -211,11 +211,11 @@ describe('passion effects', () => {
     });
 
     it('a frightened or frenzied fighter owes no animosity', () => {
-        const p = withWfrpState(compelled('animosity'), { frenzy: true });
+        const p = withPsychologyState(compelled('animosity'), { frenzy: true });
 
         expect(animosityDue([p, goblin()], p)).toEqual([]);
 
-        const afraid = withWfrpState(compelled('animosity'), {
+        const afraid = withPsychologyState(compelled('animosity'), {
             fear: { source: 'g', value: 1 },
         } as never);
 
@@ -225,7 +225,7 @@ describe('passion effects', () => {
     });
 
     it('ventAnimosity clears animosity of a group, or of every group', () => {
-        const p = withWfrpState(dwarf(), {
+        const p = withPsychologyState(dwarf(), {
             compelled: {
                 a: { group: 'Goblin', round: 1, kind: 'animosity' },
                 b: { group: 'Elf', round: 1, kind: 'animosity' },
@@ -234,21 +234,21 @@ describe('passion effects', () => {
         });
 
         expect(
-            Object.keys(wfrpState(ventAnimosity(p, 'Goblin')).compelled ?? {})
+            Object.keys(psychologyState(ventAnimosity(p, 'Goblin')).compelled ?? {})
         ).toEqual(['b', 'c']);
         expect(
-            Object.keys(wfrpState(ventAnimosity(p)).compelled ?? {})
+            Object.keys(psychologyState(ventAnimosity(p)).compelled ?? {})
         ).toEqual(['c']);
     });
 
     it('venting the last urge drops the compelled field', () => {
         const p = compelled('animosity');
 
-        expect(wfrpState(ventAnimosity(p)).compelled).toBeUndefined();
+        expect(psychologyState(ventAnimosity(p)).compelled).toBeUndefined();
     });
 
     it('releasePassion drops one urge by key', () => {
-        const p = withWfrpState(dwarf(), {
+        const p = withPsychologyState(dwarf(), {
             compelled: {
                 a: { group: 'Goblin', round: 1 },
                 b: { group: 'Elf', round: 1 },
@@ -256,7 +256,7 @@ describe('passion effects', () => {
         });
 
         expect(
-            Object.keys(wfrpState(releasePassion(p, 'a')).compelled ?? {})
+            Object.keys(psychologyState(releasePassion(p, 'a')).compelled ?? {})
         ).toEqual(['b']);
     });
 
@@ -267,7 +267,7 @@ describe('passion effects', () => {
 
         const out = ventOnAttack([attacker, foe], 'd', foe);
 
-        expect(wfrpState(out[0]).compelled).toBeUndefined();
+        expect(psychologyState(out[0]).compelled).toBeUndefined();
         expect(out[1]).toBe(foe);
     });
 
@@ -325,8 +325,8 @@ describe('frenzy', () => {
 
         const me = out.participants.find((p) => p.basicInfo.id === 'b')!;
 
-        expect(wfrpState(me).frenzy).toBe(true);
-        expect(wfrpState(me).frenzyTried).toBe(2);
+        expect(psychologyState(me).frenzy).toBe(true);
+        expect(psychologyState(me).frenzyTried).toBe(2);
         expect(JSON.stringify(out.messages)).toContain('frenzyStart');
         expect(JSON.stringify(out.messages)).toContain('frenzyCharge');
     });
@@ -339,13 +339,13 @@ describe('frenzy', () => {
 
         const me = out.participants.find((p) => p.basicInfo.id === 'b')!;
 
-        expect(wfrpState(me).frenzy).toBeUndefined();
-        expect(wfrpState(me).frenzyTried).toBe(2);
+        expect(psychologyState(me).frenzy).toBeUndefined();
+        expect(psychologyState(me).frenzyTried).toBe(2);
         expect(JSON.stringify(out.messages)).toContain('frenzyFail');
     });
 
     it('one try per round, and none on a calm field', () => {
-        const tried = withWfrpState(berserker(), { frenzyTried: 2 });
+        const tried = withPsychologyState(berserker(), { frenzyTried: 2 });
 
         expect(tryEnterFrenzy([tried, goblin()], 'b', ctx)).toBeNull();
         expect(tryEnterFrenzy([berserker()], 'b', ctx)).toBeNull();
@@ -355,7 +355,7 @@ describe('frenzy', () => {
     });
 
     it('a frenzied fighter with a foe in reach is reminded whom to charge', () => {
-        const mad = withWfrpState(berserker(), { frenzy: true });
+        const mad = withPsychologyState(berserker(), { frenzy: true });
 
         const out = wfrpFrenzyTurnStart([mad, goblin()], 'b', ctx);
 
@@ -364,35 +364,35 @@ describe('frenzy', () => {
     });
 
     it('a frenzy with nobody left to fight ends in Fatigue', () => {
-        const mad = withWfrpState(berserker(), { frenzy: true });
+        const mad = withPsychologyState(berserker(), { frenzy: true });
 
         const out = wfrpFrenzyTurnStart([mad], 'b', ctx);
 
         const me = out.participants[0];
 
-        expect(wfrpState(me).frenzy).toBeUndefined();
+        expect(psychologyState(me).frenzy).toBeUndefined();
         expect(conditionLevel(me, 'fatigued')).toBe(1);
         expect(JSON.stringify(out.messages)).toContain('frenzyEnd');
     });
 
     it('a round start ends every frenzy whose foes are gone', () => {
-        const mad = withWfrpState(berserker(), { frenzy: true });
+        const mad = withPsychologyState(berserker(), { frenzy: true });
 
-        const stillFighting = withWfrpState(
+        const stillFighting = withPsychologyState(
             make('c', ParticipantSide.ALLY, [passion('frenzy')]),
             { frenzy: true }
         );
 
         const alone = wfrpFrenzyRoundStart([mad], { round: 3, rules: canon });
 
-        expect(wfrpState(alone.participants[0]).frenzy).toBeUndefined();
+        expect(psychologyState(alone.participants[0]).frenzy).toBeUndefined();
 
         const fighting = wfrpFrenzyRoundStart([stillFighting, goblin()], {
             round: 3,
             rules: canon,
         });
 
-        expect(wfrpState(fighting.participants[0]).frenzy).toBe(true);
+        expect(psychologyState(fighting.participants[0]).frenzy).toBe(true);
         expect(fighting.messages).toEqual([]);
     });
 
@@ -417,10 +417,10 @@ describe('passion tests on join and at round start', () => {
 
         expect(out.testerIds).toEqual(['d']);
         expect(JSON.stringify(out.messages)).toContain('passionFail');
-        expect(Object.values(wfrpState(me).compelled ?? {})).toEqual([
+        expect(Object.values(psychologyState(me).compelled ?? {})).toEqual([
             { group: 'Goblin', round: 1 },
         ]);
-        expect(Object.values(wfrpState(me).psychologyTested ?? {})).toEqual([
+        expect(Object.values(psychologyState(me).psychologyTested ?? {})).toEqual([
             1,
         ]);
     });
@@ -435,8 +435,8 @@ describe('passion tests on join and at round start', () => {
         const me = out.participants.find((p) => p.basicInfo.id === 'd')!;
 
         expect(JSON.stringify(out.messages)).toContain('passionPass');
-        expect(wfrpState(me).compelled).toBeUndefined();
-        expect(wfrpState(me).psychologyTested).toBeDefined();
+        expect(psychologyState(me).compelled).toBeUndefined();
+        expect(psychologyState(me).psychologyTested).toBeDefined();
     });
 
     it('animosity failure is marked as animosity', () => {
@@ -447,7 +447,7 @@ describe('passion tests on join and at round start', () => {
 
         const me = out.participants.find((p) => p.basicInfo.id === 'd')!;
 
-        expect(Object.values(wfrpState(me).compelled ?? {})[0]).toMatchObject({
+        expect(Object.values(psychologyState(me).compelled ?? {})[0]).toMatchObject({
             kind: 'animosity',
             round: 4,
         });
@@ -516,7 +516,7 @@ describe('passion tests on join and at round start', () => {
             'Dwarf'
         );
 
-        const mad = withWfrpState(hater(), { frenzy: true });
+        const mad = withPsychologyState(hater(), { frenzy: true });
 
         const run = (p: BattleParticipant) =>
             wfrpPassionsJoin([p, goblin()], {
@@ -530,7 +530,7 @@ describe('passion tests on join and at round start', () => {
     });
 
     const gripped = (round: number, kind?: 'animosity') =>
-        withWfrpState(hater(), {
+        withPsychologyState(hater(), {
             compelled: {
                 'hatred:goblin': {
                     group: 'Goblin',
@@ -547,7 +547,7 @@ describe('passion tests on join and at round start', () => {
             rules: canon,
         });
 
-        expect(wfrpState(out.participants[0]).compelled).toBeUndefined();
+        expect(psychologyState(out.participants[0]).compelled).toBeUndefined();
         expect(out.messages).toEqual([]);
     });
 
@@ -559,7 +559,7 @@ describe('passion tests on join and at round start', () => {
         });
 
         expect(early.messages).toEqual([]);
-        expect(wfrpState(early.participants[0]).compelled).toBeDefined();
+        expect(psychologyState(early.participants[0]).compelled).toBeDefined();
 
         const calm = wfrpPassionsRoundStart([gripped(1), goblin()], {
             round: 3,
@@ -568,7 +568,7 @@ describe('passion tests on join and at round start', () => {
         });
 
         expect(JSON.stringify(calm.messages)).toContain('passionCalm');
-        expect(wfrpState(calm.participants[0]).compelled).toBeUndefined();
+        expect(psychologyState(calm.participants[0]).compelled).toBeUndefined();
 
         const rage = wfrpPassionsRoundStart([gripped(1), goblin()], {
             round: 3,
@@ -577,7 +577,7 @@ describe('passion tests on join and at round start', () => {
         });
 
         expect(JSON.stringify(rage.messages)).toContain('passionRage');
-        expect(wfrpState(rage.participants[0]).compelled).toBeDefined();
+        expect(psychologyState(rage.participants[0]).compelled).toBeDefined();
     });
 
     it('animosity is never calmed by a test, and legacy skips the whole thing', () => {
@@ -591,7 +591,7 @@ describe('passion tests on join and at round start', () => {
         );
 
         expect(out.messages).toEqual([]);
-        expect(wfrpState(out.participants[0]).compelled).toBeDefined();
+        expect(psychologyState(out.participants[0]).compelled).toBeDefined();
 
         const old = [gripped(1), goblin()];
 

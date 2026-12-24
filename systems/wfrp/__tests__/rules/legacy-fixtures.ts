@@ -65,5 +65,16 @@ export const FLAT_FIELDS = [
 
 export type FlatField = (typeof FLAT_FIELDS)[number];
 
+/** The flat fields `wfrppsychology` reads and writes now */
+export const PSYCHOLOGY_FIELDS = [
+    'compelled',
+    'fear',
+    'fearTestBy',
+    'frenzy',
+    'frenzyTried',
+    'hatredKill',
+    'psychologyTested',
+] as const satisfies readonly FlatField[];
+
 export const slotData = (row: StoredParticipant) =>
     (row.state.system as { data: Record<string, unknown> }).data;

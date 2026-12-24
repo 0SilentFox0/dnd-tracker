@@ -3,12 +3,15 @@ import { describe, expect, it } from 'vitest';
 import { applyWfrpConditionTo } from '../../conditions/apply';
 import type { WfrpConditionKey } from '../../conditions/catalog';
 import { conditionLevel } from '../../conditions/levels';
-import { wfrpState, withWfrpState } from '../../state';
 import { wfrpLoreAttribute } from '../attribute';
 import { applyWfrpCleanse, type WfrpCleanseEffect } from '../cleanse';
 
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { dynamicTextRef } from '@/lib/utils/battle/kit';
+import {
+    psychologyState,
+    withPsychologyState,
+} from '@/systems/wfrppsychology/rules/state';
 import type { BattleParticipant } from '@/types/battle';
 
 const afflicted = (
@@ -125,7 +128,7 @@ describe('applyWfrpCleanse', () => {
     it("'psychology' removes broken and fear", () => {
         const base = afflicted('t', { broken: 1 });
 
-        const ps = [withWfrpState(base, { fear: { s: { rating: 2, sl: 0 } } as never })];
+        const ps = [withPsychologyState(base, { fear: { s: { rating: 2, sl: 0, round: 1 } } })];
 
         const r = applyWfrpCleanse(ps, cleanse({ conditions: 'psychology' }), {
             targetIds: ['t'],
@@ -135,7 +138,11 @@ describe('applyWfrpCleanse', () => {
         const t = r.participants[0];
 
         expect(conditionLevel(t, 'broken')).toBe(0);
-        expect(wfrpState(t).fear).toBeUndefined();
+        expect(psychologyState(t).fear).toBeUndefined();
+        expect(r.messages).toContainEqual({
+            message: 'wfrpPsychology.log.fearCleansed',
+            params: { target: 't' },
+        });
     });
 });
 

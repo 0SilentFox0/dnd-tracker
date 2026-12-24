@@ -50,7 +50,6 @@ describe('wfrpState read', () => {
                     fortune: 'many',
                     sin: 2,
                     conditionTests: ['a', 7],
-                    psychologyTested: { fear: 1, terror: 'x' },
                 },
             },
         });
@@ -58,7 +57,6 @@ describe('wfrpState read', () => {
         expect(wfrpState(p)).toEqual({
             sin: 2,
             conditionTests: ['a'],
-            psychologyTested: { fear: 1 },
         });
     });
 });

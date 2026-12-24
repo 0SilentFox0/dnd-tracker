@@ -14,7 +14,7 @@ import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/ke
 import { assertWfrpAction } from '@/systems/wfrp/rules/combat/assert-action';
 import { wfrpAbilitiesOf } from '@/systems/wfrp/rules/combat/participant';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
-import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
+import { psychologyState, withPsychologyState } from '@/systems/wfrppsychology/rules/state';
 import { trait } from '@/systems/wfrp/rules/traits/__tests__/fixtures';
 import { groupKey, inGroup } from '@/systems/wfrp/rules/traits/creature-group';
 import {
@@ -133,7 +133,7 @@ describe('canon5e Frenzy movement toward the nearest foe (p184)', () => {
 
     bookExample(184, 'onMoveEnd rejects a Frenzied retreat but not a charge', () => {
         const at = (x: number) => ({
-            ...withWfrpState(hero({ x, y: 0 }), { frenzy: true }),
+            ...withPsychologyState(hero({ x, y: 0 }), { frenzy: true }),
         });
 
         const run = (end: number) => {
@@ -155,7 +155,7 @@ describe('canon5e Frenzy movement toward the nearest foe (p184)', () => {
     });
 
     bookExample(184, 'a Frenzied attack must hit the nearest foe', () => {
-        const me = withWfrpState(hero(), { frenzy: true });
+        const me = withPsychologyState(hero(), { frenzy: true });
 
         const near = foe('near', 1, 0);
 
@@ -180,7 +180,7 @@ describe('canon5e Frenzy movement toward the nearest foe (p184)', () => {
     });
 
     bookExample(184, 'a running Frenzy names the foe to charge', () => {
-        const me = withWfrpState(hero(), { frenzy: true });
+        const me = withPsychologyState(hero(), { frenzy: true });
 
         const r = wfrpFrenzyTurnStart([me, foe('near', 1, 0)], 'h', {
             round: 2,
@@ -205,7 +205,7 @@ describe('canon5e manual Frenzy entry (p184)', () => {
             presetRoll: 20,
         })!;
 
-        expect(wfrpState(find(r.participants, 'h')).frenzy).toBe(true);
+        expect(psychologyState(find(r.participants, 'h')).frenzy).toBe(true);
     });
 
     bookExample(184, 'a failed test allows no second try in the same turn', () => {
@@ -216,7 +216,7 @@ describe('canon5e manual Frenzy entry (p184)', () => {
             presetRoll: 90,
         })!;
 
-        expect(wfrpState(find(failed.participants, 'h')).frenzy).toBeUndefined();
+        expect(psychologyState(find(failed.participants, 'h')).frenzy).toBeUndefined();
 
         const again = tryEnterFrenzy(failed.participants, 'h', {
             round: 1,
@@ -261,7 +261,7 @@ describe('canon5e manual Frenzy entry (p184)', () => {
             { participantId: 'h', roll: 20 }
         );
 
-        expect(wfrpState(find(out.participants, 'h')).frenzy).toBe(true);
+        expect(psychologyState(find(out.participants, 'h')).frenzy).toBe(true);
         expect(out.events).toHaveLength(1);
     });
 });
@@ -285,7 +285,7 @@ describe('canon5e Animosity compels insulting or attacking (p183)', () => {
     bookExample(183, 'a failed test keeps the turn open until the urge is spent', () => {
         const ps = joined();
 
-        expect(wfrpState(find(ps, 'h')).compelled).toBeDefined();
+        expect(psychologyState(find(ps, 'h')).compelled).toBeDefined();
         expect(wfrpPsychologyGate(scope(ps), 'h', { phase: 'end' })).toMatchObject({
             code: 'action_rejected',
         });
@@ -307,7 +307,7 @@ describe('canon5e Animosity compels insulting or attacking (p183)', () => {
     bookExample(183, 'Fear outweighs Animosity', () => {
         const ps = joined().map((p) =>
             p.basicInfo.id === 'h'
-                ? withWfrpState(p, { fear: { g: { rating: 1, sl: 0, round: 1 } } })
+                ? withPsychologyState(p, { fear: { g: { rating: 1, sl: 0, round: 1 } } })
                 : p
         );
 
@@ -323,7 +323,7 @@ describe('canon5e Animosity compels insulting or attacking (p183)', () => {
             defenderId: 'g',
         } as never)!;
 
-        expect(wfrpState(find(r.participants, 'h')).compelled).toBeUndefined();
+        expect(psychologyState(find(r.participants, 'h')).compelled).toBeUndefined();
         expect(
             wfrpVentAfterAttack({
                 participants: ps,
@@ -343,9 +343,9 @@ describe('canon5e Animosity compels insulting or attacking (p183)', () => {
             mode: 'vent',
         });
 
-        expect(wfrpState(find(vented.participants, 'h')).compelled).toBeUndefined();
+        expect(psychologyState(find(vented.participants, 'h')).compelled).toBeUndefined();
 
-        const key = Object.keys(wfrpState(find(ctx.participants, 'h')).compelled!)[0];
+        const key = Object.keys(psychologyState(find(ctx.participants, 'h')).compelled!)[0];
 
         const released = passionMutation(ctx, {
             participantId: 'h',
@@ -353,7 +353,7 @@ describe('canon5e Animosity compels insulting or attacking (p183)', () => {
             key,
         });
 
-        expect(wfrpState(find(released.participants, 'h')).compelled).toBeUndefined();
+        expect(psychologyState(find(released.participants, 'h')).compelled).toBeUndefined();
         expect(() =>
             passionMutation(
                 { ...ctx, isDM: false },
@@ -377,7 +377,7 @@ describe('canon5e Animosity compels insulting or attacking (p183)', () => {
             rules: RULES,
         });
 
-        expect(wfrpState(find(r.participants, 'h')).compelled).toBeDefined();
+        expect(psychologyState(find(r.participants, 'h')).compelled).toBeDefined();
         expect(r.messages).toEqual([]);
     });
 });
@@ -414,7 +414,7 @@ describe('canon5e Intimidate against Hatred and Animosity (p169, p183, p184)', (
     bookExample(169, 'a won opposed test makes the target fear the intimidator', () => {
         const out = intimidate(ps(), 10, 90);
 
-        const fear = wfrpState(find(out.participants, 'g')).fear;
+        const fear = psychologyState(find(out.participants, 'g')).fear;
 
         expect(fear?.h?.rating).toBeGreaterThanOrEqual(1);
         expect(find(out.participants, 'h').actionFlags.hasUsedAction).toBe(true);
@@ -423,7 +423,7 @@ describe('canon5e Intimidate against Hatred and Animosity (p169, p183, p184)', (
     bookExample(169, 'a lost test leaves the target unafraid', () => {
         const out = intimidate(ps(), 90, 10);
 
-        expect(wfrpState(find(out.participants, 'g')).fear).toBeUndefined();
+        expect(psychologyState(find(out.participants, 'g')).fear).toBeUndefined();
     });
 
     bookExample(184, 'Hatred is immune to Intimidate by the hated foe', () => {
@@ -441,7 +441,7 @@ describe('canon5e Intimidate against Hatred and Animosity (p169, p183, p184)', (
         const angry = intimidate(ps([passion('animosity', 'Goblins')]), 12, 90);
 
         const slOf = (o: typeof calm) =>
-            wfrpState(find(o.participants, 'g')).fear?.h?.rating ?? 0;
+            psychologyState(find(o.participants, 'g')).fear?.h?.rating ?? 0;
 
         expect(slOf(angry)).toBeLessThan(slOf(calm));
     });
@@ -467,7 +467,7 @@ describe('unbowed-will in Intimidate', () => {
                 { participantId: 'h', targetId: 'g', roll: 12 }
             );
 
-            return wfrpState(find(out.participants, 'g')).fear?.h?.rating ?? 0;
+            return psychologyState(find(out.participants, 'g')).fear?.h?.rating ?? 0;
         };
 
         const willful = [

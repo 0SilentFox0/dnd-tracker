@@ -38,6 +38,7 @@ import { mayFrenzy } from '@/systems/wfrppsychology/rules/frenzy';
 import { wfrpFlagellantFrenzy } from '@/systems/wfrppsychology/rules/passions/flagellant';
 import { outnumberWeight } from '@/systems/wfrp/rules/traits/size';
 import { fleeMutation } from '@/systems/wfrp/server/battle/flee-mutation';
+import { psychologyState } from '@/systems/wfrppsychology/rules/state';
 import { frenzyMutation } from '@/systems/wfrppsychology/server/frenzy-mutation';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -130,8 +131,9 @@ describe('blood-fury (frenzy)', () => {
         });
 
         expect(
-            wfrpState(out.participants.find((p) => p.basicInfo.id === 'hero')!)
-                .frenzy
+            psychologyState(
+                out.participants.find((p) => p.basicInfo.id === 'hero')!
+            ).frenzy
         ).toBe(true);
     });
 });
@@ -405,7 +407,7 @@ describe('penance-bearer (flagellant)', () => {
 
         const out = run(p);
 
-        expect(wfrpState(out.participant).frenzy).toBe(true);
+        expect(psychologyState(out.participant).frenzy).toBe(true);
         expect(out.messages).toHaveLength(1);
     });
 

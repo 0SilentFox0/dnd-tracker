@@ -30,4 +30,14 @@ describe('module log texts have translations', () => {
         'round',
     ]);
     expectLabelKeys('inspirationLog', '', ['rollMode']);
+    expectLabelKeys('wfrpPsychology', 'psychology', ['fear', 'terror']);
+    expectLabelKeys('wfrpPsychology', 'passion', [
+        'frenzy',
+        'hatred',
+        'animosity',
+    ]);
+    expectLabelKeys('wfrpPsychology', 'log', [
+        'psychologyPassHidden',
+        'psychologyFailHidden',
+    ]);
 });

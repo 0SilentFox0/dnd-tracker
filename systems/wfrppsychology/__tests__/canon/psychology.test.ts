@@ -19,7 +19,7 @@ import { wfrpAbilitiesOf } from '@/systems/wfrp/rules/combat/participant';
 import { resolveWfrpAttack } from '@/systems/wfrp/rules/combat/resolve-attack';
 import { conditionLevel } from '@/systems/wfrp/rules/conditions/levels';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
-import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
+import { psychologyState, withPsychologyState } from '@/systems/wfrppsychology/rules/state';
 import { trait } from '@/systems/wfrp/rules/traits/__tests__/fixtures';
 import { isAfraid, isAfraidOf } from '@/systems/wfrppsychology/rules/fear';
 import {
@@ -91,7 +91,7 @@ describe('canon5e psychology', () => {
             const h = find(r.participants, 'h');
 
             expect(conditionLevel(h, 'broken')).toBe(0);
-            expect(wfrpState(h).fear).toEqual({
+            expect(psychologyState(h).fear).toEqual({
                 m: { rating: 2, sl: 1, round: 1 },
             });
         }
@@ -106,7 +106,7 @@ describe('canon5e psychology', () => {
             expect(conditionLevel(find(r.participants, 'h'), 'broken')).toBe(
                 2 + (3 - 1)
             );
-            expect(wfrpState(find(r.participants, 'h')).fear?.m.sl).toBe(0);
+            expect(psychologyState(find(r.participants, 'h')).fear?.m.sl).toBe(0);
         }
     );
 
@@ -125,7 +125,7 @@ describe('canon5e psychology', () => {
             const h = find(r.participants, 'h');
 
             expect(conditionLevel(h, 'broken')).toBe(0);
-            expect(wfrpState(h).fear).toEqual({
+            expect(psychologyState(h).fear).toEqual({
                 m: { rating: 2, sl: 0, round: 1 },
             });
         }
@@ -137,7 +137,7 @@ describe('canon5e psychology', () => {
         () => {
             const r1 = join(monster(psych('fear', 3)), rollOf(30));
 
-            expect(wfrpState(find(r1.participants, 'h')).fear?.m.sl).toBe(1);
+            expect(psychologyState(find(r1.participants, 'h')).fear?.m.sl).toBe(1);
 
             const again = wfrpFearRound(r1.participants, {
                 round: 1,
@@ -145,7 +145,7 @@ describe('canon5e psychology', () => {
                 rules: RULES,
             });
 
-            expect(wfrpState(find(again.participants, 'h')).fear?.m.sl).toBe(1);
+            expect(psychologyState(find(again.participants, 'h')).fear?.m.sl).toBe(1);
             expect(again.messages).toHaveLength(0);
 
             const r2 = wfrpFearRound(r1.participants, {
@@ -154,7 +154,7 @@ describe('canon5e psychology', () => {
                 rules: RULES,
             });
 
-            expect(wfrpState(find(r2.participants, 'h')).fear?.m.sl).toBe(2);
+            expect(psychologyState(find(r2.participants, 'h')).fear?.m.sl).toBe(2);
 
             const r3 = wfrpFearRound(r2.participants, {
                 round: 3,
@@ -175,7 +175,7 @@ describe('canon5e psychology', () => {
         () => {
             const r1 = join(monster(psych('fear', 5)), rollOf(10));
 
-            expect(wfrpState(find(r1.participants, 'h')).fear?.m.sl).toBe(3);
+            expect(psychologyState(find(r1.participants, 'h')).fear?.m.sl).toBe(3);
 
             const r2 = wfrpFearRound(r1.participants, {
                 round: 2,
@@ -183,7 +183,7 @@ describe('canon5e psychology', () => {
                 rules: RULES,
             });
 
-            expect(wfrpState(find(r2.participants, 'h')).fear?.m.sl).toBe(1);
+            expect(psychologyState(find(r2.participants, 'h')).fear?.m.sl).toBe(1);
 
             const r3 = wfrpFearRound(r2.participants, {
                 round: 3,
@@ -191,7 +191,7 @@ describe('canon5e psychology', () => {
                 rules: RULES,
             });
 
-            expect(wfrpState(find(r3.participants, 'h')).fear?.m.sl).toBe(0);
+            expect(psychologyState(find(r3.participants, 'h')).fear?.m.sl).toBe(0);
         }
     );
 
@@ -201,7 +201,7 @@ describe('canon5e psychology', () => {
         () => {
             const r = join(monster(psych('fear', 2)), rollOf(40));
 
-            expect(wfrpState(find(r.participants, 'h')).fear?.m.sl).toBe(1);
+            expect(psychologyState(find(r.participants, 'h')).fear?.m.sl).toBe(1);
         }
     );
 
@@ -222,7 +222,7 @@ describe('canon5e psychology', () => {
 
         expect(hasMomentum(withMomentum(h, true))).toBe(false);
 
-        const calm = withWfrpState(h, { fear: undefined });
+        const calm = withPsychologyState(h, { fear: undefined });
 
         expect(hasMomentum(withMomentum(calm, true))).toBe(true);
     });
@@ -284,7 +284,7 @@ describe('canon5e psychology', () => {
             });
 
             expect(r2.messages).toHaveLength(0);
-            expect(wfrpState(find(r2.participants, 'h')).fear).toEqual({
+            expect(psychologyState(find(r2.participants, 'h')).fear).toEqual({
                 m: { rating: 3, sl: 1, round: 1 },
                 m2: { rating: 2, sl: 0, round: 1 },
             });
@@ -297,7 +297,7 @@ describe('canon5e psychology', () => {
             });
 
             expect(r3.messages).toHaveLength(1);
-            expect(wfrpState(find(r3.participants, 'h')).fear).toEqual({
+            expect(psychologyState(find(r3.participants, 'h')).fear).toEqual({
                 m: { rating: 3, sl: 2, round: 2 },
                 m2: { rating: 2, sl: 1, round: 2 },
             });
@@ -313,7 +313,7 @@ describe('canon5e psychology', () => {
                 edition: { preset: 'canon5e' },
             });
 
-            const afraid = withWfrpState(hero(), {
+            const afraid = withPsychologyState(hero(), {
                 fear: { m: { rating: 2, sl: 0, round: 1 } },
             });
 
@@ -360,7 +360,7 @@ describe('canon5e psychology', () => {
                 return hasMomentum(r.attackerUpdate?.(attacker) ?? attacker);
             };
 
-            const afraid = withWfrpState(hero(), {
+            const afraid = withPsychologyState(hero(), {
                 fear: { m: { rating: 2, sl: 0, round: 1 } },
             });
 
@@ -388,6 +388,6 @@ describe('canon5e psychology', () => {
         });
 
         expect(conditionLevel(find(r.participants, 'h'), 'broken')).toBe(1);
-        expect(wfrpState(find(r.participants, 'h')).fear).toBeUndefined();
+        expect(psychologyState(find(r.participants, 'h')).fear).toBeUndefined();
     });
 });

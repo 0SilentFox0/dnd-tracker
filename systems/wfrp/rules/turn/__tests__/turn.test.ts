@@ -10,7 +10,7 @@ import { textRef } from '@/lib/i18n/text-ref';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { applyDamageConsequences } from '@/lib/utils/battle/damage/consequences';
 import { runTurnHooks } from '@/lib/utils/battle/turn/hooks';
-import { WFRP_MODULE } from '@/systems/wfrp';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import type { BattleParticipant } from '@/types/battle';
@@ -110,7 +110,7 @@ describe('WFRP_TURN', () => {
             ],
         });
 
-        const r = runTurnHooks(WFRP_MODULE.combat.turn?.onJoin ?? [], {
+        const r = runTurnHooks(ruleSystemOf(WFRP_RULES).combat.turn?.onJoin ?? [], {
             ...ctx([base('h'), fear], 'h', () => 0.9),
             newcomerIds: ['h', 'm'],
         });

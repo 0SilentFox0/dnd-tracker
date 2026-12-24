@@ -209,13 +209,27 @@ describe('a slot with nothing to move', () => {
     it('the flat fields of a base stay with its own redactor', () => {
         const slot = {
             key: 'wfrp',
-            data: { fortune: 2, frenzy: true, conditionTests: ['bleeding'] },
+            data: { fortune: 2, critWounds: 1, conditionTests: ['bleeding'] },
         };
 
         expect(shown(slot, WFRP)).toEqual({
             key: 'wfrp',
-            data: { frenzy: true, conditionTests: ['bleeding'] },
+            data: { critWounds: 1, conditionTests: ['bleeding'] },
         });
+    });
+
+    it('everyone sees fear and frenzy, flat or in the ext of their module', () => {
+        const psychology = { fear: { a: { rating: 2, sl: 1, round: 1 } }, frenzy: true };
+
+        const current = {
+            key: 'wfrp',
+            data: { critWounds: 1, ext: { wfrppsychology: psychology } },
+        };
+
+        const old = { key: 'wfrp', data: { critWounds: 1, ...psychology } };
+
+        expect(shown(old, WFRP)).toEqual(current);
+        expect(shown(current, WFRP)).toEqual(current);
     });
 });
 

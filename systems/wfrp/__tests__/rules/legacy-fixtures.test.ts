@@ -16,6 +16,7 @@ import { hashJson } from '@/lib/utils/battle/store/stable-json';
 import { readCharacteristics } from '@/systems/wfrp/rules/characteristics/keys';
 import type { WfrpParticipantState } from '@/systems/wfrp/rules/slots';
 import { wfrpState } from '@/systems/wfrp/rules/state';
+import { type PsychologyState, psychologyState } from '@/systems/wfrppsychology/rules/state';
 
 const all = LEGACY_CHARACTERS.map((c) => readCharacteristics(c));
 
@@ -27,7 +28,10 @@ describe('participants-flat.json', () => {
 
         expect([...held].sort()).toEqual([...FLAT_FIELDS]);
         expectTypeOf<
-            Exclude<keyof WfrpParticipantState, FlatField>
+            Exclude<
+                keyof WfrpParticipantState | keyof PsychologyState,
+                FlatField
+            >
         >().toBeNever();
     });
 
@@ -36,7 +40,9 @@ describe('participants-flat.json', () => {
         (_id, row) => {
             const p = joinParticipant(row, 'b1');
 
-            expect(wfrpState(p)).toEqual(slotData(row));
+            expect({ ...wfrpState(p), ...psychologyState(p) }).toEqual(
+                slotData(row)
+            );
             expect(hashJson(row.snapshot)).toBe(row.snapshotHash);
             expect(
                 JSON.parse(

@@ -27,7 +27,7 @@ import {
     slotStats,
 } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
 import { ATTACK_SLOT } from '@/systems/wfrp/rules/slots';
-import { wfrpState } from '@/systems/wfrp/rules/state';
+import { psychologyState } from '@/systems/wfrppsychology/rules/state';
 import { must } from '@/systems/wfrp/rules/traits/__tests__/fixtures';
 
 fakeModule('@/lib/db', () => ({ prisma: { race: { findFirst: vi.fn() } } }));
@@ -142,7 +142,7 @@ describe('grim bestiary end to end', () => {
                 )
             );
 
-            expect(wfrpState(tested).psychologyTested).toMatchObject({
+            expect(psychologyState(tested).psychologyTested).toMatchObject({
                 terror: 2,
                 fear: 2,
             });

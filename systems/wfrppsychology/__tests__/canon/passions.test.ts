@@ -24,7 +24,7 @@ import { resolveWfrpAttack } from '@/systems/wfrp/rules/combat/resolve-attack';
 import { applyWfrpCondition } from '@/systems/wfrp/rules/conditions/apply';
 import { conditionLevel } from '@/systems/wfrp/rules/conditions/levels';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
-import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
+import { psychologyState, withPsychologyState } from '@/systems/wfrppsychology/rules/state';
 import { trait } from '@/systems/wfrp/rules/traits/__tests__/fixtures';
 import { inGroup } from '@/systems/wfrp/rules/traits/creature-group';
 import { isAfraid } from '@/systems/wfrppsychology/rules/fear';
@@ -88,7 +88,7 @@ const goblin = (...effects: unknown[]) =>
 const find = (ps: BattleParticipant[], id: string) =>
     ps.find((p) => p.basicInfo.id === id) as BattleParticipant;
 
-const frenzied = (p: BattleParticipant) => withWfrpState(p, { frenzy: true });
+const frenzied = (p: BattleParticipant) => withPsychologyState(p, { frenzy: true });
 
 describe('canon5e Frenzy (p184, p358)', () => {
     bookExample(
@@ -157,7 +157,7 @@ describe('canon5e Frenzy (p184, p358)', () => {
         });
 
         expect(isAfraid(find(r.participants, 'h'))).toBe(false);
-        expect(wfrpState(find(r.participants, 'h')).fear).toBeUndefined();
+        expect(psychologyState(find(r.participants, 'h')).fear).toBeUndefined();
     });
 
     bookExample(184, 'Frenzy gives one free extra attack each turn', () => {
@@ -236,7 +236,7 @@ describe('canon5e Frenzy (p184, p358)', () => {
 
             const r = wfrpFrenzyRoundStart(stunned, { round: 2, rules: RULES });
 
-            expect(wfrpState(find(r.participants, 'h')).frenzy).toBeUndefined();
+            expect(psychologyState(find(r.participants, 'h')).frenzy).toBeUndefined();
             expect(conditionLevel(find(r.participants, 'h'), 'fatigued')).toBe(
                 1
             );
@@ -376,7 +376,7 @@ describe('canon5e Hatred (p184, p358)', () => {
             }
         );
 
-        expect(wfrpState(find(calm.participants, 'h')).fear).toBeUndefined();
+        expect(psychologyState(find(calm.participants, 'h')).fear).toBeUndefined();
         expect(conditionLevel(find(calm.participants, 'h'), 'broken')).toBe(0);
 
         const terror = goblin({
@@ -393,7 +393,7 @@ describe('canon5e Hatred (p184, p358)', () => {
         expect(
             conditionLevel(find(scared.participants, 'h'), 'broken')
         ).toBeGreaterThan(0);
-        expect(wfrpState(find(scared.participants, 'h')).fear).toBeUndefined();
+        expect(psychologyState(find(scared.participants, 'h')).fear).toBeUndefined();
     });
 });
 
@@ -502,7 +502,7 @@ describe('canon5e Hatred compels and is retested (p184)', () => {
 
         const other = make('orc', ParticipantSide.ENEMY);
 
-        expect(wfrpState(me).compelled).toBeDefined();
+        expect(psychologyState(me).compelled).toBeDefined();
         expect(() =>
             assertWfrpAction(
                 attackCtx(me, melee, [other], [...r.participants, other])
@@ -526,7 +526,7 @@ describe('canon5e Hatred compels and is retested (p184)', () => {
             { round: 1, rng: rollOf(30), rules: RULES }
         );
 
-        expect(wfrpState(find(r.participants, 'h')).compelled).toBeUndefined();
+        expect(psychologyState(find(r.participants, 'h')).compelled).toBeUndefined();
     });
 
     bookExample(
@@ -550,7 +550,7 @@ describe('canon5e Hatred compels and is retested (p184)', () => {
             });
 
             expect(
-                wfrpState(find(rage.participants, 'h')).compelled
+                psychologyState(find(rage.participants, 'h')).compelled
             ).toBeDefined();
             expect(rage.messages).toHaveLength(1);
 
@@ -561,7 +561,7 @@ describe('canon5e Hatred compels and is retested (p184)', () => {
             });
 
             expect(
-                wfrpState(find(calm.participants, 'h')).compelled
+                psychologyState(find(calm.participants, 'h')).compelled
             ).toBeUndefined();
         }
     );
@@ -577,7 +577,7 @@ describe('canon5e Hatred compels and is retested (p184)', () => {
             rules: RULES,
         });
 
-        expect(wfrpState(find(r.participants, 'h')).compelled).toBeUndefined();
+        expect(psychologyState(find(r.participants, 'h')).compelled).toBeUndefined();
         expect(r.messages).toHaveLength(0);
     });
 });
@@ -616,7 +616,7 @@ describe('passion groups and allies', () => {
     });
 
     bookExample(184, 'an allied group member does not compel', () => {
-        const me = withWfrpState(hero(passion('hatred', 'Goblins')), {
+        const me = withPsychologyState(hero(passion('hatred', 'Goblins')), {
             compelled: { 'hatred:goblin': { group: 'Goblins', round: 1 } },
         });
 
@@ -630,7 +630,7 @@ describe('passion groups and allies', () => {
     });
 
     bookExample(184, 'Frenzy overrides the Hatred compulsion', () => {
-        const me = withWfrpState(hero(passion('hatred', 'Goblins')), {
+        const me = withPsychologyState(hero(passion('hatred', 'Goblins')), {
             frenzy: true,
             compelled: { 'hatred:goblin': { group: 'Goblins', round: 1 } },
         });

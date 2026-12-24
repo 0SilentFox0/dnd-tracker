@@ -23,6 +23,16 @@ const OLD_KEYS = [
     'battleLog.offTurn.nouns.retaliation',
     'battleCommon.actionKinds.morale_skip',
     'battleCommon.actionKinds.retaliation',
+    'battleWfrp.psychology.fear',
+    'battleWfrp.psychology.terror',
+    'battleWfrp.passion.hatred',
+    'battleWfrp.log.fearCleansed',
+    'battleWfrp.log.psychologyPassHidden',
+    'battleWfrp.log.psychologyFail',
+    'battleWfrp.log.psychologyFailHidden',
+    'battleWfrp.log.passionRage',
+    'battleWfrp.log.frenzyStart',
+    'battleWfrp.log.intimidateNoEffect',
 ];
 
 const lookup = (tree: Record<string, unknown>, path: string) =>
