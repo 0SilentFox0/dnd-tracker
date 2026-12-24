@@ -1,8 +1,16 @@
 import { FIRE_WAVE_NO_MAP_VICTIMS } from '@/lib/constants/battle';
+import { textRef } from '@/lib/i18n/text-ref';
+import { findFlags } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import {
     findParticipant,
     isTargetable,
 } from '@/lib/utils/abilities/engine/core/participants';
+import {
+    type ActionFlow,
+    getP,
+    settleDowned,
+} from '@/lib/utils/battle/common/action-flow';
+import { dealResistedHits } from '@/lib/utils/battle/damage/resisted-ability-damage';
 import {
     apexOf,
     bothOnMap,
@@ -70,4 +78,54 @@ export function fireWaveVictims(
     return participantsInCells(ps, cells, apexOf(victimCells, aim, grid), grid)
         .filter(isEnemy)
         .map((p) => p.basicInfo.id);
+}
+
+export function applyFireWave(
+    flow: ActionFlow,
+    attackerId: string,
+    targetId: string,
+    hitDamage: number
+): void {
+    for (const f of findFlags(flow.ps, attackerId, 'fireWave')) {
+        const amount = Math.floor((hitDamage * f.percent) / 100);
+
+        if (amount <= 0) continue;
+
+        const victims = fireWaveVictims(
+            flow.ctx.map,
+            flow.ps,
+            getP(flow, attackerId),
+            targetId,
+            f.size,
+            flow.ctx.rules
+        );
+
+        const r = dealResistedHits(
+            flow.ps,
+            victims.map((targetId) => ({ targetId, amount })),
+            {
+                actorId: attackerId,
+                damageType: 'fire',
+                rules: flow.ctx.rules,
+                rng: flow.ctx.rng,
+            }
+        );
+
+        flow.ps = r.participants;
+        flow.messages.push(...r.messages);
+
+        const parts = r.results.map(
+            ({ targetId: id, dealt }) =>
+                `${getP(flow, id).basicInfo.name} (−${dealt})`
+        );
+
+        for (const d of r.downed) settleDowned(flow, d.victimId, attackerId);
+
+        if (parts.length > 0)
+            flow.messages.push(
+                textRef('battleLog.attack.fireWave', {
+                    parts: parts.join(', '),
+                })
+            );
+    }
 }
