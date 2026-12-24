@@ -7,7 +7,11 @@ import {
     createCampaignCrudApi,
 } from '@/lib/api/client';
 import { SPELL_IDS_QUERY_MAX } from '@/lib/constants/spells';
-import type { CreateSpellInput, UpdateSpellInput } from '@/lib/schemas/spells';
+import type {
+    CreateSpellInput,
+    DeleteSpellsByLevelInput,
+    UpdateSpellInput,
+} from '@/lib/schemas/spells';
 import type { SpellListRef } from '@/lib/utils/spells/refs';
 import type { BookSpell, Spell, SpellGroup } from '@/types/spells';
 
@@ -134,11 +138,11 @@ export async function deleteAllSpells(
 
 export async function deleteSpellsByLevel(
     campaignId: string,
-    level: number
+    input: DeleteSpellsByLevelInput
 ): Promise<{ ok: true; deleted: number }> {
     return campaignRequest<{ ok: true; deleted: number }>(
         campaignId,
         '/spells/delete-by-level',
-        { method: 'DELETE', body: { level } }
+        { method: 'DELETE', body: input }
     );
 }

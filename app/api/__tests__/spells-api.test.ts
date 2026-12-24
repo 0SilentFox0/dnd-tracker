@@ -100,7 +100,11 @@ const writes: Array<[string, () => Promise<Response>]> = [
     ['DELETE /spells/delete-all', () => deleteAll.DELETE(req('DELETE'), ctx)],
     [
         'DELETE /spells/delete-by-level',
-        () => deleteByLevel.DELETE(req('DELETE', { level: 2 }), ctx),
+        () =>
+            deleteByLevel.DELETE(
+                req('DELETE', { level: 2, spellIds: ['s1'] }),
+                ctx
+            ),
     ],
     [
         'POST /spells/:id/remove-from-group',
@@ -268,6 +272,36 @@ describe('spells API', () => {
 
         expect(data.fx).toBeUndefined();
         expect(data.spellEffects).toBeUndefined();
+    });
+
+    it('DELETE by level removes only the listed spells of that level', async () => {
+        db.spell.findMany.mockResolvedValue([{ id: 's1' }]);
+
+        await deleteByLevel.DELETE(
+            req('DELETE', { level: 2, spellIds: ['s1', 's2'] }),
+            ctx
+        );
+
+        const where = {
+            campaignId: 'c1',
+            level: 2,
+            id: { in: ['s1', 's2'] },
+        };
+
+        expect(db.spell.findMany).toHaveBeenCalledWith(
+            expect.objectContaining({ where })
+        );
+        expect(db.spell.deleteMany).toHaveBeenCalledWith({ where });
+    });
+
+    it('DELETE by level without the list of spells is refused', async () => {
+        const res = await deleteByLevel.DELETE(
+            req('DELETE', { level: 2 }),
+            ctx
+        );
+
+        expect(res.status).toBe(400);
+        expect(db.spell.deleteMany).not.toHaveBeenCalled();
     });
 
     it('PATCH fx: null → Prisma.DbNull', async () => {

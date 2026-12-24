@@ -64,9 +64,9 @@
     "emptyGroup": "No spells in this group yet",
     "count": "{count, plural, one {# spell} other {# spells}}",
     "deleteLevel": {
-      "title": "Delete all spells of this level?",
-      "description": "Are you sure you want to delete all spells of the level \"{level}\"? This cannot be undone. {count, plural, one {# spell} other {# spells}} will be deleted.",
-      "tooltip": "Delete all spells of this level"
+      "title": "Delete the spells of this level?",
+      "description": "Level \"{level}\", group \"{group}\": {count, plural, one {# spell} other {# spells}} will be deleted, only those shown in the list now. This cannot be undone.",
+      "tooltip": "Delete the spells of this level in the group"
     }
   },
   "card": {

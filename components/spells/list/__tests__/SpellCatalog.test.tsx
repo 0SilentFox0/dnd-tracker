@@ -1,6 +1,8 @@
 // @vitest-environment happy-dom
-import { cleanup, fireEvent, screen } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+
+const { deleteLevel } = vi.hoisted(() => ({ deleteLevel: vi.fn() }));
 
 vi.mock('@/components/spells/list/card/SpellCard', () => ({
     SpellCard: ({ spell }: { spell: { id: string; name: string } }) => (
@@ -20,7 +22,7 @@ vi.mock('@/lib/hooks/spells', () => ({
         },
         pending: { isRenaming: false },
     }),
-    useDeleteSpellsByLevel: () => ({ mutateAsync: vi.fn() }),
+    useDeleteSpellsByLevel: () => ({ mutateAsync: deleteLevel }),
 }));
 
 import { SpellCatalog } from '@/components/spells/list/SpellCatalog';
@@ -68,6 +70,24 @@ describe('SpellCatalog', () => {
         fireEvent.click(screen.getByRole('button', { name: /Evocation/ }));
         fireEvent.click(screen.getByRole('treeitem', { name: /spellLevels\.3/ }));
         expect(screen.getAllByTestId('spell-card')).toHaveLength(1);
+    });
+
+    it('deletes only the shown spells of the level in this group', async () => {
+        setup([
+            ['Evocation', [[1, mk(2, 'e', 1)]]],
+            ['Necromancy', [[1, mk(3, 'n', 1)]]],
+        ]);
+        fireEvent.click(screen.getAllByRole('button', { name: /deleteLevel\.tooltip/ })[0]);
+
+        const dialog = await screen.findByRole('alertdialog');
+
+        fireEvent.click(within(dialog).getByRole('button', { name: /delete/ }));
+        await waitFor(() =>
+            expect(deleteLevel).toHaveBeenCalledWith({
+                level: 1,
+                spellIds: ['e1-0', 'e1-1'],
+            })
+        );
     });
 
     it('opens only the first group above the threshold', () => {

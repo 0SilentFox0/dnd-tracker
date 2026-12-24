@@ -60,10 +60,16 @@ export async function removeAllSpellsFromGroup(ctx: OperationContext) {
 export async function deleteSpellsByLevel(ctx: OperationContext) {
     const { actor, body } = ctx;
 
-    const { level } = bodyOf('spells.delete-by-level', body);
+    const { level, spellIds } = bodyOf('spells.delete-by-level', body);
+
+    const where = {
+        campaignId: actor.campaignId,
+        level,
+        id: { in: spellIds },
+    };
 
     const doomed = await prisma.spell.findMany({
-        where: { campaignId: actor.campaignId, level },
+        where,
         select: { id: true },
     });
 
@@ -74,9 +80,7 @@ export async function deleteSpellsByLevel(ctx: OperationContext) {
         doomed.map((s) => s.id)
     );
 
-    const result = await prisma.spell.deleteMany({
-        where: { campaignId: actor.campaignId, level },
-    });
+    const result = await prisma.spell.deleteMany({ where });
 
     invalidate(actor, ReferenceKind.SPELLS);
 
