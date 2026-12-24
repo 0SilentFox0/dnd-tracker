@@ -76,13 +76,15 @@ function characterCreateData({
     avatar: { avatar?: string | null };
     hero: HeroColumns | undefined;
 }): Prisma.CharacterUncheckedCreateInput {
-    const split = splitColumnView({ ...data, initiative, ...hero }, system);
+    const values = { ...data, initiative, ...hero };
+
+    const split = splitColumnView(values, system);
 
     const characteristics = (split.characteristics ??
         data.characteristics ??
         system.characteristics.defaults()) as Prisma.InputJsonObject;
 
-    const stored = storedColumnsCreate(rules, { characteristics }, data);
+    const stored = storedColumnsCreate(rules, { characteristics }, values);
 
     return {
         campaignId,

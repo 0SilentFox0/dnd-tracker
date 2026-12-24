@@ -132,6 +132,54 @@ describe('hero write: create', () => {
             expect(stored[name], name).toEqual(value);
     });
 
+    it('scores raised by the picks are the same in the columns and in characteristics', async () => {
+        mocks.backgrounds = [
+            {
+                ...HERO_LIBRARY.backgroundsById['bg-sage'],
+                choices: [
+                    {
+                        id: 'asi',
+                        label: 'ASI',
+                        level: 1,
+                        kind: 'abilityScore',
+                        points: 3,
+                        count: 3,
+                        abilities: ['constitution', 'intelligence', 'wisdom'],
+                        max: 20,
+                        maxPerAbility: 2,
+                    },
+                ],
+            },
+        ];
+
+        await createOperation.run(
+            {
+                campaignId: campaign.id,
+                access: { userId: 'dm', isDM: true, campaign },
+            } as never,
+            createBody({
+                constitution: 13,
+                intelligence: 10,
+                armorClass: 12,
+                skills: { arcana: 1, history: 1 },
+                backgroundId: 'bg-sage',
+                backgroundChoices: {
+                    asi: ['constitution', 'constitution', 'intelligence'].map(
+                        (id) => ({ id })
+                    ),
+                },
+                classes: [{ classId: 'cls-warlock', level: 1 }],
+            })
+        );
+
+        const raised = { constitution: 15, intelligence: 11, armorClass: 12 };
+
+        expect(mocks.create.mock.calls[0][0].data).toMatchObject({
+            ...raised,
+            characteristics: raised,
+        });
+    });
+
     it('a class outside the library is refused', async () => {
         await expect(
             D20_HERO_SERVER.onCreate({
