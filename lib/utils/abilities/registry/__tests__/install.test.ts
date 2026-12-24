@@ -15,6 +15,7 @@ const load = async () => ({
     flags: await import('@/lib/utils/abilities/registry/effects/flags'),
     rows: await import('@/lib/utils/abilities/registry/effects/system-rows'),
     vars: await import('@/lib/utils/abilities/engine/core/variables'),
+    triggers: await import('@/lib/utils/abilities/registry/triggers'),
 });
 
 describe('ability modules install', () => {
@@ -81,6 +82,42 @@ describe('ability modules install', () => {
         ]);
     });
 
+    it('a trigger of a module outside the installed set stays readable but never fires', async () => {
+        const { install, triggers } = await load();
+
+        install.installAbilityModules({ d20: D20_ABILITY_MODULE });
+
+        const { MORALE_TRIGGER_SCHEMAS } = await import(
+            '@/systems/morale/rules/ability-triggers'
+        );
+
+        const event = MORALE_TRIGGER_SCHEMAS[0].shape.event.value;
+
+        const trigger = { event, result: 'any', whose: 'self' } as const;
+
+        const owner = { basicInfo: { id: 'a' } } as never;
+
+        const fires = () =>
+            triggers.triggerMatches(
+                trigger,
+                { type: event, actorId: 'a', result: 'success' },
+                owner,
+                [owner]
+            );
+
+        expect(fires()).toBe(false);
+        expect(triggers.describeTrigger(trigger)).toEqual([
+            { key: `triggers.${event}.label` },
+        ]);
+        expect(triggers.triggerOptions('other', 'passive')).toEqual([]);
+        expect(triggers.triggerOptions('other', event)).toEqual([event]);
+
+        install.installAbilityModules({ morale: MORALE_ABILITY_MODULE });
+
+        expect(fires()).toBe(true);
+        expect(triggers.triggerOptions('other', 'passive')).toEqual([event]);
+    });
+
     it('one module alone fills its derived tables without the rules root', async () => {
         const { install, effects, flags, vars } = await load();
 
@@ -110,7 +147,7 @@ describe('ability modules install', () => {
 });
 
 describe('schema and rows stay in step', () => {
-    it('every flag and effect kind a schema accepts has a row after the rules root', async () => {
+    it('every flag, trigger and effect kind a schema accepts has a row after the rules root', async () => {
         await import('@/lib/utils/rules/systems/registry');
 
         const { SYSTEM_FLAG_SCHEMAS } = await import(
@@ -123,6 +160,14 @@ describe('schema and rows stay in step', () => {
 
         const { MODULE_EFFECT_SCHEMAS } = await import(
             '@/lib/utils/abilities/schema/module-effects'
+        );
+
+        const { SYSTEM_TRIGGER_SCHEMAS } = await import(
+            '@/lib/utils/abilities/schema/system-triggers'
+        );
+
+        const { triggerDefinition } = await import(
+            '@/lib/utils/abilities/registry/triggers'
         );
 
         const { FLAG_REGISTRY } = await import(
@@ -140,6 +185,11 @@ describe('schema and rows stay in step', () => {
         );
 
         expect(flags.filter((f) => !(f in FLAG_REGISTRY))).toEqual([]);
+        expect(
+            SYSTEM_TRIGGER_SCHEMAS.map((z) => z.shape.event.value).filter(
+                (event) => !triggerDefinition(event)
+            )
+        ).toEqual([]);
         expect(kinds.filter((k) => !(k in EFFECT_REGISTRY))).toEqual([]);
     });
 });
