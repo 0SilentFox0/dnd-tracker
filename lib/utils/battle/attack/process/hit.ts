@@ -51,7 +51,7 @@ export interface ResolveHitParams {
     noAbilityMod?: boolean;
     hitSpells?: ReadonlyMap<string, CastableSpell>;
     battleId: string;
-    cunningStrike?: StrikeRiderEffect[];
+    riders?: StrikeRiderEffect[];
 }
 
 export function resolveHit(p: ResolveHitParams): {
@@ -177,11 +177,11 @@ export function resolveHit(p: ResolveHitParams): {
 
     const messagesBeforeHit = flow.messages.length;
 
-    const riders = p.cunningStrike?.length
+    const riders = p.riders?.length
         ? ruleSystemOf(flow.ctx.rules).combat.attack?.hitRiders?.({
               attacker: getP(flow, attackerId),
               round: p.currentRound,
-              effects: p.cunningStrike,
+              effects: p.riders,
           })
         : undefined;
 

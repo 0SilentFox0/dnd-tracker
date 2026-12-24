@@ -149,7 +149,7 @@ describe('attack mutation on a wall segment: guards', () => {
 
     it('rejects the off hand', async () => {
         await expect(
-            attackMutation(ctx(), body({ offHand: true }))
+            attackMutation(ctx(), body({ secondary: true }))
         ).rejects.toMatchObject({ code: 'action_rejected' });
     });
 

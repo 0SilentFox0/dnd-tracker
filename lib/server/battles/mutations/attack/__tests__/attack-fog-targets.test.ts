@@ -91,7 +91,7 @@ describe.each([
         ['one target', { targetId: 'HIDDEN' }],
         ['a list of one', { targetIds: ['HIDDEN'] }],
         ['the server rolls', { targetId: 'HIDDEN', serverRoll: true }],
-        ['the off hand', { targetId: 'HIDDEN', offHand: true }],
+        ['the off hand', { targetId: 'HIDDEN', secondary: true }],
         [
             'a roll per target',
             {

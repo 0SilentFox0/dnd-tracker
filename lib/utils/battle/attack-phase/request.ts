@@ -43,9 +43,10 @@ export interface AttackRequest {
     disadvantageRoll?: number;
     rollMode?: 'normal' | 'advantage' | 'disadvantage';
     damageRolls: number[];
-    offHand?: boolean;
-    useInspiration?: boolean;
-    cunningStrike?: StrikeRiderEffect[];
+    /** A second attack with another weapon, by the rules of `combat.secondaryAttack` */
+    secondary?: boolean;
+    rerollToken?: boolean;
+    riders?: StrikeRiderEffect[];
     /** Already parsed by the system's `schemas.attackInput` */
     system?: SystemSlot;
 }
@@ -75,10 +76,10 @@ export function findAttack(
 /** The attack the request means: the main one, or the second one the system picks */
 export function requestedAttack(
     attacker: BattleParticipant,
-    data: Pick<AttackRequest, 'attackId' | 'offHand'>,
+    data: Pick<AttackRequest, 'attackId' | 'secondary'>,
     rules: Ruleset
 ): BattleAttack | undefined {
-    if (!data.offHand) return findAttack(attacker, data.attackId);
+    if (!data.secondary) return findAttack(attacker, data.attackId);
 
     const second = ruleSystemOf(rules).combat.secondaryAttack?.pick(
         attacker.battleData.attacks,
@@ -190,7 +191,7 @@ export function validateAttackRequest(
 
     const { secondaryAttack } = ruleSystemOf(rules).combat;
 
-    if (data.offHand && !secondaryAttack?.allowed(attacker))
+    if (data.secondary && !secondaryAttack?.allowed(attacker))
         throw new BattleRuleError(
             'action_rejected',
             API_ERRORS.OFF_HAND_NOT_ALLOWED
@@ -198,12 +199,12 @@ export function validateAttackRequest(
 
     const attack = requestedAttack(attacker, data, rules);
 
-    if (!data.offHand) assertMainHandAvailable(attacker, attack);
+    if (!data.secondary) assertMainHandAvailable(attacker, attack);
 
     if (!attack)
         throw new BattleRuleError(
             'action_rejected',
-            data.offHand
+            data.secondary
                 ? API_ERRORS.NO_OFF_HAND_WEAPON
                 : REJECT.noAttackAvailable
         );
@@ -214,7 +215,7 @@ export function validateAttackRequest(
             API_ERRORS.ATTACK_HAND_DISABLED
         );
 
-    if (data.offHand) secondaryAttack?.assert(attacker, attack);
+    if (data.secondary) secondaryAttack?.assert(attacker, attack);
     else assertMainHandWeapon(attack);
 
     assertAttackAllowed(attacker, attack, chosenTargets, order);
@@ -229,11 +230,11 @@ export function validateAttackRequest(
         rules,
     });
 
-    if (data.cunningStrike?.length) {
+    if (data.riders?.length) {
         const { rejected } = ruleSystemOf(rules).combat.attack?.hitRiders?.({
             attacker,
             round: 0,
-            effects: data.cunningStrike,
+            effects: data.riders,
         }) ?? { rejected: textRef(REJECT.cunningUnavailable) };
 
         if (rejected) throw ruleErrorOf('action_rejected', rejected);

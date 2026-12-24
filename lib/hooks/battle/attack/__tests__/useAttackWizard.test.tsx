@@ -517,7 +517,7 @@ describe('useAttackWizard — Cunning Strike', () => {
 
         await waitFor(() =>
             expect(mutateAsync).toHaveBeenCalledWith(
-                expect.objectContaining({ cunningStrike: ['trip'] })
+                expect.objectContaining({ riders: ['trip'] })
             )
         );
     });

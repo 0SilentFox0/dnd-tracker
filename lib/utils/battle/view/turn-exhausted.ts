@@ -2,7 +2,7 @@ import { canCastBonusSpell, usableAbilities } from './hero';
 
 import { actionsOf } from '@/lib/utils/battle/actions/access';
 import { canAttackFromPool } from '@/lib/utils/battle/attack/attacks-left';
-import { canOffHandAttack } from '@/lib/utils/battle/attack/off-hand';
+import { canSecondaryAttack } from '@/lib/utils/battle/attack/secondary-attack';
 import { remainingMovement } from '@/lib/utils/battle/grid/path';
 import { MOVE_EPS } from '@/lib/utils/battle/grid/path-square';
 import type { Ruleset } from '@/lib/utils/rules/schema';
@@ -37,7 +37,7 @@ export function turnExhausted(
         p.actionFlags.hasUsedAction &&
         !canAttackFromPool(p) &&
         !bonusLeft &&
-        !(bonusAction && canOffHandAttack(p, rules)) &&
+        !(bonusAction && canSecondaryAttack(p, rules)) &&
         !(bonusAction && canCastBonusSpell(p, bonusSpells)) &&
         !canReturn &&
         !(

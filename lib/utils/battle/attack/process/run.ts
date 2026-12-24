@@ -12,6 +12,7 @@ import {
 } from '@/lib/utils/abilities/engine/core/participants';
 import { applyRollUses } from '@/lib/utils/abilities/engine/core/usage';
 import { actionEconomyOf } from '@/lib/utils/battle/actions/access';
+import { spendAttack } from '@/lib/utils/battle/attack/attacks-left';
 import {
     activeEffectIds,
     consumeAttackEffects,
@@ -25,7 +26,6 @@ import {
     critFlavorOf,
 } from '@/lib/utils/battle/attack/critical';
 import { eventRollMode } from '@/lib/utils/battle/attack/event-roll-mode';
-import { spendAttack } from '@/lib/utils/battle/attack/off-hand';
 import { attackSourceOf } from '@/lib/utils/battle/attack/source';
 import {
     type ActionFlow,
@@ -248,7 +248,7 @@ function spendAttackAction(run: AttackRun): void {
 
     const attacker = getP(flow, attackerId);
 
-    const off = params.offHand
+    const second = params.secondary
         ? {
               free: ruleSystemOf(flow.ctx.rules).combat.secondaryAttack?.free?.(
                   attacker,
@@ -259,11 +259,11 @@ function spendAttackAction(run: AttackRun): void {
           }
         : null;
 
-    const spent = off?.bonus
+    const spent = second?.bonus
         ? applyBonusActionUsed(attacker)
         : spendAttack(attacker, flow.ps, params.attack, flow.ctx.rules);
 
-    put(flow, off?.free ?? spent);
+    put(flow, second?.free ?? spent);
 }
 
 function consume(
@@ -526,7 +526,7 @@ function hitResult(run: AttackRun, stage: HitStage): ProcessAttackResult {
         bonusLabel: params.bonusLabel,
         obstacle: params.obstacle,
         noAbilityMod: params.noAbilityMod,
-        cunningStrike: params.cunningStrike,
+        riders: params.riders,
         hitSpells: params.hitSpells,
         battleId,
     });

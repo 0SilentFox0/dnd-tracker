@@ -19,7 +19,7 @@ import { useFormatDuration } from '@/lib/i18n/use-duration';
 import { useText } from '@/lib/i18n/use-text';
 import { cn } from '@/lib/utils';
 import { abilityLabel } from '@/lib/utils/abilities/build/resolve';
-import { canOffHandAttack } from '@/lib/utils/battle/attack/off-hand';
+import { canSecondaryAttack } from '@/lib/utils/battle/attack/secondary-attack';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
 import { IN_FOG } from '@/lib/utils/battle/validation/hidden-by-fog';
 import type { BattleParticipant } from '@/types/battle';
@@ -96,7 +96,7 @@ export function BonusActionPicker({
                     {!ability &&
                         trigger === 'bonusAction' &&
                         onOffHand &&
-                        canOffHandAttack(participant, battle.rules) && (
+                        canSecondaryAttack(participant, battle.rules) && (
                             <HudButton
                                 type="button"
                                 data-ux-tile

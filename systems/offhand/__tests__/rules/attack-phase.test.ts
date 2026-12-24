@@ -98,7 +98,7 @@ const run = (
             attackerId: 'a',
             targetId: 'f',
             attackId: 'm:off',
-            offHand: true,
+            secondary: true,
             d20Roll: 15,
             damageRolls: [3],
             ...data,
@@ -175,8 +175,8 @@ describe('off-hand attack', () => {
         ).toBe(OFFHAND_ERRORS.NOT_LIGHT);
     });
 
-    it('off attack without offHand is rejected', () => {
-        expect(message(() => run(hero(), { offHand: false }))).toBe(
+    it('off attack without the second-attack request is rejected', () => {
+        expect(message(() => run(hero(), { secondary: false }))).toBe(
             API_ERRORS.OFF_HAND_NEEDS_ATTACK
         );
     });
@@ -213,7 +213,7 @@ describe('off-hand attack', () => {
         const h = hero({ attacks: [off, main] });
 
         const second = (attackId?: string, rules = DEFAULT_RULES) =>
-            requestedAttack(h, { attackId, offHand: true }, rules);
+            requestedAttack(h, { attackId, secondary: true }, rules);
 
         expect(findAttack(h, undefined)).toBe(main);
         expect(requestedAttack(h, {}, DEFAULT_RULES)).toBe(main);

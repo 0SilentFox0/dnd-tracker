@@ -27,6 +27,7 @@ import {
     requestedAttack,
     requestedTargetIds,
 } from '@/lib/utils/battle/attack-phase/request';
+import { currentAttackFields } from '@/lib/utils/battle/attack-phase/request-fields';
 import { runAttackPhase } from '@/lib/utils/battle/attack-phase/run-attack-phase';
 import {
     type ActorGuardTexts,
@@ -285,7 +286,7 @@ export function createAttackMutation(
 
         // a resumed attack is stored as it was checked the first time
         const body = resume
-            ? sent
+            ? currentAttackFields(sent)
             : withoutUnseenTargets(ctx, sent.attackerId, sent);
 
         const { endTurn, ...rest } = body;
@@ -334,7 +335,7 @@ export function createAttackMutation(
 
         let participants = ctx.participants;
 
-        if (data.useInspiration) {
+        if (data.rerollToken) {
             if (
                 !canUseInspiration(
                     findParticipant(participants, data.attackerId),

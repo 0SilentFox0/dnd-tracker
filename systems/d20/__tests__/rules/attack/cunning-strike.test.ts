@@ -105,7 +105,7 @@ function foe(conMod: number, dexMod = conMod): BattleParticipant {
 
 function strike(
     ps: BattleParticipant[],
-    cunningStrike?: StrikeRiderEffect[]
+    riders?: StrikeRiderEffect[]
 ) {
     const flow = {
         ps,
@@ -130,7 +130,7 @@ function strike(
         ),
         currentRound: 1,
         battleId: 'b',
-        cunningStrike,
+        riders,
     });
 
     const get = (id: string) =>
@@ -282,7 +282,7 @@ describe('Підступний удар: пропозиція й вартіст�
                     targetId: 't',
                     d20Roll: 15,
                     damageRolls: [1],
-                    cunningStrike: ['trip'],
+                    riders: ['trip'],
                 },
                 DEFAULT_RULES
             )
@@ -295,7 +295,7 @@ describe('Підступний удар: пропозиція й вартіст�
                     targetId: 't',
                     d20Roll: 15,
                     damageRolls: [1],
-                    cunningStrike: ['trip'],
+                    riders: ['trip'],
                 },
                 DEFAULT_RULES
             )

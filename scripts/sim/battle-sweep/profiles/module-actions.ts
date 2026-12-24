@@ -58,8 +58,8 @@ export async function d20ModuleSteps(
 
     return [
         await call('core-action', legendary(), lairAction(dragon, hero)),
-        await strike(false, { useInspiration: true }),
-        await strike(true, { offHand: true }),
+        await strike(false, { rerollToken: true }),
+        await strike(true, { secondary: true }),
     ];
 }
 

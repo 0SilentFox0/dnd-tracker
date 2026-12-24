@@ -73,8 +73,8 @@ vi.mock('@/components/battle/wizards/AuraZonePicker', () => ({
     AuraZonePicker: () => null,
 }));
 vi.mock('@/components/battle/modes', () => ({ modeUiOf: () => undefined }));
-vi.mock('@/lib/utils/battle/attack/off-hand', () => ({
-    canOffHandAttack: () => true,
+vi.mock('@/lib/utils/battle/attack/secondary-attack', () => ({
+    canSecondaryAttack: () => true,
 }));
 vi.mock('@/lib/utils/battle/view', async (orig) => ({
     ...(await orig<object>()),

@@ -4,28 +4,68 @@ import { attackBodySchema } from '@/lib/schemas/battles';
 
 const base = { attackerId: 'r', targetId: 't', d20Roll: 15, damageRolls: [1] };
 
-describe('attackBodySchema cunningStrike', () => {
+describe('attackBodySchema riders', () => {
     it('accepts known effects', () => {
         expect(
             attackBodySchema.parse({
                 ...base,
-                cunningStrike: ['trip', 'poison'],
-            }).cunningStrike
+                riders: ['trip', 'poison'],
+            }).riders
         ).toEqual(['trip', 'poison']);
     });
 
     it('is optional', () => {
-        expect(attackBodySchema.parse(base).cunningStrike).toBeUndefined();
+        expect(attackBodySchema.parse(base).riders).toBeUndefined();
     });
 
     it('rejects unknown effects and an empty list', () => {
         expect(
-            attackBodySchema.safeParse({ ...base, cunningStrike: ['bogus'] })
+            attackBodySchema.safeParse({ ...base, riders: ['bogus'] })
                 .success
         ).toBe(false);
         expect(
-            attackBodySchema.safeParse({ ...base, cunningStrike: [] }).success
+            attackBodySchema.safeParse({ ...base, riders: [] }).success
         ).toBe(false);
+    });
+});
+
+describe('attackBodySchema old field names', () => {
+    it('reads the names that open tabs still send', () => {
+        expect(
+            attackBodySchema.parse({
+                ...base,
+                offHand: true,
+                useInspiration: true,
+                cunningStrike: ['trip'],
+            })
+        ).toEqual({
+            ...base,
+            secondary: true,
+            rerollToken: true,
+            riders: ['trip'],
+            endTurn: false,
+        });
+    });
+
+    it('checks the values under the old names too', () => {
+        expect(
+            attackBodySchema.safeParse({ ...base, cunningStrike: ['bogus'] })
+                .success
+        ).toBe(false);
+    });
+
+    it('keeps the current name when both are sent', () => {
+        expect(
+            attackBodySchema.parse({
+                ...base,
+                offHand: true,
+                secondary: false,
+            }).secondary
+        ).toBe(false);
+    });
+
+    it.each([null, [], 'x'])('still rejects %j', (raw) => {
+        expect(attackBodySchema.safeParse(raw).success).toBe(false);
     });
 });
 

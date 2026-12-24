@@ -93,13 +93,10 @@
     },
     "attackBody": {
         "advantageRoll": "lib/schemas/battles.ts#advantageRoll: z",
-        "cunningStrike": "lib/schemas/battles.ts#cunningStrike: z",
         "d20Roll": "lib/schemas/battles.ts#d20Roll: z",
         "disadvantageRoll": "lib/schemas/battles.ts#disadvantageRoll: z",
-        "offHand": "lib/schemas/battles.ts#offHand: z",
         "rollMode": "lib/schemas/battles.ts#rollMode: z",
-        "secondRolls": "lib/schemas/battles.ts#secondRolls: z",
-        "useInspiration": "lib/schemas/battles.ts#useInspiration: z"
+        "secondRolls": "lib/schemas/battles.ts#secondRolls: z"
     },
     "contract": {
         "attackRoll.advantageUsed": "lib/utils/battle/types/attack.ts#advantageUsed: boolean",

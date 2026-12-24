@@ -29,7 +29,7 @@ describe('attack flow: inspiration', () => {
         expect(s.inspiration).toBe(true);
         expect(s.strikes[0].forced?.mode).toBe('advantage');
         expect(attackPayload(s, 'hero')).toMatchObject({
-            useInspiration: true,
+            rerollToken: true,
         });
     });
 
@@ -44,7 +44,7 @@ describe('attack flow: inspiration', () => {
 
         expect(off.inspiration).toBeUndefined();
         expect(off.strikes[0].forced).toBeUndefined();
-        expect(attackPayload(off, 'hero')).not.toHaveProperty('useInspiration');
+        expect(attackPayload(off, 'hero')).not.toHaveProperty('rerollToken');
     });
 
     it('ignored after the first die is rolled', () => {
@@ -77,13 +77,13 @@ describe('attack flow: Cunning Strike', () => {
         });
 
         expect(attackPayload(on, 'r')).toMatchObject({
-            cunningStrike: ['trip'],
+            riders: ['trip'],
         });
         expect(
             attackPayload(
                 attackFlow(on, { type: 'SET_CUNNING_STRIKE', effects: [] }),
                 'r'
             )
-        ).not.toHaveProperty('cunningStrike');
+        ).not.toHaveProperty('riders');
     });
 });

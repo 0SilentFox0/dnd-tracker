@@ -112,7 +112,7 @@ describe('attack with inspiration', () => {
     it('advantage from inspiration; the flag is spent', async () => {
         const out = await attackMutation(
             ctx(hero(true)),
-            body({ useInspiration: true })
+            body({ rerollToken: true })
         );
 
         const self = out.participants.find(
@@ -123,7 +123,7 @@ describe('attack with inspiration', () => {
         expect(INSPIRATION.of(self)).toEqual({ spent: true });
     });
 
-    it('without useInspiration the flag stays and no advantage', async () => {
+    it('without rerollToken the flag stays and no advantage', async () => {
         const out = await attackMutation(ctx(hero(true)), body());
 
         expect(advantageNotes(out.events)).toBe(0);
@@ -139,7 +139,7 @@ describe('attack with inspiration', () => {
     it('no inspiration or rule off → 422, nothing happens', async () => {
         expect(
             await failure(
-                attackMutation(ctx(hero(false)), body({ useInspiration: true }))
+                attackMutation(ctx(hero(false)), body({ rerollToken: true }))
             )
         ).toEqual({
             code: 'action_rejected',
@@ -149,7 +149,7 @@ describe('attack with inspiration', () => {
             await failure(
                 attackMutation(
                     ctx(hero(true), DEFAULT_RULES),
-                    body({ useInspiration: true })
+                    body({ rerollToken: true })
                 )
             )
         ).toEqual({
@@ -168,7 +168,7 @@ describe('attack with inspiration', () => {
                 attackRolls: [2, 2],
                 secondRolls: [19, 19],
                 damageRolls: [4],
-                useInspiration: true,
+                rerollToken: true,
             })
         );
 

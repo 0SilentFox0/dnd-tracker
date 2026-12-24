@@ -4,7 +4,10 @@ import '@/lib/server/systems/registry';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
 import { attackBodySchema } from '@/lib/schemas/battles';
-import { attackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
+import {
+    type AttackBody,
+    attackMutation,
+} from '@/lib/server/battles/mutations/attack/attack-mutation';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
@@ -88,7 +91,7 @@ const body = (over: Record<string, unknown> = {}) =>
         attackerId: 'hero',
         targetId: 'gob',
         attackId: 'd:off',
-        offHand: true,
+        secondary: true,
         d20Roll: 15,
         damageRolls: [3],
         ...over,
@@ -119,7 +122,23 @@ describe('off-hand attack mutation', () => {
         expect(self.battleData.attacksLeft).toBe(0);
     });
 
-    it('HOMM hero with offHand: 422 rule error', async () => {
+    it('a request stored with the old field name resumes as an off-hand attack', async () => {
+        const out = await attackMutation(
+            ctx(hero(true)),
+            {
+                ...body(),
+                secondary: undefined,
+                offHand: true,
+            } as AttackBody,
+            { seed: 1, choices: {} }
+        );
+
+        expect(
+            out.participants.find((p) => p.basicInfo.id === 'hero')?.actionFlags
+        ).toMatchObject({ hasUsedAction: true, hasUsedBonusAction: true });
+    });
+
+    it('HOMM hero with a second attack: 422 rule error', async () => {
         expect(await failure(attackMutation(ctx(hero(false)), body()))).toEqual(
             {
                 code: 'action_rejected',
@@ -128,14 +147,14 @@ describe('off-hand attack mutation', () => {
         );
     });
 
-    it('off attack without offHand: rejected', async () => {
+    it('off attack without the second-attack request: rejected', async () => {
         const fresh = hero(true);
 
         fresh.actionFlags.hasUsedAction = false;
 
         expect(
             await failure(
-                attackMutation(ctx(fresh), body({ offHand: undefined }))
+                attackMutation(ctx(fresh), body({ secondary: undefined }))
             )
         ).toMatchObject({ message: API_ERRORS.OFF_HAND_NEEDS_ATTACK });
     });

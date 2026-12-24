@@ -29,10 +29,10 @@ export interface ProcessAttackParams {
     bonusPercent?: number;
     bonusLabel?: LogLine;
     actionSpent?: boolean;
-    offHand?: boolean;
+    secondary?: boolean;
     /** The ability modifier is left out of the damage unless it is negative (Cleave) */
     noAbilityMod?: boolean;
-    cunningStrike?: StrikeRiderEffect[];
+    riders?: StrikeRiderEffect[];
     system?: SystemSlot;
     obstacle?: boolean;
     coverAc?: number;

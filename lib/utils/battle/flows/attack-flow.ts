@@ -452,9 +452,9 @@ export function attackPayload(
     const base = {
         attackerId,
         attackId: s.attackId,
-        ...(s.offHand && { offHand: true }),
-        ...(s.inspiration && { useInspiration: true }),
-        ...(s.cunningStrike && { cunningStrike: s.cunningStrike }),
+        ...(s.offHand && { secondary: true }),
+        ...(s.inspiration && { rerollToken: true }),
+        ...(s.cunningStrike && { riders: s.cunningStrike }),
         ...(manual && { rollMode: s.mode }),
         endTurn: false,
     };

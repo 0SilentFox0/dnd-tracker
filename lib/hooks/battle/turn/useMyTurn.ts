@@ -16,7 +16,7 @@ import { useExclusiveTurnFlows } from '@/lib/hooks/battle/turn/useExclusiveTurnF
 import { useMyTurnDialogs } from '@/lib/hooks/battle/turn/useMyTurnDialogs';
 import { useMyTurnIntents } from '@/lib/hooks/battle/turn/useMyTurnIntents';
 import { usePlayerTurn } from '@/lib/hooks/battle/turn/usePlayerTurn';
-import { canOffHandAttack } from '@/lib/utils/battle/attack/off-hand';
+import { canSecondaryAttack } from '@/lib/utils/battle/attack/secondary-attack';
 import { turnAllowsAttack } from '@/lib/utils/battle/flows';
 import { movableZonesOf } from '@/lib/utils/battle/spell/movable-zones';
 import { canCastAnySpell, usableAbilities } from '@/lib/utils/battle/view';
@@ -52,7 +52,7 @@ export function useMyTurn(hero: BattleParticipant, systemRoll: boolean) {
 
     const bonusAvailable =
         bonusAbilities.length > 0 ||
-        canOffHandAttack(hero, battle.rules) ||
+        canSecondaryAttack(hero, battle.rules) ||
         movableZonesOf(battle.map, hero.basicInfo.id, 'bonusAction').length > 0;
 
     const knownSpells = useKnownSpells(hero);

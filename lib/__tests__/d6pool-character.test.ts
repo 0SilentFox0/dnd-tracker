@@ -163,6 +163,9 @@ const NEUTRAL_ATTACK = [
     'serverRoll',
     'secondRoll',
     'damageRolls',
+    'secondary',
+    'rerollToken',
+    'riders',
     'system',
     'endTurn',
 ];
