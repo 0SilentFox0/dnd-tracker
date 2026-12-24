@@ -6,9 +6,9 @@ import { useTranslations } from 'next-intl';
 
 import { ChoiceCard } from '@/components/choices/editor/ChoiceCard';
 import { CustomBackgroundDialog } from '@/components/choices/picker/CustomBackgroundDialog';
-import { useBackgroundFacts } from '@/systems/d20/ui/hero/choices/picker/useBackgroundFacts';
 import { Button } from '@/components/ui/button';
 import { summarize } from '@/lib/utils/characters/classes/summary';
+import { useBackgroundFacts } from '@/systems/d20/ui/hero/choices/picker/useBackgroundFacts';
 import type { BackgroundData } from '@/types/backgrounds';
 import type { FeatData } from '@/types/choices';
 

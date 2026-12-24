@@ -2,14 +2,14 @@
 
 import { useTranslations } from 'next-intl';
 
+import { BackgroundField } from './BackgroundField';
+
 import { ChoicePicker, type PickerContext } from '@/components/choices/picker/ChoicePicker';
 import {
     classPickerContext,
     issueFor,
     pickerBase,
 } from '@/components/choices/picker/picker-context';
-import { BackgroundField } from './BackgroundField';
-
 import { HudButton } from '@/components/hud';
 import { HudSection } from '@/components/hud/form';
 import type { ChoiceRefsView } from '@/lib/hooks/characters';

@@ -3,9 +3,9 @@ import { useState } from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { ChoiceListEditor } from '@/systems/d20/ui/hero/choices/editor/ChoiceListEditor';
 import { CONDITION_LIMITS } from '@/lib/constants/battle';
 import { battleConditionsSchema } from '@/lib/server/battles/mutations/conditions/conditions-mutation';
+import { ChoiceListEditor } from '@/systems/d20/ui/hero/choices/editor/ChoiceListEditor';
 import type { Choice } from '@/types/choices';
 
 vi.mock('@/components/abilities', () => ({

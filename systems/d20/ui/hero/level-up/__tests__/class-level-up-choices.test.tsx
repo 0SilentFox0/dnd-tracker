@@ -9,7 +9,6 @@ import {
 } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { ClassLevelUpDialog } from '@/systems/d20/ui/hero/level-up/ClassLevelUpDialog';
 import {
     featsById,
     refs,
@@ -17,6 +16,7 @@ import {
     sorcerer,
     spells,
 } from '@/lib/utils/characters/choices/__tests__/fixtures';
+import { ClassLevelUpDialog } from '@/systems/d20/ui/hero/level-up/ClassLevelUpDialog';
 
 const submit = vi.fn().mockResolvedValue(true);
 

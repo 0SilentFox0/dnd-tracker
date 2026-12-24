@@ -3,12 +3,12 @@
 import { useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { ChoiceWizard } from '@/systems/d20/ui/hero/choices/picker/ChoiceWizard';
 import { LoadingState } from '@/components/common/states';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { useCampaignRules } from '@/lib/hooks/campaigns';
 import { useCharacter, useChoiceRefs } from '@/lib/hooks/characters';
 import { choicesStateOf } from '@/lib/utils/characters/choices/picks';
+import { ChoiceWizard } from '@/systems/d20/ui/hero/choices/picker/ChoiceWizard';
 
 interface ChoicesDialogProps {
     open: boolean;

@@ -4,13 +4,13 @@ import { useTranslations } from 'next-intl';
 
 import { BackgroundBasicsTab } from './BackgroundBasicsTab';
 
-import { ChoiceListEditor } from '@/systems/d20/ui/hero/choices/editor/ChoiceListEditor';
 import { SourceNotes } from '@/components/content-import/shared/SourceNotes';
 import { HudForm, HudFormPage, HudSection } from '@/components/hud/form';
 import { Button } from '@/components/ui/button';
 import { useBackgroundForm } from '@/lib/hooks/backgrounds';
 import { useBackgroundFormView } from '@/systems/d20/hooks/backgrounds/useBackgroundFormView';
 import { BackgroundPreviewCard } from '@/systems/d20/ui/content/backgrounds/BackgroundPreviewCard';
+import { ChoiceListEditor } from '@/systems/d20/ui/hero/choices/editor/ChoiceListEditor';
 import type { BackgroundData } from '@/types/backgrounds';
 
 const FORM_ID = 'background-form';

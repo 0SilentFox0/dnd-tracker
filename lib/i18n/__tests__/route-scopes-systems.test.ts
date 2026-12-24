@@ -12,8 +12,8 @@ import {
     ENTRIES,
     GRAPHS,
     PAGES,
-    ROLE_GRAPHS,
     renderedSlots,
+    ROLE_GRAPHS,
     systemReads,
 } from '../test/system-reads';
 

@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, it } from 'vitest';
 
-import { ChoicesEditor } from '@/systems/d20/ui/hero/choices/editor/ChoicesEditor';
 import { pickOption } from '@/components/ui/__tests__/radix-select';
 import {
     empty,
@@ -11,6 +10,7 @@ import {
     scores,
     spells,
 } from '@/lib/utils/characters/choices/__tests__/fixtures';
+import { ChoicesEditor } from '@/systems/d20/ui/hero/choices/editor/ChoicesEditor';
 import type { BackgroundData } from '@/types/backgrounds';
 import type { ChoicesState } from '@/types/choices';
 

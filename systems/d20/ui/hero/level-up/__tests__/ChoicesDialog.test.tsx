@@ -2,12 +2,12 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import ChoicesDialog from '@/systems/d20/ui/hero/level-up/ChoicesDialog';
 import {
     featsById,
     refs,
     sorcerer,
 } from '@/lib/utils/characters/choices/__tests__/fixtures';
+import ChoicesDialog from '@/systems/d20/ui/hero/level-up/ChoicesDialog';
 
 const mocks = vi.hoisted(() => ({
     ready: true,

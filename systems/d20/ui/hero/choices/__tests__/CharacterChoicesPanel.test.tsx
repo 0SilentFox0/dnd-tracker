@@ -8,13 +8,13 @@ import {
 } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { CharacterChoicesPanel } from '@/systems/d20/ui/hero/choices/CharacterChoicesPanel';
 import {
     featsById,
     refs,
     scores,
     spells,
 } from '@/lib/utils/characters/choices/__tests__/fixtures';
+import { CharacterChoicesPanel } from '@/systems/d20/ui/hero/choices/CharacterChoicesPanel';
 
 const save = vi.fn().mockResolvedValue(true);
 

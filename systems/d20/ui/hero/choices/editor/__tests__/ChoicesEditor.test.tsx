@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { ChoicesEditor } from '@/systems/d20/ui/hero/choices/editor/ChoicesEditor';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
     empty,
@@ -13,6 +12,7 @@ import {
     sorcerer,
     spells,
 } from '@/lib/utils/characters/choices/__tests__/fixtures';
+import { ChoicesEditor } from '@/systems/d20/ui/hero/choices/editor/ChoicesEditor';
 import type { ChoicesState } from '@/types/choices';
 import type { GameClassData } from '@/types/classes';
 

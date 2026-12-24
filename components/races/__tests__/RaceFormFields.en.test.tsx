@@ -3,8 +3,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { RaceFormFields } from '@/components/races/RaceFormFields';
 import '@/components/systems/registry';
+import { RaceFormFields } from '@/components/races/RaceFormFields';
 import { ConfirmProvider } from '@/components/ui/confirm-dialog';
 import { campaignKeys } from '@/lib/hooks/campaigns/keys';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';

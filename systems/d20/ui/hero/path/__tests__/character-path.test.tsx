@@ -2,12 +2,12 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { CharacterPath } from '@/systems/d20/ui/hero/path/CharacterPath';
 import {
     makeAbility,
     makeClass,
 } from '@/lib/utils/characters/classes/__tests__/class-fixtures';
 import { buildClassProgression } from '@/lib/utils/characters/classes/progression';
+import { CharacterPath } from '@/systems/d20/ui/hero/path/CharacterPath';
 
 const cls = makeClass({
     id: 'f',

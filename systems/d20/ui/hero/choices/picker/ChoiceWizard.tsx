@@ -4,10 +4,10 @@ import { useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { BackgroundPicker } from './BackgroundPicker';
-import { ChoicePicker } from '@/components/choices/picker/ChoicePicker';
-import { issueFor, pickerBase, pickerContextFor } from '@/components/choices/picker/picker-context';
 import { SubclassCard } from './SubclassCard';
 
+import { ChoicePicker } from '@/components/choices/picker/ChoicePicker';
+import { issueFor, pickerBase, pickerContextFor } from '@/components/choices/picker/picker-context';
 import { HudButton } from '@/components/hud';
 import { Button } from '@/components/ui/button';
 import { type ChoiceRefsView, useChoiceWizard } from '@/lib/hooks/characters';

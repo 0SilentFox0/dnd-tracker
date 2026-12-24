@@ -9,8 +9,6 @@ import {
 } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ChoiceWizard } from '@/systems/d20/ui/hero/choices/picker/ChoiceWizard';
-import { SubclassCard } from '@/systems/d20/ui/hero/choices/picker/SubclassCard';
 import type { ChoiceRefsView } from '@/lib/hooks/characters';
 import {
     featsById,
@@ -18,6 +16,8 @@ import {
     scores,
     sorcerer,
 } from '@/lib/utils/characters/choices/__tests__/fixtures';
+import { ChoiceWizard } from '@/systems/d20/ui/hero/choices/picker/ChoiceWizard';
+import { SubclassCard } from '@/systems/d20/ui/hero/choices/picker/SubclassCard';
 import type { ChoicesState, FeatData } from '@/types/choices';
 import type { GameClassData } from '@/types/classes';
 

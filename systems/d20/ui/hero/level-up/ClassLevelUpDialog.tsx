@@ -5,7 +5,6 @@ import { useTranslations } from 'next-intl';
 import { LevelUpChoicesStep } from './LevelUpChoicesStep';
 import { MulticlassReasons } from './MulticlassReasons';
 
-import { SubclassCard } from '@/systems/d20/ui/hero/choices/picker/SubclassCard';
 import { FormAlert } from '@/components/common/states';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -17,6 +16,7 @@ import {
     NEW_CLASS,
     useClassLevelUpForm,
 } from '@/lib/hooks/characters';
+import { SubclassCard } from '@/systems/d20/ui/hero/choices/picker/SubclassCard';
 import type { Character } from '@/types/characters';
 
 interface ClassLevelUpDialogProps {

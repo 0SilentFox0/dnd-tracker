@@ -5,7 +5,6 @@ import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 
 import { useProfile } from '@/components/character-profile/ProfileContext';
-
 import { Button } from '@/components/ui/button';
 import {
     firstOpenSpellKey,

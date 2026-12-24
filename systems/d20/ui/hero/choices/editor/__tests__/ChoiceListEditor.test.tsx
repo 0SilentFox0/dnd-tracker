@@ -3,11 +3,11 @@ import { useState } from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { ChoiceListEditor } from '@/systems/d20/ui/hero/choices/editor/ChoiceListEditor';
 import {
     listOptions,
     pickOption,
 } from '@/components/ui/__tests__/radix-select';
+import { ChoiceListEditor } from '@/systems/d20/ui/hero/choices/editor/ChoiceListEditor';
 import type { Choice, ChoiceOwner } from '@/types/choices';
 
 vi.mock('@/components/abilities', () => ({

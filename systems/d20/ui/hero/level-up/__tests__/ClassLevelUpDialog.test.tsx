@@ -8,11 +8,11 @@ import {
 } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ClassLevelUpDialog } from '@/systems/d20/ui/hero/level-up/ClassLevelUpDialog';
 import {
     makeAbility,
     makeClass,
 } from '@/lib/utils/characters/classes/__tests__/class-fixtures';
+import { ClassLevelUpDialog } from '@/systems/d20/ui/hero/level-up/ClassLevelUpDialog';
 import type { GameClassData } from '@/types/classes';
 
 vi.mock('@/components/ui/select-field', () => ({
