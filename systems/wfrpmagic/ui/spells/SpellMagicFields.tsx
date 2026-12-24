@@ -10,6 +10,7 @@ import { useTranslator } from '@/lib/hooks/systems-kit';
 import {
     asMagicSpell,
     DEFAULT_SPELL_MAGIC,
+    isMagicSpell,
     withSpellMagic,
 } from '@/lib/utils/spells/model/form';
 import { AttributeRows } from '@/systems/wfrpmagic/ui/spells/AttributeRows';
@@ -57,21 +58,19 @@ export function SpellMagicFields({
     formData,
     setFormData,
     conditions,
+    normalise,
 }: SpellMagicFieldsProps) {
     const t = useTranslator();
 
     const magic = formData.casting?.magic ?? DEFAULT_SPELL_MAGIC;
 
-    const needsNormalising =
-        !formData.casting?.magic ||
-        !['auto', 'systemTest'].includes(formData.resolution.kind) ||
-        formData.cost === 'long';
+    const fits = isMagicSpell(formData);
 
-    const normalise = useEffectEvent(() => setFormData(asMagicSpell(formData)));
+    const fit = useEffectEvent(() => normalise(asMagicSpell));
 
     useEffect(() => {
-        if (needsNormalising) normalise();
-    }, [needsNormalising]);
+        if (!fits) fit();
+    }, [fits]);
 
     const te = (key: string) => t(`wfrpMagicEditor.${key}`);
 
