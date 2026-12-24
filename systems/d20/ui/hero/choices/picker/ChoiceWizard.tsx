@@ -3,21 +3,19 @@
 import { useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { BackgroundPicker } from './BackgroundPicker';
+import { BackgroundStep } from './BackgroundStep';
 import { ChoicePicker } from './ChoicePicker';
 import { issueFor, pickerBase, pickerContextFor } from './picker-context';
 import { SubclassCard } from './SubclassCard';
+import { WizardStepHead } from './WizardStepHead';
 
-import { HudButton } from '@/components/hud';
 import { Button } from '@/components/ui/button';
 import { type ChoiceRefsView, useChoiceWizard } from '@/systems/d20/hooks/hero';
 import {
     backgroundConflict,
     picksAtStep,
-    withStepBackground,
     withStepPicks,
     withStepSubclass,
-    type WizardStep,
 } from '@/systems/d20/rules/choices/wizard';
 import type { Character } from '@/types/characters';
 import type { ChoiceHero, ChoicesState } from '@/types/choices';
@@ -31,21 +29,6 @@ interface ChoiceWizardProps {
     options?: { startAt?: string; canCreateBackground?: boolean };
     actions: { onSaved?: (updated: Character) => void; onClose: () => void };
 }
-
-const FEAT_SOURCE = {
-    background: 'background',
-    backgroundFeat: 'background',
-    race: 'race',
-    feat: 'other',
-} as const;
-
-const featSourceOf = ({ choice, source }: WizardStep) => {
-    if (source.owner !== 'class') return FEAT_SOURCE[source.owner];
-
-    if (choice?.featTypes?.includes('fightingStyle')) return 'fightingStyle';
-
-    return choice?.featTypes?.includes('epicBoon') ? 'epicBoon' : 'asi';
-};
 
 export function ChoiceWizard({
     campaignId,
@@ -108,11 +91,6 @@ export function ChoiceWizard({
 
     const last = index === steps.length - 1;
 
-    const sourceKey =
-        step.source.owner === 'class' && step.source.level !== undefined
-            ? 'classLevel'
-            : step.source.owner;
-
     const conflict =
         step.kind === 'background' ? backgroundConflict(data, refs) : null;
 
@@ -123,92 +101,15 @@ export function ChoiceWizard({
 
     return (
         <div className="space-y-4">
-            <p className="hud-sc text-xs text-hud-muted">
-                {t('wizard.step', { n: index + 1, total: steps.length })}
-            </p>
-            <dl className="space-y-1 text-sm">
-                <div className="flex gap-2">
-                    <dt className="text-hud-muted">
-                        {t('wizard.sourceLabel')}
-                    </dt>
-                    <dd>
-                        {sourceKey === 'background' && !step.source.name
-                            ? t('wizard.source.backgroundNone')
-                            : t(`wizard.source.${sourceKey}`, {
-                                  name: step.source.name,
-                                  level: step.source.level ?? 0,
-                              })}
-                    </dd>
-                </div>
-                <div className="flex gap-2">
-                    <dt className="text-hud-muted">{t('wizard.givesLabel')}</dt>
-                    <dd>
-                        {t(
-                            `wizard.gives.${step.kind === 'background' ? 'background' : (step.choice?.kind ?? 'subclass')}`
-                        )}
-                    </dd>
-                </div>
-            </dl>
-            {step.choice?.kind === 'feat' && (
-                <p className="text-xs text-hud-muted">
-                    {t(`wizard.featSource.${featSourceOf(step)}`, {
-                        name: step.source.name,
-                        class: step.source.name,
-                        level: step.source.level ?? 0,
-                    })}
-                </p>
-            )}
+            <WizardStepHead step={step} index={index} total={steps.length} />
             {step.kind === 'background' ? (
-                <div className="space-y-2">
-                    <BackgroundPicker
-                        backgrounds={Object.values(refs.backgroundsById ?? {})}
-                        feats={refs.featsById}
-                        create={
-                            canCreateBackground ? { campaignId } : undefined
-                        }
-                        value={data.backgroundId ?? null}
-                        onChange={(id) =>
-                            set(withStepBackground(wizard.saved, data, id))
-                        }
-                    />
-                    {!data.backgroundId && (
-                        <p className="text-sm text-hud-muted">
-                            {t('wizard.background.pickFirst')}
-                        </p>
-                    )}
-                    {conflict?.kind === 'freeOrigin' && (
-                        <p role="alert" className="text-sm text-hud-danger">
-                            {t('editor.originFirst')}
-                            <HudButton
-                                type="button"
-                                className="ml-2 underline"
-                                onClick={() =>
-                                    set({
-                                        ...data,
-                                        feats: data.feats.filter(
-                                            (f) => f.source !== 'origin'
-                                        ),
-                                    })
-                                }
-                            >
-                                {t('editor.replaceOrigin')}
-                            </HudButton>
-                        </p>
-                    )}
-                    {conflict?.kind === 'duplicate' && (
-                        <p role="alert" className="text-sm text-hud-danger">
-                            {t('wizard.background.featDuplicate', {
-                                name: conflict.name,
-                            })}
-                        </p>
-                    )}
-                    {wizard.saved.backgroundId &&
-                        data.backgroundId !== wizard.saved.backgroundId && (
-                            <p role="alert" className="text-sm text-hud-danger">
-                                {t('wizard.background.resetWarning')}
-                            </p>
-                        )}
-                </div>
+                <BackgroundStep
+                    state={state}
+                    saved={wizard.saved}
+                    refs={refs}
+                    create={canCreateBackground ? { campaignId } : undefined}
+                    conflict={conflict}
+                />
             ) : step.kind === 'subclass' && cls ? (
                 <SubclassCard
                     cls={cls}
