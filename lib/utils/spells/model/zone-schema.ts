@@ -22,6 +22,11 @@ const WhoSchema = z.strictObject({
     exceptTags: z.array(z.string().min(1).max(40)).min(1).max(8).optional(),
 });
 
+export const ZoneEffectSchema = z.discriminatedUnion('kind', [
+    ...BASE_EFFECTS,
+    WhenSchema,
+]);
+
 export const ZoneTriggerSchema = z.object({
     /** Tag filter on the creature the trigger fires for (tags are system-defined); published as `{}` like systemTest */
     who: z
@@ -36,9 +41,7 @@ export const ZoneTriggerSchema = z.object({
             (v) => SystemTestSchema.safeParse(v).success
         )
         .optional(),
-    effects: z
-        .array(z.discriminatedUnion('kind', [...BASE_EFFECTS, WhenSchema]))
-        .max(4),
+    effects: z.array(ZoneEffectSchema).max(4),
     pull: z.literal('centre').optional(),
     attack: z.literal('spell').optional(),
     saveHalf: z.literal(true).optional(),

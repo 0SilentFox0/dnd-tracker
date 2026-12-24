@@ -62,6 +62,7 @@ import {
     TransformSchema,
     WeaponOverrideSchema,
 } from '@/lib/utils/spells/model/schema-cast-effects';
+import { ZoneEffectSchema } from '@/lib/utils/spells/model/zone-schema';
 
 export const pascal = (s: string) =>
     s
@@ -91,6 +92,7 @@ const CORE_SHARED_SCHEMAS: ReadonlyArray<Entry> = [
     [SpellTargetingSchema, 'SpellTargeting'],
     [SpellTargetFilterSchema, 'SpellTargetFilter'],
     [ZoneTriggerSchema, 'ZoneTrigger'],
+    [ZoneEffectSchema, 'ZoneEffect'],
     [TriggerSchema, 'Trigger'],
     [ConditionSchema, 'Condition'],
     [LimitsSchema, 'AbilityLimits'],
