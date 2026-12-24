@@ -3,7 +3,7 @@ import { forEachChoiceOwner } from './walk';
 
 import { textRef } from '@/lib/i18n/text-ref';
 import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
-import type { Ability, AbilitySource } from '@/types/abilities';
+import type { AbilitySource, DerivedAbility } from '@/types/abilities';
 import type { BackgroundData } from '@/types/backgrounds';
 import type {
     CharacterFeat,
@@ -50,7 +50,7 @@ const PICKED_SKILLS: AbilitySource = {
 const skillFlagAbility = (
     list: 'skills' | 'expertise',
     skills: SkillKey[]
-): Ability => ({
+): DerivedAbility => ({
     id: `choice-${list}`,
     name: `choice-${list}`,
     label: textRef(`abilityText.derived.choices.${list}`),
