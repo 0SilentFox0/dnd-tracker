@@ -1,6 +1,6 @@
 import {
-    type AbilityHit,
     abilityDamageRows,
+    type AbilityHit,
     withAbilityDamage,
 } from './ability-hit';
 import { computeHitDamage, type ComputeHitDamageResult } from './compute';
