@@ -8,6 +8,7 @@ import { useImportAiMapping } from './useImportAiMapping';
 import { useImportCore } from './useImportCore';
 
 import { contentExampleUrl } from '@/lib/api/content-import';
+import { useCompendiumAvailable } from '@/lib/hooks/systems';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import { downloadText } from '@/lib/utils/common/download-text';
 import { errorMessage } from '@/lib/utils/common/error-message';
@@ -41,10 +42,19 @@ import type {
 
 export type ImportStep = 'file' | 'columns' | 'preview' | 'result';
 
+const fileErrorText = (t: ReturnType<typeof useTranslator>, e: unknown) =>
+    e instanceof AggregateImportFileError
+        ? t('compendium.errors.compendiumUnsupported')
+        : e instanceof ImportFileError
+          ? t(e.message, e.params)
+          : errorMessage(e, t('contentImport.errors.readFailed'));
+
 export function useContentImport(campaignId: string, kind: ImportKind) {
     const t = useTranslator();
 
     const spec = IMPORT_SPECS[kind];
+
+    const compendium = useCompendiumAvailable(campaignId);
 
     const [aggregateFile, setAggregateFile] = useState<File | null>(null);
 
@@ -104,17 +114,13 @@ export function useContentImport(campaignId: string, kind: ImportKind) {
             ai.clearNotes();
             setStep('columns');
         } catch (e) {
-            if (e instanceof AggregateImportFileError) {
+            if (compendium && e instanceof AggregateImportFileError) {
                 setAggregateFile(next);
 
                 return;
             }
 
-            setError(
-                e instanceof ImportFileError
-                    ? t(e.message, e.params)
-                    : errorMessage(e, t('contentImport.errors.readFailed'))
-            );
+            setError(fileErrorText(t, e));
         }
     }
 
@@ -231,6 +237,7 @@ export function useContentImport(campaignId: string, kind: ImportKind) {
 
     return {
         spec,
+        compendium,
         aggregateFile,
         step,
         file,

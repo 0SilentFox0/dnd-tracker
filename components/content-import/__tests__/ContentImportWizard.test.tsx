@@ -28,6 +28,7 @@ const actions = {
 
 const base = {
     spec: IMPORT_SPECS.units,
+    compendium: true,
     file: {
         name: 'u.csv',
         table: { format: 'csv', headers: ['Назва'], rows: [{ Назва: 'Біс' }] },
@@ -73,6 +74,24 @@ describe('ContentImportWizard', () => {
                 .getAttribute('href')
         ).toBe('/x.csv');
     });
+
+    it.each([true, false])(
+        'the hint about a multi-category JSON follows the rule system: %s',
+        async (compendium) => {
+            await show(
+                {
+                    step: 'file',
+                    file: { name: null, table: null },
+                    compendium,
+                },
+                'en'
+            );
+
+            expect(!!screen.queryByText(/multi-category JSON/)).toBe(
+                compendium
+            );
+        }
+    );
 
     it('English: dialog title and step hint without raw keys', async () => {
         await show({ step: 'file', file: { name: null, table: null } }, 'en');

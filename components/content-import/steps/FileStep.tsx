@@ -24,7 +24,7 @@ export function FileStep({ wizard }: { wizard: ContentImportState }) {
                     if (file) void wizard.actions.selectFile(file);
                 }}
             />
-            <p>{t('aggregateHint')}</p>
+            {wizard.compendium && <p>{t('aggregateHint')}</p>}
             <p className="text-xs text-hud-muted">{t('spreadsheetHint')}</p>
             <a
                 className="text-sm underline"
