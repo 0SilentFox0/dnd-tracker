@@ -347,7 +347,14 @@
   },
   "wfrp": {
     "characteristics": "CHARACTERISTICS",
-    "skills": "SKILLS"
+    "skills": "SKILLS",
+    "pending": {
+      "title": "To apply",
+      "corruption": "Corruption {delta}",
+      "ailment": "{op, select, cure {Cure} other {Inflict}}: {kind, select, festering {festering wound} other {disease}}",
+      "apply": "Apply",
+      "failed": "Could not apply the queue"
+    }
   },
   "attackRoll": {
     "roll": "Roll attack: {name}",

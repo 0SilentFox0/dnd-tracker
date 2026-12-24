@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import type { ReactNode } from 'react';
 import { cleanup, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -11,11 +12,7 @@ import type { CharacterSheet } from '@/types/characters';
 
 enableRealIntl();
 
-const mount = (corruption?: {
-    points: number;
-    threshold: number;
-    mutations: [];
-}) =>
+const mount = (children?: ReactNode) =>
     render(
         <ProfileProvider
             campaignId="c"
@@ -33,29 +30,24 @@ const mount = (corruption?: {
                             fortune: 2,
                             fortuneMax: 4,
                             sin: 0,
-                            ...(corruption && { corruption }),
                         },
                     },
                 } as unknown as CharacterSheet
             }
         >
-            <HeroStats />
+            <HeroStats>{children}</HeroStats>
         </ProfileProvider>
     );
 
 describe('HeroStats', () => {
     afterEach(cleanup);
 
-    it('shows a corruption chip points/threshold', () => {
-        mount({ points: 3, threshold: 6, mutations: [] });
+    it('puts the tiles of a group at the end of the line', () => {
+        const { container } = mount(<b>extra</b>);
 
-        expect(screen.getAllByText('3/6').length).toBeGreaterThan(0);
-    });
-
-    it('omits the chip without corruption', () => {
-        mount();
-
-        expect(screen.queryByText('3/6')).toBeNull();
+        expect(container.querySelector('dl')?.lastElementChild?.textContent).toBe(
+            'extra'
+        );
     });
 
     it('shows Fate left/total and Fortune/max separately', () => {

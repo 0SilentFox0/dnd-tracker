@@ -8,9 +8,12 @@ import { SkillAdvancesEditor } from './SkillAdvancesEditor';
 
 import { HudSection } from '@/components/hud/form';
 import type { StatsFieldsProps } from '@/components/systems/types';
+import { useCampaignRules } from '@/lib/hooks/campaigns';
 
-export function StatsFields({ bindings, part }: StatsFieldsProps) {
+export function StatsFields({ bindings, campaignId, part }: StatsFieldsProps) {
     const t = useTranslations('characters.wfrp');
+
+    const { data: rules } = useCampaignRules(campaignId);
 
     const characteristics = wfrpBinding(bindings.characteristics);
 
@@ -18,7 +21,10 @@ export function StatsFields({ bindings, part }: StatsFieldsProps) {
         <>
             {part !== 'second' && (
                 <HudSection title={t('characteristics')}>
-                    <CharacteristicsEditor binding={characteristics} />
+                    <CharacteristicsEditor
+                        binding={characteristics}
+                        rules={rules}
+                    />
                 </HudSection>
             )}
             {part !== 'first' && (

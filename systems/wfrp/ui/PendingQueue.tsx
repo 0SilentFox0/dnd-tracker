@@ -15,12 +15,12 @@ export function PendingQueue({
     characterId: string;
     pending: WfrpPending;
 }) {
-    const t = useTranslations('wfrpCorruption.pending');
+    const t = useTranslations('characterProfile.wfrp.pending');
 
     const settle = useSettlePending(campaignId, characterId);
 
     return (
-        <div className="border-hud-border space-y-2 rounded-sm border px-2 py-2">
+        <div className="border-hud-border mt-3 space-y-2 rounded-sm border px-2 py-2">
             <p className="text-sm font-medium text-hud-ink">{t('title')}</p>
             <ul className="space-y-1 text-sm text-hud-bone">
                 {pending.corruption !== undefined && (

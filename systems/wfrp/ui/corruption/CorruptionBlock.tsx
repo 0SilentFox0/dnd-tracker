@@ -2,7 +2,6 @@
 
 import { useTranslations } from 'next-intl';
 
-import { PendingQueue } from '../PendingQueue';
 import { GrantCorruptionDialog } from './GrantCorruptionDialog';
 import { MutationEffects } from './MutationEffects';
 
@@ -18,11 +17,7 @@ export function CorruptionBlock() {
 
     const text = useText();
 
-    const block = SHEET_SLOT.read(sheet.systemSlot);
-
-    const c = block?.corruption;
-
-    const pending = block?.pending;
+    const c = SHEET_SLOT.read(sheet.systemSlot)?.corruption;
 
     if (!c) return null;
 
@@ -101,13 +96,6 @@ export function CorruptionBlock() {
                             </li>
                         ))}
                     </ul>
-                )}
-                {pending && (sheet.viewer.isDM || sheet.viewer.isOwner) && (
-                    <PendingQueue
-                        campaignId={campaignId}
-                        characterId={characterId}
-                        pending={pending}
-                    />
                 )}
             </div>
         </HudSection>

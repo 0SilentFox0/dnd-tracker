@@ -305,7 +305,8 @@ export interface SystemUi {
     uiIcons?: Record<string, SystemUiIcon>;
     SpellMagicFields?: ComponentType<SpellMagicFieldsProps>;
     hero?: SystemHeroUi;
-    HeroStats: ComponentType;
+    /** `children` are tiles of a module that claims the slot and wraps it */
+    HeroStats: ComponentType<{ children?: ReactNode }>;
     StatsTab: ComponentType<StatsTabProps>;
     QuickChecks?: ComponentType<Pick<StatsTabProps, 'onRoll' | 'canRoll'>>;
     RollDialogBody: ComponentType<RollDialogBodyProps>;

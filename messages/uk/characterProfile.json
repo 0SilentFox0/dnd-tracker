@@ -347,7 +347,14 @@
   },
   "wfrp": {
     "characteristics": "ХАРАКТЕРИСТИКИ",
-    "skills": "НАВИЧКИ"
+    "skills": "НАВИЧКИ",
+    "pending": {
+      "title": "До застосування",
+      "corruption": "Порча {delta}",
+      "ailment": "{op, select, cure {Зняти} other {Накласти}}: {kind, select, festering {гнійна рана} other {хвороба}}",
+      "apply": "Застосувати",
+      "failed": "Не вдалося застосувати чергу"
+    }
   },
   "attackRoll": {
     "roll": "Кидок атаки: {name}",

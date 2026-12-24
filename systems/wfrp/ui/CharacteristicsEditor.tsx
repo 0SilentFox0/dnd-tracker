@@ -13,19 +13,23 @@ import {
     CHARACTERISTIC_KEYS,
     type Characteristics,
 } from '@/systems/wfrp/rules/characteristics/keys';
+import type { WfrpRulesRef } from '@/systems/wfrp/rules/extensions';
 
 export function CharacteristicsEditor({
     binding: { data, set },
     withExtras = true,
+    rules,
 }: {
     binding: SectionBinding<Characteristics>;
     withExtras?: boolean;
+    /** Absent = every group counts in the total */
+    rules?: WfrpRulesRef;
 }) {
     const t = useTranslations('characters.wfrp');
 
     const tg = useTranslations('gameTerms.characteristics');
 
-    const current = foldCharacteristics(data);
+    const current = foldCharacteristics(data, rules);
 
     const setPer = (
         field: 'base' | 'advances',

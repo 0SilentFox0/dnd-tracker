@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 
 import { CharacteristicsGrid } from './CharacteristicsGrid';
+import { PendingQueue } from './PendingQueue';
 import { SkillsList } from './SkillsList';
 
 import { useProfile } from '@/components/character-profile/ProfileContext';
@@ -11,7 +12,7 @@ import type { StatsTabProps } from '@/components/systems/types';
 import { SHEET_SLOT } from '@/systems/wfrp/rules/slots';
 
 export function StatsTab({ section, onRoll, canRoll }: StatsTabProps) {
-    const { sheet } = useProfile();
+    const { sheet, campaignId, characterId } = useProfile();
 
     const t = useTranslations('characterProfile.wfrp');
 
@@ -26,6 +27,13 @@ export function StatsTab({ section, onRoll, canRoll }: StatsTabProps) {
                 onRoll={onRoll}
                 canRoll={canRoll}
             />
+            {block.pending && (sheet.viewer.isDM || sheet.viewer.isOwner) && (
+                <PendingQueue
+                    campaignId={campaignId}
+                    characterId={characterId}
+                    pending={block.pending}
+                />
+            )}
         </HudSection>
     ) : (
         <HudSection title={t('skills')}>
