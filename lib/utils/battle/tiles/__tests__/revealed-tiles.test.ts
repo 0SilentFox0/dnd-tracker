@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { decodeTileChunk, encodeTileChunk } from '@/lib/utils/battle/tiles/rle';
 import { revealedTiles } from '@/lib/utils/battle/tiles/revealed-tiles';
+import { decodeTileChunk, encodeTileChunk } from '@/lib/utils/battle/tiles/rle';
 
 const chunk = (tiles: Record<number, number>) =>
     encodeTileChunk(
