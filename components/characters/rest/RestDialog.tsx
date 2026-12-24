@@ -17,6 +17,7 @@ const KINDS = ['short', 'long'] as const;
 interface RestDialogProps {
     campaignId: string;
     characters: CharacterListItem[];
+    longRestHitDice: 'half' | 'all';
     open: boolean;
     onOpenChange: (open: boolean) => void;
 }
@@ -24,6 +25,7 @@ interface RestDialogProps {
 export function RestDialog({
     campaignId,
     characters,
+    longRestHitDice,
     open,
     onOpenChange,
 }: RestDialogProps) {
@@ -48,7 +50,7 @@ export function RestDialog({
             open={open}
             onOpenChange={onOpenChange}
             title={t('title')}
-            description={t('description')}
+            description={t('description', { hitDice: longRestHitDice })}
             footer={
                 <Button
                     type="button"

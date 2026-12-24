@@ -18,7 +18,7 @@
   },
   "restDialog": {
     "title": "Rest",
-    "description": "Short: pact slots, “until short rest” charges, the hit dice window. Long: everything, half of the hit dice, exhaustion −1. Dead characters are skipped.",
+    "description": "Short: pact slots, “until short rest” charges, the hit dice window. Long: everything, {hitDice, select, all {all hit dice} other {half of the hit dice}}, exhaustion −1. Dead characters are skipped.",
     "short": "Short",
     "long": "Long",
     "start": "Start rest"

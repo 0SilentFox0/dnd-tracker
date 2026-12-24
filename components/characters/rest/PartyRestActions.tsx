@@ -114,6 +114,7 @@ export function PartyRestActions({
                     <RestDialog
                         campaignId={campaignId}
                         characters={characters}
+                        longRestHitDice={ooc.longRestHitDice}
                         open={v}
                         onOpenChange={(o) => !o && setOpen(null)}
                     />

@@ -41,6 +41,7 @@ describe('RestDialog', () => {
             <RestDialog
                 campaignId="c"
                 characters={[hero('a', 'Ліра'), hero('b', 'Торін')]}
+                longRestHitDice="half"
                 open
                 onOpenChange={onOpenChange}
             />
@@ -67,6 +68,7 @@ describe('RestDialog', () => {
             <RestDialog
                 campaignId="c"
                 characters={[hero('a', 'Ліра')]}
+                longRestHitDice="half"
                 open
                 onOpenChange={() => {}}
             />
