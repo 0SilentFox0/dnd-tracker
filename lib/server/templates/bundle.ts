@@ -12,12 +12,12 @@ import {
 } from './unit-profiles';
 
 import type { ErrorParams } from '@/lib/constants/api-errors';
+import { modelDelegate } from '@/lib/db/model-delegate';
 import {
     type CompendiumBundle,
     type CompendiumBundleDb,
     CompendiumBundleSchema,
 } from '@/lib/server/compendium-import/bundle';
-import { unsafeCast } from '@/lib/utils/common/cast';
 import {
     CORE_TABLE_ORDER,
     MODULE_COLUMN_REFS,
@@ -285,22 +285,5 @@ export function toPrismaJson(row: Record<string, unknown>, t: BundleTableDef) {
     return out;
 }
 
-export interface RowDelegate {
-    findMany(args: unknown): Promise<Array<Record<string, unknown>>>;
-    createMany(args: { data: unknown[] }): Promise<unknown>;
-    updateMany(args: {
-        where: Record<string, unknown>;
-        data: unknown;
-    }): Promise<{ count: number }>;
-    deleteMany(args: {
-        where: Record<string, unknown>;
-    }): Promise<{ count: number }>;
-    groupBy(args: unknown): Promise<CampaignGroup[]>;
-}
-
-type CampaignGroup = { campaignId: string; _count: { _all: number } };
-
 export const delegateOf = (db: TemplateDb, t: BundleTableDef) =>
-    unsafeCast<RowDelegate>(
-        unsafeCast<Record<string, unknown>>(db)[t.delegate]
-    );
+    modelDelegate(db, t.delegate);

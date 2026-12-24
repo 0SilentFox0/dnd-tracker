@@ -1,6 +1,6 @@
 import { Prisma } from '@prisma/client';
 
-import { BUNDLE_TABLES, delegateOf } from './bundle';
+import { BUNDLE_TABLES } from './bundle';
 
 import '@/lib/server/systems/registry';
 import { API_ERRORS } from '@/lib/constants/api-errors';
@@ -10,7 +10,9 @@ import {
     CampaignVisibility,
 } from '@/lib/constants/campaigns';
 import { prisma } from '@/lib/db';
+import { modelDelegate } from '@/lib/db/model-delegate';
 import { ContentError } from '@/lib/server/content/errors';
+import { asRecord } from '@/lib/utils/common/json';
 import { type Ruleset, safeParseRules } from '@/lib/utils/rules/schema';
 import { systemKeyOf } from '@/lib/utils/rules/systems';
 import {
@@ -116,7 +118,7 @@ async function withDetachedCounts<T extends CountedRow>(
 
     const extra = await Promise.all(
         DETACHED_TABLES.map(async (t) => {
-            const groups = await delegateOf(prisma, t).groupBy({
+            const groups = await modelDelegate(prisma, t.delegate).groupBy({
                 by: ['campaignId'],
                 where: { campaignId: { in: ids } },
                 _count: { _all: true },
@@ -124,7 +126,9 @@ async function withDetachedCounts<T extends CountedRow>(
 
             return [
                 t.key,
-                new Map(groups.map((g) => [g.campaignId, g._count._all])),
+                new Map(
+                    groups.map((g) => [g.campaignId, Number(asRecord(g._count)._all)])
+                ),
             ] as const;
         })
     );

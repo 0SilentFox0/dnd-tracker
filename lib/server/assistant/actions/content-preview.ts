@@ -4,6 +4,7 @@ import { cascadeRelationsOf } from './content-dependencies';
 
 import 'server-only';
 import { prisma } from '@/lib/db';
+import { modelDelegate } from '@/lib/db/model-delegate';
 import { moduleContentOperations } from '@/lib/server/content/module-operations';
 import { visibleRows } from '@/lib/server/content/visible-rows';
 import {
@@ -13,10 +14,8 @@ import {
 } from '@/lib/server/templates/bundle';
 import { collectKeysAndStrings } from '@/lib/server/templates/remap-ids';
 import type { Actor } from '@/lib/utils/api/actor';
-import { unsafeCast } from '@/lib/utils/common/cast';
 
 type Row = Record<string, unknown>;
-type Delegate = { findMany: (args: unknown) => Promise<Row[]> };
 
 const CHARACTER_SELECT = {
     id: true,
@@ -77,10 +76,10 @@ export async function contentPreviewState(
                 [
                     table.key,
                     (
-                        (await delegateOf(prisma, table).findMany({
+                        await delegateOf(prisma, table).findMany({
                             where: { campaignId },
                             select: { id: true },
-                        })) as Row[]
+                        })
                     ).map((row) => String(row.id)),
                 ] as const
         )
@@ -102,9 +101,7 @@ export async function contentPreviewState(
     const ownKey = id ? undefined : tableKey(kind);
 
     for (const table of BUNDLE_TABLES) {
-        const delegate = unsafeCast<Delegate>(
-            unsafeCast<Record<string, Delegate>>(prisma)[table.delegate]
-        );
+        const delegate = modelDelegate(prisma, table.delegate);
 
         if (table.key === ownKey) {
             tables[table.key] = await delegate.findMany({
@@ -189,9 +186,7 @@ async function referencing(
             (entry) => entry.key === relation.table
         )!;
 
-        const rows = await unsafeCast<Delegate>(
-            unsafeCast<Record<string, Delegate>>(prisma)[table.delegate]
-        ).findMany({
+        const rows = await modelDelegate(prisma, table.delegate).findMany({
             where: { campaignId, [relation.column]: { in: [...ids] } },
             orderBy: { id: 'asc' },
         });
@@ -219,10 +214,8 @@ export async function contentOperationState(
 
     const body = (input.body ?? {}) as Row;
 
-    const db = unsafeCast<Record<string, Delegate>>(prisma);
-
     const find = (delegate: string, where: Row, select?: Row) =>
-        db[delegate].findMany({
+        modelDelegate(prisma, delegate).findMany({
             where: { campaignId, ...where },
             orderBy: { id: 'asc' },
             ...(select && { select }),

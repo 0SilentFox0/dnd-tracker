@@ -17,9 +17,10 @@ import {
 } from './unit-profile-release';
 
 import { layeredModels } from '@/lib/db/layer/config';
+import { modelDelegate } from '@/lib/db/model-delegate';
 import { bumpContentVersion } from '@/lib/server/campaigns/version';
 import { rowHash } from '@/lib/server/templates/sync/hash';
-import { unsafeCast } from '@/lib/utils/common/cast';
+import { asRecord } from '@/lib/utils/common/json';
 
 export interface PublishResult {
     version: number;
@@ -28,71 +29,52 @@ export interface PublishResult {
     removed: number;
 }
 
-interface BaseDelegate {
-    findMany(
-        args: unknown
-    ): Promise<
-        Array<Record<string, unknown> & { id: string; validFrom: number }>
-    >;
-    createMany(args: { data: unknown[] }): Promise<unknown>;
-    updateMany(args: {
-        where: Record<string, unknown>;
-        data: Record<string, unknown>;
-    }): Promise<unknown>;
-}
-
 const CHUNK = 200;
 
-const baseDelegate = (db: object, t: BundleTableDef) =>
-    unsafeCast<Record<string, BaseDelegate>>(db)[layeredModels()[t.model].base];
+const PROFILE_RELEASES = ['unitProfileRelease', 'spellProfileRelease'];
 
-interface VersionWindow {
-    _max: { validFrom: number | null; validTo: number | null };
+const baseDelegate = (db: object, t: BundleTableDef) =>
+    modelDelegate(db, layeredModels()[t.model].base);
+
+type BaseRow = Record<string, unknown> & { id: string; validFrom: number };
+
+function baseRow(row: Record<string, unknown>): BaseRow {
+    const { id, validFrom } = row;
+
+    if (typeof id !== 'string' || typeof validFrom !== 'number')
+        throw new Error('A base row without id or validFrom');
+
+    return { ...row, id, validFrom };
 }
 
-const profileWindowOf = async (
+async function versionsOf(
     db: object,
-    delegate: 'unitProfileRelease' | 'spellProfileRelease',
+    model: string,
     templateId: string
-): Promise<VersionWindow> =>
-    (await unsafeCast<
-        Record<
-            string,
-            { aggregate(args: unknown): Promise<VersionWindow> } | undefined
-        >
-    >(db)[delegate]?.aggregate({
+): Promise<number[]> {
+    const { _max } = await modelDelegate(db, model).aggregate({
         where: { sourceCampaignId: templateId },
         _max: { validFrom: true, validTo: true },
-    })) ?? { _max: { validFrom: null, validTo: null } };
+    });
+
+    const { validFrom, validTo } = asRecord(_max);
+
+    return [validFrom, validTo].filter((v) => typeof v === 'number');
+}
 
 /** Newest version at which the template's base rows changed; null while it was never published. */
 export async function latestPublishedVersion(
     db: object,
     templateId: string
 ): Promise<number | null> {
-    const windows = await Promise.all(
-        BUNDLE_TABLES.map((t) =>
-            unsafeCast<
-                Record<
-                    string,
-                    { aggregate(args: unknown): Promise<VersionWindow> }
-                >
-            >(db)[layeredModels()[t.model].base].aggregate({
-                where: { sourceCampaignId: templateId },
-                _max: { validFrom: true, validTo: true },
-            })
+    const versions = (
+        await Promise.all(
+            [
+                ...BUNDLE_TABLES.map((t) => layeredModels()[t.model].base),
+                ...PROFILE_RELEASES.filter((model) => Reflect.get(db, model)),
+            ].map((model) => versionsOf(db, model, templateId))
         )
-    );
-
-    const profileWindows = await Promise.all(
-        (['unitProfileRelease', 'spellProfileRelease'] as const).map((d) =>
-            profileWindowOf(db, d, templateId)
-        )
-    );
-
-    const versions = [...windows, ...profileWindows]
-        .flatMap((w) => [w._max.validFrom, w._max.validTo])
-        .filter((v): v is number => v != null);
+    ).flat();
 
     return versions.length ? Math.max(...versions) : null;
 }
@@ -106,9 +88,11 @@ export async function publishTemplateVersion(
 
     const plans = await Promise.all(
         BUNDLE_TABLES.map(async (t) => {
-            const open = await baseDelegate(db, t).findMany({
-                where: { sourceCampaignId: templateId, validTo: null },
-            });
+            const open = (
+                await baseDelegate(db, t).findMany({
+                    where: { sourceCampaignId: templateId, validTo: null },
+                })
+            ).map(baseRow);
 
             const openHashes = new Map(
                 open.map((row) => [row.id, rowHash(row, t)])

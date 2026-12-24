@@ -1,5 +1,5 @@
 import { bypassLayer } from '@/lib/db/content-layer';
-import { unsafeCast } from '@/lib/utils/common/cast';
+import { modelDelegate } from '@/lib/db/model-delegate';
 import {
     MODULE_CONTENT_TABLES,
     MODULE_DETACH_REFS,
@@ -58,10 +58,7 @@ export async function detachRefs(
             ? { ...match, character: { campaignId } }
             : { campaignId, ...match };
 
-        const delegate = unsafeCast<{
-            updateMany(args: unknown): Promise<unknown>;
-            deleteMany(args: unknown): Promise<unknown>;
-        }>(unsafeCast<Record<string, unknown>>(db)[model]);
+        const delegate = modelDelegate(db, model);
 
         await bypassLayer(() =>
             cascade

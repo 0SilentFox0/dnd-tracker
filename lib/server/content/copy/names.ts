@@ -1,11 +1,8 @@
 import 'server-only';
 import { prisma } from '@/lib/db';
+import { modelDelegate } from '@/lib/db/model-delegate';
 import { tableOfKind } from '@/lib/server/templates/bundle';
-import { unsafeCast } from '@/lib/utils/common/cast';
 import type { IdName } from '@/types/common';
-
-type Row = Record<string, string>;
-type Delegate = { findMany(args: unknown): Promise<Row[]> };
 
 export async function loadCopyNames(
     campaignId: string,
@@ -28,13 +25,14 @@ export async function loadCopyNames(
         ? [{ createdAt: 'asc' }, { id: 'asc' }]
         : [{ id: 'asc' }];
 
-    const rows = await unsafeCast<Record<string, Delegate>>(prisma)[
-        table.delegate
-    ].findMany({
+    const rows = await modelDelegate(prisma, table.delegate).findMany({
         where: { campaignId },
         select: { id: true, [field]: true },
         orderBy,
     });
 
-    return rows.map((r) => ({ id: r.id, name: r[field] }));
+    return rows.map((r) => ({
+        id: String(r.id),
+        name: String(r[field] ?? ''),
+    }));
 }

@@ -1,8 +1,8 @@
 import type { Prisma } from '@prisma/client';
 
 import { layeredModels } from '@/lib/db/layer/config';
+import { modelDelegate } from '@/lib/db/model-delegate';
 import { BUNDLE_TABLES } from '@/lib/server/templates/bundle';
-import { unsafeCast } from '@/lib/utils/common/cast';
 
 export async function deleteCampaignRows(
     tx: Prisma.TransactionClient,
@@ -20,18 +20,9 @@ export async function deleteTemplateBaseRows(
     if (!templateIds.length) return;
 
     for (const t of BUNDLE_TABLES) {
-        const delegate = unsafeCast<
-            Record<
-                string,
-                {
-                    deleteMany(args: {
-                        where: { sourceCampaignId: { in: string[] } };
-                    }): Promise<unknown>;
-                }
-            >
-        >(tx)[layeredModels()[t.model].base];
+        const { base } = layeredModels()[t.model];
 
-        await delegate.deleteMany({
+        await modelDelegate(tx, base).deleteMany({
             where: { sourceCampaignId: { in: templateIds } },
         });
     }
