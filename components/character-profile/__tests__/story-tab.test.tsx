@@ -71,6 +71,25 @@ describe('Історія', () => {
         ).toHaveLength(1);
     });
 
+    it('Enter in the goal title saves the goal, not the form around it', async () => {
+        inProfile(sheetFixture);
+
+        const field = (name: string) =>
+            screen.getByRole('textbox', {
+                name: `characterProfile.goals.${name}`,
+            });
+
+        fireEvent.click(
+            screen.getByRole('button', { name: 'characterProfile.goals.add' })
+        );
+        fireEvent.change(field('textField'), { target: { value: 'A horse' } });
+
+        expect(fireEvent.keyDown(field('nameField'), { key: 'Enter' })).toBe(
+            false
+        );
+        await waitFor(() => expect(save).toHaveBeenCalled());
+    });
+
     it('гравець додає ціль — шле свої цілі + нову, без цілей ДМа', async () => {
         inProfile(sheetFixture);
 

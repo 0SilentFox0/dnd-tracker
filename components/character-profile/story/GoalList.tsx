@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { type KeyboardEvent, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Check, Plus, X } from 'lucide-react';
 
@@ -84,6 +84,13 @@ export function GoalList() {
         if (await send(next)) setDraft(null);
     };
 
+    const commitOnEnter = (e: KeyboardEvent) => {
+        if (e.key !== 'Enter' || e.shiftKey) return;
+
+        e.preventDefault();
+        void commit();
+    };
+
     const remove = async (g: CharacterGoal) => {
         if (
             await confirm({
@@ -138,6 +145,7 @@ export function GoalList() {
                             onChange={(e) =>
                                 setDraft({ ...draft, title: e.target.value })
                             }
+                            onKeyDown={commitOnEnter}
                             className="h-11"
                         />
                         <Textarea
@@ -147,12 +155,7 @@ export function GoalList() {
                             onChange={(e) =>
                                 setDraft({ ...draft, text: e.target.value })
                             }
-                            onKeyDown={(e) => {
-                                if (e.key !== 'Enter' || e.shiftKey) return;
-
-                                e.preventDefault();
-                                void commit();
-                            }}
+                            onKeyDown={commitOnEnter}
                             autoFocus
                         />
                     </div>
