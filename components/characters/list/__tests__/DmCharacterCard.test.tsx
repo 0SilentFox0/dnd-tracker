@@ -69,6 +69,35 @@ const renderCard = (c: CharacterListItem) =>
         />
     );
 
+describe('DmCharacterCard initiative', () => {
+    beforeEach(() => {
+        mocks.classMode.mockReturnValue({ enabled: false, byId: {} });
+        mocks.system.mockReturnValue({
+            key: 'dnd5e',
+            system: RULE_SYSTEM_REGISTRY.dnd5e,
+            ready: true,
+        });
+    });
+    afterEach(cleanup);
+
+    const hero = { ...character, dexterity: 16, initiative: 13 };
+
+    it.each([
+        ['roll', '+3', '13'],
+        ['static', '13', '+3'],
+    ] as const)('%s mode shows %s', (mode, shown, hidden) => {
+        const rules = defaultRulesFor({ key: 'dnd5e' });
+
+        mocks.rules.mockReturnValue({
+            data: { ...rules, initiative: { ...rules.initiative, mode } },
+        });
+        renderCard(hero);
+
+        expect(screen.getByText(shown)).toBeTruthy();
+        expect(screen.queryByText(hidden)).toBeNull();
+    });
+});
+
 describe('DmCharacterCard HP', () => {
     beforeEach(() => {
         mocks.rules.mockReturnValue({

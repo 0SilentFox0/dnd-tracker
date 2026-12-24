@@ -119,7 +119,10 @@ export function HeroStats() {
                 index={2}
             >
                 <Value>
-                    <Counted value={sheet.initiative} />
+                    <Counted
+                        value={sheet.initiative}
+                        format={sheet.initiativeRolled && signed}
+                    />
                 </Value>
             </KeyStat>
             <KeyStat

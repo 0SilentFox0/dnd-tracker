@@ -4,7 +4,7 @@ import type { AbilityKey } from '@/lib/constants/abilities';
 import { ARTIFACT_GRID_9 } from '@/lib/constants/artifacts';
 import { CharacterStatus } from '@/lib/constants/characters';
 import { parseGoals } from '@/lib/schemas/character-goals';
-import { staticInitiative } from '@/lib/utils/battle/turn/initiative';
+import { sheetInitiative } from '@/lib/utils/battle/turn/initiative';
 import { describeFeatPicks } from '@/lib/utils/characters/choices/describe';
 import { characterBaseHp } from '@/lib/utils/characters/hero-hp';
 import { readResources } from '@/lib/utils/characters/resources/schema';
@@ -214,7 +214,7 @@ export function buildCharacterSheet(input: SheetInput): CharacterSheet {
                     : []),
             ],
         },
-        initiative: staticInitiative(p, [p], rules),
+        ...sheetInitiative(p, rules),
         speed: p.combatStats.speed,
         targets: targetsOf(p),
         immunities: input.immunities,

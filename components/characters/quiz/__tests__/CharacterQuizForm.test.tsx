@@ -14,7 +14,10 @@ import type { CharacterTypeValue } from '@/lib/constants/characters';
 const FULL = {
     lineage: true,
     identity: { alignments: true },
-    progression: { levels: true },
+    progression: {
+        levels: true,
+        initiativeRange: () => ({ min: 0, max: 20 }),
+    },
     characteristics: { defaults: () => undefined },
 };
 
@@ -54,6 +57,7 @@ vi.mock('@/components/systems', () => ({
 
 vi.mock('@/lib/hooks/campaigns', () => ({
     useCampaignMembers: () => ({ members: state.members, isLoading: false }),
+    useCampaignRules: () => ({ data: {} }),
 }));
 
 vi.mock('@/lib/hooks/races', () => ({
@@ -157,6 +161,7 @@ describe('CharacterQuizForm', () => {
             race: 'Elf',
             class: 'Scout',
         });
+        expect(state.mutate.mock.calls[0][0].combatStats.initiative).toBe(0);
     });
 
     it('has only the steps the core can draw', () => {

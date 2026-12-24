@@ -8,6 +8,7 @@ import { useCharacterQuiz } from './useCharacterQuiz';
 import { useCreateCharacter } from './useCharacters';
 import { useFirstOption } from './useFirstOption';
 import { useQuizLeaveGuard } from './useQuizLeaveGuard';
+import { useStartInitiative } from './useStartInitiative';
 
 import type { CharacterTypeValue } from '@/lib/constants/characters';
 import { useCampaignMembers } from '@/lib/hooks/campaigns';
@@ -122,6 +123,8 @@ export function useDmQuiz({
     });
 
     const { basicInfo, formData } = form;
+
+    useStartInitiative(campaignId, form.combatStats);
 
     useFirstOption(
         basicInfo.data.race,

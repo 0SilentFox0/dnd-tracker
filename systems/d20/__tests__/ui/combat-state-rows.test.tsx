@@ -15,7 +15,7 @@ import { sheetFixture } from '@/components/character-profile/__tests__/sheet-fix
 import { ProfileProvider } from '@/components/character-profile/ProfileContext';
 import { CombatTab } from '@/components/character-profile/tabs/CombatTab';
 import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
-import type { SheetRest } from '@/types/characters';
+import type { CharacterSheet, SheetRest } from '@/types/characters';
 
 const rest: SheetRest = {
     persist: true,
@@ -25,7 +25,11 @@ const rest: SheetRest = {
     xp: null,
 };
 
-const show = (system: string, over: Partial<SheetRest> = {}) =>
+const show = (
+    system: string,
+    over: Partial<SheetRest> = {},
+    sheet: Partial<CharacterSheet> = {}
+) =>
     renderWithConfirm(
         <ProfileProvider
             campaignId="c"
@@ -35,6 +39,7 @@ const show = (system: string, over: Partial<SheetRest> = {}) =>
                 system,
                 attacks: [],
                 rest: { ...rest, ...over },
+                ...sheet,
             }}
             canEdit={false}
         >
@@ -45,6 +50,22 @@ const show = (system: string, over: Partial<SheetRest> = {}) =>
 const HEADING = 'characterProfile.combat.state';
 
 const EXHAUSTION = 'characterProfile.combat.exhaustionLevel';
+
+describe('initiative of the combat tab', () => {
+    afterEach(cleanup);
+
+    const row = (over: Partial<CharacterSheet>) => {
+        show('dnd5e', {}, { initiative: 4, ...over });
+
+        return screen.getByText('gameTerms.stats.initiative').parentElement;
+    };
+
+    it('a rolled initiative reads as a modifier, a fixed one as a number', () => {
+        expect(row({ initiativeRolled: true })).toHaveTextContent('+4');
+        cleanup();
+        expect(row({})).not.toHaveTextContent('+4');
+    });
+});
 
 describe('state section of the combat tab', () => {
     afterEach(cleanup);

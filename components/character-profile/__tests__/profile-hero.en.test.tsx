@@ -53,6 +53,7 @@ describe('character profile (en)', () => {
 
     it('hero chips and the hp breakdown are English without raw keys', async () => {
         const sheet = withSheet({
+            initiativeRolled: true,
             hp: {
                 total: 300,
                 lines: [
@@ -79,6 +80,7 @@ describe('character profile (en)', () => {
 
         expect(screen.getByLabelText('Proficiency')).toBeInTheDocument();
         expect(screen.getByText('Hit dice: 3d10')).toBeInTheDocument();
+        expect(screen.getByText('+4')).toBeInTheDocument();
         expect(container.textContent).not.toMatch(/characterProfile\./);
     });
 

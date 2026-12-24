@@ -45,6 +45,7 @@ const COMPACT_SELECT = {
 const LIST_SELECT = {
     ...COMPACT_SELECT,
     subrace: true,
+    dexterity: true,
     constitution: true,
     archetype: true,
     classes: true,

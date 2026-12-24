@@ -9,6 +9,7 @@ import { bakePassives } from '@/lib/utils/abilities/build/bake';
 import { appendToInitiativeEnd } from '@/lib/utils/battle/summon/append-summoned-unit';
 import {
     calculateInitiative,
+    sheetInitiative,
     sortByInitiative,
     staticInitiative,
 } from '@/lib/utils/battle/turn/initiative';
@@ -169,5 +170,31 @@ describe('initiative mode', () => {
                 rng: fixed(1),
             })
         ).toBe(first.abilities.baseInitiative);
+    });
+});
+
+describe('sheetInitiative', () => {
+    const hero = (base: number) => {
+        const p = withBase('h', base);
+
+        return {
+            ...p,
+            abilities: { ...p.abilities, dexterity: 16, initiativeBonus: 1 },
+        };
+    };
+
+    it('roll mode: the modifier of the roll, whatever base is stored', () => {
+        expect([0, 10].map((b) => sheetInitiative(hero(b), SRD_RULES))).toEqual(
+            [0, 1].map(() => ({ initiative: 4, initiativeRolled: true }))
+        );
+    });
+
+    it('static mode: the stored base with its bonuses', () => {
+        expect(
+            sheetInitiative(
+                hero(12),
+                parseRules({ ...DEFAULT_RULES, initiative: { mode: 'static' } })
+            )
+        ).toEqual({ initiative: 12 });
     });
 });

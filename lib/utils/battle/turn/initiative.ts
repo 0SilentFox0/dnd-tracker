@@ -58,6 +58,24 @@ export const staticInitiative = (
 ): number =>
     calculateInitiative(participant, participants, { rules, roll: false });
 
+/** Roll mode: the modifier the roll adds to its die, the stored base takes no part in it */
+export function sheetInitiative(
+    participant: BattleParticipant,
+    rules: InitiativeRules
+): { initiative: number; initiativeRolled?: true } {
+    if (rules.initiative.mode === 'roll') {
+        const { total, roll } = scoreInitiative(participant, [participant], {
+            rules,
+            rng: () => 0,
+        });
+
+        if (roll !== null)
+            return { initiative: total - roll, initiativeRolled: true };
+    }
+
+    return { initiative: staticInitiative(participant, [participant], rules) };
+}
+
 export function compareInitiative(
     a: BattleParticipant,
     b: BattleParticipant,

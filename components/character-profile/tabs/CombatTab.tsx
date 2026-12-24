@@ -14,6 +14,7 @@ import { systemUiOf } from '@/components/systems';
 import { useCampaignRules } from '@/lib/hooks/campaigns';
 import { useCampaignSystem } from '@/lib/hooks/systems';
 import { targetsLabel } from '@/lib/utils/characters/sheet/targets';
+import { signed } from '@/lib/utils/common/format';
 
 export function CombatTab() {
     const { campaignId, sheet } = useProfile();
@@ -72,7 +73,9 @@ export function CombatTab() {
                             />
                             <CombatRow
                                 label={tg('stats.initiative')}
-                                value={String(sheet.initiative)}
+                                value={(sheet.initiativeRolled ? signed : String)(
+                                    sheet.initiative
+                                )}
                             />
                             <CombatRow
                                 label={tg('stats.speed')}

@@ -181,6 +181,7 @@ export type CharacterListItem = Pick<
     | 'race'
     | 'subrace'
     | 'avatar'
+    | 'dexterity'
     | 'constitution'
     | 'archetype'
     | 'classes'
@@ -302,6 +303,8 @@ export interface CharacterSheet {
     hp: SheetTotal;
     armorClass?: SheetTotal;
     initiative: number;
+    /** `initiative` is a modifier to a roll, not a fixed place in the order */
+    initiativeRolled?: true;
     speed: number;
     morale?: number;
     targets: { min: number; max: number; rangedMax?: number };
