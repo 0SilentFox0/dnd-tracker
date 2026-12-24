@@ -15,9 +15,9 @@ import { useTranslator } from '@/lib/i18n/use-translator';
 import { CHARACTERISTIC_KEYS } from '@/systems/wfrp/constants/characteristics';
 import { WFRP_CONDITION_KEYS } from '@/systems/wfrp/constants/conditions';
 import {
-    MUTATION_EFFECT_LIMITS,
-    MUTATION_EFFECTS_MAX,
-} from '@/systems/wfrp/constants/mutations';
+    SIGNED_EFFECT_LIMITS,
+    SIGNED_EFFECTS_MAX,
+} from '@/systems/wfrp/constants/table-effects';
 import {
     FUMBLE_KINDS,
     MARKER_KEYS,
@@ -31,7 +31,7 @@ const MAX_EFFECTS = 4;
 
 export const effectsMax = (slot: TableSlot) =>
     (MUTATION_SLOTS as readonly string[]).includes(slot)
-        ? MUTATION_EFFECTS_MAX
+        ? SIGNED_EFFECTS_MAX
         : MAX_EFFECTS;
 
 export const newEffect = (type: TableEffect['type']): TableEffect => {
@@ -104,8 +104,8 @@ export function EffectFields({
                 <BoundedNumberInput
                     className="min-h-11 w-20"
                     aria-label={t('amount')}
-                    min={-MUTATION_EFFECT_LIMITS[effect.type]}
-                    max={MUTATION_EFFECT_LIMITS[effect.type]}
+                    min={-SIGNED_EFFECT_LIMITS[effect.type]}
+                    max={SIGNED_EFFECT_LIMITS[effect.type]}
                     value={effect.amount}
                     onCommit={(amount) =>
                         onChange({

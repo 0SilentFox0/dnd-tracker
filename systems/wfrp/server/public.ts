@@ -9,3 +9,9 @@ export {
     talentAbilitiesOf,
 } from '@/systems/wfrp/server/talents';
 export type { PendingSettler } from '@/systems/wfrp/server/extensions';
+export {
+    assertActiveCharacter,
+    type LockedCharacter,
+    type Tx,
+    withLockedCharacter,
+} from '@/systems/wfrp/server/locked-character';

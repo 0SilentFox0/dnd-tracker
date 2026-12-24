@@ -9,9 +9,9 @@ import type {
 
 import { isRecord } from '@/lib/utils/common/is-record';
 import {
-    MUTATION_EFFECT_LIMITS,
-    MUTATION_EFFECTS_MAX,
-} from '@/systems/wfrp/constants/mutations';
+    SIGNED_EFFECT_LIMITS,
+    SIGNED_EFFECTS_MAX,
+} from '@/systems/wfrp/constants/table-effects';
 import { isInt, isStr } from '@/systems/wfrp/rules/guards';
 import type { LogLine } from '@/types/text';
 
@@ -38,7 +38,7 @@ function readText(raw: unknown): LogLine | undefined {
 export function readEffect(raw: unknown): MutationEffect | undefined {
     if (!isRecord(raw)) return undefined;
 
-    const limits = MUTATION_EFFECT_LIMITS;
+    const limits = SIGNED_EFFECT_LIMITS;
 
     if (
         raw.type === 'characteristic' &&
@@ -70,7 +70,7 @@ export function readEffect(raw: unknown): MutationEffect | undefined {
 }
 
 export function readEffects(raw: unknown): MutationEffect[] | undefined {
-    if (!Array.isArray(raw) || raw.length > MUTATION_EFFECTS_MAX)
+    if (!Array.isArray(raw) || raw.length > SIGNED_EFFECTS_MAX)
         return undefined;
 
     const list = raw.map(readEffect);

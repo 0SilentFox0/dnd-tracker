@@ -28,7 +28,12 @@ export {
     skillTarget,
     value,
 } from '@/systems/wfrp/rules/characteristics/derive';
-export type { CharacteristicReader } from '@/systems/wfrp/rules/characteristics/extension-types';
+export type {
+    CharacteristicFold,
+    CharacteristicModifiers,
+    CharacteristicReader,
+    SheetPart,
+} from '@/systems/wfrp/rules/characteristics/extension-types';
 export { foldCharacteristics } from '@/systems/wfrp/rules/characteristics/fold';
 export { keepForeign } from '@/systems/wfrp/rules/characteristics/foreign';
 export { CHARACTERISTIC_KEYS, type CharacteristicKey, type Characteristics, DEFAULT_CHARACTERISTICS, type LedgerEntry, readCharacteristics, SKILL_ADVANCE_KEY_RE, SPEC_RE } from '@/systems/wfrp/rules/characteristics/keys';
@@ -99,6 +104,10 @@ export {
     WFRP_TEST_GROUPS,
 } from '@/systems/wfrp/rules/percentile/test-groups';
 export { unitsSlOf } from '@/systems/wfrp/rules/percentile/units-sl';
+export {
+    SIGNED_EFFECT_LIMITS,
+    SIGNED_EFFECTS_MAX,
+} from '@/systems/wfrp/constants/table-effects';
 export { rollSlot, rowText } from '@/systems/wfrp/rules/tables/resolve';
 export { rollTable } from '@/systems/wfrp/rules/tables/roll-table';
 

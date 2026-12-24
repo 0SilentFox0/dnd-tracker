@@ -10,7 +10,7 @@ import {
     WFRP_CONDITION_KEYS,
     WFRP_CONDITION_MAX_LEVEL,
 } from '@/systems/wfrp/constants/conditions';
-import { MUTATION_EFFECT_LIMITS } from '@/systems/wfrp/constants/mutations';
+import { SIGNED_EFFECT_LIMITS } from '@/systems/wfrp/constants/table-effects';
 import {
     MARKER_KEYS,
     type TableEffect,
@@ -90,8 +90,8 @@ export function CharacteristicEffectFields({
             <BoundedNumberInput
                 className="min-h-11 w-20"
                 aria-label={t('amount')}
-                min={-MUTATION_EFFECT_LIMITS.characteristic}
-                max={MUTATION_EFFECT_LIMITS.characteristic}
+                min={-SIGNED_EFFECT_LIMITS.characteristic}
+                max={SIGNED_EFFECT_LIMITS.characteristic}
                 value={effect.amount}
                 onCommit={(amount) =>
                     onChange({

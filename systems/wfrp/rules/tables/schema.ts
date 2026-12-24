@@ -12,9 +12,9 @@ import {
     type WfrpConditionKey,
 } from '@/systems/wfrp/constants/conditions';
 import {
-    MUTATION_EFFECT_LIMITS,
-    MUTATION_EFFECTS_MAX,
-} from '@/systems/wfrp/constants/mutations';
+    SIGNED_EFFECT_LIMITS,
+    SIGNED_EFFECTS_MAX,
+} from '@/systems/wfrp/constants/table-effects';
 
 export const TABLE_SLOTS = [
     'critHead',
@@ -126,22 +126,22 @@ const MutationEffectSchema = z.discriminatedUnion('type', [
     z.strictObject({
         type: z.literal('characteristic'),
         key: z.enum(CHARACTERISTIC_KEYS),
-        amount: signed(MUTATION_EFFECT_LIMITS.characteristic),
+        amount: signed(SIGNED_EFFECT_LIMITS.characteristic),
     }),
     z.strictObject({
         type: z.literal('move'),
-        amount: signed(MUTATION_EFFECT_LIMITS.move),
+        amount: signed(SIGNED_EFFECT_LIMITS.move),
     }),
     z.strictObject({
         type: z.literal('maxWounds'),
-        amount: signed(MUTATION_EFFECT_LIMITS.maxWounds),
+        amount: signed(SIGNED_EFFECT_LIMITS.maxWounds),
     }),
 ]);
 
 export const MutationRowSchema = z.strictObject({
     max: RowSchema.shape.max,
     text: RowSchema.shape.text,
-    effects: z.array(MutationEffectSchema).max(MUTATION_EFFECTS_MAX),
+    effects: z.array(MutationEffectSchema).max(SIGNED_EFFECTS_MAX),
 });
 
 const rowSchemaOf = (slot: TableSlot) =>
