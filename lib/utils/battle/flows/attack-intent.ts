@@ -5,9 +5,7 @@ import {
 import { pickAttack } from '@/lib/utils/battle/grid/attack-reach';
 import { canStartAttack } from '@/lib/utils/battle/interaction';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
-import {
-    unseenPlaceReason,
-} from '@/lib/utils/battle/validation/unseen-place';
+import { unseenPlaceReason } from '@/lib/utils/battle/validation/unseen-place';
 import type { BattleScene } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';

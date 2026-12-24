@@ -42,38 +42,45 @@ const OPEN: Over = { fog: { ...FOG, mode: 'off' } };
 
 const CASES: [string, BattleParticipant, Over][] = [
     ['the fog', lurker, {}],
-    ['the dark', lurker, { ...OPEN, map: { ...MAP, ambientLight: 'darkness' } }],
+    [
+        'the dark',
+        lurker,
+        { ...OPEN, map: { ...MAP, ambientLight: 'darkness' } },
+    ],
     ['a maze', cornered, { map: MAZE }],
     ['its invisibility', withEffect(lurker, VEIL), OPEN],
 ];
 
-describe.each(CASES)('a hero walks into an enemy hidden by %s', (_n, enemy, over) => {
-    const ctx = contextOf(D20, [hero, enemy], over);
+describe.each(CASES)(
+    'a hero walks into an enemy hidden by %s',
+    (_n, enemy, over) => {
+        const ctx = contextOf(D20, [hero, enemy], over);
 
-    const go = (to: { x: number; y: number }) =>
-        answer(
-            Promise.resolve().then(() =>
-                moveMutation(ctx, { participantId: 'hero', to })
-            )
-        );
+        const go = (to: { x: number; y: number }) =>
+            answer(
+                Promise.resolve().then(() =>
+                    moveMutation(ctx, { participantId: 'hero', to })
+                )
+            );
 
-    it('the players are not told where it is', () => {
-        const { hiddenIds } = partySightOf(
-            { map: over.map ?? MAP, fog: over.fog ?? FOG },
-            ctx.participants
-        );
+        it('the players are not told where it is', () => {
+            const { hiddenIds } = partySightOf(
+                { map: over.map ?? MAP, fog: over.fog ?? FOG },
+                ctx.participants
+            );
 
-        expect([...hiddenIds]).toEqual(['lurker']);
-    });
+            expect([...hiddenIds]).toEqual(['lurker']);
+        });
 
-    it('is told no more than of a cell too far away, and stays where it was', async () => {
-        const spot = enemy.battleData.position!;
+        it('is told no more than of a cell too far away, and stays where it was', async () => {
+            const spot = enemy.battleData.position!;
 
-        const refused = await go(spot);
+            const refused = await go(spot);
 
-        expect(refused).toMatchObject({ code: 'action_rejected' });
-        expect(refused).toEqual(await go(BEYOND_REACH));
-        expect(ctx.participants[0]).toBe(hero);
-        expect(await go({ ...spot, x: spot.x + 1 })).toBe('accepted');
-    });
-});
+            expect(refused).toMatchObject({ code: 'action_rejected' });
+            expect(refused).toEqual(await go(BEYOND_REACH));
+            expect(ctx.participants[0]).toBe(hero);
+            expect(await go({ ...spot, x: spot.x + 1 })).toBe('accepted');
+        });
+    }
+);

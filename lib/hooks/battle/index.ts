@@ -180,7 +180,6 @@ export {
     useHudBlock,
     useHudHotkey,
 } from './scene/useHudVisibility';
-export { useUnseenPlace } from './scene/useUnseenPlace';
 export {
     MAP_TAB,
     type MobileBattleTab,
@@ -198,6 +197,7 @@ export {
 export { useSceneChrome } from './scene/useSceneChrome';
 export { type SceneDrawerKey, useSceneDrawers } from './scene/useSceneDrawers';
 export { useStageLight } from './scene/useStageLight';
+export { useUnseenPlace } from './scene/useUnseenPlace';
 export { useZoneMoveAim } from './scene/useZoneMove';
 export {
     useBattleSpellLibrary,

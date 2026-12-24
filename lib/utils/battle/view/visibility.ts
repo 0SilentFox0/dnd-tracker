@@ -2,10 +2,10 @@ import { bucketOfHp } from './hp-bucket';
 import { type BattleKnowledge, resolveObservedTraits } from './knowledge';
 
 import { ParticipantSide } from '@/lib/constants/battle';
-import { cellKey } from '@/lib/utils/battle/grid/geometry';
 import { lineKey } from '@/lib/i18n/text-ref';
 import { findFlags } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { withSelf } from '@/lib/utils/abilities/engine/core/participants';
+import { cellKey } from '@/lib/utils/battle/grid/geometry';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf, systemKeyOf } from '@/lib/utils/rules/systems';
 import type { BattleScene } from '@/types/api';
@@ -108,22 +108,33 @@ export interface RedactionCtx {
     unseenCells?: ReadonlySet<string>;
 }
 
-const aimsAtUnseen = (
-    { actionDetails }: BattleAction,
-    { unseenCells }: RedactionCtx,
-    byEnemy: boolean
-): boolean => {
-    const cell = actionDetails?.aimCell;
+/** Without the cell of an action aimed where the party sees nobody */
+function withoutUnseenAim(
+    e: BattleAction,
+    viewer: Viewer,
+    { participants, unseenCells }: RedactionCtx
+): BattleAction {
+    const { aimCell, ...actionDetails } = e.actionDetails ?? {};
 
-    return !!cell && (unseenCells ? unseenCells.has(cellKey(cell)) : byEnemy);
-};
+    if (!aimCell) return e;
+
+    const actor = participants.find((p) => p.basicInfo.id === e.actorId);
+
+    const unseen = unseenCells
+        ? unseenCells.has(cellKey(aimCell))
+        : !actor || !canSeeExactStats(actor, viewer);
+
+    return unseen ? { ...e, actionDetails } : e;
+}
 
 export function sanitizeLogEntry(
-    e: BattleAction,
+    entry: BattleAction,
     viewer: Viewer,
     ctx: RedactionCtx
 ): BattleAction {
-    if (viewer.isDM) return e;
+    if (viewer.isDM) return entry;
+
+    const e = withoutUnseenAim(entry, viewer, ctx);
 
     const { participants } = ctx;
 
@@ -155,11 +166,9 @@ export function sanitizeLogEntry(
 
     const sys = details.system;
 
-    const actorHidden = !actor || !canSeeExactStats(actor, viewer);
-
     const casterConditions =
         ((!!sys && !!hook?.actorSecret(sys)) || !!e.log?.some(isMiscastLine)) &&
-        actorHidden;
+        (!actor || !canSeeExactStats(actor, viewer));
 
     const {
         targetAC: _ac,
@@ -168,8 +177,6 @@ export function sanitizeLogEntry(
         system: _s,
         ...rest
     } = details;
-
-    const hideAim = aimsAtUnseen(e, ctx, actorHidden);
 
     const hideNumbers = concealed || !e.targets?.length;
 
@@ -240,8 +247,7 @@ export function sanitizeLogEntry(
         !numbersChanged &&
         redacted === sys &&
         !linesChanged &&
-        !casterConditions &&
-        !hideAim
+        !casterConditions
     )
         return e;
 
@@ -251,8 +257,6 @@ export function sanitizeLogEntry(
         ...(hideNumbers ? rest : full),
         ...(spellAttacks && { spellAttacks }),
     };
-
-    if (hideAim) delete base.aimCell;
 
     const actionDetails = redacted ? { ...base, system: redacted } : base;
 

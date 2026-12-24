@@ -156,7 +156,11 @@ export const withMagicState = (
 export const redactMagicSlot: SlotRedactor = (slot, scope, full) => {
     if (scope !== 'battle') return slot;
 
-    const { channelledSl: _pool, lastCast, ...rest } = MAGIC_EXT.read(full) ?? {};
+    const {
+        channelledSl: _pool,
+        lastCast,
+        ...rest
+    } = MAGIC_EXT.read(full) ?? {};
 
     const { at: _at, targets: _targets, ...cast } = lastCast ?? {};
 

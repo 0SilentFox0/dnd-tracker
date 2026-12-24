@@ -102,40 +102,40 @@ async function castOnce(
     data: SpellRequestData,
     { deps, options, repeated, resume, replay }: CastAttempt
 ): Promise<MutationResult> {
-        const planned = await planCast(ctx, data, {
-            deps,
-            serverRolls: !!options.serverRolls,
-            repeated,
-            serverTargets: !!options.serverTargets,
-        });
+    const planned = await planCast(ctx, data, {
+        deps,
+        serverRolls: !!options.serverRolls,
+        repeated,
+        serverTargets: !!options.serverTargets,
+    });
 
-        if ('result' in planned) return planned.result;
+    if ('result' in planned) return planned.result;
 
-        const { plan } = planned;
+    const { plan } = planned;
 
-        if (replay?.counteredBy !== undefined) {
-            if (!runsCastTest(plan))
-                return counteredResult(plan, replay.counteredBy);
+    if (replay?.counteredBy !== undefined) {
+        if (!runsCastTest(plan))
+            return counteredResult(plan, replay.counteredBy);
 
-            plan.cancelledBy = replay.counteredBy;
-        }
+        plan.cancelledBy = replay.counteredBy;
+    }
 
-        let seed = replay?.seed;
+    let seed = replay?.seed;
 
-        if (
-            !data.preview &&
-            !resume &&
-            seed === undefined &&
-            !options.skipCounter
-        ) {
-            const reply = await openReplyWindow(plan);
+    if (
+        !data.preview &&
+        !resume &&
+        seed === undefined &&
+        !options.skipCounter
+    ) {
+        const reply = await openReplyWindow(plan);
 
-            if ('paused' in reply) return reply.paused;
+        if ('paused' in reply) return reply.paused;
 
-            seed = reply.seed;
-        }
+        seed = reply.seed;
+    }
 
-        return runCast(plan, options, { resume, seed });
+    return runCast(plan, options, { resume, seed });
 }
 
 /** Others may answer the cast: it pauses for them, or goes on with the seed it was probed with. */
@@ -174,21 +174,18 @@ async function runCast(
 
     const mayPause = !data.preview && options.critPause !== false;
 
-    return runWithCritChoice(
-        options.rng ? { ...ctx, rng: options.rng } : ctx,
-        {
-            action: 'spell',
-            actorId: data.casterId,
-            request: { ...data, diceRolls: plan.diceRolls },
-            enabled: ctx.meta.critChoiceByDm && mayPause,
-            resume,
-            seed,
-            reactions: mayPause
-                ? { spells: await reactionSpells(plan.deps, ctx, order) }
-                : undefined,
-            run: (rolls) => executeCast(plan, rolls),
-        }
-    );
+    return runWithCritChoice(options.rng ? { ...ctx, rng: options.rng } : ctx, {
+        action: 'spell',
+        actorId: data.casterId,
+        request: { ...data, diceRolls: plan.diceRolls },
+        enabled: ctx.meta.critChoiceByDm && mayPause,
+        resume,
+        seed,
+        reactions: mayPause
+            ? { spells: await reactionSpells(plan.deps, ctx, order) }
+            : undefined,
+        run: (rolls) => executeCast(plan, rolls),
+    });
 }
 
 async function reactionSpells(

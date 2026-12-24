@@ -61,7 +61,8 @@ function fogFilterScene(
     return {
         ...scene,
         terrain: diffTerrain(before.terrain, after.terrain) ?? undefined,
-        spellZones: diffRecord(before.spellZones, after.spellZones) ?? undefined,
+        spellZones:
+            diffRecord(before.spellZones, after.spellZones) ?? undefined,
         wallSegments:
             diffRecord(before.wallSegments, after.wallSegments) ?? undefined,
     };
@@ -127,8 +128,7 @@ function sightPatch(
 
     const hidden = now.hiddenIds.has(id);
 
-    if (hidden)
-        return was.hiddenIds.has(id) ? null : { unplaced: true };
+    if (hidden) return was.hiddenIds.has(id) ? null : { unplaced: true };
 
     const lit = now.litUnseenIds.has(id);
 

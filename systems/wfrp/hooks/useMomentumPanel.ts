@@ -170,7 +170,7 @@ export function useMomentumPanel(
 
     const status = useBattleSceneStatus();
 
-    const unseenPlace = useUnseenPlace(hero);
+    const unseen = useUnseenPlace(hero);
 
     if (
         editionOf(battle.rules).momentumModel !== 'participant' ||
@@ -264,7 +264,7 @@ export function useMomentumPanel(
     const foesList = (): Target[] =>
         battle.initiativeOrder
             .filter(
-                (p) => p.basicInfo.side !== side && isActive(p) && !unseenPlace(p)
+                (p) => p.basicInfo.side !== side && isActive(p) && !unseen(p)
             )
             .map((p) => ({ id: p.basicInfo.id, name: p.basicInfo.name }));
 
@@ -310,7 +310,7 @@ export function useMomentumPanel(
             distract: canDistract ? foesList() : [],
             inFight: canInFight
                 ? foes
-                      .filter((f) => !unseenPlace(f))
+                      .filter((f) => !unseen(f))
                       .map((f) => ({
                           id: f.basicInfo.id,
                           name: f.basicInfo.name,

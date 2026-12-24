@@ -34,7 +34,10 @@ import { resolveSpellSource } from '@/lib/utils/battle/spell/resolve-source';
 import { splitSaveRolls } from '@/lib/utils/battle/spell/save-rolls';
 import { BattleRuleError, systemEvent } from '@/lib/utils/battle/store';
 import { REJECT } from '@/lib/utils/battle/store/reject';
-import { ALL_SEEN, unseenTargetsOf } from '@/lib/utils/battle/validation/unseen-targets';
+import {
+    ALL_SEEN,
+    unseenTargetsOf,
+} from '@/lib/utils/battle/validation/unseen-targets';
 import { rngOf } from '@/lib/utils/common/rng';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BattleParticipant } from '@/types/battle';
@@ -159,8 +162,7 @@ async function openCast(
         },
     });
 
-    if (data.cancelCasting)
-        return { result: cancelCast(ctx, order, caster) };
+    if (data.cancelCasting) return { result: cancelCast(ctx, order, caster) };
 
     assertMayCast(caster, order);
 
@@ -191,7 +193,8 @@ async function openCast(
         // a preview is free, so an invisible enemy could be sought with it as well
         order: data.preview
             ? order.filter(
-                  ({ basicInfo: { id } }) => !unseen.has(id) && !invisible.has(id)
+                  ({ basicInfo: { id } }) =>
+                      !unseen.has(id) && !invisible.has(id)
               )
             : order,
         unseen,

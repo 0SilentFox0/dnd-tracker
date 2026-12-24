@@ -18,6 +18,7 @@ import {
     type Over,
     row,
     UNKNOWN,
+    UNLIT,
     VEIL,
     withEffect,
 } from './fog-fixtures';
@@ -76,25 +77,60 @@ describe.each([
     it.each([
         ['one', row()],
         ['an area', area()],
-    ])('a preview never tries for free where an invisible enemy is: %s', async (
-        _n,
-        spell
-    ) => {
-        const veiled = withEffect(near, VEIL);
+    ])(
+        'a preview never tries for free where an invisible enemy is: %s',
+        async (_n, spell) => {
+            const veiled = withEffect(near, VEIL);
 
-        const run = (over: Record<string, unknown>) =>
-            answer(
-                cast(
-                    rules,
-                    spell,
-                    [hero, veiled],
-                    { targetIds: ['near'], ...over },
-                    { fog: { ...FOG, mode: 'off' } }
+            const run = (over: Record<string, unknown>) =>
+                answer(
+                    cast(
+                        rules,
+                        spell,
+                        [hero, veiled],
+                        { targetIds: ['near'], ...over },
+                        { fog: { ...FOG, mode: 'off' } }
+                    )
+                );
+
+            expect(await run({ preview: true })).toEqual(UNKNOWN);
+            expect(await run({})).toBe('accepted');
+        }
+    );
+
+    it.each(UNLIT)('an enemy in %s gets the same answer', async (_n, over) => {
+        for (const spell of [row(), area()])
+            expect(
+                await answer(
+                    cast(
+                        rules,
+                        spell,
+                        [hero, near, far],
+                        { targetIds: ['far'] },
+                        over
+                    )
                 )
-            );
+            ).toEqual(UNKNOWN);
+    });
 
-        expect(await run({ preview: true })).toEqual(UNKNOWN);
-        expect(await run({})).toBe('accepted');
+    it('an invisible enemy out of range is refused without a word of the distance', async () => {
+        const short = { kind: 'enemy', range: 20 };
+
+        const party = [hero, near, withEffect(far, VEIL)];
+
+        const open: Over = { fog: { ...FOG, mode: 'off' } };
+
+        const sent = (targeting: object, targetIds: string[]) =>
+            answer(cast(rules, row({ targeting }), party, { targetIds }, open));
+
+        expect(await sent(short, ['far'])).toEqual(UNKNOWN);
+        expect(
+            await sent(
+                { kind: 'area', side: 'enemy', maxTargets: 3, range: 20 },
+                ['near', 'far']
+            )
+        ).toEqual(UNKNOWN);
+        expect(await sent({ kind: 'enemy' }, ['far'])).toBe('accepted');
     });
 
     describe('a preview of an area over seen and hidden enemies', () => {
@@ -156,15 +192,18 @@ describe.each([
     it.each([
         ['another player', 'user-2'],
         ['the DM on the side of the players', 'dm'],
-    ])('an enemy seen only by a hero of %s is hit', async (_n, controlledBy) => {
-        const scout = at(participant('scout', { controlledBy }), 19);
+    ])(
+        'an enemy seen only by a hero of %s is hit',
+        async (_n, controlledBy) => {
+            const scout = at(participant('scout', { controlledBy }), 19);
 
-        const out = await cast(rules, row(), [...party, scout], {
-            targetIds: ['far'],
-        });
+            const out = await cast(rules, row(), [...party, scout], {
+                targetIds: ['far'],
+            });
 
-        expect(hurt(out)).toEqual(['far']);
-    });
+            expect(hurt(out)).toEqual(['far']);
+        }
+    );
 
     it.each<[string, Over]>([
         ['without a map', { map: null }],
@@ -240,9 +279,11 @@ describe.each([
         const chain = area({ chain: true, maxTargets: 2 });
 
         expect(
-            fogSightOfPlayers({ map: MAP, fog: FOG }, [hero, near, next]).hiddenIds.has(
-                'next'
-            )
+            fogSightOfPlayers({ map: MAP, fog: FOG }, [
+                hero,
+                near,
+                next,
+            ]).hiddenIds.has('next')
         ).toBe(true);
         expect(
             hurt(

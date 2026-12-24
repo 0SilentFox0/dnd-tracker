@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { fogSightOfPlayers, fogHiddenIds, fogViewOf } from '../participant-visibility';
+import { fogHiddenIds, fogSightOfPlayers, fogViewOf } from '../participant-visibility';
 
 import { EffectMarker, ParticipantSide } from '@/lib/constants/battle';
 import { CONTROLLED_BY_DM } from '@/lib/constants/characters';

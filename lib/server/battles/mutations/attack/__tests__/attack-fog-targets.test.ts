@@ -123,7 +123,9 @@ describe.each([
             { targetIds: ['HIDDEN'] },
         ]) {
             const [hidden, unknown] = await Promise.all(
-                pair(sent).map((b) => answer(strike(b, [hero, near, far], over)))
+                pair(sent).map((b) =>
+                    answer(strike(b, [hero, near, far], over))
+                )
             );
 
             expect(hidden).not.toBe('accepted');
@@ -134,8 +136,11 @@ describe.each([
     describe('an invisible enemy', () => {
         const veiled = withEffect(far, VEIL);
 
-        const sent = (targetId: string, attacker: BattleParticipant, over = OPEN) =>
-            answer(strike({ targetId }, [attacker, near, veiled], over));
+        const sent = (
+            targetId: string,
+            attacker: BattleParticipant,
+            over = OPEN
+        ) => answer(strike({ targetId }, [attacker, near, veiled], over));
 
         it('in reach is a target', async () => {
             expect(await sent('far', armed(hero, { range: '600 ft' }))).toBe(
@@ -145,7 +150,11 @@ describe.each([
 
         it.each<[string, BattleParticipant, Over]>([
             ['too far', hero, OPEN],
-            ['a weapon that cannot reach', armed(hero, { type: AttackType.MELEE }), OPEN],
+            [
+                'a weapon that cannot reach',
+                armed(hero, { type: AttackType.MELEE }),
+                OPEN,
+            ],
             [
                 'behind a wall',
                 armed(hero, { range: '600 ft' }),
@@ -168,12 +177,15 @@ describe.each([
                 },
                 OPEN,
             ],
-        ])('%s: the answer for an unknown target', async (_n, attacker, over) => {
-            const hidden = await sent('far', attacker, over);
+        ])(
+            '%s: the answer for an unknown target',
+            async (_n, attacker, over) => {
+                const hidden = await sent('far', attacker, over);
 
-            expect(hidden).not.toBe('accepted');
-            expect(hidden).toEqual(await sent('ghost', attacker, over));
-        });
+                expect(hidden).not.toBe('accepted');
+                expect(hidden).toEqual(await sent('ghost', attacker, over));
+            }
+        );
     });
 
     it.each([
@@ -207,17 +219,17 @@ describe.each([
     it.each([
         ['listed first', ['HIDDEN', 'near']],
         ['listed last', ['near', 'HIDDEN']],
-    ])('one hidden among several, %s: only the visible one is attacked', async (
-        _n,
-        targetIds
-    ) => {
-        const [hidden, unknown] = await Promise.all(
-            pair({ targetIds }).map((sent) => strike(sent))
-        );
+    ])(
+        'one hidden among several, %s: only the visible one is attacked',
+        async (_n, targetIds) => {
+            const [hidden, unknown] = await Promise.all(
+                pair({ targetIds }).map((sent) => strike(sent))
+            );
 
-        expect(hurt(hidden)).not.toContain('far');
-        expect(hidden.participants).toEqual(unknown.participants);
-    });
+            expect(hurt(hidden)).not.toContain('far');
+            expect(hidden.participants).toEqual(unknown.participants);
+        }
+    );
 
     it.each<[string, Over]>([
         ['the DM', { isDM: true, userId: 'dm' }],

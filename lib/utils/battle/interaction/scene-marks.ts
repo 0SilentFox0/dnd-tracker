@@ -17,11 +17,11 @@ import type {
     SceneState,
 } from '@/lib/utils/battle/interaction/types';
 import { modeMoveZone } from '@/lib/utils/battle/modes/engine';
+import { isUnseenInvisible } from '@/lib/utils/battle/vision/invisible';
 import {
     lightHiddenIds,
     lightViewersOf,
 } from '@/lib/utils/battle/vision/light-hidden';
-import { isUnseenInvisible } from '@/lib/utils/battle/vision/invisible';
 import type { BattleParticipant } from '@/types/battle';
 import type { GridKind } from '@/types/battle-grid';
 

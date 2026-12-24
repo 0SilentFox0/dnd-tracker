@@ -168,10 +168,13 @@ describe('what a player gets from fully filled objects', () => {
         } = playerDelta('dnd5e');
 
         expect(foe).toMatchSnapshot();
-        expect(pending).toEqual([foe]);
-        expect(pendingSummons).toEqual([foe]);
-        // the fixture carries a banishing effect, so the scene also drops its place on the map
-        expect(initiativeOrder[1]).toEqual(withoutPosition(foe));
+
+        // who waits to enter has no place on the map, and in the scene the fixture is banished
+        const unplaced = withoutPosition(foe);
+
+        expect(pending).toEqual([unplaced]);
+        expect(pendingSummons).toEqual([unplaced]);
+        expect(initiativeOrder[1]).toEqual(unplaced);
     });
 
     it('a patch of an enemy', () => {

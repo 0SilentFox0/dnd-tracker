@@ -37,7 +37,9 @@ function litByUnseen(
 
     const [hidden, shown] = [true, false].map((unseen) =>
         lightEmitters(
-            participants.filter((p) => hiddenIds.has(p.basicInfo.id) === unseen),
+            participants.filter(
+                (p) => hiddenIds.has(p.basicInfo.id) === unseen
+            ),
             map
         )
     );
@@ -75,8 +77,7 @@ export function partySightOf(
 
     const invisibleIds = new Set<string>();
 
-    if (!map)
-        return { hiddenIds, invisibleIds, litUnseenIds: NOBODY, visible };
+    if (!map) return { hiddenIds, invisibleIds, litUnseenIds: NOBODY, visible };
 
     const userIds = playerIdsOf(participants);
 

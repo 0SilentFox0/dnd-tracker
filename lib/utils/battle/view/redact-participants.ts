@@ -249,7 +249,9 @@ export const redactPendingForViewer = (
         : stubReserve(
               redactParticipantsForViewer(
                   viewer,
-                  pending.map((p) => (isExact(p, viewer) ? p : withoutPosition(p))),
+                  pending.map((p) =>
+                      isExact(p, viewer) ? p : withoutPosition(p)
+                  ),
                   rules
               )
           );

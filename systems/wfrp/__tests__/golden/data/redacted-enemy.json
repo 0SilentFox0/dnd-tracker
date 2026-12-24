@@ -74,23 +74,9 @@
       "hero-holy-blade"
      ],
      "lastCast": {
-      "at": {
-       "x": 7,
-       "y": 4
-      },
       "critBonus": "totalPower",
       "sl": 3,
-      "spell": "Spark Flick",
-      "targets": [
-       {
-        "x": 11,
-        "y": 5
-       },
-       {
-        "x": 11,
-        "y": 6
-       }
-      ]
+      "spell": "Spark Flick"
      },
      "lastHand": "cast",
      "malignant": true,
@@ -211,10 +197,6 @@
      },
      "entangledStrength": 45,
      "lastCast": {
-      "at": {
-       "x": 3,
-       "y": 9
-      },
       "sl": 2,
       "spell": "Howling Skull"
      },

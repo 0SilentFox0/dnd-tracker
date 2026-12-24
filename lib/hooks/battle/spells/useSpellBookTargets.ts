@@ -7,8 +7,8 @@ import {
     useBattleSceneData,
     useBattleSceneIntents,
 } from '@/lib/hooks/battle/scene/useBattleScene';
-import { useUnseenPlace } from '@/lib/hooks/battle/scene/useUnseenPlace';
 import { useSeenParticipants } from '@/lib/hooks/battle/scene/useSeenParticipants';
+import { useUnseenPlace } from '@/lib/hooks/battle/scene/useUnseenPlace';
 import { useSpellMapTargeting } from '@/lib/hooks/battle/spells/useSpellMapTargeting';
 import {
     spellAimTargets,

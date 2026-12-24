@@ -260,15 +260,7 @@ interface Strike {
 }
 
 async function strike(
-    {
-        ctx,
-        data,
-        participants,
-        hitSpells,
-        deps,
-        serverRolls,
-        endTurn,
-    }: Strike,
+    { ctx, data, participants, hitSpells, deps, serverRolls, endTurn }: Strike,
     { rng, crit }: { rng: Rng; crit: CritPicker }
 ): Promise<MutationResult> {
     const phase = runAttackPhase({
@@ -302,11 +294,7 @@ async function strike(
         }
     );
 
-    const order = withAmmoSpent(
-        summoned.order,
-        data,
-        ctx.meta.rules
-    );
+    const order = withAmmoSpent(summoned.order, data, ctx.meta.rules);
 
     const actions = phase.allBattleActions.map((a, i, all) =>
         i === all.length - 1 ? withLines(a, summoned.messages) : a
@@ -314,10 +302,7 @@ async function strike(
 
     const events = actions.map(battleActionToEvent);
 
-    const patch = sceneStatePatch(
-        ctx.scene.sceneState,
-        phase.sceneState
-    );
+    const patch = sceneStatePatch(ctx.scene.sceneState, phase.sceneState);
 
     if (!endTurn)
         return {
@@ -341,10 +326,7 @@ async function strike(
         participants: advanced.participants,
         pending: advanced.pending,
         scene: { ...patch, ...advanced.scene },
-        events: [
-            ...events,
-            ...advanced.actions.map(battleActionToEvent),
-        ],
+        events: [...events, ...advanced.actions.map(battleActionToEvent)],
     };
 }
 

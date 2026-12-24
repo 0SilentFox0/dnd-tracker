@@ -229,7 +229,9 @@ const sameDeltaPayload = (
     full: ClientBattleDelta,
     projected: ClientBattleDelta
 ): boolean =>
-    (Object.keys({ ...full, ...projected }) as (keyof ClientBattleDelta)[]).every(
+    (
+        Object.keys({ ...full, ...projected }) as (keyof ClientBattleDelta)[]
+    ).every(
         (key) =>
             full[key] === projected[key] ||
             // `plan: null` of a battle without a plan is nothing to hide

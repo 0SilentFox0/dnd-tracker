@@ -7,6 +7,8 @@ const POSITION_KEYS = [
     'turnStartPosition',
     'facing',
     'litUnseen',
+    // how far it went is a hint too
+    'movementUsed',
 ] as const;
 
 /** Everything a participant says about its cell */

@@ -4,14 +4,18 @@ import '@/lib/server/systems/registry';
 import '@/lib/test/install-systems';
 import { memoryPipeline } from '@/lib/__tests__/helpers/pipeline-memory';
 import {
+    AttackType,
     BattleStatus,
     CombatStatus,
     ParticipantSide,
 } from '@/lib/constants/battle';
 import { CONTROLLED_BY_DM } from '@/lib/constants/characters';
+import { attackBodySchema } from '@/lib/schemas/battles';
+import { attackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
+import { nextTurnMutation } from '@/lib/server/battles/mutations/next-turn/next-turn-mutation';
 import { createRollbackMutation } from '@/lib/server/battles/mutations/rollback/rollback-mutation';
-import { prepareSave } from '@/lib/server/battles/store/prepare-save';
 import { readBattleScene } from '@/lib/server/battles/read-battle';
+import { prepareSave } from '@/lib/server/battles/store/prepare-save';
 import { makeEffect, resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { placed, testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import { applyBattleDelta } from '@/lib/utils/battle/client/apply-delta';
@@ -182,9 +186,7 @@ async function change(
     }: {
         isDM?: boolean;
         over?: Partial<MutationResult>;
-        mutate?: Parameters<
-            typeof runGuardedBattleOperationCore
-        >[3]['mutate'];
+        mutate?: Parameters<typeof runGuardedBattleOperationCore>[3]['mutate'];
     } = {}
 ) {
     const store = memoryPipeline(loadedOf(before, isDM));
@@ -217,10 +219,7 @@ async function change(
 
     const deltas = store.published.map((m) => m.payload as ClientBattleDelta);
 
-    const cached = applyBattleDelta(
-        wire(get(before)),
-        wire(deltas[0])
-    );
+    const cached = applyBattleDelta(wire(get(before)), wire(deltas[0]));
 
     return { public: deltas[0], dm: deltas[1], reply: outcome.delta, cached };
 }
@@ -234,8 +233,10 @@ const CAUSES: [string, State][] = [
     ],
 ];
 
-const patchFoe = (ps: BattleParticipant[], over: Partial<BattleParticipant['battleData']>) =>
-    ps.map((p) => (p.basicInfo.id === 'foe' ? data(p, over) : p));
+const patchFoe = (
+    ps: BattleParticipant[],
+    over: Partial<BattleParticipant['battleData']>
+) => ps.map((p) => (p.basicInfo.id === 'foe' ? data(p, over) : p));
 
 const AIM = actorEvent(1, foeAt(FAR), 'spell', {
     actionDetails: { aimCell: FAR },
@@ -311,7 +312,9 @@ describe.each(CAUSES)('an enemy hidden from the party by %s', (_, state) => {
         for (const isDM of [true, false]) {
             const sent = await change(state, { ps }, { isDM });
 
-            expect(JSON.stringify(sent.public)).not.toMatch(/"x":1[34]/);
+            expect(JSON.stringify(sent.public)).not.toMatch(
+                /"x":1[34]|movementUsed/
+            );
             expect(JSON.stringify(sent.dm)).toContain(JSON.stringify(FARTHER));
             expect(JSON.stringify(sent.reply).includes('"x":14')).toBe(isDM);
             expect(sent.cached).toHaveProperty(
@@ -343,21 +346,25 @@ describe.each(CAUSES)('an enemy hidden from the party by %s', (_, state) => {
             splitParticipant(p, { orderIndex, isPending: false })
         );
 
-        const sent = await change(moved, {}, {
-            mutate: (ctx) => {
-                const old = buildSnapshotState(
-                    ctx.scene,
-                    rows,
-                    diffParticipants(rows, rows),
-                    ctx.meta.map
-                );
+        const sent = await change(
+            moved,
+            {},
+            {
+                mutate: (ctx) => {
+                    const old = buildSnapshotState(
+                        ctx.scene,
+                        rows,
+                        diffParticipants(rows, rows),
+                        ctx.meta.map
+                    );
 
-                return createRollbackMutation(
-                    async () => [{ seq: 4, state: old }],
-                    async () => true
-                )(ctx, { actionIndex: 4 });
-            },
-        });
+                    return createRollbackMutation(
+                        async () => [{ seq: 4, state: old }],
+                        async () => true
+                    )(ctx, { actionIndex: 4 });
+                },
+            }
+        );
 
         expect(JSON.stringify(sent.public)).not.toMatch(/"x":1[34]/);
         expect(sent.public.cancelledFrom).toBe(4);
@@ -413,9 +420,12 @@ const APPEARS: [string, State, State][] = [
 ];
 
 describe.each([
-    ...APPEARS.map(([name, hidden, shown]) => [name, hidden, shown, true] as const),
     ...APPEARS.map(
-        ([name, hidden, shown]) => [`undone: ${name}`, shown, hidden, false] as const
+        ([name, hidden, shown]) => [name, hidden, shown, true] as const
+    ),
+    ...APPEARS.map(
+        ([name, hidden, shown]) =>
+            [`undone: ${name}`, shown, hidden, false] as const
     ),
 ])('%s', (_, before, after, appears) => {
     const changed = {
@@ -444,6 +454,81 @@ describe.each([
     });
 });
 
+describe('a real action of a player', () => {
+    const veil = (p: BattleParticipant) => {
+        const { activeEffects } = unseen(p).battleData;
+
+        return data(p, {
+            activeEffects: activeEffects.map((e) => ({
+                ...e,
+                armed: true,
+                expireAtTurnEnd: true,
+            })),
+        });
+    };
+
+    it('the end of the turn that ends an invisibility shows the enemy', async () => {
+        const state = {
+            map: testMap(16, 6),
+            ps: [veil(foeAt(FAR)), hero, mate],
+        };
+
+        expect(placeOf(get(state).initiativeOrder)).toEqual(NOWHERE);
+
+        const sent = await change(
+            state,
+            {},
+            { mutate: (ctx) => nextTurnMutation(ctx) }
+        );
+
+        const { initiativeOrder } = sent.cached as ReturnType<typeof get>;
+
+        expect(placeOf(initiativeOrder)).toMatchObject({
+            position: FAR,
+            facing: 'e',
+        });
+    });
+
+    it('an attack in the dark tells nothing of the enemies further off', async () => {
+        const sword = {
+            id: 'sword',
+            name: 'Sword',
+            type: AttackType.MELEE,
+            attackBonus: 5,
+            damageDice: '1d8',
+            damageType: 'slashing',
+        };
+
+        const sent = await change(
+            darkState([
+                data(hero, { attacks: [sword] }),
+                data(foeAt(NEAR, 'near'), { position: NEAR }),
+                foeAt(FAR),
+            ]),
+            {},
+            {
+                isDM: false,
+                mutate: (ctx) =>
+                    attackMutation(
+                        ctx,
+                        attackBodySchema.parse({
+                            attackerId: 'hero',
+                            attackId: 'sword',
+                            targetId: 'near',
+                            d20Roll: 15,
+                            damageRolls: [8],
+                        })
+                    ),
+            }
+        );
+
+        expect(sent.public.patched?.map((p) => p.id)).toContain('near');
+
+        for (const part of [sent.public, sent.reply])
+            expect(JSON.stringify(part)).not.toContain('"x":13');
+    });
+});
+
 describe('an enemy in the light of a carrier nobody sees', () => {
     const bearer = (at: GridPoint) => unseen(torch(foeAt(at, 'bearer'), 10));
 
@@ -467,9 +552,7 @@ describe('an enemy in the light of a carrier nobody sees', () => {
 
     it('is gone with the light', async () => {
         const away = party({ x: 15, y: 0 }).ps.map((p) =>
-            p.basicInfo.id === 'bearer'
-                ? data(p, { resolvedAbilities: [] })
-                : p
+            p.basicInfo.id === 'bearer' ? data(p, { resolvedAbilities: [] }) : p
         );
 
         for (const [before, after] of [
@@ -494,10 +577,14 @@ describe('who is one of the party', () => {
     const lit = { x: 12, y: 4 };
 
     it('an enemy only a teammate or an ally of the DM sees is known to all', () => {
-        for (const eyes of [ally('mate', lit, 'u2'), ally('guard', lit, CONTROLLED_BY_DM)])
+        for (const eyes of [
+            ally('mate', lit, 'u2'),
+            ally('guard', lit, CONTROLLED_BY_DM),
+        ])
             expect(
-                placeOf(get(darkState([hero, eyes, foeAt(FAR)])).initiativeOrder)
-                    .position
+                placeOf(
+                    get(darkState([hero, eyes, foeAt(FAR)])).initiativeOrder
+                ).position
             ).toEqual(FAR);
     });
 
@@ -509,7 +596,9 @@ describe('who is one of the party', () => {
 
         for (const map of [DARK, MAZE])
             expect(
-                placeOf(get({ map, ps: [down, mate, foeAt(FAR)] }).initiativeOrder)
+                placeOf(
+                    get({ map, ps: [down, mate, foeAt(FAR)] }).initiativeOrder
+                )
             ).toEqual(NOWHERE);
     });
 
@@ -549,7 +638,9 @@ describe('who is one of the party', () => {
             activeEffects: [
                 ...shown.battleData.activeEffects,
                 makeEffect('glitter', {
-                    abilityEffects: [{ kind: 'flag', flag: 'revealed' }] as never,
+                    abilityEffects: [
+                        { kind: 'flag', flag: 'revealed' },
+                    ] as never,
                 }),
             ],
         });

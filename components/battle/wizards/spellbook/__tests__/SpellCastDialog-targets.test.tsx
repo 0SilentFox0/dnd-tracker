@@ -46,11 +46,7 @@ it('says why a target cannot be chosen', () => {
             inRange: is('near'),
             filteredOut: is('undead'),
             unseenPlace: (p: BattleParticipant) =>
-                is('ghost')(p)
-                    ? IN_FOG
-                    : is('shade')(p)
-                      ? OUT_OF_SIGHT
-                      : null,
+                is('ghost')(p) ? IN_FOG : is('shade')(p) ? OUT_OF_SIGHT : null,
         },
         actions: { close: vi.fn(), back: vi.fn(), toggleTarget: vi.fn() },
     } as unknown as Props['book'];
@@ -60,7 +56,10 @@ it('says why a target cannot be chosen', () => {
     const row = (name: string) => {
         const button = screen.getByText(name).closest('button');
 
-        return [button?.disabled, button?.querySelector('.italic')?.textContent];
+        return [
+            button?.disabled,
+            button?.querySelector('.italic')?.textContent,
+        ];
     };
 
     expect(row('near')).toEqual([false, undefined]);

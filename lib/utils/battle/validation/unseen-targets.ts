@@ -42,9 +42,7 @@ export function unseenTargetsOf(
 
     const { hiddenIds, invisibleIds } = partySightOf(
         fogContextOf(ctx.meta),
-        participants.map((p) =>
-            isFallen(p) && isEnemy(p) ? asStanding(p) : p
-        )
+        participants.map((p) => (isFallen(p) && isEnemy(p) ? asStanding(p) : p))
     );
 
     if (!hiddenIds.size) return ALL_SEEN;
@@ -54,7 +52,9 @@ export function unseenTargetsOf(
         isOffMap(p) || (isOffMap(actor) && canInteract(actor, p));
 
     const enemies = participants
-        .filter((p) => hiddenIds.has(p.basicInfo.id) && isEnemy(p) && !offMap(p))
+        .filter(
+            (p) => hiddenIds.has(p.basicInfo.id) && isEnemy(p) && !offMap(p)
+        )
         .map((p) => p.basicInfo.id);
 
     return {
@@ -106,8 +106,7 @@ export async function runOnUnseenTargets<B extends PickedTargets, R>(
 ): Promise<R> {
     const actor = actorId && findParticipant(ctx.participants, actorId);
 
-    if (!actor || (!body.targetId && !body.targetIds?.length))
-        return run(body);
+    if (!actor || (!body.targetId && !body.targetIds?.length)) return run(body);
 
     const { unseen, invisible } = unseenTargetsOf(ctx, ctx.participants, actor);
 

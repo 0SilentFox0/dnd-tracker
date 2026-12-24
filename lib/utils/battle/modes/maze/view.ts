@@ -149,7 +149,9 @@ export function mazeUnseenIds(
     const litScene = mazeLitScene(map, grid, participants);
 
     const seen = parties.length
-        ? parties.map((own) => sightOf(own, participants, grid, litScene).visibleIds)
+        ? parties.map(
+              (own) => sightOf(own, participants, grid, litScene).visibleIds
+          )
         : [spectatorSees(participants)];
 
     return new Set(

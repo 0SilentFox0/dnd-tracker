@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-    fogSightOfPlayers,
     fogHiddenIds,
     fogModeOf,
+    fogSightOfPlayers,
 } from '../participant-visibility';
 import { withoutPosition } from '../place';
 
