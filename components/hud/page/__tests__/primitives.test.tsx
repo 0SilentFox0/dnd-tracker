@@ -16,11 +16,11 @@ describe('HUD page primitives', () => {
     it('renders asChild without a single-child error', () => {
         const { container } = render(
             <HudCard asChild>
-                <a href="/x">x</a>
+                <a href="#x">x</a>
             </HudCard>
         );
 
-        expect(container.querySelector('a')?.getAttribute('href')).toBe('/x');
+        expect(container.querySelector('a')?.getAttribute('href')).toBe('#x');
     });
 
     it('HudPage carries the HUD surface and page classes', () => {
