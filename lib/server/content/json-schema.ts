@@ -47,7 +47,6 @@ import { allConditionKeys } from '@/lib/utils/rules/systems/lookup';
 import { AttributeEntrySchema } from '@/lib/utils/spells/model/attribute-schema';
 import {
     GrantAbilitySchema,
-    NaturalWeaponSchema,
     SpellCastingTimeSchema,
     SpellCostSchema,
     SpellEffectSchema,
@@ -55,11 +54,14 @@ import {
     SpellTargetFilterSchema,
     SpellTargetingSchema,
     SummonInlineSchema,
+    ZoneTriggerSchema,
+} from '@/lib/utils/spells/model/schema';
+import {
+    NaturalWeaponSchema,
     SuppressConditionsSchema,
     TransformSchema,
     WeaponOverrideSchema,
-    ZoneTriggerSchema,
-} from '@/lib/utils/spells/model/schema';
+} from '@/lib/utils/spells/model/schema-cast-effects';
 
 export const pascal = (s: string) =>
     s
