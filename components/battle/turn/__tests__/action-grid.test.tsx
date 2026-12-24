@@ -31,6 +31,15 @@ const props = {
 describe('ActionGrid', () => {
     afterEach(cleanup);
 
+    it('the hotkey sits in the corner of a tile, the label keeps the whole width', () => {
+        render(<ActionGrid turn={turn(false)} {...props} />);
+
+        const tile = screen.getByRole('button', { name: /Атака/ });
+
+        expect(tile.classList).toContain('relative');
+        expect(tile.querySelector('kbd')?.classList).toContain('absolute');
+    });
+
     it('після паніки дії недоступні, лишається лише «Завершити хід»', () => {
         render(<ActionGrid turn={turn(true)} {...props} />);
 

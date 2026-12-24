@@ -150,9 +150,10 @@ html[data-palette="parchment"] .hud-glass {
 
 .hud-medal-hp-num {
   margin-top: -4px;
-  font-size: 27px;
+  font-size: var(--fit, 27px);
   font-weight: 600;
   line-height: 1;
+  white-space: nowrap;
   color: var(--hud-ink);
   font-variant-numeric: lining-nums tabular-nums;
   text-shadow: 0 1px 2px black;

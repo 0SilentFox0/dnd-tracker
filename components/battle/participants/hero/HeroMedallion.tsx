@@ -2,13 +2,15 @@
 
 import { useMemo } from 'react';
 
-import { HpFigure, ZoomablePortrait } from '@/components/battle/hud';
+import { FittedHpFigure, ZoomablePortrait } from '@/components/battle/hud';
 import { useBattleRules, useBattleSceneData } from '@/lib/hooks/battle';
 import { useTokenCameraFeeds } from '@/lib/hooks/call';
 import { hpRatio } from '@/lib/utils/battle/view';
 import type { BattleParticipant } from '@/types/battle';
 
 const PORTRAIT = 128;
+
+const HP_FIT = { maxPx: 27, minPx: 12, boxPx: 150 };
 
 export function HeroMedallion({
     hero,
@@ -52,9 +54,12 @@ export function HeroMedallion({
                 </span>
             )}
             <div data-slot="hero-hp" className="hud-medal-hp">
-                <span className="hud-medal-hp-num">
-                    <HpFigure participant={hero} prefix={hpLabel.prefix} />
-                </span>
+                <FittedHpFigure
+                    participant={hero}
+                    prefix={hpLabel.prefix}
+                    fit={HP_FIT}
+                    className="hud-medal-hp-num"
+                />
                 <div className="hud-medal-hp-bar">
                     <i style={{ width: `${hpRatio(hero) * 100}%` }} />
                 </div>

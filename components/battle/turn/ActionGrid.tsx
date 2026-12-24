@@ -33,7 +33,7 @@ const Tile = ({
             disabled={used}
             onClick={onClick}
             className={cn(
-                'flex h-16 min-w-0 items-center gap-3 border px-3.5 text-left text-[var(--ink)] disabled:opacity-50',
+                'relative flex h-16 min-w-0 items-center gap-3 border px-3 text-left text-[var(--ink)] disabled:opacity-50',
                 primary
                     ? 'border-hud-accent bg-hud-panel-2'
                     : 'border-white/25 bg-black/55'
@@ -50,7 +50,7 @@ const Tile = ({
             {hotkey !== undefined && (
                 <kbd
                     aria-hidden
-                    className="shrink-0 rounded-sm border border-white/25 px-1.5 text-xs text-hud-soft"
+                    className="absolute top-1 right-1 rounded-sm border border-white/25 px-1.5 text-xs leading-4 text-hud-soft"
                 >
                     {hotkey}
                 </kbd>

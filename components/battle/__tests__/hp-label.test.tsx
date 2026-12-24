@@ -37,6 +37,29 @@ describe('hpLabel: підпис HP за системою', () => {
         }
     });
 
+    it('HeroMedallion: a figure with the label shrinks to one line, a bare one keeps its size', () => {
+        const sizeOf = (system?: string) => {
+            const { wrapper, me } = fakeScene({ system });
+
+            const { container } = render(
+                <HeroMedallion hero={me} small={false} />,
+                { wrapper }
+            );
+
+            const size = container
+                .querySelector<HTMLElement>('.hud-medal-hp-num')
+                ?.style.getPropertyValue('--fit');
+
+            cleanup();
+
+            return parseFloat(size ?? '');
+        };
+
+        expect(sizeOf()).toBe(27);
+        expect(sizeOf('wfrp')).toBeLessThan(27);
+        expect(sizeOf('wfrp')).toBeGreaterThan(18);
+    });
+
     it('ParticipantDetails: той самий підпис, що й у медальйоні', () => {
         for (const [system, wounds] of [
             [undefined, false],

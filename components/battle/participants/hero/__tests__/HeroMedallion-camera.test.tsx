@@ -17,7 +17,7 @@ vi.mock('@/lib/hooks/battle', () => ({
     useBattleRules: () => ({ hpLabel: { prefix: '' }, levels: false }),
 }));
 vi.mock('@/components/battle/hud', () => ({
-    HpFigure: () => null,
+    FittedHpFigure: () => null,
     ZoomablePortrait: (p: unknown) => {
         m.portrait(p);
 
