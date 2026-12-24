@@ -1,7 +1,7 @@
 import type { Prisma } from '@prisma/client';
 
 import 'server-only';
-import { prisma } from '@/lib/db';
+import { prisma } from '@/lib/server/systems/kit';
 import { formatSkillResponse } from '@/systems/skilltrees/server/content/format-skill-response';
 import { formatSkillsListResponse } from '@/systems/skilltrees/server/content/format-skills-response';
 
