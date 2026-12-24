@@ -1,30 +1,23 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useTranslations } from 'next-intl';
-import { Images } from 'lucide-react';
 
 import '@/components/hud/tool/hud-tool.css';
 import { ToastHost } from '@/components/common/shell/ToastHost';
-import { EmptyState } from '@/components/common/states';
 import { HudPage } from '@/components/hud/page';
 import { CopySlidesDialog } from '@/components/show/editor/menu/CopySlidesDialog';
-import type { SlideMenuActions } from '@/components/show/editor/menu/slide-menu-items';
-import { OverlayPickerDialog } from '@/components/show/editor/overlay/OverlayPickerDialog';
 import { SlideDialog } from '@/components/show/editor/SlideDialog';
-import { AddSlidesMenu } from '@/components/show/editor/workspace/AddSlidesMenu';
 import { DeckEditorHeader } from '@/components/show/editor/workspace/DeckEditorHeader';
-import { SlideCanvas } from '@/components/show/editor/workspace/SlideCanvas';
+import { DeckOverlayPicker } from '@/components/show/editor/workspace/DeckOverlayPicker';
+import { DeckWorkspace } from '@/components/show/editor/workspace/DeckWorkspace';
 import { SlideDropZone } from '@/components/show/editor/workspace/SlideDropZone';
-import { SlideFilmstrip } from '@/components/show/editor/workspace/SlideFilmstrip';
-import { SlideInspector } from '@/components/show/editor/workspace/SlideInspector';
-import { SlidePager } from '@/components/show/editor/workspace/SlidePager';
 import { useMediaQuery, useNotify } from '@/lib/hooks/common';
 import {
     useDeck,
     useDeckEditor,
     useDeckEditorKeys,
+    useDeckShowActions,
     useDeckWorkspace,
     useLayerEditing,
     useShowControl,
@@ -40,8 +33,6 @@ export function DeckEditorPageClient({
     campaignId: string;
     deck: SlideDeck;
 }) {
-    const t = useTranslations('show');
-
     const router = useRouter();
 
     const notify = useNotify();
@@ -73,7 +64,7 @@ export function DeckEditorPageClient({
 
     const { draft, dispatch, dirty, saving } = editor;
 
-    const { selected, selectedId, index } = workspace;
+    const { selected, selectedId } = workspace;
 
     const layerEdit = useLayerEditing({ editor, slide: selected, notify });
 
@@ -100,84 +91,21 @@ export function DeckEditorPageClient({
         },
     });
 
-    const startShow = async (slideId?: string) => {
-        if (dirty && !(await editor.save())) return;
+    const { startShow, menu: showMenu } = useDeckShowActions({
+        deck: { id: deck.id, slides: live.slides },
+        editor,
+        control,
+        show,
+        onStarted: () => router.push(`/campaigns/${campaignId}/show`),
+    });
 
-        if (await control.send({ action: 'open', deckId: deck.id, slideId }))
-            router.push(`/campaigns/${campaignId}/show`);
-    };
-
-    const savedIds = useMemo(
-        () => new Set(live.slides.map((s) => s.id)),
-        [live.slides]
-    );
-
-    const coverId =
-        show?.cover?.deckId === deck.id ? show.cover.slide.id : null;
-
-    const menu: SlideMenuActions = {
-        cover: {
-            coverId,
-            savedIds,
-            toggle: (id, isCover) =>
-                void control.send(
-                    isCover
-                        ? { action: 'clearCover' }
-                        : { action: 'setCover', deckId: deck.id, slideId: id }
-                ),
-        },
-        duplicate: (id) => dispatch({ type: 'duplicate', id }),
-        replaceImage: (id, file) => void editor.upload.replaceImage(id, file),
-        startFrom: (id) => void startShow(id),
-        copyTo: setCopyId,
-        toggleHidden: (id) =>
-            dispatch({
-                type: 'update',
-                id,
-                patch: {
-                    hidden: !draft.slides.find((s) => s.id === id)?.hidden,
-                },
-            }),
-    };
+    const menu = { ...showMenu, copyTo: setCopyId };
 
     const choose = (id: string) => {
         workspace.select(id);
 
         if (!wide) setDialogId(id);
     };
-
-    const filmstrip = (
-        <SlideFilmstrip
-            orientation={wide ? 'vertical' : 'horizontal'}
-            slides={draft.slides}
-            selectedId={selectedId}
-            actions={{
-                select: workspace.select,
-                open: choose,
-                dispatch,
-                remove: workspace.removeWithUndo,
-                menu,
-            }}
-            add={
-                <AddSlidesMenu
-                    campaignId={campaignId}
-                    upload={editor.upload}
-                    count={draft.slides.length}
-                    onTextAdded={choose}
-                    compact={!wide}
-                />
-            }
-            footer={
-                wide && selected ? (
-                    <SlidePager
-                        index={index}
-                        count={draft.slides.length}
-                        onStep={workspace.step}
-                    />
-                ) : undefined
-            }
-        />
-    );
 
     return (
         <HudPage
@@ -199,51 +127,15 @@ export function DeckEditorPageClient({
                 data-tour="show.editor"
             >
                 <SlideDropZone drop={drop} className="lg:h-full lg:min-h-0">
-                    <div className="grid gap-4 lg:h-full lg:min-h-0 lg:grid-cols-[11rem_minmax(0,1fr)_20rem] lg:grid-rows-[minmax(0,1fr)]">
-                        {wide && (
-                            <div className="h-full min-h-0">{filmstrip}</div>
-                        )}
-                        {selected ? (
-                            <SlideCanvas
-                                slide={selected}
-                                index={index}
-                                count={draft.slides.length}
-                                onStep={workspace.step}
-                                edit={wide ? layerEdit : undefined}
-                                wide={wide}
-                            />
-                        ) : (
-                            <EmptyState
-                                icon={Images}
-                                title={t('deckEditor.emptyTitle')}
-                                description={t('deckEditor.emptyDescription')}
-                            />
-                        )}
-                        {wide && (
-                            <aside className="ds-panel h-full min-h-0 overflow-y-auto rounded-xl p-3">
-                                <SlideInspector
-                                    campaignId={campaignId}
-                                    slide={
-                                        selected
-                                            ? { slide: selected, index }
-                                            : null
-                                    }
-                                    revision={editor.revision}
-                                    actions={{
-                                        dispatch,
-                                        close: () => undefined,
-                                        menu: {
-                                            ...menu,
-                                            remove: workspace.removeWithUndo,
-                                        },
-                                        layers: layerEdit,
-                                    }}
-                                    variant="panel"
-                                />
-                            </aside>
-                        )}
-                    </div>
-                    {!wide && filmstrip}
+                    <DeckWorkspace
+                        campaignId={campaignId}
+                        editor={editor}
+                        workspace={workspace}
+                        menu={menu}
+                        wide={wide}
+                        onOpen={choose}
+                        layerEdit={layerEdit}
+                    />
                 </SlideDropZone>
             </div>
             <SlideDialog
@@ -256,34 +148,10 @@ export function DeckEditorPageClient({
                     layers: layerEdit,
                 }}
             />
-            <OverlayPickerDialog
+            <DeckOverlayPicker
                 campaignId={campaignId}
-                open={layerEdit.overlayPicker.open}
-                onOpenChange={layerEdit.overlayPicker.setOpen}
-                onPick={{
-                    upload: async (file) => {
-                        const up = await editor.upload.uploadOverlay(file);
-
-                        if (!up) return;
-
-                        layerEdit.actions.addOverlay(
-                            { kind: 'upload', url: up.url },
-                            up.aspect
-                        );
-                        layerEdit.overlayPicker.setOpen(false);
-                    },
-                    content: (o) => {
-                        layerEdit.actions.addOverlay(
-                            {
-                                kind: 'content',
-                                url: o.imageUrl,
-                                ref: { type: o.type, id: o.id },
-                            },
-                            null
-                        );
-                        layerEdit.overlayPicker.setOpen(false);
-                    },
-                }}
+                upload={editor.upload}
+                layerEdit={layerEdit}
             />
             <CopySlidesDialog
                 campaignId={campaignId}
