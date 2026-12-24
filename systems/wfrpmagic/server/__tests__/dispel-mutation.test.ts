@@ -1,8 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { dispelMutation, dispelSchema } from '@/systems/wfrpmagic/server/dispel-mutation';
-import { malignantMutation } from '@/systems/wfrpmagic/server/malignant-mutation';
-
 import '@/lib/server/systems/registry';
 import { ParticipantSide } from '@/lib/constants/battle';
 import {
@@ -14,6 +11,8 @@ import { slotOf } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { magicState, withMagicState } from '@/systems/wfrpmagic/rules/state';
+import { dispelMutation, dispelSchema } from '@/systems/wfrpmagic/server/dispel-mutation';
+import { malignantMutation } from '@/systems/wfrpmagic/server/malignant-mutation';
 import type { BattleParticipant } from '@/types/battle';
 
 const rulesOf = (preset: 'canon5e' | 'legacy') =>

@@ -1,6 +1,5 @@
-import { targetHasTag } from '@/systems/wfrp/rules/public';
-
 import type { AttributeEntry } from '@/lib/utils/battle/kit';
+import { targetHasTag } from '@/systems/wfrp/rules/public';
 import type { BattleParticipant } from '@/types/battle';
 
 /** Whether an attribute entry's `tags` filter lets it land on the target */

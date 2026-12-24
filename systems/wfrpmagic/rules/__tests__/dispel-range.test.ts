@@ -3,12 +3,12 @@ import { describe, expect, it } from 'vitest';
 import { caster } from './fixtures';
 
 import { RulesetSchema } from '@/lib/utils/rules/schema';
+import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import {
     dispelSpotsOf,
     dispelSpotsOfCast,
     isDispelRange,
 } from '@/systems/wfrpmagic/rules/dispel-range';
-import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
 const rules = RulesetSchema.parse(WFRP_RULES);

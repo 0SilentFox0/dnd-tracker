@@ -1,6 +1,5 @@
-import { magicState } from '@/systems/wfrpmagic/rules/state';
-
 import { textRef } from '@/lib/utils/battle/kit';
+import { magicState } from '@/systems/wfrpmagic/rules/state';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
 
 const EPOCH = new Date(0);

@@ -1,3 +1,9 @@
+import { findParticipant, replaceParticipant, type Ruleset, textRef } from '@/lib/utils/battle/kit';
+import type { Rng } from '@/lib/utils/common/rng';
+import type {
+    ApplyDamageConsequences,
+    SystemConditionResult,
+} from '@/lib/utils/rules/systems/types';
 import {
     applyWfrpConditionTo,
     editionOf,
@@ -9,15 +15,8 @@ import {
     wfrpState,
     withWfrpState,
 } from '@/systems/wfrp/rules/public';
-import { magicState, withMagicState } from '@/systems/wfrpmagic/rules/state';
 import { CHANNEL_MISCAST_STEP, SIN_WRATH_STEP } from '@/systems/wfrpmagic/rules/constants';
-
-import { findParticipant, replaceParticipant, type Ruleset, textRef } from '@/lib/utils/battle/kit';
-import type { Rng } from '@/lib/utils/common/rng';
-import type {
-    ApplyDamageConsequences,
-    SystemConditionResult,
-} from '@/lib/utils/rules/systems/types';
+import { magicState, withMagicState } from '@/systems/wfrpmagic/rules/state';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 

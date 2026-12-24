@@ -1,6 +1,5 @@
-import { magicState, withMagicState } from '@/systems/wfrpmagic/rules/state';
-
 import type { TurnStateReset } from '@/lib/utils/rules/systems/types';
+import { magicState, withMagicState } from '@/systems/wfrpmagic/rules/state';
 
 export const wfrpResetMagicState: TurnStateReset = (p, scope) => {
     if (scope !== 'turn') return p;

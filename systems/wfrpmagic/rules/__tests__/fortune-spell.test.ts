@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { wfrpCastTest } from '@/systems/wfrpmagic/rules/cast-test';
 import { caster } from './fixtures';
 
 import { mulberry32 } from '@/lib/utils/common/rng';
@@ -11,6 +10,7 @@ import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
 import { wfrpPersist } from '@/systems/wfrp/rules/state-parts';
 import { wfrpRoundOrder } from '@/systems/wfrp/rules/turn/round-order';
+import { wfrpCastTest } from '@/systems/wfrpmagic/rules/cast-test';
 import type { BattleParticipant } from '@/types/battle';
 
 const omen = (over: object = {}) =>

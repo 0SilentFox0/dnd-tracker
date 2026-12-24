@@ -1,10 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { conditionLevel } from '@/systems/wfrp/rules/conditions/levels';
-import { wfrpLoreAttribute } from '@/systems/wfrpmagic/rules/attribute';
-
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import type { SpellMagic } from '@/lib/utils/spells/model/schema';
+import { conditionLevel } from '@/systems/wfrp/rules/conditions/levels';
+import { wfrpLoreAttribute } from '@/systems/wfrpmagic/rules/attribute';
 
 const magic = (condition: string): SpellMagic => ({
     cn: 4,

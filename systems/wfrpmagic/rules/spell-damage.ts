@@ -1,3 +1,14 @@
+import type { SpellMagic } from '@/lib/utils/battle/kit';
+import { stepRow } from '@/lib/utils/battle/kit';
+import { dynamicTextRef, textRef } from '@/lib/utils/battle/kit';
+import { attributesOf } from '@/lib/utils/battle/kit';
+import { signed } from '@/lib/utils/common/format';
+import type {
+    MitigateResult,
+    MitigateStep,
+    RuleSystemMagic,
+    SpellPowerSource,
+} from '@/lib/utils/rules/systems/types';
 import {
     ACTION_SLOT,
     apAt,
@@ -23,18 +34,6 @@ import {
 import { entryReaches } from '@/systems/wfrpmagic/rules/attribute-tags';
 import { channelGainUpdate } from '@/systems/wfrpmagic/rules/channel-gain';
 import { castVariantOf } from '@/systems/wfrpmagic/rules/variant';
-
-import type { SpellMagic } from '@/lib/utils/battle/kit';
-import { stepRow } from '@/lib/utils/battle/kit';
-import { dynamicTextRef, textRef } from '@/lib/utils/battle/kit';
-import { attributesOf } from '@/lib/utils/battle/kit';
-import { signed } from '@/lib/utils/common/format';
-import type {
-    MitigateResult,
-    MitigateStep,
-    RuleSystemMagic,
-    SpellPowerSource,
-} from '@/lib/utils/rules/systems/types';
 import type { BattleParticipant } from '@/types/battle';
 
 type Ctx<K extends 'spellPower' | 'soakSpellDamage'> = Parameters<

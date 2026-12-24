@@ -12,11 +12,11 @@ import { castSpell } from '@/lib/utils/battle/spell';
 import { dismissExpiredSummons } from '@/lib/utils/battle/summon/dismiss';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import type { SpellDefinition } from '@/lib/utils/spells/model/schema';
-import { caster as wfrpCaster } from '@/systems/wfrpmagic/rules/__tests__/fixtures';
-import { applyWfrpSlay } from '@/systems/wfrpmagic/rules/slay';
 import { wfrpResistTest } from '@/systems/wfrp/rules/percentile/resist-test';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { trait } from '@/systems/wfrp/rules/traits/__tests__/fixtures';
+import { caster as wfrpCaster } from '@/systems/wfrpmagic/rules/__tests__/fixtures';
+import { applyWfrpSlay } from '@/systems/wfrpmagic/rules/slay';
 import type { BattleParticipant } from '@/types/battle';
 
 const RULES = RulesetSchema.parse({ ...WFRP_RULES, edition: { preset: 'canon5e' } });

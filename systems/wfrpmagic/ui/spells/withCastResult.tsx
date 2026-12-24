@@ -1,7 +1,6 @@
-import { CastResultLines } from '@/systems/wfrpmagic/ui/battle/CastResultLines';
-
 import type { ActionResultProps, SystemUi } from '@/components/systems/types';
 import { ACTION_SLOT } from '@/systems/wfrp/rules/public';
+import { CastResultLines } from '@/systems/wfrpmagic/ui/battle/CastResultLines';
 
 export const withCastResult = (Base: SystemUi['ActionResult']) =>
     function ActionResultWithCast(props: ActionResultProps) {

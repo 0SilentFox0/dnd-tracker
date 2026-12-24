@@ -1,3 +1,6 @@
+import { type Ruleset, textRef } from '@/lib/utils/battle/kit';
+import { rollDie } from '@/lib/utils/common/dice';
+import type { Rng } from '@/lib/utils/common/rng';
 import {
     bonus,
     editionOf,
@@ -11,12 +14,8 @@ import {
     WFRP_TEST_GROUPS,
     wfrpTestBonus,
 } from '@/systems/wfrp/rules/public';
-import { magicState, withMagicState } from '@/systems/wfrpmagic/rules/state';
 import { CHANNEL_LOSS_DIE, CHANNEL_MAX_SL, WORST_ROLL } from '@/systems/wfrpmagic/rules/constants';
-
-import { type Ruleset, textRef } from '@/lib/utils/battle/kit';
-import { rollDie } from '@/lib/utils/common/dice';
-import type { Rng } from '@/lib/utils/common/rng';
+import { magicState, withMagicState } from '@/systems/wfrpmagic/rules/state';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 

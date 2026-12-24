@@ -1,7 +1,7 @@
 import { isRecord } from '@/lib/utils/common/is-record';
 import { WFRP_CONDITION_KEYS } from '@/systems/wfrp/constants/conditions';
-import { WFRP_TEST_KEYS } from '@/systems/wfrpmagic/rules/test-keys';
 import { DIFFICULTY_SL } from '@/systems/wfrp/rules/percentile/difficulty';
+import { WFRP_TEST_KEYS } from '@/systems/wfrpmagic/rules/test-keys';
 
 const conditionIssue = (what: string, key: unknown, allowed: readonly string[]) =>
     typeof key === 'string' && allowed.includes(key)

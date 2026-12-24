@@ -2,12 +2,11 @@
 import { cleanup, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { MagicTab } from '@/systems/wfrpmagic/ui/MagicTab';
-
 import { sheetFixture } from '@/components/character-profile/__tests__/sheet-fixture';
 import { ProfileProvider } from '@/components/character-profile/ProfileContext';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
+import { MagicTab } from '@/systems/wfrpmagic/ui/MagicTab';
 import type { CharacterSheet } from '@/types/characters';
 import type { BookSpell } from '@/types/spells';
 

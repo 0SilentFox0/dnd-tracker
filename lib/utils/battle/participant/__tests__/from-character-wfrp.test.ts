@@ -11,8 +11,8 @@ import {
 } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import { ARMOUR_SL_PER_AP } from '@/systems/wfrp/rules/equipment/constants';
-import { armourSl } from '@/systems/wfrpmagic/rules/armour';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
+import { armourSl } from '@/systems/wfrpmagic/rules/armour';
 
 const character = {
     id: 'ch1',

@@ -1,27 +1,26 @@
 import { describe, expect, it } from 'vitest';
 
-import { bookExample } from '@/systems/wfrp/__tests__/canon/book-example';
-
 import { applyDamageConsequences } from '@/lib/utils/battle/damage/consequences';
 import { mulberry32 } from '@/lib/utils/common/rng';
 import { type Ruleset, RulesetSchema } from '@/lib/utils/rules/schema';
 import type { CastTestCtx } from '@/lib/utils/rules/systems/types';
 import type { SpellMagic } from '@/lib/utils/spells/model/schema';
+import { bookExample } from '@/systems/wfrp/__tests__/canon/book-example';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics';
 import { wfrpAbilitiesOf } from '@/systems/wfrp/rules/combat/participant';
-import { caster } from '@/systems/wfrpmagic/rules/__tests__/fixtures';
-import { armourSl } from '@/systems/wfrpmagic/rules/armour';
-import { wfrpCastTest } from '@/systems/wfrpmagic/rules/cast-test';
-import { WFRP_TESTED_MAGIC } from '@/systems/wfrpmagic/rules';
-import { wfrpMiscast } from '@/systems/wfrpmagic/rules/miscast';
-import { OVERCAST_COLUMNS } from '@/systems/wfrpmagic/rules/overcast';
 import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { ACTION_SLOT } from '@/systems/wfrp/rules/slots';
 import { wfrpState } from '@/systems/wfrp/rules/state';
-import { magicState, withMagicState } from '@/systems/wfrpmagic/rules/state';
 import { DEFAULT_TABLES } from '@/systems/wfrp/rules/tables/defaults';
 import { WfrpFortuneInputSchema } from '@/systems/wfrp/server/attack-input';
+import { WFRP_TESTED_MAGIC } from '@/systems/wfrpmagic/rules';
+import { caster } from '@/systems/wfrpmagic/rules/__tests__/fixtures';
+import { armourSl } from '@/systems/wfrpmagic/rules/armour';
+import { wfrpCastTest } from '@/systems/wfrpmagic/rules/cast-test';
+import { wfrpMiscast } from '@/systems/wfrpmagic/rules/miscast';
+import { OVERCAST_COLUMNS } from '@/systems/wfrpmagic/rules/overcast';
+import { magicState, withMagicState } from '@/systems/wfrpmagic/rules/state';
 
 const rulesOf = (preset: 'legacy' | 'canon5e'): Ruleset =>
     RulesetSchema.parse({ ...WFRP_RULES, edition: { preset } });

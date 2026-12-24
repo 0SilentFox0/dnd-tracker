@@ -1,3 +1,12 @@
+import type { Ruleset } from '@/lib/utils/battle/kit';
+import {
+    dynamicTextRef,
+    replaceParticipant,
+    textRef,
+    upsertLabeled,
+} from '@/lib/utils/battle/kit';
+import type { Rng } from '@/lib/utils/common/rng';
+import type { SystemConditionResult } from '@/lib/utils/rules/systems/types';
 import {
     conditionLevel,
     conditionLocked,
@@ -10,16 +19,6 @@ import {
     WfrpTestModSchema,
 } from '@/systems/wfrp/rules/public';
 import { applyCasterCost } from '@/systems/wfrpmagic/rules/caster-cost';
-
-import type { Ruleset } from '@/lib/utils/battle/kit';
-import {
-    dynamicTextRef,
-    replaceParticipant,
-    textRef,
-    upsertLabeled,
-} from '@/lib/utils/battle/kit';
-import type { Rng } from '@/lib/utils/common/rng';
-import type { SystemConditionResult } from '@/lib/utils/rules/systems/types';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 

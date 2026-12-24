@@ -1,19 +1,18 @@
 import { describe, expect, it } from 'vitest';
 
+import { ParticipantSide } from '@/lib/constants/battle';
+import { participant } from '@/lib/server/battles/__tests__/mutations/fixtures';
+import { mulberry32 } from '@/lib/utils/common/rng';
+import { RulesetSchema } from '@/lib/utils/rules/schema';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import { wfrpAbilitiesOf } from '@/systems/wfrp/rules/combat/participant';
+import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
+import { wfrpCastReaction } from '@/systems/wfrpmagic/rules/dispel-reaction';
 import {
     MAGIC_EXT,
     magicState,
     withMagicState,
 } from '@/systems/wfrpmagic/rules/state';
-import { wfrpCastReaction } from '@/systems/wfrpmagic/rules/dispel-reaction';
-
-import { ParticipantSide } from '@/lib/constants/battle';
-import { participant } from '@/lib/server/battles/__tests__/mutations/fixtures';
-import { mulberry32 } from '@/lib/utils/common/rng';
-import { RulesetSchema } from '@/lib/utils/rules/schema';
-import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 

@@ -1,12 +1,11 @@
+import { replaceParticipant } from '@/lib/utils/battle/kit';
+import type { DamagedHook } from '@/lib/utils/rules/systems/types';
 import {
     editionOf,
     type WfrpCombatExtensions,
 } from '@/systems/wfrp/rules/public';
-import { magicState, withMagicState } from '@/systems/wfrpmagic/rules/state';
 import { channelShock } from '@/systems/wfrpmagic/rules/channel-loss';
-
-import { replaceParticipant } from '@/lib/utils/battle/kit';
-import type { DamagedHook } from '@/lib/utils/rules/systems/types';
+import { magicState, withMagicState } from '@/systems/wfrpmagic/rules/state';
 
 /** Damage while channelling: the pool is gone, or, canon5e, a Hard Cool test decides (p236) */
 export const wfrpLoseChannelled: DamagedHook = (ctx, result) => {

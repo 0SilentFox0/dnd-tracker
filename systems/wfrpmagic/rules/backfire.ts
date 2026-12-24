@@ -1,9 +1,8 @@
-import { loseWounds, WfrpBackfireSchema } from '@/systems/wfrp/rules/public';
-
 import { type Ruleset, textRef } from '@/lib/utils/battle/kit';
 import { rollDice } from '@/lib/utils/common/dice';
 import type { Rng } from '@/lib/utils/common/rng';
 import type { SystemConditionResult } from '@/lib/utils/rules/systems/types';
+import { loseWounds, WfrpBackfireSchema } from '@/systems/wfrp/rules/public';
 import type { BattleParticipant } from '@/types/battle';
 
 /** A chosen `wfrpBackfire` wounds the caster for its dice (+ SL), no Toughness or armour */

@@ -7,7 +7,6 @@ import {
     withoutFreeReroll,
     withWfrpState,
 } from '@/systems/wfrp/rules/public';
-import { withMagicState } from '@/systems/wfrpmagic/rules/state';
 import type { CastOvercast } from '@/systems/wfrpmagic/rules/cast-test/outcome';
 import type { CastRoll } from '@/systems/wfrpmagic/rules/cast-test/roll';
 import type { CastSetup } from '@/systems/wfrpmagic/rules/cast-test/setup';
@@ -15,6 +14,7 @@ import {
     applyFortuneGains,
     fortuneGainsOf,
 } from '@/systems/wfrpmagic/rules/fortune-spell';
+import { withMagicState } from '@/systems/wfrpmagic/rules/state';
 import { warWizardWaiver } from '@/systems/wfrpmagic/rules/war-wizard';
 import type { BattleParticipant } from '@/types/battle';
 import type { GridPoint } from '@/types/battle-grid';

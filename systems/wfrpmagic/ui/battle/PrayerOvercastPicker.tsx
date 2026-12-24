@@ -1,12 +1,11 @@
 import { useTranslations } from 'next-intl';
 
+import { HudButton } from '@/components/hud';
+import { clamp } from '@/lib/utils/common/clamp';
 import {
     BLESSING_OVERCAST,
     type FortuneInput,
 } from '@/systems/wfrp/rules/public';
-
-import { HudButton } from '@/components/hud';
-import { clamp } from '@/lib/utils/common/clamp';
 
 type Prayer = NonNullable<FortuneInput['prayer']>;
 

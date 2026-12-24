@@ -2,10 +2,6 @@
 
 import { useEffect, useEffectEvent } from 'react';
 
-import { AttributeRows } from '@/systems/wfrpmagic/ui/spells/AttributeRows';
-import { MagicSelects } from '@/systems/wfrpmagic/ui/spells/MagicSelects';
-import { ResistTestFields } from '@/systems/wfrpmagic/ui/spells/ResistTestFields';
-
 import { HudSection } from '@/components/hud/form';
 import type { SpellMagicFieldsProps } from '@/components/systems/types';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -16,6 +12,9 @@ import {
     DEFAULT_SPELL_MAGIC,
     withSpellMagic,
 } from '@/lib/utils/spells/model/form';
+import { AttributeRows } from '@/systems/wfrpmagic/ui/spells/AttributeRows';
+import { MagicSelects } from '@/systems/wfrpmagic/ui/spells/MagicSelects';
+import { ResistTestFields } from '@/systems/wfrpmagic/ui/spells/ResistTestFields';
 
 const TARGET_TAGS = ['undead'] as const;
 

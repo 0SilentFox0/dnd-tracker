@@ -2,10 +2,6 @@
 
 import { useTranslations } from 'next-intl';
 
-import { KnownSpellsEditor } from '@/systems/wfrpmagic/ui/spells/KnownSpellsEditor';
-import { skillLabel } from '@/systems/wfrp/ui/public';
-import { SHEET_SLOT, type SheetWfrpBlock } from '@/systems/wfrp/rules/public';
-
 import { useProfile } from '@/components/character-profile/ProfileContext';
 import { HudSection } from '@/components/hud/form';
 import { EmptySpellBook } from '@/components/spells/book/SpellBookPages';
@@ -13,6 +9,9 @@ import {
     groupSpellsBySchool,
     NO_SCHOOL,
 } from '@/lib/utils/spells/group-by-school';
+import { SHEET_SLOT, type SheetWfrpBlock } from '@/systems/wfrp/rules/public';
+import { skillLabel } from '@/systems/wfrp/ui/public';
+import { KnownSpellsEditor } from '@/systems/wfrpmagic/ui/spells/KnownSpellsEditor';
 
 const CHANNELLING = 'channelling';
 

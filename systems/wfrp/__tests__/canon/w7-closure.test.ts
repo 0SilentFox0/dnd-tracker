@@ -10,16 +10,16 @@ import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics';
 import { assertWfrpInput } from '@/systems/wfrp/rules/combat/input';
 import { wfrpAbilitiesOf } from '@/systems/wfrp/rules/combat/participant';
 import { applyWfrpConditionGained } from '@/systems/wfrp/rules/conditions/apply-gained';
-import { caster } from '@/systems/wfrpmagic/rules/__tests__/fixtures';
-import { wfrpCastTest } from '@/systems/wfrpmagic/rules/cast-test';
-import { wfrpResetMagicState } from '@/systems/wfrpmagic/rules/reset-state';
 import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { ACTION_SLOT } from '@/systems/wfrp/rules/slots';
-import { magicState, withMagicState } from '@/systems/wfrpmagic/rules/state';
 import { WfrpFortuneInputSchema } from '@/systems/wfrp/server/attack-input';
 import { readCorruption } from '@/systems/wfrpcorruption/rules/read';
 import { planCorruptionUndo } from '@/systems/wfrpcorruption/rules/undo';
+import { caster } from '@/systems/wfrpmagic/rules/__tests__/fixtures';
+import { wfrpCastTest } from '@/systems/wfrpmagic/rules/cast-test';
+import { wfrpResetMagicState } from '@/systems/wfrpmagic/rules/reset-state';
+import { magicState, withMagicState } from '@/systems/wfrpmagic/rules/state';
 
 const rulesOf = (preset: 'legacy' | 'canon5e'): Ruleset =>
     RulesetSchema.parse({ ...WFRP_RULES, edition: { preset } });

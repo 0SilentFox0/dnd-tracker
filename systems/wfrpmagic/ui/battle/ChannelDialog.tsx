@@ -2,13 +2,12 @@
 
 import { useTranslations } from 'next-intl';
 
-import { D100RollPicker } from '@/systems/wfrp/ui/public';
-
 import { btn } from '@/components/battle/wizards/attack/shared';
 import { HUD_SURFACE, HudButton } from '@/components/hud';
 import type { ChannelDialogProps } from '@/components/systems/types';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { cn } from '@/lib/utils';
+import { D100RollPicker } from '@/systems/wfrp/ui/public';
 import { useChannelAction } from '@/systems/wfrpmagic/hooks/useChannelAction';
 
 export function ChannelDialog({

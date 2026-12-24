@@ -1,9 +1,15 @@
+import { textRef } from '@/lib/utils/battle/kit';
+import { upcastSteps } from '@/lib/utils/battle/spell/upcast';
+import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
+import type {
+    RuleSystemMagic,
+    RuleSystemTestedMagic,
+} from '@/lib/utils/rules/systems/types';
 import {
     ACTION_SLOT,
     editionOf,
     wfrpResistTest,
 } from '@/systems/wfrp/rules/public';
-import { magicState } from '@/systems/wfrpmagic/rules/state';
 import { armourSl } from '@/systems/wfrpmagic/rules/armour';
 import { wfrpLoreAttribute } from '@/systems/wfrpmagic/rules/attribute';
 import { channelBadge } from '@/systems/wfrpmagic/rules/badge';
@@ -18,14 +24,7 @@ import { channelTargetOf, wfrpChannel } from '@/systems/wfrpmagic/rules/channel'
 import { wfrpCastReaction } from '@/systems/wfrpmagic/rules/dispel-reaction';
 import { wfrpMiscast } from '@/systems/wfrpmagic/rules/miscast';
 import { wfrpSoakSpellDamage, wfrpSpellPower } from '@/systems/wfrpmagic/rules/spell-damage';
-
-import { textRef } from '@/lib/utils/battle/kit';
-import { upcastSteps } from '@/lib/utils/battle/spell/upcast';
-import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
-import type {
-    RuleSystemMagic,
-    RuleSystemTestedMagic,
-} from '@/lib/utils/rules/systems/types';
+import { magicState } from '@/systems/wfrpmagic/rules/state';
 
 const withMiscast = (
     details: SystemSlot,

@@ -8,8 +8,8 @@ import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import type { SpellDefinition } from '@/lib/utils/spells/model/schema';
 import { applyWfrpConditionTo } from '@/systems/wfrp/rules/conditions/apply';
 import { conditionLevel } from '@/systems/wfrp/rules/conditions/levels';
-import { caster as wfrpCaster } from '@/systems/wfrpmagic/rules/__tests__/fixtures';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
+import { caster as wfrpCaster } from '@/systems/wfrpmagic/rules/__tests__/fixtures';
 import type { BattleParticipant } from '@/types/battle';
 
 const map = { cols: 40, rows: 10, background: null, opacity: 0.3 };

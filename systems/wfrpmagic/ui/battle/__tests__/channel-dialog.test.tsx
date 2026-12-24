@@ -16,9 +16,8 @@ vi.mock('@/systems/wfrpmagic/hooks/useChannelAction', () => ({
     useChannelAction: hook,
 }));
 
-import { ChannelDialog } from '@/systems/wfrpmagic/ui/battle/ChannelDialog';
-
 import { render } from '@/lib/i18n/test/render-uk';
+import { ChannelDialog } from '@/systems/wfrpmagic/ui/battle/ChannelDialog';
 import type { BattleParticipant } from '@/types/battle';
 
 enableRealIntl();

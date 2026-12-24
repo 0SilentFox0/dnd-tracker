@@ -3,7 +3,6 @@ import {
     type EditionProfile,
     participantStats,
 } from '@/systems/wfrp/rules/public';
-
 import type { BattleParticipant } from '@/types/battle';
 
 export function armourSl(

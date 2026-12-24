@@ -1,13 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
+import { featEffectIssue } from '@/scripts/templates/systems/wfrp/feat-effects';
 import {
     allocatePicks,
     pickViolation,
     type SpellPick,
     spellPicksOf,
 } from '@/systems/wfrpmagic/rules/spell-picks';
-
-import { featEffectIssue } from '@/scripts/templates/systems/wfrp/feat-effects';
 
 const feat = (effect: Record<string, unknown>) => ({
     abilities: [

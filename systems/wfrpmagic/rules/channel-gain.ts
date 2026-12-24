@@ -1,8 +1,7 @@
-import { WfrpChannelGainSchema } from '@/systems/wfrp/rules/public';
-import { magicState, withMagicState } from '@/systems/wfrpmagic/rules/state';
-import { CHANNEL_MAX_SL } from '@/systems/wfrpmagic/rules/constants';
-
 import type { SpellPowerSource } from '@/lib/utils/rules/systems/types';
+import { WfrpChannelGainSchema } from '@/systems/wfrp/rules/public';
+import { CHANNEL_MAX_SL } from '@/systems/wfrpmagic/rules/constants';
+import { magicState, withMagicState } from '@/systems/wfrpmagic/rules/state';
 import type { BattleParticipant } from '@/types/battle';
 
 /** Soul Draw: every `perWounds` Wounds a spell deals bank 1 SL in the caster's channelling pool */

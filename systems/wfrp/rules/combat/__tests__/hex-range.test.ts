@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { caster } from '@/systems/wfrpmagic/rules/__tests__/fixtures';
-import { dispelRangeYards } from '@/systems/wfrpmagic/rules/dispel';
-import { isDispelRange } from '@/systems/wfrpmagic/rules/dispel-range';
 import { pointBlankBetween } from '../range-band';
 
 import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import { RulesetSchema } from '@/lib/utils/rules/schema';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
+import { caster } from '@/systems/wfrpmagic/rules/__tests__/fixtures';
+import { dispelRangeYards } from '@/systems/wfrpmagic/rules/dispel';
+import { isDispelRange } from '@/systems/wfrpmagic/rules/dispel-range';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 

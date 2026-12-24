@@ -1,19 +1,18 @@
 import type { z } from 'zod';
 
 import {
-    bonus,
-    participantChars,
-    WfrpCastVariantSchema,
-    WfrpSuffocateSchema,
-} from '@/systems/wfrp/rules/public';
-
-import {
     type AttributeEntry,
     replaceParticipant,
     textRef,
     upsertLabeled,
 } from '@/lib/utils/battle/kit';
 import type { SystemConditionResult } from '@/lib/utils/rules/systems/types';
+import {
+    bonus,
+    participantChars,
+    WfrpCastVariantSchema,
+    WfrpSuffocateSchema,
+} from '@/systems/wfrp/rules/public';
 import type { BattleParticipant } from '@/types/battle';
 
 type CastVariant = z.infer<typeof WfrpCastVariantSchema>;

@@ -1,13 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { applyWfrpConditionTo } from '@/systems/wfrp/rules/conditions/apply';
-import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune';
-import { ACTION_SLOT } from '@/systems/wfrp/rules/slots';
-import { withMagicState } from '@/systems/wfrpmagic/rules/state';
-import { channelBadge } from '@/systems/wfrpmagic/rules/badge';
-import { wfrpCastTest } from '@/systems/wfrpmagic/rules/cast-test';
-import { MAX_OVERCAST_STEPS } from '@/systems/wfrpmagic/rules/constants';
-import { WFRP_TESTED_MAGIC } from '@/systems/wfrpmagic/rules';
 import { caster } from './fixtures';
 
 import { textRef } from '@/lib/i18n/text-ref';
@@ -15,7 +7,15 @@ import { mulberry32 } from '@/lib/utils/common/rng';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { CastTestCtx } from '@/lib/utils/rules/systems/types';
 import type { SpellMagic } from '@/lib/utils/spells/model/schema';
+import { applyWfrpConditionTo } from '@/systems/wfrp/rules/conditions/apply';
+import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
+import { ACTION_SLOT } from '@/systems/wfrp/rules/slots';
+import { WFRP_TESTED_MAGIC } from '@/systems/wfrpmagic/rules';
+import { channelBadge } from '@/systems/wfrpmagic/rules/badge';
+import { wfrpCastTest } from '@/systems/wfrpmagic/rules/cast-test';
+import { MAX_OVERCAST_STEPS } from '@/systems/wfrpmagic/rules/constants';
+import { withMagicState } from '@/systems/wfrpmagic/rules/state';
 
 const castOf = (r: { details: SystemSlot }) =>
     ACTION_SLOT.read(r.details)?.cast;

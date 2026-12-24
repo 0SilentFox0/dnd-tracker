@@ -8,14 +8,14 @@ import {
     useInFog,
 } from '@/lib/hooks/battle';
 import { isActive } from '@/lib/utils/abilities/engine/core/participants';
-import { dispelOp } from '@/systems/wfrpmagic/api/battle';
 import { editionOf } from '@/systems/wfrp/rules/public';
+import { dispelOp } from '@/systems/wfrpmagic/api/battle';
 import { canDispel } from '@/systems/wfrpmagic/rules/dispel';
-import { heldSpellsOf } from '@/systems/wfrpmagic/rules/held-spells';
 import {
     dispelSpotsOf,
     isDispelRange,
 } from '@/systems/wfrpmagic/rules/dispel-range';
+import { heldSpellsOf } from '@/systems/wfrpmagic/rules/held-spells';
 import type { BattleParticipant } from '@/types/battle';
 
 export interface DispelTarget {

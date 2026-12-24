@@ -1,11 +1,11 @@
 // Edition, errors and guards
 export { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
+export type { WfrpCombatExtensions } from '@/systems/wfrp/rules/combat/extension-types';
 export {
     EDITION_PROFILES,
     type EditionProfile,
 } from '@/systems/wfrp/rules/edition/profiles';
 export { editionOf } from '@/systems/wfrp/rules/edition/read';
-export type { WfrpCombatExtensions } from '@/systems/wfrp/rules/combat/extension-types';
 export { wfrpExt, type WfrpRulesRef } from '@/systems/wfrp/rules/extensions';
 export { isInt, isStr } from '@/systems/wfrp/rules/guards';
 export {

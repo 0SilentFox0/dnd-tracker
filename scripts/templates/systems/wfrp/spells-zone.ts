@@ -5,8 +5,8 @@ import { expandDice } from '@/lib/utils/common/dice';
 import { isRecord } from '@/lib/utils/common/is-record';
 import { AnchoredZoneSchema } from '@/lib/utils/spells/model/schema';
 import { WFRP_CONDITION_KEYS } from '@/systems/wfrp/constants/conditions';
-import { WFRP_TEST_KEYS } from '@/systems/wfrpmagic/rules/test-keys';
 import { DIFFICULTY_SL } from '@/systems/wfrp/rules/percentile/difficulty';
+import { WFRP_TEST_KEYS } from '@/systems/wfrpmagic/rules/test-keys';
 
 const TRIGGERS = ['onEnter', 'onTurnStart', 'onExit', 'onTurnEnd', 'onMove'];
 

@@ -1,3 +1,5 @@
+import { type Ruleset, textRef } from '@/lib/utils/battle/kit';
+import type { Rng } from '@/lib/utils/common/rng';
 import {
     editionOf,
     resolveModeSources,
@@ -7,9 +9,6 @@ import {
     wfrpTestBonus,
 } from '@/systems/wfrp/rules/public';
 import { channelTargetOf } from '@/systems/wfrpmagic/rules/channel';
-
-import { type Ruleset, textRef } from '@/lib/utils/battle/kit';
-import type { Rng } from '@/lib/utils/common/rng';
 import type { BattleParticipant } from '@/types/battle';
 import type { SpellZoneRuntime } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';

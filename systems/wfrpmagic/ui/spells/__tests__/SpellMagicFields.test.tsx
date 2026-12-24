@@ -3,8 +3,6 @@ import { useState } from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { SpellMagicFields } from '@/systems/wfrpmagic/ui/spells/SpellMagicFields';
-
 import { SpellFormBasicFields } from '@/components/spells/form/fields/SpellFormBasicFields';
 import { SpellFormPowerFields } from '@/components/spells/form/fields/SpellFormPowerFields';
 import {
@@ -13,6 +11,7 @@ import {
     spellCostKeysOf,
     type SpellFormData,
 } from '@/components/spells/form/spell-form-defaults';
+import { SpellMagicFields } from '@/systems/wfrpmagic/ui/spells/SpellMagicFields';
 
 Object.assign(Element.prototype, {
     hasPointerCapture: () => false,

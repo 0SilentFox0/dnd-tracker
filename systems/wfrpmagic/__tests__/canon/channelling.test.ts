@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { bookExample } from '@/systems/wfrp/__tests__/canon/book-example';
-
 import { dynamicTextRef } from '@/lib/i18n/text-ref';
 import { applyDamageConsequences } from '@/lib/utils/battle/damage/consequences';
 import { mulberry32 } from '@/lib/utils/common/rng';
 import { type Ruleset, RulesetSchema } from '@/lib/utils/rules/schema';
+import { bookExample } from '@/systems/wfrp/__tests__/canon/book-example';
 import { wfrpMomentumOnDamage } from '@/systems/wfrp/rules/combat/momentum';
+import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
+import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
 import { caster } from '@/systems/wfrpmagic/rules/__tests__/fixtures';
 import { wfrpChannel } from '@/systems/wfrpmagic/rules/channel';
 import {
@@ -16,8 +17,6 @@ import {
 import { wfrpLoseChannelled } from '@/systems/wfrpmagic/rules/lose-channelled';
 import { wfrpMiscast } from '@/systems/wfrpmagic/rules/miscast';
 import { wfrpResetMagicState } from '@/systems/wfrpmagic/rules/reset-state';
-import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
-import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
 import { magicState, withMagicState } from '@/systems/wfrpmagic/rules/state';
 
 const rulesOf = (preset: 'legacy' | 'canon5e'): Ruleset =>

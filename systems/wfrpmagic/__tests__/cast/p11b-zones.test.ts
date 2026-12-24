@@ -17,12 +17,12 @@ import { applyWfrpConditionTo } from '@/systems/wfrp/rules/conditions/apply';
 import { conditionLevel } from '@/systems/wfrp/rules/conditions/levels';
 import { wfrpNauseaTurnEnd } from '@/systems/wfrp/rules/conditions/nausea';
 import { wfrpSpellRulesTurnStart } from '@/systems/wfrp/rules/conditions/spell-rules';
-import { WFRP_MAGIC } from '@/systems/wfrpmagic/rules';
-import { caster as wfrpCaster } from '@/systems/wfrpmagic/rules/__tests__/fixtures';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { ACTION_SLOT } from '@/systems/wfrp/rules/slots';
 import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
 import { trait } from '@/systems/wfrp/rules/traits/__tests__/fixtures';
+import { WFRP_MAGIC } from '@/systems/wfrpmagic/rules';
+import { caster as wfrpCaster } from '@/systems/wfrpmagic/rules/__tests__/fixtures';
 import type { BattleParticipant } from '@/types/battle';
 
 const RULES = RulesetSchema.parse({ ...WFRP_RULES, edition: { preset: 'canon5e' } });

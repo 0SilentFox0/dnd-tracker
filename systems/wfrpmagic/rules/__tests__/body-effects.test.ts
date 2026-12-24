@@ -1,22 +1,22 @@
 import { describe, expect, it } from 'vitest';
 
-import { critTakenReaction } from '@/systems/wfrp/rules/combat/crit-reaction';
-import { conditionLevel } from '@/systems/wfrp/rules/conditions/levels';
-import { wfrpSpellRulesTurnEnd } from '@/systems/wfrp/rules/conditions/spell-rules';
-import { wfrpAddPending } from '@/systems/wfrp/rules/persist-added';
-import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
-import { pendingOf } from '@/systems/wfrp/rules/spell-state';
-import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
-import { wfrpLoreAttribute } from '@/systems/wfrpmagic/rules/attribute';
-import { applyWfrpBodyEffects } from '@/systems/wfrpmagic/rules/body-effects';
 import { caster } from './fixtures';
 
 import { CombatStatus } from '@/lib/constants/battle';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { upsertLabeled } from '@/lib/utils/battle/kit';
 import { applyWfrpCrit } from '@/systems/wfrp/rules/combat/crit-effect';
+import { critTakenReaction } from '@/systems/wfrp/rules/combat/crit-reaction';
 import { critWoundsOf, healCritWounds, tickDeathTimer } from '@/systems/wfrp/rules/combat/critical';
+import { conditionLevel } from '@/systems/wfrp/rules/conditions/levels';
+import { wfrpSpellRulesTurnEnd } from '@/systems/wfrp/rules/conditions/spell-rules';
+import { wfrpAddPending } from '@/systems/wfrp/rules/persist-added';
+import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { PARTICIPANT_SLOT } from '@/systems/wfrp/rules/slots';
+import { pendingOf } from '@/systems/wfrp/rules/spell-state';
+import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
+import { wfrpLoreAttribute } from '@/systems/wfrpmagic/rules/attribute';
+import { applyWfrpBodyEffects } from '@/systems/wfrpmagic/rules/body-effects';
 import type { BattleParticipant } from '@/types/battle';
 
 const HIGH = () => 0.989;

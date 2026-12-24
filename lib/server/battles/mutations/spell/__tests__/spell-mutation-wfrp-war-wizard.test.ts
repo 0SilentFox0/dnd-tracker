@@ -14,8 +14,8 @@ import { hasMomentum } from '@/systems/wfrp/rules/combat/momentum';
 import { wfrpAbilitiesOf } from '@/systems/wfrp/rules/combat/participant';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { withWfrpState } from '@/systems/wfrp/rules/state';
-import { magicState, withMagicState } from '@/systems/wfrpmagic/rules/state';
 import { trait } from '@/systems/wfrp/rules/traits/__tests__/fixtures';
+import { magicState, withMagicState } from '@/systems/wfrpmagic/rules/state';
 import type { BattleParticipant } from '@/types/battle';
 
 const CANON = RulesetSchema.parse({

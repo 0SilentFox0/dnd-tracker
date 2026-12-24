@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { caster } from '@/systems/wfrpmagic/rules/__tests__/fixtures';
 import { wfrpResistTest } from '../resist-test';
 
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
@@ -8,6 +7,7 @@ import { mulberry32 } from '@/lib/utils/common/rng';
 import { RulesetSchema } from '@/lib/utils/rules/schema';
 import type { ResistTestCtx } from '@/lib/utils/rules/systems/types';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
+import { caster } from '@/systems/wfrpmagic/rules/__tests__/fixtures';
 import type { BattleParticipant } from '@/types/battle';
 
 const canon = RulesetSchema.parse({

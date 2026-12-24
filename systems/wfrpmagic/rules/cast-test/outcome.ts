@@ -6,7 +6,6 @@ import {
     participantChars,
     wfrpState,
 } from '@/systems/wfrp/rules/public';
-import { magicState } from '@/systems/wfrpmagic/rules/state';
 import type { CastRoll } from '@/systems/wfrpmagic/rules/cast-test/roll';
 import type { CastSetup } from '@/systems/wfrpmagic/rules/cast-test/setup';
 import {
@@ -24,6 +23,7 @@ import {
     trimOvercast,
 } from '@/systems/wfrpmagic/rules/overcast';
 import { prayerSteps } from '@/systems/wfrpmagic/rules/prayer-overcast';
+import { magicState } from '@/systems/wfrpmagic/rules/state';
 
 export function miscastOf(ctx: CastTestCtx, s: CastSetup, r: CastRoll) {
     const { test, fumbled, critical } = r;

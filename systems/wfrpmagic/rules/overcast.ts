@@ -1,10 +1,9 @@
+import type { CastExtension } from '@/lib/utils/rules/systems/types';
 import {
     OVERCAST_DIMENSIONS,
     type OvercastDimension,
     type WfrpOvercast,
 } from '@/systems/wfrp/rules/public';
-
-import type { CastExtension } from '@/lib/utils/rules/systems/types';
 
 interface OvercastTier {
     sl: number;

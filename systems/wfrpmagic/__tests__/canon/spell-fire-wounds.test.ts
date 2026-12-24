@@ -5,10 +5,10 @@ import { mulberry32 } from '@/lib/utils/common/rng';
 import { RulesetSchema } from '@/lib/utils/rules/schema';
 import type { SpellPowerSource } from '@/lib/utils/rules/systems/types';
 import type { SpellMagic } from '@/lib/utils/spells/model/schema';
-import { caster } from '@/systems/wfrpmagic/rules/__tests__/fixtures';
-import { WFRP_MAGIC } from '@/systems/wfrpmagic/rules';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { wfrpState } from '@/systems/wfrp/rules/state';
+import { WFRP_MAGIC } from '@/systems/wfrpmagic/rules';
+import { caster } from '@/systems/wfrpmagic/rules/__tests__/fixtures';
 
 const canon = RulesetSchema.parse({
     ...WFRP_RULES,

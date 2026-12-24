@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import { WFRP_EFFECT_SCHEMAS } from '../ability-effects';
-import { caster } from '@/systems/wfrpmagic/rules/__tests__/fixtures';
-import { wfrpCastModSl } from '@/systems/wfrpmagic/rules/cast-mod';
 import { wfrpTestBonus } from '../percentile/test-bonus';
 import { psychologyOf } from '../traits/read';
 
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
+import { caster } from '@/systems/wfrpmagic/rules/__tests__/fixtures';
+import { wfrpCastModSl } from '@/systems/wfrpmagic/rules/cast-mod';
 import type { BattleParticipant } from '@/types/battle';
 
 const withEffect = (effect: object, wp = 42): BattleParticipant => {

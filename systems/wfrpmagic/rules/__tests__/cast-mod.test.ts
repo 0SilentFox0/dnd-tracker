@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
-import { wfrpCastTest } from '@/systems/wfrpmagic/rules/cast-test';
 import { caster } from './fixtures';
 
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { mulberry32 } from '@/lib/utils/common/rng';
 import { RulesetSchema } from '@/lib/utils/rules/schema';
 import type { CastTestCtx } from '@/lib/utils/rules/systems/types';
-import { wfrpDispel } from '@/systems/wfrpmagic/rules/dispel';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
+import { wfrpCastTest } from '@/systems/wfrpmagic/rules/cast-test';
+import { wfrpDispel } from '@/systems/wfrpmagic/rules/dispel';
 import type { BattleParticipant } from '@/types/battle';
 
 const withEffects = (

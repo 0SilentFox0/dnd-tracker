@@ -1,13 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { wfrpSuffocateTurnStart } from '@/systems/wfrp/rules/conditions/suffocate';
-import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
-import { ACTION_SLOT, ATTACK_SLOT } from '@/systems/wfrp/rules/slots';
-import { wfrpState } from '@/systems/wfrp/rules/state';
-import { magicState } from '@/systems/wfrpmagic/rules/state';
-import { trait } from '@/systems/wfrp/rules/traits/__tests__/fixtures';
-import { attackWardSource, wardRoll } from '@/systems/wfrp/rules/traits/size';
-import { WFRP_MAGIC } from '@/systems/wfrpmagic/rules';
 import { caster } from './fixtures';
 
 import spells from '@/data/templates/grim-d100/spells.json';
@@ -18,6 +10,14 @@ import { mulberry32 } from '@/lib/utils/common/rng';
 import { RulesetSchema } from '@/lib/utils/rules/schema';
 import type { SpellPowerSource } from '@/lib/utils/rules/systems/types';
 import type { SpellMagic } from '@/lib/utils/spells/model/schema';
+import { wfrpSuffocateTurnStart } from '@/systems/wfrp/rules/conditions/suffocate';
+import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
+import { ACTION_SLOT, ATTACK_SLOT } from '@/systems/wfrp/rules/slots';
+import { wfrpState } from '@/systems/wfrp/rules/state';
+import { trait } from '@/systems/wfrp/rules/traits/__tests__/fixtures';
+import { attackWardSource, wardRoll } from '@/systems/wfrp/rules/traits/size';
+import { WFRP_MAGIC } from '@/systems/wfrpmagic/rules';
+import { magicState } from '@/systems/wfrpmagic/rules/state';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 
 const canon = RulesetSchema.parse({

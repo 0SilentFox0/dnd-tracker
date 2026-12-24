@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { magicState } from '@/systems/wfrpmagic/rules/state';
-import { wfrpChannel } from '@/systems/wfrpmagic/rules/channel';
-import { CHANNEL_MAX_SL } from '@/systems/wfrpmagic/rules/constants';
 import { caster } from './fixtures';
 
 import { mulberry32 } from '@/lib/utils/common/rng';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
+import { wfrpChannel } from '@/systems/wfrpmagic/rules/channel';
+import { CHANNEL_MAX_SL } from '@/systems/wfrpmagic/rules/constants';
+import { magicState } from '@/systems/wfrpmagic/rules/state';
 
 const channel = (p: ReturnType<typeof caster>, presetRoll: number) =>
     wfrpChannel(p, { rules: WFRP_RULES, rng: mulberry32(1), presetRoll });

@@ -2,13 +2,12 @@
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune';
-import { CastTestBody } from '@/systems/wfrpmagic/ui/battle/CastTestBody';
-
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 import { RulesetSchema } from '@/lib/utils/rules/schema';
+import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
+import { CastTestBody } from '@/systems/wfrpmagic/ui/battle/CastTestBody';
 
 enableRealIntl();
 

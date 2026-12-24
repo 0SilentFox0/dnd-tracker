@@ -1,3 +1,9 @@
+import { findParticipant, isActive, isHostile } from '@/lib/utils/battle/kit';
+import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
+import type {
+    CastReactionArgs,
+    RuleSystemCastReaction,
+} from '@/lib/utils/rules/systems/types-magic';
 import { PARTICIPANT_STATE } from '@/systems/wfrp/rules/public';
 import { canDispel, isCanonDispel, wfrpDispel } from '@/systems/wfrpmagic/rules/dispel';
 import { dispelSpotsOfCast, isDispelRange } from '@/systems/wfrpmagic/rules/dispel-range';
@@ -7,13 +13,6 @@ import {
     magicState,
     withMagicState,
 } from '@/systems/wfrpmagic/rules/state';
-
-import { findParticipant, isActive, isHostile } from '@/lib/utils/battle/kit';
-import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
-import type {
-    CastReactionArgs,
-    RuleSystemCastReaction,
-} from '@/lib/utils/rules/systems/types-magic';
 import type { BattleParticipant } from '@/types/battle';
 
 const canReact = (

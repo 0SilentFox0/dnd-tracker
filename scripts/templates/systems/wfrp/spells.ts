@@ -37,13 +37,13 @@ import {
     WfrpWeaponQualitySchema,
 } from '@/systems/wfrp/rules/ability-effects';
 import { DISARM_CONDITION } from '@/systems/wfrp/rules/combat/disarm-marker';
+import { DIFFICULTY_SL } from '@/systems/wfrp/rules/percentile/difficulty';
+import { TALENT_KINDS } from '@/systems/wfrp/rules/trait-kinds';
 import {
     NO_OVERCAST_KINDS,
     PRAYER_KINDS,
 } from '@/systems/wfrpmagic/rules/constants';
 import { WFRP_TEST_KEYS } from '@/systems/wfrpmagic/rules/test-keys';
-import { DIFFICULTY_SL } from '@/systems/wfrp/rules/percentile/difficulty';
-import { TALENT_KINDS } from '@/systems/wfrp/rules/trait-kinds';
 
 const UTILITY_BODY_KINDS = ['wfrpCorruption', 'wfrpAilment', 'wfrpCrit'];
 

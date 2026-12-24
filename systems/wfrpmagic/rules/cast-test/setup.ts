@@ -7,7 +7,6 @@ import {
     WFRP_TEST_GROUPS,
     wfrpTestBonus,
 } from '@/systems/wfrp/rules/public';
-import { magicState } from '@/systems/wfrpmagic/rules/state';
 import { armourSl } from '@/systems/wfrpmagic/rules/armour';
 import { incomingCastSl, wfrpCastModSl } from '@/systems/wfrpmagic/rules/cast-mod';
 import {
@@ -16,6 +15,7 @@ import {
     prayTargetOf,
 } from '@/systems/wfrpmagic/rules/cast-test/targets';
 import { CAST_SKILL, PRAY_SKILL } from '@/systems/wfrpmagic/rules/constants';
+import { magicState } from '@/systems/wfrpmagic/rules/state';
 
 export function castSetup(ctx: CastTestCtx) {
     const { caster, magic } = ctx;

@@ -1,15 +1,14 @@
+import type { CastExtension } from '@/lib/utils/rules/systems/types';
+import type {
+    CastTargeting,
+    SpellMagicKind,
+} from '@/lib/utils/spells/model/schema';
 import {
     BLESSING_OVERCAST,
     type BlessingDimension,
     type FortuneInput,
 } from '@/systems/wfrp/rules/public';
 import { OVERCAST_SL_STEP } from '@/systems/wfrpmagic/rules/constants';
-
-import type { CastExtension } from '@/lib/utils/rules/systems/types';
-import type {
-    CastTargeting,
-    SpellMagicKind,
-} from '@/lib/utils/spells/model/schema';
 
 export interface PrayerOvercast {
     steps: number;

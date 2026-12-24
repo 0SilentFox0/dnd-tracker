@@ -1,14 +1,5 @@
 import { z } from 'zod';
 
-import { isCanonDispel, wfrpDispelPersistent } from '@/systems/wfrpmagic/rules/dispel';
-import { dispelSpotsOf, isDispelRange } from '@/systems/wfrpmagic/rules/dispel-range';
-import {
-    endHeldSpell,
-    heldSpellsOf,
-} from '@/systems/wfrpmagic/rules/held-spells';
-import { WFRP_ERRORS } from '@/systems/wfrp/rules/public';
-import { magicState, withMagicState } from '@/systems/wfrpmagic/rules/state';
-
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { newBattleAction } from '@/lib/utils/battle/common/new-action';
 import {
@@ -25,6 +16,14 @@ import {
 import { applyMainActionUsed } from '@/lib/utils/battle/participant/helpers';
 import { assertCanAct } from '@/lib/utils/battle/turn';
 import { rngOf } from '@/lib/utils/common/rng';
+import { WFRP_ERRORS } from '@/systems/wfrp/rules/public';
+import { isCanonDispel, wfrpDispelPersistent } from '@/systems/wfrpmagic/rules/dispel';
+import { dispelSpotsOf, isDispelRange } from '@/systems/wfrpmagic/rules/dispel-range';
+import {
+    endHeldSpell,
+    heldSpellsOf,
+} from '@/systems/wfrpmagic/rules/held-spells';
+import { magicState, withMagicState } from '@/systems/wfrpmagic/rules/state';
 
 export const dispelSchema = z
     .object({

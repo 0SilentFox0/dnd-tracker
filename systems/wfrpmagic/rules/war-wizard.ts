@@ -1,12 +1,11 @@
+import { ruleErrorOf } from '@/lib/utils/battle/store/errors';
+import type { ActionAssertCtx } from '@/lib/utils/rules/systems/types';
 import {
     hasMomentum,
     hasTalent,
     WFRP_ERRORS,
 } from '@/systems/wfrp/rules/public';
 import { magicState } from '@/systems/wfrpmagic/rules/state';
-
-import { ruleErrorOf } from '@/lib/utils/battle/store/errors';
-import type { ActionAssertCtx } from '@/lib/utils/rules/systems/types';
 import type { BattleParticipant } from '@/types/battle';
 
 export const WAR_WIZARD_MAX_CN = 5;

@@ -2,8 +2,6 @@
 
 import { Plus, X } from 'lucide-react';
 
-import { AttributeAdvanced } from '@/systems/wfrpmagic/ui/spells/AttributeAdvanced';
-
 import type { SpellMagicFieldsProps } from '@/components/systems/types';
 import { BoundedNumberInput } from '@/components/ui/bounded-number-input';
 import { Button } from '@/components/ui/button';
@@ -14,6 +12,7 @@ import type {
     AttributeEntry,
     SpellMagic,
 } from '@/lib/utils/spells/model/schema';
+import { AttributeAdvanced } from '@/systems/wfrpmagic/ui/spells/AttributeAdvanced';
 
 const MAX_ENTRIES = 4;
 

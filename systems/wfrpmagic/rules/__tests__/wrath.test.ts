@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { WFRP_TESTED_MAGIC } from '@/systems/wfrpmagic/rules';
-
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { applyDamageConsequences } from '@/lib/utils/battle/damage/consequences';
 import { mulberry32 } from '@/lib/utils/common/rng';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { DEFAULT_TABLES } from '@/systems/wfrp/rules/tables/defaults';
+import { WFRP_TESTED_MAGIC } from '@/systems/wfrpmagic/rules';
 
 describe('wrath', () => {
     it('rolls the wrath table and logs the row text', () => {

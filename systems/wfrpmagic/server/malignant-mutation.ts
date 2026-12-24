@@ -1,7 +1,5 @@
 import { z } from 'zod';
 
-import { magicState, withMagicState } from '@/systems/wfrpmagic/rules/state';
-
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
     type BattleMutationContext,
@@ -12,6 +10,7 @@ import {
     type MutationResult,
     textRef,
 } from '@/lib/utils/battle/kit';
+import { magicState, withMagicState } from '@/systems/wfrpmagic/rules/state';
 
 export const malignantSchema = z
     .object({

@@ -4,6 +4,7 @@ import { useCharacter, useUpdateCharacter } from '@/lib/hooks/characters';
 import { useFeats } from '@/lib/hooks/feats';
 import { useSpells } from '@/lib/hooks/spells';
 import { readCharacteristics } from '@/systems/wfrp/rules/public';
+import { useAdvance } from '@/systems/wfrpcareers/hooks/useAdvance';
 import {
     allocatePicks,
     inPool,
@@ -13,7 +14,6 @@ import {
     boughtSpellsOf,
     quoteSpell,
 } from '@/systems/wfrpmagic/rules/spell-purchase';
-import { useAdvance } from '@/systems/wfrpcareers/hooks/useAdvance';
 
 export interface SpellOption {
     value: string;

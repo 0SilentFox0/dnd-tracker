@@ -1,11 +1,11 @@
 import { readSpellLists } from '@/lib/utils/battle/kit';
+import type { Tx } from '@/systems/wfrp/server/public';
+import type { PurchaseKind } from '@/systems/wfrpcareers/server/purchase-kinds';
 import { spellPicksOf } from '@/systems/wfrpmagic/rules/spell-picks';
 import {
     boughtSpellsOf,
     quoteSpell,
 } from '@/systems/wfrpmagic/rules/spell-purchase';
-import type { Tx } from '@/systems/wfrp/server/public';
-import type { PurchaseKind } from '@/systems/wfrpcareers/server/purchase-kinds';
 
 async function loadKnownSpells(tx: Tx, characterId: string): Promise<string[]> {
     const row = await tx.character.findUnique({

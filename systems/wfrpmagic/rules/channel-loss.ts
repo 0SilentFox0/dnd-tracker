@@ -1,3 +1,11 @@
+import { applyDamageConsequences, findParticipant, replaceParticipant, type Ruleset, textRef } from '@/lib/utils/battle/kit';
+import { rollDie } from '@/lib/utils/common/dice';
+import type { Rng } from '@/lib/utils/common/rng';
+import type {
+    SystemConditionResult,
+    TurnHook,
+    TurnSubjectCtx,
+} from '@/lib/utils/rules/systems/types';
 import {
     DIFFICULTY_SL,
     editionOf,
@@ -8,18 +16,9 @@ import {
     skillTarget,
     value,
 } from '@/systems/wfrp/rules/public';
-import { magicState, withMagicState } from '@/systems/wfrpmagic/rules/state';
 import { CHANNEL_LOSS_DIE } from '@/systems/wfrpmagic/rules/constants';
 import { wfrpMiscast } from '@/systems/wfrpmagic/rules/miscast';
-
-import { applyDamageConsequences, findParticipant, replaceParticipant, type Ruleset, textRef } from '@/lib/utils/battle/kit';
-import { rollDie } from '@/lib/utils/common/dice';
-import type { Rng } from '@/lib/utils/common/rng';
-import type {
-    SystemConditionResult,
-    TurnHook,
-    TurnSubjectCtx,
-} from '@/lib/utils/rules/systems/types';
+import { magicState, withMagicState } from '@/systems/wfrpmagic/rules/state';
 import type { BattleParticipant } from '@/types/battle';
 
 type Ctx = { rules: Ruleset; rng: Rng; round: number };

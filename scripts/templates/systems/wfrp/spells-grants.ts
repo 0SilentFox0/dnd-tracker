@@ -30,9 +30,9 @@ import {
     WfrpSuffocateSchema,
 } from '@/systems/wfrp/rules/ability-effects';
 import { CHAR_STATS } from '@/systems/wfrp/rules/characteristics/char-stat-keys';
-import { WFRP_TEST_KEYS } from '@/systems/wfrpmagic/rules/test-keys';
 import { DIFFICULTY_SL } from '@/systems/wfrp/rules/percentile/difficulty';
 import { skillDef } from '@/systems/wfrp/rules/skills/catalog';
+import { WFRP_TEST_KEYS } from '@/systems/wfrpmagic/rules/test-keys';
 
 const FUNCTIONS = ['floor', 'ceil', 'round', 'max', 'min', 'abs'];
 

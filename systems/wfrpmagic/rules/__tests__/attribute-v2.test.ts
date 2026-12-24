@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
+import { caster } from './fixtures';
+
+import { CombatStatus, EffectMarker } from '@/lib/constants/battle';
+import { dynamicTextRef } from '@/lib/utils/battle/kit';
+import type { SpellMagic } from '@/lib/utils/spells/model/schema';
 import { applyWfrpConditionTo } from '@/systems/wfrp/rules/conditions/apply';
 import { conditionRuleOf } from '@/systems/wfrp/rules/conditions/condition-rules';
 import { attemptWfrpConditionEnd } from '@/systems/wfrp/rules/conditions/end-test';
@@ -12,11 +17,6 @@ import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { wfrpState } from '@/systems/wfrp/rules/state';
 import { wfrpLoreAttribute } from '@/systems/wfrpmagic/rules/attribute';
 import { applyWfrpCleanse } from '@/systems/wfrpmagic/rules/cleanse';
-import { caster } from './fixtures';
-
-import { CombatStatus, EffectMarker } from '@/lib/constants/battle';
-import { dynamicTextRef } from '@/lib/utils/battle/kit';
-import type { SpellMagic } from '@/lib/utils/spells/model/schema';
 import type { BattleParticipant } from '@/types/battle';
 
 const HIGH = () => 0.989;

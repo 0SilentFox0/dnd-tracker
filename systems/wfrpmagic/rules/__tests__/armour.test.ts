@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
-import { ARMOUR_SL_PER_AP } from '@/systems/wfrp/rules/equipment/constants';
-import { armourSl } from '@/systems/wfrpmagic/rules/armour';
-import { wfrpCastTest } from '@/systems/wfrpmagic/rules/cast-test';
 import { caster } from './fixtures';
 
 import { mulberry32 } from '@/lib/utils/common/rng';
 import type { CastTestCtx } from '@/lib/utils/rules/systems/types';
 import { withStats } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
+import { ARMOUR_SL_PER_AP } from '@/systems/wfrp/rules/equipment/constants';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
+import { armourSl } from '@/systems/wfrpmagic/rules/armour';
+import { wfrpCastTest } from '@/systems/wfrpmagic/rules/cast-test';
 
 describe('armourSl', () => {
     it('is 0 without armour', () => {

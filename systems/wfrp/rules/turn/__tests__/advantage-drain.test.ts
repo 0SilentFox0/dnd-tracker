@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import { hasMomentum } from '../../combat/momentum';
-import { caster } from '@/systems/wfrpmagic/rules/__tests__/fixtures';
 import { WFRP_RULES } from '../../rules-preset';
 import { withWfrpState } from '../../state';
 import { trait } from '../../traits/__tests__/fixtures';
@@ -9,6 +8,7 @@ import { wfrpAdvantageDrain } from '../advantage-drain';
 
 import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import { RulesetSchema } from '@/lib/utils/rules/schema';
+import { caster } from '@/systems/wfrpmagic/rules/__tests__/fixtures';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 

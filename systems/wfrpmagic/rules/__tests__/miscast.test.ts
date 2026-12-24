@@ -1,14 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { conditionLevel } from '@/systems/wfrp/rules/conditions/levels';
-import { wfrpMiscast } from '@/systems/wfrpmagic/rules/miscast';
-
 import { CombatStatus } from '@/lib/constants/battle';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { applyDamageConsequences } from '@/lib/utils/battle/damage/consequences';
 import { mulberry32 } from '@/lib/utils/common/rng';
+import { conditionLevel } from '@/systems/wfrp/rules/conditions/levels';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { DEFAULT_TABLES } from '@/systems/wfrp/rules/tables/defaults';
+import { wfrpMiscast } from '@/systems/wfrpmagic/rules/miscast';
 
 const rng = mulberry32(1);
 

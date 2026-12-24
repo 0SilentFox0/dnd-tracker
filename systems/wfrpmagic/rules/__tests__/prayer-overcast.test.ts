@@ -1,9 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune';
-import { wfrpCastTest } from '@/systems/wfrpmagic/rules/cast-test';
-import { wfrpDeclaredExtension } from '@/systems/wfrpmagic/rules/cast-test/targets';
-import { prayerDeclared, prayerExtension } from '@/systems/wfrpmagic/rules/prayer-overcast';
 import { caster } from './fixtures';
 
 import '@/lib/server/systems/registry';
@@ -14,7 +10,11 @@ import type {
     CastTargeting,
     SpellMagic,
 } from '@/lib/utils/spells/model/schema';
+import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
+import { wfrpCastTest } from '@/systems/wfrpmagic/rules/cast-test';
+import { wfrpDeclaredExtension } from '@/systems/wfrpmagic/rules/cast-test/targets';
+import { prayerDeclared, prayerExtension } from '@/systems/wfrpmagic/rules/prayer-overcast';
 
 const canon = RulesetSchema.parse({
     ...WFRP_RULES,

@@ -7,7 +7,6 @@ import { prisma } from '@/lib/db';
 import { lockCharacters } from '@/lib/server/characters/lock';
 import { writeCharacterLog } from '@/lib/server/characters/log';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
-import { quoteSpell } from '@/systems/wfrpmagic/rules/spell-purchase';
 import {
     availableXp,
     planPurchase,
@@ -17,6 +16,7 @@ import {
     advanceCharacter,
     undoAdvance,
 } from '@/systems/wfrpcareers/server/advance-handler';
+import { quoteSpell } from '@/systems/wfrpmagic/rules/spell-purchase';
 
 vi.mock('@/lib/db', () => ({
     prisma: {

@@ -5,8 +5,6 @@ import { rollCrit } from '../../combat/crit-table';
 import { mitigateWfrpDamage } from '../../combat/mitigate';
 import { wfrpAbilitiesOf } from '../../combat/participant';
 import { resolveWfrpAttack } from '../../combat/resolve-attack';
-import { caster as castTarget } from '@/systems/wfrpmagic/rules/__tests__/fixtures';
-import { wfrpCastTest } from '@/systems/wfrpmagic/rules/cast-test';
 import { WFRP_RULES } from '../../rules-preset';
 import { trait } from '../../traits/__tests__/fixtures';
 import { applyFortune } from '../fortune';
@@ -17,6 +15,8 @@ import {
     makeEffect,
     makeParticipant,
 } from '@/lib/utils/abilities/__tests__/fixtures';
+import { caster as castTarget } from '@/systems/wfrpmagic/rules/__tests__/fixtures';
+import { wfrpCastTest } from '@/systems/wfrpmagic/rules/cast-test';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 
 const granted = (

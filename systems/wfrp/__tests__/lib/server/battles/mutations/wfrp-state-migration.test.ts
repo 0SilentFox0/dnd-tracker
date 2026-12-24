@@ -8,14 +8,14 @@ import { mulberry32 } from '@/lib/utils/common/rng';
 import type { DamagedHook } from '@/lib/utils/rules/systems/types';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import { wfrpAbilitiesOf } from '@/systems/wfrp/rules/combat/participant';
+import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
+import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
+import { trait } from '@/systems/wfrp/rules/traits/__tests__/fixtures';
 import { caster } from '@/systems/wfrpmagic/rules/__tests__/fixtures';
 import { wfrpCastTest } from '@/systems/wfrpmagic/rules/cast-test';
 import { wfrpChannel } from '@/systems/wfrpmagic/rules/channel';
 import { wfrpLoseChannelled } from '@/systems/wfrpmagic/rules/lose-channelled';
-import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
-import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
 import { magicState } from '@/systems/wfrpmagic/rules/state';
-import { trait } from '@/systems/wfrp/rules/traits/__tests__/fixtures';
 import { wfrpPsychology } from '@/systems/wfrppsychology/rules/psychology';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 

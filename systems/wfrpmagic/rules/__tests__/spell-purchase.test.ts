@@ -1,18 +1,17 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-    boughtSpellsOf,
-    quoteSpell,
-    type SpellPurchaseCtx,
-} from '@/systems/wfrpmagic/rules/spell-purchase';
-
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
-import { type SpellPick, spellXpPrice } from '@/systems/wfrpmagic/rules/spell-picks';
 import {
     planPurchase,
     planUndo,
 } from '@/systems/wfrpcareers/rules/advancement';
 import { DEFAULT_ADVANCEMENT_RULES } from '@/systems/wfrpcareers/rules/advancement/defaults';
+import { type SpellPick, spellXpPrice } from '@/systems/wfrpmagic/rules/spell-picks';
+import {
+    boughtSpellsOf,
+    quoteSpell,
+    type SpellPurchaseCtx,
+} from '@/systems/wfrpmagic/rules/spell-purchase';
 
 const arcane: SpellPick = {
     source: 'lore-casting-embers',

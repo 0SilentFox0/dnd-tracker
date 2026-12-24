@@ -1,14 +1,13 @@
-import {
-    bonus,
-    loseWounds,
-    participantChars,
-} from '@/systems/wfrp/rules/public';
-
 import type { Ruleset } from '@/lib/utils/battle/kit';
 import { textRef } from '@/lib/utils/battle/kit';
 import { rollDice } from '@/lib/utils/common/dice';
 import type { Rng } from '@/lib/utils/common/rng';
 import type { SystemConditionResult } from '@/lib/utils/rules/systems/types';
+import {
+    bonus,
+    loseWounds,
+    participantChars,
+} from '@/systems/wfrp/rules/public';
 import type { BattleParticipant } from '@/types/battle';
 
 interface CasterCost {

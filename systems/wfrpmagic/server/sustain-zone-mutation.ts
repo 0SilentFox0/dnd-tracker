@@ -1,10 +1,5 @@
 import { z } from 'zod';
 
-import { isCanonDispel } from '@/systems/wfrpmagic/rules/dispel';
-import { sustainableZonesOf, wfrpSustainTest } from '@/systems/wfrpmagic/rules/sustain-zone';
-import { WFRP_ERRORS } from '@/systems/wfrp/rules/public';
-import { magicState } from '@/systems/wfrpmagic/rules/state';
-
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
     applyMainActionUsed,
@@ -21,6 +16,10 @@ import {
     requireActor,
 } from '@/lib/utils/battle/kit';
 import { rngOf } from '@/lib/utils/common/rng';
+import { WFRP_ERRORS } from '@/systems/wfrp/rules/public';
+import { isCanonDispel } from '@/systems/wfrpmagic/rules/dispel';
+import { magicState } from '@/systems/wfrpmagic/rules/state';
+import { sustainableZonesOf, wfrpSustainTest } from '@/systems/wfrpmagic/rules/sustain-zone';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
 export const sustainZoneSchema = z

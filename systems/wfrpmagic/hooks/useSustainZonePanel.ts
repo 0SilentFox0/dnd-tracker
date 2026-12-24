@@ -7,8 +7,8 @@ import {
     useBattleSceneStatus,
 } from '@/lib/hooks/battle';
 import { isActive } from '@/lib/utils/abilities/engine/core/participants';
-import { sustainZoneOp } from '@/systems/wfrpmagic/api/battle';
 import { editionOf } from '@/systems/wfrp/rules/public';
+import { sustainZoneOp } from '@/systems/wfrpmagic/api/battle';
 import {
     type SustainableZone,
     sustainableZonesOf,

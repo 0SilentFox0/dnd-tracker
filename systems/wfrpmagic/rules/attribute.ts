@@ -1,4 +1,18 @@
 import {
+    type AttributeEntry,
+    attributesOf,
+    castFormulaContext,
+    dynamicTextRef,
+    freezeCastValues,
+    replaceParticipant,
+    roundsValue,
+    type Ruleset,
+    type SpellMagic,
+} from '@/lib/utils/battle/kit';
+import { clamp } from '@/lib/utils/common/clamp';
+import type { Rng } from '@/lib/utils/common/rng';
+import type { SystemConditionResult } from '@/lib/utils/rules/systems/types';
+import {
     applyDisarmMarker,
     applyWfrpConditionTo,
     conditionLevel,
@@ -24,21 +38,6 @@ import {
     variantAttributes,
     withVariantExtras,
 } from '@/systems/wfrpmagic/rules/variant';
-
-import {
-    type AttributeEntry,
-    attributesOf,
-    castFormulaContext,
-    dynamicTextRef,
-    freezeCastValues,
-    replaceParticipant,
-    roundsValue,
-    type Ruleset,
-    type SpellMagic,
-} from '@/lib/utils/battle/kit';
-import { clamp } from '@/lib/utils/common/clamp';
-import type { Rng } from '@/lib/utils/common/rng';
-import type { SystemConditionResult } from '@/lib/utils/rules/systems/types';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';

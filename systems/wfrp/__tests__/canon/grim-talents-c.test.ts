@@ -16,9 +16,6 @@ import { wfrpAbilitiesOf } from '@/systems/wfrp/rules/combat/participant';
 import { applyWfrpConditionTo } from '@/systems/wfrp/rules/conditions/apply';
 import { attemptWfrpConditionEnd } from '@/systems/wfrp/rules/conditions/end-test';
 import { conditionLevel } from '@/systems/wfrp/rules/conditions/levels';
-import { caster } from '@/systems/wfrpmagic/rules/__tests__/fixtures';
-import { WFRP_MAGIC } from '@/systems/wfrpmagic/rules';
-import { wfrpMiscast } from '@/systems/wfrpmagic/rules/miscast';
 import { WFRP_TEST_GROUPS } from '@/systems/wfrp/rules/percentile/test-groups';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { trait } from '@/systems/wfrp/rules/traits/__tests__/fixtures';
@@ -28,6 +25,9 @@ import { resolveEndeavour } from '@/systems/wfrpdowntime/rules/endeavours';
 import { endeavourMods } from '@/systems/wfrpdowntime/rules/endeavours';
 import { downtimeModsOf } from '@/systems/wfrpdowntime/rules/mods';
 import type { Endeavour } from '@/systems/wfrpdowntime/rules/types';
+import { WFRP_MAGIC } from '@/systems/wfrpmagic/rules';
+import { caster } from '@/systems/wfrpmagic/rules/__tests__/fixtures';
+import { wfrpMiscast } from '@/systems/wfrpmagic/rules/miscast';
 import type { BattleParticipant } from '@/types/battle';
 
 const canonRules = RulesetSchema.parse({
