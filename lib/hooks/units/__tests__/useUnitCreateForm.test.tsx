@@ -22,6 +22,7 @@ vi.mock('@/lib/api/races', () => ({
     getRaces: vi.fn(async () => [{ id: 'r1', name: 'Орки' }]),
 }));
 
+import { ConfirmProvider } from '@/components/ui/confirm-dialog';
 import { useUnitCreateForm } from '@/lib/hooks/units';
 
 const wrapper = ({ children }: { children: ReactNode }) => (
@@ -30,9 +31,17 @@ const wrapper = ({ children }: { children: ReactNode }) => (
             new QueryClient({ defaultOptions: { queries: { retry: false } } })
         }
     >
-        {children}
+        <ConfirmProvider>{children}</ConfirmProvider>
     </QueryClientProvider>
 );
+
+const leaving = () => {
+    const event = new Event('beforeunload', { cancelable: true });
+
+    window.dispatchEvent(event);
+
+    return event.defaultPrevented;
+};
 
 afterEach(cleanup);
 
@@ -42,6 +51,8 @@ describe('useUnitCreateForm', () => {
             wrapper,
         });
 
+        expect(leaving()).toBe(false);
+
         act(() =>
             result.current.form.change({
                 name: 'Шаман',
@@ -49,6 +60,8 @@ describe('useUnitCreateForm', () => {
                 armorClass: 0,
             })
         );
+        expect(leaving()).toBe(true);
+
         act(() =>
             result.current.actions.submit({
                 preventDefault: () => {},
@@ -69,5 +82,15 @@ describe('useUnitCreateForm', () => {
         await waitFor(() =>
             expect(push).toHaveBeenCalledWith('/campaigns/c1/dm/units')
         );
+
+        expect(result.current.status.isSaving).toBe(true);
+        expect(leaving()).toBe(false);
+
+        act(() =>
+            result.current.actions.submit({
+                preventDefault: () => {},
+            } as FormEvent)
+        );
+        expect(createUnit).toHaveBeenCalledOnce();
     });
 });

@@ -7,7 +7,7 @@ import { useTranslations } from 'next-intl';
 import { useUnitFormFields } from './useUnitFormFields';
 import { useDeleteUnit, useUnit, useUpdateUnit } from './useUnits';
 
-import { useConfirm } from '@/lib/hooks/common';
+import { useConfirm, useUnsavedChangesGuard } from '@/lib/hooks/common';
 import {
     buildUnitFormData,
     buildUnitUpdatePayload,
@@ -41,6 +41,10 @@ export function useUnitEditForm(campaignId: string, unitId: string) {
         setSyncedUnit(unit);
         fields.form.set(buildUnitFormData(unit));
     }
+
+    useUnsavedChangesGuard(
+        fields.form.dirty && !update.isSuccess && !del.isSuccess
+    );
 
     const list = `/campaigns/${campaignId}/dm/units`;
 
