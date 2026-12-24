@@ -1,5 +1,6 @@
+import type { StashAction } from '../utils/inventory/stash-result';
+
 import { campaignGet, campaignPatch, campaignPost } from '@/lib/api/client';
-import type { StashAction } from '@/lib/utils/inventory/stash-actions';
 import type {
     FreeArtifact,
     Inventory,

@@ -3,7 +3,7 @@
 ## Підсумок (stash)
 
 - Колонка `stash` у `CharacterInventory` (масив id артефактів) + таблиця `inventory_log`. **Власність артефакта = `equipped` ∪ `stash`**; усі перевірки «хто тримає» (`findHolder`, `lib/cache/artifact-reference.ts`) враховують обидва місця.
-- Одна дія гравця/DM = один `POST …/characters/[characterId]/stash` (`spend`/`gain`/`setMoney`/`addItem`/`editItem`/`useItem`/`removeItem`/`stash`/`equip`/`grant`/`revoke`). Логіка — чистий редуктор `applyStashAction` (`lib/utils/inventory/stash-actions.ts`); роут лише валідує, бере лок кампанії (`lockCampaignArtifacts`) і пише результат та рядок журналу в одній транзакції.
+- Одна дія гравця/DM = один `POST …/characters/[characterId]/stash` (`spend`/`gain`/`setMoney`/`addItem`/`editItem`/`useItem`/`removeItem`/`stash`/`equip`/`grant`/`revoke`). Логіка — чистий редуктор `applyStashAction` (`lib/utils/inventory/stash-actions.ts`, дії з артефактами — `stash-artifacts.ts`); роут лише валідує, бере лок кампанії (`lockCampaignArtifacts`) і пише результат та рядок журналу в одній транзакції.
 - Витрата монет із решею — `lib/utils/inventory/money.ts`. `grant`, `revoke`, `setMoney` — лише DM.
 - `inventory_log` лише додається (рядки не змінюються й не видаляються). Види: `money_*`, `item_*`, `artifact_stash|equip|unequip|grant|revoke|transfer`. Підписи — `components/character-profile/stash/describe-log.ts`; журнал читається курсором (`stash/log`).
 - Передача артефакта іншому герою кладе його в підсумок отримувача (`artifacts/transfer`).

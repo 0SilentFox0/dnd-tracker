@@ -33,11 +33,11 @@ import { findHolder } from '@/lib/utils/artifacts/ownership';
 import { toInputJson } from '@/lib/utils/common/json';
 import { normalizeStash } from '@/lib/utils/inventory/items';
 import { canStashAction } from '@/lib/utils/inventory/permissions';
+import { applyStashAction } from '@/lib/utils/inventory/stash-actions';
 import {
-    applyStashAction,
     StashError,
     type StashErrorCode,
-} from '@/lib/utils/inventory/stash-actions';
+} from '@/lib/utils/inventory/stash-result';
 import {
     type GrantError,
     type GrantPlan,

@@ -9,11 +9,11 @@ import {
 } from '@/lib/server/characters/core/stash-state';
 import { writeInventoryLog } from '@/lib/server/inventory/log';
 import { toInputJson } from '@/lib/utils/common/json';
+import { applyStashAction } from '@/lib/utils/inventory/stash-actions';
 import {
-    applyStashAction,
     type StashAction,
     type StashCtx,
-} from '@/lib/utils/inventory/stash-actions';
+} from '@/lib/utils/inventory/stash-result';
 import { planGrant } from '@/lib/utils/items/grant';
 import { kitItemLabel } from '@/lib/utils/items/kit-label';
 import type { StartingKit } from '@/types/choices';

@@ -7,7 +7,7 @@ const READER_RE = /\.(equipped|stash)\b/;
 // opaque ref movers and false positives — they never read an artifact behind a ref
 const RAW_OK: Record<string, string> = {
     'lib/utils/artifacts/ownership.ts': 'ref-aware primitives (refArtifactIds)',
-    'lib/utils/inventory/stash-actions.ts':
+    'lib/utils/inventory/stash-artifacts.ts':
         'moves refs between equipped/stash as opaque strings',
     'lib/hooks/characters/useStash.ts': 'characterKeys.stash query key',
     'lib/hooks/characters/useCharacterEditor.ts':

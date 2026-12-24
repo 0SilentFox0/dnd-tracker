@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-    applyStashAction,
-    StashError,
-} from '@/lib/utils/inventory/stash-actions';
+import { StashError } from '../stash-result';
+
+import { applyStashAction } from '@/lib/utils/inventory/stash-actions';
 import type { StashState } from '@/types/inventory';
 
 const base = (): StashState => ({

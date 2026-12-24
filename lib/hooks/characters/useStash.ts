@@ -16,7 +16,7 @@ import {
 } from '@/lib/api/inventory';
 import { useCrudMutation } from '@/lib/hooks/common';
 import { ENTITY_STALE_MS } from '@/lib/providers/query-provider';
-import type { StashAction } from '@/lib/utils/inventory/stash-actions';
+import type { StashAction } from '@/lib/utils/inventory/stash-result';
 
 const ARTIFACT_ACTIONS: ReadonlySet<StashAction['action']> = new Set([
     'stash',

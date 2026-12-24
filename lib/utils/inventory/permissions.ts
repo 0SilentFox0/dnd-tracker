@@ -1,4 +1,4 @@
-import type { StashActionName } from './stash-actions';
+import type { StashActionName } from './stash-result';
 
 const PLAYER_ACTIONS: ReadonlySet<StashActionName> = new Set([
     'spend',

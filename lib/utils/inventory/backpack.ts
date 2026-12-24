@@ -1,8 +1,9 @@
+import type { StashAction } from './stash-result';
+
 import {
     ARTIFACT_GRID_9,
     type ArtifactGridSlotKey,
 } from '@/lib/constants/artifacts';
-import type { StashAction } from '@/lib/utils/inventory/stash-actions';
 import type { SpecialItem, StashArtifact, StashView } from '@/types/inventory';
 
 export type BackpackCell =

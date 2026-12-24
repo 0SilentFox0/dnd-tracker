@@ -1,4 +1,4 @@
-import type { StashResult } from '@/lib/utils/inventory/stash-actions';
+import type { StashResult } from '@/lib/utils/inventory/stash-result';
 import type { StashState } from '@/types/inventory';
 
 export type Income = {
