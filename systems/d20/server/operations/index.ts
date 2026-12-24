@@ -1,8 +1,10 @@
 import { arcaneRecoveryOperation } from './arcane-recovery';
+import { choicesOperation } from './choices';
 import { LevelUpBodySchema } from './class-level-up';
 import { hitDiceOperation } from './hit-dice';
 import { levelUpOperation } from './level-up';
 
+import { ChoicesBodySchema } from '@/lib/schemas/choices';
 import {
     arcaneRecoverySchema,
     hitDieSchema,
@@ -22,5 +24,10 @@ export const D20_OPERATIONS: Record<string, SystemOperation> = {
     'arcane-recovery': {
         operation: asSystemOperation(arcaneRecoveryOperation),
         input: withCharacterId(arcaneRecoverySchema),
+    },
+    choices: {
+        operation: asSystemOperation(choicesOperation),
+        input: withCharacterId(ChoicesBodySchema),
+        confirm: 'always',
     },
 };

@@ -4,7 +4,6 @@ import {
     type CampaignScope,
     type CharacterOperation,
 } from '../operation-runner';
-import { choicesOperation } from './choices';
 import { createOperation } from './create';
 import { deleteOperation } from './delete';
 import { deleteAllOperation } from './delete-all';
@@ -53,7 +52,6 @@ const CORE_OPERATIONS: Record<string, CharacterOperation> = {
     goals: erased(goalsOperation),
     'tokens.create': erased(tokensCreateOperation),
     'tokens.delete': erased(tokensDeleteOperation),
-    choices: erased(choicesOperation),
     resources: erased(resourcesOperation),
     'inventory.patch': erased(inventoryUpdateOperation),
     'stash.apply': erased(stashUpdateOperation),

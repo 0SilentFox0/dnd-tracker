@@ -29,6 +29,7 @@ export const D20_MODULE_SERVER: SystemServer = {
             'level-up': { POST: { operation: 'level-up' } },
             'hit-dice': { POST: { operation: 'hit-dice' } },
             'arcane-recovery': { POST: { operation: 'arcane-recovery' } },
+            choices: { PUT: { operation: 'choices' } },
         },
     },
     battle: {

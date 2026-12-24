@@ -4,7 +4,6 @@ import {
     CHARACTER_INPUTS,
     runCharacterOperation,
 } from '@/lib/server/characters/action-service';
-import { PUT as choices } from '@/lib/server/characters/operations/choices';
 import { POST as experience } from '@/lib/server/characters/operations/experience';
 import { CHARACTER_OPERATIONS } from '@/lib/server/characters/operations/registry';
 import { POST as roll } from '@/lib/server/characters/operations/roll';
@@ -43,7 +42,7 @@ vi.mock('@/lib/server/characters/participant', () => ({
         context: {},
     })),
 }));
-vi.mock('@/lib/server/characters/core/choices-handler', () => ({
+vi.mock('@/systems/d20/server/operations/handlers/choices-handler', () => ({
     saveCharacterChoices: h.choices,
 }));
 
@@ -214,6 +213,12 @@ describe('assistant path returns the HTTP data', () => {
     });
 
     it('choices', async () => {
+        const { characterRoute } = await import(
+            '@/lib/server/characters/operation-runner'
+        );
+
+        const choices = characterRoute(CHARACTER_OPERATIONS.choices);
+
         const body = { raceChoices: {} };
 
         expect(

@@ -16,7 +16,6 @@ import '@/lib/server/systems/registry';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
 import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n/config';
-import { ChoicesBodySchema } from '@/lib/schemas/choices';
 import {
     experienceSchema,
     resourcesEditSchema,
@@ -56,7 +55,6 @@ const serverRoll = z.union(
 );
 
 const CORE_INPUTS: Record<string, z.ZodType> = {
-    choices: withId(ChoicesBodySchema),
     resources: withId(resourcesEditSchema),
     'inventory.patch': withId(updateInventorySchema),
     inventory: characterIdSchema,
@@ -126,7 +124,7 @@ const flagged = (
 export const progressionReads = flagged(CORE_READS, (op) => op.read === true);
 
 export const progressionAlwaysHuman = flagged(
-    ['choices', 'resources', 'inventory.patch', 'stash.apply'],
+    ['resources', 'inventory.patch', 'stash.apply'],
     (op) => op.confirm === 'always'
 );
 

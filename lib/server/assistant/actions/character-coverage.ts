@@ -36,7 +36,6 @@ export const characterActionCoverage = () =>
             'tokens.delete',
             'character-tokens-api',
         ],
-        ['PUT', `${hero}/choices`, 'choices', 'character-progression-actions'],
         [
             'PATCH',
             `${hero}/resources`,

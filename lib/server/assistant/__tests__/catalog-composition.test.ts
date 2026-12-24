@@ -47,6 +47,7 @@ describe('assistant catalog follows the campaign composition', () => {
             expect(ids).not.toContain(id);
 
         expect(ids).toContain('characters.level-up');
+        expect(ids).toContain('characters.choices');
         expect(ids).toContain('characters.progression.seen-level');
     });
 
@@ -63,7 +64,11 @@ describe('assistant catalog follows the campaign composition', () => {
 
         expect(ids).toContain('characters.advance');
 
-        for (const id of [...PROGRESSION, 'characters.level-up'])
+        for (const id of [
+            ...PROGRESSION,
+            'characters.level-up',
+            'characters.choices',
+        ])
             expect(ids).not.toContain(id);
     });
 

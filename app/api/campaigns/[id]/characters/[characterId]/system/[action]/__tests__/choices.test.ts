@@ -11,8 +11,16 @@ import {
     scores,
     sorcerer,
 } from '@/lib/utils/characters/choices/__tests__/fixtures';
+import { requireCampaignAccess } from '@/lib/utils/api/api-auth';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 
+vi.mock('@/lib/utils/api/api-auth', () => ({
+    requireCampaignAccess: vi.fn(async () => ({
+        userId: 'dm',
+        isDM: true,
+        campaign: { id: 'camp', rules: { system: { key: 'dnd5e' } } },
+    })),
+}));
 vi.mock('@/lib/server/characters/access', () => ({
     requireCharacterAccess: vi.fn(),
 }));
@@ -81,7 +89,13 @@ const gate = ({
 const put = async (body: object) => {
     return PUT(
         new Request('http://x', { method: 'PUT', body: JSON.stringify(body) }),
-        { params: Promise.resolve({ id: 'camp', characterId: 'ch' }) }
+        {
+            params: Promise.resolve({
+                id: 'camp',
+                characterId: 'ch',
+                action: 'choices',
+            }),
+        }
     ) as Promise<NextResponse>;
 };
 
@@ -194,6 +208,18 @@ describe('PUT choices', () => {
         ).toBe(403);
         expect((await put({})).status).toBe(400);
     });
+});
+
+it('a system without the operation answers 404', async () => {
+    vi.clearAllMocks();
+    vi.mocked(requireCampaignAccess).mockResolvedValueOnce({
+        userId: 'dm',
+        isDM: true,
+        campaign: { id: 'camp', rules: { system: { key: 'wfrp' } } },
+    } as never);
+
+    expect((await put({ raceChoices: {} })).status).toBe(404);
+    expect(prisma.character.update).not.toHaveBeenCalled();
 });
 
 describe('PUT choices subclass', () => {

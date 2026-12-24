@@ -961,13 +961,6 @@ export const ASSISTANT_ROUTE_COVERAGE: readonly RouteCoverage[] = [
         state: 'active',
     },
     {
-        route: 'campaigns/[id]/characters/[characterId]/choices',
-        methods: ['PUT'],
-        task: 9,
-        adapter: 'characters',
-        state: 'active',
-    },
-    {
         route: 'campaigns/[id]/characters/[characterId]/draft',
         methods: ['DELETE', 'PATCH'],
         task: 13,

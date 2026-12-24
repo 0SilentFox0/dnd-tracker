@@ -363,6 +363,6 @@ export const putCharacterChoices = (
 ) =>
     campaignPut<Character>(
         campaignId,
-        `/characters/${characterId}/choices`,
+        systemPath.character(characterId, 'choices'),
         body
     );

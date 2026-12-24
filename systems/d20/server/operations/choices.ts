@@ -1,13 +1,11 @@
-import { requireCharacterAccess } from '../access';
+import { saveCharacterChoices } from './handlers/choices-handler';
+
+import { ChoicesBodySchema } from '@/lib/schemas/choices';
 import {
-    characterRoute,
     defineCharacterOperation,
     gateOptions,
-} from '../operation-runner';
-
-import '@/lib/server/systems/registry';
-import { ChoicesBodySchema } from '@/lib/schemas/choices';
-import { saveCharacterChoices } from '@/lib/server/characters/core/choices-handler';
+    requireCharacterAccess,
+} from '@/lib/server/systems/kit';
 
 export const choicesOperation = defineCharacterOperation({
     name: 'choices',
@@ -21,5 +19,3 @@ export const choicesOperation = defineCharacterOperation({
         ),
     run: saveCharacterChoices,
 });
-
-export const PUT = characterRoute(choicesOperation);

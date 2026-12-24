@@ -1,19 +1,22 @@
+import {
+    characterClassMode,
+    resolveCharacterChoices,
+} from '../../hero/resolve-choices';
+import { loadChoiceRefs } from '../../hero/choice-refs';
+
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CharacterLogKind } from '@/lib/constants/character-log';
 import { CharacterStatus } from '@/lib/constants/characters';
-import { prisma } from '@/lib/db';
-import type { CharacterGate } from '@/lib/server/characters/access';
-import { assertNotInActiveBattle } from '@/lib/server/characters/battle-lock';
-import { loadChoiceRefs } from '@/systems/d20/server/hero/choice-refs';
-import {
-    characterClassMode,
-    resolveCharacterChoices,
-} from '@/systems/d20/server/hero/resolve-choices';
 import { characteristicsPatch } from '@/lib/server/characters/core/characteristics-patch';
-import { lockCharacters } from '@/lib/server/characters/lock';
-import { writeCharacterLog } from '@/lib/server/characters/log';
-import { ContentError } from '@/lib/server/content/errors';
+import {
+    assertNotInActiveBattle,
+    type CharacterGate,
+    ContentError,
+    lockCharacters,
+    prisma,
+    writeCharacterLog,
+} from '@/lib/server/systems/kit';
 import { PUBLIC_USER_SELECT } from '@/lib/server/users/db-user';
 import { mergeBackground } from '@/lib/utils/backgrounds/selection';
 import {
@@ -21,6 +24,7 @@ import {
     withClassPicks,
     withClassSubclasses,
 } from '@/lib/utils/characters/choices/picks';
+import type { ChoiceRefs } from '@/lib/utils/characters/choices/walk';
 import { validateClassEntries } from '@/lib/utils/characters/classes/application';
 import { subclassesLabel } from '@/lib/utils/characters/classes/derive';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
@@ -30,6 +34,41 @@ import {
 } from '@/lib/utils/rules/systems/column-view';
 import { resolveClassEntries } from '@/lib/utils/spells/class-slots';
 import type { ChoicesBody } from '@/types/choices';
+import type { CharacterClassEntry } from '@/types/classes';
+
+/** Class entries with the picks and new subclasses of the body; `label` is set only when a subclass was added */
+function classesAfter(
+    before: CharacterClassEntry[],
+    body: ChoicesBody,
+    { classesById }: Pick<ChoiceRefs, 'classesById'>
+): { classes: CharacterClassEntry[]; label?: string | null } {
+    const classes = body.classChoices
+        ? withClassPicks(before, body.classChoices)
+        : before;
+
+    if (!body.classSubclasses) return { classes };
+
+    const subclassed = withClassSubclasses(classes, body.classSubclasses);
+
+    if (!subclassed)
+        throw new ContentError(API_ERRORS.SUBCLASS_ALREADY_SET, 422);
+
+    const added = subclassed.filter(
+        (e, i) => e.subclassId && !classes[i].subclassId
+    );
+
+    if (added.length === 0) return { classes };
+
+    const invalid = validateClassEntries(added, classesById, Infinity);
+
+    if (invalid)
+        throw new ContentError(invalid.error, 422, undefined, invalid.params);
+
+    return {
+        classes: subclassed,
+        label: subclassesLabel(resolveClassEntries(subclassed, classesById)),
+    };
+}
 
 export async function saveCharacterChoices(
     { access, character }: CharacterGate,
@@ -65,46 +104,7 @@ export async function saveCharacterChoices(
             db: tx,
         });
 
-        let subclassLabel: string | null | undefined;
-
-        let classes = body.classChoices
-            ? withClassPicks(before.classes, body.classChoices)
-            : before.classes;
-
-        if (body.classSubclasses) {
-            const subclassed = withClassSubclasses(
-                classes,
-                body.classSubclasses
-            );
-
-            if (!subclassed)
-                throw new ContentError(API_ERRORS.SUBCLASS_ALREADY_SET, 422);
-
-            const fresh = subclassed.filter(
-                (e, i) => e.subclassId && !classes[i].subclassId
-            );
-
-            if (fresh.length > 0) {
-                const invalid = validateClassEntries(
-                    fresh,
-                    refs.classesById,
-                    Infinity
-                );
-
-                if (invalid)
-                    throw new ContentError(
-                        invalid.error,
-                        422,
-                        undefined,
-                        invalid.params
-                    );
-
-                classes = subclassed;
-                subclassLabel = subclassesLabel(
-                    resolveClassEntries(classes, refs.classesById)
-                );
-            }
-        }
+        const { classes, label } = classesAfter(before.classes, body, refs);
 
         const after = {
             ...mergeBackground(before, body),
@@ -134,7 +134,7 @@ export async function saveCharacterChoices(
                     ruleSystemOf(rules),
                     row.characteristics
                 ),
-                ...(subclassLabel !== undefined && { subclass: subclassLabel }),
+                ...(label !== undefined && { subclass: label }),
             },
             include: { user: { select: PUBLIC_USER_SELECT }, inventory: true },
             omit: { notes: true },
