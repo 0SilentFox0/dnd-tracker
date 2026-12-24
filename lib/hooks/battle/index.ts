@@ -57,6 +57,7 @@ export {
     type DownedHeroPrompt,
     useDownedHeroPrompt,
 } from './dm/useDownedHeroPrompt';
+export { useParticipantRemoval } from './dm/useParticipantRemoval';
 export { usePhoneDmDrawer } from './dm/usePhoneDmDrawer';
 export { type PrepRoster, usePrepRoster } from './dm/usePrepRoster';
 export {

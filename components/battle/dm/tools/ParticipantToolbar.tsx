@@ -1,7 +1,6 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { useTranslations } from 'next-intl';
 import {
     EyeOff,
     Heart,
@@ -16,8 +15,10 @@ import { ModuleTools, useModuleTools } from './ModuleTools';
 import { ToolTile } from './ToolTile';
 
 import { CombatStatus, ParticipantSourceType } from '@/lib/constants/battle';
-import type { DmParticipantActions } from '@/lib/hooks/battle';
-import { useConfirm } from '@/lib/hooks/common';
+import {
+    type DmParticipantActions,
+    useParticipantRemoval,
+} from '@/lib/hooks/battle';
 import { cn } from '@/lib/utils';
 import type { DmToolId } from '@/lib/utils/battle/dm-tools';
 import type { BattleParticipant } from '@/types/battle';
@@ -42,36 +43,20 @@ export function ParticipantToolbar({
         onChangeHp,
         onSetHp,
         onTakeControl,
-        onRemove,
         onToReserve,
         onKill,
         onConditions,
         conditionsEnabled,
     } = handlers;
 
-    const t = useTranslations('battleDm.row');
-
-    const tCommon = useTranslations('common.actions');
-
-    const confirm = useConfirm();
+    const removal = useParticipantRemoval(participant, handlers);
 
     const moduleTools = useModuleTools(participant);
-
-    const name = participant.basicInfo.name;
 
     const canKill =
         !!onKill &&
         participant.basicInfo.sourceType === ParticipantSourceType.UNIT &&
         participant.combatStats.status !== CombatStatus.DEAD;
-
-    const ask = async (
-        title: string,
-        confirmLabel: string,
-        destructive: boolean,
-        run: () => void
-    ) => {
-        if (await confirm({ title, confirmLabel, destructive })) run();
-    };
 
     const tile = (
         id: DmToolId,
@@ -124,42 +109,14 @@ export function ParticipantToolbar({
                     onConditions(participant)
                 )}
             {canKill &&
-                tile(
-                    'pKill',
-                    Skull,
-                    () =>
-                        void ask(
-                            t('killConfirm', { name }),
-                            t('kill'),
-                            true,
-                            () => onKill(participant)
-                        ),
-                    { danger: true }
-                )}
+                tile('pKill', Skull, () => void removal.kill(), {
+                    danger: true,
+                })}
             {!!onToReserve &&
-                tile(
-                    'pToReserve',
-                    EyeOff,
-                    () =>
-                        void ask(
-                            t('toReserveConfirm', { name }),
-                            t('toReserve'),
-                            false,
-                            () => onToReserve(participant)
-                        )
-                )}
-            {tile(
-                'pRemove',
-                Trash2,
-                () =>
-                    void ask(
-                        t('removeConfirm', { name }),
-                        tCommon('delete'),
-                        true,
-                        () => onRemove(participant)
-                    ),
-                { danger: true }
-            )}
+                tile('pToReserve', EyeOff, () => void removal.toReserve())}
+            {tile('pRemove', Trash2, () => void removal.remove(), {
+                danger: true,
+            })}
         </div>
     );
 }

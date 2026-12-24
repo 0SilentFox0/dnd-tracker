@@ -12,20 +12,12 @@ import type { BattleAttack } from '@/types/battle';
 const weaponOf = (pool: BattleAttack[], attackId?: string) =>
     (attackId && pool.find((a) => (a.id ?? a.name) === attackId)) || pool[0];
 
-/** Two ways into the attack flow: the wizard and the one-click card */
-export function attackOpeners(
-    {
-        attacker,
-        pools,
-        flow: { dispatch },
-        attackCtx,
-        serverJudged,
-        systemInput,
-        dice,
-    }: AttackActionsContext,
-    { byId, hitsAll, describe, preselectAll }: AttackScope
-) {
-    const open = (
+const wizardOpener =
+    (
+        { attacker, pools, flow: { dispatch }, attackCtx }: AttackActionsContext,
+        { byId, describe, preselectAll }: AttackScope
+    ) =>
+    (
         targetId?: string,
         attackId?: string,
         opts: { offHand?: boolean } = {}
@@ -79,6 +71,25 @@ export function attackOpeners(
             });
         }
     };
+
+/** Two ways into the attack flow: the wizard and the one-click card */
+export function attackOpeners(
+    context: AttackActionsContext,
+    scope: AttackScope
+) {
+    const {
+        attacker,
+        pools,
+        flow: { dispatch },
+        attackCtx,
+        serverJudged,
+        systemInput,
+        dice,
+    } = context;
+
+    const { byId, hitsAll, describe } = scope;
+
+    const open = wizardOpener(context, scope);
 
     const quickAllowed = (a: BattleAttack) =>
         quickAttackAllowed({
