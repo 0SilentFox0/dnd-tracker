@@ -21,6 +21,7 @@ import {
     psychologyState,
     withPsychologyState,
 } from '@/systems/wfrppsychology/rules/state';
+import type { BattleParticipant } from '@/types/battle';
 
 const ROUTES = ['frenzy', 'intimidate', 'passion'];
 
@@ -42,7 +43,7 @@ const layersOf = (modules?: string[]) => {
     };
 };
 
-const hero = () => {
+const hero = (): BattleParticipant => {
     const p = makeParticipant({ id: 'h', side: ParticipantSide.ALLY });
 
     return {
