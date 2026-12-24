@@ -48,6 +48,65 @@ describe('paintedShore', () => {
         expect(waterD(s, 700, 500, painted('garden').shore)).toBeGreaterThan(1e8);
     });
 
+    describe('what counts is the material on top', () => {
+        const ALL = { x: 350, y: 250, radius: 60, softness: 0, strength: 1 };
+
+        function over(water: string, cover: string) {
+            const { scene, set } = painted(water);
+
+            const both = { ...scene, materials: [...scene.materials, cover] };
+
+            paintDab(set, 2, ALL, 'paint');
+
+            return { scene: both, set, shore: paintedShore(both, set) };
+        }
+
+        it.each(['water', 'deep-water'])('ground painted later over %s is land', (id) => {
+            const { scene, set, shore } = over(id, 'plaza');
+
+            expect(shore).toBeNull();
+
+            paintDab(set, 1, ALL, 'paint');
+            expect(known(paintedShore(scene, set))(700, 500)).toBeLessThan(-100);
+        });
+
+        it.each(['river', 'harbor-water'])('%s is cut through the ground above it, as in the picture', (id) => {
+            expect(known(over(id, 'plaza').shore)(700, 500)).toBeLessThan(-100);
+        });
+
+        it.each([['water', 'deep-water'], ['deep-water', 'river']])('%s under %s stays water', (id, other) => {
+            expect(known(over(id, other).shore)(700, 500)).toBeLessThan(-100);
+        });
+
+        it('a material a settlement does not draw covers nothing', () => {
+            expect(known(over('water', 'lava').shore)(700, 500)).toBeLessThan(-100);
+        });
+
+        it('half a lake filled with cobble: house and tree stand there, dock and watermill only at the other half', () => {
+            const { scene, set } = painted('water');
+
+            const half = { ...scene, materials: [...scene.materials, 'plaza'] };
+
+            for (let y = 170; y <= 330; y += 10) paintDab(set, 2, { x: 310, y, radius: 40, softness: 0, strength: 1 }, 'paint');
+
+            const shore = known(paintedShore(half, set));
+
+            for (const id of ['hs', 'tree'] as const) {
+                const at = (x: number) => validate(s, makeBundle(s, id, x, 500, OPT, { seed: 1, painted: shore })!, shore);
+
+                expect(at(630), id).toBeNull();
+                expect(at(770), id).toBe('water');
+            }
+
+            expect(shoreOf(s, 640, 500, shore)?.x).toBeCloseTo(700, -1);
+
+            const dock = makeBundle(s, 'dock', 690, 500, OPT, { seed: 1, painted: shore })!.docks[0];
+
+            expect(dock.b[0]).toBeGreaterThan(dock.a[0]);
+            expect(shore(dock.b[0], dock.b[1])).toBeLessThan(-10);
+        });
+    });
+
     it('is computed again only when the water changes', () => {
         const { scene, set, shore } = painted('river');
 

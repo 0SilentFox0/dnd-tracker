@@ -2,6 +2,7 @@ import { LOCATION_WATERS } from '@/lib/constants/terrain/materials/location';
 import { clamp } from '@/lib/utils/common/clamp';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { materialSlot } from '@/lib/utils/terrain/scene';
+import { groundMaterial, isCutOut } from '@/lib/utils/terrain/settlement/ground-materials';
 import type { TerrainScene } from '@/types/terrain';
 
 /** Distance in settlement units from a point to the shore of the painted water, negative in the water. */
@@ -10,7 +11,7 @@ export type PaintedShore = (x: number, y: number) => number;
 /** Settlement units per cell of the distance field: a large map has to take less than a frame per look at its masks. */
 const CELL = 5;
 
-/** Coverage from which a painted pixel is drawn as water. */
+/** Coverage from which a painted pixel shows its material. */
 const COVERED = 128;
 
 const FAR = 1e9;
@@ -115,13 +116,24 @@ function sameBytes(a: Uint8Array, b: Uint8Array): boolean {
     return true;
 }
 
-/** The masks change in place, so their water is read on every call; the distances are computed anew only when it differs. */
-export function paintedShore(scene: TerrainScene, set: MaskSet): PaintedShore | null {
-    const slots = scene.materials.flatMap((id, i) => (LOCATION_WATERS.includes(id) && set.data[i >> 2] ? [materialSlot(i)] : []));
+/** The painted materials from the first water up, in the order the picture lays them. */
+function layersFromWater({ materials }: TerrainScene, set: MaskSet) {
+    const drawn = materials.flatMap((id, i) => (groundMaterial(id) && set.data[i >> 2] ? [{ ...materialSlot(i), id, wet: LOCATION_WATERS.includes(id) }] : []));
 
+    const inOrder = [...drawn.filter(({ id }) => !isCutOut(id)), ...drawn.filter(({ id }) => isCutOut(id))];
+
+    const first = inOrder.findIndex(({ wet }) => wet);
+
+    return first < 0 ? [] : inOrder.slice(first);
+}
+
+/** The masks change in place, so they are read on every call; the distances are computed anew only when the water differs. */
+export function paintedShore(scene: TerrainScene, set: MaskSet): PaintedShore | null {
     const { settlement } = scene;
 
-    if (!settlement || !slots.length) return null;
+    const layers = layersFromWater(scene, set);
+
+    if (!settlement || !layers.length) return null;
 
     const { w, h } = settlement;
 
@@ -131,20 +143,14 @@ export function paintedShore(scene: TerrainScene, set: MaskSet): PaintedShore | 
 
     const water = new Uint8Array(grid.cols * grid.rows);
 
-    let wet = false;
-
     const middle = (cell: number, size: number) => Math.min(size - 1, cell * step + (step >> 1));
 
-    for (const { mask, channel } of slots) {
+    for (const { mask, channel, wet } of layers) {
         const data = set.data[mask];
 
         for (let y = 0; y < grid.rows; y++)
-            for (let x = 0; x < grid.cols; x++) {
-                if (data[(middle(y, set.h) * set.w + middle(x, set.w)) * 4 + channel] < COVERED) continue;
-
-                water[y * grid.cols + x] = 1;
-                wet = true;
-            }
+            for (let x = 0; x < grid.cols; x++)
+                if (data[(middle(y, set.h) * set.w + middle(x, set.w)) * 4 + channel] >= COVERED) water[y * grid.cols + x] = wet ? 1 : 0;
     }
 
     const last = known.get(set);
@@ -153,7 +159,7 @@ export function paintedShore(scene: TerrainScene, set: MaskSet): PaintedShore | 
 
     if (last?.su === su && sameBytes(last.water, water)) return last.shore;
 
-    const shore = wet ? sampler(shoreField(water, grid), grid, { w, h }) : null;
+    const shore = water.includes(1) ? sampler(shoreField(water, grid), grid, { w, h }) : null;
 
     known.set(set, { water, su, shore });
 

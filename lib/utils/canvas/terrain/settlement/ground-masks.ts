@@ -9,10 +9,9 @@ import type { PaintedWater } from '@/lib/utils/canvas/terrain/settlement/water-t
 import { smoothstep } from '@/lib/utils/common/easing';
 import type { DirtyRect } from '@/lib/utils/terrain/mask/brush';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
+import { groundMaterial, isCutOut } from '@/lib/utils/terrain/settlement/ground-materials';
 import { hashSeed, makeNoise, mulberry32, type ProtoNoise } from '@/lib/utils/terrain/settlement/rng';
 import type { TerrainScene, TerrainStyle } from '@/types/terrain';
-
-export const SETTLEMENT_WATER_MATERIALS = ['river', 'harbor-water'] as const;
 
 const TEXTURE_SU_PER_PX = 0.45;
 
@@ -47,18 +46,6 @@ const MATERIAL_TEXTURES = new Set(Object.values(TERRAIN_MATERIALS).flatMap(({ lo
 /** Whether only the painted ground is made of this picture. */
 export const isMaterialTexture = (key: string): boolean => MATERIAL_TEXTURES.has(key);
 
-const isWaterMaterial = (id: string) => (SETTLEMENT_WATER_MATERIALS as readonly string[]).includes(id);
-
-function groundMaterial(id: string) {
-    try {
-        const m = getMaterial(id);
-
-        return m.modes.includes('location') ? m : null;
-    } catch {
-        return null;
-    }
-}
-
 interface Layer {
     id: string;
     /** Place in the materials of the scene, four to a mask texture. */
@@ -88,7 +75,7 @@ function layersOf(scene: TerrainScene, set: MaskSet, createCanvas: MakeCanvas, b
     scene.materials.forEach((id, i) => {
         if (!set.data[i >> 2] || !groundMaterial(id)) return;
 
-        const list = isWaterMaterial(id) ? 'water' : 'ground';
+        const list = isCutOut(id) ? 'water' : 'ground';
 
         const layer = before?.[list].find((l) => l.id === id && l.index === i) ?? {
             id,
