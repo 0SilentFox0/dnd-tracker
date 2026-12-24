@@ -1,6 +1,7 @@
 import { clamp } from '@/lib/utils/common/clamp';
-import { smoothstep, smoothUnit } from '@/lib/utils/common/easing';
+import { smoothstep } from '@/lib/utils/common/easing';
 import { mulberry32, type Rng } from '@/lib/utils/common/rng';
+import { rowNoise } from '@/lib/utils/terrain/generate/world/noise';
 import type { WorldParams } from '@/lib/utils/terrain/generate/world/params';
 
 export const SEA_LEVEL = 0.5;
@@ -8,65 +9,6 @@ export const SEA_LEVEL = 0.5;
 export interface Grid {
     w: number;
     h: number;
-}
-
-function hash2(x: number, y: number, seed: number): number {
-    let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(seed, 1274126177);
-
-    h = Math.imul(h ^ (h >>> 13), 1274126177);
-
-    return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
-}
-
-export function valueNoise(seed: number) {
-    return (x: number, y: number): number => {
-        const xi = Math.floor(x);
-
-        const yi = Math.floor(y);
-
-        const fx = x - xi;
-
-        const fy = y - yi;
-
-        const u = smoothUnit(fx);
-
-        const v = smoothUnit(fy);
-
-        const a = hash2(xi, yi, seed);
-
-        const b = hash2(xi + 1, yi, seed);
-
-        const c = hash2(xi, yi + 1, seed);
-
-        const d = hash2(xi + 1, yi + 1, seed);
-
-        return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
-    };
-}
-
-export function fbm(
-    noise: (x: number, y: number) => number,
-    x: number,
-    y: number,
-    octaves: number,
-    persistence: number
-): number {
-    let sum = 0;
-
-    let amp = 1;
-
-    let norm = 0;
-
-    let f = 1;
-
-    for (let o = 0; o < octaves; o++) {
-        sum += amp * noise(x * f + o * 17.3, y * f - o * 9.1);
-        norm += amp;
-        amp *= persistence;
-        f *= 2;
-    }
-
-    return sum / norm;
 }
 
 interface Blob {
@@ -205,7 +147,7 @@ function calibrateLand(heights: Float32Array, caps: Float32Array, target: number
     for (let i = 0; i < heights.length; i++) heights[i] = Math.min(heights[i] + off, caps[i]);
 
     // Monotone remap so only the top ROCK_SHARE of land clears the rock line, whatever the landmass layout.
-    const land = Array.from(heights).filter((v) => v > SEA_LEVEL).sort((a, b) => a - b);
+    const land = heights.filter((v) => v > SEA_LEVEL).sort();
 
     if (land.length === 0) {
         heights.forEach((v, i) => (heights[i] = clamp(v, 0, 1)));
@@ -238,15 +180,21 @@ export interface HeightResult {
 export function generateHeights(p: WorldParams, grid: Grid, seed: number, worldScale = 1): HeightResult {
     const rnd = mulberry32(seed);
 
-    const noise = valueNoise(seed);
+    const base = rowNoise(seed, p.octaves, p.persistence);
 
-    const warp = valueNoise(seed + 101);
+    const warpX = rowNoise(seed + 101, 1, 1);
 
-    const ridge = valueNoise(seed + 202);
+    const warpY = rowNoise(seed + 101, 1, 1);
 
-    const riftNoise = valueNoise(seed + 303);
+    const ridge = rowNoise(seed + 202, 4, 0.5);
 
-    const edgeNoise = valueNoise(seed + 404);
+    const riftEdge = rowNoise(seed + 303, 2, 0.5);
+
+    const riftWidth = rowNoise(seed + 303, 1, 1);
+
+    const ringNoise = rowNoise(seed + 404, 3, 0.5);
+
+    const edgeNoise = rowNoise(seed + 404, 1, 1);
 
     const aspect = grid.w / grid.h;
 
@@ -272,15 +220,30 @@ export function generateHeights(p: WorldParams, grid: Grid, seed: number, worldS
 
     const caps = new Float32Array(grid.w * grid.h);
 
+    const rift = p.relief === 'rift';
+
     for (let gy = 0; gy < grid.h; gy++) {
+        const ny = gy / grid.h;
+
+        warpX.row(ny * 3);
+        warpY.row(ny * 3 + 40);
+        base.row(ny * 6 * detail);
+        ridge.row(ny * 5);
+        riftEdge.row(ny * 3);
+        riftWidth.row(ny * 5 + 60);
+        ringNoise.row(ny * 4);
+        edgeNoise.row(ny * 9 + 30);
+
+        const cones = volcanoes.filter((v) => Math.abs(ny - v.y) < v.r);
+
         for (let gx = 0; gx < grid.w; gx++) {
+            const i = gy * grid.w + gx;
+
             const nx = gx / grid.w;
 
-            const ny = gy / grid.h;
+            const wx = nx + (warpX.at(nx * 3) - 0.5) * 0.18;
 
-            const wx = nx + (warp(nx * 3, ny * 3) - 0.5) * 0.18;
-
-            const wy = ny + (warp(nx * 3 + 40, ny * 3 + 40) - 0.5) * 0.18;
+            const wy = ny + (warpY.at(nx * 3 + 40) - 0.5) * 0.18;
 
             let c = 0;
 
@@ -289,15 +252,17 @@ export function generateHeights(p: WorldParams, grid: Grid, seed: number, worldS
 
                 const dy = (wy - b.y) / b.ry;
 
-                c = Math.max(c, Math.max(0, 1 - (dx * dx + dy * dy) * 0.8));
+                const inside = 1 - (dx * dx + dy * dy) * 0.8;
+
+                if (inside > c) c = inside;
             }
 
-            if (p.relief === 'rift') {
+            if (rift) {
                 const d =
                     Math.abs((nx - 0.5) * Math.cos(riftAngle) + (ny - 0.5) * Math.sin(riftAngle) - riftOff) +
-                    (fbm(riftNoise, nx * 3, ny * 3, 2, 0.5) - 0.5) * 0.24;
+                    (riftEdge.at(nx * 3) - 0.5) * 0.24;
 
-                const width = 0.03 + 0.04 * riftNoise(nx * 5 + 60, ny * 5 + 60);
+                const width = 0.03 + 0.04 * riftWidth.at(nx * 5 + 60);
 
                 const along = Math.abs((nx - 0.5) * Math.sin(riftAngle) - (ny - 0.5) * Math.cos(riftAngle));
 
@@ -306,23 +271,21 @@ export function generateHeights(p: WorldParams, grid: Grid, seed: number, worldS
                 c *= 1 - strength * (1 - clamp(d / width, 0, 1));
             }
 
-            const base = fbm(noise, nx * 6 * detail, ny * 6 * detail, p.octaves, p.persistence);
-
-            const mount = 1 - Math.abs(2 * fbm(ridge, nx * 5, ny * 5, 4, 0.5) - 1);
+            const mount = 1 - Math.abs(2 * ridge.at(nx * 5) - 1);
 
             // Flatten the blob core so peaks come from ridges, not from the landmass shape.
             const core = c < 0.6 ? c : 0.6 + (c - 0.6) * 0.45;
 
-            let h = 0.5 - 0.4 + 0.75 * core + (base - 0.5) * 0.45 + mount * mount * 0.3 * c * c;
+            let h = 0.5 - 0.4 + 0.75 * core + (base.at(nx * 6 * detail) - 0.5) * 0.45 + mount * mount * 0.3 * c * c;
 
-            for (const v of volcanoes) {
+            for (const v of cones) {
                 const d = Math.hypot((nx - v.x) * aspect, ny - v.y) / v.r;
 
                 if (d < 1) {
                     const cone = (1 - d) * 0.3;
 
                     h = Math.max(h, 0.6 + cone * 0.8);
-                    volcano[gy * grid.w + gx] = Math.max(volcano[gy * grid.w + gx], d < 0.55 ? 1 : 0);
+                    volcano[i] = Math.max(volcano[i], d < 0.55 ? 1 : 0);
                 }
             }
 
@@ -330,16 +293,16 @@ export function generateHeights(p: WorldParams, grid: Grid, seed: number, worldS
 
             const ey = Math.abs(ny - 0.5) * 2;
 
-            const ring = Math.max(ex, ey) + (fbm(edgeNoise, nx * 4, ny * 4, 3, 0.5) - 0.5) * 0.25;
+            const ring = Math.max(ex, ey) + (ringNoise.at(nx * 4) - 0.5) * 0.25;
 
             h -= Math.pow(clamp((ring - 0.7) / 0.3, 0, 1), 2) * 0.5;
 
-            const warpedEdge = Math.min(nx, ny, 1 - nx, 1 - ny) + (edgeNoise(nx * 9 + 30, ny * 9 + 30) - 0.5) * 0.02;
+            const warpedEdge = Math.min(nx, ny, 1 - nx, 1 - ny) + (edgeNoise.at(nx * 9 + 30) - 0.5) * 0.02;
 
             const cap = warpedEdge >= 0.03 ? Infinity : SEA_LEVEL - 0.1 + clamp(warpedEdge / 0.03, 0, 1) * 0.6;
 
-            caps[gy * grid.w + gx] = cap;
-            heights[gy * grid.w + gx] = Math.min(h, cap);
+            caps[i] = cap;
+            heights[i] = Math.min(h, cap);
         }
     }
 

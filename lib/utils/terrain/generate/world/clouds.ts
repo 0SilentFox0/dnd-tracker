@@ -1,6 +1,6 @@
 import { worldSlot } from '@/lib/constants/terrain/world-channels';
 import { smoothstep } from '@/lib/utils/common/easing';
-import { fbm, valueNoise } from '@/lib/utils/terrain/generate/world/heightmap';
+import { rowNoise } from '@/lib/utils/terrain/generate/world/noise';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { reliefAt, type ReliefField, ridgePeaks } from '@/lib/utils/terrain/world/relief';
 
@@ -14,28 +14,48 @@ const PEAK_CELL = 12;
 
 const PUFF_RADIUS = 0.03;
 
+/** How far south the bank of clouds reaches in each column. */
+function bankEdges(w: number, seed: number): Float64Array {
+    const noise = rowNoise(seed + 4141, 3, 0.55);
+
+    noise.row(0.5);
+
+    return Float64Array.from({ length: w }, (_, x) => BAND_MIN + (BAND_MAX - BAND_MIN) * noise.at(((x + 0.5) / w) * 7));
+}
+
 export function autoClouds(set: MaskSet, relief: ReliefField, seed: number): void {
     const { mask, channel } = worldSlot('cloud');
 
     const data = set.data[mask];
 
-    const noise = valueNoise(seed + 4141);
+    const edges = bankEdges(set.w, seed);
 
-    const raggedness = valueNoise(seed + 4242);
+    const ragged = rowNoise(seed + 4242, 3, 0.55);
 
     for (let y = 0; y < set.h; y++) {
         const v = (y + 0.5) / set.h;
 
+        ragged.row(v * 18);
+
         for (let x = 0; x < set.w; x++) {
+            const at = (y * set.w + x) * 4 + channel;
+
+            // south of its edge the bank is empty: nothing to sample
+            if (v >= edges[x]) {
+                data[at] = 0;
+
+                continue;
+            }
+
             const u = (x + 0.5) / set.w;
 
-            const edge = BAND_MIN + (BAND_MAX - BAND_MIN) * fbm(noise, u * 7, 0.5, 3, 0.55);
+            const body = smoothstep(edges[x], edges[x] * 0.3, v) * (0.6 + 0.4 * ragged.at(u * 18));
 
-            const body = smoothstep(edge, edge * 0.3, v) * (0.6 + 0.4 * fbm(raggedness, u * 18, v * 18, 3, 0.55));
-
-            data[(y * set.w + x) * 4 + channel] = Math.round(255 * body);
+            data[at] = Math.round(255 * body);
         }
     }
+
+    const puff = rowNoise(seed + 4242, 2, 0.5);
 
     const radius = PUFF_RADIUS * Math.max(set.w, set.h);
 
@@ -55,16 +75,19 @@ export function autoClouds(set: MaskSet, relief: ReliefField, seed: number): voi
         const x1 = Math.min(set.w - 1, Math.ceil(cx + radius));
 
         for (let y = y0; y <= y1; y++) {
+            puff.row((y / set.h) * 30);
+
             for (let x = x0; x <= x1; x++) {
                 const d = Math.hypot(x - cx, y - cy) / radius;
 
-                if (d >= 1) continue;
-
-                const rag = 0.7 + 0.3 * fbm(raggedness, (x / set.w) * 30, (y / set.h) * 30, 2, 0.5);
-
                 const i = (y * set.w + x) * 4 + channel;
 
-                data[i] = Math.max(data[i], Math.round(255 * (1 - d * d) * rag));
+                const full = 255 * (1 - d * d);
+
+                // the noise only thins the puff out
+                if (d >= 1 || data[i] >= Math.round(full)) continue;
+
+                data[i] = Math.max(data[i], Math.round(full * (0.7 + 0.3 * puff.at((x / set.w) * 30))));
             }
         }
     }

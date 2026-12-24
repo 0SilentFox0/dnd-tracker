@@ -13,7 +13,7 @@ interface RiverInput {
 }
 
 /** Turns the traced cells into scene paths and clears the forest from under them. */
-export function layRivers({ masks, read, write }: ChannelMasks, { rivers, hydrology, grid, size }: RiverInput): TerrainPath[] {
+export function layRivers({ masks, plane }: ChannelMasks, { rivers, hydrology, grid, size }: RiverInput): TerrainPath[] {
     const maskPerCellX = masks.w / grid.w;
 
     const maskPerCellY = masks.h / grid.h;
@@ -44,12 +44,12 @@ export function layRivers({ masks, read, write }: ChannelMasks, { rivers, hydrol
         });
     }
 
-    for (let px = 0; px < masks.w * masks.h; px++) {
-        const river = riverMask.data[0][px * 4];
+    const forest = plane('forest');
 
-        if (river === 0) continue;
+    const [river] = riverMask.data;
 
-        write(px, 'forest', Math.round(read(px, 'forest') * (1 - river / 255)));
+    for (let at = 0; at < river.length; at += 4) {
+        if (river[at] > 0) forest.data[at + forest.at] = Math.round(forest.data[at + forest.at] * (1 - river[at] / 255));
     }
 
     return paths;
