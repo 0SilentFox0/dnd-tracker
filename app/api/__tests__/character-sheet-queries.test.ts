@@ -205,35 +205,35 @@ describe('лист персонажа: запити до БД', () => {
             'skillTreeProgress.findUnique': {
                 progress: character.skillTreeProgress,
             },
-            'campaign.findUnique': (arg: {
-                select: Record<string, unknown>;
-            }) =>
-                'races' in arg.select
-                    ? {
-                          races: [
-                              {
-                                  id: 'race',
-                                  name: 'Ельф',
-                                  icon: 'elf.png',
-                                  color: '#336699',
-                                  passiveAbility: null,
-                                  spellSlotProgression: [],
-                                  abilities: [],
-                              },
-                          ],
-                      }
-                    : {
-                          skills: [skill('atk-b'), skill('o1'), skill('p1')],
-                          mainSkills: [],
-                          spells: [{ id: 'sp1', level: 1, groupId: null }],
-                      },
+            'campaign.findUnique': {
+                races: [
+                    {
+                        id: 'race',
+                        name: 'Ельф',
+                        icon: 'elf.png',
+                        color: '#336699',
+                        passiveAbility: null,
+                        spellSlotProgression: [],
+                        abilities: [],
+                    },
+                ],
+            },
+            'skill.findMany': [skill('atk-b'), skill('o1'), skill('p1')],
+            'mainSkill.findMany': [
+                {
+                    id: 'attack',
+                    spellGroupId: 'g1',
+                    name: 'Напад',
+                    role: null,
+                },
+            ],
             'skillTree.findFirst': tree,
             'artifact.findMany': [armor],
             'spell.findMany': [bookSpell],
         };
     });
 
-    it('персонаж із деревом, артефактами, особистим скілом і заклинаннями — не більше 7 викликів Prisma', async () => {
+    it('персонаж із деревом, артефактами, особистим скілом і заклинаннями — не більше 9 викликів Prisma', async () => {
         const loaded = await loadSheetCharacter('ch');
 
         const sheet = await buildSheetFor(
@@ -242,10 +242,12 @@ describe('лист персонажа: запити до БД', () => {
             { maxLevel: 20, rules: DEFAULT_RULES }
         );
 
-        expect(total()).toBeLessThanOrEqual(7);
+        expect(total()).toBeLessThanOrEqual(9);
         expect(db.calls['race.findFirst']).toBeUndefined();
         expect(db.calls['skillTree.findFirst']).toBe(1);
-        expect(db.calls['campaign.findUnique']).toBe(2);
+        expect(db.calls['campaign.findUnique']).toBe(1);
+        expect(db.calls['skill.findMany']).toBe(1);
+        expect(db.calls['mainSkill.findMany']).toBe(1);
         expect(sheet.identity.raceIcon).toBe('elf.png');
         expect(sheet.personalSkill).toEqual({
             id: 'p1',
@@ -358,12 +360,7 @@ describe('лист персонажа: запити до БД', () => {
 
     it('без дерева раси — 0 вільних очок', async () => {
         db.results['skillTree.findFirst'] = null;
-        db.results['campaign.findUnique'] = {
-            races: [],
-            skills: [],
-            mainSkills: [],
-            spells: [],
-        };
+        db.results['campaign.findUnique'] = { races: [] };
 
         const sheet = await buildSheetFor(
             character as never,
@@ -375,7 +372,11 @@ describe('лист персонажа: запити до БД', () => {
     });
 
     it('без вивчених вузлів і особистого скіла — без скілів, шкіл і заклинань кампанії', async () => {
-        const fresh = { ...character, personalSkillId: null };
+        const fresh = {
+            ...character,
+            personalSkillId: null,
+            knownSpells: [],
+        };
 
         db.results['skillTreeProgress.findUnique'] = { progress: {} };
 
@@ -385,17 +386,12 @@ describe('лист персонажа: запити до БД', () => {
             { maxLevel: 20, rules: DEFAULT_RULES }
         );
 
-        expect(db.calls['campaign.findUnique']).toBe(1);
-        expect(db.args['campaign.findUnique'][0]).not.toHaveProperty(
-            'select.spells'
-        );
-        expect(db.args['campaign.findUnique'][0]).not.toHaveProperty(
-            'select.mainSkills'
-        );
+        for (const read of ['skill', 'mainSkill', 'spell'])
+            expect(db.calls).not.toHaveProperty([`${read}.findMany`]);
     });
 
     it('лише особистий скіл — скіл за id, без шкіл і заклинань', async () => {
-        const personalOnly = { ...character };
+        const personalOnly = { ...character, knownSpells: [] };
 
         db.results['skillTreeProgress.findUnique'] = { progress: {} };
 
@@ -405,30 +401,28 @@ describe('лист персонажа: запити до БД', () => {
             { maxLevel: 20, rules: DEFAULT_RULES }
         );
 
-        const [, second] = db.args['campaign.findUnique'] as Array<{
-            select: Record<string, unknown>;
-        }>;
-
-        expect(second.select.skills).toEqual({ where: { id: { in: ['p1'] } } });
-        expect(second.select).not.toHaveProperty('spells');
-        expect(second.select).not.toHaveProperty('mainSkills');
+        expect(db.args['skill.findMany']).toEqual([
+            { where: { campaignId: 'c', id: { in: ['p1'] } } },
+        ]);
+        expect(db.calls).not.toHaveProperty(['mainSkill.findMany']);
+        expect(db.calls).not.toHaveProperty(['spell.findMany']);
     });
 
     it('вивчені вузли — школи й заклинання лише для гілок дерева і вивчених скілів', async () => {
         await buildSheetFor(
-            character as never,
+            { ...character, knownSpells: [] } as never,
             { isDM: false, isOwner: true },
             { maxLevel: 20, rules: DEFAULT_RULES }
         );
 
-        const [, second] = db.args['campaign.findUnique'] as Array<{
-            select: Record<string, { where?: unknown }>;
-        }>;
-
-        expect(second.select.mainSkills.where).toEqual({
-            id: { in: ['attack'] },
+        expect(db.args['mainSkill.findMany']).toEqual([
+            expect.objectContaining({
+                where: { campaignId: 'c', id: { in: ['attack'] } },
+            }),
+        ]);
+        expect(db.args['spell.findMany'][0]).toMatchObject({
+            where: { campaignId: 'c', groupId: { in: ['g1'] } },
         });
-        expect(second.select.spells.where).toBeDefined();
     });
 
     it('a campaign without skill trees sends no personal skill, free points or levels', async () => {
