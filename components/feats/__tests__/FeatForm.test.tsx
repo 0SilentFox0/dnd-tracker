@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
 import { FeatForm } from '@/components/feats/FeatForm';
+import type { FeatFormChoicesProps } from '@/components/systems/types';
 import type { FeatData } from '@/types/choices';
 
 const mutate = vi.fn();
@@ -28,6 +29,23 @@ const rules = vi.hoisted(() => ({ system: 'dnd5e' }));
 
 vi.mock('@/lib/hooks/campaigns', () => ({
     useCampaignRules: () => ({ data: { system: { key: rules.system } } }),
+    useCampaignSystemSelection: () => ({ key: rules.system }),
+}));
+vi.mock('@/components/systems', () => ({
+    systemUiOf: (key: string) =>
+        key === 'dnd5e'
+            ? {
+                  hero: {
+                      FeatFormTabs: {
+                          Choices: ({ form }: FeatFormChoicesProps) => (
+                              <div data-testid="choice-editor">
+                                  {form.data.name}
+                              </div>
+                          ),
+                      },
+                  },
+              }
+            : {},
 }));
 vi.mock('@/lib/hooks/feats/useFeats', () => ({
     useUpdateFeat: () => ({ mutate, isPending: false }),
@@ -43,11 +61,6 @@ vi.mock('@/components/abilities', async () => ({
     ).AbilityFormActions,
     AbilityListEditor: () => <div data-testid="ability-editor" />,
     withAbilityErrors: (label: string) => label,
-}));
-vi.mock('@/systems/d20/ui/hero/choices/editor/ChoiceListEditor', () => ({
-    ChoiceListEditor: ({ owner }: { owner: string }) => (
-        <div data-testid="choice-editor">{owner}</div>
-    ),
 }));
 
 const feat: FeatData = {
@@ -91,10 +104,12 @@ describe('FeatForm', () => {
         });
     });
 
-    it('choices tab uses the feat owner', () => {
+    it('the choices tab is the part of the system', () => {
         render(<FeatForm campaignId="c1" feat={feat} />);
 
-        expect(screen.getByTestId('choice-editor').textContent).toBe('feat');
+        expect(screen.getByTestId('choice-editor').textContent).toBe(
+            'Grappler'
+        );
     });
 
     it('hides the XP fields in d20 systems', () => {

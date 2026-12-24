@@ -3,13 +3,11 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { sheetFixture } from './sheet-fixture';
-
 import '@/lib/test/install-systems';
-import { SkillsTab } from '@/components/character-profile/tabs/SkillsTab';
+import { sheetFixture } from '@/components/character-profile/__tests__/sheet-fixture';
 import { buildClassProgression } from '@/lib/utils/characters/classes';
 import { makeClass } from '@/lib/utils/characters/classes/__tests__/class-fixtures';
-import { parseRules } from '@/lib/utils/rules/schema';
+import { PathTab } from '@/systems/d20/ui/hero/path/PathTab';
 import type { CharacterSheet } from '@/types/characters';
 
 const current = vi.hoisted(() => ({
@@ -28,18 +26,6 @@ vi.mock('next/dynamic', () => ({
     default: () => (props: { open: boolean }) =>
         props.open ? <div data-testid="choices-dialog" /> : null,
 }));
-vi.mock('@/components/character-profile/hero/RacePassive', () => ({
-    RacePassive: () => null,
-}));
-vi.mock('@/components/character-profile/hero/SheetEffectsList', () => ({
-    SheetEffectsList: () => null,
-}));
-vi.mock('@/components/character-profile/hero/FeatsBlock', () => ({
-    FeatsBlock: () => null,
-}));
-vi.mock('@/components/character-profile/rest/ChargesList', () => ({
-    ChargesList: () => null,
-}));
 vi.mock('@/systems/d20/ui/hero/level-up/ClassLevelUpDialog', () => ({
     ClassLevelUpDialog: (p: { startNew?: boolean }) => (
         <div
@@ -47,16 +33,6 @@ vi.mock('@/systems/d20/ui/hero/level-up/ClassLevelUpDialog', () => ({
             data-start-new={String(!!p.startNew)}
         />
     ),
-}));
-vi.mock('@/systems/skilltrees/ui/progression/ProgressionPanel', () => ({
-    ProgressionPanel: () => <div data-testid="panel" />,
-}));
-vi.mock('@/lib/hooks/campaigns', async (orig) => ({
-    ...(await orig<object>()),
-    useCampaignSystemSelection: () => undefined,
-    useCampaignRules: () => ({
-        data: parseRules({ system: { key: 'homm' } }),
-    }),
 }));
 
 const cls = makeClass({
@@ -80,7 +56,7 @@ const openStates = (root: HTMLElement) =>
             'open'
     );
 
-describe('SkillsTab class map', () => {
+describe('PathTab class map', () => {
     afterEach(cleanup);
 
     it('renders the path timeline instead of the old table and opens choices on pick', () => {
@@ -99,7 +75,7 @@ describe('SkillsTab class map', () => {
                 expertise: [],
             },
         };
-        render(<SkillsTab />);
+        render(<PathTab />);
 
         expect(screen.getByText('Fighter')).toBeTruthy();
         expect(
@@ -111,12 +87,12 @@ describe('SkillsTab class map', () => {
         expect(screen.getByTestId('choices-dialog')).toBeTruthy();
     });
 
-    it('without classProgression keeps the panel only', () => {
+    it('renders nothing for a hero without classes', () => {
         current.sheet = sheetFixture;
-        render(<SkillsTab />);
 
-        expect(screen.getByTestId('panel')).toBeTruthy();
-        expect(screen.queryByText('Fighter')).toBeNull();
+        const { container } = render(<PathTab />);
+
+        expect(container).toBeEmptyDOMElement();
     });
 
     describe('multiclass sections', () => {
@@ -145,14 +121,14 @@ describe('SkillsTab class map', () => {
 
             current.sheet = sheetWith([quiet('a'), quiet('b')]);
 
-            const { container, unmount } = render(<SkillsTab />);
+            const { container, unmount } = render(<PathTab />);
 
             expect(openStates(container)).toEqual([true, true]);
             unmount();
 
             current.sheet = sheetWith([quiet('a'), quiet('b'), quiet('c')]);
 
-            const three = render(<SkillsTab />);
+            const three = render(<PathTab />);
 
             expect(openStates(three.container)).toEqual([false, false, false]);
             three.unmount();
@@ -163,24 +139,24 @@ describe('SkillsTab class map', () => {
                 buildClassProgression(cls, { classId: 'f', level: 4 }),
             ]);
 
-            const waiting = render(<SkillsTab />);
+            const waiting = render(<PathTab />);
 
             expect(openStates(waiting.container)).toEqual([false, false, true]);
         });
 
-        it('the add-class button exists only with classLevelUp and opens the dialog on the new-class choice', () => {
+        it('the add-class button exists only with a level-up target and opens the dialog on the new-class choice', () => {
             current.sheet = sheetWith([
                 buildClassProgression(cls, { classId: 'f', level: 4 }),
             ]);
 
-            const view = render(<SkillsTab />);
+            const view = render(<PathTab />);
 
             expect(
                 screen.queryByRole('button', { name: /addClass/ })
             ).toBeNull();
             view.unmount();
 
-            const classLevelUp = {
+            const levelUp = {
                 character: {
                     campaignId: 'c1',
                     id: 'h1',
@@ -189,7 +165,7 @@ describe('SkillsTab class map', () => {
                 onLeveled: vi.fn(),
             };
 
-            render(<SkillsTab manage classLevelUp={classLevelUp} />);
+            render(<PathTab levelUp={levelUp} />);
             fireEvent.click(screen.getByRole('button', { name: /addClass/ }));
 
             expect(

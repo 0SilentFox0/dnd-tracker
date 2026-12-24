@@ -1,9 +1,12 @@
 // @vitest-environment happy-dom
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { BasicEditTab } from '@/components/character-profile/tabs/BasicEditTab';
+import type { HeroClassFieldProps } from '@/components/systems/types';
 import type { DmCharacterEditor } from '@/lib/hooks/characters';
+
+const h = vi.hoisted(() => ({ hero: undefined as unknown, classes: false }));
 
 vi.mock('@/components/character-profile/ProfileContext', () => ({
     useProfile: () => ({
@@ -14,10 +17,20 @@ vi.mock('@/components/character-profile/ProfileContext', () => ({
 
 vi.mock('@/components/characters/basic/CharacterBasicInfo', () => ({
     CharacterBasicInfo: ({
+        classMode,
         classSlots,
     }: {
-        classSlots?: { aside?: React.ReactNode };
-    }) => <div>{classSlots?.aside}</div>,
+        classMode?: { Field: React.ComponentType<HeroClassFieldProps> };
+        classSlots?: { action?: React.ReactNode; aside?: React.ReactNode };
+    }) => (
+        <div>
+            {classSlots?.action}
+            {classSlots?.aside}
+            {classMode && (
+                <classMode.Field value={[]} classes={[]} onChange={vi.fn()} />
+            )}
+        </div>
+    ),
 }));
 
 vi.mock('@/components/characters/stats/CharacterHpPreview', () => ({
@@ -25,7 +38,7 @@ vi.mock('@/components/characters/stats/CharacterHpPreview', () => ({
 }));
 
 vi.mock('@/components/systems', () => ({
-    systemUiOf: () => ({ hideProgression: false }),
+    systemUiOf: () => ({ hideProgression: false, hero: h.hero }),
 }));
 
 vi.mock('@/lib/hooks/campaigns', () => ({
@@ -33,7 +46,7 @@ vi.mock('@/lib/hooks/campaigns', () => ({
 }));
 
 vi.mock('@/lib/hooks/classes', () => ({
-    useClassMode: () => ({ enabled: false, byId: {}, classes: [] }),
+    useClassMode: () => ({ enabled: h.classes, byId: {}, classes: [] }),
 }));
 
 vi.mock('@/lib/hooks/systems', () => ({
@@ -47,7 +60,11 @@ vi.mock('@/lib/utils/rules/systems/stats', () => ({
     statColumnsOf: () => new Set<string>(),
 }));
 
-afterEach(cleanup);
+afterEach(() => {
+    cleanup();
+    h.hero = undefined;
+    h.classes = false;
+});
 
 const editor = {
     form: {
@@ -65,5 +82,25 @@ describe('BasicEditTab', () => {
         expect(screen.getByText('hp-tile')).toBeTruthy();
         expect(screen.queryByText('characterProfile.basic.delete')).toBeNull();
         expect(screen.queryByRole('button')).toBeNull();
+    });
+
+    it('offers class rows only when the system has a class field', () => {
+        h.classes = true;
+
+        const { unmount } = render(<BasicEditTab editor={editor} />);
+
+        expect(screen.queryByRole('button')).toBeNull();
+        unmount();
+
+        h.hero = { ClassField: () => <p>class-field</p> };
+        render(<BasicEditTab editor={editor} />);
+        expect(screen.queryByText('class-field')).toBeNull();
+
+        fireEvent.click(
+            screen.getByRole('button', {
+                name: 'characterProfile.basic.toClasses',
+            })
+        );
+        expect(screen.getByText('class-field')).toBeTruthy();
     });
 });

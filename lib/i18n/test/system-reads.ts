@@ -86,7 +86,10 @@ export const renderedSlots = (
         for (const [slot, files] of slots) {
             if (NON_SLOTS.has(slot) || files.length === 0) continue;
 
-            const re = new RegExp(`\\b${slot}\\b`);
+            // `ui.hero?.PathTab`, possibly wrapped by prettier
+            const re = new RegExp(
+                `\\b${slot.replace('.', '\\s*\\??\\.\\s*')}\\b`
+            );
 
             const battleOnly = slot === 'battle' || slot === 'fx';
 

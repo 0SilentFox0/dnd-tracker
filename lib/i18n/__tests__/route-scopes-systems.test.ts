@@ -13,10 +13,27 @@ import {
     GRAPHS,
     PAGES,
     ROLE_GRAPHS,
+    renderedSlots,
     systemReads,
 } from '../test/system-reads';
 
 describe('system UI reads only namespaces in its route scope', () => {
+    it('a hero part counts only on pages that read this part', () => {
+        const heroParts = (page: string) =>
+            [...renderedSlots(page, ['d20']).keys()].filter((slot) =>
+                slot.startsWith('d20.hero.')
+            );
+
+        expect(
+            heroParts('app/(app)/campaigns/[id]/dm/races/[raceId]/page.tsx')
+        ).toEqual(['d20.hero.RaceFormTabs']);
+        expect(
+            heroParts('app/(app)/campaigns/[id]/character/page.tsx')
+        ).toEqual(
+            expect.arrayContaining(['d20.hero.PathTab', 'd20.hero.LevelUp'])
+        );
+    });
+
     for (const { key, moduleIds } of ENTRIES) {
         it.each(PAGES)(`%s (${key})`, (page) => {
             const g = GRAPHS.get(page)!;

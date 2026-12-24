@@ -1,11 +1,10 @@
 // @vitest-environment happy-dom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { sheetFixture } from './sheet-fixture';
 
 import { FeatsBlock } from '@/components/character-profile/hero/FeatsBlock';
-import { PendingChoicesBadge } from '@/systems/d20/ui/hero/level-up/PendingChoicesBadge';
 import type { CharacterSheet } from '@/types/characters';
 
 const current = vi.hoisted(() => ({
@@ -19,10 +18,6 @@ vi.mock('@/components/character-profile/ProfileContext', () => ({
         sheet: current.sheet,
         canEdit: true,
     }),
-}));
-vi.mock('next/dynamic', () => ({
-    default: () => (props: { open: boolean }) =>
-        props.open ? <div data-testid="choices-dialog" /> : null,
 }));
 
 const choices: NonNullable<CharacterSheet['choices']> = {
@@ -58,31 +53,21 @@ const choices: NonNullable<CharacterSheet['choices']> = {
     expertise: ['stealth'],
 };
 
-describe('sheet choices UI', () => {
+describe('feats of the sheet', () => {
     afterEach(cleanup);
 
     it('no choices → nothing rendered', () => {
         current.sheet = sheetFixture;
 
-        const { container } = render(
-            <>
-                <FeatsBlock />
-                <PendingChoicesBadge />
-            </>
-        );
+        const { container } = render(<FeatsBlock />);
 
         expect(container.textContent).toBe('');
     });
 
-    it('feats with source and picks, class options, pending badge opens the dialog', () => {
+    it('feats with source and picks, class options', () => {
         current.sheet = { ...sheetFixture, choices };
 
-        render(
-            <>
-                <FeatsBlock />
-                <PendingChoicesBadge />
-            </>
-        );
+        render(<FeatsBlock />);
 
         expect(screen.getByText('Ability Score Improvement')).toBeTruthy();
         expect(
@@ -93,30 +78,5 @@ describe('sheet choices UI', () => {
         expect(
             screen.getByText('Metamagic: Quickened Spell, Twinned Spell')
         ).toBeTruthy();
-        expect(
-            screen.getByText('characterProfile.choices.pending {"pending":2}')
-        ).toBeTruthy();
-        fireEvent.click(
-            screen.getByRole('button', {
-                name: 'characterProfile.choices.pick',
-            })
-        );
-
-        expect(screen.getByTestId('choices-dialog')).toBeTruthy();
-    });
-
-    it('the pick button is hidden when the viewer cannot edit choices', () => {
-        current.sheet = {
-            ...sheetFixture,
-            choices: { ...choices, canEdit: false },
-        };
-
-        render(<PendingChoicesBadge />);
-
-        expect(
-            screen.queryByRole('button', {
-                name: 'characterProfile.choices.pick',
-            })
-        ).toBeNull();
     });
 });

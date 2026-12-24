@@ -128,6 +128,23 @@ describe('CharacterBasicInfo', () => {
         ).toHaveLength(10);
     });
 
+    it('class mode shows the class field of the system instead of the plain ones', () => {
+        render(
+            <CharacterBasicInfo
+                basicInfo={bindings}
+                classMode={{
+                    classes: [],
+                    byId: {},
+                    Field: ({ value }) => <p>rows:{value.length}</p>,
+                }}
+            />
+        );
+
+        expect(screen.getByText('rows:0')).toBeTruthy();
+        expect(ids()).not.toContain('class');
+        expect(ids()).not.toContain('level');
+    });
+
     it('renders the class slots', () => {
         render(
             <CharacterBasicInfo

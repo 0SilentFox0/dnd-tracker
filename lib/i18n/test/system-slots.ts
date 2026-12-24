@@ -8,7 +8,7 @@ const IDENT = /[A-Za-z_$][\w$]*/g;
 const EXTS = ['.ts', '.tsx', '/index.ts', '/index.tsx'];
 
 export interface SlotFiles {
-    /** top-level SystemUi slot -> files of the components it holds */
+    /** top-level SystemUi slot (`hero.<Part>` for the hero parts) -> files of the components it holds */
     slots: Map<string, string[]>;
     /** dmPages section -> component files */
     dmPages: Map<string, string[]>;
@@ -147,13 +147,17 @@ export function slotFilesOf(moduleId: string): SlotFiles {
         ];
     };
 
-    for (const [slot, value] of entriesOf(body)) {
-        if (slot === 'dmPages') {
-            const inner = value.slice(value.indexOf('{') + 1, value.lastIndexOf('}'));
+    const innerOf = (value: string) =>
+        entriesOf(value.slice(value.indexOf('{') + 1, value.lastIndexOf('}')));
 
-            for (const [section, comp] of entriesOf(inner))
+    for (const [slot, value] of entriesOf(body)) {
+        if (slot === 'dmPages')
+            for (const [section, comp] of innerOf(value))
                 result.dmPages.set(section, filesIn(comp));
-        } else result.slots.set(slot, filesIn(value));
+        else if (slot === 'hero')
+            for (const [part, comp] of innerOf(value))
+                result.slots.set(`hero.${part}`, filesIn(comp));
+        else result.slots.set(slot, filesIn(value));
     }
 
     return result;
