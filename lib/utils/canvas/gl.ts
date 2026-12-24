@@ -132,6 +132,23 @@ export function uploadImage(
     if (opts.mipmap) gl.generateMipmap(gl.TEXTURE_2D);
 }
 
+/** Puts small pictures into a texture made by `uploadImage` with the same options. */
+export function patchImage(
+    gl: WebGL2RenderingContext,
+    tex: WebGLTexture,
+    patches: readonly { canvas: HTMLCanvasElement; x: number; y: number }[],
+    opts: Pick<TextureOptions, 'mipmap' | 'premultiply'> = {},
+): void {
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, opts.premultiply ? 1 : 0);
+
+    for (const { canvas, x, y } of patches) gl.texSubImage2D(gl.TEXTURE_2D, 0, x, y, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
+
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, 0);
+
+    if (opts.mipmap) gl.generateMipmap(gl.TEXTURE_2D);
+}
+
 export function bindUnit(gl: WebGL2RenderingContext, unit: number, tex: WebGLTexture): void {
     gl.activeTexture(gl.TEXTURE0 + unit);
     gl.bindTexture(gl.TEXTURE_2D, tex);

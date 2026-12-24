@@ -2,6 +2,7 @@ import { atlasToneOf, BAKE_TIME, stampLookOf, WORLD_REF_EDGE, worldScaleOf } fro
 import { createFullscreenTriangle, createProgram, getGl2, type Program } from '@/lib/utils/canvas/gl';
 import { createMaskTextures } from '@/lib/utils/canvas/terrain/mask-upload';
 import { createMaterialPass } from '@/lib/utils/canvas/terrain/material-pass';
+import { onChange } from '@/lib/utils/canvas/terrain/on-change';
 import { createPathLayer, PATH_FS, PATH_VS } from '@/lib/utils/canvas/terrain/path-strokes';
 import { readFramePixels } from '@/lib/utils/canvas/terrain/read-pixels';
 import type { TerrainFrame, TerrainRenderer, TerrainView } from '@/lib/utils/canvas/terrain/renderer-types';
@@ -43,6 +44,10 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement, sharedWorker?: 
 
     const pathLayer = createPathLayer(gl, pathProg);
 
+    const setPaths = onChange((paths: TerrainScene['paths'], style: TerrainScene['style'], world: boolean, unit: number, rivers: boolean) =>
+        pathLayer.set(paths, style, { world, unit, rivers })
+    );
+
     const location = createLocationSync(gl, triangle.vao);
 
     const materials = createMaterialPass(gl, triangle.vao, layerProg);
@@ -75,7 +80,7 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement, sharedWorker?: 
 
         const seaRivers = next.mode === 'world' && next.style === 'color' && stampLookOf(next) === 'painted';
 
-        pathLayer.set(next.paths, next.style, { world: next.mode === 'world', unit, rivers: !seaRivers });
+        setPaths(next.paths, next.style, next.mode === 'world', unit, !seaRivers);
 
         if (next.mode === 'world') world.setScene(next, textures, { tone, unit, seaRivers });
         else materials.setScene(next, textures);
@@ -145,6 +150,8 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement, sharedWorker?: 
     }
 
     async function prepareBake(set: MaskSet): Promise<void> {
+        stamps.renew();
+
         if (scene?.mode !== 'world' || masks.current !== set) uploadMasks(set);
         else {
             masks.queue(set);

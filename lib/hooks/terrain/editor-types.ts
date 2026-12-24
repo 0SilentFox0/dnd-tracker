@@ -56,6 +56,7 @@ export interface TerrainEditorApi {
     /**
      * Merges `patch` into the draft and, unless `undoable: false`, records one undo step.
      * `before` overrides the recorded "before" so a multi-commit stroke undoes as one step.
+     * While the pointer is down a stamps-only patch without an undo step is drawn at once and rendered on release.
      */
     updateScene: (patch: Partial<TerrainScene>, opts?: { undoable?: boolean; before?: Partial<TerrainScene> }) => void;
     /** Index of `id` in `scene.materials`, appending it (and a mask if needed); -1 when all 16 slots are taken. */

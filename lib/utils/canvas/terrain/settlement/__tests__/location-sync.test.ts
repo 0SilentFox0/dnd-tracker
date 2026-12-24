@@ -28,7 +28,7 @@ beforeEach(() => {
 describe('createLocationSync', () => {
     const scene = { ...emptyLocationScene({ w: 1400, h: 1000 }, 1), stampLook: 'schematic' as const };
 
-    it('knows its masks only after an upload and applies ground on every settle', () => {
+    it('knows its masks only after an upload and applies the ground when a stroke settles', () => {
         const sync = make();
 
         const set = createMaskSet(8, 8, 1);
@@ -45,6 +45,35 @@ describe('createLocationSync', () => {
         sync.settle();
 
         expect(pass.setGround).toHaveBeenLastCalledWith(expect.any(Function), undefined, expect.objectContaining({ settled: true }));
+    });
+
+    it('an added house or tree leaves the painted ground and water alone', () => {
+        const sync = make();
+
+        const set = createMaskSet(8, 8, 1);
+
+        sync.setScene(scene, new Map());
+        sync.uploadMasks(set);
+        sync.settle();
+        pass.setGround.mockClear();
+
+        const { settlement } = scene;
+
+        sync.setScene({ ...scene, settlement: { ...settlement!, trees: [...settlement!.trees] } }, new Map());
+        sync.settle();
+
+        expect(pass.setGround).not.toHaveBeenCalled();
+
+        // a stroke or its undo sends the masks again
+        sync.uploadMasks(set);
+        sync.settle();
+
+        expect(pass.setGround).toHaveBeenLastCalledWith(expect.any(Function), undefined, expect.objectContaining({ settled: true }));
+
+        pass.setGround.mockClear();
+        sync.setScene({ ...scene, settlement: { ...settlement!, w: settlement!.w * 2 } }, new Map());
+
+        expect(pass.setGround).toHaveBeenCalledTimes(1);
     });
 
     it('shows the first masks at once, however early they come', () => {

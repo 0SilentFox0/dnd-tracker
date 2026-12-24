@@ -10,7 +10,7 @@ export interface LocationSync {
     setScene(scene: TerrainScene, textures: Map<string, TexImageSource>): void;
     setLabels(labels: { north: string }): void;
     uploadMasks(set: MaskSet): void;
-    /** Applies pending ground and the painted water field (after a stroke, undo or load). */
+    /** Applies ground and the painted water field once the masks have come to rest (after a stroke, undo or load). */
     settle(): void;
     hasMasks(set: MaskSet): boolean;
     draw(w: number, h: number, view: SettlementView, time: number): void;
@@ -36,6 +36,9 @@ export function createLocationSync(gl: WebGL2RenderingContext, triVao: WebGLVert
 
     let lastAt = -Infinity;
 
+    /** The masks as they are now went into the ground and the water field. */
+    let settledNow = false;
+
     function refresh(settled: boolean): void {
         if (!pass || !scene || !masks) return;
 
@@ -43,6 +46,7 @@ export function createLocationSync(gl: WebGL2RenderingContext, triVao: WebGLVert
 
         pass.setGround(ground.paint, ground.water ?? undefined, { cut: ground.cut, settled });
         lastAt = performance.now();
+        settledNow = settled;
     }
 
     return {
@@ -62,7 +66,9 @@ export function createLocationSync(gl: WebGL2RenderingContext, triVao: WebGLVert
 
             pass.setScene(next, textures);
 
-            const nextSig = `${next.style}|${next.materials.join(',')}|${images.size}`;
+            const { settlement } = next;
+
+            const nextSig = [next.style, next.seed, next.materials, images.size, settlement?.w, settlement?.h].join('|');
 
             if (nextSig !== sig) {
                 sig = nextSig;
@@ -75,11 +81,12 @@ export function createLocationSync(gl: WebGL2RenderingContext, triVao: WebGLVert
         },
         uploadMasks(set) {
             masks = set;
+            settledNow = false;
 
             if (performance.now() - lastAt >= GROUND_INTERVAL_MS) refresh(false);
         },
         settle() {
-            refresh(true);
+            if (!settledNow) refresh(true);
         },
         hasMasks: (set) => masks === set,
         draw: (w, h, view, time) => pass?.draw({ w, h, view, time }),
