@@ -10,8 +10,6 @@ import {
 import { rollDiceList, rollDie } from '@/lib/utils/common/dice';
 import type { Rng } from '@/lib/utils/common/rng';
 import type {
-    DamageDiceAdjust,
-    DamageDiceCtx,
     ResolveAttackCtx,
     SpellAttackAdjustCtx,
 } from '@/lib/utils/rules/systems/types';
@@ -106,7 +104,7 @@ function spendOf(m: RollModEntry): RollModUse | null {
     };
 }
 
-function lineOf(
+export function lineOf(
     mode: RollModifier['mode'],
     m: RollModEntry,
     before: string | number,
@@ -120,7 +118,7 @@ function lineOf(
     });
 }
 
-function claim(m: RollModEntry, spent: Set<string>): boolean {
+export function claim(m: RollModEntry, spent: Set<string>): boolean {
     const key = m.ability?.key;
 
     if (key === undefined) return true;
@@ -132,7 +130,7 @@ function claim(m: RollModEntry, spent: Set<string>): boolean {
     return true;
 }
 
-function trackerOf(mods: RollModEntry[]) {
+export function trackerOf(mods: RollModEntry[]) {
     const uses: RollModUse[] = [];
 
     const lines: LogLine[] = [];
@@ -153,69 +151,7 @@ function trackerOf(mods: RollModEntry[]) {
     };
 }
 
-const sumOf = (r: number[]) => r.reduce((a, b) => a + b, 0);
-
-export function applyDamageRollMods(i: {
-    rolls: number[];
-    slots: number[];
-    mods: RollModEntry[];
-    rng: Rng;
-}): { rolls: number[]; rerolled: boolean; uses: RollModUse[]; lines: LogLine[] } {
-    let rolls = i.rolls;
-
-    let rerolled = false;
-
-    const { uses, lines, spent, record, ofMode } = trackerOf(i.mods);
-
-    for (const m of ofMode('reroll')) {
-        const below = m.effect.below ?? 0;
-
-        if (!rolls.some((r) => r <= below) || !claim(m, spent)) continue;
-
-        const next = rolls.map((r, idx) =>
-            r <= below && i.slots[idx] ? rollDie(i.slots[idx], i.rng) : r
-        );
-
-        lines.push(lineOf('reroll', m, rolls.join('+'), next.join('+')));
-        rolls = next;
-        rerolled = true;
-        record(m);
-    }
-
-    for (const m of ofMode('keepHigher')) {
-        if (!rolls.length || !claim(m, spent)) continue;
-
-        const second = rolls.map((_, idx) =>
-            i.slots[idx] ? rollDie(i.slots[idx], i.rng) : 0
-        );
-
-        if (sumOf(second) > sumOf(rolls)) {
-            lines.push(lineOf('keepHigher', m, sumOf(rolls), sumOf(second)));
-            rolls = second;
-            rerolled = true;
-            record(m);
-        }
-    }
-
-    for (const m of ofMode('floor')) {
-        const min = m.effect.min ?? 1;
-
-        const next = rolls.map((r, idx) => {
-            const lowest = Math.min(min, i.slots[idx] ?? min);
-
-            return r < lowest ? lowest : r;
-        });
-
-        if (next.every((r, idx) => r === rolls[idx]) || !claim(m, spent))
-            continue;
-
-        lines.push(lineOf('floor', m, rolls.join('+'), next.join('+')));
-        rolls = next;
-        record(m);
-    }
-
-    return { rolls, rerolled, uses, lines };
-}
+export const sumOf = (r: number[]) => r.reduce((a, b) => a + b, 0);
 
 export function applyD20RollMods(i: {
     roll: Exclude<RollModRoll, 'damage'>;
@@ -350,34 +286,6 @@ const attackEvent = (
     attackKind: attackKindOf(attack.type),
     ...attackSourceOf(attack),
 });
-
-export function adjustDamageDice(c: DamageDiceCtx): DamageDiceAdjust {
-    const mods = rollModsFor({
-        participants: c.participants,
-        holderId: c.attackerId,
-        roll: 'damage',
-        event: {
-            type: 'hit',
-            actorId: c.attackerId,
-            targetId: c.targetId,
-            attackKind: attackKindOf(c.attack.type),
-            ...attackSourceOf(c.attack),
-            damage: 0,
-            damageType: c.attack.damageType,
-            ...(c.attack.traits?.length && { attackTraits: c.attack.traits }),
-        },
-        round: c.round,
-        map: c.map,
-        rules: c.rules,
-    });
-
-    return applyDamageRollMods({
-        rolls: c.rolls,
-        slots: c.slots,
-        mods,
-        rng: c.rng,
-    });
-}
 
 export function adjustSpellAttack(c: SpellAttackAdjustCtx) {
     const none = { hit: c.hit, total: c.total, uses: [], lines: [] };

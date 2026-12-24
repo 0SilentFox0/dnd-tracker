@@ -1,10 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 
+import { type ActionContext } from '../run/handler-context';
+
 import { CORE_ACTION_KEYS } from '@/systems/d20/rules/actions/keys';
-import {
-    type ActionContext,
-    CORE_ACTION_HANDLERS,
-} from '@/systems/d20/rules/actions/run/handlers';
+import { CORE_ACTION_HANDLERS } from '@/systems/d20/rules/actions/run/handlers';
 import type { BattleParticipant } from '@/types/battle';
 
 const actor = {

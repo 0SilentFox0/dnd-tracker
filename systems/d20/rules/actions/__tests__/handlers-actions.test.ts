@@ -1,6 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { ActionContext } from '@/systems/d20/rules/actions/run/handlers';
+import type { ActionContext } from '../run/handler-context';
+
 import type { BattleParticipant } from '@/types/battle';
 
 const mocks = vi.hoisted(() => ({

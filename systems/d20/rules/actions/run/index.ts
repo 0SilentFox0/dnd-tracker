@@ -1,3 +1,5 @@
+import { type ActionContext } from './handler-context';
+
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { reject } from '@/lib/utils/battle/actions/errors';
 import {
@@ -21,10 +23,7 @@ import {
     validateCoreAction,
 } from '@/systems/d20/rules/actions/availability';
 import type { CoreActionKey } from '@/systems/d20/rules/actions/keys';
-import {
-    type ActionContext,
-    CORE_ACTION_HANDLERS,
-} from '@/systems/d20/rules/actions/run/handlers';
+import { CORE_ACTION_HANDLERS } from '@/systems/d20/rules/actions/run/handlers';
 import type { CoreActionBody } from '@/systems/d20/rules/actions/schema';
 import { readiedAttack } from '@/systems/d20/rules/reactions/readied';
 import type { BattleParticipant } from '@/types/battle';
