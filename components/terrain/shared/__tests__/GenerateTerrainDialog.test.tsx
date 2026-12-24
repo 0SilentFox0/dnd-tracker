@@ -25,9 +25,11 @@ enableRealIntl();
 
 afterEach(cleanup);
 
+const PREVIEW = { edge: 50, fallback: vi.fn() };
+
 const flush = () => act(async () => { await new Promise((r) => setTimeout(r, 0)); });
 
-function setup(generate = vi.fn(async () => ({ scene: {}, masks: {} }))) {
+function setup(generate = vi.fn(async () => ({ scene: {}, masks: {} })), warm?: (style: string, cancelled: () => boolean) => void) {
     const onStop = vi.fn();
 
     const ui = (seedValue: number, busy = false) => (
@@ -44,7 +46,7 @@ function setup(generate = vi.fn(async () => ({ scene: {}, masks: {} }))) {
             ns="terrain.world.generate"
             formId="f"
             busy={busy}
-            preview={{ edge: 50, fallback: vi.fn() }}
+            preview={{ ...PREVIEW, warm }}
         />
     );
 
@@ -114,6 +116,37 @@ describe('GenerateTerrainDialog while the map is being generated', () => {
 });
 
 describe('GenerateTerrainDialog preview', () => {
+    it('warms the renderer beside the first map, once however many variants follow, and gives up with the dialog', async () => {
+        const order: string[] = [];
+
+        const warm = vi.fn((_style: string, _cancelled: () => boolean) => void order.push('warm'));
+
+        const generate = vi.fn(() => {
+            order.push('generate');
+
+            return new Promise<never>(() => undefined);
+        });
+
+        const { ui } = setup(generate as never, warm);
+
+        const view = render(ui(1));
+
+        await flush();
+        fireEvent.click(screen.getByRole('button', { name: 'Ще варіант' }));
+        await flush();
+
+        expect(order.filter((step) => step === 'warm')).toHaveLength(1);
+        expect(order[0]).toBe('generate');
+
+        const [style, cancelled] = warm.mock.calls[0];
+
+        expect([style, cancelled()]).toEqual(['color', false]);
+
+        view.unmount();
+
+        expect(cancelled()).toBe(true);
+    });
+
     it('shows the busy state until the render resolves', async () => {
         let resolve!: (i: ImageData) => void;
 

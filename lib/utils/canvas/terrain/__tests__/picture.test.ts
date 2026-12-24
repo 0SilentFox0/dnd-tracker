@@ -76,6 +76,58 @@ describe('createPictureDesk', () => {
         expect(bakeAnimMask).toHaveBeenCalledWith(subject.scene, subject.masks, BAKED);
     });
 
+    it('a warm-up loads everything before the picture asks, on the same renderer', async () => {
+        const renderer = fakeRenderer();
+
+        create.mockReturnValue(renderer);
+
+        const desk = createPictureDesk(vi.fn());
+
+        const warm = desk.warm(subject.scene);
+
+        const image = desk.preview(subject);
+
+        await warm;
+
+        expect(renderer.setStamps).toHaveBeenCalledTimes(1);
+        expect(renderer.readPixels).not.toHaveBeenCalled();
+        expect(await image).toBe(picture);
+        expect(create).toHaveBeenCalledTimes(1);
+        expect(renderer.setScene.mock.calls.map(([, loaded]) => loaded.size)).toEqual([expect.any(Number), 0]);
+    });
+
+    it('a warm-up given up leaves the renderer alone, a failed one is left to the picture', async () => {
+        const [first, second] = [fakeRenderer(), fakeRenderer()];
+
+        let compiled = () => undefined as void;
+
+        first.warm = () => new Promise((resolve) => (compiled = resolve));
+        create.mockReturnValueOnce(first).mockReturnValueOnce(second);
+
+        const desk = createPictureDesk(vi.fn());
+
+        let gone = false;
+
+        const warm = desk.warm(subject.scene, () => gone);
+
+        await vi.waitFor(() => expect(create).toHaveBeenCalledTimes(1));
+        gone = true;
+        desk.release();
+        compiled();
+        await warm;
+
+        expect(first.setScene).not.toHaveBeenCalled();
+
+        second.setScene.mockImplementationOnce(() => {
+            throw new Error('lost');
+        });
+        create.mockReturnValue(fakeRenderer());
+
+        await expect(desk.warm(subject.scene)).resolves.toBeUndefined();
+        expect(second.dispose).toHaveBeenCalled();
+        expect(await desk.preview(subject)).toBe(picture);
+    });
+
     it('starts with a new renderer after a failure, and gives null without one', async () => {
         const broken = fakeRenderer();
 

@@ -45,6 +45,7 @@ interface SharedProps<P> extends GenerateTerrainDialogProps {
     preview: {
         edge: number;
         fallback(scene: TerrainScene, masks: MaskSet): ImageData;
+        warm?(style: TerrainStyle, cancelled: () => boolean): void;
     };
     params?: GenerateTerrainParams<P>;
 }

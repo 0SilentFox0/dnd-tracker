@@ -23,6 +23,8 @@ export interface BakedMap {
 const CANVAS = { w: 1, h: 1 };
 
 export interface PictureDesk {
+    /** Gets the programs, textures and pictures of maps like `scene` ready; what fails is left to the picture itself. */
+    warm(scene: TerrainScene, cancelled?: () => boolean): Promise<void>;
     /** The map at the size of its scene; null without WebGL2 or when it is `cancelled`. */
     preview(subject: PictureSubject, cancelled?: () => boolean): Promise<ImageData | null>;
     /** The files of a map; null without WebGL2. */
@@ -46,7 +48,7 @@ export function createPictureDesk(worker: () => TerrainWorker): PictureDesk {
     }
 
     /** The renderer with the scene and its textures. */
-    async function prepare({ scene, labels }: PictureSubject, cancelled: () => boolean): Promise<TerrainRenderer | null> {
+    async function prepare({ scene, labels }: Omit<PictureSubject, 'masks'>, cancelled: () => boolean): Promise<TerrainRenderer | null> {
         const easel = cancelled() ? null : stand.of(CANVAS);
 
         if (!easel) return null;
@@ -59,6 +61,11 @@ export function createPictureDesk(worker: () => TerrainWorker): PictureDesk {
     }
 
     return {
+        warm: (scene, cancelled = () => false) =>
+            inTurn(() => prepare({ scene }, cancelled)).then(
+                () => undefined,
+                () => undefined
+            ),
         preview: (subject, cancelled = () => false) =>
             inTurn(async () => {
                 const renderer = await prepare(subject, cancelled);

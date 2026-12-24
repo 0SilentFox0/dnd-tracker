@@ -11,9 +11,18 @@ import {
 import { SelectField } from '@/components/ui/select-field';
 import { SwitchField } from '@/components/ui/switch-field';
 import { DEFAULT_NEW_WORLD_SCALE, WORLD_SCALES, type WorldScale } from '@/lib/constants/terrain/world-channels';
+import { warmTerrainPreview } from '@/lib/utils/canvas/terrain/preview';
 import { renderWorldPreview } from '@/lib/utils/terrain/generate/world/preview';
+import { emptyWorldScene } from '@/lib/utils/terrain/world/scene';
+import type { TerrainStyle } from '@/types/terrain';
 
-const PREVIEW = { edge: 768, fallback: renderWorldPreview };
+const EDGE = 768;
+
+const PREVIEW = {
+    edge: EDGE,
+    fallback: renderWorldPreview,
+    warm: (style: TerrainStyle, cancelled: () => boolean) => void warmTerrainPreview(emptyWorldScene({ w: EDGE, h: EDGE }, style, 1), cancelled),
+};
 
 export type GenerateWorldDialogProps = Omit<GenerateTerrainDialogProps, 'dialog'> & {
     dialog: GenerateTerrainDialogProps['dialog'] & { worldScale?: WorldScale };

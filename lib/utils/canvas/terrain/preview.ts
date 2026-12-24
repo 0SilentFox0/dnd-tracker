@@ -10,6 +10,9 @@ const desk = createPictureDesk(sharedTerrainWorker);
 /** Frees the GPU memory of the previews drawn on the page. */
 export const releaseTerrainPreview = desk.release;
 
+/** For maps drawn on the page: what their first preview needs is loaded while the map is being made. */
+export const warmTerrainPreview = desk.warm;
+
 /** Renders `scene` with the real renderer, in a worker where it can; falls back to `fallback` without WebGL2 or on failure. */
 export async function renderTerrainPreview(
     scene: TerrainScene,

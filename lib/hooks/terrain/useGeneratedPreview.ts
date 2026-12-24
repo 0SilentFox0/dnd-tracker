@@ -22,6 +22,8 @@ interface Args<P> {
         /** Longest side of the preview in pixels. */
         edge: number;
         fallback(scene: TerrainScene, masks: MaskSet): ImageData;
+        /** Gets the renderer ready beside the first map. */
+        warm?(style: TerrainStyle, cancelled: () => boolean): void;
     };
 }
 
@@ -101,6 +103,22 @@ export function useGeneratedPreview<P>({ open, paused, generate, request, size, 
             cancelIdle();
         };
     }, [open, paused, drawn, generate, req, key, preview, north]);
+
+    const { warm } = preview;
+
+    // after the effect above, so the map is asked for first
+    useEffect(() => {
+        if (!open || !warm) return;
+
+        let gone = false;
+
+        const cancelIdle = whenIdle(() => warm(style, () => gone));
+
+        return () => {
+            gone = true;
+            cancelIdle();
+        };
+    }, [open, warm, style]);
 
     return { canvasRef, rendering: !drawn && failed !== key };
 }
