@@ -8,6 +8,11 @@ import { useCampaignRules } from '@/lib/hooks/campaigns';
 import { useCharacter } from '@/lib/hooks/characters';
 import { useFeats } from '@/lib/hooks/feats';
 import {
+    editionOf,
+    foldCharacteristics,
+    readCharacteristics,
+} from '@/systems/wfrp/rules/public';
+import {
     advancementFor,
     availableXp,
     careerPrice,
@@ -15,11 +20,6 @@ import {
     purchaseModsOf,
     talentFlagsOf,
 } from '@/systems/wfrpcareers/rules/advancement';
-import {
-    editionOf,
-    foldCharacteristics,
-    readCharacteristics,
-} from '@/systems/wfrp/rules/public';
 
 type Kind = 'characteristic' | 'skill' | 'talent';
 

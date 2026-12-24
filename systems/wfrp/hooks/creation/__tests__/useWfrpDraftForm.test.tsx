@@ -15,8 +15,8 @@ import {
     createWfrpDraft,
     updateWfrpDraftIdentity,
 } from '@/systems/wfrp/api/draft';
-import { DEFAULT_ADVANCEMENT_RULES } from '@/systems/wfrpcareers/rules/advancement/rules';
 import { WFRP_DRAFT_GOALS_MAX } from '@/systems/wfrp/rules/creation/story';
+import { DEFAULT_ADVANCEMENT_RULES } from '@/systems/wfrpcareers/rules/advancement/rules';
 
 const push = vi.hoisted(() => vi.fn());
 

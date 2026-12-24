@@ -59,6 +59,7 @@ import {
     DEFAULT_CHARACTERISTICS,
 } from '@/systems/wfrp/rules/characteristics/keys';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
+import { settlePending } from '@/systems/wfrp/server/pending-handler';
 import {
     advanceCharacter,
     undoAdvance,
@@ -69,7 +70,6 @@ import {
     setCareer,
     tickTrapping,
 } from '@/systems/wfrpcareers/server/career-handler';
-import { settlePending } from '@/systems/wfrp/server/pending-handler';
 import {
     grantCorruption,
     undoCorruption,

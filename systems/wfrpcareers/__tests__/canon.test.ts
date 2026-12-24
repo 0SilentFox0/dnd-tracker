@@ -6,7 +6,10 @@ import {
     bookExample,
     CANON,
 } from '@/systems/wfrp/__tests__/canon/book-example';
-
+import {
+    DEFAULT_CHARACTERISTICS,
+    readCharacteristics,
+} from '@/systems/wfrp/rules/characteristics/keys';
 import {
     advanceCost,
     CAREER_ADVANCE_XP,
@@ -20,10 +23,6 @@ import {
 } from '@/systems/wfrpcareers/rules/advancement';
 import { AdvancementRulesSchema } from '@/systems/wfrpcareers/rules/advancement/schema';
 import { WFRPCAREERS_RULES_PRESET } from '@/systems/wfrpcareers/rules/rules-preset';
-import {
-    DEFAULT_CHARACTERISTICS,
-    readCharacteristics,
-} from '@/systems/wfrp/rules/characteristics/keys';
 
 const PACKS = ['grim-d100', 'grim-d100-empty'] as const;
 

@@ -1,6 +1,5 @@
-import { LEDGER_MAX } from '@/systems/wfrp/rules/public';
-
 import { isRecord } from '@/lib/utils/common/is-record';
+import { LEDGER_MAX } from '@/systems/wfrp/rules/public';
 
 export type CareerSnapshot = {
     careerId: string;

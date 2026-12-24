@@ -28,11 +28,11 @@ import {
     nameKey,
 } from '@/lib/utils/content/import';
 import { mergeRules } from '@/lib/utils/rules/schema';
-import { parseStatus } from '@/systems/wfrpcareers/rules/status';
 import { CHARACTERISTIC_KEYS } from '@/systems/wfrp/rules/characteristics/constants';
 import { ARMOUR_KINDS, QUALITY_REGISTRY } from '@/systems/wfrp/rules/equipment';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { TRAIT_RECIPES } from '@/systems/wfrp/rules/traits/recipes';
+import { parseStatus } from '@/systems/wfrpcareers/rules/status';
 
 // Canon-only gear qualities the fixed Grim roster does not carry; the roster is locked by the grim-d100 plan
 const GRIM_UNCARRIED = new Set([

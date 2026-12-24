@@ -2,10 +2,9 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { AdvancementEditor } from '@/systems/wfrpcareers/ui/AdvancementEditor';
-
 import '@/lib/test/install-systems';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
+import { AdvancementEditor } from '@/systems/wfrpcareers/ui/AdvancementEditor';
 
 vi.mock('@/components/ui/select-field', () => ({
     SelectField: ({

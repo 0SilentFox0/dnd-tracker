@@ -1,9 +1,10 @@
+import type { PurchaseDiscount } from './extension-types';
+
 import {
     CHARACTERISTIC_KEYS,
     type Characteristics,
     type LedgerEntry,
 } from '@/systems/wfrp/rules/public';
-import type { PurchaseDiscount } from './extension-types';
 
 export type UndoResult =
     | { ok: true; next: Characteristics; entry: LedgerEntry }

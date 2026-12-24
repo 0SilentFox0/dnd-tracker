@@ -3,14 +3,14 @@ import { describe, expect, it } from 'vitest';
 import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune';
 import { WfrpFortuneInputSchema } from '@/systems/wfrp/server/attack-input';
 import {
+    parseSpeciesProfile,
+    profileRefIds,
+} from '@/systems/wfrp/server/species-profile';
+import {
     advanceSchema,
     careerAdvanceSchema,
     careerSetSchema,
 } from '@/systems/wfrpcareers/server/schemas';
-import {
-    parseSpeciesProfile,
-    profileRefIds,
-} from '@/systems/wfrp/server/species-profile';
 import {
     corruptionGrantSchema,
     corruptionUndoSchema,

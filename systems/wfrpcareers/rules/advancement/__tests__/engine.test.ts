@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import {
     type Characteristics,
     DEFAULT_CHARACTERISTICS,
@@ -14,8 +15,6 @@ import {
 } from '@/systems/wfrpcareers/rules/advancement/plan';
 import { planUndo } from '@/systems/wfrpcareers/rules/advancement/undo';
 import { availableXp } from '@/systems/wfrpcareers/rules/advancement/xp';
-
-import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { TRAINING_DISCOUNT } from '@/systems/wfrpdowntime/rules/training';
 import type { FeatData } from '@/types/choices';
 

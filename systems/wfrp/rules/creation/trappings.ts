@@ -1,12 +1,11 @@
+import { rollDice } from '@/lib/utils/common/dice';
+import type { Rng } from '@/lib/utils/common/rng';
 import {
     type CoinAmount,
     parseStatus,
     type Status,
     STATUS_COIN,
 } from '@/systems/wfrpcareers/rules/status';
-
-import { rollDice } from '@/lib/utils/common/dice';
-import type { Rng } from '@/lib/utils/common/rng';
 
 /** Named in the `wfrpTrappings` texts: the rules do not know the campaign language */
 export const TRAPPING_KEYS = [

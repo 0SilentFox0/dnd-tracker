@@ -1,10 +1,11 @@
+import type { AdvancementRules } from './rules';
+import { advanceModFor, type PurchaseMods } from './talent-mods';
+
+import type { Characteristics, LedgerEntry } from '@/systems/wfrp/rules/public';
 import type {
     CareerSnapshot,
     CareerState,
 } from '@/systems/wfrpcareers/rules/state';
-import type { Characteristics, LedgerEntry } from '@/systems/wfrp/rules/public';
-import type { AdvancementRules } from './rules';
-import { advanceModFor, type PurchaseMods } from './talent-mods';
 
 export type CareerTierDef = {
     name: string;

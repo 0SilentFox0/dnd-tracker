@@ -1,11 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-    planPurchase,
-    planUndo,
-} from '@/systems/wfrpcareers/rules/advancement';
-import { DEFAULT_ADVANCEMENT_RULES } from '@/systems/wfrpcareers/rules/advancement/defaults';
-import {
     boughtSpellsOf,
     quoteSpell,
     type SpellPurchaseCtx,
@@ -13,6 +8,11 @@ import {
 
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import { type SpellPick, spellXpPrice } from '@/systems/wfrp/rules/magic/spell-picks';
+import {
+    planPurchase,
+    planUndo,
+} from '@/systems/wfrpcareers/rules/advancement';
+import { DEFAULT_ADVANCEMENT_RULES } from '@/systems/wfrpcareers/rules/advancement/defaults';
 
 const arcane: SpellPick = {
     source: 'lore-casting-embers',

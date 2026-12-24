@@ -16,6 +16,7 @@ import {
     readCharacteristics,
     WFRP_ERRORS,
 } from '@/systems/wfrp/rules/public';
+import { parseSpeciesProfile } from '@/systems/wfrp/server/public';
 import {
     availableXp,
     CAREER_ADVANCE_XP,
@@ -31,7 +32,6 @@ import type {
     CareerSetInput,
     CareerTrappingInput,
 } from '@/systems/wfrpcareers/server/schemas';
-import { parseSpeciesProfile } from '@/systems/wfrp/server/public';
 
 export type CareerResult = { characteristics: Characteristics };
 

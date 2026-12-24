@@ -3,14 +3,18 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { skillLabel } from '@/systems/wfrp/ui/public';
-
 import { HudSection } from '@/components/hud/form';
 import { Button } from '@/components/ui/button';
 import { SelectField } from '@/components/ui/select-field';
 import { useCampaignRules } from '@/lib/hooks/campaigns';
 import { useConfirm } from '@/lib/hooks/common';
 import { useFeats } from '@/lib/hooks/feats';
+import {
+    type Characteristics,
+    editionOf,
+    parseSkillAdvanceKey,
+} from '@/systems/wfrp/rules/public';
+import { skillLabel } from '@/systems/wfrp/ui/public';
 import { useCareerOps } from '@/systems/wfrpcareers/hooks';
 import { useCareers } from '@/systems/wfrpcareers/hooks';
 import {
@@ -18,11 +22,6 @@ import {
     careerChangeCost,
 } from '@/systems/wfrpcareers/rules/advancement';
 import type { CareerData } from '@/systems/wfrpcareers/rules/types';
-import {
-    type Characteristics,
-    editionOf,
-    parseSkillAdvanceKey,
-} from '@/systems/wfrp/rules/public';
 
 interface Props {
     campaignId: string;

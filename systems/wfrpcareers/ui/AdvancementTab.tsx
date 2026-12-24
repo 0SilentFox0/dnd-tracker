@@ -15,8 +15,8 @@ import { useAdvanceView } from './advancement/useAdvanceView';
 import { useProfile } from '@/components/character-profile/ProfileContext';
 import { LoadingState } from '@/components/common/states';
 import { HudSection } from '@/components/hud/form';
-import { useAdvance, useAdvancePricing } from '@/systems/wfrpcareers/hooks';
 import { SHEET_SLOT } from '@/systems/wfrp/rules/public';
+import { useAdvance, useAdvancePricing } from '@/systems/wfrpcareers/hooks';
 
 export function AdvancementTab() {
     const { campaignId, characterId, sheet } = useProfile();

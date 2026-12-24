@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { DEFAULT_ADVANCEMENT_RULES } from '@/systems/wfrpcareers/rules/advancement/defaults';
-
 import {
     mergeRules,
     parseRules,
@@ -9,6 +7,7 @@ import {
     RulesetSchema,
 } from '@/lib/utils/rules/schema';
 import { defaultRulesFor } from '@/lib/utils/rules/section-registry';
+import { DEFAULT_ADVANCEMENT_RULES } from '@/systems/wfrpcareers/rules/advancement/defaults';
 
 const SYS = { system: { key: 'wfrp' } };
 

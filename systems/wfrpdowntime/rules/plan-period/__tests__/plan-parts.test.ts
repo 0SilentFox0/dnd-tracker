@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
 import { RulesetSchema } from '@/lib/utils/rules/schema';
-import type { CareerSnapshot } from '@/systems/wfrpcareers/rules/state';
 import {
     type Characteristics,
     DEFAULT_CHARACTERISTICS,
 } from '@/systems/wfrp/rules/characteristics/keys';
 import { editionOf } from '@/systems/wfrp/rules/edition/read';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
+import type { CareerSnapshot } from '@/systems/wfrpcareers/rules/state';
 import {
     effectiveStatus,
     hardlyWorkingCoins,

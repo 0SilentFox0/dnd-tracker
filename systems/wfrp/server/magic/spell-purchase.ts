@@ -4,8 +4,8 @@ import {
     boughtSpellsOf,
     quoteSpell,
 } from '@/systems/wfrp/rules/magic/spell-purchase';
-import type { PurchaseKind } from '@/systems/wfrpcareers/server/purchase-kinds';
 import type { Tx } from '@/systems/wfrp/server/locked-character';
+import type { PurchaseKind } from '@/systems/wfrpcareers/server/purchase-kinds';
 
 async function loadKnownSpells(tx: Tx, characterId: string): Promise<string[]> {
     const row = await tx.character.findUnique({

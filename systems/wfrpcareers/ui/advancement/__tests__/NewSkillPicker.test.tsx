@@ -2,10 +2,9 @@
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { NewSkillPicker } from '@/systems/wfrpcareers/ui/advancement/NewSkillPicker';
-
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
+import { NewSkillPicker } from '@/systems/wfrpcareers/ui/advancement/NewSkillPicker';
 
 enableRealIntl();
 vi.mock('@/components/ui/select-field', async () => ({

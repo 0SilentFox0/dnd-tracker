@@ -1,9 +1,4 @@
 import {
-    skillListed,
-    trappingTickKey,
-} from '@/systems/wfrpcareers/rules/advancement/career';
-import type { CoinAmount } from '@/systems/wfrpcareers/rules/status';
-import {
     CHARACTERISTIC_KEYS,
     type CharacteristicKey,
 } from '../characteristics/constants';
@@ -17,6 +12,11 @@ import {
 } from './trappings';
 
 import type { Rng } from '@/lib/utils/common/rng';
+import {
+    skillListed,
+    trappingTickKey,
+} from '@/systems/wfrpcareers/rules/advancement/career';
+import type { CoinAmount } from '@/systems/wfrpcareers/rules/status';
 
 /** Book p38-40: +6 / +3 over the career's level-1 characteristics for a rolled / rearranged set, 0 for free */
 export const DISTRIBUTION_CAP = { rolled: 6, rearranged: 3, free: 0 } as const;

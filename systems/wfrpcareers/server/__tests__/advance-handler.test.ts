@@ -7,12 +7,12 @@ import { prisma } from '@/lib/db';
 import { lockCharacters } from '@/lib/server/characters/lock';
 import { writeCharacterLog } from '@/lib/server/characters/log';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
+import { quoteSpell } from '@/systems/wfrp/rules/magic/spell-purchase';
 import {
     availableXp,
     planPurchase,
     planUndo,
 } from '@/systems/wfrpcareers/rules/advancement';
-import { quoteSpell } from '@/systems/wfrp/rules/magic/spell-purchase';
 import {
     advanceCharacter,
     undoAdvance,

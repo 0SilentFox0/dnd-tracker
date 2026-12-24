@@ -2,14 +2,13 @@
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { AdvancementTab } from '@/systems/wfrpcareers/ui/AdvancementTab';
-
 import '@/lib/test/install-systems';
 import { sheetFixture } from '@/components/character-profile/__tests__/sheet-fixture';
 import { ProfileProvider } from '@/components/character-profile/ProfileContext';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 import { defaultRulesFor } from '@/lib/utils/rules/section-registry';
+import { AdvancementTab } from '@/systems/wfrpcareers/ui/AdvancementTab';
 import type { CharacterSheet } from '@/types/characters';
 import type { FeatData } from '@/types/choices';
 

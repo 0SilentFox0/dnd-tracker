@@ -3,8 +3,6 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { skillName, specName } from '@/systems/wfrp/ui/public';
-
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SelectField } from '@/components/ui/select-field';
@@ -14,6 +12,7 @@ import {
     skillDef,
     SPEC_RE,
 } from '@/systems/wfrp/rules/public';
+import { skillName, specName } from '@/systems/wfrp/ui/public';
 
 const OPTIONS_ALL = SKILL_CATALOG.map((s) => s.key);
 

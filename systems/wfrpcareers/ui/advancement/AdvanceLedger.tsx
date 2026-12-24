@@ -2,13 +2,12 @@
 
 import { useTranslations } from 'next-intl';
 
-import { skillLabel } from '@/systems/wfrp/ui/public';
-
 import { Button } from '@/components/ui/button';
 import {
     type LedgerEntry,
     parseSkillAdvanceKey,
 } from '@/systems/wfrp/rules/public';
+import { skillLabel } from '@/systems/wfrp/ui/public';
 import type { FeatData } from '@/types/choices';
 
 const LEDGER_SHOWN = 20;

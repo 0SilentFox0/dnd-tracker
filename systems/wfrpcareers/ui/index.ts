@@ -1,8 +1,8 @@
 import dynamic from 'next/dynamic';
 
+import { CareersPage } from './dm/CareersPage';
 import { AdvancementEditor } from './AdvancementEditor';
 import { AdvancementTab } from './AdvancementTab';
-import { CareersPage } from './dm/CareersPage';
 
 import type { SystemUi } from '@/components/systems/types';
 import { defineAddon } from '@/lib/utils/rules/systems/compose';

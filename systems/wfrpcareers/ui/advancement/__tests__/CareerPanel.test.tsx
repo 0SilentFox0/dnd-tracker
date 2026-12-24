@@ -2,12 +2,11 @@
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { CareerPanel } from '@/systems/wfrpcareers/ui/advancement/CareerPanel';
-
 import '@/lib/test/install-systems';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 import { defaultRulesFor } from '@/lib/utils/rules/section-registry';
+import { CareerPanel } from '@/systems/wfrpcareers/ui/advancement/CareerPanel';
 
 enableRealIntl();
 

@@ -2,12 +2,11 @@
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { CareerRow } from '@/systems/wfrpcareers/ui/dm/CareerRow';
-
 import { ContentAccessProvider } from '@/lib/hooks/common';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 import type { CareerData } from '@/systems/wfrpcareers/rules/types';
+import { CareerRow } from '@/systems/wfrpcareers/ui/dm/CareerRow';
 
 enableRealIntl();
 

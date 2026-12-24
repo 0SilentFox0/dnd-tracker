@@ -1,11 +1,3 @@
-import {
-    CHARACTERISTIC_KEYS,
-    type CharacteristicKey,
-    type Characteristics,
-    LEDGER_MAX,
-    type LedgerEntry,
-    SKILL_ADVANCE_KEY_RE,
-} from '@/systems/wfrp/rules/public';
 import { isAdvancedSkill } from './canon';
 import { type CareerCtx, careerPrice, inCareer, tickKey } from './career';
 import { advanceCost, advanceTarget, talentCost } from './cost';
@@ -17,6 +9,15 @@ import {
     type PurchaseMods,
     talentFlagsOf,
 } from './talent-mods';
+
+import {
+    CHARACTERISTIC_KEYS,
+    type CharacteristicKey,
+    type Characteristics,
+    LEDGER_MAX,
+    type LedgerEntry,
+    SKILL_ADVANCE_KEY_RE,
+} from '@/systems/wfrp/rules/public';
 
 export type PurchaseRequest = {
     kind: 'characteristic' | 'skill' | 'talent' | 'spell';

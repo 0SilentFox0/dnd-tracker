@@ -8,9 +8,9 @@
  */
 import '@/lib/utils/rules/systems/registry';
 import { assertSeedTarget } from '@/scripts/shared/seed-target';
-import { migrateHero } from '@/systems/wfrpcareers/rules/advancement/migrate-w6';
 import { readCharacteristics } from '@/systems/wfrp/rules/characteristics/keys';
 import { editionOf } from '@/systems/wfrp/rules/edition';
+import { migrateHero } from '@/systems/wfrpcareers/rules/advancement/migrate-w6';
 
 const flags = new Set(process.argv.slice(2));
 

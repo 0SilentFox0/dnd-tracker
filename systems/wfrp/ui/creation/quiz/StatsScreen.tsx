@@ -10,8 +10,8 @@ import { isInvalid, statsOf, sum } from './helpers';
 import './wfrp-quiz.css';
 import { HudButton } from '@/components/hud';
 import { BoardSection } from '@/components/quiz/board/BoardSection';
-import { FREE_POINT_MIN } from '@/systems/wfrpcareers/rules/advancement/rules';
 import { STAT_FLOOR } from '@/systems/wfrp/rules/creation';
+import { FREE_POINT_MIN } from '@/systems/wfrpcareers/rules/advancement/rules';
 
 const MODES = ['rolled', 'rearranged', 'free'] as const;
 

@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 
 import { bookExample, CANON, LEGACY } from './book-example';
 
-import { DEFAULT_ADVANCEMENT_RULES } from '@/systems/wfrpcareers/rules/advancement/rules';
 import {
     beginningTrappings,
     BONUS_TRAPPINGS,
@@ -16,6 +15,7 @@ import {
     startingWealth,
 } from '@/systems/wfrp/rules/creation';
 import { parseProfile } from '@/systems/wfrp/rules/species/schema';
+import { DEFAULT_ADVANCEMENT_RULES } from '@/systems/wfrpcareers/rules/advancement/rules';
 
 const profile = parseProfile({
     move: 4,

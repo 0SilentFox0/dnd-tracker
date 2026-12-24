@@ -47,14 +47,13 @@ fakeModule('@/lib/utils/api/api-auth', () => ({
     requireDM: h.access,
 }));
 
-import { advanceOperation } from '@/systems/wfrpcareers/server/operations/advance';
-import { advanceUndoOperation } from '@/systems/wfrpcareers/server/operations/advance-undo';
-
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { ContentError } from '@/lib/server/content/errors';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
+import { advanceOperation } from '@/systems/wfrpcareers/server/operations/advance';
+import { advanceUndoOperation } from '@/systems/wfrpcareers/server/operations/advance-undo';
 
 type Run = (
     gate: unknown,

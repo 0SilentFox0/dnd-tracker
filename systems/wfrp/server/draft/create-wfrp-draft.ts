@@ -28,8 +28,8 @@ import {
 } from '@/systems/wfrp/rules/creation';
 import { editionOf } from '@/systems/wfrp/rules/edition';
 import { parseProfile } from '@/systems/wfrp/rules/species/schema';
-import { toCareerData } from '@/systems/wfrpcareers/server/content/row';
 import { withStoredTalentStats } from '@/systems/wfrp/server/talent-stats';
+import { toCareerData } from '@/systems/wfrpcareers/server/content/row';
 
 type Campaign = CampaignAccessResult['campaign'];
 

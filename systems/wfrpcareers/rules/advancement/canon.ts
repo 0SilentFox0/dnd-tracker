@@ -1,5 +1,6 @@
-import { parseSkillAdvanceKey, skillDef } from '@/systems/wfrp/rules/public';
 import type { AdvancementRules, AdvancementTrack } from './rules';
+
+import { parseSkillAdvanceKey, skillDef } from '@/systems/wfrp/rules/public';
 
 /** Advancement XP Costs, p191: price of the Nth purchase (+5 each) */
 export const CHARACTERISTIC_PURCHASE_COSTS = [

@@ -5,8 +5,8 @@ import { useTranslations } from 'next-intl';
 import { LevelTrack } from '@/components/common/catalog/LevelTrack';
 import { EntityPreviewCard } from '@/components/common/entity/EntityPreviewCard';
 import { HudPill } from '@/components/hud/page';
-import type { CareerFormData } from '@/systems/wfrpcareers/rules/types';
 import type { CharacteristicKey } from '@/systems/wfrp/rules/public';
+import type { CareerFormData } from '@/systems/wfrpcareers/rules/types';
 
 export function CareerPreviewCard({ data }: { data: CareerFormData }) {
     const t = useTranslations('wfrpCareers.form');
