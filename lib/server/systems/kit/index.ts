@@ -14,7 +14,7 @@ export {
 export { prisma } from '@/lib/db';
 export { isLocale, LOCALES } from '@/lib/i18n/config';
 export { getTranslator } from '@/lib/i18n/translator';
-export type { AttackBody } from '@/lib/server/battles/mutations/attack/attack-mutation';
+export type { AttackBody } from '@/lib/server/battles/mutations/attack/attack-input';
 export {
     addedIds,
     assertCampaignRefs,

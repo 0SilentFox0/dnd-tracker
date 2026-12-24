@@ -6,7 +6,7 @@ import type { SystemDrafts } from './types-drafts';
 import type { SystemHeroServer } from './types-hero';
 
 import type { SpellRequestData } from '@/lib/schemas/battles';
-import type { AttackBody } from '@/lib/server/battles/mutations/attack/attack-mutation';
+import type { AttackBody } from '@/lib/server/battles/mutations/attack/attack-input';
 import type { CharacterRow } from '@/lib/server/characters/access';
 import type { CharacterOperation } from '@/lib/server/characters/operation-runner';
 import type { CompendiumServer } from '@/lib/server/compendium-import/types';
@@ -165,7 +165,7 @@ export interface SystemBattleOperation {
         schema: ZodType;
         mutate(
             ctx: BattleMutationContext,
-            body: never
+            body: unknown
         ): MutationResult | Promise<MutationResult>;
     }>;
 }
@@ -240,7 +240,7 @@ export interface SystemParticipantServer {
 export interface ContentKindServer {
     resource: AnyContentResource;
     count?(campaignId: string): Promise<number>;
-    toImportRecord?(row: never): ImportRecord;
+    toImportRecord?(row: object): ImportRecord;
     sharedSchemas?: readonly (readonly [ZodType, string])[];
 }
 

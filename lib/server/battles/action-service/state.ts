@@ -6,10 +6,8 @@ import { type BattleActionInput } from '@/lib/server/assistant/actions/battle-ac
 import { contentSnapshot } from '@/lib/server/assistant/actions/content-snapshot';
 import { loadAudioLibrary } from '@/lib/server/audio/track-store';
 import { requireDmMember } from '@/lib/server/battles/guards';
-import {
-    battleRecord,
-    recordSchemas,
-} from '@/lib/server/battles/record-service';
+import { recordSchemas } from '@/lib/server/battles/record-schemas';
+import { battleRecord } from '@/lib/server/battles/record-service';
 import { ContentError } from '@/lib/server/content/errors';
 import type { Actor } from '@/lib/utils/api/actor';
 import { requestDigest } from '@/lib/utils/battle/store/stable-json';

@@ -5,7 +5,7 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import { textRef } from '@/lib/i18n/text-ref';
 import type { CounterWindowBody } from '@/lib/schemas/battles';
 import type { SpellRequestData } from '@/lib/schemas/battles';
-import type { AttackBody } from '@/lib/server/battles/mutations/attack/attack-mutation';
+import type { AttackBody } from '@/lib/server/battles/mutations/attack/attack-input';
 import { findParticipant } from '@/lib/utils/abilities/engine/core/participants';
 import type { CritResume } from '@/lib/utils/battle/crit-choice/types';
 import type {

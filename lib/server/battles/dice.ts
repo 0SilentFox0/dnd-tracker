@@ -1,8 +1,6 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import {
-    assertAmmo,
-    createAttackMutation,
-} from '@/lib/server/battles/mutations/attack/attack-mutation';
+import { assertAmmo } from '@/lib/server/battles/mutations/attack/attack-input';
+import { createAttackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
 import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
 import { ContentError } from '@/lib/server/content/errors';
 import { systemBattleOperation } from '@/lib/server/systems/lookup';

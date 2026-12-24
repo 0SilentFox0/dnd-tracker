@@ -2,26 +2,18 @@ import { after } from 'next/server';
 import { type BattleScene, Prisma } from '@prisma/client';
 import { z } from 'zod';
 
+import { applyBattleAudio } from './record-audio';
+import {
+    patchBattleSchema,
+    type RecordOperation,
+    recordSchemas,
+} from './record-schemas';
+
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { BattleStatus } from '@/lib/constants/battle';
 import { prisma } from '@/lib/db';
-import {
-    BATTLE_AUDIO_EVENT,
-    battleChannelName,
-    battleDmChannelName,
-} from '@/lib/pusher/channels';
-import { safePusherTrigger } from '@/lib/pusher/safe-trigger';
-import { pusherServer } from '@/lib/pusher/server';
-import {
-    battleMapSchema,
-    createBattleSchema,
-    turnTimerSecondsSchema,
-} from '@/lib/schemas';
-import { startZonesSchema } from '@/lib/schemas/battle-starts';
-import { battleAudioCommandSchema } from '@/lib/schemas/music';
+import { battleMapSchema, createBattleSchema } from '@/lib/schemas';
 import { storedRecord } from '@/lib/schemas/stored-json';
 import type { ActionExecutionContext } from '@/lib/server/assistant/types';
-import { loadAudioLibrary } from '@/lib/server/audio/track-store';
 import { lockMapRow } from '@/lib/server/battle-maps/library-service';
 import {
     assertParticipantSources,
@@ -40,39 +32,11 @@ import { keepTerrainInLastSnapshot } from '@/lib/server/battles/store/write-snap
 import { ContentError, parseInput } from '@/lib/server/content/errors';
 import { afterContentCommit } from '@/lib/server/content/write-context';
 import { clearShowBattle } from '@/lib/server/show/show-store';
-import {
-    applyAudioCommand,
-    commandNeedsLibrary,
-} from '@/lib/utils/audio/audio-command';
 import { headerWithZones } from '@/lib/utils/battle/map-storage/header-zones';
 import { withoutEdges } from '@/lib/utils/battle/map-storage/persisted-map';
 import { toInputJson } from '@/lib/utils/common/json';
-import type { BattleAudioCommand, BattleAudioState } from '@/types/audio';
+import type { BattleAudioCommand } from '@/types/audio';
 import type { BattleMapConfig } from '@/types/battle-grid';
-
-export const patchBattleSchema = z
-    .object({
-        name: z.string().min(1).optional(),
-        description: z.string().nullable().optional(),
-        participants: createBattleSchema.shape.participants.optional(),
-        map: battleMapSchema.nullable().optional(),
-        mapId: z.string().min(1).nullable().optional(),
-        startZones: startZonesSchema.nullable().optional(),
-        turnTimerSeconds: turnTimerSecondsSchema.nullable().optional(),
-    })
-    .strict()
-    .refine((d) => !(d.map && d.mapId), {
-        message: 'battleSetup.validation.mapAndMapId',
-        path: ['mapId'],
-    });
-export const recordSchemas = {
-    create: createBattleSchema,
-    patch: patchBattleSchema,
-    delete: z.object({}).strict(),
-    'clear-history': z.object({}).strict(),
-    audio: battleAudioCommandSchema,
-};
-export type RecordOperation = keyof typeof recordSchemas;
 
 export function requireBattleId(id: string | undefined): string {
     if (!id) throw new ContentError(API_ERRORS.BATTLE_ID_REQUIRED, 400);
@@ -365,83 +329,6 @@ async function patchBattleRecord(
             mapChanged ||
             (relinkId !== undefined && Boolean(relinkId ?? row.mapId)),
     };
-}
-
-export async function writeBattleAudioCommand(
-    campaignId: string,
-    battleId: string,
-    cmd: BattleAudioCommand
-): Promise<BattleAudioState> {
-    const row = await prisma.battleScene.findFirst({
-        where: { id: battleId, campaignId },
-        select: { id: true, audio: true, status: true },
-    });
-
-    if (!row) throw new ContentError(API_ERRORS.NOT_FOUND, 404);
-
-    return applyBattleAudio({ campaignId }, row, cmd);
-}
-
-async function applyBattleAudio(
-    { campaignId, execution }: Pick<Scope, 'campaignId' | 'execution'>,
-    row: { id: string; audio: unknown; status: string },
-    cmd: BattleAudioCommand
-): Promise<BattleAudioState> {
-    const prev = row.audio as BattleAudioState | null;
-
-    const result = applyAudioCommand(prev, cmd, {
-        now: Date.now(),
-        library: commandNeedsLibrary(cmd)
-            ? await loadAudioLibrary(campaignId)
-            : [],
-    });
-
-    if (!result.ok) throw new ContentError(result.message, 422);
-
-    const next = result.value;
-
-    const { count } = await prisma.battleScene.updateMany({
-        where: {
-            id: row.id,
-            campaignId,
-            audio: prev
-                ? { path: ['seq'], equals: prev.seq }
-                : { equals: Prisma.DbNull },
-        },
-        data: { audio: toInputJson(next) },
-    });
-
-    if (!count) throw new ContentError(API_ERRORS.BATTLE_AUDIO_CONFLICT, 409);
-
-    const message = {
-        channel:
-            row.status === BattleStatus.PREPARED
-                ? battleDmChannelName(row.id)
-                : battleChannelName(row.id),
-        event: BATTLE_AUDIO_EVENT,
-        payload: { battleId: row.id, audio: next },
-    };
-
-    if (execution)
-        execution.afterCommit({
-            key: `${execution.intentId}:battle-audio`,
-            kind: 'publish',
-            payload: JSON.parse(JSON.stringify({ battleMessages: [message] })),
-        });
-    else
-        afterContentCommit(() =>
-            after(() =>
-                safePusherTrigger(
-                    pusherServer,
-                    message.channel,
-                    message.event,
-                    message.payload,
-                    { action: 'battle audio' }
-                )
-            )
-        );
-
-    return next;
 }
 
 async function audioBattleRecord(

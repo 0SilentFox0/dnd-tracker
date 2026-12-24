@@ -12,8 +12,8 @@ import {
     goblin,
     hero,
 } from '@/lib/server/battles/__tests__/mutations/fixtures';
+import type { AttackBody } from '@/lib/server/battles/mutations/attack/attack-input';
 import {
-    type AttackBody,
     attackMutation,
     createAttackMutation,
 } from '@/lib/server/battles/mutations/attack/attack-mutation';

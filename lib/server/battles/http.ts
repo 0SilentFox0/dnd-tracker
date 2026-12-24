@@ -5,9 +5,9 @@ import {
     runGuardedBattleRecordOperation,
 } from './record-operation';
 import type { BattleRecordPatch } from './record-patch';
+import type { RecordOperation } from './record-schemas';
 import {
     prepareHttpBattleRecord,
-    type RecordOperation,
     requireBattleId,
     writeBattleRecord,
 } from './record-service';

@@ -8,7 +8,7 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
 import { safePusherTrigger } from '@/lib/pusher/safe-trigger';
 import { pusherServer } from '@/lib/pusher/server';
-import { writeBattleAudioCommand } from '@/lib/server/battles/record-service';
+import { writeBattleAudioCommand } from '@/lib/server/battles/record-audio';
 import {
     loadBattle,
     loadBattleAccess,

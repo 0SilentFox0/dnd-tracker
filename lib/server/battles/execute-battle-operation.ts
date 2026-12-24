@@ -8,11 +8,8 @@ import {
     admitBattleRecord,
     runGuardedBattleRecordOperation,
 } from './record-operation';
-import {
-    battleRecord,
-    type RecordOperation,
-    writeBattleRecord,
-} from './record-service';
+import type { RecordOperation } from './record-schemas';
+import { battleRecord, writeBattleRecord } from './record-service';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n/config';

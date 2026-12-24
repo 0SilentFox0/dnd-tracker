@@ -24,7 +24,7 @@ import {
 import {
     type RecordOperation,
     recordSchemas,
-} from '@/lib/server/battles/record-service';
+} from '@/lib/server/battles/record-schemas';
 import { withBattleWrite } from '@/lib/server/battles/write-lock';
 import { ContentError, parseInput } from '@/lib/server/content/errors';
 import { BattleAccessError, BattleRuleError } from '@/lib/utils/battle/store';
