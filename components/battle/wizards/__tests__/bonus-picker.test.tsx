@@ -192,6 +192,53 @@ describe('BonusActionPicker', () => {
         );
     });
 
+    it('several targets are picked first and sent by the confirm button', async () => {
+        const { wrapper, me, ally, bonusAction } = fakeScene({
+            abilities: [{ ...heal, maxTargets: 2 }],
+        });
+
+        render(
+            <BonusActionPicker
+                participant={me}
+                open
+                onOpenChange={() => {}}
+                onDone={() => {}}
+            />,
+            { wrapper }
+        );
+
+        fireEvent.click(
+            screen.getByRole('button', { name: /Лікувальний дотик/ })
+        );
+
+        const confirm = () =>
+            screen.getByRole('button', { name: /Підтвердити/ });
+
+        expect(confirm()).toBeDisabled();
+
+        const target = screen.getByRole('button', {
+            name: new RegExp(ally.basicInfo.name),
+        });
+
+        expect(target).toHaveTextContent('9 / 20');
+
+        fireEvent.click(target);
+
+        expect(target).toHaveAttribute('aria-pressed', 'true');
+        expect(bonusAction).not.toHaveBeenCalled();
+        expect(confirm()).toHaveTextContent('1/2');
+
+        fireEvent.click(confirm());
+
+        await waitFor(() =>
+            expect(bonusAction).toHaveBeenCalledWith({
+                participantId: me.basicInfo.id,
+                abilityKey: 'heal',
+                targetParticipantId: ally.basicInfo.id,
+            })
+        );
+    });
+
     describe('наведення на карту', () => {
         const setup = (ability: ResolvedAbility = dive) => {
             const scene = fakeScene({ abilities: [ability], map: MAP });
