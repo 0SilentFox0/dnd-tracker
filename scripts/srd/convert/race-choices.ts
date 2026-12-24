@@ -284,7 +284,7 @@ export function convertBreathSpells(data: Open5eData): SpellRow[] {
                 slug: `srd-2024_dragonborn-breath-${damageType}-${shape}`,
                 name: `Breath Weapon (${capitalize(damageType)}, ${capitalize(shape)})`,
                 description:
-                    'Форма обирається при кожному використанні: конус 15 фт або лінія 30 × 5 фт. DEX, половина шкоди при успіху; DC 8 + CON + майстерність. 1d10/2d10/3d10/4d10 на рівнях 1/5/11/17. Спільний ліміт: майстерність за довгий відпочинок. ДМ вручну враховує заміну однієї атаки; трекер витрачає дію.',
+                    'The shape is chosen on each use: a 15 ft. Cone or a 30 × 5 ft. Line. DEX save, half damage on a success; DC 8 + CON + Proficiency Bonus. 1d10/2d10/3d10/4d10 at levels 1/5/11/17. Shared limit: Proficiency Bonus per Long Rest. The DM accounts for the replaced attack manually; the tracker spends an action.',
                 level: 0,
                 groupId: 'Evocation',
                 cost: 'action',

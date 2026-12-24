@@ -207,7 +207,7 @@ export function applyItemCasting(
                     level === 0
                         ? 'Spell Scroll (Cantrip)'
                         : 'Spell Scroll (Level 1)',
-                description: `${scroll.fields.desc}\nПраво читати сувій визначає ДМ. Автоматизовано каст, DC та списання.`,
+                description: `${scroll.fields.desc}\nThe DM decides who may read the scroll. Casting, the DC and spending are automated.`,
                 rarity: 'common',
                 slot: 'item',
                 item: {

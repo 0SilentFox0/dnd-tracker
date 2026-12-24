@@ -7113,7 +7113,7 @@
   {
     "slug": "srd-2024_spell-scroll-0",
     "name": "Spell Scroll (Cantrip)",
-    "description": "A Spell Scroll (Cantrip) or Spell Scroll (Level 1) is a magic item that bears the words of a cantrip or level 1 spell, respectively, determined by the scroll's creator. If the spell is on your class's spell list, you can read the scroll and cast the spell using its normal casting time and without providing any Material components. If the spell requires a saving throw or an attack roll, the spell save DC is 13, and the attack bonus is +5. The scroll disintegrates when the casting is completed.\nПраво читати сувій визначає ДМ. Автоматизовано каст, DC та списання.",
+    "description": "A Spell Scroll (Cantrip) or Spell Scroll (Level 1) is a magic item that bears the words of a cantrip or level 1 spell, respectively, determined by the scroll's creator. If the spell is on your class's spell list, you can read the scroll and cast the spell using its normal casting time and without providing any Material components. If the spell requires a saving throw or an attack roll, the spell save DC is 13, and the attack bonus is +5. The scroll disintegrates when the casting is completed.\nThe DM decides who may read the scroll. Casting, the DC and spending are automated.",
     "rarity": "common",
     "slot": "item",
     "item": {
@@ -7315,7 +7315,7 @@
   {
     "slug": "srd-2024_spell-scroll-1",
     "name": "Spell Scroll (Level 1)",
-    "description": "A Spell Scroll (Cantrip) or Spell Scroll (Level 1) is a magic item that bears the words of a cantrip or level 1 spell, respectively, determined by the scroll's creator. If the spell is on your class's spell list, you can read the scroll and cast the spell using its normal casting time and without providing any Material components. If the spell requires a saving throw or an attack roll, the spell save DC is 13, and the attack bonus is +5. The scroll disintegrates when the casting is completed.\nПраво читати сувій визначає ДМ. Автоматизовано каст, DC та списання.",
+    "description": "A Spell Scroll (Cantrip) or Spell Scroll (Level 1) is a magic item that bears the words of a cantrip or level 1 spell, respectively, determined by the scroll's creator. If the spell is on your class's spell list, you can read the scroll and cast the spell using its normal casting time and without providing any Material components. If the spell requires a saving throw or an attack roll, the spell save DC is 13, and the attack bonus is +5. The scroll disintegrates when the casting is completed.\nThe DM decides who may read the scroll. Casting, the DC and spending are automated.",
     "rarity": "common",
     "slot": "item",
     "item": {

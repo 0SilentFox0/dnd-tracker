@@ -1035,7 +1035,7 @@
       {
         "id": "slowing-breath",
         "name": "Slowing Breath",
-        "description": "Constitution Saving Throw: DC 18, each creature in a 60-foot Cone. Failure: The target can't take Reactions; its Speed is halved; and it can take either an action or a Bonus Action on its turn, not both. This effect lasts until the end of its next turn.\n\nМеханіку автоматично не розпізнано; дію збережено повним текстом.",
+        "description": "Constitution Saving Throw: DC 18, each creature in a 60-foot Cone. Failure: The target can't take Reactions; its Speed is halved; and it can take either an action or a Bonus Action on its turn, not both. This effect lasts until the end of its next turn.\n\nThe mechanics were not recognized automatically; the action is kept as full text.",
         "trigger": {
           "event": "passive"
         },
@@ -1251,7 +1251,7 @@
       {
         "id": "weakening-breath",
         "name": "Weakening Breath",
-        "description": "Strength Saving Throw: DC 21, each creature that isn't currently affected by this breath in a 60-foot Cone. Failure: The target has Disadvantage on Strength-based D20 Test and subtracts 3 (1d6) from its damage rolls. It repeats the save at the end of each of its turns, ending the effect on itself on a success. After 1 minute, it succeeds automatically.\n\nМеханіку автоматично не розпізнано; дію збережено повним текстом.",
+        "description": "Strength Saving Throw: DC 21, each creature that isn't currently affected by this breath in a 60-foot Cone. Failure: The target has Disadvantage on Strength-based D20 Test and subtracts 3 (1d6) from its damage rolls. It repeats the save at the end of each of its turns, ending the effect on itself on a success. After 1 minute, it succeeds automatically.\n\nThe mechanics were not recognized automatically; the action is kept as full text.",
         "trigger": {
           "event": "passive"
         },
@@ -1835,7 +1835,7 @@
       {
         "id": "paralyzing-breath",
         "name": "Paralyzing Breath",
-        "description": "Constitution Saving Throw: DC 20, each creature in a 60-foot Cone. First Failure The target has the Incapacitated condition until the end of its next turn, when it repeats the save. Second Failure The target has the Paralyzed condition, and it repeats the save at the end of each of its turns, ending the effect on itself on a success. After 1 minute, it succeeds automatically.\n\nМеханіку автоматично не розпізнано; дію збережено повним текстом.",
+        "description": "Constitution Saving Throw: DC 20, each creature in a 60-foot Cone. First Failure The target has the Incapacitated condition until the end of its next turn, when it repeats the save. Second Failure The target has the Paralyzed condition, and it repeats the save at the end of each of its turns, ending the effect on itself on a success. After 1 minute, it succeeds automatically.\n\nThe mechanics were not recognized automatically; the action is kept as full text.",
         "trigger": {
           "event": "passive"
         },
@@ -3234,7 +3234,7 @@
       {
         "id": "slowing-breath",
         "name": "Slowing Breath",
-        "description": "Constitution Saving Throw: DC 22, each creature in a 90-foot Cone. Failure: The target can't take Reactions; its Speed is halved; and it can take either an action or a Bonus Action on its turn, not both. This effect lasts until the end of its next turn.\n\nМеханіку автоматично не розпізнано; дію збережено повним текстом.",
+        "description": "Constitution Saving Throw: DC 22, each creature in a 90-foot Cone. Failure: The target can't take Reactions; its Speed is halved; and it can take either an action or a Bonus Action on its turn, not both. This effect lasts until the end of its next turn.\n\nThe mechanics were not recognized automatically; the action is kept as full text.",
         "trigger": {
           "event": "passive"
         },
@@ -3454,7 +3454,7 @@
       {
         "id": "weakening-breath",
         "name": "Weakening Breath",
-        "description": "Strength Saving Throw: DC 24, each creature that isn't currently affected by this breath in a 90-foot Cone. Failure: The target has Disadvantage on Strength-based D20 Test and subtracts 5 (1d10) from its damage rolls. It repeats the save at the end of each of its turns, ending the effect on itself on a success. After 1 minute, it succeeds automatically.\n\nМеханіку автоматично не розпізнано; дію збережено повним текстом.",
+        "description": "Strength Saving Throw: DC 24, each creature that isn't currently affected by this breath in a 90-foot Cone. Failure: The target has Disadvantage on Strength-based D20 Test and subtracts 5 (1d10) from its damage rolls. It repeats the save at the end of each of its turns, ending the effect on itself on a success. After 1 minute, it succeeds automatically.\n\nThe mechanics were not recognized automatically; the action is kept as full text.",
         "trigger": {
           "event": "passive"
         },
@@ -4051,7 +4051,7 @@
       {
         "id": "paralyzing-breath",
         "name": "Paralyzing Breath",
-        "description": "Constitution Saving Throw: DC 24, each creature in a 90-foot Cone. First Failure The target has the Incapacitated condition until the end of its next turn, when it repeats the save. Second Failure The target has the Paralyzed condition, and it repeats the save at the end of each of its turns, ending the effect on itself on a success. After 1 minute, it succeeds automatically.\n\nМеханіку автоматично не розпізнано; дію збережено повним текстом.",
+        "description": "Constitution Saving Throw: DC 24, each creature in a 90-foot Cone. First Failure The target has the Incapacitated condition until the end of its next turn, when it repeats the save. Second Failure The target has the Paralyzed condition, and it repeats the save at the end of each of its turns, ending the effect on itself on a success. After 1 minute, it succeeds automatically.\n\nThe mechanics were not recognized automatically; the action is kept as full text.",
         "trigger": {
           "event": "passive"
         },
@@ -6368,7 +6368,7 @@
       {
         "id": "petrifying-gaze-recharge-4-6",
         "name": "Petrifying Gaze (Recharge 4-6) (Recharge after a Rest)",
-        "description": "Constitution Saving Throw: DC 12, each creature in a 30-foot Cone. If the basilisk sees its reflection within the Cone, the basilisk must make this save. First Failure The target has the Restrained condition and repeats the save at the end of its next turn if it is still Restrained, ending the effect on itself on a success. Second Failure The target has the Petrified condition instead of the Restrained condition.\n\nМеханіку автоматично не розпізнано; дію збережено повним текстом.",
+        "description": "Constitution Saving Throw: DC 12, each creature in a 30-foot Cone. If the basilisk sees its reflection within the Cone, the basilisk must make this save. First Failure The target has the Restrained condition and repeats the save at the end of its next turn if it is still Restrained, ending the effect on itself on a success. Second Failure The target has the Petrified condition instead of the Restrained condition.\n\nThe mechanics were not recognized automatically; the action is kept as full text.",
         "trigger": {
           "event": "passive"
         },
@@ -9347,7 +9347,7 @@
       {
         "id": "slowing-breath",
         "name": "Slowing Breath",
-        "description": "Constitution Saving Throw: DC 11, each creature in a 15-foot Cone. Failure: The target can't take Reactions; its Speed is halved; and it can take either an action or a Bonus Action on its turn, not both. This effect lasts until the end of its next turn.\n\nМеханіку автоматично не розпізнано; дію збережено повним текстом.",
+        "description": "Constitution Saving Throw: DC 11, each creature in a 15-foot Cone. Failure: The target can't take Reactions; its Speed is halved; and it can take either an action or a Bonus Action on its turn, not both. This effect lasts until the end of its next turn.\n\nThe mechanics were not recognized automatically; the action is kept as full text.",
         "trigger": {
           "event": "passive"
         },
@@ -16689,7 +16689,7 @@
       {
         "id": "weakening-breath",
         "name": "Weakening Breath",
-        "description": "Strength Saving Throw: DC 13, each creature that isn't currently affected by this breath in a 15-foot Cone. Failure: The target has Disadvantage on Strength-based D20 Test and subtracts 2 (1d4) from its damage rolls. It repeats the save at the end of each of its turns, ending the effect on itself on a success. After 1 minute, it succeeds automatically.\n\nМеханіку автоматично не розпізнано; дію збережено повним текстом.",
+        "description": "Strength Saving Throw: DC 13, each creature that isn't currently affected by this breath in a 15-foot Cone. Failure: The target has Disadvantage on Strength-based D20 Test and subtracts 2 (1d4) from its damage rolls. It repeats the save at the end of each of its turns, ending the effect on itself on a success. After 1 minute, it succeeds automatically.\n\nThe mechanics were not recognized automatically; the action is kept as full text.",
         "trigger": {
           "event": "passive"
         },
@@ -16774,7 +16774,7 @@
       {
         "id": "petrifying-breath",
         "name": "Petrifying Breath (Recharge 5–6)",
-        "description": "Constitution Saving Throw: DC 15, each creature in a 30-foot Cone. First Failure The target has the Restrained condition and repeats the save at the end of its next turn if it is still Restrained, ending the effect on itself on a success. Second Failure The target has the Petrified condition instead of the Restrained condition.\n\nМеханіку автоматично не розпізнано; дію збережено повним текстом.",
+        "description": "Constitution Saving Throw: DC 15, each creature in a 30-foot Cone. First Failure The target has the Restrained condition and repeats the save at the end of its next turn if it is still Restrained, ending the effect on itself on a success. Second Failure The target has the Petrified condition instead of the Restrained condition.\n\nThe mechanics were not recognized automatically; the action is kept as full text.",
         "trigger": {
           "event": "passive"
         },
@@ -17702,7 +17702,7 @@
       {
         "id": "dragon's-breath",
         "name": "Dragon's Breath (Recharge 5–6)",
-        "description": "Dexterity Saving Throw: DC 14, each creature in a 30-foot Cone. Failure: 28 (8d6) damage of the type chosen for the Draconic Origin trait. Success: Half damage.\n\nМеханіку автоматично не розпізнано; дію збережено повним текстом.",
+        "description": "Dexterity Saving Throw: DC 14, each creature in a 30-foot Cone. Failure: 28 (8d6) damage of the type chosen for the Draconic Origin trait. Success: Half damage.\n\nThe mechanics were not recognized automatically; the action is kept as full text.",
         "trigger": {
           "event": "passive"
         },
@@ -22004,7 +22004,7 @@
       {
         "id": "petrifying-gaze-recharge-5-6",
         "name": "Petrifying Gaze (Recharge after a Rest)",
-        "description": "Constitution Saving Throw: DC 13, each creature in a 30-foot Cone. If the medusa sees its reflection in the Cone, the medusa must make this save. First Failure The target has the Restrained condition and repeats the save at the end of its next turn if it is still Restrained, ending the effect on itself on a success. Second Failure The target has the Petrified condition instead of the Restrained condition.\n\nМеханіку автоматично не розпізнано; дію збережено повним текстом.",
+        "description": "Constitution Saving Throw: DC 13, each creature in a 30-foot Cone. If the medusa sees its reflection in the Cone, the medusa must make this save. First Failure The target has the Restrained condition and repeats the save at the end of its next turn if it is still Restrained, ending the effect on itself on a success. Second Failure The target has the Petrified condition instead of the Restrained condition.\n\nThe mechanics were not recognized automatically; the action is kept as full text.",
         "trigger": {
           "event": "passive"
         },
@@ -27686,7 +27686,7 @@
       {
         "id": "death-glare",
         "name": "Death Glare (Recharge 5–6)",
-        "description": "Wisdom Saving Throw: DC 11, one Frightened creature the hag can see within 30 feet. Failure: If the target has 20 Hit Points or fewer, it drops to 0 Hit Points. Otherwise, the target takes 13 (3d8) Psychic damage.\n\nМеханіку автоматично не розпізнано; дію збережено повним текстом.",
+        "description": "Wisdom Saving Throw: DC 11, one Frightened creature the hag can see within 30 feet. Failure: If the target has 20 Hit Points or fewer, it drops to 0 Hit Points. Otherwise, the target takes 13 (3d8) Psychic damage.\n\nThe mechanics were not recognized automatically; the action is kept as full text.",
         "trigger": {
           "event": "passive"
         },
@@ -28442,7 +28442,7 @@
       {
         "id": "paralyzing-breath",
         "name": "Paralyzing Breath",
-        "description": "Constitution Saving Throw: DC 13, each creature in a 15-foot Cone. First Failure The target has the Incapacitated condition until the end of its next turn, when it repeats the save. Second Failure The target has the Paralyzed condition, and it repeats the save at the end of each of its turns, ending the effect on itself on a success. After 1 minute, it succeeds automatically.\n\nМеханіку автоматично не розпізнано; дію збережено повним текстом.",
+        "description": "Constitution Saving Throw: DC 13, each creature in a 15-foot Cone. First Failure The target has the Incapacitated condition until the end of its next turn, when it repeats the save. Second Failure The target has the Paralyzed condition, and it repeats the save at the end of each of its turns, ending the effect on itself on a success. After 1 minute, it succeeds automatically.\n\nThe mechanics were not recognized automatically; the action is kept as full text.",
         "trigger": {
           "event": "passive"
         },
@@ -28748,7 +28748,7 @@
       {
         "id": "slaying-bow",
         "name": "Slaying Bow",
-        "description": "Dexterity Saving Throw: DC 21, one creature the solar can see within 600 feet. Failure: If the creature has 100 Hit Points or fewer, it dies. It otherwise takes 24 (4d8 + 6) Piercing damage plus 36 (8d8) Radiant damage.\n\nМеханіку автоматично не розпізнано; дію збережено повним текстом.",
+        "description": "Dexterity Saving Throw: DC 21, one creature the solar can see within 600 feet. Failure: If the creature has 100 Hit Points or fewer, it dies. It otherwise takes 24 (4d8 + 6) Piercing damage plus 36 (8d8) Radiant damage.\n\nThe mechanics were not recognized automatically; the action is kept as full text.",
         "trigger": {
           "event": "passive"
         },
@@ -29919,7 +29919,7 @@
       {
         "id": "heart-sight",
         "name": "Heart Sight",
-        "description": "Charisma Saving Throw: DC 10, one creature within 5 feet the sprite can see (Celestials, Fiends, and Undead automatically fail the save). Failure: The sprite knows the target's emotions and alignment.\n\nМеханіку автоматично не розпізнано; дію збережено повним текстом.",
+        "description": "Charisma Saving Throw: DC 10, one creature within 5 feet the sprite can see (Celestials, Fiends, and Undead automatically fail the save). Failure: The sprite knows the target's emotions and alignment.\n\nThe mechanics were not recognized automatically; the action is kept as full text.",
         "trigger": {
           "event": "passive"
         },
@@ -34899,7 +34899,7 @@
       {
         "id": "consume-life",
         "name": "Consume Life (Bonus Action)",
-        "description": "Constitution Saving Throw: DC 10, one living creature the wisp can see within 5 feet that has 0 Hit Points. Failure: The target dies, and the wisp regains 10 (3d6) Hit Points.\n\nМеханіку автоматично не розпізнано; дію збережено повним текстом.",
+        "description": "Constitution Saving Throw: DC 10, one living creature the wisp can see within 5 feet that has 0 Hit Points. Failure: The target dies, and the wisp regains 10 (3d6) Hit Points.\n\nThe mechanics were not recognized automatically; the action is kept as full text.",
         "trigger": {
           "event": "passive"
         },
@@ -36031,7 +36031,7 @@
       {
         "id": "slowing-breath",
         "name": "Slowing Breath",
-        "description": "Constitution Saving Throw: DC 14, each creature in a 30-foot Cone. Failure: The target can't take Reactions; its Speed is halved; and it can take either an action or a Bonus Action on its turn, not both. This effect lasts until the end of its next turn.\n\nМеханіку автоматично не розпізнано; дію збережено повним текстом.",
+        "description": "Constitution Saving Throw: DC 14, each creature in a 30-foot Cone. Failure: The target can't take Reactions; its Speed is halved; and it can take either an action or a Bonus Action on its turn, not both. This effect lasts until the end of its next turn.\n\nThe mechanics were not recognized automatically; the action is kept as full text.",
         "trigger": {
           "event": "passive"
         },
@@ -36152,7 +36152,7 @@
       {
         "id": "weakening-breath",
         "name": "Weakening Breath",
-        "description": "Strength Saving Throw: DC 17, each creature that isn't currently affected by this breath in a 30-foot Cone. Failure: The target has Disadvantage on Strength-based D20 Test and subtracts 3 (1d6) from its damage rolls. It repeats the save at the end of each of its turns, ending the effect on itself on a success. After 1 minute, it succeeds automatically.\n\nМеханіку автоматично не розпізнано; дію збережено повним текстом.",
+        "description": "Strength Saving Throw: DC 17, each creature that isn't currently affected by this breath in a 30-foot Cone. Failure: The target has Disadvantage on Strength-based D20 Test and subtracts 3 (1d6) from its damage rolls. It repeats the save at the end of each of its turns, ending the effect on itself on a success. After 1 minute, it succeeds automatically.\n\nThe mechanics were not recognized automatically; the action is kept as full text.",
         "trigger": {
           "event": "passive"
         },
@@ -36478,7 +36478,7 @@
       {
         "id": "paralyzing-breath",
         "name": "Paralyzing Breath",
-        "description": "Constitution Saving Throw: DC 17, each creature in a 30-foot Cone. First Failure The target has the Incapacitated condition until the end of its next turn, when it repeats the save. Second Failure The target has the Paralyzed condition, and it repeats the save at the end of each of its turns, ending the effect on itself on a success. After 1 minute, it succeeds automatically.\n\nМеханіку автоматично не розпізнано; дію збережено повним текстом.",
+        "description": "Constitution Saving Throw: DC 17, each creature in a 30-foot Cone. First Failure The target has the Incapacitated condition until the end of its next turn, when it repeats the save. Second Failure The target has the Paralyzed condition, and it repeats the save at the end of each of its turns, ending the effect on itself on a success. After 1 minute, it succeeds automatically.\n\nThe mechanics were not recognized automatically; the action is kept as full text.",
         "trigger": {
           "event": "passive"
         },

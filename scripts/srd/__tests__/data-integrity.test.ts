@@ -79,6 +79,14 @@ describe('SRD 5.2 data files', () => {
         expect(manifest.credits).toContain('System Reference Document 5.2');
     });
 
+    it.each(SRD_KINDS)('%s: the English pack holds no Cyrillic text', (kind) => {
+        expect(
+            rowsOf(kind)
+                .filter((row) => /\p{Script=Cyrillic}/u.test(JSON.stringify(row)))
+                .map((row) => row.slug)
+        ).toEqual([]);
+    });
+
     it('every row has a srd-2024 or extra slug, unique within its kind', () => {
         for (const kind of SRD_KINDS) {
             const slugs = rowsOf(kind).map((r) => r.slug);

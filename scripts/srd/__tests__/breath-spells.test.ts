@@ -57,6 +57,6 @@ describe('Breath Weapon domain spells', () => {
         expect(
             [1, 5, 11, 17].map((level) => spellDice5e(fire[0], level, 0))
         ).toEqual([1, 2, 3, 4].map((count) => ({ count, sides: 10 })));
-        expect(fire[0].description).toContain('ДМ');
+        expect(fire[0].description).toContain('The DM accounts for');
     });
 });

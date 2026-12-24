@@ -85,7 +85,7 @@ export function convertBackgrounds(data: Open5eData): BackgroundRow[] {
                 choices: [
                     {
                         id: 'ability-scores',
-                        label: 'Характеристики передісторії',
+                        label: 'Background ability scores',
                         level: 1,
                         kind: 'abilityScore',
                         count: 3,

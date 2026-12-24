@@ -528,7 +528,7 @@ export function convertUnits(data: Open5eData): UnitRow[] {
                     noteAbility(
                         uniqueId(seen, slugTail(a.pk)),
                         name,
-                        `${f.desc}${/^\w+ Saving Throw: DC/.test(f.desc) ? '\n\nМеханіку автоматично не розпізнано; дію збережено повним текстом.' : ''}`
+                        `${f.desc}${/^\w+ Saving Throw: DC/.test(f.desc) ? '\n\nThe mechanics were not recognized automatically; the action is kept as full text.' : ''}`
                     )
                 );
             }
