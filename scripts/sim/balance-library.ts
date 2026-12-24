@@ -194,8 +194,6 @@ const mulberry32 = (seed: number) => () => {
 
 let rng: () => number = Math.random;
 
-let actingUser = SIM_USER.id;
-
 let casts = 0;
 
 let lastBody: Record<string, unknown> = {};
@@ -209,7 +207,8 @@ const abilityLog: Record<string, number> = {};
 let dealt: Record<string, { dmg: number; turns: number }> = {};
 
 const deps: PipelineDeps = {
-    getUserId: async () => actingUser,
+    // the DM: a player gets enemy HP only as a rough state
+    getUserId: async () => SIM_USER.id,
     rateLimit: async () =>
         ({
             allowed: true,
@@ -692,7 +691,6 @@ async function fight(
     });
 
     battleId = battle.id;
-    actingUser = SIM_USER.id;
     state = await readState();
     await call('start', START);
 
@@ -705,9 +703,6 @@ async function fight(
 
     for (let step = 0; step < STEP_LIMIT && state.status === 'active'; step++) {
         const actor = state.initiativeOrder[state.currentTurnIndex];
-
-        actingUser =
-            actor.basicInfo.side === 'ally' ? SIM_PLAYER.id : SIM_USER.id;
 
         const foes = state.initiativeOrder.filter(
             (p) => p.basicInfo.side !== actor.basicInfo.side && alive(p)
