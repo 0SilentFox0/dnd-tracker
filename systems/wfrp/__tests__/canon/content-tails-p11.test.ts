@@ -259,10 +259,15 @@ describe('canon p301: unarmed fallback', () => {
         () => {
             const attacks = extractWfrpAttacks({
                 rows: [],
-                rules: { edition: { preset: 'canon5e' } } as never,
+                rules: {
+                    edition: { preset: 'canon5e' },
+                    defaultAttacks: { meleeName: 'Кулак' },
+                } as never,
             });
 
-            expect(attacks.map((a) => a.id)).toEqual(['unarmed']);
+            expect(attacks.map((a) => [a.id, a.name])).toEqual([
+                ['unarmed', 'Кулак'],
+            ]);
         }
     );
 
@@ -284,7 +289,10 @@ describe('canon p518: Thrown Rock range', () => {
                     slot: 'range_weapon',
                 } as never,
             ],
-            rules: { edition: { preset: 'canon5e' } } as never,
+            rules: {
+                edition: { preset: 'canon5e' },
+                defaultAttacks: { meleeName: 'Fist' },
+            } as never,
             characteristics: {
                 base: { s, t: 30 },
                 advances: {},

@@ -211,7 +211,10 @@ export async function prepareCampaignSource(
               db,
               source.id,
               source.contentVersion,
-              translations
+              {
+                  translations,
+                  locale: contentLocale as TemplateContentLocale,
+              }
           )
         : await cachedExport(db, source.id, source.contentVersion);
 

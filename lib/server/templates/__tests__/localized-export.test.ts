@@ -8,6 +8,7 @@ vi.mock('@/lib/server/templates/export-campaign', () => ({
 
 import { clearBundleCache } from '@/lib/server/templates/bundle-cache';
 import { localizedExport } from '@/lib/server/templates/localized-export';
+import type { TranslationsV2 } from '@/lib/utils/templates/i18n/keys';
 
 const db = {} as never;
 
@@ -36,6 +37,11 @@ const bundleWith = (spells: Record<string, unknown>[]) => ({
 
 const tr = { 'spells/bless/name': { text: 'Благословення', en: 'Bless' } };
 
+const uk = (translations: TranslationsV2) => ({
+    translations,
+    locale: 'uk' as const,
+});
+
 beforeEach(() => {
     clearBundleCache();
     exportMock.mockReset();
@@ -47,7 +53,7 @@ describe('localizedExport', () => {
 
         exportMock.mockResolvedValue(raw);
 
-        expect(await localizedExport(db, 's', 1, {})).toBe(raw);
+        expect(await localizedExport(db, 's', 1, uk({}))).toBe(raw);
     });
 
     it('re-exports once and succeeds when slugs appear', async () => {
@@ -57,7 +63,7 @@ describe('localizedExport', () => {
                 bundleWith([{ name: 'Bless', slug: 'bless' }])
             );
 
-        const out = await localizedExport(db, 's', 1, tr);
+        const out = await localizedExport(db, 's', 1, uk(tr));
 
         expect(exportMock).toHaveBeenCalledTimes(2);
         expect(out.spells[0].name).toBe('Благословення');
@@ -66,7 +72,7 @@ describe('localizedExport', () => {
     it('fails closed with TEMPLATE_NOT_READY (409) when slugs are still missing', async () => {
         exportMock.mockResolvedValue(bundleWith([{ name: 'Bless' }]));
 
-        await expect(localizedExport(db, 's', 1, tr)).rejects.toMatchObject({
+        await expect(localizedExport(db, 's', 1, uk(tr))).rejects.toMatchObject({
             status: 409,
             message: 'errors.templateNotReady',
         });
@@ -78,7 +84,7 @@ describe('localizedExport', () => {
             bundleWith([{ name: 'Bless', slug: 'bless' }])
         );
 
-        await localizedExport(db, 's', 1, tr);
+        await localizedExport(db, 's', 1, uk(tr));
 
         expect(exportMock).toHaveBeenCalledTimes(1);
     });

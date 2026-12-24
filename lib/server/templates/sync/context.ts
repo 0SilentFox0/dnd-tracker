@@ -126,7 +126,10 @@ export async function loadSyncContext(
                   db,
                   source.id,
                   source.contentVersion,
-                  translations
+                  {
+                      translations,
+                      locale: contentLocale as TemplateContentLocale,
+                  }
               )
             : cachedExport(db, source.id, source.contentVersion),
         loadTargetRows(db, campaignId),

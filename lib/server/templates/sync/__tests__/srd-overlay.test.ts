@@ -8,9 +8,16 @@ import { prepareCampaignSource } from '@/lib/server/templates/prepare-source';
 import { applySourceChanges } from '@/lib/server/templates/sync/apply';
 import { classify } from '@/lib/server/templates/sync/classify';
 import { loadSyncContext } from '@/lib/server/templates/sync/context';
-import { baselineFromBundle } from '@/lib/server/templates/sync/hash';
+import {
+    baselineFromBundle,
+    rulesHashes,
+} from '@/lib/server/templates/sync/hash';
+import { SECTION_DEFAULTS } from '@/lib/utils/rules/defaults';
+import { parseRules } from '@/lib/utils/rules/schema';
 import type { TranslationsV2 } from '@/lib/utils/templates/i18n/keys';
 import type { SyncRef } from '@/types/campaigns';
+
+vi.unmock('@/lib/i18n/translator');
 
 const dictionary = vi.hoisted(() => ({ values: {} as TranslationsV2 }));
 
@@ -148,6 +155,64 @@ describe('localized SRD synchronization', () => {
         ]);
         await applySourceChanges(f.db, target, { apply: [], ignore: [] });
         expect(local('spell')[0].name).toBe('Mine');
+    });
+    it('gives the built-in attacks their names in the campaign language, an older campaign gets them as an update', async () => {
+        await makeClone();
+
+        const rules = () => parseRules(f.campaign(target).rules);
+
+        expect(rules().defaultAttacks).toMatchObject({
+            meleeName: 'Звичайний удар',
+            rangedName: 'Звичайний постріл',
+            weaponName: 'Зброя',
+        });
+
+        const english = {
+            ...rules(),
+            defaultAttacks: SECTION_DEFAULTS.defaultAttacks,
+        };
+
+        f.patchCampaign(target, { rules: english });
+
+        const { baseline } = f.syncs.get(target) as {
+            baseline: ReturnType<typeof baselineFromBundle>;
+        };
+
+        baseline.rules = rulesHashes(english);
+
+        expect(await diff()).toEqual([
+            expect.objectContaining({
+                scope: 'rules',
+                key: 'defaultAttacks',
+                status: 'updated',
+            }),
+        ]);
+
+        await applySourceChanges(f.db, target, {
+            apply: (await diff()).map(ref),
+            ignore: [],
+        });
+
+        expect(rules().defaultAttacks.meleeName).toBe('Звичайний удар');
+    });
+    it('keeps an attack name the template author chose', async () => {
+        f.patchCampaign(source, {
+            rules: {
+                system: { key: 'homm' },
+                defaultAttacks: {
+                    ...SECTION_DEFAULTS.defaultAttacks,
+                    meleeName: 'Haymaker',
+                },
+            },
+        });
+        await makeClone();
+
+        expect(
+            parseRules(f.campaign(target).rules).defaultAttacks
+        ).toMatchObject({
+            meleeName: 'Haymaker',
+            rangedName: 'Звичайний постріл',
+        });
     });
     it('rejects stale translation hashes before writes', async () => {
         await makeClone();

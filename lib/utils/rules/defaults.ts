@@ -45,3 +45,22 @@ export function localizedDefaultAttacks(
         weaponName: t('defaultNames.weapon'),
     };
 }
+
+/** Built-in names in the language of `t`; a name somebody chose stays */
+export function translateDefaultAttacks<
+    T extends SectionDefaults['defaultAttacks'],
+>(names: T, t: (key: string) => string): T {
+    const builtIn = SECTION_DEFAULTS.defaultAttacks;
+
+    const translated = localizedDefaultAttacks(t);
+
+    const pick = (key: 'meleeName' | 'rangedName' | 'weaponName') =>
+        names[key] === builtIn[key] ? translated[key] : names[key];
+
+    return {
+        ...names,
+        meleeName: pick('meleeName'),
+        rangedName: pick('rangedName'),
+        weaponName: pick('weaponName'),
+    };
+}

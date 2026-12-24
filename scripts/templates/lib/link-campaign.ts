@@ -122,7 +122,10 @@ export async function planLink(db: Db, opts: LinkOptions): Promise<LinkPlan> {
     const raw = await cachedExport(db, tpl.id, tpl.contentVersion);
 
     const localized = translations
-        ? await localizedExport(db, tpl.id, tpl.contentVersion, translations)
+        ? await localizedExport(db, tpl.id, tpl.contentVersion, {
+              translations,
+              locale: locale as TemplateContentLocale,
+          })
         : raw;
 
     const wanted = new Set(
