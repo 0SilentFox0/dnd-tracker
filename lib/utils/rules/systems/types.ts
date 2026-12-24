@@ -27,13 +27,10 @@ import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
 import type { PoolValues, ResourcesStored } from '@/types/character-operations';
-import type {
-    CharacterResources,
-    SheetRollBody,
-    SheetRollResult,
-} from '@/types/characters';
+import type { CharacterResources } from '@/types/character-state';
 import type { ChoiceGroup, FeatData } from '@/types/choices';
 import type { ResolvedClassEntry } from '@/types/classes';
+import type { SheetRollBody, SheetRollResult } from '@/types/sheet-rolls';
 import type { LogLine, TextRef } from '@/types/text';
 
 export interface CharacterHpInput {

@@ -1,6 +1,6 @@
 // screens under test call systemUiOf without a SystemGate
 import '@/components/systems/registry';
-import type { CharacterSheet } from '@/types/characters';
+import type { CharacterSheet } from '@/types/character-sheet';
 
 const line = (label: string, value: string) => ({ label, value });
 

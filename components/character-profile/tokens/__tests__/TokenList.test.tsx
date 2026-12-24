@@ -16,8 +16,8 @@ vi.mock('@/lib/hooks/characters', async (orig) => ({
 import { ProfileContext } from '@/components/character-profile/ProfileContext';
 import { TokenList } from '@/components/character-profile/tokens/TokenList';
 import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
+import type { CharacterSheet } from '@/types/character-sheet';
 import type { CharacterToken } from '@/types/character-tokens';
-import type { CharacterSheet } from '@/types/characters';
 
 const token = (
     id: string,

@@ -19,7 +19,7 @@ import {
 } from '@/lib/utils/characters/resources/hit-dice';
 import { readResources } from '@/lib/utils/characters/resources/schema';
 import { rollDie } from '@/lib/utils/common/dice';
-import type { HitDieResult } from '@/types/characters';
+import type { HitDieResult } from '@/types/sheet-rolls';
 
 const ERRORS: Record<SpendHitDieError, string> = {
     closed: API_ERRORS.SHORT_REST_CLOSED,

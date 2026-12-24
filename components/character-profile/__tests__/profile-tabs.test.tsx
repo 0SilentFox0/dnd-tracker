@@ -56,7 +56,7 @@ import { ProfileContext } from '@/components/character-profile/ProfileContext';
 import { mockMatchMedia } from '@/components/ui/__tests__/match-media';
 import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
 import type { AbilityFlowSummary } from '@/lib/utils/abilities/segments';
-import type { CharacterSheet } from '@/types/characters';
+import type { CharacterSheet } from '@/types/character-sheet';
 
 const line = (value: string): AbilityFlowSummary => ({
     when: [{ key: 'summary.text', params: { value } }],

@@ -16,7 +16,7 @@ import {
     canCycleGoalStatus,
     canEditGoal,
 } from '@/lib/utils/characters/goals';
-import type { CharacterGoal } from '@/types/characters';
+import type { CharacterGoal } from '@/types/character-state';
 
 export function GoalList({ editor }: { editor: GoalEditor }) {
     const { viewer } = useProfile().sheet;

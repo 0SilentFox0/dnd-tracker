@@ -10,7 +10,7 @@ import {
     nextGoalStatus,
     sortGoalsByStatus,
 } from '@/lib/utils/characters/goals';
-import type { CharacterGoal } from '@/types/characters';
+import type { CharacterGoal } from '@/types/character-state';
 
 const dm: CharacterGoal = {
     id: 'd1',

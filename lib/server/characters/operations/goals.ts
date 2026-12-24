@@ -10,7 +10,7 @@ import { prisma } from '@/lib/db';
 import { parseGoals, putGoalsSchema } from '@/lib/schemas/character-goals';
 import { mergeDmGoals, mergePlayerGoals } from '@/lib/utils/characters/goals';
 import { toInputJson } from '@/lib/utils/common/json';
-import type { CharacterGoal } from '@/types/characters';
+import type { CharacterGoal } from '@/types/character-state';
 
 export const goalsOperation = defineCharacterOperation({
     name: 'goals',

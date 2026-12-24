@@ -6,7 +6,7 @@ import type { Ruleset } from '@/lib/utils/rules';
 import { rerollTokenOn, storedInspiration } from '@/lib/utils/rules/reroll-token-on';
 import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
 import type { BattleParticipant } from '@/types/battle';
-import type { SheetRest } from '@/types/characters';
+import type { SheetRest } from '@/types/character-sheet';
 import type { ResolvedClassEntry } from '@/types/classes';
 
 export function buildRestBlock(input: {

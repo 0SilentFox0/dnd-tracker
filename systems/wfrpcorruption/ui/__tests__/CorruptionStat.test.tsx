@@ -8,7 +8,7 @@ import { ProfileProvider } from '@/components/character-profile/ProfileContext';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 import { HeroStats } from '@/systems/wfrp/ui/HeroStats';
-import type { CharacterSheet } from '@/types/characters';
+import type { CharacterSheet } from '@/types/character-sheet';
 
 enableRealIntl();
 

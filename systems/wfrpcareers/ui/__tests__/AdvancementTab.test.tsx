@@ -9,7 +9,7 @@ import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 import { defaultRulesFor } from '@/lib/utils/rules/section-registry';
 import { AdvancementTab } from '@/systems/wfrpcareers/ui/AdvancementTab';
-import type { CharacterSheet } from '@/types/characters';
+import type { CharacterSheet } from '@/types/character-sheet';
 import type { FeatData } from '@/types/choices';
 
 enableRealIntl();

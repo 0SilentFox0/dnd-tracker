@@ -23,7 +23,7 @@ import {
     normalizeTree,
     skillPoints,
 } from '@/systems/skilltrees/rules/tree';
-import type { CharacterSheet } from '@/types/characters';
+import type { CharacterSheet } from '@/types/character-sheet';
 
 const SHEET_REFRESH_DELAY_MS = 1000;
 

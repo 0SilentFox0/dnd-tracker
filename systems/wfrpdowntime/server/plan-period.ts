@@ -19,7 +19,7 @@ import { planPeriod } from '@/systems/wfrpdowntime/rules/plan-period';
 import type { HeroRow, Locked, Tx } from '@/systems/wfrpdowntime/server/repo';
 import * as repo from '@/systems/wfrpdowntime/server/repo';
 import type { Income } from '@/systems/wfrpdowntime/server/types';
-import type { CharacterResources } from '@/types/characters';
+import type { CharacterResources } from '@/types/character-state';
 import type { FeatData } from '@/types/choices';
 
 type Campaign = CampaignAccessResult['campaign'];

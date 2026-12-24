@@ -2,7 +2,7 @@ import { currentHp, withHp } from './hp';
 
 import { CharacterClassesSchema } from '@/lib/schemas/character-classes';
 import { resolveClassEntries } from '@/lib/utils/characters/class-entries';
-import type { CharacterResources } from '@/types/characters';
+import type { CharacterResources } from '@/types/character-state';
 import type { ResolvedClassEntry } from '@/types/classes';
 
 export interface HitDiceEntry {

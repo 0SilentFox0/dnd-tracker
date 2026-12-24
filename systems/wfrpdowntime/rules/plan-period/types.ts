@@ -16,7 +16,7 @@ import type {
     PeriodSummary,
 } from '@/systems/wfrpdowntime/rules/types';
 import type { Ability } from '@/types/abilities';
-import type { CharacterResources } from '@/types/characters';
+import type { CharacterResources } from '@/types/character-state';
 
 export type PeriodHero = {
     id: string;

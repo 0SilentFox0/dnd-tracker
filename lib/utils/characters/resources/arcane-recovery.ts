@@ -1,6 +1,6 @@
 import { resolveFlat } from '@/lib/utils/abilities/engine/core/amount';
 import type { BattleParticipant } from '@/types/battle';
-import type { CharacterResources } from '@/types/characters';
+import type { CharacterResources } from '@/types/character-state';
 
 export interface ArcaneRecoveryOffer {
     key: string;

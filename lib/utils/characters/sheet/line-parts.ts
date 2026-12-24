@@ -1,8 +1,5 @@
-import type {
-    AbilityKey,
-    SheetLine,
-    SheetLineSource,
-} from '@/types/characters';
+import type { SheetLine, SheetLineSource } from '@/types/character-sheet';
+import type { AbilityKey } from '@/types/characters';
 import type { LogLine } from '@/types/text';
 
 export const abilityLabel = (key: AbilityKey) =>

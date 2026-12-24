@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { QuickChecks } from '@/systems/d20/ui/QuickChecks';
-import type { SheetCheck } from '@/types/characters';
+import type { SheetCheck } from '@/types/character-sheet';
 
 const current = vi.hoisted(() => ({ skills: [] as SheetCheck[] }));
 

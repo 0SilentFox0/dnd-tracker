@@ -1,5 +1,5 @@
 import { useProfile } from '@/components/character-profile/ProfileContext';
-import type { CharacterSheet } from '@/types/characters';
+import type { CharacterSheet } from '@/types/character-sheet';
 
 type StatParts = Pick<
     CharacterSheet,

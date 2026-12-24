@@ -10,7 +10,7 @@ import { InventoryTab } from '@/components/character-profile/inventory/Inventory
 import { ProfileContext } from '@/components/character-profile/ProfileContext';
 import { mockMatchMedia } from '@/components/ui/__tests__/match-media';
 import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
-import type { CharacterSheet } from '@/types/characters';
+import type { CharacterSheet } from '@/types/character-sheet';
 import type { StashArtifact } from '@/types/inventory';
 
 const mocks = vi.hoisted(() => ({

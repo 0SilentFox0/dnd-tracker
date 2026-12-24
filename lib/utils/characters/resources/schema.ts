@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { CONDITION_LIMITS } from '@/lib/constants/battle';
-import type { CharacterResources } from '@/types/characters';
+import type { CharacterResources } from '@/types/character-state';
 
 const count = z.number().int().min(0).max(999);
 

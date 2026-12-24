@@ -22,21 +22,25 @@ import type {
     RestBody,
 } from '@/types/character-operations';
 import type { RosterHero } from '@/types/character-roster';
+import type { CharacterSheet } from '@/types/character-sheet';
+import type {
+    CharacterGoal,
+    CharacterResources,
+} from '@/types/character-state';
 import type { CharacterToken } from '@/types/character-tokens';
 import type {
     Character,
     CharacterFormData,
-    CharacterGoal,
     CharacterListItem,
-    CharacterResources,
-    CharacterSheet,
     DraftInput,
-    HitDieResult,
-    SheetRollBody,
-    SheetRollResult,
 } from '@/types/characters';
 import type { ChoicesBody, StartingKitResult } from '@/types/choices';
 import type { ClassLevelUpPick } from '@/types/classes';
+import type {
+    HitDieResult,
+    SheetRollBody,
+    SheetRollResult,
+} from '@/types/sheet-rolls';
 import type { TravelDestinations } from '@/types/world';
 
 export async function getCharacter(

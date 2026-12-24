@@ -12,7 +12,7 @@ import { MagicTab } from '@/components/character-profile/tabs/MagicTab';
 import { SkillsTab } from '@/components/character-profile/tabs/SkillsTab';
 import type { SystemHeroUi } from '@/components/systems/types';
 import { mockMatchMedia } from '@/components/ui/__tests__/match-media';
-import type { CharacterSheet } from '@/types/characters';
+import type { CharacterSheet } from '@/types/character-sheet';
 
 const h = vi.hoisted(() => ({
     hero: undefined as SystemHeroUi | undefined,

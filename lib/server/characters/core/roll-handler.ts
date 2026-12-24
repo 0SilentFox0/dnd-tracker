@@ -25,7 +25,7 @@ import {
     STORED_COLUMN,
     storedColumnUpdate,
 } from '@/lib/utils/rules/systems/stored-columns';
-import type { SheetRollResult } from '@/types/characters';
+import type { SheetRollResult } from '@/types/sheet-rolls';
 
 function logData(
     result: SheetRollResult,

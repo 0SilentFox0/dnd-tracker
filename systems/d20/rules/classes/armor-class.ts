@@ -9,7 +9,7 @@ import {
 import { signed } from '@/lib/utils/common/format';
 import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
-import type { SheetLine } from '@/types/characters';
+import type { SheetLine } from '@/types/character-sheet';
 
 export const ARMOR_STRENGTH_SPEED_PENALTY = 10;
 

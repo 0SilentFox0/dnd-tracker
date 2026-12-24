@@ -8,7 +8,7 @@ import {
 import { type Ruleset } from '@/lib/utils/rules';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { INSPIRATION } from '@/systems/inspiration/rules/ext-codec';
-import type { StoredCharacterState } from '@/types/characters';
+import type { StoredCharacterState } from '@/types/character-state';
 
 const rulesWith = (inspiration: boolean): Ruleset => ({
     ...DEFAULT_RULES,

@@ -1,7 +1,7 @@
 import { Prisma } from '@prisma/client';
 
 import { readResources } from '@/lib/utils/characters/resources/schema';
-import type { CharacterResources } from '@/types/characters';
+import type { CharacterResources } from '@/types/character-state';
 
 export interface LockedCharacter {
     id: string;

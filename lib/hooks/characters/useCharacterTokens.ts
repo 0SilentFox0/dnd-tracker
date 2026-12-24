@@ -11,8 +11,8 @@ import {
 } from '@/lib/api/characters';
 import { useCrudMutation } from '@/lib/hooks/common';
 import type { CreateTokenInput } from '@/lib/schemas/character-tokens';
+import type { CharacterSheet } from '@/types/character-sheet';
 import type { CharacterToken } from '@/types/character-tokens';
-import type { CharacterSheet } from '@/types/characters';
 
 export function useCharacterTokens(campaignId: string, characterId: string) {
     const t = useTranslations('characterProfile.tokens');

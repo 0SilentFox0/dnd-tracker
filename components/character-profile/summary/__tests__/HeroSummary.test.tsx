@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import '@/lib/test/install-systems';
 import { sheetFixture } from '@/components/character-profile/__tests__/sheet-fixture';
 import { HeroSummary } from '@/components/character-profile/summary/HeroSummary';
-import type { CharacterSheet } from '@/types/characters';
+import type { CharacterSheet } from '@/types/character-sheet';
 
 const mocks = vi.hoisted(() => ({
     sheet: null as CharacterSheet | null,

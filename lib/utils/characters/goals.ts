@@ -1,6 +1,6 @@
 import { GoalAuthor, GoalStatus, MAX_GOALS } from '@/lib/constants/characters';
 import type { GoalInput } from '@/lib/schemas/character-goals';
-import type { CharacterGoal } from '@/types/characters';
+import type { CharacterGoal } from '@/types/character-state';
 
 const details = (g: GoalInput) => ({
     ...(g.title && { title: g.title }),

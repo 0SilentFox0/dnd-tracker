@@ -5,11 +5,11 @@ import type { CharacterSystemColumn } from '@/lib/constants/stat-columns';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';
 import type {
-    CharacterResources,
     CharacterSheet,
     SheetAttack,
     SheetRest,
-} from '@/types/characters';
+} from '@/types/character-sheet';
+import type { CharacterResources } from '@/types/character-state';
 import type { ResolvedClassEntry } from '@/types/classes';
 
 export type LevelResetColumns = Prisma.CharacterUncheckedUpdateInput;

@@ -7,7 +7,7 @@ import { characterKeys } from './keys';
 
 import { putCharacterNotes } from '@/lib/api/characters';
 import { useCrudMutation } from '@/lib/hooks/common';
-import type { CharacterSheet } from '@/types/characters';
+import type { CharacterSheet } from '@/types/character-sheet';
 
 export function useCharacterNotes(campaignId: string, characterId: string) {
     const t = useTranslations('characterProfile.notes');

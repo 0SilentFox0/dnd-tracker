@@ -19,7 +19,7 @@ import {
     pickedLevels,
 } from '@/lib/utils/characters/resources/arcane-recovery';
 import { readResources } from '@/lib/utils/characters/resources/schema';
-import type { CharacterResources } from '@/types/characters';
+import type { CharacterResources } from '@/types/character-state';
 
 const ERRORS: Record<ArcaneRecoveryFailure, string> = {
     used: API_ERRORS.ARCANE_RECOVERY_USED,

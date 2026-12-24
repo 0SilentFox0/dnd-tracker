@@ -10,7 +10,8 @@ import { signed } from '@/lib/utils/common/format';
 import { classArmorBase } from '@/systems/d20/rules/classes/armor-class';
 import { isClassModeHero } from '@/systems/d20/rules/damage-model';
 import type { BattleParticipant } from '@/types/battle';
-import type { AbilityKey, SheetLine, SheetTotal } from '@/types/characters';
+import type { SheetLine, SheetTotal } from '@/types/character-sheet';
+import type { AbilityKey } from '@/types/characters';
 
 export function abilityLines(
     p: BattleParticipant,

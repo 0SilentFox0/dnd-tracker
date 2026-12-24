@@ -8,7 +8,7 @@ import { useDmCharacterEditor } from './useDmCharacterEditor';
 import { useGoalEditor } from './useGoalEditor';
 
 import { useUnsavedChangesGuard } from '@/lib/hooks/common';
-import type { CharacterSheet } from '@/types/characters';
+import type { CharacterSheet } from '@/types/character-sheet';
 import type { HeroClassMode } from '@/types/classes';
 
 export function useProfileEditor({

@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MAX_EXHAUSTION } from '@/systems/d20/constants/exhaustion';
 import { ResourceFields } from '@/systems/d20/ui/rest/ResourceFields';
 import { RestBadges } from '@/systems/d20/ui/rest/RestBadges';
-import type { CharacterSheet } from '@/types/characters';
+import type { CharacterSheet } from '@/types/character-sheet';
 
 describe('d20 ResourceFields', () => {
     const emptySheet = {} as CharacterSheet;

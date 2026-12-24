@@ -8,7 +8,7 @@ import { ProfileContext } from '@/components/character-profile/ProfileContext';
 import { TransferArtifactDialog } from '@/components/character-profile/tokens/TransferArtifactDialog';
 import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
 import type { RosterHero } from '@/types/character-roster';
-import type { SheetArtifact } from '@/types/characters';
+import type { SheetArtifact } from '@/types/character-sheet';
 
 const mocks = vi.hoisted(() => ({
     roster: { data: [] as RosterHero[], isLoading: false },

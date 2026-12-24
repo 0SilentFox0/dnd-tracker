@@ -12,7 +12,7 @@ import {
 } from '@/lib/utils/battle/kit';
 import { refArtifactIds } from '@/lib/utils/items/ref';
 import type { EquippedArtifact } from '@/types/battle';
-import type { SetProgress } from '@/types/characters';
+import type { SetProgress } from '@/types/character-sheet';
 
 export type { SetProgress };
 

@@ -41,7 +41,7 @@ import { D20_DAMAGE_MODEL } from '@/systems/d20/rules/damage-model';
 import { d20ZoneAttack } from '@/systems/d20/rules/magic/spell-roll';
 import { D20_UNIT_RATING } from '@/systems/d20/rules/progression/unit-rating';
 import { D20_HELD_DIE } from '@/systems/d20/rules/rider/held';
-import type { SheetRollSubject } from '@/types/characters';
+import type { SheetRollSubject } from '@/types/sheet-rolls';
 
 export const D20_MODULE: RuleSystemDefinition = {
     key: 'd20',

@@ -1,7 +1,7 @@
 import { fortuneMax, readCharacteristics } from './characteristics/keys';
 
 import { compactResources } from '@/lib/utils/battle/kit';
-import type { CharacterResources } from '@/types/characters';
+import type { CharacterResources } from '@/types/character-state';
 
 export const onSession = (
     r: CharacterResources,

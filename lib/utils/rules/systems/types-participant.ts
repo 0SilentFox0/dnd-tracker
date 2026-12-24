@@ -6,7 +6,7 @@ import type { BattleParticipant } from '@/types/battle';
 import type {
     CharacterResources,
     StoredCharacterState,
-} from '@/types/characters';
+} from '@/types/character-state';
 
 export interface ParticipantRefs {
     [key: string]: unknown;

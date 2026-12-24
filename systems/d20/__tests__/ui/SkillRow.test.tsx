@@ -3,7 +3,7 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SkillRow } from '@/systems/d20/ui/sheet/StatsCards';
-import type { SheetCheck } from '@/types/characters';
+import type { SheetCheck } from '@/types/character-sheet';
 
 const row = (over: Partial<SheetCheck>) => {
     const { container } = render(

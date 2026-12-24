@@ -11,7 +11,7 @@ import { ProfileProvider } from '@/components/character-profile/ProfileContext';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 import { dynamicTextRef } from '@/lib/i18n/text-ref';
-import type { CharacterSheet } from '@/types/characters';
+import type { CharacterSheet } from '@/types/character-sheet';
 
 enableRealIntl();
 

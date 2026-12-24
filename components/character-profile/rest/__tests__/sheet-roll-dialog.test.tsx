@@ -8,7 +8,7 @@ import { SheetRollDialog } from '../SheetRollDialog';
 
 import { mockMatchMedia } from '@/components/ui/__tests__/match-media';
 import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
-import type { SheetRest } from '@/types/characters';
+import type { SheetRest } from '@/types/character-sheet';
 
 const h = vi.hoisted(() => ({
     roll: {

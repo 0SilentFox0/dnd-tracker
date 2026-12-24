@@ -5,7 +5,7 @@ import { HudButton } from '@/components/hud';
 import { Button } from '@/components/ui/button';
 import { GoalAuthor, GoalKind, GoalStatus } from '@/lib/constants/characters';
 import { cn } from '@/lib/utils';
-import type { CharacterGoal } from '@/types/characters';
+import type { CharacterGoal } from '@/types/character-state';
 
 export const goalName = (g: CharacterGoal) => g.title ?? g.text;
 

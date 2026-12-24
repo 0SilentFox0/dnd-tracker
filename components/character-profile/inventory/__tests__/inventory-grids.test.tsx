@@ -8,7 +8,7 @@ import { PurseBar } from '@/components/character-profile/inventory/PurseBar';
 import { ARTIFACT_GRID_9 } from '@/lib/constants/artifacts';
 import type { InventoryModel } from '@/lib/hooks/characters';
 import type { BackpackCell } from '@/lib/utils/inventory/backpack';
-import type { SheetArtifact } from '@/types/characters';
+import type { SheetArtifact } from '@/types/character-sheet';
 
 const armor = {
     id: 'a1',

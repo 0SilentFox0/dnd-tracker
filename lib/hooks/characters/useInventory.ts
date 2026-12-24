@@ -26,7 +26,7 @@ import {
     type DropTarget,
 } from '@/lib/utils/inventory/backpack';
 import type { StashAction } from '@/lib/utils/inventory/stash-result';
-import type { CharacterSheet, SheetArtifact } from '@/types/characters';
+import type { CharacterSheet, SheetArtifact } from '@/types/character-sheet';
 import type {
     Purse,
     SpecialItem,

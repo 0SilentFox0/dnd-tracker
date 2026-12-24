@@ -8,7 +8,7 @@ import { sheetFixture } from '@/components/character-profile/__tests__/sheet-fix
 import { makeClass } from '@/systems/d20/__tests__/rules/classes/class-fixtures';
 import { buildClassProgression } from '@/systems/d20/rules/classes/progression';
 import { PathTab } from '@/systems/d20/ui/hero/path/PathTab';
-import type { CharacterSheet } from '@/types/characters';
+import type { CharacterSheet } from '@/types/character-sheet';
 
 const current = vi.hoisted(() => ({
     sheet: null as unknown as CharacterSheet,

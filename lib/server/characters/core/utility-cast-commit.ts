@@ -29,7 +29,7 @@ import {
 } from '@/lib/utils/characters/sheet-effects/read';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { SheetEffectSpellEffect } from '@/lib/utils/spells/model/utility-effects';
-import type { CharacterResources } from '@/types/characters';
+import type { CharacterResources } from '@/types/character-state';
 
 /** The rows the cast writes, locked and read once */
 interface LockedCast {

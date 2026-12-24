@@ -31,7 +31,7 @@ import { SheetLevelCell } from '@/components/character-profile/sheet/SheetLevelC
 import { SheetVitals } from '@/components/character-profile/sheet/SheetVitals';
 import { ConfirmProvider } from '@/components/ui/confirm-dialog';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
-import type { CharacterSheet, SheetRest } from '@/types/characters';
+import type { CharacterSheet, SheetRest } from '@/types/character-sheet';
 
 const rest = (over: Partial<SheetRest>): SheetRest =>
     ({

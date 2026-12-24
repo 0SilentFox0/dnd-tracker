@@ -19,7 +19,7 @@ import {
 } from './helpers/known-5e-leaks';
 
 import { attackBodyInputSchema } from '@/lib/schemas/battles';
-import type { CharacterSheet } from '@/types/characters';
+import type { CharacterSheet } from '@/types/character-sheet';
 import type { Unit } from '@/types/units';
 
 vi.mock('@/lib/utils/rules/systems/meta', async (importOriginal) => {

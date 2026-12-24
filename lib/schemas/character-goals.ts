@@ -8,7 +8,7 @@ import {
     GoalKind,
     MAX_GOALS,
 } from '@/lib/constants/characters';
-import type { CharacterGoal } from '@/types/characters';
+import type { CharacterGoal } from '@/types/character-state';
 
 export const goalInputSchema = z.object({
     id: z.string().min(1).max(40),

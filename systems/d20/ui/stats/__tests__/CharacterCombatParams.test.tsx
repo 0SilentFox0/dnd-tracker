@@ -8,7 +8,7 @@ import { useCampaignRules } from '@/lib/hooks/campaigns';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 import type { CharacterFormBindings } from '@/lib/utils/characters/form/bindings';
-import type { SheetTotal } from '@/types/characters';
+import type { SheetTotal } from '@/types/character-sheet';
 
 enableRealIntl();
 vi.mock('@/lib/hooks/campaigns', () => ({ useCampaignRules: vi.fn() }));

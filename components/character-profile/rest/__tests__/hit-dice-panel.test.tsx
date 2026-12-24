@@ -7,7 +7,7 @@ import { ProfileProvider } from '../../ProfileContext';
 import { HitDicePanel } from '../HitDicePanel';
 
 import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
-import type { CharacterSheet, SheetRest } from '@/types/characters';
+import type { CharacterSheet, SheetRest } from '@/types/character-sheet';
 
 const h = vi.hoisted(() => ({
     spend: {

@@ -1,7 +1,7 @@
 import { signed } from '@/lib/utils/common/format';
 import type { SystemData } from '@/lib/utils/rules/systems/slot';
 import type { DieSides } from '@/types/battle-actions';
-import type { SheetRollBody, SheetRollResult } from '@/types/characters';
+import type { SheetRollBody, SheetRollResult } from '@/types/sheet-rolls';
 
 export interface SheetRollFlash {
     label: string;

@@ -17,7 +17,7 @@ import type { BattleParticipant } from '@/types/battle';
 import type {
     CharacterResources,
     StoredCharacterState,
-} from '@/types/characters';
+} from '@/types/character-state';
 
 export const REST_EXHAUSTION_KEY = 'rest:exhaustion';
 

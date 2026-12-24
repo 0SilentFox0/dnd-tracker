@@ -13,7 +13,7 @@ import { systemServerOf } from '@/lib/server/systems/registry';
 import { readOkJson } from '@/lib/utils/api/read-json';
 import { stripPlayerHiddenRules } from '@/lib/utils/rules/player-hidden';
 import { parseRules } from '@/lib/utils/rules/schema';
-import type { CharacterSheet } from '@/types/characters';
+import type { CharacterSheet } from '@/types/character-sheet';
 
 export default async function CharacterPage({
     params,

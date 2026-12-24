@@ -7,7 +7,7 @@ import {
 } from '../rest-benefit';
 
 import { PACT_KEY } from '@/lib/utils/spells/slot-keys';
-import type { CharacterResources } from '@/types/characters';
+import type { CharacterResources } from '@/types/character-state';
 
 describe('applyRestBenefit', () => {
     const spent: CharacterResources = {

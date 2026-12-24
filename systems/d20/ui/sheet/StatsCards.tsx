@@ -18,7 +18,7 @@ import { cn } from '@/lib/utils';
 import { signed } from '@/lib/utils/common/format';
 import { stagger } from '@/lib/utils/common/motion';
 import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
-import type { SheetAbility, SheetCheck } from '@/types/characters';
+import type { SheetAbility, SheetCheck } from '@/types/character-sheet';
 
 const ABILITY_ICONS: Record<string, LucideIcon> = {
     strength: Dumbbell,

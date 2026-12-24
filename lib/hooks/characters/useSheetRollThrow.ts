@@ -21,8 +21,8 @@ import {
 } from '@/lib/utils/characters/sheet/roll-dialog';
 import { cryptoRandom } from '@/lib/utils/common/dice';
 import type { SystemData } from '@/lib/utils/rules/systems/slot';
-import type { SheetRollBody, SheetRollResult } from '@/types/characters';
 import type { DiceStyle } from '@/types/dice-style';
+import type { SheetRollBody, SheetRollResult } from '@/types/sheet-rolls';
 
 const DICE_WAIT_MS = 1200;
 

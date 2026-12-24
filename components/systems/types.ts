@@ -21,14 +21,13 @@ import type {
     ItemGroupsView,
 } from '@/types/artifacts';
 import type {
-    CharacterListItem,
     CharacterSheet,
     SheetRest,
-    SheetRollBody,
-    SheetRollResult,
     SheetTotal,
-} from '@/types/characters';
+} from '@/types/character-sheet';
+import type { CharacterListItem } from '@/types/characters';
 import type { Race } from '@/types/races';
+import type { SheetRollBody, SheetRollResult } from '@/types/sheet-rolls';
 import type { Unit } from '@/types/units';
 
 export interface SheetRollRequest {

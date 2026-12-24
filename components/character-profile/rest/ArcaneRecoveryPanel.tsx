@@ -6,7 +6,7 @@ import { useProfile } from '../ProfileContext';
 
 import { Button } from '@/components/ui/button';
 import { useArcaneRecovery } from '@/lib/hooks/characters';
-import type { SheetRest } from '@/types/characters';
+import type { SheetRest } from '@/types/character-sheet';
 
 function Picker({
     offer,

@@ -27,7 +27,7 @@ import {
 } from '@/lib/supabase/image-storage';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { d20RowData, fullHeroSlots } from '@/scripts/shared/d20-row-data';
-import type { CharacterGoal } from '@/types/characters';
+import type { CharacterGoal } from '@/types/character-state';
 import type { SpellSlotProgression } from '@/types/races';
 
 type Note = { title: string; text: string };

@@ -33,7 +33,7 @@ import { ConfirmProvider } from '@/components/ui/confirm-dialog';
 import { useGoalEditor } from '@/lib/hooks/characters';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 import { HeroStats } from '@/systems/d20/ui/HeroStats';
-import type { CharacterSheet } from '@/types/characters';
+import type { CharacterSheet } from '@/types/character-sheet';
 
 const Goals = () => <GoalList editor={useGoalEditor(useProfile())} />;
 

@@ -11,7 +11,7 @@ import type {
     SheetD20RollResult,
     SheetDamageRollResult,
     SheetRollSubject,
-} from '@/types/characters';
+} from '@/types/sheet-rolls';
 
 function sheetRollLabel(subject: SheetRollSubject, t: Translator): string {
     if (subject.kind === 'attack' || subject.kind === 'damage')

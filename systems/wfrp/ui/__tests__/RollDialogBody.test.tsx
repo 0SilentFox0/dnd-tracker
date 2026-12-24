@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { RollDialogBody } from '../RollDialogBody';
 
-import type { SheetRollResult } from '@/types/characters';
+import type { SheetRollResult } from '@/types/sheet-rolls';
 
 const sheetFortune = vi.hoisted(() => vi.fn((): unknown => null));
 

@@ -5,7 +5,7 @@ import { ScaleFill } from './SheetBar';
 import { LABEL } from './SheetVitals';
 
 import { cn } from '@/lib/utils';
-import type { SheetRest } from '@/types/characters';
+import type { SheetRest } from '@/types/character-sheet';
 
 type SheetXp = NonNullable<SheetRest['xp']>;
 

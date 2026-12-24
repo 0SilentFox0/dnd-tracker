@@ -14,7 +14,7 @@ import { useCampaignSystem } from '@/lib/hooks/systems';
 import { cn } from '@/lib/utils';
 import { signed } from '@/lib/utils/common/format';
 import { stagger } from '@/lib/utils/common/motion';
-import type { SheetAttack, SheetTotal } from '@/types/characters';
+import type { SheetAttack, SheetTotal } from '@/types/character-sheet';
 
 type Panel = 'hit' | 'damage';
 

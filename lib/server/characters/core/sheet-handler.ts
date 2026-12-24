@@ -23,7 +23,7 @@ import {
 } from '@/lib/utils/items/resolve';
 import type { Ruleset } from '@/lib/utils/rules';
 import { withStoredColumns } from '@/lib/utils/rules/systems/column-view';
-import type { CharacterSheet, SheetArtifact } from '@/types/characters';
+import type { CharacterSheet, SheetArtifact } from '@/types/character-sheet';
 
 export type SheetView = 'full' | 'summary';
 

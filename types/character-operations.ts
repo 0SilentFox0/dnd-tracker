@@ -1,4 +1,4 @@
-import type { CharacterResources } from './characters';
+import type { CharacterResources } from './character-state';
 
 import type { CharacterLogKindValue } from '@/lib/constants/character-log';
 import type { HpChange } from '@/lib/utils/characters/hp';

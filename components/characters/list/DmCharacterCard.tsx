@@ -21,7 +21,8 @@ import { levelUpAvailable } from '@/lib/utils/characters/xp';
 import { signed } from '@/lib/utils/common/format';
 import { rerollTokenOn } from '@/lib/utils/rules/reroll-token-on';
 import { statColumnsOf } from '@/lib/utils/rules/systems/stats';
-import type { CharacterListItem, ShownInitiative } from '@/types/characters';
+import type { ShownInitiative } from '@/types/character-sheet';
+import type { CharacterListItem } from '@/types/characters';
 
 interface DmCharacterCardProps {
     character: CharacterListItem;

@@ -23,7 +23,7 @@ import { ProfileContext } from '@/components/character-profile/ProfileContext';
 import { SheetIdentityPanel } from '@/components/character-profile/sheet/SheetIdentityPanel';
 import { ConfirmProvider } from '@/components/ui/confirm-dialog';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
-import type { CharacterSheet } from '@/types/characters';
+import type { CharacterSheet } from '@/types/character-sheet';
 
 const inProfile = (sheet: CharacterSheet, ui: ReactElement) =>
     renderWithIntl(

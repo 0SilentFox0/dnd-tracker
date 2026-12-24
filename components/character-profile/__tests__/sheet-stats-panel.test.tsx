@@ -21,7 +21,7 @@ import { SheetRollProvider } from '@/components/character-profile/sheet/SheetRol
 import { SheetStatsPanel } from '@/components/character-profile/sheet/SheetStatsPanel';
 import { mockMatchMedia } from '@/components/ui/__tests__/match-media';
 import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
-import type { CharacterSheet } from '@/types/characters';
+import type { CharacterSheet } from '@/types/character-sheet';
 
 const withRest = (viewer: CharacterSheet['viewer']) =>
     withSheet({

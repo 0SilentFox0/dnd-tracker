@@ -3,7 +3,7 @@ import { withSelf } from '@/lib/utils/abilities/engine/core/participants';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { BattleParticipant } from '@/types/battle';
-import type { ShownInitiative } from '@/types/characters';
+import type { ShownInitiative } from '@/types/character-sheet';
 
 /** `edition` is optional: a module section some rule systems read for their initiative */
 export type InitiativeRules = Pick<Ruleset, 'initiative' | 'system'> &

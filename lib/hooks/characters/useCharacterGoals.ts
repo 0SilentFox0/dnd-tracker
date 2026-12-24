@@ -9,7 +9,8 @@ import { putCharacterGoals } from '@/lib/api/characters';
 import { GoalAuthor } from '@/lib/constants/characters';
 import { useCrudMutation } from '@/lib/hooks/common';
 import type { GoalInput } from '@/lib/schemas/character-goals';
-import type { CharacterGoal, CharacterSheet } from '@/types/characters';
+import type { CharacterSheet } from '@/types/character-sheet';
+import type { CharacterGoal } from '@/types/character-state';
 
 export function useCharacterGoals(campaignId: string, characterId: string) {
     const t = useTranslations('characterProfile.goals');

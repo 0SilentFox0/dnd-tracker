@@ -27,7 +27,8 @@ import type {
     ResourcesEditBody,
     RestBody,
 } from '@/types/character-operations';
-import type { CharacterSheet, SheetRollBody } from '@/types/characters';
+import type { CharacterSheet } from '@/types/character-sheet';
+import type { SheetRollBody } from '@/types/sheet-rolls';
 
 const partyKeys = (c: string) => [
     characterKeys.sheet(c),

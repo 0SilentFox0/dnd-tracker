@@ -32,7 +32,7 @@ vi.mock('../useDmCharacterEditor', () => ({
 
 import { useProfileEditor } from '@/lib/hooks/characters/useProfileEditor';
 import { ConfirmContext } from '@/lib/hooks/common/confirm-context';
-import type { CharacterSheet } from '@/types/characters';
+import type { CharacterSheet } from '@/types/character-sheet';
 
 const sheet = {
     viewer: { isDM: true, isOwner: false },

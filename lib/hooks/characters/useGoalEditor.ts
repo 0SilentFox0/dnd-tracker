@@ -13,7 +13,8 @@ import {
 import { useUnsavedChangesGuard } from '@/lib/hooks/common';
 import { nextGoalStatus, sortGoalsByStatus } from '@/lib/utils/characters/goals';
 import { shortId } from '@/lib/utils/common/short-id';
-import type { CharacterGoal, CharacterSheet } from '@/types/characters';
+import type { CharacterSheet } from '@/types/character-sheet';
+import type { CharacterGoal } from '@/types/character-state';
 
 export interface GoalDraft {
     id: string | null;

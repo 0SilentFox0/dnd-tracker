@@ -1,7 +1,7 @@
 import type { SystemUi } from '@/components/systems/types';
 import { statColumnsOf } from '@/lib/utils/rules/systems/stats';
 import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
-import type { CharacterSheet } from '@/types/characters';
+import type { CharacterSheet } from '@/types/character-sheet';
 
 /** What fills the combat tab of a hero; nothing means the sheet has no such tab */
 export function combatParts(

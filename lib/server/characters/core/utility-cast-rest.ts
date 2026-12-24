@@ -6,7 +6,7 @@ import {
 } from '@/lib/utils/characters/resources/rest-benefit';
 import type { SheetEffectEntry } from '@/lib/utils/characters/sheet-effects/schema';
 import type { SheetEffectSpellEffect } from '@/lib/utils/spells/model/utility-effects';
-import type { CharacterResources } from '@/types/characters';
+import type { CharacterResources } from '@/types/character-state';
 
 export interface RestBenefitPlanInput {
     sheet: SheetEffectSpellEffect;

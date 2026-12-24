@@ -3,7 +3,7 @@ import { shortRestCharges } from './rest';
 
 import { mergeDiceFormulas, rollDice } from '@/lib/utils/common/dice';
 import { PACT_KEY } from '@/lib/utils/spells/slot-keys';
-import type { CharacterResources } from '@/types/characters';
+import type { CharacterResources } from '@/types/character-state';
 
 export interface RestBenefitSpec {
     heal?: string;

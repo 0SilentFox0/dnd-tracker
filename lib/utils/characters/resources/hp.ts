@@ -1,5 +1,5 @@
 import { clamp } from '@/lib/utils/common/clamp';
-import type { CharacterResources } from '@/types/characters';
+import type { CharacterResources } from '@/types/character-state';
 
 export function currentHp(r: CharacterResources, maxHp: number): number {
     return clamp(r.hp ?? maxHp, 0, maxHp);

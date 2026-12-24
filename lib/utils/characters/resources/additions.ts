@@ -7,7 +7,7 @@ import type {
     PersistAddition,
 } from '@/lib/utils/rules/systems/types';
 import type { BattleParticipant } from '@/types/battle';
-import type { CharacterResources } from '@/types/characters';
+import type { CharacterResources } from '@/types/character-state';
 
 type Records = Record<string, unknown>;
 

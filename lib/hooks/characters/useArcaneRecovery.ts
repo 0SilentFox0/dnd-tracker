@@ -8,7 +8,7 @@ import { characterKeys } from './keys';
 import { postArcaneRecovery } from '@/lib/api/characters';
 import { useCrudMutation } from '@/lib/hooks/common';
 import { pickedLevels } from '@/lib/utils/characters/resources/arcane-recovery';
-import type { SheetRest } from '@/types/characters';
+import type { SheetRest } from '@/types/character-sheet';
 
 export function useArcaneRecovery(
     campaignId: string,

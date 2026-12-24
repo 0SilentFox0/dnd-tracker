@@ -16,7 +16,7 @@ import {
 import { signed } from '@/lib/utils/common/format';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
-import type { SheetAttack, SheetLine } from '@/types/characters';
+import type { SheetAttack, SheetLine } from '@/types/character-sheet';
 import type { LogLine } from '@/types/text';
 
 const plainLabel = (label: LogLine) =>

@@ -38,7 +38,7 @@ import { readResources } from '@/lib/utils/characters/resources/schema';
 import { mayDenyRest, restDenial } from '@/lib/utils/characters/sheet-effects/rest-denial';
 import type { SheetEffectEntry } from '@/lib/utils/characters/sheet-effects/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import type { CharacterResources } from '@/types/characters';
+import type { CharacterResources } from '@/types/character-state';
 
 const LOG_KIND = {
     short: CharacterLogKind.SHORT_REST,

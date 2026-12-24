@@ -15,7 +15,7 @@ import { sheetFixture } from '@/components/character-profile/__tests__/sheet-fix
 import { ProfileProvider } from '@/components/character-profile/ProfileContext';
 import { RestBadges } from '@/components/character-profile/rest/RestBadges';
 import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
-import type { CharacterSheet, SheetRest } from '@/types/characters';
+import type { CharacterSheet, SheetRest } from '@/types/character-sheet';
 
 const rest: SheetRest = {
     persist: true,

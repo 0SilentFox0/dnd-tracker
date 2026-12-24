@@ -23,7 +23,8 @@ import {
     ConfirmContext,
     type ConfirmOptions,
 } from '@/lib/hooks/common/confirm-context';
-import type { CharacterSheet, SheetRollBody } from '@/types/characters';
+import type { CharacterSheet } from '@/types/character-sheet';
+import type { SheetRollBody } from '@/types/sheet-rolls';
 
 vi.mock('@/lib/api/characters', () => ({
     castUtilitySpell: vi.fn(),

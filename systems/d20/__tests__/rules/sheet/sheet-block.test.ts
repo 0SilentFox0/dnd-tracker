@@ -16,7 +16,7 @@ import {
     checkBonus,
 } from '@/systems/d20/rules/sheet/lines';
 import type { BattleParticipant } from '@/types/battle';
-import type { SheetAttack } from '@/types/characters';
+import type { SheetAttack } from '@/types/character-sheet';
 import type { ResolvedClassEntry } from '@/types/classes';
 
 const armorMod = (flat: number) =>

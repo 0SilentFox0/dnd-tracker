@@ -14,7 +14,7 @@ import { useEditResources } from '@/lib/hooks/characters';
 import { useConfirm } from '@/lib/hooks/common';
 import { GRANT_POOL_PREFIX, ITEM_POOL_PREFIX } from '@/lib/utils/items/pools';
 import type { ResourcesEditBody } from '@/types/character-operations';
-import type { SheetRest } from '@/types/characters';
+import type { SheetRest } from '@/types/character-sheet';
 
 const FORM_ID = 'resources-edit-form';
 

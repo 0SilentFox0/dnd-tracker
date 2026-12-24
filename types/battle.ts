@@ -41,7 +41,8 @@ import type {
     GridPoint,
     PendingHit,
 } from '@/types/battle-grid';
-import type { AbilityKey, SetProgress } from '@/types/characters';
+import type { SetProgress } from '@/types/character-sheet';
+import type { AbilityKey } from '@/types/characters';
 import type { LogLine } from '@/types/text';
 
 export type { CriticalEffect };

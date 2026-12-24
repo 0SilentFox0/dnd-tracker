@@ -4,7 +4,7 @@ import { restPools } from './pools';
 
 import type { ResourcePoolSpec } from '@/lib/utils/rules/systems/types';
 import { PACT_KEY } from '@/lib/utils/spells/slot-keys';
-import type { CharacterResources } from '@/types/characters';
+import type { CharacterResources } from '@/types/character-state';
 
 export type RestAction = 'short' | 'long' | 'close';
 

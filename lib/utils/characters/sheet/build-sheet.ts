@@ -22,12 +22,12 @@ import type {
 } from '@/lib/utils/rules/systems/types';
 import type { BattleParticipant } from '@/types/battle';
 import type { HeroRole } from '@/types/character-roster';
-import type { TokenColor } from '@/types/character-tokens';
 import type {
     CharacterSheet,
     SheetArtifact,
     SheetEffectEntry,
-} from '@/types/characters';
+} from '@/types/character-sheet';
+import type { TokenColor } from '@/types/character-tokens';
 import type { ChoiceSelections } from '@/types/choices';
 import type { ResolvedClassEntry } from '@/types/classes';
 import type { StoryChapter } from '@/types/scenario';

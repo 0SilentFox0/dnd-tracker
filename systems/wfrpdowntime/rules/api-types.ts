@@ -3,7 +3,7 @@ import type {
     DowntimeState,
     Endeavour,
 } from '@/systems/wfrpdowntime/rules/types';
-import type { CharacterResources } from '@/types/characters';
+import type { CharacterResources } from '@/types/character-state';
 import type { Purse } from '@/types/inventory';
 
 export type DowntimeSetBody = {

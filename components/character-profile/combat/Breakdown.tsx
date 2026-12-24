@@ -2,7 +2,7 @@
 
 import { translateIssue } from '@/lib/i18n/translate-issue';
 import { useTranslator } from '@/lib/i18n/use-translator';
-import type { SheetLine } from '@/types/characters';
+import type { SheetLine } from '@/types/character-sheet';
 
 export function useSheetLine() {
     const t = useTranslator();

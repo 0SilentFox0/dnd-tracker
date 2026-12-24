@@ -26,7 +26,7 @@ import { composition } from '@/lib/utils/rules/systems/catalog';
 import type { HeroBuild } from '@/lib/utils/rules/systems/types';
 import { buildIngredientStock } from '@/lib/utils/spells/ingredients/stock';
 import type { BattleParticipant } from '@/types/battle';
-import type { SetProgress } from '@/types/characters';
+import type { SetProgress } from '@/types/character-sheet';
 
 const uniqueById = <T extends { id: string }>(rows: T[]): T[] => [
     ...new Map(rows.map((r) => [r.id, r])).values(),
