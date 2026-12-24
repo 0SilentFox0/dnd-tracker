@@ -1,51 +1,44 @@
 import { z } from 'zod';
 
-import 'server-only';
+import { abilityGet, listAbilitySources } from './ability-owners';
+import { importOperation, importUnits } from './import-operations';
 import {
-    invalidateReference,
-    ReferenceKind,
-    type ReferenceKindValue,
-} from '@/lib/cache/tags';
+    bodyOf,
+    type CoreContentOperationId,
+    kindOf,
+    type OperationContext,
+} from './operation-context';
+import {
+    deleteSpellsByLevel,
+    removeAllSpellsFromGroup,
+    removeSpellFromGroup,
+} from './spell-operations';
+
+import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
 import type { Locale } from '@/lib/i18n/config';
-import { getTranslator } from '@/lib/i18n/translator';
 import { listTracks } from '@/lib/server/audio/track-store';
-import { assertCampaignRefs } from '@/lib/server/campaigns/campaign-refs';
 import {
-    loadRules,
     readCampaignRules,
     readCustomConditionUsage,
     updateCampaignRules,
 } from '@/lib/server/campaigns/rules';
 import { assertCan } from '@/lib/server/content/access';
-import { detachRefs } from '@/lib/server/content/detach-refs';
 import { ContentError, parseInput } from '@/lib/server/content/errors';
 import { exampleCsv } from '@/lib/server/content/import/example';
 import {
     DEFAULT_DEPS as EXPORT_DEFAULT_DEPS,
     exportCsv,
 } from '@/lib/server/content/import/export';
-import { importContent } from '@/lib/server/content/import/import-content';
 import { loadNames } from '@/lib/server/content/import/names';
-import { translateImportReport } from '@/lib/server/content/import/translate-report';
-import {
-    assertKindActive,
-    isKindActive,
-} from '@/lib/server/content/kind-active';
+import { assertKindActive } from '@/lib/server/content/kind-active';
 import {
     contentOperationById,
     moduleContentOperations,
 } from '@/lib/server/content/module-operations';
 import { CONTENT_OPERATIONS } from '@/lib/server/content/operations';
-import {
-    assertEffectsInComposition,
-    dropForeignConditions,
-} from '@/lib/server/content/traits-guard';
-import { newUnitCharacteristics } from '@/lib/server/content/unit-characteristics';
 import { withCampaignContentWrite } from '@/lib/server/content/write';
-import { afterContentCommit } from '@/lib/server/content/write-context';
-import { systemContent } from '@/lib/server/systems/registry';
 import { exportCampaign } from '@/lib/server/templates/export-campaign';
 import { publishTemplate } from '@/lib/server/templates/publish-service';
 import {
@@ -53,18 +46,9 @@ import {
     applySource,
     getSourceDiff,
 } from '@/lib/server/templates/sync/service';
-import {
-    abilitySpellIds,
-    OwnerKind,
-    readAbilities,
-} from '@/lib/utils/abilities/read';
+import { OwnerKind } from '@/lib/utils/abilities/read';
 import type { Actor } from '@/lib/utils/api/actor';
-import { localeOrRequest } from '@/lib/utils/api/translate-error';
-import { byName } from '@/lib/utils/common/text';
 import { IMPORT_KINDS } from '@/lib/utils/content/import/kinds';
-import { importUnitsIntoCampaign } from '@/lib/utils/units/import-units';
-
-export type CoreContentOperationId = keyof typeof CONTENT_OPERATIONS;
 
 /** Core ids are typed; module ids are plain strings */
 export type ContentOperationId = CoreContentOperationId | (string & {});
@@ -108,284 +92,6 @@ export function contentOperationSchema(operationId: ContentOperationId) {
     });
 }
 export type OperationInput = z.infer<ReturnType<typeof contentOperationSchema>>;
-
-type BodyOf<K extends CoreContentOperationId> =
-    (typeof CONTENT_OPERATIONS)[K] extends { body: infer B extends z.ZodType }
-        ? z.output<B>
-        : never;
-
-// contentOperationSchema already validated the body; this only narrows the type.
-const bodyOf = <K extends CoreContentOperationId>(_id: K, body: unknown) =>
-    body as BodyOf<K>;
-
-const kindOf = (value: unknown) => value as (typeof IMPORT_KINDS)[number];
-
-type SourceRow = { id: string; name: string };
-
-type AbilitySource = {
-    source: string;
-    contentKind: string;
-    order: number;
-    load(where: { campaignId: string }): Promise<SourceRow[]>;
-};
-
-const CORE_ABILITY_SOURCES: readonly AbilitySource[] = [
-    {
-        source: 'race',
-        contentKind: 'races',
-        order: 20,
-        load: (where) =>
-            prisma.race.findMany({ where, select: { id: true, name: true } }),
-    },
-    {
-        source: 'artifact',
-        contentKind: 'artifacts',
-        order: 30,
-        load: (where) =>
-            prisma.artifact.findMany({
-                where,
-                select: { id: true, name: true },
-            }),
-    },
-    {
-        source: 'unit',
-        contentKind: 'units',
-        order: 50,
-        load: (where) =>
-            prisma.unit.findMany({ where, select: { id: true, name: true } }),
-    },
-    {
-        source: 'feat',
-        contentKind: 'feats',
-        order: 70,
-        load: (where) =>
-            prisma.feat.findMany({ where, select: { id: true, name: true } }),
-    },
-];
-
-const abilitySources = (): AbilitySource[] =>
-    [
-        ...CORE_ABILITY_SOURCES,
-        ...Object.entries(systemContent('abilityOwners')).map(
-            ([source, owner]) => ({ source, ...owner })
-        ),
-    ].sort((a, b) => a.order - b.order);
-
-async function owned<T extends { campaignId: string }>(
-    row: T | null,
-    actor: Actor,
-    message: string = API_ERRORS.NOT_FOUND
-): Promise<T> {
-    if (!row || row.campaignId !== actor.campaignId)
-        throw new ContentError(message, 404);
-
-    return row;
-}
-
-const invalidate = (actor: Actor, kind: ReferenceKindValue) =>
-    afterContentCommit(() => invalidateReference(kind, actor.campaignId));
-
-async function owner(kind: OwnerKind, actor: Actor, ownerId: string) {
-    const where = { id: ownerId, campaignId: actor.campaignId };
-
-    switch (kind) {
-        case OwnerKind.RACE:
-            return prisma.race.findFirst({ where });
-        case OwnerKind.ARTIFACT:
-            return prisma.artifact.findFirst({ where });
-        case OwnerKind.UNIT:
-            return prisma.unit.findFirst({ where });
-        case OwnerKind.FEAT:
-            return prisma.feat.findFirst({ where });
-        default:
-            return systemContent('abilityOwners')[kind]?.find(where);
-    }
-}
-
-type OperationContext = {
-    actor: Actor;
-    input: Record<string, unknown>;
-    body: unknown;
-    locale?: Locale | null;
-    param: (key: string) => string;
-};
-
-async function importOperation(ctx: OperationContext) {
-    const { actor, input, body, locale } = ctx;
-
-    const report = await importContent(
-        actor,
-        kindOf(input.kind),
-        bodyOf('content.import', body)
-    );
-
-    if (locale === null) return report;
-
-    return translateImportReport(
-        await getTranslator(await localeOrRequest(locale)),
-        report
-    );
-}
-
-async function listAbilitySources(ctx: OperationContext) {
-    const { actor } = ctx;
-
-    const where = { campaignId: actor.campaignId };
-
-    const groups = await Promise.all(
-        abilitySources().map(async (s) =>
-            (await isKindActive(s.contentKind, actor))
-                ? { kind: s.source, rows: await s.load(where) }
-                : { kind: s.source, rows: [] }
-        )
-    );
-
-    return {
-        sources: groups.flatMap(({ kind, rows }) =>
-            rows
-                .map((row) => ({
-                    kind,
-                    id: row.id,
-                    name: row.name,
-                }))
-                .sort(byName)
-        ),
-    };
-}
-
-async function abilityGet(ctx: OperationContext) {
-    const { actor, input, param } = ctx;
-
-    const kind = input.kind as OwnerKind;
-
-    const row = await owner(kind, actor, param('ownerId'));
-
-    if (!row) throw new ContentError(API_ERRORS.NOT_FOUND, 404);
-
-    return { abilities: readAbilities(kind, row).abilities };
-}
-
-async function removeSpellFromGroup(ctx: OperationContext) {
-    const { actor, param } = ctx;
-
-    await owned(
-        await prisma.spell.findFirst({
-            where: {
-                id: param('spellId'),
-                campaignId: actor.campaignId,
-            },
-        }),
-        actor
-    );
-
-    const result = await prisma.spell.update({
-        where: { id: param('spellId') },
-        data: { groupId: null },
-        include: { spellGroup: true },
-    });
-
-    invalidate(actor, ReferenceKind.SPELLS);
-
-    return result;
-}
-
-async function removeAllSpellsFromGroup(ctx: OperationContext) {
-    const { actor, param } = ctx;
-
-    await owned(
-        await prisma.spellGroup.findFirst({
-            where: {
-                id: param('groupId'),
-                campaignId: actor.campaignId,
-            },
-        }),
-        actor
-    );
-    await prisma.spell.updateMany({
-        where: {
-            campaignId: actor.campaignId,
-            groupId: param('groupId'),
-        },
-        data: { groupId: null },
-    });
-    invalidate(actor, ReferenceKind.SPELLS);
-
-    return { ok: true };
-}
-
-async function deleteSpellsByLevel(ctx: OperationContext) {
-    const { actor, body } = ctx;
-
-    const { level } = bodyOf('spells.delete-by-level', body);
-
-    const doomed = await prisma.spell.findMany({
-        where: { campaignId: actor.campaignId, level },
-        select: { id: true },
-    });
-
-    await detachRefs(
-        prisma,
-        actor.campaignId,
-        'spell',
-        doomed.map((s) => s.id)
-    );
-
-    const result = await prisma.spell.deleteMany({
-        where: { campaignId: actor.campaignId, level },
-    });
-
-    invalidate(actor, ReferenceKind.SPELLS);
-
-    return { ok: true, deleted: result.count };
-}
-
-async function importUnits(ctx: OperationContext) {
-    const { actor, body } = ctx;
-
-    const { units: incoming } = bodyOf('units.import', body);
-
-    const rules = await loadRules(actor.campaignId);
-
-    let droppedConditions = 0;
-
-    const units = incoming.map((unit) => {
-        const cleaned = dropForeignConditions(rules.system, unit.abilities);
-
-        droppedConditions += cleaned.dropped;
-
-        return cleaned.dropped
-            ? { ...unit, abilities: cleaned.abilities }
-            : unit;
-    });
-
-    assertEffectsInComposition(
-        rules.system,
-        units.flatMap((unit) => unit.abilities ?? [])
-    );
-
-    await assertCampaignRefs(actor.campaignId, {
-        spell: [
-            ...units.flatMap((unit) => unit.knownSpells),
-            ...units.flatMap((unit) => abilitySpellIds(unit.abilities)),
-        ],
-    });
-
-    const narrowed = units.map((unit) => ({
-        ...unit,
-        characteristics: newUnitCharacteristics(rules, unit.characteristics),
-    }));
-
-    const result = await importUnitsIntoCampaign(
-        prisma,
-        actor.campaignId,
-        narrowed,
-        rules
-    );
-
-    invalidate(actor, ReferenceKind.UNITS);
-
-    return droppedConditions ? { ...result, droppedConditions } : result;
-}
 
 async function reorderTracks(ctx: OperationContext) {
     const { actor, body } = ctx;
