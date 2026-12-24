@@ -64,7 +64,11 @@ export function ChoiceSummary({
         <p className="flex items-center gap-1 text-xs text-hud-muted">
             {summary}
             {summary !== text.trim() && (
-                <DetailsButton title={title} text={text.trim()} />
+                <DetailsButton
+                    title={title}
+                    text={text.trim()}
+                    className="pointer-coarse:-my-2.5"
+                />
             )}
         </p>
     );

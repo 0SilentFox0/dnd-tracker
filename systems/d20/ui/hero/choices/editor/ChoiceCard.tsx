@@ -8,7 +8,7 @@ import { RequirementList } from './RequirementList';
 
 import { EntityIcon } from '@/components/common/entity/EntityIcon';
 import { MarkdownLite } from '@/components/common/entity/MarkdownLite';
-import { HudButton } from '@/components/hud';
+import { HudIconButton } from '@/components/hud';
 import { OptionButton } from '@/components/hud/OptionButton';
 import { Presence } from '@/components/ui/presence';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
@@ -28,20 +28,20 @@ export function DetailsButton({ title, text, className }: DetailsButtonProps) {
 
     return (
         <>
-            <HudButton
-                type="button"
+            <HudIconButton
+                tone="muted"
                 aria-label={t('picker.details')}
                 onClick={(e) => {
                     e.stopPropagation();
                     setOpen(true);
                 }}
                 className={cn(
-                    'rounded-sm p-1 text-hud-muted hover:bg-hud-line/20',
+                    'size-6 shrink-0 rounded-sm hover:bg-hud-line/20',
                     className
                 )}
             >
                 <Info className="size-4" aria-hidden="true" />
-            </HudButton>
+            </HudIconButton>
             <Presence show={open}>
                 {(o) => (
                     <ResponsiveDialog
@@ -101,7 +101,7 @@ export function ChoiceCard({
                 onClick={onClick}
                 className={cn(
                     'flex flex-1 flex-col items-stretch justify-start',
-                    description && 'pr-9'
+                    description && 'pr-9 pointer-coarse:pr-12'
                 )}
                 text={{
                     title: (
@@ -130,7 +130,7 @@ export function ChoiceCard({
                 <DetailsButton
                     title={name}
                     text={description}
-                    className="absolute top-1 right-1"
+                    className="absolute top-1 right-1 pointer-coarse:top-0 pointer-coarse:right-0"
                 />
             )}
             <RequirementList

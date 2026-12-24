@@ -131,9 +131,16 @@ describe('ChoicePicker', () => {
 
         expect(screen.getByText('Pick two options.')).toBeTruthy();
         expect(container.textContent).not.toContain('Long rules text.');
-        fireEvent.click(
-            screen.getByRole('button', { name: 'choices.picker.details' })
+
+        const details = screen.getByRole('button', {
+            name: 'choices.picker.details',
+        });
+
+        expect(details).toHaveClass(
+            'pointer-coarse:min-h-11',
+            'pointer-coarse:min-w-11'
         );
+        fireEvent.click(details);
 
         expect(document.body.textContent).toContain('Long rules text.');
     });

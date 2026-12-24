@@ -251,7 +251,7 @@ export function PathRowCard({
                                 type="button"
                                 aria-label={t('details', { name: item.name })}
                                 onClick={() => onDetail(item)}
-                                className="flex size-10 shrink-0 items-center justify-center rounded-lg text-hud-muted hover:bg-hud-raised hover:text-hud-ink"
+                                className="flex size-10 shrink-0 items-center justify-center rounded-lg text-hud-muted hover:bg-hud-raised hover:text-hud-ink pointer-coarse:size-11"
                             >
                                 <Info aria-hidden className="size-5" />
                             </HudButton>
