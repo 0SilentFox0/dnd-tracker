@@ -15,15 +15,23 @@ const ROOT = path.resolve(__dirname, '../../../..');
 beforeEach(() => findMany.mockReset());
 
 describe('hero notes', () => {
-    it('are read only for heroes the viewer controls', async () => {
-        findMany.mockResolvedValue([{ id: 'a', notes: 'mine' }]);
+    it('are read by their author, only for heroes the author controls', async () => {
+        findMany.mockResolvedValue([
+            { id: 'a', notes: 'mine', notesAuthorId: 'u' },
+            { id: 'b', notes: 'no author yet', notesAuthorId: null },
+            { id: 'c', notes: 'of the one before', notesAuthorId: 'other' },
+        ]);
 
-        expect(await readOwnNotes('u', ['a', 'b'])).toEqual(
-            new Map([['a', 'mine']])
+        expect(await readOwnNotes('u', ['a', 'b', 'c', 'd'])).toEqual(
+            new Map([
+                ['a', 'mine'],
+                ['b', 'no author yet'],
+                ['c', null],
+            ])
         );
         expect(findMany).toHaveBeenCalledWith({
-            where: { id: { in: ['a', 'b'] }, controlledBy: 'u' },
-            select: { id: true, notes: true },
+            where: { id: { in: ['a', 'b', 'c', 'd'] }, controlledBy: 'u' },
+            select: { id: true, notes: true, notesAuthorId: true },
         });
     });
 
@@ -39,7 +47,7 @@ describe('hero notes', () => {
                 'grep',
                 '--untracked',
                 '-lE',
-                'notes: (true|false)',
+                'notes: (true|false)|notesAuthorId',
                 '--',
                 'lib/ai/*.ts',
                 'lib/cache/*.ts',
@@ -55,7 +63,6 @@ describe('hero notes', () => {
         expect(files.trim().split('\n').sort()).toEqual([
             // notes of an imported source, not of a hero
             'lib/server/assistant/actions/compendium-reads.ts',
-            'lib/server/characters/operations/notes.ts',
             'lib/server/characters/private-notes.ts',
             'lib/server/compendium-import/http.ts',
         ]);

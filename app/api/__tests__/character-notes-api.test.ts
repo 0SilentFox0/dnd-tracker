@@ -9,7 +9,7 @@ import * as apiAuth from '@/lib/utils/api/api-auth';
 
 vi.mock('@/lib/utils/api/api-auth', () => ({ requireCampaignAccess: vi.fn() }));
 vi.mock('@/lib/db', () => ({
-    prisma: { character: { findUnique: vi.fn(), update: vi.fn() } },
+    prisma: { character: { findUnique: vi.fn(), updateMany: vi.fn() } },
 }));
 
 const access = (userId: string, role: 'dm' | 'player') =>
@@ -36,9 +36,6 @@ describe('PUT notes', () => {
             campaignId: 'camp',
             controlledBy: 'owner',
         } as never);
-        vi.mocked(prisma.character.update).mockImplementation(((args: {
-            data: { notes: string | null };
-        }) => Promise.resolve({ notes: args.data.notes })) as never);
     });
 
     it('власник зберігає обрізаний текст', async () => {
@@ -50,6 +47,10 @@ describe('PUT notes', () => {
 
         expect(res.status).toBe(200);
         expect(await getResponseJson(res)).toEqual({ notes: 'Купити мотузку' });
+        expect(prisma.character.updateMany).toHaveBeenCalledWith({
+            where: { id: 'ch' },
+            data: { notes: 'Купити мотузку', notesAuthorId: 'owner' },
+        });
     });
 
     it('порожній текст — null', async () => {
@@ -66,7 +67,7 @@ describe('PUT notes', () => {
             access('dm', 'dm')
         );
         expect((await put('x')).status).toBe(403);
-        expect(prisma.character.update).not.toHaveBeenCalled();
+        expect(prisma.character.updateMany).not.toHaveBeenCalled();
     });
 
     it('понад 5000 символів — 400', async () => {

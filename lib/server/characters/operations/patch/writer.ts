@@ -3,6 +3,7 @@ import type { Prisma } from '@prisma/client';
 import type { Campaign, CharacterRecord, Parsed } from './types';
 
 import { levelResetColumns } from '@/lib/server/characters/core/level-resets';
+import { keepNotesWithAuthor } from '@/lib/server/characters/private-notes';
 import { systemLevelResetWriters } from '@/lib/server/systems/registry';
 import type { HeroColumns } from '@/lib/server/systems/types';
 import { PUBLIC_USER_SELECT } from '@/lib/server/users/db-user';
@@ -80,6 +81,12 @@ export async function writeCharacter(
         current.seenLevel ?? null
     );
 
+    if (
+        body.controlledBy !== undefined &&
+        body.controlledBy !== current.controlledBy
+    )
+        await keepNotesWithAuthor(tx, current.id, current.controlledBy);
+
     const updated = await tx.character.update({
         where: { id: current.id },
         data: {
@@ -96,9 +103,6 @@ export async function writeCharacter(
             ...(lowered &&
                 levelResetColumns({ from: current.level, to: level })),
             ...(seenLevel !== undefined && { seenLevel }),
-            // the notes are for the player who wrote them, not for the next one
-            ...(body.controlledBy !== undefined &&
-                body.controlledBy !== current.controlledBy && { notes: null }),
         },
         include: { user: { select: PUBLIC_USER_SELECT }, inventory: true },
     });

@@ -6,6 +6,7 @@ import {
     defineCharacterOperation,
     gateOptions,
 } from '../operation-runner';
+import { saveOwnNotes } from '../private-notes';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
@@ -38,15 +39,9 @@ export const notesOperation = defineCharacterOperation({
 
         return { ...gate, characterId: ctx.characterId };
     },
-    run: async ({ characterId }, parsed) => {
-        const updated = await prisma.character.update({
-            where: { id: characterId },
-            data: { notes: parsed.notes || null },
-            select: { notes: true },
-        });
-
-        return { notes: updated.notes };
-    },
+    run: async ({ access, characterId }, parsed) => ({
+        notes: await saveOwnNotes(access.userId, characterId, parsed.notes),
+    }),
 });
 
 export const PUT = characterRoute(notesOperation);

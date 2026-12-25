@@ -1,3 +1,5 @@
+import type { Prisma } from '@prisma/client';
+
 import { invalidateCampaignLists } from '@/lib/cache/campaign-list';
 import { invalidateAllReference } from '@/lib/cache/tags';
 import { CampaignKind } from '@/lib/constants/campaigns';
@@ -23,6 +25,7 @@ import {
     deleteCampaignRows,
     deleteTemplateBaseRows,
 } from '@/lib/server/campaigns/delete-campaign-rows';
+import { eraseNotesOf } from '@/lib/server/characters/private-notes';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { hashEmail } from '@/lib/utils/admin/email-hash';
 
@@ -48,6 +51,24 @@ export async function removeAuthUserById(id: string): Promise<void> {
     if (e.status === 404 || e.code === 'user_not_found') return;
 
     throw error;
+}
+
+/** characters.controlledBy is NOT NULL, so the FK's SET NULL would abort the delete */
+async function handHeroesToDms(tx: Prisma.TransactionClient, userId: string) {
+    await eraseNotesOf(tx, userId);
+
+    const heroes = await tx.character.findMany({
+        where: { controlledBy: userId },
+        select: { id: true, campaign: { select: { dmUserId: true } } },
+    });
+
+    for (const hero of heroes)
+        await tx.character.update({
+            where: { id: hero.id },
+            data: { controlledBy: hero.campaign.dmUserId },
+        });
+
+    return heroes.map((hero) => hero.campaign.dmUserId);
 }
 
 export async function deleteAccount(
@@ -115,17 +136,7 @@ export async function deleteAccount(
             data: { ownerUserId: null },
         });
 
-        // characters.controlledBy is NOT NULL, so the FK's SET NULL would abort the delete
-        const controlled = await tx.character.findMany({
-            where: { controlledBy: userId },
-            select: { id: true, campaign: { select: { dmUserId: true } } },
-        });
-
-        for (const c of controlled)
-            await tx.character.update({
-                where: { id: c.id },
-                data: { controlledBy: c.campaign.dmUserId, notes: null },
-            });
+        const heirs = await handHeroesToDms(tx, userId);
 
         const account = await tx.user.findUnique({
             where: { id: userId },
@@ -159,7 +170,7 @@ export async function deleteAccount(
         const affected = new Set([
             ...members.map((m) => m.userId),
             ...joined.map((m) => m.campaign.dmUserId),
-            ...controlled.map((c) => c.campaign.dmUserId),
+            ...heirs,
         ]);
 
         affected.delete(userId);

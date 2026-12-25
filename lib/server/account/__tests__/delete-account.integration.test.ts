@@ -244,6 +244,64 @@ describe.skipIf(!isLocalDevDatabaseEnv())('deleteAccount', () => {
         expect(await db.user.findUnique({ where: { id: id('a') } })).toBeNull();
     });
 
+    it('erases the notes this user wrote, not those of others', async () => {
+        for (const name of ['a', 'b', 'c']) await user(name);
+        await campaign('cc', 'c');
+        await member('cc', 'c', 'dm');
+        await member('cc', 'a', 'player');
+        await member('cc', 'b', 'player');
+
+        const hero = (controller: string, author: string | null) =>
+            db.character.create({
+                data: {
+                    campaignId: id('cc'),
+                    type: 'player',
+                    controlledBy: id(controller),
+                    name: `${controller}-${author}`,
+                    class: 'wizard',
+                    race: 'elf',
+                    notes: 'private',
+                    notesAuthorId: author && id(author),
+                },
+            });
+
+        const heroes = [
+            await hero('a', null),
+            await hero('b', 'a'),
+            await hero('a', 'b'),
+            await hero('b', null),
+        ];
+
+        await deleteAccount(id('a'), deps());
+
+        const rows = await db.character.findMany({
+            where: { campaignId: id('cc') },
+            select: {
+                id: true,
+                controlledBy: true,
+                notes: true,
+                notesAuthorId: true,
+            },
+        });
+
+        expect(heroes.map((h) => rows.find((r) => r.id === h.id))).toEqual(
+            [
+                { controlledBy: id('c'), notes: null, notesAuthorId: null },
+                { controlledBy: id('b'), notes: null, notesAuthorId: null },
+                {
+                    controlledBy: id('c'),
+                    notes: 'private',
+                    notesAuthorId: id('b'),
+                },
+                {
+                    controlledBy: id('b'),
+                    notes: 'private',
+                    notesAuthorId: null,
+                },
+            ].map((row, i) => ({ id: heroes[i].id, ...row }))
+        );
+    });
+
     it('hands participants of the user in other active battles to the DM', async () => {
         await user('a');
         await user('c');

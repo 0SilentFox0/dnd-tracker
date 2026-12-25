@@ -166,6 +166,8 @@ model Character {
   alignment           String?
   background          String?
   notes               String?
+  /// No relation: SET NULL would hand the notes to the controller of the hero
+  notesAuthorId       String?             @map("notes_author_id")
   experience          Int                 @default(0)
   avatar              String?
   strength            Int                 @default(10)

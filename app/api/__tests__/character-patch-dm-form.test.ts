@@ -32,7 +32,11 @@ vi.mock('@/lib/server/characters/lock', () => ({
 }));
 vi.mock('@/lib/db', () => ({
     prisma: {
-        character: { findUnique: vi.fn(), update: vi.fn() },
+        character: {
+            findUnique: vi.fn(),
+            update: vi.fn(),
+            updateMany: vi.fn(),
+        },
         campaign: { findUnique: vi.fn() },
         race: { findFirst: vi.fn() },
         $transaction: vi.fn(),

@@ -613,7 +613,7 @@
       },
       "s2": {
         "heading": "Notes and goals",
-        "b0": "Your notes are visible only to you. The DM does not read them, so it is safe to write plans and suspicions there. If the hero passes to another player, the notes are erased. The DM sees your goals, \"Secret goal\" included, and can change them; the other players do not see them."
+        "b0": "Your notes are visible only to you. The DM does not read them, so it is safe to write plans and suspicions there. If the hero passes to someone else, they do not see your notes: the notes come back with the hero, unless the new player has saved their own. The DM sees your goals, \"Secret goal\" included, and can change them; the other players do not see them."
       }
     }
   },

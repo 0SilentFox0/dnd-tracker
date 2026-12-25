@@ -75,7 +75,7 @@ Service order (all DB work in one transaction):
 2. Collect the owned campaigns (`dmUserId`) inside the same transaction.
 3. Still in the transaction:
    - delete each owned campaign through `deleteCampaignRows` (`lib/server/campaigns/delete-campaign-rows.ts`, shared with campaign delete; `Campaign.dm` is Restrict), then `deleteTemplateBaseRows` removes the published `*_base` rows of owned templates (keyed by `sourceCampaignId`, no FK; account path only);
-   - hand heroes the user controls in other campaigns to that campaign's DM (`Character.controlledBy` is NOT NULL) and erase their private notes;
+   - hand heroes the user controls in other campaigns to that campaign's DM (`Character.controlledBy` is NOT NULL) and erase the private notes the user wrote, on heroes that others control now too;
    - delete the rows keyed by a plain `userId` with no FK (`AiThread`, `ApiToken`, `AssistantIntent`, `AssistantReceipt`, `CompendiumImportRun`) and null `BattleScene.ownerUserId`;
    - delete `users`, which cascades memberships, keys, notes, onboarding, sounds and quest tracking. A missing row is fine.
 4. After commit:

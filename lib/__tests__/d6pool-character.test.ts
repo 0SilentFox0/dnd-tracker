@@ -66,6 +66,7 @@ const NEUTRAL_HERO = [
     'race',
     'background',
     'notes',
+    'notesAuthorId',
     'goals',
     'languages',
     'experience',

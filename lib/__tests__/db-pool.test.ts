@@ -29,7 +29,7 @@ const params = (url?: string) => new URL(url as string).searchParams;
 
 it('leaves the private columns out of every query of the app client', () => {
     expect(clients).toEqual([
-        expect.objectContaining({ omit: { character: { notes: true } } }),
+        expect.objectContaining({ omit: { character: { notes: true, notesAuthorId: true } } }),
     ]);
 });
 

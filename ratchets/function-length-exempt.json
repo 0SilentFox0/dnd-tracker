@@ -225,7 +225,7 @@
     "lib/hooks/world/useWorldPlay.ts#useWorldPlay": 153,
     "lib/i18n/test/namespace-parser.ts#parse": 187,
     "lib/schemas/map-art.ts#refineSceneForMap": 121,
-    "lib/server/account/delete-account.ts#deleteAccount": 168,
+    "lib/server/account/delete-account.ts#deleteAccount": 158,
     "lib/server/admin/overview.ts#buildOverview": 150,
     "lib/server/admin/user-detail.ts#getAdminUserDetail": 123,
     "lib/server/assistant/actions/characters.ts#CHARACTER_ACTIONS": 140,

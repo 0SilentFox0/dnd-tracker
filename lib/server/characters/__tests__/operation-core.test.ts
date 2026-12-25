@@ -141,8 +141,6 @@ describe('gate runs once per HTTP request', () => {
     );
 
     it('notes: one access check, one character read, no request clone', async () => {
-        h.character.update.mockResolvedValue({ notes: 'x' });
-
         const clone = vi.spyOn(Request.prototype, 'clone');
 
         const { PUT } = await import(
@@ -232,8 +230,6 @@ describe('assistant path returns the HTTP data', () => {
     });
 
     it('notes', async () => {
-        h.character.update.mockResolvedValue({ notes: 'x' });
-
         const { PUT } = await import(
             '@/lib/server/characters/operations/notes'
         );

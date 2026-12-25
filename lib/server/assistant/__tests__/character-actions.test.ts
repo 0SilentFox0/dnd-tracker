@@ -18,6 +18,7 @@ const h = vi.hoisted(() => ({
         findUnique: vi.fn(),
         findMany: vi.fn(),
         update: vi.fn(),
+        updateMany: vi.fn(),
         create: vi.fn(),
         deleteMany: vi.fn(),
     },
@@ -203,9 +204,10 @@ it('notesAndGoalsDoNotOverwriteBiography', async () => {
         characterId: 'hero',
         notes: 'Нотатка',
     });
-    expect(h.character.update).toHaveBeenLastCalledWith(
-        expect.objectContaining({ data: { notes: 'Нотатка' } })
-    );
+    expect(h.character.updateMany).toHaveBeenLastCalledWith({
+        where: { id: 'hero' },
+        data: { notes: 'Нотатка', notesAuthorId: 'dm' },
+    });
     await runCharacterOperation(actor, 'goals', {
         characterId: 'hero',
         goals: [],

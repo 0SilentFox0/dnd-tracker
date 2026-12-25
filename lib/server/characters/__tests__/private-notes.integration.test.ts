@@ -1,12 +1,26 @@
 /** Writes to the DB: local dev Postgres only; skipped on any other host. */
 import { randomUUID } from 'node:crypto';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import {
+    afterAll,
+    beforeAll,
+    beforeEach,
+    describe,
+    expect,
+    it,
+    vi,
+} from 'vitest';
+
+const session = vi.hoisted(() => ({ userId: '' }));
 
 vi.mock('@/lib/pusher/server', () => ({
     pusherServer: { trigger: vi.fn(async () => undefined) },
 }));
+vi.mock('@/lib/auth', () => ({ getSessionUserId: async () => session.userId }));
 
 import '@/lib/server/systems/registry';
+import * as notesRoute from '@/app/api/campaigns/[id]/characters/[characterId]/notes/route';
+import * as heroRoute from '@/app/api/campaigns/[id]/characters/[characterId]/route';
+import * as sheetRoute from '@/app/api/campaigns/[id]/characters/[characterId]/sheet/route';
 import { prisma } from '@/lib/db';
 import { CHARACTER_PROGRESSION_ACTIONS } from '@/lib/server/assistant/actions/character-progression';
 import { CHARACTER_ACTIONS } from '@/lib/server/assistant/actions/characters';
@@ -37,6 +51,8 @@ const OWN = 'NOTES_OF_THE_DM';
 const dm = `${tag}-dm`;
 
 const player = `${tag}-player`;
+
+const other = `${tag}-other`;
 
 const SYSTEMS = {
     d20: { system: { key: 'homm' } },
@@ -93,7 +109,7 @@ const cleanup = async () => {
 describe.skipIf(!isLocalDevDatabaseEnv())('private notes of a hero', () => {
     beforeAll(async () => {
         await prisma.user.createMany({
-            data: [dm, player].map((id) => ({
+            data: [dm, player, other].map((id) => ({
                 id,
                 email: `${id}@example.invalid`,
                 displayName: id,
@@ -112,6 +128,7 @@ describe.skipIf(!isLocalDevDatabaseEnv())('private notes of a hero', () => {
                         create: [
                             { userId: dm, role: 'dm' },
                             { userId: player, role: 'player' },
+                            { userId: other, role: 'player' },
                         ],
                     },
                 },
@@ -233,27 +250,105 @@ describe.skipIf(!isLocalDevDatabaseEnv())('private notes of a hero', () => {
         expect((await get('dm')).data).toMatchObject({ notes: OWN });
     });
 
-    it('a hero given to somebody else leaves the notes behind', async () => {
+    describe('of a hero that changes hands', () => {
+        const id = campaignOf('wfrp');
+
         const characterId = heroOf('wfrp', 'player');
 
-        const notesOf = async () =>
-            (
-                await prisma.character.findUniqueOrThrow({
-                    where: { id: characterId },
-                    select: { notes: true },
-                })
-            ).notes;
+        const context = { params: Promise.resolve({ id, characterId }) };
 
-        const patch = (controlledBy: string) =>
-            runOperation(caller('wfrp').actor, 'patch', {
-                characterId,
-                controlledBy,
-            });
+        const request = (method: string, body?: unknown) =>
+            new Request('http://x', { method, body: JSON.stringify(body) });
 
-        await patch(player);
-        expect(await notesOf()).toBe(SECRET);
+        const as = async (userId: string, call: () => Promise<Response>) => {
+            session.userId = userId;
 
-        await patch(dm);
-        expect(await notesOf()).toBeNull();
+            const res = await call();
+
+            expect(res.status).toBe(200);
+
+            return res.json();
+        };
+
+        const give = (controlledBy: string) =>
+            as(dm, () =>
+                heroRoute.PATCH(request('PATCH', { controlledBy }), context)
+            );
+
+        const write = (userId: string, notes: string) =>
+            as(userId, () =>
+                notesRoute.PUT(request('PUT', { notes }), context)
+            );
+
+        const seenBy = async (userId: string) => {
+            const hero = await as(userId, () =>
+                heroRoute.GET(request('GET'), context)
+            );
+
+            const sheet = await as(userId, () =>
+                sheetRoute.GET(request('GET'), context)
+            );
+
+            expect(hero.notes ?? null).toBe(sheet.story.notes);
+
+            return sheet.story.notes;
+        };
+
+        const seenByAssistant = async () =>
+            (await read(PARTY_ACTION, 'wfrp', {})) +
+            (await read(READ_CHARACTER_ACTION, 'wfrp', { id: characterId }));
+
+        beforeEach(async () => {
+            await give(player);
+            await write(player, SECRET);
+        });
+
+        it.each(['saved by the player', 'saved before authors were stored'])(
+            '%s: hidden from the next one and the DM, back with the hero',
+            async (age) => {
+                if (age !== 'saved by the player')
+                    await prisma.character.update({
+                        where: { id: characterId },
+                        data: { notesAuthorId: null },
+                    });
+
+                expect(await seenBy(player)).toBe(SECRET);
+
+                for (const next of [other, dm]) {
+                    const answer = await give(next);
+
+                    expect(JSON.stringify(answer)).not.toMatch(
+                        /PRIVATE|notesAuthor/
+                    );
+                    expect(await seenBy(next)).toBeNull();
+                    expect(await seenBy(dm)).toBeNull();
+                    expect(await seenByAssistant()).not.toContain(SECRET);
+                }
+
+                await give(player);
+                expect(await seenBy(player)).toBe(SECRET);
+                expect(await seenBy(dm)).toBeNull();
+            }
+        );
+
+        it('the next one replaces them only with notes of their own', async () => {
+            await give(other);
+            await write(other, '   ');
+            await give(player);
+            expect(await seenBy(player)).toBe(SECRET);
+
+            await give(other);
+            await write(other, 'NEW_NOTES');
+            expect(await seenBy(other)).toBe('NEW_NOTES');
+
+            await give(player);
+            expect(await seenBy(player)).toBeNull();
+
+            await give(other);
+            expect(await seenBy(other)).toBe('NEW_NOTES');
+
+            await write(other, '');
+            expect(await seenBy(other)).toBeNull();
+        });
     });
 });
