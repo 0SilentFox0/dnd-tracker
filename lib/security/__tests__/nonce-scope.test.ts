@@ -1,6 +1,6 @@
+import { getPathMatch } from 'next/dist/shared/lib/router/utils/path-match';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { getPathMatch } from 'next/dist/shared/lib/router/utils/path-match';
 import { describe, expect, it } from 'vitest';
 
 import { NONCE_PATH_PREFIXES, usesNonce } from '@/lib/security/csp';
@@ -118,7 +118,7 @@ describe('the headers of a nonce page', () => {
     ]);
 
     it('get no static script policy from next.config', async () => {
-        const rules = await nextConfig.headers!();
+        const rules = (await nextConfig.headers?.()) ?? [];
 
         const statics = rules.filter((r) =>
             r.headers.some((h) => h.value === STATIC_CSP_HEADER.value)
@@ -134,7 +134,7 @@ describe('the headers of a nonce page', () => {
     });
 
     it('come from no other rule with a script policy', async () => {
-        const rules = await nextConfig.headers!();
+        const rules = (await nextConfig.headers?.()) ?? [];
 
         for (const { headers } of rules)
             for (const { key, value } of headers)
