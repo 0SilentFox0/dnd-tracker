@@ -1,5 +1,6 @@
 import { uploadBattleMapBackground } from './battle-map-background';
 import { campaignGet, campaignPost, campaignPut } from './client';
+import { rethrowNetworkError } from './network-error';
 import { uploadTerrainMaskImage, uploadWorldMapImage } from './world';
 
 import type { BattleMapSaveInput } from '@/lib/schemas/battle-maps';
@@ -65,7 +66,7 @@ export const uploadTerrainMask = (ref: TerrainOwnerRef, blob: Blob) =>
         : uploadBattleMapBackground(ref.campaignId, blob);
 
 export async function fetchMaskBlob(url: string): Promise<Blob> {
-    const res = await fetch(url);
+    const res = await fetch(url).catch(rethrowNetworkError);
 
     if (!res.ok) throw new Error(`Mask fetch failed: ${res.status}`);
 

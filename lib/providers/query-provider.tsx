@@ -1,9 +1,11 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 import { setGlobalApiErrorHandler } from '@/lib/api/client';
+import { setNetworkNotice } from '@/lib/api/network-error';
 import { handleApiError } from '@/lib/providers/api-error-handler';
 
 export const REFERENCE_STALE_MS = 5 * 60 * 1000;
@@ -16,6 +18,10 @@ export function QueryProvider({ children }: { children: React.ReactNode }) {
     useEffect(() => {
         setGlobalApiErrorHandler(handleApiError);
     }, []);
+
+    const networkNotice = useTranslations('common')('networkError');
+
+    useEffect(() => setNetworkNotice(networkNotice), [networkNotice]);
 
     const [queryClient] = useState(
         () =>

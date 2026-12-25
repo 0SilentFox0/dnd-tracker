@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react';
 
+import { asNetworkError } from '@/lib/api/network-error';
 import { profileApi } from '@/lib/api/profile';
 import {
     AVATAR_SOURCE_TYPES,
@@ -82,7 +83,7 @@ export function useAvatar() {
                     cacheControl: YEAR_CACHE_SECONDS,
                 });
 
-            if (error) throw error;
+            if (error) throw asNetworkError(error);
 
             await profileApi.commitAvatar(ticket.publicUrl);
         });

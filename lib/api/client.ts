@@ -1,4 +1,5 @@
 import { getCampaignApiUrl } from '@/lib/api/api-helpers';
+import { rethrowNetworkError } from '@/lib/api/network-error';
 
 export class ApiError extends Error {
     constructor(
@@ -99,11 +100,11 @@ export async function request<T>(
             'Content-Type': 'application/json',
             ...fetchOptions.headers,
         },
-    });
+    }).catch(rethrowNetworkError);
 
     onResponse?.(response);
 
-    const text = await response.text();
+    const text = await response.text().catch(rethrowNetworkError);
 
     let body: unknown = null;
 

@@ -6,6 +6,7 @@ import {
     campaignPut,
 } from './client';
 
+import { readableMessage } from '@/lib/api/network-error';
 import { YEAR_CACHE_SECONDS } from '@/lib/constants/storage';
 import { createClient } from '@/lib/supabase/client';
 import type { SlideUploadTicket } from '@/types/show';
@@ -108,7 +109,7 @@ async function uploadWorldImage(
             cacheControl: YEAR_CACHE_SECONDS,
         });
 
-    if (error) throw new Error(uploadFailed(error.message));
+    if (error) throw new Error(uploadFailed(readableMessage(error.message)));
 
     return ticket.publicUrl;
 }

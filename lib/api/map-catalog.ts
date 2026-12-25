@@ -1,3 +1,4 @@
+import { rethrowNetworkError } from '@/lib/api/network-error';
 import type { MapCatalogEntry } from '@/types/map-catalog';
 
 const MAX_UVTT_BYTES = 96 * 1024 * 1024;
@@ -5,7 +6,9 @@ const MAX_UVTT_BYTES = 96 * 1024 * 1024;
 const RAW_ROOT = 'https://raw.githubusercontent.com/mbround18/vtt-maps/main/';
 
 export async function getMapCatalog(): Promise<MapCatalogEntry[]> {
-    const response = await fetch('/assets/map-catalog/index.json');
+    const response = await fetch('/assets/map-catalog/index.json').catch(
+        rethrowNetworkError
+    );
 
     if (!response.ok) throw new Error('Map catalog is unavailable');
 
@@ -80,7 +83,7 @@ export async function getMapCatalogAsset(
     )
         throw new Error('Invalid catalog download URL');
 
-    const response = await fetch(url, { mode: 'cors' });
+    const response = await fetch(url, { mode: 'cors' }).catch(rethrowNetworkError);
 
     if (!response.ok)
         throw new Error(`Map download failed (${response.status})`);

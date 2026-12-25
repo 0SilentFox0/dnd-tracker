@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react';
 
 import { diceStyleApi } from '@/lib/api/dice-style';
+import { asNetworkError } from '@/lib/api/network-error';
 import {
     USER_DICE_IMAGE_SIZE,
     type UserDiceImageContentType,
@@ -66,7 +67,7 @@ export function useDiceImageUpload() {
                     cacheControl: YEAR_CACHE_SECONDS,
                 });
 
-            if (error) throw error;
+            if (error) throw asNetworkError(error);
 
             await diceStyleApi.commitImage(ticket.publicUrl);
 

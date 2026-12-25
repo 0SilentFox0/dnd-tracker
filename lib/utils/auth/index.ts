@@ -1,3 +1,4 @@
+import { readableMessage } from '@/lib/api/network-error';
 import { PASSWORD_MIN_LENGTH } from '@/lib/constants/auth';
 import { translateIssue } from '@/lib/i18n/translate-issue';
 import type { Translator } from '@/lib/i18n/translator';
@@ -27,7 +28,7 @@ export function authErrorMessage(
     if (error.message?.includes('provider is not enabled'))
         return text('provider_disabled');
 
-    return error.message || text('fallback');
+    return error.message ? readableMessage(error.message) : text('fallback');
 }
 
 type FieldErrors = Record<string, string>;

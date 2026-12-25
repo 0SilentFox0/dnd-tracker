@@ -1,5 +1,6 @@
 import { campaignPost } from './client';
 
+import { asNetworkError } from '@/lib/api/network-error';
 import {
     BATTLE_MAP_BACKGROUND_TYPES,
     MAP_LIMITS,
@@ -34,7 +35,7 @@ export async function uploadBattleMapBackground(
             cacheControl: YEAR_CACHE_SECONDS,
         });
 
-    if (error) throw new Error(error.message);
+    if (error) throw asNetworkError(new Error(error.message));
 
     return ticket.publicUrl;
 }

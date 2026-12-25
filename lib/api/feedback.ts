@@ -1,5 +1,6 @@
 import { request } from './client';
 
+import { asNetworkError } from '@/lib/api/network-error';
 import type { FeedbackStatus } from '@/lib/constants/feedback';
 import { createClient } from '@/lib/supabase/client';
 import type {
@@ -26,7 +27,7 @@ export async function uploadFeedbackImage(file: File): Promise<string> {
             contentType: file.type,
         });
 
-    if (error) throw error;
+    if (error) throw asNetworkError(error);
 
     return ticket.path;
 }
