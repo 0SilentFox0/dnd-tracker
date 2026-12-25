@@ -6,6 +6,8 @@ import { useProfile } from '../ProfileContext';
 import { ChargesList, sheetCharges } from '../rest/ChargesList';
 import { SlotPips } from '../tabs/SlotPips';
 
+import { systemUiOf } from '@/components/systems';
+
 export function HeroResources() {
     const { campaignId, characterId, sheet } = useProfile();
 
@@ -15,24 +17,29 @@ export function HeroResources() {
 
     const hasCharges = sheetCharges(sheet).length > 0;
 
-    if (slots.length === 0 && !sheet.pact && !hasCharges) return null;
+    const ownPools = systemUiOf(sheet.system).sheet?.ownPools?.(sheet) ?? [];
+
+    const hasSlots = slots.length > 0 || ownPools.length > 0;
+
+    if (!hasSlots && !hasCharges) return null;
 
     return (
         <section className="flex flex-col gap-3" data-testid="hero-resources">
-            {(slots.length > 0 || sheet.pact) && (
+            {hasSlots && (
                 <div>
                     <h3 className="hud-label mb-1">{t('slots')}</h3>
                     <div className="flex flex-wrap gap-x-3 gap-y-1">
-                        {sheet.pact && (
+                        {ownPools.map((pool) => (
                             <SlotPips
+                                key={pool.key}
                                 campaignId={campaignId}
                                 characterId={characterId}
-                                slotKey="pact"
-                                level={sheet.pact.level}
-                                max={sheet.pact.max}
-                                current={sheet.pact.current}
+                                slotKey={pool.key}
+                                level={pool.level}
+                                max={pool.max}
+                                current={pool.current}
                             />
-                        )}
+                        ))}
                         {slots.map((s) => (
                             <SlotPips
                                 key={s.level}

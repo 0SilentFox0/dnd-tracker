@@ -54,8 +54,11 @@ export function MagicTab() {
 
     const { system } = useCampaignSystem(campaignId, sheet.system);
 
-    const SpellPicksNudge = systemUiOf(system.key, system.modules).hero
-        ?.SpellPicksNudge;
+    const Ui = systemUiOf(system.key, system.modules);
+
+    const SpellPicksNudge = Ui.hero?.SpellPicksNudge;
+
+    const ownPools = Ui.sheet?.ownPools?.(sheet) ?? [];
 
     const canEdit =
         !!sheet.rest?.persist && (sheet.viewer.isOwner || sheet.viewer.isDM);
@@ -78,35 +81,35 @@ export function MagicTab() {
                 <NewPill count={newSpells.size} className="mb-2" />
             )}
             {sheet.magic && <CastingStats magic={sheet.magic} />}
-            {sheet.pact && (
-                <HudSection title={t('pact')}>
+            {ownPools.map((pool) => (
+                <HudSection key={pool.key} title={t(pool.titleKey)}>
                     {canEdit ? (
                         <SlotPips
                             campaignId={campaignId}
                             characterId={characterId}
-                            slotKey="pact"
-                            level={sheet.pact.level}
-                            max={sheet.pact.max}
-                            current={sheet.pact.current}
+                            slotKey={pool.key}
+                            level={pool.level}
+                            max={pool.max}
+                            current={pool.current}
                         />
                     ) : (
                         <span
-                            aria-label={t('pactSlots', {
-                                current: sheet.pact.current,
-                                max: sheet.pact.max,
-                                level: spellLevelRoman(sheet.pact.level),
+                            aria-label={t(pool.leftKey, {
+                                current: pool.current,
+                                max: pool.max,
+                                level: spellLevelRoman(pool.level),
                             })}
                             className={cn(
                                 'hud-sc metal-fill inline-block rounded-lg px-3 py-1.5 text-sm',
-                                spellLevelMetal(sheet.pact.level)
+                                spellLevelMetal(pool.level)
                             )}
                         >
-                            {spellLevelRoman(sheet.pact.level)} ·{' '}
-                            {sheet.pact.current}/{sheet.pact.max}
+                            {spellLevelRoman(pool.level)} · {pool.current}/
+                            {pool.max}
                         </span>
                     )}
                 </HudSection>
-            )}
+            ))}
             {!!sheet.slots?.length && (
                 <HudSection title={t('slots')}>
                     <div className="flex flex-wrap gap-1.5">

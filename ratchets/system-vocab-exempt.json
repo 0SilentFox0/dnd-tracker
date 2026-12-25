@@ -15,8 +15,6 @@
     "components/character-profile/inventory/ItemDetails.tsx": 6,
     "components/character-profile/rest/RestBadges.tsx": 2,
     "components/character-profile/sheet/SheetIdentityPanel.tsx": 10,
-    "components/character-profile/summary/HeroResources.tsx": 7,
-    "components/character-profile/tabs/MagicTab.tsx": 14,
     "components/characters/basic/CharacterBasicInfo.tsx": 11,
     "components/characters/basic/SubraceField.tsx": 18,
     "components/characters/list/DmCharacterCard.tsx": 2,

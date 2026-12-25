@@ -28,6 +28,7 @@ import { CriticalsSection } from './rules/CriticalsSection';
 import { FormulasSection } from './rules/FormulasSection';
 import { InitiativeSection } from './rules/InitiativeSection';
 import { SavesSection } from './rules/SavesSection';
+import { pactPools } from './sheet/pact-pools';
 import { HeroStats } from './HeroStats';
 import { QuickChecks } from './QuickChecks';
 import { RollDialogBody } from './RollDialogBody';
@@ -157,7 +158,7 @@ export const D20_MODULE_UI: SystemUi = {
     RollDialogBody,
     StatsFields,
     UnitStatsFields,
-    sheet: { stateRows: [ExhaustionRow] },
+    sheet: { ownPools: pactPools, stateRows: [ExhaustionRow] },
     unitPanels: [LegendaryPanel],
     RestBadges,
     ResourceFields,

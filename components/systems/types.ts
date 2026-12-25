@@ -208,6 +208,17 @@ export interface SpellMagicFieldsProps extends SpellFormFieldsProps {
     ) => void;
 }
 
+/** A pool of slots a system keeps beside the numbered ones; all its slots share one level */
+export interface OwnSlotPool {
+    key: string;
+    level: number;
+    max: number;
+    current: number;
+    /** Keys of `characterProfile.magic` */
+    titleKey: string;
+    leftKey: string;
+}
+
 export type { TurnGateControls };
 
 export type SystemUiIcon = ComponentType<{ className?: string }>;
@@ -276,6 +287,8 @@ export interface SystemUi {
         abilityFields?: readonly ComponentType<AbilityFieldProps>[];
     };
     sheet?: {
+        /** Slot pools drawn before the numbered ones; one module claims it */
+        ownPools?(sheet: CharacterSheet): OwnSlotPool[];
         /** Extra rows of the defense section */
         combatRows?: readonly ComponentType<CombatRowProps>[];
         /** Rows of the state section: what the hero carries between battles */
