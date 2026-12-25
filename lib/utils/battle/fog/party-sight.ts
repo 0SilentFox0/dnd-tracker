@@ -19,8 +19,6 @@ import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
 
 export interface PartySight extends FogSight {
-    /** Those of `hiddenIds` hidden by invisibility alone: a player may still strike at them */
-    invisibleIds: ReadonlySet<string>;
     /** Those the players see in the light of a carrier among `hiddenIds` alone */
     litUnseenIds: ReadonlySet<string>;
 }
@@ -79,12 +77,9 @@ export function partySightOf(
 
     const hiddenIds = new Set(fogged);
 
-    const invisibleIds = new Set<string>();
-
     if (!map)
         return {
             hiddenIds,
-            invisibleIds,
             litUnseenIds: NOBODY,
             visible,
             mode,
@@ -111,16 +106,16 @@ export function partySightOf(
         )
             continue;
 
-        if (inDark.has(id) || unseen.has(id)) hiddenIds.add(id);
-        else if (isUnseenInvisible(p, participants)) {
+        if (
+            inDark.has(id) ||
+            unseen.has(id) ||
+            isUnseenInvisible(p, participants)
+        )
             hiddenIds.add(id);
-            invisibleIds.add(id);
-        }
     }
 
     return {
         hiddenIds,
-        invisibleIds,
         litUnseenIds: litByUnseen(map, participants, hiddenIds),
         visible,
         mode,

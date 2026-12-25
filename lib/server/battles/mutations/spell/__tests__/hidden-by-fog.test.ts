@@ -111,13 +111,13 @@ describe.each([
         ).toEqual({ server: [], client: [] });
     });
 
-    it('the client cannot tell an invisible one that also stands in the dark', () => {
+    it('an invisible one that also stands in the dark is refused by neither', () => {
         expect(
             verdicts([hero, near, withEffect(far, VEIL)], {
                 fog: OFF,
                 map: { ...MAP, ambientLight: 'darkness' },
             })
-        ).toEqual({ server: ['far'], client: [] });
+        ).toEqual({ server: [], client: [] });
     });
 
     it('a body in the fog is not said to be hidden: a body in sight has no position either', () => {

@@ -7,14 +7,15 @@ import { canInteract, isOffMap } from '@/lib/utils/battle/participant/off-map';
 import { fogContextOf } from '@/lib/utils/battle/pipeline/fog-filter';
 import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { BattleRuleError } from '@/lib/utils/battle/store/errors';
+import { isBlindTarget } from '@/lib/utils/battle/vision/invisible';
 import type { BattleParticipant } from '@/types/battle';
 
 type TargetContext = Pick<BattleMutationContext, 'isDM' | 'meta'>;
 
 export interface UnseenTargets {
-    /** In the fog, the dark or behind the walls of a mode: looked up as if they were not in the battle */
+    /** In the fog, the dark or behind the walls of a mode, and not invisible: looked up as if they were not in the battle */
     unseen: ReadonlySet<string>;
-    /** Hidden by invisibility alone: a player may strike at them blindly */
+    /** `isBlindTarget`: a player may strike at them blindly */
     invisible: ReadonlySet<string>;
 }
 
@@ -40,7 +41,7 @@ export function unseenTargetsOf(
 
     const isEnemy = (p: BattleParticipant) => isHostile(map, actor, p);
 
-    const { hiddenIds, invisibleIds } = partySightOf(
+    const { hiddenIds } = partySightOf(
         fogContextOf(ctx.meta),
         participants.map((p) => (isFallen(p) && isEnemy(p) ? asStanding(p) : p))
     );
@@ -51,16 +52,19 @@ export function unseenTargetsOf(
     const offMap = (p: BattleParticipant) =>
         isOffMap(p) || (isOffMap(actor) && canInteract(actor, p));
 
-    const enemies = participants
-        .filter(
-            (p) => hiddenIds.has(p.basicInfo.id) && isEnemy(p) && !offMap(p)
-        )
-        .map((p) => p.basicInfo.id);
+    const unseen = new Set<string>();
 
-    return {
-        unseen: new Set(enemies.filter((id) => !invisibleIds.has(id))),
-        invisible: new Set(enemies.filter((id) => invisibleIds.has(id))),
-    };
+    const invisible = new Set<string>();
+
+    for (const p of participants) {
+        const { id } = p.basicInfo;
+
+        if (!hiddenIds.has(id) || !isEnemy(p) || offMap(p)) continue;
+
+        (isBlindTarget(actor, p, participants) ? invisible : unseen).add(id);
+    }
+
+    return { unseen, invisible };
 }
 
 /** A target a player picks by id is looked up without these, as if they were not in the battle. */

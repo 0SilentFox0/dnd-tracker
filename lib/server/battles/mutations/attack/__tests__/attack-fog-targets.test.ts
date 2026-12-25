@@ -148,6 +148,15 @@ describe.each([
             );
         });
 
+        it.each<[string, Over]>([['the fog', {}], ...UNLIT])(
+            'in %s as well: struck blindly, not told apart',
+            async (_n, over) => {
+                expect(
+                    await sent('far', armed(hero, { range: '600 ft' }), over)
+                ).toBe('accepted');
+            }
+        );
+
         it.each<[string, BattleParticipant, Over]>([
             ['too far', hero, OPEN],
             [

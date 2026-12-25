@@ -3,6 +3,7 @@ import type { ModeGuise, ModeMoveZone, ModeView } from './types';
 
 import { textRef } from '@/lib/i18n/text-ref';
 import { isActive } from '@/lib/utils/abilities/engine/core/participants';
+import { isBlindTarget } from '@/lib/utils/battle/vision/invisible';
 import { sightEnvOf } from '@/lib/utils/battle/vision/light-sources';
 import { isDimmed, litSees } from '@/lib/utils/battle/vision/lit-sees';
 import { LIGHT_TEXTS } from '@/lib/utils/battle/vision/texts';
@@ -154,6 +155,7 @@ export function modeTargetHiddenText(
         return targets.some(
             (t) =>
                 t.basicInfo.side !== caster.basicInfo.side &&
+                !isBlindTarget(caster, t, participants ?? targets) &&
                 !litSees(map, caster, t, env)
         )
             ? textRef(LIGHT_TEXTS.targetOutOfSight)

@@ -244,14 +244,13 @@ it('the fallen and the allies stay known when nobody stands', () => {
 it('an invisible enemy is hidden from the players also when nobody stands', () => {
     const map = testMap(16, 10);
 
-    const { hiddenIds, invisibleIds } = partySightOf({ map, dmUserIds: null }, [
+    const { hiddenIds } = partySightOf({ map, dmUserIds: null }, [
         dead(hero),
         veiled(foes[2]),
         foes[0],
     ]);
 
     expect([...hiddenIds]).toEqual(['far']);
-    expect([...invisibleIds]).toEqual(['far']);
 });
 
 describe.each([

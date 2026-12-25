@@ -58,14 +58,14 @@ const foe = (id: string, x: number) =>
 type Hiding = 'fog' | 'dark' | 'maze' | 'invisible';
 
 const run = {
-    action: (id: string, isDM = false, by: Hiding = 'fog') =>
-        abilityActionMutation(ctx(isDM, by), {
+    action: (id: string, isDM = false, by: Hiding = 'fog', veil = false) =>
+        abilityActionMutation(ctx(isDM, by, veil), {
             participantId: 'hero',
             abilityKey: abilities.action.key,
             targetParticipantIds: [id],
         }),
-    bonusAction: (id: string, isDM = false, by: Hiding = 'fog') =>
-        bonusActionMutation(ctx(isDM, by), {
+    bonusAction: (id: string, isDM = false, by: Hiding = 'fog', veil = false) =>
+        bonusActionMutation(ctx(isDM, by, veil), {
             participantId: 'hero',
             abilityKey: abilities.bonusAction.key,
             targetParticipantId: id,
@@ -81,14 +81,14 @@ const MAPS: Record<Hiding, BattleMapConfig> = {
     invisible: MAP,
 };
 
-function ctx(isDM: boolean, by: Hiding) {
+function ctx(isDM: boolean, by: Hiding, veil: boolean) {
     const far = foe('far', 20);
 
     const c = context({
         participants: [
             hero,
             foe('near', 3),
-            by === 'invisible' ? withEffect(far, VEIL) : far,
+            veil || by === 'invisible' ? withEffect(far, VEIL) : far,
         ],
         isDM,
     });
@@ -126,6 +126,18 @@ describe.each(['action', 'bonusAction'] as const)(
                 params: undefined,
             });
         });
+
+        it.each<Hiding>(['fog', 'dark', 'maze'])(
+            'an invisible enemy hidden by %s as well is a target like in the open',
+            async (by) => {
+                const out = await run[slot]('far', false, by, true);
+
+                expect(
+                    out.participants.find((p) => p.basicInfo.id === 'far')
+                        ?.combatStats.currentHp
+                ).toBe(17);
+            }
+        );
 
         it.each<[string, string, boolean, Hiding]>([
             ['an enemy in sight', 'near', false, 'fog'],

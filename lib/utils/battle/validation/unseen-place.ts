@@ -4,7 +4,7 @@ import { occupiesCells } from '@/lib/utils/battle/grid/occupancy';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
 import { hasMapMode } from '@/lib/utils/battle/modes/registry';
 import { canInteract, isOffMap } from '@/lib/utils/battle/participant/off-map';
-import { isUnseenInvisible } from '@/lib/utils/battle/vision/invisible';
+import { isBlindTarget } from '@/lib/utils/battle/vision/invisible';
 import { isDimmed } from '@/lib/utils/battle/vision/lit-sees';
 import { LIGHT_TEXTS } from '@/lib/utils/battle/vision/texts';
 import type { BattleParticipant } from '@/types/battle';
@@ -37,7 +37,7 @@ export function unseenPlaceReason(
         !occupiesCells(target) ||
         !isHostile(map, actor, target) ||
         (isOffMap(actor) && canInteract(actor, target)) ||
-        isUnseenInvisible(target, participants)
+        isBlindTarget(actor, target, participants)
     )
         return null;
 

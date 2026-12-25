@@ -1,10 +1,17 @@
 import { type MazeGrid, mazeGridOf } from './grid';
 import { mazeLitScene } from './light';
-import { mazeVision, seesParticipant, torchSees, viewpointOf } from './vision';
+import {
+    lineClear,
+    mazeVision,
+    seesParticipant,
+    torchSees,
+    viewpointOf,
+} from './vision';
 import { canStep, wallSet } from './walls';
 
 import { cellKey } from '@/lib/utils/battle/grid/geometry';
 import { canSee } from '@/lib/utils/battle/vision/can-see';
+import { isBlindTarget } from '@/lib/utils/battle/vision/invisible';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
 
@@ -76,15 +83,31 @@ export function seesTargetLit(
     });
 }
 
+function wallsBetween(
+    grid: MazeGrid,
+    a: BattleParticipant,
+    b: BattleParticipant
+): boolean {
+    const [from, to] = [a, b].map((p) => p.battleData.position);
+
+    return !!from && !!to && !lineClear(grid, from, to);
+}
+
 export function mazeTargetHidden(
     map: BattleMapConfig | null | undefined,
     caster: BattleParticipant,
     targets: BattleParticipant[],
     participants?: BattleParticipant[]
 ): boolean {
+    const grid = mazeGridOf(map);
+
     return (
-        !!mazeGridOf(map) &&
-        targets.some((t) => !seesTargetLit(map, caster, t, participants))
+        !!grid &&
+        targets.some((t) =>
+            isBlindTarget(caster, t, participants ?? targets)
+                ? wallsBetween(grid, caster, t)
+                : !seesTargetLit(map, caster, t, participants)
+        )
     );
 }
 
