@@ -43,9 +43,10 @@ export const stashActionSchema = z.discriminatedUnion('action', [
     }),
     z.object({
         action: z.literal('setMoney'),
-        gp: money,
-        sp: money,
-        cp: money,
+        // a coin left out stays as stored
+        gp: money.optional(),
+        sp: money.optional(),
+        cp: money.optional(),
     }),
     z.object({ action: z.literal('addItem'), ...item }),
     z.object({

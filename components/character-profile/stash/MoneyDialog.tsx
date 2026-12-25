@@ -50,22 +50,28 @@ export function MoneyDialog({
 
     const [note, setNote] = useState('');
 
-    const [set, setSet] = useState<Record<Coin, string>>({
+    const [opened] = useState<Record<Coin, string>>({
         gp: String(purse.gp),
         sp: String(purse.sp),
         cp: String(purse.cp),
     });
 
+    const [set, setSet] = useState(opened);
+
+    const changed = COINS.filter((c) => set[c] !== opened[c]);
+
     const submit = async () => {
         const n = Math.floor(Number(amount));
+
+        if (mode === 'set' && changed.length === 0) return onOpenChange(false);
 
         try {
             if (mode === 'set')
                 await action.mutateAsync({
                     action: 'setMoney',
-                    gp: Math.max(0, Math.floor(Number(set.gp))),
-                    sp: Math.max(0, Math.floor(Number(set.sp))),
-                    cp: Math.max(0, Math.floor(Number(set.cp))),
+                    ...Object.fromEntries(
+                        changed.map((c) => [c, Math.floor(Number(set[c]))])
+                    ),
                 });
             else if (mode === 'spend')
                 await action.mutateAsync({
@@ -90,7 +96,7 @@ export function MoneyDialog({
 
     const hint =
         mode === 'set'
-            ? COINS.some((c) => !(Number(set[c]) >= 0))
+            ? COINS.some((c) => !set[c].trim() || !(Number(set[c]) >= 0))
                 ? tf('checkValues')
                 : undefined
             : !(Number(amount) >= 1)

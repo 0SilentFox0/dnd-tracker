@@ -16,7 +16,7 @@ export type ItemFields = {
 export type StashAction =
     | { action: 'spend'; amount: number; coin: Coin; note: string }
     | { action: 'gain'; amount: number; coin: Coin; note?: string }
-    | { action: 'setMoney'; gp: number; sp: number; cp: number }
+    | { action: 'setMoney'; gp?: number; sp?: number; cp?: number }
     | ({ action: 'addItem' } & ItemFields)
     | ({ action: 'editItem'; itemId: string } & ItemFields)
     | { action: 'useItem'; itemId: string }

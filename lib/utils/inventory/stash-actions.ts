@@ -71,7 +71,11 @@ function gainAction(s: StashState, a: Of<'gain'>): StashResult {
 }
 
 function setMoneyAction(s: StashState, a: Of<'setMoney'>): StashResult {
-    const purse = { gp: a.gp, sp: a.sp, cp: a.cp };
+    const purse = {
+        gp: a.gp ?? s.purse.gp,
+        sp: a.sp ?? s.purse.sp,
+        cp: a.cp ?? s.purse.cp,
+    };
 
     return ok(
         { ...s, purse },

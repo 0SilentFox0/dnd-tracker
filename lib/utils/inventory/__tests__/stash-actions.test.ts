@@ -42,6 +42,16 @@ describe('applyStashAction with a 12/20 table', () => {
 });
 
 describe('applyStashAction', () => {
+    it('setMoney keeps the coins it was not given', () => {
+        const r = applyStashAction(
+            { ...base(), purse: { gp: 4, sp: 2, cp: 9 } },
+            { action: 'setMoney', sp: 7 },
+            ctx
+        );
+
+        expect(r.ok && r.state.purse).toEqual({ gp: 4, sp: 7, cp: 9 });
+    });
+
     it('spend deducts and logs negative delta with note', () => {
         const r = applyStashAction(
             base(),
