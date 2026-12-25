@@ -75,7 +75,6 @@
     "lib/server/characters/core/utility-cast-plan.ts": 6,
     "lib/server/characters/operations/create.ts": 1,
     "lib/server/characters/operations/patch/writer.ts": 1,
-    "lib/server/compendium-import/plan.ts": 9,
     "lib/server/compendium-import/presentation.ts": 2,
     "lib/server/content/resources/races.ts": 3,
     "lib/server/content/resources/spells.ts": 4,

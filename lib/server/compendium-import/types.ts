@@ -73,6 +73,14 @@ export interface CustomConditionRule {
     description: string;
     markers: ConditionMarker[];
 }
+export interface AssembledRow {
+    kind: TargetKind;
+    /** With its nested entries already in */
+    body: JsonRecord;
+    /** What the source gives for each nested entry of the row, this file and earlier ones; no edits of the DM */
+    parts: JsonRecord[];
+    stored?: JsonRecord;
+}
 /** What a rule system gives the pipeline: the file format, read into the content of its campaigns */
 export interface CompendiumServer {
     /** Part of the preview fingerprint and of every stored entry: a new value asks for a new preview */
@@ -80,6 +88,8 @@ export interface CompendiumServer {
     adapt(root: Compendium, options: AdaptOptions): AdaptedCompendium;
     /** Conditions of the file as campaign rules, known ones included */
     customConditions(root: Compendium): CustomConditionRule[];
+    /** Fields of a row that follow from its nested entries, or the code of the issue when they do not */
+    complete?(row: AssembledRow): { fields?: JsonRecord; error?: string };
 }
 export type Adapter = (
     row: JsonRecord,

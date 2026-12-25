@@ -1,5 +1,12 @@
 import { stableJson } from './identity';
 import type { ExistingEntry } from './plan-types';
+import {
+    allHaveIds,
+    hasIds,
+    overlayRows,
+    rowKeys,
+    rowsByKey,
+} from './row-identity';
 import { type AdaptedEntry, issue } from './types';
 
 import { isRecord } from '@/lib/utils/common/is-record';
@@ -14,39 +21,31 @@ export function setPath(body: JsonRecord, path: (string | number)[], value: stri
         (target as JsonRecord)[path[path.length - 1]] = value;
 }
 
-/** An empty source list says nothing about its rows: plain values are replaced as a whole, records may be the DM's own */
-const mergesById = (source: unknown[], local: unknown[]) =>
-    source.length
-        ? source.every((x) => isRecord(x) && typeof x.id === 'string')
-        : local.every(isRecord);
+const same = (a: unknown, b: unknown) => stableJson(a) === stableJson(b);
 
+const isBlank = (value: unknown) =>
+    value === undefined ||
+    value === null ||
+    value === '' ||
+    (typeof value === 'object' && Object.keys(value).length === 0);
+
+/** What the source wrote, as it is stored now; rows and keys it never had are left out */
 export function managedProjection(local: unknown, baseline: unknown): unknown {
-    if (
-        Array.isArray(local) &&
-        Array.isArray(baseline) &&
-        mergesById(baseline, local)
-    ) {
-        const ids = new Set(baseline.map((x) => (x as JsonRecord).id));
+    if (Array.isArray(local) && Array.isArray(baseline)) {
+        if (hasIds(baseline)) {
+            const known = rowsByKey(baseline);
 
-        return local
-            .filter((x) => isRecord(x) && ids.has(x.id))
-            .map((x) =>
-                managedProjection(
-                    x,
-                    baseline.find(
-                        (b) => isRecord(b) && b.id === (x as JsonRecord).id
-                    )
-                )
-            );
+            return [...rowsByKey(local)]
+                .filter(([key]) => known.has(key))
+                .map(([key, row]) => managedProjection(row, known.get(key)));
+        }
+
+        if (!baseline.length && local.every(isRecord)) return [];
+
+        // Id-less arrays of equal length are compared element-wise so schema defaults added on save do not read as local edits.
+        if (local.length === baseline.length)
+            return local.map((x, i) => managedProjection(x, baseline[i]));
     }
-
-    // Id-less arrays of equal length are compared element-wise so schema defaults added on save do not read as local edits.
-    if (
-        Array.isArray(local) &&
-        Array.isArray(baseline) &&
-        local.length === baseline.length
-    )
-        return local.map((x, i) => managedProjection(x, baseline[i]));
 
     if (isRecord(local) && isRecord(baseline))
         return Object.fromEntries(
@@ -57,6 +56,62 @@ export function managedProjection(local: unknown, baseline: unknown): unknown {
         );
 
     return local;
+}
+
+/** The rows and keys of `value` that `source` names, each of them whole */
+export function sourcePart(value: unknown, source: unknown): unknown {
+    if (Array.isArray(value) && Array.isArray(source) && hasIds(source)) {
+        const named = rowsByKey(source);
+
+        return [...rowsByKey(value)]
+            .filter(([key]) => named.has(key))
+            .map(([key, row]) => sourcePart(row, named.get(key)));
+    }
+
+    if (isRecord(value) && isRecord(source))
+        return Object.fromEntries(
+            Object.keys(source).map((k) => [k, sourcePart(value[k], source[k])])
+        );
+
+    return value;
+}
+
+/** Whether the stored value already says all that `next` does */
+export const isStored = (stored: unknown, next: unknown, source = next) =>
+    same(sourcePart(stored, source), next);
+
+/** Rows and keys of the DM that `managedProjection` leaves out. The `src` of an image is ours: `keepImageSrc` carries it over */
+function hasLocalParts(local: unknown, baseline: unknown): boolean {
+    if (Array.isArray(local)) {
+        const known = Array.isArray(baseline) ? baseline : [];
+
+        if (hasIds(known)) {
+            const keys = rowKeys(local);
+
+            const rows = rowsByKey(known);
+
+            return local.some(
+                (row, i) =>
+                    !rows.has(keys[i] ?? '') ||
+                    hasLocalParts(row, rows.get(keys[i] ?? ''))
+            );
+        }
+
+        return (
+            local.length !== known.length ||
+            local.some((row, i) => hasLocalParts(row, known[i]))
+        );
+    }
+
+    if (!isRecord(local)) return false;
+
+    const known = isRecord(baseline) ? baseline : {};
+
+    return Object.entries(local).some(([key, value]) =>
+        known[key] === undefined
+            ? !isBlank(value) && !(key === 'src' && 'mediaId' in local)
+            : hasLocalParts(value, known[key])
+    );
 }
 
 export const imageSrcs = (nodes: unknown[]) =>
@@ -92,57 +147,109 @@ export function keepImageSrc(local: unknown[], incoming: unknown[]): unknown[] {
     });
 }
 
+function mergeList(
+    local: unknown[],
+    baseline: unknown[],
+    incoming: unknown[],
+    onLoss: () => void
+): unknown[] {
+    if (
+        allHaveIds(baseline) &&
+        allHaveIds(incoming) &&
+        baseline.length + incoming.length > 0
+    ) {
+        const known = rowsByKey(baseline);
+
+        return overlayRows(local, incoming, (row, next, key) =>
+            mergeValue(row, known.get(key), next, onLoss)
+        );
+    }
+
+    const edited = !same(managedProjection(local, baseline), baseline);
+
+    if (!edited && same(baseline, incoming)) return local;
+
+    if (hasLocalParts(local, baseline) && !same(local, incoming)) onLoss();
+
+    return keepImageSrc(local, incoming);
+}
+
+/**
+ * The incoming value over the local one. Rows with an id are merged one by one; a list without ids is
+ * taken whole, the local one while the source did not change. `onLoss` is called where the result
+ * drops or replaces something the DM added and `managedProjection` does not see.
+ */
 export function mergeValue(
     local: unknown,
     baseline: unknown,
-    incoming: unknown
+    incoming: unknown,
+    onLoss: () => void
 ): unknown {
-    if (
-        Array.isArray(incoming) &&
-        Array.isArray(local) &&
-        mergesById(incoming, local)
-    ) {
-        const byId = new Map(
-            local.map((x) => [isRecord(x) ? x.id : stableJson(x), x])
+    if (Array.isArray(local) && Array.isArray(incoming))
+        return mergeList(
+            local,
+            Array.isArray(baseline) ? baseline : [],
+            incoming,
+            onLoss
         );
 
-        for (const row of incoming)
-            byId.set(
-                (row as JsonRecord).id,
-                mergeValue(
-                    byId.get((row as JsonRecord).id),
-                    Array.isArray(baseline)
-                        ? baseline.find(
-                              (x) =>
-                                  isRecord(x) && x.id === (row as JsonRecord).id
-                          )
-                        : undefined,
-                    row
-                )
-            );
+    if (isRecord(local) && isRecord(incoming)) {
+        const known = isRecord(baseline) ? baseline : {};
 
-        return [...byId.values()];
-    }
-
-    if (Array.isArray(incoming) && Array.isArray(local))
-        return keepImageSrc(local, incoming);
-
-    if (isRecord(local) && isRecord(incoming))
         return {
             ...local,
             ...Object.fromEntries(
-                Object.entries(incoming).map(([k, v]) => [
+                Object.entries(incoming)
+                    .filter(([k, v]) => v !== undefined || k in known)
+                    .map(([k, v]) => [
+                        k,
+                        mergeValue(local[k], known[k], v, onLoss),
+                    ])
+            ),
+        };
+    }
+
+    if (baseline === undefined && !isBlank(local) && !same(local, incoming))
+        onLoss();
+
+    return incoming;
+}
+
+/**
+ * Writes a nested entry (a subclass, a subrace) into the parent it shares with others; `source` tells
+ * which rows are its own. A `fresh` one only adds: what the parent already says is not its to change.
+ */
+export function mergeNested(
+    parent: unknown,
+    nested: unknown,
+    source: unknown,
+    fresh: boolean
+): unknown {
+    if (
+        Array.isArray(parent) &&
+        Array.isArray(nested) &&
+        Array.isArray(source) &&
+        hasIds(source)
+    ) {
+        const own = rowsByKey(source);
+
+        return overlayRows(parent, nested, (row, next, key) =>
+            mergeNested(row, next, own.get(key), fresh)
+        );
+    }
+
+    if (isRecord(parent) && isRecord(nested) && isRecord(source))
+        return {
+            ...parent,
+            ...Object.fromEntries(
+                Object.keys(source).map((k) => [
                     k,
-                    mergeValue(
-                        local[k],
-                        isRecord(baseline) ? baseline[k] : undefined,
-                        v
-                    ),
+                    mergeNested(parent[k], nested[k], source[k], fresh),
                 ])
             ),
         };
 
-    return incoming;
+    return fresh && !isBlank(parent) ? parent : nested;
 }
 
 export function reconcile(
@@ -160,22 +267,19 @@ export function reconcile(
 
         const baseline = existing.baseline[field];
 
-        const changed =
-            stableJson(managedProjection(local, baseline)) !==
-            stableJson(baseline);
+        let conflict = !same(managedProjection(local, baseline), baseline);
 
-        if (
-            changed &&
-            !overwrite &&
-            stableJson(local) !== stableJson(incoming)
-        ) {
+        const merged = mergeValue(local, baseline, incoming, () => {
+            conflict = true;
+        });
+
+        if (conflict && !overwrite && !same(local, incoming)) {
             entry.issues.push(
                 issue('LOCAL_CONFLICT', `${entry.key}.${field}`, 'warning')
             );
             result[field] = local;
-        } else result[field] = mergeValue(local, baseline, incoming);
+        } else result[field] = merged;
     }
 
     return result;
 }
-

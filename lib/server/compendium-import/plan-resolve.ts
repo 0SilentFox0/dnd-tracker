@@ -1,5 +1,5 @@
 import { canonicalKey, nameKey, sameEdition, sameSource } from './identity';
-import { mergeValue, setPath } from './plan-merge';
+import { mergeNested, setPath } from './plan-merge';
 import type { ExistingEntry, PlannedWrite, PlanState, Resolved } from './plan-types';
 import { type AdaptedEntry, type CompendiumRef, issue } from './types';
 
@@ -182,9 +182,20 @@ export function mergeIntoParent(
     ps: PlanState,
     entry: AdaptedEntry,
     parent: Resolved,
-    body: JsonRecord
+    nested: { body: JsonRecord; sourceBody: JsonRecord }
 ) {
-    const merged = mergeValue(parent.body, {}, body) as JsonRecord;
+    const old = ps.existing.get(entry.key);
+
+    const fresh =
+        (!old || old.missing === true) &&
+        !ps.context.overwriteKeys?.includes(entry.key);
+
+    const merged = mergeNested(
+        parent.body,
+        nested.body,
+        nested.sourceBody,
+        fresh
+    ) as JsonRecord;
 
     const parentWrite = ps.planned.get(parent.key);
 

@@ -88,6 +88,7 @@ async function planFor(
         {
             ...ctx,
             adapterVersion: compendium.version,
+            complete: compendium.complete,
             overwriteKeys: input.overwriteKeys,
             excludedKeys: input.excludedKeys,
             allowMixedEdition: input.allowMixedEdition,

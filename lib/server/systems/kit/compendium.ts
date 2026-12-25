@@ -19,6 +19,7 @@ export {
     type Adapter,
     type AdapterContext,
     type AdaptOptions,
+    type AssembledRow,
     type CompendiumRef,
     type CompendiumServer,
     type ConditionMarker,

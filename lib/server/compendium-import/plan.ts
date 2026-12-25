@@ -1,11 +1,11 @@
 import { domainSchemaOf } from './domain-schemas';
-import { digest, nameKey, stableJson } from './identity';
-import { managedProjection, reconcile } from './plan-merge';
+import { digest, nameKey } from './identity';
+import { isStored, reconcile, sourcePart } from './plan-merge';
 import { bindRefs, expectedKind, mergeIntoParent, refKey, resolveRef } from './plan-resolve';
+import { revalidateWrites } from './plan-revalidate';
 import { type ExistingEntry, type ImportPlan, type PlanContext, type PlannedWrite, type PlanState, type SavedWrite } from './plan-types';
 import { type AdaptedCompendium, type AdaptedEntry, issue } from './types';
 
-import { isRecord } from '@/lib/utils/common/is-record';
 import type { JsonRecord } from '@/lib/utils/compendium-import/parse';
 
 export { expectedKind, refKey };
@@ -71,11 +71,27 @@ function disambiguateName(
     ps.usedNames.get(entry.kind)!.add(name.toLowerCase());
 }
 
+/** A schema default fills only what is not stored yet: the source does not name every field a DM can */
+function withStored(
+    parsed: JsonRecord,
+    body: JsonRecord,
+    old: ExistingEntry | undefined
+): JsonRecord {
+    if (!old || old.missing) return parsed;
+
+    return Object.fromEntries(
+        Object.entries(parsed).map(([field, value]) => [
+            field,
+            body[field] === undefined ? (old.body[field] ?? value) : value,
+        ])
+    );
+}
+
 function validateStandalone(
     ps: PlanState,
     entry: AdaptedEntry,
-    body: JsonRecord,
-    sourceBody: JsonRecord
+    old: ExistingEntry | undefined,
+    { body, sourceBody }: { body: JsonRecord; sourceBody: JsonRecord }
 ) {
     const schema = domainSchemaOf(entry.kind);
 
@@ -83,7 +99,7 @@ function validateStandalone(
 
     if (parsed?.success)
         return {
-            body: parsed.data as JsonRecord,
+            body: withStored(parsed.data as JsonRecord, body, old),
             sourceBody: schema!.parse({
                 ...sourceBody,
                 name: (parsed.data as JsonRecord).name,
@@ -148,6 +164,42 @@ function visitEntry(ps: PlanState, key: string) {
     ps.states.set(key, 'done');
 }
 
+/** Both sides with the schema defaults in, so that what differs from the local value is the DM's. A nested entry is a part of its stored parent. */
+function comparable(
+    entry: AdaptedEntry,
+    old: ExistingEntry,
+    bound: JsonRecord
+) {
+    const schema = domainSchemaOf(entry.kind);
+
+    const rest = entry.mergeParent ? old.body : {};
+
+    const parse = (body: JsonRecord) => {
+        const parsed = schema?.safeParse({ ...rest, ...body });
+
+        return parsed?.success ? (parsed.data as JsonRecord) : body;
+    };
+
+    const named = (parsed: JsonRecord, body: JsonRecord) =>
+        Object.fromEntries(
+            Object.keys(body)
+                .filter((k) => body[k] !== undefined)
+                .map((k) => [k, parsed[k]])
+        );
+
+    const baseline = parse(old.baseline);
+
+    return {
+        incoming: named(parse(bound), bound),
+        existing: {
+            ...old,
+            baseline: entry.mergeParent
+                ? named(baseline, old.baseline)
+                : baseline,
+        },
+    };
+}
+
 function reconcileBody(
     ps: PlanState,
     entry: AdaptedEntry,
@@ -169,10 +221,13 @@ function reconcileBody(
 
     const sourceBody = structuredClone(body);
 
-    body = reconcile(body, old, entry, overwrite);
+    if (old && !old.missing) {
+        const { incoming, existing } = comparable(entry, old, body);
 
-    if (entry.mergeParent)
-        body = managedProjection(body, sourceBody) as JsonRecord;
+        body = reconcile(incoming, existing, entry, overwrite);
+    }
+
+    if (entry.mergeParent) body = sourcePart(body, sourceBody) as JsonRecord;
 
     return { body, sourceBody };
 }
@@ -200,15 +255,13 @@ function placeEntry(
 
     if (parent) {
         localId = parent.localId;
-        mergeIntoParent(ps, entry, parent, body);
+        mergeIntoParent(ps, entry, parent, { body, sourceBody });
     } else if (!entry.mergeParent) {
         disambiguateName(ps, entry, body, localId, !old);
-        ({ body, sourceBody } = validateStandalone(
-            ps,
-            entry,
+        ({ body, sourceBody } = validateStandalone(ps, entry, old, {
             body,
-            sourceBody
-        ));
+            sourceBody,
+        }));
     }
 
     return { body, sourceBody, localId };
@@ -229,7 +282,7 @@ function buildWrite(
     const unchanged =
         old &&
         !old.missing &&
-        stableJson(managedProjection(old.body, body)) === stableJson(body);
+        isStored(old.body, body, entry.mergeParent ? sourceBody : body);
 
     const baseline = structuredClone(sourceBody);
 
@@ -254,63 +307,6 @@ function buildWrite(
               : 'create',
         ...(entry.mergeParent && { nested: true }),
     };
-}
-
-function resolveSubclassLevel(ps: PlanState, row: PlannedWrite) {
-    if (
-        !Array.isArray(row.body.subclasses) ||
-        !row.body.subclasses.length ||
-        row.body.subclassLevel
-    )
-        return;
-
-    const levels = row.body.subclasses.map((v) =>
-        isRecord(v) && Array.isArray(v.features)
-            ? Math.min(...v.features.map((f) => Number(isRecord(f) && f.level)))
-            : Infinity
-    );
-
-    if (
-        levels.every(
-            (l) => Number.isInteger(l) && l > 0 && l <= 20 && l === levels[0]
-        )
-    ) {
-        row.body.subclassLevel = levels[0];
-
-        if (row.baseline) row.baseline.subclassLevel = levels[0];
-    } else ps.errors.push(issue('SUBCLASS_LEVEL_REQUIRED', row.key, 'error'));
-}
-
-/** Nested assembly may have changed parent bodies: validate the final bodies again. */
-function revalidateWrites(ps: PlanState) {
-    for (const row of ps.writes.filter((r) => !r.nested)) {
-        // A dependency alias may point at a row being created by this very plan; only actual local bindings can turn a derived parent write into an update.
-        const previous =
-            ps.context.existing.find((e) => e.key === row.key) ??
-            Object.values(ps.context.bindings ?? {}).find(
-                (e) => e.localId === row.localId && !ps.byKey.has(e.key)
-            );
-
-        resolveSubclassLevel(ps, row);
-
-        const validated = domainSchemaOf(row.kind)?.safeParse(row.body);
-
-        if (validated?.success) row.body = validated.data as JsonRecord;
-
-        if (previous && !previous.missing)
-            row.operation =
-                stableJson(managedProjection(previous.body, row.body)) ===
-                stableJson(row.body)
-                    ? 'unchanged'
-                    : 'update';
-
-        if (!validated?.success)
-            ps.errors.push(
-                issue('DOMAIN_SCHEMA', row.key, 'error', {
-                    variant: 'combined',
-                })
-            );
-    }
 }
 
 function reuseNamedSchools(

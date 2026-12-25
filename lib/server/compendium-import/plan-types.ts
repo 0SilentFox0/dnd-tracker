@@ -1,4 +1,9 @@
-import type { AdaptedEntry, Edition, ImportIssue } from './types';
+import type {
+    AdaptedEntry,
+    CompendiumServer,
+    Edition,
+    ImportIssue,
+} from './types';
 
 import type { JsonRecord } from '@/lib/utils/compendium-import/parse';
 
@@ -21,6 +26,7 @@ export interface PlanContext {
     excludedKeys?: readonly string[];
     occupiedNames?: Record<string, Array<{ id: string; name: string }>>;
     settingsHash?: string;
+    complete?: CompendiumServer['complete'];
 }
 export interface PlannedWrite extends AdaptedEntry {
     provenance?: boolean;
