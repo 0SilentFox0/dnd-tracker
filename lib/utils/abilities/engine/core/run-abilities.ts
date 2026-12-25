@@ -93,6 +93,16 @@ const grantedByThisAct = (
     !!ownCasts?.includes(grantedBy.castId) &&
     ACT_EVENTS.has(event.type);
 
+const answers = (
+    ability: ResolvedAbility,
+    event: AbilityEvent,
+    owner: BattleParticipant,
+    ps: BattleParticipant[],
+    ctx: AbilityRunContext
+): boolean =>
+    !grantedByThisAct(ability, event, ctx) &&
+    triggerMatches(ability.trigger, event, owner, ps);
+
 // A self-targeted effect must test the creature type of the event's target, not the owner's own
 function perTargetEvent(
     event: AbilityEvent,
@@ -180,9 +190,7 @@ function runOwnerAbilities(
         )
             continue;
 
-        if (grantedByThisAct(ability, event, ctx)) continue;
-
-        if (!triggerMatches(ability.trigger, event, owner, ps)) continue;
+        if (!answers(ability, event, owner, ps, ctx)) continue;
 
         const perTarget = hasCreatureTypeCondition(ability.condition);
 

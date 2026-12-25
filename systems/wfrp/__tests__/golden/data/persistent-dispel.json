@@ -49,6 +49,7 @@
           }
          }
         ],
+        "castId": "mage:Ward Shell@1#0",
         "casterId": "mage"
        },
        "id": "spell:Ward Shell#0@mage",
@@ -172,6 +173,7 @@
           }
          }
         ],
+        "castId": "mage:Ward Shell@1#0",
         "casterId": "mage"
        },
        "id": "spell:Ward Shell#0@mage",
@@ -236,6 +238,7 @@
           }
          }
         ],
+        "castId": "mage:Ward Shell@1#0",
         "casterId": "mage"
        },
        "id": "spell:Ward Shell#0@mage",
@@ -314,6 +317,7 @@
           }
          }
         ],
+        "castId": "mage:Ward Shell@1#0",
         "casterId": "mage"
        },
        "id": "spell:Ward Shell#0@mage",
@@ -373,6 +377,7 @@
           }
          }
         ],
+        "castId": "mage:Ward Shell@1#0",
         "casterId": "mage"
        },
        "id": "spell:Ward Shell#0@mage",

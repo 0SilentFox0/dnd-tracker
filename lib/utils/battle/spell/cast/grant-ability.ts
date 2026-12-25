@@ -23,6 +23,7 @@ import type { Outcome } from '@/lib/utils/battle/spell/cast/state';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { SpellEffect } from '@/lib/utils/spells/model/schema';
 import type { ResolvedAbility } from '@/types/abilities';
+import type { ActiveEffect } from '@/types/battle';
 
 interface GrantAbilityInput {
     flow: ActionFlow;
@@ -41,6 +42,12 @@ interface GrantAbilityInput {
 
 export const withCasterDc = (a: Ability, dc: number | undefined): Ability =>
     dc !== undefined && a.save ? { ...a, save: { ...a.save, dc } } : a;
+
+const saveEndsAt = (
+    ability: NonNullable<ActiveEffect['saveEnds']>['ability'] | undefined,
+    dc: number | undefined
+): Pick<ActiveEffect, 'saveEnds'> =>
+    ability && dc !== undefined ? { saveEnds: { ability, dc } } : {};
 
 export function applyGrantAbilities({
     flow,
@@ -154,13 +161,7 @@ export function applyGrantAbilities({
                     rounds,
                     stackable: false,
                     ...(anchor && { linkedTo: anchor }),
-                    ...(effect.saveEnds &&
-                        saveDc !== undefined && {
-                            saveEnds: {
-                                ability: effect.saveEnds.ability,
-                                dc: saveDc,
-                            },
-                        }),
+                    ...saveEndsAt(effect.saveEnds?.ability, saveDc),
                     ...(frozenModifiers && {
                         abilityEffects: frozenModifiers.map(
                             ({ duration: _d, target: _t, ...rest }) => rest
