@@ -49,6 +49,26 @@ describe('listCharacters status filter', () => {
         ).toMatchObject({ status: 'active' });
     });
 
+    it.each(['', '?compact=1', '?type=player'])(
+        'a player gets no story of the heroes of others: %s',
+        async (qs) => {
+            vi.mocked(apiAuth.requireCampaignAccess).mockResolvedValue({
+                userId: 'u',
+                isDM: false,
+                campaign: { rules: DEFAULT_RULES },
+            } as never);
+
+            await list(qs);
+
+            const select = vi.mocked(prisma.character.findMany).mock.calls[0][0]
+                ?.select;
+
+            expect(select).toBeTruthy();
+            for (const column of ['goals', 'notes', 'background'])
+                expect(select).not.toHaveProperty(column);
+        }
+    );
+
     it('чернетки для гравця — 403', async () => {
         vi.mocked(apiAuth.requireCampaignAccess).mockResolvedValue({
             userId: 'u',

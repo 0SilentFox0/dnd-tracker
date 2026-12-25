@@ -362,7 +362,7 @@
           "i2": "\"Magic\" - the spellbook.",
           "i3": "\"Inventory\" - equipment, backpack and money.",
           "i4": "\"Traits\" - levels, choices and the progression tree.",
-          "i5": "\"Story\" - biography, goals and your personal notes (the DM can't see them)."
+          "i5": "\"Story\" - biography, goals (the DM sees them too) and your personal notes (only you see them)."
         },
         "b2": "A new level comes after battles; a level-up marker will appear on the sheet."
       },
@@ -613,7 +613,7 @@
       },
       "s2": {
         "heading": "Notes and goals",
-        "b0": "Your notes and private goals are visible only to you. The DM does not read them, so it is safe to write plans and suspicions here."
+        "b0": "Your notes are visible only to you. The DM does not read them, so it is safe to write plans and suspicions there. If the hero passes to another player, the notes are erased. The DM sees your goals, \"Secret goal\" included, and can change them; the other players do not see them."
       }
     }
   },

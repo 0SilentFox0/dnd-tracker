@@ -143,6 +143,7 @@
     "deleteConfirm": "Delete goal “{name}”?",
     "title": "GOALS",
     "empty": "No goals yet.",
+    "audience": "The DM sees your goals, a secret one included. Other players do not.",
     "statusLabel": "Status of “{name}”: {status}",
     "status": {
       "active": "active",

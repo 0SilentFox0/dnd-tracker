@@ -74,6 +74,20 @@ describe('Історія', () => {
         ).toHaveLength(1);
     });
 
+    it('the player reads who sees the goals; the DM needs no hint', () => {
+        const hint = 'characterProfile.goals.audience';
+
+        const { unmount } = inProfile(
+            withSheet({ viewer: { isDM: false, isOwner: true } })
+        );
+
+        expect(screen.getByText(hint)).toBeTruthy();
+        unmount();
+
+        inProfile(withSheet({ viewer: { isDM: true, isOwner: false } }));
+        expect(screen.queryByText(hint)).toBeNull();
+    });
+
     it('Enter in the goal title saves the goal, not the form around it', async () => {
         inProfile(sheetFixture);
 

@@ -41,6 +41,9 @@ export function GoalList({ editor }: { editor: GoalEditor }) {
 
     return (
         <HudSection panel title={t('title')}>
+            {!viewer.isDM && (
+                <p className="mb-2 text-sm text-hud-muted">{t('audience')}</p>
+            )}
             {goals.length === 0 && (
                 <p className="text-sm text-hud-muted">{t('empty')}</p>
             )}
