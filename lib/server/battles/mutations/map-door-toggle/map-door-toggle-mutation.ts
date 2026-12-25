@@ -5,9 +5,11 @@ import {
     isActive,
 } from '@/lib/utils/abilities/engine/core/participants';
 import { canActNow, currentOf } from '@/lib/utils/battle/common/control';
+import { areEdgesKnown } from '@/lib/utils/battle/fog/edges-in-sight';
 import { cellKey, cellsOf, gridOf } from '@/lib/utils/battle/grid';
 import { parseEdgeKey } from '@/lib/utils/battle/grid/walls';
 import { baseDoorsOf } from '@/lib/utils/battle/map-storage/effective-map';
+import { fogContextOf } from '@/lib/utils/battle/pipeline/fog-filter';
 import type {
     BattleMutationContext,
     MutationResult,
@@ -139,7 +141,20 @@ export function mapDoorToggleMutation(
         events: [
             actor
                 ? actorEvent(ctx.scene.round, actor, text)
-                : dmEvent(ctx.scene.round, text),
+                : dmEvent(
+                      ctx.scene.round,
+                      text,
+                      undefined,
+                      undefined,
+                      undefined,
+                      areEdgesKnown(
+                          fogContextOf(ctx.meta),
+                          ctx.participants,
+                          [body.edge]
+                      )
+                          ? undefined
+                          : { dmOnly: true }
+                  ),
         ],
         scene: { mapState: { ...state, doors } },
     };

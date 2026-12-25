@@ -26,6 +26,10 @@ const access = vi.hoisted(() => ({ resolveMapReadVersion: vi.fn() }));
 
 vi.mock('@/lib/server/battle-maps/player-access', () => access);
 
+const fog = vi.hoisted(() => ({ isMapFogged: vi.fn() }));
+
+vi.mock('@/lib/server/battle-maps/player-tiles', () => fog);
+
 import { POST as clone } from '../[mapId]/clone/route';
 import { DELETE, GET, PUT } from '../[mapId]/route';
 import { GET as list, POST } from '../route';
@@ -72,8 +76,10 @@ beforeEach(() => {
     access.resolveMapReadVersion.mockImplementation(
         async (_c: string, _m: string, _dm: boolean, requested?: number) => ({
             version: requested,
+            battleIds: ['b1'],
         })
     );
+    fog.isMapFogged.mockResolvedValue(false);
     svc.getMap.mockResolvedValue(full);
     svc.getMapMeta.mockResolvedValue(full);
 });
@@ -187,6 +193,28 @@ describe('maps routes', () => {
             isDM: true,
         });
         expect((await read()).map).toEqual(stored.map);
+    });
+
+    it('GET ?version=N under a fog the DM opens by hand: the walls come with the scene, cut, and never from here', async () => {
+        fog.isMapFogged.mockResolvedValue(true);
+
+        const read = () =>
+            GET(send('GET', undefined, undefined, '?version=2'), ctx);
+
+        const refused = await read();
+
+        expect(refused.status).toBe(403);
+        expect(refused.headers.get('Cache-Control') ?? '').not.toContain(
+            'immutable'
+        );
+        expect(fog.isMapFogged).toHaveBeenCalledWith(['b1']);
+        expect(svc.getMap).not.toHaveBeenCalled();
+
+        auth.requireCampaignAccess.mockResolvedValue({
+            userId: 'dm',
+            isDM: true,
+        });
+        expect((await read()).status).toBe(200);
     });
 
     it('GET ?version=N of another campaign is 403 before any geometry is loaded', async () => {

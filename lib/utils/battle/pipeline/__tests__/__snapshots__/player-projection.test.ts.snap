@@ -874,15 +874,7 @@ exports[`what a player gets from fully filled objects > the fields of the delta 
     "gone",
   ],
   "scene": {
-    "bars": {
-      "add": [],
-      "remove": [
-        "2,2|2,3",
-      ],
-    },
     "completedAt": null,
-    "lights": null,
-    "look": null,
     "map": {
       "ambientLight": "dim",
       "artBaked": true,
@@ -969,12 +961,6 @@ exports[`what a player gets from fully filled objects > the fields of the delta 
     },
     "turnIndex": 1,
     "turnStartedAt": "2026-01-01T00:01:00.000Z",
-    "walls": {
-      "add": [
-        "1,1|1,2",
-      ],
-      "remove": [],
-    },
   },
   "version": 4,
 }

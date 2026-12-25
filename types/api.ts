@@ -43,6 +43,7 @@ import type {
     BattleMapConfig,
     BattleMapRef,
     BattleMapState,
+    DoorState,
     MapLight,
     MapLook,
     MapStateDelta,
@@ -134,6 +135,9 @@ export interface ClientBattleDelta {
         wallSegments?: RecordDiff<WallSegment>;
         walls?: EdgeDiff;
         bars?: EdgeDiff;
+        blocked?: EdgeDiff;
+        sightBlocked?: EdgeDiff;
+        doors?: RecordDiff<DoorState>;
         mapState?: MapStateDelta;
         mapRef?: BattleMapRef;
         maze?: Partial<Omit<MazeConfig, 'walls'>>;

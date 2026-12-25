@@ -12,10 +12,12 @@ import {
     playerIdsOf,
     sidesOf,
 } from '@/lib/utils/battle/vision/lookers';
+import type { BattleScene } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';
 import type {
     BattleMapConfig,
     BattleMapState,
+    FogMode,
     FogState,
 } from '@/types/battle-grid';
 
@@ -23,6 +25,7 @@ export interface FogContext {
     map: BattleMapConfig | null | undefined;
     fog?: FogState;
     doors?: BattleMapState['doors'];
+    removedEdges?: BattleMapState['removedEdges'];
     dmUserIds: DmIds;
 }
 
@@ -38,6 +41,14 @@ export type FogViewOptions = FogOptions & {
 
 export const fogModeOf = ({ map, fog }: Omit<FogContext, 'dmUserIds'>) =>
     hasMapMode(map) ? 'off' : (fog?.mode ?? 'off');
+
+/** Under a fog the DM opens by hand the server composes the map of a player and leaves out what is hidden: no edges of the library, no cells of the tiles are added to it */
+export const isMapComposed = ({
+    isDM,
+    map,
+    mapState,
+}: Pick<BattleScene, 'isDM' | 'map' | 'mapState'>): boolean =>
+    !isDM && fogModeOf({ map, fog: mapState?.fog }) === 'reveal';
 
 /** The single fog visibility computation shared by the battle map hook and the server redaction. */
 const viewOfAny = (
@@ -75,6 +86,7 @@ export interface FogSight {
     hiddenIds: Set<string>;
     /** Cells at least one viewer sees; null when there is no fog */
     visible: ReadonlySet<string> | null;
+    mode: FogMode;
 }
 
 function fogSight(
@@ -84,6 +96,8 @@ function fogSight(
 ): FogSight {
     const { map } = ctx;
 
+    const mode = fogModeOf(ctx);
+
     const isOwn = (p: BattleParticipant) =>
         userIds.includes(p.basicInfo.controlledBy);
 
@@ -91,8 +105,8 @@ function fogSight(
         .filter((p) => p.battleData.position && isOffMap(p) && !isOwn(p))
         .map((p) => p.basicInfo.id);
 
-    if (!map || fogModeOf(ctx) === 'off')
-        return { hiddenIds: new Set(offMapIds), visible: null };
+    if (!map || mode === 'off')
+        return { hiddenIds: new Set(offMapIds), visible: null, mode: 'off' };
 
     const { visible, visibleIds: seen } = viewOfAny({ ...ctx, map }, participants, {
         userIds,
@@ -118,7 +132,7 @@ function fogSight(
             .map((p) => p.basicInfo.id),
     ]);
 
-    return { hiddenIds, visible };
+    return { hiddenIds, visible, mode };
 }
 
 /** Placed participants that none of `userIds` can currently see; empty when fog is off. */

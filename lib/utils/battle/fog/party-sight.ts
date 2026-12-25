@@ -69,7 +69,11 @@ export function partySightOf(
     ctx: FogContext,
     participants: BattleParticipant[]
 ): PartySight {
-    const { hiddenIds: fogged, visible } = fogSightOfPlayers(ctx, participants);
+    const {
+        hiddenIds: fogged,
+        visible,
+        mode,
+    } = fogSightOfPlayers(ctx, participants);
 
     const { map, dmUserIds } = ctx;
 
@@ -77,7 +81,14 @@ export function partySightOf(
 
     const invisibleIds = new Set<string>();
 
-    if (!map) return { hiddenIds, invisibleIds, litUnseenIds: NOBODY, visible };
+    if (!map)
+        return {
+            hiddenIds,
+            invisibleIds,
+            litUnseenIds: NOBODY,
+            visible,
+            mode,
+        };
 
     const userIds = playerIdsOf(participants, dmUserIds);
 
@@ -112,5 +123,6 @@ export function partySightOf(
         invisibleIds,
         litUnseenIds: litByUnseen(map, participants, hiddenIds),
         visible,
+        mode,
     };
 }

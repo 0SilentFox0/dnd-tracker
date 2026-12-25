@@ -11,8 +11,18 @@ const getSessionUserId = vi.hoisted(() => vi.fn());
 
 vi.mock('@/lib/server/battles/read-battle', () => ({ readBattleScene }));
 vi.mock('@/lib/auth', () => ({ getSessionUserId }));
+
+const member = vi.hoisted(() => ({ isDM: false }));
+
 vi.mock('@/lib/server/campaigns/access', () => ({
-    requireCampaignMember: vi.fn(async () => ({})),
+    requireCampaignMember: vi.fn(async () => member),
+}));
+
+const getMap = vi.hoisted(() => vi.fn());
+
+vi.mock('@/lib/server/battle-maps/library-service', () => ({ getMap }));
+vi.mock('@/lib/server/battle-maps/player-tiles', () => ({
+    getSceneTiles: vi.fn(async () => ({ version: 1, chunks: {} })),
 }));
 vi.mock('@/lib/server/battles/demo-encounter', () => ({
     buildDemoEncounter: vi.fn(async () => []),
@@ -27,6 +37,31 @@ describe('BattlePage (server)', () => {
     beforeEach(() => {
         vi.clearAllMocks();
         getSessionUserId.mockResolvedValue('u1');
+        member.isDM = false;
+    });
+
+    it.each([
+        ['reveal', false, false],
+        ['reveal', true, true],
+        ['vision', false, true],
+    ])('fog "%s", DM %s: the walls of the library are in the page: %s', async (mode, isDM, told) => {
+        member.isDM = isDM;
+        getMap.mockResolvedValue({ campaignId: 'c1', walls: ['7:7:e'], bars: [] });
+        readBattleScene.mockResolvedValue(
+            NextResponse.json({
+                id: 'b1',
+                version: 4,
+                isDM,
+                mapRef: { mapId: 'm1', version: 1 },
+                map: { cols: 9, rows: 9 },
+                mapState: { fog: { mode, revealed: [], visionRadius: 8 } },
+            })
+        );
+
+        const page = JSON.stringify(await BattlePage({ params }));
+
+        expect(page.includes('7:7:e')).toBe(told);
+        expect(page).toContain('chunks');
     });
 
     it('кладе в кеш ту саму сцену, що віддає GET, під ключем useBattle', async () => {

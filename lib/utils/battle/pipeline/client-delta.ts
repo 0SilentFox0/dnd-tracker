@@ -1,16 +1,12 @@
+import { mapChange } from './map-change';
 import { publicPending } from './public-pending';
 
 import { BattleStatus } from '@/lib/constants/battle';
-import { diffEdges, EDGE_DIFF_LIMIT } from '@/lib/utils/battle/grid/edge-diff';
-import { diffRecord } from '@/lib/utils/battle/grid/record-diff';
-import { diffTerrain } from '@/lib/utils/battle/grid/terrain';
 import { diffMapState } from '@/lib/utils/battle/map-storage/effective-map';
 import {
     clientMapOf,
     persistedMap,
 } from '@/lib/utils/battle/map-storage/persisted-map';
-import type { MapModeKey } from '@/lib/utils/battle/modes';
-import { isModeMapKey, modeDeltas } from '@/lib/utils/battle/modes/client';
 import type { BattleMeta, BattleSceneState } from '@/lib/utils/battle/store';
 import {
     buildParticipantPatch,
@@ -34,88 +30,6 @@ const ids = (list: BattleParticipant[]) => list.map((p) => p.basicInfo.id);
 
 const sameIds = (a: string[], b: string[]) =>
     a.length === b.length && a.every((id, i) => id === b[i]);
-
-const baseOf = (map: BattleMapConfig) =>
-    JSON.stringify(
-        Object.fromEntries(
-            Object.entries(map).filter(
-                ([k]) =>
-                    k !== 'terrain' &&
-                    k !== 'spellZones' &&
-                    k !== 'sensors' &&
-                    k !== 'wallSegments' &&
-                    k !== 'walls' &&
-                    k !== 'bars' &&
-                    k !== 'look' &&
-                    k !== 'lights' &&
-                    !isModeMapKey(k)
-            )
-        )
-    );
-
-function optionalChange<T>(before: T | undefined, after: T | undefined) {
-    return jsonEqual(before ?? null, after ?? null) ? undefined : (after ?? null);
-}
-
-function mapChange(
-    before: BattleMapConfig | null,
-    after: BattleMapConfig | null | undefined
-): Pick<
-    ClientBattleDelta['scene'],
-    | 'map'
-    | 'look'
-    | 'lights'
-    | 'terrain'
-    | 'walls'
-    | 'bars'
-    | 'spellZones'
-    | 'sensors'
-    | 'wallSegments'
-    | MapModeKey
-> {
-    if (after === undefined || before === after) return {};
-
-    if (!before || !after || baseOf(before) !== baseOf(after))
-        return { map: after };
-
-    const modes = modeDeltas(before, after);
-
-    if (modes === null) return { map: after };
-
-    const walls = diffEdges(before.walls, after.walls);
-
-    const bars = diffEdges(before.bars, after.bars);
-
-    const edgeCount =
-        (walls ? walls.add.length + walls.remove.length : 0) +
-        (bars ? bars.add.length + bars.remove.length : 0);
-
-    if (edgeCount > EDGE_DIFF_LIMIT) return { map: after };
-
-    const terrain = diffTerrain(before.terrain, after.terrain);
-
-    const spellZones = diffRecord(before.spellZones, after.spellZones);
-
-    const sensors = diffRecord(before.sensors, after.sensors);
-
-    const wallSegments = diffRecord(before.wallSegments, after.wallSegments);
-
-    const look = optionalChange(before.look, after.look);
-
-    const lights = optionalChange(before.lights, after.lights);
-
-    return {
-        ...(look !== undefined && { look }),
-        ...(lights !== undefined && { lights }),
-        ...(terrain && { terrain }),
-        ...(spellZones && { spellZones }),
-        ...(sensors && { sensors }),
-        ...(wallSegments && { wallSegments }),
-        ...(walls && { walls }),
-        ...(bars && { bars }),
-        ...modes,
-    };
-}
 
 const jsonSame = (a: unknown, b: unknown) =>
     JSON.stringify(a) === JSON.stringify(b);

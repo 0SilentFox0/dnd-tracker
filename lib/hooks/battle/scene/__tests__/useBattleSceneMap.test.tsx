@@ -1,9 +1,11 @@
 // @vitest-environment happy-dom
 import { renderHook } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const h = vi.hoisted(() => ({
-    edges: { walls: [], bars: [], doors: [] },
+    edges: { walls: [] as string[], bars: [], doors: [] },
+    pendingEdges: false,
+    edgesOf: vi.fn(),
     tiles: {
         data: undefined as unknown,
         isPending: false,
@@ -15,12 +17,16 @@ const h = vi.hoisted(() => ({
 }));
 
 vi.mock('@/lib/hooks/battle-maps', () => ({
-    useBattleMapEdges: () => ({
-        data: h.edges,
-        isPending: false,
-        error: null,
-        refetch: vi.fn(),
-    }),
+    useBattleMapEdges: (campaignId: string, ref?: object) => {
+        h.edgesOf(campaignId, ref);
+
+        return {
+            data: ref && !h.pendingEdges ? h.edges : undefined,
+            isPending: !ref || h.pendingEdges,
+            error: null,
+            refetch: vi.fn(),
+        };
+    },
     useBattleMapTiles: () => h.tiles,
 }));
 vi.mock('@/lib/utils/battle/tiles/derive', () => ({
@@ -101,12 +107,12 @@ describe('useBattleSceneMap tiles', () => {
         const walled = {
             cols: 10,
             rows: 10,
-            blocked: ['1:3', '6:3'],
-            walls: ['1:1:e', '7:1:e'],
-            doors: { '1:2:e': { open: false }, '7:2:e': { open: false } },
+            blocked: ['1:3'],
+            walls: ['1:1:e'],
+            doors: { '1:2:e': { open: false } },
         };
 
-        const mapOf = (over: object, mode = 'reveal') =>
+        const sceneOf = (over: object, mode = 'reveal') =>
             renderHook(() =>
                 useBattleSceneMap('c1', {
                     ...scene,
@@ -116,33 +122,73 @@ describe('useBattleSceneMap tiles', () => {
                     mapState: {
                         removedEdges: [],
                         doors: {},
-                        fog: {
-                            mode,
-                            revealed: [0, 1, 2, 3].map((y) => [y, 0, 3]),
-                            visionRadius: 8,
-                        },
+                        fog: { mode, revealed: [[1, 0, 3]], visionRadius: 8 },
                     },
                     ...over,
                 } as unknown as BattleScene)
-            ).result.current.battle?.map;
+            ).result.current;
 
         beforeEach(() => {
+            h.edges = { walls: ['7:7:e'], bars: [], doors: [] };
             h.tiles.data = { version: 1, chunks: { objects: { '0:0': 'abc' } } };
-            h.deriveTileCells.mockReturnValue({ blocked: new Set(['2:0', '8:0']) });
+            h.deriveTileCells.mockReturnValue({ blocked: new Set(['2:0']) });
         });
 
-        it('a player plans the steps over what is open, painted walls and drawn ones alike', () => {
-            const map = mapOf({});
-
-            expect(map?.blocked).toEqual(['1:3', '2:0']);
-            expect(map?.walls).toEqual(['1:1:e']);
-            expect(Object.keys(map?.doors ?? {})).toEqual(['1:2:e']);
+        afterEach(() => {
+            h.edges = { walls: [], bars: [], doors: [] };
+            h.pendingEdges = false;
         });
 
-        it('the DM, and a player under any other fog, has the whole map', () => {
-            for (const map of [mapOf({ isDM: true }), mapOf({}, 'vision'), mapOf({}, 'off')]) {
-                expect(map?.blocked).toEqual(['1:3', '6:3', '2:0', '8:0']);
-                expect(map?.walls).toEqual(walled.walls);
+        it('a player has the map as it came: the server composed it and left out what is hidden', () => {
+            const { battle, isMapPending, tiles } = sceneOf({});
+
+            expect(battle?.map).toBe(walled);
+            expect(isMapPending).toBe(false);
+            expect(tiles?.version).toBe(1);
+            expect(h.edgesOf).toHaveBeenLastCalledWith('c1', undefined);
+        });
+
+        it('the scene stays on the screen while the library answers after the fog is lifted', () => {
+            const under = (mode: string) =>
+                ({
+                    ...scene,
+                    isDM: false,
+                    map: mode === 'reveal' ? walled : { cols: 10, rows: 10 },
+                    initiativeOrder: [],
+                    mapState: {
+                        removedEdges: [],
+                        doors: {},
+                        fog: { mode, revealed: [], visionRadius: 8 },
+                    },
+                }) as unknown as BattleScene;
+
+            h.pendingEdges = true;
+
+            const { result, rerender } = renderHook(
+                (battle) => useBattleSceneMap('c1', battle),
+                { initialProps: under('reveal') }
+            );
+
+            rerender(under('off'));
+
+            expect(result.current.isMapPending).toBe(false);
+            expect(result.current.battle?.map?.walls).toEqual(['1:1:e']);
+
+            h.pendingEdges = false;
+            rerender(under('off'));
+
+            expect(result.current.battle?.map?.walls).toEqual(['7:7:e']);
+        });
+
+        it('the DM, and a player under any other fog, composes it from the library and the tiles', () => {
+            for (const { battle } of [
+                sceneOf({ isDM: true }),
+                sceneOf({}, 'vision'),
+                sceneOf({}, 'off'),
+            ]) {
+                expect(battle?.map?.blocked).toEqual(['1:3', '2:0']);
+                expect(battle?.map?.walls).toEqual(['1:1:e', '7:7:e']);
+                expect(h.edgesOf).toHaveBeenLastCalledWith('c1', scene.mapRef);
             }
         });
 

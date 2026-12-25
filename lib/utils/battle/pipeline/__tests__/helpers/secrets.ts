@@ -2,6 +2,10 @@ import { ParticipantSide } from '@/lib/constants/battle';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { applyBattleDelta } from '@/lib/utils/battle/client/apply-delta';
 import {
+    composeEffectiveMap,
+    type LibraryEdges,
+} from '@/lib/utils/battle/map-storage/effective-map';
+import {
     redactDeltaForPlayers,
     toBattleResponse,
     viewerOf,
@@ -19,7 +23,11 @@ import type {
 } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleAction } from '@/types/battle-actions';
-import type { BattleMapConfig, BattleMapState } from '@/types/battle-grid';
+import type {
+    BattleMapConfig,
+    BattleMapState,
+    MapBase,
+} from '@/types/battle-grid';
 
 export const DM = 'dm-user';
 
@@ -59,20 +67,29 @@ export const creature = (
 };
 
 export interface State {
+    /** As it is stored: the state and the edges of the library lie over it */
     map: BattleMapConfig;
     ps: BattleParticipant[];
     mapState?: BattleMapState;
+    library?: LibraryEdges & MapBase;
 }
 
-const metaOf = ({ map, mapState }: State) => ({
+const NO_STATE: BattleMapState = { removedEdges: [], doors: {} };
+
+const metaOf = ({ map, mapState = NO_STATE, library }: State) => ({
     name: 'Battle',
     description: null,
     setup: [],
     friendlyFire: true,
     rules: DEFAULT_RULES,
     critChoiceByDm: false,
-    map,
-    mapState: mapState ?? { removedEdges: [], doors: {} },
+    map: composeEffectiveMap(map, mapState, library),
+    mapState,
+    mapBase: library ?? {
+        ...(map.walls && { walls: map.walls }),
+        ...(map.bars && { bars: map.bars }),
+    },
+    ...(library && { mapRef: { mapId: 'm1', version: 1 } }),
     dmUserIds: [DM],
     createdAt: new Date(0),
 });
@@ -117,7 +134,7 @@ export function mutate(
         stored: after.ps.filter((p) => !before.ps.includes(p)),
         fullIds,
         log,
-        map: after.map,
+        map: after.map === before.map ? undefined : metaOf(after).map,
         mapState: after.mapState,
     });
 

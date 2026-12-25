@@ -4,6 +4,7 @@ import {
     fogFilterDelta,
     unseenCellsOf,
 } from './fog-filter';
+import { MAP_CHANGE_KEYS } from './map-change';
 import { guisedDelta, orderForPlayer } from './player-order';
 import { publicPending, redactPendingForPlayers } from './public-pending';
 
@@ -11,7 +12,6 @@ import { BattleStatus } from '@/lib/constants/battle';
 import { CampaignRole } from '@/lib/constants/campaigns';
 import { partySightOf } from '@/lib/utils/battle/fog/party-sight';
 import { clientMapOf } from '@/lib/utils/battle/map-storage/persisted-map';
-import { MODE_MAP_KEYS } from '@/lib/utils/battle/modes/client';
 import { withoutDmIds } from '@/lib/utils/battle/participant/control-ownership';
 import {
     preparedDeltaForPlayer,
@@ -28,7 +28,7 @@ import {
     MAP_STATE_FIELDS,
     SCENE_FIELDS,
 } from '@/lib/utils/battle/view/player-fields';
-import { playerDoorState, playerMap } from '@/lib/utils/battle/view/player-map';
+import { playerMap, playerMapState } from '@/lib/utils/battle/view/player-map';
 import {
     redactParticipantsForViewer,
     redactPatchesForViewer,
@@ -141,6 +141,9 @@ function sceneForPlayer(
 
     const sight = partySightOf(fog, initiativeOrder);
 
+    // the edges of the library and the state are laid over the map here: the browser would need all of them to do it
+    const shown = sight.mode === 'reveal' ? meta.map : map;
+
     return {
         ...projectFields(scene, SCENE_FIELDS, {
             participants: [],
@@ -150,18 +153,20 @@ function sceneForPlayer(
             ),
             pendingChoice: redactPendingForPlayers(scene.pendingChoice),
             map:
-                map &&
-                playerMap(map, {
-                    visible: sight.visible,
+                shown &&
+                playerMap(shown, {
+                    sight,
                     participants: initiativeOrder,
                     dmUserIds,
                     userId: viewer.userId,
                 }),
             mapState:
                 mapState &&
-                projectFields(mapState, MAP_STATE_FIELDS, {
-                    doors: playerDoorState(map, mapState.doors),
-                }),
+                projectFields(
+                    mapState,
+                    MAP_STATE_FIELDS,
+                    playerMapState(fog, sight)
+                ),
             rules: stripPlayerHiddenRules(meta.rules),
             initiativeOrder: orderForPlayer(initiativeOrder, viewer, {
                 map: meta.map,
@@ -244,20 +249,13 @@ export function redactDeltaForPlayers(
             projectFields(scene, DELTA_SCENE_FIELDS, {
                 pendingChoice: redactPendingForPlayers(scene.pendingChoice),
                 // without the maps before and after the change nobody can tell what is a secret here
-                ...(fog && {
-                    map: scene.map,
-                    terrain: scene.terrain,
-                    spellZones: scene.spellZones,
-                    sensors: scene.sensors,
-                    wallSegments: scene.wallSegments,
-                    ...pickKeys(scene, MODE_MAP_KEYS),
-                }),
+                ...(fog && pickKeys(scene, MAP_CHANGE_KEYS)),
                 mapState:
                     scene.mapState &&
                     projectFields(
                         scene.mapState,
                         MAP_STATE_DELTA_FIELDS,
-                        fog && { doors: scene.mapState.doors }
+                        fog && scene.mapState
                     ),
             }),
         log: logChanged ? entries : delta.log,

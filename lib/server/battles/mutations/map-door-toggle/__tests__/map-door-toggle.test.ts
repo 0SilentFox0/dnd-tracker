@@ -194,4 +194,24 @@ describe('map-door-toggle', () => {
         expect(out.events).toEqual([]);
         expect(out.scene).toBeUndefined();
     });
+
+    describe('the line about a door under a fog the DM opens by hand', () => {
+        const under = (mode: 'reveal' | 'vision') => ({
+            removedEdges: [],
+            doors: {},
+            fog: { mode, revealed: [[2, 0, 4]] as const, visionRadius: 8 },
+        });
+
+        const lineOf = (edge: string, mode: 'reveal' | 'vision' = 'reveal') =>
+            mapDoorToggleMutation(
+                ctxWith(under(mode) as never, { isDM: true }),
+                { edge, open: true }
+            ).events[0].details;
+
+        it('goes to the players only when they see the door', () => {
+            expect(lineOf('3:2:e')).not.toHaveProperty('dmOnly');
+            expect(lineOf('0:7:e')).toMatchObject({ dmOnly: true });
+            expect(lineOf('0:7:e', 'vision')).not.toHaveProperty('dmOnly');
+        });
+    });
 });

@@ -45,6 +45,20 @@ const ctxWith = (
 const rejected = (key: string) => expect.objectContaining({ message: key });
 
 describe('map-edge-remove', () => {
+    it('the line counts the walls, so under a fog the DM opens by hand players get it when they see each of them', () => {
+        const fogged: BattleMapState = {
+            removedEdges: [],
+            doors: {},
+            fog: { mode: 'reveal', revealed: [[1, 0, 3]], visionRadius: 8 },
+        };
+
+        const lineOf = (edges: string[]) =>
+            mapEdgeRemoveMutation(ctxWith(fogged), { edges }).events[0].details;
+
+        expect(lineOf(['1:1:e'])).not.toHaveProperty('dmOnly');
+        expect(lineOf(['1:1:e', '3:3:e'])).toMatchObject({ dmOnly: true });
+    });
+
     it('hex map: removes an existing hex edge', () => {
         const hex: BattleMapConfig = {
             ...map,

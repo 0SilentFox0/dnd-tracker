@@ -1,5 +1,7 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { textRef } from '@/lib/i18n/text-ref';
+import { areEdgesKnown } from '@/lib/utils/battle/fog/edges-in-sight';
+import { fogContextOf } from '@/lib/utils/battle/pipeline/fog-filter';
 import type {
     BattleMutationContext,
     MutationResult,
@@ -59,7 +61,15 @@ export function mapEdgeRemoveMutation(
                         ? 'battleLog.dm.edgesRestored'
                         : 'battleLog.dm.edgesRemoved',
                     { count: edges.size }
-                )
+                ),
+                undefined,
+                undefined,
+                undefined,
+                areEdgesKnown(fogContextOf(ctx.meta), ctx.participants, [
+                    ...edges,
+                ])
+                    ? undefined
+                    : { dmOnly: true }
             ),
         ],
         scene: { mapState: { ...state, removedEdges } },

@@ -40,6 +40,10 @@ async function revealedIn(battleIds: string[]): Promise<RevealedRun[] | null> {
         : null;
 }
 
+/** The walls of a map under a fog the DM opens by hand reach a player with the scene, cut to what is open */
+export const isMapFogged = async (battleIds: string[]): Promise<boolean> =>
+    (await revealedIn(battleIds)) !== null;
+
 /**
  * The painted tiles as a player of `battleIds` gets them. Under a fog opened by the DM the hidden
  * tiles and the cells they block stay on the server, which refuses a step into them.

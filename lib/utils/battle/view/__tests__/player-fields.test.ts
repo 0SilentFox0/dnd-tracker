@@ -75,7 +75,7 @@ const deltaOf = (extra: object): ClientBattleDelta => ({
 });
 
 const STRANGER = {
-    visible: null,
+    sight: { visible: null, mode: 'off' as const },
     participants: [],
     dmUserIds: null,
     userId: null,
@@ -128,7 +128,7 @@ describe('a field without a rule never reaches a player', () => {
                 { removedEdges: [], doors: {}, ...NEW },
                 MAP_STATE_FIELDS
             )
-        ).toEqual({ removedEdges: [] });
+        ).toEqual({});
     });
 
     it.each([
@@ -163,7 +163,9 @@ describe('a field without a rule never reaches a player', () => {
 
 describe('projectFields', () => {
     it('returns the same object when everything is public', () => {
-        const { doors: _doors, ...stateDelta } = everyMapStateDeltaField;
+        const { fog } = everyMapStateDeltaField;
+
+        const stateDelta = { fog };
 
         expect(projectFields(stateDelta, MAP_STATE_DELTA_FIELDS)).toBe(
             stateDelta

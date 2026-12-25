@@ -3,10 +3,13 @@ import { describe, expect, it } from 'vitest';
 import '@/lib/server/systems/registry';
 import '@/lib/test/install-systems';
 import { memoryPipeline } from '@/lib/__tests__/helpers/pipeline-memory';
+import { API_ERRORS } from '@/lib/constants/api-errors';
 import { BattleStatus, ParticipantSide } from '@/lib/constants/battle';
 import { CONTROLLED_BY_DM } from '@/lib/constants/characters';
 import { mapDoorToggleMutation } from '@/lib/server/battles/mutations/map-door-toggle/map-door-toggle-mutation';
 import { mapEdgeRemoveMutation } from '@/lib/server/battles/mutations/map-edge-remove/map-edge-remove-mutation';
+import { mapFogMutation } from '@/lib/server/battles/mutations/map-fog/map-fog-mutation';
+import { moveMutation } from '@/lib/server/battles/mutations/move/move-mutation';
 import { createRollbackMutation } from '@/lib/server/battles/mutations/rollback/rollback-mutation';
 import { placed, testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import { attackSegment } from '@/lib/utils/battle/grid/wall-segments';
@@ -23,7 +26,7 @@ import {
 } from '@/lib/utils/battle/store';
 import { buildSnapshotState } from '@/lib/utils/battle/store/snapshot-state';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import type { ClientBattleDelta } from '@/types/api';
+import type { ClientBattleDelta, MapFogData } from '@/types/api';
 import type { BattleMapConfig, BattleMapState } from '@/types/battle-grid';
 
 const GAP = '5:2:e';
@@ -340,3 +343,96 @@ it.each([
         }
     }
 );
+
+describe.each([
+    { name: 'own map', linked: false },
+    { name: 'library map', linked: true },
+])('a fog the DM opens by hand: $name', ({ linked }) => {
+    const FAR = '9:2:e';
+
+    const run = (end: number) =>
+        [0, 1, 2, 3, 4].map((y): [number, number, number] => [y, 0, end]);
+
+    const under = (over: Partial<BattleMapState> = {}) =>
+        loadedMap(
+            {
+                walls: [...WALLS, GAP, FAR],
+                doors: { '9:3:e': { open: false } },
+                state: {
+                    ...over,
+                    fog: { mode: 'reveal', revealed: [...run(4)], visionRadius: 6 },
+                },
+            },
+            linked
+        );
+
+    const publicScene = async (
+        maps: ReturnType<typeof loadedMap>,
+        mutate: Mutate
+    ) => {
+        const { published } = await runOn(maps, mutate);
+
+        return (published[0].payload as ClientBattleDelta).scene;
+    };
+
+    it('a stroke of the brush carries the walls it opened, and those it closed', async () => {
+        const stroke = (body: MapFogData) =>
+            publicScene(under(), (ctx) => mapFogMutation(ctx, body));
+
+        const open = await stroke({ add: [[2, 4, 6]] });
+
+        expect(open.walls).toEqual({ add: [GAP], remove: [] });
+        expect(open.map).toBeUndefined();
+        expect(open.doors).toBeUndefined();
+
+        const all = await stroke({ add: run(12) });
+
+        expect(all.walls?.add.toSorted()).toEqual([...WALLS, GAP, FAR].sort());
+        expect(all.doors).toEqual({ set: { '9:3:e': { open: false } } });
+    });
+
+    it('a door and a wall changed under it are no news: not in the scene, not in the log', async () => {
+        for (const mutate of [
+            (ctx: BattleMutationContext) =>
+                mapDoorToggleMutation(ctx, { edge: '9:3:e', open: true }),
+            (ctx: BattleMutationContext) =>
+                mapEdgeRemoveMutation(ctx, { edges: [FAR], restore: false }),
+        ]) {
+            const { published } = await runOn(under(), mutate);
+
+            const [frame, dm] = published.map((m) => JSON.stringify(m.payload));
+
+            expect(frame).not.toMatch(/9:\d:e|battleLog/);
+            expect(dm).toMatch(/9:\d:e/);
+            expect(dm).toContain('battleLog');
+        }
+    });
+
+    it('the server refuses a step into a wall the player was not told of', async () => {
+        const maps = under();
+
+        const boxed = [
+            ...['e', 's'].map((side) => `10:4:${side}`),
+            '9:4:e',
+            '10:3:s',
+        ];
+
+        const walled = {
+            ...maps,
+            map: maps.map && {
+                ...maps.map,
+                walls: [...(maps.map.walls ?? []), ...boxed],
+            },
+        };
+
+        const step = (ctx: BattleMutationContext) =>
+            moveMutation(ctx, {
+                participantId: 'hero',
+                to: { x: 10, y: 4 },
+            } as never);
+
+        await expect(runOn(walled, step)).rejects.toMatchObject({
+            message: API_ERRORS.BATTLE_UNREACHABLE,
+        });
+    });
+});

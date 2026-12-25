@@ -12,6 +12,7 @@ import {
     withStoredBackground,
 } from '@/lib/server/battle-maps/library-service';
 import { resolveMapReadVersion } from '@/lib/server/battle-maps/player-access';
+import { isMapFogged } from '@/lib/server/battle-maps/player-tiles';
 import { requireCampaignAccess, requireDM } from '@/lib/utils/api/api-auth';
 import { errorResponse, privateJson } from '@/lib/utils/api/api-response';
 import { handleApiError } from '@/lib/utils/api/error-handler';
@@ -57,7 +58,10 @@ export async function GET(req: Request, { params }: Ctx) {
 
     if (resolved instanceof NextResponse) return resolved;
 
-    const { version } = resolved;
+    const { version, battleIds } = resolved;
+
+    if (!access.isDM && (await isMapFogged(battleIds)))
+        return errorResponse(API_ERRORS.FORBIDDEN, 403);
 
     if (version === undefined) {
         const notModified = ifNoneMatch(req, weakEtag(mapId, meta.version));

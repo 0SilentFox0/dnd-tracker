@@ -1,6 +1,7 @@
-import { type DeltaFog, sightsOf } from './fog-filter';
+import { type DeltaFog, isReadAgain, sightsOf } from './fog-filter';
 import { orderForPlayer } from './player-order';
 
+import { BattleStatus } from '@/lib/constants/battle';
 import {
     mergeMapDelta,
     mergeParticipantPatch,
@@ -58,7 +59,7 @@ function mapTold(
     const [had, has] = [was, now].map(({ ctx, sight, participants }) =>
         ctx.map
             ? mapForPlayer(ctx.map, {
-                  visible: sight.visible,
+                  sight,
                   participants,
                   dmUserIds: ctx.dmUserIds,
                   userId,
@@ -135,6 +136,16 @@ export function sharedFrame(
 ): ClientBattleDelta | 'refetch' {
     const { dmUserIds } = fog.after;
 
+    const mirror = columnMirror(rules);
+
+    const mirrored = order.map(mirror);
+
+    if (
+        frame.scene?.status !== BattleStatus.PREPARED &&
+        isReadAgain(fog, mirrored, frame.scene)
+    )
+        return 'refetch';
+
     const raw = [
         { ctx: fog.before, participants: fog.beforeParticipants },
         { ctx: fog.after, participants: order },
@@ -159,9 +170,7 @@ export function sharedFrame(
 
     const shared = guised.size ? withoutNames(frame, order) : frame;
 
-    const mirror = columnMirror(rules);
-
-    const sights = sightsOf(fog, order.map(mirror));
+    const sights = sightsOf(fog, mirrored);
 
     const [was, now] = raw.map(({ ctx, participants }, i) => ({
         ctx,

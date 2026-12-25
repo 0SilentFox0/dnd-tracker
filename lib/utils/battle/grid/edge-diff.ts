@@ -3,7 +3,14 @@ import type { BattleMapConfig } from '@/types/battle-grid';
 
 export const EDGE_DIFF_LIMIT = 400;
 
-export type EdgeField = 'walls' | 'bars';
+export const EDGE_FIELDS = [
+    'walls',
+    'bars',
+    'blocked',
+    'sightBlocked',
+] as const;
+
+export type EdgeField = (typeof EDGE_FIELDS)[number];
 
 export const diffSize = (diff: EdgeDiff | null | undefined): number =>
     diff ? diff.add.length + diff.remove.length : 0;

@@ -4,6 +4,7 @@ import {
     applyEdgeDiff,
     diffSize,
     EDGE_DIFF_LIMIT,
+    EDGE_FIELDS,
 } from '@/lib/utils/battle/grid/edge-diff';
 import { applyRecordDiff } from '@/lib/utils/battle/grid/record-diff';
 import { applyTerrainDiff } from '@/lib/utils/battle/grid/terrain';
@@ -67,7 +68,7 @@ export function mergeParticipantPatch(
 
 function withRecord(
     map: NonNullable<BattleScene['map']>,
-    key: 'spellZones' | 'sensors' | 'wallSegments',
+    key: 'spellZones' | 'sensors' | 'wallSegments' | 'doors',
     diff: RecordDiff<unknown>
 ): NonNullable<BattleScene['map']> {
     const { [key]: current, ...rest } = map;
@@ -113,9 +114,13 @@ export function mergeMapDelta(
 
     if (scene.terrain) merged = applyTerrainDiff(merged, scene.terrain);
 
-    if (scene.walls) merged = applyEdgeDiff(merged, 'walls', scene.walls);
+    for (const key of EDGE_FIELDS) {
+        const diff = scene[key];
 
-    if (scene.bars) merged = applyEdgeDiff(merged, 'bars', scene.bars);
+        if (diff) merged = applyEdgeDiff(merged, key, diff);
+    }
+
+    if (scene.doors) merged = withRecord(merged, 'doors', scene.doors);
 
     return mergeModeDeltas(merged, scene);
 }
@@ -173,8 +178,8 @@ export function applyBattleDelta(
         (scene.look !== undefined ||
             scene.lights !== undefined ||
             scene.terrain ||
-            scene.walls ||
-            scene.bars ||
+            EDGE_FIELDS.some((key) => scene[key]) ||
+            scene.doors ||
             scene.spellZones ||
             scene.sensors ||
             scene.wallSegments) &&

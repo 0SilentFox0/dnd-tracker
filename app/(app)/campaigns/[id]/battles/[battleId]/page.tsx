@@ -10,6 +10,7 @@ import { getSceneTiles } from '@/lib/server/battle-maps/player-tiles';
 import { readBattleScene } from '@/lib/server/battles/read-battle';
 import { requireCampaignMember } from '@/lib/server/campaigns/access';
 import { readOkJson } from '@/lib/utils/api/read-json';
+import { isMapComposed } from '@/lib/utils/battle/fog/participant-visibility';
 import type { BattleScene } from '@/types/api';
 
 export default async function BattlePage({
@@ -40,7 +41,7 @@ export default async function BattlePage({
             : null;
 
     const edges =
-        ref && pinned?.campaignId === id
+        pinned?.campaignId === id && battle && !isMapComposed(battle)
             ? { walls: pinned.walls, bars: pinned.bars }
             : null;
 
@@ -56,25 +57,21 @@ export default async function BattlePage({
 
     return (
         <PrefetchedQuery queryKey={battleQueryKey(id, battleId)} data={battle}>
-            {ref && edges ? (
+            {ref ? (
                 <PrefetchedQuery
                     queryKey={battleMapKeys.edges(id, ref)}
                     data={edges}
                 >
-                    {tiles ? (
-                        <PrefetchedQuery
-                            queryKey={battleMapKeys.tiles(
-                                id,
-                                ref.mapId,
-                                ref.version
-                            )}
-                            data={tiles}
-                        >
-                            {client}
-                        </PrefetchedQuery>
-                    ) : (
-                        client
-                    )}
+                    <PrefetchedQuery
+                        queryKey={battleMapKeys.tiles(
+                            id,
+                            ref.mapId,
+                            ref.version
+                        )}
+                        data={tiles}
+                    >
+                        {client}
+                    </PrefetchedQuery>
                 </PrefetchedQuery>
             ) : (
                 client

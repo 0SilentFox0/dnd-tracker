@@ -17,9 +17,6 @@ export const MODE_MAP_KEYS = Object.keys(
     MAP_MODE_REGISTRY
 ) as readonly MapModeKey[];
 
-export const isModeMapKey = (key: string): key is MapModeKey =>
-    (MODE_MAP_KEYS as readonly string[]).includes(key);
-
 export function modeDeltas(
     before: BattleMapConfig,
     after: BattleMapConfig

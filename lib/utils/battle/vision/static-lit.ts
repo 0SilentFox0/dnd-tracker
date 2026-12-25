@@ -1,32 +1,31 @@
-import { opaqueCellsOf, visibleFromWith } from './shadowcast';
+import { visibleFrom } from './shadowcast';
 
 import { cellDistance, gridOf, parseCellKey } from '@/lib/utils/battle/grid/geometry';
 import { lightsOf } from '@/lib/utils/battle/look/lights';
 import { activeModeWithConfig } from '@/lib/utils/battle/modes/registry';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig, MapLight } from '@/types/battle-grid';
 
 const litCache = new WeakMap<BattleMapConfig, ReadonlySet<string>>();
+
+/** The cells one lamp reaches, walls and closed doors blocking */
+export function cellsLitBy(map: BattleMapConfig, lamp: MapLight): string[] {
+    const grid = gridOf(map);
+
+    const origin = { x: lamp.x, y: lamp.y };
+
+    return [...visibleFrom(map, origin, Math.ceil(lamp.radius))].filter(
+        (key) => cellDistance(origin, parseCellKey(key), grid) <= lamp.radius
+    );
+}
 
 function lampCells(map: BattleMapConfig): ReadonlySet<string> {
     const cached = litCache.get(map);
 
     if (cached) return cached;
 
-    const grid = gridOf(map);
-
-    const lit = new Set<string>();
-
-    const opaque = opaqueCellsOf(map);
-
-    for (const l of lightsOf(map)) {
-        const origin = { x: l.x, y: l.y };
-
-        for (const key of visibleFromWith(map, origin, Math.ceil(l.radius), opaque)) {
-            if (lit.has(key)) continue;
-
-            if (cellDistance(origin, parseCellKey(key), grid) <= l.radius) lit.add(key);
-        }
-    }
+    const lit = new Set(
+        lightsOf(map).flatMap((lamp) => cellsLitBy(map, lamp))
+    );
 
     litCache.set(map, lit);
 

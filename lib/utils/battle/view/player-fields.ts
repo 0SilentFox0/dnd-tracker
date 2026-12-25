@@ -318,8 +318,8 @@ export const MAP_FIELDS = publicFields<BattleMapConfig>({
     opacity: 'public',
     // players must not learn where the DM planned the starts
     startZones: 'hidden',
-    blocked: 'public',
-    sightBlocked: 'public',
+    blocked: 'projected',
+    sightBlocked: 'projected',
     terrain: 'projected',
     spellZones: 'projected',
     sensors: 'projected',
@@ -331,10 +331,10 @@ export const MAP_FIELDS = publicFields<BattleMapConfig>({
     terrainAnimUrl: 'public',
     plainGrid: 'public',
     gridOffset: 'public',
-    look: 'public',
-    lights: 'public',
-    walls: 'public',
-    bars: 'public',
+    look: 'projected',
+    lights: 'projected',
+    walls: 'projected',
+    bars: 'projected',
     doors: 'projected',
     weather: 'public',
     ambientLight: 'public',
@@ -343,13 +343,13 @@ export const MAP_FIELDS = publicFields<BattleMapConfig>({
 });
 
 export const MAP_STATE_FIELDS = publicFields<BattleMapState>({
-    removedEdges: 'public',
+    removedEdges: 'projected',
     doors: 'projected',
     fog: 'public',
 });
 
 export const MAP_STATE_DELTA_FIELDS = publicFields<MapStateDelta>({
-    removed: 'public',
+    removed: 'projected',
     doors: 'projected',
     fog: 'public',
 });
@@ -387,14 +387,17 @@ export const DELTA_SCENE_FIELDS = publicFields<ClientBattleDelta['scene']>({
     turnStartedAt: 'public',
     completedAt: 'public',
     map: 'projected',
-    look: 'public',
-    lights: 'public',
+    look: 'projected',
+    lights: 'projected',
     terrain: 'projected',
     spellZones: 'projected',
     sensors: 'projected',
     wallSegments: 'projected',
-    walls: 'public',
-    bars: 'public',
+    walls: 'projected',
+    bars: 'projected',
+    blocked: 'projected',
+    sightBlocked: 'projected',
+    doors: 'projected',
     mapState: 'projected',
     mapRef: 'public',
     planHold: 'public',

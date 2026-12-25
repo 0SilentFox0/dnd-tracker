@@ -3,12 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BattleStatus } from '@/lib/constants/battle';
 import { TILE_BY_ID } from '@/lib/constants/tilesets/catalog';
 import { useBattleMapEdges, useBattleMapTiles } from '@/lib/hooks/battle-maps';
-import { knownMap } from '@/lib/utils/battle/fog/known-map';
-import {
-    fogModeOf,
-    fogSightOfPlayers,
-} from '@/lib/utils/battle/fog/participant-visibility';
-import { zonesOfPlayers } from '@/lib/utils/battle/fog/unseen-hazards';
+import { isMapComposed } from '@/lib/utils/battle/fog/participant-visibility';
 import {
     composeEffectiveMap,
     type LibraryEdges,
@@ -18,9 +13,8 @@ import {
     hasTileChunks,
 } from '@/lib/utils/battle/tiles/decode-layers';
 import { deriveTileCells } from '@/lib/utils/battle/tiles/derive';
-import { NO_ORDER } from '@/lib/utils/battle/view';
 import type { BattleScene } from '@/types/api';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig, BattleMapRef } from '@/types/battle-grid';
 
 /** Tiles the DM hides are not sent to a player: each stroke of the fog brush asks for them again. */
 function useRevealedTiles(
@@ -52,38 +46,44 @@ function useRevealedTiles(
     }, [ready, revealed, onReveal]);
 }
 
-/**
- * Under a fog the DM opens by hand a player plans the steps, the aim and the light over what is open:
- * counted on the true walls, their outlines would draw what the fog hides.
- */
-function usePlayerMap(
-    rawBattle: BattleScene | undefined,
-    map: BattleMapConfig | null | undefined
+/** The walls of the library, not asked for while the server composes the map: those the player knows then stand in for them */
+function useSceneEdges(
+    campaignId: string,
+    {
+        mapRef,
+        composed,
+    }: {
+        mapRef: BattleMapRef | undefined;
+        composed: BattleMapConfig | null | undefined;
+    }
 ) {
-    const fog = rawBattle?.mapState?.fog;
+    const mapEdges = useBattleMapEdges(
+        campaignId,
+        composed ? undefined : mapRef
+    );
 
-    const hides = !rawBattle?.isDM && fogModeOf({ map, fog }) === 'reveal';
+    const knownEdges = useMemo(
+        () =>
+            composed && {
+                walls: composed.walls ?? [],
+                bars: composed.bars ?? [],
+            },
+        [composed]
+    );
 
-    // only an eye or a zone of somebody opens cells of its own, or every change of a fighter would make a new map
-    const order =
-        map?.sensors || map?.spellZones
-            ? (rawBattle?.initiativeOrder ?? NO_ORDER)
-            : NO_ORDER;
+    // held, they keep the scene on the screen while the library answers
+    const [heldEdges, setHeldEdges] = useState<LibraryEdges | undefined>();
 
-    return useMemo(() => {
-        const cells =
-            map && hides
-                ? fogSightOfPlayers({ map, fog, dmUserIds: null }, order).visible
-                : null;
+    const readyEdges = knownEdges ?? mapEdges.data;
 
-        return map && cells
-            ? knownMap(map, {
-                  cells,
-                  rim: true,
-                  keepZones: zonesOfPlayers(map, order, null),
-              })
-            : map;
-    }, [map, hides, fog, order]);
+    if (readyEdges && readyEdges !== heldEdges) setHeldEdges(readyEdges);
+
+    return {
+        mapEdges,
+        edges:
+            readyEdges ??
+            (mapRef && mapEdges.isPending ? heldEdges : undefined),
+    };
 }
 
 export function useBattleSceneMap(
@@ -96,7 +96,14 @@ export function useBattleSceneMap(
             ? undefined
             : rawBattle?.mapRef;
 
-    const mapEdges = useBattleMapEdges(campaignId, mapRef);
+    const composed = !!rawBattle && isMapComposed(rawBattle);
+
+    const baseMap = rawBattle?.map;
+
+    const { mapEdges, edges } = useSceneEdges(campaignId, {
+        mapRef,
+        composed: composed ? baseMap : undefined,
+    });
 
     const mapTiles = useBattleMapTiles(
         campaignId,
@@ -105,20 +112,10 @@ export function useBattleSceneMap(
         !!mapRef
     );
 
-    const [heldEdges, setHeldEdges] = useState<LibraryEdges | undefined>();
-
-    if (mapEdges.data && mapEdges.data !== heldEdges)
-        setHeldEdges(mapEdges.data);
-
-    const edges =
-        mapEdges.data ?? (mapRef && mapEdges.isPending ? heldEdges : undefined);
-
     const tileChunks = useMemo(
         () => decodeTileLayers(mapTiles.data?.chunks),
         [mapTiles.data]
     );
-
-    const baseMap = rawBattle?.map;
 
     const cols = baseMap?.cols;
 
@@ -154,8 +151,8 @@ export function useBattleSceneMap(
 
     const mapState = rawBattle?.mapState;
 
-    const wholeMap = useMemo(() => {
-        if (!baseMap) return baseMap;
+    const map = useMemo(() => {
+        if (!baseMap || composed) return baseMap;
 
         const effective = composeEffectiveMap(baseMap, mapState, edges);
 
@@ -170,9 +167,7 @@ export function useBattleSceneMap(
                   ],
               }
             : effective;
-    }, [baseMap, mapState, edges, tileBlocked]);
-
-    const map = usePlayerMap(rawBattle, wholeMap);
+    }, [baseMap, composed, mapState, edges, tileBlocked]);
 
     const battle = useMemo(
         () =>
