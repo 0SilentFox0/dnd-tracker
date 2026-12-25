@@ -149,6 +149,7 @@ export const WFRP_MODULE: RuleSystemDefinition = {
         afterAttack: [wfrpReactionStrikeAfterAttack],
         judge: 'server',
         dice: 100,
+        tickCountsLostOnly: true,
         attacksOf: extractWfrpAttacks,
         tuneAttacks: tuneWfrpReload,
         participantFields: wfrpParticipantFields,

@@ -40,9 +40,9 @@ export function takeDots(
 
     const lost = hpPool(before) - hpPool(after);
 
-    // a base without temporary HP counts no overkill of a tick
-    const amount =
-        ruleSystemOf(rules).resources?.tempHp === false ? lost : dot.damage;
+    const amount = ruleSystemOf(rules).combat.tickCountsLostOnly
+        ? lost
+        : dot.damage;
 
     if (amount <= 0)
         return {

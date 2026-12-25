@@ -27,6 +27,19 @@ export function fireBurst(
 
     if (!actor) return maneuverResult(ps);
 
+    const saves = savesOf(input.rules);
+
+    if (saves.absent)
+        return {
+            ...maneuverResult(ps),
+            messages: [
+                textRef('battleLog.maneuver.noSaves', {
+                    ability: input.name,
+                    name: actor.basicInfo.name,
+                }),
+            ],
+        };
+
     const targets =
         input.map && isOnMap(actor)
             ? ps.filter(
@@ -69,8 +82,6 @@ export function fireBurst(
     let next = ps;
 
     const resisted: LogLine[] = [];
-
-    const saves = savesOf(input.rules);
 
     const hits = targets.map((t) => {
         const rolled = saves.roll({

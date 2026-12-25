@@ -223,6 +223,8 @@ export interface RuleSystemCombat {
     damage(ctx: DamageCtx): DamageResult;
     /** Net percent of the non-immune resistance (+) and vulnerability (−) flags matching a hit; absent means they add up */
     combineResistance?(percents: readonly number[], rules: Ruleset): number;
+    /** A tick of damage over time counts only the hit points it took; absent means its overkill counts too */
+    tickCountsLostOnly?: true;
     /** Falling to 0 HP (dying, death, unconsciousness); `ctx.manual` is a DM status change settled the same way */
     onZeroHp(ctx: ZeroHpCtx): DamageConsequencesResult;
     onDamaged?: readonly DamagedHook[];

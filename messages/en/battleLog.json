@@ -249,6 +249,7 @@
     "evadedHalf": " — evasion, half",
     "half": " — half",
     "fireNobody": "🔥 {ability}: {name} — nobody nearby",
+    "noSaves": "🔥 {ability}: {name} — nothing happens, these rules have no saving throws",
     "diveUp": "🦅 {name} takes to the sky ({ability})",
     "diveMiss": "🦅 {name}: strikes at nothing"
   },
