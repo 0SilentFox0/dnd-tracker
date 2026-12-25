@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { stampVariants } from '@/lib/constants/terrain/stamps';
 import { type WorldChannel, worldSlot } from '@/lib/constants/terrain/world-channels';
 import { autoStampEntries } from '@/lib/utils/canvas/terrain/world/auto-entries';
+import { toneOf } from '@/lib/utils/canvas/terrain/world/variant-tone';
 import { createMaskSet, type MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { PAINTED_CATEGORIES, scatterAutoStamps } from '@/lib/utils/terrain/world/auto-stamps';
 import { CARPET_CATEGORIES } from '@/lib/utils/terrain/world/carpet-sets';
@@ -66,16 +67,16 @@ describe('scatterAutoStamps painted', () => {
 });
 
 describe('autoStampEntries painted', () => {
-    it('picks variant v modulo the count and scales with the catalog and the world scale', () => {
-        const n = stampVariants('color', 'tree').length;
+    it('picks variant v modulo the count of the green ones and scales with the catalog and the world scale', () => {
+        const green = stampVariants('color', 'tree').filter((name) => toneOf(name) === 'green');
 
-        const a = { kind: 'tree', v: n + 2, x: 5, y: 6, s: 1, cat: 'tree' } as const;
+        const a = { kind: 'tree', v: green.length + 2, x: 5, y: 6, s: 1, cat: 'tree' } as const;
 
         const one = autoStampEntries([a], size, 'color', 1)[0];
 
         const four = autoStampEntries([a], size, 'color', 4)[0];
 
-        expect(one.name).toBe(stampVariants('color', 'tree')[2]);
+        expect(one.name).toBe(green[2]);
         expect(one.k).toBeGreaterThan(0);
         expect(four.k).toBeCloseTo((one.k as number) / 4);
         expect([one.x, one.y]).toEqual([5, 6]);
