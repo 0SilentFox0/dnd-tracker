@@ -103,6 +103,7 @@ export async function saveCharacterChoices(
         const refs = await loadChoiceRefs(row.campaignId, row.race, {
             classMode: characterClassMode(rules, before.classes),
             backgroundIds: [before.backgroundId, body.backgroundId],
+            picked: [before, body],
             db: tx,
         });
 

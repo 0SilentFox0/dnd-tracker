@@ -7,12 +7,13 @@ import {
 } from './attack-input';
 import { attackSegmentMutation } from './segment-attack';
 
-import {
-    getCachedSpells,
-    getCachedSummonPool,
-} from '@/lib/cache/reference-data';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { loadReactionSpells } from '@/lib/server/battles/reactions/load-reaction-spells';
+import {
+    reactionSpellsIn,
+    reactorSpellIds,
+} from '@/lib/server/battles/reactions/load-reaction-spells';
+import { loadSpellsFromDb } from '@/lib/server/battles/spell/load-spells-db';
+import { loadSummonPool } from '@/lib/server/battles/summon-pool';
 import { parseSystemInput } from '@/lib/server/battles/system-input';
 import { findFlags } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import {
@@ -62,39 +63,65 @@ import { type Rng, rngOf } from '@/lib/utils/common/rng';
 import type { BattleParticipant } from '@/types/battle';
 
 export interface AttackMutationDeps extends SummonDeps {
-    loadSpells(campaignId: string, ids: string[]): Promise<Spell[]>;
+    /** `ids` whole, of `answers` at least the reactions */
+    loadSpells(
+        campaignId: string,
+        ids: string[],
+        answers: string[]
+    ): Promise<Spell[]>;
 }
 
 const defaultDeps: AttackMutationDeps = {
-    loadPool: getCachedSummonPool,
-    loadSpells: async (campaignId, ids) =>
-        (await getCachedSpells(campaignId)).filter((s) => ids.includes(s.id)),
+    loadPool: loadSummonPool,
+    loadSpells: loadSpellsFromDb,
 };
 
-async function loadHitSpells(
+function hitSpellIds(
+    { participants }: BattleMutationContext,
+    attackerId: string
+): string[] {
+    const attacker = findParticipant(participants, attackerId);
+
+    return attacker
+        ? [
+              ...new Set(
+                  findFlags(
+                      withSelf(participants, attacker),
+                      attackerId,
+                      'castSpellOnHit'
+                  ).flatMap((f) => f.spellIds)
+              ),
+          ]
+        : [];
+}
+
+/** The spells a hit casts and the reactions the others may answer with */
+async function loadAttackSpells(
     ctx: BattleMutationContext,
     attackerId: string,
+    participants: BattleParticipant[],
     deps: AttackMutationDeps
-): Promise<Map<string, CastableSpell>> {
-    const attacker = findParticipant(ctx.participants, attackerId);
+): Promise<{
+    hitSpells: Map<string, CastableSpell>;
+    reactions: Map<string, CastableSpell>;
+}> {
+    const onHit = hitSpellIds(ctx, attackerId);
 
-    if (!attacker) return new Map();
+    const answers = reactorSpellIds(participants, ctx.meta.rules);
 
-    const ids = [
-        ...new Set(
-            findFlags(
-                withSelf(ctx.participants, attacker),
-                attackerId,
-                'castSpellOnHit'
-            ).flatMap((f) => f.spellIds)
+    const rows =
+        onHit.length || answers.length
+            ? await deps.loadSpells(ctx.scene.campaignId, onHit, answers)
+            : [];
+
+    return {
+        hitSpells: new Map(
+            rows
+                .filter((r) => onHit.includes(r.id))
+                .map((r) => [r.id, toCastableSpell(r)])
         ),
-    ];
-
-    if (ids.length === 0) return new Map();
-
-    const rows = await deps.loadSpells(ctx.scene.campaignId, ids);
-
-    return new Map(rows.map((r) => [r.id, toCastableSpell(r)]));
+        reactions: reactionSpellsIn(rows.filter((r) => answers.includes(r.id))),
+    };
 }
 
 function withAmmoSpent(
@@ -217,12 +244,11 @@ async function runAttack({
         );
     }
 
-    const hitSpells = await loadHitSpells(ctx, data.attackerId, deps);
-
-    const spells = await loadReactionSpells(
+    const { hitSpells, reactions } = await loadAttackSpells(
+        ctx,
+        data.attackerId,
         participants,
-        ctx.meta.rules,
-        (ids) => deps.loadSpells(ctx.scene.campaignId, ids)
+        deps
     );
 
     return runWithCritChoice(ctx, {
@@ -232,7 +258,7 @@ async function runAttack({
         enabled: ctx.meta.critChoiceByDm,
         serverRolls,
         resume,
-        reactions: { spells },
+        reactions: { spells: reactions },
         run: (dice) =>
             strike(
                 {

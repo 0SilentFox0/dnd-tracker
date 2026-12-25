@@ -4,9 +4,6 @@ import { cacheTags } from '@/lib/cache/tags';
 import { type CacheOptions, versionedCache } from '@/lib/cache/versioned';
 import { prisma } from '@/lib/db';
 import { currentContentWrite } from '@/lib/server/content/write-context';
-import type { InterruptSpell } from '@/lib/utils/battle/counter/types';
-import { withStoredColumns } from '@/lib/utils/rules/systems/column-view';
-import { readSpellDefinition } from '@/lib/utils/spells/model/read';
 import { toUnit } from '@/lib/utils/units/to-unit';
 
 // A guarded write must use the transaction snapshot, never a previously cached reference.
@@ -76,12 +73,15 @@ export async function getCachedRaces(campaignId: string) {
     )();
 }
 
-export async function getCachedClasses(campaignId: string) {
+/** `ids`: the classes the caller looks up. A class is some 30 KB, so a guarded write reads only these; the cached library comes whole. */
+export async function getCachedClasses(campaignId: string, ids?: string[]) {
+    const id = currentContentWrite() && ids ? { in: ids } : undefined;
+
     return referenceCache(
         campaignId,
         async () =>
             prisma.gameClass.findMany({
-                where: { campaignId },
+                where: { campaignId, id },
                 orderBy: { createdAt: 'asc' },
             }),
         [cacheTags.classes(campaignId)],
@@ -103,73 +103,6 @@ export async function getCachedFeats(campaignId: string) {
         [cacheTags.feats(campaignId)],
         {
             tags: [cacheTags.feats(campaignId)],
-            revalidate: REFERENCE_REVALIDATE_SECONDS,
-        }
-    )();
-}
-
-export async function getCachedSummonPool(campaignId: string) {
-    return referenceCache(
-        campaignId,
-        async () => {
-            const [units, races] = await Promise.all([
-                prisma.unit.findMany({
-                    where: { campaignId },
-                    omit: { createdAt: true },
-                }),
-                prisma.race.findMany({
-                    where: { campaignId },
-                    select: {
-                        id: true,
-                        campaignId: true,
-                        name: true,
-                        abilities: true,
-                        passiveAbility: true,
-                    },
-                }),
-            ]);
-
-            return { units: units.map(withStoredColumns), races };
-        },
-        [cacheTags.units(campaignId), 'summon-pool'],
-        {
-            tags: [cacheTags.units(campaignId), cacheTags.races(campaignId)],
-            revalidate: REFERENCE_REVALIDATE_SECONDS,
-        }
-    )();
-}
-
-export async function getCachedInterruptSpells(
-    campaignId: string
-): Promise<InterruptSpell[]> {
-    return referenceCache(
-        campaignId,
-        async () => {
-            const rows = await prisma.spell.findMany({
-                where: {
-                    campaignId,
-                    spellEffects: {
-                        array_contains: [{ kind: 'interruptCast' }],
-                    },
-                },
-            });
-
-            return rows.map((row) => {
-                const { targeting } = readSpellDefinition(row);
-
-                const reach = 'range' in targeting ? targeting.range : undefined;
-
-                return {
-                    id: row.id,
-                    name: row.name,
-                    level: row.level,
-                    range: (typeof reach === 'number' && reach) || 60,
-                };
-            });
-        },
-        [cacheTags.spells(campaignId), 'interrupt-spells'],
-        {
-            tags: [cacheTags.spells(campaignId)],
             revalidate: REFERENCE_REVALIDATE_SECONDS,
         }
     )();

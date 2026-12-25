@@ -93,8 +93,11 @@ export const SPELLS: Record<string, Spell> = {
 
 export const deps = {
     loadSpell: async (id: string) => SPELLS[id] ?? null,
-    loadSpells: async (_campaignId: string, ids: string[]) =>
-        ids.flatMap((id) => (SPELLS[id] ? [SPELLS[id]] : [])),
+    loadSpells: async (
+        _campaignId: string,
+        ids: string[],
+        answers: string[] = []
+    ) => [...ids, ...answers].flatMap((id) => (SPELLS[id] ? [SPELLS[id]] : [])),
     loadPool: async () => ({ units: [], races: [] }),
 };
 

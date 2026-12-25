@@ -1,6 +1,14 @@
 import type { Prisma } from '@prisma/client';
 import { vi } from 'vitest';
 
+import {
+    dropLibrary,
+    type LibraryKind,
+    libraryKnownSpells,
+    seedLibrary,
+    worldSpell,
+} from './battle-library';
+
 import '@/lib/server/systems/registry';
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
 import { prisma } from '@/lib/db';
@@ -34,19 +42,25 @@ const worldIds = (key: string) => ({
     campaign: `${key}-campaign`,
     battle: `${key}-battle`,
     spell: `${key}-spell`,
+    transformSpell: `${key}-transform`,
+    summonSpell: `${key}-summon`,
+    template: `${key}-template`,
 });
 
 export type WorldIds = ReturnType<typeof worldIds>;
 
+interface FighterOptions {
+    side?: ParticipantSide;
+    controlledBy: string;
+    position: { x: number; y: number };
+    hp: number;
+    knownSpells: string[];
+}
+
 function fighter(
     ids: WorldIds,
     id: string,
-    over: {
-        side?: ParticipantSide;
-        controlledBy: string;
-        position: { x: number; y: number };
-        hp: number;
-    }
+    over: FighterOptions
 ): BattleParticipant {
     return createMockParticipant({
         basicInfo: {
@@ -65,7 +79,7 @@ function fighter(
         },
         spellcasting: {
             spellSlots: { '1': { max: 4, current: 4 } },
-            knownSpells: [ids.spell],
+            knownSpells: over.knownSpells,
         },
         battleData: {
             ...base.battleData,
@@ -94,13 +108,17 @@ function fighter(
 }
 
 /** Five heroes and six goblins side by side on a painted 40x30 map */
-export function worldParticipants(ids: WorldIds): BattleParticipant[] {
+export function worldParticipants(
+    ids: WorldIds,
+    knownSpells: string[] = [ids.spell]
+): BattleParticipant[] {
     return [
         ...Array.from({ length: HERO_COUNT }, (_, i) =>
             fighter(ids, `hero-${i}`, {
                 controlledBy: ids.player,
                 position: { x: 5, y: 5 + i },
                 hp: 40,
+                knownSpells,
             })
         ),
         ...Array.from({ length: GOBLIN_COUNT }, (_, i) =>
@@ -109,6 +127,7 @@ export function worldParticipants(ids: WorldIds): BattleParticipant[] {
                 controlledBy: 'dm',
                 position: { x: 6, y: 5 + i },
                 hp: 400,
+                knownSpells,
             })
         ),
     ];
@@ -138,7 +157,8 @@ const worldFog = {
     revealed: Array.from({ length: 20 }, (_, y) => [y, 0, 20]),
 };
 
-export function battleWorld(key: string) {
+/** `library`: a campaign with some hundred spells and units instead of the one spell the fighters cast */
+export function battleWorld(key: string, library?: LibraryKind) {
     const ids = worldIds(key);
 
     const args = (userId: string) => ({
@@ -156,6 +176,7 @@ export function battleWorld(key: string) {
     }
 
     async function cleanup() {
+        await dropLibrary(ids);
         await prisma.campaign.deleteMany({ where: { id: ids.campaign } });
         await prisma.user.deleteMany({
             where: { id: { in: [ids.player, ids.dm] } },
@@ -186,26 +207,12 @@ export function battleWorld(key: string) {
                 },
             },
         });
-        await prisma.spell.create({
-            data: {
-                id: ids.spell,
-                campaignId: ids.campaign,
-                name: 'Fire bolt',
-                type: 'target',
-                damageType: 'damage',
-                level: 1,
-                dice: 1,
-                targeting: { kind: 'enemy' },
-                resolution: { kind: 'auto' },
-                spellEffects: [
-                    {
-                        kind: 'dealDamage',
-                        amount: { spellRoll: 100 },
-                        damageType: 'fire',
-                    },
-                ],
-            },
-        });
+
+        if (library) await seedLibrary(ids, library);
+        else
+            await prisma.spell.create({
+                data: { ...worldSpell(ids), campaignId: ids.campaign },
+            });
     }
 
     /** A running battle, hero-0 to act, nothing in the log yet */
@@ -231,7 +238,10 @@ export function battleWorld(key: string) {
             },
         });
         await saveBattle(prisma, await current(), {
-            participants: worldParticipants(ids),
+            participants: worldParticipants(
+                ids,
+                library && libraryKnownSpells(ids)
+            ),
             pending: [],
             events: [],
         });

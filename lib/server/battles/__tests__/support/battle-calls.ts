@@ -52,7 +52,9 @@ export function battleCalls(world: BattleWorld) {
             ids.player
         );
 
-    const spell = (extra: { preview?: true } = {}) =>
+    const spell = (
+        extra: { preview?: true; spellId?: string; pickedId?: string } = {}
+    ) =>
         run(
             'spell',
             {

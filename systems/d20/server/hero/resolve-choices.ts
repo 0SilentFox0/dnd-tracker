@@ -57,6 +57,9 @@ export async function resolveCharacterChoices(input: {
                 input.before.backgroundId,
                 input.after.backgroundId,
             ],
+            picked: input.requireComplete
+                ? undefined
+                : [input.before, input.after],
             db: input.db,
         }));
 

@@ -6,14 +6,28 @@ type Row = Record<string, unknown>;
 
 type Query = { where?: Row; data?: Row; create?: Row; update?: Row };
 
-const matches = (row: Row, where: Row = {}) =>
-    Object.entries(where).every(
-        ([key, want]) =>
-            want === undefined ||
-            (isRecord(want) && Array.isArray(want.in)
-                ? want.in.includes(row[key])
-                : row[key] === want)
+const holds = (stored: unknown, { array_contains: wanted }: Row) =>
+    Array.isArray(stored) &&
+    Array.isArray(wanted) &&
+    wanted.every((part: Row) =>
+        stored.some((item: Row) =>
+            Object.entries(part).every(([key, value]) => item[key] === value)
+        )
     );
+
+const matches = (row: Row, where: Row = {}): boolean =>
+    Object.entries(where).every(([key, want]) => {
+        if (want === undefined) return true;
+
+        if (key === 'OR' && Array.isArray(want))
+            return want.some((part: Row) => matches(row, part));
+
+        if (!isRecord(want)) return row[key] === want;
+
+        return Array.isArray(want.in)
+            ? want.in.includes(row[key])
+            : holds(row[key], want);
+    });
 
 function table(rows: Row[], defaults: () => Row = () => ({})) {
     const find = async ({ where }: Query = {}) =>
@@ -53,7 +67,7 @@ function table(rows: Row[], defaults: () => Row = () => ({})) {
     };
 }
 
-/** Just enough Prisma for the character operations: equality and `in`, rows shared by reference */
+/** Just enough Prisma for the operations: equality, `in`, `OR` and `array_contains`, rows shared by reference */
 export function memoryDb() {
     let minted = 0;
 

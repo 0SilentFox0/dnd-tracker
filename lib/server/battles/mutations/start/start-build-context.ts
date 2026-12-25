@@ -143,11 +143,15 @@ export async function buildCampaignContextForStart(
         ),
     ];
 
+    // the spells of the campaign serve only the modules that teach a hero by group or list
+    const learnsFromList =
+        !!systemServerOf(rules).participant?.learnedSpells?.length;
+
     const [races, spells, batchArtifacts] = await Promise.all([
         raceFilters.length > 0
             ? prisma.race.findMany({ where: { campaignId, OR: raceFilters } })
             : [],
-        characters.length > 0
+        characters.length > 0 && learnsFromList
             ? prisma.spell.findMany({
                   where: { campaignId },
                   select: {

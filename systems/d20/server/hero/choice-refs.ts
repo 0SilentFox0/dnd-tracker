@@ -11,10 +11,26 @@ import {
     type ChoiceRefs,
     readSpellLists,
 } from '@/lib/utils/characters/choices';
+import { isRecord } from '@/lib/utils/common/is-record';
 import { toFeatData } from '@/lib/utils/feats/row';
 import { toBackgroundData } from '@/systems/d20/rules/backgrounds/row';
 import { classesById } from '@/systems/d20/rules/classes/lookup';
 import { toGameClassData } from '@/systems/d20/rules/classes/row';
+
+/** Every id named in the picks: a superset of the classes and spells they point at */
+function pickedIds(value: unknown): string[] {
+    if (Array.isArray(value)) return value.flatMap(pickedIds);
+
+    if (!isRecord(value)) return [];
+
+    return Object.entries(value).flatMap(([key, inner]) =>
+        typeof inner === 'string'
+            ? key === 'id' || key === 'classId'
+                ? [inner]
+                : []
+            : pickedIds(inner)
+    );
+}
 
 export async function loadChoiceRefs(
     campaignId: string,
@@ -22,12 +38,18 @@ export async function loadChoiceRefs(
     opts: {
         classMode: boolean;
         backgroundIds?: (string | null | undefined)[];
+        /** What the hero has and asks for; without it the whole library is read, as a complete draft is measured against it */
+        picked?: unknown[];
         db?: HeroDb;
     }
 ): Promise<ChoiceRefs> {
     const db = opts.db ?? prisma;
 
     const where = { campaignId };
+
+    const ids = opts.picked && [...new Set(pickedIds(opts.picked))];
+
+    const named = { campaignId, id: ids && { in: ids } };
 
     const raceRow = raceName
         ? await db.race.findFirst({
@@ -44,18 +66,20 @@ export async function loadChoiceRefs(
     const [classes, feats, spells, backgrounds] = await Promise.all([
         opts.classMode
             ? opts.db
-                ? db.gameClass.findMany({ where })
-                : getCachedClasses(campaignId)
+                ? db.gameClass.findMany({ where: named })
+                : getCachedClasses(campaignId, ids)
             : [],
         needFeats
             ? opts.db
                 ? db.feat.findMany({ where })
                 : getCachedFeats(campaignId)
             : [],
-        db.spell.findMany({
-            where: { campaignId },
-            select: { id: true, name: true, level: true, lists: true },
-        }),
+        ids?.length === 0
+            ? []
+            : db.spell.findMany({
+                  where: named,
+                  select: { id: true, name: true, level: true, lists: true },
+              }),
         opts.classMode && opts.backgroundIds?.some(Boolean)
             ? opts.db
                 ? db.background.findMany({ where })

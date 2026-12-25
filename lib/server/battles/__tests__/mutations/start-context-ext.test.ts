@@ -48,6 +48,7 @@ describe('buildCampaignContextForStart ext', () => {
         expect(db.skillTree.findMany).not.toHaveBeenCalled();
         expect(db.mainSkill.findMany).not.toHaveBeenCalled();
         expect(db.skill.findMany).not.toHaveBeenCalled();
+        expect(db.spell.findMany).not.toHaveBeenCalled();
     });
 
     it('fills the skill tree slice once per query when the module is composed', async () => {

@@ -46,7 +46,7 @@ describe.skipIf(!isLocalDevDatabaseEnv())('battle server budgets', () => {
         // measured on 2026-12-23 (S3-3, S3-8, S3-9) with 11 fighters, a painted map and fog; the limit is one more
         it.each<[string, number, () => Promise<unknown>]>([
             ['attack', 17, attack],
-            ['spell', 19, () => spell()],
+            ['spell', 17, () => spell()],
             ['spell preview', 10, () => spell({ preview: true })],
             ['next turn', 14, () => run('next-turn')],
             ['terrain paint', 14, paint],

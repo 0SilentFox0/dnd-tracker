@@ -50,7 +50,12 @@ export const wfrpLearnedSpells: LearnedSpellsLoader = async ({
                 ? ctxSpells
                 : undefined) ??
             (await prisma.spell.findMany({
-                where: { campaignId: character.campaignId },
+                where: {
+                    campaignId: character.campaignId,
+                    OR: [...wanted].map((list) => ({
+                        lists: { array_contains: [list] },
+                    })),
+                },
                 select: { id: true, lists: true },
             }));
 

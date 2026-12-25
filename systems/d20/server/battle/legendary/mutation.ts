@@ -9,8 +9,8 @@ import {
 } from './common';
 import { performAbility, performAttack, performSpell } from './perform';
 
-import { getCachedSummonPool } from '@/lib/cache/reference-data';
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { loadSummonPool } from '@/lib/server/battles/summon-pool';
 import { evaluateCondition } from '@/lib/utils/abilities/registry/conditions';
 import {
     adjacencyOf,
@@ -44,7 +44,7 @@ type OperationDeps = Pick<LegendaryDeps, 'spell'> & Partial<LegendaryDeps>;
 
 export function createLegendaryMutation({
     spell,
-    loadPool = getCachedSummonPool,
+    loadPool = loadSummonPool,
 }: OperationDeps) {
     return async (
         ctx: BattleMutationContext,

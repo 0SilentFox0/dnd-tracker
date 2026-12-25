@@ -22,7 +22,13 @@ export const loadBuildRefs: SystemHeroServer['loadBuildRefs'] = async ({
     const entries = heroClassEntries(character, rules);
 
     const classesById =
-        entries.length > 0 ? await loadClassesById(campaignId, context) : {};
+        entries.length > 0
+            ? await loadClassesById(
+                  campaignId,
+                  entries.map((e) => e.classId),
+                  context
+              )
+            : {};
 
     const classMode = entries.some((e) => classesById[e.classId]);
 

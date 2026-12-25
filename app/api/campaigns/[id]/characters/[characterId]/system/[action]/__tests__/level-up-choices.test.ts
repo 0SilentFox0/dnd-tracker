@@ -197,7 +197,7 @@ describe('level-up with choices', () => {
         });
 
         expect(vi.mocked(loadChoiceRefs).mock.calls[0][2]).toMatchObject({
-            backgroundIds: ['bg1'],
+            backgroundIds: ['bg1', 'bg1'],
         });
     });
 

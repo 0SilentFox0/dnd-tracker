@@ -1,9 +1,3 @@
-import {
-    getCachedInterruptSpells,
-    getCachedSpells,
-    getCachedSummonPool,
-} from '@/lib/cache/reference-data';
-import { prisma } from '@/lib/db';
 import type { SpellRequestData } from '@/lib/schemas/battles';
 import {
     counteredResult,
@@ -13,13 +7,17 @@ import {
     executeCast,
     runsCastTest,
 } from '@/lib/server/battles/mutations/spell/cast-execute';
+import { castLoaders } from '@/lib/server/battles/mutations/spell/cast-loaders';
 import { planCast } from '@/lib/server/battles/mutations/spell/cast-plan';
 import { openCastReactionIfAny } from '@/lib/server/battles/mutations/spell/cast-reaction';
 import type {
     CastPlan,
     SpellMutationDeps,
 } from '@/lib/server/battles/mutations/spell/cast-types';
-import { loadReactionSpells } from '@/lib/server/battles/reactions/load-reaction-spells';
+import {
+    reactionSpellsIn,
+    reactorSpellIds,
+} from '@/lib/server/battles/reactions/load-reaction-spells';
 import { findParticipant } from '@/lib/utils/abilities/engine/core/participants';
 import { runWithCritChoice } from '@/lib/utils/battle/crit-choice/run-with-crit-choice';
 import type { CritResume } from '@/lib/utils/battle/crit-choice/types';
@@ -33,18 +31,6 @@ import {
     unseenTargetsOf,
 } from '@/lib/utils/battle/validation/unseen-targets';
 import type { Rng } from '@/lib/utils/common/rng';
-
-const defaultDeps: SpellMutationDeps = {
-    loadSpell: (id, campaignId) =>
-        prisma.spell.findFirst({ where: { id, campaignId } }),
-    loadInterruptSpells: async (campaignId, ids) =>
-        (await getCachedInterruptSpells(campaignId)).filter((s) =>
-            ids.includes(s.id)
-        ),
-    loadSpells: async (campaignId, ids) =>
-        (await getCachedSpells(campaignId)).filter((s) => ids.includes(s.id)),
-    loadPool: getCachedSummonPool,
-};
 
 interface SpellMutationOptions {
     serverRolls?: boolean;
@@ -70,7 +56,7 @@ interface CastAttempt {
 }
 
 export function createSpellMutation(
-    deps: SpellMutationDeps = defaultDeps,
+    deps?: SpellMutationDeps,
     options: SpellMutationOptions = {}
 ) {
     return async (
@@ -84,8 +70,16 @@ export function createSpellMutation(
             replay?.seed !== undefined ||
             replay?.counteredBy !== undefined;
 
+        const loaders = deps ?? castLoaders(ctx, data);
+
         const cast = (request: SpellRequestData) =>
-            castOnce(ctx, request, { deps, options, repeated, resume, replay });
+            castOnce(ctx, request, {
+                deps: loaders,
+                options,
+                repeated,
+                resume,
+                replay,
+            });
 
         const caster = findParticipant(ctx.participants, data.casterId);
 
@@ -190,13 +184,13 @@ async function runCast(
 
 async function reactionSpells(
     { loadSpells }: SpellMutationDeps,
-    ctx: BattleMutationContext,
+    { meta, scene }: BattleMutationContext,
     order: CastPlan['order']
 ): Promise<Map<string, CastableSpell>> {
-    return loadSpells
-        ? loadReactionSpells(order, ctx.meta.rules, (ids) =>
-              loadSpells(ctx.scene.campaignId, ids)
-          )
+    const ids = loadSpells ? reactorSpellIds(order, meta.rules) : [];
+
+    return loadSpells && ids.length
+        ? reactionSpellsIn(await loadSpells(scene.campaignId, ids))
         : new Map();
 }
 

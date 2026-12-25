@@ -36,15 +36,12 @@ export async function applyClasses({
     if (!classesEnabled(input.rules))
         return { ok: false, status: 422, error: API_ERRORS.CLASSES_DISABLED };
 
+    const ids = input.entries.map((e) => e.classId);
+
     const load = () =>
         db
-            ? db.gameClass.findMany({
-                  where: {
-                      campaignId,
-                      id: { in: input.entries.map((e) => e.classId) },
-                  },
-              })
-            : getCachedClasses(campaignId);
+            ? db.gameClass.findMany({ where: { campaignId, id: { in: ids } } })
+            : getCachedClasses(campaignId, ids);
 
     const byId = preloaded ?? classesById((await load()).map(toGameClassData));
 

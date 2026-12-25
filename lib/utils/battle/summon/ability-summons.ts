@@ -39,8 +39,15 @@ export interface SummonPool {
     >[];
 }
 
+/** Who may be picked: units by id, or by the race name and the level */
+export interface PoolRequest {
+    unitIds: string[];
+    groups: { group?: string; tier?: number }[];
+    withRaces: boolean;
+}
+
 export interface SummonDeps {
-    loadPool(campaignId: string): Promise<SummonPool>;
+    loadPool(campaignId: string, request: PoolRequest): Promise<SummonPool>;
 }
 
 function extraSummons(
@@ -93,6 +100,14 @@ function banish(
     };
 }
 
+const poolRequestOf = (requests: SummonRequest[]): PoolRequest => ({
+    unitIds: [...new Set(requests.flatMap((r) => r.unitId || []))],
+    groups: requests
+        .filter((r) => !r.unitId)
+        .map(({ group, tier }) => ({ group, tier })),
+    withRaces: true,
+});
+
 interface SummonOpts {
     campaignId: string;
     battleId: string;
@@ -115,8 +130,10 @@ export async function applyAbilitySummons(
 ): Promise<Summoned> {
     if (requests.length === 0) return { order, messages: [] };
 
-    const pool = requests.some((r) => !r.inline && !r.cloneOf)
-        ? await opts.deps.loadPool(opts.campaignId)
+    const pooled = requests.filter((r) => !r.inline && !r.cloneOf);
+
+    const pool = pooled.length
+        ? await opts.deps.loadPool(opts.campaignId, poolRequestOf(pooled))
         : { units: [], races: [] };
 
     const messages: LogLine[] = [];
@@ -217,7 +234,7 @@ async function summonInline(
     };
 }
 
-const normalized = (name: string | null | undefined): string =>
+export const normalizedGroup = (name: string | null | undefined): string =>
     (name ?? '').trim().toLowerCase();
 
 async function summonFromPool(
@@ -234,8 +251,8 @@ async function summonFromPool(
         : pool.units.filter(
               (u) =>
                   u.level === req.tier &&
-                  normalized(racesById[u.raceId ?? '']?.name) ===
-                      normalized(req.group)
+                  normalizedGroup(racesById[u.raceId ?? '']?.name) ===
+                      normalizedGroup(req.group)
           );
 
     if (!owner || candidates.length === 0)

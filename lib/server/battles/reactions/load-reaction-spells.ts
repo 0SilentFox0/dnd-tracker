@@ -2,32 +2,36 @@ import type { Spell } from '@prisma/client';
 
 import { isActive } from '@/lib/utils/abilities/engine/core/participants';
 import { reactionsOf } from '@/lib/utils/battle/actions/access';
+import type { InterruptSpell } from '@/lib/utils/battle/counter/types';
 import { toCastableSpell } from '@/lib/utils/battle/spell/to-castable';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
+import { isRecord } from '@/lib/utils/common/is-record';
 import type { Ruleset } from '@/lib/utils/rules';
+import { readSpellDefinition } from '@/lib/utils/spells/model/read';
 import type { BattleParticipant } from '@/types/battle';
 
-export async function loadReactionSpells(
+export const knownSpellIds = (participants: BattleParticipant[]): string[] => [
+    ...new Set(
+        participants.flatMap(({ spellcasting }) => [
+            ...(spellcasting.knownSpells ?? []),
+            ...(spellcasting.grants ?? []).map((g) => g.spellId),
+        ])
+    ),
+];
+
+/** What the fighters who still have a reaction know */
+export function reactorSpellIds(
     participants: BattleParticipant[],
-    rules: Ruleset,
-    load: (ids: string[]) => Promise<Spell[]>
-): Promise<Map<string, CastableSpell>> {
-    const blocker = reactionsOf(rules).blocker;
+    rules: Ruleset
+): string[] {
+    const { blocker } = reactionsOf(rules);
 
-    const ids = new Set<string>();
+    return knownSpellIds(
+        participants.filter((p) => isActive(p) && blocker(p) === null)
+    );
+}
 
-    for (const p of participants) {
-        if (!isActive(p) || blocker(p) !== null) continue;
-
-        for (const id of p.spellcasting.knownSpells ?? []) ids.add(id);
-
-        for (const g of p.spellcasting.grants ?? []) ids.add(g.spellId);
-    }
-
-    if (ids.size === 0) return new Map();
-
-    const rows = await load([...ids]);
-
+export function reactionSpellsIn(rows: Spell[]): Map<string, CastableSpell> {
     const spells = new Map<string, CastableSpell>();
 
     for (const row of rows) {
@@ -41,3 +45,21 @@ export async function loadReactionSpells(
 
     return spells;
 }
+
+const interrupts = ({ spellEffects }: Spell) =>
+    Array.isArray(spellEffects) &&
+    spellEffects.some((e) => isRecord(e) && e.kind === 'interruptCast');
+
+export const interruptSpellsIn = (rows: Spell[]): InterruptSpell[] =>
+    rows.filter(interrupts).map((row) => {
+        const { targeting } = readSpellDefinition(row);
+
+        const reach = 'range' in targeting ? targeting.range : undefined;
+
+        return {
+            id: row.id,
+            name: row.name,
+            level: row.level,
+            range: (typeof reach === 'number' && reach) || 60,
+        };
+    });

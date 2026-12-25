@@ -6,6 +6,7 @@ import type {
     Spellcast,
     SpellMutationDeps,
 } from '@/lib/server/battles/mutations/spell/cast-types';
+import { knownSpellIds } from '@/lib/server/battles/reactions/load-reaction-spells';
 import {
     isActive,
     updateParticipant,
@@ -56,18 +57,9 @@ export async function openCounterIfAny(args: {
 
     if (candidates.length === 0) return null;
 
-    const ids = [
-        ...new Set(
-            candidates.flatMap((p) => [
-                ...p.spellcasting.knownSpells,
-                ...(p.spellcasting.grants ?? []).map((g) => g.spellId),
-            ])
-        ),
-    ];
-
     const interruptSpells = await deps.loadInterruptSpells(
         ctx.scene.campaignId,
-        ids
+        knownSpellIds(candidates)
     );
 
     const offers = counterReactors({

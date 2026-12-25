@@ -34,20 +34,12 @@ import {
 } from '@/lib/utils/rules/systems/column-view';
 import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
 import { applyLevelGain } from '@/systems/d20/rules/level-up/apply-level-gain';
-import { loadChoiceRefs } from '@/systems/d20/server/hero/choice-refs';
 import { loadRaceProgression } from '@/systems/d20/server/hero/race-slots';
-import {
-    characterClassMode,
-    resolveCharacterChoices,
-} from '@/systems/d20/server/hero/resolve-choices';
+import { resolveCharacterChoices } from '@/systems/d20/server/hero/resolve-choices';
 
 type Gate = Exclude<
     Awaited<ReturnType<typeof requireCharacterRecord>>,
     NextResponse
->;
-
-type ClassResult = NonNullable<
-    Exclude<Awaited<ReturnType<typeof classLevelUp>>, NextResponse>
 >;
 
 type Campaign = Gate['access']['campaign'];
@@ -57,7 +49,6 @@ type Tx = Prisma.TransactionClient;
 interface ClassLevelUpArgs {
     gate: Gate;
     pick: LevelUpPick;
-    refs: Awaited<ReturnType<typeof loadChoiceRefs>> | undefined;
 }
 
 function assertWithinMaxLevel(campaign: Campaign, level: number) {
@@ -72,7 +63,7 @@ function assertWithinMaxLevel(campaign: Campaign, level: number) {
 
 async function applyClassLevelUp(
     tx: Tx,
-    { gate: { access, character }, pick, refs }: ClassLevelUpArgs
+    { gate: { access, character }, pick }: ClassLevelUpArgs
 ) {
     const { campaign } = access;
 
@@ -106,7 +97,7 @@ async function applyClassLevelUp(
 
     const raised = fresh.classes.find((e) => e.classId === pick.classId);
 
-    const choices = refs
+    const choices = hasPicks(pick.choices)
         ? await resolveCharacterChoices({
               campaignId: id,
               rules: campaign.rules,
@@ -122,7 +113,7 @@ async function applyClassLevelUp(
                       },
                   }),
               },
-              refs,
+              db: tx,
           })
         : null;
 
@@ -187,33 +178,13 @@ async function applyClassLevelUp(
     };
 }
 
-async function levelUpWithClass(
-    gate: Gate,
-    pick: LevelUpPick,
-    classResult: ClassResult
-) {
-    const { campaign } = gate.access;
-
-    const withChoices = hasPicks(pick.choices);
-
-    if (withChoices)
+async function levelUpWithClass(gate: Gate, pick: LevelUpPick) {
+    if (hasPicks(pick.choices))
         await assertNotInActiveBattle(gate.character.campaignId, [
             gate.character.id,
         ]);
 
-    const refs = withChoices
-        ? await loadChoiceRefs(gate.character.campaignId, gate.character.race, {
-              classMode: characterClassMode(
-                  campaign.rules,
-                  classResult.classes
-              ),
-              backgroundIds: [choicesStateOf(gate.character).backgroundId],
-          })
-        : undefined;
-
-    return prisma.$transaction((tx) =>
-        applyClassLevelUp(tx, { gate, pick, refs })
-    );
+    return prisma.$transaction((tx) => applyClassLevelUp(tx, { gate, pick }));
 }
 
 async function applyFlatLevelUp(
@@ -321,9 +292,7 @@ async function levelUpCore(gate: Gate, pick: LevelUpPick) {
         classLevelUp({ campaign, character: gate.character, pick })
     );
 
-    return classResult
-        ? levelUpWithClass(gate, pick, classResult)
-        : levelUpFlat(gate);
+    return classResult ? levelUpWithClass(gate, pick) : levelUpFlat(gate);
 }
 
 export const levelUpOperation = defineCharacterOperation({

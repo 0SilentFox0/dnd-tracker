@@ -1,7 +1,7 @@
 import type { z } from 'zod';
 
-import { getCachedSummonPool } from '@/lib/cache/reference-data';
 import type { bonusActionSchema } from '@/lib/schemas/battles';
+import { loadSummonPool } from '@/lib/server/battles/summon-pool';
 import { runAbilityUse } from '@/lib/utils/battle/pipeline/ability-use';
 import type {
     BattleMutationContext,
@@ -14,7 +14,7 @@ export type AbilityUseSlot = 'action' | 'bonusAction';
 
 export type AbilityUseBody = z.infer<typeof bonusActionSchema>;
 
-const defaultDeps: SummonDeps = { loadPool: getCachedSummonPool };
+const defaultDeps: SummonDeps = { loadPool: loadSummonPool };
 
 export function createAbilityUseMutation<TBody extends AbilityUseBody>(
     slot: AbilityUseSlot,

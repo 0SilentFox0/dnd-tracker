@@ -9,6 +9,7 @@ import { findParticipant } from '@/lib/utils/abilities/engine/core/participants'
 import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { chosenSpellOnly } from '@/lib/utils/battle/spell/cast/effect-queries';
 import { BattleRuleError } from '@/lib/utils/battle/store';
+import { formsRequest } from '@/lib/utils/battle/transform/apply-transforms';
 import { formAllowed, formFor } from '@/lib/utils/battle/transform/form-rules';
 import type { CastSpellParams } from '@/lib/utils/battle/types/spell-process';
 
@@ -28,7 +29,14 @@ export async function resolvePicks(
     ).find((e) => e.kind === 'transform' && !e.unitId && (e.options || e.pick));
 
     if (transform?.kind === 'transform') {
-        const pool = await deps.loadPool(ctx.scene.campaignId);
+        const pool = await deps.loadPool(
+            ctx.scene.campaignId,
+            formsRequest(
+                resolution.targetIds.flatMap(
+                    (id) => formFor(transform, id, data) ?? []
+                )
+            )
+        );
 
         const caster = findParticipant(ctx.participants, data.casterId);
 

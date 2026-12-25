@@ -5,7 +5,10 @@ import {
 } from '@/lib/utils/abilities/engine/core/participants';
 import { upsertTimedEffect } from '@/lib/utils/abilities/engine/effects/timed-effects';
 import { createBattleParticipantFromUnit } from '@/lib/utils/battle/participant';
-import type { SummonDeps } from '@/lib/utils/battle/summon/ability-summons';
+import type {
+    PoolRequest,
+    SummonDeps,
+} from '@/lib/utils/battle/summon/ability-summons';
 import { formAllowed } from '@/lib/utils/battle/transform/form-rules';
 import { restoreSaved, transformKey } from '@/lib/utils/battle/transform/revert';
 import type { TransformRequest } from '@/lib/utils/battle/transform/types';
@@ -131,6 +134,13 @@ function intoForm(
     );
 }
 
+/** A form takes nothing from the race of the unit */
+export const formsRequest = (unitIds: string[]): PoolRequest => ({
+    unitIds: [...new Set(unitIds)],
+    groups: [],
+    withRaces: false,
+});
+
 export async function applyTransforms(
     order: BattleParticipant[],
     requests: TransformRequest[],
@@ -144,7 +154,10 @@ export async function applyTransforms(
 ): Promise<{ order: BattleParticipant[]; messages: LogLine[] }> {
     if (requests.length === 0) return { order, messages: [] };
 
-    const pool = await opts.deps.loadPool(opts.campaignId);
+    const pool = await opts.deps.loadPool(
+        opts.campaignId,
+        formsRequest(requests.map((r) => r.unitId))
+    );
 
     const messages: LogLine[] = [];
 

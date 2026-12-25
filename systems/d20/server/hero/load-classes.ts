@@ -5,21 +5,34 @@ import type { CampaignSpellContext } from '@/lib/utils/battle/kit';
 import { classesEnabled } from '@/lib/utils/rules/classes-enabled';
 import { classesById } from '@/systems/d20/rules/classes/lookup';
 import { toGameClassData } from '@/systems/d20/rules/classes/row';
+import { heroClassEntries } from '@/systems/d20/rules/hero/entries';
 import type { GameClassData } from '@/types/classes';
 
 export async function loadClassesById(
     campaignId: string,
+    ids: string[],
     context?: CampaignSpellContext
 ): Promise<Record<string, GameClassData>> {
     if (context?.classesById) return context.classesById;
 
+    if (ids.length === 0) return {};
+
     return classesById(
-        (await getCachedClasses(campaignId)).map(toGameClassData)
+        (await getCachedClasses(campaignId, ids)).map(toGameClassData)
     );
 }
 
-/** One read of the class library for a whole party */
-export const prepareClasses: ContextPreparer = async (campaignId, context) => {
-    if (classesEnabled(context.rules))
-        context.classesById = await loadClassesById(campaignId);
+/** One read of the classes of a whole party */
+export const prepareClasses: ContextPreparer = async (
+    campaignId,
+    context,
+    { characters }
+) => {
+    if (!classesEnabled(context.rules)) return;
+
+    const ids = characters.flatMap((c) =>
+        heroClassEntries(c, context.rules).map((e) => e.classId)
+    );
+
+    context.classesById = await loadClassesById(campaignId, [...new Set(ids)]);
 };
