@@ -161,7 +161,7 @@ export function CatalogRow({
                         {(
                             [
                                 ['dpr', 'DPR', round1(stats.dpr)],
-                                ['hp', 'HP', stats.hp],
+                                ['hp', t('statHp'), stats.hp],
                                 ['kpi', 'KPI', stats.kpi],
                             ] as const
                         ).map(([key, label, value]) => (

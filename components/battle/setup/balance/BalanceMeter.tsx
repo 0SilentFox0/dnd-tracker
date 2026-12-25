@@ -93,7 +93,7 @@ function FairMeter({ fair }: { fair: FairBalance | null }) {
                         : t(verdict === 'weak' ? 'weak' : 'excess')}
                 </span>
                 <span className="hud-num text-hud-muted tabular-nums">
-                    {mult(fair.scaling.hpScale)} HP
+                    {t('hpTimes', { mult: mult(fair.scaling.hpScale) })}
                 </span>
                 <span className="hud-num text-hud-muted tabular-nums">
                     {t('damage', { value: mult(fair.scaling.dmgScale) })}

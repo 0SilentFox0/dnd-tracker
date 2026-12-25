@@ -45,6 +45,7 @@ export const WFRP_META = {
     ],
     i18n: {
         server: ['wfrpErrors'],
+        hpWords: 'wounds',
         merge: { wfrpRegistry: 'abilityRegistry' },
         packs: {
             abilityDisplay: ['wfrpRegistry'],

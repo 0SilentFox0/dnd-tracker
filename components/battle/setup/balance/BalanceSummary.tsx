@@ -79,7 +79,7 @@ export function BalanceSummary({
                             </div>
                             <div className="flex flex-wrap items-center gap-2 text-xs">
                                 <span className="rounded-sm border border-border bg-card px-2 py-0.5">
-                                    {mult(scaling.hpScale)} HP
+                                    {t('hpTimes', { mult: mult(scaling.hpScale) })}
                                 </span>
                                 <span className="rounded-sm border border-border bg-card px-2 py-0.5">
                                     {t('damage', {
