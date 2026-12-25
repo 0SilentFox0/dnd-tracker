@@ -4,13 +4,13 @@ import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CONDITION_LIMITS } from '@/lib/constants/battle';
 import { textRef } from '@/lib/i18n/text-ref';
-import { effectName } from '@/lib/utils/battle/common/terms';
 import { findParticipant } from '@/lib/utils/abilities/engine/core/participants';
 import { CustomConditionKeySchema } from '@/lib/utils/abilities/schema';
 import {
     CONDITION_KEY_RE,
     isCustomConditionKey,
 } from '@/lib/utils/abilities/schema/kinds';
+import { effectName } from '@/lib/utils/battle/common/terms';
 import {
     PERMANENT_ROUNDS,
     removeStandardCondition,

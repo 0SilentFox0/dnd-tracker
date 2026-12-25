@@ -65,8 +65,6 @@ const U3 = { userId: 'u3' };
 
 const asDm = { isDM: true, userId: DM };
 
-const SECRET = /Godric|Vampire|Knight|illusion|char-godric/;
-
 const replace = (p: BattleParticipant): State => ({
     ...swapped,
     ps: party.map((x) => (x.basicInfo.id === p.basicInfo.id ? p : x)),

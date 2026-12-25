@@ -68,22 +68,19 @@ export function useQuickAttack(
               )
             : [];
 
-    // selecting somebody without a token opens their details over the quick attack
-    const hasToken = (id: string) =>
-        !!map &&
-        order.some((p) => p.basicInfo.id === id && !!p.battleData.position);
-
     const latest = useRef({
         quick: state.quick,
         close: actions.close,
-        hasToken,
+        map,
+        order,
     });
 
     useEffect(() => {
         latest.current = {
             quick: state.quick,
             close: actions.close,
-            hasToken,
+            map,
+            order,
         };
     });
 
@@ -156,9 +153,15 @@ export function useQuickAttack(
 
             setSel({ targetId: targetId ?? null, attackId });
 
-            if (targetId && latest.current.hasToken(targetId)) select(targetId);
+            // selecting somebody without a token opens their details over the card
+            const token =
+                latest.current.map &&
+                latest.current.order.find((p) => p.basicInfo.id === targetId)
+                    ?.battleData.position;
+
+            if (targetId && token) select(targetId);
         },
-        [select]
+        [select, latest]
     );
 
     const sending = state.quick && state.step === 'submitting';

@@ -262,6 +262,7 @@ export type {
     MutationResult,
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 export { feetBetween, feetToCells } from '@/lib/utils/battle/reaction/offers';
+export { handedOverState } from '@/lib/utils/battle/scene-state';
 export { TOUCH_FEET } from '@/lib/utils/battle/spell/attack-type';
 export { suppressionFilter } from '@/lib/utils/battle/spell/suppress';
 export { upcastSteps } from '@/lib/utils/battle/spell/upcast';
@@ -276,7 +277,6 @@ export {
     systemEvent,
 } from '@/lib/utils/battle/store';
 export { REJECT } from '@/lib/utils/battle/store/reject';
-export { handedOverState } from '@/lib/utils/battle/scene-state';
 export { assertCanAct, enterChangedTurn } from '@/lib/utils/battle/turn';
 export { PINNED_INITIATIVE } from '@/lib/utils/battle/turn/initiative-constants';
 export type { AttackRollResult } from '@/lib/utils/battle/types/attack';
