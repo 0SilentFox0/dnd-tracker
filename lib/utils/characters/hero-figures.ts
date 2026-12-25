@@ -15,7 +15,11 @@ interface HeroFigureRow {
 }
 
 /** The numbers a short hero card shows; hit points stand in for the armour class a system does not have */
-export function heroFigures(row: HeroFigureRow, rules: Ruleset): HeroFigures {
+export function heroFigures(
+    row: HeroFigureRow,
+    rules: Ruleset,
+    builtMaxHp?: number
+): HeroFigures {
     const system = ruleSystemOf(rules);
 
     const own = ownColumnsOf(system, row);
@@ -33,10 +37,12 @@ export function heroFigures(row: HeroFigureRow, rules: Ruleset): HeroFigures {
                 ? [
                       {
                           label: system.progression.hpLabel.chip,
-                          value: characterBaseHp(row, {
-                              rules,
-                              characteristics: row.characteristics,
-                          }).total,
+                          value:
+                              builtMaxHp ??
+                              characterBaseHp(row, {
+                                  rules,
+                                  characteristics: row.characteristics,
+                              }).total,
                       },
                   ]
                 : []),

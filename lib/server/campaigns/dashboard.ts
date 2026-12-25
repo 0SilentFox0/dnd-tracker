@@ -5,10 +5,13 @@ import '@/lib/server/systems/registry';
 import { BattleStatus, ParticipantSourceType } from '@/lib/constants/battle';
 import { CharacterStatus, CharacterType } from '@/lib/constants/characters';
 import { prisma } from '@/lib/db';
+import { bakedStatsFor } from '@/lib/server/characters/operations/list-baked-stats';
 import { latestPublishedVersion } from '@/lib/server/templates/publish';
 import { heroFigures } from '@/lib/utils/characters/hero-figures';
 import type { Ruleset } from '@/lib/utils/rules/schema';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { withStoredColumns } from '@/lib/utils/rules/systems/column-view';
+import { statColumnsOf } from '@/lib/utils/rules/systems/stats';
 import type { DmDashboardData, PlayerDashboardData } from '@/types/campaigns';
 import type { SessionHeadline } from '@/types/sessions';
 import type { RevealShape } from '@/types/world';
@@ -35,7 +38,8 @@ const HERO_SELECT = {
 /** The figures by the rules of the campaign; the columns they come from stay on the server */
 function withFigures<Row extends Parameters<typeof heroFigures>[0]>(
     stored: Row,
-    rules: Ruleset
+    rules: Ruleset,
+    builtMaxHp?: number
 ) {
     const {
         characteristics: _characteristics,
@@ -44,7 +48,29 @@ function withFigures<Row extends Parameters<typeof heroFigures>[0]>(
         ...hero
     } = withStoredColumns(stored);
 
-    return { ...hero, ...heroFigures(withStoredColumns(stored), rules) };
+    return {
+        ...hero,
+        ...heroFigures(withStoredColumns(stored), rules, builtMaxHp),
+    };
+}
+
+/** A card without armour class shows hit points, and those count talents and items only on a built hero */
+async function builtHpFor(
+    campaignId: string,
+    ids: string[],
+    rules: Ruleset
+): Promise<Map<string, number>> {
+    if (!ids.length || statColumnsOf(ruleSystemOf(rules)).has('armorClass'))
+        return new Map();
+
+    const rows = await prisma.character.findMany({
+        where: { id: { in: ids } },
+        include: { inventory: true },
+    });
+
+    const baked = await bakedStatsFor(campaignId, rows);
+
+    return new Map([...baked].map(([id, stats]) => [id, stats.maxHp]));
 }
 
 const WORLD_PREVIEW_SELECT = { id: true, name: true, imageUrl: true } as const;
@@ -239,6 +265,12 @@ export async function readDmDashboard(
         readLastGameSession(campaignId),
     ]);
 
+    const builtHp = await builtHpFor(
+        campaignId,
+        party.map((row) => row.id),
+        rules
+    );
+
     return {
         pendingDrafts,
         scenarioPages,
@@ -248,7 +280,9 @@ export async function readDmDashboard(
             : null,
         latestSession: playedScene,
         lastGameSession,
-        party: party.map((row) => withFigures(row, rules)),
+        party: party.map((row) =>
+            withFigures(row, rules, builtHp.get(row.id))
+        ),
         worldMap,
     };
 }
@@ -347,9 +381,12 @@ export async function readPlayerDashboard(
 
     if (!stored) return { hero: null, activeBattle: null, worldMap };
 
-    const hero = withFigures(stored, rules);
+    const [builtHp, participant] = await Promise.all([
+        builtHpFor(campaignId, [stored.id], rules),
+        findActiveParticipant(campaignId, stored.id),
+    ]);
 
-    const participant = await findActiveParticipant(campaignId, hero.id);
+    const hero = withFigures(stored, rules, builtHp.get(stored.id));
 
     return {
         hero,

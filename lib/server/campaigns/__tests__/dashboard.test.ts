@@ -13,7 +13,12 @@ const db = vi.hoisted(() => ({
 
 const latestPublishedVersion = vi.hoisted(() => vi.fn());
 
+const bakedStatsFor = vi.hoisted(() => vi.fn());
+
 vi.mock('@/lib/db', () => ({ prisma: db }));
+vi.mock('@/lib/server/characters/operations/list-baked-stats', () => ({
+    bakedStatsFor,
+}));
 vi.mock('@/lib/server/templates/publish', () => ({ latestPublishedVersion }));
 
 import {
@@ -71,6 +76,7 @@ beforeEach(() => {
     db.worldMap.findFirst.mockResolvedValue(null);
     db.$queryRaw.mockResolvedValue([]);
     db.campaign.findUnique.mockResolvedValue({ createdFromId: null });
+    bakedStatsFor.mockResolvedValue(new Map());
 });
 
 describe('readDmDashboard', () => {
@@ -246,6 +252,27 @@ describe('readDmDashboard', () => {
         ]);
     });
 
+    it('shows the hit points of the built hero, as the sheet and the list do', async () => {
+        db.character.findMany.mockResolvedValue([
+            GRIM_HERO,
+            { ...GRIM_HERO, id: 'h2' },
+        ]);
+        bakedStatsFor.mockResolvedValue(new Map([['h1', { maxHp: 19 }]]));
+
+        const { party } = await readDmDashboard('c1', wfrp);
+
+        expect(party.map((h) => h.figures[0].value)).toEqual([19, 15]);
+        expect(bakedStatsFor).toHaveBeenCalledTimes(1);
+    });
+
+    it('builds no hero where the card shows the armour class', async () => {
+        db.character.findMany.mockResolvedValue([GRIM_HERO]);
+
+        await readDmDashboard('c1', d20);
+
+        expect(bakedStatsFor).not.toHaveBeenCalled();
+    });
+
     it('select без важких полів', async () => {
         await readDmDashboard('c1', d20);
 
@@ -292,6 +319,17 @@ describe('readPlayerDashboard', () => {
             name: 'Otto',
             ...GRIM_FIGURES,
         });
+    });
+
+    it('shows the player the hit points of the built hero', async () => {
+        db.character.findFirst.mockResolvedValue(GRIM_HERO);
+        db.character.findMany.mockResolvedValue([GRIM_HERO]);
+        db.battleParticipant.findFirst.mockResolvedValue(null);
+        bakedStatsFor.mockResolvedValue(new Map([['h1', { maxHp: 19 }]]));
+
+        const { hero } = await readPlayerDashboard('c1', 'u1', wfrp);
+
+        expect(hero?.figures[0].value).toBe(19);
     });
 
     it('fogged root map carries the player reveals, also without a hero', async () => {
