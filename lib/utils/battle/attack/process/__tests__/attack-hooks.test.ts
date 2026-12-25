@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { processAttack } from '../run';
 
-import { D6POOL_SYSTEM } from '@/lib/__tests__/fixtures/d6pool/definition';
+import { D6POOL_RESOLVED } from '@/lib/__tests__/fixtures/d6pool/definition';
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
 import { placed } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
@@ -10,8 +10,8 @@ import type { BattleAttack } from '@/types/battle';
 
 vi.mock('@/lib/utils/rules/systems', async (importOriginal) => ({
     ...(await importOriginal<object>()),
-    ruleSystemOf: () => D6POOL_SYSTEM,
-    ruleSystemByKey: () => D6POOL_SYSTEM,
+    ruleSystemOf: () => D6POOL_RESOLVED,
+    ruleSystemByKey: () => D6POOL_RESOLVED,
 }));
 
 const SPEAR: BattleAttack = {
