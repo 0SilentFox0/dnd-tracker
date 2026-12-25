@@ -18,6 +18,7 @@ vi.mock('@/lib/db', () => {
             findFirst: vi.fn().mockResolvedValue(null),
         },
         $executeRaw: h.lock,
+        $queryRaw: vi.fn(),
     };
 
     Object.assign(tx, client);

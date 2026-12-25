@@ -54,6 +54,8 @@ describe('content durable effects', () => {
 
         const db = {
             campaign: { update: bump },
+            // no other row names the file
+            $queryRaw: async () => [],
             campaignTrack: {
                 findFirst: async () => (exists ? row : null),
                 deleteMany: async () => {

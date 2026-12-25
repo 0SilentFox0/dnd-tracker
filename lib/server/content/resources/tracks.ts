@@ -21,6 +21,7 @@ import {
     afterContentCommit,
     currentContentWrite,
 } from '@/lib/server/content/write-context';
+import { objectNamesIn } from '@/lib/server/uploads/object-references';
 import {
     removeTrackFile,
     trackObjectPath,
@@ -101,6 +102,19 @@ const unwrap = <T>(result: Result<T>): T => {
 
     return result.value;
 };
+
+/** Campaign clones and templates copy the row, not the file. */
+async function trackFileNamed(path: string): Promise<boolean> {
+    const name = path.slice(path.lastIndexOf('/') + 1);
+
+    const found = await objectNamesIn(
+        prisma,
+        ['campaign_tracks', 'campaign_tracks_base'],
+        [name]
+    );
+
+    return found.has(name);
+}
 
 export const tracksResource = defineResource<
     TrackRow,
@@ -225,18 +239,14 @@ export const tracksResource = defineResource<
 
         const { url } = existing;
 
-        // campaign clones and templates copy the row, not the file
-        const shared =
-            url &&
-            (await prisma.campaignTrack.findFirst({
-                where: { url },
-                select: { id: true },
-            }));
-
-        if (existing.kind === 'file' && url && !shared) {
+        if (existing.kind === 'file' && url) {
             const path = trackObjectPath(url);
 
-            if (path && trackPathOwnedBy(path, actor.campaignId)) {
+            if (
+                path &&
+                trackPathOwnedBy(path, actor.campaignId) &&
+                !(await trackFileNamed(path))
+            ) {
                 const queue = currentContentWrite()?.onTrackFileRemoved;
 
                 if (queue) queue(url);

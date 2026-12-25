@@ -5,6 +5,7 @@ const mocks = vi.hoisted(() => ({
     deleteMany: vi.fn(),
     itemDeleteMany: vi.fn(),
     findFirst: vi.fn(),
+    namesIn: vi.fn(),
     queueRemoval: vi.fn(),
 }));
 
@@ -17,6 +18,9 @@ vi.mock('@/lib/db', () => ({
         },
         campaignTrackPlaylistItem: { deleteMany: mocks.itemDeleteMany },
     },
+}));
+vi.mock('@/lib/server/uploads/object-references', () => ({
+    objectNamesIn: mocks.namesIn,
 }));
 vi.mock('@/lib/supabase/battle-music-storage', () => ({
     trackObjectPath: () => 'c1/file.mp3',
@@ -46,15 +50,21 @@ describe('tracks resource', () => {
     } as never;
 
     it('keeps the file while a clone or a template still plays it', async () => {
-        mocks.findFirst.mockResolvedValue({ id: 'in-template' });
+        mocks.namesIn.mockResolvedValue(new Set(['file.mp3']));
 
         await tracksResource.remove(actor, fileTrack);
 
         expect(mocks.queueRemoval).not.toHaveBeenCalled();
+        // the rows of a template base are a table of their own
+        expect(mocks.namesIn).toHaveBeenCalledWith(
+            expect.anything(),
+            ['campaign_tracks', 'campaign_tracks_base'],
+            ['file.mp3']
+        );
     });
 
     it('removes the file of the last row that points at it', async () => {
-        mocks.findFirst.mockResolvedValue(null);
+        mocks.namesIn.mockResolvedValue(new Set());
 
         await tracksResource.remove(actor, fileTrack);
 
