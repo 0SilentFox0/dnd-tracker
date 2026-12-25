@@ -163,7 +163,7 @@ export function CatalogRow({
                     {entity.name}
                 </span>
                 {stats && (
-                    <span className="hud-num grid w-full grid-cols-3 divide-x divide-hud-rule rounded-lg bg-black/20 py-1 tabular-nums">
+                    <span className="hud-num grid w-full grid-cols-[repeat(3,minmax(max-content,1fr))] divide-x divide-hud-rule rounded-lg bg-black/20 py-1 tabular-nums">
                         {(
                             [
                                 ['dpr', 'DPR', round1(stats.dpr)],
@@ -173,7 +173,7 @@ export function CatalogRow({
                         ).map(([key, label, value]) => (
                             <Tooltip key={key}>
                                 <TooltipTrigger asChild>
-                                    <span className="flex flex-col">
+                                    <span className="flex flex-col px-0.5">
                                         <span className="hud-label">
                                             {label}
                                         </span>

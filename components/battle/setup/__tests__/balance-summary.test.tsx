@@ -133,4 +133,22 @@ describe('BalanceSummary', () => {
             )
         ).toBeGreaterThanOrEqual(80 + 3 * 55);
     });
+
+    it('names hit points by the word of the system on every line', () => {
+        const { result } = renderHook(() =>
+            useFairBalance(
+                [...heroes, ...enemies(3)],
+                stats,
+                null,
+                D20_MODEL
+            )
+        );
+
+        render(<BalanceSummary fair={result.current} hpWord="Wounds" />);
+
+        const shown = screen.getByTestId('balance-summary').textContent ?? '';
+
+        expect(shown).toContain('Wounds 240');
+        expect(shown).not.toContain('HP ');
+    });
 });

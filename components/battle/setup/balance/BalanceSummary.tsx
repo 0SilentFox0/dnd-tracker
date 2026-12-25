@@ -63,13 +63,14 @@ export function BalanceSummary({
                         <>
                             <div className="grid gap-3 sm:grid-cols-2">
                                 <Stat label={t('heroPower')}>
-                                    DPR {round1(fair.party.dpr)} · HP{' '}
+                                    DPR {round1(fair.party.dpr)} · {text(hpWord)}{' '}
                                     {Math.round(fair.party.hp)}
                                 </Stat>
                                 <Stat label={t('enemyPower')}>
                                     <span data-testid="enemy-power">
                                         DPR {round1(scaling.base.dpr)} →{' '}
-                                        {round1(scaling.reached.dpr)} · HP{' '}
+                                        {round1(scaling.reached.dpr)} ·{' '}
+                                        {text(hpWord)}{' '}
                                         {Math.round(scaling.base.hp)} →{' '}
                                         {Math.round(scaling.reached.hp)}
                                     </span>
@@ -77,7 +78,8 @@ export function BalanceSummary({
                                 {scaling.fixed.hp > 0 && (
                                     <Stat label={t('npcEnemies')}>
                                         <span data-testid="fixed-enemy-power">
-                                            DPR {round1(scaling.fixed.dpr)} · HP{' '}
+                                            DPR {round1(scaling.fixed.dpr)} ·{' '}
+                                            {text(hpWord)}{' '}
                                             {Math.round(scaling.fixed.hp)}
                                         </span>
                                     </Stat>
