@@ -1,4 +1,3 @@
-import { TILE_BY_ID } from '@/lib/constants/tilesets/catalog';
 import { prisma } from '@/lib/db';
 import { getTileChunks } from '@/lib/server/battle-maps/tiles-service';
 import { fogModeOf } from '@/lib/utils/battle/fog/participant-visibility';
@@ -8,7 +7,6 @@ import {
     decodeTileLayers,
     hasTileChunks,
 } from '@/lib/utils/battle/tiles/decode-layers';
-import { deriveTileCells } from '@/lib/utils/battle/tiles/derive';
 import { revealedTiles } from '@/lib/utils/battle/tiles/revealed-tiles';
 import type {
     BattleMapConfig,
@@ -44,7 +42,7 @@ async function revealedIn(battleIds: string[]): Promise<RevealedRun[] | null> {
 
 /**
  * The painted tiles as a player of `battleIds` gets them. Under a fog opened by the DM the hidden
- * tiles stay on the server; the cells they block are sent, movement is counted on the client too.
+ * tiles and the cells they block stay on the server, which refuses a step into them.
  */
 export async function getPlayerTiles(
     mapId: string,
@@ -55,28 +53,13 @@ export async function getPlayerTiles(
 
     if (!chunks) return null;
 
-    const decoded = decodeTileLayers(chunks);
-
-    const revealed = hasTileChunks(decoded) ? await revealedIn(battleIds) : null;
+    const revealed = hasTileChunks(decodeTileLayers(chunks))
+        ? await revealedIn(battleIds)
+        : null;
 
     if (!revealed) return { version, chunks };
 
-    const size = await prisma.battleMap.findUniqueOrThrow({
-        where: { id: mapId },
-        select: { cols: true, rows: true },
-    });
-
-    const { blocked } = deriveTileCells(
-        { chunks: decoded, ...size, version },
-        TILE_BY_ID,
-        { skipUnknown: true }
-    );
-
-    return {
-        version,
-        chunks: revealedTiles(chunks, revealed),
-        fogged: { blocked: [...blocked] },
-    };
+    return { version, chunks: revealedTiles(chunks, revealed), fogged: true };
 }
 
 export async function getSceneTiles(

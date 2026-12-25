@@ -79,7 +79,7 @@ describe('useBattleSceneMap tiles', () => {
         h.tiles.data = {
             version: 1,
             chunks: {},
-            fogged: { blocked: ['3:3'] },
+            fogged: true,
         };
 
         const { result, rerender } = renderHook(

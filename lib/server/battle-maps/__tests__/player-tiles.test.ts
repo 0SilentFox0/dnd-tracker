@@ -4,7 +4,6 @@ import { fakeModule } from '@/lib/test/fake-modules';
 
 const prisma = {
     battleScene: { findMany: vi.fn() },
-    battleMap: { findUniqueOrThrow: vi.fn() },
     battleMapVersion: { findUnique: vi.fn() },
 };
 
@@ -58,21 +57,15 @@ beforeEach(() => {
     prisma.battleMapVersion.findUnique.mockResolvedValue({
         payload: { tileLayers },
     });
-    prisma.battleMap.findUniqueOrThrow.mockResolvedValue({ cols: 16, rows: 16 });
 });
 
 describe('getPlayerTiles', () => {
-    it('a fog the DM opens by hand keeps the hidden tiles on the server, not what they block', async () => {
+    it('a fog the DM opens by hand keeps the hidden tiles on the server, and says only that some are missing', async () => {
         prisma.battleScene.findMany.mockResolvedValue([
             battle('reveal', [[2, 2, 3]]),
         ]);
 
-        const { cells, fogged } = await drawn();
-
-        expect(cells).toEqual([near]);
-        expect(fogged?.blocked).toEqual(
-            expect.arrayContaining(['2:2', '12:12'])
-        );
+        expect(await drawn()).toEqual({ cells: [near], fogged: true });
     });
 
     it.each(['off', 'vision'])('fog mode %s: all the tiles', async (mode) => {
