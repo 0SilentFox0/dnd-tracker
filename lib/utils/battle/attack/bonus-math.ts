@@ -19,7 +19,7 @@ import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import * as reachCheck from '@/lib/utils/battle/grid/reach-check';
 import { uniqueLines } from '@/lib/utils/battle/log/lines';
 import { creatureTypeIn } from '@/lib/utils/battle/participant/creature-type';
-import type { RuleSystemProficiency as Training } from '@/lib/utils/battle/saves/types';
+import type { RuleSystemProficiency } from '@/lib/utils/battle/saves/types';
 import { suppressionFilter } from '@/lib/utils/battle/spell/suppress';
 import { sightEnvOf } from '@/lib/utils/battle/vision/light-sources';
 import {
@@ -49,7 +49,7 @@ export interface AttackMathSystem {
         attack: BattleAttack,
         participants?: BattleParticipant[]
     ): AttackAbilityResult;
-    training: Training;
+    training: RuleSystemProficiency;
     reach: ReachRules | undefined;
 }
 
