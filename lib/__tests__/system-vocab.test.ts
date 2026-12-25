@@ -2,9 +2,12 @@ import { describe, expect, it } from 'vitest';
 
 import {
     countVocab,
+    readNeutralVocab,
     readVocabExempt,
     scanVocab,
     staleHomonyms,
+    unusedNeutral,
+    vocabOverlaps,
     vocabTokensOf,
 } from '@/scripts/shared/system-ratchet';
 
@@ -45,7 +48,7 @@ describe('system vocab ratchet', () => {
 
     it('reads the tokens of each registered system', () => {
         expect(vocabTokensOf().wfrp).toContain('fortune');
-        expect(vocabTokensOf().d20).toContain('spell slot');
+        expect(vocabTokensOf().d20).toContain('pact');
     });
 
     it('counts each system on its own', () => {
@@ -59,6 +62,57 @@ describe('system vocab ratchet', () => {
 
     it('every homonym file still has its word (drop the entry)', () =>
         expect(staleHomonyms()).toEqual([]));
+
+    describe('neutral words', () => {
+        const neutral = readNeutralVocab();
+
+        const words = Object.keys(neutral);
+
+        const counted = Object.values(vocabTokensOf()).flat();
+
+        it('stand in one list only, also inside a phrase', () =>
+            expect(vocabOverlaps(words, counted)).toEqual([]));
+
+        it('does not take in a word that only 5e has', () =>
+            expect(counted).toEqual(
+                expect.arrayContaining([
+                    'pact',
+                    'hit dice',
+                    'short rest',
+                    'long rest',
+                    'subclass',
+                    'multiclass',
+                    'exhaustion',
+                    'cr',
+                    'challenge rating',
+                    'd20',
+                    'proficiency',
+                    'cantrip',
+                    'arcane recovery',
+                ])
+            ));
+
+        it('each has a reason of its own', () => {
+            const reasons = Object.values(neutral);
+
+            expect(reasons.filter((r) => r.trim().length < 20)).toEqual([]);
+        });
+
+        it('each still occurs in the core (drop the entry)', () =>
+            expect(unusedNeutral(words)).toEqual([]));
+
+        it('an overlap is seen', () =>
+            expect(
+                vocabOverlaps(['save proficiency'], ['proficiency'])
+            ).toHaveLength(1));
+    });
+
+    it('does not count the path of a system', () => {
+        expect(countVocab("import x from '@/systems/d20/rules'", ['d20'])).toBe(
+            0
+        );
+        expect(countVocab('const d20Roll = 1', ['d20'])).toBe(1);
+    });
 
     describe('countVocab', () => {
         const tokens = ['fortune', 'fate', 'career', 'channel'];

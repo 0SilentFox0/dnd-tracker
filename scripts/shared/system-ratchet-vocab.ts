@@ -12,9 +12,18 @@ export type CountsByModule = Record<string, Record<string, number>>;
 
 /** `{ token: { file: what the word means there } }`: uses that are not the rule of the system */
 const HOMONYMS: Record<string, Record<string, string>> = {
-    legendary: {
-        'lib/constants/artifacts.ts': 'item rarity',
-        'lib/constants/import-aliases/index.ts': 'item rarity',
+    d20: {
+        'app/(app)/not-found.tsx': 'drawing of the die, not the check',
+        'components/common/illustrations/BrokenD20.tsx': 'drawing of the die, not the check',
+        'components/common/illustrations/index.ts': 'drawing of the die, not the check',
+        'components/common/states/CrashState.tsx': 'drawing of the die, not the check',
+        'components/common/states/QueryState.tsx': 'drawing of the die, not the check',
+        'components/dice-style/PresetSwatch.tsx': 'drawing of the die, not the check',
+        'components/dice/preset-render.ts': 'drawing of the die, not the check',
+        'components/fx/animations/miss-label.ts': 'part of a colour code',
+    },
+    pact: {
+        'scripts/templates/systems/wfrp/spells.ts': 'name of a Grim spell list',
     },
     fate: {
         'lib/utils/characters/generate/backstory.en.ts': 'plain word of a story',
@@ -26,9 +35,13 @@ const HOMONYMS: Record<string, Record<string, string>> = {
     },
 };
 
+// A path to a system is what the import ratchet counts, not a use of its rules.
+const SYSTEM_PATH = /(?:@\/)?\bsystems\/[\w./-]*/g;
+
 // Split camelCase before matching so 'fateMax' yields 'fate max'; the word bounds then reject 'fatal'.
 const vocabWords = (code: string) =>
     code
+        .replace(SYSTEM_PATH, '')
         .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
         .replace(/([A-Z])([A-Z][a-z])/g, '$1 $2')
         .toLowerCase();
@@ -69,6 +82,12 @@ export function countVocab(
         0
     );
 }
+
+export const NEUTRAL_VOCAB_FILE = 'ratchets/neutral-vocab.json';
+
+/** Words of a mechanic or a stored column that another system may have: `{ word: reason }`, not counted */
+export const readNeutralVocab = (): Record<string, string> =>
+    JSON.parse(readSource(NEUTRAL_VOCAB_FILE));
 
 export const vocabTokensOf = (): Record<string, readonly string[]> =>
     Object.fromEntries(
@@ -121,5 +140,28 @@ export const staleHomonyms = (): string[] => {
                     countVocab(readSource(file), [token], file) === 0
             )
             .map((file) => `${token}: ${file}`)
+    );
+};
+
+/** A neutral phrase that holds a counted word (or the reverse) would blur what the number measures */
+export const vocabOverlaps = (
+    neutral: readonly string[],
+    counted: readonly string[]
+): string[] =>
+    neutral.flatMap((word) =>
+        counted
+            .filter((t) => countVocab(word, [t]) || countVocab(t, [word]))
+            .map((t) => `${word} / ${t}`)
+    );
+
+export const unusedNeutral = (words: readonly string[]): string[] => {
+    const literals = literalTokens();
+
+    const texts = sourceFiles()
+        .filter((file) => !isLiteralAllowed(file, literals))
+        .map((file) => [file, readSource(file)] as const);
+
+    return words.filter((word) =>
+        texts.every(([file, text]) => countVocab(text, [word], file) === 0)
     );
 };

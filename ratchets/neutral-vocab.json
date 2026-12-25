@@ -1,0 +1,19 @@
+{
+    "spell slot": "a limited pool of casts by spell level: a mechanic other systems have; also the stored column spellSlots",
+    "concentration": "one held effect that damage can break: a mechanic other systems have",
+    "legendary": "extra actions and resistances of a strong creature: stored unit columns, also a plain word of rarity",
+    "upcast": "casting a spell from a stronger pool: a mechanic of any levelled magic",
+    "bonus action": "a second, smaller part of a turn: a mechanic other systems have; stored in battle state",
+    "save dc": "the difficulty a resisting roll has to meet: any system with a resisting roll has one",
+    "saving throw": "a roll of the target to resist: a mechanic other systems have; stored column savingThrows",
+    "armor class": "the number an attack has to reach: a mechanic of many systems; stored column armorClass",
+    "advantage": "a roll improved by the situation: a plain word of the rules of many systems",
+    "disadvantage": "a roll worsened by the situation: a plain word of the rules of many systems",
+    "spellcasting": "the magic part of a creature: stored column and snapshot key spellcasting",
+    "strength": "stored column of heroes and creatures",
+    "dexterity": "stored column of heroes and creatures",
+    "constitution": "stored column of heroes and creatures",
+    "intelligence": "stored column of heroes and creatures",
+    "wisdom": "stored column of heroes and creatures",
+    "charisma": "stored column of heroes and creatures"
+}
