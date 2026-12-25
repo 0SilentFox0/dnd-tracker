@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import type { AbilitySectionProps } from '../editor/AbilityPanel';
@@ -76,8 +77,18 @@ function RestFields({ ability, path, onChange }: LimitFieldsProps) {
         { value: 'long', label: t('restLong') },
     ];
 
+    const stored = ability.limits?.perRest?.rest;
+
+    // emptied uses remove the limit; the picked rest is kept for the number typed next
+    const [kept, setKept] = useState(stored);
+
+    if (stored && stored !== kept) setKept(stored);
+
     const setRest = (patch: RestLimitPatch) =>
         onChange(setRestLimit(ability, patch));
+
+    const setUses = (uses: RestLimitPatch['uses']) =>
+        setRest(stored || !kept ? { uses } : { uses, rest: kept });
 
     return (
         <>
@@ -91,7 +102,10 @@ function RestFields({ ability, path, onChange }: LimitFieldsProps) {
                 }}
                 path={`${path}.limits.perRest.rest`}
                 value={ability.limits?.perRest?.rest}
-                onChange={(v) => setRest({ rest: v as string | undefined })}
+                onChange={(v) => {
+                    setKept(undefined);
+                    setRest({ rest: v as string | undefined });
+                }}
             />
             {classColumns ? (
                 <div className="col-span-3 space-y-1">
@@ -107,7 +121,7 @@ function RestFields({ ability, path, onChange }: LimitFieldsProps) {
                             optional: true,
                         }}
                         value={ability.limits?.perRest?.uses}
-                        onChange={(v) => setRest({ uses: v })}
+                        onChange={setUses}
                     />
                 </div>
             ) : (
@@ -120,7 +134,7 @@ function RestFields({ ability, path, onChange }: LimitFieldsProps) {
                     }}
                     path={`${path}.limits.perRest.uses`}
                     value={ability.limits?.perRest?.uses as number | undefined}
-                    onChange={(v) => setRest({ uses: v as number | undefined })}
+                    onChange={(v) => setUses(v as number | undefined)}
                 />
             )}
         </>

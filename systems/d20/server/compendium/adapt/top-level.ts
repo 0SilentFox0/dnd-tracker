@@ -86,12 +86,16 @@ export function adaptTopLevel(state: AdaptState) {
     for (const [kind, raw] of Object.entries(state.root)) {
         if (kind === '_meta' || !isEnabled(state, kind)) continue;
 
-        if (!adapters[kind] && !nestedKinds.has(kind)) {
-            state.issues.push(issue('UNSUPPORTED_CATEGORY', kind, 'warning'));
+        const adapter = Object.hasOwn(adapters, kind) ? adapters[kind] : null;
+
+        if (!adapter) {
+            if (!nestedKinds.has(kind))
+                state.issues.push(
+                    issue('UNSUPPORTED_CATEGORY', kind, 'warning')
+                );
+
             continue;
         }
-
-        if (!adapters[kind]) continue;
 
         array(raw).forEach((value, i) => {
             const row = object(value);
@@ -101,7 +105,7 @@ export function adaptTopLevel(state: AdaptState) {
                 kind,
                 row,
                 `${kind}[${i}]`,
-                adapters[kind]
+                adapter
             );
 
             if (kind === 'spell' && entry && typeof row.school === 'string')

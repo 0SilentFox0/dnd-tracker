@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { useAbilityEditor } from '../editor/editor-context';
@@ -18,6 +19,11 @@ function ClassPoolFields({ ability, path, onChange }: LimitFieldsProps) {
     const t = useTranslations('abilities.limits');
 
     const pool = ability.limits?.pool;
+
+    // an emptied cost removes the pool; the column is kept for the number typed next
+    const [key, setKey] = useState(pool?.key);
+
+    if (pool && pool.key !== key) setKey(pool.key);
 
     const setPool = (next: Limits['pool']) =>
         onChange(setLimit(ability, 'pool', next));
@@ -44,7 +50,7 @@ function ClassPoolFields({ ability, path, onChange }: LimitFieldsProps) {
                             e.target.value === ''
                                 ? undefined
                                 : {
-                                      key: pool?.key ?? '',
+                                      key: key ?? '',
                                       cost: Number(e.target.value),
                                   }
                         )
