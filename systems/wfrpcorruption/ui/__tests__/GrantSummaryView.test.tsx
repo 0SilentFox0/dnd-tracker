@@ -97,6 +97,6 @@ describe('MutationEffects', () => {
 
         expect(items).toHaveLength(2);
         expect(items[0]).toHaveTextContent(/\+5/);
-        expect(items[1]).toHaveTextContent(/Макс\. Wounds .*2/);
+        expect(items[1]).toHaveTextContent(/Макс\. Рани .*2/);
     });
 });

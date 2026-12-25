@@ -671,7 +671,7 @@
       "wfrpArmourWear": "Зношує {soft, select, yes {м'яку броню} other {броню}} на {amount} AP на випадковій локації",
       "wfrpOnCritTaken": "Після критичної рани: тест {test} ({difficulty}), провал накладає стани",
       "wfrpNoFortune": "Не може витрачати Fortune",
-      "wfrpSuffocate": "Задуха: −1 Wound на початку ходу, на 0 — непритомність і смерть через TB раундів",
+      "wfrpSuffocate": "Задуха: Рани −1 на початку ходу, на 0 — непритомність і смерть через TB раундів",
       "wfrpChannelGain": "Кожні {per} втрачених ціллю Ран додають 1 SL у пул каналювання кастера",
       "wfrpIgnoreConditionMods": "Ігнорує {scope, select, mental {ментальні} other {усі}} штрафи станів",
       "wfrpAdvantageDrain": "Вороги в радіусі {range} фт щоразу втрачають Advantage",
