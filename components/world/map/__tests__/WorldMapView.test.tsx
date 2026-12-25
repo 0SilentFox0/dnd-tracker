@@ -1024,6 +1024,21 @@ describe('WorldMapView card slot', () => {
         );
     });
 
+    it('draws no map picture around the sheet for a viewer with fog', () => {
+        const { container } = render(
+            <WorldMapView
+                detail={detail([])}
+                fog={{ shapes: [], radius: 0.05 }}
+            />
+        );
+
+        expect(screen.getAllByAltText('World')).toHaveLength(1);
+        expect(container.querySelector('img.atlas-backdrop')).toBeNull();
+        expect(
+            container.querySelector('.atlas-backdrop-plain')
+        ).not.toBeNull();
+    });
+
     it('shows the fullscreen button only when slots.fullscreen is given and calls toggle', () => {
         const toggle = vi.fn();
 

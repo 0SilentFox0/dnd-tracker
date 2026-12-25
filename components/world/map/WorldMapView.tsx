@@ -97,7 +97,10 @@ export function WorldMapView({
             {...gestures.root}
         >
             {ready ? (
-                <MapBackdrop src={map.imageUrl} sizes={layout.sizes} />
+                <MapBackdrop
+                    src={fog ? null : map.imageUrl}
+                    sizes={layout.sizes}
+                />
             ) : null}
             <div ref={outerRef} className="absolute inset-0">
                 <MapSheet

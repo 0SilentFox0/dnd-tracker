@@ -26,7 +26,7 @@ describe('CampaignWorldPreview', () => {
         );
     });
 
-    it('veils a fogged map and shows the revealed land through a mask', async () => {
+    it('draws only the revealed land of a fogged map, through a mask', async () => {
         const { container } = await render(
             <CampaignWorldPreview
                 href="/campaigns/c1/world"
@@ -42,9 +42,9 @@ describe('CampaignWorldPreview', () => {
             />
         );
 
-        const [veiled, revealed] = container.querySelectorAll('img');
+        const [revealed, ...rest] = container.querySelectorAll('img');
 
-        expect(veiled.className).toContain('blur');
+        expect(rest).toHaveLength(0);
         expect(revealed.className).toContain('world-preview-revealed');
         expect(revealed.parentElement?.getAttribute('style')).toContain('--reveal-mask');
     });
@@ -60,6 +60,6 @@ describe('CampaignWorldPreview', () => {
             />
         );
 
-        expect(container.querySelectorAll('img')).toHaveLength(1);
+        expect(container.querySelectorAll('img')).toHaveLength(0);
     });
 });

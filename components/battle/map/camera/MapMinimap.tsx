@@ -5,6 +5,7 @@ import {
     memo,
     type PointerEvent,
     useContext,
+    useId,
     useMemo,
 } from 'react';
 import Image from 'next/image';
@@ -20,6 +21,7 @@ import { cn } from '@/lib/utils';
 import {
     backgroundBox,
     cellCenter,
+    cellKey,
     gridOf,
     type GridWindow,
     mapSize,
@@ -181,6 +183,25 @@ const MinimapPanel = memo(function MinimapPanel({
         [hiddenCells, grid]
     );
 
+    const clipId = `minimap-cells-${useId().replace(/:/g, '')}`;
+
+    // the fog path covers cells only; a hex map has half cells around them
+    const cellsPath = useMemo(
+        () =>
+            hiddenCells
+                ? regionFillPath(
+                      Array.from({ length: map.cols * map.rows }, (_, i) =>
+                          cellKey({
+                              x: i % map.cols,
+                              y: Math.floor(i / map.cols),
+                          })
+                      ),
+                      grid
+                  )
+                : '',
+        [hiddenCells, map.cols, map.rows, grid]
+    );
+
     const pick = (e: PointerEvent<SVGSVGElement>) => {
         e.stopPropagation();
         e.preventDefault();
@@ -251,15 +272,31 @@ const MinimapPanel = memo(function MinimapPanel({
                                     : undefined
                             }
                         >
+                            {cellsPath && (
+                                <clipPath id={clipId}>
+                                    <path
+                                        d={cellsPath}
+                                        transform={`translate(${-win.x} ${-win.y}) scale(${1 / UNIT})`}
+                                    />
+                                </clipPath>
+                            )}
                             {hasBackground && (
-                                <image
-                                    href={src}
-                                    x={background.left - win.x}
-                                    y={background.top - win.y}
-                                    width={background.width}
-                                    height={background.height}
-                                    preserveAspectRatio="none"
-                                />
+                                <g
+                                    clipPath={
+                                        cellsPath
+                                            ? `url(#${clipId})`
+                                            : undefined
+                                    }
+                                >
+                                    <image
+                                        href={src}
+                                        x={background.left - win.x}
+                                        y={background.top - win.y}
+                                        width={background.width}
+                                        height={background.height}
+                                        preserveAspectRatio="none"
+                                    />
+                                </g>
                             )}
                             <rect
                                 x="0"

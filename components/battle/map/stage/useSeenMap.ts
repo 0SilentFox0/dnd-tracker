@@ -17,6 +17,14 @@ export const seenCellsOf = (
     editing: Seeing
 ): ReadonlySet<string> | undefined => fogOver(editing)?.visible;
 
+/** A fog sheet hides part of the map from this viewer: nothing may draw its picture past the sheet. */
+export const coversMap = (
+    map: Pick<BattleMapConfig, 'maze'>,
+    fog: MapStageEditing['fog'],
+    modeCells: ReadonlySet<string> | null | undefined
+): boolean =>
+    (!!fog && !fog.dmEditing && fog.mode !== 'off') || !!(map.maze && modeCells);
+
 /** The map without what this viewer has not seen: the clouds are not opaque */
 export function useSeenMap(
     map: BattleMapConfig,

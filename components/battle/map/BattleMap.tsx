@@ -7,7 +7,7 @@ import { MapMinimap } from './camera/MapMinimap';
 import { useBattleMapCamera } from './camera/useBattleMapCamera';
 import { MapBleed } from './layers/MapBleed';
 import { MapTransformLayers } from './layers/MapTransformLayers';
-import { useHiddenCells } from './stage/useSeenMap';
+import { coversMap, useHiddenCells } from './stage/useSeenMap';
 import { useStageEditing } from './stage/useStageEditing';
 import { useStageLayout } from './stage/useStageLayout';
 import { ATTACK_CURSOR } from './tokens/attack-cursors';
@@ -208,7 +208,9 @@ export function BattleMap({
                 }}
                 {...bind}
             >
-                <MapBleed sourceRef={containerRef} rotated={rotated} />
+                {!coversMap(map, stageEditing.fog, mode?.cells) && (
+                    <MapBleed sourceRef={containerRef} rotated={rotated} />
+                )}
                 <MapTransformLayers
                     cameraMode={cameraMode}
                     fitAll={mapFrame.fitAll}

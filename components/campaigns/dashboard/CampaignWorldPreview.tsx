@@ -55,23 +55,23 @@ export function CampaignWorldPreview({
                     )}
                 </h2>
                 {worldMap ? (
-                    <div className="hud-frame relative min-h-88 flex-1 overflow-hidden rounded-lg">
+                    <div className="hud-frame relative min-h-88 flex-1 overflow-hidden rounded-lg bg-hud-raised">
                         <div className="absolute inset-0 transition-transform duration-300 group-hover:scale-[1.02]">
-                            <OptimizedImage
-                                src={worldMap.imageUrl}
-                                alt=""
-                                width={900}
-                                height={520}
-                                className={cn(
-                                    IMAGE,
-                                    fog && 'blur-md brightness-50 saturate-50'
-                                )}
-                                fallback={
-                                    <span className="flex h-full items-center justify-center bg-hud-raised text-sm text-hud-muted">
-                                        {worldMap.name}
-                                    </span>
-                                }
-                            />
+                            {/* under fog the whole picture is never drawn, not even blurred */}
+                            {!fog && (
+                                <OptimizedImage
+                                    src={worldMap.imageUrl}
+                                    alt=""
+                                    width={900}
+                                    height={520}
+                                    className={IMAGE}
+                                    fallback={
+                                        <span className="flex h-full items-center justify-center bg-hud-raised text-sm text-hud-muted">
+                                            {worldMap.name}
+                                        </span>
+                                    }
+                                />
+                            )}
                             {mask && (
                                 <div
                                     className="contents"
