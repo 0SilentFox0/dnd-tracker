@@ -22,6 +22,12 @@
     "column": "{branch} · {column}"
   },
   "editor": {
+    "conflict": {
+      "title": "The skill tree was changed elsewhere",
+      "body": "Your changes are still here, but not saved.",
+      "mine": "Keep mine",
+      "theirs": "Take theirs"
+    },
     "race": "Race",
     "title": "Progression tree",
     "addRace": "Add a race to set up the tree",

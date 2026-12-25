@@ -10,6 +10,7 @@ import { useSkillTrees } from '../useSkillTrees';
 import { buildEditorView } from './helpers';
 import { useBranchActions } from './useBranchActions';
 import { useTreeDraft } from './useTreeDraft';
+import { useSkillTreeSave } from './useSkillTreeSave';
 import { useTreeModel } from './useTreeModel';
 
 import { useConfirm, useNotify } from '@/lib/hooks/common';
@@ -44,6 +45,8 @@ export function useSkillTreeEditor(campaignId: string) {
 
     const { activeRace, current, dirty } = d;
 
+    const saveDraft = useSkillTreeSave({ saveTree, trees, settle: d.settle, discard: d.reset });
+
     const raw = current?.raw ?? null;
 
     const treeId = current?.treeId ?? null;
@@ -70,21 +73,7 @@ export function useSkillTreeEditor(campaignId: string) {
     const save = async () => {
         if (!current || !activeRace || errors.length > 0) return;
 
-        try {
-            const saved = await saveTree.mutateAsync({
-                treeId: current.treeId,
-                race: activeRace,
-                skills: current.raw,
-            });
-
-            d.replace({
-                key: `${activeRace}:${saved.id}`,
-                treeId: saved.id,
-                raw: edit.readTreeJson(saved.skills),
-            });
-        } catch (error) {
-            await notify((error as Error).message);
-        }
+        await saveDraft(activeRace, current);
     };
 
     const setRaceSafely = async (next: string) => {

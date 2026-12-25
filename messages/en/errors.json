@@ -98,6 +98,7 @@
   "rulesCustomConditionNotFound": "Custom condition not found",
   "invalidSkillTree": "Invalid skill tree",
   "skillTreeProgressChanged": "Character progress changed while saving, try again",
+  "skillTreeConflict": "The skill tree was changed elsewhere — your changes were not saved",
   "invalidJson": "Invalid JSON in the request body",
   "tooManyRequests": "Too many requests, try again shortly",
   "rateLimitUnavailable": "Service temporarily unavailable, try again shortly",

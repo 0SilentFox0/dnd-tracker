@@ -5,12 +5,17 @@ import { isDraftDirty, startingBranches } from './helpers';
 import * as treeEdit from '@/systems/skilltrees/rules/progression';
 import type { RawTree } from '@/systems/skilltrees/rules/tree';
 import * as edit from '@/systems/skilltrees/rules/tree';
+import { treeVersion } from '@/systems/skilltrees/rules/tree-version';
 import type { Race } from '@/types/races';
 
 interface Draft {
     key: string;
     treeId: string;
     raw: RawTree;
+    /** `treeVersion` of the stored tree the edits are made over. */
+    base: string;
+    /** The stored tree as text; null when there was none. */
+    baseline: string | null;
 }
 
 interface Args {
@@ -44,32 +49,26 @@ export function useTreeDraft({ races, mainSkills, trees, treesLoaded }: Args) {
             mainSkills
         );
 
+        const stored = serverRow ? edit.readTreeJson(serverRow.skills) : null;
+
         return {
-            key: seedKey,
+            key: activeRace,
             treeId: serverRow?.id ?? 'new',
-            raw: serverRow
-                ? edit.readTreeJson(serverRow.skills)
-                : treeEdit.emptyTree(activeRace, starting),
+            raw: stored ?? treeEdit.emptyTree(activeRace, starting),
+            base: treeVersion(serverRow?.skills ?? null),
+            baseline: stored && JSON.stringify(stored),
         };
     }, [seedKey, activeRace, serverRow, races, mainSkills]);
 
-    // edits live in a draft keyed by race + tree id; a refetch only updates untouched ones
-    const current = draft && draft.key === seedKey ? draft : seeded;
-
-    const baseline = useMemo(
-        () =>
-            seedKey && serverRow
-                ? JSON.stringify(edit.readTreeJson(serverRow.skills))
-                : null,
-        [seedKey, serverRow]
-    );
+    // edits live in a draft of their race: a tree that appears or changes elsewhere must not drop them
+    const current = draft && seedKey && draft.key === activeRace ? draft : seeded;
 
     const dirty =
         !!current &&
         isDraftDirty({
             raw: current.raw,
-            draftActive: draft?.key === seedKey,
-            baseline,
+            draftActive: current === draft,
+            baseline: current.baseline,
         });
 
     return {
@@ -79,7 +78,22 @@ export function useTreeDraft({ races, mainSkills, trees, treesLoaded }: Args) {
         update: (fn: (raw: RawTree) => RawTree) => {
             if (current) setDraft({ ...current, raw: fn(current.raw) });
         },
-        replace: setDraft,
+        /** The stored row after a save of `sent`; what was edited during the save stays, unsaved. */
+        settle: (race: string, sent: RawTree, row: { id: string; skills: unknown }) => {
+            const stored = edit.readTreeJson(row.skills);
+
+            setDraft((now) => {
+                if (now && now.key !== race) return now;
+
+                return {
+                    key: race,
+                    treeId: row.id,
+                    raw: now && now.raw !== sent ? now.raw : stored,
+                    base: treeVersion(row.skills),
+                    baseline: JSON.stringify(stored),
+                };
+            });
+        },
         reset: () => setDraft(null),
         selectRace: (next: string) => {
             setRace(next);

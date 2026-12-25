@@ -9,7 +9,7 @@ export function useSaveSkillTree(campaignId: string) {
     const queryClient = useQueryClient();
 
     return useMutation({
-        mutationFn: (tree: { treeId: string; race: string; skills: RawTree }) =>
+        mutationFn: (tree: { treeId: string; race: string; skills: RawTree; expected?: string }) =>
             updateSkillTree({ campaignId, ...tree }),
         // pending until the trees refetch lands, so the editor never shows the pre-save row
         onSuccess: async () => {

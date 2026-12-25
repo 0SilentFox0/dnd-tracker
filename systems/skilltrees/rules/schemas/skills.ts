@@ -132,6 +132,11 @@ const treeBranchSchema = z
 
 export const saveSkillTreeSchema = z.object({
     race: z.string().min(1).describe('Name of the race this tree is for'),
+    expected: z
+        .string()
+        .max(64)
+        .optional()
+        .describe('Version of the stored tree the change was made over; without it the save overwrites'),
     skills: z
         .object({
             mainSkills: z

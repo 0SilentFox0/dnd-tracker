@@ -3,6 +3,7 @@ import type { Prisma, SkillTree } from '@prisma/client';
 import { moveSkillTreeProgress } from './progress-move';
 
 import 'server-only';
+import { API_ERRORS } from '@/lib/constants/api-errors';
 import { assertCan } from '@/lib/server/content/access';
 import {
     ContentError,
@@ -12,6 +13,7 @@ import {
 import type { Actor } from '@/lib/utils/api/actor';
 import { NEED } from '@/lib/utils/api/need';
 import { readTreeJson, validateTree } from '@/systems/skilltrees/rules/tree';
+import { treeVersion } from '@/systems/skilltrees/rules/tree-version';
 
 export function listSkillTrees(actor: Actor): Promise<SkillTree[]> {
     assertCan(actor, NEED.read('member'));
@@ -32,9 +34,16 @@ export function readSkillTree(
     });
 }
 
+interface SaveInput {
+    treeId?: string;
+    race: string;
+    skills: unknown;
+    expected?: string;
+}
+
 export async function saveSkillTree(
     actor: Actor,
-    input: { treeId?: string; race: string; skills: unknown }
+    input: SaveInput
 ): Promise<SkillTree> {
     assertCan(actor, NEED.write);
 
@@ -45,11 +54,11 @@ export async function saveSkillTree(
 
 async function saveLockedSkillTree(
     actor: Actor,
-    input: { treeId?: string; race: string; skills: unknown }
+    input: SaveInput
 ): Promise<SkillTree> {
     const { campaignId } = actor;
 
-    const { treeId, race, skills } = input;
+    const { treeId, race, skills, expected } = input;
 
     const raw = readTreeJson(skills);
 
@@ -82,6 +91,10 @@ async function saveLockedSkillTree(
               })
             : null) ??
         (await prisma.skillTree.findFirst({ where: { campaignId, race } }));
+
+    // under the campaign lock, so nothing is written between this look and the save
+    if (expected !== undefined && expected !== treeVersion(existing?.skills ?? null))
+        throw new ContentError(API_ERRORS.SKILL_TREE_CONFLICT, 409);
 
     const rowId =
         existing?.id ??

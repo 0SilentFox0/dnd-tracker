@@ -7,10 +7,12 @@ export async function updateSkillTree(params: {
     treeId: string;
     race: string;
     skills: RawTree;
+    expected?: string;
 }): Promise<{ id: string; race: string; skills: RawTree }> {
     return campaignPatch(params.campaignId, `/skill-trees/${params.treeId}`, {
         race: params.race,
         skills: params.skills,
+        expected: params.expected,
     });
 }
 

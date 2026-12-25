@@ -98,6 +98,7 @@
   "rulesCustomConditionNotFound": "Власний стан не знайдено",
   "invalidSkillTree": "Невалідне дерево скілів",
   "skillTreeProgressChanged": "Прогрес персонажів змінився під час збереження, спробуйте ще раз",
+  "skillTreeConflict": "Дерево навичок змінено в іншому місці — ваші зміни не збережено",
   "invalidJson": "Некоректний JSON у тілі запиту",
   "tooManyRequests": "Забагато запитів, спробуйте трохи згодом",
   "rateLimitUnavailable": "Сервіс тимчасово недоступний, спробуйте трохи згодом",

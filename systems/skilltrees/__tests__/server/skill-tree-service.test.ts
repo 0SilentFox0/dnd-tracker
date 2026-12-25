@@ -21,6 +21,8 @@ import {
     saveSkillTree,
 } from '../../server/service/skill-tree-service';
 
+import { treeVersion } from '@/systems/skilltrees/rules/tree-version';
+
 import { currentContentWrite } from '@/lib/server/content/write-context';
 
 const actor = {
@@ -78,6 +80,42 @@ describe('skill-tree-service', () => {
             data: { campaignId: 'c1', race: 'Люди', skills: {} },
         });
         expect(saved.id).toBe('new');
+    });
+
+    describe('a save that names what it was made over', () => {
+        const stored = { id: 't1', race: 'Люди', mainSkills: [] };
+
+        const skills = { mainSkills: [] };
+
+        beforeEach(() => {
+            db.skillTree.findFirst.mockResolvedValue({ id: 't1', race: 'Люди', skills: stored });
+            db.skillTree.update.mockResolvedValue({ id: 't1' });
+        });
+
+        const save = (expected?: string) => saveSkillTree(actor, { treeId: 't1', race: 'Люди', skills, expected });
+
+        it('is refused with 409 when the stored tree is another one', async () => {
+            await expect(save(treeVersion({ ...stored, race: 'other' }))).rejects.toMatchObject({
+                status: 409,
+                message: 'errors.skillTreeConflict',
+            });
+            expect(db.skillTree.update).not.toHaveBeenCalled();
+        });
+
+        it('is refused when the caller saw no tree and one is stored', async () => {
+            await expect(save(treeVersion(null))).rejects.toMatchObject({ status: 409 });
+            expect(db.skillTree.update).not.toHaveBeenCalled();
+        });
+
+        it('goes through over the tree it was made over, whatever the key order', async () => {
+            await save(treeVersion({ mainSkills: [], race: 'Люди', id: 't1' }));
+            expect(db.skillTree.update).toHaveBeenCalled();
+        });
+
+        it('goes through from a client that names none', async () => {
+            await save();
+            expect(db.skillTree.update).toHaveBeenCalled();
+        });
     });
 
     it('readSkillTree шукає за { campaignId, race }', async () => {
