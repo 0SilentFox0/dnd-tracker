@@ -11,7 +11,9 @@ export const mazeMoveZone: NonNullable<
 
     const zone: ModeMoveZone = { steps: new Map(), marks: new Map() };
 
-    if (!grid || grid.maze.dark || !grid.maze.exit) return zone;
+    if (!grid || grid.maze.dark) return zone;
+
+    if (!grid.maze.exit && !grid.maze.exitUnseen) return zone;
 
     const reach = mazeReachable(grid, {
         participants: seen,

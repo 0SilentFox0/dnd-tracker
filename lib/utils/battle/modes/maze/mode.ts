@@ -7,6 +7,7 @@ import { areIllusionFoes, illusionPairs, pruneIllusion } from './illusion';
 import { mazeMoveZone } from './move-zone';
 import { mazeBudgetLeft, placeMazeParticipants } from './movement';
 import { mazePlacementError, placeInMaze } from './placement';
+import { mazeForPlayer } from './player';
 import { nearestMazeCell } from './revive';
 import {
     mazeAimHidden,
@@ -94,6 +95,8 @@ export const mazeMode: MapModeDefinition<MazeConfig> = {
             seesTargetLit(map, viewer, target, participants),
         unseenIds: ({ map, participants, userIds }) =>
             mazeUnseenIds(map, participants, userIds),
+        forPlayer: ({ config, map, participants, userIds }) =>
+            mazeForPlayer(map, config, participants, userIds),
         aimHiddenText: ({ map, caster, cell }) =>
             mazeAimHidden(map, caster, cell)
                 ? textRef(MAZE_TEXTS.aimOutOfSight)

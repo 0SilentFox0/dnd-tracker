@@ -5,11 +5,11 @@ import type { BattleParticipantBattleData } from '@/types/battle';
 
 /** What players see of the fields that map modes add to core types */
 export const MODE_MAP_RULES = {
-    maze: 'public',
+    maze: 'projected',
 } satisfies FieldRules<Record<MapModeKey, unknown>>;
 
 export const MODE_DELTA_SCENE_RULES = {
-    maze: 'public',
+    maze: 'projected',
 } satisfies Partial<FieldRules<ClientBattleDelta['scene']>>;
 
 export const MODE_BATTLE_DATA_RULES = {

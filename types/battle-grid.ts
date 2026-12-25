@@ -94,6 +94,10 @@ export interface MazeConfig {
     /** re-place every participant inside the maze on start, ignoring earlier positions */
     placeAll?: boolean;
     illusionSwap?: { pairs?: IllusionPair[]; groups?: IllusionGroup[] };
+    /** Only in what a player gets, never stored: there is an exit the party does not see */
+    exitUnseen?: boolean;
+    /** Only in what a player gets, never stored: teleport cells in sight, without where they lead */
+    runes?: GridPoint[];
 }
 
 export type TemplateShape =

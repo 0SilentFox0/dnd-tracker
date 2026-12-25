@@ -42,8 +42,8 @@ export const MazeFeaturesLayer = memo(function MazeFeaturesLayer({
             ? maze.exit
             : null;
 
-    const runes = maze.teleports.flatMap((pair) =>
-        pair.filter((p) => visible(cellKey(p)))
+    const runes = (maze.runes ?? maze.teleports.flat()).filter((p) =>
+        visible(cellKey(p))
     );
 
     const links = !view || view.showTeleportLinks ? maze.teleports : [];
