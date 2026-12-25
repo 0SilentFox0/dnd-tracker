@@ -1,8 +1,8 @@
 import { defaultAttackAbility } from '@/lib/utils/battle/attack/default-ability';
 import { unitBattleAttacks } from '@/lib/utils/battle/participant/unit-attacks';
 import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
+import type { UnitListRow } from '@/lib/utils/units/list-row';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
-import type { Unit } from '@/types/units';
 
 export interface UnitAttackTotals {
     attack: BattleAttack;
@@ -10,18 +10,8 @@ export interface UnitAttackTotals {
     damageMod: number;
 }
 
-type Attacking = Pick<
-    Unit,
-    | 'id'
-    | 'attacks'
-    | 'strength'
-    | 'dexterity'
-    | 'proficiencyBonus'
-    | 'cr'
->;
-
 function attackerOf(
-    unit: Attacking,
+    unit: UnitListRow,
     system: RuleSystemDefinition | undefined
 ): BattleParticipant {
     const { unitStatblock, damageModel } = system?.participant ?? {};
@@ -41,7 +31,7 @@ function attackerOf(
 
 /** Attacks with the totals the battle rolls: the stored bonus is only the part above ability and proficiency. A base without proficiency keeps the stored number. */
 export function unitAttackTotals(
-    unit: Attacking,
+    unit: UnitListRow,
     system: RuleSystemDefinition | undefined
 ): UnitAttackTotals[] {
     const attacker = attackerOf(unit, system);

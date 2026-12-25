@@ -140,7 +140,9 @@ describe('a saved spell goes into the cache', () => {
             'Big Bolt',
             'Wish',
         ]);
-        expect(result.current.rows.data?.[1]).toEqual(spellListRow(answer));
+        await waitFor(() =>
+            expect(result.current.rows.data?.[1]).toEqual(spellListRow(answer))
+        );
         expect(result.current.refs.data?.[1]).toEqual({
             id: 'bolt',
             name: 'Big Bolt',
@@ -178,12 +180,14 @@ describe('a saved spell goes into the cache', () => {
                 'wish',
             ])
         );
-        expect(result.current.rows.data?.map((s) => s.id)).toEqual([
-            'light',
-            'mend',
-            'bolt',
-            'wish',
-        ]);
+        await waitFor(() =>
+            expect(result.current.rows.data?.map((s) => s.id)).toEqual([
+                'light',
+                'mend',
+                'bolt',
+                'wish',
+            ])
+        );
         expect(api.getSpells).not.toHaveBeenCalled();
         expect(api.getSpellRows).not.toHaveBeenCalled();
         expect(api.getSpellRefs).not.toHaveBeenCalled();

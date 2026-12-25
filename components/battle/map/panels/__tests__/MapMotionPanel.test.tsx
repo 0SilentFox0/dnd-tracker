@@ -14,6 +14,9 @@ import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
+// the tools are a lazy chunk in the app, here they are there at once
+vi.mock('../LazyMapDmTools', () => import('../MapDmTools'));
+
 enableRealIntl();
 
 vi.mock('@/components/battle/use-system-battle-ui', () => ({

@@ -7,7 +7,6 @@ import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/cache-headers';
 import { handleApiError } from '@/lib/utils/api/error-handler';
 import { type SpellListRow, spellListRow } from '@/lib/utils/spells/list-row';
 import { spellListRef } from '@/lib/utils/spells/refs';
-import type { Spell } from '@/types/spells';
 
 /** The DM library rows, for `GET …/spells?rows=1` and the first HTML of its page */
 export async function readSpellRows(
@@ -15,7 +14,7 @@ export async function readSpellRows(
 ): Promise<SpellListRow[]> {
     const spells = await getCachedSpells(campaignId);
 
-    return (spells as unknown as Spell[]).map(spellListRow);
+    return spells.map(spellListRow);
 }
 
 export async function readSpellRefs({

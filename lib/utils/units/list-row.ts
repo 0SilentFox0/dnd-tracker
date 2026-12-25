@@ -1,31 +1,19 @@
 import { type UnitCompact, unitCompact } from '@/lib/utils/units/compact';
 import type { Unit, UnitSpellcasting, UnitStatblock } from '@/types/units';
 
+type EditorOnly =
+    | 'abilities'
+    | 'abilityIssues'
+    | 'campaignId'
+    | 'gridSize'
+    | 'minTargets'
+    | 'maxTargets'
+    | 'statblock'
+    | 'spellcasting';
+
 /** Row of `GET …/units?rows=1`: what the card, the groups and the filters of the DM library read */
 export type UnitListRow = Omit<UnitCompact, 'statblock'> &
-    Pick<
-        Unit,
-        | 'strength'
-        | 'dexterity'
-        | 'constitution'
-        | 'intelligence'
-        | 'wisdom'
-        | 'charisma'
-        | 'proficiencyBonus'
-        | 'maxHp'
-        | 'armorClass'
-        | 'initiative'
-        | 'speed'
-        | 'cr'
-        | 'xp'
-        | 'multiattack'
-        | 'legendaryActions'
-        | 'attacks'
-        | 'immunities'
-        | 'knownSpells'
-        | 'abilitySummary'
-        | 'characteristics'
-    > & {
+    Omit<Unit, EditorOnly> & {
         statblock?: Pick<UnitStatblock, 'creatureType' | 'size'> & {
             senses?: { passivePerception?: number };
         };
@@ -35,32 +23,23 @@ export type UnitListRow = Omit<UnitCompact, 'statblock'> &
     };
 
 export function unitListRow(unit: Unit): UnitListRow {
-    const { creatureType, size, senses } = unit.statblock ?? {};
+    const {
+        abilities: _,
+        abilityIssues: __,
+        campaignId: ___,
+        gridSize: ____,
+        minTargets: _____,
+        maxTargets: ______,
+        statblock,
+        spellcasting,
+        ...shown
+    } = unit;
 
-    const casting = unit.spellcasting;
+    const { creatureType, size, senses } = statblock ?? {};
 
     return {
+        ...shown,
         ...unitCompact(unit),
-        strength: unit.strength,
-        dexterity: unit.dexterity,
-        constitution: unit.constitution,
-        intelligence: unit.intelligence,
-        wisdom: unit.wisdom,
-        charisma: unit.charisma,
-        proficiencyBonus: unit.proficiencyBonus,
-        maxHp: unit.maxHp,
-        armorClass: unit.armorClass,
-        initiative: unit.initiative,
-        speed: unit.speed,
-        cr: unit.cr,
-        xp: unit.xp,
-        multiattack: unit.multiattack,
-        legendaryActions: unit.legendaryActions,
-        attacks: unit.attacks,
-        immunities: unit.immunities,
-        knownSpells: unit.knownSpells,
-        abilitySummary: unit.abilitySummary,
-        characteristics: unit.characteristics,
         statblock: {
             creatureType,
             size,
@@ -68,12 +47,14 @@ export function unitListRow(unit: Unit): UnitListRow {
                 senses: { passivePerception: senses.passivePerception },
             }),
         },
-        ...(casting && {
+        ...(spellcasting && {
             spellcasting: {
-                ability: casting.ability,
-                dc: casting.dc,
-                attackBonus: casting.attackBonus,
-                spells: casting.spells?.map(({ spellId }) => ({ spellId })),
+                ability: spellcasting.ability,
+                dc: spellcasting.dc,
+                attackBonus: spellcasting.attackBonus,
+                spells: spellcasting.spells?.map(({ spellId }) => ({
+                    spellId,
+                })),
             },
         }),
     };

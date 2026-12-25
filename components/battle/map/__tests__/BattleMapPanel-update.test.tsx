@@ -24,6 +24,9 @@ vi.mock('@/lib/hooks/battle-maps', async (orig) => ({
     }),
 }));
 
+// the tools are a lazy chunk in the app, here they are there at once
+vi.mock('../panels/LazyMapDmTools', () => import('../panels/MapDmTools'));
+
 enableRealIntl();
 
 afterEach(() => {

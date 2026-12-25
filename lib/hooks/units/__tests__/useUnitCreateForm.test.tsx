@@ -23,7 +23,7 @@ vi.mock('@/lib/api/races', () => ({
 }));
 
 import { ConfirmProvider } from '@/components/ui/confirm-dialog';
-import { useUnitCreateForm } from '@/lib/hooks/units';
+import { useUnitCreateForm } from '@/lib/hooks/units/form';
 
 const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider

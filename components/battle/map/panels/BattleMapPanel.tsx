@@ -4,7 +4,7 @@ import { memo, useEffect, useMemo } from 'react';
 
 import { BattleMap } from '../BattleMap';
 import { MapFogControls } from '../fog/MapFogControls';
-import { MapDmTools } from './MapDmTools';
+import { MapDmTools } from './LazyMapDmTools';
 import { usePublishMapTools } from './MapToolsContext';
 
 import { InNoticeStack } from '@/components/battle/scene/layout/MapStrip';

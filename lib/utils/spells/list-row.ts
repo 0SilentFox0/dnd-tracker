@@ -8,7 +8,14 @@ export type SpellListRow = SpellCardModel & {
     spellGroup: SpellGroupRef | null;
 };
 
-export function spellListRow(spell: Spell): SpellListRow {
+/** A spell of the client, or a stored row whose JSON columns are not typed yet */
+type SpellSource = Pick<Spell, 'id' | 'name' | 'level'> & {
+    [K in keyof Spell]?: unknown;
+};
+
+export function spellListRow(source: SpellSource): SpellListRow {
+    const spell = source as Spell;
+
     const group = spell.spellGroup;
 
     return {

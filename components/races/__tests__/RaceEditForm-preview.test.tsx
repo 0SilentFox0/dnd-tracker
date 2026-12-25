@@ -47,7 +47,7 @@ vi.mock('@/components/races/useRaceFormTabs', () => ({
     ],
 }));
 
-vi.mock('@/lib/hooks/races', () => ({
+vi.mock('@/lib/hooks/races/form', () => ({
     useRaceForm: (_c: string, _id: string, initial: unknown) => {
         const [data, set] = React.useState(initial);
 

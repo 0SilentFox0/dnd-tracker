@@ -30,7 +30,7 @@ vi.mock('@/lib/api/races', () => ({
     getRaces: vi.fn(async () => [{ id: 'r1', name: 'Орки' }]),
 }));
 
-import { useUnitEditForm } from '@/lib/hooks/units';
+import { useUnitEditForm } from '@/lib/hooks/units/form';
 
 const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },

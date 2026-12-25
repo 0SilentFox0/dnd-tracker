@@ -11,7 +11,7 @@ const submit = vi.hoisted(() =>
     vi.fn((e: { preventDefault: () => void }) => e.preventDefault())
 );
 
-vi.mock('@/lib/hooks/races', () => ({
+vi.mock('@/lib/hooks/races/form', () => ({
     useRaceForm: () => ({
         form: { data: {}, set: vi.fn() },
         abilities: { valid: true, errors: 0, onValidityChange: vi.fn() },

@@ -12,7 +12,7 @@ import { HudForm, HudFormPage, HudSection } from '@/components/hud/form';
 import { RacePreviewCard } from '@/components/races/preview/RacePreviewCard';
 import { systemUiOf } from '@/components/systems';
 import { useCampaignSystemSelection } from '@/lib/hooks/campaigns';
-import { useRaceForm } from '@/lib/hooks/races';
+import { useRaceForm } from '@/lib/hooks/races/form';
 import { errorMessage } from '@/lib/utils/common/error-message';
 import { getInitialRaceFormData } from '@/lib/utils/races/race-form';
 import { toRacePreview } from '@/lib/utils/races/reference-preview';

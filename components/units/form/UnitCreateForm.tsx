@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import { UnitFormBody, UnitFormPage } from './UnitFormPage';
 
-import { useUnitCreateForm } from '@/lib/hooks/units';
+import { useUnitCreateForm } from '@/lib/hooks/units/form';
 
 export function UnitCreateForm({ campaignId: id }: { campaignId: string }) {
     const t = useTranslations('units.form');

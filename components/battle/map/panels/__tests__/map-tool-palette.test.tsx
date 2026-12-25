@@ -16,6 +16,9 @@ vi.mock('@/components/battle/use-system-battle-ui', () => ({
     useSystemFx: () => undefined,
 }));
 
+// the tools are a lazy chunk in the app, here they are there at once
+vi.mock('../LazyMapDmTools', () => import('../MapDmTools'));
+
 enableRealIntl();
 
 afterEach(() => {

@@ -5,9 +5,9 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
 import { useUnitFormFields } from './useUnitFormFields';
-import { useDeleteUnit, useUnit, useUpdateUnit } from './useUnits';
 
 import { useConfirm, useUnsavedChangesGuard } from '@/lib/hooks/common';
+import { useDeleteUnit, useUnit, useUpdateUnit } from '@/lib/hooks/units/useUnits';
 import {
     buildUnitFormData,
     buildUnitUpdatePayload,

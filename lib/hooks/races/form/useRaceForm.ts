@@ -3,10 +3,9 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-import { useUpdateRace } from './useRaces';
-
 import { useAbilityValidity } from '@/lib/hooks/abilities';
 import { useNavigateFresh } from '@/lib/hooks/common';
+import { useUpdateRace } from '@/lib/hooks/races/useRaces';
 import { buildRacePayload } from '@/lib/utils/races/race-form';
 import type { RaceFormData } from '@/types/races';
 

@@ -15,7 +15,7 @@ import { AbilityListEditor } from '@/components/abilities';
 import { IconUrlField } from '@/components/common/fields/IconUrlField';
 import { type HudTab } from '@/components/hud/form';
 import { systemUiOf } from '@/components/systems';
-import type { UnitFormFieldsState } from '@/lib/hooks/units';
+import type { UnitFormFieldsState } from '@/lib/hooks/units/form';
 import type { Translator } from '@/lib/i18n/translator';
 import type { ConversionIssue } from '@/lib/utils/abilities/schema';
 

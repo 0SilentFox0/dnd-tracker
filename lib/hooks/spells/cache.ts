@@ -7,7 +7,7 @@ import {
     placeRow,
     storeRecord,
 } from '@/lib/hooks/common/cached-rows';
-import { type SpellListRow, spellListRow } from '@/lib/utils/spells/list-row';
+import type { SpellListRow } from '@/lib/utils/spells/list-row';
 import { type SpellListRef, spellListRef } from '@/lib/utils/spells/refs';
 import type { Spell } from '@/types/spells';
 
@@ -24,9 +24,17 @@ export function putSpell(
     patchRows<Spell>(client, spellKeys.list(campaignId), (rows) =>
         placeRow(rows, spell, byLevel)
     );
-    patchRows<SpellListRow>(client, spellKeys.rows(campaignId), (rows) =>
-        placeRow(rows, spellListRow(spell), byLevel)
-    );
+
+    // the card model brings the zod spell schema, which battle and map bundles must not carry
+    if (client.getQueryState(spellKeys.rows(campaignId)))
+        void import('@/lib/utils/spells/list-row').then(({ spellListRow }) =>
+            patchRows<SpellListRow>(
+                client,
+                spellKeys.rows(campaignId),
+                (rows) => placeRow(rows, spellListRow(spell), byLevel)
+            )
+        );
+
     patchRows<SpellListRef>(client, spellKeys.refs(campaignId), (rows) =>
         placeRow(rows, spellListRef(spell), byLevel)
     );

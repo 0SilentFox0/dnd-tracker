@@ -8,7 +8,7 @@ import { LoadingState, QueryState } from '@/components/common/states';
 import { SourceNotes } from '@/components/content-import/shared/SourceNotes';
 import { HudFormDeleteButton } from '@/components/hud/form';
 import { useHasSourceNotes } from '@/lib/hooks/compendium-import';
-import { useUnitEditForm } from '@/lib/hooks/units';
+import { useUnitEditForm } from '@/lib/hooks/units/form';
 
 export function UnitEditForm({
     campaignId: id,

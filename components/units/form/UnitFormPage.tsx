@@ -7,7 +7,7 @@ import { AbilityFormActions } from '@/components/abilities';
 import { HudForm, HudFormPage, HudSection } from '@/components/hud/form';
 import { UnitPreviewCard } from '@/components/units/form/preview/UnitPreviewCard';
 import { unitFormTabs } from '@/components/units/form/UnitFormFields';
-import type { UnitFormFieldsState } from '@/lib/hooks/units';
+import type { UnitFormFieldsState } from '@/lib/hooks/units/form';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import type { ConversionIssue } from '@/lib/utils/abilities/schema';
 

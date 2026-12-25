@@ -38,7 +38,7 @@ vi.mock('@/lib/hooks/compendium-import', () => ({
     }),
 }));
 
-vi.mock('@/lib/hooks/units', () => ({
+vi.mock('@/lib/hooks/units/form', () => ({
     useUnitEditForm: () => ({
         form: { data: { name: 'Goblin' }, change: vi.fn() },
         options: {},
