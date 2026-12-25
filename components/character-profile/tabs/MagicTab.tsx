@@ -13,6 +13,8 @@ import { spellLevelMetal } from '@/components/hud';
 import { HudSection } from '@/components/hud/form';
 import { EmptySpellBook } from '@/components/spells/book/SpellBookPages';
 import { systemUiOf } from '@/components/systems';
+import { useNoOwnPools } from '@/components/systems/compose';
+import type { OwnSlotPool } from '@/components/systems/types';
 import { Button } from '@/components/ui/button';
 import { spellLevelRoman } from '@/lib/constants/spells';
 import { useSeenOnOpen } from '@/lib/hooks/notifications';
@@ -49,6 +51,41 @@ function CastingStats({
     );
 }
 
+function OwnPoolSection({
+    pool,
+    canEdit,
+}: {
+    pool: OwnSlotPool;
+    canEdit: boolean;
+}) {
+    const { campaignId, characterId } = useProfile();
+
+    return (
+        <HudSection title={pool.title}>
+            {canEdit ? (
+                <SlotPips
+                    campaignId={campaignId}
+                    characterId={characterId}
+                    slotKey={pool.key}
+                    level={pool.level}
+                    max={pool.max}
+                    current={pool.current}
+                />
+            ) : (
+                <span
+                    aria-label={pool.left}
+                    className={cn(
+                        'hud-sc metal-fill inline-block rounded-lg px-3 py-1.5 text-sm',
+                        spellLevelMetal(pool.level)
+                    )}
+                >
+                    {spellLevelRoman(pool.level)} · {pool.current}/{pool.max}
+                </span>
+            )}
+        </HudSection>
+    );
+}
+
 export function MagicTab() {
     const { sheet, campaignId, characterId } = useProfile();
 
@@ -58,7 +95,9 @@ export function MagicTab() {
 
     const SpellPicksNudge = Ui.hero?.SpellPicksNudge;
 
-    const ownPools = Ui.sheet?.ownPools?.(sheet) ?? [];
+    const useOwnPools = Ui.sheet?.useOwnPools ?? useNoOwnPools;
+
+    const ownPools = useOwnPools(sheet);
 
     const canEdit =
         !!sheet.rest?.persist && (sheet.viewer.isOwner || sheet.viewer.isDM);
@@ -82,33 +121,7 @@ export function MagicTab() {
             )}
             {sheet.magic && <CastingStats magic={sheet.magic} />}
             {ownPools.map((pool) => (
-                <HudSection key={pool.key} title={t(pool.titleKey)}>
-                    {canEdit ? (
-                        <SlotPips
-                            campaignId={campaignId}
-                            characterId={characterId}
-                            slotKey={pool.key}
-                            level={pool.level}
-                            max={pool.max}
-                            current={pool.current}
-                        />
-                    ) : (
-                        <span
-                            aria-label={t(pool.leftKey, {
-                                current: pool.current,
-                                max: pool.max,
-                                level: spellLevelRoman(pool.level),
-                            })}
-                            className={cn(
-                                'hud-sc metal-fill inline-block rounded-lg px-3 py-1.5 text-sm',
-                                spellLevelMetal(pool.level)
-                            )}
-                        >
-                            {spellLevelRoman(pool.level)} · {pool.current}/
-                            {pool.max}
-                        </span>
-                    )}
-                </HudSection>
+                <OwnPoolSection key={pool.key} pool={pool} canEdit={canEdit} />
             ))}
             {!!sheet.slots?.length && (
                 <HudSection title={t('slots')}>

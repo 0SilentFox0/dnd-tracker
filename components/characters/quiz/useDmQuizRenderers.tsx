@@ -66,6 +66,9 @@ export function useDmQuizRenderers(
 
     const Ui = systemUiOf(selection.key, selection.modules);
 
+    const { QuizLineageVariantField: Variant, ClassPathField: PathField } =
+        Ui.hero ?? {};
+
     const { basicInfo, abilityScores, skills } = form;
 
     const { data, set } = basicInfo;
@@ -104,12 +107,7 @@ export function useDmQuizRenderers(
             />
         ),
         subrace: () =>
-            Ui.hero?.QuizLineageVariantField && (
-                <Ui.hero.QuizLineageVariantField
-                    basicInfo={basicInfo}
-                    names={subraces}
-                />
-            ),
+            Variant && <Variant basicInfo={basicInfo} names={subraces} />,
         archetype: () => (
             <SelectQuestion
                 options={archetypes.map((o) => ({
@@ -133,9 +131,7 @@ export function useDmQuizRenderers(
             <QuizRoleFields
                 basicInfo={basicInfo}
                 progression={!!system.progression.levels}
-                PathField={
-                    dm.hasClasses ? Ui.hero?.ClassPathField : undefined
-                }
+                PathField={dm.hasClasses ? PathField : undefined}
             />
         ),
         combatScores: () => (

@@ -16,14 +16,14 @@ vi.mock('@/components/character-profile/ProfileContext', () => ({
 
 vi.mock('@/components/characters/basic/CharacterBasicInfo', () => ({
     CharacterBasicInfo: ({
-        classSlots,
+        slots,
     }: {
-        classSlots?: Record<'field' | 'action' | 'aside', React.ReactNode>;
+        slots?: Record<'field' | 'action' | 'aside', React.ReactNode>;
     }) => (
         <div>
-            {classSlots?.action}
-            {classSlots?.aside}
-            {classSlots?.field}
+            {slots?.action}
+            {slots?.aside}
+            {slots?.field}
         </div>
     ),
 }));

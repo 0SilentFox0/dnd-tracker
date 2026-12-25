@@ -7,6 +7,7 @@ import { ChargesList, sheetCharges } from '../rest/ChargesList';
 import { SlotPips } from '../tabs/SlotPips';
 
 import { systemUiOf } from '@/components/systems';
+import { useNoOwnPools } from '@/components/systems/compose';
 
 export function HeroResources() {
     const { campaignId, characterId, sheet } = useProfile();
@@ -17,7 +18,10 @@ export function HeroResources() {
 
     const hasCharges = sheetCharges(sheet).length > 0;
 
-    const ownPools = systemUiOf(sheet.system).sheet?.ownPools?.(sheet) ?? [];
+    const useOwnPools =
+        systemUiOf(sheet.system).sheet?.useOwnPools ?? useNoOwnPools;
+
+    const ownPools = useOwnPools(sheet);
 
     const hasSlots = slots.length > 0 || ownPools.length > 0;
 

@@ -83,8 +83,8 @@ export function BasicEditTab({
                 alignment: !def.identity?.alignments,
             }}
             archetypes={def.identity?.archetypes}
-            heroUi={ui.hero}
-            classSlots={{
+            slots={{
+                hero: ui.hero,
                 field: classUi ? (
                     <ClassField
                         basicInfo={form.basicInfo}

@@ -214,9 +214,9 @@ export interface OwnSlotPool {
     level: number;
     max: number;
     current: number;
-    /** Keys of `characterProfile.magic` */
-    titleKey: string;
-    leftKey: string;
+    title: string;
+    /** What a reader who cannot spend the slots hears */
+    left: string;
 }
 
 /** A row of the facts of the unit page */
@@ -291,7 +291,7 @@ export interface SystemUi {
     };
     sheet?: {
         /** Slot pools drawn before the numbered ones; one module claims it */
-        ownPools?(sheet: CharacterSheet): OwnSlotPool[];
+        useOwnPools?(sheet: CharacterSheet): OwnSlotPool[];
         /** Extra rows of the defense section */
         combatRows?: readonly ComponentType<CombatRowProps>[];
         /** Rows of the state section: what the hero carries between battles */

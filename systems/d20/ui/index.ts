@@ -29,7 +29,6 @@ import { FormulasSection } from './rules/FormulasSection';
 import { InitiativeSection } from './rules/InitiativeSection';
 import { LongRestHitDice } from './rules/LongRestHitDice';
 import { SavesSection } from './rules/SavesSection';
-import { pactPools } from './sheet/pact-pools';
 import { HeroStats } from './HeroStats';
 import { QuickChecks } from './QuickChecks';
 import { RollDialogBody } from './RollDialogBody';
@@ -40,6 +39,7 @@ import { UnitStatsFields } from './UnitStatsFields';
 import { SlotLoading } from '@/components/common/states/SlotLoading';
 import type { SystemUi } from '@/components/systems/types';
 import { useClassMode } from '@/systems/d20/hooks/classes';
+import { usePactPools } from '@/systems/d20/hooks/sheet/usePactPools';
 import { useChallengeFact } from '@/systems/d20/hooks/units/useChallengeFact';
 import { hasLegendaryActions } from '@/systems/d20/rules/legendary/options';
 
@@ -184,7 +184,7 @@ export const D20_MODULE_UI: SystemUi = {
     RollDialogBody,
     StatsFields,
     UnitStatsFields,
-    sheet: { ownPools: pactPools, stateRows: [ExhaustionRow] },
+    sheet: { useOwnPools: usePactPools, stateRows: [ExhaustionRow] },
     unitPanels: [LegendaryPanel],
     useUnitFacts: useChallengeFact,
     RestBadges,

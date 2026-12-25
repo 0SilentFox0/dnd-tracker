@@ -37,10 +37,14 @@ interface CharacterBasicInfoProps {
     };
     /** What the archetype field offers; without it there is no field */
     archetypes?: readonly HeroKind[];
-    /** Fields of the system's own, beside the origin and the class */
-    heroUi?: Pick<SystemHeroUi, 'LineageVariantField' | 'ClassPathField'>;
     /** `field` replaces level, class and archetype: the system levels this hero by its own rows */
-    classSlots?: { field?: ReactNode; action?: ReactNode; aside?: ReactNode };
+    slots?: {
+        field?: ReactNode;
+        action?: ReactNode;
+        aside?: ReactNode;
+        /** Fields of the system's own, beside the origin and the class */
+        hero?: Pick<SystemHeroUi, 'LineageVariantField' | 'ClassPathField'>;
+    };
 }
 
 type BasicInfo = CharacterFormBindings['basicInfo'];
@@ -268,14 +272,13 @@ export function CharacterBasicInfo({
     isPlayerView = false,
     hide = {},
     archetypes,
-    heroUi,
-    classSlots,
+    slots,
 }: CharacterBasicInfoProps) {
     const ts = useTranslations('characterProfile.basic.sections');
 
     const archetypeOptions = useArchetypeOptions(archetypes);
 
-    const classField = classSlots?.field;
+    const classField = slots?.field;
 
     const showLevel = !classField && !hide.progression;
 
@@ -296,22 +299,22 @@ export function CharacterBasicInfo({
                         basicInfo={basicInfo}
                         races={races}
                         hide={hide}
-                        VariantField={heroUi?.LineageVariantField}
+                        VariantField={slots?.hero?.LineageVariantField}
                     />
                 )}
             </div>
-            {(showClasses || classSlots?.aside) && (
+            {(showClasses || slots?.aside) && (
                 <div className="grid gap-4 @[56rem]:grid-cols-[minmax(0,1fr)_auto] @[56rem]:items-start">
                     {showClasses && (
                         <BasicPanel
                             title={ts('classes')}
-                            action={classSlots?.action}
+                            action={slots?.action}
                         >
                             {!hide.class && classField}
                             {!classField && (
                                 <ProgressionFields
                                     basicInfo={basicInfo}
-                                    PathField={heroUi?.ClassPathField}
+                                    PathField={slots?.hero?.ClassPathField}
                                     show={{
                                         level: showLevel,
                                         class: !hide.class,
@@ -323,7 +326,7 @@ export function CharacterBasicInfo({
                             )}
                         </BasicPanel>
                     )}
-                    {classSlots?.aside}
+                    {slots?.aside}
                 </div>
             )}
         </div>

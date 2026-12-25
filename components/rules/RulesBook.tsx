@@ -7,7 +7,7 @@ import { CORE_EDITORS } from './editors';
 import { useMechanicText } from './mechanic-text';
 import { RulesChangesContext } from './RulesChanges';
 import { RulesHeaderChips } from './RulesChips';
-import { RulesPathsProvider } from './RulesPaths';
+import { RulesPathsProvider, rulesSlotsOf } from './RulesPaths';
 import { RulesRail } from './RulesRail';
 import { RulesSide } from './RulesSide';
 import { RulesTocFilter } from './RulesTocFilter';
@@ -129,8 +129,7 @@ export function RulesBook({
 
     const pathsValue = {
         paths: new Set(rulePaths(active)),
-        items: ui.rulesItems ?? {},
-        tails: ui.rulesTails,
+        ...rulesSlotsOf(ui),
     };
 
     const onSubmit = (e: FormEvent<HTMLFormElement>) => {

@@ -92,7 +92,7 @@
     "components/character-profile/sheet/SheetIdentityPanel.tsx#SheetIdentityPanel": 180,
     "components/character-profile/stash/ItemDialog.tsx#ItemDialog": 161,
     "components/character-profile/stash/MoneyDialog.tsx#MoneyDialog": 163,
-    "components/character-profile/tabs/MagicTab.tsx#MagicTab": 161,
+    "components/character-profile/tabs/MagicTab.tsx#MagicTab": 140,
     "components/characters/artifacts/CharacterArtifactsSection.tsx#CharacterArtifactsSection": 179,
     "components/characters/artifacts/CharacterArtifactsSection.tsx#CharacterArtifactsSection.map": 136,
     "components/characters/list/DmCharacterCard.tsx#DmCharacterCard": 195,

@@ -56,7 +56,7 @@ describe('CharacterBasicInfo', () => {
             <CharacterBasicInfo
                 basicInfo={bindings}
                 archetypes={HERO_KINDS}
-                heroUi={systemUiOf('dnd5e').hero}
+                slots={{ hero: systemUiOf('dnd5e').hero }}
             />
         );
 
@@ -167,7 +167,7 @@ describe('CharacterBasicInfo', () => {
         render(
             <CharacterBasicInfo
                 basicInfo={bindings}
-                classSlots={{ field: <p>rows</p> }}
+                slots={{ field: <p>rows</p> }}
             />
         );
 
@@ -180,7 +180,7 @@ describe('CharacterBasicInfo', () => {
         render(
             <CharacterBasicInfo
                 basicInfo={bindings}
-                classSlots={{ action: <i>act</i>, aside: <i>side</i> }}
+                slots={{ action: <i>act</i>, aside: <i>side</i> }}
             />
         );
 

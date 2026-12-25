@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 import { CORE_EDITORS } from '../editors';
 import { useMechanicText } from '../mechanic-text';
 import { RulesChangesContext } from '../RulesChanges';
-import { RulesPathsProvider } from '../RulesPaths';
+import { RulesPathsProvider, rulesSlotsOf } from '../RulesPaths';
 import { BuilderContext, type RulesBuilder } from './builder-context';
 
 import { ErrorState } from '@/components/common/states';
@@ -111,8 +111,7 @@ function Loaded({
                 <RulesPathsProvider
                     value={{
                         paths: new Set(rulePaths(active)),
-                        items: ui.rulesItems ?? {},
-                        tails: ui.rulesTails,
+                        ...rulesSlotsOf(ui),
                     }}
                 >
                     {children}

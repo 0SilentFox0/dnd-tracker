@@ -7,7 +7,7 @@ import {
     useContext,
 } from 'react';
 
-import type { RulesSectionProps } from '@/components/systems/types';
+import type { RulesSectionProps, SystemUi } from '@/components/systems/types';
 
 interface RulesPaths {
     paths: ReadonlySet<string>;
@@ -72,3 +72,9 @@ export function RulesTail({
 
     return Tail ? <Tail form={form} /> : null;
 }
+
+/** The slots of a system's UI that the sections of the rules draw */
+export const rulesSlotsOf = (ui: SystemUi) => ({
+    items: ui.rulesItems ?? {},
+    tails: ui.rulesTails,
+});

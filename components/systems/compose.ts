@@ -1,7 +1,9 @@
-import type { SystemUi, UnitFact } from './types';
+import type { OwnSlotPool, SystemUi, UnitFact } from './types';
 
 import { type Addon, composeParts } from '@/lib/utils/rules/systems/compose';
 import type { HeroClassMode } from '@/types/classes';
+
+export const useNoOwnPools = (): OwnSlotPool[] => [];
 
 export const useNoUnitFacts = (): UnitFact[] => [];
 
