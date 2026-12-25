@@ -242,7 +242,7 @@ async function saveLibraryMap(row: Row, edit?: boolean) {
 
 const libraryForm: StoredForm = {
     name: 'library battle map',
-    endpoints: ['campaigns/[id]/maps/[mapId] PATCH'],
+    endpoints: ['campaigns/[id]/maps/[mapId] PUT'],
     rows: {
         rich: libraryMap,
         old: {

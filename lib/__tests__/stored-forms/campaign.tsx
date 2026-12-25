@@ -7,6 +7,10 @@ import { updateTrackSchema } from '@/lib/schemas/music';
 import { updateCampaignSettings } from '@/lib/server/campaigns/action-service/settings';
 import { updateCharacterSchema } from '@/lib/server/characters/core/update-character-schema';
 import { SpeciesProfileSchema } from '@/systems/wfrp/rules/public';
+import { parseRules } from '@/lib/utils/rules/schema';
+import { draftFields } from '@/systems/d20/server/draft/draft-data';
+import { draftInitial } from '@/systems/d20/server/draft/draft-initial';
+import { draftSchema } from '@/systems/d20/server/draft/draft-schema';
 import { buildTrackPatch, trackToDraft } from '@/lib/utils/audio/track-edit';
 import {
     changedCharacterFields,
@@ -250,4 +254,74 @@ const trackForm: StoredForm = {
     edit: () => ({ durationSec: 100 }),
 };
 
-export const CAMPAIGN_FORMS = [settingsForm, heroForm, speciesForm, trackForm];
+const rules = parseRules({ system: { key: 'dnd5e' } });
+
+const draft: Row = {
+    campaignId: 'c1',
+    name: 'Nia',
+    race: 'Elf',
+    class: 'Rogue',
+    archetype: 'ranged',
+    alignment: 'Neutral',
+    background: 'Thief',
+    primaryAbility: 'dexterity',
+    strength: 8,
+    dexterity: 15,
+    constitution: 14,
+    intelligence: 12,
+    wisdom: 13,
+    charisma: 10,
+    // the copy of the scores every write of a draft keeps
+    characteristics: {
+        strength: 8,
+        dexterity: 15,
+        constitution: 14,
+        intelligence: 12,
+        wisdom: 13,
+        charisma: 10,
+    },
+    raceChoices: {},
+    feats: [],
+    classes: [],
+    skills: {},
+    goals: [
+        { id: 'g1', text: 'Find home', kind: 'main', completed: true },
+        { id: 'g2', text: 'Old debt' },
+        { id: 'g3', text: 'From the DM', author: 'dm' },
+    ],
+};
+
+/** The player draft of a system without classes: identity, scores and goals */
+const draftForm: StoredForm = {
+    name: 'd20 player draft',
+    endpoints: ['campaigns/[id]/characters/[characterId]/draft PATCH'],
+    rows: {
+        rich: draft,
+        old: {
+            ...draft,
+            alignment: null,
+            background: null,
+            primaryAbility: null,
+            goals: null,
+        },
+    },
+    save: async (row, edit) => {
+        const values = await draftInitial(row as never, rules);
+
+        return [{ ...values, ...(edit && { name: 'Nya' }) }];
+    },
+    store: (row, body) =>
+        writeRow(
+            row,
+            draftFields(draftSchema.parse(body), rules, row.goals) as Row
+        ),
+    edit: () => ({ name: 'Nya' }),
+};
+
+export const CAMPAIGN_FORMS = [
+    settingsForm,
+    heroForm,
+    speciesForm,
+    trackForm,
+    draftForm,
+];

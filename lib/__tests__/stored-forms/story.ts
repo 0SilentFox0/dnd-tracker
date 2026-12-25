@@ -93,7 +93,7 @@ async function saveDeckDraft(row: Row, edit?: boolean) {
 
 const deckForm: StoredForm = {
     name: 'slide deck',
-    endpoints: ['campaigns/[id]/decks/[deckId] PATCH'],
+    endpoints: ['campaigns/[id]/decks/[deckId] PUT'],
     rows: {
         rich: deck,
         old: {
@@ -264,7 +264,7 @@ async function saveQuest(row: Row, edit?: boolean) {
 
 const questForm: StoredForm = {
     name: 'quest',
-    endpoints: ['campaigns/[id]/quests/[questId] PATCH'],
+    endpoints: ['campaigns/[id]/quests/[questId] PUT'],
     rows: {
         rich: objectivesOf(quest),
         old: objectivesOf({

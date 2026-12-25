@@ -28,6 +28,7 @@ export const RATCHET_TESTS = [
     'lib/__tests__/page-no-prisma.test.ts',
     'lib/__tests__/props-budget.test.ts',
     'lib/__tests__/ratchet-growth.test.ts',
+    'lib/__tests__/stored-forms-complete.test.ts',
     'lib/__tests__/raw-controls-baseline.test.ts',
     'lib/__tests__/registry-cycles.test.ts',
     'lib/__tests__/route-guards.test.ts',
