@@ -42,12 +42,15 @@ async function checkLinkedIntent({
 
     if (!linked) return undefined;
 
+    // The DM's own click is the confirmation, so an expired intent does not block it.
     if (
         linked.userId !== userId ||
-        linked.status !== 'pending' ||
-        linked.expiresAt <= new Date()
+        !['pending', 'expired'].includes(linked.status)
     )
         return fail(409, API_ERRORS.AI_PROPOSAL_DONE);
+
+    // A cleared intent has nothing to compare; the ops still check their `before`.
+    if (linked.redactedAt) return undefined;
 
     const fresh = await legacyPreview(
         chatCaller(campaignId, userId, null, locale),

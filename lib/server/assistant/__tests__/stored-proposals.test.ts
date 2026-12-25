@@ -538,9 +538,13 @@ describe('a stored proposal applied from its page', () => {
     });
 
     it.each([
-        ['expired', { expiresAt: new Date(0) }],
         ['of another DM', { userId: 'other' }],
-        ['already closed', { status: 'rejected' }],
+        ['of another DM and expired', { userId: 'other', status: 'expired' }],
+        ['rejected', { status: 'rejected' }],
+        ['executed', { status: 'applied' }],
+        ['cancelled', { status: 'cancelled' }],
+        ['running', { status: 'executing' }],
+        ['failed', { status: 'failed' }],
     ])('an intent %s blocks it', async (_name, patch) => {
         const id = store(storedOps([RENAME]));
 
@@ -554,6 +558,60 @@ describe('a stored proposal applied from its page', () => {
         });
         expect(base.row('aiProposal', id).status).toBe('pending');
         expect(titleOf(page())).toBe('Ball');
+    });
+
+    it.each([
+        ['past its time', { expiresAt: new Date(0) }],
+        ['swept as expired', { status: 'expired', expiresAt: new Date(0) }],
+        [
+            'expired and cleared',
+            {
+                status: 'expired',
+                expiresAt: new Date(0),
+                expected: null,
+                redactedAt: new Date(0),
+            },
+        ],
+    ])('an intent %s does not block the click, once', async (_name, patch) => {
+        const id = store(storedOps([RENAME]));
+
+        const intent = await linkLegacyProposal(chat, id);
+
+        Object.assign(base.row('assistantIntent', intent.id), patch);
+        expect(await applyProposal('camp', 'dm', id)).toMatchObject({
+            ok: true,
+            page: { version: 4 },
+        });
+        expect(statuses(id, intent.id)).toEqual({
+            proposal: 'applied',
+            intent: 'applied',
+        });
+        expect(await applyProposal('camp', 'dm', id)).toEqual({
+            ok: false,
+            status: 409,
+            error: API_ERRORS.AI_PROPOSAL_DONE,
+        });
+        await executor().confirmIntent(actor, intent.id, 'uk');
+        expect(page().version).toBe(4);
+        expect(base.rows('assistantReceipt')).toHaveLength(1);
+    });
+
+    it('an expired intent over a changed page is stale', async () => {
+        const id = store(storedOps([RENAME]));
+
+        const intent = await linkLegacyProposal(chat, id);
+
+        base.row('assistantIntent', intent.id).status = 'expired';
+        await touchPage();
+        expect(await applyProposal('camp', 'dm', id)).toEqual({
+            ok: false,
+            status: 409,
+            error: API_ERRORS.AI_PROPOSAL_STALE,
+        });
+        expect(statuses(id, intent.id)).toEqual({
+            proposal: 'stale',
+            intent: 'stale',
+        });
     });
 
     it('a page changed since the intent makes both stale', async () => {
