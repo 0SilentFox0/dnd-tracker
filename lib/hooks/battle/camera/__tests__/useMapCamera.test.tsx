@@ -368,3 +368,30 @@ describe('useMapCamera: sideways swipe of a trackpad', () => {
         expect(result.current.camera).toEqual({ ...before, x: before.x - 30 });
     });
 });
+
+describe('useMapCamera: a pinch out to the whole map', () => {
+    beforeEach(() => {
+        vi.useFakeTimers();
+    });
+
+    it('ends centred though the fingers drift on the way', () => {
+        const { result } = setup({
+            frame: { ...frame, bounds: { min: 0.25, max: 6 } },
+            follow: { currentId: null, target: null, self: null, enabled: false },
+        });
+
+        act(() => {
+            const { bind } = result.current;
+
+            bind.onPointerDown(pointer(1, 100, 150));
+            bind.onPointerDown(pointer(2, 400, 150));
+
+            for (let i = 1; i <= 10; i++) {
+                bind.onPointerMove(pointer(1, 100 + i * 14 + i * 4, 150));
+                bind.onPointerMove(pointer(2, 400 - i * 14 + i * 4, 150));
+            }
+        });
+
+        expect(result.current.camera).toEqual({ zoom: 0.25, x: 100, y: 75 });
+    });
+});

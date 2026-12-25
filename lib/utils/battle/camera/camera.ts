@@ -6,7 +6,9 @@ import {
     clampAxisOffset,
     holdMiddle,
     panCamera,
+    pinchCamera,
     type Point,
+    sameCamera,
     showAt,
     toContent,
     toScreen,
@@ -168,8 +170,8 @@ export function homeCamera(home: CameraHome, frame: Frame, zoom = 0): Camera {
         : fitAllCamera(frame);
 }
 
-const sameCamera = (a: Camera, b: Camera) =>
-    Math.abs(a.x - b.x) < 0.5 && Math.abs(a.y - b.y) < 0.5 && a.zoom === b.zoom;
+export const atRest = (cam: Camera, frame: Frame): boolean =>
+    sameCamera(cam, clampCamera(cam, frame));
 
 /** The camera of a resized frame: the content point in the middle stays there */
 export function keepCentre(cam: Camera, from: Frame, to: Frame): Camera {
@@ -177,7 +179,7 @@ export function keepCentre(cam: Camera, from: Frame, to: Frame): Camera {
 
     const next = showAt(middle, centreOf(to.avail), cam.zoom);
 
-    return sameCamera(cam, clampCamera(cam, from))
+    return atRest(cam, from)
         ? snapCamera(clampCamera(next, to), to)
         : holdCamera(next, to);
 }
@@ -206,6 +208,12 @@ export const zoomAround = (
     screen: Point,
     frame: Frame
 ): Camera => zoomCamera(cam, factor, screen, limitsOf(frame));
+
+export const pinchBy = (
+    cam: Camera,
+    step: Parameters<typeof pinchCamera>[1],
+    frame: Frame
+): Camera => pinchCamera(cam, step, limitsOf(frame));
 
 export const panBy = (
     cam: Camera,

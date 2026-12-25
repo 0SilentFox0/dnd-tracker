@@ -4,7 +4,7 @@ import { type RefObject, useCallback } from 'react';
 
 import type { useCameraFlight } from '@/lib/hooks/battle/camera/useCameraFlight';
 import { usePanPinch } from '@/lib/hooks/common';
-import { type Frame, panBy, zoomAround } from '@/lib/utils/battle/camera';
+import { type Frame, panBy, pinchBy, zoomAround } from '@/lib/utils/battle/camera';
 import { wheelFactor, wheelSwipe } from '@/lib/utils/common/camera';
 
 export interface CameraGesturesOptions {
@@ -59,14 +59,11 @@ export function useCameraGestures({
 
             cancelAnimation();
 
-            const zoomed = zoomAround(
-                cameraRef.current,
-                step.factor,
-                { x: step.mx, y: step.my },
-                activeFrame
-            );
+            const { factor, mx, my, dmx, dmy } = step;
 
-            updateCamera(panBy(zoomed, step.dmx, step.dmy, activeFrame));
+            updateCamera(
+                pinchBy(cameraRef.current, { factor, at: { x: mx, y: my }, dx: dmx, dy: dmy }, activeFrame)
+            );
             markMoved();
         },
         [cameraRef, cancelAnimation, frameRef, markMoved, updateCamera]

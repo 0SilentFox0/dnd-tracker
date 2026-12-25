@@ -76,6 +76,27 @@ export const panCamera = (
     { hold }: Pick<CameraLimits, 'hold'>
 ): Camera => hold({ ...cam, x: cam.x + dx, y: cam.y + dy });
 
+export const sameCamera = (a: Camera, b: Camera): boolean =>
+    Math.abs(a.x - b.x) < 0.5 && Math.abs(a.y - b.y) < 0.5 && a.zoom === b.zoom;
+
+/**
+ * One step of two fingers: `factor` zooms around their middle `at`, which moved by `dx`, `dy`. A pinch out that ends
+ * at the resting camera of the furthest zoom stays there however the fingers drift.
+ */
+export function pinchCamera(
+    cam: Camera,
+    { factor, at, dx, dy }: { factor: number; at: Point; dx: number; dy: number },
+    limits: CameraLimits
+): Camera {
+    const zoomed = zoomCamera(cam, factor, at, limits);
+
+    const { min, rest } = limits;
+
+    const resting = factor < 1 && zoomed.zoom === min && !!rest && (cam.zoom > min || sameCamera(cam, rest(cam)));
+
+    return resting ? zoomed : panCamera(zoomed, dx, dy, limits);
+}
+
 /** `showAt` at rest. */
 export const aimCamera = (
     p: Point,

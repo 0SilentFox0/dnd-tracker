@@ -193,3 +193,32 @@ describe('useViewport: two fingers', () => {
         expect(result.current.offset.x).toBeCloseTo(before + 30, 0);
     });
 });
+
+describe('useViewport: a pinch out to the whole map', () => {
+    const finger = (pointerId: number, clientX: number) =>
+        ({
+            pointerId,
+            clientX,
+            clientY: 150,
+            currentTarget: { getBoundingClientRect: () => ({ left: 0, top: 0, width: 400, height: 300 }) },
+        }) as unknown as PointerEvent<HTMLElement>;
+
+    it('ends centred though the fingers drift on the way', () => {
+        const { result } = setup({ minZoom: 0.5, crop: { x: 0, y: 0 } });
+
+        act(() => {
+            const { onPointerDown, onPointerMove } = result.current.bind;
+
+            onPointerDown(finger(1, 50));
+            onPointerDown(finger(2, 350));
+
+            for (let i = 1; i <= 10; i++) {
+                onPointerMove(finger(1, 50 + i * 18));
+                onPointerMove(finger(2, 350 - i * 10));
+            }
+        });
+
+        expect(result.current.zoom).toBe(0.5);
+        expect(result.current.offset).toEqual({ x: 100, y: 75 });
+    });
+});

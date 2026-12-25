@@ -13,8 +13,10 @@ import { DRAG_THRESHOLD, usePanPinch } from './usePanPinch';
 import {
     aimCamera,
     type Camera,
+    type CameraLimits,
     IDENTITY,
     panCamera,
+    pinchCamera,
     type SheetBounds,
     sheetLimits,
     wheelFactor,
@@ -45,6 +47,18 @@ const pointOf = (sheet: Sheet | undefined, nx = 0.5, ny = 0.5) => ({
     x: nx * (sheet?.width ?? 0),
     y: ny * (sheet?.height ?? 0),
 });
+
+/** A sheet that fills the screen exactly has nowhere to go */
+function pinchStep(
+    view: Camera,
+    step: Parameters<typeof pinchCamera>[1],
+    limits: CameraLimits,
+    cropped: boolean
+): Camera {
+    const next = pinchCamera(view, step, limits);
+
+    return next.zoom > 1 || cropped ? next : zoomCamera(view, step.factor, step.at, limits);
+}
 
 /** The zoom range and crop as the handlers read them: in a ref, so the handlers stay stable */
 function useSheetBounds(
@@ -122,10 +136,9 @@ export function useViewport({
         containerRef,
         onPan: panBy,
         onPinch: ({ factor, mx, my, dmx, dmy }, rect) => {
-            setView((v) =>
-                zoomCamera(v, factor, { x: mx, y: my }, limitsOf(rect))
-            );
-            panBy(dmx, dmy, rect);
+            const step = { factor, at: { x: mx, y: my }, dx: dmx, dy: dmy };
+
+            setView((v) => pinchStep(v, step, limitsOf(rect), !!bounds.current.crop));
         },
         onWheel: (e, rect) => {
             if (wheelScrolls && view.zoom === 1 && !e.ctrlKey && !e.metaKey)

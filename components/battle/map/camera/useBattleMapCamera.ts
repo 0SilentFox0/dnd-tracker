@@ -4,6 +4,7 @@ import type { BattleMapFrame } from '../useBattleMapFrame';
 
 import { type ModeTools, useMapCamera } from '@/lib/hooks/battle';
 import {
+    atRest,
     cellPointPx,
     followTarget,
     participantsCenterPx,
@@ -118,13 +119,16 @@ export function useBattleMapCamera({
 
     const offset = useMemo(() => ({ x, y }), [x, y]);
 
+    // a whole map dragged aside is still off centre after the turn that moved it has passed
+    const away = zoom > 1 || (!!frame && !atRest(camera.camera, frame));
+
     return {
         camera,
         zoom,
         offset,
         zoomIn,
         zoomOut,
-        canRecenter: cameraMode ? !!selfTarget || !!cameraTarget : zoom > 1 || camera.userMoved,
-        userMoved: cameraMode ? camera.userMoved : zoom > 1 || camera.userMoved,
+        canRecenter: cameraMode ? !!selfTarget || !!cameraTarget : away,
+        userMoved: cameraMode ? camera.userMoved : away,
     };
 }
