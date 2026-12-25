@@ -18,7 +18,7 @@ export const filledLook = (look: MapLook, floor: number): MapLook => ({
 const overlays = new WeakMap<MapLook, MapLook>();
 
 // Looks stored before floor 0 existed: a painted cell wrote the default floor for the whole map.
-// A floor the DM chose (fill, wall pick, maze setup) always carries `zones`.
+// A floor the DM chose (fill, wall pick, mode setup) always carries `zones`.
 function asStored(look: MapLook): MapLook {
     if (look.zones || !look.paint) return look;
 
@@ -37,6 +37,6 @@ function asStored(look: MapLook): MapLook {
 export const mapLookOf = (
     map: Pick<BattleMapConfig, 'look' | 'maze'>
 ): MapLook | undefined => {
-    // a maze look is a full one: its default floor and walls were written on purpose
+    // a mode's own look is a full one: its default floor and walls were written on purpose
     return map.look ? asStored(map.look) : map.maze?.look;
 };

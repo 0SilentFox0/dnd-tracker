@@ -5,6 +5,7 @@ import type { MapStageEditing } from '../map-stage-types';
 import { knownMap } from '@/lib/utils/battle/fog/known-map';
 import { withoutUnseenHazards } from '@/lib/utils/battle/fog/unseen-hazards';
 import { cellKey, isMoveMark } from '@/lib/utils/battle/grid';
+import { hasMapMode } from '@/lib/utils/battle/modes/registry';
 import type { BattleMapConfig, BattleMapView } from '@/types/battle-grid';
 
 type Seeing = Pick<MapStageEditing, 'fog' | 'dmView'>;
@@ -19,11 +20,12 @@ export const seenCellsOf = (
 
 /** A fog sheet hides part of the map from this viewer: nothing may draw its picture past the sheet. */
 export const coversMap = (
-    map: Pick<BattleMapConfig, 'maze'>,
+    map: BattleMapConfig,
     fog: MapStageEditing['fog'],
     modeCells: ReadonlySet<string> | null | undefined
 ): boolean =>
-    (!!fog && !fog.dmEditing && fog.mode !== 'off') || !!(map.maze && modeCells);
+    (!!fog && !fog.dmEditing && fog.mode !== 'off') ||
+    (hasMapMode(map) && !!modeCells);
 
 /** The map without what this viewer has not seen: the clouds are not opaque */
 export function useSeenMap(
