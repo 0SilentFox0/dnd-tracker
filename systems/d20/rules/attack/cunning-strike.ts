@@ -177,6 +177,7 @@ export function applyCunningStrikeEffects(
                     label,
                     target: target.basicInfo.name,
                     dc,
+                    dcOf: attackerId,
                     total: save.total,
                 })
             );
@@ -188,6 +189,7 @@ export function applyCunningStrikeEffects(
                 label,
                 target: target.basicInfo.name,
                 dc,
+                dcOf: attackerId,
                 total: save.total,
             })
         );

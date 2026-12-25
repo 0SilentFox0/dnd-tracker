@@ -247,6 +247,7 @@ function logSaveResult(
             ? textRef('battleActions.spell.saveAutoFail', {
                   target: target.basicInfo.name,
                   dc: dc ?? '—',
+                  dcOf: state.caster.basicInfo.id,
               })
             : textRef('battleActions.spell.save', {
                   target: target.basicInfo.name,
@@ -255,6 +256,7 @@ function logSaveResult(
                   extra,
                   total,
                   dc: dc ?? '—',
+                  dcOf: state.caster.basicInfo.id,
                   note,
                   outcome,
                   evasive: evasive ? 'yes' : 'no',

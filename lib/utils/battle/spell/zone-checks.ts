@@ -70,6 +70,7 @@ export function rollZoneSave(
             ability: ability.toUpperCase(),
             total: res.total,
             dc: src.dc ?? '-',
+            dcOf: src.casterId,
             success: String(res.success),
         })
     );

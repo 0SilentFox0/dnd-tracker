@@ -78,6 +78,7 @@ export function contest(
                     : 'battleActions.grapple.contestSave',
                 {
                     dc,
+                    dcOf: attacker.basicInfo.id,
                     target: target.basicInfo.name,
                     total: rolled.total,
                     ...(message && { note: message }),

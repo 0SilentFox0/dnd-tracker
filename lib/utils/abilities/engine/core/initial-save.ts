@@ -92,6 +92,7 @@ export function rollInitialSaves(
                 ability: save.ability.toUpperCase(),
                 total: roll.total,
                 dc: save.dc,
+                dcOf: ownerId,
                 success: String(success),
             })
         );

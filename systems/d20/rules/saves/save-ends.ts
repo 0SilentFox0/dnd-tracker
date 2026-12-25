@@ -66,6 +66,7 @@ function rollOne(
         ability: abilityRef(ability),
         total: rolled.total,
         dc,
+        ...(e.source && { dcOf: e.source.participantId }),
     });
 
     const messages: LogLine[] = [];

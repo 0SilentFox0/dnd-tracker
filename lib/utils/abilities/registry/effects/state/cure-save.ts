@@ -40,6 +40,7 @@ export function failedCureSaves(
                 effect: effectName(e),
                 total: r.total,
                 dc: e.cureSave.dc,
+                ...(e.source && { dcOf: e.source.participantId }),
             })
         );
     }

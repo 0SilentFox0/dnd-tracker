@@ -1,5 +1,5 @@
 import { parse, TYPE } from '@formatjs/icu-messageformat-parser';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 import logNumbers from './fixtures/log-numbers.json';
@@ -181,6 +181,105 @@ describe('exact numbers of an enemy in the lines of the log', () => {
             expect(
                 JSON.stringify(read([hide('Goblin')], by(FOE)).log)
             ).toContain('13');
+        });
+    });
+
+    describe('a DC set by somebody who is not the actor of the entry', () => {
+        const MATE = someone('Sellen', ParticipantSide.ALLY);
+
+        const OTHER = someone('Orc', ParticipantSide.ENEMY);
+
+        const party = {
+            participants: [HERO, MATE, FOE, OTHER],
+            rules: DEFAULT_RULES,
+        };
+
+        const AGAINST = [...LOG_SECRETS.values()]
+            .filter(
+                ({ id, whose }) =>
+                    id.match(/save|fireNote|head/i) &&
+                    typeof whose === 'object' &&
+                    'against' in whose &&
+                    whose.against
+            )
+            .map(({ id, whose }) => ({
+                id,
+                roller: (whose as { against: string }).against,
+            }));
+
+        const told = (
+            id: string,
+            params: Record<string, TextArg>,
+            over: Partial<BattleAction>
+        ) =>
+            JSON.stringify(
+                sanitizeLogEntry(
+                    entryOf([line(id, params)], over),
+                    PLAYER_VIEWER,
+                    party
+                ).log
+            ).includes('19');
+
+        it('every writer of such a line says who set the DC', () => {
+            const sources = ['lib', 'systems'].flatMap((root) =>
+                readdirSync(`${process.cwd()}/${root}`, {
+                    recursive: true,
+                    encoding: 'utf8',
+                })
+                    .filter(
+                        (f) =>
+                            f.endsWith('.ts') &&
+                            !/__tests__|meta\.ts$|log-secrets\.ts$/.test(f)
+                    )
+                    .map((f) => [
+                        `${root}/${f}`,
+                        readFileSync(`${process.cwd()}/${root}/${f}`, 'utf8'),
+                    ])
+            );
+
+            const silent = AGAINST.flatMap(({ id }) =>
+                sources.flatMap(([file, text]) =>
+                    text
+                        .split(`'${id}'`)
+                        .slice(1)
+                        .filter((after) => !/\bdcOf\b/.test(after.slice(0, 400)))
+                        .map(() => `${file} ${id}`)
+                )
+            );
+
+            expect(silent).toEqual([]);
+        });
+
+        it('covers the save lines', () => {
+            expect(AGAINST.length).toBeGreaterThan(8);
+        });
+
+        it.each(AGAINST)('$id', ({ id, roller }) => {
+            const read19 = (
+                who: BattleParticipant,
+                source: BattleParticipant | undefined,
+                actor: BattleParticipant
+            ) =>
+                told(
+                    id,
+                    {
+                        [roller]: who.basicInfo.name,
+                        dc: 19,
+                        ...(source && { dcOf: source.basicInfo.id }),
+                    },
+                    by(actor)
+                );
+
+            // the blow of a hero sets off an effect of an enemy
+            expect(read19(MATE, FOE, HERO)).toBe(false);
+            expect(read19(OTHER, FOE, HERO)).toBe(false);
+            expect(read19(MATE, undefined, HERO)).toBe(false);
+            expect(read19(MATE, undefined, FOE)).toBe(false);
+
+            // the DC of the party's own side stays
+            expect(read19(MATE, HERO, HERO)).toBe(true);
+            expect(read19(FOE, HERO, FOE)).toBe(true);
+            expect(read19(FOE, undefined, HERO)).toBe(true);
         });
     });
 

@@ -97,6 +97,7 @@ export function fireBurst(
             textRef('battleLog.maneuver.fireNote', {
                 total: rolled.total,
                 dc: dc ?? '—',
+                dcOf: actor.basicInfo.id,
                 detail: evasive
                     ? textRef(
                           result.success

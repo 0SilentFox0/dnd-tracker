@@ -64,6 +64,7 @@ export const LOG_SECRETS: ReadonlyMap<string, LogSecret> = new Map(
 interface Reader {
     /** Whether the reader knows the exact stats of the one so named; undefined for a name nobody has */
     knows(name: TextArg | undefined): boolean | undefined;
+    knowsId(id: string): boolean;
     actor?: { name: string; known: boolean };
     knowsTargets: boolean;
 }
@@ -95,6 +96,11 @@ function readerOf(
 
             return found.length ? found.every(exact) : undefined;
         },
+        knowsId(id) {
+            const p = byId(id);
+
+            return !!p && exact(p);
+        },
         actor: actor && { name: actor.basicInfo.name, known: exact(actor) },
         knowsTargets: targets.length > 0 && targets.every((p) => p && exact(p)),
     };
@@ -103,7 +109,7 @@ function readerOf(
 function isHidden(
     { whose }: LogSecret,
     params: Params,
-    { knows, actor, knowsTargets }: Reader
+    { knows, knowsId, actor, knowsTargets }: Reader
 ): boolean {
     if (whose === 'targets') return !knowsTargets;
 
@@ -111,10 +117,13 @@ function isHidden(
 
     const roller = whose.against ? params[whose.against] : actor?.name;
 
-    // who set the DC is not said: the party rolls against an enemy, an enemy against the party
-    return actor && actor.name !== roller
-        ? !actor.known
-        : knows(roller) !== false;
+    if (typeof params.dcOf === 'string') return !knowsId(params.dcOf);
+
+    // a line that does not say who set the DC: told only to a roller of the other side, never for an enemy's entry
+    return (
+        knows(roller) !== false ||
+        (!!actor && actor.name !== roller && !actor.known)
+    );
 }
 
 function masked(params: Params, hide: readonly string[]): Params {

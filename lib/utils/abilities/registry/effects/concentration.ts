@@ -86,6 +86,7 @@ export function applyBreakConcentration(
                     ability: effect.save.ability.toUpperCase(),
                     total: roll.total,
                     dc,
+                    ...(owner && { dcOf: owner.basicInfo.id }),
                     success: String(resisted.result.success),
                 })
             );

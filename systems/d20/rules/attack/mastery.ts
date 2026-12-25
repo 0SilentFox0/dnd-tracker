@@ -240,6 +240,7 @@ function topple(ctx: MasteryStrikeCtx) {
         textRef('battleD20.mastery.toppleSave', {
             target: target.basicInfo.name,
             dc,
+            dcOf: attackerId,
             total: save.total,
             success: String(save.success),
         })

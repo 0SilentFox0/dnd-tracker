@@ -185,6 +185,7 @@ function riderSave(
             ability: state.save.ability.toUpperCase(),
             total: result.total,
             dc: state.save.dc ?? '-',
+            dcOf: state.casterId,
             success: String(result.success),
         })
     );
