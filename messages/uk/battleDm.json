@@ -275,7 +275,7 @@
     "pHp": {
       "name": "HP",
       "hint": "Змінити HP",
-      "hintWounds": "Змінити кількість ран"
+      "hintWounds": "Змінити рани"
     },
     "pConditions": {
       "name": "Стани",

@@ -385,7 +385,7 @@
     "versus": "{ally} VS {enemy}",
     "dprHelpAria": "About DPR, {label} and KPI",
     "dprHelpTitle": "What the numbers mean",
-    "dprHelpBody": "Under each name: DPR · {label} · KPI. DPR is expected damage per round: attacks (hit chance × average damage), plus the highest-level spell school and non-magic main skills for heroes. {label} is hit points, KPI is the overall combat rating used for balance.",
+    "dprHelpBody": "Under each name: DPR · {label} · KPI. DPR is expected damage per round: attacks (hit chance × average damage), plus the highest-level spell school and non-magic main skills for heroes. {label, select, HP {{label} is hit points} other {{label} stands for health}}, KPI is the overall combat rating used for balance.",
     "levelFilter": "Filter by level",
     "levelChip": "Level {level}",
     "sideCount": "Total on this side: {count}",

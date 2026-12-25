@@ -28,7 +28,7 @@
     "removeConfirm": "Remove {name} from the battle?",
     "hpMinus": "Less HP",
     "hpPlus": "More HP",
-    "woundsMinus": "Less Wounds",
+    "woundsMinus": "Fewer Wounds",
     "woundsPlus": "More Wounds",
     "hpApply": "Apply"
   },
