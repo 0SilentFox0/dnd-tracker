@@ -26,6 +26,9 @@ export const settled = (value: unknown): unknown => {
     if (!value || typeof value !== 'object')
         return value === false ? null : value;
 
+    // an asymmetric matcher of vitest stays itself
+    if ('asymmetricMatch' in value) return value;
+
     return Object.fromEntries(
         Object.entries(value)
             .map(([key, v]) => [key, settled(v)] as const)

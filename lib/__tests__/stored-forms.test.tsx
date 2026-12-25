@@ -3,6 +3,7 @@ import { cleanup } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
+import { BATTLE_FORMS, battleSent, loadedBattle } from './stored-forms/battle';
 import { settled, type StoredForm, writeRow } from './stored-forms/harness';
 import { metaSent, STORY_FORMS } from './stored-forms/story';
 import { WORLD_FORMS, worldMutations } from './stored-forms/world';
@@ -54,6 +55,34 @@ vi.mock('@/lib/hooks/scenario/useScenarioPageActions', () => ({
         updateMeta: async (_: string, data: unknown) => metaSent.push(data),
     }),
 }));
+vi.mock('@/lib/hooks/battles/useBattles', () => {
+    const mutation = () => ({
+        isPending: false,
+        mutate: (body: unknown) => battleSent.push(body),
+    });
+
+    return {
+        useBattle: () => ({
+            data: loadedBattle.data,
+            isFetchedAfterMount: true,
+        }),
+        useCreateBattle: mutation,
+        useUpdateBattle: mutation,
+        useDeleteBattle: mutation,
+    };
+});
+vi.mock('@/lib/api/battle-maps', () => ({
+    updateBattleMap: async (_: string, __: string, body: unknown) => {
+        battleSent.push(body);
+
+        return body;
+    },
+}));
+vi.mock('@/lib/hooks/battle-maps/useWriteFailure', () => ({
+    useWriteFailure: () => async (error: unknown) => {
+        throw error;
+    },
+}));
 vi.mock('@/lib/server/sessions/service', () => ({}));
 vi.mock('@/lib/hooks/common', async (orig) => ({
     ...(await orig<object>()),
@@ -80,7 +109,11 @@ vi.mock('@/lib/hooks/world/useWorldNotes', () => ({
     }),
 }));
 
-const FORMS: StoredForm[] = [...WORLD_FORMS, ...STORY_FORMS];
+const FORMS: StoredForm[] = [
+    ...WORLD_FORMS,
+    ...STORY_FORMS,
+    ...BATTLE_FORMS,
+];
 
 const CASES = FORMS.flatMap((form) =>
     Object.entries(form.rows).map(
