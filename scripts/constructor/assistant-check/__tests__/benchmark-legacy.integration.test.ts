@@ -114,7 +114,9 @@ it.skipIf(!isLocalDevDatabaseEnv())(
                     })
                 ).expected;
                 expect(evidence.expected).toMatchObject({
-                    snapshot: expect.stringMatching(/^[a-f0-9]{64}$/),
+                    body: { description: 'Після extraction' },
+                    basis: expect.stringMatching(/^[a-f0-9]{64}$/),
+                    before: expect.stringMatching(/^[a-f0-9]{64}$/),
                 });
 
                 if (phase === 'prepare') {
