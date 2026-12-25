@@ -2758,9 +2758,19 @@ async function preyProbe() {
         if (!(await turnOf(ivan.basicInfo.id))) break;
 
         await heal(byId(foe.basicInfo.id));
+        // the weakest hit there is: a crit kills the target, and a dead target loses the mark
         logs.push(
             ...(
-                await attackWith(byName('Айвен'), byId(foe.basicInfo.id), w)
+                await attackWith(byName('Айвен'), byId(foe.basicInfo.id), w, {
+                    d20Roll: 15,
+                    disadvantageRoll: 15,
+                    advantageRoll: 15,
+                    damageRolls: rollDiceList(
+                        attackDamageParts(byName('Айвен'), w, DEFAULT_RULES)
+                            .formula,
+                        rng
+                    ).map(() => 1),
+                })
             ).log.map((e: any) => resultTextOf(e))
         );
         logs.push(
@@ -3343,6 +3353,10 @@ async function targeted(spells: Map<string, any>) {
         `HP ${sem.combatStats.currentHp}, статус ${sem.combatStats.status}; ${logs.join(' | ').slice(0, 300)}`
     );
 
+    // the lethal hit above already spent the once-per-battle cleanse
+    await mkBattle('ЦІЛЬ-1 очищення');
+    sem = byName('Семгрун');
+
     await call('participants', PATCH(sem.basicInfo.id), {
         currentHp: Math.max(2, Math.floor(sem.combatStats.maxHp * 0.1)),
     });
@@ -3495,7 +3509,10 @@ async function targeted(spells: Map<string, any>) {
         burst ? 'спрацював' : 'не спрацював за 6 кастів'
     );
 
+    // the battle above can be won by now, and a completed battle takes no hit and no HP change
+    await mkBattle('ЦІЛЬ-1 здобич');
     await preyProbe();
+    await mkBattle('ЦІЛЬ-1 свої');
     await lowAllyPassiveProbe();
     recordCoverage(true);
 
