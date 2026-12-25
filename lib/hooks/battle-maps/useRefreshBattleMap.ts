@@ -9,17 +9,14 @@ import { announceMapLibraryChange } from './mapLibrarySync';
 import { terrainKeys } from '@/lib/hooks/terrain/keys';
 
 /**
- * Reads the map again after a change made past its editor, which must be unmounted: it keeps the map, the art and the
- * objects it started from. `changed` tells the library, in other tabs too.
+ * Reads the map again after a change made past its editor, which must be unmounted: it keeps what it started from.
+ * `changed` tells the library, in other tabs too.
  */
 export function useRefreshBattleMap(campaignId: string, mapId: string) {
     const queryClient = useQueryClient();
 
     return useCallback(
         async (changed: boolean) => {
-            queryClient.removeQueries({ queryKey: battleMapKeys.tiles(campaignId, mapId) });
-            queryClient.removeQueries({ queryKey: battleMapKeys.art(campaignId, mapId) });
-
             await Promise.all([
                 queryClient.refetchQueries({
                     queryKey: battleMapKeys.detail(campaignId, mapId),

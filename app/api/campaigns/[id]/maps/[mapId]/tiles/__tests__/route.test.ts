@@ -37,6 +37,8 @@ import { GET, PUT } from '../route';
 
 import { ContentError } from '@/lib/server/content/errors';
 
+const SAVE_ID = 'b3b0c6de-6a0c-4c1f-9d6e-0f3f7f1f0a01';
+
 const ctx = { params: Promise.resolve({ id: 'c1', mapId: 'm1' }) };
 
 const meta = { campaignId: 'c1', version: 2, cols: 20, rows: 20 };
@@ -135,6 +137,7 @@ describe('tile chunk API', () => {
         const ok = await PUT(
             request('PUT', {
                 expectedVersion: 2,
+                saveId: SAVE_ID,
                 patches: [{ layer: 'objects', cx: 0, cy: 0, data: null }],
             }),
             ctx
@@ -142,9 +145,12 @@ describe('tile chunk API', () => {
 
         expect(ok.status).toBe(200);
         expect(await ok.json()).toEqual({ version: 3 });
-        expect(service.patchTileChunks).toHaveBeenCalledWith('m1', 2, [
-            { layer: 'objects', cx: 0, cy: 0, data: null },
-        ]);
+        expect(service.patchTileChunks).toHaveBeenCalledWith(
+            'm1',
+            2,
+            [{ layer: 'objects', cx: 0, cy: 0, data: null }],
+            SAVE_ID
+        );
     });
 
     it('returns access responses and version conflicts unchanged', async () => {

@@ -89,6 +89,8 @@ export type ArtMapPatch = Pick<
     | 'backgroundRows'
     | 'gridOffset'
     | 'artBaked'
+    | 'lights'
+    | 'ambientLight'
 >;
 
 export interface MapArtSaveResult {

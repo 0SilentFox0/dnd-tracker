@@ -93,7 +93,8 @@ export async function PUT(req: Request, { params }: Ctx) {
         const version = await patchTileChunks(
             mapId,
             body.expectedVersion,
-            body.patches
+            body.patches,
+            body.saveId
         );
 
         return privateJson({ version });

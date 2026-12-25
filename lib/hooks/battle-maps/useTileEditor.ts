@@ -2,10 +2,11 @@
 
 import { useCallback, useMemo, useState } from 'react';
 
+import { ACTIVE_LAYER, useObjectChanges } from './useObjectChanges';
+
 import { TILE_CATALOG } from '@/lib/constants/tilesets/catalog';
 import { useUndoStack } from '@/lib/hooks/common/useUndoStack';
 import type { TileLayerChunks } from '@/lib/utils/battle/tiles/derive';
-import { diffTileChunks } from '@/lib/utils/battle/tiles/diff';
 import {
     applyTileChanges,
     applyTileStroke,
@@ -19,8 +20,6 @@ import { clamp } from '@/lib/utils/common/clamp';
 import type { GridPoint } from '@/types/battle-grid';
 
 const HISTORY_LIMIT = 100;
-
-const ACTIVE_LAYER: TileLayer = 'objects';
 
 const FIRST_OBJECT_ID =
     TILE_CATALOG.find((tile) => tile.layer === ACTIVE_LAYER)?.id ?? 1;
@@ -53,8 +52,6 @@ export function useTileEditor(input: {
 
     const [chunks, setChunks] = useState<TileLayerChunks>(base);
 
-    const [baseChunks, setBaseChunks] = useState<TileLayerChunks>(base);
-
     const version = input.version;
 
     const [selectedTileId, setSelectedTile] = useState(FIRST_OBJECT_ID);
@@ -72,15 +69,12 @@ export function useTileEditor(input: {
         clear: clearHistory,
     } = history;
 
-    const dirtyPatches = useMemo(
-        () =>
-            diffTileChunks(
-                ACTIVE_LAYER,
-                baseChunks[ACTIVE_LAYER] ?? {},
-                chunks[ACTIVE_LAYER] ?? {}
-            ).map((patch) => ({ ...patch, layer: 'objects' as const })),
-        [baseChunks, chunks]
-    );
+    const saving = useObjectChanges({
+        stored: base,
+        chunks,
+        mapSize: input.mapSize,
+        onAllSaved: clearHistory,
+    });
 
     const onStroke = useCallback(
         (points: GridPoint[]) => {
@@ -129,11 +123,6 @@ export function useTileEditor(input: {
             setChunks((current) => applyTileChanges(current, changes, 'after'));
     }, [redoHistory]);
 
-    const acceptSaved = useCallback(() => {
-        setBaseChunks(chunks);
-        clearHistory();
-    }, [chunks, clearHistory]);
-
     return {
         chunks,
         version,
@@ -145,13 +134,11 @@ export function useTileEditor(input: {
         brushSize,
         setBrushSize: (size: number) =>
             setBrush(clamp(Math.round(size), 1, 3)),
-        dirtyPatches,
-        isDirty: dirtyPatches.length > 0,
+        ...saving,
         canUndo: history.canUndo,
         canRedo: history.canRedo,
         onStroke,
         undo,
         redo,
-        acceptSaved,
     };
 }

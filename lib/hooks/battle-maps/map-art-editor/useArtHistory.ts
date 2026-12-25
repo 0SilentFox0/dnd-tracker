@@ -122,44 +122,38 @@ export function useArtHistory({
         [replace, setNotice]
     );
 
+    /** `revision` is the one the saved scene was taken at: strokes made since stay, as unsaved ones. */
     const markSaved = useCallback(
-        (saved: MapArtScene) => {
-            update((d) => ({ ...d, present: saved, saved, coalesceKey: null }));
+        (saved: MapArtScene | null, revision: number) => {
+            update((d) =>
+                d.revision === revision
+                    ? { ...d, present: saved, saved, coalesceKey: null }
+                    : { ...d, saved }
+            );
         },
         [update]
     );
 
-    const undo = useCallback(() => {
-        const d = docRef.current;
+    const step = useCallback(
+        (take: typeof undoHistory) => {
+            const { present } = docRef.current;
 
-        if (!d.present) return;
+            const next = present && take(present);
 
-        const prev = undoHistory(d.present);
+            if (next)
+                update((cur) => ({
+                    ...cur,
+                    present: next,
+                    revision: cur.revision + 1,
+                    coalesceKey: null,
+                }));
+        },
+        [update]
+    );
 
-        if (prev)
-            update((cur) => ({
-                ...cur,
-                present: prev,
-                revision: cur.revision + 1,
-                coalesceKey: null,
-            }));
-    }, [update, undoHistory]);
+    const undo = useCallback(() => step(undoHistory), [step, undoHistory]);
 
-    const redo = useCallback(() => {
-        const d = docRef.current;
-
-        if (!d.present) return;
-
-        const next = redoHistory(d.present);
-
-        if (next)
-            update((cur) => ({
-                ...cur,
-                present: next,
-                revision: cur.revision + 1,
-                coalesceKey: null,
-            }));
-    }, [update, redoHistory]);
+    const redo = useCallback(() => step(redoHistory), [step, redoHistory]);
 
     return {
         raw,

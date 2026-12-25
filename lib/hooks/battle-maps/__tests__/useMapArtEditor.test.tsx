@@ -142,7 +142,12 @@ describe('useMapArtEditor', () => {
         act(() => result.current.redo());
         expect(Object.keys(sceneOf(result.current).walls)).toHaveLength(8);
 
-        act(() => result.current.markSaved(result.current.scene as MapArtScene));
+        act(() =>
+            result.current.markSaved(
+                result.current.scene as MapArtScene,
+                result.current.revision
+            )
+        );
         expect(result.current.isDirty).toBe(false);
     });
 

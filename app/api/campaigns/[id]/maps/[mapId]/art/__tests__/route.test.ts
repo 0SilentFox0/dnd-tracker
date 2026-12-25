@@ -225,10 +225,21 @@ describe('map art API', () => {
         expect((await res.json()).patch.walls).toContain('5:5:e');
     });
 
-    it('deletes the art row', async () => {
-        const res = await DELETE(request('DELETE'), ctx);
+    it('deletes the art of the versions the editor has open and names the new one', async () => {
+        art.deleteArt.mockResolvedValueOnce(3);
+
+        const res = await DELETE(
+            new Request('http://local/maps/m1/art?expectedVersion=2&expectedSceneVersion=4', { method: 'DELETE' }),
+            ctx
+        );
 
         expect(res.status).toBe(200);
-        expect(art.deleteArt).toHaveBeenCalledWith('m1');
+        expect(await res.json()).toEqual({ version: 3 });
+        expect(art.deleteArt).toHaveBeenCalledWith('m1', { expectedVersion: 2, expectedSceneVersion: 4 });
+    });
+
+    it('does not delete art without the versions', async () => {
+        expect((await DELETE(request('DELETE'), ctx)).status).toBe(400);
+        expect(art.deleteArt).not.toHaveBeenCalled();
     });
 });

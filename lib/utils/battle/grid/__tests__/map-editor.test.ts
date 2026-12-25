@@ -281,6 +281,14 @@ describe('paintEdges', () => {
         );
     });
 
+    it('resizeMap drops lamps outside the new size', () => {
+        const lamp = (x: number, y: number) => ({ x, y, radius: 3, color: '#fff', intensity: 1, flicker: 0 });
+
+        const map = { cols: 20, rows: 20, background: null, opacity: 1, lights: [lamp(2, 2), lamp(15, 2)] };
+
+        expect(resizeMap(map, 10, 10).lights).toEqual([lamp(2, 2)]);
+    });
+
     it('resizeMap відкидає ребра поза новим розміром', () => {
         const map = paintEdges(base, ['2:2:e', '15:2:e'], 'add-walls').map;
 

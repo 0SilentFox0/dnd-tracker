@@ -17,13 +17,8 @@ import {
     getBattleMap,
     getBattleMaps,
     getBattleMapTiles,
-    patchBattleMapTiles,
-    updateBattleMap,
 } from '@/lib/api/battle-maps';
-import type {
-    BattleMapInput,
-    BattleMapSaveInput,
-} from '@/lib/schemas/battle-maps';
+import type { BattleMapInput } from '@/lib/schemas/battle-maps';
 
 export function useBattleMaps(
     campaignId: string,
@@ -70,21 +65,6 @@ export function useBattleMapTiles(
     });
 }
 
-export function usePatchBattleMapTiles(campaignId: string, mapId: string) {
-    const queryClient = useQueryClient();
-
-    return useMutation({
-        mutationFn: (data: Parameters<typeof patchBattleMapTiles>[2]) =>
-            patchBattleMapTiles(campaignId, mapId, data),
-        onSuccess: async () => {
-            await queryClient.invalidateQueries({
-                queryKey: battleMapKeys.tiles(campaignId, mapId),
-            });
-            announceMapLibraryChange(campaignId);
-        },
-    });
-}
-
 export function useBattleMapMutations(campaignId: string) {
     const queryClient = useQueryClient();
 
@@ -101,21 +81,6 @@ export function useBattleMapMutations(campaignId: string) {
             mutationFn: (data: BattleMapInput) =>
                 createBattleMap(campaignId, data),
             onSuccess,
-        }),
-        update: useMutation({
-            mutationFn: (v: { mapId: string; data: BattleMapSaveInput }) =>
-                updateBattleMap(campaignId, v.mapId, v.data),
-            onSuccess: (_data, v) => {
-                void queryClient.invalidateQueries({
-                    queryKey: battleMapKeys.detail(campaignId, v.mapId),
-                    refetchType: 'none',
-                });
-                void queryClient.invalidateQueries({
-                    queryKey: battleMapKeys.tiles(campaignId, v.mapId),
-                });
-
-                return onSuccess();
-            },
         }),
         remove: useMutation({
             mutationFn: (mapId: string) => deleteBattleMap(campaignId, mapId),

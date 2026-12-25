@@ -132,6 +132,8 @@ export function resizeMap(
 ): BattleMapConfig {
     const next = { ...map, cols, rows };
 
+    if (map.lights) next.lights = map.lights.filter((lamp) => inBounds(next, lamp));
+
     const inside = (k: string) => {
         const [x, y] = k.split(':').map(Number);
 

@@ -4,6 +4,11 @@ import { MAP_LIMITS } from '@/lib/constants/map-limits';
 import { validateTileIdsForLayer } from '@/lib/constants/tilesets/catalog';
 import { prisma } from '@/lib/db';
 import { pruneMapVersions } from '@/lib/server/battle-maps/library-service';
+import {
+    isSavedBy,
+    signed,
+    versionContent,
+} from '@/lib/server/battle-maps/library-service/version-payload';
 import { ContentError } from '@/lib/server/content/errors';
 import { chunkKey } from '@/lib/utils/battle/map-storage/chunk-key';
 import {
@@ -89,13 +94,7 @@ export async function getTileChunks(mapId: string, version: number) {
 
 export const getPinnedTileChunks = getTileChunks;
 
-export async function patchTileChunks(
-    mapId: string,
-    expectedVersion: number,
-    patches: readonly TileChunkPatch[]
-): Promise<number> {
-    if (patches.length === 0) return expectedVersion;
-
+function assertPatches(patches: readonly TileChunkPatch[]) {
     if (patches.length > 512) throw new ContentError('errors.invalidBody', 400);
 
     const seen = new Set<string>();
@@ -132,6 +131,17 @@ export async function patchTileChunks(
             }
         }
     }
+}
+
+export async function patchTileChunks(
+    mapId: string,
+    expectedVersion: number,
+    patches: readonly TileChunkPatch[],
+    saveId?: string
+): Promise<number> {
+    if (patches.length === 0) return expectedVersion;
+
+    assertPatches(patches);
 
     return prisma.$transaction(async (tx) => {
         const map = await tx.battleMap.findUniqueOrThrow({
@@ -139,7 +149,15 @@ export async function patchTileChunks(
             select: { mapVersion: true, cols: true, rows: true },
         });
 
-        if (map.mapVersion !== expectedVersion) throw conflict();
+        const current = await tx.battleMapVersion.findUnique({
+            where: { mapId_version: { mapId, version: map.mapVersion } },
+        });
+
+        if (map.mapVersion !== expectedVersion) {
+            if (isSavedBy(current, saveId)) return map.mapVersion;
+
+            throw conflict();
+        }
 
         const maxCx = Math.ceil(map.cols / MAP_LIMITS.chunk);
 
@@ -148,10 +166,6 @@ export async function patchTileChunks(
         for (const patch of patches)
             if (patch.cx >= maxCx || patch.cy >= maxCy)
                 throw new ContentError('errors.invalidBody', 400);
-
-        const current = await tx.battleMapVersion.findUnique({
-            where: { mapId_version: { mapId, version: expectedVersion } },
-        });
 
         if (!current) throw conflict();
 
@@ -224,17 +238,10 @@ export async function patchTileChunks(
             )
         );
 
-        const payload = current.payload as Record<string, unknown>;
+        const payload = { ...versionContent(current), tileLayers: nextTiles } as Prisma.InputJsonObject;
 
         await tx.battleMapVersion.create({
-            data: {
-                mapId,
-                version: expectedVersion + 1,
-                payload: {
-                    ...payload,
-                    tileLayers: nextTiles,
-                } as Prisma.InputJsonObject,
-            },
+            data: { mapId, version: expectedVersion + 1, payload: signed(payload, saveId) },
         });
 
         await pruneMapVersions(tx, mapId, expectedVersion + 1);

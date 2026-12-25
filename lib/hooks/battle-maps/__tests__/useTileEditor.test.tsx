@@ -29,7 +29,7 @@ describe('useTileEditor', () => {
         act(() => result.current.redo());
         expect(result.current.isDirty).toBe(true);
 
-        act(() => result.current.acceptSaved());
+        act(() => result.current.acceptSaved(result.current.dirtyPatches));
         rerender({ version: 5 });
         expect(result.current.version).toBe(5);
         expect(result.current.isDirty).toBe(false);

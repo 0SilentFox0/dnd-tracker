@@ -136,8 +136,18 @@ describe('saveArt', () => {
     it('rejects a stale expectedSceneVersion with 409', async () => {
         await run({});
 
+        await expect(run({ scene: scene(0.5) })).rejects.toMatchObject({ status: 409 });
+        await expect(run({ scene: scene(0.5) })).rejects.toBeInstanceOf(ContentError);
+    });
+
+    it('takes the same save sent again after a lost answer, but not an older one', async () => {
+        await run({});
+
+        expect((await run({})).art.sceneVersion).toBe(1);
+
+        await run({ expected: 1, scene: scene(0.5) });
+        await run({ expected: 2 });
         await expect(run({})).rejects.toMatchObject({ status: 409 });
-        await expect(run({})).rejects.toBeInstanceOf(ContentError);
     });
 
     it('keeps sceneVersion for the same scene and marks it baked', async () => {
@@ -209,6 +219,8 @@ describe('saveArt', () => {
 });
 
 describe('getArt / deleteArt', () => {
+    const expected = { expectedVersion: 4, expectedSceneVersion: 2 };
+
     it('returns an empty record when no row exists', async () => {
         h.prisma.battleMapArt.findUnique.mockResolvedValueOnce(null);
 
@@ -221,18 +233,27 @@ describe('getArt / deleteArt', () => {
     it('refuses to detach art from a map that has painted terrain', async () => {
         h.state.terrain = { id: 't1' };
 
-        await expect(deleteArt('m1')).rejects.toMatchObject({ status: 409 });
+        await expect(deleteArt('m1', expected)).rejects.toMatchObject({ status: 409 });
         expect(h.tx.battleMapArt.deleteMany).not.toHaveBeenCalled();
         expect(h.clearArtBakedTx).not.toHaveBeenCalled();
     });
 
     it('deletes the row and clears the baked flag in one transaction', async () => {
-        await deleteArt('m1');
+        h.state.art = { sceneVersion: 2 };
+        h.clearArtBakedTx.mockResolvedValueOnce(5);
 
+        expect(await deleteArt('m1', expected)).toBe(5);
         expect(h.tx.battleMapArt.deleteMany).toHaveBeenCalledWith({
             where: { mapId: 'm1' },
         });
-        expect(h.clearArtBakedTx).toHaveBeenCalledWith(h.tx, 'm1');
+        expect(h.clearArtBakedTx).toHaveBeenCalledWith(h.tx, 'm1', 4);
         expect(h.prisma.$transaction).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not delete art another tab has saved since', async () => {
+        h.state.art = { sceneVersion: 3 };
+
+        await expect(deleteArt('m1', expected)).rejects.toMatchObject({ status: 409 });
+        expect(h.tx.battleMapArt.deleteMany).not.toHaveBeenCalled();
     });
 });

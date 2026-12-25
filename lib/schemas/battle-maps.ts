@@ -114,8 +114,11 @@ const refineBattleMap = (
 
 export const battleMapInputSchema = battleMapBase.superRefine(refineBattleMap);
 
+/** Names one save, so the same request sent again after a lost answer is not a conflict with itself. */
+const saveId = z.string().uuid().optional();
+
 export const battleMapSaveSchema = battleMapBase
-    .extend({ expectedVersion: z.number().int().min(1) })
+    .extend({ expectedVersion: z.number().int().min(1), saveId })
     .superRefine(refineBattleMap);
 
 export const battleMapCloneSchema = z.object({
@@ -136,6 +139,7 @@ const tilePatchSchema = z.object({
 export const battleMapTilePatchSchema = z
     .object({
         expectedVersion: z.number().int().min(1),
+        saveId,
         patches: z.array(tilePatchSchema).min(1).max(512),
     })
     .superRefine(({ patches }, ctx) => {

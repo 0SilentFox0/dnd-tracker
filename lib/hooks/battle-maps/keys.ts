@@ -3,8 +3,7 @@ export const battleMapKeys = {
     list: (campaignId: string) => ['battle-maps', campaignId, 'list'] as const,
     detail: (campaignId: string, mapId: string) =>
         ['battle-maps', campaignId, 'detail', mapId] as const,
-    art: (campaignId: string, mapId: string) =>
-        ['battle-maps', campaignId, 'art', mapId] as const,
+    editor: (session: string) => ['battle-map-editor', session] as const,
     edges: (campaignId: string, ref?: { mapId: string; version: number }) =>
         ref
             ? ([

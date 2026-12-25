@@ -6,6 +6,7 @@ import {
     fireEvent,
     render,
     screen,
+    waitFor,
 } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -69,23 +70,17 @@ vi.mock('@/lib/hooks/common', async (orig) => ({
 vi.mock('@/lib/hooks/battle-maps/useBattleMaps', async (orig) => ({
     ...(await orig<object>()),
     useBattleMap: () => query.value,
-    useBattleMapTiles: () => ({ data: { version: 1, chunks: {} } }),
-    usePatchBattleMapTiles: () => ({
-        mutate: tileSaveMutation,
-        isPending: false,
-        isError: false,
-    }),
-    useBattleMapMutations: () => ({
-        update: { mutate: vi.fn(), isPending: false },
-    }),
 }));
-vi.mock('@/lib/hooks/battle-maps/useMapArt', () => ({
-    useMapArt: () => ({
+vi.mock('@/lib/api/battle-maps', async (orig) => ({
+    ...(await orig<object>()),
+    patchBattleMapTiles: tileSaveMutation,
+}));
+vi.mock('@/lib/hooks/battle-maps/useMapEditorData', () => ({
+    useMapEditorData: () => ({
         isPending: false,
         isError: false,
-        data: artRecord.value,
+        data: { tiles: { version: 1, chunks: {} }, art: artRecord.value },
     }),
-    useDeleteMapArt: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
 vi.mock('@/lib/hooks/battle-maps/useMapArtSave', () => ({
     useMapArtSave: () => ({
@@ -137,6 +132,7 @@ function renderTileEditor() {
     query.value = {
         isPending: false,
         isError: false,
+        isFetchedAfterMount: true,
         data: {
             id: 'm1',
             name: 'Cave',
@@ -168,6 +164,7 @@ function renderArtEditor(map: Record<string, unknown> = {}) {
     query.value = {
         isPending: false,
         isError: false,
+        isFetchedAfterMount: true,
         data: {
             id: 'm1',
             name: 'Cave',
@@ -219,6 +216,7 @@ describe('MapEditorScreen', () => {
         query.value = {
             isPending: false,
             isError: false,
+            isFetchedAfterMount: true,
             data: {
                 id: 'm1',
                 name: 'Cave',
@@ -280,6 +278,7 @@ describe('MapEditorScreen', () => {
         query.value = {
             isPending: false,
             isError: false,
+            isFetchedAfterMount: true,
             data: {
                 id: 'm1',
                 name: 'Cave',
@@ -330,6 +329,7 @@ describe('MapEditorScreen', () => {
         query.value = {
             isPending: false,
             isError: false,
+            isFetchedAfterMount: true,
             data: {
                 id: 'm1',
                 name: 'Cave',
@@ -374,6 +374,7 @@ describe('MapEditorScreen', () => {
         query.value = {
             isPending: false,
             isError: false,
+            isFetchedAfterMount: true,
             data: {
                 id: 'm1',
                 name: 'Cave',
@@ -414,6 +415,7 @@ describe('MapEditorScreen', () => {
         query.value = {
             isPending: false,
             isError: false,
+            isFetchedAfterMount: true,
             data: {
                 id: 'm1',
                 name: 'Cave',
@@ -525,6 +527,7 @@ describe('MapEditorScreen', () => {
         query.value = {
             isPending: false,
             isError: false,
+            isFetchedAfterMount: true,
             data: {
                 id: 'm1',
                 name: 'Cave',
@@ -596,6 +599,7 @@ describe('MapEditorScreen', () => {
         query.value = {
             isPending: false,
             isError: false,
+            isFetchedAfterMount: true,
             data: {
                 id: 'm1',
                 name: 'Cave',
@@ -707,7 +711,8 @@ describe('MapEditorScreen', () => {
         expect(save.disabled).toBe(false);
     });
 
-    it('saves dirty tile patches and marks them clean after success', () => {
+    it('saves dirty tile patches and marks them clean after success', async () => {
+        tileSaveMutation.mockResolvedValue({ version: 2 });
         renderTileEditor();
 
         act(() => battleMapCapture.current?.actions.onStroke([{ x: 2, y: 3 }]));
@@ -718,28 +723,28 @@ describe('MapEditorScreen', () => {
 
         fireEvent.click(save);
 
-        expect(tileSaveMutation).toHaveBeenCalledWith(
-            {
-                expectedVersion: 1,
-                patches: expect.arrayContaining([
-                    expect.objectContaining({
-                        layer: 'objects',
-                        cx: 0,
-                        cy: 0,
-                        data: expect.any(String),
-                    }),
-                ]),
-            },
-            expect.objectContaining({ onSuccess: expect.any(Function) })
-        );
+        await waitFor(() => expect(save.disabled).toBe(true));
+        expect(tileSaveMutation).toHaveBeenCalledWith('c1', 'm1', {
+            expectedVersion: 1,
+            saveId: expect.any(String),
+            patches: [
+                expect.objectContaining({
+                    layer: 'objects',
+                    cx: 0,
+                    cy: 0,
+                    data: expect.any(String),
+                }),
+            ],
+        });
+    });
 
-        const [, callbacks] = tileSaveMutation.mock.calls[0] as [
-            unknown,
-            { onSuccess: (value: { version: number }) => void },
-        ];
+    it('waits for the stored map: a copy left by an earlier visit is older than what that visit saved', () => {
+        renderTileEditor();
+        cleanup();
 
-        act(() => callbacks.onSuccess({ version: 2 }));
+        query.value = { ...query.value, isFetchedAfterMount: false };
+        render(<MapEditorScreen campaignId="c1" mapId="m1" />);
 
-        expect(save.disabled).toBe(true);
+        expect(screen.queryByRole('tab')).toBeNull();
     });
 });

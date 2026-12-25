@@ -20,9 +20,6 @@ vi.mock('@/components/battle/map/panels/generator/GeneratorPanel', () => ({
 }));
 vi.mock('../StampPalette', () => ({ StampPalette: () => <p>palette</p> }));
 vi.mock('../StampControls', () => ({ StampControls: () => <p>controls</p> }));
-vi.mock('@/lib/hooks/battle-maps/useMapArt', () => ({
-    useDeleteMapArt: () => ({ mutateAsync: detach, isPending: false }),
-}));
 
 afterEach(() => {
     cleanup();
@@ -81,7 +78,7 @@ function renderPanel(
                 generator={generator as never}
                 artSave={save as never}
                 terrain={{ owned, blocked: null, resized: false, open: vi.fn() }}
-                ids={{ campaignId: 'c1', mapId: 'm1' }}
+                detaching={{ detach, isPending: false }}
             />
         </ConfirmContext.Provider>
     );
@@ -142,29 +139,23 @@ describe('ArtPanel', () => {
         }
     });
 
-    it('keeps the art when detaching is not confirmed', async () => {
-        const art = makeArt();
+    it('detaches the art, but not while it is being saved', () => {
+        const button = () =>
+            screen.getByRole('button', { name: 'maps.editor.art.detach' }) as HTMLButtonElement;
 
-        renderPanel(art, false);
-        fireEvent.click(
-            screen.getByRole('button', { name: 'maps.editor.art.detach' })
-        );
-        await Promise.resolve();
-
-        expect(detach).not.toHaveBeenCalled();
-        expect(art.reset).not.toHaveBeenCalled();
-    });
-
-    it('deletes the art and resets the editor after confirmation', async () => {
-        const art = makeArt();
-
-        renderPanel(art, true);
-        fireEvent.click(
-            screen.getByRole('button', { name: 'maps.editor.art.detach' })
-        );
-        await vi.waitFor(() => expect(art.reset).toHaveBeenCalledTimes(1));
-
+        renderPanel(makeArt(), true);
+        fireEvent.click(button());
         expect(detach).toHaveBeenCalledTimes(1);
+        cleanup();
+
+        save.isSaving = true;
+
+        try {
+            renderPanel(makeArt(), true);
+            expect(button().disabled).toBe(true);
+        } finally {
+            save.isSaving = false;
+        }
     });
 
     it('puts the atmosphere above the tools, collapsed by default', () => {

@@ -249,4 +249,9 @@ export const mapArtSaveSchema = z
     })
     .superRefine(refineSceneForMap);
 
+export const mapArtDeleteSchema = z.object({
+    expectedVersion: z.coerce.number().int().min(1),
+    expectedSceneVersion: z.coerce.number().int().min(0),
+});
+
 export type MapArtSaveInput = z.infer<typeof mapArtSaveSchema>;

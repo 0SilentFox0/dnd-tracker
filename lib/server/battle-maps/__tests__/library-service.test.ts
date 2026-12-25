@@ -305,6 +305,8 @@ const input = (over: Partial<BattleMapInput> = {}): BattleMapInput => ({
     ...over,
 });
 
+const SAVE_ID = 'first-save';
+
 const save = async (id: string, data: BattleMapInput) =>
     saveMap(id, {
         ...data,
@@ -388,6 +390,37 @@ describe('battle map library service', () => {
         );
 
         expect(ok.version).toBe(3);
+    });
+
+    it('the same save sent again after a lost answer is not a conflict and makes no second version', async () => {
+        const { id } = await createMap('c1', input());
+
+        const sent = { ...input({ walls: ['2:2:e'] }), expectedVersion: 1, saveId: SAVE_ID };
+
+        await saveMap(id, sent);
+
+        expect((await saveMap(id, sent)).version).toBe(2);
+        expect((await getMap(id))?.version).toBe(2);
+        await expect(
+            saveMap(id, { ...sent, saveId: 'another' })
+        ).rejects.toMatchObject({ status: 409 });
+
+        await saveMap(id, { ...input({ walls: ['3:3:e'] }), expectedVersion: 2 });
+        await expect(saveMap(id, sent)).rejects.toMatchObject({ status: 409 });
+    });
+
+    it('the id of the save that made a version does not make an identical save a new one', async () => {
+        const { id } = await createMap('c1', input());
+
+        await saveMap(id, { ...input({ walls: ['2:2:e'] }), expectedVersion: 1, saveId: SAVE_ID });
+
+        const again = await saveMap(id, {
+            ...input({ walls: ['2:2:e'], name: 'Renamed' }),
+            expectedVersion: 2,
+            saveId: 'another',
+        });
+
+        expect(again).toMatchObject({ version: 2, name: 'Renamed' });
     });
 
     it('save without a matching expectedVersion is a conflict', async () => {
@@ -842,9 +875,16 @@ describe('battle map library service', () => {
 
             const before = db.maps.get(id)?.mapVersion as number;
 
-            await db.api.$transaction((tx: unknown) =>
-                clearArtBakedTx(tx as Parameters<typeof clearArtBakedTx>[0], id)
-            );
+            const clear = (expected: number) =>
+                db.api.$transaction((tx: unknown) =>
+                    clearArtBakedTx(tx as Parameters<typeof clearArtBakedTx>[0], id, expected)
+                );
+
+            await expect(clear(before - 1)).rejects.toMatchObject({ status: 409 });
+            expect(headerOf(id).artBaked).toBe(true);
+
+            expect(await clear(before)).toBe(before + 1);
+            expect(await clear(before + 1)).toBe(before + 1);
 
             expect(headerOf(id).artBaked).toBeUndefined();
             expect(db.maps.get(id)?.mapVersion).toBe(before + 1);
@@ -869,7 +909,7 @@ describe('battle map library service', () => {
             } as never);
 
             await db.api.$transaction((tx: unknown) =>
-                clearArtBakedTx(tx as Parameters<typeof clearArtBakedTx>[0], id)
+                clearArtBakedTx(tx as Parameters<typeof clearArtBakedTx>[0], id, 1)
             );
 
             expect(

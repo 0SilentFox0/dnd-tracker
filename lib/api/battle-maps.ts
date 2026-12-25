@@ -84,5 +84,12 @@ export const saveMapArt = (
     data: MapArtSaveInput
 ) => campaignPut<MapArtSaveResult>(campaignId, `/maps/${mapId}/art`, data);
 
-export const deleteMapArt = (campaignId: string, mapId: string) =>
-    campaignDelete<{ success: true }>(campaignId, `/maps/${mapId}/art`);
+export const deleteMapArt = (
+    campaignId: string,
+    mapId: string,
+    expected: { version: number; sceneVersion: number }
+) =>
+    campaignDelete<{ version: number }>(
+        campaignId,
+        `/maps/${mapId}/art?expectedVersion=${expected.version}&expectedSceneVersion=${expected.sceneVersion}`
+    );

@@ -1,13 +1,18 @@
 'use client';
 
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { useDeleteMapArt } from './useMapArt';
 import type { useMapArtEditor } from './useMapArtEditor';
+import type { useMapEditorDraft } from './useMapEditorDraft';
+import type { MapIds, MapWrites } from './useMapWrites';
+import { useWriteFailure } from './useWriteFailure';
 
-import { useConfirm } from '@/lib/hooks/common';
+import { deleteMapArt } from '@/lib/api/battle-maps';
+import { useConfirm, type useSingleFlight } from '@/lib/hooks/common';
+import type { MapArtRecord } from '@/types/battle-map';
 
-const NO_ART = {
+const NO_ART: MapArtRecord = {
     scene: null,
     sceneVersion: 0,
     bakedSceneVersion: null,
@@ -17,16 +22,30 @@ const NO_ART = {
 
 /** Asks, deletes the stored art and empties the editor. */
 export function useDetachMapArt(
-    art: Pick<ReturnType<typeof useMapArtEditor>, 'reset'>,
-    ids: { campaignId: string; mapId: string }
+    { campaignId, mapId }: MapIds,
+    {
+        write,
+        singleFlight,
+        art,
+        draft,
+        setRecord,
+    }: {
+        write: MapWrites['write'];
+        singleFlight: ReturnType<typeof useSingleFlight>;
+        art: Pick<ReturnType<typeof useMapArtEditor>, 'revision' | 'markSaved'>;
+        draft: Pick<ReturnType<typeof useMapEditorDraft>, 'acceptDetach'>;
+        setRecord(record: MapArtRecord): void;
+    }
 ) {
     const t = useTranslations('maps.editor.art.confirmDetach');
 
     const confirm = useConfirm();
 
-    const remove = useDeleteMapArt(ids.campaignId, ids.mapId);
+    const fail = useWriteFailure(campaignId);
 
-    const detach = async () => {
+    const [isPending, setIsPending] = useState(false);
+
+    const run = async () => {
         const ok = await confirm({
             title: t('title'),
             description: t('body'),
@@ -35,9 +54,26 @@ export function useDetachMapArt(
 
         if (!ok) return;
 
-        await remove.mutateAsync();
-        art.reset(NO_ART);
+        setIsPending(true);
+
+        try {
+            await write({
+                repeats: false,
+                send: (expected) => deleteMapArt(campaignId, mapId, expected),
+                accept: ({ version }) => {
+                    draft.acceptDetach();
+                    art.markSaved(null, art.revision);
+                    setRecord(NO_ART);
+
+                    return { version, sceneVersion: NO_ART.sceneVersion };
+                },
+            });
+        } catch (error) {
+            await fail(error);
+        } finally {
+            setIsPending(false);
+        }
     };
 
-    return { detach, isPending: remove.isPending };
+    return { detach: () => void singleFlight(run), isPending };
 }

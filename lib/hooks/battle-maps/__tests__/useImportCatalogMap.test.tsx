@@ -10,6 +10,7 @@ import {
     discardBattleMapBackground,
     uploadBattleMapBackground,
 } from '@/lib/api/battle-map-background';
+import { ApiError } from '@/lib/api/client';
 import { getMapCatalogAsset } from '@/lib/api/map-catalog';
 import { normalizeUvttBackground } from '@/lib/utils/battle/uvtt/normalize-background';
 import type { MapCatalogEntry } from '@/types/map-catalog';
@@ -106,7 +107,10 @@ describe('useImportCatalogMap', () => {
         );
     });
 
-    it('removes its uploaded image if campaign map creation fails', async () => {
+    it.each([
+        ['removes its uploaded image when the server refuses the map', new ApiError('create failed', 400, '/maps'), 1],
+        ['keeps its uploaded image when the answer got lost', new TypeError('create failed'), 0],
+    ])('%s', async (_name, error, removed) => {
         vi.mocked(getMapCatalogAsset).mockResolvedValue(uvtt);
         vi.mocked(normalizeUvttBackground).mockResolvedValue(
             new Blob(['image'], { type: 'image/webp' })
@@ -114,21 +118,21 @@ describe('useImportCatalogMap', () => {
         vi.mocked(uploadBattleMapBackground).mockResolvedValue(
             'https://storage.test/battle-maps/c/image.webp'
         );
-        vi.mocked(discardBattleMapBackground).mockResolvedValue({
+        vi.mocked(discardBattleMapBackground).mockReset().mockResolvedValue({
             ok: true,
         } as never);
-        mutations.create.mutateAsync.mockRejectedValue(
-            new Error('create failed')
-        );
+        mutations.create.mutateAsync.mockRejectedValue(error);
 
         const { result } = setup();
 
         await expect(result.current.importEntry(entry)).rejects.toThrow(
             'create failed'
         );
-        expect(discardBattleMapBackground).toHaveBeenCalledWith(
-            'campaign-1',
-            'https://storage.test/battle-maps/c/image.webp'
+        expect(vi.mocked(discardBattleMapBackground).mock.calls).toEqual(
+            Array(removed).fill([
+                'campaign-1',
+                'https://storage.test/battle-maps/c/image.webp',
+            ])
         );
     });
 });

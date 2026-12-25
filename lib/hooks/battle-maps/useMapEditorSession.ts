@@ -1,13 +1,18 @@
 'use client';
 
+import { useState } from 'react';
+
+import { useDetachMapArt } from './useDetachMapArt';
 import { useEditorGenerator } from './useEditorGenerator';
 import { useMapArtEditor } from './useMapArtEditor';
 import { useMapArtSave } from './useMapArtSave';
-import type { useMapEditorDraft } from './useMapEditorDraft';
+import { useMapEditorDraft } from './useMapEditorDraft';
 import { useMapEditorWorkspace } from './useMapEditorWorkspace';
+import { useMapWrites } from './useMapWrites';
 import { useTerrainEntry } from './useTerrainEntry';
 import { useTileSave } from './useTileSave';
 
+import { useSingleFlight } from '@/lib/hooks/common';
 import type {
     BattleMapFull,
     BattleMapTileChunks,
@@ -18,20 +23,29 @@ import type { TerrainScene } from '@/types/terrain';
 export interface MapEditorSessionInput {
     campaignId: string;
     source: BattleMapFull;
-    draft: ReturnType<typeof useMapEditorDraft>;
     data: { tiles: BattleMapTileChunks; art: MapArtRecord };
     terrain: { scene: TerrainScene | null; openPainter(): void };
 }
 
-/** Everything one opened map is edited with: art, objects, generator and the way into the terrain painter. */
+/** Everything one opened map is edited with: map, art, objects, generator and the way into the terrain painter. */
 export function useMapEditorSession({
     campaignId,
     source,
-    draft,
     data,
     terrain,
 }: MapEditorSessionInput) {
     const painted = !!terrain.scene;
+
+    const ids = { campaignId, mapId: source.id };
+
+    const [record, setRecord] = useState(data.art);
+
+    const writes = useMapWrites(ids, {
+        version: source.version,
+        sceneVersion: record.sceneVersion,
+    });
+
+    const draft = useMapEditorDraft(campaignId, source, writes);
 
     const { map } = draft.editor.state;
 
@@ -41,7 +55,14 @@ export function useMapEditorSession({
         map,
     });
 
-    const save = useMapArtSave(campaignId, source.id, draft, editor);
+    // the art is either saved or detached, never both at once
+    const singleFlight = useSingleFlight();
+
+    const artWrites = { write: writes.write, singleFlight, draft, art: editor, setRecord };
+
+    const save = useMapArtSave(ids, { ...artWrites, record });
+
+    const detaching = useDetachMapArt(ids, artWrites);
 
     const workspace = useMapEditorWorkspace(
         source,
@@ -59,30 +80,30 @@ export function useMapEditorSession({
         visible: workspace.panel === 'art',
     });
 
-    const tileSave = useTileSave(campaignId, source.id, tileEditor, draft);
+    const tileSave = useTileSave(ids, {
+        write: writes.write,
+        tileEditor,
+        savedSize: draft.savedSize,
+    });
 
     const entry = useTerrainEntry({
         map,
         scene: terrain.scene,
-        hasArt: !!data.art.scene,
+        hasArt: !!record.scene,
         dirty:
             draft.isDirty ||
             draft.isSaving ||
             editor.isDirty ||
             save.isSaving ||
+            detaching.isPending ||
             tileEditor.isDirty ||
             tileSave.isPending,
         onOpen: terrain.openPainter,
     });
 
     return {
-        art: {
-            editor,
-            save,
-            generator,
-            terrain: entry,
-            ids: { campaignId, mapId: source.id },
-        },
+        draft,
+        art: { editor, save, detaching, generator, terrain: entry },
         workspace,
         tileSave,
     };

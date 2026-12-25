@@ -5,6 +5,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useMapEditorDraft } from '../useMapEditorDraft';
+import { useMapWrites } from '../useMapWrites';
 
 import {
     discardBattleMapBackground,
@@ -57,7 +58,17 @@ const setup = () => {
         </QueryClientProvider>
     );
 
-    return renderHook(() => useMapEditorDraft('c1', source), { wrapper });
+    return renderHook(
+        () => {
+            const writes = useMapWrites(
+                { campaignId: 'c1', mapId: source.id },
+                { version: source.version, sceneVersion: 0 }
+            );
+
+            return useMapEditorDraft('c1', source, writes);
+        },
+        { wrapper }
+    );
 };
 
 describe('useMapEditorDraft', () => {
@@ -91,6 +102,7 @@ describe('useMapEditorDraft', () => {
                 walls: ['0,0|1,0'],
                 bars: [],
                 expectedVersion: 3,
+                saveId: expect.any(String),
             })
         );
         await waitFor(() => expect(result.current.isDirty).toBe(false));
@@ -255,18 +267,17 @@ describe('useMapEditorDraft', () => {
         );
     });
 
-    it('acceptArtSave applies the patch, follows the version and stays clean', () => {
+    it('acceptArt applies the patch and stays clean', () => {
         const { result } = setup();
 
         act(() =>
-            result.current.acceptArtSave({
-                brief: { version: 9 },
-                patch: { walls: ['1,1|2,1'], artBaked: true },
+            result.current.acceptArt({
+                walls: ['1,1|2,1'],
+                artBaked: true,
             } as never)
         );
 
         expect(result.current.editor.state.map.walls).toEqual(['1,1|2,1']);
-        expect(result.current.version).toBe(9);
         expect(result.current.isDirty).toBe(false);
     });
 });

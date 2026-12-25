@@ -50,7 +50,7 @@ export function ArtActions({
                         <Button
                             type="button"
                             size="sm"
-                            disabled={!save.needsBake || save.isSaving}
+                            disabled={!save.needsBake || save.isSaving || detaching.isPending}
                             onClick={() => save.save({ bake: true })}
                         >
                             {t('bake')}
@@ -60,7 +60,7 @@ export function ArtActions({
                         type="button"
                         size="sm"
                         variant="outline"
-                        disabled={detaching.isPending}
+                        disabled={save.isSaving || detaching.isPending}
                         onClick={detaching.detach}
                     >
                         {t('detach')}

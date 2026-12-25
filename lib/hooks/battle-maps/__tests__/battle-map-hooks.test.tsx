@@ -8,17 +8,15 @@ import {
     battleMapKeys,
     useBattleMap,
     useBattleMapMutations,
-    useDeleteMapArt,
-    useMapArt,
+    useMapEditorData,
 } from '..';
 
 import {
     cloneBattleMap,
     deleteBattleMap,
-    deleteMapArt,
     getBattleMap,
+    getBattleMapTiles,
     getMapArt,
-    updateBattleMap,
 } from '@/lib/api/battle-maps';
 import { getCampaign } from '@/lib/api/campaigns';
 import { useMapLibraryEnabled } from '@/lib/hooks/campaigns';
@@ -27,11 +25,10 @@ vi.mock('@/lib/api/battle-maps', () => ({
     getBattleMaps: vi.fn(),
     getBattleMap: vi.fn(),
     createBattleMap: vi.fn(),
-    updateBattleMap: vi.fn(),
     deleteBattleMap: vi.fn(),
     cloneBattleMap: vi.fn(),
     getMapArt: vi.fn(),
-    deleteMapArt: vi.fn(),
+    getBattleMapTiles: vi.fn(),
 }));
 vi.mock('@/lib/api/campaigns', () => ({ getCampaign: vi.fn() }));
 
@@ -63,34 +60,6 @@ describe('battle-map hooks', () => {
         expect(getBattleMap).toHaveBeenCalledWith('c1', 'm1');
         expect(client.getQueryData(battleMapKeys.detail('c1', 'm1'))).toEqual({
             id: 'm1',
-        });
-    });
-
-    it('update invalidates detail and list', async () => {
-        const { client, wrapper } = setup();
-
-        vi.mocked(updateBattleMap).mockResolvedValue({} as never);
-
-        const spy = vi.spyOn(client, 'invalidateQueries');
-
-        const { result } = renderHook(() => useBattleMapMutations('c1'), {
-            wrapper,
-        });
-
-        await act(() =>
-            result.current.update.mutateAsync({
-                mapId: 'm1',
-                data: {} as never,
-            })
-        );
-
-        const keys = spy.mock.calls.map((c) => c[0]?.queryKey);
-
-        expect(keys).toContainEqual(battleMapKeys.detail('c1', 'm1'));
-        expect(keys).toContainEqual(battleMapKeys.list('c1'));
-        expect(spy).toHaveBeenCalledWith({
-            queryKey: battleMapKeys.detail('c1', 'm1'),
-            refetchType: 'none',
         });
     });
 
@@ -141,35 +110,29 @@ describe('battle-map hooks', () => {
         await waitFor(() => expect(result.current).toBe(true));
     });
 
-    it('useMapArt loads the art record under the art key', async () => {
-        const { wrapper, client } = setup();
+    it('useMapEditorData reads the objects and the art once per opened editor', async () => {
+        const { client, wrapper } = setup();
 
-        const rec = { scene: null, sceneVersion: 1 };
+        const tiles = { layers: {} };
 
-        vi.mocked(getMapArt).mockResolvedValue(rec as never);
+        const art = { scene: null, sceneVersion: 1 };
 
-        const { result } = renderHook(() => useMapArt('c1', 'm1'), { wrapper });
+        vi.mocked(getBattleMapTiles).mockResolvedValue(tiles as never);
+        vi.mocked(getMapArt).mockResolvedValue(art as never);
 
-        await waitFor(() => expect(result.current.data).toEqual(rec));
-        expect(client.getQueryData(battleMapKeys.art('c1', 'm1'))).toEqual(rec);
-    });
+        const first = renderHook(() => useMapEditorData('c1', 'm1'), { wrapper });
 
-    it('useDeleteMapArt deletes the art and refreshes the art query', async () => {
-        const { wrapper, client } = setup();
+        await waitFor(() => expect(first.result.current.data).toEqual({ tiles, art }));
 
-        vi.mocked(deleteMapArt).mockResolvedValue({ success: true });
+        await act(() => client.invalidateQueries({ queryKey: battleMapKeys.tiles('c1', 'm1') }));
+        expect(getMapArt).toHaveBeenCalledTimes(1);
 
-        const spy = vi.spyOn(client, 'invalidateQueries');
+        first.unmount();
 
-        const { result } = renderHook(() => useDeleteMapArt('c1', 'm1'), {
-            wrapper,
-        });
+        const second = renderHook(() => useMapEditorData('c1', 'm1'), { wrapper });
 
-        await act(() => result.current.mutateAsync());
-
-        expect(deleteMapArt).toHaveBeenCalledWith('c1', 'm1');
-        expect(spy).toHaveBeenCalledWith({
-            queryKey: battleMapKeys.art('c1', 'm1'),
-        });
+        expect(second.result.current.data).toBeUndefined();
+        await waitFor(() => expect(second.result.current.data).toEqual({ tiles, art }));
+        expect(getMapArt).toHaveBeenCalledTimes(2);
     });
 });

@@ -210,6 +210,20 @@ describe('battle map tile storage', () => {
         expect(db.api.battleMapChunk.upsert).not.toHaveBeenCalled();
     });
 
+    it('the same patch sent again after a lost answer returns the version it made', async () => {
+        const patches = [{ layer: 'ground' as const, cx: 0, cy: 0, data: encodedNew }];
+
+        await patchTileChunks('m1', 1, patches, 'first');
+
+        await expect(patchTileChunks('m1', 1, patches, 'first')).resolves.toBe(2);
+        await expect(patchTileChunks('m1', 1, patches, 'second')).rejects.toMatchObject({ status: 409 });
+        await expect(patchTileChunks('m1', 1, patches)).rejects.toMatchObject({ status: 409 });
+        expect(db.map.mapVersion).toBe(2);
+
+        await patchTileChunks('m1', 2, patches);
+        await expect(patchTileChunks('m1', 1, patches, 'first')).rejects.toMatchObject({ status: 409 });
+    });
+
     it('rejects a tile id assigned to a different layer', async () => {
         const objectTile = encodeTileChunk(new Uint16Array(256).fill(5));
 

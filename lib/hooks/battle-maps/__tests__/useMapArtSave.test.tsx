@@ -4,8 +4,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { battleMapKeys } from '../keys';
 import { useMapArtSave } from '../useMapArtSave';
+import { useMapWrites } from '../useMapWrites';
 
 import {
     discardBattleMapBackground,
@@ -13,6 +13,7 @@ import {
 } from '@/lib/api/battle-map-background';
 import { saveMapArt } from '@/lib/api/battle-maps';
 import { ApiError } from '@/lib/api/client';
+import { useSingleFlight } from '@/lib/hooks/common';
 import { emptyScene } from '@/lib/utils/battle/map-art';
 import { BakeError, bakeScene } from '@/lib/utils/canvas/map-art/bake';
 import type { MapArtRecord, MapArtScene } from '@/types/battle-map';
@@ -32,7 +33,10 @@ vi.mock('@/lib/utils/canvas/map-art/assets', () => ({
     artTextureUrls: () => [],
     loadArtAssets: async () => ({ get: () => undefined }),
 }));
-vi.mock('@/lib/hooks/common', () => ({ useNotify: () => notify }));
+vi.mock('@/lib/hooks/common', async (orig) => ({
+    ...(await orig<object>()),
+    useNotify: () => notify,
+}));
 vi.mock('next-intl', () => ({ useTranslations: () => (k: string) => k }));
 
 const record = (over: Partial<MapArtRecord> = {}): MapArtRecord => ({
@@ -73,27 +77,42 @@ const setup = ({
         defaultOptions: { queries: { retry: false } },
     });
 
-    client.setQueryData(battleMapKeys.art('c1', 'm1'), rec);
-
     const draft = {
         editor: { state: { map: mapCfg, value: mapCfg } },
         name: { value: ' Cave ' },
-        version: 5,
-        acceptArtSave: vi.fn(),
+        acceptArt: vi.fn(),
     };
 
-    const art = { scene, isDirty, markSaved: vi.fn() };
+    const art = { scene, isDirty, revision: 7, markSaved: vi.fn() };
+
+    const setRecord = vi.fn();
+
+    const ids = { campaignId: 'c1', mapId: 'm1' };
 
     const wrapper = ({ children }: { children: ReactNode }) => (
         <QueryClientProvider client={client}>{children}</QueryClientProvider>
     );
 
     const hook = renderHook(
-        () => useMapArtSave('c1', 'm1', draft as never, art as never),
+        () => {
+            const { write } = useMapWrites(ids, {
+                version: 5,
+                sceneVersion: rec.sceneVersion,
+            });
+
+            return useMapArtSave(ids, {
+                write,
+                singleFlight: useSingleFlight(),
+                draft: draft as never,
+                art: art as never,
+                record: rec,
+                setRecord,
+            });
+        },
         { wrapper }
     );
 
-    return { ...hook, draft, art, client };
+    return { ...hook, draft, art, setRecord };
 };
 
 const saved = {
@@ -119,7 +138,7 @@ describe('useMapArtSave', () => {
     });
 
     it('bakes a dirty scene, uploads and saves with bakedUrl', async () => {
-        const { result, draft, art } = setup();
+        const { result, draft, art, setRecord } = setup();
 
         await act(async () => result.current.save());
 
@@ -136,8 +155,9 @@ describe('useMapArtSave', () => {
                 }),
             })
         );
-        expect(draft.acceptArtSave).toHaveBeenCalledWith(saved);
-        expect(art.markSaved).toHaveBeenCalled();
+        expect(draft.acceptArt).toHaveBeenCalledWith(saved.patch);
+        expect(art.markSaved).toHaveBeenCalledWith(art.scene, 7);
+        expect(setRecord).toHaveBeenCalledWith(saved.art);
         expect(result.current.lastBake).toEqual({
             ms: 12,
             cellPx: 64,
@@ -176,7 +196,7 @@ describe('useMapArtSave', () => {
             'https://cdn.test/new.webp'
         );
         expect(notify).toHaveBeenCalledWith('conflict');
-        expect(draft.acceptArtSave).not.toHaveBeenCalled();
+        expect(draft.acceptArt).not.toHaveBeenCalled();
     });
 
     it('skips the bake for a clean scene that does not need one', async () => {

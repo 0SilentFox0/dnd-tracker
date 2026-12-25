@@ -4,7 +4,7 @@ import '@/lib/server/systems/registry';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { BODY_LIMITS } from '@/lib/constants/body-limits';
 import { battleMapSaveSchema } from '@/lib/schemas/battle-maps';
-import { mapArtSaveSchema } from '@/lib/schemas/map-art';
+import { mapArtDeleteSchema, mapArtSaveSchema } from '@/lib/schemas/map-art';
 import { deleteArt, getArt, saveArt } from '@/lib/server/battle-maps/art-service';
 import { requireLibraryMap } from '@/lib/server/battle-maps/library-access';
 import { withStoredBackground } from '@/lib/server/battle-maps/library-service';
@@ -97,17 +97,22 @@ export async function PUT(req: Request, { params }: Ctx) {
     }
 }
 
-export async function DELETE(_req: Request, { params }: Ctx) {
+export async function DELETE(req: Request, { params }: Ctx) {
     const { id, mapId } = await params;
 
     const meta = await requireLibraryMap(id, mapId);
 
     if (meta instanceof NextResponse) return meta;
 
-    try {
-        await deleteArt(mapId);
+    const expected = mapArtDeleteSchema.safeParse(
+        Object.fromEntries(new URL(req.url).searchParams)
+    );
 
-        return privateJson({ success: true });
+    if (!expected.success)
+        return errorResponse(API_ERRORS.INVALID_BODY, 400, expected.error.issues);
+
+    try {
+        return privateJson({ version: await deleteArt(mapId, expected.data) });
     } catch (error) {
         return handleApiError(error, {
             action: 'battle map art delete',

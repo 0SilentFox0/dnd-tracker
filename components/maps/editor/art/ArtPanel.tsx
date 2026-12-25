@@ -18,7 +18,7 @@ import { Disclosure } from '@/components/ui/disclosure';
 import {
     type EditorGenerator,
     type TerrainEntry,
-    useDetachMapArt,
+    type useDetachMapArt,
     type useMapArtEditor,
     type useMapArtSave,
 } from '@/lib/hooks/battle-maps';
@@ -28,19 +28,17 @@ export function ArtPanel({
     artSave,
     generator,
     terrain,
-    ids,
+    detaching,
 }: {
     art: ReturnType<typeof useMapArtEditor>;
     artSave: ReturnType<typeof useMapArtSave>;
     generator: EditorGenerator;
     terrain: TerrainEntry;
-    ids: { campaignId: string; mapId: string };
+    detaching: ReturnType<typeof useDetachMapArt>;
 }) {
     const t = useTranslations('maps.editor.art');
 
     const tg = useTranslations('maps.generator');
-
-    const detaching = useDetachMapArt(art, ids);
 
     const tTerrain = useTranslations('terrainEntry');
 

@@ -32,6 +32,7 @@ import {
     type EditorPanel,
     panelsForMode,
     type TerrainEntry,
+    useDetachMapArt,
     useMapArtEditor,
     useMapArtSave,
     useMapEditorDraft,
@@ -136,7 +137,7 @@ export function EditorSidebar({
         save: ReturnType<typeof useMapArtSave>;
         generator: EditorGenerator;
         terrain: TerrainEntry;
-        ids: { campaignId: string; mapId: string };
+        detaching: ReturnType<typeof useDetachMapArt>;
     };
     onSelectPanel: (panel: EditorPanel) => void;
 }) {
@@ -242,7 +243,7 @@ export function EditorSidebar({
                     artSave={art.save}
                     generator={art.generator}
                     terrain={art.terrain}
-                    ids={art.ids}
+                    detaching={art.detaching}
                 />
             </TabsContent>
             {!hex && (

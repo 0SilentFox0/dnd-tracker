@@ -81,14 +81,17 @@ export async function saveArt(
 
         const currentVersion = old?.sceneVersion ?? 0;
 
-        if (expectedSceneVersion !== currentVersion) throw conflict();
-
         const changed =
             !old ||
             !isDeepStrictEqual(
                 JSON.parse(JSON.stringify(old.scene)),
                 JSON.parse(JSON.stringify(scene))
             );
+
+        // the same scene one version on is this very save, sent again after its answer got lost
+        const repeated = !changed && currentVersion === expectedSceneVersion + 1;
+
+        if (expectedSceneVersion !== currentVersion && !repeated) throw conflict();
 
         const sceneVersion = !old ? 1 : changed ? currentVersion + 1 : currentVersion;
 
@@ -139,6 +142,8 @@ export async function saveArt(
             backgroundRows: header.backgroundRows,
             gridOffset: header.gridOffset,
             artBaked: header.artBaked,
+            lights: header.lights,
+            ambientLight: header.ambientLight,
         };
 
         return {
@@ -152,14 +157,25 @@ export async function saveArt(
     return result;
 }
 
-export async function deleteArt(mapId: string): Promise<void> {
-    await prisma.$transaction(async (tx) => {
+/** Returns the version of the map the delete left. */
+export async function deleteArt(
+    mapId: string,
+    expected: { expectedVersion: number; expectedSceneVersion: number }
+): Promise<number> {
+    return prisma.$transaction(async (tx) => {
         await lockMapRow(tx, mapId, 'update');
 
         await assertNoTerrain(tx, mapId);
 
+        const art = await tx.battleMapArt.findUnique({
+            where: { mapId },
+            select: { sceneVersion: true },
+        });
+
+        if ((art?.sceneVersion ?? 0) !== expected.expectedSceneVersion) throw conflict();
+
         await tx.battleMapArt.deleteMany({ where: { mapId } });
 
-        await clearArtBakedTx(tx, mapId);
+        return clearArtBakedTx(tx, mapId, expected.expectedVersion);
     });
 }

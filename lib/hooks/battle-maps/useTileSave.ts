@@ -1,35 +1,61 @@
 'use client';
 
-import { usePatchBattleMapTiles } from './useBattleMaps';
-import type { useMapEditorDraft } from './useMapEditorDraft';
+import { useTranslations } from 'next-intl';
+import { useMutation } from '@tanstack/react-query';
+
+import type { MapIds, MapWrites } from './useMapWrites';
+import { chunkInside, type ObjectPatch } from './useObjectChanges';
 import type { useTileEditor } from './useTileEditor';
+import { useWriteFailure } from './useWriteFailure';
+
+import { patchBattleMapTiles } from '@/lib/api/battle-maps';
+import { ApiError } from '@/lib/api/client';
+import { useNotify } from '@/lib/hooks/common';
 
 export function useTileSave(
-    campaignId: string,
-    mapId: string,
-    tileEditor: ReturnType<typeof useTileEditor>,
-    draft: ReturnType<typeof useMapEditorDraft>
+    { campaignId, mapId }: MapIds,
+    {
+        write,
+        tileEditor,
+        savedSize,
+    }: {
+        write: MapWrites['write'];
+        tileEditor: ReturnType<typeof useTileEditor>;
+        savedSize: { cols: number; rows: number };
+    }
 ) {
-    const mutation = usePatchBattleMapTiles(campaignId, mapId);
+    const t = useTranslations('maps.editor.tiles');
 
-    const { version, dirtyPatches, acceptSaved } = tileEditor;
+    const notify = useNotify();
 
-    const { acceptVersion } = draft;
+    const fail = useWriteFailure(campaignId);
 
-    const save = () =>
-        mutation.mutate(
-            { expectedVersion: version, patches: dirtyPatches },
-            {
-                onSuccess: (saved) => {
-                    acceptSaved();
-                    acceptVersion(saved.version);
+    const { dirtyPatches, acceptSaved } = tileEditor;
+
+    const { mutate, isPending, isError } = useMutation({
+        mutationFn: (patches: ObjectPatch[]) =>
+            write({
+                send: ({ version, saveId }) =>
+                    patchBattleMapTiles(campaignId, mapId, {
+                        expectedVersion: version,
+                        saveId,
+                        patches,
+                    }),
+                accept: (saved) => {
+                    acceptSaved(patches);
+
+                    return saved;
                 },
-            }
-        );
+            }),
+        onError: (error) => {
+            if (error instanceof ApiError && error.status === 409) void fail(error);
+        },
+    });
 
-    return {
-        save,
-        isPending: mutation.isPending,
-        isError: mutation.isError,
+    const save = () => {
+        if (dirtyPatches.every((patch) => chunkInside(patch, savedSize))) mutate(dirtyPatches);
+        else void notify(t('saveMapFirst'));
     };
+
+    return { save, isPending, isError };
 }

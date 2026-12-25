@@ -5,15 +5,13 @@ import { useTranslations } from 'next-intl';
 
 import { useBattleMapMutations } from './useBattleMaps';
 
-import {
-    discardBattleMapBackground,
-    uploadBattleMapBackground,
-} from '@/lib/api/battle-map-background';
+import { uploadBattleMapBackground } from '@/lib/api/battle-map-background';
 import {
     getMapCatalogAsset,
     validateMapCatalogEntry,
 } from '@/lib/api/map-catalog';
 import { DEFAULT_BATTLE_MAP } from '@/lib/constants/battle';
+import { discardUploads, isRefused } from '@/lib/hooks/terrain/discard-uploads';
 import type { BattleMapInput } from '@/lib/schemas/battle-maps';
 import { normalizeUvttBackground } from '@/lib/utils/battle/uvtt/normalize-background';
 import { parseUvtt, type UvttImport } from '@/lib/utils/battle/uvtt/parse';
@@ -71,10 +69,7 @@ export function useImportCatalogMap(campaignId: string) {
 
             return await mutations.create.mutateAsync(input);
         } catch (error) {
-            if (background)
-                await discardBattleMapBackground(campaignId, background).catch(
-                    () => undefined
-                );
+            if (background && isRefused(error)) await discardUploads(campaignId, [background]);
 
             throw new Error(
                 error instanceof Error ? error.message : t('importFailed')

@@ -4,10 +4,8 @@ import { useState } from 'react';
 
 import { useBattleMapMutations } from './useBattleMaps';
 
-import {
-    discardBattleMapBackground,
-    uploadBattleMapBackground,
-} from '@/lib/api/battle-map-background';
+import { uploadBattleMapBackground } from '@/lib/api/battle-map-background';
+import { discardUploads, isRefused } from '@/lib/hooks/terrain/discard-uploads';
 import {
     backgroundForSave,
     battleMapToLibraryInput,
@@ -51,10 +49,7 @@ export function useSaveMapToLibrary(campaignId: string) {
                 battleMapToLibraryInput(source, name)
             );
         } catch (e) {
-            if (uploaded)
-                await discardBattleMapBackground(campaignId, uploaded).catch(
-                    () => undefined
-                );
+            if (uploaded && isRefused(e)) await discardUploads(campaignId, [uploaded]);
 
             throw e;
         } finally {

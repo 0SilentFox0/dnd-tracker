@@ -2,6 +2,7 @@ import { type Dispatch, type SetStateAction, useCallback } from 'react';
 
 import type { MapBiome } from '@/lib/constants/map-biomes';
 import { withPlainGrid } from '@/lib/utils/battle/grid';
+import { withArtPatch, withoutArt } from '@/lib/utils/battle/map-art/draft-patch';
 import type { BattleMapConfig, MapMotion } from '@/types/battle-grid';
 import type { ArtMapPatch } from '@/types/battle-map';
 
@@ -25,14 +26,12 @@ export function useMapWriters(
     );
 
     const applyArt = useCallback(
-        (patch: ArtMapPatch) =>
-            setMap((m) => ({
-                ...m,
-                ...patch,
-                sightBlocked: patch.sightBlocked,
-            })),
+        (patch: ArtMapPatch, known: readonly BattleMapConfig[]) =>
+            setMap((m) => withArtPatch(m, patch, known)),
         [setMap]
     );
+
+    const dropArt = useCallback(() => setMap(withoutArt), [setMap]);
 
     const setStartZones = useCallback(
         (startZones: BattleMapConfig['startZones']) =>
@@ -57,6 +56,7 @@ export function useMapWriters(
         startPlainGrid,
         replaceMap,
         applyArt,
+        dropArt,
         setStartZones,
         setBiome,
         setMotion,

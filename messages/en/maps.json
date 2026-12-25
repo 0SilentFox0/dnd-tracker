@@ -116,7 +116,8 @@
       "undo": "Undo",
       "redo": "Redo",
       "save": "Save objects",
-      "saveFailed": "Failed to save objects"
+      "saveFailed": "Failed to save objects",
+      "saveMapFirst": "Save the map first: some objects are outside its saved size."
     },
     "hexHint": "Hex maps have no textures.",
     "art": {
@@ -314,7 +315,6 @@
     "description": "Choose a community map to add a campaign-owned copy.",
     "search": "Search by map or category",
     "noResults": "No maps match your search.",
-    "loadingPreview": "Loading preview…",
     "previewFailed": "Could not load or validate this map preview.",
     "importUnavailable": "The preview is available, but this map's format or geometry is not supported by the editor yet.",
     "attribution": "{attribution} · {license}",

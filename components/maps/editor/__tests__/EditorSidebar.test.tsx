@@ -94,7 +94,7 @@ function setup({
                     save: {},
                     generator: {},
                     terrain: { owned: painted },
-                    ids: { campaignId: 'c', mapId: 'm' },
+                    detaching: { detach: vi.fn(), isPending: false },
                 } as never
             }
             onSelectPanel={vi.fn()}

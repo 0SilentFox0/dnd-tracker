@@ -16,10 +16,8 @@ import {
     type MapEditorSessionInput,
     useActiveToolChip,
     useBattleMap,
-    useBattleMapTiles,
     useEditorCanvas,
-    useMapArt,
-    useMapEditorDraft,
+    useMapEditorData,
     useMapEditorSession,
     useTerrainPainter,
     useUvttImport,
@@ -41,26 +39,17 @@ function EditorBody({
     source: BattleMapFull;
     terrain: MapEditorSessionInput['terrain'];
 }) {
-    const draft = useMapEditorDraft(campaignId, source);
-
-    const tileQuery = useBattleMapTiles(campaignId, source.id);
-
-    const artQuery = useMapArt(campaignId, source.id);
+    const query = useMapEditorData(campaignId, source.id);
 
     return (
-        <QueryState query={tileQuery}>
-            {(tileData) => (
-                <QueryState query={artQuery}>
-                    {(record) => (
-                        <EditorContent
-                            campaignId={campaignId}
-                            source={source}
-                            draft={draft}
-                            data={{ tiles: tileData, art: record }}
-                            terrain={terrain}
-                        />
-                    )}
-                </QueryState>
+        <QueryState query={query}>
+            {(data) => (
+                <EditorContent
+                    campaignId={campaignId}
+                    source={source}
+                    data={data}
+                    terrain={terrain}
+                />
             )}
         </QueryState>
     );
@@ -71,9 +60,7 @@ function EditorContent(session: MapEditorSessionInput) {
 
     const text = useText();
 
-    const { draft } = session;
-
-    const { art, workspace, tileSave } = useMapEditorSession(session);
+    const { draft, art, workspace, tileSave } = useMapEditorSession(session);
 
     const [fullscreen, setFullscreen] = useState(false);
 
@@ -228,8 +215,9 @@ export function MapEditorScreen({
             </div>
         );
 
-    // loaded data outlives a failed refetch: an error screen here would drop the unsaved edits below
-    if (!map.data)
+    // loaded data outlives a failed refetch: an error screen here would drop the unsaved edits below;
+    // a copy cached by an earlier visit is older than what that visit saved
+    if (!map.data || !map.isFetchedAfterMount)
         return <QueryState query={map}>{() => <LoadingState />}</QueryState>;
 
     if (!terrain.data)

@@ -124,6 +124,16 @@ describe('useGeneratedMapSave', () => {
         expect(deleteBattleMap).toHaveBeenCalledWith('c1', 'm1');
     });
 
+    it('leaves the upload to the sweep when the answer got lost: the map may be saved with it', async () => {
+        vi.mocked(saveMapArt).mockRejectedValue(new TypeError('Failed to fetch'));
+
+        const { result } = setup();
+
+        expect(await failure(result.current.save)).toBeInstanceOf(TypeError);
+        expect(discardBattleMapBackground).not.toHaveBeenCalled();
+        expect(deleteBattleMap).toHaveBeenCalledWith('c1', 'm1');
+    });
+
     it('refreshes the library list once after a successful save', async () => {
         const { result, invalidate } = setup();
 

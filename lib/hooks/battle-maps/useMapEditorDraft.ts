@@ -1,36 +1,79 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
-import { useBattleMapMutations } from './useBattleMaps';
+import type { MapWrites } from './useMapWrites';
+import { useWriteFailure } from './useWriteFailure';
 
-import {
-    discardBattleMapBackground,
-    uploadBattleMapBackground,
-} from '@/lib/api/battle-map-background';
-import { ApiError } from '@/lib/api/client';
+import { uploadBattleMapBackground } from '@/lib/api/battle-map-background';
+import { updateBattleMap } from '@/lib/api/battle-maps';
 import { MAP_LIMITS } from '@/lib/constants/map-limits';
 import { useBattleMapEditor } from '@/lib/hooks/battles/setup/useBattleMapEditor';
-import { useNotify } from '@/lib/hooks/common';
+import { useSingleFlight } from '@/lib/hooks/common';
+import { isRefused } from '@/lib/hooks/terrain/discard-uploads';
 import type { BattleMapInput } from '@/lib/schemas/battle-maps';
+import { withArtPatch, withoutArt } from '@/lib/utils/battle/map-art/draft-patch';
 import { normalizeUvttBackground } from '@/lib/utils/battle/uvtt/normalize-background';
-import { errorMessage } from '@/lib/utils/common/error-message';
-import type { BattleMapFull, MapArtSaveResult } from '@/types/battle-map';
+import type { BattleMapConfig } from '@/types/battle-grid';
+import type { ArtMapPatch, BattleMapFull } from '@/types/battle-map';
 
-export function useMapEditorDraft(campaignId: string, source: BattleMapFull) {
-    const t = useTranslations('maps.editor');
+interface MapDraft {
+    name: string;
+    map: BattleMapConfig;
+}
 
-    const notify = useNotify();
+/** A local picture stays uploaded under one address until its save is answered. */
+function useDraftPicture(campaignId: string) {
+    const uploaded = useRef<{ local: string; url: string } | null>(null);
 
-    const { update } = useBattleMapMutations(campaignId);
+    const store = async (background: string | null) => {
+        if (!background?.startsWith('data:')) return background;
+
+        if (uploaded.current?.local !== background) {
+            const picture = await normalizeUvttBackground(background);
+
+            uploaded.current = {
+                local: background,
+                url: await uploadBattleMapBackground(campaignId, picture),
+            };
+        }
+
+        return uploaded.current.url;
+    };
+
+    return { uploaded, store };
+}
+
+function useSavedDraft(current: MapDraft) {
+    const [saved, setSaved] = useState(current);
+
+    // answers can come one after another without a render between them
+    const latest = useRef(saved);
+
+    const savedText = useMemo(() => JSON.stringify(saved), [saved]);
+
+    return {
+        saved,
+        latest,
+        isDirty: JSON.stringify(current) !== savedText,
+        set: (next: MapDraft) => {
+            latest.current = next;
+            setSaved(next);
+        },
+    };
+}
+
+export function useMapEditorDraft(
+    campaignId: string,
+    source: BattleMapFull,
+    { write }: MapWrites
+) {
+    const fail = useWriteFailure(campaignId);
+
+    const singleFlight = useSingleFlight();
 
     const editor = useBattleMapEditor(
-        {
-            ...source.map,
-            walls: source.walls,
-            bars: source.bars,
-        },
+        { ...source.map, walls: source.walls, bars: source.bars },
         {
             maxSide: {
                 photo: MAP_LIMITS.tileMaxSide,
@@ -39,112 +82,77 @@ export function useMapEditorDraft(campaignId: string, source: BattleMapFull) {
         }
     );
 
-    const backgroundRef = useRef(editor.state.map.background);
+    const { map, value } = editor.state;
+
+    const backgroundRef = useRef(map.background);
 
     useEffect(() => {
-        backgroundRef.current = editor.state.map.background;
-    }, [editor.state.map.background]);
+        backgroundRef.current = map.background;
+    }, [map.background]);
 
     const [name, setName] = useState(source.name);
 
-    const snapshot = JSON.stringify([name.trim(), editor.state.map]);
+    const current: MapDraft = { name: name.trim(), map };
 
-    const [saved, setSaved] = useState(snapshot);
+    const { saved, latest, isDirty, set: setSaved } = useSavedDraft(current);
 
     const [justSaved, setJustSaved] = useState(false);
 
-    const [version, setVersion] = useState(source.version);
+    const [isSaving, setIsSaving] = useState(false);
 
-    const [isUploading, setIsUploading] = useState(false);
+    const { uploaded, store } = useDraftPicture(campaignId);
 
-    const isDirty = snapshot !== saved;
+    const accept = (next: MapDraft) => {
+        setSaved(next);
+        setJustSaved(true);
+    };
 
-    const save = async () => {
-        const { value } = editor.state;
+    const run = async (sent: MapDraft) => {
+        const { walls = [], bars = [], ...rest } = sent.map;
 
-        if (!value || !name.trim() || update.isPending || isUploading)
-            return false;
-
-        const { walls = [], bars = [], ...rest } = value;
-
-        // runtime-only zones never exist on a library map
-        let header = rest as BattleMapInput['map'];
-
-        let uploadedBackground: string | undefined;
+        setIsSaving(true);
 
         try {
-            if (header.background?.startsWith('data:')) {
-                setIsUploading(true);
+            const background = await store(rest.background);
 
-                const normalized = await normalizeUvttBackground(
-                    header.background
-                );
+            await write({
+                send: ({ version, saveId }) =>
+                    updateBattleMap(campaignId, source.id, {
+                        name: sent.name,
+                        // runtime-only zones never exist on a library map
+                        map: { ...rest, background } as BattleMapInput['map'],
+                        walls,
+                        bars,
+                        expectedVersion: version,
+                        saveId,
+                    }),
+                accept: (brief) => {
+                    if (background !== rest.background && backgroundRef.current === rest.background)
+                        editor.actions.replaceBackground(background);
 
-                const storedUrl = await uploadBattleMapBackground(
-                    campaignId,
-                    normalized
-                );
+                    uploaded.current = null;
+                    accept({ ...sent, map: { ...sent.map, background } });
 
-                uploadedBackground = storedUrl;
-
-                header = { ...header, background: storedUrl };
-            }
-
-            const brief = await update.mutateAsync({
-                mapId: source.id,
-                data: {
-                    name: name.trim(),
-                    map: header,
-                    walls,
-                    bars,
-                    expectedVersion: version,
+                    return { version: brief.version };
                 },
             });
 
-            if (
-                uploadedBackground &&
-                backgroundRef.current === value.background
-            )
-                editor.actions.replaceBackground(uploadedBackground);
-
-            setVersion(brief.version);
-            setSaved(
-                JSON.stringify([
-                    name.trim(),
-                    { ...editor.state.map, background: header.background },
-                ])
-            );
-            setJustSaved(true);
-
             return true;
-        } catch (e) {
-            if (uploadedBackground) {
-                await discardBattleMapBackground(
-                    campaignId,
-                    uploadedBackground
-                ).catch(() => undefined);
-            }
+        } catch (error) {
+            const picture = uploaded.current?.url;
 
-            void notify(
-                e instanceof ApiError && e.status === 409
-                    ? t('conflict')
-                    : errorMessage(e, t('saveFailed'))
-            );
+            if (isRefused(error)) uploaded.current = null;
+
+            await fail(error, picture);
 
             return false;
         } finally {
-            setIsUploading(false);
+            setIsSaving(false);
         }
     };
 
-    const acceptArtSave = ({ brief, patch }: MapArtSaveResult) => {
-        editor.actions.applyArt(patch);
-        setVersion(brief.version);
-        setSaved(
-            JSON.stringify([name.trim(), { ...editor.state.map, ...patch }])
-        );
-        setJustSaved(true);
-    };
+    const save = async () =>
+        value && current.name ? ((await singleFlight(() => run(current))) ?? false) : false;
 
     return {
         editor,
@@ -157,12 +165,19 @@ export function useMapEditorDraft(campaignId: string, source: BattleMapFull) {
         },
         isDirty,
         justSaved: justSaved && !isDirty,
-        isSaving: update.isPending || isUploading,
-        version,
-        acceptVersion: setVersion,
-        acceptArtSave,
-        canSave:
-            isDirty && name.trim() !== '' && !update.isPending && !isUploading,
+        isSaving,
+        /** The size objects can be saved for. */
+        savedSize: saved.map,
+        /** `patch` is what an art save of this very draft left on the map. */
+        acceptArt: (patch: ArtMapPatch) => {
+            editor.actions.applyArt(patch, [map, latest.current.map]);
+            accept({ ...current, map: withArtPatch(map, patch) });
+        },
+        acceptDetach: () => {
+            editor.actions.dropArt();
+            setSaved({ ...latest.current, map: withoutArt(latest.current.map) });
+        },
+        canSave: isDirty && current.name !== '' && !isSaving,
         save,
     };
 }

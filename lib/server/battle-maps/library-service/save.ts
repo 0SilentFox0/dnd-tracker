@@ -10,6 +10,7 @@ import {
     tileLayersFromRows,
     toBrief,
 } from './shared';
+import { isSavedBy, signed, versionContent } from './version-payload';
 
 import { prisma } from '@/lib/db';
 import type { BattleMapSaveInput } from '@/lib/schemas/battle-maps';
@@ -38,7 +39,10 @@ export async function pruneMapVersions(
     });
 }
 
-/** `input.expectedVersion` guards against overwriting a newer save; an identical payload only renames. */
+/**
+ * `input.expectedVersion` guards against overwriting a newer save, unless the newer one is this very save, sent again
+ * after its answer got lost; an identical payload only renames.
+ */
 export async function saveMapTx(
     tx: Prisma.TransactionClient,
     mapId: string,
@@ -80,15 +84,19 @@ export async function saveMapTx(
 
     const { header, chunks, headerJson, payloadJson } = payloadOf(input);
 
-    const released: Released = { campaignId: '', urls: [] };
-
-    released.campaignId = current.campaignId;
-
-    released.urls.push(backgroundOf(current.header));
+    const released: Released = {
+        campaignId: current.campaignId,
+        urls: [backgroundOf(current.header)],
+    };
 
     const base = current.mapVersion;
 
-    if (input.expectedVersion !== base) throw conflict();
+    const snapshot = await tx.battleMapVersion.findUnique({
+        where: { mapId_version: { mapId, version: base } },
+    });
+
+    if (input.expectedVersion !== base && !isSavedBy(snapshot, input.saveId))
+        throw conflict();
 
     const oldRows = await tx.battleMapChunk.findMany({
         where: { mapId },
@@ -102,13 +110,7 @@ export async function saveMapTx(
         tileLayers,
     } as Prisma.InputJsonObject;
 
-    const snapshot = await tx.battleMapVersion.findUnique({
-        where: { mapId_version: { mapId, version: base } },
-    });
-
-    const snapshotPayload = snapshot
-        ? (plain(snapshot.payload) as Record<string, unknown>)
-        : null;
+    const snapshotPayload = snapshot ? versionContent(snapshot) : null;
 
     released.urls.push(backgroundOf(snapshotPayload?.header));
 
@@ -156,7 +158,7 @@ export async function saveMapTx(
         data: {
             mapId,
             version: row.mapVersion,
-            payload: versionPayload,
+            payload: signed(versionPayload, input.saveId),
         },
     });
 
@@ -165,17 +167,22 @@ export async function saveMapTx(
     return { brief: toBrief(row), released };
 }
 
-/** Detaching art: drop the baked flag so SVG walls draw again (new version + snapshot). */
-export async function clearArtBakedTx(tx: Prisma.TransactionClient, mapId: string) {
-    const current = await tx.battleMap.findUnique({
+/** Detaching art: drop the baked flag so SVG walls draw again (new version + snapshot). Returns the version it left. */
+export async function clearArtBakedTx(
+    tx: Prisma.TransactionClient,
+    mapId: string,
+    expectedVersion: number
+): Promise<number> {
+    const current = await tx.battleMap.findUniqueOrThrow({
         where: { id: mapId },
         select: { mapVersion: true, header: true },
     });
 
-    const header = (current?.header ?? {}) as Record<string, unknown>;
+    if (current.mapVersion !== expectedVersion) throw conflict();
 
-    if (!current || (header.artBaked !== true && !('sightBlocked' in header)))
-        return;
+    const header = (current.header ?? {}) as Record<string, unknown>;
+
+    if (header.artBaked !== true && !('sightBlocked' in header)) return expectedVersion;
 
     const { artBaked: _drop, terrainBaked: _terrain, sightBlocked: _sight, ...rest } = header;
 
@@ -195,9 +202,7 @@ export async function clearArtBakedTx(tx: Prisma.TransactionClient, mapId: strin
         where: { mapId_version: { mapId, version: base } },
     });
 
-    const payload = snapshot
-        ? (plain(snapshot.payload) as Record<string, unknown>)
-        : {};
+    const payload = snapshot ? versionContent(snapshot) : {};
 
     await tx.battleMapVersion.create({
         data: {
@@ -208,6 +213,8 @@ export async function clearArtBakedTx(tx: Prisma.TransactionClient, mapId: strin
     });
 
     await pruneMapVersions(tx, mapId, base + 1);
+
+    return base + 1;
 }
 
 export async function saveMap(

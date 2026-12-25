@@ -7,7 +7,6 @@ export {
     useBattleMapMutations,
     useBattleMaps,
     useBattleMapTiles,
-    usePatchBattleMapTiles,
 } from './useBattleMaps';
 export { useDetachMapArt } from './useDetachMapArt';
 export { useEditorCanvas } from './useEditorCanvas';
@@ -15,7 +14,6 @@ export { type EditorGenerator, useEditorGenerator } from './useEditorGenerator';
 export { useFreshMapSaveBase } from './useFreshMapSaveBase';
 export { useGeneratorSetup } from './useGeneratorSetup';
 export { useImportCatalogMap } from './useImportCatalogMap';
-export { useDeleteMapArt, useMapArt } from './useMapArt';
 export {
     type ArtTool,
     type EditorStamps,
@@ -26,6 +24,7 @@ export {
 export { useMapArtSave } from './useMapArtSave';
 export { useMapBackgroundPicker } from './useMapBackgroundPicker';
 export { useMapCatalog } from './useMapCatalog';
+export { useMapEditorData } from './useMapEditorData';
 export { useMapEditorDraft } from './useMapEditorDraft';
 export { type MapEditorSessionInput, useMapEditorSession } from './useMapEditorSession';
 export {
