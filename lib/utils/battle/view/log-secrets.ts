@@ -117,7 +117,8 @@ function isHidden(
 
     const roller = whose.against ? params[whose.against] : actor?.name;
 
-    if (typeof params.dcOf === 'string') return !knowsId(params.dcOf);
+    if (typeof params.dcOf === 'string')
+        return !!params.dcOf && !knowsId(params.dcOf);
 
     // a line that does not say who set the DC: told only to a roller of the other side, never for an enemy's entry
     return (
@@ -150,6 +151,29 @@ const sameParams = (a: Params, b: Params) => {
     );
 };
 
+// the id may be of an enemy nobody has seen; '' says the DC was found open, so a second pass keeps it
+function withoutSetter(params: Params, open: boolean): Params {
+    if (typeof params.dcOf !== 'string') return params;
+
+    const { dcOf: _id, ...rest } = params;
+
+    return open ? { ...rest, dcOf: '' } : rest;
+}
+
+/** For a reader who is told the numbers: no line names who set a DC */
+export function withoutSetters(line: LogLine): LogLine {
+    if (typeof line === 'string' || !line.params) return line;
+
+    const params = Object.fromEntries(
+        Object.entries(withoutSetter(line.params, true)).map(([key, value]) => [
+            key,
+            typeof value === 'object' ? (withoutSetters(value) as TextRef) : value,
+        ])
+    );
+
+    return sameParams(params, line.params) ? line : { ...line, params };
+}
+
 function redactRef(line: TextRef, reader: Reader, around: Params): TextRef {
     const given = line.params;
 
@@ -164,7 +188,7 @@ function redactRef(line: TextRef, reader: Reader, around: Params): TextRef {
     const open = hidden ? masked(given, secret.hide) : given;
 
     const params = Object.fromEntries(
-        Object.entries(open).map(([key, value]) => [
+        Object.entries(withoutSetter(open, !hidden)).map(([key, value]) => [
             key,
             typeof value === 'object'
                 ? redactRef(value, reader, scope)

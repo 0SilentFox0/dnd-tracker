@@ -283,6 +283,41 @@ describe('exact numbers of an enemy in the lines of the log', () => {
         });
     });
 
+    it.each([
+        ['an enemy set the DC', FOE, HERO, false],
+        ['a hero set the DC', HERO, FOE, true],
+        ['the reader sees enemy HP', FOE, HERO, true],
+    ])(
+        'no id of who set a DC reaches a player: %s',
+        (name, source, roller, open) => {
+            const viewer = {
+                ...PLAYER_VIEWER,
+                canSeeEnemyHp: name === 'the reader sees enemy HP',
+            };
+
+            const save = line('battleLog.spellFx.riderSave', {
+                target: roller.basicInfo.name,
+                dc: 19,
+                dcOf: source.basicInfo.id,
+            });
+
+            const once = sanitizeLogEntry(
+                entryOf(
+                    [joinLines([save]), save],
+                    by(source === FOE ? HERO : FOE)
+                ),
+                viewer,
+                ctx
+            );
+
+            const sent = JSON.stringify(once.log);
+
+            expect(sent).not.toContain(source.basicInfo.id);
+            expect(sent.includes('19')).toBe(open);
+            expect(sanitizeLogEntry(once, viewer, ctx)).toEqual(once);
+        }
+    );
+
     it('a line stored under an old key is read like the new one', () => {
         const old = 'battleLog.legendary.runLair';
 

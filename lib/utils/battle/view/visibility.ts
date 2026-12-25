@@ -1,6 +1,6 @@
 import { bucketOfHp } from './hp-bucket';
 import { type BattleKnowledge, resolveObservedTraits } from './knowledge';
-import { withoutSecretNumbers } from './log-secrets';
+import { withoutSecretNumbers, withoutSetters } from './log-secrets';
 
 import { ParticipantSide } from '@/lib/constants/battle';
 import { lineKey } from '@/lib/i18n/text-ref';
@@ -187,10 +187,19 @@ const openTextOf = (
     viewer: Viewer
 ): ReturnType<typeof withoutSecretNumbers> =>
     viewer.canSeeEnemyHp
-        ? { line: (l) => l, text: e.resultText }
+        ? { line: withoutSetters, text: e.resultText }
         : withoutSecretNumbers(e, participants, (p) =>
               canSeeExactStats(p, viewer)
           );
+
+const namesKnown =
+    (participants: BattleParticipant[], viewer: Viewer) => (name: TextArg) => {
+        const named = participants.filter((p) => p.basicInfo.name === name);
+
+        return (
+            named.length > 0 && named.every((p) => canSeeExactStats(p, viewer))
+        );
+    };
 
 export function sanitizeLogEntry(
     entry: BattleAction,
@@ -260,16 +269,8 @@ export function sanitizeLogEntry(
         ? e.log?.filter((l) => !isMiscastLine(l))
         : e.log;
 
-    const knows = (name: TextArg) => {
-        const named = participants.filter((p) => p.basicInfo.name === name);
-
-        return (
-            named.length > 0 && named.every((p) => canSeeExactStats(p, viewer))
-        );
-    };
-
-    const redactLine = (l: LogLine) => hook?.redactLine(l, knows) ?? l;
-
+    const redactLine = (l: LogLine) =>
+        hook?.redactLine(l, namesKnown(participants, viewer)) ?? l;
     const open = openTextOf(e, participants, viewer);
 
     const lines = visible?.map((l) =>
