@@ -7,6 +7,7 @@ import type { MakeCanvas, SettlementFrame, SettlementView } from '@/lib/utils/ca
 import { drawFullPicture } from '@/lib/utils/canvas/terrain/settlement/full-picture';
 import { isMaterialTexture } from '@/lib/utils/canvas/terrain/settlement/ground-masks';
 import { createLayerPainter, type PaintedGround } from '@/lib/utils/canvas/terrain/settlement/layer-painter';
+import { createPaintLoop } from '@/lib/utils/canvas/terrain/settlement/paint-loop';
 import { createScreen } from '@/lib/utils/canvas/terrain/settlement/screen';
 import { createSheets } from '@/lib/utils/canvas/terrain/settlement/sheets';
 import { type Box, styleKey } from '@/lib/utils/canvas/terrain/settlement/style';
@@ -60,20 +61,6 @@ function createSettlementOf(): (scene: TerrainScene) => Settlement {
     };
 }
 
-/** Promises of one condition, kept until it holds. */
-function createWaiting(holds: () => boolean) {
-    const waiting: (() => void)[] = [];
-
-    return {
-        wait: () => (holds() ? Promise.resolve() : new Promise<void>((resolve) => waiting.push(resolve))),
-        check(force = false) {
-            if (!force && !holds()) return;
-
-            for (const resolve of waiting.splice(0)) resolve();
-        },
-    };
-}
-
 /** Null when one of them does not compile. */
 function createPrograms(gl: WebGL2RenderingContext): { water: Program; composite: Program } | null {
     try {
@@ -98,9 +85,9 @@ export function createSettlementPass(
 
     const painter = createLayerPainter(createCanvas);
 
-    const water = createWaterLayer(gl, programs.water, worker, () => goOn());
+    const water = createWaterLayer(gl, programs.water, worker, () => loop.goOn());
 
-    const sheets = createSheets(gl, createCanvas, painter, () => goOn());
+    const sheets = createSheets(gl, createCanvas, painter, () => loop.goOn());
 
     const screen = createScreen(gl, triVao, water, createComposite(gl, programs.composite));
 
@@ -110,33 +97,16 @@ export function createSettlementPass(
 
     let s: Settlement | null = null;
 
-    let last: SettlementFrame | null = null;
-
     let topAlpha: TopAlpha | null = null;
 
     let texturesDirty = true;
 
-    let next: ReturnType<typeof setTimeout> | null = null;
-
-    let disposed = false;
-
-    const ready = createWaiting(() => disposed || !water.busy);
-
-    const complete = createWaiting(() => disposed || (!!last && !sheets.busy && !water.busy));
+    const loop = createPaintLoop(gl, { sheets, water, show, askWater });
 
     const k = () => (scene && s ? scene.size.w / s.w : 1);
 
-    /** Whoever has nothing left to wait for goes on; with `force` everybody does. */
-    function release(force = false): void {
-        ready.check(force);
-        complete.check(force);
-    }
-
-    function redraw(): void {
-        if (disposed || !last) return;
-
-        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-        draw(last);
+    function askWater(): void {
+        if (s) water.update(s, painter.images);
     }
 
     /** Whether there was anything to build. */
@@ -148,27 +118,6 @@ export function createSettlementPass(
         sheets.markAll();
 
         return true;
-    }
-
-    function goOn(): void {
-        try {
-            // also for a bake that waits while nothing is drawn: the water may have changed since it was asked for
-            if (s) water.update(s, painter.images);
-
-            redraw();
-            release();
-        } catch (error) {
-            // out of canvas memory: whoever waits for the picture goes on with what there is
-            console.error('[terrain] painting the settlement failed', error);
-            release(true);
-        }
-    }
-
-    function goOnSoon(): void {
-        next ??= setTimeout(() => {
-            next = null;
-            goOn();
-        }, 0);
     }
 
     function show(a: SettlementFrame): void {
@@ -187,21 +136,7 @@ export function createSettlementPass(
         if (sheet) screen.draw(a, s, k(), sheet);
         else screen.clear(a);
 
-        if (sheets.busy) goOnSoon();
-    }
-
-    function draw(a: SettlementFrame): void {
-        last = a;
-
-        try {
-            show(a);
-        } catch (error) {
-            release(true);
-
-            throw error;
-        }
-
-        release();
+        if (sheets.busy) loop.goOnSoon();
     }
 
     function renderFull(frame: { w: number; h: number; time: number }, withTopAlpha: boolean): void {
@@ -211,7 +146,7 @@ export function createSettlementPass(
         water.update(s, painter.images);
 
         // the answer of the worker is no longer awaited, those who wait for it have to be told
-        if (water.busy) goOnSoon();
+        if (water.busy) loop.goOnSoon();
 
         water.finish(s);
 
@@ -259,28 +194,20 @@ export function createSettlementPass(
             else sheets.markAll();
         },
         setPaintedWater: water.setPainted,
-        draw,
-        painted: complete.wait,
-        ready() {
-            if (s && !disposed) water.update(s, painter.images);
-
-            return ready.wait();
-        },
+        draw: loop.draw,
+        painted: loop.painted,
+        ready: loop.ready,
         renderFull,
         baked: () => ({ topAlpha, water: water.field }),
         get animated() {
             return !!s && water.presentIn(s);
         },
         dispose() {
-            disposed = true;
-
-            if (next) clearTimeout(next);
-
+            loop.dispose();
             water.dispose();
             sheets.dispose();
             gl.deleteProgram(programs.water.program);
             gl.deleteProgram(programs.composite.program);
-            release();
         },
     };
 }

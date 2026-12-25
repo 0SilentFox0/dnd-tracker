@@ -82,6 +82,23 @@ function tilesOf({ rect, scale }: SheetView, w: number, h: number): Tile[] {
     return tiles;
 }
 
+/** The tiles under the boxes have to be painted anew. */
+function markTiles(d: Draft, boxes: readonly Box[], what: 'top' | 'all'): void {
+    if (boxes.length === 0) return;
+
+    const edge = SOFT_EDGE_PX / d.scale;
+
+    const wide = boxes.map(([x0, y0, x1, y1]): Box => [x0 - edge, y0 - edge, x1 + edge, y1 + edge]);
+
+    for (const t of d.tiles) {
+        if (t.dirty === 'all' || !wide.some((box) => meets(box, t.area))) continue;
+
+        if (t.dirty === 'no') d.left++;
+
+        if (t.dirty === 'no' || what === 'all') t.dirty = what;
+    }
+}
+
 /** A part of the settlement in one texture. It is painted tile by tile, each always the same way: what an edit left alone need not be painted again. */
 export function createTileSurface(gl: WebGL2RenderingContext, createCanvas: MakeCanvas, painter: LayerPainter): TileSurface {
     const shadows = createShadowCache(createCanvas);
@@ -163,19 +180,7 @@ export function createTileSurface(gl: WebGL2RenderingContext, createCanvas: Make
         mark(boxes, what) {
             const d = back ?? front;
 
-            if (!d || boxes.length === 0) return;
-
-            const edge = SOFT_EDGE_PX / d.scale;
-
-            const wide = boxes.map(([x0, y0, x1, y1]): Box => [x0 - edge, y0 - edge, x1 + edge, y1 + edge]);
-
-            for (const t of d.tiles) {
-                if (t.dirty === 'all' || !wide.some((box) => meets(box, t.area))) continue;
-
-                if (t.dirty === 'no') d.left++;
-
-                if (t.dirty === 'no' || what === 'all') t.dirty = what;
-            }
+            if (d) markTiles(d, boxes, what);
         },
         step(s) {
             const d = back ?? front;

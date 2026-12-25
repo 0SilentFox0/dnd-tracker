@@ -165,6 +165,41 @@ function createScratch(createCanvas: MakeCanvas): (w: number, h: number) => Canv
     };
 }
 
+/** Fills the settlement with a material; its picture becomes a canvas once. */
+function createFill(createCanvas: MakeCanvas) {
+    const textures = new Map<CanvasImageSource, HTMLCanvasElement>();
+
+    function textureOf(img: CanvasImageSource): HTMLCanvasElement {
+        const canvas = textures.get(img) ?? asCanvas(img, createCanvas);
+
+        textures.set(img, canvas);
+
+        return canvas;
+    }
+
+    return (t: CanvasRenderingContext2D, id: string, { tex, style }: GroundSource, s: { w: number; h: number }): void => {
+        const look = getMaterial(id).look[style];
+
+        const img = tex.get(look.texture) ?? null;
+
+        const pat = img && t.createPattern(textureOf(img), 'repeat');
+
+        pat?.setTransform(patMatrix(0, 0, 0, TEXTURE_SU_PER_PX));
+
+        fillMaterial(
+            t,
+            look,
+            style,
+            s,
+            pat &&
+                (() => {
+                    t.fillStyle = pat;
+                    t.fillRect(0, 0, s.w, s.h);
+                })
+        );
+    };
+}
+
 function maskRect({ w, h }: Layers, s: { w: number; h: number }, area: Box | undefined): DirtyRect {
     const [x0, y0, x1, y1] = area ?? [0, 0, s.w, s.h];
 
@@ -186,43 +221,7 @@ export function createSettlementGround(createCanvas: MakeCanvas = defaultCanvas)
 
     const scratch = createScratch(createCanvas);
 
-    const textures = new Map<CanvasImageSource, HTMLCanvasElement>();
-
-    function textureOf(path: string): HTMLCanvasElement | null {
-        const img = source!.tex.get(path);
-
-        if (!img) return null;
-
-        const canvas = textures.get(img) ?? asCanvas(img, createCanvas);
-
-        textures.set(img, canvas);
-
-        return canvas;
-    }
-
-    function fill(t: CanvasRenderingContext2D, id: string, s: { w: number; h: number }): void {
-        const { style } = source!;
-
-        const look = getMaterial(id).look[style];
-
-        const img = textureOf(look.texture);
-
-        const pat = img && t.createPattern(img, 'repeat');
-
-        pat?.setTransform(patMatrix(0, 0, 0, TEXTURE_SU_PER_PX));
-
-        fillMaterial(
-            t,
-            look,
-            style,
-            s,
-            pat &&
-                (() => {
-                    t.fillStyle = pat;
-                    t.fillRect(0, 0, s.w, s.h);
-                })
-        );
-    }
+    const fill = createFill(createCanvas);
 
     return {
         setSource(next) {
@@ -288,7 +287,7 @@ export function createSettlementGround(createCanvas: MakeCanvas = defaultCanvas)
                 const t = scratch(c.canvas.width, c.canvas.height);
 
                 t.setTransform(c.getTransform());
-                fill(t, l.id, s);
+                fill(t, l.id, source!, s);
                 t.globalCompositeOperation = 'destination-in';
                 t.imageSmoothingQuality = 'high';
                 t.drawImage(l.cover.canvas(), 0, 0, s.w, s.h);
