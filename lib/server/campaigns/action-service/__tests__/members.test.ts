@@ -10,6 +10,9 @@ const m = vi.hoisted(() => ({
     updateMany: vi.fn(),
     findCampaign: vi.fn(),
     terminate: vi.fn(),
+    countMembers: vi.fn(),
+    plan: vi.fn(),
+    assertLimit: vi.fn(),
 }));
 
 vi.mock('server-only', () => ({}));
@@ -20,10 +23,15 @@ vi.mock('@/lib/db', () => ({
             deleteMany: m.deleteMany,
             updateMany: m.updateMany,
             findMany: m.findMembers,
+            count: m.countMembers,
         },
         campaign: { update: vi.fn(), findUnique: m.findCampaign },
         worldSession: { findFirst: m.findSession },
     },
+}));
+vi.mock('@/lib/server/billing/entitlements', () => ({
+    getUserPlan: m.plan,
+    assertLimit: m.assertLimit,
 }));
 vi.mock('@/lib/cache/campaign-list', () => ({ invalidateCampaignLists: vi.fn() }));
 vi.mock('@/lib/server/content/access', () => ({ assertCan: vi.fn() }));
@@ -128,5 +136,48 @@ describe('revoked access ends the Pusher connections', () => {
         await setCampaignMemberRole(actor, 'm1', to);
 
         expect(m.terminate).toHaveBeenCalledTimes(times);
+    });
+});
+
+describe('a DM turned into a player takes a player seat', () => {
+    beforeEach(() => {
+        m.findCampaign.mockResolvedValue({ dmUserId: 'dm' });
+        m.findMember.mockResolvedValue({
+            campaignId: 'c1',
+            role: 'dm',
+            userId: 'u2',
+        });
+        m.countMembers.mockResolvedValue(6);
+        m.plan.mockResolvedValue('free');
+    });
+
+    it('is checked against the plan of the owner', async () => {
+        const full = new Error('plan limit');
+
+        m.assertLimit.mockImplementationOnce(() => {
+            throw full;
+        });
+
+        await expect(
+            setCampaignMemberRole(actor, 'm1', 'player')
+        ).rejects.toBe(full);
+        expect(m.plan).toHaveBeenCalledWith('dm');
+        expect(m.assertLimit).toHaveBeenCalledWith('free', 'players', 6);
+        expect(m.updateMany).not.toHaveBeenCalled();
+    });
+
+    it.each([
+        ['player', 'player'],
+        ['player', 'dm'],
+    ] as const)('%s -> %s takes none', async (from, to) => {
+        m.findMember.mockResolvedValue({
+            campaignId: 'c1',
+            role: from,
+            userId: 'u2',
+        });
+
+        await setCampaignMemberRole(actor, 'm1', to);
+
+        expect(m.assertLimit).not.toHaveBeenCalled();
     });
 });

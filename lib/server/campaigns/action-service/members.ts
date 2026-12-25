@@ -8,6 +8,7 @@ import {
     type CampaignRoleValue,
 } from '@/lib/constants/campaigns';
 import { prisma } from '@/lib/db';
+import { assertLimit, getUserPlan } from '@/lib/server/billing/entitlements';
 import { removeParticipant } from '@/lib/server/call/livekit';
 import { assertCan } from '@/lib/server/content/access';
 import { ContentError } from '@/lib/server/content/errors';
@@ -123,6 +124,19 @@ export async function setCampaignMemberRole(
 
             if (member.userId === campaign.dmUserId)
                 throw new ContentError(API_ERRORS.CANNOT_DEMOTE_OWNER, 400);
+
+            // the content write holds the campaign row, so a join cannot take the seat in between
+            if (member.role === CampaignRole.DM)
+                assertLimit(
+                    await getUserPlan(campaign.dmUserId),
+                    'players',
+                    await prisma.campaignMember.count({
+                        where: {
+                            campaignId: actor.campaignId,
+                            role: CampaignRole.PLAYER,
+                        },
+                    })
+                );
         }
 
         await prisma.campaignMember.updateMany({
