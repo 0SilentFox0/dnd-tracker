@@ -6,16 +6,16 @@ import { useCampaignSettingsForm } from '@/lib/hooks/campaigns/useCampaignSettin
 import { updateTrackSchema } from '@/lib/schemas/music';
 import { updateCampaignSettings } from '@/lib/server/campaigns/action-service/settings';
 import { updateCharacterSchema } from '@/lib/server/characters/core/update-character-schema';
-import { SpeciesProfileSchema } from '@/systems/wfrp/rules/public';
-import { parseRules } from '@/lib/utils/rules/schema';
-import { draftFields } from '@/systems/d20/server/draft/draft-data';
-import { draftInitial } from '@/systems/d20/server/draft/draft-initial';
-import { draftSchema } from '@/systems/d20/server/draft/draft-schema';
 import { buildTrackPatch, trackToDraft } from '@/lib/utils/audio/track-edit';
 import {
     changedCharacterFields,
     characterToFormData,
 } from '@/lib/utils/characters/character-form';
+import { parseRules } from '@/lib/utils/rules/schema';
+import { draftFields } from '@/systems/d20/server/draft/draft-data';
+import { draftInitial } from '@/systems/d20/server/draft/draft-initial';
+import { draftSchema } from '@/systems/d20/server/draft/draft-schema';
+import { SpeciesProfileSchema } from '@/systems/wfrp/rules/public';
 import { SpeciesProfileEditor } from '@/systems/wfrpcreation/ui/SpeciesProfileEditor';
 
 /** What the mocked campaign and profile mutations of the open form were given */

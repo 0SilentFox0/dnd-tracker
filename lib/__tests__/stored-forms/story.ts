@@ -9,10 +9,10 @@ import {
     writeRow,
 } from './harness';
 
+import { saveDeckHandler } from '@/app/api/campaigns/[id]/decks/deck-handlers';
 import {
     updateScenarioMetaHandler,
 } from '@/app/api/campaigns/[id]/scenario/[pageId]/page-handlers';
-import { saveDeckHandler } from '@/app/api/campaigns/[id]/decks/deck-handlers';
 import { usePageSaving } from '@/components/scenario/editor/inspector/usePageSaving';
 import { LEGEND_KINDS } from '@/lib/constants/scenario';
 import { createFormCarry, usePageForm } from '@/lib/hooks/scenario/usePageForm';
@@ -68,7 +68,7 @@ async function saveDeckDraft(row: Row, edit?: boolean) {
 
         const forms = server.slides.map((s, i) =>
             // the list of slides is fixed for the life of the case
-            // eslint-disable-next-line react-hooks/rules-of-hooks
+             
             useSlideForm(draft.draft.slides[i] ?? s, false, draft.dispatch)
         );
 

@@ -2,7 +2,6 @@
 import { cleanup } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import '@/lib/test/install-systems';
 import { BATTLE_FORMS, battleSent, loadedBattle } from './stored-forms/battle';
 import {
     CAMPAIGN_FORMS,
@@ -13,6 +12,8 @@ import { settled, type StoredForm, writeRow } from './stored-forms/harness';
 import { loadedRules, RULES_FORMS, rulesSent } from './stored-forms/rules';
 import { metaSent, STORY_FORMS } from './stored-forms/story';
 import { WORLD_FORMS, worldMutations } from './stored-forms/world';
+
+import '@/lib/test/install-systems';
 
 vi.mock('@/lib/db', async () => ({
     prisma: (await import('./stored-forms/harness')).fakePrisma,
