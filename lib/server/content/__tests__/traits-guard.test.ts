@@ -13,6 +13,7 @@ import {
     assertCampaignEffects,
     assertEffectsInComposition,
     assertLimitsInComposition,
+    foreignPartsOf,
     storedEffectOwners,
 } from '@/lib/server/content/traits-guard';
 import { dropForeignConditions } from '@/lib/server/content/traits-guard';
@@ -457,6 +458,34 @@ describe('assertSlotsInSystem', () => {
                     assertAbilitiesFit({ key }, abilities)
                 ).not.toThrow();
         }
+    });
+});
+
+describe('foreignPartsOf', () => {
+    const imp = {
+        name: 'Ogre',
+        abilities: [
+            {
+                effects: [
+                    { kind: 'restoreSpellSlot' },
+                    { kind: 'tempHp' },
+                ],
+                save: { ability: 'wisdom', dc: 13 },
+                limits: { legendaryCost: 1, perBattle: 1 },
+            },
+        ],
+    };
+
+    it('names what an imported row brings that the rules cannot play', () => {
+        expect(foreignPartsOf({ key: 'wfrp' }, [imp, { name: 'Rat' }])).toEqual(
+            [
+                {
+                    name: 'Ogre',
+                    parts: ['legendaryCost', 'save', 'restoreSpellSlot', 'tempHp'],
+                },
+            ]
+        );
+        expect(foreignPartsOf({ key: 'dnd5e' }, [imp])).toEqual([]);
     });
 });
 

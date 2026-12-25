@@ -248,6 +248,30 @@ function assertSlotsInSystem(
         throw new ContentError(API_ERRORS.SLOTS_UNSUPPORTED, 422);
 }
 
+/** What rows carry that these rules cannot play, to name to the DM where a source is taken as it is */
+export function foreignPartsOf(
+    system: SystemSelection,
+    rows: readonly { name: string; abilities?: readonly EffectOwner[] }[]
+): { name: string; parts: string[] }[] {
+    const limits = foreignLimits(system);
+
+    return rows.flatMap(({ name, abilities = [] }) => {
+        const parts = [
+            ...abilities.flatMap(limitKeys).filter((key) => limits.has(key)),
+            ...(hasSaves({ system }) ? [] : saveKeysOf(abilities)),
+            ...(hasSpellSlots({ system }) ? [] : slotKeysOf(abilities)),
+            ...(hasTempHp({ system })
+                ? []
+                : abilities
+                      .flatMap((a) => flatten(a.effects))
+                      .filter(needsTempHp)
+                      .map((e) => e.kind)),
+        ];
+
+        return parts.length ? [{ name, parts: [...new Set(parts)] }] : [];
+    });
+}
+
 /** What a write to a row must pass. An import of units checks only effects: it carries the rest over as the source had it, the editor names what does not fit */
 export function assertAbilitiesFit(
     system: SystemSelection,

@@ -3,7 +3,11 @@
 import { useMemo } from 'react';
 
 import { useCampaignRules } from '@/lib/hooks/campaigns';
-import { allowedEffectKinds, statsInComposition } from '@/lib/utils/abilities/editor';
+import {
+    allowedEffectKinds,
+    changeEffectKind,
+    statsInComposition,
+} from '@/lib/utils/abilities/editor';
 import { getAtPath } from '@/lib/utils/abilities/editor-paths';
 import { FORMULA_VARIABLES } from '@/lib/utils/abilities/engine/core/amount';
 import { variableNamesOf } from '@/lib/utils/abilities/engine/core/variables';
@@ -60,21 +64,24 @@ export function useAbilityComposition(campaignId: string) {
             (tempHp || !needsTempHp(e)) &&
             offers(e.flag ?? e.kind);
 
+        /** A new effect whose default option means nothing here takes the first that does */
+        const fitted = (effect: Effect): Effect =>
+            effect.kind === 'maneuver' && !offers(effect.maneuver)
+                ? {
+                      ...effect,
+                      maneuver: MANEUVERS.find(offers) ?? effect.maneuver,
+                  }
+                : effect;
+
         return {
             composition: c,
             tempHp,
             /** Whether the word (a field, trigger, condition or option) means anything in these rules */
             offers,
             offersKind: (kind: string) => inside({ kind }),
-            /** A new effect whose default option means nothing here takes the first that does */
-            fitted: (effect: Effect): Effect =>
-                effect.kind === 'maneuver' && !offers(effect.maneuver)
-                    ? {
-                          ...effect,
-                          maneuver:
-                              MANEUVERS.find(offers) ?? effect.maneuver,
-                      }
-                    : effect,
+            fitted,
+            changeKind: (...args: Parameters<typeof changeEffectKind>) =>
+                fitted(changeEffectKind(...args)),
             offersField: (field: FieldMeta, effect: object) =>
                 ((tempHp || !field.needsTempHp) &&
                     offers(field.name.split('.')[0])) ||

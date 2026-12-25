@@ -1,5 +1,4 @@
 import type { SystemMeta } from '@/lib/utils/rules/systems/meta';
-import { D20_RULE_NEEDS } from '@/systems/d20/constants/rule-needs';
 
 const WHOLE_CHALLENGE_RATINGS = Array.from({ length: 30 }, (_, i) => ({
     id: String(i + 1),
@@ -37,6 +36,32 @@ const LOG_SECRETS = [
     versusActor('battleActions.core.studyFooled'),
     versusActor('battleActions.core.stanchStopped'),
     versusActor('battleActions.core.stanchFailed'),
+] as const;
+
+const saves = (id: string) => ({ id, needs: 'saves' }) as const;
+
+const slots = (id: string) => ({ id, needs: 'slots' }) as const;
+
+/** Field names and vocabulary words that mean nothing without saving throws or spell slots */
+const RULE_NEEDS = [
+    saves('save'),
+    saves('saveEnds'),
+    saves('cureSave'),
+    saves('repeatSave'),
+    saves('saveAdvantage'),
+    saves('saveDisadvantage'),
+    saves('autoFailSave'),
+    saves('evasion'),
+    saves('savingThrow'),
+    saves('saveResult'),
+    saves('saveResolved'),
+    saves('failedSave'),
+    saves('escape'),
+    saves('fireBurst'),
+    slots('restoreSpellSlot'),
+    slots('restoreSpellSlotLevels'),
+    slots('drainSpellSlot'),
+    slots('spellSlots'),
 ] as const;
 
 export const D20_META = {
@@ -113,7 +138,7 @@ export const D20_META = {
         { model: 'Background', column: 'originFeatId', table: 'feats' },
     ],
     vocab: {
-        ruleNeeds: D20_RULE_NEEDS,
+        ruleNeeds: RULE_NEEDS,
         abilityLimits: [{ id: 'legendaryCost', needsActionTrigger: true }],
         attackFields: [{ id: 'cunningStrike', field: 'riders' }],
         logSecrets: LOG_SECRETS,

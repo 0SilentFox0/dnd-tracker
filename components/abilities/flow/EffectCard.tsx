@@ -19,7 +19,7 @@ import { useAbilityText } from '@/lib/hooks/abilities';
 import { useAbilityComposition } from '@/lib/hooks/abilities/useAbilityComposition';
 import { useSpellGroups } from '@/lib/hooks/spells';
 import { useTranslator } from '@/lib/i18n/use-translator';
-import { changeEffectKind, newEffect } from '@/lib/utils/abilities/editor';
+import { newEffect } from '@/lib/utils/abilities/editor';
 import { getAtPath, setAtPath } from '@/lib/utils/abilities/editor-paths';
 import { EFFECT_REGISTRY } from '@/lib/utils/abilities/registry/effects';
 import type { FieldMeta } from '@/lib/utils/abilities/registry/fields';
@@ -205,13 +205,11 @@ export function EffectCard({
                             extraKinds.some((x) => x.value === k)
                                 ? actions.onSwitchKind?.(k)
                                 : actions.onChange(
-                                      offer.fitted(
-                                          changeEffectKind(
-                                              effect,
-                                              k as EffectKind,
-                                              trigger,
-                                              t('defaultNote')
-                                          )
+                                      offer.changeKind(
+                                          effect,
+                                          k as EffectKind,
+                                          trigger,
+                                          t('defaultNote')
                                       )
                                   )
                         }

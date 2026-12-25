@@ -15,6 +15,7 @@ import { translateImportReport } from '@/lib/server/content/import/translate-rep
 import {
     assertEffectsInComposition,
     dropForeignConditions,
+    foreignPartsOf,
 } from '@/lib/server/content/traits-guard';
 import { newUnitCharacteristics } from '@/lib/server/content/unit-characteristics';
 import { abilitySpellIds } from '@/lib/utils/abilities/read';
@@ -83,5 +84,11 @@ export async function importUnits(ctx: OperationContext) {
 
     invalidate(actor, ReferenceKind.UNITS);
 
-    return droppedConditions ? { ...result, droppedConditions } : result;
+    const foreignParts = foreignPartsOf(rules.system, units);
+
+    return {
+        ...result,
+        ...(droppedConditions ? { droppedConditions } : {}),
+        ...(foreignParts.length ? { foreignParts } : {}),
+    };
 }

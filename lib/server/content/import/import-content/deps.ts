@@ -7,8 +7,8 @@ import {
     writeSlug,
 } from '@/lib/server/content/import/slug';
 import { assertKindActive } from '@/lib/server/content/kind-active';
-import { assertCampaignEffects } from '@/lib/server/content/traits-guard';
 import { CONTENT_RESOURCES } from '@/lib/server/content/resources';
+import { assertCampaignEffects } from '@/lib/server/content/traits-guard';
 import type { Actor } from '@/lib/utils/api/actor';
 import type { ImportKind } from '@/types/content-import';
 
