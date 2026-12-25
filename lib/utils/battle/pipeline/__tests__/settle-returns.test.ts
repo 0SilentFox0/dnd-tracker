@@ -157,6 +157,32 @@ describe('settleReturns', () => {
         ).toBeLessThanOrEqual(1);
     });
 
+    it('a host that vanished in the same action still releases its prey next to where it stood', () => {
+        const host = placed('h', { at: { x: 7, y: 7 } });
+
+        const swallowed = withMarker(placed('s', { at: { x: 1, y: 1 } }), {
+            mode: 'engulfed',
+            hostId: 'h',
+        });
+
+        const dismissed: BattleParticipant = {
+            ...host,
+            battleData: { ...host.battleData, position: undefined },
+        };
+
+        const { participants } = settleReturns(
+            [host, swallowed],
+            [dismissed, cleared(swallowed)],
+            map
+        );
+
+        const pos = byId(participants, 's').battleData.position!;
+
+        expect(
+            Math.max(Math.abs(pos.x - 7), Math.abs(pos.y - 7))
+        ).toBeLessThanOrEqual(1);
+    });
+
     it('host that leaves the map releases the swallowed creature too', () => {
         const host = withMarker(placed('h', { at: { x: 5, y: 5 } }), {
             mode: 'banish',

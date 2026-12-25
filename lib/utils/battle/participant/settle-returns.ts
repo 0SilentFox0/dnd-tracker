@@ -59,14 +59,15 @@ export function settleReturns(
 
         const state = offMapOf(was);
 
-        const host =
-            state?.mode === 'engulfed' && state.hostId
-                ? (findParticipant(next, state.hostId) ??
-                  findParticipant(before, state.hostId))
-                : undefined;
+        const hostId =
+            state?.mode === 'engulfed' ? state.hostId : undefined;
 
+        // a host dismissed by this very action is still listed, but stands nowhere
         const anchor: GridPoint | undefined =
-            host?.battleData.position ?? now.battleData.position;
+            (hostId
+                ? (findParticipant(next, hostId)?.battleData.position ??
+                  findParticipant(before, hostId)?.battleData.position)
+                : undefined) ?? now.battleData.position;
 
         if (
             !anchor ||

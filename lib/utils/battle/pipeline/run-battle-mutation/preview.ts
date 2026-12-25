@@ -96,7 +96,8 @@ export function readScenePreview(
         },
         unchanged,
         false,
-        loaded.meta.rules
+        loaded.meta.rules,
+        loaded.meta.mapState
     );
 
     return buildScenePreview(
