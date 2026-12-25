@@ -181,7 +181,8 @@ export function createSettlementGround(createCanvas: MakeCanvas = defaultCanvas)
 
     let layers: Layers | null = null;
 
-    let water: { version: number; value: PaintedWater | null } | null = null;
+    /** Versions of different pools say nothing about each other. */
+    let water: { pool: Coverage; version: number; value: PaintedWater | null } | null = null;
 
     const scratch = createScratch(createCanvas);
 
@@ -311,9 +312,11 @@ export function createSettlementGround(createCanvas: MakeCanvas = defaultCanvas)
         water() {
             if (!layers) return null;
 
+            const { pool } = layers;
+
             const value = waterOf(layers);
 
-            if (water?.version !== layers.pool.version) water = { version: layers.pool.version, value };
+            if (water?.pool !== pool || water.version !== pool.version) water = { pool, version: pool.version, value };
 
             return water.value;
         },

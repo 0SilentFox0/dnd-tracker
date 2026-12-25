@@ -161,6 +161,21 @@ describe('createSettlementGround', () => {
             expect(ground.water()).toBe(water);
         });
 
+        it('a second water beside the first one is water too', () => {
+            const { ground, set } = painted();
+
+            const next = { ...scene(), materials: [...scene().materials, 'harbor-water'] };
+
+            expect(ground.water()?.mask[30 * 256 + 218]).toBe(0);
+            // in a block that holds the river already, so that both count the same number of blocks
+            paintDab(set, 2, { ...STROKE, x: 218, radius: 5 }, 'paint');
+            ground.follow(next, []);
+
+            expect(ground.water()?.mask[30 * 256 + 218]).toBe(255);
+            expect(ground.water()?.mask).toEqual(groundWaterExtra(next, set)?.mask);
+            expect(ground.water()).toBe(ground.water());
+        });
+
         it('paints the part of a material that came or went, or whose picture has arrived', () => {
             const { ground, set } = painted();
 
