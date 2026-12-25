@@ -48,14 +48,20 @@ function EditForm({
 
     const [volume, setVolume] = useState(sound.volume);
 
-    const [color, setColor] = useState(sound.color ?? DEFAULT_COLOR);
+    const [color, setColor] = useState<string | null>(sound.color);
 
     const trimmed = name.trim();
 
     const save = async () => {
         const ok = await update.mutateOk({
             id: sound.id,
-            patch: { name: trimmed, icon, volume, color },
+            // an untouched label or colour is a default, not a value of the row
+            patch: {
+                ...(trimmed !== label && { name: trimmed }),
+                icon,
+                volume,
+                ...(color !== null && { color }),
+            },
         });
 
         if (ok) onClose();
@@ -138,7 +144,7 @@ function EditForm({
                     {t('edit.color')}
                     <Input
                         type="color"
-                        value={color}
+                        value={color ?? DEFAULT_COLOR}
                         className="h-9 w-16 p-1"
                         onChange={(e) => setColor(e.target.value)}
                     />

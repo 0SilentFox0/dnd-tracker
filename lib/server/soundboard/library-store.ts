@@ -267,5 +267,11 @@ export async function discardUploadedSound(
     if (!soundPathOwnedBy(path, userId))
         throw new ContentError(API_ERRORS.FORBIDDEN, 403);
 
-    await removeSoundObject(path);
+    // the client discards after any failed save, also when only the answer was lost
+    const saved = await prisma.soundLibraryItem.findFirst({
+        where: { userId, url: { endsWith: `/${path}` } },
+        select: { id: true },
+    });
+
+    if (!saved) await removeSoundObject(path);
 }

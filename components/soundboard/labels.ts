@@ -6,7 +6,8 @@ import type { LibrarySound, SoundPreset } from '@/types/soundboard';
 export function useSoundLabel(sound: LibrarySound): string {
     const t = useTranslator();
 
-    return sound.name ?? (sound.nameKey ? t(sound.nameKey) : '');
+    // a sound added from a link is saved without a name
+    return sound.name ?? t(sound.nameKey ?? 'soundboard.upload.defaultName');
 }
 
 // starter presets arrive as translation keys, user presets as plain names

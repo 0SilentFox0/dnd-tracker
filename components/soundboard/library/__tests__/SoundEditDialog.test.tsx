@@ -11,11 +11,12 @@ import type { LibrarySound, SoundPreset } from '@/types/soundboard';
 const mocks = vi.hoisted(() => ({
     confirm: vi.fn().mockResolvedValue(true),
     remove: vi.fn().mockResolvedValue(true),
+    update: vi.fn().mockResolvedValue(true),
 }));
 
 vi.mock('@/lib/hooks/soundboard', () => ({
     useLibraryMutations: () => ({
-        update: { mutateOk: vi.fn(), isPending: false },
+        update: { mutateOk: mocks.update, isPending: false },
         remove: { mutateOk: mocks.remove },
     }),
 }));
@@ -72,5 +73,25 @@ describe('SoundEditDialog', () => {
         await waitFor(() => expect(mocks.remove).toHaveBeenCalledWith('s1'));
         expect(mocks.confirm.mock.calls[0][0].title).toContain('Camp, Battle');
         expect(mocks.confirm.mock.calls[0][0].title).not.toContain('Other');
+    });
+
+    it('save without a change keeps the missing name and color', async () => {
+        await renderWithIntl(
+            <SoundEditDialog
+                sound={{ ...sound, name: null }}
+                presets={presets}
+                onClose={vi.fn()}
+            />,
+            { locale: 'en', namespaces: ['common', 'soundboard'] }
+        );
+
+        fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+        await waitFor(() =>
+            expect(mocks.update).toHaveBeenCalledWith({
+                id: 's1',
+                patch: { icon: 'volume-2', volume: 1 },
+            })
+        );
     });
 });

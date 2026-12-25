@@ -80,6 +80,7 @@ vi.mock('@/lib/supabase/soundboard-storage', () => ({
 import {
     createLibrarySound,
     deleteLibrarySound,
+    discardUploadedSound,
     findPlayableFor,
     getLibrary,
 } from '../library-store';
@@ -306,5 +307,32 @@ describe('library store', () => {
             url: '/sfx/thunder.mp3',
         });
         expect(await findPlayableFor('u1', 'builtin:nope')).toBeNull();
+    });
+});
+
+describe('discardUploadedSound', () => {
+    beforeEach(() => {
+        vi.clearAllMocks();
+        h.owned.mockReturnValue(true);
+    });
+
+    it('keeps a file that a saved sound plays: the answer of the save was lost', async () => {
+        items.findFirst.mockResolvedValue({ id: 's1' });
+
+        await discardUploadedSound('u1', 'u1/a.mp3');
+
+        expect(items.findFirst).toHaveBeenCalledWith({
+            where: { userId: 'u1', url: { endsWith: '/u1/a.mp3' } },
+            select: { id: true },
+        });
+        expect(h.remove).not.toHaveBeenCalled();
+    });
+
+    it('removes an upload that no sound points at', async () => {
+        items.findFirst.mockResolvedValue(null);
+
+        await discardUploadedSound('u1', 'u1/a.mp3');
+
+        expect(h.remove).toHaveBeenCalledWith('u1/a.mp3');
     });
 });
