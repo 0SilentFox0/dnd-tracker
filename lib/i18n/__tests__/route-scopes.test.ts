@@ -211,7 +211,6 @@ const ROUTE_SCOPE_UNUSED_ALLOWED: {
         route: '[id]/dm/classes',
         ns: [
             'characterProfile',
-            'rest',
             'races',
             'backgrounds',
             'skills',
@@ -227,7 +226,6 @@ const ROUTE_SCOPE_UNUSED_ALLOWED: {
             'skills',
             'artifacts',
             'characterProfile',
-            'rest',
         ],
         reason: PACK,
     },
@@ -252,7 +250,6 @@ const ROUTE_SCOPE_UNUSED_ALLOWED: {
         route: '[id]/dm/backgrounds',
         ns: [
             'characterProfile',
-            'rest',
             'races',
             'skills',
             'artifacts',
@@ -266,7 +263,6 @@ const ROUTE_SCOPE_UNUSED_ALLOWED: {
             'skills',
             'artifacts',
             'characterProfile',
-            'rest',
         ],
         reason: PACK,
     },
@@ -357,7 +353,7 @@ const ROUTE_SCOPE_UNUSED_ALLOWED: {
     },
     {
         route: '[id]/dm/system',
-        ns: ['characterProfile', 'rest', 'races'],
+        ns: ['characterProfile', 'races'],
         reason: PACK,
     },
 ];
