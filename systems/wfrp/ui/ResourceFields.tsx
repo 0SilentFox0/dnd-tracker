@@ -16,7 +16,7 @@ export function ResourceFields({ values, onChange }: ResourceFieldsProps) {
     const t = useTranslations('rest.resources');
 
     return (
-        <div className="grid grid-cols-3 gap-2">
+        <div className="col-span-3 grid grid-cols-3 gap-3">
             {FIELDS.map(({ key, max }) => (
                 <div key={key} className="min-w-0">
                     <Label htmlFor={`res-${key}`}>{t(key)}</Label>
