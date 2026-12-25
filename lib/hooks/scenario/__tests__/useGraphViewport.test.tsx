@@ -154,6 +154,17 @@ describe('useGraphViewport', () => {
         expect(centre()).toEqual([10, 20]);
     });
 
+    it('a sideways swipe of a trackpad pans and keeps the zoom', () => {
+        const { svg } = setup();
+
+        const wheel = createEvent.wheel(svg, { deltaX: 40, deltaY: 0 });
+
+        fireEvent(svg, wheel);
+
+        // scale 2
+        expect(view.box).toEqual({ x: 30, y: -250, w: 1200, h: 900 });
+    });
+
     it('the wheel keeps the point under the cursor', () => {
         const { svg } = setup();
 

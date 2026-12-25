@@ -146,8 +146,8 @@ describe('panBy', () => {
         });
         expect(panBy({ zoom: 1, x: -10, y: -10 }, 999, 999, big)).toEqual({
             zoom: 1,
-            x: 0,
-            y: 0,
+            x: 200,
+            y: 150,
         });
     });
 });
@@ -222,14 +222,14 @@ describe('corners of the map at the largest zoom', () => {
         [800, 0],
         [0, 600],
         [800, 600],
-    ])('a drag shows the corner %d:%d', (x, y) => {
+    ])('a drag brings the corner %d:%d to the middle of the screen', (x, y) => {
         const near = zoomAround(fitAllCamera(big), 100, { x: 200, y: 150 }, big);
 
         const cam = panBy(near, x ? -1e6 : 1e6, y ? -1e6 : 1e6, big);
 
         expect(cam.zoom).toBe(big.bounds.max);
-        expect(cam.x + x * cam.zoom).toBeCloseTo(x ? big.avail.width : 0);
-        expect(cam.y + y * cam.zoom).toBeCloseTo(y ? big.avail.height : 0);
+        expect(cam.x + x * cam.zoom).toBeCloseTo(big.avail.width / 2);
+        expect(cam.y + y * cam.zoom).toBeCloseTo(big.avail.height / 2);
     });
 });
 
@@ -339,5 +339,52 @@ describe('homeCamera / keepCentre', () => {
 
         expect((150 - cam.x) / cam.zoom).toBeCloseTo(200);
         expect((100 - cam.y) / cam.zoom).toBeCloseTo(150);
+    });
+});
+
+describe('gestures: the middle of the screen stays over the map', () => {
+    const narrow: Frame = {
+        avail: { width: 1000, height: 500 },
+        content: { width: 100, height: 400 },
+        bounds: { min: 1, max: 8 },
+        pad: 16,
+    };
+
+    const overview = fitAllCamera(narrow);
+
+    const at = { x: 530, y: 100 };
+
+    const seen = (c: { zoom: number; x: number; y: number }) => ({ x: (at.x - c.x) / c.zoom, y: (at.y - c.y) / c.zoom });
+
+    it('zooms into the point under the cursor while the map is narrower than the screen', () => {
+        const next = zoomAround(overview, 1.5, at, narrow);
+
+        expect(seen(next).x).toBeCloseTo(seen(overview).x, 9);
+        expect(seen(next).y).toBeCloseTo(seen(overview).y, 9);
+    });
+
+    it('brings every edge to the middle at any zoom', () => {
+        const zoomed = { zoom: 8, x: 100, y: -1000 };
+
+        expect(panBy(zoomed, 1e5, 1e5, narrow)).toEqual({ zoom: 8, x: 500, y: 250 });
+        expect(panBy(zoomed, -1e5, -1e5, narrow)).toEqual({ zoom: 8, x: -300, y: -2950 });
+        expect(panBy(overview, 40, 0, narrow).x).toBe(overview.x + 40);
+    });
+
+    it('centres the map again when the zoom out arrives at the whole map', () => {
+        const off = panBy(zoomAround(overview, 2, at, narrow), 300, 0, narrow);
+
+        expect(zoomAround(off, 0.1, at, narrow)).toEqual(overview);
+    });
+
+    it('keeps the view of the user on a resize, and a resting camera at rest', () => {
+        const to = { ...narrow, avail: { width: 600, height: 500 } };
+
+        const moved = { zoom: 8, x: 500, y: -1000 };
+
+        const kept = keepCentre(moved, narrow, to);
+
+        expect((300 - kept.x) / kept.zoom).toBeCloseTo((500 - moved.x) / moved.zoom);
+        expect(keepCentre(overview, narrow, to)).toEqual(fitAllCamera(to));
     });
 });

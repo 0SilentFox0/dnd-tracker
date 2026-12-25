@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { usePanPinch } from '@/lib/hooks/common';
-import { wheelDeltaPx } from '@/lib/utils/common/camera';
+import { wheelDeltaPx, wheelSwipe } from '@/lib/utils/common/camera';
 import type {
     PositionedGraph,
     PositionedNode,
@@ -91,19 +91,28 @@ export function useGraphViewport(
         [frameOf]
     );
 
+    const panBy = useCallback(
+        (dx: number, dy: number) => setBox((b) => panBox(b, dx, dy, frameOf(b).frame)),
+        [frameOf]
+    );
+
     const gestures = usePanPinch<SVGSVGElement>({
         panLocked: false,
         releaseIdleMouse: true,
         resumePanAfterPinch: true,
         containerRef: svgRef,
-        onPan: (dx, dy) => setBox((b) => panBox(b, dx, dy, frameOf(b).frame)),
+        onPan: panBy,
         onPinch: ({ factor, mx, my }, rect) => {
             if (factor > 0)
                 zoomAt(1 / factor, rect.left + mx, rect.top + my);
         },
         onWheel: (e) => {
             e.preventDefault();
-            zoomAt(Math.exp(wheelDeltaPx(e) * WHEEL_K), e.clientX, e.clientY);
+
+            const swipe = wheelSwipe(e);
+
+            if (swipe) panBy(swipe.x, swipe.y);
+            else zoomAt(Math.exp(wheelDeltaPx(e) * WHEEL_K), e.clientX, e.clientY);
         },
     });
 

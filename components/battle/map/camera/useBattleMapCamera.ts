@@ -124,7 +124,7 @@ export function useBattleMapCamera({
         offset,
         zoomIn,
         zoomOut,
-        canRecenter: cameraMode ? !!selfTarget || !!cameraTarget : zoom > 1,
-        userMoved: cameraMode ? camera.userMoved : zoom > 1,
+        canRecenter: cameraMode ? !!selfTarget || !!cameraTarget : zoom > 1 || camera.userMoved,
+        userMoved: cameraMode ? camera.userMoved : zoom > 1 || camera.userMoved,
     };
 }

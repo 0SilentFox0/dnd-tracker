@@ -35,12 +35,8 @@ function setup(options?: Parameters<typeof useViewport>[0]) {
 
 const wheel = (el: HTMLElement, deltaY: number) =>
     el.dispatchEvent(
-        new WheelEvent('wheel', {
-            deltaY,
-            clientX: 200,
-            clientY: 150,
-            cancelable: true,
-        })
+        // happy-dom's WheelEvent keeps no pointer position
+        Object.assign(new WheelEvent('wheel', { deltaY, cancelable: true }), { clientX: 200, clientY: 150 })
     );
 
 const ptr = (type: 'onPointerDown' | 'onPointerMove', x: number, y: number) =>
@@ -129,5 +125,38 @@ describe('useViewport', () => {
         act(() => result.current.focusOn(0.8, 0.7, 1));
 
         expect(result.current.zoom).toBe(2);
+    });
+});
+
+describe('useViewport: the edge rule', () => {
+    const swipe = (el: HTMLElement, deltaX: number) =>
+        el.dispatchEvent(new WheelEvent('wheel', { deltaX, deltaY: 0, cancelable: true }));
+
+    it('a sideways swipe pans a zoomed map and keeps the zoom', () => {
+        const { result, el } = setup();
+
+        act(() => {
+            wheel(el, -100);
+        });
+
+        const before = result.current;
+
+        act(() => {
+            swipe(el, 30);
+        });
+
+        expect(result.current.zoom).toBe(before.zoom);
+        expect(result.current.offset.x).toBeCloseTo(before.offset.x - 30);
+    });
+
+    it('brings an edge to the middle of the sheet', () => {
+        const { result, el } = setup({ maxZoom: 3 });
+
+        act(() => {
+            for (let i = 0; i < 30; i++) wheel(el, -100);
+        });
+        act(() => result.current.panBy(1e5, -1e5));
+
+        expect(result.current.offset).toEqual({ x: 200, y: 150 - 900 });
     });
 });

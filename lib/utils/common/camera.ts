@@ -14,8 +14,10 @@ export interface Camera extends Point {
 export interface CameraLimits {
     min: number;
     max: number;
-    /** Moves a camera back to where the content may rest. */
+    /** Where the user may take the camera. */
     hold(cam: Camera): Camera;
+    /** Where it goes on its own and when a zoom out arrives at `min`: centred, without a gap. `hold` when absent. */
+    rest?(cam: Camera): Camera;
 }
 
 export const ORIGIN: Point = { x: 0, y: 0 };
@@ -39,18 +41,32 @@ export const showAt = (p: Point, at: Point, zoom: number): Camera => ({
     y: at.y - p.y * zoom,
 });
 
-/** Zooms by `factor`; the content under the screen point `at` stays there. */
+/**
+ * The edge rule of every map: the middle of the screen stays over the content (`[0, w] x [0, h]`), so each edge can be
+ * brought there and a zoom in around a point of the content never slides.
+ */
+export function holdMiddle(cam: Camera, middle: Point, w: number, h: number): Camera {
+    const seen = toContent(cam, middle);
+
+    const kept = { x: clamp(seen.x, 0, w), y: clamp(seen.y, 0, h) };
+
+    return kept.x === seen.x && kept.y === seen.y ? cam : showAt(kept, middle, cam.zoom);
+}
+
+/** Zooms by `factor`; the content under the screen point `at` stays there, as far as the limits let it. */
 export function zoomCamera(
     cam: Camera,
     factor: number,
     at: Point,
-    { min, max, hold }: CameraLimits
+    { min, max, hold, rest = hold }: CameraLimits
 ): Camera {
     const zoom = clamp(cam.zoom * factor, min, max);
 
-    return hold(
-        zoom === cam.zoom ? cam : showAt(toContent(cam, at), at, zoom)
-    );
+    if (zoom === cam.zoom) return hold(cam);
+
+    const next = showAt(toContent(cam, at), at, zoom);
+
+    return zoom === min && factor < 1 ? rest(next) : hold(next);
 }
 
 export const panCamera = (
@@ -60,13 +76,13 @@ export const panCamera = (
     { hold }: Pick<CameraLimits, 'hold'>
 ): Camera => hold({ ...cam, x: cam.x + dx, y: cam.y + dy });
 
-/** `showAt` as far as the limits let it. */
+/** `showAt` at rest. */
 export const aimCamera = (
     p: Point,
     at: Point,
     zoom: number,
-    { min, max, hold }: CameraLimits
-): Camera => hold(showAt(p, at, clamp(zoom, min, max)));
+    { min, max, hold, rest = hold }: CameraLimits
+): Camera => rest(showAt(p, at, clamp(zoom, min, max)));
 
 export function clampOffset(
     o: number,
@@ -100,7 +116,7 @@ export interface SheetBounds {
     crop?: Point;
 }
 
-/** Content that fills its `w` x `h` sheet at zoom 1 and never leaves a gap; `crop` is how far it reaches past the sheet. */
+/** Content that fills its `w` x `h` sheet at zoom 1 and rests without a gap; `crop` is how far it reaches past the sheet. */
 export const sheetLimits = (
     { min, max, crop }: SheetBounds,
     w: number,
@@ -108,7 +124,8 @@ export const sheetLimits = (
 ): CameraLimits => ({
     min,
     max,
-    hold: ({ zoom, x, y }) => ({
+    hold: (cam) => holdMiddle(cam, { x: w / 2, y: h / 2 }, w, h),
+    rest: ({ zoom, x, y }) => ({
         zoom,
         x: clampOffset(x, zoom, w, crop?.x),
         y: clampOffset(y, zoom, h, crop?.y),
@@ -132,4 +149,18 @@ export function wheelDeltaPx(e: { deltaY: number; deltaMode: number }) {
         -WHEEL_MAX_PX,
         WHEEL_MAX_PX
     );
+}
+
+/** The pan of a sideways wheel (trackpad swipe, Shift + wheel); null when the event is a zoom. */
+export function wheelSwipe(e: {
+    deltaX: number;
+    deltaY: number;
+    deltaMode: number;
+    ctrlKey: boolean;
+}): Point | null {
+    if (e.ctrlKey || !(Math.abs(e.deltaX) > Math.abs(e.deltaY))) return null;
+
+    const k = e.deltaMode === 1 ? WHEEL_LINE_PX : 1;
+
+    return { x: -e.deltaX * k, y: -e.deltaY * k };
 }

@@ -48,6 +48,20 @@ describe('useTerrainViewport', () => {
         expect(onChange).toHaveBeenCalled();
     });
 
+    it('pans, and does not zoom, on a sideways swipe of a trackpad', () => {
+        const { hook } = setup();
+
+        const before = hook.result.current.view;
+
+        act(() =>
+            hook.result.current.gestures.onWheel({ clientX: 250, clientY: 125, deltaX: 40, deltaY: 0, deltaMode: 0, preventDefault: vi.fn() })
+        );
+
+        expect(hook.result.current.view.zoom).toBe(before.zoom);
+        // 40 css px are 80 backing px at dpr 2
+        expect(hook.result.current.view.x).toBeCloseTo(before.x + 80 / before.zoom);
+    });
+
     it('zooms around the pointer on a wheel notch', () => {
         const { hook } = setup();
 

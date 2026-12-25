@@ -9,7 +9,7 @@ import {
 } from 'react';
 
 import { useReducedMotion } from '@/lib/hooks/common';
-import { clampCamera, easeCamera, type Frame } from '@/lib/utils/battle/camera';
+import { easeCamera, type Frame, holdCamera } from '@/lib/utils/battle/camera';
 import { type Camera, IDENTITY } from '@/lib/utils/common/camera';
 
 export function useCameraFlight(frameRef: RefObject<Frame | null>) {
@@ -50,7 +50,7 @@ export function useCameraFlight(frameRef: RefObject<Frame | null>) {
             cancelAnimation();
 
             if (reducedMotion) {
-                updateCamera(clampCamera(to, activeFrame));
+                updateCamera(holdCamera(to, activeFrame));
 
                 return;
             }
@@ -67,7 +67,7 @@ export function useCameraFlight(frameRef: RefObject<Frame | null>) {
                 const t = Math.min(1, (now - started) / 350);
 
                 updateCamera(
-                    clampCamera(
+                    holdCamera(
                         easeCamera(from, to, t, currentFrame.avail),
                         currentFrame
                     )

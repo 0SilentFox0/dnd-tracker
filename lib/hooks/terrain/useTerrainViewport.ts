@@ -8,7 +8,7 @@ import { useSpaceHeld } from './useSpaceHeld';
 
 import type { PinchStep } from '@/lib/hooks/common';
 import type { TerrainView } from '@/lib/utils/canvas/terrain/renderer-types';
-import { wheelDeltaPx } from '@/lib/utils/common/camera';
+import { wheelDeltaPx, wheelSwipe } from '@/lib/utils/common/camera';
 import type { Size } from '@/lib/utils/terrain/viewport';
 
 const WHEEL_DIVISOR = 500;
@@ -24,7 +24,9 @@ interface PointerLike {
 interface WheelLike {
     clientX: number;
     clientY: number;
+    deltaX?: number;
     deltaY: number;
+    ctrlKey?: boolean;
     deltaMode: number;
     preventDefault(): void;
 }
@@ -75,6 +77,15 @@ export function useTerrainViewport({
 
     const onWheel = (e: WheelLike) => {
         e.preventDefault();
+
+        const swipe = wheelSwipe({ deltaX: 0, ctrlKey: false, ...e });
+
+        if (swipe) {
+            panBy(swipe.x, swipe.y);
+
+            return;
+        }
+
         zoomBy(2 ** (-wheelDeltaPx(e) / WHEEL_DIVISOR), e);
     };
 

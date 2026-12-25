@@ -24,28 +24,28 @@ exports[`useViewport: the whole life of the view > a map cropped by its sheet 1`
   ],
   "pan": [
     1.21,
-    -40.7,
-    -63,
+    -4.4,
+    -112.4,
   ],
   "pan at the lower limit": [
     0.6,
-    80,
-    60,
+    140,
+    110,
   ],
   "pan before any zoom": [
     1,
-    50,
-    0,
+    80,
+    -40,
   ],
   "pan past the far edge": [
     1.21,
-    -134,
-    -63,
+    -284,
+    -213,
   ],
   "pinch out and move": [
     1.864069,
-    -264.400215,
-    -145.358489,
+    -518.591497,
+    -399.549771,
   ],
   "reset": [
     1,
@@ -64,13 +64,13 @@ exports[`useViewport: the whole life of the view > a map cropped by its sheet 1`
   ],
   "wheel in twice": [
     1.21,
-    9.3,
-    -24,
+    45.6,
+    -72.4,
   ],
   "wheel out": [
     1.1,
-    -90,
-    -30,
+    -240,
+    -180,
   ],
   "wheel to the lower limit": [
     0.6,
@@ -84,8 +84,8 @@ exports[`useViewport: the whole life of the view > a map cropped by its sheet 1`
   ],
   "zoom button": [
     2.42329,
-    -403.72028,
-    -233.966036,
+    -734.168946,
+    -564.414702,
   ],
 }
 `;
@@ -114,8 +114,8 @@ exports[`useViewport: the whole life of the view > a map smaller than its sheet 
   ],
   "pan": [
     1.21,
-    -84,
-    -63,
+    -101.2,
+    -64,
   ],
   "pan at the lower limit": [
     0.8,
@@ -129,13 +129,13 @@ exports[`useViewport: the whole life of the view > a map smaller than its sheet 
   ],
   "pan past the far edge": [
     1.21,
-    -84,
-    -63,
+    -284,
+    -213,
   ],
   "pinch out and move": [
     1.864069,
-    -179.669788,
-    -145.358489,
+    -518.591497,
+    -399.549771,
   ],
   "reset": [
     1,
@@ -159,8 +159,8 @@ exports[`useViewport: the whole life of the view > a map smaller than its sheet 
   ],
   "wheel out": [
     1.1,
-    -40,
-    -30,
+    -240,
+    -180,
   ],
   "wheel to the lower limit": [
     0.8,
@@ -174,8 +174,8 @@ exports[`useViewport: the whole life of the view > a map smaller than its sheet 
   ],
   "zoom button": [
     2.42329,
-    -293.570725,
-    -233.966036,
+    -734.168946,
+    -564.414702,
   ],
 }
 `;
@@ -204,8 +204,8 @@ exports[`useViewport: the whole life of the view > a map that fits its sheet 1`]
   ],
   "pan": [
     1.21,
-    -84,
-    -63,
+    -101.2,
+    -64,
   ],
   "pan at the lower limit": [
     1,
@@ -219,13 +219,13 @@ exports[`useViewport: the whole life of the view > a map that fits its sheet 1`]
   ],
   "pan past the far edge": [
     1.21,
-    -84,
-    -63,
+    -284,
+    -213,
   ],
   "pinch out and move": [
     1.864069,
-    -179.669788,
-    -145.358489,
+    -518.591497,
+    -399.549771,
   ],
   "reset": [
     1,
@@ -249,8 +249,8 @@ exports[`useViewport: the whole life of the view > a map that fits its sheet 1`]
   ],
   "wheel out": [
     1.1,
-    -40,
-    -30,
+    -240,
+    -180,
   ],
   "wheel to the lower limit": [
     1,
@@ -264,8 +264,8 @@ exports[`useViewport: the whole life of the view > a map that fits its sheet 1`]
   ],
   "zoom button": [
     2.42329,
-    -293.570725,
-    -233.966036,
+    -734.168946,
+    -564.414702,
   ],
 }
 `;

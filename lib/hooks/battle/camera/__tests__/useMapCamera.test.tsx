@@ -350,3 +350,21 @@ describe('useMapCamera', () => {
         );
     });
 });
+
+describe('useMapCamera: sideways swipe of a trackpad', () => {
+    beforeEach(() => {
+        vi.useFakeTimers();
+    });
+
+    it('pans the map and keeps the zoom', () => {
+        const { result, el } = setup({ follow: { currentId: null, target: null, self: null, enabled: false } });
+
+        const before = result.current.camera;
+
+        act(() => {
+            el.dispatchEvent(wheelEvent({ deltaX: 30, deltaY: 0, cancelable: true }));
+        });
+
+        expect(result.current.camera).toEqual({ ...before, x: before.x - 30 });
+    });
+});

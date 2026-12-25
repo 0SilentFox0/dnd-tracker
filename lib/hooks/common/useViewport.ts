@@ -18,6 +18,7 @@ import {
     type SheetBounds,
     sheetLimits,
     wheelFactor,
+    wheelSwipe,
     zoomCamera,
 } from '@/lib/utils/common/camera';
 
@@ -120,6 +121,14 @@ export function useViewport({
 
             e.preventDefault();
 
+            const swipe = wheelSwipe(e);
+
+            if (swipe) {
+                panBy(swipe.x, swipe.y, rect);
+
+                return;
+            }
+
             const at = { x: e.clientX - rect.left, y: e.clientY - rect.top };
 
             const factor = wheelFactor(e);
@@ -163,11 +172,11 @@ export function useViewport({
 
             const { crop, min } = bounds.current;
 
-            const { hold } = limitsOf(rect);
+            const { hold, rest = hold } = limitsOf(rect);
 
             setView((v) =>
                 crop && rect
-                    ? hold({
+                    ? (v.zoom > 1 ? hold : rest)({
                           zoom: Math.max(v.zoom, min),
                           x: v.x * k,
                           y: v.y * k,

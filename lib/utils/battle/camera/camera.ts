@@ -4,6 +4,7 @@ import {
     type Camera,
     type CameraLimits,
     clampAxisOffset,
+    holdMiddle,
     panCamera,
     type Point,
     showAt,
@@ -89,6 +90,19 @@ export function needsCamera(view: MapView): boolean {
     return view.grow > 1;
 }
 
+/** Where the user may take the camera: the edge rule of every map. */
+export function holdCamera(cam: Camera, frame: Frame): Camera {
+    const zoom = clamp(cam.zoom, frame.bounds.min, frame.bounds.max);
+
+    return holdMiddle(
+        zoom === cam.zoom ? cam : { ...cam, zoom },
+        centreOf(frame.avail),
+        frame.content.width,
+        frame.content.height
+    );
+}
+
+/** Where the camera rests when it moves on its own: a map that fits is centred, a larger one leaves no gap. */
 export function clampCamera(cam: Camera, frame: Frame): Camera {
     const zoom = clamp(cam.zoom, frame.bounds.min, frame.bounds.max);
 
@@ -112,7 +126,8 @@ export function clampCamera(cam: Camera, frame: Frame): Camera {
 
 const limitsOf = (frame: Frame): CameraLimits => ({
     ...frame.bounds,
-    hold: (cam) => clampCamera(cam, frame),
+    hold: (cam) => holdCamera(cam, frame),
+    rest: (cam) => clampCamera(cam, frame),
 });
 
 const centreOf = ({ width, height }: Size): Point => ({
@@ -153,14 +168,18 @@ export function homeCamera(home: CameraHome, frame: Frame, zoom = 0): Camera {
         : fitAllCamera(frame);
 }
 
+const sameCamera = (a: Camera, b: Camera) =>
+    Math.abs(a.x - b.x) < 0.5 && Math.abs(a.y - b.y) < 0.5 && a.zoom === b.zoom;
+
 /** The camera of a resized frame: the content point in the middle stays there */
 export function keepCentre(cam: Camera, from: Frame, to: Frame): Camera {
     const middle = toContent(cam, centreOf(from.avail));
 
-    return snapCamera(
-        clampCamera(showAt(middle, centreOf(to.avail), cam.zoom), to),
-        to
-    );
+    const next = showAt(middle, centreOf(to.avail), cam.zoom);
+
+    return sameCamera(cam, clampCamera(cam, from))
+        ? snapCamera(clampCamera(next, to), to)
+        : holdCamera(next, to);
 }
 
 export function snapCamera(cam: Camera, frame: Frame): Camera {

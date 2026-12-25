@@ -7,7 +7,7 @@ exports[`battle camera: a long walk > big map of the DM 1`] = `
     "y": -1241.3244974343934,
     "zoom": 2.1769598928477563,
   },
-  "log": "bfc66c5e71ed3030",
+  "log": "2b891a6aabc6e784",
 }
 `;
 
@@ -18,7 +18,7 @@ exports[`battle camera: a long walk > cover fit 1`] = `
     "y": -829.4729783199728,
     "zoom": 3,
   },
-  "log": "e01d33b9ea9e0ce1",
+  "log": "d0b3f95a3a451973",
 }
 `;
 
@@ -29,17 +29,17 @@ exports[`battle camera: a long walk > locked zoom 1`] = `
     "y": -103.90536885648004,
     "zoom": 2.13,
   },
-  "log": "b4de6e3f084ba73f",
+  "log": "8033cd34dadffc40",
 }
 `;
 
 exports[`battle camera: a long walk > taller than wide 1`] = `
 {
   "end": {
-    "x": 29.88792174621011,
+    "x": -3.3528331173288706,
     "y": -85.94330204076795,
     "zoom": 1.701120782537899,
   },
-  "log": "563b7ac7b81a6f5a",
+  "log": "2d1fddcbcbe2090d",
 }
 `;
