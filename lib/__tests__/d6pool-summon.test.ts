@@ -53,9 +53,8 @@ describe('a creature summoned in the bare base', () => {
 
         expect(summoned.combatStats.maxHp).toBe(3);
         expect(summoned.combatStats.currentHp).toBe(3);
-        expect(summoned.abilities.savingThrows ?? {}).toEqual({});
-        expect(summoned.abilities.legendaryActions ?? 0).toBe(0);
-        expect(summoned.abilities.legendaryResistances ?? 0).toBe(0);
+        expect(summoned.abilities.saveProficiencies ?? []).toEqual([]);
+        expect(summoned.battleData.resolvedAbilities).toEqual([]);
         expect(summoned.spellcasting?.knownSpells ?? []).toEqual([]);
     });
 
