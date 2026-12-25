@@ -17,7 +17,7 @@ const hooks = vi.hoisted(() => ({ roll: vi.fn(), rollEnds: vi.fn() }));
 const saves = vi.hoisted(() => ({}));
 
 vi.mock('@/lib/utils/rules/systems', async (importOriginal) => {
-    const { D6POOL_SYSTEM: base } = await import(
+    const { D6POOL_RESOLVED: base } = await import(
         '@/lib/__tests__/fixtures/d6pool/definition'
     );
 

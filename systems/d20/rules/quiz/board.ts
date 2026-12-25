@@ -1,18 +1,13 @@
-import {
-    broughtBy,
-    type ChoiceRefs,
-    isChoiceOpen,
-    pendingIssues,
-    resolveChoiceCount,
-    resolvedPickCount,
-    type WalkRefs,
-} from '@/lib/utils/characters/choices';
+import { type ChoiceRefs, type WalkRefs } from '@/lib/utils/characters/choices';
 import {
     abilityPicksOf,
     abilityScoreDelta,
     applyDelta,
 } from '@/systems/d20/rules/choices/ability';
 import { CLASS_SKILLS_PATH } from '@/systems/d20/rules/choices/class-skills';
+import { isChoiceOpen, resolveChoiceCount } from '@/systems/d20/rules/choices/count';
+import { broughtBy } from '@/systems/d20/rules/choices/engine';
+import { pendingIssues, resolvedPickCount } from '@/systems/d20/rules/choices/pending';
 import {
     countFeats,
     forEachChoiceOwner,

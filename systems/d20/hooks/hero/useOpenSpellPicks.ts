@@ -4,10 +4,8 @@ import { useMemo } from 'react';
 
 import type { ChoiceRefsView } from './useChoiceRefs';
 
-import {
-    formChoicesState,
-    pendingSpellCount,
-} from '@/lib/utils/characters/choices';
+import { pendingSpellCount } from '@/systems/d20/rules/choices/pending';
+import { formChoicesState } from '@/systems/d20/rules/choices/state';
 import { visitPicks } from '@/systems/d20/rules/choices/walk';
 import type { CharacterFormData } from '@/types/characters';
 

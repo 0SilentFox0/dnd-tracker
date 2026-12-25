@@ -3,8 +3,8 @@
 import { ChoicePickers, type EditorView } from './ChoicePickers';
 
 import { HudSection } from '@/components/hud/form';
-import { isChoiceOpen } from '@/lib/utils/characters/choices';
 import { classChoiceDefs } from '@/systems/d20/rules/choices/class-choices';
+import { isChoiceOpen } from '@/systems/d20/rules/choices/count';
 import { classPickerContext } from '@/systems/d20/ui/hero/choices/picker/picker-context';
 import type { Choice } from '@/types/choices';
 import type { CharacterClassEntry } from '@/types/classes';

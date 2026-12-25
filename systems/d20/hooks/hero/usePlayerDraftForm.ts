@@ -13,15 +13,12 @@ import {
 } from '@/lib/hooks/systems-kit';
 import type { Locale } from '@/lib/utils/battle/kit';
 import {
-    draftChoicesState,
-    stateDraftChoices,
-} from '@/lib/utils/characters/choices';
-import {
     recommendedPriority,
     rerecommendScores,
 } from '@/lib/utils/characters/generate';
 import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import { useClassMode } from '@/systems/d20/hooks/classes';
+import { draftChoicesState, stateDraftChoices } from '@/systems/d20/rules/choices/state';
 import { classModeOf } from '@/systems/d20/rules/classes/lookup';
 import type { DraftInput } from '@/types/characters';
 import type { ChoicesState } from '@/types/choices';

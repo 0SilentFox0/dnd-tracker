@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { describeFeatPicks } from '@/lib/utils/characters/choices/describe';
 import { asi, grappler } from '@/systems/d20/__tests__/rules/choices/fixtures';
+import { describeFeatPicks } from '@/systems/d20/rules/choices/describe';
 
 describe('describeFeatPicks', () => {
     it('ability increases are grouped, other picks use names', () => {

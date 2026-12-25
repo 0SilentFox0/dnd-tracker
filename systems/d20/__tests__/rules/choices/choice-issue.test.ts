@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { choiceIssue } from '@/lib/utils/characters/choices/validate';
+import { choiceIssue } from '@/systems/d20/rules/choices/validate';
 
 describe('choiceIssue', () => {
     it('carries the detail as a separator-prefixed param, keeping the message a bare error key', () => {

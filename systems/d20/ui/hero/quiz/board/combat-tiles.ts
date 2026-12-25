@@ -1,9 +1,9 @@
 import { pickerContextOf } from './board-context';
 
 import type { Tile } from '@/components/quiz/TileQuestion';
-import { isUnmet, requirementsOf } from '@/lib/utils/characters/choices';
 import { slugTail } from '@/lib/utils/items/kit-label';
 import type { QuizBoardView } from '@/systems/d20/hooks/hero';
+import { isUnmet, requirementsOf } from '@/systems/d20/rules/choices/requirements';
 import type { BoardItem } from '@/systems/d20/rules/quiz/board';
 import type { ChoiceOption, FeatData } from '@/types/choices';
 

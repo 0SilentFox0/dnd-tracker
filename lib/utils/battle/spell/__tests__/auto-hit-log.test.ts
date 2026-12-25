@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { D6POOL_SYSTEM } from '@/lib/__tests__/fixtures/d6pool/definition';
+import { D6POOL_RESOLVED } from '@/lib/__tests__/fixtures/d6pool/definition';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { makeParticipant, seq } from '@/lib/utils/abilities/__tests__/fixtures';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
@@ -12,8 +12,8 @@ import type { BattleMapConfig } from '@/types/battle-grid';
 
 vi.mock('@/lib/utils/rules/systems', async (importOriginal) => ({
     ...(await importOriginal<object>()),
-    ruleSystemOf: () => D6POOL_SYSTEM,
-    ruleSystemByKey: () => D6POOL_SYSTEM,
+    ruleSystemOf: () => D6POOL_RESOLVED,
+    ruleSystemByKey: () => D6POOL_RESOLVED,
 }));
 
 const map: BattleMapConfig = {

@@ -2,11 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { empty, refs, sorcerer } from './fixtures';
 
-import {
-    backgroundOpenCount,
-    pendingCount,
-    pendingIssues,
-} from '@/lib/utils/characters/choices/pending';
+import { backgroundOpenCount, pendingCount, pendingIssues } from '@/systems/d20/rules/choices/pending';
 import { visitPicks } from '@/systems/d20/rules/choices/walk';
 import type { ChoicesState } from '@/types/choices';
 

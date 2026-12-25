@@ -1,11 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-    choicesBodyOf,
-    draftChoicesState,
-    stateDraftChoices,
-    storedDraftChoices,
-} from '@/lib/utils/characters/choices/picks';
+import { choicesBodyOf, draftChoicesState, stateDraftChoices, storedDraftChoices } from '@/systems/d20/rules/choices/state';
 
 describe('draft and body mapping', () => {
     it('draft choices ↔ state with the starting class at level 1', () => {

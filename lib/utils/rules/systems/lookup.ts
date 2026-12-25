@@ -7,9 +7,14 @@ import {
 import { composeSystem } from './compose';
 import { RULE_SYSTEM_KEYS } from './meta';
 import { type ModuleEntry, resolveSystem } from './resolve';
-import type { LevelResetPart, RuleSystemDefinition } from './types';
+import type {
+    LevelResetPart,
+    ResolvedRuleSystem,
+    RuleSystemDefinition,
+} from './types';
 
 import { type Coin, COIN_VALUE } from '@/lib/constants/inventory';
+import { noMagic } from '@/lib/utils/battle/spell/none';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 
 type Entries = Readonly<Record<string, ModuleEntry<RuleSystemDefinition>>>;
@@ -23,9 +28,9 @@ export class SystemNotInstalledError extends Error {
 
 let installed: Entries | undefined;
 
-let systemCache = new Map<string, RuleSystemDefinition>();
+let systemCache = new Map<string, ResolvedRuleSystem>();
 
-let table: Record<string, RuleSystemDefinition> | undefined;
+let table: Record<string, ResolvedRuleSystem> | undefined;
 
 let levelResets: readonly LevelResetPart[] | undefined;
 
@@ -61,17 +66,22 @@ const withKey = (
 ): RuleSystemDefinition =>
     definition.key === key ? definition : { ...definition, key };
 
-const resolve = (system: SystemSelection): RuleSystemDefinition => {
+const filled = (definition: RuleSystemDefinition): ResolvedRuleSystem =>
+    definition.magic
+        ? (definition as ResolvedRuleSystem)
+        : { ...definition, magic: noMagic };
+
+const resolve = (system: SystemSelection): ResolvedRuleSystem => {
     if (!installed) throw new SystemNotInstalledError(system.key);
 
-    return resolveSystem(system, systemCache, {
+    return resolveSystem<RuleSystemDefinition>(system, systemCache, {
         entries: installed,
         compose: (base, addons) =>
-            withKey(composeSystem(base, addons), system.key),
-    });
+            filled(withKey(composeSystem(base, addons), system.key)),
+    }) as ResolvedRuleSystem;
 };
 
-const registryTable = (): Record<string, RuleSystemDefinition> =>
+const registryTable = (): Record<string, ResolvedRuleSystem> =>
     (table ??= Object.fromEntries(
         RULE_SYSTEM_KEYS.filter((key) => isInstalled({ key })).map((key) => [
             key,
@@ -80,8 +90,8 @@ const registryTable = (): Record<string, RuleSystemDefinition> =>
     ));
 
 /** Reads the installed table on every access, so importing it before an install root has run is safe */
-export const RULE_SYSTEM_REGISTRY: Record<string, RuleSystemDefinition> =
-    new Proxy({} as Record<string, RuleSystemDefinition>, {
+export const RULE_SYSTEM_REGISTRY: Record<string, ResolvedRuleSystem> =
+    new Proxy({} as Record<string, ResolvedRuleSystem>, {
         get: (_, prop) => Reflect.get(registryTable(), prop),
         set: (_, prop, value) => Reflect.set(registryTable(), prop, value),
         has: (_, prop) => Reflect.has(registryTable(), prop),
@@ -131,7 +141,7 @@ export function allConditionKeys(): readonly string[] {
 
 export const ruleSystemOf = (rules: {
     system: SystemSelection;
-}): RuleSystemDefinition => {
+}): ResolvedRuleSystem => {
     return resolve(rules.system);
 };
 
@@ -145,7 +155,7 @@ export const currencyValueOf = (
 /** Undefined for an unknown key or before an install root has run */
 export const ruleSystemByKey = (
     key: string
-): RuleSystemDefinition | undefined =>
+): ResolvedRuleSystem | undefined =>
     installed && RULE_SYSTEM_KEYS.includes(key) && isInstalled({ key })
         ? resolve({ key })
         : undefined;

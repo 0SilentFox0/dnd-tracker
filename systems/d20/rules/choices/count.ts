@@ -1,5 +1,4 @@
-import { columnValueAt } from './column-value';
-
+import { columnValueAt } from '@/lib/utils/characters/choices';
 import type { Choice, ChoiceOwner } from '@/types/choices';
 import type { ClassColumn } from '@/types/classes';
 

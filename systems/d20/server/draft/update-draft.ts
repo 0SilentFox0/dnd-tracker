@@ -14,10 +14,10 @@ import {
 } from '@/lib/server/characters/draft-store';
 import { errorResponse } from '@/lib/server/systems/kit';
 import type { SystemDrafts } from '@/lib/server/systems/types';
-import { storedDraftChoices } from '@/lib/utils/characters/choices';
 import { validateAbilityScores } from '@/lib/utils/characters/generate';
 import { columnViewDto } from '@/lib/utils/rules/systems/column-view';
 import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
+import { storedDraftChoices } from '@/systems/d20/rules/choices/state';
 
 export const updateD20Draft: SystemDrafts['update'] = async (
     request,

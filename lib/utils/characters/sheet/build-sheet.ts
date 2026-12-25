@@ -5,7 +5,6 @@ import { ARTIFACT_GRID_9 } from '@/lib/constants/artifacts';
 import { CharacterStatus } from '@/lib/constants/characters';
 import { parseGoals } from '@/lib/schemas/character-goals';
 import { sheetInitiative } from '@/lib/utils/battle/turn/initiative';
-import { describeFeatPicks } from '@/lib/utils/characters/choices/describe';
 import { characterBaseHp } from '@/lib/utils/characters/hero-hp';
 import { readResources } from '@/lib/utils/characters/resources/schema';
 import { sheetLineKey } from '@/lib/utils/characters/sheet/line-key';
@@ -270,7 +269,8 @@ export function buildCharacterSheet(input: SheetInput): CharacterSheet {
                     name: f.feat.name,
                     type: f.feat.type,
                     from: f.from,
-                    picks: describeFeatPicks(f.feat, f.picks),
+                    picks:
+                        system.heroBuild?.describePicks(f.feat, f.picks) ?? [],
                 })),
                 options: input.choices.selections.options,
                 spellSources: Object.fromEntries(

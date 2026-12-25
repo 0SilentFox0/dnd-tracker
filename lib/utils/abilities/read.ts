@@ -7,7 +7,7 @@ import {
     type ConversionIssue,
     parseAbilities,
 } from '@/lib/utils/abilities/schema';
-import { readChoices } from '@/lib/utils/characters/choices/read';
+import { readChoices } from '@/lib/utils/characters/choices';
 import { fromJson, toInputJson } from '@/lib/utils/common/json';
 import {
     moduleVocab,

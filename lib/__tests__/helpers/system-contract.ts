@@ -12,7 +12,7 @@ import type { RuleSystemDefinition } from '@/lib/utils/rules/systems';
 import type { SystemMeta } from '@/lib/utils/rules/systems/meta';
 import { isSkillKey } from '@/lib/utils/rules/systems/skill-keys';
 
-const FLAGS = ['attacks', 'spells', 'items', 'inventory'] as const;
+const FLAGS = ['attacks', 'items', 'inventory'] as const;
 
 /** The core cannot read a record, so each part has to survive a damaged one by itself */
 function assertAdditions({ participant }: RuleSystemDefinition) {
@@ -80,7 +80,6 @@ export function assertSystemContract(
         expect(isSkillKey(id), `skill ${id} is in the module vocab`).toBe(true);
 
     expect([true, undefined]).toContain(definition.identity?.alignments);
-    expect([true, undefined]).toContain(definition.lineage);
     expect(
         !!server.heroRoles?.length,
         'a caption and a reader of the hero role come together'
@@ -142,8 +141,13 @@ export function assertSystemContract(
     expect(typeof definition.conditionSet?.apply).toBe('function');
     expect(typeof definition.conditionSet?.effectInput).toBe('function');
 
-    expect(typeof definition.magic.saveDc).toBe('function');
-    expect(typeof definition.magic.upcast.steps).toBe('function');
+    expect([true, false, undefined]).toContain(definition.spells);
+    expect([true, undefined]).toContain(definition.lineage);
+
+    if (definition.magic) {
+        expect(typeof definition.magic.saveDc).toBe('function');
+        expect(typeof definition.magic.upcast.steps).toBe('function');
+    }
 
     if (definition.conditions)
         expect(definition.conditions.catalog.length).toBeGreaterThan(0);

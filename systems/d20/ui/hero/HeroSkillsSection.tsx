@@ -4,8 +4,8 @@ import { useMemo } from 'react';
 
 import { CharacterSkillsSection } from '@/components/characters/skills/CharacterSkillsSection';
 import type { HeroSkillsSectionProps } from '@/components/systems/types';
-import { formChoicesState } from '@/lib/utils/characters/choices';
 import { useChoiceRefs, useSkillLedger } from '@/systems/d20/hooks/hero';
+import { formChoicesState } from '@/systems/d20/rules/choices/state';
 
 export function HeroSkillsSection({
     campaignId,

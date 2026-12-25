@@ -4,13 +4,7 @@ import {
     classFeatureAbilities,
     readChoiceList,
 } from '@/lib/utils/abilities/read';
-import {
-    hasPicks,
-    readCharacterFeats,
-    readChoices,
-    readPicks,
-    readSpellLists,
-} from '@/lib/utils/characters/choices/read';
+import { hasPicks, readCharacterFeats, readChoices, readPicks, readSpellLists } from '@/lib/utils/characters/choices';
 
 const note = {
     id: 'n',

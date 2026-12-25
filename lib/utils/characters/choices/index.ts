@@ -1,10 +1,4 @@
-/** What a system needs to walk, read and check the picks of its heroes; the form-only helpers stay on their own paths */
+/** What the core knows of the picks of a hero: the types of their owners and how the stored JSON is read */
 export * from './column-value';
-export * from './count';
 export * from './owners';
-export * from './pending';
-export * from './picks';
-export * from './prune';
 export * from './read';
-export * from './requirements';
-export * from './validate';

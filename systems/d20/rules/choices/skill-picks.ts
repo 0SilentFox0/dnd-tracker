@@ -1,4 +1,4 @@
-import type { PickVisit } from '@/lib/utils/characters/choices/owners';
+import type { PickVisit } from '@/lib/utils/characters/choices';
 import { isSkillKey,type SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 
 export interface SkillPicks {

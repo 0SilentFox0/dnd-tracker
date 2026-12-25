@@ -8,7 +8,7 @@ import { ClassChoices } from './ClassChoices';
 import { OriginFeatChoice } from './OriginFeatChoice';
 
 import { HudSection } from '@/components/hud/form';
-import { isChoiceOpen } from '@/lib/utils/characters/choices';
+import { isChoiceOpen } from '@/systems/d20/rules/choices/count';
 import { pickerBase } from '@/systems/d20/ui/hero/choices/picker/picker-context';
 import type { ChoiceIssue, ChoicesState } from '@/types/choices';
 

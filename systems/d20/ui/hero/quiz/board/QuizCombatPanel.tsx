@@ -11,11 +11,9 @@ import { MasteryList } from './MasteryParts';
 import { MarkdownLite } from '@/components/common/entity/MarkdownLite';
 import { CrossedSwordsIcon } from '@/components/hud/icons/battle/game';
 import { BoardCounter, BoardPanel } from '@/components/quiz/board/BoardPanel';
-import {
-    broughtBy,
-    resolveChoiceCount,
-} from '@/lib/utils/characters/choices';
 import type { QuizBoardView, useQuizItemArt } from '@/systems/d20/hooks/hero';
+import { resolveChoiceCount } from '@/systems/d20/rules/choices/count';
+import { broughtBy } from '@/systems/d20/rules/choices/engine';
 import type { BoardItem } from '@/systems/d20/rules/quiz/board';
 
 /** Choices a picked style brings */

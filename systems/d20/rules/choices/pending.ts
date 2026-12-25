@@ -1,11 +1,5 @@
-import type {
-    ChoiceRefs,
-    PickVisit,
-} from '@/lib/utils/characters/choices/owners';
-import {
-    choiceIssue,
-    featPrerequisiteMet,
-} from '@/lib/utils/characters/choices/validate';
+import type { ChoiceRefs, PickVisit } from '@/lib/utils/characters/choices';
+import { choiceIssue, featPrerequisiteMet } from '@/systems/d20/rules/choices/validate';
 import type {
     Choice,
     ChoiceIssue,

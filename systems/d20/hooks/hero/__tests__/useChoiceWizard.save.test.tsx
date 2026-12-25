@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useChoiceWizard } from '../useChoiceWizard';
 
 import { ApiError } from '@/lib/api/client';
-import type { ChoiceRefs } from '@/lib/utils/characters/choices/owners';
+import type { ChoiceRefs } from '@/lib/utils/characters/choices';
 import {
     featsById,
     refs,

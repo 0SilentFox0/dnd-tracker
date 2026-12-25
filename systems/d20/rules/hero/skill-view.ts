@@ -9,10 +9,10 @@ import {
     type SkillLedgerView,
 } from '@/lib/utils/characters/skills/ledger';
 import { readSkillLevels } from '@/lib/utils/characters/skills/level';
-import { skillPicksBySource } from '@/lib/utils/characters/skills/picked';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import { classSkillPool } from '@/systems/d20/rules/choices/class-skills';
+import { skillPicksBySource } from '@/systems/d20/rules/choices/skill-picks';
 import { visitPicks } from '@/systems/d20/rules/choices/walk';
 import type { ChoicesState } from '@/types/choices';
 

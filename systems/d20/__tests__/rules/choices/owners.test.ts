@@ -1,13 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import { D6POOL_ALT_OWNERS } from '@/lib/__tests__/fixtures/d6pool-alt/choice-owners';
-import { walkOwners } from '@/lib/utils/characters/choices/owners';
-import {
-    pendingCount,
-    pendingIssues,
-} from '@/lib/utils/characters/choices/pending';
-import { pruneOwnerPicks } from '@/lib/utils/characters/choices/prune';
 import { featsById, spellsById } from '@/systems/d20/__tests__/rules/choices/fixtures';
+import { walkOwners } from '@/systems/d20/rules/choices/engine';
+import { pendingCount, pendingIssues } from '@/systems/d20/rules/choices/pending';
+import { pruneOwnerPicks } from '@/systems/d20/rules/choices/prune';
 import type {
     Choice,
     ChoiceRace,

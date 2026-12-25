@@ -1,11 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-    choicesBodyOf,
-    choicesStateOf,
-    keepStoredPicks,
-    selectionNeedsFeats,
-} from '@/lib/utils/characters/choices/picks';
+import { choicesBodyOf, choicesStateOf, keepStoredPicks, selectionNeedsFeats } from '@/systems/d20/rules/choices/state';
 
 describe('picks helpers', () => {
     it('choicesStateOf reads all three columns tolerantly', () => {

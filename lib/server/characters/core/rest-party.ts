@@ -6,10 +6,6 @@ import { createBattleParticipantFromCharacter } from '@/lib/server/battles/parti
 import { applyBakedAuras } from '@/lib/utils/abilities/build/bake';
 import { loadFeatsById } from '@/lib/utils/battle/participant/load-feats';
 import type { CampaignSpellContext } from '@/lib/utils/battle/types/participant';
-import {
-    choicesStateOf,
-    selectionNeedsFeats,
-} from '@/lib/utils/characters/choices/picks';
 import type { RestAbilityMember } from '@/lib/utils/characters/resources/rest-abilities';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { GameClassData } from '@/types/classes';
@@ -27,11 +23,11 @@ function sharedFeats(
     rows: HeroRow[],
     context: CampaignSpellContext
 ) {
-    const { advancement } = ruleSystemOf(context.rules);
+    const { advancement, heroBuild } = ruleSystemOf(context.rules);
 
     const needsFeats = rows.some(
         (row) =>
-            selectionNeedsFeats(choicesStateOf(row), true) ||
+            !!heroBuild?.readsFeats(row) ||
             Object.keys(advancement?.talentsOf(row) ?? {}).length > 0
     );
 

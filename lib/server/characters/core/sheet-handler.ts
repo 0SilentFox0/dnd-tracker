@@ -9,11 +9,6 @@ import { loadBookSpellsByIds } from '@/lib/server/spells/book-spells-by-ids';
 import { abilitySummary } from '@/lib/utils/abilities/summary';
 import { loadEquippedArtifactRows } from '@/lib/utils/battle/participant/extract-artifacts';
 import { getCharacterImmunities } from '@/lib/utils/characters/character-race-effects';
-import { walkOwners } from '@/lib/utils/characters/choices/owners';
-import {
-    backgroundOpenCount,
-    pendingCount,
-} from '@/lib/utils/characters/choices/pending';
 import { buildCharacterSheet } from '@/lib/utils/characters/sheet';
 import { readSheetEffects } from '@/lib/utils/characters/sheet-effects/read';
 import {
@@ -23,6 +18,7 @@ import {
     resolveItemRow,
 } from '@/lib/utils/items/resolve';
 import type { Ruleset } from '@/lib/utils/rules';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { withStoredColumns } from '@/lib/utils/rules/systems/column-view';
 import type { CharacterSheet, SheetArtifact } from '@/types/character-sheet';
 
@@ -71,17 +67,16 @@ function sheetArtifacts(
 
 type SheetBuild = Awaited<ReturnType<typeof buildCharacterParticipant>>;
 
-function sheetChoices({ build, context }: SheetBuild) {
-    if (!build?.selections) return undefined;
+function sheetChoices({ build, context }: SheetBuild, rules: Ruleset) {
+    const { heroBuild } = ruleSystemOf(rules);
 
-    const refs = { featsById: context.featsById ?? {} };
-
-    const visits = walkOwners(build.owners, refs);
+    if (!heroBuild || !build?.selections) return undefined;
 
     return {
         selections: build.selections,
-        pending: pendingCount(visits, refs),
-        backgroundOpen: backgroundOpenCount(visits, refs),
+        ...heroBuild.pendingChoices(build.owners, {
+            featsById: context.featsById ?? {},
+        }),
     };
 }
 
@@ -127,7 +122,7 @@ export async function buildSheetFor(
 
     const classes = build?.classes.length ? [...build.classes] : undefined;
 
-    const choices = sheetChoices(loaded);
+    const choices = sheetChoices(loaded, campaign.rules);
 
     const roles = await loadHeroRoles(campaign.rules, character.campaignId, [
         character,

@@ -1,5 +1,5 @@
 import '@/lib/utils/rules/systems/registry';
-import { readSpellLists } from '@/lib/utils/characters/choices/read';
+import { readSpellLists } from '@/lib/utils/characters/choices';
 import { readCharacteristics } from '@/systems/wfrp/rules/characteristics/keys';
 import {
     inPool,

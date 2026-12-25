@@ -6,7 +6,7 @@ import {
 } from './selection-picks';
 import type { HeroOwnerVisit } from './walk';
 
-import { describeFeatPicks } from '@/lib/utils/characters/choices/describe';
+import { describeFeatPicks } from '@/systems/d20/rules/choices/describe';
 import type { BackgroundData } from '@/types/backgrounds';
 import type { ChoiceRace, Picks, TextRef } from '@/types/choices';
 import type { CharacterClassEntry, GameClassData } from '@/types/classes';

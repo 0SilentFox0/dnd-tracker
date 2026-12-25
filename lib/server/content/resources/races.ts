@@ -22,10 +22,7 @@ import {
 import { raceNameTaken } from '@/lib/server/races/race-name';
 import { updateRaceCascade } from '@/lib/server/races/update-race';
 import { abilitiesJson, withAbilityIssues } from '@/lib/utils/abilities/read';
-import {
-    choiceSpellIds,
-    readChoices,
-} from '@/lib/utils/characters/choices/read';
+import { choiceSpellIds, readChoices } from '@/lib/utils/characters/choices';
 import { toInputJson } from '@/lib/utils/common/json';
 
 async function assertNameFree(

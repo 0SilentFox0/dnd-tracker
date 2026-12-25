@@ -8,7 +8,7 @@ import { OptionPicks } from './OptionPicks';
 import { SkillPicks } from './SkillPicks';
 import { SpellPicks } from './SpellPicks';
 
-import { resolveChoiceCount } from '@/lib/utils/characters/choices';
+import { resolveChoiceCount } from '@/systems/d20/rules/choices/count';
 import {
     isKnownPick,
     type PickerContext,

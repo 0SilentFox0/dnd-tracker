@@ -3,15 +3,11 @@ import {
     forEachChoiceOwner,
 } from './walk';
 
-import {
-    isChoiceOpen,
-    pendingCount,
-    resolveChoiceCount,
-    resolvedPickCount,
-    walkOwners,
-    type WalkRefs,
-} from '@/lib/utils/characters/choices';
+import { type WalkRefs } from '@/lib/utils/characters/choices';
 import { mergeBackground } from '@/systems/d20/rules/backgrounds/selection';
+import { isChoiceOpen, resolveChoiceCount } from '@/systems/d20/rules/choices/count';
+import { walkOwners } from '@/systems/d20/rules/choices/engine';
+import { pendingCount, resolvedPickCount } from '@/systems/d20/rules/choices/pending';
 import type { Choice, ChoicePick, ChoicesState, Picks } from '@/types/choices';
 
 export type StepSource = {

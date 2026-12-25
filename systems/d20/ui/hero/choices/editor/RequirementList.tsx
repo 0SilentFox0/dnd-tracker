@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import { useTranslator } from '@/lib/hooks/systems-kit';
 import { cn } from '@/lib/utils';
-import type { Requirement } from '@/lib/utils/characters/choices';
+import type { Requirement } from '@/systems/d20/rules/choices/requirements';
 
 interface RequirementListProps {
     items?: Requirement[];

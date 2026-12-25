@@ -1,5 +1,5 @@
 import type { Ability, ConversionIssue } from '@/lib/utils/abilities/schema';
-import { readChoices } from '@/lib/utils/characters/choices/read';
+import { readChoices } from '@/lib/utils/characters/choices';
 import { fromJson } from '@/lib/utils/common/json';
 import type { Race, RaceRow } from '@/types/races';
 

@@ -5,7 +5,7 @@ import { useMemo, useState } from 'react';
 import { useCharacterChoices } from './useCharacterChoices';
 import type { ChoiceRefsView } from './useChoiceRefs';
 
-import { choicesBodyOf } from '@/lib/utils/characters/choices';
+import { choicesBodyOf } from '@/systems/d20/rules/choices/state';
 import { prunePicks } from '@/systems/d20/rules/choices/walk';
 import {
     type WizardStep,

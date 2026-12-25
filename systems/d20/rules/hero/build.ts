@@ -8,13 +8,22 @@ import { pickedSpellGrants } from './spell-grants';
 import { fullSpellSlots } from './spell-slots';
 
 import { readChoiceList } from '@/lib/utils/battle/kit';
-import { choicesStateOf } from '@/lib/utils/characters/choices';
 import { resolveClassEntries } from '@/lib/utils/characters/class-entries';
 import type {
     HeroBuild,
     HeroBuildInput,
     RuleSystemHeroBuild,
 } from '@/lib/utils/rules/systems/types';
+import { describeFeatPicks } from '@/systems/d20/rules/choices/describe';
+import { walkOwners } from '@/systems/d20/rules/choices/engine';
+import {
+    backgroundOpenCount,
+    pendingCount,
+} from '@/systems/d20/rules/choices/pending';
+import {
+    choicesStateOf,
+    selectionNeedsFeats,
+} from '@/systems/d20/rules/choices/state';
 import { heroChoiceOwners } from '@/systems/d20/rules/choices/walk';
 import { applyClassArmor } from '@/systems/d20/rules/classes/armor-class';
 import { classSpellcastingAbility } from '@/systems/d20/rules/classes/derive';
@@ -63,6 +72,16 @@ function picksOf(
 }
 
 export const D20_HERO_BUILD: RuleSystemHeroBuild = {
+    pendingChoices(owners, refs) {
+        const visits = walkOwners(owners, refs);
+
+        return {
+            pending: pendingCount(visits, refs),
+            backgroundOpen: backgroundOpenCount(visits, refs),
+        };
+    },
+    describePicks: describeFeatPicks,
+    readsFeats: (row) => selectionNeedsFeats(choicesStateOf(row), true),
     form: {
         saves: classSaveKeys,
         slots: fullSpellSlots,

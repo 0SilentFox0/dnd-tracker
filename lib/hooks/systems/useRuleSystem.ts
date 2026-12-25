@@ -3,14 +3,14 @@
 import { useCampaignRules } from '@/lib/hooks/campaigns';
 import {
     RULE_SYSTEM_REGISTRY,
-    type RuleSystemDefinition,
+    type ResolvedRuleSystem,
     ruleSystemOf,
 } from '@/lib/utils/rules/systems';
 
 type Source = { key: string } | { campaignId: string };
 
 type RuleSystemState =
-    | { key: string; system: RuleSystemDefinition; ready: true }
+    | { key: string; system: ResolvedRuleSystem; ready: true }
     | { key: undefined; system: undefined; ready: false };
 
 export function useRuleSystem(source: {

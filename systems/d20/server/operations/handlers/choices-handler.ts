@@ -22,10 +22,7 @@ import {
     writeCharacterLog,
 } from '@/lib/server/systems/kit';
 import { PUBLIC_USER_SELECT } from '@/lib/server/users/db-user';
-import {
-    type ChoiceRefs,
-    choicesStateOf,
-} from '@/lib/utils/characters/choices';
+import { type ChoiceRefs } from '@/lib/utils/characters/choices';
 import { resolveClassEntries } from '@/lib/utils/characters/class-entries';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import {
@@ -33,6 +30,7 @@ import {
     withColumnView,
 } from '@/lib/utils/rules/systems/column-view';
 import { mergeBackground } from '@/systems/d20/rules/backgrounds/selection';
+import { choicesStateOf } from '@/systems/d20/rules/choices/state';
 import { validateClassEntries } from '@/systems/d20/rules/classes/application';
 import { subclassesLabel } from '@/systems/d20/rules/classes/derive';
 import type { ChoicesBody } from '@/types/choices';

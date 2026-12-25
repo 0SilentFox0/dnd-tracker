@@ -15,14 +15,9 @@ import {
 
 import type { AbilityKey } from '@/lib/constants/abilities';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import {
-    choiceIssue,
-    type ChoiceRefs,
-    hasPicks,
-    pendingIssues,
-    type PickContext,
-    validatePicks,
-} from '@/lib/utils/characters/choices';
+import { type ChoiceRefs, hasPicks } from '@/lib/utils/characters/choices';
+import { pendingIssues } from '@/systems/d20/rules/choices/pending';
+import { choiceIssue, type PickContext, validatePicks } from '@/systems/d20/rules/choices/validate';
 import type { BackgroundData } from '@/types/backgrounds';
 import type {
     Choice,

@@ -1,4 +1,4 @@
-import { readSpellLists } from '@/lib/utils/characters/choices/read';
+import { readSpellLists } from '@/lib/utils/characters/choices';
 import { type SpellCardModel, spellCardModel } from '@/lib/utils/spells/card-model';
 import type { Spell, SpellGroupRef } from '@/types/spells';
 

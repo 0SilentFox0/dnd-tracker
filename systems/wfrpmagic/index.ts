@@ -1,5 +1,8 @@
 import { defineAddon } from '@/lib/utils/rules/systems/compose';
-import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
+import type {
+    RuleSystemDefinition,
+    RuleSystemMagic,
+} from '@/lib/utils/rules/systems/types';
 import { WFRP_MAGIC } from '@/systems/wfrpmagic/rules';
 import { wfrpChannelUpkeep } from '@/systems/wfrpmagic/rules/channel-loss';
 import { WFRP_SUSTAIN } from '@/systems/wfrpmagic/rules/held-spells';
@@ -29,7 +32,10 @@ export const WFRPMAGIC_MODULE = defineAddon<RuleSystemDefinition>(
         magic: {
             ...magic,
             ...WFRP_MAGIC,
-            sustain: { ...magic.sustain, ...WFRP_SUSTAIN },
+            sustain: {
+                ...(magic as RuleSystemMagic).sustain,
+                ...WFRP_SUSTAIN,
+            },
         },
         spells: true,
         combat: {

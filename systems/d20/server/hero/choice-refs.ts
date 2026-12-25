@@ -7,10 +7,7 @@ import {
 } from '@/lib/server/systems/kit';
 import type { HeroDb } from '@/lib/server/systems/types';
 import { readChoiceList } from '@/lib/utils/battle/kit';
-import {
-    type ChoiceRefs,
-    readSpellLists,
-} from '@/lib/utils/characters/choices';
+import { type ChoiceRefs, readSpellLists } from '@/lib/utils/characters/choices';
 import { isRecord } from '@/lib/utils/common/is-record';
 import { toFeatData } from '@/lib/utils/feats/row';
 import { toBackgroundData } from '@/systems/d20/rules/backgrounds/row';

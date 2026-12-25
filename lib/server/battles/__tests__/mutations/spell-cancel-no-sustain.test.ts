@@ -3,14 +3,14 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { context, goblin, participant } from './fixtures';
 
-import { D6POOL_SYSTEM } from '@/lib/__tests__/fixtures/d6pool/definition';
+import { D6POOL_RESOLVED } from '@/lib/__tests__/fixtures/d6pool/definition';
 import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
 import type { BattleParticipant } from '@/types/battle';
 
 vi.mock('@/lib/utils/rules/systems', async (importOriginal) => ({
     ...(await importOriginal<object>()),
-    ruleSystemOf: () => D6POOL_SYSTEM,
-    ruleSystemByKey: () => D6POOL_SYSTEM,
+    ruleSystemOf: () => D6POOL_RESOLVED,
+    ruleSystemByKey: () => D6POOL_RESOLVED,
 }));
 
 const row = {

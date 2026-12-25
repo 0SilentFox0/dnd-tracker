@@ -2,7 +2,10 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { staticGraph } from './helpers/static-graph';
 
-import { D6POOL_SYSTEM } from '@/lib/__tests__/fixtures/d6pool/definition';
+import {
+    D6POOL_RESOLVED,
+    D6POOL_SYSTEM,
+} from '@/lib/__tests__/fixtures/d6pool/definition';
 import { D6POOL_SERVER } from '@/lib/__tests__/fixtures/d6pool/server';
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
 import { noActions } from '@/lib/utils/battle/actions/none';
@@ -48,8 +51,8 @@ beforeAll(async () => {
 
 vi.mock('@/lib/utils/rules/systems/lookup', async (importOriginal) => ({
     ...(await importOriginal<object>()),
-    ruleSystemOf: () => D6POOL_SYSTEM,
-    ruleSystemByKey: () => D6POOL_SYSTEM,
+    ruleSystemOf: () => D6POOL_RESOLVED,
+    ruleSystemByKey: () => D6POOL_RESOLVED,
 }));
 
 vi.mock('@/lib/server/systems/lookup', async (importOriginal) => ({

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import '@/lib/server/systems/registry';
-import { D6POOL_SYSTEM } from '@/lib/__tests__/fixtures/d6pool/definition';
+import { D6POOL_RESOLVED } from '@/lib/__tests__/fixtures/d6pool/definition';
 import { critRulesOf } from '@/lib/utils/battle/attack/crit-rules';
 import { parseRules } from '@/lib/utils/rules/schema';
 import * as systems from '@/lib/utils/rules/systems';
@@ -20,7 +20,7 @@ describe('critRulesOf', () => {
     it('is neutral for d6pool', () => {
         const spy = vi
             .spyOn(systems, 'ruleSystemOf')
-            .mockReturnValue(D6POOL_SYSTEM);
+            .mockReturnValue(D6POOL_RESOLVED);
 
         expect(
             critRulesOf(parseRules({ system: { key: 'dnd5e' } })).effects

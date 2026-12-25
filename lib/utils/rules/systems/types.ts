@@ -226,7 +226,8 @@ export interface RuleSystemDefinition {
     combat: RuleSystemCombat;
     conditionSet: RuleSystemConditionSet;
     conditions?: RuleSystemConditions;
-    magic: RuleSystemMagic;
+    /** Absent = no slots, save DCs or upcasting */
+    magic?: RuleSystemMagic;
     advancement?: RuleSystemAdvancement;
     /** How stored picks become a hero; absent = no classes, slots or picks, a hero has only what the race and the system's own parts give */
     heroBuild?: RuleSystemHeroBuild;
@@ -256,7 +257,7 @@ export interface RuleSystemDefinition {
     /** A hero has a race */
     lineage?: true;
     attacks: boolean;
-    spells: boolean;
+    spells?: boolean;
     items: boolean;
     inventory: boolean;
 }
@@ -364,3 +365,8 @@ export type * from './types-magic';
 export type * from './types-participant';
 export type * from './types-sheet';
 export type * from './types-turn';
+
+/** What the registry hands out: an absent slot is filled with its null object */
+export type ResolvedRuleSystem = RuleSystemDefinition & {
+    magic: RuleSystemMagic;
+};

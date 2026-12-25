@@ -1,11 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-    isUnmet,
-    type RequirementCtx,
-    requirementsOf,
-} from '@/lib/utils/characters/choices/requirements';
-import { featPrerequisiteMet } from '@/lib/utils/characters/choices/validate';
+import { isUnmet, type RequirementCtx, requirementsOf } from '@/systems/d20/rules/choices/requirements';
+import { featPrerequisiteMet } from '@/systems/d20/rules/choices/validate';
 import type { ChoiceOption, FeatData } from '@/types/choices';
 
 const scores = {

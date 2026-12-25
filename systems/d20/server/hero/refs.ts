@@ -5,10 +5,7 @@ import 'server-only';
 import { loadFeatsById } from '@/lib/server/systems/kit';
 import type { SystemHeroServer } from '@/lib/server/systems/types';
 import { readChoiceList } from '@/lib/utils/battle/kit';
-import {
-    choicesStateOf,
-    selectionNeedsFeats,
-} from '@/lib/utils/characters/choices';
+import { choicesStateOf, selectionNeedsFeats } from '@/systems/d20/rules/choices/state';
 import { loadBackground } from '@/systems/d20/server/hero/load-backgrounds';
 
 export const loadBuildRefs: SystemHeroServer['loadBuildRefs'] = async ({

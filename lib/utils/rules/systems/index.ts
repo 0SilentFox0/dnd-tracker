@@ -2,6 +2,7 @@ export * from './lookup';
 export type {
     ArmourGear,
     CharacterHpInput,
+    ResolvedRuleSystem,
     RuleSystemAdvancement,
     RuleSystemCurrency,
     RuleSystemDefinition,

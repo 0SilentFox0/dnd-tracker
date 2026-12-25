@@ -1,11 +1,9 @@
 import { summarize } from './summary';
 
 import { MAX_CLASS_LEVEL } from '@/lib/constants/classes';
-import {
-    resolveChoiceCount,
-    resolvedPickCount,
-} from '@/lib/utils/characters/choices';
 import { clamp } from '@/lib/utils/common/clamp';
+import { resolveChoiceCount } from '@/systems/d20/rules/choices/count';
+import { resolvedPickCount } from '@/systems/d20/rules/choices/pending';
 import type {
     CharacterClassEntry,
     ClassFeature,

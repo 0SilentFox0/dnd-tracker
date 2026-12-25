@@ -15,10 +15,13 @@ import {
 } from '@/lib/server/systems/kit';
 import { columnRefIssues } from '@/lib/utils/abilities/class-columns';
 import { choiceSpellIds } from '@/lib/utils/characters/choices';
-import { choiceColumnIssues } from '@/lib/utils/characters/choices/columns';
 import { toInputJson } from '@/lib/utils/common/json';
 import { toGameClassData } from '@/systems/d20/rules/classes/row';
-import { createClassSchema, updateClassSchema } from '@/systems/d20/rules/classes/schema';
+import {
+    choiceColumnIssues,
+    createClassSchema,
+    updateClassSchema,
+} from '@/systems/d20/rules/classes/schema';
 import { classNameTaken } from '@/systems/d20/server/content/class-name';
 import type { ClassFeature, GameClassData, Subclass } from '@/types/classes';
 

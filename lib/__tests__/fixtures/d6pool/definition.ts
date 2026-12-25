@@ -1,7 +1,10 @@
 import { textRef } from '@/lib/i18n/text-ref';
 import { noMagic } from '@/lib/utils/battle/spell/none';
 import { rollDie } from '@/lib/utils/common/dice';
-import type { RuleSystemDefinition } from '@/lib/utils/rules/systems';
+import type {
+    ResolvedRuleSystem,
+    RuleSystemDefinition,
+} from '@/lib/utils/rules/systems';
 import { defineSlot } from '@/lib/utils/rules/systems/slot';
 import type {
     ResolveAttackCtx,
@@ -149,9 +152,13 @@ export const D6POOL_SYSTEM: RuleSystemDefinition = {
         apply: (ps) => ({ participants: ps, messages: [], blocked: true }),
         effectInput: () => null,
     },
-    magic: noMagic,
     attacks: true,
-    spells: false,
     items: true,
     inventory: true,
+};
+
+/** What the registry hands out for it: for tests that mock the lookup */
+export const D6POOL_RESOLVED: ResolvedRuleSystem = {
+    ...D6POOL_SYSTEM,
+    magic: noMagic,
 };

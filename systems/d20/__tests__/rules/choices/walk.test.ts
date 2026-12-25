@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { featsById, refs, sorcerer } from './fixtures';
 
-import { choicesStateOf } from '@/lib/utils/characters/choices/picks';
+import { choicesStateOf } from '@/systems/d20/rules/choices/state';
 import { heroChoiceOwners } from '@/systems/d20/rules/choices/walk';
 import type { BackgroundData } from '@/types/backgrounds';
 

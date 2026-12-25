@@ -6,10 +6,6 @@ import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
 import { HERO_KINDS } from '@/lib/constants/hero-kinds';
 import type { DraftEditRow } from '@/lib/server/systems/types';
 import type { Ruleset } from '@/lib/utils/battle/kit';
-import {
-    choicesStateOf,
-    storedDraftChoices,
-} from '@/lib/utils/characters/choices';
 import { draftIdentity } from '@/lib/utils/characters/draft-identity';
 import { validateAbilityScores } from '@/lib/utils/characters/generate';
 import {
@@ -17,6 +13,7 @@ import {
     abilityScoreDelta,
 } from '@/systems/d20/rules/choices/ability';
 import { storedClassSkills } from '@/systems/d20/rules/choices/class-skills';
+import { choicesStateOf, storedDraftChoices } from '@/systems/d20/rules/choices/state';
 import { visitPicks } from '@/systems/d20/rules/choices/walk';
 import type { DraftInput } from '@/types/characters';
 

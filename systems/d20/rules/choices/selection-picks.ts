@@ -2,8 +2,8 @@ import { applyClassScale, type ScaleContext } from '../classes/scale';
 import { boundAbilityOf, withBoundAbility } from './bound-ability';
 import { grantKey } from './grant-key';
 
-import { isChoiceOpen } from '@/lib/utils/characters/choices';
 import { isSkillKey } from '@/lib/utils/rules/systems/skill-keys';
+import { isChoiceOpen } from '@/systems/d20/rules/choices/count';
 import type { Ability, AbilitySource } from '@/types/abilities';
 import type {
     Choice,

@@ -25,7 +25,7 @@ import {
     writeCharacterLog,
 } from '@/lib/server/systems/kit';
 import { PUBLIC_USER_SELECT } from '@/lib/server/users/db-user';
-import { choicesStateOf, hasPicks } from '@/lib/utils/characters/choices';
+import { hasPicks } from '@/lib/utils/characters/choices';
 import { seenLevelOnLevelChange } from '@/lib/utils/characters/seen-level';
 import { levelNotificationEvents } from '@/lib/utils/notifications/events';
 import {
@@ -33,6 +33,7 @@ import {
     withColumnView,
 } from '@/lib/utils/rules/systems/column-view';
 import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
+import { choicesStateOf } from '@/systems/d20/rules/choices/state';
 import { applyLevelGain } from '@/systems/d20/rules/level-up/apply-level-gain';
 import { loadRaceProgression } from '@/systems/d20/server/hero/race-slots';
 import { resolveCharacterChoices } from '@/systems/d20/server/hero/resolve-choices';

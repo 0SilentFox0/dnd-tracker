@@ -1,15 +1,9 @@
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import {
-    isChoiceOpen,
-    resolveChoiceCount,
-} from '@/lib/utils/characters/choices/count';
-import { broughtBy } from '@/lib/utils/characters/choices/owners';
-import {
-    isUnmet,
-    requirementsOf,
-} from '@/lib/utils/characters/choices/requirements';
 import { SKILL_KEYS, type SkillKey } from '@/lib/utils/rules/systems/skill-keys';
+import { isChoiceOpen, resolveChoiceCount } from '@/systems/d20/rules/choices/count';
+import { broughtBy } from '@/systems/d20/rules/choices/engine';
+import { isUnmet, requirementsOf } from '@/systems/d20/rules/choices/requirements';
 import type {
     Choice,
     ChoiceErrorCode,

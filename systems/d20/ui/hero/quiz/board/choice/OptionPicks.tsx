@@ -9,11 +9,11 @@ import { PickBoard } from './PickBoard';
 
 import { MarkdownLite } from '@/components/common/entity/MarkdownLite';
 import { HudButton } from '@/components/hud';
-import { isUnmet } from '@/lib/utils/characters/choices';
 import {
     featRows,
     optionRows,
 } from '@/systems/d20/rules/choices/pick-rows';
+import { isUnmet } from '@/systems/d20/rules/choices/requirements';
 import {
     RequirementList,
     useRequirementText,

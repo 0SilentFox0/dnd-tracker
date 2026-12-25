@@ -5,12 +5,8 @@ import {
     ABILITY_SCORE_CAP,
     type AbilityKey,
 } from '@/lib/constants/abilities';
-import {
-    isUnmet,
-    type Requirement,
-    requirementsOf,
-} from '@/lib/utils/characters/choices';
 import { SKILL_KEYS, type SkillKey } from '@/lib/utils/rules/systems/skill-keys';
+import { isUnmet, type Requirement, requirementsOf } from '@/systems/d20/rules/choices/requirements';
 import type {
     Choice,
     ChoiceOption,

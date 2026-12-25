@@ -1,8 +1,8 @@
 import { getCachedClasses } from '@/lib/server/systems/kit';
 import type { SystemDrafts } from '@/lib/server/systems/types';
-import { choicesStateOf } from '@/lib/utils/characters/choices';
 import { classesEnabled } from '@/lib/utils/rules/classes-enabled';
 import { pickedKit } from '@/systems/d20/rules/choices/kit';
+import { choicesStateOf } from '@/systems/d20/rules/choices/state';
 import { classesById } from '@/systems/d20/rules/classes/lookup';
 import { toGameClassData } from '@/systems/d20/rules/classes/row';
 

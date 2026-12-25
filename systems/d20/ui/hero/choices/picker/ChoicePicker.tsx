@@ -13,11 +13,9 @@ import {
 } from './ChoicePickerParts';
 
 import { useTranslator } from '@/lib/hooks/systems-kit';
-import {
-    broughtBy,
-    resolveChoiceCount,
-} from '@/lib/utils/characters/choices';
 import { MULTICLASS_SKILLS_ID } from '@/systems/d20/rules/choices/class-choices';
+import { resolveChoiceCount } from '@/systems/d20/rules/choices/count';
+import { broughtBy } from '@/systems/d20/rules/choices/engine';
 import {
     featRows,
     isKnownPick,

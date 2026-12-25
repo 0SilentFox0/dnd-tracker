@@ -4,15 +4,22 @@ import type { AbilityKey } from '@/lib/constants/abilities';
 import type { CharacterFromPrisma } from '@/lib/utils/battle/types/participant';
 import type {
     ChoiceOwnerVisit,
+    ChoiceRefs,
     WalkRefs,
-} from '@/lib/utils/characters/choices/owners';
+} from '@/lib/utils/characters/choices';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type {
     AbilityPool,
     BattleParticipant,
     SpellGrant,
 } from '@/types/battle';
-import type { ChoiceGroup, ChoiceSelections } from '@/types/choices';
+import type {
+    ChoiceGroup,
+    ChoiceSelections,
+    FeatData,
+    Picks,
+    TextRef,
+} from '@/types/choices';
 import type { ResolvedClassEntry } from '@/types/classes';
 import type { PreviewScore } from '@/types/quiz';
 import type { SpellSlotProgression } from '@/types/races';
@@ -63,7 +70,34 @@ export interface HeroFormRules {
     scores(values: Record<AbilityKey, number>): PreviewScore[];
 }
 
+/** The stored columns a hero's picks live in */
+export type HeroPicksRow = Partial<
+    Record<
+        | 'backgroundId'
+        | 'backgroundChoices'
+        | 'backgroundFeatPicks'
+        | 'raceChoices'
+        | 'feats'
+        | 'classes',
+        unknown
+    >
+>;
+
+export interface PendingChoices {
+    pending: number;
+    backgroundOpen: { count: number; key: string | null };
+}
+
 export interface RuleSystemHeroBuild {
     form: HeroFormRules;
     resolve(input: HeroBuildInput): HeroBuild;
+    /** Picks the hero still has to make, all of them and those of the background */
+    pendingChoices(
+        owners: HeroBuild['owners'],
+        refs: Pick<ChoiceRefs, 'featsById'>
+    ): PendingChoices;
+    /** What the picks of one feat gave, for the sheet */
+    describePicks(feat: Pick<FeatData, 'choices'>, picks: Picks): TextRef[];
+    /** The build of this hero reads the feat library */
+    readsFeats(row: HeroPicksRow): boolean;
 }

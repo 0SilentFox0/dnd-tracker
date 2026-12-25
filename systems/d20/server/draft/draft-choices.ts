@@ -11,15 +11,13 @@ import type { DraftData } from './draft-schema';
 
 import { errorResponse } from '@/lib/server/systems/kit';
 import type { Ruleset } from '@/lib/utils/battle/kit';
-import {
-    backgroundFields,
-    choicesStateOf,
-} from '@/lib/utils/characters/choices';
+import { backgroundFields } from '@/lib/utils/characters/choices';
 import {
     classSkillChoice,
     pickedSkillIssues,
     withClassSkills,
 } from '@/systems/d20/rules/choices/class-skills';
+import { choicesStateOf } from '@/systems/d20/rules/choices/state';
 import type { ChoicesState } from '@/types/choices';
 import type { CharacterClassEntry } from '@/types/classes';
 

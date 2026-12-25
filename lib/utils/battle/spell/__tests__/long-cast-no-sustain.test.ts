@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { D6POOL_SYSTEM } from '@/lib/__tests__/fixtures/d6pool/definition';
+import { D6POOL_RESOLVED } from '@/lib/__tests__/fixtures/d6pool/definition';
 import { context } from '@/lib/server/battles/__tests__/mutations/fixtures';
 import { placed } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import { prepareLongCast } from '@/lib/utils/battle/spell/long-cast';
@@ -8,8 +8,8 @@ import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 
 vi.mock('@/lib/utils/rules/systems', async (importOriginal) => ({
     ...(await importOriginal<object>()),
-    ruleSystemOf: () => D6POOL_SYSTEM,
-    ruleSystemByKey: () => D6POOL_SYSTEM,
+    ruleSystemOf: () => D6POOL_RESOLVED,
+    ruleSystemByKey: () => D6POOL_RESOLVED,
 }));
 
 const spell = {

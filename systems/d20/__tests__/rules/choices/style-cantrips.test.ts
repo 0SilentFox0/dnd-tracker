@@ -4,12 +4,9 @@ import { empty, refs as base, rogue, scores } from './fixtures';
 
 import classes from '@/data/templates/srd-5.2/classes.json';
 import uk from '@/data/templates/srd-5.2/i18n/uk.json';
-import {
-    broughtBy,
-    pendingCount,
-    walkOwners,
-} from '@/lib/utils/characters/choices';
 import { levelUpChoiceDefs } from '@/systems/d20/rules/choices/class-choices';
+import { broughtBy, walkOwners } from '@/systems/d20/rules/choices/engine';
+import { pendingCount } from '@/systems/d20/rules/choices/pending';
 import { planChoices } from '@/systems/d20/rules/choices/plan';
 import { choiceSelections } from '@/systems/d20/rules/choices/selections';
 import { heroChoiceOwners, prunePicks } from '@/systems/d20/rules/choices/walk';
