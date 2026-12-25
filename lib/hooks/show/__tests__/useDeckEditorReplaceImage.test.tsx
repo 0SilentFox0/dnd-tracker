@@ -7,7 +7,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { useDeckEditor } from '../useDeckEditor';
 
 import { ConfirmContext } from '@/lib/hooks/common';
-import type { SlideDeck } from '@/types/show';
+import type { PuzzleSpec, SlideDeck } from '@/types/show';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock('@/lib/api/decks', () => ({
@@ -15,6 +15,7 @@ vi.mock('@/lib/api/decks', () => ({
     getDeck: vi.fn(),
     uploadSlideImage: vi.fn(),
 }));
+
 const uploaded = vi.hoisted(() =>
     vi.fn(async () => [
         { id: 'slide-new0001', imageUrl: 'https://x/new.webp' },
@@ -140,7 +141,7 @@ describe('useDeckEditor.upload.replaceImage', () => {
                 type: 'update',
                 id: 'slide-0002',
                 patch: {
-                    puzzle: { ...deck.slides[1].puzzle!, count: 48 },
+                    puzzle: { ...(deck.slides[1].puzzle as PuzzleSpec), count: 48 },
                 },
             })
         );
