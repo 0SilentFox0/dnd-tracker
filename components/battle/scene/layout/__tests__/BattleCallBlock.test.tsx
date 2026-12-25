@@ -143,6 +143,20 @@ describe('BattleCallBlock', () => {
         expect(screen.getByTestId('target').dataset.entry).toBe('false');
     });
 
+    it('marks the corner it takes, so the columns step aside', () => {
+        const { container } = mount('connected');
+
+        expect(container.querySelector('[data-call-corner]')).not.toBeNull();
+
+        cleanup();
+
+        const docked = mount('connected', { toolbar: true });
+
+        expect(
+            docked.container.querySelector('[data-call-corner]')
+        ).toBeNull();
+    });
+
     it('binds the battle dock slot only while the flyout is open', () => {
         mount('connected');
 

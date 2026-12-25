@@ -117,6 +117,7 @@ export function BattleCallBlock() {
 
     return (
         <div
+            data-call-corner={allHidden ? undefined : ''}
             className={cn(
                 HUD_FRAME_PANEL,
                 'hud-tool-col hud-tool-col-v pointer-events-auto absolute top-[4.5rem] left-3 z-20',

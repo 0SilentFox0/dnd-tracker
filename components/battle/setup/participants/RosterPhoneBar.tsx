@@ -66,6 +66,7 @@ export function RosterPhoneBar({
         <>
             <div
                 data-testid="roster-phone-bar"
+                data-float-bar
                 className="ds-raised sticky bottom-[var(--hud-form-footer-h,4.5rem)] z-30 flex min-w-0 items-center gap-2 rounded-xl px-3 py-1.5 md:hidden"
             >
                 <Scale className="size-4 shrink-0 text-hud-muted" aria-hidden />

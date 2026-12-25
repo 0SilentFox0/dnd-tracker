@@ -18,6 +18,8 @@ describe('ActionBar', () => {
             .parentElement as HTMLElement;
 
         expect(bar.dataset.slot).toBe('action-bar');
+        // lifts the floating call pill and toasts above the bar (hud.css)
+        expect(bar.hasAttribute('data-float-bar')).toBe(true);
         expect(bar.className).toMatch(/(^| )sticky( |$)/);
         expect(bar.className).toContain('safe-area-inset-bottom');
         expect(bar.className).toContain('sm:static');

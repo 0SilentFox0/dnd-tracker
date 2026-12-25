@@ -176,6 +176,8 @@ body:has(.game-shell-header) .shell-header-placeholder { display: none; }
 @media (max-width: 767.98px) { [data-rail-bar] { --rail-bottom-active: var(--rail-bottom-h); } }
 /* for what floats in <body>, outside the frame of the bar */
 @media (max-width: 767.98px) { html:has([data-rail-bar]):not(:has([data-immersive-stage])) { --float-bottom: var(--rail-bottom-h); } }
+/* a bar stuck to the bottom of the page: the call pill and toasts stand above it */
+@media (max-width: 767.98px) { html:root:has([data-float-bar]) { --float-bottom: calc(var(--rail-bottom-h) + 4rem); } }
 :root { --shell-header-h: 49px; --rail-top: 49px; --side-rail-w: 4rem; --rail-bottom-h: calc(3.5rem + env(safe-area-inset-bottom, 0px)); --rail-w: 200px; --aside-w: 280px; --aside-w-md: 360px; }
 
 /* wide monitors: widen the game shell, then scale it up (layout stays that of a 1800px screen) */
