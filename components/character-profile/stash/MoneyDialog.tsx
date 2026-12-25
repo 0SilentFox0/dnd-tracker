@@ -13,6 +13,7 @@ import { type Coin, COINS } from '@/lib/constants/inventory';
 import { useStashAction } from '@/lib/hooks/characters';
 import { useNotify } from '@/lib/hooks/common';
 import type { CurrencyView } from '@/lib/hooks/systems';
+import { changedFields } from '@/lib/utils/common/changed-fields';
 import type { MoneyMode, Purse } from '@/types/inventory';
 
 interface MoneyDialogProps {
@@ -91,7 +92,7 @@ export function MoneyDialog({
 
     const [set, setSet] = useState(opened);
 
-    const changed = COINS.filter((c) => set[c] !== opened[c]);
+    const changed = Object.entries(changedFields(opened, set));
 
     const submit = async () => {
         const n = Math.floor(Number(amount));
@@ -103,7 +104,7 @@ export function MoneyDialog({
                 await action.mutateAsync({
                     action: 'setMoney',
                     ...Object.fromEntries(
-                        changed.map((c) => [c, Math.floor(Number(set[c]))])
+                        changed.map(([c, v]) => [c, Math.floor(Number(v))])
                     ),
                 });
             else if (mode === 'spend')

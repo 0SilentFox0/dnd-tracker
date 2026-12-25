@@ -11,8 +11,8 @@ import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { MarkerPickerDialog } from '@/components/world/nav/MarkerPickerDialog';
 import { useConfirm } from '@/lib/hooks/common';
 import { useQuestActions } from '@/lib/hooks/quests';
+import { changedFields } from '@/lib/utils/common/changed-fields';
 import {
-    changedQuestFields,
     questInputOf,
 } from '@/lib/utils/quests/quest-input';
 import type { QuestInput, QuestView } from '@/types/quests';
@@ -113,7 +113,7 @@ export function QuestEditor({
                         event.preventDefault();
 
                         const changed = quest
-                            ? changedQuestFields(seed, data)
+                            ? changedFields(seed, data)
                             : data;
 
                         if (Object.keys(changed).length === 0) return onClose();

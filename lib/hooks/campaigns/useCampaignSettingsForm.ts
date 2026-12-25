@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { useDeleteCampaign, useUpdateCampaign } from './useCampaignMutations';
 
 import { useConfirm } from '@/lib/hooks/common';
+import { changedFields } from '@/lib/utils/common/changed-fields';
 import type { CampaignSettings } from '@/types/campaigns';
 
 const toFields = (c: CampaignSettings) => ({
@@ -20,18 +21,6 @@ const toBody = (fields: Fields) => ({
     name: fields.name.trim(),
     description: fields.description.trim() || null,
 });
-
-/** Only what this form changed: the rest may have been saved in another tab meanwhile */
-function changedSettings(
-    seed: Fields,
-    next: Fields
-): Partial<CampaignSettings> {
-    const before: Record<string, unknown> = toBody(seed);
-
-    return Object.fromEntries(
-        Object.entries(toBody(next)).filter(([k, v]) => before[k] !== v)
-    );
-}
 
 export interface CampaignSettingsForm {
     fields: Fields;
@@ -77,7 +66,10 @@ export function useCampaignSettingsForm(
         save: () => {
             setError(null);
 
-            const changed = changedSettings(seed, fields);
+            const changed: Partial<CampaignSettings> = changedFields(
+                toBody(seed),
+                toBody(fields)
+            );
 
             if (Object.keys(changed).length === 0) return onSaved();
 

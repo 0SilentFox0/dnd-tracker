@@ -8,7 +8,7 @@ import {
     HERO_INITIATIVE_BOUNDS,
 } from '@/lib/constants/characters';
 import { type SkillLevel } from '@/lib/utils/characters/skills';
-import { jsonEqual } from '@/lib/utils/common/stable-stringify';
+import { changedFields } from '@/lib/utils/common/changed-fields';
 import type { HeroFormRules } from '@/lib/utils/rules/systems/types';
 import type { Character, CharacterFormData } from '@/types/characters';
 import type { SpellSlotProgression } from '@/types/races';
@@ -228,9 +228,7 @@ export function changedCharacterFields(
 
     const after: Record<string, unknown> = formDataToCharacter(next);
 
-    const changed = new Set(
-        Object.keys(after).filter((k) => !jsonEqual(before[k], after[k]))
-    );
+    const changed = new Set(Object.keys(changedFields(before, after)));
 
     const classGroup = Object.keys(classFields(next.basicInfo));
 

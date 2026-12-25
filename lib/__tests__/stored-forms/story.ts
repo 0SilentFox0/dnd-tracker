@@ -20,15 +20,15 @@ import { LEGEND_KINDS } from '@/lib/constants/scenario';
 import { useGoalEditor } from '@/lib/hooks/characters/useGoalEditor';
 import { ConfirmContext } from '@/lib/hooks/common';
 import { createFormCarry, usePageForm } from '@/lib/hooks/scenario/usePageForm';
-import { parseGoals } from '@/lib/schemas/character-goals';
 import { useDeckDraft } from '@/lib/hooks/show/deck-editor/useDeckDraft';
 import { useSlideForm } from '@/lib/hooks/show/useSlideForm';
+import { parseGoals } from '@/lib/schemas/character-goals';
 import { saveQuestHandler } from '@/lib/server/quests/handlers';
 import { readQuests } from '@/lib/server/quests/store';
 import { toPage } from '@/lib/server/scenario/page-store';
 import { toSlideDeck } from '@/lib/server/show/deck-store';
+import { changedFields } from '@/lib/utils/common/changed-fields';
 import {
-    changedQuestFields,
     questInputOf,
 } from '@/lib/utils/quests/quest-input';
 
@@ -259,7 +259,7 @@ async function saveQuest(row: Row, edit?: boolean) {
 
     const seed = questInputOf(view);
 
-    const body = changedQuestFields(seed, {
+    const body = changedFields(seed, {
         ...seed,
         ...(edit && { reward: '200 gp' }),
     });

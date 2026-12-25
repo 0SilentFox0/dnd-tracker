@@ -1,4 +1,3 @@
-import { jsonEqual } from '@/lib/utils/common/stable-stringify';
 import type { QuestInput, QuestView } from '@/types/quests';
 
 export type QuestObjectiveInput = QuestInput['objectives'][number];
@@ -27,15 +26,3 @@ export const questInputOf = (quest?: QuestView): QuestInput => ({
                   ]
         ) ?? [],
 });
-
-/** The fields the editor changed: the rest may have moved on in another tab or during play */
-export function changedQuestFields(
-    seed: QuestInput,
-    next: QuestInput
-): Partial<QuestInput> {
-    return Object.fromEntries(
-        Object.entries(next).filter(
-            ([key, value]) => !jsonEqual(seed[key as keyof QuestInput], value)
-        )
-    );
-}
