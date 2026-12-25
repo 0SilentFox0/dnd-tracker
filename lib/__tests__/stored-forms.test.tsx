@@ -4,6 +4,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
 import { BATTLE_FORMS, battleSent, loadedBattle } from './stored-forms/battle';
+import {
+    CAMPAIGN_FORMS,
+    campaignSent,
+    loadedProfile,
+} from './stored-forms/campaign';
 import { settled, type StoredForm, writeRow } from './stored-forms/harness';
 import { metaSent, STORY_FORMS } from './stored-forms/story';
 import { WORLD_FORMS, worldMutations } from './stored-forms/world';
@@ -83,6 +88,36 @@ vi.mock('@/lib/hooks/battle-maps/useWriteFailure', () => ({
         throw error;
     },
 }));
+vi.mock('@/lib/hooks/campaigns/useCampaignMutations', () => {
+    const mutation = () => ({
+        isPending: false,
+        mutate: (body: unknown) => campaignSent.push(body),
+    });
+
+    return { useUpdateCampaign: mutation, useDeleteCampaign: mutation };
+});
+vi.mock('@/lib/cache/campaign-list', () => ({
+    invalidateCampaignLists: () => {},
+}));
+vi.mock('@/lib/server/content/write-context', async (orig) => ({
+    ...(await orig<object>()),
+    afterContentCommit: () => {},
+}));
+vi.mock('@/systems/wfrpcreation/hooks/useRaceProfiles', () => ({
+    useRaceProfiles: () => ({ data: loadedProfile.data, isPending: false }),
+    useSaveRaceProfile: () => ({
+        isPending: false,
+        mutate: (body: unknown) => campaignSent.push(body),
+    }),
+}));
+vi.mock('@/systems/wfrpcareers/hooks/useCareers', async (orig) => ({
+    ...(await orig<object>()),
+    useCareers: () => ({ data: [] }),
+}));
+vi.mock('@/lib/hooks/systems-kit', async (orig) => ({
+    ...(await orig<object>()),
+    useFeats: () => ({ data: [] }),
+}));
 vi.mock('@/lib/server/sessions/service', () => ({}));
 vi.mock('@/lib/hooks/common', async (orig) => ({
     ...(await orig<object>()),
@@ -113,6 +148,7 @@ const FORMS: StoredForm[] = [
     ...WORLD_FORMS,
     ...STORY_FORMS,
     ...BATTLE_FORMS,
+    ...CAMPAIGN_FORMS,
 ];
 
 const CASES = FORMS.flatMap((form) =>
@@ -137,15 +173,19 @@ describe('a form over a stored row', () => {
     it.each(CASES)(
         '%s: saved without a change stays as it is',
         async (_, form, row) => {
-            expect(settled(await after(form, row))).toEqual(settled(row));
+            expect(settled(await after(form, row))).toEqual(
+                settled(form.readAs?.(row) ?? row)
+            );
         }
     );
 
     it.each(CASES)(
         '%s: one field edited changes only that one',
         async (_, form, row) => {
+            const read = form.readAs?.(row) ?? row;
+
             expect(settled(await after(form, row, true))).toEqual(
-                settled(writeRow(row, form.edit(row)))
+                settled(writeRow(read, form.edit(read)))
             );
         }
     );

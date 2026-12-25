@@ -22,7 +22,10 @@ import { saveQuestHandler } from '@/lib/server/quests/handlers';
 import { readQuests } from '@/lib/server/quests/store';
 import { toPage } from '@/lib/server/scenario/page-store';
 import { toSlideDeck } from '@/lib/server/show/deck-store';
-import { questInputOf } from '@/lib/utils/quests/quest-input';
+import {
+    changedQuestFields,
+    questInputOf,
+} from '@/lib/utils/quests/quest-input';
 
 export const metaSent: unknown[] = [];
 
@@ -241,6 +244,7 @@ const objectivesOf = (row: Row) => ({
     ),
 });
 
+/** As QuestEditor submits an existing quest: nothing changed = no request */
 async function saveQuest(row: Row, edit?: boolean) {
     db.row = row;
 
@@ -248,7 +252,14 @@ async function saveQuest(row: Row, edit?: boolean) {
         await readQuests('c1', { userId: 'dm', isDM: true })
     ).items;
 
-    return [{ ...questInputOf(view), ...(edit && { reward: '200 gp' }) }];
+    const seed = questInputOf(view);
+
+    const body = changedQuestFields(seed, {
+        ...seed,
+        ...(edit && { reward: '200 gp' }),
+    });
+
+    return Object.keys(body).length ? [body] : [];
 }
 
 const questForm: StoredForm = {
@@ -270,9 +281,11 @@ const questForm: StoredForm = {
             saveQuestHandler(jsonRequest(body), 'c1', 'q1')
         );
 
-        const { create } = stored.objectives as { create: Row[] };
+        const written = stored.objectives as { create?: Row[] };
 
-        return writeRow(stored, { objectives: create });
+        return written.create
+            ? writeRow(stored, { objectives: written.create })
+            : stored;
     },
     edit: () => ({ reward: '200 gp' }),
 };

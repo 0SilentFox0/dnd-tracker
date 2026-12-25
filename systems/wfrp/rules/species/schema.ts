@@ -84,9 +84,18 @@ export const SpeciesProfileSchema = z.strictObject({
 });
 
 export function parseProfile(raw: unknown): SpeciesProfile {
-    const parsed = SpeciesProfileSchema.safeParse(raw ?? {});
+    const stored = (raw ?? {}) as Record<string, unknown>;
 
-    return (
-        parsed.success ? parsed.data : SpeciesProfileSchema.parse({})
+    // a field that cannot be read costs itself only, never the whole profile
+    const readable = Object.entries(SpeciesProfileSchema.shape).flatMap(
+        ([key, field]) => {
+            const parsed = field.safeParse(stored[key]);
+
+            return parsed.success ? [[key, parsed.data]] : [];
+        }
+    );
+
+    return SpeciesProfileSchema.parse(
+        Object.fromEntries(readable)
     ) as SpeciesProfile;
 }
