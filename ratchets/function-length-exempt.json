@@ -48,7 +48,7 @@
     "components/battle/map/grid/GridStatic.tsx#GridStatic": 200,
     "components/battle/map/hazard-fx/HazardFxCanvas.tsx#HazardFxCanvas": 131,
     "components/battle/map/look/LookPanel.tsx#LookPanel": 149,
-    "components/battle/map/MapStage.tsx#MapStageImpl": 167,
+    "components/battle/map/MapStage.tsx#MapStageImpl": 166,
     "components/battle/map/motion/MotionBackground.tsx#MotionBackground": 146,
     "components/battle/map/panels/BattleMapPanel.tsx#BattleMapPanelContent": 145,
     "components/battle/map/panels/MapToolPalette.tsx#MapToolPalette": 183,

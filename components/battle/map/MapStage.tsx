@@ -43,9 +43,7 @@ function MapStageImpl({
     layout,
     interaction,
 }: MapStageProps) {
-    const { win, size, pxPerUnit, detail, rotated, phone } = layout;
-
-    const { tiles, window: gridWindow } = layout;
+    const { win, size, pxPerUnit, detail, rotated, phone, tiles, window: gridWindow } = layout;
 
     const { painting, svgRef, wasDragged } = interaction;
 
@@ -69,11 +67,9 @@ function MapStageImpl({
 
     const seenMap = useSeenMap(map, editing);
 
-    const mode = view?.mode;
-
     const drawn = useMemo(
-        () => drawnParticipants(participants, mode),
-        [participants, mode]
+        () => drawnParticipants(participants, view?.mode),
+        [participants, view?.mode]
     );
 
     const { emitters, lightMap } = useStageLight({
@@ -115,12 +111,7 @@ function MapStageImpl({
         detail,
         rotated,
         painting,
-        passAll:
-            painting ||
-            !!edges ||
-            !!look ||
-            !!modeTools?.toolActive ||
-            !!fogActive,
+        passAll: !!(painting || edges || look || modeTools?.toolActive || fogActive),
         movingId,
     };
 
@@ -170,7 +161,7 @@ function MapStageImpl({
             <StageLabels
                 map={map}
                 layout={layout}
-                seen={[seenCellsOf(editing), mode?.cells]}
+                seen={[seenCellsOf(editing), view?.mode?.cells]}
                 tagsRound={fxLive && dmView ? (view?.round ?? null) : null}
             />
             <LightingCanvas

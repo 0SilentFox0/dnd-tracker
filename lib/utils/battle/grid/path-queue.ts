@@ -35,9 +35,11 @@ export class PathQueue {
 
         const top = heap[0];
 
-        const last = heap.pop();
+        const size = heap.length - 1;
 
-        const size = heap.length;
+        const last = heap[size];
+
+        heap.length = Math.max(0, size);
 
         if (size > 0) {
             let i = 0;
