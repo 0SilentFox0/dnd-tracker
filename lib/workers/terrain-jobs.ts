@@ -50,8 +50,7 @@ export interface Scatter {
 }
 
 export interface TerrainJobResults {
-    /** Made on the page a map comes without its stamps. */
-    generate: { scene: TerrainScene; masks: MaskSet; scatter?: Scatter };
+    generate: { scene: TerrainScene; masks: MaskSet; scatter: Scatter };
     settlement: { scene: TerrainScene; masks: MaskSet };
     scatter: Scatter;
     encode: Blob;

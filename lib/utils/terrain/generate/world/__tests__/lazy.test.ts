@@ -1,5 +1,6 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
+import { takeScatter } from '@/lib/utils/canvas/terrain/world/ready-scatter';
 import { inSlices } from '@/lib/utils/common/in-slices';
 import { generateWorld, worldSteps } from '@/lib/utils/terrain/generate/world';
 import { generateWorldLazy } from '@/lib/utils/terrain/generate/world/lazy';
@@ -52,6 +53,23 @@ describe('generateWorldLazy', () => {
         expect(log).toHaveBeenCalledWith(expect.stringContaining('generating on the page'), expect.any(Error));
 
         log.mockRestore();
+    });
+
+    it('comes with the same stamps from the worker and from the page', async () => {
+        const onPage = await generateWorldLazy(req);
+
+        stubTerrainWorker(vi.stubGlobal);
+
+        const job = generateWorldLazy(req);
+
+        await FakeTerrainWorker.last.answer();
+
+        const inWorker = await job;
+
+        const [page, worker] = [onPage, inWorker].map(({ scene, masks }) => takeScatter(scene, masks));
+
+        expect(page?.stamps.count).toBeGreaterThan(0);
+        expect(page).toEqual(worker);
     });
 
     it('stops in the worker and on the page without falling back', async () => {

@@ -18,13 +18,9 @@ const SIZE = { w: 1040, h: 720 };
 function generated() {
     const made = createTerrainRunner().run({ kind: 'generate', req: { seed: 11, size: SIZE, style: 'color', extra: { worldScale: 3 } } }) as TerrainJobResults['generate'];
 
-    const { scene, masks, scatter } = made;
+    keepScatter(made, made.scatter);
 
-    if (!scatter) throw new Error('no stamps');
-
-    keepScatter({ scene, masks }, scatter);
-
-    return { scene, masks, scatter };
+    return made;
 }
 
 describe('a map that comes with its stamps', () => {

@@ -7,9 +7,9 @@ import { createPictureDesk } from '@/lib/utils/canvas/terrain/picture';
 import { drawStyleCards, drawSwatches } from '@/lib/utils/canvas/terrain/settlement/thumbs';
 import { waterField } from '@/lib/utils/canvas/terrain/settlement/water-tex';
 import { scatterColumns } from '@/lib/utils/canvas/terrain/world/auto-entries';
-import { scatterParamsOf } from '@/lib/utils/canvas/terrain/world/scatter-key';
+import { worldWithStamps } from '@/lib/utils/canvas/terrain/world/world-with-stamps';
+import { atOnce } from '@/lib/utils/common/in-slices';
 import { generateLocationScene } from '@/lib/utils/terrain/generate/settlement/scene';
-import { generateWorldDetail } from '@/lib/utils/terrain/generate/world';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { applyDiff } from '@/lib/utils/terrain/mask/tiles';
 import { type BlurredChannel, createBlurMemo, isBlank, type MaskPrints } from '@/lib/utils/terrain/world/blur';
@@ -27,15 +27,6 @@ function encode({ pixels, w, h, quality }: TerrainJobs['encode']): Promise<Blob>
     return encodeOpaqueImage({ toBlob: (type, q) => canvas.convertToBlob({ type, quality: q }) }, quality);
 }
 
-/** The map with its stamps: they need the fields the generator leaves, and the masks are still at hand. */
-function world(req: TerrainJobs['generate']['req']): TerrainJobResults['generate'] {
-    const { scene, masks, blurred } = generateWorldDetail(req);
-
-    const fields = biomeFields(masks, blurred).map((field) => (isBlank(field) ? null : field));
-
-    return { scene, masks, scatter: { stamps: scatterColumns(masks, scatterParamsOf(scene), blurred), ground: { w: masks.w, h: masks.h, fields } } };
-}
-
 const scatterBuffers = ({ stamps, ground }: Scatter): Transferable[] => [
     ...buffersOf(stamps),
     ...ground.fields.flatMap((field) => (field ? [field.buffer] : [])),
@@ -47,7 +38,7 @@ export function transferOf(value: TerrainResult['value']): Transferable[] {
 
     if ('flow' in value) return [value.m.buffer, value.flow.buffer];
 
-    if ('masks' in value) return [...value.masks.data.map((mask) => mask.buffer), ...('scatter' in value && value.scatter ? scatterBuffers(value.scatter) : [])];
+    if ('masks' in value) return [...value.masks.data.map((mask) => mask.buffer), ...('scatter' in value ? scatterBuffers(value.scatter) : [])];
 
     if ('ground' in value) return scatterBuffers(value);
 
@@ -105,7 +96,7 @@ export function createTerrainRunner() {
             return held;
         },
         run(job: TerrainJob): TerrainJobResults[TerrainJob['kind']] | Promise<TerrainJobResults['encode' | 'preview' | 'bake' | 'swatches' | 'cards']> {
-            if (job.kind === 'generate') return world(job.req);
+            if (job.kind === 'generate') return atOnce(worldWithStamps(job.req));
 
             if (job.kind === 'settlement') return generateLocationScene(job.req, job.params, job.names);
 

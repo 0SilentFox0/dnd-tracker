@@ -8,14 +8,14 @@ export const generateWorldLazy: TerrainGenerator = async (req, signal) => {
     const { scene, masks, scatter } = await offPage(
         { kind: 'generate', req },
         async () => {
-            const { worldSteps } = await import('@/lib/utils/terrain/generate/world');
+            const { worldWithStamps } = await import('@/lib/utils/canvas/terrain/world/world-with-stamps');
 
-            return inSlices(worldSteps(req), signal);
+            return inSlices(worldWithStamps(req), signal);
         },
         signal
     );
 
-    if (scatter) keepScatter({ scene, masks }, scatter);
+    keepScatter({ scene, masks }, scatter);
 
     return { scene, masks };
 };
