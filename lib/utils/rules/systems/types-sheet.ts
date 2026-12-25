@@ -3,10 +3,11 @@ import type { Prisma } from '@prisma/client';
 import type { AbilityKey } from '@/lib/constants/abilities';
 import type { CharacterSystemColumn } from '@/lib/constants/stat-columns';
 import type { Ruleset } from '@/lib/utils/rules/schema';
-import type { BattleParticipant } from '@/types/battle';
+import type { BattleAttack, BattleParticipant } from '@/types/battle';
 import type {
     CharacterSheet,
     SheetAttack,
+    SheetLine,
     SheetRest,
 } from '@/types/character-sheet';
 import type { CharacterResources } from '@/types/character-state';
@@ -73,6 +74,20 @@ type OptionalKeys<T> = {
 export type SheetBlockPart = Pick<CharacterSheet, OptionalKeys<CharacterSheet>>;
 
 export type SheetBlock = (ctx: SheetBlockCtx) => SheetBlockPart;
+
+export interface AttackPartsInput {
+    participant: BattleParticipant;
+    attack: BattleAttack;
+    rules: Ruleset;
+    /** The ability the average damage used */
+    statKey: AbilityKey;
+}
+
+/** Lines of an attack that only this system has; they stand before the weapon's own */
+export type AttackParts = (input: AttackPartsInput) => {
+    toHit: SheetLine[];
+    damage: SheetLine[];
+};
 
 export interface SheetRestCtx {
     participant: BattleParticipant;

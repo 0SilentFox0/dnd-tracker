@@ -30,6 +30,7 @@ import { d20Rest } from './rules/rest/rules';
 import { D20_PROFICIENCY, D20_SAVES } from './rules/saves';
 import { d20SheetBlock } from './rules/sheet/block';
 import { d20HalfProficiency } from './rules/sheet/half-proficiency';
+import { d20AttackParts } from './rules/sheet/lines';
 import { d20SheetRest } from './rules/sheet/rest';
 import { rollFromSheet } from './rules/sheet-roll';
 import { D20_STAT_COLUMNS, d20StatProfile } from './rules/stats';
@@ -79,6 +80,7 @@ export const D20_MODULE: RuleSystemDefinition = {
         rest: d20SheetRest,
         skills: D20_SKILLS,
         halfProficiency: d20HalfProficiency,
+        attackParts: d20AttackParts,
     },
     characteristics: {
         persisted: false,

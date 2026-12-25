@@ -6,6 +6,7 @@ import { sheetFixture } from '../../__tests__/sheet-fixture';
 import { ProfileProvider } from '../../ProfileContext';
 import { ResourcesDialog } from '../ResourcesDialog';
 
+import '@/lib/test/install-systems';
 import { mockMatchMedia } from '@/components/ui/__tests__/match-media';
 import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
 import type { SheetRest } from '@/types/character-sheet';
@@ -165,6 +166,9 @@ describe('ResourcesDialog: wfrp Sin', () => {
 
         fireEvent.submit(form);
 
+        expect(
+            screen.getByLabelText(/^rest\.resources\.hp .*stats\.wounds/)
+        ).toBeTruthy();
         expect(h.edit.mutateOk).toHaveBeenCalledWith(
             expect.objectContaining({
                 pools: expect.objectContaining({ sin: 5 }),

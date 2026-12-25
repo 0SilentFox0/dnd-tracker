@@ -308,6 +308,10 @@ export {
     currentHp,
     withHp,
 } from '@/lib/utils/characters/resources/hp';
+export {
+    attackDamageModifier,
+    attackRollModifier,
+} from '@/lib/utils/battle/attack/ability';
 export { sheetLineKey } from '@/lib/utils/characters/sheet/line-key';
 export {
     abilitiesField,

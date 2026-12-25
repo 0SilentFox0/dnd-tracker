@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { useCampaignRules } from '@/lib/hooks/campaigns';
 import type { DmCharacterEditor } from '@/lib/hooks/characters';
 import { useCampaignSystem } from '@/lib/hooks/systems';
+import { useText } from '@/lib/i18n/use-text';
 import { resolveClassEntries } from '@/lib/utils/characters/class-entries';
 import { characterBaseHp } from '@/lib/utils/characters/hero-hp';
 import { statColumnsOf } from '@/lib/utils/rules/systems/stats';
@@ -45,6 +46,8 @@ export function BasicEditTab({
 
     const ui = systemUiOf(system.key, system.modules);
 
+    const text = useText();
+
     const ClassField = ui.hero?.ClassField;
 
     const classUi =
@@ -74,12 +77,12 @@ export function BasicEditTab({
             campaignMembers={options.members}
             races={options.races}
             hide={{
-                progression: ui.hideProgression,
+                progression: !def.progression.levels,
                 lineage: !def.lineage,
                 class: !statColumnsOf(def).has('classes'),
-                alignment: !def.identity.alignments,
+                alignment: !def.identity?.alignments,
             }}
-            archetypes={def.identity.archetypes}
+            archetypes={def.identity?.archetypes}
             classSlots={{
                 field: classUi ? (
                     <ClassField
@@ -100,7 +103,10 @@ export function BasicEditTab({
                     ) : undefined,
                 aside: (
                     <div className="ds-inset p-2 @[56rem]:w-72">
-                        <CharacterHpPreview hp={hp} />
+                        <CharacterHpPreview
+                            hp={hp}
+                            label={text(def.progression.hpLabel.chip)}
+                        />
                     </div>
                 ),
             }}

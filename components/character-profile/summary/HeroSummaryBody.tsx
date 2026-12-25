@@ -35,7 +35,7 @@ export function HeroSummaryBody({ inBattle }: { inBattle: boolean }) {
 
     return (
         <div className="flex flex-col gap-4">
-            {!Ui.hideProgression && (
+            {ruleSystemOf({ system }).progression.levels && (
                 <div className="flex flex-col gap-3">
                     {xp && <SheetXpBar xp={xp} />}
                     {free > 0 && (

@@ -24,7 +24,7 @@ const WRAPPED_SLOTS: Record<string, RegExp> = {
     DraftForm: /<SystemDraftForm\b/,
 };
 
-const NON_SLOTS = new Set(['uiIcons', 'hideProgression', 'resourceDefaults']);
+const NON_SLOTS = new Set(['uiIcons', 'resourceDefaults']);
 
 const isRegistryFile = (file: string) =>
     file.startsWith('components/systems/') ||

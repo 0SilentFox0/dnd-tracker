@@ -9,7 +9,6 @@ import { useProfile } from '../ProfileContext';
 import { ScaleFill } from './SheetBar';
 
 import { HudButton } from '@/components/hud';
-import { systemUiOf } from '@/components/systems';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { NumberInput } from '@/components/ui/number-input';
@@ -17,6 +16,7 @@ import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { useEditResources } from '@/lib/hooks/characters';
 import { useCountUp, useGhostValue } from '@/lib/hooks/common';
 import { useCampaignSystem } from '@/lib/hooks/systems';
+import { useText } from '@/lib/i18n/use-text';
 import { cn } from '@/lib/utils';
 import { hasTempHp } from '@/lib/utils/rules/temp-hp';
 
@@ -37,9 +37,12 @@ export function SheetVitals({ card = false }: { card?: boolean }) {
 
     const tv = useTranslations('characterProfile.hero.vitals');
 
-    const { system: current } = useCampaignSystem(campaignId, sheet.system);
+    const { system: current, def } = useCampaignSystem(
+        campaignId,
+        sheet.system
+    );
 
-    const Ui = systemUiOf(current.key, current.modules);
+    const label = useText()(def.progression.hpLabel.chip);
 
     const [open, setOpen] = useState(false);
 
@@ -47,13 +50,9 @@ export function SheetVitals({ card = false }: { card?: boolean }) {
 
     const canAdjust = sheet.viewer.isDM || sheet.viewer.isOwner;
 
-    const keys = Ui.hideProgression
-        ? ({ current: 'woundsCurrent', total: 'woundsTotal' } as const)
-        : ({ current: 'hpCurrent', total: 'hpTotal' } as const);
-
     const summary = hp
-        ? t(keys.current, { current: hp.current, max: hp.max })
-        : t(keys.total, { total: sheet.hp.total });
+        ? t('vitalsCurrent', { label, current: hp.current, max: hp.max })
+        : t('vitalsTotal', { label, total: sheet.hp.total });
 
     return (
         <div
@@ -67,7 +66,7 @@ export function SheetVitals({ card = false }: { card?: boolean }) {
             <div className="flex items-center justify-between gap-2">
                 <h2 className={LABEL}>
                     <Heart aria-hidden className="size-5 text-hud-danger" />
-                    {Ui.hideProgression ? t('wounds') : tv('hp')}
+                    {label}
                 </h2>
                 {!!hp?.temp && (
                     <span className="ml-auto text-base whitespace-nowrap text-hud-muted">

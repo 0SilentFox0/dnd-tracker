@@ -229,7 +229,7 @@ describe('fixture system d6pool', () => {
     it('a caption of the hero role needs a reader of it, and the other way round', () => {
         const role = textRef('characterProfile.hero.classLabel');
 
-        const captioned = { ...D6POOL_SYSTEM, identity: { alignments: false, role } };
+        const captioned = { ...D6POOL_SYSTEM, identity: { role } };
 
         const reading = { ...D6POOL_SERVER, heroRoles: [async () => new Map()] };
 

@@ -80,28 +80,7 @@ describe('composeUi', () => {
         ).toThrow(CompositionError);
     });
 
-    it('rejects an unclaimed replacement and hands the claimant prev', () => {
-        expect(() =>
-            composeUi(base, [
-                {
-                    id: 'm',
-                    build: () => ({ hideProgression: !base.hideProgression }),
-                },
-            ])
-        ).toThrow(/without a claim/);
-
-        const out = composeUi(base, [
-            {
-                id: 'm',
-                claims: ['hideProgression'],
-                build: (prev) => ({ hideProgression: !prev.hideProgression }),
-            },
-        ]);
-
-        expect(out.hideProgression).toBe(!base.hideProgression);
-    });
-
-    it('replaces a component slot only through a claim', () => {
+    it('replaces a slot only through a claim and hands the claimant prev', () => {
         const Wrapped = () => null;
 
         expect(() =>
@@ -110,14 +89,21 @@ describe('composeUi', () => {
             ])
         ).toThrow(/without a claim/);
 
+        const seen: unknown[] = [];
+
         const out = composeUi(base, [
             {
                 id: 'm',
                 claims: ['HeroStats'],
-                build: () => ({ HeroStats: Wrapped }),
+                build: (prev) => {
+                    seen.push(prev.HeroStats);
+
+                    return { HeroStats: Wrapped };
+                },
             },
         ]);
 
+        expect(seen).toEqual([base.HeroStats]);
         expect(out.HeroStats).toBe(Wrapped);
     });
 

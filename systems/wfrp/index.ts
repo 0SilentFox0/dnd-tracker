@@ -142,7 +142,6 @@ export const WFRP_MODULE: RuleSystemDefinition = {
             cp: 'wfrpEquipment.money.d',
         },
     },
-    identity: { alignments: false },
     combat: {
         input: { assert: assertWfrpInput },
         assertAction: assertWfrpAction,
@@ -172,7 +171,6 @@ export const WFRP_MODULE: RuleSystemDefinition = {
         hitModel: wfrpHitModel,
         hitModelFor: wfrpHitModelFor,
     },
-    lineage: false,
     attacks: false,
     spells: false,
     items: false,

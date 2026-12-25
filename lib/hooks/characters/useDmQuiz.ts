@@ -104,11 +104,11 @@ export function useDmQuiz({
 
     const classes = columns.has('classes');
 
-    const archetype = !!system.identity.archetypes && !classRows;
+    const archetype = !!system.identity?.archetypes && !classRows;
 
     const form = useCharacterForm({
         type: characterType,
-        requireRace: system.lineage,
+        requireRace: !!system.lineage,
         requireClass: classes,
         seedCharacteristics: system.characteristics.defaults,
         recommendScores: classesById,
@@ -141,8 +141,8 @@ export function useDmQuiz({
     const def = useMemo(
         () =>
             buildDefaultQuiz({
-                lineage: system.lineage,
-                alignments: system.identity.alignments,
+                lineage: !!system.lineage,
+                alignments: !!system.identity?.alignments,
                 skills: !!system.progression.levels,
                 classes,
                 archetype,

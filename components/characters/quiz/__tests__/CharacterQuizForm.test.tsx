@@ -49,7 +49,6 @@ vi.mock('@/components/characters/stats/SystemFormFields', () => ({
 
 vi.mock('@/components/systems', () => ({
     systemUiOf: () => ({
-        hideProgression: false,
         forms: { abilityFields: state.abilityFields },
         StatsFields: ({ part }: { part: string }) => <p>stats {part}</p>,
     }),

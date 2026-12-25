@@ -54,9 +54,9 @@ describe('rule system registry', () => {
     });
 
     it('only wfrp drops alignments from the identity', () => {
-        expect(RULE_SYSTEM_REGISTRY.wfrp.identity.alignments).toBe(false);
-        expect(RULE_SYSTEM_REGISTRY.homm.identity.alignments).toBe(true);
-        expect(RULE_SYSTEM_REGISTRY.dnd5e.identity.alignments).toBe(true);
+        expect(RULE_SYSTEM_REGISTRY.wfrp.identity?.alignments).toBeUndefined();
+        expect(RULE_SYSTEM_REGISTRY.homm.identity?.alignments).toBe(true);
+        expect(RULE_SYSTEM_REGISTRY.dnd5e.identity?.alignments).toBe(true);
     });
 
     it('only wfrp defines equipment', () => {

@@ -84,7 +84,7 @@
   },
   "stats": {
     "hp": {
-      "title": "Health (HP)",
+      "title": "Health ({label})",
       "description": "As in battle: level, constitution, archetype (or classes) and bonuses. Updates after saving."
     },
     "primary": {

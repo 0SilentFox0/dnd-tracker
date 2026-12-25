@@ -65,12 +65,13 @@ export function ProfileEditor({ onDone }: { onDone: () => void }) {
                 <CombatEditTab
                     state={state}
                     ui={Ui}
+                    levels={!!def.progression.levels}
                     campaignId={campaignId}
                     armorClass={sheet.armorClass}
                 />
             ),
         },
-        ...(Ui.hideProgression
+        ...(!def.progression.levels
             ? []
             : [
                   {

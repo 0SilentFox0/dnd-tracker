@@ -109,6 +109,14 @@ export const WFRP_AI: SystemAi = {
 
         return heroViews(campaignId, rows, rules);
     },
+    promptMember: (m) => ({
+        id: m.id,
+        name: m.name,
+        level: m.level,
+        race: m.race,
+        career: m.career,
+        woundsMax: m.woundsMax,
+    }),
     hero: async (campaignId, row, rules) =>
         (await heroViews(campaignId, [row], rules))[0],
     participantView: wfrpParticipantView,

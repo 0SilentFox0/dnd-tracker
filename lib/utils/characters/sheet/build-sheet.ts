@@ -120,7 +120,7 @@ function sheetIdentity(
         raceColor: input.raceColor,
         ...(hasClass && { classIcon: input.classIcon ?? null }),
         ...(input.role && { role: input.role }),
-        ...(system.identity.alignments && { alignment: c.alignment }),
+        ...(system.identity?.alignments && { alignment: c.alignment }),
     };
 }
 

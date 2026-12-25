@@ -66,7 +66,7 @@ export function BiographyFields({ form }: { form: WfrpDraftFormState }) {
             {quiz.truncated && (
                 <p className="quiz-panel-note">{ts('truncated')}</p>
             )}
-            {RULE_SYSTEM_REGISTRY.wfrp.identity.alignments && (
+            {RULE_SYSTEM_REGISTRY.wfrp.identity?.alignments && (
                 <SelectField
                     aria-label={t('alignment')}
                     value={values.alignment ?? ''}

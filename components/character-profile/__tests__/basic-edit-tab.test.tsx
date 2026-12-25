@@ -33,7 +33,7 @@ vi.mock('@/components/characters/stats/CharacterHpPreview', () => ({
 }));
 
 vi.mock('@/components/systems', () => ({
-    systemUiOf: () => ({ hideProgression: false, hero: h.hero }),
+    systemUiOf: () => ({ hero: h.hero }),
 }));
 
 vi.mock('@/lib/hooks/campaigns', () => ({
@@ -42,7 +42,11 @@ vi.mock('@/lib/hooks/campaigns', () => ({
 
 vi.mock('@/lib/hooks/systems', () => ({
     useCampaignSystem: () => ({
-        def: { lineage: true, identity: { alignments: true } },
+        def: {
+            lineage: true,
+            identity: { alignments: true },
+            progression: { levels: true, hpLabel: { chip: 'HP' } },
+        },
         system: { key: 'd20', modules: [] },
     }),
 }));

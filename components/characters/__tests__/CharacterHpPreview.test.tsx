@@ -10,6 +10,7 @@ describe('CharacterHpPreview', () => {
     it('показує HP з листа (з бонусами) і його розкладку', () => {
         render(
             <CharacterHpPreview
+                label="HP"
                 hp={{
                     total: 312,
                     lines: [

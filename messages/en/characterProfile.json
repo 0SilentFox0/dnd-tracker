@@ -20,8 +20,8 @@
     "classLabel": "Class",
     "backgroundLabel": "Background",
     "level": "Lv {level}",
-    "hpCurrent": "HP {current} / {max}",
-    "hpTotal": "HP {total}",
+    "vitalsCurrent": "{label} {current} / {max}",
+    "vitalsTotal": "{label} {total}",
     "toHit": "To hit",
     "proficiency": "Proficiency",
     "short": {
@@ -38,8 +38,6 @@
       "passive": "Pass"
     },
     "wounds": "Wounds",
-    "woundsCurrent": "Wounds {current} / {max}",
-    "woundsTotal": "Wounds {total}",
     "move": "Move (walk/run)",
     "fate": "Fate",
     "fortune": "Fortune",
@@ -49,7 +47,6 @@
     "xp": "XP {value, number} / {next, number}",
     "xpMax": "XP {value, number} · Max level",
     "vitals": {
-      "hp": "HP",
       "damage": "− Damage",
       "heal": "+ Heal",
       "temp": "Temp",

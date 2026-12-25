@@ -9,9 +9,10 @@ import type { SheetTotal } from '@/types/character-sheet';
 
 interface CharacterHpPreviewProps {
     hp: SheetTotal;
+    label: string;
 }
 
-export function CharacterHpPreview({ hp }: CharacterHpPreviewProps) {
+export function CharacterHpPreview({ hp, label }: CharacterHpPreviewProps) {
     const t = useTranslations('characters.stats.hp');
 
     const tr = useTranslator();
@@ -22,7 +23,7 @@ export function CharacterHpPreview({ hp }: CharacterHpPreviewProps) {
                 <div className="flex items-start justify-between gap-2">
                     <div className="space-y-1.5">
                         <h3 className="text-base leading-none font-semibold">
-                            {t('title')}
+                            {t('title', { label })}
                         </h3>
                         <p className="text-sm text-muted-foreground">
                             {t('description')}

@@ -150,8 +150,6 @@ export const D6POOL_SYSTEM: RuleSystemDefinition = {
         effectInput: () => null,
     },
     magic: noMagic,
-    identity: { alignments: false },
-    lineage: false,
     attacks: true,
     spells: false,
     items: true,

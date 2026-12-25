@@ -100,6 +100,8 @@ export interface SystemAi {
         row: Record<string, unknown>,
         rules: Pick<Ruleset, 'system'>
     ): Promise<Record<string, unknown>>;
+    /** What the assistant's instructions say of a row of `party`; without it the core's own fields */
+    promptMember?(row: Record<string, unknown>): Record<string, unknown>;
     participantView?(p: BattleParticipant): Record<string, unknown>;
     unitView?(row: { characteristics?: unknown }): Record<string, unknown>;
 }

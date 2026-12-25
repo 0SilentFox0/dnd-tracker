@@ -178,7 +178,7 @@ describe('CharacterProfile — перегляд', () => {
         expect(screen.getByRole('heading', { name: 'Ліра' })).toBeTruthy();
         expect(
             screen.getByLabelText(
-                'characterProfile.hero.hpTotal {"total":300}',
+                'characterProfile.hero.vitalsTotal {"label":"HP","total":300}',
                 {
                     selector: 'button',
                 }

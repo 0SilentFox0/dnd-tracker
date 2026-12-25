@@ -45,7 +45,7 @@
     "markDead": "Mark as dead",
     "deadConfirmTitle": "Mark the hero as dead?",
     "deadConfirm": "Mark",
-    "hp": "HP (max {max})",
+    "hp": "{label} (max {max})",
     "tempHp": "Temp. HP",
     "exhaustion": "Exhaustion",
     "charge": "{name} (of {uses})",

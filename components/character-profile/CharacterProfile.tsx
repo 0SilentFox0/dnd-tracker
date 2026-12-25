@@ -79,9 +79,9 @@ function CharacterProfileView({
                 const tabs = viewTabs(
                     {
                         withLog: !!sheet.rest,
-                        withPath: !ui.hideProgression,
+                        withPath: !!system.progression.levels,
                         withCombat: combatParts(sheet, system, ui).any,
-                        withMagic: system.spells && (ui.MagicTab ?? MagicTab),
+                        withMagic: !!system.spells && (ui.MagicTab ?? MagicTab),
                         withAdvancement:
                             (sheet.viewer.isDM || sheet.viewer.isOwner) &&
                             (ui.AdvancementTab ?? false),
@@ -115,9 +115,7 @@ function CharacterProfileView({
                                         identity={{
                                             badge: (
                                                 <SheetBadges
-                                                    hideProgression={
-                                                        !!ui.hideProgression
-                                                    }
+                                                    levels={!!system.progression.levels}
                                                     PendingPicks={
                                                         ui.hero?.PendingPicks
                                                     }

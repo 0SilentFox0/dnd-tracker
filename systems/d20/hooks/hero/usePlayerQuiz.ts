@@ -52,7 +52,7 @@ export function usePlayerQuiz(o: PlayerDraftFormOptions) {
     const { system } = useRuleSystem({ campaignId: o.campaignId });
 
     const { options: archetypes } = useArchetypeOptions(
-        system?.identity.archetypes
+        system?.identity?.archetypes
     );
 
     const { data: races = [], isSuccess: racesLoaded } = useRaces(o.campaignId);
@@ -97,7 +97,7 @@ export function usePlayerQuiz(o: PlayerDraftFormOptions) {
         draft: values,
         status: {
             classBased,
-            hasArchetype: !!system?.identity.archetypes,
+            hasArchetype: !!system?.identity?.archetypes,
             hasBackgrounds,
             scoresValid: scoreStatus.valid,
             skillsReady:
@@ -108,9 +108,9 @@ export function usePlayerQuiz(o: PlayerDraftFormOptions) {
 
     const picksSkills = classPick.target > 0;
 
-    const lineage = system?.lineage !== false;
+    const lineage = !system || !!system.lineage;
 
-    const alignments = system?.identity.alignments !== false;
+    const alignments = !system || !!system.identity?.alignments;
 
     const def = useMemo(
         () => buildPlayerQuiz({ picksSkills, lineage, alignments }),

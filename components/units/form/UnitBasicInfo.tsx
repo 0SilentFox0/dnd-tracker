@@ -5,6 +5,7 @@ import { Label } from '@/components/ui/label';
 import { NumberInput } from '@/components/ui/number-input';
 import { SelectField } from '@/components/ui/select-field';
 import type { CharacterSystemColumn } from '@/lib/constants/stat-columns';
+import { useText } from '@/lib/i18n/use-text';
 import { statColumnsOf } from '@/lib/utils/rules/systems/stats';
 import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
 import type { Race } from '@/types/races';
@@ -58,6 +59,10 @@ export function UnitBasicInfo({
 
     const tg = useTranslations('gameTerms');
 
+    const text = useText();
+
+    const hpName = systemDef?.progression.hpLabel.prefix;
+
     const owned = systemDef && statColumnsOf(systemDef);
 
     const fields = NUMBER_FIELDS.filter(
@@ -100,7 +105,9 @@ export function UnitBasicInfo({
                             htmlFor={field.key}
                             className="text-xs leading-tight"
                         >
-                            {t(`fields.${field.key}`)}
+                            {field.key === 'maxHp' && hpName
+                                ? text(hpName)
+                                : t(`fields.${field.key}`)}
                             {field.required && ' *'}
                         </Label>
                         <NumberInput

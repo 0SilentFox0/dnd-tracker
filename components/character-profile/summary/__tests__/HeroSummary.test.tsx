@@ -22,7 +22,6 @@ vi.mock('@/lib/hooks/systems', () => ({
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock('@/components/systems', () => ({
     systemUiOf: () => ({
-        hideProgression: true,
         StatsTab: () => <div data-testid="stats" />,
         QuickChecks: mocks.ui.QuickChecks,
     }),

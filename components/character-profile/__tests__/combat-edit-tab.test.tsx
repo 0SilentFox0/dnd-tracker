@@ -21,7 +21,7 @@ const SkillsSection = ({ campaignId, classMode }: HeroSkillsSectionProps) => (
     </p>
 );
 
-const setup = (ui: { hideProgression: boolean; hero?: object }) =>
+const setup = ({ levels, ...ui }: { levels: boolean; hero?: object }) =>
     render(
         <CombatEditTab
             state={
@@ -32,6 +32,7 @@ const setup = (ui: { hideProgression: boolean; hero?: object }) =>
                 } as never
             }
             ui={{ StatsFields: () => null, ...ui } as never}
+            levels={levels}
             campaignId="c"
             armorClass={undefined}
         />
@@ -39,20 +40,20 @@ const setup = (ui: { hideProgression: boolean; hero?: object }) =>
 
 describe('CombatEditTab skills', () => {
     it('gives them to the section of the system', () => {
-        setup({ hideProgression: false, hero: { SkillsSection } });
+        setup({ levels: true, hero: { SkillsSection } });
 
         expect(screen.getByText('skills of c, class mode true')).toBeTruthy();
         expect(screen.queryByText('plain skills')).toBeNull();
     });
 
     it('shows plain checkboxes when the system has no section', () => {
-        setup({ hideProgression: false });
+        setup({ levels: true });
 
         expect(screen.getByText('plain skills')).toBeTruthy();
     });
 
-    it('has none when progression is hidden', () => {
-        setup({ hideProgression: true, hero: { SkillsSection } });
+    it('has none where heroes have no levels', () => {
+        setup({ levels: false, hero: { SkillsSection } });
 
         expect(screen.queryByText(/skills/)).toBeNull();
     });

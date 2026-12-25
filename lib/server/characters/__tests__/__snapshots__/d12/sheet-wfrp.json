@@ -470,28 +470,11 @@
       "kind": "melee",
       "toHit": {
         "total": 0,
-        "lines": [
-          {
-            "label": "gameTerms.abilities.strength.label",
-            "value": "+0",
-            "source": "ability"
-          },
-          {
-            "label": "characterProfile.sheet.lines.proficiency",
-            "value": "+0",
-            "source": "proficiency"
-          }
-        ]
+        "lines": []
       },
       "avgDamage": {
         "total": 0,
-        "lines": [
-          {
-            "label": "gameTerms.abilities.strength.label",
-            "value": "+0",
-            "source": "ability"
-          }
-        ]
+        "lines": []
       }
     },
     {
@@ -505,11 +488,6 @@
             "label": "gameTerms.abilities.dexterity.label",
             "value": "+1",
             "source": "ability"
-          },
-          {
-            "label": "characterProfile.sheet.lines.proficiency",
-            "value": "+0",
-            "source": "proficiency"
           }
         ]
       },

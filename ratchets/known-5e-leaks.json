@@ -61,10 +61,7 @@
         }
     },
     "behaviour": {
-        "sheet": {
-            "attack.ability": "lib/utils/characters/sheet/lines.ts#source: 'ability'",
-            "attack.proficiency": "lib/utils/characters/sheet/lines.ts#source: 'proficiency'"
-        },
+        "sheet": {},
         "rest": {},
         "attackBody": {
             "advantageRoll": "lib/schemas/attack-body.ts#advantageRoll: z",
@@ -78,11 +75,8 @@
             "attackRoll.chosenD20": "lib/utils/battle/types/attack.ts#chosenD20: number",
             "attackRoll.isCriticalFail": "lib/utils/battle/types/attack.ts#isCriticalFail: boolean",
             "server.balance": "lib/server/systems/types.ts#balance: SystemBalance",
-            "system.identity": "lib/utils/rules/systems/types.ts#alignments: boolean",
-            "system.lineage": "lib/utils/rules/systems/types.ts#lineage: boolean",
             "system.magic": "lib/utils/rules/systems/types.ts#magic: RuleSystemMagic",
-            "system.spells": "lib/utils/rules/systems/types.ts#spells: boolean",
-            "ui.hideProgression": "components/systems/types.ts#hideProgression: boolean"
+            "system.spells": "lib/utils/rules/systems/types.ts#spells: boolean"
         },
         "ui": {}
     }

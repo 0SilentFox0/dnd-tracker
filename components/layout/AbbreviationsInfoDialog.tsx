@@ -19,11 +19,28 @@ const ALL: Abbreviations = {
 };
 
 export function AbbreviationsInfoDialog() {
+    const campaignId = useParams<{ id?: string }>()?.id;
+
+    return campaignId ? (
+        <CampaignAbbreviations campaignId={campaignId} />
+    ) : (
+        <AbbreviationsButton shown={ALL} />
+    );
+}
+
+function CampaignAbbreviations({ campaignId }: { campaignId: string }) {
+    const shown = useCampaignAbbreviations(campaignId) ?? ALL;
+
+    // the rules of a base without these short names leave nothing to open
+    return shown.abilities.length || shown.stats.length ? (
+        <AbbreviationsButton shown={shown} />
+    ) : null;
+}
+
+function AbbreviationsButton({ shown }: { shown: Abbreviations }) {
     const t = useTranslations('gameTerms.abbreviations');
 
     const [open, setOpen] = useState(false);
-
-    const campaignId = useParams<{ id?: string }>()?.id;
 
     return (
         <>
@@ -45,20 +62,10 @@ export function AbbreviationsInfoDialog() {
                 size="sm"
                 hud
             >
-                {campaignId ? (
-                    <CampaignAbbreviations campaignId={campaignId} />
-                ) : (
-                    <AbbreviationRows shown={ALL} />
-                )}
+                <AbbreviationRows shown={shown} />
             </ResponsiveDialog>
         </>
     );
-}
-
-function CampaignAbbreviations({ campaignId }: { campaignId: string }) {
-    const shown = useCampaignAbbreviations(campaignId);
-
-    return <AbbreviationRows shown={shown ?? ALL} />;
 }
 
 function AbbreviationRows({ shown }: { shown: Abbreviations }) {
@@ -69,9 +76,6 @@ function AbbreviationRows({ shown }: { shown: Abbreviations }) {
     const tStat = useTranslations('gameTerms.stats');
 
     const tShort = useTranslations('gameTerms.statShorts');
-
-    if (shown.abilities.length === 0 && shown.stats.length === 0)
-        return null;
 
     return (
         <div className="space-y-4 py-4">
@@ -95,8 +99,9 @@ function AbbreviationRows({ shown }: { shown: Abbreviations }) {
                     </div>
                 </div>
             )}
-            <div className="border-t pt-2">
-                <h3 className="mb-2 text-sm font-semibold">{t('other')}</h3>
+            {shown.stats.length > 0 && (
+                <div className="border-t pt-2">
+                    <h3 className="mb-2 text-sm font-semibold">{t('other')}</h3>
                 <div className="space-y-2">
                     {shown.stats.map((key) => (
                         <div
@@ -111,6 +116,7 @@ function AbbreviationRows({ shown }: { shown: Abbreviations }) {
                     ))}
                 </div>
             </div>
+            )}
         </div>
     );
 }

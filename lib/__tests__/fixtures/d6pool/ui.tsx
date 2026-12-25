@@ -50,5 +50,4 @@ export const D6POOL_UI: SystemUi = {
     RollDialogBody: Empty,
     StatsFields: Empty,
     UnitStatsFields: Empty,
-    hideProgression: true,
 };

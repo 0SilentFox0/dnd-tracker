@@ -12,7 +12,7 @@ import type { RuleSystemDefinition } from '@/lib/utils/rules/systems';
 import type { SystemMeta } from '@/lib/utils/rules/systems/meta';
 import { isSkillKey } from '@/lib/utils/rules/systems/skill-keys';
 
-const FLAGS = ['lineage', 'attacks', 'spells', 'items', 'inventory'] as const;
+const FLAGS = ['attacks', 'spells', 'items', 'inventory'] as const;
 
 /** The core cannot read a record, so each part has to survive a damaged one by itself */
 function assertAdditions({ participant }: RuleSystemDefinition) {
@@ -79,11 +79,12 @@ export function assertSystemContract(
     for (const { id } of definition.sheet?.skills ?? [])
         expect(isSkillKey(id), `skill ${id} is in the module vocab`).toBe(true);
 
-    expect(typeof definition.identity.alignments).toBe('boolean');
+    expect([true, undefined]).toContain(definition.identity?.alignments);
+    expect([true, undefined]).toContain(definition.lineage);
     expect(
         !!server.heroRoles?.length,
         'a caption and a reader of the hero role come together'
-    ).toBe(!!definition.identity.role);
+    ).toBe(!!definition.identity?.role);
     expect(!!definition.rest.apply).toBe(!!definition.rest.kinds?.length);
     expect(
         !!definition.rest.kinds?.length || !!definition.rest.onSession,
@@ -155,9 +156,6 @@ export function assertSystemContract(
         ui.UnitStatsFields,
     ])
         expect(typeof component).toBe('function');
-
-    expect(typeof ui.hideProgression).toBe('boolean');
-    expect(ui.hideProgression).toBe(!definition.progression.levels);
 
     if (definition.downtime) expect(ui.DowntimeTab).toBeDefined();
 

@@ -169,5 +169,4 @@ export const D20_MODULE_UI: SystemUi = {
         tempHp: String(sheet.rest?.hp?.temp ?? 0),
         exhaustion: String(sheet.rest?.exhaustion ?? 0),
     }),
-    hideProgression: false,
 };

@@ -25,8 +25,6 @@ export const D6POOL_CONTRACT = {
         combat: 'own',
         conditionSet: 'own',
         magic: 'stub',
-        identity: 'stub',
-        lineage: 'stub',
         attacks: 'own',
         spells: 'stub',
         items: 'own',
@@ -65,6 +63,5 @@ export const D6POOL_CONTRACT = {
         RollDialogBody: 'own',
         StatsFields: 'own',
         UnitStatsFields: 'own',
-        hideProgression: 'stub',
     } satisfies Slots<SystemUi>,
 };

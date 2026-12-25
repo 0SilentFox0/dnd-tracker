@@ -138,7 +138,8 @@ describe('a shipped Grim creature', () => {
             'en'
         );
 
-        expect(screen.getByLabelText(/Maximum HP/)).toBeTruthy();
+        expect(screen.getByLabelText(/^Wounds/)).toBeTruthy();
+        expect(screen.queryByLabelText(/\bHP\b/)).toBeNull();
 
         for (const name of [/Armor class/, /^Speed/, /^Initiative/, /Proficiency/])
             expect(screen.queryByLabelText(name)).toBeNull();

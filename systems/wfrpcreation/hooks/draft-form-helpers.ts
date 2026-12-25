@@ -27,7 +27,7 @@ export const cleanIdentity = ({
 }: WfrpDraftIdentityInput): WfrpDraftIdentityInput => ({
     name: name.trim(),
     ...(alignment &&
-        RULE_SYSTEM_REGISTRY.wfrp.identity.alignments && { alignment }),
+        RULE_SYSTEM_REGISTRY.wfrp.identity?.alignments && { alignment }),
     ...(background && { background }),
     // empty means "remove the photo", a missing one is left as it is
     ...(avatar !== undefined && { avatar }),

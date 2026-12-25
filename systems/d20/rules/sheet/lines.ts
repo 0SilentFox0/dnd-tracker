@@ -1,17 +1,52 @@
 import { bakedStatSources } from '@/lib/utils/abilities/build/bake';
 import {
+    attackDamageModifier,
+    attackRollModifier,
     collectModifiers,
     sheetLineKey,
     statWithModifiers,
 } from '@/lib/utils/battle/kit';
-import { asSource, labelParts } from '@/lib/utils/characters/sheet/line-parts';
+import {
+    abilityLabel,
+    asSource,
+    labelParts,
+} from '@/lib/utils/characters/sheet/line-parts';
 import { getAbilityModifier } from '@/lib/utils/common/calculations';
 import { signed } from '@/lib/utils/common/format';
+import type { AttackParts } from '@/lib/utils/rules/systems/types';
 import { classArmorBase } from '@/systems/d20/rules/classes/armor-class';
 import { isClassModeHero } from '@/systems/d20/rules/damage-model';
 import type { BattleParticipant } from '@/types/battle';
 import type { SheetLine, SheetTotal } from '@/types/character-sheet';
 import type { AbilityKey } from '@/types/characters';
+
+export const d20AttackParts: AttackParts = ({
+    participant: p,
+    attack,
+    rules,
+    statKey,
+}) => ({
+    toHit: [
+        {
+            label: abilityLabel(statKey),
+            suffix: p.abilities.primaryAbility ? ' ★' : undefined,
+            value: signed(attackRollModifier(p, attack, rules)),
+            source: 'ability',
+        },
+        {
+            label: sheetLineKey('proficiency'),
+            value: signed(p.abilities.proficiencyBonus ?? 0),
+            source: 'proficiency',
+        },
+    ],
+    damage: [
+        {
+            label: abilityLabel(statKey),
+            value: signed(attackDamageModifier(p, attack, rules)),
+            source: 'ability',
+        },
+    ],
+});
 
 export function abilityLines(
     p: BattleParticipant,

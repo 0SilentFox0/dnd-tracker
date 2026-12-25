@@ -12,7 +12,6 @@ import { SheetBanner } from './SheetBanner';
 import { SheetIdentityChips } from './SheetIdentityChips';
 import { SheetVitals } from './SheetVitals';
 
-import { systemUiOf } from '@/components/systems';
 import { useAlignmentLabel } from '@/lib/hooks/characters';
 import { useCampaignSystem } from '@/lib/hooks/systems';
 import { useText } from '@/lib/i18n/use-text';
@@ -80,7 +79,7 @@ export function SheetIdentityPanel({
         classChip || null,
         raceLabel || null,
         background,
-        system.identity.alignments ? alignmentLabel(shown.alignment) : null,
+        system.identity?.alignments ? alignmentLabel(shown.alignment) : null,
     ].filter(Boolean);
 
     return (
@@ -149,7 +148,7 @@ export function SheetIdentityPanel({
                             }}
                             heroClass={{
                                 label:
-                                    role && system.identity.role
+                                    role && system.identity?.role
                                         ? text(system.identity.role)
                                         : tc('classLabel'),
                                 name: classChip,
@@ -162,7 +161,7 @@ export function SheetIdentityPanel({
                                 },
                                 {
                                     label: tc('alignmentLabel'),
-                                    value: system.identity.alignments
+                                    value: system.identity?.alignments
                                         ? alignmentLabel(shown.alignment)
                                         : null,
                                 },
@@ -207,34 +206,33 @@ export function CompactHero() {
 
     const t = useTranslations('characterProfile.hero');
 
-    const { system } = useCampaignSystem(campaignId, sheet.system);
+    const { def } = useCampaignSystem(campaignId, sheet.system);
 
-    const hideProgression = systemUiOf(
-        system.key,
-        system.modules
-    ).hideProgression;
+    const text = useText();
+
+    const { levels, hpLabel } = def.progression;
+
+    const label = text(hpLabel.chip);
 
     const hp = sheet.rest?.hp
-        ? t(hideProgression ? 'woundsCurrent' : 'hpCurrent', {
+        ? t('vitalsCurrent', {
+              label,
               current: sheet.rest.hp.current,
               max: sheet.rest.hp.max,
           })
-        : t(hideProgression ? 'woundsTotal' : 'hpTotal', {
-              total: sheet.hp.total,
-          });
+        : t('vitalsTotal', { label, total: sheet.hp.total });
 
     return (
         <div className="flex items-center justify-between gap-2 px-4 pt-2 text-xs text-hud-muted">
             <span className="hud-sc truncate text-sm text-hud-ink">
                 {sheet.identity.name}
-                {!hideProgression &&
+                {levels &&
                     sheet.identity.level !== undefined &&
                     ` · ${sheet.identity.level}`}
             </span>
             <span className="shrink-0 tabular-nums">
                 {hp}
-                {!hideProgression &&
-                    sheet.armorClass &&
+                {sheet.armorClass &&
                     ` · AC ${sheet.armorClass.total} · ${t('short.toHit')} ${sheet.bestToHit == null ? '—' : signed(sheet.bestToHit)}`}
             </span>
         </div>

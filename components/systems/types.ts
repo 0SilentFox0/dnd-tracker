@@ -230,7 +230,6 @@ export interface SystemUi {
     RollDialogBody: ComponentType<RollDialogBodyProps>;
     StatsFields: ComponentType<StatsFieldsProps>;
     UnitStatsFields: ComponentType<UnitStatsFieldsProps>;
-    hideProgression: boolean;
     MagicTab?: ComponentType;
     AdvancementTab?: ComponentType;
     AdvancementEditor?: ComponentType<AdvancementEditorProps>;

@@ -62,7 +62,7 @@ export function useDmQuizRenderers(
     const locale = useLocale() as Locale;
 
     const { options: archetypes } = useArchetypeOptions(
-        system.identity.archetypes
+        system.identity?.archetypes
     );
 
     const Ui = systemUiOf(selection.key, selection.modules);
@@ -133,7 +133,7 @@ export function useDmQuizRenderers(
         details: () => (
             <QuizRoleFields
                 basicInfo={basicInfo}
-                progression={!Ui.hideProgression}
+                progression={!!system.progression.levels}
                 freeSubclass={dm.hasClasses}
             />
         ),

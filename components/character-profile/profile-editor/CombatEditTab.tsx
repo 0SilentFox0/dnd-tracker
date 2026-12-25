@@ -7,11 +7,13 @@ import type { SheetTotal } from '@/types/character-sheet';
 export function CombatEditTab({
     state,
     ui: Ui,
+    levels,
     campaignId,
     armorClass,
 }: {
     state: EditorState;
     ui: SystemUi;
+    levels: boolean;
     campaignId: string;
     armorClass: SheetTotal | null | undefined;
 }) {
@@ -35,7 +37,7 @@ export function CombatEditTab({
                 }
                 classArmor={hasClasses ? armorClass : undefined}
             />
-            {!Ui.hideProgression &&
+            {levels &&
                 (Ui.hero?.SkillsSection ? (
                     <Ui.hero.SkillsSection
                         campaignId={campaignId}

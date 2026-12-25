@@ -33,7 +33,7 @@ export function RestBadges() {
             {!!system.rest.kinds?.length && rest.shortRestOpen && (
                 <HudPill tone="accent">{t('shortRest')}</HudPill>
             )}
-            {rest.xp && Ui.hideProgression && (
+            {rest.xp && !system.progression.levels && (
                 <span className="text-hud-muted">
                     {t('xp', { value: rest.xp.value })}
                     {rest.xp.next !== null &&

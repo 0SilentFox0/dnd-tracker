@@ -15,6 +15,8 @@ import {
 } from '@/lib/utils/characters/sheet/line-parts';
 import { signed } from '@/lib/utils/common/format';
 import type { Ruleset } from '@/lib/utils/rules/schema';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
+import type { AttackParts } from '@/lib/utils/rules/systems/types';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 import type { SheetAttack, SheetLine } from '@/types/character-sheet';
 import type { LogLine } from '@/types/text';
@@ -23,6 +25,25 @@ const plainLabel = (label: LogLine) =>
     typeof label === 'string' ? label : label.message;
 
 const HERO_LEVEL_STEP = 'battleLog.damage.steps.heroLevel';
+
+/** A base that names no parts shows its ability only where it changes the number */
+const abilityParts: AttackParts = ({ participant, attack, rules, statKey }) => {
+    const line = (mod: number): SheetLine[] =>
+        mod
+            ? [
+                  {
+                      label: abilityLabel(statKey),
+                      value: signed(mod),
+                      source: 'ability',
+                  },
+              ]
+            : [];
+
+    return {
+        toHit: line(attackRollModifier(participant, attack, rules)),
+        damage: line(attackDamageModifier(participant, attack, rules)),
+    };
+};
 
 export function attackSheet(
     p: BattleParticipant,
@@ -33,13 +54,12 @@ export function attackSheet(
 
     const type = attackKindOf(attack.type);
 
-    const statMod = attackDamageModifier(p, attack, rules);
-
-    const hitMod = attackRollModifier(p, attack, rules);
-
     const avg = averageAttackDamage(p, attack, rules, [p]);
 
-    const star = p.abilities.primaryAbility ? ' ★' : undefined;
+    const parts = { participant: p, attack, rules, statKey: avg.statKey };
+
+    const own =
+        ruleSystemOf(rules).sheet?.attackParts?.(parts) ?? abilityParts(parts);
 
     const hitMods = collectModifiers([p], p.basicInfo.id, {
         stat: 'attackBonus',
@@ -47,17 +67,7 @@ export function attackSheet(
     });
 
     const toHitLines: SheetLine[] = [
-        {
-            label: abilityLabel(avg.statKey),
-            suffix: star,
-            value: signed(hitMod),
-            source: 'ability',
-        },
-        {
-            label: sheetLineKey('proficiency'),
-            value: signed(p.abilities.proficiencyBonus ?? 0),
-            source: 'proficiency',
-        },
+        ...(own?.toHit ?? []),
         ...(attack.attackBonus
             ? [
                   {
@@ -103,11 +113,7 @@ export function attackSheet(
                   },
               ]
             : []),
-        {
-            label: abilityLabel(avg.statKey),
-            value: signed(statMod),
-            source: 'ability',
-        },
+        ...(own?.damage ?? []),
         ...avg.steps
             .filter(
                 (s) =>

@@ -20,8 +20,8 @@
     "classLabel": "Клас",
     "backgroundLabel": "Передісторія",
     "level": "{level} рів.",
-    "hpCurrent": "HP {current} / {max}",
-    "hpTotal": "HP {total}",
+    "vitalsCurrent": "{label} {current} / {max}",
+    "vitalsTotal": "{label} {total}",
     "toHit": "Влучання",
     "proficiency": "Майстерність",
     "short": {
@@ -38,8 +38,6 @@
       "passive": "Пасив"
     },
     "wounds": "Рани",
-    "woundsCurrent": "Рани {current} / {max}",
-    "woundsTotal": "Рани {total}",
     "move": "Рух (кроком/бігом)",
     "fate": "Доля",
     "fortune": "Удача",
@@ -49,7 +47,6 @@
     "xp": "Досвід {value, number} / {next, number}",
     "xpMax": "Досвід {value, number} · Максимальний рівень",
     "vitals": {
-      "hp": "HP",
       "damage": "− Шкода",
       "heal": "+ Лікування",
       "temp": "Тимчасові",

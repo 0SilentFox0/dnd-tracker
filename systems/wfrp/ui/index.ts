@@ -98,7 +98,6 @@ export const WFRP_MODULE_UI: SystemUi = {
     RollDialogBody,
     StatsFields,
     UnitStatsFields,
-    hideProgression: true,
     ArtifactStatsEditor,
     EquippedSummary,
     RestBadges,

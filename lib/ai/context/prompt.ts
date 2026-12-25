@@ -24,7 +24,9 @@ import type { AssistantCaller } from '@/lib/server/assistant/types';
 import { ContentError } from '@/lib/server/content/errors';
 import { loadDigestItems } from '@/lib/server/scenario/summary-store';
 import { systemServerOf } from '@/lib/server/systems/lookup';
-import { parseRules } from '@/lib/utils/rules/schema';
+import { parseRules, type Ruleset } from '@/lib/utils/rules/schema';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
+import { statColumnsOf } from '@/lib/utils/rules/systems/stats';
 import type {
     AiFocus,
     AssistantContextDisclosure,
@@ -46,25 +48,20 @@ function validateSourceSelection(selection: SourceNoteSelection): string[] {
     return selection.selectedKeys;
 }
 
-function promptMember(m: PartyMember) {
-    if ('class' in m)
-        return {
+function promptMember(rules: Ruleset) {
+    const own = systemServerOf(rules).ai?.promptMember;
+
+    const columns = statColumnsOf(ruleSystemOf(rules));
+
+    return (m: PartyMember) =>
+        own?.(m) ?? {
             id: m.id,
             name: m.name,
             level: m.level,
-            class: m.class,
+            ...(columns.has('class') && { class: m.class }),
             race: m.race,
-            armorClass: m.armorClass,
+            ...(columns.has('armorClass') && { armorClass: m.armorClass }),
         };
-
-    return {
-        id: m.id,
-        name: m.name,
-        level: m.level,
-        race: m.race,
-        career: m.career,
-        woundsMax: m.woundsMax,
-    };
 }
 
 async function loadPromptAccess(campaignId: string, caller: AssistantCaller) {
@@ -199,7 +196,7 @@ export async function buildInstructions({
         ...campaignBlocks({
             mode,
             campaign,
-            party: party.map(promptMember),
+            party: party.map(promptMember(rules)),
             focused,
             show,
             notes,

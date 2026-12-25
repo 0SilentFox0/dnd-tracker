@@ -45,7 +45,7 @@
     "markDead": "Позначити загиблим",
     "deadConfirmTitle": "Позначити героя загиблим?",
     "deadConfirm": "Позначити",
-    "hp": "HP (макс. {max})",
+    "hp": "{label} (макс. {max})",
     "tempHp": "Тимч. HP",
     "exhaustion": "Виснаження",
     "charge": "{name} (з {uses})",

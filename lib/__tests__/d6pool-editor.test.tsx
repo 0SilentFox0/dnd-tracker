@@ -4,7 +4,6 @@ import type { ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
     cleanup,
-    fireEvent,
     render,
     renderHook,
     screen,
@@ -130,20 +129,14 @@ describe('ability editor of the bare base', () => {
 });
 
 describe('help of abbreviations in a campaign of the bare base', () => {
-    it('explains no score, class of armour or save of 5e it does not have', async () => {
+    it('has nothing to open: it has none of those short names', async () => {
         const { AbbreviationsInfoDialog } = await import(
             '@/components/layout/AbbreviationsInfoDialog'
         );
 
         render(<AbbreviationsInfoDialog />, { wrapper: await wrapper() });
-        fireEvent.click(screen.getByRole('button'));
 
-        const dialog = screen.getByRole('dialog');
-
-        expect(dialog.textContent).not.toContain('abbreviations.other');
-        expect(dialog.textContent).not.toMatch(/gameTerms\.abilities\./);
-        expect(dialog.textContent).not.toContain('statShorts.spellSaveDC');
-        expect(dialog.textContent).not.toContain('statShorts.hitPoints');
+        expect(screen.queryByRole('button')).toBeNull();
     });
 });
 

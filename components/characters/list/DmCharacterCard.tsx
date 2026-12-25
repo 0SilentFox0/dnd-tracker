@@ -74,8 +74,7 @@ export function DmCharacterCard({
 
     const armorStats = !!columns?.has('armorClass');
 
-    const hideProgression =
-        !ready || systemUiOf(systemKey, rules?.system.modules).hideProgression;
+    const levels = ready && !!system?.progression.levels;
 
     const hpChip = text(system?.progression.hpLabel.chip ?? 'HP');
 
@@ -113,7 +112,7 @@ export function DmCharacterCard({
             : maxHp;
 
     const levelReady =
-        !hideProgression &&
+        levels &&
         !!system &&
         !!ooc?.xp &&
         levelUpAvailable(
@@ -189,7 +188,7 @@ export function DmCharacterCard({
                             icon: Pencil,
                             href: `/campaigns/${campaignId}/dm/characters/${character.id}`,
                         },
-                        ...(actions.onLevelUp && !classPick && !hideProgression
+                        ...(actions.onLevelUp && !classPick && levels
                             ? [
                                   {
                                       label: t('levelUp'),
@@ -210,7 +209,7 @@ export function DmCharacterCard({
                 />
             </div>
             <div className={cn('flex gap-1.5', compact && 'shrink-0')}>
-                {!hideProgression && (
+                {levels && (
                     <HudStatChip
                         short={t('statLevel')}
                         value={character.level}

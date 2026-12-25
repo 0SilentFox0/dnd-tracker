@@ -66,7 +66,6 @@ vi.mock('@/components/characters/stats/SystemFormFields', () => ({
 
 vi.mock('@/components/systems', () => ({
     systemUiOf: () => ({
-        hideProgression: false,
         StatsFields: ({
             bindings,
         }: {

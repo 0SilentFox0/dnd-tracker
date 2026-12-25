@@ -11,11 +11,11 @@ import { LevelUpBadge } from './LevelUpBadge';
 import { Button } from '@/components/ui/button';
 
 export function SheetBadges({
-    hideProgression,
+    levels,
     PendingPicks,
     onLevelUp,
 }: {
-    hideProgression: boolean;
+    levels: boolean;
     PendingPicks?: ComponentType;
     onLevelUp: () => void;
 }) {
@@ -23,7 +23,7 @@ export function SheetBadges({
 
     return (
         <>
-            {!hideProgression && sheet.progression && (
+            {levels && sheet.progression && (
                 <LevelUpBadge
                     free={sheet.progression.freePoints}
                     onOpen={onLevelUp}

@@ -12,7 +12,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useEditResources } from '@/lib/hooks/characters';
 import { useConfirm } from '@/lib/hooks/common';
+import { useText } from '@/lib/i18n/use-text';
 import { GRANT_POOL_PREFIX, ITEM_POOL_PREFIX } from '@/lib/utils/items/pools';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { ResourcesEditBody } from '@/types/character-operations';
 import type { SheetRest } from '@/types/character-sheet';
 
@@ -40,6 +42,10 @@ export function ResourcesDialog({
     const [hp, setHp] = useState(String(rest.hp?.current ?? ''));
 
     const Ui = systemUiOf(sheet.system);
+
+    const hpWord = useText()(
+        ruleSystemOf({ system: { key: sheet.system } }).progression.hpLabel.chip
+    );
 
     const [extra, setExtra] = useState(
         () => Ui.resourceDefaults?.(sheet) ?? {}
@@ -137,7 +143,7 @@ export function ResourcesDialog({
         >
             <div>
                 <Label htmlFor="res-hp">
-                    {t('hp', { max: rest.hp?.max ?? '—' })}
+                    {t('hp', { label: hpWord, max: rest.hp?.max ?? '—' })}
                 </Label>
                 <Input
                     id="res-hp"

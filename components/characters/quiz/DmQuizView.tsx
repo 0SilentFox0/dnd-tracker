@@ -56,7 +56,7 @@ export function DmQuizView({
     const { archetype, avatar } = basicInfo.data;
 
     const { options: archetypes } = useArchetypeOptions(
-        system.identity.archetypes
+        system.identity?.archetypes
     );
 
     const renderers = { ...useDmQuizRenderers(dm, classArmor), ...own };

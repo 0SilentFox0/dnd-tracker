@@ -10,6 +10,7 @@ import type { RuleSystemMagic } from './types-magic';
 import type { RuleSystemParticipant } from './types-participant';
 import type { RuleSystemRest } from './types-rest';
 import type {
+    AttackParts,
     LevelResetPart,
     SheetBlock,
     SheetRestCtx,
@@ -173,6 +174,7 @@ export interface RuleSystemDefinition {
         skills?: readonly SystemSkill[];
         /** Whether the classes halve the proficiency bonus on unproficient checks */
         halfProficiency?(classes: readonly ResolvedClassEntry[]): boolean;
+        attackParts?: AttackParts;
     };
     characteristics: {
         /** The `characteristics` column carries system data (otherwise it is dropped on write) */
@@ -242,8 +244,8 @@ export interface RuleSystemDefinition {
     downtime?: true;
     corruption?: true;
     /** `role` captions what `SystemServer.heroRoles` names; absent when the class columns say it. `archetypes` are what the `archetype` column may hold; absent means a hero has none */
-    identity: {
-        alignments: boolean;
+    identity?: {
+        alignments?: true;
         role?: TextRef;
         archetypes?: readonly HeroKind[];
     };
@@ -251,7 +253,8 @@ export interface RuleSystemDefinition {
     /** Campaigns import JSON compendiums; the adapters are `SystemServer.compendium` */
     compendium?: true;
     ext?: SystemExtensions;
-    lineage: boolean;
+    /** A hero has a race */
+    lineage?: true;
     attacks: boolean;
     spells: boolean;
     items: boolean;

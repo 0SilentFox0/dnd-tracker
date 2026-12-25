@@ -44,10 +44,10 @@ describe('heroscaling module composition', () => {
 
     it('brings the damage scale and the archetypes, which the base has not', () => {
         expect(on().combat.damageScale).toBeTypeOf('function');
-        expect(on().identity.archetypes).toEqual(HERO_KINDS);
-        expect(on().identity.alignments).toBe(bare().identity.alignments);
+        expect(on().identity?.archetypes).toEqual(HERO_KINDS);
+        expect(on().identity?.alignments).toBe(bare().identity?.alignments);
         expect(bare().combat.damageScale).toBeUndefined();
-        expect(bare().identity.archetypes).toBeUndefined();
+        expect(bare().identity?.archetypes).toBeUndefined();
     });
 
     it('wraps maxHp and claims progression.maxHp', () => {

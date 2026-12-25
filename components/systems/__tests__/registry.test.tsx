@@ -84,11 +84,6 @@ describe('system ui registry', () => {
         expect(systemUiOf('wfrp')).not.toBe(systemUiOf('homm'));
     });
 
-    it('wfrp hides progression, d20 does not', () => {
-        expect(systemUiOf('wfrp').hideProgression).toBe(true);
-        expect(systemUiOf('homm').hideProgression).toBe(false);
-    });
-
     it('wfrp has its own magic tab, d20 uses the shared one', () => {
         expect(systemUiOf('wfrp').MagicTab).toBeTypeOf('function');
         expect(systemUiOf('dnd5e').MagicTab).toBeUndefined();

@@ -27,7 +27,7 @@ const h = vi.hoisted(() => ({
 }));
 
 vi.mock('@/components/systems', () => ({
-    systemUiOf: () => ({ hideProgression: false, hero: h.hero }),
+    systemUiOf: () => ({ hero: h.hero }),
 }));
 vi.mock('@/components/systems/use-hero-class-mode', async () => {
     const { useNoClassMode } = await import('@/components/systems/compose');
@@ -45,7 +45,11 @@ vi.mock('@/components/character-profile/ProfileContext', () => ({
 vi.mock('@/lib/hooks/systems', async (orig) => ({
     ...(await orig<object>()),
     useCampaignSystem: () => ({
-        def: { spells: false, inventory: false },
+        def: {
+            spells: false,
+            inventory: false,
+            progression: { levels: true },
+        },
         system: { key: 'base' },
         ready: true,
     }),
@@ -127,7 +131,7 @@ describe('hero slots of the profile', () => {
     it('a system without hero parts keeps the neutral blocks only', () => {
         render(
             <>
-                <SheetBadges hideProgression onLevelUp={vi.fn()} />
+                <SheetBadges levels={false} onLevelUp={vi.fn()} />
                 <SkillsTab levelUp={h.target} />
                 <MagicTab />
             </>
@@ -149,7 +153,7 @@ describe('hero slots of the profile', () => {
         render(
             <>
                 <SheetBadges
-                    hideProgression
+                    levels={false}
                     PendingPicks={h.hero.PendingPicks}
                     onLevelUp={vi.fn()}
                 />

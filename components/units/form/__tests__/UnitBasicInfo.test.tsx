@@ -68,9 +68,11 @@ describe('UnitBasicInfo', () => {
     it('wfrp: no field for a number its rules never read', () => {
         expect(fieldsOf('wfrp')).toEqual([
             'level',
-            'maxHp',
             'minTargets',
             'maxTargets',
         ]);
+        expect(
+            screen.getByLabelText(/^gameTerms\.stats\.wounds/)
+        ).toBeTruthy();
     });
 });
