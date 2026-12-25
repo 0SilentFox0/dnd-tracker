@@ -7,6 +7,7 @@ import { edgeBar, edgeBarProps } from '../edges/edge-geometry';
 import { EDGE_WALL_WIDTH } from '@/lib/constants/battle';
 import { gridOf } from '@/lib/utils/battle/grid';
 import { edgeSegment } from '@/lib/utils/battle/grid/edge-keys';
+import { mapLookOf } from '@/lib/utils/battle/look/map-look';
 import { showsBaked } from '@/lib/utils/battle/map-art/bake-size';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
@@ -73,7 +74,8 @@ export const WallsLayer = memo(function WallsLayer({
 }) {
     const { bars } = map;
 
-    const walls = map.look ? undefined : map.walls;
+    // a look with a wall material draws the walls itself
+    const walls = map.look && mapLookOf(map)?.wall ? undefined : map.walls;
 
     const grid = gridOf(map);
 

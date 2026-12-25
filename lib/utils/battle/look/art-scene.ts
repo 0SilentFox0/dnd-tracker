@@ -1,4 +1,4 @@
-import { mapLookOf } from './map-look';
+import { isOverlayLook, mapLookOf } from './map-look';
 import { lookFloorGrid } from './paint';
 
 import { LOOK_WALL_THICKNESS } from '@/lib/constants/battle';
@@ -18,7 +18,7 @@ const RING_DIRS = [
     ['w', -1, 0],
 ] as const;
 
-type ArtSceneMap = Pick<BattleMapConfig, 'cols' | 'rows' | 'maze' | 'look' | 'walls'>;
+type ArtSceneMap = Pick<BattleMapConfig, 'cols' | 'rows' | 'maze' | 'look' | 'walls' | 'blocked'>;
 
 /** Closed doors are left out on purpose: `DoorsLayer` draws them. */
 export function mapToArtScene(
@@ -36,29 +36,43 @@ export function mapToArtScene(
     const scene: MapArtScene = {
         ...emptyScene(),
         hardEdges: true,
-        wallThickness: LOOK_WALL_THICKNESS,
+        ...(look.wall && { wallThickness: LOOK_WALL_THICKNESS }),
     };
 
     const chunks: FloorChunks = {};
 
     const floorAt = lookFloorGrid(look);
 
+    const overlay = isOverlayLook(look);
+
+    const blocked = new Set(map.blocked);
+
     for (let y = 0; y < rows; y++) {
         for (let x = 0; x < cols; x++) {
-            if (inside && !inside.has(cellKey({ x, y }))) {
-                scene.blocked[cellKey({ x, y })] = null;
+            const cell = cellKey({ x, y });
+
+            const code = floorAt(x, y);
+
+            // an unpainted cell of an overlay keeps what the map picture shows there
+            if (inside && !inside.has(cell)) {
+                if (!overlay || code) scene.blocked[cell] = null;
+
                 continue;
             }
+
+            if (code && blocked.has(cell)) scene.blocked[cell] = null;
 
             const key = chunkKey(Math.floor(x / CHUNK_SIDE), Math.floor(y / CHUNK_SIDE));
 
             const chunk = (chunks[key] ??= new Uint16Array(CHUNK_CELLS));
 
-            chunk[(y % CHUNK_SIDE) * CHUNK_SIDE + (x % CHUNK_SIDE)] = floorAt(x, y);
+            chunk[(y % CHUNK_SIDE) * CHUNK_SIDE + (x % CHUNK_SIDE)] = code;
         }
     }
 
     scene.floors = encodeFloors(chunks);
+
+    if (!look.wall) return scene;
 
     for (const edge of map.walls ?? []) scene.walls[edge] = look.wall;
 

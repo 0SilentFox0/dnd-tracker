@@ -22,12 +22,12 @@ function setup({
     lights = [],
     state = {},
 }: {
-    look?: MapLook;
+    look?: MapLook | null;
     lights?: MapLight[];
     state?: Partial<LookToolStateValue>;
 } = {}) {
     const controller: LookController = {
-        look,
+        look: look ?? undefined,
         lights,
         setLook: vi.fn(),
         setLights: vi.fn(),
@@ -66,9 +66,30 @@ describe('useLook', () => {
     });
 
     it('falls back to the default look when the controller has none', () => {
-        const { result } = setup({ look: undefined });
+        const { result } = setup({ look: null });
 
         expect(result.current.current.floor).toBeTypeOf('number');
+    });
+
+    it('one painted cell of a map without a look leaves every other cell to the map', () => {
+        const { result, controller } = setup({ look: null });
+
+        act(() => result.current.stroke.commit([{ x: 2, y: 3 }]));
+
+        const floorAt = lookFloorGrid(vi.mocked(controller.setLook).mock.calls[0][0]!);
+
+        expect(floorAt(2, 3)).toBe(7);
+        expect(floorAt(0, 0)).toBe(0);
+    });
+
+    it('filling a map without a look also gives its walls a material', () => {
+        const { result, controller } = setup({ look: null });
+
+        act(() => result.current.fillAll());
+
+        expect(controller.setLook).toHaveBeenCalledWith(
+            expect.objectContaining({ floor: 7, wall: 'stone' })
+        );
     });
 
     it('fillAll replaces floor and clears paint and zones', () => {

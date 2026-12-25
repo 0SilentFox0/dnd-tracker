@@ -40,6 +40,8 @@ export interface ArtPreviewState {
     mapId: string;
     scene: MapArtScene;
     revision: number;
+    /** Only some cells are painted: the map picture stays under the art canvas. */
+    overlay?: boolean;
     lights?: {
         selectedId: string | null;
         select(id: string | null): void;

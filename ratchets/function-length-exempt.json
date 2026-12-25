@@ -174,7 +174,7 @@
     "lib/hooks/battle/dev/playground-click.ts#playgroundCellClick": 143,
     "lib/hooks/battle/dev/useBattleMapPlayground.ts#useBattleMapPlayground": 177,
     "lib/hooks/battle/dm/useDmParticipantActions.ts#useDmParticipantActions": 135,
-    "lib/hooks/battle/look/useLook.ts#useLook": 148,
+    "lib/hooks/battle/look/useLook.ts#useLook": 142,
     "lib/hooks/battle/map-tools/useBattleMapFog.ts#useBattleMapFog": 135,
     "lib/hooks/battle/map-tools/useMapFogTool.ts#useMapFogTool": 159,
     "lib/hooks/battle/map-tools/useMapTerrainTool.ts#useMapTerrainTool": 129,

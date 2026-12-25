@@ -5,6 +5,7 @@ import { memo } from 'react';
 import { edgeRect } from '@/components/battle/map/edges/edge-geometry';
 import { EDGE_WALL_WIDTH } from '@/lib/constants/battle';
 import { UNIT } from '@/lib/utils/battle/grid';
+import { mapLookOf } from '@/lib/utils/battle/look/map-look';
 import type { MazeView } from '@/lib/utils/battle/modes/maze';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
@@ -21,7 +22,7 @@ export const MazeWallsLayer = memo(function MazeWallsLayer({
 }: Props) {
     const walls = map.maze?.walls;
 
-    if (!walls || map.maze?.look) return null;
+    if (!walls || (map.maze?.look && mapLookOf(map)?.wall)) return null;
 
     const shown = view ? walls.filter(view.showWalls) : walls;
 

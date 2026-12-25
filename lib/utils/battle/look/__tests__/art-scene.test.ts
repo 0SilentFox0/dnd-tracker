@@ -75,7 +75,7 @@ describe('mapToArtScene', () => {
         expect(cellCode(scene, 1, 1)).toBe(7);
         expect(cellCode(scene, 6, 6)).toBe(5);
 
-        const painted = paintCells(DEFAULT_MAP_LOOK, [{ x: 17, y: 2 }], 7, {
+        const painted = paintCells({ ...DEFAULT_MAP_LOOK, zones: [] }, [{ x: 17, y: 2 }], 7, {
             cols: 20,
             rows: 20,
         });

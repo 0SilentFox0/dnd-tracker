@@ -36,8 +36,9 @@ function validChunk(data: string): boolean {
 const wallIds = new Set(WALL_MATERIALS.map((m) => m.id));
 
 export const mapLookSchema = z.object({
-    floor: z.number().int().refine(isFloorCode),
-    wall: z.string().refine((id) => wallIds.has(id)),
+    // 0 and '' = the map keeps its own floor and walls (`OVERLAY_LOOK`)
+    floor: z.number().int().refine((c) => c === 0 || isFloorCode(c)),
+    wall: z.string().refine((id) => id === '' || wallIds.has(id)),
     zones: z
         .array(
             z.object({

@@ -14,8 +14,8 @@ import { useLookStroke } from './useLookStroke';
 
 import { LOOK_LIGHT_PRESETS, LOOK_LIMITS } from '@/lib/constants/battle';
 import { samePoint } from '@/lib/utils/battle/grid';
-import { DEFAULT_MAP_LOOK } from '@/lib/utils/battle/look/default-look';
 import { lightPresetOf } from '@/lib/utils/battle/look/lights';
+import { filledLook, OVERLAY_LOOK } from '@/lib/utils/battle/look/map-look';
 import { paintCells, paintRect } from '@/lib/utils/battle/look/paint';
 import type { GridPoint } from '@/types/battle-grid';
 
@@ -30,7 +30,7 @@ export function useLook({
 }): LookTools {
     const { look, lights, setLook, setLights } = controller;
 
-    const current = look ?? DEFAULT_MAP_LOOK;
+    const current = look ?? OVERLAY_LOOK;
 
     const { paint, pendingLight, zoneFrom } = state;
 
@@ -60,13 +60,7 @@ export function useLook({
     );
 
     const fillAll = useCallback(
-        () =>
-            setLook({
-                ...current,
-                floor: paint.floor,
-                paint: undefined,
-                zones: [],
-            }),
+        () => setLook(filledLook(current, paint.floor)),
         [setLook, current, paint.floor]
     );
 

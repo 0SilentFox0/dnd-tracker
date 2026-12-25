@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import type { ArtPreviewState } from '../battle-map-types';
 
 import { modeUiOf } from '@/components/battle/modes';
+import { isOverlayLook, mapLookOf } from '@/lib/utils/battle/look/map-look';
 import { cachedArtScene } from '@/lib/utils/battle/look/scene-cache';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
@@ -20,12 +21,14 @@ export function useStageArt(
         [art, ui, map, lookScene]
     );
 
+    const overlay = isOverlayLook(mapLookOf(map));
+
     return useMemo<ArtPreviewState | null>(
         () =>
             art ??
             (modeScene
-                ? { mapId: 'mode', scene: modeScene, revision: 0 }
+                ? { mapId: 'mode', scene: modeScene, revision: 0, overlay }
                 : null),
-        [art, modeScene]
+        [art, modeScene, overlay]
     );
 }

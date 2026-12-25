@@ -26,10 +26,11 @@ export function StageBackdrop({
 }: Props) {
     const { phone, rotated, tiles, window: gridWindow } = layout;
 
+    const picture = !art || art.overlay;
+
     return (
         <div data-map-bleed-source className="contents">
-            {art && <ArtCanvas map={map} art={art} cellPx={cellPx} />}
-            {!art && showsBackground(map, showDefault) && (
+            {picture && showsBackground(map, showDefault) && (
                 <MapBackground
                     map={map}
                     cellPx={cellPx}
@@ -37,9 +38,10 @@ export function StageBackdrop({
                     rotated={rotated}
                 />
             )}
-            {!art && map.artBaked && map.terrainAnimUrl && (
+            {picture && map.artBaked && map.terrainAnimUrl && (
                 <TerrainAnimLayer map={map} cellPx={cellPx} />
             )}
+            {art && <ArtCanvas map={map} art={art} cellPx={cellPx} />}
             {tiles && (
                 <TileCanvas
                     tiles={tiles}
