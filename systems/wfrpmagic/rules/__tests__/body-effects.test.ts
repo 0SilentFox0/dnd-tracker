@@ -93,6 +93,27 @@ describe('wfrpCrit', () => {
         expect(t.battleData.activeEffects.some((e) => e.abilityKey?.includes('h.2'))).toBe(true);
     });
 
+    it('one of two identical crits heals: the other keeps its penalties', () => {
+        let p = withWfrpState(target('t'), { critWounds: 3 });
+
+        p = crit(p, 'arm.3', 'crippled:left');
+        p = crit(p, 'arm.3', 'crippled:right');
+        p = crit(p, 'body.2', 'winded');
+        p = crit(p, 'body.2', 'winded');
+
+        const keys = (t: BattleParticipant) =>
+            t.battleData.activeEffects.map((e) => e.abilityKey);
+
+        expect(keys(healCritWounds(p, 1))).toEqual([
+            'wfrp:crit:arm.3:crippled:left',
+            'wfrp:crit:arm.3:crippled:right',
+            'wfrp:crit:body.2:winded',
+        ]);
+        expect(keys(healCritWounds(p, 3))).toEqual([
+            'wfrp:crit:arm.3:crippled:left',
+        ]);
+    });
+
     it('stabilise holds the death timer until the round, then it runs again', () => {
         const p = withWfrpState(target('t'), { dyingRounds: 3 });
 

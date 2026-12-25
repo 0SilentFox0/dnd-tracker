@@ -4,7 +4,7 @@ import { participantStats } from './participant';
 
 import { CombatStatus } from '@/lib/constants/battle';
 import { removeEffects, textRef } from '@/lib/utils/battle/kit';
-import type { BattleParticipant } from '@/types/battle';
+import type { ActiveEffect, BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 
 export const critWoundsOf = (p: BattleParticipant): number =>
@@ -131,33 +131,50 @@ export const clearDeathTimer = (p: BattleParticipant): BattleParticipant =>
 
 const CRIT_KEY = 'wfrp:crit:';
 
-const isAmputation = (key: string) => key.split(':')[3] === 'amputated';
+/** `wfrp:crit:<row>:<marker>[:<side>]`; null for an amputation, which no healing removes */
+function healableCrit(e: ActiveEffect) {
+    const key = e.abilityKey ?? '';
+
+    if (!key.startsWith(CRIT_KEY)) return null;
+
+    const [, , row, marker, side] = key.split(':');
+
+    return marker === 'amputated' ? null : { wound: `${row}:${side}`, marker };
+}
+
+/** The effects of the `n` newest wounds: two wounds of one row stack, so each wound takes one effect per marker */
+function newestCritEffects(effects: ActiveEffect[], n: number) {
+    const gone = new Set<ActiveEffect>();
+
+    const newestFirst = [...effects].reverse();
+
+    for (let i = 0; i < n; i++) {
+        let wound: string | undefined;
+
+        const taken = new Set<string>();
+
+        for (const e of newestFirst) {
+            const crit = gone.has(e) ? null : healableCrit(e);
+
+            if (!crit) continue;
+
+            wound ??= crit.wound;
+
+            if (crit.wound !== wound || taken.has(crit.marker)) continue;
+
+            taken.add(crit.marker);
+            gone.add(e);
+        }
+    }
+
+    return gone;
+}
 
 /** Heals `n` Critical Wounds: the newest crit effects go (never an amputation) and a count within TB ends the death timer */
 export function healCritWounds(p: BattleParticipant, n: number): BattleParticipant {
-    const ids: string[] = [];
+    const gone = newestCritEffects(p.battleData.activeEffects, n);
 
-    for (const e of [...p.battleData.activeEffects].reverse()) {
-        const key = e.abilityKey ?? '';
-
-        if (!key.startsWith(CRIT_KEY) || isAmputation(key)) continue;
-
-        const crit = key.split(':')[2];
-
-        if (!ids.includes(crit)) ids.push(crit);
-    }
-
-    const gone = new Set(ids.slice(0, n));
-
-    const stripped = removeEffects(p, (e) => {
-        const key = e.abilityKey ?? '';
-
-        return (
-            key.startsWith(CRIT_KEY) &&
-            !isAmputation(key) &&
-            gone.has(key.split(':')[2])
-        );
-    }).participant;
+    const stripped = removeEffects(p, (e) => gone.has(e)).participant;
 
     const wounds = Math.max(0, critWoundsOf(stripped) - n);
 
