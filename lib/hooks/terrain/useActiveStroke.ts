@@ -5,22 +5,25 @@ import type { TerrainPoint } from './editor-types';
 type Handler = (p: TerrainPoint) => void;
 
 /** Remembers the last point of the stroke, so a save can finish it without a pointer event. */
-export function useActiveStroke(pointer: Record<'down' | 'move' | 'up', Handler>, settle: () => void) {
+export function useActiveStroke(pointer: Record<'down' | 'move' | 'up' | 'cancel', Handler>, settle: () => void) {
     const at = useRef<TerrainPoint | null>(null);
 
-    const finish = () => {
+    const end = (how: 'up' | 'cancel') => {
         const last = at.current;
 
         if (!last) return;
 
         at.current = null;
-        pointer.up(last);
+        pointer[how](last);
         settle();
     };
+
+    const finish = () => end('up');
 
     return {
         active: () => at.current !== null,
         finish,
+        cancel: () => end('cancel'),
         down: (p: TerrainPoint) => {
             at.current = p;
             pointer.down(p);

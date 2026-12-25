@@ -16,7 +16,7 @@ afterEach(cleanup);
 async function setup(loading = false, cursor: { size: number; dashed: boolean } | null = null) {
     const rendered = vi.fn();
 
-    const pointer = { down: vi.fn(), move: vi.fn(), up: vi.fn(), hover: vi.fn() };
+    const pointer = { down: vi.fn(), move: vi.fn(), up: vi.fn(), cancel: vi.fn(), hover: vi.fn() };
 
     const viewport = {
         view: { x: 0, y: 0, zoom: 1 },

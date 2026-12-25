@@ -6,6 +6,7 @@ import type { TerrainPoint } from './editor-types';
 import { useCanvasView } from './useCanvasView';
 import { useSpaceHeld } from './useSpaceHeld';
 
+import type { PinchStep } from '@/lib/hooks/common';
 import type { TerrainView } from '@/lib/utils/canvas/terrain/renderer-types';
 import { wheelDeltaPx } from '@/lib/utils/common/camera';
 import type { Size } from '@/lib/utils/terrain/viewport';
@@ -41,6 +42,8 @@ export interface TerrainViewport {
     fit(): void;
     actual(): void;
     zoomBy(factor: number): void;
+    /** Two fingers: the view follows their middle and zooms around it. */
+    pinch(step: PinchStep, rect: DOMRect): void;
     refresh(): void;
     toScenePoint(e: { clientX: number; clientY: number; altKey?: boolean }): TerrainPoint;
     gestures: {
@@ -134,6 +137,11 @@ export function useTerrainViewport({
         fit,
         actual: () => zoomBy(toActual()),
         zoomBy: (factor) => zoomBy(factor),
+        pinch: ({ factor, mx, my, dmx, dmy }, rect) => {
+            panBy(dmx, dmy);
+
+            if (factor > 0) zoomBy(factor, { clientX: rect.left + mx, clientY: rect.top + my });
+        },
         refresh,
         toScenePoint: (e) => {
             const point = scenePoint(e);

@@ -76,6 +76,14 @@ export function useTerrainHistory(
             pending.current = [];
         },
         endStroke,
+        /** Takes back everything since `beginStroke` and leaves no step: the redo line stays. */
+        cancelStroke: () => {
+            const steps = pending.current;
+
+            pending.current = null;
+
+            for (const step of [...(steps ?? [])].reverse()) apply(step, 'undo');
+        },
         undo: () => replay('undo'),
         redo: () => replay('redo'),
         canUndo: history.canUndo,

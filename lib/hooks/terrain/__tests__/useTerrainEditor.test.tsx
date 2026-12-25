@@ -48,6 +48,36 @@ const at = (masks: ReturnType<typeof createMaskSet>, x: number, y: number) =>
     masks.data[0][(y * masks.w + x) * 4];
 
 describe('useTerrainEditor', () => {
+    it('takes a cancelled stroke back: nothing to save, redo kept', () => {
+        const { hook, masks } = setup();
+
+        stroke(hook, 20, 30);
+        act(() => hook.result.current.undo());
+        act(() => hook.result.current.pointer.down({ x: 60, y: 50 }));
+        act(() => hook.result.current.pointer.move({ x: 80, y: 50 }));
+        expect(at(masks, 70, 50)).toBe(255);
+
+        act(() => hook.result.current.pointer.cancel({ x: 80, y: 50 }));
+
+        expect(at(masks, 70, 50)).toBe(0);
+        expect(hook.result.current.canUndo).toBe(false);
+        expect(hook.result.current.canRedo).toBe(true);
+    });
+
+    it('takes the stamps of a cancelled stroke back', () => {
+        const { hook, onStampsChanged } = setup();
+
+        act(() => hook.result.current.setTool('stamp'));
+        act(() => hook.result.current.setStampType('tree'));
+        act(() => hook.result.current.pointer.down({ x: 20, y: 50 }));
+        expect(onStampsChanged).toHaveBeenCalled();
+
+        act(() => hook.result.current.pointer.cancel({ x: 20, y: 50 }));
+
+        expect(hook.result.current.sceneDraft.stamps).toEqual([]);
+        expect(hook.result.current.canUndo).toBe(false);
+    });
+
     it('paints the mask in one history entry and undoes it', () => {
         const { hook, masks, onMasksChanged } = setup();
 

@@ -124,6 +124,7 @@ export function useTerrainWorkbench({ owner, mode, initialScene, initialMasks, m
             },
             move: stroke.move,
             up: stroke.up,
+            cancel: stroke.cancel,
             hover: (p: TerrainPoint | null) => {
                 if (!busy) editor.pointer.hover(p);
             },

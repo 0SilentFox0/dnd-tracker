@@ -5,13 +5,15 @@ import { BrushCursor } from './BrushCursor';
 import { BusyNote } from './BusyNote';
 import { ZoomControls } from './ZoomControls';
 
-import { type TerrainPoint, type TerrainViewport, useBrushRing } from '@/lib/hooks/terrain';
+import { type TerrainPoint, type TerrainViewport, useBrushRing, useTerrainPointers } from '@/lib/hooks/terrain';
 import type { Size } from '@/lib/utils/terrain/viewport';
 
 export interface CanvasPointer {
     down(p: TerrainPoint): void;
     move(p: TerrainPoint): void;
     up(p: TerrainPoint): void;
+    /** Takes back the stroke under way: it was the first finger of a pinch. */
+    cancel(): void;
     hover(p: TerrainPoint | null): void;
 }
 
@@ -33,6 +35,8 @@ export function TerrainCanvas({ canvasRef, size, pointer, viewport, overlay, cur
     const tc = useTranslations('terrain.canvas');
 
     const ring = useBrushRing();
+
+    const pointers = useTerrainPointers(canvasRef, viewport.pinch);
 
     const { view, cssScale, gestures, spaceHeld } = viewport;
 
@@ -56,6 +60,16 @@ export function TerrainCanvas({ canvasRef, size, pointer, viewport, overlay, cur
                 onPointerDown={(e) => {
                     e.currentTarget.setPointerCapture?.(e.pointerId);
 
+                    const { draw, cancel } = pointers.down(e);
+
+                    if (cancel) {
+                        pointer.cancel();
+                        ring.moveTo(null);
+                        pointer.hover(null);
+                    }
+
+                    if (!draw) return;
+
                     if (gestures.panStart(e)) {
                         e.preventDefault();
 
@@ -65,7 +79,7 @@ export function TerrainCanvas({ canvasRef, size, pointer, viewport, overlay, cur
                     pointer.down(viewport.toScenePoint(e));
                 }}
                 onPointerMove={(e) => {
-                    if (gestures.panMove(e)) return;
+                    if (!pointers.move(e) || gestures.panMove(e)) return;
 
                     ring.moveTo(localPoint(e));
 
@@ -80,10 +94,10 @@ export function TerrainCanvas({ canvasRef, size, pointer, viewport, overlay, cur
                     } else pointer.hover(viewport.toScenePoint(e));
                 }}
                 onPointerUp={(e) => {
-                    if (!gestures.panEnd(e)) pointer.up(viewport.toScenePoint(e));
+                    if (pointers.up(e) && !gestures.panEnd(e)) pointer.up(viewport.toScenePoint(e));
                 }}
                 onPointerCancel={(e) => {
-                    if (!gestures.panEnd(e)) pointer.up(viewport.toScenePoint(e));
+                    if (pointers.up(e) && !gestures.panEnd(e)) pointer.up(viewport.toScenePoint(e));
                 }}
                 onPointerLeave={() => {
                     ring.moveTo(null);

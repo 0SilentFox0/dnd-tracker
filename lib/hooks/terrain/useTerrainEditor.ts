@@ -76,7 +76,7 @@ export function useTerrainEditor({
 
     const settings = useTerrainBrush({ scene, mode, stampTypes, draft });
 
-    const { record, beginStroke, endStroke, ...history } = useTerrainHistory(draft, onMasksChanged);
+    const { record, beginStroke, endStroke, cancelStroke, ...history } = useTerrainHistory(draft, onMasksChanged);
 
     const drawing = useRef(false);
 
@@ -130,20 +130,31 @@ export function useTerrainEditor({
 
     const custom = extraTools.find((t) => t.id === tool);
 
+    const send = (phase: TerrainPointerPhase, p: TerrainPoint) => {
+        if (custom) custom.onPointer(phase, p, api);
+        else stroke[phase](p);
+    };
+
     const route = (phase: TerrainPointerPhase) => (p: TerrainPoint) => {
         if (phase === 'down') {
             drawing.current = true;
             beginStroke();
         }
 
-        if (custom) custom.onPointer(phase, p, api);
-        else stroke[phase](p);
+        send(phase, p);
 
         if (phase !== 'up') return;
 
         drawing.current = false;
         endStroke();
         draft.catchUp();
+    };
+
+    // the tool ends its gesture as usual, then everything it recorded is taken back
+    const cancel = (p: TerrainPoint) => {
+        send('up', p);
+        drawing.current = false;
+        cancelStroke();
     };
 
     return {
@@ -154,6 +165,7 @@ export function useTerrainEditor({
             down: route('down'),
             move: route('move'),
             up: route('up'),
+            cancel,
             hover: (p: TerrainPoint | null) => custom?.onHover?.(p, api),
         },
         ...history,

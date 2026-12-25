@@ -23,6 +23,7 @@ export { usePaletteGroups } from './usePaletteGroups';
 export { useTerrainAnim } from './useTerrainAnim';
 export { useTerrainEditor } from './useTerrainEditor';
 export { useTerrainHotkeys } from './useTerrainHotkeys';
+export { useTerrainPointers } from './useTerrainPointers';
 export type { TerrainViewport } from './useTerrainViewport';
 export { type TerrainToolMount, type TerrainWorkbench, useTerrainWorkbench } from './useTerrainWorkbench';
 export { useWorldAnimMask, type WorldAnimMask } from './useWorldAnimMask';
