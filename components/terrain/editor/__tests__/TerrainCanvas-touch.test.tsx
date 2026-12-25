@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { cleanup, fireEvent } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -23,7 +23,9 @@ function Editor() {
 
     const current = useTerrainViewport({ canvasRef, scene, onChange: () => undefined, strokeActive: () => false });
 
-    viewport = current;
+    useEffect(() => {
+        viewport = current;
+    });
 
     return <TerrainCanvas canvasRef={canvasRef} size={scene} pointer={pointer} viewport={current} cursor={null} />;
 }

@@ -27,6 +27,7 @@ export function createEaselStand(worker: () => TerrainWorker): EaselStand {
 
     function release(): void {
         easel?.renderer.dispose();
+
         const gl = easel && getGl2(easel.canvas);
 
         if (gl) loseContext(gl);
