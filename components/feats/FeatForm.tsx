@@ -165,7 +165,7 @@ export function FeatForm({
                 tabStyles={{ variant: 'rail', content: 'hud-form-panel' }}
                 error={
                     editor.status.error
-                        ? errorMessage(editor.status.error, t('form.error'))
+                        ? errorMessage(editor.status.error, tc('form.saveFailed'))
                         : null
                 }
             />
