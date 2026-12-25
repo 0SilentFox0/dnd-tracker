@@ -13,6 +13,7 @@ import { SelectField } from '@/components/ui/select-field';
 import { useAbilityComposition } from '@/lib/hooks/abilities/useAbilityComposition';
 import type { Amount } from '@/lib/utils/abilities/schema';
 import { DICE_RE } from '@/lib/utils/abilities/schema/kinds';
+import { normalizeDiceText } from '@/lib/utils/common/dice';
 
 type Mode =
     | 'number'
@@ -112,15 +113,18 @@ function build(
 ): Amount | undefined | null {
     if (mode === 'scale') return { scale: firstColumn };
 
-    if (mode === 'dice' && !DICE_RE.test(text.trim())) return '1d6';
+    // A text that is not dice stays as typed: the save refuses it, nothing is substituted
+    if (mode === 'dice') {
+        const dice = normalizeDiceText(text);
+
+        return DICE_RE.test(dice) ? dice : text;
+    }
 
     if (text.trim() === '') return undefined;
 
     switch (mode) {
         case 'number':
             return Number.isFinite(Number(text)) ? Number(text) : null;
-        case 'dice':
-            return DICE_RE.test(text.trim()) ? text.trim() : text;
         case 'formula':
             return { formula: text };
         case 'spellRoll':
@@ -144,7 +148,10 @@ function switchMode(
 
     const from = modeOf(value);
 
-    const fits = from !== 'scale' && !(from === 'dice' && mode === 'spellRoll');
+    const fits =
+        from !== 'scale' &&
+        !(from === 'dice' && mode === 'spellRoll') &&
+        (mode !== 'dice' || DICE_RE.test(normalizeDiceText(textOf(value))));
 
     return (
         (fits ? build(mode, textOf(value), firstColumn) : null) ??
@@ -248,6 +255,9 @@ export function AmountField({
                     <Input
                         id={id}
                         value={draft ?? textOf(value)}
+                        aria-invalid={
+                            mode === 'dice' && !DICE_RE.test(String(value))
+                        }
                         onChange={(e) => {
                             setDraft(e.target.value);
                             emit(build(mode, e.target.value, first));

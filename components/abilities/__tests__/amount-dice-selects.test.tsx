@@ -83,6 +83,32 @@ describe('AmountField dice selects', () => {
         }
     );
 
+    it.each([
+        ['1к8', '1d8'],
+        ['2д6+1', '2d6+1'],
+        [' 1D4 ', '1d4'],
+        ['1d', '1d'],
+        ['abc', 'abc'],
+        ['', ''],
+    ])('typed "%s" is stored as "%s", never as another die', (typed, kept) => {
+        const emit = vi.fn();
+
+        render(<AmountField id="a" meta={meta} value="2d6+3" onChange={emit} />);
+        fireEvent.change(screen.getByRole('textbox'), {
+            target: { value: typed },
+        });
+
+        expect(emit).toHaveBeenLastCalledWith(kept);
+    });
+
+    it('marks a text that is not dice', () => {
+        render(<AmountField id="a" meta={meta} value="1d" onChange={vi.fn()} />);
+
+        expect(screen.getByRole('textbox').getAttribute('aria-invalid')).toBe(
+            'true'
+        );
+    });
+
     it('parseSimpleDice accepts only count 1-20 and listed dice', () => {
         expect(parseSimpleDice('1d100')).toEqual({ count: '1', sides: '100' });
         expect(parseSimpleDice('0d6')).toBeNull();
