@@ -1,0 +1,70 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`dice WebGL renderers > the preset pictures: settings, one session, freed when idle 1`] = `
+{
+  "css": undefined,
+  "options": {
+    "alpha": true,
+    "antialias": true,
+  },
+  "outputColorSpace": "srgb",
+  "pixelRatio": 1,
+  "shadowMap": {
+    "enabled": false,
+    "type": null,
+  },
+  "toneMapping": 4,
+  "toneMappingExposure": 1.05,
+  "transmissionResolutionScale": undefined,
+}
+`;
+
+exports[`dice WebGL renderers > the preset pictures: settings, one session, freed when idle 2`] = `
+[
+  "size 192,192,false",
+  "clear 0 0",
+  "env 0.04",
+  "dispose pmrem",
+  "factory 4",
+  "render",
+  "dispose die",
+  "dispose factory",
+  "dispose env",
+  "contextLoss",
+  "dispose renderer",
+]
+`;
+
+exports[`dice WebGL renderers > the rolling stage: settings and what it frees 1`] = `
+[
+  {
+    "css": "display: block; width: 100%; height: 100%;",
+    "options": {
+      "alpha": true,
+      "antialias": true,
+    },
+    "outputColorSpace": "srgb",
+    "pixelRatio": 2,
+    "shadowMap": {
+      "enabled": true,
+      "type": 1,
+    },
+    "toneMapping": 4,
+    "toneMappingExposure": 0.95,
+    "transmissionResolutionScale": 0.5,
+  },
+]
+`;
+
+exports[`dice WebGL renderers > the rolling stage: settings and what it frees 2`] = `
+[
+  "clear 0 0",
+  "env 0.04",
+  "dispose pmrem",
+  "factory 8",
+  "dispose factory",
+  "dispose env",
+  "contextLoss",
+  "dispose renderer",
+]
+`;

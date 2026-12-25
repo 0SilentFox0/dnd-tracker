@@ -10,7 +10,6 @@ import {
     MeshBasicMaterial,
     MeshStandardMaterial,
     PlaneGeometry,
-    PMREMGenerator,
     PointLight,
     Points,
     PointsMaterial,
@@ -18,8 +17,8 @@ import {
     type Scene,
     type WebGLRenderer,
 } from 'three';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
+import { roomEnvMap } from './renderer';
 import {
     flagstoneTexture,
     radialTexture,
@@ -237,14 +236,8 @@ function addEmbers(scene: Scene) {
 }
 
 export function buildStage(scene: Scene, renderer: WebGLRenderer) {
-    const pmrem = new PMREMGenerator(renderer);
+    const envMap = roomEnvMap(renderer);
 
-    const room = new RoomEnvironment();
-
-    const envMap = pmrem.fromScene(room, 0.04).texture;
-
-    room.dispose();
-    pmrem.dispose();
     scene.environment = envMap;
     scene.environmentIntensity = 0.5;
 

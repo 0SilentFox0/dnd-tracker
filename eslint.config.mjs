@@ -103,6 +103,7 @@ const AI_IN_ASSISTANT_PATTERN = {
 const DICE_SCENE_FILE = 'components/dice/scene.ts';
 const DICE_THREE_FILES = [
     DICE_SCENE_FILE,
+    'components/dice/renderer.ts',
     'components/dice/materials.ts',
     'components/dice/die-factory.ts',
     'components/dice/face-pose.ts',

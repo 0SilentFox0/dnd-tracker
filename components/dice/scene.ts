@@ -1,51 +1,32 @@
 import {
-    ACESFilmicToneMapping,
     DirectionalLight,
     HemisphereLight,
     Mesh,
-    PCFShadowMap,
     PerspectiveCamera,
     PlaneGeometry,
-    PMREMGenerator,
     Scene,
     ShadowMaterial,
-    SRGBColorSpace,
-    WebGLRenderer,
 } from 'three';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
 import { faceLabel } from './atlas';
 import { createDieFactory } from './die-factory';
 import { type Backend, createDiceEngine, type DiceEngine } from './engine';
+import { openDiceRenderer, roomEnvMap } from './renderer';
 
 export { faceLabel };
 
 function createBackend(host: HTMLElement): Backend {
-    const renderer = new WebGLRenderer({ alpha: true, antialias: true });
+    const { renderer, dispose: disposeRenderer } = openDiceRenderer({ exposure: 0.95, shadows: true });
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setClearColor(0x000000, 0);
     renderer.transmissionResolutionScale = 0.5;
-    renderer.toneMapping = ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 0.95;
-    renderer.outputColorSpace = SRGBColorSpace;
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = PCFShadowMap;
-    renderer.domElement.style.cssText = 'display:block;width:100%;height:100%';
     host.appendChild(renderer.domElement);
 
     const scene = new Scene();
 
     const camera = new PerspectiveCamera(40, 1, 0.1, 100);
 
-    const pmrem = new PMREMGenerator(renderer);
+    const envMap = roomEnvMap(renderer);
 
-    const room = new RoomEnvironment();
-
-    const envMap = pmrem.fromScene(room, 0.04).texture;
-
-    room.dispose();
-    pmrem.dispose();
     scene.environment = envMap;
     scene.environmentIntensity = 0.55;
 
@@ -102,9 +83,7 @@ function createBackend(host: HTMLElement): Backend {
             envMap.dispose();
             shadowGeometry.dispose();
             shadowMaterial.dispose();
-            renderer.forceContextLoss();
-            renderer.dispose();
-            renderer.domElement.remove();
+            disposeRenderer();
         },
     };
 }

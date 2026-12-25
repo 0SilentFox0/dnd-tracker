@@ -1,19 +1,15 @@
 import {
-    ACESFilmicToneMapping,
     DirectionalLight,
     HemisphereLight,
     PerspectiveCamera,
-    PMREMGenerator,
     Quaternion,
     Scene,
-    SRGBColorSpace,
     Vector3,
-    WebGLRenderer,
 } from 'three';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
 import { createDieFactory } from './die-factory';
 import { faceBase } from './face-pose';
+import { openDiceRenderer, roomEnvMap } from './renderer';
 
 import { styleKey } from '@/lib/utils/dice-style';
 import type { DiceStyle } from '@/types/dice-style';
@@ -36,14 +32,7 @@ let session: {
 } | null = null;
 
 function createSession() {
-    const renderer = new WebGLRenderer({ alpha: true, antialias: true });
-
-    renderer.setPixelRatio(1);
-    renderer.setSize(SIZE, SIZE, false);
-    renderer.setClearColor(0x000000, 0);
-    renderer.toneMapping = ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
-    renderer.outputColorSpace = SRGBColorSpace;
+    const { renderer, dispose: disposeRenderer } = openDiceRenderer({ exposure: 1.05, pixelRatio: 1, size: SIZE });
 
     const scene = new Scene();
 
@@ -51,14 +40,8 @@ function createSession() {
 
     camera.position.set(0, 0, 7);
 
-    const pmrem = new PMREMGenerator(renderer);
+    const envMap = roomEnvMap(renderer);
 
-    const room = new RoomEnvironment();
-
-    const envMap = pmrem.fromScene(room, 0.04).texture;
-
-    room.dispose();
-    pmrem.dispose();
     scene.environment = envMap;
     scene.environmentIntensity = 0.6;
     scene.add(new HemisphereLight(0xffe2b0, 0x1a120a, 0.5));
@@ -109,8 +92,7 @@ function createSession() {
         dispose() {
             factory.dispose();
             envMap.dispose();
-            renderer.forceContextLoss();
-            renderer.dispose();
+            disposeRenderer();
         },
     };
 }

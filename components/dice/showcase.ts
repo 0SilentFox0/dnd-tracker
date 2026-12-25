@@ -1,13 +1,7 @@
-import {
-    ACESFilmicToneMapping,
-    PCFShadowMap,
-    PerspectiveCamera,
-    Scene,
-    SRGBColorSpace,
-    WebGLRenderer,
-} from 'three';
+import { PerspectiveCamera, Scene } from 'three';
 
 import { createDieFactory } from './die-factory';
+import { dicePixelRatio, openDiceRenderer } from './renderer';
 import { createShowcaseDice } from './showcase-dice';
 import { cellFor, FOV } from './showcase-slots';
 import { buildStage } from './showcase-stage';
@@ -21,21 +15,6 @@ export interface Showcase {
     setActive(active: boolean): void;
     preload(urls: string[]): void;
     dispose(): void;
-}
-
-function createRenderer() {
-    const renderer = new WebGLRenderer({ alpha: true, antialias: true });
-
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setClearColor(0x000000, 0);
-    renderer.toneMapping = ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
-    renderer.outputColorSpace = SRGBColorSpace;
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = PCFShadowMap;
-    renderer.domElement.style.cssText = 'display:block;width:100%;height:100%';
-
-    return renderer;
 }
 
 const isWide = (aspect: number) => aspect >= 1.9;
@@ -61,7 +40,7 @@ export function createShowcase(
 ): Showcase {
     const reduced = !!opts.reducedMotion;
 
-    const renderer = createRenderer();
+    const { renderer, dispose: disposeRenderer } = openDiceRenderer({ exposure: 1.05, shadows: true });
 
     host.appendChild(renderer.domElement);
 
@@ -92,9 +71,7 @@ export function createShowcase(
 
         const aspect = width / Math.max(1, height);
 
-        renderer.setPixelRatio(
-            Math.min(window.devicePixelRatio || 1, 2, 2048 / Math.max(1, width))
-        );
+        renderer.setPixelRatio(dicePixelRatio(width));
         renderer.setSize(width, height, false);
         fitCamera(camera, aspect);
         dice.showOuter(isWide(aspect));
@@ -164,9 +141,7 @@ export function createShowcase(
             dice.dispose();
             factory.dispose();
             stage.dispose();
-            renderer.forceContextLoss();
-            renderer.dispose();
-            renderer.domElement.remove();
+            disposeRenderer();
         },
     };
 }
