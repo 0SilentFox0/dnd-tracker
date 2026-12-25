@@ -42,7 +42,7 @@ export function useWriteFailure(campaignId: string) {
         }
 
         const choice = await choose({
-            title: t('conflictTitle'),
+            title: t('workspaceTitle'),
             description: t('conflict'),
             confirmLabel: t('conflictMine'),
             cancelLabel: t('conflictTheirs'),
