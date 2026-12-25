@@ -9,13 +9,13 @@ import {
     calculateAttackBonus,
     rollModeReasons,
 } from '@/lib/utils/battle/attack/bonus';
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import {
     armorPenalty,
     isWeaponProficient,
     parseArmorProficiency,
     parseWeaponProficiency,
-} from '@/lib/utils/battle/proficiency';
-import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+} from '@/systems/d20/rules/proficiency/trained';
 import { rollSave } from '@/systems/d20/rules/saves/roll-save';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 

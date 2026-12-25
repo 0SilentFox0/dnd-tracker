@@ -19,12 +19,7 @@ import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import * as reachCheck from '@/lib/utils/battle/grid/reach-check';
 import { uniqueLines } from '@/lib/utils/battle/log/lines';
 import { creatureTypeIn } from '@/lib/utils/battle/participant/creature-type';
-import {
-    ARMOR_PENALTY_LABEL,
-    armorPenalty,
-    armorPenaltyAffects,
-    isWeaponProficient,
-} from '@/lib/utils/battle/proficiency';
+import type { RuleSystemProficiency } from '@/lib/utils/battle/saves/types';
 import { suppressionFilter } from '@/lib/utils/battle/spell/suppress';
 import { sightEnvOf } from '@/lib/utils/battle/vision/light-sources';
 import {
@@ -54,7 +49,7 @@ export interface AttackMathSystem {
         attack: BattleAttack,
         participants?: BattleParticipant[]
     ): AttackAbilityResult;
-    proficiencyBonus(p: BattleParticipant): number;
+    proficiency: RuleSystemProficiency;
     reach: ReachRules | undefined;
 }
 
@@ -86,8 +81,8 @@ export function attackBonusOf(
     const base =
         (attack.attackBonus || 0) +
         statModifier +
-        (isWeaponProficient(attacker, attack)
-            ? sys.proficiencyBonus(attacker)
+        ((sys.proficiency.trains?.(attacker, attack) ?? true)
+            ? sys.proficiency.bonus(attacker)
             : 0);
 
     return (
@@ -287,9 +282,9 @@ export function rollModeReasonsOf(
         ...(adjacent ? [] : proneDefense),
         ...frightenedLabels,
         ...(attackerBlind ? [OBSCURED_ATTACKER_LABEL] : []),
-        ...(armorPenalty(attacker) && armorPenaltyAffects(abilityKey())
-            ? [ARMOR_PENALTY_LABEL]
-            : []),
+        ...[
+            sys.proficiency.armorHindrance?.(attacker, abilityKey) ?? [],
+        ].flat(),
         ...(target
             ? reachCheck.rangeDisadvantageReasons(
                   opts.map,

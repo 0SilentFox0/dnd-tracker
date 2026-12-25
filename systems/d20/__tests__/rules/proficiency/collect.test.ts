@@ -7,14 +7,14 @@ import {
     resolved,
 } from '@/lib/utils/abilities/__tests__/fixtures';
 import {
-    armorPenalty,
-    isWeaponProficient,
-    parseArmorProficiency,
-} from '@/lib/utils/battle/proficiency';
-import {
     classProficiencies,
     withGrantedProficiencies,
 } from '@/systems/d20/rules/proficiency/collect';
+import {
+    armorPenalty,
+    isWeaponProficient,
+    parseArmorProficiency,
+} from '@/systems/d20/rules/proficiency/trained';
 import type { BattleParticipant } from '@/types/battle';
 import type { GameClassData } from '@/types/classes';
 

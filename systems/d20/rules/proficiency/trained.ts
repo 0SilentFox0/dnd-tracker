@@ -82,6 +82,14 @@ export function armorPenaltyAffects(ability: AbilityKey): boolean {
     return ability === 'strength' || ability === 'dexterity';
 }
 
+export const armorHindrance = (
+    p: BattleParticipant,
+    ability: () => AbilityKey
+): typeof ARMOR_PENALTY_LABEL | null =>
+    armorPenalty(p) && armorPenaltyAffects(ability())
+        ? ARMOR_PENALTY_LABEL
+        : null;
+
 export function isWeaponProficient(
     p: BattleParticipant,
     attack: Pick<BattleAttack, 'weaponCategory' | 'traits'>

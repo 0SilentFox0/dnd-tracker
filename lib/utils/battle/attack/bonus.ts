@@ -37,7 +37,7 @@ const mathSystemOf = (rules: Pick<Ruleset, 'system'>): AttackMathSystem => {
     return {
         abilityOf: (p, attack, participants) =>
             attackAbilityOf(rules, p, attack, participants),
-        proficiencyBonus: (p) => proficiency.bonus(p),
+        proficiency,
         reach: combat.reach,
     };
 };

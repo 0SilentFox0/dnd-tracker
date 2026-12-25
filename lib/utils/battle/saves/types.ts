@@ -170,4 +170,16 @@ export interface RuleSystemProficiency {
     withGranted(p: BattleParticipant): BattleParticipant;
     /** Proficiency bonus of a participant; a system without one reports 0 */
     bonus(p: BattleParticipant): number;
+    /** Absent means every weapon is trained */
+    trains?(
+        p: BattleParticipant,
+        attack: Pick<BattleAttack, 'weaponCategory' | 'traits'>
+    ): boolean;
+    /** Armour or a shield it is not trained to wear keeps it from casting */
+    armorBlocks?(p: BattleParticipant): boolean;
+    /** Why the armour worn puts an attack with this ability at disadvantage */
+    armorHindrance?(
+        p: BattleParticipant,
+        ability: () => AbilityKey
+    ): LogLine | null;
 }

@@ -2,6 +2,11 @@ import {
     classProficiencies,
     withGrantedProficiencies,
 } from '../proficiency/collect';
+import {
+    armorHindrance,
+    armorPenalty,
+    isWeaponProficient,
+} from '../proficiency/trained';
 import { evasionFactor, hasEvasion } from './evasion';
 import { resolveSave } from './legendary';
 import { bestSaveAbility, rollSave } from './roll-save';
@@ -26,4 +31,7 @@ export const D20_PROFICIENCY: RuleSystemProficiency = {
     fromClasses: classProficiencies,
     withGranted: withGrantedProficiencies,
     bonus: (p) => p.abilities.proficiencyBonus,
+    trains: isWeaponProficient,
+    armorBlocks: armorPenalty,
+    armorHindrance,
 };

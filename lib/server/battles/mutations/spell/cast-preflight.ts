@@ -23,7 +23,7 @@ import type {
     BattleMutationContext,
     MutationResult,
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
-import { armorPenalty } from '@/lib/utils/battle/proficiency';
+import { proficiencyOf } from '@/lib/utils/battle/saves/access';
 import { optionInRange } from '@/lib/utils/battle/spell/cast/effect-queries';
 import { testedResolutionOk } from '@/lib/utils/battle/spell/cast/tested-resolution';
 import {
@@ -178,7 +178,7 @@ export async function assertCasterMayCast(
         );
     }
 
-    if (armorPenalty(caster))
+    if (proficiencyOf(ctx.meta.rules).armorBlocks?.(caster))
         throw new BattleRuleError(
             'action_rejected',
             API_ERRORS.BATTLE_CASTER_ARMOR_NOT_PROFICIENT

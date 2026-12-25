@@ -10,11 +10,6 @@ import {
     uniqueLines,
     withSelf,
 } from '@/lib/utils/battle/kit';
-import {
-    ARMOR_PENALTY_LABEL,
-    armorPenalty,
-    armorPenaltyAffects,
-} from '@/lib/utils/battle/proficiency';
 import type {
     SaveRollInput,
     SaveRollMode,
@@ -26,6 +21,11 @@ import {
     applyD20RollMods,
     rollModsFor,
 } from '@/systems/d20/rules/dice/roll-mods';
+import {
+    ARMOR_PENALTY_LABEL,
+    armorPenalty,
+    armorPenaltyAffects,
+} from '@/systems/d20/rules/proficiency/trained';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 

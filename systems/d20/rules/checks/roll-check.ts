@@ -7,10 +7,6 @@ import {
     type Ruleset,
     withSelf,
 } from '@/lib/utils/battle/kit';
-import {
-    armorPenalty,
-    armorPenaltyAffects,
-} from '@/lib/utils/battle/proficiency';
 import type {
     CheckRollInput,
     CheckRollResult,
@@ -23,6 +19,10 @@ import {
     applyD20RollMods,
     rollModsFor,
 } from '@/systems/d20/rules/dice/roll-mods';
+import {
+    armorPenalty,
+    armorPenaltyAffects,
+} from '@/systems/d20/rules/proficiency/trained';
 import type { BattleParticipant } from '@/types/battle';
 
 const covers = (
