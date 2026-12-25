@@ -18,6 +18,7 @@ import type {
 } from '@/lib/utils/battle/saves/types';
 
 export const D20_SAVES: RuleSystemSaves = {
+    threat: { burst: 'dexterity', regurgitate: 'constitution' },
     roll: rollSave,
     modifiers: (p) => p.abilities.modifiers,
     resolve: resolveSave,

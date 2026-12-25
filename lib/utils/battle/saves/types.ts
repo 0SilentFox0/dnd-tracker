@@ -116,6 +116,8 @@ export interface EffectEndsResult {
 export interface RuleSystemSaves {
     /** The system has no saving throws: a stored one counts as passed */
     absent?: true;
+    /** The ability each of the core's own threats is saved with: a burst around the actor, a swallower letting go */
+    threat: Record<'burst' | 'regurgitate', AbilityKey>;
     roll(input: SaveRollInput): SaveRollResult;
     /** Save modifier of each ability before proficiency and bonuses; a system without saves reports zeros */
     modifiers(p: BattleParticipant): Record<AbilityKey, number>;

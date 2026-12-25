@@ -86,7 +86,7 @@ export function fireBurst(
     const hits = targets.map((t) => {
         const rolled = saves.roll({
             target: t,
-            ability: 'dexterity',
+            ability: saves.threat.burst,
             dc,
             cover: effectCover(input, actor, t),
             participants: ps,

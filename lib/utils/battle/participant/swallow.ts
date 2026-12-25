@@ -67,7 +67,7 @@ export interface SwallowCtx {
     rules: Ruleset;
 }
 
-/** At the end of a turn, a swallower that reached its damage threshold makes a Con save or releases everyone it holds, prone; placement is left to `settleReturns`. */
+/** At the end of a turn, a swallower that reached its damage threshold makes a save or releases everyone it holds, prone; placement is left to `settleReturns`. */
 export function regurgitateAtTurnEnd(
     participants: BattleParticipant[],
     ctx: SwallowCtx
@@ -106,7 +106,7 @@ export function regurgitateAtTurnEnd(
 
         const res = saves.roll({
             target: current,
-            ability: 'constitution',
+            ability: saves.threat.regurgitate,
             dc: cfg.dc,
             participants: ps,
             rules: ctx.rules,

@@ -46,6 +46,7 @@ function endHeld(participant: BattleParticipant): SaveEndsResult {
 
 /** A system without saving throws: nobody could pass one, so a stored save counts as passed */
 export const noSaves: RuleSystemSaves = {
+    threat: { burst: 'dexterity', regurgitate: 'constitution' },
     absent: true,
     roll: () => PASSED,
     modifiers: () => ({
