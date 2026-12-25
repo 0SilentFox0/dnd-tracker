@@ -98,6 +98,16 @@ export function rejectCrossOriginMutation(
     return null;
 }
 
+const PUBLIC_PATHS = [
+    '/sign-in',
+    '/sign-up',
+    '/forgot-password',
+    '/reset-password',
+    '/auth/callback',
+    '/auth/google',
+    ...(process.env.NODE_ENV === 'development' ? ['/dev/'] : []),
+];
+
 export async function updateSession(request: NextRequest) {
     const csrfReject = rejectCrossOriginMutation(request);
 
@@ -174,17 +184,7 @@ export async function updateSession(request: NextRequest) {
 
     const user = data?.claims?.sub ?? null;
 
-    const publicPaths = [
-        '/sign-in',
-        '/sign-up',
-        '/forgot-password',
-        '/reset-password',
-        '/auth/callback',
-        '/auth/google',
-        ...(process.env.NODE_ENV === 'development' ? ['/dev/'] : []),
-    ];
-
-    const isPublicPath = publicPaths.some((path) =>
+    const isPublicPath = PUBLIC_PATHS.some((path) =>
         request.nextUrl.pathname.startsWith(path)
     );
 

@@ -244,7 +244,7 @@
     "lib/server/templates/sync/apply/write.ts#writeTables": 137,
     "lib/server/world/trail-handlers.ts#trailHandler": 145,
     "lib/supabase/image-bucket-storage.ts#imageBucketStorage": 140,
-    "lib/supabase/middleware.ts#updateSession": 146,
+    "lib/supabase/middleware.ts#updateSession": 137,
     "lib/utils/abilities/engine/core/run-abilities.ts#runOwnerAbilities": 193,
     "lib/utils/abilities/registry/condition-describe.ts#describeCondition": 121,
     "lib/utils/abilities/registry/conditions.ts#evaluateCondition": 132,
