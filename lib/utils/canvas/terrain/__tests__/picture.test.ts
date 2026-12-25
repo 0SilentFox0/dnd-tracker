@@ -27,7 +27,7 @@ function fakeRenderer() {
         setStamps: vi.fn(),
         uploadMasks: vi.fn(),
         settleAsync: vi.fn(() => Promise.resolve()),
-        painted: vi.fn(() => Promise.resolve()),
+        prepareStamps: vi.fn(() => Promise.resolve()),
         readPixels: vi.fn(() => picture),
         settlementBake: () => BAKED,
         dispose: vi.fn(),
@@ -105,11 +105,11 @@ describe('createPictureDesk', () => {
 
         let done = () => undefined as void;
 
-        renderer.painted.mockReturnValueOnce(new Promise((resolve) => (done = resolve)));
+        renderer.prepareStamps.mockReturnValueOnce(new Promise((resolve) => (done = resolve)));
 
         const image = createPictureDesk(vi.fn()).preview({ ...subject, scene: emptyWorldScene({ w: 64, h: 48 }, 'color', 1) });
 
-        await vi.waitFor(() => expect(renderer.painted).toHaveBeenCalled());
+        await vi.waitFor(() => expect(renderer.prepareStamps).toHaveBeenCalled());
         expect(renderer.readPixels).not.toHaveBeenCalled();
 
         done();

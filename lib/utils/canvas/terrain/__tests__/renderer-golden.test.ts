@@ -179,6 +179,24 @@ describe('terrain renderer: golden calls', () => {
         });
     }
 
+    it('world: waiting for the view on screen uploads nothing, the stamps come whole with their frame', async () => {
+        const { scene, masks } = world('color');
+
+        const { renderer, step, steps, dispose } = play();
+
+        renderer.setScene(scene, textures);
+        renderer.uploadMasks(masks);
+        renderer.setStamps(scene.stamps, catalogImages('color'));
+        renderer.settle();
+        step('before');
+
+        await renderer.painted();
+        step('painted');
+
+        expect(steps.painted.calls).toBe(0);
+        dispose();
+    });
+
     it('world: a bake derives everything anew', async () => {
         const { scene, masks } = world('color');
 

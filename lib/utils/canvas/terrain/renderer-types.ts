@@ -39,8 +39,10 @@ export interface TerrainRenderer {
     settle(): void;
     /** Settles with the auto-stamp scatter in a worker; `onReady` fires right away and again once the stamps are queued; resolves then. */
     settleAsync(onReady: () => void): Promise<void>;
-    /** Resolves when nothing is left to do in parts: a settlement is painted over several frames, the stamps of a world not shown yet get their sheet. */
+    /** Resolves when the view drawn last is complete: a settlement is painted in parts, over several frames. */
     painted(): Promise<void>;
+    /** Uploads the stamps of a world in parts, ahead of `readPixels`. Not while the canvas is on screen: a frame in between would show some of them. */
+    prepareStamps(): Promise<void>;
     /** Derives everything from the masks anew for `readPixels`; the scatter runs in the worker, or is reused while no edit came since. */
     prepareBake(set: MaskSet): Promise<void>;
     readonly animated: boolean;
