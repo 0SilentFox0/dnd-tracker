@@ -53,7 +53,7 @@
     "lib/utils/battle/log/codec.ts#jsonCast": 2,
     "lib/utils/battle/map-storage/header-zones.ts#jsonCast": 1,
     "lib/utils/battle/map-storage/merge-header.ts#jsonCast": 1,
-    "lib/utils/battle/participant/from-unit.ts#jsonCast": 2,
+    "lib/utils/battle/participant/from-unit.ts#jsonCast": 1,
     "lib/utils/battle/participant/reserve.ts#jsonCast": 1,
     "lib/utils/battle/store/history.ts#jsonCast": 4,
     "lib/utils/battle/summon/inline-summon.ts#jsonCast": 1,

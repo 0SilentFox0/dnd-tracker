@@ -2,6 +2,8 @@
 
 There is no difficulty setting. `lib/utils/battle/balance` (`computeFairScaling` in `fair.ts`, on top of `party-power.ts` and `enemy-scale.ts`, the setup hint in `hint.ts`; `pickEnemyRoster`; constants in `lib/constants/battle-balance.ts`) scales enemy units to the party power. The battle setup UI (via `useFairBalance`) and the battle start (`start-fair-scaling.ts`) call the same function. In the XP mode (`rules.encounters.balance: "xp"`) neither of them scales — see below.
 
+The numbers come from the system's `server.balance`; a base without the slot has none: the setup shows no hero numbers, the start fields enemies as built and the unit library keeps the plain row reading.
+
 ## Applying the scale
 
 Start writes `hpMultiplier`/`damageMultiplier` into the enemy unit's `battleData` (snapshot, no migration), and the engine applies `damageMultiplier` after modifiers, before resistances (`lib/utils/battle/damage/balance-multiplier.ts`). It scales weapon and spell damage, crit and counterattack bonuses, additional-damage lists and miss `guaranteedDamage`; flat ability damage (`dealDamage`, `applyDot`, `damagePerRound`) is intentionally not scaled.

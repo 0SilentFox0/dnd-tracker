@@ -29,7 +29,7 @@ import type { BattleMapConfig } from '@/types/battle-grid';
 export const D20_MATH: AttackMathSystem = {
     abilityOf: (p, attack, participants = [p]) =>
         d20AttackAbility(p, attack, participants),
-    proficiency: D20_PROFICIENCY,
+    training: D20_PROFICIENCY,
     reach: D20_REACH,
 };
 

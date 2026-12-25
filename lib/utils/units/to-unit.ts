@@ -9,6 +9,9 @@ import type { Unit, UnitAttack } from '@/types/units';
 const list = <T>(value: unknown): T[] =>
     Array.isArray(value) ? (value as T[]) : [];
 
+export const readUnitSpellcasting = (stored: unknown) =>
+    fromJson<Unit['spellcasting']>(stored ?? {});
+
 export function toUnit(stored: Prisma.UnitGetPayload<object>): Unit {
     const row = flattenStoredColumns(stored);
 
@@ -44,7 +47,7 @@ export function toUnit(stored: Prisma.UnitGetPayload<object>): Unit {
         legendaryResistances: row.legendaryResistances ?? 0,
         saveProficiencies: readSaveProficiencies(row.saveProficiencies),
         statblock: (row.statblock ?? {}) as Unit['statblock'],
-        spellcasting: fromJson<Unit['spellcasting']>(row.spellcasting ?? {}),
+        spellcasting: readUnitSpellcasting(row.spellcasting),
         characteristics: (row.characteristics ??
             undefined) as Unit['characteristics'],
     };

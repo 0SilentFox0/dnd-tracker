@@ -2,10 +2,10 @@ import { UNIT_SPELL_SLOTS } from '@/lib/constants/battle-balance';
 import {
     bestMentalAbility,
     readSaveProficiencies,
+    readUnitSpellcasting,
     spellGrantFields,
     spellPoolKey,
 } from '@/lib/utils/battle/kit';
-import { fromJson } from '@/lib/utils/common/json';
 import type {
     ParticipantPart,
     UnitPartRow,
@@ -16,9 +16,8 @@ import type { Unit } from '@/types/units';
 
 /** A statblock casts by its own entries: a spell limited per battle draws on a pool of its own */
 function monsterSpellcasting(p: BattleParticipant, unit: UnitPartRow) {
-    const config = fromJson<NonNullable<Unit['spellcasting']>>(
-        unit.spellcasting ?? { spells: [] }
-    );
+    const config: Partial<NonNullable<Unit['spellcasting']>> =
+        readUnitSpellcasting(unit.spellcasting) ?? {};
 
     const spells = Array.isArray(config.spells) ? config.spells : [];
 

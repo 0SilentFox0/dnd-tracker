@@ -337,3 +337,4 @@ export {
     bestMentalAbility,
     readSaveProficiencies,
 } from '@/lib/utils/units/monster';
+export { readUnitSpellcasting } from '@/lib/utils/units/to-unit';

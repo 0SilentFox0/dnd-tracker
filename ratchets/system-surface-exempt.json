@@ -109,7 +109,6 @@
     "lib/utils/battle/flows/attack-payload.ts": 2,
     "lib/utils/battle/flows/forced-for.ts": 1,
     "lib/utils/battle/flows/spell-aim.ts": 1,
-    "lib/utils/battle/participant/from-unit.ts": 4,
     "lib/utils/battle/pipeline/ability-use.ts": 1,
     "lib/utils/battle/spell/resolve-source.ts": 6,
     "lib/utils/battle/spell/targeting/picked.ts": 1,

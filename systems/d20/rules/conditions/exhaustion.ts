@@ -2,6 +2,7 @@ import { DEFAULT_RULES_EDITION } from '@/lib/constants/rules';
 import {
     exhaustionLevel,
     type ExhaustionVariant,
+    type StaticEffect,
     withActiveEffects,
 } from '@/lib/utils/battle/kit';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
