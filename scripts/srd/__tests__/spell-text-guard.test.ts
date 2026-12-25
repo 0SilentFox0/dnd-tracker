@@ -4,6 +4,13 @@ import { describe, expect, it } from 'vitest';
 
 import type { SpellRow } from '../lib/types';
 
+import {
+    MAX_DURATION_ROUNDS,
+    ROUNDS_PER_DAY,
+    ROUNDS_PER_HOUR,
+    ROUNDS_PER_MINUTE,
+} from '@/lib/constants/duration';
+
 const spells: SpellRow[] = JSON.parse(
     readFileSync(
         join(process.cwd(), 'data/templates/srd-5.2/spells.json'),
@@ -52,6 +59,12 @@ const NO_CONDITION: Record<string, string> = {
     'tarrasque_swallow: Prone': 'the engine drops the released prone',
     'water-elemental_whelm: Grappled': 'held inside instead of grappled',
     'wind-walk: Stunned': 'the slow return to the body is left to the DM',
+};
+
+const OTHER_TIME: Record<string, string> = {
+    'contact-other-plane: 14400 for 10': 'the broken mind heals on a long rest',
+    'dispel-evil-and-good: 14400 for 10': 'who is sent home stays there',
+    'telekinesis: 2 for 100': 'each use holds until the end of the next turn',
 };
 
 const slugOf = (s: SpellRow) => s.slug.replace('srd-2024_', '');
@@ -107,6 +120,38 @@ const conditionsInText = (s: SpellRow) =>
             /(?<!\b(?:if|that|while)\b[^.]{0,40})\b(?:has|have) the ((?:[A-Z][a-z]+(?:, or |, and |, | and | or )?)+) conditions?/g
         ),
     ].flatMap((m) => m[1].split(/, or |, and |, | and | or /));
+
+const ROUNDS_IN: Record<string, number> = {
+    round: 1,
+    minute: ROUNDS_PER_MINUTE,
+    hour: ROUNDS_PER_HOUR,
+    day: ROUNDS_PER_DAY,
+};
+
+/** The longest effect against the duration of the text */
+const timeOf = (s: SpellRow): string[] => {
+    const [, count, unit] =
+        /Duration: (?:Concentration, )?(?:up to )?(\d+) (round|minute|hour|day)/i.exec(
+            s.description
+        ) ?? [];
+
+    const lasting: number[] = [];
+
+    walk(mechanicsOf(s), ({ rounds }) => {
+        if (typeof rounds === 'number') lasting.push(rounds);
+    });
+
+    if (!count || lasting.length === 0) return [];
+
+    const text = Math.min(
+        Number(count) * ROUNDS_IN[unit.toLowerCase()],
+        MAX_DURATION_ROUNDS
+    );
+
+    const longest = Math.max(...lasting);
+
+    return longest === text ? [] : [`${longest} for ${text}`];
+};
 
 const missing = (
     of: (s: SpellRow) => readonly string[],
@@ -174,6 +219,10 @@ describe('a spell of the pack does what its text says', () => {
                 )
                 .map(slugOf)
         ).toEqual([]);
+    });
+
+    it('the longest effect lasts as long as the spell', () => {
+        expect(missing(timeOf, OTHER_TIME)).toEqual(NOTHING);
     });
 
     it('every condition the text puts on somebody is applied', () => {

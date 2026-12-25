@@ -5021,7 +5021,7 @@
         "label": "Call Lightning",
         "cost": "action",
         "duration": {
-          "rounds": 10
+          "rounds": 100
         },
         "cast": {
           "targeting": {
@@ -12797,7 +12797,7 @@
         "hp": null,
         "count": 1,
         "duration": {
-          "rounds": 60
+          "rounds": 600
         },
         "speed": 30
       }
@@ -17935,7 +17935,7 @@
         "markId": "levitate",
         "positive": true,
         "duration": {
-          "rounds": 10
+          "rounds": 100
         }
       },
       {
@@ -17946,21 +17946,21 @@
         "kind": "movementMode",
         "mode": "hover",
         "duration": {
-          "rounds": 10
+          "rounds": 100
         }
       },
       {
         "kind": "movementMode",
         "mode": "climb",
         "duration": {
-          "rounds": 10
+          "rounds": 100
         }
       },
       {
         "kind": "applyCondition",
         "condition": "immobilized",
         "duration": {
-          "rounds": 10
+          "rounds": 100
         }
       }
     ],
@@ -19267,7 +19267,7 @@
         "kind": "leaveMap",
         "mode": "banish",
         "duration": {
-          "rounds": 10
+          "rounds": 100
         },
         "escape": {
           "ability": "intelligence",
@@ -25244,7 +25244,7 @@
         "markId": "spider-climb",
         "positive": true,
         "duration": {
-          "rounds": 60
+          "rounds": 600
         }
       },
       {
@@ -25255,7 +25255,7 @@
         "kind": "movementMode",
         "mode": "climb",
         "duration": {
-          "rounds": 60
+          "rounds": 600
         }
       }
     ],
@@ -27096,7 +27096,7 @@
         "markId": "teleportation-circle",
         "positive": true,
         "duration": {
-          "rounds": 10
+          "rounds": 1
         }
       },
       {
@@ -27832,7 +27832,7 @@
         "hp": 1,
         "count": 1,
         "duration": {
-          "rounds": 60
+          "rounds": 600
         },
         "speed": 15
       }

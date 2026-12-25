@@ -313,7 +313,7 @@ const repeatDamage = (
     kind: 'grantCast',
     label,
     cost,
-    duration: rounds(MINUTE),
+    duration: rounds(SPELL_DURATION),
     cast,
 });
 
@@ -1195,7 +1195,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             {
                 kind: 'leaveMap',
                 mode: 'banish',
-                duration: rounds(10),
+                duration: rounds(SPELL_DURATION),
                 escape: { ability: 'intelligence', dc: 20 },
             },
         ],

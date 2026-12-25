@@ -598,7 +598,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 narrative(
                     'teleportation-circle',
                     'A shimmering portal circle links to a known permanent teleportation circle; the DM moves the party.',
-                    MINUTE
+                    LONG
                 ),
                 20
             ),
@@ -1096,13 +1096,13 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
             'unseen-servant': effects(SELF, [
                 unit('Unseen Servant', 'medium', 10, 1, {
                     speed: 15,
-                    duration: rounds(MINUTE * 6),
+                    duration: rounds(LONG),
                 }),
             ]),
             'floating-disk': effects(SELF, [
                 unit('Floating Disk', 'medium', 10, null, {
                     speed: 30,
-                    duration: rounds(MINUTE * 6),
+                    duration: rounds(LONG),
                 }),
             ]),
             'mage-hand': effects(SELF, [
@@ -1257,14 +1257,14 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 },
             ]),
             'spider-climb': effects(touch(), [
-                marker('spider-climb', MINUTE * 6),
+                marker('spider-climb', LONG),
                 note(
                     'The target climbs walls and ceilings with a climbing speed equal to its walking speed.'
                 ),
                 {
                     kind: 'movementMode',
                     mode: 'climb',
-                    duration: rounds(MINUTE * 6),
+                    duration: rounds(LONG),
                 },
             ]),
             levitate: effects(
@@ -1278,22 +1278,22 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                     range: 60,
                 },
                 [
-                    marker('levitate', MINUTE),
+                    marker('levitate', LONG),
                     note('The target floats up to 20 feet above the ground.'),
                     {
                         kind: 'movementMode',
                         mode: 'hover',
-                        duration: rounds(MINUTE),
+                        duration: rounds(LONG),
                     },
                     {
                         kind: 'movementMode',
                         mode: 'climb',
-                        duration: rounds(MINUTE),
+                        duration: rounds(LONG),
                     },
                     {
                         kind: 'applyCondition',
                         condition: 'immobilized',
-                        duration: rounds(MINUTE),
+                        duration: rounds(LONG),
                     },
                 ],
                 {

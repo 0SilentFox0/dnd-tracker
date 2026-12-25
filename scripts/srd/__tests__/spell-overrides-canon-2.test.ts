@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { convertSpells } from '../convert/spells';
 import { FIXTURE_DIR, loadOpen5e } from '../lib/open5e';
+import { resolveSpellDuration } from '../overrides/durations';
 import { FRIENDLY_FIRE_SPELLS, SPELL_OVERRIDES } from '../overrides/spells';
 
 import {
@@ -9,7 +10,8 @@ import {
     SpellTargetingSchema,
 } from '@/lib/utils/spells/model/schema';
 
-const get = (slug: string) => SPELL_OVERRIDES[`srd-2024_${slug}`];
+const get = (slug: string) =>
+    resolveSpellDuration(SPELL_OVERRIDES[`srd-2024_${slug}`], 100);
 
 const effectsOf = (slug: string) => get(slug).spellEffects ?? [];
 
