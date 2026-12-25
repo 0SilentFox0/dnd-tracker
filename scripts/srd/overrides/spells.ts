@@ -587,11 +587,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
     },
     'srd-2024_starry-wisp': {
         spellEffects: [
-            {
-                kind: 'dealDamage',
-                amount: { spellRoll: 100 },
-                damageType: 'radiant',
-            },
+            strike('radiant'),
             { kind: 'flag', flag: 'revealed', duration: rounds(2) },
             { kind: 'emitLight', bright: 0, dim: 10, duration: rounds(2) },
         ],
@@ -608,11 +604,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
         },
         resolution: { kind: 'auto' },
         spellEffects: [
-            {
-                kind: 'dealDamage',
-                amount: { spellRoll: 100 },
-                damageType: 'force',
-            },
+            strike('force'),
         ],
         upcastTargets: 1,
         fixedDice: true,
@@ -1240,11 +1232,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
     },
     'srd-2024_harm': {
         spellEffects: [
-            {
-                kind: 'dealDamage',
-                amount: { spellRoll: 100 },
-                damageType: 'necrotic',
-            },
+            strike('necrotic'),
             {
                 kind: 'maxHpBoost',
                 reduce: true,
@@ -1415,11 +1403,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
     },
     'srd-2024_shocking-grasp': {
         spellEffects: [
-            {
-                kind: 'dealDamage',
-                amount: { spellRoll: 100 },
-                damageType: 'lightning',
-            },
+            strike('lightning'),
             {
                 kind: 'applyCondition',
                 condition: 'no_free_attacks',
@@ -1571,11 +1555,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
     'srd-2024_finger-of-death': {
         damageBonus: 30,
         spellEffects: [
-            {
-                kind: 'dealDamage',
-                amount: { spellRoll: 100 },
-                damageType: 'necrotic',
-            },
+            strike('necrotic'),
             {
                 kind: 'when',
                 if: {
@@ -1935,11 +1915,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
                 trigger: {
                     save: { ability: 'dexterity' },
                     effects: [
-                        {
-                            kind: 'dealDamage',
-                            amount: { spellRoll: 100 },
-                            damageType: 'cold',
-                        },
+                        strike('cold'),
                     ],
                 },
             },

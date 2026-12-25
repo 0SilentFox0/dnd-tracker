@@ -1290,11 +1290,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                         mode: 'climb',
                         duration: rounds(LONG),
                     },
-                    {
-                        kind: 'applyCondition',
-                        condition: 'immobilized',
-                        duration: rounds(LONG),
-                    },
+                    cond('immobilized', LONG),
                 ],
                 {
                     kind: 'save',
