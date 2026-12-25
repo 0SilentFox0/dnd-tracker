@@ -186,10 +186,7 @@ export interface VocabShapes {
          * Whose the numbers are: of the one a param names, of the targets of the entry, or, for a DC, of whoever stands
          * against the one who rolls (null: the actor). A part of a line sees the params of the line around it.
          */
-        whose:
-            | { named: string }
-            | { against: string | null }
-            | 'targets';
+        whose: { named: string } | { against: string | null } | 'targets';
         /** The text without them, else they turn into `?` */
         as?: string;
     };
