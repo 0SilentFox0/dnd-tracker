@@ -52,6 +52,8 @@ export function useWorldLayers(campaignId: string, mapId: string) {
             setWorldLayerHeroes(campaignId, id, heroIds),
         invalidateKeys,
         errorText: t('saveLayer'),
+        // each toggle sends the whole list: in order, or an older one lands last
+        scope: { id: `world-layer-heroes:${campaignId}` },
     });
 
     const remove = useCrudMutation({

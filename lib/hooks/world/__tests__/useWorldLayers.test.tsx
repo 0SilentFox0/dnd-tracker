@@ -73,6 +73,43 @@ describe('useWorldLayers', () => {
     });
 });
 
+describe('useWorldLayers.setHeroes', () => {
+    it('sends quick toggles one after another, so the last list wins', async () => {
+        let land = () => {};
+
+        vi.mocked(setWorldLayerHeroes).mockImplementationOnce(
+            () =>
+                new Promise((resolve) => {
+                    land = () => resolve({} as never);
+                })
+        );
+
+        const { result } = renderHook(() => useWorldLayers('c1', 'map1'), {
+            wrapper,
+        });
+
+        act(() => {
+            void result.current.setHeroes.mutateOk({
+                id: 'l1',
+                heroIds: ['h1'],
+            });
+            void result.current.setHeroes.mutateOk({
+                id: 'l1',
+                heroIds: ['h1', 'h2'],
+            });
+        });
+
+        await waitFor(() => expect(setWorldLayerHeroes).toHaveBeenCalled());
+        expect(setWorldLayerHeroes).toHaveBeenCalledTimes(1);
+
+        await act(async () => land());
+
+        await waitFor(() =>
+            expect(setWorldLayerHeroes).toHaveBeenCalledTimes(2)
+        );
+    });
+});
+
 describe('useLayerVisibility', () => {
     it('toggles a layer and treats the null layer as always shown', () => {
         const { result } = renderHook(() => useLayerVisibility(['a', 'b']));
