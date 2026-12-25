@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
-import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { UnitBasicInfo } from '../UnitBasicInfo';
 
@@ -41,6 +41,28 @@ const ALL = [
 describe('UnitBasicInfo', () => {
     it.each(['dnd5e', 'homm', undefined])('%s: every number of the row', (key) => {
         expect(fieldsOf(key)).toEqual(ALL);
+    });
+
+    it.each([
+        ['initiative', 0],
+        ['proficiencyBonus', 2],
+        ['minTargets', 1],
+        ['maxTargets', 1],
+    ])('an emptied %s is saved as %s, not left out', (key, stored) => {
+        const onChange = vi.fn();
+
+        render(
+            <UnitBasicInfo
+                formData={{ [key]: 7 }}
+                options={{ races: [] }}
+                onChange={onChange}
+            />
+        );
+        fireEvent.change(document.getElementById(key)!, {
+            target: { value: '' },
+        });
+
+        expect(onChange).toHaveBeenLastCalledWith({ [key]: stored });
     });
 
     it('wfrp: no field for a number its rules never read', () => {

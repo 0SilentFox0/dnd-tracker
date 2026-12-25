@@ -28,15 +28,17 @@ const NUMBER_FIELDS: Array<{
     required?: boolean;
     min?: number;
     max?: number;
+    /** Saved for an emptied field: left out of the PATCH, the old value would come back */
+    emptyValue?: number;
 }> = [
     { key: 'level', required: true, min: 1, max: 30 },
     { key: 'armorClass', column: 'armorClass', required: true, min: 0 },
     { key: 'maxHp', required: true, min: 1 },
     { key: 'speed', column: 'speed', required: true, min: 0 },
-    { key: 'initiative', column: 'initiative' },
-    { key: 'proficiencyBonus', column: 'level', min: 0 },
-    { key: 'minTargets', min: 1 },
-    { key: 'maxTargets', min: 1 },
+    { key: 'initiative', column: 'initiative', emptyValue: 0 },
+    { key: 'proficiencyBonus', column: 'level', min: 0, emptyValue: 2 },
+    { key: 'minTargets', min: 1, emptyValue: 1 },
+    { key: 'maxTargets', min: 1, emptyValue: 1 },
 ];
 
 const GRID_SIZES = ['1', '2', '3', '4'] as const;
@@ -108,6 +110,7 @@ export function UnitBasicInfo({
                                 onChange({ [field.key]: value } as Partial<Unit>)
                             }
                             required={field.required}
+                            emptyValue={field.emptyValue as number}
                             min={field.min}
                             max={field.max}
                             inputMode={
