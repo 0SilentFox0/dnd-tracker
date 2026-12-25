@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
@@ -63,6 +63,11 @@ export function useBattleForm({
 
     const remove = useDeleteBattle(campaignId);
 
+    // held from the submit until the new battle's page takes over: its start and navigation outlast the request
+    const creating = useRef(false);
+
+    const [opening, setOpening] = useState(false);
+
     const listHref = `/campaigns/${campaignId}/dm/battles`;
 
     const handleSubmit = useCallback(
@@ -105,6 +110,11 @@ export function useBattleForm({
                 return;
             }
 
+            if (creating.current) return;
+
+            creating.current = true;
+            setOpening(true);
+
             create.mutate(body as CreateBattleData, {
                 onSuccess: async (battle) => {
                     let started = false;
@@ -129,12 +139,15 @@ export function useBattleForm({
                             : `${listHref}/${battle.id}`
                     );
                 },
-                onError: (error) =>
+                onError: (error) => {
+                    creating.current = false;
+                    setOpening(false);
                     void notify(
                         error instanceof Error
                             ? error.message
                             : t('notify.createFailed')
-                    ),
+                    );
+                },
             });
         },
         [
@@ -188,7 +201,7 @@ export function useBattleForm({
 
     return {
         status: {
-            isSaving: battleId ? update.isPending : create.isPending,
+            isSaving: battleId ? update.isPending : opening,
             isDeleting: remove.isPending,
         },
         actions: { submit: handleSubmit, remove: handleDelete },

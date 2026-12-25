@@ -230,8 +230,9 @@ function rosterOfStarted(
 }
 
 export function useBattleSetupInitial(campaignId: string, battleId: string) {
-    const { data: battle, isLoading } = useBattle(campaignId, battleId, {
+    const { data: battle, isFetchedAfterMount } = useBattle(campaignId, battleId, {
         pausePolling: true,
+        checkOnMount: true,
     });
 
     const initial = useMemo<BattleSetupInitial | undefined>(
@@ -254,5 +255,6 @@ export function useBattleSetupInitial(campaignId: string, battleId: string) {
         [battle]
     );
 
-    return { initial, loading: isLoading };
+    // the form copies these values once, so a remembered scene would be saved back over newer ones
+    return { initial, loading: !isFetchedAfterMount };
 }

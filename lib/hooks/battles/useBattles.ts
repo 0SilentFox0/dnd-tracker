@@ -26,6 +26,8 @@ export function useBattle(
     battleId: string,
     options?: {
         pausePolling?: boolean;
+        /** Asks the server on mount even when the cached scene still counts as fresh. */
+        checkOnMount?: boolean;
     }
 ) {
     const queryClient = useQueryClient();
@@ -59,6 +61,7 @@ export function useBattle(
             );
         },
         staleTime: 15_000,
+        ...(options?.checkOnMount && { refetchOnMount: 'always' as const }),
         structuralSharing: false,
         refetchInterval: (query) => {
             if (options?.pausePolling) return false;
