@@ -62,6 +62,18 @@ describe('useTerrainViewport', () => {
         expect(hook.result.current.view.x).toBeCloseTo(before.x + 80 / before.zoom);
     });
 
+    it('takes the swipe from a real wheel event of the canvas', () => {
+        const { hook } = setup();
+
+        const before = hook.result.current.view;
+
+        act(() => {
+            canvas.dispatchEvent(new WheelEvent('wheel', { deltaX: 40, deltaY: 0, cancelable: true }));
+        });
+
+        expect(hook.result.current.view.x).toBeCloseTo(before.x + 80 / before.zoom);
+    });
+
     it('zooms around the pointer on a wheel notch', () => {
         const { hook } = setup();
 

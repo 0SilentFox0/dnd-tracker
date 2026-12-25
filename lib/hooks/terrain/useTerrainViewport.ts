@@ -78,7 +78,13 @@ export function useTerrainViewport({
     const onWheel = (e: WheelLike) => {
         e.preventDefault();
 
-        const swipe = wheelSwipe({ deltaX: 0, ctrlKey: false, ...e });
+        // a spread of a DOM event copies none of its fields
+        const swipe = wheelSwipe({
+            deltaX: e.deltaX ?? 0,
+            deltaY: e.deltaY,
+            deltaMode: e.deltaMode,
+            ctrlKey: !!e.ctrlKey,
+        });
 
         if (swipe) {
             panBy(swipe.x, swipe.y);
