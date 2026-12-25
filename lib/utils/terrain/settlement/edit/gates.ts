@@ -5,6 +5,7 @@ import { type Factory, tempIds } from '@/lib/utils/terrain/settlement/edit/facto
 import { type Bundle, emptyBundle } from '@/lib/utils/terrain/settlement/edit/footprints';
 import { waterD } from '@/lib/utils/terrain/settlement/edit/queries';
 import { closed, distPoly, segInt } from '@/lib/utils/terrain/settlement/geometry';
+import { shownGates } from '@/lib/utils/terrain/settlement/oblique';
 import type { Pt, Settlement } from '@/types/terrain';
 
 const FLANK = 17;
@@ -25,11 +26,12 @@ const near = (list: readonly { x: number; y: number }[], p: { x: number; y: numb
 
 const wallLines = (s: Settlement): Pt[][] => [...wallRuns(s), ...(s.castle ? [closed(s.castle.poly)] : []), ...s.uwalls.map((w) => w.run)];
 
-export const gateTaken = (s: Settlement, p: { x: number; y: number }) => near([...(s.opts.wall && s.wallPoly ? s.gates : []), ...s.ugates], p, GATE_GAP);
+export const gateTaken = (s: Settlement, p: { x: number; y: number }) => near(shownGates(s), p, GATE_GAP);
 
-function gateBundle(spot: GateSpot, nextId: () => number = tempIds()): Bundle {
-    const add = emptyBundle();
+/** A gate put into an existing wall, not a building that brings its own. */
+export const isLoneGate = (add: Bundle) => add.ugates.length > 0 && !add.uwalls.length;
 
+export function addGate(add: Bundle, spot: GateSpot, nextId: () => number, towerR = 9.5): Bundle {
     add.ugates.push({ id: nextId(), ...spot });
 
     for (const sd of [-1, 1]) {
@@ -37,7 +39,7 @@ function gateBundle(spot: GateSpot, nextId: () => number = tempIds()): Bundle {
             id: nextId(),
             x: spot.x - Math.sin(spot.a) * sd * FLANK,
             y: spot.y + Math.cos(spot.a) * sd * FLANK,
-            r: 9.5,
+            r: towerR,
             cone: true,
             roof: 'slate',
         });
@@ -74,7 +76,7 @@ export const gate: Factory = (c, x, y) => {
         }
     }
 
-    return best && gateBundle({ x: best.x, y: best.y, a: best.a }, c.nextId);
+    return best && addGate(emptyBundle(), { x: best.x, y: best.y, a: best.a }, c.nextId);
 };
 
 function crossings(walls: Pt[][], roads: Pt[][]): GateSpot[] {
@@ -105,7 +107,7 @@ function commitGate(s: Settlement, add: Bundle): Settlement {
 
 /** Commits a placement; wherever its road or wall makes a road cross a wall, a gate appears as an object of its own. */
 export function commitPlacement(s: Settlement, add: Bundle): Settlement {
-    if (add.ugates.length && !add.uwalls.length) return commitGate(s, add);
+    if (isLoneGate(add)) return commitGate(s, add);
 
     const next = commitBundle(s, add);
 
@@ -116,7 +118,7 @@ export function commitPlacement(s: Settlement, add: Bundle): Settlement {
         ...crossings(add.uwalls.map((w) => w.run), s.roads.map((r) => r.pts)),
     ];
 
-    return spots.reduce((cur, p) => (gateTaken(cur, p) || waterD(cur, p.x, p.y) < 4 ? cur : commitGate(cur, gateBundle(p))), next);
+    return spots.reduce((cur, p) => (gateTaken(cur, p) || waterD(cur, p.x, p.y) < 4 ? cur : commitGate(cur, addGate(emptyBundle(), p, tempIds()))), next);
 }
 
 /** Drops placed gates (with their towers) whose wall was erased between `prev` and `next`. */

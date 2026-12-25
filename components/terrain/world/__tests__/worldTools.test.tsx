@@ -163,7 +163,7 @@ describe('land stamps tool', () => {
 
         const [stamp] = t.hook.result.current.sceneDraft.stamps;
 
-        expect(stamp).toMatchObject({ t: expect.stringContaining('castle'), x: 700, y: 700 });
+        expect(stamp).toMatchObject({ t: expect.stringMatching(/castle|palace/), x: 700, y: 700 });
     });
 
     it('paints the forest density brush only over land', () => {

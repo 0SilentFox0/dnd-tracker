@@ -10,6 +10,9 @@ export const liftSu = (ht: number): number => ht * HT_SU * OBLIQUE_LIFT;
 
 export const GATE_SIZE = { w: 14, h: 34 } as const;
 
+/** Reach of a gatehouse with its flank towers for picking, su. */
+export const GATE_REACH = 23;
+
 export const WALL_HT = 1.5;
 
 export const GATE_HT = 2.3;
@@ -165,7 +168,7 @@ function outsideGates(a: Pt, b: Pt, gates: readonly SGate[]): [Pt, Pt][] {
     return free.map(([u, v]) => [[a[0] + dx * u, a[1] + dy * u], [a[0] + dx * v, a[1] + dy * v]]);
 }
 
-const shownGates = (s: Settlement): SGate[] => [...(s.wallPoly && s.opts.wall ? s.gates : []), ...s.ugates];
+export const shownGates = (s: Settlement): SGate[] => [...(s.wallPoly && s.opts.wall ? s.gates : []), ...s.ugates];
 
 export function wallSegments(s: Settlement): { id: number; seg: number; a: Pt; b: Pt }[] {
     const out: { id: number; seg: number; a: Pt; b: Pt }[] = [];

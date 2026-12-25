@@ -1,6 +1,6 @@
 import { dropOrphanGates } from '@/lib/utils/terrain/settlement/edit/gates';
 import { distPoly, pip, polyD, rectCorners } from '@/lib/utils/terrain/settlement/geometry';
-import type { Standing } from '@/lib/utils/terrain/settlement/oblique';
+import { GATE_REACH, GATE_SIZE, type Standing } from '@/lib/utils/terrain/settlement/oblique';
 import { partsOf } from '@/lib/utils/terrain/settlement/parts';
 import type { Settlement } from '@/types/terrain';
 
@@ -76,11 +76,11 @@ export function eraseAt(
     for (const t of s.utowers) if (Math.hypot(t.x - x, t.y - y) <= r + t.r) mark(t);
 
     // a click on a gate removes the gate, not the wall it stands in
-    const onGate = s.ugates.some((g) => Math.hypot(g.x - x, g.y - y) <= 23);
+    const onGate = s.ugates.some((g) => Math.hypot(g.x - x, g.y - y) <= GATE_REACH);
 
     for (const w of s.uwalls) if (!onGate && distPoly(w.run, x, y) <= r + 5) mark(w);
 
-    for (const g of s.ugates) if (Math.hypot(g.x - x, g.y - y) <= r + 14) mark(g);
+    for (const g of s.ugates) if (Math.hypot(g.x - x, g.y - y) <= r + GATE_SIZE.w) mark(g);
 
     for (const d of s.docks) if (distPoly([d.a, d.b], x, y) <= r + d.w / 2) mark(d);
 
