@@ -21,7 +21,7 @@ export interface ManualWrite<TVersion, TResult> {
     repeats?: boolean;
     /**
      * For a server that does not know `saveId`: reads what is stored and returns it when it is what this write sent.
-     * A write with it is never sent again; a 409 asks it whether the save that lost its answer got through.
+     * A write with it is never sent again; a 409 after a lost answer asks it whether that save got through.
      */
     landed?(): Promise<TResult | null>;
 }
@@ -59,8 +59,11 @@ export function useManualSave<TVersion extends object>(opened: TVersion) {
             return result;
         };
 
+        // a read that fails says nothing, so the conflict stands
+        const read = async () => (await landed?.().catch(() => null)) ?? null;
+
         const adopt = async () => {
-            const stored = await landed?.();
+            const stored = await read();
 
             if (stored) commit(stored);
 
@@ -75,17 +78,19 @@ export function useManualSave<TVersion extends object>(opened: TVersion) {
             try {
                 result = await send({ ...versions.current, saveId });
             } catch (error) {
-                if (isConflict(error) && landed) {
-                    const own = await landed();
+                // only an unanswered save before this one can be why stored and mine agree
+                if (isConflict(error) && earlier?.adopt) {
+                    const own = await read();
 
                     if (own) return commit(own);
-
-                    if (await earlier?.adopt?.()) return attempt();
+                    if (await earlier.adopt()) return attempt();
                 }
 
-                const unanswered: Lost = landed ? { adopt } : { resend: attempt };
+                if (!landed) lost.current = repeats && !isRefused(error) ? { resend: attempt } : null;
+                else if (isConflict(error)) lost.current = null;
+                else if (!isRefused(error))
+                    lost.current = { adopt: async () => (await adopt()) || !!(await earlier?.adopt?.()) };
 
-                lost.current = repeats && !isRefused(error) ? unanswered : null;
                 setConflict(isConflict(error));
 
                 throw error;

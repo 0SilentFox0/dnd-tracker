@@ -9,9 +9,10 @@ import { createMaskUploads } from './mask-uploads';
 import { ApiError } from '@/lib/api/client';
 import { getTerrainScene, putTerrainScene } from '@/lib/api/terrain';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { isRefused } from '@/lib/hooks/common';
+import { isConflict, isRefused, useManualSave } from '@/lib/hooks/common';
 import { battleMapKeys } from '@/lib/hooks/battle-maps/keys';
 import type { BattleMapSaveInput } from '@/lib/schemas/battle-maps';
+import { jsonEqual } from '@/lib/utils/common/stable-stringify';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import type {
     TerrainArtRecord,
@@ -30,13 +31,11 @@ export interface TerrainSaveInput {
 export function useTerrainSave(initialRef: TerrainOwnerRef | null, sceneVersion = 0) {
     const queryClient = useQueryClient();
 
-    const [conflict, setConflict] = useState(false);
-
     const [uploads] = useState(createMaskUploads);
 
     const lastSaved = useRef<string[] | null>(null);
 
-    const version = useRef(sceneVersion);
+    const writes = useManualSave({ sceneVersion });
 
     /** Makes the version stored now the base of the next save, which uploads again every mask that version dropped. */
     const rebase = async (scene: TerrainScene, ref: TerrainOwnerRef) => {
@@ -48,7 +47,7 @@ export function useTerrainSave(initialRef: TerrainOwnerRef | null, sceneVersion 
 
         uploads.forget((url) => saved.includes(url) && !held.has(url));
         lastSaved.current = saved.map((url) => (held.has(url) ? url : ''));
-        version.current = stored.sceneVersion;
+        writes.rebase({ sceneVersion: stored.sceneVersion });
     };
 
     const save = async (
@@ -83,17 +82,35 @@ export function useTerrainSave(initialRef: TerrainOwnerRef | null, sceneVersion 
 
             sent = true;
 
-            const record = await putTerrainScene(ref, {
-                scene: { ...scene, masks: urls },
-                expectedSceneVersion: version.current,
-                ...(battleSave ? { save: battleSave } : {}),
+            const body = { ...scene, masks: urls };
+
+            let expected = 0;
+
+            const record = await writes.save<TerrainArtRecord>({
+                send: (base) => {
+                    expected = base.sceneVersion;
+
+                    return putTerrainScene(ref, {
+                        scene: body,
+                        expectedSceneVersion: base.sceneVersion,
+                        ...(battleSave ? { save: battleSave } : {}),
+                    });
+                },
+                landed: async () => {
+                    const stored = await getTerrainScene(ref);
+
+                    // one version on with the very scene sent: this save, not somebody else's
+                    return stored.sceneVersion === expected + 1 && jsonEqual(stored.scene, body) ? stored : null;
+                },
+                accept: (stored) => {
+                    lastSaved.current = urls;
+
+                    return { sceneVersion: stored.sceneVersion };
+                },
             });
 
             uploads.forget((url) => !urls.includes(url));
             uploads.dropUnsaved(ref.campaignId, urls);
-            lastSaved.current = urls;
-            version.current = record.sceneVersion;
-            setConflict(false);
             queryClient.setQueryData(terrainKeys.scene(ref), record);
 
             if (ref.kind === 'battle' && battleSave)
@@ -105,12 +122,8 @@ export function useTerrainSave(initialRef: TerrainOwnerRef | null, sceneVersion 
         } catch (error) {
             for (const mask of taken) dirtyMasks.add(mask);
 
-            const conflicts = error instanceof ApiError && error.status === 409;
-
-            setConflict(conflicts);
-
             // after a conflict the files wait for "overwrite with my version"
-            if (!conflicts && (!sent || isRefused(error))) uploads.dropUnsaved(ref.campaignId);
+            if (!isConflict(error) && (!sent || isRefused(error))) uploads.dropUnsaved(ref.campaignId);
 
             if (error instanceof ApiError && error.errorKey === API_ERRORS.TERRAIN_MASK_UNKNOWN) {
                 uploads.forget(() => true);
@@ -121,5 +134,5 @@ export function useTerrainSave(initialRef: TerrainOwnerRef | null, sceneVersion 
         }
     };
 
-    return { save, rebase, conflict };
+    return { save, rebase, conflict: writes.conflict };
 }
