@@ -163,6 +163,17 @@ describe('MobileBattleLayout', () => {
         expect(screen.queryByLabelText('Меню')).toBeNull();
     });
 
+    it('every tool of the top row takes a tap, the call button included', () => {
+        const { wrapper } = fakeScene({ map: MAP });
+
+        render(<MobileBattleLayout />, { wrapper });
+
+        const row = screen.getByRole('button', { name: 'Журнал' }).parentElement;
+
+        expect(row?.classList).toContain('pointer-events-none');
+        expect(row?.classList).toContain('*:pointer-events-auto');
+    });
+
     it('player view hides DM UI and keeps log and settings', () => {
         const { wrapper } = fakeScene({
             playerView: true,
