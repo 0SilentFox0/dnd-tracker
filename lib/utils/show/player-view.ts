@@ -57,10 +57,21 @@ const publicSlide = (
     flipped?: readonly string[]
 ): Slide => scrubSlide(slide, flipped);
 
+/** A player gets neither the next picture nor anything of the slide behind the curtain. */
 export function playerShowView(
     show: ShowState,
     heroIds: readonly string[]
 ): ShowState {
+    const view = { ...slideFor(show, heroIds), nextImageUrl: null };
+
+    if (!show.curtain) return view;
+
+    const { puzzle: _puzzle, live: _live, ...curtained } = view;
+
+    return { ...curtained, slide: null };
+}
+
+function slideFor(show: ShowState, heroIds: readonly string[]): ShowState {
     const client = toClientShow(show);
 
     const current = show.slide;
@@ -88,7 +99,6 @@ export function playerShowView(
     return {
         ...rest,
         slide: fallbackAt === -1 ? null : publicSlide(trail[fallbackAt].slide),
-        nextImageUrl: null,
         audio: hiddenTrack ? null : show.audio,
     };
 }

@@ -16,7 +16,9 @@ export async function showForViewer(
 ): Promise<ShowState | null> {
     if (!show) return null;
 
-    if (access.isDM || !isRestricted(show)) return toClientShow(show);
+    if (access.isDM) return toClientShow(show);
+
+    if (!isRestricted(show)) return playerShowView(show, []);
 
     const heroes = await activePlayerHeroes(campaignId, {
         controlledBy: access.userId,

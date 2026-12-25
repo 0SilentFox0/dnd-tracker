@@ -14,7 +14,7 @@ import {
     storedSlideTrailSchema,
 } from '@/lib/schemas/show';
 import { storedShowLiveSchema } from '@/lib/schemas/show-layers';
-import { isRestricted, toClientShow } from '@/lib/utils/show/player-view';
+import { isRestricted, playerShowView } from '@/lib/utils/show/player-view';
 import {
     withoutBattle,
     withoutWorldTargets,
@@ -175,7 +175,8 @@ function showEventOf(
 ): ShowEvent {
     const signal: ShowEvent = { campaignId, seq: show.seq };
 
-    if (isRestricted(show)) return signal;
+    // the DM listens on the same channel, so what only the DM may see is fetched, not pushed
+    if (isRestricted(show) || show.curtain) return signal;
 
     if (live) {
         const event: ShowEvent = { ...signal, ...live };
@@ -183,7 +184,7 @@ function showEventOf(
         return fitsInline(event) ? event : signal;
     }
 
-    const client = toClientShow(show);
+    const client = playerShowView(show, []);
 
     return fitsInline(client) ? { ...signal, show: client } : signal;
 }

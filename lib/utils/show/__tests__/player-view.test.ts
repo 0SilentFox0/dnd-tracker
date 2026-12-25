@@ -91,7 +91,13 @@ describe('playerShowView', () => {
 
         expect(view.slide).toEqual(pub);
         expect(view.trail).toBeUndefined();
-        expect(view.nextImageUrl).toBe('https://a/next.webp');
+    });
+
+    it('never tells a player which picture comes next', () => {
+        expect(playerShowView(state(pub, [pub]), []).nextImageUrl).toBeNull();
+        expect(
+            playerShowView(state(secret, [pub, secret]), ['h1']).nextImageUrl
+        ).toBeNull();
     });
 
     it('shows a restricted slide to a listed hero without the audience field', () => {
@@ -132,21 +138,37 @@ describe('playerShowView', () => {
         expect(playerShowView(state(secret, []), []).slide).toBeNull();
     });
 
-    it('keeps curtain and world but never ships a hidden slide under them', () => {
-        const curtained = playerShowView(
-            state(secret, [pub, secret], { curtain: true }),
+    it('ships no slide at all from behind the curtain, but keeps the cover', () => {
+        const cover = { deckId: 'd', slide: sl(5) };
+
+        const view = playerShowView(
+            state(sl(4, { kind: 'puzzle' }), [pub], {
+                curtain: true,
+                cover,
+                puzzle: { pieces: {}, solved: false },
+                live: { flipped: [], ink: [] },
+            }),
             []
         );
 
-        expect(curtained.curtain).toBe(true);
-        expect(curtained.slide?.id).toBe(pub.id);
+        expect(view).toMatchObject({
+            curtain: true,
+            cover,
+            slide: null,
+            nextImageUrl: null,
+        });
+        expect(view.puzzle).toBeUndefined();
+        expect(view.live).toBeUndefined();
+        expect(JSON.stringify(view)).not.toContain('a/4.webp');
+    });
+
+    it('keeps the world under the curtain flag', () => {
         expect(
             playerShowView(
                 state(secret, [secret], { world: { mapId: 'm' } }),
                 []
             ).world
         ).toEqual({ mapId: 'm' });
-        expect(JSON.stringify(curtained)).not.toContain('a/2.webp');
     });
 
     it('keeps the puzzle of a public puzzle slide', () => {

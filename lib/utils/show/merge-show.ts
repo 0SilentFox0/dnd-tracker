@@ -22,9 +22,16 @@ export function mergeShowEvent(
     if (event.show) {
         const merged = mergeShow(cached, event.show);
 
-        return merged && merged !== cached
-            ? { kind: 'apply', show: merged }
-            : { kind: 'skip' };
+        if (!merged || merged === cached) return { kind: 'skip' };
+
+        // events carry no next picture; a cache that has one is a DM's
+        const next = cached?.nextImageUrl;
+
+        if (!next) return { kind: 'apply', show: merged };
+
+        return merged.slide?.id === cached.slide?.id
+            ? { kind: 'apply', show: { ...merged, nextImageUrl: next } }
+            : { kind: 'refetch' };
     }
 
     if (event.delta && typeof event.baseSeq === 'number') {

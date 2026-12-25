@@ -68,3 +68,31 @@ describe('mergeShowEvent', () => {
         expect(mergeShowEvent(null, { campaignId: 'c', seq: 0 })).toEqual({ kind: 'refetch' });
     });
 });
+
+describe('mergeShowEvent: the next picture, which events do not carry', () => {
+    const at = (seq: number, id: string, next: string | null) => ({
+        ...st(seq),
+        slide: { id },
+        nextImageUrl: next,
+    });
+
+    it('stays while the slide stays', () => {
+        expect(
+            mergeShowEvent(at(1, 'a', 'n.webp'), {
+                campaignId: 'c',
+                seq: 2,
+                show: at(2, 'a', null),
+            })
+        ).toEqual({ kind: 'apply', show: at(2, 'a', 'n.webp') });
+    });
+
+    it('is fetched again once a DM sees the slide change elsewhere', () => {
+        expect(
+            mergeShowEvent(at(1, 'a', 'n.webp'), {
+                campaignId: 'c',
+                seq: 2,
+                show: at(2, 'b', null),
+            })
+        ).toEqual({ kind: 'refetch' });
+    });
+});

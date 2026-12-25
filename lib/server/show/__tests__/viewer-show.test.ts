@@ -99,6 +99,23 @@ describe('showForViewer', () => {
         expect(heroes).not.toHaveBeenCalled();
     });
 
+    it('gives a player neither the next picture nor a curtained slide', async () => {
+        const { showForViewer } = await import('../viewer-show');
+
+        const view = await showForViewer(
+            'c1',
+            { userId: 'u2', isDM: false },
+            {
+                ...publicState,
+                curtain: true,
+                slide: { id: 'slide-0003', imageUrl: 'https://a/behind.webp' },
+            }
+        );
+
+        expect(JSON.stringify(view)).not.toMatch(/behind|next\.webp/);
+        expect(heroes).not.toHaveBeenCalled();
+    });
+
     it('skips the hero lookup for unrestricted shows', async () => {
         const { showForViewer } = await import('../viewer-show');
 
@@ -127,6 +144,17 @@ describe('publishShow', () => {
         );
     });
 
+    it('sends only the signal under the curtain: the DM listens on the same channel', async () => {
+        const { publishShow } = await import('../show-store');
+
+        await publishShow('c1', { ...publicState, curtain: true } as never);
+
+        expect((trigger.mock.calls[0] as unknown[])[2]).toEqual({
+            campaignId: 'c1',
+            seq: 5,
+        });
+    });
+
     it('sends the full state without trail otherwise', async () => {
         const { publishShow } = await import('../show-store');
 
@@ -140,5 +168,6 @@ describe('publishShow', () => {
         expect(payload.seq).toBe(5);
         expect(payload.show.trail).toBeUndefined();
         expect(payload.show.slide).toEqual(pub);
+        expect(payload.show.nextImageUrl).toBeNull();
     });
 });
