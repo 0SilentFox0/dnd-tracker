@@ -1,0 +1,37 @@
+import { gunzipSync } from 'node:zlib';
+import type { NextResponse } from 'next/server';
+
+import { API_ERRORS } from '@/lib/constants/api-errors';
+import {
+    MAX_BUNDLE_BYTES,
+    MAX_IMPORT_WIRE_BYTES,
+} from '@/lib/schemas/templates';
+import { errorResponse } from '@/lib/utils/api/api-response';
+import { readLimitedBodyBytes } from '@/lib/utils/api/read-limited-body';
+
+/** A gzipped import becomes a plain JSON request; any other request passes through. */
+export async function unpackImportRequest(
+    request: Request
+): Promise<Request | NextResponse> {
+    if (request.headers.get('content-type') !== 'application/gzip')
+        return request;
+
+    const packed = await readLimitedBodyBytes(request, MAX_IMPORT_WIRE_BYTES);
+
+    if (!packed.ok) return errorResponse(API_ERRORS.BUNDLE_TOO_LARGE, 413);
+
+    try {
+        const json = gunzipSync(packed.bytes, {
+            maxOutputLength: MAX_BUNDLE_BYTES,
+        });
+
+        return new Request(request.url, {
+            method: 'POST',
+            body: new Uint8Array(json),
+        });
+    } catch (error) {
+        return (error as NodeJS.ErrnoException).code === 'ERR_BUFFER_TOO_LARGE'
+            ? errorResponse(API_ERRORS.BUNDLE_TOO_LARGE, 413)
+            : errorResponse(API_ERRORS.INVALID_JSON, 400);
+    }
+}

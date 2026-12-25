@@ -9,6 +9,7 @@ import {
 import { assertCanCreateCampaign } from '@/lib/server/campaigns/campaign-limit';
 import { createCampaignFromBundle } from '@/lib/server/campaigns/create-campaign';
 import { bundleErrorResponse } from '@/lib/server/templates/bundle-error';
+import { unpackImportRequest } from '@/lib/server/templates/unpack-import';
 import { ensureDbUser } from '@/lib/server/users/db-user';
 import { requireAuthUser } from '@/lib/utils/api/api-auth';
 import { errorResponse } from '@/lib/utils/api/api-response';
@@ -25,9 +26,13 @@ export async function POST(request: Request) {
 
         const { userId, authUser } = authResult;
 
+        const body = await unpackImportRequest(request);
+
+        if (body instanceof NextResponse) return body;
+
         const data = await parseBody(
             importCampaignSchema,
-            request,
+            body,
             API_ERRORS.BUNDLE_INVALID,
             { maxBytes: MAX_BUNDLE_BYTES + ENVELOPE_BYTES }
         );

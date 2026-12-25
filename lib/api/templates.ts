@@ -11,13 +11,31 @@ export async function getTemplates(): Promise<TemplateList> {
     return request<TemplateList>('/api/templates');
 }
 
+const COMPRESS_FROM_CHARS = 1024 * 1024;
+
+const gzip = (text: string) =>
+    new Response(
+        new Blob([text]).stream().pipeThrough(new CompressionStream('gzip'))
+    ).blob();
+
 export async function importCampaign(data: {
     name: string;
     bundle: CampaignBundle;
 }): Promise<CampaignWithWarnings> {
+    const json = JSON.stringify(data);
+
+    const compress =
+        json.length > COMPRESS_FROM_CHARS &&
+        typeof CompressionStream !== 'undefined';
+
     return request<CampaignWithWarnings>('/api/campaigns/import', {
         method: 'POST',
-        body: JSON.stringify(data),
+        ...(compress
+            ? {
+                  body: await gzip(json),
+                  headers: { 'Content-Type': 'application/gzip' },
+              }
+            : { body: json }),
     });
 }
 
