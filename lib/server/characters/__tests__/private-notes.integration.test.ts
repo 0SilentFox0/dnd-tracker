@@ -331,7 +331,7 @@ describe.skipIf(!isLocalDevDatabaseEnv())('private notes of a hero', () => {
             }
         );
 
-        it('the next one replaces them only with notes of their own', async () => {
+        it('the next one writes beside them, and each finds their own', async () => {
             await give(other);
             await write(other, '   ');
             await give(player);
@@ -342,13 +342,32 @@ describe.skipIf(!isLocalDevDatabaseEnv())('private notes of a hero', () => {
             expect(await seenBy(other)).toBe('NEW_NOTES');
 
             await give(player);
-            expect(await seenBy(player)).toBeNull();
+            expect(await seenBy(player)).toBe(SECRET);
 
+            await give(other);
+            expect(await seenBy(other)).toBe('NEW_NOTES');
+
+            await give(player);
+            await write(player, 'SECOND');
             await give(other);
             expect(await seenBy(other)).toBe('NEW_NOTES');
 
             await write(other, '');
             expect(await seenBy(other)).toBeNull();
+            await give(player);
+            expect(await seenBy(player)).toBe('SECOND');
+        });
+
+        it('clearing before writing anew removes the own notes alone', async () => {
+            await give(other);
+            await write(other, 'NEW_NOTES');
+            await give(player);
+            await write(player, '');
+            expect(await seenBy(player)).toBeNull();
+
+            await give(other);
+            expect(await seenBy(other)).toBe('NEW_NOTES');
+            await write(other, '');
         });
     });
 });

@@ -8,9 +8,18 @@ import { prisma } from '@/lib/db';
 import * as apiAuth from '@/lib/utils/api/api-auth';
 
 vi.mock('@/lib/utils/api/api-auth', () => ({ requireCampaignAccess: vi.fn() }));
-vi.mock('@/lib/db', () => ({
-    prisma: { character: { findUnique: vi.fn(), updateMany: vi.fn() } },
-}));
+vi.mock('@/lib/db', () => {
+    const db = {
+        character: { findUnique: vi.fn(), updateMany: vi.fn() },
+        characterKeptNote: { deleteMany: vi.fn() },
+        $queryRaw: vi.fn(async () => []),
+        $executeRaw: vi.fn(),
+    };
+
+    return {
+        prisma: { ...db, $transaction: (fn: (tx: typeof db) => unknown) => fn(db) },
+    };
+});
 
 const access = (userId: string, role: 'dm' | 'player') =>
     ({

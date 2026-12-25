@@ -46,6 +46,8 @@ const h = vi.hoisted(() => ({
         findFirst: vi.fn(async () => null),
     },
     characterInventory: { create: vi.fn() },
+    characterKeptNote: { deleteMany: vi.fn() },
+    $executeRaw: vi.fn(),
     $queryRaw: vi.fn(async () => [{ id: 'c' }]),
 }));
 

@@ -224,11 +224,23 @@ model Character {
   worldReveals        WorldReveal[]
   worldNotes          WorldNote[]
   acquaintances       Acquaintance[]
+  keptNotes           CharacterKeptNote[]
 
   @@index([backgroundId])
   @@index([campaignId])
   @@index([controlledBy])
   @@map("characters")
+}
+
+/// Notes of a former controller which a later one wrote over, see lib/server/characters/private-notes.ts
+model CharacterKeptNote {
+  characterId String    @map("character_id")
+  authorId    String    @map("author_id")
+  text        String
+  character   Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+
+  @@id([characterId, authorId])
+  @@map("character_kept_notes")
 }
 
 model Unit {

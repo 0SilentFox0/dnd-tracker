@@ -17,9 +17,20 @@ beforeEach(() => findMany.mockReset());
 describe('hero notes', () => {
     it('are read by their author, only for heroes the author controls', async () => {
         findMany.mockResolvedValue([
-            { id: 'a', notes: 'mine', notesAuthorId: 'u' },
+            { id: 'a', notes: 'mine', notesAuthorId: 'u', keptNotes: [] },
             { id: 'b', notes: 'no author yet', notesAuthorId: null },
-            { id: 'c', notes: 'of the one before', notesAuthorId: 'other' },
+            {
+                id: 'c',
+                notes: 'of the one before',
+                notesAuthorId: 'other',
+                keptNotes: [],
+            },
+            {
+                id: 'e',
+                notes: 'of the one after',
+                notesAuthorId: 'other',
+                keptNotes: [{ text: 'kept for me' }],
+            },
         ]);
 
         expect(await readOwnNotes('u', ['a', 'b', 'c', 'd'])).toEqual(
@@ -27,11 +38,20 @@ describe('hero notes', () => {
                 ['a', 'mine'],
                 ['b', 'no author yet'],
                 ['c', null],
+                ['e', 'kept for me'],
             ])
         );
         expect(findMany).toHaveBeenCalledWith({
             where: { id: { in: ['a', 'b', 'c', 'd'] }, controlledBy: 'u' },
-            select: { id: true, notes: true, notesAuthorId: true },
+            select: {
+                id: true,
+                notes: true,
+                notesAuthorId: true,
+                keptNotes: {
+                    where: { authorId: 'u' },
+                    select: { text: true },
+                },
+            },
         });
     });
 
@@ -47,7 +67,7 @@ describe('hero notes', () => {
                 'grep',
                 '--untracked',
                 '-lE',
-                'notes: (true|false)|notesAuthorId',
+                'notes: (true|false)|notesAuthorId|keptNotes|characterKeptNote',
                 '--',
                 'lib/ai/*.ts',
                 'lib/cache/*.ts',

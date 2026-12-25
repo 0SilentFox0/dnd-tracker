@@ -272,7 +272,22 @@ describe.skipIf(!isLocalDevDatabaseEnv())('deleteAccount', () => {
             await hero('b', null),
         ];
 
+        await db.characterKeptNote.createMany({
+            data: ['a', 'b'].map((author) => ({
+                characterId: heroes[3].id,
+                authorId: id(author),
+                text: 'private',
+            })),
+        });
+
         await deleteAccount(id('a'), deps());
+
+        expect(
+            await db.characterKeptNote.findMany({
+                where: { characterId: heroes[3].id },
+                select: { authorId: true },
+            })
+        ).toEqual([{ authorId: id('b') }]);
 
         const rows = await db.character.findMany({
             where: { campaignId: id('cc') },

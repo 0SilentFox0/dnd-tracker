@@ -25,6 +25,8 @@ const h = vi.hoisted(() => ({
     characterLog: { createMany: vi.fn() },
     battleParticipant: { findFirst: vi.fn() },
     $queryRaw: vi.fn(),
+    $executeRaw: vi.fn(),
+    characterKeptNote: { deleteMany: vi.fn() },
     access: vi.fn(),
     choices: vi.fn(),
 }));
