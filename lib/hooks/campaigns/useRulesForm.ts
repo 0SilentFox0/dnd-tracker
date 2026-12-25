@@ -6,7 +6,7 @@ import { useCampaignRules, useUpdateCampaignRules } from './useCampaignRules';
 
 import { MAX_CLASS_LEVEL } from '@/lib/constants/classes';
 import { useNotify } from '@/lib/hooks/common';
-import { sameJson } from '@/lib/utils/common/json';
+import { jsonEqual } from '@/lib/utils/common/stable-stringify';
 import { type Ruleset, type RulesetPatch } from '@/lib/utils/rules';
 import type { CampaignRulesView } from '@/types/campaigns';
 
@@ -49,7 +49,7 @@ export function useRulesForm(
 
     const dirtyKeys = server
         ? (Object.keys(changes) as (keyof Ruleset)[]).filter(
-              (key) => !sameJson(changes[key], server[key])
+              (key) => !jsonEqual(changes[key], server[key])
           )
         : [];
 

@@ -1,5 +1,7 @@
 import { useCallback, useState } from 'react';
 
+import { jsonEqual } from '@/lib/utils/common/stable-stringify';
+
 export interface DraftState<T extends object> {
     draft: T;
     set: <K extends keyof T>(field: K, value: T[K]) => void;
@@ -7,9 +9,6 @@ export interface DraftState<T extends object> {
     reset: () => void;
     isDirty: boolean;
 }
-
-const same = (a: unknown, b: unknown) =>
-    JSON.stringify(a) === JSON.stringify(b);
 
 export function useDraftState<T extends object>(initial: T): DraftState<T> {
     const [draft, setDraft] = useState<T>(initial);
@@ -25,6 +24,6 @@ export function useDraftState<T extends object>(initial: T): DraftState<T> {
         set,
         setDraft,
         reset: () => setDraft(initial),
-        isDirty: !same(draft, initial),
+        isDirty: !jsonEqual(draft, initial),
     };
 }

@@ -32,17 +32,14 @@ const ids = (list: BattleParticipant[]) => list.map((p) => p.basicInfo.id);
 const sameIds = (a: string[], b: string[]) =>
     a.length === b.length && a.every((id, i) => id === b[i]);
 
-const jsonSame = (a: unknown, b: unknown) =>
-    JSON.stringify(a) === JSON.stringify(b);
-
 function planDeltaOf(
     before: BattlePlan | null | undefined,
     plan: BattlePlan | null | undefined
 ): Pick<ClientBattleDelta, 'plan' | 'planState'> {
     if (plan === undefined || plan === before) return {};
 
-    if (plan && before && jsonSame(plan.triggers, before.triggers))
-        return jsonSame(plan.state, before.state)
+    if (plan && before && jsonEqual(plan.triggers, before.triggers))
+        return jsonEqual(plan.state, before.state)
             ? {}
             : { planState: plan.state };
 

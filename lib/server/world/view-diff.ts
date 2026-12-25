@@ -1,14 +1,12 @@
+import { jsonEqual } from '@/lib/utils/common/stable-stringify';
 import type { WorldView, WorldViewPatch } from '@/types/world';
-
-const same = (a: unknown, b: unknown) =>
-    JSON.stringify(a) === JSON.stringify(b);
 
 function changesOf<T extends { id: string }>(before: T[], after: T[]) {
     const old = new Map(before.map((item) => [item.id, item]));
 
     const left = new Set(after.map((item) => item.id));
 
-    const set = after.filter((item) => !same(item, old.get(item.id)));
+    const set = after.filter((item) => !jsonEqual(item, old.get(item.id)));
 
     const gone = before.flatMap(({ id }) => (left.has(id) ? [] : [id]));
 
@@ -25,9 +23,9 @@ export function diffViews(
 ): WorldViewPatch | 'reload' | null {
     if (
         before.fog !== after.fog ||
-        !same(before.map, after.map) ||
-        !same(before.maps, after.maps) ||
-        !same(before.layers, after.layers)
+        !jsonEqual(before.map, after.map) ||
+        !jsonEqual(before.maps, after.maps) ||
+        !jsonEqual(before.layers, after.layers)
     )
         return 'reload';
 

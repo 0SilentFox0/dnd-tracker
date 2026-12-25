@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 
+import { jsonEqual } from '@/lib/utils/common/stable-stringify';
 import type { LegendEntry, ScenarioPage } from '@/types/scenario';
 
 const valuesOf = (page: ScenarioPage) => ({
@@ -47,15 +48,12 @@ export function createFormCarry(): FormCarry {
     };
 }
 
-const same = (a: unknown, b: unknown) =>
-    JSON.stringify(a) === JSON.stringify(b);
-
 // a field follows the server only when the server changed it
 function follow(form: FormState, server: Snapshot): FormState {
     const values = Object.fromEntries(
         (Object.keys(server.values) as (keyof Values)[]).map((key) => [
             key,
-            same(server.values[key], form.base.values[key])
+            jsonEqual(server.values[key], form.base.values[key])
                 ? form.values[key]
                 : server.values[key],
         ])
@@ -64,7 +62,7 @@ function follow(form: FormState, server: Snapshot): FormState {
     return {
         base: server,
         values,
-        legend: same(server.legend, form.base.legend)
+        legend: jsonEqual(server.legend, form.base.legend)
             ? form.legend
             : server.legend,
     };
@@ -84,7 +82,7 @@ export function usePageForm(
         return kept ? follow(kept, server) : { base: server, ...server };
     });
 
-    if (!same(server, form.base)) setForm(follow(form, server));
+    if (!jsonEqual(server, form.base)) setForm(follow(form, server));
 
     useEffect(() => {
         carry?.set(form);

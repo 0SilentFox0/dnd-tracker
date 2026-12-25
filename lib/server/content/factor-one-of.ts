@@ -1,3 +1,5 @@
+import { jsonEqual } from '@/lib/utils/common/stable-stringify';
+
 type Schema = Record<string, unknown>;
 type Members = Array<{ properties: Schema; required?: unknown }>;
 
@@ -18,16 +20,13 @@ const isPlainObjectMember = (m: unknown): m is Members[number] => {
     );
 };
 
-const sameJson = (a: unknown, b: unknown) =>
-    JSON.stringify(a) === JSON.stringify(b);
-
 const commonProperties = (members: Members): Schema => {
     const [first, ...rest] = members;
 
     return Object.fromEntries(
         Object.entries(first.properties).filter(([key, value]) =>
             rest.every(
-                (m) => key in m.properties && sameJson(m.properties[key], value)
+                (m) => key in m.properties && jsonEqual(m.properties[key], value)
             )
         )
     );

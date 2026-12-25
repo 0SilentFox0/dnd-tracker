@@ -23,4 +23,4 @@ export function stableStringify(value: unknown): string {
 }
 
 export const jsonEqual = (a: unknown, b: unknown): boolean =>
-    stableStringify(a) === stableStringify(b);
+    a === b || stableStringify(a) === stableStringify(b);

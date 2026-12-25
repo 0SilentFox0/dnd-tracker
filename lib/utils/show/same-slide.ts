@@ -1,3 +1,4 @@
+import { jsonEqual } from '@/lib/utils/common/stable-stringify';
 import type { PuzzleSpec, Slide } from '@/types/show';
 
 export const samePuzzleSpec = (a?: PuzzleSpec, b?: PuzzleSpec) =>
@@ -9,9 +10,6 @@ export const samePuzzleSpec = (a?: PuzzleSpec, b?: PuzzleSpec) =>
         a.seed === b.seed &&
         a.imageWidth === b.imageWidth &&
         a.imageHeight === b.imageHeight);
-
-const sameJson = (a: unknown, b: unknown) =>
-    a === b || JSON.stringify(a) === JSON.stringify(b);
 
 export const sameSlideContent = (a: Slide | null, b: Slide) =>
     !!a &&
@@ -26,8 +24,8 @@ export const sameSlideContent = (a: Slide | null, b: Slide) =>
     a.hidden === b.hidden &&
     a.fit === b.fit &&
     a.kenBurns === b.kenBurns &&
-    sameJson(a.focus, b.focus) &&
-    sameJson(a.captionStyle, b.captionStyle) &&
-    sameJson(a.layers, b.layers) &&
-    sameJson(a.audience, b.audience) &&
+    jsonEqual(a.focus, b.focus) &&
+    jsonEqual(a.captionStyle, b.captionStyle) &&
+    jsonEqual(a.layers, b.layers) &&
+    jsonEqual(a.audience, b.audience) &&
     samePuzzleSpec(a.puzzle, b.puzzle);

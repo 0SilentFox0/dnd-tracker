@@ -6,7 +6,7 @@ import {
 } from './registry';
 import type { ModeView } from './types';
 
-import { sameJson } from '@/lib/utils/common/json';
+import { jsonEqual } from '@/lib/utils/common/stable-stringify';
 import type { ClientBattleDelta } from '@/types/api';
 import type { BattleAction } from '@/types/battle-actions';
 import type { BattleMapConfig } from '@/types/battle-grid';
@@ -30,7 +30,7 @@ export function modeDeltas(
 
         const change = mode.client.deltaOf
             ? mode.client.deltaOf(b, a)
-            : sameJson(b, a)
+            : jsonEqual(b, a)
               ? undefined
               : null;
 
