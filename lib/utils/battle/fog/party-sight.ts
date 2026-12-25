@@ -99,18 +99,21 @@ export function partySightOf(
         const { id, side, controlledBy } = p.basicInfo;
 
         if (
-            side === ParticipantSide.ALLY ||
             userIds.includes(controlledBy) ||
             !p.battleData.position ||
             hiddenIds.has(id)
         )
             continue;
 
-        if (
-            inDark.has(id) ||
-            unseen.has(id) ||
-            isUnseenInvisible(p, participants)
-        )
+        // only the walls and the dark of a map mode hide an ally, and never one that is invisible
+        const hides =
+            side === ParticipantSide.ALLY
+                ? unseen.has(id) && !isUnseenInvisible(p, participants)
+                : inDark.has(id) ||
+                  unseen.has(id) ||
+                  isUnseenInvisible(p, participants);
+
+        if (hides)
             hiddenIds.add(id);
     }
 

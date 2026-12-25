@@ -8,7 +8,10 @@ import { findFlags } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { withSelf } from '@/lib/utils/abilities/engine/core/participants';
 import { cellKey } from '@/lib/utils/battle/grid/geometry';
 import type { ModeGuise } from '@/lib/utils/battle/modes/types';
-import type { DmIds } from '@/lib/utils/battle/participant/control-ownership';
+import {
+    controlledByDm,
+    type DmIds,
+} from '@/lib/utils/battle/participant/control-ownership';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf, systemKeyOf } from '@/lib/utils/rules/systems';
 import type { BattleScene } from '@/types/api';
@@ -143,12 +146,14 @@ function withoutUnseenAim(
 
     const actor = participants.find((p) => p.basicInfo.id === e.actorId);
 
+    const ofDm = !!actor && controlledByDm(actor, viewer.dmUserIds ?? null);
+
     // the party knows what it aimed at: a missing cell would tell where the enemy stands
-    if (actor?.basicInfo.side === ParticipantSide.ALLY) return e;
+    if (actor?.basicInfo.side === ParticipantSide.ALLY && !ofDm) return e;
 
     const unseen = unseenCells
         ? unseenCells.has(cellKey(aimCell))
-        : !actor || !canSeeExactStats(actor, viewer);
+        : !actor || ofDm || !canSeeExactStats(actor, viewer);
 
     return unseen ? { ...e, actionDetails } : e;
 }

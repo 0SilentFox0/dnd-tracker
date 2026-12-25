@@ -13,6 +13,7 @@ import {
     type State,
 } from '@/lib/utils/battle/pipeline/__tests__/helpers/secrets';
 import type { BattleParticipant } from '@/types/battle';
+import type { BattleAction } from '@/types/battle-actions';
 import type { BattleMapConfig, MazeConfig } from '@/types/battle-grid';
 
 const ME = { userId: 'u-me' };
@@ -171,5 +172,86 @@ describe('the exit and the teleports of a maze', () => {
         expect(
             get({ ...before, ps: [mira, orc] }, ME).map?.maze?.exit
         ).toBeNull();
+    });
+});
+
+describe('an ally of the DM the party does not see in a maze', () => {
+    const petAt = (position: { x: number; y: number }) => {
+        const p = creature('pet', DM, 0);
+
+        return { ...p, battleData: { ...p.battleData, position } };
+    };
+
+    const hidden: State = { map: mapOf({}), ps: [mira, petAt(behind)] };
+
+    const placeOf = (scene: unknown) =>
+        (scene as { initiativeOrder: BattleParticipant[] }).initiativeOrder.find(
+            (p) => p.basicInfo.id === 'pet'
+        )?.battleData.position;
+
+    const cast = {
+        id: 'e1',
+        actionIndex: 1,
+        round: 1,
+        actorId: 'pet',
+        actorName: 'pet',
+        actorSide: 'ally',
+        actionType: 'spell',
+        targets: [],
+        hpChanges: [],
+        actionDetails: { aimCell: { x: 0, y: 5 } },
+        resultText: '',
+        timestamp: '2026-01-01',
+    } as unknown as BattleAction;
+
+    it('GET: the players get no cell, the DM does', () => {
+        expect(placeOf(get(hidden, ME))).toBeUndefined();
+        expect(placeOf(get(hidden, asDm))).toEqual(behind);
+    });
+
+    it('delta and frame: a step out of sight tells no cell', () => {
+        const next = { x: 0, y: 5 };
+
+        const { frame, answer, merged, fresh } = mutate(
+            hidden,
+            { ...hidden, ps: [mira, petAt(next)] },
+            [{ ...cast, actionDetails: { aimCell: next } }]
+        );
+
+        for (const sent of [frame, answer('u-me')]) {
+            expect(placeOf(merged(ME, sent))).toBeUndefined();
+            expect(JSON.stringify(sent)).not.toContain(JSON.stringify(next));
+            expect(JSON.stringify(sent)).not.toContain('aimCell');
+        }
+
+        expect(placeOf(fresh(ME))).toBeUndefined();
+    });
+
+    it('comes back into sight and is told, leaves it and is dropped', () => {
+        const seen = { x: 5, y: 2 };
+
+        const shown = { ...hidden, ps: [mira, petAt(seen)] };
+
+        const comes = mutate(hidden, shown);
+
+        const leaves = mutate(shown, hidden);
+
+        expect(placeOf(comes.merged(ME, comes.frame))).toEqual(seen);
+        expect(placeOf(leaves.merged(ME, leaves.frame))).toBeUndefined();
+    });
+
+    it('a player keeps the cell of a hero of another player and of the own summon', () => {
+        const tom = facingWest(creature('tom', 'u-mate', 1));
+
+        const summon = { ...creature('pet', 'u-me', 0) };
+
+        expect(
+            get({ map: mapOf({}), ps: [mira, tom] }, ME).initiativeOrder.map(
+                (p) => !!p.battleData.position
+            )
+        ).toEqual([true, true]);
+        expect(
+            placeOf(get({ map: mapOf({}), ps: [mira, summon] }, ME))
+        ).toBeDefined();
     });
 });
