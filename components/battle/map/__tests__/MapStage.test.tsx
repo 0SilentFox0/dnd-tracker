@@ -7,6 +7,7 @@ import { MapStage, type MapStageProps } from '../MapStage';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
+import type { ModeView } from '@/lib/utils/battle/modes/types';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
@@ -24,6 +25,16 @@ vi.mock('../hazard-fx/renderer', () => ({
 vi.mock('../hazard-fx/mask-texture', async (orig) => ({
     ...(await orig<typeof import('../hazard-fx/mask-texture')>()),
     drawMasks: () => [{}, {}, {}],
+}));
+
+const lit = vi.hoisted(() => ({ lights: [] as { x: number; y: number }[] }));
+
+vi.mock('../art/LightingCanvas', () => ({
+    LightingCanvas: ({ map }: { map: { lights?: { x: number; y: number }[] } }) => {
+        lit.lights = map.lights ?? [];
+
+        return null;
+    },
 }));
 
 afterEach(cleanup);
@@ -93,6 +104,109 @@ describe('MapStage', () => {
         expect(
             container.querySelector('[data-fx-participant="bench"]')
         ).toBeNull();
+    });
+
+    describe('lamps in the dark', () => {
+        const lampsOf = (view: MapStageProps['view']) => {
+            const friend = at('friend', 3, 2);
+
+            render(
+                <MapStage
+                    {...props({
+                        map: { ...map, ambientLight: 'darkness' },
+                        participants: [at('hero', 0, 0), friend],
+                        view,
+                    })}
+                />
+            );
+
+            return lit.lights.map(({ x, y }) => `${x}:${y}`);
+        };
+
+        it('everybody drawn carries a torch', () => {
+            expect(lampsOf(undefined)).toEqual(['0:0', '3:2']);
+        });
+
+        it('an ally whom the map mode hides gives no light away', () => {
+            const mode = { visibleIds: new Set(['hero']) } as unknown as ModeView;
+
+            expect(lampsOf({ mode })).toEqual(['0:0']);
+        });
+    });
+
+    describe('the strength of a wall spell', () => {
+        const barOf = (over: Partial<MapStageProps>) => {
+            const { container } = render(
+                <MapStage
+                    {...props({
+                        map: {
+                            ...map,
+                            wallSegments: {
+                                s1: {
+                                    ac: 10,
+                                    hp: 5,
+                                    maxHp: 10,
+                                    cells: ['3:1', '3:2'],
+                                    mods: {},
+                                },
+                            },
+                        },
+                        ...over,
+                    })}
+                />
+            );
+
+            const bar = container.querySelector('[data-segment-bar]');
+
+            cleanup();
+
+            return bar;
+        };
+
+        const fogOf = (visible: string[]): MapStageProps['editing'] => ({
+            mode: null,
+            fog: {
+                mode: 'vision',
+                revealed: [],
+                visible: new Set(visible),
+                explored: new Set(['3:1', '3:2']),
+                dmEditing: false,
+            },
+        });
+
+        const modeOf = (cells: string[] | null) => ({
+            mode: {
+                visibleIds: new Set(['hero', 'orc']),
+                cells: cells && new Set(cells),
+            } as unknown as ModeView,
+        });
+
+        it('is shown over the cells the viewer sees', () => {
+            expect(barOf({})).not.toBeNull();
+            expect(barOf({ editing: fogOf(['3:2']) })).not.toBeNull();
+            expect(barOf({ view: modeOf(['3:2']) })).not.toBeNull();
+            expect(barOf({ view: modeOf(null) })).not.toBeNull();
+        });
+
+        it('starts at a cell the viewer sees, not at the hidden end of the wall', () => {
+            const top = (el: Element | null) => (el as HTMLElement).style.top;
+
+            const whole = top(barOf({}));
+
+            expect(top(barOf({ editing: fogOf(['3:1']) }))).toBe(whole);
+            expect(top(barOf({ editing: fogOf(['3:2']) }))).not.toBe(whole);
+        });
+
+        it('is not drawn over the fog and the dark of a maze', () => {
+            expect(barOf({ editing: fogOf(['0:0']) })).toBeNull();
+            expect(barOf({ view: modeOf(['0:0']) })).toBeNull();
+        });
+
+        it('the DM sees it everywhere', () => {
+            expect(
+                barOf({ editing: { ...fogOf(['0:0']), dmView: true } })
+            ).not.toBeNull();
+        });
     });
 
     it('forwards a token click unless the pointer was dragged', () => {

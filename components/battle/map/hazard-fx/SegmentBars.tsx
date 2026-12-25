@@ -3,14 +3,26 @@
 import { gridMetrics, gridOf, parseCellKey, UNIT } from '@/lib/utils/battle/grid';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
+export type CellFilter = readonly (ReadonlySet<string> | null | undefined)[];
+
 export function SegmentBars({
     map,
     cellPx,
+    seen = [],
 }: {
     map: BattleMapConfig;
     cellPx: number;
+    seen?: CellFilter;
 }) {
-    const segments = Object.entries(map.wallSegments ?? {});
+    const segments = Object.entries(map.wallSegments ?? {}).flatMap(
+        ([id, seg]) => {
+            const cell = seg.cells.find((c) =>
+                seen.every((set) => !set || set.has(c))
+            );
+
+            return cell ? [{ id, seg, cell }] : [];
+        }
+    );
 
     if (segments.length === 0) return null;
 
@@ -20,8 +32,8 @@ export function SegmentBars({
 
     return (
         <>
-            {segments.map(([id, seg]) => {
-                const r = metrics.cellRect(parseCellKey(seg.cells[0]));
+            {segments.map(({ id, seg, cell }) => {
+                const r = metrics.cellRect(parseCellKey(cell));
 
                 return (
                     <span

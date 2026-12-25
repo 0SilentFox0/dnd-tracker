@@ -12,7 +12,6 @@ import {
     isMoveMark,
     tokenBox,
 } from '@/lib/utils/battle/grid';
-import { drawnParticipants } from '@/lib/utils/battle/view';
 import type { BattleParticipant } from '@/types/battle';
 import type {
     BattleMapActions,
@@ -29,6 +28,7 @@ export interface PlacedToken {
 
 interface Params {
     map: BattleMapConfig;
+    /** see `drawnParticipants` */
     participants: BattleParticipant[];
     view?: BattleMapView;
     actions?: BattleMapActions;
@@ -69,19 +69,12 @@ export function useMapStageTokens({
 
     const casterId = view?.rangeCasterId;
 
-    const mode = view?.mode;
-
-    const drawn = useMemo(
-        () => drawnParticipants(participants, mode),
-        [participants, mode]
-    );
-
-    const routes = useMoveRoutes(map, drawn);
+    const routes = useMoveRoutes(map, participants);
 
     // fallen tokens stay until the hit animation lands; the lethal-hit number outlives them
     const placed = useMemo<PlacedToken[]>(
         () =>
-            drawn.flatMap((p) => {
+            participants.flatMap((p) => {
                 const box = tokenBox(p, grid);
 
                 return box
@@ -108,7 +101,7 @@ export function useMapStageTokens({
                     : [];
             }),
         [
-            drawn,
+            participants,
             size,
             pxPerUnit,
             routes,

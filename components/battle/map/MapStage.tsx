@@ -1,6 +1,6 @@
 'use client';
 
-import { memo, useState } from 'react';
+import { memo, useMemo, useState } from 'react';
 
 import { LightingCanvas } from './art/LightingCanvas';
 import { DoorMenu } from './edges/DoorMenu';
@@ -11,7 +11,7 @@ import { MapTokensLayer } from './layers/MapTokensLayer';
 import { StageBackdrop } from './stage/StageBackdrop';
 import { StageLabels } from './stage/StageLabels';
 import { StageSvg } from './stage/StageSvg';
-import { useSeenMap } from './stage/useSeenMap';
+import { seenCellsOf, useSeenMap } from './stage/useSeenMap';
 import { useStageArt } from './stage/useStageArt';
 import { useCellActions, useGridScene } from './stage/useStageGrid';
 import { MapEffectsLayer } from './tiles/MapEffectsLayer';
@@ -25,6 +25,7 @@ import {
     mapPixelSize,
     unitOf,
 } from '@/lib/utils/battle/grid';
+import { drawnParticipants } from '@/lib/utils/battle/view';
 
 export type {
     MapStageEditing,
@@ -68,10 +69,17 @@ function MapStageImpl({
 
     const seenMap = useSeenMap(map, editing);
 
+    const mode = view?.mode;
+
+    const drawn = useMemo(
+        () => drawnParticipants(participants, mode),
+        [participants, mode]
+    );
+
     const { emitters, lightMap } = useStageLight({
         map,
         art,
-        participants,
+        participants: drawn,
         cellFeet: view?.cellFeet,
     });
 
@@ -86,7 +94,7 @@ function MapStageImpl({
     const { placed, onTokenClick, onTokenHover, movingId } =
         useMapStageTokens({
             map,
-            participants,
+            participants: drawn,
             view,
             actions,
             size,
@@ -162,6 +170,7 @@ function MapStageImpl({
             <StageLabels
                 map={map}
                 layout={layout}
+                seen={[seenCellsOf(editing), mode?.cells]}
                 tagsRound={fxLive && dmView ? (view?.round ?? null) : null}
             />
             <LightingCanvas
