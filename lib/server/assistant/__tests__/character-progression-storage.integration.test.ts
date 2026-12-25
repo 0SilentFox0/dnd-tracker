@@ -10,6 +10,7 @@ import {
     vi,
 } from 'vitest';
 
+import { PRIVATE_COLUMNS } from '@/lib/db/private-columns';
 import { CHARACTER_PROGRESSION_ACTIONS } from '@/lib/server/assistant/actions/character-progression';
 import { CHARACTER_ACTIONS } from '@/lib/server/assistant/actions/characters';
 import { createActionCatalog } from '@/lib/server/assistant/catalog';
@@ -70,7 +71,8 @@ localUrl('DIRECT_URL');
 const db = new PrismaClient({
     datasources: { db: { url: databaseUrl } },
     log: [],
-});
+    omit: PRIVATE_COLUMNS,
+}) as unknown as PrismaClient;
 
 database.client = db;
 

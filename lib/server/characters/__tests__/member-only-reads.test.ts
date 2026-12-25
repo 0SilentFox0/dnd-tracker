@@ -43,6 +43,7 @@ fakeModule('@/lib/db', () => ({
                     campaign: campaign(include.campaign.include.members),
                 }),
             }),
+            findMany: async () => [{ id: 'ch', notes: null }],
         },
         characterInventory: { create: h.createInventory },
     },

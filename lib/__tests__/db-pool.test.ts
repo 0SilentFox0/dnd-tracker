@@ -1,8 +1,14 @@
 import { describe, expect, it, vi } from 'vitest';
 
+const clients = vi.hoisted(() => [] as Record<string, unknown>[]);
+
 vi.mock('@prisma/client', async (importOriginal) => ({
     ...(await importOriginal<typeof import('@prisma/client')>()),
     PrismaClient: class {
+        constructor(options: Record<string, unknown>) {
+            clients.push(options);
+        }
+
         $extends() {
             return this;
         }
@@ -20,6 +26,12 @@ const POOLER =
 const DIRECT = 'postgresql://u:p@db.example.supabase.co:5432/postgres';
 
 const params = (url?: string) => new URL(url as string).searchParams;
+
+it('leaves the private columns out of every query of the app client', () => {
+    expect(clients).toEqual([
+        expect.objectContaining({ omit: { character: { notes: true } } }),
+    ]);
+});
 
 describe('withSafePoolLimits', () => {
     it('returns undefined for a missing url', () => {

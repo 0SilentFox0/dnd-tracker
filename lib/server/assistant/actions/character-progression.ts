@@ -86,19 +86,6 @@ export const CHARACTER_PROGRESSION_ACTIONS: readonly AssistantActionDef[] =
                                 name: t('results.characters'),
                             };
 
-                            const before = state.characters.map(
-                                ({
-                                    notes,
-                                    ...row
-                                }: {
-                                    notes?: unknown;
-                                    id: string;
-                                }) => ({
-                                    ...row,
-                                    notesHash: requestDigest(notes ?? null),
-                                })
-                            );
-
                             const kind: EffectKind =
                                 operation === 'progression.reset' ||
                                 operation === 'progression.unlearn' ||
@@ -113,7 +100,7 @@ export const CHARACTER_PROGRESSION_ACTIONS: readonly AssistantActionDef[] =
                                     {
                                         target,
                                         path: operation,
-                                        before: jsonContent(before),
+                                        before: jsonContent(state.characters),
                                         after: jsonContent(value),
                                     },
                                 ],

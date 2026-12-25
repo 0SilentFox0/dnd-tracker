@@ -7,6 +7,7 @@ import {
     memberScope,
     orThrow,
 } from '../operation-runner';
+import { readOwnNotes } from '../private-notes';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
@@ -47,17 +48,21 @@ export const getOperation = defineCharacterOperation({
             )
         );
 
-        const { notes, campaign, ...rest } = character;
+        const { campaign, ...rest } = character;
+
+        const own = await readOwnNotes(
+            userId,
+            character.controlledBy === userId ? [characterId] : []
+        );
 
         const knownSpells = Array.isArray(rest.knownSpells)
             ? rest.knownSpells
             : [];
 
-        // notes are private: the DM does not see them
         return {
             ...flattenStoredColumns(rest),
             campaign: campaignForViewer(campaign, isDM),
-            ...(character.controlledBy === userId && { notes }),
+            ...(own.has(characterId) && { notes: own.get(characterId) }),
             knownSpells,
         };
     },

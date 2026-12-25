@@ -96,9 +96,11 @@ export async function writeCharacter(
             ...(lowered &&
                 levelResetColumns({ from: current.level, to: level })),
             ...(seenLevel !== undefined && { seenLevel }),
+            // the notes are for the player who wrote them, not for the next one
+            ...(body.controlledBy !== undefined &&
+                body.controlledBy !== current.controlledBy && { notes: null }),
         },
         include: { user: { select: PUBLIC_USER_SELECT }, inventory: true },
-        omit: { notes: true },
     });
 
     if (lowered)

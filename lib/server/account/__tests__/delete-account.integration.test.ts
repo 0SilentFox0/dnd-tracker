@@ -227,6 +227,7 @@ describe.skipIf(!isLocalDevDatabaseEnv())('deleteAccount', () => {
                 name: 'Guest',
                 class: 'wizard',
                 race: 'elf',
+                notes: 'private to the player',
             },
         });
 
@@ -236,7 +237,7 @@ describe.skipIf(!isLocalDevDatabaseEnv())('deleteAccount', () => {
             where: { id: hero.id },
         });
 
-        expect(after.controlledBy).toBe(id('c'));
+        expect(after).toMatchObject({ controlledBy: id('c'), notes: null });
         expect(
             await db.campaign.findUnique({ where: { id: id('cc') } })
         ).not.toBeNull();

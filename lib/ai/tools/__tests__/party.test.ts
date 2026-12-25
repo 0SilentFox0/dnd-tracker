@@ -52,7 +52,6 @@ describe('partySummary', () => {
                 race: 'Human',
                 armorClass: 10,
                 characteristics: { armorClass: 16 },
-                notes: null,
             },
         ] as never);
 
@@ -65,7 +64,6 @@ describe('partySummary', () => {
             class: 'Knight',
             race: 'Human',
             armorClass: 16,
-            notes: null,
         });
         expect(prisma.character.findMany).toHaveBeenCalledWith(
             expect.objectContaining({
@@ -86,7 +84,6 @@ describe('partySummary', () => {
                 name: 'Hans',
                 level: 1,
                 race: 'Human',
-                notes: null,
                 characteristics: {
                     career: { careerId: 'c1', tier: 1, ticks: [] },
                 },

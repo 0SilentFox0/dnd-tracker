@@ -285,14 +285,6 @@ function finishProgression(
     characterId: string,
     locale: Locale
 ): ActionResult {
-    if (
-        data &&
-        typeof data === 'object' &&
-        'notes' in data &&
-        (data as { controlledBy?: unknown }).controlledBy !== actor.userId
-    )
-        delete (data as { notes?: unknown }).notes;
-
     const result = actionResult(
         'characters',
         resultLabel(locale, 'characters')

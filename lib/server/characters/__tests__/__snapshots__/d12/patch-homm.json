@@ -50,8 +50,5 @@
       }
     },
     "inventory": true
-  },
-  "omit": {
-    "notes": true
   }
 }

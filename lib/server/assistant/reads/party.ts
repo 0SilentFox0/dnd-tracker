@@ -8,6 +8,7 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import { ACTIVE_CHARACTER, CharacterType } from '@/lib/constants/characters';
 import { prisma } from '@/lib/db';
 import { loadRules } from '@/lib/server/campaigns/rules';
+import { readOwnNotes } from '@/lib/server/characters/private-notes';
 import { ContentError } from '@/lib/server/content/errors';
 import { readContent } from '@/lib/server/scenario/page-store';
 import { systemServerOf } from '@/lib/server/systems/lookup';
@@ -23,7 +24,6 @@ const PARTY_SELECT = {
     race: true,
     armorClass: true,
     characteristics: true,
-    notes: true,
 } as const;
 
 const flatRow = <T extends object>(row: T) => {
@@ -41,7 +41,6 @@ export type PartyMember = {
     name: string;
     level: number;
     race: string;
-    notes: string | null;
 } & Record<string, unknown>;
 
 export async function partySummary(
@@ -67,6 +66,20 @@ export async function partySummary(
     ).map(flatRow);
 }
 
+async function withOwnNotes<T extends { id: string }>(
+    viewerId: string,
+    heroes: readonly T[]
+): Promise<(T & { notes?: string | null })[]> {
+    const own = await readOwnNotes(
+        viewerId,
+        heroes.map((h) => h.id)
+    );
+
+    return heroes.map((h) =>
+        own.has(h.id) ? { ...h, notes: own.get(h.id) } : h
+    );
+}
+
 export const partyInput = z.strictObject({});
 
 export const readCharacterInput = z.strictObject({
@@ -77,10 +90,11 @@ export const PARTY_ACTION = readAction({
     id: 'characters.party',
     title: 'Party',
     description:
-        'Player heroes of the campaign: id, name, level, class, race, AC, DM notes.',
+        'Player heroes of the campaign: id, name, level, class, race, AC. The private notes of a player are never included; only a hero the caller controls carries notes.',
     scope: 'characters:read',
     input: partyInput,
-    run: ({ campaignId }) => partySummary(campaignId),
+    run: async ({ campaignId, userId }) =>
+        withOwnNotes(userId, await partySummary(campaignId)),
 });
 
 export const READ_CHARACTER_ACTION = readAction({
@@ -90,7 +104,7 @@ export const READ_CHARACTER_ACTION = readAction({
         'Full character sheet (player hero or NPC hero) with the hero biography from the scenario.',
     scope: 'characters:read',
     input: readCharacterInput,
-    run: async ({ campaignId }, { id }) => {
+    run: async ({ campaignId, userId }, { id }) => {
         const rules = await loadRules(campaignId);
 
         const ai = systemServerOf(rules).ai;
@@ -146,9 +160,13 @@ export const READ_CHARACTER_ACTION = readAction({
                   .join('\n')
             : null;
 
-        if (ai?.hero && ai.heroSelect)
-            return { ...(await ai.hero(campaignId, c, rules)), biography };
+        const hero =
+            ai?.hero && ai.heroSelect
+                ? await ai.hero(campaignId, c, rules)
+                : flatRow(c);
 
-        return { ...flatRow(c), biography };
+        const [shown] = await withOwnNotes(userId, [{ ...hero, id }]);
+
+        return { ...shown, biography };
     },
 });

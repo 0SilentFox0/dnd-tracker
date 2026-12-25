@@ -12,6 +12,7 @@ import {
 } from '@/lib/server/characters/action-service';
 import { assertSafeCharacterAvatar } from '@/lib/server/characters/avatar-input';
 import { withCharacterOperation } from '@/lib/server/characters/operation-context';
+import { readOwnNotes } from '@/lib/server/characters/private-notes';
 import { ContentError } from '@/lib/server/content/errors';
 import { externalLinks } from '@/lib/utils/ai/external-links';
 import { requestDigest } from '@/lib/utils/battle/store/stable-json';
@@ -106,17 +107,9 @@ export const CHARACTER_ACTIONS: readonly AssistantActionDef[] = Object.entries(
 
                     if (operation === 'create') targets.push(target);
 
-                    const before = rows.map(
-                        ({
-                            notes,
-                            ...row
-                        }: {
-                            notes?: unknown;
-                            id: string;
-                        }) => ({
-                            ...row,
-                            notesHash: requestDigest(notes ?? null),
-                        })
+                    const ownNotes = await readOwnNotes(
+                        caller.actor.userId,
+                        operation === 'notes' ? rows.map((row) => row.id) : []
                     );
 
                     const kind = [
@@ -142,15 +135,17 @@ export const CHARACTER_ACTIONS: readonly AssistantActionDef[] = Object.entries(
                             {
                                 target,
                                 path: operation,
-                                before: jsonContent(before),
+                                before: jsonContent(rows),
                                 after: jsonContent(value),
                             },
                         ],
                         warnings: [],
                         preconditions: { fingerprint: requestDigest(state) },
                         effects: [{ kind, targets, description: operation }],
-                        // the preview hides DM notes behind a hash
-                        savedLinks: [...externalLinks(rows)],
+                        // the preview leaves the DM's own notes out, so their links are read here
+                        savedLinks: [
+                            ...externalLinks([rows, [...ownNotes.values()]]),
+                        ],
                     };
                 }
             );

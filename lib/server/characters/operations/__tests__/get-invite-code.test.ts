@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeModule } from '@/lib/test/fake-modules';
 
 const h = {
-    character: { findUnique: vi.fn() },
+    character: { findUnique: vi.fn(), findMany: vi.fn(async () => []) },
 };
 
 fakeModule('@/lib/db', () => ({ prisma: h }));
@@ -16,7 +16,6 @@ const row = (controlledBy: string) => ({
     id: 'ch1',
     campaignId: 'camp',
     controlledBy,
-    notes: 'private',
     knownSpells: [],
     campaign: {
         id: 'camp',

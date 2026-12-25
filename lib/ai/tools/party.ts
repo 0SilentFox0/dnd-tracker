@@ -15,7 +15,7 @@ export const getPartyTool = defineTool({
     title: 'Party',
     get description() {
         return withSystemNotes(
-            'Player heroes of the campaign: id, name, level, class, race, AC, DM notes.',
+            'Player heroes of the campaign: id, name, level, class, race, AC. The private notes of a player are never included; only a hero you control carries notes.',
             'get_party'
         );
     },
@@ -29,7 +29,7 @@ export const readCharacterTool = defineTool({
     title: 'Character sheet',
     get description() {
         return withSystemNotes(
-            'Full character sheet (player hero or NPC hero): ability scores, AC, HP-related stats, goals, DM notes and the hero biography from the scenario.',
+            'Full character sheet (player hero or NPC hero): ability scores, AC, HP-related stats, goals and the hero biography from the scenario. The private notes of a player are never included.',
             'read_character'
         );
     },

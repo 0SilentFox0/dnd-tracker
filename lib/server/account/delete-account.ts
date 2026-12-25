@@ -124,7 +124,7 @@ export async function deleteAccount(
         for (const c of controlled)
             await tx.character.update({
                 where: { id: c.id },
-                data: { controlledBy: c.campaign.dmUserId },
+                data: { controlledBy: c.campaign.dmUserId, notes: null },
             });
 
         const account = await tx.user.findUnique({

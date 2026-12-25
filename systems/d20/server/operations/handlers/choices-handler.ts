@@ -139,7 +139,6 @@ export async function saveCharacterChoices(
                 ...(label !== undefined && { subclass: label }),
             },
             include: { user: { select: PUBLIC_USER_SELECT }, inventory: true },
-            omit: { notes: true },
         });
 
         const scores = Object.fromEntries(

@@ -3,6 +3,7 @@ import { loadHeroRoles } from './hero-roles';
 import { CharacterStatus } from '@/lib/constants/characters';
 import { prisma } from '@/lib/db';
 import { buildCharacterParticipant } from '@/lib/server/characters/participant';
+import { readOwnNotes } from '@/lib/server/characters/private-notes';
 import { loadStoryChapters } from '@/lib/server/scenario/player-story';
 import { loadBookSpellsByIds } from '@/lib/server/spells/book-spells-by-ids';
 import { abilitySummary } from '@/lib/utils/abilities/summary';
@@ -98,15 +99,19 @@ export async function buildSheetFor(
 
     const known = participant.spellcasting.knownSpells ?? [];
 
-    const [spells, rows, chapters] = summary
-        ? [[], [], []]
-        : await Promise.all([
-              loadBookSpellsByIds(character.campaignId, known),
-              loadEquippedArtifactRows(character, context.artifactsById ?? {}, {
+    const [ownNotes, spells, rows, chapters] = await Promise.all([
+        readOwnNotes(
+            character.controlledBy,
+            viewer.isOwner ? [character.id] : []
+        ),
+        summary ? [] : loadBookSpellsByIds(character.campaignId, known),
+        summary
+            ? []
+            : loadEquippedArtifactRows(character, context.artifactsById ?? {}, {
                   rules: campaign.rules,
               }),
-              loadStoryChapters(character.id, character.campaignId),
-          ]);
+        summary ? [] : loadStoryChapters(character.id, character.campaignId),
+    ]);
 
     const itemsOn = campaign.rules.items.enabled && !summary;
 
@@ -145,7 +150,10 @@ export async function buildSheetFor(
             },
         }),
         chapters,
-        character,
+        character: {
+            ...character,
+            notes: ownNotes.get(character.id) ?? null,
+        },
         raceIcon: race?.icon ?? null,
         raceColor: race?.color ?? null,
         classIcon: classes?.[0]?.class?.icon ?? null,

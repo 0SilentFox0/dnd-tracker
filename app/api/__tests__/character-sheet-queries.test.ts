@@ -238,7 +238,7 @@ describe('лист персонажа: запити до БД', () => {
         };
     });
 
-    it('персонаж із деревом, артефактами, особистим скілом і заклинаннями — не більше 10 викликів Prisma за 6 кроків', async () => {
+    it('персонаж із деревом, артефактами, особистим скілом і заклинаннями — не більше 11 викликів Prisma за 6 кроків', async () => {
         const loaded = await loadSheetCharacter('ch');
 
         const sheet = await buildSheetFor(
@@ -247,8 +247,9 @@ describe('лист персонажа: запити до БД', () => {
             { maxLevel: 20, rules: DEFAULT_RULES }
         );
 
-        expect(total()).toBeLessThanOrEqual(10);
+        expect(total()).toBeLessThanOrEqual(11);
         expect(db.steps).toBeLessThanOrEqual(6);
+        expect(db.calls['character.findMany']).toBe(1);
         expect(db.calls['race.findFirst']).toBe(1);
         expect(db.calls['skillTree.findFirst']).toBe(1);
         expect(db.calls['campaign.findUnique']).toBe(1);

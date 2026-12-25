@@ -67,7 +67,6 @@ const WFRP_PARTY_SELECT = {
     name: true,
     level: true,
     race: true,
-    notes: true,
     characteristics: true,
 } as const;
 
