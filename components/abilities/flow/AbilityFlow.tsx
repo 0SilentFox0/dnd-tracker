@@ -12,7 +12,7 @@ import {
 } from './flow-part';
 
 import { HudButton } from '@/components/hud';
-import { useAbilityText } from '@/lib/hooks/abilities';
+import { useSegmentText } from '@/lib/hooks/abilities/text';
 import { cn } from '@/lib/utils';
 import {
     type AbilityFlowSummary,
@@ -39,7 +39,7 @@ export function AbilityFlow({
 }: AbilityFlowProps) {
     const t = useTranslations('abilities.flow');
 
-    const text = useAbilityText();
+    const text = useSegmentText();
 
     const compact = variant === 'card';
 

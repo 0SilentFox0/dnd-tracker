@@ -47,12 +47,12 @@ describe('what a client entry loads', () => {
     });
 
     it.each(['units', 'spells', 'artifacts'])(
-        'the %s list loads neither the battle pipeline nor the import core nor the unit form',
+        'the %s list loads neither the battle pipeline, the import core, a form nor the effect registry',
         (list) => {
             expect(
                 matching(
                     `${APP}/dm/${list}/page-client.tsx`,
-                    /^lib\/(utils\/battle\/(pipeline\/|kit\/|turn\/advance-turn)|utils\/content\/import\/|hooks\/units\/form\/|hooks\/races\/form\/)/
+                    /^lib\/(utils\/battle\/(pipeline\/|kit\/|turn\/advance-turn)|utils\/content\/import\/|hooks\/(units|races|artifacts)\/form\/|utils\/abilities\/registry\/effects\/)/
                 )
             ).toEqual([]);
         }

@@ -795,6 +795,8 @@ const eslintConfig = defineConfig([
                                 '!@/lib/hooks/units/form',
                                 '!@/lib/hooks/races/form',
                                 '!@/lib/hooks/content-import/transfer',
+                                '!@/lib/hooks/abilities/text',
+                                '!@/lib/hooks/artifacts/form',
                                 '!@/lib/hooks/campaigns/useModuleDraft',
                                 '!@/lib/hooks/abilities/useAbilityComposition',
                                 '!@/lib/hooks/auth/useHasSessionCookie',
@@ -810,7 +812,7 @@ const eslintConfig = defineConfig([
                                 '!@/lib/hooks/scenario/useReaderPrefs',
                             ],
                             message:
-                                'Хуки — лише з барелю домену (@/lib/hooks/<domain>). useRecipeValues, useBattleMapPlayground, useSpellMechanics, useSpellPage, useSpellFormState, useUnitPage, useModuleDraft, useAbilityComposition (тягнуть zod і реєстр правил в entry-чанки) та useHasSessionCookie (барель auth тягне Supabase у чанк лендінгу) та useDiceRoller (тягне реєстр систем через dice FX) лишаються поза барелем; useReaderPrefs — напряму в StoryChapters (профіль персонажа не тягне zod через барель scenario); useLayerExits імпортується напряму в SlideFace, щоб плеєрська сцена не тягнула барель show; useTerrainAnim — в TerrainAnimLayer, щоб бойовий чанк не тягнув світ і zod через барель terrain; useMapGenerator, useEditorGenerator, useGeneratorSetup тягнуть генератор терейну (zod схема сцени) і тому лежать поза барелем battle-maps. Входи units/form, races/form і content-import/transfer тримають форми та ядро імпорту поза списками бібліотек.',
+                                'Хуки — лише з барелю домену (@/lib/hooks/<domain>). useRecipeValues, useBattleMapPlayground, useSpellMechanics, useSpellPage, useSpellFormState, useUnitPage, useModuleDraft, useAbilityComposition (тягнуть zod і реєстр правил в entry-чанки) та useHasSessionCookie (барель auth тягне Supabase у чанк лендінгу) та useDiceRoller (тягне реєстр систем через dice FX) лишаються поза барелем; useReaderPrefs — напряму в StoryChapters (профіль персонажа не тягне zod через барель scenario); useLayerExits імпортується напряму в SlideFace, щоб плеєрська сцена не тягнула барель show; useTerrainAnim — в TerrainAnimLayer, щоб бойовий чанк не тягнув світ і zod через барель terrain; useMapGenerator, useEditorGenerator, useGeneratorSetup тягнуть генератор терейну (zod схема сцени) і тому лежать поза барелем battle-maps. Входи units/form, races/form, artifacts/form, abilities/text і content-import/transfer тримають форми та ядро імпорту поза списками бібліотек.',
                         },
                     ],
                 },

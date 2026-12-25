@@ -25,7 +25,7 @@ export interface ArtifactListItem {
     modifiers?: ArtifactModifierRecord[];
 }
 
-/** Row of `GET …/artifacts?rows=1`: the DM catalog needs no modifier records */
+/** Row of `GET …/artifacts?rows=1`: no modifier records; `description` of an ungrouped artifact is only the start the row shows */
 export type ArtifactListRow = Omit<ArtifactListItem, 'modifiers'>;
 
 export interface ArtifactRef {

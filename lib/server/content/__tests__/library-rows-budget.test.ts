@@ -3,6 +3,8 @@ import { join } from 'path';
 import { describe, expect, it } from 'vitest';
 import { gzipSync } from 'zlib';
 
+import { abilitySummary } from '@/lib/utils/abilities/summary';
+import { artifactListRow } from '@/lib/utils/artifacts/list-row';
 import { spellListRow } from '@/lib/utils/spells/list-row';
 import { unitListRow } from '@/lib/utils/units/list-row';
 import { toUnit } from '@/lib/utils/units/to-unit';
@@ -54,6 +56,21 @@ const UNITS = template('units.json')
         } as unknown as Parameters<typeof toUnit>[0])
     );
 
+const ARTIFACTS = template('artifacts.json').map((row, i) => ({
+    id: id('artifact', i),
+    name: String(row.name),
+    slot: String(row.slot),
+    icon: image('artifact', i),
+    setId: null,
+    rarity: String(row.rarity),
+    description: String(row.description ?? ''),
+    artifactSet: null,
+    abilitySummary: abilitySummary('artifact', {
+        id: id('artifact', i),
+        abilities: row.abilities,
+    }),
+}));
+
 const size = (rows: unknown) => {
     const json = JSON.stringify(rows);
 
@@ -75,6 +92,15 @@ describe('library rows stay light', () => {
         expect(rows.raw).toBeLessThan(360 * KB);
         expect(rows.gzip).toBeLessThan(36 * KB);
         expect(rows.gzip).toBeLessThan(full.gzip / 3);
+    });
+
+    it('333 artifacts', () => {
+        const rows = size(ARTIFACTS.map(artifactListRow));
+
+        expect(ARTIFACTS).toHaveLength(333);
+        expect(rows.raw).toBeLessThan(310 * KB);
+        expect(rows.gzip).toBeLessThan(49 * KB);
+        expect(rows.gzip).toBeLessThan(size(ARTIFACTS).gzip * 0.8);
     });
 
     it('200 units', () => {

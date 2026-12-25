@@ -33,7 +33,7 @@ import {
     ARTIFACT_SLOT_VALUES,
     ArtifactSlot,
 } from '@/lib/constants/artifacts';
-import { useArtifactForm } from '@/lib/hooks/artifacts';
+import { useArtifactForm } from '@/lib/hooks/artifacts/form';
 import { useCampaignRules } from '@/lib/hooks/campaigns';
 import type { ConversionIssue } from '@/lib/utils/abilities/schema';
 import type { Ability } from '@/lib/utils/abilities/schema';

@@ -7,7 +7,7 @@ import { IconUrlField } from '@/components/common/fields/IconUrlField';
 import { HudSection } from '@/components/hud/form';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import type { useArtifactForm } from '@/lib/hooks/artifacts';
+import type { useArtifactForm } from '@/lib/hooks/artifacts/form';
 
 export type ArtifactFields = ReturnType<typeof useArtifactForm>['form'];
 

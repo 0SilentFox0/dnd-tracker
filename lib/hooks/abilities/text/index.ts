@@ -1,0 +1,1 @@
+export { useSegmentText } from './useSegmentText';

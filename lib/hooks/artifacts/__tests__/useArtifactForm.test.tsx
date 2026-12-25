@@ -7,7 +7,7 @@ vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
 import { ConfirmProvider } from '@/components/ui/confirm-dialog';
 import { ArtifactRarity, ArtifactSlot } from '@/lib/constants/artifacts';
-import { useArtifactForm } from '@/lib/hooks/artifacts';
+import { useArtifactForm } from '@/lib/hooks/artifacts/form';
 
 const setup = (onSubmit: () => Promise<void>) =>
     renderHook(

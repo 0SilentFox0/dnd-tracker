@@ -7,6 +7,7 @@ import {
 import { prisma } from '@/lib/db';
 import { embedRows } from '@/lib/server/content/embeds';
 import { abilitySummary } from '@/lib/utils/abilities/summary';
+import { artifactListRow } from '@/lib/utils/artifacts/list-row';
 import { isRecord } from '@/lib/utils/common/is-record';
 import { itemStatsFromRow } from '@/lib/utils/items/item-row';
 import type {
@@ -76,5 +77,5 @@ export async function readArtifactRows(
 ): Promise<ArtifactListRow[]> {
     const items = await readArtifactsList(campaignId);
 
-    return items.map(({ modifiers: _, ...row }) => row);
+    return items.map(artifactListRow);
 }
