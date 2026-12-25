@@ -13,6 +13,7 @@ import type { CritPicker } from '@/lib/utils/battle/crit-choice/types';
 import { spellDiceRolls } from '@/lib/utils/battle/dice-record';
 import { withLines, withPrefix } from '@/lib/utils/battle/log/lines';
 import { viewerOf } from '@/lib/utils/battle/pipeline/battle-response';
+import { redactionCtxOf } from '@/lib/utils/battle/pipeline/redaction-ctx';
 import type { MutationResult } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { castSpell } from '@/lib/utils/battle/spell';
 import {
@@ -165,7 +166,7 @@ export async function executeCast(
             : sanitizeLogEntry(
                   result.battleAction,
                   viewerOf({ userId: ctx.userId }, order),
-                  { participants: order, rules: ctx.meta.rules }
+                  redactionCtxOf(ctx.meta, order, ctx.userId)
               );
 
         return {

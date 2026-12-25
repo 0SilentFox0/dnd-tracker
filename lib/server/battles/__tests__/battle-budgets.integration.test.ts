@@ -159,7 +159,7 @@ describe.skipIf(!isLocalDevDatabaseEnv())('battle server budgets', () => {
 
         const { scene: stored, participants } = await world.current();
 
-        expect(etag).toContain(`b4-${stored.version}-`);
+        expect(etag).toContain(`b5-${stored.version}-`);
         expect(scene.version).toBe(stored.version);
         expect(scene.battleLog.map((e) => e.actionIndex)).toEqual([
             stored.eventSeq,

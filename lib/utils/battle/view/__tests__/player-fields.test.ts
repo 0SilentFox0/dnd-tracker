@@ -16,8 +16,8 @@ import {
 import {
     MAP_STATE_DELTA_FIELDS,
     MAP_STATE_FIELDS,
-    playerMap,
 } from '@/lib/utils/battle/view/player-fields';
+import { playerMap } from '@/lib/utils/battle/view/player-map';
 import {
     redactParticipantsForViewer,
     redactPatchesForViewer,
@@ -74,6 +74,13 @@ const deltaOf = (extra: object): ClientBattleDelta => ({
     ...extra,
 });
 
+const STRANGER = {
+    visible: null,
+    participants: [],
+    dmUserIds: null,
+    userId: null,
+};
+
 const toPlayer = (delta: ClientBattleDelta) =>
     redactDeltaForPlayers(delta, [known], DEFAULT_RULES);
 
@@ -113,7 +120,7 @@ describe('a field without a rule never reaches a player', () => {
     });
 
     it('map and its state', () => {
-        expect(playerMap({ ...everyMapField, ...NEW })).not.toHaveProperty(
+        expect(playerMap({ ...everyMapField, ...NEW }, STRANGER)).not.toHaveProperty(
             'brandNew'
         );
         expect(
@@ -121,7 +128,7 @@ describe('a field without a rule never reaches a player', () => {
                 { removedEdges: [], doors: {}, ...NEW },
                 MAP_STATE_FIELDS
             )
-        ).toEqual({ removedEdges: [], doors: {} });
+        ).toEqual({ removedEdges: [] });
     });
 
     it.each([
@@ -156,14 +163,15 @@ describe('a field without a rule never reaches a player', () => {
 
 describe('projectFields', () => {
     it('returns the same object when everything is public', () => {
-        expect(
-            projectFields(everyMapStateDeltaField, MAP_STATE_DELTA_FIELDS)
-        ).toBe(everyMapStateDeltaField);
+        const { doors: _doors, ...stateDelta } = everyMapStateDeltaField;
+
+        expect(projectFields(stateDelta, MAP_STATE_DELTA_FIELDS)).toBe(
+            stateDelta
+        );
 
         const { startZones: _zones, ...open } = everyMapField;
 
-        expect(playerMap(open)).toBe(open);
-        expect(playerMap(null)).toBeNull();
+        expect(playerMap(open, STRANGER)).toBe(open);
     });
 
     it('swaps a non-public value for its stand-in in the same place', () => {

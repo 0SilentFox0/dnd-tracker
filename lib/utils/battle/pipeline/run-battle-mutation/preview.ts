@@ -1,4 +1,5 @@
 import { toBattleResponse } from '../battle-response';
+import { redactionCtxOf } from '../redaction-ctx';
 import { guardTurnOrder } from '../turn-order-guard';
 import type {
     MutationResult,
@@ -56,10 +57,10 @@ export async function buildScenePreview(
 
     const entries = loaded.isDM
         ? recent
-        : redactLogForPlayers(recent, {
-              participants: loaded.participants,
-              rules: loaded.meta.rules,
-          }).entries;
+        : redactLogForPlayers(
+              recent,
+              redactionCtxOf(loaded.meta, loaded.participants, userId)
+          ).entries;
 
     const battle = toBattleResponse(
         loaded,

@@ -970,9 +970,6 @@ exports[`what a player gets from fully filled objects > the fields of the delta 
         },
       },
     },
-    "maze": {
-      "dark": true,
-    },
     "pendingChoice": {
       "action": "attack",
       "actorId": "hero",
@@ -980,16 +977,6 @@ exports[`what a player gets from fully filled objects > the fields of the delta 
     },
     "planHold": true,
     "round": 2,
-    "sensors": {
-      "removed": [
-        "z",
-      ],
-    },
-    "spellZones": {
-      "removed": [
-        "z",
-      ],
-    },
     "startedAt": "2026-01-01T00:00:00.000Z",
     "status": "active",
     "system": {
@@ -998,17 +985,8 @@ exports[`what a player gets from fully filled objects > the fields of the delta 
       },
       "key": "any",
     },
-    "terrain": {
-      "removed": [],
-      "set": {},
-    },
     "turnIndex": 1,
     "turnStartedAt": "2026-01-01T00:01:00.000Z",
-    "wallSegments": {
-      "removed": [
-        "z",
-      ],
-    },
     "walls": {
       "add": [
         "1,1|1,2",

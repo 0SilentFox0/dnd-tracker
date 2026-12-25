@@ -495,6 +495,35 @@ describe('the deferred GET (S4-11)', () => {
         );
     });
 
+    it.each([
+        ['this player', [ME], 1],
+        ['somebody else', ['user-2'], 0],
+    ])('a frame that names %s as short of a secret of their own', async (_, personal, gets) => {
+        const before = { order: [hero, near] };
+
+        const after = { order: [hero, hurt(near, 5)] };
+
+        const { cached, unmount } = mount(getAnswer(2, before));
+
+        const { shared, reply } = step(3, before, after);
+
+        vi.mocked(getBattle).mockResolvedValue(getAnswer(3, after));
+        await receive({ ...shared, redacted: true, personal });
+        await wait();
+        expect(getBattle).toHaveBeenCalledTimes(gets);
+        expect(cached()?.version).toBe(3);
+        unmount();
+
+        vi.mocked(getBattle).mockClear();
+
+        const asked = mount(getAnswer(2, before));
+
+        await receive({ ...shared, redacted: true, personal });
+        await asked.answer(reply);
+        await wait();
+        expect(getBattle).not.toHaveBeenCalled();
+    });
+
     it('unmount and a change of battle cancel it', async () => {
         const gone = mount(start);
 

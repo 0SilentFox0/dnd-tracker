@@ -22,6 +22,8 @@ const ALLOWED: Record<string, string> = {
     'lib/utils/battle/store/split-participant.ts': 'storage shape',
     'lib/utils/battle/modes/maze/illusion-mask.ts': 'player view',
     'lib/utils/battle/view/redact-participants.ts': 'player view',
+    'lib/utils/battle/view/nameless.ts': 'player view',
+    'lib/utils/battle/pipeline/player-order.ts': 'player view',
     'lib/utils/battle/view/player-fields.ts': 'field visibility table',
 };
 

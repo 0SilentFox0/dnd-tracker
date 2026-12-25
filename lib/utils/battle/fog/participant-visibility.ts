@@ -13,11 +13,16 @@ import {
     sidesOf,
 } from '@/lib/utils/battle/vision/lookers';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, FogState } from '@/types/battle-grid';
+import type {
+    BattleMapConfig,
+    BattleMapState,
+    FogState,
+} from '@/types/battle-grid';
 
 export interface FogContext {
     map: BattleMapConfig | null | undefined;
     fog?: FogState;
+    doors?: BattleMapState['doors'];
     dmUserIds: DmIds;
 }
 

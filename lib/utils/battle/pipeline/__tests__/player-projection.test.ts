@@ -14,6 +14,7 @@ import {
     redactDeltaForPlayers,
     toBattleResponse,
 } from '@/lib/utils/battle/pipeline/battle-response';
+import type { DeltaFog } from '@/lib/utils/battle/pipeline/fog-filter';
 import type { BattleSceneState } from '@/lib/utils/battle/store';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { parseRules } from '@/lib/utils/rules/schema';
@@ -139,14 +140,18 @@ const everyDelta = (foe: BattleParticipant): EveryField<ClientBattleDelta> => ({
     plan: { triggers: [], state: { fired: {}, pending: [] } },
     planState: { fired: {}, pending: [] },
     redacted: true,
+    personal: ['u1'],
+    nameless: true,
 });
 
-const playerDelta = (name: SystemName) =>
+const playerDelta = (name: SystemName, fog?: DeltaFog) =>
     wire(
         redactDeltaForPlayers(
             everyDelta(foeOf(name)),
             [hero, foeOf(name)],
-            SYSTEMS[name].rules
+            SYSTEMS[name].rules,
+            undefined,
+            fog
         ).delta
     );
 
@@ -193,13 +198,19 @@ describe('what a player gets from fully filled objects', () => {
     });
 
     it('the fields of the delta', () => {
+        const ctx = { map: everyMapField, dmUserIds: null };
+
         const {
             upserted: _upserted,
             patched: _patched,
             pending: _pending,
             setup: _setup,
             ...delta
-        } = playerDelta('dnd5e');
+        } = playerDelta('dnd5e', {
+            before: ctx,
+            after: { ...ctx, doors: everyDeltaSceneField.mapState?.doors as never },
+            beforeParticipants: [hero, foeOf('dnd5e')],
+        });
 
         expect(delta).toMatchSnapshot();
     });

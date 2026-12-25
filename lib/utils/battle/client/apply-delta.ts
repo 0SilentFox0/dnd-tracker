@@ -49,7 +49,7 @@ function mergeSection<T extends object>(
     return patch ? { ...current, ...patch } : current;
 }
 
-function mergeParticipantPatch(
+export function mergeParticipantPatch(
     current: BattleParticipant,
     patch: BattleParticipantPatch
 ): BattleParticipant {
@@ -88,7 +88,7 @@ function withLights(
     return lights ? { ...rest, lights } : rest;
 }
 
-function mergeMapDelta(
+export function mergeMapDelta(
     map: BattleScene['map'],
     scene: ClientBattleDelta['scene']
 ): BattleScene['map'] | 'refetch' {

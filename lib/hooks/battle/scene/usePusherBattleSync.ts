@@ -18,6 +18,7 @@ import {
     userChannelName,
 } from '@/lib/pusher/channels';
 import { missingInPublicDelta } from '@/lib/utils/battle/view';
+import { readFrame } from '@/lib/utils/battle/view/nameless';
 import type {
     BattleRefetchSignal,
     BattleScene,
@@ -38,6 +39,26 @@ const CONNECTION_STATES = new Set([
     'disconnected',
     'unavailable',
 ]);
+
+type Signal = ClientBattleDelta | BattleRefetchSignal;
+
+const inOwnWords = (
+    signal: Signal,
+    cached: BattleScene | undefined,
+    userId: string | null
+): Signal =>
+    'refetch' in signal || !cached || !userId
+        ? signal
+        : readFrame(signal, cached, userId);
+
+const missingFor = (
+    userId: string,
+    signal: Signal,
+    cached: BattleScene,
+    next: BattleScene | 'refetch'
+) =>
+    missingInPublicDelta(cached, next === 'refetch' ? cached : next, userId) ??
+    ('personal' in signal && signal.personal?.includes(userId) ? 'own' : null);
 
 export function usePusherBattleSync(
     campaignId: string,
@@ -85,7 +106,7 @@ export function usePusherBattleSync(
             return;
         }
 
-        const signal = data as ClientBattleDelta | BattleRefetchSignal;
+        const signal = data as Signal;
 
         const projected = signal.redacted === true;
 
@@ -97,15 +118,14 @@ export function usePusherBattleSync(
         if (cached?.version !== undefined && signal.version <= cached.version)
             return;
 
-        const next = mergeBattleDelta(cached, signal);
+        const next = mergeBattleDelta(
+            cached,
+            inOwnWords(signal, cached, currentUserId)
+        );
 
         const missing =
             projected && !isDM && currentUserId && cached
-                ? missingInPublicDelta(
-                      cached,
-                      next === 'refetch' ? cached : next,
-                      currentUserId
-                  )
+                ? missingFor(currentUserId, signal, cached, next)
                 : null;
 
         // stats this very delta opens or closes come only from a GET, whatever version the own answer brings

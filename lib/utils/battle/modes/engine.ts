@@ -1,5 +1,5 @@
 import { activeModeWithConfig } from './registry';
-import type { ModeMoveZone, ModeView } from './types';
+import type { ModeGuise, ModeMoveZone, ModeView } from './types';
 
 import { textRef } from '@/lib/i18n/text-ref';
 import { isActive } from '@/lib/utils/abilities/engine/core/participants';
@@ -61,6 +61,43 @@ export function modeUnseenIds(
             participants,
             userIds,
         }) ?? NOBODY
+    );
+}
+
+export function modeMapForPlayer(
+    map: BattleMapConfig,
+    participants: BattleParticipant[],
+    userIds: readonly (string | null)[]
+): BattleMapConfig {
+    const active = activeModeWithConfig(map);
+
+    const config = active?.mode.engine.forPlayer?.({
+        config: active.config,
+        map: active.map,
+        participants,
+        userIds,
+    });
+
+    return active && config !== undefined
+        ? active.mode.withConfig(map, config)
+        : map;
+}
+
+export function modeGuise(
+    map: MapArg,
+    participants: BattleParticipant[],
+    userId: string | null
+): ModeGuise | null {
+    if (userId === null) return null;
+
+    const active = activeModeWithConfig(map);
+
+    return (
+        active?.mode.engine.guise?.({
+            config: active.config,
+            participants,
+            userId,
+        }) ?? null
     );
 }
 

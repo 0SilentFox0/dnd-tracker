@@ -7,15 +7,25 @@ import {
     partySightOf,
 } from '@/lib/utils/battle/fog/party-sight';
 import { placeOf, withoutPosition } from '@/lib/utils/battle/fog/place';
-import { hazardsForPlayers } from '@/lib/utils/battle/fog/unseen-hazards';
 import { cellKey, gridOf } from '@/lib/utils/battle/grid/geometry';
 import { cellsOf } from '@/lib/utils/battle/grid/occupancy';
 import { diffRecord } from '@/lib/utils/battle/grid/record-diff';
 import { diffTerrain } from '@/lib/utils/battle/grid/terrain';
+import {
+    MODE_MAP_KEYS,
+    type ModeDeltas,
+    modeDeltas,
+} from '@/lib/utils/battle/modes/client';
 import type { LoadedBattle } from '@/lib/utils/battle/store';
+import {
+    mapForPlayer,
+    playerDoorDelta,
+    playerDoorState,
+    playerMap,
+} from '@/lib/utils/battle/view/player-map';
 import type { BattleParticipantPatch, ClientBattleDelta } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { MapStateDelta } from '@/types/battle-grid';
 
 export interface DeltaFog {
     before: FogContext;
@@ -28,25 +38,42 @@ export const fogContextOf = (
 ): FogContext => ({
     map: meta.map,
     fog: meta.mapState?.fog,
+    doors: meta.mapState?.doors,
     dmUserIds: meta.dmUserIds ?? null,
 });
 
-/** Sight moves without the map, so the hazards are compared as the players had them and as they have them now. */
+const NO_MAP_RECORDS = {
+    terrain: undefined,
+    spellZones: undefined,
+    sensors: undefined,
+    wallSegments: undefined,
+};
+
+const NO_MODES = Object.fromEntries(
+    MODE_MAP_KEYS.map((key) => [key, undefined])
+) as ModeDeltas;
+
+/** Sight and owners move without the map, so it is compared as the viewer had it and as the viewer has it now. */
 function fogFilterScene(
     scene: ClientBattleDelta['scene'],
     fog: DeltaFog,
     sight: { was: FogSight; now: FogSight },
-    participants: BattleParticipant[]
+    participants: BattleParticipant[],
+    userId: string | null
 ): ClientBattleDelta['scene'] {
     const { was, now } = sight;
 
     const { dmUserIds } = fog.after;
 
-    const shown = (map: BattleMapConfig) =>
-        hazardsForPlayers(map, now.visible, participants, dmUserIds);
+    const viewer = { visible: now.visible, participants, dmUserIds, userId };
 
     if (scene.map !== undefined)
-        return { ...scene, map: scene.map && shown(scene.map) };
+        return {
+            ...scene,
+            ...NO_MAP_RECORDS,
+            ...NO_MODES,
+            map: scene.map && playerMap(scene.map, viewer),
+        };
 
     const { map: mapBefore } = fog.before;
 
@@ -54,14 +81,14 @@ function fogFilterScene(
 
     if (!mapBefore || !mapAfter) return scene;
 
-    const before = hazardsForPlayers(
-        mapBefore,
-        was.visible,
-        fog.beforeParticipants,
-        dmUserIds
-    );
+    const before = mapForPlayer(mapBefore, {
+        visible: was.visible,
+        participants: fog.beforeParticipants,
+        dmUserIds: fog.before.dmUserIds,
+        userId,
+    });
 
-    const after = shown(mapAfter);
+    const after = mapForPlayer(mapAfter, viewer);
 
     if (before === mapBefore && after === mapAfter) return scene;
 
@@ -70,15 +97,34 @@ function fogFilterScene(
         terrain: diffTerrain(before.terrain, after.terrain) ?? undefined,
         spellZones:
             diffRecord(before.spellZones, after.spellZones) ?? undefined,
+        sensors: diffRecord(before.sensors, after.sensors) ?? undefined,
         wallSegments:
             diffRecord(before.wallSegments, after.wallSegments) ?? undefined,
+        ...NO_MODES,
+        ...modeDeltas(before, after),
     };
+}
+
+function playerMapState(
+    delta: MapStateDelta | undefined,
+    { before, after }: DeltaFog
+): MapStateDelta | undefined {
+    const doors = playerDoorDelta(
+        playerDoorState(before.map, before.doors),
+        playerDoorState(after.map, after.doors)
+    );
+
+    const { doors: _raw, ...rest } = delta ?? {};
+
+    const state = { ...rest, ...(doors && { doors }) };
+
+    return Object.keys(state).length ? state : undefined;
 }
 
 const sights = new WeakMap<DeltaFog, { was: PartySight; now: PartySight }>();
 
 /** Once per change: the channel and the answer of the same request ask for it */
-function sightsOf(fog: DeltaFog, participants: BattleParticipant[]) {
+export function sightsOf(fog: DeltaFog, participants: BattleParticipant[]) {
     const known = sights.get(fog);
 
     if (known) return known;
@@ -150,15 +196,23 @@ function sightPatch(
 export function fogFilterDelta(
     full: ClientBattleDelta,
     fog: DeltaFog,
-    participants: BattleParticipant[]
+    participants: BattleParticipant[],
+    userId: string | null
 ): ClientBattleDelta {
     const { was, now } = sightsOf(fog, participants);
 
     const delta = {
         ...full,
-        scene:
-            full.scene &&
-            fogFilterScene(full.scene, fog, { was, now }, participants),
+        scene: full.scene && {
+            ...fogFilterScene(
+                full.scene,
+                fog,
+                { was, now },
+                participants,
+                userId
+            ),
+            mapState: playerMapState(full.scene.mapState, fog),
+        },
     };
 
     if (!now.hiddenIds.size && !was.hiddenIds.size) return delta;

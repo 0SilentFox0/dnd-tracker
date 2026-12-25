@@ -6,7 +6,9 @@ import { lineKey } from '@/lib/i18n/text-ref';
 import { findFlags } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { withSelf } from '@/lib/utils/abilities/engine/core/participants';
 import { cellKey } from '@/lib/utils/battle/grid/geometry';
+import type { ModeGuise } from '@/lib/utils/battle/modes/types';
 import type { DmIds } from '@/lib/utils/battle/participant/control-ownership';
+import { aimKey } from '@/lib/utils/battle/spell/hidden-zones';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf, systemKeyOf } from '@/lib/utils/rules/systems';
 import type { BattleScene } from '@/types/api';
@@ -54,6 +56,17 @@ export function alwaysSeesEnemyStats(
 
     return mine.length > 0 && mine.every((p) => canSeeEnemyHp(p, order));
 }
+
+export const playerViewerOf = (
+    userId: string | null,
+    participants: BattleParticipant[]
+): Viewer => ({
+    userId,
+    isDM: false,
+    readOnly: true,
+    canSeeEnemyHp:
+        userId !== null && alwaysSeesEnemyStats(participants, userId),
+});
 
 export function controlsNonAlly(
     order: BattleParticipant[],
@@ -109,17 +122,24 @@ export interface RedactionCtx {
     rules: Ruleset;
     /** Cells of those the party does not see; unknown for past entries, which then keep no cell of an enemy's action */
     unseenCells?: ReadonlySet<string>;
+    /** `secretAimsOf`: casts whose place the viewer must not learn, whoever's side the caster is on */
+    secretAims?: ReadonlySet<string>;
+    /** Whom the reader takes for somebody else; `participants` are then already in disguise */
+    guise?: Pick<ModeGuise, 'action'> | null;
 }
 
 /** Without the cell of an action aimed where the party sees nobody */
 function withoutUnseenAim(
     e: BattleAction,
     viewer: Viewer,
-    { participants, unseenCells }: RedactionCtx
+    { participants, unseenCells, secretAims }: RedactionCtx
 ): BattleAction {
     const { aimCell, ...actionDetails } = e.actionDetails ?? {};
 
     if (!aimCell) return e;
+
+    if (secretAims?.has(aimKey(e.actorId, cellKey(aimCell))))
+        return { ...e, actionDetails };
 
     const actor = participants.find((p) => p.basicInfo.id === e.actorId);
 
@@ -133,6 +153,9 @@ function withoutUnseenAim(
     return unseen ? { ...e, actionDetails } : e;
 }
 
+const asReaderKnows = (e: BattleAction, viewer: Viewer, ctx: RedactionCtx) =>
+    withoutUnseenAim(ctx.guise ? ctx.guise.action(e) : e, viewer, ctx);
+
 export function sanitizeLogEntry(
     entry: BattleAction,
     viewer: Viewer,
@@ -140,7 +163,7 @@ export function sanitizeLogEntry(
 ): BattleAction {
     if (viewer.isDM) return entry;
 
-    const e = withoutUnseenAim(entry, viewer, ctx);
+    const e = asReaderKnows(entry, viewer, ctx);
 
     const { participants } = ctx;
 

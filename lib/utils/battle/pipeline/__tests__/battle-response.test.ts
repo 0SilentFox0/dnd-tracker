@@ -1295,9 +1295,18 @@ describe('початкові позиції: видимість', () => {
     } as unknown as ClientBattleDelta;
 
     it('дельта для гравця (Pusher і відповідь мутації): без startZones', () => {
-        const out = redactDeltaForPlayers(delta, [], DEFAULT_RULES);
+        const ctx = { map: planned.map, dmUserIds: null };
+
+        const out = redactDeltaForPlayers(
+            delta,
+            [],
+            DEFAULT_RULES,
+            undefined,
+            { before: ctx, after: ctx, beforeParticipants: [] }
+        );
 
         expect(out.changed).toBe(true);
+        expect(out.delta.scene?.map).toHaveProperty('cols');
         expect(out.delta.scene?.map).not.toHaveProperty('startZones');
     });
 

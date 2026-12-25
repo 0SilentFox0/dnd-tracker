@@ -1,6 +1,7 @@
 import { redactDeltaForPlayers } from './battle-response';
 import type { DeltaFog } from './fog-filter';
 import { PUSHER_DELTA_LIMIT_BYTES } from './limits';
+import { sharedFrame } from './personal-view';
 
 import { BattleStatus } from '@/lib/constants/battle';
 import {
@@ -76,20 +77,31 @@ export function buildPusherMessages(args: {
 
     const crossed = crossesPrepared(before, after);
 
-    const publicDelta: ClientBattleDelta =
-        changed || crossed ? { ...redactedDelta, redacted: true } : delta;
+    const shared =
+        fog && !crossed
+            ? sharedFrame(redactedDelta, fog, participants, rules)
+            : redactedDelta;
+
+    const projected = changed || crossed || shared !== redactedDelta;
+
+    const publicDelta: ClientBattleDelta = projected
+        ? {
+              ...(shared === 'refetch' ? redactedDelta : shared),
+              redacted: true,
+          }
+        : delta;
 
     const messages: PusherMessage[] = [
         {
             channel,
             event: 'battle-delta',
-            payload: crossed
+            payload: crossed || shared === 'refetch'
                 ? refetchSignal(publicDelta)
                 : fitOrRefetch(publicDelta),
         },
     ];
 
-    if (changed || crossed)
+    if (projected)
         messages.push({
             channel: battleDmChannelName(after.id),
             event: 'battle-delta',

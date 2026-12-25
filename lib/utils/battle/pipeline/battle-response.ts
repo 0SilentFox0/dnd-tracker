@@ -2,21 +2,22 @@ import {
     type DeltaFog,
     fogContextOf,
     fogFilterDelta,
-    fogRedacted,
     unseenCellsOf,
 } from './fog-filter';
+import { guisedDelta, orderForPlayer } from './player-order';
 import { publicPending, redactPendingForPlayers } from './public-pending';
 
 import { BattleStatus } from '@/lib/constants/battle';
 import { CampaignRole } from '@/lib/constants/campaigns';
 import { partySightOf } from '@/lib/utils/battle/fog/party-sight';
-import { hazardsForPlayers } from '@/lib/utils/battle/fog/unseen-hazards';
 import { clientMapOf } from '@/lib/utils/battle/map-storage/persisted-map';
+import { MODE_MAP_KEYS } from '@/lib/utils/battle/modes/client';
 import { withoutDmIds } from '@/lib/utils/battle/participant/control-ownership';
 import {
     preparedDeltaForPlayer,
     preparedSceneForPlayer,
 } from '@/lib/utils/battle/pipeline/prepared-view';
+import { secretAimsOf } from '@/lib/utils/battle/spell/hidden-zones';
 import type { BattleSceneState, LoadedBattle } from '@/lib/utils/battle/store';
 import { planHolds } from '@/lib/utils/battle/turn/victory';
 import { projectFields } from '@/lib/utils/battle/view/field-rules';
@@ -25,20 +26,21 @@ import {
     DELTA_SCENE_FIELDS,
     MAP_STATE_DELTA_FIELDS,
     MAP_STATE_FIELDS,
-    playerMap,
     SCENE_FIELDS,
 } from '@/lib/utils/battle/view/player-fields';
+import { playerDoorState, playerMap } from '@/lib/utils/battle/view/player-map';
 import {
     redactParticipantsForViewer,
     redactPatchesForViewer,
     redactPendingForViewer,
 } from '@/lib/utils/battle/view/redact-participants';
 import {
-    alwaysSeesEnemyStats,
     PLAYER_VIEWER,
+    playerViewerOf,
     redactLogForPlayers,
     type Viewer,
 } from '@/lib/utils/battle/view/visibility';
+import { pickKeys } from '@/lib/utils/common/pick-keys';
 import { stripPlayerHiddenRules } from '@/lib/utils/rules/player-hidden';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { columnMirror } from '@/lib/utils/rules/systems/participant-columns';
@@ -55,14 +57,9 @@ export function viewerOf(
     view: BattleResponseView,
     participants: BattleParticipant[]
 ): Viewer {
-    const { userId = null } = view;
-
     return {
-        userId,
+        ...playerViewerOf(view.userId ?? null, participants),
         isDM: Boolean(view.isDM),
-        readOnly: true,
-        canSeeEnemyHp:
-            userId !== null && alwaysSeesEnemyStats(participants, userId),
     };
 }
 
@@ -152,28 +149,26 @@ function sceneForPlayer(
                 dmUserIds
             ),
             pendingChoice: redactPendingForPlayers(scene.pendingChoice),
-            map: playerMap(
+            map:
                 map &&
-                    hazardsForPlayers(
-                        map,
-                        sight.visible,
-                        initiativeOrder,
-                        dmUserIds
-                    )
-            ),
-            mapState: mapState && projectFields(mapState, MAP_STATE_FIELDS),
+                playerMap(map, {
+                    visible: sight.visible,
+                    participants: initiativeOrder,
+                    dmUserIds,
+                    userId: viewer.userId,
+                }),
+            mapState:
+                mapState &&
+                projectFields(mapState, MAP_STATE_FIELDS, {
+                    doors: playerDoorState(map, mapState.doors),
+                }),
             rules: stripPlayerHiddenRules(meta.rules),
-            initiativeOrder: fogRedacted(
-                withoutDmIds(
-                    redactParticipantsForViewer(
-                        viewer,
-                        initiativeOrder,
-                        meta.rules
-                    ),
-                    dmUserIds
-                ),
-                sight
-            ),
+            initiativeOrder: orderForPlayer(initiativeOrder, viewer, {
+                map: meta.map,
+                rules: meta.rules,
+                dmUserIds,
+                sight,
+            }),
         }),
         ...(!viewer.canSeeEnemyHp && { redacted: true as const }),
     };
@@ -191,19 +186,35 @@ export function redactDeltaForPlayers(
     if (delta.scene?.status === BattleStatus.PREPARED)
         return { delta: preparedDeltaForPlayer(delta), changed: true };
 
-    const mirrored = fog ? participants.map(columnMirror(rules)) : participants;
-
-    const { entries, changed: logChanged } = redactLogForPlayers(delta.log, {
-        participants,
-        rules,
-        ...(fog && { unseenCells: unseenCellsOf(fog, mirrored) }),
-    });
-
-    const fogged = fog ? fogFilterDelta(delta, fog, mirrored) : delta;
-
-    const { scene } = fogged;
+    const { userId } = viewer;
 
     const dmUserIds = fog?.after.dmUserIds ?? null;
+
+    const mirrored = fog ? participants.map(columnMirror(rules)) : participants;
+
+    const guised = fog
+        ? guisedDelta(delta, fog, mirrored, userId)
+        : { delta, participants, guise: null };
+
+    const { entries, changed: logChanged } = redactLogForPlayers(delta.log, {
+        participants: guised.participants,
+        rules,
+        guise: guised.guise,
+        ...(fog && {
+            unseenCells: unseenCellsOf(fog, mirrored),
+            secretAims: secretAimsOf(
+                fog.after.map,
+                { userId, isDM: false, dmUserIds },
+                participants
+            ),
+        }),
+    });
+
+    const fogged = fog
+        ? fogFilterDelta(guised.delta, fog, mirrored, userId)
+        : delta;
+
+    const { scene } = fogged;
 
     const upserted = withoutDmIds(
         redactParticipantsForViewer(viewer, fogged.upserted, rules),
@@ -212,7 +223,12 @@ export function redactDeltaForPlayers(
 
     const patched =
         fogged.patched &&
-        redactPatchesForViewer(viewer, fogged.patched, participants, rules);
+        redactPatchesForViewer(
+            viewer,
+            fogged.patched,
+            guised.participants,
+            rules
+        );
 
     const pending =
         delta.pending &&
@@ -227,10 +243,22 @@ export function redactDeltaForPlayers(
             scene &&
             projectFields(scene, DELTA_SCENE_FIELDS, {
                 pendingChoice: redactPendingForPlayers(scene.pendingChoice),
-                map: playerMap(scene.map),
+                // without the maps before and after the change nobody can tell what is a secret here
+                ...(fog && {
+                    map: scene.map,
+                    terrain: scene.terrain,
+                    spellZones: scene.spellZones,
+                    sensors: scene.sensors,
+                    wallSegments: scene.wallSegments,
+                    ...pickKeys(scene, MODE_MAP_KEYS),
+                }),
                 mapState:
                     scene.mapState &&
-                    projectFields(scene.mapState, MAP_STATE_DELTA_FIELDS),
+                    projectFields(
+                        scene.mapState,
+                        MAP_STATE_DELTA_FIELDS,
+                        fog && { doors: scene.mapState.doors }
+                    ),
             }),
         log: logChanged ? entries : delta.log,
         upserted,

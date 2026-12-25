@@ -153,6 +153,10 @@ export interface ClientBattleDelta {
     /** DM audience only: fired/pending without triggers, when only the state changed */
     planState?: BattlePlan['state'];
     redacted?: true;
+    /** Public frame only: players whose own view changed in a way it does not tell, so they ask for the scene */
+    personal?: string[];
+    /** Public frame only: places in the order stand for names, `readFrame` puts in those the player knows */
+    nameless?: true;
 }
 
 export interface BattleEventsPage {

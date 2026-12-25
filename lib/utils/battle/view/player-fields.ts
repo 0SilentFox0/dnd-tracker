@@ -1,4 +1,4 @@
-import { projectFields, type PublicFields,publicFields } from './field-rules';
+import { type PublicFields, publicFields } from './field-rules';
 
 import { PUBLIC_MODULE_STATS } from '@/lib/utils/battle/combat-stats';
 import {
@@ -320,10 +320,10 @@ export const MAP_FIELDS = publicFields<BattleMapConfig>({
     startZones: 'hidden',
     blocked: 'public',
     sightBlocked: 'public',
-    terrain: 'public',
-    spellZones: 'public',
-    sensors: 'public',
-    wallSegments: 'public',
+    terrain: 'projected',
+    spellZones: 'projected',
+    sensors: 'projected',
+    wallSegments: 'projected',
     backgroundCols: 'public',
     backgroundRows: 'public',
     artBaked: 'public',
@@ -335,7 +335,7 @@ export const MAP_FIELDS = publicFields<BattleMapConfig>({
     lights: 'public',
     walls: 'public',
     bars: 'public',
-    doors: 'public',
+    doors: 'projected',
     weather: 'public',
     ambientLight: 'public',
     motion: 'public',
@@ -344,13 +344,13 @@ export const MAP_FIELDS = publicFields<BattleMapConfig>({
 
 export const MAP_STATE_FIELDS = publicFields<BattleMapState>({
     removedEdges: 'public',
-    doors: 'public',
+    doors: 'projected',
     fog: 'public',
 });
 
 export const MAP_STATE_DELTA_FIELDS = publicFields<MapStateDelta>({
     removed: 'public',
-    doors: 'public',
+    doors: 'projected',
     fog: 'public',
 });
 
@@ -371,6 +371,9 @@ export const DELTA_FIELDS = publicFields<ClientBattleDelta>({
     plan: 'hidden',
     planState: 'hidden',
     redacted: 'public',
+    // written to the public frame after the projection
+    personal: 'hidden',
+    nameless: 'hidden',
 });
 
 export const DELTA_SCENE_FIELDS = publicFields<ClientBattleDelta['scene']>({
@@ -386,17 +389,13 @@ export const DELTA_SCENE_FIELDS = publicFields<ClientBattleDelta['scene']>({
     map: 'projected',
     look: 'public',
     lights: 'public',
-    terrain: 'public',
-    spellZones: 'public',
-    sensors: 'public',
-    wallSegments: 'public',
+    terrain: 'projected',
+    spellZones: 'projected',
+    sensors: 'projected',
+    wallSegments: 'projected',
     walls: 'public',
     bars: 'public',
     mapState: 'projected',
     mapRef: 'public',
     planHold: 'public',
 });
-
-export const playerMap = <T extends BattleMapConfig | null | undefined>(
-    map: T
-): T => map && projectFields(map, MAP_FIELDS);

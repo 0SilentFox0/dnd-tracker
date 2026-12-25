@@ -22,6 +22,7 @@ import {
 } from '@/lib/server/content/write-context';
 import { clearShowBattle } from '@/lib/server/show/show-store';
 import { BATTLE_RATE_LIMITS, checkRateLimit } from '@/lib/utils/api/rate-limit';
+import { redactionCtxOf } from '@/lib/utils/battle/pipeline/redaction-ctx';
 import type { PipelineDeps } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import {
     BattleAccessError,
@@ -135,10 +136,12 @@ export const defaultReadDeps: BattleReadDeps = {
         const loaded = await loadBattle(prisma, args);
 
         return (
-            loaded && {
-                participants: loaded.participants,
-                rules: loaded.meta.rules,
-            }
+            loaded &&
+            redactionCtxOf(
+                loaded.meta,
+                loaded.participants,
+                loaded.isDM ? null : args.userId
+            )
         );
     },
 };

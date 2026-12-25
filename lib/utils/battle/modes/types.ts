@@ -4,7 +4,7 @@ import type {
     NewBattleEvent,
     ScenePatch,
 } from '@/lib/utils/battle/store/types';
-import type { BattleParticipant } from '@/types/battle';
+import type { ActiveEffect, BattleParticipant } from '@/types/battle';
 import type { BattleAction } from '@/types/battle-actions';
 import type { BattleMapConfig, GridKind, GridPoint } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';
@@ -22,6 +22,15 @@ export interface ModeMoveZone {
     steps: Map<string, MoveStep>;
     marks: Map<string, CellMark | number>;
     search?: PathSearch;
+}
+
+/** What a mode makes one player believe about others: the server writes it into everything it sends to that player */
+export interface ModeGuise {
+    /** Whom the player takes for somebody else */
+    ids: ReadonlySet<string>;
+    participant(p: BattleParticipant): BattleParticipant;
+    effects(list: ActiveEffect[]): ActiveEffect[];
+    action(e: BattleAction): BattleAction;
 }
 
 export interface ModeAwareOutcome {
@@ -92,6 +101,18 @@ export interface ModeEngineHooks<C> {
         participants: BattleParticipant[];
         userIds: readonly (string | null)[];
     }): ReadonlySet<string>;
+    /** The config as the players `userIds` may know it; every key is always there, or a change of it sends the whole map */
+    forPlayer?(args: {
+        config: C;
+        map: BattleMapConfig;
+        participants: BattleParticipant[];
+        userIds: readonly (string | null)[];
+    }): C;
+    guise?(args: {
+        config: C;
+        participants: BattleParticipant[];
+        userId: string;
+    }): ModeGuise | null;
     areHostile?(args: {
         config: C;
         map: BattleMapConfig;
