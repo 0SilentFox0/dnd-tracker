@@ -168,6 +168,7 @@ export type ScenePatch = Partial<
     plan?: BattlePlan | null;
     mapRef?: BattleMapRef;
     rules?: Ruleset;
+    /** Absent = unchanged, null = erased */
     sceneState?: SystemSlot | null;
 };
 

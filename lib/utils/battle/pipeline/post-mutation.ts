@@ -18,6 +18,7 @@ import {
 } from '@/lib/utils/battle/participant/settle-returns';
 import { dropSourceDown } from '@/lib/utils/battle/participant/source-down';
 import type { MutationResult } from '@/lib/utils/battle/pipeline/run-battle-mutation';
+import { applyScenePatch } from '@/lib/utils/battle/scene-state';
 import { sweepOrphanedAnchored } from '@/lib/utils/battle/spell/anchored-zone';
 import type { BattleSceneState } from '@/lib/utils/battle/store';
 import {
@@ -123,6 +124,21 @@ export function withoutTimedTerrainOnEnd(
     return pruned
         ? { ...result, scene: { ...result.scene, map: pruned } }
         : result;
+}
+
+/** A battle that ends by itself holds no scene state either, like one the DM ends */
+export function withoutSceneStateOnEnd(
+    before: BattleSceneState,
+    result: MutationResult
+): MutationResult {
+    if (
+        result.scene?.status !== BattleStatus.COMPLETED ||
+        before.status === BattleStatus.COMPLETED ||
+        !applyScenePatch(before, result.scene).sceneState
+    )
+        return result;
+
+    return { ...result, scene: { ...result.scene, sceneState: null } };
 }
 
 const withLines = (

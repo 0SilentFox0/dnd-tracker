@@ -14,7 +14,7 @@ export function runAfterAttack(
     for (const hook of list) {
         const participants = out?.participants ?? ctx.participants;
 
-        const sceneState = out ? out.sceneState : ctx.sceneState;
+        const sceneState = out?.sceneState ?? ctx.sceneState;
 
         const r = hook({
             ...ctx,
@@ -33,7 +33,7 @@ export function runAfterAttack(
         out = {
             participants: r.participants,
             actions: [...(out?.actions ?? []), ...r.actions],
-            sceneState: r.sceneState,
+            sceneState: r.sceneState ?? sceneState,
             ...((out?.handled || r.handled) && { handled: true as const }),
         };
     }

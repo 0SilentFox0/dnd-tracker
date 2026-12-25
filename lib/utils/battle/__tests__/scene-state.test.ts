@@ -22,13 +22,18 @@ describe('sceneStatePatch', () => {
         ).toEqual({});
     });
 
-    it('a change patches the new slot, a removal patches null', () => {
+    it('a change patches the new slot', () => {
         expect(sceneStatePatch(undefined, slot({ a: true }))).toEqual({
             sceneState: slot({ a: true }),
         });
-        expect(sceneStatePatch(slot({ a: true }), undefined)).toEqual({
+    });
+
+    it('a step that says nothing keeps the state, only a written null erases it', () => {
+        expect(sceneStatePatch(slot({ a: true }), undefined)).toEqual({});
+        expect(sceneStatePatch(slot({ a: true }), null)).toEqual({
             sceneState: null,
         });
+        expect(sceneStatePatch(undefined, null)).toEqual({});
     });
 });
 

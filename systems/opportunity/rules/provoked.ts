@@ -10,7 +10,7 @@ export const d20ProvokedOpportunity: AfterAttackHook = (ctx) => {
     return {
         participants: answer?.participants ?? ctx.participants,
         actions: answer?.actions ?? [],
-        sceneState: answer ? answer.sceneState : ctx.sceneState,
+        sceneState: answer?.sceneState ?? ctx.sceneState,
         handled: true,
     };
 };

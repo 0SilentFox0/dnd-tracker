@@ -149,7 +149,7 @@ export function strikeAt(
             critDoublesDice(input.rules, !!attackResult.attackRoll?.isCritical)
         );
 
-    st.sceneState = attackResult.sceneState;
+    st.sceneState = attackResult.sceneState ?? st.sceneState;
     st.order = mergeParticipants(
         st.order,
         attackResult.allParticipantsUpdated ?? []
@@ -221,7 +221,7 @@ function counterStrikeOf(
             crit: input.crit,
             map: input.map,
             rules: input.rules,
-            sceneState: from ? from.sceneState : st.sceneState,
+            sceneState: from?.sceneState ?? st.sceneState,
         });
 
         return (
@@ -239,7 +239,7 @@ function applyAfter(
     st: PhaseState,
     result: AfterAttackResult
 ): void {
-    st.sceneState = result.sceneState;
+    st.sceneState = result.sceneState ?? st.sceneState;
     st.order = mergeParticipants(st.order, result.participants);
     st.attacker =
         findParticipant(

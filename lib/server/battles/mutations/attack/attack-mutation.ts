@@ -44,7 +44,10 @@ import type {
     BattleMutationContext,
     MutationResult,
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
-import { sceneStatePatch } from '@/lib/utils/battle/scene-state';
+import {
+    applyScenePatch,
+    sceneStatePatch,
+} from '@/lib/utils/battle/scene-state';
 import { toCastableSpell } from '@/lib/utils/battle/spell/to-castable';
 import {
     battleActionToEvent,
@@ -341,7 +344,7 @@ async function strike(
     const advanced = advanceTurn({
         participants: order,
         pending: ctx.pending,
-        scene: ctx.scene,
+        scene: applyScenePatch(ctx.scene, patch),
         rng,
         map: ctx.meta.map,
         rules: ctx.meta.rules,

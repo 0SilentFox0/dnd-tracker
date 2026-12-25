@@ -17,18 +17,17 @@ export const resetSceneState = (
     );
 
 /** Patch for a turn change: only the slot that actually changed */
-export const sceneResetPatch = (
-    rules: Ruleset,
-    slot: SystemSlot | undefined
-) => sceneStatePatch(slot, resetSceneState(rules, slot));
+export const sceneResetPatch = (rules: Ruleset, slot: SystemSlot | undefined) =>
+    sceneStatePatch(slot, resetSceneState(rules, slot) ?? null);
 
+/** `after` absent = the step says nothing, the state stays; erasing it is always a written null */
 export const sceneStatePatch = (
     before: SystemSlot | undefined,
-    after: SystemSlot | undefined
-): { sceneState: SystemSlot | null } | Record<string, never> =>
-    hashJson(before ?? null) === hashJson(after ?? null)
+    after: SystemSlot | null | undefined
+): { sceneState?: SystemSlot | null } =>
+    after === undefined || hashJson(before ?? null) === hashJson(after)
         ? {}
-        : { sceneState: after ?? null };
+        : { sceneState: after };
 
 export function applyScenePatch(
     scene: BattleSceneState,

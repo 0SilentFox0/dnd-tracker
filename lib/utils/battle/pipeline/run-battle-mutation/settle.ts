@@ -7,6 +7,7 @@ import {
 } from '@/lib/utils/battle/modes/server';
 import { withGrantExpiry } from '@/lib/utils/battle/pipeline/grant-expiry';
 import {
+    withoutSceneStateOnEnd,
     withoutTimedTerrainOnEnd,
     withPlacement,
     withPlanSettled,
@@ -86,5 +87,8 @@ export function settlePhase(args: {
         settled
     );
 
-    return withModeAfterSettle(mapOf(ended), loaded.scene, ended);
+    return withoutSceneStateOnEnd(
+        loaded.scene,
+        withModeAfterSettle(mapOf(ended), loaded.scene, ended)
+    );
 }
