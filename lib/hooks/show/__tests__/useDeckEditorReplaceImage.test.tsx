@@ -15,11 +15,14 @@ vi.mock('@/lib/api/decks', () => ({
     getDeck: vi.fn(),
     uploadSlideImage: vi.fn(),
 }));
+const uploaded = vi.hoisted(() =>
+    vi.fn(async () => [
+        { id: 'slide-new0001', imageUrl: 'https://x/new.webp' },
+    ])
+);
+
 vi.mock('../useSlideUpload', () => ({
-    useSlideUpload: () => ({
-        upload: async () => [{ id: 'slide-new0001', imageUrl: 'https://x/new.webp' }],
-        progress: null,
-    }),
+    useSlideUpload: () => ({ upload: uploaded, progress: null }),
 }));
 vi.mock('@/lib/utils/common/image-decode', () => ({
     imageSizeOf: async () => ({ width: 4000, height: 2000 }),
@@ -104,6 +107,52 @@ describe('useDeckEditor.upload.replaceImage', () => {
         expect(
             (s.puzzle?.imageWidth ?? 0) / (s.puzzle?.imageHeight ?? 1)
         ).toBeCloseTo(2, 1);
+    });
+
+    it('a puzzle changed while the file was uploading keeps the change', async () => {
+        const { result } = setup();
+
+        let land = () => {};
+
+        uploaded.mockImplementationOnce(
+            () =>
+                new Promise((resolve) => {
+                    land = () =>
+                        resolve([
+                            {
+                                id: 'slide-new0001',
+                                imageUrl: 'https://x/new.webp',
+                            },
+                        ]);
+                })
+        );
+
+        let run = Promise.resolve();
+
+        act(() => {
+            run = result.current.upload.replaceImage(
+                'slide-0002',
+                new File(['x'], 'a.png', { type: 'image/png' })
+            );
+        });
+        act(() =>
+            result.current.dispatch({
+                type: 'update',
+                id: 'slide-0002',
+                patch: {
+                    puzzle: { ...deck.slides[1].puzzle!, count: 48 },
+                },
+            })
+        );
+        await act(async () => {
+            land();
+            await run;
+        });
+
+        const s = result.current.draft.slides[1];
+
+        expect(s.puzzle?.count).toBe(48);
+        expect(s.puzzle?.imageWidth).toBeGreaterThan(10);
     });
 
     it('url is trimmed', async () => {

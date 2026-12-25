@@ -46,6 +46,12 @@ export type DeckDraftAction =
     | { type: 'duplicate'; id: string }
     | { type: 'update'; id: string; patch: SlidePatch }
     | { type: 'replace'; slide: Slide }
+    | {
+          type: 'swapImage';
+          id: string;
+          imageUrl: string;
+          size?: { imageWidth: number; imageHeight: number };
+      }
     | LayerAction;
 
 export const newSlideId = () => `slide-${crypto.randomUUID()}`;
@@ -141,6 +147,22 @@ export function deckDraftReducer(
                 ...state,
                 slides: state.slides.map((s) =>
                     s.id === action.id ? patchSlide(s, action.patch) : s
+                ),
+            };
+        // merged here: the puzzle may have been changed while the picture was uploading
+        case 'swapImage':
+            return {
+                ...state,
+                slides: state.slides.map((s) =>
+                    s.id === action.id
+                        ? patchSlide(s, {
+                              imageUrl: action.imageUrl,
+                              ...(s.puzzle &&
+                                  action.size && {
+                                      puzzle: { ...s.puzzle, ...action.size },
+                                  }),
+                          })
+                        : s
                 ),
             };
         case 'replace':

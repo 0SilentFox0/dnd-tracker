@@ -89,27 +89,20 @@ export function useSlideImages(
 
             if (!imageUrl) return;
 
-            let { puzzle } = current;
+            let size;
 
-            if (puzzle)
+            if (current.puzzle)
                 try {
-                    puzzle = {
-                        ...puzzle,
-                        ...(await puzzleImage(
-                            typeof source === 'string' ? imageUrl : source
-                        )),
-                    };
+                    size = await puzzleImage(
+                        typeof source === 'string' ? imageUrl : source
+                    );
                 } catch {
                     void notify(t('errors.action'));
 
                     return;
                 }
 
-            dispatch({
-                type: 'update',
-                id,
-                patch: { imageUrl, ...(puzzle && { puzzle }) },
-            });
+            dispatch({ type: 'swapImage', id, imageUrl, size });
         },
         [slides, upload, notify, t, dispatch]
     );
