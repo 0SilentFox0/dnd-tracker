@@ -155,6 +155,26 @@ describe('battleConditionsMutation', () => {
         ]);
     });
 
+    it('the line of a removed condition names it, not its key', () => {
+        const ps = applyCondition5e([hero, goblin], 'gob', {
+            key: 'incapacitated',
+            rounds: 3,
+            source: undefined,
+            sourceName: 'ДМ',
+            timedKey: 'c',
+            round: 1,
+            rules: DEFAULT_RULES,
+        }).participants;
+
+        const out = battleConditionsMutation(dmCtx(ps), {
+            action: 'remove',
+            participantId: 'gob',
+            condition: 'incapacitated',
+        });
+
+        expect(eventTextOf(out.events[0])).not.toContain('incapacitated');
+    });
+
     it('remove incapacitated не знімає paralyzed', () => {
         const ps = applyCondition5e([hero, goblin], 'gob', {
             key: 'paralyzed',
