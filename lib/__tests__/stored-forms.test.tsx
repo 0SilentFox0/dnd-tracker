@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
 import { settled, type StoredForm, writeRow } from './stored-forms/harness';
+import { metaSent, STORY_FORMS } from './stored-forms/story';
 import { WORLD_FORMS, worldMutations } from './stored-forms/world';
 
 vi.mock('@/lib/db', async () => ({
@@ -29,6 +30,30 @@ vi.mock('@/lib/server/world/world-events', () => ({
     publishWorldChanged: () => {},
 }));
 vi.mock('@/lib/server/world/scene', () => ({ treeChange: async () => null }));
+vi.mock('@/lib/utils/api/api-auth', () => ({
+    requireDM: async () => ({ userId: 'dm', isDM: true, campaign: {} }),
+    requireCampaignAccess: async () => ({
+        userId: 'dm',
+        isDM: true,
+        campaign: {},
+    }),
+}));
+vi.mock('@/lib/server/content/write', () => ({
+    withCampaignContentWrite: async (
+        _: string,
+        run: (tx: unknown) => unknown
+    ) => run((await import('./stored-forms/harness')).fakePrisma),
+    withCampaignRuntimeWrite: async (
+        _: string,
+        run: (tx: unknown) => unknown
+    ) => run((await import('./stored-forms/harness')).fakePrisma),
+}));
+vi.mock('@/lib/hooks/scenario/useScenarioPageActions', () => ({
+    useScenarioPageActions: () => ({
+        isPending: false,
+        updateMeta: async (_: string, data: unknown) => metaSent.push(data),
+    }),
+}));
 vi.mock('@/lib/server/sessions/service', () => ({}));
 vi.mock('@/lib/hooks/common', async (orig) => ({
     ...(await orig<object>()),
@@ -55,7 +80,7 @@ vi.mock('@/lib/hooks/world/useWorldNotes', () => ({
     }),
 }));
 
-const FORMS: StoredForm[] = [...WORLD_FORMS];
+const FORMS: StoredForm[] = [...WORLD_FORMS, ...STORY_FORMS];
 
 const CASES = FORMS.flatMap((form) =>
     Object.entries(form.rows).map(
