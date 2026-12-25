@@ -1828,10 +1828,11 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                         onEnter: {
                             save: { ability: 'dexterity' },
                             saveHalf: true,
+                            upcastDice: 1,
                             effects: [
                                 {
                                     kind: 'dealDamage',
-                                    amount: { spellRoll: 100 },
+                                    amount: '5d8',
                                     damageType: 'fire',
                                 },
                             ],

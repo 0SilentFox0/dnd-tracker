@@ -64,8 +64,13 @@ describe('p11d group C data', () => {
         ]);
     });
 
-    it('chill-touch blocks healing for a round', () => {
+    it('chill-touch deals its necrotic damage and blocks healing for a round', () => {
         expect(effectsOf('chill-touch')).toEqual([
+            {
+                kind: 'dealDamage',
+                amount: { spellRoll: 100 },
+                damageType: 'necrotic',
+            },
             expect.objectContaining({ kind: 'flag', flag: 'noHealing' }),
         ]);
     });

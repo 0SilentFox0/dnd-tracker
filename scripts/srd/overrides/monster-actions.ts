@@ -336,6 +336,7 @@ export const MONSTER_ACTION_OVERRIDES: Record<string, Override> = {
             ifSize('large', [
                 engulfed(['2d8', 'bludgeoning'], {
                     escape: { ability: 'strength', dc: 14 },
+                    conditions: ['restrained'],
                 }),
             ]),
         ],

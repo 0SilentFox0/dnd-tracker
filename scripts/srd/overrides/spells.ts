@@ -1222,6 +1222,11 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
     'srd-2024_telekinesis': {
         spellEffects: [
             { kind: 'push', feet: 30, from: 'caster', mode: 'toCell' },
+            {
+                kind: 'applyCondition',
+                condition: 'restrained',
+                duration: rounds(2),
+            },
         ],
     },
     'srd-2024_protection-from-energy': {
@@ -1425,6 +1430,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
     },
     'srd-2024_chill-touch': {
         spellEffects: [
+            strike('necrotic'),
             {
                 kind: 'flag',
                 flag: 'noHealing',

@@ -5412,6 +5412,13 @@
     },
     "spellEffects": [
       {
+        "kind": "dealDamage",
+        "amount": {
+          "spellRoll": 100
+        },
+        "damageType": "necrotic"
+      },
+      {
         "kind": "flag",
         "flag": "noHealing",
         "duration": {
@@ -14287,12 +14294,11 @@
             "ability": "dexterity"
           },
           "saveHalf": true,
+          "upcastDice": 1,
           "effects": [
             {
               "kind": "dealDamage",
-              "amount": {
-                "spellRoll": 100
-              },
+              "amount": "5d8",
               "damageType": "fire"
             }
           ]
@@ -26933,6 +26939,13 @@
         "feet": 30,
         "from": "caster",
         "mode": "toCell"
+      },
+      {
+        "kind": "applyCondition",
+        "condition": "restrained",
+        "duration": {
+          "rounds": 2
+        }
       }
     ],
     "lists": [
@@ -28834,7 +28847,10 @@
             "dot": {
               "amount": "2d8",
               "damageType": "bludgeoning"
-            }
+            },
+            "conditions": [
+              "restrained"
+            ]
           }
         ]
       }
