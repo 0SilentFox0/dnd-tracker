@@ -76,6 +76,7 @@ export function useTerrainHistory(
             pending.current = [];
         },
         endStroke,
+        savePoint: () => draft.savePoint(pending.current !== null),
         /** Takes back everything since `beginStroke` and leaves no step: the redo line stays. */
         cancelStroke: () => {
             const steps = pending.current;

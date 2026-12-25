@@ -19,7 +19,7 @@ export function QueryProvider({ children }: { children: React.ReactNode }) {
         setGlobalApiErrorHandler(handleApiError);
     }, []);
 
-    const networkNotice = useTranslations('common')('networkError');
+    const networkNotice = useTranslations('common')('offline');
 
     useEffect(() => setNetworkNotice(networkNotice), [networkNotice]);
 

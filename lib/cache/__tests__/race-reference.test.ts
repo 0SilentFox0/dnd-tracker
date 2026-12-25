@@ -5,7 +5,7 @@ import { fakeModule } from '@/lib/test/fake-modules';
 fakeModule('@/lib/db', () => ({
     prisma: { race: { findMany: vi.fn() } },
 }));
-fakeModule('@/lib/cache/versioned', () => ({
+vi.mock('@/lib/cache/versioned', () => ({
     versionedCache: (_campaignId: string, read: () => unknown) => read,
 }));
 

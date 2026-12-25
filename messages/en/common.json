@@ -53,7 +53,7 @@
     "campaign": "To campaign",
     "campaigns": "To campaigns"
   },
-  "networkError": "Could not reach the server. Check your connection and try again.",
+  "offline": "No connection.",
   "readOnly": {
     "notice": "Read-only: only the DM can change this content."
   },

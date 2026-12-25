@@ -476,7 +476,7 @@ describe('battle map library service', () => {
     it('a rename made elsewhere is a conflict, though it made no version', async () => {
         const { id } = await createMap('c1', input());
 
-        const opened = (await getMap(id)).name;
+        const opened = (await getMap(id))!.name;
 
         await save(id, { ...input({ name: 'Theirs' }), expectedName: opened });
 

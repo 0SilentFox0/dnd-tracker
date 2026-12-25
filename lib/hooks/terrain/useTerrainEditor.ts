@@ -173,7 +173,6 @@ export function useTerrainEditor({
         maskSet,
         dirtyMasks,
         revision,
-        savePoint: () => draft.savePoint(drawing.current),
         markSaved,
         forgetSaved,
     };

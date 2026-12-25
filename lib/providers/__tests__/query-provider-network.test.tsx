@@ -23,9 +23,9 @@ describe('the network notice', () => {
             </IntlWrapper>
         );
 
-        const { common } = catalog(locale) as { common: { networkError: string } };
+        const { common } = catalog(locale) as { common: { offline: string } };
 
-        expect(common.networkError).toBeTruthy();
-        expect(readableMessage('Failed to fetch')).toBe(common.networkError);
+        expect(common.offline).toBeTruthy();
+        expect(readableMessage('Failed to fetch')).toBe(common.offline);
     });
 });

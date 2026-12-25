@@ -62,6 +62,11 @@ const openedScene = ({ api, maskSet }: Args['editor'], { sceneVersion = 0 }: Ter
     masks: maskSet,
 });
 
+const forgetting = (editor: { forgetSaved(): void }) => (error: unknown): never => {
+    editor.forgetSaved();
+    throw error;
+};
+
 /** Save followed by bake as one task: `busy` holds from the click to the end, with no gap between the steps. */
 export function useTerrainSession({ owner, editor, renderer, mount, on }: Args) {
     const { save, rebase, conflict } = useTerrainSave(owner, mount?.sceneVersion);
@@ -131,10 +136,7 @@ export function useTerrainSession({ owner, editor, renderer, mount, on }: Args) 
 
         const battleSave = await mount?.battleSave?.({ scene, masks, coverage, overwrite });
 
-        const record = await save({ scene, masks, dirtyMasks, battleSave }, resolved).catch((error: unknown) => {
-            editor.forgetSaved();
-            throw error;
-        });
+        const record = await save({ scene, masks, dirtyMasks, battleSave }, resolved).catch(forgetting(editor));
 
         savedRevision.current = point.revision;
         editor.markSaved(point);
