@@ -1,13 +1,12 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 
 import { useAccountSeed } from './useSessionUser';
 
 import { localeApi } from '@/lib/api/locale';
 import { AFTER_SIGN_IN_PATH, RESET_PASSWORD_PATH } from '@/lib/constants/auth';
-import { LOCALE_CHANGE_EVENT } from '@/lib/i18n/config';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import type {
     NewPasswordValues,
@@ -19,6 +18,11 @@ import { authErrorMessage, safeNextPath } from '@/lib/utils/auth';
 
 function useAuthClient() {
     return useMemo(() => createClient(), []);
+}
+
+/** A full load: a client navigation would keep the auth page's security policy and its server state. */
+function leaveAuthPage(next: string): void {
+    window.location.replace(next);
 }
 
 function callbackUrl(next: string): string {
@@ -94,8 +98,6 @@ export function useResendConfirmation() {
 export function useEmailSignIn() {
     const supabase = useAuthClient();
 
-    const router = useRouter();
-
     const searchParams = useSearchParams();
 
     const { pending, error, run } = useRequestState();
@@ -119,10 +121,9 @@ export function useEmailSignIn() {
 
         if (!ok) return;
 
+        // sets the locale cookie from the profile before the next page is rendered
         await localeApi.get().catch(() => null);
-        window.dispatchEvent(new Event(LOCALE_CHANGE_EVENT));
-        router.replace(safeNextPath(searchParams.get('next')));
-        router.refresh();
+        leaveAuthPage(safeNextPath(searchParams.get('next')));
     };
 
     return { pending, error, unconfirmedEmail, signIn };
@@ -130,8 +131,6 @@ export function useEmailSignIn() {
 
 export function useEmailSignUp() {
     const supabase = useAuthClient();
-
-    const router = useRouter();
 
     const searchParams = useSearchParams();
 
@@ -163,8 +162,7 @@ export function useEmailSignUp() {
 
         // projects without email confirmation hand back a session right away
         if (signedIn) {
-            router.replace(next);
-            router.refresh();
+            leaveAuthPage(next);
 
             return;
         }
@@ -256,15 +254,13 @@ export function useUpdatePassword() {
 export function useRedirectIfSignedIn() {
     const supabase = useAuthClient();
 
-    const router = useRouter();
-
     const next = useSearchParams().get('next');
 
     useEffect(() => {
         void supabase.auth.getUser().then(({ data: { user } }) => {
-            if (user) router.replace(safeNextPath(next));
+            if (user) leaveAuthPage(safeNextPath(next));
         });
-    }, [router, supabase, next]);
+    }, [supabase, next]);
 }
 
 export function useAuthUrlError(): string | null {

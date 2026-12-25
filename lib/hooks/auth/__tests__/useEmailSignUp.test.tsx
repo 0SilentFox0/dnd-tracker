@@ -8,23 +8,81 @@ const resend = vi.hoisted(() => vi.fn());
 
 const replace = vi.hoisted(() => vi.fn());
 
+const signInWithPassword = vi.hoisted(() => vi.fn());
+
+const getUser = vi.hoisted(() => vi.fn());
+
+const routerReplace = vi.hoisted(() => vi.fn());
+
 let search = 'next=%2Fjoin%2FAB3K9Z';
 
 vi.mock('next/navigation', () => ({
-    useRouter: () => ({ replace, refresh: vi.fn() }),
+    useRouter: () => ({ replace: routerReplace, refresh: vi.fn() }),
     useSearchParams: () => new URLSearchParams(search),
 }));
 vi.mock('@/lib/supabase/client', () => ({
-    createClient: () => ({ auth: { signUp, resend } }),
+    createClient: () => ({
+        auth: { signUp, resend, signInWithPassword, getUser },
+    }),
 }));
+vi.mock('@/lib/api/locale', () => ({ localeApi: { get: async () => null } }));
 
-import { useEmailSignUp, useResendConfirmation } from '../useEmailAuth';
+import {
+    useEmailSignIn,
+    useEmailSignUp,
+    useRedirectIfSignedIn,
+    useResendConfirmation,
+} from '../useEmailAuth';
 
 const values = { displayName: 'A', email: 'a@b.c', password: 'password1' };
 
 beforeEach(() => {
     vi.clearAllMocks();
     search = 'next=%2Fjoin%2FAB3K9Z';
+    vi.spyOn(window.location, 'replace').mockImplementation(replace);
+});
+
+// a client navigation would keep the auth page's security policy (see lib/security/csp.ts)
+const expectFullLoad = (path: string) => {
+    expect(replace).toHaveBeenCalledWith(path);
+    expect(routerReplace).not.toHaveBeenCalled();
+};
+
+describe('leaving the auth screens', () => {
+    it.each([
+        ['next=%2Fjoin%2FAB3K9Z', '/join/AB3K9Z'],
+        ['next=%2F%2Fevil.example', '/campaigns'],
+        ['next=%2F..%2F%2Fevil.example', '/campaigns'],
+    ])('sign-in with %s loads %s', async (query, path) => {
+        search = query;
+        signInWithPassword.mockResolvedValue({ error: null });
+
+        const { result } = renderHook(() => useEmailSignIn());
+
+        await act(() => result.current.signIn(values as never));
+
+        expectFullLoad(path);
+    });
+
+    it('stays on a refused sign-in', async () => {
+        signInWithPassword.mockResolvedValue({ error: { message: 'no' } });
+
+        const { result } = renderHook(() => useEmailSignIn());
+
+        await act(() => result.current.signIn(values as never));
+
+        expect(replace).not.toHaveBeenCalled();
+    });
+
+    it('a signed-in visitor is sent on', async () => {
+        getUser.mockResolvedValue({ data: { user: { id: 'u' } } });
+
+        renderHook(() => useRedirectIfSignedIn());
+
+        await act(async () => {});
+
+        expectFullLoad('/join/AB3K9Z');
+    });
 });
 
 describe('useEmailSignUp', () => {
@@ -47,7 +105,7 @@ describe('useEmailSignUp', () => {
 
         await act(() => result.current.signUp(values as never));
 
-        expect(replace).toHaveBeenCalledWith('/join/AB3K9Z');
+        expectFullLoad('/join/AB3K9Z');
     });
 
     it('falls back to /campaigns without next', async () => {

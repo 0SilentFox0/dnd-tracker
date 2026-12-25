@@ -18,6 +18,8 @@ const router = vi.hoisted(() => ({
 
 let query = '';
 
+const fullLoad = vi.fn();
+
 const auth = vi.hoisted(() => ({
     getUser: vi.fn(),
     signInWithOAuth: vi.fn(),
@@ -40,6 +42,7 @@ const type = (label: string | RegExp, value: string) =>
 beforeEach(() => {
     query = '';
     vi.clearAllMocks();
+    vi.spyOn(window.location, 'replace').mockImplementation(fullLoad);
     auth.getUser.mockResolvedValue({ data: { user: null } });
     auth.signInWithOAuth.mockResolvedValue({ error: null });
     auth.signInWithPassword.mockResolvedValue({ error: null });
@@ -63,7 +66,7 @@ describe('SignInScreen', () => {
         );
 
         await waitFor(() =>
-            expect(router.replace).toHaveBeenCalledWith('/campaigns/c1')
+            expect(fullLoad).toHaveBeenCalledWith('/campaigns/c1')
         );
         expect(auth.signInWithPassword).toHaveBeenCalledWith({
             email: 'wizard@example.com',
@@ -169,7 +172,7 @@ describe('SignInScreen', () => {
         renderWithConfirm(<SignInScreen />);
 
         await waitFor(() =>
-            expect(router.replace).toHaveBeenCalledWith('/campaigns')
+            expect(fullLoad).toHaveBeenCalledWith('/campaigns')
         );
     });
 });
@@ -218,7 +221,7 @@ describe('SignUpScreen', () => {
         );
 
         await waitFor(() =>
-            expect(router.replace).toHaveBeenCalledWith('/campaigns')
+            expect(fullLoad).toHaveBeenCalledWith('/campaigns')
         );
     });
 

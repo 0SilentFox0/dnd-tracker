@@ -17,7 +17,9 @@ export function safeNextPath(next: string | null | undefined): string {
     try {
         const url = new URL(next, BASE);
 
-        if (url.origin !== BASE) return AFTER_SIGN_IN_PATH;
+        // `/..//host` normalises to the protocol-relative `//host`
+        if (url.origin !== BASE || url.pathname.startsWith('//'))
+            return AFTER_SIGN_IN_PATH;
 
         return url.pathname + url.search + url.hash;
     } catch {

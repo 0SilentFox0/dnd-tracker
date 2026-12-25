@@ -27,6 +27,9 @@ describe('safeNextPath', () => {
         '/\r/evil.com',
         '/\t\\evil.com',
         'campaigns',
+        '/.//evil.com',
+        '/..//evil.com',
+        '/a/%2e%2e//evil.com',
     ])('falls back for %s', (next) => {
         expect(safeNextPath(next)).toBe(AFTER_SIGN_IN_PATH);
     });
