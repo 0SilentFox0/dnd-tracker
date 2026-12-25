@@ -16,7 +16,8 @@ import { RAIL_EXPANDED_COOKIE } from '@/lib/constants/rail';
 import { campaignKeys } from '@/lib/hooks/campaigns';
 import { DemoCopyProvider } from '@/lib/hooks/demo';
 import { ExtendLocaleScope } from '@/lib/i18n/extend-locale-scope';
-import { HpWordsScope } from '@/lib/i18n/hp-words-scope';
+import { ExtendMessages } from '@/lib/i18n/extend-messages';
+import { hpRulesOf } from '@/lib/i18n/hp-words';
 import { getRequestLocale } from '@/lib/i18n/request-locale';
 import { getTranslator } from '@/lib/i18n/translator';
 import { PrefetchedQuery } from '@/lib/providers/prefetched-query';
@@ -173,18 +174,27 @@ export default async function CampaignLayout({
         </>
     );
 
+    const page =
+        !isCopy && member ? (
+            <CallProvider campaignId={id} isDM={isDM}>
+                {body}
+                <CallHost campaignId={id} />
+            </CallProvider>
+        ) : (
+            body
+        );
+
+    const hpRules = scope && hpRulesOf(scope, await getRequestLocale());
+
     return (
         <PrefetchedQuery queryKey={campaignKeys.system(id)} data={scope}>
-            <HpWordsScope system={scope}>
-                {!isCopy && member ? (
-                    <CallProvider campaignId={id} isDM={isDM}>
-                        {body}
-                        <CallHost campaignId={id} />
-                    </CallProvider>
-                ) : (
-                    body
-                )}
-            </HpWordsScope>
+            {hpRules ? (
+                <ExtendMessages messages={{}} hpRules={hpRules}>
+                    {page}
+                </ExtendMessages>
+            ) : (
+                page
+            )}
         </PrefetchedQuery>
     );
 }
