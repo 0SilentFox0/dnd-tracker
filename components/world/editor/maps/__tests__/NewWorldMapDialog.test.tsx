@@ -30,8 +30,7 @@ vi.mock('@/lib/hooks/common', async (orig) => ({
     useNotify: () => notify,
 }));
 
-vi.mock('@/lib/hooks/world', async (orig) => ({
-    ...(await orig<object>()),
+vi.mock('@/lib/hooks/world/useWorldMapUpload', () => ({
     useWorldMapUpload: () => ({ upload, discard: vi.fn(), uploading: false }),
 }));
 

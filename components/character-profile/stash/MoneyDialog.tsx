@@ -23,6 +23,39 @@ interface MoneyDialogProps {
     onOpenChange: (open: boolean) => void;
 }
 
+function CoinFields({
+    uid,
+    label,
+    values,
+    onChange,
+}: {
+    uid: string;
+    label: (c: Coin) => string;
+    values: Record<Coin, string>;
+    onChange: (values: Record<Coin, string>) => void;
+}) {
+    return (
+        <div className="grid grid-cols-3 gap-2">
+            {COINS.map((c) => (
+                <FormField key={c} label={label(c)} htmlFor={`${uid}-set-${c}`}>
+                    <Input
+                        id={`${uid}-set-${c}`}
+                        type="number"
+                        min={0}
+                        step={1}
+                        inputMode="numeric"
+                        value={values[c]}
+                        onChange={(e) =>
+                            onChange({ ...values, [c]: e.target.value })
+                        }
+                        className="h-11"
+                    />
+                </FormField>
+            ))}
+        </div>
+    );
+}
+
 export function MoneyDialog({
     mode,
     purse,
@@ -120,28 +153,12 @@ export function MoneyDialog({
             onSubmit={submit}
         >
             {mode === 'set' ? (
-                <div className="grid grid-cols-3 gap-2">
-                    {COINS.map((c) => (
-                        <FormField
-                            key={c}
-                            label={label(c)}
-                            htmlFor={`${uid}-set-${c}`}
-                        >
-                            <Input
-                                id={`${uid}-set-${c}`}
-                                type="number"
-                                min={0}
-                                step={1}
-                                inputMode="numeric"
-                                value={set[c]}
-                                onChange={(e) =>
-                                    setSet({ ...set, [c]: e.target.value })
-                                }
-                                className="h-11"
-                            />
-                        </FormField>
-                    ))}
-                </div>
+                <CoinFields
+                    uid={uid}
+                    label={label}
+                    values={set}
+                    onChange={setSet}
+                />
             ) : (
                 <>
                     <div className="flex items-end gap-2">

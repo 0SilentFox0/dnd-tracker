@@ -22,6 +22,7 @@ export {
 } from './map-view';
 export type { WorldEditorCtx } from './types';
 export { useCommittedName } from './useCommittedName';
+export { useCreateWorldMap } from './useCreateWorldMap';
 export { type HeroDragHandlers, useHeroDrag } from './useHeroDrag';
 export { useHeroEyes } from './useHeroEyes';
 export { type HeroSelection, useHeroSelection } from './useHeroSelection';

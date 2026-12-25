@@ -12,10 +12,12 @@ import { Button } from '@/components/ui/button';
 import { FormField, LabeledInput } from '@/components/ui/labeled-input';
 import { SelectField } from '@/components/ui/select-field';
 import { WORLD_NAME_MAX } from '@/lib/constants/world';
-import { useNotify, useSingleFlight } from '@/lib/hooks/common';
 import { useNestedEntryMode, useTerrainEntryHost } from '@/lib/hooks/terrain-location';
-import { NEW_POINT, useNewMapAttach, useWorldMapUpload } from '@/lib/hooks/world';
-import { errorMessage } from '@/lib/utils/common/error-message';
+import {
+    NEW_POINT,
+    useCreateWorldMap,
+    useNewMapAttach,
+} from '@/lib/hooks/world';
 import type { WorldMarker } from '@/types/world';
 
 interface Props {
@@ -117,21 +119,24 @@ function NewWorldMapDialogForm({
     entry: Entry;
     attach: ReturnType<typeof useNewMapAttach>;
 }) {
-    const { campaignId, editor, openMap } = useWorldEditorContext();
-
-    const { upload, discard, uploading } = useWorldMapUpload(campaignId);
-
-    const notify = useNotify();
-
-    const t = useTranslations('world');
+    const ctx = useWorldEditorContext();
 
     const tn = useTranslations('worldEditor.newMap');
+
+    const t = useTranslations('world');
 
     const tc = useTranslations('common.actions');
 
     const [file, setFile] = useState<File | null>(null);
 
-    const [error, setError] = useState<string | null>(null);
+    const { submit, busy, error } = useCreateWorldMap({
+        ctx,
+        file,
+        name,
+        parentMarkerId: parentMarker?.id,
+        attach,
+        onCreated: () => onOpenChange(false),
+    });
 
     const tWorld = useTranslations('terrain.world.entry');
 
@@ -139,65 +144,9 @@ function NewWorldMapDialogForm({
 
     const tt = entry.mode.mode === 'location' ? tLocation : tWorld;
 
-    // the upload, the new point and the map are one submit
-    const [submitting, setSubmitting] = useState(false);
-
-    const once = useSingleFlight();
-
-    const busy = submitting || uploading || editor.map.create.isPending;
-
     const pointOptions = attach.options.map((o) =>
         o.value === NEW_POINT ? { ...o, label: tn('newPoint') } : o
     );
-
-    const create = async (file: File) => {
-        let image;
-
-        setError(null);
-
-        try {
-            image = await upload(file);
-        } catch (err) {
-            void notify(errorMessage(err, t('errors.uploadFailed')));
-
-            return;
-        }
-
-        let target: Awaited<ReturnType<typeof attach.resolve>> | undefined;
-
-        try {
-            target = await attach.resolve(name.trim());
-
-            const created = await editor.map.create.mutateAsync({
-                name: name.trim(),
-                ...image,
-                parentMarkerId: parentMarker?.id ?? target.markerId,
-            });
-
-            onOpenChange(false);
-            openMap(created.id);
-        } catch (err) {
-            setError(errorMessage(err, t('errors.createMap')));
-            void discard(image.imageUrl);
-
-            if (target?.created && target.markerId)
-                void attach.release(target.markerId);
-        }
-    };
-
-    const submit = async () => {
-        if (!file || !name.trim()) return;
-
-        await once(async () => {
-            setSubmitting(true);
-
-            try {
-                await create(file);
-            } finally {
-                setSubmitting(false);
-            }
-        });
-    };
 
     return (
         <FormDialog
