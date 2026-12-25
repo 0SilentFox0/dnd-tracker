@@ -78,6 +78,37 @@ export const forgetScoped = (campaignId?: string) => {
     else memo?.clear();
 };
 
+interface LayerColumns {
+    baseSourceId: string | null;
+    baseVersion: number | null;
+    contentVersion: number | null;
+}
+
+const layerOf = ({
+    baseSourceId,
+    baseVersion,
+    contentVersion,
+}: LayerColumns): CampaignLayer | null =>
+    baseSourceId && baseVersion != null
+        ? {
+              sourceId: baseSourceId,
+              version: baseVersion,
+              contentVersion: contentVersion ?? 0,
+          }
+        : null;
+
+/** For a write that has just locked the campaign row: the scope starts with the layer it read there. */
+export function rememberLayer(campaignId: string, row: LayerColumns) {
+    const scope = scopeOf();
+
+    if (!scope) return;
+
+    scoped.set(
+        scope,
+        (scoped.get(scope) ?? new Map()).set(campaignId, layerOf(row))
+    );
+}
+
 export async function campaignLayer(
     ctx: Ctx,
     campaignId: string
@@ -97,14 +128,7 @@ export async function campaignLayer(
         select: { baseSourceId: true, baseVersion: true, contentVersion: true },
     });
 
-    const layer =
-        row?.baseSourceId && row.baseVersion != null
-            ? {
-                  sourceId: row.baseSourceId as string,
-                  version: row.baseVersion as number,
-                  contentVersion: (row.contentVersion as number) ?? 0,
-              }
-            : null;
+    const layer = row ? layerOf(row) : null;
 
     if (scope) scoped.set(scope, (memo ?? new Map()).set(campaignId, layer));
     else if (row && !row.baseSourceId) markPlainCampaign(campaignId);

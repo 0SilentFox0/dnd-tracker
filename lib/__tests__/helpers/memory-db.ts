@@ -321,7 +321,7 @@ const rawSql =
             plain(v) && Array.isArray(v.values) ? v.values : [v]
         );
 
-        if (/SELECT id FROM campaigns WHERE id = \?/.test(text))
+        if (/SELECT id, .+ FROM campaigns WHERE id = \?/.test(text))
             return tables.find('campaign', { where: { id: params[0] } });
 
         if (/FROM characters WHERE id IN/.test(text))

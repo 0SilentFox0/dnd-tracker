@@ -1,6 +1,12 @@
 import { Prisma } from '@prisma/client';
 
-import { nullHiddenRefs, planArgs, resolveRelations } from './relations';
+import { readNarrow } from './narrow';
+import {
+    nullHiddenRefs,
+    type Plan,
+    planArgs,
+    resolveRelations,
+} from './relations';
 import { baseVisible } from './visible';
 
 import type { CampaignLayer } from '@/lib/db/layer/cache';
@@ -20,6 +26,43 @@ import {
 } from '@/lib/db/layer/shared';
 import { orderKeys, sortRows } from '@/lib/db/layer/sort';
 
+/** Own rows, hides, overrides and base rows read one after another; the last three come from the cache outside a write. */
+async function readOverlaid(
+    ctx: Ctx,
+    config: LayerConfig,
+    { localArgs }: Plan,
+    runLocal: Query,
+    campaignId: string,
+    rest: Row,
+    layer: CampaignLayer
+): Promise<{ locals: Row[]; bases: Row[] }> {
+    const locals: Row[] = (
+        await runLocal({
+            ...localArgs,
+            where: localWhere(config, rest, campaignId),
+            take: undefined,
+            skip: undefined,
+        })
+    ).map(expose);
+
+    const overlay = await overlayOf(ctx, config, campaignId, layer);
+
+    const localIds = new Set(locals.map((r) => r.id));
+
+    const bases = (await baseVisible(ctx, config, layer, rest))
+        .filter(
+            (b) =>
+                !overlay.hidden.has(b.id) &&
+                !overlay.shadowed.has(b.id) &&
+                !localIds.has(b.id)
+        )
+        .map((b) => asLocalShape(b, campaignId));
+
+    await nullHiddenRefs(ctx, config, bases, campaignId, layer);
+
+    return { locals, bases };
+}
+
 /** Layered rows for (model, campaign): local rows win over base rows by id; hidden base ids are dropped. */
 export async function layeredFindMany(
     ctx: Ctx,
@@ -38,39 +81,21 @@ export async function layeredFindMany(
         orderKeys(orderBy).map(([k]) => k)
     );
 
-    const locals: Row[] = (
-        await runLocal({
-            ...plan.localArgs,
-            where: localWhere(config, rest, campaignId),
-            take: undefined,
-            skip: undefined,
-        })
-    ).map(expose);
+    const { locals, bases } =
+        (await readNarrow(ctx, config, plan, campaignId, rest, layer)) ??
+        (await readOverlaid(
+            ctx,
+            config,
+            plan,
+            runLocal,
+            campaignId,
+            rest,
+            layer
+        ));
 
-    const overlay = await overlayOf(ctx, config, campaignId, layer);
+    const fromBase = new Set(bases);
 
-    const localIds = new Set(locals.map((r) => r.id));
-
-    const bases = (await baseVisible(ctx, config, layer, rest)).filter(
-        (b) =>
-            !overlay.hidden.has(b.id) &&
-            !overlay.shadowed.has(b.id) &&
-            !localIds.has(b.id)
-    );
-
-    const fromBase = new Set<Row>();
-
-    const baseShaped = bases.map((b) => {
-        const shaped = asLocalShape(b, campaignId);
-
-        fromBase.add(shaped);
-
-        return shaped;
-    });
-
-    await nullHiddenRefs(ctx, config, baseShaped, campaignId, layer);
-
-    let merged = sortRows([...locals, ...baseShaped], orderBy);
+    let merged = sortRows([...locals, ...bases], orderBy);
 
     if (skip) merged = merged.slice(skip);
 
@@ -93,6 +118,17 @@ export async function layeredCount(
     rest: Row,
     layer: CampaignLayer
 ): Promise<number> {
+    const narrow = await readNarrow(
+        ctx,
+        config,
+        planArgs(config, { select: { id: true } }),
+        campaignId,
+        rest,
+        layer
+    );
+
+    if (narrow) return narrow.locals.length + narrow.bases.length;
+
     const locals: Row[] = (
         await local(ctx, config).findMany({
             where: localWhere(config, rest, campaignId),

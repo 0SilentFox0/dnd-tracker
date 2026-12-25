@@ -260,7 +260,7 @@ describe.skipIf(!isLocalDevDatabaseEnv())(
                     where: { campaignId: { startsWith: marker } },
                 });
                 await R[f.base].deleteMany({
-                    where: { sourceCampaignId: ids.template },
+                    where: { sourceCampaignId: { startsWith: marker } },
                 });
             }
 
@@ -607,6 +607,94 @@ describe.skipIf(!isLocalDevDatabaseEnv())(
                 expect(
                     await D[f.delegate].count({ where: campaign(ids.other) })
                 ).toBe(3);
+            });
+
+            it('inside a write a filtered read is one statement with the rows of a read outside it', async () => {
+                const id = `${marker}-narrow-${f.delegate}`;
+
+                await newCampaign(id, {
+                    baseSourceId: ids.template,
+                    baseVersion: 1,
+                });
+                await R[f.delegate].create({
+                    data: localRow(f, id, `own-${f.delegate}`, 'Own'),
+                });
+                await inWrite(id, (tx) =>
+                    tx[f.delegate].update({
+                        where: { id: rid(f, 'a') },
+                        data: { [f.label]: 'Alpha2' },
+                    })
+                );
+                await inWrite(id, (tx) =>
+                    tx[f.delegate].delete({ where: { id: rid(f, 'b') } })
+                );
+
+                const every = ['a', 'b', 'c', 'd', `own-${f.delegate}`].map(
+                    (key) => rid(f, key)
+                );
+
+                const cases: Array<[object, string[]]> = [
+                    [{ id: { in: every } }, ['Alpha2', 'Charlie', 'Own']],
+                    [{ id: rid(f, 'a') }, ['Alpha2']],
+                    [{ id: { in: [] } }, []],
+                    [{ [f.label]: 'Alpha' }, []],
+                    [{ [f.label]: { in: ['Bravo', 'Charlie'] } }, ['Charlie']],
+                    [
+                        {
+                            OR: [
+                                { id: rid(f, 'a') },
+                                { id: { in: every }, [f.label]: 'Own' },
+                            ],
+                        },
+                        ['Alpha2', 'Own'],
+                    ],
+                ];
+
+                for (const [where, found] of cases) {
+                    const args = {
+                        where: { campaignId: id, ...where },
+                        orderBy: { [f.label]: 'asc' },
+                    };
+
+                    const inside = await inWrite(id, async (tx) => {
+                        // the first read of a write also asks for the base of the campaign
+                        await tx[f.delegate].findMany(args);
+                        queries.length = 0;
+
+                        const rows = await tx[f.delegate].findMany(args);
+
+                        await new Promise((r) => setTimeout(r, 5));
+                        expect(queries).toHaveLength(1);
+                        expect(
+                            await tx[f.delegate].count({ where: args.where })
+                        ).toBe(found.length);
+
+                        return rows;
+                    });
+
+                    expect(labels(f, inside)).toEqual(found);
+                    expect(inside).toStrictEqual(
+                        await D[f.delegate].findMany(args)
+                    );
+                }
+
+                const names = await inWrite(id, async (tx) => {
+                    await tx[f.delegate].count({ where: { campaignId: id } });
+                    queries.length = 0;
+
+                    const rows = await tx[f.delegate].findMany({
+                        where: { campaignId: id },
+                        select: { [f.label]: true },
+                        orderBy: { [f.label]: 'asc' },
+                    });
+
+                    await new Promise((r) => setTimeout(r, 5));
+                    expect(queries).toHaveLength(1);
+
+                    return rows;
+                });
+
+                expect(labels(f, names)).toEqual(['Alpha2', 'Charlie', 'Own']);
             });
 
             it('campaign without a base is a pure passthrough: no base or hide queries', async () => {
@@ -969,6 +1057,67 @@ describe.skipIf(!isLocalDevDatabaseEnv())(
                         })
                     ).every((r: any) => r.spellGroup === null)
                 ).toBe(true);
+            });
+
+            it('a reference to a hidden row reads as null inside a write too', async () => {
+                const id = `${marker}-hidden-ref`;
+
+                const group = `${marker}-ref-group`;
+
+                const spell = `${marker}-ref-spell`;
+
+                const template = `${id}-tpl`;
+
+                const released = { sourceCampaignId: template, validFrom: 1 };
+
+                await newCampaign(template);
+                await raw.spellGroupBase.create({
+                    data: { id: group, name: 'Hidden', ...released },
+                });
+                await raw.spellBase.create({
+                    data: {
+                        id: spell,
+                        name: 'Of a hidden group',
+                        type: 'damage',
+                        damageType: 'fire',
+                        groupId: group,
+                        spellEffects: [{ kind: 'interruptCast' }],
+                        ...released,
+                    },
+                });
+                await newCampaign(id, {
+                    baseSourceId: template,
+                    baseVersion: 1,
+                });
+                invalidateCampaignLayer();
+
+                const args = {
+                    where: {
+                        campaignId: id,
+                        id: { in: [spell] },
+                        spellEffects: {
+                            array_contains: [{ kind: 'interruptCast' }],
+                        },
+                    },
+                    include: { spellGroup: true },
+                };
+
+                const read = () => inWrite(id, (tx) => tx.spell.findMany(args));
+
+                expect(await read()).toMatchObject([
+                    { groupId: group, spellGroup: { name: 'Hidden' } },
+                ]);
+
+                await inWrite(id, (tx) =>
+                    tx.spellGroup.delete({ where: { id: group } })
+                );
+
+                const hidden = await read();
+
+                expect(hidden).toMatchObject([
+                    { groupId: null, spellGroup: null },
+                ]);
+                expect(hidden).toStrictEqual(await db.spell.findMany(args));
             });
 
             it('one-to-many include groups base children', async () => {

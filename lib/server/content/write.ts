@@ -14,6 +14,7 @@ import 'server-only';
 import { capacity } from '@/lib/config/capacity';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
+import { rememberLayer } from '@/lib/db/layer/shared';
 import { lockCampaignRow } from '@/lib/server/campaigns/lock';
 
 export interface ContentWriteOptions {
@@ -59,6 +60,8 @@ export async function withCampaignContentWrite<T>(
                 campaignId,
                 tx,
                 () => {
+                    rememberLayer(campaignId, rows[0]);
+
                     if (bump) markContentDirty();
 
                     return callback(tx);
