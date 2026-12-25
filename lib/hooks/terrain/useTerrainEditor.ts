@@ -113,8 +113,6 @@ export function useTerrainEditor({
         else record({ kind: 'scene', before: opts?.before ?? before, after: patch });
     };
 
-    const beginMaskEdit = () => createMaskEdit(draft, record, onMasksChanged);
-
     const api: TerrainEditorApi = {
         get scene() {
             return draft.current();
@@ -125,7 +123,7 @@ export function useTerrainEditor({
         ground: groundOf,
         updateScene,
         ensureMaterial: draft.ensureMaterial,
-        beginMaskEdit,
+        beginMaskEdit: () => createMaskEdit(draft, record, onMasksChanged),
     };
 
     const custom = extraTools.find((t) => t.id === tool);
