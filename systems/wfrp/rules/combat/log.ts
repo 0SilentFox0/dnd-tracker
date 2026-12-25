@@ -5,7 +5,8 @@ import type { LogLine } from '@/types/text';
 
 export function percentileLines(
     p: PercentileAttackDetails | undefined,
-    isHit: boolean
+    isHit: boolean,
+    defender: string
 ): LogLine[] {
     if (!p) return [];
 
@@ -24,6 +25,7 @@ export function percentileLines(
                 ? textRef(`battleLog.percentile.defense.${p.defender.kind}`)
                 : '',
             netSl: p.netSl,
+            ...(p.defender && { defender }),
         }
     );
 

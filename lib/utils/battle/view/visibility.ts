@@ -17,7 +17,7 @@ import { ruleSystemOf, systemKeyOf } from '@/lib/utils/rules/systems';
 import type { BattleScene } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleAction, DamageStep } from '@/types/battle-actions';
-import type { LogLine } from '@/types/text';
+import type { LogLine, TextArg } from '@/types/text';
 
 export interface Viewer {
     userId: string | null;
@@ -260,7 +260,15 @@ export function sanitizeLogEntry(
         ? e.log?.filter((l) => !isMiscastLine(l))
         : e.log;
 
-    const redactLine = hook?.redactLine ?? ((l: LogLine) => l);
+    const knows = (name: TextArg) => {
+        const named = participants.filter((p) => p.basicInfo.name === name);
+
+        return (
+            named.length > 0 && named.every((p) => canSeeExactStats(p, viewer))
+        );
+    };
+
+    const redactLine = (l: LogLine) => hook?.redactLine(l, knows) ?? l;
 
     const open = openTextOf(e, participants, viewer);
 

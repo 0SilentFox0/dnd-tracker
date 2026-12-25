@@ -125,14 +125,27 @@ describe('wfrp combat.details lines, secrets, dice', () => {
     });
 
     it('P4 opposed line becomes opposedHidden; a second pass changes nothing', () => {
-        const once = hook.redactLine(opposed);
+        const once = hook.redactLine(opposed, () => false);
 
         expect(once).toMatchObject({
             message: 'battleLog.percentile.opposedHidden',
             params: { roll: 30, target: 40, sl: 1, netSl: 2 },
         });
-        expect(hook.redactLine(once)).toBe(once);
-        expect(hook.redactLine('plain')).toBe('plain');
+        expect(hook.redactLine(once, () => false)).toBe(once);
+        expect(hook.redactLine('plain', () => false)).toBe('plain');
+    });
+
+    it('keeps the defence of a defender the reader knows', () => {
+        const own = textRef('battleLog.percentile.opposed', {
+            ...opposed.params,
+            defender: 'Wilma',
+        });
+
+        expect(hook.redactLine(own, (name) => name === 'Wilma')).toBe(own);
+        expect(hook.redactLine(own, () => false)).toMatchObject({
+            message: 'battleLog.percentile.opposedHidden',
+        });
+        expect(hook.redactLine(opposed, () => true)).not.toBe(opposed);
     });
 
     it('actorSecret is true only for a cast with a miscast', () => {

@@ -132,7 +132,7 @@ export function toResult(
         ...(own?.targetUpdate && { targetUpdate: own.targetUpdate }),
         defenseValue: details.defender?.target ?? 0,
         lines: [
-            ...percentileLines(details, isHit),
+            ...percentileLines(details, isHit, ctx.target.basicInfo.name),
             ...(gained ? [textRef('battleLog.percentile.momentum')] : []),
         ],
         attackRoll: {

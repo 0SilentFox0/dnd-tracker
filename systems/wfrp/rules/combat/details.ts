@@ -5,10 +5,12 @@ import { textRef } from '@/lib/utils/battle/kit';
 import type { RuleSystemActionDetails } from '@/lib/utils/rules/systems/types';
 import type { LogLine } from '@/types/text';
 
-const hideDefense = (line: LogLine): LogLine => {
+// the reader sees the defence of who they know the numbers of; a line stored without `defender` tells none
+const hideDefense: RuleSystemActionDetails['redactLine'] = (line, knows) => {
     if (
         typeof line === 'string' ||
-        line.message !== 'battleLog.percentile.opposed'
+        line.message !== 'battleLog.percentile.opposed' ||
+        (line.params?.defender !== undefined && knows(line.params.defender))
     )
         return line;
 

@@ -45,7 +45,7 @@ import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 import type { CritCatalog } from '@/types/battle-crits';
 import type { BattleMapConfig } from '@/types/battle-grid';
-import type { LogLine, TextRef } from '@/types/text';
+import type { LogLine, TextArg, TextRef } from '@/types/text';
 
 export interface RuleSystemActionDetails {
     /** Same reference when nothing is hidden; undefined drops the slot */
@@ -56,7 +56,7 @@ export interface RuleSystemActionDetails {
     /** Details reveal something only the actor's side may see (a miscast) */
     actorSecret(details: SystemSlot): boolean;
     /** Applied to every line a player receives; idempotent */
-    redactLine(line: LogLine): LogLine;
+    redactLine(line: LogLine, knows: (name: TextArg) => boolean): LogLine;
     /** One group of one throw; [] when nothing was thrown */
     diceFx(details: SystemSlot): DieFx[];
     /** The cast did not take effect */
