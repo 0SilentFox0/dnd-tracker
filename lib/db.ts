@@ -1,4 +1,4 @@
-import { PrismaClient } from '@prisma/client';
+import { type Prisma, PrismaClient } from '@prisma/client';
 
 import { capacity, type CapacityEnv } from '@/lib/config/capacity';
 import { contentLayer } from '@/lib/db/content-layer';
@@ -57,10 +57,13 @@ export function withSafePoolLimits(
     }
 }
 
+// typed as plain options: the rows keep `notes` in their type and come without it
+const options: Prisma.PrismaClientOptions = { omit: PRIVATE_COLUMNS };
+
 const basePrisma =
     globalForPrisma.prisma ??
-    (new PrismaClient({
-        omit: PRIVATE_COLUMNS,
+    new PrismaClient({
+        ...options,
         log:
             process.env.NODE_ENV === 'development'
                 ? ['query', 'error', 'warn']
@@ -71,7 +74,7 @@ const basePrisma =
             },
         },
         // Transaction mode (port 6543) has no prepared statements
-    }) as unknown as PrismaClient);
+    });
 
 if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = basePrisma;
 
