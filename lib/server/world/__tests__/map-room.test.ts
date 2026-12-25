@@ -12,7 +12,11 @@ import { limitsOf } from '@/lib/utils/billing/plan';
 
 const limit = limitsOf('free').worldMaps;
 
-const tx = { $executeRaw: vi.fn(), worldMap: { count: vi.fn() } };
+const tx = {
+    $queryRaw: vi.fn(),
+    $executeRaw: vi.fn(),
+    worldMap: { count: vi.fn() },
+};
 
 const run = () => assertWorldMapRoom(tx as never, 'c1');
 
