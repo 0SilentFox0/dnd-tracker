@@ -21,6 +21,9 @@ function DeviceSelect({ kind, label }: { kind: DeviceKind; label: string }) {
     const { devices, activeDeviceId, setActiveMediaDevice } =
         useMediaDeviceSelect({ kind });
 
+    // a refused permission leaves devices with an empty id, which Select refuses
+    const known = devices.filter((d) => d.deviceId);
+
     return (
         <SelectField
             aria-label={label}
@@ -28,11 +31,11 @@ function DeviceSelect({ kind, label }: { kind: DeviceKind; label: string }) {
             onValueChange={(id) =>
                 setActiveMediaDevice(id).catch(() => undefined)
             }
-            options={devices.map((d, i) => ({
+            options={known.map((d, i) => ({
                 value: d.deviceId,
                 label: d.label || `${label} ${i + 1}`,
             }))}
-            disabled={devices.length === 0}
+            disabled={known.length === 0}
         />
     );
 }
