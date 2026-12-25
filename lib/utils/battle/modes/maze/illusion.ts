@@ -88,7 +88,9 @@ export function mazeOpEvent(
     text: LogLine,
     kind: 'op' | 'reshuffle'
 ): NewBattleEvent {
-    const event = dmEvent(round, text);
+    const event = dmEvent(round, text, undefined, undefined, undefined, {
+        dmOnly: true,
+    });
 
     return {
         ...event,
