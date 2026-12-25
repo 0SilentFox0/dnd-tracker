@@ -46,17 +46,12 @@ const pointOf = (sheet: Sheet | undefined, nx = 0.5, ny = 0.5) => ({
     y: ny * (sheet?.height ?? 0),
 });
 
-export function useViewport({
-    panLocked = false,
-    wheelScrolls = false,
-    enabled = true,
-    containerRef: suppliedRef,
-    minZoom = DEFAULT_MIN_ZOOM,
-    maxZoom = DEFAULT_MAX_ZOOM,
-    crop,
-}: ViewportOptions = {}) {
-    const [view, setView] = useState<Camera>(IDENTITY);
-
+/** The zoom range and crop as the handlers read them: in a ref, so the handlers stay stable */
+function useSheetBounds(
+    minZoom: number,
+    maxZoom: number,
+    crop: SheetBounds['crop']
+) {
     const bounds = useRef<SheetBounds>({ min: minZoom, max: maxZoom });
 
     const cropX = crop?.x ?? 0;
@@ -83,6 +78,22 @@ export function useViewport({
         []
     );
 
+    return { bounds, limitsOf };
+}
+
+export function useViewport({
+    panLocked = false,
+    wheelScrolls = false,
+    enabled = true,
+    containerRef: suppliedRef,
+    minZoom = DEFAULT_MIN_ZOOM,
+    maxZoom = DEFAULT_MAX_ZOOM,
+    crop,
+}: ViewportOptions = {}) {
+    const [view, setView] = useState<Camera>(IDENTITY);
+
+    const { bounds, limitsOf } = useSheetBounds(minZoom, maxZoom, crop);
+
     const ownRef = useRef<HTMLDivElement>(null);
 
     const containerRef = suppliedRef ?? ownRef;
@@ -102,7 +113,7 @@ export function useViewport({
                 v.zoom > 1 || crop ? panCamera(v, dx, dy, limits) : v
             );
         },
-        [containerRef, limitsOf]
+        [bounds, containerRef, limitsOf]
     );
 
     const gestures = usePanPinch({
@@ -185,7 +196,7 @@ export function useViewport({
                     : { ...v, x: v.x * k, y: v.y * k }
             );
         },
-        [containerRef, limitsOf]
+        [bounds, containerRef, limitsOf]
     );
 
     return {

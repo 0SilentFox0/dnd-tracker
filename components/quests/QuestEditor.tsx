@@ -17,6 +17,40 @@ import {
 } from '@/lib/utils/quests/quest-input';
 import type { QuestInput, QuestView } from '@/types/quests';
 
+function QuestDeleteButton({
+    disabled,
+    remove,
+    onRemoved,
+}: {
+    disabled: boolean;
+    remove: () => Promise<unknown>;
+    onRemoved: () => void;
+}) {
+    const t = useTranslations('quests');
+
+    const confirm = useConfirm();
+
+    return (
+        <Button
+            type="button"
+            variant="destructive"
+            disabled={disabled}
+            onClick={async () => {
+                if (
+                    await confirm({
+                        title: t('deleteConfirm'),
+                        destructive: true,
+                        onConfirm: remove,
+                    })
+                )
+                    onRemoved();
+            }}
+        >
+            {t('delete')}
+        </Button>
+    );
+}
+
 export function QuestEditor({
     campaignId,
     quest,
@@ -29,8 +63,6 @@ export function QuestEditor({
     onClose(): void;
 }) {
     const t = useTranslations('quests');
-
-    const confirm = useConfirm();
 
     const actions = useQuestActions(campaignId);
 
@@ -111,26 +143,11 @@ export function QuestEditor({
                         onChange={(next) => set('objectives', next)}
                     />
                     {quest && (
-                        <Button
-                            type="button"
-                            variant="destructive"
+                        <QuestDeleteButton
                             disabled={pending}
-                            onClick={async () => {
-                                if (
-                                    await confirm({
-                                        title: t('deleteConfirm'),
-                                        destructive: true,
-                                        onConfirm: () =>
-                                            actions.remove.mutateAsync(
-                                                quest.id
-                                            ),
-                                    })
-                                )
-                                    onClose();
-                            }}
-                        >
-                            {t('delete')}
-                        </Button>
+                            remove={() => actions.remove.mutateAsync(quest.id)}
+                            onRemoved={onClose}
+                        />
                     )}
                 </form>
             </ResponsiveDialog>
