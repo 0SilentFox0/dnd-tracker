@@ -49,7 +49,7 @@ function aimClick(s: SceneState, p: GridPoint): MapClick {
         : { kind: 'reject', reason: textRef(REJECT.pickDirection) };
 }
 
-function pickClick(pick: MapPick | null, id: string): MapClick {
+export function pickClick(pick: MapPick | null, id: string): MapClick {
     const entry = pick?.targets.find((t) => t.id === id);
 
     if (!entry || entry.filteredOut)

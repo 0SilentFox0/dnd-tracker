@@ -108,18 +108,7 @@ export function buildSpellBookView({
     byLevel,
     selected,
     flags: { magic, attackDice, free, special, bypassCost, universalSlot },
-    targeting: {
-        targets,
-        namedTargets,
-        inRange,
-        filteredOut,
-        unseenPlace,
-        hover,
-        aimPreviewAt,
-        mapTargeting,
-        chain,
-        state,
-    },
+    targeting: { state, view: aiming },
     saveTargets,
     source: {
         grantsOf,
@@ -166,16 +155,8 @@ export function buildSpellBookView({
         spells,
         byLevel,
         selected,
-        targets,
-        namedTargets,
+        ...aiming,
         saveTargets,
-        hover,
-        aimPreviewAt,
-        mapTargeting,
-        chain,
-        inRange,
-        filteredOut,
-        unseenPlace,
         formulaOf: (s: BookSpell) => text(formulaOf(s)),
         wideningOf,
         definitionOf: spellDefinition,
@@ -221,7 +202,7 @@ export function buildSpellBookView({
             ),
         attackTargets:
             state.pick?.needsAttackRolls && attackDice
-                ? targets.filter((t) =>
+                ? aiming.targets.filter((t) =>
                       state.targetIds.includes(t.basicInfo.id)
                   )
                 : [],

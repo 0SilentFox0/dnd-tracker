@@ -122,7 +122,7 @@ export function useSpellBook(
 
     const targeting = useSpellBookTargets(caster, flow, dispatch);
 
-    const { targets, onMap, inRange, state } = targeting;
+    const { state, onMap, view: { targets, inRange } } = targeting;
 
     const saveTargets = spellSaveTargets(targets, state, scene.viewer);
 

@@ -157,9 +157,8 @@ export function useBattleSceneValue(
                   isDM: derived.viewer.isDM,
                   turn: derived.turn,
                   anyPending,
-                  attackReady: intents.attackReady,
+                  intents,
                   select,
-                  requestAttack: intents.requestAttack,
                   notify: (reason) => show(text(reason)),
               }
             : null

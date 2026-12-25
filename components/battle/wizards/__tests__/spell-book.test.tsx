@@ -7,6 +7,7 @@ import {
     fireEvent,
     screen,
     waitFor,
+    within,
 } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -737,6 +738,42 @@ describe('SpellBook', () => {
                 targets: [{ id: 'gob', reachable: false }],
                 selectedIds: [],
             });
+        });
+
+        it('ворога без токена обирають за іменем: чип веде до кидків і каста', async () => {
+            const { wrapper, caster, castSpell, gob } = onMap(['ray']);
+
+            gob.battleData.position = undefined;
+            render(<Harness caster={caster} />, { wrapper });
+
+            fireEvent.click(await screen.findByText('Палаючий промінь'));
+            fireEvent.click(
+                screen.getByRole('button', { name: /Обрати цілі/ })
+            );
+
+            const group = screen.getByRole('group', {
+                name: 'Не видно на карті',
+            });
+
+            expect(group.textContent).toBe('Не видно на картіГоблін');
+            fireEvent.click(within(group).getByRole('button'));
+
+            for (const n of [1, 2])
+                fireEvent.change(screen.getByLabelText(`Кубик ${n} (d6)`), {
+                    target: { value: '4' },
+                });
+            fireEvent.click(
+                screen.getByRole('button', { name: 'Далі · підсумок' })
+            );
+            fireEvent.click(
+                screen.getByRole('button', { name: /Застосувати/ })
+            );
+
+            await waitFor(() =>
+                expect(castSpell).toHaveBeenCalledWith(
+                    expect.objectContaining({ targetIds: ['gob'] })
+                )
+            );
         });
 
         it('одиночне: клік по токену одразу веде до вікна кидків, каст з обраною ціллю, карта звільняється', async () => {

@@ -126,7 +126,8 @@
       "hit": "Affected",
       "hitNone": "Nobody affected",
       "ally": "⚠ ally",
-      "chosen": "Chosen targets"
+      "chosen": "Chosen targets",
+      "unplaced": "Not visible on the map"
     },
     "summary": {
       "targets": "Targets: {targets}",

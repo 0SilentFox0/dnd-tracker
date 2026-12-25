@@ -1,32 +1,30 @@
 'use client';
 
-import { type Dispatch, useMemo } from 'react';
+import type { Dispatch } from 'react';
 
-import { useModeView } from '@/lib/hooks/battle/modes/useModeView';
 import {
     useBattleSceneData,
     useBattleSceneIntents,
 } from '@/lib/hooks/battle/scene/useBattleScene';
 import { useSeenParticipants } from '@/lib/hooks/battle/scene/useSeenParticipants';
-import { useUnseenPlace } from '@/lib/hooks/battle/scene/useUnseenPlace';
 import { useSpellMapTargeting } from '@/lib/hooks/battle/spells/useSpellMapTargeting';
+import { useSpellTargetReach } from '@/lib/hooks/battle/spells/useSpellTargetReach';
+import { isAirborne } from '@/lib/utils/abilities/engine/core/participants';
 import {
     spellAimTargets,
     type SpellFlowAction,
     type SpellFlowState,
-    spellTargetCandidates,
-    spellTargetInRange,
     withAllTargets,
     withChainTargets,
     withLiveAimTargets,
 } from '@/lib/utils/battle/flows';
 import { isOnMap, sightedTargets } from '@/lib/utils/battle/grid';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
+import { canInteract } from '@/lib/utils/battle/participant/off-map';
 import {
     skillAllTargets,
     spellChain,
 } from '@/lib/utils/battle/spell/spell-targeting';
-import { matchesTargetFilter } from '@/lib/utils/battle/spell/target-filter';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
 
@@ -63,46 +61,11 @@ export function useSpellBookTargets(
 
     const map = scene.battle.map ?? null;
 
-    const { visible } = useModeView();
-
     const seen = useSeenParticipants();
 
-    const pickSide =
-        flow.pick?.targetMode === 'template'
-            ? undefined
-            : flow.pick?.targetSide;
+    const reach = useSpellTargetReach(caster, flow.pick);
 
-    const targets = useMemo(
-        () =>
-            spellTargetCandidates(order, caster, pickSide, map).filter(visible),
-        [order, caster, pickSide, map, visible]
-    );
-
-    const filteredOut = (t: BattleParticipant) =>
-        !matchesTargetFilter(
-            t,
-            flow.pick?.filter,
-            {
-                spellLevel: flow.pick?.level ?? 0,
-                castLevel: flow.pick?.castLevel,
-            },
-            scene.battle.rules,
-            { caster: caster ?? undefined, map }
-        );
-
-    const unseenPlace = useUnseenPlace(caster);
-
-    const inRange = (t: BattleParticipant) =>
-        spellTargetInRange(
-            map,
-            caster,
-            t,
-            flow.pick?.range,
-            scene.battle.rules,
-            order
-        ) &&
-        !filteredOut(t) &&
-        !unseenPlace(t);
+    const { targets, filteredOut, inRange } = reach;
 
     const aimPick =
         flow.pick?.targetMode === 'template' ? flow.pick : undefined;
@@ -133,7 +96,22 @@ export function useSpellBookTargets(
     const mapTargeting =
         flow.step === 'targets' && onMap && flow.pick?.targetSide !== 'dead';
 
-    const mapCandidates = useMemo(() => targets.filter(isOnMap), [targets]);
+    // no token to click: offered by name, as a weapon attack does; a push needs the place it starts from
+    const unplaced =
+        mapTargeting && caster && !aimPick && !flow.pick?.destination
+            ? targets.filter(
+                  (t) =>
+                      !(isOnMap(t) && seen(t)) &&
+                      !t.battleData.reserved &&
+                      !isAirborne(t) &&
+                      canInteract(caster, t) &&
+                      inRange(t)
+              )
+            : [];
+
+    const mapCandidates = targets.filter(
+        (t) => isOnMap(t) || unplaced.includes(t)
+    );
 
     const hover = useSpellMapTargeting(flow, dispatch, {
         caster,
@@ -184,20 +162,21 @@ export function useSpellBookTargets(
     );
 
     return {
-        targets,
-        /** An area or a chain must not tell who stands unseen in its way; whom the caster chose by name stays. */
-        namedTargets: targets.filter(
-            (p) =>
-                seen(p) || (!aimPick && flow.targetIds.includes(p.basicInfo.id))
-        ),
-        onMap,
-        inRange,
-        filteredOut,
-        unseenPlace,
-        hover,
-        aimPreviewAt,
-        mapTargeting,
-        chain: chain.filter(seen),
         state,
+        onMap,
+        view: {
+            ...reach,
+            unplaced,
+            /** An area or a chain must not tell who stands unseen in its way; whom the caster chose by name stays. */
+            namedTargets: targets.filter(
+                (p) =>
+                    seen(p) ||
+                    (!aimPick && flow.targetIds.includes(p.basicInfo.id))
+            ),
+            hover,
+            aimPreviewAt,
+            mapTargeting,
+            chain: chain.filter(seen),
+        },
     };
 }

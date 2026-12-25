@@ -64,6 +64,12 @@ export function spellBookActions(context: SpellBookActionsContext) {
 
     const order = scene.battle.initiativeOrder;
 
+    const reachable = (id: string) => {
+        const target = order.find((p) => p.basicInfo.id === id);
+
+        return !target || inRange(target);
+    };
+
     const firstUsable = (who: BattleParticipant) =>
         slotLevels(who).find((l) => l.current > 0)?.level ?? 0;
 
@@ -127,11 +133,10 @@ export function spellBookActions(context: SpellBookActionsContext) {
             dispatch({ type: 'TO_TARGETS' });
         },
         toggleTarget: (id: string) => {
-            const target = order.find((p) => p.basicInfo.id === id);
-
-            if (target && !inRange(target)) return;
-
-            dispatch({ type: 'TOGGLE_TARGET', id });
+            if (reachable(id)) dispatch({ type: 'TOGGLE_TARGET', id });
+        },
+        pickTarget: (id: string) => {
+            if (reachable(id)) dispatch({ type: 'PICK_TARGET', id });
         },
         confirmTargets: () => {
             if (state !== flow && state.aim)

@@ -5,6 +5,9 @@ import { describe, expect, it, vi } from 'vitest';
 import { AttackType } from '@/lib/constants/battle';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 import { useParticipantClick } from '@/lib/hooks/battle/scene/useParticipantClick';
+import { textRef } from '@/lib/i18n/text-ref';
+import type { MapPick } from '@/lib/utils/battle/interaction';
+import { REJECT } from '@/lib/utils/battle/store/reject';
 import type { BattleAttack } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
@@ -31,6 +34,7 @@ function setup(
         anyPending?: boolean;
         attackReady?: boolean;
         meleeOnlyFar?: boolean;
+        mapPick?: MapPick;
     } = {}
 ) {
     const scene = fakeScene({ map, isMyTurn: opts.isMyTurn });
@@ -61,9 +65,12 @@ function setup(
             isDM: false,
             turn: value.turn,
             anyPending: opts.anyPending ?? false,
-            attackReady: opts.attackReady ?? true,
+            intents: {
+                attackReady: opts.attackReady ?? true,
+                mapPick: opts.mapPick ?? null,
+                requestAttack,
+            },
             select,
-            requestAttack,
             notify,
         })
     );
@@ -124,5 +131,50 @@ describe('useParticipantClick', () => {
             expect(select).toHaveBeenCalledWith('gob');
             expect(requestAttack).not.toHaveBeenCalled();
         }
+    });
+
+    it('while a spell picks its target the click picks it and does not attack', () => {
+        const onPick = vi.fn();
+
+        const mapPick = {
+            casterId: 'me',
+            targets: [{ id: 'gob', reachable: true }],
+            selectedIds: [],
+            onPick,
+        };
+
+        const { click, select, requestAttack } = setup({ mapPick });
+
+        click('gob');
+        expect(onPick).toHaveBeenCalledWith('gob');
+
+        click('ally');
+        expect(onPick).toHaveBeenCalledTimes(1);
+        expect(select).toHaveBeenCalledWith('ally');
+        expect(requestAttack).not.toHaveBeenCalled();
+    });
+
+    it.each([
+        [{ reachable: false }, 'outOfRange'],
+        [{ reachable: false, filteredOut: true }, 'badSpellTarget'],
+    ])('a target the spell cannot take is explained: %j', (entry, reason) => {
+        const onPick = vi.fn();
+
+        const { click, notify, requestAttack } = setup({
+            mapPick: {
+                casterId: 'me',
+                targets: [{ id: 'gob', ...entry }],
+                selectedIds: [],
+                onPick,
+            },
+        });
+
+        click('gob');
+
+        expect(onPick).not.toHaveBeenCalled();
+        expect(notify).toHaveBeenCalledWith(
+            textRef(REJECT[reason as keyof typeof REJECT])
+        );
+        expect(requestAttack).not.toHaveBeenCalled();
     });
 });
