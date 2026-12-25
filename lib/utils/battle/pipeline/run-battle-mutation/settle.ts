@@ -14,6 +14,7 @@ import {
 } from '@/lib/utils/battle/pipeline/post-mutation';
 import { sweepDeadZones } from '@/lib/utils/battle/spell/zone-triggers';
 import type { LoadedBattle } from '@/lib/utils/battle/store';
+import { currentMapOf } from '@/lib/utils/battle/store/current-map';
 import { planHolds } from '@/lib/utils/battle/turn/victory';
 
 /** Placement, zone sweep, victory, plan and mode settling on the planned result. */
@@ -31,10 +32,8 @@ export function settlePhase(args: {
             ? withPlan.scene.plan
             : loaded.meta.plan;
 
-    const mutatedMap =
-        withPlan.scene?.map !== undefined
-            ? withPlan.scene.map
-            : loaded.meta.map;
+    const mapOf = (result: MutationResult) =>
+        currentMapOf(result.scene, loaded.meta.map);
 
     const expired = isDryRun
         ? withPlan
@@ -42,12 +41,12 @@ export function settlePhase(args: {
               round: withPlan.scene?.round ?? loaded.scene.round,
               rules: loaded.meta.rules,
               rng: args.rng,
-              map: mutatedMap,
+              map: mapOf(withPlan),
               skip: args.skipGrantExpiry,
           });
 
     const unswept = withPlacement(
-        mutatedMap,
+        mapOf(expired),
         {
             status: loaded.scene.status,
             round: loaded.scene.round,
@@ -59,12 +58,10 @@ export function settlePhase(args: {
     );
 
     const swept = sweepDeadZones(
-        mutatedMap,
+        mapOf(unswept),
         unswept.participants,
         loaded.meta.rules
     );
-
-    const map = swept ?? mutatedMap;
 
     const placed = swept
         ? { ...unswept, scene: { ...unswept.scene, map: swept } }
@@ -72,7 +69,9 @@ export function settlePhase(args: {
 
     const victorious = withVictory(
         loaded.scene,
-        isDryRun ? placed : withModeAfterMutation(map, loaded.scene, placed),
+        isDryRun
+            ? placed
+            : withModeAfterMutation(mapOf(placed), loaded.scene, placed),
         loaded.meta.rules,
         planHolds(currentPlan)
     );
@@ -81,7 +80,11 @@ export function settlePhase(args: {
 
     const settled = withPlanSettled(currentPlan, victorious);
 
-    const ended = withoutTimedTerrainOnEnd(map, loaded.scene.status, settled);
+    const ended = withoutTimedTerrainOnEnd(
+        mapOf(settled),
+        loaded.scene.status,
+        settled
+    );
 
-    return withModeAfterSettle(ended.scene?.map ?? map, loaded.scene, ended);
+    return withModeAfterSettle(mapOf(ended), loaded.scene, ended);
 }

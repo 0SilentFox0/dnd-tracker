@@ -25,6 +25,7 @@ import {
     type NewBattleEvent,
     systemEvent,
 } from '@/lib/utils/battle/store';
+import { currentMapOf } from '@/lib/utils/battle/store/current-map';
 import { dismissExpiredSummons } from '@/lib/utils/battle/summon/dismiss';
 import { revertExpiredTransforms } from '@/lib/utils/battle/transform/revert';
 import {
@@ -113,7 +114,7 @@ export function withoutTimedTerrainOnEnd(
     )
         return result;
 
-    const current = result.scene.map !== undefined ? result.scene.map : map;
+    const current = currentMapOf(result.scene, map);
 
     const pruned = current
         ? pruneExpiredMapEffects(current, Number.POSITIVE_INFINITY)
@@ -218,7 +219,7 @@ export function withPlacement(
             ],
         };
 
-    const currentMap = result.scene?.map !== undefined ? result.scene.map : map;
+    const currentMap = currentMapOf(result.scene, map);
 
     const sensorless =
         currentMap &&

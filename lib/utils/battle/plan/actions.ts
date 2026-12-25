@@ -9,6 +9,7 @@ import {
 import { placeAtCells, revealReserve } from '@/lib/utils/battle/participant/reveal';
 import type { MutationResult } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { dmEvent } from '@/lib/utils/battle/store';
+import { currentMapOf } from '@/lib/utils/battle/store/current-map';
 import type { Rng } from '@/lib/utils/common/rng';
 import type { Ruleset } from '@/lib/utils/rules';
 import type { BattleAudioCommand } from '@/types/audio';
@@ -68,8 +69,7 @@ export function applyPlanAction(
     action: PlanAction,
     ctx: PlanCtx
 ): ApplyOutcome {
-    const map =
-        result.scene?.map !== undefined ? result.scene.map : ctx.map;
+    const map = currentMapOf(result.scene, ctx.map);
 
     const noMap = () =>
         skip(result, ctx, textRef('battleLog.dm.planSkipNoMap'));

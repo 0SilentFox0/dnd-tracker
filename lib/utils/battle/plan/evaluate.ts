@@ -5,6 +5,7 @@ import { detectEvents, eventMatches, type PlanFrame } from './events';
 import { textRef } from '@/lib/i18n/text-ref';
 import type { MutationResult } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { dmEvent } from '@/lib/utils/battle/store';
+import { currentMapOf } from '@/lib/utils/battle/store/current-map';
 import type { BattlePlan } from '@/types/battle-plan';
 
 const planEvent = (
@@ -91,10 +92,7 @@ export function evaluatePlan(
                 ...ctx,
                 round: after.round,
                 turnIndex: after.turnIndex,
-                map:
-                    current.scene?.map !== undefined
-                        ? current.scene.map
-                        : ctx.map,
+                map: currentMapOf(current.scene, ctx.map),
             });
 
             current = out.result;

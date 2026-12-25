@@ -19,6 +19,7 @@ import type {
     LoadedBattle,
 } from '@/lib/utils/battle/store';
 import { eventToBattleAction } from '@/lib/utils/battle/store';
+import { currentMapOf } from '@/lib/utils/battle/store/current-map';
 import { planHolds } from '@/lib/utils/battle/turn/victory';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
@@ -59,7 +60,7 @@ function mapAfter(
     meta: BattleMeta,
     scene: MutationResult['scene']
 ): BattleMapConfig | null {
-    const map = scene?.map !== undefined ? scene.map : meta.map;
+    const map = currentMapOf(scene, meta.map);
 
     // map-update composes its own map from the new library version
     if (!map || scene?.mapState === undefined || scene.mapRef) return map;

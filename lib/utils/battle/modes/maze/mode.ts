@@ -24,6 +24,7 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { textRef } from '@/lib/i18n/text-ref';
 import { inPlay } from '@/lib/utils/abilities/engine/core/participants';
+import { currentMapOf } from '@/lib/utils/battle/store/current-map';
 import { BattleRuleError } from '@/lib/utils/battle/store/errors';
 import { LIGHT_TEXTS } from '@/lib/utils/battle/vision/texts';
 import type { BattleMapConfig, MazeConfig } from '@/types/battle-grid';
@@ -41,7 +42,7 @@ export const mazeMode: MapModeDefinition<MazeConfig> = {
         afterMutation: ({ map, scene, result }) =>
             withMazeAwareness(map, scene, result),
         afterSettle: ({ map, scene, result }) =>
-            pruneIllusion(result.scene?.map ?? map, scene, result),
+            pruneIllusion(currentMapOf(result.scene, map), scene, result),
         blockedText: (maze) => (maze.dark ? API_ERRORS.MAZE_DARK : null),
         placeAll: ({ map, config, participants }) => {
             const grid = mazeGridOf({ ...map, maze: config });
