@@ -1,7 +1,7 @@
 'use client';
 
 import { CORE_ABILITY_SCORES } from '@/lib/constants/abilities';
-import { useCampaignRules } from '@/lib/hooks/campaigns';
+import { useCampaignSystemSelection } from '@/lib/hooks/campaigns';
 import { composition } from '@/lib/utils/rules/systems/catalog';
 import { SYSTEM_META, type SystemMeta } from '@/lib/utils/rules/systems/meta';
 
@@ -10,11 +10,11 @@ export interface Abbreviations {
     stats: readonly ('hitPoints' | 'armorClass' | 'spellSaveDC')[];
 }
 
-/** The short names the rules of a campaign use; undefined until the rules load */
+/** The short names the rules of a campaign use; undefined while the system is unknown */
 export function useCampaignAbbreviations(
     campaignId: string
 ): Abbreviations | undefined {
-    const system = useCampaignRules(campaignId).data?.system;
+    const system = useCampaignSystemSelection(campaignId);
 
     if (!system) return undefined;
 
