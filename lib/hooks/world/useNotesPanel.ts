@@ -41,7 +41,13 @@ export function useNotesPanel({
 
     const activeTab: NotesTab = isDM ? 'public' : tab;
 
-    const [text, setText] = useState('');
+    // one draft per marker: the panel stays mounted while the marker changes
+    const [drafts, setDrafts] = useState<Record<string, string>>({});
+
+    const text = drafts[markerId] ?? '';
+
+    const setText = (value: string) =>
+        setDrafts((d) => ({ ...d, [markerId]: value }));
 
     const [characterId, setCharacterId] = useState('');
 
@@ -66,15 +72,19 @@ export function useNotesPanel({
 
         const author = isDM ? undefined : characterId || heroes[0]?.id;
 
+        const sent = text;
+
         if (
             await create.mutateOk({
                 markerId,
-                text: text.trim(),
+                text: sent.trim(),
                 visibility: activeTab,
                 ...(author ? { characterId: author } : {}),
             })
         )
-            setText('');
+            setDrafts((d) =>
+                d[markerId] === sent ? { ...d, [markerId]: '' } : d
+            );
     };
 
     const saveEdit = async () => {
