@@ -160,6 +160,19 @@ function switchMode(
     );
 }
 
+function FormulaHints({ variables }: { variables: readonly string[] }) {
+    const t = useTranslations('abilities.fields');
+
+    return (
+        <>
+            <p className="text-xs text-muted-foreground">
+                {t('variables', { list: variables.join(', ') })}
+            </p>
+            <p className="text-xs text-muted-foreground">{t('formulaDice')}</p>
+        </>
+    );
+}
+
 export function AmountField({
     id,
     value,
@@ -269,16 +282,7 @@ export function AmountField({
                     />
                 )}
             </div>
-            {mode === 'formula' && (
-                <>
-                    <p className="text-xs text-muted-foreground">
-                        {t('variables', { list: variables.join(', ') })}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                        {t('formulaDice')}
-                    </p>
-                </>
-            )}
+            {mode === 'formula' && <FormulaHints variables={variables} />}
         </div>
     );
 }

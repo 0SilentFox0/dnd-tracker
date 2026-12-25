@@ -29,6 +29,29 @@ type FeatFormTabId = 'basics' | 'abilities' | 'choices';
 const choicesSlotOf = (system: SystemSelection | undefined) =>
     system && systemUiOf(system.key, system.modules).hero?.FeatFormTabs?.Choices;
 
+function FeatFormSide({
+    campaignId,
+    preview,
+}: {
+    campaignId: string;
+    preview: FeatData;
+}) {
+    const tc = useTranslations('common');
+
+    return (
+        <>
+            <HudSection title={tc('ui.previewTitle')}>
+                <FeatPreviewCard feat={preview} />
+            </HudSection>
+            <SourceNotes
+                campaignId={campaignId}
+                kind="feats"
+                targetId={preview.id}
+            />
+        </>
+    );
+}
+
 export function FeatForm({
     campaignId,
     feat,
@@ -133,18 +156,7 @@ export function FeatForm({
                     }}
                 />
             }
-            side={
-                <>
-                    <HudSection title={tc('ui.previewTitle')}>
-                        <FeatPreviewCard feat={preview} />
-                    </HudSection>
-                    <SourceNotes
-                        campaignId={campaignId}
-                        kind="feats"
-                        targetId={id}
-                    />
-                </>
-            }
+            side={<FeatFormSide campaignId={campaignId} preview={preview} />}
         >
             <HudForm
                 id={FORM_ID}
