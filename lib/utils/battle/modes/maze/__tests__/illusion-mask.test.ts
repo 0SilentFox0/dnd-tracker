@@ -12,11 +12,11 @@ import {
     mazeMap,
 } from '@/lib/utils/battle/modes/maze/__tests__/fixtures';
 import {
-    maskAction,
     maskBattleBy,
     maskParticipant,
 } from '@/lib/utils/battle/modes/maze/illusion-mask';
 import { canSeeExactStats, turnQueue } from '@/lib/utils/battle/view';
+import { renameAction } from '@/lib/utils/battle/view/rename';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleAction } from '@/types/battle-actions';
 import type { IllusionPair } from '@/types/battle-grid';
@@ -196,7 +196,7 @@ describe('maskAction / maskMazeFxAction', () => {
             log: undefined,
         } as unknown as BattleAction;
 
-        expect(maskAction(own, viewFor('u1')!.disguiseOf!)).toBe(own);
+        expect(renameAction(own, viewFor('u1')!.disguiseOf!)).toBe(own);
     });
 
     it('системний запис без цілей, де згадано партнера, теж маскується', () => {
@@ -218,7 +218,7 @@ describe('maskAction / maskMazeFxAction', () => {
 
         expect(view.disguiseNames).toEqual(new Map([['Godric', 'Vampire']]));
         expect(
-            maskAction(system, view.disguiseOf!, view.disguiseNames).log?.[0]
+            renameAction(system, view.disguiseOf!, view.disguiseNames).log?.[0]
         ).toMatchObject({ params: { hero: 'Vampire', target: 'Cora' } });
         expect(maskMazeFxAction(view, system).log?.[0]).toMatchObject({
             params: { hero: 'Vampire' },
@@ -360,12 +360,12 @@ describe('витоки справжнього імені партнера', () =
     it("рядкові записи й resultText маскуються точним ім'ям", () => {
         const view = viewFor('u1')!;
 
-        const out = maskAction(plain, view.disguiseOf!, view.disguiseNames);
+        const out = renameAction(plain, view.disguiseOf!, view.disguiseNames);
 
         expect(out.resultText).toBe('Spotted: Zehir, Vampire, Cora');
         expect(out.log?.[0]).toBe('Start: Vampire joined');
         expect(
-            maskAction(
+            renameAction(
                 plain,
                 viewFor('u3')!.disguiseOf ?? (() => undefined),
                 viewFor('u3')!.disguiseNames
@@ -384,7 +384,7 @@ describe('витоки справжнього імені партнера', () =
         })!;
 
         expect(
-            maskAction(plain, v.disguiseOf!, v.disguiseNames).resultText
+            renameAction(plain, v.disguiseOf!, v.disguiseNames).resultText
         ).toBe(plain.resultText);
     });
 
@@ -463,7 +463,7 @@ describe('імена як токени у довших рядках', () => {
     it('кілька імен в одному рядку params: партнер міняється, інші ні', () => {
         const view = viewFor('u1')!;
 
-        const out = maskAction(joined, view.disguiseOf!, view.disguiseNames);
+        const out = renameAction(joined, view.disguiseOf!, view.disguiseNames);
 
         expect(
             (out.log?.[0] as unknown as { params: { list: string } }).params
@@ -475,7 +475,7 @@ describe('імена як токени у довших рядках', () => {
         const view = viewFor('u1')!;
 
         expect(
-            maskAction(joined, view.disguiseOf!, view.disguiseNames).log?.[1]
+            renameAction(joined, view.disguiseOf!, view.disguiseNames).log?.[1]
         ).toBe('Godricson, Vampire and Vampire.');
     });
 
@@ -577,7 +577,7 @@ describe('маскування окремих слів імені', () => {
             isDM: false,
         })!;
 
-        return maskAction(
+        return renameAction(
             {
                 ...log,
                 actorId: 'system',

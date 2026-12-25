@@ -3,7 +3,6 @@ import { type MazeGrid, mazeGridOf } from './grid';
 import { disguiseFor, illusionPairs } from './illusion';
 import type { DisguiseOf } from './illusion-mask';
 import { mazeLitScene } from './light';
-import nameTitles from './name-titles.json';
 import { isMazeHero, isPlaced } from './status';
 import {
     seesParticipant,
@@ -22,11 +21,12 @@ import {
 } from '@/lib/utils/abilities/engine/core/participants';
 import { cellKey } from '@/lib/utils/battle/grid/geometry';
 import type { DmIds } from '@/lib/utils/battle/participant/control-ownership';
+import { renamesOf } from '@/lib/utils/battle/view/rename';
 import { canSee, type CanSeeScene } from '@/lib/utils/battle/vision/can-see';
 import { isUnseenInvisible } from '@/lib/utils/battle/vision/invisible';
 import { playerIdsOf } from '@/lib/utils/battle/vision/lookers';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig, IllusionPair } from '@/types/battle-grid';
 
 export type MazeRole = 'dm' | 'player' | 'spectator';
 
@@ -67,7 +67,7 @@ const isLiveHero = (p: BattleParticipant) =>
     !isEscaped(p) &&
     isPlaced(p);
 
-const isOwnOnField = (p: BattleParticipant) =>
+export const isOwnOnField = (p: BattleParticipant) =>
     p.basicInfo.side === ParticipantSide.ALLY &&
     p.combatStats.status !== CombatStatus.DEAD &&
     !isEscaped(p) &&
@@ -77,6 +77,23 @@ const isOwnOnField = (p: BattleParticipant) =>
 export const mazeViewHeroes = (
     participants: BattleParticipant[]
 ): BattleParticipant[] => participants.filter(isOwnOnField);
+
+/** Whom the heroes `viewerIds` of one player take for somebody else; a player of both heroes of a pair is not deceived */
+export function disguiseSeenBy(
+    pairs: IllusionPair[],
+    viewerIds: string[]
+): DisguiseOf | undefined {
+    const seen = pairs.filter(
+        (p) => !(viewerIds.includes(p.a) && viewerIds.includes(p.b))
+    );
+
+    return seen.length === 0
+        ? undefined
+        : (targetId) =>
+              viewerIds
+                  .map((v) => disguiseFor(seen, v, targetId))
+                  .find(Boolean);
+}
 
 /** What a player with the heroes `own` sees */
 function sightOf(
@@ -116,6 +133,28 @@ function sightOf(
     return { cells, visibleIds };
 }
 
+/** The heroes on the field by player; with none of them there, the party's other allies */
+function partiesOf(
+    participants: BattleParticipant[],
+    userIds: readonly (string | null)[]
+): BattleParticipant[][] {
+    const onField = participants.filter(isOwnOnField);
+
+    const parties = userIds
+        .map((id) => onField.filter((p) => p.basicInfo.controlledBy === id))
+        .filter((own) => own.length > 0);
+
+    return parties.length ? parties : [onField];
+}
+
+/** The cells the players `userIds` see together */
+export const partyCellsOf = (
+    grid: MazeGrid,
+    participants: BattleParticipant[],
+    userIds: readonly (string | null)[]
+): ReadonlySet<string> =>
+    unionVision(grid, viewersOf(partiesOf(participants, userIds).flat()));
+
 /** Whom the players `userIds` see, each with their own heroes; with none of them on the field through the party's other allies there */
 function partySees(
     map: BattleMapConfig,
@@ -123,16 +162,10 @@ function partySees(
     participants: BattleParticipant[],
     userIds: readonly (string | null)[]
 ): ReadonlySet<string> {
-    const onField = participants.filter(isOwnOnField);
-
-    const parties = userIds
-        .map((id) => onField.filter((p) => p.basicInfo.controlledBy === id))
-        .filter((own) => own.length > 0);
-
     const litScene = mazeLitScene(map, grid, participants);
 
     return new Set(
-        (parties.length ? parties : [onField]).flatMap((own) => [
+        partiesOf(participants, userIds).flatMap((own) => [
             ...sightOf(own, participants, grid, litScene).visibleIds,
         ])
     );
@@ -205,19 +238,6 @@ export function deriveMazeView({
 
     const base = { mazeDark: maze.dark, partyCells: null, markedIds: NO_IDS };
 
-    const disguiseOfViewers = (viewerIds: string[]): DisguiseOf | undefined => {
-        const seen = pairs.filter(
-            (p) => !(viewerIds.includes(p.a) && viewerIds.includes(p.b))
-        );
-
-        return seen.length === 0
-            ? undefined
-            : (targetId) =>
-                  viewerIds
-                      .map((v) => disguiseFor(seen, v, targetId))
-                      .find(Boolean);
-    };
-
     if (isDM && !asHeroId) {
         return {
             ...base,
@@ -280,7 +300,7 @@ export function deriveMazeView({
         mazeLitScene(map, grid, participants)
     );
 
-    const disguiseOf = disguiseOfViewers(own.map(idOf));
+    const disguiseOf = disguiseSeenBy(pairs, own.map(idOf));
 
     return {
         ...base,
@@ -290,7 +310,7 @@ export function deriveMazeView({
         ownIds: new Set(own.map(idOf)),
         disguiseOf,
         ...(disguiseOf && {
-            disguiseNames: disguiseNamesOf(participants, disguiseOf),
+            disguiseNames: renamesOf(participants, disguiseOf),
         }),
         showWalls: (edge) => edgeCells(edge).some((c) => cells.has(cellKey(c))),
         showTeleportLinks: false,
@@ -300,51 +320,3 @@ export function deriveMazeView({
         dark: maze.dark,
     };
 }
-
-const NAME_TITLES: ReadonlySet<string> = new Set(nameTitles);
-
-const nameTokens = (name: string) =>
-    name
-        .split(/[^\p{L}\p{N}'’ʼ]+/u)
-        .filter(
-            (t) => t.length >= 3 && /^\p{Lu}/u.test(t) && !NAME_TITLES.has(t)
-        );
-
-const disguiseNamesOf = (
-    participants: BattleParticipant[],
-    disguiseOf: DisguiseOf
-): ReadonlyMap<string, string> => {
-    const count = new Map<string, number>();
-
-    for (const p of participants)
-        count.set(p.basicInfo.name, (count.get(p.basicInfo.name) ?? 0) + 1);
-
-    const tokenOwners = new Map<string, number>();
-
-    for (const p of participants)
-        for (const t of new Set(nameTokens(p.basicInfo.name)))
-            tokenOwners.set(t, (tokenOwners.get(t) ?? 0) + 1);
-
-    const names = new Map<string, string>();
-
-    for (const p of participants) {
-        const d = disguiseOf(idOf(p));
-
-        if (!d || count.get(p.basicInfo.name) !== 1) continue;
-
-        names.set(p.basicInfo.name, d.name);
-
-        for (const t of nameTokens(p.basicInfo.name))
-            if (tokenOwners.get(t) === 1 && !count.has(t)) names.set(t, d.name);
-    }
-
-    const keys = [...names.keys()];
-
-    for (const {
-        basicInfo: { name },
-    } of participants)
-        if (!names.has(name) && keys.some((k) => name.includes(k)))
-            names.set(name, name);
-
-    return names;
-};

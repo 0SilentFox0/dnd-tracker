@@ -1,6 +1,5 @@
 import {
     type DisguiseOf,
-    maskAction,
     maskEffectMap,
     maskParticipantBy,
     maskQueueBy,
@@ -16,6 +15,7 @@ import {
     filterQueueByView,
     type QueueEntry,
 } from '@/lib/utils/battle/view/queue';
+import { renameAction } from '@/lib/utils/battle/view/rename';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
 import type { BattleAction } from '@/types/battle-actions';
 
@@ -94,7 +94,7 @@ export function maskMazeFxAction(
     action: BattleAction
 ): BattleAction {
     const e = view?.disguiseOf
-        ? maskAction(action, view.disguiseOf, view.disguiseNames)
+        ? renameAction(action, view.disguiseOf, view.disguiseNames)
         : action;
 
     if (!hidesFrom(view)) return e;
@@ -215,7 +215,7 @@ function disguiseScene<T extends MazeMaskable>(
         battle: {
             ...scene.battle,
             battleLog: (scene.battle.battleLog ?? []).map((e) =>
-                maskAction(e, disguiseOf, names)
+                renameAction(e, disguiseOf, names)
             ),
             ...(initiativeOrder && { initiativeOrder: by(initiativeOrder) }),
         },
