@@ -9,6 +9,7 @@ import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { resetTurnState } from '@/lib/utils/battle/turn/turn-state';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
+import { withConditionRule } from '@/systems/wfrp/rules/conditions/condition-rules';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
 import {
@@ -142,6 +143,25 @@ describe('conditionTestMutation', () => {
         ).toThrow(WFRP_ERRORS.CONDITION_TEST_UNAVAILABLE);
         expect(() =>
             conditionTestMutation(ctx(), body({ condition: 'poisoned' }))
+        ).toThrow(WFRP_ERRORS.CONDITION_TEST_UNAVAILABLE);
+    });
+
+    it('unavailable for a locked condition with no test of its own', () => {
+        const c = ctx();
+
+        const [h, ...rest] = c.participants;
+
+        expect(() =>
+            conditionTestMutation(
+                {
+                    ...c,
+                    participants: [
+                        withConditionRule(h, 'bleeding', { lock: true }),
+                        ...rest,
+                    ],
+                },
+                body()
+            )
         ).toThrow(WFRP_ERRORS.CONDITION_TEST_UNAVAILABLE);
     });
 

@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { fateSpendsOn } from '../../rules/combat/fate';
 import { isWfrpConditionKey } from '../../rules/conditions/catalog';
+import { conditionLocked } from '../../rules/conditions/condition-rules';
 import { reduceWfrpConditionIn } from '../../rules/conditions/reduce';
 import { spentFortune } from '../../rules/percentile/fortune';
 import { wfrpState, withWfrpState } from '../../rules/state';
@@ -54,6 +55,7 @@ export function fortuneConditionMutation(
     if (
         !isWfrpConditionKey(key) ||
         (wfrpState(actor).fortune ?? 0) < 1 ||
+        conditionLocked(actor, key) ||
         !conditions.list(actor).some((c) => c.key === key)
     )
         throw unavailable();

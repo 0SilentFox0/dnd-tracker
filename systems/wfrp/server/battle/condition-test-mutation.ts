@@ -62,9 +62,11 @@ export function conditionTestMutation(
 
     const info = conditions.catalog.find((c) => c.key === body.condition);
 
+    const rule = conditionRuleOf(actor, body.condition);
+
     if (
         !info ||
-        (info.endTest === null && !conditionRuleOf(actor, body.condition)?.endTest) ||
+        (!rule?.endTest && (info.endTest === null || rule?.lock)) ||
         !conditions.list(actor).some((c) => c.key === body.condition) ||
         (wfrpState(actor).conditionTests ?? []).includes(body.condition)
     )

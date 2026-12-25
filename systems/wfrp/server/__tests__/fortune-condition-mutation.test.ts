@@ -7,6 +7,7 @@ import { context } from '@/lib/server/battles/__tests__/mutations/fixtures';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { RulesetSchema } from '@/lib/utils/rules/schema';
 import { applyWfrpCondition } from '@/systems/wfrp/rules/conditions/apply';
+import { withConditionRule } from '@/systems/wfrp/rules/conditions/condition-rules';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
 
@@ -69,6 +70,18 @@ describe('canon: Fortune removes a condition (p133, p184)', () => {
                 ...body,
                 condition: 'blinded',
             })
+        ).toThrow('wfrpErrors.fortuneConditionUnavailable');
+    });
+
+    it('keeps the Fortune point when the condition is locked by its spell', () => {
+        const c = ctxOf(canon, 2);
+
+        const locked = c.participants.map((p) =>
+            withConditionRule(p, 'bleeding', { lock: true })
+        );
+
+        expect(() =>
+            fortuneConditionMutation({ ...c, participants: locked }, body)
         ).toThrow('wfrpErrors.fortuneConditionUnavailable');
     });
 
