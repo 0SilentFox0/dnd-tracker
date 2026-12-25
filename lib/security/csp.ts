@@ -4,7 +4,20 @@ export const CSP_REPORT_PATH = '/api/csp-report';
 export const CSP_REPORT_GROUP = 'csp-endpoint';
 
 /** Paths rendered dynamically on every request, so Next can stamp the per-request nonce on its scripts. */
-export const NONCE_PATH_PREFIXES = ['/campaigns'];
+export const NONCE_PATH_PREFIXES = [
+    '/admin',
+    '/campaigns',
+    '/feedback',
+    '/forgot-password',
+    '/help',
+    '/join',
+    '/library',
+    '/profile',
+    '/reset-password',
+    '/settings',
+    '/sign-in',
+    '/sign-up',
+];
 
 /** Flip once the report-only nonce policy is clean in production reports. */
 export const NONCE_CSP_ENFORCED = false;
@@ -115,8 +128,8 @@ export function nonceCsp(nonce: string, enforced = NONCE_CSP_ENFORCED): string {
     ].join('; ');
 }
 
-export function nonceCspHeaderName(): string {
-    return NONCE_CSP_ENFORCED
+export function nonceCspHeaderName(enforced = NONCE_CSP_ENFORCED): string {
+    return enforced
         ? 'Content-Security-Policy'
         : 'Content-Security-Policy-Report-Only';
 }

@@ -97,5 +97,18 @@ export const config = {
         '/uk/blog/:path*',
         '/features/:path*',
         '/uk/features/:path*',
+        // NONCE_PATH_PREFIXES again (the matcher must be literal): `/join/a.png` is a page too
+        '/admin/:path*',
+        '/campaigns/:path*',
+        '/feedback/:path*',
+        '/forgot-password/:path*',
+        '/help/:path*',
+        '/join/:path*',
+        '/library/:path*',
+        '/profile/:path*',
+        '/reset-password/:path*',
+        '/settings/:path*',
+        '/sign-in/:path*',
+        '/sign-up/:path*',
     ],
 };

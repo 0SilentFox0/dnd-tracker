@@ -32,6 +32,7 @@ export const RATCHET_TESTS = [
     'lib/__tests__/registry-cycles.test.ts',
     'lib/__tests__/route-guards.test.ts',
     'lib/__tests__/route-no-prisma.test.ts',
+    'lib/security/__tests__/nonce-scope.test.ts',
     'lib/__tests__/script-db-guard.test.ts',
     'lib/__tests__/side-effect-imports.test.ts',
     'lib/__tests__/server-entry-imports.test.ts',
