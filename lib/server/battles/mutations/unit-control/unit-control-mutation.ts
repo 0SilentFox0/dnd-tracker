@@ -46,7 +46,7 @@ function assign(
         ctx.participants,
         body.participantId,
         body.controlledBy,
-        ctx.userId
+        ctx.meta.dmUserIds ?? ctx.userId
     );
 
     if ('error' in result)
@@ -70,7 +70,7 @@ function assign(
 function random(ctx: BattleMutationContext) {
     const { participants, assigned } = randomizeUnitControl(
         ctx.participants,
-        ctx.userId,
+        ctx.meta.dmUserIds ?? ctx.userId,
         rngOf(ctx)
     );
 

@@ -122,7 +122,7 @@ describe('off-map state', () => {
         );
 
         const hidden = fogSightOfPlayers(
-            { map: null },
+            { map: null, dmUserIds: null },
             [mine, foe, placed('plain', { at: { x: 5, y: 5 } })]
         ).hiddenIds;
 

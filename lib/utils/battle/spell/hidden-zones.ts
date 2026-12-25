@@ -1,10 +1,14 @@
-import { CONTROLLED_BY_DM } from '@/lib/constants/characters';
+import {
+    controlledByDm,
+    type DmIds,
+} from '@/lib/utils/battle/participant/control-ownership';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
 interface ZoneViewer {
     userId: string | null;
     isDM: boolean;
+    dmUserIds?: DmIds;
 }
 
 /** The map as a viewer may draw it: hidden zones show only to the DM and the caster's controller. */
@@ -63,7 +67,7 @@ export function withoutDmSensors(
 
     const dmIds = new Set(
         participants
-            .filter((p) => p.basicInfo.controlledBy === CONTROLLED_BY_DM)
+            .filter((p) => controlledByDm(p, viewer.dmUserIds ?? null))
             .map((p) => p.basicInfo.id)
     );
 

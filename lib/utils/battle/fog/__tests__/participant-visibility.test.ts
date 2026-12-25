@@ -43,19 +43,19 @@ describe('fogHiddenIds', () => {
     const all = [unit('hero', 'a', 1), unit('near', 'dm', 3), unit('far', 'dm', 15)];
 
     it('is empty when fog is off or there is no map', () => {
-        expect(fogHiddenIds({ map }, all, ['a']).size).toBe(0);
-        expect(fogHiddenIds({ map: null, fog: vision }, all, ['a']).size).toBe(0);
+        expect(fogHiddenIds({ map, dmUserIds: null }, all, ['a']).size).toBe(0);
+        expect(fogHiddenIds({ map: null, fog: vision, dmUserIds: null }, all, ['a']).size).toBe(0);
     });
 
     it('hides placed participants outside the viewer vision', () => {
-        expect([...fogHiddenIds({ map, fog: vision }, all, ['a'])]).toEqual(['far']);
+        expect([...fogHiddenIds({ map, fog: vision, dmUserIds: null }, all, ['a'])]).toEqual(['far']);
     });
 
     it('a participant is hidden only if no viewer sees it', () => {
         const both = [...all, unit('hero2', 'b', 15)];
 
-        expect(fogHiddenIds({ map, fog: vision }, both, ['a', 'b']).size).toBe(0);
-        expect([...fogHiddenIds({ map, fog: vision }, both, ['a'])]).toEqual(['far', 'hero2']);
+        expect(fogHiddenIds({ map, fog: vision, dmUserIds: null }, both, ['a', 'b']).size).toBe(0);
+        expect([...fogHiddenIds({ map, fog: vision, dmUserIds: null }, both, ['a'])]).toEqual(['far', 'hero2']);
     });
 
     it('a viewer with no units sees nothing but unplaced participants are not hidden', () => {
@@ -63,7 +63,7 @@ describe('fogHiddenIds', () => {
 
         delete unplaced.battleData.position;
 
-        expect([...fogHiddenIds({ map, fog: vision }, [unplaced, ...all], [null])].sort()).toEqual([
+        expect([...fogHiddenIds({ map, fog: vision, dmUserIds: null }, [unplaced, ...all], [null])].sort()).toEqual([
             'far',
             'hero',
             'near',
@@ -84,13 +84,13 @@ describe('fogSightOfPlayers', () => {
     it('an enemy seen only by a teammate is visible to every player', () => {
         const all = [unit('h1', 'a', 1), unit('h2', 'b', 15), foe('e', 16)];
 
-        expect(fogSightOfPlayers({ map, fog: vision }, all).hiddenIds.size).toBe(0);
+        expect(fogSightOfPlayers({ map, fog: vision, dmUserIds: null }, all).hiddenIds.size).toBe(0);
     });
 
     it('a DM-controlled ally shares its vision with the players', () => {
         const all = [unit('h1', 'a', 1), unit('summon', 'dm', 15), foe('e', 16)];
 
-        expect(fogSightOfPlayers({ map, fog: vision }, all).hiddenIds.size).toBe(0);
+        expect(fogSightOfPlayers({ map, fog: vision, dmUserIds: null }, all).hiddenIds.size).toBe(0);
     });
 
     it('a downed hero stays known to its owner and allies; a fallen enemy is hidden', () => {
@@ -102,7 +102,7 @@ describe('fogSightOfPlayers', () => {
 
         dead.combatStats.status = CombatStatus.DEAD;
 
-        const hidden = fogSightOfPlayers({ map, fog: vision }, [unit('h1', 'a', 1), down, dead]).hiddenIds;
+        const hidden = fogSightOfPlayers({ map, fog: vision, dmUserIds: null }, [unit('h1', 'a', 1), down, dead]).hiddenIds;
 
         expect([...hidden]).toEqual(['e']);
     });

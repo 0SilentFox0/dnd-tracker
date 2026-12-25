@@ -27,6 +27,8 @@ import { participant } from '@/lib/server/battles/__tests__/mutations/fixtures';
 import { fogSightOfPlayers } from '@/lib/utils/battle/fog/participant-visibility';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 
+const SCENE = { map: MAP, fog: FOG, dmUserIds: null };
+
 describe.each([
     ['d20', D20],
     ['wfrp', WFRP_RULES],
@@ -36,9 +38,10 @@ describe.each([
     const party = [hero, near, far, further];
 
     it('the fixture hides exactly the far enemies from the players', () => {
-        expect([
-            ...fogSightOfPlayers({ map: MAP, fog: FOG }, party).hiddenIds,
-        ]).toEqual(['far', 'further']);
+        expect([...fogSightOfPlayers(SCENE, party).hiddenIds]).toEqual([
+            'far',
+            'further',
+        ]);
     });
 
     it.each([
@@ -279,11 +282,7 @@ describe.each([
         const chain = area({ chain: true, maxTargets: 2 });
 
         expect(
-            fogSightOfPlayers({ map: MAP, fog: FOG }, [
-                hero,
-                near,
-                next,
-            ]).hiddenIds.has('next')
+            fogSightOfPlayers(SCENE, [hero, near, next]).hiddenIds.has('next')
         ).toBe(true);
         expect(
             hurt(

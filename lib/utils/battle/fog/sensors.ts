@@ -1,3 +1,4 @@
+import type { ParticipantSide } from '@/lib/constants/battle';
 import { isEscaped } from '@/lib/utils/abilities/engine/core/participants';
 import { gridOf } from '@/lib/utils/battle/grid/geometry';
 import { centreCell } from '@/lib/utils/battle/grid/map-scene';
@@ -16,7 +17,7 @@ export interface ResolvedSensor {
     sensor: SpellSensor;
     centre: GridPoint;
     owner: string;
-    side: string;
+    side: ParticipantSide;
 }
 
 type Concentration = NonNullable<SpellSensor['concentrationOf']>;

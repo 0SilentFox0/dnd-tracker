@@ -8,6 +8,7 @@ import { ParticipantSide } from '@/lib/constants/battle';
 import { cellKey, gridOf } from '@/lib/utils/battle/grid/geometry';
 import { cellsOf } from '@/lib/utils/battle/grid/occupancy';
 import { modeUnseenIds } from '@/lib/utils/battle/modes/engine';
+import { hasMapMode } from '@/lib/utils/battle/modes/registry';
 import { lightEmitters } from '@/lib/utils/battle/vision/emitters';
 import { isUnseenInvisible } from '@/lib/utils/battle/vision/invisible';
 import { lightAt, type LightEmitter } from '@/lib/utils/battle/vision/light';
@@ -19,7 +20,7 @@ import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
 export interface PartySight extends FogSight {
     /** Those of `hiddenIds` hidden by invisibility alone: a player may still strike at them */
     invisibleIds: ReadonlySet<string>;
-    /** Seen enemies in the light of a carrier among `hiddenIds` alone */
+    /** Those the players see in the light of a carrier among `hiddenIds` alone */
     litUnseenIds: ReadonlySet<string>;
 }
 
@@ -50,7 +51,9 @@ function litByUnseen(
         participants
             .filter(
                 (p) =>
-                    p.basicInfo.side !== ParticipantSide.ALLY &&
+                    // off a maze the allies are known without any light
+                    (hasMapMode(map) ||
+                        p.basicInfo.side !== ParticipantSide.ALLY) &&
                     p.battleData.position &&
                     !hiddenIds.has(p.basicInfo.id) &&
                     cellsOf(p, gridOf(map)).some(
@@ -68,7 +71,7 @@ export function partySightOf(
 ): PartySight {
     const { hiddenIds: fogged, visible } = fogSightOfPlayers(ctx, participants);
 
-    const { map } = ctx;
+    const { map, dmUserIds } = ctx;
 
     const hiddenIds = new Set(fogged);
 
@@ -76,11 +79,12 @@ export function partySightOf(
 
     if (!map) return { hiddenIds, invisibleIds, litUnseenIds: NOBODY, visible };
 
-    const userIds = playerIdsOf(participants);
+    const userIds = playerIdsOf(participants, dmUserIds);
 
     const inDark = lightHiddenIds(map, participants, {
         userIds,
         shareAllies: true,
+        dmUserIds,
     });
 
     const unseen = modeUnseenIds(map, participants, userIds);

@@ -52,7 +52,7 @@ describe('players with different vision on one map', () => {
     ];
 
     const seenBy = (map: BattleMapConfig, viewerId: string, shareAllies = false) =>
-        fogViewOf({ map, fog: FOG }, order, { viewerId, isDM: false, shareAllies });
+        fogViewOf({ map, fog: FOG, dmUserIds: null }, order, { viewerId, isDM: false, shareAllies });
 
     it('what one player sees never reaches the other, whoever is asked first', () => {
         for (const first of ['ann', 'bob']) {
@@ -72,7 +72,7 @@ describe('players with different vision on one map', () => {
 
         expect(ids(seenBy(map, 'ann', true).visibleIds)).toEqual(['a1', 'b1', 'near-a', 'near-b']);
         expect(ids(seenBy(map, 'ann').visibleIds)).toEqual(['a1', 'near-a']);
-        expect(ids(fogHiddenIds({ map, fog: FOG }, order, ['bob']))).toEqual(['a1', 'near-a']);
+        expect(ids(fogHiddenIds({ map, fog: FOG, dmUserIds: null }, order, ['bob']))).toEqual(['a1', 'near-a']);
     });
 
     it('an illusion studied by one side hides the target from the other on the same cell', () => {
@@ -103,7 +103,7 @@ describe('players with different vision on one map', () => {
         ];
 
         const see = (viewerId: string) =>
-            fogViewOf({ map, fog: FOG }, both, { viewerId, isDM: false }).visibleIds.has('far');
+            fogViewOf({ map, fog: FOG, dmUserIds: null }, both, { viewerId, isDM: false }).visibleIds.has('far');
 
         expect([see('ann'), see('eve'), see('ann')]).toEqual([true, false, true]);
     });
@@ -120,7 +120,7 @@ describe('fogSightOfPlayers', () => {
 
         const open = rooms({ doors: { '5:2:e': { open: true } } });
 
-        const hidden = (map: BattleMapConfig) => ids(fogSightOfPlayers({ map, fog: FOG }, order).hiddenIds);
+        const hidden = (map: BattleMapConfig) => ids(fogSightOfPlayers({ map, fog: FOG, dmUserIds: null }, order).hiddenIds);
 
         expect([hidden(shut), hidden(open), hidden(shut)]).toEqual([['foe'], [], ['foe']]);
     });
@@ -163,7 +163,7 @@ describe('fogSightOfPlayers', () => {
                 },
             });
 
-            const ctx = { map, fog: { ...FOG, visionRadius: 3 } };
+            const ctx = { map, fog: { ...FOG, visionRadius: 3 }, dmUserIds: null };
 
             const players = [
                 ...new Set(order.map((p) => p.basicInfo.controlledBy)),

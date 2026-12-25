@@ -59,7 +59,7 @@ const sceneRow = (extra: Record<string, unknown>) => ({
     createdAt: new Date(0),
     participants: [],
     battleParticipants: [],
-    campaign: { friendlyFire: false, members: [{ role: 'dm' }] },
+    campaign: { friendlyFire: false, members: [{ userId: 'dm', role: 'dm' }] },
     ...extra,
 });
 

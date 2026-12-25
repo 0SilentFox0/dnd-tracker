@@ -24,8 +24,12 @@ export interface DeltaFog {
 }
 
 export const fogContextOf = (
-    meta: Pick<LoadedBattle['meta'], 'map' | 'mapState'>
-): FogContext => ({ map: meta.map, fog: meta.mapState?.fog });
+    meta: Pick<LoadedBattle['meta'], 'map' | 'mapState' | 'dmUserIds'>
+): FogContext => ({
+    map: meta.map,
+    fog: meta.mapState?.fog,
+    dmUserIds: meta.dmUserIds ?? null,
+});
 
 /** Sight moves without the map, so the hazards are compared as the players had them and as they have them now. */
 function fogFilterScene(
@@ -36,8 +40,10 @@ function fogFilterScene(
 ): ClientBattleDelta['scene'] {
     const { was, now } = sight;
 
+    const { dmUserIds } = fog.after;
+
     const shown = (map: BattleMapConfig) =>
-        hazardsForPlayers(map, now.visible, participants);
+        hazardsForPlayers(map, now.visible, participants, dmUserIds);
 
     if (scene.map !== undefined)
         return { ...scene, map: scene.map && shown(scene.map) };
@@ -51,7 +57,8 @@ function fogFilterScene(
     const before = hazardsForPlayers(
         mapBefore,
         was.visible,
-        fog.beforeParticipants
+        fog.beforeParticipants,
+        dmUserIds
     );
 
     const after = shown(mapAfter);

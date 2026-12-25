@@ -97,10 +97,14 @@ const get = (
     map: BattleMapConfig,
     ps: BattleParticipant[],
     view: { isDM?: boolean; userId?: string } = { userId: 'u-player' },
-    { version = 3, mode }: { version?: number; mode?: 'off' } = {}
+    {
+        version = 3,
+        mode,
+        dmUserIds,
+    }: { version?: number; mode?: 'off'; dmUserIds?: string[] } = {}
 ) =>
     toBattleResponse(
-        { meta: metaOf(map, mode) },
+        { meta: { ...metaOf(map, mode), dmUserIds } },
         { ...scene, version },
         ps,
         [],
@@ -128,8 +132,16 @@ function step(
     });
 
     const fog = {
-        before: { map: before.map, fog: meta.mapState.fog },
-        after: { map: after.map, fog: meta.mapState.fog },
+        before: {
+            map: before.map,
+            fog: meta.mapState.fog,
+            dmUserIds: null,
+        },
+        after: {
+            map: after.map,
+            fog: meta.mapState.fog,
+            dmUserIds: null,
+        },
         beforeParticipants: before.ps,
     };
 
@@ -184,6 +196,22 @@ describe('hazards behind the fog', () => {
 
         expect(Object.keys(shown?.terrain ?? {})).toEqual(['16:2']);
         expect(Object.keys(shown?.spellZones ?? {})).toEqual(['own']);
+    });
+
+    it("GET: the zone of the DM's own hero is a hidden one", () => {
+        const map = mapOf(
+            { [far]: { ...fire, zoneId: 'theirs' } },
+            { theirs: zone('boss') }
+        );
+
+        const boss = at('boss', 18, 'dm-user', ParticipantSide.ENEMY);
+
+        const shown = get(map, [hero(1), boss], undefined, {
+            dmUserIds: ['dm-user'],
+        }).map;
+
+        expect(shown?.terrain).toBeUndefined();
+        expect(shown?.spellZones).toBeUndefined();
     });
 
     it('delta: a hazard the DM adds out of sight reaches the DM only', () => {

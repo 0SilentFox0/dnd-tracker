@@ -1,6 +1,6 @@
 import { ammoOf, extractCharacterAttacks } from './attacks';
 
-import { CONTROLLED_BY_DM } from '@/lib/constants/characters';
+import { CharacterType, CONTROLLED_BY_DM } from '@/lib/constants/characters';
 import { loadHeroBuild } from '@/lib/server/battles/participant/hero-build';
 import { loadRace } from '@/lib/server/battles/participant/load-race';
 import { systemServerOf } from '@/lib/server/systems/lookup';
@@ -159,7 +159,9 @@ export function ingredientStockOf(
 ) {
     return rules.spellIngredients.enabled &&
         character.controlledBy &&
-        character.controlledBy !== CONTROLLED_BY_DM
+        character.controlledBy !== CONTROLLED_BY_DM &&
+        // stored with the real id of the DM
+        character.type !== CharacterType.NPC_HERO
         ? buildIngredientStock(character.inventory, {
               withPurse: rules.spellIngredients.autoPay,
               value: currencyValueOf(rules),

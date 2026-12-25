@@ -77,6 +77,7 @@ function BattleMapPanelContent({
             fog={fog}
             participants={scene.participants}
             isDM={scene.viewer.isDM}
+            dmUserIds={scene.viewer.dmUserIds}
             phone={phone}
         />
     );

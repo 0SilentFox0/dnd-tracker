@@ -137,7 +137,7 @@ describe('sensor in the fog view', () => {
             s1: sensor({ casterId: 'dmmage', anchor: { cell: { x: 14, y: 2 } } }),
         });
 
-        const ctx = { map, fog: { mode: 'vision' as const, revealed: [], visionRadius: 2 } };
+        const ctx = { map, fog: { mode: 'vision' as const, revealed: [], visionRadius: 2 }, dmUserIds: null };
 
         const hidden = fogSightOfPlayers(ctx, [hero, dmCaster, enemy]).hiddenIds;
 
@@ -147,7 +147,7 @@ describe('sensor in the fog view', () => {
     it('server redaction follows the player sensor', () => {
         const map = withSensors({ s1: sensor() });
 
-        const ctx = { map, fog: { mode: 'vision' as const, revealed: [], visionRadius: 2 } };
+        const ctx = { map, fog: { mode: 'vision' as const, revealed: [], visionRadius: 2 }, dmUserIds: null };
 
         expect(fogSightOfPlayers(ctx, [hero, enemy]).hiddenIds.has('enemy')).toBe(false);
         expect(

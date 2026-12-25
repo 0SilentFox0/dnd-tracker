@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { cleanup, renderHook } from '@testing-library/react';
+import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { CombatStatus, ParticipantSide } from '@/lib/constants/battle';
@@ -132,12 +132,17 @@ const drawn = (
     map: BattleMapConfig,
     fog: FogState | undefined,
     ps: BattleParticipant[],
-    userId: string | null
+    userId: string | null,
+    dm: { isDM?: boolean; dmUserIds?: string[]; as?: string } = {}
 ) => {
     const scene = {
         map,
         battle: { id: 'b1', initiativeOrder: ps, mapState: { fog } },
-        viewer: { userId, isDM: false },
+        viewer: {
+            userId,
+            isDM: dm.isDM ?? false,
+            dmUserIds: dm.dmUserIds,
+        },
         // as `deriveMapScene` hands it over
         participants: ps.filter(
             (p) =>
@@ -148,6 +153,8 @@ const drawn = (
     } as unknown as BattleMapScene;
 
     const { result } = renderHook(() => useBattleMapFog(scene));
+
+    if (dm.as) act(() => result.current.preview.setParticipantId(dm.as!));
 
     return result.current.visibleParticipants;
 };
@@ -183,7 +190,7 @@ const sentTo = (
     ctx: { map: BattleMapConfig; fog?: FogState },
     ps: BattleParticipant[]
 ) => {
-    const { hiddenIds } = partySightOf(ctx, ps);
+    const { hiddenIds } = partySightOf({ ...ctx, dmUserIds: null }, ps);
 
     return idsOf(ps).filter((id) => !hiddenIds.has(id));
 };
@@ -237,7 +244,7 @@ it('the fallen and the allies stay known when nobody stands', () => {
 it('an invisible enemy is hidden from the players also when nobody stands', () => {
     const map = testMap(16, 10);
 
-    const { hiddenIds, invisibleIds } = partySightOf({ map }, [
+    const { hiddenIds, invisibleIds } = partySightOf({ map, dmUserIds: null }, [
         dead(hero),
         veiled(foes[2]),
         foes[0],
@@ -246,3 +253,59 @@ it('an invisible enemy is hidden from the players also when nobody stands', () =
     expect([...hiddenIds]).toEqual(['far']);
     expect([...invisibleIds]).toEqual(['far']);
 });
+
+describe.each([
+    ['in the dark', DARK, undefined],
+    ['in the fog', testMap(16, 10), FOG],
+])(
+    "the DM's own heroes, whose owner is the id of the DM, %s",
+    (_w, map, fog) => {
+        const DM = 'dm-user';
+
+        const owned = (p: BattleParticipant): BattleParticipant => ({
+            ...p,
+            basicInfo: { ...p.basicInfo, controlledBy: DM },
+        });
+
+        const boss = owned(token('boss', CONTROLLED_BY_DM, { x: 13, y: 4 }));
+
+        const all = [...foes, boss];
+
+        const unseenBy = (
+            party: BattleParticipant[],
+            userId: string | null,
+            dm?: Parameters<typeof drawn>[4]
+        ) => {
+            const seen = new Set(
+                idsOf(drawn(map, fog, [...party, ...all], userId, dm))
+            );
+
+            return idsOf(all).filter((id) => !seen.has(id));
+        };
+
+        it('the boss lends the player view of the DM no eyes', () => {
+            expect(unseenBy([hero, mate], null, { dmUserIds: [DM] })).toEqual([
+                'far',
+                'boss',
+            ]);
+        });
+
+        it('with nobody but heroes of the DM the player view is theirs', () => {
+            expect(unseenBy([owned(hero)], null, { dmUserIds: [DM] })).toEqual([
+                'by-mate',
+                'far',
+                'boss',
+            ]);
+        });
+
+        it('a preview as such a hero is the view of the party', () => {
+            expect(
+                unseenBy([hero, owned(mate)], DM, {
+                    isDM: true,
+                    dmUserIds: [DM],
+                    as: 'mate',
+                })
+            ).toEqual(['far', 'boss']);
+        });
+    }
+);

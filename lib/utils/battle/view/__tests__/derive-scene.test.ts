@@ -280,3 +280,34 @@ describe('deriveScene: planHold', () => {
         expect(deriveScene(held(), 'u1', null).awaiting).toBeNull();
     });
 });
+
+describe('heroes of the DMs', () => {
+    const turnOf = (
+        over: Partial<BattleScene>,
+        userId: string,
+        isDM: boolean
+    ) =>
+        deriveScene(
+            {
+                ...battle(0),
+                isDM,
+                initiativeOrder: [p('npc', 'co-dm'), p('h1', 'u1')],
+                ...over,
+            } as BattleScene,
+            userId,
+            null
+        ).turn.isMyTurn;
+
+    it('any DM moves a hero of another DM', () => {
+        expect(
+            turnOf({ dmUserIds: ['dm-user', 'co-dm'] }, 'dm-user', true)
+        ).toBe(true);
+        expect(turnOf({}, 'co-dm', true)).toBe(true);
+    });
+
+    it("it is nobody's turn among the players", () => {
+        const initiativeOrder = [p('npc', 'dm'), p('h1', 'u1')];
+
+        expect(turnOf({ initiativeOrder }, 'u1', false)).toBe(false);
+    });
+});

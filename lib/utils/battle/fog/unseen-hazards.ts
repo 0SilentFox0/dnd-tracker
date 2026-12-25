@@ -1,5 +1,8 @@
-import { CONTROLLED_BY_DM } from '@/lib/constants/characters';
 import { hazardCells, replaceTerrain } from '@/lib/utils/battle/grid/terrain';
+import {
+    controlledByDm,
+    type DmIds,
+} from '@/lib/utils/battle/participant/control-ownership';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, TerrainCell } from '@/types/battle-grid';
 
@@ -49,13 +52,14 @@ export function withoutUnseenHazards(
 export function hazardsForPlayers(
     map: BattleMapConfig,
     visible: ReadonlySet<string> | null,
-    participants: readonly BattleParticipant[]
+    participants: readonly BattleParticipant[],
+    dmUserIds: DmIds
 ): BattleMapConfig {
     if (!visible) return map;
 
     const heroes = new Set(
         participants
-            .filter((p) => p.basicInfo.controlledBy !== CONTROLLED_BY_DM)
+            .filter((p) => !controlledByDm(p, dmUserIds))
             .map((p) => p.basicInfo.id)
     );
 

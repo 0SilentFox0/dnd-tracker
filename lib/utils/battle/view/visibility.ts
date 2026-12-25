@@ -6,6 +6,7 @@ import { lineKey } from '@/lib/i18n/text-ref';
 import { findFlags } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { withSelf } from '@/lib/utils/abilities/engine/core/participants';
 import { cellKey } from '@/lib/utils/battle/grid/geometry';
+import type { DmIds } from '@/lib/utils/battle/participant/control-ownership';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf, systemKeyOf } from '@/lib/utils/rules/systems';
 import type { BattleScene } from '@/types/api';
@@ -18,6 +19,8 @@ export interface Viewer {
     isDM: boolean;
     readOnly: boolean;
     canSeeEnemyHp: boolean;
+    /** On the client of a DM only: a player's scene has 'dm' in place of these ids */
+    dmUserIds?: DmIds;
 }
 
 export function canSeeExactStats(
@@ -119,6 +122,9 @@ function withoutUnseenAim(
     if (!aimCell) return e;
 
     const actor = participants.find((p) => p.basicInfo.id === e.actorId);
+
+    // the party knows what it aimed at: a missing cell would tell where the enemy stands
+    if (actor?.basicInfo.side === ParticipantSide.ALLY) return e;
 
     const unseen = unseenCells
         ? unseenCells.has(cellKey(aimCell))

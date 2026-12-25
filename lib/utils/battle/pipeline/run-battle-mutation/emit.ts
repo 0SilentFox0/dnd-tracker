@@ -79,6 +79,7 @@ function deltaFog(loaded: LoadedBattle, result: MutationResult): DeltaFog {
     return {
         before: fogContextOf(meta),
         after: fogContextOf({
+            dmUserIds: meta.dmUserIds,
             map: mapAfter(meta, result.scene),
             mapState:
                 result.scene?.mapState !== undefined

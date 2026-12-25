@@ -36,10 +36,10 @@ export function useUnitControlPanel() {
 
     const order = battle.initiativeOrder;
 
-    const dmId = viewer.isDM ? viewer.userId : null;
+    const dmIds = viewer.isDM ? (viewer.dmUserIds ?? viewer.userId) : null;
 
     const { options, canRandomize } = useMemo(() => {
-        const owners = dmId ? allyOwners(order, dmId) : [];
+        const owners = dmIds ? allyOwners(order, dmIds) : [];
 
         return {
             options: [
@@ -50,9 +50,9 @@ export function useUnitControlPanel() {
                 })),
             ],
             canRandomize:
-                owners.length > 0 && freeUnits(order, dmId).length > 0,
+                owners.length > 0 && freeUnits(order, dmIds).length > 0,
         };
-    }, [order, dmId, t]);
+    }, [order, dmIds, t]);
 
     const { mutate } = actions.unitControl;
 
@@ -69,7 +69,7 @@ export function useUnitControlPanel() {
             isAssignable: (p: BattleParticipant) =>
                 viewer.isDM && isAssignableUnit(p),
             valueOf: (p: BattleParticipant) =>
-                controlledByDm(p, dmId)
+                controlledByDm(p, dmIds)
                     ? CONTROLLED_BY_DM
                     : p.basicInfo.controlledBy,
             assign: (p: BattleParticipant, controlledBy: string) =>

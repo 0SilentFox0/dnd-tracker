@@ -7,6 +7,7 @@ import { useFogMemory } from '@/lib/hooks/battle/map-tools/useFogMemory';
 import type { BattleMapScene } from '@/lib/hooks/battle/scene/useBattleMapScene';
 import { fogModeOf, fogViewOf } from '@/lib/utils/battle/fog/participant-visibility';
 import { eyesVisibleTo } from '@/lib/utils/battle/fog/sensors';
+import { controlledByDm } from '@/lib/utils/battle/participant/control-ownership';
 import { deriveTileCells } from '@/lib/utils/battle/tiles/derive';
 import { lightHiddenIds } from '@/lib/utils/battle/vision/light-hidden';
 
@@ -28,7 +29,14 @@ export function useBattleMapFog(scene: BattleMapScene) {
         (participant) => participant.basicInfo.id === viewAsParticipantId
     );
 
-    const viewAsUserId = viewAsParticipant?.basicInfo.controlledBy ?? viewer.userId;
+    const dmUserIds = viewer.dmUserIds ?? null;
+
+    // as a hero the DM plays: the party's view, the DM's own creatures stand on both sides
+    const viewAsUserId = !viewAsParticipant
+        ? viewer.userId
+        : controlledByDm(viewAsParticipant, dmUserIds)
+          ? null
+          : viewAsParticipant.basicInfo.controlledBy;
 
     const isPlayerPreview = viewer.isDM && !!viewAsParticipant;
 
@@ -52,13 +60,13 @@ export function useBattleMapFog(scene: BattleMapScene) {
 
     const view = useMemo(
         () =>
-            fogViewOf({ map, fog: fogState }, order, {
+            fogViewOf({ map, fog: fogState, dmUserIds }, order, {
                 viewerId: viewAsUserId,
                 isDM: dmEditing,
                 tileBlocksSight,
                 shareAllies: shareVision,
             }),
-        [map, order, viewAsUserId, dmEditing, fogState, tileBlocksSight, shareVision]
+        [map, order, viewAsUserId, dmUserIds, dmEditing, fogState, tileBlocksSight, shareVision]
     );
 
     const remembers =
@@ -91,9 +99,13 @@ export function useBattleMapFog(scene: BattleMapScene) {
                 order,
                 dmEditing
                     ? null
-                    : { userIds: [viewAsUserId], shareAllies: shareVision }
+                    : {
+                          userIds: [viewAsUserId],
+                          shareAllies: shareVision,
+                          dmUserIds,
+                      }
             ),
-        [map, order, dmEditing, viewAsUserId, shareVision]
+        [map, order, dmEditing, viewAsUserId, dmUserIds, shareVision]
     );
 
     const visibleParticipants = useMemo(

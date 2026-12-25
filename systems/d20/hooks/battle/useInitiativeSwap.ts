@@ -7,6 +7,7 @@ import {
     useBattleSceneStatus,
 } from '@/lib/hooks/systems-kit';
 import { findFlags } from '@/lib/utils/battle/kit';
+import { controlledByDm } from '@/lib/utils/battle/participant/control-ownership';
 import {
     initiativeSwapOp,
     initiativeSwapRespondOp,
@@ -93,7 +94,7 @@ export function useInitiativeSwapPrompt() {
     const answers = (p: BattleParticipant | undefined) =>
         !!p &&
         (p.basicInfo.controlledBy === viewer.userId ||
-            (viewer.isDM && !p.basicInfo.controlledBy));
+            (viewer.isDM && controlledByDm(p, viewer.dmUserIds ?? null)));
 
     const incoming = requests.find(
         (r) =>

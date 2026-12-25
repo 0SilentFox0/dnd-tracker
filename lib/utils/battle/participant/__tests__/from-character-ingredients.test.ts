@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import '@/lib/server/systems/registry';
 import { ParticipantSide } from '@/lib/constants/battle';
+import { CharacterType } from '@/lib/constants/characters';
 import { createBattleParticipantFromCharacter } from '@/lib/server/battles/participant/from-character';
 import { refreshFromSource } from '@/lib/utils/battle/participant/refresh-from-source';
 import { parseRules } from '@/lib/utils/rules/schema';
@@ -110,6 +111,15 @@ describe('hero ingredient stock', () => {
         expect(
             (await build(rules, { ...character, controlledBy: 'dm' }))
                 .battleData.ingredientStock
+        ).toBeUndefined();
+        expect(
+            (
+                await build(rules, {
+                    ...character,
+                    type: CharacterType.NPC_HERO,
+                    controlledBy: 'dm-user',
+                })
+            ).battleData.ingredientStock
         ).toBeUndefined();
         expect(
             (await build(rules, { ...character, controlledBy: null }))

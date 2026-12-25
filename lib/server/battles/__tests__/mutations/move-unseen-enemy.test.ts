@@ -65,7 +65,11 @@ describe.each(CASES)(
 
         it('the players are not told where it is', () => {
             const { hiddenIds } = partySightOf(
-                { map: over.map ?? MAP, fog: over.fog ?? FOG },
+                {
+                    map: over.map ?? MAP,
+                    fog: over.fog ?? FOG,
+                    dmUserIds: null,
+                },
                 ctx.participants
             );
 

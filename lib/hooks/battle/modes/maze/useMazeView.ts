@@ -16,6 +16,7 @@ import {
     mazeVisible,
 } from '@/lib/utils/battle/modes/maze';
 import { maskBattleBy } from '@/lib/utils/battle/modes/maze/illusion-mask';
+import type { DmIds } from '@/lib/utils/battle/participant/control-ownership';
 import type { BattleScene } from '@/types/api';
 import type { BattleAction } from '@/types/battle-actions';
 
@@ -39,7 +40,12 @@ const NO_LOG: BattleAction[] = [];
 
 function useDerivedMazeView(
     battle: BattleScene | null,
-    viewer: { userId: string | null; isDM: boolean; readOnly?: boolean },
+    viewer: {
+        userId: string | null;
+        isDM: boolean;
+        readOnly?: boolean;
+        dmUserIds?: DmIds;
+    },
     asHeroId: string | null
 ): MazeView | null {
     const map = battle?.map;
@@ -71,8 +77,18 @@ function useDerivedMazeView(
             userId: viewer.userId ?? '',
             isDM: picks && (!readOnly || !!heroId),
             asHeroId: heroId,
+            dmUserIds: viewer.dmUserIds,
         });
-    }, [map, order, viewer.userId, viewer.isDM, readOnly, picks, asHeroId]);
+    }, [
+        map,
+        order,
+        viewer.userId,
+        viewer.isDM,
+        viewer.dmUserIds,
+        readOnly,
+        picks,
+        asHeroId,
+    ]);
 }
 
 /** Pins the first hero shown in player view, so fog does not jump when initiative order changes. */

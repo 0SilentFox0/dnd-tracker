@@ -75,6 +75,17 @@ describe('allyOwners', () => {
             )
         ).toEqual(['p2', 'p1']);
     });
+
+    it('a hero of any DM of the campaign is no player', () => {
+        const order = [hero('a', 'p1'), hero('npc', 'co-dm'), unit('u')];
+
+        const dms = [DM, 'co-dm'];
+
+        expect(allyOwners(order, dms)).toEqual(['p1']);
+        expect(setUnitController(order, 'u', 'co-dm', dms)).toMatchObject({
+            unit: { basicInfo: { controlledBy: CONTROLLED_BY_DM } },
+        });
+    });
 });
 
 describe('setUnitController', () => {

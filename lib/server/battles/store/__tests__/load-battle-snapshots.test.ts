@@ -65,7 +65,10 @@ function fakeDb(rows = stored) {
         createdAt: new Date(0),
         participants: [],
         battleParticipants: rows.map(columnsRow),
-        campaign: { friendlyFire: false, members: [{ role: 'dm' }] },
+        campaign: {
+            friendlyFire: false,
+            members: [{ userId: 'dm', role: 'dm' }],
+        },
     }));
 
     const findMany = vi.fn(async (args: { where: { id: { in: string[] } } }) =>

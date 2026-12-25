@@ -127,7 +127,11 @@ export function visibleToViewer({
         participants,
         actor.isDM
             ? null
-            : { userIds: [actor.viewer.userId], shareAllies: false }
+            : {
+                  userIds: [actor.viewer.userId],
+                  shareAllies: false,
+                  dmUserIds: actor.viewer.dmUserIds ?? null,
+              }
     );
 
     return participants.filter(

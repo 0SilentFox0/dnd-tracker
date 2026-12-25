@@ -11,6 +11,7 @@ function fakeDb(row: {
     status: string;
     rules: unknown;
     campaignRules: unknown;
+    members?: { userId: string; role: string }[];
 }) {
     const findFirst = vi.fn(
         async (args?: {
@@ -38,7 +39,9 @@ function fakeDb(row: {
                       battleParticipants: [],
                       campaign: {
                           friendlyFire: false,
-                          members: [{ role: 'dm' }],
+                          members: row.members ?? [
+                              { userId: 'dm', role: 'dm' },
+                          ],
                       },
                   }
     );
@@ -139,5 +142,36 @@ describe('loadBattle: правила бою', () => {
         await load(db);
 
         expect(db.battleScene.findFirst).toHaveBeenCalledTimes(2);
+    });
+});
+
+describe('loadBattle: who is a DM', () => {
+    const members = [
+        { userId: 'dm', role: 'dm' },
+        { userId: 'co-dm', role: 'dm' },
+        { userId: 'u1', role: 'player' },
+    ];
+
+    it.each([
+        ['dm', true, true],
+        ['co-dm', true, true],
+        ['u1', false, true],
+        ['stranger', false, false],
+    ])('%s: a DM %s, a member %s', async (userId, isDM, isMember) => {
+        const db = fakeDb({
+            status: 'active',
+            rules: SYS,
+            campaignRules,
+            members,
+        });
+
+        const loaded = await loadBattle(db, {
+            battleId: 'b1',
+            campaignId: 'c1',
+            userId,
+        });
+
+        expect(loaded).toMatchObject({ isDM, isMember });
+        expect(loaded?.meta.dmUserIds).toEqual(['dm', 'co-dm']);
     });
 });

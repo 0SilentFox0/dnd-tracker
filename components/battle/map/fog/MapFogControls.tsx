@@ -8,9 +8,12 @@ import { usePreviewSlot } from '../panels/MapToolsSlot';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
-import { CONTROLLED_BY_DM } from '@/lib/constants/characters';
 import type { useBattleMapFog } from '@/lib/hooks/battle';
 import { cn } from '@/lib/utils';
+import {
+    type DmIds,
+    isPlayed,
+} from '@/lib/utils/battle/participant/control-ownership';
 import type { BattleParticipant } from '@/types/battle';
 
 const CHIP =
@@ -20,11 +23,13 @@ export function MapFogControls({
     fog,
     participants,
     isDM,
+    dmUserIds = null,
     phone,
 }: {
     fog: ReturnType<typeof useBattleMapFog>;
     participants: BattleParticipant[];
     isDM: boolean;
+    dmUserIds?: DmIds;
     phone: boolean;
 }) {
     const t = useTranslations('battle.map.fog');
@@ -35,7 +40,7 @@ export function MapFogControls({
         .filter(
             (participant) =>
                 !participant.battleData.reserved &&
-                participant.basicInfo.controlledBy !== CONTROLLED_BY_DM
+                isPlayed(participant, dmUserIds)
         )
         .map((participant) => ({
             value: participant.basicInfo.id,

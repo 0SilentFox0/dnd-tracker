@@ -1,33 +1,36 @@
 import { describe, expect, it } from 'vitest';
 
+import {
+    ally,
+    by,
+    change,
+    data,
+    foeAt,
+    get,
+    loadedOf,
+    NOWHERE,
+    placeOf,
+    type State,
+    torch,
+    unseen,
+    wire,
+} from './support/unseen-world';
+
 import '@/lib/server/systems/registry';
 import '@/lib/test/install-systems';
 import { memoryPipeline } from '@/lib/__tests__/helpers/pipeline-memory';
-import {
-    AttackType,
-    BattleStatus,
-    CombatStatus,
-    ParticipantSide,
-} from '@/lib/constants/battle';
+import { AttackType, CombatStatus } from '@/lib/constants/battle';
 import { CONTROLLED_BY_DM } from '@/lib/constants/characters';
 import { attackBodySchema } from '@/lib/schemas/battles';
 import { attackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
 import { nextTurnMutation } from '@/lib/server/battles/mutations/next-turn/next-turn-mutation';
 import { createRollbackMutation } from '@/lib/server/battles/mutations/rollback/rollback-mutation';
 import { readBattleScene } from '@/lib/server/battles/read-battle';
-import { prepareSave } from '@/lib/server/battles/store/prepare-save';
-import { makeEffect, resolved } from '@/lib/utils/abilities/__tests__/fixtures';
-import { placed, testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
-import { applyBattleDelta } from '@/lib/utils/battle/client/apply-delta';
+import { makeEffect } from '@/lib/utils/abilities/__tests__/fixtures';
+import { testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import { mazeMap } from '@/lib/utils/battle/modes/maze/__tests__/fixtures';
-import { toBattleResponse } from '@/lib/utils/battle/pipeline/battle-response';
-import {
-    type MutationResult,
-    runGuardedBattleOperationCore,
-} from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import {
     diffParticipants,
-    type LoadedBattle,
     splitParticipant,
     type StoredBattleEvent,
 } from '@/lib/utils/battle/store';
@@ -37,10 +40,8 @@ import {
 } from '@/lib/utils/battle/store/event-mapping';
 import { buildSnapshotState } from '@/lib/utils/battle/store/snapshot-state';
 import { lightHiddenIds } from '@/lib/utils/battle/vision/light-hidden';
-import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import type { ClientBattleDelta } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
+import type { GridPoint } from '@/types/battle-grid';
 
 const FAR = { x: 13, y: 4 };
 
@@ -48,45 +49,11 @@ const FARTHER = { x: 14, y: 3 };
 
 const NEAR = { x: 2, y: 2 };
 
-const by = (p: BattleParticipant, controlledBy: string): BattleParticipant => ({
-    ...p,
-    basicInfo: { ...p.basicInfo, controlledBy },
-    battleData: { ...p.battleData, facing: 'e' },
-});
-
-const ally = (id: string, at: GridPoint, controlledBy: string) =>
-    by(placed(id, { side: ParticipantSide.ALLY, at }), controlledBy);
-
-const foeAt = (at: GridPoint, id = 'foe') =>
-    by(placed(id, { at }), CONTROLLED_BY_DM);
-
-const data = (
-    p: BattleParticipant,
-    over: Partial<BattleParticipant['battleData']>
-): BattleParticipant => ({ ...p, battleData: { ...p.battleData, ...over } });
-
 const hero = ally('hero', { x: 1, y: 2 }, 'u1');
 
 const mate = ally('mate', { x: 1, y: 4 }, 'u2');
 
 const guard = ally('guard', { x: 1, y: 0 }, CONTROLLED_BY_DM);
-
-const unseen = (p: BattleParticipant) =>
-    data(p, {
-        activeEffects: [
-            makeEffect('veil', { effects: [{ type: 'invisible', value: 0 }] }),
-        ],
-    });
-
-const torch = (p: BattleParticipant, bright: number) =>
-    data(p, {
-        resolvedAbilities: [
-            resolved({
-                trigger: { event: 'passive' },
-                effects: [{ kind: 'emitLight', bright, dim: bright } as never],
-            }),
-        ],
-    });
 
 const DARK = testMap(16, 6, { ambientLight: 'darkness' });
 
@@ -101,125 +68,6 @@ const LAMP = {
 const WALL = ['0', '1', '2', '3', '4', '5'].map((y) => `6:${y}:e`);
 
 const MAZE = mazeMap({ walls: WALL }, 16, 6);
-
-interface State {
-    map: BattleMapConfig | null;
-    ps: BattleParticipant[];
-}
-
-const loadedOf = ({ map, ps }: State, isDM: boolean): LoadedBattle => ({
-    scene: {
-        id: 'b1',
-        campaignId: 'c1',
-        status: BattleStatus.ACTIVE,
-        round: 1,
-        turnIndex: 0,
-        version: 1,
-        eventSeq: 4,
-        pendingChoice: null,
-        startedAt: new Date(0),
-        completedAt: null,
-    },
-    meta: {
-        name: 'B',
-        description: null,
-        setup: [],
-        friendlyFire: false,
-        rules: DEFAULT_RULES,
-        critChoiceByDm: false,
-        createdAt: new Date(0),
-        map,
-        mapRef: null,
-        mapState: null,
-    },
-    participants: ps,
-    pending: [],
-    isDM,
-});
-
-/** The scene as `GET` answers it */
-const get = (
-    state: State,
-    view: { isDM?: boolean; userId?: string } = { userId: 'u1' },
-    version = 1
-) => {
-    const loaded = loadedOf(state, !!view.isDM);
-
-    return toBattleResponse(
-        loaded,
-        { ...loaded.scene, version },
-        state.ps,
-        [],
-        { mode: 'full', entries: [] },
-        view
-    );
-};
-
-const wire = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
-
-const placeOf = (list: BattleParticipant[], id = 'foe') => {
-    const { position, facing, turnStartPosition, airborne } = list.find(
-        (p) => p.basicInfo.id === id
-    )!.battleData;
-
-    return { position, facing, turnStartPosition, landAt: airborne?.landAt };
-};
-
-const NOWHERE = {
-    position: undefined,
-    facing: undefined,
-    turnStartPosition: undefined,
-    landAt: undefined,
-};
-
-/** One saved change: what the players' channel, the DM's channel and the answer carry */
-async function change(
-    before: State,
-    after: Partial<State>,
-    {
-        isDM = true,
-        over = {},
-        mutate,
-    }: {
-        isDM?: boolean;
-        over?: Partial<MutationResult>;
-        mutate?: Parameters<typeof runGuardedBattleOperationCore>[3]['mutate'];
-    } = {}
-) {
-    const store = memoryPipeline(loadedOf(before, isDM));
-
-    const outcome = await runGuardedBattleOperationCore(
-        isDM ? 'dm' : 'u1',
-        {},
-        undefined,
-        {
-            params: { id: 'c1', battleId: 'b1' },
-            access: 'member',
-            mutate:
-                mutate ??
-                (() => ({
-                    participants: after.ps ?? before.ps,
-                    pending: [],
-                    events: [],
-                    ...(after.map !== undefined && {
-                        scene: { map: after.map },
-                    }),
-                    ...over,
-                })),
-        },
-        {
-            ...store.deps,
-            saveBattle: async (loaded, result) =>
-                prepareSave(loaded, result).delta,
-        }
-    );
-
-    const deltas = store.published.map((m) => m.payload as ClientBattleDelta);
-
-    const cached = applyBattleDelta(wire(get(before)), wire(deltas[0]));
-
-    return { public: deltas[0], dm: deltas[1], reply: outcome.delta, cached };
-}
 
 const CAUSES: [string, State][] = [
     ['darkness', { map: DARK, ps: [hero, mate, guard, foeAt(FAR)] }],
@@ -536,6 +384,7 @@ describe('an enemy in the light of a carrier nobody sees', () => {
         lightHiddenIds(scene.map, scene.initiativeOrder, {
             userIds: ['u1'],
             shareAllies: true,
+            dmUserIds: null,
         });
 
     it('is shown, and the carrier is not', () => {

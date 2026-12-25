@@ -1,14 +1,21 @@
 import { EffectMarker } from '@/lib/constants/battle';
-import { CONTROLLED_BY_DM } from '@/lib/constants/characters';
 import { isEscaped } from '@/lib/utils/abilities/engine/core/participants';
 import type { ResolvedSensor } from '@/lib/utils/battle/fog/sensors';
 import { cellDistance, cellKey, gridOf } from '@/lib/utils/battle/grid/geometry';
 import { centreCell } from '@/lib/utils/battle/grid/map-scene';
 import { cellsOf, isFallen } from '@/lib/utils/battle/grid/occupancy';
 import { hasMapMode } from '@/lib/utils/battle/modes/registry';
+import {
+    type DmIds,
+    isDmOwner,
+} from '@/lib/utils/battle/participant/control-ownership';
 import { isOffMap } from '@/lib/utils/battle/participant/off-map';
 import { hasIllusions, illusoryCellsFor } from '@/lib/utils/battle/vision/illusion';
-import { standsOnMap } from '@/lib/utils/battle/vision/lookers';
+import {
+    type Eyes,
+    sidesOf,
+    standsOnMap,
+} from '@/lib/utils/battle/vision/lookers';
 import { visibleFrom, visibleFromMany } from '@/lib/utils/battle/vision/shadowcast';
 import type { BattleParticipant } from '@/types/battle';
 import type {
@@ -31,33 +38,42 @@ interface FogViewInput {
     revealed: readonly RevealedRun[];
     radius: number;
     explored?: ReadonlySet<string>;
-    shareAllies?: boolean;
     tileBlocksSight?: ReadonlySet<string>;
     sensors?: readonly ResolvedSensor[];
 }
 
 export const fogView = ({
     viewerId,
+    shareAllies,
     ...input
-}: FogViewInput & { viewerId: string | null }): FogViewResult =>
-    fogViewOfAny({ ...input, viewerIds: [viewerId] });
+}: FogViewInput & {
+    viewerId: string | null;
+    shareAllies?: boolean;
+}): FogViewResult =>
+    fogViewOfAny({
+        ...input,
+        userIds: [viewerId],
+        sides: shareAllies
+            ? sidesOf(input.participants, [viewerId])
+            : new Set(),
+        dmUserIds: null,
+    });
 
-/** What at least one of `viewerIds` sees. One pass for all of them: allies share the same tokens. */
+/** What at least one of `userIds` or of `sides` sees. One pass for all of them: allies share the same tokens. */
 export function fogViewOfAny({
     map,
     participants,
     mode,
-    viewerIds,
+    userIds,
+    sides,
+    dmUserIds,
     isDM,
     revealed,
     radius,
     explored = new Set<string>(),
-    shareAllies = false,
     tileBlocksSight,
     sensors = [],
-}: FogViewInput & {
-    viewerIds: readonly (string | null)[];
-}): FogViewResult {
+}: FogViewInput & Eyes & { dmUserIds: DmIds }): FogViewResult {
     const visible = new Set<string>();
 
     const grid = gridOf(map);
@@ -65,17 +81,7 @@ export function fogViewOfAny({
     const bypass = isDM || hasMapMode(map) || mode === 'off';
 
     const isOwn = (p: BattleParticipant) =>
-        viewerIds.includes(p.basicInfo.controlledBy);
-
-    const sharedSides = new Set<string>(
-        shareAllies
-            ? viewerIds.flatMap(
-                  (id) =>
-                      participants.find((p) => p.basicInfo.controlledBy === id)
-                          ?.basicInfo.side ?? []
-              )
-            : []
-    );
+        userIds.includes(p.basicInfo.controlledBy);
 
     if (bypass) {
         for (let y = 0; y < map.rows; y++)
@@ -87,7 +93,7 @@ export function fogViewOfAny({
         const viewers = participants.filter(
             (p) =>
                 standsOnMap(p) &&
-                (isOwn(p) || sharedSides.has(p.basicInfo.side))
+                (isOwn(p) || sides.has(p.basicInfo.side))
         );
 
         const cells = hasIllusions(map)
@@ -98,7 +104,7 @@ export function fogViewOfAny({
                       radius,
                       tileBlocksSight,
                       illusoryCellsFor(map, p, [...participants], {
-                          bySide: shareAllies,
+                          bySide: sides.size > 0,
                       })
                   ),
               ])
@@ -117,8 +123,8 @@ export function fogViewOfAny({
     if (!bypass && sensors.length) {
         const mine = sensors.filter(
             (s) =>
-                viewerIds.includes(s.owner) ||
-                (s.owner !== CONTROLLED_BY_DM && sharedSides.has(s.side))
+                userIds.includes(s.owner) ||
+                (!isDmOwner(s.owner, dmUserIds) && sides.has(s.side))
         );
 
         for (const { sensor, centre } of mine) {

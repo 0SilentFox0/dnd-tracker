@@ -3,12 +3,12 @@ import type { DeltaFog } from './fog-filter';
 import { PUSHER_DELTA_LIMIT_BYTES } from './limits';
 
 import { BattleStatus } from '@/lib/constants/battle';
-import { CONTROLLED_BY_DM } from '@/lib/constants/characters';
 import {
     battleChannelName,
     battleDmChannelName,
     userChannelName,
 } from '@/lib/pusher/channels';
+import { isPlayed } from '@/lib/utils/battle/participant/control-ownership';
 import { reserveOf } from '@/lib/utils/battle/participant/reserve';
 import { crossesPrepared } from '@/lib/utils/battle/pipeline/prepared-view';
 import type { BattleSceneState } from '@/lib/utils/battle/store';
@@ -114,7 +114,7 @@ export function buildPusherMessages(args: {
         !awaiting &&
         turnMoved &&
         active &&
-        active.basicInfo.controlledBy !== CONTROLLED_BY_DM
+        isPlayed(active, fog?.after.dmUserIds ?? null)
     ) {
         messages.push({
             channel: userChannelName(active.basicInfo.controlledBy),

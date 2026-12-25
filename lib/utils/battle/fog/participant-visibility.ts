@@ -4,35 +4,41 @@ import { liveSensorsOf } from './sensors';
 
 import { isFallen } from '@/lib/utils/battle/grid/occupancy';
 import { hasMapMode } from '@/lib/utils/battle/modes/registry';
+import type { DmIds } from '@/lib/utils/battle/participant/control-ownership';
 import { isOffMap } from '@/lib/utils/battle/participant/off-map';
-import { lookersOf, playerIdsOf } from '@/lib/utils/battle/vision/lookers';
+import {
+    type Eyes,
+    lookersOf,
+    playerIdsOf,
+    sidesOf,
+} from '@/lib/utils/battle/vision/lookers';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, FogState } from '@/types/battle-grid';
 
 export interface FogContext {
     map: BattleMapConfig | null | undefined;
     fog?: FogState;
+    dmUserIds: DmIds;
 }
 
-interface SharedFogOptions {
-    viewerIds: readonly (string | null)[];
+interface FogOptions {
     isDM: boolean;
-    shareAllies?: boolean;
     tileBlocksSight?: ReadonlySet<string>;
 }
 
-export type FogViewOptions = Omit<SharedFogOptions, 'viewerIds'> & {
+export type FogViewOptions = FogOptions & {
     viewerId: string | null;
+    shareAllies?: boolean;
 };
 
-export const fogModeOf = (ctx: FogContext) =>
-    hasMapMode(ctx.map) ? 'off' : (ctx.fog?.mode ?? 'off');
+export const fogModeOf = ({ map, fog }: Omit<FogContext, 'dmUserIds'>) =>
+    hasMapMode(map) ? 'off' : (fog?.mode ?? 'off');
 
 /** The single fog visibility computation shared by the battle map hook and the server redaction. */
 const viewOfAny = (
     ctx: FogContext & { map: BattleMapConfig },
     participants: readonly BattleParticipant[],
-    options: SharedFogOptions
+    options: FogOptions & Eyes
 ) =>
     fogViewOfAny({
         map: ctx.map,
@@ -41,6 +47,7 @@ const viewOfAny = (
         revealed: ctx.fog?.revealed ?? [],
         radius: ctx.fog?.visionRadius ?? FOG_DEFAULT_VISION_RADIUS,
         sensors: liveSensorsOf(ctx.map, participants),
+        dmUserIds: ctx.dmUserIds,
         ...options,
     });
 
@@ -48,18 +55,15 @@ export const fogViewOf = (
     ctx: FogContext & { map: BattleMapConfig },
     participants: readonly BattleParticipant[],
     { viewerId, shareAllies = false, ...options }: FogViewOptions
-) => {
-    const { userIds, ...shared } = lookersOf(participants, {
-        userIds: [viewerId],
-        shareAllies,
-    });
-
-    return viewOfAny(ctx, participants, {
+) =>
+    viewOfAny(ctx, participants, {
         ...options,
-        ...shared,
-        viewerIds: userIds,
+        ...lookersOf(participants, {
+            userIds: [viewerId],
+            shareAllies,
+            dmUserIds: ctx.dmUserIds,
+        }),
     });
-};
 
 export interface FogSight {
     /** Placed participants that no viewer can currently see */
@@ -71,40 +75,31 @@ export interface FogSight {
 function fogSight(
     ctx: FogContext,
     participants: readonly BattleParticipant[],
-    viewerIds: readonly (string | null)[],
-    shareAllies: boolean
+    { userIds, sides }: Eyes
 ): FogSight {
     const { map } = ctx;
 
+    const isOwn = (p: BattleParticipant) =>
+        userIds.includes(p.basicInfo.controlledBy);
+
     const offMapIds = participants
-        .filter(
-            (p) =>
-                p.battleData.position &&
-                isOffMap(p) &&
-                !viewerIds.includes(p.basicInfo.controlledBy)
-        )
+        .filter((p) => p.battleData.position && isOffMap(p) && !isOwn(p))
         .map((p) => p.basicInfo.id);
 
-    if (!map || fogModeOf(ctx) === 'off' || !viewerIds.length)
+    if (!map || fogModeOf(ctx) === 'off')
         return { hiddenIds: new Set(offMapIds), visible: null };
 
     const { visible, visibleIds: seen } = viewOfAny({ ...ctx, map }, participants, {
-        viewerIds,
+        userIds,
+        sides,
         isDM: false,
-        shareAllies,
     });
 
-    const viewerSides = new Set(
-        participants
-            .filter((p) => viewerIds.includes(p.basicInfo.controlledBy))
-            .map((p) => p.basicInfo.side)
-    );
+    const known = new Set([...sides, ...sidesOf(participants, userIds)]);
 
     // fogView never lists fallen tokens, but a downed hero stays known to its side
     const knownToViewers = (p: BattleParticipant) =>
-        isFallen(p) &&
-        (viewerIds.includes(p.basicInfo.controlledBy) ||
-            viewerSides.has(p.basicInfo.side));
+        isFallen(p) && (isOwn(p) || known.has(p.basicInfo.side));
 
     const hiddenIds = new Set([
         ...offMapIds,
@@ -121,21 +116,29 @@ function fogSight(
     return { hiddenIds, visible };
 }
 
-/** Placed participants that none of `viewerIds` can currently see; empty when fog is off. */
+/** Placed participants that none of `userIds` can currently see; empty when fog is off. */
 export const fogHiddenIds = (
     ctx: FogContext,
     participants: readonly BattleParticipant[],
-    viewerIds: readonly (string | null)[],
+    userIds: Eyes['userIds'],
     { shareAllies = false }: { shareAllies?: boolean } = {}
 ): Set<string> =>
-    fogSight(ctx, participants, viewerIds, shareAllies).hiddenIds;
+    fogSight(ctx, participants, {
+        userIds,
+        sides: shareAllies ? sidesOf(participants, userIds) : new Set(),
+    }).hiddenIds;
 
-/** Players are allies: one visibility union over every player-controlled participant's owner. The fog alone; what is sent is decided by `partySightOf`. */
-export function fogSightOfPlayers(
+/** Players are allies: one visibility union over the whole party. The fog alone; what is sent is decided by `partySightOf`. */
+export const fogSightOfPlayers = (
     ctx: FogContext,
     participants: readonly BattleParticipant[]
-): FogSight {
-    const ids = playerIdsOf(participants);
-
-    return fogSight(ctx, participants, ids.length ? ids : [null], true);
-}
+): FogSight =>
+    fogSight(
+        ctx,
+        participants,
+        lookersOf(participants, {
+            userIds: playerIdsOf(participants, ctx.dmUserIds),
+            shareAllies: true,
+            dmUserIds: ctx.dmUserIds,
+        })
+    );

@@ -268,8 +268,13 @@ export async function loadBattle(
                     critChoiceByDm: true,
                     dmUserId: true,
                     members: {
-                        where: { userId: args.userId },
-                        select: { role: true },
+                        where: {
+                            OR: [
+                                { userId: args.userId },
+                                { role: CampaignRole.DM },
+                            ],
+                        },
+                        select: { userId: true, role: true },
                     },
                 },
             },
@@ -295,7 +300,9 @@ export async function loadBattle(
         completedAt: row.completedAt,
     };
 
-    const membership = row.campaign.members[0];
+    const { dmUserId, members } = row.campaign;
+
+    const membership = members.find((m) => m.userId === args.userId);
 
     const mapRef =
         row.mapId && row.mapVersion !== null
@@ -332,7 +339,10 @@ export async function loadBattle(
             friendlyFire: row.campaign.friendlyFire ?? false,
             rules,
             critChoiceByDm: row.campaign.critChoiceByDm,
-            dmUserId: row.campaign.dmUserId,
+            dmUserId,
+            dmUserIds: members
+                .filter((m) => m.role === CampaignRole.DM)
+                .map((m) => m.userId),
             map,
             mapRef,
             mapState,

@@ -819,7 +819,11 @@ describe('server-side fog', () => {
             y: 2,
         });
 
-        const c = { map: fogMeta.map, fog: fogMeta.mapState.fog };
+        const c = {
+            map: fogMeta.map,
+            fog: fogMeta.mapState.fog,
+            dmUserIds: null,
+        };
 
         const out = redactDeltaForPlayers(
             delta({ upserted: [far] }),
@@ -879,7 +883,11 @@ describe('server-side fog', () => {
         });
     });
 
-    const ctx = { map: fogMeta.map, fog: fogMeta.mapState.fog };
+    const ctx = {
+        map: fogMeta.map,
+        fog: fogMeta.mapState.fog,
+        dmUserIds: null,
+    };
 
     const fog = (beforeParticipants: (typeof mine)[]) => ({
         before: ctx,
@@ -1003,7 +1011,7 @@ describe('server-side fog', () => {
 
         const d = delta({ upserted: [far] });
 
-        const off = { map: fogMeta.map };
+        const off = { map: fogMeta.map, dmUserIds: null };
 
         const out = redactDeltaForPlayers(
             d,

@@ -21,6 +21,7 @@ import {
     isEscaped,
 } from '@/lib/utils/abilities/engine/core/participants';
 import { cellKey } from '@/lib/utils/battle/grid/geometry';
+import type { DmIds } from '@/lib/utils/battle/participant/control-ownership';
 import { canSee, type CanSeeScene } from '@/lib/utils/battle/vision/can-see';
 import { isUnseenInvisible } from '@/lib/utils/battle/vision/invisible';
 import { playerIdsOf } from '@/lib/utils/battle/vision/lookers';
@@ -48,6 +49,7 @@ interface DeriveArgs {
     userId: string;
     isDM: boolean;
     asHeroId?: string | null;
+    dmUserIds?: DmIds;
 }
 
 const always = () => true;
@@ -191,6 +193,7 @@ export function deriveMazeView({
     userId,
     isDM,
     asHeroId,
+    dmUserIds = null,
 }: DeriveArgs): MazeView | null {
     const grid = mazeGridOf(map);
 
@@ -255,7 +258,7 @@ export function deriveMazeView({
                         map,
                         grid,
                         participants,
-                        playerIdsOf(participants)
+                        playerIdsOf(participants, dmUserIds)
                     )
                 ),
                 participants

@@ -58,6 +58,7 @@ const scene = (over: {
     round?: number;
     userId?: string;
     isDM?: boolean;
+    dmUserIds?: string[];
     system?: ReturnType<typeof withSwapRequests>;
 }) => {
     const order = over.order ?? [
@@ -73,7 +74,11 @@ const scene = (over: {
             currentTurnIndex: 0,
             system: over.system,
         },
-        viewer: { userId: over.userId ?? 'u-a', isDM: over.isDM ?? false },
+        viewer: {
+            userId: over.userId ?? 'u-a',
+            isDM: over.isDM ?? false,
+            dmUserIds: over.dmUserIds,
+        },
     } as never);
     vi.mocked(useBattleSceneActions).mockReturnValue({
         actions: { system: { mutate } },
@@ -197,14 +202,23 @@ describe('InitiativeSwapPrompt', () => {
         expect(screen.queryByText(/пропонує/)).toBeNull();
     });
 
-    it('the DM answers for an ally without a player controller', () => {
+    it.each([
+        ['a unit', 'dm'],
+        ['a hero of another DM', 'co-dm'],
+    ])('the DM answers for %s among the allies', (_name, owner) => {
         const order = [
             member('a', 'Ельф', 'u-a', true),
-            member('b', 'Гном', ''),
+            member('b', 'Гном', owner),
             member('c', 'Орк', 'u-c'),
         ];
 
-        scene({ order, userId: 'dm', isDM: true, system: request });
+        scene({
+            order,
+            userId: 'dm-user',
+            isDM: true,
+            dmUserIds: ['dm-user', 'co-dm'],
+            system: request,
+        });
         render(<InitiativeSwapPrompt />);
         expect(screen.getByText(/пропонує/)).toBeInTheDocument();
     });

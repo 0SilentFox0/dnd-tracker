@@ -44,7 +44,7 @@ const hidden = (
     ps: BattleParticipant[],
     userIds: string[] = ['u1'],
     shareAllies = false
-) => [...lightHiddenIds(map, ps, { userIds, shareAllies })];
+) => [...lightHiddenIds(map, ps, { userIds, shareAllies, dmUserIds: null })];
 
 describe('lightHiddenIds', () => {
     it('is empty on a bright map', () => {

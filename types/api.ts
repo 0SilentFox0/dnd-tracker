@@ -95,6 +95,8 @@ export interface BattleScene {
     /** DM only: never in the public scene */
     plan?: BattlePlan | null;
     planHold?: boolean;
+    /** DM only: whose heroes are the DM's; players get 'dm' as the owner */
+    dmUserIds?: string[];
 }
 
 export type BattleParticipantPatch = {

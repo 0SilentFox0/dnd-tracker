@@ -12,6 +12,7 @@ import { CampaignRole } from '@/lib/constants/campaigns';
 import { partySightOf } from '@/lib/utils/battle/fog/party-sight';
 import { hazardsForPlayers } from '@/lib/utils/battle/fog/unseen-hazards';
 import { clientMapOf } from '@/lib/utils/battle/map-storage/persisted-map';
+import { withoutDmIds } from '@/lib/utils/battle/participant/control-ownership';
 import {
     preparedDeltaForPlayer,
     preparedSceneForPlayer,
@@ -104,6 +105,7 @@ export function toBattleResponse(
         ...(meta.mapState && { mapState: meta.mapState }),
         audio: meta.audio ?? null,
         ...(view?.isDM && meta.plan && { plan: meta.plan }),
+        ...(view?.isDM && meta.dmUserIds && { dmUserIds: meta.dmUserIds }),
         ...(planHolds(meta.plan) && { planHold: true }),
         rules: meta.rules,
         turnTimerSeconds: meta.turnTimerSeconds ?? null,
@@ -136,27 +138,39 @@ function sceneForPlayer(
 ): BattleScene {
     const { initiativeOrder, pendingSummons = [], map, mapState } = scene;
 
-    const sight = partySightOf(fogContextOf(meta), initiativeOrder);
+    const fog = fogContextOf(meta);
+
+    const { dmUserIds } = fog;
+
+    const sight = partySightOf(fog, initiativeOrder);
 
     return {
         ...projectFields(scene, SCENE_FIELDS, {
             participants: [],
-            pendingSummons: redactPendingForViewer(
-                viewer,
-                pendingSummons,
-                meta.rules
+            pendingSummons: withoutDmIds(
+                redactPendingForViewer(viewer, pendingSummons, meta.rules),
+                dmUserIds
             ),
             pendingChoice: redactPendingForPlayers(scene.pendingChoice),
             map: playerMap(
-                map && hazardsForPlayers(map, sight.visible, initiativeOrder)
+                map &&
+                    hazardsForPlayers(
+                        map,
+                        sight.visible,
+                        initiativeOrder,
+                        dmUserIds
+                    )
             ),
             mapState: mapState && projectFields(mapState, MAP_STATE_FIELDS),
             rules: stripPlayerHiddenRules(meta.rules),
             initiativeOrder: fogRedacted(
-                redactParticipantsForViewer(
-                    viewer,
-                    initiativeOrder,
-                    meta.rules
+                withoutDmIds(
+                    redactParticipantsForViewer(
+                        viewer,
+                        initiativeOrder,
+                        meta.rules
+                    ),
+                    dmUserIds
                 ),
                 sight
             ),
@@ -189,10 +203,11 @@ export function redactDeltaForPlayers(
 
     const { scene } = fogged;
 
-    const upserted = redactParticipantsForViewer(
-        viewer,
-        fogged.upserted,
-        rules
+    const dmUserIds = fog?.after.dmUserIds ?? null;
+
+    const upserted = withoutDmIds(
+        redactParticipantsForViewer(viewer, fogged.upserted, rules),
+        dmUserIds
     );
 
     const patched =
@@ -200,7 +215,11 @@ export function redactDeltaForPlayers(
         redactPatchesForViewer(viewer, fogged.patched, participants, rules);
 
     const pending =
-        delta.pending && redactPendingForViewer(viewer, delta.pending, rules);
+        delta.pending &&
+        withoutDmIds(
+            redactPendingForViewer(viewer, delta.pending, rules),
+            dmUserIds
+        );
 
     // somebody who came into sight or left it has a patch even when the change itself patched nobody
     const projected = projectFields({ ...delta, patched }, DELTA_FIELDS, {

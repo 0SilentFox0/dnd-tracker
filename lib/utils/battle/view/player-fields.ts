@@ -303,6 +303,7 @@ export const SCENE_FIELDS = publicFields<BattleScene>({
     knowledge: 'public',
     plan: 'hidden',
     planHold: 'public',
+    dmUserIds: 'hidden',
 });
 
 export const MAP_FIELDS = publicFields<BattleMapConfig>({

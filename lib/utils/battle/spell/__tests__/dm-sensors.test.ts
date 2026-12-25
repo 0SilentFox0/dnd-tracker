@@ -41,6 +41,18 @@ describe('withoutDmSensors', () => {
         expect(Object.keys(out.sensors ?? {})).toEqual(['b']);
     });
 
+    it("strips those of the DM's own hero in the player view of the DM", () => {
+        const boss = owned('boss', 'dm-user');
+
+        const out = withoutDmSensors(
+            mapWith({ a: sensor('boss'), b: sensor('h1') }),
+            { isDM: false, userId: null, dmUserIds: ['dm-user'] },
+            [boss, hero]
+        );
+
+        expect(Object.keys(out.sensors ?? {})).toEqual(['b']);
+    });
+
     it('drops the key when only DM sensors remain (merged delta result)', () => {
         const merged = mapWith({ a: sensor('dm1') });
 

@@ -2,7 +2,7 @@ import { type QueueEntry, turnQueue } from './queue';
 import { canSeeEnemyHp } from './visibility';
 
 import { BattleStatus, ParticipantSide } from '@/lib/constants/battle';
-import { CONTROLLED_BY_DM } from '@/lib/constants/characters';
+import { controlledByDm } from '@/lib/utils/battle/participant/control-ownership';
 import { reserveOf } from '@/lib/utils/battle/participant/reserve';
 import { checkVictoryConditions } from '@/lib/utils/battle/turn/victory';
 import type { BattleScene } from '@/types/api';
@@ -52,6 +52,7 @@ export function deriveScene(
             isDM,
             readOnly,
             canSeeEnemyHp: !battle.redacted && canSeeEnemyHp(hero, order),
+            dmUserIds: battle.dmUserIds,
         },
         turn: { current, isMyTurn, queue },
         roster: {
@@ -89,7 +90,7 @@ export function deriveTurn(
         p.basicInfo.controlledBy === userId ||
         (isDM &&
             (p.basicInfo.id === dmControlledId ||
-                p.basicInfo.controlledBy === CONTROLLED_BY_DM ||
+                controlledByDm(p, battle.dmUserIds ?? null) ||
                 p.basicInfo.side === ParticipantSide.ENEMY));
 
     const isMyTurn =
