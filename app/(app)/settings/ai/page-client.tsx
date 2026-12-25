@@ -51,7 +51,7 @@ export function AiSettingsClient({ configured }: { configured: boolean }) {
                                     pending={ai.isPending}
                                     actions={{
                                         onSave: (apiKey, defaultModel) =>
-                                            void ai.save({
+                                            ai.save({
                                                 provider,
                                                 apiKey,
                                                 defaultModel,

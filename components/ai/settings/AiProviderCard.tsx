@@ -16,7 +16,7 @@ import {
 import type { AiCredentialSummary } from '@/types/ai';
 
 interface AiProviderCardActions {
-    onSave: (apiKey: string, model: string | null) => void;
+    onSave: (apiKey: string, model: string | null) => Promise<boolean>;
     onModel: (model: string | null) => void;
     onDelete: () => void;
 }
@@ -99,12 +99,17 @@ export function AiProviderCard({
             <div className="flex gap-2">
                 <Button
                     disabled={pending || trimmed.length < 10}
-                    onClick={() => {
-                        actions.onSave(
+                    onClick={async () => {
+                        const saved = await actions.onSave(
                             trimmed,
                             credential?.defaultModel ?? null
                         );
-                        setApiKey('');
+
+                        // another key may have been pasted while this one was verified
+                        if (saved)
+                            setApiKey((now) =>
+                                now.trim() === trimmed ? '' : now
+                            );
                     }}
                 >
                     {t('provider.verifyAndSave')}

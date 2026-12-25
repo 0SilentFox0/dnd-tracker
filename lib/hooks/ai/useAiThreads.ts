@@ -5,7 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { aiKeys } from './keys';
 
 import { createAiThread, getAiThreads, patchAiThread } from '@/lib/api/ai';
-import { useOptionalNotify } from '@/lib/hooks/common';
+import { useOptionalNotify, useSingleFlight } from '@/lib/hooks/common';
 import type { AiThread } from '@/types/ai';
 
 type CreateBody = Parameters<typeof createAiThread>[1];
@@ -49,10 +49,16 @@ export function useAiThreads(campaignId: string, pageId?: string) {
         ...options,
     });
 
+    const once = useSingleFlight();
+
     return {
         query,
         threads: query.data ?? [],
-        create: (body: CreateBody) => createMutation.mutateAsync(body),
+        /** `null`: refused (already notified) or another create is on its way */
+        create: async (body: CreateBody): Promise<AiThread | null> =>
+            (await once(() =>
+                createMutation.mutateAsync(body).catch(() => null)
+            )) ?? null,
         patch: (threadId: string, body: PatchBody) =>
             patchMutation.mutateAsync({ threadId, body }).then(
                 () => true,
