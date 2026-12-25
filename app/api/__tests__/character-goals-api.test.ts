@@ -8,9 +8,17 @@ import { prisma } from '@/lib/db';
 import * as apiAuth from '@/lib/utils/api/api-auth';
 
 vi.mock('@/lib/utils/api/api-auth', () => ({ requireCampaignAccess: vi.fn() }));
-vi.mock('@/lib/db', () => ({
-    prisma: { character: { findUnique: vi.fn(), update: vi.fn() } },
-}));
+vi.mock('@/lib/db', () => {
+    const character = { findUnique: vi.fn(), update: vi.fn() };
+
+    return {
+        prisma: {
+            character,
+            $transaction: (fn: (tx: unknown) => unknown) =>
+                fn({ character, $queryRaw: async () => [] }),
+        },
+    };
+});
 
 const access = (userId: string, role: 'dm' | 'player') =>
     ({
@@ -141,6 +149,24 @@ describe('PUT goals', () => {
         expect(
             await getResponseJson(await put([DM_GOAL], ['d1', 'p1']))
         ).toEqual({ goals: [DM_GOAL] });
+    });
+
+    it('goals are merged over the row as it is under the lock', async () => {
+        vi.mocked(apiAuth.requireCampaignAccess).mockResolvedValue(
+            access('owner', 'player')
+        );
+
+        const row = { id: 'ch', campaignId: 'camp', controlledBy: 'owner' };
+
+        const added = { ...DM_GOAL, id: 'd2' };
+
+        vi.mocked(prisma.character.findUnique)
+            .mockResolvedValueOnce({ ...row, goals: [DM_GOAL] } as never)
+            .mockResolvedValueOnce({ goals: [DM_GOAL, added] } as never);
+
+        expect(await getResponseJson(await put([]))).toEqual({
+            goals: [DM_GOAL, added],
+        });
     });
 
     it('не-JSON тіло — 400', async () => {

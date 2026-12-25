@@ -8,6 +8,7 @@ import {
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
 import { parseGoals, putGoalsSchema } from '@/lib/schemas/character-goals';
+import { lockCharacters } from '@/lib/server/characters/lock';
 import { mergeDmGoals, mergePlayerGoals } from '@/lib/utils/characters/goals';
 import { toInputJson } from '@/lib/utils/common/json';
 import type { CharacterGoal } from '@/types/character-state';
@@ -26,7 +27,6 @@ export const goalsOperation = defineCharacterOperation({
                     id: true,
                     campaignId: true,
                     controlledBy: true,
-                    goals: true,
                 },
             }),
             {
@@ -35,21 +35,29 @@ export const goalsOperation = defineCharacterOperation({
                 foreign404: true,
             }
         ),
-    run: async ({ access, character }, parsed) => {
-        const current = parseGoals(character.goals);
+    run: async ({ access, character }, parsed) =>
+        prisma.$transaction(async (tx) => {
+            await lockCharacters(tx, [character.id]);
 
-        const goals: CharacterGoal[] = access.isDM
-            ? mergeDmGoals(current, parsed.goals, parsed.seen)
-            : mergePlayerGoals(current, parsed.goals);
+            const row = await tx.character.findUnique({
+                where: { id: character.id },
+                select: { goals: true },
+            });
 
-        const updated = await prisma.character.update({
-            where: { id: character.id },
-            data: { goals: toInputJson(goals) },
-            select: { goals: true },
-        });
+            const current = parseGoals(row?.goals);
 
-        return { goals: parseGoals(updated.goals) };
-    },
+            const goals: CharacterGoal[] = access.isDM
+                ? mergeDmGoals(current, parsed.goals, parsed.seen)
+                : mergePlayerGoals(current, parsed.goals);
+
+            const updated = await tx.character.update({
+                where: { id: character.id },
+                data: { goals: toInputJson(goals) },
+                select: { goals: true },
+            });
+
+            return { goals: parseGoals(updated.goals) };
+        }),
 });
 
 export const PUT = characterRoute(goalsOperation);
