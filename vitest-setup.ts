@@ -44,6 +44,22 @@ if (inject('installSystems')) {
 process.env.DATABASE_URL ??=
     'postgresql://placeholder:placeholder@localhost:5432/placeholder';
 
+// no test sends a real event: the local keys are the production app; signing stays the real one
+vi.mock('pusher', async (importOriginal) => {
+    const { default: Real } = await importOriginal<{
+        default: typeof import('pusher');
+    }>();
+
+    const sent = async () => new Response('{}') as never;
+
+    class Offline extends Real {
+        post = sent;
+        get = sent;
+    }
+
+    return { default: Offline };
+});
+
 // next/font only works inside the Next compiler; components that import components/hud/fonts need a stub
 vi.mock('next/font/google', () => ({
     Alegreya: () => ({ variable: '' }),
