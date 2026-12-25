@@ -66,6 +66,17 @@ const touchClass = (
         ? cn(scrollsX && 'touch-pan-x', scrollsY && 'touch-pan-y')
         : 'touch-none';
 
+const viewportStyle = (
+    { box }: BattleMapFrame,
+    map: BattleMapProps['map'],
+    attackCursor: keyof typeof ATTACK_CURSOR | undefined
+) => ({
+    width: box.width,
+    height: box.height,
+    ...(attackCursor && { '--attack-cursor': ATTACK_CURSOR[attackCursor] }),
+    ...(map.moveColor && { '--reach-stroke': map.moveColor }),
+});
+
 export function BattleMap({
     map,
     participants,
@@ -115,31 +126,25 @@ export function BattleMap({
         [participants, mode]
     );
 
-    const {
-        camera,
-        zoom,
-        offset,
-        zoomIn,
-        zoomOut,
-        canRecenter,
-        userMoved,
-    } = useBattleMapCamera({
-        mapFrame,
-        drawing,
-        modeTools: editing.mode ?? null,
-        containerRef,
-        view,
-        participants,
-        drawn,
-        grid,
-        phone,
-        locked,
-    });
+    const { camera, zoom, offset, zoomIn, zoomOut, canRecenter, userMoved } =
+        useBattleMapCamera({
+            mapFrame,
+            drawing,
+            modeTools: editing.mode ?? null,
+            containerRef,
+            view,
+            participants,
+            drawn,
+            grid,
+            phone,
+            locked,
+        });
 
     const { bind, wasDragged } = camera;
 
     const attackCursor =
-        useMapHover(view?.hover, (h) => h.trajectory?.kind) ?? view?.trajectory?.kind;
+        useMapHover(view?.hover, (h) => h.trajectory?.kind) ??
+        view?.trajectory?.kind;
 
     useScrollToCurrent(
         outerRef,
@@ -198,14 +203,7 @@ export function BattleMap({
                     attackCursor &&
                         'cursor-(--attack-cursor)! **:cursor-(--attack-cursor)!'
                 )}
-                style={{
-                    width: mapFrame.box.width,
-                    height: mapFrame.box.height,
-                    ...(attackCursor && {
-                        '--attack-cursor': ATTACK_CURSOR[attackCursor],
-                    }),
-                    ...(map.moveColor && { '--reach-stroke': map.moveColor }),
-                }}
+                style={viewportStyle(mapFrame, map, attackCursor)}
                 {...bind}
             >
                 {!coversMap(map, stageEditing.fog, mode?.cells) && (

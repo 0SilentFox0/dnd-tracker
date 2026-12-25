@@ -81,7 +81,8 @@ describe('MapMinimap', () => {
             container.querySelectorAll('[data-minimap-participant]')
         ).toHaveLength(2);
         expect(container.querySelector('[data-minimap-fog]')).not.toBeNull();
-        expect(svg.querySelectorAll('path')).toHaveLength(2);
+        // blocked, fog and the cells the picture is clipped to
+        expect(svg.querySelectorAll('path')).toHaveLength(3);
 
         const event = new PointerEvent('pointerdown', {
             bubbles: true,

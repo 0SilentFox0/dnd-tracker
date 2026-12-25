@@ -19,6 +19,13 @@ import { cn } from '@/lib/utils';
 
 export type { WorldMapViewProps } from './view/types';
 
+const frameClass = (game: boolean, className: string | undefined) =>
+    cn(
+        'atlas-map relative h-full w-full overflow-hidden rounded-xl border border-hud-rule',
+        game ? 'min-h-0' : 'min-h-[16rem]',
+        className
+    );
+
 export function WorldMapView({
     detail,
     selectedId,
@@ -89,11 +96,7 @@ export function WorldMapView({
             role={mode ? 'region' : undefined}
             aria-label={mode ? map.name : undefined}
             tabIndex={mode ? 0 : undefined}
-            className={cn(
-                'atlas-map relative h-full w-full overflow-hidden rounded-xl border border-hud-rule',
-                mode ? 'min-h-0' : 'min-h-[16rem]',
-                className
-            )}
+            className={frameClass(!!mode, className)}
             {...gestures.root}
         >
             {ready ? (

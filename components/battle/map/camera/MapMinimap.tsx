@@ -126,6 +126,95 @@ function MinimapTokens({
     });
 }
 
+function MinimapScene({
+    map,
+    win,
+    rotated,
+    participants,
+    hiddenCells,
+    picture,
+}: Pick<PanelProps, 'map' | 'win' | 'participants' | 'hiddenCells'> & {
+    rotated: boolean;
+    picture: { src: string; box: ReturnType<typeof backgroundBox> } | null;
+}) {
+    const grid = gridOf(map);
+
+    const blocked = useMemo(
+        () => (map.blocked?.length ? regionFillPath(map.blocked, grid) : ''),
+        [map.blocked, grid]
+    );
+
+    const fog = useMemo(
+        () => (hiddenCells ? regionFillPath(hiddenCells, grid) : ''),
+        [hiddenCells, grid]
+    );
+
+    const clipId = `minimap-cells-${useId().replace(/:/g, '')}`;
+
+    // the fog path covers cells only; a hex map has half cells around them
+    const cellsPath = useMemo(
+        () =>
+            hiddenCells
+                ? regionFillPath(
+                      Array.from({ length: map.cols * map.rows }, (_, i) =>
+                          cellKey({
+                              x: i % map.cols,
+                              y: Math.floor(i / map.cols),
+                          })
+                      ),
+                      grid
+                  )
+                : '',
+        [hiddenCells, map.cols, map.rows, grid]
+    );
+
+    const onCells = `translate(${-win.x} ${-win.y}) scale(${1 / UNIT})`;
+
+    return (
+        <g
+            transform={
+                rotated ? `translate(${win.rows} 0) rotate(90)` : undefined
+            }
+        >
+            {cellsPath && (
+                <clipPath id={clipId}>
+                    <path d={cellsPath} transform={onCells} />
+                </clipPath>
+            )}
+            {picture && (
+                <g clipPath={cellsPath ? `url(#${clipId})` : undefined}>
+                    <image
+                        href={picture.src}
+                        x={picture.box.left - win.x}
+                        y={picture.box.top - win.y}
+                        width={picture.box.width}
+                        height={picture.box.height}
+                        preserveAspectRatio="none"
+                    />
+                </g>
+            )}
+            <rect
+                x="0"
+                y="0"
+                width={win.cols}
+                height={win.rows}
+                fill="#292522"
+                opacity=".65"
+            />
+            {blocked && <path d={blocked} transform={onCells} fill="#080706" />}
+            <MinimapTokens participants={participants} grid={grid} win={win} />
+            {fog && (
+                <path
+                    d={fog}
+                    data-minimap-fog
+                    transform={onCells}
+                    fill="#000"
+                />
+            )}
+        </g>
+    );
+}
+
 const MinimapPanel = memo(function MinimapPanel({
     map,
     win: cellWin,
@@ -172,35 +261,6 @@ const MinimapPanel = memo(function MinimapPanel({
     const { aspect, imgProps } = useLoadedAspect(hasBackground ? src : null);
 
     const background = backgroundBox(map, 1, aspect, grid);
-
-    const blocked = useMemo(
-        () => (map.blocked?.length ? regionFillPath(map.blocked, grid) : ''),
-        [map.blocked, grid]
-    );
-
-    const fog = useMemo(
-        () => (hiddenCells ? regionFillPath(hiddenCells, grid) : ''),
-        [hiddenCells, grid]
-    );
-
-    const clipId = `minimap-cells-${useId().replace(/:/g, '')}`;
-
-    // the fog path covers cells only; a hex map has half cells around them
-    const cellsPath = useMemo(
-        () =>
-            hiddenCells
-                ? regionFillPath(
-                      Array.from({ length: map.cols * map.rows }, (_, i) =>
-                          cellKey({
-                              x: i % map.cols,
-                              y: Math.floor(i / map.cols),
-                          })
-                      ),
-                      grid
-                  )
-                : '',
-        [hiddenCells, map.cols, map.rows, grid]
-    );
 
     const pick = (e: PointerEvent<SVGSVGElement>) => {
         e.stopPropagation();
@@ -265,68 +325,16 @@ const MinimapPanel = memo(function MinimapPanel({
                         onPointerDown={pick}
                         className="block cursor-crosshair touch-none"
                     >
-                        <g
-                            transform={
-                                rotated
-                                    ? `translate(${win.rows} 0) rotate(90)`
-                                    : undefined
+                        <MinimapScene
+                            map={map}
+                            win={win}
+                            rotated={rotated}
+                            participants={participants}
+                            hiddenCells={hiddenCells}
+                            picture={
+                                hasBackground ? { src, box: background } : null
                             }
-                        >
-                            {cellsPath && (
-                                <clipPath id={clipId}>
-                                    <path
-                                        d={cellsPath}
-                                        transform={`translate(${-win.x} ${-win.y}) scale(${1 / UNIT})`}
-                                    />
-                                </clipPath>
-                            )}
-                            {hasBackground && (
-                                <g
-                                    clipPath={
-                                        cellsPath
-                                            ? `url(#${clipId})`
-                                            : undefined
-                                    }
-                                >
-                                    <image
-                                        href={src}
-                                        x={background.left - win.x}
-                                        y={background.top - win.y}
-                                        width={background.width}
-                                        height={background.height}
-                                        preserveAspectRatio="none"
-                                    />
-                                </g>
-                            )}
-                            <rect
-                                x="0"
-                                y="0"
-                                width={win.cols}
-                                height={win.rows}
-                                fill="#292522"
-                                opacity=".65"
-                            />
-                            {blocked && (
-                                <path
-                                    d={blocked}
-                                    transform={`translate(${-win.x} ${-win.y}) scale(${1 / UNIT})`}
-                                    fill="#080706"
-                                />
-                            )}
-                            <MinimapTokens
-                                participants={participants}
-                                grid={grid}
-                                win={win}
-                            />
-                            {fog && (
-                                <path
-                                    d={fog}
-                                    data-minimap-fog
-                                    transform={`translate(${-win.x} ${-win.y}) scale(${1 / UNIT})`}
-                                    fill="#000"
-                                />
-                            )}
-                        </g>
+                        />
                         <MinimapViewportRect cols={vbW} rows={vbH} />
                     </svg>
                 </div>
