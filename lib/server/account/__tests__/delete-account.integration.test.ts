@@ -209,7 +209,11 @@ describe.skipIf(!isLocalDevDatabaseEnv())('deleteAccount', () => {
             await db.soundLibraryItem.count({ where: { userId: id('a') } })
         ).toBe(0);
         expect(d.removeAuthUser).toHaveBeenCalledWith(id('a'));
-        expect(d.removeFiles).toHaveBeenCalledOnce();
+        expect(d.planStorage.mock.calls).toEqual([
+            [id('a'), []],
+            [id('a'), [id('c1')]],
+        ]);
+        expect(d.removeFiles).toHaveBeenCalledTimes(2);
     });
 
     it('keeps heroes in other campaigns and hands them to that DM', async () => {
