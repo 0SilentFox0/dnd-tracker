@@ -24,7 +24,7 @@ import {
     currentContentWrite,
 } from '@/lib/server/content/write-context';
 import type { CampaignAccessResult } from '@/lib/utils/api/api-auth';
-import { hitDicePoolFor } from '@/lib/utils/characters/resources/hit-dice';
+import { classEntriesOf } from '@/lib/utils/characters/class-entries';
 import { poolsOf } from '@/lib/utils/characters/resources/pools';
 import {
     applyRest,
@@ -111,9 +111,7 @@ const publishRestClock = async (campaignId: string, gameMinutes: number) => {
 export async function restParty(access: CampaignAccessResult, body: RestInput) {
     const { campaign } = access;
 
-    const { outOfCombat } = campaign.rules;
-
-    if (!outOfCombat.persistResources)
+    if (!campaign.rules.outOfCombat.persistResources)
         throw new ContentError(API_ERRORS.OOC_RESOURCES_DISABLED, 409);
 
     const system = ruleSystemOf(campaign.rules);
@@ -121,7 +119,7 @@ export async function restParty(access: CampaignAccessResult, body: RestInput) {
     const onSession =
         body.kind === 'session' ? system.rest.onSession : undefined;
 
-    if (body.kind === 'session' ? !onSession : !system.rest.kinds)
+    if (body.kind === 'session' ? !onSession : !system.rest.kinds?.length)
         throw new ContentError(API_ERRORS.REST_KIND_UNSUPPORTED, 409);
 
     const ids = [...new Set(body.characterIds)];
@@ -176,13 +174,13 @@ export async function restParty(access: CampaignAccessResult, body: RestInput) {
             if (denied.has(c.id))
                 return { id: c.id, resources: current, dead: !!current.dead };
 
-            const pool = hitDicePoolFor(c.classes, classesById);
-
             if (onSession)
                 return {
                     id: c.id,
                     resources: onSession(
-                        system.rest.kinds ? current : sessionCharges(current),
+                        system.rest.kinds?.length
+                            ? current
+                            : sessionCharges(current),
                         locked.get(c.id)?.characteristics ?? c.characteristics
                     ),
                     dead: !!current.dead,
@@ -191,8 +189,9 @@ export async function restParty(access: CampaignAccessResult, body: RestInput) {
             return {
                 id: c.id,
                 resources: applyRest(body.kind as RestAction, current, {
-                    pool,
-                    longRestHitDice: outOfCombat.longRestHitDice,
+                    rest: system.rest,
+                    rules: campaign.rules,
+                    classes: classEntriesOf(c.classes, classesById),
                     pools: poolsOf(campaign.rules),
                 }),
                 dead: !!current.dead,

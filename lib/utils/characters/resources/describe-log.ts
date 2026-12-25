@@ -145,22 +145,6 @@ export function describeCharacterLog(
             );
         case 'rest_closed':
             return { key: 'rest.log.restClosed' };
-        case 'hit_die':
-            return {
-                key: 'rest.log.hitDie',
-                params: {
-                    die: num('die'),
-                    roll: num('roll'),
-                    healed: num('healed'),
-                    hpBefore: num('hpBefore'),
-                    hpAfter: num('hpAfter'),
-                },
-            };
-        case 'arcane_recovery':
-            return {
-                key: 'rest.log.arcaneRecovery',
-                params: { levels: num('levels') },
-            };
         case 'xp':
             return {
                 key: 'rest.log.xp',

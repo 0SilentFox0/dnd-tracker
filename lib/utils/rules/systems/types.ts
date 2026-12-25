@@ -8,6 +8,7 @@ import type {
 import type { RuleSystemHeroBuild } from './types-hero';
 import type { RuleSystemMagic } from './types-magic';
 import type { RuleSystemParticipant } from './types-participant';
+import type { RuleSystemRest } from './types-rest';
 import type {
     LevelResetPart,
     SheetBlock,
@@ -219,13 +220,7 @@ export interface RuleSystemDefinition {
         staleError?(pool: string): string;
         roll(input: SheetTestInput): SheetTestResult;
     };
-    rest: {
-        kinds: boolean;
-        onSession?(
-            resources: CharacterResources,
-            characteristics: unknown
-        ): CharacterResources;
-    };
+    rest: RuleSystemRest;
     combat: RuleSystemCombat;
     conditionSet: RuleSystemConditionSet;
     conditions?: RuleSystemConditions;

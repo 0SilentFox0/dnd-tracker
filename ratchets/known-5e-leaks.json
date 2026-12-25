@@ -77,7 +77,6 @@
             "attackRoll.advantageUsed": "lib/utils/battle/types/attack.ts#advantageUsed: boolean",
             "attackRoll.chosenD20": "lib/utils/battle/types/attack.ts#chosenD20: number",
             "attackRoll.isCriticalFail": "lib/utils/battle/types/attack.ts#isCriticalFail: boolean",
-            "rest.kinds": "lib/utils/rules/systems/types.ts#kinds: boolean",
             "server.balance": "lib/server/systems/types.ts#balance: SystemBalance",
             "system.identity": "lib/utils/rules/systems/types.ts#alignments: boolean",
             "system.lineage": "lib/utils/rules/systems/types.ts#lineage: boolean",

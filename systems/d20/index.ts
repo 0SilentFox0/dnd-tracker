@@ -25,6 +25,8 @@ import { proficiencyForLevel } from './rules/proficiency/level';
 import { d20MaxHp } from './rules/progression/max-hp';
 import { d20XpFor } from './rules/progression/xp';
 import { D20_REACTIONS } from './rules/reactions';
+import { describeD20RestLog } from './rules/rest/log';
+import { d20Rest } from './rules/rest/rules';
 import { D20_PROFICIENCY, D20_SAVES } from './rules/saves';
 import { d20SheetBlock } from './rules/sheet/block';
 import { d20HalfProficiency } from './rules/sheet/half-proficiency';
@@ -95,7 +97,8 @@ export const D20_MODULE: RuleSystemDefinition = {
         roll: (i) =>
             rollFromSheet(i.participant, i.body as SheetRollSubject, i),
     },
-    rest: { kinds: true },
+    rest: d20Rest,
+    characterLog: { describe: [describeD20RestLog] },
     combat: {
         judge: 'client',
         crit: (rules) => rules.criticals,

@@ -1,18 +1,26 @@
 import { describe, expect, it } from 'vitest';
 
-import type { HitDiceEntry } from '@/lib/utils/characters/resources/hit-dice';
 import { poolsOf } from '@/lib/utils/characters/resources/pools';
 import { applyRest } from '@/lib/utils/characters/resources/rest';
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { d20Rest } from '@/systems/d20/rules/rest/rules';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import type { CharacterResources } from '@/types/character-state';
+import type { ResolvedClassEntry } from '@/types/classes';
 
-const pool: HitDiceEntry[] = [
-    { classId: 'fig', name: 'Воїн', die: 10, level: 4 },
-];
+const classes = [
+    {
+        classId: 'fig',
+        level: 4,
+        class: { name: 'Воїн', hitDie: 10 },
+        subclass: null,
+    },
+] as unknown as ResolvedClassEntry[];
 
 const opts = {
-    pool,
-    longRestHitDice: 'half' as const,
+    rest: d20Rest,
+    rules: DEFAULT_RULES,
+    classes,
     pools: poolsOf(WFRP_RULES),
 };
 
@@ -59,7 +67,16 @@ describe('applyRest', () => {
 
     it('long with 2024 hit dice restores all', () => {
         expect(
-            applyRest('long', tired, { ...opts, longRestHitDice: 'all' })
+            applyRest('long', tired, {
+                ...opts,
+                rules: {
+                    ...DEFAULT_RULES,
+                    outOfCombat: {
+                        ...DEFAULT_RULES.outOfCombat,
+                        longRestHitDice: 'all',
+                    },
+                },
+            })
         ).toEqual({ exhaustion: 1 });
     });
 

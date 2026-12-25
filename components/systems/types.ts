@@ -259,6 +259,13 @@ export interface SystemUi {
     DowntimePeriodPanel?: ComponentType<DowntimePeriodPanelProps>;
     RestBadges?: ComponentType<RestBadgesProps>;
     ResourceFields?: ComponentType<ResourceFieldsProps>;
+    /** Parts of the rest controls a system with rests draws */
+    rest?: {
+        /** Panels under the hero's card */
+        panels: readonly ComponentType[];
+        /** What the two rests give back, in the party dialog */
+        DialogNote: ComponentType<{ campaignId: string }>;
+    };
     resourceDefaults?(sheet: CharacterSheet): Record<string, string>;
     /** Keys of `resourceDefaults` that are resource pools and travel in `pools` of the edit body */
     resourcePoolKeys?: readonly string[];

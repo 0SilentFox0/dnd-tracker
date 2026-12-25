@@ -5,7 +5,7 @@ import {
     hitDicePool,
     restoreHitDice,
     spendHitDie,
-} from '@/lib/utils/characters/resources/hit-dice';
+} from '@/systems/d20/rules/rest/hit-dice';
 import type { GameClassData, ResolvedClassEntry } from '@/types/classes';
 
 const pool: HitDiceEntry[] = [

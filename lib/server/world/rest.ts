@@ -18,7 +18,7 @@ export async function applyWorldRest(
 
     if (
         !rules.outOfCombat.persistResources ||
-        !ruleSystemOf(rules).rest.kinds
+        !ruleSystemOf(rules).rest.kinds?.length
     ) {
         await tickGameClock(access.campaign.id, restMinutesOf(kind));
 

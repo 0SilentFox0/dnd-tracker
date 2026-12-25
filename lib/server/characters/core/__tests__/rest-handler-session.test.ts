@@ -6,6 +6,7 @@ import { CharacterLogKind } from '@/lib/constants/character-log';
 import { ContentError } from '@/lib/server/content/errors';
 import { applyRest } from '@/lib/utils/characters/resources/rest';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 
 const writeCharacterLog = vi.fn();
@@ -161,7 +162,11 @@ describe('restParty session', () => {
             applyRest(
                 'short',
                 { fortune: 2, hp: 1 },
-                { pool: [], longRestHitDice: 'half' }
+                {
+                    rest: ruleSystemOf(DEFAULT_RULES).rest,
+                    rules: DEFAULT_RULES,
+                    classes: [],
+                }
             )
         ).toMatchObject({ fortune: 2 });
     });

@@ -56,7 +56,7 @@ export function buildRestBlock(input: {
             resources: r,
             persist,
         }),
-        ...(rest.kinds && { shortRestOpen: !!r.shortRestOpen }),
+        ...(!!rest.kinds?.length && { shortRestOpen: !!r.shortRestOpen }),
         charges: persist
             ? [
                   ...p.battleData.resolvedAbilities.flatMap((a) =>

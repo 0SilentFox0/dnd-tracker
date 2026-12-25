@@ -161,7 +161,7 @@ describe('system ui registry', () => {
                 sys.spells,
                 sys.items,
                 statColumnsOf(sys).has('armorClass'),
-                sys.rest.kinds,
+                !!sys.rest.kinds?.length,
             ]).toEqual([true, true, true, true]);
         }
 
@@ -171,7 +171,7 @@ describe('system ui registry', () => {
             wfrp.spells,
             wfrp.items,
             statColumnsOf(wfrp).has('armorClass'),
-            wfrp.rest.kinds,
+            !!wfrp.rest.kinds?.length,
         ]).toEqual([true, false, false, false]);
     });
 });

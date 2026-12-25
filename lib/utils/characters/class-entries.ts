@@ -1,3 +1,4 @@
+import { CharacterClassesSchema } from '@/lib/schemas/character-classes';
 import type {
     CharacterClassEntry,
     GameClassData,
@@ -18,4 +19,16 @@ export function resolveClassEntries(
 
         return { ...entry, class: cls, subclass };
     });
+}
+
+/** Entries of the stored `classes` column; unreadable means none */
+export function classEntriesOf(
+    classes: unknown,
+    classesById: Record<string, GameClassData>
+): ResolvedClassEntry[] {
+    const entries = CharacterClassesSchema.safeParse(classes);
+
+    return entries.success
+        ? resolveClassEntries(entries.data, classesById)
+        : [];
 }

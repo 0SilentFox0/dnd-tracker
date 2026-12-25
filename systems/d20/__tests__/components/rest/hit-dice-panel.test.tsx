@@ -2,11 +2,10 @@
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { sheetFixture } from '../../__tests__/sheet-fixture';
-import { ProfileProvider } from '../../ProfileContext';
-import { HitDicePanel } from '../HitDicePanel';
-
+import { sheetFixture } from '@/components/character-profile/__tests__/sheet-fixture';
+import { ProfileProvider } from '@/components/character-profile/ProfileContext';
 import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
+import { HitDicePanel } from '@/systems/d20/ui/rest/HitDicePanel';
 import type { CharacterSheet, SheetRest } from '@/types/character-sheet';
 
 const h = vi.hoisted(() => ({
@@ -16,7 +15,7 @@ const h = vi.hoisted(() => ({
     },
 }));
 
-vi.mock('@/lib/hooks/characters', async (orig) => ({
+vi.mock('@/systems/d20/hooks/rest/useSpendHitDie', async (orig) => ({
     ...(await orig<object>()),
     useSpendHitDie: () => h.spend,
 }));

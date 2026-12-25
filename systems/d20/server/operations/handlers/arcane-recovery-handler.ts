@@ -12,13 +12,13 @@ import {
     prisma,
     writeCharacterLog,
 } from '@/lib/server/systems/kit';
+import { readResources } from '@/lib/utils/characters/resources/schema';
 import {
     applyArcaneRecovery,
     type ArcaneRecoveryFailure,
     arcaneRecoveryOffer,
-    pickedLevels,
-} from '@/lib/utils/characters/resources/arcane-recovery';
-import { readResources } from '@/lib/utils/characters/resources/schema';
+} from '@/systems/d20/rules/rest/arcane-recovery';
+import { pickedLevels } from '@/systems/d20/rules/rest/picked-levels';
 import type { CharacterResources } from '@/types/character-state';
 
 const ERRORS: Record<ArcaneRecoveryFailure, string> = {

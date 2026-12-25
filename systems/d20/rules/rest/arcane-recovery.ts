@@ -1,4 +1,6 @@
-import { resolveFlat } from '@/lib/utils/abilities/engine/core/amount';
+import { type ArcaneRecoveryPicks, pickedLevels } from './picked-levels';
+
+import { resolveFlat } from '@/lib/utils/battle/kit';
 import type { BattleParticipant } from '@/types/battle';
 import type { CharacterResources } from '@/types/character-state';
 
@@ -9,8 +11,6 @@ export interface ArcaneRecoveryOffer {
     used: boolean;
     slots: { level: number; spent: number }[];
 }
-
-export type ArcaneRecoveryPicks = Record<string, number>;
 
 export type ArcaneRecoveryFailure =
     | 'used'
@@ -80,7 +80,7 @@ export function applyArcaneRecovery(
     if (entries.some(([k, n]) => n > (spent[k] ?? 0)))
         return { ok: false, reason: 'notSpent' };
 
-    if (entries.reduce((sum, [k, n]) => sum + Number(k) * n, 0) > offer.budget)
+    if (pickedLevels(Object.fromEntries(entries)) > offer.budget)
         return { ok: false, reason: 'budget' };
 
     const slotsSpent = { ...spent };
@@ -99,6 +99,3 @@ export function applyArcaneRecovery(
         },
     };
 }
-
-export const pickedLevels = (picks: ArcaneRecoveryPicks): number =>
-    Object.entries(picks).reduce((sum, [k, n]) => sum + Number(k) * n, 0);

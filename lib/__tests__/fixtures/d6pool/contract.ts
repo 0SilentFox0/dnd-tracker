@@ -36,7 +36,7 @@ export const D6POOL_CONTRACT = {
         maxHp: 'own',
         hpLabel: 'own',
     } satisfies Slots<RuleSystemDefinition['progression']>,
-    rest: { kinds: 'stub' } satisfies Slots<RuleSystemDefinition['rest']>,
+    rest: {} satisfies Slots<RuleSystemDefinition['rest']>,
     combat: {
         judge: 'own',
         dice: 'own',

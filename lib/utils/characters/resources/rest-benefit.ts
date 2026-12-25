@@ -2,7 +2,7 @@ import { compactResources, currentHp, withHp } from './hp';
 import { shortRestCharges } from './rest';
 
 import { mergeDiceFormulas, rollDice } from '@/lib/utils/common/dice';
-import { PACT_KEY } from '@/lib/utils/spells/slot-keys';
+import type { RuleSystemRest } from '@/lib/utils/rules/systems/types-rest';
 import type { CharacterResources } from '@/types/character-state';
 
 export interface RestBenefitSpec {
@@ -26,19 +26,17 @@ export function restBenefitHeal(
     return rollDice(mergeDiceFormulas(spec.heal, ...extra), rng);
 }
 
-/** The Short Rest benefits without opening the Hit Dice window: short-rest charges and pact slots come back, plus `heal` HP */
+/** The short rest benefits without opening its window: short-rest charges come back, plus what the system restores and `heal` HP */
 export function applyRestBenefit(
     r: CharacterResources,
     heal: number,
-    maxHp: number
+    maxHp: number,
+    benefit?: RuleSystemRest['benefit']
 ): CharacterResources {
     if (r.dead) return r;
 
-    const { [PACT_KEY]: _pact, ...slotsSpent } = r.slotsSpent ?? {};
-
     const next: CharacterResources = {
-        ...r,
-        slotsSpent: Object.keys(slotsSpent).length ? slotsSpent : undefined,
+        ...(benefit?.restore(r) ?? r),
         charges: shortRestCharges(r.charges),
     };
 
@@ -46,22 +44,4 @@ export function applyRestBenefit(
         heal > 0 ? withHp(next, currentHp(r, maxHp) + heal, maxHp) : next;
 
     return compactResources(healed);
-}
-
-/** The pact slot the cast itself paid stays spent after the rest benefit refilled the pool. */
-export function keepCastPactSpend(
-    rested: CharacterResources,
-    before: CharacterResources,
-    cast: CharacterResources
-): CharacterResources {
-    const paid =
-        (cast.slotsSpent?.[PACT_KEY] ?? 0) -
-        (before.slotsSpent?.[PACT_KEY] ?? 0);
-
-    return paid > 0
-        ? {
-              ...rested,
-              slotsSpent: { ...rested.slotsSpent, [PACT_KEY]: paid },
-          }
-        : rested;
 }

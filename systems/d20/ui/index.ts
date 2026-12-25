@@ -14,9 +14,12 @@ import { BackgroundsPage } from './content/BackgroundsPage';
 import { ClassesPage } from './content/ClassesPage';
 import { PendingChoicesBadge } from './hero/level-up/PendingChoicesBadge';
 import { SpellPicksNudge } from './hero/path/SpellPicksNudge';
+import { ArcaneRecoveryPanel } from './rest/ArcaneRecoveryPanel';
 import { ExhaustionRow } from './rest/ExhaustionRow';
+import { HitDicePanel } from './rest/HitDicePanel';
 import { ResourceFields } from './rest/ResourceFields';
 import { RestBadges } from './rest/RestBadges';
+import { RestDialogNote } from './rest/RestDialogNote';
 import { ActionsSection } from './rules/ActionsSection';
 import { ClassesSection } from './rules/ClassesSection';
 import { ConcentrationSection } from './rules/ConcentrationSection';
@@ -158,6 +161,10 @@ export const D20_MODULE_UI: SystemUi = {
     unitPanels: [LegendaryPanel],
     RestBadges,
     ResourceFields,
+    rest: {
+        panels: [HitDicePanel, ArcaneRecoveryPanel],
+        DialogNote: RestDialogNote,
+    },
     resourceDefaults: (sheet) => ({
         tempHp: String(sheet.rest?.hp?.temp ?? 0),
         exhaustion: String(sheet.rest?.exhaustion ?? 0),

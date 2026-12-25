@@ -3,16 +3,15 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { sheetFixture } from '../../__tests__/sheet-fixture';
-import { ProfileProvider } from '../../ProfileContext';
-import { ArcaneRecoveryPanel } from '../ArcaneRecoveryPanel';
-
+import { sheetFixture } from '@/components/character-profile/__tests__/sheet-fixture';
+import { ProfileProvider } from '@/components/character-profile/ProfileContext';
 import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
+import { ArcaneRecoveryPanel } from '@/systems/d20/ui/rest/ArcaneRecoveryPanel';
 import type { CharacterSheet, SheetRest } from '@/types/character-sheet';
 
 const h = vi.hoisted(() => ({ post: vi.fn(async () => ({ resources: {} })) }));
 
-vi.mock('@/lib/api/characters', async (orig) => ({
+vi.mock('@/systems/d20/api/rest', async (orig) => ({
     ...(await orig<object>()),
     postArcaneRecovery: h.post,
 }));

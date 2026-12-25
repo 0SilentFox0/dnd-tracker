@@ -30,7 +30,7 @@ export function RestBadges() {
         <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
             {rest.dead && <HudPill tone="npc">{t('dead')}</HudPill>}
             {Badges && <Badges sheet={sheet} />}
-            {system.rest.kinds && rest.shortRestOpen && (
+            {!!system.rest.kinds?.length && rest.shortRestOpen && (
                 <HudPill tone="accent">{t('shortRest')}</HudPill>
             )}
             {rest.xp && Ui.hideProgression && (

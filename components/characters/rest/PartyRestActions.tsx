@@ -15,6 +15,38 @@ import { useConfirm } from '@/lib/hooks/common';
 import { useRuleSystem } from '@/lib/hooks/systems';
 import type { CharacterListItem } from '@/types/characters';
 
+function RestButtons({
+    closing,
+    resting,
+    onRest,
+    onClose,
+}: {
+    closing: boolean;
+    resting: number;
+    onRest: () => void;
+    onClose: () => void;
+}) {
+    const t = useTranslations('rest.party');
+
+    return (
+        <>
+            <Button type="button" variant="outline" onClick={onRest}>
+                {t('rest')}
+            </Button>
+            {resting > 0 && (
+                <Button
+                    type="button"
+                    variant="outline"
+                    disabled={closing}
+                    onClick={onClose}
+                >
+                    {t('closeRest')}
+                </Button>
+            )}
+        </>
+    );
+}
+
 export function PartyRestActions({
     campaignId,
     characters,
@@ -35,6 +67,8 @@ export function PartyRestActions({
     const [open, setOpen] = useState<'rest' | 'xp' | null>(null);
 
     const ooc = rules?.outOfCombat;
+
+    const kinds = system?.rest.kinds ?? [];
 
     const Panel =
         key && system?.downtime && ooc?.persistResources
@@ -63,32 +97,19 @@ export function PartyRestActions({
 
     return (
         <>
-            {ooc.persistResources && system?.rest.kinds && (
-                <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => setOpen('rest')}
-                >
-                    {t('rest')}
-                </Button>
+            {ooc.persistResources && kinds.length > 0 && (
+                <RestButtons
+                    closing={rest.isPending}
+                    resting={resting.length}
+                    onRest={() => setOpen('rest')}
+                    onClose={() =>
+                        void rest.mutateOk({
+                            kind: 'close',
+                            characterIds: resting,
+                        })
+                    }
+                />
             )}
-            {ooc.persistResources &&
-                system?.rest.kinds &&
-                resting.length > 0 && (
-                    <Button
-                        type="button"
-                        variant="outline"
-                        disabled={rest.isPending}
-                        onClick={() =>
-                            void rest.mutateOk({
-                                kind: 'close',
-                                characterIds: resting,
-                            })
-                        }
-                    >
-                        {t('closeRest')}
-                    </Button>
-                )}
             {ooc.persistResources && system?.rest.onSession && (
                 <Button
                     type="button"
@@ -109,12 +130,13 @@ export function PartyRestActions({
                     {t('xp')}
                 </Button>
             )}
-            <Presence show={open === 'rest' && !!system?.rest.kinds}>
+            <Presence show={open === 'rest' && kinds.length > 0}>
                 {(v) => (
                     <RestDialog
                         campaignId={campaignId}
                         characters={characters}
-                        longRestHitDice={ooc.longRestHitDice}
+                        kinds={kinds}
+                        Note={key ? systemUiOf(key).rest?.DialogNote : undefined}
                         open={v}
                         onOpenChange={(o) => !o && setOpen(null)}
                     />

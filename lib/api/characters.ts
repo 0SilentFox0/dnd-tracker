@@ -37,7 +37,6 @@ import type {
 import type { ChoicesBody, StartingKitResult } from '@/types/choices';
 import type { ClassLevelUpPick } from '@/types/classes';
 import type {
-    HitDieResult,
     SheetRollBody,
     SheetRollResult,
 } from '@/types/sheet-rolls';
@@ -277,28 +276,6 @@ export const postRest = (campaignId: string, body: RestBody) =>
         characters: { id: string; resources: CharacterResources }[];
         gameMinutes: number;
     }>(campaignId, '/rest', body);
-
-export const postArcaneRecovery = (
-    campaignId: string,
-    characterId: string,
-    picks: Record<string, number>
-) =>
-    campaignPost<{ resources: CharacterResources }>(
-        campaignId,
-        systemPath.character(characterId, 'arcane-recovery'),
-        { picks }
-    );
-
-export const postHitDie = (
-    campaignId: string,
-    characterId: string,
-    classId: string
-) =>
-    campaignPost<HitDieResult>(
-        campaignId,
-        systemPath.character(characterId, 'hit-dice'),
-        { classId }
-    );
 
 export const postSheetRoll = (
     campaignId: string,

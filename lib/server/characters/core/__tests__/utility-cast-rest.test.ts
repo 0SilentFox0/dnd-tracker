@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import '@/lib/test/install-systems';
 import { planRestBenefit } from '../utility-cast-rest';
 
+import '@/lib/test/install-systems';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 
 const sheet = { kind: 'sheetEffect' } as never;

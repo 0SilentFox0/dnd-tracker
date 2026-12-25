@@ -3,11 +3,10 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { characterKeys } from './keys';
-
-import { postArcaneRecovery } from '@/lib/api/characters';
 import { useCrudMutation } from '@/lib/hooks/common';
-import { pickedLevels } from '@/lib/utils/characters/resources/arcane-recovery';
+import { characterKeys } from '@/lib/hooks/systems-kit';
+import { postArcaneRecovery } from '@/systems/d20/api/rest';
+import { pickedLevels } from '@/systems/d20/rules/rest/picked-levels';
 import type { SheetRest } from '@/types/character-sheet';
 
 export function useArcaneRecovery(

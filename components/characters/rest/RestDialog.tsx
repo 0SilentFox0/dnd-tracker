@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { type ComponentType, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { CharacterPickList } from './CharacterPickList';
@@ -10,14 +10,15 @@ import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { useRest } from '@/lib/hooks/characters';
 import { useCheckedIds } from '@/lib/hooks/common';
 import { cn } from '@/lib/utils';
+import type { RestKind } from '@/lib/utils/rules/systems/types-rest';
 import type { CharacterListItem } from '@/types/characters';
-
-const KINDS = ['short', 'long'] as const;
 
 interface RestDialogProps {
     campaignId: string;
     characters: CharacterListItem[];
-    longRestHitDice: 'half' | 'all';
+    kinds: readonly RestKind[];
+    /** The system's words on what each rest gives back */
+    Note?: ComponentType<{ campaignId: string }>;
     open: boolean;
     onOpenChange: (open: boolean) => void;
 }
@@ -25,7 +26,8 @@ interface RestDialogProps {
 export function RestDialog({
     campaignId,
     characters,
-    longRestHitDice,
+    kinds,
+    Note,
     open,
     onOpenChange,
 }: RestDialogProps) {
@@ -33,7 +35,7 @@ export function RestDialog({
 
     const rest = useRest(campaignId);
 
-    const [kind, setKind] = useState<'short' | 'long'>('short');
+    const [kind, setKind] = useState<RestKind>(kinds[0] ?? 'short');
 
     const checked = useCheckedIds(characters);
 
@@ -50,7 +52,7 @@ export function RestDialog({
             open={open}
             onOpenChange={onOpenChange}
             title={t('title')}
-            description={t('description', { hitDice: longRestHitDice })}
+            description={Note && <Note campaignId={campaignId} />}
             footer={
                 <Button
                     type="button"
@@ -62,7 +64,7 @@ export function RestDialog({
             }
         >
             <div className="mb-3 grid grid-cols-2 gap-2">
-                {KINDS.map((k) => (
+                {kinds.map((k) => (
                     <Button
                         key={k}
                         type="button"

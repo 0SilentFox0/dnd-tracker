@@ -1,24 +1,16 @@
-import { type HitDiceEntry, restoreHitDice } from './hit-dice';
 import { compactResources } from './hp';
 import { restPools } from './pools';
 
+import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { ResourcePoolSpec } from '@/lib/utils/rules/systems/types';
-import { PACT_KEY } from '@/lib/utils/spells/slot-keys';
+import type {
+    RestKind,
+    RuleSystemRest,
+} from '@/lib/utils/rules/systems/types-rest';
 import type { CharacterResources } from '@/types/character-state';
+import type { ResolvedClassEntry } from '@/types/classes';
 
-export type RestAction = 'short' | 'long' | 'close';
-
-function withoutKey<T>(
-    record: Record<string, T> | undefined,
-    drop: (key: string, value: T) => boolean
-): Record<string, T> | undefined {
-    return (
-        record &&
-        Object.fromEntries(
-            Object.entries(record).filter(([k, v]) => !drop(k, v))
-        )
-    );
-}
+export type RestAction = RestKind | 'close';
 
 export function shortRestCharges(
     charges: CharacterResources['charges']
@@ -36,7 +28,10 @@ export function shortRestCharges(
 
 /** Every use counted per rest comes back; a charge that never recharges stays spent */
 const longRestCharges = (charges: CharacterResources['charges']) =>
-    withoutKey(charges, (_k, c) => c.rest !== null);
+    charges &&
+    Object.fromEntries(
+        Object.entries(charges).filter(([, c]) => c.rest === null)
+    );
 
 /** A base without rests gives back at a new session what is counted per rest, or it would stay spent for ever */
 export const sessionCharges = (r: CharacterResources): CharacterResources =>
@@ -46,33 +41,28 @@ export function applyRest(
     action: RestAction,
     r: CharacterResources,
     opts: {
-        pool: HitDiceEntry[];
-        longRestHitDice: 'half' | 'all';
+        rest: RuleSystemRest;
+        rules: Ruleset;
+        classes: readonly ResolvedClassEntry[];
         pools?: readonly ResourcePoolSpec[];
     }
 ): CharacterResources {
     if (action === 'close')
         return compactResources({ ...r, shortRestOpen: undefined });
 
-    if (r.dead) return r;
+    if (r.dead || !opts.rest.apply) return r;
 
-    if (action === 'short') {
-        return compactResources({
-            ...r,
-            slotsSpent: withoutKey(r.slotsSpent, (k) => k === PACT_KEY),
-            charges: shortRestCharges(r.charges),
-            shortRestOpen: true,
-        });
-    }
+    const period = action === 'short' ? shortRestCharges : longRestCharges;
 
-    return compactResources({
-        hitDiceSpent: restoreHitDice(
-            r.hitDiceSpent,
-            opts.pool,
-            opts.longRestHitDice
-        ),
-        exhaustion: Math.max(0, (r.exhaustion ?? 0) - 1),
-        charges: longRestCharges(r.charges),
-        ...restPools(r, opts.pools ?? []),
-    });
+    return compactResources(
+        opts.rest.apply(
+            action,
+            { ...r, charges: period(r.charges) },
+            {
+                classes: opts.classes,
+                kept: restPools(r, opts.pools ?? []),
+                rules: opts.rules,
+            }
+        )
+    );
 }

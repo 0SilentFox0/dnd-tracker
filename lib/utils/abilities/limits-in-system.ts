@@ -19,7 +19,7 @@ export function foreignLimits(system: SystemSelection): ReadonlySet<string> {
     );
 
     return new Set([
-        ...(ruleSystemOf({ system }).rest.kinds ? [] : ['perRest']),
+        ...(ruleSystemOf({ system }).rest.kinds?.length ? [] : ['perRest']),
         ...foreign,
     ]);
 }

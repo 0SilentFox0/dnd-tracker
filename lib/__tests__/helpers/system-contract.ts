@@ -84,9 +84,9 @@ export function assertSystemContract(
         !!server.heroRoles?.length,
         'a caption and a reader of the hero role come together'
     ).toBe(!!definition.identity.role);
-    expect(typeof definition.rest.kinds).toBe('boolean');
+    expect(!!definition.rest.apply).toBe(!!definition.rest.kinds?.length);
     expect(
-        definition.rest.kinds || !!definition.rest.onSession,
+        !!definition.rest.kinds?.length || !!definition.rest.onSession,
         'spent uses return with a rest or with a session'
     ).toBe(true);
     expect(typeof definition.sheetTest.accepts).toBe('function');

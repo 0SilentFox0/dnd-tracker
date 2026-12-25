@@ -19,7 +19,6 @@ import { writeCharacterLog } from '@/lib/server/characters/log';
 import { ContentError, toJsonInput } from '@/lib/server/content/errors';
 import { systemServerOf } from '@/lib/server/systems/lookup';
 import { slotsSpentAfterCast } from '@/lib/utils/characters/resources/cast-spend';
-import { keepCastPactSpend } from '@/lib/utils/characters/resources/rest-benefit';
 import { readResources } from '@/lib/utils/characters/resources/schema';
 import { sheetDuration } from '@/lib/utils/characters/sheet-effects/duration';
 import {
@@ -179,6 +178,7 @@ const restBenefitOf = (
 ) =>
     planRestBenefit({
         sheet,
+        rules: gate.access.campaign.rules,
         spellId: spell.id,
         steps: ruleSystemOf(gate.access.campaign.rules).magic.upcast.steps(
             spell.level,
@@ -243,7 +243,7 @@ function hookPatches(
 
 async function writeResources(
     tx: Prisma.TransactionClient,
-    { gate: { character } }: UtilityCastPlan,
+    { gate: { access, character } }: UtilityCastPlan,
     { rows, current }: LockedCast,
     change: {
         slotsSpent: Record<string, number> | undefined;
@@ -260,9 +260,13 @@ async function writeResources(
             ? { ...current, ...(slotsSpent && { slotsSpent }), ...queued }
             : current;
 
-    const resources = rest
-        ? keepCastPactSpend(rest.apply(character.id, spent), current, spent)
-        : spent;
+    const rested = rest ? rest.apply(character.id, spent) : spent;
+
+    const keep = rest
+        ? ruleSystemOf(access.campaign.rules).rest.benefit?.keepCastSpend
+        : undefined;
+
+    const resources = keep?.(rested, current, spent) ?? rested;
 
     const update = (id: string, value: CharacterResources) =>
         tx.character.update({

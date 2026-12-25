@@ -12,6 +12,9 @@ import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 const mutateOk = vi.fn(async () => true);
 
 enableRealIntl();
+vi.mock('@/systems/d20/hooks/rest/useSpendHitDie', () => ({
+    useSpendHitDie: () => ({ mutate: vi.fn(), isPending: false }),
+}));
 vi.mock('@/lib/hooks/campaigns', async (orig) => ({
     ...(await orig<object>()),
     useCampaignSystemSelection: () => undefined,
@@ -20,7 +23,6 @@ vi.mock('@/lib/hooks/campaigns', async (orig) => ({
 vi.mock('@/lib/hooks/characters', async (orig) => ({
     ...(await orig<object>()),
     useEditResources: () => ({ mutateOk, isPending: false }),
-    useSpendHitDie: () => ({ mutate: vi.fn(), isPending: false }),
 }));
 
 import { IdentityDraftProvider } from '@/components/character-profile/IdentityDraft';

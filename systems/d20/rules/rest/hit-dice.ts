@@ -1,7 +1,4 @@
-import { currentHp, withHp } from './hp';
-
-import { CharacterClassesSchema } from '@/lib/schemas/character-classes';
-import { resolveClassEntries } from '@/lib/utils/characters/class-entries';
+import { currentHp, withHp } from '@/lib/utils/battle/kit';
 import type { CharacterResources } from '@/types/character-state';
 import type { ResolvedClassEntry } from '@/types/classes';
 
@@ -25,17 +22,6 @@ export function hitDicePool(entries: ResolvedClassEntry[]): HitDiceEntry[] {
               ]
             : []
     );
-}
-
-export function hitDicePoolFor(
-    classes: unknown,
-    classesById: Parameters<typeof resolveClassEntries>[1]
-): HitDiceEntry[] {
-    const entries = CharacterClassesSchema.safeParse(classes);
-
-    return entries.success
-        ? hitDicePool(resolveClassEntries(entries.data, classesById))
-        : [];
 }
 
 export function restoreHitDice(

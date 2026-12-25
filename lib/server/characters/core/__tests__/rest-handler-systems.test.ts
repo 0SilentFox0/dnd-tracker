@@ -88,8 +88,7 @@ const classes = [
 
 const rest = async (
     rules: unknown,
-    kind: 'short' | 'long' | 'close' | 'session',
-    resources: object = stored()
+    kind: 'short' | 'long' | 'close' | 'session'
 ) =>
     restParty(access(rules), { kind, characterIds: ['c1'] }).then(
         (out) => out.characters[0].resources,

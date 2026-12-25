@@ -7,18 +7,19 @@ import { buildCharacterParticipant } from '@/lib/server/characters/participant';
 import {
     assertNotInActiveBattle,
     type CharacterGate,
+    classEntriesOf,
     ContentError,
     lockCharacters,
     prisma,
     writeCharacterLog,
 } from '@/lib/server/systems/kit';
-import {
-    hitDicePoolFor,
-    spendHitDie,
-    type SpendHitDieError,
-} from '@/lib/utils/characters/resources/hit-dice';
 import { readResources } from '@/lib/utils/characters/resources/schema';
 import { rollDie } from '@/lib/utils/common/dice';
+import {
+    hitDicePool,
+    spendHitDie,
+    type SpendHitDieError,
+} from '@/systems/d20/rules/rest/hit-dice';
 import type { HitDieResult } from '@/types/sheet-rolls';
 
 const ERRORS: Record<SpendHitDieError, string> = {
@@ -45,7 +46,9 @@ export async function spendHitDieFor(
     );
 
     const pool = rules.classes.enabled
-        ? hitDicePoolFor(character.classes, context.classesById ?? {})
+        ? hitDicePool(
+              classEntriesOf(character.classes, context.classesById ?? {})
+          )
         : [];
 
     const roll = rollDie(

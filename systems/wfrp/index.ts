@@ -120,7 +120,7 @@ export const WFRP_MODULE: RuleSystemDefinition = {
         staleError: wfrpSheetStaleError,
         roll: rollWfrpSheetTest,
     },
-    rest: { kinds: false, onSession },
+    rest: { onSession },
     conditionSet: WFRP_CONDITION_SET,
     conditions: WFRP_CONDITIONS,
     magic: {

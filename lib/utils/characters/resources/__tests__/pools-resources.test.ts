@@ -7,7 +7,9 @@ import {
 } from '@/lib/utils/characters/resources/battle';
 import { applyRest } from '@/lib/utils/characters/resources/rest';
 import { buildRestBlock } from '@/lib/utils/characters/sheet/rest-block';
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { parseRules } from '@/lib/utils/rules/schema';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BattleParticipant } from '@/types/battle';
 
 const FOCUS = 'pool:monk:focus-points';
@@ -100,13 +102,21 @@ describe('pools between battles', () => {
         };
 
         expect(
-            applyRest('short', r, { pool: [], longRestHitDice: 'half' }).charges
+            applyRest('short', r, {
+                    rest: ruleSystemOf(DEFAULT_RULES).rest,
+                    rules: DEFAULT_RULES,
+                    classes: [],
+                }).charges
         ).toEqual({
             [SORC]: { used: 2, rest: 'long' },
             [MAGIC_INITIATE]: { used: 1, rest: 'long' },
         });
         expect(
-            applyRest('long', r, { pool: [], longRestHitDice: 'half' }).charges
+            applyRest('long', r, {
+                    rest: ruleSystemOf(DEFAULT_RULES).rest,
+                    rules: DEFAULT_RULES,
+                    classes: [],
+                }).charges
         ).toBeUndefined();
     });
 
@@ -139,7 +149,11 @@ describe('pools between battles', () => {
             applyRest(
                 'short',
                 { charges: stored },
-                { pool: [], longRestHitDice: 'half' }
+                {
+                    rest: ruleSystemOf(DEFAULT_RULES).rest,
+                    rules: DEFAULT_RULES,
+                    classes: [],
+                }
             ).charges?.[CD]
         ).toEqual({ used: 2, rest: 'long', regain: 1 });
     });

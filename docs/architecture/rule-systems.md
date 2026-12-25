@@ -469,7 +469,7 @@ W4 (`canon5e`; тести `systems/wfrp/__tests__/canon/{second-attack,disengage
 
 Що в ядрі й базах досі названо словами однієї системи. Рахують ratchet-и (`known-5e-leaks.json`, `system-core-imports`, `system-*-exempt.json`), решту треба тримати в голові.
 
-- **Контракт хуків (`ratchets/known-5e-leaks.json`).** `contract`: `attackRoll.{advantageUsed,chosenD20,isCriticalFail}`, `rest.kinds`, `server.balance`, `system.{identity,lineage,magic,spells}`, `ui.hideProgression`. Розділ `storage` (`unitRow`, `heroRow`, `participant`) — форма колонок і збережених ключів у базі, без зміни сховища не зменшаться.
+- **Контракт хуків (`ratchets/known-5e-leaks.json`).** `contract`: `attackRoll.{advantageUsed,chosenD20,isCriticalFail}`, `server.balance`, `system.{identity,lineage,magic,spells}`, `ui.hideProgression`. Розділ `storage` (`unitRow`, `heroRow`, `participant`) — форма колонок і збережених ключів у базі, без зміни сховища не зменшаться.
 - **Легендарне й лігво.** `limits.lair`, `legendaryKey`/`legendaryAbility` у касті, скидання на початку ходу, `from-unit`, форма юніта.
 - **Мораль.** Колонки `core.prisma`, схеми й форми героя та юніта. Далі два релізи: `COLUMN_SOURCE = 'slot'` (`participant-columns.ts`), потім `DROP COLUMN`; після них зникають `columnMirror` і `NEUTRAL_HIDDEN_STATS`.
 - **Класи й передісторії.** Ключі `BACKGROUND_*`, `CLASS_*`, `SUBCLASS_*`, `MULTICLASS_*` у `lib/constants/api-errors.ts`; простори `classes` і `backgrounds` у `lib/i18n/core-namespaces.ts`; сирий SQL по `backgrounds` у `lib/server/feats/feat-usage.ts`; типи `ChoicesState`, `WalkRefs`, `backgroundOpenCount`.
@@ -477,3 +477,5 @@ W4 (`canon5e`; тести `systems/wfrp/__tests__/canon/{second-attack,disengage
 - **Інше в ядрі.** `CriticalEffectType` (`types/battle-crits.ts`), слова d20 в `lib/utils/compendium-import`, `raceProfileKeys` (`lib/hooks/races/keys.ts`, читає лише `wfrpcreation`), очищення `pendingScopedArtifactBonuses` у `split-participant.ts`.
 - **База `wfrp` знає слова своїх модулів.** `rules/tables/defaults.ts` тримає ключі текстів магії, простою й порчі; `percentile/resist-test.ts` і `conditions/conceal.ts` називають `wfrpMagic.*`; схеми ефектів психології лишились у базі, тож редактор пропонує їх і без модуля; простір `wfrpAdvancement` спільний для бази й кар'єр.
 - **Правила.** Розсіювання не скасовує станів і Fortune, які дало закляття; закляття, накладені до появи `held`, розсіяти тестом не можна.
+
+**Відпочинок (`rest`, `types-rest.ts`).** `kinds` (`short`/`long`) і `apply` дає лише система з відпочинками (d20: `systems/d20/rules/rest`); база без них їх не оголошує й повертає використання в `onSession`. Ядро тримає: кому можна відпочивати, замки, запис ресурсів і журналу, відпочинок загону, повернення зарядів за назвою періоду, вміння з тригером `rest`. `benefit` — що ще повертає закляття, яке дає короткий відпочинок. UI: `SystemUi.rest.{panels,DialogNote}`; рядки журналу `hit_die`/`arcane_recovery` описує `characterLog` d20.

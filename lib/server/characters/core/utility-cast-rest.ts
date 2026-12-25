@@ -5,6 +5,8 @@ import {
     restBenefitHeal,
 } from '@/lib/utils/characters/resources/rest-benefit';
 import type { SheetEffectEntry } from '@/lib/utils/characters/sheet-effects/schema';
+import type { Ruleset } from '@/lib/utils/rules/schema';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { SheetEffectSpellEffect } from '@/lib/utils/spells/model/utility-effects';
 import type { CharacterResources } from '@/types/character-state';
 
@@ -13,6 +15,7 @@ export interface RestBenefitPlanInput {
     spellId: string;
     steps: number;
     targets: { id: string; maxHp: number; sheetEffects: SheetEffectEntry[] }[];
+    rules: Pick<Ruleset, 'system'>;
 }
 
 /** Rolls each target's healing once; a target still carrying this spell's sheet entry (until the Long Rest) refuses the whole cast */
@@ -21,6 +24,7 @@ export function planRestBenefit({
     spellId,
     steps,
     targets,
+    rules,
 }: RestBenefitPlanInput) {
     if (targets.some((t) => t.sheetEffects.some((e) => e.spellId === spellId)))
         throw new ContentError(API_ERRORS.OOC_CAST_ALREADY_AFFECTED, 409);
@@ -32,12 +36,16 @@ export function planRestBenefit({
         ])
     );
 
+    const { benefit } = ruleSystemOf(rules).rest;
+
     return {
         ids: [...byId.keys()],
         apply: (id: string, resources: CharacterResources) => {
             const t = byId.get(id);
 
-            return t ? applyRestBenefit(resources, t.heal, t.maxHp) : resources;
+            return t
+                ? applyRestBenefit(resources, t.heal, t.maxHp, benefit)
+                : resources;
         },
     };
 }

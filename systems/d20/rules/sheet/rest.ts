@@ -1,9 +1,9 @@
-import { arcaneRecoveryOffer } from '@/lib/utils/characters/resources/arcane-recovery';
-import { hitDicePool } from '@/lib/utils/characters/resources/hit-dice';
 import type {
     SheetRestCtx,
     SheetRestPart,
 } from '@/lib/utils/rules/systems/types';
+import { arcaneRecoveryOffer } from '@/systems/d20/rules/rest/arcane-recovery';
+import { hitDicePool } from '@/systems/d20/rules/rest/hit-dice';
 
 export function d20SheetRest({
     participant,

@@ -10,7 +10,6 @@ import {
     getCharacterLog,
     patchResources,
     postExperience,
-    postHitDie,
     postRest,
     postSheetRoll,
     removeSheetEffect,
@@ -65,14 +64,6 @@ export function useAwardXp(campaignId: string) {
         mutationFn: (body: AwardXpBody) => postExperience(campaignId, body),
         invalidateKeys: partyKeys(campaignId),
         errorText: t('xpFailed'),
-    });
-}
-
-export function useSpendHitDie(campaignId: string, characterId: string) {
-    return useCrudMutation({
-        mutationFn: (classId: string) =>
-            postHitDie(campaignId, characterId, classId),
-        invalidateKeys: heroKeys(campaignId, characterId),
     });
 }
 

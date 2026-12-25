@@ -2,10 +2,9 @@
 
 import { useTranslations } from 'next-intl';
 
-import { useProfile } from '../ProfileContext';
-
+import { useProfile } from '@/components/character-profile/ProfileContext';
 import { Button } from '@/components/ui/button';
-import { useArcaneRecovery } from '@/lib/hooks/characters';
+import { useArcaneRecovery } from '@/systems/d20/hooks/rest/useArcaneRecovery';
 import type { SheetRest } from '@/types/character-sheet';
 
 function Picker({

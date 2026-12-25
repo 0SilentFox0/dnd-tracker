@@ -6,7 +6,7 @@ import {
     applyArcaneRecovery,
     type ArcaneRecoveryOffer,
     arcaneRecoveryOffer,
-} from '@/lib/utils/characters/resources/arcane-recovery';
+} from '@/systems/d20/rules/rest/arcane-recovery';
 
 const ability = resolved(
     {

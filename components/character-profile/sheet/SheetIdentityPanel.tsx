@@ -5,9 +5,8 @@ import { useTranslations } from 'next-intl';
 
 import { useIdentityDraft } from '../IdentityDraft';
 import { useProfile } from '../ProfileContext';
-import { ArcaneRecoveryPanel } from '../rest/ArcaneRecoveryPanel';
-import { HitDicePanel } from '../rest/HitDicePanel';
 import { RestBadges } from '../rest/RestBadges';
+import { RestPanels } from '../rest/RestPanels';
 import { PortraitDialog } from './PortraitDialog';
 import { SheetBanner } from './SheetBanner';
 import { SheetIdentityChips } from './SheetIdentityChips';
@@ -186,8 +185,7 @@ export function SheetIdentityPanel({
                         </p>
                     ))}
                     {sheet.rest && <RestBadges />}
-                    {sheet.rest && system.rest.kinds && <HitDicePanel />}
-                    {sheet.rest && system.rest.kinds && <ArcaneRecoveryPanel />}
+                    {sheet.rest && <RestPanels />}
                 </div>
                 {body && <div className="col-span-full -mx-4 mt-2">{body}</div>}
             </div>

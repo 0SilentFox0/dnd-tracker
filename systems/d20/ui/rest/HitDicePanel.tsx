@@ -2,11 +2,10 @@
 
 import { useTranslations } from 'next-intl';
 
-import { useProfile } from '../ProfileContext';
-
+import { useProfile } from '@/components/character-profile/ProfileContext';
 import { Button } from '@/components/ui/button';
-import { useSpendHitDie } from '@/lib/hooks/characters';
 import { useNotify } from '@/lib/hooks/common';
+import { useSpendHitDie } from '@/systems/d20/hooks/rest/useSpendHitDie';
 
 export function HitDicePanel() {
     const t = useTranslations('rest.hitDice');

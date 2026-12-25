@@ -9,6 +9,8 @@ import { editResources } from '@/lib/utils/characters/resources/edit';
 import { poolsOf } from '@/lib/utils/characters/resources/pools';
 import { applyRest } from '@/lib/utils/characters/resources/rest';
 import { CharacterResourcesSchema } from '@/lib/utils/characters/resources/schema';
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
@@ -53,8 +55,9 @@ describe('sin resource', () => {
                 'long',
                 { sin: 2 },
                 {
-                    pool: [],
-                    longRestHitDice: 'half',
+                    rest: ruleSystemOf(DEFAULT_RULES).rest,
+                    rules: DEFAULT_RULES,
+                    classes: [],
                     pools: poolsOf(WFRP_RULES),
                 }
             ).sin

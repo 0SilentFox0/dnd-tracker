@@ -8,7 +8,9 @@ import {
 import { applyRest } from '@/lib/utils/characters/resources/rest';
 import { readResources } from '@/lib/utils/characters/resources/schema';
 import { buildRestBlock } from '@/lib/utils/characters/sheet/rest-block';
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { parseRules } from '@/lib/utils/rules/schema';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BattleParticipant } from '@/types/battle';
 
 const WAND = 'pool:item:wand';
@@ -91,10 +93,18 @@ describe('item charges between battles', () => {
         };
 
         expect(
-            applyRest('long', r, { pool: [], longRestHitDice: 'half' }).charges
+            applyRest('long', r, {
+                    rest: ruleSystemOf(DEFAULT_RULES).rest,
+                    rules: DEFAULT_RULES,
+                    classes: [],
+                }).charges
         ).toEqual({ [RING]: { used: 2, rest: null } });
         expect(
-            applyRest('short', r, { pool: [], longRestHitDice: 'half' }).charges
+            applyRest('short', r, {
+                    rest: ruleSystemOf(DEFAULT_RULES).rest,
+                    rules: DEFAULT_RULES,
+                    classes: [],
+                }).charges
         ).toEqual(r.charges);
         expect(readResources(r).charges).toEqual(r.charges);
     });

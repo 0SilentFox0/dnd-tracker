@@ -104,7 +104,6 @@ export const D6POOL_SYSTEM: RuleSystemDefinition = {
         },
     },
     rest: {
-        kinds: false,
         onSession: (resources) => ({ ...resources, edge: EDGE_MAX }),
     },
     combat: {
