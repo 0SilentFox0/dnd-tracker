@@ -54,6 +54,27 @@ const mapById =
     (list: BattleParticipant[]) =>
         new Map(list.map((p) => [p.basicInfo.id, view(p)]));
 
+function patchOf(
+    old: BattleParticipant | undefined,
+    p: BattleParticipant,
+    snapshotChanged: boolean
+): BattleParticipantPatch | typeof FULL_PARTICIPANT | null {
+    // a changed side/owner flips what a viewer may see, so the cache must not keep the old projection
+    if (
+        !old ||
+        old.basicInfo.side !== p.basicInfo.side ||
+        old.basicInfo.controlledBy !== p.basicInfo.controlledBy
+    )
+        return FULL_PARTICIPANT;
+
+    const changes = buildParticipantPatch(old, p);
+
+    // the snapshot column changed: a patch tells it only when all that differs is patched
+    return snapshotChanged && !(changes && isToldByPatch(old, p))
+        ? FULL_PARTICIPANT
+        : changes;
+}
+
 export function buildClientDelta(args: {
     before: {
         scene: BattleSceneState;
@@ -115,22 +136,11 @@ export function buildClientDelta(args: {
 
         const old = previous.get(p.basicInfo.id);
 
-        // a changed side/owner flips what a viewer may see, so the cache must not keep the old projection
-        const reprojected =
-            old &&
-            (old.basicInfo.side !== p.basicInfo.side ||
-                old.basicInfo.controlledBy !== p.basicInfo.controlledBy);
-
-        const changes =
-            old && !reprojected
-                ? buildParticipantPatch(old, p)
-                : FULL_PARTICIPANT;
-
-        // the snapshot column changed: a patch tells it only when all that differs is patched
-        const patch =
-            full.has(p.basicInfo.id) && !(changes && old && isToldByPatch(old, p))
-                ? FULL_PARTICIPANT
-                : changes;
+        const patch = patchOf(
+            previous.get(basicInfo.id),
+            p,
+            full.has(basicInfo.id)
+        );
 
         if (patch === FULL_PARTICIPANT) upserted.push(p);
         else if (patch) patched.push(patch);
