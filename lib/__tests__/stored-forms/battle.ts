@@ -128,6 +128,8 @@ const setupForm: StoredForm = {
             mapRef: { mapId: 'lib1', version: 2 },
         },
     },
+    // every reader takes an empty description for none
+    view: (row) => ({ ...row, description: row.description || null }),
     save: saveSetup,
     store: storeSetup,
     edit: () => ({ name: 'Night ambush' }),

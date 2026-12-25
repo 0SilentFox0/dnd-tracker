@@ -260,6 +260,8 @@ const sessionForm: StoredForm = {
                 await form().submit();
             }
         ),
+    // every reader takes an empty description for none
+    view: (row) => ({ ...row, description: row.description || null }),
     store: (row, body) =>
         served(row, () =>
             sessionPatchHandler(jsonRequest(body), 'c1', 's1')

@@ -10,7 +10,7 @@ import {
 } from './stored-forms/campaign';
 import { settled, type StoredForm, writeRow } from './stored-forms/harness';
 import { loadedRules, RULES_FORMS, rulesSent } from './stored-forms/rules';
-import { metaSent, STORY_FORMS } from './stored-forms/story';
+import { goalsSent, metaSent, STORY_FORMS } from './stored-forms/story';
 import { WORLD_FORMS, worldMutations } from './stored-forms/world';
 
 import '@/lib/test/install-systems';
@@ -60,6 +60,16 @@ vi.mock('@/lib/hooks/scenario/useScenarioPageActions', () => ({
     useScenarioPageActions: () => ({
         isPending: false,
         updateMeta: async (_: string, data: unknown) => metaSent.push(data),
+    }),
+}));
+vi.mock('@/lib/hooks/characters/useCharacterGoals', () => ({
+    useCharacterGoals: () => ({
+        isPending: false,
+        save: async (goals: unknown, seen?: string[]) => {
+            goalsSent.push({ goals, seen });
+
+            return true;
+        },
     }),
 }));
 vi.mock('@/lib/hooks/battles/useBattles', () => {
@@ -186,6 +196,13 @@ const seen = (form: StoredForm, row: StoredForm['rows'][string]) =>
     settled(form.view?.(row) ?? row);
 
 afterEach(cleanup);
+
+describe('the comparison of rows', () => {
+    it('tells a stored false, empty string or null from a key that is gone', () => {
+        for (const value of [false, '', null])
+            expect(settled({ a: value })).not.toEqual(settled({}));
+    });
+});
 
 describe('a form over a stored row', () => {
     it.each(CASES)(

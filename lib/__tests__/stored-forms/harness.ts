@@ -27,8 +27,7 @@ export const settled = (value: unknown): unknown => {
 
     if (Array.isArray(value)) return value.map(settled);
 
-    if (!value || typeof value !== 'object')
-        return value === false ? null : value;
+    if (!value || typeof value !== 'object') return value;
 
     // an asymmetric matcher of vitest stays itself
     if ('asymmetricMatch' in value) return value;
@@ -41,11 +40,10 @@ export const settled = (value: unknown): unknown => {
 };
 
 const isEmpty = (value: unknown) =>
-    value === null ||
     value === undefined ||
-    value === '' ||
-    value === false ||
-    (typeof value === 'object' && Object.keys(value).length === 0);
+    (value !== null &&
+        typeof value === 'object' &&
+        Object.keys(value).length === 0);
 
 const written = (key: string, value: unknown): [string, unknown] => {
     if (value === Prisma.DbNull || value === Prisma.JsonNull)

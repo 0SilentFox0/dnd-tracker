@@ -72,7 +72,6 @@ const NOT_IN_THE_TABLE: Record<string, string[]> = {
         'campaigns/[id]/acquaintances/[acquaintanceId]/note PUT',
         'campaigns/[id]/ai/settings PUT',
         'campaigns/[id]/assistant/policy PUT',
-        'campaigns/[id]/characters/[characterId]/goals PUT',
         'campaigns/[id]/characters/[characterId]/notes PUT',
         'sound-library/[id] PATCH',
         'sound-presets/[id] PATCH',

@@ -316,6 +316,8 @@ const draftForm: StoredForm = {
             draftFields(draftSchema.parse(body), rules, row.goals) as Row
         ),
     edit: () => ({ name: 'Nya' }),
+    // a hero with no goals is read as an empty list
+    view: (row) => ({ ...row, goals: row.goals ?? [] }),
 };
 
 export const CAMPAIGN_FORMS = [

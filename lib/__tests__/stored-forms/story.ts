@@ -1,3 +1,4 @@
+import { createElement } from 'react';
 import { act, cleanup, renderHook } from '@testing-library/react';
 
 import {
@@ -9,13 +10,17 @@ import {
     writeRow,
 } from './harness';
 
+import { PUT as goalsRoute } from '@/app/api/campaigns/[id]/characters/[characterId]/goals/route';
 import { saveDeckHandler } from '@/app/api/campaigns/[id]/decks/deck-handlers';
 import {
     updateScenarioMetaHandler,
 } from '@/app/api/campaigns/[id]/scenario/[pageId]/page-handlers';
 import { usePageSaving } from '@/components/scenario/editor/inspector/usePageSaving';
 import { LEGEND_KINDS } from '@/lib/constants/scenario';
+import { useGoalEditor } from '@/lib/hooks/characters/useGoalEditor';
+import { ConfirmContext } from '@/lib/hooks/common';
 import { createFormCarry, usePageForm } from '@/lib/hooks/scenario/usePageForm';
+import { parseGoals } from '@/lib/schemas/character-goals';
 import { useDeckDraft } from '@/lib/hooks/show/deck-editor/useDeckDraft';
 import { useSlideForm } from '@/lib/hooks/show/useSlideForm';
 import { saveQuestHandler } from '@/lib/server/quests/handlers';
@@ -290,4 +295,85 @@ const questForm: StoredForm = {
     edit: () => ({ reward: '200 gp' }),
 };
 
-export const STORY_FORMS = [deckForm, pageForm, questForm];
+export const goalsSent: unknown[] = [];
+
+const goals = [
+    {
+        id: 'g1',
+        text: 'Find the heir',
+        title: 'Oath',
+        kind: 'main',
+        status: 'failed',
+        author: 'dm',
+    },
+    { id: 'g2', text: 'Repay a debt', status: 'active', author: 'player' },
+];
+
+/** Opens the first goal in the editor and confirms it, as the story tab does */
+async function saveGoals(row: Row, edit?: boolean) {
+    goalsSent.length = 0;
+
+    const stored = parseGoals(row.goals);
+
+    const { result } = renderHook(
+        () =>
+            useGoalEditor({
+                campaignId: 'c1',
+                characterId: 'h1',
+                sheet: {
+                    story: { goals: stored },
+                    viewer: { isDM: true },
+                } as never,
+            }),
+        {
+            wrapper: ({ children }) =>
+                createElement(
+                    ConfirmContext.Provider,
+                    { value: async () => true },
+                    children
+                ),
+        }
+    );
+
+    const [first] = stored;
+
+    await act(async () =>
+        result.current.setDraft({
+            id: first.id,
+            title: first.title ?? '',
+            text: edit ? 'Find the lost heir' : first.text,
+        })
+    );
+    await act(() => result.current.commit());
+    cleanup();
+
+    return [...goalsSent];
+}
+
+const goalsForm: StoredForm = {
+    name: 'hero goals',
+    endpoints: ['campaigns/[id]/characters/[characterId]/goals PUT'],
+    rows: {
+        rich: { id: 'h1', campaignId: 'c1', controlledBy: 'dm', goals },
+        old: {
+            id: 'h1',
+            campaignId: 'c1',
+            controlledBy: 'dm',
+            goals: [goals[1]],
+        },
+    },
+    save: saveGoals,
+    store: (row, body) =>
+        served(row, () =>
+            goalsRoute(jsonRequest(body, 'PUT'), {
+                params: Promise.resolve({ id: 'c1', characterId: 'h1' }),
+            })
+        ),
+    edit: (row) => ({
+        goals: (row.goals as Row[]).map((g, i) =>
+            i === 0 ? { ...g, text: 'Find the lost heir' } : g
+        ),
+    }),
+};
+
+export const STORY_FORMS = [deckForm, pageForm, questForm, goalsForm];
