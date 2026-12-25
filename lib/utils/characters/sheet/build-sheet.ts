@@ -27,7 +27,12 @@ import type {
     SheetEffectEntry,
 } from '@/types/character-sheet';
 import type { TokenColor } from '@/types/character-tokens';
-import type { ChoiceSelections } from '@/types/choices';
+import type {
+    ChoiceSelections,
+    FeatData,
+    Picks,
+    TextRef,
+} from '@/types/choices';
 import type { ResolvedClassEntry } from '@/types/classes';
 import type { StoryChapter } from '@/types/scenario';
 import type { BookSpell } from '@/types/spells';
@@ -93,6 +98,12 @@ export interface SheetInput {
 }
 
 const strings = (raw: unknown) => (Array.isArray(raw) ? raw.map(String) : []);
+
+const pickLines = (
+    system: RuleSystemDefinition,
+    feat: Pick<FeatData, 'choices'>,
+    picks: Picks
+): TextRef[] => system.heroBuild?.describePicks(feat, picks) ?? [];
 
 function sheetIdentity(
     { character: c, ...input }: SheetInput,
@@ -269,8 +280,7 @@ export function buildCharacterSheet(input: SheetInput): CharacterSheet {
                     name: f.feat.name,
                     type: f.feat.type,
                     from: f.from,
-                    picks:
-                        system.heroBuild?.describePicks(f.feat, f.picks) ?? [],
+                    picks: pickLines(system, f.feat, f.picks),
                 })),
                 options: input.choices.selections.options,
                 spellSources: Object.fromEntries(

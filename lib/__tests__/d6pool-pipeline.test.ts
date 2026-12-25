@@ -10,8 +10,8 @@ import {
     ParticipantSide,
 } from '@/lib/constants/battle';
 import { noActions } from '@/lib/utils/battle/actions/none';
-import { noMagic } from '@/lib/utils/battle/spell/none';
 import type { RunBattleMutationOptions } from '@/lib/utils/battle/pipeline/run-battle-mutation';
+import { noMagic } from '@/lib/utils/battle/spell/none';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleAttack } from '@/types/battle';
 

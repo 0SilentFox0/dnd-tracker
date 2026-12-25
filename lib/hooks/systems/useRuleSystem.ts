@@ -2,8 +2,8 @@
 
 import { useCampaignRules } from '@/lib/hooks/campaigns';
 import {
-    RULE_SYSTEM_REGISTRY,
     type ResolvedRuleSystem,
+    RULE_SYSTEM_REGISTRY,
     ruleSystemOf,
 } from '@/lib/utils/rules/systems';
 
