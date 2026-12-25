@@ -17,6 +17,8 @@ import { requirePlatformAdmin } from '@/lib/utils/api/require-platform-admin';
 import { apiErrorJson } from '@/lib/utils/api/translate-error';
 
 export const dynamic = 'force-dynamic';
+// DELETE: the file cleanup reads every table
+export const maxDuration = 300;
 
 export async function GET(
     _request: Request,

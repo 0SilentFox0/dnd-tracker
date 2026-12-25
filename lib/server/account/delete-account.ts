@@ -200,22 +200,30 @@ export async function deleteAccount(
     }
 
     // files outlive the DB commit, so a failed plan only leaves orphans to clean up by hand
-    const plan = await (deps.planStorage ?? planUserStorage)(
-        userId,
-        campaignIds
-    ).catch((e) => {
-        console.error('[account-delete] storage plan failed, files remain', {
+    const sweep = async (ids: string[]) => {
+        const plan = await (deps.planStorage ?? planUserStorage)(
             userId,
-            campaignIds,
-            error: errorName(e),
+            ids
+        ).catch((e) => {
+            console.error('[account-delete] storage plan failed, files remain', {
+                userId,
+                campaignIds: ids,
+                error: errorName(e),
+            });
+
+            return [] as StoragePlan;
         });
 
-        return [] as StoragePlan;
-    });
+        await removeFiles(plan).catch((e) =>
+            console.warn(
+                '[account-delete] storage cleanup failed',
+                errorName(e)
+            )
+        );
+    };
 
-    await removeFiles(plan).catch((e) =>
-        console.warn('[account-delete] storage cleanup failed', errorName(e))
-    );
+    // personal files are few and go while a retry is still possible
+    await sweep([]);
 
     // keyed by userId (not the users row) so a retry after the commit still runs it
     await (deps.reassignParticipants ?? reassignUserParticipants)(userId).catch(
@@ -225,7 +233,15 @@ export async function deleteAccount(
             })
     );
 
-    await removeAuthUser(userId);
+    // before the campaign files: their scan reads every table and may outlast the request
+    const authFailure = await removeAuthUser(userId).then(
+        () => null,
+        (error: unknown) => ({ error })
+    );
+
+    if (campaignIds.length) await sweep(campaignIds);
+
+    if (authFailure) throw authFailure.error;
 
     return { deletedCampaigns: campaignIds.length };
 }

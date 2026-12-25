@@ -10,6 +10,9 @@ import { errorResponse } from '@/lib/utils/api/api-response';
 import { handleApiError } from '@/lib/utils/api/error-handler';
 import { parseBody } from '@/lib/utils/api/parse-body';
 
+// the file cleanup reads every table
+export const maxDuration = 300;
+
 export async function DELETE(req: Request) {
     try {
         const auth = await requireAuthUser();

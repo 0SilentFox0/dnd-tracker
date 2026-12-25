@@ -84,6 +84,57 @@ describe('deleteAccount billing', () => {
         expect(purgeCustomer).toHaveBeenCalledWith(binding);
     });
 
+    const tracked = (order: string[], removeAuthUser: () => Promise<void>) => ({
+        loadBinding: vi.fn().mockResolvedValue(null),
+        cancelSubscriptions: vi.fn(),
+        planStorage: vi.fn(async (_: string, campaignIds: string[]) => {
+            order.push(`scan ${campaignIds.join() || 'personal'}`);
+
+            return [];
+        }),
+        removeFiles: vi.fn().mockResolvedValue(undefined),
+        reassignParticipants: vi.fn().mockResolvedValue(undefined),
+        removeAuthUser,
+    });
+
+    it('takes the sign-in away before the slow scan of campaign files', async () => {
+        const order: string[] = [];
+
+        h.transaction.mockResolvedValue({
+            campaignIds: ['c1'],
+            affectedUserIds: [],
+        });
+
+        await deleteAccount(
+            'u1',
+            tracked(order, async () => {
+                order.push('auth');
+            })
+        );
+
+        expect(order).toEqual(['scan personal', 'auth', 'scan c1']);
+    });
+
+    it('still cleans campaign files when the sign-in cannot be removed, then fails', async () => {
+        const order: string[] = [];
+
+        h.transaction.mockResolvedValue({
+            campaignIds: ['c1'],
+            affectedUserIds: [],
+        });
+
+        await expect(
+            deleteAccount(
+                'u1',
+                tracked(order, async () => {
+                    throw new Error('auth down');
+                })
+            )
+        ).rejects.toThrow('auth down');
+
+        expect(order).toContain('scan c1');
+    });
+
     it('does not purge the customer when the transaction fails', async () => {
         h.transaction.mockRejectedValue(new Error('tx failed'));
 
