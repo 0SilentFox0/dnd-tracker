@@ -85,7 +85,7 @@ describe('wfrpcareers module composition', () => {
         const without = (list: string[], gone: string[]) =>
             list.filter((id) => !gone.includes(id));
 
-        expect(off.rules.identity).toEqual({ alignments: false });
+        expect(off.rules.identity).toBeUndefined();
         expect(off.ui.AdvancementTab).toBeUndefined();
         expect(off.ui.AdvancementEditor).toBeUndefined();
         expect(off.ui.dmPages?.careers).toBeUndefined();

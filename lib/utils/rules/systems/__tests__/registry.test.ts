@@ -116,7 +116,8 @@ describe('rule system registry', () => {
             perCell: 2,
         });
         expect(s.progression.levels).toBeUndefined();
-        expect(s).toMatchObject({ lineage: false, attacks: false });
+        expect(s).toMatchObject({ attacks: false });
+            expect(s.lineage).toBeUndefined();
     });
 
     it('creation exists only for wfrp', () => {
