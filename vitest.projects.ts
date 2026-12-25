@@ -30,7 +30,7 @@ export const RATCHET_TESTS = [
     'lib/__tests__/ratchet-growth.test.ts',
     'lib/__tests__/raw-controls-baseline.test.ts',
     'lib/__tests__/registry-cycles.test.ts',
-    'lib/__tests__/route-auth-ratchet.test.ts',
+    'lib/__tests__/route-guards.test.ts',
     'lib/__tests__/route-no-prisma.test.ts',
     'lib/__tests__/script-db-guard.test.ts',
     'lib/__tests__/side-effect-imports.test.ts',
