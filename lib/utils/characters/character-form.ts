@@ -146,6 +146,14 @@ export function mergeLevelUpIntoForm(
     };
 }
 
+/** What the server derives the hero's classes from */
+const classFields = (info: CharacterFormData['basicInfo']) => ({
+    level: info.level,
+    class: info.class,
+    subclass: info.subclass,
+    ...(info.classes && { classes: info.classes.filter((e) => e.classId) }),
+});
+
 export function formDataToCharacter(
     formData: CharacterFormData
 ): Omit<
@@ -160,12 +168,7 @@ export function formDataToCharacter(
         type: formData.basicInfo.type,
         controlledBy: formData.basicInfo.controlledBy,
         name: formData.basicInfo.name,
-        level: formData.basicInfo.level,
-        class: formData.basicInfo.class,
-        subclass: formData.basicInfo.subclass,
-        ...(formData.basicInfo.classes && {
-            classes: formData.basicInfo.classes.filter((e) => e.classId),
-        }),
+        ...classFields(formData.basicInfo),
         archetype: formData.basicInfo.archetype || null,
         race: formData.basicInfo.race,
         subrace: formData.basicInfo.subrace,
@@ -206,7 +209,6 @@ type CharacterBody = ReturnType<typeof formDataToCharacter>;
 
 /** Fields the server reads together: one of them changed sends all */
 const BODY_GROUPS: readonly (readonly string[])[] = [
-    ['level', 'classes', 'class', 'subclass'],
     ['characteristics', 'systemBaseline'],
     [
         'backgroundId',
@@ -230,7 +232,9 @@ export function changedCharacterFields(
         Object.keys(after).filter((k) => !jsonEqual(before[k], after[k]))
     );
 
-    for (const group of BODY_GROUPS)
+    const classGroup = Object.keys(classFields(next.basicInfo));
+
+    for (const group of [classGroup, ...BODY_GROUPS])
         if (group.some((k) => changed.has(k)))
             for (const k of group) if (k in after) changed.add(k);
 

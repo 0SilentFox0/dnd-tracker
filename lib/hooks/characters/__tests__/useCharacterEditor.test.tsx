@@ -299,4 +299,44 @@ describe('useCharacterEditor save', () => {
             name: 'New',
         });
     });
+
+    it('a changed level takes the class fields with it', async () => {
+        vi.mocked(getCharacter).mockResolvedValue({
+            id: 'ch6',
+            name: 'Old',
+            race: 'Human',
+            class: 'Wizard',
+            subclass: 'Evocation',
+            controlledBy: 'u1',
+            level: 3,
+            inventory: {},
+        } as never);
+        vi.mocked(updateCharacter).mockClear();
+
+        const { result } = renderHook(
+            () =>
+                useCharacterEditor({
+                    campaignId: 'c1',
+                    characterId: 'ch6',
+                    onSaved: vi.fn(),
+                }),
+            { wrapper }
+        );
+
+        await waitFor(() => expect(result.current.ready).toBe(true));
+
+        act(() => result.current.form.basicInfo.set('level', 4));
+
+        await act(() =>
+            result.current.form.actions.handleSubmit({
+                preventDefault: () => {},
+            } as never)
+        );
+
+        expect(updateCharacter).toHaveBeenCalledWith('c1', 'ch6', {
+            level: 4,
+            class: 'Wizard',
+            subclass: 'Evocation',
+        });
+    });
 });
