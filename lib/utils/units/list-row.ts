@@ -6,10 +6,8 @@ type EditorOnly =
     | 'abilityIssues'
     | 'campaignId'
     | 'gridSize'
-    | 'legendaryResistances'
     | 'minTargets'
     | 'maxTargets'
-    | 'saveProficiencies'
     | 'statblock'
     | 'spellcasting';
 
@@ -30,8 +28,6 @@ export function unitListRow(unit: Unit): UnitListRow {
         abilityIssues: __,
         campaignId: ___,
         gridSize: ____,
-        legendaryResistances: _______,
-        saveProficiencies: ________,
         minTargets: _____,
         maxTargets: ______,
         statblock,

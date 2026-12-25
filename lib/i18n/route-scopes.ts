@@ -333,7 +333,12 @@ const ROUTE_CORE_DROP: Partial<Record<RouteKey, readonly Namespace[]>> = {
     '[id]/dm/spells': SPELL_LIST_DROP,
     '[id]/dm/spells/[spellId]': SPELL_VIEW_DROP,
     '[id]/dm/spell-groups/[groupId]': SPELL_GROUP_EDIT_DROP,
-    '[id]/dm/units': UNIT_LIST_DROP,
+    '[id]/dm/units': [
+        ...UNIT_LIST_DROP,
+        'abilityText',
+        'battleCommon',
+        'battleTerms',
+    ],
     '[id]/dm/units/[unitId]': UNIT_VIEW_DROP,
     '[id]/dm/spells/[spellId]/edit': FORM_UNREAD,
     '[id]/dm/spells/new': FORM_UNREAD,
