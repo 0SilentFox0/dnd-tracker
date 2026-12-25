@@ -124,4 +124,22 @@ describe('архетип у формі', () => {
             { classId: 'a', level: 1 },
         ]);
     });
+
+    it('takes the stored picks of the hero, and keeps the old ones when the answer has none', () => {
+        const prev = characterToFormData({
+            level: 3,
+            raceChoices: { lineage: [{ id: 'drow' }] },
+        } as Partial<Character>);
+
+        expect(
+            mergeLevelUpIntoForm(prev, {
+                level: 4,
+                raceChoices: { lineage: [{ id: 'wood' }] },
+            } as Partial<Character>).choices?.raceChoices
+        ).toEqual({ lineage: [{ id: 'wood' }] });
+        expect(
+            mergeLevelUpIntoForm(prev, { level: 4 } as Partial<Character>)
+                .choices
+        ).toEqual(prev.choices);
+    });
 });

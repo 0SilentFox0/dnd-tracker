@@ -8,6 +8,9 @@ import {
 } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
+import { ConfirmProvider } from '@/components/ui/confirm-dialog';
+import { KeptDraftsProvider } from '@/lib/hooks/common';
 import {
     featsById,
     refs,
@@ -15,11 +18,13 @@ import {
     spells,
 } from '@/systems/d20/__tests__/rules/choices/fixtures';
 import { CharacterChoicesPanel } from '@/systems/d20/ui/hero/choices/CharacterChoicesPanel';
+import type { ChoicesState } from '@/types/choices';
 
 const save = vi.fn().mockResolvedValue(true);
 
 const clear = vi.fn();
 
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock('@/systems/d20/hooks/hero', () => ({
     useChoiceRefs: () => ({
         ...refs,
@@ -44,7 +49,7 @@ describe('CharacterChoicesPanel', () => {
     });
 
     it('saves the pruned picks through the choices route', async () => {
-        render(
+        renderWithConfirm(
             <CharacterChoicesPanel
                 campaignId="c1"
                 characterId="h1"
@@ -79,7 +84,7 @@ describe('CharacterChoicesPanel', () => {
     });
 
     it('drops a stale save error as soon as the picks change', () => {
-        render(
+        renderWithConfirm(
             <CharacterChoicesPanel
                 campaignId="c1"
                 characterId="h1"
@@ -97,5 +102,83 @@ describe('CharacterChoicesPanel', () => {
         fireEvent.click(screen.getByRole('checkbox', { name: /Drow/ }));
 
         expect(clear).toHaveBeenCalled();
+    });
+
+    it('picks that are not saved outlive a change of tab', () => {
+        const editor = (shown: boolean) => (
+            <ConfirmProvider><KeptDraftsProvider>
+                {shown && (
+                    <CharacterChoicesPanel
+                        campaignId="c1"
+                        characterId="h1"
+                        initial={{ raceChoices: {}, feats: [], classes: [] }}
+                        hero={{
+                            race: 'Elf',
+                            level: 1,
+                            scores,
+                            skills: {},
+                            classMode: false,
+                        }}
+                    />
+                )}
+            </KeptDraftsProvider></ConfirmProvider>
+        );
+
+        const { rerender } = render(editor(true));
+
+        fireEvent.click(screen.getByRole('checkbox', { name: /Drow/ }));
+        rerender(editor(false));
+        rerender(editor(true));
+
+        expect(screen.getByRole('checkbox', { name: /Drow/ })).toBeChecked();
+    });
+
+    it('a level-up stored meanwhile keeps its picks', () => {
+        const editor = (initial: ChoicesState) => (
+            <ConfirmProvider>
+                <CharacterChoicesPanel
+                    campaignId="c1"
+                    characterId="h1"
+                    initial={initial}
+                    hero={{
+                        race: 'Elf',
+                        level: 1,
+                        scores,
+                        skills: {},
+                        classMode: false,
+                    }}
+                />
+            </ConfirmProvider>
+        );
+
+        const stored: ChoicesState = { raceChoices: {}, feats: [], classes: [] };
+
+        const levelled: ChoicesState = {
+            ...stored,
+            classes: [
+                {
+                    classId: 'wizard',
+                    level: 2,
+                    choices: { school: [{ id: 'evocation' }] },
+                },
+            ],
+        };
+
+        const { rerender } = render(editor(stored));
+
+        fireEvent.click(screen.getByRole('checkbox', { name: /Drow/ }));
+        rerender(editor(levelled));
+        fireEvent.click(
+            screen.getByRole('button', { name: 'choices.editor.save' })
+        );
+
+        expect(save).toHaveBeenCalledWith(
+            expect.objectContaining({
+                raceChoices: { 'elven-lineage': [{ id: 'drow' }] },
+                classChoices: expect.objectContaining({
+                    wizard: expect.anything(),
+                }),
+            })
+        );
     });
 });

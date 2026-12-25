@@ -5,9 +5,9 @@ import { useRouter } from 'next/navigation';
 
 import { useCharacterRoster } from './useCharacterRoster';
 import { useDmCharacterEditor } from './useDmCharacterEditor';
-import { useGoalEditor } from './useGoalEditor';
+import { GOAL_DRAFT, useGoalEditor } from './useGoalEditor';
 
-import { useUnsavedChangesGuard } from '@/lib/hooks/common';
+import { useHasKeptDrafts, useUnsavedChangesGuard } from '@/lib/hooks/common';
 import type { CharacterSheet } from '@/types/character-sheet';
 import type { HeroClassMode } from '@/types/classes';
 
@@ -35,7 +35,12 @@ export function useProfileEditor({
 
     const goals = useGoalEditor({ campaignId, characterId, sheet });
 
-    const mayLeave = useUnsavedChangesGuard(editor.dirty || goals.dirty);
+    // a goal is stored together with the form, the other tabs have a save of their own
+    const unsavedTab = useHasKeptDrafts(GOAL_DRAFT);
+
+    const mayLeave = useUnsavedChangesGuard(
+        editor.dirty || goals.dirty || unsavedTab
+    );
 
     const cancel = async () => {
         if (await mayLeave()) onDone();
@@ -43,6 +48,8 @@ export function useProfileEditor({
 
     const submit = async (e: FormEvent) => {
         e.preventDefault();
+
+        if (unsavedTab && !(await mayLeave())) return;
 
         if (await goals.flush()) await editor.form.actions.handleSubmit(e);
     };

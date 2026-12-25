@@ -31,6 +31,7 @@ vi.mock('../useDmCharacterEditor', () => ({
 }));
 
 import { useProfileEditor } from '@/lib/hooks/characters/useProfileEditor';
+import { KeptDraftsProvider, useKeptDraft } from '@/lib/hooks/common';
 import { ConfirmContext } from '@/lib/hooks/common/confirm-context';
 import type { CharacterSheet } from '@/types/character-sheet';
 
@@ -173,5 +174,51 @@ describe('useProfileEditor save with an open goal', () => {
 
         expect(h.confirm).toHaveBeenCalledOnce();
         expect(onDone).not.toHaveBeenCalled();
+    });
+});
+
+describe('useProfileEditor with picks of another tab', () => {
+    afterEach(cleanup);
+
+    it('neither save nor cancel drops them without a question', async () => {
+        h.dirty = false;
+        h.submit.mockReset();
+        h.confirm.mockReset().mockResolvedValue(false);
+
+        const onDone = vi.fn();
+
+        const { result } = renderHook(
+            () => ({
+                editor: useProfileEditor({
+                    campaignId: 'c1',
+                    characterId: 'h1',
+                    classMode: { enabled: false } as never,
+                    sheet,
+                    onDone,
+                }),
+                pick: useKeptDraft('choices', '', (d) => d !== '')[1],
+            }),
+            {
+                wrapper: ({ children }) => (
+                    <ConfirmContext.Provider value={h.confirm}>
+                        <KeptDraftsProvider>{children}</KeptDraftsProvider>
+                    </ConfirmContext.Provider>
+                ),
+            }
+        );
+
+        const submit = () =>
+            result.current.editor.submit({ preventDefault: vi.fn() } as never);
+
+        act(() => result.current.pick(() => 'drow'));
+        await act(() => result.current.editor.cancel());
+        await act(submit);
+        expect(h.confirm).toHaveBeenCalledTimes(2);
+        expect(onDone).not.toHaveBeenCalled();
+        expect(h.submit).not.toHaveBeenCalled();
+
+        h.confirm.mockResolvedValue(true);
+        await act(submit);
+        expect(h.submit).toHaveBeenCalledOnce();
     });
 });

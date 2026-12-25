@@ -119,6 +119,7 @@ export function mergeLevelUpIntoForm(
 
     return {
         ...prev,
+        ...(next.choices && { choices: next.choices }),
         basicInfo: {
             ...prev.basicInfo,
             level: next.basicInfo.level,

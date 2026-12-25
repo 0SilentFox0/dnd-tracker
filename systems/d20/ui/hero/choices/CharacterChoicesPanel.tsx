@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { ChoicesEditor } from './editor/ChoicesEditor';
@@ -8,12 +7,19 @@ import { ChoicesEditor } from './editor/ChoicesEditor';
 import { LoadingState } from '@/components/common/states';
 import { SaveButton } from '@/components/ui/save-button';
 import type { AbilityKey } from '@/lib/constants/abilities';
-import { useSaveStatus } from '@/lib/hooks/common';
+import { useKeptDraft, useSaveStatus } from '@/lib/hooks/common';
 import { choicesBodyOf } from '@/lib/utils/characters/choices';
+import { jsonEqual } from '@/lib/utils/common/stable-stringify';
 import { useCharacterChoices, useChoiceRefs } from '@/systems/d20/hooks/hero';
+import { rebaseChoices } from '@/systems/d20/rules/choices/rebase';
 import { prunePicks } from '@/systems/d20/rules/choices/walk';
 import type { Character } from '@/types/characters';
 import type { ChoicesState } from '@/types/choices';
+
+interface ChoicesDraft {
+    from: ChoicesState;
+    data: ChoicesState;
+}
 
 interface CharacterChoicesPanelProps {
     campaignId: string;
@@ -40,7 +46,13 @@ export function CharacterChoicesPanel({
 
     const refs = useChoiceRefs(campaignId, hero.race);
 
-    const [data, set] = useState<ChoicesState>(initial);
+    const [draft, setDraft] = useKeptDraft<ChoicesDraft | null>(
+        'choices',
+        null,
+        (d) => !!d && !jsonEqual(d.from, d.data)
+    );
+
+    const data = draft ? rebaseChoices(draft, initial) : initial;
 
     const choices = useCharacterChoices({ campaignId, characterId, onSaved });
 
@@ -50,14 +62,20 @@ export function CharacterChoicesPanel({
         return <LoadingState count={3} label={t('editor.loading')} />;
 
     const edit = (next: ChoicesState) => {
-        set(next);
+        setDraft(() => ({ from: initial, data: next }));
         choices.clear();
     };
 
     const submit = () =>
-        void saveStatus.track(() =>
-            choices.save(choicesBodyOf(prunePicks(data, refs).state))
-        );
+        void saveStatus.track(async () => {
+            const saved = await choices.save(
+                choicesBodyOf(prunePicks(data, refs).state)
+            );
+
+            if (saved) setDraft(() => null);
+
+            return saved;
+        });
 
     return (
         <div className="space-y-4">
