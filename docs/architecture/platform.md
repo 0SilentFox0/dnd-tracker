@@ -185,6 +185,10 @@ A policy belongs to the document, and client navigation does not change it, so s
 | `dm/units` | 254 | 254 |
 | `dm/spells` | 255 | 253 |
 
+**Бюджет JS на маршрут** (W9 О2): після `next build` — `pnpm route-js --check` (КБ gzip first-load кожного маршруту з `.next/diagnostics/route-bundle-stats.json`; інша тека збірки — `--build <dir>`). `ratchets/route-js-budgets.json` тримає запас 3 % і лише спадає: `--write` опускає, ріст — тільки з `--allow-growth "<причина>"`. У CI немає (CI не збирає застосунок): запускати після збірки перед релізом. Цифри 2026-12-25: бій 803, редактор мапи 700, список юнітів 553, артефактів 543, заклинань 457, вхід 349.
+
+Правила першого завантаження стереже `lib/hooks/__tests__/client-entry-imports.test.ts`: списки бібліотек не тягнуть ядро імпорту, рушій ходу й форми (`lib/hooks/{units,races}/form`, `content-import/transfer`); `MapDmTools` ліниві й лише для ДМ (`LazyMapDmTools`); модель картки заклинання (zod-схема) не входить у бій, редактор мапи й список юнітів. Найважче, що лишилось у списках юнітів і артефактів: тексти здібностей (`useAbilityText` → реєстр ефектів, де опис лежить поруч із виконанням і тягне шматки рушія бою, оцінка до ~70 КБ gzip); ліків без розділення реєстру немає.
+
 ## Скелетони завантаження (2026-12-09)
 
 Route-скелетон повторює структуру реальної сторінки (ті самі grid-класи, розміри карток, ширина `GroupRail` 19rem), щоб при приході даних не було стрибка. Спільний набір: `components/common/skeleton/` (`Bone` — єдиний носій `ds-skeleton`, `SkeletonPage` — `HudPage` + `role=status` з підписом `common.loading.*`, `CatalogSkeleton`/`GroupHeaderSkeleton`, `PageHeaderSkeleton`, `ContentListSkeleton`, `FormPageSkeleton`); сторінки зі спільним лейаутом ділять один компонент у `components/<domain>/skeleton/`. Скелетони — серверні компоненти без хуків (крім `useTranslations`). Повноекранні сцени (бій, підготовка, світ) повертають `null` з `loading.tsx`. `LoadingState` (`rows`/`cards`/`form`) — лише для даних усередині сторінки. Гард `route-loading-coverage` вимагає `loading.tsx` на кожній сторінці під `campaigns/[id]`; кожен скелетон має render-тест із лічильниками `data-slot`.
