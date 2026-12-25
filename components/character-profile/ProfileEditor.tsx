@@ -64,8 +64,7 @@ export function ProfileEditor({ onDone }: { onDone: () => void }) {
             content: (
                 <CombatEditTab
                     state={state}
-                    ui={Ui}
-                    levels={!!def.progression.levels}
+                    system={{ ui: Ui, def }}
                     campaignId={campaignId}
                     armorClass={sheet.armorClass}
                 />

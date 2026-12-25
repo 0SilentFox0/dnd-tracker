@@ -43,10 +43,6 @@ export function ResourcesDialog({
 
     const Ui = systemUiOf(sheet.system);
 
-    const hpWord = useText()(
-        ruleSystemOf({ system: { key: sheet.system } }).progression.hpLabel.chip
-    );
-
     const [extra, setExtra] = useState(
         () => Ui.resourceDefaults?.(sheet) ?? {}
     );
@@ -141,18 +137,12 @@ export function ResourcesDialog({
                 ),
             }}
         >
-            <div>
-                <Label htmlFor="res-hp">
-                    {t('hp', { label: hpWord, max: rest.hp?.max ?? '—' })}
-                </Label>
-                <Input
-                    id="res-hp"
-                    type="number"
-                    min={0}
-                    value={hp}
-                    onChange={(e) => setHp(e.target.value)}
-                />
-            </div>
+            <HpField
+                system={sheet.system}
+                max={rest.hp?.max}
+                value={hp}
+                onChange={setHp}
+            />
             {Ui.ResourceFields && (
                 <Ui.ResourceFields
                     sheet={sheet}
@@ -187,5 +177,36 @@ export function ResourcesDialog({
                 </div>
             ))}
         </FormDialog>
+    );
+}
+
+function HpField({
+    system,
+    max = '—',
+    value,
+    onChange,
+}: {
+    system: string;
+    max?: number | string;
+    value: string;
+    onChange: (value: string) => void;
+}) {
+    const t = useTranslations('rest.resources');
+
+    const { hpLabel } = ruleSystemOf({ system: { key: system } }).progression;
+
+    const label = useText()(hpLabel.chip);
+
+    return (
+        <div>
+            <Label htmlFor="res-hp">{t('hp', { label, max })}</Label>
+            <Input
+                id="res-hp"
+                type="number"
+                min={0}
+                value={value}
+                onChange={(e) => onChange(e.target.value)}
+            />
+        </div>
     );
 }

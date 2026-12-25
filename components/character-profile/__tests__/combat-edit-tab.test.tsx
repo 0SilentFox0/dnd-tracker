@@ -21,7 +21,7 @@ const SkillsSection = ({ campaignId, classMode }: HeroSkillsSectionProps) => (
     </p>
 );
 
-const setup = ({ levels, ...ui }: { levels: boolean; hero?: object }) =>
+const setup = ({ levels, ...ui }: { levels?: true; hero?: object }) =>
     render(
         <CombatEditTab
             state={
@@ -31,8 +31,10 @@ const setup = ({ levels, ...ui }: { levels: boolean; hero?: object }) =>
                     heroClassMode: true,
                 } as never
             }
-            ui={{ StatsFields: () => null, ...ui } as never}
-            levels={levels}
+            system={{
+                ui: { StatsFields: () => null, ...ui } as never,
+                def: { progression: { levels } } as never,
+            }}
             campaignId="c"
             armorClass={undefined}
         />
@@ -53,7 +55,7 @@ describe('CombatEditTab skills', () => {
     });
 
     it('has none where heroes have no levels', () => {
-        setup({ levels: false, hero: { SkillsSection } });
+        setup({ hero: { SkillsSection } });
 
         expect(screen.queryByText(/skills/)).toBeNull();
     });

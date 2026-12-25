@@ -184,7 +184,6 @@
     "lib/utils/characters/resources/rest.ts": 6,
     "lib/utils/characters/resources/schema.ts": 4,
     "lib/utils/characters/sheet/build-sheet.ts": 14,
-    "lib/utils/characters/sheet/lines.ts": 3,
     "lib/utils/characters/sheet/rest-block.ts": 2,
     "lib/utils/characters/skills/cards.ts": 8,
     "lib/utils/characters/skills/half.ts": 2,
@@ -273,9 +272,6 @@
   "wfrp": {
     "app/api/campaigns/[id]/careers/[careerId]/route.ts": 1,
     "app/api/campaigns/[id]/careers/route.ts": 1,
-    "components/character-profile/sheet/SheetIdentityPanel.tsx": 2,
-    "components/character-profile/sheet/SheetVitals.tsx": 3,
-    "lib/ai/context/prompt.ts": 4,
     "lib/cache/reference-data.ts": 4,
     "lib/cache/tags.ts": 6,
     "lib/constants/campaign-dashboard.ts": 2,

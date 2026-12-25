@@ -2,18 +2,17 @@ import type { EditorState, SystemUi } from './types';
 
 import { CharacterSkillsSection } from '@/components/characters/skills/CharacterSkillsSection';
 import { SystemFormFields } from '@/components/characters/stats/SystemFormFields';
+import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
 import type { SheetTotal } from '@/types/character-sheet';
 
 export function CombatEditTab({
     state,
-    ui: Ui,
-    levels,
+    system: { ui: Ui, def },
     campaignId,
     armorClass,
 }: {
     state: EditorState;
-    ui: SystemUi;
-    levels: boolean;
+    system: { ui: SystemUi; def: RuleSystemDefinition };
     campaignId: string;
     armorClass: SheetTotal | null | undefined;
 }) {
@@ -37,7 +36,7 @@ export function CombatEditTab({
                 }
                 classArmor={hasClasses ? armorClass : undefined}
             />
-            {levels &&
+            {def.progression.levels &&
                 (Ui.hero?.SkillsSection ? (
                     <Ui.hero.SkillsSection
                         campaignId={campaignId}
