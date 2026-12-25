@@ -53,8 +53,7 @@ describe('UserPlanGrant', () => {
 
         await waitFor(() =>
             expect(m.grant).toHaveBeenCalledWith(
-                { plan: 'legend', expiresAt: null, note: null },
-                expect.objectContaining({ onSuccess: expect.any(Function) })
+                { plan: 'legend', expiresAt: null, note: null }
             )
         );
     });
@@ -84,5 +83,29 @@ describe('UserPlanGrant', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Revoke gift' }));
 
         await waitFor(() => expect(m.revoke).toHaveBeenCalled());
+    });
+
+    it('keeps the end date and note after an update, so the next one does not wipe them', async () => {
+        m.confirm.mockResolvedValue(true);
+        m.grant.mockImplementation((_body, opts) => opts?.onSuccess?.());
+
+        await render({
+            plan: 'hero',
+            source: 'grant',
+            grant: { plan: 'hero', expiresAt: '2999-03-01T23:59:59.999Z', note: 'beta' },
+        });
+
+        const update = screen.getByRole('button', { name: 'Update gift' });
+
+        fireEvent.click(update);
+        await waitFor(() => expect(m.grant).toHaveBeenCalledTimes(1));
+        fireEvent.click(update);
+        await waitFor(() => expect(m.grant).toHaveBeenCalledTimes(2));
+
+        expect(m.grant.mock.calls[1][0]).toEqual({
+            plan: 'hero',
+            expiresAt: '2999-03-01',
+            note: 'beta',
+        });
     });
 });

@@ -59,14 +59,11 @@ export function UserPlanGrant({ user }: { user: AdminUserDetail['user'] }) {
         });
 
         if (ok)
-            actions.grantPlan.mutate(
-                {
-                    plan,
-                    expiresAt: date || null,
-                    note: note.trim() || null,
-                },
-                { onSuccess: resetFields }
-            );
+            actions.grantPlan.mutate({
+                plan,
+                expiresAt: date || null,
+                note: note.trim() || null,
+            });
     };
 
     const revoke = async () => {
