@@ -8,6 +8,9 @@ const ATLAS_MAX_HEIGHT = 4096;
 /** Free rows of a sheet that had to grow, so the next new pictures go into it without another full upload. */
 const SPARE_ROWS = 1024;
 
+// Longest side of pictures, tried in turn until everything fits; a picture left out would not be drawn at all.
+const CAPS = [Infinity, 192, ATLAS_CARPET.miniPx, 96] as const;
+
 /** Handing over the pictures is the slow part of a sheet. */
 const PART_PICTURES = 16;
 
@@ -57,6 +60,8 @@ interface Picture {
     w: number;
     h: number;
     natural: { w: number; h: number };
+    /** Shrunk because only automatic stamps use it. */
+    mini: boolean;
 }
 
 interface Placed extends Picture {
@@ -70,14 +75,19 @@ function sourceSize(src: TexImageSource): { w: number; h: number } {
     return { w: s.naturalWidth || s.width, h: s.naturalHeight || s.height };
 }
 
+/** Size of a picture whose longest side is at most `cap`. */
+function fitTo({ w, h }: { w: number; h: number }, cap: number): { w: number; h: number } {
+    const k = Math.min(1, cap / Math.max(w, h));
+
+    return { w: Math.max(1, Math.round(w * k)), h: Math.max(1, Math.round(h * k)) };
+}
+
 function pictureOf(name: string, src: TexImageSource, small: boolean): Picture {
     const natural = sourceSize(src);
 
-    const edge = Math.max(natural.w, natural.h);
+    const mini = small && Math.max(natural.w, natural.h) > ATLAS_CARPET.miniPx;
 
-    const k = small && edge > ATLAS_CARPET.miniPx ? ATLAS_CARPET.miniPx / edge : 1;
-
-    return { name, src, natural, w: Math.max(1, Math.round(natural.w * k)), h: Math.max(1, Math.round(natural.h * k)) };
+    return { name, src, natural, mini, ...fitTo(natural, mini ? ATLAS_CARPET.miniPx : Infinity) };
 }
 
 function createSheet(w: number, h: number) {
@@ -178,25 +188,36 @@ export function createStampAtlas(): StampAtlas {
         version++;
         entries.set(p.name, { u0: p.x, v0: p.y, u1: p.x + p.w, v1: p.y + p.h, nw: p.natural.w, nh: p.natural.h });
 
-        if (p.w < p.natural.w || p.h < p.natural.h) small.add(p.name);
+        if (p.mini) small.add(p.name);
         else small.delete(p.name);
     }
 
-    function pack(pictures: readonly Picture[], spare: number): AtlasChange {
+    function shelve(pictures: readonly Picture[], cap: number): Placed[] {
         shelf = createShelf();
-        entries = new Map();
-        small = new Set();
         refused = new Set();
 
-        version++;
-
-        const placed = pictures.flatMap((p) => {
-            const at = shelf.place(p, ATLAS_MAX_HEIGHT);
+        return pictures.flatMap((p) => {
+            const at = shelf.place({ ...p, ...fitTo(p, cap) }, ATLAS_MAX_HEIGHT);
 
             if (!at) refused.add(p.name);
 
             return at ?? [];
         });
+    }
+
+    function pack(pictures: readonly Picture[], spare: number): AtlasChange {
+        entries = new Map();
+        small = new Set();
+
+        version++;
+
+        let placed = shelve(pictures, CAPS[0]);
+
+        for (const cap of CAPS.slice(1)) {
+            if (refused.size === 0) break;
+
+            placed = shelve(pictures, cap);
+        }
 
         if (placed.length === 0) return { added: [] };
 

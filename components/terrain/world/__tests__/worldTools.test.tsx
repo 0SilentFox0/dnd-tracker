@@ -6,9 +6,10 @@ import { createWorldEraseTool, createWorldLandStampsTool, createWorldSeaStampsTo
 import { createWorldFxTool, createWorldGroundTool, createWorldShapeTool, createWorldWaterTool } from '../WorldTools';
 
 import { MAX_TERRAIN_STAMPS } from '@/lib/constants/terrain/limits';
-import { stampVariants } from '@/lib/constants/terrain/stamps';
+import { STAMP_CATALOG, stampVariants } from '@/lib/constants/terrain/stamps';
 import { worldSlot } from '@/lib/constants/terrain/world-channels';
 import { type TerrainToolDef, useTerrainEditor, type WorldToolsState } from '@/lib/hooks/terrain';
+import { landObjectTypes, seaObjectTypes } from '@/lib/utils/terrain/world/object-types';
 import { emptyWorldScene, worldMaskSet } from '@/lib/utils/terrain/world/scene';
 
 const SIZE = { w: 1536, h: 1536 };
@@ -22,8 +23,9 @@ const baseState = (patch: Partial<WorldToolsState> = {}): WorldToolsState => ({
     waterErase: false,
     fx: 'blizzard',
     fxErase: false,
-    landStamp: 'forest',
-    seaStamp: '',
+    land: { type: 'forest', pick: 'brush' },
+    sea: { type: 'ship', pick: 'random' },
+    objectScale: 1,
     eraseSymbols: true,
     eraseNature: true,
     ...patch,
@@ -152,7 +154,7 @@ describe('world fx tool', () => {
 
 describe('land stamps tool', () => {
     it('refuses a symbol on the sea and places it on land', () => {
-        const t = setup(createWorldLandStampsTool, { landStamp: 'castle' });
+        const t = setup(createWorldLandStampsTool, { land: { type: 'castle', pick: 'random' } });
 
         t.click(700, 700);
         expect(t.hook.result.current.sceneDraft.stamps).toHaveLength(0);
@@ -162,11 +164,11 @@ describe('land stamps tool', () => {
 
         const [stamp] = t.hook.result.current.sceneDraft.stamps;
 
-        expect(stamp).toMatchObject({ t: 'castle', x: 700, y: 700 });
+        expect(stamp).toMatchObject({ t: expect.stringMatching(/castle|palace/), x: 700, y: 700 });
     });
 
     it('places nothing over the number of objects a scene may be saved with', () => {
-        const t = setup(createWorldLandStampsTool, { landStamp: 'castle' });
+        const t = setup(createWorldLandStampsTool, { land: { type: 'castle', pick: 'random' } });
 
         const full = Array.from({ length: MAX_TERRAIN_STAMPS - 1 }, () => ({ t: 'castle', v: 0, x: 1, y: 1, s: 1, r: 0 }));
 
@@ -190,14 +192,82 @@ describe('land stamps tool', () => {
     });
 });
 
-describe('sea stamps tool', () => {
-    const hasSea = stampVariants('color', 'ship').length > 0;
+describe('object size and kind', () => {
+    const stampsOf = (t: ReturnType<typeof setup>) => t.hook.result.current.sceneDraft.stamps;
 
-    it.skipIf(hasSea)('has nothing to place until sea categories exist', () => {
-        const t = setup(createWorldSeaStampsTool, { seaStamp: 'ship' });
+    it.each([
+        ['color', 'painted'],
+        ['color', 'schematic'],
+        ['ink', 'painted'],
+        ['ink', 'schematic'],
+    ] as const)('places every kind of every type at the asked size: %s %s', (style, look) => {
+        for (const [make, key, types] of [
+            [createWorldLandStampsTool, 'land', landObjectTypes(style, look)],
+            [createWorldSeaStampsTool, 'sea', seaObjectTypes(style)],
+        ] as const) {
+            const t = setup(make);
 
+            if (key === 'land') t.fillLand(255);
+
+            act(() => t.hook.result.current.api.updateScene({ style, stampLook: look }, { undoable: false }));
+
+            for (const type of types) {
+                for (const stamp of type.stamps) {
+                    stampVariants(style, stamp).forEach((_, v) => {
+                        for (const objectScale of [0.2, 3]) {
+                            t.state.current = baseState({ [key]: { type: type.id, pick: { t: stamp, v } }, objectScale });
+                            t.click(700, 700);
+
+                            const placed = stampsOf(t).at(-1);
+
+                            expect(placed).toMatchObject({ t: stamp, v });
+                            expect(placed?.s).toBeCloseTo(STAMP_CATALOG[style][stamp].baseScale * objectScale);
+                        }
+                    });
+                }
+            }
+        }
+    });
+
+    it.each(['forest', 'mount', 'hills'])('the smallest %s brush places brush-sized objects, one undo step per stroke', (type) => {
+        const t = setup(createWorldLandStampsTool, { size: SIZE.w / 400, land: { type, pick: 'brush' } });
+
+        t.fillLand(255);
+        t.drag([600, 700], [660, 700]);
+
+        const stamps = stampsOf(t);
+
+        expect(stamps.length).toBeGreaterThan(3);
+
+        for (const s of stamps) {
+            const def = STAMP_CATALOG.color[s.t];
+
+            expect(def.footprint * SIZE.w * (s.s / def.baseScale)).toBeLessThan((SIZE.w / 400) * 2.3);
+        }
+
+        act(() => t.hook.result.current.undo());
+        expect(stampsOf(t)).toHaveLength(0);
+        expect(t.hook.result.current.canUndo).toBe(false);
+    });
+
+    it('a big hills brush paints the mask', () => {
+        const t = setup(createWorldLandStampsTool, { size: SIZE.w / 12, land: { type: 'hills', pick: 'brush' } });
+
+        t.fillLand(255);
         t.click(700, 700);
-        expect(t.hook.result.current.sceneDraft.stamps).toHaveLength(0);
+
+        expect(stampsOf(t)).toHaveLength(0);
+        expect(t.at('hills', 700, 700)).toBeGreaterThan(200);
+    });
+
+    it('the schematic look has no hill carpet, so any hills brush places objects', () => {
+        const t = setup(createWorldLandStampsTool, { size: SIZE.w / 12, land: { type: 'hills', pick: 'brush' } });
+
+        t.fillLand(255);
+        act(() => t.hook.result.current.api.updateScene({ stampLook: 'schematic' }, { undoable: false }));
+        t.click(700, 700);
+
+        expect(stampsOf(t).map((s) => s.t)).toEqual(['hill']);
     });
 });
 
@@ -211,7 +281,7 @@ describe('a held button', () => {
     };
 
     it.each([
-        ['land', createWorldLandStampsTool, { landStamp: 'castle' }],
+        ['land', createWorldLandStampsTool, { land: { type: 'castle', pick: 'random' } }],
         ['sea', createWorldSeaStampsTool, {}],
     ] as const)('places %s symbols side by side as one undo step', (kind, make, patch) => {
         const t = setup(make, patch);
@@ -240,7 +310,7 @@ describe('a held button', () => {
         ['ground', createWorldGroundTool, { ground: 'desert' }, 'desert'],
         ['water', createWorldWaterTool, { water: 'shallow' }, 'shallow'],
         ['effects', createWorldFxTool, { fx: 'fog' }, 'fog'],
-        ['land objects', createWorldLandStampsTool, { landStamp: 'forest' }, 'forest'],
+        ['land objects', createWorldLandStampsTool, { land: { type: 'forest', pick: 'brush' } }, 'forest'],
     ] as const)('%s: a slow stroke paints all the way, however short the moves are', (_name, make, patch, channel) => {
         const t = setup(make, { size: 80, ...patch } as Partial<WorldToolsState>);
 
@@ -257,7 +327,7 @@ describe('a held button', () => {
     });
 
     it('a hand that shakes during a click still places one symbol', () => {
-        const t = setup(createWorldLandStampsTool, { landStamp: 'castle' });
+        const t = setup(createWorldLandStampsTool, { land: { type: 'castle', pick: 'random' } });
 
         t.fillLand(255);
         along(t, 700, 712);

@@ -5,7 +5,7 @@ import { atlasToneOf, SEA_STAMP_CATEGORIES } from '@/lib/constants/terrain/world
 import { containSize } from '@/lib/utils/canvas/map-art/paint-stamps';
 import { type AutoColumns, NO_AUTO_STAMPS } from '@/lib/utils/canvas/terrain/auto-columns';
 import { type AutoRows, createAutoRows } from '@/lib/utils/canvas/terrain/auto-rows';
-import { STAMP_STRIDE, type StampRow, writeRow } from '@/lib/utils/canvas/terrain/instance-row';
+import { type StampRow, writeRow } from '@/lib/utils/canvas/terrain/instance-row';
 import { type AtlasChange, type AtlasEntry, createStampAtlas, type StampAtlas } from '@/lib/utils/canvas/terrain/stamp-atlas';
 import { stampGradeOn } from '@/lib/utils/canvas/terrain/stamp-draw';
 import type { GroundSampler } from '@/lib/utils/canvas/terrain/world/ground-sample';
@@ -170,13 +170,4 @@ export function buildStampBatch(
     };
 
     return { atlas, change, ...rows.merge(items, write, atlas, scene) };
-}
-
-/** Instances drawn with a contact shadow: exactly the graded (painted) ones. */
-export function shadowInstanceCount(data: Float32Array): number {
-    let n = 0;
-
-    for (let i = STAMP_STRIDE - 1; i < data.length; i += STAMP_STRIDE) if (data[i] > 0) n++;
-
-    return n;
 }

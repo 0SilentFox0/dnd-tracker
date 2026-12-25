@@ -4,6 +4,7 @@ import * as civic from '@/lib/utils/terrain/settlement/edit/factories-civic';
 import * as home from '@/lib/utils/terrain/settlement/edit/factories-home';
 import { type Factory, type FactoryCtx, type PlaceOptions, tempIds, ui } from '@/lib/utils/terrain/settlement/edit/factory-kit';
 import { type Bundle, emptyBundle, fpOfItems } from '@/lib/utils/terrain/settlement/edit/footprints';
+import { gate } from '@/lib/utils/terrain/settlement/edit/gates';
 import type { PaintedShore } from '@/lib/utils/terrain/settlement/edit/painted-shore';
 import type { PaletteId } from '@/lib/utils/terrain/settlement/edit/palette';
 import { PALETTE_FLAGS } from '@/lib/utils/terrain/settlement/edit/palette';
@@ -33,6 +34,7 @@ const FACTORIES: Partial<Record<PaletteId, Factory>> = {
     castle: civic.castle,
     windmill: civic.windmill,
     tower: civic.tower,
+    gate,
     watermill: civic.watermill,
     dock: civic.dock,
 };

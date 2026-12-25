@@ -1,9 +1,10 @@
-import { settlementOf, shoreOfPaint, type Spot, type Toolkit } from './settlementToolkit';
+import { missingFor, settlementOf, shoreOfPaint, type Spot, type Toolkit } from './settlementToolkit';
 
 import type { TerrainEditorApi } from '@/lib/hooks/terrain';
 import { type Bundle, clusterTick, dockFree, makeBundle, roadBundle, wallBundle } from '@/lib/utils/terrain/settlement/edit/bundle';
 import { commitBundle } from '@/lib/utils/terrain/settlement/edit/commit';
 import { bundleSpan } from '@/lib/utils/terrain/settlement/edit/footprints';
+import { commitPlacement } from '@/lib/utils/terrain/settlement/edit/gates';
 import { PALETTE_FLAGS } from '@/lib/utils/terrain/settlement/edit/palette';
 import { validate } from '@/lib/utils/terrain/settlement/edit/validate';
 import { mulberry32 } from '@/lib/utils/terrain/settlement/rng';
@@ -42,7 +43,7 @@ function place(t: Toolkit, api: TerrainEditorApi, s: Settlement, at: Spot, force
 
     const bundle = makeBundle(s, st.brush, at.x, at.y, st, { seed: st.vseed, painted });
 
-    const reason = !bundle ? 'needWater' : st.brush === 'dock' ? null : validate(s, bundle, painted);
+    const reason = !bundle ? missingFor(st.brush) : st.brush === 'dock' ? null : validate(s, bundle, painted);
 
     if (!bundle || (reason && !force)) {
         t.setStatus(reason);
@@ -50,7 +51,7 @@ function place(t: Toolkit, api: TerrainEditorApi, s: Settlement, at: Spot, force
         return null;
     }
 
-    api.updateScene({ settlement: commitBundle(s, bundle) }, opts);
+    api.updateScene({ settlement: commitPlacement(s, bundle, painted) }, opts);
     t.set({ vseed: st.vseed + 1 });
     t.setStatus(null);
 
@@ -211,7 +212,7 @@ function lineGesture({ t, s: pressed, at: from, force }: Press): PlaceGesture {
 
             const add = bundleTo(api, s, at);
 
-            if (add) api.updateScene({ settlement: commitBundle(s, add) });
+            if (add) api.updateScene({ settlement: commitPlacement(s, add, shoreOfPaint(api)) });
         },
     };
 }

@@ -10,6 +10,7 @@ import {
 } from '@/lib/utils/terrain/settlement/edit/factory-kit';
 import { emptyBundle } from '@/lib/utils/terrain/settlement/edit/footprints';
 import { type Bundle } from '@/lib/utils/terrain/settlement/edit/footprints';
+import { addGate } from '@/lib/utils/terrain/settlement/edit/gates';
 import { shoreOf, waterD } from '@/lib/utils/terrain/settlement/edit/queries';
 import { rectCorners } from '@/lib/utils/terrain/settlement/geometry';
 import type { SYard } from '@/types/terrain';
@@ -255,11 +256,7 @@ export const castle: Factory = (c, x, y, a, s) => {
 
     const g = L(0, bh / 2);
 
-    add.ugates.push({ id: c.nextId(), x: g[0], y: g[1], a: a + Math.PI / 2 });
-
-    for (const sd of [-1, 1]) {
-        add.utowers.push({ id: c.nextId(), x: g[0] + Math.cos(a) * sd * 17, y: g[1] + Math.sin(a) * sd * 17, r: 11 * s, cone: true, roof: 'slate' });
-    }
+    addGate(add, { x: g[0], y: g[1], a: a + Math.PI / 2 }, c.nextId, 11 * s);
 
     const placed: ReturnType<typeof mkUB>[] = [];
 

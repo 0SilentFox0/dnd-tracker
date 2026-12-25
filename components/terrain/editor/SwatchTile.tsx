@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import type { LucideIcon } from 'lucide-react';
 
 import { HudButton } from '@/components/hud';
 import { DISABLED_CLASS } from '@/components/ui/disabled';
@@ -10,8 +11,8 @@ export interface SwatchTileProps {
     label: string;
     active: boolean;
     onSelect(): void;
-    /** Rendered image (`unoptimized` for data URLs and other non-optimizable sources); without `src` the tile shows the flat `color` square. */
-    art?: { src?: string; unoptimized?: boolean; color?: string };
+    /** Rendered image (`contain` shows a cut-out picture whole; `unoptimized` for data URLs and other non-optimizable sources); without `src` the tile shows the `icon` or the flat `color` square. */
+    art?: { src?: string; icon?: LucideIcon; contain?: boolean; unoptimized?: boolean; color?: string };
     disabled?: boolean;
     /** Wide 16:10 card with an optional line under the title; the default is a square tile. */
     card?: { description?: string };
@@ -29,6 +30,8 @@ export function SwatchTile({
     toggle,
 }: SwatchTileProps) {
     const card = !!cardOptions;
+
+    const Icon = art?.icon;
 
     return (
         <HudButton
@@ -52,6 +55,7 @@ export function SwatchTile({
                 )}
                 style={art?.color ? { backgroundColor: art.color } : undefined}
             >
+                {Icon && <Icon aria-hidden className="absolute inset-0 m-auto size-1/2" />}
                 {art?.src && (
                     <Image
                         src={art.src}
@@ -59,7 +63,7 @@ export function SwatchTile({
                         fill
                         sizes={card ? '160px' : '80px'}
                         unoptimized={art.unoptimized}
-                        className="object-cover"
+                        className={art.contain ? 'object-contain p-0.5' : 'object-cover'}
                     />
                 )}
             </span>

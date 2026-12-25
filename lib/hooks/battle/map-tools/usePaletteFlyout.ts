@@ -7,6 +7,9 @@ import { useEscape } from '@/lib/hooks/common';
 const PORTALS =
     '[data-radix-popper-content-wrapper],[role="dialog"],[role="menu"],[role="listbox"]';
 
+// the card moves aside while a flyout is open: closing on its pointerdown would slide it from under the click
+const SETTINGS_CARD = '[data-slot="brush-settings-card"]';
+
 export function usePaletteFlyout<T extends string>(
     root: RefObject<HTMLElement | null>
 ) {
@@ -41,7 +44,10 @@ export function usePaletteFlyout<T extends string>(
         const onDown = (e: PointerEvent) => {
             const target = e.target as Element | null;
 
-            if (root.current?.contains(target) || target?.closest(PORTALS))
+            if (
+                root.current?.contains(target) ||
+                target?.closest(`${PORTALS},${SETTINGS_CARD}`)
+            )
                 return;
 
             setOpen(null);

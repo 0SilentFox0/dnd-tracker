@@ -1,12 +1,16 @@
 import type { TerrainEditorApi, TerrainPoint } from '@/lib/hooks/terrain';
 import type { SettlementTools } from '@/lib/hooks/terrain-location';
 import { paintedShore } from '@/lib/utils/terrain/settlement/edit/painted-shore';
+import type { PlaceReason } from '@/lib/utils/terrain/settlement/edit/validate';
 import { settlementScale } from '@/lib/utils/terrain/settlement/scene';
 import type { TerrainScene } from '@/types/terrain';
 
 export const PLACE_TOOL_ID = 'settlement-place';
 
 export const ERASE_TOOL_ID = 'settlement-erase';
+
+/** Why a brush could build nothing at all. */
+export const missingFor = (brush: string): PlaceReason => (brush === 'gate' ? 'needWall' : 'needWater');
 
 /** Settings of the tools and what they show: read fresh in every handler. */
 export type Toolkit = Pick<SettlementTools, 'ref' | 'set' | 'setGhost' | 'setStatus'>;

@@ -17,18 +17,18 @@ exports[`settlement tools: golden scripts > brush castle 1`] = `
 [
   [
     2,
-    "fdb4e41c84a52d26",
+    "97e5b303a09c682e",
     "6f1fb665b243dac3",
   ],
   [
     13,
-    "4c35affd676290d7",
-    "9746355a74679107",
+    "9400d63be7490c3c",
+    "76adbf1ba3c1ba47",
   ],
   [
     1,
     "0f830b04d3a35c33",
-    "9746355a74679107",
+    "76adbf1ba3c1ba47",
   ],
   null,
   {
@@ -38,22 +38,22 @@ exports[`settlement tools: golden scripts > brush castle 1`] = `
   [
     3,
     "6d4bbad9f6716fb6",
-    "9746355a74679107",
+    "76adbf1ba3c1ba47",
   ],
   [
     2,
-    "bd5d4e393fff266f",
+    "f8cba5f7742e70eb",
     "6f1fb665b243dac3",
   ],
   [
     13,
-    "e39888a7c932c2ae",
-    "934123fb1b788998",
+    "66f39cb25bd469d4",
+    "3a8ca17ce9c01af7",
   ],
   [
     1,
     "0f830b04d3a35c33",
-    "934123fb1b788998",
+    "3a8ca17ce9c01af7",
   ],
   null,
   {
@@ -63,22 +63,22 @@ exports[`settlement tools: golden scripts > brush castle 1`] = `
   [
     3,
     "6d4bbad9f6716fb6",
-    "934123fb1b788998",
+    "3a8ca17ce9c01af7",
   ],
   [
     2,
-    "5177d0e91214bd3c",
+    "d8c5880de273db69",
     "6f1fb665b243dac3",
   ],
   [
     13,
-    "96fa9ceaba4fd2fc",
-    "1d5d5f7bcc1e77cc",
+    "d84f086d36d97b81",
+    "a4865aebf06e0ffb",
   ],
   [
     1,
     "0f830b04d3a35c33",
-    "1d5d5f7bcc1e77cc",
+    "a4865aebf06e0ffb",
   ],
   null,
   {
@@ -88,22 +88,22 @@ exports[`settlement tools: golden scripts > brush castle 1`] = `
   [
     3,
     "6d4bbad9f6716fb6",
-    "1d5d5f7bcc1e77cc",
+    "a4865aebf06e0ffb",
   ],
   [
     2,
-    "fdb4e41c84a52d26",
+    "97e5b303a09c682e",
     "6f1fb665b243dac3",
   ],
   [
     13,
-    "4c35affd676290d7",
-    "9746355a74679107",
+    "9400d63be7490c3c",
+    "76adbf1ba3c1ba47",
   ],
   [
     1,
     "0f830b04d3a35c33",
-    "9746355a74679107",
+    "76adbf1ba3c1ba47",
   ],
   null,
   {
@@ -113,22 +113,22 @@ exports[`settlement tools: golden scripts > brush castle 1`] = `
   [
     3,
     "6d4bbad9f6716fb6",
-    "9746355a74679107",
+    "76adbf1ba3c1ba47",
   ],
   [
     2,
-    "bd5d4e393fff266f",
+    "f8cba5f7742e70eb",
     "6f1fb665b243dac3",
   ],
   [
     13,
-    "e39888a7c932c2ae",
-    "934123fb1b788998",
+    "66f39cb25bd469d4",
+    "3a8ca17ce9c01af7",
   ],
   [
     1,
     "0f830b04d3a35c33",
-    "934123fb1b788998",
+    "3a8ca17ce9c01af7",
   ],
   null,
   {
@@ -138,22 +138,22 @@ exports[`settlement tools: golden scripts > brush castle 1`] = `
   [
     3,
     "6d4bbad9f6716fb6",
-    "934123fb1b788998",
+    "3a8ca17ce9c01af7",
   ],
   [
     2,
-    "5177d0e91214bd3c",
+    "d8c5880de273db69",
     "6f1fb665b243dac3",
   ],
   [
     13,
-    "96fa9ceaba4fd2fc",
-    "1d5d5f7bcc1e77cc",
+    "d84f086d36d97b81",
+    "a4865aebf06e0ffb",
   ],
   [
     1,
     "0f830b04d3a35c33",
-    "1d5d5f7bcc1e77cc",
+    "a4865aebf06e0ffb",
   ],
   null,
   {
@@ -163,7 +163,7 @@ exports[`settlement tools: golden scripts > brush castle 1`] = `
   [
     3,
     "6d4bbad9f6716fb6",
-    "1d5d5f7bcc1e77cc",
+    "a4865aebf06e0ffb",
   ],
 ]
 `;
@@ -793,6 +793,161 @@ exports[`settlement tools: golden scripts > brush farm 1`] = `
     2,
     "7875fb41fb9b3457",
     "8941c3ff251f881b",
+  ],
+]
+`;
+
+exports[`settlement tools: golden scripts > brush gate 1`] = `
+[
+  [
+    2,
+    "06595e8c1c2bca11",
+    "6f1fb665b243dac3",
+  ],
+  [
+    9,
+    "70263220f41ee7a0",
+    "6f1fb665b243dac3",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "6f1fb665b243dac3",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    3,
+    "2b469759afbf755b",
+    "6f1fb665b243dac3",
+  ],
+  [
+    2,
+    "dd31d3d18526802b",
+    "6f1fb665b243dac3",
+  ],
+  [
+    9,
+    "70263220f41ee7a0",
+    "6f1fb665b243dac3",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "6f1fb665b243dac3",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    3,
+    "2b469759afbf755b",
+    "6f1fb665b243dac3",
+  ],
+  [
+    2,
+    "951c5733fc32ef05",
+    "6f1fb665b243dac3",
+  ],
+  [
+    9,
+    "70263220f41ee7a0",
+    "6f1fb665b243dac3",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "6f1fb665b243dac3",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    3,
+    "2b469759afbf755b",
+    "6f1fb665b243dac3",
+  ],
+  [
+    2,
+    "06595e8c1c2bca11",
+    "6f1fb665b243dac3",
+  ],
+  [
+    9,
+    "70263220f41ee7a0",
+    "6f1fb665b243dac3",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "6f1fb665b243dac3",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    3,
+    "2b469759afbf755b",
+    "6f1fb665b243dac3",
+  ],
+  [
+    2,
+    "dd31d3d18526802b",
+    "6f1fb665b243dac3",
+  ],
+  [
+    9,
+    "70263220f41ee7a0",
+    "6f1fb665b243dac3",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "6f1fb665b243dac3",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    3,
+    "2b469759afbf755b",
+    "6f1fb665b243dac3",
+  ],
+  [
+    2,
+    "951c5733fc32ef05",
+    "6f1fb665b243dac3",
+  ],
+  [
+    9,
+    "70263220f41ee7a0",
+    "6f1fb665b243dac3",
+  ],
+  [
+    1,
+    "0f830b04d3a35c33",
+    "6f1fb665b243dac3",
+  ],
+  null,
+  {
+    "dashed": true,
+    "size": 70,
+  },
+  [
+    3,
+    "2b469759afbf755b",
+    "6f1fb665b243dac3",
   ],
 ]
 `;
@@ -2726,8 +2881,8 @@ exports[`settlement tools: golden scripts > brush wall 1`] = `
   },
   [
     3,
-    "f5c5737df561e9cf",
-    "ae51f74e891202e5",
+    "c3ae286faef15542",
+    "91888934b8f58336",
   ],
   [
     2,
@@ -2751,8 +2906,8 @@ exports[`settlement tools: golden scripts > brush wall 1`] = `
   },
   [
     3,
-    "f5c5737df561e9cf",
-    "ae51f74e891202e5",
+    "c3ae286faef15542",
+    "91888934b8f58336",
   ],
   [
     2,
@@ -2776,8 +2931,8 @@ exports[`settlement tools: golden scripts > brush wall 1`] = `
   },
   [
     3,
-    "f5c5737df561e9cf",
-    "ae51f74e891202e5",
+    "c3ae286faef15542",
+    "91888934b8f58336",
   ],
   [
     2,
@@ -2801,8 +2956,8 @@ exports[`settlement tools: golden scripts > brush wall 1`] = `
   },
   [
     3,
-    "f5c5737df561e9cf",
-    "ae51f74e891202e5",
+    "c3ae286faef15542",
+    "91888934b8f58336",
   ],
   [
     2,
@@ -2826,8 +2981,8 @@ exports[`settlement tools: golden scripts > brush wall 1`] = `
   },
   [
     3,
-    "f5c5737df561e9cf",
-    "ae51f74e891202e5",
+    "c3ae286faef15542",
+    "91888934b8f58336",
   ],
   [
     2,
@@ -2851,8 +3006,8 @@ exports[`settlement tools: golden scripts > brush wall 1`] = `
   },
   [
     3,
-    "f5c5737df561e9cf",
-    "ae51f74e891202e5",
+    "c3ae286faef15542",
+    "91888934b8f58336",
   ],
 ]
 `;
@@ -3591,32 +3746,32 @@ exports[`settlement tools: golden scripts > random pointers over both tools 1`] 
   "e62bb3f589020227",
   "ecae2f9ed52fddef",
   "3361ae9c5bfe20d6",
-  "a1afe51e2cfe1f4e",
-  "8408955eaee4b302",
-  "4a3890e8eac2c0da",
-  "3f749869a0b78ef8",
-  "8a249e0d597c9e9f",
-  "9fc0768f22df37a8",
-  "dc4359b4406e9c90",
-  "b5c344586a6b0b2a",
-  "2a44d0d0eb7b2e5a",
-  "3c4714afb8ac0edd",
-  "862e0b1ec8a3491d",
-  "84c95cafdb09ae94",
-  "31b470213dc747aa",
-  "4b042f6d80837057",
-  "8e9c7e161b4dc1f3",
-  "ffc701803394d0fc",
-  "515b14e38e8fcd0b",
-  "e606a3ab2109ec57",
-  "75aae36854ea688f",
-  "7fbe11a11f0755dd",
-  "b653645fa9c22e63",
-  "7adcc0e2a9843a3d",
-  "298a224244441b15",
-  "88adb4ed91cb5f67",
-  "5d8597ea4b3ef180",
-  "7ffcf4305452ad87",
-  "939b653d6937f95d",
+  "9320cb1e2ba8c618",
+  "aa83a574dd4c3a5c",
+  "3bb74d54427b4cd9",
+  "d8644e6efe932d17",
+  "a17cf5e17320a95d",
+  "063b54d3563c6052",
+  "27db5a841ff112dc",
+  "74497c527fd6bfad",
+  "3bfb00aa102f206a",
+  "5545706b543cdffe",
+  "cc024dff648be8be",
+  "cf70f1743c4f8d1a",
+  "d4934ae4a2298b14",
+  "96e6fee50a129d83",
+  "df8d84a247e6b852",
+  "15ffdb5341309c23",
+  "9fac672e40172924",
+  "280461a52a38fc1c",
+  "16a0390400795609",
+  "0207c876f4df78ef",
+  "b410b24bdd6ef35c",
+  "610494ec2a87afb4",
+  "48177dd151f51f38",
+  "9bd7e755e16e5dbf",
+  "93e2a3ccb091375b",
+  "6328f501e43b0e12",
+  "b15dc962ccdda624",
 ]
 `;

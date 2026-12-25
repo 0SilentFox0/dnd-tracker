@@ -1,9 +1,12 @@
 import { drawCone } from '@/lib/utils/canvas/terrain/settlement/roofs';
-import { linePath, type PaintCtx, polyPath, TAU } from '@/lib/utils/canvas/terrain/settlement/style';
+import { LDIR, linePath, type PaintCtx, polyPath, TAU } from '@/lib/utils/canvas/terrain/settlement/style';
 import { memoOn } from '@/lib/utils/common/memo-last';
 import { offsetLine, rectCorners, segInt } from '@/lib/utils/terrain/settlement/geometry';
 import { coastFns } from '@/lib/utils/terrain/settlement/scene';
 import type { Pt, Settlement, SGate, STower } from '@/types/terrain';
+
+/** Wall towers this close to a placed gate would stand in its passage. */
+export const GATE_CLEAR = 28;
 
 /** The painter asks for these once for every tile, with another copy of the settlement each time. */
 const WALL = ['wallPoly', 'opts', 'river'] as const;
@@ -82,7 +85,7 @@ export const riverCrossings = memoOn<Settlement, (typeof WALL)[number], RiverCro
     return out;
 });
 
-const TOWERS = [...WALL, ...SHORE, 'gates', 'gateIdx'] as const;
+const TOWERS = [...WALL, ...SHORE, 'gates', 'gateIdx', 'ugates'] as const;
 
 export const wallTowers = memoOn<Settlement, (typeof TOWERS)[number], STower[]>(TOWERS, (s) => {
     const wp = s.wallPoly;
@@ -107,6 +110,8 @@ export const wallTowers = memoOn<Settlement, (typeof TOWERS)[number], STower[]>(
         if (i % 2) return;
 
         if (s.gateIdx.some((g) => Math.abs(((g - i + wp.length * 1.5) % wp.length) - wp.length * 0.5) < 1.5)) return;
+
+        if (s.ugates.some((g) => Math.hypot(g.x - p[0], g.y - p[1]) < GATE_CLEAR)) return;
 
         if (cf) {
             const [u, v] = cf.toLocal(p[0], p[1]);
@@ -331,10 +336,19 @@ export function drawGatehouse(p: PaintCtx, g: SGate): void {
         }
 
         polyPath(c, rectCorners({ ...b, w: Wd - 4, h: L - 4 }));
-        c.fillStyle = '#a39c8a';
+        c.fillStyle = '#4d5a6d';
         c.fill();
-        c.strokeStyle = 'rgba(30,25,20,.5)';
+        c.strokeStyle = 'rgba(20,16,12,.7)';
         c.lineWidth = 0.8;
+        c.stroke();
+
+        const half = (Wd - 4) / 4;
+
+        const lit = ca * LDIR[0] + sa * LDIR[1] >= 0 ? 1 : -1;
+
+        polyPath(c, rectCorners({ x: g.x + ca * lit * half, y: g.y + sa * lit * half, w: half * 2, h: L - 4, a: g.a }));
+        c.fillStyle = '#6d7c92';
+        c.fill();
         c.stroke();
     } else {
         polyPath(c, rectCorners(b));

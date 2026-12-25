@@ -1,6 +1,6 @@
 'use client';
 
-import { type ReactNode, useId } from 'react';
+import { useId } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { PaintEraseSwitch } from '@/components/terrain/editor/PaintEraseSwitch';
@@ -94,7 +94,6 @@ export function SwatchPicker<T extends WorldSwatchId>({
     onSelect,
     swatches,
     style,
-    children,
 }: {
     label: string;
     options: readonly SwatchOption<T>[];
@@ -102,7 +101,6 @@ export function SwatchPicker<T extends WorldSwatchId>({
     onSelect(id: T): void;
     swatches: Map<WorldSwatchId, string>;
     style: TerrainStyle;
-    children?: ReactNode;
 }) {
     return (
         <SwatchGrid label={label}>
@@ -115,7 +113,6 @@ export function SwatchPicker<T extends WorldSwatchId>({
                     art={{ src: swatches.get(option.id), unoptimized: true, color: worldSwatchColor(option.id, style) }}
                 />
             ))}
-            {children}
         </SwatchGrid>
     );
 }

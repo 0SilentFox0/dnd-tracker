@@ -119,12 +119,9 @@ in vec4 iB;
 in vec4 iUv;
 in vec4 iC;
 uniform vec3 uView;
-uniform vec2 uOut;
-uniform float uShadow;
-uniform vec2 uShadowOff;${GLSL_LIFT_VERTEX}
+uniform vec2 uOut;${GLSL_LIFT_VERTEX}
 out vec2 vUv;
 out vec4 vTint;
-out vec2 vLocal;
 out float vY;
 out float vHue;
 void main(){
@@ -132,22 +129,11 @@ void main(){
   vHue=iB.z;
   vTint=iC;
   vY=c.y;
-  vec2 world;
-  if(uShadow>.5){
-    if(iC.w<=0.){gl_Position=vec4(2.,2.,2.,1.);vUv=vec2(0.);vLocal=vec2(0.);return;}
-    vec2 r=vec2(iA.z*.4,iA.z*.4*.24);
-    vLocal=(c*2.-1.)*1.6;
-    vUv=vec2(0.);
-    // painted images carry transparent padding below the base: tuck the shadow up under the silhouette, or stamps look airborne
-    world=iA.xy+vec2(uShadowOff.x,-iA.w*.12)+vLocal*r;
-  }else{
-    float fx=iB.y>.5?1.-c.x:c.x;
-    vUv=mix(iUv.xy,iUv.zw,vec2(fx,c.y));
-    vLocal=vec2(0.);
-    vec2 local=vec2((c.x-.5)*iA.z,(c.y-1.)*iA.w);
-    float cs=cos(iB.x),sn=sin(iB.x);
-    world=iA.xy+vec2(local.x*cs-local.y*sn,local.x*sn+local.y*cs);
-  }
+  float fx=iB.y>.5?1.-c.x:c.x;
+  vUv=mix(iUv.xy,iUv.zw,vec2(fx,c.y));
+  vec2 local=vec2((c.x-.5)*iA.z,(c.y-1.)*iA.w);
+  float cs=cos(iB.x),sn=sin(iB.x);
+  vec2 world=iA.xy+vec2(local.x*cs-local.y*sn,local.x*sn+local.y*cs);
   world.y-=liftBase(iA.xy);
   vec2 s=(world-uView.xy)*uView.z;
   gl_Position=vec4(s.x/uOut.x*2.-1.,1.-s.y/uOut.y*2.,0.,1.);
@@ -158,12 +144,10 @@ precision highp float;
 ${atlasDefines()}
 in vec2 vUv;
 in vec4 vTint;
-in vec2 vLocal;
 in float vY;
 in float vHue;
 out vec4 o;
 uniform sampler2D uAtlas;
-uniform float uShadow;
 uniform float uGrade;
 uniform float uInk;
 vec3 hueRot(vec3 c,float deg){
@@ -173,16 +157,6 @@ vec3 hueRot(vec3 c,float deg){
   return vec3(y+.956*i2+.621*q2,y-.272*i2-.647*q2,y-1.106*i2+1.703*q2);
 }
 void main(){
-  if(uShadow>.5){
-    float d=length(vLocal);
-    vec2 aq=vLocal*vec2(1.,1.5);
-    vec2 cq=vLocal-vec2(SEAT_CAST_X,SEAT_CAST_Y);
-    float ao=SEAT_AO*exp(-dot(aq,aq)*2.2);
-    float cs=SEAT_CAST*exp(-dot(cq,cq)*1.4);
-    float a=(ao+cs*(1.-ao))*(1.-smoothstep(1.2,1.6,d));
-    o=vec4(vec3(.12,.10,.06)*a,a);
-    return;
-  }
   vec4 c=texture(uAtlas,vUv);
   float g=uGrade*vTint.w;
   if(g>0.&&c.a>0.){

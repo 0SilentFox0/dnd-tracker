@@ -9,6 +9,9 @@ const GROUND_ITEMS: ReadonlySet<ItemKey> = new Set(['fields', 'roads', 'paths', 
 /** What the picture as a whole depends on. */
 const WHOLE_KEYS = ['seedKey', 'kind', 'w', 'h', 'biome', 'opts', 'river', 'coast', 'ponds', 'wallPoly', 'cityPoly', 'gates', 'gateIdx', 'castle'] as const satisfies readonly (keyof Settlement)[];
 
+/** A gate cuts its wall and drops towers far beyond its own box. */
+const gatesChanged = (a: Settlement, b: Settlement) => a.ugates.length !== b.ugates.length || a.ugates.some((g, i) => g !== b.ugates[i]);
+
 const WATER_KEYS = ['river', 'coast', 'ponds', 'w', 'h', 'seedKey', 'kind'] as const satisfies readonly (keyof Settlement)[];
 
 export interface SettlementChanges {
@@ -41,7 +44,7 @@ function changedItems(a: readonly SettlementItem[], b: readonly SettlementItem[]
 
 /** Which parts of the picture are another after an edit: every item that came, went or was replaced. */
 export function changesOf(a: Settlement, b: Settlement): SettlementChanges {
-    const out: SettlementChanges = { whole: differs(a, b, WHOLE_KEYS), ground: [], top: [] };
+    const out: SettlementChanges = { whole: differs(a, b, WHOLE_KEYS) || gatesChanged(a, b), ground: [], top: [] };
 
     if (out.whole) return out;
 

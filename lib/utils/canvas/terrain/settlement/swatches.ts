@@ -34,6 +34,8 @@ export type MakeCanvas = (w: number, h: number) => HTMLCanvasElement;
 function sceneFor(id: PaletteId): Settlement {
     const base = emptySettlement({ w: SU, h: SU }, `swatch-${id}`);
 
+    if (id === 'gate') return { ...base, uwalls: [{ id: 0, run: [[4, 50], [96, 50]] }] };
+
     return WATER_ITEMS.includes(id) ? { ...base, river: { pts: [[-10, 92], [SU + 10, 92]], w: 26 } } : base;
 }
 

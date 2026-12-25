@@ -4,7 +4,7 @@ exports[`terrain renderer: golden calls > battle, color 1`] = `
 {
   "create": {
     "calls": 101,
-    "digest": "13066d94d348d0a3",
+    "digest": "3eedddacfe1fa4cc",
   },
   "dispose": {
     "calls": 16,
@@ -19,20 +19,20 @@ exports[`terrain renderer: golden calls > battle, color 1`] = `
     "digest": "de8fb751a0fff64f",
   },
   "one mask": {
-    "calls": 122,
-    "digest": "b483a508ba01f70c",
+    "calls": 120,
+    "digest": "8dfe61e39eaa4100",
   },
   "pixels": {
-    "calls": 144,
-    "digest": "15d9a9249d7f42a4",
+    "calls": 142,
+    "digest": "fb80011cd5789690",
   },
   "scene": {
     "calls": 24,
     "digest": "107f913fa3131575",
   },
   "stamps": {
-    "calls": 136,
-    "digest": "8040d734bf166a42",
+    "calls": 132,
+    "digest": "ab2415e4a7eff7e1",
   },
 }
 `;
@@ -41,7 +41,7 @@ exports[`terrain renderer: golden calls > battle, ink 1`] = `
 {
   "create": {
     "calls": 101,
-    "digest": "13066d94d348d0a3",
+    "digest": "3eedddacfe1fa4cc",
   },
   "dispose": {
     "calls": 16,
@@ -56,20 +56,20 @@ exports[`terrain renderer: golden calls > battle, ink 1`] = `
     "digest": "9936b1bd06401026",
   },
   "one mask": {
-    "calls": 122,
-    "digest": "d59b5877c6364878",
+    "calls": 120,
+    "digest": "9f0aea01b518544b",
   },
   "pixels": {
-    "calls": 144,
-    "digest": "1ddb70c9aff3c7bd",
+    "calls": 142,
+    "digest": "23a71396274f51a9",
   },
   "scene": {
     "calls": 24,
     "digest": "e7ef18d924123a5a",
   },
   "stamps": {
-    "calls": 136,
-    "digest": "887c9369e8107308",
+    "calls": 132,
+    "digest": "abd3a30bad0b94fc",
   },
 }
 `;
@@ -82,7 +82,7 @@ exports[`terrain renderer: golden calls > location, painted village 1`] = `
   },
   "create": {
     "calls": 101,
-    "digest": "13066d94d348d0a3",
+    "digest": "3eedddacfe1fa4cc",
   },
   "dispose": {
     "calls": 17,
@@ -167,7 +167,7 @@ exports[`terrain renderer: golden calls > location, parchment town 1`] = `
   },
   "create": {
     "calls": 101,
-    "digest": "13066d94d348d0a3",
+    "digest": "3eedddacfe1fa4cc",
   },
   "dispose": {
     "calls": 17,
@@ -248,11 +248,11 @@ exports[`terrain renderer: golden calls > location, schematic city by the sea 1`
 {
   "another river": {
     "calls": 100,
-    "digest": "b12ef96fec816e84",
+    "digest": "362718e9e4c46b87",
   },
   "create": {
     "calls": 101,
-    "digest": "13066d94d348d0a3",
+    "digest": "3eedddacfe1fa4cc",
   },
   "dispose": {
     "calls": 17,
@@ -260,11 +260,11 @@ exports[`terrain renderer: golden calls > location, schematic city by the sea 1`
   },
   "fewer houses": {
     "calls": 52,
-    "digest": "264a4a1365790f1f",
+    "digest": "eadd43775bbd901e",
   },
   "first frame": {
     "calls": 120,
-    "digest": "3af72a938ddf6f32",
+    "digest": "ba1bbc1f7fc4ff10",
   },
   "masks": {
     "calls": 0,
@@ -276,15 +276,15 @@ exports[`terrain renderer: golden calls > location, schematic city by the sea 1`
   },
   "new label": {
     "calls": 44,
-    "digest": "6da5f774a557dccd",
+    "digest": "56f67979e5e49350",
   },
   "no roads": {
     "calls": 85,
-    "digest": "1b0585b86d032d1f",
+    "digest": "92a32d62ee541a66",
   },
   "painted ground": {
     "calls": 96,
-    "digest": "2e6374f2489fb37f",
+    "digest": "f41d6a0a7a594609",
   },
   "painted ground settled": {
     "calls": 40,
@@ -292,7 +292,7 @@ exports[`terrain renderer: golden calls > location, schematic city by the sea 1`
   },
   "pixels": {
     "calls": 81,
-    "digest": "c623fbb5938d8f93",
+    "digest": "2968c4c3e239bd27",
   },
   "same frame later": {
     "calls": 40,
@@ -308,7 +308,7 @@ exports[`terrain renderer: golden calls > location, schematic city by the sea 1`
   },
   "sharp window": {
     "calls": 55,
-    "digest": "0b94cc8ed41136c1",
+    "digest": "289f99e07945b052",
   },
   "topAlpha": {
     "calls": 0,
@@ -316,11 +316,11 @@ exports[`terrain renderer: golden calls > location, schematic city by the sea 1`
   },
   "with it again": {
     "calls": 100,
-    "digest": "74852a998f052e3a",
+    "digest": "2a3aaf8cb476e858",
   },
   "without a settlement": {
     "calls": 127,
-    "digest": "3b663bef344b9305",
+    "digest": "11cbad1e09f17c26",
   },
   "zoomed frame": {
     "calls": 40,
@@ -333,7 +333,7 @@ exports[`terrain renderer: golden calls > world, bright 1`] = `
 {
   "create": {
     "calls": 101,
-    "digest": "13066d94d348d0a3",
+    "digest": "3eedddacfe1fa4cc",
   },
   "dispose": {
     "calls": 58,
@@ -348,8 +348,8 @@ exports[`terrain renderer: golden calls > world, bright 1`] = `
     "digest": "094cb98d9f2e8403",
   },
   "first frame": {
-    "calls": 1240,
-    "digest": "a230ce5231f68be7",
+    "calls": 1234,
+    "digest": "d9b0efc882c60888",
   },
   "ground": {
     "calls": 0,
@@ -364,12 +364,12 @@ exports[`terrain renderer: golden calls > world, bright 1`] = `
     "digest": "1aee8d83c14d9671",
   },
   "new paths": {
-    "calls": 156,
-    "digest": "7ed6338d26156eb4",
+    "calls": 152,
+    "digest": "92546da3935f734a",
   },
   "new stamps": {
-    "calls": 172,
-    "digest": "db1511b04ca9a689",
+    "calls": 168,
+    "digest": "2d6137dce4ab1171",
   },
   "one corner of masks of another size": {
     "calls": 1020,
@@ -380,28 +380,28 @@ exports[`terrain renderer: golden calls > world, bright 1`] = `
     "digest": "6c0bf5c2e7927db5",
   },
   "other tone": {
-    "calls": 1067,
-    "digest": "dc2f9409959cc322",
+    "calls": 1061,
+    "digest": "564c4fedd3da6e69",
   },
   "pixels": {
     "calls": 144,
     "digest": "673492c95b98f8a2",
   },
   "same frame again": {
-    "calls": 170,
-    "digest": "95be2bac63f04922",
+    "calls": 166,
+    "digest": "3c6c8910c6f32dfe",
   },
   "scene": {
     "calls": 363,
-    "digest": "9c0ab8c0b6324133",
+    "digest": "2e9c8020cbed8f20",
   },
   "settle": {
     "calls": 0,
     "digest": "1aee8d83c14d9671",
   },
   "settled frame": {
-    "calls": 177,
-    "digest": "b01fbe6f5096b848",
+    "calls": 173,
+    "digest": "d2289e59bde52f35",
   },
   "stamps": {
     "calls": 0,
@@ -412,12 +412,12 @@ exports[`terrain renderer: golden calls > world, bright 1`] = `
     "digest": "1aee8d83c14d9671",
   },
   "stroke frame": {
-    "calls": 1017,
-    "digest": "776a978a0490eef5",
+    "calls": 1013,
+    "digest": "949a19b82d890c1c",
   },
   "stroke settled": {
-    "calls": 207,
-    "digest": "99000979dc824c62",
+    "calls": 203,
+    "digest": "a56b431cc394bec2",
   },
 }
 `;
@@ -426,7 +426,7 @@ exports[`terrain renderer: golden calls > world, painted 1`] = `
 {
   "create": {
     "calls": 101,
-    "digest": "13066d94d348d0a3",
+    "digest": "3eedddacfe1fa4cc",
   },
   "dispose": {
     "calls": 58,
@@ -441,8 +441,8 @@ exports[`terrain renderer: golden calls > world, painted 1`] = `
     "digest": "633f91ab47daa3f0",
   },
   "first frame": {
-    "calls": 1240,
-    "digest": "454a364e9e587265",
+    "calls": 1234,
+    "digest": "c61ba33e7e011b07",
   },
   "ground": {
     "calls": 0,
@@ -457,12 +457,12 @@ exports[`terrain renderer: golden calls > world, painted 1`] = `
     "digest": "1aee8d83c14d9671",
   },
   "new paths": {
-    "calls": 156,
-    "digest": "1e840249954f3fee",
+    "calls": 152,
+    "digest": "5338215037471a46",
   },
   "new stamps": {
-    "calls": 172,
-    "digest": "8a79fa2f43a8fec4",
+    "calls": 168,
+    "digest": "177b3332317e2a88",
   },
   "one corner of masks of another size": {
     "calls": 1020,
@@ -473,28 +473,28 @@ exports[`terrain renderer: golden calls > world, painted 1`] = `
     "digest": "b8d1aa26fb8c9521",
   },
   "other tone": {
-    "calls": 1157,
-    "digest": "cbd5ad2d80b4ddbc",
+    "calls": 1151,
+    "digest": "b7ee3081da4eb5e8",
   },
   "pixels": {
     "calls": 144,
     "digest": "d53543102070b06c",
   },
   "same frame again": {
-    "calls": 170,
-    "digest": "68571dce1d5e3c10",
+    "calls": 166,
+    "digest": "521431d68d4dafa9",
   },
   "scene": {
     "calls": 241,
-    "digest": "f7c87ba8e1931cc5",
+    "digest": "fb747666688c114d",
   },
   "settle": {
     "calls": 0,
     "digest": "1aee8d83c14d9671",
   },
   "settled frame": {
-    "calls": 177,
-    "digest": "20de4e553d79e6bf",
+    "calls": 173,
+    "digest": "c40b21779dacd34c",
   },
   "stamps": {
     "calls": 0,
@@ -505,12 +505,12 @@ exports[`terrain renderer: golden calls > world, painted 1`] = `
     "digest": "1aee8d83c14d9671",
   },
   "stroke frame": {
-    "calls": 1017,
-    "digest": "598be9bd7d3a99df",
+    "calls": 1013,
+    "digest": "30a96cb376696169",
   },
   "stroke settled": {
-    "calls": 207,
-    "digest": "13e75f50bd1f4bfb",
+    "calls": 203,
+    "digest": "c8613a8834ea15fa",
   },
 }
 `;
@@ -519,7 +519,7 @@ exports[`terrain renderer: golden calls > world, parchment 1`] = `
 {
   "create": {
     "calls": 101,
-    "digest": "13066d94d348d0a3",
+    "digest": "3eedddacfe1fa4cc",
   },
   "dispose": {
     "calls": 52,
@@ -534,8 +534,8 @@ exports[`terrain renderer: golden calls > world, parchment 1`] = `
     "digest": "1b0c87418d402a0b",
   },
   "first frame": {
-    "calls": 1194,
-    "digest": "b9e140fa97fec8b0",
+    "calls": 1188,
+    "digest": "165abc0542c5012d",
   },
   "ground": {
     "calls": 0,
@@ -550,12 +550,12 @@ exports[`terrain renderer: golden calls > world, parchment 1`] = `
     "digest": "1aee8d83c14d9671",
   },
   "new paths": {
-    "calls": 135,
-    "digest": "114c3b74fed62df2",
+    "calls": 131,
+    "digest": "d310d7fb8a5dbd00",
   },
   "new stamps": {
-    "calls": 131,
-    "digest": "5710b2a1cce42091",
+    "calls": 127,
+    "digest": "16b1b88452034e93",
   },
   "one corner of masks of another size": {
     "calls": 1061,
@@ -566,28 +566,28 @@ exports[`terrain renderer: golden calls > world, parchment 1`] = `
     "digest": "b4a4e79f86dc743a",
   },
   "other tone": {
-    "calls": 135,
-    "digest": "f9b823d2f3b294e3",
+    "calls": 131,
+    "digest": "c0f0207f1fc63809",
   },
   "pixels": {
     "calls": 185,
     "digest": "91a663758ca39d3e",
   },
   "same frame again": {
-    "calls": 129,
-    "digest": "1b465acb52a0f269",
+    "calls": 125,
+    "digest": "4fc78f34c9da4dfb",
   },
   "scene": {
     "calls": 241,
-    "digest": "95cf16433e27d18d",
+    "digest": "c64d83662611911b",
   },
   "settle": {
     "calls": 0,
     "digest": "1aee8d83c14d9671",
   },
   "settled frame": {
-    "calls": 136,
-    "digest": "f6ef6d6d45b19327",
+    "calls": 132,
+    "digest": "e95363560d88870a",
   },
   "stamps": {
     "calls": 0,
@@ -598,12 +598,12 @@ exports[`terrain renderer: golden calls > world, parchment 1`] = `
     "digest": "1aee8d83c14d9671",
   },
   "stroke frame": {
-    "calls": 976,
-    "digest": "01ce587898e9a3db",
+    "calls": 972,
+    "digest": "98bf1cc37deba681",
   },
   "stroke settled": {
-    "calls": 166,
-    "digest": "b67767050c1d0c8f",
+    "calls": 162,
+    "digest": "91bda5996c60d64f",
   },
 }
 `;
@@ -612,7 +612,7 @@ exports[`terrain renderer: golden calls > world, schematic, scale 4 1`] = `
 {
   "create": {
     "calls": 101,
-    "digest": "13066d94d348d0a3",
+    "digest": "3eedddacfe1fa4cc",
   },
   "dispose": {
     "calls": 52,
@@ -627,8 +627,8 @@ exports[`terrain renderer: golden calls > world, schematic, scale 4 1`] = `
     "digest": "94d5672a11979f61",
   },
   "first frame": {
-    "calls": 1210,
-    "digest": "5c6688b1e06e2607",
+    "calls": 1206,
+    "digest": "b04cc1aebb2c3727",
   },
   "ground": {
     "calls": 0,
@@ -643,44 +643,44 @@ exports[`terrain renderer: golden calls > world, schematic, scale 4 1`] = `
     "digest": "1aee8d83c14d9671",
   },
   "new paths": {
-    "calls": 152,
-    "digest": "43c615f654ebe15f",
+    "calls": 150,
+    "digest": "eaffe5c12a658c8e",
   },
   "new stamps": {
-    "calls": 146,
-    "digest": "42119ff79c15842b",
+    "calls": 144,
+    "digest": "75f2006b110c19ec",
   },
   "one corner of masks of another size": {
-    "calls": 1042,
-    "digest": "42a961773a33eb34",
+    "calls": 1040,
+    "digest": "fb3a1cd4f56f6421",
   },
   "other style": {
-    "calls": 968,
-    "digest": "e9cdff220a12a60b",
+    "calls": 966,
+    "digest": "df13f9e98feacd3f",
   },
   "other tone": {
-    "calls": 152,
-    "digest": "60c8ff280ca41b31",
+    "calls": 150,
+    "digest": "6da32c246f2fa740",
   },
   "pixels": {
-    "calls": 161,
-    "digest": "012e825681f420a1",
+    "calls": 159,
+    "digest": "d0c42a6e78dc7fab",
   },
   "same frame again": {
-    "calls": 144,
-    "digest": "aca3bd23ecd52310",
+    "calls": 142,
+    "digest": "8dcf2cab32535e77",
   },
   "scene": {
     "calls": 241,
-    "digest": "14a96541cc10c9d5",
+    "digest": "10463d4692d932ee",
   },
   "settle": {
     "calls": 0,
     "digest": "1aee8d83c14d9671",
   },
   "settled frame": {
-    "calls": 151,
-    "digest": "75aa705f088b3adf",
+    "calls": 149,
+    "digest": "a78790785278291b",
   },
   "stamps": {
     "calls": 0,
@@ -691,12 +691,12 @@ exports[`terrain renderer: golden calls > world, schematic, scale 4 1`] = `
     "digest": "1aee8d83c14d9671",
   },
   "stroke frame": {
-    "calls": 989,
-    "digest": "0c27d89257c4c76b",
+    "calls": 987,
+    "digest": "22a389adc0fc48e9",
   },
   "stroke settled": {
-    "calls": 181,
-    "digest": "81546ddce3cfbb77",
+    "calls": 179,
+    "digest": "215ed0d908c70b40",
   },
 }
 `;
@@ -704,16 +704,16 @@ exports[`terrain renderer: golden calls > world, schematic, scale 4 1`] = `
 exports[`terrain renderer: golden calls > world: a bake derives everything anew 1`] = `
 {
   "baked": {
-    "calls": 1055,
-    "digest": "263a1109dad3d7e2",
+    "calls": 1051,
+    "digest": "3cde7c33a56cf85b",
   },
   "baked again": {
-    "calls": 1051,
-    "digest": "d1954e19a8785e7a",
+    "calls": 1047,
+    "digest": "eb7433a50e4edbd1",
   },
   "opened": {
-    "calls": 1601,
-    "digest": "ea5dfad43f56cade",
+    "calls": 1595,
+    "digest": "9a8998c9c39d28a1",
   },
   "prepared": {
     "calls": 0,

@@ -19,9 +19,9 @@ vi.mock('@/lib/constants/terrain/stamps', () => {
 
 describe('painted world symbols', () => {
     it('shows the wm twin instead of the aliased symbol when the catalog has it', async () => {
-        const { landSymbols } = await import('../symbols');
+        const { landObjectTypes } = await import('../object-types');
 
-        const ids = landSymbols('color', 'painted');
+        const ids = landObjectTypes('color', 'painted').flatMap((x) => x.stamps);
 
         expect(ids).toContain('wm-city');
         expect(ids).not.toContain('city');
@@ -32,9 +32,9 @@ describe('painted world symbols', () => {
     it('falls back to the old symbols without the wm category', async () => {
         catalog.withWm = false;
 
-        const { landSymbols } = await import('../symbols');
+        const { landObjectTypes } = await import('../object-types');
 
-        const ids = landSymbols('color', 'painted');
+        const ids = landObjectTypes('color', 'painted').flatMap((x) => x.stamps);
 
         expect(ids).toContain('city');
         expect(ids).not.toContain('wm-city');
@@ -43,9 +43,9 @@ describe('painted world symbols', () => {
     it('schematic always keeps the old symbols', async () => {
         catalog.withWm = true;
 
-        const { landSymbols } = await import('../symbols');
+        const { landObjectTypes } = await import('../object-types');
 
-        const ids = landSymbols('color', 'schematic');
+        const ids = landObjectTypes('color', 'schematic').flatMap((x) => x.stamps);
 
         expect(ids).toContain('city');
         expect(ids).not.toContain('wm-city');

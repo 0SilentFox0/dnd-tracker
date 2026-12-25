@@ -27,7 +27,7 @@ function factory() {
 
 describe('settlement swatches', () => {
     it('renders every palette item and parameter value to a data URL', () => {
-        expect(SETTLEMENT_SWATCH_IDS).toHaveLength(35);
+        expect(SETTLEMENT_SWATCH_IDS).toHaveLength(36);
 
         resetSettlementSwatchCache();
 
@@ -35,7 +35,7 @@ describe('settlement swatches', () => {
 
         const map = renderSettlementSwatches('color', tex, f.make);
 
-        expect(map.size).toBe(35);
+        expect(map.size).toBe(36);
 
         for (const url of map.values()) expect(url).toMatch(/^data:image\/png/);
     });
@@ -62,9 +62,9 @@ describe('settlement swatches', () => {
             steps++;
         }
 
-        expect(steps).toBe(Math.ceil(35 / 4));
+        expect(steps).toBe(Math.ceil(36 / 4));
         expect(done).toHaveBeenCalledOnce();
-        expect(done.mock.calls[0][0].size).toBe(35);
+        expect(done.mock.calls[0][0].size).toBe(36);
 
         renderSettlementSwatchesChunked('color', tex, 'schematic', done, schedule);
 

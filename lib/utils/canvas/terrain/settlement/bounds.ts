@@ -1,6 +1,6 @@
 import type { Box } from '@/lib/utils/canvas/terrain/settlement/style';
 import { bbox, centroid, rectCorners } from '@/lib/utils/terrain/settlement/geometry';
-import { liftSu, roofRiseSu } from '@/lib/utils/terrain/settlement/oblique';
+import { GATE_HT, GATE_ROOF, liftSu, roofRiseSu } from '@/lib/utils/terrain/settlement/oblique';
 import { partsOf } from '@/lib/utils/terrain/settlement/parts';
 import type { Pt, SBoat, SBuilding, SDecor, SDock, Settlement, SField, SGate, STower, STree } from '@/types/terrain';
 
@@ -61,7 +61,10 @@ function decorBox({ t, x, y, s }: SDecor): Box {
 
 const towerBox = ({ x, y, r }: STower): Box => boxAt([[x, y]], 1.2 * r + 6 + SHADOW_BLUR, 3.2 * r + 24, 1.2 * r + 8 + SHADOW_BLUR);
 
-const gateBox = ({ x, y }: SGate): Box => boxAt([[x, y]], 22, 42);
+/** Half diagonal of a gatehouse with the eaves of its roof, su. */
+const GATE_SPAN = 22;
+
+const gateBox = ({ x, y }: SGate): Box => boxAt([[x, y]], GATE_SPAN, GATE_SPAN + liftSu(GATE_HT) + GATE_ROOF);
 
 const dockBox = ({ a, b, w }: SDock): Box => boxAt([a, b], w / 2 + 8);
 
@@ -126,7 +129,8 @@ export const meets = (a: Box, b: Box): boolean => a[0] < b[2] && a[2] > b[0] && 
 export function itemsIn(s: Settlement, area: Box | undefined): Settlement {
     if (!area) return s;
 
-    const seen = ITEM_KEYS.map((key) => {
+    // gates break the walls and move their towers far beyond their own box, so all of them stay
+    const seen = ITEM_KEYS.filter((key): boolean => key !== 'ugates').map((key) => {
         const items: readonly SettlementItem[] = s[key];
 
         return [key, items.filter((it) => meets(boundsOf(key, it), area))];

@@ -3,17 +3,34 @@ import { Anchor, Castle, Eraser } from 'lucide-react';
 import { createStrokeWriter, type WorldToolBase } from './worldPaint';
 
 import { MAX_TERRAIN_STAMPS } from '@/lib/constants/terrain/limits';
-import { NATURE_BRUSHES, type NatureBrush } from '@/lib/constants/terrain/world-channels';
-import type { TerrainEditorApi, TerrainPoint, TerrainPointerPhase, TerrainToolDef } from '@/lib/hooks/terrain';
+import { STAMP_CATALOG } from '@/lib/constants/terrain/stamps';
+import { NATURE_BRUSHES, type NatureBrush, stampLookOf } from '@/lib/constants/terrain/world-channels';
+import type { TerrainEditorApi, TerrainPoint, TerrainPointerPhase, TerrainToolDef, WorldToolsState } from '@/lib/hooks/terrain';
 import type { WorldPaintTarget } from '@/lib/utils/terrain/world/brush';
-import { placeSymbol, removeStampsWithin, seaSymbols, type SymbolKind, symbolWidth } from '@/lib/utils/terrain/world/symbols';
-import type { TerrainStamp } from '@/types/terrain';
+import { natureLevel, smallNatureStroke } from '@/lib/utils/terrain/world/nature-stroke';
+import { landObjectTypes, resolveChoice, seaObjectTypes } from '@/lib/utils/terrain/world/object-types';
+import { placeSymbol, removeStampsWithin, type SymbolKind, symbolWidth } from '@/lib/utils/terrain/world/symbols';
+import type { TerrainScene, TerrainStamp } from '@/types/terrain';
+
+type SmallStroke = NonNullable<ReturnType<typeof smallNatureStroke>>;
 
 type State = WorldToolBase['state'];
 
 const LAND_CLIP = { channel: 'land' } as const;
 
-export const isNatureBrush = (id: string): id is NatureBrush => (NATURE_BRUSHES as readonly string[]).includes(id);
+const longEdge = (api: TerrainEditorApi) => Math.max(api.scene.size.w, api.scene.size.h);
+
+const landChoice = (s: WorldToolsState, scene: TerrainScene) => resolveChoice(landObjectTypes(scene.style, stampLookOf(scene)), s.land);
+
+const seaChoice = (s: WorldToolsState, scene: TerrainScene) => resolveChoice(seaObjectTypes(scene.style), s.sea);
+
+type Choice = ReturnType<typeof landChoice>;
+
+const isBrush = (choice: Choice): choice is NonNullable<Choice> & { type: { brush: NatureBrush } } => choice?.pick === 'brush';
+
+const groundOf = (api: TerrainEditorApi, p: TerrainPoint) => api.ground?.(p) ?? p;
+
+const isFull = (api: TerrainEditorApi) => api.scene.stamps.length >= MAX_TERRAIN_STAMPS;
 
 /** Symbols along a held stroke, a symbol's width apart; from press to release it is one undo step. */
 function createSymbolStroke(kind: SymbolKind) {
@@ -21,12 +38,20 @@ function createSymbolStroke(kind: SymbolKind) {
 
     let last: TerrainStamp | null = null;
 
-    const place = (api: TerrainEditorApi, type: string, p: TerrainPoint, variant?: number | null) => {
-        if (!type || api.scene.stamps.length >= MAX_TERRAIN_STAMPS) return;
+    const place = (api: TerrainEditorApi, choice: Choice, point: TerrainPoint, scale: number) => {
+        if (!choice || choice.pick === 'brush' || isFull(api)) return;
+
+        const p = groundOf(api, point);
 
         if (last && Math.hypot(p.x - last.x, p.y - last.y) < symbolWidth(api.scene, last)) return;
 
-        const stamp = placeSymbol(api.scene, api.maskSet, type, p, kind, variant);
+        const { stamps } = choice.type;
+
+        const picked = choice.pick === 'random' ? null : choice.pick;
+
+        const type = picked?.t ?? stamps[Math.floor(Math.random() * stamps.length)];
+
+        const stamp = placeSymbol(api.scene, api.maskSet, type, p, kind, { variant: picked?.v, scale });
 
         if (!stamp) return;
 
@@ -34,7 +59,7 @@ function createSymbolStroke(kind: SymbolKind) {
         api.updateScene({ stamps: [...api.scene.stamps, stamp] }, { undoable: false });
     };
 
-    return (phase: TerrainPointerPhase, api: TerrainEditorApi, ...at: [type: string, p: TerrainPoint, variant?: number | null]) => {
+    return (phase: TerrainPointerPhase, api: TerrainEditorApi, ...at: [choice: Choice, p: TerrainPoint, scale: number]) => {
         if (phase === 'down') {
             before = api.scene.stamps;
             last = null;
@@ -50,18 +75,75 @@ function createSymbolStroke(kind: SymbolKind) {
     };
 }
 
+/** Ring as wide as the object a click would place. */
+function objectCursor(api: TerrainEditorApi, choice: Choice, scale: number) {
+    if (!choice || choice.pick === 'brush') return null;
+
+    const t = choice.pick === 'random' ? choice.type.stamps[0] : choice.pick.t;
+
+    const footprint = STAMP_CATALOG[api.scene.style][t]?.footprint;
+
+    return footprint ? { size: (footprint * scale * longEdge(api)) / 2, dashed: false } : null;
+}
+
+/** Objects of a small nature brush, dropped along the stroke and recorded as one undo step. */
+function createObjectStroke() {
+    let before: TerrainStamp[] | null = null;
+
+    let last: TerrainPoint | null = null;
+
+    const drop = (api: TerrainEditorApi, small: SmallStroke, p: TerrainPoint) => {
+        const kind = small.kinds[Math.floor(Math.random() * small.kinds.length)];
+
+        if (isFull(api)) return;
+
+        const stamp = placeSymbol(api.scene, api.maskSet, kind, groundOf(api, p), 'land', { scale: small.scaleOf(kind) });
+
+        if (stamp) api.updateScene({ stamps: [...api.scene.stamps, stamp] }, { undoable: false });
+    };
+
+    return {
+        down(api: TerrainEditorApi, small: SmallStroke, p: TerrainPoint) {
+            before = api.scene.stamps;
+            last = p;
+            drop(api, small, p);
+        },
+        move(api: TerrainEditorApi, small: SmallStroke, p: TerrainPoint) {
+            if (!last) return;
+
+            const from = last;
+
+            const dist = Math.hypot(p.x - from.x, p.y - from.y);
+
+            const step = small.width * 0.8;
+
+            for (let d = step; d <= dist; d += step) {
+                last = { x: from.x + ((p.x - from.x) * d) / dist, y: from.y + ((p.y - from.y) * d) / dist };
+                drop(api, small, last);
+            }
+        },
+        up(api: TerrainEditorApi) {
+            if (before && before !== api.scene.stamps) api.updateScene({ stamps: api.scene.stamps }, { before: { stamps: before } });
+
+            before = null;
+            last = null;
+        },
+    };
+}
+
 export function createWorldLandStampsTool(state: State): TerrainToolDef {
     const writer = createStrokeWriter(state);
 
     const symbols = createSymbolStroke('land');
 
-    const targets = (): WorldPaintTarget[] => {
-        const s = state.current;
+    const objects = createObjectStroke();
 
-        return isNatureBrush(s.landStamp)
-            ? [{ channel: s.landStamp, white: true, alpha: s.density * 0.6, clip: LAND_CLIP }]
-            : [];
-    };
+    // Fixed at pointer down, so a stroke never switches between painting and placing.
+    let small: SmallStroke | null = null;
+
+    const targets = (channel: NatureBrush): WorldPaintTarget[] => [
+        { channel, white: true, alpha: 0.9, level: natureLevel(state.current.density), clip: LAND_CLIP },
+    ];
 
     return {
         id: 'world-land-stamps',
@@ -70,15 +152,33 @@ export function createWorldLandStampsTool(state: State): TerrainToolDef {
         group: 'objects',
         labelKey: 'world.tools.landObjects',
         hintKey: 'world.hints.landObjects',
-        cursor: () => (isNatureBrush(state.current.landStamp) ? { size: state.current.size, dashed: false } : null),
+        cursor: (api) => {
+            const choice = landChoice(state.current, api.scene);
+
+            return isBrush(choice) ? { size: state.current.size, dashed: false } : objectCursor(api, choice, state.current.objectScale);
+        },
         onPointer(phase, point, api) {
-            const s = state.current;
+            const choice = landChoice(state.current, api.scene);
 
-            if (!isNatureBrush(s.landStamp)) return symbols(phase, api, s.landStamp, point, s.landVariant);
+            if (!isBrush(choice)) {
+                return symbols(phase, api, choice, point, state.current.objectScale);
+            }
 
-            if (phase === 'down') writer.down(api, point, targets());
-            else if (phase === 'move') writer.move(api, point, targets());
-            else writer.up();
+            const { brush } = choice.type;
+
+            if (phase === 'down') {
+                small = smallNatureStroke(api.scene, brush, state.current.size);
+
+                if (small) objects.down(api, small, point);
+                else writer.down(api, point, targets(brush));
+            } else if (phase === 'move') {
+                if (small) objects.move(api, small, point);
+                else writer.move(api, point, targets(brush));
+            } else {
+                objects.up(api);
+                writer.up();
+                small = null;
+            }
         },
     };
 }
@@ -93,12 +193,9 @@ export function createWorldSeaStampsTool(state: State): TerrainToolDef {
         group: 'objects',
         labelKey: 'world.tools.seaObjects',
         hintKey: 'world.hints.seaObjects',
+        cursor: (api) => objectCursor(api, seaChoice(state.current, api.scene), state.current.objectScale),
         onPointer(phase, point, api) {
-            const types = seaSymbols(api.scene.style);
-
-            const { seaStamp } = state.current;
-
-            symbols(phase, api, types.includes(seaStamp) ? seaStamp : (types[0] ?? ''), point);
+            symbols(phase, api, seaChoice(state.current, api.scene), point, state.current.objectScale);
         },
     };
 }
@@ -159,10 +256,10 @@ export function createWorldEraseTool(state: State): TerrainToolDef {
         onPointer(phase, point, api) {
             if (phase === 'down') {
                 writer.down(api, point, targets());
-                sweep(api, point);
+                sweep(api, groundOf(api, point));
             } else if (phase === 'move') {
                 writer.move(api, point, targets());
-                sweep(api, point);
+                sweep(api, groundOf(api, point));
             } else {
                 writer.up();
                 finish(api);

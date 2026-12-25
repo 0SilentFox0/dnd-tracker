@@ -331,7 +331,7 @@
       },
       "s8": {
         "heading": "Settlement maps",
-        "b0": "A map nested in a marker opens in the settlement editor. “Generate settlement” builds roads, plots, fields, a river, docks and a wall with towers for a hamlet up to a capital (pick the type, style, size and seed; “Another variant” rolls a new seed). The Look switch toggles the top-down schematic and the painted view without moving anything. Hand edits: pick a building, a group of houses, a wall, a road or a dock in the palette; the ghost shows whether it can be placed (red with a reason), Alt places despite a refusal; the eraser removes by click or radius, and the ground brush paints land and water."
+        "b0": "A map nested in a marker opens in the settlement editor. “Generate settlement” builds roads, plots, fields, a river, docks and a wall with towers for a hamlet up to a capital (pick the type, style, size and seed; “Another variant” rolls a new seed). The Look switch toggles the top-down schematic and the painted view without moving anything. Hand edits: pick a building, a group of houses, a wall, a road or a dock in the palette; the ghost shows whether it can be placed (red with a reason), Alt places despite a refusal; the eraser removes by click or radius, and the ground brush paints land and water. Where a road crosses a wall, a gate appears by itself; the Gate item places one by hand (it snaps to a wall)."
       }
     }
   },
@@ -688,7 +688,7 @@
           "i0": "Material brush (B): paint land, forests, deserts and seas; the eraser clears a layer.",
           "i1": "River (R): drag from the source to the sea, the river widens towards the mouth.",
           "i2": "Road (D) and Label (T): draw a road, click to add a name.",
-          "i3": "Land objects (S): forests, mountains, faction castles and orc yurts; pick how an object looks in the Look row.",
+          "i3": "Land objects (S): forests, mountains, faction castles and orc yurts; choose a type first, then Random or a specific kind, and set the size.",
           "i4": "Weather (F): paint an effect zone: blizzard, fog, storm, a sandstorm over deserts and more; effects also show in the Muted tone.",
           "i5": "Map style (Y): look of forests and mountains, palette and tone; on narrow screens the panel slides in."
         }

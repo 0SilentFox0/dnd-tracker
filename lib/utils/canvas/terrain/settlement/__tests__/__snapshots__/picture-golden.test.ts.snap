@@ -1,8 +1,8 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`a city with a coast > 'color', 'painted': the ground and all that stands on it 1`] = `"243209fca14a 4afc746dc36f"`;
+exports[`a city with a coast > 'color', 'painted': the ground and all that stands on it 1`] = `"243209fca14a 46be2ad2d4f0"`;
 
-exports[`a city with a coast > 'color', 'schematic': the ground and all that stands on it 1`] = `"411d67a754de 3e12e3bab9f7"`;
+exports[`a city with a coast > 'color', 'schematic': the ground and all that stands on it 1`] = `"411d67a754de 1860831703b6"`;
 
 exports[`a city with a coast > 'ink', 'schematic': the ground and all that stands on it 1`] = `"ab57b7db673a c0170b7670d7"`;
 
@@ -20,9 +20,9 @@ exports[`a hamlet with a coast > 'ink', 'schematic': the ground and all that sta
 
 exports[`a hamlet with a coast > the water, its flow and the animation masks 1`] = `"c0c52295d6d4 2fec40cbddf1"`;
 
-exports[`a town > 'color', 'painted': the ground and all that stands on it 1`] = `"4490f4b622f6 1247bf942ac5"`;
+exports[`a town > 'color', 'painted': the ground and all that stands on it 1`] = `"4490f4b622f6 2c8509adfd08"`;
 
-exports[`a town > 'color', 'schematic': the ground and all that stands on it 1`] = `"e56364a88992 1c6a16ebc945"`;
+exports[`a town > 'color', 'schematic': the ground and all that stands on it 1`] = `"e56364a88992 9315615f01dd"`;
 
 exports[`a town > 'ink', 'schematic': the ground and all that stands on it 1`] = `"72bc425df5f1 602d1a80f028"`;
 

@@ -7,6 +7,8 @@ import type { Settlement } from '@/types/terrain';
 
 export const ERASE_FACTOR = 0.5;
 
+const CLICK_SLOP = 8;
+
 /** The painted look shows objects upright, so a press takes the one drawn under the cursor. */
 function eraseStanding(s: Settlement, at: Spot) {
     const picked = pickStanding(s, [at.x, at.y]);
@@ -21,6 +23,9 @@ export function createErasePointer(t: Toolkit): TerrainToolDef['onPointer'] {
     let start: Settlement | null = null;
 
     let erased = 0;
+
+    /** Set until the pointer leaves the clicked spot: a trembling click must not erase what was under the removed object. */
+    let click: Spot | null = null;
 
     const commit = (api: TerrainEditorApi, result: ReturnType<typeof eraseAt> | null) => {
         if (!result?.hits) return false;
@@ -47,11 +52,16 @@ export function createErasePointer(t: Toolkit): TerrainToolDef['onPointer'] {
         if (phase === 'down') {
             start = s;
             erased = 0;
+            click = at;
 
             if (renderLookOf(api.scene) === 'painted' && commit(api, eraseStanding(s, at))) return;
 
             eraseUnder(api, s, at);
         } else if (phase === 'move') {
+            if (click && Math.hypot(at.x - click.x, at.y - click.y) < CLICK_SLOP) return;
+
+            click = null;
+
             if (start) eraseUnder(api, s, at);
         } else if (start) {
             const before = start;

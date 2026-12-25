@@ -1,4 +1,8 @@
 {
+  "2026-12-25-world-object-kinds": {
+    "title": "World map objects: type, kind and size",
+    "body": "In the world map editor you first choose an object type, then a random or a specific kind, and set its size. A small forest, mountain or hill brush now draws too, and the shadows under objects are gone. Settlements get gates: one appears by itself where a road crosses a wall."
+  },
   "2026-12-25-place-pictures": {
     "title": "Pictures of places in “Where next”",
     "body": "The list of places shows the banner of the location page. No picture yet? Add one right from the row."

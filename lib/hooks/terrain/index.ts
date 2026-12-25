@@ -30,4 +30,4 @@ export { useWorldAnimMask, type WorldAnimMask } from './useWorldAnimMask';
 export { type PathKind, type RoadStyle, useWorldPaths } from './useWorldPaths';
 export { useWorldSwatches } from './useWorldSwatches';
 export { useWorldTerrainFlow, type WorldTerrainFlowArgs } from './useWorldTerrainFlow';
-export { useWorldTools, worldBrushRange, type WorldToolsState } from './useWorldTools';
+export { OBJECT_SCALE_RANGE, useWorldTools, worldBrushRange, type WorldToolsState } from './useWorldTools';
