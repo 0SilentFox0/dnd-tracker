@@ -67,7 +67,7 @@ function* tags(html: string): Generator<Tag> {
 
 /** The one policy that governs scripts; anything else that could is a problem. */
 function scriptPolicy(headers: CspHeaders, problems: string[]): string[] {
-    const governing = Object.values(headers as unknown as Record<string, string | null>)
+    const governing = Object.values({ ...headers })
         // a repeated header arrives joined by commas
         .flatMap((value) => value?.split(',') ?? [])
         .map((policy) => policy.split(';').map((d) => d.trim()))

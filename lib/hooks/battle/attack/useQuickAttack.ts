@@ -26,6 +26,42 @@ const attackKey = (attack: BattleAttack) => attack.id ?? attack.name;
 
 export type QuickAttackModel = ReturnType<typeof useQuickAttack>;
 
+function useBeginQuickAttack(
+    now: {
+        quick: boolean;
+        close: () => void;
+        map: unknown;
+        order: BattleParticipant[];
+    },
+    setSel: (sel: Selection) => void,
+    select: (id: string) => void
+) {
+    const latest = useRef(now);
+
+    useEffect(() => {
+        latest.current = now;
+    });
+
+    return useCallback(
+        (targetId?: string, attackId?: string) => {
+            const { quick, close, map, order } = latest.current;
+
+            if (quick) close();
+
+            setSel({ targetId: targetId ?? null, attackId });
+
+            // selecting somebody without a token opens their details over the card
+            const token =
+                map &&
+                order.find((p) => p.basicInfo.id === targetId)?.battleData
+                    .position;
+
+            if (targetId && token) select(targetId);
+        },
+        [setSel, select]
+    );
+}
+
 export function useQuickAttack(
     wizard: ReturnType<typeof useAttackWizard>,
     attacker: BattleParticipant | null,
@@ -49,6 +85,12 @@ export function useQuickAttack(
 
     const { map = null, rules } = battle;
 
+    const begin = useBeginQuickAttack(
+        { quick: !!state.quick, close: actions.close, map, order },
+        setSel,
+        select
+    );
+
     const live = ready || state.quick;
 
     if (sel && !live) setSel(null);
@@ -67,22 +109,6 @@ export function useQuickAttack(
                           .attack !== null
               )
             : [];
-
-    const latest = useRef({
-        quick: state.quick,
-        close: actions.close,
-        map,
-        order,
-    });
-
-    useEffect(() => {
-        latest.current = {
-            quick: state.quick,
-            close: actions.close,
-            map,
-            order,
-        };
-    });
 
     const targetId =
         sel?.targetId ??
@@ -146,23 +172,6 @@ export function useQuickAttack(
             : undefined;
 
     const cover = !!target && !!chosen && isCovered(chosen, target);
-
-    const begin = useCallback(
-        (targetId?: string, attackId?: string) => {
-            if (latest.current.quick) latest.current.close();
-
-            setSel({ targetId: targetId ?? null, attackId });
-
-            // selecting somebody without a token opens their details over the card
-            const token =
-                latest.current.map &&
-                latest.current.order.find((p) => p.basicInfo.id === targetId)
-                    ?.battleData.position;
-
-            if (targetId && token) select(targetId);
-        },
-        [select, latest]
-    );
 
     const sending = state.quick && state.step === 'submitting';
 

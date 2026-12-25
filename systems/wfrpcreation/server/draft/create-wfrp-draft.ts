@@ -21,7 +21,6 @@ import {
     resolveAvatarForPersistence,
 } from '@/lib/server/systems/kit';
 import { heroInitiativeRange } from '@/lib/utils/battle/kit';
-import { toInputJson } from '@/lib/utils/common/json';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import {
     editionOf,
@@ -216,7 +215,7 @@ async function persistDraft(args: PersistArgs) {
         archetype: null,
         alignment: data.alignment ?? null,
         background: data.background ?? null,
-        goals: toInputJson(mergeDraftGoals(undefined, data.goals)),
+        goals: mergeDraftGoals(undefined, data.goals),
         characteristics: (await withStoredTalentStats(
             prisma,
             campaignId,

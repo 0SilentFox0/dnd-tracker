@@ -5,17 +5,17 @@ import { wfrpDraftIdentitySchema } from './wfrp-draft-schema';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { BODY_LIMITS } from '@/lib/constants/body-limits';
 import { CharacterStatus } from '@/lib/constants/characters';
-import { updatePendingDraft } from '@/lib/server/characters/draft-store';
+import {
+    loadOwnedDraftCharacter,
+    updatePendingDraft,
+} from '@/lib/server/characters/draft-store';
 import {
     type CampaignAccessResult,
     errorResponse,
     mergeDraftGoals,
     parseBody,
-    prisma,
     resolveAvatarForPersistence,
 } from '@/lib/server/systems/kit';
-import { loadOwned } from '@/lib/utils/api/load-owned';
-import { toInputJson } from '@/lib/utils/common/json';
 
 export async function patchWfrpDraft(
     request: Request,
@@ -23,18 +23,7 @@ export async function patchWfrpDraft(
     characterId: string,
     access: CampaignAccessResult
 ): Promise<NextResponse> {
-    const character = await loadOwned(
-        prisma.character.findUnique({
-            where: { id: characterId },
-            select: {
-                campaignId: true,
-                controlledBy: true,
-                status: true,
-            },
-        }),
-        campaignId,
-        API_ERRORS.CHARACTER_NOT_FOUND
-    );
+    const character = await loadOwnedDraftCharacter(campaignId, characterId);
 
     if (character instanceof NextResponse) return character;
 
@@ -61,7 +50,7 @@ export async function patchWfrpDraft(
         name: data.name,
         alignment: data.alignment ?? null,
         background: data.background ?? null,
-        goals: toInputJson(mergeDraftGoals(current.goals, data.goals)),
+        goals: mergeDraftGoals(current.goals, data.goals),
         avatar: avatar.avatar,
     }));
 
