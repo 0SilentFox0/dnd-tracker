@@ -24,8 +24,13 @@ export function nextDowntimeState(
 ): DowntimeState {
     const { endeavour: _old, endeavours: _oldList, ...rest } = prev;
 
+    const known = new Set(prev.ailments.map((a) => a.id));
+
+    // ids are given here: an unknown one was healed or removed while the draft was open
     const ailments: Ailment[] = input.ailments
-        ? input.ailments.map((a) => ({ ...a, id: a.id ?? randomUUID() }))
+        ? input.ailments
+              .filter((a) => !a.id || known.has(a.id))
+              .map((a) => ({ ...a, id: a.id ?? randomUUID() }))
         : prev.ailments;
 
     const endeavour = list[0];

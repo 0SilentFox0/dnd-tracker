@@ -40,7 +40,8 @@ export function PlayerNotes() {
     const close = () => setDraft(() => null);
 
     const commit = async () => {
-        if (draft !== null && (await save(draft))) close();
+        if (draft !== null && (await save(draft)))
+            setDraft((d) => (d === draft ? null : d));
     };
 
     return (

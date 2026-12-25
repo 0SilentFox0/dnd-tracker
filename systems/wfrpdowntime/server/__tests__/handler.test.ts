@@ -273,7 +273,22 @@ describe('setDowntime', () => {
     });
 
     it('DM replaces ailments and generates ids only for those without one', async () => {
-        lockWith(locked('c1'));
+        lockWith(
+            locked('c1', {
+                characteristics: {
+                    downtime: {
+                        ailments: [
+                            {
+                                id: 'keep',
+                                kind: 'disease',
+                                daysLeft: 3,
+                                label: 'Flu',
+                            },
+                        ],
+                    },
+                },
+            })
+        );
 
         const { downtime } = await setDowntime(makeGate(), {
             endeavour: null,

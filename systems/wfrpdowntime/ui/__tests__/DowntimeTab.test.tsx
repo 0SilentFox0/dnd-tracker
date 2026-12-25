@@ -299,4 +299,27 @@ describe('DowntimeTab', () => {
 
         expect(screen.getByDisplayValue('Гарячка')).toBeTruthy();
     });
+
+    it('an ailment typed while the save is on its way stays', async () => {
+        let finish = (_ok: boolean) => {};
+
+        mocks.save.mockImplementationOnce(
+            () => new Promise<boolean>((resolve) => (finish = resolve))
+        );
+        mount({ isDM: true, downtime: { ailments: [ailment] } });
+
+        const retype = (from: string, value: string) =>
+            fireEvent.change(screen.getByDisplayValue(from), {
+                target: { value },
+            });
+
+        retype('Лихоманка', 'first');
+        fireEvent.click(
+            screen.getAllByRole('button', { name: 'Зберегти' }).at(-1)!
+        );
+        retype('first', 'first and more');
+        await act(async () => finish(true));
+
+        expect(screen.getByDisplayValue('first and more')).toBeTruthy();
+    });
 });

@@ -80,8 +80,24 @@ export function DowntimeTab() {
             endeavours?: Endeavour[];
             ailments?: AilmentDraft[];
         },
-        unsent: (draft: Draft) => Draft = () => ({})
-    ) => void save.mutateOk(body).then((ok) => ok && setDraft(unsent));
+        covered: (keyof Draft)[] = ['endeavour', 'endeavours', 'ailments']
+    ) => {
+        const sent = draft;
+
+        // a part edited again while the save was on its way stays a draft
+        void save.mutateOk(body).then(
+            (ok) =>
+                ok &&
+                setDraft((d) => {
+                    const left = { ...d };
+
+                    for (const part of covered)
+                        if (left[part] === sent[part]) delete left[part];
+
+                    return left;
+                })
+        );
+    };
 
     return (
         <div className="px-3 py-3">
@@ -121,9 +137,10 @@ export function DowntimeTab() {
                     clear={{
                         enabled: !!state.endeavour,
                         onClick: () =>
-                            send({ endeavour: null }, ({ ailments }) => ({
-                                ailments,
-                            })),
+                            send({ endeavour: null }, [
+                                'endeavour',
+                                'endeavours',
+                            ]),
                     }}
                 />
             )}
@@ -142,7 +159,7 @@ export function DowntimeTab() {
                                 : {}),
                             ailments: draft.ailments,
                         },
-                        ({ ailments: _sent, ...rest }) => rest
+                        ['ailments']
                     )
                 }
             />

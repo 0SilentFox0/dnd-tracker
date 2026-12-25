@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { sheetFixture, withSheet } from './sheet-fixture';
@@ -260,6 +260,33 @@ describe('Історія', () => {
         );
 
         await waitFor(() => expect(saveNotes).toHaveBeenCalledWith('Нове'));
+    });
+
+    it('text typed while the notes are saving stays in the field', async () => {
+        let finish = (_ok: boolean) => {};
+
+        saveNotes.mockImplementationOnce(
+            () => new Promise<boolean>((resolve) => (finish = resolve))
+        );
+        inProfile(sheetFixture);
+
+        fireEvent.click(
+            screen.getByRole('button', { name: 'characterProfile.notes.edit' })
+        );
+
+        const field = () =>
+            screen.getByRole('textbox', {
+                name: 'characterProfile.notes.field',
+            }) as HTMLTextAreaElement;
+
+        fireEvent.change(field(), { target: { value: 'first' } });
+        fireEvent.click(
+            screen.getByRole('button', { name: 'common.actions.save' })
+        );
+        fireEvent.change(field(), { target: { value: 'first and more' } });
+        await act(async () => finish(true));
+
+        expect(field().value).toBe('first and more');
     });
 
     it('не власник не бачить блок нотаток', () => {
