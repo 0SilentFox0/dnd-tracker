@@ -1,6 +1,12 @@
 import type { PositionedGraph } from './layout';
 
-import { clamp } from '@/lib/utils/common/clamp';
+import { type Camera, panCamera, type Point, toContent, zoomCamera } from '@/lib/utils/common/camera';
+
+/** The element the box is shown in, in screen px. */
+export interface Frame {
+    w: number;
+    h: number;
+}
 
 export interface Box {
     x: number;
@@ -56,15 +62,43 @@ export function fitBox(graph: PositionedGraph, aspect: number): Box {
     };
 }
 
-export function zoomBox(box: Box, factor: number, cx: number, cy: number): Box {
-    const w = clamp(box.w * factor, MIN_W, MAX_W);
+const middle = ({ w, h }: Frame): Point => ({ x: w / 2, y: h / 2 });
 
-    const k = w / box.w;
+/** The camera of an SVG `viewBox` with the default `preserveAspectRatio`: it fits the frame and is centred. */
+export function cameraOf(box: Box, frame: Frame): Camera {
+    const zoom = Math.min(frame.w / box.w, frame.h / box.h);
 
-    return {
-        x: cx - (cx - box.x) * k,
-        y: cy - (cy - box.y) * k,
-        w,
-        h: box.h * k,
-    };
+    return { zoom, x: frame.w / 2 - (box.x + box.w / 2) * zoom, y: frame.h / 2 - (box.y + box.h / 2) * zoom };
+}
+
+/** The box that shows what `next` shows, having been `box` under `prev`. */
+function boxOf(next: Camera, box: Box, prev: Camera, frame: Frame): Box {
+    const k = prev.zoom / next.zoom;
+
+    const w = box.w * k;
+
+    const h = box.h * k;
+
+    const centre = toContent(next, middle(frame));
+
+    return { x: centre.x - w / 2, y: centre.y - h / 2, w, h };
+}
+
+/** `factor` multiplies the width of the box; what is under the screen point `at` stays there. */
+export function zoomBox(box: Box, factor: number, frame: Frame, at: Point = middle(frame)): Box {
+    const cam = cameraOf(box, frame);
+
+    const next = zoomCamera(cam, 1 / factor, at, {
+        min: (cam.zoom * box.w) / MAX_W,
+        max: (cam.zoom * box.w) / MIN_W,
+        hold: (held) => held,
+    });
+
+    return boxOf(next, box, cam, frame);
+}
+
+export function panBox(box: Box, dx: number, dy: number, frame: Frame): Box {
+    const cam = cameraOf(box, frame);
+
+    return boxOf(panCamera(cam, dx, dy, { hold: (held) => held }), box, cam, frame);
 }

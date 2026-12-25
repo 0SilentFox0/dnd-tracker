@@ -12,6 +12,8 @@ import {
     type Box,
     FALLBACK_ASPECT,
     fitBox,
+    type Frame,
+    panBox,
     WHEEL_K,
     zoomBox,
 } from '@/lib/utils/scenario/graph/viewport';
@@ -64,37 +66,29 @@ export function useGraphViewport(
             setBox((b) => ({ ...b, x: node.x - b.w / 2, y: node.y - b.h / 2 }));
     }
 
-    const scale = () => {
+    /** The element; one without a size shows the box one to one. */
+    const frameOf = useCallback((b: Box): { frame: Frame; rect?: DOMRect } => {
         const rect = svgRef.current?.getBoundingClientRect();
 
-        const b = boxRef.current;
-
         return rect && rect.width > 0 && rect.height > 0
-            ? Math.max(b.w / rect.width, b.h / rect.height)
-            : 1;
-    };
+            ? { frame: { w: rect.width, h: rect.height }, rect }
+            : { frame: { w: b.w, h: b.h } };
+    }, []);
 
     const zoomAt = useCallback(
         (factor: number, clientX?: number, clientY?: number) => {
             const b = boxRef.current;
 
-            const rect = svgRef.current?.getBoundingClientRect();
+            const { frame, rect } = frameOf(b);
 
-            const k = scale();
+            const at =
+                rect && clientX !== undefined && clientY !== undefined
+                    ? { x: clientX - rect.left, y: clientY - rect.top }
+                    : undefined;
 
-            const cx =
-                rect && clientX !== undefined && rect.width > 0
-                    ? b.x + (clientX - rect.left - rect.width / 2) * k + b.w / 2
-                    : b.x + b.w / 2;
-
-            const cy =
-                rect && clientY !== undefined && rect.height > 0
-                    ? b.y + (clientY - rect.top - rect.height / 2) * k + b.h / 2
-                    : b.y + b.h / 2;
-
-            setBox(zoomBox(b, factor, cx, cy));
+            setBox(zoomBox(b, factor, frame, at));
         },
-        []
+        [frameOf]
     );
 
     const gestures = usePanPinch<SVGSVGElement>({
@@ -102,11 +96,7 @@ export function useGraphViewport(
         releaseIdleMouse: true,
         resumePanAfterPinch: true,
         containerRef: svgRef,
-        onPan: (dx, dy) => {
-            const k = scale();
-
-            setBox((b) => ({ ...b, x: b.x - dx * k, y: b.y - dy * k }));
-        },
+        onPan: (dx, dy) => setBox((b) => panBox(b, dx, dy, frameOf(b).frame)),
         onPinch: ({ factor, mx, my }, rect) => {
             if (factor > 0)
                 zoomAt(1 / factor, rect.left + mx, rect.top + my);
