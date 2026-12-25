@@ -105,7 +105,7 @@ export function WorldStylePanel({ api }: { api: TerrainEditorApi }) {
             <Section title={t('map.sections.scale')}>
                 <SwatchGrid label={t('scale.label')} cols={2}>
                     {WORLD_SCALES.map((value) =>
-                        card('scale', value, t(`scale.${value}`), scale === value, () => api.updateScene({ worldScale: value as WorldScale }))
+                        card('symbol-scale', value, t(`scale.${value}`), scale === value, () => api.updateScene({ worldScale: value as WorldScale }))
                     )}
                 </SwatchGrid>
             </Section>

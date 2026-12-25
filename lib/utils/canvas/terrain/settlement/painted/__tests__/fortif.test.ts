@@ -52,6 +52,6 @@ describe('painted fortifications', () => {
         const { p, rec } = paintCtx();
 
         drawGateOblique(p, { id: 2, x: 300, y: 300, a: Math.PI / 2 });
-        expect(rec.calls.some((c) => c.name === 'quadraticCurveTo')).toBe(true);
+        expect(rec.calls.some((c) => c.name === 'bezierCurveTo')).toBe(true);
     });
 });

@@ -10,6 +10,7 @@ import { MapLightPicker } from './MapLightPicker';
 import { MapMotionPanel } from './MapMotionPanel';
 import { MapMoveColorPanel } from './MapMoveColorPanel';
 import { MapWeatherPicker } from './MapWeatherPicker';
+import { activeItemOf } from './palette-tools';
 
 import { LookPanel } from '@/components/battle/map/look/LookPanel';
 import { modeUiOf } from '@/components/battle/modes';
@@ -122,10 +123,6 @@ export function BrushSettingsCard({
         lookTool,
     } = scene;
 
-    const t = useTranslations('battleDm.palette');
-
-    const [collapsed, setCollapsed] = useState(false);
-
     const ui = modeUiOf(scene.map);
 
     const hasTerrainFields =
@@ -171,13 +168,32 @@ export function BrushSettingsCard({
 
     if (content.length === 0) return null;
 
+    // keyed by tool: a card collapsed for one tool must open again for the next
+    return (
+        <CollapsibleCard key={activeItemOf(scene)} phone={phone}>
+            {content}
+        </CollapsibleCard>
+    );
+}
+
+function CollapsibleCard({
+    phone,
+    children,
+}: {
+    phone: boolean;
+    children: ReactNode;
+}) {
+    const t = useTranslations('battleDm.palette');
+
+    const [collapsed, setCollapsed] = useState(false);
+
     return (
         <div
             data-slot="brush-settings-card"
             className={
                 phone
                     ? 'pointer-events-auto relative z-20 flex min-h-0 w-full flex-col gap-1.5'
-                    : 'pointer-events-auto absolute top-[4.5rem] left-[calc(0.75rem+var(--hud-palette-w)+0.5rem)] z-20 flex max-h-[max(8rem,calc(100%-4.5rem-14rem))] max-w-[min(420px,calc(100%-var(--hud-palette-w)-2rem))] flex-col gap-1.5 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-left-2'
+                    : 'pointer-events-auto absolute top-[4.5rem] left-[calc(0.75rem+var(--hud-palette-w)+0.5rem)] z-20 flex peer-data-flyout-open/palette:translate-x-[calc(var(--hud-palette-w)+0.375rem)] max-h-[max(8rem,calc(100%-4.5rem-14rem))] max-w-[min(420px,calc(100%-var(--hud-palette-w)-2rem))] flex-col gap-1.5 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-left-2'
             }
         >
             <HudButton
@@ -201,7 +217,7 @@ export function BrushSettingsCard({
                     data-slot="brush-settings-body"
                     className="flex min-h-0 flex-col gap-1.5 overflow-y-auto"
                 >
-                    {content}
+                    {children}
                 </div>
             )}
         </div>

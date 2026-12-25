@@ -6,6 +6,7 @@ import type { SettlementGhost } from '@/lib/utils/canvas/terrain/settlement/ghos
 import { type Bundle, clusterTick, dockFree, makeBundle, roadBundle, wallBundle } from '@/lib/utils/terrain/settlement/edit/bundle';
 import { commitBundle } from '@/lib/utils/terrain/settlement/edit/commit';
 import { eraseAt, standingAnchor } from '@/lib/utils/terrain/settlement/edit/erase';
+import { commitPlacement } from '@/lib/utils/terrain/settlement/edit/gates';
 import { PALETTE_FLAGS } from '@/lib/utils/terrain/settlement/edit/palette';
 import { type PlaceReason, validate } from '@/lib/utils/terrain/settlement/edit/validate';
 import { pickStanding, renderLookOf } from '@/lib/utils/terrain/settlement/oblique';
@@ -56,6 +57,8 @@ const frameScheduler: Scheduler = (fn) => {
 
 const lineKind = (id: string): 'wall' | 'road' | 'dock' | null => (id === 'wall' ? 'wall' : id === 'road' ? 'road' : id === 'dock' ? 'dock' : null);
 
+const missingFor = (brush: string): PlaceReason => (brush === 'gate' ? 'needWall' : 'needWater');
+
 const roadWidth = (road: 'path' | 'dirt' | 'street') => (road === 'path' ? 6 : road === 'street' ? 15 : 11);
 
 const toSu = (scene: TerrainScene, p: TerrainPoint) => {
@@ -81,6 +84,9 @@ export function createSettlementTools(t: Toolkit, schedule: Scheduler = frameSch
     let eraseStart: Settlement | null = null;
 
     let eraseHits = 0;
+
+    /** Set until the pointer leaves the clicked spot: a trembling click must not erase what was under the removed object. */
+    let eraseClick: { x: number; y: number } | null = null;
 
     let lastHover: { p: TerrainPoint; api: TerrainEditorApi } | null = null;
 
@@ -112,7 +118,7 @@ export function createSettlementTools(t: Toolkit, schedule: Scheduler = frameSch
 
         const bundle = makeBundle(s, st.brush, at.x, at.y, st, { seed: st.vseed });
 
-        const reason: PlaceReason | null = !bundle ? 'needWater' : st.brush === 'dock' ? null : validate(s, bundle);
+        const reason: PlaceReason | null = !bundle ? missingFor(st.brush) : st.brush === 'dock' ? null : validate(s, bundle);
 
         t.setGhost({ bundle, reason, at });
     };
@@ -139,13 +145,13 @@ export function createSettlementTools(t: Toolkit, schedule: Scheduler = frameSch
 
         const bundle = makeBundle(s, st.brush, at.x, at.y, st, { seed: st.vseed });
 
-        if (!bundle) return refuse('needWater');
+        if (!bundle) return refuse(missingFor(st.brush));
 
         const reason = st.brush === 'dock' ? null : validate(s, bundle);
 
         if (reason && !force) return refuse(reason);
 
-        api.updateScene({ settlement: commitBundle(s, bundle) });
+        api.updateScene({ settlement: commitPlacement(s, bundle) });
         t.set({ vseed: st.vseed + 1 });
         t.setStatus(null);
     };
@@ -185,7 +191,7 @@ export function createSettlementTools(t: Toolkit, schedule: Scheduler = frameSch
             add = roadBundle(s, [...l.pts.slice(0, -1), [at.x, at.y]], st.road);
         }
 
-        if (add) api.updateScene({ settlement: commitBundle(s, add) });
+        if (add) api.updateScene({ settlement: commitPlacement(s, add) });
     };
 
     const snapEnd = (s: Settlement, at: { x: number; y: number }): Pt => {
@@ -305,6 +311,7 @@ export function createSettlementTools(t: Toolkit, schedule: Scheduler = frameSch
         if (phase === 'down') {
             eraseStart = s;
             eraseHits = 0;
+            eraseClick = at;
 
             if (renderLookOf(api.scene) === 'painted') {
                 const picked = pickStanding(s, [at.x, at.y]);
@@ -325,6 +332,10 @@ export function createSettlementTools(t: Toolkit, schedule: Scheduler = frameSch
 
             apply();
         } else if (phase === 'move') {
+            if (eraseClick && Math.hypot(at.x - eraseClick.x, at.y - eraseClick.y) < CLICK_SLOP) return;
+
+            eraseClick = null;
+
             if (eraseStart) apply();
         } else if (eraseStart) {
             const start = eraseStart;

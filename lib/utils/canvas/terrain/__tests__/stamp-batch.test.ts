@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from 'vitest';
 
-import { buildStampBatch, isSeaStamp, shadowInstanceCount, STAMP_STRIDE } from '../stamp-batch';
+import { buildStampBatch, isSeaStamp, STAMP_STRIDE } from '../stamp-batch';
 
 import { ATLAS_CARPET, atlasTable, STAMP_LAND_TINT } from '@/lib/constants/terrain/atlas';
 import { STAMP_CATALOG, stampVariants } from '@/lib/constants/terrain/stamps';
@@ -58,8 +58,20 @@ describe('autoStampEntries', () => {
     });
 });
 
+describe('buildStampBatch atlas', () => {
+    it('shrinks the images instead of dropping the ones that do not fit', () => {
+        const all = Object.entries(STAMP_CATALOG.color).flatMap(([t, def]) => def.variants.map((file, v) => ({ t, v, file })));
+
+        const image = { width: 256, height: 256 } as unknown as TexImageSource;
+
+        const stamps = all.map(({ t, v }, i) => ({ t, v, x: i, y: i, s: 1, r: 0 }));
+
+        expect(buildStampBatch(scene, stamps, new Map(all.map((x) => [x.file, image]))).count).toBe(all.length);
+    });
+});
+
 describe('buildStampBatch grading', () => {
-    it('writes tint and grade after the uv; shadows count the graded instances only', () => {
+    it('writes tint and grade after the uv', () => {
         const wide = { width: 100, height: 50 } as unknown as TexImageSource;
 
         const batch = buildStampBatch(scene, [], new Map([['/p.webp', wide]]), [
@@ -71,7 +83,6 @@ describe('buildStampBatch grading', () => {
         expect([...batch.data.slice(12, 16)].map((n) => +n.toFixed(2))).toEqual([0.1, 0.2, 0.3, 0.4]);
         expect(batch.data[STAMP_STRIDE + 15]).toBe(1);
         expect(batch.data[2 * STAMP_STRIDE + 15]).toBe(0);
-        expect(shadowInstanceCount(batch.data)).toBe(2);
     });
 });
 

@@ -1,7 +1,7 @@
-import { drawTopFace, drawWallFaces, outward, wallLight } from '@/lib/utils/canvas/terrain/settlement/painted/box';
+import { drawWallFaces, outward, wallLight } from '@/lib/utils/canvas/terrain/settlement/painted/box';
 import { LDIR, type PaintCtx, polyPath, rgb, TAU } from '@/lib/utils/canvas/terrain/settlement/style';
 import { rectCorners } from '@/lib/utils/terrain/settlement/geometry';
-import { GATE_HT, GATE_SIZE, liftSu, TOWER_HT, visibleWalls } from '@/lib/utils/terrain/settlement/oblique';
+import { GATE_HT, GATE_ROOF, GATE_SIZE, liftSu, TOWER_HT, visibleWalls } from '@/lib/utils/terrain/settlement/oblique';
 import type { Pt, RoofKind, SGate, STower } from '@/types/terrain';
 
 const INK = 'rgba(28,16,6,.78)';
@@ -230,50 +230,131 @@ export function drawWallSegmentOblique(p: PaintCtx, a: Pt, b: Pt, hSu: number, c
     c.restore();
 }
 
-export function drawGateOblique(p: PaintCtx, g: SGate, fill: CanvasPattern | string = '#b5ae9c'): void {
+const ARCH_HALF = 6;
+
+const GATE_EAVE = 1.4;
+
+/** Arched passage with a raised portcullis, skewed along the wall from `a` to `b`. */
+function drawGateArch(c: CanvasRenderingContext2D, a: Pt, b: Pt, H: number): void {
+    const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+
+    const dx = (b[0] - a[0]) / l;
+
+    const dy = (b[1] - a[1]) / l;
+
+    const at = (u: number, h: number): Pt => [(a[0] + b[0]) / 2 + dx * u, (a[1] + b[1]) / 2 + dy * u - h];
+
+    const spring = H * 0.42;
+
+    const arch = (half: number, top: number) => {
+        c.beginPath();
+        c.moveTo(...at(-half, 0));
+        c.lineTo(...at(-half, spring));
+        c.bezierCurveTo(...at(-half, top), ...at(half, top), ...at(half, spring));
+        c.lineTo(...at(half, 0));
+        c.closePath();
+    };
+
+    c.save();
+    c.lineJoin = 'round';
+    arch(ARCH_HALF + 1.6, H * 1.02);
+    c.fillStyle = '#d6cfbb';
+    c.fill();
+    c.strokeStyle = INK;
+    c.lineWidth = 0.7;
+    c.stroke();
+    arch(ARCH_HALF, H * 0.92);
+    c.fillStyle = '#1e1710';
+    c.fill();
+    c.stroke();
+    c.clip();
+    c.strokeStyle = '#7d6a4c';
+    c.lineWidth = 0.8;
+
+    for (let u = -ARCH_HALF + 1.5; u < ARCH_HALF; u += 2.25) {
+        c.beginPath();
+        c.moveTo(...at(u, H));
+        c.lineTo(...at(u, H * 0.45));
+        c.stroke();
+    }
+
+    c.beginPath();
+    c.moveTo(...at(-ARCH_HALF, H * 0.55));
+    c.lineTo(...at(ARCH_HALF, H * 0.55));
+    c.stroke();
+    c.restore();
+}
+
+/** Hipped slate roof with the ridge along the wall. */
+function drawGateRoof(p: PaintCtx, g: SGate, H: number): void {
     const { c } = p;
 
+    const w = GATE_SIZE.w / 2 + GATE_EAVE;
+
+    const h = GATE_SIZE.h / 2;
+
+    const ca = Math.cos(g.a);
+
+    const sa = Math.sin(g.a);
+
+    const at = (u: number, v: number, lift: number): Pt => [g.x + u * ca - v * sa, g.y + u * sa + v * ca - lift];
+
+    const ridge = h - 6;
+
+    const top = H + GATE_ROOF;
+
+    const faces = [
+        { n: [ca, sa], pts: [at(w, -h, H), at(w, h, H), at(0, ridge, top), at(0, -ridge, top)] },
+        { n: [-ca, -sa], pts: [at(-w, h, H), at(-w, -h, H), at(0, -ridge, top), at(0, ridge, top)] },
+        { n: [-sa, ca], pts: [at(w, h, H), at(-w, h, H), at(0, ridge, top), at(0, ridge, top)] },
+        { n: [sa, -ca], pts: [at(-w, -h, H), at(w, -h, H), at(0, -ridge, top), at(0, -ridge, top)] },
+    ].sort((a, b) => a.n[1] - b.n[1]);
+
+    const slate = p.tex.avg.slate || [92, 104, 122];
+
+    c.save();
+    c.lineJoin = 'round';
+
+    for (const { n, pts } of faces) {
+        const [a, b, r1, r0] = pts;
+
+        polyPath(c, pts);
+        c.fillStyle = rgb(slate, 0.95 + 0.4 * (n[0] * LDIR[0] + n[1] * LDIR[1]));
+        c.fill();
+        c.strokeStyle = 'rgba(10,6,2,.3)';
+        c.lineWidth = 0.6;
+
+        for (const f of [0.25, 0.5, 0.75]) {
+            c.beginPath();
+            c.moveTo(a[0] + (r0[0] - a[0]) * f, a[1] + (r0[1] - a[1]) * f);
+            c.lineTo(b[0] + (r1[0] - b[0]) * f, b[1] + (r1[1] - b[1]) * f);
+            c.stroke();
+        }
+
+        polyPath(c, pts);
+        c.strokeStyle = INK;
+        c.lineWidth = 0.9;
+        c.stroke();
+    }
+
+    c.restore();
+}
+
+export function drawGateOblique(p: PaintCtx, g: SGate, fill: CanvasPattern | string = '#b5ae9c'): void {
     const H = liftSu(GATE_HT);
 
     const corners = rectCorners({ x: g.x, y: g.y, ...GATE_SIZE, a: g.a });
 
     drawWallFaces(p, corners, H, { fill, facade: 'stone', kind: 'keep', seed: g.id, openings: false });
 
-    const road: Pt = [Math.cos(g.a), Math.sin(g.a)];
-
     for (const [a, b] of visibleWalls(corners)) {
         const n = outward(corners, a, b);
 
-        const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        const across = Math.abs(n[0] * Math.cos(g.a) + n[1] * Math.sin(g.a)) > 0.7;
 
-        if (Math.abs(n[0] * road[0] + n[1] * road[1]) < 0.7 || len < 10) continue;
-
-        const mx = (a[0] + b[0]) / 2;
-
-        const my = (a[1] + b[1]) / 2;
-
-        c.save();
-        c.beginPath();
-        c.moveTo(mx - 4, my);
-        c.lineTo(mx - 4, my - H * 0.55);
-        c.quadraticCurveTo(mx, my - H * 0.95, mx + 4, my - H * 0.55);
-        c.lineTo(mx + 4, my);
-        c.closePath();
-        c.fillStyle = '#1e1710';
-        c.fill();
-        c.strokeStyle = '#e0dac8';
-        c.lineWidth = 0.8;
-        c.stroke();
-        c.restore();
+        // a face seen almost edge-on has no room for the arch
+        if (across && n[1] > 0.3) drawGateArch(p.c, a, b, H);
     }
 
-    drawTopFace(p, corners, H, '#a39c8a');
-
-    c.save();
-    polyPath(c, rectCorners({ x: g.x, y: g.y, w: GATE_SIZE.w - 3, h: GATE_SIZE.h - 3, a: g.a }).map((q): Pt => [q[0], q[1] - H]));
-    c.setLineDash([2.5, 2]);
-    c.lineWidth = 2.2;
-    c.strokeStyle = '#d9d2bf';
-    c.stroke();
-    c.restore();
+    drawGateRoof(p, g, H);
 }

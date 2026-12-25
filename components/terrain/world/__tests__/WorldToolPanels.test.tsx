@@ -6,8 +6,8 @@ import { WorldToolPanels } from '../WorldToolPanels';
 
 import { GROUND_CHANNELS, WATER_CHANNELS } from '@/lib/constants/terrain/world-channels';
 import type { WorldToolsState } from '@/lib/hooks/terrain';
+import { landObjectTypes, seaObjectTypes } from '@/lib/utils/terrain/world/object-types';
 import { emptyWorldScene } from '@/lib/utils/terrain/world/scene';
-import { landSymbols } from '@/lib/utils/terrain/world/symbols';
 
 vi.mock('@/lib/hooks/terrain/useWorldSwatches', () => ({
     useWorldSwatches: (ids: readonly string[]) => new Map(ids.map((id) => [id, `data:image/webp;base64,${id}`])),
@@ -22,8 +22,9 @@ const state: WorldToolsState = {
     waterErase: false,
     fx: 'blizzard',
     fxErase: false,
-    landStamp: 'forest',
-    seaStamp: '',
+    land: { type: 'forest', pick: 'brush' },
+    sea: { type: 'ship', pick: 'random' },
+    objectScale: 1,
     eraseSymbols: true,
     eraseNature: true,
 };
@@ -91,8 +92,8 @@ describe('WorldToolPanels swatches', () => {
     it('nature stamps are labelled', () => {
         setup('world-land-stamps');
 
-        expect(screen.getByAltText('terrain.world.stamps.nature.forest')).toBeTruthy();
-        expect(screen.getByAltText('terrain.world.stamps.nature.mount')).toBeTruthy();
+        expect(screen.getByAltText('terrain.world.stamps.types.forest')).toBeTruthy();
+        expect(screen.getByAltText('terrain.world.stamps.types.mount')).toBeTruthy();
     });
 
     it('effects are labelled', () => {
@@ -107,7 +108,7 @@ describe('WorldToolPanels swatches', () => {
 
     it('offers hills as a land stamp brush and clouds as an effect, both labelled', () => {
         setup('world-land-stamps');
-        expect(screen.getAllByAltText('terrain.world.stamps.nature.hills').length).toBeGreaterThan(0);
+        expect(screen.getAllByAltText('terrain.world.stamps.types.hills').length).toBeGreaterThan(0);
     });
 
     it('lists clouds among the effects', () => {
@@ -117,20 +118,58 @@ describe('WorldToolPanels swatches', () => {
     });
 });
 
-describe('WorldToolPanels land symbols', () => {
+describe('WorldToolPanels objects', () => {
     afterEach(cleanup);
 
-    it('lists the schematic symbols for a schematic scene', () => {
-        setup('world-land-stamps', vi.fn(), { stampLook: 'schematic' });
+    const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
 
-        const shown = screen.getAllByRole('button').map((b) => b.getAttribute('aria-label') ?? b.textContent ?? '');
+    it.each([
+        ['world-land-stamps', landObjectTypes('color')],
+        ['world-sea-stamps', seaObjectTypes('color')],
+    ])('%s: every type opens its kinds with a random option and a size', (tool, types) => {
+        setup(tool);
 
-        for (const id of landSymbols('color', 'schematic')) {
-            expect(shown.some((name) => name.includes(`stamps.${id}`))).toBe(true);
+        for (const type of types) {
+            click(`terrain.world.stamps.types.${type.id}`);
+
+            expect(screen.getByRole('button', { name: 'terrain.world.stamps.random' })).toBeTruthy();
+            expect(screen.getAllByRole('slider').length).toBeGreaterThan(0);
+
+            click('terrain.world.stamps.backToTypes');
         }
-
-        expect(shown.some((name) => name.includes('stamps.wm-'))).toBe(false);
     });
+
+    it('a nature type starts with the brush, another one with a random kind', () => {
+        const onChange = setup('world-land-stamps');
+
+        click('terrain.world.stamps.types.hills');
+        expect(onChange).toHaveBeenLastCalledWith({ land: { type: 'hills', pick: 'brush' } });
+
+        click('terrain.world.stamps.backToTypes');
+        click('terrain.world.stamps.types.castle');
+        expect(onChange).toHaveBeenLastCalledWith({ land: { type: 'castle', pick: 'random' } });
+    });
+
+    it('picks one picture of the type', () => {
+        const onChange = setup('world-land-stamps');
+
+        click('terrain.world.stamps.types.forest');
+        click('terrain.stamps.wm-tree-conifer 2');
+
+        expect(onChange).toHaveBeenLastCalledWith({ land: { type: 'forest', pick: { t: 'wm-tree-conifer', v: 1 } } });
+    });
+
+    it('the schematic look offers no atlas pictures', () => {
+        setup('world-land-stamps', vi.fn(), { stampLook: 'schematic' });
+        click('terrain.world.stamps.types.forest');
+
+        expect(screen.queryAllByRole('button', { name: /stamps\.wm-/ })).toHaveLength(0);
+        expect(screen.getByRole('button', { name: 'terrain.stamps.tree 1' })).toBeTruthy();
+    });
+});
+
+describe('WorldToolPanels labels', () => {
+    afterEach(cleanup);
 
     it('label tool panel reports the typed text', () => {
         const onChange = setup('label');

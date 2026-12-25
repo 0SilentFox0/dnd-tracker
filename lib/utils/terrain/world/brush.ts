@@ -12,6 +12,8 @@ export interface WorldPaintTarget {
     channel: WorldChannel;
     white: boolean;
     alpha: number;
+    /** White strokes stop at this coverage (0..1, default 1) however often they overlap. */
+    level?: number;
     /** Scales alpha by this channel's raw coverage (or its complement). */
     clip?: { channel: WorldChannel; invert?: boolean };
 }
@@ -23,7 +25,7 @@ export function worldDab(
     set: MaskSet,
     slot: { mask: number; channel: number },
     dab: WorldDab,
-    paint: { white: boolean; alpha: number; clip?: { slot: { mask: number; channel: number }; invert?: boolean } },
+    paint: { white: boolean; alpha: number; level?: number; clip?: { slot: { mask: number; channel: number }; invert?: boolean } },
 ): DirtyRect | null {
     const mask = set.data[slot.mask];
 
@@ -43,7 +45,7 @@ export function worldDab(
         return null;
     }
 
-    const target = paint.white ? 255 : 0;
+    const target = paint.white ? 255 * (paint.level ?? 1) : 0;
 
     const { clip } = paint;
 
@@ -71,6 +73,8 @@ export function worldDab(
 
             const i = base + slot.channel;
 
+            if (paint.white && mask[i] >= target) continue;
+
             mask[i] = mask[i] + (target - mask[i]) * a;
         }
     }
@@ -83,6 +87,7 @@ export function paintWorldTargets(set: MaskSet, targets: readonly WorldPaintTarg
         const paint = {
             white: t.white,
             alpha: t.alpha,
+            level: t.level,
             clip: t.clip && { slot: worldSlot(t.clip.channel), invert: t.clip.invert },
         };
 

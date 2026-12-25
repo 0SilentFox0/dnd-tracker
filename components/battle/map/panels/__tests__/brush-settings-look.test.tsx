@@ -148,3 +148,31 @@ describe('BrushSettingsCard environment and look panels', () => {
         ).toBe(true);
     });
 });
+
+describe('BrushSettingsCard collapse', () => {
+    const scene = (over: object) => ({
+        map: { cols: 4, rows: 4, background: null, opacity: 0.3 },
+        terrainTool: null,
+        lookTool: null,
+        ...over,
+    });
+
+    const card = (over: object) => <BrushSettingsCard scene={scene(over) as never} phone={false} />;
+
+    const body = (view: ReturnType<typeof render>) => view.container.querySelector('[data-slot="brush-settings-body"]');
+
+    it('a card collapsed for one tool opens again for the next one and on reopening', () => {
+        const view = render(card({ lookTool: lookTool('paint') }));
+
+        fireEvent.click(screen.getAllByRole('button', { expanded: true })[0]);
+        expect(body(view)).toBeNull();
+
+        view.rerender(card({ lookTool: lookTool('light') }));
+        expect(body(view)).not.toBeNull();
+
+        fireEvent.click(screen.getAllByRole('button', { expanded: true })[0]);
+        view.rerender(card({}));
+        view.rerender(card({ lookTool: lookTool('light') }));
+        expect(body(view)).not.toBeNull();
+    });
+});

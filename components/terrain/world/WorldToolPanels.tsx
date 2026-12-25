@@ -3,14 +3,13 @@
 import { useTranslations } from 'next-intl';
 
 import { WorldLabelPanel } from './WorldLabelPanel';
+import { WorldObjectPanel } from './WorldObjectPanel';
 import { BrushBlock, type PanelProps, SwatchPicker } from './WorldPanelParts';
-import { WorldLandStampPanel, WorldSeaStampPanel } from './WorldStampPanel';
 
 import { SwatchGrid, SwatchTile } from '@/components/terrain/editor/SwatchTile';
 import { stampVariants } from '@/lib/constants/terrain/stamps';
 import {
     GROUND_CHANNELS,
-    NATURE_BRUSHES,
     stampLookOf,
     WATER_CHANNELS,
     WORLD_FX_CHANNELS,
@@ -18,8 +17,8 @@ import {
 } from '@/lib/constants/terrain/world-channels';
 import { type TerrainEditorApi, useWorldSwatches } from '@/lib/hooks/terrain';
 import type { WorldSwatchId } from '@/lib/utils/canvas/terrain/world/swatches';
-import { natureSprite } from '@/lib/utils/terrain/world/swatch-sprites';
-import { landSymbols } from '@/lib/utils/terrain/world/symbols';
+import { landObjectTypes } from '@/lib/utils/terrain/world/object-types';
+import { forestSprite } from '@/lib/utils/terrain/world/swatch-sprites';
 
 const GROUND_IDS = ['grass', ...GROUND_CHANNELS] as const;
 
@@ -49,17 +48,9 @@ export function WorldToolPanels({ api, ...base }: Omit<PanelProps, 'sceneSize'> 
 
     const paintedLook = style === 'color' && look === 'painted';
 
-    const symbolThumb = stampVariants(style, landSymbols(style, look)[0] ?? '')[0];
+    const symbolThumb = stampVariants(style, landObjectTypes(style, look).find((x) => x.id === 'castle')?.stamps[0] ?? '')[0];
 
-    const rendered = useWorldSwatches(TOOL_SWATCHES[api.tool] ?? [], style, scale, look);
-
-    const swatches = new Map<WorldSwatchId, string>(rendered);
-
-    for (const brush of NATURE_BRUSHES) {
-        const sprite = natureSprite(brush, style);
-
-        if (sprite) swatches.set(brush, sprite);
-    }
+    const swatches = useWorldSwatches(TOOL_SWATCHES[api.tool] ?? [], style, scale, look);
 
     const tool = (() => {
         switch (api.tool) {
@@ -116,9 +107,9 @@ export function WorldToolPanels({ api, ...base }: Omit<PanelProps, 'sceneSize'> 
                     </>
                 );
             case 'world-land-stamps':
-                return <WorldLandStampPanel {...props} style={style} look={look} swatches={swatches} />;
+                return <WorldObjectPanel key="land" {...props} kind="land" style={style} look={look} />;
             case 'world-sea-stamps':
-                return <WorldSeaStampPanel {...props} style={style} />;
+                return <WorldObjectPanel key="sea" {...props} kind="sea" style={style} look={look} />;
             case 'label':
                 return <WorldLabelPanel {...props} />;
             case 'world-erase':
@@ -137,7 +128,7 @@ export function WorldToolPanels({ api, ...base }: Omit<PanelProps, 'sceneSize'> 
                                 label={t('erase.nature')}
                                 active={state.eraseNature}
                                 onSelect={() => onChange({ eraseNature: !state.eraseNature })}
-                                art={{ src: swatches.get('forest') }}
+                                art={{ src: forestSprite(style) }}
                             />
                         </SwatchGrid>
                         <BrushBlock panel={props} density={false} />

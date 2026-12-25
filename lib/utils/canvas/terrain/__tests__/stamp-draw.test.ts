@@ -16,7 +16,7 @@ function fakeGl() {
         uniform1f: (n: string, v: number) => (uniforms[n] = [v]),
         uniform2f: (n: string, ...v: number[]) => (uniforms[n] = v),
         uniform3f: vi.fn(),
-        drawArraysInstanced: (_m: number, _f: number, _c: number, n: number) => draws.push(uniforms.uShadow[0] * 1000 + n),
+        drawArraysInstanced: (_m: number, _f: number, _c: number, n: number) => draws.push(n),
     };
 
     const prog = { program: {}, uniform: (n: string) => n };
@@ -29,14 +29,14 @@ const size = { w: 1536, h: 1536 };
 const pass = (scene: ReturnType<typeof emptyScene>) => ({ scene, view: { x: 0, y: 0, zoom: 1 }, w: 100, h: 100, count: 7 });
 
 describe('drawStampPass', () => {
-    it('grades and shadows painted world stamps: shadows first, one per instance', () => {
+    it('grades painted world stamps and draws them once, without a shadow pass', () => {
         const { gl, prog, uniforms, draws } = fakeGl();
 
         drawStampPass(gl, prog, pass(emptyScene('world', size, 'color', 1, 'ocean')));
 
         expect(uniforms.uGrade).toEqual([1]);
-        expect(draws).toEqual([1007, 7]);
-        expect(uniforms.uShadowOff[0]).toBeCloseTo(4);
+        expect(draws).toEqual([7]);
+        expect(uniforms.uShadow).toBeUndefined();
     });
 
     it('sets uInk for the ink style only', () => {
