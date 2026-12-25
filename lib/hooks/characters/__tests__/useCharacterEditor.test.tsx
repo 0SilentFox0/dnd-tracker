@@ -36,7 +36,9 @@ vi.mock('@/lib/api/races', () => ({ getRaces: vi.fn(async () => []) }));
 
 import { getCharacter, updateCharacter } from '@/lib/api/characters';
 import { ApiError } from '@/lib/api/client';
+import { campaignKeys } from '@/lib/hooks/campaigns';
 import { useCharacterEditor } from '@/lib/hooks/characters';
+import '@/lib/test/install-systems';
 
 const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
@@ -337,6 +339,57 @@ describe('useCharacterEditor save', () => {
             level: 4,
             class: 'Wizard',
             subclass: 'Evocation',
+        });
+    });
+});
+
+describe('useCharacterEditor without a race', () => {
+    it('saves a WFRP hero: the system has no lineage, so no race is demanded', async () => {
+        vi.mocked(getCharacter).mockResolvedValue({
+            id: 'ch7',
+            name: 'Old',
+            race: '',
+            controlledBy: 'u1',
+            level: 1,
+            inventory: {},
+        } as never);
+        vi.mocked(updateCharacter).mockClear();
+
+        const qc = new QueryClient({
+            defaultOptions: { queries: { retry: false } },
+        });
+
+        qc.setQueryData(campaignKeys.system('c1'), { key: 'wfrp' });
+
+        const { result } = renderHook(
+            () =>
+                useCharacterEditor({
+                    campaignId: 'c1',
+                    characterId: 'ch7',
+                    onSaved: vi.fn(),
+                }),
+            {
+                wrapper: ({ children }: { children: ReactNode }) => (
+                    <QueryClientProvider client={qc}>
+                        {children}
+                    </QueryClientProvider>
+                ),
+            }
+        );
+
+        await waitFor(() => expect(result.current.ready).toBe(true));
+
+        act(() => result.current.form.basicInfo.set('name', 'New'));
+
+        await act(() =>
+            result.current.form.actions.handleSubmit({
+                preventDefault: () => {},
+            } as never)
+        );
+
+        expect(result.current.form.status.error).toBeNull();
+        expect(updateCharacter).toHaveBeenCalledWith('c1', 'ch7', {
+            name: 'New',
         });
     });
 });

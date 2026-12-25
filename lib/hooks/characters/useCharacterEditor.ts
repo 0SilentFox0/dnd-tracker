@@ -73,7 +73,7 @@ export function useCharacterEditor({
     const form = useCharacterForm({
         classesById,
         heroForm,
-        requireRace: system?.lineage,
+        requireRace: system && !!system.lineage,
         requireClass: system ? statColumnsOf(system).has('classes') : undefined,
         onSubmit: async (data) => {
             const saved = await update
