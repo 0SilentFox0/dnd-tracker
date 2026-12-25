@@ -1,0 +1,335 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`journal lines of a rest > dnd5e 1`] = `
+[
+  {
+    "key": "rest.log.hitDie",
+    "params": {
+      "die": 8,
+      "healed": 6,
+      "hpAfter": 7,
+      "hpBefore": 1,
+      "roll": 5,
+    },
+  },
+  {
+    "key": "rest.log.arcaneRecovery",
+    "params": {
+      "levels": 3,
+    },
+  },
+  {
+    "key": "rest.log.shortRest",
+  },
+  {
+    "key": "rest.log.longRest",
+  },
+  {
+    "key": "rest.log.restClosed",
+  },
+  {
+    "key": "rest.log.restAbility",
+    "params": {
+      "abilities": "A",
+      "healed": 0,
+      "kind": "short",
+      "slots": 0,
+      "tempHp": 3,
+    },
+  },
+]
+`;
+
+exports[`journal lines of a rest > homm 1`] = `
+[
+  {
+    "key": "rest.log.hitDie",
+    "params": {
+      "die": 8,
+      "healed": 6,
+      "hpAfter": 7,
+      "hpBefore": 1,
+      "roll": 5,
+    },
+  },
+  {
+    "key": "rest.log.arcaneRecovery",
+    "params": {
+      "levels": 3,
+    },
+  },
+  {
+    "key": "rest.log.shortRest",
+  },
+  {
+    "key": "rest.log.longRest",
+  },
+  {
+    "key": "rest.log.restClosed",
+  },
+  {
+    "key": "rest.log.restAbility",
+    "params": {
+      "abilities": "A",
+      "healed": 0,
+      "kind": "short",
+      "slots": 0,
+      "tempHp": 3,
+    },
+  },
+]
+`;
+
+exports[`rest of a d6pool party > has no short or long rest, gives back at a session 1`] = `
+{
+  "charges": {
+    "never": {
+      "rest": null,
+      "used": 2,
+    },
+  },
+  "edge": 3,
+  "exhaustion": 2,
+  "hitDiceSpent": {
+    "fighter": 3,
+    "wizard": 2,
+  },
+  "hp": 3,
+  "slotsSpent": {
+    "1": 2,
+    "pact": 1,
+  },
+  "tempHp": 4,
+}
+`;
+
+exports[`rest of a dnd5e party > close and a dead hero 1`] = `
+{
+  "charges": {
+    "long": {
+      "rest": "long",
+      "used": 3,
+    },
+    "never": {
+      "rest": null,
+      "used": 2,
+    },
+    "regain": {
+      "regain": 1,
+      "rest": "long",
+      "used": 3,
+    },
+    "short": {
+      "rest": "short",
+      "used": 1,
+    },
+  },
+  "exhaustion": 2,
+  "hitDiceSpent": {
+    "fighter": 3,
+    "wizard": 2,
+  },
+  "hp": 3,
+  "slotsSpent": {
+    "1": 2,
+    "pact": 1,
+  },
+  "tempHp": 4,
+}
+`;
+
+exports[`rest of a dnd5e party > close and a dead hero 2`] = `
+{
+  "dead": true,
+  "hp": 0,
+  "slotsSpent": {
+    "1": 1,
+  },
+}
+`;
+
+exports[`rest of a dnd5e party > long, all hit dice 1`] = `
+{
+  "charges": {
+    "never": {
+      "rest": null,
+      "used": 2,
+    },
+  },
+  "exhaustion": 1,
+}
+`;
+
+exports[`rest of a dnd5e party > long, half of the hit dice 1`] = `
+{
+  "charges": {
+    "never": {
+      "rest": null,
+      "used": 2,
+    },
+  },
+  "exhaustion": 1,
+  "hitDiceSpent": {
+    "fighter": 1,
+    "wizard": 2,
+  },
+}
+`;
+
+exports[`rest of a dnd5e party > short 1`] = `
+{
+  "charges": {
+    "long": {
+      "rest": "long",
+      "used": 3,
+    },
+    "never": {
+      "rest": null,
+      "used": 2,
+    },
+    "regain": {
+      "regain": 1,
+      "rest": "long",
+      "used": 2,
+    },
+  },
+  "exhaustion": 2,
+  "hitDiceSpent": {
+    "fighter": 3,
+    "wizard": 2,
+  },
+  "hp": 3,
+  "shortRestOpen": true,
+  "slotsSpent": {
+    "1": 2,
+  },
+  "tempHp": 4,
+}
+`;
+
+exports[`rest of a homm party > close and a dead hero 1`] = `
+{
+  "charges": {
+    "long": {
+      "rest": "long",
+      "used": 3,
+    },
+    "never": {
+      "rest": null,
+      "used": 2,
+    },
+    "regain": {
+      "regain": 1,
+      "rest": "long",
+      "used": 3,
+    },
+    "short": {
+      "rest": "short",
+      "used": 1,
+    },
+  },
+  "exhaustion": 2,
+  "hitDiceSpent": {
+    "fighter": 3,
+    "wizard": 2,
+  },
+  "hp": 3,
+  "slotsSpent": {
+    "1": 2,
+    "pact": 1,
+  },
+  "tempHp": 4,
+}
+`;
+
+exports[`rest of a homm party > close and a dead hero 2`] = `
+{
+  "dead": true,
+  "hp": 0,
+  "slotsSpent": {
+    "1": 1,
+  },
+}
+`;
+
+exports[`rest of a homm party > long, all hit dice 1`] = `
+{
+  "charges": {
+    "never": {
+      "rest": null,
+      "used": 2,
+    },
+  },
+  "exhaustion": 1,
+}
+`;
+
+exports[`rest of a homm party > long, half of the hit dice 1`] = `
+{
+  "charges": {
+    "never": {
+      "rest": null,
+      "used": 2,
+    },
+  },
+  "exhaustion": 1,
+  "hitDiceSpent": {
+    "fighter": 1,
+    "wizard": 2,
+  },
+}
+`;
+
+exports[`rest of a homm party > short 1`] = `
+{
+  "charges": {
+    "long": {
+      "rest": "long",
+      "used": 3,
+    },
+    "never": {
+      "rest": null,
+      "used": 2,
+    },
+    "regain": {
+      "regain": 1,
+      "rest": "long",
+      "used": 2,
+    },
+  },
+  "exhaustion": 2,
+  "hitDiceSpent": {
+    "fighter": 3,
+    "wizard": 2,
+  },
+  "hp": 3,
+  "shortRestOpen": true,
+  "slotsSpent": {
+    "1": 2,
+  },
+  "tempHp": 4,
+}
+`;
+
+exports[`rest of a wfrp party > has no short or long rest, gives back at a session 1`] = `
+{
+  "charges": {
+    "never": {
+      "rest": null,
+      "used": 2,
+    },
+  },
+  "exhaustion": 2,
+  "fortune": 0,
+  "hitDiceSpent": {
+    "fighter": 3,
+    "wizard": 2,
+  },
+  "hp": 3,
+  "slotsSpent": {
+    "1": 2,
+    "pact": 1,
+  },
+  "tempHp": 4,
+}
+`;
