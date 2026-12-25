@@ -68,6 +68,12 @@ export function DmPanel(drawerProps: DmPanelProps) {
 
     usePublishDmRow(dm.row);
 
+    // by id: the object kept at the click would go stale with the next delta
+    const hpTarget =
+        battle.initiativeOrder.find(
+            (p) => p.basicInfo.id === dialogs.hp.target?.basicInfo.id
+        ) ?? null;
+
     const { conditions, systemConditions, initiative } = dm;
 
     const SystemDialog = useSystemBattleUi().ConditionsDialog;
@@ -146,11 +152,11 @@ export function DmPanel(drawerProps: DmPanelProps) {
                 />
             </DialogBoundary>
             <DialogBoundary
-                open={dialogs.hp.target?.basicInfo.id}
+                open={hpTarget?.basicInfo.id}
                 onClose={dialogs.hp.close}
             >
                 <ChangeHpDialog
-                    participant={dialogs.hp.target}
+                    participant={hpTarget}
                     onClose={dialogs.hp.close}
                     isPending={pending.has('updateParticipant')}
                     onConfirm={(participantId, newHp) =>

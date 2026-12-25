@@ -86,4 +86,30 @@ describe('ChangeHpDialog', () => {
         expect(save().disabled).toBe(true);
         expect(input().value).toBe('5');
     });
+
+    it('незмінене поле йде за HP, яке змінилося поки вікно відкрите', () => {
+        const onConfirm = vi.fn();
+
+        const props = { onClose: vi.fn(), onConfirm };
+
+        const { rerender } = render(
+            <ChangeHpDialog participant={hero} {...props} />
+        );
+
+        rerender(
+            <ChangeHpDialog
+                participant={{
+                    ...hero,
+                    combatStats: { ...hero.combatStats, currentHp: 4 },
+                }}
+                {...props}
+            />
+        );
+
+        expect(input().value).toBe('4');
+
+        fireEvent.click(save());
+
+        expect(onConfirm).toHaveBeenCalledWith('h1', 4);
+    });
 });

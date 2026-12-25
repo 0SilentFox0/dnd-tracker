@@ -40,16 +40,23 @@ export function useMazeSetup({
 
     const look = map.maze ? lookOf(map.maze) : DEFAULT_MAP_LOOK;
 
+    // a generated maze keeps the flag itself: a reopened map must show and keep it
+    const placeAll = map.maze ? !!map.maze.placeAll : !!form.placeAll;
+
     const generate = useCallback(() => {
         const size = clamp(form.size, MAZE_LIMITS.minSide, MAZE_LIMITS.maxSide);
 
-        const next = mazeSetupMap(map, { ...form, size, look }, randomSeed());
+        const next = mazeSetupMap(
+            map,
+            { ...form, size, look, placeAll },
+            randomSeed()
+        );
 
         if ('error' in next) return setError({ message: next.error });
 
         setError(null);
         onChange(next);
-    }, [map, form, look, onChange]);
+    }, [map, form, look, placeAll, onChange]);
 
     const setLook = useCallback(
         (patch: Partial<MapLook>) => {
@@ -80,7 +87,7 @@ export function useMazeSetup({
     );
 
     return {
-        form,
+        form: { ...form, placeAll },
         setForm,
         look,
         setLook,

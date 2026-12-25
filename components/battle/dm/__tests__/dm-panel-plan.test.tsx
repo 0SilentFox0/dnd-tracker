@@ -7,10 +7,24 @@ import '@/lib/test/install-systems';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 
 vi.mock('@/components/battle/dm/tools/DmToolsDrawer', () => ({
-    DmToolsDrawer: ({ onOpen }: { onOpen: { plan: () => void } }) => (
-        <button onClick={onOpen.plan}>open-plan</button>
+    DmToolsDrawer: ({
+        onOpen,
+        dm,
+    }: {
+        onOpen: { plan: () => void };
+        dm: { row: { onChangeHp: (p: unknown) => void } };
+    }) => (
+        <>
+            <button onClick={onOpen.plan}>open-plan</button>
+            <button onClick={() => dm.row.onChangeHp(shown.current)}>
+                open-hp
+            </button>
+        </>
     ),
 }));
+
+const shown = vi.hoisted(() => ({ current: null as unknown }));
+
 vi.mock('@/components/battle/plan/BattlePlanEditor', () => ({
     BattlePlanEditor: ({ addToReserve }: { addToReserve: () => void }) => (
         <button onClick={addToReserve}>to-reserve</button>
@@ -55,5 +69,29 @@ describe('DmPanel battle plan', () => {
 
         expect(screen.queryByText('to-reserve')).toBeNull();
         expect(screen.getByTestId('add').textContent).toBe('reserved');
+    });
+});
+
+describe('DmPanel change HP', () => {
+    it('shows the HP the battle has now, not the one of the click', () => {
+        const scene = fakeScene({ isDM: true });
+
+        const view = render(<DmPanel />, { wrapper: scene.wrapper });
+
+        shown.current = scene.gob;
+        fireEvent.click(screen.getByText('open-hp'));
+
+        const { battle } = scene.value;
+
+        battle.initiativeOrder = battle.initiativeOrder.map((p) =>
+            p.basicInfo.id === 'gob'
+                ? { ...p, combatStats: { ...p.combatStats, currentHp: 7 } }
+                : p
+        );
+        view.rerender(<DmPanel />);
+
+        expect((screen.getByRole('spinbutton') as HTMLInputElement).value).toBe(
+            '7'
+        );
     });
 });

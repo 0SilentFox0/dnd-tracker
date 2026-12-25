@@ -14,6 +14,20 @@ const MAP = {
 } as BattleMapConfig;
 
 describe('useMazeSetup', () => {
+    it('keeps the stored "place all" of the maze it opens', () => {
+        const onChange = vi.fn();
+
+        const map = { ...MAP, maze: { placeAll: true } } as BattleMapConfig;
+
+        const { result } = renderHook(() => useMazeSetup({ map, onChange }));
+
+        expect(result.current.form.placeAll).toBe(true);
+
+        act(() => result.current.generate());
+
+        expect(onChange.mock.calls[0][0].maze.placeAll).toBe(true);
+    });
+
     it('regenerates with the new size', () => {
         const onChange = vi.fn();
 

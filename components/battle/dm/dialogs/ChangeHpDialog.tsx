@@ -42,7 +42,10 @@ function ChangeHpDialogBody({
 
     const { currentHp, maxHp } = participant.combatStats;
 
-    const [value, setValue] = useState(() => String(currentHp));
+    const [typed, setValue] = useState<string | null>(null);
+
+    // an untouched field follows the battle: saving it must not undo a hit taken meanwhile
+    const value = typed ?? String(currentHp);
 
     const num = parseInt(value, 10);
 
