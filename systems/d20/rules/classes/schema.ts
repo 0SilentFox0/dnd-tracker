@@ -5,6 +5,7 @@ import { classColumnIssues } from './columns';
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import type { ErrorIssue } from '@/lib/constants/api-errors';
 import { CLASS_COLUMN_KEY_RE, MAX_CLASS_LEVEL } from '@/lib/constants/classes';
+import { LIST_LIMITS } from '@/lib/constants/list-limits';
 import { ClassChoicesSchema } from '@/lib/schemas/choices';
 import { hexColorSchema } from '@/lib/schemas/common';
 import { columnRefIssues } from '@/lib/utils/abilities/class-columns';
@@ -180,7 +181,10 @@ export const createClassSchema = z
         skillChoices: z
             .object({
                 count: z.number().int().min(0).max(18).default(0),
-                from: z.array(z.enum(SKILL_KEYS)).default([]),
+                from: z
+                    .array(z.enum(SKILL_KEYS))
+                    .max(LIST_LIMITS.parts)
+                    .default([]),
             })
             .prefault({}),
         caster: casterSchema.default('none'),
@@ -219,7 +223,10 @@ export const updateClassSchema = z
         skillChoices: z
             .object({
                 count: z.number().int().min(0).max(18).default(0),
-                from: z.array(z.enum(SKILL_KEYS)).default([]),
+                from: z
+                    .array(z.enum(SKILL_KEYS))
+                    .max(LIST_LIMITS.parts)
+                    .default([]),
             })
             .optional(),
         caster: casterSchema.optional(),

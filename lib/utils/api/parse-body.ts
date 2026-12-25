@@ -4,6 +4,7 @@ import type { ZodType } from 'zod';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { errorResponse } from '@/lib/utils/api/api-response';
 import { readJsonBody } from '@/lib/utils/api/read-json-body';
+import { safeParseInput } from '@/lib/utils/api/safe-parse-input';
 
 /** `maxBytes` defaults to `BODY_LIMITS.default`; anything larger is 413. */
 export async function parseBody<T>(
@@ -19,7 +20,7 @@ export async function parseBody<T>(
             ? errorResponse(API_ERRORS.BODY_TOO_LARGE, 413)
             : errorResponse(API_ERRORS.INVALID_JSON, 400);
 
-    const parsed = schema.safeParse(body.value);
+    const parsed = safeParseInput(schema, body.value);
 
     return parsed.success
         ? parsed.data

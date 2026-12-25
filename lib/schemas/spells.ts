@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { LIST_LIMITS } from '@/lib/constants/list-limits';
 import { SPELL_GROUP_ICON_KEYS } from '@/lib/constants/spell-groups';
 import { SPELL_NAME_MAX } from '@/lib/constants/spells';
 import { SpellListsSchema } from '@/lib/schemas/choices';
@@ -40,8 +41,8 @@ const spellFields = {
     dice: SpellDiceSchema,
     targeting: SpellTargetingSchema,
     resolution: SpellResolutionSchema,
-    spellEffects: z.array(SpellEffectSchema),
-    raceModifiers: z.array(RaceModifierSchema),
+    spellEffects: z.array(SpellEffectSchema).max(LIST_LIMITS.parts),
+    raceModifiers: z.array(RaceModifierSchema).max(LIST_LIMITS.parts),
     stackable: z.boolean(),
     maxStacks: z.number().int().min(1).max(10).nullable(),
     concentration: z.boolean(),

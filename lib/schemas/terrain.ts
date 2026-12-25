@@ -1,8 +1,11 @@
 import { z } from 'zod';
 
+import { LIST_LIMITS } from '@/lib/constants/list-limits';
+import { MAP_LIMITS } from '@/lib/constants/map-limits';
 import { MASK_MAX_EDGE } from '@/lib/constants/terrain/battle-size';
 import { MAX_TERRAIN_STAMPS } from '@/lib/constants/terrain/limits';
 import { WORLD_MAP_MAX_EDGE_PX } from '@/lib/constants/world';
+import { boundedRecord } from '@/lib/utils/common/bounded-record';
 
 export const TERRAIN_LIMITS = {
     materials: 32,
@@ -16,6 +19,9 @@ export const TERRAIN_LIMITS = {
     sceneEdge: WORLD_MAP_MAX_EDGE_PX,
     settlementItems: 20000,
     settlementPts: 5000,
+    lights: 5000,
+    /** One per channel of a mask at most */
+    fx: 100,
 } as const;
 
 const coord = z.number().finite();
@@ -84,11 +90,11 @@ const lightSchema = z.object({
 const battleSchema = z.object({
     cols: z.number().int().min(1),
     rows: z.number().int().min(1),
-    walls: z.record(z.string(), z.string()),
-    openings: z.record(z.string(), openingSchema),
-    lights: z.array(lightSchema),
+    walls: boundedRecord(z.string(), MAP_LIMITS.libraryMaxEdges),
+    openings: boundedRecord(openingSchema, MAP_LIMITS.libraryMaxEdges),
+    lights: z.array(lightSchema).max(TERRAIN_LIMITS.lights),
     ambient: z.object({ tint: z.string(), darkness: coord }),
-    cellOverrides: z.record(z.string(), z.union([materialId, z.literal('none')])),
+    cellOverrides: boundedRecord(z.union([materialId, z.literal('none')]), MAP_LIMITS.libraryMaxTerrainCells),
 });
 
 const sNum = coord;
@@ -263,12 +269,10 @@ export const terrainSceneSchema = z
         base: materialId,
         materials: z.array(materialId).max(TERRAIN_LIMITS.materials),
         masks: z.array(z.string().min(1).max(2000)).max(TERRAIN_LIMITS.masks),
-        stamps: z.array(stampSchema).refine((list) => list.length <= TERRAIN_LIMITS.stamps, {
-            message: 'maps.editor.stamps.limit',
-        }),
+        stamps: z.array(stampSchema).max(TERRAIN_LIMITS.stamps, 'maps.editor.stamps.limit'),
         paths: z.array(pathSchema).max(TERRAIN_LIMITS.paths),
         labels: z.array(labelSchema).max(TERRAIN_LIMITS.labels),
-        fx: z.array(fxSchema),
+        fx: z.array(fxSchema).max(TERRAIN_LIMITS.fx),
         settlement: settlementSchema.optional(),
         battle: battleSchema.optional(),
     })
@@ -356,7 +360,7 @@ export const terrainBakeSchema = z.object({
 });
 
 const stampCategorySchema = z.object({
-    variants: z.array(z.string().min(1)),
+    variants: z.array(z.string().min(1)).max(LIST_LIMITS.refs),
     baseScale: z.number().finite().positive(),
     footprint: z.number().min(0).max(1),
 });
@@ -364,8 +368,8 @@ const stampCategorySchema = z.object({
 export const stampManifestSchema = z.object({
     version: z.literal(1),
     styles: z.object({
-        color: z.record(z.string(), stampCategorySchema).optional(),
-        ink: z.record(z.string(), stampCategorySchema).optional(),
+        color: boundedRecord(stampCategorySchema, LIST_LIMITS.refs).optional(),
+        ink: boundedRecord(stampCategorySchema, LIST_LIMITS.refs).optional(),
     }),
 });
 

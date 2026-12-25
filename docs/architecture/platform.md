@@ -151,8 +151,13 @@ Known limit: a policy belongs to the document, and client navigation does not ch
 
 - `readJsonBody` (`lib/utils/api/read-json-body.ts`) reads every JSON body: `parseBody`, content routes, battle mutations and battle records. The default is `BODY_LIMITS.default` (1 MB, `lib/constants/body-limits.ts`); a larger body is 413 `errors.bodyTooLarge` before Zod.
 - A route that needs more names its own entry of `BODY_LIMITS`: `parseBody(…, { maxBytes })`, or `maxBodyBytes` on a content resource, a content operation, a character operation or a battle operation. Today these are inline images (hero and draft avatars, campaign cover, artifact icons), battle maps and battle records, `map-background`, `plan-update`, decks, world terrain, location pages, content import and source sync.
+- Every list and record of a request schema has a limit: `.max(LIST_LIMITS.…)` (`lib/constants/list-limits.ts`) or `boundedRecord` (`lib/utils/common/bounded-record.ts`), both check the size before the entries (zod ≥ 4.6.6). The guard is `lib/__tests__/unbounded-lists.test.ts`, its list with reasons is `ratchets/unbounded-lists-exempt.json`. `parseBody` and `parseInput` parse through `safeParseInput`: a body of more than 20 000 entries stops at the first wrong part, a smaller one gets all its errors. `apiErrorJson` answers with at most 50 of them (`cap-issues.ts`).
 - Not covered: Pusher auth and the Stripe webhook read the raw body themselves, so only Vercel's 4.5 MB cap applies.
 - Hero and inventory fields are bounded in `lib/server/characters/core/input-fields.ts` and `updateInventorySchema`; an inventory item keeps only the keys of `SpecialItem`, so a new stored key goes into the type, `normalizeItems` and that schema together.
+
+## Dependency audit
+
+- `pnpm audit:deps` (CI job `audit`) fails on a high or critical advisory in production dependencies; an exception is `{ id, reason, until }` in `scripts/shared/audit-exceptions.json`.
 
 ## Вигляд кубиків (dice style)
 

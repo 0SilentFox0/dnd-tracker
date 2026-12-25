@@ -2,9 +2,11 @@ import { z } from 'zod';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { AttackType, RECHARGE_THRESHOLDS } from '@/lib/constants/battle';
+import { LIST_LIMITS } from '@/lib/constants/list-limits';
 import { WEAPON_TRAITS } from '@/lib/constants/weapon-traits';
 import { SystemDataSchema } from '@/lib/schemas/common';
 import { AbilitiesSchema } from '@/lib/utils/abilities/schema';
+import { boundedRecord } from '@/lib/utils/common/bounded-record';
 import { isUnitRating } from '@/lib/utils/units/rating';
 
 export const unitAttackSchema = z.object({
@@ -17,7 +19,10 @@ export const unitAttackSchema = z.object({
     range: z.string().optional(),
     properties: z.string().optional(),
     maxTargets: z.number().min(1).max(20).optional(),
-    damageDistribution: z.array(z.number().min(0).max(100)).optional(),
+    damageDistribution: z
+        .array(z.number().min(0).max(100))
+        .max(LIST_LIMITS.parts)
+        .optional(),
     guaranteedDamage: z.number().min(0).optional(),
     traits: z.array(z.enum(WEAPON_TRAITS)).max(7).optional(),
     versatileDice: z.string().trim().max(30).optional(),
@@ -191,6 +196,7 @@ const unitStatFields = {
     proficiencyBonus: z.number().min(0).optional(),
     attacks: z
         .array(unitAttackSchema)
+        .max(LIST_LIMITS.parts)
         .describe('Unit attacks: name, bonus, damage dice, type')
         .default([]),
 };
@@ -202,9 +208,10 @@ export const createUnitSchema = z.object({
     minTargets: z.number().min(1).default(1),
     maxTargets: z.number().min(1).default(1),
     abilities: AbilitiesSchema.describe('Unit abilities').optional(),
-    immunities: z.array(z.string()).default([]),
+    immunities: z.array(z.string()).max(LIST_LIMITS.refs).default([]),
     knownSpells: z
         .array(z.string())
+        .max(LIST_LIMITS.refs)
         .describe('Campaign spell ids the unit can cast')
         .default([]),
     statblock: UnitStatblockSchema.default({}),
@@ -233,12 +240,14 @@ export const updateUnitSchema = z.object({
     proficiencyBonus: z.number().min(0).optional(),
     attacks: z
         .array(unitAttackSchema)
+        .max(LIST_LIMITS.parts)
         .describe('Unit attacks: name, bonus, damage dice, type')
         .optional(),
     abilities: AbilitiesSchema.describe('Unit abilities').optional(),
-    immunities: z.array(z.string()).optional(),
+    immunities: z.array(z.string()).max(LIST_LIMITS.refs).optional(),
     knownSpells: z
         .array(z.string())
+        .max(LIST_LIMITS.refs)
         .describe('Campaign spell ids the unit can cast')
         .optional(),
     statblock: UnitStatblockSchema.optional(),
@@ -265,12 +274,18 @@ export const importUnitSchema = z.object({
                 name: z.string(),
                 description: z.string(),
                 type: z.enum(['passive', 'active']),
-                effect: z.record(z.string(), z.unknown()).optional(),
+                effect: boundedRecord(
+                    z.unknown(),
+                    LIST_LIMITS.keys,
+                    200
+                ).optional(),
             })
         )
+        .max(LIST_LIMITS.parts)
         .default([]),
     knownSpells: z
         .array(z.string())
+        .max(LIST_LIMITS.refs)
         .describe('Campaign spell ids the unit can cast')
         .default([]),
     abilities: AbilitiesSchema.describe(
@@ -285,4 +300,6 @@ export const importUnitSchema = z.object({
 
 export type ImportUnitRow = z.infer<typeof importUnitSchema>;
 
-export const importUnitsSchema = z.object({ units: z.array(importUnitSchema) });
+export const importUnitsSchema = z.object({
+    units: z.array(importUnitSchema).max(LIST_LIMITS.importRows),
+});

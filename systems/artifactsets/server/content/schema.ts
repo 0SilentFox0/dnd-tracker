@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { LIST_LIMITS } from '@/lib/constants/list-limits';
 import { AbilitiesSchema } from '@/lib/utils/battle/kit';
 
 const setBonusTextSchema = z.object({
@@ -15,7 +16,7 @@ export const createArtifactSetSchema = z.object({
     description: z.string().optional().nullable(),
     setBonus: setBonusTextSchema.optional(),
     abilities: AbilitiesSchema.describe('Set abilities').optional(),
-    artifactIds: z.array(z.string()).optional(),
+    artifactIds: z.array(z.string()).max(LIST_LIMITS.refs).optional(),
     icon: z.preprocess(
         (val) => (val === '' ? null : val),
         z.string().max(ARTIFACT_SET_ICON_INCOMING_MAX).nullable().optional()
@@ -27,7 +28,7 @@ export const patchArtifactSetSchema = z.object({
     description: z.string().optional().nullable(),
     setBonus: setBonusTextSchema.optional().nullable(),
     abilities: AbilitiesSchema.describe('Set abilities').optional(),
-    artifactIds: z.array(z.string()).optional(),
+    artifactIds: z.array(z.string()).max(LIST_LIMITS.refs).optional(),
     icon: z.preprocess(
         (val) => (val === '' ? null : val),
         z.string().max(ARTIFACT_SET_ICON_INCOMING_MAX).nullable().optional()

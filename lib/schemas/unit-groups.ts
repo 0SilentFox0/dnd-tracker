@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { LIST_LIMITS } from '@/lib/constants/list-limits';
+import { boundedRecord } from '@/lib/utils/common/bounded-record';
 import { isHttpUrl } from '@/lib/utils/common/image-url';
 
 export const UnitGroupAppearanceSchema = z.strictObject({
@@ -7,9 +9,10 @@ export const UnitGroupAppearanceSchema = z.strictObject({
     icon: z.string().trim().max(2000).refine(isHttpUrl).nullable().optional(),
 });
 
-export const UnitGroupAppearancesSchema = z.record(
-    z.string().min(1).max(200),
-    UnitGroupAppearanceSchema
+export const UnitGroupAppearancesSchema = boundedRecord(
+    UnitGroupAppearanceSchema,
+    LIST_LIMITS.keys,
+    z.string().min(1).max(200)
 );
 
 export type UnitGroupAppearance = z.infer<typeof UnitGroupAppearanceSchema>;

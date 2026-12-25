@@ -1,10 +1,12 @@
 import { z } from 'zod';
 
+import { LIST_LIMITS } from '@/lib/constants/list-limits';
+import { boundedRecord } from '@/lib/utils/common/bounded-record';
 import { IMPORT_LIMITS, IMPORT_MODES } from '@/lib/utils/content/import/kinds';
 
 export const contentImportSchema = z.object({
     rows: z
-        .array(z.record(z.string(), z.unknown()))
+        .array(boundedRecord(z.unknown(), LIST_LIMITS.keys, 300))
         .min(1)
         .max(IMPORT_LIMITS.rowsPerRequest)
         .describe(
@@ -24,7 +26,13 @@ export type ContentImportInput = z.infer<typeof contentImportSchema>;
 export const aiMapRequestSchema = z.object({
     headers: z.array(z.string().max(200)).min(1).max(IMPORT_LIMITS.aiHeaders),
     sample: z
-        .array(z.record(z.string(), z.string().max(IMPORT_LIMITS.aiCellChars)))
+        .array(
+            boundedRecord(
+                z.string().max(IMPORT_LIMITS.aiCellChars),
+                IMPORT_LIMITS.aiHeaders,
+                200
+            )
+        )
         .max(IMPORT_LIMITS.aiSampleRows),
 });
 

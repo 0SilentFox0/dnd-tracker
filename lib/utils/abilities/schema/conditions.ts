@@ -10,6 +10,7 @@ import {
 } from './kinds';
 
 import { LIGHT_LEVELS, type LightLevel } from '@/lib/constants/battle-light';
+import { LIST_LIMITS } from '@/lib/constants/list-limits';
 import { type CreatureSize, MONSTER_SIZES } from '@/lib/constants/monster';
 
 export {
@@ -102,7 +103,7 @@ export const ConditionSchema: z.ZodType<Condition> = z.lazy(() =>
         }),
         z.object({
             type: z.literal('targetRace'),
-            races: z.array(z.string().min(1)).min(1),
+            races: z.array(z.string().min(1)).max(LIST_LIMITS.refs).min(1),
         }),
         z.object({
             type: z.literal('weaponTrait'),
@@ -149,7 +150,10 @@ export const ConditionSchema: z.ZodType<Condition> = z.lazy(() =>
         }),
         z.object({
             type: z.literal('armorWorn'),
-            categories: z.array(z.enum(WORN_ARMOR_KINDS)).min(1),
+            categories: z
+                .array(z.enum(WORN_ARMOR_KINDS))
+                .max(LIST_LIMITS.parts)
+                .min(1),
             shield: z.enum(['with', 'without']).optional(),
         }),
         z.object({
@@ -163,11 +167,11 @@ export const ConditionSchema: z.ZodType<Condition> = z.lazy(() =>
         z.object({ type: z.literal('not'), condition: ConditionSchema }),
         z.object({
             type: z.literal('all'),
-            conditions: z.array(ConditionSchema).min(1),
+            conditions: z.array(ConditionSchema).max(LIST_LIMITS.parts).min(1),
         }),
         z.object({
             type: z.literal('any'),
-            conditions: z.array(ConditionSchema).min(1),
+            conditions: z.array(ConditionSchema).max(LIST_LIMITS.parts).min(1),
         }),
     ])
 );

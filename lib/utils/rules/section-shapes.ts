@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { LIST_LIMITS } from '@/lib/constants/list-limits';
 import { RULES_EDITIONS } from '@/lib/constants/rules';
 import { UnitGroupAppearancesSchema } from '@/lib/schemas/unit-groups';
 import { StaticEffectSchema } from '@/lib/utils/abilities/schema/effects';
@@ -29,8 +30,8 @@ export const sectionSchemas = {
         fumbleOn: z.number().int().min(0).max(5),
         effects: z.boolean(),
         doubleDice: z.boolean(),
-        disabledSuccess: z.array(z.string()),
-        disabledFail: z.array(z.string()),
+        disabledSuccess: z.array(z.string()).max(LIST_LIMITS.refs),
+        disabledFail: z.array(z.string()).max(LIST_LIMITS.refs),
     }),
     formulas: z.strictObject({
         saveDcBase: z.number().int().min(0).max(20),
@@ -89,6 +90,7 @@ export const sectionSchemas = {
         }),
         modules: z
             .array(z.string())
+            .max(LIST_LIMITS.refs)
             .transform((ids) => [...new Set(ids)].sort())
             .optional(),
     }),

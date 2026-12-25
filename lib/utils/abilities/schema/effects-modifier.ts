@@ -13,6 +13,7 @@ import {
 } from './kinds';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
+import { LIST_LIMITS } from '@/lib/constants/list-limits';
 import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 
 const AT_LEAST_TIMED = ['armor', 'speed'] as const;
@@ -48,7 +49,11 @@ export const ModifyStatSchema = z
         skill: z.enum(SKILL_KEYS).optional(),
         checkAbility: z.enum(ABILITY_KEYS).optional(),
         roll: DiceBonusSchema.optional(),
-        spellLevels: z.array(z.number().int().min(1).max(9)).min(1).optional(),
+        spellLevels: z
+            .array(z.number().int().min(1).max(9))
+            .max(LIST_LIMITS.parts)
+            .min(1)
+            .optional(),
         until: z.literal('turnEnd').optional(),
         linkedToCondition: LinkedToConditionSchema.optional(),
         ...timed,

@@ -4,6 +4,7 @@ import { ATTACK_KINDS, REACTION_ON } from './kinds';
 import { SYSTEM_TRIGGER_SCHEMAS } from './system-triggers';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
+import { LIST_LIMITS } from '@/lib/constants/list-limits';
 
 export { isActionScopedTrigger } from './kinds';
 
@@ -42,7 +43,11 @@ export const TriggerSchema = z.discriminatedUnion('event', [
     z.object({
         event: z.literal('damageTaken'),
         role: z.enum(['target', 'source']),
-        damageKinds: z.array(z.string().min(1)).min(1).optional(),
+        damageKinds: z
+            .array(z.string().min(1))
+            .max(LIST_LIMITS.refs)
+            .min(1)
+            .optional(),
         minAmount: z.number().int().min(1).optional(),
     }),
     z.object({
@@ -71,9 +76,17 @@ export const TriggerSchema = z.discriminatedUnion('event', [
         phase,
         role: z.enum(['caster', 'target']),
         whose: z.enum(['self', 'ally']).optional(),
-        spellIds: z.array(z.string().min(1)).min(1).optional(),
+        spellIds: z
+            .array(z.string().min(1))
+            .max(LIST_LIMITS.refs)
+            .min(1)
+            .optional(),
         school: z.string().min(1).optional(),
-        spellLevels: z.array(z.number().int().min(1).max(9)).min(1).optional(),
+        spellLevels: z
+            .array(z.number().int().min(1).max(9))
+            .max(LIST_LIMITS.parts)
+            .min(1)
+            .optional(),
     }),
     ...SYSTEM_TRIGGER_SCHEMAS,
     z.object({

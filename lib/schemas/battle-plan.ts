@@ -1,12 +1,15 @@
 import { z } from 'zod';
 
 import { PLAN_LIMITS } from '@/lib/constants/battle-plan';
+import { LIST_LIMITS } from '@/lib/constants/list-limits';
 import {
     mapBackgroundSchema,
     motionConfigSchema,
     weatherKindSchema,
 } from '@/lib/schemas/battle-map-config';
 import { mapTerrainSchema } from '@/lib/schemas/battles';
+import { cellKeySchema } from '@/lib/schemas/grid-keys';
+import { boundedRecord } from '@/lib/utils/common/bounded-record';
 import type { BattlePlan } from '@/types/battle-plan';
 
 const STORED_URL = /^(https:\/\/\S+|\/battle-maps\/[\w.-]+\.(webp|jpg|png))$/;
@@ -29,9 +32,7 @@ const side = z.enum(['ally', 'enemy']);
 
 const ref = z.string().min(1).max(200);
 
-const cell = z.string().regex(/^\d+:\d+$/);
-
-const cells = z.array(cell).min(1).max(400);
+const cells = z.array(cellKeySchema).min(1).max(400);
 
 const percent = z.number().int().min(1).max(99);
 
@@ -136,7 +137,7 @@ const inputUrl = z.union([mapBackgroundSchema.unwrap(), gatedUrl]);
 export const planTriggerSchema = triggerSchemaFor(storedUrl);
 
 const planStateSchema = z.object({
-    fired: z.record(z.string(), z.number().int()).default({}),
+    fired: boundedRecord(z.number().int(), LIST_LIMITS.keys, 200).default({}),
     pending: z
         .array(
             z.object({
@@ -148,6 +149,7 @@ const planStateSchema = z.object({
                 }),
             })
         )
+        .max(LIST_LIMITS.keys)
         .default([]),
 });
 

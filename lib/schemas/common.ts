@@ -1,8 +1,14 @@
 import { z } from 'zod';
 
+import { LIST_LIMITS } from '@/lib/constants/list-limits';
+import { boundedRecord } from '@/lib/utils/common/bounded-record';
 import { isImageLink } from '@/lib/utils/common/image-url';
 
-export const SystemDataSchema = z.record(z.string(), z.unknown());
+export const SystemDataSchema = boundedRecord(
+    z.unknown(),
+    LIST_LIMITS.keys,
+    200
+);
 
 export const hexColorSchema = (message = 'validation.hexColor') =>
     z.string().regex(/^#[0-9a-f]{6}$/i, message);

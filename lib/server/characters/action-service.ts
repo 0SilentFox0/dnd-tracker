@@ -26,6 +26,7 @@ import { assertFingerprint } from '@/lib/server/common/action-service';
 import { assertCan } from '@/lib/server/content/access';
 import { ContentError, parseInput } from '@/lib/server/content/errors';
 import type { Actor } from '@/lib/utils/api/actor';
+import { safeParseInput } from '@/lib/utils/api/safe-parse-input';
 
 export { characterIdSchema };
 export const CHARACTER_INPUTS = {
@@ -150,7 +151,7 @@ export async function runCharacterOperation(
 
     assertSafeCharacterAvatar(raw);
 
-    const parsed = schema.safeParse(raw);
+    const parsed = safeParseInput(schema, raw);
 
     if (!parsed.success)
         throw new ContentError(API_ERRORS.CHARACTER_DATA_INVALID, 400);

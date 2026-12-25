@@ -6,6 +6,7 @@ import {
     ITEM_KINDS,
     ITEM_LIMITS,
 } from '@/lib/constants/artifacts';
+import { LIST_LIMITS } from '@/lib/constants/list-limits';
 import { WEAPON_TRAITS } from '@/lib/constants/weapon-traits';
 import { itemStatsRecords } from '@/lib/utils/items/item-row';
 
@@ -13,9 +14,13 @@ export type ItemKind = (typeof ITEM_KINDS)[number];
 
 const PropertySchema = z.object({
     appliesTo: z.object({
-        kinds: z.array(z.enum(ITEM_KINDS)).min(1),
+        kinds: z.array(z.enum(ITEM_KINDS)).max(LIST_LIMITS.parts).min(1),
         attackType: z.enum(['melee', 'ranged']).optional(),
-        armorCategories: z.array(z.enum(ARMOR_CATEGORIES)).min(1).optional(),
+        armorCategories: z
+            .array(z.enum(ARMOR_CATEGORIES))
+            .max(LIST_LIMITS.parts)
+            .min(1)
+            .optional(),
         bases: z
             .array(z.string().trim().min(1).max(100))
             .min(1)
@@ -36,7 +41,11 @@ const PropertySchema = z.object({
             stealthDisadvantage: z.literal(false).optional(),
             strength: z.null().optional(),
             damageType: z.string().trim().min(1).max(30).optional(),
-            addTraits: z.array(z.enum(WEAPON_TRAITS)).min(1).optional(),
+            addTraits: z
+                .array(z.enum(WEAPON_TRAITS))
+                .max(LIST_LIMITS.parts)
+                .min(1)
+                .optional(),
         })
         .optional(),
 });

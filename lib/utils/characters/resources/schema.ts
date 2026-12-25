@@ -1,6 +1,8 @@
 import { z } from 'zod';
 
 import { CONDITION_LIMITS } from '@/lib/constants/battle';
+import { LIST_LIMITS } from '@/lib/constants/list-limits';
+import { boundedRecord } from '@/lib/utils/common/bounded-record';
 import type { CharacterResources } from '@/types/character-state';
 
 const count = z.number().int().min(0).max(999);
@@ -9,30 +11,38 @@ const shape = {
     hp: z.number().int().min(0).optional(),
     tempHp: z.number().int().min(0).optional(),
     dead: z.boolean().optional(),
-    slotsSpent: z.record(z.string().regex(/^([1-9]|pact)$/), count).optional(),
-    hitDiceSpent: z.record(z.string().min(1).max(100), count).optional(),
-    charges: z
-        .record(
-            z.string().min(1).max(300),
-            z.object({
-                used: count,
-                rest: z.enum(['short', 'long']).nullable(),
-                regain: z.number().int().min(1).optional(),
-            })
-        )
-        .optional(),
+    slotsSpent: boundedRecord(
+        count,
+        10,
+        z.string().regex(/^([1-9]|pact)$/)
+    ).optional(),
+    hitDiceSpent: boundedRecord(
+        count,
+        LIST_LIMITS.parts,
+        z.string().min(1).max(100)
+    ).optional(),
+    charges: boundedRecord(
+        z.object({
+            used: count,
+            rest: z.enum(['short', 'long']).nullable(),
+            regain: z.number().int().min(1).optional(),
+        }),
+        LIST_LIMITS.keys,
+        z.string().min(1).max(300)
+    ).optional(),
     exhaustion: z.number().int().min(0).max(CONDITION_LIMITS.levels).optional(),
     shortRestOpen: z.boolean().optional(),
     /** Once-per-session powers spent, keyed by ability key (long, unlike the pending queue's keys) */
-    sessionUsed: z
-        .record(z.string().min(1).max(300), z.number().int().min(0).max(1))
-        .optional(),
+    sessionUsed: boundedRecord(
+        z.number().int().min(0).max(1),
+        LIST_LIMITS.keys,
+        z.string().min(1).max(300)
+    ).optional(),
 };
 
 const poolValue = z.number().int().min(0).max(99);
 
-const PendingSchema = z.record(
-    z.string().max(30),
+const PendingSchema = boundedRecord(
     z.union([
         z.number().int().min(-99).max(99),
         z
@@ -44,7 +54,9 @@ const PendingSchema = z.record(
                 })
             )
             .max(20),
-    ])
+    ]),
+    LIST_LIMITS.parts,
+    30
 );
 
 /** A system's queue of changes the sheet settles later; validated here, published as `{}` to keep OpenAPI small */

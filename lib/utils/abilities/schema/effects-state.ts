@@ -8,6 +8,7 @@ import {
     DOT_TICKS,
 } from './kinds';
 
+import { LIST_LIMITS } from '@/lib/constants/list-limits';
 import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 
 const target = { target: AbilityTargetSchema.optional() };
@@ -16,7 +17,7 @@ export const HealSchema = z.object({
     kind: z.literal('heal'),
     amount: AmountSchema,
     revive: z.boolean().optional(),
-    unlessDamagedBy: z.array(z.string().min(1)).min(1).optional(),
+    unlessDamagedBy: z.array(z.string().min(1)).max(LIST_LIMITS.refs).min(1).optional(),
     upcastAmount: z.number().int().min(1).max(100).optional(),
     pool: z.literal(true).optional(),
     ...target,
@@ -96,7 +97,7 @@ export const DealDamageSchema = z.object({
     amount: AmountSchema,
     damageType: z.string().min(1).optional(),
     killIfHpAtMost: z.number().int().min(1).max(10000).optional(),
-    falloff: z.array(z.number().min(0).max(100)).min(1).optional(),
+    falloff: z.array(z.number().min(0).max(100)).max(LIST_LIMITS.parts).min(1).optional(),
     byDistance: z
         .array(
             z.object({

@@ -2,7 +2,9 @@ import { z } from 'zod';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { CONDITION_LIMITS } from '@/lib/constants/battle';
+import { LIST_LIMITS } from '@/lib/constants/list-limits';
 import { HP_CHANGE_KINDS } from '@/lib/utils/characters/hp';
+import { boundedRecord } from '@/lib/utils/common/bounded-record';
 import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 
 const characterIds = z.array(z.string().min(1).max(100)).min(1).max(50);
@@ -19,7 +21,11 @@ export type RestInput = z.infer<typeof restSchema>;
 export const hitDieSchema = z.object({ classId: z.string().min(1).max(100) });
 
 export const arcaneRecoverySchema = z.object({
-    picks: z.record(z.string().regex(/^\d$/), z.number().int().min(1).max(9)),
+    picks: boundedRecord(
+        z.number().int().min(1).max(9),
+        10,
+        z.string().regex(/^\d$/)
+    ),
 });
 
 export type ArcaneRecoveryInput = z.infer<typeof arcaneRecoverySchema>;
@@ -28,7 +34,7 @@ export type HitDieInput = z.infer<typeof hitDieSchema>;
 
 const difficulty = z.string().max(40).optional();
 
-const extra = z.record(z.string(), z.unknown()).optional();
+const extra = boundedRecord(z.unknown(), LIST_LIMITS.parts).optional();
 
 export const sheetRollSchema = z.union([
     d20Roll.extend({
@@ -99,22 +105,22 @@ export const resourcesEditSchema = z
             .optional(),
         exhaustion: z.number().int().min(0).max(CONDITION_LIMITS.levels).optional(),
         dead: z.boolean().optional(),
-        pools: z
-            .record(z.string().max(40), z.number().int().min(0).max(99))
-            .optional(),
+        pools: boundedRecord(
+            z.number().int().min(0).max(99),
+            LIST_LIMITS.parts,
+            40
+        ).optional(),
         reset: z.literal(true).optional(),
-        charges: z
-            .record(
-                z.string().min(1).max(300),
-                z.number().int().min(0).max(999)
-            )
-            .optional(),
-        slotsSpent: z
-            .record(
-                z.string().regex(/^([1-9]|pact)$/),
-                z.number().int().min(0).max(99)
-            )
-            .optional(),
+        charges: boundedRecord(
+            z.number().int().min(0).max(999),
+            LIST_LIMITS.keys,
+            z.string().min(1).max(300)
+        ).optional(),
+        slotsSpent: boundedRecord(
+            z.number().int().min(0).max(99),
+            10,
+            z.string().regex(/^([1-9]|pact)$/)
+        ).optional(),
     })
     .refine(
         (b) => Object.values(b).some((v) => v !== undefined),

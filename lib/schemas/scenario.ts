@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { LIST_LIMITS } from '@/lib/constants/list-limits';
 import {
     CALLOUT_KINDS,
     LEGEND_KINDS,
@@ -11,13 +12,14 @@ import {
     SECTION_ICON_KEYS,
 } from '@/lib/constants/scenario';
 import { hexColorSchema } from '@/lib/schemas/common';
+import { boundedRecord } from '@/lib/utils/common/bounded-record';
 import {
     isBundledStaticAsset,
     isHostedOnProjectStorage,
 } from '@/lib/utils/common/image-url';
 import type { RichNode, ScenarioContent } from '@/types/scenario';
 
-const attrsSchema = z.record(z.string(), z.unknown());
+const attrsSchema = boundedRecord(z.unknown(), LIST_LIMITS.keys, 200);
 
 const markSchema = z.object({
     type: z.enum(MARK_TYPES),
@@ -58,14 +60,17 @@ export function richDocSchemaWith(
             .object({
                 type: z.enum(NODE_TYPES),
                 attrs: attrsSchema.optional(),
-                content: z.array(node).optional(),
-                marks: z.array(markSchema).optional(),
+                content: z.array(node).max(LIST_LIMITS.docNodes).optional(),
+                marks: z.array(markSchema).max(LIST_LIMITS.parts).optional(),
                 text: z.string().optional(),
             })
             .refine((n) => n.type !== 'image' || imageOk(n.attrs), { message })
     );
 
-    return z.object({ type: z.literal('doc'), content: z.array(node) });
+    return z.object({
+        type: z.literal('doc'),
+        content: z.array(node).max(LIST_LIMITS.docNodes),
+    });
 }
 
 const richDocSchema = richDocSchemaWith(

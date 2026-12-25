@@ -5,6 +5,7 @@ import { defineTool } from './define';
 
 import { SYNC_SCOPES } from '@/lib/constants/source-sync';
 import { KINDS, SCHEMA_TARGETS } from '@/lib/server/content/schema-targets';
+import { boundedRecord } from '@/lib/utils/common/bounded-record';
 
 const kindSchema = z.enum(KINDS);
 
@@ -44,10 +45,7 @@ export const contentListTool = defineTool({
     scopes: ['content:read'],
     input: z.strictObject({
         kind: kindSchema,
-        query: z
-            .record(z.string().max(60), z.string().max(200))
-            .refine((q) => Object.keys(q).length <= 10)
-            .optional(),
+        query: boundedRecord(z.string().max(200), 10, 60).optional(),
         limit: z.number().int().min(1).max(50).optional(),
         offset: z.number().int().min(0).optional(),
     }),

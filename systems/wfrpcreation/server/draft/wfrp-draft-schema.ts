@@ -1,6 +1,8 @@
 import { z } from 'zod';
 
 import { CharacterType, GoalKind } from '@/lib/constants/characters';
+import { LIST_LIMITS } from '@/lib/constants/list-limits';
+import { boundedRecord } from '@/lib/utils/common/bounded-record';
 import {
     CHARACTERISTIC_KEYS,
     SKILL_ADVANCE_KEY_RE,
@@ -41,9 +43,11 @@ const canon = z
             .optional(),
         speciesSkills: z.array(skillKey).max(10).optional(),
         speciesTalents: z.array(z.string().min(1).max(100)).max(5).optional(),
-        careerSkills: z
-            .record(skillKey, z.number().int().min(0).max(3))
-            .optional(),
+        careerSkills: boundedRecord(
+            z.number().int().min(0).max(3),
+            LIST_LIMITS.parts,
+            skillKey
+        ).optional(),
         careerTalent: z.string().min(1).max(100).optional(),
         careerTrappings: z.array(z.string().min(1).max(100)).max(2).optional(),
     })

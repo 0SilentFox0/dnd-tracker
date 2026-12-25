@@ -3,6 +3,7 @@ import type { ZodType } from 'zod';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { ContentError } from '@/lib/utils/api/content-error';
+import { safeParseInput } from '@/lib/utils/api/safe-parse-input';
 
 export { ContentError };
 
@@ -11,7 +12,7 @@ export function parseInput<T>(
     raw: unknown,
     message: string = API_ERRORS.INVALID_BODY
 ): T {
-    const parsed = schema.safeParse(raw);
+    const parsed = safeParseInput(schema, raw);
 
     if (!parsed.success)
         throw new ContentError(message, 400, parsed.error.issues);

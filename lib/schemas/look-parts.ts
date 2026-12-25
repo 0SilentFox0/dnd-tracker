@@ -11,6 +11,7 @@ import { MAP_LIMITS } from '@/lib/constants/map-limits';
 import { cellKeySchema, mapCellSchema } from '@/lib/schemas/grid-keys';
 import { lightsOutsideMap, lookOutsideMap } from '@/lib/utils/battle/look/bounds';
 import { decodeTileChunk } from '@/lib/utils/battle/tiles/rle';
+import { boundedRecord } from '@/lib/utils/common/bounded-record';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
 export const lookLightSchema = mapCellSchema.extend({
@@ -49,12 +50,11 @@ export const mapLookSchema = z.object({
         )
         .max(LOOK_LIMITS.lookZones)
         .optional(),
-    paint: z
-        .record(
-            cellKeySchema,
-            z.string().max(MAP_ART_LIMITS.floorChunkChars).startsWith('r1:')
-        )
-        .refine((r) => Object.keys(r).length <= LOOK_LIMITS.lookPaintChunks)
+    paint: boundedRecord(
+        z.string().max(MAP_ART_LIMITS.floorChunkChars).startsWith('r1:'),
+        LOOK_LIMITS.lookPaintChunks,
+        cellKeySchema
+    )
         .refine((r) => Object.values(r).every(validChunk))
         .optional(),
     lights: lookLightsSchema.optional(),

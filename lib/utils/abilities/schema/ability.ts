@@ -13,6 +13,7 @@ import { isStaticCondition } from './static-condition';
 import { TriggerSchema } from './triggers';
 
 import { CLASS_COLUMN_KEY_RE } from '@/lib/constants/classes';
+import { LIST_LIMITS } from '@/lib/constants/list-limits';
 import {
     moduleVocab,
     type ModuleVocabId,
@@ -95,7 +96,7 @@ export const AbilitySchema = z
                     .strict(),
             ])
             .optional(),
-        effects: z.array(EffectSchema).min(1),
+        effects: z.array(EffectSchema).max(LIST_LIMITS.parts).min(1),
         stackable: z.boolean().optional(),
         maxStacks: z.number().int().min(1).optional(),
         maxTargets: z.number().int().min(1).optional(),
@@ -283,7 +284,7 @@ export const AbilitySchema = z
         'Ability: trigger (when), condition (if), effects (what), limits. Passives allow only static effects without duration.'
     );
 
-export const AbilitiesSchema = z.array(AbilitySchema);
+export const AbilitiesSchema = z.array(AbilitySchema).max(LIST_LIMITS.parts);
 
 export type Ability = z.infer<typeof AbilitySchema>;
 

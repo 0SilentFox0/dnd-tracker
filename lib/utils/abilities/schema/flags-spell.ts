@@ -2,11 +2,17 @@ import { z } from 'zod';
 
 import { flagBase, linkableFlagBase } from './flag-base';
 
+import { LIST_LIMITS } from '@/lib/constants/list-limits';
+
 export const SPELL_FLAG_SCHEMAS = [
     z.object({
         ...flagBase,
         flag: z.literal('spellImmunity'),
-        spellIds: z.array(z.string().min(1)).min(1).optional(),
+        spellIds: z
+            .array(z.string().min(1))
+            .max(LIST_LIMITS.refs)
+            .min(1)
+            .optional(),
         maxLevel: z.number().int().min(0).max(9).optional(),
         upcastLevel: z.literal(true).optional(),
     }),

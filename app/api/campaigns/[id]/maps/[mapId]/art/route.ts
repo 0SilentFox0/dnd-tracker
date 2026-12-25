@@ -12,6 +12,7 @@ import { errorResponse, privateJson } from '@/lib/utils/api/api-response';
 import { handleApiError } from '@/lib/utils/api/error-handler';
 import { ifNoneMatch, weakEtag } from '@/lib/utils/api/etag';
 import { parseBody } from '@/lib/utils/api/parse-body';
+import { safeParseInput } from '@/lib/utils/api/safe-parse-input';
 import { gridOf } from '@/lib/utils/battle/grid';
 import { composeArtSave } from '@/lib/utils/battle/map-art/compose';
 
@@ -68,7 +69,7 @@ export async function PUT(req: Request, { params }: Ctx) {
     if (gridOf(body.save.map) !== gridOf(meta.header))
         return errorResponse(API_ERRORS.BATTLE_MAP_GRID_LOCKED, 400);
 
-    const parsed = battleMapSaveSchema.safeParse(composeArtSave(body));
+    const parsed = safeParseInput(battleMapSaveSchema, composeArtSave(body));
 
     if (!parsed.success)
         return errorResponse(

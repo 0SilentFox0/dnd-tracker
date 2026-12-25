@@ -12,7 +12,9 @@ import {
     MAP_EDGES_PER_OP,
     TURN_TIMER_RANGE,
 } from '@/lib/constants/battle';
+import { BATTLE_SETUP_LIMITS } from '@/lib/constants/battle-units';
 import { DAMAGE_ELEMENT_OPTIONS } from '@/lib/constants/damage';
+import { LIST_LIMITS } from '@/lib/constants/list-limits';
 import { systemInputSchema } from '@/lib/schemas/attack-body';
 import {
     setupParticipantSchema,
@@ -23,6 +25,7 @@ import { edgeKeySchema, mapCellSchema } from '@/lib/schemas/grid-keys';
 import { mazeMarkSymbolSchema } from '@/lib/schemas/maze-parts';
 import { FOG_MAX_VISION_RADIUS } from '@/lib/utils/battle/fog/constants';
 import { REJECT } from '@/lib/utils/battle/store/reject';
+import { boundedRecord } from '@/lib/utils/common/bounded-record';
 
 export { attackBodyInputSchema, attackBodySchema } from '@/lib/schemas/attack-body';
 export { edgeKeySchema, mapCellSchema } from '@/lib/schemas/grid-keys';
@@ -47,7 +50,14 @@ export const createBattleSchema = z
     .object({
         name: z.string().min(1).max(100),
         description: z.string().optional(),
-        participants: z.array(setupParticipantSchema),
+        participants: z
+            .array(setupParticipantSchema)
+            .max(BATTLE_SETUP_LIMITS.rows)
+            .refine(
+                (list) =>
+                    list.reduce((sum, p) => sum + (p.quantity ?? 1), 0) <=
+                    BATTLE_SETUP_LIMITS.participants
+            ),
         map: battleMapSchema.nullable().optional(),
         mapId: z.string().min(1).optional(),
         startZones: startZonesSchema.optional(),
@@ -60,11 +70,16 @@ export const createBattleSchema = z
 
 export const critChoiceSchema = z.union([
     z.object({
-        choices: z.record(
-            z.string(),
-            z.union([z.number().int(), z.literal('random')])
+        choices: boundedRecord(
+            z.union([z.number().int(), z.literal('random')]),
+            LIST_LIMITS.targets,
+            200
         ),
-        riders: z.record(z.string(), z.boolean()).optional(),
+        riders: boundedRecord(
+            z.boolean(),
+            LIST_LIMITS.targets,
+            200
+        ).optional(),
     }),
     z.object({ cancel: z.literal(true) }),
 ]);
@@ -197,10 +212,10 @@ const castSpellShape = {
     spellId: z.string(),
     grantKey: z.string().min(1).max(300).optional(),
     castLevel: z.number().int().min(0).max(9).optional(),
-    targetIds: z.array(z.string()).default([]),
+    targetIds: z.array(z.string()).max(LIST_LIMITS.targets).default([]),
     targetCell: mapCellSchema.optional(),
     passengerId: z.string().min(1).max(64).optional(),
-    diceRolls: z.array(z.number()).default([]),
+    diceRolls: z.array(z.number()).max(LIST_LIMITS.rolls).default([]),
     saveRolls: z
         .array(
             z.object({
@@ -208,6 +223,7 @@ const castSpellShape = {
                 roll: z.number().int().min(1).max(20),
             })
         )
+        .max(LIST_LIMITS.rolls)
         .optional(),
     attackRolls: z
         .array(
@@ -216,6 +232,7 @@ const castSpellShape = {
                 roll: z.number().int().min(1).max(20),
             })
         )
+        .max(LIST_LIMITS.rolls)
         .optional(),
     preview: z.boolean().optional(),
     castingRounds: z.number().int().min(1).max(144000).optional(),
@@ -223,10 +240,11 @@ const castSpellShape = {
     free: z.boolean().optional(),
     optionIndex: z.number().int().min(0).max(6).optional(),
     pickedId: z.string().min(1).max(64).optional(),
-    pickedIds: z
-        .record(z.string().min(1).max(64), z.string().min(1).max(64))
-        .refine((r) => Object.keys(r).length <= 12)
-        .optional(),
+    pickedIds: boundedRecord(
+        z.string().min(1).max(64),
+        12,
+        z.string().min(1).max(64)
+    ).optional(),
     inputCount: z.number().int().min(0).max(40).optional(),
     slotKey: z
         .string()
@@ -286,7 +304,10 @@ export type CounterWindowBody = z.infer<typeof counterWindowSchema>;
 export const abilityActionSchema = z.object({
     participantId: z.string(),
     abilityKey: z.string(),
-    targetParticipantIds: z.array(z.string()).optional(),
+    targetParticipantIds: z
+        .array(z.string())
+        .max(LIST_LIMITS.targets)
+        .optional(),
     targetCell: mapCellSchema.optional(),
 });
 

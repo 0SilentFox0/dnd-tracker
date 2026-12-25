@@ -19,6 +19,7 @@ import { parseEdgeKey } from '@/lib/utils/battle/grid/walls';
 import { stampCells } from '@/lib/utils/battle/map-art/stamp-cells';
 import { CHUNK_SIDE } from '@/lib/utils/battle/map-storage/chunk-key';
 import { decodeTileChunk } from '@/lib/utils/battle/tiles/rle';
+import { boundedRecord } from '@/lib/utils/common/bounded-record';
 import type { MapArtScene } from '@/types/battle-map';
 
 export { MAP_ART_LIMITS };
@@ -82,26 +83,27 @@ const stampSchema = z.object({
         .max(MAP_ART_LIMITS.stampZ),
 });
 
-const capped = <T extends z.ZodTypeAny>(schema: T, max: number) =>
-    schema.refine((r) => Object.keys(r as object).length <= max);
-
 export const mapArtSceneSchema: z.ZodType<MapArtScene> = z.object({
     v: z.literal(1),
-    floors: z.record(
-        z.string().regex(/^\d+:\d+$/),
-        z
-            .string()
-            .max(MAP_ART_LIMITS.floorChunkChars)
-            .startsWith('r1:')
+    floors: boundedRecord(
+        z.string().max(MAP_ART_LIMITS.floorChunkChars).startsWith('r1:'),
+        MAP_ART_LIMITS.floorChunks,
+        z.string().regex(/^\d+:\d+$/)
     ),
-    walls: capped(
-        z.record(edgeKeySchema, ids(WALL_MATERIALS)),
-        MAP_LIMITS.libraryMaxEdges
+    walls: boundedRecord(
+        ids(WALL_MATERIALS),
+        MAP_LIMITS.libraryMaxEdges,
+        edgeKeySchema
     ),
-    openings: z.record(edgeKeySchema, openingSchema),
-    blocked: capped(
-        z.record(cellKey, ids(BLOCKED_MATERIALS).nullable()),
-        MAP_LIMITS.libraryMaxTerrainCells
+    openings: boundedRecord(
+        openingSchema,
+        MAP_ART_LIMITS.openings,
+        edgeKeySchema
+    ),
+    blocked: boundedRecord(
+        ids(BLOCKED_MATERIALS).nullable(),
+        MAP_LIMITS.libraryMaxTerrainCells,
+        cellKey
     ),
     lights: z.array(lightSchema).max(MAP_ART_LIMITS.lights),
     ambient: z.object({

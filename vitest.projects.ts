@@ -49,6 +49,7 @@ export const RATCHET_TESTS = [
     'lib/__tests__/upload-ticket-limits.test.ts',
     'lib/__tests__/type-escapes.test.ts',
     'lib/__tests__/ui-scale.test.ts',
+    'lib/__tests__/unbounded-lists.test.ts',
     'lib/__tests__/utils-no-server-imports.test.ts',
     'lib/i18n/__tests__/route-namespaces.test.ts',
     'lib/i18n/__tests__/route-scopes-model.test.ts',

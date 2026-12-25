@@ -1,0 +1,87 @@
+[
+    {
+        "file": "lib/ai/proposal-ops.ts",
+        "count": 1,
+        "reason": "stored proposals, read only"
+    },
+    {
+        "file": "lib/schemas/assistant.ts",
+        "count": 3,
+        "reason": "previews the server builds itself"
+    },
+    {
+        "file": "lib/schemas/demo-pack.ts",
+        "count": 19,
+        "reason": "the demo pack of this repo"
+    },
+    {
+        "file": "lib/schemas/scenario-index.ts",
+        "count": 2,
+        "reason": "facts the server takes from a saved page"
+    },
+    {
+        "file": "lib/schemas/scenario-summary.ts",
+        "count": 4,
+        "reason": "answer of the model, asked for and stored by the server"
+    },
+    {
+        "file": "lib/schemas/show.ts",
+        "count": 1,
+        "reason": "stored trail of slides, read only"
+    },
+    {
+        "file": "lib/schemas/stored-json.ts",
+        "count": 1,
+        "reason": "stored lists, a damaged entry is dropped"
+    },
+    {
+        "file": "lib/schemas/template-manifest.ts",
+        "count": 10,
+        "reason": "manifests of the packs of this repo"
+    },
+    {
+        "file": "lib/server/assistant/actions/battle-actions.ts",
+        "count": 1,
+        "reason": "input of an assistant tool, the operation checks it with its own schema"
+    },
+    {
+        "file": "lib/server/assistant/actions/content-effects.ts",
+        "count": 1,
+        "reason": "input of an assistant tool, a list of enum values"
+    },
+    {
+        "file": "lib/server/assistant/actions/content.ts",
+        "count": 1,
+        "reason": "input of an assistant tool, the operation checks it with its own schema"
+    },
+    {
+        "file": "lib/server/assistant/intent-store.ts",
+        "count": 1,
+        "reason": "stored intents"
+    },
+    {
+        "file": "lib/server/assistant/runtime-effects.ts",
+        "count": 6,
+        "reason": "stored receipts"
+    },
+    {
+        "file": "lib/server/compendium-import/bundle.ts",
+        "count": 4,
+        "reason": "part of a campaign bundle, cut by MAX_BUNDLE_BYTES and stopped at the first wrong entry"
+    },
+    {
+        "file": "lib/server/compendium-import/service/types.ts",
+        "count": 1,
+        "reason": "has its size rule in a .refine of its own"
+    },
+    {
+        "file": "lib/utils/battle/store/settlement.ts",
+        "count": 3,
+        "reason": "stored settlement of a battle"
+    },
+    {
+        "file": "lib/utils/battle/store/snapshot-schema.ts",
+        "count": 2,
+        "reason": "stored snapshots"
+    }
+]

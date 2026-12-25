@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { LIST_LIMITS } from '@/lib/constants/list-limits';
+
 
 export const STRIKE_RIDER_EFFECTS = ['poison', 'trip', 'withdraw'] as const;
 
@@ -15,7 +17,7 @@ export const CunningStrikeParamsSchema = z
                         dice: z.number().int().min(1).max(5),
                     })
                     .strict()
-            )
+            ).max(LIST_LIMITS.parts)
             .min(1)
             .optional(),
         maxEffects: z.number().int().min(1).max(3).optional(),

@@ -157,6 +157,7 @@ export const createApiTokenSchema = z.object({
     scopes: z
         .array(z.enum(API_TOKEN_SCOPES))
         .min(1)
+        .max(API_TOKEN_SCOPES.length)
         .transform((s) => [...new Set(s)]),
     expiresAt: z
         .string()

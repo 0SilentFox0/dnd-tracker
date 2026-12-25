@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { LIST_LIMITS } from '@/lib/constants/list-limits';
 import { urlField } from '@/lib/schemas/common';
 import { AbilitiesSchema } from '@/lib/utils/battle/kit';
 import { SKILL_NAME_MAX } from '@/systems/skilltrees/constants/skills';
@@ -75,14 +76,17 @@ const circlesSchema = z
     .object({
         circle1: z
             .array(treeSlotSchema)
+            .max(LIST_LIMITS.parts)
             .optional()
             .describe('Inner circle (1 slot)'),
         circle2: z
             .array(treeSlotSchema)
+            .max(LIST_LIMITS.parts)
             .optional()
             .describe('Middle circle (up to 2 slots)'),
         circle3: z
             .array(treeSlotSchema)
+            .max(LIST_LIMITS.parts)
             .optional()
             .describe('Outer circle (up to 3 slots)'),
     })
@@ -132,6 +136,7 @@ export const saveSkillTreeSchema = z.object({
         .object({
             mainSkills: z
                 .array(treeBranchSchema)
+                .max(LIST_LIMITS.parts)
                 .min(1)
                 .describe(
                     'Tree branches: one per main skill plus the racial branch with id "racial"'

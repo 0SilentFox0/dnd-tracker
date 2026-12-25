@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { LIST_LIMITS } from '@/lib/constants/list-limits';
 import type { AttackBody } from '@/lib/server/systems/kit';
 import type { BattleOperationDeps } from '@/lib/server/systems/types';
 import {
@@ -10,10 +11,11 @@ import {
     critPendingOf,
     type MutationResult,
 } from '@/lib/utils/battle/kit';
+import { boundedRecord } from '@/lib/utils/common/bounded-record';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 
 export const fateReactionSchema = z.object({
-    answers: z.record(z.string().max(120), z.boolean()),
+    answers: boundedRecord(z.boolean(), LIST_LIMITS.targets, 120),
 });
 
 export type FateReactionBody = z.infer<typeof fateReactionSchema>;

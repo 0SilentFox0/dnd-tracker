@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 
 import type { ApiErrorBody } from './api-response';
+import { capIssues } from './cap-issues';
 
 import 'server-only';
 import {
@@ -143,9 +144,11 @@ export const apiErrorSourceOf = (
     ];
 
 export function apiErrorJson(
-    { error, issues, params, ...rest }: ApiErrorInput,
+    { error, issues: allIssues, params, ...rest }: ApiErrorInput,
     init: ResponseInit = {}
 ): NextResponse {
+    const issues = capIssues(allIssues);
+
     const headers = new Headers(init.headers);
 
     headers.set('Content-Type', 'application/json');

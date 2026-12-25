@@ -1,8 +1,10 @@
 import { z } from 'zod';
 
+import { LIST_LIMITS } from '@/lib/constants/list-limits';
 import { RaceChoicesSchema } from '@/lib/schemas/choices';
 import { hexColorSchema, imageLinkField } from '@/lib/schemas/common';
 import { AbilitiesSchema } from '@/lib/utils/abilities/schema';
+import { boundedRecord } from '@/lib/utils/common/bounded-record';
 import { isImageLink } from '@/lib/utils/common/image-url';
 
 const passiveAbilitySchema = z
@@ -18,16 +20,15 @@ const passiveAbilitySchema = z
         description: z.string(),
         appearanceDescription: z.string().optional(),
         statImprovements: z.string().optional(),
-        statModifiers: z
-            .record(
-                z.string(),
-                z.object({
-                    bonus: z.boolean().optional(),
-                    nonNegative: z.boolean().optional(),
-                    alwaysZero: z.boolean().optional(),
-                })
-            )
-            .optional(),
+        statModifiers: boundedRecord(
+            z.object({
+                bonus: z.boolean().optional(),
+                nonNegative: z.boolean().optional(),
+                alwaysZero: z.boolean().optional(),
+            }),
+            LIST_LIMITS.parts,
+            200
+        ).optional(),
     })
     .optional();
 
@@ -38,6 +39,7 @@ const spellSlotProgressionSchema = z
             slots: z.number().min(0),
         })
     )
+    .max(LIST_LIMITS.parts)
     .optional();
 
 const raceIconSchema = imageLinkField('races.validation.iconUrl');
@@ -51,8 +53,8 @@ export const createRaceSchema = z.object({
     name: z.string().trim().min(1).max(100),
     icon: raceIconSchema,
     color: raceColorSchema,
-    availableSkills: z.array(z.string()).default([]),
-    disabledSkills: z.array(z.string()).default([]),
+    availableSkills: z.array(z.string()).max(LIST_LIMITS.refs).default([]),
+    disabledSkills: z.array(z.string()).max(LIST_LIMITS.refs).default([]),
     passiveAbility: passiveAbilitySchema,
     abilities: AbilitiesSchema.describe('Race abilities').optional(),
     choices: RaceChoicesSchema.describe(
@@ -65,8 +67,8 @@ export const updateRaceSchema = z.object({
     name: z.string().trim().min(1).max(100).optional(),
     icon: raceIconSchema,
     color: raceColorSchema,
-    availableSkills: z.array(z.string()).optional(),
-    disabledSkills: z.array(z.string()).optional(),
+    availableSkills: z.array(z.string()).max(LIST_LIMITS.refs).optional(),
+    disabledSkills: z.array(z.string()).max(LIST_LIMITS.refs).optional(),
     passiveAbility: passiveAbilitySchema,
     abilities: AbilitiesSchema.describe('Race abilities').optional(),
     choices: RaceChoicesSchema.describe(

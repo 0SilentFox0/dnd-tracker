@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { AttackType } from '@/lib/constants/battle';
 import { MAX_CLASS_LEVEL } from '@/lib/constants/classes';
+import { boundedRecord } from '@/lib/utils/common/bounded-record';
 import {
     itemsFromShape,
     type SectionsContribution,
@@ -10,7 +11,11 @@ import { getHeroDamageDiceForLevel } from '@/systems/heroscaling/constants/level
 
 const level = z.string().regex(/^([1-9]|1\d|20)$/);
 
-const DiceTable = z.record(level, z.string().regex(/^\d+d\d+([+-]\d+d\d+)*$/));
+const DiceTable = boundedRecord(
+    z.string().regex(/^\d+d\d+([+-]\d+d\d+)*$/),
+    MAX_CLASS_LEVEL,
+    level
+);
 
 export const HeroScalingRulesSchema = z.strictObject({
     meleeDiceByLevel: DiceTable.nullable(),

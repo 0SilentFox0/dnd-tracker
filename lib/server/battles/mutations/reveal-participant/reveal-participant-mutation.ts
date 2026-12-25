@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { LIST_LIMITS } from '@/lib/constants/list-limits';
 import { revealReserve } from '@/lib/utils/battle/participant/reveal';
 import type {
     BattleMutationContext,
@@ -8,7 +9,7 @@ import type {
 import { rngOf } from '@/lib/utils/common/rng';
 
 export const revealParticipantSchema = z.object({
-    participantIds: z.array(z.string()).min(1),
+    participantIds: z.array(z.string()).min(1).max(LIST_LIMITS.targets),
 });
 
 export type RevealParticipantBody = z.infer<typeof revealParticipantSchema>;

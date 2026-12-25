@@ -19,6 +19,7 @@ import { edgeOnGrid } from '@/lib/utils/battle/grid/edge-keys';
 import { gridOf, inBounds } from '@/lib/utils/battle/grid/geometry';
 import { hasPlayableArea } from '@/lib/utils/battle/grid/map-editor';
 import { parseEdgeKey } from '@/lib/utils/battle/grid/walls';
+import { boundedRecord } from '@/lib/utils/common/bounded-record';
 import { ZoneTriggerSchema } from '@/lib/utils/spells/model/schema';
 
 const MAP_BACKGROUND_PATTERN =
@@ -38,15 +39,17 @@ const TOO_MANY_CELLS = 'battleSetup.validation.tooManyTerrainCells';
 
 /** The three rule layers of a map, with at most `max` cells in each. */
 export const ruleCells = (max: number) => {
-    const cells = z.array(cellKeySchema).refine((keys) => keys.length <= max, TOO_MANY_CELLS);
+    const cells = z.array(cellKeySchema).max(max, TOO_MANY_CELLS);
 
     return {
         blocked: cells.optional(),
         sightBlocked: cells.optional(),
-        terrain: z
-            .record(cellKeySchema, battleTerrainCellSchema)
-            .refine((t) => Object.keys(t).length <= max, TOO_MANY_CELLS)
-            .optional(),
+        terrain: boundedRecord(
+            battleTerrainCellSchema,
+            max,
+            cellKeySchema,
+            TOO_MANY_CELLS
+        ).optional(),
     };
 };
 
@@ -87,36 +90,32 @@ export const battleMapObject = z.object({
     opacity: z.number().min(0).max(1),
     startZones: startZonesSchema.optional(),
     ...ruleCells(MAP_LIMITS.maxTerrainCells),
-    spellZones: z
-        .record(
-            z.string().max(SPELL_ID_MAX),
-            z.object({
-                casterId: z.string().max(SPELL_ID_MAX),
-                spellId: z.string().max(SPELL_ID_MAX),
-                spellName: z.string().max(120),
-                dc: z.number().int().min(1).max(40),
-                side: z.enum(['enemies', 'all']),
-                dice: z.string().max(20).optional(),
-                centre: mapCellSchema.optional(),
-                triggers: z.object({
-                    onEnter: ZoneTriggerSchema.optional(),
-                    onTurnStart: ZoneTriggerSchema.optional(),
-                    onExit: ZoneTriggerSchema.optional(),
-                }),
-                untilRound: z.number().int().min(1),
-                concentrationOf: z
-                    .object({
-                        casterId: z.string().max(SPELL_ID_MAX),
-                        castId: z.string().max(SPELL_ID_MAX),
-                    })
-                    .optional(),
-            })
-        )
-        .refine(
-            (z) => Object.keys(z).length <= 200,
-            'validation.tooManySpellZones'
-        )
-        .optional(),
+    spellZones: boundedRecord(
+        z.object({
+            casterId: z.string().max(SPELL_ID_MAX),
+            spellId: z.string().max(SPELL_ID_MAX),
+            spellName: z.string().max(120),
+            dc: z.number().int().min(1).max(40),
+            side: z.enum(['enemies', 'all']),
+            dice: z.string().max(20).optional(),
+            centre: mapCellSchema.optional(),
+            triggers: z.object({
+                onEnter: ZoneTriggerSchema.optional(),
+                onTurnStart: ZoneTriggerSchema.optional(),
+                onExit: ZoneTriggerSchema.optional(),
+            }),
+            untilRound: z.number().int().min(1),
+            concentrationOf: z
+                .object({
+                    casterId: z.string().max(SPELL_ID_MAX),
+                    castId: z.string().max(SPELL_ID_MAX),
+                })
+                .optional(),
+        }),
+        200,
+        SPELL_ID_MAX,
+        'validation.tooManySpellZones'
+    ).optional(),
     backgroundCols: z.number().positive().max(201).optional(),
     backgroundRows: z.number().positive().max(201).optional(),
     artBaked: z.literal(true).optional(),
@@ -132,13 +131,12 @@ export const battleMapObject = z.object({
     moveColor: hexColorSchema().optional(),
     walls: z.array(edgeKeySchema).max(MAP_LIMITS.inlineMaxEdges).optional(),
     bars: z.array(edgeKeySchema).max(MAP_LIMITS.inlineMaxEdges).optional(),
-    doors: z
-        .record(edgeKeySchema, doorStateSchema)
-        .refine(
-            (d) => Object.keys(d).length <= MAP_LIMITS.doorsMax,
-            'battleSetup.validation.tooManyDoors'
-        )
-        .optional(),
+    doors: boundedRecord(
+        doorStateSchema,
+        MAP_LIMITS.doorsMax,
+        edgeKeySchema,
+        'battleSetup.validation.tooManyDoors'
+    ).optional(),
 });
 
 export const battleMapSchema = battleMapObject

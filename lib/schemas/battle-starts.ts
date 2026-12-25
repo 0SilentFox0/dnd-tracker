@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { ParticipantSide, ParticipantSourceType } from '@/lib/constants/battle';
+import { BATTLE_SETUP_LIMITS } from '@/lib/constants/battle-units';
 import { MAP_LIMITS, START_ZONES_MAX } from '@/lib/constants/map-limits';
 
 const side = MAP_LIMITS.tileMaxSide;
@@ -17,14 +18,16 @@ export const startZonesSchema = z.object({
     enemy: z.array(startRect).max(START_ZONES_MAX),
 });
 
-const participantStartsSchema = z.array(
-    z
-        .object({
-            x: z.number().int().min(0).max(side),
-            y: z.number().int().min(0).max(side),
-        })
-        .nullable()
-);
+const participantStartsSchema = z
+    .array(
+        z
+            .object({
+                x: z.number().int().min(0).max(side),
+                y: z.number().int().min(0).max(side),
+            })
+            .nullable()
+    )
+    .max(BATTLE_SETUP_LIMITS.quantity);
 
 export const setupParticipantSchema = z
     .object({
@@ -34,7 +37,11 @@ export const setupParticipantSchema = z
             ParticipantSourceType.UNIT,
         ]),
         side: z.enum([ParticipantSide.ALLY, ParticipantSide.ENEMY]),
-        quantity: z.number().min(1).optional(),
+        quantity: z
+            .number()
+            .min(1)
+            .max(BATTLE_SETUP_LIMITS.quantity)
+            .optional(),
         reserved: z.number().int().min(0).optional(),
         starts: participantStartsSchema.optional(),
     })

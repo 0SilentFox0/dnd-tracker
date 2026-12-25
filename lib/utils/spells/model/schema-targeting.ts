@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { MAX_DURATION_ROUNDS } from '@/lib/constants/duration';
+import { LIST_LIMITS } from '@/lib/constants/list-limits';
 import { ConditionSchema } from '@/lib/utils/abilities/schema/conditions';
 import { NonRandomEffectSchema } from '@/lib/utils/abilities/schema/effects';
 import { SAVE_SOURCE_TAGS } from '@/lib/utils/abilities/schema/kinds';
@@ -134,7 +135,7 @@ export const SpellResolutionSchema = z.discriminatedUnion('kind', [
             )
             .optional(),
         onSuccess: z.enum(['half', 'none']),
-        tags: z.array(z.enum(SAVE_SOURCE_TAGS)).min(1).optional(),
+        tags: z.array(z.enum(SAVE_SOURCE_TAGS)).max(LIST_LIMITS.parts).min(1).optional(),
         immunityAfterSave: z
             .object({
                 rounds: z

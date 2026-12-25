@@ -37,6 +37,8 @@ import { PushSchema } from './push';
 import { SummonSchema } from './summon';
 import { SYSTEM_EFFECT_SCHEMAS, type SystemEffect } from './system-effects';
 
+import { LIST_LIMITS } from '@/lib/constants/list-limits';
+
 export { AnyConditionSchema, CustomConditionKeySchema, type SaveTally } from './effects-condition';
 export {
     type AnyConditionKey,
@@ -178,8 +180,8 @@ export const NonRandomEffectSchema = z.discriminatedUnion('kind', [
 export const RandomOfSchema = z
     .object({
         kind: z.literal('randomOf'),
-        options: z.array(NonRandomEffectSchema).min(2),
-        weights: z.array(z.number().int().min(1).max(20)).optional(),
+        options: z.array(NonRandomEffectSchema).max(LIST_LIMITS.parts).min(2),
+        weights: z.array(z.number().int().min(1).max(20)).max(LIST_LIMITS.parts).optional(),
         perTarget: z.literal(true).optional(),
     })
     .refine((e) => !e.weights || e.weights.length === e.options.length, {

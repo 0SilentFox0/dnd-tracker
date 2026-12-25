@@ -34,6 +34,7 @@ import {
 } from '@/lib/server/systems/lookup';
 import type { SystemOperation } from '@/lib/server/systems/types';
 import type { Actor } from '@/lib/utils/api/actor';
+import { safeParseInput } from '@/lib/utils/api/safe-parse-input';
 import { requestDigest } from '@/lib/utils/battle/store/stable-json';
 import { parseItemRef, refArtifactIds } from '@/lib/utils/items/ref';
 
@@ -216,7 +217,7 @@ export async function runCharacterProgression(
             422
         );
 
-    const parsed = schema.safeParse(raw);
+    const parsed = safeParseInput(schema, raw);
 
     if (!parsed.success)
         throw new ContentError(API_ERRORS.CHARACTER_PROGRESS_DATA_INVALID, 400);

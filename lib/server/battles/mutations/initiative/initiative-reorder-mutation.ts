@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { turnStartEvents } from './turn-start-events';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { LIST_LIMITS } from '@/lib/constants/list-limits';
 import { textRef } from '@/lib/i18n/text-ref';
 import type {
     BattleMutationContext,
@@ -12,7 +13,7 @@ import { BattleRuleError, dmEvent } from '@/lib/utils/battle/store';
 import { enterChangedTurn, reorderParticipants } from '@/lib/utils/battle/turn';
 
 export const initiativeReorderSchema = z.object({
-    order: z.array(z.string().min(1)).min(1),
+    order: z.array(z.string().min(1)).min(1).max(LIST_LIMITS.targets),
 });
 
 export type InitiativeReorderBody = z.infer<typeof initiativeReorderSchema>;

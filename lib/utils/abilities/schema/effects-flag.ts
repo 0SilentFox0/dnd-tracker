@@ -18,17 +18,21 @@ import {
 import { SYSTEM_FLAG_SCHEMAS } from './system-flags';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
+import { LIST_LIMITS } from '@/lib/constants/list-limits';
 import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 
 export const AbilityKeySchema = z.enum(ABILITY_KEYS);
 
 const SkillKeySchema = z.enum(SKILL_KEYS);
 
-const SkillsOrAll = z.union([z.literal('all'), z.array(SkillKeySchema).min(1)]);
+const SkillsOrAll = z.union([
+    z.literal('all'),
+    z.array(SkillKeySchema).max(LIST_LIMITS.parts).min(1),
+]);
 
 const AbilitiesOrAll = z.union([
     z.literal('all'),
-    z.array(AbilityKeySchema).min(1),
+    z.array(AbilityKeySchema).max(LIST_LIMITS.parts).min(1),
 ]);
 
 const creatureTypeList = z
@@ -91,7 +95,7 @@ export const FlagSchema = z.discriminatedUnion('flag', [
     z.object({
         ...flagBase,
         flag: z.literal('castSpellOnHit'),
-        spellIds: z.array(z.string().min(1)).min(1),
+        spellIds: z.array(z.string().min(1)).max(LIST_LIMITS.refs).min(1),
         chance: z.number().int().min(1).max(100).optional(),
         attackKind: z.enum(ATTACK_KINDS).optional(),
     }),
@@ -101,7 +105,7 @@ export const FlagSchema = z.discriminatedUnion('flag', [
         // old records may hold "magic" — spells never trigger retaliation
         attackKinds: z.preprocess(
             (v) => (Array.isArray(v) ? v.filter((k) => k !== 'magic') : v),
-            z.array(z.enum(ATTACK_KINDS))
+            z.array(z.enum(ATTACK_KINDS)).max(LIST_LIMITS.parts)
         ),
         bonusPercent: z.number().min(0),
     }),
@@ -110,7 +114,10 @@ export const FlagSchema = z.discriminatedUnion('flag', [
         flag: z.literal('thorns'),
         damage: z.number().int().min(1).max(500),
         damageType: z.string().min(1),
-        attackKinds: z.array(z.enum(ATTACK_KINDS)).min(1),
+        attackKinds: z
+            .array(z.enum(ATTACK_KINDS))
+            .max(LIST_LIMITS.parts)
+            .min(1),
         whileTempHp: z.boolean().optional(),
         upcastDamage: z.number().int().min(1).max(100).optional(),
     }),
@@ -118,7 +125,11 @@ export const FlagSchema = z.discriminatedUnion('flag', [
         ...flagBase,
         flag: z.literal('spellTargeting'),
         mode: z.enum(['area', 'all']),
-        spellIds: z.array(z.string().min(1)).min(1).optional(),
+        spellIds: z
+            .array(z.string().min(1))
+            .max(LIST_LIMITS.refs)
+            .min(1)
+            .optional(),
         school: z.string().min(1).optional(),
         maxTargets: z.number().int().min(2).optional(),
         maxLevel: z.number().int().min(1).max(9).optional(),
@@ -147,7 +158,11 @@ export const FlagSchema = z.discriminatedUnion('flag', [
         ...flagBase,
         flag: z.literal('extraSummons'),
         count: z.number().int().min(1).max(5),
-        spellIds: z.array(z.string().min(1)).min(1).optional(),
+        spellIds: z
+            .array(z.string().min(1))
+            .max(LIST_LIMITS.refs)
+            .min(1)
+            .optional(),
     }),
     z.object({ ...flagBase, flag: z.literal('piercingShot') }),
     z.object({
@@ -167,12 +182,16 @@ export const FlagSchema = z.discriminatedUnion('flag', [
         ...linkableFlagBase,
         flag: z.literal('saveDisadvantage'),
         abilities: AbilitiesOrAll,
-        vsTags: z.array(z.enum(SAVE_SOURCE_TAGS)).min(1).optional(),
+        vsTags: z
+            .array(z.enum(SAVE_SOURCE_TAGS))
+            .max(LIST_LIMITS.parts)
+            .min(1)
+            .optional(),
     }),
     z.object({
         ...flagBase,
         flag: z.literal('autoFailSave'),
-        abilities: z.array(AbilityKeySchema).min(1),
+        abilities: z.array(AbilityKeySchema).max(LIST_LIMITS.parts).min(1),
     }),
     z.object({
         ...linkableFlagBase,
@@ -191,7 +210,11 @@ export const FlagSchema = z.discriminatedUnion('flag', [
     z.object({
         ...flagBase,
         flag: z.literal('cunningAction'),
-        actions: z.array(z.enum(CUNNING_ACTION_KEYS)).min(1).optional(),
+        actions: z
+            .array(z.enum(CUNNING_ACTION_KEYS))
+            .max(LIST_LIMITS.parts)
+            .min(1)
+            .optional(),
     }),
     z.object({ ...flagBase, flag: z.literal('critImmunity') }),
     z.object({ ...flagBase, flag: z.literal('passesWalls') }),
@@ -208,6 +231,7 @@ export const FlagSchema = z.discriminatedUnion('flag', [
                         z.enum(['fear', 'berserk', 'charm']),
                     ])
                 )
+                .max(LIST_LIMITS.parts)
                 .min(1),
         ]),
     }),

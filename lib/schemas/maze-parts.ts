@@ -14,6 +14,7 @@ import {
     squareEdgeKeySchema,
 } from '@/lib/schemas/grid-keys';
 import { mapLookSchema } from '@/lib/schemas/look-parts';
+import { boundedRecord } from '@/lib/utils/common/bounded-record';
 
 export const mazeShapeSchema = z.enum(MAZE_SHAPES);
 
@@ -95,19 +96,16 @@ export const mazeSchema = z.object({
     difficulty: mazeDifficultySchema,
     teleports: z.array(z.tuple([mapCellSchema, mapCellSchema])).max(20),
     fog: z.array(cellKeySchema).max(MAP_LIMITS.maxTerrainCells),
-    marks: z
-        .record(
-            cellKeySchema,
-            z.object({
-                symbol: mazeMarkSymbolSchema,
-                color: hexColorSchema(),
-                by: z.string().max(64),
-            })
-        )
-        .refine(
-            (m) => Object.keys(m).length <= MAP_LIMITS.maxTerrainCells,
-            'battleSetup.validation.tooManyMarks'
-        ),
+    marks: boundedRecord(
+        z.object({
+            symbol: mazeMarkSymbolSchema,
+            color: hexColorSchema(),
+            by: z.string().max(64),
+        }),
+        MAP_LIMITS.maxTerrainCells,
+        cellKeySchema,
+        'battleSetup.validation.tooManyMarks'
+    ),
     dark: z.boolean(),
     ...mazeStateFlags,
 });

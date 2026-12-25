@@ -15,6 +15,7 @@ import {
     WeaponOverrideSchema,
 } from './schema-cast-effects';
 
+import { LIST_LIMITS } from '@/lib/constants/list-limits';
 import { ZONE_MAX_ROUNDS } from '@/lib/constants/spells';
 import { GRAPPLED_BY_CASTER, TARGETING_BOUNDS } from '@/lib/constants/spells';
 import { FormulaSchema } from '@/lib/utils/abilities/schema/common';
@@ -276,8 +277,8 @@ export const SpellDefinitionSchema = z
         casting: SpellCastingTimeSchema.optional(),
         targeting: SpellTargetingSchema,
         resolution: SpellResolutionSchema,
-        effects: z.array(SpellEffectSchema),
-        raceModifiers: z.array(RaceModifierSchema),
+        effects: z.array(SpellEffectSchema).max(LIST_LIMITS.parts),
+        raceModifiers: z.array(RaceModifierSchema).max(LIST_LIMITS.parts),
         stackable: z.boolean().optional(),
         maxStacks: z.number().int().min(1).max(10).optional(),
         concentration: z.boolean().optional(),

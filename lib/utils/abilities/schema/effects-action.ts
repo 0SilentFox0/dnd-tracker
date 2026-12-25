@@ -11,11 +11,17 @@ import {
     RESTRICTED_ACTION_KINDS,
 } from './kinds';
 
+import { LIST_LIMITS } from '@/lib/constants/list-limits';
+
 export const GrantActionSchema = z
     .object({
         kind: z.literal('grantAction'),
         extraActions: z.number().int().min(1).optional(),
-        only: z.array(z.enum(RESTRICTED_ACTION_KINDS)).min(1).optional(),
+        only: z
+            .array(z.enum(RESTRICTED_ACTION_KINDS))
+            .max(LIST_LIMITS.parts)
+            .min(1)
+            .optional(),
         itemAttacks: z.number().int().min(1).max(4).optional(),
         free: z.literal(true).optional(),
         refreshAction: z.boolean().optional(),

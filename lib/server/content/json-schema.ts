@@ -2,6 +2,7 @@ import { z, type ZodType } from 'zod';
 
 import 'server-only';
 import '@/lib/server/systems/registry';
+import { LIST_LIMITS } from '@/lib/constants/list-limits';
 import {
     ChoiceSchema,
     FeatPrerequisiteSchema,
@@ -159,6 +160,16 @@ const stripMeta = (s: object): Record<string, unknown> => {
 export const inputJsonSchema = (schema: ZodType) =>
     stripMeta(z.toJSONSchema(schema, { io: 'input', unrepresentable: 'any' }));
 
+const FLOOD_LIMITS: ReadonlySet<number> = new Set(Object.values(LIST_LIMITS));
+
+/** A limit no real list or key comes near tells the reader nothing and costs size */
+const withoutFloodLimit = (schema: z.core.JSONSchema.BaseSchema) => {
+    if (FLOOD_LIMITS.has(schema.maxItems ?? 0)) delete schema.maxItems;
+
+    if (typeof schema.propertyNames === 'object')
+        delete schema.propertyNames.maxLength;
+};
+
 export function toJsonSchemas(
     entries: ReadonlyArray<Entry>,
     opts: { uriPrefix?: string; factor?: boolean } = {}
@@ -175,6 +186,7 @@ export function toJsonSchemas(
         io: 'input',
         unrepresentable: 'any',
         uri: (id) => `${prefix}${id}`,
+        override: ({ jsonSchema }) => withoutFloodLimit(jsonSchema),
     });
 
     const components = Object.fromEntries(
