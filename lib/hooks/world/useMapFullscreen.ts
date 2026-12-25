@@ -17,9 +17,11 @@ export function useMapFullscreen() {
         const prev = root.style.overflow;
 
         root.style.overflow = 'hidden';
+        root.dataset.mapFullscreen = '';
 
         return () => {
             root.style.overflow = prev;
+            delete root.dataset.mapFullscreen;
         };
     }, [full]);
 

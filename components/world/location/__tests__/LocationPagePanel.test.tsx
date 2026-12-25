@@ -314,6 +314,16 @@ describe('LocationPagePanel non-modal behaviour', () => {
         ).toBeTruthy();
     });
 
+    it('rises over a map in full screen only, so that toasts stay over the page elsewhere', async () => {
+        renderOpen();
+        await screen.findByText('Founded by dwarves');
+
+        const { classList } = screen.getByRole('dialog', { name: 'Town' });
+
+        expect(classList).toContain('[:root[data-map-fullscreen]_&]:z-50');
+        expect(classList).toContain('z-40');
+    });
+
     it('docks flush below the real header bottom and cleans up', async () => {
         const header = document.createElement('header');
 

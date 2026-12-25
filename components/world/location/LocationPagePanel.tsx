@@ -21,8 +21,13 @@ const PANEL_WIDTH = 'max(22rem, min(46rem, 65vw))';
 const SHEET_MOTION =
     'hud-form max-lg:z-50 duration-200 data-[state=closed]:animate-out data-[state=open]:animate-in motion-reduce:animate-none';
 
+/** The map in full screen covers the header at z-50; elsewhere toasts (z-50) stay over the page. */
+const OVER_FULLSCREEN =
+    ' [:root[data-map-fullscreen]_&]:top-0 [:root[data-map-fullscreen]_&]:z-50';
+
 const DESKTOP_CLASS =
     SHEET_MOTION +
+    OVER_FULLSCREEN +
     ' right-0 top-[var(--world-location-top,var(--app-header-h))] w-[min(46rem,65vw)] min-w-[22rem] data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right';
 
 const MOBILE_CLASS =

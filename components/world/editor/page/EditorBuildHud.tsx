@@ -31,11 +31,15 @@ export function EditorBuildHud({
 
     const { tool } = editor.tools.drawing;
 
-    const { layers, handlers, actions, selected } = editor;
+    const { layers, handlers, actions, selected, enemy } = editor;
 
     const travelLabel = t('travel.kinds.travel');
 
     const pictured = d.markers.find((m) => m.id === pictureFor);
+
+    // a selected pin has a page of its own, and two drafts of one place would conflict
+    if (pictureFor && (selected.id || enemy.selected || !pictured))
+        setPictureFor(null);
 
     return (
         <>

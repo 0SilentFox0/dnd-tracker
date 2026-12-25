@@ -35,6 +35,27 @@ describe('useMapFullscreen', () => {
         expect(document.documentElement.style.overflow).toBe('scroll');
     });
 
+    it('marks the document while full, so that what opens from the map can rise above it', () => {
+        const { dataset } = document.documentElement;
+
+        const { result, unmount } = renderHook(() => useMapFullscreen());
+
+        expect(dataset.mapFullscreen).toBeUndefined();
+
+        act(() => result.current.toggle());
+
+        expect(dataset.mapFullscreen).toBe('');
+
+        act(() => result.current.exit());
+
+        expect(dataset.mapFullscreen).toBeUndefined();
+
+        act(() => result.current.toggle());
+        unmount();
+
+        expect(dataset.mapFullscreen).toBeUndefined();
+    });
+
     it('restores the overflow on unmount', () => {
         const { result, unmount } = renderHook(() => useMapFullscreen());
 
