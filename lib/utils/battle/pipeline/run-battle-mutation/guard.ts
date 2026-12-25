@@ -10,6 +10,7 @@ import { BattleAccess, BattleOperationError } from './types';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { BattleStatus } from '@/lib/constants/battle';
 import type { Rng } from '@/lib/utils/abilities/engine/core/types';
+import { safeParseInput } from '@/lib/utils/api/safe-parse-input';
 import { controls, currentOf } from '@/lib/utils/battle/common/control';
 import { counterPendingOf } from '@/lib/utils/battle/counter/pending';
 import { modeBlockedText } from '@/lib/utils/battle/modes/server';
@@ -59,9 +60,11 @@ export function withoutVersion(raw: unknown): unknown {
 
 /** Schemas that declare expectedVersion see it; strict ones that do not get the body without it. */
 function parseBody<TBody>(schema: ZodType<TBody>, raw: unknown) {
-    const direct = schema.safeParse(raw);
+    const direct = safeParseInput(schema, raw);
 
-    return direct.success ? direct : schema.safeParse(withoutVersion(raw));
+    return direct.success
+        ? direct
+        : safeParseInput(schema, withoutVersion(raw));
 }
 
 /** Membership and body parsing; nothing is mutated yet. */

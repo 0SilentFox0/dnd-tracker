@@ -6,8 +6,11 @@ import { ParticipantSide } from '@/lib/constants/battle';
 import { BODY_LIMITS } from '@/lib/constants/body-limits';
 import { getRequestLocale } from '@/lib/i18n/request-locale';
 import { textRef } from '@/lib/i18n/text-ref';
+import { planUpdateBodySchema } from '@/lib/schemas/battle-plan';
+import { castSpellSchema } from '@/lib/schemas/battles';
 import { getBattleOperation } from '@/lib/server/battles/operations';
 import { runBattleMutation } from '@/lib/server/battles/run-mutation';
+import { ZOD_SIZE_FIRST } from '@/lib/test/zod-size-first';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { eventTextOf } from '@/lib/utils/battle/log/__tests__/event-text';
@@ -411,6 +414,75 @@ describe('runBattleMutation', () => {
 
         expect(res.status).toBe(422);
         expect(await res.json()).toMatchObject({ code: 'wrong_status' });
+    });
+
+    describe('a wrong body', () => {
+        const answer = async (schema: z.ZodType, body: unknown) => {
+            const mutate = vi.fn();
+
+            const res = await runBattleMutation(
+                req(body),
+                { params, access: 'member', schema, mutate },
+                deps()
+            );
+
+            const text = await res.text();
+
+            expect(res.status).toBe(400);
+            expect(mutate).not.toHaveBeenCalled();
+            expect(text.length).toBeLessThan(20_000);
+
+            return JSON.parse(text).issues as { path: unknown[] }[];
+        };
+
+        it.skipIf(!ZOD_SIZE_FIRST).each<[string, z.ZodType, unknown]>([
+            [
+                'targets and dice past the limit',
+                castSpellSchema,
+                {
+                    casterId: 'a',
+                    spellId: 'b',
+                    targetIds: Array(200_000).fill(0),
+                    diceRolls: Array(100_000).fill('x'),
+                },
+            ],
+            [
+                '120 000 wrong cells within the limits',
+                planUpdateBodySchema,
+                {
+                    triggers: Array(30).fill({
+                        id: 'a',
+                        label: '',
+                        when: { type: 'roundStart', round: 1 },
+                        conditions: [],
+                        actions: Array(10).fill({
+                            type: 'terrain',
+                            kind: 'wall',
+                            cells: Array(400).fill('x'),
+                        }),
+                    }),
+                },
+            ],
+        ])(
+            'a flood stops at the first error: %s',
+            async (_name, schema, body) => {
+                expect((await answer(schema, body)).length).toBeLessThan(5);
+            }
+        );
+
+        it('a small one still gets all its errors', async () => {
+            const issues = await answer(castSpellSchema, {
+                casterId: 1,
+                spellId: 2,
+                targetIds: [3],
+            });
+
+            expect(issues.map((i) => i.path.join('.'))).toEqual([
+                'casterId',
+                'spellId',
+                'targetIds.0',
+            ]);
+        });
     });
 
     it('невалідне тіло — 400, mutate не викликається', async () => {

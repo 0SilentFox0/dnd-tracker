@@ -13,6 +13,7 @@ import { planUpdateBodySchema } from '@/lib/schemas/battle-plan';
 import { castSpellSchema, createBattleSchema } from '@/lib/schemas/battles';
 import { mapArtSaveSchema } from '@/lib/schemas/map-art';
 import { saveScenarioContentSchema } from '@/lib/schemas/scenario';
+import { ZOD_SIZE_FIRST } from '@/lib/test/zod-size-first';
 import { boundedRecord } from '@/lib/utils/common/bounded-record';
 
 const ANSWER_MAX = 20_000;
@@ -50,16 +51,7 @@ const mapWith = (over: object, header: object = {}) => ({
     ...over,
 });
 
-const sizeComesFirst = (() => {
-    const parsed = vi.fn(() => true);
-
-    z.array(z.unknown().refine(parsed)).max(0).safeParse([1]);
-
-    return parsed.mock.calls.length === 0;
-})();
-
-// zod below 4.6.6 parses every entry before it looks at the size, and has no way to stop at the first error
-describe.skipIf(!sizeComesFirst)('a flood is refused before it is read', () => {
+describe.skipIf(!ZOD_SIZE_FIRST)('a flood is refused before it is read', () => {
     it.each<[string, z.ZodType, unknown]>([
         [
             '4.5 MB of walls',
