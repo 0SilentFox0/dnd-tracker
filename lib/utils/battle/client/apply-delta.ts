@@ -50,11 +50,27 @@ function mergeSection<T extends object>(
     return patch ? { ...current, ...patch } : current;
 }
 
+function withoutCleared(
+    p: BattleParticipant,
+    cleared: readonly string[] | undefined
+): BattleParticipant {
+    if (!cleared?.length) return p;
+
+    const battleData = Object.fromEntries(
+        Object.entries(p.battleData).filter(([key]) => !cleared.includes(key))
+    ) as BattleParticipant['battleData'];
+
+    return { ...p, battleData };
+}
+
 export function mergeParticipantPatch(
     current: BattleParticipant,
     patch: BattleParticipantPatch
 ): BattleParticipant {
-    const { battleData } = patch.unplaced ? withoutPosition(current) : current;
+    const { battleData } = withoutCleared(
+        patch.unplaced ? withoutPosition(current) : current,
+        patch.cleared
+    );
 
     return {
         basicInfo: mergeSection(current.basicInfo, patch.basicInfo),

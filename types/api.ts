@@ -104,6 +104,8 @@ export type BattleParticipantPatch = {
     id: string;
     /** The party lost sight of it: its cell goes, `battleData` cannot say that a field is gone */
     unplaced?: true;
+    /** Fields of `battleData` that are gone */
+    cleared?: string[];
 } & {
     [K in keyof BattleParticipant]?: Partial<BattleParticipant[K]>;
 };
@@ -129,6 +131,8 @@ export interface ClientBattleDelta {
         /** `null` removes the key */
         look?: MapLook | null;
         lights?: MapLight[] | null;
+        /** Lamps taken out by their old place and put in at their new one; `lights` when their order changed */
+        lamps?: { add: [number, MapLight][]; remove: number[] };
         terrain?: TerrainDiff;
         spellZones?: RecordDiff<SpellZoneRuntime>;
         sensors?: RecordDiff<SpellSensor>;

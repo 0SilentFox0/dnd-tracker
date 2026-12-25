@@ -42,6 +42,12 @@ const CORE_PATCHABLE_FIELDS = {
         'ammo',
         'reload',
         'system',
+        // of the snapshot, reset by the start of a turn: a whole participant for them would not fit a message
+        'legendary',
+        'extraMovement',
+        'readied',
+        'attacksLeft',
+        'boundAttacks',
     ],
     actionFlags: [
         'hasUsedAction',
@@ -60,13 +66,50 @@ export const PATCHABLE_PARTICIPANT_FIELDS: PatchableFields = {
     battleData: [...CORE_PATCHABLE_FIELDS.battleData, ...modePatchableFields],
 };
 
+/** Fields of `battleData` whose removal a patch can tell; any other one takes the whole participant */
+const CLEARABLE: ReadonlySet<string> = new Set([
+    'forcedAction',
+    'restrictedActions',
+    'returnedThisTurn',
+    'extraMovement',
+    'readied',
+    'attacksLeft',
+    'boundAttacks',
+]);
+
 export const FULL_PARTICIPANT = 'full';
+
+function withoutPatched(p: BattleParticipant): Record<string, unknown> {
+    const out: Record<string, unknown> = { ...p };
+
+    for (const [section, fields] of Object.entries(
+        PATCHABLE_PARTICIPANT_FIELDS
+    )) {
+        const rest = { ...asRecord(out[section]) };
+
+        for (const field of fields) delete rest[field as string];
+
+        out[section] = rest;
+    }
+
+    return out;
+}
+
+/** Whether nothing but patched fields differs, whichever column of the store holds them */
+export const isToldByPatch = (
+    before: BattleParticipant,
+    after: BattleParticipant
+): boolean =>
+    stableStringify(withoutPatched(before)) ===
+    stableStringify(withoutPatched(after));
 
 export function buildParticipantPatch(
     before: BattleParticipant,
     after: BattleParticipant
 ): BattleParticipantPatch | typeof FULL_PARTICIPANT | null {
     const patch: Record<string, Record<string, unknown>> = {};
+
+    const cleared: string[] = [];
 
     for (const [section, fields] of Object.entries(
         PATCHABLE_PARTICIPANT_FIELDS
@@ -79,13 +122,23 @@ export function buildParticipantPatch(
             if (stableStringify(prev[field]) === stableStringify(next[field]))
                 continue;
 
-            if (next[field] === undefined) return FULL_PARTICIPANT;
+            if (next[field] === undefined) {
+                if (section !== 'battleData' || !CLEARABLE.has(field as string))
+                    return FULL_PARTICIPANT;
+
+                cleared.push(field as string);
+                continue;
+            }
 
             patch[section] = { ...patch[section], [field]: next[field] };
         }
     }
 
-    return Object.keys(patch).length === 0
+    return Object.keys(patch).length === 0 && cleared.length === 0
         ? null
-        : { id: after.basicInfo.id, ...patch };
+        : {
+              id: after.basicInfo.id,
+              ...patch,
+              ...(cleared.length > 0 && { cleared }),
+          };
 }

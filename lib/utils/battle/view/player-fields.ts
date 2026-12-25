@@ -267,6 +267,7 @@ export const PATCH_FIELDS = publicFields<BattleParticipantPatch>({
     battleData: 'projected',
     actionFlags: 'projected',
     unplaced: 'public',
+    cleared: 'projected',
 });
 
 export const SCENE_FIELDS = publicFields<BattleScene>({
@@ -388,6 +389,7 @@ export const DELTA_SCENE_FIELDS = publicFields<ClientBattleDelta['scene']>({
     map: 'projected',
     look: 'projected',
     lights: 'projected',
+    lamps: 'projected',
     terrain: 'projected',
     spellZones: 'projected',
     sensors: 'projected',

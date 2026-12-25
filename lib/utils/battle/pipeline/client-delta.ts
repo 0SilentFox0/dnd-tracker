@@ -11,6 +11,7 @@ import type { BattleMeta, BattleSceneState } from '@/lib/utils/battle/store';
 import {
     buildParticipantPatch,
     FULL_PARTICIPANT,
+    isToldByPatch,
 } from '@/lib/utils/battle/store';
 import { planHolds } from '@/lib/utils/battle/turn/victory';
 import type { BattleKnowledge } from '@/lib/utils/battle/view/knowledge';
@@ -121,7 +122,9 @@ export function buildClientDelta(args: {
                 old.basicInfo.controlledBy !== p.basicInfo.controlledBy);
 
         const patch =
-            old && !full.has(p.basicInfo.id) && !reprojected
+            old &&
+            !reprojected &&
+            (!full.has(p.basicInfo.id) || isToldByPatch(old, p))
                 ? buildParticipantPatch(old, p)
                 : FULL_PARTICIPANT;
 

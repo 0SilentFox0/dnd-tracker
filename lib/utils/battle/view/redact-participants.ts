@@ -293,7 +293,10 @@ function redactPatch(
     const { basicInfo, abilities, combatStats, battleData, actionFlags } =
         patch;
 
+    const cleared = patch.cleared?.filter((key) => BATTLE_DATA_FIELDS.has(key));
+
     return projectFields(patch, PATCH_FIELDS, {
+        cleared: filled(cleared),
         basicInfo: basicInfo && projectFields(basicInfo, BASIC_INFO_FIELDS),
         abilities: filled(
             abilities &&
