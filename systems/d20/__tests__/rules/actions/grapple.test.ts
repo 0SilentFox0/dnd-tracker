@@ -7,10 +7,6 @@ import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { runCoreAction } from '@/lib/utils/battle/actions/dispatch';
 import { hasCondition } from '@/lib/utils/battle/conditions';
-import {
-    grappledBy,
-    releaseGrapples,
-} from '@/lib/utils/battle/conditions/grapple-links';
 import { edgeKeyBetween } from '@/lib/utils/battle/grid/edge-keys';
 import { pathTo, reachable } from '@/lib/utils/battle/grid/path';
 import { awayStep } from '@/lib/utils/battle/grid/push';
@@ -19,6 +15,10 @@ import {
     contest,
     releaseInvalidGrapples,
 } from '@/systems/d20/rules/actions/grapple';
+import {
+    grappledBy,
+    releaseGrapples,
+} from '@/systems/d20/rules/actions/grapple/links';
 import { applyCondition5e } from '@/systems/d20/rules/conditions/apply';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';

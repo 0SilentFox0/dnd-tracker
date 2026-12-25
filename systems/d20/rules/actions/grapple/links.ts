@@ -1,14 +1,10 @@
 import {
-    GRAPPLE_KEY_PREFIX,
-    grappledBy,
-    grappleKey,
-    releaseGrapples,
-} from '@/lib/utils/battle/conditions/grapple-links';
-import {
     canStand,
+    findParticipant,
     hasCondition,
     isActive,
     isAdjacentOnMap,
+    removeEffects,
     replaceParticipant,
     textRef,
 } from '@/lib/utils/battle/kit';
@@ -16,7 +12,58 @@ import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';
 
-export { grappleKey };
+const GRAPPLE_KEY_PREFIX = 'core:grapple:';
+
+export const grappleKey = (grapplerId: string) =>
+    `${GRAPPLE_KEY_PREFIX}${grapplerId}`;
+
+export function grappledBy(
+    ps: BattleParticipant[],
+    grapplerId: string
+): BattleParticipant[] {
+    return ps.filter((p) =>
+        p.battleData.activeEffects.some(
+            (e) => e.abilityKey === grappleKey(grapplerId)
+        )
+    );
+}
+
+export function releaseGrapples(
+    ps: BattleParticipant[],
+    grapplerId: string,
+    reason: LogLine,
+    only?: string
+): { participants: BattleParticipant[]; messages: LogLine[] } {
+    const grappler = findParticipant(ps, grapplerId);
+
+    let next = ps;
+
+    const messages: LogLine[] = [];
+
+    for (const target of grappledBy(ps, grapplerId)) {
+        if (only && target.basicInfo.id !== only) continue;
+
+        const { participant } = removeEffects(
+            target,
+            (e) => e.abilityKey === grappleKey(grapplerId)
+        );
+
+        next = replaceParticipant(next, participant);
+        messages.push(
+            textRef('battleActions.grapple.release', {
+                name:
+                    grappler?.basicInfo.name ??
+                    textRef('battleActions.grapple.grappler'),
+                target: target.basicInfo.name,
+                reason: reason
+                    ? textRef('battleActions.grapple.releaseReason', { reason })
+                    : '',
+            })
+        );
+    }
+
+    return { participants: next, messages };
+}
 
 const isGrappleEffect = (
     e: BattleParticipant['battleData']['activeEffects'][number]

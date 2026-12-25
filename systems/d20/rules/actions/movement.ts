@@ -1,6 +1,5 @@
 import { planDrag } from './grapple';
 
-import { releaseGrapples } from '@/lib/utils/battle/conditions/grapple-links';
 import {
     actionReason,
     actionsOf,
@@ -15,6 +14,7 @@ import {
 } from '@/lib/utils/battle/kit';
 import type { NewBattleEvent } from '@/lib/utils/battle/store/types';
 import type { MoveHookResult } from '@/lib/utils/rules/systems/types';
+import { releaseGrapples } from '@/systems/d20/rules/actions/grapple/links';
 import type { LogLine } from '@/types/text';
 
 function runMoveHooks(input: MovementInput): MoveHookResult | null {

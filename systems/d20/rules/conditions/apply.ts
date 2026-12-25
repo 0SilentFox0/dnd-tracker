@@ -6,7 +6,6 @@ import {
 } from './registry';
 
 import { CombatStatus, EffectMarker } from '@/lib/constants/battle';
-import { releaseGrapples } from '@/lib/utils/battle/conditions/grapple-links';
 import {
     type ApplyConditionOptions,
     type ApplyConditionResult,
@@ -27,6 +26,7 @@ import {
 } from '@/lib/utils/battle/kit';
 import { durationRef } from '@/lib/utils/duration/format';
 import { MAX_EXHAUSTION } from '@/systems/d20/constants/exhaustion';
+import { releaseGrapples } from '@/systems/d20/rules/actions/grapple/links';
 import {
     concentrationBroken,
     dropConcentration,

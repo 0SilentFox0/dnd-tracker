@@ -4,7 +4,6 @@ import '@/lib/test/install-systems';
 import { BattleStatus, ParticipantSide } from '@/lib/constants/battle';
 import { makeEffect } from '@/lib/utils/abilities/__tests__/fixtures';
 import { placed, testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
-import { grappleKey } from '@/lib/utils/battle/conditions/grapple-links';
 import { edgeKeyBetween } from '@/lib/utils/battle/grid/edge-keys';
 import { cellKey } from '@/lib/utils/battle/grid/geometry';
 import { composeEffectiveMap } from '@/lib/utils/battle/map-storage/effective-map';
@@ -13,6 +12,7 @@ import type { MutationResult } from '@/lib/utils/battle/pipeline/run-battle-muta
 import { settlePhase } from '@/lib/utils/battle/pipeline/run-battle-mutation/settle';
 import type { LoadedBattle } from '@/lib/utils/battle/store';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { grappleKey } from '@/systems/d20/rules/actions/grapple/links';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, BattleMapState } from '@/types/battle-grid';
 

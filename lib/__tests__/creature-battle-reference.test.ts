@@ -4,7 +4,6 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
-import { releaseGrapples } from '@/lib/utils/battle/conditions/grapple-links';
 import { removeEffects } from '@/lib/utils/battle/conditions/query';
 import { fireBurst } from '@/lib/utils/battle/maneuvers/fire-burst';
 import { createBattleParticipantFromUnit } from '@/lib/utils/battle/participant/from-unit';
@@ -25,6 +24,7 @@ import { stableStringify } from '@/lib/utils/common/stable-stringify';
 import type { Ruleset } from '@/lib/utils/rules';
 import { initialRules } from '@/lib/utils/rules/initial-rules';
 import { parseRules } from '@/lib/utils/rules/schema';
+import { releaseGrapples } from '@/systems/d20/rules/actions/grapple/links';
 import type { BattleParticipant } from '@/types/battle';
 
 // The stored-*.json rows are battles saved before 5e left the battle core: never regenerate them.
