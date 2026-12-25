@@ -14,7 +14,6 @@ import { buildClientDelta } from '@/lib/utils/battle/pipeline/client-delta';
 import { deltaFogOf } from '@/lib/utils/battle/pipeline/delta-fog';
 import { buildPusherMessages } from '@/lib/utils/battle/pipeline/pusher-messages';
 import type { BattleSceneState } from '@/lib/utils/battle/store';
-import { readFrame } from '@/lib/utils/battle/view/nameless';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type {
     BattleRefetchSignal,
@@ -174,10 +173,7 @@ export function mutate(
 
         const cached = get(before, view);
 
-        return applyBattleDelta(
-            cached,
-            view.userId ? readFrame(sent, cached, view.userId) : sent
-        );
+        return applyBattleDelta(cached, sent);
     };
 
     return {

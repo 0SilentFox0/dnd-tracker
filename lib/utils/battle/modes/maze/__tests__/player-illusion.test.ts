@@ -11,7 +11,6 @@ import {
     DM,
     get,
     mutate,
-    personalOf,
     type State,
 } from '@/lib/utils/battle/pipeline/__tests__/helpers/secrets';
 import { redactionCtxOf } from '@/lib/utils/battle/pipeline/redaction-ctx';
@@ -188,130 +187,73 @@ describe('two heroes swapped by an illusion', () => {
         expect(read('u3')).toContain('Godric Bold strikes Zehir');
     });
 
-    it('a step of the disguised hero costs nobody a refetch, and the frame names nobody', () => {
-        const { frame, answer, merged, fresh, dm } = mutate(
-            swapped,
-            replace(creature('h2', 'u2', 4, godric.basicInfo)),
-            [hit(20)]
-        );
+    const step = (p: BattleParticipant, x: number) =>
+        replace(creature(p.basicInfo.id, p.basicInfo.controlledBy, x, p.basicInfo));
 
-        expect(JSON.stringify(frame)).not.toMatch(SECRET);
-        expect(personalOf(frame)).toEqual([]);
+    const TELLS = /nameless|personal|\{#|Godric|Vampire|Knight|illusion/;
 
-        for (const [view, name] of [
-            [U1, 'Vampire'],
-            [U2, 'Godric Bold'],
-            [U3, 'Godric Bold'],
-        ] as const) {
-            const cached = merged(view, frame);
+    it('a step of somebody else reads as without an illusion', () => {
+        const told = (state: State) =>
+            mutate(state, {
+                ...state,
+                ps: [zehir, godric, creature('h3', 'u3', 4, cora.basicInfo), orc],
+            });
 
-            expect(cached).toHaveProperty(
-                'initiativeOrder',
-                fresh(view).initiativeOrder
-            );
-            expect(cached).toHaveProperty('battleLog.0.actorName', name);
-            expect(JSON.stringify(cached)).not.toContain('{#');
-            expect(merged(view, answer(view.userId))).toHaveProperty(
-                'initiativeOrder',
-                fresh(view).initiativeOrder
-            );
-        }
+        const { frame, merged, fresh } = told(swapped);
 
-        expect(JSON.stringify(answer('u1'))).not.toMatch(/Godric/);
-        expect(JSON.stringify(dm)).toContain('Godric');
-    });
+        expect(JSON.stringify(frame)).not.toMatch(TELLS);
+        expect(frame).toEqual(told(plain).frame);
 
-    it('a frame without names is no longer than one with them', () => {
-        const step = (map: BattleMapConfig) =>
-            JSON.stringify(
-                mutate(
-                    { map, ps: party },
-                    { map, ps: [zehir, hurt(godric, 12), cora, orc] },
-                    [hit(12)]
-                ).delta
-            ).length;
-
-        const { frame } = mutate(swapped, replace(hurt(godric, 12)), [hit(12)]);
-
-        expect(JSON.stringify(frame).length).toBeLessThanOrEqual(
-            step(swapped.map) + 60
-        );
-    });
-
-    it.each([
-        ['is told by the frame', 1, []],
-        ['a refetch for the deceived player alone', 30, ['u1']],
-    ])('a wound of the disguised hero: %s', (_, hp, personal) => {
-        const sturdy = {
-            ...godric,
-            combatStats: { ...godric.combatStats, currentHp: 40, maxHp: 40 },
-        };
-
-        const { frame, answer, merged, fresh } = mutate(
-            replace(sturdy),
-            replace(hurt(sturdy, hp)),
-            [hit(hp)]
-        );
-
-        expect(personalOf(frame)).toEqual(personal);
-        expect(JSON.stringify(frame)).not.toMatch(SECRET);
-
-        for (const view of [U1, U2, U3].filter(
-            ({ userId }) => !personalOf(frame).includes(userId)
-        ))
+        for (const view of [U1, U2, U3])
             expect(merged(view, frame)).toHaveProperty(
                 'initiativeOrder',
                 fresh(view).initiativeOrder
             );
-
-        expect(merged(U1, answer('u1'))).toHaveProperty(
-            'initiativeOrder',
-            fresh(U1).initiativeOrder
-        );
-    });
-
-    it('an effect of his on somebody else carries the name each player knows', () => {
-        const { frame, answer, merged, fresh } = mutate(
-            swapped,
-            replace(blessed)
-        );
-
-        expect(JSON.stringify(frame)).not.toMatch(SECRET);
-        expect(personalOf(frame)).toEqual([]);
-
-        for (const view of [U1, U2, U3])
-            for (const sent of [frame, answer(view.userId)])
-                expect(merged(view, sent)).toHaveProperty(
-                    'initiativeOrder',
-                    fresh(view).initiativeOrder
-                );
     });
 
     it.each([
-        ['begins', { ...plain, ps: replace(blessed).ps }, replace(blessed)],
-        ['ends', replace(blessed), { ...plain, ps: replace(blessed).ps }],
-    ])('it %s: both deceived players get their view, nobody else hears of it', (_, before, after) => {
-        const { frame, answer, merged, fresh } = mutate(before, after);
+        ['a step of the disguised hero', () => mutate(swapped, step(godric, 4))],
+        [
+            'a wound of the disguised hero',
+            () => mutate(swapped, replace(hurt(godric, 12)), [hit(12)]),
+        ],
+        [
+            'a line of the log about him',
+            () => mutate(swapped, swapped, [hit(20)]),
+        ],
+        [
+            'an effect of his on somebody else',
+            () => mutate(swapped, replace(blessed)),
+        ],
+        [
+            'his whole statblock',
+            () => mutate(swapped, replace(hurt(godric, 12)), [], ['h2']),
+        ],
+        ['the begin of it', () => mutate(plain, swapped)],
+        ['the end of it', () => mutate(swapped, plain)],
+    ])('%s is a bare refetch in the channel', (_, change) => {
+        const { frame, dm } = change();
 
-        expect(personalOf(frame).toSorted()).toEqual(['u1', 'u2']);
-        expect(JSON.stringify(frame)).not.toMatch(SECRET);
-        expect(merged(U3, frame)).toHaveProperty(
-            'initiativeOrder',
-            fresh(U3).initiativeOrder
-        );
+        expect(frame).toMatchObject({ refetch: true });
+        expect(Object.keys(frame).sort()).toEqual([
+            'battleId',
+            'redacted',
+            'refetch',
+            'version',
+        ]);
+        expect(dm).toBeDefined();
+    });
 
-        for (const view of [U1, U2])
+    it('the answer of each player carries the names that player knows', () => {
+        const { answer, merged, fresh } = mutate(swapped, replace(blessed));
+
+        expect(JSON.stringify(answer('u1'))).not.toMatch(/Godric/);
+
+        for (const view of [U1, U2, U3])
             expect(merged(view, answer(view.userId))).toHaveProperty(
                 'initiativeOrder',
                 fresh(view).initiativeOrder
             );
-    });
-
-    it('a whole statblock of the disguised hero never goes to the channel', () => {
-        const { frame, dm } = mutate(swapped, replace(hurt(godric, 12)), [], ['h2']);
-
-        expect(frame).toMatchObject({ refetch: true });
-        expect(JSON.stringify(dm)).toContain('Godric');
     });
 });
 

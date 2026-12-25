@@ -373,7 +373,6 @@ export const DELTA_FIELDS = publicFields<ClientBattleDelta>({
     redacted: 'public',
     // written to the public frame after the projection
     personal: 'hidden',
-    nameless: 'hidden',
 });
 
 export const DELTA_SCENE_FIELDS = publicFields<ClientBattleDelta['scene']>({

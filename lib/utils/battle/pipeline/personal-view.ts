@@ -1,17 +1,12 @@
 import { type DeltaFog, isReadAgain, sightsOf } from './fog-filter';
-import { orderForPlayer } from './player-order';
 
 import { BattleStatus } from '@/lib/constants/battle';
-import {
-    mergeMapDelta,
-    mergeParticipantPatch,
-} from '@/lib/utils/battle/client/apply-delta';
+import { mergeMapDelta } from '@/lib/utils/battle/client/apply-delta';
 import type { FogContext } from '@/lib/utils/battle/fog/participant-visibility';
 import type { PartySight } from '@/lib/utils/battle/fog/party-sight';
 import { modeGuise } from '@/lib/utils/battle/modes/engine';
-import { readFrame, withoutNames } from '@/lib/utils/battle/view/nameless';
 import { mapForPlayer } from '@/lib/utils/battle/view/player-map';
-import { playerViewerOf } from '@/lib/utils/battle/view/visibility';
+import { renamesOf } from '@/lib/utils/battle/view/rename';
 import { playerIdsOf } from '@/lib/utils/battle/vision/lookers';
 import { jsonEqual } from '@/lib/utils/common/stable-stringify';
 import type { Ruleset } from '@/lib/utils/rules/schema';
@@ -50,6 +45,43 @@ function zoneOwners({ ctx, participants }: Roster): string[] {
 const guisedIds = ({ ctx, participants }: Roster, userId: string) =>
     modeGuise(ctx.map, participants, userId)?.ids ?? new Set<string>();
 
+/** Whether the change begins, ends or alters what one of the players takes a participant for */
+function guiseMoved(was: Roster, now: Roster, userIds: string[]): boolean {
+    return userIds.some((userId) => {
+        const [had, has] = [was, now].map(({ ctx, participants }) =>
+            modeGuise(ctx.map, participants, userId)
+        );
+
+        return now.participants.some((p) => {
+            const [old, young] = [had, has].map((g) =>
+                g?.ids.has(p.basicInfo.id) ? g.participant(p) : null
+            );
+
+            return !old !== !young || !jsonEqual(old?.basicInfo, young?.basicInfo);
+        });
+    });
+}
+
+/** Whether the frame speaks of somebody by id, name or part of a name */
+function speaksOf(
+    frame: ClientBattleDelta,
+    ids: ReadonlySet<string>,
+    participants: BattleParticipant[]
+): boolean {
+    const text = JSON.stringify(frame);
+
+    const names = renamesOf(participants, (id) =>
+        ids.has(id) ? { name: '' } : undefined
+    );
+
+    return (
+        [...ids].some((id) => text.includes(`"${id}"`)) ||
+        [...names]
+            .filter(([from, to]) => from !== to)
+            .some(([from]) => text.includes(from))
+    );
+}
+
 function mapTold(
     frame: ClientBattleDelta,
     was: Moment,
@@ -80,52 +112,9 @@ function mapTold(
     );
 }
 
-function guisesTold(
-    frame: ClientBattleDelta,
-    was: Moment,
-    now: Moment,
-    { userId, rules }: { userId: string; rules: Ruleset }
-): boolean {
-    const ids = new Set([...guisedIds(was, userId), ...guisedIds(now, userId)]);
-
-    if (!ids.size) return true;
-
-    const [had, has] = [was, now].map(({ ctx, sight, participants }) =>
-        orderForPlayer(participants, playerViewerOf(userId, participants), {
-            map: ctx.map,
-            rules,
-            dmUserIds: ctx.dmUserIds,
-            sight,
-        })
-    );
-
-    const { patched = [] } = readFrame(
-        frame,
-        { initiativeOrder: had, rules },
-        userId
-    );
-
-    return has
-        .filter((p) => ids.has(p.basicInfo.id))
-        .every((p) => {
-            const { id } = p.basicInfo;
-
-            const cached = had.find((x) => x.basicInfo.id === id);
-
-            const patch = patched.find((x) => x.id === id);
-
-            return (
-                !!cached &&
-                jsonEqual(
-                    patch ? mergeParticipantPatch(cached, patch) : cached,
-                    p
-                )
-            );
-        });
-}
-
 /**
  * The frame of all players when some of them know what the others do not, or take an ally for an enemy.
+ * Whatever touches somebody in disguise becomes a plain refetch, so no frame tells that there is a disguise.
  * `personal` names those it leaves with a wrong scene: applied to what the player had it does not give what the player has now.
  */
 export function sharedFrame(
@@ -160,15 +149,16 @@ export function sharedFrame(
         raw.flatMap((m) => players.flatMap((id) => [...guisedIds(m, id)]))
     );
 
-    const owners = new Set(raw.flatMap(zoneOwners));
-
-    // whoever is sent whole carries his own name and stats
-    if (frame.upserted.some((p) => guised.has(p.basicInfo.id)))
+    if (
+        guised.size &&
+        (guiseMoved(raw[0], raw[1], players) ||
+            speaksOf(frame, guised, order))
+    )
         return 'refetch';
 
-    if (!guised.size && !owners.size) return frame;
+    const owners = new Set(raw.flatMap(zoneOwners));
 
-    const shared = guised.size ? withoutNames(frame, order) : frame;
+    if (!owners.size) return frame;
 
     const sights = sightsOf(fog, mirrored);
 
@@ -179,11 +169,8 @@ export function sharedFrame(
     }));
 
     const personal = players.filter(
-        (userId) =>
-            (owners.has(userId) && !mapTold(shared, was, now, userId)) ||
-            (guised.size > 0 &&
-                !guisesTold(shared, was, now, { userId, rules }))
+        (userId) => owners.has(userId) && !mapTold(frame, was, now, userId)
     );
 
-    return personal.length ? { ...shared, personal } : shared;
+    return personal.length ? { ...frame, personal } : frame;
 }

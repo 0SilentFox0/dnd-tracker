@@ -20,7 +20,6 @@ import {
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { applyScenePatch } from '@/lib/utils/battle/scene-state';
 import type { LoadedBattle } from '@/lib/utils/battle/store';
-import { readFrame } from '@/lib/utils/battle/view/nameless';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type {
     BattleRefetchSignal,
@@ -241,7 +240,7 @@ export async function step(
                 ? 'refetch'
                 : applyBattleDelta(
                       cached,
-                      view.isDM ? sent : readFrame(sent, cached, view.userId)
+                      sent
                   );
 
         expect(merged === 'refetch' ? merged : shownOf(merged)).toEqual(

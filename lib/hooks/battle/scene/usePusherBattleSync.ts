@@ -18,7 +18,6 @@ import {
     userChannelName,
 } from '@/lib/pusher/channels';
 import { missingInPublicDelta } from '@/lib/utils/battle/view';
-import { readFrame } from '@/lib/utils/battle/view/nameless';
 import type {
     BattleRefetchSignal,
     BattleScene,
@@ -41,15 +40,6 @@ const CONNECTION_STATES = new Set([
 ]);
 
 type Signal = ClientBattleDelta | BattleRefetchSignal;
-
-const inOwnWords = (
-    signal: Signal,
-    cached: BattleScene | undefined,
-    userId: string | null
-): Signal =>
-    'refetch' in signal || !cached || !userId
-        ? signal
-        : readFrame(signal, cached, userId);
 
 const missingFor = (
     userId: string,
@@ -118,10 +108,7 @@ export function usePusherBattleSync(
         if (cached?.version !== undefined && signal.version <= cached.version)
             return;
 
-        const next = mergeBattleDelta(
-            cached,
-            inOwnWords(signal, cached, currentUserId)
-        );
+        const next = mergeBattleDelta(cached, signal);
 
         const missing =
             projected && !isDM && currentUserId && cached

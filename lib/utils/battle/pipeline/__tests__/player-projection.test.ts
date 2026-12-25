@@ -141,7 +141,6 @@ const everyDelta = (foe: BattleParticipant): EveryField<ClientBattleDelta> => ({
     planState: { fired: {}, pending: [] },
     redacted: true,
     personal: ['u1'],
-    nameless: true,
 });
 
 const playerDelta = (name: SystemName, fog?: DeltaFog) =>
