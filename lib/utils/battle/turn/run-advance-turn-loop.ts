@@ -92,6 +92,20 @@ function startTurnEntries(
         );
     }
 
+    // temporary HP may have taken it all
+    const hpChange = (oldHp: number, newHp: number): BattleAction['hpChanges'] =>
+        oldHp === newHp
+            ? []
+            : [
+                  {
+                      participantId: participant.basicInfo.id,
+                      participantName: participant.basicInfo.name,
+                      oldHp,
+                      newHp,
+                      change: oldHp - newHp,
+                  },
+              ];
+
     const dotHpAfter =
         turnResult.hazard?.hpBefore ?? participant.combatStats.currentHp;
 
@@ -108,15 +122,7 @@ function startTurnEntries(
                     })),
                 },
                 ...logFields(lineText(turnResult.damageMessages, '; ')),
-                hpChanges: [
-                    {
-                        participantId: participant.basicInfo.id,
-                        participantName: participant.basicInfo.name,
-                        oldHp: before.combatStats.currentHp,
-                        newHp: dotHpAfter,
-                        change: before.combatStats.currentHp - dotHpAfter,
-                    },
-                ],
+                hpChanges: hpChange(before.combatStats.currentHp, dotHpAfter),
             })
         );
     }
@@ -145,15 +151,7 @@ function startTurnEntries(
                     ],
                 },
                 ...logFields(hazard.message),
-                hpChanges: [
-                    {
-                        participantId: participant.basicInfo.id,
-                        participantName: participant.basicInfo.name,
-                        oldHp: hazard.hpBefore,
-                        newHp: hazardHpAfter,
-                        change: hazard.hpBefore - hazardHpAfter,
-                    },
-                ],
+                hpChanges: hpChange(hazard.hpBefore, hazardHpAfter),
             })
         );
     }

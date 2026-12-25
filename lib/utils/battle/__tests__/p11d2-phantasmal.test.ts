@@ -62,7 +62,7 @@ describe('dot.tick sourceTurnStart', () => {
     it('is ignored by the plain start-of-turn pass', () => {
         const v = victim();
 
-        expect(applyDOTEffects(v, [v]).newHp).toBe(40);
+        expect(applyDOTEffects(v, [v]).damage).toBe(0);
     });
 
     it('another source leaves the effect alone', () => {

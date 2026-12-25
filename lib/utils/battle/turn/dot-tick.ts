@@ -1,4 +1,4 @@
-import { applyDOTEffects } from './effects';
+import { takeDots } from './take-dots';
 
 import { CombatStatus } from '@/lib/constants/battle';
 import {
@@ -6,12 +6,7 @@ import {
     replaceParticipant,
 } from '@/lib/utils/abilities/engine/core/participants';
 import type { AbilityRunContext } from '@/lib/utils/abilities/engine/core/types';
-import { dropBreakOnDamage } from '@/lib/utils/abilities/engine/effects/hp';
-import {
-    damageTakenEvent,
-    emitAndSettle,
-} from '@/lib/utils/battle/common/emit-events';
-import { applyDamageConsequences } from '@/lib/utils/battle/damage/consequences';
+import { emitAndSettle } from '@/lib/utils/battle/common/emit-events';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 
@@ -47,49 +42,16 @@ export function tickDots(
     )
         return { participants: order, messages: [] };
 
-    const dot = applyDOTEffects(holder, order, ctx.rng, pick);
-
-    const amount = holder.combatStats.currentHp - dot.newHp;
-
-    const hurt = dropBreakOnDamage(
-        {
-            ...holder,
-            combatStats: { ...holder.combatStats, currentHp: dot.newHp },
-        },
-        amount
-    );
-
-    const hit = holder.battleData.activeEffects.find(pick);
-
-    const after =
-        amount > 0
-            ? applyDamageConsequences({
-                  before: holder,
-                  after: hurt,
-                  amount,
-                  rules: ctx.rules,
-                  rng: ctx.rng,
-                  participants: order,
-              })
-            : null;
+    const taken = takeDots(holder, order, ctx, pick);
 
     let participants = replaceParticipant(
-        after?.participants ?? order,
-        after?.participant ?? hurt
+        taken.participants,
+        taken.participant
     );
 
-    const messages = [...dot.damageMessages, ...(after?.messages ?? [])];
+    const messages = [...taken.messages];
 
-    const fired = emitAndSettle(
-        participants,
-        damageTakenEvent({
-            actorId: hit?.source?.participantId ?? null,
-            targetId: id,
-            amount,
-            damageType: hit?.dotDamage?.damageType,
-        }),
-        ctx
-    );
+    const fired = emitAndSettle(participants, taken.event, ctx);
 
     if (fired) {
         participants = fired.participants;

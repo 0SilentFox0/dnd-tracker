@@ -17,8 +17,15 @@ export function applyDOTEffects(
     participants: BattleParticipant[] = [participant],
     rng: () => number = Math.random,
     pick: (e: ActiveEffect) => boolean = (e) => !e.dotDamage?.tick
-): { newHp: number; damageMessages: LogLine[] } {
-    let currentHp = participant.combatStats.currentHp;
+): {
+    damage: number;
+    damageTypes: string[];
+    sourceId: string | null;
+    damageMessages: LogLine[];
+} {
+    let damage = 0;
+
+    const dealt: ActiveEffect[] = [];
 
     const damageMessages: LogLine[] = [];
 
@@ -39,7 +46,10 @@ export function applyDOTEffects(
                 { participants, fromSpell }
             );
 
-            currentHp = Math.max(0, currentHp - finalDamage);
+            damage += finalDamage;
+
+            if (finalDamage > 0) dealt.push(effect);
+
             damageMessages.push(
                 finalDamage === damagePerRound
                     ? textRef('battleLog.turn.dot', {
@@ -60,7 +70,11 @@ export function applyDOTEffects(
     }
 
     return {
-        newHp: currentHp,
+        damage,
+        damageTypes: [
+            ...new Set(dealt.flatMap((e) => e.dotDamage?.damageType ?? [])),
+        ],
+        sourceId: dealt[0]?.source?.participantId ?? null,
         damageMessages,
     };
 }

@@ -275,7 +275,7 @@
     "lib/utils/battle/spell/resolve-source.ts#resolveSpellSource": 182,
     "lib/utils/battle/spell/terrain-effects.ts#spellTerrainEffects": 133,
     "lib/utils/battle/spell/zone-triggers.ts#spellZonesMove": 125,
-    "lib/utils/battle/turn/run-advance-turn-loop.ts#startTurnEntries": 148,
+    "lib/utils/battle/turn/run-advance-turn-loop.ts#startTurnEntries": 146,
     "lib/utils/battle/turn/turn-start.ts#processStartOfTurn": 175,
     "lib/utils/battle/uvtt/parse.ts#parseUvtt": 154,
     "lib/utils/battle/validation/ability-targets.ts#assertAbilityTargets": 121,

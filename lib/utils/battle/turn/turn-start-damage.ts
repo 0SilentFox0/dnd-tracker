@@ -1,10 +1,10 @@
 import {
-    applyDOTEffects,
     applyHOTEffects,
     armEffects,
     countDownAtTurnStart,
 } from './effects';
 import { runTurnHooks } from './hooks';
+import { takeDots } from './take-dots';
 
 import { CombatStatus } from '@/lib/constants/battle';
 import {
@@ -13,7 +13,6 @@ import {
     sitsOutTurn,
 } from '@/lib/utils/abilities/engine/core/participants';
 import type { Rng } from '@/lib/utils/abilities/engine/core/types';
-import { dropBreakOnDamage } from '@/lib/utils/abilities/engine/effects/hp';
 import {
     damageTakenEvent,
     healedEvent,
@@ -149,50 +148,13 @@ function tickDot(
     run: StartOfTurnDamage,
     { rng, rules }: TurnStartCtx
 ): void {
-    const before = run.participant;
+    const taken = takeDots(run.participant, run.others, { rng, rules });
 
-    const dot = applyDOTEffects(before, run.others, rng);
-
-    const amount = before.combatStats.currentHp - dot.newHp;
-
-    const hurt = dropBreakOnDamage(
-        {
-            ...before,
-            combatStats: { ...before.combatStats, currentHp: dot.newHp },
-        },
-        amount
-    );
-
-    const consequences =
-        amount > 0
-            ? applyDamageConsequences({
-                  before,
-                  after: hurt,
-                  amount,
-                  rules,
-                  rng,
-                  participants: run.others,
-              })
-            : null;
-
-    const source = before.battleData.activeEffects.find((e) => e.dotDamage);
-
-    pushEvent(
-        run,
-        damageTakenEvent({
-            actorId: source?.source?.participantId ?? null,
-            targetId: before.basicInfo.id,
-            amount,
-            damageType: source?.dotDamage?.damageType,
-        })
-    );
-    run.participant = consequences?.participant ?? hurt;
-    run.others = consequences?.participants ?? run.others;
+    pushEvent(run, taken.event);
+    run.participant = taken.participant;
+    run.others = taken.participants;
     run.killedByRules = isDead(run.participant);
-    run.damageMessages.push(
-        ...dot.damageMessages,
-        ...(consequences?.messages ?? [])
-    );
+    run.damageMessages.push(...taken.messages);
 }
 
 function runStartHooks(

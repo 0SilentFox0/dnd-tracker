@@ -93,7 +93,7 @@ describe('dot tick timing', () => {
     it('the start-of-turn pass leaves tick dots alone', () => {
         const [hero] = withEffects([dot('turnEnd'), dot('failedSave'), dot()]);
 
-        expect(applyDOTEffects(hero, [hero]).newHp).toBe(33);
+        expect(applyDOTEffects(hero, [hero]).damage).toBe(7);
     });
 });
 
@@ -112,10 +112,10 @@ describe('weakened dice ticks', () => {
             ])[0],
             [],
             () => 0.99
-        ).newHp;
+        ).damage;
 
     it('a rerolled tick is cut by the stored percent', () => {
-        expect(diceDot()).toBe(28);
-        expect(diceDot(30)).toBe(40 - 9);
+        expect(diceDot()).toBe(12);
+        expect(diceDot(30)).toBe(9);
     });
 });
