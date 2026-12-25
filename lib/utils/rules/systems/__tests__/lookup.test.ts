@@ -36,6 +36,12 @@ describe('lookup before an install', () => {
         expect(() => allConditionKeys()).toThrow(SystemNotInstalledError);
     });
 
+    it('allConditionRestacks throws before any install', async () => {
+        const { allConditionRestacks, SystemNotInstalledError } = await fresh();
+
+        expect(() => allConditionRestacks()).toThrow(SystemNotInstalledError);
+    });
+
     it('ruleSystemByKey is undefined and isInstalled false, nothing throws', async () => {
         const { ruleSystemByKey, isInstalled } = await fresh();
 

@@ -33,6 +33,12 @@ vi.mock('@/systems/d20/rules/actions/grapple', () => ({
     runEscape: mocks.runEscape,
 }));
 
+// the d20 modules above are mocked, so no registry is installed here
+vi.mock('@/lib/utils/rules/systems/lookup', async (importOriginal) => ({
+    ...(await importOriginal<object>()),
+    allConditionRestacks: () => [],
+}));
+
 let CORE_ACTION_HANDLERS: typeof import('@/systems/d20/rules/actions/run/handlers').CORE_ACTION_HANDLERS;
 
 // the setup file may already have loaded the real graph, so import after the mocks

@@ -36,6 +36,10 @@ let levelResets: readonly LevelResetPart[] | undefined;
 
 let conditionKeys: readonly string[] | undefined;
 
+type Restack = NonNullable<ResolvedRuleSystem['conditionSet']['restack']>;
+
+let conditionRestacks: readonly Restack[] | undefined;
+
 export function installModules(entries: Entries): void {
     if (
         installed &&
@@ -48,6 +52,7 @@ export function installModules(entries: Entries): void {
     table = undefined;
     levelResets = undefined;
     conditionKeys = undefined;
+    conditionRestacks = undefined;
 }
 
 export function isInstalled(system: SystemSelection): boolean {
@@ -139,14 +144,20 @@ export function allConditionKeys(): readonly string[] {
     ]);
 }
 
-/** `conditionSet.restack` of every installed base: an effect ends where no campaign rules are at hand */
-export const allConditionRestacks = () => [
-    ...new Set(
-        RULE_SYSTEM_KEYS.flatMap(
-            (key) => ruleSystemByKey(key)?.conditionSet.restack ?? []
-        )
-    ),
-];
+/** `conditionSet.restack` of every installed base: an effect ends where no campaign rules are at hand. Throws before any install */
+export function allConditionRestacks(): readonly Restack[] {
+    if (conditionRestacks) return conditionRestacks;
+
+    if (!installed) throw new SystemNotInstalledError('*');
+
+    return (conditionRestacks = [
+        ...new Set(
+            RULE_SYSTEM_KEYS.flatMap(
+                (key) => ruleSystemByKey(key)?.conditionSet.restack ?? []
+            )
+        ),
+    ]);
+}
 
 export const ruleSystemOf = (rules: {
     system: SystemSelection;

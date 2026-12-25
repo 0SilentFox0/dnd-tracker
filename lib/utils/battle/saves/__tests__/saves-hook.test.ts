@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { noSaves } from '../none';
 
+import '@/lib/test/install-systems';
 import { ParticipantSide } from '@/lib/constants/battle';
 import {
     makeEffect,
@@ -36,6 +37,9 @@ vi.mock('@/lib/utils/rules/systems', async (importOriginal) => {
 vi.resetModules();
 
 Object.assign(saves, { ...noSaves, ...hooks, absent: undefined });
+
+// an effect that ends asks every installed base to restack
+await import('@/lib/test/install-systems');
 
 const { castSpell } = await import('@/lib/utils/battle/spell');
 

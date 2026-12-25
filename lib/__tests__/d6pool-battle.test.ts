@@ -53,6 +53,7 @@ vi.mock('@/lib/utils/rules/systems/lookup', async (importOriginal) => ({
     ...(await importOriginal<object>()),
     ruleSystemOf: () => D6POOL_RESOLVED,
     ruleSystemByKey: () => D6POOL_RESOLVED,
+    allConditionRestacks: () => [],
 }));
 
 vi.mock('@/lib/server/systems/lookup', async (importOriginal) => ({
