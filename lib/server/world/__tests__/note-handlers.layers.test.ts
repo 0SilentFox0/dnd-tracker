@@ -9,6 +9,7 @@ const m = vi.hoisted(() => ({
     scope: vi.fn(),
     noteCreate: vi.fn(),
     access: vi.fn(),
+    shown: vi.fn(),
 }));
 
 vi.mock('@/lib/db', () => ({
@@ -32,6 +33,7 @@ vi.mock('@/lib/server/world/travel-store', () => ({
 }));
 vi.mock('@/lib/server/world/view-handlers', () => ({
     readViewerScope: m.scope,
+    shownMapIdOf: m.shown,
 }));
 vi.mock('@/lib/server/world/world-events', () => ({
     publishWorldChanged: vi.fn(),
@@ -138,5 +140,25 @@ describe('createNoteHandler with layers', () => {
 
         expect(res.status).toBe(201);
         expect(m.noteCreate).toHaveBeenCalled();
+    });
+
+    it('allows a note on a map the player knows only from the shared screen', async () => {
+        m.scope.mockResolvedValue({ reveals: [], allowed: new Set() });
+        m.shown.mockResolvedValue('root');
+        m.layers.mockResolvedValue([layer('all')]);
+
+        const res = await createNoteHandler(req(), 'c1');
+
+        expect(res.status).toBe(201);
+    });
+
+    it('rejects a note on a map neither known nor shown', async () => {
+        m.scope.mockResolvedValue({ reveals: [], allowed: new Set() });
+        m.shown.mockResolvedValue('elsewhere');
+        m.layers.mockResolvedValue([layer('all')]);
+
+        const res = await createNoteHandler(req(), 'c1');
+
+        expect(res.status).toBe(403);
     });
 });

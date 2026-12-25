@@ -17,7 +17,10 @@ import {
     updateWorldNote,
 } from '@/lib/server/world/note-write';
 import { activePlayerHeroes } from '@/lib/server/world/travel-store';
-import { readViewerScope } from '@/lib/server/world/view-handlers';
+import {
+    readViewerScope,
+    shownMapIdOf,
+} from '@/lib/server/world/view-handlers';
 import { rowChange } from '@/lib/server/world/world-change';
 import { publishWorldChanged } from '@/lib/server/world/world-events';
 import { errorResponse } from '@/lib/utils/api/api-response';
@@ -33,9 +36,12 @@ async function markerVisibleToPlayer(
     heroIds: string[],
     userId: string
 ): Promise<boolean> {
-    const { reveals, allowed } = await readViewerScope(campaignId, heroIds);
+    const [{ reveals, allowed }, shownMapId] = await Promise.all([
+        readViewerScope(campaignId, heroIds),
+        shownMapIdOf(campaignId),
+    ]);
 
-    if (!allowed.has(marker.mapId)) return false;
+    if (marker.mapId !== shownMapId && !allowed.has(marker.mapId)) return false;
 
     const detail = await readWorldMapDetail(marker.mapId);
 
