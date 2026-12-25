@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import { GoalAuthor, GoalStatus } from '@/lib/constants/characters';
+import { GoalAuthor, GoalKind, GoalStatus } from '@/lib/constants/characters';
 import type { CharacterGoal } from '@/types/character-state';
 
 type DraftGoalsInput =
@@ -29,7 +29,9 @@ export function mergeDraftGoals(
 
     const playerGoals = buildDraftGoals(incoming).map((fresh) => {
         const i = pool.findIndex(
-            (g) => g.text === fresh.text && g.kind === fresh.kind
+            (g) =>
+                g.text === fresh.text &&
+                (g.kind ?? GoalKind.PERSONAL) === fresh.kind
         );
 
         return i < 0 ? fresh : pool.splice(i, 1)[0];
