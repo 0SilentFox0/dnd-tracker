@@ -159,6 +159,49 @@ describe('useRulesForm', () => {
         });
     });
 
+    it('keeps a change made while the save was on its way', async () => {
+        let answer = () => {};
+
+        vi.mocked(updateCampaignRules).mockImplementation(
+            (_id, patch) =>
+                new Promise((resolve) => {
+                    answer = () =>
+                        resolve({
+                            ...DEFAULT_RULES,
+                            ...patch,
+                        } as never);
+                })
+        );
+
+        const { result } = await setup();
+
+        act(() =>
+            result.current.form.set('morale', { enabled: false, cap: 3 })
+        );
+
+        let saving!: Promise<boolean>;
+
+        act(() => {
+            saving = result.current.save();
+        });
+        await waitFor(() => expect(updateCampaignRules).toHaveBeenCalled());
+
+        const items = {
+            ...DEFAULT_RULES.items,
+            enabled: !DEFAULT_RULES.items.enabled,
+        };
+
+        act(() => result.current.form.set('items', items));
+
+        await act(async () => {
+            answer();
+            await saving;
+        });
+
+        expect(result.current.dirtyKeys).toEqual(['items']);
+        expect(result.current.form.data.items).toEqual(items);
+    });
+
     it('reset returns the server data', async () => {
         const { result } = await setup();
 

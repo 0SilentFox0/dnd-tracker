@@ -98,9 +98,19 @@ export function useRulesForm(
             dirtyKeys.map((key) => [key, patchValue(key)])
         ) as RulesetPatch;
 
+        const sent = changes;
+
         try {
             await update.mutateAsync(patch);
-            setChanges({});
+            // what was edited while the request was on its way stays unsaved
+            setChanges((prev) =>
+                Object.fromEntries(
+                    Object.entries(prev).filter(
+                        ([key, value]) =>
+                            sent[key as keyof Ruleset] !== value
+                    )
+                )
+            );
 
             return true;
         } catch (error) {
