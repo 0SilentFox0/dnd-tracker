@@ -4,10 +4,10 @@ import {
     type BattleGeometry,
     cellAtPoint,
     edgeAtPoint,
-    withCellOverride,
+    withCellOverrides,
     withDoorToggled,
     withLightToggled,
-    withWall,
+    withWalls,
 } from '@/lib/utils/terrain/battle-edit';
 import { emptyScene } from '@/lib/utils/terrain/scene';
 
@@ -32,14 +32,14 @@ describe('battle edit helpers', () => {
     });
 
     it('adds and removes walls, removing the door with the wall', () => {
-        let b = withWall(battle(), '1:0:e', 'add');
+        let b = withWalls(battle(), ['1:0:e'], 'add');
 
         b = withDoorToggled(b, '1:0:e');
 
         expect(b.openings['1:0:e']).toMatchObject({ kind: 'door' });
         expect(withDoorToggled(battle(), '1:0:e').openings).toEqual({});
 
-        b = withWall(b, '1:0:e', 'remove');
+        b = withWalls(b, ['1:0:e'], 'remove');
 
         expect(b.walls).toEqual({});
         expect(b.openings).toEqual({});
@@ -53,9 +53,9 @@ describe('battle edit helpers', () => {
     });
 
     it('sets and clears cell overrides', () => {
-        const set = withCellOverride(battle(), { x: 2, y: 1 }, 'none');
+        const set = withCellOverrides(battle(), [{ x: 2, y: 1 }], 'none');
 
         expect(set.cellOverrides).toEqual({ '2:1': 'none' });
-        expect(withCellOverride(set, { x: 2, y: 1 }, null).cellOverrides).toEqual({});
+        expect(withCellOverrides(set, [{ x: 2, y: 1 }], null).cellOverrides).toEqual({});
     });
 });

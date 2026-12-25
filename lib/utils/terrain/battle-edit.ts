@@ -2,7 +2,8 @@ import { MAP_ART_LIMITS } from '@/lib/constants/map-art/limits';
 import { DEFAULT_ART } from '@/lib/constants/map-art/materials';
 import { MAP_LIMITS } from '@/lib/constants/map-limits';
 import { edgeCellsOf, edgeSegment, edgesOfCell } from '@/lib/utils/battle/grid/edge-keys';
-import { cellKey } from '@/lib/utils/battle/grid/geometry';
+import { connectedEdgePath, edgesBetween } from '@/lib/utils/battle/grid/edge-path';
+import { cellKey, cellLine } from '@/lib/utils/battle/grid/geometry';
 import { cellAtUnitPoint, cellCenter, mapSize, UNIT } from '@/lib/utils/battle/grid/layout';
 import { distToSegment } from '@/lib/utils/common/segment';
 import type { GridKind, GridPoint } from '@/types/battle-grid';
@@ -61,21 +62,42 @@ export function edgeAtPoint(g: BattleGeometry, p: Pt): string | null {
     return best && edgeCellsOf(g.grid, best.key).every((c) => inBounds(g, c)) ? best.key : null;
 }
 
-export function withWall(
+/** The connected line of edges of a drag that came to `path` and went on from one point to the next. */
+export function wallPathOn(g: BattleGeometry, path: readonly string[], from: Pt, to: Pt): string[] {
+    // finer than a hand needs: near the middle of a cell the line jumps from one side of it to the other
+    const step = g.size.w / g.cols / 20;
+
+    return connectedEdgePath(g.grid, [...path, ...edgesBetween(from, to, step, (x, y) => edgeAtPoint(g, { x, y }))]);
+}
+
+/** Cells on the way from one point to the next; the way itself may lead outside the map. */
+export function cellsOnWay(g: BattleGeometry, from: Pt, to: Pt): GridPoint[] {
+    const [a, b] = [from, to].map((p) => cellAtUnitPoint(toUnit(g, p), g.grid));
+
+    return cellLine(a, b, g.grid).filter((c) => inBounds(g, c));
+}
+
+export function withWalls(
     battle: TerrainBattle,
-    key: string,
+    keys: readonly string[],
     mode: 'add' | 'remove',
     material: string = DEFAULT_ART.wall
 ): TerrainBattle {
-    if (mode === 'add') {
-        return key in battle.walls ? battle : { ...battle, walls: { ...battle.walls, [key]: material } };
+    const changed = keys.filter((key) => key in battle.walls === (mode === 'remove'));
+
+    if (changed.length === 0) return battle;
+
+    if (mode === 'add')
+        return { ...battle, walls: { ...battle.walls, ...Object.fromEntries(changed.map((key) => [key, material])) } };
+
+    const walls = { ...battle.walls };
+
+    const openings = { ...battle.openings };
+
+    for (const key of changed) {
+        delete walls[key];
+        delete openings[key];
     }
-
-    if (!(key in battle.walls)) return battle;
-
-    const { [key]: _wall, ...walls } = battle.walls;
-
-    const { [key]: _opening, ...openings } = battle.openings;
 
     return { ...battle, walls, openings };
 }
@@ -122,23 +144,22 @@ export function withLightToggled(
     };
 }
 
-/** `null` removes the override so the cell follows the masks again. */
-export function withCellOverride(
+/** `null` removes the override so the cells follow the masks again. */
+export function withCellOverrides(
     battle: TerrainBattle,
-    cell: GridPoint,
+    cells: readonly GridPoint[],
     value: CellOverride | null
 ): TerrainBattle {
-    const key = cellKey(cell);
+    const keys = cells.map(cellKey).filter((key) => (battle.cellOverrides[key] ?? null) !== value);
 
-    if (value === null) {
-        if (!(key in battle.cellOverrides)) return battle;
+    if (keys.length === 0) return battle;
 
-        const { [key]: _gone, ...cellOverrides } = battle.cellOverrides;
+    const cellOverrides = { ...battle.cellOverrides };
 
-        return { ...battle, cellOverrides };
+    for (const key of keys) {
+        if (value === null) delete cellOverrides[key];
+        else cellOverrides[key] = value;
     }
 
-    if (battle.cellOverrides[key] === value) return battle;
-
-    return { ...battle, cellOverrides: { ...battle.cellOverrides, [key]: value } };
+    return { ...battle, cellOverrides };
 }

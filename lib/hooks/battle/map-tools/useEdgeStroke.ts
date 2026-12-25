@@ -12,6 +12,7 @@ import { usePointerDrag } from '@/lib/hooks/common';
 import {
     connectedEdgePath,
     edgeAtScreenPoint,
+    edgesBetween,
     gridOf,
     screenToUnit,
     UNIT,
@@ -45,31 +46,6 @@ function unitPoint(e: PointerEvent) {
     const ctm = svg?.getScreenCTM();
 
     return ctm ? screenToUnit(ctm, e.clientX, e.clientY) : null;
-}
-
-function edgesBetween(
-    map: Dims,
-    from: { x: number; y: number },
-    to: { x: number; y: number }
-): string[] {
-    const steps = Math.max(
-        1,
-        Math.ceil(Math.hypot(to.x - from.x, to.y - from.y) / SAMPLE_STEP)
-    );
-
-    const out: string[] = [];
-
-    for (let i = 1; i <= steps; i++) {
-        const edge = edgeAtScreenPoint(
-            map,
-            from.x + ((to.x - from.x) * i) / steps,
-            from.y + ((to.y - from.y) * i) / steps
-        );
-
-        if (edge) out.push(edge);
-    }
-
-    return out;
 }
 
 export function useEdgeStroke(map: Dims, editing: EdgeEditing) {
@@ -129,7 +105,7 @@ export function useEdgeStroke(map: Dims, editing: EdgeEditing) {
 
             const dims = { cols, rows, gridType };
 
-            const added = edgesBetween(dims, s.last, point);
+            const added = edgesBetween(s.last, point, SAMPLE_STEP, (x, y) => edgeAtScreenPoint(dims, x, y));
 
             s.last = point;
 

@@ -1,15 +1,17 @@
 import { BrickWall, DoorOpen, Lightbulb, MousePointerClick } from 'lucide-react';
 
-import type { TerrainEditorApi, TerrainToolDef } from '@/lib/hooks/terrain';
+import type { TerrainEditorApi, TerrainPoint, TerrainToolDef } from '@/lib/hooks/terrain';
 import {
     cellAtPoint,
     type CellOverride,
+    cellsOnWay,
     edgeAtPoint,
     geometryOf,
-    withCellOverride,
+    wallPathOn,
+    withCellOverrides,
     withDoorToggled,
     withLightToggled,
-    withWall,
+    withWalls,
 } from '@/lib/utils/terrain/battle-edit';
 import type { GridKind } from '@/types/battle-grid';
 import type { TerrainBattle } from '@/types/terrain';
@@ -28,27 +30,34 @@ function update(api: TerrainEditorApi, next: TerrainBattle) {
 
 /** Edits along a held stroke; from press to release they are one undo step. */
 function createBattleStroke() {
-    let before: TerrainBattle | null = null;
+    let held: { before: TerrainBattle; last: TerrainPoint } | null = null;
 
     return {
-        start(battle: TerrainBattle) {
-            before = battle;
+        /** The battle before the stroke and the point it comes from; null when the pointer is not held. */
+        at(phase: 'down' | 'move', battle: TerrainBattle, point: TerrainPoint) {
+            const from = phase === 'down' ? point : held?.last;
+
+            if (!from) return null;
+
+            held = { before: phase === 'down' ? battle : (held?.before ?? battle), last: point };
+
+            return { before: held.before, from };
         },
         draw(api: TerrainEditorApi, next: TerrainBattle) {
-            if (before && next !== api.scene.battle) api.updateScene({ battle: next }, { undoable: false });
+            if (next !== api.scene.battle) api.updateScene({ battle: next }, { undoable: false });
         },
         end(api: TerrainEditorApi) {
             const { battle } = api.scene;
 
-            if (before && battle && battle !== before) api.updateScene({ battle }, { before: { battle: before } });
+            if (held && battle && battle !== held.before) api.updateScene({ battle }, { before: { battle: held.before } });
 
-            before = null;
+            held = null;
         },
     };
 }
 
 export function battleTools({ grid, override, newId, onLimit }: BattleToolContext): TerrainToolDef[] {
-    let wallMode: 'add' | 'remove' | null = null;
+    let wallPath: string[] = [];
 
     const stroke = createBattleStroke();
 
@@ -63,20 +72,20 @@ export function battleTools({ grid, override, newId, onLimit }: BattleToolContex
 
             const g = geometryOf(api.scene, grid);
 
-            if (phase === 'up' || !battle || !g) {
-                wallMode = null;
+            if (phase === 'up' || !battle || !g) return stroke.end(api);
 
-                return stroke.end(api);
-            }
+            if (phase === 'down') wallPath = [];
 
-            if (phase === 'down') stroke.start(battle);
+            const held = stroke.at(phase, battle, point);
 
-            const key = edgeAtPoint(g, point);
+            if (!held) return;
 
-            if (!key) return;
+            wallPath = wallPathOn(g, wallPath, held.from, point);
 
-            wallMode ??= key in battle.walls ? 'remove' : 'add';
-            stroke.draw(api, withWall(battle, key, wallMode));
+            if (wallPath.length === 0) return;
+
+            // from the battle before the stroke: a side wall picked at a corner leaves the path again
+            stroke.draw(api, withWalls(held.before, wallPath, wallPath[0] in held.before.walls ? 'remove' : 'add'));
         },
     };
 
@@ -137,11 +146,9 @@ export function battleTools({ grid, override, newId, onLimit }: BattleToolContex
 
             if (phase === 'up' || !battle || !g) return stroke.end(api);
 
-            if (phase === 'down') stroke.start(battle);
+            const held = stroke.at(phase, battle, point);
 
-            const at = cellAtPoint(g, point);
-
-            if (at) stroke.draw(api, withCellOverride(battle, at, override.value));
+            if (held) stroke.draw(api, withCellOverrides(battle, cellsOnWay(g, held.from, point), override.value));
         },
     };
 
