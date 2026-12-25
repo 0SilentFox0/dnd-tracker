@@ -142,7 +142,7 @@ describe('CritChoiceWaitingBanner', () => {
                                 ? {
                                       action: 'attack',
                                       actorId: 'me',
-                                      triggers: [],
+                                      triggers: [{}],
                                   }
                                 : null,
                         },

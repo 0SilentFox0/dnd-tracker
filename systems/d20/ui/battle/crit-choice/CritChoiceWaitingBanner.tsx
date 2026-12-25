@@ -13,12 +13,17 @@ export function CritChoiceWaitingBanner() {
 
     const { battle, viewer } = useBattleSceneData();
 
-    if (viewer.isDM || !battle.pendingChoice) return null;
-
     const pending = asShownCrit(battle.pendingChoice);
 
-    const ridersWait =
-        !!pending?.riders?.length && pending.triggers.length === 0;
+    // reaction and counter windows and choices of another system have their own notices
+    if (
+        viewer.isDM ||
+        !pending ||
+        (!pending.triggers.length && !pending.riders?.length)
+    )
+        return null;
+
+    const ridersWait = pending.triggers.length === 0;
 
     const holdsAll =
         ridersWait &&

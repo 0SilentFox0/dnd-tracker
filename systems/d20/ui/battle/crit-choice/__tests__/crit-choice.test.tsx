@@ -155,8 +155,11 @@ describe('CritChoiceWaitingBanner', () => {
         }) as unknown as ReturnType<typeof useBattleSceneData>;
 
     it.each([
-        ['a player while the DM is choosing', false, { triggers: [] }, true],
-        ['the DM', true, { triggers: [] }, false],
+        ['a player while the DM is choosing', false, { triggers: [{}] }, true],
+        ['the DM', true, { triggers: [{}] }, false],
+        ['a reaction window', false, { kind: 'reaction', offers: [] }, false],
+        ['a counter window', false, { kind: 'counter', offers: [] }, false],
+        ['a choice of another kind', false, { triggers: [] }, false],
         ['a player with nothing pending', false, null, false],
     ])('%s', (_n, isDM, pending, shown) => {
         vi.mocked(useBattleSceneData).mockReturnValue(scene(isDM, pending));
