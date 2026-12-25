@@ -56,13 +56,23 @@ type ImportRun = {
     deps: ImportDeps;
 };
 
+// each update with effects reads its stored row; up to 500 at once would drain the pool
+const DRY_RUN_PARALLEL = 8;
+
 async function dryRunReport(
     { actor, kind, resource, deps }: ImportRun,
     plans: Plan[]
 ): Promise<ImportReport> {
-    const checked = await Promise.all(
-        plans.map((plan) => checkPlan(resource, actor, plan, deps))
-    );
+    const checked: ImportRowResult[] = [];
+
+    for (let i = 0; i < plans.length; i += DRY_RUN_PARALLEL)
+        checked.push(
+            ...(await Promise.all(
+                plans
+                    .slice(i, i + DRY_RUN_PARALLEL)
+                    .map((plan) => checkPlan(resource, actor, plan, deps))
+            ))
+        );
 
     if (!deps.skipUnchanged) return report(true, checked);
 

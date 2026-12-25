@@ -5,7 +5,10 @@ vi.mock('@/lib/cache/tags', () => ({ invalidateReference: vi.fn() }));
 vi.mock('@/lib/server/content/resources', () => ({ CONTENT_RESOURCES: {} }));
 
 import { createUnitSchema, updateUnitSchema } from '@/lib/schemas/units';
-import { defineResource } from '@/lib/server/content/define-resource';
+import {
+    type AnyContentResource,
+    defineResource,
+} from '@/lib/server/content/define-resource';
 import {
     importContent,
     type ImportDeps,
@@ -171,5 +174,50 @@ describe('importContent slug matching', () => {
 
         expect(writeSlug).not.toHaveBeenCalled();
         expect(create).not.toHaveBeenCalled();
+    });
+});
+
+describe('dry run reads', () => {
+    it('reads the stored rows of the updates a few at a time', async () => {
+        keys = Array.from({ length: 40 }, (_, i) => ({
+            id: `u${i}`,
+            name: `Unit ${i}`,
+            slug: null,
+        }));
+
+        let open = 0;
+
+        let most = 0;
+
+        const find = async () => {
+            most = Math.max(most, ++open);
+            await new Promise((done) => setTimeout(done, 1));
+            open -= 1;
+
+            return {};
+        };
+
+        const report = await importContent(
+            actor,
+            'units',
+            {
+                rows: keys.map((k) => ({ name: k.name })),
+                mode: 'update',
+                dryRun: true,
+            },
+            {
+                ...deps(),
+                resource: () => ({
+                    ...(resource as unknown as AnyContentResource),
+                    find,
+                    effectOwnersOf: () => [{ effects: [{ kind: 'x' }] }],
+                }),
+                checkEffects: async () => {},
+            }
+        );
+
+        expect(report.counts.updated).toBe(40);
+        expect(most).toBeGreaterThan(0);
+        expect(most).toBeLessThanOrEqual(8);
     });
 });
