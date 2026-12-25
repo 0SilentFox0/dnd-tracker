@@ -39,7 +39,7 @@ const srd = (slug: string): CastableSpell => {
         name,
         level,
         groupId: null,
-        definition: readSpellDefinition(rest),
+        definition: readSpellDefinition({ id: row.slug, ...rest }),
     };
 };
 

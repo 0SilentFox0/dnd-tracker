@@ -193,6 +193,7 @@ describe('spell grant carrier and its states share the stamp', () => {
                 },
             ] as never,
             casterId: 'c',
+            castId: 'cast',
             targetIds: ['h'],
             ability: spellAbility,
             saveDc: undefined,

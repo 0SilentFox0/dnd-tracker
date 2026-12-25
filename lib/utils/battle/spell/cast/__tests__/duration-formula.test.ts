@@ -61,6 +61,7 @@ const cast = (formula: string, rng = seq(0), targets = ['h']) => {
             },
         ] as unknown as SpellEffect[],
         casterId: 'c',
+        castId: 'cast',
         targetIds: targets,
         ability: spell,
         saveDc: 14,
