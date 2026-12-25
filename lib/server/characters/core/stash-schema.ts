@@ -48,7 +48,14 @@ export const stashActionSchema = z.discriminatedUnion('action', [
         cp: money,
     }),
     z.object({ action: z.literal('addItem'), ...item }),
-    z.object({ action: z.literal('editItem'), itemId: id, ...item }),
+    z.object({
+        action: z.literal('editItem'),
+        itemId: id,
+        ...item,
+        // a granted consumable copies the artifact's name and text, longer than a hand-made item may be
+        name: z.string().trim().min(1).max(200),
+        description: z.string().trim().max(20000).optional(),
+    }),
     z.object({ action: z.literal('useItem'), itemId: id }),
     z.object({ action: z.literal('removeItem'), itemId: id }),
     z.object({ action: z.literal('stash'), slot: id }),
