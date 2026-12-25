@@ -76,6 +76,7 @@ vi.mock('@/lib/hooks/systems', () => ({
 }));
 
 import '@/components/systems/registry';
+import '@/lib/test/install-systems';
 import { DMCharactersClient } from '@/app/(app)/campaigns/[id]/dm/characters/page-client';
 
 const renderIt = (type?: 'player' | 'npc_hero') =>
