@@ -44,6 +44,26 @@ describe('useConfirm', () => {
     beforeEach(() => mockMatchMedia(false));
     afterEach(cleanup);
 
+    it.each([
+        ['the cancel button', () => fireEvent.click(screen.getByRole('button', { name: 'Їхні' })), 1],
+        ['Escape', () => fireEvent.keyDown(screen.getByRole('alertdialog'), { key: 'Escape' }), 0],
+    ])('tells the cancel button from a window closed by %s', async (_way, close, calls) => {
+        mount();
+
+        const onCancel = vi.fn();
+
+        let p!: Promise<boolean>;
+
+        act(() => {
+            p = confirm({ title: 'Конфлікт', confirmLabel: 'Мої', cancelLabel: 'Їхні', onCancel });
+        });
+        await screen.findByRole('alertdialog');
+        close();
+
+        await expect(p).resolves.toBe(false);
+        expect(onCancel).toHaveBeenCalledTimes(calls);
+    });
+
     it('confirm → true, cancel → false', async () => {
         mount();
 
