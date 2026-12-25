@@ -53,8 +53,7 @@ export function useDmQuizRenderers(
     dm: DmQuiz,
     classArmor?: null
 ): QuizRenderers {
-    const { campaignId, selection, system, form, races, subraces, members } =
-        dm;
+    const { campaignId, selection, system, form, races, members } = dm;
 
     const t = useTranslations('characterQuiz');
 
@@ -66,8 +65,7 @@ export function useDmQuizRenderers(
 
     const Ui = systemUiOf(selection.key, selection.modules);
 
-    const { QuizLineageVariantField: Variant, ClassPathField: PathField } =
-        Ui.hero ?? {};
+    const PathField = Ui.hero?.ClassPathField;
 
     const { basicInfo, abilityScores, skills } = form;
 
@@ -106,8 +104,6 @@ export function useDmQuizRenderers(
                 onChange={(e) => set('class', e.target.value)}
             />
         ),
-        subrace: () =>
-            Variant && <Variant basicInfo={basicInfo} names={subraces} />,
         archetype: () => (
             <SelectQuestion
                 options={archetypes.map((o) => ({

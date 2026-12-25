@@ -8,7 +8,8 @@ export interface QuizCaps {
     classes: boolean;
     archetype: boolean;
     backgrounds?: boolean;
-    subrace?: boolean;
+    /** Questions of the system about the picked race */
+    extraBasics?: QuizQuestion<CharacterFormData>[];
     alignments: boolean;
     /** The system has a board of combat picks; its step also takes the combat fields */
     combat?: boolean;
@@ -70,14 +71,7 @@ export const buildDefaultQuiz = (caps: QuizCaps): QuizDef<V> => ({
                     visible: ({ values }) => values.basicInfo.type === 'player',
                     isFilled: (v) => !!v.basicInfo.controlledBy,
                 }),
-                ...(caps.subrace
-                    ? [
-                          q('subrace', 'custom', {
-                              extra: true,
-                              isFilled: (v) => !!v.basicInfo.subrace,
-                          }),
-                      ]
-                    : []),
+                ...(caps.extraBasics ?? []),
                 ...(caps.archetype
                     ? [
                           q('archetype', 'select', {

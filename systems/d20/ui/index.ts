@@ -38,6 +38,7 @@ import { UnitStatsFields } from './UnitStatsFields';
 
 import { SlotLoading } from '@/components/common/states/SlotLoading';
 import type { SystemUi } from '@/components/systems/types';
+import { useOwnSlotLabel } from '@/systems/d20/hooks/battle/useOwnSlotLabel';
 import { useClassMode } from '@/systems/d20/hooks/classes';
 import { usePactPools } from '@/systems/d20/hooks/sheet/usePactPools';
 import { useChallengeFact } from '@/systems/d20/hooks/units/useChallengeFact';
@@ -77,14 +78,6 @@ const SubclassField = dynamic(
 const SubraceField = dynamic(
     () =>
         import('./hero/lineage/SubraceField').then((m) => m.SubraceField),
-    { loading: () => null }
-);
-
-const QuizSubraceField = dynamic(
-    () =>
-        import('./hero/lineage/QuizSubraceField').then(
-            (m) => m.QuizSubraceField
-        ),
     { loading: () => null }
 );
 
@@ -137,6 +130,7 @@ export const D20_MODULE_UI: SystemUi = {
         HeroStats: BattleHeroStats,
         defense: d20Defense,
         ParticipantStats,
+        useOwnSlotLabel,
         heroPanels: [SpellSlotsPanel, InitiativeSwapPanel],
         participantTools: [
             {
@@ -171,7 +165,6 @@ export const D20_MODULE_UI: SystemUi = {
         useClassMode,
         ClassField: HeroClassField,
         LineageVariantField: SubraceField,
-        QuizLineageVariantField: QuizSubraceField,
         ClassPathField: SubclassField,
         SkillsSection: HeroSkillsSection,
         RaceFormTabs: { Stats: RaceSpellSlots, Choices: RaceChoices },

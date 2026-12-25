@@ -13,9 +13,13 @@ import type { QuizRenderers } from '@/components/characters/quiz/QuizQuestionLis
 import { QuizSkillsBoard } from '@/components/characters/quiz/QuizSkillsBoard';
 import type { CharacterTypeValue } from '@/lib/constants/characters';
 import type { SystemSelection } from '@/lib/utils/rules/systems/catalog';
-import { skillCards } from '@/lib/utils/systems-kit/hero';
+import {
+    skillCards,
+    subraceOptions,
+} from '@/lib/utils/systems-kit/hero';
 import { useHeroQuiz } from '@/systems/d20/hooks/hero';
 import { previewScores } from '@/systems/d20/rules/quiz/preview-scores';
+import { QuizSubraceField } from '@/systems/d20/ui/hero/lineage/QuizSubraceField';
 
 interface DmQuizFormProps {
     campaignId: string;
@@ -58,6 +62,12 @@ export function DmQuizForm(props: DmQuizFormProps) {
                 </QuizRoleFields>
             ),
         }),
+        subrace: () => (
+            <QuizSubraceField
+                basicInfo={basicInfo}
+                names={subraceOptions(dm.race)}
+            />
+        ),
         background: () => (
             <QuizBackgroundQuestion
                 background={background}

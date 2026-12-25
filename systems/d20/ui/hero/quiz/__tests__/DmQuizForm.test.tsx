@@ -375,6 +375,38 @@ describe('DmQuizForm', () => {
         });
     });
 
+    it('asks the subrace of a race with variants, before the alignment', async () => {
+        state.races = [
+            {
+                id: 'r1',
+                name: 'Elf',
+                icon: null,
+                choices: [
+                    { lineage: true, options: [{ name: 'High' }, { name: 'Wood' }] },
+                ],
+            } as (typeof state.races)[number],
+        ];
+        renderForm();
+        fireEvent.click(
+            screen.getByRole('radio', { name: 'characterQuiz.mode.advanced' })
+        );
+        typeName();
+        openExtras();
+
+        const titles = screen
+            .getAllByText(/characterQuiz\.q\.(subrace|alignment|details)\.title/)
+            .map((n) => n.textContent);
+
+        expect(titles[0]).toBe('characterQuiz.q.subrace.title');
+
+        fireEvent.click(screen.getByRole('radio', { name: /Wood/ }));
+        closeExtras();
+        create();
+
+        await waitFor(() => expect(state.mutate).toHaveBeenCalledTimes(1));
+        expect(state.mutate.mock.calls[0][0].basicInfo.subrace).toBe('Wood');
+    });
+
     it('lets quick mode set the core scores', () => {
         renderForm();
         fireEvent.click(

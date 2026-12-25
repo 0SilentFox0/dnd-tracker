@@ -2,7 +2,9 @@
 
 import { useTranslations } from 'next-intl';
 
+import { useSystemBattleUi } from '@/components/battle/use-system-battle-ui';
 import { HudButton } from '@/components/hud';
+import { useNoOwnSlotLabel } from '@/components/systems/compose';
 import { cn } from '@/lib/utils';
 import { slotColumnCount } from '@/lib/utils/battle/hud/fit-label';
 import type { SlotView } from '@/lib/utils/battle/view';
@@ -21,6 +23,11 @@ export function SpellSlotRow({
     layout = 'inline',
 }: Props) {
     const t = useTranslations('battle.hero.slots');
+
+    const useOwnLabel =
+        useSystemBattleUi().useOwnSlotLabel ?? useNoOwnSlotLabel;
+
+    const ownLabel = useOwnLabel();
 
     if (slots.length === 0) return null;
 
@@ -45,23 +52,25 @@ export function SpellSlotRow({
             {slots.map((s) => {
                 const active =
                     selected === s.level &&
-                    (!s.pact ||
-                        !slots.some((o) => !o.pact && o.level === s.level));
+                    (!s.own ||
+                        !slots.some((o) => !o.own && o.level === s.level));
 
-                const label = t(s.pact ? 'pactLabel' : 'label', {
-                    level: s.level,
-                    current: s.current,
-                    max: s.max,
-                });
+                const label =
+                    (s.own && ownLabel?.(s)) ||
+                    t('label', {
+                        level: s.level,
+                        current: s.current,
+                        max: s.max,
+                    });
 
                 if (column)
                     return (
                         <HudButton
-                            key={s.pact ? 'pact' : s.level}
+                            key={s.own ? 'own' : s.level}
                             type="button"
                             aria-pressed={active}
                             aria-label={label}
-                            data-pact={s.pact || undefined}
+                            data-own={s.own || undefined}
                             data-empty={s.current === 0}
                             title={label}
                             onClick={() => onSelect(s.level)}
@@ -83,7 +92,7 @@ export function SpellSlotRow({
 
                 return (
                     <HudButton
-                        key={s.pact ? 'pact' : s.level}
+                        key={s.own ? 'own' : s.level}
                         type="button"
                         aria-pressed={active}
                         aria-label={label}
@@ -95,7 +104,7 @@ export function SpellSlotRow({
                                 ? 'border-hud-accent ring-1'
                                 : 'border-white/20',
                             s.current === 0 && 'opacity-50',
-                            s.pact && 'border-dashed'
+                            s.own && 'border-dashed'
                         )}
                     >
                         <span className="hud-sc text-sm leading-none font-bold">

@@ -176,7 +176,7 @@ describe('buildDefaultQuiz', () => {
             archetype: true,
             alignments: true,
             backgrounds: true,
-            subrace: true,
+            extraBasics: [{ id: 'variant', kind: 'custom', extra: true }],
         });
 
         const ctx = {
@@ -195,7 +195,7 @@ describe('buildDefaultQuiz', () => {
                 .map((x) => x.id)
         ).toEqual(['name', 'race', 'class', 'background', 'controller']);
         expect(visibleExtras(basics, ctx).map((x) => x.question.id)).toEqual([
-            'subrace',
+            'variant',
             'archetype',
             'alignment',
             'details',

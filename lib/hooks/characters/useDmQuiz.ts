@@ -17,12 +17,13 @@ import {
     buildDefaultQuiz,
     type QuizCaps,
 } from '@/lib/utils/characters/quiz/default-quiz';
-import { subraceOptions } from '@/lib/utils/races/subrace-options';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { SystemSelection } from '@/lib/utils/rules/systems/catalog';
 import { statColumnsOf } from '@/lib/utils/rules/systems/stats';
 import type { CharacterFormData } from '@/types/characters';
 import type { GameClassData } from '@/types/classes';
+import type { QuizQuestion } from '@/types/quiz';
+import type { Race } from '@/types/races';
 
 export type SendHero = ReturnType<typeof useCreateCharacter>['mutateAsync'];
 
@@ -33,6 +34,8 @@ export type SystemQuizCaps = Pick<
 > & {
     /** The hero has its class rows, so no archetype is asked */
     classRows?: boolean;
+    /** Extra basics questions the picked race brings; keep the function stable */
+    raceQuestions?: (race?: Race) => QuizQuestion<CharacterFormData>[];
 };
 
 export interface DmQuizOptions {
@@ -84,6 +87,7 @@ export function useDmQuiz({
         combat = false,
         choices = false,
         classRows = false,
+        raceQuestions,
     } = PLAIN,
     classesById,
     create,
@@ -134,10 +138,6 @@ export function useDmQuiz({
 
     const race = races.find((r) => r.name === basicInfo.data.race);
 
-    const subraces = subraceOptions(race);
-
-    const subrace = subraces.length > 0;
-
     const def = useMemo(
         () =>
             buildDefaultQuiz({
@@ -146,12 +146,21 @@ export function useDmQuiz({
                 skills: !!system.progression.levels,
                 classes,
                 archetype,
-                subrace,
+                extraBasics: raceQuestions?.(race),
                 backgrounds,
                 combat,
                 choices,
             }),
-        [system, classes, archetype, subrace, backgrounds, combat, choices]
+        [
+            system,
+            classes,
+            archetype,
+            race,
+            raceQuestions,
+            backgrounds,
+            combat,
+            choices,
+        ]
     );
 
     const quiz = useCharacterQuiz({
@@ -179,7 +188,6 @@ export function useDmQuiz({
         quiz,
         races,
         race,
-        subraces,
         members,
         ...answers,
         status: {

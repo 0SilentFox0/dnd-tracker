@@ -64,6 +64,27 @@ describe('HeroCluster spell slots', () => {
         expect(second.getAttribute('aria-pressed')).toBe('false');
     });
 
+    it('a named pool is its own dashed-off button with its own label', () => {
+        setup({
+            slots: {
+                '1': { current: 1, max: 4 },
+                pact: { level: 3, current: 1, max: 2 },
+            },
+        });
+
+        const own = screen.getByRole('button', {
+            name: 'Пактовий слот, рівень 3, 1 з 2',
+        });
+
+        expect(own.getAttribute('data-own')).toBe('true');
+        expect(slotButtons()[0].getAttribute('data-own')).toBeNull();
+
+        fireEvent.click(own);
+
+        expect(own.getAttribute('aria-pressed')).toBe('true');
+        expect(slotButtons()[0].getAttribute('aria-pressed')).toBe('false');
+    });
+
     it.each([
         [5, '1'],
         [9, '2'],

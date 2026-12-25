@@ -196,6 +196,17 @@ function withSlotsSpent(
     const current = (max: number, key: string, now: number) =>
         key in spent ? Math.max(0, max - spent[key]) : now;
 
+    // a named pool is a sheet field of the same name as its slot key
+    const named = Object.keys(spent).flatMap((key) => {
+        const pool = (sheet as unknown as Record<string, unknown>)[key] as
+            | { max: number; current: number }
+            | undefined;
+
+        return pool
+            ? [[key, { ...pool, current: current(pool.max, key, pool.current) }]]
+            : [];
+    });
+
     return {
         ...sheet,
         ...(sheet.slots && {
@@ -204,12 +215,7 @@ function withSlotsSpent(
                 current: current(s.count, String(s.level), s.current),
             })),
         }),
-        ...(sheet.pact && {
-            pact: {
-                ...sheet.pact,
-                current: current(sheet.pact.max, 'pact', sheet.pact.current),
-            },
-        }),
+        ...Object.fromEntries(named),
     };
 }
 

@@ -45,7 +45,7 @@ describe('heroSlotViews', () => {
         );
 
         expect(views.at(-1)).toMatchObject({
-            pact: true,
+            own: true,
             level: 3,
             roman: 'III',
             current: 1,

@@ -53,7 +53,8 @@ export type SlotView = {
     roman: string;
     current: number;
     max: number;
-    pact?: boolean;
+    /** A named pool beside the numbered ones */
+    own?: boolean;
 };
 
 export function heroSlotViews(p: BattleParticipant): SlotView[] {
@@ -72,7 +73,7 @@ export function heroSlotViews(p: BattleParticipant): SlotView[] {
             roman: spellLevelRoman(level),
             current,
             max,
-            pact: true,
+            own: true,
         })
     );
 

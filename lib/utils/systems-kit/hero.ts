@@ -19,4 +19,5 @@ export type { SkillLedgerView } from '@/lib/utils/characters/skills/ledger';
 export { skillBudget, skillLedger } from '@/lib/utils/characters/skills/ledger';
 export { readSkillLevels } from '@/lib/utils/characters/skills/level';
 export { summarizeChoices } from '@/lib/utils/choices/summary';
+export { subraceOptions } from '@/lib/utils/races/subrace-options';
 export { monsterSaveDc } from '@/lib/utils/units/monster';

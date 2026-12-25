@@ -11,6 +11,7 @@ import type { SystemConditionBody } from '@/lib/hooks/battles';
 import type { DmToolId } from '@/lib/utils/battle/dm-tools';
 import type { TurnGateOutcome } from '@/lib/utils/battle/flows';
 import type { BattleKnowledge } from '@/lib/utils/battle/view/knowledge';
+import type { SlotView } from '@/lib/utils/battle/view/slots';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleAction } from '@/types/battle-actions';
 
@@ -104,6 +105,8 @@ export interface SystemBattleUi {
     HeroStats?: ComponentType<HeroStatsProps>;
     defense?(participant: BattleParticipant, ctx: DefenseCtx): string | null;
     ParticipantStats?: ComponentType<ParticipantStatsProps>;
+    /** Names a named slot pool for screen readers; without it the pool reads as a numbered one */
+    useOwnSlotLabel?(): (slot: SlotView) => string;
     ConditionsDialog?: ComponentType<SystemConditionsDialogProps>;
     /** Lists concatenate across modules in composition order */
     heroPanels?: readonly ComponentType<HeroPanelProps>[];

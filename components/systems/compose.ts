@@ -5,6 +5,8 @@ import type { HeroClassMode } from '@/types/classes';
 
 export const useNoOwnPools = (): OwnSlotPool[] => [];
 
+export const useNoOwnSlotLabel = (): undefined => undefined;
+
 export const useNoUnitFacts = (): UnitFact[] => [];
 
 export const useNoSkillCount = (): number => 0;

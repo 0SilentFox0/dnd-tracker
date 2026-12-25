@@ -13,6 +13,7 @@ import { useDmQuiz, useFirstOption, useRaces } from '@/lib/hooks/systems-kit';
 import type { SystemSelection } from '@/lib/utils/rules/systems/catalog';
 import { useClassMode } from '@/systems/d20/hooks/classes';
 import { issueStep } from '@/systems/d20/rules/quiz/board';
+import { subraceQuestions } from '@/systems/d20/rules/quiz/subrace-question';
 
 /** The DM quiz with classes, a background and the boards of picks */
 export function useHeroQuiz({
@@ -38,6 +39,7 @@ export function useHeroQuiz({
         create,
         caps: {
             combat: true,
+            raceQuestions: subraceQuestions,
             backgrounds: classMode.enabled,
             classRows: classMode.enabled,
             // any race, not the picked one: the set of steps must not jump
