@@ -97,7 +97,7 @@
  {
   "seq": 20,
   "type": "end_turn",
-  "text": "Forge Colossus #1: горить, −1 Wounds"
+  "text": "Forge Colossus #1: горить, Рани −1"
  },
  {
   "seq": 21,
@@ -152,7 +152,7 @@
  {
   "seq": 31,
   "type": "end_turn",
-  "text": "Forge Colossus #1: горить, −1 Wounds"
+  "text": "Forge Colossus #1: горить, Рани −1"
  },
  {
   "seq": 32,
@@ -207,7 +207,7 @@
  {
   "seq": 42,
   "type": "end_turn",
-  "text": "Forge Colossus #1: горить, −1 Wounds"
+  "text": "Forge Colossus #1: горить, Рани −1"
  },
  {
   "seq": 43,
@@ -252,7 +252,7 @@
  {
   "seq": 51,
   "type": "end_turn",
-  "text": "Forge Colossus #1: горить, −1 Wounds"
+  "text": "Forge Colossus #1: горить, Рани −1"
  },
  {
   "seq": 52,

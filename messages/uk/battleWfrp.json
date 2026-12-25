@@ -2,7 +2,7 @@
   "conditions": {
     "bleeding": {
       "label": "Кровотеча",
-      "description": "На початку ходу −1 Wounds за рівень; {model, select, sl {на 0 Wounds тест Витривалості або непритомність} other {шанс знепритомніти 10% за рівень}}"
+      "description": "На початку ходу −1 Рана за рівень; {model, select, sl {на 0 Ран тест Витривалості або непритомність} other {шанс знепритомніти 10% за рівень}}"
     },
     "fatigued": {
       "label": "Втома",
@@ -10,7 +10,7 @@
     },
     "poisoned": {
       "label": "Отруєння",
-      "description": "{model, select, sl {На початку ходу −1 Wounds; −1 РУ} other {−10}} до тестів за рівень"
+      "description": "{model, select, sl {На початку ходу −1 Рана; −1 РУ} other {−10}} до тестів за рівень"
     },
     "stunned": {
       "label": "Оглушення",
@@ -74,8 +74,8 @@
       "suffocateOut": "{name} задихається: непритомність, смерть через {rounds} раундів",
       "suffocateSource": "Задуха",
       "bleedOut": "{name} стікає кров'ю і помирає",
-      "bleeding": "{name}: кровотеча, −{damage} Wounds",
-      "ablaze": "{name}: горить, −{damage} Wounds",
+      "bleeding": "{name}: кровотеча, Рани −{damage}",
+      "ablaze": "{name}: горить, Рани −{damage}",
       "poisoned": "{name}: отруєння, −{damage} Wound",
       "bleedStops": "{name}: одна кровотеча зупиняється",
       "faint": "{name} знепритомнів від крововтрати"
@@ -161,8 +161,8 @@
     "backfire": "Закляття б'є по кастеру: {target} втрачає {amount, plural, one {# Рану} few {# Рани} many {# Ран} other {# Рани}}",
     "casterCost": "{target} втрачає {amount, plural, one {# Рану} few {# Рани} many {# Ран} other {# Рани}} як плату за закляття",
     "slain": "{target} знищено",
-    "corrosiveBlood": "{source} стікає кислотою: {target} втрачає {amount} Wounds",
-    "slayNotZero": "{target} не на 0 Wounds і лишається цілим",
+    "corrosiveBlood": "{source} стікає кислотою: {target}, Рани −{amount}",
+    "slayNotZero": "{target} не на 0 Ран і лишається цілим",
     "attackGateFailed": "{name} не долає тест, щоб ударити {bearer}, і мусить обрати іншу ціль",
     "disarmedBySpell": "{target} випускає зброю",
     "ailmentNpc": "{target}: {op, select, cure {зняття} other {поява}} {ailment, select, festering {гнійної рани} other {хвороби}} — не для персонажа гравця, у чергу не йде",

@@ -11,7 +11,7 @@
   "effects": {
     "characteristic": "{name} {amount}",
     "move": "Рух {amount}",
-    "maxWounds": "Макс. Wounds {amount}"
+    "maxWounds": "Макс. Рани {amount}"
   },
   "soulLost": "{kind, select, physical {Тіло} other {Розум}} персонажа {name} втрачено через Скверну",
   "chip": {
