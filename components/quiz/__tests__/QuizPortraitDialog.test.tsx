@@ -39,7 +39,7 @@ describe('QuizPortraitDialog', () => {
             fireEvent.change(field, { target: { value } });
 
         type('htt');
-        expect(onChange).toHaveBeenLastCalledWith('');
+        expect(onChange).not.toHaveBeenCalled();
         expect(field).toHaveValue('htt');
         expect(screen.getByRole('alert').textContent).toBe(
             'common.iconUrl.invalid'
@@ -49,6 +49,18 @@ describe('QuizPortraitDialog', () => {
         type('https://a.b/c.png');
         expect(onChange).toHaveBeenLastCalledWith('https://a.b/c.png');
         expect(screen.queryByRole('alert')).toBeNull();
+    });
+
+    it('typing a link and erasing it leaves the uploaded photo alone', () => {
+        const { onChange } = open({ value: 'data:image/png;base64,AAAA' });
+
+        const field = screen.getByLabelText('characterQuiz.photo.link');
+
+        fireEvent.change(field, { target: { value: 'h' } });
+        expect(field).toHaveValue('h');
+        fireEvent.change(field, { target: { value: '' } });
+
+        expect(onChange).not.toHaveBeenCalled();
     });
 
     it('keeps an uploaded photo out of the link field and lets remove it', () => {

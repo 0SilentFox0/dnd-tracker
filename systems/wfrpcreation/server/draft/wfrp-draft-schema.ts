@@ -1,6 +1,11 @@
 import { z } from 'zod';
 
-import { CharacterType, GoalKind } from '@/lib/constants/characters';
+import {
+    CharacterType,
+    GOAL_TEXT_MAX,
+    GoalKind,
+    MAX_GOALS,
+} from '@/lib/constants/characters';
 import { LIST_LIMITS } from '@/lib/constants/list-limits';
 import { boundedRecord } from '@/lib/utils/common/bounded-record';
 import {
@@ -11,14 +16,13 @@ import type {
     WfrpDraftIdentityInput,
     WfrpDraftInput,
 } from '@/systems/wfrpcreation/api/draft';
-import { WFRP_DRAFT_GOALS_MAX } from '@/systems/wfrpcreation/rules/story/types';
 
 const roll = z.array(z.number().int()).max(12);
 
 const goals = z
     .array(
         z.object({
-            text: z.string().min(1).max(500),
+            text: z.string().min(1).max(GOAL_TEXT_MAX),
             kind: z.enum([
                 GoalKind.MAIN,
                 GoalKind.PERSONAL,
@@ -27,7 +31,8 @@ const goals = z
             ]),
         })
     )
-    .max(WFRP_DRAFT_GOALS_MAX)
+    // a re-save sends back what the sheet holds
+    .max(MAX_GOALS)
     .optional();
 
 const skillKey = z.string().regex(SKILL_ADVANCE_KEY_RE);

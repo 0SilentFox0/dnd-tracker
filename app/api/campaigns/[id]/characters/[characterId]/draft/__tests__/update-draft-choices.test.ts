@@ -7,6 +7,7 @@ import { prisma } from '@/lib/db';
 import * as apiAuth from '@/lib/utils/api/api-auth';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { draftChoiceFields } from '@/systems/d20/server/draft/draft-choices';
+import { loadRaceProgression } from '@/systems/d20/server/hero/race-slots';
 
 vi.mock('@/lib/utils/api/api-auth', () => ({ requireCampaignAccess: vi.fn() }));
 vi.mock('@/lib/supabase/avatar-storage', () => ({
@@ -20,6 +21,7 @@ vi.mock('@/systems/d20/server/draft/draft-choices', () => ({
 }));
 vi.mock('@/systems/d20/server/hero/race-slots', () => ({
     startingSlots: vi.fn(async () => ({})),
+    loadRaceProgression: vi.fn(),
 }));
 vi.mock('@/lib/server/characters/lock', () => ({
     lockCharacters: vi.fn(async () => new Map()),
@@ -86,6 +88,7 @@ describe('updateDraft keeps stored picks when the form sends none', () => {
         vi.mocked(prisma.$transaction).mockImplementation(((
             fn: (tx: unknown) => unknown
         ) => fn(prisma)) as never);
+        vi.mocked(loadRaceProgression).mockResolvedValue({} as never);
     });
 
     it('same race: stored race picks are passed on', async () => {
@@ -142,5 +145,22 @@ describe('updateDraft keeps stored picks when the form sends none', () => {
                 }),
             })
         );
+    });
+
+    it('a race the campaign does not have is refused', async () => {
+        vi.mocked(loadRaceProgression).mockResolvedValue(null);
+
+        const res = await put({ ...body, race: 'Nobody' });
+
+        expect(res.status).toBe(404);
+        expect(prisma.character.update).not.toHaveBeenCalled();
+    });
+
+    it('the stored race stays saveable after the campaign lost it', async () => {
+        vi.mocked(loadRaceProgression).mockResolvedValue(null);
+
+        const res = await put(body);
+
+        expect(res.status).toBe(200);
     });
 });

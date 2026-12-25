@@ -7,7 +7,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { emptyDraft } from '../draft-form-helpers';
 import { usePlayerDraftForm } from '../usePlayerDraftForm';
 
-import { createDraft, getDraftPortraitPools } from '@/lib/api/characters';
+import {
+    createDraft,
+    generateBackstory,
+    generateDraftAvatar,
+    getDraftPortraitPools,
+} from '@/lib/api/characters';
 import { ApiError } from '@/lib/api/client';
 import { refs } from '@/systems/d20/__tests__/rules/choices/fixtures';
 import type { DraftInput } from '@/types/characters';
@@ -340,5 +345,61 @@ describe('usePlayerDraftForm', () => {
                 'choices.validation.incomplete'
             );
         });
+    });
+});
+
+const deferred = <T>() => {
+    let resolve!: (value: T) => void;
+
+    const promise = new Promise<T>((r) => (resolve = r));
+
+    return { promise, resolve };
+};
+
+describe('usePlayerDraftForm: an AI answer and what was typed while waiting', () => {
+    beforeEach(() => {
+        vi.stubGlobal('matchMedia', () => ({ matches: true }));
+        vi.mocked(getDraftPortraitPools)
+            .mockReset()
+            .mockResolvedValue({ pools: {} });
+    });
+
+    it('keeps a typed backstory, still takes the goals', async () => {
+        const answer = deferred<never>();
+
+        vi.mocked(generateBackstory).mockReturnValue(answer.promise);
+
+        const { result } = setup();
+
+        act(() => result.current.ai.run());
+        act(() => result.current.form.set('background', 'my own words'));
+        await act(async () =>
+            answer.resolve({
+                background: 'AI story',
+                goals: [{ text: 'g', kind: 'main' }],
+            } as never)
+        );
+
+        await waitFor(() =>
+            expect(result.current.form.values.goals).toHaveLength(1)
+        );
+        expect(result.current.form.values.background).toBe('my own words');
+    });
+
+    it('keeps a portrait set while the AI one was drawn', async () => {
+        const answer = deferred<never>();
+
+        vi.mocked(generateDraftAvatar).mockReturnValue(answer.promise);
+
+        const { result } = setup();
+
+        act(() => result.current.ai.avatar.run());
+        act(() => result.current.form.set('avatar', 'https://x/own.png'));
+        await act(async () =>
+            answer.resolve({ url: 'https://x/ai.png' } as never)
+        );
+
+        await waitFor(() => expect(result.current.ai.avatar.isPending).toBe(false));
+        expect(result.current.form.values.avatar).toBe('https://x/own.png');
     });
 });

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 
-import { startingSlots } from '../hero/race-slots';
+import { loadRaceProgression, startingSlots } from '../hero/race-slots';
 import { draftChoiceFields } from './draft-choices';
 import { parseDraftBody } from './draft-class';
 import { draftFields } from './draft-data';
@@ -40,6 +40,12 @@ export const updateD20Draft: SystemDrafts['update'] = async (
 
     if (!validateAbilityScores(data, data.method))
         return errorResponse(API_ERRORS.DRAFT_INVALID_SCORES, 400);
+
+    if (
+        data.race !== character.race &&
+        !(await loadRaceProgression(campaignId, data.race))
+    )
+        return errorResponse(API_ERRORS.RACE_NOT_FOUND, 404);
 
     const { avatar, asClass } = await resolveDraftParts(parsed, campaign);
 

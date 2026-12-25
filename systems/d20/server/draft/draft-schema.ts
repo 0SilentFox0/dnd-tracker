@@ -3,7 +3,11 @@ import { z } from 'zod';
 import { DraftChoicesSchema } from '../../rules/choices/schema';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
-import { GoalKind } from '@/lib/constants/characters';
+import {
+    GOAL_TEXT_MAX,
+    GoalKind,
+    MAX_GOALS,
+} from '@/lib/constants/characters';
 import { HERO_KINDS } from '@/lib/constants/hero-kinds';
 import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 import type { DraftInput } from '@/types/characters';
@@ -29,7 +33,7 @@ export const draftSchema = z.object({
     goals: z
         .array(
             z.object({
-                text: z.string().min(1).max(500),
+                text: z.string().min(1).max(GOAL_TEXT_MAX),
                 kind: z.enum([
                     GoalKind.MAIN,
                     GoalKind.PERSONAL,
@@ -38,7 +42,8 @@ export const draftSchema = z.object({
                 ]),
             })
         )
-        .max(5)
+        // a re-save sends back what the sheet holds
+        .max(MAX_GOALS)
         .optional(),
     choices: DraftChoicesSchema.optional(),
     classSkills: z.array(z.enum(SKILL_KEYS)).max(SKILL_KEYS.length).optional(),

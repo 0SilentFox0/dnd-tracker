@@ -31,8 +31,9 @@ export function useDraftAi({ campaignId, values, setValues, start }: Options) {
         staleTime: 5 * 60_000,
     });
 
+    // what the player typed or picked while the answer was on its way is theirs
     const aiMutation = useMutation({
-        mutationFn: () =>
+        mutationFn: (_sent: Pick<DraftInput, 'background' | 'goals'>) =>
             generateBackstory(campaignId, {
                 name: values.name,
                 race: values.race,
@@ -41,18 +42,26 @@ export function useDraftAi({ campaignId, values, setValues, start }: Options) {
                 background: values.background || undefined,
             }),
         onError: (error) => notify(error.message || t('backstoryFailed')),
-        onSuccess: (res) => {
+        onSuccess: (res, sent) => {
+            const keep = {
+                background: values.background !== sent.background,
+                goals: values.goals !== sent.goals,
+            };
+
             setValues((prev) => ({
                 ...prev,
-                background: res.background,
-                goals: res.goals,
+                ...(!keep.background && { background: res.background }),
+                ...(!keep.goals && { goals: res.goals }),
             }));
-            start([backgroundStep(res.background)]);
+
+            if (!keep.background) start([backgroundStep(res.background)]);
+
+            if (keep.background || keep.goals) notify(t('aiKeptYours'));
         },
     });
 
     const avatarMutation = useMutation({
-        mutationFn: () =>
+        mutationFn: (_sent: DraftInput['avatar']) =>
             generateDraftAvatar(campaignId, {
                 name: values.name,
                 race: values.race,
@@ -60,16 +69,26 @@ export function useDraftAi({ campaignId, values, setValues, start }: Options) {
                 class: values.class,
             }),
         onError: (error) => notify(error.message || t('avatarFailed')),
-        onSuccess: (res) => setValues((prev) => ({ ...prev, avatar: res.url })),
+        onSuccess: (res, sent) => {
+            if (values.avatar !== sent) notify(t('aiKeptYours'));
+
+            setValues((prev) =>
+                prev.avatar === sent ? { ...prev, avatar: res.url } : prev
+            );
+        },
     });
 
     return {
         available: availability.data?.available === true,
-        run: () => aiMutation.mutate(),
+        run: () =>
+            aiMutation.mutate({
+                background: values.background,
+                goals: values.goals,
+            }),
         isPending: aiMutation.isPending,
         avatar: {
             available: availability.data?.image === true,
-            run: () => avatarMutation.mutate(),
+            run: () => avatarMutation.mutate(values.avatar),
             isPending: avatarMutation.isPending,
         },
     };

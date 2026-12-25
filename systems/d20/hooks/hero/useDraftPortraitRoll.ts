@@ -52,7 +52,7 @@ export function useDraftPortraitRoll({
 
                         if (loaded.length)
                             setValues((prev) =>
-                                prev.race === heroRace
+                                prev.race === heroRace && prev.avatar === avatar
                                     ? {
                                           ...prev,
                                           avatar: pick(createRng(seed), loaded),
@@ -62,7 +62,7 @@ export function useDraftPortraitRoll({
                     })
                     .catch(() => undefined);
         },
-        [poolOf, queryClient, campaignId, setValues]
+        [poolOf, queryClient, campaignId, setValues, avatar]
     );
 
     const reroll = useCallback(() => {

@@ -169,6 +169,7 @@
     "choicesIncomplete": "Make all the required choices",
     "backstoryFailed": "Could not generate the backstory",
     "avatarFailed": "Could not generate the avatar",
+    "aiKeptYours": "Your own text and portrait were kept, the AI answer did not replace them",
     "scores": {
       "hint": {
         "standard": "Fixed set: 15, 14, 13, 12, 10, 8",

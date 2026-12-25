@@ -32,7 +32,9 @@ const wizard = vi.hoisted(() => ({
     subclasses: [],
 }));
 
-vi.mock('@/lib/db', () => ({ prisma: {} }));
+vi.mock('@/lib/db', () => ({
+    prisma: { race: { findFirst: vi.fn(async () => ({})) } },
+}));
 vi.mock('@/lib/utils/api/api-auth', () => ({ requireCampaignAccess: vi.fn() }));
 vi.mock('@/lib/supabase/avatar-storage', () => ({
     resolveAvatarForPersistence: vi.fn(async () => ({ ok: true })),

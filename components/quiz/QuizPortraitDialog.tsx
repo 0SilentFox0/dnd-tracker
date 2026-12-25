@@ -48,15 +48,26 @@ function PortraitFields({
     // a link that is not a link yet stays in the field and never replaces the photo
     const [typed, setTyped] = useState('');
 
-    const invalid = !value && typed !== '';
+    const [seen, setSeen] = useState(value);
+
+    if (value !== seen) {
+        setSeen(value);
+        setTyped('');
+    }
+
+    const invalid = typed !== '';
 
     const link = invalid ? typed : isHttpUrl(value) ? value : '';
 
     const onLink = (next: string) => {
-        const valid = next.trim() === '' || isHttpUrl(next);
+        const link = next.trim();
+
+        const valid = link === '' || isHttpUrl(next);
 
         setTyped(valid ? '' : next);
-        onChange(valid ? next.trim() : '');
+
+        // an emptied field removes the link it showed, never an uploaded photo
+        if (valid && (link !== '' || isHttpUrl(value))) onChange(link);
     };
 
     return (
