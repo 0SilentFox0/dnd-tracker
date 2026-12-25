@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+    changedCharacterFields,
     characterToFormData,
     formDataToCharacter,
     mergeLevelUpIntoForm,
@@ -8,6 +9,25 @@ import {
 import { packSpellSlots } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { fullSpellSlots } from '@/systems/d20/rules/hero/spell-slots';
 import type { Character } from '@/types/characters';
+
+describe('changedCharacterFields', () => {
+    it('sends slots edited by hand without the class group, so the class table does not refill them', () => {
+        const seed = characterToFormData({
+            level: 3,
+            classes: [{ classId: 'cls-wizard', level: 3 }],
+            spellSlots: { '1': { max: 4, current: 4 } },
+        } as Partial<Character>);
+
+        const spellSlots = { '1': { max: 6, current: 4 } };
+
+        expect(
+            changedCharacterFields(seed, {
+                ...seed,
+                spellcasting: { ...seed.spellcasting, spellSlots },
+            })
+        ).toEqual({ spellSlots });
+    });
+});
 
 describe('mergeLevelUpIntoForm', () => {
     it('оновлює рівень, характеристики й слоти; незбережені правки форми лишаються', () => {
