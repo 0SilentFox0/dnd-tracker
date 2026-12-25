@@ -74,6 +74,26 @@ async function approveDraft(
     });
 }
 
+function returnDraft(characterId: string, note: string) {
+    return prisma.$transaction(async (tx) => {
+        await lockCharacters(tx, [characterId]);
+
+        const draft = await tx.character.findUnique({
+            where: { id: characterId },
+            select: { status: true },
+        });
+
+        if (draft?.status !== CharacterStatus.PENDING)
+            throw new ContentError(API_ERRORS.REVIEW_NOT_PENDING, 400);
+
+        return tx.character.update({
+            where: { id: characterId },
+            data: { reviewNote: note },
+            select: REVIEWED_SELECT,
+        });
+    });
+}
+
 export const reviewOperation = defineCharacterOperation({
     name: 'review',
     action: 'review character',
@@ -101,17 +121,9 @@ export const reviewOperation = defineCharacterOperation({
                   characterId: ctx.characterId,
               };
     },
-    run: async ({ access, campaignId, character, characterId }, data) => {
-        if (data.action === 'return') {
-            if (character.status !== CharacterStatus.PENDING)
-                throw new ContentError(API_ERRORS.REVIEW_NOT_PENDING, 400);
-
-            return prisma.character.update({
-                where: { id: characterId },
-                data: { reviewNote: data.note },
-                select: REVIEWED_SELECT,
-            });
-        }
+    run: async ({ access, campaignId, characterId }, data) => {
+        if (data.action === 'return')
+            return returnDraft(characterId, data.note);
 
         return approveDraft(access, campaignId, characterId);
     },

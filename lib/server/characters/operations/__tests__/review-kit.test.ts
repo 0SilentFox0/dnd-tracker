@@ -104,3 +104,27 @@ describe('approving a draft', () => {
         expect(h.grant).not.toHaveBeenCalled();
     });
 });
+
+describe('returning a draft', () => {
+    beforeEach(() => {
+        vi.clearAllMocks();
+        h.row.status = 'pending';
+    });
+
+    it('leaves no note on a hero approved while the return waited for the lock', async () => {
+        h.tx.$queryRaw.mockImplementationOnce(async () => {
+            h.row.status = 'active';
+
+            return [];
+        });
+
+        await expect(
+            runCharacterOperation(
+                reviewOperation,
+                { campaignId: 'camp', characterId: 'a', access },
+                { action: 'return', note: 'fix it' }
+            )
+        ).rejects.toMatchObject({ status: 400 });
+        expect(h.tx.character.update).not.toHaveBeenCalled();
+    });
+});

@@ -1,5 +1,5 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { ACTIVE_CHARACTER } from '@/lib/constants/characters';
+import { ACTIVE_CHARACTER, CharacterType } from '@/lib/constants/characters';
 import { prisma } from '@/lib/db';
 import type { CharacterGate } from '@/lib/server/characters/access';
 import { buildCharacterParticipant } from '@/lib/server/characters/participant';
@@ -9,7 +9,7 @@ import type { Ruleset } from '@/lib/utils/rules';
 import type { BattleParticipant } from '@/types/battle';
 
 export async function resolveCastTargets(
-    { character }: CharacterGate,
+    { access, character }: CharacterGate,
     requested: string[] | undefined,
     limit: number,
     selfOnly: boolean
@@ -28,6 +28,13 @@ export async function resolveCastTargets(
             id: { in: ids },
             campaignId: character.campaignId,
             ...ACTIVE_CHARACTER,
+            // a player names only the heroes they can see; the rest answer like a missing id
+            ...(!access.isDM && {
+                OR: [
+                    { type: CharacterType.PLAYER },
+                    { controlledBy: access.userId },
+                ],
+            }),
         },
         select: { id: true, name: true },
     });
