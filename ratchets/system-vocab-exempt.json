@@ -44,7 +44,7 @@
     "lib/hooks/battle/spells/useSpellCastSubmit.ts": 4,
     "lib/hooks/campaigns/useRulesForm.ts": 2,
     "lib/hooks/characters/useCharacterEditor.ts": 1,
-    "lib/onboarding/whats-new.ts": 2,
+    "lib/onboarding/whats-new-history.ts": 2,
     "lib/schemas/battle-map-config.ts": 1,
     "lib/schemas/battle-maps.ts": 1,
     "lib/schemas/battle-terrain-cell.ts": 1,
