@@ -109,4 +109,19 @@ describe('tracks resource', () => {
             } as never)
         ).toMatchObject({ category: 'Mood', isFavorite: true });
     });
+
+    it('a new video drops the duration of the old one', async () => {
+        const video = {
+            id: 't1',
+            kind: 'youtube',
+            youtubeId: 'aaaaaaaaaaa',
+            durationSec: 200,
+        } as never;
+
+        await tracksResource.update(actor, video, {
+            url: 'https://youtu.be/bbbbbbbbbbb',
+        });
+
+        expect(mocks.update.mock.calls[0][0].data.durationSec).toBeNull();
+    });
 });

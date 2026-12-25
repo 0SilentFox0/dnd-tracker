@@ -189,14 +189,22 @@ export const tracksResource = defineResource<
         if (body.url !== undefined && existing.kind !== 'youtube')
             throw new ContentError(API_ERRORS.TRACK_URL_LOCKED, 400);
 
+        const youtubeId =
+            body.url === undefined ? undefined : parseYoutubeId(body.url);
+
+        const otherVideo =
+            youtubeId !== undefined && youtubeId !== existing.youtubeId;
+
         const data = {
             title: body.title,
-            durationSec: body.durationSec,
+            durationSec:
+                body.durationSec === undefined && otherVideo
+                    ? null
+                    : body.durationSec,
             isFavorite: body.isFavorite,
             category:
                 body.category === undefined ? undefined : body.category || null,
-            youtubeId:
-                body.url === undefined ? undefined : parseYoutubeId(body.url),
+            youtubeId,
         };
 
         return prisma.campaignTrack.update({
