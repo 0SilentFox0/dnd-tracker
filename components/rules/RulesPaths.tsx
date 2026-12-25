@@ -12,6 +12,9 @@ import type { RulesSectionProps } from '@/components/systems/types';
 interface RulesPaths {
     paths: ReadonlySet<string>;
     items: Readonly<Record<string, ComponentType<RulesSectionProps>>>;
+    tails?: Readonly<
+        Partial<Record<string, ComponentType<RulesSectionProps>>>
+    >;
 }
 
 const RulesPathsContext = createContext<RulesPaths | null>(null);
@@ -58,4 +61,14 @@ export function RulesItems({
                 ))}
         </>
     );
+}
+
+/** What a system adds after the items of modules */
+export function RulesTail({
+    section,
+    form,
+}: { section: string } & RulesSectionProps) {
+    const Tail = useContext(RulesPathsContext)?.tails?.[section];
+
+    return Tail ? <Tail form={form} /> : null;
 }

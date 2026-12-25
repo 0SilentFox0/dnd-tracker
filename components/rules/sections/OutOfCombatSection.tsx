@@ -1,6 +1,6 @@
 import { useTranslations } from 'next-intl';
 
-import { RulesItems, useHasRule } from '../RulesPaths';
+import { RulesItems, RulesTail, useHasRule } from '../RulesPaths';
 import { RulesSection } from '../RulesSection';
 
 import { SwitchField } from '@/components/ui/switch-field';
@@ -36,17 +36,7 @@ export function OutOfCombatSection({ form }: { form: RulesFormState }) {
                     )
                 )}
                 <RulesItems section="outOfCombat" form={form} />
-                {section.persistResources &&
-                    has('outOfCombat.longRestHitDice') && (
-                        <SwitchField
-                            id="rules-ooc-hit-dice"
-                            label={t('sections.outOfCombat.longRestHitDice')}
-                            checked={section.longRestHitDice === 'all'}
-                            onCheckedChange={(v) =>
-                                set({ longRestHitDice: v ? 'all' : 'half' })
-                            }
-                        />
-                    )}
+                <RulesTail section="outOfCombat" form={form} />
             </div>
         </RulesSection>
     );

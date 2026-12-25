@@ -27,6 +27,7 @@ import { ConditionsSection } from './rules/ConditionsSection';
 import { CriticalsSection } from './rules/CriticalsSection';
 import { FormulasSection } from './rules/FormulasSection';
 import { InitiativeSection } from './rules/InitiativeSection';
+import { LongRestHitDice } from './rules/LongRestHitDice';
 import { SavesSection } from './rules/SavesSection';
 import { pactPools } from './sheet/pact-pools';
 import { HeroStats } from './HeroStats';
@@ -159,6 +160,7 @@ export const D20_MODULE_UI: SystemUi = {
         actions: ActionsSection,
         classes: ClassesSection,
     },
+    rulesTails: { outOfCombat: LongRestHitDice },
     dmPages: { classes: ClassesPage, backgrounds: BackgroundsPage },
     hero: {
         PathTab,

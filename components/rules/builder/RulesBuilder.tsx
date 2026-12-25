@@ -112,6 +112,7 @@ function Loaded({
                     value={{
                         paths: new Set(rulePaths(active)),
                         items: ui.rulesItems ?? {},
+                        tails: ui.rulesTails,
                     }}
                 >
                     {children}

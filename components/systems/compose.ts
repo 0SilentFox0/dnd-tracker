@@ -24,6 +24,7 @@ export const composeUi = (
         dictionaries: [
             'rulesSections',
             'rulesItems',
+            'rulesTails',
             'dmPages',
             'fx.badges',
             'uiIcons',

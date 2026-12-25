@@ -21,7 +21,6 @@
     "components/characters/quiz/useDmQuizRenderers.tsx": 3,
     "components/characters/rest/PartyRestActions.tsx": 1,
     "components/rules/sections/ItemsSection.tsx": 5,
-    "components/rules/sections/OutOfCombatSection.tsx": 9,
     "components/spells/form/effects/editors/TransformEditor.tsx": 10,
     "components/spells/form/fields/SpellTargetFilterFields.tsx": 13,
     "components/units/form/preview/UnitPreviewCard.tsx": 3,

@@ -311,6 +311,10 @@ export interface SystemUi {
     rulesSections?: Partial<
         Record<MechanicKey, ComponentType<RulesSectionProps>>
     >;
+    /** Drawn at the end of a core section, after `rulesItems` */
+    rulesTails?: Partial<
+        Record<MechanicKey, ComponentType<RulesSectionProps>>
+    >;
     /** Editors of items a module adds to another module's section, keyed `section.item` */
     rulesItems?: Record<string, ComponentType<RulesSectionProps>>;
 }

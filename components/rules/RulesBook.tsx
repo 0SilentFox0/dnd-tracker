@@ -130,6 +130,7 @@ export function RulesBook({
     const pathsValue = {
         paths: new Set(rulePaths(active)),
         items: ui.rulesItems ?? {},
+        tails: ui.rulesTails,
     };
 
     const onSubmit = (e: FormEvent<HTMLFormElement>) => {
