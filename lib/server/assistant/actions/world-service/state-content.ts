@@ -7,10 +7,9 @@ import {
 } from './state-common';
 
 import 'server-only';
-import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
-import { ContentError } from '@/lib/server/content/errors';
 import { noteInclude } from '@/lib/server/world/note-store';
+import { assertNoteAccess, noteNotFound } from '@/lib/server/world/note-write';
 
 export async function mapsCreateState({ campaignId, input }: StateArgs) {
     const [maps, parent] = await Promise.all([
@@ -114,18 +113,12 @@ export async function noteMutationState({
         include: { ...noteInclude, marker: { include: { map: true } } },
     });
 
-    if (
-        !note ||
-        (note.visibility === 'private' &&
-            note.authorUserId !== caller.actor.userId)
-    )
-        throw new ContentError(API_ERRORS.WORLD_NOTE_NOT_FOUND, 404);
+    if (!note) throw noteNotFound();
 
-    if (
-        operation === 'notes.update' &&
-        note.authorUserId !== caller.actor.userId
-    )
-        throw new ContentError(API_ERRORS.WORLD_NOTE_FORBIDDEN, 403);
+    assertNoteAccess(note, {
+        userId: caller.actor.userId,
+        moderates: operation === 'notes.delete',
+    });
 
     return note;
 }

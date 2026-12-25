@@ -15,7 +15,6 @@ vi.mock('@/lib/db', () => ({
         character: { findMany: mocks.findCharacters },
     },
 }));
-vi.mock('@/lib/server/world/map-handlers', () => ({ subtreeTargets: vi.fn() }));
 vi.mock('@/lib/server/world/map-store', () => ({
     orphanedImagesOfSubtree: vi.fn(),
     toWorldMap: vi.fn(),

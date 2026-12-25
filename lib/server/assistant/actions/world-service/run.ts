@@ -73,7 +73,6 @@ export async function runWorldAction(
             ctx,
             campaignId,
             input,
-            before,
             emitWorldChanged,
         });
 

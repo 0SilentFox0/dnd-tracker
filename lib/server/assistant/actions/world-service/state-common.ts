@@ -5,8 +5,8 @@ import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
 import { ContentError } from '@/lib/server/content/errors';
-import { subtreeTargets } from '@/lib/server/world/map-handlers';
 import { orphanedImagesOfSubtree } from '@/lib/server/world/map-store';
+import { subtreeTargets } from '@/lib/server/world/map-write';
 import { classesEnabled } from '@/lib/utils/rules/classes-enabled';
 import { parseRules } from '@/lib/utils/rules/schema';
 
@@ -26,11 +26,6 @@ export type StateArgs = {
     restRules?: RestRules;
 };
 
-export type TargetsState = {
-    targets: { mapIds: string[]; markerIds: string[] };
-    files: string[];
-};
-
 export const byId = <T extends { id: string }>(rows: T[]) =>
     rows.sort((a, b) => a.id.localeCompare(b.id));
 
@@ -40,10 +35,7 @@ export const mapNotFound = () =>
 export const markerNotFound = () =>
     new ContentError(API_ERRORS.WORLD_MARKER_NOT_FOUND, 404);
 
-export async function subtreeState(
-    campaignId: string,
-    mapId: string
-): Promise<TargetsState> {
+export async function subtreeState(campaignId: string, mapId: string) {
     const [targets, files] = await Promise.all([
         subtreeTargets(campaignId, mapId),
         orphanedImagesOfSubtree(campaignId, mapId),
@@ -60,6 +52,25 @@ export async function subtreeState(
 
 export const findMap = (campaignId: string, mapId: unknown) =>
     prisma.worldMap.findFirst({ where: { id: String(mapId), campaignId } });
+
+export async function requireOwnedMap(campaignId: string, mapId: string) {
+    const map = await findMap(campaignId, mapId);
+
+    if (!map) throw mapNotFound();
+
+    return map;
+}
+
+export async function requireOwnedMarker(campaignId: string, markerId: string) {
+    const marker = await prisma.worldMarker.findFirst({
+        where: { id: markerId, map: { campaignId } },
+        include: { childMap: { select: { id: true } } },
+    });
+
+    if (!marker) throw markerNotFound();
+
+    return marker;
+}
 
 export async function loadRestRules(
     campaignId: string,

@@ -1,4 +1,5 @@
 import type { ActionPreview, AssistantCaller, TargetRef } from '../../types';
+import { checkWorldAction } from './checks';
 import { parsedInput, WorldOperation } from './inputs';
 import { worldState } from './state';
 import { getCampaignId } from './state-common';
@@ -11,30 +12,6 @@ import type { CampaignAccessResult } from '@/lib/utils/api/api-auth';
 import { requestDigest } from '@/lib/utils/battle/store/stable-json';
 import { jsonContent } from '@/lib/utils/common/json';
 import { parseRules } from '@/lib/utils/rules/schema';
-
-export async function requireOwnedMap(campaignId: string, mapId: string) {
-    const map = await prisma.worldMap.findFirst({
-        where: { id: mapId, campaignId },
-    });
-
-    if (!map) throw new ContentError(API_ERRORS.WORLD_MAP_NOT_FOUND, 404);
-
-    return map;
-}
-
-export async function requireOwnedMarker(campaignId: string, markerId: string) {
-    const marker = await prisma.worldMarker.findFirst({
-        where: { id: markerId, map: { campaignId } },
-        include: {
-            map: { select: { campaignId: true } },
-            childMap: { select: { id: true } },
-        },
-    });
-
-    if (!marker) throw new ContentError(API_ERRORS.WORLD_MARKER_NOT_FOUND, 404);
-
-    return marker;
-}
 
 export async function dmAccess(
     caller: AssistantCaller
@@ -73,6 +50,8 @@ export async function prepareWorldAction(
     const input = parsedInput(operation, raw);
 
     const current = await worldState(caller, operation, input);
+
+    await checkWorldAction(operation, getCampaignId(caller), input);
 
     const mapTarget: TargetRef = {
         domain: 'world-map',

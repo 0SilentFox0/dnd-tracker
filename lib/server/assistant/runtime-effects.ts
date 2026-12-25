@@ -12,7 +12,10 @@ import {
     publishShow,
 } from '@/lib/server/show/show-store';
 import { triggerWorldChanged } from '@/lib/server/world/world-events';
-import { removeWorldMapFiles } from '@/lib/supabase/world-map-storage';
+import {
+    removeTerrainMaskFiles,
+    removeWorldMapFiles,
+} from '@/lib/supabase/world-map-storage';
 import { fromJson } from '@/lib/utils/common/json';
 import type { ShowState } from '@/types/show';
 
@@ -60,6 +63,8 @@ export const ASSISTANT_EFFECT_HANDLERS: EffectHandlers = {
                 mapIds: z.array(z.string()),
                 markerIds: z.array(z.string()),
                 files: z.array(z.string()),
+                // absent in receipts stored before it was added
+                terrainFiles: z.array(z.string()).default([]),
             })
             .parse(payload);
 
@@ -70,6 +75,9 @@ export const ASSISTANT_EFFECT_HANDLERS: EffectHandlers = {
 
         if (value.files.length)
             await removeWorldMapFiles(value.campaignId, value.files);
+
+        if (value.terrainFiles.length)
+            await removeTerrainMaskFiles(value.campaignId, value.terrainFiles);
     },
     invalidate: async (payload, key) => {
         const battle = left.safeParse(payload);
