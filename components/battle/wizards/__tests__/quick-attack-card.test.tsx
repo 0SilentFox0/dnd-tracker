@@ -96,6 +96,19 @@ describe('QuickAttackCard', () => {
         expect(value.select).toHaveBeenCalledWith('gob');
     });
 
+    it('a picked target without a place on the map is not selected: its details would cover the card', async () => {
+        const { wrapper, me, gob, value } = setup();
+
+        gob.battleData.position = undefined;
+
+        render(<Harness attacker={me} targetId="gob" />, { wrapper });
+
+        expect(
+            await screen.findByRole('button', { name: 'Атакувати' })
+        ).toBeTruthy();
+        expect(value.select).not.toHaveBeenCalled();
+    });
+
     it('«Атакувати» відправляє удар без діалогу візарда', async () => {
         const { wrapper, me, mutateAsync } = setup();
 

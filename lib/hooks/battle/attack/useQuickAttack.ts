@@ -68,10 +68,23 @@ export function useQuickAttack(
               )
             : [];
 
-    const latest = useRef({ quick: state.quick, close: actions.close, map });
+    // selecting somebody without a token opens their details over the quick attack
+    const hasToken = (id: string) =>
+        !!map &&
+        order.some((p) => p.basicInfo.id === id && !!p.battleData.position);
+
+    const latest = useRef({
+        quick: state.quick,
+        close: actions.close,
+        hasToken,
+    });
 
     useEffect(() => {
-        latest.current = { quick: state.quick, close: actions.close, map };
+        latest.current = {
+            quick: state.quick,
+            close: actions.close,
+            hasToken,
+        };
     });
 
     const targetId =
@@ -143,8 +156,7 @@ export function useQuickAttack(
 
             setSel({ targetId: targetId ?? null, attackId });
 
-            // without a map a selection opens the details dialog over the quick attack
-            if (targetId && latest.current.map) select(targetId);
+            if (targetId && latest.current.hasToken(targetId)) select(targetId);
         },
         [select]
     );
