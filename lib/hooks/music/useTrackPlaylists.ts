@@ -84,6 +84,8 @@ export function useTrackPlaylists(
             trackIds: string[];
             previous: string[];
         }) => setTrackPlaylistItems(campaignId, id, trackIds),
+        // each save replaces the whole list: in order, or an older one lands last
+        scope: { id: `track-playlist-items:${campaignId}` },
         onError: (error, vars) => {
             applyItems(vars.id, vars.previous);
             onError?.(error);

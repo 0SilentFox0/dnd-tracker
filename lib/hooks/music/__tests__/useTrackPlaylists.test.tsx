@@ -21,6 +21,14 @@ vi.mock('@/lib/api/track-playlists', () => ({
 
 describe('useTrackPlaylists.setItems', () => {
     it('builds each list from the latest cache so quick adds do not clobber each other', async () => {
+        let land = () => {};
+
+        vi.mocked(setTrackPlaylistItems).mockImplementationOnce(
+            () =>
+                new Promise((resolve) => {
+                    land = () => resolve({} as never);
+                })
+        );
         vi.mocked(setTrackPlaylistItems).mockImplementation(
             () => new Promise(() => {})
         );
@@ -41,6 +49,12 @@ describe('useTrackPlaylists.setItems', () => {
             void result.current.actions.setItems('p1', (ids) => [...ids, 'a']);
             void result.current.actions.setItems('p1', (ids) => [...ids, 'b']);
         });
+
+        // the second list waits for the first, so the server sees them in order
+        await waitFor(() => expect(setTrackPlaylistItems).toHaveBeenCalled());
+        expect(setTrackPlaylistItems).toHaveBeenCalledTimes(1);
+
+        await act(async () => land());
 
         await waitFor(() =>
             expect(setTrackPlaylistItems).toHaveBeenLastCalledWith('c1', 'p1', [

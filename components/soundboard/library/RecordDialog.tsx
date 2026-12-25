@@ -12,11 +12,45 @@ import { Label } from '@/components/ui/label';
 import { Presence } from '@/components/ui/presence';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { MAX_SOUND_SECONDS, SOUND_NAME_MAX } from '@/lib/constants/soundboard';
-import { useNotify } from '@/lib/hooks/common';
+import { useNotify, useSingleFlight } from '@/lib/hooks/common';
 import { useLibraryMutations, useSoundRecorder } from '@/lib/hooks/soundboard';
 import { translateIssue } from '@/lib/i18n/translate-issue';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import { decodeDurationMs } from '@/lib/utils/soundboard/decode-duration';
+
+function RecordFields({
+    values,
+    onChange,
+}: {
+    values: { name: string; icon: string };
+    onChange: {
+        name: (name: string) => void;
+        icon: (icon: string) => void;
+    };
+}) {
+    const t = useTranslations('soundboard');
+
+    return (
+        <>
+            <Label
+                variant="plain"
+                className="flex flex-col gap-1 text-xs text-hud-muted"
+            >
+                {t('record.name')}
+                <Input
+                    value={values.name}
+                    maxLength={SOUND_NAME_MAX}
+                    onChange={(e) => onChange.name(e.target.value)}
+                />
+            </Label>
+            <SoundIconPicker
+                value={values.icon}
+                onChange={onChange.icon}
+                label={t('edit.icon')}
+            />
+        </>
+    );
+}
 
 function RecordForm({ open, onClose }: { open: boolean; onClose: () => void }) {
     const t = useTranslations('soundboard');
@@ -32,6 +66,9 @@ function RecordForm({ open, onClose }: { open: boolean; onClose: () => void }) {
     const [name, setName] = useState(t('record.defaultName'));
 
     const [icon, setIcon] = useState('mic');
+
+    // the duration is decoded before the upload is pending
+    const once = useSingleFlight();
 
     const { result } = recorder;
 
@@ -93,7 +130,7 @@ function RecordForm({ open, onClose }: { open: boolean; onClose: () => void }) {
             footer={
                 <Button
                     disabled={!result || upload.isPending}
-                    onClick={() => void save()}
+                    onClick={() => void once(save)}
                 >
                     {t('record.save')}
                 </Button>
@@ -133,24 +170,10 @@ function RecordForm({ open, onClose }: { open: boolean; onClose: () => void }) {
                     />
                 )}
                 {result && (
-                    <>
-                        <Label
-                            variant="plain"
-                            className="flex flex-col gap-1 text-xs text-hud-muted"
-                        >
-                            {t('record.name')}
-                            <Input
-                                value={name}
-                                maxLength={SOUND_NAME_MAX}
-                                onChange={(e) => setName(e.target.value)}
-                            />
-                        </Label>
-                        <SoundIconPicker
-                            value={icon}
-                            onChange={setIcon}
-                            label={t('edit.icon')}
-                        />
-                    </>
+                    <RecordFields
+                        values={{ name, icon }}
+                        onChange={{ name: setName, icon: setIcon }}
+                    />
                 )}
             </div>
         </ResponsiveDialog>
