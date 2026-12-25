@@ -99,7 +99,7 @@ const stillHeld = (out: MutationResult) =>
         .find((p) => p.basicInfo.id === 'held')!
         .battleData.activeEffects.some((e) => !!e.abilityKey);
 
-const edge = edgeKeyBetween('square', { x: 1, y: 1 }, { x: 2, y: 1 });
+const edge = edgeKeyBetween('square', { x: 1, y: 1 }, { x: 2, y: 1 }) as string;
 
 const doorMap = testMap(10, 10, {
     doors: { [edge]: { open: false } },
@@ -161,7 +161,11 @@ describe('the order of the end of an action', () => {
             basicInfo: { ...holder.basicInfo, id: 'spirit' },
             battleData: {
                 ...holder.battleData,
-                summonLife: { casterId: 'holder', expiresRound: 1 },
+                summonLife: {
+                    casterId: 'holder',
+                    spellId: 's',
+                    expiresRound: 1,
+                },
             },
         };
 
@@ -208,7 +212,7 @@ describe('the order of the end of an action', () => {
             battleData: {
                 ...gone.battleData,
                 activeEffects: [
-                    makeEffect('banished', { offMap: { mode: 'banished' } }),
+                    makeEffect('banished', { offMap: { mode: 'banish' } }),
                 ],
             },
         };
