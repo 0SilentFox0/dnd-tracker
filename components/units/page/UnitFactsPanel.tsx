@@ -3,15 +3,17 @@
 import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 
+import type { UnitFact } from '@/components/systems/types';
 import { signed } from '@/lib/utils/common/format';
 import type { UnitPageModel } from '@/lib/utils/units/page-model';
 
 interface FactsPanelProps {
     facts: UnitPageModel['facts'];
-    cr: { label: string | null; xp: number | null };
+    /** What the system adds at the end */
+    extra?: UnitFact[];
 }
 
-export function UnitFactsPanel({ facts, cr }: FactsPanelProps) {
+export function UnitFactsPanel({ facts, extra = [] }: FactsPanelProps) {
     const t = useTranslations('units.view.facts');
 
     const tg = useTranslations('gameTerms');
@@ -60,11 +62,7 @@ export function UnitFactsPanel({ facts, cr }: FactsPanelProps) {
     if (facts.immunities.length)
         rows.push([t('immunities'), facts.immunities.join(', ')]);
 
-    if (cr.label !== null)
-        rows.push([
-            t('challenge'),
-            cr.xp === null ? cr.label : `${cr.label} (${t('xp', { value: cr.xp })})`,
-        ]);
+    rows.push(...extra);
 
     if (!rows.length) return null;
 

@@ -7,6 +7,7 @@ import { OrnateCorners } from '@/components/common/entity/OrnateCorners';
 import { LoadingState, QueryState } from '@/components/common/states';
 import { HudPage } from '@/components/hud/page';
 import { systemUiOf } from '@/components/systems';
+import { useNoUnitFacts } from '@/components/systems/compose';
 import { UnitMagicBlock } from '@/components/units/list/card/UnitMagicBlock';
 import { UnitProfileSection } from '@/components/units/page/profile/UnitProfileSection';
 import { UnitActionsPanel } from '@/components/units/page/UnitActionsPanel';
@@ -31,13 +32,18 @@ export function UnitPageClient({
 }) {
     const t = useTranslations('units.view');
 
-    const { unitPanels } = systemUiOf(system.key, system.modules);
+    const { unitPanels, useUnitFacts = useNoUnitFacts } = systemUiOf(
+        system.key,
+        system.modules
+    );
 
     const { query, model, lookup, hrefs, profile } = useUnitPage(
         campaignId,
         unitId,
         system
     );
+
+    const extraFacts = useUnitFacts(model ?? undefined);
 
     return (
         <HudPage width="list">
@@ -56,10 +62,7 @@ export function UnitPageClient({
                                     <UnitPageHero model={model} />
                                     <UnitFactsPanel
                                         facts={model.facts}
-                                        cr={{
-                                            label: model.card.stats.cr,
-                                            xp: model.card.stats.xp,
-                                        }}
+                                        extra={extraFacts}
                                     />
                                     <UnitTraitsPanel traits={model.traits} />
                                     <UnitActionsPanel card={model.card} />

@@ -39,6 +39,7 @@ import { UnitStatsFields } from './UnitStatsFields';
 import { SlotLoading } from '@/components/common/states/SlotLoading';
 import type { SystemUi } from '@/components/systems/types';
 import { useClassMode } from '@/systems/d20/hooks/classes';
+import { useChallengeFact } from '@/systems/d20/hooks/units/useChallengeFact';
 import { hasLegendaryActions } from '@/systems/d20/rules/legendary/options';
 
 // this chunk also loads in battle: the hero editors, the unit page and the DM windows come on demand
@@ -183,6 +184,7 @@ export const D20_MODULE_UI: SystemUi = {
     UnitStatsFields,
     sheet: { ownPools: pactPools, stateRows: [ExhaustionRow] },
     unitPanels: [LegendaryPanel],
+    useUnitFacts: useChallengeFact,
     RestBadges,
     ResourceFields,
     rest: {

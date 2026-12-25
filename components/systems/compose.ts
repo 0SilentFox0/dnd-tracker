@@ -1,7 +1,9 @@
-import type { SystemUi } from './types';
+import type { SystemUi, UnitFact } from './types';
 
 import { type Addon, composeParts } from '@/lib/utils/rules/systems/compose';
 import type { HeroClassMode } from '@/types/classes';
+
+export const useNoUnitFacts = (): UnitFact[] => [];
 
 export const useNoSkillCount = (): number => 0;
 

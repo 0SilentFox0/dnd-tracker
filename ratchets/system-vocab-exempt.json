@@ -1,6 +1,5 @@
 {
   "d20": {
-    "app/(app)/campaigns/[id]/dm/units/[unitId]/page-client.tsx": 2,
     "components/artifacts/ArtifactItemFields.tsx": 4,
     "components/battle/overlays/ActionResultCard.tsx": 2,
     "components/battle/participants/hero/SpellSlotRow.tsx": 11,
@@ -33,7 +32,7 @@
     "components/units/list/card/UnitCardStats.tsx": 6,
     "components/units/list/card/UnitMagicBlock.tsx": 1,
     "components/units/MonsterStatblock.tsx": 4,
-    "components/units/page/UnitFactsPanel.tsx": 10,
+    "components/units/page/UnitFactsPanel.tsx": 3,
     "components/units/page/UnitPageHero.tsx": 5,
     "lib/constants/api-errors-battle.ts": 2,
     "lib/constants/api-errors-items.ts": 4,

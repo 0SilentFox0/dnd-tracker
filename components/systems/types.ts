@@ -219,6 +219,9 @@ export interface OwnSlotPool {
     leftKey: string;
 }
 
+/** A row of the facts of the unit page */
+export type UnitFact = [label: string, value: string];
+
 export type { TurnGateControls };
 
 export type SystemUiIcon = ComponentType<{ className?: string }>;
@@ -302,6 +305,8 @@ export interface SystemUi {
     };
     /** Panels of the unit page between its actions and its magic; lists concatenate across modules */
     unitPanels?: readonly ComponentType<UnitPanelProps>[];
+    /** Rows a system adds at the end of the facts of the unit page; `model` is absent while loading */
+    useUnitFacts?(model?: UnitPageModel): UnitFact[];
     ActionResult?: ComponentType<ActionResultProps>;
     rulesSections?: Partial<
         Record<MechanicKey, ComponentType<RulesSectionProps>>
