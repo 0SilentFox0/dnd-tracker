@@ -103,20 +103,20 @@ describe('pools between battles', () => {
 
         expect(
             applyRest('short', r, {
-                    rest: ruleSystemOf(DEFAULT_RULES).rest,
-                    rules: DEFAULT_RULES,
-                    classes: [],
-                }).charges
+                rest: ruleSystemOf(DEFAULT_RULES).rest,
+                rules: DEFAULT_RULES,
+                classes: [],
+            }).charges
         ).toEqual({
             [SORC]: { used: 2, rest: 'long' },
             [MAGIC_INITIATE]: { used: 1, rest: 'long' },
         });
         expect(
             applyRest('long', r, {
-                    rest: ruleSystemOf(DEFAULT_RULES).rest,
-                    rules: DEFAULT_RULES,
-                    classes: [],
-                }).charges
+                rest: ruleSystemOf(DEFAULT_RULES).rest,
+                rules: DEFAULT_RULES,
+                classes: [],
+            }).charges
         ).toBeUndefined();
     });
 

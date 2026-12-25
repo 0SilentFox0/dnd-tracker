@@ -102,20 +102,22 @@ function AbbreviationRows({ shown }: { shown: Abbreviations }) {
             {shown.stats.length > 0 && (
                 <div className="border-t pt-2">
                     <h3 className="mb-2 text-sm font-semibold">{t('other')}</h3>
-                <div className="space-y-2">
-                    {shown.stats.map((key) => (
-                        <div
-                            key={key}
-                            className="flex items-center justify-between text-sm"
-                        >
-                            <span className="font-medium">{tShort(key)}</span>
-                            <span className="text-muted-foreground">
-                                {tStat(key)}
-                            </span>
-                        </div>
-                    ))}
+                    <div className="space-y-2">
+                        {shown.stats.map((key) => (
+                            <div
+                                key={key}
+                                className="flex items-center justify-between text-sm"
+                            >
+                                <span className="font-medium">
+                                    {tShort(key)}
+                                </span>
+                                <span className="text-muted-foreground">
+                                    {tStat(key)}
+                                </span>
+                            </div>
+                        ))}
+                    </div>
                 </div>
-            </div>
             )}
         </div>
     );

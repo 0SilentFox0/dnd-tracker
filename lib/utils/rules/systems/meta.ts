@@ -146,9 +146,9 @@ export interface VocabShapes {
         fearBlock?: true;
         dynamic?: true;
     };
-    /** Numeric limits of an ability only the rules of the owner can spend */
     /** A word of abilities and spells that means nothing in a base without saving throws or spell slots */
     ruleNeeds: { id: string; needs: 'saves' | 'slots' };
+    /** Numeric limits of an ability only the rules of the owner can spend */
     abilityLimits: { id: string; needsActionTrigger?: true };
     abilityLimitFlags: {
         id: string;

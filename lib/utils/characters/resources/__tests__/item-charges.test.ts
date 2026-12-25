@@ -94,17 +94,17 @@ describe('item charges between battles', () => {
 
         expect(
             applyRest('long', r, {
-                    rest: ruleSystemOf(DEFAULT_RULES).rest,
-                    rules: DEFAULT_RULES,
-                    classes: [],
-                }).charges
+                rest: ruleSystemOf(DEFAULT_RULES).rest,
+                rules: DEFAULT_RULES,
+                classes: [],
+            }).charges
         ).toEqual({ [RING]: { used: 2, rest: null } });
         expect(
             applyRest('short', r, {
-                    rest: ruleSystemOf(DEFAULT_RULES).rest,
-                    rules: DEFAULT_RULES,
-                    classes: [],
-                }).charges
+                rest: ruleSystemOf(DEFAULT_RULES).rest,
+                rules: DEFAULT_RULES,
+                classes: [],
+            }).charges
         ).toEqual(r.charges);
         expect(readResources(r).charges).toEqual(r.charges);
     });
