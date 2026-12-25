@@ -121,12 +121,16 @@ export function buildClientDelta(args: {
             (old.basicInfo.side !== p.basicInfo.side ||
                 old.basicInfo.controlledBy !== p.basicInfo.controlledBy);
 
-        const patch =
-            old &&
-            !reprojected &&
-            (!full.has(p.basicInfo.id) || isToldByPatch(old, p))
+        const changes =
+            old && !reprojected
                 ? buildParticipantPatch(old, p)
                 : FULL_PARTICIPANT;
+
+        // the snapshot column changed: a patch tells it only when all that differs is patched
+        const patch =
+            full.has(p.basicInfo.id) && !(changes && old && isToldByPatch(old, p))
+                ? FULL_PARTICIPANT
+                : changes;
 
         if (patch === FULL_PARTICIPANT) upserted.push(p);
         else if (patch) patched.push(patch);
