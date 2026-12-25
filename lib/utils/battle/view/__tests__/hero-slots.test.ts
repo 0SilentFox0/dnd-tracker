@@ -11,7 +11,6 @@ import { defaultSlotLevel, heroSlotViews, slotLevelOpen } from '../slots';
 
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { PACT_KEY } from '@/lib/utils/spells/slot-keys';
 import type { SpellGrant } from '@/types/battle';
 
 type Slots = Record<string, { current: number; max: number; level?: number }>;
@@ -42,7 +41,7 @@ describe('heroSlotViews', () => {
 
     it('appends the pact slot', () => {
         const views = heroSlotViews(
-            withSlots({ [PACT_KEY]: { current: 1, max: 2, level: 3 } })
+            withSlots({ pact: { current: 1, max: 2, level: 3 } })
         );
 
         expect(views.at(-1)).toMatchObject({

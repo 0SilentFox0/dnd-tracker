@@ -1,6 +1,6 @@
 import { spellLevelRoman } from '@/lib/constants/spells';
 import { clamp } from '@/lib/utils/common/clamp';
-import { PACT_KEY } from '@/lib/utils/spells/slot-keys';
+import { namedPools } from '@/lib/utils/spells/slot-keys';
 import type { BattleParticipant } from '@/types/battle';
 
 export type SpellTier =
@@ -48,16 +48,6 @@ export function slotLevels(
     });
 }
 
-export function pactSlot(
-    p: BattleParticipant
-): { level: number; max: number; current: number } | null {
-    const pact = p.spellcasting?.spellSlots?.[PACT_KEY];
-
-    return pact
-        ? { level: pact.level ?? 1, max: pact.max, current: pact.current }
-        : null;
-}
-
 export type SlotView = {
     level: number;
     roman: string;
@@ -76,22 +66,17 @@ export function heroSlotViews(p: BattleParticipant): SlotView[] {
             max,
         }));
 
-    const pact = pactSlot(p);
+    const named = namedPools(p.spellcasting?.spellSlots).map(
+        ({ level = 1, current, max }) => ({
+            level,
+            roman: spellLevelRoman(level),
+            current,
+            max,
+            pact: true,
+        })
+    );
 
-    if (!pact && views.length === 0) return [];
-
-    return pact
-        ? [
-              ...views,
-              {
-                  level: pact.level,
-                  roman: spellLevelRoman(pact.level),
-                  current: pact.current,
-                  max: pact.max,
-                  pact: true,
-              },
-          ]
-        : views;
+    return [...views, ...named];
 }
 
 export function defaultSlotLevel(slots: SlotView[]): number | null {

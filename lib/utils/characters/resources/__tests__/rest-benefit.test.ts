@@ -5,14 +5,13 @@ import {
     restBenefitHeal,
 } from '../rest-benefit';
 
-import { PACT_KEY } from '@/lib/utils/spells/slot-keys';
 import { d20Rest } from '@/systems/d20/rules/rest/rules';
 import type { CharacterResources } from '@/types/character-state';
 
 describe('applyRestBenefit', () => {
     const spent: CharacterResources = {
         hp: 10,
-        slotsSpent: { '1': 2, [PACT_KEY]: 1 },
+        slotsSpent: { '1': 2, pact: 1 },
         charges: {
             surge: { used: 1, rest: 'short' },
             rage: { used: 2, rest: 'long' },

@@ -12,6 +12,7 @@ import type {
     CastResourceGate,
     RuleSystemMagicResource,
 } from '@/lib/utils/rules/systems/types';
+import { PACT_KEY } from '@/systems/d20/constants/slots';
 import type { BattleParticipant } from '@/types/battle';
 
 function canCastWithSlot(
@@ -62,5 +63,7 @@ export const D20_SPELL_RESOURCE: RuleSystemMagicResource = {
     canCast: canCastWithSlot,
     spend: spendSlot,
     slotKeyFor,
+    poolLabel: (key) =>
+        key === PACT_KEY ? 'battleWizards.flow.slot.pact' : undefined,
     hasAvailable: hasAvailableSlot,
 };

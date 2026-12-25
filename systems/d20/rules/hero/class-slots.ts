@@ -1,11 +1,11 @@
 import { MAX_CLASS_LEVEL } from '@/lib/constants/classes';
 import { clamp } from '@/lib/utils/common/clamp';
-import { PACT_KEY } from '@/lib/utils/spells/slot-keys';
 import {
     CASTER_LEVEL_DIVISOR,
     MULTICLASS_SLOTS,
     PACT_SLOTS,
 } from '@/systems/d20/constants/classes';
+import { PACT_KEY } from '@/systems/d20/constants/slots';
 import type { ResolvedClassEntry } from '@/types/classes';
 
 export type ClassSlots = Record<string, { max: number; level?: number }>;

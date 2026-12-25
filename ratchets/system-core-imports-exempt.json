@@ -49,7 +49,6 @@
     "systems/d20/rules/dice/roll-d20.ts": 1,
     "systems/d20/rules/hero/build.ts": 1,
     "systems/d20/rules/hero/class-pools.ts": 1,
-    "systems/d20/rules/hero/class-slots.ts": 1,
     "systems/d20/rules/hero/entries.ts": 1,
     "systems/d20/rules/hero/skill-view.ts": 5,
     "systems/d20/rules/hero/spell-grants.ts": 1,

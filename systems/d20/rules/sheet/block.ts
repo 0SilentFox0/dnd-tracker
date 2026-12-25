@@ -3,7 +3,7 @@ import { abilityLines, armorTotal, checkBonus } from './lines';
 
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
 import { effectiveSkillLevels } from '@/lib/constants/skill-levels';
-import { pactSlot, slotLevels } from '@/lib/utils/battle/view';
+import { slotLevels } from '@/lib/utils/battle/view';
 import { abilityLabel } from '@/lib/utils/characters/sheet/line-parts';
 import { getAbilityModifier } from '@/lib/utils/common/calculations';
 import type {
@@ -15,6 +15,7 @@ import { D20_SKILLS } from '@/systems/d20/constants/skills';
 import { classTableLines } from '@/systems/d20/rules/classes/columns';
 import { hitDiceLabel } from '@/systems/d20/rules/classes/derive';
 import { buildClassProgression } from '@/systems/d20/rules/classes/progression';
+import { pactSlot } from '@/systems/d20/rules/magic/pact-slot';
 
 const saveFlags = (raw: unknown) =>
     raw && typeof raw === 'object' && !Array.isArray(raw)

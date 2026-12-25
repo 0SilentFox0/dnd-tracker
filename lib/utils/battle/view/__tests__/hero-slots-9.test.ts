@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-    pactSlot,
-    slotLevels,
-    spellTier,
-} from '@/lib/utils/battle/view/slots';
+import { slotLevels, spellTier } from '@/lib/utils/battle/view/slots';
 import type { BattleParticipant } from '@/types/battle';
 
 const withSlots = (
@@ -33,12 +29,5 @@ describe('slot levels 0–9', () => {
         expect(spellTier(5)).toBe('platinum');
         expect(spellTier(9)).not.toBe(spellTier(5));
         expect(spellTier(12)).toBe(spellTier(9));
-    });
-
-    it('reads pact slot', () => {
-        expect(
-            pactSlot(withSlots({ pact: { level: 3, max: 2, current: 1 } }))
-        ).toEqual({ level: 3, max: 2, current: 1 });
-        expect(pactSlot(withSlots({}))).toBeNull();
     });
 });

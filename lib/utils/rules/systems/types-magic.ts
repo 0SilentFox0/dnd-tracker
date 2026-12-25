@@ -112,6 +112,8 @@ export interface RuleSystemMagicResource {
     ): BattleParticipant;
     /** Key of the slot a cast of `level` would spend; undefined when none can pay for it */
     slotKeyFor(caster: BattleParticipant, level: number): string | undefined;
+    /** Caption of a pool that has a name of its own; absent = captioned by its level */
+    poolLabel?(key: string): AppMessageKey | undefined;
     /** The caster still has something to cast with */
     hasAvailable(caster: BattleParticipant): boolean;
 }

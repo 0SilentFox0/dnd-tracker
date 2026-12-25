@@ -1,6 +1,6 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { ParticipantSourceType } from '@/lib/constants/battle';
-import { PACT_KEY, pactSlot, slotLevel } from '@/lib/utils/spells/slot-keys';
+import { namedPools, slotLevel } from '@/lib/utils/spells/slot-keys';
 import type { BattleParticipant } from '@/types/battle';
 
 export const spellNeedsSlot = (level: number): boolean => level > 0;
@@ -11,17 +11,13 @@ export function spellSlotKey(p: BattleParticipant, level: number): string {
 
     const slots = p.spellcasting?.spellSlots;
 
-    const pact = pactSlot(slots);
+    if ((slots?.[String(level)]?.current ?? 0) > 0) return String(level);
 
-    if (
-        (slots?.[String(level)]?.current ?? 0) <= 0 &&
-        pact &&
-        (pact.level ?? 0) >= level &&
-        pact.current > 0
-    )
-        return PACT_KEY;
+    const other = namedPools(slots).find(
+        (pool) => (pool.level ?? 0) >= level && pool.current > 0
+    );
 
-    return String(level);
+    return other?.key ?? String(level);
 }
 
 export function spellSlotLeft(p: BattleParticipant, level: number): number {

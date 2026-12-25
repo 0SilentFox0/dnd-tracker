@@ -10,7 +10,8 @@ import {
     spellSlotLeft,
 } from '@/lib/utils/battle/spell/slot';
 import type { Ruleset } from '@/lib/utils/rules/schema';
-import { PACT_KEY, slotRestoreOrder } from '@/lib/utils/spells/slot-keys';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
+import { slotRestoreOrder } from '@/lib/utils/spells/slot-keys';
 import type { BattleParticipant } from '@/types/battle';
 import type { BookSpell } from '@/types/spells';
 import type { LogLine } from '@/types/text';
@@ -40,9 +41,8 @@ export function slotOptions(
                 castLevel,
                 left,
                 label: textRef(
-                    key === PACT_KEY
-                        ? 'battleWizards.flow.slot.pact'
-                        : 'battleWizards.flow.slot.circle',
+                    ruleSystemOf(rules).magic.resource?.poolLabel?.(key) ??
+                        'battleWizards.flow.slot.circle',
                     { level: castLevel }
                 ),
             },
