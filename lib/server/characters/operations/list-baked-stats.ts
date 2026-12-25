@@ -11,10 +11,10 @@ import type { CharacterListItem } from '@/types/characters';
 type FullRow = Prisma.CharacterGetPayload<{ include: { inventory: true } }>;
 
 type BakedStats = Required<
-    Pick<CharacterListItem, 'maxHp' | 'armorClass' | 'sheetInitiative'>
+    Pick<CharacterListItem, 'maxHp' | 'armorClass' | 'speed' | 'sheetInitiative'>
 >;
 
-/** Max HP, AC and initiative as the battle/sheet show them (race, class and item abilities included); a hero that fails to build is left out. */
+/** Max HP, AC, speed and initiative as the battle/sheet show them (race, class and item abilities included); a hero that fails to build is left out. */
 export async function bakedStatsFor(
     campaignId: string,
     rows: FullRow[]
@@ -49,6 +49,7 @@ export async function bakedStatsFor(
             result.set(row.id, {
                 maxHp: participant.combatStats.maxHp,
                 armorClass: getEffectiveArmorClass(participant),
+                speed: participant.combatStats.speed,
                 sheetInitiative: sheetInitiative(
                     participant,
                     campaignContext.rules

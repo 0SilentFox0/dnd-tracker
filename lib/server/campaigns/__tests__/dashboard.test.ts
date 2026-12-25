@@ -158,6 +158,31 @@ describe('readDmDashboard', () => {
         );
     });
 
+    it('shows the armour class and speed the sheet computes, not the stored ones', async () => {
+        db.character.findMany.mockResolvedValue([
+            {
+                id: 'h1',
+                name: 'Lyra',
+                level: 5,
+                armorClass: 15,
+                speed: 30,
+                constitution: 10,
+            },
+        ]);
+        bakedStatsFor.mockResolvedValue(
+            new Map([['h1', { maxHp: 30, armorClass: 18, speed: 40 }]])
+        );
+
+        const { party } = await readDmDashboard('c1', d20);
+
+        expect(party[0]).toMatchObject({
+            armorClass: 18,
+            speed: 40,
+            figures: [],
+        });
+        expect(bakedStatsFor).toHaveBeenCalledTimes(1);
+    });
+
     it('returns the last scene with its last played and next chapter, ', async () => {
         db.$queryRaw.mockResolvedValueOnce([
             {
@@ -263,14 +288,6 @@ describe('readDmDashboard', () => {
 
         expect(party.map((h) => h.figures[0].value)).toEqual([19, 15]);
         expect(bakedStatsFor).toHaveBeenCalledTimes(1);
-    });
-
-    it('builds no hero where the card shows the armour class', async () => {
-        db.character.findMany.mockResolvedValue([GRIM_HERO]);
-
-        await readDmDashboard('c1', d20);
-
-        expect(bakedStatsFor).not.toHaveBeenCalled();
     });
 
     it('select без важких полів', async () => {
