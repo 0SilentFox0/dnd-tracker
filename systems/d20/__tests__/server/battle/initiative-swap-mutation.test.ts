@@ -13,6 +13,10 @@ import {
     initiativeSwapRequestMutation,
     initiativeSwapRespondMutation,
 } from '@/systems/d20/server/battle/initiative-swap-mutation';
+import {
+    pendingMoraleOf,
+    withPendingMorale,
+} from '@/systems/morale/rules/state';
 import type { BattleParticipant } from '@/types/battle';
 
 const alert = resolved({
@@ -199,6 +203,35 @@ describe('initiative-swap respond', () => {
         expect(out.participants[1].basicInfo.id).toBe('c');
         expect(out.scene?.turnIndex ?? 1).toBe(1);
     });
+});
+
+it('the check of the turn the swap takes away goes with it', () => {
+    const ctx = withRequest({ userId: 'u-c' });
+
+    const checked = {
+        ...ctx,
+        scene: {
+            ...ctx.scene,
+            turnIndex: 1,
+            sceneState: withPendingMorale(ctx.scene.sceneState, {
+                participantId: 'b',
+                d10Roll: 1,
+                moraleResult: {
+                    shouldSkipTurn: true,
+                    hasExtraTurn: false,
+                    moralePositive: false,
+                    message: 'panic',
+                },
+            }),
+        },
+    };
+
+    const out = initiativeSwapRespondMutation(checked, {
+        ...ask,
+        accept: true,
+    });
+
+    expect(pendingMoraleOf(out.scene?.sceneState ?? undefined)).toBeNull();
 });
 
 describe('initiative-swap through the pipeline', () => {

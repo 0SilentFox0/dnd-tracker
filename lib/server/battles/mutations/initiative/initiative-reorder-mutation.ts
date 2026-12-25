@@ -9,6 +9,10 @@ import type {
     BattleMutationContext,
     MutationResult,
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
+import {
+    handedOverState,
+    sceneStatePatch,
+} from '@/lib/utils/battle/scene-state';
 import { BattleRuleError, dmEvent } from '@/lib/utils/battle/store';
 import { enterChangedTurn, reorderParticipants } from '@/lib/utils/battle/turn';
 
@@ -50,12 +54,25 @@ export function initiativeReorderMutation(
         rules: ctx.meta.rules,
     });
 
+    const scene = {
+        ...(entered.turnIndex !== turnIndex && {
+            turnIndex: entered.turnIndex,
+        }),
+        ...sceneStatePatch(
+            ctx.scene.sceneState,
+            handedOverState(
+                ctx.meta.rules,
+                ctx.scene.sceneState,
+                ctx.participants[turnIndex],
+                entered.participants[entered.turnIndex]
+            ) ?? null
+        ),
+    };
+
     return {
         participants: entered.participants,
         pending: ctx.pending,
-        ...(entered.turnIndex !== turnIndex && {
-            scene: { turnIndex: entered.turnIndex },
-        }),
+        ...(Object.keys(scene).length > 0 && { scene }),
         reordered: true,
         events: [
             dmEvent(

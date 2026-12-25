@@ -9,6 +9,7 @@ import {
     dmEvent,
     enterChangedTurn,
     findParticipant,
+    handedOverState,
     type MutationResult,
     textRef,
 } from '@/lib/utils/battle/kit';
@@ -64,8 +65,12 @@ const same = (a: SwapRequest, b: SwapRequest) =>
 const stillValid = (ctx: BattleMutationContext) => (r: SwapRequest) =>
     swapRefusal(inputOf(ctx, r)) === null;
 
-const scenePatch = (ctx: BattleMutationContext, requests: SwapRequest[]) => ({
-    sceneState: withSwapRequests(ctx.scene.sceneState, requests) ?? null,
+const scenePatch = (
+    ctx: BattleMutationContext,
+    requests: SwapRequest[],
+    slot = ctx.scene.sceneState
+) => ({
+    sceneState: withSwapRequests(slot, requests) ?? null,
 });
 
 export function initiativeSwapRequestMutation(
@@ -168,6 +173,12 @@ export function initiativeSwapRespondMutation(
                 rest.filter(
                     (r) =>
                         r.actorId !== body.actorId && r.allyId !== body.actorId
+                ),
+                handedOverState(
+                    ctx.meta.rules,
+                    ctx.scene.sceneState,
+                    ctx.participants[turnIndex],
+                    entered.participants[entered.turnIndex]
                 )
             ),
         },

@@ -7,6 +7,10 @@ import type {
     BattleMutationContext,
     MutationResult,
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
+import {
+    handedOverState,
+    sceneStatePatch,
+} from '@/lib/utils/battle/scene-state';
 import { dmEvent } from '@/lib/utils/battle/store';
 import { enterChangedTurn } from '@/lib/utils/battle/turn/enter-turn';
 import { rollInitiative } from '@/lib/utils/battle/turn/roll-initiative';
@@ -58,7 +62,18 @@ export function initiativeRollMutation(
     return {
         participants,
         pending: ctx.pending,
-        scene: { turnIndex: entered.turnIndex },
+        scene: {
+            turnIndex: entered.turnIndex,
+            ...sceneStatePatch(
+                ctx.scene.sceneState,
+                handedOverState(
+                    ctx.meta.rules,
+                    ctx.scene.sceneState,
+                    ctx.participants[ctx.scene.turnIndex],
+                    participants[entered.turnIndex]
+                ) ?? null
+            ),
+        },
         reordered: true,
         events: [
             dmEvent(

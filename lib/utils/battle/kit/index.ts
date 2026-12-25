@@ -276,7 +276,8 @@ export {
     systemEvent,
 } from '@/lib/utils/battle/store';
 export { REJECT } from '@/lib/utils/battle/store/reject';
-export { assertCanAct,enterChangedTurn } from '@/lib/utils/battle/turn';
+export { handedOverState } from '@/lib/utils/battle/scene-state';
+export { assertCanAct, enterChangedTurn } from '@/lib/utils/battle/turn';
 export { PINNED_INITIATIVE } from '@/lib/utils/battle/turn/initiative-constants';
 export type { AttackRollResult } from '@/lib/utils/battle/types/attack';
 export { defineContextExt } from '@/lib/utils/battle/types/context-ext';

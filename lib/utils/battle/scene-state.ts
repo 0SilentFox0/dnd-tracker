@@ -6,6 +6,7 @@ import type {
 import type { Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
+import type { BattleParticipant } from '@/types/battle';
 
 export const resetSceneState = (
     rules: Ruleset,
@@ -19,6 +20,17 @@ export const resetSceneState = (
 /** Patch for a turn change: only the slot that actually changed */
 export const sceneResetPatch = (rules: Ruleset, slot: SystemSlot | undefined) =>
     sceneStatePatch(slot, resetSceneState(rules, slot) ?? null);
+
+/** A change of initiative that hands the turn to somebody else takes the per-turn state of the lost turn along */
+export const handedOverState = (
+    rules: Ruleset,
+    slot: SystemSlot | undefined,
+    had: BattleParticipant | undefined,
+    has: BattleParticipant | undefined
+): SystemSlot | undefined =>
+    had?.basicInfo.id === has?.basicInfo.id
+        ? slot
+        : resetSceneState(rules, slot);
 
 /** `after` absent = the step says nothing, the state stays; erasing it is always a written null */
 export const sceneStatePatch = (
