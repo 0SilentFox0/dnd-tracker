@@ -180,6 +180,31 @@ describe('RuleGroupPage', () => {
         expect(save.mock.calls[0]?.[0]).toHaveProperty('morale');
     });
 
+    it('lists the hit dice of a long rest after what modules add to resources', () => {
+        renderBuilder(<RuleGroupPage group="world" />);
+
+        const switches = () =>
+            screen
+                .getAllByRole('switch')
+                .map((el) => el.id)
+                .filter((id) => /rules-(ooc|inspiration)|ooc/.test(id));
+
+        fireEvent.click(
+            screen.getByRole('switch', {
+                name: 'rules.sections.outOfCombat.persistResources',
+            })
+        );
+
+        expect(switches()).toMatchInlineSnapshot(`
+          [
+            "rules-ooc-persistResources",
+            "rules-ooc-xp",
+            "rules-ooc-inspiration",
+            "rules-ooc-hit-dice",
+          ]
+        `);
+    });
+
     it('notes an item that depends on a switched-off rule and links to it', () => {
         renderBuilder(<RuleGroupPage group="world" />);
 
