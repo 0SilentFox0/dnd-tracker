@@ -18,6 +18,7 @@
     "lint:dirs": "bash scripts/lint-dirs.sh",
     "cycles": "tsx scripts/shared/cycles.ts",
     "audit:deps": "tsx scripts/shared/audit-deps.ts",
+    "csp:check": "tsx scripts/shared/csp-check.ts",
     "hooks:install": "git config core.hooksPath scripts/git-hooks && git config core.sshCommand \"ssh -o ServerAliveInterval=20 -o ServerAliveCountMax=30\"",
     "ratchet:cyrillic-comments": "tsx scripts/shared/cyrillic-comments.ts",
     "ratchet:demo-branches": "tsx scripts/shared/demo-branches.ts",
