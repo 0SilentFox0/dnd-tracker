@@ -6,7 +6,7 @@ PUSH_REFS=$(cat)
 
 cd "$(git rev-parse --show-toplevel)"
 
-# Repo-wide tsc needs more than the default heap.
+# Repo-wide eslint and tsc need more than the default heap.
 export NODE_OPTIONS="--max-old-space-size=8192"
 
 echo "pre-push: import cycles"
@@ -37,4 +37,5 @@ pnpm -s test:ratchets
 echo "pre-push: tsc --noEmit"
 # Stale .next/types from deleted routes would fail tsc; regenerate for the current tree.
 pnpm -s exec next typegen >/dev/null
-pnpm -s exec tsc --noEmit
+# one process needs ~7.5 GB; CI checks the same files in shards (scripts/shared/typecheck.ts)
+NODE_OPTIONS="--max-old-space-size=12288" pnpm -s exec tsc --noEmit
