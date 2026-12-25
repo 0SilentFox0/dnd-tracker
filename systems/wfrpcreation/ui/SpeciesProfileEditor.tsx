@@ -141,8 +141,9 @@ export function SpeciesProfileEditor({
                     !tableError('careerTable') &&
                     !tableError('randomTalents')
                 }
-                error={save.error}
-                canSave={parsed.success}
+                error={save.error ?? (profiles.data ? null : profiles.error)}
+                // without the stored profile a save would put the defaults over it
+                canSave={parsed.success && !!profiles.data}
                 pending={save.isPending}
                 saved={saved}
                 onSave={submit}

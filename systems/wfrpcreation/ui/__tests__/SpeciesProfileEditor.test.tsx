@@ -41,6 +41,8 @@ vi.mock('@/components/ui/select-field', () => ({
 
 const mutate = vi.hoisted(() => vi.fn());
 
+const failed = vi.hoisted(() => ({ on: false }));
+
 vi.mock('@/systems/wfrpcareers/hooks', () => ({
     useCareers: () => ({
         data: [
@@ -56,27 +58,30 @@ vi.mock('@/lib/hooks/feats', () => ({
 
 vi.mock('@/systems/wfrpcreation/hooks', async (orig) => ({
     ...(await orig<object>()),
-    useRaceProfiles: () => ({
-        isPending: false,
-        data: [
-            {
-                raceId: 'r1',
-                profile: {
-                    mods: {},
-                    move: 4,
-                    fate: 2,
-                    extraWounds: 0,
-                    talents: [],
-                    randomTalentCount: 0,
-                    randomTalents: [],
-                    careerTable: [
-                        { max: 50, careerId: 'ca' },
-                        { max: 100, careerId: 'cb' },
-                    ],
-                },
-            },
-        ],
-    }),
+    useRaceProfiles: () =>
+        failed.on
+            ? { isPending: false, error: new Error('offline') }
+            : {
+                  isPending: false,
+                  data: [
+                      {
+                          raceId: 'r1',
+                          profile: {
+                              mods: {},
+                              move: 4,
+                              fate: 2,
+                              extraWounds: 0,
+                              talents: [],
+                              randomTalentCount: 0,
+                              randomTalents: [],
+                              careerTable: [
+                                  { max: 50, careerId: 'ca' },
+                                  { max: 100, careerId: 'cb' },
+                              ],
+                          },
+                      },
+                  ],
+              },
     useSaveRaceProfile: () => ({ mutate, isPending: false, error: null }),
 }));
 
@@ -197,5 +202,22 @@ describe('SpeciesProfileEditor', () => {
             }),
             expect.anything()
         );
+    });
+});
+
+describe('SpeciesProfileEditor without the stored profile', () => {
+    afterEach(() => {
+        failed.on = false;
+        cleanup();
+    });
+
+    it('cannot save the defaults over it', () => {
+        failed.on = true;
+        render(<SpeciesProfileEditor campaignId="c1" raceId="r1" />);
+
+        expect(screen.getByText('offline')).toBeTruthy();
+        expect(
+            screen.getByRole('button', { name: /editor\.save|Save|Зберегти/ })
+        ).toHaveProperty('disabled', true);
     });
 });
