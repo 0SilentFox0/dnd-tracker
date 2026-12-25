@@ -19,6 +19,7 @@ import {
     ipScopeOf,
 } from '@/lib/utils/api/ip-rate-limit';
 import { safeNextPath } from '@/lib/utils/auth/next-path';
+import { isProtectedPath } from '@/lib/utils/auth/protected-paths';
 
 /** CSRF defense: mutating /api/* requests must be same-origin (Origin or Sec-Fetch-Site). A missing Origin is rejected except `Sec-Fetch-Site: same-origin|none`, Bearer calls and NO_ORIGIN_PREFIXES; `/api/pusher/auth` stays covered since the client is always same-origin. */
 const SIGN_OUT_PATH = '/auth/signout';
@@ -187,7 +188,8 @@ export async function updateSession(request: NextRequest) {
         request.nextUrl.pathname.startsWith(path)
     );
 
-    if (!user && !isPublicPath) {
+    // an unknown URL falls through to the 404 page: a sign-in redirect is a soft 404 for crawlers
+    if (!user && !isPublicPath && isProtectedPath(request.nextUrl.pathname)) {
         const url = request.nextUrl.clone();
 
         const next = request.nextUrl.pathname + request.nextUrl.search;

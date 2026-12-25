@@ -116,6 +116,15 @@ describe('updateSession', () => {
         expect(location.search).toBe('?next=%2Fjoin%2FAB3K9Z');
     });
 
+    it('guest on an unknown URL gets the 404 page, not a sign-in redirect', async () => {
+        signedOut();
+
+        for (const path of ['/pricing', '/uk/sign-up'])
+            expect(
+                (await updateSession(request(path))).headers.get('location')
+            ).toBeNull();
+    });
+
     it('гість на /campaigns — без next', async () => {
         signedOut();
 

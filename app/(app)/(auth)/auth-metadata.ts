@@ -23,7 +23,7 @@ export async function authMetadata(
 
     return {
         title: `${t(`${section}.title`)} — ${common('app.name')}`,
-        ...(withDescription && { description: t(`${section}.description`) }),
+        ...(withDescription && { description: t(`${section}.metaDescription`) }),
         ...(canonical && { alternates: { canonical: SITE_URL + canonical } }),
         ...(noindex && { robots: { index: false, follow: false } }),
     };
