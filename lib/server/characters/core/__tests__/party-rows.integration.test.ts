@@ -118,7 +118,7 @@ const CASES: Record<string, Case> = {
         short: { tempHp: 5, charges: { wand, relic }, shortRestOpen: true },
         long: { charges: { relic } },
         characteristics: { fate: 4 },
-        session: { tempHp: 5, charges: { wand, horn, relic }, fortune: 4 },
+        session: { tempHp: 5, charges: { relic }, fortune: 4 },
     },
     [`${tag}-5`]: {
         experience: 50,
