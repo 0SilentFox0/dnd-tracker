@@ -5,12 +5,24 @@ import { CHUNK_SIDE, parseChunkKey } from '@/lib/utils/battle/map-storage/chunk-
 import type { GridPoint } from '@/types/battle-grid';
 import type { MapArtScene } from '@/types/battle-map';
 
+/** How the terrain painter lays a texture on the ground. */
+export interface FloorPaint {
+    /** The colour over the texture and its share, 0..1. */
+    color: readonly [r: number, g: number, b: number];
+    wash: number;
+    /** Repeats of the texture per cell. */
+    repeat: number;
+    /** Strength of the small waves over it, 0 = none. */
+    ripple: number;
+}
+
 export interface AnimatedFloorGroup {
     code: number;
     material: FloorMaterial;
     cells: GridPoint[];
-    /** terrain bakes: a prebuilt mask PNG (`terrainAnimUrl`: R any, G water, B lava) replaces the cell mask */
+    /** terrain bakes: a layer of the mask PNG (`terrainAnimUrl`) replaces the cell mask */
     maskUrl?: string;
+    paint?: FloorPaint;
 }
 
 export type FloorAnimationMode = 'live' | 'still' | 'static';

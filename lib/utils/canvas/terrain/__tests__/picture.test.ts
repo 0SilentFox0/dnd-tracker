@@ -17,8 +17,6 @@ const subject = { scene: emptyScene('location', { w: 64, h: 48 }, 'color', 1, 'g
 
 const picture = { width: 64, height: 48 } as ImageData;
 
-const BAKED = { topAlpha: { w: 1, h: 1, data: new Uint8Array(1) }, water: null };
-
 function fakeRenderer() {
     return {
         warm: () => Promise.resolve(),
@@ -29,7 +27,6 @@ function fakeRenderer() {
         settleAsync: vi.fn(() => Promise.resolve()),
         prepareStamps: vi.fn(() => Promise.resolve()),
         readPixels: vi.fn(() => picture),
-        settlementBake: () => BAKED,
         dispose: vi.fn(),
     };
 }
@@ -75,7 +72,7 @@ describe('createPictureDesk', () => {
 
         expect(await createPictureDesk(vi.fn()).bake({ ...subject, labels: { north: 'N' } })).toEqual({ image, anim });
         expect(renderer.setSettlementLabels).toHaveBeenCalledWith({ north: 'N' });
-        expect(bakeAnimMask).toHaveBeenCalledWith(subject.scene, subject.masks, BAKED);
+        expect(bakeAnimMask).toHaveBeenCalledWith(subject.scene, subject.masks, renderer);
     });
 
     it('a warm-up loads everything before the picture asks, on the same renderer', async () => {

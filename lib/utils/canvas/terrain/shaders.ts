@@ -6,7 +6,10 @@ export const FULLSCREEN_VS = `#version 300 es
 in vec2 p;
 void main(){gl_Position=vec4(p,0.,1.);}`;
 
-export const LAYER_FS = `#version 300 es
+/** Scene px one repeat of a material texture covers. */
+export const LAYER_TILE_PX = 256;
+
+const layerFs = (end: string) => `#version 300 es
 precision highp float;
 out vec4 o;
 uniform sampler2D uMask;
@@ -34,7 +37,7 @@ float field(vec2 uv,vec2 px){
 }
 
 vec3 tex2(vec2 px){
-  vec3 a=texture(uTex,px/256.).rgb;
+  vec3 a=texture(uTex,px/${LAYER_TILE_PX}.).rgb;
   vec3 b=texture(uTex,mat2(.8,-.6,.6,.8)*px/136.+.37).rgb;
   return mix(a,b,.45);
 }
@@ -66,7 +69,9 @@ void main(){
   float d=(f-.5)/aa/uView.z;
   float ringW=max(1./uView.z,1.);
   float ring=1.-smoothstep(.5,.5+ringW,abs(d));
-  vec3 prem;
+${end}}`;
+
+export const LAYER_FS = layerFs(`  vec3 prem;
   float alpha=a;
 
   if(uStyle>.5){
@@ -100,7 +105,12 @@ void main(){
     alpha+=uShadow*smoothstep(.45,.55,fs)*(1.-alpha);
   }
   o=vec4(prem,alpha);
-}`;
+`);
+
+/** Alpha only: the part of a material that may move, without the shadow and the shore the painter gives it. */
+export const BODY_FS = layerFs(`  float body=uEdge==2?a*smoothstep(0.,.3,f-.5):uEdge==3?a*(1.-ring):a;
+  o=vec4(0.,0.,0.,body);
+`);
 
 export const STAMP_VS = `#version 300 es
 in vec2 corner;

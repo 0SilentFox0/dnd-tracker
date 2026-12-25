@@ -49,9 +49,3 @@ export function getMaterial(id: MaterialId): TerrainMaterial {
 
     return material;
 }
-
-export type AnimKind = 'water' | 'lava';
-
-/** Animated materials fall in two groups that differ in texture and pulse; the bake stores one channel per group. */
-export const animKindOf = (material: TerrainMaterial): AnimKind | null =>
-    material.anim ? (material.animKind ?? (material.anim.pulse > 0 ? 'lava' : 'water')) : null;

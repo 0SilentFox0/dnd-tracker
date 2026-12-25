@@ -94,14 +94,12 @@ export function AnimatedFloorCanvas({ map, groups, assets, mode, css, onLive }: 
 
         const layers: FloorLayer[] = [];
 
-        for (const { material, cells, maskUrl } of groups) {
+        for (const { material, cells, maskUrl, paint } of groups) {
             const animation = material.animation;
 
             const texture = assets.get(material.texture);
 
-            const emission = animation?.emission
-                ? assets.get(animation.emission)
-                : undefined;
+            const emission = animation?.emission ? assets.get(animation.emission) : undefined;
 
             const maskCanvas = maskUrl ? assets.get(maskUrl) : drawFloorMask(cells, map);
 
@@ -115,6 +113,7 @@ export function AnimatedFloorCanvas({ map, groups, assets, mode, css, onLive }: 
                 emission: emission as TexImageSource | undefined,
                 speed: animation.speed,
                 pulse: animation.pulse,
+                paint,
             });
         }
 

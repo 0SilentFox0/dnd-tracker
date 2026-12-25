@@ -16,8 +16,6 @@ export interface TerrainMaterial {
     modes: TerrainMode[];
     look: { color: MaterialLook; ink: MaterialLook };
     anim?: MaterialAnimation;
-    /** Overrides the pulse heuristic of `animKindOf`. */
-    animKind?: 'water' | 'lava';
     battle?: {
         blocks?: true;
         blocksSight?: true;

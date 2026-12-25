@@ -6,7 +6,7 @@ import { onChange } from '@/lib/utils/canvas/terrain/on-change';
 import { createPathLayer, PATH_FS, PATH_VS, type PathLayer } from '@/lib/utils/canvas/terrain/path-strokes';
 import { createProgramWarmer } from '@/lib/utils/canvas/terrain/programs';
 import { readFramePixels } from '@/lib/utils/canvas/terrain/read-pixels';
-import type { TerrainFrame, TerrainRenderer, TerrainView } from '@/lib/utils/canvas/terrain/renderer-types';
+import type { ReadOptions, TerrainFrame, TerrainRenderer, TerrainView } from '@/lib/utils/canvas/terrain/renderer-types';
 import { createLocationSync } from '@/lib/utils/canvas/terrain/settlement/location-sync';
 import { FULLSCREEN_VS, LAYER_FS, STAMP_FS, STAMP_VS } from '@/lib/utils/canvas/terrain/shaders';
 import { createStampLayer, type StampLayer } from '@/lib/utils/canvas/terrain/stamp-layer';
@@ -15,7 +15,7 @@ import { createWorldLayers, type WorldLayers } from '@/lib/utils/canvas/terrain/
 import type { DirtyRect } from '@/lib/utils/terrain/mask/brush';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import type { TerrainWorker } from '@/lib/workers/terrain-client';
-import type { AtlasTone, TerrainScene } from '@/types/terrain';
+import type { AtlasTone, MaterialId, TerrainScene } from '@/types/terrain';
 
 export type { TerrainRenderer };
 
@@ -68,6 +68,17 @@ function drawLayers(gl: WebGL2RenderingContext, { world, materials, paths, stamp
 
     if (lifted) world.drawFx(frame);
 
+    gl.bindVertexArray(null);
+    gl.activeTexture(gl.TEXTURE0);
+}
+
+/** Alpha only: what of `material` is seen on a battle map; what stands on the ground hides it like the materials above it. */
+function drawBody(gl: WebGL2RenderingContext, { materials, paths, stamps }: Layers, frame: TerrainFrame, material: MaterialId): void {
+    beginFrame(gl, frame.w, frame.h);
+    materials.drawBody(frame, material);
+    gl.blendFunc(gl.ZERO, gl.ONE_MINUS_SRC_ALPHA);
+    paths.draw(frame.view, frame.w, frame.h);
+    stamps.draw(frame);
     gl.bindVertexArray(null);
     gl.activeTexture(gl.TEXTURE0);
 }
@@ -137,8 +148,8 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement, worker: Terrain
         masks.queue(set, dirty, only);
     }
 
-    function render(w: number, h: number, view: TerrainView, time: number, anim: boolean, bake?: { topAlpha: boolean }): void {
-        if (scene?.mode === 'location') return void (bake ? location.bake({ w, h, time }, bake.topAlpha) : location.draw(w, h, view, time));
+    function render(w: number, h: number, view: TerrainView, time: number, anim: boolean, bake?: Pick<ReadOptions, 'topAlpha' | 'body'>): void {
+        if (scene?.mode === 'location') return void (bake ? location.bake({ w, h, time }, !!bake.topAlpha) : location.draw(w, h, view, time));
 
         masks.flush();
 
@@ -148,7 +159,12 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement, worker: Terrain
 
         if (scene.mode === 'world' && !world.ready) return;
 
-        drawLayers(gl, { world, materials, paths: pathLayer, stamps }, { w, h, view, scene, maskTex: masks.list, maskSize: masks.size, time, anim });
+        const layers = { world, materials, paths: pathLayer, stamps };
+
+        const frame = { w, h, view, scene, maskTex: masks.list, maskSize: masks.size, time, anim };
+
+        if (bake?.body) drawBody(gl, layers, frame, bake.body);
+        else drawLayers(gl, layers, frame);
     }
 
     function settle(): void {
@@ -186,13 +202,13 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement, worker: Terrain
         else settle();
     }
 
-    function readPixels(w: number, h: number, { anim = false, time = BAKE_TIME, topAlpha = true }: { anim?: boolean; time?: number; topAlpha?: boolean } = {}): ImageData {
+    function readPixels(w: number, h: number, { anim = false, time = BAKE_TIME, topAlpha = true, body }: ReadOptions = {}): ImageData {
         if (!scene) throw new Error('terrain: readPixels before setScene');
 
         const current = scene;
 
         const pixels = readFramePixels(gl, w, h, () =>
-            render(w, h, { x: 0, y: 0, zoom: w / current.size.w }, time, anim, { topAlpha })
+            render(w, h, { x: 0, y: 0, zoom: w / current.size.w }, time, anim, { topAlpha, body })
         );
 
         // programs of a lost or disposed renderer are invalid for good, even when the canvas has a new context
@@ -202,12 +218,7 @@ export function createTerrainRenderer(canvas: HTMLCanvasElement, worker: Terrain
     }
 
     function dispose(): void {
-        world.dispose();
-        materials.dispose();
-        masks.dispose();
-        stamps.dispose();
-        location.dispose();
-        triangle.dispose();
+        for (const part of [world, materials, masks, stamps, location, triangle]) part.dispose();
         gl.deleteProgram(layerProg.program);
         stampProgram.dispose();
         pathLayer.dispose();

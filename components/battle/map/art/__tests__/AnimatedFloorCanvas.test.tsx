@@ -33,10 +33,12 @@ describe('AnimatedFloorCanvas', () => {
             ['/anim.png', maskImage],
         ]);
 
+        const paint = { color: [0.1, 0.2, 0.3], wash: 0.5, repeat: 0.1, ripple: 1 };
+
         render(
             <AnimatedFloorCanvas
                 map={{ cols: 4, rows: 4, gridType: 'square' }}
-                groups={[{ code: 1, material, cells: [], maskUrl: '/anim.png' }] as never}
+                groups={[{ code: 1, material, cells: [], maskUrl: '/anim.png', paint }] as never}
                 assets={assets as never}
                 mode="still"
                 css={{ width: 100, height: 100 }}
@@ -47,6 +49,6 @@ describe('AnimatedFloorCanvas', () => {
         const layers = renderer.setLayers.mock.calls[0][0];
 
         expect(layers).toHaveLength(1);
-        expect(layers[0].mask).toBe(maskImage);
+        expect(layers[0]).toMatchObject({ mask: maskImage, paint });
     });
 });

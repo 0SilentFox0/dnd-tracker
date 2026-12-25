@@ -16,12 +16,8 @@ export function channelAlpha(rgba: Uint8ClampedArray, channel: number): Uint8Cla
     return any ? out : null;
 }
 
-/** One channel of a mask as the alpha of a white picture; null when the channel is empty. */
-export function alphaMask({ rgba, w, h }: { rgba: Uint8ClampedArray; w: number; h: number }, channel: number): HTMLCanvasElement | null {
-    const alpha = channelAlpha(rgba, channel);
-
-    if (!alpha) return null;
-
+/** White pixels with an alpha of their own as a picture. */
+export function alphaCanvas(alpha: Uint8ClampedArray, w: number, h: number): HTMLCanvasElement | null {
     const canvas = document.createElement('canvas');
 
     canvas.width = w;
@@ -34,4 +30,11 @@ export function alphaMask({ rgba, w, h }: { rgba: Uint8ClampedArray; w: number; 
     ctx.putImageData(new ImageData(new Uint8ClampedArray(alpha), w, h), 0, 0);
 
     return canvas;
+}
+
+/** One channel of a mask as the alpha of a white picture; null when the channel is empty. */
+export function alphaMask({ rgba, w, h }: { rgba: Uint8ClampedArray; w: number; h: number }, channel: number): HTMLCanvasElement | null {
+    const alpha = channelAlpha(rgba, channel);
+
+    return alpha && alphaCanvas(alpha, w, h);
 }

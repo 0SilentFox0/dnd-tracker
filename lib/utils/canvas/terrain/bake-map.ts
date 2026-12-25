@@ -30,5 +30,5 @@ export async function bakeMap(subject: PictureSubject, renderer: TerrainRenderer
 
     const image = await bakeTerrainImage({ renderer, scene, masks, encode: encodeOffPage });
 
-    return { image, anim: await bakeAnimMask(scene, masks, renderer.settlementBake()) };
+    return { image, anim: await bakeAnimMask(scene, masks, renderer) };
 }

@@ -91,7 +91,7 @@ export function createPictureDesk(worker: () => TerrainWorker): PictureDesk {
 
                 const image = await bakeTerrainImage({ renderer, scene, masks });
 
-                return { image, anim: await bakeAnimMask(scene, masks, renderer.settlementBake()) };
+                return { image, anim: await bakeAnimMask(scene, masks, renderer) };
             }),
         release: stand.release,
     };

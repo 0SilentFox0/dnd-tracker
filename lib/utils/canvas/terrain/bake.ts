@@ -1,22 +1,19 @@
-import { animKindOf, getMaterial } from '@/lib/constants/terrain';
 import { ANIM_MASK_MAX_PX, atlasToneOf, stampLookOf, worldScaleOf } from '@/lib/constants/terrain/world-channels';
 import { MAX_WORLD_MAP_BYTES, WORLD_MAP_UPLOAD_QUALITY } from '@/lib/constants/world';
 import { BAKE } from '@/lib/utils/battle/map-art/bake-size';
 import { encodeOpaqueImage } from '@/lib/utils/canvas/encode-opaque';
 import { defaultCreateCanvas } from '@/lib/utils/canvas/map-art/bake';
+import { type MaskPicture, MOVING_MATERIALS, packMovingMask } from '@/lib/utils/canvas/terrain/moving-mask';
 import { encodeMaskPng } from '@/lib/utils/canvas/terrain/png';
 import type { TerrainRenderer } from '@/lib/utils/canvas/terrain/renderer';
 import { settlementAnimMaskPixels } from '@/lib/utils/canvas/terrain/settlement/anim-mask';
 import { groundWaterExtra } from '@/lib/utils/canvas/terrain/settlement/ground-masks';
-import type { SettlementBake } from '@/lib/utils/canvas/terrain/settlement/pass';
 import { waterField } from '@/lib/utils/canvas/terrain/settlement/water-tex';
 import { loadLabelFonts } from '@/lib/utils/canvas/terrain/world/labels';
 import { riverCover } from '@/lib/utils/canvas/terrain/world/river-cover';
 import { type BakeStep,bakeSteps } from '@/lib/utils/terrain/bake-size';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
-import { materialSlot } from '@/lib/utils/terrain/scene';
 import { worldAnimMaskPixels } from '@/lib/utils/terrain/world/anim-mask';
-import { isWorldChannelScene } from '@/lib/utils/terrain/world/scene';
 import type { TerrainScene } from '@/types/terrain';
 
 export { ANIM_MASK_MAX_PX };
@@ -84,82 +81,41 @@ export async function bakeTerrainImage(input: BakeInput): Promise<BakeOutput> {
     throw new TerrainBakeTooLarge();
 }
 
-/**
- * R = coverage of any animated material (kept for readers that want one mask), G = water-like, B = lava-like
- * (`animKindOf`); alpha 255. Per-kind channels let the battle map give each kind its own texture and speed.
- */
-export function animMaskPixels(
-    scene: TerrainScene,
-    set: MaskSet,
-): { w: number; h: number; rgba: Uint8ClampedArray } | null {
-    const slots = scene.materials.flatMap((id, index) => {
-        const kind = animKindOf(getMaterial(id));
+/** What moves on a battle map, read from the picture itself: whatever is painted or stands above the water covers it here too. */
+function battleMask({ base, materials, size }: TerrainScene, renderer: TerrainRenderer): MaskPicture | null {
+    const k = Math.min(1, ANIM_MASK_MAX_PX / Math.max(size.w, size.h));
 
-        return kind ? [{ ...materialSlot(index), kind }] : [];
+    const w = Math.max(1, Math.round(size.w * k));
+
+    const h = Math.max(1, Math.round(size.h * k));
+
+    const present = MOVING_MATERIALS.filter((id) => id === base || materials.includes(id));
+
+    const covers = present.map((id) => {
+        const { data } = renderer.readPixels(w, h, { body: id });
+
+        return [id, Uint8Array.from({ length: w * h }, (_, i) => data[i * 4 + 3])] as const;
     });
 
-    const usable = slots.filter((s) => set.data[s.mask]);
-
-    const baseKind = animKindOf(getMaterial(scene.base));
-
-    const baseAnimated = !!baseKind;
-
-    if (usable.length === 0 && !baseAnimated) return null;
-
-    const covering = baseAnimated
-        ? scene.materials.map((_, i) => materialSlot(i)).filter((s) => set.data[s.mask])
-        : [];
-
-    const scale = Math.min(1, ANIM_MASK_MAX_PX / Math.max(set.w, set.h));
-
-    const w = Math.max(1, Math.round(set.w * scale));
-
-    const h = Math.max(1, Math.round(set.h * scale));
-
-    const rgba = new Uint8ClampedArray(w * h * 4);
-
-    for (let y = 0; y < h; y++) {
-        const sy = Math.min(set.h - 1, Math.floor(y / scale));
-
-        for (let x = 0; x < w; x++) {
-            const sx = Math.min(set.w - 1, Math.floor(x / scale));
-
-            const o = (y * w + x) * 4;
-
-            for (const slot of usable) {
-                const value = set.data[slot.mask][(sy * set.w + sx) * 4 + slot.channel];
-
-                const ch = slot.kind === 'water' ? 1 : 2;
-
-                rgba[o] = Math.max(rgba[o], value);
-                rgba[o + ch] = Math.max(rgba[o + ch], value);
-            }
-
-            if (baseKind) {
-                let covered = 0;
-
-                for (const slot of covering) {
-                    covered = Math.max(covered, set.data[slot.mask][(sy * set.w + sx) * 4 + slot.channel]);
-                }
-
-                const fill = 255 - covered;
-
-                const ch = baseKind === 'water' ? 1 : 2;
-
-                rgba[o] = Math.max(rgba[o], fill);
-                rgba[o + ch] = Math.max(rgba[o + ch], fill);
-            }
-
-            rgba[o + 3] = 255;
-        }
-    }
-
-    return { w, h, rgba };
+    return packMovingMask(new Map(covers), w, h);
 }
 
-/** `baked`: what the renderer knows after `readPixels`; without it the water is computed anew. */
-export async function bakeAnimMask(scene: TerrainScene, set: MaskSet, baked?: SettlementBake): Promise<Blob | null> {
-    if (scene.mode === 'location' && scene.settlement) {
+/**
+ * The mask of what moves on the map; null when nothing does. `renderer` has just drawn the picture of the same scene;
+ * without it the water of a settlement is computed anew and a battle map has no mask.
+ */
+export async function bakeAnimMask(scene: TerrainScene, set: MaskSet, renderer?: TerrainRenderer): Promise<Blob | null> {
+    if (scene.mode === 'battle') {
+        const moving = renderer ? battleMask(scene, renderer) : null;
+
+        return moving && encodeMaskPng(moving.rgba, moving.w, moving.h);
+    }
+
+    if (scene.mode === 'location') {
+        if (!scene.settlement) return null;
+
+        const baked = renderer?.settlementBake();
+
         const water = baked ? baked.water : waterField(scene.settlement, groundWaterExtra(scene, set) ?? undefined);
 
         const pixels = settlementAnimMaskPixels(scene.settlement, scene.style, water, baked?.topAlpha);
@@ -167,15 +123,9 @@ export async function bakeAnimMask(scene: TerrainScene, set: MaskSet, baked?: Se
         return pixels ? encodeMaskPng(pixels.rgba, pixels.w, pixels.h) : null;
     }
 
-    if (isWorldChannelScene(scene)) {
-        const seaRivers = scene.style === 'color' && stampLookOf(scene) === 'painted';
+    const seaRivers = scene.style === 'color' && stampLookOf(scene) === 'painted';
 
-        const world = worldAnimMaskPixels(set, scene.style, worldScaleOf(scene), seaRivers ? (w, h) => riverCover(scene.paths, scene.size, w, h) : undefined, stampLookOf(scene) === 'painted', atlasToneOf(scene));
+    const world = worldAnimMaskPixels(set, scene.style, worldScaleOf(scene), seaRivers ? (w, h) => riverCover(scene.paths, scene.size, w, h) : undefined, stampLookOf(scene) === 'painted', atlasToneOf(scene));
 
-        return encodeMaskPng(world.rgba, world.w, world.h);
-    }
-
-    const pixels = animMaskPixels(scene, set);
-
-    return pixels ? encodeMaskPng(pixels.rgba, pixels.w, pixels.h) : null;
+    return encodeMaskPng(world.rgba, world.w, world.h);
 }

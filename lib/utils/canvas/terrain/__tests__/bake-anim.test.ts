@@ -5,7 +5,6 @@ import { bakeAnimMask } from '../bake';
 import { worldSlot } from '@/lib/constants/terrain/world-channels';
 import { generateSettlement } from '@/lib/utils/terrain/generate/settlement';
 import { createMaskSet } from '@/lib/utils/terrain/mask/layers';
-import { emptyScene } from '@/lib/utils/terrain/scene';
 import { emptyLocationScene } from '@/lib/utils/terrain/settlement/scene';
 import { emptyWorldScene } from '@/lib/utils/terrain/world/scene';
 
@@ -19,39 +18,11 @@ vi.mock('@/lib/utils/canvas/terrain/png', () => ({
     }),
 }));
 
-const SIZE = { w: 4, h: 1 };
-
 beforeEach(() => {
     encoded.pixels = null;
 });
 
 describe('bakeAnimMask', () => {
-    it('animates the open ocean base where no material covers it', async () => {
-        const scene = { ...emptyScene('world', SIZE, 'color', 1, 'ocean'), materials: ['grass'] };
-
-        const masks = createMaskSet(4, 1, 1);
-
-        masks.data[0][0 * 4] = 255;
-        masks.data[0][1 * 4] = 100;
-
-        const blob = await bakeAnimMask(scene as never, masks);
-
-        expect(blob).not.toBeNull();
-
-        const px = encoded.pixels as Uint8ClampedArray;
-
-        expect(px[0]).toBe(0);
-        expect(px[4]).toBe(155);
-        expect(px[8]).toBe(255);
-        expect(px[12]).toBe(255);
-    });
-
-    it('returns null when nothing animates', async () => {
-        const scene = { ...emptyScene('world', SIZE, 'color', 1, 'land'), materials: ['forest-floor'] };
-
-        expect(await bakeAnimMask(scene as never, createMaskSet(4, 1, 1))).toBeNull();
-    });
-
     it.each([
         ['color', 244],
         ['ink', 144],

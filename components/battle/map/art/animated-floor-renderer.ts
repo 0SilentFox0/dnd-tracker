@@ -2,6 +2,7 @@ import { FLOOR_FS } from './animated-floor-shader';
 
 import { bindUnit, createTexture, uploadImage } from '@/lib/utils/canvas/gl';
 import { openGlScreen } from '@/lib/utils/canvas/gl-screen';
+import type { FloorPaint } from '@/lib/utils/canvas/map-art/animated-cells';
 
 export interface FloorLayer {
     mask: TexImageSource;
@@ -9,6 +10,7 @@ export interface FloorLayer {
     emission?: TexImageSource;
     speed: number;
     pulse: number;
+    paint?: FloorPaint;
 }
 
 export interface AnimatedFloorRenderer {
@@ -18,20 +20,21 @@ export interface AnimatedFloorRenderer {
     dispose(): void;
 }
 
-interface UploadedLayer {
+interface UploadedLayer extends Pick<FloorLayer, 'speed' | 'pulse' | 'paint'> {
     mask: WebGLTexture;
     texture: WebGLTexture;
     emission: WebGLTexture | null;
-    speed: number;
-    pulse: number;
 }
+
+/** A floor tile of the map art: the texture as it is, two cells wide. */
+const PLAIN: FloorPaint = { color: [0, 0, 0], wash: 0, repeat: 0.5, ripple: 0 };
 
 export function createAnimatedFloorRenderer(
     canvas: HTMLCanvasElement
 ): AnimatedFloorRenderer | null {
     const screen = openGlScreen(canvas, {
         fs: FLOOR_FS,
-        uniforms: ['uGrid', 'uT', 'uSpeed', 'uPulse', 'uGlow'],
+        uniforms: ['uGrid', 'uT', 'uSpeed', 'uPulse', 'uGlow', 'uWash', 'uRepeat', 'uRipple'],
         samplers: ['uMask', 'uTex', 'uEmit'],
     });
 
@@ -68,12 +71,11 @@ export function createAnimatedFloorRenderer(
 
             if (gl.isContextLost()) return;
 
-            uploaded = layers.map(({ mask, texture, emission, speed, pulse }) => ({
+            uploaded = layers.map(({ mask, texture, emission, ...motion }) => ({
                 mask: upload(mask, false),
                 texture: upload(texture, true),
                 emission: emission ? upload(emission, true) : null,
-                speed,
-                pulse,
+                ...motion,
             }));
         },
 
@@ -82,13 +84,16 @@ export function createAnimatedFloorRenderer(
             gl.uniform2f(u.uGrid, grid[0], grid[1]);
             gl.uniform1f(u.uT, tSec);
 
-            for (const { mask, texture, emission, speed, pulse } of uploaded) {
+            for (const { mask, texture, emission, speed, pulse, paint = PLAIN } of uploaded) {
                 bindUnit(gl, 0, mask);
                 bindUnit(gl, 1, texture);
                 bindUnit(gl, 2, emission ?? texture);
                 gl.uniform1f(u.uSpeed, speed);
                 gl.uniform1f(u.uPulse, pulse);
                 gl.uniform1f(u.uGlow, emission ? 1 : 0);
+                gl.uniform4f(u.uWash, ...paint.color, paint.wash);
+                gl.uniform1f(u.uRepeat, paint.repeat);
+                gl.uniform1f(u.uRipple, paint.ripple);
                 screen.draw();
             }
         },

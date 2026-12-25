@@ -39,7 +39,8 @@ function paletteOf(colors: readonly string[]): Float32Array {
     return out;
 }
 
-function lookUniform(id: string, style: TerrainScene['style'], z: number) {
+/** The look of a material as the shaders take it. */
+export function lookUniform(id: string, style: TerrainScene['style'], z: number) {
     const look = getMaterial(id).look[style];
 
     return {
