@@ -253,6 +253,7 @@ async function persistDraft(args: PersistArgs) {
         const created = await tx.character.create({
             data: {
                 ...hero,
+                characteristics: hero.characteristics,
                 campaignId,
                 type: data.owner?.type ?? CharacterType.PLAYER,
                 status: CharacterStatus.ACTIVE,
