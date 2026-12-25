@@ -3,7 +3,6 @@ import type { Prisma, SkillTree } from '@prisma/client';
 import { moveSkillTreeProgress } from './progress-move';
 
 import 'server-only';
-import { API_ERRORS } from '@/lib/constants/api-errors';
 import { assertCan } from '@/lib/server/content/access';
 import {
     ContentError,
@@ -13,7 +12,7 @@ import {
 import type { Actor } from '@/lib/utils/api/actor';
 import { NEED } from '@/lib/utils/api/need';
 import { readTreeJson, validateTree } from '@/systems/skilltrees/rules/tree';
-import { treeVersion } from '@/systems/skilltrees/rules/tree-version';
+import { TREE_CONFLICT_KEY, treeVersion } from '@/systems/skilltrees/rules/tree-version';
 
 export function listSkillTrees(actor: Actor): Promise<SkillTree[]> {
     assertCan(actor, NEED.read('member'));
@@ -94,7 +93,7 @@ async function saveLockedSkillTree(
 
     // under the campaign lock, so nothing is written between this look and the save
     if (expected !== undefined && expected !== treeVersion(existing?.skills ?? null))
-        throw new ContentError(API_ERRORS.SKILL_TREE_CONFLICT, 409);
+        throw new ContentError(TREE_CONFLICT_KEY, 409);
 
     const rowId =
         existing?.id ??

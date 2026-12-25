@@ -62,6 +62,21 @@ function useSavedDraft(current: MapDraft) {
     };
 }
 
+function mapPut(campaignId: string, mapId: string, { name, map }: MapDraft, background: string | null | undefined) {
+    const { walls = [], bars = [], ...rest } = map;
+
+    return ({ version, saveId }: { version: number; saveId: string }) =>
+        updateBattleMap(campaignId, mapId, {
+            name,
+            // runtime-only zones never exist on a library map
+            map: { ...rest, background } as BattleMapInput['map'],
+            walls,
+            bars,
+            expectedVersion: version,
+            saveId,
+        });
+}
+
 export function useMapEditorDraft(
     campaignId: string,
     source: BattleMapFull,
@@ -109,7 +124,7 @@ export function useMapEditorDraft(
     };
 
     const run = async (sent: MapDraft, askOnConflict = true): Promise<boolean> => {
-        const { walls = [], bars = [], ...rest } = sent.map;
+        const { map: rest } = sent;
 
         setIsSaving(true);
 
@@ -117,16 +132,7 @@ export function useMapEditorDraft(
             const background = await store(rest.background);
 
             await writes.write({
-                send: ({ version, saveId }) =>
-                    updateBattleMap(campaignId, source.id, {
-                        name: sent.name,
-                        // runtime-only zones never exist on a library map
-                        map: { ...rest, background } as BattleMapInput['map'],
-                        walls,
-                        bars,
-                        expectedVersion: version,
-                        saveId,
-                    }),
+                send: mapPut(campaignId, source.id, sent, background),
                 accept: (brief) => {
                     if (background !== rest.background && backgroundRef.current === rest.background)
                         editor.actions.replaceBackground(background);

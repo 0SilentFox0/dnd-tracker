@@ -21,9 +21,8 @@ import {
     saveSkillTree,
 } from '../../server/service/skill-tree-service';
 
-import { treeVersion } from '@/systems/skilltrees/rules/tree-version';
-
 import { currentContentWrite } from '@/lib/server/content/write-context';
+import { treeVersion } from '@/systems/skilltrees/rules/tree-version';
 
 const actor = {
     campaignId: 'c1',
@@ -97,7 +96,7 @@ describe('skill-tree-service', () => {
         it('is refused with 409 when the stored tree is another one', async () => {
             await expect(save(treeVersion({ ...stored, race: 'other' }))).rejects.toMatchObject({
                 status: 409,
-                message: 'errors.skillTreeConflict',
+                message: 'skillTree.editor.conflict.refused',
             });
             expect(db.skillTree.update).not.toHaveBeenCalled();
         });

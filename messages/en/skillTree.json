@@ -23,6 +23,7 @@
   },
   "editor": {
     "conflict": {
+      "refused": "The skill tree was changed elsewhere — your changes were not saved",
       "title": "The skill tree was changed elsewhere",
       "body": "Your changes are still here, but not saved.",
       "mine": "Keep mine",

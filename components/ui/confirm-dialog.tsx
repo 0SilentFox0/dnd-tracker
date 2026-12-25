@@ -27,6 +27,33 @@ type Pending = ConfirmOptions & {
     detach?: () => void;
 };
 
+function ConfirmFooter({
+    shown,
+    busy,
+    onCancel,
+    onConfirm,
+}: {
+    shown: ConfirmOptions;
+    busy: boolean;
+    onCancel(): void;
+    onConfirm(): void;
+}) {
+    const t = useTranslations('common');
+
+    return (
+        <>
+            {shown.cancelLabel === null ? null : (
+                <Button variant="outline" onClick={onCancel} disabled={busy}>
+                    {shown.cancelLabel ?? t('actions.cancel')}
+                </Button>
+            )}
+            <Button variant={shown.destructive ? 'destructive' : 'default'} onClick={onConfirm} disabled={busy}>
+                {busy ? '…' : (shown.confirmLabel ?? t('confirm.confirm'))}
+            </Button>
+        </>
+    );
+}
+
 export function ConfirmProvider({ children }: { children: ReactNode }) {
     const t = useTranslations('common');
 
@@ -121,34 +148,15 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
                     size="sm"
                     dismissible={!busy}
                     footer={
-                        <>
-                            {shown?.cancelLabel === null ? null : (
-                                <Button
-                                    variant="outline"
-                                    onClick={() => {
-                                        current.current?.onCancel?.();
-                                        settle(false);
-                                    }}
-                                    disabled={busy}
-                                >
-                                    {shown?.cancelLabel ?? t('actions.cancel')}
-                                </Button>
-                            )}
-                            <Button
-                                variant={
-                                    shown?.destructive
-                                        ? 'destructive'
-                                        : 'default'
-                                }
-                                onClick={accept}
-                                disabled={busy}
-                            >
-                                {busy
-                                    ? '…'
-                                    : (shown?.confirmLabel ??
-                                      t('confirm.confirm'))}
-                            </Button>
-                        </>
+                        <ConfirmFooter
+                            shown={shown}
+                            busy={busy}
+                            onCancel={() => {
+                                current.current?.onCancel?.();
+                                settle(false);
+                            }}
+                            onConfirm={accept}
+                        />
                     }
                 >
                     {error ? (

@@ -1,16 +1,15 @@
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
 import { useTranslations } from 'next-intl';
 
 import type { useSaveSkillTree } from '../useSaveSkillTree';
 import type { useSkillTrees } from '../useSkillTrees';
 import type { useTreeDraft } from './useTreeDraft';
 
-import { ApiError } from '@/lib/api/client';
-import { API_ERRORS } from '@/lib/constants/api-errors';
-import { useConflictChoice, useManualSave, useNotify } from '@/lib/hooks/common';
+import { ApiError } from '@/lib/api/systems-kit';
+import { useConflictChoice, useManualSave, useMounted, useNotify } from '@/lib/hooks/common';
 import { jsonEqual } from '@/lib/utils/common/stable-stringify';
 import { type RawTree, readTreeJson } from '@/systems/skilltrees/rules/tree';
-import { treeVersion } from '@/systems/skilltrees/rules/tree-version';
+import { TREE_CONFLICT_KEY, treeVersion } from '@/systems/skilltrees/rules/tree-version';
 
 interface Sent {
     treeId: string;
@@ -39,15 +38,7 @@ export function useSkillTreeSave({
 
     const base = useRef('');
 
-    const open = useRef(true);
-
-    useEffect(() => {
-        open.current = true;
-
-        return () => {
-            open.current = false;
-        };
-    }, []);
+    const open = useMounted();
 
     const storedOf = async (race: string) =>
         (await trees.refetch({ throwOnError: true })).data?.find((row) => row.race === race);
@@ -89,7 +80,6 @@ export function useSkillTreeSave({
         if (choice !== 'mine') return;
 
         base.current = treeVersion(row?.skills ?? null);
-        writes.rebase({});
         await write(race, { ...sent, treeId: row?.id ?? sent.treeId });
     };
 
@@ -99,7 +89,7 @@ export function useSkillTreeSave({
         try {
             await write(race, sent);
         } catch (error) {
-            if (error instanceof ApiError && error.errorKey === API_ERRORS.SKILL_TREE_CONFLICT)
+            if (error instanceof ApiError && error.errorKey === TREE_CONFLICT_KEY)
                 await resolveConflict(race, sent, error).catch(fail);
             else fail(error);
         }

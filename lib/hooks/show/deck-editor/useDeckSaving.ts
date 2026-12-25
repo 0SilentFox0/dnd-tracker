@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
@@ -8,7 +8,7 @@ import { showKeys } from '../keys';
 import type { useDeckDraft } from './useDeckDraft';
 
 import { getDeck, saveDeck } from '@/lib/api/decks';
-import { isConflict, useConflictChoice, useManualSave, useNotify } from '@/lib/hooks/common';
+import { isConflict, useConflictChoice, useManualSave, useMounted, useNotify } from '@/lib/hooks/common';
 import { errorMessage } from '@/lib/utils/common/error-message';
 import { type DeckDraft, sameDraft } from '@/lib/utils/show/deck-draft';
 import type { SlideDeck } from '@/types/show';
@@ -35,15 +35,7 @@ export function useDeckSaving(
     // the version the next request expects: ahead of `saved` between an answer and the render after it
     const base = useRef(saved.updatedAt);
 
-    const open = useRef(true);
-
-    useEffect(() => {
-        open.current = true;
-
-        return () => {
-            open.current = false;
-        };
-    }, []);
+    const open = useMounted();
 
     const { mutateAsync, isPending } = useMutation({
         mutationFn: ({
@@ -122,7 +114,6 @@ export function useDeckSaving(
         // base is the fresh version: if the retry fails for a non-409 reason, the next save does not hit a conflict again
         rebase(fresh);
         base.current = fresh.updatedAt;
-        writes.rebase({});
         await write(sent);
 
         return true;

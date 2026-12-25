@@ -120,7 +120,6 @@ export const API_ERRORS = {
     RULES_CUSTOM_CONDITION_NOT_FOUND: 'errors.rulesCustomConditionNotFound',
     INVALID_SKILL_TREE: 'errors.invalidSkillTree',
     SKILL_TREE_PROGRESS_CHANGED: 'errors.skillTreeProgressChanged',
-    SKILL_TREE_CONFLICT: 'errors.skillTreeConflict',
     INVALID_JSON: 'errors.invalidJson',
     TOO_MANY_REQUESTS: 'errors.tooManyRequests',
     RATE_LIMIT_UNAVAILABLE: 'errors.rateLimitUnavailable',

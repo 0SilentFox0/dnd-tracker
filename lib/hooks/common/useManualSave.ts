@@ -83,6 +83,7 @@ export function useManualSave<TVersion extends object>(opened: TVersion) {
                     const own = await read();
 
                     if (own) return commit(own);
+
                     if (await earlier.adopt()) return attempt();
                 }
 

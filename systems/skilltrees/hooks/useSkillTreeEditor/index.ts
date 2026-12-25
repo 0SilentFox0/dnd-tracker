@@ -9,18 +9,15 @@ import { useSkills } from '../useSkills';
 import { useSkillTrees } from '../useSkillTrees';
 import { buildEditorView } from './helpers';
 import { useBranchActions } from './useBranchActions';
-import { useTreeDraft } from './useTreeDraft';
 import { useSkillTreeSave } from './useSkillTreeSave';
+import { useTreeDraft } from './useTreeDraft';
 import { useTreeModel } from './useTreeModel';
 
-import { useConfirm, useNotify } from '@/lib/hooks/common';
+import { useConfirm } from '@/lib/hooks/common';
 import { useRaces } from '@/lib/hooks/systems-kit';
-import * as edit from '@/systems/skilltrees/rules/tree';
 
 export function useSkillTreeEditor(campaignId: string) {
     const t = useTranslations('skillTree');
-
-    const notify = useNotify();
 
     const confirm = useConfirm();
 

@@ -7,7 +7,6 @@ import { battleMapKeys } from './keys';
 import { announceMapLibraryChange } from './mapLibrarySync';
 
 import { getBattleMap, getMapArt } from '@/lib/api/battle-maps';
-
 import { type ManualWrite, useManualSave } from '@/lib/hooks/common';
 
 export interface MapIds {
