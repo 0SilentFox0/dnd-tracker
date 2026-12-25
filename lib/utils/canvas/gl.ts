@@ -12,6 +12,8 @@ export function getGl2(canvas: HTMLCanvasElement, attributes?: WebGLContextAttri
     }
 }
 
+export const loseContext = (gl: WebGL2RenderingContext) => gl.getExtension('WEBGL_lose_context')?.loseContext();
+
 function compile(gl: WebGL2RenderingContext, type: number, src: string): WebGLShader {
     const shader = gl.createShader(type);
 

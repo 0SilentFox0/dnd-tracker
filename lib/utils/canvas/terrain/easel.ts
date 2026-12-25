@@ -2,6 +2,7 @@ import { createTerrainAssetCache, type TerrainAssetCache } from './assets';
 import { createTerrainRenderer, type TerrainRenderer } from './renderer';
 
 import { createCanvas } from '@/lib/utils/canvas/create-canvas';
+import { getGl2, loseContext } from '@/lib/utils/canvas/gl';
 import type { TerrainWorker } from '@/lib/workers/terrain-client';
 
 export interface Easel {
@@ -26,7 +27,10 @@ export function createEaselStand(worker: () => TerrainWorker): EaselStand {
 
     function release(): void {
         easel?.renderer.dispose();
-        easel?.canvas.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext();
+        const gl = easel && getGl2(easel.canvas);
+
+        if (gl) loseContext(gl);
+
         easel = null;
     }
 

@@ -1,4 +1,4 @@
-import { createFullscreenTriangle, createProgram, getGl2 } from './gl';
+import { createFullscreenTriangle, createProgram, getGl2, loseContext } from './gl';
 
 /** `vUv` starts in the top left corner, like the pictures it reads. */
 const SCREEN_VS = `#version 300 es
@@ -17,27 +17,31 @@ export interface GlScreen<U extends string> {
 
 interface GlScreenOptions<U extends string> {
     fs: string;
+    /** Replaces the screen vertex shader; it takes the triangle as `p`. */
+    vertex?: string;
+    /** For a canvas that opens a screen again after disposing one: a lost context would stay lost there. */
+    keepContext?: boolean;
     uniforms: readonly U[];
     /** Each reads the texture unit of its place in the list. */
     samplers?: readonly string[];
     context?: WebGLContextAttributes;
 }
 
-const loseContext = (gl: WebGL2RenderingContext) => gl.getExtension('WEBGL_lose_context')?.loseContext();
-
 /** One fragment program over a whole canvas that has nothing else to draw; null when WebGL2 cannot do it. */
 export function openGlScreen<U extends string>(
     canvas: HTMLCanvasElement,
-    { fs, uniforms, samplers = [], context }: GlScreenOptions<U>
+    { fs, vertex = SCREEN_VS, keepContext = false, uniforms, samplers = [], context }: GlScreenOptions<U>
 ): GlScreen<U> | null {
     const gl = getGl2(canvas, context);
 
     if (!gl) return null;
 
     try {
-        return screenOf(gl, canvas, { fs, uniforms, samplers });
-    } catch {
-        loseContext(gl);
+        return screenOf(gl, canvas, { fs, vertex, keepContext, uniforms, samplers });
+    } catch (e) {
+        console.error('[webgl] screen', e);
+
+        if (!keepContext) loseContext(gl);
 
         return null;
     }
@@ -46,9 +50,9 @@ export function openGlScreen<U extends string>(
 function screenOf<U extends string>(
     gl: WebGL2RenderingContext,
     canvas: HTMLCanvasElement,
-    { fs, uniforms, samplers }: Required<Omit<GlScreenOptions<U>, 'context'>>
+    { fs, vertex, keepContext, uniforms, samplers }: Required<Omit<GlScreenOptions<U>, 'context'>>
 ): GlScreen<U> {
-    const { program, uniform } = createProgram(gl, SCREEN_VS, fs);
+    const { program, uniform } = createProgram(gl, vertex, fs);
 
     gl.useProgram(program);
 
@@ -77,7 +81,7 @@ function screenOf<U extends string>(
             triangle.dispose();
             gl.deleteProgram(program);
 
-            if (ours) loseContext(gl);
+            if (ours && !keepContext) loseContext(gl);
         },
     };
 }

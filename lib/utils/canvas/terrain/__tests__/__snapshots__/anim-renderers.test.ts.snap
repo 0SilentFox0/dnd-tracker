@@ -1,0 +1,188 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`terrain animation renderers > settlement: what every draw sees 1`] = `
+[
+  {
+    "blend": null,
+    "cleared": "0,0,0,0",
+    "covers": true,
+    "samplers": {
+      "uF": "Uint8Array(48) efff2cab676bd964 TEXTURE_MAG_FILTER=LINEAR,TEXTURE_MIN_FILTER=LINEAR,TEXTURE_WRAP_S=CLAMP_TO_EDGE,TEXTURE_WRAP_T=CLAMP_TO_EDGE",
+      "uM": "Uint8Array(48) f95da36b867d8e22 TEXTURE_MAG_FILTER=LINEAR,TEXTURE_MIN_FILTER=LINEAR,TEXTURE_WRAP_S=CLAMP_TO_EDGE,TEXTURE_WRAP_T=CLAMP_TO_EDGE",
+      "uT": "Uint8Array(4) 915c8d4488875626 TEXTURE_MAG_FILTER=LINEAR,TEXTURE_MIN_FILTER=LINEAR,TEXTURE_WRAP_S=REPEAT,TEXTURE_WRAP_T=REPEAT",
+    },
+    "uniforms": {
+      "uOut": "[64,48]",
+      "uRes": "[1400,1050]",
+      "uStyle": "[1]",
+      "uTime": "[1]",
+    },
+    "viewport": "0,0,64,48",
+  },
+  {
+    "blend": null,
+    "cleared": "0,0,0,0",
+    "covers": true,
+    "samplers": {
+      "uF": "Uint8Array(48) efff2cab676bd964 TEXTURE_MAG_FILTER=LINEAR,TEXTURE_MIN_FILTER=LINEAR,TEXTURE_WRAP_S=CLAMP_TO_EDGE,TEXTURE_WRAP_T=CLAMP_TO_EDGE",
+      "uM": "Uint8Array(48) f95da36b867d8e22 TEXTURE_MAG_FILTER=LINEAR,TEXTURE_MIN_FILTER=LINEAR,TEXTURE_WRAP_S=CLAMP_TO_EDGE,TEXTURE_WRAP_T=CLAMP_TO_EDGE",
+      "uT": "canvas 5x6 blank TEXTURE_MAG_FILTER=LINEAR,TEXTURE_MIN_FILTER=LINEAR,TEXTURE_WRAP_S=REPEAT,TEXTURE_WRAP_T=REPEAT",
+    },
+    "uniforms": {
+      "uOut": "[128,96]",
+      "uRes": "[1400,1050]",
+      "uStyle": "[1]",
+      "uTime": "[2.5]",
+    },
+    "viewport": "0,0,128,96",
+  },
+]
+`;
+
+exports[`terrain animation renderers > world: what every draw sees 1`] = `
+[
+  {
+    "blend": null,
+    "cleared": "0,0,0,0",
+    "covers": true,
+    "samplers": {
+      "uMask": "Uint8Array(48) 80b8e9e8aa64d405 TEXTURE_MAG_FILTER=LINEAR,TEXTURE_MIN_FILTER=LINEAR,TEXTURE_WRAP_S=CLAMP_TO_EDGE,TEXTURE_WRAP_T=CLAMP_TO_EDGE",
+      "uMask2": "Uint8Array(48) 5cb9ebbbc9a1de75 TEXTURE_MAG_FILTER=LINEAR,TEXTURE_MIN_FILTER=LINEAR,TEXTURE_WRAP_S=CLAMP_TO_EDGE,TEXTURE_WRAP_T=CLAMP_TO_EDGE",
+      "uMask3": "Uint8Array(48) ee8788144ace407f TEXTURE_MAG_FILTER=LINEAR,TEXTURE_MIN_FILTER=LINEAR,TEXTURE_WRAP_S=CLAMP_TO_EDGE,TEXTURE_WRAP_T=CLAMP_TO_EDGE",
+      "uMask4": "Uint8Array(48) 01a18245a5f8e677 TEXTURE_MAG_FILTER=LINEAR,TEXTURE_MIN_FILTER=LINEAR,TEXTURE_WRAP_S=CLAMP_TO_EDGE,TEXTURE_WRAP_T=CLAMP_TO_EDGE",
+    },
+    "uniforms": {
+      "uAnim": "[1]",
+      "uFxPx": "[1]",
+      "uLook": "[1]",
+      "uOut": "[64,48]",
+      "uPxScale": "[1]",
+      "uRes": "[3072,2304]",
+      "uSeed": "[0]",
+      "uStyle": "[1]",
+      "uTime": "[1]",
+    },
+    "viewport": "0,0,64,48",
+  },
+  {
+    "blend": null,
+    "cleared": "0,0,0,0",
+    "covers": true,
+    "samplers": {
+      "uMask": "Uint8Array(48) 80b8e9e8aa64d405 TEXTURE_MAG_FILTER=LINEAR,TEXTURE_MIN_FILTER=LINEAR,TEXTURE_WRAP_S=CLAMP_TO_EDGE,TEXTURE_WRAP_T=CLAMP_TO_EDGE",
+      "uMask2": "Uint8Array(48) 5cb9ebbbc9a1de75 TEXTURE_MAG_FILTER=LINEAR,TEXTURE_MIN_FILTER=LINEAR,TEXTURE_WRAP_S=CLAMP_TO_EDGE,TEXTURE_WRAP_T=CLAMP_TO_EDGE",
+      "uMask3": "Uint8Array(48) ee8788144ace407f TEXTURE_MAG_FILTER=LINEAR,TEXTURE_MIN_FILTER=LINEAR,TEXTURE_WRAP_S=CLAMP_TO_EDGE,TEXTURE_WRAP_T=CLAMP_TO_EDGE",
+      "uMask4": "Uint8Array(48) 01a18245a5f8e677 TEXTURE_MAG_FILTER=LINEAR,TEXTURE_MIN_FILTER=LINEAR,TEXTURE_WRAP_S=CLAMP_TO_EDGE,TEXTURE_WRAP_T=CLAMP_TO_EDGE",
+    },
+    "uniforms": {
+      "uAnim": "[1]",
+      "uFxPx": "[1]",
+      "uLook": "[1]",
+      "uOut": "[128,96]",
+      "uPxScale": "[1]",
+      "uRes": "[3072,2304]",
+      "uSeed": "[0]",
+      "uStyle": "[1]",
+      "uTime": "[2.5]",
+    },
+    "viewport": "0,0,128,96",
+  },
+  {
+    "blend": null,
+    "cleared": "0,0,0,0",
+    "covers": true,
+    "samplers": {
+      "uMask": "Uint8Array(48) 80b8e9e8aa64d405 TEXTURE_MAG_FILTER=LINEAR,TEXTURE_MIN_FILTER=LINEAR,TEXTURE_WRAP_S=CLAMP_TO_EDGE,TEXTURE_WRAP_T=CLAMP_TO_EDGE",
+      "uMask2": "Uint8Array(48) 5cb9ebbbc9a1de75 TEXTURE_MAG_FILTER=LINEAR,TEXTURE_MIN_FILTER=LINEAR,TEXTURE_WRAP_S=CLAMP_TO_EDGE,TEXTURE_WRAP_T=CLAMP_TO_EDGE",
+      "uMask3": "Uint8Array(48) ee8788144ace407f TEXTURE_MAG_FILTER=LINEAR,TEXTURE_MIN_FILTER=LINEAR,TEXTURE_WRAP_S=CLAMP_TO_EDGE,TEXTURE_WRAP_T=CLAMP_TO_EDGE",
+      "uMask4": "Uint8Array(48) 01a18245a5f8e677 TEXTURE_MAG_FILTER=LINEAR,TEXTURE_MIN_FILTER=LINEAR,TEXTURE_WRAP_S=CLAMP_TO_EDGE,TEXTURE_WRAP_T=CLAMP_TO_EDGE",
+    },
+    "uniforms": {
+      "uAnim": "[1]",
+      "uFxPx": "[1]",
+      "uLook": "[1]",
+      "uOut": "[1,1]",
+      "uPxScale": "[1]",
+      "uRes": "[3072,3072]",
+      "uSeed": "[0]",
+      "uStyle": "[1]",
+      "uTime": "[3]",
+    },
+    "viewport": "0,0,1,1",
+  },
+]
+`;
+
+exports[`terrain animation renderers > world: what every draw sees 2`] = `
+[
+  {
+    "blend": null,
+    "cleared": "0,0,0,0",
+    "covers": true,
+    "samplers": {
+      "uMask": "Uint8Array(48) 80b8e9e8aa64d405 TEXTURE_MAG_FILTER=LINEAR,TEXTURE_MIN_FILTER=LINEAR,TEXTURE_WRAP_S=CLAMP_TO_EDGE,TEXTURE_WRAP_T=CLAMP_TO_EDGE",
+      "uMask2": "Uint8Array(4) 223b5f02a40f19d0 TEXTURE_MAG_FILTER=LINEAR,TEXTURE_MIN_FILTER=LINEAR,TEXTURE_WRAP_S=CLAMP_TO_EDGE,TEXTURE_WRAP_T=CLAMP_TO_EDGE",
+      "uMask3": "Uint8Array(4) 1daceceb4b501f4d TEXTURE_MAG_FILTER=LINEAR,TEXTURE_MIN_FILTER=LINEAR,TEXTURE_WRAP_S=CLAMP_TO_EDGE,TEXTURE_WRAP_T=CLAMP_TO_EDGE",
+      "uMask4": "Uint8Array(4) 223b5f02a40f19d0 TEXTURE_MAG_FILTER=LINEAR,TEXTURE_MIN_FILTER=LINEAR,TEXTURE_WRAP_S=CLAMP_TO_EDGE,TEXTURE_WRAP_T=CLAMP_TO_EDGE",
+    },
+    "uniforms": {
+      "uAnim": "[1]",
+      "uFxPx": "[1]",
+      "uLook": "[0]",
+      "uOut": "[64,48]",
+      "uPxScale": "[1]",
+      "uRes": "[1536,1152]",
+      "uSeed": "[0]",
+      "uStyle": "[0]",
+      "uTime": "[1]",
+    },
+    "viewport": "0,0,64,48",
+  },
+  {
+    "blend": null,
+    "cleared": "0,0,0,0",
+    "covers": true,
+    "samplers": {
+      "uMask": "Uint8Array(48) 80b8e9e8aa64d405 TEXTURE_MAG_FILTER=LINEAR,TEXTURE_MIN_FILTER=LINEAR,TEXTURE_WRAP_S=CLAMP_TO_EDGE,TEXTURE_WRAP_T=CLAMP_TO_EDGE",
+      "uMask2": "Uint8Array(4) 223b5f02a40f19d0 TEXTURE_MAG_FILTER=LINEAR,TEXTURE_MIN_FILTER=LINEAR,TEXTURE_WRAP_S=CLAMP_TO_EDGE,TEXTURE_WRAP_T=CLAMP_TO_EDGE",
+      "uMask3": "Uint8Array(4) 1daceceb4b501f4d TEXTURE_MAG_FILTER=LINEAR,TEXTURE_MIN_FILTER=LINEAR,TEXTURE_WRAP_S=CLAMP_TO_EDGE,TEXTURE_WRAP_T=CLAMP_TO_EDGE",
+      "uMask4": "Uint8Array(4) 223b5f02a40f19d0 TEXTURE_MAG_FILTER=LINEAR,TEXTURE_MIN_FILTER=LINEAR,TEXTURE_WRAP_S=CLAMP_TO_EDGE,TEXTURE_WRAP_T=CLAMP_TO_EDGE",
+    },
+    "uniforms": {
+      "uAnim": "[1]",
+      "uFxPx": "[1]",
+      "uLook": "[0]",
+      "uOut": "[128,96]",
+      "uPxScale": "[1]",
+      "uRes": "[1536,1152]",
+      "uSeed": "[0]",
+      "uStyle": "[0]",
+      "uTime": "[2.5]",
+    },
+    "viewport": "0,0,128,96",
+  },
+  {
+    "blend": null,
+    "cleared": "0,0,0,0",
+    "covers": true,
+    "samplers": {
+      "uMask": "Uint8Array(48) 80b8e9e8aa64d405 TEXTURE_MAG_FILTER=LINEAR,TEXTURE_MIN_FILTER=LINEAR,TEXTURE_WRAP_S=CLAMP_TO_EDGE,TEXTURE_WRAP_T=CLAMP_TO_EDGE",
+      "uMask2": "Uint8Array(4) 223b5f02a40f19d0 TEXTURE_MAG_FILTER=LINEAR,TEXTURE_MIN_FILTER=LINEAR,TEXTURE_WRAP_S=CLAMP_TO_EDGE,TEXTURE_WRAP_T=CLAMP_TO_EDGE",
+      "uMask3": "Uint8Array(4) 1daceceb4b501f4d TEXTURE_MAG_FILTER=LINEAR,TEXTURE_MIN_FILTER=LINEAR,TEXTURE_WRAP_S=CLAMP_TO_EDGE,TEXTURE_WRAP_T=CLAMP_TO_EDGE",
+      "uMask4": "Uint8Array(4) 223b5f02a40f19d0 TEXTURE_MAG_FILTER=LINEAR,TEXTURE_MIN_FILTER=LINEAR,TEXTURE_WRAP_S=CLAMP_TO_EDGE,TEXTURE_WRAP_T=CLAMP_TO_EDGE",
+    },
+    "uniforms": {
+      "uAnim": "[1]",
+      "uFxPx": "[1]",
+      "uLook": "[0]",
+      "uOut": "[1,1]",
+      "uPxScale": "[1]",
+      "uRes": "[1536,1536]",
+      "uSeed": "[0]",
+      "uStyle": "[0]",
+      "uTime": "[3]",
+    },
+    "viewport": "0,0,1,1",
+  },
+]
+`;

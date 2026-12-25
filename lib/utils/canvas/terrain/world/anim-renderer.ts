@@ -1,7 +1,8 @@
 import { type AtlasTone } from '@/lib/constants/terrain/atlas';
 import { atlasDefines, toneShader } from '@/lib/constants/terrain/atlas-glsl';
 import { refScale } from '@/lib/constants/terrain/world-channels';
-import { createProgram, createTexture, getGl2 } from '@/lib/utils/canvas/gl';
+import { bindUnit, createTexture } from '@/lib/utils/canvas/gl';
+import { openGlScreen } from '@/lib/utils/canvas/gl-screen';
 import { GLSL_FX2 } from '@/lib/utils/canvas/terrain/world/fx2-glsl';
 import { GLSL_MOTES } from '@/lib/utils/canvas/terrain/world/motes-glsl';
 import { GLSL_FLAKES, GLSL_FX, GLSL_NOISE, GLSL_RING, GLSL_WAVES, WORLD_VS } from '@/lib/utils/canvas/terrain/world/shaders';
@@ -78,30 +79,16 @@ export function createWorldAnimRenderer(
     canvas: HTMLCanvasElement,
     mask: { rgba: Uint8ClampedArray; w: number; h: number; style: TerrainStyle; worldScale?: number; fx2?: boolean; calm?: boolean; weather?: boolean; painted?: boolean; tone?: AtlasTone },
 ): WorldAnimRenderer | null {
-    const gl = getGl2(canvas);
+    const screen = openGlScreen(canvas, {
+        vertex: WORLD_VS,
+        fs: toneShader(WORLD_ANIM_FS, mask.tone ?? 'inkarnate'),
+        uniforms: ['uOut', 'uRes', 'uStyle', 'uTime', 'uAnim', 'uLook', 'uSeed', 'uPxScale', 'uFxPx'],
+        samplers: ['uMask', 'uMask2', 'uMask3', 'uMask4'],
+    });
 
-    if (!gl) return null;
+    if (!screen) return null;
 
-    let prog: ReturnType<typeof createProgram>;
-
-    try {
-        prog = createProgram(gl, WORLD_VS, toneShader(WORLD_ANIM_FS, mask.tone ?? 'inkarnate'));
-    } catch (e) {
-        console.error('[terrain] world anim shader', e);
-
-        return null;
-    }
-
-    const vao = gl.createVertexArray();
-
-    const buffer = gl.createBuffer();
-
-    gl.bindVertexArray(vao);
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    gl.enableVertexAttribArray(0);
-    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    gl.bindVertexArray(null);
+    const { gl, u } = screen;
 
     const upload = (t: WebGLTexture, w: number, h: number, data: Uint8Array) => {
         gl.bindTexture(gl.TEXTURE_2D, t);
@@ -111,13 +98,9 @@ export function createWorldAnimRenderer(
 
     const bytes = new Uint8Array(mask.rgba.buffer, mask.rgba.byteOffset, mask.rgba.byteLength);
 
-    const tex = createTexture(gl);
+    const textures = [createTexture(gl), createTexture(gl), createTexture(gl), createTexture(gl)];
 
-    const tex2 = createTexture(gl);
-
-    const tex3 = createTexture(gl);
-
-    const tex4 = createTexture(gl);
+    const [tex, tex2, tex3, tex4] = textures;
 
     // sections stacked in one image: base, fx2 (if any), calm (if any); `mask.h` is one section's height
     const section = mask.w * mask.h * 4;
@@ -140,51 +123,28 @@ export function createWorldAnimRenderer(
     return {
         resize(w, h) {
             size = { w: Math.max(1, w), h: Math.max(1, h) };
-            canvas.width = size.w;
-            canvas.height = size.h;
+            screen.resize(size.w, size.h);
         },
         frame(time) {
             const rs = refScale(size, mask.worldScale ?? 1);
 
-            gl.viewport(0, 0, size.w, size.h);
-            gl.clearColor(0, 0, 0, 0);
-            gl.clear(gl.COLOR_BUFFER_BIT);
-            gl.disable(gl.BLEND);
-            gl.useProgram(prog.program);
-            gl.bindVertexArray(vao);
-            gl.activeTexture(gl.TEXTURE0);
-            gl.bindTexture(gl.TEXTURE_2D, tex);
-            gl.uniform1i(prog.uniform('uMask'), 0);
-            gl.activeTexture(gl.TEXTURE1);
-            gl.bindTexture(gl.TEXTURE_2D, tex2);
-            gl.uniform1i(prog.uniform('uMask2'), 1);
-            gl.activeTexture(gl.TEXTURE2);
-            gl.bindTexture(gl.TEXTURE_2D, tex3);
-            gl.uniform1i(prog.uniform('uMask3'), 2);
-            gl.activeTexture(gl.TEXTURE3);
-            gl.bindTexture(gl.TEXTURE_2D, tex4);
-            gl.uniform1i(prog.uniform('uMask4'), 3);
-            gl.activeTexture(gl.TEXTURE0);
-            gl.uniform2f(prog.uniform('uOut'), size.w, size.h);
-            gl.uniform2f(prog.uniform('uRes'), size.w * rs, size.h * rs);
-            gl.uniform1f(prog.uniform('uStyle'), mask.style === 'ink' ? 1 : 0);
-            gl.uniform1f(prog.uniform('uTime'), time);
-            gl.uniform1f(prog.uniform('uAnim'), 1);
-            gl.uniform1f(prog.uniform('uLook'), mask.painted ? 1 : 0);
-            gl.uniform1f(prog.uniform('uSeed'), 0);
-            gl.uniform1f(prog.uniform('uPxScale'), 1);
-            gl.uniform1f(prog.uniform('uFxPx'), 1);
-            gl.drawArrays(gl.TRIANGLES, 0, 3);
-            gl.bindVertexArray(null);
+            screen.clear();
+            textures.forEach((t, unit) => bindUnit(gl, unit, t));
+            gl.uniform2f(u.uOut, size.w, size.h);
+            gl.uniform2f(u.uRes, size.w * rs, size.h * rs);
+            gl.uniform1f(u.uStyle, mask.style === 'ink' ? 1 : 0);
+            gl.uniform1f(u.uTime, time);
+            gl.uniform1f(u.uAnim, 1);
+            gl.uniform1f(u.uLook, mask.painted ? 1 : 0);
+            gl.uniform1f(u.uSeed, 0);
+            gl.uniform1f(u.uPxScale, 1);
+            gl.uniform1f(u.uFxPx, 1);
+            screen.draw();
         },
         dispose() {
-            gl.deleteTexture(tex);
-            gl.deleteTexture(tex2);
-            gl.deleteTexture(tex3);
-            gl.deleteBuffer(buffer);
-            gl.deleteVertexArray(vao);
-            gl.deleteProgram(prog.program);
-            gl.getExtension('WEBGL_lose_context')?.loseContext();
+            for (const t of textures) gl.deleteTexture(t);
+
+            screen.dispose();
         },
     };
 }

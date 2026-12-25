@@ -1,4 +1,5 @@
-import { createProgram, createTexture, getGl2, uploadImage } from '@/lib/utils/canvas/gl';
+import { bindUnit, createTexture, uploadImage } from '@/lib/utils/canvas/gl';
+import { openGlScreen } from '@/lib/utils/canvas/gl-screen';
 import { SETTLEMENT_ANIM_FS, SETTLEMENT_WATER_VS } from '@/lib/utils/canvas/terrain/settlement/water-shader';
 import { gaussBlur } from '@/lib/utils/terrain/world/blur';
 import type { TerrainStyle } from '@/types/terrain';
@@ -21,19 +22,18 @@ export interface SettlementAnimMask {
 const SIGMA = { near: 14, far: 50 } as const;
 
 export function createSettlementAnimRenderer(canvas: HTMLCanvasElement, mask: SettlementAnimMask): SettlementAnimRenderer | null {
-    const gl = getGl2(canvas);
+    // the layer opens a screen again on the same canvas, hence `keepContext`
+    const screen = openGlScreen(canvas, {
+        vertex: SETTLEMENT_WATER_VS,
+        fs: SETTLEMENT_ANIM_FS,
+        uniforms: ['uOut', 'uRes', 'uStyle', 'uTime'],
+        samplers: ['uM', 'uF', 'uT'],
+        keepContext: true,
+    });
 
-    if (!gl) return null;
+    if (!screen) return null;
 
-    let prog: ReturnType<typeof createProgram>;
-
-    try {
-        prog = createProgram(gl, SETTLEMENT_WATER_VS, SETTLEMENT_ANIM_FS);
-    } catch (e) {
-        console.error('[terrain] settlement anim shader', e);
-
-        return null;
-    }
+    const { gl, u } = screen;
 
     const { w, h } = mask;
 
@@ -63,17 +63,6 @@ export function createSettlementAnimRenderer(canvas: HTMLCanvasElement, mask: Se
         f[i * 4 + 3] = 255;
     }
 
-    const vao = gl.createVertexArray();
-
-    const buffer = gl.createBuffer();
-
-    gl.bindVertexArray(vao);
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    gl.enableVertexAttribArray(0);
-    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    gl.bindVertexArray(null);
-
     const upload = (t: WebGLTexture, data: Uint8Array) => {
         gl.bindTexture(gl.TEXTURE_2D, t);
         gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, 0);
@@ -97,43 +86,24 @@ export function createSettlementAnimRenderer(canvas: HTMLCanvasElement, mask: Se
     return {
         resize(nw, nh) {
             size = { w: Math.max(1, nw), h: Math.max(1, nh) };
-            canvas.width = size.w;
-            canvas.height = size.h;
+            screen.resize(size.w, size.h);
         },
         setSea(image) {
             uploadImage(gl, seaTex, image);
         },
         frame(time) {
-            gl.viewport(0, 0, size.w, size.h);
-            gl.clearColor(0, 0, 0, 0);
-            gl.clear(gl.COLOR_BUFFER_BIT);
-            gl.disable(gl.BLEND);
-            gl.useProgram(prog.program);
-            gl.bindVertexArray(vao);
-
-            [mTex, fTex, seaTex].forEach((t, i) => {
-                gl.activeTexture(gl.TEXTURE0 + i);
-                gl.bindTexture(gl.TEXTURE_2D, t);
-            });
-
-            gl.uniform1i(prog.uniform('uM'), 0);
-            gl.uniform1i(prog.uniform('uF'), 1);
-            gl.uniform1i(prog.uniform('uT'), 2);
-            gl.activeTexture(gl.TEXTURE0);
-            gl.uniform2f(prog.uniform('uOut'), size.w, size.h);
-            gl.uniform2f(prog.uniform('uRes'), mask.su.w, mask.su.h);
-            gl.uniform1f(prog.uniform('uStyle'), mask.style === 'ink' ? 1 : 0);
-            gl.uniform1f(prog.uniform('uTime'), time);
-            gl.drawArrays(gl.TRIANGLES, 0, 3);
-            gl.bindVertexArray(null);
+            screen.clear();
+            [mTex, fTex, seaTex].forEach((t, unit) => bindUnit(gl, unit, t));
+            gl.uniform2f(u.uOut, size.w, size.h);
+            gl.uniform2f(u.uRes, mask.su.w, mask.su.h);
+            gl.uniform1f(u.uStyle, mask.style === 'ink' ? 1 : 0);
+            gl.uniform1f(u.uTime, time);
+            screen.draw();
         },
         dispose() {
             for (const t of [mTex, fTex, seaTex]) gl.deleteTexture(t);
 
-            gl.deleteBuffer(buffer);
-            gl.deleteVertexArray(vao);
-            gl.deleteProgram(prog.program);
-            // no loseContext: the layer re-creates the renderer on the same canvas and would get a dead context
+            screen.dispose();
         },
     };
 }
