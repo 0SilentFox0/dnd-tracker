@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { soundKeys } from '../keys';
 import { useActivePreset } from '../useActivePreset';
 import { useLibraryMutations } from '../useLibraryMutations';
+import { usePresetMutations } from '../usePresetMutations';
 import { useSoundLibrary } from '../useSoundLibrary';
 
 import { request } from '@/lib/api/client';
@@ -177,5 +178,30 @@ describe('useActivePreset', () => {
         const { result } = renderHook(() => useActivePreset('c', []));
 
         expect(result.current.preset).toBeNull();
+    });
+});
+
+describe('usePresetMutations', () => {
+    it('shows new slots before the answer, so the next change builds on them', async () => {
+        const { client, wrapper } = setup();
+
+        client.setQueryData(soundKeys.library(), LIBRARY);
+        vi.mocked(request).mockReturnValue(new Promise(() => {}));
+
+        const { result } = renderHook(() => usePresetMutations(), { wrapper });
+
+        act(() => {
+            void result.current.update.mutateOk({
+                id: 'p1',
+                patch: { slots: ['s1'] },
+            });
+        });
+
+        await waitFor(() =>
+            expect(
+                client.getQueryData<typeof LIBRARY>(soundKeys.library())
+                    ?.presets[0].slots
+            ).toEqual(['s1'])
+        );
     });
 });
