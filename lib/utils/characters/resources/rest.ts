@@ -34,6 +34,14 @@ export function shortRestCharges(
     return charges && Object.fromEntries(next);
 }
 
+/** Every use counted per rest comes back; a charge that never recharges stays spent */
+const longRestCharges = (charges: CharacterResources['charges']) =>
+    withoutKey(charges, (_k, c) => c.rest !== null);
+
+/** A base without rests gives back at a new session what is counted per rest, or it would stay spent for ever */
+export const sessionCharges = (r: CharacterResources): CharacterResources =>
+    compactResources({ ...r, charges: longRestCharges(r.charges) });
+
 export function applyRest(
     action: RestAction,
     r: CharacterResources,
@@ -64,7 +72,7 @@ export function applyRest(
             opts.longRestHitDice
         ),
         exhaustion: Math.max(0, (r.exhaustion ?? 0) - 1),
-        charges: withoutKey(r.charges, (_k, c) => c.rest !== null),
+        charges: longRestCharges(r.charges),
         ...restPools(r, opts.pools ?? []),
     });
 }

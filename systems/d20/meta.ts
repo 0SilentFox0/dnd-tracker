@@ -65,6 +65,7 @@ export const D20_META = {
         { model: 'Background', column: 'originFeatId', table: 'feats' },
     ],
     vocab: {
+        abilityLimits: [{ id: 'legendaryCost', needsActionTrigger: true }],
         attackFields: [{ id: 'cunningStrike', field: 'riders' }],
         skills: [
             { id: 'acrobatics', ability: 'dexterity' },

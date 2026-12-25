@@ -29,6 +29,7 @@ import { poolsOf } from '@/lib/utils/characters/resources/pools';
 import {
     applyRest,
     type RestAction,
+    sessionCharges,
 } from '@/lib/utils/characters/resources/rest';
 import {
     type RestAbilityGain,
@@ -181,7 +182,7 @@ export async function restParty(access: CampaignAccessResult, body: RestInput) {
                 return {
                     id: c.id,
                     resources: onSession(
-                        current,
+                        system.rest.kinds ? current : sessionCharges(current),
                         locked.get(c.id)?.characteristics ?? c.characteristics
                     ),
                     dead: !!current.dead,

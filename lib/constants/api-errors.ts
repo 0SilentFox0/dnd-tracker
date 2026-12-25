@@ -104,6 +104,7 @@ export const API_ERRORS = {
     SYSTEM_WITH_TEMPLATE: 'errors.systemWithTemplate',
     SYSTEM_LEVELS_UNSUPPORTED: 'errors.systemLevelsUnsupported',
     EFFECT_OUTSIDE_COMPOSITION: 'errors.effectOutsideComposition',
+    LIMIT_OUTSIDE_COMPOSITION: 'errors.limitOutsideComposition',
     SYSTEM_DRAFTS_UNSUPPORTED: 'errors.systemDraftsUnsupported',
     SYSTEM_ACTION_UNKNOWN: 'errors.systemActionUnknown',
     SYSTEM_MODULES_INVALID: 'errors.systemModulesInvalid',

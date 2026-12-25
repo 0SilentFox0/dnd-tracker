@@ -15,7 +15,7 @@ import { defineResource } from '@/lib/server/content/define-resource';
 import { detachRefs } from '@/lib/server/content/detach-refs';
 import { ContentError, toJsonInput } from '@/lib/server/content/errors';
 import {
-    assertEffectsInComposition,
+    assertAbilitiesFit,
     storedEffectOwners,
 } from '@/lib/server/content/traits-guard';
 import {
@@ -98,7 +98,7 @@ export const unitsResource = defineResource<
 
         const loaded = await loadCampaignSystem(actor.campaignId);
 
-        assertEffectsInComposition(loaded.rules.system, data.abilities);
+        assertAbilitiesFit(loaded.rules.system, data.abilities);
 
         const unit = await prisma.unit.create({
             data: unitCreateData(
@@ -128,7 +128,7 @@ export const unitsResource = defineResource<
 
         const loaded = await loadCampaignSystem(actor.campaignId);
 
-        assertEffectsInComposition(
+        assertAbilitiesFit(
             loaded.rules.system,
             data.abilities,
             storedEffectOwners(existing.abilities)

@@ -102,6 +102,31 @@ describe('restParty session', () => {
         ]);
     });
 
+    it('wfrp has no rests, so uses counted per rest return with the session', async () => {
+        findMany.mockResolvedValue([
+            {
+                id: 'c1',
+                classes: [],
+                resources: {
+                    fortune: 0,
+                    charges: {
+                        'feat:long': { used: 1, rest: 'long' },
+                        'feat:short': { used: 2, rest: 'short' },
+                        'pool:item:wand': { used: 3, rest: null },
+                    },
+                },
+                characteristics: { fate: 3 },
+            },
+        ]);
+
+        const out = await restParty(access(persist(WFRP_RULES)), body);
+
+        expect(out.characters[0].resources).toEqual({
+            fortune: 3,
+            charges: { 'pool:item:wand': { used: 3, rest: null } },
+        });
+    });
+
     it('counts from the locked hero, not from the one read before the lock', async () => {
         queryRaw.mockResolvedValueOnce([
             {

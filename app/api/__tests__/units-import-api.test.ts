@@ -95,6 +95,29 @@ describe('POST units/import', () => {
         });
     });
 
+    it('an import keeps the limits its rules do not know instead of failing', async () => {
+        db.campaign.findUnique.mockResolvedValue({
+            rules: WFRP_RULES,
+        } as never);
+
+        const tail = {
+            id: 'tail',
+            name: 'Tail',
+            trigger: { event: 'action' },
+            limits: { legendaryCost: 1 },
+            effects: [{ kind: 'note', text: 'x' }],
+        };
+
+        const res = await post({
+            units: [{ name: 'Dragon', abilities: [tail] }],
+        });
+
+        expect(res.status).toBe(200);
+        expect(db.unit.createMany.mock.calls[0][0].data[0]).toMatchObject({
+            abilities: [tail],
+        });
+    });
+
     it('wfrp: невалідні characteristics — 400; неповні добудовуються дефолтами', async () => {
         db.campaign.findUnique.mockResolvedValue({
             rules: WFRP_RULES,

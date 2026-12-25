@@ -11,6 +11,7 @@ import { ContentError } from '@/lib/server/content/errors';
 import {
     assertCampaignEffects,
     assertEffectsInComposition,
+    assertLimitsInComposition,
     storedEffectOwners,
 } from '@/lib/server/content/traits-guard';
 import { dropForeignConditions } from '@/lib/server/content/traits-guard';
@@ -259,6 +260,72 @@ describe('assertCampaignEffects', () => {
         await assertCampaignEffects(mkActor(), morale);
         await assertCampaignEffects(mkActor(), morale);
         expect(loadRules).toHaveBeenCalledTimes(2);
+    });
+});
+
+describe('assertLimitsInComposition', () => {
+    const limited = (limits: object) => [
+        { effects: [{ kind: 'note', text: 'x' }], limits },
+    ];
+
+    const refused = expect.objectContaining({
+        message: API_ERRORS.LIMIT_OUTSIDE_COMPOSITION,
+        status: 422,
+    });
+
+    const perRest = limited({ perRest: { rest: 'long', uses: 1 } });
+
+    const legendary = limited({ legendaryCost: 1 });
+
+    const lair = limited({ lair: true });
+
+    it('wfrp refuses rests, legendary and lair actions, keeps its own limits', () => {
+        for (const abilities of [perRest, legendary, lair])
+            expect(() =>
+                assertLimitsInComposition({ key: 'wfrp' }, abilities)
+            ).toThrowError(refused);
+
+        expect(() =>
+            assertLimitsInComposition(
+                { key: 'wfrp' },
+                limited({ perBattle: 1, cooldownRounds: 2, chance: 50 })
+            )
+        ).not.toThrow();
+    });
+
+    it('dnd5e takes them all, the bare base all but the lair', () => {
+        for (const abilities of [perRest, legendary, lair])
+            expect(() =>
+                assertLimitsInComposition({ key: 'dnd5e' }, abilities)
+            ).not.toThrow();
+
+        for (const abilities of [perRest, legendary])
+            expect(() =>
+                assertLimitsInComposition({ key: 'd20' }, abilities)
+            ).not.toThrow();
+
+        expect(() =>
+            assertLimitsInComposition({ key: 'd20' }, lair)
+        ).toThrowError(refused);
+    });
+
+    it('a limit the stored row already carries is accepted, another one is not', () => {
+        expect(() =>
+            assertLimitsInComposition({ key: 'wfrp' }, perRest, perRest)
+        ).not.toThrow();
+        expect(() =>
+            assertLimitsInComposition({ key: 'wfrp' }, legendary, perRest)
+        ).toThrowError(refused);
+    });
+
+    it('assertCampaignEffects refuses them too', async () => {
+        loadRules.mockResolvedValue({ system: { key: 'wfrp' } });
+        await expect(
+            assertCampaignEffects(mkActor(), perRest)
+        ).rejects.toMatchObject({
+            message: API_ERRORS.LIMIT_OUTSIDE_COMPOSITION,
+        });
+        await assertCampaignEffects(mkActor(), perRest, perRest);
     });
 });
 

@@ -126,6 +126,45 @@ describe('unitsResource', () => {
         expect(db.unit.create).toHaveBeenCalledTimes(2);
     });
 
+    it('a wfrp unit takes no new legendary cost, a stored one may stay', async () => {
+        db.unit.update.mockResolvedValue({ id: 'u1' });
+        db.campaign.findUnique.mockResolvedValue({ rules: WFRP_RULES });
+
+        const abilities = [
+            {
+                id: 'a1',
+                name: 'Tail',
+                trigger: { event: 'action' },
+                limits: { legendaryCost: 1 },
+                effects: [{ kind: 'note', text: 'x' }],
+            },
+        ];
+
+        const input = createUnitSchema.parse({ name: 'X', abilities }) as never;
+
+        const refused = {
+            message: API_ERRORS.LIMIT_OUTSIDE_COMPOSITION,
+            status: 422,
+        };
+
+        const stored = { id: 'u1', knownSpells: [] };
+
+        await expect(unitsResource.create(actor, input)).rejects.toMatchObject(
+            refused
+        );
+        await expect(
+            unitsResource.update(actor, stored as never, input)
+        ).rejects.toMatchObject(refused);
+        expect(db.unit.update).not.toHaveBeenCalled();
+
+        await unitsResource.update(
+            actor,
+            { ...stored, abilities } as never,
+            input
+        );
+        expect(db.unit.update).toHaveBeenCalledTimes(1);
+    });
+
     it('find scopes to the actor campaign', async () => {
         await unitsResource.find(actor, 'u1', 'read');
 

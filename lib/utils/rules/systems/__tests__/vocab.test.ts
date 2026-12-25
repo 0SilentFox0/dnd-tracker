@@ -24,6 +24,7 @@ const FROZEN: Record<VocabKind, string[]> = {
             (k) => `wfrp${k}`
         ),
     ],
+    abilityLimits: ['legendaryCost'],
     abilityLimitFlags: ['lair'],
     actionTypes: ['retaliation', 'opportunity', 'morale_skip'],
     legendaryKinds: ['lair'],

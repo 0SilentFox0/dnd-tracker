@@ -2,6 +2,7 @@ import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { ContentError } from '@/lib/server/content/errors';
 import { actorSystem } from '@/lib/server/content/kind-active';
+import { foreignLimits } from '@/lib/utils/abilities/limits-in-system';
 import {
     effectKey,
     type EffectOwnership,
@@ -27,7 +28,7 @@ interface EffectNode {
     options?: readonly EffectNode[];
 }
 
-type EffectOwner = { effects: readonly EffectNode[] };
+type EffectOwner = { effects: readonly EffectNode[]; limits?: object };
 
 const flatten = (effects: readonly EffectNode[]): EffectNode[] =>
     effects.flatMap((e) => [
@@ -173,6 +174,40 @@ export function assertEffectsInComposition(
         throw new ContentError(API_ERRORS.CONDITION_UNKNOWN, 422);
 }
 
+const limitKeys = (owner: EffectOwner): string[] =>
+    Object.entries(owner.limits ?? {}).flatMap(([key, value]) =>
+        value === undefined ? [] : [key]
+    );
+
+export function assertLimitsInComposition(
+    system: SystemSelection,
+    abilities: readonly EffectOwner[] | undefined,
+    existing: readonly EffectOwner[] = []
+): void {
+    if (!abilities?.some((a) => a.limits)) return;
+
+    const foreign = foreignLimits(system);
+
+    const kept = new Set(existing.flatMap(limitKeys));
+
+    if (
+        abilities
+            .flatMap(limitKeys)
+            .some((key) => foreign.has(key) && !kept.has(key))
+    )
+        throw new ContentError(API_ERRORS.LIMIT_OUTSIDE_COMPOSITION, 422);
+}
+
+/** What a write to a row must pass. An import of units checks only effects: it carries the rest over as the source had it, the editor names what does not fit */
+export function assertAbilitiesFit(
+    system: SystemSelection,
+    abilities: readonly EffectOwner[] | undefined,
+    existing?: readonly EffectOwner[]
+): void {
+    assertEffectsInComposition(system, abilities, existing);
+    assertLimitsInComposition(system, abilities, existing);
+}
+
 /** Resource writes outside units: the rule system comes from the campaign the row is written to, loaded once per actor. */
 export async function assertCampaignEffects(
     actor: Actor,
@@ -181,5 +216,5 @@ export async function assertCampaignEffects(
 ): Promise<void> {
     if (!abilities?.length) return;
 
-    assertEffectsInComposition(await actorSystem(actor), abilities, existing);
+    assertAbilitiesFit(await actorSystem(actor), abilities, existing);
 }

@@ -5,6 +5,7 @@
   },
   "fields": {
     "castValueHint": "Number or caster formula; variables: {list}",
+    "foreignLimit": "These rules have no such limit",
     "stat": "Stat",
     "flat": "Number / formula",
     "percent": "% (number / formula)",

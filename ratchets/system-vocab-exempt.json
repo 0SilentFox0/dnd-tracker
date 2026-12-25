@@ -1,7 +1,6 @@
 {
   "d20": {
     "components/abilities/recipes/RecipeGallery.tsx": 3,
-    "components/abilities/sections/LimitsSection.tsx": 5,
     "components/abilities/sections/PerformSection.tsx": 1,
     "components/battle/dm/tools/ParticipantActions.tsx": 1,
     "components/battle/participants/hero/HeroCluster.tsx": 3,

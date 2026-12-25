@@ -146,6 +146,8 @@ export interface VocabShapes {
         fearBlock?: true;
         dynamic?: true;
     };
+    /** Numeric limits of an ability only the rules of the owner can spend */
+    abilityLimits: { id: string; needsActionTrigger?: true };
     abilityLimitFlags: {
         id: string;
         clears?: readonly string[];

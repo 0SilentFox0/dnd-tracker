@@ -44,5 +44,16 @@ describe('useAbilityComposition', () => {
         expect(pick(undefined).kinds({ event: 'roundStart' })).toContain(
             'changeMorale'
         );
+        expect([...pick(undefined).foreignLimits]).toEqual([]);
+    });
+
+    it('names the limits the rules of the campaign do not know', () => {
+        expect([...pick({ key: 'wfrp' }).foreignLimits].sort()).toEqual([
+            'lair',
+            'legendaryCost',
+            'perRest',
+        ]);
+        expect([...pick({ key: 'd20' }).foreignLimits]).toEqual(['lair']);
+        expect([...pick({ key: 'dnd5e' }).foreignLimits]).toEqual([]);
     });
 });

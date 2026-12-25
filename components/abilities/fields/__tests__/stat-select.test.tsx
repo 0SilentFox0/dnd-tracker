@@ -2,6 +2,7 @@
 import { cleanup, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import '@/lib/test/install-systems';
 import { AbilityEditorProvider } from '@/components/abilities/editor/editor-context';
 import { StatSelect } from '@/components/abilities/fields/StatSelect';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';

@@ -20,7 +20,12 @@ export function PerformSection({
 
     const errors = useErrorsUnder(`${path}.perform`);
 
-    if (!ability.limits?.legendaryCost && !ability.limits?.lair) return null;
+    if (
+        !ability.limits?.legendaryCost &&
+        !ability.limits?.lair &&
+        !ability.perform
+    )
+        return null;
 
     const fieldClass =
         'h-9 w-auto rounded-lg border border-hud-line bg-hud-field px-2 text-sm';

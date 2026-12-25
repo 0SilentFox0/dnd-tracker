@@ -29,7 +29,7 @@
     "xp": "Experience",
     "session": "New session",
     "sessionConfirmTitle": "Start a new session?",
-    "sessionConfirm": "Each character's Fortune is restored to their Fate."
+    "sessionConfirm": "Each character's Fortune is restored to their Fate, and spent abilities limited per rest come back."
   },
   "xpDialog": {
     "title": "Experience",

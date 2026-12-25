@@ -11,6 +11,8 @@ import { SectionShell } from './SectionShell';
 
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
+import { useAbilityComposition } from '@/lib/hooks/abilities/useAbilityComposition';
+import { useTranslator } from '@/lib/i18n/use-translator';
 import {
     type RestLimitPatch,
     setLimit,
@@ -39,14 +41,35 @@ export type LimitFieldsProps = Pick<
     'ability' | 'path' | 'onChange'
 >;
 
-function UsageFields({ ability, path, onChange }: LimitFieldsProps) {
+/** A limit stored before the rules changed stays on screen until it is removed */
+function useOfferedLimits({ limits }: Ability) {
+    const { foreignLimits } = useAbilityComposition(
+        useAbilityEditor().campaignId
+    );
+
+    const isStored = (name: string) =>
+        limits?.[name as keyof Limits] !== undefined;
+
+    return {
+        isOffered: (name: string) => !foreignLimits.has(name) || isStored(name),
+        hasLeftover: [...foreignLimits].some(isStored),
+    };
+}
+
+function LeftoverNote({ ability }: Pick<LimitFieldsProps, 'ability'>) {
+    const t = useTranslator('abilityEditor');
+
+    const { hasLeftover } = useOfferedLimits(ability);
+
+    return hasLeftover ? (
+        <p className="text-xs text-muted-foreground">{t('fields.foreignLimit')}</p>
+    ) : null;
+}
+
+function RestFields({ ability, path, onChange }: LimitFieldsProps) {
     const t = useTranslations('abilities.limits');
 
     const { classColumns } = useAbilityEditor();
-
-    const limitFields: readonly LocalizedFieldMeta[] = LIMIT_FIELD_NAMES.map(
-        (name) => ({ name, label: t(name), input: 'number', optional: true })
-    );
 
     const restOptions = [
         { value: 'short', label: t('restShort') },
@@ -58,17 +81,6 @@ function UsageFields({ ability, path, onChange }: LimitFieldsProps) {
 
     return (
         <>
-            {limitFields.map((f) => (
-                <FieldRenderer
-                    key={f.name}
-                    meta={f}
-                    path={`${path}.limits.${f.name}`}
-                    value={ability.limits?.[f.name as keyof Limits]}
-                    onChange={(v) =>
-                        onChange(setLimit(ability, f.name as keyof Limits, v))
-                    }
-                />
-            ))}
             <FieldRenderer
                 meta={{
                     name: 'perRestKind',
@@ -115,6 +127,35 @@ function UsageFields({ ability, path, onChange }: LimitFieldsProps) {
     );
 }
 
+function UsageFields({ ability, path, onChange }: LimitFieldsProps) {
+    const t = useTranslations('abilities.limits');
+
+    const { isOffered } = useOfferedLimits(ability);
+
+    const limitFields: readonly LocalizedFieldMeta[] = LIMIT_FIELD_NAMES.map(
+        (name) => ({ name, label: t(name), input: 'number', optional: true })
+    );
+
+    return (
+        <>
+            {limitFields.map((f) => (
+                <FieldRenderer
+                    key={f.name}
+                    meta={f}
+                    path={`${path}.limits.${f.name}`}
+                    value={ability.limits?.[f.name as keyof Limits]}
+                    onChange={(v) =>
+                        onChange(setLimit(ability, f.name as keyof Limits, v))
+                    }
+                />
+            ))}
+            {isOffered('perRest') && (
+                <RestFields ability={ability} path={path} onChange={onChange} />
+            )}
+        </>
+    );
+}
+
 function StackAndTargetFields({ ability, path, onChange }: LimitFieldsProps) {
     const t = useTranslations('abilities.limits');
 
@@ -133,6 +174,8 @@ function StackAndTargetFields({ ability, path, onChange }: LimitFieldsProps) {
         onChange(setStackField(ability, name, v));
 
     const isButton = isButtonAbility(ability);
+
+    const { isOffered } = useOfferedLimits(ability);
 
     return (
         <>
@@ -190,21 +233,29 @@ function StackAndTargetFields({ ability, path, onChange }: LimitFieldsProps) {
                     onChange={(v) => setTop('targetSide', v)}
                 />
             )}
-            {ability.trigger.event === 'action' && (
-                <FieldRenderer
-                    meta={{
-                        name: 'legendaryCost',
-                        label: t('legendaryCost'),
-                        input: 'number',
-                        optional: true,
-                    }}
-                    path={`${path}.limits.legendaryCost`}
-                    value={ability.limits?.legendaryCost}
-                    onChange={(v) =>
-                        onChange(setLimit(ability, 'legendaryCost', v))
-                    }
-                />
-            )}
+            {moduleVocab('abilityLimits')
+                .filter(
+                    ({ id, needsActionTrigger }) =>
+                        isOffered(id) &&
+                        (!needsActionTrigger ||
+                            ability.trigger.event === 'action')
+                )
+                .map(({ id }) => (
+                    <FieldRenderer
+                        key={id}
+                        meta={{
+                            name: id,
+                            label: t(id as Parameters<typeof t>[0]),
+                            input: 'number',
+                            optional: true,
+                        }}
+                        path={`${path}.limits.${id}`}
+                        value={ability.limits?.[id as keyof Limits]}
+                        onChange={(v) =>
+                            onChange(setLimit(ability, id as keyof Limits, v))
+                        }
+                    />
+                ))}
         </>
     );
 }
@@ -216,6 +267,8 @@ export function LimitsSection({
     state,
 }: AbilitySectionProps) {
     const t = useTranslations('abilities.limits');
+
+    const { isOffered } = useOfferedLimits(ability);
 
     if (ability.trigger.event === 'passive') {
         return (
@@ -252,8 +305,9 @@ export function LimitsSection({
             {moduleVocab('abilityLimitFlags')
                 .filter(
                     (flag) =>
-                        !flag.needsActionTrigger ||
-                        ability.trigger.event === 'action'
+                        isOffered(flag.id) &&
+                        (!flag.needsActionTrigger ||
+                            ability.trigger.event === 'action')
                 )
                 .map((flag) => (
                     <Label
@@ -282,6 +336,7 @@ export function LimitsSection({
             <div className="grid grid-cols-6 items-end gap-2 [&>*]:min-w-0">
                 <StackAndTargetFields {...fields} />
             </div>
+            <LeftoverNote ability={ability} />
         </SectionShell>
     );
 }
