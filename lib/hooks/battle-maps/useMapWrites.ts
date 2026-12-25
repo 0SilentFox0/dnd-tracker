@@ -17,9 +17,11 @@ export interface MapIds {
 interface MapVersions {
     version: number;
     sceneVersion: number;
+    /** A rename makes no version; it moves with `version`. */
+    name: string;
 }
 
-export type MapVersionKey = keyof MapVersions;
+export type MapVersionKey = 'version' | 'sceneVersion';
 
 export type MapWrite<T> = ManualWrite<MapVersions, T>;
 
@@ -74,7 +76,7 @@ export function useMapWrites(
             ]);
 
             moveBase({
-                ...(map && { version: map.version }),
+                ...(map && { version: map.version, name: map.name }),
                 ...(art && { sceneVersion: art.sceneVersion }),
             });
         },

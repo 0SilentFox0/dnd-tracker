@@ -93,7 +93,7 @@ export function useMapArtSave(
             setPhase('saving');
 
             await writes.write({
-                send: ({ version, sceneVersion, saveId }) =>
+                send: ({ version, sceneVersion, name: expectedName, saveId }) =>
                     saveMapArt(campaignId, mapId, {
                         save: {
                             name,
@@ -101,6 +101,7 @@ export function useMapArtSave(
                             walls,
                             bars,
                             expectedVersion: version,
+                            expectedName,
                             saveId,
                         },
                         scene,
@@ -112,7 +113,7 @@ export function useMapArtSave(
                     art.markSaved(scene, revision);
                     setRecord(stored);
 
-                    return { version: brief.version, sceneVersion: stored.sceneVersion };
+                    return { version: brief.version, sceneVersion: stored.sceneVersion, name: brief.name };
                 },
             });
 

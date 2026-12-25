@@ -45,7 +45,7 @@ export function useMapEditorSession({
 
     const writes = useMapWrites(
         ids,
-        { version: source.version, sceneVersion: record.sceneVersion },
+        { version: source.version, sceneVersion: record.sceneVersion, name: source.name },
         onReload
     );
 

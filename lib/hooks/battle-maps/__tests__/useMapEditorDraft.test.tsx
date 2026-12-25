@@ -11,13 +11,13 @@ import {
     discardBattleMapBackground,
     uploadBattleMapBackground,
 } from '@/lib/api/battle-map-background';
-import { updateBattleMap } from '@/lib/api/battle-maps';
+import { getBattleMap, updateBattleMap } from '@/lib/api/battle-maps';
 import { ApiError } from '@/lib/api/client';
 import { ConfirmContext } from '@/lib/hooks/common/confirm-context';
 import { normalizeUvttBackground } from '@/lib/utils/battle/uvtt/normalize-background';
 import type { BattleMapFull } from '@/types/battle-map';
 
-vi.mock('@/lib/api/battle-maps', () => ({ updateBattleMap: vi.fn() }));
+vi.mock('@/lib/api/battle-maps', () => ({ updateBattleMap: vi.fn(), getBattleMap: vi.fn() }));
 vi.mock('@/lib/api/battle-map-background', () => ({
     discardBattleMapBackground: vi.fn(async () => undefined),
     uploadBattleMapBackground: vi.fn(),
@@ -62,7 +62,7 @@ const setup = () => {
         () => {
             const writes = useMapWrites(
                 { campaignId: 'c1', mapId: source.id },
-                { version: source.version, sceneVersion: 0 }
+                { version: source.version, sceneVersion: 0, name: source.name }
             );
 
             return useMapEditorDraft('c1', source, writes);
@@ -102,6 +102,7 @@ describe('useMapEditorDraft', () => {
                 walls: ['0,0|1,0'],
                 bars: [],
                 expectedVersion: 3,
+                expectedName: 'Cave',
                 saveId: expect.any(String),
             })
         );
@@ -128,6 +129,27 @@ describe('useMapEditorDraft', () => {
             .mock.calls.map((c) => c[2].expectedVersion);
 
         expect(versions).toEqual([3, 4]);
+    });
+
+    it('expects the name it last saved, and after "keep mine" the stored one', async () => {
+        vi.mocked(updateBattleMap)
+            .mockResolvedValueOnce({ version: 3, name: 'A' } as never)
+            .mockRejectedValueOnce(new ApiError('errors.battleMapConflict', 409, '/maps/m1'))
+            .mockResolvedValue({ version: 3, name: 'B' } as never);
+        vi.mocked(getBattleMap).mockResolvedValue({ version: 3, name: 'Theirs' } as never);
+        confirm.mockResolvedValueOnce(true);
+
+        const { result } = setup();
+
+        act(() => result.current.name.set('A'));
+        await act(async () => result.current.save());
+        act(() => result.current.name.set('B'));
+        await act(async () => result.current.save());
+
+        const expected = vi.mocked(updateBattleMap).mock.calls.map((c) => c[2].expectedName);
+
+        expect(expected).toEqual(['Cave', 'A', 'Theirs']);
+        expect(result.current.isDirty).toBe(false);
     });
 
     it('a 409 shows the changed-elsewhere notice and keeps the draft dirty', async () => {

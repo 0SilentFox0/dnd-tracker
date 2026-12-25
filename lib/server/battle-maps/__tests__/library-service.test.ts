@@ -310,7 +310,7 @@ const SAVE_ID = 'first-save';
 
 const SPAN = { backgroundCols: 20, backgroundRows: 20 };
 
-const save = async (id: string, data: BattleMapInput) =>
+const save = async (id: string, data: BattleMapInput & { expectedName?: string }) =>
     saveMap(id, {
         ...data,
         expectedVersion:
@@ -471,6 +471,25 @@ describe('battle map library service', () => {
         expect(saved.version).toBe(1);
         expect(saved.name).toBe('Renamed');
         expect(db.versions).toHaveLength(1);
+    });
+
+    it('a rename made elsewhere is a conflict, though it made no version', async () => {
+        const { id } = await createMap('c1', input());
+
+        const opened = (await getMap(id)).name;
+
+        await save(id, { ...input({ name: 'Theirs' }), expectedName: opened });
+
+        await expect(save(id, { ...input({ name: 'Mine' }), expectedName: opened })).rejects.toMatchObject({
+            status: 409,
+        });
+        await expect(
+            save(id, { ...input({ name: opened, walls: ['2:2:e'] }), expectedName: opened })
+        ).rejects.toMatchObject({ status: 409 });
+
+        // the same rename sent again, and a write that states no name
+        await save(id, { ...input({ name: 'Theirs' }), expectedName: opened });
+        await expect(save(id, input({ name: 'Third' }))).resolves.toMatchObject({ name: 'Third', version: 1 });
     });
 
     it('a stale current read never memoizes newer geometry under the old version', async () => {

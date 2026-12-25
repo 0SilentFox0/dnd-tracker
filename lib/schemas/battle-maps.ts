@@ -118,7 +118,12 @@ export const battleMapInputSchema = battleMapBase.superRefine(refineBattleMap);
 const saveId = z.string().uuid().optional();
 
 export const battleMapSaveSchema = battleMapBase
-    .extend({ expectedVersion: z.number().int().min(1), saveId })
+    .extend({
+        expectedVersion: z.number().int().min(1),
+        // a rename makes no version, so the name the editor started from guards it
+        expectedName: z.string().max(80).optional(),
+        saveId,
+    })
     .superRefine(refineBattleMap);
 
 export const battleMapCloneSchema = z.object({

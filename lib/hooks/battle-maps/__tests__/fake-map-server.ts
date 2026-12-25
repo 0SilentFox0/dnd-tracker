@@ -106,6 +106,10 @@ export function createFakeMapServer(
         if (input.expectedVersion !== state.version && !isRepeat((input as { saveId?: string }).saveId))
             return false;
 
+        const { expectedName } = input;
+
+        if (expectedName !== undefined && expectedName !== state.name && input.name !== state.name) return false;
+
         const next = withStoredPicture(
             input,
             { header: state.header, edges: () => ({ walls: state.walls, bars: state.bars }) },

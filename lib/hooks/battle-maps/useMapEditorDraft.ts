@@ -65,7 +65,7 @@ function useSavedDraft(current: MapDraft) {
 function mapPut(campaignId: string, mapId: string, { name, map }: MapDraft, background: string | null | undefined) {
     const { walls = [], bars = [], ...rest } = map;
 
-    return ({ version, saveId }: { version: number; saveId: string }) =>
+    return ({ version, name: expectedName, saveId }: { version: number; name: string; saveId: string }) =>
         updateBattleMap(campaignId, mapId, {
             name,
             // runtime-only zones never exist on a library map
@@ -73,6 +73,7 @@ function mapPut(campaignId: string, mapId: string, { name, map }: MapDraft, back
             walls,
             bars,
             expectedVersion: version,
+            expectedName,
             saveId,
         });
 }
@@ -140,7 +141,7 @@ export function useMapEditorDraft(
                     uploaded.current = null;
                     accept({ ...sent, map: { ...sent.map, background } });
 
-                    return { version: brief.version };
+                    return { version: brief.version, name: brief.name };
                 },
             });
 

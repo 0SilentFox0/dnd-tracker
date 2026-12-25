@@ -104,6 +104,7 @@ const setup = ({
             const writes = useMapWrites(ids, {
                 version: 5,
                 sceneVersion: rec.sceneVersion,
+                name: 'Cave',
             });
 
             return useMapArtSave(ids, {

@@ -55,7 +55,7 @@ export async function saveMapTx(
 ): Promise<{ brief: BattleMapBrief; released: Released }> {
     const current = await tx.battleMap.findUniqueOrThrow({
         where: { id: mapId },
-        select: { mapVersion: true, header: true, campaignId: true },
+        select: { mapVersion: true, header: true, campaignId: true, name: true },
     });
 
     const released: Released = {
@@ -71,6 +71,10 @@ export async function saveMapTx(
 
     if (rawInput.expectedVersion !== base && !isSavedBy(snapshot, rawInput.saveId))
         throw conflict();
+
+    const { expectedName, name } = rawInput;
+
+    if (expectedName !== undefined && current.name !== expectedName && current.name !== name) throw conflict();
 
     const oldRows = await tx.battleMapChunk.findMany({
         where: { mapId },
@@ -109,7 +113,8 @@ export async function saveMapTx(
         );
 
     const { count } = await tx.battleMap.updateMany({
-        where: { id: mapId, mapVersion: base },
+        // the name read above must still stand when this lands
+        where: { id: mapId, mapVersion: base, name: current.name },
         data: unchanged
             ? { name: input.name }
             : {
