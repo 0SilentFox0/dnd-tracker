@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render,
+    renderHook, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { CallToolTile } from '../CallToolTile';
@@ -9,6 +10,7 @@ import {
     CallControlsContext,
     CallPresenceContext,
     EMPTY_PRESENCE,
+    useHasCallEntryPoint,
 } from '@/lib/hooks/call';
 
 const mocks = vi.hoisted(() => ({ phone: false }));
@@ -68,6 +70,14 @@ describe('CallToolTile', () => {
         );
 
         expect(locked.container.firstChild).toBeNull();
+    });
+
+    it('counts as the way into the call in battle', () => {
+        const entry = renderHook(() => useHasCallEntryPoint());
+
+        mount(controls());
+
+        expect(entry.result.current).toBe(true);
     });
 
     it('joins on click while idle', () => {

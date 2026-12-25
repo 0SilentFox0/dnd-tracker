@@ -16,6 +16,7 @@ import {
     CallSessionContext,
     useBindCallToolbarSlot,
     useCallDockTarget,
+    useHasCallEntryPoint,
 } from '@/lib/hooks/call';
 import { sessionKeys } from '@/lib/hooks/sessions';
 
@@ -36,7 +37,15 @@ const controls = (status: CallControls['status']): CallControls => ({
 function Target() {
     const target = useCallDockTarget();
 
-    return <i data-testid="target" data-variant={target?.variant ?? ''} />;
+    const entry = useHasCallEntryPoint();
+
+    return (
+        <i
+            data-testid="target"
+            data-variant={target?.variant ?? ''}
+            data-entry={entry}
+        />
+    );
 }
 
 const mount = (
@@ -121,6 +130,17 @@ describe('BattleCallBlock', () => {
         expect(button.getAttribute('aria-expanded')).toBe('true');
         expect(screen.getByRole('button', { name: 'join' })).toBeTruthy();
         expect(screen.getByTestId('target').dataset.variant).toBe('none');
+    });
+
+    it('counts as the way into the call, so no pill floats over the turn buttons', () => {
+        mount('idle', { session: true });
+
+        expect(screen.getByTestId('target').dataset.entry).toBe('true');
+
+        cleanup();
+        mount('idle');
+
+        expect(screen.getByTestId('target').dataset.entry).toBe('false');
     });
 
     it('binds the battle dock slot only while the flyout is open', () => {

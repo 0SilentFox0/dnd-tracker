@@ -11,6 +11,7 @@ import { useHudBlock } from '@/lib/hooks/battle';
 import {
     useCall,
     useCallDockSlot,
+    useCallEntryPoint,
     useCallPresence,
     useCallSession,
     useCallToolbarTarget,
@@ -97,8 +98,11 @@ export function BattleCallBlock() {
 
     useTokenCamsHotkey(available);
 
-    if (status === 'idle' && !(session && availability?.configured))
-        return null;
+    const shown = !(status === 'idle' && !(session && availability?.configured));
+
+    useCallEntryPoint(shown);
+
+    if (!shown) return null;
 
     const button = (
         <CallButton open={open} onToggle={() => setOpen((v) => !v)} />

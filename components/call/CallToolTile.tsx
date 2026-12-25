@@ -40,7 +40,10 @@ export function CallToolTile({
 
     const [, setSheet] = useCallSheet();
 
-    useCallEntryPoint(look === 'button' && !!availability?.voice);
+    // the battle and page buttons replace the floating join pill, which would cover the turn controls
+    useCallEntryPoint(
+        (look === 'button' || variant === 'battle') && !!availability?.voice
+    );
 
     if (!availability?.voice) return null;
 
