@@ -18,6 +18,7 @@ import { systemUiOf } from '@/components/systems';
 import { useCampaignSystemSelection } from '@/lib/hooks/campaigns';
 import { useErrorTotals } from '@/lib/hooks/common';
 import { useFeatForm } from '@/lib/hooks/feats';
+import { errorMessage } from '@/lib/utils/common/error-message';
 import type { SystemSelection } from '@/lib/utils/rules/systems/catalog';
 import type { FeatData } from '@/types/choices';
 
@@ -150,6 +151,11 @@ export function FeatForm({
                 onSubmit={editor.actions.submit}
                 tabs={tabs}
                 tabStyles={{ variant: 'rail', content: 'hud-form-panel' }}
+                error={
+                    editor.status.error
+                        ? errorMessage(editor.status.error, t('form.error'))
+                        : null
+                }
             />
         </HudFormPage>
     );

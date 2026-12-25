@@ -47,7 +47,11 @@ export function useFeatForm(
     return {
         form: { data, set },
         abilities,
-        status: { isSaving: update.isPending, advancement },
+        status: {
+            isSaving: update.isPending,
+            advancement,
+            error: update.error,
+        },
         actions: { submit, cancel: () => router.push(listHref) },
     };
 }

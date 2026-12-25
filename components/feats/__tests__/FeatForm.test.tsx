@@ -10,6 +10,8 @@ import type { FeatData } from '@/types/choices';
 
 const mutate = vi.fn();
 
+const failed = vi.hoisted(() => ({ error: null as Error | null }));
+
 vi.mock(
     '@/components/ui/select-field',
     () => import('@/components/ui/__tests__/select-field-mock')
@@ -48,7 +50,11 @@ vi.mock('@/components/systems', () => ({
             : {},
 }));
 vi.mock('@/lib/hooks/feats/useFeats', () => ({
-    useUpdateFeat: () => ({ mutate, isPending: false }),
+    useUpdateFeat: () => ({
+        mutate,
+        isPending: false,
+        error: failed.error,
+    }),
 }));
 vi.mock('@/lib/hooks/abilities', () => ({
     useAbilityValidity: () => ({ valid: true, errors: 0, setErrors: vi.fn() }),
@@ -80,6 +86,7 @@ describe('FeatForm', () => {
         cleanup();
         mutate.mockClear();
         rules.system = 'dnd5e';
+        failed.error = null;
     });
 
     it('edits type, prerequisites and repeatable, then submits', () => {
@@ -143,5 +150,13 @@ describe('FeatForm', () => {
             featId: 'f1',
             data: { xpCost: 100, maxRank: 3 },
         });
+    });
+
+    it('says why a save failed', () => {
+        failed.error = new Error('Name is taken');
+
+        render(<FeatForm campaignId="c1" feat={feat} />);
+
+        expect(screen.getByText('Name is taken')).toBeTruthy();
     });
 });
