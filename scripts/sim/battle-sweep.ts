@@ -19,7 +19,6 @@ import {
     ROTATIONS,
     SETS,
 } from './battle-sweep/hero-builds';
-import { BAKED, queryOf } from './battle-sweep/passive-queries';
 import {
     modeRuns,
     moraleExpectation,
@@ -37,6 +36,7 @@ import {
     systemAction,
 } from './battle-sweep/profiles/module-actions';
 import { SYNTHETIC_SPELLS } from './battle-sweep/profiles/synthetic-spells';
+import { diceSidesOf, queryOf } from './battle-sweep/readers';
 import {
     diffRowCounts,
     overallExit,
@@ -1204,6 +1204,19 @@ function proveAreaAura(owner: any, aura: any, targetIds: string[]) {
     }
 }
 
+const BAKED = new Set([
+    'strength',
+    'dexterity',
+    'constitution',
+    'intelligence',
+    'wisdom',
+    'charisma',
+    'maxHp',
+    'initiative',
+    'spellSlots',
+    'speed',
+]);
+
 function expectedBakedFlat(x: any, stat: string): number {
     let sum = 0;
 
@@ -2341,15 +2354,6 @@ const byName = (n: string) => P().find((p) => p.basicInfo.name === n);
 const nextOnly = async () => {
     if (state.status === 'active') await call('next-turn', NEXT);
 };
-
-const diceSidesOf = (log: any[]) =>
-    new Set(
-        log.flatMap((e: any) =>
-            (e.actionDetails?.diceRolls ?? []).flatMap((g: any) =>
-                g.dice.map((d: any) => d.sides)
-            )
-        )
-    );
 
 /** Template-specific checks on seeded heroes: attack judge dice, ammo and concentration where the content has them. */
 async function systemChecks(spells: Map<string, any>) {

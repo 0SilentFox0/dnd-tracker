@@ -3,7 +3,7 @@
     "scripts/seed/seed-homm5-characters.ts": 800,
     "scripts/shared/systems-index.ts": 602,
     "scripts/sim/balance-library.ts": 1203,
-    "scripts/sim/battle-sweep.ts": 5913,
+    "scripts/sim/battle-sweep.ts": 5903,
     "scripts/sim/simulate-battle-scenario.ts": 842,
     "scripts/sim/simulate-battle.ts": 2258,
     "scripts/srd/convert/class-choices.ts": 512,

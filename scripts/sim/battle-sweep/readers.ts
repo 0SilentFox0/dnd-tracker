@@ -17,15 +17,11 @@ export function queryOf(e: any) {
     return null;
 }
 
-export const BAKED = new Set([
-    'strength',
-    'dexterity',
-    'constitution',
-    'intelligence',
-    'wisdom',
-    'charisma',
-    'maxHp',
-    'initiative',
-    'spellSlots',
-    'speed',
-]);
+export const diceSidesOf = (log: any[]) =>
+    new Set(
+        log.flatMap((e: any) =>
+            (e.actionDetails?.diceRolls ?? []).flatMap((g: any) =>
+                g.dice.map((d: any) => d.sides)
+            )
+        )
+    );
