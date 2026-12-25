@@ -34,10 +34,12 @@ export function switchableNextIntl(real: NextIntl) {
                 : props.children,
         useTranslations: (
             namespace?: Parameters<NextIntl['useTranslations']>[0]
-        ) =>
-            realIntl
-                ? real.useTranslations(namespace)
-                : makeT(namespace),
+        ): unknown => {
+            // not a conditional: comparing the two translators takes tsc minutes
+            if (realIntl) return real.useTranslations(namespace);
+
+            return makeT(namespace);
+        },
         useLocale: () => (realIntl ? real.useLocale() : 'uk'),
         useFormatter: () => (realIntl ? real.useFormatter() : keyFormatter),
     };
