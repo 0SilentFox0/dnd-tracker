@@ -87,6 +87,7 @@ import {
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { MAX_LIBRARY_SOUNDS, PRESET_SLOTS } from '@/lib/constants/soundboard';
+import { getUserPlan } from '@/lib/server/billing/entitlements';
 
 type Mocks = Record<string, ReturnType<typeof vi.fn>>;
 
@@ -255,6 +256,18 @@ describe('library store', () => {
         expect(txLock()).toHaveBeenCalledTimes(1);
         expectLockFirst(txItems.count, txItems.findFirst);
         expect(txItems.create).not.toHaveBeenCalled();
+    });
+
+    it('reads the plan through the transaction, not on a second connection', async () => {
+        txItems.create.mockResolvedValue({ id: 's1' });
+
+        await createLibrarySound('u1', {
+            path: 'u1/a.mp3',
+            durationMs: 500,
+            source: 'upload',
+        });
+
+        expect(vi.mocked(getUserPlan).mock.calls.at(-1)).toEqual(['u1', h.tx]);
     });
 
     it('creates the row inside the transaction', async () => {

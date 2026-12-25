@@ -148,11 +148,14 @@ async function ownedSound(
 
 export async function assertLibraryRoom(
     userId: string,
-    db: Pick<Prisma.TransactionClient, 'soundLibraryItem'> = prisma
+    db: Pick<
+        Prisma.TransactionClient,
+        'soundLibraryItem' | 'user' | 'campaign'
+    > = prisma
 ): Promise<void> {
     const count = await db.soundLibraryItem.count({ where: { userId } });
 
-    assertLimit(await getUserPlan(userId), 'sounds', count);
+    assertLimit(await getUserPlan(userId, db), 'sounds', count);
 }
 
 export async function createLibrarySound(
