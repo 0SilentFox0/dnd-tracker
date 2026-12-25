@@ -66,7 +66,7 @@ export function HeroSummaryBody({ inBattle }: { inBattle: boolean }) {
             </div>
             <div className="grid gap-4 empty:hidden md:grid-cols-2">
                 {Ui.QuickChecks && <Ui.QuickChecks {...roll} />}
-                <HeroResources />
+                <HeroResources system={system} />
             </div>
         </div>
     );

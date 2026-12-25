@@ -1,4 +1,6 @@
 // @vitest-environment happy-dom
+import type { ReactElement } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -19,6 +21,13 @@ vi.mock('@/lib/hooks/characters', async (orig) => ({
     ...(await orig<object>()),
     useEditResources: () => h.edit,
 }));
+
+const renderDialog = (ui: ReactElement) =>
+    renderWithConfirm(
+        <QueryClientProvider client={new QueryClient()}>
+            {ui}
+        </QueryClientProvider>
+    );
 
 const rest: SheetRest = {
     persist: true,
@@ -67,7 +76,7 @@ afterEach(cleanup);
 describe('ResourcesDialog: persistent charges', () => {
     it('lists item and spell grant pools but excludes consumables, then saves changed use counts', () => {
         mockMatchMedia(false);
-        renderWithConfirm(
+        renderDialog(
             <ProfileProvider
                 campaignId="c"
                 characterId="ch"
@@ -145,7 +154,7 @@ describe('ResourcesDialog: wfrp Sin', () => {
             },
         };
 
-        renderWithConfirm(
+        renderDialog(
             <ProfileProvider
                 campaignId="c"
                 characterId="ch"
@@ -178,7 +187,7 @@ describe('ResourcesDialog: wfrp Sin', () => {
 
     it('d20 has no Sin field', () => {
         mockMatchMedia(false);
-        renderWithConfirm(
+        renderDialog(
             <ProfileProvider
                 campaignId="c"
                 characterId="ch"

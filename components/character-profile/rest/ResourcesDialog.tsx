@@ -10,11 +10,13 @@ import { systemUiOf } from '@/components/systems';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useCampaignSystemSelection } from '@/lib/hooks/campaigns';
 import { useEditResources } from '@/lib/hooks/characters';
 import { useConfirm } from '@/lib/hooks/common';
 import { useText } from '@/lib/i18n/use-text';
 import { GRANT_POOL_PREFIX, ITEM_POOL_PREFIX } from '@/lib/utils/items/pools';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
+import type { SystemSelection } from '@/lib/utils/rules/systems/catalog';
 import type { ResourcesEditBody } from '@/types/character-operations';
 import type { SheetRest } from '@/types/character-sheet';
 
@@ -42,6 +44,10 @@ export function ResourcesDialog({
     const [hp, setHp] = useState(String(rest.hp?.current ?? ''));
 
     const Ui = systemUiOf(sheet.system);
+
+    const system = useCampaignSystemSelection(campaignId) ?? {
+        key: sheet.system,
+    };
 
     const [extra, setExtra] = useState(
         () => Ui.resourceDefaults?.(sheet) ?? {}
@@ -138,7 +144,7 @@ export function ResourcesDialog({
             }}
         >
             <HpField
-                system={sheet.system}
+                system={system}
                 max={rest.hp?.max}
                 value={hp}
                 onChange={setHp}
@@ -186,14 +192,14 @@ function HpField({
     value,
     onChange,
 }: {
-    system: string;
+    system: SystemSelection;
     max?: number | string;
     value: string;
     onChange: (value: string) => void;
 }) {
     const t = useTranslations('rest.resources');
 
-    const { hpLabel } = ruleSystemOf({ system: { key: system } }).progression;
+    const { hpLabel } = ruleSystemOf({ system }).progression;
 
     const label = useText()(hpLabel.chip);
 

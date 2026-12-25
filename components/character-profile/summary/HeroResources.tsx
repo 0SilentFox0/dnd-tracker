@@ -8,8 +8,9 @@ import { SlotPips } from '../tabs/SlotPips';
 
 import { systemUiOf } from '@/components/systems';
 import { useNoOwnPools } from '@/components/systems/compose';
+import type { SystemSelection } from '@/lib/utils/rules/systems/catalog';
 
-export function HeroResources() {
+export function HeroResources({ system }: { system?: SystemSelection }) {
     const { campaignId, characterId, sheet } = useProfile();
 
     const t = useTranslations('characterProfile.magic');
@@ -19,7 +20,8 @@ export function HeroResources() {
     const hasCharges = sheetCharges(sheet).length > 0;
 
     const useOwnPools =
-        systemUiOf(sheet.system).sheet?.useOwnPools ?? useNoOwnPools;
+        systemUiOf(system?.key ?? sheet.system, system?.modules).sheet?.useOwnPools ??
+        useNoOwnPools;
 
     const ownPools = useOwnPools(sheet);
 
