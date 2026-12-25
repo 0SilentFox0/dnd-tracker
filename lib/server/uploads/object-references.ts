@@ -3,8 +3,9 @@ import { Prisma } from '@prisma/client';
 import 'server-only';
 import { prisma } from '@/lib/db';
 
-// not only minted names: seeded files are called by their content
-const OBJECT_NAME = '([A-Za-z0-9_-]+\\.[A-Za-z0-9]+)';
+// not only minted names: seeded files are called by their content; an escape of an encoded address (%2F, %252F) is not part of the name
+const OBJECT_NAME =
+    '(?:%(?:25)*[0-9A-Fa-f]{2})?([A-Za-z0-9_-]+\\.[A-Za-z0-9]+)';
 
 type Db = Pick<typeof prisma, '$queryRaw'>;
 

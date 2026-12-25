@@ -22,7 +22,15 @@ const files = {
     inQuery: name('mp3'),
     nowhere: name('webp'),
     seeded: `${randomUUID().slice(0, 8)}_hero-${randomUUID().slice(0, 8)}.webp`,
+    upper: name('webp'),
+    lower: name('webp'),
+    twice: name('webp'),
+    encodedSeeded: `hero-${randomUUID().slice(0, 8)}.webp`,
 };
+
+// the way next/image and query strings store an address
+const encoded = (n: string) =>
+    `/_next/image?url=${encodeURIComponent(url(n))}&w=640`;
 
 const url = (n: string) => `https://example.invalid/bucket/${marker}/${n}`;
 
@@ -49,6 +57,12 @@ describe.skipIf(!isLocalDevDatabaseEnv())(
                     name: `text ${url(files.inText)} and ${url(files.seeded)}.`,
                     dmUserId: marker,
                     inviteCode: marker,
+                    description: [
+                        encoded(files.upper),
+                        encoded(files.lower).replaceAll('%2F', '%2f'),
+                        encodeURIComponent(encoded(files.twice)),
+                        encoded(files.encodedSeeded),
+                    ].join(' '),
                 },
             });
         });
@@ -63,12 +77,9 @@ describe.skipIf(!isLocalDevDatabaseEnv())(
             const found = await referencedObjectNames(Object.values(files));
 
             expect([...found].sort()).toEqual(
-                [
-                    files.inText,
-                    files.inJson,
-                    files.inQuery,
-                    files.seeded,
-                ].sort()
+                Object.values(files)
+                    .filter((f) => f !== files.nowhere)
+                    .sort()
             );
         });
     }
