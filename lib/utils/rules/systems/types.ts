@@ -14,6 +14,8 @@ import type {
     SheetRestCtx,
     SheetRestPart,
     StatColumnsPart,
+    StatProfile,
+    StatProfileRow,
 } from './types-sheet';
 
 import type { HeroKind } from '@/lib/constants/hero-kinds';
@@ -95,9 +97,9 @@ export type SystemInputCtx =
           tested: boolean;
       };
 
-/** How the system names its hit points; each role is a distinct existing text key, so wording stays per-language */
+/** How the system names its hit points; each role is an existing text key, so wording stays per-language */
 export interface HpLabel {
-    /** Prefix before the HP figure; null shows the bare figure */
+    /** Prefix before the HP figure and the word for them on cards; null shows the bare figure, a card its own word */
     prefix: TextRef | null;
     /** Stat chip caption on the character card */
     chip: LogLine;
@@ -154,7 +156,14 @@ export interface RuleSystemDefinition {
         /** Hero initiative range of the sheet; absent means no sheet field */
         initiativeRange?(rules: Ruleset): { min: number; max: number };
     };
-    stats?: { columns: readonly StatColumnsPart[] };
+    stats?: {
+        columns: readonly StatColumnsPart[];
+        /** Absent = cards show no scores */
+        profile?(
+            row: StatProfileRow,
+            rules?: Pick<Ruleset, 'system'>
+        ): StatProfile;
+    };
     sheet?: {
         blocks: readonly SheetBlock[];
         /** Resources of the rest block only this system has */

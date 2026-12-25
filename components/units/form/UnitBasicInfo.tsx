@@ -4,6 +4,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NumberInput } from '@/components/ui/number-input';
 import { SelectField } from '@/components/ui/select-field';
+import type { CharacterSystemColumn } from '@/lib/constants/stat-columns';
+import { statColumnsOf } from '@/lib/utils/rules/systems/stats';
+import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
 import type { Race } from '@/types/races';
 import type { Unit } from '@/types/units';
 
@@ -17,18 +20,21 @@ type NumericKey =
     | 'minTargets'
     | 'maxTargets';
 
+/** `level` shows for every system: the battle setup reads it as the strength of a creature */
 const NUMBER_FIELDS: Array<{
     key: NumericKey;
+    /** Only for a system that owns this column */
+    column?: CharacterSystemColumn;
     required?: boolean;
     min?: number;
     max?: number;
 }> = [
     { key: 'level', required: true, min: 1, max: 30 },
-    { key: 'armorClass', required: true, min: 0 },
+    { key: 'armorClass', column: 'armorClass', required: true, min: 0 },
     { key: 'maxHp', required: true, min: 1 },
-    { key: 'speed', required: true, min: 0 },
-    { key: 'initiative' },
-    { key: 'proficiencyBonus', min: 0 },
+    { key: 'speed', column: 'speed', required: true, min: 0 },
+    { key: 'initiative', column: 'initiative' },
+    { key: 'proficiencyBonus', column: 'level', min: 0 },
     { key: 'minTargets', min: 1 },
     { key: 'maxTargets', min: 1 },
 ];
@@ -37,18 +43,24 @@ const GRID_SIZES = ['1', '2', '3', '4'] as const;
 
 interface UnitBasicInfoProps {
     formData: Partial<Unit>;
-    races: Race[];
+    options: { races: Race[]; systemDef?: RuleSystemDefinition };
     onChange: (data: Partial<Unit>) => void;
 }
 
 export function UnitBasicInfo({
     formData,
-    races,
+    options: { races, systemDef },
     onChange,
 }: UnitBasicInfoProps) {
     const t = useTranslations('units.basic');
 
     const tg = useTranslations('gameTerms');
+
+    const owned = systemDef && statColumnsOf(systemDef);
+
+    const fields = NUMBER_FIELDS.filter(
+        ({ column }) => !column || !owned || owned.has(column)
+    );
 
     return (
         <div className="ds-fields">
@@ -80,7 +92,7 @@ export function UnitBasicInfo({
             </div>
 
             <div className="ds-fields ds-fields--num ds-span items-end">
-                {NUMBER_FIELDS.map((field) => (
+                {fields.map((field) => (
                     <div key={field.key} className="flex flex-col justify-end">
                         <Label
                             htmlFor={field.key}

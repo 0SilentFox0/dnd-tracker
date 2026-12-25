@@ -44,7 +44,14 @@ const unit = (over: Partial<Unit> = {}): Unit => ({
 });
 
 const ui = (u: Unit, onDelete = vi.fn()) =>
-    renderWithConfirm(<UnitCard unit={u} campaignId="c1" actions={{ onDelete }} />);
+    renderWithConfirm(
+        <UnitCard
+            unit={u}
+            campaignId="c1"
+            system={ruleSystemOf(DEFAULT_RULES)}
+            actions={{ onDelete }}
+        />
+    );
 
 describe('UnitCard', () => {
     it('keeps a fixed-ratio portrait frame instead of stretching to the text', () => {
@@ -57,13 +64,7 @@ describe('UnitCard', () => {
     });
 
     it('shows the hit total of the battle: stored extra + ability + proficiency', () => {
-        renderWithConfirm(
-            <UnitCard
-                unit={unit()}
-                campaignId="c1"
-                system={ruleSystemOf(DEFAULT_RULES)}
-            />
-        );
+        ui(unit());
 
         expect(screen.getAllByText(/^\+5( ·.*)?$/).length).toBeGreaterThan(0);
         expect(screen.queryByText(/^\+4( ·.*)?$/)).toBeNull();
@@ -74,6 +75,30 @@ describe('UnitCard', () => {
         expect(screen.getByText('Goblin')).toBeTruthy();
         expect(screen.getByLabelText(/stats\.hp/).textContent).toContain('7');
         expect(screen.getByLabelText(/stats\.ac/).textContent).toContain('13');
+    });
+
+    it('keeps the 5e statblock: six abilities with modifiers, AC, initiative, speed', () => {
+        ui(unit());
+
+        const labels = screen
+            .getAllByRole('img')
+            .map((el) => el.getAttribute('aria-label'))
+            .filter((label) => label?.startsWith('gameTerms.abilities'));
+
+        expect(labels).toEqual([
+            'gameTerms.abilities.strength.label -1 (8)',
+            'gameTerms.abilities.dexterity.label +2 (14)',
+            'gameTerms.abilities.constitution.label +0 (10)',
+            'gameTerms.abilities.intelligence.label +0 (10)',
+            'gameTerms.abilities.wisdom.label -1 (8)',
+            'gameTerms.abilities.charisma.label -1 (8)',
+        ]);
+        expect(
+            screen.getByText(/stats\.initiative/).previousElementSibling
+        ).toHaveTextContent('+2');
+        expect(
+            screen.getByText(/stats\.speed/).previousElementSibling
+        ).toHaveTextContent('30');
     });
 
     it('shows the unit level', () => {

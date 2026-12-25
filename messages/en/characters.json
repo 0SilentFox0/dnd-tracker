@@ -114,8 +114,7 @@
     "levelUp": "Level up",
     "dead": "Dead",
     "statLevel": "Lvl",
-    "statInitiative": "Init",
-    "wounds": "Wounds"
+    "statInitiative": "Init"
   },
   "review": {
     "pendingTitle": "Awaiting approval",

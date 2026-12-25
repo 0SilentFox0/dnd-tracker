@@ -2,7 +2,11 @@ import { describe, expect, it } from 'vitest';
 
 import { unitCardModel } from '../card-model';
 
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { Unit } from '@/types/units';
+
+const d20 = ruleSystemOf(DEFAULT_RULES);
 
 const unit = (over: Partial<Unit> = {}): Unit => ({
     id: 'u1',
@@ -35,24 +39,47 @@ const unit = (over: Partial<Unit> = {}): Unit => ({
 
 describe('unitCardModel', () => {
     it('maps the goblin basics', () => {
-        const m = unitCardModel(unit());
+        const m = unitCardModel(unit(), d20);
 
         expect(m.hp).toBe(7);
+        expect(m.hpName).toBeNull();
         expect(m.ac).toBe(13);
+        expect(m.level).toBe(1);
+        expect(m.stats).toMatchObject({ initiative: 2, speed: 30 });
+        expect(m.move).toBeUndefined();
         expect(m.stats.cr).toBe('1/4');
         expect(m.stats.xp).toBe(50);
-        expect(m.abilities.find(a => a.key === 'dexterity')).toMatchObject({
+        expect(m.scores.map((s) => s.key)).toEqual([
+            'strength',
+            'dexterity',
+            'constitution',
+            'intelligence',
+            'wisdom',
+            'charisma',
+        ]);
+        expect(m.scores.find((s) => s.key === 'dexterity')).toMatchObject({
+            value: 14,
             mod: 2,
             high: true,
         });
-        expect(m.abilities.find(a => a.key === 'strength')).toMatchObject({
+        expect(m.scores.find((s) => s.key === 'strength')).toMatchObject({
             mod: -1,
             high: false,
         });
     });
 
+    it('shows nothing of a system before the system is known', () => {
+        expect(unitCardModel(unit())).toMatchObject({
+            hp: 7,
+            level: null,
+            ac: null,
+            scores: [],
+            stats: { initiative: null, speed: null, cr: null, xp: null },
+        });
+    });
+
     it('nulls missing cr, xp and passive perception', () => {
-        const m = unitCardModel(unit({ cr: null, xp: undefined }));
+        const m = unitCardModel(unit({ cr: null, xp: undefined }), d20);
 
         expect(m.stats.cr).toBeNull();
         expect(m.stats.xp).toBeNull();

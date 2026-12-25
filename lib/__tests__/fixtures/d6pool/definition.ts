@@ -54,8 +54,8 @@ export const D6POOL_SYSTEM: RuleSystemDefinition = {
     key: 'd6pool',
     progression: {
         hpLabel: {
-            prefix: textRef('battle.hud.wounds'),
-            chip: textRef('characters.card.wounds'),
+            prefix: textRef('gameTerms.stats.wounds'),
+            chip: textRef('gameTerms.stats.wounds'),
             scale: textRef('battleDm.row.scaleWounds'),
             logChange: textRef('battleLog.details.woundsChange'),
             buffHint: textRef('battleDm.panel.buffHintWounds'),
@@ -81,7 +81,7 @@ export const D6POOL_SYSTEM: RuleSystemDefinition = {
         pools: [
             {
                 key: 'edge',
-                label: textRef('battle.hud.wounds'),
+                label: textRef('gameTerms.stats.wounds'),
                 bound: EDGE_MAX,
                 max: () => EDGE_MAX,
                 editableBy: 'owner',

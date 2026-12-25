@@ -1,15 +1,40 @@
-import type { RuleSystemDefinition } from './types';
+import type {
+    RuleSystemDefinition,
+    StatProfile,
+    StatProfileRow,
+} from './types';
 
 import {
     CHARACTER_SYSTEM_COLUMNS,
     type CharacterSystemColumn,
     STAT_COLUMNS,
 } from '@/lib/constants/stat-columns';
+import type { Ruleset } from '@/lib/utils/rules/schema';
 
 export const statColumnsOf = (
     def: RuleSystemDefinition
 ): ReadonlySet<CharacterSystemColumn> =>
     new Set((def.stats?.columns ?? []).flatMap((part) => part.owns));
+
+/** A column as the system sees it: null when nothing in the composition owns it, or no system is known yet */
+export function ownColumnsOf<Row extends object>(
+    def: RuleSystemDefinition | undefined,
+    row: Row
+) {
+    const owned = def && statColumnsOf(def);
+
+    return <K extends CharacterSystemColumn & keyof Row>(
+        column: K
+    ): Row[K] | null => (owned?.has(column) ? row[column] : null);
+}
+
+const noStatProfile: StatProfile = { scores: [] };
+
+export const statProfileOf = (
+    def: RuleSystemDefinition | undefined,
+    row: StatProfileRow,
+    rules?: Pick<Ruleset, 'system'>
+): StatProfile => def?.stats?.profile?.(row, rules) ?? noStatProfile;
 
 export const foreignColumnsOf = (
     def: RuleSystemDefinition

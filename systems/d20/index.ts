@@ -30,7 +30,7 @@ import { d20SheetBlock } from './rules/sheet/block';
 import { d20HalfProficiency } from './rules/sheet/half-proficiency';
 import { d20SheetRest } from './rules/sheet/rest';
 import { rollFromSheet } from './rules/sheet-roll';
-import { D20_STAT_COLUMNS } from './rules/stats';
+import { D20_STAT_COLUMNS, d20StatProfile } from './rules/stats';
 import { D20_TURN } from './rules/turn';
 import { d20OnZeroHp } from './rules/zero-hp';
 
@@ -68,7 +68,10 @@ export const D20_MODULE: RuleSystemDefinition = {
             max: rules.initiative.heroMax,
         }),
     },
-    stats: { columns: [{ owns: D20_STAT_COLUMNS }] },
+    stats: {
+        columns: [{ owns: D20_STAT_COLUMNS }],
+        profile: d20StatProfile,
+    },
     sheet: {
         blocks: [d20SheetBlock],
         rest: d20SheetRest,

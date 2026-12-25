@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { HexBadge } from '@/components/common/badges';
 import { useAlignmentLabel } from '@/lib/hooks/characters';
 import { useCreatureTypeLabel } from '@/lib/i18n/use-creature-type';
+import { useText } from '@/lib/i18n/use-text';
 import { cn } from '@/lib/utils';
 import { signed } from '@/lib/utils/common/format';
 import type { UnitPageModel } from '@/lib/utils/units/page-model';
@@ -20,6 +21,50 @@ function StatBox({ label, value }: { label: string; value: string | number }) {
     );
 }
 
+const BOX_COLUMNS = ['', 'grid-cols-1', 'grid-cols-2', 'grid-cols-3'];
+
+function Scores({ scores }: Pick<UnitPageModel['card'], 'scores'>) {
+    const t = useTranslations('units.view');
+
+    const text = useText();
+
+    if (scores.length === 0) return null;
+
+    return (
+        <ul
+            aria-label={t('abilities')}
+            className={cn(
+                'grid gap-2',
+                scores.length > 6 ? 'grid-cols-5' : 'grid-cols-3 sm:grid-cols-6'
+            )}
+        >
+            {scores.map(({ key, short, value, mod, high }) => (
+                <li
+                    key={key}
+                    className="ds-inset flex flex-col items-center rounded-lg px-1 py-2"
+                >
+                    <span className={cn('hud-label', mod === undefined && 'normal-case')}>
+                        {text(short)}
+                    </span>
+                    <span
+                        className={cn(
+                            'hud-num hud-stat text-xl leading-tight',
+                            high ? 'text-hud-accent-fg' : 'text-hud-ink'
+                        )}
+                    >
+                        {value}
+                    </span>
+                    {mod !== undefined && (
+                        <span className="hud-num text-base text-hud-muted">
+                            {signed(mod)}
+                        </span>
+                    )}
+                </li>
+            ))}
+        </ul>
+    );
+}
+
 export function UnitPageHero({ model }: { model: UnitPageModel }) {
     const t = useTranslations('units.view');
 
@@ -31,7 +76,22 @@ export function UnitPageHero({ model }: { model: UnitPageModel }) {
 
     const alignmentLabel = useAlignmentLabel();
 
+    const text = useText();
+
     const { card, alignment } = model;
+
+    const boxes = [
+        card.ac !== null && { label: t('stats.ac'), value: card.ac },
+        {
+            label: card.hpName ? text(card.hpName) : t('stats.hp'),
+            value: card.hp,
+        },
+        card.stats.speed !== null && {
+            label: t('stats.speed'),
+            value: card.stats.speed,
+        },
+        card.move && { label: text(card.move.label), value: card.move.value },
+    ].filter((box) => !!box);
 
     const { creatureType, size } = card.typeLine;
 
@@ -70,37 +130,12 @@ export function UnitPageHero({ model }: { model: UnitPageModel }) {
                     />
                 )}
             </header>
-            <div className="grid grid-cols-3 gap-3">
-                <StatBox label={t('stats.ac')} value={card.ac} />
-                <StatBox label={t('stats.hp')} value={card.hp} />
-                <StatBox label={t('stats.speed')} value={card.stats.speed} />
-            </div>
-            <ul
-                aria-label={t('abilities')}
-                className="grid grid-cols-3 gap-2 sm:grid-cols-6"
-            >
-                {card.abilities.map(a => (
-                    <li
-                        key={a.key}
-                        className="ds-inset flex flex-col items-center rounded-lg px-1 py-2"
-                    >
-                        <span className="hud-label">
-                            {tg(`abilities.${a.key}.short`)}
-                        </span>
-                        <span
-                            className={cn(
-                                'hud-num hud-stat text-xl leading-tight',
-                                a.high ? 'text-hud-accent-fg' : 'text-hud-ink'
-                            )}
-                        >
-                            {a.score}
-                        </span>
-                        <span className="hud-num text-base text-hud-muted">
-                            {signed(a.mod)}
-                        </span>
-                    </li>
+            <div className={cn('grid', BOX_COLUMNS[boxes.length], 'gap-3')}>
+                {boxes.map((box) => (
+                    <StatBox key={box.label} {...box} />
                 ))}
-            </ul>
+            </div>
+            <Scores scores={card.scores} />
         </>
     );
 }

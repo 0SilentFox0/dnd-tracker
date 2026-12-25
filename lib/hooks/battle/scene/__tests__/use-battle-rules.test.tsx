@@ -51,7 +51,7 @@ describe('useBattleRules', () => {
             tested: true,
             actionEconomy: { bonusAction: false, reaction: false },
             distance: { unit: 'yd', perCell: 2 },
-            hpLabel: { prefix: { message: 'battle.hud.wounds' } },
+            hpLabel: { prefix: { message: 'gameTerms.stats.wounds' } },
         });
     });
 });

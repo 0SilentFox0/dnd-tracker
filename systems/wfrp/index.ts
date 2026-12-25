@@ -6,6 +6,7 @@ import {
     fortuneMax,
     readCharacteristics,
 } from './rules/characteristics/keys';
+import { wfrpStatProfile } from './rules/characteristics/profile';
 import {
     initialCharacteristics,
     isEmptyCharacteristics,
@@ -77,8 +78,8 @@ export const WFRP_MODULE: RuleSystemDefinition = {
     },
     progression: {
         hpLabel: {
-            prefix: textRef('battle.hud.wounds'),
-            chip: textRef('characters.card.wounds'),
+            prefix: textRef('gameTerms.stats.wounds'),
+            chip: textRef('gameTerms.stats.wounds'),
             scale: textRef('battleDm.row.scaleWounds'),
             logChange: textRef('battleLog.details.woundsChange'),
             buffHint: textRef('battleDm.panel.buffHintWounds'),
@@ -94,6 +95,7 @@ export const WFRP_MODULE: RuleSystemDefinition = {
             return { total: max, breakdown };
         },
     },
+    stats: { columns: [], profile: wfrpStatProfile },
     characteristics: {
         persisted: true,
         defaults: () => structuredClone(DEFAULT_CHARACTERISTICS) as SystemData,

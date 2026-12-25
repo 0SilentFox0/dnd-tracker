@@ -10,10 +10,47 @@ import {
     IconStatRow,
 } from '@/components/common/entity/IconStatRow';
 import { useCreatureTypeLabel } from '@/lib/i18n/use-creature-type';
+import { useText } from '@/lib/i18n/use-text';
+import { cn } from '@/lib/utils';
 import { signed } from '@/lib/utils/common/format';
 import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
-import { unitCardModel } from '@/lib/utils/units/card-model';
+import {
+    type UnitCardModel,
+    unitCardModel,
+} from '@/lib/utils/units/card-model';
 import type { Unit } from '@/types/units';
+
+function PreviewScores({ scores }: Pick<UnitCardModel, 'scores'>) {
+    const text = useText();
+
+    if (scores.length === 0) return null;
+
+    return (
+        <ul
+            className={cn(
+                'grid',
+                scores.length > 6 ? 'grid-cols-5' : 'grid-cols-6',
+                'gap-1 border-t border-hud-rule pt-3 text-center'
+            )}
+        >
+            {scores.map(({ key, short, value, mod }) => (
+                <li key={key} className="min-w-0">
+                    <span className="block text-xs text-hud-muted">
+                        {text(short)}
+                    </span>
+                    <b className="hud-num block text-base text-hud-ink">
+                        {value}
+                    </b>
+                    {mod !== undefined && (
+                        <span className="block text-xs text-hud-muted">
+                            {signed(mod)}
+                        </span>
+                    )}
+                </li>
+            ))}
+        </ul>
+    );
+}
 
 export function UnitPreviewCard({
     data,
@@ -26,7 +63,7 @@ export function UnitPreviewCard({
 
     const tm = useTranslations('gameTerms.monster');
 
-    const ta = useTranslations('gameTerms.abilities');
+    const text = useText();
 
     const creatureTypeLabel = useCreatureTypeLabel();
 
@@ -38,7 +75,7 @@ export function UnitPreviewCard({
     const { creatureType, size } = card.typeLine;
 
     const eyebrow = [
-        t('level', { level: card.level }),
+        card.level === null ? null : t('level', { level: card.level }),
         creatureType ? creatureTypeLabel(creatureType) : null,
         size ? tm(`sizes.${size}`) : null,
     ]
@@ -46,9 +83,28 @@ export function UnitPreviewCard({
         .join(' · ');
 
     const items: Array<IconStatItem | null> = [
-        { icon: Shield, value: card.ac, label: t('stats.ac') },
-        { icon: Heart, value: card.hp, label: t('stats.hp') },
-        { icon: Footprints, value: card.stats.speed, label: t('stats.speed') },
+        card.ac === null
+            ? null
+            : { icon: Shield, value: card.ac, label: t('stats.ac') },
+        {
+            icon: Heart,
+            value: card.hp,
+            label: card.hpName ? text(card.hpName) : t('stats.hp'),
+        },
+        card.stats.speed === null
+            ? null
+            : {
+                  icon: Footprints,
+                  value: card.stats.speed,
+                  label: t('stats.speed'),
+              },
+        card.move
+            ? {
+                  icon: Footprints,
+                  value: card.move.value,
+                  label: text(card.move.label),
+              }
+            : null,
         card.stats.cr
             ? { icon: Star, value: card.stats.cr, label: t('stats.cr') }
             : null,
@@ -60,21 +116,7 @@ export function UnitPreviewCard({
             portrait={{ src: card.avatar }}
         >
             <IconStatRow items={items} />
-            <ul className="grid grid-cols-6 gap-1 border-t border-hud-rule pt-3 text-center">
-                {card.abilities.map(({ key, score, mod }) => (
-                    <li key={key} className="min-w-0">
-                        <span className="block text-xs text-hud-muted uppercase">
-                            {ta(`${key}.short`)}
-                        </span>
-                        <b className="hud-num block text-base text-hud-ink">
-                            {score}
-                        </b>
-                        <span className="block text-xs text-hud-muted">
-                            {signed(mod)}
-                        </span>
-                    </li>
-                ))}
-            </ul>
+            <PreviewScores scores={card.scores} />
             {card.actions.length > 0 && (
                 <ul className="space-y-1 border-t border-hud-rule pt-3 text-sm text-hud-ink/90">
                     {card.actions.map((a, i) => (

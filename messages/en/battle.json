@@ -46,7 +46,6 @@
     "closeAll": "Close the window"
   },
   "hud": {
-    "wounds": "Wounds",
     "d100": {
       "tens": "Tens",
       "units": "Units",

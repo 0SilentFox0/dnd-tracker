@@ -15,16 +15,18 @@ export function UnitCardHeader({ model }: { model: UnitCardModel }) {
     const { creatureType, size } = model.typeLine;
 
     const typeLine = [
-        tc('level', { level: model.level }),
+        model.level === null ? null : tc('level', { level: model.level }),
         creatureType ? creatureTypeLabel(creatureType) : null,
         size ? tm(`sizes.${size}`) : null,
     ].filter(Boolean);
 
     return (
         <header className="col-span-2 row-start-1 min-w-0 pr-10 pl-5 @md:col-span-1 @md:col-start-2 @md:-mb-1 @md:pl-0 @3xl:pr-0">
-            <p className="truncate text-sm text-hud-accent-fg">
-                {typeLine.join(' · ')}
-            </p>
+            {typeLine.length > 0 && (
+                <p className="truncate text-sm text-hud-accent-fg">
+                    {typeLine.join(' · ')}
+                </p>
+            )}
             <h3 className="hud-sc line-clamp-2 text-lg break-words text-hud-ink @md:text-xl @3xl:text-2xl">
                 {model.name}
             </h3>

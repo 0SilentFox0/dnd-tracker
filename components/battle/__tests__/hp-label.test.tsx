@@ -97,8 +97,8 @@ describe('hpLabel: підпис HP за системою', () => {
             'wfrp',
             'wfrp',
             {
-                prefix: textRef('battle.hud.wounds'),
-                chip: textRef('characters.card.wounds'),
+                prefix: textRef('gameTerms.stats.wounds'),
+                chip: textRef('gameTerms.stats.wounds'),
                 scale: textRef('battleDm.row.scaleWounds'),
                 logChange: textRef('battleLog.details.woundsChange'),
                 buffHint: textRef('battleDm.panel.buffHintWounds'),

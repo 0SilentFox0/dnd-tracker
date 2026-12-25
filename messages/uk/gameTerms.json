@@ -33,7 +33,9 @@
     "spellSaveDC": "Захист від Заклинань",
     "spellAttackBonus": "Бонус до заклинань",
     "spellSlots": "Заклинання",
-    "moral": "Мораль"
+    "moral": "Мораль",
+    "wounds": "Рани",
+    "move": "Рух"
   },
   "statShorts": {
     "hitPoints": "HP",

@@ -4,7 +4,13 @@ import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { Eye, Footprints, type LucideIcon, Skull, Star, Swords, Target, Zap } from 'lucide-react';
 
-import { HeartBadge, ShieldBadge, TallHexBadge } from '@/components/common/badges';
+import {
+    HeartBadge,
+    HexBadge,
+    ShieldBadge,
+    TallHexBadge,
+} from '@/components/common/badges';
+import { useText } from '@/lib/i18n/use-text';
 import { cn } from '@/lib/utils';
 import { signed } from '@/lib/utils/common/format';
 import type { UnitCardModel } from '@/lib/utils/units/card-model';
@@ -54,12 +60,86 @@ function SideValue({
     );
 }
 
+function Scores({ scores }: Pick<UnitCardModel, 'scores'>) {
+    const text = useText();
+
+    if (scores.length === 0) return null;
+
+    return (
+        <div className={cn(RULE, 'grid', scores.length > 6 ? 'grid-cols-5' : 'grid-cols-6', 'gap-1.5')}>
+            {scores.map(({ key, label, short, value, mod, high }) => {
+                const tone = high ? 'accent' : 'neutral';
+
+                return mod === undefined ? (
+                    <HexBadge
+                        key={key}
+                        value={value}
+                        label={`${text(label)} ${value}`}
+                        caption={{ text: text(short) }}
+                        tone={tone}
+                        className="aspect-square size-auto w-full max-w-16 justify-self-center"
+                    />
+                ) : (
+                    <TallHexBadge
+                        key={key}
+                        value={signed(mod)}
+                        label={text(label)}
+                        short={text(short)}
+                        score={value}
+                        tone={tone}
+                    />
+                );
+            })}
+        </div>
+    );
+}
+
+function Pace({ model: { stats, move } }: { model: UnitCardModel }) {
+    const t = useTranslations('units.card.stats');
+
+    const text = useText();
+
+    const items = [
+        stats.initiative !== null && (
+            <Stat key="initiative" caption={t('initiative')}>
+                <IconValue icon={Zap} value={signed(stats.initiative)} />
+            </Stat>
+        ),
+        stats.speed !== null && (
+            <Stat key="speed" caption={t('speed')}>
+                <IconValue icon={Footprints} value={stats.speed} />
+            </Stat>
+        ),
+        move && (
+            <Stat key="move" caption={text(move.label)}>
+                <IconValue icon={Footprints} value={move.value} />
+            </Stat>
+        ),
+    ].filter(Boolean);
+
+    if (items.length === 0) return null;
+
+    return (
+        <div
+            className={cn(
+                'grid min-w-0 flex-1',
+                items.length > 1 ? 'grid-cols-2' : 'grid-cols-1',
+                'divide-x divide-hud-faint-deco/50 self-stretch'
+            )}
+        >
+            {items}
+        </div>
+    );
+}
+
 export function UnitCardStats({ model }: { model: UnitCardModel }) {
     const t = useTranslations('units.card.stats');
 
-    const tg = useTranslations('gameTerms.abilities');
+    const text = useText();
 
     const { stats } = model;
+
+    const hp = model.hpName ? text(model.hpName) : t('hp');
 
     const primary = model.actions[0];
 
@@ -86,37 +166,21 @@ export function UnitCardStats({ model }: { model: UnitCardModel }) {
         <div className="min-w-0 rounded-xl border border-hud-accent/25 bg-hud-field/40 p-4 @5xl:w-104">
             <div className="flex items-end justify-between gap-3">
                 <div className="flex shrink-0 items-end gap-3">
-                    <Stat caption={t('hp')}>
-                        <HeartBadge size="lg" value={model.hp} label={t('hp')} />
+                    <Stat caption={hp}>
+                        <HeartBadge size="lg" value={model.hp} label={hp} />
                     </Stat>
-                    <Stat caption={t('ac')}>
-                        <ShieldBadge size="lg" value={model.ac} label={t('ac')} />
-                    </Stat>
+                    {model.ac !== null && (
+                        <Stat caption={t('ac')}>
+                            <ShieldBadge size="lg" value={model.ac} label={t('ac')} />
+                        </Stat>
+                    )}
                 </div>
-                <div className="grid min-w-0 flex-1 grid-cols-2 divide-x divide-hud-faint-deco/50 self-stretch">
-                    <Stat caption={t('initiative')}>
-                        <IconValue icon={Zap} value={signed(stats.initiative)} />
-                    </Stat>
-                    <Stat caption={t('speed')}>
-                        <IconValue icon={Footprints} value={stats.speed} />
-                    </Stat>
-                </div>
+                <Pace model={model} />
             </div>
             {secondary.length > 0 && (
                 <div className={cn(RULE, 'flex flex-wrap justify-around gap-4')}>{secondary}</div>
             )}
-            <div className={cn(RULE, 'grid grid-cols-6 gap-1.5')}>
-                {model.abilities.map(a => (
-                    <TallHexBadge
-                        key={a.key}
-                        value={signed(a.mod)}
-                        label={tg(`${a.key}.label`)}
-                        short={tg(`${a.key}.short`)}
-                        score={a.score}
-                        tone={a.high ? 'accent' : 'neutral'}
-                    />
-                ))}
-            </div>
+            <Scores scores={model.scores} />
             {primary && (
                 <div className={cn(RULE, 'flex items-center gap-3')}>
                     <span className="hud-num hud-stat rounded-lg border border-hud-accent px-4 py-2 text-2xl leading-none text-hud-accent-fg">

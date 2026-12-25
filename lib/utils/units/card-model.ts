@@ -1,37 +1,35 @@
-import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
 import { AttackType } from '@/lib/constants/battle';
 import type { AbilityFlowSummary } from '@/lib/utils/abilities/segments';
-import { getAbilityModifier } from '@/lib/utils/common/calculations';
 import { signed } from '@/lib/utils/common/format';
 import { getUnitImmunities } from '@/lib/utils/races/race-effects';
-import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
+import { ownColumnsOf, statProfileOf } from '@/lib/utils/rules/systems/stats';
+import type {
+    RuleSystemDefinition,
+    StatProfile,
+} from '@/lib/utils/rules/systems/types';
 import { unitAttackTotals } from '@/lib/utils/units/attack-totals';
 import { ratingLabel } from '@/lib/utils/units/rating';
+import type { TextRef } from '@/types/text';
 import type { Unit, UnitStatblock } from '@/types/units';
 
-const HIGH_SCORE = 14;
-
-export interface UnitCardModel {
+/** Null = the system of the campaign has no such value */
+export interface UnitCardModel extends StatProfile {
     id: string;
     name: string;
-    level: number;
+    level: number | null;
     avatar: string | null;
     typeLine: Pick<UnitStatblock, 'creatureType' | 'size'>;
     hp: number;
-    ac: number;
+    /** The system's own word for hit points; null = the word of the screen */
+    hpName: TextRef | null;
+    ac: number | null;
     stats: {
-        initiative: number;
-        speed: number;
+        initiative: number | null;
+        speed: number | null;
         cr: string | null;
         xp: number | null;
         passivePerception: number | null;
     };
-    abilities: Array<{
-        key: AbilityKey;
-        score: number;
-        mod: number;
-        high: boolean;
-    }>;
     actions: Array<{
         name: string;
         kind: 'melee' | 'ranged';
@@ -62,35 +60,31 @@ export function unitCardModel(
     unit: Unit,
     system?: RuleSystemDefinition
 ): UnitCardModel {
+    const own = ownColumnsOf(system, unit);
+
+    const rated = !!system?.progression.unitRating;
+
     return {
         id: unit.id,
         name: unit.name,
-        level: unit.level,
+        level: own('level'),
         avatar: unit.avatar,
         typeLine: {
             creatureType: unit.statblock?.creatureType,
             size: unit.statblock?.size,
         },
         hp: unit.maxHp,
-        ac: unit.armorClass,
+        hpName: system?.progression.hpLabel.prefix ?? null,
+        ac: own('armorClass'),
         stats: {
-            initiative: unit.initiative,
-            speed: unit.speed,
-            cr: unit.cr == null ? null : ratingLabel(unit.cr),
-            xp: unit.xp ?? null,
+            initiative: own('initiative'),
+            speed: own('speed'),
+            cr: !rated || unit.cr == null ? null : ratingLabel(unit.cr),
+            xp: rated ? (unit.xp ?? null) : null,
             passivePerception:
                 unit.statblock?.senses?.passivePerception ?? null,
         },
-        abilities: ABILITY_KEYS.map(key => {
-            const score = unit[key];
-
-            return {
-                key,
-                score,
-                mod: getAbilityModifier(score),
-                high: score >= HIGH_SCORE,
-            };
-        }),
+        ...statProfileOf(system, unit),
         actions: actionsOf(unit, system),
         facts: {
             immunities: getUnitImmunities(unit),

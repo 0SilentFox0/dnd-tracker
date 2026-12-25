@@ -33,7 +33,9 @@
     "spellSaveDC": "Spell save DC",
     "spellAttackBonus": "Spell attack bonus",
     "spellSlots": "Spell slots",
-    "moral": "Morale"
+    "moral": "Morale",
+    "wounds": "Wounds",
+    "move": "Move"
   },
   "statShorts": {
     "hitPoints": "HP",

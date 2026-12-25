@@ -7,6 +7,7 @@ import { useSpells } from '@/lib/hooks/spells';
 import { useUnits } from '@/lib/hooks/units';
 import { choiceNeeded, type SpellFlowState } from '@/lib/utils/battle/flows';
 import { formsAllowedForAll } from '@/lib/utils/battle/transform/form-rules';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BattleParticipant } from '@/types/battle';
 
 export interface CastChoice {
@@ -25,7 +26,9 @@ export function useCastChoices(
     targets: BattleParticipant[],
     caster: BattleParticipant | null | undefined
 ): CastChoices | null {
-    const { campaignId } = useBattleSceneData();
+    const { campaignId, battle } = useBattleSceneData();
+
+    const rated = !!ruleSystemOf(battle.rules).progression.unitRating;
 
     const choice = state.pick?.choice;
 
@@ -83,7 +86,7 @@ export function useCastChoices(
                       forTargets
                   ).map((u) => ({
                       id: u.id,
-                      label: `CR ${u.cr ?? 0} · ${u.name}`,
+                      label: rated ? `CR ${u.cr ?? 0} · ${u.name}` : u.name,
                   }));
 
         const chosen = targets.filter((t) =>
@@ -108,6 +111,7 @@ export function useCastChoices(
     }, [
         choice,
         needed,
+        rated,
         spells,
         units,
         targets,

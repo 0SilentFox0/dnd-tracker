@@ -11,6 +11,7 @@ import type {
 } from '@/types/character-sheet';
 import type { CharacterResources } from '@/types/character-state';
 import type { ResolvedClassEntry } from '@/types/classes';
+import type { TextRef } from '@/types/text';
 
 export type LevelResetColumns = Prisma.CharacterUncheckedUpdateInput;
 
@@ -23,6 +24,28 @@ export interface StatColumnsPart {
     /** Columns this layer reads and writes; input for columns no layer owns is dropped */
     owns: readonly CharacterSystemColumn[];
 }
+
+export interface StatScore {
+    key: string;
+    label: TextRef;
+    short: TextRef;
+    value: number;
+    /** What the score adds to a roll; absent when the score itself is rolled against */
+    mod?: number;
+    /** Worth an accent beside the others */
+    high: boolean;
+}
+
+/** What describes a creature or a hero on cards, beside the columns the system owns */
+export interface StatProfile {
+    scores: readonly StatScore[];
+    /** Its measure of distance, for a base that does not own `speed` */
+    move?: { label: TextRef; value: number };
+}
+
+export type StatProfileRow = { characteristics?: unknown } & Partial<
+    Record<AbilityKey, number>
+>;
 
 export interface SheetBlockCtx {
     participant: BattleParticipant;

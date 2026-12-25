@@ -36,7 +36,7 @@ export function unitFormTabs({
 }: UnitFormFieldsProps): HudTab<UnitFormTabId>[] {
     const { data: formData, change } = editor.form;
 
-    const { races, spells, monsterStats, system } = editor.options;
+    const { spells, monsterStats, system } = editor.options;
 
     const Ui = system && systemUiOf(system);
 
@@ -49,7 +49,7 @@ export function unitFormTabs({
                 <div className="space-y-4">
                     <UnitBasicInfo
                         formData={formData}
-                        races={races}
+                        options={editor.options}
                         onChange={change}
                     />
                     <IconUrlField
