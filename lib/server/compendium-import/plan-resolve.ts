@@ -167,8 +167,8 @@ export function bindRefs(
 
         if (kind) resolvedBindings[refKey(ref)] = { kind, id: target.localId };
 
-        if (ref.path[0] === 'originFeatId' && target.body.type !== 'origin') {
-            const err = issue('BACKGROUND_FEAT_INVALID', entry.key, 'error');
+        if (ref.expects && target.body.type !== ref.expects.type) {
+            const err = issue(ref.expects.error, entry.key, 'error');
 
             ps.errors.push(err);
             entry.issues.push(err);

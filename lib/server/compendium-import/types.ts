@@ -34,6 +34,8 @@ export interface CompendiumRef {
     source: string;
     edition: Edition;
     parent?: string[];
+    /** The row it points at has to be of this type, else the named issue */
+    expects?: { type: string; error: string };
 }
 export interface AdaptedEntry {
     inputPath?: string;

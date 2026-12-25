@@ -76,7 +76,15 @@ export const background: Adapter = (row, ctx) => {
 
     const refs =
         featRefs.length === 1
-            ? [uidRef(featRefs[0], 'feat', ['originFeatId'], ctx)]
+            ? [
+                  {
+                      ...uidRef(featRefs[0], 'feat', ['originFeatId'], ctx),
+                      expects: {
+                          type: 'origin',
+                          error: 'BACKGROUND_FEAT_INVALID',
+                      },
+                  },
+              ]
             : [];
 
     if (row.feats !== undefined && featRefs.length !== 1)
