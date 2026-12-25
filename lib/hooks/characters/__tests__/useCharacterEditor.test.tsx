@@ -249,3 +249,54 @@ describe('useCharacterEditor 409', () => {
         expect(result.current.dirty).toBe(true);
     });
 });
+
+describe('useCharacterEditor save', () => {
+    it('sends only what the form changed, so a stale form cannot undo writes made meanwhile', async () => {
+        vi.mocked(getCharacter).mockResolvedValue({
+            id: 'ch5',
+            name: 'Old',
+            race: 'Human',
+            class: 'Wizard',
+            controlledBy: 'u1',
+            level: 3,
+            knownSpells: ['s1'],
+            spellSlots: { '1': { max: 2, current: 2 } },
+            inventory: {},
+        } as never);
+        vi.mocked(updateCharacter).mockClear();
+
+        const qc = new QueryClient({
+            defaultOptions: { queries: { retry: false } },
+        });
+
+        const { result } = renderHook(
+            () =>
+                useCharacterEditor({
+                    campaignId: 'c1',
+                    characterId: 'ch5',
+                    onSaved: vi.fn(),
+                }),
+            {
+                wrapper: ({ children }: { children: ReactNode }) => (
+                    <QueryClientProvider client={qc}>
+                        {children}
+                    </QueryClientProvider>
+                ),
+            }
+        );
+
+        await waitFor(() => expect(result.current.ready).toBe(true));
+
+        act(() => result.current.form.basicInfo.set('name', 'New'));
+
+        await act(() =>
+            result.current.form.actions.handleSubmit({
+                preventDefault: () => {},
+            } as never)
+        );
+
+        expect(updateCharacter).toHaveBeenCalledWith('c1', 'ch5', {
+            name: 'New',
+        });
+    });
+});

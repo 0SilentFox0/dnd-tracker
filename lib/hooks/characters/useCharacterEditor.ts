@@ -12,6 +12,7 @@ import {
 } from '@/lib/hooks/campaigns';
 import { useRaces } from '@/lib/hooks/races';
 import {
+    changedCharacterFields,
     characterToFormData,
     mergeLevelUpIntoForm,
 } from '@/lib/utils/characters/character-form';
@@ -76,7 +77,9 @@ export function useCharacterEditor({
         requireClass: system ? statColumnsOf(system).has('classes') : undefined,
         onSubmit: async (data) => {
             const saved = await update
-                .mutateAsync(data)
+                .mutateAsync(
+                    seed ? changedCharacterFields(seed.data, data) : data
+                )
                 .catch(async (e: unknown) => {
                     if (e instanceof ApiError && e.status === 409)
                         await rebaseOnFresh();

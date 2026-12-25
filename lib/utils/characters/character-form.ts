@@ -8,6 +8,7 @@ import {
     HERO_INITIATIVE_BOUNDS,
 } from '@/lib/constants/characters';
 import { type SkillLevel } from '@/lib/utils/characters/skills';
+import { jsonEqual } from '@/lib/utils/common/stable-stringify';
 import type { HeroFormRules } from '@/lib/utils/rules/systems/types';
 import type { Character, CharacterFormData } from '@/types/characters';
 import type { SpellSlotProgression } from '@/types/races';
@@ -199,4 +200,39 @@ export function formDataToCharacter(
             feats: formData.choices.feats,
         }),
     };
+}
+
+type CharacterBody = ReturnType<typeof formDataToCharacter>;
+
+/** Fields the server reads together: one of them changed sends all */
+const BODY_GROUPS: readonly (readonly string[])[] = [
+    ['level', 'classes', 'class', 'subclass'],
+    ['characteristics', 'systemBaseline'],
+    [
+        'backgroundId',
+        'backgroundChoices',
+        'backgroundFeatPicks',
+        'raceChoices',
+        'feats',
+    ],
+];
+
+/** The body of an edit: untouched fields stay out, so a stale form cannot undo writes made meanwhile */
+export function changedCharacterFields(
+    seed: CharacterFormData,
+    next: CharacterFormData
+): Partial<CharacterBody> {
+    const before: Record<string, unknown> = formDataToCharacter(seed);
+
+    const after: Record<string, unknown> = formDataToCharacter(next);
+
+    const changed = new Set(
+        Object.keys(after).filter((k) => !jsonEqual(before[k], after[k]))
+    );
+
+    for (const group of BODY_GROUPS)
+        if (group.some((k) => changed.has(k)))
+            for (const k of group) if (k in after) changed.add(k);
+
+    return Object.fromEntries([...changed].map((k) => [k, after[k]]));
 }

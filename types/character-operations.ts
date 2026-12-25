@@ -1,12 +1,13 @@
 import type { CharacterResources } from './character-state';
 
 import type { CharacterLogKindValue } from '@/lib/constants/character-log';
+import type { formDataToCharacter } from '@/lib/utils/characters/character-form';
 import type { HpChange } from '@/lib/utils/characters/hp';
 
-/** Flat partial PATCH body (fields outside the nested form shape). */
-export interface CharacterFlatPatch {
-    knownSpells?: string[];
-}
+/** Flat partial PATCH body: only the fields being written. */
+export type CharacterFlatPatch = Partial<
+    ReturnType<typeof formDataToCharacter>
+>;
 
 /** Values of the system's resource pools, kept under their own keys at the top level of `characters.resources` */
 export type PoolValues = Record<string, number>;
