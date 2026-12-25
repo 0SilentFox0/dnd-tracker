@@ -50,7 +50,7 @@ export function contentIds(state: unknown, kind: string): string[] {
     return Array.isArray(rows) ? rows.map((row: Row) => String(row.id)) : [];
 }
 
-/** Only relevant rows enter the visible preview; the guard hashes all rows. */
+/** Only relevant rows enter the visible preview. No id and no body = the whole kind goes. */
 export function contentDependencies(
     state: unknown,
     kind: string,
@@ -65,7 +65,9 @@ export function contentDependencies(
         ? (tables[tableKey(kind)] as Row[])
         : [];
 
-    const ids = new Set<string>(id ? [id] : own.map((row) => String(row.id)));
+    const ids = new Set<string>(
+        id ? [id] : body ? [] : own.map((row) => String(row.id))
+    );
 
     const incoming = collectKeysAndStrings(body);
 

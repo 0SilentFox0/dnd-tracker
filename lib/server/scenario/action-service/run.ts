@@ -54,7 +54,7 @@ export async function runScenarioOperation(
 
     return withCampaignRuntimeWrite(actor.campaignId, async () => {
         const state = expected
-            ? await scenarioState(actor, id)
+            ? await scenarioState(actor, id, input)
             : {
                   page: id
                       ? await prisma.scenarioPage.findFirst({

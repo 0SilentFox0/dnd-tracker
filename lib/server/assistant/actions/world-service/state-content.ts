@@ -15,7 +15,7 @@ export async function mapsCreateState({ campaignId, input }: StateArgs) {
     const [maps, parent] = await Promise.all([
         prisma.worldMap.findMany({
             where: { campaignId },
-            select: { id: true, parentMarkerId: true },
+            select: { parentMarkerId: true },
         }),
         input.parentMarkerId
             ? prisma.worldMarker.findFirst({
@@ -29,7 +29,6 @@ export async function mapsCreateState({ campaignId, input }: StateArgs) {
     ]);
 
     return {
-        mapCount: maps.length,
         rootExists: maps.some((map) => map.parentMarkerId === null),
         parent: parent
             ? { id: parent.id, childMapId: parent.childMap?.id ?? null }
@@ -56,19 +55,12 @@ export async function mapsDeleteState({ campaignId, input }: StateArgs) {
 export async function markersCreateState({ campaignId, input }: StateArgs) {
     const row = await prisma.worldMap.findFirst({
         where: { id: String(input.mapId), campaignId },
-        select: { id: true, markers: { select: { sortOrder: true } } },
+        select: { id: true },
     });
 
     if (!row) throw mapNotFound();
 
-    return {
-        mapId: row.id,
-        markerCount: row.markers.length,
-        maxSortOrder: Math.max(
-            -1,
-            ...row.markers.map((marker) => marker.sortOrder)
-        ),
-    };
+    return { mapId: row.id };
 }
 
 export async function markerMutationState({

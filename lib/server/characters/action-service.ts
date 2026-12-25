@@ -55,20 +55,24 @@ export const CHARACTER_INPUTS = {
 export const characterReads = new Set(['list', 'get', 'roster']);
 export async function characterState(
     actor: Actor,
+    operation: string,
     input: Record<string, unknown>
 ) {
     await actorDmAccess(actor);
 
-    return characterFingerprint(actor, input);
+    return characterFingerprint(actor, operation, input);
 }
 
 async function characterFingerprint(
     actor: Actor,
+    operation: string,
     input: Record<string, unknown>
 ) {
     const where = {
         campaignId: actor.campaignId,
         ...(input.characterId ? { id: String(input.characterId) } : {}),
+        // a new hero does not depend on the others
+        ...(operation === 'create' && { id: { in: [] } }),
     };
 
     const characters = input.characterId
@@ -115,7 +119,10 @@ async function characterFingerprint(
     return {
         characters,
         campaign,
-        refsHash: await characterReferenceHash(actor.campaignId),
+        refsHash: await characterReferenceHash(actor.campaignId, [
+            input,
+            characters,
+        ]),
     };
 }
 
@@ -169,7 +176,7 @@ export async function runCharacterOperation(
 
             if (expected)
                 assertFingerprint(
-                    await characterFingerprint(actor, input),
+                    await characterFingerprint(actor, operation, input),
                     expected,
                     API_ERRORS.ASSISTANT_CHARACTERS_CHANGED
                 );

@@ -8,6 +8,7 @@ import type {
     PreparedPreview,
     TargetRef,
 } from '../types';
+import { recordBasis, recordState } from './content-basis';
 import {
     contentDeleteCascades,
     contentDependencies,
@@ -16,9 +17,8 @@ import {
 import { withContentEffects } from './content-effects';
 import { contentMediaHandoff } from './content-media';
 import { createContentOperationActions } from './content-operations';
-import { contentPreviewState } from './content-preview';
 import { createContentReadActions } from './content-reads';
-import { contentSnapshot, jsonContent, snapshotHash } from './content-snapshot';
+import { jsonContent, snapshotHash } from './content-snapshot';
 import { recordLinks } from './saved-links';
 
 import 'server-only';
@@ -61,9 +61,9 @@ export const contentResult = (
 type Deps = {
     resources?: Partial<Record<string, AnyContentResource>>;
     snapshot?: (actor: Actor) => Promise<unknown>;
-    preview?: (
+    /** Rows the write shows and stands on */
+    rows?: (
         actor: Actor,
-        state: unknown,
         kind: string,
         id: string | undefined,
         body: unknown
@@ -103,8 +103,7 @@ function validatedBody(
 }
 
 type Ports = {
-    snapshot: NonNullable<Deps['snapshot']>;
-    preview: NonNullable<Deps['preview']>;
+    rows: NonNullable<Deps['rows']>;
     guard: NonNullable<Deps['guard']>;
 };
 
@@ -124,13 +123,7 @@ type Scope = {
 };
 
 const resolvePorts = (deps: Deps): Ports => ({
-    snapshot: deps.snapshot ?? contentSnapshot,
-    preview:
-        deps.preview ??
-        (deps.snapshot
-            ? async (_actor, state) => state
-            : (actor, _state, kind, id, body) =>
-                  contentPreviewState(actor, kind, id, body)),
+    rows: deps.rows ?? deps.snapshot ?? recordState,
     guard:
         deps.guard ??
         ((campaignId, callback) =>
@@ -238,7 +231,7 @@ async function prepareWrite(
             ? validatedBody(resource, value.data ?? value.patch, verb === 'update')
             : null;
 
-    const state = await ports.snapshot(caller.actor);
+    const rows = await ports.rows(caller.actor, kind, value.id, body);
 
     const targets = [
         target(
@@ -259,14 +252,12 @@ async function prepareWrite(
               {
                   target: targets[0],
                   path: '$record',
-                  before: jsonContent(before ?? state),
+                  before: jsonContent(before ?? contentIds(rows, kind)),
                   after: null,
               },
           ];
 
-    const shown = await ports.preview(caller.actor, state, kind, value.id, body);
-
-    const dependencies = contentDependencies(shown, kind, value.id, body);
+    const dependencies = contentDependencies(rows, kind, value.id, body);
 
     changes.push({
         target: targets[0],
@@ -276,9 +267,9 @@ async function prepareWrite(
     });
 
     if (deleting) {
-        const ids = value.id ? [value.id] : contentIds(shown, kind);
+        const ids = value.id ? [value.id] : contentIds(rows, kind);
 
-        changes.push(...contentDeleteCascades(shown, kind, ids));
+        changes.push(...contentDeleteCascades(rows, kind, ids));
     }
 
     const summary = t('summary.content', {
@@ -304,7 +295,7 @@ async function prepareWrite(
             },
         ],
         preconditions: {
-            snapshot: snapshotHash(state),
+            basis: snapshotHash(recordBasis(rows, body)),
             before: snapshotHash(before),
             body: jsonContent(body),
         },

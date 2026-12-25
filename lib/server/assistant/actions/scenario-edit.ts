@@ -30,7 +30,11 @@ export const SCENARIO_EDIT_ACTION: AssistantWriteAction = {
         withCampaignRuntimeWrite(caller.actor.campaignId, async () => {
             const input = proposeScenarioEditSchema.parse(raw);
 
-            const state = await scenarioState(caller.actor, input.pageId);
+            const state = await scenarioState(
+                caller.actor,
+                input.pageId,
+                input.ops
+            );
 
             const page = state.page;
 
@@ -89,7 +93,11 @@ export const SCENARIO_EDIT_ACTION: AssistantWriteAction = {
     execute: async (ctx, raw) => {
         const input = proposeScenarioEditSchema.parse(raw);
 
-        const state = await scenarioState(ctx.caller.actor, input.pageId);
+        const state = await scenarioState(
+            ctx.caller.actor,
+            input.pageId,
+            input.ops
+        );
 
         const page = state.page;
 

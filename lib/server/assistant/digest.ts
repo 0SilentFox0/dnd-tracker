@@ -30,6 +30,9 @@ export const FULL_ROW_TABLES = [
     'campaign_tracks',
 ] as const;
 
+// not every table has a "name": a track has a title, a tree goes by its race
+const ROW_NAME = Prisma.sql`lower(COALESCE(to_jsonb(t)->>'name', to_jsonb(t)->>'title', to_jsonb(t)->>'race'))`;
+
 export type StampModel = keyof typeof UPDATED_AT_TABLES;
 export type FullRowTable = (typeof FULL_ROW_TABLES)[number];
 export type Stamp = {
@@ -62,17 +65,22 @@ export async function stampDigest(
     return delegate.findMany({ where, select, orderBy: { id: 'asc' } });
 }
 
-/** Full-row hash computed in Postgres: same semantics as hashing every row, ~32 bytes of egress. */
+/** Full-row hash computed in Postgres: same semantics as hashing every row, ~32 bytes of egress. `named` keeps the rows whose id or lower-case name is listed. */
 export async function fullRowDigest(
     db: Db,
     table: FullRowTable,
-    campaignId: string
+    campaignId: string,
+    named?: { ids: string[]; names: string[] }
 ): Promise<string> {
     if (!(FULL_ROW_TABLES as readonly string[]).includes(table))
         throw new Error('DIGEST_TABLE_NOT_ALLOWED');
 
+    const filter = named
+        ? Prisma.sql`AND (t.id = ANY(${named.ids}) OR ${ROW_NAME} = ANY(${named.names}))`
+        : Prisma.empty;
+
     const rows = await db.$queryRaw<Array<{ digest: string | null }>>(
-        Prisma.sql`SELECT md5(string_agg(md5(t::text), '' ORDER BY t.id)) AS digest FROM ${Prisma.raw(`"${table}"`)} t WHERE t."campaignId" = ${campaignId}`
+        Prisma.sql`SELECT md5(string_agg(md5(t::text), '' ORDER BY t.id)) AS digest FROM ${Prisma.raw(`"${table}"`)} t WHERE t."campaignId" = ${campaignId} ${filter}`
     );
 
     return rows[0]?.digest ?? '';

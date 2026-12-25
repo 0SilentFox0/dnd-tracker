@@ -844,7 +844,7 @@ describe.skipIf(!isLocalDevDatabaseEnv())(
             ).toBe(0);
         }
 
-        it('nestedRefEditMakesPreviewStale', async () => {
+        it('nestedRefEditMakesDeletionStale', async () => {
             const spell = await db.spell.create({
                 data: {
                     campaignId,
@@ -868,9 +868,8 @@ describe.skipIf(!isLocalDevDatabaseEnv())(
                 },
             });
 
-            const intentId = await pending('content.spells.update', {
+            const intentId = await pending('content.spells.delete', {
                 id: spell.id,
-                patch: { description: 'must not apply' },
             });
 
             await db.character.update({
@@ -882,9 +881,7 @@ describe.skipIf(!isLocalDevDatabaseEnv())(
                 },
             });
             await assertStale(intentId);
-            expect(
-                await db.spell.findUniqueOrThrow({ where: { id: spell.id } })
-            ).toMatchObject({ description: null });
+            expect(await db.spell.count({ where: { id: spell.id } })).toBe(1);
             expect(
                 await db.character.findUniqueOrThrow({ where: { id: hero.id } })
             ).toMatchObject({
@@ -894,7 +891,7 @@ describe.skipIf(!isLocalDevDatabaseEnv())(
             });
         });
 
-        it('unrelatedContentEditKeepsConservativeStale', async () => {
+        it('unrelatedContentEditLeavesRulesProposalValid', async () => {
             const artifact = await db.artifact.create({
                 data: {
                     campaignId,
@@ -902,12 +899,6 @@ describe.skipIf(!isLocalDevDatabaseEnv())(
                     slot: 'weapon',
                 },
             });
-
-            const before = (
-                await db.campaign.findUniqueOrThrow({
-                    where: { id: campaignId },
-                })
-            ).rules;
 
             const intentId = await pending('rules.update', {
                 body: { morale: { cap: 4 } },
@@ -917,14 +908,16 @@ describe.skipIf(!isLocalDevDatabaseEnv())(
                 where: { id: artifact.id },
                 data: { description: 'unrelated edit' },
             });
-            await assertStale(intentId);
+            expect(
+                await executor().confirmIntent(actor(), intentId)
+            ).toMatchObject({ status: 'applied' });
             expect(
                 (
                     await db.campaign.findUniqueOrThrow({
                         where: { id: campaignId },
                     })
                 ).rules
-            ).toEqual(before);
+            ).toMatchObject({ morale: { cap: 4 } });
         });
 
         it('deleteCascadeRollsBackOnConflict', async () => {

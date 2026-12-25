@@ -192,14 +192,9 @@ export async function prepareOperation(
         name: label,
     };
 
-    const state = await ports.snapshot(caller.actor);
+    const state = await ports.loadState(caller.actor, operation.id, input);
 
-    const projected = operationPreview(
-        operation.id,
-        input,
-        t,
-        await ports.loadState(caller.actor, state, operation.id, input)
-    );
+    const projected = operationPreview(operation.id, input, t, state);
 
     const draft: Draft = {
         target,
@@ -208,7 +203,7 @@ export async function prepareOperation(
             {
                 target,
                 path: '$operation',
-                before: jsonContent(state),
+                before: null,
                 after: jsonContent(input),
             },
         ],
@@ -223,7 +218,9 @@ export async function prepareOperation(
     const scope: PrepareScope = { operation, caller, input, t, label, draft };
 
     const preconditions: Record<string, JsonValue> = {
-        snapshot: snapshotHash(state),
+        basis: snapshotHash(
+            await ports.basis(caller.actor, operation.id, input, state)
+        ),
         input: jsonContent(input),
     };
 

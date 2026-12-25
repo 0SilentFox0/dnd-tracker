@@ -349,14 +349,14 @@ it('httpAvatarPreparationRunsBeforeWriteGuard', async () => {
 });
 it('characterCorePreviewTracksContentChanges', async () => {
     const before = requestDigest(
-        await characterState(actor, { characterId: 'hero' })
+        await characterState(actor, 'patch', { characterId: 'hero' })
     );
 
     h.race.findMany.mockResolvedValue([
         { id: 'race', choices: [{ id: 'changed' }] },
     ] as never);
     expect(
-        requestDigest(await characterState(actor, { characterId: 'hero' }))
+        requestDigest(await characterState(actor, 'patch', { characterId: 'hero' }))
     ).not.toBe(before);
 });
 

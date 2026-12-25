@@ -119,12 +119,12 @@ vi.mock('@/lib/server/assistant/actions/content-preview', () => ({
     contentOperationState: async () => null,
 }));
 vi.mock(
-    '@/lib/server/assistant/actions/content-snapshot',
+    '@/lib/server/assistant/actions/content-basis',
     async (importOriginal) => ({
         ...(await importOriginal<
-            typeof import('@/lib/server/assistant/actions/content-snapshot')
+            typeof import('@/lib/server/assistant/actions/content-basis')
         >()),
-        contentSnapshot: async () => ({ tables: {}, characters: [] }),
+        recordState: async () => ({ tables: {}, characters: [] }),
     })
 );
 vi.mock('@/lib/db', async () => {

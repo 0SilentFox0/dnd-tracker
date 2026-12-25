@@ -47,7 +47,7 @@ describe('contentPreviewState', () => {
 
         db.spell.findMany.mockResolvedValue(own);
 
-        const state = await contentPreviewState(actor, 'spells', undefined, {});
+        const state = await contentPreviewState(actor, 'spells', undefined, null);
 
         expect(state.tables.spells).toHaveLength(3500);
 
@@ -67,7 +67,7 @@ describe('contentPreviewState', () => {
         );
         db.$queryRaw.mockResolvedValue([{ id: 'a' }, { id: 'b' }]);
 
-        await contentPreviewState(actor, 'spells', undefined, {});
+        await contentPreviewState(actor, 'spells', undefined, null);
 
         const lookup = db.unit.findMany.mock.calls.at(-1)?.[0] as {
             where: { id: { in: string[] } };

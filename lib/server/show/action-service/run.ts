@@ -1,5 +1,12 @@
 import { SHOW_HANDLERS, ShowRun } from './handlers';
-import { access, requiredDeck, safeMedia, ShowInput, state } from './shared';
+import {
+    access,
+    requiredDeck,
+    safeMedia,
+    showBasis,
+    ShowInput,
+    state,
+} from './shared';
 
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
@@ -37,7 +44,7 @@ export async function runShowOperation(
         const snapshot = await state(actor, input);
 
         assertFingerprint(
-            jsonContent(snapshot),
+            showBasis(operation, input, snapshot),
             expected
                 ? ((expected as { fingerprint?: string }).fingerprint ?? '\0')
                 : undefined,

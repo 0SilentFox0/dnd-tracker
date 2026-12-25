@@ -61,49 +61,60 @@ async function mentioning(
     return [...found].sort();
 }
 
-/** Only the rows a content preview can show: rows mentioning the target/incoming ids and FK-referencing rows. */
-export async function contentPreviewState(
-    actor: Actor,
-    kind: string,
-    id: string | undefined,
-    body: unknown
-) {
-    const campaignId = actor.campaignId;
-
-    const own = await Promise.all(
-        BUNDLE_TABLES.map(
-            async (table) =>
-                [
-                    table.key,
-                    (
-                        await delegateOf(prisma, table).findMany({
-                            where: { campaignId },
-                            select: { id: true },
-                        })
-                    ).map((row) => String(row.id)),
-                ] as const
+async function campaignRowIds(
+    campaignId: string
+): Promise<Record<string, string[]>> {
+    return Object.fromEntries(
+        await Promise.all(
+            BUNDLE_TABLES.map(async (table) => [
+                table.key,
+                (
+                    await delegateOf(prisma, table).findMany({
+                        where: { campaignId },
+                        select: { id: true },
+                    })
+                ).map((row) => String(row.id)),
+            ])
         )
     );
+}
 
-    const idsByTable = Object.fromEntries(own);
+/** Content rows whose id is a key or a string of the value: what a body points to. */
+export async function loadNamedRows(
+    campaignId: string,
+    value: unknown
+): Promise<Record<string, Row[]>> {
+    const named = collectKeysAndStrings(value);
 
-    const incoming = collectKeysAndStrings(body);
-
-    const ids = new Set<string>(id ? [id] : (idsByTable[tableKey(kind)] ?? []));
-
-    for (const list of Object.values(idsByTable))
-        for (const rowId of list) if (incoming.has(rowId)) ids.add(rowId);
-
-    const list = [...ids];
+    const idsByTable = await campaignRowIds(campaignId);
 
     const tables: Record<string, Row[]> = {};
 
-    const ownKey = id ? undefined : tableKey(kind);
+    for (const table of BUNDLE_TABLES) {
+        const ids = idsByTable[table.key].filter((id) => named.has(id));
+
+        if (ids.length)
+            tables[table.key] = await delegateOf(prisma, table).findMany({
+                where: { campaignId, id: { in: ids } },
+                orderBy: { id: 'asc' },
+            });
+    }
+
+    return tables;
+}
+
+/** Rows of the campaign and of its heroes that mention one of the ids; `wholeTable` is read without the filter. */
+export async function rowsMentioning(
+    campaignId: string,
+    ids: readonly string[],
+    wholeTable?: string
+) {
+    const tables: Record<string, Row[]> = {};
 
     for (const table of BUNDLE_TABLES) {
         const delegate = modelDelegate(prisma, table.delegate);
 
-        if (table.key === ownKey) {
+        if (table.key === wholeTable) {
             tables[table.key] = await delegate.findMany({
                 where: { campaignId },
                 orderBy: { id: 'asc' },
@@ -111,7 +122,7 @@ export async function contentPreviewState(
             continue;
         }
 
-        const found = await mentioning(list, (pattern) =>
+        const found = await mentioning(ids, (pattern) =>
             visibleRows(table.model, campaignId, {
                 where: Prisma.sql`t::text ~ ${pattern}`,
             })
@@ -126,7 +137,7 @@ export async function contentPreviewState(
     }
 
     const characterIds = await mentioning(
-        list,
+        ids,
         (pattern) =>
             Prisma.sql`SELECT t.id FROM characters t WHERE t."campaignId" = ${campaignId} AND t::text ~ ${pattern}`
     );
@@ -137,11 +148,11 @@ export async function contentPreviewState(
             Prisma.sql`SELECT t.id FROM ${Prisma.raw(table)} t JOIN characters c ON c.id = t."characterId" WHERE c."campaignId" = ${campaignId} AND t::text ~ ${pattern}`;
 
     const inventoryIds = await mentioning(
-        list,
+        ids,
         ofHeroes('character_inventories')
     );
 
-    const skillIds = await mentioning(list, ofHeroes('character_skills'));
+    const skillIds = await mentioning(ids, ofHeroes('character_skills'));
 
     return {
         tables,
@@ -165,6 +176,35 @@ export async function contentPreviewState(
               })
             : [],
     };
+}
+
+/** Only the rows a content preview can show: rows mentioning the target/incoming ids and FK-referencing rows. No id and no body = the whole kind goes. */
+export async function contentPreviewState(
+    actor: Actor,
+    kind: string,
+    id: string | undefined,
+    body: unknown
+) {
+    const { campaignId } = actor;
+
+    const idsByTable = await campaignRowIds(campaignId);
+
+    const incoming = collectKeysAndStrings(body);
+
+    const wholeKind = !id && !body;
+
+    const ids = new Set<string>(
+        id ? [id] : wholeKind ? idsByTable[tableKey(kind)] : []
+    );
+
+    for (const list of Object.values(idsByTable))
+        for (const rowId of list) if (incoming.has(rowId)) ids.add(rowId);
+
+    return rowsMentioning(
+        campaignId,
+        [...ids],
+        wholeKind ? tableKey(kind) : undefined
+    );
 }
 
 /** Rows that FK-reference the given ids of `kind`, grouped by bundle table, for delete previews. */

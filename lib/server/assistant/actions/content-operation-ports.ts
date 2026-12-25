@@ -1,5 +1,5 @@
+import { operationBasis } from './content-basis';
 import { contentOperationState } from './content-preview';
-import { contentSnapshot } from './content-snapshot';
 import { importLinks } from './saved-links';
 import { defaultSourcePreview, type SourceSelection } from './source-preview';
 
@@ -14,12 +14,6 @@ import type { Actor } from '@/lib/utils/api/actor';
 
 export type Deps = {
     snapshot?: (actor: Actor) => Promise<unknown>;
-    operationState?: (
-        actor: Actor,
-        state: unknown,
-        operation: string,
-        input: Record<string, unknown>
-    ) => Promise<unknown>;
     guard?: <T>(id: string, fn: () => Promise<T>) => Promise<T>;
     invoke?: (
         id: ContentOperationId,
@@ -34,23 +28,24 @@ export type Deps = {
 export type Ports = {
     invoke: NonNullable<Deps['invoke']>;
     guard: NonNullable<Deps['guard']>;
-    snapshot: NonNullable<Deps['snapshot']>;
-    loadState: NonNullable<Deps['operationState']>;
+    loadState: typeof contentOperationState;
+    basis: typeof operationBasis;
     sourcePreview: NonNullable<Deps['sourcePreview']>;
     importLinks: NonNullable<Deps['importLinks']>;
 };
 
+type OperationState = Awaited<ReturnType<typeof contentOperationState>>;
+
 export function resolvePorts(deps: Deps): Ports {
+    const { snapshot } = deps;
+
     return {
         invoke: deps.invoke ?? runContentOperation,
         guard: deps.guard ?? ((id, fn) => withCampaignRuntimeWrite(id, fn)),
-        snapshot: deps.snapshot ?? contentSnapshot,
-        loadState:
-            deps.operationState ??
-            (deps.snapshot
-                ? async (_actor, state) => state
-                : (actor, _state, operation, input) =>
-                      contentOperationState(actor, operation, input)),
+        loadState: snapshot
+            ? async (actor) => (await snapshot(actor)) as OperationState
+            : contentOperationState,
+        basis: snapshot ?? operationBasis,
         sourcePreview: deps.sourcePreview ?? defaultSourcePreview,
         importLinks: deps.importLinks ?? importLinks,
     };

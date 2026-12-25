@@ -5,8 +5,10 @@ import type { JsonValue } from '@/lib/server/assistant/types';
 import { assertCan } from '@/lib/server/content/access';
 import { ContentError } from '@/lib/server/content/errors';
 import { readShowState } from '@/lib/server/show/show-store';
+import { collectKeysAndStrings } from '@/lib/server/templates/remap-ids';
 import type { Actor } from '@/lib/utils/api/actor';
 import { isDmMember } from '@/lib/utils/api/is-dm';
+import { jsonContent } from '@/lib/utils/common/json';
 
 export type ShowInput = {
     deckId?: string;
@@ -96,4 +98,33 @@ export async function state(actor: Actor, input: ShowInput) {
         throw new ContentError(API_ERRORS.DECK_NOT_FOUND, 404);
 
     return { decks, deck, show, scenes, tracks, tracksDigest, battles };
+}
+
+/** What an operation stands on: a deck write on its deck, the show that runs it and the records it names; a show command or a discarded picture on everything. */
+export function showBasis(
+    operation: string,
+    input: ShowInput,
+    snapshot: Awaited<ReturnType<typeof state>>
+) {
+    if (operation !== 'generate' && !operation.startsWith('decks.'))
+        return jsonContent(snapshot);
+
+    const names = collectKeysAndStrings(input);
+
+    const named = (row: { id: string }) => names.has(row.id);
+
+    const { decks, deck, show, scenes, tracks, battles } = snapshot;
+
+    return jsonContent({
+        decks: decks.filter(
+            (row) =>
+                named(row) ||
+                (!!row.scenarioPageId && names.has(row.scenarioPageId))
+        ),
+        deck,
+        show: deck && show?.deckId === deck.id ? show : null,
+        scenes: scenes.filter(named),
+        tracks: tracks.filter(named),
+        battles: battles.filter(named),
+    });
 }

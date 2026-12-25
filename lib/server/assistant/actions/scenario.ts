@@ -115,7 +115,8 @@ export const SCENARIO_ACTIONS: readonly AssistantActionDef[] = [
 
                             const state = await scenarioState(
                                 caller.actor,
-                                value.id as string | undefined
+                                value.id as string | undefined,
+                                value
                             );
 
                             const t = await getTranslator(

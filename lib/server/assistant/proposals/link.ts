@@ -44,7 +44,11 @@ export async function legacyPreview(
     if (proposal.status !== 'pending')
         throw new ContentError(API_ERRORS.ASSISTANT_PROPOSAL_ALREADY_DONE, 409);
 
-    const state = await scenarioState(caller.actor, proposal.pageId);
+    const state = await scenarioState(
+        caller.actor,
+        proposal.pageId,
+        proposal.ops
+    );
 
     const target = {
         domain: 'scenario',

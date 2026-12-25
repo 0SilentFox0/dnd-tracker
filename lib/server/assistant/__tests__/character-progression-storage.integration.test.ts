@@ -611,7 +611,8 @@ describe.skipIf(!isLocalDevDatabaseEnv())(
                 raceChoices: {},
             });
 
-            await db.race.create({ data: { campaignId, name: 'Нова раса' } });
+            // the race the hero names by its name
+            await db.race.create({ data: { campaignId, name: 'Людина' } });
             await expect(
                 executor().confirmIntent(actor(), intent)
             ).rejects.toMatchObject({ status: 409 });

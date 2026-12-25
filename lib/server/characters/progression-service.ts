@@ -185,7 +185,10 @@ async function progressionFingerprint(
         },
     });
 
-    const refsHash = await characterReferenceHash(actor.campaignId);
+    const refsHash = await characterReferenceHash(actor.campaignId, [
+        input,
+        characters,
+    ]);
 
     return { characters, campaign, refsHash };
 }

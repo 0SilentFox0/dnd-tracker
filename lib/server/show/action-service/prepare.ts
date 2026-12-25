@@ -1,4 +1,11 @@
-import { access, conflict, safeMedia, ShowInput, state } from './shared';
+import {
+    access,
+    conflict,
+    safeMedia,
+    showBasis,
+    ShowInput,
+    state,
+} from './shared';
 
 import { isKnownImageModel } from '@/lib/constants/ai';
 import { API_ERRORS } from '@/lib/constants/api-errors';
@@ -121,7 +128,9 @@ export async function prepareShowAction(
                 },
             ],
             preconditions: {
-                fingerprint: requestDigest(jsonContent(snapshot)),
+                fingerprint: requestDigest(
+                    showBasis(operation, input, snapshot)
+                ),
             },
             // the preview hides addresses with a query
             savedLinks: [...externalLinks(snapshot.deck?.slides)],

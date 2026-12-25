@@ -18,6 +18,8 @@ import { externalLinks } from '@/lib/utils/ai/external-links';
 import { requestDigest } from '@/lib/utils/battle/store/stable-json';
 import { jsonContent } from '@/lib/utils/common/json';
 
+const DELETIONS = ['delete', 'delete-all', 'tokens.delete'];
+
 export const CHARACTER_ACTIONS: readonly AssistantActionDef[] = Object.entries(
     CHARACTER_INPUTS
 ).map(([operation, input]): AssistantActionDef => {
@@ -76,7 +78,11 @@ export const CHARACTER_ACTIONS: readonly AssistantActionDef[] = Object.entries(
                 operation,
                 value,
                 async () => {
-                    const state = await characterState(caller.actor, value);
+                    const state = await characterState(
+                        caller.actor,
+                        operation,
+                        value
+                    );
 
                     const rows =
                         operation === 'create'
@@ -112,11 +118,7 @@ export const CHARACTER_ACTIONS: readonly AssistantActionDef[] = Object.entries(
                         operation === 'notes' ? rows.map((row) => row.id) : []
                     );
 
-                    const kind = [
-                        'delete',
-                        'delete-all',
-                        'tokens.delete',
-                    ].includes(operation)
+                    const kind = DELETIONS.includes(operation)
                         ? 'delete'
                         : operation === 'patch' &&
                             value.controlledBy !== undefined
