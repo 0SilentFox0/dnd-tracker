@@ -26,7 +26,7 @@ export function drilledTransfer(
 
     const near = drilledNeighbours(actor, ctx.participants, ctx.meta.map);
 
-    const allies = allyIds.map((id) => near.find((a) => a.basicInfo.id === id));
+    const allies = [...new Set(allyIds)].map((id) => near.find((a) => a.basicInfo.id === id));
 
     if (allies.some((a) => !a)) throw reject(WFRP_ERRORS.DRILLED_ALLY_INVALID);
 

@@ -164,6 +164,16 @@ describe('drilled: Momentum passes along the line', () => {
         expect(hasMomentum(byId('far'))).toBe(false);
     });
 
+    it('counts an ally named twice once', () => {
+        const out = momentumMutation(ctx([holder(), mate('m', 5, 6)]), {
+            mode: 'drilled',
+            participantId: 'hero',
+            allyIds: ['m', 'm'],
+        });
+
+        expect(JSON.stringify(out.events)).toContain('"count":1');
+    });
+
     it('rejects a far ally and a holder without the talent', () => {
         const ps = [holder(), mate('m', 5, 6), mate('far', 9, 9)];
 

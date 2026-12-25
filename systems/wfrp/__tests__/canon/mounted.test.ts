@@ -223,4 +223,32 @@ describe('canon: Mounted (p168)', () => {
             ).toThrow();
         }
     );
+
+    bookExample(168, 'a mount that already carries a living rider takes no other', () => {
+        const c = context({
+            participants: [
+                participant('rider', { controlledBy: 'user-1' }),
+                participant('squire', { side: ParticipantSide.ALLY }),
+                participant('horse', { side: ParticipantSide.ALLY }),
+            ],
+            isDM: true,
+            meta: { ...context().meta, rules: CANON_RULES },
+        });
+
+        const up = {
+            ...c,
+            participants: mountedMutation(c, {
+                participantId: 'rider',
+                mountId: 'horse',
+            }).participants,
+        };
+
+        expect(() =>
+            mountedMutation(up, { participantId: 'squire', mountId: 'horse' })
+        ).toThrow();
+        // the seated rider may be seated again
+        expect(() =>
+            mountedMutation(up, { participantId: 'rider', mountId: 'horse' })
+        ).not.toThrow();
+    });
 });

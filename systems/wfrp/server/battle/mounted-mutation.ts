@@ -29,7 +29,7 @@ export type MountedBody = z.infer<typeof mountedSchema>;
 const invalid = () =>
     new BattleRuleError('invalid_target', API_ERRORS.MEMBER_NOT_FOUND);
 
-// An ally, alive, other than the rider, and not itself ridden by the rider's own mount chain
+// An ally, alive, not carrying another, other than the rider, and not itself ridden by the rider's own mount chain
 function canCarry(
     all: BattleParticipant[],
     rider: BattleParticipant,
@@ -39,7 +39,13 @@ function canCarry(
         mount === rider ||
         mount.basicInfo.side !== rider.basicInfo.side ||
         mount.combatStats.status === CombatStatus.DEAD ||
-        mount.combatStats.currentHp <= 0
+        mount.combatStats.currentHp <= 0 ||
+        all.some(
+            (p) =>
+                p !== rider &&
+                p.combatStats.status !== CombatStatus.DEAD &&
+                wfrpState(p).mounted?.mountId === mount.basicInfo.id
+        )
     )
         return false;
 
