@@ -4,6 +4,7 @@ import { USER_AVATARS_BUCKET } from '@/lib/constants/profile';
 import { SCENE_SLIDES_BUCKET } from '@/lib/constants/show';
 import { SOUNDBOARD_BUCKET } from '@/lib/constants/soundboard';
 import { WORLD_MAPS_BUCKET } from '@/lib/constants/world';
+import { referencedObjectNames } from '@/lib/server/uploads/object-references';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { AVATARS_BUCKET } from '@/lib/supabase/avatar-storage';
 import { BATTLE_MAPS_BUCKET } from '@/lib/supabase/battle-map-storage';
@@ -44,20 +45,15 @@ async function listFiles(
     return files;
 }
 
-export async function planUserStorage(
-    userId: string,
-    campaignIds: string[]
+async function listOwned(
+    buckets: string[],
+    owners: string[]
 ): Promise<StoragePlan> {
     const admin = createAdminClient();
 
-    const targets = [
-        ...USER_BUCKETS.map((bucket) => ({ bucket, owners: [userId] })),
-        ...CAMPAIGN_BUCKETS.map((bucket) => ({ bucket, owners: campaignIds })),
-    ];
-
     const plan: StoragePlan = [];
 
-    for (const { bucket, owners } of targets) {
+    for (const bucket of buckets) {
         const storage = admin.storage.from(bucket);
 
         const paths: string[] = [];
@@ -69,6 +65,33 @@ export async function planUserStorage(
     }
 
     return plan;
+}
+
+const nameOf = (path: string) => path.slice(path.lastIndexOf('/') + 1);
+
+/** To be called after the account's rows are gone: a campaign file that a remaining row still names (an imported or copied campaign) stays. Personal buckets are erased whole. */
+export async function planUserStorage(
+    userId: string,
+    campaignIds: string[]
+): Promise<StoragePlan> {
+    const personal = await listOwned(USER_BUCKETS, [userId]);
+
+    const campaign = await listOwned(CAMPAIGN_BUCKETS, campaignIds);
+
+    if (campaign.length === 0) return personal;
+
+    const kept = await referencedObjectNames(
+        campaign.flatMap((c) => c.paths.map(nameOf))
+    );
+
+    return [
+        ...personal,
+        ...campaign.flatMap(({ bucket, paths }) => {
+            const loose = paths.filter((p) => !kept.has(nameOf(p)));
+
+            return loose.length ? [{ bucket, paths: loose }] : [];
+        }),
+    ];
 }
 
 const REMOVE_CHUNK = 100;

@@ -49,6 +49,13 @@ vi.mock('@/lib/supabase/admin', () => ({
     }),
 }));
 
+const refs = vi.hoisted(() => ({ names: new Set<string>() }));
+
+vi.mock('@/lib/server/uploads/object-references', () => ({
+    referencedObjectNames: async (names: string[]) =>
+        new Set(names.filter((n) => refs.names.has(n))),
+}));
+
 import { planUserStorage, removeStoragePlan } from '../storage-cleanup';
 
 beforeEach(() => {
@@ -57,6 +64,22 @@ beforeEach(() => {
     files.touched.clear();
     files.removed = [];
     files.removeError = null;
+    refs.names.clear();
+});
+
+describe('files that rows of other accounts still name', () => {
+    it('keeps a campaign file another campaign shows, erases personal ones', async () => {
+        files.current = {
+            'world-maps': ['c1/shared.webp', 'c1/own.webp'],
+            'user-dice-images': ['u1/shared.webp'],
+        };
+        refs.names.add('shared.webp');
+
+        expect(await planUserStorage('u1', ['c1'])).toEqual([
+            { bucket: 'user-dice-images', paths: ['u1/shared.webp'] },
+            { bucket: 'world-maps', paths: ['c1/own.webp'] },
+        ]);
+    });
 });
 
 describe('planUserStorage', () => {
