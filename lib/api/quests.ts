@@ -8,16 +8,16 @@ import {
 
 import type {
     ObjectiveState,
-    QuestInput,
     QuestList,
+    QuestSave,
     QuestView,
 } from '@/types/quests';
 
 export const getQuests = (id: string) => campaignGet<QuestList>(id, '/quests');
-export const saveQuest = (id: string, data: QuestInput, questId?: string) =>
-    questId
-        ? campaignPut<{ id: string }>(id, `/quests/${questId}`, data)
-        : campaignPost<{ id: string }>(id, '/quests', data);
+export const saveQuest = (id: string, quest: QuestSave) =>
+    quest.id === undefined
+        ? campaignPost<{ id: string }>(id, '/quests', quest.data)
+        : campaignPut<{ id: string }>(id, `/quests/${quest.id}`, quest.data);
 export const deleteQuest = (id: string, questId: string) =>
     campaignDelete(id, `/quests/${questId}`);
 export const trackQuest = (id: string, questId: string, tracked: boolean) =>

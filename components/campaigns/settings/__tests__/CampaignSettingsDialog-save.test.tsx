@@ -56,7 +56,7 @@ afterEach(() => {
 });
 
 describe('CampaignSettingsDialog save', () => {
-    it('sends every field, trimmed, and closes', async () => {
+    it('sends the changed fields, trimmed, and closes', async () => {
         const onOpenChange = renderDialog();
 
         type(s('name'), '  Dusk ');
@@ -77,10 +77,27 @@ describe('CampaignSettingsDialog save', () => {
             maxLevel: 1,
             allowPlayerEdit: false,
             critChoiceByDm: true,
-            acquaintancesEnabled: false,
-            mapLibraryEnabled: false,
             status: 'archived',
         });
+    });
+
+    it('leaves the other fields to whoever changed them meanwhile', async () => {
+        const onOpenChange = renderDialog();
+
+        type(s('name'), 'Dusk');
+        fireEvent.click(save());
+
+        await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
+        expect(updateCampaign).toHaveBeenCalledWith('c1', { name: 'Dusk' });
+    });
+
+    it('closes an untouched form without a request', () => {
+        const onOpenChange = renderDialog();
+
+        fireEvent.click(save());
+
+        expect(onOpenChange).toHaveBeenCalledWith(false);
+        expect(updateCampaign).not.toHaveBeenCalled();
     });
 
     it('needs a name', () => {
@@ -93,6 +110,7 @@ describe('CampaignSettingsDialog save', () => {
     it('shows why a save failed, then drops the message', async () => {
         const onOpenChange = renderDialog();
 
+        type(s('name'), 'Dusk');
         vi.mocked(updateCampaign).mockRejectedValueOnce(new Error('Too long'));
         fireEvent.click(save());
         expect(await screen.findByRole('alert')).toHaveTextContent('Too long');

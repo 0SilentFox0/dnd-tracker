@@ -149,6 +149,15 @@ describe('quest access boundary', () => {
         ).toBe(404);
         expect(mocks.update).not.toHaveBeenCalled();
     });
+    it('writes only the fields an update carries', async () => {
+        mocks.dm.mockResolvedValue({ ...actor, isDM: true });
+        mocks.findFirst.mockResolvedValue({ id: 'q' });
+        mocks.update.mockResolvedValue({ id: 'q' });
+
+        await saveQuestHandler(request({ notes: 'n' }), 'c', 'q');
+
+        expect(mocks.update.mock.calls[0][0].data).toEqual({ notes: 'n' });
+    });
     it('cannot track hidden quests and uses current user identity', async () => {
         mocks.findFirst.mockResolvedValue(null);
         expect(

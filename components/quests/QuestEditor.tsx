@@ -11,7 +11,10 @@ import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { MarkerPickerDialog } from '@/components/world/nav/MarkerPickerDialog';
 import { useConfirm } from '@/lib/hooks/common';
 import { useQuestActions } from '@/lib/hooks/quests';
-import { questInputOf } from '@/lib/utils/quests/quest-input';
+import {
+    changedQuestFields,
+    questInputOf,
+} from '@/lib/utils/quests/quest-input';
 import type { QuestInput, QuestView } from '@/types/quests';
 
 export function QuestEditor({
@@ -33,7 +36,9 @@ export function QuestEditor({
 
     const [picker, setPicker] = useState(false);
 
-    const [data, setData] = useState(() => questInputOf(quest));
+    const [seed] = useState(() => questInputOf(quest));
+
+    const [data, setData] = useState(seed);
 
     const pending = actions.save.isPending || actions.remove.isPending;
 
@@ -74,11 +79,19 @@ export function QuestEditor({
                     className="space-y-4"
                     onSubmit={async (event) => {
                         event.preventDefault();
+
+                        const changed = quest
+                            ? changedQuestFields(seed, data)
+                            : data;
+
+                        if (Object.keys(changed).length === 0) return onClose();
+
                         try {
-                            await actions.save.mutateAsync({
-                                data,
-                                id: quest?.id,
-                            });
+                            await actions.save.mutateAsync(
+                                quest
+                                    ? { data: changed, id: quest.id }
+                                    : { data, id: undefined }
+                            );
                             onClose();
                         } catch {}
                     }}

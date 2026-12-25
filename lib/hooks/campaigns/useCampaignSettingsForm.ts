@@ -15,6 +15,24 @@ const toFields = (c: CampaignSettings) => ({
 
 type Fields = ReturnType<typeof toFields>;
 
+const toBody = (fields: Fields) => ({
+    ...fields,
+    name: fields.name.trim(),
+    description: fields.description.trim() || null,
+});
+
+/** Only what this form changed: the rest may have been saved in another tab meanwhile */
+function changedSettings(
+    seed: Fields,
+    next: Fields
+): Partial<CampaignSettings> {
+    const before: Record<string, unknown> = toBody(seed);
+
+    return Object.fromEntries(
+        Object.entries(toBody(next)).filter(([k, v]) => before[k] !== v)
+    );
+}
+
 export interface CampaignSettingsForm {
     fields: Fields;
     set: <K extends keyof Fields>(key: K, value: Fields[K]) => void;
@@ -41,7 +59,9 @@ export function useCampaignSettingsForm(
 
     const confirm = useConfirm();
 
-    const [fields, setFields] = useState(() => toFields(campaign));
+    const [seed, setSeed] = useState(() => toFields(campaign));
+
+    const [fields, setFields] = useState(seed);
 
     const [error, setError] = useState<string | null>(null);
 
@@ -56,17 +76,18 @@ export function useCampaignSettingsForm(
         error,
         save: () => {
             setError(null);
-            update.mutate(
-                {
-                    ...fields,
-                    name: fields.name.trim(),
-                    description: fields.description.trim() || null,
+
+            const changed = changedSettings(seed, fields);
+
+            if (Object.keys(changed).length === 0) return onSaved();
+
+            update.mutate(changed, {
+                onSuccess: () => {
+                    setSeed(fields);
+                    onSaved();
                 },
-                {
-                    onSuccess: onSaved,
-                    onError: showError(tc('form.saveFailed')),
-                }
-            );
+                onError: showError(tc('form.saveFailed')),
+            });
         },
         remove: async () => {
             const ok = await confirm({

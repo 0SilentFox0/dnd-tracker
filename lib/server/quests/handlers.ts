@@ -7,12 +7,14 @@ import {
     questSchema,
     questStatusSchema,
     questTrackingSchema,
+    questUpdateSchema,
 } from '@/lib/schemas/quests';
 import { questScope, readQuests } from '@/lib/server/quests/store';
 import { requireCampaignAccess, requireDM } from '@/lib/utils/api/api-auth';
 import { errorResponse } from '@/lib/utils/api/api-response';
 import { handleApiError } from '@/lib/utils/api/error-handler';
 import { parseBody } from '@/lib/utils/api/parse-body';
+import type { QuestInput } from '@/types/quests';
 
 async function listQuestsImpl(campaignId: string) {
     const access = await requireCampaignAccess(campaignId, false);
@@ -31,7 +33,9 @@ async function saveQuestImpl(
 
     if (access instanceof NextResponse) return access;
 
-    const data = await parseBody(questSchema, req);
+    const data = questId
+        ? await parseBody(questUpdateSchema, req)
+        : await parseBody(questSchema, req);
 
     if (data instanceof NextResponse) return data;
 
@@ -55,15 +59,22 @@ async function saveQuestImpl(
 
     const { objectives, ...fields } = data;
 
-    const create = objectives.map((o, sortOrder) => ({ ...o, sortOrder }));
+    const create = objectives?.map((o, sortOrder) => ({ ...o, sortOrder }));
 
     const row = questId
         ? await prisma.quest.update({
               where: { id: questId, campaignId },
-              data: { ...fields, objectives: { deleteMany: {}, create } },
+              data: {
+                  ...fields,
+                  ...(create && { objectives: { deleteMany: {}, create } }),
+              },
           })
         : await prisma.quest.create({
-              data: { ...fields, campaignId, objectives: { create } },
+              data: {
+                  ...(fields as Omit<QuestInput, 'objectives'>),
+                  campaignId,
+                  objectives: { create },
+              },
           });
 
     return NextResponse.json({ id: row.id }, { status: questId ? 200 : 201 });

@@ -11,7 +11,7 @@ import {
     setQuestStatus,
     trackQuest,
 } from '@/lib/api/quests';
-import type { ObjectiveState, QuestInput, QuestView } from '@/types/quests';
+import type { ObjectiveState, QuestSave, QuestView } from '@/types/quests';
 
 export function useQuests(campaignId: string) {
     return useQuery({
@@ -27,8 +27,7 @@ export function useQuestActions(campaignId: string) {
         client.invalidateQueries({ queryKey: questKeys.list(campaignId) });
 
     const save = useMutation({
-        mutationFn: ({ data, id }: { data: QuestInput; id?: string }) =>
-            saveQuest(campaignId, data, id),
+        mutationFn: (quest: QuestSave) => saveQuest(campaignId, quest),
         onSuccess,
     });
 

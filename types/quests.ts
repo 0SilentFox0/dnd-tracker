@@ -1,4 +1,10 @@
-export type { QuestInput } from '@/lib/schemas/quests';
+import type { QuestInput } from '@/lib/schemas/quests';
+
+export type { QuestInput };
+/** A new quest is whole, an edit carries the changed fields */
+export type QuestSave =
+    | { id: undefined; data: QuestInput }
+    | { id: string; data: Partial<QuestInput> };
 export type QuestObjectiveView =
     | { hidden: true }
     | {

@@ -142,6 +142,9 @@ describe('CampaignSettingsDialog: оновлення з шаблону', () => {
 
     it('збереження не шле createdFromId та isTemplate', async () => {
         renderDialog({ createdFromId: 't1', isTemplate: true });
+        fireEvent.change(screen.getByLabelText('campaigns.settings.name'), {
+            target: { value: 'Dusk' },
+        });
         fireEvent.click(
             screen.getByRole('button', { name: 'common.actions.save' })
         );

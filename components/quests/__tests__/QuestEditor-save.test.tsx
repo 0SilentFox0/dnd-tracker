@@ -141,12 +141,9 @@ describe('QuestEditor save', () => {
             data: {
                 title: 'Title',
                 description: 'About',
-                kind: 'side',
-                status: 'failed',
                 visible: true,
                 notes: 'Secret',
                 reward: 'Gold',
-                markerId: 'm1',
                 objectives: [
                     {
                         title: 'First',
@@ -192,11 +189,34 @@ describe('QuestEditor save', () => {
         });
     });
 
+    it('leaves untouched fields to whoever changed them meanwhile', async () => {
+        render(<QuestEditor campaignId="c" quest={quest} onClose={vi.fn()} />);
+        type('quests.name', 'Title');
+        submit();
+
+        await waitFor(() => expect(save).toHaveBeenCalled());
+        expect(save).toHaveBeenCalledWith({
+            id: 'q1',
+            data: { title: 'Title' },
+        });
+    });
+
+    it('closes an untouched quest without a request', async () => {
+        const onClose = vi.fn();
+
+        render(<QuestEditor campaignId="c" quest={quest} onClose={onClose} />);
+        submit();
+
+        await waitFor(() => expect(onClose).toHaveBeenCalled());
+        expect(save).not.toHaveBeenCalled();
+    });
+
     it('stays open when the save fails', async () => {
         const onClose = vi.fn();
 
         save.mockRejectedValue(new Error('no'));
         render(<QuestEditor campaignId="c" quest={quest} onClose={onClose} />);
+        type('quests.name', 'Title');
         submit();
 
         await waitFor(() => expect(save).toHaveBeenCalled());
