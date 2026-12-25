@@ -48,7 +48,12 @@ function setup(initial = deck(T1), answer = true) {
         defaultOptions: { queries: { retry: false } },
     });
 
-    const notify = vi.fn(async () => answer);
+    // a "no" is the cancel button; closing the window without it is covered in the shared save table
+    const notify = vi.fn(async (question: { onCancel?: () => void }) => {
+        if (!answer) question.onCancel?.();
+
+        return answer;
+    });
 
     const wrapper = ({ children }: { children: ReactNode }) => (
         <QueryClientProvider client={client}>
