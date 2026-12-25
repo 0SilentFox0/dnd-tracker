@@ -2,24 +2,32 @@ import { fakeScene } from './fake-scene';
 
 import { makeEffect } from '@/lib/utils/abilities/__tests__/fixtures';
 import type { BattleParticipant } from '@/types/battle';
-import type { FogMode, GridPoint } from '@/types/battle-grid';
+import type { BattleMapConfig, FogMode, GridPoint } from '@/types/battle-grid';
 
-const MAP = { cols: 10, rows: 10, background: null, opacity: 0.3 };
+const MAP: BattleMapConfig = {
+    cols: 10,
+    rows: 10,
+    background: null,
+    opacity: 0.3,
+};
+
+export const DARK_MAP: BattleMapConfig = { ...MAP, ambientLight: 'darkness' };
 
 export interface FogCase {
     isDM?: boolean;
-    map?: typeof MAP | null;
+    map?: BattleMapConfig | null;
     fog?: FogMode;
     foeAt?: GridPoint;
     invisible?: boolean;
 }
 
-/** Cases in which the enemy stays a target; an empty `FogCase` hides it in the fog, one with the fog off in the dark */
+/** Cases in which the enemy stays a target; an empty `FogCase` hides it in the fog, `DARK_MAP` with the fog off in the dark */
 export const SEEN_CASES: [string, FogCase][] = [
     ['it stands in sight', { foeAt: { x: 4, y: 3 } }],
     ['the DM looks', { isDM: true }],
     ['there is no map', { map: null }],
     ['the fog is off', { fog: 'off', foeAt: { x: 4, y: 4 } }],
+    ['it found no room on a bright map', { fog: 'off' }],
     ['it is invisible', { fog: 'off', invisible: true }],
 ];
 

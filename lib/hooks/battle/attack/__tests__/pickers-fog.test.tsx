@@ -3,6 +3,7 @@ import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import {
+    DARK_MAP,
     type FogCase,
     fogScene,
     SEEN_CASES,
@@ -93,7 +94,7 @@ const coreOf = (given: FogCase) => {
 
 const HIDDEN_CASES: [string, FogCase, LogLine][] = [
     ['the fog', {}, IN_FOG],
-    ['the dark', { fog: 'off' }, OUT_OF_SIGHT],
+    ['the dark', { fog: 'off', map: DARK_MAP }, OUT_OF_SIGHT],
 ];
 
 describe.each(HIDDEN_CASES)('an enemy in %s', (_name, given, reason) => {

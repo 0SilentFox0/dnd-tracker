@@ -2,8 +2,10 @@ import { textRef } from '@/lib/i18n/text-ref';
 import { fogModeOf } from '@/lib/utils/battle/fog/participant-visibility';
 import { occupiesCells } from '@/lib/utils/battle/grid/occupancy';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
+import { hasMapMode } from '@/lib/utils/battle/modes/registry';
 import { canInteract, isOffMap } from '@/lib/utils/battle/participant/off-map';
 import { isUnseenInvisible } from '@/lib/utils/battle/vision/invisible';
+import { isDimmed } from '@/lib/utils/battle/vision/lit-sees';
 import { LIGHT_TEXTS } from '@/lib/utils/battle/vision/texts';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, BattleMapState } from '@/types/battle-grid';
@@ -39,7 +41,8 @@ export function unseenPlaceReason(
     )
         return null;
 
-    return fogModeOf({ map, fog: mapState?.fog }) === 'off'
-        ? OUT_OF_SIGHT
-        : IN_FOG;
+    if (fogModeOf({ map, fog: mapState?.fog }) !== 'off') return IN_FOG;
+
+    // on a bright map nothing hides an enemy, it found no room to stand
+    return isDimmed(map) || hasMapMode(map) ? OUT_OF_SIGHT : null;
 }
