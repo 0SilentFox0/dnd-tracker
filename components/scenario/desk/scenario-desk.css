@@ -99,6 +99,7 @@ html[data-palette="parchment"] .sd-banner::before { background: linear-gradient(
   --sd-panel: #f6efe1; --sd-panel-a: #faf5ea; --sd-panel-b: #f0e7d6;
   --sd-inset: color-mix(in srgb, var(--ink) 8%, transparent);
   --sd-glow: none;
+  --muted-foreground: var(--ink-soft);
 }
 .scenario-book[data-theme="dark"], html.dark .scenario-book:not([data-theme]) {
   --sd-gold-hi: #f0cf85; --sd-cap-ink: #f0cf85; --sd-label: var(--sd-gold);
@@ -273,10 +274,10 @@ a.sd-scene:hover { border-color: var(--sd-line); background: var(--sd-gold-tint)
 
 /* hud utilities resolve tokens at :root, so the themed book re-points them for the context rail and the sheets */
 .scenario-book .sd-ctx, .scenario-book [data-slot="side-sheet"] {
-  --color-hud-ink: var(--sd-ink); --color-hud-text: var(--sd-text); --color-hud-bone: var(--sd-text); --color-hud-muted: var(--sd-muted); --color-hud-faint: var(--sd-faint);
+  --color-hud-ink: var(--sd-ink); --color-hud-text: var(--sd-text); --color-hud-bone: var(--sd-text); --color-hud-soft: var(--sd-muted); --color-hud-muted: var(--sd-muted); --color-hud-faint: var(--sd-faint);
   --color-hud-rule: var(--sd-line); --color-hud-line: var(--sd-line-hi); --color-hud-edge: var(--sd-line-hi); --color-hud-edge-faint: var(--sd-line);
   --color-hud-accent: var(--sd-gold); --color-hud-accent-fg: var(--sd-gold-hi);
-  --color-hud-panel: var(--sd-panel); --color-hud-surface: var(--sd-panel); --color-hud-panel-2: color-mix(in srgb, var(--sd-panel) 90%, var(--sd-ink)); --color-hud-raised: color-mix(in srgb, var(--sd-panel) 90%, var(--sd-ink)); --color-hud-field: color-mix(in srgb, var(--ink) 8%, var(--sd-panel));
+  --color-hud-panel: var(--sd-panel); --color-hud-surface: var(--sd-panel); --color-hud-panel-2: color-mix(in srgb, var(--sd-panel) 90%, var(--sd-ink)); --color-hud-raised: color-mix(in srgb, var(--sd-panel) 90%, var(--sd-ink)); --color-hud-field: color-mix(in srgb, var(--ink) 8%, var(--sd-panel)); --color-hud-inset: var(--color-hud-field);
   --hud-ink: var(--sd-ink); --hud-text: var(--sd-text); --hud-muted: var(--sd-muted); --hud-rule: var(--sd-line); --hud-line: var(--sd-line-hi);
   --show-rule: var(--sd-line); --show-accent: var(--sd-gold); --show-muted: var(--sd-muted);
   /* the shared ds-panel (sound widget) reads --palette-* */

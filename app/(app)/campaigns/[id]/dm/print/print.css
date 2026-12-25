@@ -28,6 +28,33 @@
   --input: oklch(0.82 0.004 286.32);
   --ring: oklch(0.55 0.16 13.428);
 
+  /* hud utilities resolve their tokens at :root, so the paper re-points them */
+  --color-hud-ink: #18181b;
+  --color-hud-text: #18181b;
+  --color-hud-bone: #18181b;
+  --color-hud-soft: #52525b;
+  --color-hud-muted: #52525b;
+  --color-hud-faint: #52525b;
+  --color-hud-accent: #7a5a0e;
+  --color-hud-accent-fg: #6f5110;
+  --color-hud-line: #c4c4c9;
+  --color-hud-edge: #c4c4c9;
+  --color-hud-rule: #dcdce0;
+  --color-hud-edge-faint: #dcdce0;
+  --color-hud-inset: #f4f4f5;
+  --color-hud-field: #f4f4f5;
+  --color-hud-panel: #ffffff;
+  --color-hud-panel-2: #f4f4f5;
+  --color-hud-raised: #f4f4f5;
+  --hud-ink: #18181b;
+  --hud-text: #18181b;
+  --hud-muted: #52525b;
+  --palette-panel: #ffffff;
+  --palette-panel-2: #f4f4f5;
+  --palette-inset: #f4f4f5;
+  --hud-sh: inset 0 0 0 1px #dcdce0;
+  --hud-sh-btn: none;
+
   background: white;
   color: oklch(0.141 0.005 285.823);
   min-height: 100vh;

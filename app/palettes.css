@@ -116,6 +116,13 @@ html[data-palette] .spellbook-dialog input:not([type="checkbox"]):not([type="rad
 html[data-palette] .spellbook-dialog [class*="border-white/"] { border-color: color-mix(in srgb, var(--book-ink) 35%, transparent); }
 html[data-palette] .spellbook-dialog .spell-book-action { border-color: var(--book-accent); background: var(--book-accent); color: var(--book-page); }
 html[data-palette] .spell-book { background-color: var(--book-page); color: var(--book-ink); box-shadow: inset 14px 0 18px -10px color-mix(in srgb, var(--book-ink) 32%, transparent); }
+/* hud utilities resolve their tokens at :root and the dialog around the page has light ink: controls on the page write in book ink */
+html[data-palette] .spell-book {
+  --ink: var(--book-ink); --bone: var(--book-ink); --hud-ink: var(--book-ink); --hud-text: var(--book-ink); --hud-bone: var(--book-ink); --hud-muted: var(--book-muted); --muted-foreground: var(--book-muted);
+  --color-hud-ink: var(--book-ink); --color-hud-text: var(--book-ink); --color-hud-bone: var(--book-ink); --color-hud-soft: var(--book-muted); --color-hud-muted: var(--book-muted); --color-hud-faint: var(--book-muted); --color-hud-accent-fg: var(--book-accent-ink);
+  --color-hud-line: color-mix(in srgb, var(--book-ink) 35%, transparent); --color-hud-edge: var(--color-hud-line); --color-hud-rule: color-mix(in srgb, var(--book-ink) 20%, transparent); --color-hud-edge-faint: var(--color-hud-rule);
+  --color-hud-inset: color-mix(in srgb, var(--book-ink) 4%, var(--book-page)); --color-hud-field: var(--color-hud-inset); --color-hud-panel: var(--book-page); --color-hud-panel-2: var(--color-hud-inset); --color-hud-raised: var(--color-hud-inset);
+}
 html[data-palette] .spell-book .spell-book-rule { background-color: color-mix(in srgb, var(--book-ink) 65%, transparent); }
 html[data-palette] .spell-book .spell-book-accent { color: var(--book-accent-ink); }
 html[data-palette] .spell-book-accent { color: var(--book-accent-ink); }
