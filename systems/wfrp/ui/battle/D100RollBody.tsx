@@ -18,7 +18,7 @@ import { HudButton } from '@/components/hud';
 import type { RollBodyProps } from '@/components/systems/types';
 import { useText } from '@/lib/hooks/systems-kit';
 import { cn } from '@/lib/utils';
-import { lockedRollSource } from '@/lib/utils/battle/flows/attack-flow';
+import { lockedRollSource } from '@/lib/utils/systems-kit/battle-view';
 
 export function D100RollBody({
     wizard: { state, view, actions },

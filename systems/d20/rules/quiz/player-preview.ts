@@ -1,10 +1,7 @@
 import { buildDraftPreview } from './draft-preview';
 
-import {
-    type FeatureSources,
-    heroFeatures,
-} from '@/lib/utils/characters/quiz/features';
-import { heroPortrait } from '@/lib/utils/characters/quiz/preview';
+import { type FeatureSources, heroFeatures } from '@/lib/utils/systems-kit/hero';
+import { heroPortrait } from '@/lib/utils/systems-kit/hero';
 import type { DraftInput } from '@/types/characters';
 import type { HeroFeature } from '@/types/quiz';
 

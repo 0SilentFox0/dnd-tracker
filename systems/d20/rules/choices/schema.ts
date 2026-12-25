@@ -1,12 +1,8 @@
 import { z } from 'zod';
 
 import { LIST_LIMITS } from '@/lib/constants/list-limits';
-import {
-    BackgroundSelectionFields,
-    CharacterFeatsSchema,
-    PicksSchema,
-} from '@/lib/schemas/choices';
 import { boundedRecord } from '@/lib/utils/common/bounded-record';
+import { BackgroundSelectionFields, CharacterFeatsSchema, PicksSchema } from '@/lib/utils/systems-kit/schemas';
 
 export const ChoicesBodySchema = z
     .object({

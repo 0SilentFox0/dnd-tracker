@@ -11,8 +11,7 @@ import {
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CharacterLogKind } from '@/lib/constants/character-log';
-import { characteristicsPatch } from '@/lib/server/characters/core/characteristics-patch';
-import { notifyCharacterOwners } from '@/lib/server/notifications/notify';
+import { notifyCharacterOwners } from '@/lib/server/systems/kit';
 import {
     assertNotInActiveBattle,
     ContentError,
@@ -24,19 +23,20 @@ import {
     requireCharacterRecord,
     writeCharacterLog,
 } from '@/lib/server/systems/kit';
-import { PUBLIC_USER_SELECT } from '@/lib/server/users/db-user';
+import { PUBLIC_USER_SELECT } from '@/lib/server/systems/kit';
 import { hasPicks } from '@/lib/utils/characters/choices';
-import { seenLevelOnLevelChange } from '@/lib/utils/characters/seen-level';
-import { levelNotificationEvents } from '@/lib/utils/notifications/events';
 import {
     columnViewDto,
     withColumnView,
 } from '@/lib/utils/rules/systems/column-view';
 import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
+import { seenLevelOnLevelChange } from '@/lib/utils/systems-kit/hero';
+import { levelNotificationEvents } from '@/lib/utils/systems-kit/items';
 import { choicesStateOf } from '@/systems/d20/rules/choices/state';
 import { applyLevelGain } from '@/systems/d20/rules/level-up/apply-level-gain';
 import { loadRaceProgression } from '@/systems/d20/server/hero/race-slots';
 import { resolveCharacterChoices } from '@/systems/d20/server/hero/resolve-choices';
+import { characteristicsPatch } from '@/systems/d20/server/operations/characteristics-patch';
 
 type Gate = Exclude<
     Awaited<ReturnType<typeof requireCharacterRecord>>,

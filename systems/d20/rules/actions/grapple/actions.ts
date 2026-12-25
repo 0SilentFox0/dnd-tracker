@@ -2,8 +2,6 @@ import { contest } from './contest';
 import { grappleKey } from './links';
 import type { GrappleActionInput, GrappleActionResult } from './types';
 
-import { reject } from '@/lib/utils/battle/actions/errors';
-import { pushAway } from '@/lib/utils/battle/grid/push';
 import {
     actionReason,
     conditionSourceIds,
@@ -15,6 +13,8 @@ import {
     replaceParticipant,
     textRef,
 } from '@/lib/utils/battle/kit';
+import { pushAway } from '@/lib/utils/systems-kit/battle';
+import { reject } from '@/systems/d20/rules/actions/errors';
 import { tooBigToHold } from '@/systems/d20/rules/actions/size-limit';
 import { D20_CONDITION_SET } from '@/systems/d20/rules/conditions';
 import type { BattleParticipant } from '@/types/battle';

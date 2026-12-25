@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { urlField } from '@/lib/schemas/common';
+import { urlField } from '@/lib/utils/systems-kit/schemas';
 import {
     MAIN_SKILL_NAME_MAX,
     MAIN_SKILL_ROLES,

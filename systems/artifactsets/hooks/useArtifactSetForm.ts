@@ -12,8 +12,8 @@ import {
     useArtifactsList,
     useTranslator,
 } from '@/lib/hooks/systems-kit';
-import { filterArtifactsSelectableForSet } from '@/lib/utils/artifacts/artifact-set-form';
 import type { Ability } from '@/lib/utils/battle/kit';
+import { filterArtifactsSelectableForSet } from '@/systems/artifactsets/rules/set-form';
 
 export interface ArtifactSetFormInitial {
     name?: string;

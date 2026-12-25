@@ -10,7 +10,7 @@ import {
     prisma,
     writeCharacterLog,
 } from '@/lib/server/systems/kit';
-import { rerollTokenOn } from '@/lib/utils/rules/reroll-token-on';
+import { rerollTokenOn } from '@/lib/server/systems/kit';
 import { storedColumnUpdate } from '@/lib/utils/rules/systems/stored-columns';
 
 export async function setInspiration(

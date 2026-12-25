@@ -1,7 +1,6 @@
 import { D20_REACH } from '../attack/ability';
 
 import { AttackType, EffectMarker } from '@/lib/constants/battle';
-import { getDisabledAttackKinds } from '@/lib/utils/battle/attack/disabled-attacks';
 import {
     actionReason,
     attackKindOf,
@@ -9,6 +8,7 @@ import {
     hasEffectMarker,
     isActive,
 } from '@/lib/utils/battle/kit';
+import { getDisabledAttackKinds } from '@/lib/utils/systems-kit/battle';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 

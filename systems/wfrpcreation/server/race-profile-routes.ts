@@ -2,8 +2,8 @@ import { NextResponse } from 'next/server';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { errorResponse } from '@/lib/server/systems/kit';
+import { PRIVATE_NO_STORE_HEADERS } from '@/lib/server/systems/kit';
 import type { SystemHandler } from '@/lib/server/systems/types';
-import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/cache-headers';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { SpeciesProfileSchema } from '@/systems/wfrp/rules/public';
 import type { SpeciesProfile } from '@/systems/wfrpcreation/rules';

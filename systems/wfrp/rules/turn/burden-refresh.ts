@@ -4,8 +4,8 @@ import { burdenedMove } from '../equipment/encumbrance';
 import { PARTICIPANT_SLOT } from '../slots';
 
 import { findParticipant, replaceParticipant } from '@/lib/utils/battle/kit';
-import { consumableSpend } from '@/lib/utils/items/consumables';
 import type { TurnHook, TurnStartCtx } from '@/lib/utils/rules/systems/types';
+import { consumableSpend } from '@/lib/utils/systems-kit/items';
 
 /** Consumables spent in battle lighten the pack (p299): the tier and its Agility penalty are re-derived at the turn start */
 export const wfrpBurdenRefresh: TurnHook<TurnStartCtx> = (ctx) => {

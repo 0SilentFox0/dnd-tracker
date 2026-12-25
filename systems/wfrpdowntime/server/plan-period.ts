@@ -6,7 +6,7 @@ import {
     ContentError,
 } from '@/lib/server/systems/kit';
 import { characterBaseHp } from '@/lib/utils/battle/kit';
-import { applyStashAction } from '@/lib/utils/inventory/stash-actions';
+import { applyStashAction } from '@/lib/utils/systems-kit/items';
 import { keepForeign, readCharacteristics } from '@/systems/wfrp/rules/public';
 import {
     loadTalentFeats,

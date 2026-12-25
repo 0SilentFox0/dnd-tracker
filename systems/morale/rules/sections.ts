@@ -1,9 +1,7 @@
 import { z } from 'zod';
 
-import {
-    itemsFromShape,
-    type SectionsContribution,
-} from '@/lib/utils/rules/sections';
+import { type SectionsContribution } from '@/lib/utils/battle/kit';
+import { itemsFromShape } from '@/lib/utils/systems-kit/rules';
 
 export const MoraleRulesSchema = z.strictObject({
     enabled: z.boolean(),

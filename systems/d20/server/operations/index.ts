@@ -5,12 +5,9 @@ import { LevelUpBodySchema } from './class-level-up';
 import { hitDiceOperation } from './hit-dice';
 import { levelUpOperation } from './level-up';
 
-import {
-    arcaneRecoverySchema,
-    hitDieSchema,
-} from '@/lib/schemas/out-of-combat';
 import { asSystemOperation, withCharacterId } from '@/lib/server/systems/kit';
 import type { SystemOperation } from '@/lib/server/systems/types';
+import { arcaneRecoverySchema, hitDieSchema } from '@/lib/utils/systems-kit/schemas';
 
 export const D20_OPERATIONS: Record<string, SystemOperation> = {
     'level-up': {

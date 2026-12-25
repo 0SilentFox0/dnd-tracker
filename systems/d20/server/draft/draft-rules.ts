@@ -1,10 +1,6 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CampaignRole } from '@/lib/constants/campaigns';
-import {
-    type AbilityMethod,
-    type AbilityScores,
-    validateAbilityScores,
-} from '@/lib/utils/characters/generate';
+import { type AbilityMethod, type AbilityScores, validateAbilityScores } from '@/lib/utils/systems-kit/hero-generate';
 
 export function draftRejection({
     role,

@@ -6,7 +6,6 @@ import { tooBigToHold } from './size-limit';
 import { stanchTargets } from './stanch';
 import { studiableZones, studyEffects } from './study';
 
-import type { CunningActionKey } from '@/lib/utils/abilities/schema/kinds';
 import {
     actionReason,
     baseMovement,
@@ -24,7 +23,8 @@ import {
     type Ruleset,
     withSelf,
 } from '@/lib/utils/battle/kit';
-import { restrictedActionBlock } from '@/lib/utils/battle/participant/restricted-actions';
+import type { CunningActionKey } from '@/lib/utils/systems-kit/ability-schema';
+import { restrictedActionBlock } from '@/lib/utils/systems-kit/battle';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';

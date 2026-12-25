@@ -2,11 +2,9 @@ import { z } from 'zod';
 
 import { AttackType } from '@/lib/constants/battle';
 import { MAX_CLASS_LEVEL } from '@/lib/constants/classes';
+import { type SectionsContribution } from '@/lib/utils/battle/kit';
 import { boundedRecord } from '@/lib/utils/common/bounded-record';
-import {
-    itemsFromShape,
-    type SectionsContribution,
-} from '@/lib/utils/rules/sections';
+import { itemsFromShape } from '@/lib/utils/systems-kit/rules';
 import { getHeroDamageDiceForLevel } from '@/systems/heroscaling/constants/level-dice';
 
 const level = z.string().regex(/^([1-9]|1\d|20)$/);

@@ -1,9 +1,7 @@
 import type { z } from 'zod';
 
-import {
-    itemsFromShape,
-    type SectionsContribution,
-} from '@/lib/utils/rules/sections';
+import { type SectionsContribution } from '@/lib/utils/battle/kit';
+import { itemsFromShape } from '@/lib/utils/systems-kit/rules';
 import { DEFAULT_ADVANCEMENT_RULES } from '@/systems/wfrpcareers/rules/advancement/rules';
 import { AdvancementRulesSchema } from '@/systems/wfrpcareers/rules/advancement/schema';
 

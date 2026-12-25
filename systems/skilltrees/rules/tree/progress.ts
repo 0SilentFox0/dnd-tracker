@@ -1,6 +1,6 @@
 import type { TreeNodes } from './types';
 
-import type { SkillTreeProgress } from '@/lib/schemas/prisma-json';
+import type { SkillTreeProgress } from '@/lib/utils/systems-kit/schemas';
 
 type Entry = {
     level?: 'basic' | 'advanced' | 'expert';

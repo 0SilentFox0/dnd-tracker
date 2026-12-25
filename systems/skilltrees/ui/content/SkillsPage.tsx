@@ -5,7 +5,7 @@ import { SkillsPrint, type SkillsPrintProps } from './skills/SkillsPrint';
 
 import { ReadOnlyContent } from '@/components/common/shell/ReadOnlyContent';
 import type { DmPageProps } from '@/components/systems/types';
-import { SeedQuery } from '@/lib/providers/prefetched-query-client';
+import { SeedQuery } from '@/lib/hooks/systems-kit';
 import { skillKeys } from '@/systems/skilltrees/hooks';
 import type { MainSkill, Skill } from '@/systems/skilltrees/types';
 import type { IdName } from '@/types/common';

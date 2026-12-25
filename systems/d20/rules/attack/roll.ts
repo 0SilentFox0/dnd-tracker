@@ -2,12 +2,6 @@ import { D20_PROFICIENCY } from '../saves';
 import { D20_REACH, d20AttackAbility } from './ability';
 
 import {
-    attackBonusOf,
-    attackDiceOf,
-    type AttackMathSystem,
-    type RollMode,
-} from '@/lib/utils/battle/attack/bonus-math';
-import {
     type AttackRollResult,
     type CritPicker,
     critThresholdOf,
@@ -21,6 +15,7 @@ import {
 } from '@/lib/utils/battle/kit';
 import { rollDie } from '@/lib/utils/common/dice';
 import { pick, rngOf } from '@/lib/utils/common/rng';
+import { attackBonusOf, attackDiceOf, type AttackMathSystem, type RollMode } from '@/lib/utils/systems-kit/battle';
 import { d20CritCatalog } from '@/systems/d20/rules/crit/catalog';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 import type { CriticalEffect, CritKind } from '@/types/battle-crits';

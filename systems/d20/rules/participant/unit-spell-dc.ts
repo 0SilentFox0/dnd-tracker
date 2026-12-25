@@ -3,7 +3,7 @@ import type {
     ParticipantPart,
     UnitPartRow,
 } from '@/lib/utils/rules/systems/types';
-import { monsterSaveDc } from '@/lib/utils/units/monster';
+import { monsterSaveDc } from '@/lib/utils/systems-kit/hero';
 import { isStatblockUnit } from '@/systems/d20/rules/participant/unit-statblock';
 import type { Unit } from '@/types/units';
 

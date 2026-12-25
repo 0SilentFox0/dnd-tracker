@@ -1,9 +1,6 @@
 import type { DefenseCtx } from '@/components/systems/types';
 import { getEffectiveArmorClass } from '@/lib/utils/battle/kit';
-import {
-    formatKnownArmorClass,
-    resolveKnownArmorClass,
-} from '@/lib/utils/battle/view';
+import { formatKnownArmorClass, resolveKnownArmorClass } from '@/lib/utils/systems-kit/battle-view';
 import type { BattleParticipant } from '@/types/battle';
 
 export const d20Defense = (p: BattleParticipant, ctx: DefenseCtx): string =>

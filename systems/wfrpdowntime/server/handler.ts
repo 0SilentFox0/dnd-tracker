@@ -2,13 +2,13 @@ import { randomUUID } from 'node:crypto';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CharacterStatus } from '@/lib/constants/characters';
-import { bakedStatsFor } from '@/lib/server/characters/operations/list-baked-stats';
 import {
     assertNotInActiveBattle,
     type CampaignAccessResult,
     type CharacterGate,
     ContentError,
 } from '@/lib/server/systems/kit';
+import { bakedStatsFor } from '@/lib/server/systems/kit/hero';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import {
     editionOf,

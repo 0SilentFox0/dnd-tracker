@@ -1,4 +1,4 @@
-import { ruleErrorOf } from '@/lib/utils/battle/store/errors';
+import { ruleErrorOf } from '@/lib/utils/systems-kit/battle';
 import type { LogLine } from '@/types/text';
 
 export const reject = (reason: LogLine): never => {

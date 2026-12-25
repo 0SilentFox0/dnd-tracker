@@ -1,9 +1,4 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { reject } from '@/lib/utils/battle/actions/errors';
-import { assertAttackAllowed } from '@/lib/utils/battle/attack/assert-allowed';
-import { getDisabledAttackKinds } from '@/lib/utils/battle/attack/disabled-attacks';
-import { resolveServerAttack } from '@/lib/utils/battle/attack/server-attack';
-import { attackReachError } from '@/lib/utils/battle/grid/reach-check';
 import {
     type ActionFlow,
     actionReason,
@@ -15,6 +10,11 @@ import {
 } from '@/lib/utils/battle/kit';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
+import { assertAttackAllowed } from '@/lib/utils/systems-kit/battle';
+import { getDisabledAttackKinds } from '@/lib/utils/systems-kit/battle';
+import { resolveServerAttack } from '@/lib/utils/systems-kit/battle';
+import { attackReachError } from '@/lib/utils/systems-kit/battle';
+import { reject } from '@/systems/d20/rules/actions/errors';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleAction } from '@/types/battle-actions';
 import type { BattleMapConfig } from '@/types/battle-grid';

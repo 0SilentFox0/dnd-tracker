@@ -6,7 +6,7 @@ import { Disclosure } from '@/components/ui/disclosure';
 import { Label } from '@/components/ui/label';
 import { SwitchField } from '@/components/ui/switch-field';
 import { useTranslator } from '@/lib/hooks/systems-kit';
-import type { AttributeEntry } from '@/lib/utils/spells/model/schema';
+import type { AttributeEntry } from '@/lib/utils/battle/kit';
 import { AttributeSelect } from '@/systems/wfrpmagic/ui/spells/AttributeSelect';
 import { TEST_OPTIONS } from '@/systems/wfrpmagic/ui/spells/ResistTestFields';
 import { RoundTestFields } from '@/systems/wfrpmagic/ui/spells/RoundTestFields';

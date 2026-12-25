@@ -1,17 +1,11 @@
 import { z } from 'zod';
 
-import { CUSTOM_CONDITION_KEY_RE } from '@/lib/utils/abilities/schema/kinds';
+import { type SectionsContribution } from '@/lib/utils/battle/kit';
 import { isRecord } from '@/lib/utils/common/is-record';
-import { sectionItems } from '@/lib/utils/rules/section-items';
-import {
-    CRITICALS_ORDER_MESSAGE,
-    INITIATIVE_ORDER_MESSAGE,
-} from '@/lib/utils/rules/section-shapes';
-import {
-    RulesMergeError,
-    type RulesSection,
-    type SectionsContribution,
-} from '@/lib/utils/rules/sections';
+import { CUSTOM_CONDITION_KEY_RE } from '@/lib/utils/systems-kit/ability-schema';
+import { sectionItems } from '@/lib/utils/systems-kit/rules';
+import { CRITICALS_ORDER_MESSAGE, INITIATIVE_ORDER_MESSAGE } from '@/lib/utils/systems-kit/rules';
+import { RulesMergeError, type RulesSection } from '@/lib/utils/systems-kit/rules';
 
 const customKey = (c: unknown) => (isRecord(c) ? String(c.key) : undefined);
 

@@ -5,7 +5,7 @@ import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { useTranslator } from '@/lib/hooks/systems-kit';
 import { SPELL_MAGIC_KINDS } from '@/lib/utils/battle/kit';
-import type { DEFAULT_SPELL_MAGIC } from '@/lib/utils/spells/model/form';
+import type { DEFAULT_SPELL_MAGIC } from '@/lib/utils/systems-kit/spells';
 import { CHARACTERISTIC_KEYS } from '@/systems/wfrp/rules/public';
 
 const OVERCAST_KEYS = ['none', 'dice', 'targets'] as const;

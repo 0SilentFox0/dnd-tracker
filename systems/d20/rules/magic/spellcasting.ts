@@ -4,8 +4,8 @@ import {
     getSpellAttackBonus,
     getSpellSaveDC,
 } from '@/lib/utils/common/calculations';
-import { SECTION_DEFAULTS } from '@/lib/utils/rules/defaults';
 import type { SpellcastingInput } from '@/lib/utils/rules/systems/types';
+import { SECTION_DEFAULTS } from '@/lib/utils/systems-kit/rules';
 import { proficiencyForLevel } from '@/systems/d20/rules/proficiency/level';
 import type { AbilityKey } from '@/types/characters';
 

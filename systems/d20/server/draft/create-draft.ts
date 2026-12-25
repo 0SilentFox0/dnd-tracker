@@ -7,11 +7,8 @@ import { draftFields } from './draft-data';
 import { resolveDraftParts } from './draft-resolve';
 import { draftRejection } from './draft-rules';
 
-import {
-    countPlayerCharacters,
-    insertPlayerDraft,
-} from '@/lib/server/characters/draft-store';
 import { errorResponse } from '@/lib/server/systems/kit';
+import { countPlayerCharacters, insertPlayerDraft } from '@/lib/server/systems/kit/hero';
 import type { SystemDrafts } from '@/lib/server/systems/types';
 import { heroInitiativeRange } from '@/lib/utils/battle/kit';
 import { columnViewDto } from '@/lib/utils/rules/systems/column-view';

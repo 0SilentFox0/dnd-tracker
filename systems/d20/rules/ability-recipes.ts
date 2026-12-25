@@ -1,16 +1,7 @@
 import { CONDITION_5E_KEYS } from './conditions/keys';
 
-import {
-    ability,
-    both,
-    dual,
-    fx,
-    num,
-    PASSIVE,
-    range,
-    rounds,
-} from '@/lib/utils/abilities/templates/kit';
 import { CONDITION_KEYS, type Recipe } from '@/lib/utils/battle/kit';
+import { ability, both, dual, fx, num, PASSIVE, range, rounds } from '@/lib/utils/systems-kit/ability-templates';
 
 export const D20_ABILITY_RECIPES: readonly Recipe[] = [
     {

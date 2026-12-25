@@ -1,6 +1,6 @@
-import { resolveAbilities } from '@/lib/utils/abilities/build/resolve';
-import type { AbilitySourceHook } from '@/lib/utils/abilities/build/source-types';
-import { ownerAbilities } from '@/lib/utils/abilities/read';
+import type { AbilitySourceHook } from '@/lib/utils/systems-kit/ability-sources';
+import { resolveAbilities } from '@/lib/utils/systems-kit/ability-sources';
+import { ownerAbilities } from '@/lib/utils/systems-kit/ability-sources';
 
 export const ARTIFACTSETS_ABILITY_SOURCES: readonly AbilitySourceHook[] = [
     {

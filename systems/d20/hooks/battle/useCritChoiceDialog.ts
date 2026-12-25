@@ -6,8 +6,8 @@ import {
     useBattleSceneData,
     useBattleSceneStatus,
 } from '@/lib/hooks/systems-kit';
-import { critCatalogOf } from '@/lib/utils/battle/attack/crit-rules';
 import { asShownCrit, type CritTrigger } from '@/lib/utils/battle/kit';
+import { critCatalogOf } from '@/lib/utils/systems-kit/battle';
 import { critChoiceOp } from '@/systems/d20/api/battle';
 import { useRiderRows } from '@/systems/d20/hooks/battle/useRiderChoiceDialog';
 import type { CriticalEffect } from '@/types/battle-crits';

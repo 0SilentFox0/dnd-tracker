@@ -1,5 +1,5 @@
-import { liveActiveEffects } from '@/lib/utils/abilities/engine/effects/zone-effects';
 import { type FlagKey, resolvedAbilitiesOf } from '@/lib/utils/battle/kit';
+import { liveActiveEffects } from '@/lib/utils/systems-kit/abilities';
 import { clampMorale, moraleCapOf } from '@/systems/morale/rules/cap';
 import { moraleOf } from '@/systems/morale/rules/participant-ext';
 import type { BattleParticipant } from '@/types/battle';

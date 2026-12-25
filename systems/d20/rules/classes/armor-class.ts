@@ -1,5 +1,3 @@
-import { armorDexCap } from '@/lib/utils/artifacts/armor-row';
-import { wornArmor } from '@/lib/utils/artifacts/worn-armor';
 import {
     type Effect,
     joinLines,
@@ -7,6 +5,8 @@ import {
     textRef,
 } from '@/lib/utils/battle/kit';
 import { signed } from '@/lib/utils/common/format';
+import { armorDexCap } from '@/lib/utils/systems-kit/items';
+import { wornArmor } from '@/lib/utils/systems-kit/items';
 import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
 import type { SheetLine } from '@/types/character-sheet';

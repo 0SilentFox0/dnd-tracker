@@ -13,9 +13,9 @@ import {
     prisma,
     ReferenceKind,
 } from '@/lib/server/systems/kit';
-import { columnRefIssues } from '@/lib/utils/abilities/class-columns';
 import { choiceSpellIds } from '@/lib/utils/characters/choices';
 import { toInputJson } from '@/lib/utils/common/json';
+import { columnRefIssues } from '@/lib/utils/systems-kit/abilities';
 import { toGameClassData } from '@/systems/d20/rules/classes/row';
 import {
     choiceColumnIssues,

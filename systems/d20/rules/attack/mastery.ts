@@ -2,7 +2,6 @@ import { D20_PROFICIENCY, D20_SAVES } from '../saves';
 import { d20AttackAbility } from './ability';
 
 import { AttackType } from '@/lib/constants/battle';
-import { applyEffect } from '@/lib/utils/abilities/registry/effects';
 import {
     applyFlowDamage,
     applyRawDamage,
@@ -18,12 +17,13 @@ import {
     textRef,
     upsertLabeled,
 } from '@/lib/utils/battle/kit';
-import { applyResistance } from '@/lib/utils/battle/resistance';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type {
     MasteryHooks,
     MasteryStrikeCtx,
 } from '@/lib/utils/rules/systems/types';
+import { applyEffect } from '@/lib/utils/systems-kit/abilities';
+import { applyResistance } from '@/lib/utils/systems-kit/battle';
 import type { WeaponMastery } from '@/systems/d20/constants/weapon-mastery';
 import { activeMastery } from '@/systems/d20/rules/attack/weapon-mastery/mastery';
 import {

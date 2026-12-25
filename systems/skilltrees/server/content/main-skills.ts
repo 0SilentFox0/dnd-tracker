@@ -5,13 +5,13 @@ import { getCachedMainSkills } from './queries';
 
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { detachRefs } from '@/lib/server/content/detach-refs';
 import {
     assertCampaignRefs,
     defineResource,
     prisma,
     ReferenceKind,
 } from '@/lib/server/systems/kit';
+import { detachRefs } from '@/lib/server/systems/kit/content';
 import {
     createMainSkillSchema,
     updateMainSkillSchema,

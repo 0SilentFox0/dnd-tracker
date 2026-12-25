@@ -6,10 +6,7 @@ import { Section } from '@/components/battle/participants/Section';
 import type { ParticipantStatsProps } from '@/components/systems/types';
 import { useBattleSceneData } from '@/lib/hooks/systems-kit';
 import { getEffectiveArmorClass } from '@/lib/utils/battle/kit';
-import {
-    formatKnownArmorClass,
-    resolveKnownArmorClass,
-} from '@/lib/utils/battle/view';
+import { formatKnownArmorClass, resolveKnownArmorClass } from '@/lib/utils/systems-kit/battle-view';
 
 export function ParticipantStats({
     participant,

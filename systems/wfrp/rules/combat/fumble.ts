@@ -13,7 +13,6 @@ import { canonWeaponUse } from './weapon-use';
 import { attackWearKey, wearWeapon } from './weapon-wear';
 
 import { EffectMarker } from '@/lib/constants/battle';
-import { emptyAmmo } from '@/lib/utils/battle/ammo';
 import {
     dynamicTextRef,
     isActive,
@@ -24,6 +23,7 @@ import {
 } from '@/lib/utils/battle/kit';
 import { rollDie } from '@/lib/utils/common/dice';
 import type { Rng } from '@/lib/utils/common/rng';
+import { emptyAmmo } from '@/lib/utils/systems-kit/battle';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';

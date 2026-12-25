@@ -6,10 +6,7 @@ import { useProfile } from '@/components/character-profile/ProfileContext';
 import { HudSection } from '@/components/hud/form';
 import { EmptySpellBook } from '@/components/spells/book/SpellBookPages';
 import { useCampaignRules } from '@/lib/hooks/systems-kit';
-import {
-    groupSpellsBySchool,
-    NO_SCHOOL,
-} from '@/lib/utils/spells/group-by-school';
+import { groupSpellsBySchool, NO_SCHOOL } from '@/lib/utils/systems-kit/spells';
 import { SHEET_SLOT, type SheetWfrpBlock } from '@/systems/wfrp/rules/public';
 import { skillLabel } from '@/systems/wfrp/ui/public';
 import { castCnOf } from '@/systems/wfrpmagic/rules/cast-test';

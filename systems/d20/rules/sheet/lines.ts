@@ -1,4 +1,3 @@
-import { bakedStatSources } from '@/lib/utils/abilities/build/bake';
 import {
     attackDamageModifier,
     attackRollModifier,
@@ -6,14 +5,11 @@ import {
     sheetLineKey,
     statWithModifiers,
 } from '@/lib/utils/battle/kit';
-import {
-    abilityLabel,
-    asSource,
-    labelParts,
-} from '@/lib/utils/characters/sheet/line-parts';
 import { getAbilityModifier } from '@/lib/utils/common/calculations';
 import { signed } from '@/lib/utils/common/format';
 import type { AttackParts } from '@/lib/utils/rules/systems/types';
+import { bakedStatSources } from '@/lib/utils/systems-kit/abilities';
+import { abilityLabel, asSource, labelParts } from '@/lib/utils/systems-kit/hero';
 import { classArmorBase } from '@/systems/d20/rules/classes/armor-class';
 import { isClassModeHero } from '@/systems/d20/rules/damage-model';
 import type { BattleParticipant } from '@/types/battle';

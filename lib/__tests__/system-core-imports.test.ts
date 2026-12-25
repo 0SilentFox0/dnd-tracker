@@ -1,9 +1,12 @@
+import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 import {
     coreImportsOf,
     countCoreImports,
+    kitEntryFiles,
     scanCoreImports,
+    unusedKitExports,
 } from '@/scripts/shared/system-core-imports';
 import { readCoreImportsExempt } from '@/scripts/shared/system-ratchet';
 
@@ -67,6 +70,8 @@ describe('system core-imports ratchet', () => {
                     "import c from '@/systems/wfrp/rules/x';",
                     "import d from '@/types/battle';",
                     "import e from '@/lib/constants/abilities';",
+                    "import f from '@/lib/utils/systems-kit/hero';",
+                    "import type g from '@/messages/uk/gameTerms.json';",
                 ].join('\n')
             )
         ).toEqual([]));
@@ -148,4 +153,18 @@ describe('system core-imports ratchet', () => {
             3
         );
     });
+});
+
+describe('system kit entries', () => {
+    it('a kit export that no system reads does not exist', () =>
+        expect(unusedKitExports()).toEqual([]));
+
+    it('an entry holds re-exports only', () =>
+        expect(
+            kitEntryFiles().filter((file) =>
+                /^(?!export\b|\/\/|\s|}).+/m.test(
+                    fs.readFileSync(file, 'utf8')
+                )
+            )
+        ).toEqual([]));
 });

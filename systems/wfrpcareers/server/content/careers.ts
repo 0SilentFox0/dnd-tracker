@@ -2,7 +2,7 @@ import type { Career } from '@prisma/client';
 import type { z } from 'zod';
 
 import 'server-only';
-import { getCachedCareers } from '@/lib/cache/reference-data';
+import { getCachedCareers } from '@/lib/server/systems/kit';
 import {
     assertCampaignRefs,
     ContentError,

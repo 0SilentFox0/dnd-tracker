@@ -1,10 +1,6 @@
 import { D20_REACH } from '../attack/ability';
 import { pickMeleeAttack, reactionBlocker } from './reaction';
 
-import { reject } from '@/lib/utils/battle/actions/errors';
-import { assertAttackAllowed } from '@/lib/utils/battle/attack/assert-allowed';
-import { getDisabledAttackKinds } from '@/lib/utils/battle/attack/disabled-attacks';
-import { attackReachError } from '@/lib/utils/battle/grid/reach-check';
 import {
     type ActionFlow,
     actionReason,
@@ -16,6 +12,10 @@ import {
     type RunCoreActionInput,
     type RunCoreActionResult,
 } from '@/lib/utils/battle/kit';
+import { assertAttackAllowed } from '@/lib/utils/systems-kit/battle';
+import { getDisabledAttackKinds } from '@/lib/utils/systems-kit/battle';
+import { attackReachError } from '@/lib/utils/systems-kit/battle';
+import { reject } from '@/systems/d20/rules/actions/errors';
 import type { BattleParticipant } from '@/types/battle';
 
 export function readiedAttack(

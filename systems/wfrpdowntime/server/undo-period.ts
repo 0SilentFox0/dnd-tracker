@@ -4,8 +4,8 @@ import {
     type CampaignAccessResult,
     ContentError,
 } from '@/lib/server/systems/kit';
-import { applyStashAction } from '@/lib/utils/inventory/stash-actions';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
+import { applyStashAction } from '@/lib/utils/systems-kit/items';
 import {
     type Characteristics,
     keepForeign,

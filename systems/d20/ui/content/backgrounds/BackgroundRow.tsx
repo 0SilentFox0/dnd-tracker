@@ -8,7 +8,7 @@ import {
 } from '@/components/common/catalog/CatalogRowActions';
 import { ChoicePills } from '@/components/feats/ChoicePills';
 import { useCanEditContent } from '@/lib/hooks/common';
-import { summarizeChoices } from '@/lib/utils/choices/summary';
+import { summarizeChoices } from '@/lib/utils/systems-kit/hero';
 import type { BackgroundData } from '@/types/backgrounds';
 
 export function BackgroundRow({

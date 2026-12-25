@@ -1,5 +1,5 @@
-import type { TurnGateOutcome } from '@/lib/utils/battle/flows/turn-flow';
 import type { TurnStartCheck } from '@/lib/utils/rules/systems/types';
+import type { TurnGateOutcome } from '@/lib/utils/systems-kit/battle-view';
 import { pendingMoraleOf } from '@/systems/morale/rules/state';
 import type { MoraleCheckResult } from '@/systems/morale/rules/threshold';
 

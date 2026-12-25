@@ -1,8 +1,8 @@
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { getCachedClasses } from '@/lib/server/systems/kit';
+import { classesEnabled } from '@/lib/server/systems/kit';
 import type { HeroDb } from '@/lib/server/systems/types';
-import { classesEnabled } from '@/lib/utils/rules/classes-enabled';
 import {
     type ClassApplicationInput,
     type ClassesApplyResult,

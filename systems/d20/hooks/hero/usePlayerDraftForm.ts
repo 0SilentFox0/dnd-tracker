@@ -12,11 +12,8 @@ import {
     useRollReveal,
 } from '@/lib/hooks/systems-kit';
 import type { Locale } from '@/lib/utils/battle/kit';
-import {
-    recommendedPriority,
-    rerecommendScores,
-} from '@/lib/utils/characters/generate';
 import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
+import { recommendedPriority, rerecommendScores } from '@/lib/utils/systems-kit/hero-generate';
 import { useClassMode } from '@/systems/d20/hooks/classes';
 import { draftChoicesState, stateDraftChoices } from '@/systems/d20/rules/choices/state';
 import { classModeOf } from '@/systems/d20/rules/classes/lookup';

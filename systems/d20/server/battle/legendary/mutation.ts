@@ -10,8 +10,7 @@ import {
 import { performAbility, performAttack, performSpell } from './perform';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { loadSummonPool } from '@/lib/server/battles/summon-pool';
-import { evaluateCondition } from '@/lib/utils/abilities/registry/conditions';
+import { loadSummonPool } from '@/lib/server/systems/kit/battle';
 import {
     adjacencyOf,
     BattleAccessError,
@@ -29,6 +28,7 @@ import {
     updateParticipant,
     withinCountLimits,
 } from '@/lib/utils/battle/kit';
+import { evaluateCondition } from '@/lib/utils/systems-kit/abilities';
 import { D20_ERRORS } from '@/systems/d20/constants/errors';
 import {
     legendaryAbilities,

@@ -1,7 +1,7 @@
 import { takeOwner } from './selection-owners';
 import { forEachChoiceOwner } from './walk';
 
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/utils/battle/kit';
 import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type { AbilitySource, DerivedAbility } from '@/types/abilities';
 import type { BackgroundData } from '@/types/backgrounds';

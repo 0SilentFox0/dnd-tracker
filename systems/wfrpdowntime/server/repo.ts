@@ -2,12 +2,6 @@ import type { Prisma } from '@prisma/client';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CharacterStatus } from '@/lib/constants/characters';
-import { lockCampaignArtifacts } from '@/lib/server/artifacts/lock';
-import {
-    loadStashState,
-    purseColumns,
-} from '@/lib/server/characters/core/stash-state';
-import { writeInventoryLog } from '@/lib/server/inventory/log';
 import {
     assertNotInActiveBattle,
     type CampaignAccessResult,
@@ -17,6 +11,9 @@ import {
     prisma,
     writeCharacterLog,
 } from '@/lib/server/systems/kit';
+import { lockCampaignArtifacts } from '@/lib/server/systems/kit/content';
+import { loadStashState, purseColumns } from '@/lib/server/systems/kit/hero';
+import { writeInventoryLog } from '@/lib/server/systems/kit/hero';
 import {
     type Characteristics,
     readCharacteristics,

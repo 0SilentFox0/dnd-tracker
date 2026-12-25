@@ -6,8 +6,8 @@ import { useTranslations } from 'next-intl';
 import { HudButton } from '@/components/hud';
 import { useBattleSceneChrome } from '@/lib/hooks/systems-kit';
 import { cn } from '@/lib/utils';
-import { TURN_SKIP_MS } from '@/lib/utils/battle/flows';
 import { signed } from '@/lib/utils/common/format';
+import { TURN_SKIP_MS } from '@/lib/utils/systems-kit/battle-view';
 import { moraleResultOf } from '@/systems/morale/rules/result-fx';
 
 const die =

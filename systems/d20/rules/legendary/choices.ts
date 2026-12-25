@@ -4,7 +4,6 @@ import {
     legendaryCostOf,
 } from './options';
 
-import { legendaryKindOf } from '@/lib/utils/battle/actions/access';
 import {
     cooldownLeft,
     isAttackable,
@@ -13,11 +12,9 @@ import {
     textRef,
     withinCountLimits,
 } from '@/lib/utils/battle/kit';
-import { abilityMaxTargets } from '@/lib/utils/battle/validation/ability-targets';
-import {
-    bonusTargetCandidates,
-    needsBonusTarget,
-} from '@/lib/utils/battle/view';
+import { legendaryKindOf } from '@/lib/utils/systems-kit/battle';
+import { abilityMaxTargets } from '@/lib/utils/systems-kit/battle-view';
+import { bonusTargetCandidates, needsBonusTarget } from '@/lib/utils/systems-kit/battle-view';
 import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleScene } from '@/types/api';
 import type { BattleParticipant, LegendaryOption } from '@/types/battle';

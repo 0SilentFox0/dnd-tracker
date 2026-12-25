@@ -1,5 +1,7 @@
 import { type AbilityRun, poolCounter, sceneOf, strikeIn } from './common';
 
+import { abilityRunContext } from '@/lib/server/systems/kit/battle';
+import { applyAbilitySummons } from '@/lib/server/systems/kit/battle';
 import {
     type AppMessageKey,
     battleActionToEvent,
@@ -14,12 +16,10 @@ import {
     textRef,
     updateParticipant,
 } from '@/lib/utils/battle/kit';
-import { abilityRunContext } from '@/lib/utils/battle/pipeline/ability-use';
-import { applyAbilitySummons } from '@/lib/utils/battle/summon/ability-summons';
-import { assertAbilityTargets } from '@/lib/utils/battle/validation/ability-targets';
-import { abilityOnMap } from '@/lib/utils/battle/view';
 import { rngOf } from '@/lib/utils/common/rng';
 import { moduleVocab } from '@/lib/utils/rules/systems/vocab';
+import { assertAbilityTargets } from '@/lib/utils/systems-kit/battle-view';
+import { abilityOnMap } from '@/lib/utils/systems-kit/battle-view';
 import { D20_ERRORS } from '@/systems/d20/constants/errors';
 import type { LogLine } from '@/types/text';
 

@@ -4,7 +4,7 @@ import { engagedFoes } from '../engagement';
 import { RANGE_BAND_SL, rangeContext } from '../range-band';
 import type { AttackMod, AttackModSource } from './types';
 
-import { lineOfFire } from '@/lib/utils/battle/grid/line-of-fire';
+import { lineOfFire } from '@/lib/utils/systems-kit/battle';
 
 const CALLED_SHOT_SL = -2;
 

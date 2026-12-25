@@ -3,10 +3,10 @@
 import { useMemo, useState } from 'react';
 
 import { useSpellsByIds } from '@/lib/hooks/systems-kit';
-import { spellCardModel } from '@/lib/utils/spells/card-model';
-import { spellDescriptionBody } from '@/lib/utils/spells/description-body';
-import { spellOutcome } from '@/lib/utils/spells/outcome';
+import { spellCardModel } from '@/lib/utils/systems-kit/spells';
+import { spellDescriptionBody } from '@/lib/utils/systems-kit/spells';
 import type { SpellPool } from '@/systems/d20/rules/choices/pick-rows';
+import { spellOutcome } from '@/systems/d20/rules/magic/spell-outcome';
 import type { BookSpell } from '@/types/spells';
 
 const describe = (spell: BookSpell) => ({

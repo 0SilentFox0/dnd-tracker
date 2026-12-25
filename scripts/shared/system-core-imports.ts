@@ -1,8 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import ts from 'typescript';
 
 import { importSpecs } from './import-specs';
-import { SYSTEM_UI_KIT } from './ui-layers.mjs';
+import { isAllowedCorePath, layerOfFile } from './system-core-roots.mjs';
 
 const ROOT = path.resolve(__dirname, '../..');
 
@@ -14,48 +15,7 @@ const SOURCE_FILE = /\.tsx?$/;
 
 const TEST_FILE = /\.test\.tsx?$/;
 
-const ALLOWED_ROOTS = [
-    '@/lib/utils/battle/kit',
-    '@/lib/server/systems/kit',
-    '@/lib/utils/common',
-    '@/lib/utils/rules/systems',
-    '@/lib/server/systems/types',
-    '@/lib/server/systems/lookup',
-    '@/types',
-    '@/lib/constants',
-];
-
-/** The index is the public path of the choice engine, a deeper path still counts */
-const ALLOWED_EXACT: readonly string[] = ['@/lib/utils/characters/choices'];
-
-/** What `ui-layers/zone` gives to system UI: the kits and the domain-free bottom of core */
-const UI_ALLOWED_ROOTS = [
-    '@/components/ui',
-    '@/components/hud',
-    '@/components/common',
-    '@/components/systems/types',
-    '@/lib/hooks/common',
-    '@/lib/hooks/systems-kit',
-];
-
-const UI_ALLOWED_EXACT: readonly string[] = ['@/lib/utils', ...SYSTEM_UI_KIT];
-
-const UI_LAYERS = ['ui', 'hooks'];
-
-const API_KIT = '@/lib/api/systems-kit';
-
-const API_LAYERS = ['api', 'hooks'];
-
-const under = (roots: readonly string[], spec: string): boolean =>
-    roots.some((root) => spec === root || spec.startsWith(`${root}/`));
-
-export const isAllowedCorePath = (spec: string, layer = 'rules'): boolean =>
-    spec.startsWith('@/systems/') ||
-    under(ALLOWED_ROOTS, spec) ||
-    ALLOWED_EXACT.includes(spec) ||
-    (API_LAYERS.includes(layer) && spec === API_KIT) ||
-    (UI_LAYERS.includes(layer) &&
-        (under(UI_ALLOWED_ROOTS, spec) || UI_ALLOWED_EXACT.includes(spec)));
+export { isAllowedCorePath, layerOfFile };
 
 const walk = (rel: string): string[] =>
     fs
@@ -71,13 +31,6 @@ const walk = (rel: string): string[] =>
         });
 
 export const systemSourceFiles = (): string[] => walk(SYSTEMS_DIR).sort();
-
-/** `systems/<id>/<layer>/...`; files next to `index.ts` are the layer `root` */
-export const layerOfFile = (file: string): string => {
-    const parts = file.split('/');
-
-    return parts.length > 3 ? parts[2] : 'root';
-};
 
 /** `rules` and `server` stay one counter, so its numbers compare with the ones before the other layers were counted */
 export const counterOfFile = (file: string): string => {
@@ -154,6 +107,102 @@ export const pathUsage = (
                 b.imports - a.imports ||
                 a.spec.localeCompare(b.spec)
         );
+};
+
+const KIT_DIRS = [
+    'lib/utils/battle/kit',
+    'lib/utils/systems-kit',
+    'lib/server/systems/kit',
+    'lib/hooks/systems-kit',
+];
+
+export const kitEntryFiles = (): string[] => KIT_DIRS.flatMap(walk).sort();
+
+const parse = (file: string) =>
+    ts.createSourceFile(
+        file,
+        fs.readFileSync(path.join(ROOT, file), 'utf8'),
+        ts.ScriptTarget.Latest,
+        true
+    );
+
+const specOfEntry = (file: string): string =>
+    `@/${file.replace(/(\/index)?\.tsx?$/, '')}`;
+
+/** `spec#name` of everything a system (tests included) or another kit entry takes from the kit */
+const takenFromKit = (): Set<string> => {
+    const all = (rel: string): string[] =>
+        fs
+            .readdirSync(path.join(ROOT, rel), { withFileTypes: true })
+            .flatMap((e) => {
+                const next = `${rel}/${e.name}`;
+
+                if (e.isDirectory()) return all(next);
+
+                return SOURCE_FILE.test(e.name) ? [next] : [];
+            });
+
+    const taken = new Set<string>();
+
+    const visit = (node: ts.Node): void => {
+        if (
+            (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) &&
+            node.moduleSpecifier &&
+            ts.isStringLiteral(node.moduleSpecifier)
+        ) {
+            const spec = node.moduleSpecifier.text;
+
+            const names = ts.isImportDeclaration(node)
+                ? node.importClause?.namedBindings
+                : node.exportClause;
+
+            if (
+                names &&
+                (ts.isNamedImports(names) || ts.isNamedExports(names))
+            )
+                for (const e of names.elements)
+                    taken.add(`${spec}#${(e.propertyName ?? e.name).text}`);
+        }
+
+        // `const { a } = await import(spec)`
+        if (
+            ts.isVariableDeclaration(node) &&
+            ts.isObjectBindingPattern(node.name) &&
+            node.initializer &&
+            ts.isAwaitExpression(node.initializer) &&
+            ts.isCallExpression(node.initializer.expression)
+        ) {
+            const [spec] = node.initializer.expression.arguments;
+
+            if (spec && ts.isStringLiteral(spec))
+                for (const e of node.name.elements)
+                    taken.add(
+                        `${spec.text}#${(e.propertyName ?? e.name).getText()}`
+                    );
+        }
+
+        ts.forEachChild(node, visit);
+    };
+
+    all(SYSTEMS_DIR).forEach((file) => visit(parse(file)));
+
+    return taken;
+};
+
+export const unusedKitExports = (): string[] => {
+    const taken = takenFromKit();
+
+    return kitEntryFiles().flatMap((file) =>
+        parse(file).statements.flatMap((s) =>
+            ts.isExportDeclaration(s) &&
+            s.exportClause &&
+            ts.isNamedExports(s.exportClause)
+                ? s.exportClause.elements
+                      .map((e) => `${specOfEntry(file)}#${e.name.text}`)
+                      .filter((key) => !taken.has(key))
+                : []
+        )
+    );
 };
 
 if (require.main === module) {

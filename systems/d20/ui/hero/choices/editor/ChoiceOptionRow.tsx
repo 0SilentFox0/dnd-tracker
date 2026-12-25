@@ -16,7 +16,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { MAX_CLASS_LEVEL } from '@/lib/constants/classes';
 import { toggleItem } from '@/lib/utils/common/collections';
-import { hasMarkdownTable } from '@/lib/utils/text/markdown-lite';
+import { hasMarkdownTable } from '@/lib/utils/systems-kit/text';
 import type { ChoiceOption, ChoiceOwner } from '@/types/choices';
 import type { ClassColumn } from '@/types/classes';
 

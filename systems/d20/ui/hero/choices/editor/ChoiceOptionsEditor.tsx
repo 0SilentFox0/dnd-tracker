@@ -7,7 +7,7 @@ import { ChoiceOptionRow } from './ChoiceOptionRow';
 
 import { Button } from '@/components/ui/button';
 import { useRowKeys } from '@/lib/hooks/common';
-import { choiceSlug } from '@/lib/utils/characters/choices/slug';
+import { choiceSlug } from '@/lib/utils/systems-kit/hero';
 import type { ChoiceOption, ChoiceOwner } from '@/types/choices';
 import type { ClassColumn } from '@/types/classes';
 

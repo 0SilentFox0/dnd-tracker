@@ -7,8 +7,8 @@ import { Button } from '@/components/ui/button';
 import { NumberInput } from '@/components/ui/number-input';
 import { SelectField } from '@/components/ui/select-field';
 import { MAX_CLASS_LEVEL } from '@/lib/constants/classes';
-import { resolveClassEntries } from '@/lib/utils/characters/class-entries';
 import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
+import { resolveClassEntries } from '@/lib/utils/systems-kit/hero';
 import {
     classTotalLevel,
     hitDiceLabel,

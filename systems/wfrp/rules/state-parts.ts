@@ -6,7 +6,6 @@ import { PARTICIPANT_SLOT } from './slots';
 import { wfrpState, withWfrpState } from './state';
 
 import { findParticipant, replaceParticipant } from '@/lib/utils/battle/kit';
-import { poolValue } from '@/lib/utils/characters/resources/pools';
 import type {
     PersistPart,
     StoredPart,
@@ -14,6 +13,7 @@ import type {
     TurnStateReset,
     TurnSubjectCtx,
 } from '@/lib/utils/rules/systems/types';
+import { poolValue } from '@/lib/utils/systems-kit/hero';
 
 /** Fortune: the saved value, else its maximum; Fate: only once spent (absent = the characteristic) */
 export const wfrpFromStored: StoredPart = (p, { stored }) => {

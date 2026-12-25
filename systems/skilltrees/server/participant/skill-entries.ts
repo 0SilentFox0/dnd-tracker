@@ -9,7 +9,7 @@ import {
     type CampaignSpellContext,
     type CharacterFromPrisma,
 } from '@/lib/utils/battle/kit';
-import type { SkillRowEntry } from '@/lib/utils/battle/participant/extract-skills';
+import type { SkillRowEntry } from '@/lib/utils/systems-kit/battle';
 import {
     normalizeTree,
     RACIAL_BRANCH_ID,

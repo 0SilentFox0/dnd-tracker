@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { flagBase } from '@/lib/utils/abilities/schema/flag-base';
+import { flagBase } from '@/lib/utils/systems-kit/ability-schema';
 
 export const MORALE_FLAG_SCHEMAS = [
     z.object({

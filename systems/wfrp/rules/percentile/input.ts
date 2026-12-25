@@ -1,4 +1,4 @@
-import { parseDieInput } from '@/lib/utils/battle/flows/die-input';
+import { parseDieInput } from '@/lib/utils/systems-kit/battle-view';
 
 export const PERCENTILE_SIDES = 100;
 

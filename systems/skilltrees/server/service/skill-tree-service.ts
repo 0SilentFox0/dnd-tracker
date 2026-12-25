@@ -3,14 +3,14 @@ import type { Prisma, SkillTree } from '@prisma/client';
 import { moveSkillTreeProgress } from './progress-move';
 
 import 'server-only';
-import { assertCan } from '@/lib/server/content/access';
+import type { Actor } from '@/lib/server/systems/kit';
 import {
     ContentError,
     prisma,
     withCampaignContentWrite,
 } from '@/lib/server/systems/kit';
-import type { Actor } from '@/lib/utils/api/actor';
-import { NEED } from '@/lib/utils/api/need';
+import { NEED } from '@/lib/server/systems/kit';
+import { assertCan } from '@/lib/server/systems/kit/content';
 import { readTreeJson, validateTree } from '@/systems/skilltrees/rules/tree';
 import { TREE_CONFLICT_KEY, treeVersion } from '@/systems/skilltrees/rules/tree-version';
 

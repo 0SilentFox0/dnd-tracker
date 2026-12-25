@@ -1,4 +1,4 @@
-import { toClassForReference } from '@/lib/utils/campaigns/info-reference';
+import { toClassForReference } from '@/lib/utils/systems-kit/hero';
 import type { GameClassData } from '@/types/classes';
 import type { ClassForReference } from '@/types/info-reference';
 

@@ -1,16 +1,12 @@
 import type { AbilityKey } from '@/lib/constants/abilities';
 import type { Ruleset } from '@/lib/utils/battle/kit';
 import type { WalkRefs } from '@/lib/utils/characters/choices';
-import { resolveClassEntries } from '@/lib/utils/characters/class-entries';
-import { halfProficiencyOf } from '@/lib/utils/characters/skills/half';
-import {
-    skillBudget,
-    skillLedger,
-    type SkillLedgerView,
-} from '@/lib/utils/characters/skills/ledger';
-import { readSkillLevels } from '@/lib/utils/characters/skills/level';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
+import { resolveClassEntries } from '@/lib/utils/systems-kit/hero';
+import { halfProficiencyOf } from '@/lib/utils/systems-kit/hero';
+import { skillBudget, skillLedger, type SkillLedgerView } from '@/lib/utils/systems-kit/hero';
+import { readSkillLevels } from '@/lib/utils/systems-kit/hero';
 import { classSkillPool } from '@/systems/d20/rules/choices/class-skills';
 import { skillPicksBySource } from '@/systems/d20/rules/choices/skill-picks';
 import { visitPicks } from '@/systems/d20/rules/choices/walk';

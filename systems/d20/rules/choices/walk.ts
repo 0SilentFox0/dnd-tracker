@@ -1,11 +1,11 @@
 import { classChoiceDefs } from './class-choices';
 
 import { backgroundFields, type ChoiceOwnerVisit, type ChoiceRefs, type ChoiceWalkState, type PickVisit, type WalkRefs } from '@/lib/utils/characters/choices';
-import { proficientSkills } from '@/lib/utils/characters/skills';
 import {
     isSkillKey,
     type SkillKey,
 } from '@/lib/utils/rules/systems/skill-keys';
+import { proficientSkills } from '@/lib/utils/systems-kit/hero';
 import { walkOwners } from '@/systems/d20/rules/choices/engine';
 import { pruneOwnerPicks } from '@/systems/d20/rules/choices/prune';
 import { maxSlotLevelFor } from '@/systems/d20/rules/hero/class-slots';

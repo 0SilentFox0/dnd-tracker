@@ -10,7 +10,7 @@ import type { WfrpTestRef } from '../percentile/test-bonus';
 import { wfrpState } from '../state';
 import type { WfrpSheetExtra } from './types';
 
-import { ContentError } from '@/lib/utils/api/content-error';
+import { ContentError } from '@/lib/utils/systems-kit/rules';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 import type { BattleParticipant } from '@/types/battle';
 

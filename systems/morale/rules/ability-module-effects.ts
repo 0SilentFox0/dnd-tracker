@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { AbilityTargetSchema } from '@/lib/utils/abilities/schema/common';
+import { AbilityTargetSchema } from '@/lib/utils/systems-kit/ability-schema';
 
 const ChangeMoraleSchema = z.object({
     kind: z.literal('changeMorale'),

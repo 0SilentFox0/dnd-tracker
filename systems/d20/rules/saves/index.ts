@@ -12,10 +12,7 @@ import { resolveSave } from './legendary';
 import { bestSaveAbility, rollSave } from './roll-save';
 import { rollEffectEnds, rollSaveEnds } from './save-ends';
 
-import type {
-    RuleSystemProficiency,
-    RuleSystemSaves,
-} from '@/lib/utils/battle/saves/types';
+import type { RuleSystemProficiency, RuleSystemSaves } from '@/lib/utils/systems-kit/battle';
 
 export const D20_SAVES: RuleSystemSaves = {
     threat: { burst: 'dexterity', regurgitate: 'constitution' },

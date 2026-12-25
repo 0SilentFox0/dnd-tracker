@@ -12,8 +12,8 @@ import {
     ruleErrorOf,
     textRef,
 } from '@/lib/utils/battle/kit';
-import type { NewBattleEvent } from '@/lib/utils/battle/store/types';
 import type { MoveHookResult } from '@/lib/utils/rules/systems/types';
+import type { NewBattleEvent } from '@/lib/utils/systems-kit/battle';
 import { releaseGrapples } from '@/systems/d20/rules/actions/grapple/links';
 import type { LogLine } from '@/types/text';
 

@@ -1,10 +1,10 @@
+import type { SummonDeps } from '@/lib/server/systems/kit/battle';
+import { sceneStatePatch } from '@/lib/server/systems/kit/battle';
 import type { BattleOperationDeps } from '@/lib/server/systems/types';
 import type {
     BattleMutationContext,
     MutationResult,
 } from '@/lib/utils/battle/kit';
-import { sceneStatePatch } from '@/lib/utils/battle/scene-state';
-import type { SummonDeps } from '@/lib/utils/battle/summon/ability-summons';
 import { rngOf } from '@/lib/utils/common/rng';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { LegendaryActionBody } from '@/systems/d20/rules/legendary/schema';

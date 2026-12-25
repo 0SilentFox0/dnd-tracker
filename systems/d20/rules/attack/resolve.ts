@@ -1,8 +1,6 @@
 import { d20MissileBlocked } from './missile';
 import { calculateAttackRoll } from './roll';
 
-import { autoCritsAdjacent } from '@/lib/utils/battle/attack/adjacent-crit';
-import { cancelCritIfImmune } from '@/lib/utils/battle/attack/crit-immunity';
 import {
     type AttackRollResult,
     findFlags,
@@ -14,6 +12,8 @@ import type {
     ResolveAttackCtx,
     ResolvedAttack,
 } from '@/lib/utils/rules/systems/types';
+import { autoCritsAdjacent } from '@/lib/utils/systems-kit/battle';
+import { cancelCritIfImmune } from '@/lib/utils/systems-kit/battle';
 import { adjustAttackRoll } from '@/systems/d20/rules/dice/roll-mods';
 import type { LogLine, TextRef } from '@/types/text';
 

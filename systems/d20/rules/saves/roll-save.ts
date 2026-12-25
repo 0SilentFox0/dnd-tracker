@@ -10,12 +10,7 @@ import {
     uniqueLines,
     withSelf,
 } from '@/lib/utils/battle/kit';
-import type {
-    SaveRollInput,
-    SaveRollMode,
-    SaveRollResult,
-    SaveSource,
-} from '@/lib/utils/battle/saves/types';
+import type { SaveRollInput, SaveRollMode, SaveRollResult, SaveSource } from '@/lib/utils/systems-kit/battle';
 import { rollD20WithMode } from '@/systems/d20/rules/dice/roll-d20';
 import {
     applyD20RollMods,

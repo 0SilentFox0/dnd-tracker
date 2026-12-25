@@ -9,7 +9,7 @@ import {
     type RollStep,
     useDraftPortraits,
 } from '@/lib/hooks/systems-kit';
-import { createRng, pick } from '@/lib/utils/characters/generate';
+import { createRng, pick } from '@/lib/utils/systems-kit/hero-generate';
 import type { DraftInput } from '@/types/characters';
 
 interface Options {

@@ -1,7 +1,6 @@
-import { spellCardModel, type SpellCardSource } from './card-model';
-
 import { DAMAGE_ELEMENT_OPTIONS } from '@/lib/constants/damage';
-import { readSpellDefinition } from '@/lib/utils/spells/model/read';
+import { spellCardModel, type SpellCardSource } from '@/lib/utils/systems-kit/spells';
+import { readSpellDefinition } from '@/lib/utils/systems-kit/spells';
 
 export type SpellOutcome =
     | { kind: 'damage'; dice: string; type: string | null }

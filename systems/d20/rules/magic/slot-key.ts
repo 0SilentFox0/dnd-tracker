@@ -1,5 +1,5 @@
-import { resolveChosenSlot } from '@/lib/utils/battle/spell/slot';
-import { slotLevel, slotRestoreOrder } from '@/lib/utils/spells/slot-keys';
+import { resolveChosenSlot } from '@/lib/utils/systems-kit/battle';
+import { slotLevel, slotRestoreOrder } from '@/lib/utils/systems-kit/spells';
 import type { BattleParticipant } from '@/types/battle';
 
 export function slotKeyFor(

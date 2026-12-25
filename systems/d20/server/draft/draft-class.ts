@@ -7,9 +7,9 @@ import { classDraftSchema, draftSchema } from './draft-schema';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { BODY_LIMITS } from '@/lib/constants/body-limits';
 import { getCachedClasses, parseBody } from '@/lib/server/systems/kit';
+import { classesEnabled } from '@/lib/server/systems/kit';
 import type { Ruleset } from '@/lib/utils/battle/kit';
 import { toInputJson } from '@/lib/utils/common/json';
-import { classesEnabled } from '@/lib/utils/rules/classes-enabled';
 import {
     type ClassesApplied,
     type ClassesApplyResult,

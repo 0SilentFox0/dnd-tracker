@@ -1,13 +1,7 @@
-import {
-    pickHighestPerLine,
-    resolveAbilities,
-} from '@/lib/utils/abilities/build/resolve';
-import type {
-    AbilitySourceHook,
-    SkillEntry,
-} from '@/lib/utils/abilities/build/source-types';
-import { skillAbilities } from '@/lib/utils/abilities/read';
 import { type Ability } from '@/lib/utils/battle/kit';
+import type { AbilitySourceHook, SkillEntry } from '@/lib/utils/systems-kit/ability-sources';
+import { skillAbilities } from '@/lib/utils/systems-kit/ability-sources';
+import { pickHighestPerLine, resolveAbilities } from '@/lib/utils/systems-kit/ability-sources';
 import type { AbilitySource } from '@/types/abilities';
 
 function inheritSchool(abilities: Ability[], school: string | null): Ability[] {

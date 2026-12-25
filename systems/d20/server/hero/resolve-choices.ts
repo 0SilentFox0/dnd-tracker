@@ -7,11 +7,11 @@ import { loadChoiceRefs } from './choice-refs';
 import 'server-only';
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
 import { ContentError, errorResponse } from '@/lib/server/systems/kit';
+import { classesEnabled } from '@/lib/server/systems/kit';
 import type { HeroDb } from '@/lib/server/systems/types';
 import type { Ruleset } from '@/lib/utils/battle/kit';
 import type { ChoiceRefs } from '@/lib/utils/characters/choices';
 import { toInputJson } from '@/lib/utils/common/json';
-import { classesEnabled } from '@/lib/utils/rules/classes-enabled';
 import type { ChoicesState } from '@/types/choices';
 import type { CharacterClassEntry } from '@/types/classes';
 

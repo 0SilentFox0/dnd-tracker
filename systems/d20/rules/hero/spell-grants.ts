@@ -1,5 +1,6 @@
-import { grantPoolKey, spellGrantFields } from '@/lib/utils/items/pools';
+import { spellGrantFields } from '@/lib/utils/battle/kit';
 import type { HeroBuild } from '@/lib/utils/rules/systems/types';
+import { grantPoolKey } from '@/lib/utils/systems-kit/items';
 import type { ChoiceSelections, SelectedSpellGrant } from '@/types/choices';
 import type { LogLine } from '@/types/text';
 

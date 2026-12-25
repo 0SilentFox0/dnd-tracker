@@ -12,7 +12,6 @@ import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CharacterLogKind } from '@/lib/constants/character-log';
 import { CharacterStatus } from '@/lib/constants/characters';
-import { characteristicsPatch } from '@/lib/server/characters/core/characteristics-patch';
 import {
     assertNotInActiveBattle,
     type CharacterGate,
@@ -21,18 +20,19 @@ import {
     prisma,
     writeCharacterLog,
 } from '@/lib/server/systems/kit';
-import { PUBLIC_USER_SELECT } from '@/lib/server/users/db-user';
+import { PUBLIC_USER_SELECT } from '@/lib/server/systems/kit';
 import { type ChoiceRefs } from '@/lib/utils/characters/choices';
-import { resolveClassEntries } from '@/lib/utils/characters/class-entries';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import {
     columnViewDto,
     withColumnView,
 } from '@/lib/utils/rules/systems/column-view';
+import { resolveClassEntries } from '@/lib/utils/systems-kit/hero';
 import { mergeBackground } from '@/systems/d20/rules/backgrounds/selection';
 import { choicesStateOf } from '@/systems/d20/rules/choices/state';
 import { validateClassEntries } from '@/systems/d20/rules/classes/application';
 import { subclassesLabel } from '@/systems/d20/rules/classes/derive';
+import { characteristicsPatch } from '@/systems/d20/server/operations/characteristics-patch';
 import type { ChoicesBody } from '@/types/choices';
 import type { CharacterClassEntry } from '@/types/classes';
 

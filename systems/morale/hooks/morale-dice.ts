@@ -1,4 +1,4 @@
-import { DICE_TOTAL_MS } from '@/lib/utils/battle/fx/dice';
+import { DICE_TOTAL_MS } from '@/lib/utils/systems-kit/battle-view';
 
 const waiters = new Set<() => void>();
 

@@ -1,5 +1,5 @@
-import { FX_BADGE_VALUES } from '@/lib/utils/battle/fx';
 import { textRef } from '@/lib/utils/battle/kit';
+import { FX_BADGE_VALUES } from '@/lib/utils/systems-kit/battle-view';
 
 export const moraleFxBadges = {
     raincloud: textRef('battleMorale.fxBadge', {

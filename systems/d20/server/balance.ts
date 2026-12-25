@@ -1,6 +1,6 @@
+import { getCharacterStats } from '@/lib/server/systems/kit/battle';
 import type { SystemBalance } from '@/lib/server/systems/types';
-import { applyBakedAuras } from '@/lib/utils/abilities/build/bake';
-import { getCharacterStats } from '@/lib/utils/battle/balance';
+import { applyBakedAuras } from '@/lib/utils/systems-kit/abilities';
 
 export const D20_BALANCE: SystemBalance = {
     heroPower: ({ built, rules, progress }) => {

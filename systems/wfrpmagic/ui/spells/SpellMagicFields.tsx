@@ -7,12 +7,7 @@ import type { SpellMagicFieldsProps } from '@/components/systems/types';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { useTranslator } from '@/lib/hooks/systems-kit';
-import {
-    asMagicSpell,
-    DEFAULT_SPELL_MAGIC,
-    isMagicSpell,
-    withSpellMagic,
-} from '@/lib/utils/spells/model/form';
+import { asMagicSpell, DEFAULT_SPELL_MAGIC, isMagicSpell, withSpellMagic } from '@/lib/utils/systems-kit/spells';
 import { AttributeRows } from '@/systems/wfrpmagic/ui/spells/AttributeRows';
 import { MagicSelects } from '@/systems/wfrpmagic/ui/spells/MagicSelects';
 import { ResistTestFields } from '@/systems/wfrpmagic/ui/spells/ResistTestFields';

@@ -1,8 +1,8 @@
 import { z } from 'zod';
 
 import { LIST_LIMITS } from '@/lib/constants/list-limits';
-import { urlField } from '@/lib/schemas/common';
 import { AbilitiesSchema } from '@/lib/utils/battle/kit';
+import { urlField } from '@/lib/utils/systems-kit/schemas';
 import { SKILL_NAME_MAX } from '@/systems/skilltrees/constants/skills';
 
 export const createSkillSchema = z.object({

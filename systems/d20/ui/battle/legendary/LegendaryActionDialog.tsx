@@ -10,7 +10,7 @@ import type { ParticipantToolDialogProps } from '@/components/systems/types';
 import { Button } from '@/components/ui/button';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { useSpellBook, useText } from '@/lib/hooks/systems-kit';
-import { toggleAbilityTarget } from '@/lib/utils/battle/validation/ability-targets';
+import { toggleAbilityTarget } from '@/lib/utils/systems-kit/battle-view';
 import { useLegendaryAction } from '@/systems/d20/hooks/battle/useLegendaryAction';
 import {
     type LegendaryChoice,

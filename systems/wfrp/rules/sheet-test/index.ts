@@ -20,11 +20,11 @@ import { sheetResult } from './result';
 import { fortuneInputOf, fortuneToSpend, powerToSpend } from './spend';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { ContentError } from '@/lib/utils/api/content-error';
 import type {
     SheetTestInput,
     SheetTestResult,
 } from '@/lib/utils/rules/systems/types';
+import { ContentError } from '@/lib/utils/systems-kit/rules';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 
 export { acceptsWfrpSheetTest } from './body';

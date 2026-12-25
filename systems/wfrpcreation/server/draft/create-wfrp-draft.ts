@@ -9,9 +9,6 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import { BODY_LIMITS } from '@/lib/constants/body-limits';
 import { CampaignRole } from '@/lib/constants/campaigns';
 import { CharacterStatus, CharacterType } from '@/lib/constants/characters';
-import { EMPTY_INVENTORY } from '@/lib/server/characters/core/empty-inventory';
-import { resolveCharacterOwner } from '@/lib/server/characters/core/resolve-character-owner';
-import { insertPlayerDraft } from '@/lib/server/characters/draft-store';
 import {
     type CampaignAccessResult,
     errorResponse,
@@ -20,6 +17,9 @@ import {
     prisma,
     resolveAvatarForPersistence,
 } from '@/lib/server/systems/kit';
+import { EMPTY_INVENTORY } from '@/lib/server/systems/kit/hero';
+import { resolveCharacterOwner } from '@/lib/server/systems/kit/hero';
+import { insertPlayerDraft } from '@/lib/server/systems/kit/hero';
 import { heroInitiativeRange } from '@/lib/utils/battle/kit';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import {

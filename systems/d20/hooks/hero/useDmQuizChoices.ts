@@ -5,10 +5,7 @@ import { useQuizBackground } from './useQuizBackground';
 import { useQuizBoard } from './useQuizBoard';
 import { useSkillLedger } from './useSkillLedger';
 
-import {
-    CREATION_SKILL_LEVELS,
-    type SkillLevel,
-} from '@/lib/utils/characters/skills';
+import { CREATION_SKILL_LEVELS, type SkillLevel } from '@/lib/utils/systems-kit/hero';
 import { formChoicesState, withChoicesState } from '@/systems/d20/rules/choices/state';
 import { prunePicks } from '@/systems/d20/rules/choices/walk';
 import type { CharacterFormData } from '@/types/characters';

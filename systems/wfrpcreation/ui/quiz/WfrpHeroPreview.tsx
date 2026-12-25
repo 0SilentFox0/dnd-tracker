@@ -8,8 +8,8 @@ import { raceOf, rolledTalentNames, statsOf } from './helpers';
 
 import { HeroPreviewCard } from '@/components/quiz/HeroPreviewCard';
 import { QuizPortraitDialog } from '@/components/quiz/QuizPortraitDialog';
-import { alternate } from '@/lib/utils/characters/quiz/features';
-import { heroPortrait } from '@/lib/utils/characters/quiz/preview';
+import { alternate } from '@/lib/utils/systems-kit/hero';
+import { heroPortrait } from '@/lib/utils/systems-kit/hero';
 import type { HeroFeature } from '@/types/quiz';
 
 export function WfrpHeroPreview({ form }: { form: WfrpDraftFormState }) {

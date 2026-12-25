@@ -6,10 +6,7 @@ import { AbilityMethodPicker } from '@/components/characters/abilities/AbilityMe
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
 import { useAbilityMethod } from '@/lib/hooks/systems-kit';
 import type { CharacterFormBindings } from '@/lib/utils/battle/kit';
-import {
-    type AbilityScores,
-    recommendedPriority,
-} from '@/lib/utils/characters/generate';
+import { type AbilityScores, recommendedPriority } from '@/lib/utils/systems-kit/hero-generate';
 import { useClassMode } from '@/systems/d20/hooks/classes';
 import { AbilityScoresGrid } from '@/systems/d20/ui/stats/AbilityScoresGrid';
 

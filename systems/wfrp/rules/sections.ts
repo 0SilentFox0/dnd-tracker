@@ -1,9 +1,7 @@
 import type { z } from 'zod';
 
-import {
-    itemsFromShape,
-    type SectionsContribution,
-} from '@/lib/utils/rules/sections';
+import { type SectionsContribution } from '@/lib/utils/battle/kit';
+import { itemsFromShape } from '@/lib/utils/systems-kit/rules';
 import { EditionRulesSchema } from '@/systems/wfrp/rules/edition/schema';
 import { TablesRulesSchema } from '@/systems/wfrp/rules/tables/schema';
 

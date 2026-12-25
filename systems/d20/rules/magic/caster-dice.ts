@@ -1,7 +1,7 @@
 import { isFiveE } from '../damage-model';
 
 import type { RuleSystemMagic } from '@/lib/utils/rules/systems/types';
-import { spellDice5e } from '@/lib/utils/spells/model/dice';
+import { spellDice5e } from '@/lib/utils/systems-kit/spells';
 
 export const d20CasterDice: NonNullable<RuleSystemMagic['casterDice']> = (
     caster,

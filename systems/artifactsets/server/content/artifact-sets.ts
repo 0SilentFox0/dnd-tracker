@@ -6,13 +6,13 @@ import { createArtifactSetSchema, patchArtifactSetSchema } from './schema';
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { BODY_LIMITS } from '@/lib/constants/body-limits';
-import { persistIcon } from '@/lib/server/artifacts/persist-icon';
 import {
     assertCampaignEffects,
     ContentError,
     defineResource,
     storedEffectOwners,
 } from '@/lib/server/systems/kit';
+import { persistIcon } from '@/lib/server/systems/kit/content';
 import { withAbilityIssues } from '@/lib/utils/battle/kit';
 import {
     buildArtifactSetPatchInput,

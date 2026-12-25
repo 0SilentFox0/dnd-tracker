@@ -1,5 +1,5 @@
-import type { D20Mode } from '@/lib/utils/battle/saves/types';
 import { rollDie } from '@/lib/utils/common/dice';
+import type { D20Mode } from '@/lib/utils/systems-kit/battle';
 
 export function rollD20WithMode(
     mode: D20Mode,

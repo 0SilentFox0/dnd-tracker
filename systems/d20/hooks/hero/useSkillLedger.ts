@@ -6,11 +6,8 @@ import type { ChoiceRefsView } from './useChoiceRefs';
 
 import type { AbilityKey } from '@/lib/constants/abilities';
 import { useCampaignRules } from '@/lib/hooks/systems-kit';
-import {
-    nextManualLevel,
-    type SkillLevel,
-} from '@/lib/utils/characters/skills';
-import { type SkillLedgerView } from '@/lib/utils/characters/skills/ledger';
+import { nextManualLevel, type SkillLevel } from '@/lib/utils/systems-kit/hero';
+import { type SkillLedgerView } from '@/lib/utils/systems-kit/hero';
 import { skillLedgerView } from '@/systems/d20/rules/hero/skill-view';
 import type { ChoicesState } from '@/types/choices';
 

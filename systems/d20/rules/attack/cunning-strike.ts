@@ -17,7 +17,6 @@ import {
     upsertLabeled,
     withinLimits,
 } from '@/lib/utils/battle/kit';
-import { effectCover } from '@/lib/utils/battle/saves/cover';
 import { diceCount } from '@/lib/utils/common/dice';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type {
@@ -26,6 +25,7 @@ import type {
     HitRidersPlan,
     RuleSystemAttackHooks,
 } from '@/lib/utils/rules/systems/types';
+import { effectCover } from '@/lib/utils/systems-kit/battle';
 import { adjustSpellAttack } from '@/systems/d20/rules/dice/roll-mods';
 import type { BattleParticipant } from '@/types/battle';
 import type { TextRef } from '@/types/text';

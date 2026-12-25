@@ -1,5 +1,4 @@
-import { each } from '@/lib/utils/abilities/registry/effects/each';
-import type { EffectApplyInput } from '@/lib/utils/abilities/registry/effects/types';
+import type { EffectApplyInput } from '@/lib/utils/battle/kit';
 import {
     type Effect,
     isDying,
@@ -8,6 +7,7 @@ import {
     TARGET_FIELD,
     textRef,
 } from '@/lib/utils/battle/kit';
+import { each } from '@/lib/utils/systems-kit/abilities';
 import {
     deathSavesOf,
     FRESH_DEATH_SAVES,

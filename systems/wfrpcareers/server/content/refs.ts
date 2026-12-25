@@ -2,8 +2,8 @@ import { Prisma } from '@prisma/client';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { collectKeysAndStrings } from '@/lib/server/systems/kit';
+import type { SyncDb } from '@/lib/server/systems/kit/content';
 import type { ContentRefSource } from '@/lib/server/systems/types';
-import type { SyncDb } from '@/lib/server/templates/sync/context';
 import { isRecord } from '@/lib/utils/common/is-record';
 import { WFRP_ERRORS } from '@/systems/wfrp/rules/public';
 import {

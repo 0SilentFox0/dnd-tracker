@@ -12,9 +12,9 @@ import {
 } from './privacy';
 import { characteristicReaders } from './readers';
 
-import { ContentError } from '@/lib/utils/api/content-error';
 import { jsonEqual } from '@/lib/utils/common/stable-stringify';
 import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
+import { ContentError } from '@/lib/utils/systems-kit/rules';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 
 const read = (value: unknown): Characteristics =>

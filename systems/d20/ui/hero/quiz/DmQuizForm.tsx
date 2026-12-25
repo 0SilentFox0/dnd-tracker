@@ -12,8 +12,8 @@ import { QuizRoleFields } from '@/components/characters/quiz/extras/QuizRoleFiel
 import type { QuizRenderers } from '@/components/characters/quiz/QuizQuestionList';
 import { QuizSkillsBoard } from '@/components/characters/quiz/QuizSkillsBoard';
 import type { CharacterTypeValue } from '@/lib/constants/characters';
-import { skillCards } from '@/lib/utils/characters/skills/cards';
 import type { SystemSelection } from '@/lib/utils/rules/systems/catalog';
+import { skillCards } from '@/lib/utils/systems-kit/hero';
 import { useHeroQuiz } from '@/systems/d20/hooks/hero';
 import { previewScores } from '@/systems/d20/rules/quiz/preview-scores';
 

@@ -5,12 +5,12 @@ import {
 } from './load-maps';
 
 import type { CharacterRefLoader } from '@/lib/server/systems/types';
-import type { ArtifactSetRowLike } from '@/lib/utils/abilities/build/collect';
 import {
     abilitySummary,
     type CampaignSpellContext,
 } from '@/lib/utils/battle/kit';
-import { refArtifactIds } from '@/lib/utils/items/ref';
+import type { ArtifactSetRowLike } from '@/lib/utils/systems-kit/abilities';
+import { refArtifactIds } from '@/lib/utils/systems-kit/items';
 import type { EquippedArtifact } from '@/types/battle';
 import type { SetProgress } from '@/types/character-sheet';
 

@@ -30,9 +30,9 @@ import {
 } from './keys';
 
 import { collectModifiers, type HpBreakdownLine } from '@/lib/utils/battle/kit';
-import { poolValue } from '@/lib/utils/characters/resources/pools';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { SheetBlockInput } from '@/lib/utils/rules/systems/types';
+import { poolValue } from '@/lib/utils/systems-kit/hero';
 import type { WfrpEffect } from '@/systems/wfrp/rules/ability-effects';
 
 export interface SheetWfrpBlock {

@@ -1,9 +1,6 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import type { CritChoiceBody } from '@/lib/schemas';
-import type { SpellRequestData } from '@/lib/schemas/battles';
 import type { AttackBody } from '@/lib/server/systems/kit';
 import type { BattleOperationDeps } from '@/lib/server/systems/types';
-import { critCatalogOf } from '@/lib/utils/battle/attack/crit-rules';
 import {
     BattleAccessError,
     type BattleMutationContext,
@@ -13,6 +10,9 @@ import {
     type MutationResult,
     textRef,
 } from '@/lib/utils/battle/kit';
+import { critCatalogOf } from '@/lib/utils/systems-kit/battle';
+import type { CritChoiceBody } from '@/lib/utils/systems-kit/schemas';
+import type { SpellRequestData } from '@/lib/utils/systems-kit/schemas';
 
 export type CritChoiceDeps = Pick<BattleOperationDeps, 'attack' | 'spell'>;
 

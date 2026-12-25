@@ -1,4 +1,5 @@
 import { readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
 import { defineConfig } from 'eslint/config';
 import { builtinRules } from 'eslint/use-at-your-own-risk';
 import nextVitals from 'eslint-config-next/core-web-vitals';
@@ -10,6 +11,10 @@ import reactRefreshPlugin from 'eslint-plugin-react-refresh';
 import simpleImportSortPlugin from 'eslint-plugin-simple-import-sort';
 import prettierConfig from 'eslint-config-prettier';
 import reactHooks from 'eslint-plugin-react-hooks';
+import {
+    isAllowedCorePath,
+    layerOfFile,
+} from './scripts/shared/system-core-roots.mjs';
 import {
     baseSurfaces,
     foreignSystemGroup,
@@ -183,6 +188,36 @@ const SYSTEM_ZONE_PATTERN = {
     group: ['@/systems/*', '@/systems/**'],
     message:
         'Система — лише через реєстри (D38): корені SYSTEM_ROOTS або ratchets/system-imports-exempt.json',
+};
+
+const SYSTEM_KIT_RULE = {
+    meta: { type: 'problem', schema: [] },
+    create: (context) => {
+        const file = path.relative(import.meta.dirname, context.filename);
+
+        const layer = layerOfFile(file.split(path.sep).join('/'));
+
+        const check = ({ source }) => {
+            const spec = source?.value;
+
+            if (typeof spec !== 'string' || !spec.startsWith('@/')) return;
+
+            if (!isAllowedCorePath(spec, layer))
+                context.report({
+                    node: source,
+                    message: `Система бере з ядра лише через kit (docs/architecture/rule-systems.md): ${spec}`,
+                });
+        };
+
+        return {
+            ImportDeclaration: check,
+            ImportExpression: check,
+            ExportNamedDeclaration: check,
+            ExportAllDeclaration: check,
+            TSImportType: (node) =>
+                check({ source: node.source ?? node.argument?.literal }),
+        };
+    },
 };
 
 const SYSTEM_OWNED_FILES = [
@@ -767,6 +802,12 @@ const eslintConfig = defineConfig([
         rules: {
             'systems/zone': ['error', { patterns: [SYSTEM_ZONE_PATTERN] }],
         },
+    },
+    {
+        files: ['systems/**/*.{ts,tsx}'],
+        ignores: ['**/__tests__/**', '**/*.test.{ts,tsx}'],
+        plugins: { 'systems-kit': { rules: { zone: SYSTEM_KIT_RULE } } },
+        rules: { 'systems-kit/zone': 'error' },
     },
     {
         files: ['**/*.{ts,tsx}'],

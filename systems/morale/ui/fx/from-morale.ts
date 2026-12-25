@@ -1,4 +1,4 @@
-import type { SystemDice, SystemDiceSource } from '@/lib/utils/battle/fx';
+import type { SystemDice, SystemDiceSource } from '@/lib/utils/systems-kit/battle-view';
 import { moraleDiceDone } from '@/systems/morale/hooks/morale-dice';
 import { pendingMoraleOf } from '@/systems/morale/rules/state';
 

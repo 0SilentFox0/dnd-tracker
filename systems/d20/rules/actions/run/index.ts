@@ -1,7 +1,6 @@
 import { type ActionContext } from './handler-context';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { reject } from '@/lib/utils/battle/actions/errors';
 import {
     actionReason,
     applyBonusActionUsed,
@@ -16,12 +15,13 @@ import {
     spendFromPool,
     textRef,
 } from '@/lib/utils/battle/kit';
-import { restrictedActionBlock } from '@/lib/utils/battle/participant/restricted-actions';
+import { restrictedActionBlock } from '@/lib/utils/systems-kit/battle';
 import {
     coreActionCost,
     isAttackAction,
     validateCoreAction,
 } from '@/systems/d20/rules/actions/availability';
+import { reject } from '@/systems/d20/rules/actions/errors';
 import type { CoreActionKey } from '@/systems/d20/rules/actions/keys';
 import { CORE_ACTION_HANDLERS } from '@/systems/d20/rules/actions/run/handlers';
 import type { CoreActionBody } from '@/systems/d20/rules/actions/schema';

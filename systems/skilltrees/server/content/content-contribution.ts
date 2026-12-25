@@ -10,7 +10,6 @@ import {
 
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { jsonContent } from '@/lib/server/assistant/actions/content-snapshot';
 import {
     afterContentCommit,
     ContentError,
@@ -20,8 +19,9 @@ import {
     ReferenceKind,
     type SystemContentServer,
 } from '@/lib/server/systems/kit';
-import { NEED } from '@/lib/utils/api/need';
-import { localeOrRequest } from '@/lib/utils/api/translate-error';
+import { NEED } from '@/lib/server/systems/kit';
+import { localeOrRequest } from '@/lib/server/systems/kit';
+import { jsonContent } from '@/lib/server/systems/kit/content';
 import {
     abilitiesJson,
     OwnerKind,

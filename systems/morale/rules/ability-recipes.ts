@@ -1,5 +1,5 @@
-import { both, dual, fx, range } from '@/lib/utils/abilities/templates/kit';
 import { type Recipe } from '@/lib/utils/battle/kit';
+import { both, dual, fx, range } from '@/lib/utils/systems-kit/ability-templates';
 
 export const MORALE_ABILITY_RECIPES: readonly Recipe[] = [
     {

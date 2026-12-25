@@ -1,4 +1,4 @@
-import { parseInline } from '@/lib/utils/text/bold';
+import { parseInline } from '@/lib/utils/systems-kit/text';
 import { summarize } from '@/systems/d20/rules/classes/summary';
 
 const LEAD_MAX = 160;

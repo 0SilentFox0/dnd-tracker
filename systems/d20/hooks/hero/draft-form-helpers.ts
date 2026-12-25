@@ -3,16 +3,7 @@ import { ALIGNMENTS } from '@/lib/constants/alignment';
 import { HERO_KINDS } from '@/lib/constants/hero-kinds';
 import type { RollStep } from '@/lib/hooks/systems-kit';
 import type { Locale } from '@/lib/utils/battle/kit';
-import {
-    type AbilityScores,
-    ARCHETYPE_PRIMARY,
-    archetypeClasses,
-    generateCharacter,
-    generateName,
-    pick,
-    recommendedScores,
-    STANDARD_ARRAY,
-} from '@/lib/utils/characters/generate';
+import { type AbilityScores, ARCHETYPE_PRIMARY, archetypeClasses, generateCharacter, generateName, pick, recommendedScores, STANDARD_ARRAY } from '@/lib/utils/systems-kit/hero-generate';
 import type { DraftInput } from '@/types/characters';
 import type { GameClassData } from '@/types/classes';
 

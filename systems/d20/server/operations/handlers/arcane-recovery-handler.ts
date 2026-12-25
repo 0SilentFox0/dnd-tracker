@@ -2,8 +2,6 @@ import type { Prisma } from '@prisma/client';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CharacterLogKind } from '@/lib/constants/character-log';
-import type { ArcaneRecoveryInput } from '@/lib/schemas/out-of-combat';
-import { buildCharacterParticipant } from '@/lib/server/characters/participant';
 import {
     assertNotInActiveBattle,
     type CharacterGate,
@@ -12,7 +10,9 @@ import {
     prisma,
     writeCharacterLog,
 } from '@/lib/server/systems/kit';
-import { readResources } from '@/lib/utils/characters/resources/schema';
+import { buildCharacterParticipant } from '@/lib/server/systems/kit/hero';
+import { readResources } from '@/lib/utils/systems-kit/hero';
+import type { ArcaneRecoveryInput } from '@/lib/utils/systems-kit/schemas';
 import {
     applyArcaneRecovery,
     type ArcaneRecoveryFailure,

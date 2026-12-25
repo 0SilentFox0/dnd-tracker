@@ -67,6 +67,7 @@ export {
 export { useRuleSystem } from '@/lib/hooks/systems';
 export { useText } from '@/lib/i18n/use-text';
 export { useTranslator } from '@/lib/i18n/use-translator';
+export { SeedQuery } from '@/lib/providers/prefetched-query-client';
 export {
     ENTITY_STALE_MS,
     REFERENCE_STALE_MS,

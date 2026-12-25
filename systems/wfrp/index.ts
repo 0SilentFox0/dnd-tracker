@@ -63,9 +63,9 @@ import { WFRP_TURN } from './rules/turn';
 
 import { COINS } from '@/lib/constants/inventory';
 import { sheetScores, textRef } from '@/lib/utils/battle/kit';
-import { noMagic } from '@/lib/utils/battle/spell/none';
 import type { SystemData } from '@/lib/utils/rules/systems/slot';
 import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
+import { noMagic } from '@/lib/utils/systems-kit/battle';
 
 export const WFRP_MODULE: RuleSystemDefinition = {
     key: 'wfrp',

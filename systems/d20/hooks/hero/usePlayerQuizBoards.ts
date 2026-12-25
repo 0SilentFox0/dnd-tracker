@@ -8,8 +8,8 @@ import type { usePlayerDraftForm } from './usePlayerDraftForm';
 import { useQuizBoard } from './useQuizBoard';
 import { useSkillLedger } from './useSkillLedger';
 
-import { skillCards } from '@/lib/utils/characters/skills/cards';
 import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
+import { skillCards } from '@/lib/utils/systems-kit/hero';
 import { classSkillChoice } from '@/systems/d20/rules/choices/class-skills';
 import { classSaveKeys } from '@/systems/d20/rules/classes/saves';
 import type { GameClassData } from '@/types/classes';

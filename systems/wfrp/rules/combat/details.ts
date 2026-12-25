@@ -1,8 +1,8 @@
 import { ACTION_SLOT } from '../slots';
 
-import { percentileDice } from '@/lib/utils/battle/fx/dice/percentile';
 import { textRef } from '@/lib/utils/battle/kit';
 import type { RuleSystemActionDetails } from '@/lib/utils/rules/systems/types';
+import { percentileDice } from '@/lib/utils/systems-kit/battle-view';
 
 // the reader sees the defence of who they know the numbers of; a line stored without `defender` tells none
 const hideDefense: RuleSystemActionDetails['redactLine'] = (line, knows) => {

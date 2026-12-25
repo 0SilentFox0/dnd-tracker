@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { spellOutcome } from '../outcome';
+import { spellOutcome } from '../magic/spell-outcome';
 
 const spell = (dice: number, spellEffects: unknown[]) => ({
     id: 's',

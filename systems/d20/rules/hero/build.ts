@@ -8,12 +8,12 @@ import { pickedSpellGrants } from './spell-grants';
 import { fullSpellSlots } from './spell-slots';
 
 import { readChoiceList } from '@/lib/utils/battle/kit';
-import { resolveClassEntries } from '@/lib/utils/characters/class-entries';
 import type {
     HeroBuild,
     HeroBuildInput,
     RuleSystemHeroBuild,
 } from '@/lib/utils/rules/systems/types';
+import { resolveClassEntries } from '@/lib/utils/systems-kit/hero';
 import { describeFeatPicks } from '@/systems/d20/rules/choices/describe';
 import { walkOwners } from '@/systems/d20/rules/choices/engine';
 import {

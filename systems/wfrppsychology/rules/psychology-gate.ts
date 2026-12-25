@@ -1,6 +1,6 @@
 import { findParticipant } from '@/lib/utils/battle/kit';
-import { modeBlockedText } from '@/lib/utils/battle/modes/server';
 import type { ActGate } from '@/lib/utils/rules/systems/types';
+import { modeBlockedText } from '@/lib/utils/systems-kit/battle';
 import { editionOf, WFRP_ERRORS } from '@/systems/wfrp/rules/public';
 import { animosityDue } from '@/systems/wfrppsychology/rules/passions';
 

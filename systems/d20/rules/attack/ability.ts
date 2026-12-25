@@ -2,13 +2,13 @@ import { isFiveE } from '../damage-model';
 
 import type { AbilityKey } from '@/lib/constants/abilities';
 import { AttackType } from '@/lib/constants/battle';
-import { defaultAttackAbility } from '@/lib/utils/battle/attack/default-ability';
 import { findFlags, hasTrait, withSelf } from '@/lib/utils/battle/kit';
 import { getAbilityModifier } from '@/lib/utils/common/calculations';
 import type {
     AttackAbilityResult,
     ReachRules,
 } from '@/lib/utils/rules/systems/types';
+import { defaultAttackAbility } from '@/lib/utils/systems-kit/battle';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 
 const modOf = (p: BattleParticipant, key: AbilityKey) =>

@@ -1,7 +1,8 @@
 import type { CoreActionBody } from '../../rules/actions/schema';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { runCoreAction } from '@/lib/utils/battle/actions/dispatch';
+import { runCoreAction } from '@/lib/server/systems/kit/battle';
+import { sceneStatePatch } from '@/lib/server/systems/kit/battle';
 import {
     assertCanAct,
     battleActionToEvent,
@@ -15,7 +16,6 @@ import {
     requireActor,
     systemEvent,
 } from '@/lib/utils/battle/kit';
-import { sceneStatePatch } from '@/lib/utils/battle/scene-state';
 import { rngOf } from '@/lib/utils/common/rng';
 
 function guard(ctx: BattleMutationContext, body: CoreActionBody): void {

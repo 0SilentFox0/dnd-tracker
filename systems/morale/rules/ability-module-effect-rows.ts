@@ -1,5 +1,4 @@
-import { each, immuneTo } from '@/lib/utils/abilities/registry/effects/each';
-import type { EffectApplyInput } from '@/lib/utils/abilities/registry/effects/types';
+import type { EffectApplyInput } from '@/lib/utils/battle/kit';
 import {
     type Effect,
     seg,
@@ -8,6 +7,7 @@ import {
     textRef,
 } from '@/lib/utils/battle/kit';
 import { signed } from '@/lib/utils/common/format';
+import { each, immuneTo } from '@/lib/utils/systems-kit/abilities';
 import {
     clampMorale,
     moraleCapOf,

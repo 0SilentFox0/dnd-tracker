@@ -6,12 +6,12 @@ import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import type { ErrorIssue } from '@/lib/constants/api-errors';
 import { CLASS_COLUMN_KEY_RE, MAX_CLASS_LEVEL } from '@/lib/constants/classes';
 import { LIST_LIMITS } from '@/lib/constants/list-limits';
-import { ClassChoicesSchema } from '@/lib/schemas/choices';
-import { hexColorSchema } from '@/lib/schemas/common';
-import { columnRefIssues } from '@/lib/utils/abilities/class-columns';
 import { AbilitiesSchema } from '@/lib/utils/battle/kit';
 import { repeated } from '@/lib/utils/common/collections';
 import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
+import { columnRefIssues } from '@/lib/utils/systems-kit/abilities';
+import { ClassChoicesSchema } from '@/lib/utils/systems-kit/schemas';
+import { hexColorSchema } from '@/lib/utils/systems-kit/schemas';
 import {
     CLASS_CASTERS,
     MAX_CLASS_COLUMNS,

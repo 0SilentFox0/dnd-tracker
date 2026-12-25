@@ -11,8 +11,8 @@ import {
 } from '@/lib/constants/abilities';
 import { API_ERRORS, type ErrorParams } from '@/lib/constants/api-errors';
 import type { Ruleset } from '@/lib/utils/battle/kit';
-import { resolveClassEntries } from '@/lib/utils/characters/class-entries';
-import type { StoredSpellSlots } from '@/lib/utils/spells/slot-keys';
+import { resolveClassEntries } from '@/lib/utils/systems-kit/hero';
+import type { StoredSpellSlots } from '@/lib/utils/systems-kit/spells';
 import { classSpellSlots } from '@/systems/d20/rules/hero/class-slots';
 import type { CharacterClassEntry, GameClassData } from '@/types/classes';
 

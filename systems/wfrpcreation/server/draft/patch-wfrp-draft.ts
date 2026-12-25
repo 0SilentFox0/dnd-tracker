@@ -6,16 +6,13 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import { BODY_LIMITS } from '@/lib/constants/body-limits';
 import { CharacterStatus } from '@/lib/constants/characters';
 import {
-    loadOwnedDraftCharacter,
-    updatePendingDraft,
-} from '@/lib/server/characters/draft-store';
-import {
     type CampaignAccessResult,
     errorResponse,
     mergeDraftGoals,
     parseBody,
     resolveAvatarForPersistence,
 } from '@/lib/server/systems/kit';
+import { loadOwnedDraftCharacter, updatePendingDraft } from '@/lib/server/systems/kit/hero';
 
 export async function patchWfrpDraft(
     request: Request,
