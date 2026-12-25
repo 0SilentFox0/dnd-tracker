@@ -1,0 +1,38 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`world hydrology of recorded seeds > a flat island drains the same way 1`] = `"-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,0,1,2,3,4,5,6,-1,-1,9,10,11,12,13,14,17,-1,-1,18,19,20,21,22,25,26,-1,-1,27,28,47,48,49,34,35,-1,-1,36,55,56,57,58,59,44,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1"`;
+
+exports[`world hydrology of recorded seeds > seed 1 1`] = `
+{
+  "digest": "639c0bc7d166b28f",
+  "rivers": 25,
+}
+`;
+
+exports[`world hydrology of recorded seeds > seed 7 1`] = `
+{
+  "digest": "244627d9e8558b4c",
+  "rivers": 27,
+}
+`;
+
+exports[`world hydrology of recorded seeds > seed 42 1`] = `
+{
+  "digest": "ffd7b21c515253ea",
+  "rivers": 18,
+}
+`;
+
+exports[`world hydrology of recorded seeds > seed 1234 1`] = `
+{
+  "digest": "6cd058d5231ca1a2",
+  "rivers": 18,
+}
+`;
+
+exports[`world hydrology of recorded seeds > seed 99991 1`] = `
+{
+  "digest": "1a1cf457f3cbd637",
+  "rivers": 11,
+}
+`;

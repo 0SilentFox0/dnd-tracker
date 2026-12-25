@@ -1,7 +1,7 @@
 import { cellKey, cellLine } from './geometry';
 import { pathCells, type PathLimits, type PathRules } from './path-cells';
-import { PathQueue } from './path-queue';
 
+import { MinQueue } from '@/lib/utils/common/min-queue';
 import type { GridPoint } from '@/types/battle-grid';
 
 export const MOVE_EPS = 1e-6;
@@ -52,7 +52,7 @@ export function searchSquare(
 
     const found: number[] = [];
 
-    const queue = new PathQueue();
+    const queue = new MinQueue();
 
     let visited = 0;
 

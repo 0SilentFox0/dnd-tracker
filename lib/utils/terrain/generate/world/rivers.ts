@@ -1,3 +1,4 @@
+import { MinQueue } from '@/lib/utils/common/min-queue';
 import { type Rng } from '@/lib/utils/common/rng';
 import { type Grid, SEA_LEVEL } from '@/lib/utils/terrain/generate/world/heightmap';
 
@@ -15,73 +16,6 @@ export interface Hydrology {
     lakeDepth: Float32Array;
 }
 
-/** Smallest key first, the smaller cell on a tie. A cell goes in at most once. */
-class CellHeap {
-    size = 0;
-
-    private readonly keys: Float32Array;
-    private readonly cells: Int32Array;
-
-    constructor(capacity: number) {
-        this.keys = new Float32Array(capacity);
-        this.cells = new Int32Array(capacity);
-    }
-
-    push(key: number, cell: number) {
-        const { keys, cells } = this;
-
-        let i = this.size++;
-
-        while (i > 0) {
-            const parent = (i - 1) >> 1;
-
-            if (keys[parent] < key || (keys[parent] === key && cells[parent] < cell)) break;
-
-            keys[i] = keys[parent];
-            cells[i] = cells[parent];
-            i = parent;
-        }
-
-        keys[i] = key;
-        cells[i] = cell;
-    }
-
-    pop(): number {
-        const { keys, cells } = this;
-
-        const top = cells[0];
-
-        const size = --this.size;
-
-        const key = keys[size];
-
-        const cell = cells[size];
-
-        let i = 0;
-
-        for (;;) {
-            let child = 2 * i + 1;
-
-            if (child >= size) break;
-
-            const right = child + 1;
-
-            if (right < size && (keys[right] < keys[child] || (keys[right] === keys[child] && cells[right] < cells[child]))) child = right;
-
-            if (key < keys[child] || (key === keys[child] && cell < cells[child])) break;
-
-            keys[i] = keys[child];
-            cells[i] = cells[child];
-            i = child;
-        }
-
-        keys[i] = key;
-        cells[i] = cell;
-
-        return top;
-    }
-}
-
 /** Priority-flood depression filling (Barnes et al.) with flow directions towards the sea. */
 export function priorityFlood(heights: Float32Array, grid: Grid): Hydrology {
     const n = grid.w * grid.h;
@@ -92,7 +26,8 @@ export function priorityFlood(heights: Float32Array, grid: Grid): Hydrology {
 
     const done = new Uint8Array(n);
 
-    const heap = new CellHeap(n);
+    // the smaller cell floods first on equal heights: worlds are rebuilt from seeds
+    const heap = new MinQueue();
 
     const touchesLand = (i: number): boolean => {
         const x = i % grid.w;
@@ -113,7 +48,7 @@ export function priorityFlood(heights: Float32Array, grid: Grid): Hydrology {
             fill[i] = heights[i];
             done[i] = 1;
 
-            if (touchesLand(i)) heap.push(heights[i], i);
+            if (touchesLand(i)) heap.push(heights[i], i, i);
         }
     }
 
@@ -133,7 +68,7 @@ export function priorityFlood(heights: Float32Array, grid: Grid): Hydrology {
                 done[ni] = 1;
                 fill[ni] = Math.max(heights[ni], fill[cur] + EPS);
                 dir[ni] = cur;
-                heap.push(fill[ni], ni);
+                heap.push(fill[ni], ni, ni);
             }
         }
     }

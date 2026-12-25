@@ -1,20 +1,22 @@
-/** Smallest cost first, the earlier push on a tie. */
-export class PathQueue {
+/** Binary heap: smallest cost first; on equal costs the smaller `tie`, which is the earlier push unless given. */
+export class MinQueue {
     private readonly costs: number[] = [];
-    private readonly cells: number[] = [];
+    private readonly ties: number[] = [];
+    private readonly values: number[] = [];
     private readonly heap: number[] = [];
 
     get size(): number {
         return this.heap.length;
     }
 
-    push(cost: number, cell: number): void {
+    push(cost: number, value: number, tie = this.costs.length): void {
         const { heap } = this;
 
         const entry = this.costs.length;
 
         this.costs.push(cost);
-        this.cells.push(cell);
+        this.ties.push(tie);
+        this.values.push(value);
 
         let i = heap.length;
 
@@ -49,11 +51,7 @@ export class PathQueue {
 
                 if (child >= size) break;
 
-                if (
-                    child + 1 < size &&
-                    this.before(heap[child + 1], heap[child])
-                )
-                    child++;
+                if (child + 1 < size && this.before(heap[child + 1], heap[child])) child++;
 
                 if (!this.before(heap[child], last)) break;
 
@@ -64,12 +62,12 @@ export class PathQueue {
             heap[i] = last;
         }
 
-        return this.cells[top];
+        return this.values[top];
     }
 
     private before(a: number, b: number): boolean {
         const byCost = this.costs[a] - this.costs[b];
 
-        return byCost < 0 || (byCost === 0 && a < b);
+        return byCost < 0 || (byCost === 0 && this.ties[a] < this.ties[b]);
     }
 }
