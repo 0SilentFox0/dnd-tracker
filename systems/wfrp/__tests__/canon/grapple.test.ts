@@ -162,6 +162,31 @@ describe('canon: Grapple action, Opposed Strength (p167)', () => {
         expect(find(out, 'foe').combatStats.currentHp).toBe(16);
     });
 
+    bookExample(167, 'wounds past zero keep their consequences and the Wounds in the log event', () => {
+        const [actor, foe] = duel();
+
+        const weak = {
+            ...foe,
+            combatStats: { ...foe.combatStats, currentHp: 2 },
+        };
+
+        const out = grappleMutation(ctxOf([actor, weak]), {
+            participantId: 'hero',
+            choice: 'damage',
+            roll: 10,
+        });
+
+        const event = out.events[0]!;
+
+        expect(find(out, 'foe').combatStats.currentHp).toBe(0);
+        expect(event.hpChanges).toEqual([
+            expect.objectContaining({ participantId: 'foe', oldHp: 2 }),
+        ]);
+        expect((event.details as { log: unknown[] }).log.length).toBeGreaterThan(
+            1
+        );
+    });
+
     bookExample(167, 'tightening the hold gives one Entangled plus one per SL beyond the first', () => {
         const out = grappleMutation(ctxOf(duel()), {
             participantId: 'hero',

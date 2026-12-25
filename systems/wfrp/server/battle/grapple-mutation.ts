@@ -30,13 +30,19 @@ import {
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
+    appendHpChanges,
     applyMainActionUsed,
+    battleActionToEvent,
     type BattleMutationContext,
     BattleRuleError,
     findParticipant,
     isActive,
+    logFields,
     type MutationResult,
+    newBattleAction,
     REJECT,
+    replaceParticipant,
+    resolveDowned,
     textRef,
 } from '@/lib/utils/battle/kit';
 import { type Rng, rngOf } from '@/lib/utils/common/rng';
@@ -139,19 +145,55 @@ function grappleDamage(
         edition.hitLocationModel === 'side'
     );
 
-    const hurt = loseWounds(ctx.participants, foe, amount, {
-        rules: ctx.meta.rules,
-        rng,
-        round: ctx.scene.round,
-        location,
-    });
+    const { round } = ctx.scene;
 
-    return applyChanges(
-        ctx,
-        actor,
-        [used, hurt.participant],
-        textRef('battleWfrp.log.grappleDamage', { ...params, damage: amount })
+    let { participants, messages } = loseWounds(
+        replaceParticipant(ctx.participants, used),
+        foe,
+        amount,
+        { rules: ctx.meta.rules, rng, round, location }
     );
+
+    const after = findParticipant(participants, foe.basicInfo.id);
+
+    if (after && !isActive(after)) {
+        const downed = resolveDowned(
+            participants,
+            { victimId: foe.basicInfo.id, actorId: actor.basicInfo.id },
+            { round, rng, rules: ctx.meta.rules }
+        );
+
+        participants = downed.participants;
+        messages = [...messages, ...downed.messages];
+    }
+
+    const action = newBattleAction(
+        actor,
+        'ability',
+        {
+            battleId: ctx.scene.id,
+            round,
+            targets: [findParticipant(participants, foe.basicInfo.id) ?? foe],
+        },
+        {
+            actionDetails: {},
+            ...logFields([
+                textRef('battleWfrp.log.grappleDamage', {
+                    ...params,
+                    damage: amount,
+                }),
+                ...messages,
+            ]),
+        }
+    );
+
+    appendHpChanges(action, ctx.participants, participants);
+
+    return {
+        participants,
+        pending: ctx.pending,
+        events: [battleActionToEvent(action)],
+    };
 }
 
 /** The action of a grappler on its turn: Opposed Strength, then wound the foe, tighten the hold or break free (p167) */
