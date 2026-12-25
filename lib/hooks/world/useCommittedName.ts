@@ -9,6 +9,8 @@ export function useCommittedName(
     const [name, setName] = useSyncedState(current);
 
     const commitName = () => {
+        if (name === current) return;
+
         const next = name.trim();
 
         if (!next) setName(current);

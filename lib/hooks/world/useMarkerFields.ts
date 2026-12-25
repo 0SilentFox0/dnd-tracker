@@ -66,7 +66,8 @@ export function useMarkerFields({ marker, editor, select }: Options) {
 
         const before = saved.current;
 
-        if (next === before) return;
+        // an untouched text keeps the spaces it was stored with
+        if (text === before || next === before) return;
 
         saved.current = next;
 

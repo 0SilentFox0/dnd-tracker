@@ -1,0 +1,94 @@
+// @vitest-environment happy-dom
+import { cleanup } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import '@/lib/test/install-systems';
+import { settled, type StoredForm, writeRow } from './stored-forms/harness';
+import { WORLD_FORMS, worldMutations } from './stored-forms/world';
+
+vi.mock('@/lib/db', async () => ({
+    prisma: (await import('./stored-forms/harness')).fakePrisma,
+}));
+vi.mock('next/server', async (orig) => ({
+    ...(await orig<object>()),
+    after: () => {},
+}));
+vi.mock('next/navigation', () => ({
+    useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
+}));
+vi.mock('@/lib/utils/api/as-dm', () => {
+    const run = async (
+        _: string,
+        __: string,
+        handler: (access: unknown) => unknown
+    ) => handler({ userId: 'dm', isDM: true, campaign: {} });
+
+    return { withDM: run, withAccess: run };
+});
+vi.mock('@/lib/server/world/world-events', () => ({
+    publishWorldChanged: () => {},
+}));
+vi.mock('@/lib/server/world/scene', () => ({ treeChange: async () => null }));
+vi.mock('@/lib/server/sessions/service', () => ({}));
+vi.mock('@/lib/hooks/common', async (orig) => ({
+    ...(await orig<object>()),
+    useConfirm: () => async () => true,
+    useNotify: () => async () => {},
+    useUnsavedChangesGuard: () => undefined,
+    useImageSize: () => null,
+}));
+vi.mock('@/lib/hooks/world/useWorldMapUpload', () => ({
+    useWorldMapUpload: () => ({ upload: vi.fn(), discard: vi.fn() }),
+}));
+vi.mock('@/lib/hooks/world/useWorldSessions', () => ({
+    useWorldSessions: () => ({
+        list: { data: [] },
+        start: worldMutations.create,
+        update: worldMutations.update,
+    }),
+}));
+vi.mock('@/lib/hooks/world/useWorldNotes', () => ({
+    useWorldNotes: () => ({
+        create: worldMutations.create,
+        update: worldMutations.update,
+        remove: worldMutations.update,
+    }),
+}));
+
+const FORMS: StoredForm[] = [...WORLD_FORMS];
+
+const CASES = FORMS.flatMap((form) =>
+    Object.entries(form.rows).map(
+        ([label, row]) => [`${form.name}, ${label} row`, form, row] as const
+    )
+);
+
+/** Every body the save sends goes through the server, one after another */
+async function after(form: StoredForm, row: StoredForm['rows'][string], edit?: boolean) {
+    let stored = structuredClone(row);
+
+    for (const body of await form.save(structuredClone(row), edit))
+        stored = await form.store(stored, JSON.parse(JSON.stringify(body)));
+
+    return stored;
+}
+
+afterEach(cleanup);
+
+describe('a form over a stored row', () => {
+    it.each(CASES)(
+        '%s: saved without a change stays as it is',
+        async (_, form, row) => {
+            expect(settled(await after(form, row))).toEqual(settled(row));
+        }
+    );
+
+    it.each(CASES)(
+        '%s: one field edited changes only that one',
+        async (_, form, row) => {
+            expect(settled(await after(form, row, true))).toEqual(
+                settled(writeRow(row, form.edit(row)))
+            );
+        }
+    );
+});
