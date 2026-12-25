@@ -160,3 +160,36 @@ describe('useViewport: the edge rule', () => {
         expect(result.current.offset).toEqual({ x: 200, y: 150 - 900 });
     });
 });
+
+describe('useViewport: two fingers', () => {
+    const finger = (pointerId: number, clientX: number) =>
+        ({
+            pointerId,
+            clientX,
+            clientY: 150,
+            currentTarget: { getBoundingClientRect: () => ({ left: 0, top: 0, width: 400, height: 300 }) },
+        }) as unknown as PointerEvent<HTMLElement>;
+
+    it('move the map with them, not only zoom it', () => {
+        const { result, el } = setup();
+
+        act(() => {
+            for (let i = 0; i < 8; i++) wheel(el, -100);
+        });
+
+        const before = result.current.offset.x;
+
+        act(() => {
+            const { onPointerDown, onPointerMove } = result.current.bind;
+
+            onPointerDown(finger(1, 150));
+            onPointerDown(finger(2, 250));
+            onPointerMove(finger(1, 150));
+            // both move 30px to the side, the gap is the same at the end of the step
+            onPointerMove(finger(1, 180));
+            onPointerMove(finger(2, 280));
+        });
+
+        expect(result.current.offset.x).toBeCloseTo(before + 30, 0);
+    });
+});

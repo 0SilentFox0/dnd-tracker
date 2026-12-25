@@ -110,10 +110,11 @@ export function useViewport({
         enabled,
         containerRef,
         onPan: panBy,
-        onPinch: ({ factor, mx, my }, rect) => {
+        onPinch: ({ factor, mx, my, dmx, dmy }, rect) => {
             setView((v) =>
                 zoomCamera(v, factor, { x: mx, y: my }, limitsOf(rect))
             );
+            panBy(dmx, dmy, rect);
         },
         onWheel: (e, rect) => {
             if (wheelScrolls && view.zoom === 1 && !e.ctrlKey && !e.metaKey)

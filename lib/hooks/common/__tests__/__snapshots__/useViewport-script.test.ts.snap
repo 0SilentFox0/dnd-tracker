@@ -44,8 +44,8 @@ exports[`useViewport: the whole life of the view > a map cropped by its sheet 1`
   ],
   "pinch out and move": [
     1.864069,
-    -518.591497,
-    -399.549771,
+    -498.141571,
+    -390.916487,
   ],
   "reset": [
     1,
@@ -84,8 +84,8 @@ exports[`useViewport: the whole life of the view > a map cropped by its sheet 1`
   ],
   "zoom button": [
     2.42329,
-    -734.168946,
-    -564.414702,
+    -707.584042,
+    -553.191433,
   ],
 }
 `;
@@ -134,8 +134,8 @@ exports[`useViewport: the whole life of the view > a map smaller than its sheet 
   ],
   "pinch out and move": [
     1.864069,
-    -518.591497,
-    -399.549771,
+    -498.141571,
+    -390.916487,
   ],
   "reset": [
     1,
@@ -174,8 +174,8 @@ exports[`useViewport: the whole life of the view > a map smaller than its sheet 
   ],
   "zoom button": [
     2.42329,
-    -734.168946,
-    -564.414702,
+    -707.584042,
+    -553.191433,
   ],
 }
 `;
@@ -224,8 +224,8 @@ exports[`useViewport: the whole life of the view > a map that fits its sheet 1`]
   ],
   "pinch out and move": [
     1.864069,
-    -518.591497,
-    -399.549771,
+    -498.141571,
+    -390.916487,
   ],
   "reset": [
     1,
@@ -264,8 +264,8 @@ exports[`useViewport: the whole life of the view > a map that fits its sheet 1`]
   ],
   "zoom button": [
     2.42329,
-    -734.168946,
-    -564.414702,
+    -707.584042,
+    -553.191433,
   ],
 }
 `;
