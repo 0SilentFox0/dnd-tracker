@@ -21,6 +21,7 @@ const files = {
     inJson: name('png'),
     inQuery: name('mp3'),
     nowhere: name('webp'),
+    seeded: `${randomUUID().slice(0, 8)}_hero-${randomUUID().slice(0, 8)}.webp`,
 };
 
 const url = (n: string) => `https://example.invalid/bucket/${marker}/${n}`;
@@ -45,7 +46,7 @@ describe.skipIf(!isLocalDevDatabaseEnv())(
             await raw.campaign.create({
                 data: {
                     id: marker,
-                    name: `text ${url(files.inText)}`,
+                    name: `text ${url(files.inText)} and ${url(files.seeded)}.`,
                     dmUserId: marker,
                     inviteCode: marker,
                 },
@@ -62,7 +63,12 @@ describe.skipIf(!isLocalDevDatabaseEnv())(
             const found = await referencedObjectNames(Object.values(files));
 
             expect([...found].sort()).toEqual(
-                [files.inText, files.inJson, files.inQuery].sort()
+                [
+                    files.inText,
+                    files.inJson,
+                    files.inQuery,
+                    files.seeded,
+                ].sort()
             );
         });
     }

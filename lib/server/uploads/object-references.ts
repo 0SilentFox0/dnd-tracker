@@ -3,7 +3,8 @@ import { Prisma } from '@prisma/client';
 import 'server-only';
 import { prisma } from '@/lib/db';
 
-const OBJECT_NAME = '([a-f0-9]{32}\\.[a-z0-9]+)';
+// not only minted names: seeded files are called by their content
+const OBJECT_NAME = '([A-Za-z0-9_-]+\\.[A-Za-z0-9]+)';
 
 type Db = Pick<typeof prisma, '$queryRaw'>;
 
