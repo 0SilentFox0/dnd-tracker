@@ -1,6 +1,6 @@
 import { redactDeltaForPlayers, viewerOf } from '../battle-response';
 import { buildClientDelta } from '../client-delta';
-import { type DeltaFog, fogContextOf } from '../fog-filter';
+import { deltaFogOf } from '../delta-fog';
 import { buildPusherMessages } from '../pusher-messages';
 import type {
     BattleOperationOutcome,
@@ -9,19 +9,14 @@ import type {
 } from './types';
 
 import { BattleStatus } from '@/lib/constants/battle';
-import { composeEffectiveMap } from '@/lib/utils/battle/map-storage/effective-map';
-import { persistedMap } from '@/lib/utils/battle/map-storage/persisted-map';
 import { applyScenePatch } from '@/lib/utils/battle/scene-state';
 import type {
     BattleDelta,
-    BattleMeta,
     BattleSceneState,
     LoadedBattle,
 } from '@/lib/utils/battle/store';
 import { eventToBattleAction } from '@/lib/utils/battle/store';
-import { currentMapOf } from '@/lib/utils/battle/store/current-map';
 import { planHolds } from '@/lib/utils/battle/turn/victory';
-import type { BattleMapConfig } from '@/types/battle-grid';
 
 async function sceneAfter(args: {
     loaded: LoadedBattle;
@@ -53,42 +48,6 @@ async function sceneAfter(args: {
               : await deps.loadKnowledge?.(battleId);
 
     return { after, cancelledFrom, knowledge };
-}
-
-/** The map as the next load composes it: `scene.map` is absent or still has the old doors and edges when `mapState` changes. */
-function mapAfter(
-    meta: BattleMeta,
-    scene: MutationResult['scene']
-): BattleMapConfig | null {
-    const map = currentMapOf(scene, meta.map);
-
-    // map-update composes its own map from the new library version
-    if (!map || scene?.mapState === undefined || scene.mapRef) return map;
-
-    const { walls = [], bars = [] } = meta.mapBase ?? map;
-
-    return composeEffectiveMap(
-        persistedMap(meta, map, scene.mapState),
-        scene.mapState,
-        meta.mapRef && { walls, bars }
-    );
-}
-
-function deltaFog(loaded: LoadedBattle, result: MutationResult): DeltaFog {
-    const { meta } = loaded;
-
-    return {
-        before: fogContextOf(meta),
-        after: fogContextOf({
-            dmUserIds: meta.dmUserIds,
-            map: mapAfter(meta, result.scene),
-            mapState:
-                result.scene?.mapState !== undefined
-                    ? result.scene.mapState
-                    : meta.mapState,
-        }),
-        beforeParticipants: loaded.participants,
-    };
 }
 
 /** Builds the client delta, publishes to Pusher and returns the requester's (redacted) reply. */
@@ -129,7 +88,7 @@ export async function emitPhase(args: {
         plan: result.scene?.plan,
     });
 
-    const fog = deltaFog(loaded, result);
+    const fog = deltaFogOf(loaded, result.scene);
 
     if (
         loaded.scene.status === BattleStatus.ACTIVE &&

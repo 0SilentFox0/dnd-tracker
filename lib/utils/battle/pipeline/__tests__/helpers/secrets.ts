@@ -11,7 +11,7 @@ import {
     viewerOf,
 } from '@/lib/utils/battle/pipeline/battle-response';
 import { buildClientDelta } from '@/lib/utils/battle/pipeline/client-delta';
-import { fogContextOf } from '@/lib/utils/battle/pipeline/fog-filter';
+import { deltaFogOf } from '@/lib/utils/battle/pipeline/delta-fog';
 import { buildPusherMessages } from '@/lib/utils/battle/pipeline/pusher-messages';
 import type { BattleSceneState } from '@/lib/utils/battle/store';
 import { readFrame } from '@/lib/utils/battle/view/nameless';
@@ -67,7 +67,7 @@ export const creature = (
 };
 
 export interface State {
-    /** As it is stored: the state and the edges of the library lie over it */
+    /** As it is stored, and as a result may carry it: the state and the edges of the library lie over it, a library map has no edges of its own */
     map: BattleMapConfig;
     ps: BattleParticipant[];
     mapState?: BattleMapState;
@@ -121,10 +121,17 @@ export function mutate(
 ) {
     const next = { ...scene, version: 4 };
 
+    const meta = metaOf(before);
+
+    const patch = {
+        map: after.map === before.map ? undefined : after.map,
+        mapState: after.mapState,
+    };
+
     const delta = buildClientDelta({
         before: {
             scene,
-            meta: metaOf(before),
+            meta,
             participants: before.ps,
             pending: [],
         },
@@ -134,15 +141,10 @@ export function mutate(
         stored: after.ps.filter((p) => !before.ps.includes(p)),
         fullIds,
         log,
-        map: after.map === before.map ? undefined : metaOf(after).map,
-        mapState: after.mapState,
+        ...patch,
     });
 
-    const fog = {
-        before: fogContextOf(metaOf(before)),
-        after: fogContextOf(metaOf(after)),
-        beforeParticipants: before.ps,
-    };
+    const fog = deltaFogOf({ meta, participants: before.ps }, patch);
 
     const [frame, dm] = buildPusherMessages({
         before: scene,

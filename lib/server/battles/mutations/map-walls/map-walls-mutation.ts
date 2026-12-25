@@ -6,10 +6,8 @@ import {
     parseEdgeKey,
 } from '@/lib/utils/battle/grid';
 import { edgeOnGrid } from '@/lib/utils/battle/grid/edge-keys';
-import {
-    baseDoorsOf,
-    pruneRemoved,
-} from '@/lib/utils/battle/map-storage/effective-map';
+import { pruneRemoved } from '@/lib/utils/battle/map-storage/effective-map';
+import { withBaseDoors } from '@/lib/utils/battle/map-storage/persisted-map';
 import { activeModeWithConfig } from '@/lib/utils/battle/modes';
 import type {
     BattleMutationContext,
@@ -35,6 +33,7 @@ export function mapWallsMutation(
     if (activeModeWithConfig(effective))
         throw new BattleRuleError('action_rejected', REJECT.mapEdgesInMode);
 
+    // painting copies the doors, so the state has to come off them first
     const map = withBaseDoors(effective);
 
     const outside = [...body.add, ...body.remove].some((edge) => {
@@ -91,15 +90,4 @@ export function mapWallsMutation(
             ...(pruned !== state && { mapState: pruned }),
         },
     };
-}
-
-/** Painting must not copy state-composed doors (open/locked/broken) into the stored base map. */
-function withBaseDoors(map: BattleMapConfig): BattleMapConfig {
-    const doors = baseDoorsOf(map.doors);
-
-    if (doors === map.doors) return map;
-
-    const { doors: _doors, ...rest } = map;
-
-    return doors ? { ...rest, doors } : rest;
 }

@@ -61,7 +61,8 @@ export function persistedMap(
     return withBaseDoors(persistedEdges(meta, patched, state));
 }
 
-function withBaseDoors(map: BattleMapConfig): BattleMapConfig {
+/** Without the doors the state opened, locked or broke: they never get into the stored map */
+export function withBaseDoors(map: BattleMapConfig): BattleMapConfig {
     const base = baseDoorsOf(map.doors);
 
     if (base === map.doors) return map;

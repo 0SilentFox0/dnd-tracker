@@ -54,8 +54,6 @@ const map: BattleMapConfig = {
     opacity: 1,
     blocked: ['3:0', '6:0', '9:0'],
     sightBlocked: ['3:5', '9:5'],
-    walls: ['2:2:e', '5:2:e', '9:2:e'],
-    bars: ['2:3:e', '9:3:e'],
     doors: { '2:4:e': { open: false }, '9:4:e': { open: false, locked: true } },
     terrain: {
         '1:1': { kind: 'difficult' },
@@ -66,7 +64,10 @@ const map: BattleMapConfig = {
     lights: [lamp(2), lamp(7), lamp(12)],
 };
 
-const library = { walls: ['1:0:e', '4:0:e', '11:0:e', '13:0:e'], bars: ['12:0:e'] };
+const library = {
+    walls: ['2:2:e', '5:2:e', '9:2:e', '1:0:e', '4:0:e', '11:0:e', '13:0:e'],
+    bars: ['2:3:e', '9:3:e', '12:0:e'],
+};
 
 const eyeAt = (x: number) => ({
     eye: {
@@ -185,7 +186,7 @@ describe('what stands under a fog the DM opens by hand', () => {
                     {
                         map: {
                             ...state.map,
-                            walls: [...(map.walls ?? []), ...library.walls],
+                            walls: library.walls,
                         },
                         fog: state.mapState?.fog,
                         dmUserIds: [DM],
