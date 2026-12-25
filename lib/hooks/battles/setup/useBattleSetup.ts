@@ -26,6 +26,8 @@ import { encounterBudgetOf } from '@/lib/utils/battle/balance/xp-budget';
 import type { StartSlot } from '@/lib/utils/battle/placement';
 import { clamp } from '@/lib/utils/common/clamp';
 import { fromJson } from '@/lib/utils/common/json';
+import type { Ruleset } from '@/lib/utils/rules/schema';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { FALLBACK_SYSTEM_KEY } from '@/lib/utils/rules/systems/catalog';
 import type {
     BattleParticipant,
@@ -41,6 +43,22 @@ export interface BattleSetupInitial {
     mapRef?: BattleMapRef | null;
     status?: string;
     turnTimerSeconds?: number | null;
+}
+
+function systemFacts(
+    rules: Ruleset | undefined,
+    seeded: ReturnType<typeof useCampaignSystemSelection>
+) {
+    const known = rules ?? {
+        system: seeded
+            ? { ...seeded, modules: seeded.modules && [...seeded.modules] }
+            : { key: FALLBACK_SYSTEM_KEY },
+    };
+
+    return {
+        hitModel: hitModelOf(known),
+        hpWord: ruleSystemOf(known).progression.hpLabel.chip,
+    };
 }
 
 export function useBattleSetup(
@@ -64,13 +82,7 @@ export function useBattleSetup(
 
     const seededSystem = useCampaignSystemSelection(campaignId);
 
-    const hitModel = hitModelOf(
-        rules ?? {
-            system: seededSystem
-                ? { ...seededSystem, modules: seededSystem.modules && [...seededSystem.modules] }
-                : { key: FALLBACK_SYSTEM_KEY },
-        }
-    );
+    const { hitModel, hpWord } = systemFacts(rules, seededSystem);
 
     const balanceKind: 'fair' | 'xp' = budget ? 'xp' : 'fair';
 
@@ -185,6 +197,7 @@ export function useBattleSetup(
             entityStats,
             playerCharacters,
             npcCharacters,
+            hpWord,
         },
         participants,
         placement,

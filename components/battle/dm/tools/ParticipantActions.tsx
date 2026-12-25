@@ -153,6 +153,7 @@ export function ParticipantActions({
 
     const hp = (layout === 'popover' || hpOpen) && (
         <HpInline
+            hpLabel={hpLabel}
             participant={participant}
             pending={pending.has('updateParticipant')}
             onApply={(value) => onSetHp(participant, value)}

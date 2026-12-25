@@ -28,8 +28,9 @@
     "toReserveConfirm": "Повернути {name} в резерв?",
     "hpMinus": "Менше HP",
     "hpPlus": "Більше HP",
-    "hpApply": "Застосувати",
-    "hpField": "HP"
+    "woundsMinus": "Менше ран",
+    "woundsPlus": "Більше ран",
+    "hpApply": "Застосувати"
   },
   "conditions": {
     "title": "Стани",
@@ -273,7 +274,8 @@
     },
     "pHp": {
       "name": "HP",
-      "hint": "Змінити HP"
+      "hint": "Змінити HP",
+      "hintWounds": "Змінити кількість ран"
     },
     "pConditions": {
       "name": "Стани",

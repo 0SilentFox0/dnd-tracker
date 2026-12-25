@@ -28,9 +28,11 @@ import {
     type StorageValue,
     useStorageValue,
 } from '@/lib/hooks/common';
+import { useText } from '@/lib/i18n/use-text';
 import { matchesQuery } from '@/lib/utils/common/text-search';
 import type { BattlePreparationParticipant } from '@/types/battle';
 import type { EntityStats } from '@/types/battle-setup';
+import type { LogLine } from '@/types/text';
 
 export type SetupData = BattleSetup['data'];
 
@@ -86,6 +88,35 @@ function CatalogGroup({
     );
 }
 
+function DprHelp({ hpWord }: { hpWord: LogLine }) {
+    const t = useTranslations('battleSetup.participants');
+
+    const label = useText()(hpWord);
+
+    return (
+        <Popover>
+            <PopoverTrigger asChild>
+                <HudIconButton
+                    size="md"
+                    tone="muted"
+                    aria-label={t('dprHelpAria', { label })}
+                >
+                    <CircleHelp className="size-4" aria-hidden />
+                </HudIconButton>
+            </PopoverTrigger>
+            <PopoverContent
+                align="end"
+                className="w-[min(92vw,22rem)] space-y-1.5 p-3 text-sm"
+            >
+                <div className="font-medium">{t('dprHelpTitle')}</div>
+                <p className="text-xs text-hud-muted">
+                    {t('dprHelpBody', { label })}
+                </p>
+            </PopoverContent>
+        </Popover>
+    );
+}
+
 export function ParticipantCatalog({
     data,
     entityStats,
@@ -135,6 +166,7 @@ export function ParticipantCatalog({
                 kind={kind}
                 stats={stats?.[entity.id] ?? null}
                 state={stateOf(entity.id)}
+                hpWord={data.hpWord}
                 actions={rowActions(
                     entity.id,
                     kind === 'hero'
@@ -188,26 +220,7 @@ export function ParticipantCatalog({
                     onChange={filter.query.set}
                     label={t('search')}
                 />
-                <Popover>
-                    <PopoverTrigger asChild>
-                        <HudIconButton
-                            size="md"
-                            tone="muted"
-                            aria-label={t('dprHelpAria')}
-                        >
-                            <CircleHelp className="size-4" aria-hidden />
-                        </HudIconButton>
-                    </PopoverTrigger>
-                    <PopoverContent
-                        align="end"
-                        className="w-[min(92vw,22rem)] space-y-1.5 p-3 text-sm"
-                    >
-                        <div className="font-medium">{t('dprHelpTitle')}</div>
-                        <p className="text-xs text-hud-muted">
-                            {t('dprHelpBody')}
-                        </p>
-                    </PopoverContent>
-                </Popover>
+                <DprHelp hpWord={data.hpWord} />
             </div>
             {tab === 'units' && chips.length > 1 && (
                 <HudChipTabs

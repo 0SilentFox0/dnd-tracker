@@ -58,6 +58,7 @@ export function assertSystemContract(
         'buffHint',
         'chip',
         'debuffHint',
+        'edit',
         'logChange',
         'prefix',
         'revive',

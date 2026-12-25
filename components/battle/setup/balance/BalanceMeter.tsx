@@ -12,12 +12,14 @@ import {
     PopoverContent,
     PopoverTrigger,
 } from '@/components/ui/popover';
+import { useText } from '@/lib/i18n/use-text';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import { cn } from '@/lib/utils';
 import type { FairScaling, PartyPower } from '@/lib/utils/battle/balance';
 import type { XpBudgetResult } from '@/lib/utils/battle/balance/xp-budget';
 import { clamp } from '@/lib/utils/common/clamp';
 import { mult } from '@/lib/utils/common/format';
+import type { LogLine } from '@/types/text';
 
 export type FairBalance = { party: PartyPower; scaling: FairScaling };
 
@@ -29,6 +31,7 @@ export interface BalanceView {
 
 interface BalanceMeterProps extends BalanceView {
     units: Array<{ id: string; name: string }>;
+    hpWord?: LogLine;
 }
 
 const SHARE_MIN = 8;
@@ -52,7 +55,15 @@ function allyShare({ party, scaling }: FairBalance) {
     return clamp((ally / total) * 100, SHARE_MIN, SHARE_MAX);
 }
 
-function FairMeter({ fair }: { fair: FairBalance | null }) {
+function FairMeter({
+    fair,
+    hpWord,
+}: {
+    fair: FairBalance | null;
+    hpWord: LogLine;
+}) {
+    const text = useText();
+
     const t = useTranslations('battleSetup.balance');
 
     const verdict = fair?.scaling.verdict;
@@ -93,7 +104,10 @@ function FairMeter({ fair }: { fair: FairBalance | null }) {
                         : t(verdict === 'weak' ? 'weak' : 'excess')}
                 </span>
                 <span className="hud-num text-hud-muted tabular-nums">
-                    {t('hpTimes', { mult: mult(fair.scaling.hpScale) })}
+                    {t('hpTimes', {
+                        mult: mult(fair.scaling.hpScale),
+                        label: text(hpWord),
+                    })}
                 </span>
                 <span className="hud-num text-hud-muted tabular-nums">
                     {t('damage', { value: mult(fair.scaling.dmgScale) })}
@@ -133,7 +147,13 @@ function XpMeter({ xp }: { xp: XpBudgetResult | null }) {
     );
 }
 
-export function BalanceMeter({ kind, fair, xp, units }: BalanceMeterProps) {
+export function BalanceMeter({
+    kind,
+    fair,
+    xp,
+    units,
+    hpWord = 'HP',
+}: BalanceMeterProps) {
     const t = useTranslations('battleSetup.balance');
 
     const empty =
@@ -150,7 +170,7 @@ export function BalanceMeter({ kind, fair, xp, units }: BalanceMeterProps) {
             data-testid="balance-meter"
             className="ds-inset flex min-w-0 items-center gap-3 rounded-xl px-3 py-2"
         >
-            {kind === 'xp' ? <XpMeter xp={xp} /> : <FairMeter fair={fair} />}
+            {kind === 'xp' ? <XpMeter xp={xp} /> : <FairMeter fair={fair} hpWord={hpWord} />}
             <Popover>
                 <PopoverTrigger asChild>
                     <HudIconButton
@@ -165,7 +185,7 @@ export function BalanceMeter({ kind, fair, xp, units }: BalanceMeterProps) {
                     {kind === 'xp' ? (
                         <XpBalanceSummary xp={xp} units={units} />
                     ) : (
-                        <BalanceSummary fair={fair} />
+                        <BalanceSummary fair={fair} hpWord={hpWord} />
                     )}
                 </PopoverContent>
             </Popover>

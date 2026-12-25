@@ -77,8 +77,6 @@ export interface SystemI18n {
     /** Stored log/reject keys from before the texts moved into `log` scopes, old key -> current key (a key ending in `.` is a prefix); the translator resolves them */
     legacyKeys?: Readonly<Record<string, string>>;
     pages?: Partial<Record<SystemPageScope, readonly string[]>>;
-    /** The system's name for hit points in core texts (`lib/i18n/hp-words.json`); absent means "HP" */
-    hpWords?: 'wounds';
     budgetKb?: {
         packs?: Partial<Record<PackKey, number>>;
         pages?: Partial<Record<SystemPageScope, number>>;

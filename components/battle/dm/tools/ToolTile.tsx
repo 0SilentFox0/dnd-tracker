@@ -13,7 +13,8 @@ interface ToolTileProps {
     active?: boolean;
     disabled?: boolean;
     disabledHint?: string;
-    hint?: string;
+    /** A hint, or the name and the hint of a tool the system words itself */
+    hint?: string | { name: string; hint: string };
     danger?: boolean;
     compact?: boolean;
     badge?: number;
@@ -32,13 +33,15 @@ export function ToolTile({
 }: ToolTileProps) {
     const t = useTranslations('battleDm.tools');
 
+    const own = typeof hint === 'object' ? hint : { name: undefined, hint };
+
     return (
         <HudToolTile
             {...rest}
             variant={compact ? 'compact' : 'full'}
             label={{
-                name: t(`${tool}.name`),
-                hint: hint ?? t(`${tool}.hint`),
+                name: own.name ?? t(`${tool}.name`),
+                hint: own.hint ?? t(`${tool}.hint`),
                 hotkey: DM_TOOLS.find((def) => def.id === tool)?.hotkey,
             }}
             state={{ active, disabled, disabledHint, danger }}

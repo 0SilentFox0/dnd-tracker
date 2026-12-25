@@ -64,6 +64,11 @@ export const D6POOL_SYSTEM: RuleSystemDefinition = {
             buffHint: textRef('battleDm.panel.buffHintWounds'),
             debuffHint: textRef('battleDm.panel.debuffHintWounds'),
             revive: textRef('battleDm.revive.messageWounds'),
+            edit: {
+                hint: textRef('battleDm.tools.pHp.hintWounds'),
+                less: textRef('battleDm.row.woundsMinus'),
+                more: textRef('battleDm.row.woundsPlus'),
+            },
         },
         maxHp: () => ({ total: 10, breakdown: [] }),
     },

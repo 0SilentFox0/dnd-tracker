@@ -16,7 +16,6 @@ import { RAIL_EXPANDED_COOKIE } from '@/lib/constants/rail';
 import { campaignKeys } from '@/lib/hooks/campaigns';
 import { DemoCopyProvider } from '@/lib/hooks/demo';
 import { ExtendLocaleScope } from '@/lib/i18n/extend-locale-scope';
-import { HpWordsScope } from '@/lib/i18n/hp-words-scope';
 import { getRequestLocale } from '@/lib/i18n/request-locale';
 import { getTranslator } from '@/lib/i18n/translator';
 import { PrefetchedQuery } from '@/lib/providers/prefetched-query';
@@ -173,20 +172,16 @@ export default async function CampaignLayout({
         </>
     );
 
-    const locale = await getRequestLocale();
-
     return (
         <PrefetchedQuery queryKey={campaignKeys.system(id)} data={scope}>
-            <HpWordsScope system={scope} locale={locale}>
-                {!isCopy && member ? (
-                    <CallProvider campaignId={id} isDM={isDM}>
-                        {body}
-                        <CallHost campaignId={id} />
-                    </CallProvider>
-                ) : (
-                    body
-                )}
-            </HpWordsScope>
+            {!isCopy && member ? (
+                <CallProvider campaignId={id} isDM={isDM}>
+                    {body}
+                    <CallHost campaignId={id} />
+                </CallProvider>
+            ) : (
+                body
+            )}
         </PrefetchedQuery>
     );
 }

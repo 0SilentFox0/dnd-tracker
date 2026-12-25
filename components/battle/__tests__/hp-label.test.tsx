@@ -91,6 +91,11 @@ describe('hpLabel: підпис HP за системою', () => {
                 buffHint: textRef('battleDm.panel.buffHint'),
                 debuffHint: textRef('battleDm.panel.debuffHint'),
                 revive: textRef('battleDm.revive.message'),
+                edit: {
+                    hint: textRef('battleDm.tools.pHp.hint'),
+                    less: textRef('battleDm.row.hpMinus'),
+                    more: textRef('battleDm.row.hpPlus'),
+                },
             },
         ],
         [
@@ -104,10 +109,15 @@ describe('hpLabel: підпис HP за системою', () => {
                 buffHint: textRef('battleDm.panel.buffHintWounds'),
                 debuffHint: textRef('battleDm.panel.debuffHintWounds'),
                 revive: textRef('battleDm.revive.messageWounds'),
+                edit: {
+                    hint: textRef('battleDm.tools.pHp.hintWounds'),
+                    less: textRef('battleDm.row.woundsMinus'),
+                    more: textRef('battleDm.row.woundsPlus'),
+                },
             },
         ],
     ] as const)(
-        'useBattleRules: усі 7 ролей hpLabel для %s',
+        'useBattleRules: усі 8 ролей hpLabel для %s',
         (_name, system, expected) => {
             const { wrapper } = fakeScene({ system });
 

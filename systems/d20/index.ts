@@ -60,6 +60,11 @@ export const D20_MODULE: RuleSystemDefinition = {
             buffHint: textRef('battleDm.panel.buffHint'),
             debuffHint: textRef('battleDm.panel.debuffHint'),
             revive: textRef('battleDm.revive.message'),
+            edit: {
+                hint: textRef('battleDm.tools.pHp.hint'),
+                less: textRef('battleDm.row.hpMinus'),
+                more: textRef('battleDm.row.hpPlus'),
+            },
         },
         maxHp: d20MaxHp,
         proficiency: (level, rules) =>

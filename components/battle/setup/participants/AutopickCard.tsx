@@ -8,16 +8,26 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import type { BalanceSuggestions } from '@/lib/hooks/battles';
+import { useText } from '@/lib/i18n/use-text';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import type { IdName } from '@/types/common';
+import type { LogLine } from '@/types/text';
 
 interface AutopickCardProps {
     hasAllies: boolean;
     races: IdName[];
     balance: BalanceSuggestions;
+    hpWord?: LogLine;
 }
 
-export function AutopickCard({ hasAllies, races, balance }: AutopickCardProps) {
+export function AutopickCard({
+    hasAllies,
+    races,
+    balance,
+    hpWord = 'HP',
+}: AutopickCardProps) {
+    const label = useText()(hpWord);
+
     const t = useTranslations('battleSetup.autopick');
 
     const tTerms = useTranslator('battleTerms');
@@ -27,7 +37,7 @@ export function AutopickCard({ hasAllies, races, balance }: AutopickCardProps) {
     return (
         <HudSection title={t('title')} className="space-y-4">
             <p className="text-xs text-muted-foreground">
-                {xp ? t('hintXp') : t('hintFair')}
+                {xp ? t('hintXp') : t('hintFair', { label })}
             </p>
             {hasAllies ? (
                 <>
@@ -90,6 +100,7 @@ export function AutopickCard({ hasAllies, races, balance }: AutopickCardProps) {
                                                     {t('scale', {
                                                         hp: s.hpMult,
                                                         dmg: s.dmgMult,
+                                                        label,
                                                     })}
                                                 </span>
                                             )}

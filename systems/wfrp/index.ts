@@ -85,6 +85,11 @@ export const WFRP_MODULE: RuleSystemDefinition = {
             buffHint: textRef('battleDm.panel.buffHintWounds'),
             debuffHint: textRef('battleDm.panel.debuffHintWounds'),
             revive: textRef('battleDm.revive.messageWounds'),
+            edit: {
+                hint: textRef('battleDm.tools.pHp.hintWounds'),
+                less: textRef('battleDm.row.woundsMinus'),
+                more: textRef('battleDm.row.woundsPlus'),
+            },
         },
         maxHp: ({ characteristics, rules }) => {
             const { max, breakdown } = heroWounds(

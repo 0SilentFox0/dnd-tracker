@@ -15,10 +15,12 @@ import { ModuleTools, useModuleTools } from './ModuleTools';
 import { ToolTile } from './ToolTile';
 
 import { CombatStatus, ParticipantSourceType } from '@/lib/constants/battle';
+import { useBattleRules } from '@/lib/hooks/battle';
 import {
     type DmParticipantActions,
     useParticipantRemoval,
 } from '@/lib/hooks/battle';
+import { useText } from '@/lib/i18n/use-text';
 import { cn } from '@/lib/utils';
 import type { DmToolId } from '@/lib/utils/battle/dm-tools';
 import type { BattleParticipant } from '@/types/battle';
@@ -47,6 +49,10 @@ export function ParticipantToolbar({
         conditionsEnabled,
     } = handlers;
 
+    const { hpLabel } = useBattleRules();
+
+    const text = useText();
+
     const removal = useParticipantRemoval(participant, handlers);
 
     const moduleTools = useModuleTools(participant);
@@ -60,7 +66,11 @@ export function ParticipantToolbar({
         id: DmToolId,
         icon: LucideIcon,
         onClick: () => void,
-        extra: { active?: boolean; danger?: boolean } = {}
+        extra: {
+            active?: boolean;
+            danger?: boolean;
+            hint?: { name: string; hint: string };
+        } = {}
     ): ReactNode =>
         shown.has(id) && (
             <ToolTile
@@ -83,6 +93,10 @@ export function ParticipantToolbar({
             {hpToggle &&
                 tile('pHp', Heart, () => hpToggle.set(!hpToggle.open), {
                     active: hpToggle.open,
+                    hint: {
+                        name: text(hpLabel.chip),
+                        hint: text(hpLabel.edit.hint),
+                    },
                 })}
             {tile(
                 'pControl',

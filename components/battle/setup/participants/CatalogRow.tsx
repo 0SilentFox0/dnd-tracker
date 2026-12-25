@@ -15,9 +15,11 @@ import {
 } from '@/components/ui/tooltip';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { clampUnitQuantity, UNIT_QUANTITY } from '@/lib/constants/battle-units';
+import { useText } from '@/lib/i18n/use-text';
 import { cn } from '@/lib/utils';
 import { round1 } from '@/lib/utils/common/format';
 import type { EntityStats } from '@/types/battle-setup';
+import type { LogLine } from '@/types/text';
 
 export interface CatalogActions {
     add: (side: ParticipantSide) => void;
@@ -32,6 +34,7 @@ interface CatalogRowProps {
     stats: EntityStats | null;
     state: { side: ParticipantSide; quantity?: number } | null;
     actions: CatalogActions;
+    hpWord?: LogLine;
 }
 
 function AddButtons({
@@ -118,8 +121,11 @@ export function CatalogRow({
     stats,
     state,
     actions,
+    hpWord = 'HP',
 }: CatalogRowProps) {
     const t = useTranslations('battleSetup.participants');
+
+    const text = useText();
 
     const defaultSide =
         kind === 'hero' ? ParticipantSide.ALLY : ParticipantSide.ENEMY;
@@ -161,7 +167,7 @@ export function CatalogRow({
                         {(
                             [
                                 ['dpr', 'DPR', round1(stats.dpr)],
-                                ['hp', t('statHp'), stats.hp],
+                                ['hp', text(hpWord), stats.hp],
                                 ['kpi', 'KPI', stats.kpi],
                             ] as const
                         ).map(([key, label, value]) => (

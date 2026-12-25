@@ -91,6 +91,7 @@ function ParticipantsTab({
                         hasAllies={participants.allies.exists}
                         races={data.races}
                         balance={setup.balance}
+                        hpWord={data.hpWord}
                     />
                 )
             }

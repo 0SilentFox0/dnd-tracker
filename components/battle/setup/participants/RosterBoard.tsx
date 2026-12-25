@@ -128,7 +128,11 @@ export function RosterBoard({
 
     return (
         <div className="@container min-w-0 space-y-3">
-            <BalanceMeter {...balance} units={data.units} />
+            <BalanceMeter
+                {...balance}
+                units={data.units}
+                hpWord={data.hpWord}
+            />
             {autopick && (
                 <Disclosure
                     summary={t('autopick')}

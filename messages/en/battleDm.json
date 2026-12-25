@@ -28,8 +28,9 @@
     "removeConfirm": "Remove {name} from the battle?",
     "hpMinus": "Less HP",
     "hpPlus": "More HP",
-    "hpApply": "Apply",
-    "hpField": "HP"
+    "woundsMinus": "Less Wounds",
+    "woundsPlus": "More Wounds",
+    "hpApply": "Apply"
   },
   "conditions": {
     "title": "Conditions",
@@ -273,7 +274,8 @@
     },
     "pHp": {
       "name": "HP",
-      "hint": "Change HP"
+      "hint": "Change HP",
+      "hintWounds": "Change Wounds"
     },
     "pConditions": {
       "name": "Conditions",

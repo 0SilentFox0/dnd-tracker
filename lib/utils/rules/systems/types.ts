@@ -113,6 +113,8 @@ export interface HpLabel {
     debuffHint: TextRef;
     /** Rich text with `{name}` and `<b>` */
     revive: TextRef;
+    /** The DM's health tool: its hint and the step buttons */
+    edit: { hint: TextRef; less: TextRef; more: TextRef };
 }
 
 /** What the system calls an easy or a hard fight, by the XP of the monsters */

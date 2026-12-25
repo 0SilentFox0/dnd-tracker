@@ -4,12 +4,14 @@ import { useTranslations } from 'next-intl';
 
 import { HudSection } from '@/components/hud/form';
 import { HudCard } from '@/components/hud/page';
+import { useText } from '@/lib/i18n/use-text';
 import type {
     BalanceHint,
     FairScaling,
     PartyPower,
 } from '@/lib/utils/battle/balance';
 import { mult, round1 } from '@/lib/utils/common/format';
+import type { LogLine } from '@/types/text';
 
 function Stat({
     label,
@@ -30,10 +32,14 @@ function Stat({
 
 export function BalanceSummary({
     fair,
+    hpWord = 'HP',
 }: {
     fair: { party: PartyPower; scaling: FairScaling } | null;
+    hpWord?: LogLine;
 }) {
     const t = useTranslations('battleSetup.balance');
+
+    const text = useText();
 
     const scaling = fair?.scaling;
 
@@ -79,7 +85,10 @@ export function BalanceSummary({
                             </div>
                             <div className="flex flex-wrap items-center gap-2 text-xs">
                                 <span className="rounded-sm border border-border bg-card px-2 py-0.5">
-                                    {t('hpTimes', { mult: mult(scaling.hpScale) })}
+                                    {t('hpTimes', {
+                                        mult: mult(scaling.hpScale),
+                                        label: text(hpWord),
+                                    })}
                                 </span>
                                 <span className="rounded-sm border border-border bg-card px-2 py-0.5">
                                     {t('damage', {

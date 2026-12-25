@@ -7,6 +7,7 @@ import { HpInline } from '../HpInline';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
+import { D20_MODULE } from '@/systems/d20';
 
 enableRealIntl();
 
@@ -29,6 +30,7 @@ describe('HpInline', () => {
             <HpInline
                 participant={hp('a', 30)}
                 pending={false}
+                hpLabel={D20_MODULE.progression.hpLabel}
                 onApply={vi.fn()}
             />
         );
@@ -39,6 +41,7 @@ describe('HpInline', () => {
             <HpInline
                 participant={hp('b', 8)}
                 pending={false}
+                hpLabel={D20_MODULE.progression.hpLabel}
                 onApply={vi.fn()}
             />
         );
@@ -51,6 +54,7 @@ describe('HpInline', () => {
             <HpInline
                 participant={hp('a', 30)}
                 pending={false}
+                hpLabel={D20_MODULE.progression.hpLabel}
                 onApply={vi.fn()}
             />
         );
@@ -59,6 +63,7 @@ describe('HpInline', () => {
             <HpInline
                 participant={hp('a', 12)}
                 pending={false}
+                hpLabel={D20_MODULE.progression.hpLabel}
                 onApply={vi.fn()}
             />
         );
