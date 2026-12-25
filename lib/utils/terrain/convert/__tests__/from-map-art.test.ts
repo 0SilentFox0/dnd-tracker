@@ -13,8 +13,8 @@ import type { MapArtScene } from '@/types/battle-map';
 
 vi.mock('@/lib/constants/map-art/stamps', () => {
     const defs: Record<string, unknown> = {
-        box: { id: 'box', cols: 1, rows: 1, blocks: { shape: 'rect', w: 1, h: 1 } },
-        wall: { id: 'wall', cols: 1, rows: 1, sight: true, blocks: { shape: 'rect', w: 1, h: 1 } },
+        box: { id: 'box', layer: 'object', cols: 1, rows: 1, blocks: { shape: 'rect', w: 1, h: 1 } },
+        wall: { id: 'wall', layer: 'object', cols: 1, rows: 1, sight: true, blocks: { shape: 'rect', w: 1, h: 1 } },
     };
 
     return { stampDef: (id: string) => defs[id], isStampId: (id: string) => id in defs };

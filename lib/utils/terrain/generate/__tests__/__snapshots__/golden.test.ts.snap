@@ -9,7 +9,7 @@ exports[`terrain generators: the same seed gives the same result > battle maps 1
       224,
       "7397406aa8f07e0e",
     ],
-    "00064e816313d6f6",
+    "cebe87a3b90829cf",
   ],
   [
     "snow",
@@ -18,7 +18,7 @@ exports[`terrain generators: the same seed gives the same result > battle maps 1
       224,
       "3495a607b49eac57",
     ],
-    "301263a824effae2",
+    "599303962da6522c",
   ],
   [
     "swamp",
@@ -27,7 +27,7 @@ exports[`terrain generators: the same seed gives the same result > battle maps 1
       224,
       "afe7c60bdeae14de",
     ],
-    "fa4c05fb5485cd4d",
+    "6e229afb777ed472",
   ],
 ]
 `;

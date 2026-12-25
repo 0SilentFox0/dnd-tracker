@@ -19,8 +19,13 @@ export const LEGACY_STAMP_PREFIX = 'legacy:';
 
 export interface StampImage {
     file: string;
-    /** Legacy sprites are sized in grid cells (cols × rows × scene px per cell), native ones by image size. */
+    /**
+     * Legacy sprites are sized in grid cells (cols × rows × scene px per cell) and centred on their point, native ones
+     * are sized by the image and stand on it.
+     */
     cells?: { cols: number; rows: number };
+    /** The picture keeps its proportions inside the cells. */
+    contain?: true;
 }
 
 /** `legacy:<id>` resolves to a map-art stamp (by id) or a blocked-cell sprite (by material id). */
@@ -30,7 +35,7 @@ export function stampImage(style: TerrainStyle, stamp: Pick<TerrainStamp, 't' | 
 
         const def = stampDef(id);
 
-        if (def) return { file: def.file, cells: { cols: def.cols, rows: def.rows } };
+        if (def) return { file: def.file, cells: { cols: def.cols, rows: def.rows }, ...(def.contain && { contain: true as const }) };
 
         const sprite = BLOCKED_MATERIALS.find((m) => m.id === id)?.sprite;
 

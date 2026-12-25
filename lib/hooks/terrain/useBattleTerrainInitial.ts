@@ -12,7 +12,7 @@ import { gridOf } from '@/lib/utils/battle/grid/geometry';
 import { loadMaskSet } from '@/lib/utils/canvas/terrain/load-masks';
 import { fitBattleScene } from '@/lib/utils/terrain/convert/fit-size';
 import { fromMap } from '@/lib/utils/terrain/convert/from-map';
-import { fromMapArtScene } from '@/lib/utils/terrain/convert/from-map-art';
+import { fromMapArtScene, mendTurns } from '@/lib/utils/terrain/convert/from-map-art';
 import { createMaskSet, type MaskSet } from '@/lib/utils/terrain/mask/layers';
 import type { GridKind } from '@/types/battle-grid';
 import type { TerrainScene } from '@/types/terrain';
@@ -31,7 +31,7 @@ export interface BattleTerrainInitial {
     grid: GridKind;
     /** The map the scene was opened on; `own` means it already has painted terrain, which has a version of its own. */
     map: { version: number; own: boolean };
-    /** Worth saving before any edit: converted, generated or fitted to a new size. */
+    /** Worth saving before any edit: converted, generated, mended or fitted to a new size. */
     startDirty: boolean;
     /** The stored scene is newer than the picture of the map. */
     bakePending: boolean;
@@ -59,12 +59,16 @@ async function loadInitial(queryClient: QueryClient, { campaignId, mapId, genera
     if (saved) {
         const stored = saved.materials.length > 0 ? await loadMaskSet(saved.masks, fetchMaskBlob) : null;
 
+        const mended = mendTurns(saved);
+
         const { scene, masks, resized } = fitBattleScene(
-            { scene: saved, masks: stored ?? createMaskSet(saved.size.w, saved.size.h, 1) },
+            { scene: mended, masks: stored ?? createMaskSet(saved.size.w, saved.size.h, 1) },
             dims
         );
 
-        return { scene, masks, sceneVersion, grid, map, startDirty: resized, bakePending: !resized && bakedSceneVersion !== sceneVersion };
+        const startDirty = resized || mended !== saved;
+
+        return { scene, masks, sceneVersion, grid, map, startDirty, bakePending: !startDirty && bakedSceneVersion !== sceneVersion };
     }
 
     const { scene: art } = await getMapArt(campaignId, mapId);

@@ -1,13 +1,15 @@
-import { stampImage } from '@/lib/constants/terrain';
+import { type StampImage, stampImage } from '@/lib/constants/terrain';
 import { atlasTable, STAMP_HUE } from '@/lib/constants/terrain/atlas';
 import { stampVariants } from '@/lib/constants/terrain/stamps';
 import { atlasToneOf, SEA_STAMP_CATEGORIES } from '@/lib/constants/terrain/world-channels';
+import { containSize } from '@/lib/utils/canvas/map-art/paint-stamps';
 import { type AutoColumns, NO_AUTO_STAMPS } from '@/lib/utils/canvas/terrain/auto-columns';
 import { type AutoRows, createAutoRows } from '@/lib/utils/canvas/terrain/auto-rows';
 import { STAMP_STRIDE, type StampRow, writeRow } from '@/lib/utils/canvas/terrain/instance-row';
-import { type AtlasChange, createStampAtlas, type StampAtlas } from '@/lib/utils/canvas/terrain/stamp-atlas';
+import { type AtlasChange, type AtlasEntry, createStampAtlas, type StampAtlas } from '@/lib/utils/canvas/terrain/stamp-atlas';
 import { stampGradeOn } from '@/lib/utils/canvas/terrain/stamp-draw';
 import type { GroundSampler } from '@/lib/utils/canvas/terrain/world/ground-sample';
+import { downStamp } from '@/lib/utils/terrain/stamp-box';
 import { stampDrawSize } from '@/lib/utils/terrain/stamps';
 import { DESERT_LEVEL, DESERT_MOUNT, desertMountOf, isMountSymbol, isSettlementSymbol, isTreeSymbol, SETTLEMENT_GRADE, SNOW_LEVEL, snowTreeOf } from '@/lib/utils/terrain/world/painted-pick';
 import type { TerrainScene, TerrainStamp } from '@/types/terrain';
@@ -35,6 +37,8 @@ interface HandStamp {
 
 interface Item extends StampRow {
     name: string;
+    /** Smaller lies lower; objects taken over from map art keep the order of the scene, under everything painted. */
+    order: number;
 }
 
 const NO_TINT = [0, 0, 0] as const;
@@ -54,6 +58,19 @@ export const createStampCache = (): StampCache => ({
 });
 
 const cellPxOf = (scene: TerrainScene) => (scene.battle ? scene.size.w / scene.battle.cols : 16);
+
+/** Size and foot of the picture of a hand-placed stamp. */
+function placeOf(scene: TerrainScene, s: TerrainStamp, { cells, contain }: StampImage, { nw, nh }: AtlasEntry): Pick<StampRow, 'x' | 'y' | 'w' | 'h'> {
+    if (!cells) return { x: s.x, y: s.y, ...stampDrawSize({ w: nw, h: nh }, s.s, scene.size) };
+
+    const cellPx = cellPxOf(scene) * s.s;
+
+    const box = { w: cells.cols * cellPx, h: cells.rows * cellPx };
+
+    const size = contain ? containSize(box, { width: nw, height: nh }) : box;
+
+    return { ...downStamp(s, s.r, size.h / 2), ...size };
+}
 
 const handKeyOf = (scene: TerrainScene, { version = 0 }: StampGround) =>
     [scene.style, atlasToneOf(scene), stampGradeOn(scene), scene.size.w, scene.size.h, cellPxOf(scene), version].join();
@@ -86,8 +103,6 @@ function resolveStamps(scene: TerrainScene, stamps: TerrainStamp[], { snow, dese
 }
 
 function handItems(scene: TerrainScene, hand: HandStamp[], atlas: StampAtlas, ground: StampGround): Item[] {
-    const cellPx = cellPxOf(scene);
-
     const seat = stampGradeOn(scene);
 
     const tints = atlasTable(atlasToneOf(scene), 'stampTints');
@@ -105,18 +120,14 @@ function handItems(scene: TerrainScene, hand: HandStamp[], atlas: StampAtlas, gr
 
         const sandy = graded && onSand;
 
-        const draw = stampDrawSize({ w: e.nw, h: e.nh }, s.s, scene.size);
-
         const tintOf = () => (sandy ? DESERT_MOUNT.tint : (ground.tint?.(s.x, s.y) ?? ((isMountSymbol(s.t) ? tints.mount : tints.base) as [number, number, number])));
 
         const gradeOf = () => (isSettlementSymbol(s.t) ? SETTLEMENT_GRADE : sandy ? DESERT_MOUNT.grade : 1);
 
         known.item = {
             name: image.file,
-            x: s.x,
-            y: s.y,
-            w: image.cells ? image.cells.cols * cellPx * s.s : draw.w,
-            h: image.cells ? image.cells.rows * cellPx * s.s : draw.h,
+            order: image.cells ? -Infinity : s.y,
+            ...placeOf(scene, s, image, e),
             r: s.r,
             f: s.f ? 1 : 0,
             tint: graded ? tintOf() : NO_TINT,
@@ -150,7 +161,7 @@ export function buildStampBatch(
 
     const change = atlas.fit(images, new Set(hand.flatMap((h) => h.image?.file ?? [])), rows.names());
 
-    const items = handItems(scene, hand, atlas, ground).sort((a, b) => a.y - b.y);
+    const items = handItems(scene, hand, atlas, ground).sort((a, b) => (a.order === b.order ? 0 : a.order - b.order));
 
     const write = (data: Float32Array, row: number, i: number) => {
         const e = atlas.entries.get(items[i].name);

@@ -151,6 +151,21 @@ describe('useBattleTerrainInitial', () => {
         expect(initial).toMatchObject({ map: { version: 6, own: true }, startDirty: true, bakePending: false });
     });
 
+    it('objects turned the wrong way by an old conversion are put right and wait for a save', async () => {
+        const stamps = [{ t: 'legacy:altar', v: 0, x: 8, y: 8, s: 1, r: 90 }];
+
+        vi.mocked(getTerrainScene).mockResolvedValue({
+            scene: { ...lava(), materials: [], masks: [], stamps },
+            sceneVersion: 4,
+            bakedSceneVersion: 3,
+        } as never);
+
+        const initial = await open();
+
+        expect(initial.scene.stamps).toEqual([{ ...stamps[0], r: Math.PI / 2 }]);
+        expect(initial).toMatchObject({ startDirty: true, bakePending: false });
+    });
+
     it('loads again after a failure', async () => {
         vi.mocked(getBattleMap).mockRejectedValueOnce(new Error('offline'));
         vi.mocked(getTerrainScene).mockResolvedValue({ scene: null, sceneVersion: 0 } as never);

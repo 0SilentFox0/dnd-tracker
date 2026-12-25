@@ -1,9 +1,11 @@
 import { CELL_PX } from '@/lib/constants/terrain/battle-size';
 import { LEGACY_FLOOR_TO_MATERIAL } from '@/lib/constants/terrain/materials/battle';
+import { LEGACY_STAMP_PREFIX } from '@/lib/constants/terrain/stamps';
 import { cellCenter, mapSize } from '@/lib/utils/battle/grid/layout';
 import { decodeFloors } from '@/lib/utils/battle/map-art/floors';
 import { stampCells } from '@/lib/utils/battle/map-art/stamp-cells';
 import { CHUNK_SIDE, parseChunkKey } from '@/lib/utils/battle/map-storage/chunk-key';
+import { orderedStamps } from '@/lib/utils/canvas/map-art/paint-stamps';
 import { hexCellPolygon, insideConvex } from '@/lib/utils/terrain/battle-coverage';
 import { createMaskSet, type MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { emptyScene } from '@/lib/utils/terrain/scene';
@@ -205,7 +207,7 @@ export function fromMapArtScene(
 
         return [
             {
-                t: `legacy:${sprite}`,
+                t: `${LEGACY_STAMP_PREFIX}${sprite}`,
                 v: 0,
                 x: (center.x / width) * out.size.w,
                 y: (center.y / height) * out.size.h,
@@ -215,19 +217,30 @@ export function fromMapArtScene(
         ];
     });
 
-    out.stamps = scene.stamps.map(
-        (s): TerrainStamp => ({
-            t: `legacy:${s.asset}`,
-            v: 0,
-            x: (s.x / width) * out.size.w,
-            y: (s.y / height) * out.size.h,
-            s: s.scale,
-            r: s.rot,
-            ...(s.flip && { f: true as const }),
-        })
-    );
+    const objects = (['decal', 'object', 'canopy'] as const)
+        .flatMap((layer) => orderedStamps(scene.stamps, layer))
+        .map(
+            ({ s }): TerrainStamp => ({
+                t: `${LEGACY_STAMP_PREFIX}${s.asset}`,
+                v: 0,
+                x: (s.x / width) * out.size.w,
+                y: (s.y / height) * out.size.h,
+                s: s.scale,
+                r: (s.rot * Math.PI) / 180,
+                ...(s.flip && { f: true as const }),
+            })
+        );
 
-    out.stamps.push(...blockedStamps);
+    out.stamps = [...blockedStamps, ...objects];
 
     return { scene: out, masks };
+}
+
+/** Maps converted before 2026-12-25 keep the turns of their objects in degrees; one in radians never makes a full circle. */
+export function mendTurns(scene: TerrainScene): TerrainScene {
+    const inDegrees = ({ t, r }: TerrainStamp) => t.startsWith(LEGACY_STAMP_PREFIX) && r >= 2 * Math.PI;
+
+    if (!scene.stamps.some(inDegrees)) return scene;
+
+    return { ...scene, stamps: scene.stamps.map((s) => (inDegrees(s) ? { ...s, r: (s.r * Math.PI) / 180 } : s)) };
 }
