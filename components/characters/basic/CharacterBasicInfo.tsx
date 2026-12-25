@@ -5,8 +5,8 @@ import { useTranslations } from 'next-intl';
 
 import { AlignmentGrid } from '@/components/characters/basic/AlignmentGrid';
 import { BasicPanel } from '@/components/characters/basic/BasicPanel';
-import { SubraceField } from '@/components/characters/basic/SubraceField';
 import { HudSegmented } from '@/components/hud';
+import type { SystemHeroUi } from '@/components/systems/types';
 import { Label } from '@/components/ui/label';
 import { LabeledInput, LabeledNumberInput } from '@/components/ui/labeled-input';
 import { SelectField } from '@/components/ui/select-field';
@@ -18,6 +18,7 @@ import type { HeroKind } from '@/lib/constants/hero-kinds';
 import { useArchetypeOptions } from '@/lib/hooks/characters';
 import { memberOptions } from '@/lib/utils/campaigns/member-options';
 import type { CharacterFormBindings } from '@/lib/utils/characters/form/bindings';
+import { subraceOptions } from '@/lib/utils/races/subrace-options';
 import { CampaignMember } from '@/types/campaigns';
 import type { Race } from '@/types/races';
 
@@ -36,6 +37,8 @@ interface CharacterBasicInfoProps {
     };
     /** What the archetype field offers; without it there is no field */
     archetypes?: readonly HeroKind[];
+    /** Fields of the system's own, beside the origin and the class */
+    heroUi?: Pick<SystemHeroUi, 'LineageVariantField' | 'ClassPathField'>;
     /** `field` replaces level, class and archetype: the system levels this hero by its own rows */
     classSlots?: { field?: ReactNode; action?: ReactNode; aside?: ReactNode };
 }
@@ -121,19 +124,23 @@ function IdentityPanel({
 }
 
 function OriginPanel({
-    basicInfo: { data, set },
+    basicInfo,
     races,
     hide,
+    VariantField,
 }: {
     basicInfo: BasicInfo;
     races: Race[];
     hide: Hidden;
+    VariantField: SystemHeroUi['LineageVariantField'];
 }) {
     const t = useTranslations('characters.form.basic');
 
     const to = useTranslations('characterProfile.sheet.from');
 
-    const { race, subrace, alignment } = data;
+    const { data, set } = basicInfo;
+
+    const { race, alignment } = data;
 
     return (
         <BasicPanel title={to('origin')}>
@@ -158,11 +165,14 @@ function OriginPanel({
                         </p>
                     )}
                 </div>
-                <SubraceField
-                    race={races.find((r) => r.name === race)}
-                    value={subrace || ''}
-                    onChange={(value) => set('subrace', value)}
-                />
+                {VariantField && (
+                    <VariantField
+                        basicInfo={basicInfo}
+                        names={subraceOptions(
+                            races.find((r) => r.name === race)
+                        )}
+                    />
+                )}
                 {!hide.alignment && (
                     <div className="ds-span flex flex-col gap-1.5">
                         <Label>{t('alignment')}</Label>
@@ -181,11 +191,13 @@ function OriginPanel({
 
 /** Level, class and archetype of a hero whose system has no rows of its own */
 function ProgressionFields({
-    basicInfo: { data, set },
+    basicInfo,
+    PathField,
     show,
     archetypes,
 }: {
     basicInfo: BasicInfo;
+    PathField: SystemHeroUi['ClassPathField'];
     show: {
         level: boolean;
         class: boolean;
@@ -195,6 +207,8 @@ function ProgressionFields({
     archetypes: ReturnType<typeof useArchetypeOptions>;
 }) {
     const t = useTranslations('characters.form.basic');
+
+    const { data, set } = basicInfo;
 
     return (
         <div className="ds-fields ds-fields--num">
@@ -223,15 +237,10 @@ function ProgressionFields({
                     className="w-full"
                 />
             )}
-            {show.class && (
-                <LabeledInput
-                    id="subclass"
-                    label={t('subclass')}
-                    value={data.subclass || ''}
-                    onChange={(e) => set('subclass', e.target.value)}
-                    placeholder={t('subclassPlaceholder')}
+            {show.class && PathField && (
+                <PathField
+                    basicInfo={basicInfo}
                     containerClassName="w-full min-w-0"
-                    className="w-full"
                 />
             )}
             {show.archetype && (
@@ -259,6 +268,7 @@ export function CharacterBasicInfo({
     isPlayerView = false,
     hide = {},
     archetypes,
+    heroUi,
     classSlots,
 }: CharacterBasicInfoProps) {
     const ts = useTranslations('characterProfile.basic.sections');
@@ -286,6 +296,7 @@ export function CharacterBasicInfo({
                         basicInfo={basicInfo}
                         races={races}
                         hide={hide}
+                        VariantField={heroUi?.LineageVariantField}
                     />
                 )}
             </div>
@@ -300,6 +311,7 @@ export function CharacterBasicInfo({
                             {!classField && (
                                 <ProgressionFields
                                     basicInfo={basicInfo}
+                                    PathField={heroUi?.ClassPathField}
                                     show={{
                                         level: showLevel,
                                         class: !hide.class,

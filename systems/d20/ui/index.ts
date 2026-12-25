@@ -66,6 +66,26 @@ const HeroClassField = dynamic(
     { loading: () => null }
 );
 
+const SubclassField = dynamic(
+    () =>
+        import('./hero/SubclassField').then((m) => m.SubclassField),
+    { loading: () => null }
+);
+
+const SubraceField = dynamic(
+    () =>
+        import('./hero/lineage/SubraceField').then((m) => m.SubraceField),
+    { loading: () => null }
+);
+
+const QuizSubraceField = dynamic(
+    () =>
+        import('./hero/lineage/QuizSubraceField').then(
+            (m) => m.QuizSubraceField
+        ),
+    { loading: () => null }
+);
+
 const HeroDraftForm = dynamic(
     () =>
         import('./hero/quiz/HeroDraftForm').then((m) => m.HeroDraftForm),
@@ -147,6 +167,9 @@ export const D20_MODULE_UI: SystemUi = {
         SpellPicksNudge,
         useClassMode,
         ClassField: HeroClassField,
+        LineageVariantField: SubraceField,
+        QuizLineageVariantField: QuizSubraceField,
+        ClassPathField: SubclassField,
         SkillsSection: HeroSkillsSection,
         RaceFormTabs: { Stats: RaceSpellSlots, Choices: RaceChoices },
         FeatFormTabs: { Choices: FeatChoices },

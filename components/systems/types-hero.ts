@@ -46,6 +46,18 @@ export interface HeroClassFieldProps {
     classMode: HeroClassMode;
 }
 
+/** A free text of the class line: the path a hero took inside the class */
+export interface ClassPathFieldProps {
+    basicInfo: CharacterFormBindings['basicInfo'];
+    containerClassName: string;
+}
+
+export interface LineageVariantFieldProps {
+    basicInfo: CharacterFormBindings['basicInfo'];
+    /** Variants the picked origin offers */
+    names: string[];
+}
+
 export interface HeroSkillsSectionProps {
     campaignId: string;
     form: Pick<CharacterFormBindings, 'abilityScores' | 'skills'> & {
@@ -94,6 +106,11 @@ export interface SystemHeroUi {
     SpellPicksNudge?: ComponentType<HeroPicksNudgeProps>;
     /** Whether heroes here level by class; a host without the slot calls `useNoClassMode` */
     useClassMode?(campaignId: string): HeroClassMode;
+    /** Under the origin in the editor and in the DM quiz; absent = no field */
+    LineageVariantField?: ComponentType<LineageVariantFieldProps>;
+    QuizLineageVariantField?: ComponentType<LineageVariantFieldProps>;
+    /** Beside the free class name; absent = no field */
+    ClassPathField?: ComponentType<ClassPathFieldProps>;
     /** Class rows of the character form */
     ClassField?: ComponentType<HeroClassFieldProps>;
     /** Saves and skills of the editor with what the picks give; absent = plain checkboxes */

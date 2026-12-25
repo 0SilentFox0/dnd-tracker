@@ -3,7 +3,6 @@
 import { useLocale, useTranslations } from 'next-intl';
 
 import { QuizRoleFields } from './extras/QuizRoleFields';
-import { QuizSubraceField } from './extras/QuizSubraceField';
 import { QuizNameField, QuizRaceQuestion } from './QuizIdentityTiles';
 import type { QuizRenderers } from './QuizQuestionList';
 import { QuizSkillsBoard } from './QuizSkillsBoard';
@@ -104,13 +103,13 @@ export function useDmQuizRenderers(
                 onChange={(e) => set('class', e.target.value)}
             />
         ),
-        subrace: () => (
-            <QuizSubraceField
-                options={subraces}
-                value={data.subrace || ''}
-                onChange={(v) => set('subrace', v)}
-            />
-        ),
+        subrace: () =>
+            Ui.hero?.QuizLineageVariantField && (
+                <Ui.hero.QuizLineageVariantField
+                    basicInfo={basicInfo}
+                    names={subraces}
+                />
+            ),
         archetype: () => (
             <SelectQuestion
                 options={archetypes.map((o) => ({
@@ -134,7 +133,9 @@ export function useDmQuizRenderers(
             <QuizRoleFields
                 basicInfo={basicInfo}
                 progression={!!system.progression.levels}
-                freeSubclass={dm.hasClasses}
+                PathField={
+                    dm.hasClasses ? Ui.hero?.ClassPathField : undefined
+                }
             />
         ),
         combatScores: () => (

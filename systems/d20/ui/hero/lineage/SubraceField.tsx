@@ -3,26 +3,24 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
+import type { LineageVariantFieldProps } from '@/components/systems/types';
 import { Label } from '@/components/ui/label';
 import { LabeledInput } from '@/components/ui/labeled-input';
 import { SelectField } from '@/components/ui/select-field';
-import { subraceOptions } from '@/lib/utils/races/subrace-options';
-import type { Race } from '@/types/races';
 
 const OTHER = '__other__';
 
-interface SubraceFieldProps {
-    race?: Race;
-    value: string;
-    onChange: (value: string) => void;
-}
-
-export function SubraceField({ race, value, onChange }: SubraceFieldProps) {
+export function SubraceField({
+    names,
+    basicInfo: { data, set },
+}: LineageVariantFieldProps) {
     const t = useTranslations('characters.form.basic');
 
-    const names = subraceOptions(race);
-
     const [custom, setCustom] = useState(false);
+
+    const value = data.subrace || '';
+
+    const onChange = (next: string) => set('subrace', next);
 
     if (names.length === 0) {
         return (

@@ -4,11 +4,14 @@ import {
     fireEvent,
     render,
     screen,
+    waitFor,
     within,
 } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import '@/components/systems/registry';
 import { CharacterBasicInfo } from '@/components/characters/basic/CharacterBasicInfo';
+import { systemUiOf } from '@/components/systems';
 import { CampaignRole } from '@/lib/constants/campaigns';
 import { CharacterType } from '@/lib/constants/characters';
 import { HERO_KINDS } from '@/lib/constants/hero-kinds';
@@ -48,23 +51,36 @@ const ids = () =>
         .sort();
 
 describe('CharacterBasicInfo', () => {
-    it('renders every field in the full layout', () => {
+    it('renders every field in the full layout', async () => {
         render(
-            <CharacterBasicInfo basicInfo={bindings} archetypes={HERO_KINDS} />
+            <CharacterBasicInfo
+                basicInfo={bindings}
+                archetypes={HERO_KINDS}
+                heroUi={systemUiOf('dnd5e').hero}
+            />
         );
 
-        expect(ids()).toEqual(
-            [
-                'archetype',
-                'class',
-                'controlledBy',
-                'level',
-                'name',
-                'race',
-                'subclass',
-                'subrace',
-            ].sort()
+        await waitFor(() =>
+            expect(ids()).toEqual(
+                [
+                    'archetype',
+                    'class',
+                    'controlledBy',
+                    'level',
+                    'name',
+                    'race',
+                    'subclass',
+                    'subrace',
+                ].sort()
+            )
         );
+    });
+
+    it('draws no field of a system without one', () => {
+        render(<CharacterBasicInfo basicInfo={bindings} />);
+
+        expect(ids()).not.toContain('subclass');
+        expect(ids()).not.toContain('subrace');
     });
 
     it('offers the players first and the marked DM last as the owner', () => {

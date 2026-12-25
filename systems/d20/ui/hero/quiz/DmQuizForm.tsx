@@ -50,7 +50,6 @@ export function DmQuizForm(props: DmQuizFormProps) {
                 <QuizRoleFields
                     basicInfo={basicInfo}
                     progression
-                    freeSubclass={false}
                 >
                     <QuizClassRows
                         basicInfo={basicInfo}

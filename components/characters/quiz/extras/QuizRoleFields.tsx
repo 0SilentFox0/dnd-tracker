@@ -1,12 +1,12 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { QuizLevelField } from './QuizLevelField';
 
 import { HudSegmented } from '@/components/hud';
-import { LabeledInput } from '@/components/ui/labeled-input';
+import type { ClassPathFieldProps } from '@/components/systems/types';
 import {
     CharacterType,
     type CharacterTypeValue,
@@ -17,20 +17,22 @@ const MAX_FREE_LEVEL = 30;
 
 interface QuizRoleFieldsProps {
     basicInfo: CharacterFormBindings['basicInfo'];
-    /** Systems without progression have neither a level nor a subclass */
+    /** Systems without progression have neither a level nor a class path */
     progression: boolean;
-    freeSubclass: boolean;
-    /** Replaces the free level and subclass */
+    PathField?: ComponentType<ClassPathFieldProps>;
+    /** Replaces the free level and the path field */
     children?: ReactNode;
 }
 
 export function QuizRoleFields({
-    basicInfo: { data, set },
+    basicInfo,
     progression,
-    freeSubclass,
+    PathField,
     children,
 }: QuizRoleFieldsProps) {
     const t = useTranslations('characters.form.basic');
+
+    const { data, set } = basicInfo;
 
     return (
         <div className="quiz-role">
@@ -52,17 +54,10 @@ export function QuizRoleFields({
                             max={MAX_FREE_LEVEL}
                             onChange={(level) => set('level', level)}
                         />
-                        {freeSubclass && (
-                            <LabeledInput
-                                id="subclass"
-                                label={t('subclass')}
-                                value={data.subclass || ''}
-                                onChange={(e) =>
-                                    set('subclass', e.target.value)
-                                }
-                                placeholder={t('subclassPlaceholder')}
+                        {PathField && (
+                            <PathField
+                                basicInfo={basicInfo}
                                 containerClassName="min-w-0 flex-1"
-                                className="w-full"
                             />
                         )}
                     </div>

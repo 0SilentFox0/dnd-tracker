@@ -3,20 +3,18 @@
 import { useTranslations } from 'next-intl';
 
 import { OptionButton } from '@/components/hud/OptionButton';
+import type { LineageVariantFieldProps } from '@/components/systems/types';
 import { Input } from '@/components/ui/input';
 
-interface QuizSubraceFieldProps {
-    options: string[];
-    value: string;
-    onChange: (value: string) => void;
-}
-
 export function QuizSubraceField({
-    options,
-    value,
-    onChange,
-}: QuizSubraceFieldProps) {
+    names,
+    basicInfo: { data, set },
+}: LineageVariantFieldProps) {
     const t = useTranslations('characters.form.basic');
+
+    const value = data.subrace || '';
+
+    const onChange = (next: string) => set('subrace', next);
 
     return (
         <div className="space-y-2">
@@ -25,7 +23,7 @@ export function QuizSubraceField({
                 aria-label={t('subrace')}
                 className="grid grid-cols-2 gap-2"
             >
-                {options.map((name) => (
+                {names.map((name) => (
                     <OptionButton
                         key={name}
                         role="radio"
@@ -39,7 +37,7 @@ export function QuizSubraceField({
             <Input
                 aria-label={t('subraceCustomPlaceholder')}
                 placeholder={t('subraceCustomPlaceholder')}
-                value={options.includes(value) ? '' : value}
+                value={names.includes(value) ? '' : value}
                 onChange={(e) => onChange(e.target.value)}
             />
         </div>
