@@ -36,13 +36,16 @@ export function useSessionForm({ campaignId, session, onDone }: Args) {
 
         const data = {
             name: name.trim(),
-            description: description.trim() || undefined,
+            description: description.trim(),
             color,
         };
 
         const ok = session
             ? await update.mutateOk({ id: session.id, data })
-            : await start.mutateOk(data);
+            : await start.mutateOk({
+                  ...data,
+                  description: data.description || undefined,
+              });
 
         if (ok) onDone();
     };

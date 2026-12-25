@@ -1,9 +1,11 @@
-import { ArtifactSlot } from '@/lib/constants/artifacts';
+import { ArtifactRarity, ArtifactSlot } from '@/lib/constants/artifacts';
 import type { Ability } from '@/lib/utils/abilities/schema';
 import type { ArmorStats } from '@/lib/utils/artifacts/armor-stats';
 import { isWeaponSlot } from '@/lib/utils/artifacts/weapon-slot';
 import type { WeaponStats } from '@/lib/utils/artifacts/weapon-stats';
+import { jsonEqual } from '@/lib/utils/common/stable-stringify';
 import type { ItemStats } from '@/lib/utils/items/item-stats';
+import type { ArtifactData } from '@/types/artifacts';
 
 export interface ArtifactFormState {
     name: string;
@@ -22,7 +24,7 @@ export interface ArtifactFormState {
 export interface ArtifactFormSubmitPayload {
     name: string;
     description: string | null | undefined;
-    rarity: string;
+    rarity?: string;
     slot: string;
     icon: string | null;
     setId: string | null | undefined;
@@ -33,6 +35,22 @@ export interface ArtifactFormSubmitPayload {
     systemStats?: unknown;
 }
 
+export const artifactFormValues = (
+    artifact: ArtifactData
+): ArtifactFormState => ({
+    name: artifact.name,
+    description: artifact.description || '',
+    rarity: artifact.rarity || ArtifactRarity.COMMON,
+    slot: artifact.slot,
+    icon: artifact.icon || '',
+    setId: artifact.setId,
+    abilities: artifact.abilities,
+    weapon: artifact.weapon,
+    armor: artifact.armor ?? null,
+    item: artifact.item ?? undefined,
+    systemStats: artifact.systemStats ?? undefined,
+});
+
 const bonusOnly = (w: WeaponStats): WeaponStats => ({
     ...(w.attackBonus !== undefined && { attackBonus: w.attackBonus }),
     ...(w.damageBonus !== undefined && { damageBonus: w.damageBonus }),
@@ -40,7 +58,8 @@ const bonusOnly = (w: WeaponStats): WeaponStats => ({
 
 export function buildArtifactPayload(
     s: ArtifactFormState,
-    mode: 'create' | 'edit'
+    mode: 'create' | 'edit',
+    stored?: ArtifactFormState
 ): ArtifactFormSubmitPayload {
     const property = !!s.item?.property;
 
@@ -49,7 +68,10 @@ export function buildArtifactPayload(
     return {
         name: s.name.trim(),
         description: s.description.trim() || cleared,
-        rarity: s.rarity,
+        // the form shows a missing rarity as common
+        ...((mode === 'create' || s.rarity !== stored?.rarity) && {
+            rarity: s.rarity,
+        }),
         slot: s.slot,
         icon: s.icon.trim() || null,
         setId: s.setId || cleared,
@@ -63,10 +85,11 @@ export function buildArtifactPayload(
                 : s.armor
                   ? { armor: s.armor }
                   : mode === 'edit' && { armor: null })),
+        // stats of a former rule system would be refused, so unchanged ones are not resent
         ...(s.systemStats !== undefined &&
-            (s.systemStats !== null || mode === 'edit') && {
-                systemStats: s.systemStats,
-            }),
+            (mode === 'edit'
+                ? !jsonEqual(s.systemStats, stored?.systemStats)
+                : s.systemStats !== null) && { systemStats: s.systemStats }),
         ...(s.item
             ? { item: s.item }
             : s.item === null && mode === 'edit' && { item: null }),

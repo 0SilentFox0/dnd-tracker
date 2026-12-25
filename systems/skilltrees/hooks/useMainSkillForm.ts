@@ -9,6 +9,10 @@ import { useDeleteMainSkill, useUpdateMainSkill } from './useMainSkills';
 import { useNavigateFresh } from '@/lib/hooks/common';
 import { useSpellGroups } from '@/lib/hooks/systems-kit';
 import { errorMessage } from '@/lib/utils/common/error-message';
+import {
+    buildMainSkillPayload,
+    mainSkillFormValues,
+} from '@/systems/skilltrees/rules/form/payload';
 import type { MainSkill, MainSkillFormData } from '@/systems/skilltrees/types';
 
 export function useMainSkillForm(campaignId: string, mainSkill: MainSkill) {
@@ -24,14 +28,9 @@ export function useMainSkillForm(campaignId: string, mainSkill: MainSkill) {
 
     const { data: spellGroups = [] } = useSpellGroups(campaignId);
 
-    const [formData, setFormData] = useState<MainSkillFormData>({
-        name: mainSkill.name,
-        color: mainSkill.color,
-        icon: mainSkill.icon || '',
-        isEnableInSkillTree: mainSkill.isEnableInSkillTree ?? false,
-        spellGroupId: mainSkill.spellGroupId ?? null,
-        role: (mainSkill.role as MainSkillFormData['role']) ?? null,
-    });
+    const [formData, setFormData] = useState<MainSkillFormData>(() =>
+        mainSkillFormValues(mainSkill)
+    );
 
     const [error, setError] = useState<string | null>(null);
 
@@ -51,11 +50,7 @@ export function useMainSkillForm(campaignId: string, mainSkill: MainSkill) {
         try {
             await update.mutateAsync({
                 mainSkillId: mainSkill.id,
-                data: {
-                    ...formData,
-                    name: formData.name.trim(),
-                    icon: formData.icon?.trim() || undefined,
-                },
+                data: buildMainSkillPayload(formData),
             });
             navigateFresh(listHref);
         } catch (err) {

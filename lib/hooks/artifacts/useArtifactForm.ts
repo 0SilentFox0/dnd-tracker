@@ -79,7 +79,7 @@ export function useArtifactForm({
         setError(null);
 
         try {
-            await onSubmit(buildArtifactPayload(fields, mode));
+            await onSubmit(buildArtifactPayload(fields, mode, seed));
             // stays busy until the list opens: a second click would create a copy
             setLeft(true);
         } catch (err) {

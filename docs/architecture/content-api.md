@@ -23,6 +23,7 @@
   - пошук завжди за `{ id, campaignId }`, запис іншої кампанії = 404;
   - відповіді `create`/`update` проходять через `toItem`, тож форма та сама, що в `GET`;
   - після запису скидаються теги `invalidates`.
+- **Форми редагування** — `PATCH` читає відсутній ключ як «без змін», тому форма тримає кожне збережене поле, а очищене надсилає як `null` або `''` (`undefined` зникає в JSON). Сторож — `lib/server/content/__tests__/edit-forms-roundtrip.test.ts`: усі записи `data/templates/*` проходять форму без змін; нове поле `update`-схеми має з'явитися у формі та в `edit-form-samples.ts`.
 
   Правила (`lib/server/campaigns/rules.ts`) і дерева скілів (`systems/skilltrees/server/service/skill-tree-service.ts`) — окремі сервіси з тією ж перевіркою прав.
 - **Актор** — `lib/utils/api/actor.ts`: `{ campaignId, userId, isDM, via: "session" | "token", scopes }`. `scopes` = `null` для сесії, права токена для Bearer.

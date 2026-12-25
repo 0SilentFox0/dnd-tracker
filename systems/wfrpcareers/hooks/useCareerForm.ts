@@ -20,7 +20,7 @@ const emptyTier = (): CareerTierDef => ({
     trappings: [],
 });
 
-const initialOf = (career?: CareerData): CareerFormData => ({
+export const careerFormValues = (career?: CareerData): CareerFormData => ({
     name: career?.name ?? '',
     icon: career?.icon ?? null,
     class: career?.class ?? null,
@@ -31,7 +31,9 @@ const initialOf = (career?: CareerData): CareerFormData => ({
 });
 
 export function useCareerForm(campaignId: string, career?: CareerData) {
-    const [data, set] = useState<CareerFormData>(() => initialOf(career));
+    const [data, set] = useState<CareerFormData>(() =>
+        careerFormValues(career)
+    );
 
     const create = useCreateCareer(campaignId);
 

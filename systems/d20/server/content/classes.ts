@@ -20,7 +20,7 @@ import { toInputJson } from '@/lib/utils/common/json';
 import { toGameClassData } from '@/systems/d20/rules/classes/row';
 import { createClassSchema, updateClassSchema } from '@/systems/d20/rules/classes/schema';
 import { classNameTaken } from '@/systems/d20/server/content/class-name';
-import type { ClassFeature, Subclass } from '@/types/classes';
+import type { ClassFeature, GameClassData, Subclass } from '@/types/classes';
 
 type CreateInput = z.infer<typeof createClassSchema>;
 type UpdateInput = z.infer<typeof updateClassSchema>;
@@ -54,7 +54,7 @@ async function assertNameFree(
 
 function updateData(
     data: UpdateInput,
-    storedHalf: boolean | undefined
+    { proficiencies: { half }, multiclassProficiencies }: GameClassData
 ): Prisma.GameClassUncheckedUpdateInput {
     const {
         savingThrows,
@@ -71,9 +71,11 @@ function updateData(
         ...(savingThrows && { savingThrows: toInputJson(savingThrows) }),
         ...(proficiencies && {
             proficiencies: toInputJson({
+                ...(half !== undefined && { half }),
+                ...(multiclassProficiencies && {
+                    multiclass: multiclassProficiencies,
+                }),
                 ...proficiencies,
-                ...(proficiencies.half === undefined &&
-                    storedHalf !== undefined && { half: storedHalf }),
             }),
         }),
         ...(skillChoices && { skillChoices: toInputJson(skillChoices) }),
@@ -190,7 +192,7 @@ export const classesResource = defineResource<
 
         return prisma.gameClass.update({
             where: { id: existing.id },
-            data: updateData(data, stored.proficiencies.half),
+            data: updateData(data, stored),
         });
     },
     async remove(actor, existing) {

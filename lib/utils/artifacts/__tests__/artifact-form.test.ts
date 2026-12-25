@@ -57,4 +57,30 @@ describe('buildArtifactPayload', () => {
             'systemStats'
         );
     });
+
+    it('an edit resends neither the stats nor the rarity that were not touched', () => {
+        const stored = {
+            ...base,
+            systemStats: { type: 'gear', weight: 1, price: 2, qualities: [] },
+        };
+
+        const untouched = buildArtifactPayload(
+            { ...stored, name: 'Ring', systemStats: { ...stored.systemStats } },
+            'edit',
+            stored
+        );
+
+        expect(untouched).not.toHaveProperty('systemStats');
+        expect(untouched).not.toHaveProperty('rarity');
+
+        const cheaper = { ...stored.systemStats, price: 1 };
+
+        expect(
+            buildArtifactPayload(
+                { ...stored, rarity: 'rare', systemStats: cheaper },
+                'edit',
+                stored
+            )
+        ).toMatchObject({ rarity: 'rare', systemStats: cheaper });
+    });
 });

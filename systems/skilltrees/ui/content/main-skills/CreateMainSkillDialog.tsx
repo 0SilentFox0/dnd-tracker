@@ -10,6 +10,7 @@ import { FormDialog } from '@/components/common/dialogs/FormDialog';
 import { useNotify } from '@/lib/hooks/common';
 import { useSpellGroups } from '@/lib/hooks/systems-kit';
 import { useCreateMainSkill } from '@/systems/skilltrees/hooks';
+import { buildMainSkillPayload } from '@/systems/skilltrees/rules/form/payload';
 import type { MainSkillFormData } from '@/systems/skilltrees/types';
 
 const EMPTY: MainSkillFormData = {
@@ -53,11 +54,9 @@ export function CreateMainSkillDialog({
         }
 
         try {
-            await createMainSkillMutation.mutateAsync({
-                ...formData,
-                name: formData.name.trim(),
-                icon: formData.icon?.trim() || undefined,
-            });
+            await createMainSkillMutation.mutateAsync(
+                buildMainSkillPayload(formData)
+            );
             setFormData(EMPTY);
             onOpenChange(false);
             router.refresh();

@@ -6,9 +6,9 @@ import { useTranslations } from 'next-intl';
 import { ArtifactForm } from './ArtifactForm';
 
 import { SourceNotes } from '@/components/content-import/shared/SourceNotes';
-import { ArtifactRarity } from '@/lib/constants/artifacts';
 import { useDeleteArtifact, useUpdateArtifact } from '@/lib/hooks/artifacts';
 import { useHasSourceNotes } from '@/lib/hooks/compendium-import';
+import { artifactFormValues } from '@/lib/utils/artifacts/artifact-form';
 import type { ArtifactData, ArtifactSetOption } from '@/types/artifacts';
 
 interface ArtifactEditFormProps {
@@ -56,18 +56,8 @@ export function ArtifactEditForm({
                 ) : undefined
             }
             initial={{
-                name: artifact.name,
-                description: artifact.description || '',
-                rarity: artifact.rarity || ArtifactRarity.COMMON,
-                slot: artifact.slot,
-                icon: artifact.icon || '',
-                setId: artifact.setId,
-                abilities: artifact.abilities,
+                ...artifactFormValues(artifact),
                 abilityIssues: artifact.abilityIssues,
-                weapon: artifact.weapon,
-                armor: artifact.armor ?? null,
-                item: artifact.item ?? undefined,
-                systemStats: artifact.systemStats ?? undefined,
             }}
             actions={{
                 cancelHref: `/campaigns/${campaignId}/dm/artifacts`,

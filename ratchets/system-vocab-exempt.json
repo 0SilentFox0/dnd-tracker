@@ -210,7 +210,7 @@
     "lib/utils/content/import/fields/races.ts": 1,
     "lib/utils/content/import/fields/spells.ts": 1,
     "lib/utils/content/import/fields/units.ts": 8,
-    "lib/utils/races/race-form.ts": 8,
+    "lib/utils/races/race-form.ts": 6,
     "lib/utils/races/to-race.ts": 4,
     "lib/utils/rules/defaults.ts": 5,
     "lib/utils/rules/registry.ts": 1,

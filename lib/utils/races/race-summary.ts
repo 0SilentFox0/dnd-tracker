@@ -1,6 +1,18 @@
 import { ABILITY_SCORES } from '@/lib/constants/abilities';
 import type { RacePassiveAbility, StatModifier } from '@/types/races';
 
+type PassiveText = Exclude<
+    keyof RacePassiveAbility,
+    'description' | 'statImprovements' | 'statModifiers'
+>;
+
+const PASSIVE_TEXTS = Object.keys({
+    creatureType: true,
+    name: true,
+    icon: true,
+    appearanceDescription: true,
+} satisfies Record<PassiveText, true>) as PassiveText[];
+
 export function normalizePassiveAbility(race: {
     passiveAbility?: unknown;
 }): RacePassiveAbility | null {
@@ -21,15 +33,14 @@ export function normalizePassiveAbility(race: {
 
     const mods = obj.statModifiers;
 
-    const text = (v: unknown) =>
-        typeof v === 'string' && v !== '' ? v : undefined;
-
     return {
-        ...(text(obj.name) && { name: text(obj.name) }),
-        ...(text(obj.icon) && { icon: text(obj.icon) }),
-        ...(text(obj.appearanceDescription) && {
-            appearanceDescription: text(obj.appearanceDescription),
-        }),
+        ...Object.fromEntries(
+            PASSIVE_TEXTS.flatMap((key) =>
+                typeof obj[key] === 'string' && obj[key] !== ''
+                    ? [[key, obj[key]]]
+                    : []
+            )
+        ),
         description: String(obj.description || ''),
         statImprovements:
             'statImprovements' in obj

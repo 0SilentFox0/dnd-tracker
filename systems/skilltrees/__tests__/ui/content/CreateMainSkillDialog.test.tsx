@@ -86,7 +86,7 @@ describe('CreateMainSkillDialog', () => {
         expect(mocks.mutateAsync).toHaveBeenCalledWith({
             name: 'Magic',
             color: '#000000',
-            icon: undefined,
+            icon: null,
             isEnableInSkillTree: false,
             spellGroupId: null,
         });

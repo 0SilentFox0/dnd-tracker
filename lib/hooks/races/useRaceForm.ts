@@ -7,6 +7,7 @@ import { useUpdateRace } from './useRaces';
 
 import { useAbilityValidity } from '@/lib/hooks/abilities';
 import { useNavigateFresh } from '@/lib/hooks/common';
+import { buildRacePayload } from '@/lib/utils/races/race-form';
 import type { RaceFormData } from '@/types/races';
 
 export function useRaceForm(
@@ -31,19 +32,8 @@ export function useRaceForm(
 
         if (!abilities.valid) return;
 
-        const data: RaceFormData = {
-            ...formData,
-            passiveAbility: {
-                ...formData.passiveAbility,
-                description: formData.passiveAbility?.description || '',
-                statImprovements:
-                    formData.passiveAbility?.statImprovements || '',
-                statModifiers: formData.passiveAbility?.statModifiers || {},
-            },
-        };
-
         update.mutate(
-            { raceId, data },
+            { raceId, data: buildRacePayload(formData) },
             { onSuccess: () => navigateFresh(listHref) }
         );
     };

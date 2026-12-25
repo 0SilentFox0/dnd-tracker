@@ -21,7 +21,7 @@ export function buildSkillUpdateData(
         if (basicInfo.name !== undefined) updateData.name = basicInfo.name;
 
         if (basicInfo.description !== undefined)
-            updateData.description = basicInfo.description;
+            updateData.description = basicInfo.description || null;
 
         if (basicInfo.icon !== undefined) updateData.icon = basicInfo.icon;
     }

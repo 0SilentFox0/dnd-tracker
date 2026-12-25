@@ -8,6 +8,7 @@ import { useUpdateFeat } from './useFeats';
 import { useAbilityValidity } from '@/lib/hooks/abilities';
 import { useCampaignRules } from '@/lib/hooks/campaigns';
 import { useNavigateFresh } from '@/lib/hooks/common';
+import { buildFeatPayload } from '@/lib/utils/feats/form';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { FeatFormData } from '@/types/choices';
 
@@ -38,15 +39,7 @@ export function useFeatForm(
         if (!abilities.valid) return;
 
         update.mutate(
-            {
-                featId,
-                data: {
-                    ...data,
-                    name: data.name.trim(),
-                    icon: data.icon?.trim() || null,
-                    description: data.description?.trim() || null,
-                },
-            },
+            { featId, data: buildFeatPayload(data) },
             { onSuccess: () => navigateFresh(listHref) }
         );
     };

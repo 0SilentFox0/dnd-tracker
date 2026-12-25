@@ -89,8 +89,8 @@ describe('useSkillForm', () => {
             expect.objectContaining({
                 basicInfo: {
                     name: 'Bash',
-                    description: undefined,
-                    icon: undefined,
+                    description: '',
+                    icon: null,
                 },
                 mainSkillData: { mainSkillId: 'm1' },
             })

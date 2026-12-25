@@ -36,8 +36,8 @@ export type PersonalSkillOption = Pick<
 export interface GroupedSkillPayload {
     basicInfo: {
         name: string;
-        description?: string;
-        icon?: string;
+        description: string;
+        icon: string | null;
     };
     abilities: Ability[];
     spellData: {
@@ -110,7 +110,7 @@ export interface MainSkill {
 export interface MainSkillFormData {
     name: string;
     color: string;
-    icon?: string;
+    icon?: string | null;
     isEnableInSkillTree?: boolean;
     spellGroupId?: string | null;
     role?: MainSkillRole | null;

@@ -91,7 +91,7 @@ describe('useMainSkillForm', () => {
 
         expect(h.mutateAsync).toHaveBeenCalledWith({
             mainSkillId: 'm1',
-            data: expect.objectContaining({ name: 'Magic', icon: undefined }),
+            data: expect.objectContaining({ name: 'Magic', icon: null }),
         });
         expect(h.navigate).toHaveBeenCalledWith('/campaigns/c/dm/system/main-skills');
         expect(result.current.status.error).toBeNull();

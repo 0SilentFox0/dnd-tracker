@@ -1,4 +1,3 @@
-import { DEFAULT_SPELL_SLOT_PROGRESSION } from '@/lib/constants/spells';
 import type { Ability } from '@/lib/utils/abilities/schema';
 import { normalizePassiveAbility } from '@/lib/utils/races/race-summary';
 import type { Choice } from '@/types/choices';
@@ -35,11 +34,18 @@ export function getInitialRaceFormData(race: {
             statImprovements: passive?.statImprovements ?? '',
             statModifiers: passive?.statModifiers ?? {},
         },
-        spellSlotProgression:
-            progression.length > 0
-                ? progression
-                : DEFAULT_SPELL_SLOT_PROGRESSION,
+        ...(progression.length > 0 && { spellSlotProgression: progression }),
         abilities: race.abilities ?? [],
         ...(race.choices?.length && { choices: race.choices }),
     };
 }
+
+export const buildRacePayload = (form: RaceFormData): RaceFormData => ({
+    ...form,
+    passiveAbility: {
+        ...form.passiveAbility,
+        description: form.passiveAbility?.description || '',
+        statImprovements: form.passiveAbility?.statImprovements || '',
+        statModifiers: form.passiveAbility?.statModifiers || {},
+    },
+});

@@ -1,4 +1,9 @@
-import type { GroupedSkillPayload, SkillFormValues } from '@/systems/skilltrees/types';
+import type {
+    GroupedSkillPayload,
+    MainSkill,
+    MainSkillFormData,
+    SkillFormValues,
+} from '@/systems/skilltrees/types';
 
 export function buildSkillFormPayload(
     values: SkillFormValues
@@ -17,8 +22,8 @@ export function buildSkillFormPayload(
     return {
         basicInfo: {
             name: name.trim(),
-            description: description.trim() || undefined,
-            icon: icon.trim() || undefined,
+            description: description.trim(),
+            icon: icon.trim() || null,
         },
         abilities,
         spellData: {
@@ -31,3 +36,20 @@ export function buildSkillFormPayload(
         },
     };
 }
+
+export const mainSkillFormValues = (skill: MainSkill): MainSkillFormData => ({
+    name: skill.name,
+    color: skill.color,
+    icon: skill.icon || '',
+    isEnableInSkillTree: skill.isEnableInSkillTree ?? false,
+    spellGroupId: skill.spellGroupId ?? null,
+    role: (skill.role as MainSkillFormData['role']) ?? null,
+});
+
+export const buildMainSkillPayload = (
+    values: MainSkillFormData
+): MainSkillFormData => ({
+    ...values,
+    name: values.name.trim(),
+    icon: values.icon?.trim() || null,
+});
