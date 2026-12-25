@@ -140,6 +140,7 @@ describe('help of abbreviations in a campaign of the bare base', () => {
 
         const dialog = screen.getByRole('dialog');
 
+        expect(dialog.textContent).not.toContain('abbreviations.other');
         expect(dialog.textContent).not.toMatch(/gameTerms\.abilities\./);
         expect(dialog.textContent).not.toContain('statShorts.spellSaveDC');
         expect(dialog.textContent).not.toContain('statShorts.hitPoints');

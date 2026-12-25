@@ -11,13 +11,11 @@ import { CORE_ABILITY_SCORES } from '@/lib/constants/abilities';
 import {
     type Abbreviations,
     useCampaignAbbreviations,
-} from '@/lib/hooks/systems';
-
-const SHORT_STATS = ['hitPoints', 'armorClass', 'spellSaveDC'] as const;
+} from '@/lib/hooks/abbreviations';
 
 const ALL: Abbreviations = {
     abilities: CORE_ABILITY_SCORES.map(({ key }) => key),
-    stats: SHORT_STATS,
+    stats: ['hitPoints', 'armorClass', 'spellSaveDC'],
 };
 
 export function AbbreviationsInfoDialog() {
@@ -71,6 +69,9 @@ function AbbreviationRows({ shown }: { shown: Abbreviations }) {
     const tStat = useTranslations('gameTerms.stats');
 
     const tShort = useTranslations('gameTerms.statShorts');
+
+    if (shown.abilities.length === 0 && shown.stats.length === 0)
+        return null;
 
     return (
         <div className="space-y-4 py-4">
