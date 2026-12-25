@@ -1,6 +1,8 @@
 import { Prisma } from '@prisma/client';
 
+import { CampaignRole } from '@/lib/constants/campaigns';
 import { prisma } from '@/lib/db';
+import { dmIdsOf } from '@/lib/server/battles/store/dm-ids';
 import { systemServerOf } from '@/lib/server/systems/lookup';
 import type {
     CampaignSpellContext,
@@ -54,7 +56,12 @@ async function assembleCampaignContext({
     spells: CampaignSpellContext['spells'];
     batchArtifacts: Prisma.ArtifactGetPayload<object>[];
     racesByName: CampaignSpellContext['racesByName'];
-    campaign: { maxLevel?: number; gameMinutes?: number } | null;
+    campaign:
+        | (Parameters<typeof dmIdsOf>[0] & {
+              maxLevel?: number;
+              gameMinutes?: number;
+          })
+        | null;
     rules: CampaignSpellContext['rules'];
 }): Promise<CampaignSpellContext> {
     const artifactsById: Record<string, Prisma.ArtifactGetPayload<object>> = {};
@@ -69,6 +76,7 @@ async function assembleCampaignContext({
         campaign: {
             maxLevel: campaign?.maxLevel ?? 20,
             gameMinutes: campaign?.gameMinutes,
+            dmUserIds: dmIdsOf(campaign ?? {}),
         },
         rules,
         skillsById: {},
@@ -108,7 +116,16 @@ export async function buildCampaignContextForStart(
 
     const campaign = await prisma.campaign.findUnique({
         where: { id: campaignId },
-        select: { maxLevel: true, rules: true, gameMinutes: true },
+        select: {
+            maxLevel: true,
+            rules: true,
+            gameMinutes: true,
+            dmUserId: true,
+            members: {
+                where: { role: CampaignRole.DM },
+                select: { userId: true, role: true },
+            },
+        },
     });
 
     const rules = parseRules(campaign?.rules ?? {});

@@ -6,6 +6,7 @@ import { useMomentumPanel } from '../useMomentumPanel';
 
 import { AttackType } from '@/lib/constants/battle';
 import {
+    DARK_MAP,
     type FogCase,
     fogScene,
     SEEN_CASES,
@@ -82,7 +83,7 @@ const offered = (given: FogCase) => {
 describe('the action panels and the fog', () => {
     it.each<[string, FogCase]>([
         ['the fog', {}],
-        ['the dark', { fog: 'off' }],
+        ['the dark', { fog: 'off', map: DARK_MAP }],
     ])('do not offer an enemy hidden by %s', (_name, given) => {
         expect(offered(given)).toEqual({
             charge: [],

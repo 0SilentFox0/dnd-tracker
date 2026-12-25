@@ -159,6 +159,7 @@ export function assembleParticipant(a: {
     side: ParticipantSide;
     instanceNumber?: number;
     gameMinutes?: number;
+    dmUserIds?: string[];
 }): BattleParticipant {
     const { character, rules, refs, spell, equipmentGear } = a;
 
@@ -193,6 +194,7 @@ export function assembleParticipant(a: {
             schoolMastery: spell.schoolMastery,
             itemPools: spell.itemPools,
             gameMinutes: a.gameMinutes,
+            dmUserIds: a.dmUserIds,
         }),
         actionFlags: {
             hasUsedAction: false,

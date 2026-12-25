@@ -6,8 +6,7 @@ import {
     useBattleSceneData,
     useBattleSceneStatus,
 } from '@/lib/hooks/systems-kit';
-import { findFlags } from '@/lib/utils/battle/kit';
-import { controlledByDm } from '@/lib/utils/battle/participant/control-ownership';
+import { controlledByDm, findFlags } from '@/lib/utils/battle/kit';
 import {
     initiativeSwapOp,
     initiativeSwapRespondOp,

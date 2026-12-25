@@ -57,7 +57,11 @@ export interface CampaignSpellContext {
     }>;
     allSkills: Array<Prisma.SkillGetPayload<object>>;
     racesByName: Record<string, Prisma.RaceGetPayload<object> | null>;
-    campaign: { maxLevel: number; gameMinutes?: number };
+    campaign: {
+        maxLevel: number;
+        gameMinutes?: number;
+        dmUserIds?: string[];
+    };
     rules: Ruleset;
     classesById?: Record<string, GameClassData>;
     featsById?: Record<string, FeatData>;

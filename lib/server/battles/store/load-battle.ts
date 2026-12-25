@@ -1,3 +1,7 @@
+import type { Prisma } from '@prisma/client';
+
+import { dmIdsOf } from './dm-ids';
+
 import { BattleStatus } from '@/lib/constants/battle';
 import { CampaignRole } from '@/lib/constants/campaigns';
 import { TILE_BY_ID } from '@/lib/constants/tilesets/catalog';
@@ -225,6 +229,17 @@ async function effectiveMapOf(
     };
 }
 
+const campaignSelectFor = (userId: string) =>
+    ({
+        friendlyFire: true,
+        critChoiceByDm: true,
+        dmUserId: true,
+        members: {
+            where: { OR: [{ userId }, { role: CampaignRole.DM }] },
+            select: { userId: true, role: true },
+        },
+    }) satisfies Prisma.CampaignSelect;
+
 export async function loadBattle(
     db: BattleDb,
     args: { battleId: string; campaignId: string; userId: string }
@@ -263,20 +278,7 @@ export async function loadBattle(
                 select: PARTICIPANT_ROW_SELECT,
             },
             campaign: {
-                select: {
-                    friendlyFire: true,
-                    critChoiceByDm: true,
-                    dmUserId: true,
-                    members: {
-                        where: {
-                            OR: [
-                                { userId: args.userId },
-                                { role: CampaignRole.DM },
-                            ],
-                        },
-                        select: { userId: true, role: true },
-                    },
-                },
+                select: campaignSelectFor(args.userId),
             },
         },
     });
@@ -340,9 +342,7 @@ export async function loadBattle(
             rules,
             critChoiceByDm: row.campaign.critChoiceByDm,
             dmUserId,
-            dmUserIds: members
-                .filter((m) => m.role === CampaignRole.DM)
-                .map((m) => m.userId),
+            dmUserIds: dmIdsOf(row.campaign),
             map,
             mapRef,
             mapState,

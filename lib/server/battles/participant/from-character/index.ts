@@ -117,6 +117,7 @@ export async function createBattleParticipantFromCharacter(
         battleId,
         side,
         gameMinutes: context?.campaign.gameMinutes,
+        dmUserIds: context?.campaign.dmUserIds,
         instanceNumber,
     });
 

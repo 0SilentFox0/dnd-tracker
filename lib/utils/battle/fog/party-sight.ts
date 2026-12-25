@@ -51,7 +51,7 @@ function litByUnseen(
         participants
             .filter(
                 (p) =>
-                    // off a maze the allies are known without any light
+                    // without a map mode the allies are known in any light
                     (hasMapMode(map) ||
                         p.basicInfo.side !== ParticipantSide.ALLY) &&
                     p.battleData.position &&

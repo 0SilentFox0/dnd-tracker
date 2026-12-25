@@ -8,6 +8,10 @@ import type { ArtifactSetRowLike } from '@/lib/utils/abilities/build/collect';
 import { collectCharacterAbilities } from '@/lib/utils/abilities/build/collect';
 import { immunityAbilities } from '@/lib/utils/abilities/build/immunities';
 import {
+    type DmIds,
+    isDmOwner,
+} from '@/lib/utils/battle/participant/control-ownership';
+import {
     type EquippedArtifactRow,
     loadConsumableEntries,
     loadEquippedArtifactRows,
@@ -155,13 +159,16 @@ export function resolveCharacterAbilities(
 
 export function ingredientStockOf(
     character: CharacterFromPrisma,
-    rules: Ruleset
+    rules: Ruleset,
+    dmUserIds: DmIds
 ) {
-    return rules.spellIngredients.enabled &&
-        character.controlledBy &&
-        character.controlledBy !== CONTROLLED_BY_DM &&
-        // stored with the real id of the DM
-        character.type !== CharacterType.NPC_HERO
+    // a DM's own player hero pays like the others
+    const ofDm = isDmOwner(
+        character.controlledBy || CONTROLLED_BY_DM,
+        character.type === CharacterType.NPC_HERO ? dmUserIds : null
+    );
+
+    return rules.spellIngredients.enabled && !ofDm
         ? buildIngredientStock(character.inventory, {
               withPurse: rules.spellIngredients.autoPay,
               value: currencyValueOf(rules),
@@ -177,6 +184,7 @@ export function battleDataOf(a: {
     schoolMastery: BattleParticipant['battleData']['schoolMastery'];
     itemPools: BattleParticipant['battleData']['pools'];
     gameMinutes?: number;
+    dmUserIds?: DmIds;
 }): BattleParticipant['battleData'] {
     const {
         character,
@@ -186,11 +194,12 @@ export function battleDataOf(a: {
         schoolMastery,
         itemPools,
         gameMinutes,
+        dmUserIds = null,
     } = a;
 
     const { equippedArtifacts, completed, build } = refs;
 
-    const ingredientStock = ingredientStockOf(character, rules);
+    const ingredientStock = ingredientStockOf(character, rules, dmUserIds);
 
     const pools = { ...build?.pools, ...itemPools };
 

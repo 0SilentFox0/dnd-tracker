@@ -246,6 +246,7 @@ export {
 export { lineText, logFields, uniqueLines } from '@/lib/utils/battle/log/lines';
 export { isHostile } from '@/lib/utils/battle/modes/engine';
 export { abilityModOf } from '@/lib/utils/battle/participant/ability-mod';
+export { controlledByDm } from '@/lib/utils/battle/participant/control-ownership';
 export { GRANTED_ATTACK_PREFIX } from '@/lib/utils/battle/participant/granted-attacks';
 export {
     applyBonusActionUsed,

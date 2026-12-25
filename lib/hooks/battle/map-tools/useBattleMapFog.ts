@@ -7,9 +7,17 @@ import { useFogMemory } from '@/lib/hooks/battle/map-tools/useFogMemory';
 import type { BattleMapScene } from '@/lib/hooks/battle/scene/useBattleMapScene';
 import { fogModeOf, fogViewOf } from '@/lib/utils/battle/fog/participant-visibility';
 import { eyesVisibleTo } from '@/lib/utils/battle/fog/sensors';
-import { controlledByDm } from '@/lib/utils/battle/participant/control-ownership';
+import {
+    controlledByDm,
+    type DmIds,
+} from '@/lib/utils/battle/participant/control-ownership';
 import { deriveTileCells } from '@/lib/utils/battle/tiles/derive';
 import { lightHiddenIds } from '@/lib/utils/battle/vision/light-hidden';
+import type { BattleParticipant } from '@/types/battle';
+
+/** Nobody for a hero the DM plays: its view is the party's, the DM's own creatures stand on both sides */
+const playerOf = (p: BattleParticipant, dmUserIds: DmIds) =>
+    controlledByDm(p, dmUserIds) ? null : p.basicInfo.controlledBy;
 
 export function useBattleMapFog(scene: BattleMapScene) {
     const { map, participants, battle, viewer, fogTool, tileChunks } = scene;
@@ -31,12 +39,9 @@ export function useBattleMapFog(scene: BattleMapScene) {
 
     const dmUserIds = viewer.dmUserIds ?? null;
 
-    // as a hero the DM plays: the party's view, the DM's own creatures stand on both sides
-    const viewAsUserId = !viewAsParticipant
-        ? viewer.userId
-        : controlledByDm(viewAsParticipant, dmUserIds)
-          ? null
-          : viewAsParticipant.basicInfo.controlledBy;
+    const viewAsUserId = viewAsParticipant
+        ? playerOf(viewAsParticipant, dmUserIds)
+        : viewer.userId;
 
     const isPlayerPreview = viewer.isDM && !!viewAsParticipant;
 
