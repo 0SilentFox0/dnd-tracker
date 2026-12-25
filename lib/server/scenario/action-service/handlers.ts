@@ -10,7 +10,12 @@ import {
 import { searchScenarioPages } from '../search';
 import { transformScenarioContent } from './content';
 import { scenarioState } from './state';
-import { markIfCompendiumBound, saveScenarioContent } from './write';
+import {
+    markIfCompendiumBound,
+    markPlayedWhenComplete,
+    saveScenarioContent,
+    settleContentWrite,
+} from './write';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
@@ -152,19 +157,6 @@ export async function saveContent(
     return result(saved, id);
 }
 
-async function markPlayedWhenComplete(
-    pageId: string,
-    content: ScenarioContent
-) {
-    if (!content.sections.length || !content.sections.every((s) => s.played))
-        return;
-
-    await prisma.scenarioPage.updateMany({
-        where: { id: pageId, kind: 'scene', status: { not: 'played' } },
-        data: { status: 'played', playedAt: new Date() },
-    });
-}
-
 function playedAtChange(from: string, to: string | undefined) {
     if (to === undefined || to === from) return {};
 
@@ -195,21 +187,22 @@ export const PAGE_HANDLERS: Record<string, PageHandler> = {
               }
             : stored;
 
-        return result(
-            toSummary(
-                await prisma.scenarioPage.update({
-                    where: { id: page.id },
-                    data: {
-                        ...body,
-                        ...playedAtChange(page.status, body.status),
-                        ...(completesScene && { version: { increment: 1 } }),
-                        ...contentWrite(body.title ?? page.title, content),
-                    },
-                    select: SUMMARY_SELECT,
-                })
-            ),
-            id
-        );
+        const saved = await prisma.scenarioPage.update({
+            where: { id: page.id },
+            data: {
+                ...body,
+                ...playedAtChange(page.status, body.status),
+                ...(completesScene && { version: { increment: 1 } }),
+                ...contentWrite(body.title ?? page.title, content),
+            },
+            select: SUMMARY_SELECT,
+        });
+
+        // ticking the whole scene plays its sections: the same follow-ups as a content write
+        if (completesScene)
+            await settleContentWrite(actor.campaignId, saved, stored, content);
+
+        return result(toSummary(saved), id);
     },
     delete: deletePage,
 };

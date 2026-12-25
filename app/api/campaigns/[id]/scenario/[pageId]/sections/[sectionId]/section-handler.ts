@@ -2,9 +2,11 @@ import { NextResponse } from 'next/server';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { scenarioSectionPatchSchema } from '@/lib/schemas/scenario';
-import { notifyRevealForContentChange } from '@/lib/server/acquaintances/reveal';
 import { withCampaignRuntimeWrite } from '@/lib/server/content/write';
-import { refreshPageFacts } from '@/lib/server/scenario/index-store';
+import {
+    markPlayedWhenComplete,
+    settleContentWrite,
+} from '@/lib/server/scenario/action-service/write';
 import { loadOwnedPage } from '@/lib/server/scenario/loaders';
 import {
     InvalidScenarioContentError,
@@ -12,7 +14,6 @@ import {
     readContentStrict,
     updatePageContentIfVersion,
 } from '@/lib/server/scenario/page-store';
-import { refreshSummaryFreshness } from '@/lib/server/scenario/summary-store';
 import { requireDM } from '@/lib/utils/api/api-auth';
 import { errorResponse } from '@/lib/utils/api/api-response';
 import { handleApiError } from '@/lib/utils/api/error-handler';
@@ -61,19 +62,13 @@ export async function patchScenarioSectionHandler(
             if (!(await updatePageContentIfVersion(pageId, page.version, next)))
                 return errorResponse(API_ERRORS.SCENARIO_CONFLICT, 409);
 
-            await notifyRevealForContentChange(
+            await settleContentWrite(
                 campaignId,
-                pageId,
+                { ...page, version: page.version + 1 },
                 content,
                 next
             );
-            await refreshPageFacts(pageId, campaignId, page.version + 1, next);
-            await refreshSummaryFreshness(pageId, page.version + 1, {
-                title: page.title,
-                kind: page.kind,
-                arc: page.arc,
-                content: next,
-            });
+            await markPlayedWhenComplete(pageId, next);
 
             return NextResponse.json({
                 version: page.version + 1,

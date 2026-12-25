@@ -116,6 +116,20 @@ export async function settleContentWrite(
     await refreshSummaryFreshness(id, version, { title, kind, arc, content });
 }
 
+/** A scene whose every section is played is itself played. */
+export async function markPlayedWhenComplete(
+    pageId: string,
+    content: ScenarioContent
+) {
+    if (!content.sections.length || !content.sections.every((s) => s.played))
+        return;
+
+    await prisma.scenarioPage.updateMany({
+        where: { id: pageId, kind: 'scene', status: { not: 'played' } },
+        data: { status: 'played', playedAt: new Date() },
+    });
+}
+
 export async function markIfCompendiumBound(
     campaignId: string,
     pageIds: string[]
