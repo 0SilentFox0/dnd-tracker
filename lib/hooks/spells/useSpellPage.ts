@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useMemo } from 'react';
+import { useTranslations } from 'next-intl';
 
 import { useSpellProfile } from './useSpellProfile';
 import { useMoveSpellToGroup, useSpell, useSpellGroups } from './useSpells';
@@ -19,7 +20,9 @@ export function useSpellPage(campaignId: string, spellId: string) {
 
     const { data: knownBy = [] } = useUnitsKnowingSpell(campaignId, spellId);
 
-    const { mutate: move } = useMoveSpellToGroup(campaignId);
+    const tc = useTranslations('common');
+
+    const { mutate: move } = useMoveSpellToGroup(campaignId, tc('confirm.failed'));
 
     const spell = query.data;
 

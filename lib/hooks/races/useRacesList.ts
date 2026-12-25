@@ -39,7 +39,7 @@ export function useRacesList(campaignId: string) {
 
     const create = useCreateRace(campaignId);
 
-    const remove = useDeleteRace(campaignId);
+    const remove = useDeleteRace(campaignId, tc('confirm.failed'));
 
     const [createOpen, setCreateOpen] = useState(false);
 

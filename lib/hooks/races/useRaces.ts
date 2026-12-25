@@ -48,8 +48,9 @@ export function useUpdateRace(campaignId: string) {
     });
 }
 
-export function useDeleteRace(campaignId: string) {
+export function useDeleteRace(campaignId: string, errorText?: string) {
     return useCrudMutation({
+        errorText,
         mutationFn: (raceId: string) => deleteRace(campaignId, raceId),
         invalidateKeys: raceDependentKeys(campaignId),
     });

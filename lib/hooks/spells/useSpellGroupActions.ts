@@ -22,7 +22,10 @@ export function useSpellGroupActions({
 
     const [newGroupName, setNewGroupName] = useState(groupName);
 
-    const renameGroupMutation = useRenameSpellGroup(campaignId);
+    const renameGroupMutation = useRenameSpellGroup(
+        campaignId,
+        useTranslations('common')('confirm.failed')
+    );
 
     const removeAllSpellsMutation = useRemoveAllSpellsFromGroup(campaignId);
 

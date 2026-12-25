@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useMemo, useState } from 'react';
+import { useTranslations } from 'next-intl';
 
 import {
     useDeleteAllSpells,
@@ -25,9 +26,11 @@ export function useSpellsList(campaignId: string) {
 
     const { data: spellGroups = [] } = useSpellGroups(campaignId);
 
-    const removeFromGroup = useRemoveSpellFromGroup(campaignId);
+    const failed = useTranslations('common')('confirm.failed');
 
-    const moveToGroup = useMoveSpellToGroup(campaignId);
+    const removeFromGroup = useRemoveSpellFromGroup(campaignId, failed);
+
+    const moveToGroup = useMoveSpellToGroup(campaignId, failed);
 
     const deleteAll = useDeleteAllSpells(campaignId);
 

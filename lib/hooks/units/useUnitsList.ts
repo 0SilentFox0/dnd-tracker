@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useMemo, useState } from 'react';
+import { useTranslations } from 'next-intl';
 
 import { useGroupLabel } from './useGroupLabel';
 import {
@@ -45,9 +46,11 @@ export function useUnitsList(campaignId: string, initialUnits: UnitListRow[]) {
 
     const deleteAll = useDeleteAllUnits(campaignId);
 
-    const deleteOne = useDeleteUnit(campaignId);
+    const tc = useTranslations('common');
 
-    const update = useUpdateUnit(campaignId);
+    const deleteOne = useDeleteUnit(campaignId, tc('confirm.failed'));
+
+    const update = useUpdateUnit(campaignId, tc('confirm.failed'));
 
     const [query, setQuery] = useState('');
 

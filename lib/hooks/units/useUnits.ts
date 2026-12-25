@@ -83,19 +83,21 @@ export function useDeleteAllUnits(campaignId: string) {
     });
 }
 
-export function useDeleteUnit(campaignId: string) {
+export function useDeleteUnit(campaignId: string, errorText?: string) {
     return useCrudMutation({
         scope: unitWriteScope(campaignId),
+        errorText,
         mutationFn: (unitId: string) => deleteUnit(campaignId, unitId),
         invalidateKeys: unitWriteKeys(campaignId),
     });
 }
 
-export function useUpdateUnit(campaignId: string) {
+export function useUpdateUnit(campaignId: string, errorText?: string) {
     const queryClient = useQueryClient();
 
     return useCrudMutation({
         scope: unitWriteScope(campaignId),
+        errorText,
         mutationFn: ({
             unitId,
             data,

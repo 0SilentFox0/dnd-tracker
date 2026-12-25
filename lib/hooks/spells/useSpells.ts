@@ -69,9 +69,10 @@ export function useCreateSpellGroup(campaignId: string) {
     });
 }
 
-export function useRenameSpellGroup(campaignId: string) {
+export function useRenameSpellGroup(campaignId: string, errorText?: string) {
     return useCrudMutation({
         scope: spellWriteScope(campaignId),
+        errorText,
         mutationFn: (data: { groupId: string; name: string }) =>
             renameSpellGroup(campaignId, data.groupId, data.name),
         invalidateKeys: [
@@ -110,18 +111,20 @@ export function useRemoveAllSpellsFromGroup(campaignId: string) {
     });
 }
 
-export function useRemoveSpellFromGroup(campaignId: string) {
+export function useRemoveSpellFromGroup(campaignId: string, errorText?: string) {
     return useCrudMutation({
         scope: spellWriteScope(campaignId),
+        errorText,
         mutationFn: (spellId: string) =>
             removeSpellFromGroup(campaignId, spellId),
         onSuccess: usePutSpell(campaignId),
     });
 }
 
-export function useMoveSpellToGroup(campaignId: string) {
+export function useMoveSpellToGroup(campaignId: string, errorText?: string) {
     return useCrudMutation({
         scope: spellWriteScope(campaignId),
+        errorText,
         mutationFn: (data: { spellId: string; groupId: string | null }) =>
             moveSpellToGroup(campaignId, data.spellId, data.groupId),
         onSuccess: usePutSpell(campaignId),
