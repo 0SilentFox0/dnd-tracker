@@ -1,40 +1,37 @@
 import { isRecord } from '@/lib/utils/common/is-record';
+import { moduleVocab } from '@/lib/utils/rules/systems/vocab';
 
-/** Field names and vocabulary words that mean nothing where nobody rolls a saving throw */
-const SAVE_WORDS: ReadonlySet<string> = new Set([
-    'save',
-    'saveEnds',
-    'cureSave',
-    'repeatSave',
-    'saveAdvantage',
-    'saveDisadvantage',
-    'autoFailSave',
-    'evasion',
-    'savingThrow',
-    'saveResult',
-    'saveResolved',
-    'failedSave',
-]);
+type Need = 'saves' | 'slots';
 
-const WORD_FIELDS = ['kind', 'flag', 'stat', 'type', 'event', 'tick'];
+const WORD_FIELDS = ['kind', 'flag', 'stat', 'type', 'event', 'tick', 'maneuver'];
 
-export const needsSaves = (word: string): boolean => SAVE_WORDS.has(word);
+const needs = (word: string, need: Need): boolean =>
+    moduleVocab('ruleNeeds').some((w) => w.id === word && w.needs === need);
 
-/** What in abilities or spells, at any depth, works only with a saving throw */
-export function saveKeysOf(value: unknown): string[] {
-    if (Array.isArray(value)) return value.flatMap(saveKeysOf);
+export const needsSaves = (word: string): boolean => needs(word, 'saves');
+
+export const needsSlots = (word: string): boolean => needs(word, 'slots');
+
+function keysOf(value: unknown, need: Need): string[] {
+    if (Array.isArray(value)) return value.flatMap((v) => keysOf(v, need));
 
     if (!isRecord(value)) return [];
 
     return Object.entries(value).flatMap(([name, v]) => {
         if (v === undefined || v === null) return [];
 
-        if (needsSaves(name)) return [name];
+        if (needs(name, need)) return [name];
 
         return typeof v === 'string'
-            ? WORD_FIELDS.includes(name) && needsSaves(v)
+            ? WORD_FIELDS.includes(name) && needs(v, need)
                 ? [v]
                 : []
-            : saveKeysOf(v);
+            : keysOf(v, need);
     });
 }
+
+/** What in abilities or spells, at any depth, works only with a saving throw */
+export const saveKeysOf = (value: unknown): string[] => keysOf(value, 'saves');
+
+/** The same for spell slots */
+export const slotKeysOf = (value: unknown): string[] => keysOf(value, 'slots');

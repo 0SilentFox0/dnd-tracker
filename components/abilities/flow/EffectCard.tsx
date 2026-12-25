@@ -205,11 +205,13 @@ export function EffectCard({
                             extraKinds.some((x) => x.value === k)
                                 ? actions.onSwitchKind?.(k)
                                 : actions.onChange(
-                                      changeEffectKind(
-                                          effect,
-                                          k as EffectKind,
-                                          trigger,
-                                          t('defaultNote')
+                                      offer.fitted(
+                                          changeEffectKind(
+                                              effect,
+                                              k as EffectKind,
+                                              trigger,
+                                              t('defaultNote')
+                                          )
                                       )
                                   )
                         }

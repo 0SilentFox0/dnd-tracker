@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { needsSaves, saveKeysOf } from '@/lib/utils/abilities/saves-in-system';
+import {
+    needsSaves,
+    needsSlots,
+    saveKeysOf,
+    slotKeysOf,
+} from '@/lib/utils/abilities/saves-in-system';
 import { hasSaves } from '@/lib/utils/rules/saves';
+import { hasSpellSlots } from '@/lib/utils/rules/spell-slots';
 
 describe('hasSaves', () => {
     it('is asked from the base of the composition', () => {
@@ -90,5 +96,41 @@ describe('saveKeysOf', () => {
             ])
         ).toEqual([]);
         expect(needsSaves('heal')).toBe(false);
+    });
+});
+
+describe('what rests on saves or slots', () => {
+    it.each([
+        ['a fire burst', { kind: 'maneuver', maneuver: 'fireBurst' }, 'fireBurst'],
+        [
+            'a way back to the map by a save',
+            { kind: 'leaveMap', escape: { ability: 'wisdom', dc: 13 } },
+            'escape',
+        ],
+    ])('%s needs a save', (_name, effect, key) => {
+        expect(saveKeysOf([{ effects: [effect] }])).toEqual([key]);
+    });
+
+    it.each([
+        'restoreSpellSlot',
+        'restoreSpellSlotLevels',
+        'drainSpellSlot',
+    ])('%s needs a slot', (kind) => {
+        expect(slotKeysOf([{ effects: [{ kind }] }])).toEqual([kind]);
+        expect(needsSlots(kind)).toBe(true);
+    });
+
+    it('other maneuvers need neither', () => {
+        const dive = [{ effects: [{ kind: 'maneuver', maneuver: 'dive' }] }];
+
+        expect(saveKeysOf(dive)).toEqual([]);
+        expect(slotKeysOf(dive)).toEqual([]);
+    });
+
+    it('slots are asked from the base of the composition', () => {
+        for (const key of ['d20', 'dnd5e', 'homm'])
+            expect(hasSpellSlots({ system: { key } }), key).toBe(true);
+
+        expect(hasSpellSlots({ system: { key: 'wfrp' } })).toBe(false);
     });
 });

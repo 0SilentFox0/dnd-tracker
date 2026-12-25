@@ -428,6 +428,38 @@ describe('assertSavesInSystem', () => {
     });
 });
 
+describe('assertSlotsInSystem', () => {
+    const refused = expect.objectContaining({
+        message: API_ERRORS.SLOTS_UNSUPPORTED,
+        status: 422,
+    });
+
+    const slotted = [
+        ability({ kind: 'restoreSpellSlot', count: 1 }),
+        ability({ kind: 'drainSpellSlot', count: 1, target: 'eventTarget' }),
+        ability({
+            kind: 'randomOf',
+            options: [{ kind: 'restoreSpellSlot', count: 1 }],
+        }),
+    ];
+
+    it('a base without spell slots takes no new effect on them', () => {
+        for (const abilities of slotted) {
+            expect(() =>
+                assertAbilitiesFit({ key: 'wfrp' }, abilities)
+            ).toThrowError(refused);
+            expect(() =>
+                assertAbilitiesFit({ key: 'wfrp' }, abilities, abilities)
+            ).not.toThrow();
+
+            for (const key of ['dnd5e', 'homm', 'd20'])
+                expect(() =>
+                    assertAbilitiesFit({ key }, abilities)
+                ).not.toThrow();
+        }
+    });
+});
+
 describe('dropForeignConditions', () => {
     const mixed = [
         {

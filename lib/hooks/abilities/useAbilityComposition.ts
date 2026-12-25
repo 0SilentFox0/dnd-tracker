@@ -15,16 +15,22 @@ import {
 } from '@/lib/utils/abilities/registry/effects/ownership';
 import { SYSTEM_EFFECT_OWNERSHIP } from '@/lib/utils/abilities/registry/effects/system-rows';
 import type { FieldMeta } from '@/lib/utils/abilities/registry/fields';
-import { needsSaves } from '@/lib/utils/abilities/saves-in-system';
+import {
+    needsSaves,
+    needsSlots,
+} from '@/lib/utils/abilities/saves-in-system';
 import type {
+    Effect,
     EffectKind,
     FlagKey,
     Trigger,
 } from '@/lib/utils/abilities/schema';
 import {
+    MANEUVERS,
     STAT_KEYS,
 } from '@/lib/utils/abilities/schema/kinds';
 import { hasSaves } from '@/lib/utils/rules/saves';
+import { hasSpellSlots } from '@/lib/utils/rules/spell-slots';
 import {
     type Composition,
     composition,
@@ -44,7 +50,10 @@ export function useAbilityComposition(campaignId: string) {
 
         const saves = !system || hasSaves({ system });
 
-        const offers = (word: string) => saves || !needsSaves(word);
+        const slots = !system || hasSpellSlots({ system });
+
+        const offers = (word: string) =>
+            (saves || !needsSaves(word)) && (slots || !needsSlots(word));
 
         const inside = (e: { kind: string; flag?: string }) =>
             (!c || isEffectInComposition(e, c, SYSTEM_EFFECT_OWNERSHIP)) &&
@@ -57,8 +66,18 @@ export function useAbilityComposition(campaignId: string) {
             /** Whether the word (a field, trigger, condition or option) means anything in these rules */
             offers,
             offersKind: (kind: string) => inside({ kind }),
+            /** A new effect whose default option means nothing here takes the first that does */
+            fitted: (effect: Effect): Effect =>
+                effect.kind === 'maneuver' && !offers(effect.maneuver)
+                    ? {
+                          ...effect,
+                          maneuver:
+                              MANEUVERS.find(offers) ?? effect.maneuver,
+                      }
+                    : effect,
             offersField: (field: FieldMeta, effect: object) =>
-                ((tempHp || !field.needsTempHp) && offers(field.name)) ||
+                ((tempHp || !field.needsTempHp) &&
+                    offers(field.name.split('.')[0])) ||
                 getAtPath(effect, field.name) !== undefined,
             narrowed: (field: FieldMeta, effect: object): FieldMeta =>
                 field.options?.some(({ value }) => !offers(value))

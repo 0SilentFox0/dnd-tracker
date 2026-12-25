@@ -10,13 +10,17 @@ import {
     needsTempHp,
 } from '@/lib/utils/abilities/registry/effects/ownership';
 import { SYSTEM_EFFECT_OWNERSHIP } from '@/lib/utils/abilities/registry/effects/system-rows';
-import { saveKeysOf } from '@/lib/utils/abilities/saves-in-system';
+import {
+    saveKeysOf,
+    slotKeysOf,
+} from '@/lib/utils/abilities/saves-in-system';
 import {
     isCustomConditionKey,
     isMechanicalConditionKey,
 } from '@/lib/utils/abilities/schema/kinds';
 import type { Actor } from '@/lib/utils/api/actor';
 import { hasSaves } from '@/lib/utils/rules/saves';
+import { hasSpellSlots } from '@/lib/utils/rules/spell-slots';
 import {
     composition,
     type SystemSelection,
@@ -229,6 +233,21 @@ function assertSavesInSystem(
         throw new ContentError(API_ERRORS.SAVES_UNSUPPORTED, 422);
 }
 
+function assertSlotsInSystem(
+    system: SystemSelection,
+    abilities: readonly EffectOwner[] | undefined,
+    existing: readonly EffectOwner[] = []
+): void {
+    const keys = slotKeysOf(abilities);
+
+    if (!keys.length || hasSpellSlots({ system })) return;
+
+    const kept = new Set(slotKeysOf(existing));
+
+    if (keys.some((key) => !kept.has(key)))
+        throw new ContentError(API_ERRORS.SLOTS_UNSUPPORTED, 422);
+}
+
 /** What a write to a row must pass. An import of units checks only effects: it carries the rest over as the source had it, the editor names what does not fit */
 export function assertAbilitiesFit(
     system: SystemSelection,
@@ -239,6 +258,7 @@ export function assertAbilitiesFit(
     assertLimitsInComposition(system, abilities, existing);
     assertTempHpInSystem(system, abilities, existing);
     assertSavesInSystem(system, abilities, existing);
+    assertSlotsInSystem(system, abilities, existing);
 }
 
 /** Resource writes outside units: the rule system comes from the campaign the row is written to, loaded once per actor. */

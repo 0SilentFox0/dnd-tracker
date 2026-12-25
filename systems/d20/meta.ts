@@ -1,4 +1,5 @@
 import type { SystemMeta } from '@/lib/utils/rules/systems/meta';
+import { D20_RULE_NEEDS } from '@/systems/d20/constants/rule-needs';
 
 const WHOLE_CHALLENGE_RATINGS = Array.from({ length: 30 }, (_, i) => ({
     id: String(i + 1),
@@ -112,6 +113,7 @@ export const D20_META = {
         { model: 'Background', column: 'originFeatId', table: 'feats' },
     ],
     vocab: {
+        ruleNeeds: D20_RULE_NEEDS,
         abilityLimits: [{ id: 'legendaryCost', needsActionTrigger: true }],
         attackFields: [{ id: 'cunningStrike', field: 'riders' }],
         logSecrets: LOG_SECRETS,

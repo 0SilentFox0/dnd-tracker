@@ -51,7 +51,9 @@ export function SpellEffectCard({
 
     const errors = useFieldErrors(path);
 
-    const { kinds } = useAbilityComposition(useAbilityEditor().campaignId);
+    const { kinds, offers, fitted } = useAbilityComposition(
+        useAbilityEditor().campaignId
+    );
 
     const spellOnlyOptions = (
         Object.keys(SPELL_ONLY_EDITORS) as SpellOnlyKind[]
@@ -60,8 +62,8 @@ export function SpellEffectCard({
     const switchKind = (kind: string) =>
         actions.onChange(
             isSpellOnlyKind(kind)
-                ? newSpellOnlyEffect(kind)
-                : newEffect(kind as EffectKind, SPELL_EFFECT_TRIGGER)
+                ? newSpellOnlyEffect(kind, offers)
+                : fitted(newEffect(kind as EffectKind, SPELL_EFFECT_TRIGGER))
         );
 
     const Editor = isSpellOnlyEffect(effect)

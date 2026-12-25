@@ -17,6 +17,7 @@
     "charm": "🪄 {ability}: {target} comes under the control of {owner} ({rounds})",
     "condition": "⛓ {ability}: {target} — {condition} ({rounds})",
     "grantAction": "⚔️ {ability}: {target} — {text}",
+    "noSlots": "🔮 {ability}: nothing changes, these rules have no spell slots",
     "restoreSlot": "🔮 {ability}: {target} restores {count} {count, plural, one {slot} other {slots}}",
     "drainSlot": "🔮 {target} loses a slot{hasLevel, select, true { of level {level}} other {}}",
     "morale": "📊 {ability}: {target} morale {delta}",

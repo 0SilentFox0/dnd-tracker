@@ -127,8 +127,26 @@ const DEFAULTS: { [K in SpellOnlyKind]: Omit<SpellOnlyEffect<K>, 'kind'> } = {
     },
 };
 
-export function newSpellOnlyEffect(kind: SpellOnlyKind): SpellEffect {
-    return structuredClone({ kind, ...DEFAULTS[kind] }) as SpellEffect;
+const offered = (value: unknown, offers: (word: string) => boolean): unknown =>
+    Array.isArray(value)
+        ? value.map((v) => offered(v, offers))
+        : value === null || typeof value !== 'object'
+          ? value
+          : Object.fromEntries(
+                Object.entries(value).flatMap(([k, v]) =>
+                    offers(k) ? [[k, offered(v, offers)]] : []
+                )
+            );
+
+/** `offers` leaves out of the default the parts the campaign rules have no use for */
+export function newSpellOnlyEffect(
+    kind: SpellOnlyKind,
+    offers: (word: string) => boolean = () => true
+): SpellEffect {
+    return offered(
+        structuredClone({ kind, ...DEFAULTS[kind] }),
+        offers
+    ) as SpellEffect;
 }
 
 export function pruneEmpty<T>(value: T): T {

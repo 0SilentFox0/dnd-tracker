@@ -6,6 +6,7 @@ import {
 import { each } from '@/lib/utils/abilities/registry/effects/each';
 import type { EffectApplyInput, EffectApplyResult } from '@/lib/utils/abilities/registry/effects/types';
 import type { Effect } from '@/lib/utils/abilities/schema';
+import { hasSpellSlots } from '@/lib/utils/rules/spell-slots';
 import { slotLevel, slotRestoreOrder } from '@/lib/utils/spells/slot-keys';
 import type { LogLine } from '@/types/text';
 
@@ -13,10 +14,22 @@ const flag = (value: unknown): string => String(!!value);
 
 type Of<K extends Effect['kind']> = Extract<Effect, { kind: K }>;
 
+const noSlots = (input: {
+    ability: { name: string };
+    participants: EffectApplyResult['participants'];
+}): EffectApplyResult => ({
+    participants: input.participants,
+    messages: [
+        textRef('abilityText.log.noSlots', { ability: input.ability.name }),
+    ],
+});
+
 export function applyRestoreSpellSlot(
     input: EffectApplyInput<Of<'restoreSpellSlot'>>
 ): EffectApplyResult {
     const { ability, effect, event } = input;
+
+    if (!hasSpellSlots(input.ctx.rules)) return noSlots(input);
 
     const castLevel =
         effect.level === 'cast' && event.type === 'spellCast'
@@ -86,6 +99,8 @@ export function applyDrainSpellSlot(
     input: EffectApplyInput<Of<'drainSpellSlot'>>
 ): EffectApplyResult {
     const { effect } = input;
+
+    if (!hasSpellSlots(input.ctx.rules)) return noSlots(input);
 
     let ps = input.participants;
 

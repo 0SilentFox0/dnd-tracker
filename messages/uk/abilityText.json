@@ -17,6 +17,7 @@
     "charm": "🪄 {ability}: {target} переходить під контроль — {owner} ({rounds})",
     "condition": "⛓ {ability}: {target} — {condition} ({rounds})",
     "grantAction": "⚔️ {ability}: {target} — {text}",
+    "noSlots": "🔮 {ability}: нічого не змінюється, у цих правилах немає комірок заклинань",
     "restoreSlot": "🔮 {ability}: {target} відновлює {count} {count, plural, one {слот} few {слоти} many {слотів} other {слотів}}",
     "drainSlot": "🔮 {target} втрачає слот{hasLevel, select, true { {level}-го рівня} other {}}",
     "morale": "📊 {ability}: {target} мораль {delta}",

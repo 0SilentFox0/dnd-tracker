@@ -107,6 +107,7 @@ export const API_ERRORS = {
     LIMIT_OUTSIDE_COMPOSITION: 'errors.limitOutsideComposition',
     TEMP_HP_UNSUPPORTED: 'errors.tempHpUnsupported',
     SAVES_UNSUPPORTED: 'errors.savesUnsupported',
+    SLOTS_UNSUPPORTED: 'errors.slotsUnsupported',
     SYSTEM_DRAFTS_UNSUPPORTED: 'errors.systemDraftsUnsupported',
     SYSTEM_ACTION_UNKNOWN: 'errors.systemActionUnknown',
     SYSTEM_MODULES_INVALID: 'errors.systemModulesInvalid',
