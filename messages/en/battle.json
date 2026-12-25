@@ -477,6 +477,8 @@
     "skip": "Skip intro"
   },
   "dock": {
+    "checkWaiting": "A check is waiting",
+    "choiceWaiting": "A choice is waiting",
     "actions": "Act",
     "action": "Action",
     "bonus": "Bonus",

@@ -477,6 +477,8 @@
     "skip": "Пропустити заставку"
   },
   "dock": {
+    "checkWaiting": "Чекає перевірка",
+    "choiceWaiting": "Чекає вибір",
     "actions": "Дія",
     "action": "Дія",
     "bonus": "Бонус",

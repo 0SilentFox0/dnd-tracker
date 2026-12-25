@@ -49,6 +49,15 @@ export function MyTurnDock({
 
     const { open, set: setOpen } = dialogs.actions;
 
+    const tDock = useTranslations('battle.dock');
+
+    const notice =
+        turn.phase === 'gate'
+            ? tDock('checkWaiting')
+            : turn.phase === 'acting' && my.zone
+              ? tDock('choiceWaiting')
+              : undefined;
+
     return createPortal(
         <>
             {above}
@@ -64,6 +73,7 @@ export function MyTurnDock({
                     battle.map && !ui ? movementOf(hero, battle.rules) : undefined
                 }
                 phase={turn.phase}
+                notice={notice}
                 on={{
                     actions: () => setOpen(true),
                     end: () => void turn.actions.endTurn(),

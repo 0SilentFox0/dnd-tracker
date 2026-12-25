@@ -17,6 +17,7 @@ import {
 } from '@/components/hud';
 import { actionIcon } from '@/components/hud/icons/battle';
 import { useHudBlock } from '@/lib/hooks/battle';
+import { cn } from '@/lib/utils';
 import type { TurnFlowState } from '@/lib/utils/battle/flows';
 
 export type DockStatus = {
@@ -59,6 +60,7 @@ export function ActionDock({
     phase,
     on,
     panel,
+    notice,
     children,
 }: {
     status: DockStatus;
@@ -72,11 +74,16 @@ export function ActionDock({
         title?: string;
         content: ReactNode;
     };
+    /** what waits for the player inside the folded panel */
+    notice?: string;
     children?: ReactNode;
 }) {
     const t = useTranslations('battle.dock');
 
-    const { collapsed } = useHudBlock('dock');
+    const { collapsed, toggle } = useHudBlock('dock');
+
+    // the countdown ends the turn by itself, so it must stay in sight
+    const folded = collapsed && phase !== 'countdown';
 
     const spentLabel = t('spent');
 
@@ -151,10 +158,23 @@ export function ActionDock({
             <ActionButtonDefs />
             {children && (
                 <div
-                    className={`${HUD_FRAME_PANEL} mb-2 w-[460px] max-w-full self-end overflow-hidden px-6 pt-3 pb-6 text-base break-words empty:hidden`}
+                    className={cn(
+                        HUD_FRAME_PANEL,
+                        'mb-2 w-[460px] max-w-full self-end overflow-hidden px-6 pt-3 pb-6 text-base break-words empty:hidden',
+                        folded && 'hidden'
+                    )}
                 >
                     {children}
                 </div>
+            )}
+            {folded && notice && (
+                <HudButton
+                    type="button"
+                    onClick={toggle}
+                    className={`${HUD_FRAME_PANEL} hud-sc mb-2 min-h-10 self-end px-4 py-2 text-base tracking-[.08em]`}
+                >
+                    {notice}
+                </HudButton>
             )}
             {phase === 'acting' && (
                 <div
