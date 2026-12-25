@@ -26,13 +26,12 @@ import {
     isWeaponProficient,
 } from '@/lib/utils/battle/proficiency';
 import { suppressionFilter } from '@/lib/utils/battle/spell/suppress';
+import { sightEnvOf } from '@/lib/utils/battle/vision/light-sources';
 import {
     hasSenseOf,
     isRevealed,
     seesInvisible,
     sightBlocked,
-    type SightEnv,
-    sightEnvOf,
 } from '@/lib/utils/battle/vision/sight';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
@@ -184,7 +183,7 @@ export function rollModeReasonsOf(
         );
     };
 
-    const env: SightEnv = sightEnvOf(opts.map, ps, cellFeetOf(opts.rules));
+    const env = sightEnvOf(opts.map, ps, cellFeetOf(opts.rules));
 
     const attackerBlindSees = hasSenseOf(env, attacker, target, [
         'blindsight',

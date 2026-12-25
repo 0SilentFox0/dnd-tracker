@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { canSee } from '../can-see';
-import { sightEnvOf } from '../sight';
+import { sightEnvOf } from '../light-sources';
 
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { placed, testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';

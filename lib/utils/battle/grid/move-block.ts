@@ -4,7 +4,7 @@ import { cellsOf, footprintSizeOf, isOnMap } from './occupancy';
 import { isActive } from '@/lib/utils/abilities/engine/core/participants';
 import { seesFrightSource } from '@/lib/utils/battle/conditions/frightened';
 import { conditionSourceIds } from '@/lib/utils/battle/conditions/query';
-import { sightEnvOf } from '@/lib/utils/battle/vision/sight';
+import { sightEnvOf } from '@/lib/utils/battle/vision/light-sources';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
 

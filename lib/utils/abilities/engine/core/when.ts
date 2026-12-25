@@ -4,7 +4,7 @@ import {
     evaluateCondition,
 } from '@/lib/utils/abilities/registry/conditions';
 import type { Effect, NonRandomEffect } from '@/lib/utils/abilities/schema';
-import { emittersFor } from '@/lib/utils/battle/vision/emitters';
+import { emittersFor } from '@/lib/utils/battle/vision/light-sources';
 import type { AbilityEvent } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
 

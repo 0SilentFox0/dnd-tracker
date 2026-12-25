@@ -4,7 +4,7 @@ import type { ModeGuise, ModeMoveZone, ModeView } from './types';
 import { textRef } from '@/lib/i18n/text-ref';
 import { isActive } from '@/lib/utils/abilities/engine/core/participants';
 import { isDimmed, litSees } from '@/lib/utils/battle/vision/lit-sees';
-import { sightEnvOf } from '@/lib/utils/battle/vision/sight';
+import { sightEnvOf } from '@/lib/utils/battle/vision/light-sources';
 import { LIGHT_TEXTS } from '@/lib/utils/battle/vision/texts';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';

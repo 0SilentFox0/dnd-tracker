@@ -285,11 +285,11 @@ export type {
     CharacterFromPrisma,
     ExtractedAttack,
 } from '@/lib/utils/battle/types/participant';
-export { lightAt } from '@/lib/utils/battle/vision/light';
+export { sightEnvOf } from '@/lib/utils/battle/vision/light-sources';
 export {
+    darknessOver,
     hasLightData,
     hasSenseOf,
-    sightEnvOf,
 } from '@/lib/utils/battle/vision/sight';
 export { readSpellLists } from '@/lib/utils/characters/choices/read';
 export type {

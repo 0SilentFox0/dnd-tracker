@@ -131,6 +131,16 @@ describe('darkness (DARK-1)', () => {
         expect(r.mods.map((m) => m.key)).toContain('darkness');
     });
 
+    it('a lamp of the map over the target removes it', () => {
+        const lamp = { color: '#fff', intensity: 1, flicker: 0, radius: 1 };
+
+        const lit = (x: number) =>
+            mods({ ...dark, lights: [{ ...lamp, x, y: 0 }] }, withSense());
+
+        expect(lit(2).disadvantage).toBe(0);
+        expect(lit(5).disadvantage).toBe(1);
+    });
+
     it('darkvision within range removes it; out of range it stays', () => {
         expect(mods(dark, withSense('darkvision', 60)).disadvantage).toBe(0);
         expect(mods(dark, withSense('darkvision', 0)).disadvantage).toBe(1);

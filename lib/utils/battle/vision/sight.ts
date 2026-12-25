@@ -1,6 +1,5 @@
-import { lightEmitters } from './emitters';
 import { illusoryCellsFor } from './illusion';
-import { lightAt, type LightEmitter } from './light';
+import { lightAt, type LightSource } from './light';
 
 import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { withSelf } from '@/lib/utils/abilities/engine/core/participants';
@@ -13,8 +12,11 @@ export interface SightEnv {
     map: BattleMapConfig | null | undefined;
     participants: BattleParticipant[];
     cellFeet?: number;
-    emitters?: LightEmitter[];
+    emitters?: LightSource[];
 }
+
+/** Made by `sightEnvOf`: whoever asks about darkness brings every source of light */
+export type LitSightEnv = SightEnv & { emitters: LightSource[] };
 
 type Sense = 'blindsight' | 'truesight' | 'darkvision' | 'seeInvisible';
 
@@ -55,18 +57,20 @@ export function hasSenseOf(
 export const hasLightData = (map: SightEnv['map']) =>
     !!map?.ambientLight || hasZoneLight(map);
 
-/** Env with light emitters resolved once; skipped on maps without light data. */
-export function sightEnvOf(
-    map: SightEnv['map'],
-    participants: BattleParticipant[],
-    cellFeet?: number
-): SightEnv {
-    return {
-        map,
-        participants,
-        cellFeet,
-        emitters: hasLightData(map) ? lightEmitters(participants, map) : [],
-    };
+/** Darkness over the whole footprint of `p`. It is magical only when every cell is: a creature partly under a Darkness spell is still open to darkvision. */
+export function darknessOver(
+    env: LitSightEnv,
+    p: BattleParticipant
+): 'ordinary' | 'magical' | null {
+    if (!hasLightData(env.map) || p.battleData.litUnseen) return null;
+
+    const readings = cellsOf(p, gridOf(env.map)).map((c) =>
+        lightAt(env.map, env.emitters, cellKey(c), env.cellFeet)
+    );
+
+    if (!readings.every((r) => r.level === 'darkness')) return null;
+
+    return readings.every((r) => r.magical) ? 'magical' : 'ordinary';
 }
 
 /**
@@ -74,7 +78,7 @@ export function sightEnvOf(
  * (default `seen`); ordinary darkness blocks by the cells of `seen`.
  */
 export function sightBlocked(
-    env: SightEnv,
+    env: LitSightEnv,
     viewer: BattleParticipant,
     seen: BattleParticipant | undefined,
     at: BattleParticipant | undefined = seen
@@ -100,40 +104,22 @@ export function sightBlocked(
     if (obscured)
         return !hasSenseOf(env, viewer, seen, ['blindsight', 'truesight']);
 
-    if (!hasLightData(env.map)) return false;
-
-    const emitters = env.emitters ?? lightEmitters(env.participants, env.map);
-
-    const readingsOf = (p: BattleParticipant) =>
-        cellsOf(p, grid).map((c) =>
-            lightAt(env.map, emitters, cellKey(c), env.cellFeet)
-        );
-
-    const dark = (rs: ReturnType<typeof readingsOf>) =>
-        rs.every((r) => r.level === 'darkness');
-
-    const own = readingsOf(at);
-
-    // Magical darkness also blinds those standing in it; `every` so a footprint edge in ordinary dark does not count.
-    if (dark(own) && own.every((r) => r.magical))
+    // Magical darkness also blinds those standing in it.
+    if (darknessOver(env, at) === 'magical')
         return !hasSenseOf(env, viewer, seen, ['blindsight', 'truesight']);
 
-    const target = seen && isOnMap(seen) ? seen : at;
+    const darkness = darknessOver(env, seen && isOnMap(seen) ? seen : at);
 
-    const seenReadings = readingsOf(target);
-
-    if (!dark(seenReadings)) return false;
-
-    // Footprint is magical only when every cell is; `some` would defeat darkvision on a partly Darkness-covered creature.
-    const magical = seenReadings.every((r) => r.magical);
-
-    return !hasSenseOf(
-        env,
-        viewer,
-        seen,
-        magical
-            ? ['blindsight', 'truesight']
-            : ['blindsight', 'truesight', 'darkvision']
+    return (
+        !!darkness &&
+        !hasSenseOf(
+            env,
+            viewer,
+            seen,
+            darkness === 'magical'
+                ? ['blindsight', 'truesight']
+                : ['blindsight', 'truesight', 'darkvision']
+        )
     );
 }
 

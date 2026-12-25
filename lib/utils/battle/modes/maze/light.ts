@@ -4,7 +4,8 @@ import { lineClear } from './vision';
 import { cellKey } from '@/lib/utils/battle/grid/geometry';
 import { lightsOf } from '@/lib/utils/battle/look/lights';
 import type { CanSeeScene } from '@/lib/utils/battle/vision/can-see';
-import { sightEnvOf } from '@/lib/utils/battle/vision/sight';
+import { lightEmitters } from '@/lib/utils/battle/vision/emitters';
+import { hasLightData } from '@/lib/utils/battle/vision/sight';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridPoint, MapLight, MazeConfig } from '@/types/battle-grid';
 
@@ -63,7 +64,9 @@ export function mazeLitScene(
     const lit = mazeLitCells(grid);
 
     return {
-        ...sightEnvOf(map, participants),
+        map,
+        participants,
+        emitters: hasLightData(map) ? lightEmitters(participants, map) : [],
         staticLit: (c) => lit.has(cellKey(c)),
     };
 }

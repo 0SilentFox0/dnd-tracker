@@ -11,8 +11,9 @@ import { modeUnseenIds } from '@/lib/utils/battle/modes/engine';
 import { hasMapMode } from '@/lib/utils/battle/modes/registry';
 import { lightEmitters } from '@/lib/utils/battle/vision/emitters';
 import { isUnseenInvisible } from '@/lib/utils/battle/vision/invisible';
-import { lightAt, type LightEmitter } from '@/lib/utils/battle/vision/light';
+import { lightAt, type LightSource } from '@/lib/utils/battle/vision/light';
 import { lightHiddenIds } from '@/lib/utils/battle/vision/light-hidden';
+import { lightSourcesOf } from '@/lib/utils/battle/vision/light-sources';
 import { playerIdsOf } from '@/lib/utils/battle/vision/lookers';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
@@ -33,19 +34,18 @@ function litByUnseen(
 ): ReadonlySet<string> {
     if (map.ambientLight !== 'darkness' || !hiddenIds.size) return NOBODY;
 
-    const [hidden, shown] = [true, false].map((unseen) =>
-        lightEmitters(
-            participants.filter(
-                (p) => hiddenIds.has(p.basicInfo.id) === unseen
-            ),
-            map
-        )
+    const [unseen, seen] = [true, false].map((hides) =>
+        participants.filter((p) => hiddenIds.has(p.basicInfo.id) === hides)
     );
+
+    const hidden = lightEmitters(unseen, map);
 
     if (!hidden.length) return NOBODY;
 
-    const lit = (emitters: LightEmitter[], cell: GridPoint) =>
-        lightAt(map, emitters, cellKey(cell)).level !== 'darkness';
+    const shown = lightSourcesOf(map, seen);
+
+    const lit = (sources: LightSource[], cell: GridPoint) =>
+        lightAt(map, sources, cellKey(cell)).level !== 'darkness';
 
     return new Set(
         participants

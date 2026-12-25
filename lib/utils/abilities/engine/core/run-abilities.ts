@@ -32,7 +32,7 @@ import type { StaticEffect } from '@/lib/utils/abilities/schema';
 import { removeEffects } from '@/lib/utils/battle/conditions/query';
 import { adjacencyOf } from '@/lib/utils/battle/grid/adjacency';
 import { trackSwallowDamage } from '@/lib/utils/battle/participant/swallow';
-import { emittersFor } from '@/lib/utils/battle/vision/emitters';
+import { emittersFor } from '@/lib/utils/battle/vision/light-sources';
 import type { AbilityEvent, ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';

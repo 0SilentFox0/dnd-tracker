@@ -145,6 +145,8 @@ export interface ModeEngineHooks<C> {
         neighbour: BattleParticipant;
     }): boolean;
     walls?(args: { config: C; map: BattleMapConfig }): readonly string[];
+    /** Cells the static lamps reach, where the mode draws their light by a rule of its own */
+    litCells?(args: { config: C; map: BattleMapConfig }): ReadonlySet<string>;
     lineBlocked?(args: {
         config: C;
         map: BattleMapConfig;

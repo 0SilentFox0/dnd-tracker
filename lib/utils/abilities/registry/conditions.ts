@@ -28,7 +28,7 @@ import {
     sizeWithin,
 } from '@/lib/utils/battle/participant/size';
 import { hpRatio } from '@/lib/utils/battle/view/health';
-import { lightAt, type LightEmitter } from '@/lib/utils/battle/vision/light';
+import { lightAt, type LightSource } from '@/lib/utils/battle/vision/light';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { AbilityEvent } from '@/types/abilities';
@@ -47,7 +47,7 @@ export interface ConditionContext {
     rules?: Pick<Ruleset, 'system'>;
     map?: BattleMapConfig | null;
     /** Light sources for `inLight`; collected by the caller (conditions cannot import the ability engine). */
-    emitters?: LightEmitter[];
+    emitters?: LightSource[];
     /** Save of the current target in this cast or zone tick; absent outside a save */
     save?: { success: boolean; margin: number };
 }

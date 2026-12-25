@@ -1,6 +1,6 @@
+import { sightEnvOf } from './light-sources';
 import { isDimmed, litSees } from './lit-sees';
 import { type Lookers, lookersOf, sidesOf, standsOnMap } from './lookers';
-import { sightEnvOf } from './sight';
 
 import { ParticipantSide } from '@/lib/constants/battle';
 import { hasMapMode } from '@/lib/utils/battle/modes/registry';

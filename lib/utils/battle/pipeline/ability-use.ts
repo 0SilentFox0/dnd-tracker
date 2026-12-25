@@ -47,7 +47,7 @@ import { assertCanAct } from '@/lib/utils/battle/turn';
 import { assertAbilityAim } from '@/lib/utils/battle/validation/ability-aim';
 import { assertAbilityTargets } from '@/lib/utils/battle/validation/ability-targets';
 import { abilityOnMap } from '@/lib/utils/battle/view';
-import { emittersFor } from '@/lib/utils/battle/vision/emitters';
+import { emittersFor } from '@/lib/utils/battle/vision/light-sources';
 import { rngOf } from '@/lib/utils/common/rng';
 import type { BattleParticipant } from '@/types/battle';
 import type { GridPoint } from '@/types/battle-grid';

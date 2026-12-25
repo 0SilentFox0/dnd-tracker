@@ -2,13 +2,10 @@ import type { AttackModSource } from './types';
 
 import {
     cellFeetOf,
-    cellKey,
-    cellsOf,
-    gridOf,
+    darknessOver,
     hasLightData,
     hasSenseOf,
     isOnMap,
-    lightAt,
     sightEnvOf,
 } from '@/lib/utils/battle/kit';
 
@@ -20,24 +17,18 @@ export const lightMods: AttackModSource = ({ ctx }) => {
 
     const env = sightEnvOf(map, participants, cellFeetOf(ctx.rules));
 
-    const grid = gridOf(map);
+    const darkness = darknessOver(env, target);
 
-    const readings = cellsOf(target, grid).map((c) =>
-        lightAt(map, env.emitters ?? [], cellKey(c), env.cellFeet)
-    );
-
-    if (!readings.every((r) => r.level === 'darkness')) return [];
-
-    const magical = readings.every((r) => r.magical);
-
-    const sees = hasSenseOf(
-        env,
-        attacker,
-        target,
-        magical
-            ? ['blindsight', 'truesight']
-            : ['blindsight', 'truesight', 'darkvision']
-    );
+    const sees =
+        !darkness ||
+        hasSenseOf(
+            env,
+            attacker,
+            target,
+            darkness === 'magical'
+                ? ['blindsight', 'truesight']
+                : ['blindsight', 'truesight', 'darkvision']
+        );
 
     return sees ? [] : [{ key: 'darkness', sl: 0, disadvantage: 1 }];
 };
