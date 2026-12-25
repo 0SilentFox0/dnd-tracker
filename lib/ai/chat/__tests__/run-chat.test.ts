@@ -345,6 +345,17 @@ describe('runChat', () => {
 
         expect(res.status).toBe(400);
         expect((await res.json()).error).toBe(API_ERRORS.AI_KEY_MISSING);
+
+        const { releaseAssistantRun } = await import(
+            '@/lib/server/assistant/runs'
+        );
+
+        // nothing was sent to the provider: the next message must not wait for the lease
+        expect(releaseAssistantRun).toHaveBeenCalledExactlyOnceWith(
+            expect.anything(),
+            'run1',
+            'failed'
+        );
     });
 
     it('помилка провайдера → український текст у стрімі, без тексту оригіналу', async () => {

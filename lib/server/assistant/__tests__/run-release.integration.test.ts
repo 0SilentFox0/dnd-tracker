@@ -311,6 +311,16 @@ describe.skipIf(!isLocalDevDatabaseEnv())('a finished chat run', () => {
         ]);
     });
 
+    it('frees a run that failed before it reached the provider when asked to', async () => {
+        const run = await begin('First');
+
+        await store.finishAssistantRun(run.id, { status: 'failed' });
+        expect(
+            await store.releaseAssistantRun(caller(), run.id, 'failed')
+        ).toBe(true);
+        expect((await begin('Second')).id).not.toBe(run.id);
+    });
+
     it.each([
         { status: 'executing', effectsStatus: 'pending' },
         { status: 'unknown', effectsStatus: 'unknown' },

@@ -167,9 +167,15 @@ function addStepUsage(
 }
 
 /** The lease stays when the release fails: the answer is saved and the thread frees itself later. */
-async function releaseThread(caller: Caller, runId: string) {
+async function releaseThread(
+    caller: Caller,
+    runId: string,
+    outcome?: 'failed'
+) {
     try {
-        await releaseAssistantRun(caller, runId);
+        await (outcome
+            ? releaseAssistantRun(caller, runId, outcome)
+            : releaseAssistantRun(caller, runId));
     } catch (e) {
         console.error(
             '[ai chat] release',
@@ -435,6 +441,8 @@ export async function runChat(
             usage: state.usage,
             errorCode: 'CHAT_FAILED',
         });
+
+        if (!toolSignal.aborted) await releaseThread(caller, runId, 'failed');
 
         return e instanceof ContentError
             ? errorResponse(e.message, e.status, undefined, e.params)

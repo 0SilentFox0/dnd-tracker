@@ -196,9 +196,12 @@ export function createAssistantRunStore(
         });
     }
 
-    /** Only for a run whose stream closed by itself with every tool call returned. */
-    const releaseAssistantRun = (caller: AssistantCaller, runId: string) =>
-        releaseCompletedRun(db, caller, runId);
+    /** Only for a run with no tool call at work: a closed stream, or a failure before the provider call. */
+    const releaseAssistantRun = (
+        caller: AssistantCaller,
+        runId: string,
+        outcome?: 'completed' | 'failed'
+    ) => releaseCompletedRun(db, caller, runId, outcome);
 
     const readAssistantRuns = (caller: AssistantCaller, requestId?: string) =>
         readRuns(env, caller, requestId);

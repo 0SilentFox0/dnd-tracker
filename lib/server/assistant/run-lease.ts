@@ -54,23 +54,27 @@ export async function assertRunHoldsThread(
     if (!held.length) throw conflict();
 }
 
-/** Frees the thread of a completed run at once. Returns false and leaves the lease when a stop was asked for or an action is not settled. */
+/** Frees the thread of an ended run at once; 'failed' only for a run that never reached the provider. Returns false and leaves the lease when a stop was asked for or an action is not settled. */
 export async function releaseCompletedRun(
     db: PrismaClient,
     caller: AssistantCaller,
-    runId: string
+    runId: string,
+    outcome: 'completed' | 'failed' = 'completed'
 ): Promise<boolean> {
     return db.$transaction(async (tx) => {
         const [run] = await tx.$queryRaw<
             Array<{ id: string }>
-        >`SELECT id FROM assistant_runs WHERE id = ${runId} AND "activeThreadId" IS NOT NULL AND NOT "abortRequested" AND "resultRefs"->>'status' = 'completed' FOR UPDATE`;
+        >`SELECT id FROM assistant_runs WHERE id = ${runId} AND "activeThreadId" IS NOT NULL AND NOT "abortRequested" AND "resultRefs"->>'status' = ${outcome} FOR UPDATE`;
 
         if (!run || (await hasUnsettledActions(tx, caller, runId)))
             return false;
 
         await tx.assistantRun.update({
             where: { id: runId },
-            data: { status: 'complete', activeThreadId: null },
+            data: {
+                status: outcome === 'completed' ? 'complete' : outcome,
+                activeThreadId: null,
+            },
         });
 
         return true;
