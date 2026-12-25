@@ -29,6 +29,7 @@ export interface HitSpellInput {
 export function castHitSpell(input: HitSpellInput): {
     participants: BattleParticipant[];
     messages: LogLine[];
+    castId?: string;
 } {
     const { attacker, targetId, participants, rng } = input;
 
@@ -76,6 +77,7 @@ export function castHitSpell(input: HitSpellInput): {
 
     return {
         participants: result.allParticipantsUpdated,
+        castId: result.castId,
         messages: [
             `🌑 ${attacker.basicInfo.name}: ${spell.name} → ${target.basicInfo.name}`,
             ...result.messages,

@@ -119,7 +119,11 @@ export function grantedAbilitiesOf(p: BattleParticipant): ResolvedAbility[] {
         for (const a of e.granted.abilities)
             byKey.set(a.key, {
                 ...a,
-                grantedBy: { casterId: e.granted.casterId, effectId: e.id },
+                grantedBy: {
+                    casterId: e.granted.casterId,
+                    effectId: e.id,
+                    ...(e.granted.castId && { castId: e.granted.castId }),
+                },
             });
     }
 

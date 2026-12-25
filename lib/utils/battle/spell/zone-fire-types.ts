@@ -1,4 +1,7 @@
-import type { Rng } from '@/lib/utils/abilities/engine/core/types';
+import type {
+    AbilityRunContext,
+    Rng,
+} from '@/lib/utils/abilities/engine/core/types';
 import type { CastTag } from '@/lib/utils/battle/cast-tags';
 import type { Ruleset } from '@/lib/utils/rules';
 import type { ZoneTrigger } from '@/lib/utils/spells/model/schema';
@@ -19,6 +22,7 @@ export interface ZoneCtx {
     round: number;
     rng: Rng;
     rules: Ruleset;
+    ownCasts?: AbilityRunContext['ownCasts'];
 }
 
 export interface FireSource {

@@ -81,6 +81,103 @@ describe('executeReactions', () => {
     });
 });
 
+describe('what a reaction puts on its own reactor stays', () => {
+    const veil = {
+        kind: 'applyCondition',
+        condition: 'invisible',
+        target: 'self',
+        duration: { rounds: 5 },
+    };
+
+    const react = (
+        wiz: ReturnType<typeof mk>,
+        optionId: string,
+        map = new Map<string, CastableSpell>()
+    ) => {
+        const flow = flowOf([mk('foe', ParticipantSide.ENEMY), wiz]);
+
+        const out = executeReactions(flow, {
+            info: hit(),
+            offers: reactionOffers({
+                info: hit(),
+                participants: flow.ps,
+                spells: map,
+                rules: D20,
+                map: null,
+                round: 1,
+                dmUserIds: null,
+            }),
+            spells: map,
+            chosen: [{ reactorId: 'wiz', optionId }],
+        });
+
+        expect(out.reacted).toEqual(['wiz']);
+
+        return flow.ps
+            .find((p) => p.basicInfo.id === 'wiz')
+            ?.battleData.activeEffects.flatMap((e) =>
+                e.effects.map((m) => m.type)
+            );
+    };
+
+    it('an ability: a state that ends on the own action survives the reaction that gave it', () => {
+        const vanish = reactionAbility('vanish', { on: 'hitAgainst' }, [
+            { ...veil, endsOn: ['ownAction'] },
+        ]);
+
+        expect(
+            react(
+                mk('wiz', ParticipantSide.ALLY, {}, [vanish]),
+                `ability:${vanish.key}`
+            )
+        ).toEqual(['invisible']);
+    });
+
+    it('a spell: neither its own cast nor its own reaction ends it', () => {
+        const vanish = {
+            ...shieldSpell,
+            definition: {
+                ...shieldSpell.definition,
+                effects: [
+                    { ...veil, endsOn: ['ownAction'] },
+                    {
+                        kind: 'grantAbility',
+                        target: 'self',
+                        duration: { rounds: 5 },
+                        ability: {
+                            id: 'ends-on-cast',
+                            name: 'Ends on cast',
+                            trigger: {
+                                event: 'spellCast',
+                                phase: 'after',
+                                role: 'caster',
+                            },
+                            effects: [
+                                {
+                                    kind: 'endEffect',
+                                    target: 'self',
+                                    match: 'grant',
+                                },
+                            ],
+                        },
+                    },
+                ],
+            },
+        } as unknown as CastableSpell;
+
+        const wiz = mk('wiz', ParticipantSide.ALLY, {
+            spellcasting: {
+                spellSlots: { '1': { max: 2, current: 2 } },
+                knownSpells: ['shield'],
+            },
+        });
+
+        expect(
+            react(wiz, 'spell:shield', new Map([['shield', vanish]]))
+        ).toEqual(['invisible']);
+    });
+});
+
 describe('withoutReaction', () => {
     it('drops react and keeps rider and negate', () => {
         const rider = vi.fn();

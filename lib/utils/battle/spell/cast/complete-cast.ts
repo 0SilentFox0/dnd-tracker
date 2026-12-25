@@ -70,6 +70,8 @@ export function completeCast({
         casterId: readyCaster.basicInfo.id,
     });
 
+    flow.ctx = { ...flow.ctx, ownCasts: [castId] };
+
     resolveEffects({
         state,
         params,
@@ -94,6 +96,7 @@ export function completeCast({
 
     return {
         ...result,
+        castId,
         ...(state.castMargin !== undefined && { castSl: state.castMargin }),
         ...(tag && { concentration: tag }),
         ...(interruptedIds.length > 0 && { interruptedIds }),

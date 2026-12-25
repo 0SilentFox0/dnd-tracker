@@ -4,6 +4,7 @@ import {
     isActive,
     mergeParticipants,
 } from '@/lib/utils/abilities/engine/core/participants';
+import { castOfGrantKey } from '@/lib/utils/battle/cast-tags';
 import {
     appendHpChanges,
     fire,
@@ -17,7 +18,10 @@ import {
     applyBonusActionUsed,
     applyMainActionUsed,
 } from '@/lib/utils/battle/participant';
-import { endOwnActionStates } from '@/lib/utils/battle/participant/own-action';
+import {
+    endOwnActionStates,
+    spendKeepingNew,
+} from '@/lib/utils/battle/participant/own-action';
 import { diffAppliedEffects } from '@/lib/utils/battle/spell/applied-effects';
 import {
     flatEffects,
@@ -128,7 +132,11 @@ export function spendCastCost(
         };
     }
 
-    caster = spendCastEconomy(caster, state.spell.definition.cost, cost);
+    caster = spendKeepingNew(
+        caster,
+        (p) => spendCastEconomy(p, state.spell.definition.cost, cost),
+        state.caster.battleData.activeEffects
+    );
 
     caster = spendGrantMove(
         caster,
@@ -206,6 +214,30 @@ function hpTotals(
     return { dealt, healed, hits };
 }
 
+/** A repeat of a lasting spell (moving its double) is no new spell for it, unless it strikes */
+function fireSpellCast(state: SpellCastState): void {
+    const { flow, spell, grant } = state;
+
+    const repeated =
+        spell.definition.resolution.kind === 'attack'
+            ? undefined
+            : castOfGrantKey(grant?.key);
+
+    if (repeated)
+        flow.ctx = {
+            ...flow.ctx,
+            ownCasts: [...(flow.ctx.ownCasts ?? []), repeated],
+        };
+
+    fire(flow, {
+        type: 'spellCast',
+        phase: 'after',
+        actorId: state.caster.basicInfo.id,
+        targetIds: state.targetIds,
+        ...state.info,
+    });
+}
+
 interface FinishInput {
     before: BattleParticipant[];
     targetsBefore: BattleParticipant[];
@@ -240,14 +272,7 @@ export function finishSpellAction(
 
     settleAllDowned(state, before);
 
-    if (!fizzled)
-        fire(flow, {
-            type: 'spellCast',
-            phase: 'after',
-            actorId: casterId,
-            targetIds: state.targetIds,
-            ...state.info,
-        });
+    if (!fizzled) fireSpellCast(state);
 
     const { dealt, healed, hits } = hpTotals(state, before);
 

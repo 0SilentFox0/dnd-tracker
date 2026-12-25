@@ -77,6 +77,22 @@ function canAct(owner: BattleParticipant, event: AbilityEvent): boolean {
     );
 }
 
+const ACT_EVENTS: ReadonlySet<AbilityEvent['type']> = new Set([
+    'spellCast',
+    'attack',
+    'hit',
+    'damageTaken',
+]);
+
+const grantedByThisAct = (
+    { grantedBy }: ResolvedAbility,
+    event: AbilityEvent,
+    { ownCasts }: AbilityRunContext
+): boolean =>
+    !!grantedBy?.castId &&
+    !!ownCasts?.includes(grantedBy.castId) &&
+    ACT_EVENTS.has(event.type);
+
 // A self-targeted effect must test the creature type of the event's target, not the owner's own
 function perTargetEvent(
     event: AbilityEvent,
@@ -163,6 +179,8 @@ function runOwnerAbilities(
             ability.key !== event.abilityKey
         )
             continue;
+
+        if (grantedByThisAct(ability, event, ctx)) continue;
 
         if (!triggerMatches(ability.trigger, event, owner, ps)) continue;
 

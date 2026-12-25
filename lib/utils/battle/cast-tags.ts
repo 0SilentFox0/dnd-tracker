@@ -22,6 +22,15 @@ export function castIdFor(
     return `${casterId}:${spellId}@${round}#${seq}`;
 }
 
+const GRANT_KEY = /^cast:(.+):\d+$/;
+
+export const castGrantKey = (castId: string, effectIndex: number): string =>
+    `cast:${castId}:${effectIndex}`;
+
+/** The cast that gave the grant, when a cast did */
+export const castOfGrantKey = (key: string | undefined): string | undefined =>
+    key ? GRANT_KEY.exec(key)?.[1] : undefined;
+
 function castIdTaken(
     ps: BattleParticipant[],
     map: BattleMapConfig | null | undefined,
@@ -47,6 +56,7 @@ function castIdTaken(
                 p.battleData.activeEffects.some(
                     (e) =>
                         e.concentration?.castId === castId ||
+                        e.granted?.castId === castId ||
                         castTagOf(e)?.castId === castId
                 )
         )

@@ -21,6 +21,8 @@ export interface AbilityRunContext {
     rules: Ruleset;
     crit?: CritPicker;
     aim?: GridPoint;
+    /** Casts that are this very action: what they granted waits for the next one */
+    ownCasts?: readonly string[];
 }
 
 export interface InlineSummon {

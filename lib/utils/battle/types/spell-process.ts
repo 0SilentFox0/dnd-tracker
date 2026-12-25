@@ -79,6 +79,7 @@ export interface CastSpellResult {
     castSl?: number;
     spellDamage?: TerrainDamage;
     spellDice?: string;
+    castId?: string;
     concentration?: { casterId: string; castId: string };
     interruptedIds?: string[];
 }

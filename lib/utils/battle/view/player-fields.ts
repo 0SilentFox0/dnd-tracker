@@ -254,6 +254,7 @@ export const GRANTED_FIELDS = publicFields<
 >({
     abilities: 'projected',
     casterId: 'public',
+    castId: 'hidden',
     consumeOnUse: 'public',
 });
 

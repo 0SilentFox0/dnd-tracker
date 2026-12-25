@@ -243,7 +243,7 @@ export async function runAbilityUse(
         deps,
     });
 
-    const before = new Set(participant.battleData.activeEffects.map((e) => e.id));
+    const before = participant.battleData.activeEffects;
 
     const participants = usage.spendFirst
         ? summoned.order

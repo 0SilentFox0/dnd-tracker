@@ -154,6 +154,8 @@ export interface ActiveEffect {
     granted?: {
         abilities: ResolvedAbility[];
         casterId: string;
+        /** The cast that put it: the events of that cast do not set it off */
+        castId?: string;
         consumeOnUse?: true;
     };
     /** Attacks lent to the bearer while the effect lasts (`granted:*` ids); mirrored into `battleData.attacks` by `syncGrantedAttacks` */

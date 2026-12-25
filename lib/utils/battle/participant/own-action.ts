@@ -1,5 +1,5 @@
 import { removeEffects } from '@/lib/utils/battle/conditions/query';
-import type { BattleParticipant } from '@/types/battle';
+import type { ActiveEffect, BattleParticipant } from '@/types/battle';
 
 export function endOwnActionStates(
     p: BattleParticipant,
@@ -11,14 +11,14 @@ export function endOwnActionStates(
     ).participant;
 }
 
-// the state an ability grants while spending its own action stays; older ones end
+// the state an ability or a cast grants while spending its own action stays, a renewed one too; older ones end
 export function spendKeepingNew(
     p: BattleParticipant,
     spend: (p: BattleParticipant) => BattleParticipant,
-    before: ReadonlySet<string>
+    before: readonly ActiveEffect[]
 ): BattleParticipant {
     const fresh = p.battleData.activeEffects.filter(
-        (e) => e.endsOn?.includes('ownAction') && !before.has(e.id)
+        (e) => e.endsOn?.includes('ownAction') && !before.includes(e)
     );
 
     const spent = spend(p);

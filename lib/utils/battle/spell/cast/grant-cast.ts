@@ -4,6 +4,7 @@ import {
     findParticipant,
     replaceParticipant,
 } from '@/lib/utils/abilities/engine/core/participants';
+import { castGrantKey } from '@/lib/utils/battle/cast-tags';
 import type { ActionFlow } from '@/lib/utils/battle/common/action-flow';
 import { grantCastsOf } from '@/lib/utils/battle/spell/cast/effect-queries';
 import { durationRef } from '@/lib/utils/duration/format';
@@ -95,7 +96,7 @@ export function applyGrantCasts({
 
         const grant: SpellGrant = {
             spellId: spell.id,
-            key: `cast:${castId}:${index}`,
+            key: castGrantKey(castId, index),
             label: effect.label,
             inline: scaledInline(effect.cast, upcastSteps, casterLevel),
             ...(effect.cost === 'movement'

@@ -20,7 +20,10 @@ import {
     settleDowned,
 } from '@/lib/utils/battle/common/action-flow';
 import type { CritPicker } from '@/lib/utils/battle/crit-choice/types';
-import { endOwnActionStates } from '@/lib/utils/battle/participant/own-action';
+import {
+    endOwnActionStates,
+    spendKeepingNew,
+} from '@/lib/utils/battle/participant/own-action';
 import { castSpell } from '@/lib/utils/battle/spell/cast';
 import { casterSpellDice } from '@/lib/utils/battle/spell/caster-dice';
 import { recordSpellUse } from '@/lib/utils/battle/spell/limits';
@@ -47,16 +50,21 @@ interface Args {
     spells: ReadonlyMap<string, CastableSpell>;
 }
 
-const markReacted = (flow: ActionFlow, id: string): void => {
-    const p = findParticipant(flow.ps, id);
+const markReacted = (flow: ActionFlow, reactor: BattleParticipant): void => {
+    const p = findParticipant(flow.ps, reactor.basicInfo.id);
 
     if (p)
         put(
             flow,
-            endOwnActionStates({
-                ...p,
-                actionFlags: { ...p.actionFlags, hasUsedReaction: true },
-            })
+            spendKeepingNew(
+                p,
+                (x) =>
+                    endOwnActionStates({
+                        ...x,
+                        actionFlags: { ...x.actionFlags, hasUsedReaction: true },
+                    }),
+                reactor.battleData.activeEffects
+            )
         );
 };
 
@@ -102,7 +110,7 @@ function runAbilityOption(
     for (const [id, list] of Object.entries(r.actionModifiers))
         modifiers[id] = [...(modifiers[id] ?? []), ...list];
 
-    markReacted(flow, reactor.basicInfo.id);
+    markReacted(flow, reactor);
 
     flow.messages.push(
         textRef('battleLog.reaction.ability', {

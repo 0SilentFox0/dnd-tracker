@@ -31,6 +31,7 @@ interface GrantAbilityInput {
     targetIds: string[];
     outcomes?: ReadonlyMap<string, Outcome>;
     ability: ResolvedAbility;
+    castId: string;
     saveDc: number | undefined;
     round: number;
     optionIndex?: number;
@@ -48,6 +49,7 @@ export function applyGrantAbilities({
     targetIds,
     outcomes,
     ability,
+    castId,
     saveDc,
     round,
     optionIndex,
@@ -178,6 +180,7 @@ export function applyGrantAbilities({
                     granted: {
                         abilities: [granted],
                         casterId,
+                        castId,
                         ...(effect.consumeOnUse && { consumeOnUse: true }),
                     },
                 },

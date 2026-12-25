@@ -282,6 +282,12 @@ function castHitSpells(p: ResolveHitParams): void {
 
     flow.ps = cast.participants;
     flow.messages.push(...cast.messages);
+
+    if (cast.castId)
+        flow.ctx = {
+            ...flow.ctx,
+            ownCasts: [...(flow.ctx.ownCasts ?? []), cast.castId],
+        };
 }
 
 // the default melee attack is the unarmed strike

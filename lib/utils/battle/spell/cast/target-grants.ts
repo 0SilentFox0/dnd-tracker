@@ -45,6 +45,7 @@ export function applyTargetGrants(
         targetIds,
         outcomes: state.outcomes,
         ability: state.ability,
+        castId,
         saveDc: state.saveDc,
         round: params.currentRound,
         optionIndex: params.optionIndex,

@@ -48,7 +48,7 @@ export function applyBursts({
     saveDc,
     upcastSteps,
 }: BurstInput): void {
-    const { map, rules, round, rng } = flow.ctx;
+    const { map, rules, round, rng, ownCasts } = flow.ctx;
 
     const grid = gridOf(map);
 
@@ -113,7 +113,7 @@ export function applyBursts({
                 effect.trigger,
                 'onTurnStart',
                 v.basicInfo.id,
-                { map, round, rng, rules }
+                { map, round, rng, rules, ownCasts }
             );
 
             flow.ps = fired.participants;

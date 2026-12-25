@@ -60,21 +60,21 @@ describe('ownAction states', () => {
     });
 
     it('spendKeepingNew keeps the state the spending ability just granted', () => {
-        const before = new Set(['invisible']);
+        const old = effect('invisible', ['ownAction']);
 
-        const p = {
+        const holding = (...activeEffects: ActiveEffect[]) => ({
             ...bearer(),
-            battleData: {
-                ...bearer().battleData,
-                activeEffects: [
-                    effect('invisible', ['ownAction']),
-                    effect('fresh', ['ownAction']),
-                ],
-            },
-        };
+            battleData: { ...bearer().battleData, activeEffects },
+        });
 
-        expect(ids(spendKeepingNew(p, applyBonusActionUsed, before))).toEqual([
+        const after = (p: BattleParticipant) =>
+            ids(spendKeepingNew(p, applyBonusActionUsed, [old]));
+
+        expect(after(holding(old, effect('fresh', ['ownAction'])))).toEqual([
             'fresh',
+        ]);
+        expect(after(holding(effect('invisible', ['ownAction'])))).toEqual([
+            'invisible',
         ]);
     });
 });
