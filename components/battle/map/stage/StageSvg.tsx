@@ -18,6 +18,7 @@ import { LookLayer } from '../look/LookLayer';
 import type { MapStageProps } from '../map-stage-types';
 import type { PlacedToken } from '../tokens/useMapStageTokens';
 import { StageSheet } from './StageSheet';
+import { useSeenMarks } from './useSeenMap';
 
 import { modeUiOf } from '@/components/battle/modes';
 import { gridOf } from '@/lib/utils/battle/grid';
@@ -70,6 +71,8 @@ export function StageSvg({
 
     const grid = gridOf(map);
 
+    const marks = useSeenMarks(view?.marks, editing);
+
     const doorPress =
         doorsTool && !painting && !edges && !look && !modeTools?.toolActive
             ? doorsTool.press
@@ -89,7 +92,7 @@ export function StageSvg({
         >
             <GridLayer
                 map={map}
-                marks={view?.marks}
+                marks={marks}
                 range={view?.range}
                 cellActions={scene.cellActions}
                 onStrokeStart={painting ? onStrokeStart : undefined}

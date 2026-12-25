@@ -48,28 +48,37 @@ export function withoutUnseenHazards(
     return replaceTerrain(map, terrain);
 }
 
-/** The hazards the players know of: the seen ones and the zones of their own spells, which they move and sustain */
-export function hazardsForPlayers(
+/** The zones of the players' own spells: they move and sustain them from anywhere */
+export function zonesOfPlayers(
     map: BattleMapConfig,
-    visible: ReadonlySet<string> | null,
     participants: readonly BattleParticipant[],
     dmUserIds: DmIds
-): BattleMapConfig {
-    if (!visible) return map;
-
+): ReadonlySet<string> {
     const heroes = new Set(
         participants
             .filter((p) => !controlledByDm(p, dmUserIds))
             .map((p) => p.basicInfo.id)
     );
 
-    return withoutUnseenHazards(
-        map,
-        visible,
-        new Set(
-            Object.entries(map.spellZones ?? {})
-                .filter(([, zone]) => heroes.has(zone.casterId))
-                .map(([id]) => id)
-        )
+    return new Set(
+        Object.entries(map.spellZones ?? {})
+            .filter(([, zone]) => heroes.has(zone.casterId))
+            .map(([id]) => id)
     );
+}
+
+/** The hazards the players know of: the seen ones and the zones of their own spells */
+export function hazardsForPlayers(
+    map: BattleMapConfig,
+    visible: ReadonlySet<string> | null,
+    participants: readonly BattleParticipant[],
+    dmUserIds: DmIds
+): BattleMapConfig {
+    return visible
+        ? withoutUnseenHazards(
+              map,
+              visible,
+              zonesOfPlayers(map, participants, dmUserIds)
+          )
+        : map;
 }

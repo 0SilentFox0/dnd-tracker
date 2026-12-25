@@ -10,6 +10,7 @@ import { CombatStatus } from '@/lib/constants/battle';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
+import { regionFillPath } from '@/lib/utils/battle/grid';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
@@ -75,6 +76,53 @@ describe('BattleMap', () => {
         expect(
             container.querySelector('[data-fx-participant="e"]')
         ).not.toBeNull();
+    });
+
+    it('the minimap hides from a player what the fog hides, not from the DM', () => {
+        const cell = (i: number) => `${i % 60}:${Math.floor(i / 60)}`;
+
+        const all = Array.from({ length: 3600 }, (_, i) => cell(i));
+
+        const open = new Set(['0:0', '1:0']);
+
+        const fogOf = (dmView: boolean, mode: 'off' | 'reveal' | 'vision') => {
+            const { container, unmount } = render(
+                <BattleMap
+                    map={{ ...square, cols: 60, rows: 60, blocked: ['30:30'] }}
+                    participants={people}
+                    editing={{
+                        dmView,
+                        fog: {
+                            mode,
+                            revealed: [],
+                            visible: open,
+                            explored: open,
+                            dmEditing: dmView,
+                            active: false,
+                            brush: 'brush',
+                            onStroke: vi.fn(),
+                        },
+                    }}
+                />
+            );
+
+            expect(container.querySelector('[data-map-minimap]')).not.toBeNull();
+
+            const d = container
+                .querySelector('[data-minimap-fog]')
+                ?.getAttribute('d');
+
+            unmount();
+
+            return d;
+        };
+
+        const veil = regionFillPath(all.filter((key) => !open.has(key)), 'square');
+
+        expect(fogOf(false, 'reveal')).toBe(veil);
+        expect(fogOf(false, 'vision')).toBe(veil);
+        expect(fogOf(false, 'off')).toBeUndefined();
+        expect(fogOf(true, 'reveal')).toBeUndefined();
     });
 
     it('applies the DM move colour as --reach-stroke and leaves the theme otherwise', () => {

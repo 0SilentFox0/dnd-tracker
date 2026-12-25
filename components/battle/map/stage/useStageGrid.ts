@@ -3,6 +3,7 @@ import { type RefObject, useMemo } from 'react';
 import type { GridCellActions, GridScene } from '../grid/GridLayer';
 import type { MapStageEditing, MapStageLayout } from '../map-stage-types';
 import type { PlacedToken } from '../tokens/useMapStageTokens';
+import { stepCellsOf } from './useSeenMap';
 
 import { cellKey, cellsOf } from '@/lib/utils/battle/grid';
 import type { LightEmitter } from '@/lib/utils/battle/vision/light';
@@ -33,14 +34,18 @@ export function useGridScene({
 
     const reachSearch = view?.reach?.search;
 
+    const stepCells = stepCellsOf(editing);
+
     const through = useMemo(
         () =>
             reachSearch
                 ? [...reachSearch.parent.keys()].filter(
-                      (k) => !reachSearch.cost.has(k)
+                      (k) =>
+                          !reachSearch.cost.has(k) &&
+                          (!stepCells || stepCells.has(k))
                   )
                 : undefined,
-        [reachSearch]
+        [reachSearch, stepCells]
     );
 
     const cellFeet = view?.cellFeet;

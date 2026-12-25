@@ -88,13 +88,87 @@ describe('useBattleSceneMap tiles', () => {
         );
 
         expect(h.tiles.refetch).not.toHaveBeenCalled();
-        expect(result.current.battle?.map?.blocked).toEqual(['3:3']);
+        expect(result.current.battle?.map?.blocked).toBeUndefined();
 
         rerender({ battle: under('reveal', [[1, 1, 4]]) });
         expect(h.tiles.refetch).toHaveBeenCalledTimes(1);
 
         rerender({ battle: under('off', [[1, 1, 4]]) });
         expect(h.tiles.refetch).toHaveBeenCalledTimes(2);
+    });
+
+    describe('a fog the DM opens by hand', () => {
+        const walled = {
+            cols: 10,
+            rows: 10,
+            blocked: ['1:3', '6:3'],
+            walls: ['1:1:e', '7:1:e'],
+            doors: { '1:2:e': { open: false }, '7:2:e': { open: false } },
+        };
+
+        const mapOf = (over: object, mode = 'reveal') =>
+            renderHook(() =>
+                useBattleSceneMap('c1', {
+                    ...scene,
+                    isDM: false,
+                    map: walled,
+                    initiativeOrder: [],
+                    mapState: {
+                        removedEdges: [],
+                        doors: {},
+                        fog: {
+                            mode,
+                            revealed: [0, 1, 2, 3].map((y) => [y, 0, 3]),
+                            visionRadius: 8,
+                        },
+                    },
+                    ...over,
+                } as unknown as BattleScene)
+            ).result.current.battle?.map;
+
+        beforeEach(() => {
+            h.tiles.data = { version: 1, chunks: { objects: { '0:0': 'abc' } } };
+            h.deriveTileCells.mockReturnValue({ blocked: new Set(['2:0', '8:0']) });
+        });
+
+        it('a player plans the steps over what is open, painted walls and drawn ones alike', () => {
+            const map = mapOf({});
+
+            expect(map?.blocked).toEqual(['1:3', '2:0']);
+            expect(map?.walls).toEqual(['1:1:e']);
+            expect(Object.keys(map?.doors ?? {})).toEqual(['1:2:e']);
+        });
+
+        it('the DM, and a player under any other fog, has the whole map', () => {
+            for (const map of [mapOf({ isDM: true }), mapOf({}, 'vision'), mapOf({}, 'off')]) {
+                expect(map?.blocked).toEqual(['1:3', '6:3', '2:0', '8:0']);
+                expect(map?.walls).toEqual(walled.walls);
+            }
+        });
+
+        it('a change that leaves the fog and the map alone keeps the same map', () => {
+            const battle = {
+                ...scene,
+                isDM: false,
+                map: walled,
+                initiativeOrder: [],
+                mapState: {
+                    removedEdges: [],
+                    doors: {},
+                    fog: { mode: 'reveal', revealed: [[1, 0, 3]], visionRadius: 8 },
+                },
+            } as unknown as BattleScene;
+
+            const { result, rerender } = renderHook(
+                (raw) => useBattleSceneMap('c1', raw),
+                { initialProps: battle }
+            );
+
+            const before = result.current.battle?.map;
+
+            rerender({ ...battle, initiativeOrder: [], version: 2 });
+            expect(result.current.battle?.map).toBe(before);
+        });
     });
 
     it('tiles that came whole are not asked for again', () => {

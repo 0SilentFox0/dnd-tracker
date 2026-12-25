@@ -3,6 +3,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BattleStatus } from '@/lib/constants/battle';
 import { TILE_BY_ID } from '@/lib/constants/tilesets/catalog';
 import { useBattleMapEdges, useBattleMapTiles } from '@/lib/hooks/battle-maps';
+import { knownMap } from '@/lib/utils/battle/fog/known-map';
+import {
+    fogModeOf,
+    fogSightOfPlayers,
+} from '@/lib/utils/battle/fog/participant-visibility';
+import { zonesOfPlayers } from '@/lib/utils/battle/fog/unseen-hazards';
 import {
     composeEffectiveMap,
     type LibraryEdges,
@@ -12,7 +18,9 @@ import {
     hasTileChunks,
 } from '@/lib/utils/battle/tiles/decode-layers';
 import { deriveTileCells } from '@/lib/utils/battle/tiles/derive';
+import { NO_ORDER } from '@/lib/utils/battle/view';
 import type { BattleScene } from '@/types/api';
+import type { BattleMapConfig } from '@/types/battle-grid';
 
 /** Tiles the DM hides are not sent to a player: each stroke of the fog brush asks for them again. */
 function useRevealedTiles(
@@ -42,6 +50,40 @@ function useRevealedTiles(
 
         if (before && before.revealed !== revealed) onReveal();
     }, [ready, revealed, onReveal]);
+}
+
+/**
+ * Under a fog the DM opens by hand a player plans the steps, the aim and the light over what is open:
+ * counted on the true walls, their outlines would draw what the fog hides.
+ */
+function usePlayerMap(
+    rawBattle: BattleScene | undefined,
+    map: BattleMapConfig | null | undefined
+) {
+    const fog = rawBattle?.mapState?.fog;
+
+    const hides = !rawBattle?.isDM && fogModeOf({ map, fog }) === 'reveal';
+
+    // only an eye or a zone of somebody opens cells of its own, or every change of a fighter would make a new map
+    const order =
+        map?.sensors || map?.spellZones
+            ? (rawBattle?.initiativeOrder ?? NO_ORDER)
+            : NO_ORDER;
+
+    return useMemo(() => {
+        const cells =
+            map && hides
+                ? fogSightOfPlayers({ map, fog, dmUserIds: null }, order).visible
+                : null;
+
+        return map && cells
+            ? knownMap(map, {
+                  cells,
+                  rim: true,
+                  keepZones: zonesOfPlayers(map, order, null),
+              })
+            : map;
+    }, [map, hides, fog, order]);
 }
 
 export function useBattleSceneMap(
@@ -84,11 +126,9 @@ export function useBattleSceneMap(
 
     const tileVersion = mapTiles.data?.version;
 
-    const fogged = mapTiles.data?.fogged;
-
     useRevealedTiles(rawBattle, mapTiles);
 
-    const drawnBlocked = useMemo(
+    const tileBlocked = useMemo(
         () =>
             cols !== undefined &&
             rows !== undefined &&
@@ -103,11 +143,6 @@ export function useBattleSceneMap(
         [cols, rows, tileVersion, tileChunks]
     );
 
-    const tileBlocked = useMemo(
-        () => (fogged ? new Set(fogged.blocked) : drawnBlocked),
-        [fogged, drawnBlocked]
-    );
-
     const isMapPending =
         !!mapRef && (!edges || (mapTiles.isPending && !mapTiles.isError));
 
@@ -119,7 +154,7 @@ export function useBattleSceneMap(
 
     const mapState = rawBattle?.mapState;
 
-    const map = useMemo(() => {
+    const wholeMap = useMemo(() => {
         if (!baseMap) return baseMap;
 
         const effective = composeEffectiveMap(baseMap, mapState, edges);
@@ -136,6 +171,8 @@ export function useBattleSceneMap(
               }
             : effective;
     }, [baseMap, mapState, edges, tileBlocked]);
+
+    const map = usePlayerMap(rawBattle, wholeMap);
 
     const battle = useMemo(
         () =>

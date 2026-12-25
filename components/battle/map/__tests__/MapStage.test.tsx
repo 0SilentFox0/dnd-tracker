@@ -3,10 +3,12 @@ import { cleanup, fireEvent } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { MapStage, type MapStageProps } from '../MapStage';
+import { hoverCell } from './grid-pointer';
 
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
+import { regionFillPath, regionOutlinePath } from '@/lib/utils/battle/grid';
 import type { ModeView } from '@/lib/utils/battle/modes/types';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
@@ -27,11 +29,15 @@ vi.mock('../hazard-fx/mask-texture', async (orig) => ({
     drawMasks: () => [{}, {}, {}],
 }));
 
-const lit = vi.hoisted(() => ({ lights: [] as { x: number; y: number }[] }));
+const lit = vi.hoisted(() => ({
+    lights: [] as { x: number; y: number }[],
+    walls: [] as string[],
+}));
 
 vi.mock('../art/LightingCanvas', () => ({
-    LightingCanvas: ({ map }: { map: { lights?: { x: number; y: number }[] } }) => {
+    LightingCanvas: ({ map }: { map: Partial<BattleMapConfig> }) => {
         lit.lights = map.lights ?? [];
+        lit.walls = map.walls ?? [];
 
         return null;
     },
@@ -209,6 +215,138 @@ describe('MapStage', () => {
         });
     });
 
+    describe('what stands under the fog', () => {
+        const ground: BattleMapConfig = {
+            ...map,
+            cols: 8,
+            rows: 4,
+            blocked: ['1:1', '6:0', '6:1', '6:3'],
+            walls: ['0:2:e', '5:2:e'],
+            bars: ['0:3:e', '5:3:e'],
+            doors: { '2:0:e': { open: false }, '4:0:e': { open: false } },
+            terrain: {
+                '2:2': { kind: 'difficult', label: 'Mud' },
+                '5:1': { kind: 'difficult', label: 'Snow' },
+                '7:2': { kind: 'wall' },
+            },
+        };
+
+        const open = new Set(
+            Array.from({ length: 12 }, (_, i) => `${i % 3}:${Math.floor(i / 3)}`)
+        );
+
+        const shownTo = (
+            mode: 'reveal' | 'vision',
+            over: Partial<MapStageProps['editing']> = {},
+            rest: Partial<MapStageProps> = {}
+        ) =>
+            render(
+                <MapStage
+                    {...props({
+                        map: ground,
+                        editing: {
+                            mode: null,
+                            doors: { press: vi.fn() } as never,
+                            fog: {
+                                mode,
+                                revealed: [],
+                                visible: open,
+                                explored: open,
+                                dmEditing: false,
+                            },
+                            ...over,
+                        },
+                        ...rest,
+                    })}
+                />
+            ).container;
+
+        const ids = (c: HTMLElement, name: string) =>
+            [...c.querySelectorAll(`[${name}]`)].map((el) => el.getAttribute(name));
+
+        const lineGaps = (c: HTMLElement) =>
+            c.querySelector('mask path')?.getAttribute('d');
+
+        it.each(['reveal', 'vision'] as const)(
+            '%s: the grid is whole, a wall, bars, a door and difficult ground are not there',
+            (mode) => {
+                const c = shownTo(mode);
+
+                expect(lineGaps(c)).toBe(regionFillPath(['1:1'], 'square'));
+                expect(ids(c, 'data-map-wall')).toEqual(['0:2:e']);
+                expect(ids(c, 'data-map-bars')).toEqual(['0:3:e']);
+                expect(ids(c, 'data-map-door')).toEqual(['2:0:e']);
+                expect(ids(c, 'data-door-hit')).toEqual(['2:0:e']);
+                expect(c.querySelector('[data-terrain="wall"]')).toBeNull();
+                expect(
+                    c.querySelector('[data-difficult]')?.getAttribute('d')
+                ).toBe(regionFillPath(['2:2'], 'square'));
+            }
+        );
+
+        it('the pointer meets a hidden wall and hidden ground as any other cell', () => {
+            const svgRef = { current: null as SVGSVGElement | null };
+
+            const c = shownTo(
+                'reveal',
+                {},
+                {
+                    actions: { onCellClick: vi.fn() },
+                    interaction: { ...props().interaction, svgRef },
+                }
+            );
+
+            const over = (x: number, y: number) => {
+                hoverCell(c, { x, y });
+
+                const cell = c.querySelector('[data-grid-hover]');
+
+                return {
+                    at: cell?.getAttribute('data-grid-hover'),
+                    title: cell?.querySelector('title')?.textContent,
+                    cursor: (cell?.parentElement as HTMLElement | null)?.style.cursor,
+                };
+            };
+
+            expect(over(2, 2).title).toBe('Mud');
+            expect(over(5, 1)).toEqual({ at: '5:1', title: undefined, cursor: 'pointer' });
+            expect(over(6, 1)).toEqual({ at: '6:1', title: undefined, cursor: 'pointer' });
+        });
+
+        it('the DM sees all of it', () => {
+            const c = shownTo('reveal', { dmView: true });
+
+            expect(lineGaps(c)).toBe(
+                regionFillPath([...ground.blocked!, '7:2'], 'square')
+            );
+            expect(ids(c, 'data-map-wall')).toEqual(ground.walls);
+            expect(ids(c, 'data-map-door')).toEqual(Object.keys(ground.doors!));
+        });
+
+        it('a lamp under the fog does not draw the walls round it', () => {
+            shownTo('reveal', {}, { map: { ...ground, ambientLight: 'darkness' } });
+
+            expect(lit.walls).toEqual(['0:2:e']);
+        });
+
+        it('the outline of the steps ends at a fog of sight and goes on under a fog opened by hand', () => {
+            const marks = new Map([
+                ['2:1', 'move' as const],
+                ['3:1', 'move' as const],
+            ]);
+
+            const outline = (mode: 'reveal' | 'vision') =>
+                shownTo(mode, {}, { view: { marks } })
+                    .querySelector('[data-fx-zone="move"]')
+                    ?.getAttribute('d');
+
+            expect(outline('vision')).toBe(regionOutlinePath(['2:1'], 'square'));
+            expect(outline('reveal')).toBe(
+                regionOutlinePath(['2:1', '3:1'], 'square')
+            );
+        });
+    });
+
     it('forwards a token click unless the pointer was dragged', () => {
         const onTokenClick = vi.fn();
 
@@ -308,7 +446,7 @@ describe('MapStage', () => {
                         mode: 'reveal',
                         revealed: [],
                         visible: new Set(['1:1']),
-                        explored: new Set(),
+                        explored: new Set(['1:1']),
                         dmEditing: false,
                     },
                 },
@@ -343,7 +481,7 @@ describe('MapStage', () => {
                                     mode: 'vision',
                                     revealed: [],
                                     visible: new Set(visible),
-                                    explored: new Set(),
+                                    explored: new Set(visible),
                                     dmEditing: false,
                                 },
                             },

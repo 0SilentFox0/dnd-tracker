@@ -73,7 +73,7 @@ function MapStageImpl({
     );
 
     const { emitters, lightMap } = useStageLight({
-        map,
+        map: seenMap,
         art,
         participants: drawn,
         cellFeet: view?.cellFeet,

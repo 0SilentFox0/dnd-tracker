@@ -7,6 +7,7 @@ import { MapMinimap } from './camera/MapMinimap';
 import { useBattleMapCamera } from './camera/useBattleMapCamera';
 import { MapBleed } from './layers/MapBleed';
 import { MapTransformLayers } from './layers/MapTransformLayers';
+import { useHiddenCells } from './stage/useSeenMap';
 import { useStageEditing } from './stage/useStageEditing';
 import { useStageLayout } from './stage/useStageLayout';
 import { ATTACK_CURSOR } from './tokens/attack-cursors';
@@ -174,6 +175,8 @@ export function BattleMap({
 
     const stageEditing = useStageEditing(editing);
 
+    const hiddenCells = useHiddenCells(map, stageEditing);
+
     return (
         <div
             ref={outerRef}
@@ -205,10 +208,7 @@ export function BattleMap({
                 }}
                 {...bind}
             >
-                <MapBleed
-                    sourceRef={containerRef}
-                    rotated={rotated}
-                />
+                <MapBleed sourceRef={containerRef} rotated={rotated} />
                 <MapTransformLayers
                     cameraMode={cameraMode}
                     fitAll={mapFrame.fitAll}
@@ -253,6 +253,7 @@ export function BattleMap({
                     participants={drawn}
                     viewport={minimapViewport(camera.camera, frame)}
                     onPick={camera.flyToMinimap}
+                    hiddenCells={hiddenCells}
                     layout={minimapLayout}
                 />
             )}
