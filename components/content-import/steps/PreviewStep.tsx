@@ -23,7 +23,11 @@ export function PreviewStep({ wizard }: { wizard: ContentImportState }) {
         label: t(`modes.${value}`),
     }));
 
-    const rows = report.results.slice(0, IMPORT_LIMITS.previewRows);
+    const failedFirst = [...report.results].sort(
+        (a, b) => Number(b.status === 'error') - Number(a.status === 'error')
+    );
+
+    const rows = failedFirst.slice(0, IMPORT_LIMITS.previewRows);
 
     return (
         <div className="space-y-3">

@@ -6,6 +6,7 @@ import 'server-only';
 import type { AnyContentResource } from '@/lib/server/content/define-resource';
 import { ContentError } from '@/lib/server/content/errors';
 import { tableOfKind } from '@/lib/server/content/import/slug';
+import { storedEffectOwners } from '@/lib/server/content/traits-guard';
 import {
     withCampaignContentWrite,
     withCampaignRuntimeWrite,
@@ -135,16 +136,44 @@ export async function prepareBody(
     plan.body = await resource.prepareUpdate(actor, current, plan.body);
 }
 
+/** What the write refuses as foreign to the rules of the campaign */
+async function checkEffects(
+    resource: AnyContentResource,
+    actor: Actor,
+    plan: Plan,
+    check: ImportDeps['checkEffects']
+) {
+    const owners = (value: unknown) =>
+        resource.effectOwnersOf?.(value) ??
+        storedEffectOwners((value as { abilities?: unknown }).abilities);
+
+    const incoming = owners(plan.body);
+
+    if (!check || !incoming?.length) return;
+
+    const stored =
+        plan.op === 'update'
+            ? await resource.find(actor, plan.existingId as string, 'write')
+            : null;
+
+    await check(
+        actor,
+        incoming,
+        stored ? owners(stored) : []
+    );
+}
+
 export async function checkPlan(
     resource: AnyContentResource,
     actor: Actor,
-    plan: Plan
+    plan: Plan,
+    deps: Pick<ImportDeps, 'checkEffects'>
 ): Promise<ImportRowResult> {
-    if (plan.status !== 'pending' || !resource.checkImport)
-        return toResult(plan);
+    if (plan.status !== 'pending') return toResult(plan);
 
     try {
-        await resource.checkImport(actor, plan.body);
+        await checkEffects(resource, actor, plan, deps.checkEffects);
+        await resource.checkImport?.(actor, plan.body);
 
         return toResult(plan);
     } catch (error) {

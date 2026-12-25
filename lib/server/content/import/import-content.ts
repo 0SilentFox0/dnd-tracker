@@ -61,7 +61,7 @@ async function dryRunReport(
     plans: Plan[]
 ): Promise<ImportReport> {
     const checked = await Promise.all(
-        plans.map((plan) => checkPlan(resource, actor, plan))
+        plans.map((plan) => checkPlan(resource, actor, plan, deps))
     );
 
     if (!deps.skipUnchanged) return report(true, checked);

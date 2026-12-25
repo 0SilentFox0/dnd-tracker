@@ -83,6 +83,7 @@ export const spellsResource = defineResource<
             where: { id, campaignId: actor.campaignId },
             ...(purpose === 'read' && { include: withGroup }),
         }),
+    effectOwnersOf: (value) => effectOwners(value as SpellMechanics),
     create: async (actor, data) => {
         await assertCampaignEffects(actor, effectOwners(data));
         await assertCampaignRefs(actor.campaignId, {

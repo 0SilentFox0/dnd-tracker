@@ -51,6 +51,10 @@ export interface ContentResource<
     /** External preparation (e.g. image storage) runs before taking the content-write lock. */
     prepareCreate?(actor: Actor, input: Create): Promise<Create>;
     prepareUpdate?(actor: Actor, existing: Row, input: Update): Promise<Update>;
+    /** The effects of a body or of a stored row, for the dry run of an import; absent means its `abilities` */
+    effectOwnersOf?(
+        value: Create | Update | Row
+    ): readonly { effects: readonly { kind: string }[] }[] | undefined;
     /** side-effect-free validation run for dry-run import rows */
     checkImport?(actor: Actor, input: Create | Update): Promise<void>;
     create(actor: Actor, input: Create): Promise<Row>;

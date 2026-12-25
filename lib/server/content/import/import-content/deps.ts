@@ -7,6 +7,7 @@ import {
     writeSlug,
 } from '@/lib/server/content/import/slug';
 import { assertKindActive } from '@/lib/server/content/kind-active';
+import { assertCampaignEffects } from '@/lib/server/content/traits-guard';
 import { CONTENT_RESOURCES } from '@/lib/server/content/resources';
 import type { Actor } from '@/lib/utils/api/actor';
 import type { ImportKind } from '@/types/content-import';
@@ -22,6 +23,8 @@ export interface ImportDeps {
     ): Promise<void>;
     invalidate?(kinds: readonly ReferenceKindValue[], campaignId: string): void;
     assertKind?(actor: Actor, kind: ImportKind): Promise<void>;
+    /** The dry run refuses what the write would refuse as foreign to the campaign rules */
+    checkEffects?: typeof assertCampaignEffects;
     transactional?: boolean;
     skipUnchanged?: boolean;
 }
@@ -31,6 +34,7 @@ export const DEFAULT_IMPORT_DEPS: ImportDeps = {
     loadKeys,
     writeSlug,
     assertKind: (actor, kind) => assertKindActive(kind, actor),
+    checkEffects: assertCampaignEffects,
     transactional: true,
 };
 
@@ -38,6 +42,7 @@ export const DEFAULT_IMPORT_DEPS: ImportDeps = {
 export const OFFLINE_IMPORT_DEPS: ImportDeps = {
     ...DEFAULT_IMPORT_DEPS,
     assertKind: undefined,
+    checkEffects: undefined,
     invalidate: () => undefined,
     skipUnchanged: true,
 };

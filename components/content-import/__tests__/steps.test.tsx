@@ -186,6 +186,20 @@ describe('English', () => {
 });
 
 describe('PreviewStep', () => {
+    it('shows a failed row past the first fifty', async () => {
+        const report = REPORT(60, true);
+
+        report.results.push(report.results.shift()!);
+
+        await render(
+            <PreviewStep
+                wizard={wizard({ step: 'preview', preview: report })}
+            />
+        );
+
+        expect(screen.getByText('ХП: Очікується ціле число')).toBeTruthy();
+    });
+
     it('лічильники, помилки рядків, перші 50 рядків, звіт помилок', async () => {
         const w = wizard({ step: 'preview', preview: REPORT(60, true) });
 
@@ -205,6 +219,19 @@ describe('PreviewStep', () => {
 });
 
 describe('ResultStep', () => {
+    it('names why a row failed', async () => {
+        await render(
+            <ResultStep
+                wizard={wizard({ step: 'result', result: REPORT(3, false) })}
+            />
+        );
+
+        expect(screen.getByRole('list', { name: 'Помилки' })).toBeTruthy();
+        expect(
+            screen.getByText('1. Біс: ХП: Очікується ціле число')
+        ).toBeTruthy();
+    });
+
     it('підсумок і помилка часткового запису', async () => {
         await render(
             <ResultStep
