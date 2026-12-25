@@ -182,7 +182,7 @@ describe('DM units list', () => {
 
         (await screen.findAllByText('Гобліни'))[0];
         fireEvent.click(screen.getByRole('button', { name: /Гобліни · 1/ }));
-        act(() => view.client.setQueryData(unitKeys.list('c1'), [wolf]));
+        act(() => view.client.setQueryData(unitKeys.rows('c1'), [wolf]));
 
         await waitFor(() =>
             expect(

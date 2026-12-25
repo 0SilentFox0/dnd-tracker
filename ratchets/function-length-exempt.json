@@ -277,7 +277,7 @@
     "lib/utils/battle/turn/turn-start.ts#processStartOfTurn": 175,
     "lib/utils/battle/uvtt/parse.ts#parseUvtt": 154,
     "lib/utils/battle/validation/ability-targets.ts#assertAbilityTargets": 121,
-    "lib/utils/battle/view/visibility.ts#sanitizeLogEntry": 132,
+    "lib/utils/battle/view/visibility.ts#sanitizeLogEntry": 130,
     "lib/utils/canvas/terrain/renderer.ts#createTerrainRenderer": 170,
     "lib/utils/canvas/terrain/settlement/pass.ts#createSettlementPass": 138,
     "lib/utils/characters/resources/describe-log.ts#describeCharacterLog": 146,

@@ -201,6 +201,9 @@ const namesKnown =
         );
     };
 
+const differs = <T>(a: T[], b: T[] = []) =>
+    a.length !== b.length || a.some((x, i) => x !== b[i]);
+
 export function sanitizeLogEntry(
     entry: BattleAction,
     viewer: Viewer,
@@ -282,10 +285,7 @@ export function sanitizeLogEntry(
         )
     );
 
-    const linesChanged =
-        !!lines &&
-        (lines.length !== e.log?.length ||
-            lines.some((l, i) => l !== e.log?.[i]));
+    const linesChanged = !!lines && differs(lines, e.log);
 
     const hidden = hiddenIds([
         ...(e.hpChanges ?? []).map((h) => h.participantId),
