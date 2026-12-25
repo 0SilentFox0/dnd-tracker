@@ -1,7 +1,7 @@
 import type { AutoColumns } from '@/lib/utils/canvas/terrain/auto-columns';
 import { scatterColumns } from '@/lib/utils/canvas/terrain/world/auto-entries';
 import type { GroundSampler } from '@/lib/utils/canvas/terrain/world/ground-sample';
-import { takeScatter } from '@/lib/utils/canvas/terrain/world/ready-scatter';
+import { dropScatter, takeScatter } from '@/lib/utils/canvas/terrain/world/ready-scatter';
 import { createScatterFeed } from '@/lib/utils/canvas/terrain/world/scatter-feed';
 import { scatterKeyOf, scatterParamsOf } from '@/lib/utils/canvas/terrain/world/scatter-key';
 import type { DirtyRect } from '@/lib/utils/terrain/mask/brush';
@@ -23,6 +23,13 @@ export interface AutoScatter {
     dispose(): void;
 }
 
+interface ScatterEvents {
+    /** The masks have settled: the relief is derived again. */
+    settled(): void;
+    ground: Pick<GroundSampler, 'expect' | 'take' | 'reset'>;
+    stamps(auto: AutoColumns): void;
+}
+
 /** Scatters on this thread, measured. */
 function scatterHere(scene: TerrainScene, set: MaskSet): AutoColumns {
     performance.clearMarks('terrain:scatter-start');
@@ -37,15 +44,7 @@ function scatterHere(scene: TerrainScene, set: MaskSet): AutoColumns {
 }
 
 /** Automatic stamps of a world: which scatter is current, where it runs and when its result is shown. */
-export function createAutoScatter(
-    worker: TerrainWorker,
-    on: {
-        /** The masks have settled: the relief is derived again. */
-        settled(): void;
-        ground: Pick<GroundSampler, 'expect' | 'take' | 'reset'>;
-        stamps(auto: AutoColumns): void;
-    }
-): AutoScatter {
+export function createAutoScatter(worker: TerrainWorker, on: ScatterEvents): AutoScatter {
     let scene: TerrainScene | null = null;
 
     let set: MaskSet | null = null;
@@ -92,8 +91,9 @@ export function createAutoScatter(
 
             const made = takeScatter(scene, set);
 
+            unseen = !!made;
+
             if (made) {
-                unseen = true;
                 feed.outdate();
                 on.ground.take(made.ground, true);
                 show(made.stamps);
@@ -131,6 +131,8 @@ export function createAutoScatter(
             set = next;
             changed = true;
             feed.touch(next, dirty, only);
+
+            if (dirty) dropScatter(next);
 
             if (!unseen || !dirty || !scene) return;
 

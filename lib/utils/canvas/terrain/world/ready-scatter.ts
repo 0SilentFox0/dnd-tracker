@@ -12,6 +12,9 @@ export function keepScatter({ scene, masks }: { scene: TerrainScene; masks: Mask
     ready.set(masks, { key: keyOf(scene), scatter });
 }
 
+/** The masks were edited before anyone showed them: their stamps are made anew. */
+export const dropScatter = (masks: MaskSet): void => void ready.delete(masks);
+
 /** Given out once, because the masks change in place afterwards. */
 export function takeScatter(scene: TerrainScene, masks: MaskSet): Scatter | null {
     const kept = ready.get(masks);
