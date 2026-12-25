@@ -20,13 +20,17 @@ import { dropSourceDown } from '@/lib/utils/battle/participant/source-down';
 import type { MutationResult } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { applyScenePatch } from '@/lib/utils/battle/scene-state';
 import { sweepOrphanedAnchored } from '@/lib/utils/battle/spell/anchored-zone';
+import { sweepDeadZones } from '@/lib/utils/battle/spell/zone-triggers';
 import type { BattleSceneState } from '@/lib/utils/battle/store';
 import {
     battleActionToEvent,
     type NewBattleEvent,
     systemEvent,
 } from '@/lib/utils/battle/store';
-import { currentMapOf } from '@/lib/utils/battle/store/current-map';
+import {
+    currentMapOf,
+    playMapOf,
+} from '@/lib/utils/battle/store/current-map';
 import { dismissExpiredSummons } from '@/lib/utils/battle/summon/dismiss';
 import { revertExpiredTransforms } from '@/lib/utils/battle/transform/revert';
 import {
@@ -36,7 +40,10 @@ import {
 import type { Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type {
+    BattleMapConfig,
+    BattleMapState,
+} from '@/types/battle-grid';
 import type { BattlePlan } from '@/types/battle-plan';
 import type { LogLine } from '@/types/text';
 
@@ -150,6 +157,19 @@ const withLines = (
         ? [...events, systemEvent(round, lineText(lines, '; '))]
         : events;
 
+const withStep = (
+    result: MutationResult,
+    round: number,
+    step: { participants: BattleParticipant[]; messages: LogLine[] }
+): MutationResult =>
+    step.participants === result.participants
+        ? result
+        : {
+              ...result,
+              participants: step.participants,
+              events: withLines(result.events, round, step.messages),
+          };
+
 export function withPlacement(
     map: BattleMapConfig | null,
     scene: {
@@ -159,81 +179,79 @@ export function withPlacement(
     },
     result: MutationResult,
     place: boolean,
-    rules: Ruleset
+    rules: Ruleset,
+    mapState?: BattleMapState | null
 ): MutationResult {
-    const cleared = dropSourceDown(
-        dropAbsentHelp(
-            dropOrphanedEngulf(clearFallenEffects(result.participants, rules))
-        )
-    );
+    const round = () => result.scene?.round ?? scene.round;
 
-    if (cleared !== result.participants)
-        result = { ...result, participants: cleared };
+    const keep = (participants: BattleParticipant[]) => {
+        if (participants !== result.participants)
+            result = { ...result, participants };
+    };
 
-    const released = actionsOf(rules).releaseInvalidGrapples(
-        result.participants,
-        map
-    );
-
-    if (released.participants !== result.participants)
-        result = {
-            ...result,
-            participants: released.participants,
-            events: [
-                ...result.events,
-                systemEvent(
-                    result.scene?.round ?? scene.round,
-                    lineText(released.messages, '; ')
-                ),
-            ],
-        };
-
-    const returned = settleReturns(
-        scene.participants,
-        result.participants,
-        map,
-        cellFeetOf(rules)
-    );
-
-    if (returned.participants !== result.participants)
-        result = {
-            ...result,
-            participants: returned.participants,
-            events: [
-                ...result.events,
-                ...(returned.messages.length
-                    ? [
-                          systemEvent(
-                              result.scene?.round ?? scene.round,
-                              lineText(returned.messages, '; ')
-                          ),
-                      ]
-                    : []),
-            ],
-        };
-
-    const swept = sweepOrphanedAnchored(result.participants);
-
-    if (swept !== result.participants)
-        result = { ...result, participants: swept };
+    keep(clearFallenEffects(result.participants, rules));
 
     const barred = ruleSystemOf(rules).magic.sustain.dropBarred?.(
         result.participants,
         rules
     );
 
-    if (barred && barred.participants !== result.participants)
-        result = {
-            ...result,
-            participants: barred.participants,
-            events: [
-                ...result.events,
-                systemEvent(
-                    result.scene?.round ?? scene.round,
-                    lineText(barred.messages, '; ')
-                ),
-            ],
-        };
+    if (barred) result = withStep(result, round(), barred);
+
+    result = withStep(
+        result,
+        round(),
+        dismissExpiredSummons(result.participants, round(), rules)
+    );
+
+    result = withStep(
+        result,
+        round(),
+        revertExpiredTransforms(result.participants, round(), rules)
+    );
+
+    // after the dismissals: a creature that has just vanished neither holds, carries nor helps anybody
+    keep(
+        dropSourceDown(
+            dropAbsentHelp(
+                dropOrphanedEngulf(
+                    clearFallenEffects(result.participants, rules)
+                )
+            )
+        )
+    );
+
+    result = withStep(
+        result,
+        round(),
+        actionsOf(rules).releaseInvalidGrapples(
+            result.participants,
+            playMapOf(result.scene, map, mapState)
+        )
+    );
+
+    // before anybody is placed: a dead wall or barrier takes no cell
+    const zoneless = sweepDeadZones(
+        currentMapOf(result.scene, map),
+        result.participants,
+        rules
+    );
+
+    if (zoneless)
+        result = { ...result, scene: { ...result.scene, map: zoneless } };
+
+    result = withStep(
+        result,
+        round(),
+        settleReturns(
+            scene.participants,
+            result.participants,
+            playMapOf(result.scene, map, mapState),
+            cellFeetOf(rules)
+        )
+    );
+
+    keep(sweepOrphanedAnchored(result.participants));
 
     const currentMap = currentMapOf(result.scene, map);
 
@@ -246,82 +264,43 @@ export function withPlacement(
         );
 
     if (sensorless)
-        result = {
-            ...result,
-            scene: { ...result.scene, map: sensorless },
-        };
+        result = { ...result, scene: { ...result.scene, map: sensorless } };
 
-    const orphaned = ruleSystemOf(rules).magic.sustain.dropOrphaned(
-        result.participants,
-        sensorless || currentMap,
-        result.scene?.round ?? scene.round
+    result = withStep(
+        result,
+        round(),
+        ruleSystemOf(rules).magic.sustain.dropOrphaned(
+            result.participants,
+            sensorless || currentMap,
+            round()
+        )
     );
-
-    if (orphaned.participants !== result.participants)
-        result = {
-            ...result,
-            participants: orphaned.participants,
-            events: withLines(
-                result.events,
-                result.scene?.round ?? scene.round,
-                orphaned.messages
-            ),
-        };
-
-    const dismissed = dismissExpiredSummons(
-        result.participants,
-        result.scene?.round ?? scene.round,
-        rules
-    );
-
-    if (dismissed.participants !== result.participants)
-        result = {
-            ...result,
-            participants: dismissed.participants,
-            events: [
-                ...result.events,
-                systemEvent(
-                    result.scene?.round ?? scene.round,
-                    lineText(dismissed.messages, '; ')
-                ),
-            ],
-        };
-
-    const reverted = revertExpiredTransforms(
-        result.participants,
-        result.scene?.round ?? scene.round,
-        rules
-    );
-
-    if (reverted.participants !== result.participants)
-        result = {
-            ...result,
-            participants: reverted.participants,
-            events: [
-                ...result.events,
-                systemEvent(
-                    result.scene?.round ?? scene.round,
-                    lineText(reverted.messages, '; ')
-                ),
-            ],
-        };
 
     const synced = syncAllGrantedAttacks(result.participants);
 
     if (synced !== result.participants)
         result = { ...result, participants: synced };
 
-    if (!map || (result.scene?.status ?? scene.status) !== BattleStatus.ACTIVE)
+    const settledMap = playMapOf(result.scene, map, mapState);
+
+    if (
+        !settledMap ||
+        (result.scene?.status ?? scene.status) !== BattleStatus.ACTIVE
+    )
         return result;
 
     const placed = place
         ? placeParticipants(
-              map,
-              placeRevived(map, scene.participants, result.participants)
+              settledMap,
+              placeRevived(
+                  settledMap,
+                  scene.participants,
+                  result.participants
+              )
           )
         : result.participants;
 
-    const participants = syncMapAuras(placed, map);
+    const participants = syncMapAuras(placed, settledMap);
 
     return participants === result.participants
         ? result

@@ -13,12 +13,11 @@ import {
     withPlanSettled,
     withVictory,
 } from '@/lib/utils/battle/pipeline/post-mutation';
-import { sweepDeadZones } from '@/lib/utils/battle/spell/zone-triggers';
 import type { LoadedBattle } from '@/lib/utils/battle/store';
 import { currentMapOf } from '@/lib/utils/battle/store/current-map';
 import { planHolds } from '@/lib/utils/battle/turn/victory';
 
-/** Placement, zone sweep, victory, plan and mode settling on the planned result. */
+/** Placement, victory, plan and mode settling on the planned result. */
 export function settlePhase(args: {
     loaded: LoadedBattle;
     withPlan: MutationResult;
@@ -46,7 +45,7 @@ export function settlePhase(args: {
               skip: args.skipGrantExpiry,
           });
 
-    const unswept = withPlacement(
+    const placed = withPlacement(
         mapOf(expired),
         {
             status: loaded.scene.status,
@@ -55,18 +54,9 @@ export function settlePhase(args: {
         },
         expired,
         !isDryRun,
-        loaded.meta.rules
+        loaded.meta.rules,
+        loaded.meta.mapState
     );
-
-    const swept = sweepDeadZones(
-        mapOf(unswept),
-        unswept.participants,
-        loaded.meta.rules
-    );
-
-    const placed = swept
-        ? { ...unswept, scene: { ...unswept.scene, map: swept } }
-        : unswept;
 
     const victorious = withVictory(
         loaded.scene,
