@@ -4,9 +4,10 @@ import path from 'node:path';
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 
+import { STAMP_SIZES } from '@/lib/constants/terrain/stamp-sizes';
 import { STAMP_DATA } from '@/lib/constants/terrain/stamps-data';
 import { stampManifestSchema } from '@/lib/schemas/terrain';
-import { buildStampCatalog, COLOR_ONLY_PREFIX, MIN_VARIANTS } from '@/scripts/terrain/build-stamp-catalog';
+import { buildStampCatalog, COLOR_ONLY_PREFIX, MIN_VARIANTS, readStampSizes } from '@/scripts/terrain/build-stamp-catalog';
 
 const FIXTURE = path.join(__dirname, 'fixtures/stamps');
 
@@ -128,6 +129,10 @@ describe('real stamp set', () => {
             version: 1,
             styles: built,
         });
+    });
+
+    it('knows the size of every picture (else: pnpm terrain:stamps)', async () => {
+        expect(STAMP_SIZES).toEqual(await readStampSizes(STAMP_DATA));
     });
 
     it('orders footprints mountain > hill > tree', () => {

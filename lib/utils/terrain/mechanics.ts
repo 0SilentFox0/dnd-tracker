@@ -1,10 +1,12 @@
 import { getMaterial, STAMP_BLOCKING, STAMP_CATALOG } from '@/lib/constants/terrain';
-import { cellAtUnitPoint, cellCenter, mapSize, UNIT } from '@/lib/utils/battle/grid/layout';
-import { type DerivedMechanics,deriveMechanics } from '@/lib/utils/battle/map-art/derive';
+import { cellKey } from '@/lib/utils/battle/grid/geometry';
+import { cellAtUnitPoint, cellCenter, gridMetrics, mapSize } from '@/lib/utils/battle/grid/layout';
+import { type DerivedMechanics, deriveMechanics } from '@/lib/utils/battle/map-art/derive';
 import { emptyScene as emptyArtScene } from '@/lib/utils/battle/map-art/scene';
 import { dominantMaterial } from '@/lib/utils/terrain/mask/coverage';
+import { paintedBox } from '@/lib/utils/terrain/stamp-box';
 import type { GridKind, TerrainCell } from '@/types/battle-grid';
-import type { TerrainScene } from '@/types/terrain';
+import type { TerrainScene, TerrainStamp } from '@/types/terrain';
 
 export interface DeriveTerrainInput {
     scene: TerrainScene;
@@ -38,6 +40,47 @@ function cellFor(
     if (difficult) return { kind: 'difficult', origin: 'art', ...extras };
 
     return { kind: 'feature', origin: 'art', ...extras };
+}
+
+/** Cells under the middle of the picture of a stamp: an oval inside it, no wider than the footprint of its kind. */
+function cellsUnder(scene: TerrainScene, stamp: TerrainStamp, { cols, rows, grid }: { cols: number; rows: number; grid: GridKind }): string[] {
+    const box = paintedBox(scene, stamp);
+
+    const cat = STAMP_CATALOG[scene.style][stamp.t];
+
+    if (!box || !cat) return [];
+
+    const { width, height } = mapSize({ cols, rows }, grid);
+
+    const [kx, ky] = [scene.size.w / width, scene.size.h / height];
+
+    // the footprint is a share of the long side, for a stamp of the base scale
+    const footprint = (cat.footprint * Math.max(scene.size.w, scene.size.h) * stamp.s) / cat.baseScale;
+
+    const [a, b] = [Math.min(box.w, footprint) / 2, Math.min(box.h, footprint) / 2];
+
+    const home = cellAtUnitPoint({ x: box.x / kx, y: box.y / ky }, grid);
+
+    const { colStep, rowStep } = gridMetrics(grid);
+
+    const reach = Math.ceil(Math.max(a, b) / Math.min(colStep * kx, rowStep * ky)) + 1;
+
+    const [cos, sin] = [Math.cos(stamp.r), Math.sin(stamp.r)];
+
+    const out: string[] = [];
+
+    for (let y = Math.max(0, home.y - reach); y <= Math.min(rows - 1, home.y + reach); y++)
+        for (let x = Math.max(0, home.x - reach); x <= Math.min(cols - 1, home.x + reach); x++) {
+            const c = cellCenter({ x, y }, grid);
+
+            const [dx, dy] = [c.x * kx - box.x, c.y * ky - box.y];
+
+            const inside = ((dx * cos + dy * sin) / a) ** 2 + ((dy * cos - dx * sin) / b) ** 2 < 1;
+
+            if (inside || (x === home.x && y === home.y)) out.push(cellKey({ x, y }));
+        }
+
+    return out;
 }
 
 export function deriveTerrainMechanics(
@@ -91,42 +134,18 @@ export function deriveTerrainMechanics(
         }
     }
 
-    const unit = mapSize({ cols, rows }, grid);
-
     for (const stamp of scene.stamps) {
         const flags = STAMP_BLOCKING[stamp.t];
 
-        const cat = STAMP_CATALOG[scene.style][stamp.t];
+        if (!flags) continue;
 
-        if (!flags || !cat) continue;
+        for (const key of cellsUnder(scene, stamp, { cols, rows, grid })) {
+            if (key in battle.cellOverrides) continue;
 
-        const at = { x: (stamp.x / scene.size.w) * unit.width, y: (stamp.y / scene.size.h) * unit.height };
+            blocked.add(key);
 
-        // the footprint is a share of the long side, for a stamp of the base scale
-        const px = (cat.footprint * Math.max(scene.size.w, scene.size.h) * stamp.s) / cat.baseScale;
-
-        const radius = (px / 2 / scene.size.w) * unit.width;
-
-        const anchor = cellAtUnitPoint(at, grid);
-
-        const reach = Math.ceil(radius / UNIT) + 1;
-
-        for (let row = Math.max(0, anchor.y - reach); row <= Math.min(rows - 1, anchor.y + reach); row++)
-            for (let col = Math.max(0, anchor.x - reach); col <= Math.min(cols - 1, anchor.x + reach); col++) {
-                const key = `${col}:${row}`;
-
-                if (key in battle.cellOverrides) continue;
-
-                const c = cellCenter({ x: col, y: row }, grid);
-
-                const inside = (col === anchor.x && row === anchor.y) || Math.hypot(c.x - at.x, c.y - at.y) < radius;
-
-                if (!inside) continue;
-
-                blocked.add(key);
-
-                if (flags.sight) sight.add(key);
-            }
+            if (flags.sight) sight.add(key);
+        }
     }
 
     const artScene = {

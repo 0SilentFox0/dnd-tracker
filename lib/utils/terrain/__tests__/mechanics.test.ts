@@ -1,11 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
 
+import { STAMP_CATALOG } from '@/lib/constants/terrain/stamps';
 import { edgeKeyBetween } from '@/lib/utils/battle/grid/edge-keys';
 import { difficultSet, impassableSet } from '@/lib/utils/battle/grid/geometry';
 import { deriveTerrainMechanics } from '@/lib/utils/terrain/mechanics';
 import { emptyScene } from '@/lib/utils/terrain/scene';
+import { centredStamp } from '@/lib/utils/terrain/stamp-box';
 import type { TerrainCell } from '@/types/battle-grid';
-import type { TerrainScene } from '@/types/terrain';
+import type { TerrainScene, TerrainStamp } from '@/types/terrain';
 
 vi.mock('@/lib/constants/terrain', async (importActual) => {
     const actual = await importActual<typeof import('@/lib/constants/terrain')>();
@@ -17,10 +19,6 @@ vi.mock('@/lib/constants/terrain', async (importActual) => {
 
     return {
         ...actual,
-        STAMP_CATALOG: {
-            ...actual.STAMP_CATALOG,
-            color: Object.fromEntries(['mountain', 'tree', 'ruins', 'flower'].map((t) => [t, { variants: ['a'], baseScale: 0.4, footprint: 0.5 }])),
-        },
         getMaterial: (id: string) =>
             (extra as unknown as Record<string, never>)[id] ?? actual.getMaterial(id),
     };
@@ -46,6 +44,15 @@ function cov(count: number, values: number[][]): Float32Array {
     );
 
     return out;
+}
+
+/** A stamp whose picture has its middle at the point and whose footprint is `cells` wide. */
+function stampAt(scene: TerrainScene, t: string, x: number, y: number, cells = 0.5): TerrainStamp {
+    const { baseScale, footprint } = STAMP_CATALOG.color[t];
+
+    const s = (cells * 16 * baseScale) / (footprint * Math.max(scene.size.w, scene.size.h));
+
+    return centredStamp(scene, { t, v: 0, x, y, s, r: 0 });
 }
 
 describe('deriveTerrainMechanics', () => {
@@ -144,10 +151,7 @@ describe('deriveTerrainMechanics', () => {
     it('blocking stamps feed blocked and sightBlocked by footprint', () => {
         const scene = sceneOf([]);
 
-        scene.stamps = [
-            { t: 'mountain', v: 0, x: 24, y: 8, s: 0.1, r: 0 },
-            { t: 'flower', v: 0, x: 8, y: 8, s: 1, r: 0 },
-        ];
+        scene.stamps = [stampAt(scene, 'mountain', 24, 8), { t: 'gone', v: 0, x: 8, y: 8, s: 1, r: 0 }];
 
         const r = deriveTerrainMechanics({ scene, coverage: new Float32Array(0) });
 
@@ -158,10 +162,7 @@ describe('deriveTerrainMechanics', () => {
     it('ruins block movement only and trees are cover only', () => {
         const scene = sceneOf([]);
 
-        scene.stamps = [
-            { t: 'ruins', v: 0, x: 8, y: 8, s: 0.1, r: 0 },
-            { t: 'tree', v: 0, x: 24, y: 8, s: 0.1, r: 0 },
-        ];
+        scene.stamps = [stampAt(scene, 'ruins', 8, 8), stampAt(scene, 'tree', 24, 8)];
 
         const r = deriveTerrainMechanics({ scene, coverage: new Float32Array(0) });
 
@@ -172,7 +173,7 @@ describe('deriveTerrainMechanics', () => {
     it('a large stamp covers neighbouring cells', () => {
         const scene = sceneOf([]);
 
-        scene.stamps = [{ t: 'mountain', v: 0, x: 16, y: 8, s: 0.5, r: 0 }];
+        scene.stamps = [stampAt(scene, 'mountain', 16, 8, 1.25)];
 
         expect(deriveTerrainMechanics({ scene, coverage: new Float32Array(0) }).blocked).toEqual(['0:0', '1:0']);
     });
@@ -180,8 +181,7 @@ describe('deriveTerrainMechanics', () => {
     it('a stamp blocks as many cells as it is drawn over: its size follows the long side of the map', () => {
         const scene = emptyScene('battle', { w: 160, h: 160 }, 'color', 1, 'grass');
 
-        // half of the long side at the base scale: 5 cells wide
-        scene.stamps = [{ t: 'mountain', v: 0, x: 72, y: 72, s: 0.4, r: 0 }];
+        scene.stamps = [stampAt(scene, 'mountain', 72, 72, 5)];
 
         const { blocked } = deriveTerrainMechanics({ scene, coverage: new Float32Array(0) });
 
@@ -193,7 +193,7 @@ describe('deriveTerrainMechanics', () => {
     it("cell overrides unblock stamped cells ('none' and a plain material)", () => {
         const scene = sceneOf([]);
 
-        scene.stamps = [{ t: 'mountain', v: 0, x: 16, y: 8, s: 0.5, r: 0 }];
+        scene.stamps = [stampAt(scene, 'mountain', 16, 8, 1.25)];
 
         scene.battle!.cellOverrides = { '0:0': 'none', '1:0': 'grass' };
 
@@ -210,7 +210,7 @@ describe('deriveTerrainMechanics', () => {
 
         scene.battle = { ...scene.battle!, cols: 4, rows: 2 };
 
-        scene.stamps = [{ t: 'mountain', v: 0, x: 100, y: 40, s: 1, r: 0 }];
+        scene.stamps = [stampAt(scene, 'mountain', 100, 40, 5)];
 
         const r = deriveTerrainMechanics({ scene, coverage: new Float32Array(0), grid: 'hex' });
 

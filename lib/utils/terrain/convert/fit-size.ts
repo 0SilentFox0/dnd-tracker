@@ -5,6 +5,7 @@ import { mapSize } from '@/lib/utils/battle/grid/layout';
 import { clipScene, emptyScene } from '@/lib/utils/battle/map-art/scene';
 import type { ConvertMap } from '@/lib/utils/terrain/convert/from-map-art';
 import { createMaskSet, type MaskSet } from '@/lib/utils/terrain/mask/layers';
+import { stampMiddle } from '@/lib/utils/terrain/stamp-box';
 import type { TerrainBattle, TerrainScene } from '@/types/terrain';
 
 interface Opened {
@@ -81,7 +82,11 @@ export function fitBattleScene({ scene, masks }: Opened, map: ConvertMap): Opene
             y: s.y * scale.y,
             s: s.t.startsWith(LEGACY_STAMP_PREFIX) ? s.s : s.s * longSide,
         }))
-        .filter((s) => s.x < size.w && s.y < size.h);
+        .filter((s) => {
+            const { x, y } = stampMiddle({ style: scene.style, size }, s);
+
+            return x < size.w && y < size.h;
+        });
 
     return {
         scene: { ...scene, size, stamps, masks: [], battle: clipBattle(battle, map) },

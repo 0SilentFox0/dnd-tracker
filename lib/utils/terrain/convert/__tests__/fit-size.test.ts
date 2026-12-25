@@ -78,6 +78,16 @@ describe('fitBattleScene', () => {
         expect(scene.stamps.map((s) => s.t)).toEqual(['boulder']);
     });
 
+    it('a smaller map keeps the stamps whose picture has its middle inside, wherever they stand', () => {
+        const opened = painted('square');
+
+        const boulder = (y: number) => ({ t: 'boulder', v: 0, x: 40, y, s: 2, r: 0 });
+
+        opened.scene.stamps = [boulder(50), boulder(60)];
+
+        expect(fitBattleScene(opened, { cols: 3, rows: 3, grid: 'square' }).scene.stamps.map((s) => s.y)).toEqual([50]);
+    });
+
     it('stamps keep their drawn size: catalog ones are sized by the long side, legacy ones by the cell', () => {
         const { scene } = fitBattleScene(painted('square'), { cols: 8, rows: 4, grid: 'square' });
 

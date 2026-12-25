@@ -8,6 +8,7 @@ import { MAX_TERRAIN_STAMPS } from '@/lib/constants/terrain/limits';
 import type { HistoryStep } from '@/lib/utils/terrain/history';
 import { type Dab, type DirtyRect, paintDab, strokeDabs, unionRects } from '@/lib/utils/terrain/mask/brush';
 import { createTileLog } from '@/lib/utils/terrain/mask/tiles';
+import { centredStamp, stampMiddle } from '@/lib/utils/terrain/stamp-box';
 import { createStampIndex, scatterStamps, type StampIndex } from '@/lib/utils/terrain/stamps';
 import type { TerrainScene } from '@/types/terrain';
 
@@ -47,9 +48,18 @@ interface Stroke {
     index: { of: TerrainScene['stamps']; stamps: StampIndex } | null;
 }
 
-/** The scene with the stamps of one more point of the stroke, or null when none fits there. */
+/**
+ * The scene with the stamps of one more point of the stroke, or null when none fits there. On a battle map the brush
+ * places the middle of the picture, elsewhere the foot.
+ */
 function sprayed(scene: TerrainScene, stroke: Stroke, { center, type, brush }: { center: TerrainPoint; type: string; brush: TerrainBrush }): TerrainScene | null {
-    if (stroke.index?.of !== scene.stamps) stroke.index = { of: scene.stamps, stamps: createStampIndex(scene.stamps) };
+    const flat = scene.mode === 'battle';
+
+    if (stroke.index?.of !== scene.stamps)
+        stroke.index = {
+            of: scene.stamps,
+            stamps: createStampIndex(flat ? scene.stamps.map((s) => stampMiddle(scene, s)) : scene.stamps),
+        };
 
     const { index } = stroke;
 
@@ -67,7 +77,7 @@ function sprayed(scene: TerrainScene, stroke: Stroke, { center, type, brush }: {
 
     if (added.length === 0) return null;
 
-    const stamps = [...scene.stamps, ...added];
+    const stamps = [...scene.stamps, ...(flat ? added.map((s) => centredStamp(scene, s)) : added)];
 
     index.stamps.add(added);
     index.of = stamps;

@@ -939,7 +939,7 @@ exports[`useTerrainEditor: golden script > battle, ink 1`] = `
     "materials": "dirt,stone,water,snow,swamp,tundra,deep-water,grass",
     "revision": 884,
     "same": true,
-    "scene": "c0e0120e3b5bcb55",
+    "scene": "58c3b03597771c51",
     "stamps": 32,
     "tool": [
       "stamp",
