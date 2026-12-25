@@ -1,0 +1,661 @@
+[
+ {
+  "columns": {
+   "id": "boss-1-0",
+   "sourceType": "unit",
+   "sourceId": "boss",
+   "side": "enemy",
+   "controlledBy": "dm",
+   "orderIndex": 0,
+   "isPending": false,
+   "extraTurnOf": null,
+   "currentHp": 90,
+   "tempHp": 0,
+   "maxHp": 90,
+   "morale": 0,
+   "status": "active",
+   "initiative": 30,
+   "hasUsedAction": false,
+   "hasUsedBonusAction": false,
+   "hasUsedReaction": false,
+   "hasExtraTurn": false
+  },
+  "snapshot": {
+   "basicInfo": {
+    "instanceNumber": 1,
+    "instanceId": "boss-0",
+    "name": "Boss #1"
+   },
+   "abilities": {
+    "level": 5,
+    "baseInitiative": 30,
+    "strength": 18,
+    "dexterity": 12,
+    "constitution": 16,
+    "intelligence": 10,
+    "wisdom": 14,
+    "charisma": 16,
+    "modifiers": {
+     "strength": 4,
+     "dexterity": 1,
+     "constitution": 3,
+     "intelligence": 0,
+     "wisdom": 2,
+     "charisma": 3
+    },
+    "proficiencyBonus": 3,
+    "race": "",
+    "system": {
+     "key": "wfrp",
+     "data": {
+      "characteristics": {
+       "base": {
+        "ws": 30,
+        "bs": 30,
+        "s": 30,
+        "t": 30,
+        "i": 30,
+        "ag": 30,
+        "dex": 30,
+        "int": 30,
+        "wp": 30,
+        "fel": 30
+       },
+       "advances": {
+        "ws": 0,
+        "bs": 0,
+        "s": 0,
+        "t": 0,
+        "i": 0,
+        "ag": 0,
+        "dex": 0,
+        "int": 0,
+        "wp": 0,
+        "fel": 0
+       },
+       "move": 4,
+       "skillAdvances": {},
+       "fate": 0,
+       "extraWounds": 0,
+       "talents": {},
+       "ledger": [],
+       "spentArchived": 0
+      },
+      "stats": {
+       "sb": 3,
+       "ag": 30,
+       "tb": 3,
+       "ap": {
+        "head": 0,
+        "arm": 0,
+        "body": 0,
+        "leg": 0
+       },
+       "diseases": 0
+      }
+     }
+    },
+    "creatureType": "dragon"
+   },
+   "combatStats": {
+    "armorClass": 15,
+    "speed": 24,
+    "gridSize": 1,
+    "minTargets": 1,
+    "maxTargets": 1
+   },
+   "spellcasting": {
+    "spellSlots": {
+     "universal": {
+      "max": 3
+     }
+    },
+    "knownSpells": [
+     "bolt"
+    ]
+   },
+   "battleData": {
+    "attacks": [
+     {
+      "id": "boss-attack-0",
+      "name": "Claw",
+      "type": "melee",
+      "attackBonus": 6,
+      "damageDice": "2d6+4",
+      "damageType": "slashing"
+     }
+    ],
+    "equippedArtifacts": [],
+    "resolvedAbilities": []
+   }
+  },
+  "state": {
+   "activeEffects": [],
+   "abilityUsage": {},
+   "pendingExtraActions": 0,
+   "spellSlotsCurrent": {
+    "universal": 3
+   }
+  },
+  "snapshotHash": "15e117b8aff13fe64d5c31416e4501c8f609bfac"
+ },
+ {
+  "columns": {
+   "id": "grunt-1-0",
+   "sourceType": "unit",
+   "sourceId": "grunt",
+   "side": "ally",
+   "controlledBy": "dm",
+   "orderIndex": 1,
+   "isPending": false,
+   "extraTurnOf": null,
+   "currentHp": 20,
+   "tempHp": 0,
+   "maxHp": 20,
+   "morale": 0,
+   "status": "active",
+   "initiative": 30,
+   "hasUsedAction": false,
+   "hasUsedBonusAction": false,
+   "hasUsedReaction": false,
+   "hasExtraTurn": false
+  },
+  "snapshot": {
+   "basicInfo": {
+    "instanceNumber": 1,
+    "instanceId": "grunt-0",
+    "name": "Grunt #1"
+   },
+   "abilities": {
+    "level": 5,
+    "baseInitiative": 30,
+    "strength": 18,
+    "dexterity": 12,
+    "constitution": 16,
+    "intelligence": 10,
+    "wisdom": 14,
+    "charisma": 16,
+    "modifiers": {
+     "strength": 4,
+     "dexterity": 1,
+     "constitution": 3,
+     "intelligence": 0,
+     "wisdom": 2,
+     "charisma": 3
+    },
+    "proficiencyBonus": 3,
+    "race": "",
+    "system": {
+     "key": "wfrp",
+     "data": {
+      "characteristics": {
+       "base": {
+        "ws": 30,
+        "bs": 30,
+        "s": 30,
+        "t": 30,
+        "i": 30,
+        "ag": 30,
+        "dex": 30,
+        "int": 30,
+        "wp": 30,
+        "fel": 30
+       },
+       "advances": {
+        "ws": 0,
+        "bs": 0,
+        "s": 0,
+        "t": 0,
+        "i": 0,
+        "ag": 0,
+        "dex": 0,
+        "int": 0,
+        "wp": 0,
+        "fel": 0
+       },
+       "move": 4,
+       "skillAdvances": {},
+       "fate": 0,
+       "extraWounds": 0,
+       "talents": {},
+       "ledger": [],
+       "spentArchived": 0
+      },
+      "stats": {
+       "sb": 3,
+       "ag": 30,
+       "tb": 3,
+       "ap": {
+        "head": 0,
+        "arm": 0,
+        "body": 0,
+        "leg": 0
+       },
+       "diseases": 0
+      }
+     }
+    }
+   },
+   "combatStats": {
+    "armorClass": 15,
+    "speed": 24,
+    "gridSize": 1,
+    "minTargets": 1,
+    "maxTargets": 1
+   },
+   "spellcasting": {
+    "spellSlots": {
+     "universal": {
+      "max": 3
+     }
+    },
+    "knownSpells": [
+     "bolt"
+    ]
+   },
+   "battleData": {
+    "attacks": [
+     {
+      "id": "grunt-attack-0",
+      "name": "Claw",
+      "type": "melee",
+      "attackBonus": 6,
+      "damageDice": "2d6+4",
+      "damageType": "slashing"
+     }
+    ],
+    "equippedArtifacts": [],
+    "resolvedAbilities": []
+   }
+  },
+  "state": {
+   "activeEffects": [],
+   "abilityUsage": {},
+   "pendingExtraActions": 0,
+   "spellSlotsCurrent": {
+    "universal": 3
+   }
+  },
+  "snapshotHash": "a8da76b04c0f1f421c8bc53f6e31bb8ca6a3cfdf"
+ },
+ {
+  "columns": {
+   "id": "victim-1-0",
+   "sourceType": "unit",
+   "sourceId": "victim",
+   "side": "ally",
+   "controlledBy": "dm",
+   "orderIndex": 2,
+   "isPending": false,
+   "extraTurnOf": null,
+   "currentHp": 18,
+   "tempHp": 0,
+   "maxHp": 20,
+   "morale": 0,
+   "status": "active",
+   "initiative": 30,
+   "hasUsedAction": false,
+   "hasUsedBonusAction": false,
+   "hasUsedReaction": false,
+   "hasExtraTurn": false
+  },
+  "snapshot": {
+   "basicInfo": {
+    "instanceNumber": 1,
+    "instanceId": "victim-0",
+    "name": "Victim #1"
+   },
+   "abilities": {
+    "level": 5,
+    "baseInitiative": 30,
+    "strength": 18,
+    "dexterity": 12,
+    "constitution": 16,
+    "intelligence": 10,
+    "wisdom": 14,
+    "charisma": 16,
+    "modifiers": {
+     "strength": 4,
+     "dexterity": 1,
+     "constitution": 3,
+     "intelligence": 0,
+     "wisdom": 2,
+     "charisma": 3
+    },
+    "proficiencyBonus": 3,
+    "race": "",
+    "system": {
+     "key": "wfrp",
+     "data": {
+      "characteristics": {
+       "base": {
+        "ws": 30,
+        "bs": 30,
+        "s": 30,
+        "t": 30,
+        "i": 30,
+        "ag": 30,
+        "dex": 30,
+        "int": 30,
+        "wp": 30,
+        "fel": 30
+       },
+       "advances": {
+        "ws": 0,
+        "bs": 0,
+        "s": 0,
+        "t": 0,
+        "i": 0,
+        "ag": 0,
+        "dex": 0,
+        "int": 0,
+        "wp": 0,
+        "fel": 0
+       },
+       "move": 4,
+       "skillAdvances": {},
+       "fate": 0,
+       "extraWounds": 0,
+       "talents": {},
+       "ledger": [],
+       "spentArchived": 0
+      },
+      "stats": {
+       "sb": 3,
+       "ag": 30,
+       "tb": 3,
+       "ap": {
+        "head": 0,
+        "arm": 0,
+        "body": 0,
+        "leg": 0
+       },
+       "diseases": 0
+      }
+     }
+    }
+   },
+   "combatStats": {
+    "armorClass": 15,
+    "speed": 24,
+    "gridSize": 1,
+    "minTargets": 1,
+    "maxTargets": 1
+   },
+   "spellcasting": {
+    "spellSlots": {
+     "universal": {
+      "max": 3
+     }
+    },
+    "knownSpells": [
+     "bolt"
+    ]
+   },
+   "battleData": {
+    "attacks": [
+     {
+      "id": "victim-attack-0",
+      "name": "Claw",
+      "type": "melee",
+      "attackBonus": 6,
+      "damageDice": "2d6+4",
+      "damageType": "slashing"
+     }
+    ],
+    "equippedArtifacts": [],
+    "resolvedAbilities": []
+   }
+  },
+  "state": {
+   "activeEffects": [
+    {
+     "id": "tired-1",
+     "name": "tired-1",
+     "type": "condition",
+     "duration": 10,
+     "effects": [
+      {
+       "type": "exhaustion",
+       "value": 3
+      }
+     ],
+     "appliedAt": {
+      "round": 1,
+      "timestamp": "1970-01-01T00:00:00.000Z"
+     },
+     "exhaustionVariant": "2014",
+     "exhaustionHpHalved": 20,
+     "abilityEffects": [
+      {
+       "kind": "modifyStat",
+       "stat": "speed",
+       "percent": -100
+      },
+      {
+       "kind": "flag",
+       "flag": "disadvantage"
+      },
+      {
+       "kind": "flag",
+       "flag": "saveDisadvantage",
+       "abilities": "all"
+      }
+     ]
+    },
+    {
+     "id": "tired-2",
+     "name": "tired-2",
+     "type": "condition",
+     "duration": 10,
+     "effects": [
+      {
+       "type": "exhaustion",
+       "value": 2
+      }
+     ],
+     "appliedAt": {
+      "round": 1,
+      "timestamp": "1970-01-01T00:00:00.000Z"
+     },
+     "exhaustionVariant": "2014"
+    },
+    {
+     "id": "grab",
+     "name": "grab",
+     "type": "condition",
+     "duration": 10,
+     "effects": [
+      {
+       "type": "grappled",
+       "value": 0
+      }
+     ],
+     "appliedAt": {
+      "round": 1,
+      "timestamp": "1970-01-01T00:00:00.000Z"
+     },
+     "abilityKey": "core:grapple:boss-1-0",
+     "source": {
+      "participantId": "boss-1-0",
+      "name": "Boss"
+     }
+    }
+   ],
+   "abilityUsage": {},
+   "pendingExtraActions": 0,
+   "spellSlotsCurrent": {
+    "universal": 3
+   }
+  },
+  "snapshotHash": "ca41ac4ec6ebeffaedded987e4f160ae13af7325"
+ },
+ {
+  "columns": {
+   "id": "food-1-0",
+   "sourceType": "unit",
+   "sourceId": "food",
+   "side": "ally",
+   "controlledBy": "dm",
+   "orderIndex": 3,
+   "isPending": false,
+   "extraTurnOf": null,
+   "currentHp": 40,
+   "tempHp": 0,
+   "maxHp": 40,
+   "morale": 0,
+   "status": "active",
+   "initiative": 30,
+   "hasUsedAction": false,
+   "hasUsedBonusAction": false,
+   "hasUsedReaction": false,
+   "hasExtraTurn": false
+  },
+  "snapshot": {
+   "basicInfo": {
+    "instanceNumber": 1,
+    "instanceId": "food-0",
+    "name": "Food #1"
+   },
+   "abilities": {
+    "level": 5,
+    "baseInitiative": 30,
+    "strength": 18,
+    "dexterity": 12,
+    "constitution": 16,
+    "intelligence": 10,
+    "wisdom": 14,
+    "charisma": 16,
+    "modifiers": {
+     "strength": 4,
+     "dexterity": 1,
+     "constitution": 3,
+     "intelligence": 0,
+     "wisdom": 2,
+     "charisma": 3
+    },
+    "proficiencyBonus": 3,
+    "race": "",
+    "system": {
+     "key": "wfrp",
+     "data": {
+      "characteristics": {
+       "base": {
+        "ws": 30,
+        "bs": 30,
+        "s": 30,
+        "t": 30,
+        "i": 30,
+        "ag": 30,
+        "dex": 30,
+        "int": 30,
+        "wp": 30,
+        "fel": 30
+       },
+       "advances": {
+        "ws": 0,
+        "bs": 0,
+        "s": 0,
+        "t": 0,
+        "i": 0,
+        "ag": 0,
+        "dex": 0,
+        "int": 0,
+        "wp": 0,
+        "fel": 0
+       },
+       "move": 4,
+       "skillAdvances": {},
+       "fate": 0,
+       "extraWounds": 0,
+       "talents": {},
+       "ledger": [],
+       "spentArchived": 0
+      },
+      "stats": {
+       "sb": 3,
+       "ag": 30,
+       "tb": 3,
+       "ap": {
+        "head": 0,
+        "arm": 0,
+        "body": 0,
+        "leg": 0
+       },
+       "diseases": 0
+      }
+     }
+    }
+   },
+   "combatStats": {
+    "armorClass": 15,
+    "speed": 24,
+    "gridSize": 1,
+    "minTargets": 1,
+    "maxTargets": 1
+   },
+   "spellcasting": {
+    "spellSlots": {
+     "universal": {
+      "max": 3
+     }
+    },
+    "knownSpells": [
+     "bolt"
+    ]
+   },
+   "battleData": {
+    "attacks": [
+     {
+      "id": "food-attack-0",
+      "name": "Claw",
+      "type": "melee",
+      "attackBonus": 6,
+      "damageDice": "2d6+4",
+      "damageType": "slashing"
+     }
+    ],
+    "equippedArtifacts": [],
+    "resolvedAbilities": []
+   }
+  },
+  "state": {
+   "activeEffects": [
+    {
+     "id": "gulp",
+     "name": "gulp",
+     "type": "condition",
+     "duration": 10,
+     "effects": [
+      {
+       "type": "restrained",
+       "value": 0
+      }
+     ],
+     "appliedAt": {
+      "round": 1,
+      "timestamp": "1970-01-01T00:00:00.000Z"
+     },
+     "source": {
+      "participantId": "boss-1-0",
+      "name": "Boss"
+     },
+     "offMap": {
+      "mode": "engulfed",
+      "hostId": "boss-1-0",
+      "regurgitate": {
+       "damage": 10,
+       "dc": 15
+      }
+     }
+    }
+   ],
+   "abilityUsage": {},
+   "pendingExtraActions": 0,
+   "spellSlotsCurrent": {
+    "universal": 3
+   }
+  },
+  "snapshotHash": "77e511878e9352b4a17155932f8f09606b587d8d"
+ }
+]

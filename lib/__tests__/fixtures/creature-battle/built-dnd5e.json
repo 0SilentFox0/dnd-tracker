@@ -1,0 +1,281 @@
+[
+ {
+  "abilities": {
+   "baseInitiative": 1,
+   "charisma": 16,
+   "constitution": 16,
+   "cr": 8,
+   "creatureType": "dragon",
+   "damageModel": "5e",
+   "dexterity": 12,
+   "initiative": 1,
+   "intelligence": 10,
+   "level": 5,
+   "modifiers": {
+    "charisma": 3,
+    "constitution": 3,
+    "dexterity": 1,
+    "intelligence": 0,
+    "strength": 4,
+    "wisdom": 2
+   },
+   "proficiencyBonus": 3,
+   "race": "",
+   "saveProficiencies": [
+    "constitution",
+    "wisdom"
+   ],
+   "size": "large",
+   "strength": 18,
+   "wisdom": 14
+  },
+  "actionFlags": {
+   "hasExtraTurn": false,
+   "hasUsedAction": false,
+   "hasUsedBonusAction": false,
+   "hasUsedReaction": false
+  },
+  "basicInfo": {
+   "battleId": "b1",
+   "controlledBy": "dm",
+   "id": "boss-1-0",
+   "instanceId": "boss-0",
+   "instanceNumber": 1,
+   "name": "Boss #1",
+   "side": "enemy",
+   "sourceId": "boss",
+   "sourceType": "unit",
+   "xp": 3900
+  },
+  "battleData": {
+   "abilityUsage": {},
+   "activeEffects": [],
+   "attacks": [
+    {
+     "attackBonus": 6,
+     "damageDice": "2d6+4",
+     "damageType": "slashing",
+     "id": "boss-attack-0",
+     "name": "Claw",
+     "type": "melee"
+    }
+   ],
+   "equippedArtifacts": [],
+   "lairResistances": 1,
+   "languages": [
+    "draconic"
+   ],
+   "legendary": {
+    "actions": 3,
+    "actionsLeft": 3,
+    "resistLeft": 2
+   },
+   "pendingExtraActions": 0,
+   "pools": {
+    "pool:spell:storm": {
+     "label": "storm",
+     "max": 2,
+     "recharge": 5,
+     "rest": null
+    }
+   },
+   "resolvedAbilities": [],
+   "system": {
+    "data": {
+     "ext": {
+      "lair": {
+       "active": false,
+       "baseResistances": 2
+      }
+     }
+    },
+    "key": "d20"
+   }
+  },
+  "combatStats": {
+   "armorClass": 15,
+   "currentHp": 90,
+   "gridSize": 1,
+   "maxHp": 90,
+   "maxTargets": 1,
+   "minTargets": 1,
+   "speed": 30,
+   "status": "active",
+   "tempHp": 0
+  },
+  "spellcasting": {
+   "grants": [
+    {
+     "spellId": "bolt"
+    },
+    {
+     "castLevel": 3,
+     "cost": 1,
+     "pool": "pool:spell:storm",
+     "spellId": "storm"
+    }
+   ],
+   "knownSpells": [
+    "bolt",
+    "storm"
+   ],
+   "spellAttackBonus": 7,
+   "spellSaveDC": 14,
+   "spellSlots": {},
+   "spellcastingAbility": "charisma"
+  }
+ },
+ {
+  "abilities": {
+   "baseInitiative": 1,
+   "charisma": 16,
+   "constitution": 16,
+   "dexterity": 12,
+   "initiative": 1,
+   "intelligence": 10,
+   "level": 5,
+   "modifiers": {
+    "charisma": 3,
+    "constitution": 3,
+    "dexterity": 1,
+    "intelligence": 0,
+    "strength": 4,
+    "wisdom": 2
+   },
+   "proficiencyBonus": 3,
+   "race": "",
+   "strength": 18,
+   "wisdom": 14
+  },
+  "actionFlags": {
+   "hasExtraTurn": false,
+   "hasUsedAction": false,
+   "hasUsedBonusAction": false,
+   "hasUsedReaction": false
+  },
+  "basicInfo": {
+   "battleId": "b1",
+   "controlledBy": "dm",
+   "id": "grunt-1-0",
+   "instanceId": "grunt-0",
+   "instanceNumber": 1,
+   "name": "Grunt #1",
+   "side": "enemy",
+   "sourceId": "grunt",
+   "sourceType": "unit"
+  },
+  "battleData": {
+   "abilityUsage": {},
+   "activeEffects": [],
+   "attacks": [
+    {
+     "attackBonus": 6,
+     "damageDice": "2d6+4",
+     "damageType": "slashing",
+     "id": "grunt-attack-0",
+     "name": "Claw",
+     "type": "melee"
+    }
+   ],
+   "equippedArtifacts": [],
+   "pendingExtraActions": 0,
+   "resolvedAbilities": []
+  },
+  "combatStats": {
+   "armorClass": 15,
+   "currentHp": 20,
+   "gridSize": 1,
+   "maxHp": 20,
+   "maxTargets": 1,
+   "minTargets": 1,
+   "speed": 30,
+   "status": "active",
+   "tempHp": 0
+  },
+  "spellcasting": {
+   "knownSpells": [
+    "bolt"
+   ],
+   "spellSaveDC": 16,
+   "spellSlots": {
+    "universal": {
+     "current": 3,
+     "max": 3
+    }
+   }
+  }
+ },
+ {
+  "abilities": {
+   "baseInitiative": 0,
+   "charisma": 10,
+   "constitution": 10,
+   "dexterity": 10,
+   "initiative": 0,
+   "intelligence": 10,
+   "level": 1,
+   "modifiers": {
+    "charisma": 0,
+    "constitution": 0,
+    "dexterity": 0,
+    "intelligence": 0,
+    "strength": 0,
+    "wisdom": 0
+   },
+   "proficiencyBonus": 2,
+   "race": "",
+   "strength": 10,
+   "wisdom": 10
+  },
+  "actionFlags": {
+   "hasExtraTurn": false,
+   "hasUsedAction": false,
+   "hasUsedBonusAction": false,
+   "hasUsedReaction": false
+  },
+  "basicInfo": {
+   "battleId": "b1",
+   "controlledBy": "dm",
+   "id": "inline:x:1",
+   "instanceId": "inline:x-0",
+   "instanceNumber": 1,
+   "name": "Rat",
+   "side": "enemy",
+   "sourceId": "inline:x",
+   "sourceType": "unit"
+  },
+  "battleData": {
+   "abilityUsage": {},
+   "activeEffects": [],
+   "attacks": [],
+   "equippedArtifacts": [],
+   "pendingExtraActions": 0,
+   "resolvedAbilities": [],
+   "summonLife": {
+    "spellId": ""
+   },
+   "summonedBy": "boss-1-0"
+  },
+  "combatStats": {
+   "armorClass": 10,
+   "currentHp": 3,
+   "gridSize": 1,
+   "maxHp": 3,
+   "maxTargets": 1,
+   "minTargets": 1,
+   "speed": 0,
+   "status": "active",
+   "tempHp": 0
+  },
+  "spellcasting": {
+   "knownSpells": [],
+   "spellSaveDC": 11,
+   "spellSlots": {
+    "universal": {
+     "current": 3,
+     "max": 3
+    }
+   }
+  }
+ }
+]
