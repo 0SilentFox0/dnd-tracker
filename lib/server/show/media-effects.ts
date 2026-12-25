@@ -3,6 +3,7 @@ import { discardGeneratedImage } from '@/lib/ai/generated-images';
 import { prisma } from '@/lib/db';
 import type { JsonValue } from '@/lib/server/assistant/types';
 import { readShowState } from '@/lib/server/show/show-store';
+import { shownImageUrls } from '@/lib/utils/show/deck-files';
 
 /** Recheck live references after commit; owned path checks stay in the existing cleanup. */
 export async function runShowMediaCleanup(payload: JsonValue): Promise<void> {
@@ -14,11 +15,7 @@ export async function runShowMediaCleanup(payload: JsonValue): Promise<void> {
     for (const url of urls) {
         const show = await readShowState(campaignId);
 
-        if (
-            show?.slide?.imageUrl === url ||
-            show?.cover?.slide.imageUrl === url ||
-            show?.nextImageUrl === url
-        )
+        if (shownImageUrls(show).includes(url) || show?.nextImageUrl === url)
             continue;
 
         const pending = await prisma.assistantReceipt.findMany({

@@ -13,6 +13,14 @@ export const slideImageUrls = (slides: FileSlide[]): string[] =>
         ...overlayUrls(s),
     ]);
 
+/** Files the screen still draws: the current slide and the curtain cover, which outlive their deck. */
+export const shownImageUrls = (
+    show: { slide: FileSlide | null; cover?: { slide: FileSlide } } | null
+): string[] =>
+    slideImageUrls(
+        [show?.slide, show?.cover?.slide].filter((s): s is FileSlide => !!s)
+    );
+
 export function mapSlideUrls(
     slide: Slide,
     map: (url: string) => string

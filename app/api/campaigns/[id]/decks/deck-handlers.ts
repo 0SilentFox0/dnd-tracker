@@ -36,7 +36,10 @@ import { errorResponse } from '@/lib/utils/api/api-response';
 import { withDM } from '@/lib/utils/api/as-dm';
 import { parseBody } from '@/lib/utils/api/parse-body';
 import { limitUploadTicket } from '@/lib/utils/api/upload-limit';
-import { removedSlideUrls, slideImageUrls } from '@/lib/utils/show/deck-files';
+import {
+    removedSlideUrls,
+    shownImageUrls,
+} from '@/lib/utils/show/deck-files';
 import { applyShowCommand } from '@/lib/utils/show/show-command';
 import type { ShowState, Slide } from '@/types/show';
 
@@ -49,7 +52,7 @@ async function removeUnusedFiles(
     const removed = removedSlideUrls(
         slides.before,
         slides.remaining,
-        slideImageUrls(show?.slide ? [show.slide] : [])
+        shownImageUrls(show)
     );
 
     if (removed.length === 0) return;
