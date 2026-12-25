@@ -6,6 +6,7 @@ import {
     ParticipantSide,
     SYSTEM_ACTOR,
 } from '@/lib/constants/battle';
+import { textRef } from '@/lib/i18n/text-ref';
 import { placed } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import {
     deriveMazeView,
@@ -385,5 +386,46 @@ describe('журнал лабіринту: перетасовку не бачи�
 
     it('без лабіринту сцена та сама', () => {
         expect(maskMazeScene(scene, null)).toBe(scene);
+    });
+});
+
+describe('the shared entry of those who sit out', () => {
+    const skip = action(SYSTEM_ACTOR.actorId, {
+        targets: [
+            { participantId: 'near', participantName: 'Rat' },
+            { participantId: 'far', participantName: 'Ogre' },
+        ],
+        log: [
+            textRef('battleLog.turn.skipAsleepMany', { names: 'Rat, Ogre' }),
+        ],
+        resultText: 'Rat, Ogre are asleep',
+    });
+
+    const shown = {
+        targets: [{ participantId: 'near', participantName: 'Rat' }],
+        log: [textRef('battleLog.turn.skipAsleep', { name: 'Rat' })],
+        resultText: '',
+    };
+
+    it('names to a player only those they see', () => {
+        const view = playerView();
+
+        expect(maskMazeFxAction(view, skip)).toMatchObject(shown);
+
+        const scene = maskMazeScene(
+            {
+                battle: { battleLog: [skip] },
+                turn: { current: null, queue: [] },
+                roster: { allies: [], enemies: [] },
+            },
+            view
+        );
+
+        expect(scene.battle.battleLog).toMatchObject([shown]);
+        expect(JSON.stringify(scene.battle)).not.toContain('Ogre');
+    });
+
+    it('stays whole for the DM', () => {
+        expect(maskMazeFxAction(null, skip)).toBe(skip);
     });
 });

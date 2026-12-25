@@ -149,7 +149,9 @@
   },
   "turn": {
     "skipAsleep": "{name} is asleep — turn skipped",
+    "skipAsleepMany": "{names} are asleep — turns skipped",
     "skipWaking": "{name} is waking up — turn skipped",
+    "skipWakingMany": "{names} are waking up — turns skipped",
     "skipUnconscious": "{name} is unconscious — turn skipped",
     "recharged": "🔄 {pool} recharged ({roll})",
     "notRecharged": "🔄 {pool} did not recharge ({roll})",

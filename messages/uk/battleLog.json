@@ -149,7 +149,9 @@
   },
   "turn": {
     "skipAsleep": "{name} спить — хід пропущено",
+    "skipAsleepMany": "{names} сплять — хід пропущено",
     "skipWaking": "{name} прокидається — хід пропущено",
+    "skipWakingMany": "{names} прокидаються — хід пропущено",
     "skipUnconscious": "{name} непритомний — хід пропущено",
     "recharged": "🔄 {pool} перезарядилась ({roll})",
     "notRecharged": "🔄 {pool} не перезарядилась ({roll})",

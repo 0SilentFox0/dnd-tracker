@@ -95,6 +95,36 @@ describe('maze: пропуск ходів', () => {
         expect(out.scene.turnIndex).toBe(4);
     });
 
+    it('everybody who sits out a turn shares one entry per reason', () => {
+        const out = advanceTurn({
+            rules: DEFAULT_RULES,
+            participants: [
+                hero('h1'),
+                foe('s1', { dormant: true }),
+                foe('wake', { mazeWakeRound: 5 }),
+                foe('s2', { dormant: true }),
+                hero('h2'),
+            ],
+            pending: [],
+            scene,
+            map,
+        });
+
+        const skips = out.actions.filter((a) => a.targets.length > 0);
+
+        expect(
+            skips.map((a) => a.targets.map((t) => t.participantId))
+        ).toEqual([['s1', 's2'], ['wake']]);
+
+        expect(skips[0].log).toEqual([
+            textRef('battleLog.turn.skipAsleepMany', {
+                names: [
+                    ...skips[0].targets.map((t) => t.participantName),
+                ].join(', '),
+            }),
+        ]);
+    });
+
     it('отрута на сплячому не тикає', () => {
         const poison = makeEffect('poison', {
             type: 'debuff',

@@ -11,6 +11,7 @@ import {
     ParticipantSide,
     SYSTEM_ACTOR,
 } from '@/lib/constants/battle';
+import { sitOutKnownTo } from '@/lib/utils/battle/turn/sit-out-entry';
 import {
     filterQueueByView,
     type QueueEntry,
@@ -93,11 +94,13 @@ export function maskMazeFxAction(
     view: MazeView | null | undefined,
     action: BattleAction
 ): BattleAction {
-    const e = view?.disguiseOf
+    const renamed = view?.disguiseOf
         ? renameAction(action, view.disguiseOf, view.disguiseNames)
         : action;
 
-    if (!hidesFrom(view)) return e;
+    if (!hidesFrom(view)) return renamed;
+
+    const e = sitOutKnownTo(renamed, (id) => knows(view, id));
 
     const name = (id: string, current: string) =>
         knows(view, id) ? current : MAZE_UNKNOWN_NAME;
@@ -176,9 +179,9 @@ export function maskMazeScene<T extends MazeMaskable>(
         ...scene,
         battle: {
             ...scene.battle,
-            battleLog: (scene.battle.battleLog ?? []).filter((e) =>
-                mazeLogVisible(view, e)
-            ),
+            battleLog: (scene.battle.battleLog ?? [])
+                .filter((e) => mazeLogVisible(view, e))
+                .map((e) => sitOutKnownTo(e, (id) => knows(view, id))),
         },
         turn: {
             ...scene.turn,
