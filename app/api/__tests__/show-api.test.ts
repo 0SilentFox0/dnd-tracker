@@ -123,7 +123,7 @@ describe('show API', () => {
         await Promise.all(afterCallbacks.map((cb) => cb()));
         expect(trigger).toHaveBeenCalledWith('private-show-c1', 'show-state', {
             campaignId: 'c1',
-            show,
+            show: { ...show, nextImageUrl: null },
             seq: show.seq,
         });
     });
@@ -194,7 +194,7 @@ describe('show API', () => {
         expect((await post({ action: 'jump' })).status).toBe(400);
     });
 
-    it('GET для гравця: лише поточний слайд і наступна картинка, без кешу', async () => {
+    it('GET для гравця: лише поточний слайд, без наступної картинки й кешу', async () => {
         const state = {
             deckId: 'd1',
             deckTitle: 'Таверна',
@@ -214,7 +214,9 @@ describe('show API', () => {
             params: Promise.resolve({ id: 'c1' }),
         });
 
-        expect(await res.json()).toEqual({ show: state });
+        expect(await res.json()).toEqual({
+            show: { ...state, nextImageUrl: null },
+        });
         expect(res.headers.get('cache-control')).toBe('no-store');
         expect(prisma.slideDeck.findFirst).not.toHaveBeenCalled();
     });
