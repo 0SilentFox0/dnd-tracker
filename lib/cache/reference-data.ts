@@ -59,13 +59,23 @@ export async function getCachedUnits(campaignId: string) {
 export async function getCachedRaces(campaignId: string) {
     return referenceCache(
         campaignId,
-        async () =>
-            prisma.race.findMany({
-                omit: { abilities: true },
-                where: { campaignId },
-                orderBy: { createdAt: 'desc' },
-            }),
-        [cacheTags.races(campaignId)],
+        async () => {
+            const [races, traits] = await Promise.all([
+                prisma.race.findMany({
+                    omit: { abilities: true },
+                    where: { campaignId },
+                    orderBy: { createdAt: 'desc' },
+                }),
+                prisma.race.findMany({ where: { campaignId }, select: { id: true, abilities: true } }),
+            ]);
+
+            const counts = new Map(
+                traits.map(({ id, abilities }) => [id, Array.isArray(abilities) ? abilities.length : 0])
+            );
+
+            return races.map((race) => ({ ...race, abilityCount: counts.get(race.id) ?? 0 }));
+        },
+        ['races-v2', cacheTags.races(campaignId)],
         {
             tags: [cacheTags.races(campaignId)],
             revalidate: REFERENCE_REVALIDATE_SECONDS,

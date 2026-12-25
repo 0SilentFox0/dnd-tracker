@@ -26,6 +26,8 @@ export interface RacePassiveAbility {
 
 export interface Race {
     abilities?: Ability[];
+    /** Sent by the list, which leaves the abilities of the campaign's own rows out. */
+    abilityCount?: number;
     icon?: string | null;
     color?: string | null;
     abilityIssues?: ConversionIssue[];

@@ -53,3 +53,11 @@ describe('raceCatalogStats', () => {
         expect(stats).toEqual({ races: 4, traits: 3, types: 2 });
     });
 });
+
+describe('raceCatalogStats of list rows', () => {
+    it('takes the count the list sends over the abilities it may lack', () => {
+        const rows = [{ abilityCount: 3 }, { abilityCount: 1, abilities: [{}] }] as never;
+
+        expect(raceCatalogStats(rows).traits).toBe(4);
+    });
+});

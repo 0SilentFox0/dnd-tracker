@@ -24,7 +24,7 @@ export function raceCatalogStats(races: Race[]): RaceCatalogStats {
 
         if (type) types.add(type);
 
-        traits += race.abilities?.length ?? 0;
+        traits += race.abilityCount ?? race.abilities?.length ?? 0;
     }
 
     return { races: races.length, traits, types: types.size };
