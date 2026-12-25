@@ -71,14 +71,32 @@ async function handHeroesToDms(tx: Prisma.TransactionClient, userId: string) {
     return heroes.map((hero) => hero.campaign.dmUserId);
 }
 
+/** Files outlive the DB commit, so a failed plan only leaves orphans to clean up by hand */
+async function sweepFiles(userId: string, campaignIds: string[], deps: Deps) {
+    const plan = await (deps.planStorage ?? planUserStorage)(
+        userId,
+        campaignIds
+    ).catch((e) => {
+        console.error('[account-delete] storage plan failed, files remain', {
+            userId,
+            campaignIds,
+            error: errorName(e),
+        });
+
+        return [] as StoragePlan;
+    });
+
+    await (deps.removeFiles ?? removeStoragePlan)(plan).catch((e) =>
+        console.warn('[account-delete] storage cleanup failed', errorName(e))
+    );
+}
+
 export async function deleteAccount(
     userId: string,
     deps: Deps = {},
     opts: { by?: 'self' | 'admin' } = {}
 ): Promise<{ deletedCampaigns: number }> {
     const removeAuthUser = deps.removeAuthUser ?? removeAuthUserById;
-
-    const removeFiles = deps.removeFiles ?? removeStoragePlan;
 
     // a blocked deletion must not cost the user their subscription, so check before cancelling (the transaction re-checks under lock)
     const preBlocking = await findBlockingTemplates(userId);
@@ -199,31 +217,8 @@ export async function deleteAccount(
         );
     }
 
-    // files outlive the DB commit, so a failed plan only leaves orphans to clean up by hand
-    const sweep = async (ids: string[]) => {
-        const plan = await (deps.planStorage ?? planUserStorage)(
-            userId,
-            ids
-        ).catch((e) => {
-            console.error('[account-delete] storage plan failed, files remain', {
-                userId,
-                campaignIds: ids,
-                error: errorName(e),
-            });
-
-            return [] as StoragePlan;
-        });
-
-        await removeFiles(plan).catch((e) =>
-            console.warn(
-                '[account-delete] storage cleanup failed',
-                errorName(e)
-            )
-        );
-    };
-
     // personal files are few and go while a retry is still possible
-    await sweep([]);
+    await sweepFiles(userId, [], deps);
 
     // keyed by userId (not the users row) so a retry after the commit still runs it
     await (deps.reassignParticipants ?? reassignUserParticipants)(userId).catch(
@@ -239,7 +234,7 @@ export async function deleteAccount(
         (error: unknown) => ({ error })
     );
 
-    if (campaignIds.length) await sweep(campaignIds);
+    if (campaignIds.length) await sweepFiles(userId, campaignIds, deps);
 
     if (authFailure) throw authFailure.error;
 
