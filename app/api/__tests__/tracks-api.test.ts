@@ -50,6 +50,7 @@ vi.mock('@/lib/db', () => ({
             deleteMany: vi.fn(),
         },
         campaignTrackPlaylistItem: { deleteMany: vi.fn() },
+        $queryRaw: vi.fn(async () => []),
         $transaction: vi.fn(async (callback: unknown) =>
             typeof callback === 'function'
                 ? callback({
