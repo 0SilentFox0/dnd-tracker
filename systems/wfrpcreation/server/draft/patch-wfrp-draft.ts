@@ -5,6 +5,7 @@ import { wfrpDraftIdentitySchema } from './wfrp-draft-schema';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { BODY_LIMITS } from '@/lib/constants/body-limits';
 import { CharacterStatus } from '@/lib/constants/characters';
+import { updatePendingDraft } from '@/lib/server/characters/draft-store';
 import {
     type CampaignAccessResult,
     errorResponse,
@@ -14,6 +15,7 @@ import {
     resolveAvatarForPersistence,
 } from '@/lib/server/systems/kit';
 import { loadOwned } from '@/lib/utils/api/load-owned';
+import { toInputJson } from '@/lib/utils/common/json';
 
 export async function patchWfrpDraft(
     request: Request,
@@ -28,7 +30,6 @@ export async function patchWfrpDraft(
                 campaignId: true,
                 controlledBy: true,
                 status: true,
-                goals: true,
             },
         }),
         campaignId,
@@ -56,16 +57,15 @@ export async function patchWfrpDraft(
     if (!avatar.ok)
         return errorResponse(avatar.message, 400, undefined, avatar.params);
 
-    const updated = await prisma.character.update({
-        where: { id: characterId },
-        data: {
-            name: data.name,
-            alignment: data.alignment ?? null,
-            background: data.background ?? null,
-            goals: mergeDraftGoals(character.goals, data.goals),
-            avatar: avatar.avatar,
-        },
-    });
+    const result = await updatePendingDraft(characterId, (current) => ({
+        name: data.name,
+        alignment: data.alignment ?? null,
+        background: data.background ?? null,
+        goals: toInputJson(mergeDraftGoals(current.goals, data.goals)),
+        avatar: avatar.avatar,
+    }));
 
-    return NextResponse.json(updated);
+    return 'error' in result
+        ? errorResponse(result.error, result.status)
+        : NextResponse.json(result.updated);
 }

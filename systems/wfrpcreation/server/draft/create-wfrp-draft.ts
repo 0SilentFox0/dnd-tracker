@@ -11,7 +11,7 @@ import { CampaignRole } from '@/lib/constants/campaigns';
 import { CharacterStatus, CharacterType } from '@/lib/constants/characters';
 import { EMPTY_INVENTORY } from '@/lib/server/characters/core/empty-inventory';
 import { resolveCharacterOwner } from '@/lib/server/characters/core/resolve-character-owner';
-import { lockPlayerDrafts } from '@/lib/server/characters/draft-lock';
+import { insertPlayerDraft } from '@/lib/server/characters/draft-store';
 import {
     type CampaignAccessResult,
     errorResponse,
@@ -21,6 +21,7 @@ import {
     resolveAvatarForPersistence,
 } from '@/lib/server/systems/kit';
 import { heroInitiativeRange } from '@/lib/utils/battle/kit';
+import { toInputJson } from '@/lib/utils/common/json';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import {
     editionOf,
@@ -153,7 +154,6 @@ export async function createWfrpDraft(
         avatar: avatar.avatar,
         dmOwner,
         reject,
-        ownDrafts,
     });
 
     return result instanceof NextResponse ? result : NextResponse.json(result);
@@ -202,7 +202,6 @@ interface PersistArgs {
     avatar: string | null | undefined;
     dmOwner: { controlledBy: string } | null;
     reject(existing: number): string | null;
-    ownDrafts: Prisma.CharacterWhereInput;
 }
 
 async function persistDraft(args: PersistArgs) {
@@ -210,41 +209,56 @@ async function persistDraft(args: PersistArgs) {
 
     const campaignId = campaign.id;
 
+    const hero = {
+        name: data.name,
+        race: race.name,
+        class: '',
+        archetype: null,
+        alignment: data.alignment ?? null,
+        background: data.background ?? null,
+        goals: toInputJson(mergeDraftGoals(undefined, data.goals)),
+        characteristics: (await withStoredTalentStats(
+            prisma,
+            campaignId,
+            plan.characteristics
+        )) as Prisma.InputJsonValue,
+        experience: plan.experience,
+        initiative: heroInitiativeRange(campaign.rules).min,
+        avatar: avatar ?? undefined,
+    };
+
+    const inventory = {
+        ...(plan.wealth && {
+            gold: plan.wealth.coin === 'gp' ? plan.wealth.amount : 0,
+            silver: plan.wealth.coin === 'sp' ? plan.wealth.amount : 0,
+            copper: plan.wealth.coin === 'cp' ? plan.wealth.amount : 0,
+        }),
+        items: args.items,
+    };
+
+    if (!dmOwner) {
+        const result = await insertPlayerDraft({
+            campaignId,
+            userId,
+            reject: args.reject,
+            data: hero,
+            inventory,
+        });
+
+        return 'error' in result
+            ? errorResponse(result.error, 400)
+            : result.created;
+    }
+
     return prisma.$transaction(async (tx) => {
-        if (!dmOwner) {
-            await lockPlayerDrafts(tx, campaignId, userId);
-
-            const rejection = args.reject(
-                await tx.character.count({ where: args.ownDrafts })
-            );
-
-            if (rejection) return errorResponse(rejection, 400);
-        }
-
         const created = await tx.character.create({
             data: {
-                name: data.name,
-                race: race.name,
-                class: '',
-                archetype: null,
-                alignment: data.alignment ?? null,
-                background: data.background ?? null,
-                goals: mergeDraftGoals(undefined, data.goals),
+                ...hero,
                 campaignId,
                 type: data.owner?.type ?? CharacterType.PLAYER,
-                status: dmOwner
-                    ? CharacterStatus.ACTIVE
-                    : CharacterStatus.PENDING,
-                controlledBy: dmOwner?.controlledBy ?? userId,
+                status: CharacterStatus.ACTIVE,
+                controlledBy: dmOwner.controlledBy,
                 level: 1,
-                characteristics: (await withStoredTalentStats(
-                    tx,
-                    campaignId,
-                    plan.characteristics
-                )) as Prisma.InputJsonValue,
-                experience: plan.experience,
-                initiative: heroInitiativeRange(campaign.rules).min,
-                avatar: avatar ?? undefined,
             },
         });
 
@@ -252,12 +266,7 @@ async function persistDraft(args: PersistArgs) {
             data: {
                 characterId: created.id,
                 ...EMPTY_INVENTORY,
-                ...(plan.wealth && {
-                    gold: plan.wealth.coin === 'gp' ? plan.wealth.amount : 0,
-                    silver: plan.wealth.coin === 'sp' ? plan.wealth.amount : 0,
-                    copper: plan.wealth.coin === 'cp' ? plan.wealth.amount : 0,
-                }),
-                items: args.items,
+                ...inventory,
             },
         });
 

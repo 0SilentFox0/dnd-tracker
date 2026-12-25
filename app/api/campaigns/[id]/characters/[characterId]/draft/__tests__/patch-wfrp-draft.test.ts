@@ -13,14 +13,19 @@ vi.mock('@/lib/supabase/avatar-storage', () => ({
         avatar: a,
     })),
 }));
-vi.mock('@/lib/db', () => ({
-    prisma: {
+vi.mock('@/lib/db', () => {
+    const db = {
         character: {
             findUnique: vi.fn(),
             update: vi.fn(async () => ({ id: 'a' })),
         },
-    },
-}));
+        $queryRaw: vi.fn(async () => []),
+    };
+
+    return {
+        prisma: { ...db, $transaction: (fn: (tx: typeof db) => unknown) => fn(db) },
+    };
+});
 
 const stored = {
     campaignId: 'camp',

@@ -73,7 +73,7 @@ export const updateD20Draft: SystemDrafts['update'] = async (
             : await startingSlots(campaignId, { level: 1, race: data.race }));
 
     const result = await updatePendingDraft(characterId, (current) => ({
-        ...draftFields(data, campaign.rules, character.goals, {
+        ...draftFields(data, campaign.rules, current.goals, {
             characteristics: current.characteristics,
             fields: { ...asClass?.fields, ...choices.fields },
         }),

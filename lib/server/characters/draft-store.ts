@@ -38,10 +38,13 @@ export async function insertPlayerDraft(params: {
         Prisma.CharacterUncheckedCreateInput,
         'campaignId' | 'type' | 'status' | 'controlledBy' | 'level'
     >;
+    inventory?: Partial<
+        Omit<Prisma.CharacterInventoryUncheckedCreateInput, 'characterId'>
+    >;
 }): Promise<
     { error: string } | { created: Prisma.CharacterGetPayload<object> }
 > {
-    const { campaignId, userId, reject, data } = params;
+    const { campaignId, userId, reject, data, inventory } = params;
 
     return prisma.$transaction(async (tx) => {
         await lockPlayerDrafts(tx, campaignId, userId);
@@ -64,7 +67,7 @@ export async function insertPlayerDraft(params: {
         });
 
         await tx.characterInventory.create({
-            data: { characterId: created.id, ...EMPTY_INVENTORY },
+            data: { characterId: created.id, ...EMPTY_INVENTORY, ...inventory },
         });
 
         return { created };
@@ -106,6 +109,7 @@ export async function updatePendingDraft(
     characterId: string,
     buildData: (current: {
         characteristics: Prisma.JsonValue;
+        goals: Prisma.JsonValue;
     }) => Prisma.CharacterUncheckedUpdateInput
 ): Promise<DraftUpdateOutcome> {
     return prisma.$transaction(async (tx) => {
@@ -113,7 +117,7 @@ export async function updatePendingDraft(
 
         const current = await tx.character.findUnique({
             where: { id: characterId },
-            select: { status: true, characteristics: true },
+            select: { status: true, characteristics: true, goals: true },
         });
 
         if (!current)
