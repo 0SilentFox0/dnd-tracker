@@ -52,3 +52,21 @@ describe('useMarkerFields colour', () => {
         });
     });
 });
+
+describe('useMarkerFields text after a failed save', () => {
+    it.each([
+        ['setNote', 'commitNote', { dmNote: 'trap' }],
+        ['setDescription', 'commitDescription', { description: 'trap' }],
+    ] as const)('%s: the next blur sends it again', async (set, commit, data) => {
+        const { hook, mutateOk } = setup(null);
+
+        mutateOk.mockResolvedValueOnce(false);
+
+        act(() => hook.result.current[set]('trap'));
+        await act(async () => hook.result.current[commit]());
+        await act(async () => hook.result.current[commit]());
+
+        expect(mutateOk).toHaveBeenCalledTimes(2);
+        expect(mutateOk).toHaveBeenLastCalledWith({ id: 'm1', data });
+    });
+});

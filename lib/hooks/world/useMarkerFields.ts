@@ -56,23 +56,31 @@ export function useMarkerFields({ marker, editor, select }: Options) {
         fillOpacityCommit.schedule(value);
     };
 
-    const commitNote = () => {
-        const next = note.trim();
+    // a refused save is forgotten, so the next blur sends the text again
+    const commitText = async (
+        text: string,
+        saved: { current: string },
+        toData: (value: string | null) => UpdateWorldMarkerData
+    ) => {
+        const next = text.trim();
 
-        if (next === savedNote.current) return;
+        const before = saved.current;
 
-        savedNote.current = next;
-        void save({ dmNote: next || null });
+        if (next === before) return;
+
+        saved.current = next;
+
+        if (!(await save(toData(next || null))) && saved.current === next)
+            saved.current = before;
     };
 
-    const commitDescription = () => {
-        const next = description.trim();
+    const commitNote = () =>
+        void commitText(note, savedNote, (dmNote) => ({ dmNote }));
 
-        if (next === savedDescription.current) return;
-
-        savedDescription.current = next;
-        void save({ description: next || null });
-    };
+    const commitDescription = () =>
+        void commitText(description, savedDescription, (value) => ({
+            description: value,
+        }));
 
     const pickColor = (c: string | null) => {
         setColor(c);

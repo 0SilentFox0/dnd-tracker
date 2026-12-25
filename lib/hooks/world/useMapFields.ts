@@ -61,10 +61,15 @@ export function useMapFields({
     );
 
     const commitRadius = () => {
-        if (radius === lastRadius.current) return;
+        const before = lastRadius.current;
+
+        if (radius === before) return;
 
         lastRadius.current = radius;
-        void save({ revealRadius: radius });
+        void save({ revealRadius: radius }).then((ok) => {
+            if (!ok && lastRadius.current === radius)
+                lastRadius.current = before;
+        });
     };
 
     const replaceImage = async (file: File) => {
