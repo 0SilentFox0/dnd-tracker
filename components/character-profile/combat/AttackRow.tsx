@@ -49,6 +49,18 @@ function StatButton({
     );
 }
 
+/** A figure with no lines behind it opens nothing */
+function useBreakdownPanel(detail: Record<Panel, { total: SheetTotal }>) {
+    const [open, setOpen] = useState<Panel | null>(null);
+
+    const toggle = (panel: Panel) => {
+        if (detail[panel].total.lines.length)
+            setOpen((v) => (v === panel ? null : panel));
+    };
+
+    return { open, toggle };
+}
+
 export function AttackRow({
     attack: a,
     index,
@@ -80,17 +92,12 @@ export function AttackRow({
             },
         });
 
-    const [open, setOpen] = useState<Panel | null>(null);
-
     const detail: Record<Panel, { title: string; total: SheetTotal }> = {
         hit: { title: t('toHit'), total: a.toHit },
         damage: { title: t('avgDamage'), total: a.avgDamage },
     };
 
-    const toggle = (panel: Panel) => {
-        if (detail[panel].total.lines.length)
-            setOpen((v) => (v === panel ? null : panel));
-    };
+    const { open, toggle } = useBreakdownPanel(detail);
 
     const Icon = a.kind === AttackType.RANGED ? Crosshair : Swords;
 
