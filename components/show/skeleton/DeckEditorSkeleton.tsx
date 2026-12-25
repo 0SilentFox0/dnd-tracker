@@ -1,6 +1,6 @@
 import { useTranslations } from 'next-intl';
 
-import { Bone } from '@/components/common/skeleton';
+import { Bone, RoutePending } from '@/components/common/skeleton';
 import { HudPage } from '@/components/hud/page';
 
 const THUMBS = 6;
@@ -22,6 +22,7 @@ export function DeckEditorSkeleton() {
                 aria-label={t('detail')}
                 className="contents"
             >
+                <RoutePending />
                 <div
                     data-slot="skeleton-editor-header"
                     className="flex items-center gap-2 border-b border-hud-rule bg-hud-panel px-3 py-2 sm:gap-3 sm:px-4 sm:py-3 lg:shrink-0"

@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 
+import { RoutePending } from './RoutePending';
+
 import { HudPage } from '@/components/hud/page';
 import { cn } from '@/lib/utils';
 
@@ -20,6 +22,7 @@ export function SkeletonPage({
     return (
         <HudPage width={width} className={cn('print:hidden', className)}>
             <div role="status" aria-busy="true" aria-label={label} className="space-y-3">
+                <RoutePending />
                 {children}
             </div>
         </HudPage>

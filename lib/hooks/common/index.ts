@@ -69,6 +69,7 @@ export { useNavigateFresh } from './useNavigateFresh';
 export { useIsNotFound, useMarkNotFound } from './useNotFoundMarker';
 export { useNotify, useOptionalNotify } from './useNotify';
 export { useNow } from './useNow';
+export { useMarkRoutePending, usePageArriving } from './usePageArriving';
 export { usePageHidden } from './usePageHidden';
 export {
     offsetPager,

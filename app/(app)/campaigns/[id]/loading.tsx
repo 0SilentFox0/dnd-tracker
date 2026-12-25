@@ -11,6 +11,7 @@ import ShowLoading from './show/loading';
 
 import { AcquaintancesSkeleton } from '@/components/acquaintances/skeleton/AcquaintancesSkeleton';
 import { CampaignDashboardSkeleton } from '@/components/campaigns/skeleton/CampaignDashboardSkeleton';
+import { RoutePending } from '@/components/common/skeleton';
 
 const ROUTES: [RegExp, () => React.ReactNode][] = [
     [/^\/character\/(new|draft)$/, CharacterNewLoading],
@@ -27,7 +28,7 @@ const SCENES = /^\/(world|battles\/[^/]+)$/;
 export default function Loading() {
     const path = usePathname().replace(/^\/campaigns\/[^/]+/, '');
 
-    if (SCENES.test(path)) return null;
+    if (SCENES.test(path)) return <RoutePending />;
 
     const Match = ROUTES.find(([re]) => re.test(path))?.[1];
 

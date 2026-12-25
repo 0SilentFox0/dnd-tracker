@@ -2,7 +2,7 @@ import { useTranslations } from 'next-intl';
 
 import '@/components/scenario/book/scenario-book.css';
 import '@/components/scenario/desk/scenario-desk.css';
-import { Bone } from '@/components/common/skeleton';
+import { Bone, RoutePending } from '@/components/common/skeleton';
 import { scenarioFontClassName } from '@/components/scenario/book/fonts';
 import { cn } from '@/lib/utils';
 
@@ -26,6 +26,7 @@ export function ScenarioPageSkeleton() {
                 scenarioFontClassName
             )}
         >
+            <RoutePending />
             <div className="sb-bar">
                 <div className="sb-bar-in">
                     <Bone className="mr-auto h-6 w-56 max-w-full" />

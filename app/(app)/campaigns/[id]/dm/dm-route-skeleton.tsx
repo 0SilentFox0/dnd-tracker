@@ -40,6 +40,7 @@ import { AccordionListSkeleton } from '@/components/common/skeleton/AccordionLis
 import { ContentListSkeleton } from '@/components/common/skeleton/ContentListSkeleton';
 import { FormPageSkeleton } from '@/components/common/skeleton/FormPageSkeleton';
 import { GenericPageSkeleton } from '@/components/common/skeleton/GenericPageSkeleton';
+import { RoutePending } from '@/components/common/skeleton/RoutePending';
 
 const SkillsLoading = () => <AccordionListSkeleton />;
 
@@ -106,5 +107,5 @@ export function DmRouteSkeleton({ path }: { path: string }) {
 
     if (Match) return <Match />;
 
-    return SCENES.test(path) ? null : <GenericPageSkeleton />;
+    return SCENES.test(path) ? <RoutePending /> : <GenericPageSkeleton />;
 }

@@ -99,7 +99,7 @@
     "components/common/dialogs/ImportDialog.tsx#ImportDialog": 137,
     "components/common/entity/ActionsMenu.tsx#ActionsMenu": 145,
     "components/common/fields/FileDropZone.tsx#FileDropZone": 130,
-    "components/common/skeleton/FormPageSkeleton.tsx#FormPageSkeleton": 130,
+    "components/common/skeleton/FormPageSkeleton.tsx#FormPageSkeleton": 129,
     "components/content-copy/ContentCopyDialog.tsx#ContentCopyDialog": 130,
     "components/content-copy/PickStep.tsx#PickStep": 124,
     "components/content-import/compendium/steps/CategoriesStep.tsx#CategoriesStep": 134,

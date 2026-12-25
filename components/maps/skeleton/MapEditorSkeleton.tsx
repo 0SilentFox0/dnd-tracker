@@ -1,6 +1,6 @@
 import { useTranslations } from 'next-intl';
 
-import { Bone } from '@/components/common/skeleton';
+import { Bone, RoutePending } from '@/components/common/skeleton';
 
 /** Mirrors `MapEditorScreen`: viewport-height frame with a toolbar row and the canvas */
 export function MapEditorSkeleton() {
@@ -13,6 +13,7 @@ export function MapEditorSkeleton() {
             aria-label={t('detail')}
             className="flex h-[calc(100dvh-var(--app-header-h,89px)-3.5rem-var(--rail-bottom-active,0px))] min-h-0 flex-col gap-3 overflow-hidden p-3 print:hidden"
         >
+            <RoutePending />
             <div
                 data-slot="skeleton-map-toolbar"
                 className="flex shrink-0 items-center gap-2"

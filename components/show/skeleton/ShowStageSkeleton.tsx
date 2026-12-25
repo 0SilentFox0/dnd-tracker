@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useShowSkeletonViewer } from './show-skeleton-viewer';
 
 import { PlayerViewGuard } from '@/components/common/shell/PlayerViewGuard';
-import { Bone } from '@/components/common/skeleton';
+import { Bone, RoutePending } from '@/components/common/skeleton';
 import { HUD_FRAME_PANEL } from '@/components/hud/surface';
 import { usePlayerView } from '@/lib/hooks/common';
 import { useShowHostMode } from '@/lib/hooks/show';
@@ -60,6 +60,7 @@ export function ShowStageSkeleton() {
                     'min-[1280px]:grid-cols-[minmax(0,1fr)_380px] min-[1600px]:grid-cols-[minmax(0,1fr)_420px] min-[2200px]:grid-cols-[minmax(0,1fr)_480px]'
             )}
         >
+            <RoutePending />
             <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3">
                 {stage}
                 {hosting && (

@@ -1,6 +1,6 @@
 import { useTranslations } from 'next-intl';
 
-import { Bone } from '@/components/common/skeleton';
+import { Bone, RoutePending } from '@/components/common/skeleton';
 import { HUD_SURFACE } from '@/components/hud/surface';
 import { cn } from '@/lib/utils';
 
@@ -19,6 +19,7 @@ export function CharacterSheetSkeleton() {
             aria-label={t('character')}
             className={cn(HUD_SURFACE, 'pb-[calc(env(safe-area-inset-bottom,0px)+3rem)] print:hidden')}
         >
+            <RoutePending />
             <div className="sheet-root relative mx-auto my-4 flex w-full flex-col rounded-xl border border-hud-line bg-hud-page/60 p-2.5">
                 <div
                     data-slot="skeleton-sheet-topbar"

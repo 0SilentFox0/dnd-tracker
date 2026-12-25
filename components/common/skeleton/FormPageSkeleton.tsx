@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { Bone } from './Bone';
+import { RoutePending } from './RoutePending';
 
 import { HudFormPage } from '@/components/hud/form';
 import { cn } from '@/lib/utils';
@@ -40,6 +41,16 @@ function PanelSkeleton({
             ))}
         </div>
     );
+}
+
+function TabBones({ tabs, className }: { tabs: number; className?: string }) {
+    return Array.from({ length: tabs }, (_, i) => (
+        <Bone
+            key={i}
+            slot="skeleton-form-tab"
+            className={cn('h-10 w-28 shrink-0', className)}
+        />
+    ));
 }
 
 /** Same frame as `HudFormPage` + `HudForm`: head, tab rail or bar, field panel, optional preview aside and actions */
@@ -84,20 +95,19 @@ export function FormPageSkeleton({
 
     const wide = width === 'wide';
 
-    const tabBones = Array.from({ length: tabs }, (_, i) => (
-        <Bone
-            key={i}
-            slot="skeleton-form-tab"
+    const tabBones = (
+        <TabBones
+            tabs={tabs}
             className={cn(
-                'h-10 w-28 shrink-0',
                 layout === 'rail' && 'xl:w-full',
                 stretchTabs && 'sm:w-auto sm:flex-1'
             )}
         />
-    ));
+    );
 
     return (
         <div role="status" aria-busy="true" aria-label={t('form')}>
+            <RoutePending />
             <HudFormPage
                 width={width}
                 className={className}

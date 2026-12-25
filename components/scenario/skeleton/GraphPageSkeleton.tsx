@@ -1,6 +1,6 @@
 import { useTranslations } from 'next-intl';
 
-import { Bone, PageHeaderSkeleton } from '@/components/common/skeleton';
+import { Bone, PageHeaderSkeleton, RoutePending } from '@/components/common/skeleton';
 import { HudPage } from '@/components/hud/page';
 
 /** Mirrors `GraphPageClient`: wide page, header, graph canvas at the real height */
@@ -15,6 +15,7 @@ export function GraphPageSkeleton() {
                 aria-label={t('detail')}
                 className="space-y-3"
             >
+                <RoutePending />
                 <PageHeaderSkeleton actions={0} />
                 <div
                     data-slot="skeleton-graph-canvas"

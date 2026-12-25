@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl';
 
 import '@/components/scenario/book/scenario-book.css';
-import { Bone } from '@/components/common/skeleton';
+import { Bone, RoutePending } from '@/components/common/skeleton';
 import { scenarioFontClassName } from '@/components/scenario/book/fonts';
 import { cn } from '@/lib/utils';
 
@@ -21,6 +21,7 @@ export function ScenarioIndexSkeleton() {
                 scenarioFontClassName
             )}
         >
+            <RoutePending />
             <div className="sb-index">
                 <Bone className="mb-2.5 h-14 w-2/3 max-w-lg" />
                 <Bone className="mb-6 h-5 w-full max-w-md" />

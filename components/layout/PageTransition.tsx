@@ -9,10 +9,11 @@ import {
     ViewTransition,
 } from 'react';
 
+import { usePageArriving } from '@/lib/hooks/common';
+
 // stable React (tests) has no ViewTransition; Next's bundled canary does
 const Transition: ExoticComponent<{ default?: string; children?: ReactNode }> =
     ViewTransition ?? Fragment;
-
 
 interface PageTransitionProps {
     children: React.ReactNode;
@@ -21,6 +22,8 @@ interface PageTransitionProps {
 /** Radix Select's hideOthers() sets aria-hidden on this div; with focus still inside, the browser blocks the dropdown, so we strip it while focus is within. */
 export function PageTransition({ children }: PageTransitionProps) {
     const ref = useRef<HTMLDivElement>(null);
+
+    const arriving = usePageArriving();
 
     useEffect(() => {
         const el = ref.current;
@@ -49,7 +52,8 @@ export function PageTransition({ children }: PageTransitionProps) {
     }, []);
 
     return (
-        <Transition default="page-vt">
+        // React animates deferred values and refreshes too, and the page takes no clicks meanwhile
+        <Transition default={arriving ? 'page-vt' : 'none'}>
             <div ref={ref} className="page-transition">
                 {children}
             </div>
