@@ -12,7 +12,7 @@ vi.mock('@/lib/server/billing/entitlements', async () =>
 );
 vi.mock('@/lib/db', () => ({
     prisma: {
-        campaignMember: { findFirst: async () => ({ userId: 'dm' }) },
+        campaign: { findUnique: async () => ({ dmUserId: 'dm' }) },
         aiCredential: { findMany: async () => [{ provider: 'openai' }] },
     },
 }));

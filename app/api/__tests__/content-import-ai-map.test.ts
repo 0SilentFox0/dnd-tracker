@@ -29,7 +29,7 @@ vi.mock('@/lib/ai/dm-model', async (orig) => ({
 }));
 vi.mock('@/lib/db', () => ({
     prisma: {
-        campaignMember: { findFirst: async () => ({ userId: 'u' }) },
+        campaign: { findUnique: async () => ({ dmUserId: 'u' }) },
         aiCredential: { findMany: async () => [{ provider: 'openai' }] },
     },
 }));
