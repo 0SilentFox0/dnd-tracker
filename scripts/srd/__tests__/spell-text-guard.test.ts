@@ -163,6 +163,19 @@ describe('a spell of the pack does what its text says', () => {
         expect(missing(lost, NO_HEALING)).toEqual(NOTHING);
     });
 
+    it('a spell holds concentration exactly when its text says so', () => {
+        expect(
+            spells
+                .filter((s) => s.description.includes(' · Duration: '))
+                .filter(
+                    (s) =>
+                        s.concentration !==
+                        s.description.includes(' · Duration: Concentration')
+                )
+                .map(slugOf)
+        ).toEqual([]);
+    });
+
     it('every condition the text puts on somebody is applied', () => {
         const lost = (s: SpellRow) => {
             const data = JSON.stringify(mechanicsOf(s));

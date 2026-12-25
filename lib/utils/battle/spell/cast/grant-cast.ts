@@ -7,10 +7,15 @@ import {
 import { castGrantKey } from '@/lib/utils/battle/cast-tags';
 import type { ActionFlow } from '@/lib/utils/battle/common/action-flow';
 import { grantCastsOf } from '@/lib/utils/battle/spell/cast/effect-queries';
+import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { durationRef } from '@/lib/utils/duration/format';
 import { castPoolKey } from '@/lib/utils/items/pools';
 import { cantripTier } from '@/lib/utils/spells/model/dice';
-import type { InlineCast, SpellEffect } from '@/lib/utils/spells/model/schema';
+import type {
+    InlineCast,
+    SpellDefinition,
+    SpellEffect,
+} from '@/lib/utils/spells/model/schema';
 import type { BattleParticipant, SpellGrant } from '@/types/battle';
 
 interface GrantCastInput {
@@ -18,7 +23,7 @@ interface GrantCastInput {
     effects: SpellEffect[];
     casterId: string;
     targetIds: string[];
-    spell: { id: string; name: string };
+    spell: Pick<CastableSpell, 'id' | 'name' | 'definition'>;
     castId: string;
     round: number;
     concentrationOf?: SpellGrant['concentrationOf'];
@@ -27,12 +32,23 @@ interface GrantCastInput {
     casterLevel?: number;
 }
 
+/** A repeat of the spell's own dice grows by the slot as the first strike does, unless it names its own growth */
+const ownGrowth = (cast: InlineCast, own: SpellDefinition): number =>
+    cast.dice === own.dice && cast.dieSides === own.dieSides
+        ? (own.upcastDice ?? 0)
+        : 0;
+
 function scaledInline(
     cast: InlineCast,
+    own: SpellDefinition,
     steps: number,
     casterLevel: number
 ): InlineCast {
-    const { upcastDice = 0, cantripScaling, ...rest } = cast;
+    const {
+        upcastDice = ownGrowth(cast, own),
+        cantripScaling,
+        ...rest
+    } = cast;
 
     const dice = cantripScaling
         ? cast.dice * cantripTier(casterLevel)
@@ -98,7 +114,12 @@ export function applyGrantCasts({
             spellId: spell.id,
             key: castGrantKey(castId, index),
             label: effect.label,
-            inline: scaledInline(effect.cast, upcastSteps, casterLevel),
+            inline: scaledInline(
+                effect.cast,
+                spell.definition,
+                upcastSteps,
+                casterLevel
+            ),
             ...(effect.cost === 'movement'
                 ? { noAction: true as const, moveFeet: effect.moveFeet ?? 5 }
                 : { castCost: effect.cost }),

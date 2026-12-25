@@ -804,10 +804,8 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             },
         ],
     },
-    // no concentration in 2024; the bonus-action attack repeats while the weapon lasts (upcast dice stay on the first hit)
     'srd-2024_spiritual-weapon': {
         addAbilityMod: true,
-        concentration: false,
         spellEffects: [
             strike('force'),
             repeatDamage('Spiritual Weapon', 'bonusAction', {
@@ -815,6 +813,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
                 resolution: { kind: 'attack' },
                 dice: 1,
                 dieSides: 8,
+                upcastDice: 1,
                 addAbilityMod: true,
                 effects: [strike('force')],
             }),
@@ -1563,6 +1562,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
                 resolution: { kind: 'auto' },
                 dice: 2,
                 dieSides: 8,
+                upcastDice: 1,
                 effects: [strike('fire')],
             }),
         ],
@@ -1854,6 +1854,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
                 },
                 dice: 3,
                 dieSides: 10,
+                upcastDice: 1,
                 effects: [strike('lightning')],
             }),
         ],
@@ -1916,6 +1917,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
                 resolution: { kind: 'attack' },
                 dice: 3,
                 dieSides: 6,
+                upcastDice: 1,
                 effects: [strike('necrotic'), vampiricHeal],
             }),
         ],

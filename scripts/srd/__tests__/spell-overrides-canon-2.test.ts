@@ -96,7 +96,6 @@ describe('canon audit 2 spell overrides', () => {
         });
         expect(grant('vampiric-touch')).toMatchObject({ cost: 'action' });
         expect(grant('call-lightning')).toMatchObject({ cost: 'action' });
-        expect(get('spiritual-weapon').concentration).toBe(false);
     });
 
     it('Vampiric Touch heals half of the damage dealt', () => {

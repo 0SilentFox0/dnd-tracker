@@ -5040,6 +5040,7 @@
           },
           "dice": 3,
           "dieSides": 10,
+          "upcastDice": 1,
           "effects": [
             {
               "kind": "dealDamage",
@@ -15579,6 +15580,7 @@
           },
           "dice": 2,
           "dieSides": 8,
+          "upcastDice": 1,
           "effects": [
             {
               "kind": "dealDamage",
@@ -25415,7 +25417,7 @@
     },
     "dice": 1,
     "dieSides": 8,
-    "concentration": false,
+    "concentration": true,
     "ritual": false,
     "componentFlags": {
       "v": true,
@@ -25456,6 +25458,7 @@
           },
           "dice": 1,
           "dieSides": 8,
+          "upcastDice": 1,
           "addAbilityMod": true,
           "effects": [
             {
@@ -28023,6 +28026,7 @@
           },
           "dice": 3,
           "dieSides": 6,
+          "upcastDice": 1,
           "effects": [
             {
               "kind": "dealDamage",

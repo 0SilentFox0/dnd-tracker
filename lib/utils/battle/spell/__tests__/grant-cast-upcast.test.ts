@@ -34,7 +34,13 @@ const grant = (
 
 const run = (
     effects: SpellEffect[],
-    over: { level: number; castLevel: number; heroLevel?: number; option?: number }
+    over: {
+        level: number;
+        castLevel: number;
+        heroLevel?: number;
+        option?: number;
+        own?: Partial<CastableSpell['definition']>;
+    }
 ) => {
     const base = makeParticipant({ id: 'c', level: over.heroLevel });
 
@@ -58,6 +64,7 @@ const run = (
             resolution: { kind: 'auto' },
             effects,
             raceModifiers: [],
+            ...over.own,
         },
     };
 
@@ -91,6 +98,25 @@ describe('grantCast upcast, cantrip tiers and choice', () => {
         ).toBe(5);
         expect(
             run(effects, { level: 2, castLevel: 2 })[0].inline?.dice
+        ).toBe(3);
+    });
+
+    it('a repeat of the own dice of the spell grows as the spell does', () => {
+        const own = { dice: 3, dieSides: 6 as const, upcastDice: 1 };
+
+        const diceAt = (
+            castLevel: number,
+            effect: GrantCastEffect,
+            spell: typeof own | { dice: number; dieSides: 6 } = own
+        ) => run([effect], { level: 3, castLevel, own: spell })[0].inline?.dice;
+
+        expect(diceAt(3, grant('Repeat'))).toBe(3);
+        expect(diceAt(5, grant('Repeat'))).toBe(5);
+        expect(diceAt(5, grant('Repeat', { upcastDice: 2 }))).toBe(7);
+        expect(diceAt(5, grant('Other dice', { dice: 1 }))).toBe(1);
+        expect(diceAt(5, grant('Other die', { dieSides: 8 }))).toBe(3);
+        expect(
+            diceAt(5, grant('Repeat'), { dice: 3, dieSides: 6 })
         ).toBe(3);
     });
 
