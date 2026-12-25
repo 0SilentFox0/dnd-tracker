@@ -7,6 +7,7 @@ import {
     effectKey,
     type EffectOwnership,
     isEffectInComposition,
+    needsTempHp,
 } from '@/lib/utils/abilities/registry/effects/ownership';
 import { SYSTEM_EFFECT_OWNERSHIP } from '@/lib/utils/abilities/registry/effects/system-rows';
 import {
@@ -19,6 +20,7 @@ import {
     type SystemSelection,
 } from '@/lib/utils/rules/systems/catalog';
 import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
+import { hasTempHp } from '@/lib/utils/rules/temp-hp';
 
 interface EffectNode {
     kind: string;
@@ -198,6 +200,18 @@ export function assertLimitsInComposition(
         throw new ContentError(API_ERRORS.LIMIT_OUTSIDE_COMPOSITION, 422);
 }
 
+function assertTempHpInSystem(
+    system: SystemSelection,
+    abilities: readonly EffectOwner[] | undefined,
+    existing: readonly EffectOwner[] = []
+): void {
+    const needs = (owners: readonly EffectOwner[] = []) =>
+        owners.some((a) => flatten(a.effects).some(needsTempHp));
+
+    if (needs(abilities) && !needs(existing) && !hasTempHp({ system }))
+        throw new ContentError(API_ERRORS.TEMP_HP_UNSUPPORTED, 422);
+}
+
 /** What a write to a row must pass. An import of units checks only effects: it carries the rest over as the source had it, the editor names what does not fit */
 export function assertAbilitiesFit(
     system: SystemSelection,
@@ -206,6 +220,7 @@ export function assertAbilitiesFit(
 ): void {
     assertEffectsInComposition(system, abilities, existing);
     assertLimitsInComposition(system, abilities, existing);
+    assertTempHpInSystem(system, abilities, existing);
 }
 
 /** Resource writes outside units: the rule system comes from the campaign the row is written to, loaded once per actor. */

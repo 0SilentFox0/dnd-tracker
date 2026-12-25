@@ -21,7 +21,7 @@ import {
     poolsOf,
 } from '@/lib/utils/characters/resources/pools';
 import { readResources } from '@/lib/utils/characters/resources/schema';
-import { ruleSystemOf } from '@/lib/utils/rules/systems';
+import { hasTempHp } from '@/lib/utils/rules/temp-hp';
 import type { ResolvedAbility } from '@/types/abilities';
 import type { AbilityPool, BattleParticipant } from '@/types/battle';
 
@@ -73,6 +73,14 @@ export async function editResourcesFor(
     if (!access.isDM && !ownerMayEdit(body, specs))
         throw new ContentError(API_ERRORS.FORBIDDEN, 403);
 
+    const tempHp = hasTempHp(rules);
+
+    if (
+        !tempHp &&
+        (body.tempHp !== undefined || body.hpChange?.kind === 'temp')
+    )
+        throw new ContentError(API_ERRORS.TEMP_HP_UNSUPPORTED, 400);
+
     if (!rules.outOfCombat.persistResources)
         throw new ContentError(API_ERRORS.OOC_RESOURCES_DISABLED, 409);
 
@@ -86,8 +94,6 @@ export async function editResourcesFor(
             ? (await buildCharacterParticipant(character, { maxLevel, rules }))
                   .participant
             : null;
-
-    const tempHp = ruleSystemOf(rules).resources?.tempHp !== false;
 
     const maxHp = built?.combatStats.maxHp;
 

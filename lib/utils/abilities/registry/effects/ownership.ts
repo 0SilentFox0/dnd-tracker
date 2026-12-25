@@ -5,6 +5,7 @@ import {
     composition,
     type SystemSelection,
 } from '@/lib/utils/rules/systems/catalog';
+import { hasTempHp } from '@/lib/utils/rules/temp-hp';
 
 export interface EffectOwnership {
     kinds: Readonly<Record<string, string>>;
@@ -14,6 +15,22 @@ export interface EffectOwnership {
 interface EffectLike {
     kind: string;
     flag?: unknown;
+}
+
+/** The effect gives temporary hit points or counts only while they last */
+export function needsTempHp(effect: EffectLike): boolean {
+    const { kind, temp, hpMode, whileTempHp } = effect as EffectLike & {
+        temp?: unknown;
+        hpMode?: unknown;
+        whileTempHp?: unknown;
+    };
+
+    return (
+        kind === 'tempHp' ||
+        (kind === 'hot' && temp === true) ||
+        (kind === 'transform' && hpMode === 'tempHp') ||
+        (kind === 'flag' && whileTempHp === true)
+    );
 }
 
 export const ownershipOf = (
@@ -110,5 +127,6 @@ export const isEffectInSystem = (
     system: SystemSelection,
     own: EffectOwnership
 ): boolean =>
-    !hasOwners(own) ||
-    isEffectInComposition(effect, compositionOf(system), own);
+    (!hasOwners(own) ||
+        isEffectInComposition(effect, compositionOf(system), own)) &&
+    (!needsTempHp(effect) || hasTempHp({ system }));

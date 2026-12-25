@@ -583,6 +583,7 @@
   "weaponReloading": "The weapon is reloading",
   "effectOutsideComposition": "The effect belongs to a module outside this campaign's rule system",
   "limitOutsideComposition": "The rules of this campaign have no such limit: a rest, a legendary action or a lair action",
+  "tempHpUnsupported": "The rules of this campaign have no temporary HP",
   "battleMapBackgroundInvalid": "The map background is not a valid image uploaded to this campaign",
   "battleMapConflict": "The map was changed elsewhere: reload the page to see the latest version",
   "terrainConflict": "The terrain was changed elsewhere: reload the page to see the latest version",

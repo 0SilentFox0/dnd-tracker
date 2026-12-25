@@ -30,6 +30,8 @@ export interface FieldMeta {
     /** Shared `abilityEditor.fields.*` label to reuse when the field name has none of its own. */
     labelKey?: string;
     visibleWhen?: (value: Record<string, unknown>) => boolean;
+    /** Not offered by rules without temporary hit points */
+    needsTempHp?: true;
     /** For `strings` over structured items: how an item is shown and how a typed token maps back (reusing the previous item keeps its other fields). */
     listCodec?: {
         show: (item: unknown) => string;
@@ -59,6 +61,13 @@ export const REQUIRED_DURATION_FIELD: FieldMeta = {
 };
 
 export const AMOUNT_FIELD: FieldMeta = { name: 'amount', input: 'amount' };
+
+export const tempHpToggle = (name: string): FieldMeta => ({
+    name,
+    input: 'toggle',
+    optional: true,
+    needsTempHp: true,
+});
 
 export interface LocalizedFieldMeta extends Omit<FieldMeta, 'options'> {
     label: string;

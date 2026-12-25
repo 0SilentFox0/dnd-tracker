@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label';
 import { NumberInput } from '@/components/ui/number-input';
 import { SelectField } from '@/components/ui/select-field';
 import { Switch } from '@/components/ui/switch';
+import { useAbilityComposition } from '@/lib/hooks/abilities/useAbilityComposition';
 import { useUnitsCompact } from '@/lib/hooks/units';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import { pruneEmpty } from '@/lib/utils/spells/editor/spell-only';
@@ -19,6 +20,29 @@ const CAP_MODES = ['targetLevel', 'casterLevel', 'fixed'] as const;
 
 const capMode = (cap: NonNullable<Transform['pick']>['maxCr']) =>
     typeof cap === 'number' ? 'fixed' : (cap ?? 'targetLevel');
+
+function HpModeField({
+    effect,
+    path,
+    onChange,
+}: SpellOnlyEditorProps<'transform'>) {
+    const { tempHp } = useAbilityComposition(useAbilityEditor().campaignId);
+
+    if (!tempHp && !effect.hpMode) return null;
+
+    return (
+        <SpellOnlyField
+            owner={{ kind: 'transform', effect, path }}
+            field={{
+                name: 'hpMode',
+                input: 'select',
+                options: ['pool', 'tempHp'],
+                optional: true,
+            }}
+            onChange={onChange}
+        />
+    );
+}
 
 export function TransformEditor({
     effect,
@@ -138,16 +162,7 @@ export function TransformEditor({
                     {t('spellEffects.fields.transform.perTarget')}
                 </Label>
             </div>
-            <SpellOnlyField
-                owner={owner}
-                field={{
-                    name: 'hpMode',
-                    input: 'select',
-                    options: ['pool', 'tempHp'],
-                    optional: true,
-                }}
-                onChange={onChange}
-            />
+            <HpModeField effect={effect} path={path} onChange={onChange} />
             <SpellOnlyField
                 owner={owner}
                 field={{ name: 'duration', input: 'duration' }}

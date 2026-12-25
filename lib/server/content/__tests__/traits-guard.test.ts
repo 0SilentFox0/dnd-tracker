@@ -9,6 +9,7 @@ vi.mock('@/lib/server/campaigns/rules', () => ({ loadRules }));
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { ContentError } from '@/lib/server/content/errors';
 import {
+    assertAbilitiesFit,
     assertCampaignEffects,
     assertEffectsInComposition,
     assertLimitsInComposition,
@@ -326,6 +327,48 @@ describe('assertLimitsInComposition', () => {
             message: API_ERRORS.LIMIT_OUTSIDE_COMPOSITION,
         });
         await assertCampaignEffects(mkActor(), perRest, perRest);
+    });
+});
+
+describe('assertTempHpInSystem', () => {
+    const refused = expect.objectContaining({
+        message: API_ERRORS.TEMP_HP_UNSUPPORTED,
+        status: 422,
+    });
+
+    const temp = ability({ kind: 'tempHp', amount: 5 });
+
+    const needy = [
+        temp,
+        ability({ kind: 'hot', healPerRound: 1, temp: true }),
+        ability({ kind: 'transform', hpMode: 'tempHp' }),
+        ability({ kind: 'randomOf', options: [{ kind: 'tempHp', amount: 5 }] }),
+    ];
+
+    it('a base without them takes no new effect that needs them', () => {
+        for (const abilities of needy) {
+            expect(() =>
+                assertAbilitiesFit({ key: 'wfrp' }, abilities)
+            ).toThrowError(refused);
+
+            for (const key of ['dnd5e', 'd20'])
+                expect(() =>
+                    assertAbilitiesFit({ key }, abilities)
+                ).not.toThrow();
+        }
+
+        expect(() =>
+            assertAbilitiesFit(
+                { key: 'wfrp' },
+                ability({ kind: 'hot', healPerRound: 1 })
+            )
+        ).not.toThrow();
+    });
+
+    it('a stored row keeps its own', () => {
+        expect(() =>
+            assertAbilitiesFit({ key: 'wfrp' }, temp, temp)
+        ).not.toThrow();
     });
 });
 

@@ -13,6 +13,7 @@ import type { Ruleset } from '@/lib/utils/rules';
 import { storedInspiration } from '@/lib/utils/rules/reroll-token-on';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { PersistOutcome } from '@/lib/utils/rules/systems/types';
+import { hasTempHp } from '@/lib/utils/rules/temp-hp';
 import type { BattleParticipant } from '@/types/battle';
 import type {
     CharacterResources,
@@ -131,7 +132,7 @@ function withHpState(
 
     const hp = currentHp(r, stats.maxHp);
 
-    const tempHp = r.tempHp ?? 0;
+    const tempHp = hasTempHp(rules) ? (r.tempHp ?? 0) : 0;
 
     if (hp > 0)
         return { ...p, combatStats: { ...stats, currentHp: hp, tempHp } };
@@ -248,7 +249,7 @@ export function battleResultOutcome(
 
     const next: CharacterResources = {
         ...r,
-        tempHp: dead ? undefined : tempHp,
+        tempHp: dead || !hasTempHp(rules) ? undefined : tempHp,
         dead: dead || undefined,
         slotsSpent: spentSlots(p),
         charges: battleCharges(r.charges, p),

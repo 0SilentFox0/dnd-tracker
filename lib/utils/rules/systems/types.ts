@@ -206,7 +206,7 @@ export interface RuleSystemDefinition {
     resources?: {
         seed?(characteristics: unknown): PoolValues;
         pools?: readonly ResourcePoolSpec[];
-        /** `false`: the system has no temp HP on the sheet */
+        /** `false`: the system has no temporary hit points, ask `hasTempHp`; no button, no edit and no effect gives them */
         tempHp?: false;
     };
     sheetTest: {

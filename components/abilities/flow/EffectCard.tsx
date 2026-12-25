@@ -21,6 +21,7 @@ import { useTranslator } from '@/lib/i18n/use-translator';
 import { changeEffectKind, newEffect } from '@/lib/utils/abilities/editor';
 import { getAtPath, setAtPath } from '@/lib/utils/abilities/editor-paths';
 import { EFFECT_REGISTRY } from '@/lib/utils/abilities/registry/effects';
+import type { FieldMeta } from '@/lib/utils/abilities/registry/fields';
 import type { Effect, EffectKind, Trigger } from '@/lib/utils/abilities/schema';
 
 interface EffectCardProps {
@@ -56,6 +57,10 @@ function RemoveButton({ onRemove }: { onRemove?: () => void }) {
     );
 }
 
+const isVisible = (field: FieldMeta, effect: Effect) =>
+    !field.visibleWhen ||
+    field.visibleWhen(effect as Record<string, unknown>);
+
 export function EffectCard({
     effect,
     trigger,
@@ -78,7 +83,7 @@ export function EffectCard({
 
     const kindErrors = errorsByPath[`${path}.kind`] ?? [];
 
-    const pickable = useAbilityComposition(campaignId).kinds(trigger);
+    const offer = useAbilityComposition(campaignId);
 
     const schoolFlag =
         effect.kind === 'flag' && effect.flag === 'spellTargeting';
@@ -115,7 +120,7 @@ export function EffectCard({
         );
     }
 
-    const shown = kinds ?? pickable;
+    const shown = kinds?.filter(offer.offersKind) ?? offer.kinds(trigger);
 
     const options = [
         ...(shown.includes(effect.kind) ? shown : [effect.kind, ...shown]).map(
@@ -152,8 +157,8 @@ export function EffectCard({
             def.fields
                 .filter(
                     (f) =>
-                        !f.visibleWhen ||
-                        f.visibleWhen(effect as Record<string, unknown>)
+                        isVisible(f, effect) &&
+                        offer.offersField(f, effect)
                 )
                 .map((f) => (
                     <FieldRenderer

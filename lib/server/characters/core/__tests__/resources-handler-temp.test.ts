@@ -1,0 +1,81 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import '@/lib/test/install-systems';
+import { API_ERRORS } from '@/lib/constants/api-errors';
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import type { Ruleset } from '@/lib/utils/rules/schema';
+import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
+
+const update = vi.fn();
+
+vi.mock('@/lib/db', () => ({
+    prisma: {
+        $transaction: (fn: (t: unknown) => unknown) =>
+            fn({ character: { update } }),
+    },
+}));
+vi.mock('@/lib/server/characters/battle-lock', () => ({
+    assertNotInActiveBattle: vi.fn(),
+}));
+vi.mock('@/lib/server/characters/lock', () => ({
+    lockCharacters: vi.fn(async () => new Map()),
+}));
+vi.mock('@/lib/server/characters/log', () => ({ writeCharacterLog: vi.fn() }));
+vi.mock('@/lib/server/characters/participant', () => ({
+    buildCharacterParticipant: vi.fn(async () => ({
+        participant: { combatStats: { maxHp: 12 } },
+    })),
+}));
+
+const { editResourcesFor } = await import('../resources-handler');
+
+const gate = (rules: Ruleset) =>
+    ({
+        access: {
+            userId: 'u',
+            isDM: true,
+            campaign: {
+                maxLevel: 20,
+                rules: {
+                    ...rules,
+                    outOfCombat: { ...rules.outOfCombat, persistResources: true },
+                },
+            },
+        },
+        character: { id: 'c1', campaignId: 'camp', resources: { hp: 4 } },
+    }) as never;
+
+const TEMP = [{ tempHp: 5 }, { hpChange: { kind: 'temp', amount: 5 } }] as const;
+
+describe('editResourcesFor temporary hit points', () => {
+    beforeEach(() => update.mockClear());
+
+    it.each(TEMP)('a base without them answers 400 to %j', async (body) => {
+        await expect(
+            editResourcesFor(gate(WFRP_RULES), body)
+        ).rejects.toMatchObject({
+            status: 400,
+            message: API_ERRORS.TEMP_HP_UNSUPPORTED,
+        });
+        expect(update).not.toHaveBeenCalled();
+    });
+
+    it('damage and healing still work there', async () => {
+        const out = await editResourcesFor(gate(WFRP_RULES), {
+            hpChange: { kind: 'damage', amount: 1 },
+        });
+
+        expect(out.resources).toMatchObject({ hp: 3 });
+    });
+
+    it.each(TEMP)('d20 and the bare base keep %j', async (body) => {
+        for (const rules of [
+            DEFAULT_RULES,
+            { ...DEFAULT_RULES, system: { key: 'd20' } },
+        ]) {
+            const out = await editResourcesFor(gate(rules), body);
+
+            expect(out.resources).toMatchObject({ tempHp: 5 });
+        }
+    });
+});

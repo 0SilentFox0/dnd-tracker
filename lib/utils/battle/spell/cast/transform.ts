@@ -1,4 +1,6 @@
 import { durationRounds } from '@/lib/utils/abilities/engine/core/duration';
+import { isEffectInSystem } from '@/lib/utils/abilities/registry/effects/ownership';
+import { SYSTEM_EFFECT_OWNERSHIP } from '@/lib/utils/abilities/registry/effects/system-rows';
 import type { SpellCastState } from '@/lib/utils/battle/spell/cast/state';
 import { formFor } from '@/lib/utils/battle/transform/form-rules';
 import type { TransformRequest } from '@/lib/utils/battle/transform/types';
@@ -18,7 +20,13 @@ export function transformRequests(
     concentrationOf?: TransformRequest['concentrationOf'],
     picked: { pickedId?: string; pickedIds?: Record<string, string> } = {}
 ): TransformRequest[] {
-    return effects.filter(isTransform).flatMap((e) => {
+    const { system } = state.flow.ctx.rules;
+
+    const forms = effects
+        .filter(isTransform)
+        .filter((e) => isEffectInSystem(e, system, SYSTEM_EFFECT_OWNERSHIP));
+
+    return forms.flatMap((e) => {
         const rounds = durationRounds(e.duration, state.caster, state.rng);
 
         return state.targetIds

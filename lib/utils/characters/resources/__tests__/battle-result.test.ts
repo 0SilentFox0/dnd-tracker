@@ -7,6 +7,7 @@ import {
     applyCharacterResources,
     battleResultLogData,
 } from '@/lib/utils/characters/resources/battle';
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
 import type { BattleParticipant } from '@/types/battle';
@@ -78,7 +79,7 @@ describe('applyBattleResult', () => {
             applyBattleResult(
                 { shortRestOpen: true, hitDiceSpent: { fighter: 1 } },
                 hero({ hp: 7, temp: 3, usage: 1 }),
-                WFRP_RULES
+                DEFAULT_RULES
             )
         ).toEqual({
             hp: 7,

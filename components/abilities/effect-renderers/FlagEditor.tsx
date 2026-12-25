@@ -31,7 +31,9 @@ export function FlagEditor({
 
     const tr = useTranslator('abilityEditor');
 
-    const { flags } = useAbilityComposition(useAbilityEditor().campaignId);
+    const { flags, offersField } = useAbilityComposition(
+        useAbilityEditor().campaignId
+    );
 
     const flagOptions = (
         flags.includes(effect.flag) ? flags : [effect.flag, ...flags]
@@ -59,7 +61,9 @@ export function FlagEditor({
     };
 
     const fields = [
-        ...(FLAG_FIELDS[effect.flag] ?? []),
+        ...(FLAG_FIELDS[effect.flag] ?? []).filter((f) =>
+            offersField(f, effect)
+        ),
         TARGET_FIELD,
         DURATION_FIELD,
     ];

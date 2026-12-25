@@ -110,6 +110,8 @@ Cunning Strike (Rogue): `Ability.params` (`schema/params.ts`) — `sneakAttack: 
 
 **Ліміти за композицією.** `foreignLimits(system)` (`lib/utils/abilities/limits-in-system.ts`) питає систему, а не її імʼя: `perRest` потребує `rest.kinds`, а ліміт зі словника `abilityLimits` (`legendaryCost`, його оголошує `d20`) чи `abilityLimitFlags` (`lair`) — активного модуля-власника; решта лімітів живе в самому бою й дійсна всюди. Редактор (`LimitsSection`) чужих лімітів не пропонує, а вже збережений показує з поясненням, доки його не приберуть. Новий чужий ліміт у записі → 422 `LIMIT_OUTSIDE_COMPOSITION` (`assertLimitsInComposition`, той самий виняток для збережених рядків, що й в ефектів); `POST /units/import` цієї перевірки не робить і переносить ліміт як є. Бій такого вміння не змінює: з `legendaryCost`/`lair` поза композицією воно не пропонується. Збережений `perRest` у базі без відпочинків повертається з новою сесією (`sessionCharges`).
 
+**Тимчасові HP за базою.** `needsTempHp(effect)` (`registry/effects/ownership.ts`): ефект `tempHp`, `hot` з `temp`, `transform` з `hpMode: "tempHp"`, `thorns` з `whileTempHp`. Де база їх не має (`resources.tempHp: false`), редактори вмінь і заклинань таких ефектів і полів не пропонують (збережене видно; поле позначає `FieldMeta.needsTempHp`), новий запис → 422 `TEMP_HP_UNSUPPORTED`, а збережений ефект рушій пропускає як ефект поза композицією (`isEffectInSystem`).
+
 
 ### Змінні, рецепти, джерела (Ч4-3)
 

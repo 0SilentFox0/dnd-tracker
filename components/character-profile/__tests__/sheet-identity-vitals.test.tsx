@@ -152,6 +152,26 @@ describe('SheetVitals', () => {
         ).toBeInTheDocument();
     });
 
+    it.each([
+        ['wfrp', 0],
+        ['d20', 1],
+        ['dnd5e', 1],
+    ])('%s: temporary hit points are offered %i times', async (system, n) => {
+        await inProfile(
+            withSheet({
+                system,
+                viewer: { isDM: true, isOwner: false },
+                rest: rest({ hp: { current: 20, max: 30, temp: 0 } }),
+            }),
+            <SheetVitals />
+        );
+
+        expect(screen.queryAllByRole('button', { name: 'Temp' })).toHaveLength(
+            n
+        );
+        expect(screen.getByLabelText('− Damage')).toBeInTheDocument();
+    });
+
     it('a viewer who is neither DM nor owner sees no controls', async () => {
         await inProfile(
             withSheet({

@@ -18,6 +18,7 @@ import { useEditResources } from '@/lib/hooks/characters';
 import { useCountUp, useGhostValue } from '@/lib/hooks/common';
 import { useCampaignSystem } from '@/lib/hooks/systems';
 import { cn } from '@/lib/utils';
+import { hasTempHp } from '@/lib/utils/rules/temp-hp';
 
 const FORM_ID = 'sheet-vitals-form';
 
@@ -73,7 +74,9 @@ export function SheetVitals({ card = false }: { card?: boolean }) {
                         {tv('tempBadge', { temp: hp.temp })}
                     </span>
                 )}
-                {canAdjust && hp && <TempButton hp={hp} />}
+                {canAdjust && hp && hasTempHp({ system: current }) && (
+                    <TempButton hp={hp} />
+                )}
             </div>
             {hp ? (
                 <HpReadout

@@ -4,12 +4,17 @@ import { useMemo } from 'react';
 
 import { useCampaignRules } from '@/lib/hooks/campaigns';
 import { allowedEffectKinds, statsInComposition } from '@/lib/utils/abilities/editor';
+import { getAtPath } from '@/lib/utils/abilities/editor-paths';
 import { FORMULA_VARIABLES } from '@/lib/utils/abilities/engine/core/amount';
 import { variableNamesOf } from '@/lib/utils/abilities/engine/core/variables';
 import { foreignLimits } from '@/lib/utils/abilities/limits-in-system';
 import { FLAG_KEYS } from '@/lib/utils/abilities/registry/effects/flags';
-import { isEffectInComposition } from '@/lib/utils/abilities/registry/effects/ownership';
+import {
+    isEffectInComposition,
+    needsTempHp,
+} from '@/lib/utils/abilities/registry/effects/ownership';
 import { SYSTEM_EFFECT_OWNERSHIP } from '@/lib/utils/abilities/registry/effects/system-rows';
+import type { FieldMeta } from '@/lib/utils/abilities/registry/fields';
 import type {
     EffectKind,
     FlagKey,
@@ -22,6 +27,7 @@ import {
     type Composition,
     composition,
 } from '@/lib/utils/rules/systems/catalog';
+import { hasTempHp } from '@/lib/utils/rules/temp-hp';
 
 const NO_LIMITS: ReadonlySet<string> = new Set();
 
@@ -32,11 +38,20 @@ export function useAbilityComposition(campaignId: string) {
     return useMemo(() => {
         const c: Composition | null = system ? composition(system) : null;
 
+        const tempHp = !system || hasTempHp({ system });
+
         const inside = (e: { kind: string; flag?: string }) =>
-            !c || isEffectInComposition(e, c, SYSTEM_EFFECT_OWNERSHIP);
+            (!c || isEffectInComposition(e, c, SYSTEM_EFFECT_OWNERSHIP)) &&
+            (tempHp || !needsTempHp(e));
 
         return {
             composition: c,
+            tempHp,
+            offersKind: (kind: string) => inside({ kind }),
+            offersField: (field: FieldMeta, effect: object) =>
+                tempHp ||
+                !field.needsTempHp ||
+                getAtPath(effect, field.name) !== undefined,
             kinds: (trigger: Trigger): EffectKind[] =>
                 allowedEffectKinds(trigger).filter((kind) => inside({ kind })),
             flags: FLAG_KEYS.filter((flag) =>

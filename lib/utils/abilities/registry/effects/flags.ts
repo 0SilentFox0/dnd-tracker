@@ -1,4 +1,4 @@
-import type { FieldMeta } from '../fields';
+import { type FieldMeta, tempHpToggle } from '../fields';
 import {
     conditionKeysAll,
     conditionKeySegment,
@@ -241,7 +241,7 @@ const BASE_FLAG_REGISTRY: {
                 input: 'multiselect',
                 options: MELEE_RANGED,
             },
-            { name: 'whileTempHp', input: 'toggle', optional: true },
+            tempHpToggle('whileTempHp'),
             { name: 'upcastDamage', input: 'number', optional: true },
         ],
         defaults: {

@@ -1,4 +1,10 @@
-import { AMOUNT_FIELD, DURATION_FIELD, REQUIRED_DURATION_FIELD, TARGET_FIELD } from '../fields';
+import {
+    AMOUNT_FIELD,
+    DURATION_FIELD,
+    REQUIRED_DURATION_FIELD,
+    TARGET_FIELD,
+    tempHpToggle,
+} from '../fields';
 import { DEAL_DAMAGE_TAIL_FIELDS } from './damage-fields';
 import { applyHeal, applyTempHp, describeHeal, describeTempHp } from './heal';
 import { applyDealDamage, describeDealDamage } from './hp';
@@ -81,7 +87,7 @@ export const HP_EFFECT_ROWS: EffectRows<
         static: false,
         fields: [
             { ...AMOUNT_FIELD, name: 'healPerRound' },
-            { name: 'temp', input: 'toggle', optional: true },
+            tempHpToggle('temp'),
             TARGET_FIELD,
             REQUIRED_DURATION_FIELD,
         ],

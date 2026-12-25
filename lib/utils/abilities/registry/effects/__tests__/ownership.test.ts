@@ -5,6 +5,7 @@ import {
     effectKindsOf,
     filterEffectsInComposition,
     isEffectInComposition,
+    isEffectInSystem,
     ownershipOf,
 } from '../ownership';
 import { SYSTEM_EFFECT_OWNERSHIP, SYSTEM_EFFECT_ROWS } from '../system-rows';
@@ -100,5 +101,29 @@ describe('effect ownership', () => {
         ).toEqual([{ kind: 'heal' }]);
         expect(effects).toHaveLength(2);
         expect(effectKey(effects[1])).toBe('flag:moraleChance');
+    });
+});
+
+describe('effects that need temporary hit points', () => {
+    const inSystem = (effect: { kind: string }, key: string) =>
+        isEffectInSystem(effect, { key }, SYSTEM_EFFECT_OWNERSHIP);
+
+    const needy = [
+        { kind: 'tempHp', amount: 5 },
+        { kind: 'hot', temp: true },
+        { kind: 'flag', flag: 'thorns', whileTempHp: true },
+    ];
+
+    it('do nothing in a base without them', () => {
+        for (const effect of needy) {
+            expect(inSystem(effect, 'wfrp'), effect.kind).toBe(false);
+            expect(inSystem(effect, 'd20'), effect.kind).toBe(true);
+            expect(inSystem(effect, 'dnd5e'), effect.kind).toBe(true);
+        }
+    });
+
+    it('the same kinds without them work everywhere', () => {
+        expect(inSystem({ kind: 'hot' }, 'wfrp')).toBe(true);
+        expect(inSystem({ kind: 'heal' }, 'wfrp')).toBe(true);
     });
 });

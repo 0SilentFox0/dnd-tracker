@@ -47,6 +47,19 @@ describe('useAbilityComposition', () => {
         expect([...pick(undefined).foreignLimits]).toEqual([]);
     });
 
+    it('a base without temporary hit points offers no effect that gives them', () => {
+        const kinds = (key: string) =>
+            pick({ key }).kinds({ event: 'action' });
+
+        expect(kinds('wfrp')).not.toContain('tempHp');
+        expect(kinds('wfrp')).toContain('heal');
+        expect(kinds('dnd5e')).toContain('tempHp');
+        expect(kinds('d20')).toContain('tempHp');
+        expect(pick({ key: 'wfrp' }).tempHp).toBe(false);
+        expect(pick({ key: 'dnd5e' }).tempHp).toBe(true);
+        expect(pick(undefined).tempHp).toBe(true);
+    });
+
     it('names the limits the rules of the campaign do not know', () => {
         expect([...pick({ key: 'wfrp' }).foreignLimits].sort()).toEqual([
             'lair',

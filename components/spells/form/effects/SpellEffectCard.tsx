@@ -7,14 +7,18 @@ import { X } from 'lucide-react';
 import { SPELL_ONLY_EDITORS } from './spell-only-editors';
 import type { SpellOnlyEditorProps } from './spell-only-types';
 
-import { useFieldErrors } from '@/components/abilities/editor/editor-context';
+import {
+    useAbilityEditor,
+    useFieldErrors,
+} from '@/components/abilities/editor/editor-context';
 import { FieldErrors } from '@/components/abilities/editor/FieldErrors';
 import { EffectCard } from '@/components/abilities/flow/EffectCard';
 import { Button } from '@/components/ui/button';
 import { SelectField } from '@/components/ui/select-field';
 import { useAbilityText } from '@/lib/hooks/abilities';
+import { useAbilityComposition } from '@/lib/hooks/abilities/useAbilityComposition';
 import { useTranslator } from '@/lib/i18n/use-translator';
-import { allowedEffectKinds, newEffect } from '@/lib/utils/abilities/editor';
+import { newEffect } from '@/lib/utils/abilities/editor';
 import type { Effect, EffectKind } from '@/lib/utils/abilities/schema';
 import {
     isSpellOnlyEffect,
@@ -46,6 +50,8 @@ export function SpellEffectCard({
     const text = useAbilityText();
 
     const errors = useFieldErrors(path);
+
+    const { kinds } = useAbilityComposition(useAbilityEditor().campaignId);
 
     const spellOnlyOptions = (
         Object.keys(SPELL_ONLY_EDITORS) as SpellOnlyKind[]
@@ -84,7 +90,7 @@ export function SpellEffectCard({
     }
 
     const options = [
-        ...allowedEffectKinds(SPELL_EFFECT_TRIGGER).map((k) => ({
+        ...kinds(SPELL_EFFECT_TRIGGER).map((k) => ({
             value: k,
             label: tr(`effects.${k}.label`),
         })),
