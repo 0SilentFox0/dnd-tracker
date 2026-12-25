@@ -85,9 +85,7 @@ export function MapToolPalette({
               ? tSetup('edgesLinked')
               : undefined;
 
-    if (!scene.placement || !scene.terrainTool) return null;
-
-    if (allHidden) return null;
+    if (!scene.placement || !scene.terrainTool || allHidden) return null;
 
     const groups = buildPaletteGroups(scene, {
         shown: new Set(visibleTools('map', mode, inUse).map((x) => x.id)),
