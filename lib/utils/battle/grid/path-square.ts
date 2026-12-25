@@ -1,4 +1,6 @@
 import { cellKey, cellLine } from './geometry';
+import { pathCells, type PathLimits, type PathRules } from './path-cells';
+import { PathQueue } from './path-queue';
 
 import type { GridPoint } from '@/types/battle-grid';
 
@@ -19,116 +21,118 @@ const DIRS = [
     [1, 1],
 ] as const;
 
-export interface SquareSearchInput {
-    start: GridPoint;
-    budget: number;
-    passable: (anchor: GridPoint) => boolean;
-    standable: (anchor: GridPoint) => boolean;
-    stepCost: (anchor: GridPoint) => number;
-    stepBlocked: (from: GridPoint, to: GridPoint) => boolean;
-}
-
 // Any-angle (Theta*-lite) Dijkstra: a cell costs its Euclidean distance when a straight segment from the
 // start or from its predecessor's parent is clear (passable, non-difficult), else 1 / sqrt(2) steps x terrain.
-export function searchSquare(input: SquareSearchInput): {
-    cost: Map<string, number>;
-    parent: Map<string, GridPoint>;
-} {
-    const { start, budget, passable, standable, stepCost, stepBlocked } = input;
+export function searchSquare(
+    rules: PathRules,
+    { budget, target, maxCells = Infinity }: PathLimits
+) {
+    const { start } = rules;
 
     const limit = budget + MOVE_EPS;
 
-    const startKey = cellKey(start);
+    const cells = pathCells(rules);
 
-    const g = new Map([[startKey, 0]]);
+    const { count, indexOf, pointOf, ground, blocked, clearLine } = cells;
 
-    const parent = new Map<string, GridPoint>();
+    const startAt = indexOf(start.x, start.y);
 
-    const done = new Set<string>();
+    const goal = target ? indexOf(target.x, target.y) : -1;
 
-    const queue: { cost: number; cell: GridPoint }[] = [
-        { cost: 0, cell: start },
-    ];
+    const g = new Float64Array(count).fill(Infinity);
 
-    const clearLine = (a: GridPoint, b: GridPoint) => {
-        const line = cellLine(a, b);
+    const parentOf = new Int32Array(count).fill(-1);
 
-        for (let i = 1; i < line.length; i++) {
-            const cell = line[i]!;
+    const done = new Uint8Array(count);
 
-            if (
-                !passable(cell) ||
-                stepCost(cell) !== 1 ||
-                stepBlocked(line[i - 1]!, cell)
-            )
-                return false;
-        }
+    // The origin (index + 1) of the last straight line to the cell that met an obstacle.
+    const refused = new Int32Array(count);
 
-        return true;
+    const offStart = new Uint8Array(count);
+
+    const found: number[] = [];
+
+    const queue = new PathQueue();
+
+    let visited = 0;
+
+    const relax = (cell: number, from: number, cost: number) => {
+        if (g[cell] === Infinity) found.push(cell);
+
+        g[cell] = cost;
+        parentOf[cell] = from;
+        queue.push(cost, cell);
     };
 
-    const relax = (cell: GridPoint, from: GridPoint, cost: number) => {
-        const key = cellKey(cell);
+    const gains = (cell: number, cost: number) =>
+        !(cost > limit || cost >= g[cell] - MOVE_EPS);
 
-        if (cost > limit || cost >= (g.get(key) ?? Infinity) - MOVE_EPS) return;
+    g[startAt] = 0;
+    queue.push(0, startAt);
 
-        g.set(key, cost);
-        parent.set(key, from);
-        queue.push({ cost, cell });
-    };
+    while (queue.size && visited < maxCells) {
+        const curAt = queue.pop();
 
-    while (queue.length) {
-        let best = 0;
+        if (done[curAt]) continue;
 
-        for (let i = 1; i < queue.length; i++)
-            if (queue[i]!.cost < queue[best]!.cost) best = i;
+        done[curAt] = 1;
+        visited++;
 
-        const { cell: cur } = queue.splice(best, 1)[0]!;
+        if (curAt === goal) break;
 
-        const curKey = cellKey(cur);
+        const cur = pointOf(curAt);
 
-        if (done.has(curKey)) continue;
+        const grandAt = parentOf[curAt];
 
-        done.add(curKey);
-
-        const curCost = g.get(curKey) ?? 0;
-
-        const grand = parent.get(curKey);
+        const grand = grandAt >= 0 && grandAt !== startAt ? pointOf(grandAt) : null;
 
         for (const [dx, dy] of DIRS) {
-            const next = { x: cur.x + dx, y: cur.y + dy };
+            const x = cur.x + dx;
 
-            if (!passable(next) || stepBlocked(cur, next)) continue;
+            const y = cur.y + dy;
 
-            const step = (dx !== 0 && dy !== 0 ? DIAG : 1) * stepCost(next);
+            const terrain = ground(x, y);
 
-            relax(next, cur, curCost + step);
+            if (terrain === 0 || blocked(cur.x, cur.y, x, y)) continue;
 
-            const viaStart = Math.hypot(next.x - start.x, next.y - start.y);
+            const next = indexOf(x, y);
 
-            if (viaStart <= limit && clearLine(start, next))
-                relax(next, start, viaStart);
+            const step =
+                g[curAt] + (dx !== 0 && dy !== 0 ? DIAG : 1) * terrain;
 
-            if (grand) {
-                const origin = g.get(cellKey(grand)) ?? 0;
+            if (gains(next, step)) relax(next, curAt, step);
 
-                const direct =
-                    origin + Math.hypot(next.x - grand.x, next.y - grand.y);
+            const viaStart = Math.hypot(x - start.x, y - start.y);
 
-                if (direct <= limit && clearLine(grand, next))
-                    relax(next, grand, direct);
+            if (!offStart[next] && gains(next, viaStart)) {
+                if (clearLine(start.x, start.y, x, y))
+                    relax(next, startAt, viaStart);
+                else offStart[next] = 1;
             }
+
+            if (!grand || refused[next] === grandAt + 1) continue;
+
+            const direct = g[grandAt] + Math.hypot(x - grand.x, y - grand.y);
+
+            if (!gains(next, direct)) continue;
+
+            if (clearLine(grand.x, grand.y, x, y)) relax(next, grandAt, direct);
+            else refused[next] = grandAt + 1;
         }
     }
 
     const cost = new Map<string, number>();
 
-    for (const [key, value] of g) {
-        if (key === startKey) continue;
+    const parent = new Map<string, GridPoint>();
 
-        const [x, y] = key.split(':').map(Number);
+    for (const cell of found) {
+        const point = pointOf(cell);
 
-        if (standable({ x: x!, y: y! })) cost.set(key, round6(value));
+        const key = cellKey(point);
+
+        parent.set(key, pointOf(parentOf[cell]));
+
+        if (cells.free(point.x, point.y)) cost.set(key, round6(g[cell]));
     }
 
     return { cost, parent };

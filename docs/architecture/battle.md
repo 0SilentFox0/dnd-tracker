@@ -516,7 +516,7 @@ Spell reducer/payload facade — `flows/spell-flow.ts` (guards — `spell-flow-g
 
 ## Рух жетона й екіпіювання в бою
 
-- **Анімація ходу.** `useMoveRoutes` порівнює знімки учасників і через `moveRoutes` (`lib/utils/battle/grid/move-route.ts`, шлях `pathTo` з урахуванням стін) дає маршрут; `useTokenGlide` проводить жетон і його HUD по клітинках (Web Animations, 120 мс/клітинку, ≤1.5 с; `prefers-reduced-motion` вимикає).
+- **Анімація ходу.** `useMoveRoutes` порівнює знімки учасників і через `moveRoutes` (`lib/utils/battle/grid/move-route.ts`, шлях `pathTo` з урахуванням стін: спершу пряма, якщо вона вільна, інакше пошук, що зупиняється на цілі; бюджет — від відстані, а на всі жетони одного оновлення разом ≤ 1200 клітинок, далі жетон ковзає навпростець) дає маршрут; `useTokenGlide` проводить жетон і його HUD по клітинках (Web Animations, 120 мс/клітинку, ≤1.5 с; `prefers-reduced-motion` вимикає).
 - **Екіпіювання в бою.** Плитка «Екіпіювання» (`GearDialog`) відкриває `InventoryTab` героя; зміни пишуться в персонажа звичайними stash-діями, а «Застосувати» викликає `swap-gear` (`mutations/swap-gear/`): у свій хід за бонусну дію учасник перебудовується з листа (`refreshFromSource` + `armorClass`). Без застосування зміни діють з наступного бою.
 
 ## Мораль: колонка `battle_participants.morale`

@@ -1,4 +1,4 @@
-import { cellKey, gridOf } from './geometry';
+import { cellDistance, gridOf, samePoint } from './geometry';
 import { tokenBox } from './layout';
 import { pathTo } from './path';
 
@@ -10,7 +10,10 @@ export interface RoutePoint {
     cy: number;
 }
 
-const SEARCH_BUDGET = 200;
+/** Cells one update may search for all its glides together; a token whose way is not found within its share slides straight. */
+const SEARCH_CELLS = 1200;
+
+const DETOUR = 24;
 
 export function moveRoutes(
     map: BattleMapConfig,
@@ -23,17 +26,24 @@ export function moveRoutes(
 
     const before = new Map(prev.map((p) => [p.basicInfo.id, p]));
 
-    for (const p of next) {
+    const moves = next.flatMap((p) => {
         const old = before.get(p.basicInfo.id);
 
         const from = old?.battleData.position;
 
         const to = p.battleData.position;
 
-        if (!old || !from || !to || cellKey(from) === cellKey(to)) continue;
+        return old && from && to && !samePoint(from, to)
+            ? [{ p, old, from, to }]
+            : [];
+    });
 
-        const cells =
-            pathTo(map, [...prev], old, to, SEARCH_BUDGET) ?? ([to] as const);
+    const maxCells = Math.ceil(SEARCH_CELLS / Math.max(1, moves.length));
+
+    for (const { p, old, from, to } of moves) {
+        const budget = 2 * cellDistance(from, to, grid) + DETOUR;
+
+        const cells = pathTo(map, [...prev], old, to, budget, maxCells) ?? [to];
 
         const points = [from, ...cells].flatMap((anchor) => {
             const box = tokenBox(

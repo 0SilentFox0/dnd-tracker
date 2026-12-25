@@ -72,21 +72,34 @@ export function hasWall(
     return key !== null && walls.has(key);
 }
 
+export type StepClosed = (
+    ax: number,
+    ay: number,
+    bx: number,
+    by: number
+) => boolean;
+
+/** A diagonal step is closed when any of the four edges around its corner is. */
+export const cornerClosed = (
+    ax: number,
+    ay: number,
+    bx: number,
+    by: number,
+    closed: StepClosed
+): boolean =>
+    closed(ax, ay, bx, ay) ||
+    closed(ax, ay, ax, by) ||
+    closed(bx, ay, bx, by) ||
+    closed(ax, by, bx, by);
+
 export function cornerOpen(
     grid: GridSize,
     walls: ReadonlySet<string>,
     a: GridPoint,
     b: GridPoint
 ): boolean {
-    const ax = { x: b.x, y: a.y };
-
-    const ay = { x: a.x, y: b.y };
-
-    return (
-        !hasWall(grid, walls, a, ax) &&
-        !hasWall(grid, walls, a, ay) &&
-        !hasWall(grid, walls, ax, b) &&
-        !hasWall(grid, walls, ay, b)
+    return !cornerClosed(a.x, a.y, b.x, b.y, (px, py, x, y) =>
+        hasWall(grid, walls, { x: px, y: py }, { x, y })
     );
 }
 

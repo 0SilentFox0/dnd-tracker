@@ -1,26 +1,24 @@
+import { ignoresDifficultTerrain, moveEdges, passesWalls } from './edges';
 import {
-    edgeBlocks,
-    ignoresDifficultTerrain,
-    passesWalls,
-    wallsOf,
-} from './edges';
-import {
+    cellDistance,
     cellKey,
+    cellLine,
     difficultSet,
     footprint,
     gridOf,
-    neighbors,
+    samePoint,
 } from './geometry';
 import { hexCenter } from './hex';
-import { cellCenter } from './layout';
 import { canFly } from './movement-modes';
 import { fits, footprintSizeOf, occupiedBy } from './occupancy';
-import { expandSegments, searchSquare } from './path-square';
+import type { PathLimits, PathRules } from './path-cells';
+import { searchHex } from './path-hex';
+import { expandSegments, MOVE_EPS, searchSquare } from './path-square';
 
 import { barrierStepper } from '@/lib/utils/battle/spell/zone-barrier';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
+import type { BattleMapConfig, GridKind, GridPoint } from '@/types/battle-grid';
 
 export interface PathSearch {
     cost: Map<string, number>;
@@ -149,32 +147,72 @@ export function pathFrom(
     return search.anyAngle ? expandSegments(chain, start) : chain;
 }
 
-export const pathTo = (
+/** The way of one move: the straight line when nothing is in it, else a search that ends at `to`. */
+export function pathTo(
     map: BattleMapConfig,
     participants: BattleParticipant[],
     mover: BattleParticipant,
     to: GridPoint,
-    budget: number
-) => pathFrom(searchPaths(map, participants, mover, budget), mover, to);
-
-export function searchPaths(
-    map: BattleMapConfig,
-    participants: BattleParticipant[],
-    mover: BattleParticipant,
     budget: number,
-    opts: { avoid?: ReadonlySet<string>; rules?: Ruleset } = {}
-): PathSearch {
-    const start = mover.battleData.position;
+    maxCells?: number
+): GridPoint[] | null {
+    const rules = pathRules(map, participants, mover);
 
-    const result = new Map<string, number>();
-
-    const parent = new Map<string, GridPoint>();
-
-    if (!start) return { cost: result, parent };
+    if (!rules || !rules.standable(to) || samePoint(rules.start, to))
+        return null;
 
     const grid = gridOf(map);
 
-    const preds = grid === 'hex' ? new Map<string, GridPoint[]>() : undefined;
+    return (
+        straightPath(rules, to, grid, budget) ??
+        pathFrom(
+            searchWith(rules, grid, { budget, maxCells, target: to }),
+            mover,
+            to
+        )
+    );
+}
+
+function straightPath(
+    rules: PathRules,
+    to: GridPoint,
+    grid: GridKind,
+    budget: number
+): GridPoint[] | null {
+    const { start, passable, standable, stepCost, stepBlocked } = rules;
+
+    const cost =
+        grid === 'hex'
+            ? cellDistance(start, to, grid)
+            : Math.hypot(to.x - start.x, to.y - start.y);
+
+    if (cost > budget + MOVE_EPS) return null;
+
+    const line = cellLine(start, to, grid);
+
+    const clear = line.every(
+        (cell, i) =>
+            i === 0 ||
+            (passable(cell) &&
+                stepCost(cell) === 1 &&
+                (grid === 'square' || standable(cell)) &&
+                !stepBlocked?.(line[i - 1], cell))
+    );
+
+    return clear ? line.slice(1) : null;
+}
+
+function pathRules(
+    map: BattleMapConfig,
+    participants: BattleParticipant[],
+    mover: BattleParticipant,
+    opts: { avoid?: ReadonlySet<string>; rules?: Ruleset } = {}
+): PathRules | null {
+    const start = mover.battleData.position;
+
+    if (!start) return null;
+
+    const grid = gridOf(map);
 
     const size = footprintSizeOf(mover, grid);
 
@@ -191,12 +229,11 @@ export function searchPaths(
 
     const { avoid } = opts;
 
-    const touchesAvoid = (anchor: GridPoint) =>
-        !!avoid?.size &&
-        footprint(anchor, size, grid).some((c) => avoid.has(cellKey(c)));
+    const touches = (anchor: GridPoint, set: ReadonlySet<string>) =>
+        set.size > 0 &&
+        footprint(anchor, size, grid).some((c) => set.has(cellKey(c)));
 
-    const hasEdges =
-        (wallsOf(map).size > 0 || !!map.bars?.length) && !passesWalls(mover);
+    const edges = passesWalls(mover) ? null : moveEdges(map);
 
     const barrier = map.spellZones
         ? barrierStepper(map, participants, mover, opts.rules)
@@ -205,108 +242,52 @@ export function searchPaths(
     const stepBlocked = (cur: GridPoint, next: GridPoint) => {
         if (barrier?.(cur, next)) return true;
 
-        if (!hasEdges) return false;
+        if (!edges) return false;
 
-        const to = footprint(next, size, grid);
+        for (let dy = 0; dy < size; dy++)
+            for (let dx = 0; dx < size; dx++)
+                if (edges(cur.x + dx, cur.y + dy, next.x + dx, next.y + dy))
+                    return true;
 
-        return footprint(cur, size, grid).some((c, i) =>
-            edgeBlocks(map, c, to[i], 'move')
-        );
+        return false;
     };
 
-    const difficult = ignoresDifficultTerrain(mover, map.biome) || canFly(mover)
-        ? new Set<string>()
-        : difficultSet(map);
+    const difficult =
+        ignoresDifficultTerrain(mover, map.biome) || canFly(mover)
+            ? new Set<string>()
+            : difficultSet(map);
 
-    const stepCost = (anchor: GridPoint) =>
-        difficult.size > 0 &&
-        footprint(anchor, size, grid).some((c) => difficult.has(cellKey(c)))
-            ? 2
-            : 1;
+    return {
+        cols: map.cols,
+        rows: map.rows,
+        start,
+        passable: (a) =>
+            fits(map, a, size, walls) && !(avoid && touches(a, avoid)),
+        standable: (a) => fits(map, a, size, taken),
+        stepCost: (a) => (touches(a, difficult) ? 2 : 1),
+        stepBlocked: edges || barrier ? stepBlocked : null,
+    };
+}
 
-    if (grid === 'square') {
-        const found = searchSquare({
-            start,
-            budget,
-            passable: (a) => fits(map, a, size, walls) && !touchesAvoid(a),
-            standable: (a) => fits(map, a, size, taken),
-            stepCost,
-            stepBlocked,
-        });
+const searchWith = (
+    rules: PathRules,
+    grid: GridKind,
+    limits: PathLimits
+): PathSearch =>
+    grid === 'hex'
+        ? searchHex(rules, limits)
+        : { ...searchSquare(rules, limits), anyAngle: true };
 
-        return { ...found, anyAngle: true };
-    }
+export function searchPaths(
+    map: BattleMapConfig,
+    participants: BattleParticipant[],
+    mover: BattleParticipant,
+    budget: number,
+    opts: { avoid?: ReadonlySet<string>; rules?: Ruleset } = {}
+): PathSearch {
+    const rules = pathRules(map, participants, mover, opts);
 
-    const seen = new Map([[cellKey(start), 0]]);
-
-    // Among equal-cost routes prefer fewer occupied cells passed through, then the straightest.
-    const length = new Map([[cellKey(start), 0]]);
-
-    const through = new Map([[cellKey(start), 0]]);
-
-    const buckets: GridPoint[][] = [[start]];
-
-    for (let cost = 0; cost < buckets.length && cost < budget; cost++) {
-        for (const cur of buckets[cost] ?? []) {
-            const curKey = cellKey(cur);
-
-            if (seen.get(curKey) !== cost) continue;
-
-            const from = cellCenter(cur, grid);
-
-            for (const next of neighbors(cur, grid)) {
-                const key = cellKey(next);
-
-                const nextCost = cost + stepCost(next);
-
-                const known = seen.get(key);
-
-                if (nextCost > budget || (known ?? Infinity) < nextCost)
-                    continue;
-
-                const to = cellCenter(next, grid);
-
-                const nextLength =
-                    (length.get(curKey) ?? 0) +
-                    Math.hypot(to.x - from.x, to.y - from.y);
-
-                const nextThrough =
-                    (through.get(curKey) ?? 0) +
-                    (fits(map, next, size, taken) ? 0 : 1);
-
-                const knownThrough = through.get(key) ?? Infinity;
-
-                if (
-                    stepBlocked(cur, next) ||
-                    !fits(map, next, size, walls) ||
-                    touchesAvoid(next)
-                )
-                    continue;
-
-                if (known === nextCost) preds?.get(key)?.push(cur);
-
-                if (
-                    known === nextCost &&
-                    (nextThrough > knownThrough ||
-                        (nextThrough === knownThrough &&
-                            nextLength >= (length.get(key) ?? Infinity) - 1e-6))
-                )
-                    continue;
-
-                seen.set(key, nextCost);
-                length.set(key, nextLength);
-                through.set(key, nextThrough);
-                parent.set(key, cur);
-
-                if (known !== nextCost) preds?.set(key, [cur]);
-
-                if (known === undefined) (buckets[nextCost] ??= []).push(next);
-
-                if (fits(map, next, size, taken)) result.set(key, nextCost);
-                else result.delete(key);
-            }
-        }
-    }
-
-    return { cost: result, parent, preds };
+    return rules
+        ? searchWith(rules, gridOf(map), { budget })
+        : { cost: new Map(), parent: new Map() };
 }

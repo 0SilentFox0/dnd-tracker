@@ -1,6 +1,12 @@
 import { edgeKeyBetween } from './edge-keys';
-import { cellLine, gridOf } from './geometry';
-import { cornerOpen, edgeKey, wallSet } from './walls';
+import { cellLine, gridOf, inBounds } from './geometry';
+import {
+    cornerClosed,
+    cornerOpen,
+    edgeKey,
+    type StepClosed,
+    wallSet,
+} from './walls';
 
 import type { MapBiome } from '@/lib/constants/map-biomes';
 import {
@@ -185,6 +191,41 @@ function edgeBlocksPlain(
     if (dx === 1 && dy === 1) return !cornerOpen(map, set, a, b);
 
     return false;
+}
+
+/** `edgeBlocks` of kind `move` for a search over one map: every edge is looked up once. */
+export function moveEdges(map: EdgeMap): StepClosed | null {
+    const set = blockingSet(map, 'move');
+
+    if (!set.size) return null;
+
+    const plain: StepClosed = (ax, ay, bx, by) =>
+        edgeBlocksPlain(map, set, { x: ax, y: ay }, { x: bx, y: by });
+
+    if (gridOf(map) === 'hex') return plain;
+
+    const { cols, rows } = map;
+
+    const known = new Uint8Array(cols * rows * 2);
+
+    const closed: StepClosed = (ax, ay, bx, by) => {
+        const cell = Math.min(ay, by) * cols + Math.min(ax, bx);
+
+        const i = 2 * cell + (ay === by ? 0 : 1);
+
+        if (!known[i]) known[i] = plain(ax, ay, bx, by) ? 2 : 1;
+
+        return known[i] === 2;
+    };
+
+    return (ax, ay, bx, by) => {
+        if (!inBounds(map, { x: ax, y: ay }) || !inBounds(map, { x: bx, y: by }))
+            return plain(ax, ay, bx, by);
+
+        return ax === bx || ay === by
+            ? closed(ax, ay, bx, by)
+            : cornerClosed(ax, ay, bx, by, closed);
+    };
 }
 
 export function cellsConnected(

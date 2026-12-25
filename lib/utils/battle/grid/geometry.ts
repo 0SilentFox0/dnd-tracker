@@ -93,24 +93,39 @@ export function cellLine(
 
     const b = { x: Math.round(to.x), y: Math.round(to.y) };
 
-    const dx = Math.abs(b.x - a.x);
+    const out = [a];
 
-    const dy = -Math.abs(b.y - a.y);
+    everyLineStep(a.x, a.y, b.x, b.y, (_px, _py, x, y) => out.push({ x, y }) > 0);
 
-    const sx = a.x < b.x ? 1 : -1;
+    return out;
+}
 
-    const sy = a.y < b.y ? 1 : -1;
+/** Walks the square line without building a list; false as soon as `step` refuses one. */
+export function everyLineStep(
+    ax: number,
+    ay: number,
+    bx: number,
+    by: number,
+    step: (px: number, py: number, x: number, y: number) => boolean
+): boolean {
+    const dx = Math.abs(bx - ax);
 
-    const out: GridPoint[] = [];
+    const dy = -Math.abs(by - ay);
 
-    let { x, y } = a;
+    const sx = ax < bx ? 1 : -1;
+
+    const sy = ay < by ? 1 : -1;
+
+    let x = ax;
+
+    let y = ay;
 
     let err = dx + dy;
 
-    for (;;) {
-        out.push({ x, y });
+    while (x !== bx || y !== by) {
+        const px = x;
 
-        if (x === b.x && y === b.y) return out;
+        const py = y;
 
         const e2 = 2 * err;
 
@@ -123,7 +138,11 @@ export function cellLine(
             err += dx;
             y += sy;
         }
+
+        if (!step(px, py, x, y)) return false;
     }
+
+    return true;
 }
 
 export function inBounds(
