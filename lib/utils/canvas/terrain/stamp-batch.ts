@@ -54,6 +54,74 @@ export interface StampBatch {
     count: number;
 }
 
+interface AtlasSource {
+    name: string;
+    src: TexImageSource;
+    w: number;
+    h: number;
+    hand: boolean;
+}
+
+interface PlacedSource {
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+    src: TexImageSource;
+}
+
+// Longest side of hand-placed images, tried in turn until everything fits; an image left out would not be drawn at all.
+const HAND_CAPS = [Infinity, 192, ATLAS_CARPET.miniPx, 96] as const;
+
+function packAtlas(sources: AtlasSource[]): { placed: PlacedSource[]; entries: Map<string, AtlasEntry>; height: number } {
+    const pad = ATLAS_CARPET.atlasPad;
+
+    const pack = (cap: number) => {
+        const placed: PlacedSource[] = [];
+
+        const entries = new Map<string, AtlasEntry>();
+
+        let cx = 0;
+
+        let cy = 0;
+
+        let rowH = 0;
+
+        for (const { name, src, w: nw, h: nh, hand } of sources) {
+            const k = Math.min(1, (hand ? cap : Math.min(cap, ATLAS_CARPET.miniPx)) / Math.max(nw, nh));
+
+            const w = Math.max(1, Math.round(nw * k));
+
+            const h = Math.max(1, Math.round(nh * k));
+
+            if (cx + w + pad > ATLAS_WIDTH) {
+                cx = 0;
+                cy += rowH + pad;
+                rowH = 0;
+            }
+
+            if (cy + h > ATLAS_MAX_HEIGHT) continue;
+
+            placed.push({ x: cx, y: cy, w, h, src });
+            entries.set(name, { u0: cx, v0: cy, u1: cx + w, v1: cy + h, w, h, nw, nh });
+            cx += w + pad;
+            rowH = Math.max(rowH, h);
+        }
+
+        return { placed, entries, height: cy + rowH };
+    };
+
+    let packed = pack(HAND_CAPS[0]);
+
+    for (const cap of HAND_CAPS.slice(1)) {
+        if (packed.entries.size === sources.length) break;
+
+        packed = pack(cap);
+    }
+
+    return packed;
+}
+
 export function buildStampBatch(
     scene: TerrainScene,
     stamps: TerrainStamp[],
@@ -93,52 +161,19 @@ export function buildStampBatch(
 
     atlas.width = ATLAS_WIDTH;
 
-    const entries = new Map<string, AtlasEntry>();
-
-    let cx = 0;
-
-    let cy = 0;
-
-    let rowH = 0;
-
-    const placed: { name: string; x: number; y: number; w: number; h: number; src: TexImageSource }[] = [];
-
     const handNames = new Set(names);
-
-    const pad = ATLAS_CARPET.atlasPad;
 
     const kept = stampGradeOn(scene) ? clearAroundSymbols(auto, stamps, style, sceneSize) : auto;
 
-    for (const name of new Set([...names, ...kept.map((a) => a.name)])) {
+    const sources = [...new Set([...names, ...kept.map((a) => a.name)])].flatMap((name) => {
         const src = name ? images.get(name) : undefined;
 
-        if (!name || !src) continue;
+        return name && src ? [{ name, src, ...sourceSize(src), hand: handNames.has(name) }] : [];
+    });
 
-        const nat = sourceSize(src);
+    const { placed, entries, height } = packAtlas(sources);
 
-        const mini = !handNames.has(name) && Math.max(nat.w, nat.h) > ATLAS_CARPET.miniPx;
-
-        const k = mini ? ATLAS_CARPET.miniPx / Math.max(nat.w, nat.h) : 1;
-
-        const w = Math.max(1, Math.round(nat.w * k));
-
-        const h = Math.max(1, Math.round(nat.h * k));
-
-        if (cx + w + pad > ATLAS_WIDTH) {
-            cx = 0;
-            cy += rowH + pad;
-            rowH = 0;
-        }
-
-        if (cy + h > ATLAS_MAX_HEIGHT) continue;
-
-        placed.push({ name, x: cx, y: cy, w, h, src });
-        entries.set(name, { u0: cx, v0: cy, u1: cx + w, v1: cy + h, w, h, nw: nat.w, nh: nat.h });
-        cx += w + pad;
-        rowH = Math.max(rowH, h);
-    }
-
-    const atlasH = Math.max(1, cy + rowH);
+    const atlasH = Math.max(1, height);
 
     atlas.height = atlasH;
 
@@ -227,13 +262,4 @@ export function buildStampBatch(
     });
 
     return { atlas, data, count: items.length };
-}
-
-/** Instances drawn with a contact shadow: exactly the graded (painted) ones. */
-export function shadowInstanceCount(data: Float32Array): number {
-    let n = 0;
-
-    for (let i = STAMP_STRIDE - 1; i < data.length; i += STAMP_STRIDE) if (data[i] > 0) n++;
-
-    return n;
 }

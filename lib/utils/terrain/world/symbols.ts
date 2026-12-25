@@ -1,13 +1,11 @@
 import { STAMP_CATALOG, stampVariants } from '@/lib/constants/terrain/stamps';
 import {
-    PAINTED_EXTRA_SYMBOLS,
     PAINTED_SYMBOL_ALIAS,
-    SEA_STAMP_CATEGORIES,
-    WORLD_SYMBOLS,
     worldSlot,
 } from '@/lib/constants/terrain/world-channels';
 import { mulberry32, randInt } from '@/lib/utils/common/rng';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
+import { WM_CATEGORY } from '@/lib/utils/terrain/world/painted-pick';
 import type { StampLook, TerrainScene, TerrainStamp, TerrainStyle } from '@/types/terrain';
 
 export type SymbolKind = 'land' | 'sea';
@@ -31,37 +29,26 @@ export function rawLandAt(set: MaskSet, sceneSize: { w: number; h: number }, p: 
     return mask[(y * set.w + x) * 4 + LAND.channel] / 255;
 }
 
-const available = (style: TerrainStyle, ids: readonly string[]) =>
+export const available = (style: TerrainStyle, ids: readonly string[]) =>
     ids.filter((id) => stampVariants(style, id).length > 0 && STAMP_CATALOG[style][id]);
 
 const inCatalog = (style: TerrainStyle, id: string) => available(style, [id]).length > 0;
 
 /** Painted look swaps a symbol for its atlas `wm-*` twin when the catalog has it; the schematic look never does. */
 export const symbolFor = (style: TerrainStyle, id: string, look: StampLook = 'painted'): string => {
-    const alias = PAINTED_SYMBOL_ALIAS[id];
+    const alias = PAINTED_SYMBOL_ALIAS[id] ?? (WM_CATEGORY as Readonly<Record<string, string>>)[id];
 
     return look === 'painted' && alias && inCatalog(style, alias) ? alias : id;
 };
 
-export function landSymbols(style: TerrainStyle, look: StampLook = 'painted'): string[] {
-    const base = available(
-        style,
-        WORLD_SYMBOLS.map((id) => symbolFor(style, id, look)),
-    );
-
-    return look === 'painted' ? [...base, ...available(style, PAINTED_EXTRA_SYMBOLS)] : base;
-}
-
-export const seaSymbols = (style: TerrainStyle) => available(style, SEA_STAMP_CATEGORIES);
-
-/** A stamp at `p`, or null when the terrain under it (land vs sea) does not suit `kind`. */
+/** A stamp at `p` (`scale` 1 = the catalog size), or null when the terrain under it (land vs sea) does not suit `kind`. */
 export function placeSymbol(
     scene: TerrainScene,
     masks: MaskSet,
     type: string,
     p: { x: number; y: number },
     kind: SymbolKind,
-    variant?: number | null,
+    { variant, scale = 1 }: { variant?: number | null; scale?: number } = {},
 ): TerrainStamp | null {
     const land = rawLandAt(masks, scene.size, p) >= LAND_THRESHOLD;
 
@@ -82,7 +69,7 @@ export function placeSymbol(
         v: variant != null && variant >= 0 && variant < variants.length ? variant : random,
         x: p.x,
         y: p.y,
-        s: cat.baseScale * (0.8 + rnd() * 0.4),
+        s: cat.baseScale * scale * (variant == null ? 0.9 + rnd() * 0.2 : 1),
         r: 0,
         hue: Math.round((rnd() * 2 - 1) * 8),
     };

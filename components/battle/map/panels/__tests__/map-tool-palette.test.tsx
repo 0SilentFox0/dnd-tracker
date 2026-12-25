@@ -239,6 +239,26 @@ describe('BattleMapPanel palette', () => {
         expect(view.queryByRole('group', { name: 'Малювання' })).toBeNull();
     });
 
+    it('the open settings card moves aside for a flyout and does not close it', () => {
+        const view = panel(true);
+
+        openGroup(view, 'Середовище');
+        fireEvent.click(tile(view, 'Погода'));
+
+        const card = view.container.querySelector('[data-slot="brush-settings-card"]')!;
+
+        const palette = view.container.querySelector('[data-tour="battle.map-tools"]')!;
+
+        expect(palette.hasAttribute('data-flyout-open')).toBe(false);
+
+        openGroup(view, 'Малювання');
+        expect(palette.hasAttribute('data-flyout-open')).toBe(true);
+        expect(card.previousElementSibling).toBe(palette);
+
+        fireEvent.pointerDown(card);
+        expect(flyoutOf(view, 'Малювання')).toBeTruthy();
+    });
+
     it('ArrowRight opens a group and moves focus into it', () => {
         const view = panel(true);
 

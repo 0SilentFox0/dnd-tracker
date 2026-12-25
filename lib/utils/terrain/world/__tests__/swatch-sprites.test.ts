@@ -24,13 +24,13 @@ const STYLE_FRAME_FILES: readonly string[] = [
     ...(['painted', 'schematic'] as const).map((v) => styleFramePath('look', v)),
     ...(['color', 'ink'] as const).map((v) => styleFramePath('style', v)),
     ...(['inkarnate', 'bright'] as const).map((v) => styleFramePath('tone', v)),
-    ...WORLD_SCALES.map((v) => styleFramePath('scale', v)),
+    ...WORLD_SCALES.map((v) => styleFramePath('symbol-scale', v)),
 ];
 
 describe('styleFramePath', () => {
     it('builds a webp path per dimension and value', () => {
         expect(styleFramePath('look', 'painted')).toBe('/assets/terrain/style-previews/look-painted.webp');
-        expect(styleFramePath('scale', 3)).toBe('/assets/terrain/style-previews/scale-3.webp');
+        expect(styleFramePath('symbol-scale', 3)).toBe('/assets/terrain/style-previews/symbol-scale-3.webp');
     });
 
     it('has a committed frame for every card value', () => {

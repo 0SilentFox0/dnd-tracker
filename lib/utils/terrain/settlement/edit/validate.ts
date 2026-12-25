@@ -1,11 +1,23 @@
 import { type Bundle, fpOfItems, obstacles } from '@/lib/utils/terrain/settlement/edit/footprints';
+import { gateTaken } from '@/lib/utils/terrain/settlement/edit/gates';
 import { bboxOf, roadDist, waterD } from '@/lib/utils/terrain/settlement/edit/queries';
 import { closed, distPoly, pip, polyD, samples, satOverlap } from '@/lib/utils/terrain/settlement/geometry';
 import type { Settlement } from '@/types/terrain';
 
-export type PlaceReason = 'edge' | 'occupied' | 'water' | 'road' | 'field' | 'wall' | 'tree' | 'needWater';
+export type PlaceReason = 'edge' | 'occupied' | 'water' | 'road' | 'field' | 'wall' | 'tree' | 'needWater' | 'needWall';
 
 export function validate(s: Settlement, add: Bundle): PlaceReason | null {
+    // a gate replaces a piece of the wall, so the wall and the road under it are not obstacles
+    if (add.ugates.length && !add.uwalls.length) {
+        for (const g of add.ugates) {
+            if (gateTaken(s, g)) return 'occupied';
+
+            if (waterD(s, g.x, g.y) < 4) return 'water';
+        }
+
+        return null;
+    }
+
     const fps = fpOfItems(add);
 
     const ob = obstacles(s);

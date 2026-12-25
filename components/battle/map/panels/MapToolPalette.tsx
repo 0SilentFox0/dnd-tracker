@@ -178,12 +178,13 @@ export function MapToolPalette({
         <div
             ref={root}
             data-tour="battle.map-tools"
+            data-flyout-open={open ? '' : undefined}
             role="toolbar"
             aria-label={t('title')}
             onKeyDown={onKeyDown}
             className={cn(
                 HUD_FRAME_PANEL,
-                'hud-tool-col pointer-events-auto z-20 flex items-center',
+                'hud-tool-col peer/palette pointer-events-auto z-30 flex items-center',
                 phone
                     ? 'hud-tool-col-phone relative w-fit max-w-full flex-row flex-wrap *:shrink-0 motion-safe:animate-[motion-reveal-from-start_var(--motion-slow)_var(--ease-out)]'
                     : 'hud-tool-col-v absolute top-[4.5rem] left-3 flex-col motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-left-2'

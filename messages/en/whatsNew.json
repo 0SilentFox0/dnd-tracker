@@ -1,4 +1,8 @@
 {
+  "2026-12-25-world-object-kinds": {
+    "title": "World map objects: type, kind and size",
+    "body": "In the world map editor you first choose an object type, then a random or a specific kind, and set its size. A small forest, mountain or hill brush now draws too, and the shadows under objects are gone."
+  },
   "2026-12-23-character-quiz": {
     "title": "A quiz for creating heroes",
     "body": "Creating a hero is now a short quiz: name, origin, class and ability scores on a few screens, with a live hero card beside it. The DM can switch to Detailed to fill in skills, saves and the rest. Players build their draft the same way and send it to the DM for approval."

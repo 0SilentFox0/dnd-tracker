@@ -30,8 +30,8 @@ export const STAMP_LAND_TINT = [0.5, 0.48, 0.3] as const;
 // CPU-side land tint of manual symbols; `mount` covers mountain-like categories. Not a define, so the inkarnate shader text is untouched.
 export const STAMP_TINTS = { base: STAMP_LAND_TINT, mount: STAMP_LAND_TINT } as const;
 
-// Contact seat of a symbol stamp: AO under the footprint, a soft cast toward SE (NW light) and a ground blend over the sprite's base rows.
-export const STAMP_SEAT = { ao: 0.45, cast: 0.5, castX: 0.6, castY: 0.2, edgeDark: 0.6, edgePx: 1.6, fadeLo: 0.76, fadeHi: 0.9, groundMix: 0.45, groundDark: 0.75, fadeA: 0.35 } as const;
+// Seat of a symbol stamp: a dark rim and a ground blend over the sprite's base rows.
+export const STAMP_SEAT = { edgeDark: 0.6, edgePx: 1.6, fadeLo: 0.76, fadeHi: 0.9, groundMix: 0.45, groundDark: 0.75, fadeA: 0.35 } as const;
 
 export const ATLAS_FX = { landBoost: 0.2 } as const;
 

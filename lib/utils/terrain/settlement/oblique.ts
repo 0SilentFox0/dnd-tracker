@@ -12,7 +12,10 @@ export const GATE_SIZE = { w: 14, h: 34 } as const;
 
 export const WALL_HT = 1.5;
 
-export const GATE_HT = 2;
+export const GATE_HT = 2.3;
+
+/** Rise of the gatehouse roof, su. */
+export const GATE_ROOF = 9;
 
 export const TOWER_HT = 2.2;
 
@@ -113,7 +116,7 @@ function footOf(it: Standing): Foot {
         }
 
         case 'gate':
-            return { foot: rectCorners({ x: it.o.x, y: it.o.y, ...GATE_SIZE, a: it.o.a }), lift: liftSu(GATE_HT) };
+            return { foot: rectCorners({ x: it.o.x, y: it.o.y, ...GATE_SIZE, a: it.o.a }), lift: liftSu(GATE_HT) + GATE_ROOF };
         case 'tree': {
             const { up, half } = TREE_REACH[it.o.sp] ?? TREE_REACH.oak;
 
@@ -129,17 +132,50 @@ function footOf(it: Standing): Foot {
     }
 }
 
+/** Half of the wall stretch a gatehouse and its two towers replace, su. */
+const GATE_HALF = 25;
+
+/** Pieces of `a`-`b` outside the gates: a wall drawn through a gatehouse would cover it on slanted runs. */
+function outsideGates(a: Pt, b: Pt, gates: readonly SGate[]): [Pt, Pt][] {
+    const dx = b[0] - a[0];
+
+    const dy = b[1] - a[1];
+
+    const l2 = dx * dx + dy * dy;
+
+    if (!l2) return [];
+
+    let free: [number, number][] = [[0, 1]];
+
+    for (const g of gates) {
+        const mid = ((g.x - a[0]) * dx + (g.y - a[1]) * dy) / l2;
+
+        const off = Math.hypot(a[0] + dx * mid - g.x, a[1] + dy * mid - g.y);
+
+        // walls further off only pass by the gate
+        if (off > GATE_SIZE.w / 2) continue;
+
+        const half = Math.sqrt((GATE_HALF * GATE_HALF - off * off) / l2);
+
+        free = free.flatMap(([from, to]) =>
+            ([[from, Math.min(to, mid - half)], [Math.max(from, mid + half), to]] as [number, number][]).filter(([u, v]) => v - u > 1e-6),
+        );
+    }
+
+    return free.map(([u, v]) => [[a[0] + dx * u, a[1] + dy * u], [a[0] + dx * v, a[1] + dy * v]]);
+}
+
+const shownGates = (s: Settlement): SGate[] => [...(s.wallPoly && s.opts.wall ? s.gates : []), ...s.ugates];
+
 export function wallSegments(s: Settlement): { id: number; seg: number; a: Pt; b: Pt }[] {
     const out: { id: number; seg: number; a: Pt; b: Pt }[] = [];
+
+    const gates = shownGates(s);
 
     const addRun = (id: number, run: Pt[], seg0: number): number => {
         let seg = seg0;
 
-        for (let i = 1; i < run.length; i++) {
-            const a = run[i - 1];
-
-            const b = run[i];
-
+        for (const [a, b] of run.slice(1).flatMap((q, i) => outsideGates(run[i], q, gates))) {
             const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / WALL_SEGMENT_SU));
 
             for (let k = 0; k < n; k++) {
@@ -186,7 +222,7 @@ export function standingList(s: Settlement): Standing[] {
 
     for (const t of towers) put({ t: 'tower', id: t.id, o: t });
 
-    for (const g of [...(s.wallPoly && s.opts.wall ? s.gates : []), ...s.ugates]) put({ t: 'gate', id: g.id, o: g });
+    for (const g of shownGates(s)) put({ t: 'gate', id: g.id, o: g });
 
     for (const t of s.trees) put({ t: 'tree', id: t.id, o: t });
 

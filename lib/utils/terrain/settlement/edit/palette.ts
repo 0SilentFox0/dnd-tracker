@@ -14,6 +14,7 @@ export type PaletteId =
     | 'hall'
     | 'tower'
     | 'wall'
+    | 'gate'
     | 'castle'
     | 'windmill'
     | 'watermill'
@@ -32,7 +33,7 @@ export type PaletteGroup = 'housing' | 'community' | 'fortif' | 'water' | 'other
 export const PALETTE: readonly { group: PaletteGroup; items: readonly PaletteId[] }[] = [
     { group: 'housing', items: ['mix', 'hs', 'hl', 'hL', 'farm', 'tavern', 'smith', 'shops', 'well'] },
     { group: 'community', items: ['church', 'cathedral', 'temple', 'hall'] },
-    { group: 'fortif', items: ['tower', 'wall', 'castle'] },
+    { group: 'fortif', items: ['tower', 'wall', 'gate', 'castle'] },
     { group: 'water', items: ['windmill', 'watermill', 'dock'] },
     { group: 'other', items: ['road', 'tree'] },
 ];
@@ -61,6 +62,7 @@ export const PALETTE_FLAGS: Record<PaletteId, PaletteFlags> = {
     hall: {},
     tower: { noalign: true },
     wall: { line: true },
+    gate: { noalign: true },
     castle: {},
     windmill: { noalign: true },
     watermill: { noalign: true },

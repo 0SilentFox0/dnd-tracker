@@ -16,10 +16,6 @@
 #define STAMP_DESAT 0.2
 #define STAMP_MUL 1.06
 #define STAMP_TINT_MIX 0.3
-#define SEAT_AO 0.45
-#define SEAT_CAST 0.5
-#define SEAT_CAST_X 0.6
-#define SEAT_CAST_Y 0.2
 #define SEAT_EDGE_DARK 0.6
 #define SEAT_EDGE_PX 1.6
 #define SEAT_FADE_LO 0.76

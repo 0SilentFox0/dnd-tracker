@@ -16,7 +16,7 @@ export function natureSprite(brush: NatureBrush, style: TerrainStyle): string | 
     return files[variant] ?? files[0];
 }
 
-export type StyleFrameDimension = 'look' | 'style' | 'tone' | 'scale';
+export type StyleFrameDimension = 'look' | 'style' | 'tone' | 'symbol-scale';
 
 const FRAME_DIR = '/assets/terrain/style-previews';
 
