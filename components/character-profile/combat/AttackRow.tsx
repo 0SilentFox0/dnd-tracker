@@ -82,12 +82,14 @@ export function AttackRow({
 
     const [open, setOpen] = useState<Panel | null>(null);
 
-    const toggle = (panel: Panel) =>
-        setOpen((v) => (v === panel ? null : panel));
-
     const detail: Record<Panel, { title: string; total: SheetTotal }> = {
         hit: { title: t('toHit'), total: a.toHit },
         damage: { title: t('avgDamage'), total: a.avgDamage },
+    };
+
+    const toggle = (panel: Panel) => {
+        if (detail[panel].total.lines.length)
+            setOpen((v) => (v === panel ? null : panel));
     };
 
     const Icon = a.kind === AttackType.RANGED ? Crosshair : Swords;
