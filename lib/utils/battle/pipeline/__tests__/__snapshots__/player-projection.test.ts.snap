@@ -32,7 +32,6 @@ exports[`what a player gets from fully filled objects > a patch of an enemy 1`] 
       "side": "enemy",
       "sourceId": "unit-1",
       "sourceType": "unit",
-      "xp": 450,
     },
     "battleData": {
       "activeEffects": [
@@ -143,10 +142,6 @@ exports[`what a player gets from fully filled objects > a patch of an enemy 1`] 
               "blastRadius": 1,
               "damageDice": "",
               "damageType": "slashing",
-              "extraDamage": {
-                "dice": "1d4",
-                "type": "fire",
-              },
               "hand": "off",
               "id": "atk",
               "ignoresEngagement": true,
@@ -233,10 +228,6 @@ exports[`what a player gets from fully filled objects > a patch of an enemy 1`] 
           "blastRadius": 1,
           "damageDice": "",
           "damageType": "slashing",
-          "extraDamage": {
-            "dice": "1d4",
-            "type": "fire",
-          },
           "hand": "off",
           "id": "atk",
           "ignoresEngagement": true,
@@ -409,7 +400,6 @@ exports[`what a player gets from fully filled objects > an enemy: the same in th
     "side": "enemy",
     "sourceId": "unit-1",
     "sourceType": "unit",
-    "xp": 450,
   },
   "battleData": {
     "activeEffects": [
@@ -520,10 +510,6 @@ exports[`what a player gets from fully filled objects > an enemy: the same in th
             "blastRadius": 1,
             "damageDice": "",
             "damageType": "slashing",
-            "extraDamage": {
-              "dice": "1d4",
-              "type": "fire",
-            },
             "hand": "off",
             "id": "atk",
             "ignoresEngagement": true,
@@ -610,10 +596,6 @@ exports[`what a player gets from fully filled objects > an enemy: the same in th
         "blastRadius": 1,
         "damageDice": "",
         "damageType": "slashing",
-        "extraDamage": {
-          "dice": "1d4",
-          "type": "fire",
-        },
         "hand": "off",
         "id": "atk",
         "ignoresEngagement": true,

@@ -42,7 +42,7 @@ export const BASIC_INFO_FIELDS = publicFields<BattleParticipantBasicInfo>({
     side: 'public',
     controlledBy: 'public',
     isExtraTurnSlot: 'public',
-    xp: 'public',
+    xp: 'hidden',
 });
 
 export const ABILITY_FIELDS = publicFields<BattleParticipantAbilities>({
@@ -194,7 +194,7 @@ export const ATTACK_FIELDS = publicFields<BattleAttack>({
     ignoresEngagement: 'public',
     noLevelDice: 'public',
     abilityOverride: 'public',
-    extraDamage: 'public',
+    extraDamage: 'hidden',
     overridden: 'public',
 });
 

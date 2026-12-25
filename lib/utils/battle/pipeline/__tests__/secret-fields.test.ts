@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { creature, DM, get, mutate, type State } from './helpers/secrets';
 
+import { ParticipantSide } from '@/lib/constants/battle';
+import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, DoorState } from '@/types/battle-grid';
 
 const ME = { userId: 'u-me' };
@@ -74,5 +76,75 @@ describe('the lock of a door', () => {
             'mapState',
             after.mapState
         );
+    });
+});
+
+const ogre = (over: Partial<BattleParticipant['basicInfo']> = {}) => {
+    const p = creature('ogre', DM, 3, {
+        side: ParticipantSide.ENEMY,
+        xp: 450,
+        ...over,
+    });
+
+    return {
+        ...p,
+        battleData: {
+            ...p.battleData,
+            attacks: [
+                {
+                    name: 'Club',
+                    type: 'melee',
+                    attackBonus: 6,
+                    damageDice: '2d8+4',
+                    extraDamage: { dice: '3d6', type: 'fire' },
+                } as never,
+            ],
+        },
+    };
+};
+
+describe('what an enemy is worth and how hard it hits', () => {
+    const map = mapWith({});
+
+    const state = { map, ps: [hero, ogre()] };
+
+    it('GET: neither the experience nor any damage of an attack', () => {
+        const [, foe] = get(state, ME).initiativeOrder;
+
+        expect(foe.basicInfo).not.toHaveProperty('xp');
+        expect(foe.battleData.attacks[0]).toMatchObject({
+            name: 'Club',
+            damageDice: '',
+            attackBonus: 0,
+        });
+        expect(JSON.stringify(foe)).not.toMatch(/3d6|450/);
+
+        const [, whole] = get(state, { isDM: true, userId: DM }).initiativeOrder;
+
+        expect(JSON.stringify(whole)).toMatch(/450.*3d6/);
+    });
+
+    it('GET: the controller of the creature keeps both', () => {
+        const mine = { map, ps: [hero, ogre({ controlledBy: 'u-me' })] };
+
+        expect(JSON.stringify(get(mine, ME).initiativeOrder[1])).toMatch(
+            /450.*3d6/
+        );
+    });
+
+    it('delta and frame: an enemy that comes or changes brings neither', () => {
+        const came = mutate({ map, ps: [hero] }, state);
+
+        const changed = mutate(state, {
+            map,
+            ps: [hero, { ...ogre({ xp: 700 }) }],
+        });
+
+        for (const { frame, answer } of [came, changed])
+            expect(JSON.stringify([frame, answer('u-me')])).not.toMatch(
+                /3d6|"xp"/
+            );
+
+        expect(JSON.stringify(came.dm)).toMatch(/450.*3d6/);
     });
 });
