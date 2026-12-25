@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback } from 'react';
+import { useCallback, useRef } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { trackPlaylistKeys } from './keys';
@@ -12,7 +12,7 @@ import {
     renameTrackPlaylist,
     setTrackPlaylistItems,
 } from '@/lib/api/track-playlists';
-import { useCrudMutation } from '@/lib/hooks/common';
+import { isLastInScope, useCrudMutation } from '@/lib/hooks/common';
 import type { TrackPlaylist } from '@/types/audio';
 
 export interface TrackPlaylistActions {
@@ -75,6 +75,10 @@ export function useTrackPlaylists(
         [queryClient, listKey]
     );
 
+    const itemsScope = `track-playlist-items:${campaignId}`;
+
+    const failedSave = useRef(false);
+
     const { mutateOk: mutateItems } = useCrudMutation({
         mutationFn: ({
             id,
@@ -85,10 +89,23 @@ export function useTrackPlaylists(
             previous: string[];
         }) => setTrackPlaylistItems(campaignId, id, trackIds),
         // each save replaces the whole list: in order, or an older one lands last
-        scope: { id: `track-playlist-items:${campaignId}` },
+        scope: { id: itemsScope },
         onError: (error, vars) => {
-            applyItems(vars.id, vars.previous);
+            failedSave.current = true;
+
+            // a queued save carries its own list: it stays on screen
+            if (isLastInScope(queryClient, itemsScope))
+                applyItems(vars.id, vars.previous);
+
             onError?.(error);
+        },
+        onSettled: () => {
+            if (!failedSave.current) return;
+
+            if (!isLastInScope(queryClient, itemsScope)) return;
+
+            failedSave.current = false;
+            void queryClient.invalidateQueries({ queryKey: listKey });
         },
     });
 

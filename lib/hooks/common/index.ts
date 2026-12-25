@@ -9,6 +9,7 @@ export {
     type ExternalStore,
     useStore,
 } from './external-store';
+export { isLastInScope } from './is-last-in-scope';
 export {
     KeptDraftsProvider,
     useHasKeptDrafts,

@@ -10,8 +10,10 @@ import {
     reorderPresets,
     updatePreset,
 } from '@/lib/api/sound-library';
-import { useCrudMutation } from '@/lib/hooks/common';
+import { isLastInScope, useCrudMutation } from '@/lib/hooks/common';
 import type { SoundLibrary } from '@/types/soundboard';
+
+const PRESET_SCOPE = 'sound-presets';
 
 export function usePresetMutations() {
     const queryClient = useQueryClient();
@@ -31,7 +33,6 @@ export function usePresetMutations() {
             id: string;
             patch: { name?: string; slots?: (string | null)[] };
         }) => updatePreset(id, patch),
-        invalidateKeys,
         // the next change of the slots is built from the cache, not from the answer
         onMutate: async ({ id, patch }) => {
             await queryClient.cancelQueries({ queryKey: soundKeys.library() });
@@ -46,11 +47,14 @@ export function usePresetMutations() {
                     }
             );
         },
-        onError: () =>
-            void queryClient.invalidateQueries({
-                queryKey: soundKeys.library(),
-            }),
-        scope: { id: 'sound-presets' },
+        // a reload between two queued saves would bring back what the second one changed
+        onSettled: () => {
+            if (isLastInScope(queryClient, PRESET_SCOPE))
+                void queryClient.invalidateQueries({
+                    queryKey: soundKeys.library(),
+                });
+        },
+        scope: { id: PRESET_SCOPE },
     });
 
     const remove = useCrudMutation({

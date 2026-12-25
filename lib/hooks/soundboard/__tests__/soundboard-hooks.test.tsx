@@ -204,4 +204,62 @@ describe('usePresetMutations', () => {
             ).toEqual(['s1'])
         );
     });
+
+    it('does not reload the library between queued saves of the slots', async () => {
+        const { client, wrapper } = setup();
+
+        let stored: (string | null)[] = ['a', 'b', 'c'];
+
+        const lands: (() => void)[] = [];
+
+        vi.mocked(getSoundLibrary).mockImplementation(async () => ({
+            ...LIBRARY,
+            presets: [{ ...LIBRARY.presets[0], slots: stored }],
+        }));
+        vi.mocked(request).mockImplementation(
+            (_url, init) =>
+                new Promise((resolve) => {
+                    lands.push(() => {
+                        stored = JSON.parse(String(init?.body)).slots;
+                        resolve({});
+                    });
+                })
+        );
+
+        const { result } = renderHook(
+            () => ({
+                library: useSoundLibrary(),
+                mutations: usePresetMutations(),
+            }),
+            { wrapper }
+        );
+
+        await waitFor(() =>
+            expect(result.current.library.presets).toHaveLength(1)
+        );
+
+        const save = (slots: (string | null)[]) =>
+            act(() => {
+                void result.current.mutations.update.mutateOk({
+                    id: 'p1',
+                    patch: { slots },
+                });
+            });
+
+        const shown = () =>
+            client.getQueryData<typeof LIBRARY>(soundKeys.library())
+                ?.presets[0].slots;
+
+        save([null, 'b', 'c']);
+        save([null, null, 'c']);
+        await waitFor(() => expect(lands).toHaveLength(1));
+        await act(async () => lands[0]());
+        await waitFor(() => expect(lands).toHaveLength(2));
+
+        expect(shown()).toEqual([null, null, 'c']);
+
+        await act(async () => lands[1]());
+        await waitFor(() => expect(getSoundLibrary).toHaveBeenCalledTimes(2));
+        expect(shown()).toEqual([null, null, 'c']);
+    });
 });
