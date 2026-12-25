@@ -76,7 +76,7 @@ const notices: string[] = [];
 const confirm = vi.fn(async (question: { title?: string; description?: string }) => {
     if (!question.title?.includes('confirmDetach')) notices.push(String(question.description));
 
-    return true;
+    return question.description !== 'maps.editor.conflict';
 });
 
 function openEditor(server: FakeMapServer, terrain: TerrainScene | null = null) {

@@ -125,7 +125,10 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
                             {shown?.cancelLabel === null ? null : (
                                 <Button
                                     variant="outline"
-                                    onClick={() => settle(false)}
+                                    onClick={() => {
+                                        current.current?.onCancel?.();
+                                        settle(false);
+                                    }}
                                     disabled={busy}
                                 >
                                     {shown?.cancelLabel ?? t('actions.cancel')}

@@ -30,7 +30,7 @@ vi.mock('@/lib/hooks/common', async (orig) => ({
     useImageSize: () => null,
 }));
 
-const confirm = vi.fn(async () => true);
+const confirm = vi.fn(async () => false);
 
 const source: BattleMapFull = {
     id: 'm1',

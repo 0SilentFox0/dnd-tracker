@@ -25,6 +25,8 @@ export interface MapEditorSessionInput {
     source: BattleMapFull;
     data: { tiles: BattleMapTileChunks; art: MapArtRecord };
     terrain: { scene: TerrainScene | null; openPainter(): void };
+    /** Opens the stored map again, dropping the edits of this session. */
+    onReload?: () => void;
 }
 
 /** Everything one opened map is edited with: map, art, objects, generator and the way into the terrain painter. */
@@ -33,6 +35,7 @@ export function useMapEditorSession({
     source,
     data,
     terrain,
+    onReload,
 }: MapEditorSessionInput) {
     const painted = !!terrain.scene;
 
@@ -40,10 +43,11 @@ export function useMapEditorSession({
 
     const [record, setRecord] = useState(data.art);
 
-    const writes = useMapWrites(ids, {
-        version: source.version,
-        sceneVersion: record.sceneVersion,
-    });
+    const writes = useMapWrites(
+        ids,
+        { version: source.version, sceneVersion: record.sceneVersion },
+        onReload
+    );
 
     const draft = useMapEditorDraft(campaignId, source, writes, record.bakedUrl);
 
@@ -58,11 +62,11 @@ export function useMapEditorSession({
     // the art is either saved or detached, never both at once
     const singleFlight = useSingleFlight();
 
-    const artWrites = { write: writes.write, singleFlight, draft, art: editor, setRecord };
+    const artWrites = { singleFlight, draft, art: editor, setRecord };
 
-    const save = useMapArtSave(ids, { ...artWrites, record });
+    const save = useMapArtSave(ids, { ...artWrites, writes, record });
 
-    const detaching = useDetachMapArt(ids, artWrites);
+    const detaching = useDetachMapArt(ids, { ...artWrites, write: writes.write });
 
     const workspace = useMapEditorWorkspace(
         source,
@@ -81,7 +85,7 @@ export function useMapEditorSession({
     });
 
     const tileSave = useTileSave(ids, {
-        write: writes.write,
+        writes,
         tileEditor,
         savedSize: draft.savedSize,
     });

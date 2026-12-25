@@ -34,6 +34,7 @@ export { useCheckedIds } from './useCheckedIds';
 export { useCoarsePointer } from './useCoarsePointer';
 export { useConfirm } from './useConfirm';
 export { useCopyToClipboard } from './useCopyToClipboard';
+export { type ConflictChoice, useConflictChoice } from './useConflictChoice';
 export { useCountUp } from './useCountUp';
 export { useCrudMutation } from './useCrudMutation';
 export { useCssVarHeight, useCssVarWidth } from './useCssVarHeight';

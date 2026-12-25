@@ -9,17 +9,16 @@ import type { useTileEditor } from './useTileEditor';
 import { useWriteFailure } from './useWriteFailure';
 
 import { patchBattleMapTiles } from '@/lib/api/battle-maps';
-import { ApiError } from '@/lib/api/client';
-import { useNotify } from '@/lib/hooks/common';
+import { isConflict, useNotify } from '@/lib/hooks/common';
 
 export function useTileSave(
     { campaignId, mapId }: MapIds,
     {
-        write,
+        writes,
         tileEditor,
         savedSize,
     }: {
-        write: MapWrites['write'];
+        writes: MapWrites;
         tileEditor: ReturnType<typeof useTileEditor>;
         savedSize: { cols: number; rows: number };
     }
@@ -33,8 +32,8 @@ export function useTileSave(
     const { dirtyPatches, acceptSaved } = tileEditor;
 
     const { mutate, isPending, isError } = useMutation({
-        mutationFn: (patches: ObjectPatch[]) =>
-            write({
+        mutationFn: ({ patches }: { patches: ObjectPatch[]; askOnConflict: boolean }) =>
+            writes.write({
                 send: ({ version, saveId }) =>
                     patchBattleMapTiles(campaignId, mapId, {
                         expectedVersion: version,
@@ -47,13 +46,27 @@ export function useTileSave(
                     return saved;
                 },
             }),
-        onError: (error) => {
-            if (error instanceof ApiError && error.status === 409) void fail(error);
+        onError: (error, { patches, askOnConflict }) => {
+            if (!isConflict(error)) return;
+
+            void fail(error, {
+                ...(askOnConflict && {
+                    overwrite: {
+                        writes,
+                        versions: ['version'],
+                        again: () => {
+                            mutate({ patches, askOnConflict: false });
+
+                            return true;
+                        },
+                    },
+                }),
+            });
         },
     });
 
     const save = () => {
-        if (dirtyPatches.every((patch) => chunkInside(patch, savedSize))) mutate(dirtyPatches);
+        if (dirtyPatches.every((patch) => chunkInside(patch, savedSize))) mutate({ patches: dirtyPatches, askOnConflict: true });
         else void notify(t('saveMapFirst'));
     };
 

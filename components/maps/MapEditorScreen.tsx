@@ -34,10 +34,12 @@ function EditorBody({
     campaignId,
     source,
     terrain,
+    onReload,
 }: {
     campaignId: string;
     source: BattleMapFull;
     terrain: MapEditorSessionInput['terrain'];
+    onReload: () => void;
 }) {
     const query = useMapEditorData(campaignId, source.id);
 
@@ -49,6 +51,7 @@ function EditorBody({
                     source={source}
                     data={data}
                     terrain={terrain}
+                    onReload={onReload}
                 />
             )}
         </QueryState>
@@ -172,10 +175,12 @@ function MapSession({
     campaignId,
     source,
     scene,
+    onReload,
 }: {
     campaignId: string;
     source: BattleMapFull;
     scene: TerrainScene | null;
+    onReload: () => void;
 }) {
     const painter = useTerrainPainter({
         campaignId,
@@ -201,6 +206,7 @@ function MapSession({
             campaignId={campaignId}
             source={source}
             terrain={{ scene, openPainter: painter.open }}
+            onReload={onReload}
         />
     );
 }
@@ -220,6 +226,13 @@ export function MapEditorScreen({
 
     const terrain = useBattleTerrain(campaignId, mapId, !touch);
 
+    const [opened, setOpened] = useState(0);
+
+    const reload = async () => {
+        await Promise.all([map.refetch(), terrain.refetch()]);
+        setOpened((n) => n + 1);
+    };
+
     if (touch)
         return (
             <div className="space-y-3 p-4">
@@ -238,10 +251,11 @@ export function MapEditorScreen({
 
     return (
         <MapSession
-            key={mapId}
+            key={`${mapId}:${opened}`}
             campaignId={campaignId}
             source={map.data}
             scene={terrain.data.scene}
+            onReload={() => void reload()}
         />
     );
 }

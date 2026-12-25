@@ -20,6 +20,8 @@ import type { MapArtRecord, MapArtScene } from '@/types/battle-map';
 
 const notify = vi.fn();
 
+const choose = vi.fn(async () => 'stay');
+
 vi.mock('@/lib/api/battle-maps', () => ({ saveMapArt: vi.fn() }));
 vi.mock('@/lib/api/battle-map-background', () => ({
     discardBattleMapBackground: vi.fn(async () => undefined),
@@ -36,6 +38,7 @@ vi.mock('@/lib/utils/canvas/map-art/assets', () => ({
 vi.mock('@/lib/hooks/common', async (orig) => ({
     ...(await orig<object>()),
     useNotify: () => notify,
+    useConflictChoice: () => choose,
 }));
 vi.mock('next-intl', () => ({ useTranslations: () => (k: string) => k }));
 
@@ -98,13 +101,13 @@ const setup = ({
 
     const hook = renderHook(
         () => {
-            const { write } = useMapWrites(ids, {
+            const writes = useMapWrites(ids, {
                 version: 5,
                 sceneVersion: rec.sceneVersion,
             });
 
             return useMapArtSave(ids, {
-                write,
+                writes,
                 singleFlight: useSingleFlight(),
                 draft: draft as never,
                 art: art as never,
@@ -198,7 +201,7 @@ describe('useMapArtSave', () => {
             'c1',
             'https://cdn.test/new.webp'
         );
-        expect(notify).toHaveBeenCalledWith('conflict');
+        expect(choose).toHaveBeenCalledWith(expect.objectContaining({ description: 'conflict' }));
         expect(draft.acceptArt).not.toHaveBeenCalled();
     });
 

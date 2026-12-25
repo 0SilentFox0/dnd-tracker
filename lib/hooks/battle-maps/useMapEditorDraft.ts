@@ -65,7 +65,7 @@ function useSavedDraft(current: MapDraft) {
 export function useMapEditorDraft(
     campaignId: string,
     source: BattleMapFull,
-    { write }: MapWrites,
+    writes: MapWrites,
     bakedUrl: string | null = null
 ) {
     const fail = useWriteFailure(campaignId);
@@ -108,7 +108,7 @@ export function useMapEditorDraft(
         setJustSaved(true);
     };
 
-    const run = async (sent: MapDraft) => {
+    const run = async (sent: MapDraft, askOnConflict = true): Promise<boolean> => {
         const { walls = [], bars = [], ...rest } = sent.map;
 
         setIsSaving(true);
@@ -116,7 +116,7 @@ export function useMapEditorDraft(
         try {
             const background = await store(rest.background);
 
-            await write({
+            await writes.write({
                 send: ({ version, saveId }) =>
                     updateBattleMap(campaignId, source.id, {
                         name: sent.name,
@@ -144,9 +144,16 @@ export function useMapEditorDraft(
 
             if (isRefused(error)) uploaded.current = null;
 
-            await fail(error, picture);
-
-            return false;
+            return await fail(error, {
+                picture,
+                ...(askOnConflict && {
+                    overwrite: {
+                        writes,
+                        versions: ['version'],
+                        again: () => run(sent, false),
+                    },
+                }),
+            });
         } finally {
             setIsSaving(false);
         }

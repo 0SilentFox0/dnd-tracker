@@ -6,6 +6,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { battleMapKeys } from './keys';
 import { announceMapLibraryChange } from './mapLibrarySync';
 
+import { getBattleMap, getMapArt } from '@/lib/api/battle-maps';
+
 import { type ManualWrite, useManualSave } from '@/lib/hooks/common';
 
 export interface MapIds {
@@ -18,6 +20,8 @@ interface MapVersions {
     sceneVersion: number;
 }
 
+export type MapVersionKey = keyof MapVersions;
+
 export type MapWrite<T> = ManualWrite<MapVersions, T>;
 
 export type MapWrites = ReturnType<typeof useMapWrites>;
@@ -25,10 +29,14 @@ export type MapWrites = ReturnType<typeof useMapWrites>;
 /**
  * The only holder of the versions of the open map: every save, detach and delete of its editor goes through `write`.
  */
-export function useMapWrites({ campaignId, mapId }: MapIds, opened: MapVersions) {
+export function useMapWrites(
+    { campaignId, mapId }: MapIds,
+    opened: MapVersions,
+    onReload?: () => void
+) {
     const queryClient = useQueryClient();
 
-    const { save } = useManualSave(opened);
+    const { save, rebase: moveBase } = useManualSave(opened);
 
     const announce = useCallback(() => {
         void queryClient.invalidateQueries({
@@ -59,5 +67,26 @@ export function useMapWrites({ campaignId, mapId }: MapIds, opened: MapVersions)
         [save, announce]
     );
 
-    return { write };
+    const rebase = useCallback(
+        async (keys: MapVersionKey[]) => {
+            const [map, art] = await Promise.all([
+                keys.includes('version') ? getBattleMap(campaignId, mapId) : null,
+                keys.includes('sceneVersion') ? getMapArt(campaignId, mapId) : null,
+            ]);
+
+            moveBase({
+                ...(map && { version: map.version }),
+                ...(art && { sceneVersion: art.sceneVersion }),
+            });
+        },
+        [moveBase, campaignId, mapId]
+    );
+
+    return {
+        write,
+        /** Takes the stored versions as the base: the next write goes over what was changed elsewhere. */
+        rebase,
+        /** Drops the edits and opens the stored map again. */
+        reload: () => onReload?.(),
+    };
 }

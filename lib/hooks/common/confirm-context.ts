@@ -6,6 +6,8 @@ export interface ConfirmOptions {
     confirmLabel?: string;
     /** `null` hides the cancel button (notice-style dialog). */
     cancelLabel?: string | null;
+    /** Only the cancel button: closing the dialog any other way does not call it. */
+    onCancel?: () => void;
     destructive?: boolean;
     onConfirm?: () => Promise<unknown>;
     /** Aborting closes the dialog as cancelled (e.g. the owner unmounted). */

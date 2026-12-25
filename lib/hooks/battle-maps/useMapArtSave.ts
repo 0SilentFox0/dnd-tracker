@@ -22,14 +22,14 @@ type Phase = 'idle' | 'baking' | 'uploading' | 'saving';
 export function useMapArtSave(
     { campaignId, mapId }: MapIds,
     {
-        write,
+        writes,
         singleFlight,
         draft,
         art,
         record,
         setRecord,
     }: {
-        write: MapWrites['write'];
+        writes: MapWrites;
         singleFlight: ReturnType<typeof useSingleFlight>;
         draft: ReturnType<typeof useMapEditorDraft>;
         art: ReturnType<typeof useMapArtEditor>;
@@ -57,7 +57,7 @@ export function useMapArtSave(
                 (map.background || null) !== (record.bakedUrl || null) ||
                 !showsBaked(map)));
 
-    const run = async (bake: boolean) => {
+    const run = async (bake: boolean, askOnConflict = true): Promise<boolean> => {
         const name = draft.name.value.trim();
 
         if (!value || !art.scene || !name) return false;
@@ -92,7 +92,7 @@ export function useMapArtSave(
 
             setPhase('saving');
 
-            await write({
+            await writes.write({
                 send: ({ version, sceneVersion, saveId }) =>
                     saveMapArt(campaignId, mapId, {
                         save: {
@@ -118,9 +118,16 @@ export function useMapArtSave(
 
             return true;
         } catch (e) {
-            await fail(e, uploaded);
-
-            return false;
+            return await fail(e, {
+                picture: uploaded,
+                ...(askOnConflict && {
+                    overwrite: {
+                        writes,
+                        versions: ['version', 'sceneVersion'],
+                        again: () => run(bake, false),
+                    },
+                }),
+            });
         } finally {
             setPhase('idle');
         }
