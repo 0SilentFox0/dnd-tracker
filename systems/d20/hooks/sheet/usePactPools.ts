@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import type { OwnSlotPool } from '@/components/systems/types';
 import { spellLevelRoman } from '@/lib/constants/spells';
+import { PACT_KEY } from '@/systems/d20/constants/slots';
 import type { CharacterSheet } from '@/types/character-sheet';
 
 export function usePactPools({ pact }: CharacterSheet): OwnSlotPool[] {
@@ -15,7 +16,7 @@ export function usePactPools({ pact }: CharacterSheet): OwnSlotPool[] {
 
     return [
         {
-            key: 'pact',
+            key: PACT_KEY,
             ...pact,
             title: t('pact'),
             left: t('pactSlots', {
