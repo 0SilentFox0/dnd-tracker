@@ -4,6 +4,7 @@ import { DraftChoicesSchema } from '../../rules/choices/schema';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import {
+    BACKGROUND_MAX,
     GOAL_TEXT_MAX,
     GoalKind,
     MAX_GOALS,
@@ -20,7 +21,7 @@ export const draftSchema = z.object({
     class: z.string().min(1).max(100),
     archetype: z.enum(HERO_KINDS),
     alignment: z.string().max(100).optional(),
-    background: z.string().max(4000).optional(),
+    background: z.string().max(BACKGROUND_MAX).optional(),
     avatar: z.string().optional(),
     method: z.enum(['standard', 'pointBuy', 'rolled']),
     strength: score,

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import {
+    BACKGROUND_MAX,
     CharacterType,
     GOAL_TEXT_MAX,
     GoalKind,
@@ -68,7 +69,7 @@ const owner = z
 const identity = {
     name: z.string().trim().min(1).max(100),
     alignment: z.string().max(100).optional(),
-    background: z.string().max(4000).optional(),
+    background: z.string().max(BACKGROUND_MAX).optional(),
     avatar: z.string().optional(),
     goals,
 };

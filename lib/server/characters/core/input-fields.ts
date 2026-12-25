@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { BACKGROUND_MAX } from '@/lib/constants/characters';
 import { IMAGE_DATA_URL_MAX } from '@/lib/constants/storage';
 import { boundedRecord } from '@/lib/utils/common/bounded-record';
 
@@ -17,7 +18,7 @@ export const characterFields = {
     race: name,
     subrace: name,
     alignment: name,
-    background: z.string().max(20000),
+    background: z.string().max(BACKGROUND_MAX),
     avatar: z.string().max(IMAGE_DATA_URL_MAX),
     controlledBy: z.string().max(100),
     personalSkillId: z.string().max(100),
