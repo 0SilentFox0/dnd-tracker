@@ -15,6 +15,7 @@ const h = vi.hoisted(() => ({ loadApiKey: vi.fn(), createModel: vi.fn() }));
 
 vi.mock('@/lib/db', () => ({
     prisma: {
+        campaign: { findUnique: vi.fn() },
         campaignMember: { findFirst: vi.fn() },
         aiCredential: { findMany: vi.fn() },
     },
@@ -33,8 +34,8 @@ vi.mock('@/lib/ai/providers', () => ({ createModel: h.createModel }));
 describe('pickDmSmartTextModel / pickDmTextModel', () => {
     beforeEach(() => {
         vi.clearAllMocks();
-        vi.mocked(prisma.campaignMember.findFirst).mockResolvedValue({
-            userId: 'dm1',
+        vi.mocked(prisma.campaign.findUnique).mockResolvedValue({
+            dmUserId: 'dm1',
         } as never);
         h.createModel.mockImplementation(
             (provider: string, _k: string, id: string) => ({ provider, id })
@@ -72,8 +73,19 @@ describe('pickDmSmartTextModel / pickDmTextModel', () => {
         h.loadApiKey.mockResolvedValue(null);
         expect(await pickDmSmartTextModel('c1')).toBeNull();
 
-        vi.mocked(prisma.campaignMember.findFirst).mockResolvedValue(null);
+        vi.mocked(prisma.campaign.findUnique).mockResolvedValue(null);
         expect(await pickDmSmartTextModel('c1')).toBeNull();
+    });
+
+    it('spends the key of the owner, never of whichever co-DM comes first', async () => {
+        vi.mocked(prisma.campaignMember.findFirst).mockResolvedValue({
+            userId: 'co-dm',
+        } as never);
+        h.loadApiKey.mockResolvedValue('k');
+
+        await pickDmTextModel('c1');
+
+        expect(h.loadApiKey).toHaveBeenCalledWith('dm1', 'anthropic');
     });
 
     it('pickDmTextModel still picks the fast model', async () => {
@@ -89,8 +101,8 @@ describe('pickDmSmartTextModel / pickDmTextModel', () => {
 describe('readDmSmartAvailability', () => {
     beforeEach(() => {
         vi.clearAllMocks();
-        vi.mocked(prisma.campaignMember.findFirst).mockResolvedValue({
-            userId: 'dm1',
+        vi.mocked(prisma.campaign.findUnique).mockResolvedValue({
+            dmUserId: 'dm1',
         } as never);
     });
 
@@ -106,7 +118,7 @@ describe('readDmSmartAvailability', () => {
         vi.mocked(prisma.aiCredential.findMany).mockResolvedValue([] as never);
         expect(await readDmSmartAvailability('c1')).toBe(false);
 
-        vi.mocked(prisma.campaignMember.findFirst).mockResolvedValue(null);
+        vi.mocked(prisma.campaign.findUnique).mockResolvedValue(null);
         expect(await readDmSmartAvailability('c1')).toBe(false);
     });
 });
@@ -114,8 +126,8 @@ describe('readDmSmartAvailability', () => {
 describe('pickDmImageModel', () => {
     beforeEach(() => {
         vi.clearAllMocks();
-        vi.mocked(prisma.campaignMember.findFirst).mockResolvedValue({
-            userId: 'dm1',
+        vi.mocked(prisma.campaign.findUnique).mockResolvedValue({
+            dmUserId: 'dm1',
         } as never);
     });
 
@@ -126,7 +138,7 @@ describe('pickDmImageModel', () => {
     });
 
     it('no DM -> null', async () => {
-        vi.mocked(prisma.campaignMember.findFirst).mockResolvedValue(null);
+        vi.mocked(prisma.campaign.findUnique).mockResolvedValue(null);
 
         expect(await pickDmImageModel('c1')).toBeNull();
     });
@@ -147,8 +159,8 @@ describe('pickDmImageModel', () => {
 describe('readDmAiAvailability', () => {
     beforeEach(() => {
         vi.clearAllMocks();
-        vi.mocked(prisma.campaignMember.findFirst).mockResolvedValue({
-            userId: 'dm1',
+        vi.mocked(prisma.campaign.findUnique).mockResolvedValue({
+            dmUserId: 'dm1',
         } as never);
     });
 
@@ -176,7 +188,7 @@ describe('readDmAiAvailability', () => {
     });
 
     it('no DM -> nothing available', async () => {
-        vi.mocked(prisma.campaignMember.findFirst).mockResolvedValue(null);
+        vi.mocked(prisma.campaign.findUnique).mockResolvedValue(null);
 
         expect(await readDmAiAvailability('c1')).toEqual({
             text: false,

@@ -14,16 +14,19 @@ import {
     type AiModelOption,
     type AiProvider,
 } from '@/lib/constants/ai';
-import { CampaignRole } from '@/lib/constants/campaigns';
 import { prisma } from '@/lib/db';
 import { getCampaignPlan } from '@/lib/server/billing/entitlements';
 import { hasFeature } from '@/lib/utils/billing/plan';
 
-const findDm = (campaignId: string) =>
-    prisma.campaignMember.findFirst({
-        where: { campaignId, role: CampaignRole.DM },
-        select: { userId: true },
+// the owner: the plan is theirs, and a co-DM's key is never spent for the campaign
+async function findDm(campaignId: string): Promise<{ userId: string } | null> {
+    const campaign = await prisma.campaign.findUnique({
+        where: { id: campaignId },
+        select: { dmUserId: true },
     });
+
+    return campaign && { userId: campaign.dmUserId };
+}
 
 type AiTier = AiModelOption['tier'];
 
@@ -33,7 +36,7 @@ export interface DmTextModelChoice {
     modelId: string;
 }
 
-// keys belong to users; a player's request runs on the campaign DM's key
+// keys belong to users; a player's request runs on the campaign owner's key
 async function pickDmModel(
     campaignId: string,
     tier: AiTier
