@@ -5,6 +5,39 @@ const WHOLE_CHALLENGE_RATINGS = Array.from({ length: 30 }, (_, i) => ({
     value: i + 1,
 }));
 
+const versusActor = (id: string) =>
+    ({ id, hide: ['dc'], whose: { against: null } }) as const;
+
+const versus = (id: string, roller: string) =>
+    ({ id, hide: ['dc'], whose: { against: roller } }) as const;
+
+const own = (id: string, ...hide: string[]) =>
+    ({ id, hide, whose: { named: 'name' } }) as const;
+
+const LOG_SECRETS = [
+    own('battleLog.saves.legendaryResist', 'left'),
+    own('battleD20.legendary.log.action', 'counter'),
+    own('battleD20.legendary.log.run', 'counter'),
+    {
+        id: 'battleD20.rollMods.missToHit',
+        hide: ['after'],
+        whose: 'targets',
+    },
+    versus('battleLog.saves.head', 'name'),
+    versus('battleLog.cunning.saved', 'target'),
+    versus('battleLog.cunning.failed', 'target'),
+    versus('battleD20.mastery.toppleSave', 'target'),
+    versus('battleActions.grapple.contestSave', 'target'),
+    versus('battleActions.grapple.contestSaveNote', 'target'),
+    versusActor('battleActions.grapple.contestDc'),
+    versusActor('battleActions.core.hideSpotted'),
+    versusActor('battleActions.core.hideHidden'),
+    versusActor('battleActions.core.studySeen'),
+    versusActor('battleActions.core.studyFooled'),
+    versusActor('battleActions.core.stanchStopped'),
+    versusActor('battleActions.core.stanchFailed'),
+] as const;
+
 export const D20_META = {
     module: 'd20',
     kind: 'base',
@@ -67,6 +100,7 @@ export const D20_META = {
     vocab: {
         abilityLimits: [{ id: 'legendaryCost', needsActionTrigger: true }],
         attackFields: [{ id: 'cunningStrike', field: 'riders' }],
+        logSecrets: LOG_SECRETS,
         skills: [
             { id: 'acrobatics', ability: 'dexterity' },
             { id: 'animalHandling', ability: 'wisdom' },

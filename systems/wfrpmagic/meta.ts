@@ -34,4 +34,18 @@ export const WFRPMAGIC_META = {
             href: '/help/dm-rule-systems',
         },
     ],
+    vocab: {
+        logSecrets: (
+            [
+                ['channelSuccess', 'banked'],
+                ['channelCritical', 'banked'],
+                ['channelLost', 'left'],
+                ['channelKept', 'left'],
+            ] as const
+        ).map(([line, pool]) => ({
+            id: `wfrpMagic.log.${line}`,
+            hide: [pool],
+            whose: { named: 'name' },
+        })),
+    },
 } as const satisfies SystemMeta;

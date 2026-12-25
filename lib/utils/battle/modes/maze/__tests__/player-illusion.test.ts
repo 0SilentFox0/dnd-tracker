@@ -101,7 +101,7 @@ const hit = (currentHp: number): BattleAction =>
         resultText: 'Godric Bold strikes Zehir, and Godric laughs',
         log: [
             {
-                key: 'battleLog.attack.hit',
+                message: 'battleLog.attack.hit',
                 params: { actor: 'Godric Bold', target: 'Zehir' },
             },
         ],

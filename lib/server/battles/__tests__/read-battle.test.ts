@@ -175,7 +175,7 @@ describe('readBattleScene', () => {
     it('sets a version ETag on the scene', async () => {
         const res = await readBattleScene(params, deps());
 
-        expect(res.headers.get('ETag')).toBe('W/"b6-3-p-u-player"');
+        expect(res.headers.get('ETag')).toBe('W/"b7-3-p-u-player"');
         expect(res.headers.get('Cache-Control')).toBe('private, no-cache');
     });
 
@@ -185,7 +185,7 @@ describe('readBattleScene', () => {
         const res = await readBattleScene(
             params,
             d,
-            'W/"b6-3-p-u-player"',
+            'W/"b7-3-p-u-player"',
             readDeps({ version: 3, isMember: true })
         );
 
@@ -197,14 +197,14 @@ describe('readBattleScene', () => {
         const stale = await readBattleScene(
             params,
             deps(),
-            'W/"b6-2-p-u-player"',
+            'W/"b7-2-p-u-player"',
             readDeps({ version: 3, isMember: true })
         );
 
         const otherRole = await readBattleScene(
             params,
             deps(),
-            'W/"b6-3-dm-u-player"',
+            'W/"b7-3-dm-u-player"',
             readDeps({ version: 3, isMember: true })
         );
 
@@ -216,7 +216,7 @@ describe('readBattleScene', () => {
         const res = await readBattleScene(
             params,
             deps(),
-            'W/"b6-p-u-player"',
+            'W/"b7-p-u-player"',
             readDeps({ version: 3, isMember: true })
         );
 
@@ -270,7 +270,7 @@ describe('readBattleScene', () => {
             const res = await readBattleScene(params, d);
 
             expect((await res.json()).version).toBe(4);
-            expect(res.headers.get('ETag')).toBe('W/"b6-4-p-u-player"');
+            expect(res.headers.get('ETag')).toBe('W/"b7-4-p-u-player"');
             expect(d.loadBattle).toHaveBeenCalledTimes(2);
             expect(d.withWrite).not.toHaveBeenCalled();
         });

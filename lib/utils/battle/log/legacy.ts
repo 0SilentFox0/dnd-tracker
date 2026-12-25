@@ -8,6 +8,13 @@ export function legacyLines(resultText: string): string[] {
         .filter(Boolean);
 }
 
+// HP before and after, HP left, AC and DC as those texts wrote them
+const EXACT_NUMBERS =
+    /,\s\d+\s→\s\d+(?=$|\s\|)|(?<=HP)\s\(\d+\/\d+\)|\s\(\d+\sHP,\sК[ЗЛ]\s\d+\)|,\s\d+\sHP(?=$|\s\|)|\sпроти\s(?:СК|СЛ|КЗ|КЛ)\s\d+/gu;
+
+export const withoutExactNumbers = (resultText: string): string =>
+    resultText.replace(EXACT_NUMBERS, '');
+
 export function splitLegacyTriggers(lines: readonly LogLine[]): {
     headline: LogLine;
     lines: LogLine[];

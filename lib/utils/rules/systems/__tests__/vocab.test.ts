@@ -32,6 +32,35 @@ const FROZEN: Record<VocabKind, string[]> = {
     combatStats: ['morale'],
     battleDataFields: ['artifactSets', 'lairResistances'],
     logFields: ['morale'],
+    logSecrets: [
+        ...['skip', 'noSkip', 'detail'].map((k) => `moraleLog.check.${k}`),
+        'lairLog.run',
+        'battleLog.saves.legendaryResist',
+        'battleLog.saves.head',
+        'battleLog.cunning.saved',
+        'battleLog.cunning.failed',
+        'battleD20.legendary.log.action',
+        'battleD20.legendary.log.run',
+        'battleD20.rollMods.missToHit',
+        'battleD20.mastery.toppleSave',
+        ...['contestSave', 'contestSaveNote', 'contestDc'].map(
+            (k) => `battleActions.grapple.${k}`
+        ),
+        ...[
+            'hideSpotted',
+            'hideHidden',
+            'studySeen',
+            'studyFooled',
+            'stanchStopped',
+            'stanchFailed',
+        ].map((k) => `battleActions.core.${k}`),
+        ...[
+            'channelSuccess',
+            'channelCritical',
+            'channelLost',
+            'channelKept',
+        ].map((k) => `wfrpMagic.log.${k}`),
+    ],
     equipSlots: ['offHand'],
     attackFields: ['offHand', 'useInspiration', 'cunningStrike'],
     characterLogTypes: [

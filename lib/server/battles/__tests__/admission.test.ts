@@ -323,7 +323,7 @@ describe('scene read', () => {
         const res = await readBattleScene(
             params,
             d,
-            'W/"b6-1-p-u1"',
+            'W/"b7-1-p-u1"',
             readDeps(true)
         );
 
@@ -338,7 +338,7 @@ describe('scene read', () => {
         const res = await readBattleScene(
             params,
             d,
-            'W/"b6-1-p-u1"',
+            'W/"b7-1-p-u1"',
             readDeps(false)
         );
 

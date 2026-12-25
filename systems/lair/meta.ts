@@ -22,6 +22,13 @@ export const LAIR_META = {
         abilityLimitFlags: [
             { id: 'lair', clears: ['legendaryCost'], needsActionTrigger: true },
         ],
+        logSecrets: [
+            {
+                id: 'lairLog.run',
+                hide: ['counter'],
+                whose: { named: 'name' },
+            },
+        ],
         legendaryKinds: [
             {
                 id: 'lair',

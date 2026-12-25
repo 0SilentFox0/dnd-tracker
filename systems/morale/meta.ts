@@ -44,6 +44,23 @@ export const MORALE_META = {
         ],
         rollKinds: [{ id: 'morale', after: 'heal' }],
         logFields: [{ id: 'morale', code: 'm', prefix: 'moraleLog.check.' }],
+        logSecrets: [
+            {
+                id: 'moraleLog.check.detail',
+                hide: ['morale', 'leadership', 'threshold'],
+                whose: { named: 'name' },
+            },
+            {
+                id: 'moraleLog.check.skip',
+                hide: ['morale', 'threshold'],
+                whose: { named: 'name' },
+            },
+            {
+                id: 'moraleLog.check.noSkip',
+                hide: ['morale', 'threshold'],
+                whose: { named: 'name' },
+            },
+        ],
         actionTypes: [{ id: 'morale_skip', logged: true }],
         unitImportFields: [{ id: 'morale', type: 'int' }],
     },

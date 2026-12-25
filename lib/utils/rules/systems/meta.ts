@@ -178,6 +178,21 @@ export interface VocabShapes {
     /** Module-owned keys of `battleData`; without `hidden` players see them on every participant */
     battleDataFields: { id: string; hidden?: true };
     logFields: { id: string; code: string; prefix?: string };
+    /** A text of the log with exact numbers (`hide`) a player may not know; `lib/utils/battle/view/log-secrets.ts` */
+    logSecrets: {
+        id: string;
+        hide: readonly string[];
+        /**
+         * Whose the numbers are: of the one a param names, of the targets of the entry, or, for a DC, of whoever stands
+         * against the one who rolls (null: the actor). A part of a line sees the params of the line around it.
+         */
+        whose:
+            | { named: string }
+            | { against: string | null }
+            | 'targets';
+        /** The text without them, else they turn into `?` */
+        as?: string;
+    };
     equipSlots: { id: string; weapon?: true; needsLight?: true };
     /** `id` is the old name of an attack request field; open tabs still send it and stored requests keep it */
     attackFields: { id: string; field: 'secondary' | 'rerollToken' | 'riders' };

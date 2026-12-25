@@ -1,5 +1,6 @@
 import { bucketOfHp } from './hp-bucket';
 import { type BattleKnowledge, resolveObservedTraits } from './knowledge';
+import { withoutSecretNumbers } from './log-secrets';
 
 import { ParticipantSide } from '@/lib/constants/battle';
 import { lineKey } from '@/lib/i18n/text-ref';
@@ -155,6 +156,37 @@ function withoutUnseenAim(
 const asReaderKnows = (e: BattleAction, viewer: Viewer, ctx: RedactionCtx) =>
     withoutUnseenAim(ctx.guise ? ctx.guise.action(e) : e, viewer, ctx);
 
+function bucketedHpChanges(
+    changes: BattleAction['hpChanges'],
+    hidden: ReadonlySet<string>,
+    participants: BattleParticipant[]
+): BattleAction['hpChanges'] {
+    if (!hidden.size) return changes;
+
+    return (changes ?? []).map((h) => {
+        if (!hidden.has(h.participantId)) return h;
+
+        const p = participants.find((x) => x.basicInfo.id === h.participantId);
+
+        return {
+            ...h,
+            oldHp: p ? bucketOfHp(p, h.oldHp) : 0,
+            newHp: p ? bucketOfHp(p, h.newHp) : 0,
+        };
+    });
+}
+
+const openTextOf = (
+    e: BattleAction,
+    participants: BattleParticipant[],
+    viewer: Viewer
+): ReturnType<typeof withoutSecretNumbers> =>
+    viewer.canSeeEnemyHp
+        ? { line: (l) => l, text: e.resultText }
+        : withoutSecretNumbers(e, participants, (p) =>
+              canSeeExactStats(p, viewer)
+          );
+
 export function sanitizeLogEntry(
     entry: BattleAction,
     viewer: Viewer,
@@ -225,8 +257,14 @@ export function sanitizeLogEntry(
 
     const redactLine = hook?.redactLine ?? ((l: LogLine) => l);
 
+    const open = openTextOf(e, participants, viewer);
+
     const lines = visible?.map((l) =>
-        concealed || casterConditions ? conceal(redactLine(l)) : redactLine(l)
+        open.line(
+            concealed || casterConditions
+                ? conceal(redactLine(l))
+                : redactLine(l)
+        )
     );
 
     const linesChanged =
@@ -239,23 +277,7 @@ export function sanitizeLogEntry(
         ...(details.spellAttacks ?? []).map((a) => a.participantId),
     ]);
 
-    const hpChanges = hidden.size
-        ? (e.hpChanges ?? []).map((h) => {
-              const p = participants.find(
-                  (x) => x.basicInfo.id === h.participantId
-              );
-
-              return p && hidden.has(h.participantId)
-                  ? {
-                        ...h,
-                        oldHp: bucketOfHp(p, h.oldHp),
-                        newHp: bucketOfHp(p, h.newHp),
-                    }
-                  : hidden.has(h.participantId)
-                    ? { ...h, oldHp: 0, newHp: 0 }
-                    : h;
-          })
-        : e.hpChanges;
+    const hpChanges = bucketedHpChanges(e.hpChanges, hidden, participants);
 
     const spellAttacks = details.spellAttacks?.map((a) => {
         if (!hidden.has(a.participantId)) return a;
@@ -275,7 +297,8 @@ export function sanitizeLogEntry(
         !numbersChanged &&
         redacted === sys &&
         !linesChanged &&
-        !casterConditions
+        !casterConditions &&
+        open.text === e.resultText
     )
         return e;
 
@@ -288,7 +311,13 @@ export function sanitizeLogEntry(
 
     const actionDetails = redacted ? { ...base, system: redacted } : base;
 
-    return { ...e, actionDetails, hpChanges, ...(lines && { log: lines }) };
+    return {
+        ...e,
+        actionDetails,
+        hpChanges,
+        resultText: open.text,
+        ...(lines && { log: lines }),
+    };
 }
 
 export function redactLogForPlayers(

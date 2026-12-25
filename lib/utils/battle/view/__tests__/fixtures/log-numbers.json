@@ -1,0 +1,1213 @@
+{
+    "bySystem": {
+        "battleLog.percentile.opposed": [
+            "defense",
+            "defRoll",
+            "defTarget",
+            "defSl"
+        ],
+        "battleWfrp.log.applied": [
+            "level"
+        ]
+    },
+    "open": {
+        "battleLog.damage.rows.levelDiceNotation": [
+            "dice"
+        ],
+        "battleLog.damage.rows.abilityHit": [
+            "amount"
+        ],
+        "battleLog.damage.rows.abilityTotal": [
+            "total"
+        ],
+        "battleLog.damage.immunityStep": [
+            "after"
+        ],
+        "battleLog.resistance.immune": [
+            "damage"
+        ],
+        "battleLog.resistance.resist": [
+            "damage",
+            "percent",
+            "final"
+        ],
+        "battleLog.resistance.vulnerable": [
+            "damage",
+            "percent",
+            "final"
+        ],
+        "battleLog.resistance.plain": [
+            "damage"
+        ],
+        "battleLog.resistance.targetVulnerable": [
+            "percent"
+        ],
+        "battleLog.resistance.targetResist": [
+            "percent"
+        ],
+        "battleLog.resistance.targetTotal": [
+            "incoming",
+            "sign",
+            "percent",
+            "final"
+        ],
+        "battleLog.resistance.targetTotalPlain": [
+            "final"
+        ],
+        "battleLog.resistance.threshold": [
+            "damage",
+            "threshold"
+        ],
+        "battleLog.resistance.thresholdStep": [
+            "threshold"
+        ],
+        "battleLog.resistance.reduction": [
+            "value"
+        ],
+        "battleLog.details.damage": [
+            "rows"
+        ],
+        "battleLog.details.effect": [
+            "id"
+        ],
+        "battleLog.details.spellLevel": [
+            "level"
+        ],
+        "battleLog.details.hpChange": [
+            "value"
+        ],
+        "battleLog.details.woundsChange": [
+            "value"
+        ],
+        "battleLog.attack.critHit": [
+            "flavor"
+        ],
+        "battleLog.attack.critFail": [
+            "flavor"
+        ],
+        "battleLog.attack.critFailHeadline": [
+            "flavor"
+        ],
+        "battleLog.attack.critFlavorTail": [
+            "flavor"
+        ],
+        "battleLog.attack.critSuffix": [
+            "summary"
+        ],
+        "battleLog.attack.hit": [
+            "damage"
+        ],
+        "battleLog.attack.guaranteed": [
+            "damage"
+        ],
+        "battleLog.attack.vampirism": [
+            "heal"
+        ],
+        "battleLog.attack.serverDamageDice": [
+            "rolls"
+        ],
+        "battleLog.attack.guard": [
+            "damage"
+        ],
+        "battleLog.attack.fireWave": [
+            "parts"
+        ],
+        "battleLog.attack.obstacle": [
+            "damage"
+        ],
+        "battleLog.attack.thorns": [
+            "damage"
+        ],
+        "battleLog.offTurn.counterResult": [
+            "outcome"
+        ],
+        "battleLog.offTurn.hitPercentile": [
+            "roll",
+            "damage",
+            "plainCrit"
+        ],
+        "battleLog.offTurn.missPercentile": [
+            "roll"
+        ],
+        "battleLog.offTurn.hit": [
+            "checkRoll",
+            "damage",
+            "plainCrit"
+        ],
+        "battleLog.offTurn.miss": [
+            "checkRoll"
+        ],
+        "battleLog.offTurn.second": [
+            "mode",
+            "value"
+        ],
+        "battleLog.roll.second": [
+            "mode",
+            "manual",
+            "value",
+            "server",
+            "chosen"
+        ],
+        "battleLog.crit.doubled": [
+            "server"
+        ],
+        "battleLog.crit.doubledServer": [
+            "rolls"
+        ],
+        "battleLog.diceBonus": [
+            "list"
+        ],
+        "battleLog.cunning.saved": [
+            "total"
+        ],
+        "battleLog.cunning.failed": [
+            "total"
+        ],
+        "battleLog.triggers.roundStart": [
+            "round"
+        ],
+        "battleLog.triggers.roundEnd": [
+            "round"
+        ],
+        "battleLog.turn.recharged": [
+            "pool",
+            "roll"
+        ],
+        "battleLog.turn.notRecharged": [
+            "pool",
+            "roll"
+        ],
+        "battleLog.turn.dot": [
+            "damage"
+        ],
+        "battleLog.turn.dotReduced": [
+            "damage",
+            "base"
+        ],
+        "battleLog.turn.hot": [
+            "heal"
+        ],
+        "battleLog.turn.regurgitated": [
+            "total"
+        ],
+        "battleLog.turn.keptDown": [
+            "total"
+        ],
+        "battleLog.round.start": [
+            "round"
+        ],
+        "battleLog.hazard.hit": [
+            "damage"
+        ],
+        "battleLog.berserk.line": [
+            "reason"
+        ],
+        "battleLog.victory.withXp": [
+            "text",
+            "share"
+        ],
+        "battleLog.death.advantage": [
+            "first",
+            "second"
+        ],
+        "battleLog.death.stable": [
+            "roll"
+        ],
+        "battleLog.death.success": [
+            "roll",
+            "count",
+            "max"
+        ],
+        "battleLog.death.dies": [
+            "roll"
+        ],
+        "battleLog.death.fail": [
+            "roll",
+            "count",
+            "max"
+        ],
+        "battleLog.concentration.lost": [
+            "reason"
+        ],
+        "battleLog.concentration.reasonTail": [
+            "reason"
+        ],
+        "battleLog.concentration.check": [
+            "total",
+            "dc"
+        ],
+        "battleLog.saves.head": [
+            "total"
+        ],
+        "battleLog.saves.tallyFreed": [
+            "s",
+            "successes"
+        ],
+        "battleLog.saves.tallyProgress": [
+            "s",
+            "successes",
+            "f",
+            "failures"
+        ],
+        "battleLog.saves.tallyFailed": [
+            "f",
+            "failures"
+        ],
+        "battleLog.summon.banish": [
+            "percent"
+        ],
+        "battleLog.summon.noGroup": [
+            "tier"
+        ],
+        "battleLog.maneuver.damage": [
+            "dealt",
+            "note"
+        ],
+        "battleLog.maneuver.fireNote": [
+            "total",
+            "detail"
+        ],
+        "battleLog.dm.refreshed": [
+            "count"
+        ],
+        "battleLog.dm.scaleBuff": [
+            "step"
+        ],
+        "battleLog.dm.scaleNerf": [
+            "step"
+        ],
+        "battleLog.dm.initiativeRolled": [
+            "list"
+        ],
+        "battleLog.dm.revealedWith": [
+            "rest"
+        ],
+        "battleLog.dm.unitsRandomized": [
+            "list"
+        ],
+        "battleLog.dm.edgesRemoved": [
+            "count"
+        ],
+        "battleLog.dm.edgesRestored": [
+            "count"
+        ],
+        "battleLog.dm.mapUpdated": [
+            "version"
+        ],
+        "battleLog.dm.planSkipped": [
+            "reason"
+        ],
+        "battleLog.dm.planMessage": [
+            "text"
+        ],
+        "battleLog.dm.planSkipMissing": [
+            "count"
+        ],
+        "battleLog.reaction.turnedMiss": [
+            "total"
+        ],
+        "battleLog.spell.exploded": [
+            "count"
+        ],
+        "battleLog.spell.ingredientsSpent": [
+            "list"
+        ],
+        "battleLog.spell.saveCrit": [
+            "flavor"
+        ],
+        "battleLog.spell.suppressed": [
+            "percent"
+        ],
+        "battleLog.reject.abilityCooldown": [
+            "rounds"
+        ],
+        "battleLog.reject.tooManyRolls": [
+            "count",
+            "max"
+        ],
+        "battleLog.reject.rollImpossible": [
+            "roll",
+            "formula"
+        ],
+        "battleLog.reject.spellDiceCount": [
+            "expected",
+            "got"
+        ],
+        "battleLog.reject.wrongStatus": [
+            "status"
+        ],
+        "battleLog.reject.cunningMax": [
+            "max"
+        ],
+        "battleLog.reject.tooManyTargets": [
+            "max"
+        ],
+        "battleLog.reject.rollbackLimit": [
+            "count"
+        ],
+        "battleLog.spellFx.riderSave": [
+            "total"
+        ],
+        "battleLog.spellFx.anchoredAura": [
+            "radius"
+        ],
+        "battleLog.spellFx.conditionsSuppressed": [
+            "rounds"
+        ],
+        "battleLog.spellFx.delayed": [
+            "round",
+            "feet"
+        ],
+        "battleLog.spellFx.distanceDice": [
+            "feet",
+            "dice"
+        ],
+        "battleLog.spellFx.grantCast": [
+            "rounds"
+        ],
+        "battleLog.spellFx.moveSummon": [
+            "feet"
+        ],
+        "battleLog.spellFx.moveSummonFar": [
+            "feet"
+        ],
+        "battleLog.spellFx.pendingHit": [
+            "damage"
+        ],
+        "battleLog.spellFx.zoneSave": [
+            "total"
+        ],
+        "battleLog.spellFx.zoneAttack": [
+            "roll",
+            "bonus",
+            "total"
+        ],
+        "battleLog.spellFx.zoneBurned": [
+            "cells"
+        ],
+        "battleLog.spellFx.zonesDispersed": [
+            "cells"
+        ],
+        "battleLog.spellFx.segmentHit": [
+            "roll",
+            "bonus",
+            "total",
+            "ac",
+            "damage"
+        ],
+        "battleLog.spellFx.segmentMiss": [
+            "roll",
+            "bonus",
+            "total",
+            "ac"
+        ],
+        "battleLog.spellFx.tokensSensed": [
+            "count"
+        ],
+        "battleLog.spellFx.weatherChanged": [
+            "weather"
+        ],
+        "battleLog.transform.formLost": [
+            "overflow"
+        ],
+        "battleLog.percentile.test": [
+            "roll",
+            "target",
+            "sl"
+        ],
+        "battleLog.percentile.opposedHidden": [
+            "roll",
+            "target",
+            "sl",
+            "netSl"
+        ],
+        "battleLog.percentile.opposed": [
+            "roll",
+            "target",
+            "sl",
+            "netSl"
+        ],
+        "battleLog.initiativeSwapped": [
+            "actor"
+        ],
+        "battleActions.core.done": [
+            "action",
+            "tail"
+        ],
+        "battleActions.core.dashTail": [
+            "gained"
+        ],
+        "battleActions.core.freeAlly": [
+            "action",
+            "effects"
+        ],
+        "battleActions.core.help": [
+            "action"
+        ],
+        "battleActions.core.hideSpotted": [
+            "total"
+        ],
+        "battleActions.core.hideHidden": [
+            "total"
+        ],
+        "battleActions.core.studySeen": [
+            "total"
+        ],
+        "battleActions.core.studyFooled": [
+            "total"
+        ],
+        "battleActions.core.breakFreeMiss": [
+            "roll",
+            "ac"
+        ],
+        "battleActions.core.breakFreeHit": [
+            "roll",
+            "ac",
+            "damage",
+            "hp"
+        ],
+        "battleActions.core.breakFreeBroken": [
+            "roll",
+            "ac",
+            "damage"
+        ],
+        "battleActions.core.stanchStopped": [
+            "total"
+        ],
+        "battleActions.core.stanchFailed": [
+            "total"
+        ],
+        "battleActions.grapple.contestSave": [
+            "total"
+        ],
+        "battleActions.grapple.contestSaveNote": [
+            "total",
+            "note"
+        ],
+        "battleActions.grapple.contestRoll": [
+            "mine",
+            "theirs"
+        ],
+        "battleActions.grapple.contestDc": [
+            "mine"
+        ],
+        "battleActions.grapple.grabFail": [
+            "check"
+        ],
+        "battleActions.grapple.grab": [
+            "check"
+        ],
+        "battleActions.grapple.shoveFail": [
+            "check"
+        ],
+        "battleActions.grapple.shove": [
+            "check"
+        ],
+        "battleActions.grapple.escapeFail": [
+            "tail"
+        ],
+        "battleActions.grapple.escapeFree": [
+            "tail"
+        ],
+        "battleActions.grapple.release": [
+            "reason"
+        ],
+        "battleActions.grapple.releaseReason": [
+            "reason"
+        ],
+        "battleActions.condition.appliedTimed": [
+            "rounds"
+        ],
+        "battleActions.spell.castProgress": [
+            "rounds"
+        ],
+        "battleActions.spell.formula": [
+            "count",
+            "sides"
+        ],
+        "battleActions.spell.absorb": [
+            "healed"
+        ],
+        "battleActions.spell.rollNote": [
+            "rolls"
+        ],
+        "battleActions.spell.attack": [
+            "roll",
+            "bonus",
+            "total",
+            "note"
+        ],
+        "battleActions.spell.save": [
+            "roll",
+            "mod",
+            "extra",
+            "total",
+            "note"
+        ],
+        "battleActions.spell.captionDamage": [
+            "dealt"
+        ],
+        "battleActions.spell.captionDamageHits": [
+            "dealt",
+            "hits"
+        ],
+        "battleActions.spell.captionHeal": [
+            "healed"
+        ],
+        "battleActions.spell.gesturesFailed": [
+            "percent"
+        ],
+        "battleActions.spell.castCaption": [
+            "caption"
+        ],
+        "battleActions.maze.tunnelTooShort": [
+            "heroes"
+        ],
+        "abilityText.log.damage": [
+            "amount"
+        ],
+        "abilityText.log.heal": [
+            "amount"
+        ],
+        "abilityText.log.dot": [
+            "amount",
+            "rounds"
+        ],
+        "abilityText.log.hot": [
+            "amount",
+            "rounds"
+        ],
+        "abilityText.log.berserk": [
+            "rounds"
+        ],
+        "abilityText.log.charm": [
+            "rounds"
+        ],
+        "abilityText.log.condition": [
+            "rounds"
+        ],
+        "abilityText.log.grantAction": [
+            "text"
+        ],
+        "abilityText.log.restoreSlot": [
+            "count"
+        ],
+        "abilityText.log.drainSlot": [
+            "level"
+        ],
+        "abilityText.log.morale": [
+            "delta"
+        ],
+        "abilityText.log.cureSaveFailed": [
+            "total"
+        ],
+        "abilityText.log.initialSave": [
+            "total"
+        ],
+        "abilityText.log.mark": [
+            "count"
+        ],
+        "abilityText.log.guard": [
+            "percent",
+            "rounds"
+        ],
+        "abilityText.log.applied": [
+            "rounds"
+        ],
+        "abilityText.log.chanceMissed": [
+            "chance"
+        ],
+        "abilityText.log.withChance": [
+            "text",
+            "chance"
+        ],
+        "abilityText.log.raisedDead": [
+            "percent"
+        ],
+        "abilityText.log.pull": [
+            "feet"
+        ],
+        "abilityText.log.moveTo": [
+            "feet"
+        ],
+        "abilityText.log.teleportTarget": [
+            "feet"
+        ],
+        "abilityText.log.pushed": [
+            "feet"
+        ],
+        "abilityText.log.hotTemp": [
+            "rounds"
+        ],
+        "abilityText.log.maxHpReduced": [
+            "amount"
+        ],
+        "abilityText.log.maxHpBoost": [
+            "amount"
+        ],
+        "abilityText.log.forcedAction": [
+            "action"
+        ],
+        "abilityText.log.randomOfRoll": [
+            "roll",
+            "sides"
+        ],
+        "abilityText.log.leaveMap.banish": [
+            "rounds"
+        ],
+        "abilityText.log.leaveMap.ethereal": [
+            "rounds"
+        ],
+        "abilityText.log.leaveMap.engulfed": [
+            "rounds"
+        ],
+        "abilityText.derived.multiattack": [
+            "count"
+        ],
+        "abilityText.derived.armor.slowed": [
+            "strength",
+            "penalty"
+        ],
+        "battleD20.riderChoice.spend": [
+            "die"
+        ],
+        "battleD20.riderChoice.row.attack": [
+            "total"
+        ],
+        "battleD20.riderChoice.row.save": [
+            "total"
+        ],
+        "battleD20.mastery.grazeHit": [
+            "damage"
+        ],
+        "battleD20.mastery.toppleSave": [
+            "total"
+        ],
+        "battleD20.rider.spent": [
+            "die",
+            "bonus",
+            "total"
+        ],
+        "battleD20.rollMods.floor": [
+            "before",
+            "after"
+        ],
+        "battleD20.rollMods.keepHigher": [
+            "before",
+            "after"
+        ],
+        "battleD20.rollMods.reroll": [
+            "before",
+            "after"
+        ],
+        "battleD20.rollMods.missToHit": [
+            "before"
+        ],
+        "battleD20.rollMods.addDice": [
+            "before",
+            "after"
+        ],
+        "battleD20.initiativeSwap.promptTitle": [
+            "actor"
+        ],
+        "battleD20.initiativeSwap.promptDescription": [
+            "actor"
+        ],
+        "battleD20.legendary.left": [
+            "left",
+            "max"
+        ],
+        "battleD20.legendary.badge.actions": [
+            "left",
+            "max"
+        ],
+        "battleD20.legendary.badge.resist": [
+            "count"
+        ],
+        "battleD20.legendary.reject.short": [
+            "left",
+            "cost"
+        ],
+        "battleD20.legendary.reject.cooldown": [
+            "rounds"
+        ],
+        "battleD20.legendary.log.run": [
+            "text"
+        ],
+        "lairLog.run": [
+            "text"
+        ],
+        "moraleLog.check.leadership": [
+            "bonus"
+        ],
+        "moraleLog.check.detail": [
+            "roll"
+        ],
+        "moraleLog.check.extra": [
+            "detail"
+        ],
+        "moraleLog.check.noExtra": [
+            "detail"
+        ],
+        "moraleLog.check.skip": [
+            "roll"
+        ],
+        "moraleLog.check.noSkip": [
+            "roll"
+        ],
+        "battleMorale.fxBadge": [
+            "value"
+        ],
+        "battleMorale.detail": [
+            "d10",
+            "morale"
+        ],
+        "battleMorale.extraOn": [
+            "rolls"
+        ],
+        "battleMorale.skipOn": [
+            "rolls"
+        ],
+        "battleMorale.badge": [
+            "value"
+        ],
+        "battleMorale.unchanged": [
+            "d10"
+        ],
+        "retaliationLog.result": [
+            "outcome"
+        ],
+        "battleWfrp.log.armourWear": [
+            "amount"
+        ],
+        "battleWfrp.log.cleansed": [
+            "levels"
+        ],
+        "battleWfrp.log.reduced": [
+            "level"
+        ],
+        "battleWfrp.log.tick.suffocate": [
+            "damage"
+        ],
+        "battleWfrp.log.tick.suffocateOut": [
+            "rounds"
+        ],
+        "battleWfrp.log.tick.bleeding": [
+            "damage"
+        ],
+        "battleWfrp.log.tick.ablaze": [
+            "damage"
+        ],
+        "battleWfrp.log.tick.poisoned": [
+            "damage"
+        ],
+        "battleWfrp.log.endTestSuccess": [
+            "roll",
+            "target",
+            "sl"
+        ],
+        "battleWfrp.log.endTestFail": [
+            "roll",
+            "target",
+            "sl"
+        ],
+        "battleWfrp.log.endTestSuccessHidden": [
+            "roll",
+            "sl"
+        ],
+        "battleWfrp.log.endTestFailHidden": [
+            "roll",
+            "sl"
+        ],
+        "battleWfrp.log.fortuneReroll": [
+            "first"
+        ],
+        "battleWfrp.log.critHit": [
+            "bonus",
+            "text"
+        ],
+        "battleWfrp.log.counterCrit": [
+            "text"
+        ],
+        "battleWfrp.log.critWound": [
+            "text"
+        ],
+        "battleWfrp.log.blackpowderPass": [
+            "roll",
+            "sl"
+        ],
+        "battleWfrp.log.blackpowderFail": [
+            "roll",
+            "sl"
+        ],
+        "battleWfrp.log.armourWorn": [
+            "amount"
+        ],
+        "battleWfrp.log.critDeath": [
+            "text"
+        ],
+        "battleWfrp.log.critWoundAt": [
+            "text"
+        ],
+        "battleWfrp.log.critHitAt": [
+            "bonus",
+            "text"
+        ],
+        "battleWfrp.log.critDeathAt": [
+            "text"
+        ],
+        "battleWfrp.log.dying": [
+            "rounds"
+        ],
+        "battleWfrp.log.swarmBite": [
+            "damage"
+        ],
+        "battleWfrp.log.freeReroll": [
+            "first"
+        ],
+        "battleWfrp.log.regenerates": [
+            "amount"
+        ],
+        "battleWfrp.log.attackMod": [
+            "mod",
+            "sl"
+        ],
+        "battleWfrp.log.attackModFlat": [
+            "mod"
+        ],
+        "battleWfrp.log.fled": [
+            "foes"
+        ],
+        "battleWfrp.log.grappleFree": [
+            "sl"
+        ],
+        "battleWfrp.log.grappleEntangle": [
+            "sl"
+        ],
+        "battleWfrp.log.grappleDamage": [
+            "sl",
+            "damage"
+        ],
+        "battleWfrp.log.leadershipTransfer": [
+            "sl"
+        ],
+        "battleWfrp.log.drilledTransfer": [
+            "count"
+        ],
+        "battleWfrp.log.disengageSuccess": [
+            "sl",
+            "foeSl"
+        ],
+        "battleWfrp.log.disengageFailed": [
+            "sl",
+            "foeSl"
+        ],
+        "battleWfrp.log.sprintResult": [
+            "sl",
+            "yards"
+        ],
+        "battleWfrp.log.sprintFailed": [
+            "sl"
+        ],
+        "battleWfrp.log.chargeMomentum": [
+            "yards"
+        ],
+        "battleWfrp.log.leadershipFailed": [
+            "sl"
+        ],
+        "battleWfrp.log.fortuneRerolls": [
+            "rolls"
+        ],
+        "battleWfrp.log.fumbleOops": [
+            "roll",
+            "text"
+        ],
+        "battleWfrp.log.fumbleMisfire": [
+            "roll",
+            "text"
+        ],
+        "battleWfrp.log.fumbleWounds": [
+            "wounds"
+        ],
+        "battleWfrp.log.fumbleNote": [
+            "note"
+        ],
+        "battleWfrp.log.fumbleAlly": [
+            "sl"
+        ],
+        "battleWfrp.log.critHealed": [
+            "count"
+        ],
+        "battleWfrp.log.pendingCorruption": [
+            "delta"
+        ],
+        "battleWfrp.log.backfire": [
+            "amount"
+        ],
+        "battleWfrp.log.casterCost": [
+            "amount"
+        ],
+        "battleWfrp.log.corrosiveBlood": [
+            "amount"
+        ],
+        "battleWfrp.log.critReacted": [
+            "note"
+        ],
+        "battleWfrp.log.conditionReduced": [
+            "levels"
+        ],
+        "battleWfrp.log.riposte": [
+            "amount"
+        ],
+        "battleWfrp.log.reactionStrikeWin": [
+            "sl"
+        ],
+        "battleWfrp.log.reactionStrikeLose": [
+            "sl"
+        ],
+        "battleWfrp.log.distractWin": [
+            "sl",
+            "foeSl"
+        ],
+        "battleWfrp.log.distractLose": [
+            "sl",
+            "foeSl"
+        ],
+        "battleWfrp.log.inFightingWin": [
+            "sl",
+            "foeSl"
+        ],
+        "battleWfrp.log.inFightingLose": [
+            "sl",
+            "foeSl"
+        ],
+        "battleWfrp.ui.fortune.fateLeft": [
+            "count"
+        ],
+        "battleWfrp.ui.fortune.left": [
+            "count"
+        ],
+        "battleWfrp.ui.fortune.used": [
+            "first"
+        ],
+        "battleWfrp.ui.fortune.usedRerolls": [
+            "rolls"
+        ],
+        "battleWfrp.damage.steps.ward": [
+            "roll",
+            "ward"
+        ],
+        "wfrpMagic.log.castSuccess": [
+            "roll",
+            "target",
+            "sl",
+            "cn"
+        ],
+        "wfrpMagic.log.castFail": [
+            "roll",
+            "target",
+            "sl",
+            "cn"
+        ],
+        "wfrpMagic.log.castCritical": [
+            "roll",
+            "target",
+            "cn"
+        ],
+        "wfrpMagic.log.channelSuccess": [
+            "roll",
+            "target",
+            "sl"
+        ],
+        "wfrpMagic.log.channelFail": [
+            "roll",
+            "target"
+        ],
+        "wfrpMagic.log.channelCritical": [
+            "bonus"
+        ],
+        "wfrpMagic.log.channelLost": [
+            "lost"
+        ],
+        "wfrpMagic.log.overcastTrimmed": [
+            "declared",
+            "available"
+        ],
+        "wfrpMagic.log.resistTest": [
+            "roll",
+            "target",
+            "sl"
+        ],
+        "wfrpMagic.log.resistTestUnknown": [
+            "test"
+        ],
+        "wfrpMagic.log.sustainSuccess": [
+            "roll",
+            "target",
+            "sl"
+        ],
+        "wfrpMagic.log.sustainFail": [
+            "roll",
+            "target",
+            "sl"
+        ],
+        "wfrpMagic.log.dispelSuccess": [
+            "sl"
+        ],
+        "wfrpMagic.log.dispelFail": [
+            "roll",
+            "sl"
+        ],
+        "wfrpMagic.log.dispelProgress": [
+            "roll",
+            "sl",
+            "progress",
+            "cn"
+        ],
+        "wfrpMagic.log.dispelEnded": [
+            "roll",
+            "sl",
+            "progress",
+            "cn"
+        ],
+        "wfrpMagic.ui.cast.line": [
+            "cn",
+            "channelled",
+            "armour"
+        ],
+        "wfrpMagic.ui.cast.rolled": [
+            "roll"
+        ],
+        "wfrpMagic.ui.cast.rolledReroll": [
+            "roll",
+            "second"
+        ],
+        "wfrpMagic.ui.cast.overcastTitle": [
+            "cap"
+        ],
+        "wfrpMagic.ui.cast.overcastSpent": [
+            "spent",
+            "cap"
+        ],
+        "wfrpMagic.ui.cast.overcastMore": [
+            "dim"
+        ],
+        "wfrpMagic.ui.cast.overcastLess": [
+            "dim"
+        ],
+        "wfrpMagic.ui.channel.target": [
+            "banked"
+        ],
+        "wfrpMagic.ui.result.roll": [
+            "roll",
+            "target",
+            "sl",
+            "cn"
+        ],
+        "wfrpMagic.ui.result.channelled": [
+            "channelled"
+        ],
+        "wfrpMagic.ui.result.armour": [
+            "armour"
+        ],
+        "wfrpMagic.ui.result.overcast": [
+            "steps"
+        ],
+        "wfrpMagic.ui.badge.label": [
+            "sl"
+        ],
+        "wfrpMagic.ui.badge.hint": [
+            "sl"
+        ],
+        "wfrpMagic.ui.sheet.cn": [
+            "cn"
+        ],
+        "wfrpMagic.ui.sheet.known.pick": [
+            "chosen",
+            "count"
+        ],
+        "wfrpPsychology.ui.release": [
+            "passion"
+        ],
+        "wfrpPsychology.log.psychologyPass": [
+            "value",
+            "roll",
+            "target",
+            "sl"
+        ],
+        "wfrpPsychology.log.psychologyFail": [
+            "value",
+            "roll",
+            "target",
+            "sl"
+        ],
+        "wfrpPsychology.log.psychologyPassHidden": [
+            "value",
+            "roll",
+            "sl"
+        ],
+        "wfrpPsychology.log.psychologyFailHidden": [
+            "value",
+            "roll",
+            "sl"
+        ],
+        "wfrpPsychology.log.fearProgress": [
+            "value",
+            "roll",
+            "sl",
+            "total"
+        ],
+        "wfrpPsychology.log.fearOvercome": [
+            "value",
+            "roll",
+            "sl",
+            "total"
+        ],
+        "wfrpPsychology.log.passionPass": [
+            "passion",
+            "roll",
+            "target",
+            "sl"
+        ],
+        "wfrpPsychology.log.passionFail": [
+            "passion",
+            "roll",
+            "target",
+            "sl"
+        ],
+        "wfrpPsychology.log.passionCalm": [
+            "passion",
+            "roll",
+            "target",
+            "sl"
+        ],
+        "wfrpPsychology.log.passionRage": [
+            "passion",
+            "roll",
+            "target",
+            "sl"
+        ],
+        "wfrpPsychology.log.frenzyFail": [
+            "roll",
+            "target"
+        ],
+        "wfrpPsychology.log.frenzyStart": [
+            "roll",
+            "target"
+        ],
+        "wfrpPsychology.log.passionRelease": [
+            "passion"
+        ],
+        "wfrpPsychology.log.intimidateWin": [
+            "roll",
+            "own",
+            "sl",
+            "foeSl",
+            "rating"
+        ],
+        "wfrpPsychology.log.intimidateLose": [
+            "sl",
+            "foeSl"
+        ]
+    }
+}
