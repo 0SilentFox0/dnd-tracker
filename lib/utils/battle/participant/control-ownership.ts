@@ -9,6 +9,13 @@ export const isDmOwner = (owner: string, dm: DmIds): boolean =>
     owner === CONTROLLED_BY_DM ||
     (typeof dm === 'string' ? owner === dm : !!dm?.includes(owner));
 
+/** Every DM of the battle's campaign, for whoever has a mutation context */
+export const dmIdsIn = (ctx: {
+    meta: { dmUserIds?: readonly string[] };
+    isDM: boolean;
+    userId: string;
+}): DmIds => ctx.meta.dmUserIds ?? (ctx.isDM ? ctx.userId : null);
+
 export const controlledByDm = (p: BattleParticipant, dm: DmIds) =>
     isDmOwner(p.basicInfo.controlledBy, dm);
 

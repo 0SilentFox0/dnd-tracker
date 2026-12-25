@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { textRef } from '@/lib/i18n/text-ref';
+import { dmIdsIn } from '@/lib/utils/battle/participant/control-ownership';
 import {
     ownerHeroNames,
     randomizeUnitControl,
@@ -46,7 +47,7 @@ function assign(
         ctx.participants,
         body.participantId,
         body.controlledBy,
-        ctx.meta.dmUserIds ?? ctx.userId
+        dmIdsIn(ctx)
     );
 
     if ('error' in result)
@@ -70,7 +71,7 @@ function assign(
 function random(ctx: BattleMutationContext) {
     const { participants, assigned } = randomizeUnitControl(
         ctx.participants,
-        ctx.meta.dmUserIds ?? ctx.userId,
+        dmIdsIn(ctx),
         rngOf(ctx)
     );
 

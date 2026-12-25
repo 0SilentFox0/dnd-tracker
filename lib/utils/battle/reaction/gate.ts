@@ -7,6 +7,7 @@ import type {
 } from './types';
 
 import type { ReactionPicker } from '@/lib/utils/battle/crit-choice/types';
+import type { DmIds } from '@/lib/utils/battle/participant/control-ownership';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 
 export { withoutReaction } from './execute';
@@ -20,7 +21,7 @@ export interface HeldReaction {
 export function createReactionGate(opts: {
     spells: ReadonlyMap<string, CastableSpell>;
     choices?: Record<string, ChosenReaction[]>;
-    dmUserId: string | null;
+    dmUserIds: DmIds;
 }): { react: ReactionPicker; held(): HeldReaction | null } {
     const seen = new Map<string, number>();
 
@@ -42,7 +43,7 @@ export function createReactionGate(opts: {
             rules: flow.ctx.rules,
             map: flow.ctx.map,
             round: flow.ctx.round,
-            dmUserId: opts.dmUserId,
+            dmUserIds: opts.dmUserIds,
         });
 
         if (offers.length === 0) return undefined;

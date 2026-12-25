@@ -101,7 +101,7 @@ describe('counterReactors', () => {
         npc.basicInfo.controlledBy = 'dm-user';
 
         expect(run(npc)[0].dm).toBe(false);
-        expect(run(npc, { dmUserId: 'dm-user' })[0].dm).toBe(true);
+        expect(run(npc, { dmUserIds: 'dm-user' })[0].dm).toBe(true);
     });
 
     it('skips reactors that cannot answer', () => {

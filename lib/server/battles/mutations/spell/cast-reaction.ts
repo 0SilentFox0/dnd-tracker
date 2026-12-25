@@ -8,7 +8,10 @@ import { findParticipant } from '@/lib/utils/abilities/engine/core/participants'
 import { critCatalogOf } from '@/lib/utils/battle/attack/crit-rules';
 import { openCounterWindow } from '@/lib/utils/battle/counter/pending';
 import { createCritGate } from '@/lib/utils/battle/crit-choice/gate';
-import { controlledByDm } from '@/lib/utils/battle/participant/unit-control';
+import {
+    controlledByDm,
+    dmIdsIn,
+} from '@/lib/utils/battle/participant/control-ownership';
 import type { MutationResult } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { mulberry32 } from '@/lib/utils/common/rng';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
@@ -53,7 +56,7 @@ export async function openCastReactionIfAny(
 
     if (!window) return { seed };
 
-    const dmUserId = ctx.meta.dmUserId ?? (ctx.isDM ? ctx.userId : null);
+    const dmUserIds = dmIdsIn(ctx);
 
     const offers = window.offers.flatMap((o) => {
         const reactor = findParticipant(order, o.reactorId);
@@ -62,7 +65,7 @@ export async function openCastReactionIfAny(
             ? [
                   {
                       reactorId: o.reactorId,
-                      dm: controlledByDm(reactor, dmUserId),
+                      dm: controlledByDm(reactor, dmUserIds),
                       slotLevels: [],
                       system: { label: o.label },
                   },

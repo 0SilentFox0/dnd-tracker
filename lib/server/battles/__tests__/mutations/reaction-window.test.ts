@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
     actor,
     asPlayer,
+    ctxOf,
     foe,
     machine,
     openShieldWindow,
@@ -25,12 +26,12 @@ const player = (ctx: BattleMutationContext, userId = 'user-1') => ({
     isDM: false,
 });
 
-const dmAlly = () =>
+const dmAlly = (controlledBy = 'dm') =>
     actor('dmwiz', ParticipantSide.ALLY, {
         basicInfo: {
             ...wizardOf().basicInfo,
             id: 'dmwiz',
-            controlledBy: 'dm',
+            controlledBy,
         },
         spellcasting: wizardOf().spellcasting,
     });
@@ -202,5 +203,28 @@ describe('reaction window operation', () => {
         };
 
         expect(redacted.offers.map((o) => o.reactorId)).toEqual(['wiz']);
+    });
+
+    it('the mage of a second DM is a DM offer: no offer and no numbers for the players, the first DM answers', async () => {
+        const { meta } = ctxOf([]);
+
+        const { ctx, pending } = await openShieldWindow(
+            [foe(), dmAlly('co-dm')],
+            { targetId: 'dmwiz' },
+            { meta: { ...meta, dmUserIds: ['dm-user', 'co-dm'] } }
+        );
+
+        const redacted = redactPendingForPlayers(pending.shown);
+
+        expect(pending.shown.offers).toMatchObject([{ dm: true }]);
+        expect(redacted).toMatchObject({ offers: [], dmDeciding: true });
+        expect(redacted).not.toHaveProperty('trigger.total');
+
+        const out = await machine()(
+            ctx,
+            reactBy(pending.shown.windowId, 'dmwiz', 'spell:shield', 1)
+        );
+
+        expect(out.scene?.pendingChoice).toBeNull();
     });
 });

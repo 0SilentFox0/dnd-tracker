@@ -13,6 +13,7 @@ import {
 import { reactionsOf } from '@/lib/utils/battle/actions/access';
 import { counterReactors } from '@/lib/utils/battle/counter/eligibility';
 import { openCounterWindow } from '@/lib/utils/battle/counter/pending';
+import { dmIdsIn } from '@/lib/utils/battle/participant/control-ownership';
 import type {
     BattleMutationContext,
     MutationResult,
@@ -77,7 +78,7 @@ export async function openCounterIfAny(args: {
         rules: ctx.meta.rules,
         map: ctx.meta.map,
         round: ctx.scene.round,
-        dmUserId: ctx.meta.dmUserId ?? (ctx.isDM ? ctx.userId : null),
+        dmUserIds: dmIdsIn(ctx),
     });
 
     if (offers.length === 0) return null;

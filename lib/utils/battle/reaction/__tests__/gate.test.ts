@@ -14,7 +14,7 @@ describe('createReactionGate', () => {
     it('holds the first unanswered trigger and keeps it on the second', () => {
         const flow = flowOf([foe, wizard()]);
 
-        const gate = createReactionGate({ spells, dmUserId: null });
+        const gate = createReactionGate({ spells, dmUserIds: null });
 
         expect(gate.react(flow, hit())).toBeUndefined();
         expect(gate.react(flow, hit({ total: 3 }))).toBeUndefined();
@@ -25,7 +25,7 @@ describe('createReactionGate', () => {
     it('counts triggers per target even when nobody can react', () => {
         const flow = flowOf([foe, wizard()]);
 
-        const gate = createReactionGate({ spells, dmUserId: null });
+        const gate = createReactionGate({ spells, dmUserIds: null });
 
         gate.react(flow, hit({ targetId: 'foe', attackerId: 'wiz' }));
         gate.react(flow, hit());
@@ -36,7 +36,7 @@ describe('createReactionGate', () => {
         const second = createReactionGate({
             spells,
             choices: { 'react:hitAgainst:wiz:0': [] },
-            dmUserId: null,
+            dmUserIds: null,
         });
 
         second.react(flow, hit());
@@ -53,7 +53,7 @@ describe('createReactionGate', () => {
         const gate = createReactionGate({
             spells,
             choices: { 'react:hitAgainst:wiz:0': [] },
-            dmUserId: null,
+            dmUserIds: null,
         });
 
         expect(gate.react(flow, hit())).toEqual({ reacted: [], modifiers: {} });
@@ -77,7 +77,7 @@ describe('createReactionGate', () => {
                     },
                 ],
             },
-            dmUserId: null,
+            dmUserIds: null,
         });
 
         const out = gate.react(flow, hit());
@@ -102,7 +102,7 @@ describe('createReactionGate', () => {
 
         flow.ctx = { ...flow.ctx, rng };
 
-        createReactionGate({ spells, dmUserId: null }).react(flow, hit());
+        createReactionGate({ spells, dmUserIds: null }).react(flow, hit());
 
         expect(rng).not.toHaveBeenCalled();
     });
@@ -120,7 +120,7 @@ describe('createReactionGate', () => {
                     { reactorId: 'wiz', optionId: `ability:${parry.key}` },
                 ],
             },
-            dmUserId: null,
+            dmUserIds: null,
         });
 
         const out = gate.react(flow, hit());

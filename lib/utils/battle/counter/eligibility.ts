@@ -7,7 +7,10 @@ import { cellsOf, footprintDistance, isOnMap } from '@/lib/utils/battle/grid';
 import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import { gridOf } from '@/lib/utils/battle/grid/geometry';
 import { wallsAllowSight } from '@/lib/utils/battle/grid/sight';
-import { controlledByDm } from '@/lib/utils/battle/participant/unit-control';
+import {
+    controlledByDm,
+    type DmIds,
+} from '@/lib/utils/battle/participant/control-ownership';
 import { isGrantLive } from '@/lib/utils/battle/spell/inline-grant';
 import { resolveChosenSlot } from '@/lib/utils/battle/spell/slot';
 import type { Ruleset } from '@/lib/utils/rules';
@@ -26,7 +29,7 @@ export interface CounterReactorsArgs {
     rules: Ruleset;
     map: BattleMapConfig | null | undefined;
     round: number;
-    dmUserId?: string | null;
+    dmUserIds?: DmIds;
 }
 
 const hasComponents = (c: CounterReactorsArgs['castSpell']['components']) =>
@@ -72,7 +75,7 @@ function offerFor(
     const base = {
         reactorId: p.basicInfo.id,
         spellId: spell.id,
-        dm: controlledByDm(p, args.dmUserId ?? null),
+        dm: controlledByDm(p, args.dmUserIds ?? null),
     };
 
     const hasGrant = (p.spellcasting.grants ?? []).some(

@@ -99,7 +99,7 @@ const run = (
         rules: D20,
         map,
         round: 1,
-        dmUserId: null,
+        dmUserIds: null,
         ...over,
     });
 
@@ -294,7 +294,7 @@ describe('reactionOffers: gating', () => {
             basicInfo: { ...unit.basicInfo, controlledBy: 'dm-user' },
         } as BattleParticipant;
 
-        const [offer] = run([enemy, controlled], { dmUserId: 'dm-user' });
+        const [offer] = run([enemy, controlled], { dmUserIds: 'dm-user' });
 
         expect(offer.dm).toBe(true);
         expect(run([enemy, controlled])[0].dm).toBe(false);

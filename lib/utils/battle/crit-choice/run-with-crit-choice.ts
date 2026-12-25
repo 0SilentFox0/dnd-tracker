@@ -2,6 +2,7 @@ import { createCritGate } from './gate';
 import type { CritPicker, CritResume } from './types';
 
 import { critCatalogOf } from '@/lib/utils/battle/attack/crit-rules';
+import { dmIdsIn } from '@/lib/utils/battle/participant/control-ownership';
 import type {
     BattleMutationContext,
     MutationResult,
@@ -61,7 +62,7 @@ export async function runWithCritChoice(
             ? createReactionGate({
                   spells: opts.reactions.spells,
                   choices: opts.resume?.reactionChoices,
-                  dmUserId: ctx.meta.dmUserId ?? (ctx.isDM ? ctx.userId : null),
+                  dmUserIds: dmIdsIn(ctx),
               })
             : undefined;
 

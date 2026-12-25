@@ -11,7 +11,10 @@ import {
     createSpellMutation,
     type SpellMutationDeps,
 } from '@/lib/server/battles/mutations/spell/spell-mutation';
-import { counterPendingOf } from '@/lib/utils/battle/counter/pending';
+import {
+    counterPendingOf,
+    redactCounterForPlayers,
+} from '@/lib/utils/battle/counter/pending';
 import type { InterruptSpell } from '@/lib/utils/battle/counter/types';
 import type {
     BattleMutationContext,
@@ -227,6 +230,29 @@ describe('counter-window mutation', () => {
             goblin.combatStats.currentHp
         );
         expect(logged(out)).toContain('battleLog.counter.countered');
+    });
+
+    it('the mage of a second DM is a DM offer: the players are not told, the first DM answers', async () => {
+        const { meta } = context();
+
+        const { ctx, pending } = await openWindow(
+            [hero, goblin, mageOf('mage', 'co-dm')],
+            FIRE(),
+            { meta: { ...meta, dmUserIds: ['dm-user', 'co-dm'] } }
+        );
+
+        expect(pending.shown.offers).toMatchObject([{ dm: true }]);
+        expect(redactCounterForPlayers(pending.shown)).toMatchObject({
+            offers: [],
+            dmDeciding: true,
+        });
+
+        const out = await machine({ rng: FAIL })(
+            as(ctx, dmCtx()),
+            counterBy(pending, 'mage')
+        );
+
+        expect(out.response).toMatchObject({ countered: true });
     });
 
     it('countered bonus-action cast spends the bonus action, a DM free cast spends nothing', async () => {

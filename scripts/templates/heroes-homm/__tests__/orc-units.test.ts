@@ -1064,7 +1064,7 @@ describe('Parry (slayer, chieftain)', () => {
                 rules: DEFAULT_RULES,
                 map: null,
                 round: 1,
-                dmUserId: null,
+                dmUserIds: null,
             }).flatMap((o) =>
                 o.options.map((x) => `${o.reactorId}:${x.label}`)
             );
@@ -1107,7 +1107,7 @@ describe('Interception (warmonger)', () => {
             rules: DEFAULT_RULES,
             map,
             round: 1,
-            dmUserId: null,
+            dmUserIds: null,
         }).map((o) => o.reactorId);
 
     it('is offered when an ally within 5 ft is hit, not for a farther ally or for itself', () => {

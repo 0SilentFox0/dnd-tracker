@@ -134,7 +134,7 @@ describe('spell limits gate', () => {
                 rules: D20,
                 map: null,
                 round: 1,
-                dmUserId: null,
+                dmUserIds: null,
             });
 
         expect(offers(w)).toHaveLength(1);

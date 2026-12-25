@@ -19,7 +19,10 @@ import { cellsOf, footprintDistance, isOnMap } from '@/lib/utils/battle/grid';
 import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import { gridOf } from '@/lib/utils/battle/grid/geometry';
 import { wallsAllowSight } from '@/lib/utils/battle/grid/sight';
-import { controlledByDm } from '@/lib/utils/battle/participant/unit-control';
+import {
+    controlledByDm,
+    type DmIds,
+} from '@/lib/utils/battle/participant/control-ownership';
 import { spellLimitBlock } from '@/lib/utils/battle/spell/limits';
 import { resolveTargeting } from '@/lib/utils/battle/spell/targeting/values';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
@@ -35,7 +38,7 @@ export interface ReactionOffersArgs {
     rules: Ruleset;
     map: BattleMapConfig | null | undefined;
     round: number;
-    dmUserId: string | null;
+    dmUserIds: DmIds;
 }
 
 const ADJACENT_FT = 5;
@@ -78,7 +81,7 @@ const within = (feet: number | null, range: number | undefined): boolean =>
     feet === null || range === undefined || feet <= range;
 
 export function reactionOffers(args: ReactionOffersArgs): ReactionOffer[] {
-    const { info, participants, spells, rules, map, round, dmUserId } = args;
+    const { info, participants, spells, rules, map, round, dmUserIds } = args;
 
     if (info.on === 'hitAgainst' && !ruleSystemOf(rules).combat.rejudgeHit)
         return [];
@@ -237,7 +240,7 @@ export function reactionOffers(args: ReactionOffersArgs): ReactionOffer[] {
             ? [
                   {
                       reactorId: p.basicInfo.id,
-                      dm: controlledByDm(p, dmUserId),
+                      dm: controlledByDm(p, dmUserIds),
                       options,
                   },
               ]

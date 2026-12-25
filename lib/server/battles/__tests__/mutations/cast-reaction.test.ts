@@ -287,6 +287,21 @@ describe('cast reaction window', () => {
         );
     });
 
+    it('the reactor of a second DM is a DM offer', async () => {
+        fake = reactionOf(['foe2']);
+
+        const ctx = base([hero, goblin, foe2]);
+
+        const out = await cast({
+            ...ctx,
+            meta: { ...ctx.meta, dmUserIds: ['dm-user', 'user-2'] },
+        });
+
+        expect(
+            counterPendingOf(out.scene?.pendingChoice)?.shown.offers
+        ).toMatchObject([{ reactorId: 'foe2', dm: true }]);
+    });
+
     it('open returning null runs the cast with the probe seed', async () => {
         fake = { ...reactionOf(), open: spy.open.mockReturnValue(null) };
 

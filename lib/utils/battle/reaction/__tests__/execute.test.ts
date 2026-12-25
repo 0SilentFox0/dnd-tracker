@@ -27,7 +27,7 @@ const offersFor = (ps: ReturnType<typeof flowOf>['ps']) =>
         rules: D20,
         map: null,
         round: 1,
-        dmUserId: null,
+        dmUserIds: null,
     });
 
 describe('executeReactions', () => {
@@ -140,7 +140,7 @@ describe('withoutReaction', () => {
             rules: D20,
             map: null,
             round: 1,
-            dmUserId: null,
+            dmUserIds: null,
         });
 
         executeReactions(flow, {

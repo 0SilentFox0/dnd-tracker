@@ -127,7 +127,6 @@ export interface BattleMeta {
     friendlyFire: boolean;
     rules: Ruleset;
     critChoiceByDm: boolean;
-    dmUserId?: string | null;
     /** Everybody with the role of the DM */
     dmUserIds?: string[];
     /** effective map: library edges of the pinned version minus removed edges */

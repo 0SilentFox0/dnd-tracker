@@ -302,9 +302,9 @@ export async function loadBattle(
         completedAt: row.completedAt,
     };
 
-    const { dmUserId, members } = row.campaign;
-
-    const membership = members.find((m) => m.userId === args.userId);
+    const membership = row.campaign.members.find(
+        (m) => m.userId === args.userId
+    );
 
     const mapRef =
         row.mapId && row.mapVersion !== null
@@ -341,7 +341,6 @@ export async function loadBattle(
             friendlyFire: row.campaign.friendlyFire ?? false,
             rules,
             critChoiceByDm: row.campaign.critChoiceByDm,
-            dmUserId,
             dmUserIds: dmIdsOf(row.campaign),
             map,
             mapRef,
