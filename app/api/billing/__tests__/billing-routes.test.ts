@@ -178,3 +178,24 @@ describe('GET /api/billing/me', () => {
         expect(res.headers.get('cache-control')).toContain('no-store');
     });
 });
+
+describe('checkout rate limit', () => {
+    it('stops a user who keeps opening sessions', async () => {
+        h.sessionUserId.mockResolvedValue('u-flood');
+        h.getUser.mockResolvedValue({
+            data: { user: { id: 'u-flood', email: 'f@test.invalid' } },
+        });
+        h.checkout.mockResolvedValue({ url: 'https://stripe.test/s' });
+
+        const call = () =>
+            checkout(post('checkout', '{"plan":"hero","interval":"month"}'));
+
+        for (let i = 0; i < 10; i++) expect((await call()).status).toBe(200);
+
+        const refused = await call();
+
+        expect(refused.status).toBe(429);
+        expect(refused.headers.get('Retry-After')).toBeTruthy();
+        expect(h.checkout).toHaveBeenCalledTimes(10);
+    });
+});

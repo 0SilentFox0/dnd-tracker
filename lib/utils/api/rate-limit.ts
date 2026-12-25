@@ -301,6 +301,9 @@ export const IP_RATE_LIMITS = {
     'csp-report': { limit: 120, windowSeconds: 60 },
 } as const;
 
+// every call opens a Stripe session and expires the previous one
+export const CHECKOUT_RATE_LIMIT = { limit: 10, windowSeconds: 600 } as const;
+
 const DAY_SECONDS = 86_400;
 
 /** Per-user daily caps on abuse-prone heavy actions. */

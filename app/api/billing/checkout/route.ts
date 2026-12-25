@@ -10,6 +10,11 @@ import { billingOrigin } from '@/lib/server/billing/origin';
 import { requireAuthUser } from '@/lib/utils/api/api-auth';
 import { handleApiError } from '@/lib/utils/api/error-handler';
 import { parseBody } from '@/lib/utils/api/parse-body';
+import {
+    CHECKOUT_RATE_LIMIT,
+    checkRateLimit,
+    rateLimitResponse,
+} from '@/lib/utils/api/rate-limit';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,6 +28,14 @@ export async function POST(req: Request) {
         const auth = await requireAuthUser();
 
         if (auth instanceof NextResponse) return auth;
+
+        const rate = await checkRateLimit({
+            userId: auth.userId,
+            scope: 'billing-checkout',
+            ...CHECKOUT_RATE_LIMIT,
+        });
+
+        if (!rate.allowed) return rateLimitResponse(rate);
 
         const body = await parseBody(checkoutSchema, req);
 
