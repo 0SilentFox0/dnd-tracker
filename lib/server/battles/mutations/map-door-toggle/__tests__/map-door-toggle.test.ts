@@ -142,6 +142,30 @@ describe('map-door-toggle', () => {
         ).toThrow(rejected(REJECT.doorNotFound));
     });
 
+    it.each<[string, string, BattleMapState | null]>([
+        ['no door', '1:1:e', null],
+        ['a door out of reach', '0:7:e', null],
+        ['a locked door out of reach', '5:5:e', null],
+        [
+            'a door under the fog the player stands beside',
+            '3:2:e',
+            {
+                removedEdges: [],
+                doors: {},
+                fog: { mode: 'reveal', revealed: [], visionRadius: 8 },
+            },
+        ],
+    ])('a player gets one answer for %s', (_name, edge, state) => {
+        for (const open of [true, false])
+            expect(() =>
+                mapDoorToggleMutation(ctxWith(state), {
+                    edge,
+                    open,
+                    actorId: 'hero',
+                })
+            ).toThrow(rejected(REJECT.doorNotAdjacent));
+    });
+
     it('ДМ замикає й відмикає, подія dm', () => {
         const dm = { isDM: true };
 

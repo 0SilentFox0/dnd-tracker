@@ -32,9 +32,8 @@ function reject(message: string): never {
 function playerActor(
     ctx: BattleMutationContext,
     body: MapDoorToggleData,
-    door: DoorState,
     map: BattleMapConfig
-): BattleParticipant {
+): { actor: BattleParticipant; door: DoorState } {
     if (body.locked !== undefined) reject(REJECT.doorDmOnly);
 
     const actor = body.actorId
@@ -58,12 +57,19 @@ function playerActor(
 
     const near = new Set(cellsOf(actor, gridOf(map)).map(cellKey));
 
-    if (!near.has(cellKey(a)) && !near.has(cellKey(b)))
+    const door = map.doors?.[body.edge];
+
+    // no door, a door out of reach and one under the fog read the same: the answer is not a way to find doors
+    if (
+        !door ||
+        (!near.has(cellKey(a)) && !near.has(cellKey(b))) ||
+        !areEdgesKnown(fogContextOf(ctx.meta), ctx.participants, [body.edge])
+    )
         reject(REJECT.doorNotAdjacent);
 
     if (door.locked) reject(REJECT.doorLocked);
 
-    return actor;
+    return { actor, door };
 }
 
 function nextDoor(door: DoorState, body: MapDoorToggleData): DoorState {
@@ -110,11 +116,13 @@ export function mapDoorToggleMutation(
     if (!map)
         throw new BattleRuleError('action_rejected', API_ERRORS.BATTLE_NO_MAP);
 
-    const door = map.doors?.[body.edge];
+    const own = ctx.isDM ? undefined : playerActor(ctx, body, map);
+
+    const door = own?.door ?? map.doors?.[body.edge];
 
     if (!door) reject(REJECT.doorNotFound);
 
-    const actor = ctx.isDM ? undefined : playerActor(ctx, body, door, map);
+    const actor = own?.actor;
 
     const next = nextDoor(door, body);
 
