@@ -19,11 +19,16 @@ import {
     spellWideningOf,
 } from '@/lib/utils/battle/spell/spell-targeting';
 import { spellHeals } from '@/lib/utils/battle/spell/targeting/healing';
+import { stretchTargeting } from '@/lib/utils/battle/spell/targeting/stretch';
 import { resolveTargeting } from '@/lib/utils/battle/spell/targeting/values';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
+import type { CastExtension } from '@/lib/utils/rules/systems/types';
 import { cantripTier } from '@/lib/utils/spells/model/dice';
-import type { TransformEffect } from '@/lib/utils/spells/model/schema';
+import type {
+    CastTargeting,
+    TransformEffect,
+} from '@/lib/utils/spells/model/schema';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 import type { BookSpell } from '@/types/spells';
@@ -98,19 +103,24 @@ export function choiceOf(
     return undefined;
 }
 
+interface PickOptions {
+    castLevel?: number;
+    castTest?: boolean;
+    extension?: CastExtension;
+}
+
 function pickShape(args: {
     caster: BattleParticipant | null;
     s: BookSpell;
     rules: Pick<Ruleset, 'system'>;
     onMap: boolean;
+    targeting: CastTargeting;
     base: ReturnType<typeof spellTargetingFor>;
-    opts: { castLevel?: number };
+    opts: PickOptions;
 }) {
-    const { caster, s, rules, onMap, base, opts } = args;
+    const { caster, s, rules, onMap, targeting, base, opts } = args;
 
-    const targeting = resolveTargeting(spellDefinition(s).targeting, caster);
-
-    const extra =
+    const upcast =
         caster &&
         casterPicksSlot(caster, rules) &&
         opts.castLevel !== undefined &&
@@ -119,15 +129,17 @@ function pickShape(args: {
               ruleSystemOf(rules).magic.upcast.steps(s.level, opts.castLevel)
             : 0;
 
+    const extra = upcast + (opts.extension?.extraTargets ?? 0);
+
+    const picked = targeting.kind === 'ally' || targeting.kind === 'enemy';
+
     const skill =
-        base.mode === 'single' && extra > 0
-            ? { mode: 'area' as const, maxTargets: 1 + extra }
+        picked && base.mode !== 'all' && extra > 0
+            ? { mode: 'area' as const, maxTargets: base.maxTargets + extra }
             : base;
 
     const skillRadius: SkillRadius | undefined =
-        onMap &&
-        base.mode === 'area' &&
-        (targeting.kind === 'ally' || targeting.kind === 'enemy')
+        onMap && base.mode === 'area' && picked
             ? { side: targeting.kind, maxTargets: base.maxTargets }
             : undefined;
 
@@ -188,7 +200,6 @@ function pickShape(args: {
               : undefined;
 
     return {
-        extra,
         skillRadius,
         chain,
         template,
@@ -205,11 +216,14 @@ export function buildSpellPick(
     s: BookSpell,
     rules: Pick<Ruleset, 'system'>,
     map: BattleMapConfig | null = null,
-    opts: { castLevel?: number; castTest?: boolean } = {}
+    opts: PickOptions = {}
 ): SpellPick {
     const def = spellDefinition(s);
 
-    const targeting = resolveTargeting(def.targeting, caster);
+    const targeting = stretchTargeting(
+        resolveTargeting(def.targeting, caster),
+        opts.extension
+    );
 
     const onMap = !!map && !!caster && isOnMap(caster);
 
@@ -226,7 +240,7 @@ export function buildSpellPick(
         auto,
         targetMode,
         maxTargets,
-    } = pickShape({ caster, s, rules, onMap, base, opts });
+    } = pickShape({ caster, s, rules, onMap, targeting, base, opts });
 
     const teleportFeet = fixedTeleportFeet(
         s.spellEffects?.find((e) => e.kind === 'teleportSelf')
@@ -297,7 +311,14 @@ export function buildSpellPick(
         needsSaves: def.resolution.kind === 'save' && !auto,
         ...(def.resolution.kind === 'attack' &&
             !auto && { needsAttackRolls: true }),
-        ...(opts.castTest && { castTest: true }),
+        ...(opts.castTest && {
+            castTest: true,
+            reach: {
+                targets: chain ? 1 : (maxTargets ?? 1),
+                ...(onMap && range !== undefined && { range }),
+                ...(template && { size: template.size }),
+            },
+        }),
         ...(input && { inputDice: { ...input, sides: dice.sides } }),
         ...(s.grantKey &&
             s.hostSpellId && {

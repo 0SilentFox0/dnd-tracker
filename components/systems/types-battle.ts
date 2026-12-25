@@ -119,6 +119,8 @@ export interface SystemBattleUi {
     RollBody?: ComponentType<RollBodyProps>;
     RollTitle?: ComponentType;
     CastTest?: ComponentType<CastTestProps>;
+    /** What the caster declares before the test to widen the aim; shown on the page of the spell too */
+    CastExtension?: ComponentType<CastTestProps>;
     ChannelDialog?: ComponentType<ChannelDialogProps>;
     ChannelLabel?: ComponentType;
     ConditionTestPanel?: ComponentType<ConditionTestPanelProps>;

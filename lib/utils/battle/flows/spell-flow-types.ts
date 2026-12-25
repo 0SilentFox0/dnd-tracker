@@ -13,6 +13,13 @@ import type { LogLine } from '@/types/text';
 
 export type SpellTargetMode = 'none' | 'single' | 'multi' | 'all' | 'template';
 
+/** How far the aim reaches under the declared extension: targets to choose, feet of range and size of the area (both only on a map) */
+export interface SpellReach {
+    targets: number;
+    range?: number;
+    size?: number;
+}
+
 export interface SpellPick {
     spellId: string;
     level: number;
@@ -39,6 +46,8 @@ export interface SpellPick {
     needsAttackRolls?: boolean;
     /** the system rolls a casting test: the rolls step needs a test roll */
     castTest?: boolean;
+    /** set with a casting test only: its declared extension moves the reach after the aim */
+    reach?: SpellReach;
     diceSlots: number[];
     /** a creature target is moved to a caster-chosen cell (feet = max distance) */
     destination?: { feet: number };
@@ -86,6 +95,10 @@ export interface SpellFlowState {
     castSecond?: number;
     castServer?: boolean;
     castSystem?: SystemSlot;
+    /** the reach the targets were confirmed with */
+    aimed?: SpellReach;
+    /** the targets step was reopened from the rolls */
+    reaiming?: boolean;
     /** optional-ingredient systems: spend an ingredient to cancel a miscast */
     useIngredient?: boolean;
     error?: LogLine;
@@ -127,7 +140,13 @@ export type SpellFlowAction =
     | { type: 'SET_DAMAGE'; index: number; value: number | undefined }
     | { type: 'SET_CAST_ROLL'; roll?: number; second?: number }
     | { type: 'SET_CAST_INGREDIENT'; value: boolean }
-    | { type: 'SET_CAST_SYSTEM'; value: SystemSlot | null }
+    | {
+          type: 'SET_CAST_SYSTEM';
+          value: SystemSlot | null;
+          pick?: SpellPick;
+          /** chosen targets the new range does not reach */
+          unreached?: string[];
+      }
     | { type: 'TO_SUMMARY' }
     | { type: 'BACK' }
     | { type: 'SUBMIT' }

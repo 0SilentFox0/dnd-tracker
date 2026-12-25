@@ -1,7 +1,11 @@
 import type { SpellBookActionsContext } from '@/lib/hooks/battle/spells/spell-actions-types';
 import { spellSourceActions } from '@/lib/hooks/battle/spells/spell-source-actions';
 import { textRef } from '@/lib/i18n/text-ref';
-import { spellPayload } from '@/lib/utils/battle/flows';
+import {
+    type SpellFlowAction,
+    spellPayload,
+    spellTargetInRange,
+} from '@/lib/utils/battle/flows';
 import { slotLevels } from '@/lib/utils/battle/view';
 import { cryptoRandom, rollDie } from '@/lib/utils/common/dice';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
@@ -46,6 +50,44 @@ function rollMissing({
                     value: rollDie(attackDice, cryptoRandom),
                 })
         );
+}
+
+/** What the caster declares for the test also moves the aim: the pick is built anew and loses who is out of its range */
+function declaredCast(
+    {
+        caster,
+        selected,
+        flow: { state },
+        scene,
+        source: { slotChoices },
+        build,
+    }: SpellBookActionsContext,
+    value: SystemSlot | null
+): SpellFlowAction {
+    if (!selected || !state.pick) return { type: 'SET_CAST_SYSTEM', value };
+
+    const { initiativeOrder: order, map = null, rules } = scene.battle;
+
+    const pick = build(selected, {
+        castLevel:
+            slotChoices.find((o) => o.key === state.slotKey)?.castLevel ??
+            state.castLevel,
+        test: !!state.pick.castTest,
+        system: value ?? undefined,
+    });
+
+    return {
+        type: 'SET_CAST_SYSTEM',
+        value,
+        pick,
+        unreached: order
+            .filter(
+                (p) =>
+                    state.targetIds.includes(p.basicInfo.id) &&
+                    !spellTargetInRange(map, caster, p, pick.range, rules, order)
+            )
+            .map((p) => p.basicInfo.id),
+    };
 }
 
 export function spellBookActions(context: SpellBookActionsContext) {
@@ -158,7 +200,7 @@ export function spellBookActions(context: SpellBookActionsContext) {
         setUseIngredient: (value: boolean) =>
             dispatch({ type: 'SET_CAST_INGREDIENT', value }),
         setCastSystem: (value: SystemSlot | null) =>
-            dispatch({ type: 'SET_CAST_SYSTEM', value }),
+            dispatch(declaredCast(context, value)),
         toSummary: () => dispatch({ type: 'TO_SUMMARY' }),
         back: () => dispatch({ type: 'BACK' }),
         submit: () => dispatch({ type: 'SUBMIT' }),

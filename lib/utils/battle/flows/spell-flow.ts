@@ -1,14 +1,11 @@
-import {
-    needsRolls,
-    rollsComplete,
-    selfCentered,
-} from './spell-flow-guards';
+import { needsRolls, rollsComplete } from './spell-flow-guards';
 import type {
     SpellFlowAction,
     SpellFlowState,
     SpellPick,
 } from './spell-flow-types';
 import { withInputCount } from './spell-pick';
+import { isAimed, reaimDue, toReaim } from './spell-reaim';
 import { aimTemplate, toggleTarget } from './spell-targets';
 
 export * from './spell-costs';
@@ -21,6 +18,7 @@ export {
 export * from './spell-flow-types';
 export { spellPayload } from './spell-payload';
 export * from './spell-pick';
+export { reaimDue } from './spell-reaim';
 export {
     withAllTargets,
     withChainTargets,
@@ -50,17 +48,13 @@ const BACK_ORDER: SpellFlowState['step'][] = [
 ];
 
 function previousStep(s: SpellFlowState): SpellFlowState['step'] | null {
+    if (s.step === 'targets' && s.reaiming) return 'rolls';
+
     let i = BACK_ORDER.indexOf(s.step) - 1;
 
     if (BACK_ORDER[i] === 'rolls' && s.pick && !needsRolls(s.pick)) i -= 1;
 
-    if (
-        BACK_ORDER[i] === 'targets' &&
-        (s.pick?.targetMode === 'none' ||
-            s.pick?.targetMode === 'all' ||
-            selfCentered(s.pick))
-    )
-        i -= 1;
+    if (BACK_ORDER[i] === 'targets' && s.pick && !isAimed(s.pick)) i -= 1;
 
     return i >= 0 ? BACK_ORDER[i] : null;
 }
@@ -86,10 +80,10 @@ function reconcileSpellPick(
         s.pick?.diceSlots.length === pick.diceSlots.length &&
         s.pick.diceSlots.every((d, i) => d === pick.diceSlots[i]);
 
-    const targetIds =
-        pick.maxTargets === undefined
-            ? s.targetIds
-            : s.targetIds.slice(0, pick.maxTargets);
+    const targetIds = s.targetIds.slice(
+        0,
+        pick.targetMode === 'single' ? 1 : pick.maxTargets
+    );
 
     const kept = <T>(rolls: Record<string, T>) =>
         Object.fromEntries(
@@ -192,11 +186,9 @@ export function spellFlow(
         case 'TO_TARGETS':
             if (!s.pick) return s;
 
-            return s.pick.targetMode === 'none' ||
-                s.pick.targetMode === 'all' ||
-                selfCentered(s.pick)
-                ? afterTargets(s)
-                : { ...s, step: 'targets' };
+            return isAimed(s.pick)
+                ? { ...s, step: 'targets', reaiming: undefined }
+                : afterTargets(s);
         case 'TOGGLE_TARGET':
             return toggleTarget(s, a.id);
         case 'PICK_TARGET':
@@ -235,21 +227,19 @@ export function spellFlow(
         case 'SET_CAST_INGREDIENT':
             return { ...s, useIngredient: a.value };
         case 'SET_CAST_SYSTEM':
-            return {
-                ...s,
-                castSystem: a.value ?? undefined,
-                castRoll: undefined,
-                castSecond: undefined,
-                castServer: undefined,
-            };
+            return setCastSystem(s, a);
         case 'TO_SUMMARY':
-            return rollsComplete(s)
-                ? { ...s, step: 'summary', error: undefined }
-                : s;
+            if (!rollsComplete(s)) return s;
+
+            return reaimDue(s)
+                ? toReaim(s)
+                : { ...s, step: 'summary', error: undefined };
         case 'BACK': {
             const prev = previousStep(s);
 
-            return prev ? { ...s, step: prev, error: undefined } : s;
+            return prev
+                ? { ...s, step: prev, reaiming: undefined, error: undefined }
+                : s;
         }
         case 'SUBMIT':
             return s.step === 'summary'
@@ -269,6 +259,34 @@ export function spellFlow(
         case 'CLOSE':
             return initialSpellFlow;
     }
+}
+
+function setCastSystem(
+    s: SpellFlowState,
+    { value, pick, unreached = [] }: Extract<
+        SpellFlowAction,
+        { type: 'SET_CAST_SYSTEM' }
+    >
+): SpellFlowState {
+    const patch = {
+        castSystem: value ?? undefined,
+        castRoll: undefined,
+        castSecond: undefined,
+        castServer: undefined,
+    };
+
+    return pick
+        ? reconcileSpellPick(
+              {
+                  ...s,
+                  targetIds: s.targetIds.filter(
+                      (id) => !unreached.includes(id)
+                  ),
+              },
+              pick,
+              patch
+          )
+        : { ...s, ...patch };
 }
 
 const pickSpell = (
@@ -296,6 +314,8 @@ const pickSpell = (
     castSecond: undefined,
     castServer: undefined,
     castSystem: undefined,
+    aimed: undefined,
+    reaiming: undefined,
     useIngredient: undefined,
     error: undefined,
 });
@@ -316,9 +336,15 @@ function pickTarget(s: SpellFlowState, id: string): SpellFlowState {
 function confirmTargets(s: SpellFlowState): SpellFlowState {
     if (s.step !== 'targets') return s;
 
-    if (s.pick?.targetMode === 'template') return s.aim ? afterTargets(s) : s;
+    const template = s.pick?.targetMode === 'template';
+
+    if (template ? !s.aim : s.targetIds.length === 0) return s;
 
     if (s.pick?.destination && !s.cell) return s;
 
-    return s.targetIds.length === 0 ? s : afterTargets(s);
+    const next = { ...s, aimed: s.pick?.reach, reaiming: undefined };
+
+    return s.reaiming && rollsComplete(s)
+        ? { ...next, step: 'summary' }
+        : afterTargets(next);
 }

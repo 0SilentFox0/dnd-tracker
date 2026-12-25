@@ -112,6 +112,7 @@ describe('system ui registry', () => {
 
     it('only wfrp has battle slots and the spell magic editor', () => {
         const wfrpOnly = [
+            'CastExtension',
             'CastTest',
             'ChannelDialog',
             'ChannelLabel',

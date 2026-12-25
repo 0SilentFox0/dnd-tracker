@@ -1,11 +1,11 @@
 import type { Dispatch } from 'react';
 
+import type { SpellPickBuilder } from '@/lib/hooks/battle/spells/spell-pick-builder';
 import type {
     BattleSceneData,
     BattleSceneRun,
 } from '@/lib/hooks/battle/types';
 import type {
-    buildSpellPick,
     SpellFlowAction,
     SpellFlowState,
     spellSourceModel,
@@ -27,10 +27,7 @@ export interface SpellBookActionsContext {
         Grants,
         'grantsOf' | 'canSlot' | 'slotChoices' | 'selectedGrant'
     >;
-    build(
-        s: BookSpell,
-        opts?: { castLevel?: number; test?: boolean }
-    ): ReturnType<typeof buildSpellPick>;
+    build: SpellPickBuilder;
     inRange(p: BattleParticipant): boolean;
     saveTargetIds: string[];
     bypassCost: boolean;

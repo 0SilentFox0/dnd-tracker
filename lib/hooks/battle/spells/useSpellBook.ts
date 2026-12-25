@@ -7,6 +7,7 @@ import {
     useBattleSceneActions,
     useBattleSceneData,
 } from '@/lib/hooks/battle/scene/useBattleScene';
+import { spellPickBuilder } from '@/lib/hooks/battle/spells/spell-pick-builder';
 import { spellBookActions } from '@/lib/hooks/battle/spells/spellBookActions';
 import { buildSpellBookView } from '@/lib/hooks/battle/spells/spellBookView';
 import { useBattleSpellLibrary } from '@/lib/hooks/battle/spells/useBattleSpellLibrary';
@@ -17,7 +18,6 @@ import { useSpellBookTargets } from '@/lib/hooks/battle/spells/useSpellBookTarge
 import { useSpellCastSubmit } from '@/lib/hooks/battle/spells/useSpellCastSubmit';
 import { useText } from '@/lib/i18n/use-text';
 import {
-    buildSpellPick,
     casterUsesUniversalSlot,
     initialSpellFlow,
     spellFlow,
@@ -98,16 +98,7 @@ export function useSpellBook(
 
     const order = scene.battle.initiativeOrder;
 
-    const map = scene.battle.map ?? null;
-
-    const build = (
-        s: BookSpell,
-        opts: { castLevel?: number; test?: boolean } = {}
-    ) =>
-        buildSpellPick(order, caster, s, scene.battle.rules, map, {
-            castLevel: opts.castLevel,
-            castTest: magic && !costFree && opts.test !== false,
-        });
+    const build = spellPickBuilder(caster, scene.battle, magic && !costFree);
 
     if (flow.step === 'book' && special && spells[0]) {
         dispatch({

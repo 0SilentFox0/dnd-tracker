@@ -2,6 +2,7 @@ import dynamic from 'next/dynamic';
 
 import type { SystemUi } from '@/components/systems/types';
 import { defineAddon } from '@/lib/utils/rules/systems/compose';
+import { CastExtensionPicker } from '@/systems/wfrpmagic/ui/battle/CastExtensionPicker';
 import { CastTestBody } from '@/systems/wfrpmagic/ui/battle/CastTestBody';
 import { ChannelLabel } from '@/systems/wfrpmagic/ui/battle/ChannelLabel';
 import { MagicTab } from '@/systems/wfrpmagic/ui/MagicTab';
@@ -43,6 +44,7 @@ const SpellMagicFields = dynamic(
 export const WFRPMAGIC_MODULE_UI = defineAddon<SystemUi>((prev) => ({
     battle: {
         CastTest: CastTestBody,
+        CastExtension: CastExtensionPicker,
         ChannelDialog,
         ChannelLabel,
         ...(prev.battle.ConditionsDialog && {

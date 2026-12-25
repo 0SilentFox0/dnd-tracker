@@ -6,7 +6,7 @@ import type { BookSpell } from '@/types/spells';
 export function spellSourceActions({
     caster,
     selected,
-    flow: { dispatch },
+    flow: { state, dispatch },
     scene,
     source: { grantsOf, canSlot, slotChoices, selectedGrant },
     build,
@@ -45,7 +45,10 @@ export function spellSourceActions({
             dispatch({
                 type: 'SET_SLOT',
                 slotKey: key,
-                pick: build(selected, { castLevel: option.castLevel }),
+                pick: build(selected, {
+                    castLevel: option.castLevel,
+                    system: state.castSystem,
+                }),
             });
     };
 

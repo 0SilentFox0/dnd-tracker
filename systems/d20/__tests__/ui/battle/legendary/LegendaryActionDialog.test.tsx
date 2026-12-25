@@ -24,6 +24,7 @@ vi.mock('@/lib/hooks/spells', async (importOriginal) => ({
     usePrefetchSpellsByIds: () => undefined,
 }));
 
+import '@/components/systems/registry';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 import { render } from '@/lib/i18n/test/render-uk';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';

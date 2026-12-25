@@ -132,6 +132,8 @@ export function SpellAimPanel({
 }) {
     const tw = useTranslations('battleWizards.spell.aim');
 
+    const ts = useTranslations('battleWizards.spell.cast');
+
     const tc = useTranslations('common.actions');
 
     const { state, view, actions } = book;
@@ -148,7 +150,9 @@ export function SpellAimPanel({
 
     const confirmable =
         !template &&
-        (state.pick?.targetMode === 'multi' || !!state.pick?.chain);
+        (state.pick?.targetMode === 'multi' ||
+            !!state.pick?.chain ||
+            !!state.reaiming);
 
     return (
         <MapAimPanel
@@ -182,7 +186,7 @@ export function SpellAimPanel({
                                 'h-10 min-w-0 flex-1 px-2 text-sm whitespace-nowrap disabled:opacity-50'
                             )}
                         >
-                            {tw('next')}
+                            {state.reaiming ? ts('nextSummary') : tw('next')}
                         </HudButton>
                     )}
                 </>

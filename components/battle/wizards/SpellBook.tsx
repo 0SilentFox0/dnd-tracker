@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { Swords } from 'lucide-react';
 
-import { CastSource } from './spellbook/CastSource';
+import { CastDeclaration } from './spellbook/CastDeclaration';
 import { SpellAimPanel } from './spellbook/SpellAimPanel';
 import { SpellCastDialog } from './spellbook/SpellCastDialog';
 
@@ -102,7 +102,7 @@ export function SpellBook({ book }: { book: Book }) {
                 )}
                 {state.step === 'spell' && (
                     <div className="mt-4">
-                        <CastSource book={book} />
+                        <CastDeclaration book={book} preparing={preparing} />
                     </div>
                 )}
                 <HudButton

@@ -15,7 +15,6 @@ import {
 } from '@/lib/utils/battle/modes/engine';
 import { canInteract } from '@/lib/utils/battle/participant/off-map';
 import { findEffectMarker } from '@/lib/utils/battle/participant/state';
-import { extendedRangeFeet } from '@/lib/utils/battle/spell/attack-type';
 import {
     outOfRange,
     resolveSkillRadius,
@@ -29,6 +28,7 @@ import {
     spreadProjectiles,
     upcastExtra,
 } from '@/lib/utils/battle/spell/targeting/skill-widening';
+import { stretchTargeting } from '@/lib/utils/battle/spell/targeting/stretch';
 import {
     fail,
     type SpellMapContext,
@@ -38,7 +38,6 @@ import {
 } from '@/lib/utils/battle/spell/targeting/types';
 import { withoutWarded } from '@/lib/utils/battle/spell/targeting/ward-filter';
 import { REJECT } from '@/lib/utils/battle/store/reject';
-import type { CastExtension } from '@/lib/utils/rules/systems/types';
 import type { CastTargeting as SpellTargetingDef } from '@/lib/utils/spells/model/schema';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
@@ -216,24 +215,6 @@ function resolveRaw(
     return handler(targeting, { ...base, picked });
 }
 
-function stretched(
-    targeting: SpellTargetingDef,
-    ext: CastExtension | undefined
-): SpellTargetingDef {
-    if (!ext) return targeting;
-
-    const withRange =
-        ((ext.rangeMul ?? 1) > 1 || (ext.rangeAddFt ?? 0) > 0) &&
-        'range' in targeting &&
-        typeof targeting.range === 'number'
-            ? { ...targeting, range: extendedRangeFeet(targeting.range, ext) }
-            : targeting;
-
-    return withRange.kind === 'template' && (ext.areaMul ?? 1) > 1
-        ? { ...withRange, size: withRange.size * (ext.areaMul ?? 1) }
-        : withRange;
-}
-
 const HOSTILE_KINDS = new Set(['enemy', 'area', 'template', 'allEnemies']);
 
 function hostile(targeting: SpellTargetingDef): boolean {
@@ -275,7 +256,7 @@ export function resolveSpellTargets(
 ): SpellTargetResolution {
     const extra = upcastExtra(caster, spell, mapCtx);
 
-    const reached = stretched(targeting, mapCtx?.extension);
+    const reached = stretchTargeting(targeting, mapCtx?.extension);
 
     const widened =
         extra > 0 && (reached.kind === 'area' || reached.kind === 'template')

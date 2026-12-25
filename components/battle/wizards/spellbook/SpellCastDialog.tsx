@@ -26,6 +26,7 @@ import {
     canGoBack,
     choiceMissing,
     optionMissing,
+    reaimDue,
     rollsComplete,
 } from '@/lib/utils/battle/flows';
 import type { BattleParticipant } from '@/types/battle';
@@ -64,6 +65,8 @@ function BackCancel({ book, disabled }: { book: Book; disabled?: boolean }) {
 function TargetsStep({ book }: { book: Book }) {
     const tw = useTranslations('battleWizards.spell.cast');
 
+    const ta = useTranslations('battleWizards.spell.aim');
+
     const text = useText();
 
     const { state, view, actions } = book;
@@ -76,8 +79,15 @@ function TargetsStep({ book }: { book: Book }) {
         return unseen ? text(unseen) : tw('outOfRange');
     };
 
+    const max = state.pick?.maxTargets;
+
     return (
         <>
+            {max !== undefined && (
+                <p className="mb-2 text-sm text-hud-soft">
+                    {ta('chosen')} · {state.targetIds.length}/{max}
+                </p>
+            )}
             <div className="space-y-2">
                 {view.targets.map((t) => {
                     const reachable = view.inRange(t);
@@ -116,7 +126,7 @@ function TargetsStep({ book }: { book: Book }) {
                 onClick={actions.confirmTargets}
                 className={cn(primary, 'mt-3 w-full')}
             >
-                {tw('next')}
+                {state.reaiming ? tw('nextSummary') : tw('next')}
             </HudButton>
             <BackCancel book={book} />
         </>
@@ -125,6 +135,8 @@ function TargetsStep({ book }: { book: Book }) {
 
 function RollsStep({ book }: { book: Book }) {
     const tw = useTranslations('battleWizards.spell.cast');
+
+    const tt = useTranslations('battleWizards.spell.book.targets');
 
     const CastTest = useSystemBattleUi().CastTest;
 
@@ -195,7 +207,13 @@ function RollsStep({ book }: { book: Book }) {
                     onClick={actions.toSummary}
                     className={primary}
                 >
-                    {tw('nextSummary')}
+                    {reaimDue(state)
+                        ? tt(
+                              state.pick?.targetMode === 'template'
+                                  ? 'template'
+                                  : 'pick'
+                          )
+                        : tw('nextSummary')}
                 </HudButton>
             </div>
             <BackCancel book={book} />
