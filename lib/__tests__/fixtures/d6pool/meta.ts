@@ -6,6 +6,14 @@ export const D6POOL_META = {
     keys: ['d6pool'],
     vocabTokens: ['dice pool'],
     distance: { unit: 'yd', perCell: 1 },
+    omitsStats: [
+        'strength',
+        'dexterity',
+        'constitution',
+        'intelligence',
+        'wisdom',
+        'charisma',
+    ],
     i18n: {
         packs: { battle: ['battleD6pool'] },
         pages: { draft: ['d6poolCreation'] },

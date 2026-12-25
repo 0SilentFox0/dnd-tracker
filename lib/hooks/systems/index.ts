@@ -1,4 +1,8 @@
 export {
+    type Abbreviations,
+    useCampaignAbbreviations,
+} from './useCampaignAbbreviations';
+export {
     type CampaignSystem,
     useCampaignSystem,
     useCampaignSystemOf,

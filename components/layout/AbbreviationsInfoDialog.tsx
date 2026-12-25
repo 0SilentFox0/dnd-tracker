@@ -1,27 +1,31 @@
 'use client';
 
 import { useState } from 'react';
+import { useParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Info } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { CORE_ABILITY_SCORES } from '@/lib/constants/abilities';
+import {
+    type Abbreviations,
+    useCampaignAbbreviations,
+} from '@/lib/hooks/systems';
 
 const SHORT_STATS = ['hitPoints', 'armorClass', 'spellSaveDC'] as const;
+
+const ALL: Abbreviations = {
+    abilities: CORE_ABILITY_SCORES.map(({ key }) => key),
+    stats: SHORT_STATS,
+};
 
 export function AbbreviationsInfoDialog() {
     const t = useTranslations('gameTerms.abbreviations');
 
-    const tAbility = useTranslations('gameTerms.abilities');
-
-    const tStat = useTranslations('gameTerms.stats');
-
-    const tShort = useTranslations('gameTerms.statShorts');
-
     const [open, setOpen] = useState(false);
 
-    const mainAbilities = CORE_ABILITY_SCORES;
+    const campaignId = useParams<{ id?: string }>()?.id;
 
     return (
         <>
@@ -43,49 +47,69 @@ export function AbbreviationsInfoDialog() {
                 size="sm"
                 hud
             >
-                <div className="space-y-4 py-4">
-                    <div>
-                        <h3 className="mb-2 text-sm font-semibold">
-                            {t('main')}
-                        </h3>
-                        <div className="space-y-2">
-                            {mainAbilities.map((ability) => (
-                                <div
-                                    key={ability.key}
-                                    className="flex items-center justify-between text-sm"
-                                >
-                                    <span className="font-medium">
-                                        {tAbility(`${ability.key}.short`)}
-                                    </span>
-                                    <span className="text-muted-foreground">
-                                        {tAbility(`${ability.key}.label`)}
-                                    </span>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                    <div className="border-t pt-2">
-                        <h3 className="mb-2 text-sm font-semibold">
-                            {t('other')}
-                        </h3>
-                        <div className="space-y-2">
-                            {SHORT_STATS.map((key) => (
-                                <div
-                                    key={key}
-                                    className="flex items-center justify-between text-sm"
-                                >
-                                    <span className="font-medium">
-                                        {tShort(key)}
-                                    </span>
-                                    <span className="text-muted-foreground">
-                                        {tStat(key)}
-                                    </span>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                </div>
+                {campaignId ? (
+                    <CampaignAbbreviations campaignId={campaignId} />
+                ) : (
+                    <AbbreviationRows shown={ALL} />
+                )}
             </ResponsiveDialog>
         </>
+    );
+}
+
+function CampaignAbbreviations({ campaignId }: { campaignId: string }) {
+    const shown = useCampaignAbbreviations(campaignId);
+
+    return <AbbreviationRows shown={shown ?? ALL} />;
+}
+
+function AbbreviationRows({ shown }: { shown: Abbreviations }) {
+    const t = useTranslations('gameTerms.abbreviations');
+
+    const tAbility = useTranslations('gameTerms.abilities');
+
+    const tStat = useTranslations('gameTerms.stats');
+
+    const tShort = useTranslations('gameTerms.statShorts');
+
+    return (
+        <div className="space-y-4 py-4">
+            {shown.abilities.length > 0 && (
+                <div>
+                    <h3 className="mb-2 text-sm font-semibold">{t('main')}</h3>
+                    <div className="space-y-2">
+                        {shown.abilities.map((key) => (
+                            <div
+                                key={key}
+                                className="flex items-center justify-between text-sm"
+                            >
+                                <span className="font-medium">
+                                    {tAbility(`${key}.short`)}
+                                </span>
+                                <span className="text-muted-foreground">
+                                    {tAbility(`${key}.label`)}
+                                </span>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            )}
+            <div className="border-t pt-2">
+                <h3 className="mb-2 text-sm font-semibold">{t('other')}</h3>
+                <div className="space-y-2">
+                    {shown.stats.map((key) => (
+                        <div
+                            key={key}
+                            className="flex items-center justify-between text-sm"
+                        >
+                            <span className="font-medium">{tShort(key)}</span>
+                            <span className="text-muted-foreground">
+                                {tStat(key)}
+                            </span>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        </div>
     );
 }

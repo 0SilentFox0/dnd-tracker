@@ -21,4 +21,5 @@ export const D20_RULE_NEEDS = [
     slots('restoreSpellSlot'),
     slots('restoreSpellSlotLevels'),
     slots('drainSpellSlot'),
+    slots('spellSlots'),
 ] as const;

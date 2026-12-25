@@ -96,7 +96,10 @@ export function useAbilityComposition(campaignId: string) {
                 inside({ kind: 'flag', flag })
             ) as FlagKey[],
             stats: (c ? statsInComposition(c) : [...STAT_KEYS]).filter(offers),
-            variables: c ? variableNamesOf(c) : [...FORMULA_VARIABLES],
+            variables: (c
+                ? variableNamesOf(c)
+                : [...FORMULA_VARIABLES]
+            ).filter(offers),
             foreignLimits: system ? foreignLimits(system) : NO_LIMITS,
         };
     }, [system]);
