@@ -12,7 +12,7 @@ import {
     useLook,
 } from '@/lib/hooks/battle/look';
 import { NO_LIGHTS } from '@/lib/utils/battle/look/lights';
-import { lookOf } from '@/lib/utils/battle/modes/maze';
+import { OVERLAY_LOOK } from '@/lib/utils/battle/look/map-look';
 import type { MazeActionData } from '@/types/api';
 import type { MazeConfig } from '@/types/battle-grid';
 
@@ -36,17 +36,15 @@ export function useMazeLook({
     const look = maze?.look;
 
     const controller = useMemo<LookController>(() => {
-        const current = lookOf(maze ?? {});
-
         return {
             look,
             lights: look?.lights ?? NO_LIGHTS,
             setLook: (next, onSettled) =>
                 send({ op: 'look', look: next }, onSettled),
             setLights: (lights, onSettled) =>
-                send({ op: 'look', look: { ...current, lights } }, onSettled),
+                send({ op: 'look', look: { ...(look ?? OVERLAY_LOOK), lights } }, onSettled),
         };
-    }, [maze, look, send]);
+    }, [look, send]);
 
     const { paint, pendingLight, zoneFrom } = state;
 

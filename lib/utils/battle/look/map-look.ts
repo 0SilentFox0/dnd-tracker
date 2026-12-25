@@ -1,4 +1,4 @@
-import { DEFAULT_ART } from '@/lib/constants/map-art/materials';
+import { DEFAULT_ART } from '@/lib/constants/map-art/default-art';
 import type { BattleMapConfig, MapLook } from '@/types/battle-grid';
 
 /** Repaints only the painted cells and zones: floor 0 and no wall material leave the map's own picture. */
@@ -37,7 +37,6 @@ function asStored(look: MapLook): MapLook {
 export const mapLookOf = (
     map: Pick<BattleMapConfig, 'look' | 'maze'>
 ): MapLook | undefined => {
-    const look = map.look ?? map.maze?.look;
-
-    return look && asStored(look);
+    // a maze look is a full one: its default floor and walls were written on purpose
+    return map.look ? asStored(map.look) : map.maze?.look;
 };

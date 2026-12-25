@@ -1,3 +1,5 @@
+import { DEFAULT_ART } from './default-art';
+
 import { TILE_CATALOG, tileAssetPath } from '@/lib/constants/tilesets/catalog';
 import type { TileDefinition } from '@/lib/constants/tilesets/types';
 import type { OpeningKind } from '@/types/battle-map';
@@ -114,12 +116,7 @@ export const BLOCKED_MATERIALS: readonly BlockedMaterial[] = [
     ['rock', 'rock-small'],
 ].map(([id, key]) => ({ id, sprite: texture(key) }));
 
-export const DEFAULT_ART = {
-    wall: 'stone',
-    door: 'wood',
-    bars: 'bars-iron',
-    floor: defByKey('stone-floor').id,
-} as const;
+export { DEFAULT_ART };
 
 const floorByCode = new Map(FLOOR_MATERIALS.map((m) => [m.code, m]));
 
