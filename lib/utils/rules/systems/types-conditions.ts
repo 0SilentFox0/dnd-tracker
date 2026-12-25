@@ -93,6 +93,8 @@ export interface RuleSystemConditionSet {
     form?: ConditionFormVocabulary;
     /** i18n namespace path of a standard condition (`<path>.label`, `<path>.description`) */
     labelKey(key: string): string;
+    /** Catalog key of a standard condition's name inside a log line; absent: the effect's own name stands */
+    logKey?(key: string): string;
     /** Whether the campaign rules switch standard conditions on; absent means never */
     enabled?(rules: Ruleset): boolean;
     /** Campaign-defined conditions; absent means none */

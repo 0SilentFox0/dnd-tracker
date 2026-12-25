@@ -172,7 +172,7 @@ describe('battleConditionsMutation', () => {
             condition: 'incapacitated',
         });
 
-        expect(eventTextOf(out.events[0])).not.toContain('incapacitated');
+        expect(eventTextOf(out.events[0])).toContain('стан знято: недієздатний');
     });
 
     it('remove incapacitated не знімає paralyzed', () => {

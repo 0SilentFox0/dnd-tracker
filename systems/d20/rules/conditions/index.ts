@@ -13,6 +13,7 @@ export const D20_CONDITION_SET: RuleSystemConditionSet = {
         saveAbility: 'constitution',
     },
     labelKey: (key) => `battleCommon.conditions.${key}`,
+    logKey: (key) => `battleActions.condition.lower.${key}`,
     enabled: (rules) => rules.conditions.enabled,
     custom: (rules) => rules.conditions.custom,
     apply: applyCondition5e,

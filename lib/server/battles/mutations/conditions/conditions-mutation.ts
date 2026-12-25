@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CONDITION_LIMITS } from '@/lib/constants/battle';
-import { textRef } from '@/lib/i18n/text-ref';
+import { dynamicTextRef, textRef } from '@/lib/i18n/text-ref';
 import { findParticipant } from '@/lib/utils/abilities/engine/core/participants';
 import { CustomConditionKeySchema } from '@/lib/utils/abilities/schema';
 import {
@@ -158,7 +158,10 @@ export function battleConditionsMutation(
                 round,
                 textRef('battleLog.dm.conditionRemoved', {
                     target: target.basicInfo.name,
-                    condition: effectName(removed[0]),
+                    condition:
+                        conditionSet.logKey && conditionSet.keys.includes(body.condition)
+                            ? dynamicTextRef(conditionSet.logKey(body.condition))
+                            : effectName(removed[0]),
                 }),
                 targets
             ),
