@@ -20,7 +20,7 @@ const render = (ui: React.ReactElement) =>
 const base = {
     status: { actionUsed: false, bonusAvailable: true, reactionAvailable: true, exhausted: false },
     economy: { bonusAction: true, reaction: true },
-    phase: 'acting' as const,
+    turn: { phase: 'acting' as const },
     on: { actions: vi.fn(), end: vi.fn() },
 };
 
@@ -97,7 +97,7 @@ describe('ActionDock', () => {
 
     it('countdown keeps its content and hides the action bar', () => {
         render(
-            <ActionDock {...base} phase="countdown">
+            <ActionDock {...base} turn={{ phase: 'countdown' }}>
                 <div data-testid="countdown" />
             </ActionDock>
         );

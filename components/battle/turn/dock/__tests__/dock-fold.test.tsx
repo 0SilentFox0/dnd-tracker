@@ -40,7 +40,7 @@ describe('folded action dock', () => {
 
     it('folds the check away, says that it waits and opens it again', () => {
         render(
-            <ActionDock {...base} phase="gate" notice="Чекає перевірка">
+            <ActionDock {...base} turn={{ phase: 'gate', notice: 'Чекає перевірка' }}>
                 <p>check body</p>
             </ActionDock>,
             { wrapper: fakeScene().wrapper }
@@ -62,7 +62,7 @@ describe('folded action dock', () => {
         act(() => toggleHudBlock('dock'));
 
         render(
-            <ActionDock {...base} phase="countdown">
+            <ActionDock {...base} turn={{ phase: 'countdown' }}>
                 <p>check body</p>
             </ActionDock>,
             { wrapper: fakeScene().wrapper }

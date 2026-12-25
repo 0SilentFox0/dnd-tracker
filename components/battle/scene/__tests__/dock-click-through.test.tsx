@@ -25,7 +25,7 @@ const props = {
         reactionAvailable: true,
     },
     economy: { bonusAction: true, reaction: true },
-    phase: 'acting' as const,
+    turn: { phase: 'acting' as const },
     on: { actions: vi.fn(), end: vi.fn() },
 };
 

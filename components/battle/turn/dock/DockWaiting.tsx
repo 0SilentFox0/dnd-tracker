@@ -26,7 +26,7 @@ export function DockWaiting({ name }: { name: string }) {
                 aria-label={label}
                 title={label}
                 onClick={toggle}
-                className={`${HUD_FRAME_PANEL} pointer-events-auto flex size-11 items-center justify-center self-end`}
+                className={`${HUD_FRAME_PANEL} pointer-events-auto flex size-12 items-center justify-center self-end`}
             >
                 <Hourglass className="size-5" aria-hidden />
             </HudButton>,

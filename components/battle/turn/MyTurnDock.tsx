@@ -72,8 +72,7 @@ export function MyTurnDock({
                 move={
                     battle.map && !ui ? movementOf(hero, battle.rules) : undefined
                 }
-                phase={turn.phase}
-                notice={notice}
+                turn={{ phase: turn.phase, notice }}
                 on={{
                     actions: () => setOpen(true),
                     end: () => void turn.actions.endTurn(),
