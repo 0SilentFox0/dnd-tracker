@@ -74,6 +74,30 @@ describe('battleConditionsMutation', () => {
         ).toThrow(API_ERRORS.CONDITION_UNKNOWN);
     });
 
+    it('a condition that ends by a save is refused where nobody rolls saves', () => {
+        const ctx = dmCtx();
+
+        const apply = (key: string) =>
+            battleConditionsMutation(
+                {
+                    ...ctx,
+                    meta: {
+                        ...ctx.meta,
+                        rules: { ...DEFAULT_RULES, system: { key } },
+                    },
+                },
+                {
+                    action: 'apply',
+                    participantId: 'gob',
+                    condition: 'custom:web',
+                    saveEnds: { ability: 'wisdom', dc: 13 },
+                }
+            );
+
+        expect(() => apply('wfrp')).toThrow(API_ERRORS.SAVES_UNSUPPORTED);
+        expect(() => apply('dnd5e')).not.toThrow();
+    });
+
     it('схема приймає довільний ключ за регексом, відкидає сміття', () => {
         const parse = (condition: string) =>
             battleConditionsSchema.safeParse({

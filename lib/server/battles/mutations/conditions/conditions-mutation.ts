@@ -22,6 +22,7 @@ import type {
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { BattleRuleError, dmEvent } from '@/lib/utils/battle/store';
 import { rngOf } from '@/lib/utils/common/rng';
+import { hasSaves } from '@/lib/utils/rules/saves';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -95,6 +96,12 @@ export function battleConditionsMutation(
         throw new BattleRuleError(
             'invalid_target',
             API_ERRORS.CONDITION_UNKNOWN
+        );
+
+    if (body.action === 'apply' && body.saveEnds && !hasSaves(ctx.meta.rules))
+        throw new BattleRuleError(
+            'invalid_target',
+            API_ERRORS.SAVES_UNSUPPORTED
         );
 
     const targets = [
