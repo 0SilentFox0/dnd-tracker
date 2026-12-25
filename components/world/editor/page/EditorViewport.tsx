@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { editorFilters } from './editor-filters';
@@ -22,11 +23,14 @@ export function EditorViewport({
     d,
     card,
     treeShown,
+    children,
 }: {
     page: EditorPage;
     d: WorldMapDetail;
     card: PickedCard | undefined;
     treeShown: boolean;
+    /** Side panels: inside the layer that goes full screen, or it would cover them */
+    children?: ReactNode;
 }) {
     const t = useTranslations('world');
 
@@ -105,6 +109,7 @@ export function EditorViewport({
                     </Button>
                 </div>
             ) : null}
+            {children}
         </div>
     );
 }

@@ -78,12 +78,17 @@ vi.mock('@/lib/hooks/world/useRemoveMarker', () => ({
 vi.mock('@/components/world/editor/WorldToolbar', () => ({
     WorldToolbar: ({
         drawing,
+        onSettings,
         children,
     }: {
         drawing: { tool: string; setTool(t: string, pin?: boolean): void };
+        onSettings(): void;
         children?: React.ReactNode;
     }) => (
         <div>
+            <button type="button" onClick={onSettings}>
+                settings
+            </button>
             <button type="button" onClick={() => drawing.setTool('move')}>
                 tool:{drawing.tool}
             </button>
@@ -133,8 +138,18 @@ vi.mock('@/components/world/map/WorldMapView', () => ({
     WorldMapView: ({
         slots,
     }: {
-        slots?: { card?: { content: React.ReactNode } };
-    }) => <div>map{slots?.card?.content}</div>,
+        slots?: {
+            card?: { content: React.ReactNode };
+            fullscreen?: { toggle(): void };
+        };
+    }) => (
+        <div>
+            map{slots?.card?.content}
+            <button type="button" onClick={slots?.fullscreen?.toggle}>
+                full-screen
+            </button>
+        </div>
+    ),
 }));
 vi.mock('@/components/world/editor/panels/HeroEyesSelect', () => ({
     HeroEyesSelect: () => null,
@@ -378,6 +393,60 @@ describe('WorldEditorPageClient', () => {
             esc();
 
             expect(screen.getByText('tool:select')).toBeTruthy();
+        });
+    });
+
+    describe('panels over the map in full screen', () => {
+        const openMap = (desktop: boolean) => {
+            vi.stubGlobal('matchMedia', (q: string) => ({
+                matches: desktop,
+                media: q,
+                addEventListener: vi.fn(),
+                removeEventListener: vi.fn(),
+            }));
+            render(
+                <WorldEditorPageClient
+                    campaignId="c1"
+                    campaignName="Camp"
+                    mapId="m2"
+                />
+            );
+            openViewControls();
+            fireEvent.click(screen.getByText('full-screen'));
+
+            return screen.getByRole('region', {
+                name: 'world.zoom.fullscreen',
+            });
+        };
+
+        it('settings, layers and the map tree open inside the full-screen layer', () => {
+            const layer = openMap(true);
+
+            fireEvent.click(screen.getByText('settings'));
+            fireEvent.click(screen.getByLabelText('world.layers.toggle'));
+            fireEvent.click(
+                document.querySelector(
+                    '[data-tour="world.places"]'
+                ) as HTMLElement
+            );
+
+            const panels = [
+                ...document.querySelectorAll('.world-game-side-panel'),
+            ];
+
+            expect(panels).toHaveLength(3);
+            expect(panels.every((panel) => layer.contains(panel))).toBe(true);
+        });
+
+        it.each([
+            ['desktop', true],
+            ['narrow', false],
+        ])('so does the travel panel (%s)', (_, desktop) => {
+            const layer = openMap(desktop);
+
+            fireEvent.click(screen.getByText('tool:select'));
+
+            expect(layer.contains(screen.getByText('travel-panel'))).toBe(true);
         });
     });
 });

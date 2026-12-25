@@ -72,19 +72,20 @@ export function WorldPlayScene({
                         view={view}
                         state={state}
                         bubbles={{ marker: bubble, trail: trailBubble }}
-                    />
+                    >
+                        {isDesktop && marker && play.details.open ? (
+                            <aside className="world-glass world-game-side-panel world-game-details p-3">
+                                <HudButton
+                                    className="min-h-11"
+                                    onClick={() => play.details.set(false)}
+                                >
+                                    {t('editor.closePanel')}
+                                </HudButton>
+                                {notes}
+                            </aside>
+                        ) : null}
+                    </PlayMapStage>
                 </div>
-                {isDesktop && marker && play.details.open ? (
-                    <aside className="world-glass world-game-side-panel world-game-details p-3">
-                        <HudButton
-                            className="min-h-11"
-                            onClick={() => play.details.set(false)}
-                        >
-                            {t('editor.closePanel')}
-                        </HudButton>
-                        {notes}
-                    </aside>
-                ) : null}
             </div>
             <PlayDialogs
                 campaignId={campaignId}

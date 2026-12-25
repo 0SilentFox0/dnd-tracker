@@ -39,44 +39,45 @@ export function EditorBody({
 
     return (
         <div className="world-game-editor-body" data-left-panels={leftPanels}>
-            {isDesktop && treeShown ? (
-                <aside className="world-glass world-game-side-panel world-game-tree p-2">
-                    {parts.mapTree}
-                </aside>
-            ) : null}
-            {isDesktop && layersShown ? (
-                <aside className="world-glass world-game-side-panel world-game-layers p-2">
-                    {parts.layersPanel}
-                </aside>
-            ) : null}
             <EditorViewport
                 page={page}
                 d={d}
                 card={card}
                 treeShown={treeShown}
-            />
-            {isDesktop && detailsOpen ? (
-                <OrnatePanel
-                    as="aside"
-                    className="world-game-side-panel world-game-details"
-                >
-                    <Button
-                        size="icon"
-                        variant="ghost"
-                        className="world-ornate-close"
-                        aria-label={t('editor.closePanel')}
-                        title={t('editor.closePanel')}
-                        onClick={editor.selected.close}
+            >
+                {isDesktop && treeShown ? (
+                    <aside className="world-glass world-game-side-panel world-game-tree p-2">
+                        {parts.mapTree}
+                    </aside>
+                ) : null}
+                {isDesktop && layersShown ? (
+                    <aside className="world-glass world-game-side-panel world-game-layers p-2">
+                        {parts.layersPanel}
+                    </aside>
+                ) : null}
+                {isDesktop && detailsOpen ? (
+                    <OrnatePanel
+                        as="aside"
+                        className="world-game-side-panel world-game-details"
                     >
-                        <X aria-hidden className="size-5" />
-                    </Button>
-                    <div className="world-ornate-scroll">{parts.panel}</div>
-                </OrnatePanel>
-            ) : null}
-            {editor.tools.drawing.tool === 'move' &&
-            !editor.tools.eyes.asHeroId ? (
-                <EditorTravelPanel page={page} d={d} />
-            ) : null}
+                        <Button
+                            size="icon"
+                            variant="ghost"
+                            className="world-ornate-close"
+                            aria-label={t('editor.closePanel')}
+                            title={t('editor.closePanel')}
+                            onClick={editor.selected.close}
+                        >
+                            <X aria-hidden className="size-5" />
+                        </Button>
+                        <div className="world-ornate-scroll">{parts.panel}</div>
+                    </OrnatePanel>
+                ) : null}
+                {editor.tools.drawing.tool === 'move' &&
+                !editor.tools.eyes.asHeroId ? (
+                    <EditorTravelPanel page={page} d={d} />
+                ) : null}
+            </EditorViewport>
         </div>
     );
 }

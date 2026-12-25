@@ -311,6 +311,25 @@ describe('WorldPlayClient', () => {
         expect(screen.getAllByRole('heading', { name: 'Town' })).toHaveLength(1);
     });
 
+    it('the notes of a place stay over the map when it goes full screen', async () => {
+        renderClient('m1');
+
+        await screen.findAllByRole('button', { name: 'Town' });
+        click(pin());
+        fireEvent.click(
+            await screen.findByRole('button', { name: 'Докладніше' })
+        );
+        fireEvent.click(
+            await screen.findByRole('button', { name: 'Повний екран' })
+        );
+
+        const layer = screen.getByRole('region', { name: 'Повний екран' });
+
+        expect(
+            within(layer).getByLabelText('Нова нотатка')
+        ).toBeTruthy();
+    });
+
     it('hides open-map when the child map is not in the view', async () => {
         vi.mocked(api.getWorldView).mockResolvedValue({
             ...view(),

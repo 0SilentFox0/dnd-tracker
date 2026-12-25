@@ -25,9 +25,16 @@ interface PlayMapStageProps {
     view: WorldView;
     state: WorldPlayView;
     bubbles: { marker: ReactNode; trail: ReactNode };
+    /** Side panel: inside the layer that goes full screen, or it would cover it */
+    children?: ReactNode;
 }
 
-export function PlayMapStage({ view, state, bubbles }: PlayMapStageProps) {
+export function PlayMapStage({
+    view,
+    state,
+    bubbles,
+    children,
+}: PlayMapStageProps) {
     const { play, trail, isDesktop, journal } = state;
 
     const t = useTranslations('world');
@@ -135,6 +142,7 @@ export function PlayMapStage({ view, state, bubbles }: PlayMapStageProps) {
                     }),
                 }}
             />
+            {children}
         </div>
     );
 }
