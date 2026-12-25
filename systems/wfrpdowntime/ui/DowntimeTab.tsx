@@ -1,6 +1,5 @@
 'use client';
 
-import { type AilmentDraft } from './AilmentsEditor';
 import { AilmentsSection } from './AilmentsSection';
 import {
     CanonEndeavourSection,
@@ -11,7 +10,6 @@ import { SummarySection } from './SummarySection';
 import { useProfile } from '@/components/character-profile/ProfileContext';
 import { LoadingState } from '@/components/common/states';
 import { CharacterType } from '@/lib/constants/characters';
-import { useKeptDraft } from '@/lib/hooks/common';
 import {
     useCampaignRules,
     useCharacter,
@@ -22,14 +20,11 @@ import {
     readCharacteristics,
     SHEET_SLOT,
 } from '@/systems/wfrp/rules/public';
-import { useDowntime } from '@/systems/wfrpdowntime/hooks';
+import {
+    useDowntime,
+    useDowntimeDraft,
+} from '@/systems/wfrpdowntime/hooks';
 import type { Endeavour } from '@/systems/wfrpdowntime/rules/types';
-
-type Draft = {
-    endeavour?: Endeavour;
-    endeavours?: Endeavour[];
-    ailments?: AilmentDraft[];
-};
 
 export function DowntimeTab() {
     const { campaignId, characterId, sheet } = useProfile();
@@ -44,9 +39,7 @@ export function DowntimeTab() {
 
     const canon = editionOf(rules).downtimeModel === 'canon5e';
 
-    const [draft, setDraft] = useKeptDraft<Draft>('downtime', {}, (d) =>
-        Object.values(d).some((part) => part !== undefined)
-    );
+    const { draft, setDraft, send } = useDowntimeDraft(save);
 
     if (!character.data) return <LoadingState />;
 
@@ -73,31 +66,6 @@ export function DowntimeTab() {
         .map((c) => ({ id: c.id, name: c.name }));
 
     const skills = SHEET_SLOT.read(sheet.systemSlot)?.skills ?? [];
-
-    const send = (
-        body: {
-            endeavour: Endeavour | null;
-            endeavours?: Endeavour[];
-            ailments?: AilmentDraft[];
-        },
-        covered: (keyof Draft)[] = ['endeavour', 'endeavours', 'ailments']
-    ) => {
-        const sent = draft;
-
-        // a part edited again while the save was on its way stays a draft
-        void save.mutateOk(body).then(
-            (ok) =>
-                ok &&
-                setDraft((d) => {
-                    const left = { ...d };
-
-                    for (const part of covered)
-                        if (left[part] === sent[part]) delete left[part];
-
-                    return left;
-                })
-        );
-    };
 
     return (
         <div className="px-3 py-3">

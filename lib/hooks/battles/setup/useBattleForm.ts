@@ -30,6 +30,53 @@ interface UseBattleFormParams {
     library?: { mapId: string | null; isLinked: boolean; unlink?: boolean };
 }
 
+function useSetupBattleDelete(
+    campaignId: string,
+    battleId: string | undefined,
+    listHref: string
+) {
+    const t = useTranslations('battleSetup.form');
+
+    const tActions = useTranslations('common.actions');
+
+    const notify = useNotify();
+
+    const confirm = useConfirm();
+
+    const navigateFresh = useNavigateFresh();
+
+    const remove = useDeleteBattle(campaignId);
+
+    const handleDelete = useCallback(async () => {
+        if (!battleId) return;
+
+        if (
+            !(await confirm({
+                title: t('confirmDelete'),
+                confirmLabel: tActions('delete'),
+                destructive: true,
+            }))
+        )
+            return;
+
+        remove.mutate(battleId, {
+            onSuccess: () => navigateFresh(listHref),
+            onError: () => void notify(t('notify.deleteFailed')),
+        });
+    }, [
+        battleId,
+        confirm,
+        remove,
+        navigateFresh,
+        listHref,
+        notify,
+        t,
+        tActions,
+    ]);
+
+    return { remove: handleDelete, isPending: remove.isPending };
+}
+
 export function useBattleForm({
     campaignId,
     battleId,
@@ -47,11 +94,7 @@ export function useBattleForm({
 
     const t = useTranslations('battleSetup.form');
 
-    const tActions = useTranslations('common.actions');
-
     const notify = useNotify();
-
-    const confirm = useConfirm();
 
     const router = useRouter();
 
@@ -61,14 +104,14 @@ export function useBattleForm({
 
     const update = useUpdateBattle(campaignId, battleId ?? '');
 
-    const remove = useDeleteBattle(campaignId);
+    const listHref = `/campaigns/${campaignId}/dm/battles`;
+
+    const removal = useSetupBattleDelete(campaignId, battleId, listHref);
 
     // held from the submit until the new battle's page takes over: its start and navigation outlast the request
     const creating = useRef(false);
 
     const [opening, setOpening] = useState(false);
-
-    const listHref = `/campaigns/${campaignId}/dm/battles`;
 
     const handleSubmit = useCallback(
         (e: React.FormEvent, opts?: { start?: boolean }) => {
@@ -172,38 +215,11 @@ export function useBattleForm({
         ]
     );
 
-    const handleDelete = useCallback(async () => {
-        if (!battleId) return;
-
-        if (
-            !(await confirm({
-                title: t('confirmDelete'),
-                confirmLabel: tActions('delete'),
-                destructive: true,
-            }))
-        )
-            return;
-
-        remove.mutate(battleId, {
-            onSuccess: () => navigateFresh(listHref),
-            onError: () => void notify(t('notify.deleteFailed')),
-        });
-    }, [
-        battleId,
-        confirm,
-        remove,
-        navigateFresh,
-        listHref,
-        notify,
-        t,
-        tActions,
-    ]);
-
     return {
         status: {
             isSaving: battleId ? update.isPending : opening,
-            isDeleting: remove.isPending,
+            isDeleting: removal.isPending,
         },
-        actions: { submit: handleSubmit, remove: handleDelete },
+        actions: { submit: handleSubmit, remove: removal.remove },
     };
 }

@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { InitiativeOrderDialog } from './dialogs/InitiativeOrderDialog';
-import { ConditionsDialog } from './ConditionsDialog';
+import { DmConditionsDialog } from './DmConditionsDialog';
 
 import { AddParticipantDialog } from '@/components/battle/dm/dialogs/AddParticipantDialog';
 import { AwaitingDmDialog } from '@/components/battle/dm/dialogs/AwaitingDmDialog';
@@ -18,7 +18,6 @@ import {
 import { ParticipantToolDialog } from '@/components/battle/dm/tools/ParticipantToolDialog';
 import { BattlePlanEditor } from '@/components/battle/plan/BattlePlanEditor';
 import { DialogBoundary } from '@/components/battle/scene/BattleBoundaries';
-import { useSystemBattleUi } from '@/components/battle/use-system-battle-ui';
 import { SpellBook } from '@/components/battle/wizards/SpellBook';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { BattleStatus } from '@/lib/constants/battle';
@@ -74,13 +73,7 @@ export function DmPanel(drawerProps: DmPanelProps) {
             (p) => p.basicInfo.id === dialogs.hp.target?.basicInfo.id
         ) ?? null;
 
-    const { conditions, systemConditions, initiative } = dm;
-
-    const SystemDialog = useSystemBattleUi().ConditionsDialog;
-
-    const conditionSources = (battle.initiativeOrder ?? [])
-        .filter((p) => p.basicInfo.id !== conditions.target?.basicInfo.id)
-        .map((p) => ({ id: p.basicInfo.id, name: p.basicInfo.name }));
+    const { initiative } = dm;
 
     return (
         <>
@@ -95,29 +88,7 @@ export function DmPanel(drawerProps: DmPanelProps) {
                     }}
                 />
             )}
-            <DialogBoundary
-                open={conditions.target?.basicInfo.id}
-                onClose={conditions.close}
-            >
-                {SystemDialog ? (
-                    <SystemDialog
-                        participant={conditions.target}
-                        onClose={conditions.close}
-                        onSubmit={systemConditions.submit}
-                        isPending={systemConditions.isPending}
-                    />
-                ) : (
-                    <ConditionsDialog
-                        participant={conditions.target}
-                        standard={conditions.standard}
-                        custom={conditions.custom}
-                        sources={conditionSources}
-                        onClose={conditions.close}
-                        onSubmit={conditions.submit}
-                        isPending={conditions.isPending}
-                    />
-                )}
-            </DialogBoundary>
+            <DmConditionsDialog dm={dm} participants={battle.initiativeOrder} />
             <DialogBoundary
                 open={!!initiative.orderTarget}
                 onClose={initiative.closeOrder}

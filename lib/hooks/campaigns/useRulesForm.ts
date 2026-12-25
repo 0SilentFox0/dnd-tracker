@@ -21,6 +21,32 @@ export interface RulesFormState {
     set: <K extends keyof Ruleset>(key: K, value: Ruleset[K]) => void;
 }
 
+async function rulesPatch(
+    data: Ruleset,
+    keys: (keyof Ruleset)[]
+): Promise<RulesetPatch> {
+    // Lazy: the registry pulls every system's rules into the battle entry chunk
+    const { ALL_SECTIONS } = await import('@/lib/utils/rules/section-registry');
+
+    const patchValue = (key: keyof Ruleset) => {
+        const prepare = ALL_SECTIONS[key]?.prepareSave;
+
+        if (prepare) return prepare(data[key] as Record<string, unknown>);
+
+        if (key === 'conditions')
+            return {
+                enabled: data.conditions.enabled,
+                exhaustion: data.conditions.exhaustion,
+            };
+
+        return data[key];
+    };
+
+    return Object.fromEntries(
+        keys.map((key) => [key, patchValue(key)])
+    ) as RulesetPatch;
+}
+
 export function useRulesForm(
     campaignId: string,
     opts?: { initial?: CampaignRulesView }
@@ -75,28 +101,7 @@ export function useRulesForm(
     const save = async () => {
         if (!data || dirtyKeys.length === 0) return true;
 
-        // Lazy: the registry pulls every system's rules into the battle entry chunk
-        const { ALL_SECTIONS } = await import(
-            '@/lib/utils/rules/section-registry'
-        );
-
-        const patchValue = (key: keyof Ruleset) => {
-            const prepare = ALL_SECTIONS[key]?.prepareSave;
-
-            if (prepare) return prepare(data[key] as Record<string, unknown>);
-
-            if (key === 'conditions')
-                return {
-                    enabled: data.conditions.enabled,
-                    exhaustion: data.conditions.exhaustion,
-                };
-
-            return data[key];
-        };
-
-        const patch = Object.fromEntries(
-            dirtyKeys.map((key) => [key, patchValue(key)])
-        ) as RulesetPatch;
+        const patch = await rulesPatch(data, dirtyKeys);
 
         const sent = changes;
 

@@ -19,6 +19,72 @@ import type { LibrarySound, SoundPreset } from '@/types/soundboard';
 
 const DEFAULT_COLOR = '#c8a24a';
 
+function SoundFields({
+    values,
+    onChange,
+}: {
+    values: {
+        name: string;
+        icon: LibrarySound['icon'];
+        volume: number;
+        color: string | null;
+    };
+    onChange: {
+        name: (name: string) => void;
+        icon: (icon: LibrarySound['icon']) => void;
+        volume: (volume: number) => void;
+        color: (color: string) => void;
+    };
+}) {
+    const t = useTranslations('soundboard');
+
+    return (
+        <div className="flex flex-col gap-3">
+            <Label
+                variant="plain"
+                className="flex flex-col gap-1 text-xs text-hud-muted"
+            >
+                {t('edit.name')}
+                <Input
+                    value={values.name}
+                    maxLength={SOUND_NAME_MAX}
+                    onChange={(e) => onChange.name(e.target.value)}
+                />
+            </Label>
+            <SoundIconPicker
+                value={values.icon}
+                onChange={onChange.icon}
+                label={t('edit.icon')}
+            />
+            <Label
+                variant="plain"
+                className="flex flex-col gap-1 text-xs text-hud-muted"
+            >
+                {t('edit.volume')}
+                <Slider
+                    value={values.volume}
+                    min={0}
+                    max={1}
+                    step={0.05}
+                    onValueChange={onChange.volume}
+                />
+            </Label>
+            <Label
+                variant="plain"
+                className="flex flex-col gap-1 text-xs text-hud-muted"
+            >
+                {t('edit.color')}
+                <Input
+                    type="color"
+                    value={values.color ?? DEFAULT_COLOR}
+                    className="h-9 w-16 p-1"
+                    onChange={(e) => onChange.color(e.target.value)}
+                />
+            </Label>
+        </div>
+    );
+}
+
 function EditForm({
     open,
     sound,
@@ -107,49 +173,15 @@ function EditForm({
                 </>
             }
         >
-            <div className="flex flex-col gap-3">
-                <Label
-                    variant="plain"
-                    className="flex flex-col gap-1 text-xs text-hud-muted"
-                >
-                    {t('edit.name')}
-                    <Input
-                        value={name}
-                        maxLength={SOUND_NAME_MAX}
-                        onChange={(e) => setName(e.target.value)}
-                    />
-                </Label>
-                <SoundIconPicker
-                    value={icon}
-                    onChange={setIcon}
-                    label={t('edit.icon')}
-                />
-                <Label
-                    variant="plain"
-                    className="flex flex-col gap-1 text-xs text-hud-muted"
-                >
-                    {t('edit.volume')}
-                    <Slider
-                        value={volume}
-                        min={0}
-                        max={1}
-                        step={0.05}
-                        onValueChange={setVolume}
-                    />
-                </Label>
-                <Label
-                    variant="plain"
-                    className="flex flex-col gap-1 text-xs text-hud-muted"
-                >
-                    {t('edit.color')}
-                    <Input
-                        type="color"
-                        value={color ?? DEFAULT_COLOR}
-                        className="h-9 w-16 p-1"
-                        onChange={(e) => setColor(e.target.value)}
-                    />
-                </Label>
-            </div>
+            <SoundFields
+                values={{ name, icon, volume, color }}
+                onChange={{
+                    name: setName,
+                    icon: setIcon,
+                    volume: setVolume,
+                    color: setColor,
+                }}
+            />
         </ResponsiveDialog>
     );
 }
