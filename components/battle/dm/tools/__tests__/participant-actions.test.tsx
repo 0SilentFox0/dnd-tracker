@@ -43,7 +43,6 @@ function setup({
     participant.basicInfo.sourceType = ParticipantSourceType.UNIT;
 
     const handlers = {
-        onChangeHp: vi.fn(),
         onSetHp: vi.fn(),
         onTakeControl: vi.fn(),
         onRemove: vi.fn(),

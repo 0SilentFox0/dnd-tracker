@@ -47,12 +47,6 @@
     "source": "Source",
     "sourceAll": "All hostile (no specific source)"
   },
-  "changeHp": {
-    "title": "Change HP",
-    "description": "{name} — current HP: {current} / {max}",
-    "saving": "Saving…",
-    "value": "New HP value (0 … {max})"
-  },
   "awaiting": {
     "titleVictory": "Enemies are still in reserve",
     "titleDefeat": "Allies are still in reserve",

@@ -14,7 +14,7 @@ describe('useDmParticipantActions: кнопка «Стани»', () => {
         const { wrapper } = fakeScene({ isDM: true });
 
         const { result } = renderHook(
-            () => useDmParticipantActions({ onChangeHp: noop, onDone: noop }),
+            () => useDmParticipantActions({ onDone: noop }),
             { wrapper }
         );
 
@@ -33,7 +33,7 @@ describe('useDmParticipantActions: кнопка «Стани»', () => {
         };
 
         const { result } = renderHook(
-            () => useDmParticipantActions({ onChangeHp: noop, onDone: noop }),
+            () => useDmParticipantActions({ onDone: noop }),
             { wrapper }
         );
 
@@ -64,7 +64,7 @@ describe('useDmParticipantActions: кнопка «Стани»', () => {
         };
 
         const { result } = renderHook(
-            () => useDmParticipantActions({ onChangeHp: noop, onDone: noop }),
+            () => useDmParticipantActions({ onDone: noop }),
             { wrapper }
         );
 

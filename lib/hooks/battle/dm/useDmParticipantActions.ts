@@ -26,8 +26,7 @@ export type SystemStatePatch = Required<
 >;
 
 export interface DmParticipantActions {
-    onChangeHp: (p: BattleParticipant) => void;
-    onSetHp?: (p: BattleParticipant, hp: number) => void;
+    onSetHp: (p: BattleParticipant, hp: number) => void;
     onTakeControl: (p: BattleParticipant | null) => void;
     onRemove: (p: BattleParticipant) => void;
     onToReserve?: (p: BattleParticipant) => void;
@@ -48,11 +47,10 @@ const participantIn = (
     order?.find((p) => p.basicInfo.id === id) ?? null;
 
 interface Options {
-    onChangeHp: (p: BattleParticipant) => void;
     onDone?: () => void;
 }
 
-export function useDmParticipantActions({ onChangeHp, onDone }: Options) {
+export function useDmParticipantActions({ onDone }: Options = {}) {
     const { battle, dmControl } = useBattleSceneData();
 
     const { actions } = useBattleSceneActions();
@@ -112,7 +110,6 @@ export function useDmParticipantActions({ onChangeHp, onDone }: Options) {
     };
 
     const row: DmParticipantActions = {
-        onChangeHp,
         onSetHp: (p, currentHp) =>
             actions.updateParticipant.mutate({
                 participantId: p.basicInfo.id,

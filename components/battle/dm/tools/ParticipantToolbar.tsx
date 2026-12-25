@@ -40,8 +40,6 @@ export function ParticipantToolbar({
     hpToggle,
 }: ParticipantToolbarProps) {
     const {
-        onChangeHp,
-        onSetHp,
         onTakeControl,
         onToReserve,
         onKill,
@@ -83,15 +81,9 @@ export function ParticipantToolbar({
             )}
         >
             {hpToggle &&
-                tile(
-                    'pHp',
-                    Heart,
-                    () =>
-                        onSetHp
-                            ? hpToggle.set(!hpToggle.open)
-                            : onChangeHp(participant),
-                    { active: hpToggle.open }
-                )}
+                tile('pHp', Heart, () => hpToggle.set(!hpToggle.open), {
+                    active: hpToggle.open,
+                })}
             {tile(
                 'pControl',
                 LogIn,

@@ -47,12 +47,6 @@
     "source": "Джерело",
     "sourceAll": "Усі вороги (без конкретного джерела)"
   },
-  "changeHp": {
-    "title": "Змінити HP",
-    "description": "{name} — поточний HP: {current} / {max}",
-    "saving": "Зберігаємо…",
-    "value": "Нове значення HP (0 … {max})"
-  },
   "awaiting": {
     "titleVictory": "У резерві ще є вороги",
     "titleDefeat": "У резерві ще є союзники",

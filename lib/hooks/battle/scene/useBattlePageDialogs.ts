@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 
-import type { BattleParticipant } from '@/types/battle';
 
 export interface OpenableDialog {
     open: boolean;
@@ -15,11 +14,6 @@ export interface BattlePageDialogs {
     addParticipant: OpenableDialog & {
         defaultReserved: boolean;
         showReserved(): void;
-    };
-    hp: {
-        target: BattleParticipant | null;
-        show(participant: BattleParticipant | null): void;
-        close(): void;
     };
 }
 
@@ -49,11 +43,5 @@ export function useBattlePageDialogs(): BattlePageDialogs {
         },
     };
 
-    const [target, setTarget] = useState<BattleParticipant | null>(null);
-
-    return {
-        log,
-        addParticipant,
-        hp: { target, show: setTarget, close: () => setTarget(null) },
-    };
+    return { log, addParticipant };
 }

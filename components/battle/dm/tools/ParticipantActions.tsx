@@ -151,7 +151,7 @@ export function ParticipantActions({
         />
     );
 
-    const hp = (layout === 'popover' || hpOpen) && onSetHp && (
+    const hp = (layout === 'popover' || hpOpen) && (
         <HpInline
             participant={participant}
             pending={pending.has('updateParticipant')}

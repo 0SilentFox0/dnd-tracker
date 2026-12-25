@@ -15,7 +15,7 @@ describe('useDmParticipantActions: the window of a module tile', () => {
         const { wrapper, gob } = fakeScene({ isDM: true });
 
         const { result } = renderHook(
-            () => useDmParticipantActions({ onChangeHp: noop, onDone: noop }),
+            () => useDmParticipantActions({ onDone: noop }),
             { wrapper }
         );
 
@@ -35,7 +35,7 @@ describe('useDmParticipantActions: the window of a module tile', () => {
         const { wrapper } = fakeScene({ isDM: true, status: 'prepared' });
 
         const { result } = renderHook(
-            () => useDmParticipantActions({ onChangeHp: noop, onDone: noop }),
+            () => useDmParticipantActions({ onDone: noop }),
             { wrapper }
         );
 
@@ -47,7 +47,7 @@ it('a module tool changes the system state through the participant mutation', ()
     const { wrapper, value, gob } = fakeScene({ isDM: true });
 
     const { result } = renderHook(
-        () => useDmParticipantActions({ onChangeHp: noop, onDone: noop }),
+        () => useDmParticipantActions({ onDone: noop }),
         { wrapper }
     );
 
@@ -62,7 +62,7 @@ it('before the battle starts a module tool has nothing to call', () => {
     const { wrapper } = fakeScene({ isDM: true, status: 'prepared' });
 
     const { result } = renderHook(
-        () => useDmParticipantActions({ onChangeHp: noop, onDone: noop }),
+        () => useDmParticipantActions({ onDone: noop }),
         { wrapper }
     );
 

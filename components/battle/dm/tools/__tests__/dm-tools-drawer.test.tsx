@@ -55,7 +55,7 @@ const dialogs = {
 const onOpenPlan = vi.fn();
 
 function Harness({ onComplete }: { onComplete?: () => void }) {
-    const dm = useDmParticipantActions({ onChangeHp: vi.fn() });
+    const dm = useDmParticipantActions();
 
     return (
         <DmToolsDrawer

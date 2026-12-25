@@ -63,7 +63,6 @@ describe('entry-чанки гравця', () => {
             'components/battle/dm/DmPanel.tsx',
             'components/battle/dm/CompleteBattleDialog.tsx',
             'components/battle/dm/dialogs/AddParticipantDialog.tsx',
-            'components/battle/dm/dialogs/ChangeHpDialog.tsx',
             'components/battle/dm/dialogs/DmCasterPickerDialog.tsx',
             'systems/morale/ui/battle/MoraleResultOverlay.tsx',
             'components/battle/wizards/AttackWizard.tsx',

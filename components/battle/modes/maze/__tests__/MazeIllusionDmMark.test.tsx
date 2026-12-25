@@ -38,7 +38,7 @@ const dialogs = {
 };
 
 function DmDrawer() {
-    const dm = useDmParticipantActions({ onChangeHp: vi.fn() });
+    const dm = useDmParticipantActions();
 
     return (
         <DmToolsDrawer

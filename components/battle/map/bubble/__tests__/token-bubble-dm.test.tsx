@@ -28,7 +28,7 @@ enableRealIntl();
 afterEach(cleanup);
 
 function Publisher() {
-    usePublishDmRow(useDmParticipantActions({ onChangeHp: vi.fn() }).row);
+    usePublishDmRow(useDmParticipantActions().row);
 
     return null;
 }

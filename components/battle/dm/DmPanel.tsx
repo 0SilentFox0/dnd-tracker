@@ -8,7 +8,6 @@ import { DmConditionsDialog } from './DmConditionsDialog';
 
 import { AddParticipantDialog } from '@/components/battle/dm/dialogs/AddParticipantDialog';
 import { AwaitingDmDialog } from '@/components/battle/dm/dialogs/AwaitingDmDialog';
-import { ChangeHpDialog } from '@/components/battle/dm/dialogs/ChangeHpDialog';
 import { DmCasterPickerDialog } from '@/components/battle/dm/dialogs/DmCasterPickerDialog';
 import { usePublishDmRow } from '@/components/battle/dm/tools/dm-row-store';
 import {
@@ -63,15 +62,9 @@ export function DmPanel(drawerProps: DmPanelProps) {
 
     const onPlace = useModeDmPlace(battle.map);
 
-    const dm = useDmParticipantActions({ onChangeHp: dialogs.hp.show });
+    const dm = useDmParticipantActions();
 
     usePublishDmRow(dm.row);
-
-    // by id: the object kept at the click would go stale with the next delta
-    const hpTarget =
-        battle.initiativeOrder.find(
-            (p) => p.basicInfo.id === dialogs.hp.target?.basicInfo.id
-        ) ?? null;
 
     const { initiative } = dm;
 
@@ -120,22 +113,6 @@ export function DmPanel(drawerProps: DmPanelProps) {
                     }
                     onPlace={onPlace}
                     defaultReserved={dialogs.addParticipant.defaultReserved}
-                />
-            </DialogBoundary>
-            <DialogBoundary
-                open={hpTarget?.basicInfo.id}
-                onClose={dialogs.hp.close}
-            >
-                <ChangeHpDialog
-                    participant={hpTarget}
-                    onClose={dialogs.hp.close}
-                    isPending={pending.has('updateParticipant')}
-                    onConfirm={(participantId, newHp) =>
-                        actions.updateParticipant.mutate(
-                            { participantId, data: { currentHp: newHp } },
-                            { onSuccess: dialogs.hp.close }
-                        )
-                    }
                 />
             </DialogBoundary>
             <DialogBoundary
