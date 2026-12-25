@@ -264,7 +264,7 @@
     "lib/utils/battle/fog/fog-view.ts#fogViewOfAny": 135,
     "lib/utils/battle/map-art/wall-runs.ts#wallRuns": 126,
     "lib/utils/battle/pipeline/ability-use.ts#runAbilityUse": 181,
-    "lib/utils/battle/pipeline/client-delta.ts#buildClientDelta": 143,
+    "lib/utils/battle/pipeline/client-delta.ts#buildClientDelta": 141,
     "lib/utils/battle/pipeline/post-mutation.ts#withPlacement": 177,
     "lib/utils/battle/plan/actions.ts#applyPlanAction": 126,
     "lib/utils/battle/reaction/offers.ts#reactionOffers": 167,

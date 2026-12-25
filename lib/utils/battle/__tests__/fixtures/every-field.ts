@@ -361,6 +361,7 @@ export const everyDeltaSceneField: EveryField<ClientBattleDelta['scene']> = {
     map: everyMapField,
     look: null,
     lights: null,
+    lamps: { add: [], remove: [0] },
     terrain: { set: {}, removed: [] } as never,
     spellZones: { removed: ['z'] },
     sensors: { removed: ['z'] },

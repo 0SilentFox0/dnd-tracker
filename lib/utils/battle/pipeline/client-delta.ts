@@ -134,8 +134,6 @@ export function buildClientDelta(args: {
 
         if (!p) continue;
 
-        const old = previous.get(p.basicInfo.id);
-
         const patch = patchOf(
             previous.get(basicInfo.id),
             p,

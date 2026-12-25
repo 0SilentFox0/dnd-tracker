@@ -73,7 +73,7 @@ describe('buildParticipantPatch', () => {
             ...before,
             battleData: {
                 ...before.battleData,
-                legendary: { actions: 3, actionsLeft: 1 },
+                legendary: { actions: 3, actionsLeft: 1, resistLeft: 0 },
                 attacksLeft: 0,
                 extraMovement: 2,
             },
@@ -89,13 +89,13 @@ describe('buildParticipantPatch', () => {
             ...spent,
             battleData: {
                 ...rest,
-                legendary: { actions: 3, actionsLeft: 3 },
+                legendary: { actions: 3, actionsLeft: 3, resistLeft: 0 },
             },
         };
 
         const patch = {
             id: before.basicInfo.id,
-            battleData: { legendary: { actions: 3, actionsLeft: 3 } },
+            battleData: { legendary: { actions: 3, actionsLeft: 3, resistLeft: 0 } },
             cleared: ['extraMovement', 'attacksLeft'],
         };
 

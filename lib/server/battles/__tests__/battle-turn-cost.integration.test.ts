@@ -77,7 +77,7 @@ function crowd(): BattleParticipant[] {
                 : // what makes an end of turn heavy: effects that count down, a reset at the next start
                   {
                       activeEffects: timedEffects(id),
-                      legendary: { actions: 3, actionsLeft: 1 },
+                      legendary: { actions: 3, actionsLeft: 1, resistLeft: 0 },
                       attacksLeft: 0,
                   }),
         },
@@ -134,6 +134,7 @@ async function start(ground: Ground) {
         pending: [],
         events: [],
     });
+
     if (ground === 'maze')
         await run('maze', {
             op: 'generate',
