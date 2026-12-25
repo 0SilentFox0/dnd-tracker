@@ -6,6 +6,7 @@ import {
     EDGE_DIFF_LIMIT,
     EDGE_FIELDS,
 } from '@/lib/utils/battle/grid/edge-diff';
+import { applyLampDiff } from '@/lib/utils/battle/grid/lamp-diff';
 import { applyRecordDiff } from '@/lib/utils/battle/grid/record-diff';
 import { applyTerrainDiff } from '@/lib/utils/battle/grid/terrain';
 import { applyLook } from '@/lib/utils/battle/map-ops/scene-ops';
@@ -119,6 +120,12 @@ export function mergeMapDelta(
 
     if (scene.lights !== undefined) merged = withLights(merged, scene.lights);
 
+    if (scene.lamps)
+        merged = withLights(
+            merged,
+            applyLampDiff(merged.lights ?? [], scene.lamps)
+        );
+
     // zones and segments first, so the terrain diff's orphan sweep sees them
     if (scene.spellZones)
         merged = withRecord(merged, 'spellZones', scene.spellZones);
@@ -193,6 +200,7 @@ export function applyBattleDelta(
     if (
         (scene.look !== undefined ||
             scene.lights !== undefined ||
+            scene.lamps ||
             scene.terrain ||
             EDGE_FIELDS.some((key) => scene[key]) ||
             scene.doors ||

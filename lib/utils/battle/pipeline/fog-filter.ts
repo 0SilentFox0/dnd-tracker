@@ -1,4 +1,4 @@
-import { MAP_CHANGE_KEYS, mapChange } from './map-change';
+import { MAP_CHANGE_KEYS, mapChange, sightChange } from './map-change';
 
 import type { FogContext } from '@/lib/utils/battle/fog/participant-visibility';
 import {
@@ -9,7 +9,6 @@ import { placeOf, withoutPosition } from '@/lib/utils/battle/fog/place';
 import { cellKey, gridOf } from '@/lib/utils/battle/grid/geometry';
 import { cellsOf } from '@/lib/utils/battle/grid/occupancy';
 import { diffRecord } from '@/lib/utils/battle/grid/record-diff';
-import { diffTerrain } from '@/lib/utils/battle/grid/terrain';
 import {
     baseDoorsOf,
     diffMapState,
@@ -101,12 +100,7 @@ function recordChange(
 
     return {
         doors,
-        terrain: diffTerrain(before.terrain, after.terrain) ?? undefined,
-        spellZones:
-            diffRecord(before.spellZones, after.spellZones) ?? undefined,
-        sensors: diffRecord(before.sensors, after.sensors) ?? undefined,
-        wallSegments:
-            diffRecord(before.wallSegments, after.wallSegments) ?? undefined,
+        ...sightChange(before, after),
         ...NO_MODES,
         ...modeDeltas(before, after),
     };

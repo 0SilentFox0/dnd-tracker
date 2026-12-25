@@ -279,10 +279,73 @@ describe('what stands under a fog the DM opens by hand', () => {
     });
 
     it('the lamps change only when the light of one gets in or out', () => {
-        const step = mutate(closed, at(under('reveal', 12)));
+        const open = mutate(closed, at(under('reveal', 12)));
 
-        expect(mapPart(step.frame)).toMatchObject({ lights: map.lights });
-        expectInStep(step);
+        expect(mapPart(open.frame)).toMatchObject({
+            lamps: { add: [[2, lamp(12)]], remove: [] },
+        });
+        expect(mapPart(open.frame)).not.toHaveProperty('lights');
+        expectInStep(open);
+
+        const close = mutate(at(under('reveal', 12)), at(under('reveal', 3)));
+
+        expect(mapPart(close.frame)).toMatchObject({
+            lamps: { add: [], remove: [1, 2] },
+        });
+        expectInStep(close);
+
+        const back = mutate(
+            at(under('reveal'), {
+                map: { ...map, lights: [lamp(7), lamp(2)] },
+            }),
+            closed
+        );
+
+        expect(mapPart(back.frame)).toMatchObject({
+            lights: [lamp(2), lamp(7)],
+        });
+        expectInStep(back);
+    });
+
+    it('a stroke never costs more than what it opens, however much is open already', () => {
+        const wide = {
+            ...map,
+            cols: 60,
+            rows: 40,
+            blocked: Array.from({ length: 2400 }, (_, i) => i)
+                .filter((i) => i % 3 === 0)
+                .map((i) => `${i % 60}:${Math.floor(i / 60)}`),
+        };
+
+        const openTo = (end: number) =>
+            at(
+                {
+                    ...under('reveal'),
+                    fog: {
+                        mode: 'reveal',
+                        revealed: Array.from({ length: 40 }, (_, y) => [y, 0, end]),
+                        visionRadius: 3,
+                    },
+                },
+                { map: wide }
+            );
+
+        const bytes = (value: unknown) => JSON.stringify(value).length;
+
+        // over 400 cells in one stroke, 300 more were open before it
+        const open = mutate(openTo(24), openTo(60));
+
+        expect(mapPart(open.frame)).not.toHaveProperty('map');
+        expect(bytes(mapPart(open.frame))).toBeLessThan(
+            bytes(open.fresh(ME).map) / 1.3
+        );
+        expectInStep(open);
+
+        // taking back nearly all of it is told by the little that is left
+        const close = mutate(openTo(60), openTo(0));
+
+        expect(bytes(close.frame)).toBeLessThan(1500);
+        expectInStep(close);
     });
 
     it('a door that opens under the fog tells nothing, and stands open once it is seen', () => {
