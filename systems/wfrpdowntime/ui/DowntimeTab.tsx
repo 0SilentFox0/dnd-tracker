@@ -1,7 +1,5 @@
 'use client';
 
-import { useState } from 'react';
-
 import { type AilmentDraft } from './AilmentsEditor';
 import { AilmentsSection } from './AilmentsSection';
 import {
@@ -13,6 +11,7 @@ import { SummarySection } from './SummarySection';
 import { useProfile } from '@/components/character-profile/ProfileContext';
 import { LoadingState } from '@/components/common/states';
 import { CharacterType } from '@/lib/constants/characters';
+import { useKeptDraft } from '@/lib/hooks/common';
 import {
     useCampaignRules,
     useCharacter,
@@ -45,7 +44,9 @@ export function DowntimeTab() {
 
     const canon = editionOf(rules).downtimeModel === 'canon5e';
 
-    const [draft, setDraft] = useState<Draft>({});
+    const [draft, setDraft] = useKeptDraft<Draft>('downtime', {}, (d) =>
+        Object.values(d).some((part) => part !== undefined)
+    );
 
     if (!character.data) return <LoadingState />;
 

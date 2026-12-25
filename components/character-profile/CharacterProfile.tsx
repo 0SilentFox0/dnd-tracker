@@ -22,6 +22,7 @@ import { systemUiOf } from '@/components/systems';
 import { SystemGate } from '@/components/systems/SystemGate';
 import { useCampaignRules } from '@/lib/hooks/campaigns';
 import { useCharacterSheet } from '@/lib/hooks/characters';
+import { KeptDraftsProvider } from '@/lib/hooks/common';
 import { useCampaignSystemOf } from '@/lib/hooks/systems';
 import { cn } from '@/lib/utils';
 
@@ -102,9 +103,11 @@ function CharacterProfileView({
                         <ProfileShell>
                             <LevelSeen />
                             {editing ? (
-                                <ProfileEditor
-                                    onDone={() => setEditing(false)}
-                                />
+                                <KeptDraftsProvider>
+                                    <ProfileEditor
+                                        onDone={() => setEditing(false)}
+                                    />
+                                </KeptDraftsProvider>
                             ) : (
                                 <>
                                     <SheetLayout
@@ -180,7 +183,9 @@ export function CharacterProfile(props: {
 
     return (
         <SystemGate system={system}>
-            <CharacterProfileView {...props} />
+            <KeptDraftsProvider key={props.characterId}>
+                <CharacterProfileView {...props} />
+            </KeptDraftsProvider>
         </SystemGate>
     );
 }

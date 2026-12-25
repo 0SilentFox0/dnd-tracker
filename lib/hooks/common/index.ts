@@ -9,6 +9,11 @@ export {
     type ExternalStore,
     useStore,
 } from './external-store';
+export {
+    KeptDraftsProvider,
+    useHasKeptDrafts,
+    useKeptDraft,
+} from './kept-drafts-context';
 export { prefersReducedMotion } from './media-query';
 export {
     shortcutBlocked,

@@ -12,9 +12,11 @@ import type { GoalDraft, GoalEditor } from '@/lib/hooks/characters';
 export function GoalDraftFields({
     draft,
     editor,
+    autoFocus,
 }: {
     draft: GoalDraft;
     editor: GoalEditor;
+    autoFocus: boolean;
 }) {
     const t = useTranslations('characterProfile.goals');
 
@@ -49,7 +51,7 @@ export function GoalDraftFields({
                         editor.setDraft({ ...draft, text: e.target.value })
                     }
                     onKeyDown={commitOnEnter}
-                    autoFocus
+                    autoFocus={autoFocus}
                 />
             </div>
             <Button

@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Plus } from 'lucide-react';
 
@@ -9,7 +10,7 @@ import { GoalItem, goalName } from './GoalItem';
 
 import { HudSection } from '@/components/hud/form';
 import { Button } from '@/components/ui/button';
-import type { GoalEditor } from '@/lib/hooks/characters';
+import type { GoalDraft, GoalEditor } from '@/lib/hooks/characters';
 import { useConfirm } from '@/lib/hooks/common';
 import {
     canAddGoal,
@@ -27,7 +28,14 @@ export function GoalList({ editor }: { editor: GoalEditor }) {
 
     const confirm = useConfirm();
 
-    const { goals, draft, setDraft } = editor;
+    const { goals, draft } = editor;
+
+    const [opened, setOpened] = useState(false);
+
+    const open = (next: GoalDraft) => {
+        setOpened(true);
+        editor.setDraft(next);
+    };
 
     const remove = async (g: CharacterGoal) => {
         if (
@@ -57,7 +65,7 @@ export function GoalList({ editor }: { editor: GoalEditor }) {
                         pending={editor.isPending}
                         onCycle={() => void editor.cycle(g)}
                         onEdit={() =>
-                            setDraft({
+                            open({
                                 id: g.id,
                                 title: g.title ?? '',
                                 text: g.text,
@@ -68,16 +76,18 @@ export function GoalList({ editor }: { editor: GoalEditor }) {
                 ))}
             </ul>
             {draft ? (
-                <GoalDraftFields draft={draft} editor={editor} />
+                <GoalDraftFields
+                    draft={draft}
+                    editor={editor}
+                    autoFocus={opened}
+                />
             ) : (
                 canAddGoal(viewer) && (
                     <Button
                         type="button"
                         variant="ghost"
                         className="mt-1 gap-1 px-0 text-hud-ink"
-                        onClick={() =>
-                            setDraft({ id: null, title: '', text: '' })
-                        }
+                        onClick={() => open({ id: null, title: '', text: '' })}
                     >
                         <Plus className="size-4" />
                         {t('add')}

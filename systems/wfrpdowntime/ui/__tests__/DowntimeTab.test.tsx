@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 
+import type { ReactNode } from 'react';
 import { act, cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -8,6 +9,7 @@ import { DowntimeTab } from '../DowntimeTab';
 import '@/lib/test/install-systems';
 import { sheetFixture } from '@/components/character-profile/__tests__/sheet-fixture';
 import { ProfileProvider } from '@/components/character-profile/ProfileContext';
+import { ConfirmContext, KeptDraftsProvider } from '@/lib/hooks/common';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 import { dynamicTextRef } from '@/lib/i18n/text-ref';
@@ -21,6 +23,7 @@ const mocks = vi.hoisted(() => ({
     rules: undefined as unknown,
 }));
 
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock('@/lib/hooks/campaigns', () => ({
     useCampaignRules: () => ({ data: mocks.rules }),
 }));
@@ -41,10 +44,12 @@ vi.mock('@/systems/wfrpdowntime/hooks', async (orig) => ({
 
 const ailment = { id: 'a1', kind: 'disease', daysLeft: 5, label: 'Лихоманка' };
 
-const mount = ({
-    isDM = false,
-    downtime,
-}: { isDM?: boolean; downtime?: Record<string, unknown> } = {}) => {
+interface Setup {
+    isDM?: boolean;
+    downtime?: Record<string, unknown>;
+}
+
+const tab = ({ isDM = false, downtime }: Setup = {}) => {
     mocks.character.data = {
         characteristics: {
             base: {},
@@ -75,7 +80,7 @@ const mount = ({
         },
     } as unknown as CharacterSheet;
 
-    return render(
+    return (
         <ProfileProvider
             campaignId="c"
             characterId="ch"
@@ -86,6 +91,14 @@ const mount = ({
         </ProfileProvider>
     );
 };
+
+const show = (ui: ReactNode) => (
+    <ConfirmContext.Provider value={async () => false}>
+        {ui}
+    </ConfirmContext.Provider>
+);
+
+const mount = (setup?: Setup) => render(show(tab(setup)));
 
 describe('DowntimeTab', () => {
     beforeEach(() => {
@@ -264,6 +277,26 @@ describe('DowntimeTab', () => {
         });
 
         expect(mocks.save).toHaveBeenCalledExactlyOnceWith({ endeavour: null });
+        expect(screen.getByDisplayValue('Гарячка')).toBeTruthy();
+    });
+
+    it('an ailment that is not saved yet outlives a change of tab', () => {
+        const page = (shown: boolean) =>
+            show(
+                <KeptDraftsProvider>
+                    {shown &&
+                        tab({ isDM: true, downtime: { ailments: [ailment] } })}
+                </KeptDraftsProvider>
+            );
+
+        const { rerender } = render(page(true));
+
+        fireEvent.change(screen.getByDisplayValue('Лихоманка'), {
+            target: { value: 'Гарячка' },
+        });
+        rerender(page(false));
+        rerender(page(true));
+
         expect(screen.getByDisplayValue('Гарячка')).toBeTruthy();
     });
 });

@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { NOTES_MAX } from '@/lib/constants/characters';
 import { useCharacterNotes } from '@/lib/hooks/characters';
-import { useUnsavedChangesGuard } from '@/lib/hooks/common';
+import { useKeptDraft } from '@/lib/hooks/common';
 
 export function PlayerNotes() {
     const { campaignId, characterId, sheet } = useProfile();
@@ -24,12 +24,23 @@ export function PlayerNotes() {
 
     const notes = sheet.story.notes;
 
-    const [draft, setDraft] = useState<string | null>(null);
+    const [draft, setDraft] = useKeptDraft<string | null>(
+        'notes',
+        null,
+        (d) => d !== null && d !== (notes ?? '')
+    );
 
-    useUnsavedChangesGuard(draft !== null && draft !== (notes ?? ''));
+    const [opened, setOpened] = useState(false);
+
+    const open = () => {
+        setOpened(true);
+        setDraft(() => notes ?? '');
+    };
+
+    const close = () => setDraft(() => null);
 
     const commit = async () => {
-        if (draft !== null && (await save(draft))) setDraft(null);
+        if (draft !== null && (await save(draft))) close();
     };
 
     return (
@@ -44,7 +55,7 @@ export function PlayerNotes() {
                         size="icon"
                         variant="ghost"
                         aria-label={t('edit')}
-                        onClick={() => setDraft(notes ?? '')}
+                        onClick={open}
                     >
                         <Pencil className="size-4" />
                     </Button>
@@ -68,8 +79,12 @@ export function PlayerNotes() {
                         maxLength={NOTES_MAX}
                         rows={8}
                         value={draft}
-                        onChange={(e) => setDraft(e.target.value)}
-                        autoFocus
+                        onChange={(e) => {
+                            const { value } = e.target;
+
+                            setDraft(() => value);
+                        }}
+                        autoFocus={opened}
                     />
                     <div className="flex gap-2">
                         <Button
@@ -85,7 +100,7 @@ export function PlayerNotes() {
                             size="sm"
                             variant="ghost"
                             disabled={isPending}
-                            onClick={() => setDraft(null)}
+                            onClick={close}
                         >
                             {tc('cancel')}
                         </Button>

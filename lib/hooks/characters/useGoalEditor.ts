@@ -1,7 +1,5 @@
 'use client';
 
-import { useState } from 'react';
-
 import { useCharacterGoals } from './useCharacterGoals';
 
 import {
@@ -10,11 +8,13 @@ import {
     GoalAuthor,
     GoalStatus,
 } from '@/lib/constants/characters';
-import { useUnsavedChangesGuard } from '@/lib/hooks/common';
+import { useKeptDraft } from '@/lib/hooks/common';
 import { nextGoalStatus, sortGoalsByStatus } from '@/lib/utils/characters/goals';
 import { shortId } from '@/lib/utils/common/short-id';
 import type { CharacterSheet } from '@/types/character-sheet';
 import type { CharacterGoal } from '@/types/character-state';
+
+export const GOAL_DRAFT = 'goal';
 
 export interface GoalDraft {
     id: string | null;
@@ -30,6 +30,17 @@ function readDraft(draft: GoalDraft | null) {
     return text ? { text, title: title || undefined } : { text: title };
 }
 
+function isEdited(draft: GoalDraft | null, goals: CharacterGoal[]) {
+    const { text, title } = readDraft(draft);
+
+    const stored = goals.find((g) => g.id === draft?.id);
+
+    return (
+        !!text &&
+        (text !== stored?.text || title !== (stored.title || undefined))
+    );
+}
+
 /** Goals are stored apart from the hero form; `flush` stores a goal that is typed but not confirmed. */
 export function useGoalEditor({
     campaignId,
@@ -42,9 +53,15 @@ export function useGoalEditor({
 }) {
     const { save, isPending } = useCharacterGoals(campaignId, characterId);
 
-    const [draft, setDraft] = useState<GoalDraft | null>(null);
-
     const all = sheet.story.goals;
+
+    const [draft, keep] = useKeptDraft<GoalDraft | null>(
+        GOAL_DRAFT,
+        null,
+        (d) => isEdited(d, all)
+    );
+
+    const setDraft = (next: GoalDraft | null) => keep(() => next);
 
     const { isDM } = sheet.viewer;
 
@@ -52,10 +69,7 @@ export function useGoalEditor({
 
     const edited = all.find((g) => g.id === draft?.id);
 
-    const dirty =
-        !!text && (text !== edited?.text || title !== (edited.title || undefined));
-
-    useUnsavedChangesGuard(dirty);
+    const dirty = isEdited(draft, all);
 
     const send = (next: CharacterGoal[]) =>
         isDM
