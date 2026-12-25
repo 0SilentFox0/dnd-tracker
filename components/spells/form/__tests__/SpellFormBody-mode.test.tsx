@@ -8,7 +8,7 @@ import { listOptions } from '@/components/ui/__tests__/radix-select';
 import { defaultSpellForm } from '@/lib/utils/spells/model/form';
 
 vi.mock('@/lib/hooks/abilities/useAbilityComposition', () => ({
-    useAbilityComposition: () => ({ variables: [] }),
+    useAbilityComposition: () => ({ variables: [], offers: () => true }),
 }));
 vi.mock('@/lib/hooks/campaigns', () => ({
     useCampaignRules: () => ({ data: undefined }),

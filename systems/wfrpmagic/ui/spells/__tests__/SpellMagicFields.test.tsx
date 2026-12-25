@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { useState } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -40,6 +41,8 @@ const conditions = [
     },
 ];
 
+const client = new QueryClient();
+
 const seen: SpellFormData[] = [];
 
 const last = () => seen[seen.length - 1];
@@ -65,11 +68,11 @@ function Harness({
     };
 
     return (
-        <>
+        <QueryClientProvider client={client}>
             {children({ formData: data, setFormData }, (fit) =>
                 setFormData(fit(data))
             )}
-        </>
+        </QueryClientProvider>
     );
 }
 
@@ -214,8 +217,18 @@ describe('SpellMagicFields', () => {
         expect(
             screen.getByRole('combobox', { name: 'spellEditor.power.check' })
         ).toHaveTextContent('spellEditor.power.resolution.auto');
-        expect(resolutionKeysOf(true)).toEqual(['auto', 'systemTest']);
-        expect(resolutionKeysOf(false)).toEqual(['auto', 'save', 'attack']);
+
+        const all = () => true;
+
+        expect(resolutionKeysOf(true, 'auto', all)).toEqual([
+            'auto',
+            'systemTest',
+        ]);
+        expect(resolutionKeysOf(false, 'auto', all)).toEqual([
+            'auto',
+            'save',
+            'attack',
+        ]);
     });
 
     it('d20 power tab has no magic block', () => {

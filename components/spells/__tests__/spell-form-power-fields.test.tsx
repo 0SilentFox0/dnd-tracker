@@ -1,5 +1,12 @@
 // @vitest-environment happy-dom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import type { ReactElement, ReactNode } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import {
+    cleanup,
+    fireEvent,
+    render as rtlRender,
+    screen,
+} from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SpellFormPowerFields } from '@/components/spells/form/fields/SpellFormPowerFields';
@@ -7,6 +14,15 @@ import { formToPayload } from '@/lib/utils/spells/model/form';
 import type { SpellFormData } from '@/types/spells';
 
 afterEach(cleanup);
+
+const client = new QueryClient();
+
+const render = (ui: ReactElement) =>
+    rtlRender(ui, {
+        wrapper: ({ children }: { children: ReactNode }) => (
+            <QueryClientProvider client={client}>{children}</QueryClientProvider>
+        ),
+    });
 
 const form = (targeting: SpellFormData['targeting']): SpellFormData => ({
     name: 'Ланцюгова блискавка',

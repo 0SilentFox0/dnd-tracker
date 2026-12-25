@@ -28,8 +28,20 @@ export const SPELL_RESOLUTION_KEYS = ['auto', 'save', 'attack'];
 
 export const MAGIC_RESOLUTION_KEYS = ['auto', 'systemTest'];
 
-export const resolutionKeysOf = (magic: boolean) =>
-    magic ? MAGIC_RESOLUTION_KEYS : SPELL_RESOLUTION_KEYS;
+/** A stored save stays among the checks of rules that offer none */
+export const resolutionKeysOf = (
+    magic: boolean,
+    current: string,
+    offers: (key: string) => boolean
+) => {
+    const keys = (magic ? MAGIC_RESOLUTION_KEYS : SPELL_RESOLUTION_KEYS).filter(
+        offers
+    );
+
+    return current === 'save' && !keys.includes(current)
+        ? [...keys, current]
+        : keys;
+};
 
 export const spellCostKeysOf = (magic: boolean) =>
     magic ? SPELL_COST_KEYS.filter((k) => k !== 'long') : SPELL_COST_KEYS;

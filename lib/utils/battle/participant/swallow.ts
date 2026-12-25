@@ -102,7 +102,9 @@ export function regurgitateAtTurnEnd(
             continue;
         }
 
-        const res = savesOf(ctx.rules).roll({
+        const saves = savesOf(ctx.rules);
+
+        const res = saves.roll({
             target: current,
             ability: 'constitution',
             dc: cfg.dc,
@@ -127,7 +129,8 @@ export function regurgitateAtTurnEnd(
             dc: cfg.dc,
         };
 
-        if (res.success) {
+        // here the save is the swallower's: without saves the swallowed must still get out
+        if (res.success && !saves.absent) {
             messages.push(textRef('battleLog.turn.keptDown', refs));
             continue;
         }

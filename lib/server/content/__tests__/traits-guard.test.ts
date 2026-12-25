@@ -372,6 +372,62 @@ describe('assertTempHpInSystem', () => {
     });
 });
 
+describe('assertSavesInSystem', () => {
+    const refused = expect.objectContaining({
+        message: API_ERRORS.SAVES_UNSUPPORTED,
+        status: 422,
+    });
+
+    const note = { kind: 'note', text: 'x' };
+
+    const initial = [
+        { effects: [note], save: { ability: 'constitution', dc: 13 } },
+    ];
+
+    const saving = [
+        initial,
+        ability({ kind: 'repeatSave', target: 'self', match: 'grant' }),
+        ability({ kind: 'flag', flag: 'saveAdvantage', abilities: 'all' }),
+        ability({
+            kind: 'applyCondition',
+            condition: 'skip_action',
+            saveEnds: { ability: 'wisdom' },
+        }),
+        ability({
+            kind: 'randomOf',
+            options: [{ kind: 'breakConcentration', save: { ability: 'wisdom' } }],
+        }),
+    ];
+
+    it('a base without saves takes no new one', () => {
+        for (const abilities of saving) {
+            expect(() =>
+                assertAbilitiesFit({ key: 'wfrp' }, abilities)
+            ).toThrowError(refused);
+
+            for (const key of ['dnd5e', 'homm', 'd20'])
+                expect(() =>
+                    assertAbilitiesFit({ key }, abilities)
+                ).not.toThrow();
+        }
+
+        expect(() =>
+            assertAbilitiesFit({ key: 'wfrp' }, [{ effects: [note] }])
+        ).not.toThrow();
+    });
+
+    it('a stored one is accepted unchanged, one of another kind is not', () => {
+        for (const abilities of saving)
+            expect(() =>
+                assertAbilitiesFit({ key: 'wfrp' }, abilities, abilities)
+            ).not.toThrow();
+
+        expect(() =>
+            assertAbilitiesFit({ key: 'wfrp' }, saving[1], initial)
+        ).toThrowError(refused);
+    });
+});
+
 describe('dropForeignConditions', () => {
     const mixed = [
         {

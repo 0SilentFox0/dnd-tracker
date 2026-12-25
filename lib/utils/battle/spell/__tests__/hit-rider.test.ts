@@ -254,7 +254,7 @@ describe('hitRider', () => {
         );
     });
 
-    it('a rider save without a DC (no-saves system) is an automatic failure', () => {
+    it('a rider save without a DC is an automatic failure', () => {
         const ps = armed(
             [
                 rider({

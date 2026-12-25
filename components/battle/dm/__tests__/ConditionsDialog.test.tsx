@@ -37,6 +37,27 @@ describe('ConditionsDialog', () => {
         expect(screen.getByText(/Недолік на власні атаки/)).toBeTruthy();
     });
 
+    it('a base without saves does not offer to end a condition by one', () => {
+        const show = (system: string) => {
+            cleanup();
+            render(
+                <ConditionsDialog
+                    standard={
+                        ruleSystemOf({ system: { key: system } }).conditionSet
+                    }
+                    participant={hero}
+                    onClose={vi.fn()}
+                    onSubmit={vi.fn()}
+                />
+            );
+
+            return screen.queryByText(/Рятівний кидок/);
+        };
+
+        expect(show('dnd5e')).not.toBeNull();
+        expect(show('wfrp')).toBeNull();
+    });
+
     it('«Накласти» викликає onSubmit з apply', () => {
         const onSubmit = vi.fn();
 

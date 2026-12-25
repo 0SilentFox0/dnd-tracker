@@ -92,7 +92,7 @@ describe('castSpell spends magic.resource', () => {
 });
 
 describe('a spell save in wfrp', () => {
-    it('is an automatic failure: the system has no saving throws, whatever the preset roll', () => {
+    it('counts as passed without a roll: the system has no saving throws', () => {
         const r = cast(
             WFRP_RULES,
             withSlots({}),
@@ -100,8 +100,9 @@ describe('a spell save in wfrp', () => {
             { isDMCast: true }
         );
 
-        expect(r.battleAction.actionDetails.savingThrows).toMatchObject([
-            { participantId: 'e', result: 'fail', autoFail: true },
-        ]);
+        expect(r.battleAction.actionDetails.savingThrows ?? []).toEqual([]);
+        expect(r.messages).toContainEqual(
+            expect.objectContaining({ message: 'battleLog.saves.absent' })
+        );
     });
 });

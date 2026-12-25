@@ -19,6 +19,7 @@ import { diceBonusLine } from '@/lib/utils/battle/common/dice-bonus-line';
 import { saveResolvedEvent } from '@/lib/utils/battle/common/emit-events';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
 import { savesOf } from '@/lib/utils/battle/saves/access';
+import { absentSaveLine } from '@/lib/utils/battle/saves/none';
 import { castCover } from '@/lib/utils/battle/spell/cast/cover';
 import { SKIPPED } from '@/lib/utils/battle/spell/cast/outcome-shared';
 import type {
@@ -302,6 +303,16 @@ export function resolveSaveOutcome(
     const { flow } = state;
 
     const id = target.basicInfo.id;
+
+    if (savesOf(flow.ctx.rules).absent) {
+        flow.messages.push(absentSaveLine(target, state.spell.name));
+
+        const save = { success: true, margin: 0 };
+
+        return ctx.resolution.onSuccess === 'half'
+            ? { save, skip: false, factor: 0.5, raceMultiplier }
+            : { ...SKIPPED, save };
+    }
 
     const rolled = rollTargetSave(ctx);
 

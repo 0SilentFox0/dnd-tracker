@@ -9,6 +9,7 @@ import { NestedEffectsEditor } from '../editor/NestedEffectsEditor';
 import { FlagEditor } from '../effect-renderers/FlagEditor';
 import { ConditionField } from '../fields/ConditionField';
 import { FieldRenderer } from '../fields/FieldRenderer';
+import { ForeignSaveNote } from '../fields/ForeignSaveNote';
 
 import { localizeField } from '@/components/abilities/fields/registry-labels';
 import { Button } from '@/components/ui/button';
@@ -57,6 +58,37 @@ function RemoveButton({ onRemove }: { onRemove?: () => void }) {
     );
 }
 
+function UnknownEffect({
+    effect,
+    path,
+    onRemove,
+}: {
+    effect: Effect;
+    path: string;
+    onRemove?: () => void;
+}) {
+    const t = useTranslations('abilities.effect');
+
+    return (
+        <div className="rounded-lg border border-dashed p-2 text-xs">
+            <div className="flex items-center justify-between font-medium">
+                {t('unknown')}
+                <RemoveButton onRemove={onRemove} />
+            </div>
+            <pre className="overflow-x-auto text-muted-foreground">
+                {JSON.stringify(effect)}
+            </pre>
+            <FieldErrors
+                errors={useErrorsUnder(path)}
+                testId={`effect-errors-${path}`}
+            />
+        </div>
+    );
+}
+
+/** The cards inside them name their own leftovers */
+const NESTING_KINDS: readonly string[] = ['when', 'randomOf'];
+
 const isVisible = (field: FieldMeta, effect: Effect) =>
     !field.visibleWhen ||
     field.visibleWhen(effect as Record<string, unknown>);
@@ -74,8 +106,6 @@ export function EffectCard({
     const tr = useTranslator('abilityRegistry');
 
     const def = EFFECT_REGISTRY[effect.kind as EffectKind];
-
-    const errorsUnder = useErrorsUnder(path);
 
     const text = useAbilityText();
 
@@ -102,23 +132,14 @@ export function EffectCard({
               })
             : text.effect(effect);
 
-    if (!def) {
+    if (!def)
         return (
-            <div className="rounded-lg border border-dashed p-2 text-xs">
-                <div className="flex items-center justify-between font-medium">
-                    {t('unknown')}
-                    <RemoveButton onRemove={actions.onRemove} />
-                </div>
-                <pre className="overflow-x-auto text-muted-foreground">
-                    {JSON.stringify(effect)}
-                </pre>
-                <FieldErrors
-                    errors={errorsUnder}
-                    testId={`effect-errors-${path}`}
-                />
-            </div>
+            <UnknownEffect
+                effect={effect}
+                path={path}
+                onRemove={actions.onRemove}
+            />
         );
-    }
 
     const shown = kinds?.filter(offer.offersKind) ?? offer.kinds(trigger);
 
@@ -163,7 +184,7 @@ export function EffectCard({
                 .map((f) => (
                     <FieldRenderer
                         key={f.name}
-                        meta={f}
+                        meta={offer.narrowed(f, effect)}
                         owner={`effects.${effect.kind}`}
                         path={`${path}.${f.name}`}
                         value={getAtPath(effect, f.name)}
@@ -200,6 +221,9 @@ export function EffectCard({
             <div className="grid grid-cols-6 items-end gap-2 [&>*]:min-w-0">
                 {body}
             </div>
+            {!NESTING_KINDS.includes(effect.kind) && (
+                <ForeignSaveNote value={effect} />
+            )}
             <p className="text-xs text-primary">
                 <span aria-hidden>= </span>
                 <span>{effectText}</span>

@@ -329,7 +329,7 @@
           "caster": "my effect is saved against"
         }
       },
-      "hint": "Fires after a saving throw is resolved. Example: a bonus when an enemy fails your spell's save."
+      "hint": "Fires after a saving throw. Example: a bonus when an enemy fails the save."
     },
     "moved": {
       "label": "Movement",

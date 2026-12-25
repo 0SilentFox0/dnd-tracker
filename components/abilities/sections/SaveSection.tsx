@@ -3,13 +3,15 @@
 import { useTranslations } from 'next-intl';
 
 import type { AbilitySectionProps } from '../editor/AbilityPanel';
-import { useErrorsUnder } from '../editor/editor-context';
+import { useAbilityEditor, useErrorsUnder } from '../editor/editor-context';
 import { FieldErrors } from '../editor/FieldErrors';
+import { ForeignSaveNote } from '../fields/ForeignSaveNote';
 import { SectionTitle } from './SectionTitle';
 
 import { NumberInput } from '@/components/ui/number-input';
 import { SelectField } from '@/components/ui/select-field';
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
+import { useAbilityComposition } from '@/lib/hooks/abilities/useAbilityComposition';
 
 const DEFAULT_DC = 13;
 
@@ -24,9 +26,12 @@ export function SaveSection({
 
     const errors = useErrorsUnder(`${path}.save`);
 
-    if (ability.trigger.event === 'passive') return null;
+    const { offers } = useAbilityComposition(useAbilityEditor().campaignId);
 
     const current = ability.save;
+
+    if (ability.trigger.event === 'passive' || !(current || offers('save')))
+        return null;
 
     const setSave = (save: { ability: AbilityKey; dc: number } | undefined) => {
         const { save: _s, ...rest } = ability;
@@ -73,7 +78,11 @@ export function SaveSection({
                     />
                 )}
             </div>
-            <p className="text-xs text-muted-foreground">{t('hint')}</p>
+            {offers('save') ? (
+                <p className="text-xs text-muted-foreground">{t('hint')}</p>
+            ) : (
+                <ForeignSaveNote value={{ save: current }} />
+            )}
             <FieldErrors errors={errors} />
         </div>
     );

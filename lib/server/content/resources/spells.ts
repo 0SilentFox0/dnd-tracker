@@ -23,6 +23,7 @@ import {
 } from '@/lib/server/content/traits-guard';
 import { loadBookSpellsByIds } from '@/lib/server/spells/book-spells-by-ids';
 import { resolveIngredientsUpdate } from '@/lib/server/spells/ingredients-update';
+import { saveKeysOf } from '@/lib/utils/abilities/saves-in-system';
 import { assertManualActivation } from '@/lib/utils/spells/model/execution';
 import { spellDefinitionColumns } from '@/lib/utils/spells/model/read';
 import {
@@ -32,8 +33,16 @@ import {
 
 const withGroup = { spellGroup: true } as const;
 
-const effectOwners = (effects: readonly { kind: string }[] | undefined) =>
-    effects?.length ? [{ effects }] : undefined;
+interface SpellMechanics {
+    spellEffects?: readonly { kind: string }[];
+    resolution?: object;
+    targeting?: object;
+}
+
+const effectOwners = ({ spellEffects, resolution, targeting }: SpellMechanics) =>
+    spellEffects?.length || saveKeysOf([resolution, targeting]).length
+        ? [{ effects: spellEffects ?? [], resolution, targeting }]
+        : undefined;
 
 export const spellsResource = defineResource<
     SpellRow,
@@ -72,7 +81,7 @@ export const spellsResource = defineResource<
             ...(purpose === 'read' && { include: withGroup }),
         }),
     create: async (actor, data) => {
-        await assertCampaignEffects(actor, effectOwners(data.spellEffects));
+        await assertCampaignEffects(actor, effectOwners(data));
         await assertCampaignRefs(actor.campaignId, {
             spellGroup: data.groupId,
         });
@@ -145,8 +154,14 @@ export const spellsResource = defineResource<
 
         await assertCampaignEffects(
             actor,
-            effectOwners(data.spellEffects),
-            storedEffectOwners([{ effects: existing.spellEffects }])
+            effectOwners(data),
+            storedEffectOwners([
+                {
+                    effects: existing.spellEffects ?? [],
+                    resolution: existing.resolution,
+                    targeting: existing.targeting,
+                },
+            ])
         );
         await assertCampaignRefs(actor.campaignId, {
             spellGroup: data.groupId,

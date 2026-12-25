@@ -26,6 +26,7 @@ import { dealsNoDamage } from '@/lib/utils/battle/participant/state';
 import { applyResistance } from '@/lib/utils/battle/resistance';
 import { markPerTurnSpent } from '@/lib/utils/battle/resistance/reductions';
 import { savesOf } from '@/lib/utils/battle/saves/access';
+import { absentSaveLine } from '@/lib/utils/battle/saves/none';
 import { rollDice } from '@/lib/utils/common/dice';
 import type { ResolvedAbility } from '@/types/abilities';
 import type {
@@ -141,6 +142,14 @@ function riderSave(
 
     const target = getP(flow, targetId);
 
+    const saves = savesOf(flow.ctx.rules);
+
+    if (saves.absent) {
+        flow.messages.push(absentSaveLine(target, rider.name));
+
+        return;
+    }
+
     const owner = findParticipant(flow.ps, state.casterId) ?? getP(flow, attackerId);
 
     const modes = (state.save.saveModeIf ?? []).filter((e) =>
@@ -153,7 +162,7 @@ function riderSave(
         })
     );
 
-    const result = savesOf(flow.ctx.rules).roll({
+    const result = saves.roll({
         target,
         ability: state.save.ability,
         dc: state.save.dc,

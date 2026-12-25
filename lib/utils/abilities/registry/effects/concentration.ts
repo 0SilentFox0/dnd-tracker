@@ -9,6 +9,7 @@ import { applyRollUses } from '@/lib/utils/abilities/engine/core/usage';
 import type { Effect } from '@/lib/utils/abilities/schema';
 import { seg, type Segment } from '@/lib/utils/abilities/segments';
 import { savesOf } from '@/lib/utils/battle/saves/access';
+import { absentSaveLine } from '@/lib/utils/battle/saves/none';
 import { spellSaveDc } from '@/lib/utils/battle/spell/save-dc';
 import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
 import type { LogLine } from '@/types/text';
@@ -49,6 +50,11 @@ export function applyBreakConcentration(
                 10;
 
             const saves = savesOf(ctx.rules);
+
+            if (saves.absent) {
+                messages.push(absentSaveLine(target, ability.name));
+                continue;
+            }
 
             const roll = saves.roll({
                 target,

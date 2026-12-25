@@ -14,19 +14,16 @@ import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rule
 
 const hooks = vi.hoisted(() => ({ roll: vi.fn(), rollEnds: vi.fn() }));
 
+const saves = vi.hoisted(() => ({}));
+
 vi.mock('@/lib/utils/rules/systems', async (importOriginal) => {
     const { D6POOL_SYSTEM: base } = await import(
         '@/lib/__tests__/fixtures/d6pool/definition'
     );
 
-    const { noSaves: none } = await import('../none');
-
     const system = {
         ...base,
-        combat: {
-            ...base.combat,
-            saves: { ...none, roll: hooks.roll, rollEnds: hooks.rollEnds },
-        },
+        combat: { ...base.combat, saves },
     };
 
     return {
@@ -37,6 +34,8 @@ vi.mock('@/lib/utils/rules/systems', async (importOriginal) => {
 });
 
 vi.resetModules();
+
+Object.assign(saves, { ...noSaves, ...hooks, absent: undefined });
 
 const { castSpell } = await import('@/lib/utils/battle/spell');
 
@@ -146,7 +145,7 @@ describe('saves go through combat.saves, not through the d20 rules', () => {
 });
 
 describe('noSaves', () => {
-    it('nobody may save and nothing ends by a save', () => {
+    it('a stored save counts as passed and a held condition ends', () => {
         const p = makeParticipant({ id: 't' });
 
         const effect = makeEffect('held', {
@@ -168,10 +167,11 @@ describe('noSaves', () => {
                 rng: seq(0.9),
                 presetRoll: 20,
             })
-        ).toMatchObject({ success: false, autoFail: true });
-        expect(noSaves.rollEnds(held, [held], DEFAULT_RULES, seq(0.9))).toEqual(
-            { participant: held, messages: [] }
-        );
+        ).toMatchObject({ success: true, autoFail: false });
+        expect(
+            noSaves.rollEnds(held, [held], DEFAULT_RULES, seq(0.9)).participant
+                .battleData.activeEffects
+        ).toEqual([]);
         expect(noSaves.evasion.has([p], p)).toBe(false);
     });
 });

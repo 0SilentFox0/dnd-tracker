@@ -114,6 +114,8 @@ export interface EffectEndsResult {
 
 /** Saving throws the engine asks of a system: zones, effects, spells, maneuvers */
 export interface RuleSystemSaves {
+    /** The system has no saving throws: a stored one counts as passed */
+    absent?: true;
     roll(input: SaveRollInput): SaveRollResult;
     /** Save modifier of each ability before proficiency and bonuses; a system without saves reports zeros */
     modifiers(p: BattleParticipant): Record<AbilityKey, number>;

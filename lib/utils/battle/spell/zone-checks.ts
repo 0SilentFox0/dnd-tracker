@@ -12,6 +12,7 @@ import {
 import { getEffectiveArmorClass } from '@/lib/utils/battle/participant/helpers';
 import { savesOf } from '@/lib/utils/battle/saves/access';
 import { effectCover } from '@/lib/utils/battle/saves/cover';
+import { absentSaveLine } from '@/lib/utils/battle/saves/none';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { ZoneTrigger } from '@/lib/utils/spells/model/schema';
 import type { BattleParticipant } from '@/types/battle';
@@ -33,7 +34,15 @@ export function rollZoneSave(
 
     const saver = targetNow(run, hit);
 
-    const res = savesOf(ctx.rules).roll({
+    const saves = savesOf(ctx.rules);
+
+    if (saves.absent) {
+        run.messages.push(absentSaveLine(target, src.spellName));
+
+        return { success: true, margin: 0 };
+    }
+
+    const res = saves.roll({
         target: saver,
         ability,
         cover: src.origin && effectCover(ctx, src.origin, saver),

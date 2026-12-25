@@ -8,6 +8,7 @@ import { textRef } from '@/lib/i18n/text-ref';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
 import { savesOf } from '@/lib/utils/battle/saves/access';
 import { effectCover } from '@/lib/utils/battle/saves/cover';
+import { absentSaveLine } from '@/lib/utils/battle/saves/none';
 import type { AbilityEvent, ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
@@ -49,6 +50,11 @@ export function rollInitialSaves(
         const target = findParticipant(ps, id);
 
         if (!target) continue;
+
+        if (saves.absent) {
+            messages.push(absentSaveLine(target, ability.name));
+            continue;
+        }
 
         const roll = saves.roll({
             target,

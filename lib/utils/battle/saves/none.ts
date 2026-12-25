@@ -1,23 +1,53 @@
 import type {
     RuleSystemProficiency,
     RuleSystemSaves,
+    SaveEndsResult,
     SaveRollResult,
 } from './types';
 
-const NO_SAVE: SaveRollResult = {
+import { textRef } from '@/lib/i18n/text-ref';
+import { effectName } from '@/lib/utils/battle/common/terms';
+import { removeEffects } from '@/lib/utils/battle/conditions/query';
+import type { BattleParticipant } from '@/types/battle';
+import type { LogLine } from '@/types/text';
+
+const PASSED: SaveRollResult = {
     roll: 0,
     rolls: [],
     mod: 0,
     bonus: 0,
     total: 0,
-    success: false,
+    success: true,
     mode: 'normal',
-    autoFail: true,
+    autoFail: false,
 };
 
-/** A system without saving throws: nobody may save, nothing ends by a save */
+export const absentSaveLine = (
+    target: BattleParticipant,
+    name: LogLine
+): LogLine =>
+    textRef('battleLog.saves.absent', { target: target.basicInfo.name, name });
+
+function endHeld(participant: BattleParticipant): SaveEndsResult {
+    const freed = removeEffects(participant, (e) => !!e.saveEnds);
+
+    return {
+        participant: freed.participant,
+        messages: freed.removed
+            .filter((e) => e.saveEnds)
+            .map((e) =>
+                textRef('battleLog.saves.absentFreed', {
+                    target: participant.basicInfo.name,
+                    effect: effectName(e),
+                })
+            ),
+    };
+}
+
+/** A system without saving throws: nobody could pass one, so a stored save counts as passed */
 export const noSaves: RuleSystemSaves = {
-    roll: () => NO_SAVE,
+    absent: true,
+    roll: () => PASSED,
     modifiers: () => ({
         strength: 0,
         dexterity: 0,
@@ -29,7 +59,7 @@ export const noSaves: RuleSystemSaves = {
     resolve: (participant, result) => ({ result, participant, message: null }),
     bestAbility: (_target, [first]) => first,
     evasion: { has: () => false, factor: (success) => (success ? 0.5 : 1) },
-    rollEnds: (participant) => ({ participant, messages: [] }),
+    rollEnds: endHeld,
 };
 
 export const noProficiency: RuleSystemProficiency = {

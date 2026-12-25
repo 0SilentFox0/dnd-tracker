@@ -4,10 +4,13 @@ import { useTranslations } from 'next-intl';
 import { X } from 'lucide-react';
 
 import { FieldRenderer } from '../fields/FieldRenderer';
+import { ForeignSaveNote } from '../fields/ForeignSaveNote';
+import { useAbilityEditor } from './editor-context';
 
 import { Button } from '@/components/ui/button';
 import { SelectField } from '@/components/ui/select-field';
 import { AttackType } from '@/lib/constants/battle';
+import { useAbilityComposition } from '@/lib/hooks/abilities/useAbilityComposition';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import { getAtPath, setAtPath } from '@/lib/utils/abilities/editor-paths';
 import { CONDITION_REGISTRY } from '@/lib/utils/abilities/registry/condition-fields';
@@ -142,10 +145,14 @@ export function ConditionEditor({
 
     const tr = useTranslator('abilityRegistry');
 
-    const typeOptions = Object.keys(CONDITION_REGISTRY).map((value) => ({
-        value,
-        label: tr(`conditionTypes.${value}.label`),
-    }));
+    const { offers } = useAbilityComposition(useAbilityEditor().campaignId);
+
+    const typeOptions = Object.keys(CONDITION_REGISTRY)
+        .filter((value) => offers(value) || value === condition.type)
+        .map((value) => ({
+            value,
+            label: tr(`conditionTypes.${value}.label`),
+        }));
 
     const isGroup = condition.type === 'all' || condition.type === 'any';
 
@@ -209,6 +216,7 @@ export function ConditionEditor({
                             }
                         />
                     ))}
+                    <ForeignSaveNote value={condition} />
                 </div>
             )}
         </div>

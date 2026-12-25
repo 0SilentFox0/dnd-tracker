@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { useState } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -92,7 +93,11 @@ function Harness({ kind }: { kind: 'self' | 'allAllies' | 'enemy' }) {
         resolution: base.resolution,
     });
 
-    return <SpellTargetingFields value={value} onChange={setValue} />;
+    return (
+        <QueryClientProvider client={new QueryClient()}>
+            <SpellTargetingFields value={value} onChange={setValue} />
+        </QueryClientProvider>
+    );
 }
 
 describe('SpellTargetingFields filter section', () => {

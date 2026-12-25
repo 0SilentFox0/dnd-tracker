@@ -6,10 +6,12 @@ import type { AbilitySectionProps } from '../editor/AbilityPanel';
 import { useAbilityEditor, useFieldErrors } from '../editor/editor-context';
 import { FieldErrors } from '../editor/FieldErrors';
 import { FieldRenderer } from '../fields/FieldRenderer';
+import { ForeignSaveNote } from '../fields/ForeignSaveNote';
 import { SectionShell } from './SectionShell';
 
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
+import { useAbilityComposition } from '@/lib/hooks/abilities/useAbilityComposition';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import { changeTriggerEvent } from '@/lib/utils/abilities/editor';
 import { getAtPath, setAtPath } from '@/lib/utils/abilities/editor-paths';
@@ -32,16 +34,18 @@ export function TriggerSection({
 
     const te = useTranslator('abilityEditor');
 
-    const { grantContext } = useAbilityEditor();
+    const { campaignId, grantContext } = useAbilityEditor();
+
+    const { offers } = useAbilityComposition(campaignId);
 
     const groups = TRIGGER_GROUPS.map((group) => ({
         label: te(`triggerGroups.${group}`),
         options: triggerOptions(group, ability.trigger.event)
             .filter(
                 (event) =>
-                    event !== 'effectExpired' ||
-                    grantContext ||
-                    ability.trigger.event === 'effectExpired'
+                    event === ability.trigger.event ||
+                    (offers(event) &&
+                        (event !== 'effectExpired' || grantContext))
             )
             .map((event) => ({
                 value: event,
@@ -97,6 +101,7 @@ export function TriggerSection({
                     />
                 ))}
             </div>
+            <ForeignSaveNote value={ability.trigger} />
             <FieldErrors errors={errors} />
         </SectionShell>
     );

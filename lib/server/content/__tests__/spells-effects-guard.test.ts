@@ -18,6 +18,7 @@ vi.mock('@/lib/server/campaigns/campaign-refs', () => ({
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { spellsResource } from '@/lib/server/content/resources/spells';
 import type { Actor } from '@/lib/utils/api/actor';
+import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 
 const actor: Actor = {
     campaignId: 'c1',
@@ -64,6 +65,57 @@ describe('spell effects follow the campaign composition', () => {
             spellEffects: [morale],
         } as never);
         expect(db.spell.update).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe('a spell with a save in a base without saves', () => {
+    beforeEach(() => {
+        vi.clearAllMocks();
+        db.campaign.findUnique.mockResolvedValue({ rules: WFRP_RULES });
+    });
+
+    // the system is remembered per actor object
+    const wfrp = { ...actor };
+
+    const heal = { kind: 'heal', amount: 1 };
+
+    const resolution = { kind: 'save', ability: 'dexterity', onSuccess: 'half' };
+
+    const targeting = {
+        kind: 'template',
+        zone: { onEnter: { save: { ability: 'dexterity' }, effects: [heal] } },
+    };
+
+    const refused = { message: API_ERRORS.SAVES_UNSUPPORTED, status: 422 };
+
+    it('create refuses the check and the trigger of a zone', async () => {
+        for (const part of [{ resolution }, { targeting }])
+            await expect(
+                spellsResource.create(wfrp, {
+                    spellEffects: [heal],
+                    ...part,
+                } as never)
+            ).rejects.toMatchObject(refused);
+
+        expect(db.spell.create).not.toHaveBeenCalled();
+    });
+
+    it('update refuses a new check, takes the stored one unchanged', async () => {
+        const update = (existing: object) =>
+            spellsResource.update(
+                wfrp,
+                { id: 's1', spellEffects: [heal], ...existing } as never,
+                { resolution, spellEffects: [heal] } as never
+            );
+
+        await expect(
+            update({ resolution: { kind: 'auto' } })
+        ).rejects.toMatchObject(refused);
+        expect(db.spell.update).not.toHaveBeenCalled();
+
+        await update({ resolution });
+        await update({ resolution, spellEffects: null });
+        expect(db.spell.update).toHaveBeenCalledTimes(2);
     });
 });
 

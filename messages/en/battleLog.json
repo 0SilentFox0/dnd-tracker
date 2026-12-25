@@ -219,6 +219,8 @@
   },
   "saves": {
     "spellMode": "Spell effect",
+    "absent": "🎲 {target}: “{name}” — these rules have no saving throws, it counts as passed",
+    "absentFreed": "🎲 {target} is freed from “{effect}”: these rules have no saving throws",
     "head": "🎲 {name}: {ability} saving throw {total} vs DC {dc}",
     "freed": "{head} — is freed from “{effect}”",
     "kept": "{head} — “{effect}” remains",

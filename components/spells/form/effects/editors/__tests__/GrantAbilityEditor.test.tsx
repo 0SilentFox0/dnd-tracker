@@ -14,6 +14,7 @@ vi.mock('@/lib/hooks/abilities/useAbilityComposition', () => ({
         kinds: () => [],
         flags: [],
         variables: [],
+        offers: () => true,
     }),
 }));
 

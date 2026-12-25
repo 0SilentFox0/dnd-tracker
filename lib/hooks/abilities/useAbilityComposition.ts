@@ -15,6 +15,7 @@ import {
 } from '@/lib/utils/abilities/registry/effects/ownership';
 import { SYSTEM_EFFECT_OWNERSHIP } from '@/lib/utils/abilities/registry/effects/system-rows';
 import type { FieldMeta } from '@/lib/utils/abilities/registry/fields';
+import { needsSaves } from '@/lib/utils/abilities/saves-in-system';
 import type {
     EffectKind,
     FlagKey,
@@ -23,6 +24,7 @@ import type {
 import {
     STAT_KEYS,
 } from '@/lib/utils/abilities/schema/kinds';
+import { hasSaves } from '@/lib/utils/rules/saves';
 import {
     type Composition,
     composition,
@@ -40,24 +42,41 @@ export function useAbilityComposition(campaignId: string) {
 
         const tempHp = !system || hasTempHp({ system });
 
+        const saves = !system || hasSaves({ system });
+
+        const offers = (word: string) => saves || !needsSaves(word);
+
         const inside = (e: { kind: string; flag?: string }) =>
             (!c || isEffectInComposition(e, c, SYSTEM_EFFECT_OWNERSHIP)) &&
-            (tempHp || !needsTempHp(e));
+            (tempHp || !needsTempHp(e)) &&
+            offers(e.flag ?? e.kind);
 
         return {
             composition: c,
             tempHp,
+            /** Whether the word (a field, trigger, condition or option) means anything in these rules */
+            offers,
             offersKind: (kind: string) => inside({ kind }),
             offersField: (field: FieldMeta, effect: object) =>
-                tempHp ||
-                !field.needsTempHp ||
+                ((tempHp || !field.needsTempHp) && offers(field.name)) ||
                 getAtPath(effect, field.name) !== undefined,
+            narrowed: (field: FieldMeta, effect: object): FieldMeta =>
+                field.options?.some(({ value }) => !offers(value))
+                    ? {
+                          ...field,
+                          options: field.options.filter(
+                              ({ value }) =>
+                                  offers(value) ||
+                                  value === getAtPath(effect, field.name)
+                          ),
+                      }
+                    : field,
             kinds: (trigger: Trigger): EffectKind[] =>
                 allowedEffectKinds(trigger).filter((kind) => inside({ kind })),
             flags: FLAG_KEYS.filter((flag) =>
                 inside({ kind: 'flag', flag })
             ) as FlagKey[],
-            stats: c ? statsInComposition(c) : [...STAT_KEYS],
+            stats: (c ? statsInComposition(c) : [...STAT_KEYS]).filter(offers),
             variables: c ? variableNamesOf(c) : [...FORMULA_VARIABLES],
             foreignLimits: system ? foreignLimits(system) : NO_LIMITS,
         };

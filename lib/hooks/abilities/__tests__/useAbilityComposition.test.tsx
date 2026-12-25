@@ -69,4 +69,27 @@ describe('useAbilityComposition', () => {
         expect([...pick({ key: 'd20' }).foreignLimits]).toEqual(['lair']);
         expect([...pick({ key: 'dnd5e' }).foreignLimits]).toEqual([]);
     });
+
+    it('a base without saves offers nothing that rolls or changes one', () => {
+        const wfrp = pick({ key: 'wfrp' });
+
+        expect(wfrp.kinds({ event: 'action' })).not.toContain('repeatSave');
+        expect(wfrp.flags).not.toContain('saveAdvantage');
+        expect(wfrp.flags).toContain('advantage');
+        expect(wfrp.stats).not.toContain('savingThrow');
+        expect(wfrp.offers('save')).toBe(false);
+
+        const field = { name: 'saveEnds', input: 'saveEnds' } as const;
+
+        expect(wfrp.offersField(field, {})).toBe(false);
+        expect(wfrp.offersField(field, { saveEnds: {} })).toBe(true);
+
+        for (const c of [pick({ key: 'dnd5e' }), pick(undefined)]) {
+            expect(c.kinds({ event: 'action' })).toContain('repeatSave');
+            expect(c.flags).toContain('saveAdvantage');
+            expect(c.stats).toContain('savingThrow');
+            expect(c.offers('save')).toBe(true);
+            expect(c.offersField(field, {})).toBe(true);
+        }
+    });
 });

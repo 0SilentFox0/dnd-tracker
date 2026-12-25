@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -15,12 +16,14 @@ describe('ConditionField', () => {
         const onChange = vi.fn();
 
         await renderWithIntl(
-            <ConditionField
-                id="f"
-                value={{ type: 'hpAtMost', who: 'eventTarget', amount: 10 }}
-                onChange={onChange}
-                meta={meta}
-            />,
+            <QueryClientProvider client={new QueryClient()}>
+                <ConditionField
+                    id="f"
+                    value={{ type: 'hpAtMost', who: 'eventTarget', amount: 10 }}
+                    onChange={onChange}
+                    meta={meta}
+                />
+            </QueryClientProvider>,
             {
                 locale: 'en',
                 namespaces: [

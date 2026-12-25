@@ -12,8 +12,11 @@ import { labelOptions } from './label-options';
 import { SpellResolutionFields } from './SpellResolutionFields';
 import { SpellTargetFilterFields } from './SpellTargetFilterFields';
 
+import { useAbilityEditor } from '@/components/abilities/editor/editor-context';
+import { ForeignSaveNote } from '@/components/abilities/fields/ForeignSaveNote';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
+import { useAbilityComposition } from '@/lib/hooks/abilities/useAbilityComposition';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import type { SpellResolution, SpellTargeting } from '@/types/spells';
 
@@ -34,6 +37,42 @@ interface SpellTargetingFieldsProps {
     children?: ReactNode;
 }
 
+function CheckFields({
+    value,
+    onChange,
+    classesEnabled,
+    magic,
+    id,
+}: Required<
+    Pick<
+        SpellTargetingFieldsProps,
+        'value' | 'onChange' | 'classesEnabled' | 'magic'
+    >
+> & { id: (name: string) => string }) {
+    const t = useTranslator();
+
+    const { offers } = useAbilityComposition(useAbilityEditor().campaignId);
+
+    const { kind } = value.resolution;
+
+    const keys = resolutionKeysOf(magic, kind, offers).filter(
+        (key) => classesEnabled || kind === 'attack' || key !== 'attack'
+    );
+
+    return (
+        <>
+            <SpellResolutionFields
+                value={value}
+                onChange={onChange}
+                options={labelOptions(t, keys, 'spellEditor.power.resolution')}
+                classesEnabled={classesEnabled}
+                id={id}
+            />
+            <ForeignSaveNote value={{ kind }} />
+        </>
+    );
+}
+
 /** `children` render between the targeting block and the check (the template zone switch lives there). */
 export function SpellTargetingFields({
     value,
@@ -48,18 +87,12 @@ export function SpellTargetingFields({
 
     const tp = useTranslations('spellEditor.power');
 
-    const { targeting, resolution } = value;
+    const { targeting } = value;
 
     const id = (name: string) => (idPrefix ? `${idPrefix}.${name}` : name);
 
     const setTargeting = (next: SpellTargeting) =>
         onChange({ ...value, targeting: next });
-
-    const resolutionOptions = labelOptions(
-        t,
-        resolutionKeysOf(magic),
-        'spellEditor.power.resolution'
-    );
 
     return (
         <>
@@ -140,15 +173,11 @@ export function SpellTargetingFields({
                 />
             )}
             {children}
-            <SpellResolutionFields
+            <CheckFields
                 value={value}
                 onChange={onChange}
-                options={
-                    classesEnabled || resolution.kind === 'attack'
-                        ? resolutionOptions
-                        : resolutionOptions.filter((o) => o.value !== 'attack')
-                }
                 classesEnabled={classesEnabled}
+                magic={magic}
                 id={id}
             />
         </>

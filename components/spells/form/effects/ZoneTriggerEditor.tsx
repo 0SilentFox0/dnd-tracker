@@ -9,11 +9,13 @@ import {
     useFieldErrors,
 } from '@/components/abilities/editor/editor-context';
 import { FieldErrors } from '@/components/abilities/editor/FieldErrors';
+import { ForeignSaveNote } from '@/components/abilities/fields/ForeignSaveNote';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { Switch } from '@/components/ui/switch';
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
+import { useAbilityComposition } from '@/lib/hooks/abilities/useAbilityComposition';
 import { useRuleSystem } from '@/lib/hooks/systems';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import type { NonRandomEffect } from '@/lib/utils/abilities/schema/effects';
@@ -34,6 +36,144 @@ interface ZoneTriggerEditorProps {
 const checkOf = (v: ZoneTrigger): Check =>
     v.save ? 'save' : v.attack ? 'attack' : v.systemTest ? 'systemTest' : 'none';
 
+const withCheck = (
+    v: ZoneTrigger,
+    check: Check,
+    ability: AbilityKey = v.save?.ability ?? 'dexterity'
+): ZoneTrigger => {
+    const { save: _save, attack: _attack, systemTest: _test, ...rest } = v;
+
+    return {
+        ...rest,
+        ...(check === 'systemTest' && {
+            systemTest: v.systemTest ?? { test: '' },
+        }),
+        ...(check === 'save' && { save: { ability } }),
+        ...(check === 'attack' && { attack: 'spell' as const }),
+    };
+};
+
+interface TriggerPartProps {
+    value: ZoneTrigger;
+    onChange: (value: ZoneTrigger) => void;
+    path: string;
+}
+
+function CheckFields({ value, onChange, path }: TriggerPartProps) {
+    const t = useTranslator('editors');
+
+    const tg = useTranslations('gameTerms.abilities');
+
+    const { campaignId } = useAbilityEditor();
+
+    const { offers } = useAbilityComposition(campaignId);
+
+    const hasTests = !!useRuleSystem({ campaignId }).system?.magic.tested
+        ?.resistTest;
+
+    const checks = [...CHECKS, ...(hasTests ? ['systemTest' as const] : [])];
+
+    return (
+        <div className="grid grid-cols-2 gap-2 [&>*]:min-w-0">
+            <div>
+                <Label
+                    htmlFor={`${path}.check`}
+                    className="text-xs text-muted-foreground"
+                >
+                    {t('spellEffects.zone.check')}
+                </Label>
+                <SelectField
+                    id={`${path}.check`}
+                    value={checkOf(value)}
+                    options={checks
+                        .filter((c) => offers(c) || c === checkOf(value))
+                        .map((c) => ({
+                            value: c,
+                            label: t(`spellEffects.zone.checks.${c}`),
+                        }))}
+                    onValueChange={(c) => onChange(withCheck(value, c as Check))}
+                />
+            </div>
+            {value.save && (
+                <div>
+                    <Label
+                        htmlFor={`${path}.ability`}
+                        className="text-xs text-muted-foreground"
+                    >
+                        {t('spellEffects.zone.ability')}
+                    </Label>
+                    <SelectField
+                        id={`${path}.ability`}
+                        value={value.save.ability}
+                        options={ABILITY_KEYS.map((k) => ({
+                            value: k,
+                            label: tg(`${k}.label`),
+                        }))}
+                        onValueChange={(a) =>
+                            onChange(withCheck(value, 'save', a as AbilityKey))
+                        }
+                    />
+                </div>
+            )}
+            <ForeignSaveNote value={{ save: value.save }} />
+        </div>
+    );
+}
+
+function SystemTestFields({ value, onChange, path }: TriggerPartProps) {
+    const t = useTranslator('editors');
+
+    const { systemTest } = value;
+
+    if (!systemTest) return null;
+
+    return (
+        <div className="grid grid-cols-2 gap-2 [&>*]:min-w-0">
+            <div>
+                <Label
+                    htmlFor={`${path}.test`}
+                    className="text-xs text-muted-foreground"
+                >
+                    {t('spellEffects.zone.test')}
+                </Label>
+                <Input
+                    id={`${path}.test`}
+                    value={systemTest.test}
+                    onChange={(e) =>
+                        onChange({
+                            ...value,
+                            systemTest: { ...systemTest, test: e.target.value },
+                        })
+                    }
+                />
+            </div>
+            <div>
+                <Label
+                    htmlFor={`${path}.difficulty`}
+                    className="text-xs text-muted-foreground"
+                >
+                    {t('spellEffects.zone.testDifficulty')}
+                </Label>
+                <Input
+                    id={`${path}.difficulty`}
+                    value={systemTest.difficulty ?? ''}
+                    onChange={(e) =>
+                        onChange({
+                            ...value,
+                            systemTest: {
+                                test: systemTest.test,
+                                ...(e.target.value && {
+                                    difficulty: e.target.value,
+                                }),
+                            },
+                        })
+                    }
+                />
+            </div>
+        </div>
+    );
+}
+
 export function ZoneTriggerEditor({
     value,
     onChange,
@@ -43,33 +183,7 @@ export function ZoneTriggerEditor({
 }: ZoneTriggerEditorProps) {
     const t = useTranslator('editors');
 
-    const tg = useTranslations('gameTerms.abilities');
-
     const errors = useFieldErrors(path);
-
-    const { campaignId } = useAbilityEditor();
-
-    const hasTests = !!useRuleSystem({ campaignId }).system?.magic.tested
-        ?.resistTest;
-
-    const checks = hasTests ? [...CHECKS, 'systemTest' as const] : CHECKS;
-
-    const withCheck = (
-        v: ZoneTrigger,
-        check: Check,
-        ability: AbilityKey = v.save?.ability ?? 'dexterity'
-    ): ZoneTrigger => {
-        const { save: _save, attack: _attack, systemTest: _test, ...rest } = v;
-
-        return {
-            ...rest,
-            ...(check === 'systemTest' && {
-                systemTest: v.systemTest ?? { test: '' },
-            }),
-            ...(check === 'save' && { save: { ability } }),
-            ...(check === 'attack' && { attack: 'spell' as const }),
-        };
-    };
 
     return (
         <div className="col-span-6 space-y-2 rounded-lg border border-dashed p-2">
@@ -85,102 +199,12 @@ export function ZoneTriggerEditor({
             </div>
             {value && (
                 <>
-                    <div className="grid grid-cols-2 gap-2 [&>*]:min-w-0">
-                        <div>
-                            <Label
-                                htmlFor={`${path}.check`}
-                                className="text-xs text-muted-foreground"
-                            >
-                                {t('spellEffects.zone.check')}
-                            </Label>
-                            <SelectField
-                                id={`${path}.check`}
-                                value={checkOf(value)}
-                                options={checks.map((c) => ({
-                                    value: c,
-                                    label: t(`spellEffects.zone.checks.${c}`),
-                                }))}
-                                onValueChange={(c) =>
-                                    onChange(withCheck(value, c as Check))
-                                }
-                            />
-                        </div>
-                        {value.save && (
-                            <div>
-                                <Label
-                                    htmlFor={`${path}.ability`}
-                                    className="text-xs text-muted-foreground"
-                                >
-                                    {t('spellEffects.zone.ability')}
-                                </Label>
-                                <SelectField
-                                    id={`${path}.ability`}
-                                    value={value.save.ability}
-                                    options={ABILITY_KEYS.map((k) => ({
-                                        value: k,
-                                        label: tg(`${k}.label`),
-                                    }))}
-                                    onValueChange={(a) =>
-                                        onChange(
-                                            withCheck(
-                                                value,
-                                                'save',
-                                                a as AbilityKey
-                                            )
-                                        )
-                                    }
-                                />
-                            </div>
-                        )}
-                    </div>
-                    {value.systemTest && (
-                        <div className="grid grid-cols-2 gap-2 [&>*]:min-w-0">
-                            <div>
-                                <Label
-                                    htmlFor={`${path}.test`}
-                                    className="text-xs text-muted-foreground"
-                                >
-                                    {t('spellEffects.zone.test')}
-                                </Label>
-                                <Input
-                                    id={`${path}.test`}
-                                    value={value.systemTest.test}
-                                    onChange={(e) =>
-                                        onChange({
-                                            ...value,
-                                            systemTest: {
-                                                ...value.systemTest,
-                                                test: e.target.value,
-                                            },
-                                        })
-                                    }
-                                />
-                            </div>
-                            <div>
-                                <Label
-                                    htmlFor={`${path}.difficulty`}
-                                    className="text-xs text-muted-foreground"
-                                >
-                                    {t('spellEffects.zone.testDifficulty')}
-                                </Label>
-                                <Input
-                                    id={`${path}.difficulty`}
-                                    value={value.systemTest.difficulty ?? ''}
-                                    onChange={(e) =>
-                                        onChange({
-                                            ...value,
-                                            systemTest: {
-                                                test: value.systemTest?.test ?? '',
-                                                ...(e.target.value && {
-                                                    difficulty: e.target.value,
-                                                }),
-                                            },
-                                        })
-                                    }
-                                />
-                            </div>
-                        </div>
-                    )}
+                    <CheckFields value={value} path={path} onChange={onChange} />
+                    <SystemTestFields
+                        value={value}
+                        path={path}
+                        onChange={onChange}
+                    />
                     {allowPull && (
                         <div className="flex items-center gap-2">
                             <Switch

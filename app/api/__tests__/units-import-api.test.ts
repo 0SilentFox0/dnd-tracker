@@ -118,6 +118,37 @@ describe('POST units/import', () => {
         });
     });
 
+    it('an import keeps the saves its rules do not know instead of failing', async () => {
+        db.campaign.findUnique.mockResolvedValue({
+            rules: WFRP_RULES,
+        } as never);
+
+        const howl = {
+            id: 'howl',
+            name: 'Howl',
+            trigger: { event: 'action' },
+            save: { ability: 'wisdom', dc: 13 },
+            effects: [
+                {
+                    kind: 'flag',
+                    flag: 'saveAdvantage',
+                    abilities: 'all',
+                    duration: { rounds: 1 },
+                },
+            ],
+        };
+
+        const res = await post({
+            units: [{ name: 'Wolf', abilities: [howl] }, { name: 'Rat' }],
+        });
+
+        expect(res.status).toBe(200);
+        expect(db.unit.createMany.mock.calls[0][0].data).toMatchObject([
+            { abilities: [howl] },
+            { name: 'Rat' },
+        ]);
+    });
+
     it('wfrp: невалідні characteristics — 400; неповні добудовуються дефолтами', async () => {
         db.campaign.findUnique.mockResolvedValue({
             rules: WFRP_RULES,

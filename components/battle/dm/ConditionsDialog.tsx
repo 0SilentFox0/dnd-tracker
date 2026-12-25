@@ -112,7 +112,9 @@ function ConditionsDialogBody({
                 </div>
             )}
 
-            <SaveEndsFields values={values} set={set} />
+            {standard.form?.saveAbility && (
+                <SaveEndsFields values={values} set={set} />
+            )}
         </FormDialog>
     );
 }

@@ -98,7 +98,7 @@ Core бачить `systems/*` лише через корені (`SYSTEM_ROOTS`, 
 
 Позначки: **обов'язковий** (база мусить дати), **необов'язковий** (немає хука = нейтральна поведінка core), **список** (конкатенується за порядком композиції).
 
-`RuleSystemDefinition` (`lib/utils/rules/systems/types.ts`; типи слотів у сусідніх `types-{combat,attacks,turn,actions,conditions,magic,sheet,hero,participant}.ts`, `types.ts` реекспортує їх, тож імпорт лишається з `types`). `combat.saves`/`combat.proficiency` необов'язкові: читач — `savesOf`/`proficiencyOf` (`lib/utils/battle/saves/access.ts`), відсутній слот = `noSaves`/`noProficiency`:
+`RuleSystemDefinition` (`lib/utils/rules/systems/types.ts`; типи слотів у сусідніх `types-{combat,attacks,turn,actions,conditions,magic,sheet,hero,participant}.ts`, `types.ts` реекспортує їх, тож імпорт лишається з `types`). `combat.saves`/`combat.proficiency` необов'язкові: читач — `savesOf`/`proficiencyOf` (`lib/utils/battle/saves/access.ts`), відсутній слот = `noSaves`/`noProficiency`; чи є рятунки, питає `hasSaves(rules)`. `noSaves` має позначку `absent`: збережений (імпортований) рятунок вважається успішним — вміння нічого не робить чужій цілі, заклинання дає половину або нічого за `onSuccess`, зона щадить, стан із `saveEnds` спадає наприкінці ходу носія, — а журнал пише про це рядок `battleLog.saves.absent` замість кидка. Виняток — рятунок того, хто проковтнув: проковтнутого він усе одно вивергає:
 
 | Поле | Статус | Що робить |
 |---|---|---|

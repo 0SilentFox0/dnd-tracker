@@ -21,6 +21,7 @@ import {
 import { spellHeals } from '@/lib/utils/battle/spell/targeting/healing';
 import { stretchTargeting } from '@/lib/utils/battle/spell/targeting/stretch';
 import { resolveTargeting } from '@/lib/utils/battle/spell/targeting/values';
+import { hasSaves } from '@/lib/utils/rules/saves';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { CastExtension } from '@/lib/utils/rules/systems/types';
@@ -308,7 +309,7 @@ export function buildSpellPick(
         ...(passenger && { passenger: true }),
         ...(choose && { options: choose.options.map(describeEffect) }),
         ...(choice && { choice }),
-        needsSaves: def.resolution.kind === 'save' && !auto,
+        needsSaves: !auto && def.resolution.kind === 'save' && hasSaves(rules),
         ...(def.resolution.kind === 'attack' &&
             !auto && { needsAttackRolls: true }),
         ...(opts.castTest && {
