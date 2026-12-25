@@ -4,6 +4,7 @@ import type { GroundUpdate, MaskUpdate, Scatter, TerrainJob, TerrainJobKind, Ter
 import { encodeOpaqueImage } from '@/lib/utils/canvas/encode-opaque';
 import { buffersOf } from '@/lib/utils/canvas/terrain/auto-columns';
 import { createPictureDesk } from '@/lib/utils/canvas/terrain/picture';
+import { halveBitmaps } from '@/lib/utils/canvas/terrain/settlement/painted/halves';
 import { drawStyleCards, drawSwatches } from '@/lib/utils/canvas/terrain/settlement/thumbs';
 import { waterField } from '@/lib/utils/canvas/terrain/settlement/water-tex';
 import { scatterColumns } from '@/lib/utils/canvas/terrain/world/auto-entries';
@@ -104,9 +105,11 @@ export function createTerrainRunner() {
 
             if (job.kind === 'water') return waterField(job.source, job.painted);
 
-            if (job.kind === 'preview') return desk.preview(job.subject);
+            if (job.kind === 'preview' || job.kind === 'bake') {
+                halveBitmaps(job.halve);
 
-            if (job.kind === 'bake') return desk.bake(job.subject);
+                return desk[job.kind](job.subject);
+            }
 
             if (job.kind === 'swatches') return drawSwatches(job.style, job.look);
 

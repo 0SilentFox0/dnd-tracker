@@ -1,3 +1,5 @@
+import { createHalves } from './halves';
+
 import type { StampCategory } from '@/lib/constants/terrain/types';
 import type { SBoat, SDecor, STree } from '@/types/terrain';
 
@@ -35,6 +37,8 @@ const TAU = Math.PI * 2;
 /** Sprites exist per catalog category; a category with no loaded image reports `has` false so the caller keeps the procedural painter. */
 export function createSettlementSprites(images: Map<string, CanvasImageSource>, catalog: Catalog): SettlementSprites {
     const cache = new Map<string, string[]>();
+
+    const halved = createHalves();
 
     const files = (cat: string) => {
         let list = cache.get(cat);
@@ -75,7 +79,7 @@ export function createSettlementSprites(images: Map<string, CanvasImageSource>, 
 
             if (flip) c.scale(-1, 1);
 
-            c.drawImage(img, -w / 2, -h, w, h);
+            c.drawImage(halved(img, w, c), -w / 2, -h, w, h);
             c.restore();
         },
     };

@@ -19,6 +19,12 @@ export interface ScatterParams {
     tone: AtlasTone;
 }
 
+interface DrawnMap {
+    subject: PictureSubject;
+    /** What `elementsAreHalved` found on the page. */
+    halve: boolean;
+}
+
 export interface TerrainJobs {
     generate: { req: GenerateRequest };
     settlement: { req: GenerateRequest; params: LocationGenParams; names: SettlementNames };
@@ -27,9 +33,9 @@ export interface TerrainJobs {
     /** The water of a settlement. */
     water: { source: WaterSource; painted?: PaintedWater };
     /** A whole map drawn at the size of its scene. */
-    preview: { subject: PictureSubject };
+    preview: DrawnMap;
     /** The files of a map. */
-    bake: { subject: PictureSubject };
+    bake: DrawnMap;
     /** Thumbnails of the palette of a settlement, as data URLs. */
     swatches: { style: TerrainStyle; look: StampLook };
     /** Pictures of the style cards of a settlement. */

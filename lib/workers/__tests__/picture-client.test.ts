@@ -46,7 +46,7 @@ describe('pictures drawn off the page', () => {
         const picture = client.previewOffPage(subject, () => false);
 
         await posted();
-        expect(FakeTerrainWorker.last.inbox[0].job).toEqual({ kind: 'preview', subject });
+        expect(FakeTerrainWorker.last.inbox[0].job).toEqual({ kind: 'preview', subject, halve: false });
         await answer({ width: 8, height: 8 });
 
         expect(await picture).toEqual({ width: 8, height: 8 });

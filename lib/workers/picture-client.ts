@@ -1,4 +1,5 @@
 import type { PictureSubject } from '@/lib/utils/canvas/terrain/picture';
+import { elementsAreHalved } from '@/lib/utils/canvas/terrain/settlement/painted/halves';
 import { createSharedWorker } from '@/lib/workers/terrain-client';
 import type { TerrainJobResults, TerrainJobs } from '@/lib/workers/terrain-jobs';
 
@@ -34,7 +35,7 @@ let previews: Promise<unknown> = Promise.resolve();
 
 /** Previews wait here and not in the worker, which would draw also those that were given up. */
 function previewInTurn(subject: PictureSubject, cancelled: () => boolean): Promise<TerrainJobResults['preview'] | null> {
-    const turn = previews.then(() => (cancelled() ? null : drawnOffPage('preview', { subject })));
+    const turn = Promise.all([elementsAreHalved(), previews]).then(([halve]) => (cancelled() ? null : drawnOffPage('preview', { subject, halve })));
 
     previews = turn;
 
@@ -48,4 +49,4 @@ const drawable = ({ scene }: PictureSubject) => scene.mode === 'location' && !un
 export const previewOffPage = async (subject: PictureSubject, cancelled: () => boolean) => (drawable(subject) ? previewInTurn(subject, cancelled) : null);
 
 /** The files of a map made in a worker; null when the page has to make them. */
-export const bakeOffPage = async (subject: PictureSubject) => (drawable(subject) ? drawnOffPage('bake', { subject }) : null);
+export const bakeOffPage = async (subject: PictureSubject) => (drawable(subject) ? drawnOffPage('bake', { subject, halve: await elementsAreHalved() }) : null);
