@@ -322,6 +322,34 @@ describe('buildCharacterSheet', () => {
         expect(lines.find((l) => l.label === 'Стрільба')?.source).toBe('skill');
     });
 
+    it('keeps the parts of an attack line and their order', () => {
+        const dagger = buildCharacterSheet(
+            lira({ primaryAbility: 'dexterity' }, [
+                { ...sword, attackBonus: 1 },
+            ])
+        ).attacks[0];
+
+        const shown = (lines: typeof dagger.toHit.lines) =>
+            lines.map(({ label, value, source, suffix }) =>
+                [label, value, source, suffix].filter(Boolean).join(' | ')
+            );
+
+        expect(shown(dagger.toHit.lines)).toMatchInlineSnapshot(`
+          [
+            "gameTerms.abilities.dexterity.label | +4 | ability |  ★",
+            "characterProfile.sheet.lines.proficiency | +9 | proficiency",
+            "characterProfile.sheet.lines.weapon | +1 | weapon",
+          ]
+        `);
+        expect(shown(dagger.avgDamage.lines)).toMatchInlineSnapshot(`
+          [
+            "characterProfile.sheet.lines.weaponDice | 2.5 | dice",
+            "characterProfile.sheet.lines.levelDice | 60.5 | level",
+            "gameTerms.abilities.dexterity.label | +4 | ability",
+          ]
+        `);
+    });
+
     it('сети бере з учасника', () => {
         const input = lira();
 
