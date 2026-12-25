@@ -163,7 +163,7 @@ exports[`terrain renderer: golden calls > location, parchment town 1`] = `
 {
   "another river": {
     "calls": 79,
-    "digest": "83f6f8880cd1c0b3",
+    "digest": "afae3b1fa90f5f2a",
   },
   "create": {
     "calls": 101,
@@ -191,15 +191,15 @@ exports[`terrain renderer: golden calls > location, parchment town 1`] = `
   },
   "new label": {
     "calls": 44,
-    "digest": "45574d633d611acf",
+    "digest": "8420f6d0dd2754de",
   },
   "no roads": {
     "calls": 69,
-    "digest": "0b45a40c18e4a507",
+    "digest": "2541034be9434079",
   },
   "painted ground": {
     "calls": 96,
-    "digest": "aae8131aacff2beb",
+    "digest": "076b722bc211fa64",
   },
   "painted ground settled": {
     "calls": 40,
@@ -231,11 +231,11 @@ exports[`terrain renderer: golden calls > location, parchment town 1`] = `
   },
   "with it again": {
     "calls": 100,
-    "digest": "b6745f9670aba2ae",
+    "digest": "d67b197a50a79143",
   },
   "without a settlement": {
     "calls": 127,
-    "digest": "0975876dfca6d241",
+    "digest": "d9f86af6d78af0ce",
   },
   "zoomed frame": {
     "calls": 40,
@@ -248,7 +248,7 @@ exports[`terrain renderer: golden calls > location, schematic city by the sea 1`
 {
   "another river": {
     "calls": 100,
-    "digest": "3b4b35d528ea3215",
+    "digest": "b12ef96fec816e84",
   },
   "create": {
     "calls": 101,
@@ -276,15 +276,15 @@ exports[`terrain renderer: golden calls > location, schematic city by the sea 1`
   },
   "new label": {
     "calls": 44,
-    "digest": "b61f61619be437a4",
+    "digest": "6da5f774a557dccd",
   },
   "no roads": {
     "calls": 85,
-    "digest": "6abd0559f6068127",
+    "digest": "1b0585b86d032d1f",
   },
   "painted ground": {
     "calls": 96,
-    "digest": "0f9eab2898c57cec",
+    "digest": "2e6374f2489fb37f",
   },
   "painted ground settled": {
     "calls": 40,
@@ -316,11 +316,11 @@ exports[`terrain renderer: golden calls > location, schematic city by the sea 1`
   },
   "with it again": {
     "calls": 100,
-    "digest": "7d7e8a02719f2ee8",
+    "digest": "74852a998f052e3a",
   },
   "without a settlement": {
     "calls": 127,
-    "digest": "e1ff5ca5e2b4c32d",
+    "digest": "3b663bef344b9305",
   },
   "zoomed frame": {
     "calls": 40,

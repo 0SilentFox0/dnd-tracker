@@ -1,6 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { pictureOffPage } from '../picture-client';
 import { FakeTerrainWorker, stubTerrainWorker } from './fake-terrain-worker';
 
 import { emptyScene } from '@/lib/utils/terrain/scene';
@@ -16,11 +15,16 @@ const answer = async (value: unknown) => {
     await worker.answer();
 };
 
+let pictureOffPage: typeof import('../picture-client').pictureOffPage;
+
 describe('pictureOffPage', () => {
     // the worker of the pictures outlives a test, so the stubs do too
-    beforeAll(() => {
+    beforeAll(async () => {
         stubTerrainWorker(vi.stubGlobal);
         vi.stubGlobal('OffscreenCanvas', class {});
+        // another test of this process may have left a worker behind
+        vi.resetModules();
+        ({ pictureOffPage } = await import('../picture-client'));
     });
 
     afterAll(() => void vi.unstubAllGlobals());
