@@ -17,7 +17,7 @@ import {
     preparedDeltaForPlayer,
     preparedSceneForPlayer,
 } from '@/lib/utils/battle/pipeline/prepared-view';
-import { secretAimsOf } from '@/lib/utils/battle/spell/hidden-zones';
+import { secretAimsOf } from '@/lib/utils/battle/spell/secret-aim';
 import type { BattleSceneState, LoadedBattle } from '@/lib/utils/battle/store';
 import { planHolds } from '@/lib/utils/battle/turn/victory';
 import { projectFields } from '@/lib/utils/battle/view/field-rules';

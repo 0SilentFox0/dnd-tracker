@@ -142,6 +142,8 @@ export interface BattleAction {
         spellDamageType?: string;
         spellTargeting?: string;
         aimCell?: GridPoint;
+        /** `aimCell` is for the caster's controller and the DM only; lines older than the mark have none */
+        secretAim?: boolean;
         hazard?: { label: LogLine; damageType: string; damage: number };
         spellEffectKinds?: string[];
         triggeredAbilities?: Array<{

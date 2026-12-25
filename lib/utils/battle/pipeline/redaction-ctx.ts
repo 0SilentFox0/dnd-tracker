@@ -1,5 +1,5 @@
 import { modeGuise } from '@/lib/utils/battle/modes/engine';
-import { secretAimsOf } from '@/lib/utils/battle/spell/hidden-zones';
+import { secretAimsOf } from '@/lib/utils/battle/spell/secret-aim';
 import type { LoadedBattle } from '@/lib/utils/battle/store';
 import type { RedactionCtx } from '@/lib/utils/battle/view/visibility';
 import type { BattleParticipant } from '@/types/battle';

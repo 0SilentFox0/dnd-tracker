@@ -3,10 +3,13 @@ import { describe, expect, it } from 'vitest';
 import { creature, DM, get, mutate, personalOf, type State } from './helpers/secrets';
 
 import { ParticipantSide } from '@/lib/constants/battle';
+import { redactionCtxOf } from '@/lib/utils/battle/pipeline/redaction-ctx';
 import {
     withoutDmSensors,
     withoutHiddenZones,
 } from '@/lib/utils/battle/spell/hidden-zones';
+import { redactLogForPlayers } from '@/lib/utils/battle/view/visibility';
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { ClientBattleDelta } from '@/types/api';
 import type { BattleAction } from '@/types/battle-actions';
 import type {
@@ -71,7 +74,12 @@ const mapOf = (
 
 const at = (map: BattleMapConfig): State => ({ map, ps });
 
-const cast = (actorId: string, x: number): BattleAction =>
+/** A line without the mark is one from before it */
+const cast = (
+    actorId: string,
+    x: number,
+    mark: { secretAim?: boolean } = {}
+): BattleAction =>
     ({
         id: 'e5',
         actionIndex: 5,
@@ -82,7 +90,11 @@ const cast = (actorId: string, x: number): BattleAction =>
         actionType: 'spell',
         targets: [],
         hpChanges: [],
-        actionDetails: { spellName: 'Glyph of Warding', aimCell: { x, y: 4 } },
+        actionDetails: {
+            spellName: 'Glyph of Warding',
+            aimCell: { x, y: 4 },
+            ...mark,
+        },
         resultText: '',
         timestamp: '2026-01-01',
     }) as unknown as BattleAction;
@@ -215,7 +227,7 @@ describe('a hidden zone', () => {
             const { frame, answer, dm } = mutate(
                 at(mapOf()),
                 at(mapOf({ z: glyph(caster, 12) })),
-                [cast(caster, 12)]
+                [cast(caster, 12, { secretAim: true })]
             );
 
             expect(JSON.stringify(frame)).not.toContain('aimCell');
@@ -292,6 +304,65 @@ describe("a sensor of the DM's caster", () => {
         expect(fresh(MATE).map?.sensors).toBeUndefined();
         expect(merged(MATE, frame)).toHaveProperty('map', fresh(MATE).map);
     });
+});
+
+describe('the log read back from the store', () => {
+    const aimFor = (map: BattleMapConfig, line: BattleAction, userId: string) =>
+        redactLogForPlayers(
+            [line],
+            redactionCtxOf(
+                { map, rules: DEFAULT_RULES, dmUserIds: [DM] },
+                ps,
+                userId
+            )
+        ).entries[0].actionDetails.aimCell;
+
+    const AIM = { x: 12, y: 4 };
+
+    const LATER: [string, (caster: string) => BattleMapConfig][] = [
+        ['stays', (id) => mapOf({ z: glyph(id, 12) })],
+        ['moved', (id) => mapOf({ z: glyph(id, 14) })],
+        ['was found', (id) => mapOf({ z: { ...found, casterId: id } })],
+        ['is gone', () => mapOf()],
+    ];
+
+    const casters = LATER.flatMap(([when, map]) =>
+        ['lich', 'guide', 'mira'].map((id) => [id, when, map(id)] as const)
+    );
+
+    it.each(casters)(
+        'the secret aim of %s is told to the controller alone when the zone %s',
+        (id, _, map) => {
+            const line = cast(id, 12, { secretAim: true });
+
+            expect(aimFor(map, line, 'u-mate')).toBeUndefined();
+            expect(aimFor(map, line, 'u-me')).toEqual(
+                id === 'mira' ? AIM : undefined
+            );
+        }
+    );
+
+    it.each(['guide', 'mira'])(
+        'an open aim of %s stays, also on the cell of a hidden zone',
+        (id) => {
+            const line = cast(id, 12, { secretAim: false });
+
+            expect(aimFor(mapOf({ z: glyph(id, 12) }), line, 'u-mate')).toEqual(
+                AIM
+            );
+        }
+    );
+
+    it.each(casters)(
+        'an old line of %s when the zone %s: closed for the DM, else by the present place',
+        (id, when, map) => {
+            const line = cast(id, 12);
+
+            expect(aimFor(map, line, 'u-mate')).toEqual(
+                id === 'mira' && when !== 'stays' ? AIM : undefined
+            );
+        }
+    );
 });
 
 describe('what the client filters would remove', () => {

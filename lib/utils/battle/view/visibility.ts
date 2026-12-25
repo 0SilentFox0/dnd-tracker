@@ -8,7 +8,6 @@ import { withSelf } from '@/lib/utils/abilities/engine/core/participants';
 import { cellKey } from '@/lib/utils/battle/grid/geometry';
 import type { ModeGuise } from '@/lib/utils/battle/modes/types';
 import type { DmIds } from '@/lib/utils/battle/participant/control-ownership';
-import { aimKey } from '@/lib/utils/battle/spell/hidden-zones';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf, systemKeyOf } from '@/lib/utils/rules/systems';
 import type { BattleScene } from '@/types/api';
@@ -123,7 +122,7 @@ export interface RedactionCtx {
     /** Cells of those the party does not see; unknown for past entries, which then keep no cell of an enemy's action */
     unseenCells?: ReadonlySet<string>;
     /** `secretAimsOf`: casts whose place the viewer must not learn, whoever's side the caster is on */
-    secretAims?: ReadonlySet<string>;
+    secretAims?: (action: BattleAction) => boolean;
     /** Whom the reader takes for somebody else; `participants` are then already in disguise */
     guise?: Pick<ModeGuise, 'action'> | null;
 }
@@ -134,11 +133,11 @@ function withoutUnseenAim(
     viewer: Viewer,
     { participants, unseenCells, secretAims }: RedactionCtx
 ): BattleAction {
-    const { aimCell, ...actionDetails } = e.actionDetails ?? {};
+    const { aimCell, secretAim, ...actionDetails } = e.actionDetails ?? {};
 
     if (!aimCell) return e;
 
-    if (secretAims?.has(aimKey(e.actorId, cellKey(aimCell))))
+    if (secretAims ? secretAims(e) : secretAim)
         return { ...e, actionDetails };
 
     const actor = participants.find((p) => p.basicInfo.id === e.actorId);

@@ -25,6 +25,7 @@ import {
     spentSummary,
 } from '@/lib/utils/battle/spell/ingredients';
 import { recordSpellUse } from '@/lib/utils/battle/spell/limits';
+import { laysSecret } from '@/lib/utils/battle/spell/secret-aim';
 import { battleActionToEvent, BattleRuleError } from '@/lib/utils/battle/store';
 import { applyAbilitySummons } from '@/lib/utils/battle/summon/ability-summons';
 import { applyTransforms } from '@/lib/utils/battle/transform/apply-transforms';
@@ -53,6 +54,19 @@ export const runsCastTest = ({
     !source.legendaryAbility &&
     !source.grant &&
     !!ruleSystemOf(ctx.meta.rules).magic.tested;
+
+function writeAim(
+    { ctx, data, spell, caster, resolution }: CastPlan,
+    details: BattleAction['actionDetails']
+): void {
+    if (!resolution.centre) return;
+
+    details.aimCell = resolution.centre;
+    details.secretAim = laysSecret(spell.definition, caster, {
+        optionIndex: data.optionIndex,
+        dmUserIds: ctx.meta.dmUserIds,
+    });
+}
 
 export async function executeCast(
     plan: CastPlan,
@@ -145,8 +159,7 @@ export async function executeCast(
     if (groups.length > 0 && !result.fizzled)
         result.battleAction.actionDetails.diceRolls = groups;
 
-    if (resolution.centre)
-        result.battleAction.actionDetails.aimCell = resolution.centre;
+    writeAim(plan, result.battleAction.actionDetails);
 
     if (serverRolled.length > 0) {
         result.battleAction = withLines(result.battleAction, [

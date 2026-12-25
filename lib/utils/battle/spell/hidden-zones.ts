@@ -1,4 +1,3 @@
-import { cellKey } from '@/lib/utils/battle/grid/geometry';
 import {
     controlledByDm,
     type DmIds,
@@ -6,7 +5,7 @@ import {
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
-interface ZoneViewer {
+export interface ZoneViewer {
     userId: string | null;
     isDM: boolean;
     dmUserIds?: DmIds;
@@ -91,46 +90,4 @@ export function withoutDmSensors(
     const { sensors: _all, ...rest } = map;
 
     return Object.keys(shown).length ? { ...rest, sensors: shown } : rest;
-}
-
-export const aimKey = (casterId: string, cell: string) =>
-    `${casterId}@${cell}`;
-
-/** Where `viewer` must not learn that a caster aimed: the zones and sensors the map above leaves out */
-export function secretAimsOf(
-    map: BattleMapConfig | null | undefined,
-    viewer: ZoneViewer,
-    participants: BattleParticipant[]
-): ReadonlySet<string> {
-    if (!map?.spellZones && !map?.sensors) return new Set();
-
-    const { spellZones: zones = {} } = withoutHiddenZones(
-        map,
-        viewer,
-        participants
-    );
-
-    const { sensors = {} } = withoutDmSensors(map, viewer, participants);
-
-    const zoneCells = Object.entries(map.terrain ?? {}).flatMap(([key, c]) => {
-        const zone = c.zoneId ? map.spellZones?.[c.zoneId] : undefined;
-
-        return zone && c.zoneId && !(c.zoneId in zones)
-            ? [aimKey(zone.casterId, key)]
-            : [];
-    });
-
-    const centres = Object.entries(map.spellZones ?? {}).flatMap(([id, z]) =>
-        z.centre && !(id in zones)
-            ? [aimKey(z.casterId, cellKey(z.centre))]
-            : []
-    );
-
-    const eyes = Object.entries(map.sensors ?? {}).flatMap(([id, s]) =>
-        'cell' in s.anchor && !(id in sensors)
-            ? [aimKey(s.casterId, cellKey(s.anchor.cell))]
-            : []
-    );
-
-    return new Set([...zoneCells, ...centres, ...eyes]);
 }
