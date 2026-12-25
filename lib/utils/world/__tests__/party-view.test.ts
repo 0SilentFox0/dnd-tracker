@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { mergePartyViews, sanitizeDmDetail } from '../party-view';
 
+import { WORLD_DEFAULT_POINT_NAMES } from '@/lib/constants/world';
 import type { WorldMap, WorldMarker, WorldView } from '@/types/world';
 
 const map = {
@@ -50,6 +51,28 @@ describe('sanitizeDmDetail', () => {
         expect(p.detail.markers).toHaveLength(1);
         expect(p.detail.markers[0].dmNote).toBeNull();
         expect(p.fog).toBeUndefined();
+    });
+});
+
+describe('sanitizeDmDetail with layers', () => {
+    it('keeps only markers of layers everyone sees, and no unnamed placeholders', () => {
+        const layer = (id: string, visibility: 'all' | 'dm' | 'heroes') =>
+            ({ id, visibility, heroIds: ['h'] }) as never;
+
+        const p = sanitizeDmDetail({
+            map: { ...map, fogEnabled: false },
+            markers: [
+                mk('plain'),
+                mk('open', { layerId: 'a' }),
+                mk('secret', { layerId: 'd' }),
+                mk('party', { layerId: 'p' }),
+                mk('lost', { layerId: 'gone' }),
+                mk('empty', { kind: 'point', name: WORLD_DEFAULT_POINT_NAMES[0] }),
+            ],
+            layers: [layer('a', 'all'), layer('d', 'dm'), layer('p', 'heroes')],
+        });
+
+        expect(p.detail.markers.map((m) => m.id)).toEqual(['plain', 'open']);
     });
 });
 

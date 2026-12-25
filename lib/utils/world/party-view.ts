@@ -1,11 +1,20 @@
+import { isEmptyPlaceholder, visibleMarkerIds } from './player-view';
 import { viewToMapProps, type WorldViewMapProps } from './view-props';
 
 import type { WorldMapDetail, WorldView } from '@/types/world';
 
-/** Projector view of a DM map payload when no hero view is available: no DM text, no fog-hidden markers, no heroes. */
+/** Projector view of a DM map payload when no hero view is available: only what a player with no hero would see. */
 export function sanitizeDmDetail(detail: WorldMapDetail): WorldViewMapProps {
+    const open = visibleMarkerIds({
+        map: detail.map,
+        markers: detail.markers,
+        layers: detail.layers ?? [],
+        reveals: [],
+        viewer: { userId: '', heroIds: [] },
+    });
+
     const markers = detail.markers
-        .filter((m) => !detail.map.fogEnabled || m.alwaysVisible)
+        .filter((m) => open.has(m.id) && !isEmptyPlaceholder(m))
         .map((m) => ({ ...m, dmNote: null }));
 
     return {
