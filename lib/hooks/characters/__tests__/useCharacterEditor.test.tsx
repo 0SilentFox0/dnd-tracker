@@ -34,11 +34,11 @@ vi.mock('@/lib/api/campaigns', () => ({
 }));
 vi.mock('@/lib/api/races', () => ({ getRaces: vi.fn(async () => []) }));
 
+import '@/lib/test/install-systems';
 import { getCharacter, updateCharacter } from '@/lib/api/characters';
 import { ApiError } from '@/lib/api/client';
 import { campaignKeys } from '@/lib/hooks/campaigns';
 import { useCharacterEditor } from '@/lib/hooks/characters';
-import '@/lib/test/install-systems';
 
 const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
