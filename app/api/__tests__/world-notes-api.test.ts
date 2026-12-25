@@ -27,6 +27,7 @@ vi.mock('@/lib/db', () => ({
         worldLayer: { findMany: vi.fn(async () => []) },
         worldLocationPage: { findMany: vi.fn(async () => []) },
         worldReveal: { findMany: vi.fn() },
+        campaignShow: { findUnique: vi.fn() },
         worldNote: {
             findUnique: vi.fn(),
             create: vi.fn(),
@@ -192,6 +193,39 @@ describe('world notes API', () => {
                 characterId: 'h1',
                 visibility: 'private',
             });
+        });
+
+        it('a player writes on the map shown on the screen, not only on the one their hero stands on', async () => {
+            vi.mocked(prisma.worldMarker.findUnique).mockResolvedValue({
+                ...markerRow('near', 0.5, 0.5),
+                mapId: 'm2',
+                alwaysVisible: true,
+            } as never);
+            vi.mocked(prisma.worldMap.findUnique).mockResolvedValue({
+                ...mapRow,
+                id: 'm2',
+                markers: [
+                    {
+                        ...markerRow('near', 0.5, 0.5),
+                        mapId: 'm2',
+                        alwaysVisible: true,
+                    },
+                ],
+            } as never);
+
+            const before = await (
+                await notes()
+            ).POST(json('POST', body()), ctx());
+
+            vi.mocked(prisma.campaignShow.findUnique).mockResolvedValue({
+                world: { mapId: 'm2' },
+            } as never);
+
+            const shown = await (
+                await notes()
+            ).POST(json('POST', body()), ctx());
+
+            expect([before.status, shown.status]).toEqual([403, 201]);
         });
 
         it('нотатка до невидимого маркера — 403', async () => {
