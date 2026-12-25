@@ -9,13 +9,14 @@ vi.mock('@/lib/pusher/server', () => ({
 }));
 vi.mock('@/lib/auth', () => ({ getSessionUserId: async () => session.userId }));
 
+import type { Prisma } from '@prisma/client';
+
 import '@/lib/server/systems/registry';
 import * as draftRoute from '@/app/api/campaigns/[id]/characters/[characterId]/draft/route';
 import { prisma } from '@/lib/db';
 import { lockCharacters } from '@/lib/server/characters/lock';
 import { isLocalDevDatabaseEnv } from '@/lib/server/test-support/local-db';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
-import type { Prisma } from '@prisma/client';
 
 const tag = `draft-${randomUUID().slice(0, 8)}`;
 
@@ -46,7 +47,7 @@ async function saveDuring(
 ) {
     session.userId = player;
 
-    let saving: Promise<Response> | undefined;
+    let saving: Promise<Response> = Promise.resolve(Response.error());
 
     await prisma.$transaction(
         async (tx) => {
@@ -68,7 +69,7 @@ async function saveDuring(
         { timeout: 10_000 }
     );
 
-    const res = await saving!;
+    const res = await saving;
 
     const hero = await prisma.character.findUniqueOrThrow({
         where: { id: characterId },
