@@ -3,8 +3,8 @@
 import { useTranslations } from 'next-intl';
 
 import { ApiError } from '@/lib/api/client';
-import { useNotify } from '@/lib/hooks/common';
-import { discardUploads, isRefused } from '@/lib/hooks/terrain/discard-uploads';
+import { isRefused, useNotify } from '@/lib/hooks/common';
+import { discardUploads } from '@/lib/hooks/terrain/discard-uploads';
 import { errorMessage } from '@/lib/utils/common/error-message';
 
 /** Says why a write of the open map failed; the picture uploaded for it goes only when the server surely did not take it. */

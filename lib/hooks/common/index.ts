@@ -69,6 +69,7 @@ export { DESKTOP_QUERY, useIsCompact, useIsMobile } from './useIsMobile';
 export { useLastDefined } from './useLastDefined';
 export { useLeavingIds, whileLeaving } from './useLeavingIds';
 export { useLibraryList } from './useLibraryList';
+export { isConflict, isRefused, type ManualWrite, useManualSave } from './useManualSave';
 export { useMediaQuery } from './useMediaQuery';
 export { useNavigateFresh } from './useNavigateFresh';
 export { useIsNotFound, useMarkNotFound } from './useNotFoundMarker';

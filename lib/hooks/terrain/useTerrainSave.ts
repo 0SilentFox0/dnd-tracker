@@ -3,13 +3,13 @@
 import { useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 
-import { isRefused } from './discard-uploads';
 import { terrainKeys } from './keys';
 import { createMaskUploads } from './mask-uploads';
 
 import { ApiError } from '@/lib/api/client';
 import { getTerrainScene, putTerrainScene } from '@/lib/api/terrain';
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { isRefused } from '@/lib/hooks/common';
 import { battleMapKeys } from '@/lib/hooks/battle-maps/keys';
 import type { BattleMapSaveInput } from '@/lib/schemas/battle-maps';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
