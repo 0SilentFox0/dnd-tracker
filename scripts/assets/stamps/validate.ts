@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
-import sharp from 'sharp';
+import sharp, { type Metadata } from 'sharp';
 
 import { TILE_ASSET_MAX_BYTES } from '../tiles/validate';
 import type { StampRow } from './csv';
@@ -29,7 +29,7 @@ export async function validateStampBytes(
 
     if (!row) errors.push('not-in-csv');
 
-    let meta: sharp.Metadata;
+    let meta: Metadata;
 
     try {
         meta = await sharp(bytes).metadata();

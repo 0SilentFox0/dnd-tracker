@@ -1,4 +1,4 @@
-import sharp from 'sharp';
+import sharp, { type Metadata } from 'sharp';
 
 export const TILE_ASSET_MAX_BYTES = 200 * 1024;
 
@@ -92,7 +92,7 @@ export async function validateTileAsset({
     if (bytes.length > TILE_ASSET_MAX_BYTES)
         invalid('FILE_TOO_LARGE', `Файл текстури перевищує ${TILE_ASSET_MAX_BYTES} байтів`);
 
-    let metadata: sharp.Metadata;
+    let metadata: Metadata;
 
     try {
         const decoded = sharp(bytes, { failOn: 'error', limitInputPixels: 512 * 512 });

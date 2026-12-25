@@ -17,6 +17,7 @@
     "lint": "eslint",
     "lint:dirs": "bash scripts/lint-dirs.sh",
     "cycles": "tsx scripts/shared/cycles.ts",
+    "audit:deps": "tsx scripts/shared/audit-deps.ts",
     "hooks:install": "git config core.hooksPath scripts/git-hooks && git config core.sshCommand \"ssh -o ServerAliveInterval=20 -o ServerAliveCountMax=30\"",
     "ratchet:cyrillic-comments": "tsx scripts/shared/cyrillic-comments.ts",
     "ratchet:demo-branches": "tsx scripts/shared/demo-branches.ts",
@@ -124,7 +125,7 @@
     "ai": "^7",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "csv-parse": "^6.1.0",
+    "csv-parse": "^7.0.3",
     "d3-force": "^3.0.0",
     "dotenv": "^17.4.2",
     "livekit-client": "2.26.3",
@@ -141,13 +142,13 @@
     "react-icons": "^5.7.0",
     "react-joyride": "^3.2.0",
     "recharts": "3.11.1",
-    "sharp": "^0.34.5",
+    "sharp": "^0.35.6",
     "stripe": "^23.3.0",
     "tailwind-merge": "^3.4.0",
     "three": "^0.186.1",
     "use-intl": "4.14.9",
     "vaul": "^1.1.2",
-    "zod": "^4.3.5"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@formatjs/icu-messageformat-parser": "3.5.22",
@@ -193,7 +194,20 @@
       "@radix-ui/react-focus-guards": "1.2.0",
       "@radix-ui/react-focus-scope": "1.3.1",
       "@radix-ui/react-primitive": "2.1.4",
-      "@radix-ui/react-slot": "1.2.4"
+      "@radix-ui/react-slot": "1.2.4",
+      "@babel/core@7": "^7.29.6",
+      "@prisma/config>deepmerge-ts": "^8.0.3",
+      "@prisma/config>effect": "^3.22.1",
+      "baseline-browser-mapping@2": "^2.11.0",
+      "browserslist@4": "^4.28.7",
+      "cross-spawn@7": "^7.1.1",
+      "defu@6": "^6.1.5",
+      "form-data@4": "^4.0.6",
+      "semver@6": "^6.3.2",
+      "semver@7": "^7.8.6",
+      "source-map-js@1": "^1.2.2",
+      "ws@8": "^8.23.0",
+      "zod@4": "^4.6.6"
     }
   }
 }
