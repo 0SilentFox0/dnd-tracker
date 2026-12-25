@@ -51,6 +51,7 @@ vi.mock('@/lib/server/assistant/runs', async () => ({
     }),
     recordAssistantRunUsage: vi.fn(),
     finishAssistantRun: vi.fn(),
+    releaseAssistantRun: vi.fn(async () => true),
     readAssistantRuns: vi.fn(async () => ({ runs: [], receipts: [] })),
     isAssistantRunCancelled: vi.fn(async () => false),
 }));
@@ -435,6 +436,91 @@ describe('runChat', () => {
         spy.mockRestore();
     });
 
+    describe('the lease of the thread', () => {
+        const run = async (model: MockLanguageModelV4) => {
+            const { runChat } = await import('@/lib/ai/chat/run-chat');
+
+            const { finishAssistantRun, releaseAssistantRun } = await import(
+                '@/lib/server/assistant/runs'
+            );
+
+            const text = await (
+                await runChat(args, { model, retryDelayMs: 1 })
+            ).text();
+
+            return {
+                text,
+                finish: vi.mocked(finishAssistantRun),
+                release: vi.mocked(releaseAssistantRun),
+            };
+        };
+
+        it('is given up once the answer is saved and the stream has closed', async () => {
+            const { finish, release } = await run(textModel('Готово'));
+
+            const { appendMessage } = await import('@/lib/ai/threads');
+
+            expect(release).toHaveBeenCalledExactlyOnceWith(
+                expect.objectContaining({ threadId: 't1', runId: 'run1' }),
+                'run1'
+            );
+            expect(finish).toHaveBeenCalledWith(
+                'run1',
+                expect.objectContaining({ status: 'completed' })
+            );
+            expect(
+                Math.max(
+                    ...finish.mock.invocationCallOrder,
+                    ...vi.mocked(appendMessage).mock.invocationCallOrder
+                )
+            ).toBeLessThan(release.mock.invocationCallOrder[0]);
+        });
+
+        it('stays after a provider error', async () => {
+            const { release } = await run(
+                new MockLanguageModelV4({
+                    doStream: async () => {
+                        throw new Error('boom');
+                    },
+                })
+            );
+
+            expect(release).not.toHaveBeenCalled();
+        });
+
+        it('stays while a tool call is still at work', async () => {
+            const { toAiSdkTools } = await import('@/lib/ai/tools');
+
+            vi.mocked(toAiSdkTools).mockImplementationOnce(({ activity }) => {
+                activity!.running++;
+
+                return {};
+            });
+
+            const { release } = await run(textModel('Готово'));
+
+            expect(release).not.toHaveBeenCalled();
+        });
+
+        it('stays, with the answer intact, when the release itself fails', async () => {
+            const { releaseAssistantRun } = await import(
+                '@/lib/server/assistant/runs'
+            );
+
+            vi.mocked(releaseAssistantRun).mockRejectedValueOnce(
+                new Error('db')
+            );
+
+            const log = vi.spyOn(console, 'error').mockReturnValue();
+
+            const { text } = await run(textModel('Готово'));
+
+            expect(text).toContain('Готово');
+            expect(text).not.toContain('"type":"error"');
+            expect(log).toHaveBeenCalledWith('[ai chat] release', 'Error');
+        });
+    });
+
     it('скасування клієнтом зберігає часткову відповідь', async () => {
         const { runChat } = await import('@/lib/ai/chat/run-chat');
 
@@ -487,6 +573,13 @@ describe('runChat', () => {
         expect(JSON.stringify(assistant?.parts)).toContain(
             'Часткова відповідь'
         );
+
+        const { finishAssistantRun, releaseAssistantRun } = await import(
+            '@/lib/server/assistant/runs'
+        );
+
+        await vi.waitFor(() => expect(finishAssistantRun).toHaveBeenCalled());
+        expect(releaseAssistantRun).not.toHaveBeenCalled();
     });
 
     it('model and tools share cancellation and one transient retry is made', async () => {

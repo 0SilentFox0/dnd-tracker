@@ -62,12 +62,19 @@ export function toAiSdkTools(base: AiToolContext): ToolSet {
             tool({
                 description: def.description,
                 inputSchema: def.input,
-                execute: (input: unknown, options) =>
-                    runTool(
-                        def,
-                        { ...ctx, toolCallId: options.toolCallId },
-                        input
-                    ),
+                execute: async (input: unknown, options) => {
+                    if (base.activity) base.activity.running++;
+
+                    try {
+                        return await runTool(
+                            def,
+                            { ...ctx, toolCallId: options.toolCallId },
+                            input
+                        );
+                    } finally {
+                        if (base.activity) base.activity.running--;
+                    }
+                },
             }),
         ])
     );

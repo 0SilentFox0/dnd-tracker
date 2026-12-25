@@ -82,6 +82,7 @@ describe('T15 chat recovery', () => {
                     status: 'running',
                     abortRequested: false,
                     expiresAt: '',
+                    holdsThread: true,
                 },
             ],
             messages: [],
@@ -165,9 +166,10 @@ it('terminalLeaseNeverPretendsNewRequestIsAvailable', async () => {
         runs: [
             {
                 requestId: 'old',
-                status: 'completed',
+                status: 'cancelled',
                 abortRequested: false,
                 expiresAt: new Date(Date.now() + 60000).toISOString(),
+                holdsThread: true,
             },
         ],
         messages: [],

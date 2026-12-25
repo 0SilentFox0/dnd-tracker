@@ -3,6 +3,7 @@ import type { Prisma, PrismaClient } from '@prisma/client';
 import { revalidateAssistantCaller } from './authorize';
 import { createAssistantExecutor } from './execute';
 import { intentOwner } from './intent-store';
+import { hasUnsettledActions } from './run-lease';
 import type { AssistantCaller } from './types';
 
 import 'server-only';
@@ -66,28 +67,32 @@ export async function ownThread(
     return thread.id;
 }
 
-export async function reconcileExpiredRun(
+/** Settles the effects of the thread's last run, whether its lease expired or it freed the thread itself. */
+export async function reconcileLastRun(
     { db, now }: RunStoreEnv,
-    caller: AssistantCaller
+    caller: AssistantCaller,
+    threadId: string
 ) {
-    const active = await db.assistantRun.findFirst({
-        where: { activeThreadId: caller.threadId },
+    const last = await db.assistantRun.findFirst({
+        where: { threadId },
+        orderBy: { createdAt: 'desc' },
     });
 
-    if (!active || active.expiresAt > now()) return;
+    if (!last || (last.activeThreadId && last.expiresAt > now())) return;
 
     const receipts = await db.assistantReceipt.findMany({
         where: {
             ...intentOwner(caller),
-            requestId: { startsWith: `${active.id}_` },
+            requestId: { startsWith: `${last.id}_` },
+            effectsStatus: { not: 'complete' },
         },
+        select: { intentId: true },
     });
 
     const executor = createAssistantExecutor({ db });
 
-    for (const receipt of receipts)
-        if (receipt.effectsStatus !== 'complete')
-            await executor.reconcileEffects(caller, receipt.intentId);
+    for (const { intentId } of receipts)
+        await executor.reconcileEffects(caller, intentId);
 }
 
 async function releaseClaimedRun(
@@ -103,28 +108,7 @@ async function releaseClaimedRun(
     if (claimed.expiresAt > now())
         throw new ContentError(API_ERRORS.ASSISTANT_THREAD_BUSY, 409);
 
-    const unsettled = await tx.assistantIntent.findMany({
-        where: {
-            ...intentOwner(caller),
-            requestId: { startsWith: `${claimed.id}_` },
-            status: { in: ['executing', 'unknown'] },
-        },
-        select: { id: true },
-    });
-
-    const uncertain = await tx.assistantReceipt.findMany({
-        where: {
-            ...intentOwner(caller),
-            requestId: { startsWith: `${claimed.id}_` },
-            OR: [
-                { status: { in: ['executing', 'unknown'] } },
-                { effectsStatus: 'unknown' },
-            ],
-        },
-        select: { id: true },
-    });
-
-    if (unsettled.length || uncertain.length)
+    if (await hasUnsettledActions(tx, caller, claimed.id))
         throw new ContentError(
             API_ERRORS.ASSISTANT_PREVIOUS_RESULT_PENDING,
             409

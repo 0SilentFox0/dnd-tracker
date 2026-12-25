@@ -18,6 +18,7 @@ import { executionModeFor, type ExecutorDeps } from './executor-deps';
 import { intentOwner } from './intent-store';
 import { confirmationFor } from './policy';
 import { receiptBase } from './receipts';
+import { assertRunHoldsThread } from './run-lease';
 import type {
     ActionExecutionContext,
     AssistantCaller,
@@ -320,6 +321,8 @@ export async function executeIntentTransaction(
             const claimed = await claimIntent(deps, caller, tx, intentId);
 
             if ('outcome' in claimed) return claimed.outcome;
+
+            await assertRunHoldsThread(tx, caller);
 
             const { row, done } = claimed;
 

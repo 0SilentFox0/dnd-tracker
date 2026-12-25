@@ -66,7 +66,7 @@
     },
     "noThreads": "No threads: {mode}",
     "proposals": "AI proposals",
-    "blockedUntil": "A new request is possible after the safety interval: {time}. “Restore state” only reads data.",
+    "blockedUntil": "The answer did not finish. You can write again from {time}. “Restore state” only reads data.",
     "badge": "AI proposals: {count}"
   },
   "thread": {
@@ -233,7 +233,7 @@
     "receipt": "Receipt {id}: {status, select, applied {action performed} unknown {result is being verified} other {action state: {status}}}.",
     "intentLine": "{status, select, pending {Confirmation needed} other {Result is being verified}}: {summary}. [Review the action]({href})",
     "recoverFailed": "Could not restore the chat state. Try again.",
-    "leaseBlocked": "The previous request still has a safety interval or an unknown result. Restore the state and wait for it to finish.",
+    "leaseBlocked": "The last answer was stopped or cut off, its action may still be at work. Wait up to five minutes.",
     "stopFailed": "Could not confirm the stop. Check the chat state."
   },
   "review": {

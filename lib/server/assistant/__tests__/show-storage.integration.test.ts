@@ -190,12 +190,31 @@ const executor = (actions = SHOW_ACTIONS) =>
         },
     });
 
+/** A chat run writes only while it holds its thread. */
+const runOf = async (threadId: string, runId: string = randomUUID()) => {
+    await db.assistantRun.deleteMany({ where: { threadId } });
+    await db.assistantRun.create({
+        data: {
+            id: runId,
+            threadId,
+            activeThreadId: threadId,
+            requestId: runId,
+            requestHash: 'fixture',
+            expiresAt: new Date(Date.now() + 300_000),
+        },
+    });
+
+    return runId;
+};
+
 const pending = async (
     operation: string,
     input: unknown,
     requestId: string,
     runId?: string
 ) => {
+    if (runId) await runOf(threadId, runId);
+
     const p = await executor().dispatchAction(caller(runId), {
         actionId: `show.${operation}`,
         input,

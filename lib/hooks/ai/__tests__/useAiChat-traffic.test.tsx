@@ -44,6 +44,7 @@ const running = {
             status: 'running',
             abortRequested: false,
             expiresAt: '',
+            holdsThread: true,
         },
     ],
     messages: [],
@@ -141,6 +142,52 @@ describe('assistant chat traffic', () => {
         unmount();
     });
 
+    it('a finished run that gave its thread up lets the next message go at once', async () => {
+        vi.mocked(getAiRunRecovery)
+            .mockResolvedValueOnce(idle)
+            .mockResolvedValue({
+                runs: [
+                    {
+                        requestId: 'r',
+                        status: 'completed',
+                        abortRequested: false,
+                        expiresAt: new Date(Date.now() + 100000).toISOString(),
+                        holdsThread: false,
+                    },
+                ],
+                receipts: [],
+            });
+
+        const { result, unmount } = renderHook(() =>
+            useAiChat({
+                campaignId: 'c',
+                thread,
+                initialMessages: [],
+                getFocus: () => undefined,
+            })
+        );
+
+        await act(async () => {
+            await vi.advanceTimersByTimeAsync(0);
+        });
+
+        for (const text of ['Перше', 'Друге']) {
+            sdk.sendMessage.mockImplementationOnce(async () => {
+                sdk.onFinish?.({
+                    isAbort: false,
+                    isDisconnect: false,
+                    isError: false,
+                });
+            });
+            await act(() => result.current.send(text));
+            expect(result.current.blockedUntil).toBeNull();
+        }
+
+        expect(sdk.sendMessage).toHaveBeenCalledTimes(2);
+        expect(result.current.error).toBeUndefined();
+        unmount();
+    });
+
     it('a normal stream makes one status-only call that consumes receipts and learns the lease', async () => {
         const onReceipt = vi.fn(async () => {});
 
@@ -163,6 +210,7 @@ describe('assistant chat traffic', () => {
                         status: 'completed',
                         abortRequested: false,
                         expiresAt,
+                        holdsThread: true,
                     },
                 ],
                 receipts: [receipt],

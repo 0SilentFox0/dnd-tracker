@@ -26,6 +26,8 @@ export type AiToolContext = {
     locale: Locale;
     abortSignal?: AbortSignal;
     usage?: { images: number };
+    /** Tool calls still at work; a chat run frees its thread only at zero */
+    activity?: { running: number };
 };
 
 export class AiToolError extends Error {

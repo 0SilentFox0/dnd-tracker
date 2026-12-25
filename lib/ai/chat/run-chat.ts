@@ -35,6 +35,7 @@ import {
     finishAssistantRun,
     isAssistantRunCancelled,
     recordAssistantRunUsage,
+    releaseAssistantRun,
     RUN_GRACE_MS,
 } from '@/lib/server/assistant/runs';
 import { ContentError } from '@/lib/server/content/errors';
@@ -67,6 +68,9 @@ interface RunState {
     usage: NonNullable<AiMessageMetadata['usage']>;
     error: string | undefined;
     completedSteps: number;
+    /** The provider sent its closing part */
+    finished: boolean;
+    tools: { running: number };
 }
 
 interface StreamScope {
@@ -162,8 +166,20 @@ function addStepUsage(
     };
 }
 
+/** The lease stays when the release fails: the answer is saved and the thread frees itself later. */
+async function releaseThread(caller: Caller, runId: string) {
+    try {
+        await releaseAssistantRun(caller, runId);
+    } catch (e) {
+        console.error(
+            '[ai chat] release',
+            e instanceof Error ? e.name : 'unknown'
+        );
+    }
+}
+
 async function persistOutcome(
-    { thread, runId, toolSignal, state, dispose, args }: StreamScope,
+    { thread, caller, runId, toolSignal, state, dispose, args }: StreamScope,
     responseMessage: UIMessage
 ) {
     try {
@@ -199,6 +215,14 @@ async function persistOutcome(
             usage,
             ...(error && { errorCode: 'PROVIDER_ERROR' }),
         });
+
+        if (
+            state.finished &&
+            !error &&
+            !toolSignal.aborted &&
+            !state.tools.running
+        )
+            await releaseThread(caller, runId);
     } finally {
         dispose();
     }
@@ -220,6 +244,7 @@ async function streamChat(
         scopes: API_TOKEN_SCOPES,
         threadId,
         abortSignal: toolSignal,
+        activity: state.tools,
         caller,
         locale: caller.locale,
     });
@@ -303,6 +328,8 @@ async function streamChat(
             messageMetadata: ({ part }) => {
                 if (part.type !== 'finish') return undefined;
 
+                state.finished = true;
+
                 state.usage = {
                     inputTokens: part.totalUsage.inputTokens ?? null,
                     outputTokens: part.totalUsage.outputTokens ?? null,
@@ -379,6 +406,8 @@ export async function runChat(
         usage: { inputTokens: null, outputTokens: null, partial: true },
         error: undefined,
         completedSteps: 0,
+        finished: false,
+        tools: { running: 0 },
     };
 
     try {

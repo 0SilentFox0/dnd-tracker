@@ -93,10 +93,13 @@ function fixture() {
             findFirst: async ({
                 where,
             }: {
-                where: { activeThreadId: string };
+                where: { activeThreadId?: string; threadId?: string };
             }) =>
-                runs.find((r) => r.activeThreadId === where.activeThreadId) ??
-                null,
+                runs.findLast((r) =>
+                    where.threadId
+                        ? r.threadId === where.threadId
+                        : r.activeThreadId === where.activeThreadId
+                ) ?? null,
             findMany: async () => [...runs],
             create: async ({
                 data,
@@ -133,8 +136,14 @@ function fixture() {
                 return { count: r ? 1 : 0 };
             },
         },
-        assistantIntent: { findMany: async () => [] },
-        assistantReceipt: { findMany: async () => receipts },
+        assistantIntent: {
+            findMany: async () => [],
+            findFirst: async () => null,
+        },
+        assistantReceipt: {
+            findMany: async () => receipts,
+            findFirst: async () => null,
+        },
     };
 
     return {

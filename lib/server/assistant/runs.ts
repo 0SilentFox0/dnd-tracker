@@ -1,7 +1,8 @@
 import type { Prisma, PrismaClient } from '@prisma/client';
 
 import { intentOwner, intentSummary } from './intent-store';
-import { claimRun, ownThread, reconcileExpiredRun, type RunClaim, type RunInput, type RunStoreEnv, terminalStatus } from './run-claim';
+import { claimRun, ownThread, reconcileLastRun, type RunClaim, type RunInput, type RunStoreEnv, terminalStatus } from './run-claim';
+import { releaseCompletedRun } from './run-lease';
 import type { AssistantCaller } from './types';
 
 import 'server-only';
@@ -100,6 +101,7 @@ async function readRuns(
             expiresAt: true,
             abortRequested: true,
             resultRefs: true,
+            activeThreadId: true,
         },
     });
 
@@ -118,6 +120,7 @@ async function readRuns(
                     ? 'interrupted'
                     : publicRunStatus(r.status, r.resultRefs),
             abortRequested: r.abortRequested,
+            holdsThread: r.activeThreadId !== null,
             expiresAt: r.expiresAt.toISOString(),
         })),
         receipts: receipts.map((r) => ({
@@ -153,7 +156,7 @@ export function createAssistantRunStore(
         // Recovery may settle effects, but must never retry a business write or external charge.
         const threadId = await ownThread(db, caller);
 
-        await reconcileExpiredRun(env, caller);
+        await reconcileLastRun(env, caller, threadId);
 
         return claimRun(env, caller, threadId, requestId, input);
     }
@@ -172,7 +175,8 @@ export function createAssistantRunStore(
         runId: string,
         result: RunResult
     ): Promise<void> {
-        // Retain active lease until deadline + grace even if the provider ignores abort.
+        // Retain active lease until deadline + grace even if the provider ignores abort;
+        // releaseAssistantRun gives it up for a run that ended by itself.
         // requestId mapping is retained with receipts (no eager terminal-run deletion).
         await db.assistantRun.updateMany({
             where: { id: runId, status: 'running' },
@@ -191,6 +195,10 @@ export function createAssistantRunStore(
             },
         });
     }
+
+    /** Only for a run whose stream closed by itself with every tool call returned. */
+    const releaseAssistantRun = (caller: AssistantCaller, runId: string) =>
+        releaseCompletedRun(db, caller, runId);
 
     const readAssistantRuns = (caller: AssistantCaller, requestId?: string) =>
         readRuns(env, caller, requestId);
@@ -213,6 +221,7 @@ export function createAssistantRunStore(
         beginAssistantRun,
         recordAssistantRunUsage,
         finishAssistantRun,
+        releaseAssistantRun,
         readAssistantRuns,
         cancelAssistantRun,
     };
@@ -224,6 +233,7 @@ export const {
     beginAssistantRun,
     recordAssistantRunUsage,
     finishAssistantRun,
+    releaseAssistantRun,
     readAssistantRuns,
     cancelAssistantRun,
 } = store;

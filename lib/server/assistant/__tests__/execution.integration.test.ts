@@ -111,6 +111,23 @@ const actor = () =>
         scopes: null,
     }) as const;
 
+/** A chat run writes only while it holds its thread. */
+const runOf = async (threadId: string, runId: string = randomUUID()) => {
+    await db.assistantRun.deleteMany({ where: { threadId } });
+    await db.assistantRun.create({
+        data: {
+            id: runId,
+            threadId,
+            activeThreadId: threadId,
+            requestId: runId,
+            requestHash: 'fixture',
+            expiresAt: new Date(Date.now() + 300_000),
+        },
+    });
+
+    return runId;
+};
+
 const caller = (): AssistantCaller => ({
     actor: actor(),
     channel: 'chat',
@@ -788,7 +805,7 @@ describe.skipIf(!isLocalDevDatabaseEnv())(
                 };
 
                 const pending = await engine().dispatchAction(
-                    { ...caller(), runId: randomUUID() },
+                    { ...caller(), runId: await runOf(fixture.threadId) },
                     request
                 );
 
@@ -823,7 +840,7 @@ describe.skipIf(!isLocalDevDatabaseEnv())(
                     });
                     expect(
                         await engine().dispatchAction(
-                            { ...caller(), runId: randomUUID() },
+                            { ...caller(), runId: await runOf(fixture.threadId) },
                             request
                         )
                     ).toMatchObject({ kind: 'result', result: { data: null } });
@@ -840,7 +857,7 @@ describe.skipIf(!isLocalDevDatabaseEnv())(
                     ).toMatchObject({ status: 'unknown', result: null });
                     await expect(
                         engine().dispatchAction(
-                            { ...caller(), runId: randomUUID() },
+                            { ...caller(), runId: await runOf(fixture.threadId) },
                             request
                         )
                     ).rejects.toMatchObject({ status: 409 });

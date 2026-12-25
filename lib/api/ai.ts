@@ -165,6 +165,8 @@ export interface AiRunRecovery {
         status: string;
         abortRequested: boolean;
         expiresAt: string;
+        /** The lease still guards the thread; a completed run gives it up */
+        holdsThread: boolean;
     }[];
     messages?: AiChatMessage[];
     receipts: {

@@ -10,11 +10,13 @@ import { executionModeFor, type ExecutorDeps } from './executor-deps';
 import { createIntent, intentOwner, intentSummary } from './intent-store';
 import { confirmationFor, confirmationNotice, shownPreview } from './policy';
 import { identifyActionRequest } from './prepare';
+import { assertRunHoldsThread } from './run-lease';
 import { ASSISTANT_EFFECT_HANDLERS } from './runtime-effects';
 import type {
     ActionRequest,
     AssistantCaller,
     DispatchResult,
+    PreparedPreview,
     ReceiptDto,
 } from './types';
 
@@ -99,6 +101,7 @@ async function rejectIntentTransaction(
 
         await authorizeAssistant(caller, action.need, 'prepare', tx);
         await lockCampaignRow(tx, caller.actor.campaignId);
+        await assertRunHoldsThread(tx, caller);
         await tx.$queryRaw`SELECT id FROM assistant_intents WHERE id = ${id} FOR UPDATE`;
 
         const fresh = await tx.assistantIntent.findFirst({
@@ -176,6 +179,28 @@ async function admitConfirmation(
     if ('admit' in action) await action.admit?.(caller, row.payload);
 }
 
+/** A proposal of a chat run is stored only while the run holds its thread. */
+async function storeIntent(
+    { db, now }: ExecutorDeps,
+    caller: AssistantCaller,
+    request: ActionRequest,
+    preview: PreparedPreview
+) {
+    if (!caller.runId)
+        return createIntent(caller, request, preview, { db, now: now() });
+
+    return db.$transaction(async (tx) => {
+        const intent = await createIntent(caller, request, preview, {
+            db: tx,
+            now: now(),
+        });
+
+        await assertRunHoldsThread(tx, caller);
+
+        return intent;
+    });
+}
+
 async function dispatchActionWith(
     deps: ExecutorDeps,
     caller: AssistantCaller,
@@ -184,7 +209,7 @@ async function dispatchActionWith(
 ): Promise<DispatchResult> {
     signal?.throwIfAborted();
 
-    const { db, catalog, now } = deps;
+    const { db, catalog } = deps;
 
     const action = catalog.getAction(raw.actionId);
 
@@ -234,10 +259,7 @@ async function dispatchActionWith(
             action: preview.preconditions,
         };
 
-    const intent = await createIntent(caller, request, preview, {
-        db,
-        now: now(),
-    });
+    const intent = await storeIntent(deps, caller, request, preview);
 
     if (
         confirmationFor(

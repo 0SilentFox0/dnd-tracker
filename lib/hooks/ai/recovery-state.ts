@@ -11,7 +11,9 @@ export const freshestLease = (state: RecoveryState) =>
     state.runs
         .filter(
             (r) =>
-                r.status !== 'running' && Date.parse(r.expiresAt) > Date.now()
+                r.status !== 'running' &&
+                r.holdsThread &&
+                Date.parse(r.expiresAt) > Date.now()
         )
         .sort((a, b) => Date.parse(b.expiresAt) - Date.parse(a.expiresAt))[0];
 
