@@ -12,6 +12,7 @@ import type {
     DeleteSpellsByLevelInput,
     UpdateSpellInput,
 } from '@/lib/schemas/spells';
+import type { SpellListRow } from '@/lib/utils/spells/list-row';
 import type { SpellListRef } from '@/lib/utils/spells/refs';
 import type { BookSpell, Spell, SpellGroup } from '@/types/spells';
 
@@ -23,6 +24,8 @@ const spellsApi = createCampaignCrudApi<
 >('/spells');
 
 export const getSpells = spellsApi.list;
+export const getSpellRows = (campaignId: string) =>
+    campaignGet<SpellListRow[]>(campaignId, '/spells?rows=1');
 export const getSpell = spellsApi.get;
 export const createSpell = spellsApi.create;
 export const updateSpell = spellsApi.update;

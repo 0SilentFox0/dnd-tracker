@@ -2,11 +2,9 @@ import { DMArtifactsPageClient } from './page-client';
 
 import { artifactKeys } from '@/lib/hooks/artifacts';
 import { PrefetchedQuery } from '@/lib/providers/prefetched-query';
-import { readArtifacts } from '@/lib/server/artifacts/read-artifacts';
+import { readArtifactRows } from '@/lib/server/artifacts/read-artifacts-list';
 import { requireCampaignDM } from '@/lib/server/campaigns/access';
-import { readOkJson } from '@/lib/utils/api/read-json';
 import { parseRules } from '@/lib/utils/rules/schema';
-import type { ArtifactListItem } from '@/types/artifacts';
 
 export default async function DMArtifactsPage({
     params,
@@ -17,12 +15,10 @@ export default async function DMArtifactsPage({
 
     const { campaign } = await requireCampaignDM(id);
 
-    const artifacts = await readArtifacts({ id, accessChecked: true }).then(
-        (res) => readOkJson<ArtifactListItem[]>(res)
-    );
+    const rows = await readArtifactRows(id);
 
     return (
-        <PrefetchedQuery queryKey={artifactKeys.list(id)} data={artifacts}>
+        <PrefetchedQuery queryKey={artifactKeys.rows(id)} data={rows}>
             <DMArtifactsPageClient
                 campaignId={id}
                 system={parseRules(campaign.rules).system}

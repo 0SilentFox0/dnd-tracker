@@ -1,5 +1,6 @@
 export const spellKeys = {
     list: (campaignId: string) => ['spells', campaignId] as const,
+    rows: (campaignId: string) => ['spells', campaignId, 'rows'] as const,
     refs: (campaignId: string) => ['spells', campaignId, 'refs'] as const,
     byIdsAll: (campaignId: string) =>
         ['spells', campaignId, 'by-ids'] as const,

@@ -4,6 +4,7 @@ import {
     createCampaignCrudApi,
 } from '@/lib/api/client';
 import type { UnitCompact } from '@/lib/utils/units/compact';
+import type { UnitListRow } from '@/lib/utils/units/list-row';
 import type { Unit } from '@/types/units';
 
 const unitsApi = createCampaignCrudApi<
@@ -15,6 +16,9 @@ const unitsApi = createCampaignCrudApi<
 
 export const getUnits = unitsApi.list;
 export type UnitListItem = Pick<Unit, 'id' | 'name' | 'avatar'>;
+
+export const getUnitRows = (campaignId: string) =>
+    campaignGet<UnitListRow[]>(campaignId, '/units?rows=1');
 
 export const getUnitsCompact = (campaignId: string) =>
     campaignGet<UnitCompact[]>(campaignId, '/units?compact=1');

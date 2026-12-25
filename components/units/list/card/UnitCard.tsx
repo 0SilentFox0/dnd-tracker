@@ -27,10 +27,10 @@ import { cn } from '@/lib/utils';
 import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
 import { unitCardModel } from '@/lib/utils/units/card-model';
 import { UNIT_DRAG_TYPE, unitDragPayload } from '@/lib/utils/units/drag';
-import type { Unit } from '@/types/units';
+import type { UnitListRow } from '@/lib/utils/units/list-row';
 
 interface UnitCardProps {
-    unit: Unit;
+    unit: UnitListRow;
     campaignId: string;
     system?: RuleSystemDefinition;
     spellLookup?: SpellLookup;

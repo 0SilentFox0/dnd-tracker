@@ -8,6 +8,7 @@ import {
     deleteAllUnits,
     deleteUnit,
     getUnit,
+    getUnitRows,
     getUnits,
     getUnitsCompact,
     updateUnit,
@@ -16,21 +17,27 @@ import { battleKeys } from '@/lib/hooks/battles/keys';
 import { invalidateCampaignRules } from '@/lib/hooks/campaigns/invalidate';
 import { useCrudMutation } from '@/lib/hooks/common';
 import { REFERENCE_STALE_MS } from '@/lib/providers/query-provider';
+import type { UnitListRow } from '@/lib/utils/units/list-row';
 import type { Unit } from '@/types/units';
 
 export type { Unit };
 
-export function useUnits(
-    campaignId: string,
-    initialUnits?: Unit[],
-    opts?: { enabled?: boolean }
-) {
+export function useUnits(campaignId: string, opts?: { enabled?: boolean }) {
     return useQuery<Unit[]>({
         queryKey: unitKeys.list(campaignId),
         queryFn: () => getUnits(campaignId),
         staleTime: REFERENCE_STALE_MS,
-        ...(initialUnits !== undefined && { initialData: initialUnits }),
         enabled: !!campaignId && (opts?.enabled ?? true),
+    });
+}
+
+export function useUnitRows(campaignId: string, initialRows?: UnitListRow[]) {
+    return useQuery<UnitListRow[]>({
+        queryKey: unitKeys.rows(campaignId),
+        queryFn: () => getUnitRows(campaignId),
+        staleTime: REFERENCE_STALE_MS,
+        ...(initialRows !== undefined && { initialData: initialRows }),
+        enabled: !!campaignId,
     });
 }
 

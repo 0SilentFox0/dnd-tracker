@@ -4,9 +4,7 @@ import { spellKeys } from '@/lib/hooks/spells';
 import { RouteScope } from '@/lib/i18n/route-scope';
 import { PrefetchedQuery } from '@/lib/providers/prefetched-query';
 import { requireCampaignMember } from '@/lib/server/campaigns/access';
-import { readSpells } from '@/lib/server/spells/read-spells';
-import { readOkJson } from '@/lib/utils/api/read-json';
-import type { Spell } from '@/types/spells';
+import { readSpellRows } from '@/lib/server/spells/read-spells';
 
 export default async function DMSpellsPage({
     params,
@@ -17,13 +15,11 @@ export default async function DMSpellsPage({
 
     await requireCampaignMember(id);
 
-    const spells = await readOkJson<Spell[]>(
-        await readSpells({ id, accessChecked: true })
-    );
+    const rows = await readSpellRows(id);
 
     return (
         <RouteScope route="[id]/dm/spells" campaignId={id}>
-            <PrefetchedQuery queryKey={spellKeys.list(id)} data={spells}>
+            <PrefetchedQuery queryKey={spellKeys.rows(id)} data={rows}>
                 <DMSpellsPageClient campaignId={id} />
             </PrefetchedQuery>
         </RouteScope>

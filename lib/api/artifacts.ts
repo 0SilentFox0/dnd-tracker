@@ -5,6 +5,7 @@ import {
 } from '@/lib/api/client';
 import type { Ability } from '@/lib/utils/abilities/schema';
 import type { WeaponStats } from '@/lib/utils/artifacts/weapon-stats';
+import type { ArtifactListRow } from '@/types/artifacts';
 import type {
     Artifact,
     ArtifactListItem,
@@ -42,6 +43,9 @@ const artifactsApi = createCampaignCrudApi<
 
 export const getArtifacts = (campaignId: string): Promise<ArtifactListItem[]> =>
     artifactsApi.list(campaignId);
+
+export const getArtifactRows = (campaignId: string) =>
+    campaignGet<ArtifactListRow[]>(campaignId, '/artifacts?rows=1');
 
 export const getArtifactRefs = (campaignId: string) =>
     campaignGet<ArtifactRef[]>(campaignId, '/artifacts/refs');

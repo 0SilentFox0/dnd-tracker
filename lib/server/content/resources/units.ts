@@ -37,6 +37,7 @@ import {
 } from '@/lib/utils/rules/systems/stored-columns';
 import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
 import { unitCompact, unitKnowsSpell } from '@/lib/utils/units/compact';
+import { unitListRow } from '@/lib/utils/units/list-row';
 import { toUnit } from '@/lib/utils/units/to-unit';
 import { unitCreateData } from '@/lib/utils/units/unit-create-data';
 
@@ -80,6 +81,8 @@ export const unitsResource = defineResource<
             return units
                 .filter((u) => unitKnowsSpell(u, spellId))
                 .map(({ id, name, avatar }) => ({ id, name, avatar }));
+
+        if (query.has('rows')) return units.map(unitListRow);
 
         return query.has('compact') ? units.map(unitCompact) : units;
     },

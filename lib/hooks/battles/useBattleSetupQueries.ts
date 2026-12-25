@@ -24,7 +24,7 @@ export function useSetupRoster(
         enabled: opts?.enabled,
     });
 
-    const units = useUnits(campaignId, undefined, opts);
+    const units = useUnits(campaignId, opts);
 
     return {
         characters: fromJson<SetupCharacter[]>(characters.data ?? []),

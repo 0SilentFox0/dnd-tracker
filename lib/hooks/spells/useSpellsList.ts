@@ -7,21 +7,21 @@ import {
     useMoveSpellToGroup,
     useRemoveSpellFromGroup,
     useSpellGroups,
-    useSpells,
+    useSpellRows,
 } from './useSpells';
 
 import { isUngroupedKey } from '@/lib/constants/ungrouped';
 import { useSearch } from '@/lib/hooks/common';
+import type { SpellListRow } from '@/lib/utils/spells/list-row';
 import {
     convertGroupedSpellsToArray,
     groupSpellsByGroupAndLevel,
 } from '@/lib/utils/spells/spells';
-import type { Spell } from '@/types/spells';
 
-const spellFields = (spell: Spell) => [spell.name, spell.spellGroup?.name];
+const spellFields = (spell: SpellListRow) => [spell.name, spell.spellGroup?.name];
 
 export function useSpellsList(campaignId: string) {
-    const { data: spells = [], isLoading } = useSpells(campaignId);
+    const { data: spells = [], isLoading } = useSpellRows(campaignId);
 
     const { data: spellGroups = [] } = useSpellGroups(campaignId);
 
@@ -77,7 +77,7 @@ export function useSpellsList(campaignId: string) {
 
         const empty = spellGroups
             .filter((g) => !present.has(g.name))
-            .map((g) => [g.name, []] as [string, [number, Spell[]][]]);
+            .map((g) => [g.name, []] as [string, [number, SpellListRow[]][]]);
 
         return [...grouped, ...empty].sort(([a], [b]) =>
             isUngroupedKey(a) || isUngroupedKey(b)

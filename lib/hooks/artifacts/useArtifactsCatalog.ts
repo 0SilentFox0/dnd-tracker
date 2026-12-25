@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react';
 
-import { useArtifactsList } from './useArtifacts';
+import { useArtifactRows } from './useArtifacts';
 
 import { ARTIFACT_SLOT_VALUES } from '@/lib/constants/artifacts';
 import { useSearch } from '@/lib/hooks/common';
@@ -10,19 +10,19 @@ import { artifactCatalogStats } from '@/lib/utils/artifacts/catalog-stats';
 import { matchesQuery } from '@/lib/utils/common/text-search';
 import type {
     ArtifactCardData,
-    ArtifactListItem,
+    ArtifactListRow,
     ItemGroupsView,
 } from '@/types/artifacts';
 
-const EMPTY_ARTIFACTS: ArtifactListItem[] = [];
+const EMPTY_ARTIFACTS: ArtifactListRow[] = [];
 
 const NO_GROUPS: ItemGroupsView = { groups: [], isLoading: false };
 
 const useNoGroups = (): ItemGroupsView => NO_GROUPS;
 
-const artifactFields = (a: ArtifactListItem) => [a.name, a.artifactSet?.name];
+const artifactFields = (a: ArtifactListRow) => [a.name, a.artifactSet?.name];
 
-const toCard = (a: ArtifactListItem): ArtifactCardData => ({
+const toCard = (a: ArtifactListRow): ArtifactCardData => ({
     id: a.id,
     name: a.name,
     slot: a.slot,
@@ -39,7 +39,7 @@ export function useArtifactsCatalog(
     campaignId: string,
     useGroups: (campaignId: string) => ItemGroupsView = useNoGroups
 ) {
-    const artifactsQuery = useArtifactsList(campaignId);
+    const artifactsQuery = useArtifactRows(campaignId);
 
     const groupsQuery = useGroups(campaignId);
 

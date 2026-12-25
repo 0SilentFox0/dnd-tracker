@@ -85,6 +85,25 @@ describe('units API', () => {
         expect(res.headers.get('Cache-Control')).toBe('private, no-store');
     });
 
+    it('GET ?rows=1 gives the light rows of the library page', async () => {
+        const { getCachedUnits } = await import('@/lib/cache/reference-data');
+
+        vi.mocked(getCachedUnits).mockResolvedValueOnce([
+            { id: 'u1', name: 'Goblin', campaignId: 'c1', gridSize: 1 },
+        ] as never);
+
+        const res = (await list.GET(
+            new Request('http://x?rows=1'),
+            ctx
+        )) as NextResponse;
+
+        const [first] = await res.json();
+
+        expect(first).toMatchObject({ id: 'u1', name: 'Goblin' });
+        expect(first).not.toHaveProperty('campaignId');
+        expect(first).not.toHaveProperty('gridSize');
+    });
+
     it('не учасник кампанії не читає юніти (список і окремий) — 403, БД не чіпається', async () => {
         const { requireCampaignAccess } = await import(
             '@/lib/utils/api/api-auth'

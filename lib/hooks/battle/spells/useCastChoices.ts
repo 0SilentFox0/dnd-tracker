@@ -34,7 +34,7 @@ export function useCastChoices(
 
     const needed = choiceNeeded(state);
 
-    const { data: units = [] } = useUnits(campaignId, undefined, {
+    const { data: units = [] } = useUnits(campaignId, {
         enabled: needed && choice?.kind === 'unit',
     });
 

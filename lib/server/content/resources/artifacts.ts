@@ -16,7 +16,10 @@ import {
     patchArtifactSchema,
 } from '@/lib/schemas/artifacts';
 import { persistIcon } from '@/lib/server/artifacts/persist-icon';
-import { readArtifactsList } from '@/lib/server/artifacts/read-artifacts-list';
+import {
+    readArtifactRows,
+    readArtifactsList,
+} from '@/lib/server/artifacts/read-artifacts-list';
 import { systemStatsOrThrow } from '@/lib/server/artifacts/system-stats';
 import { assertCampaignRefs } from '@/lib/server/campaigns/campaign-refs';
 import { loadRules } from '@/lib/server/campaigns/rules';
@@ -126,7 +129,10 @@ export const artifactsResource = defineResource<
     access: { list: 'member', item: 'dm' },
     invalidates: [],
     notFound: API_ERRORS.NOT_FOUND,
-    list: (actor) => readArtifactsList(actor.campaignId),
+    list: (actor, query) =>
+        query.has('rows')
+            ? readArtifactRows(actor.campaignId)
+            : readArtifactsList(actor.campaignId),
     find: (actor, id, purpose) =>
         prisma.artifact
             .findFirst({ where: { id, campaignId: actor.campaignId } })

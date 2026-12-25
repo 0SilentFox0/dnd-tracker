@@ -8,6 +8,7 @@ import type { Spell } from '@/types/spells';
 
 const api = vi.hoisted(() => ({
     getSpells: vi.fn(),
+    getSpellRows: vi.fn(),
     getSpellRefs: vi.fn(),
     getSpellsByIds: vi.fn(),
     getSpell: vi.fn(),
@@ -30,7 +31,8 @@ import {
     useUpdateSpell,
     useUpdateSpellAppearance,
 } from '@/lib/hooks/spells';
-import { useCreateSpell } from '@/lib/hooks/spells/useSpells';
+import { useCreateSpell, useSpellRows } from '@/lib/hooks/spells/useSpells';
+import { spellListRow } from '@/lib/utils/spells/list-row';
 import { spellListRef } from '@/lib/utils/spells/refs';
 
 const spell = (over: Partial<Spell>) =>
@@ -58,6 +60,7 @@ async function open() {
     const { result } = renderHook(
         () => ({
             list: useSpells('c'),
+            rows: useSpellRows('c'),
             refs: useSpellRefs('c'),
             book: useSpellsByIds('c', ['bolt', 'wish']),
             other: useSpellsByIds('c', ['light']),
@@ -75,6 +78,7 @@ async function open() {
         expect(
             [
                 result.current.list,
+                result.current.rows,
                 result.current.refs,
                 result.current.book,
                 result.current.other,
@@ -83,7 +87,12 @@ async function open() {
         ).toBe(true)
     );
 
-    const full = [api.getSpells, api.getSpellRefs, api.getSpell];
+    const full = [
+        api.getSpells,
+        api.getSpellRows,
+        api.getSpellRefs,
+        api.getSpell,
+    ];
 
     [...full, api.getSpellsByIds].forEach((get) => get.mockClear());
 
@@ -104,6 +113,7 @@ async function open() {
 describe('a saved spell goes into the cache', () => {
     beforeEach(() => {
         api.getSpells.mockResolvedValue(rows);
+        api.getSpellRows.mockResolvedValue(rows.map(spellListRow));
         api.getSpellRefs.mockResolvedValue(rows.map(spellListRef));
         api.getSpellsByIds.mockImplementation(async (_: string, ids: string[]) =>
             rows.filter((s) => ids.includes(s.id))
@@ -130,6 +140,7 @@ describe('a saved spell goes into the cache', () => {
             'Big Bolt',
             'Wish',
         ]);
+        expect(result.current.rows.data?.[1]).toEqual(spellListRow(answer));
         expect(result.current.refs.data?.[1]).toEqual({
             id: 'bolt',
             name: 'Big Bolt',
@@ -167,7 +178,14 @@ describe('a saved spell goes into the cache', () => {
                 'wish',
             ])
         );
+        expect(result.current.rows.data?.map((s) => s.id)).toEqual([
+            'light',
+            'mend',
+            'bolt',
+            'wish',
+        ]);
         expect(api.getSpells).not.toHaveBeenCalled();
+        expect(api.getSpellRows).not.toHaveBeenCalled();
         expect(api.getSpellRefs).not.toHaveBeenCalled();
         expect(api.getSpellsByIds).not.toHaveBeenCalled();
     });

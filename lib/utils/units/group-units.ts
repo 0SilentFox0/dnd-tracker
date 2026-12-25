@@ -25,7 +25,7 @@ export interface UnitTier<U extends GroupedUnit = Unit> {
 
 export interface UnitRaceGroup<
     R extends UnitGroupRace = UnitGroupRace,
-    U extends GroupedUnit = Unit,
+    U extends GroupedUnit = GroupedUnit,
 > {
     key: string;
     label: string;

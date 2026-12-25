@@ -19,11 +19,12 @@ import {
     UNIT_DRAG_TYPE,
 } from '@/lib/utils/units/drag';
 import { isTypeGroup, type UnitRaceGroup } from '@/lib/utils/units/group-units';
+import type { UnitListRow } from '@/lib/utils/units/list-row';
 import type { Race } from '@/types/races';
 import type { Unit } from '@/types/units';
 
 interface UnitGroupSectionProps {
-    group: UnitRaceGroup<Race>;
+    group: UnitRaceGroup<Race, UnitListRow>;
     campaignId: string;
     system?: RuleSystemDefinition;
     spellLookup: SpellLookup;

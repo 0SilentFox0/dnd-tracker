@@ -12,7 +12,7 @@ const state = vi.hoisted(() => ({
 }));
 
 vi.mock('@/lib/hooks/units/useUnits', () => ({
-    useUnits: () => ({ data: state.units, isLoading: false }),
+    useUnitRows: () => ({ data: state.units, isLoading: false }),
     useDeleteAllUnits: () => ({ mutateAsync: vi.fn() }),
     useDeleteUnit: () => ({ mutateAsync: state.del }),
     useUpdateUnit: () => ({ mutate: vi.fn() }),

@@ -11,6 +11,7 @@ import {
     deleteSpellsByLevel,
     getSpell,
     getSpellGroups,
+    getSpellRows,
     getSpells,
     moveSpellToGroup,
     removeAllSpellsFromGroup,
@@ -26,6 +27,7 @@ import type {
     DeleteSpellsByLevelInput,
     UpdateSpellInput,
 } from '@/lib/schemas/spells';
+import type { SpellListRow } from '@/lib/utils/spells/list-row';
 import type { Spell, SpellGroup } from '@/types/spells';
 
 export type { Spell, SpellGroup };
@@ -36,6 +38,15 @@ export function useSpells(campaignId: string, opts?: { enabled?: boolean }) {
         queryFn: () => getSpells(campaignId),
         staleTime: REFERENCE_STALE_MS,
         enabled: !!campaignId && (opts?.enabled ?? true),
+    });
+}
+
+export function useSpellRows(campaignId: string) {
+    return useQuery<SpellListRow[]>({
+        queryKey: spellKeys.rows(campaignId),
+        queryFn: () => getSpellRows(campaignId),
+        staleTime: REFERENCE_STALE_MS,
+        enabled: !!campaignId,
     });
 }
 

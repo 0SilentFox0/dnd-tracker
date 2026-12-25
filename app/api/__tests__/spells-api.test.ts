@@ -172,6 +172,21 @@ describe('spells API', () => {
         expect(res.headers.get('Cache-Control')).toBe('private, no-store');
     });
 
+    it('GET ?rows=1 gives card rows without the rule columns', async () => {
+        const { getCachedSpells } = await import('@/lib/cache/reference-data');
+
+        vi.mocked(getCachedSpells).mockResolvedValueOnce([
+            { id: 's1', name: 'Bolt', level: 1, description: 'Zap. More.' },
+        ] as never);
+
+        const res = await list.GET(new Request('http://x?rows=1'), ctx);
+
+        const [first] = await res.json();
+
+        expect(first).toMatchObject({ id: 's1', lead: 'Zap.', lists: [] });
+        expect(first).not.toHaveProperty('description');
+    });
+
     it('GET без членства — 403', async () => {
         auth.requireCampaignAccess.mockResolvedValue(forbidden());
 

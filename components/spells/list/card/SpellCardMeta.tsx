@@ -17,9 +17,8 @@ import {
 
 import { IconChip } from '@/components/common/entity/IconChip';
 import { useTranslator } from '@/lib/i18n/use-translator';
-import type { SpellCardModel } from '@/lib/utils/spells/card-model';
+import type { SpellListRow } from '@/lib/utils/spells/list-row';
 import { getSpellGroupIcon } from '@/lib/utils/spells/spell-icons';
-import type { Spell } from '@/types/spells';
 
 export const TARGET_ICONS: Record<string, LucideIcon> = {
     self: User,
@@ -34,18 +33,12 @@ export const TARGET_ICONS: Record<string, LucideIcon> = {
     everyone: Globe,
 };
 
-export function SpellCardMeta({
-    spell,
-    model,
-}: {
-    spell: Spell;
-    model: SpellCardModel;
-}) {
+export function SpellCardMeta({ spell }: { spell: SpellListRow }) {
     const t = useTranslations('spells.card.meta');
 
     const tg = useTranslator('gameTerms');
 
-    const { targetKind, dice, save } = model.meta;
+    const { targetKind, dice, save } = spell.meta;
 
     const GroupIcon = getSpellGroupIcon(spell.spellGroup);
 

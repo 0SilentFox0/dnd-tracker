@@ -8,6 +8,7 @@ import type { Unit } from '@/types/units';
 
 const api = vi.hoisted(() => ({
     getUnits: vi.fn(),
+    getUnitRows: vi.fn(),
     getUnitsCompact: vi.fn(),
     getUnitsKnowingSpell: vi.fn(),
     getUnit: vi.fn(),
@@ -28,9 +29,11 @@ import {
 import {
     useCreateUnit,
     useDeleteUnit,
+    useUnitRows,
     useUpdateUnit,
 } from '@/lib/hooks/units/useUnits';
 import { unitCompact, unitKnowsSpell } from '@/lib/utils/units/compact';
+import { unitListRow } from '@/lib/utils/units/list-row';
 
 const unit = (over: Partial<Unit>) =>
     ({
@@ -73,6 +76,7 @@ async function open() {
     const { result } = renderHook(
         () => ({
             list: useUnits('c'),
+            rows: useUnitRows('c'),
             compact: useUnitsCompact('c'),
             s1: useUnitsKnowingSpell('c', 's1'),
             s2: useUnitsKnowingSpell('c', 's2'),
@@ -89,6 +93,7 @@ async function open() {
         expect(
             [
                 result.current.list,
+                result.current.rows,
                 result.current.compact,
                 result.current.s1,
                 result.current.s2,
@@ -99,6 +104,7 @@ async function open() {
 
     const gets = [
         api.getUnits,
+        api.getUnitRows,
         api.getUnitsCompact,
         api.getUnitsKnowingSpell,
         api.getUnit,
@@ -109,7 +115,7 @@ async function open() {
     const requests = () =>
         gets.reduce((sum, get) => sum + get.mock.calls.length, 0);
 
-    const names = (key: 'list' | 'compact' | 's1' | 's2') =>
+    const names = (key: 'list' | 'rows' | 'compact' | 's1' | 's2') =>
         result.current[key].data?.map((u) => u.name);
 
     return { client, result, requests, names };
@@ -118,6 +124,7 @@ async function open() {
 describe('a saved unit goes into the cache', () => {
     beforeEach(() => {
         api.getUnits.mockResolvedValue(rows);
+        api.getUnitRows.mockResolvedValue(rows.map(unitListRow));
         api.getUnitsCompact.mockResolvedValue(rows.map(unitCompact));
         api.getUnitsKnowingSpell.mockImplementation(
             async (_: string, spellId: string) =>
@@ -147,6 +154,7 @@ describe('a saved unit goes into the cache', () => {
         await waitFor(() => expect(result.current.detail.data).toEqual(answer));
         expect(names('list')).toEqual(['Rat', 'Wolf', 'Dragon']);
         expect(result.current.list.data?.[1]).toMatchObject({ armorClass: 15 });
+        expect(result.current.rows.data?.[1]).toEqual(unitListRow(answer));
         expect(result.current.list.data?.[1]).not.toHaveProperty('abilities');
         expect(result.current.compact.data?.[1].avatar).toBe('w.webp');
         expect(names('s1')).toEqual(['Rat']);

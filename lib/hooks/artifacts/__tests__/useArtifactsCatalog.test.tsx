@@ -24,7 +24,7 @@ const store = vi.hoisted(() => ({
 }));
 
 vi.mock('@/lib/api/artifacts', () => ({
-    getArtifacts: vi.fn(async () => store.artifacts.map((a) => ({ ...a }))),
+    getArtifactRows: vi.fn(async () => store.artifacts.map((a) => ({ ...a }))),
     updateArtifact: vi.fn(
         async (_c: string, id: string, data: { slot: string }) => {
             store.artifacts = store.artifacts.map((a) =>

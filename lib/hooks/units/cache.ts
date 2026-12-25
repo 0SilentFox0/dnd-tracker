@@ -13,6 +13,7 @@ import {
     unitCompact,
     unitKnowsSpell,
 } from '@/lib/utils/units/compact';
+import { type UnitListRow, unitListRow } from '@/lib/utils/units/list-row';
 import type { Unit } from '@/types/units';
 
 type Ordered = Pick<Unit, 'level' | 'name'>;
@@ -29,6 +30,9 @@ export function putUnit(client: QueryClient, campaignId: string, unit: Unit) {
 
     patchRows<Unit>(client, unitKeys.list(campaignId), (rows) =>
         placeRow(rows, row, byLevelAndName)
+    );
+    patchRows<UnitListRow>(client, unitKeys.rows(campaignId), (rows) =>
+        placeRow(rows, unitListRow(unit), byLevelAndName)
     );
     patchRows<UnitCompact>(client, unitKeys.compact(campaignId), (rows) =>
         placeRow(rows, unitCompact(unit), byLevelAndName)

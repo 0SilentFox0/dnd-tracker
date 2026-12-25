@@ -17,9 +17,10 @@ import { groupDisplayName } from '@/lib/constants/ungrouped';
 import { useConfirm } from '@/lib/hooks/common';
 import { useDeleteSpellsByLevel, useSpellGroupActions } from '@/lib/hooks/spells';
 import { useTranslator } from '@/lib/i18n/use-translator';
+import type { SpellListRow } from '@/lib/utils/spells/list-row';
 import { getSpellGroupIcon } from '@/lib/utils/spells/spell-icons';
 import { calculateTotalSpellsInGroup } from '@/lib/utils/spells/spells';
-import type { Spell, SpellGroup } from '@/types/spells';
+import type { SpellGroup } from '@/types/spells';
 
 interface SpellCardActions {
     onRemoveFromGroup: (spellId: string) => void;
@@ -27,7 +28,7 @@ interface SpellCardActions {
 }
 
 interface SpellGroupSectionProps {
-    group: { name: string; levels: [number, Spell[]][] };
+    group: { name: string; levels: [number, SpellListRow[]][] };
     campaignId: string;
     spellGroups: SpellGroup[];
     open: boolean;
@@ -51,7 +52,7 @@ function LevelBlock({
 }: {
     groupName: string;
     level: number;
-    spells: Spell[];
+    spells: SpellListRow[];
     campaignId: string;
     spellGroups: SpellGroup[];
     actions: SpellCardActions;

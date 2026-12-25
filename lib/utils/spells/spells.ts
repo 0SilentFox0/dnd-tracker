@@ -2,11 +2,11 @@ import { UNGROUPED_KEY } from '@/lib/constants/ungrouped';
 import { groupBy } from '@/lib/utils/common/collections';
 import type { Spell } from '@/types/spells';
 
-export function groupSpellsByGroup<
-    S extends Pick<Spell, 'name' | 'level'> & {
-        spellGroup?: { name: string } | null;
-    } = Spell,
->(spells: S[]): Map<string, S[]> {
+type Groupable = Pick<Spell, 'name' | 'level'> & {
+    spellGroup?: { name: string } | null;
+};
+
+export function groupSpellsByGroup<S extends Groupable = Spell>(spells: S[]): Map<string, S[]> {
     const grouped = groupBy(
         spells,
         (spell) => spell.spellGroup?.name || UNGROUPED_KEY
@@ -23,10 +23,10 @@ export function groupSpellsByGroup<
     return grouped;
 }
 
-export function groupSpellsByGroupAndLevel(
-    spells: Spell[]
-): Map<string, Map<number, Spell[]>> {
-    const groupedSpellsMap = new Map<string, Map<number, Spell[]>>();
+export function groupSpellsByGroupAndLevel<S extends Groupable = Spell>(
+    spells: S[]
+): Map<string, Map<number, S[]>> {
+    const groupedSpellsMap = new Map<string, Map<number, S[]>>();
 
     for (const [groupName, groupSpells] of groupBy(
         spells,
@@ -47,22 +47,22 @@ export function groupSpellsByGroupAndLevel(
     return groupedSpellsMap;
 }
 
-export function sortSpellLevels(
-    levels: [number, Spell[]][]
-): [number, Spell[]][] {
+export function sortSpellLevels<S>(
+    levels: [number, S[]][]
+): [number, S[]][] {
     return [...levels].sort(([levelA], [levelB]) => levelA - levelB);
 }
 
-export function convertGroupedSpellsToArray(
-    groupedSpellsMap: Map<string, Map<number, Spell[]>>
-): [string, [number, Spell[]][]][] {
+export function convertGroupedSpellsToArray<S>(
+    groupedSpellsMap: Map<string, Map<number, S[]>>
+): [string, [number, S[]][]][] {
     return Array.from(groupedSpellsMap.entries()).map(
         ([groupName, levelMap]) => {
             const sortedLevels = sortSpellLevels(
                 Array.from(levelMap.entries())
             );
 
-            return [groupName, sortedLevels] as [string, [number, Spell[]][]];
+            return [groupName, sortedLevels] as [string, [number, S[]][]];
         }
     );
 }
@@ -75,7 +75,7 @@ export function filterSelectedSpells<S extends { id: string } = Spell>(
 }
 
 export function calculateTotalSpellsInGroup(
-    levels: [number, Spell[]][]
+    levels: [number, unknown[]][]
 ): number {
     return levels.reduce((sum, [, spells]) => sum + spells.length, 0);
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { memo, useMemo } from 'react';
+import { memo } from 'react';
 import { useTranslations } from 'next-intl';
 import { BookOpen } from 'lucide-react';
 
@@ -21,13 +21,13 @@ import { HudCard } from '@/components/hud/page';
 import { SpellIcon } from '@/components/spells/SpellIcon';
 import { useCanEditContent } from '@/lib/hooks/common';
 import { cn } from '@/lib/utils';
-import { spellCardModel } from '@/lib/utils/spells/card-model';
-import type { Spell, SpellGroup } from '@/types/spells';
+import type { SpellListRow } from '@/lib/utils/spells/list-row';
+import type { SpellGroup } from '@/types/spells';
 
 const CARD_BG = 'bg-[color-mix(in_srgb,var(--color-hud-panel)_86%,black)]';
 
 interface SpellCardProps {
-    spell: Spell;
+    spell: SpellListRow;
     campaignId: string;
     spellGroups: SpellGroup[];
     actions?: {
@@ -45,8 +45,6 @@ export const SpellCard = memo(function SpellCard({
     'data-tour': dataTour,
 }: SpellCardProps) {
     const t = useTranslations('spells.card');
-
-    const model = useMemo(() => spellCardModel(spell), [spell]);
 
     const writable = useCanEditContent();
 
@@ -71,8 +69,8 @@ export const SpellCard = memo(function SpellCard({
             )}
             <div className="grid grid-cols-[9rem_minmax(0,1fr)] grid-rows-[auto_1fr] gap-4 p-5 pb-9 @3xl:grid-cols-[15rem_minmax(0,1fr)]">
                 <EntityPortrait
-                    src={model.icon}
-                    name={model.name}
+                    src={spell.icon}
+                    name={spell.name}
                     className={cn(LIST_PORTRAIT_CLASS, 'col-start-1 row-start-2 @md:row-span-2 @md:row-start-1')}
                     fallback={
                         <SpellIcon
@@ -83,35 +81,35 @@ export const SpellCard = memo(function SpellCard({
                     }
                     badge={
                         <HexBadge
-                            value={model.level}
+                            value={spell.level}
                             label={t('level')}
-                            tone={model.level === 0 ? 'neutral' : 'accent'}
+                            tone={spell.level === 0 ? 'neutral' : 'accent'}
                             caption={{ text: t('levelShort'), below: true }}
                             className="size-16"
                         />
                     }
                 />
                 <div className="col-span-2 row-start-1 flex min-w-0 flex-wrap items-start justify-between gap-x-6 gap-y-3 @md:col-span-1 @md:col-start-2 @md:pr-12">
-                    <SpellCardHeader model={model} />
-                    <SpellCardStats model={model} />
+                    <SpellCardHeader model={spell} />
+                    <SpellCardStats model={spell} />
                 </div>
                 <div className="col-start-2 row-start-2 min-w-0 space-y-4">
-                    {model.material && (
+                    {spell.material && (
                         <p className="flex items-start gap-2 text-sm break-words text-hud-muted">
                             <BookOpen
                                 aria-hidden
                                 className="mt-0.5 size-4 shrink-0"
                             />
-                            <span className="min-w-0">{model.material}</span>
+                            <span className="min-w-0">{spell.material}</span>
                         </p>
                     )}
-                    {model.lead && (
+                    {spell.lead && (
                         <p className="line-clamp-4 text-base text-hud-ink/90">
-                            {model.lead}
+                            {spell.lead}
                         </p>
                     )}
-                    <SpellCardMeta spell={spell} model={model} />
-                    <SpellClasses classes={model.classes} />
+                    <SpellCardMeta spell={spell} />
+                    <SpellClasses classes={spell.classes} />
                 </div>
             </div>
         </HudCard>

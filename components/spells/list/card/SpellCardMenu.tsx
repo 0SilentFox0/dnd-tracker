@@ -17,10 +17,11 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useCopyToClipboard } from '@/lib/hooks/common';
 import { useTranslator } from '@/lib/i18n/use-translator';
-import type { Spell, SpellGroup } from '@/types/spells';
+import type { SpellListRow } from '@/lib/utils/spells/list-row';
+import type { SpellGroup } from '@/types/spells';
 
 interface SpellCardMenuProps {
-    spell: Spell;
+    spell: { id: string; spellGroup?: SpellListRow['spellGroup'] };
     editHref: string;
     spellGroups: SpellGroup[];
     actions?: {

@@ -11,6 +11,7 @@ import { isRecord } from '@/lib/utils/common/is-record';
 import { itemStatsFromRow } from '@/lib/utils/items/item-row';
 import type {
     ArtifactListItem,
+    ArtifactListRow,
     ArtifactModifierRecord,
 } from '@/types/artifacts';
 
@@ -68,4 +69,12 @@ export async function readArtifactsList(
         ...listModifiers(modifiers),
         abilitySummary: abilitySummary('artifact', { id: row.id, abilities }),
     }));
+}
+
+export async function readArtifactRows(
+    campaignId: string
+): Promise<ArtifactListRow[]> {
+    const items = await readArtifactsList(campaignId);
+
+    return items.map(({ modifiers: _, ...row }) => row);
 }

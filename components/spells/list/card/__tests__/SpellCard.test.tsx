@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SpellCard } from '../SpellCard';
 
+import { spellListRow } from '@/lib/utils/spells/list-row';
 import type { Spell, SpellGroup } from '@/types/spells';
 
 afterEach(cleanup);
@@ -32,7 +33,7 @@ const GROUPS = [{ id: 'g1', name: 'Evocation' }, { id: 'g2', name: 'Necromancy' 
 function setup(s: Spell) {
     const actions = { onRemoveFromGroup: vi.fn(), onMoveToGroup: vi.fn() };
 
-    render(<SpellCard spell={s} campaignId="c1" spellGroups={GROUPS} actions={actions} />);
+    render(<SpellCard spell={spellListRow(s)} campaignId="c1" spellGroups={GROUPS} actions={actions} />);
 
     return actions;
 }
@@ -43,7 +44,7 @@ const openMenu = () =>
 describe('SpellCard', () => {
     it('keeps a fixed-ratio portrait frame instead of stretching to the text', () => {
         const { container } = render(
-            <SpellCard spell={spell()} campaignId="c1" spellGroups={GROUPS} />
+            <SpellCard spell={spellListRow(spell())} campaignId="c1" spellGroups={GROUPS} />
         );
 
         const frame = container.querySelector('.aspect-\\[3\\/4\\]');

@@ -2,6 +2,7 @@ import { battleKeys } from '@/lib/hooks/battles/keys';
 
 export const unitKeys = {
     list: (campaignId: string) => ['units', campaignId] as const,
+    rows: (campaignId: string) => ['units', campaignId, 'rows'] as const,
     compact: (campaignId: string) => ['units', campaignId, 'compact'] as const,
     knowingAll: (campaignId: string) =>
         ['units', campaignId, 'knows'] as const,

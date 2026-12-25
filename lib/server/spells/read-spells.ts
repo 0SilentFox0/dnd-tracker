@@ -5,29 +5,17 @@ import { getCachedSpells } from '@/lib/cache/reference-data';
 import { requireCampaignAccess } from '@/lib/utils/api/api-auth';
 import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/cache-headers';
 import { handleApiError } from '@/lib/utils/api/error-handler';
+import { type SpellListRow, spellListRow } from '@/lib/utils/spells/list-row';
 import { spellListRef } from '@/lib/utils/spells/refs';
+import type { Spell } from '@/types/spells';
 
-/** `GET …/spells`; the DM spells page reuses it for the first HTML (`accessChecked` skips the repeated access query). */
-export async function readSpells({
-    id,
-    accessChecked = false,
-}: {
-    id: string;
-    accessChecked?: boolean;
-}): Promise<NextResponse> {
-    try {
-        if (!accessChecked) {
-            const access = await requireCampaignAccess(id, false);
+/** The DM library rows, for `GET …/spells?rows=1` and the first HTML of its page */
+export async function readSpellRows(
+    campaignId: string
+): Promise<SpellListRow[]> {
+    const spells = await getCachedSpells(campaignId);
 
-            if (access instanceof NextResponse) return access;
-        }
-
-        return NextResponse.json(await getCachedSpells(id), {
-            headers: PRIVATE_NO_STORE_HEADERS,
-        });
-    } catch (error) {
-        return handleApiError(error, { action: 'list spells' });
-    }
+    return (spells as unknown as Spell[]).map(spellListRow);
 }
 
 export async function readSpellRefs({

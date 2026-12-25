@@ -25,6 +25,9 @@ export interface ArtifactListItem {
     modifiers?: ArtifactModifierRecord[];
 }
 
+/** Row of `GET …/artifacts?rows=1`: the DM catalog needs no modifier records */
+export type ArtifactListRow = Omit<ArtifactListItem, 'modifiers'>;
+
 export interface ArtifactRef {
     slug: string | null;
     name: string;

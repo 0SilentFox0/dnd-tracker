@@ -16,11 +16,11 @@ import { UnitCatalog } from '@/components/units/list/UnitCatalog';
 import { UnitsToolbar } from '@/components/units/list/UnitsToolbar';
 import { useCanEditContent } from '@/lib/hooks/common';
 import { useUnitsList } from '@/lib/hooks/units';
-import type { Unit } from '@/types/units';
+import type { UnitListRow } from '@/lib/utils/units/list-row';
 
 interface DMUnitsPageClientProps {
     campaignId: string;
-    initialUnits: Unit[];
+    initialUnits: UnitListRow[];
 }
 
 export function DMUnitsPageClient({

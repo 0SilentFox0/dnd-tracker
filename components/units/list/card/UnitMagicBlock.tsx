@@ -7,10 +7,13 @@ import { BookOpen } from 'lucide-react';
 import { SpellIcon } from '@/components/spells/SpellIcon';
 import type { SpellLookup } from '@/lib/hooks/units';
 import { signed } from '@/lib/utils/common/format';
+import type { UnitListRow } from '@/lib/utils/units/list-row';
 import type { BookSpell } from '@/types/spells';
-import type { Unit } from '@/types/units';
 
-function resolveSpells(unit: Unit, lookup: SpellLookup): BookSpell[] {
+
+type Caster = Pick<UnitListRow, 'spellcasting' | 'knownSpells'>;
+
+function resolveSpells(unit: Caster, lookup: SpellLookup): BookSpell[] {
     const ids = new Set([
         ...(unit.spellcasting?.spells ?? []).map(s => s.spellId),
         ...(unit.knownSpells ?? []),
@@ -32,7 +35,7 @@ export function UnitMagicBlock({
     unit,
     lookup,
 }: {
-    unit: Unit;
+    unit: Caster;
     lookup: SpellLookup;
 }) {
     const t = useTranslations('units.card.magic');

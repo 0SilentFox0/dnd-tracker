@@ -8,9 +8,10 @@ import type {
     StatProfile,
 } from '@/lib/utils/rules/systems/types';
 import { unitAttackTotals } from '@/lib/utils/units/attack-totals';
+import type { UnitListRow } from '@/lib/utils/units/list-row';
 import { ratingLabel } from '@/lib/utils/units/rating';
 import type { TextRef } from '@/types/text';
-import type { Unit, UnitStatblock } from '@/types/units';
+import type { UnitStatblock } from '@/types/units';
 
 /** Null = the system of the campaign has no such value */
 export interface UnitCardModel extends StatProfile {
@@ -44,7 +45,7 @@ export interface UnitCardModel extends StatProfile {
 }
 
 const actionsOf = (
-    unit: Unit,
+    unit: UnitListRow,
     system: RuleSystemDefinition | undefined
 ): UnitCardModel['actions'] =>
     unitAttackTotals(unit, system).map(({ attack, toHit, damageMod }) => ({
@@ -57,7 +58,7 @@ const actionsOf = (
     }));
 
 export function unitCardModel(
-    unit: Unit,
+    unit: UnitListRow,
     system?: RuleSystemDefinition
 ): UnitCardModel {
     const own = ownColumnsOf(system, unit);

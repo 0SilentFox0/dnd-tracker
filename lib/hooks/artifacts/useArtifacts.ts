@@ -10,6 +10,7 @@ import {
     deleteAllArtifacts,
     deleteArtifact,
     getArtifactRefs,
+    getArtifactRows,
     getArtifacts,
     updateArtifact,
     type UpdateArtifactData,
@@ -25,6 +26,14 @@ export function useArtifactsList(
         queryKey: artifactKeys.list(campaignId),
         queryFn: () => getArtifacts(campaignId),
         enabled: !!campaignId && (opts?.enabled ?? true),
+    });
+}
+
+export function useArtifactRows(campaignId: string) {
+    return useQuery({
+        queryKey: artifactKeys.rows(campaignId),
+        queryFn: () => getArtifactRows(campaignId),
+        enabled: !!campaignId,
     });
 }
 

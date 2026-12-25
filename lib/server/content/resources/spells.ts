@@ -23,6 +23,7 @@ import {
 } from '@/lib/server/content/traits-guard';
 import { loadBookSpellsByIds } from '@/lib/server/spells/book-spells-by-ids';
 import { resolveIngredientsUpdate } from '@/lib/server/spells/ingredients-update';
+import { readSpellRows } from '@/lib/server/spells/read-spells';
 import { saveKeysOf } from '@/lib/utils/abilities/saves-in-system';
 import { assertManualActivation } from '@/lib/utils/spells/model/execution';
 import { spellDefinitionColumns } from '@/lib/utils/spells/model/read';
@@ -65,14 +66,16 @@ export const spellsResource = defineResource<
     invalidates: [ReferenceKind.SPELLS],
     notFound: API_ERRORS.NOT_FOUND,
     async list(actor, query) {
-        const { ids } = parseInput(
+        const { ids, rows } = parseInput(
             listSpellsQuerySchema,
             Object.fromEntries(query),
             API_ERRORS.INVALID_QUERY
         );
 
-        return ids
-            ? loadBookSpellsByIds(actor.campaignId, ids)
+        if (ids) return loadBookSpellsByIds(actor.campaignId, ids);
+
+        return rows
+            ? readSpellRows(actor.campaignId)
             : getCachedSpells(actor.campaignId);
     },
     find: (actor, id, purpose) =>
