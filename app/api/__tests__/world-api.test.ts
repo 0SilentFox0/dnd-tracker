@@ -50,7 +50,10 @@ vi.mock('@/lib/db', () => {
     const prisma: Record<string, unknown> = {
         $executeRaw: vi.fn(async () => 1),
         $queryRaw: vi.fn(async () => []),
-        worldLocationPage: { count: vi.fn(async () => 0) },
+        worldLocationPage: {
+            count: vi.fn(async () => 0),
+            findMany: vi.fn(async () => []),
+        },
         $transaction: async (fn: (tx: unknown) => unknown) => fn(prisma),
         worldMap: {
             findMany: vi.fn(async () => []),

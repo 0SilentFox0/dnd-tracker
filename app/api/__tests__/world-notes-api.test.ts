@@ -25,6 +25,7 @@ vi.mock('@/lib/db', () => ({
         worldPosition: { findMany: vi.fn() },
         worldEnemyPin: { findMany: vi.fn(async () => []) },
         worldLayer: { findMany: vi.fn(async () => []) },
+        worldLocationPage: { findMany: vi.fn(async () => []) },
         worldReveal: { findMany: vi.fn() },
         worldNote: {
             findUnique: vi.fn(),
