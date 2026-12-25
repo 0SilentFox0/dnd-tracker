@@ -23,6 +23,19 @@ export interface AutoScatter {
     dispose(): void;
 }
 
+/** Scatters on this thread, measured. */
+function scatterHere(scene: TerrainScene, set: MaskSet): AutoColumns {
+    performance.clearMarks('terrain:scatter-start');
+    performance.clearMeasures('terrain:scatter');
+    performance.mark('terrain:scatter-start');
+
+    const auto = scatterColumns(set, scatterParamsOf(scene));
+
+    performance.measure('terrain:scatter', 'terrain:scatter-start');
+
+    return auto;
+}
+
 /** Automatic stamps of a world: which scatter is current, where it runs and when its result is shown. */
 export function createAutoScatter(
     worker: TerrainWorker,
@@ -69,14 +82,7 @@ export function createAutoScatter(
         feed.outdate();
         on.ground.reset();
         on.settled();
-        performance.clearMarks('terrain:scatter-start');
-        performance.clearMeasures('terrain:scatter');
-        performance.mark('terrain:scatter-start');
-
-        const auto = scatterColumns(set, scatterParamsOf(scene));
-
-        performance.measure('terrain:scatter', 'terrain:scatter-start');
-        show(auto);
+        show(scatterHere(scene, set));
     }
 
     async function settleAsync(onReady: () => void): Promise<void> {
@@ -128,10 +134,8 @@ export function createAutoScatter(
 
             if (!unseen || !dirty || !scene) return;
 
-            // the worker gets the masks while the stroke goes on, so its end sends only tiles; the answer itself is not for show
             unseen = false;
-            feed.request(scatterParamsOf(scene));
-            feed.outdate();
+            feed.prime(scatterParamsOf(scene));
         },
         settle,
         settleAsync,

@@ -33,6 +33,39 @@ export interface StampLayer {
     dispose(): void;
 }
 
+/** The drawn trees and mountains of a schematic world, made when a stamp asks for them: a painted world has none. */
+function createSpriteStore(onReplaced: () => void): (scene: TerrainScene, auto: AutoColumns) => Iterable<[string, TexImageSource]> {
+    let sprites: Map<string, TexImageSource> | null = null;
+
+    let madeFor = '';
+
+    return ({ style, seed }, auto) => {
+        const key = `${style}:${seed}`;
+
+        if (key !== madeFor) {
+            madeFor = key;
+            sprites = null;
+            // new sprites have the names of the old ones, and the place of a picture in the sheet shows in its pixels: no map depends on the one before
+            onReplaced();
+        }
+
+        if (!sprites && auto.names.some(isWorldSprite)) sprites = makeWorldSprites(style, seed);
+
+        return sprites ?? [];
+    };
+}
+
+function* uploadInParts(gl: WebGL2RenderingContext, target: WebGLTexture, sheet: AtlasSheet): Generator<void, void> {
+    reserveImage(gl, target, sheet);
+
+    for (const part of drawSheetInParts(sheet)) {
+        patchRows(gl, target, part, { premultiply: true });
+        yield;
+    }
+
+    patchImage(gl, target, [], ATLAS_TEXTURE);
+}
+
 /** The stamps in one atlas and one instanced draw; the program stays with the caller. */
 export function createStampLayer(gl: WebGL2RenderingContext, program: StampProgram): StampLayer {
     let atlas: WebGLTexture | null = null;
@@ -56,30 +89,11 @@ export function createStampLayer(gl: WebGL2RenderingContext, program: StampProgr
 
     let auto = NO_AUTO_STAMPS;
 
-    /** Null until a stamp asks for them: a painted world has none. */
-    let sprites: Map<string, TexImageSource> | null = null;
-
-    let spritesKey = '';
+    const spritesOf = createSpriteStore(() => cache.atlas.reset());
 
     function setAuto(next: AutoColumns): void {
         auto = next;
         dirty = true;
-    }
-
-    /** The drawn trees and mountains of a schematic world. */
-    function spritesOf({ style, seed }: TerrainScene): Iterable<[string, TexImageSource]> {
-        const key = `${style}:${seed}`;
-
-        if (key !== spritesKey) {
-            spritesKey = key;
-            sprites = null;
-            // new sprites have the names of the old ones, and the place of a picture in the sheet shows in its pixels: no map depends on the one before
-            cache.atlas.reset();
-        }
-
-        if (!sprites && auto.names.some(isWorldSprite)) sprites = makeWorldSprites(style, seed);
-
-        return sprites ?? [];
     }
 
     /** Built lazily, so the stamps of a load and the settle that follows it cost one atlas; null when nothing changed. */
@@ -97,7 +111,7 @@ export function createStampLayer(gl: WebGL2RenderingContext, program: StampProgr
 
         const batch =
             scene.mode === 'world'
-                ? buildStampBatch(scene, stamps, new Map([...images, ...spritesOf(scene)]), auto, ground, cache)
+                ? buildStampBatch(scene, stamps, new Map([...images, ...spritesOf(scene, auto)]), auto, ground, cache)
                 : buildStampBatch(scene, stamps, images, NO_AUTO_STAMPS, {}, cache);
 
         count = batch.count;
@@ -108,17 +122,6 @@ export function createStampLayer(gl: WebGL2RenderingContext, program: StampProgr
         }
 
         return { atlas, change: batch.change, data: batch.data };
-    }
-
-    function* uploadInParts(target: WebGLTexture, sheet: AtlasSheet): Generator<void, void> {
-        reserveImage(gl, target, sheet);
-
-        for (const part of drawSheetInParts(sheet)) {
-            patchRows(gl, target, part, { premultiply: true });
-            yield;
-        }
-
-        patchImage(gl, target, [], ATLAS_TEXTURE);
     }
 
     return {
@@ -161,7 +164,7 @@ export function createStampLayer(gl: WebGL2RenderingContext, program: StampProgr
 
             const { whole, added } = next.change;
 
-            if (whole) await inSlices(uploadInParts(next.atlas, whole));
+            if (whole) await inSlices(uploadInParts(gl, next.atlas, whole));
             else if (added.length > 0) patchImage(gl, next.atlas, added, ATLAS_TEXTURE);
 
             program.upload(next.data);

@@ -14,8 +14,22 @@ export interface AutoRows {
     merge(hand: readonly { y: number }[], write: (data: Float32Array, row: number, i: number) => void, atlas: StampAtlas, scene: TerrainScene): { data: Float32Array; count: number };
 }
 
-/** The automatic stamps of one scatter as rows of the instance buffer: placing a symbol among thousands of them changes a few. */
-export function createAutoRows(auto: AutoColumns): AutoRows {
+/** The first row at or below `y`; the rows go from the back of the map to its front. */
+function firstFrom(auto: AutoColumns, y: number): number {
+    let [lo, hi] = [0, auto.count];
+
+    while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+
+        if (auto.y[mid] < y) lo = mid + 1;
+        else hi = mid;
+    }
+
+    return lo;
+}
+
+/** Which automatic stamps the symbols placed by hand hide. */
+function createCover(auto: AutoColumns): { covered: Uint16Array; clearUnder: AutoRows['clearUnder'] } {
     const n = auto.count;
 
     /** How many symbols lie over the row. */
@@ -25,26 +39,55 @@ export function createAutoRows(auto: AutoColumns): AutoRows {
 
     let zonesFor = '';
 
-    let rows: { data: Float32Array; drawn: Uint8Array; key: string } | null = null;
-
-    const firstFrom = (y: number): number => {
-        let [lo, hi] = [0, n];
-
-        while (lo < hi) {
-            const mid = (lo + hi) >> 1;
-
-            if (auto.y[mid] < y) lo = mid + 1;
-            else hi = mid;
-        }
-
-        return lo;
-    };
-
     function cover({ x, y, r }: ClearZone, by: 1 | -1): void {
-        for (let row = firstFrom(y - r); row < n && auto.y[row] <= y + r; row++) {
+        for (let row = firstFrom(auto, y - r); row < n && auto.y[row] <= y + r; row++) {
             if (auto.f[row] !== NO_FLAG && (auto.x[row] - x) ** 2 + (auto.y[row] - y) ** 2 < r * r) covered[row] += by;
         }
     }
+
+    return {
+        covered,
+        clearUnder(stamps, { style, size }) {
+            const key = [style, size.w, size.h].join();
+
+            if (key !== zonesFor) {
+                zonesFor = key;
+                zones = new Map();
+                covered.fill(0);
+            }
+
+            for (const stamp of stamps) {
+                if (zones.has(stamp)) continue;
+
+                const zone = clearZoneOf(stamp, style, size);
+
+                zones.set(stamp, zone);
+
+                if (zone) cover(zone, 1);
+            }
+
+            const now = new Set(stamps);
+
+            if (zones.size === now.size) return;
+
+            for (const [stamp, zone] of zones) {
+                if (now.has(stamp)) continue;
+
+                zones.delete(stamp);
+
+                if (zone) cover(zone, -1);
+            }
+        },
+    };
+}
+
+/** The automatic stamps of one scatter as rows of the instance buffer: placing a symbol among thousands of them changes a few. */
+export function createAutoRows(auto: AutoColumns): AutoRows {
+    const n = auto.count;
+
+    const { covered, clearUnder } = createCover(auto);
+
+    let rows: { data: Float32Array; drawn: Uint8Array; key: string } | null = null;
 
     function rowsOf(atlas: StampAtlas, size: TerrainScene['size']) {
         const key = [atlas.version, size.w, size.h].join();
@@ -93,37 +136,7 @@ export function createAutoRows(auto: AutoColumns): AutoRows {
     }
 
     return {
-        clearUnder(stamps, { style, size }) {
-            const key = [style, size.w, size.h].join();
-
-            if (key !== zonesFor) {
-                zonesFor = key;
-                zones = new Map();
-                covered.fill(0);
-            }
-
-            for (const stamp of stamps) {
-                if (zones.has(stamp)) continue;
-
-                const zone = clearZoneOf(stamp, style, size);
-
-                zones.set(stamp, zone);
-
-                if (zone) cover(zone, 1);
-            }
-
-            const now = new Set(stamps);
-
-            if (zones.size === now.size) return;
-
-            for (const [stamp, zone] of zones) {
-                if (now.has(stamp)) continue;
-
-                zones.delete(stamp);
-
-                if (zone) cover(zone, -1);
-            }
-        },
+        clearUnder,
         names() {
             const first = new Float64Array(auto.names.length).fill(Infinity);
 
@@ -170,7 +183,7 @@ export function createAutoRows(auto: AutoColumns): AutoRows {
 
             hand.forEach(({ y }, i) => {
                 // at the same height the stamp placed by hand goes first
-                copyTo(firstFrom(y));
+                copyTo(firstFrom(auto, y));
                 write(data, out++, i);
             });
             copyTo(n);

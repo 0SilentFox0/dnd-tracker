@@ -15,6 +15,8 @@ export interface ScatterFeed {
     touch(set: MaskSet, dirty?: DirtyRect | null, only?: readonly number[] | null): void;
     /** Asks for the stamps of the masks as they are when the job starts; a request still waiting is replaced. */
     request(params: ScatterParams): void;
+    /** The worker gets the masks ahead of the next request, which then sends only tiles; the answer itself is not for show. */
+    prime(params: ScatterParams): void;
     /** The result of the running job must not be shown any more. */
     outdate(): void;
     /** Settles once nothing runs or waits; null when that is so already. */
@@ -116,6 +118,12 @@ export function createScatterFeed(
         }
     }
 
+    function request(params: ScatterParams): void {
+        wanted = params;
+
+        if (!busy) pending = drain();
+    }
+
     return {
         touch(next, dirty, only) {
             if (next !== set || !dirty) changes = null;
@@ -123,10 +131,10 @@ export function createScatterFeed(
 
             set = next;
         },
-        request(params) {
-            wanted = params;
-
-            if (!busy) pending = drain();
+        request,
+        prime(params) {
+            request(params);
+            version++;
         },
         outdate() {
             version++;
