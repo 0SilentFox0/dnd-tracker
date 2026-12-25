@@ -5,7 +5,11 @@ import {
     parseCellKey,
 } from '@/lib/utils/battle/grid/geometry';
 import { playableBounds } from '@/lib/utils/battle/grid/grid-window';
-import type { BattleMapConfig, TerrainCell } from '@/types/battle-grid';
+import type {
+    BattleMapConfig,
+    GridPoint,
+    TerrainCell,
+} from '@/types/battle-grid';
 
 const RIM = [-1, 0, 1];
 
@@ -20,18 +24,11 @@ interface Known {
     keepZones?: ReadonlySet<string>;
 }
 
-function withRim(cells: ReadonlySet<string>): ReadonlySet<string> {
-    const near = new Set(cells);
-
-    for (const key of cells) {
-        const { x, y } = parseCellKey(key);
-
-        for (const dy of RIM)
-            for (const dx of RIM) near.add(cellKey({ x: x + dx, y: y + dy }));
-    }
-
-    return near;
-}
+/** Asked per key in the way: a set of the whole rim would cost more than the map on a large field */
+const isAtRim = (cells: ReadonlySet<string>, { x, y }: GridPoint): boolean =>
+    RIM.some((dy) =>
+        RIM.some((dx) => cells.has(cellKey({ x: x + dx, y: y + dy })))
+    );
 
 /** The same list when nothing falls out, so that the layers memoised on it stay */
 function kept(
@@ -69,8 +66,6 @@ export function knownMap(
 ): BattleMapConfig {
     const grid = gridOf(map);
 
-    const near = rim ? withRim(cells) : cells;
-
     // the void around the field is no secret: a phone fits the map to what is left of it
     const { x: left, y: top, cols, rows } = playableBounds(map);
 
@@ -80,7 +75,10 @@ export function knownMap(
         return x >= left && y >= top && x < left + cols && y < top + rows;
     };
 
-    const isStandKnown = (key: string) => near.has(key) || !inField(key);
+    const isNear = (key: string) =>
+        cells.has(key) || (rim && isAtRim(cells, parseCellKey(key)));
+
+    const isStandKnown = (key: string) => isNear(key) || !inField(key);
 
     const isEdgeKnown = (edge: string) =>
         edgeCellsOf(grid, edge).some((cell) => cells.has(cellKey(cell)));
@@ -94,7 +92,7 @@ export function knownMap(
         terrain: keptRecord(
             map.terrain,
             (key, cell) =>
-                (standsInTheWay(cell) ? near : cells).has(key) ||
+                (standsInTheWay(cell) ? isNear(key) : cells.has(key)) ||
                 keepZones.has(cell.zoneId ?? '')
         ),
     };

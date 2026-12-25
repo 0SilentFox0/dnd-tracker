@@ -348,6 +348,22 @@ describe('what stands under a fog the DM opens by hand', () => {
         expectInStep(close);
     });
 
+    it('a zone whose caster passes to a player appears, though nothing else moved', () => {
+        const theirs = ps.map((p) =>
+            p.basicInfo.id === 'lich'
+                ? {
+                      ...p,
+                      basicInfo: { ...p.basicInfo, controlledBy: 'u-mate' },
+                  }
+                : p
+        );
+
+        const step = mutate(closed, at(under('reveal'), { ps: theirs }));
+
+        expect(mapPart(step.frame)).toHaveProperty('spellZones');
+        expectInStep(step);
+    });
+
     it('a door that opens under the fog tells nothing, and stands open once it is seen', () => {
         const ajar = { '9:4:e': { open: true } };
 

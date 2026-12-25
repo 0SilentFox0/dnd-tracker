@@ -78,6 +78,29 @@ const isUntouched = ({ before, after }: DeltaFog) =>
     !after.map?.sensors &&
     !after.map?.spellZones;
 
+const sameCells = (
+    a: ReadonlySet<string> | null,
+    b: ReadonlySet<string> | null
+) =>
+    a === b ||
+    (!!a && !!b && a.size === b.size && [...a].every((key) => b.has(key)));
+
+/** A composed map is made of the map, the open cells and whose each one is: with all three as before there is nothing to build twice */
+const isSameComposed = (
+    { before, after, beforeParticipants }: DeltaFog,
+    { was, now }: Sights,
+    participants: BattleParticipant[]
+) =>
+    before.map === after.map &&
+    was.mode === now.mode &&
+    beforeParticipants.length === participants.length &&
+    beforeParticipants.every(
+        ({ basicInfo }, i) =>
+            basicInfo.id === participants[i].basicInfo.id &&
+            basicInfo.controlledBy === participants[i].basicInfo.controlledBy
+    ) &&
+    sameCells(was.visible, now.visible);
+
 /** The records of a map the browser composes itself */
 function recordChange(
     scene: SceneDelta,
@@ -137,7 +160,8 @@ function fogFilterScene(
     if (was.mode === 'reveal' || now.mode === 'reveal') {
         const cut = { ...scene, ...NO_MAP_CHANGE };
 
-        if (isUntouched(fog)) return cut;
+        if (isUntouched(fog) || isSameComposed(fog, sight, participants))
+            return cut;
 
         const after = mapAfter && playerMap(mapAfter, has);
 
