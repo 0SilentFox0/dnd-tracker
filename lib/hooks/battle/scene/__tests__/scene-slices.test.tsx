@@ -96,6 +96,7 @@ const data = {
     dmControl: {},
     select: () => {},
     clickParticipant: () => {},
+    openParticipant: () => {},
     readBattle: () => undefined,
 };
 

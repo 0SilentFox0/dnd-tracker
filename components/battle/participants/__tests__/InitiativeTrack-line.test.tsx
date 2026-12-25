@@ -44,7 +44,7 @@ describe('InitiativeTrack line', () => {
         );
     });
 
-    it('click selects the participant', () => {
+    it('a click goes to the open aim or opens the participant, never past the aim', () => {
         const scene = fakeScene();
 
         const { container } = render(<InitiativeTrack />, {
@@ -53,7 +53,8 @@ describe('InitiativeTrack line', () => {
 
         fireEvent.click(container.querySelector('[data-current]') as Element);
 
-        expect(scene.value.select).toHaveBeenCalledWith('me');
+        expect(scene.value.openParticipant).toHaveBeenCalledWith('me');
+        expect(scene.value.select).not.toHaveBeenCalled();
     });
 
     it('shows the name of the active participant only', () => {

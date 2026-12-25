@@ -296,6 +296,7 @@ export function fakeScene(opts: FakeSceneOptions = {}) {
         selectedId: null,
         select: vi.fn(),
         clickParticipant: vi.fn(),
+        openParticipant: vi.fn(),
         intents: {
             attack: null,
             requestAttack: vi.fn(),

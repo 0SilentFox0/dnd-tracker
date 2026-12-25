@@ -76,7 +76,8 @@ function setup(
     );
 
     return {
-        click: (id: string) => act(() => result.current(id)),
+        click: (id: string) => act(() => result.current.clickParticipant(id)),
+        open: (id: string) => act(() => result.current.openParticipant(id)),
         select,
         requestAttack,
         notify,
@@ -148,10 +149,59 @@ describe('useParticipantClick', () => {
         click('gob');
         expect(onPick).toHaveBeenCalledWith('gob');
 
-        click('ally');
-        expect(onPick).toHaveBeenCalledTimes(1);
-        expect(select).toHaveBeenCalledWith('ally');
+        expect(select).not.toHaveBeenCalled();
         expect(requestAttack).not.toHaveBeenCalled();
+    });
+
+    describe.each(['click', 'open'] as const)('%s while a spell aims', (by) => {
+        const aiming = (entry: Partial<MapPick['targets'][number]> = {}) => {
+            const onPick = vi.fn();
+
+            const scene = setup({
+                mapPick: {
+                    casterId: 'me',
+                    targets: [{ id: 'gob', reachable: true, ...entry }],
+                    selectedIds: [],
+                    onPick,
+                },
+            });
+
+            return { ...scene, onPick };
+        };
+
+        it('picks the target of the spell and opens nothing', () => {
+            const scene = aiming();
+
+            scene[by]('gob');
+
+            expect(scene.onPick).toHaveBeenCalledWith('gob');
+            expect(scene.select).not.toHaveBeenCalled();
+            expect(scene.requestAttack).not.toHaveBeenCalled();
+        });
+
+        it('leaves no selection whose details would open over the dice', () => {
+            for (const [id, entry] of [
+                ['gob', { reachable: false }],
+                ['ally', {}],
+            ] as const) {
+                const scene = aiming(entry);
+
+                scene[by](id);
+
+                expect(scene.onPick).not.toHaveBeenCalled();
+                expect(scene.select).not.toHaveBeenCalled();
+                expect(scene.notify).toHaveBeenCalledTimes(1);
+            }
+        });
+    });
+
+    it('the initiative track opens details and never attacks', () => {
+        const scene = setup();
+
+        scene.open('gob');
+
+        expect(scene.select).toHaveBeenCalledWith('gob');
+        expect(scene.requestAttack).not.toHaveBeenCalled();
     });
 
     it.each([

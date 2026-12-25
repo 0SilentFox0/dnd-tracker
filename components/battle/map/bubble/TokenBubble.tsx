@@ -69,8 +69,8 @@ export function TokenBubble({ mapBusy = false }: { mapBusy?: boolean }) {
     const open = !!participant && !fallen && !blocked;
 
     useEffect(() => {
-        if (fallen || blocked) select(null);
-    }, [fallen, blocked, select]);
+        if (selectedId && (fallen || blocked)) select(null);
+    }, [selectedId, fallen, blocked, select]);
 
     const { attackReady } = intents;
 

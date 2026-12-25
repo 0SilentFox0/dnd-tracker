@@ -76,7 +76,7 @@ function setup(intents: Record<string, unknown> = {}) {
         </TooltipProvider>
     );
 
-    return { select, Wrapper };
+    return { select, value, Wrapper };
 }
 
 afterEach(cleanup);
@@ -145,6 +145,23 @@ describe('TokenBubble escape and tools', () => {
 
             expect(screen.queryByRole('dialog')).toBeNull();
             expect(document.querySelector('[data-token-bubble]')).toBeNull();
+        }
+    );
+
+    it.each(['mapAim', 'mapPick'])(
+        'a participant selected during %s is dropped, so the details do not open over the dice',
+        (key) => {
+            const { Wrapper, value, select } = setup({ [key]: {} });
+
+            value.selectedId = null;
+
+            const { rerender } = render(<TokenBubble />, { wrapper: Wrapper });
+
+            select.mockClear();
+            value.selectedId = 'orc';
+            rerender(<TokenBubble />);
+
+            expect(select).toHaveBeenCalledWith(null);
         }
     );
 });

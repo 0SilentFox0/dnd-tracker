@@ -68,6 +68,7 @@ export interface BattleSceneData {
     dmControl: DmControl;
     select(id: string | null): void;
     clickParticipant(id: string): void;
+    openParticipant(id: string): void;
     readBattle(): BattleScene | undefined;
     tileChunks?: TileLayerChunks;
     tileVersion?: number;

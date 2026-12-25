@@ -77,7 +77,7 @@ export const InitiativeTrack = memo(function InitiativeTrack({
         battle,
         turn: { queue: fullQueue },
         roster: { myParticipants },
-        select,
+        openParticipant: open,
     } = useBattleSceneData();
 
     const layout: QueueLayout = { compact, vertical, wrap };
@@ -165,7 +165,7 @@ export const InitiativeTrack = memo(function InitiativeTrack({
                         style={{ '--i': i } as CSSProperties}
                         type="button"
                         data-ux-tile
-                        onClick={() => select(e.participant.basicInfo.id)}
+                        onClick={() => open(e.participant.basicInfo.id)}
                         className={cn(
                             'shrink-0',
                             dragProps && 'cursor-grab touch-none'

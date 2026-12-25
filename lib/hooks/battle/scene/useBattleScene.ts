@@ -150,7 +150,7 @@ export function useBattleSceneValue(
 
     const anyPending = Object.values(actions).some((m) => m.isPending);
 
-    const clickParticipant = useParticipantClick(
+    const participantClicks = useParticipantClick(
         battle && derived
             ? {
                   battle,
@@ -183,7 +183,7 @@ export function useBattleSceneValue(
         playerView,
         selectedId,
         select,
-        clickParticipant,
+        ...participantClicks,
         intents,
         toast,
         result: { fx: resultFx, show: showResult },
