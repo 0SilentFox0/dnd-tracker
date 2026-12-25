@@ -1,7 +1,7 @@
 import { createPictureDesk } from './picture';
 
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
-import { pictureOffPage } from '@/lib/workers/picture-client';
+import { previewOffPage } from '@/lib/workers/picture-client';
 import { sharedTerrainWorker } from '@/lib/workers/terrain-client';
 import type { TerrainScene } from '@/types/terrain';
 
@@ -24,7 +24,7 @@ export async function renderTerrainPreview(
     const subject = { scene, masks, labels };
 
     try {
-        const image = (await pictureOffPage('preview', subject)) ?? (await desk.preview(subject, cancelled));
+        const image = (await previewOffPage(subject, cancelled)) ?? (await desk.preview(subject, cancelled));
 
         if (image) return image;
     } catch (error) {

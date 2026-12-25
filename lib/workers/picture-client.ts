@@ -30,8 +30,22 @@ export async function drawnOffPage<K extends PictureKind>(kind: K, params: Terra
     }
 }
 
-/** A whole map drawn in a worker; null when the page has to draw it. */
-export async function pictureOffPage<K extends 'preview' | 'bake'>(kind: K, subject: PictureSubject): Promise<TerrainJobResults[K] | null> {
-    // worlds and battle maps give their images straight to the GPU, which treats the bitmaps of a worker in another way
-    return subject.scene.mode === 'location' && !unable ? drawnOffPage(kind, { subject }) : null;
+let previews: Promise<unknown> = Promise.resolve();
+
+/** Previews wait here and not in the worker, which would draw also those that were given up. */
+function previewInTurn(subject: PictureSubject, cancelled: () => boolean): Promise<TerrainJobResults['preview'] | null> {
+    const turn = previews.then(() => (cancelled() ? null : drawnOffPage('preview', { subject })));
+
+    previews = turn;
+
+    return turn;
 }
+
+// worlds and battle maps give their images straight to the GPU, which treats the bitmaps of a worker in another way
+const drawable = ({ scene }: PictureSubject) => scene.mode === 'location' && !unable;
+
+/** A small picture of a map drawn in a worker; null when the page has to draw it, or when it is `cancelled`. */
+export const previewOffPage = async (subject: PictureSubject, cancelled: () => boolean) => (drawable(subject) ? previewInTurn(subject, cancelled) : null);
+
+/** The files of a map made in a worker; null when the page has to make them. */
+export const bakeOffPage = async (subject: PictureSubject) => (drawable(subject) ? drawnOffPage('bake', { subject }) : null);

@@ -2,7 +2,7 @@ import { bakeAnimMask, bakeTerrainImage, encodeWebp, type FrameEncoder } from '.
 import type { BakedMap, PictureSubject } from './picture';
 import type { TerrainRenderer } from './renderer';
 
-import { pictureOffPage } from '@/lib/workers/picture-client';
+import { bakeOffPage } from '@/lib/workers/picture-client';
 import { sharedTerrainWorker } from '@/lib/workers/terrain-client';
 
 /** Encodes in the worker, which takes the pixels over; where that is impossible or fails they are read again for this thread. */
@@ -22,7 +22,7 @@ export const encodeOffPage: FrameEncoder = async (read, quality) => {
 
 /** The files of a map, drawn in a worker where it can; `renderer` is the one of the editor, with the textures of the scene. */
 export async function bakeMap(subject: PictureSubject, renderer: TerrainRenderer): Promise<BakedMap> {
-    const made = await pictureOffPage('bake', subject);
+    const made = await bakeOffPage(subject);
 
     if (made) return made;
 
