@@ -1,5 +1,4 @@
 import { gunzipSync } from 'node:zlib';
-
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { importCampaign } from '@/lib/api/templates';

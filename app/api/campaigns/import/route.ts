@@ -16,8 +16,6 @@ import { errorResponse } from '@/lib/utils/api/api-response';
 import { handleApiError } from '@/lib/utils/api/error-handler';
 import { parseBody } from '@/lib/utils/api/parse-body';
 
-const ENVELOPE_BYTES = 4096;
-
 export async function POST(request: Request) {
     try {
         const authResult = await requireAuthUser();
@@ -26,15 +24,15 @@ export async function POST(request: Request) {
 
         const { userId, authUser } = authResult;
 
-        const body = await unpackImportRequest(request);
+        const unpacked = await unpackImportRequest(request);
 
-        if (body instanceof NextResponse) return body;
+        if (unpacked instanceof NextResponse) return unpacked;
 
         const data = await parseBody(
             importCampaignSchema,
-            body,
+            unpacked.request,
             API_ERRORS.BUNDLE_INVALID,
-            { maxBytes: MAX_BUNDLE_BYTES + ENVELOPE_BYTES }
+            { maxBytes: unpacked.maxBytes }
         );
 
         if (data instanceof NextResponse) return data;

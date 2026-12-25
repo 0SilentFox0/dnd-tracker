@@ -1,5 +1,5 @@
-import { gunzipSync } from 'node:zlib';
 import type { NextResponse } from 'next/server';
+import { gunzipSync } from 'node:zlib';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
@@ -9,12 +9,14 @@ import {
 import { errorResponse } from '@/lib/utils/api/api-response';
 import { readLimitedBodyBytes } from '@/lib/utils/api/read-limited-body';
 
-/** A gzipped import becomes a plain JSON request; any other request passes through. */
+const ENVELOPE_BYTES = 4096;
+
+/** A gzipped import becomes a plain JSON request; a plain one keeps the wire limit. */
 export async function unpackImportRequest(
     request: Request
-): Promise<Request | NextResponse> {
+): Promise<{ request: Request; maxBytes: number } | NextResponse> {
     if (request.headers.get('content-type') !== 'application/gzip')
-        return request;
+        return { request, maxBytes: MAX_IMPORT_WIRE_BYTES + ENVELOPE_BYTES };
 
     const packed = await readLimitedBodyBytes(request, MAX_IMPORT_WIRE_BYTES);
 
@@ -25,10 +27,13 @@ export async function unpackImportRequest(
             maxOutputLength: MAX_BUNDLE_BYTES,
         });
 
-        return new Request(request.url, {
-            method: 'POST',
-            body: new Uint8Array(json),
-        });
+        return {
+            request: new Request(request.url, {
+                method: 'POST',
+                body: new Uint8Array(json),
+            }),
+            maxBytes: MAX_BUNDLE_BYTES + ENVELOPE_BYTES,
+        };
     } catch (error) {
         return (error as NodeJS.ErrnoException).code === 'ERR_BUFFER_TOO_LARGE'
             ? errorResponse(API_ERRORS.BUNDLE_TOO_LARGE, 413)
