@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/button';
 import { FormField, LabeledInput } from '@/components/ui/labeled-input';
 import { SelectField } from '@/components/ui/select-field';
 import { WORLD_NAME_MAX } from '@/lib/constants/world';
-import { useNotify } from '@/lib/hooks/common';
+import { useNotify, useSingleFlight } from '@/lib/hooks/common';
 import { useNestedEntryMode, useTerrainEntryHost } from '@/lib/hooks/terrain-location';
 import { NEW_POINT, useNewMapAttach, useWorldMapUpload } from '@/lib/hooks/world';
 import { errorMessage } from '@/lib/utils/common/error-message';
@@ -139,15 +139,18 @@ function NewWorldMapDialogForm({
 
     const tt = entry.mode.mode === 'location' ? tLocation : tWorld;
 
-    const busy = uploading || editor.map.create.isPending;
+    // the upload, the new point and the map are one submit
+    const [submitting, setSubmitting] = useState(false);
+
+    const once = useSingleFlight();
+
+    const busy = submitting || uploading || editor.map.create.isPending;
 
     const pointOptions = attach.options.map((o) =>
         o.value === NEW_POINT ? { ...o, label: tn('newPoint') } : o
     );
 
-    const submit = async () => {
-        if (!file || !name.trim()) return;
-
+    const create = async (file: File) => {
         let image;
 
         setError(null);
@@ -180,6 +183,20 @@ function NewWorldMapDialogForm({
             if (target?.created && target.markerId)
                 void attach.release(target.markerId);
         }
+    };
+
+    const submit = async () => {
+        if (!file || !name.trim()) return;
+
+        await once(async () => {
+            setSubmitting(true);
+
+            try {
+                await create(file);
+            } finally {
+                setSubmitting(false);
+            }
+        });
     };
 
     return (

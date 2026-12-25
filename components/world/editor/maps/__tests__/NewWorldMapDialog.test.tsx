@@ -337,6 +337,19 @@ describe('NewWorldMapDialog', () => {
             expect(create).toHaveBeenCalledWith(expect.objectContaining({ parentMarkerId: 'm1' }));
         });
 
+        it('a second submit while the point is being made uploads nothing', async () => {
+            markerCreate.mockReturnValue(new Promise(() => {}));
+            renderDialog();
+            fireEvent.change(screen.getByLabelText(/Назва/), { target: { value: 'Острів' } });
+            pickFile();
+            submit();
+            await waitFor(() => expect(markerCreate).toHaveBeenCalled());
+            submit();
+
+            expect(upload).toHaveBeenCalledTimes(1);
+            expect(markerCreate).toHaveBeenCalledTimes(1);
+        });
+
         it('removes the just-created point when map creation fails', async () => {
             create.mockRejectedValue(new Error('x'));
             renderDialog();
