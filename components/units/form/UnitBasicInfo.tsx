@@ -106,7 +106,7 @@ export function UnitBasicInfo({
                         <NumberInput
                             id={field.key}
                             value={formData[field.key]}
-                            onChange={(value) =>
+                            onChange={(value: number | undefined) =>
                                 onChange({ [field.key]: value } as Partial<Unit>)
                             }
                             required={field.required}

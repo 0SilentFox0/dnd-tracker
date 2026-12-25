@@ -58,7 +58,7 @@ describe('UnitBasicInfo', () => {
                 onChange={onChange}
             />
         );
-        fireEvent.change(document.getElementById(key)!, {
+        fireEvent.change(document.getElementById(key) as HTMLElement, {
             target: { value: '' },
         });
 
