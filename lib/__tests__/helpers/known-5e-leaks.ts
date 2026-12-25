@@ -1,10 +1,22 @@
 import leaks from '@/ratchets/known-5e-leaks.json';
 
-/** Places where the core still forces a 5e concept on the d6pool base: name -> `file#text` of the code that does it. */
-export const KNOWN_5E_LEAKS: Record<string, Record<string, string>> = leaks;
+/**
+ * Places where the core still forces a 5e concept on the d6pool base: name -> `file#text` of the code that does it.
+ * `storage` is columns and stored keys, `behaviour` is what the core asks of a system or does itself.
+ */
+export const KNOWN_5E_LEAKS: Record<string, Record<string, string>> = {
+    ...leaks.storage,
+    ...leaks.behaviour,
+};
 
-export const leaksOf = (group: keyof typeof leaks): string[] =>
-    Object.keys(KNOWN_5E_LEAKS[group]).sort();
+export const LEAK_SECTIONS: Record<
+    keyof typeof leaks,
+    Record<string, Record<string, string>>
+> = leaks;
+
+export const leaksOf = (
+    group: keyof typeof leaks.storage | keyof typeof leaks.behaviour
+): string[] => Object.keys(KNOWN_5E_LEAKS[group]).sort();
 
 /** Keys of a core object that are not listed as system-neutral, with a prefix for nested ones */
 export const foreignKeys = (

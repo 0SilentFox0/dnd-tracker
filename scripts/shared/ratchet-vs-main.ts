@@ -78,6 +78,29 @@ const longFunctionGrowth = (
     return null;
 };
 
+const LEAKS_FILE = 'ratchets/known-5e-leaks.json';
+
+/** A leak moved from stored shapes to behaviour keeps the size of the file */
+const leakSectionGrowth = (
+    name: string,
+    current: unknown,
+    base: unknown
+): Growth | null => {
+    for (const section of ['storage', 'behaviour']) {
+        const before = (base as Record<string, unknown>)[section];
+
+        if (before === undefined) continue;
+
+        const b = ratchetSize(before);
+
+        const c = ratchetSize((current as Record<string, unknown>)[section] ?? {});
+
+        if (c > b) return { name, what: section, base: b, current: c };
+    }
+
+    return null;
+};
+
 export const ratchetGrowth = (
     name: string,
     current: unknown,
@@ -102,6 +125,8 @@ export const ratchetGrowth = (
     const c = sizeOf(current);
 
     if (c > b) return { name, base: b, current: c };
+
+    if (name === LEAKS_FILE) return leakSectionGrowth(name, current, base);
 
     return name === FUNCTION_LENGTH_FILE
         ? longFunctionGrowth(name, current, base)

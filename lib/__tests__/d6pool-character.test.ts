@@ -15,6 +15,7 @@ import { d6poolCampaign } from './helpers/d6pool-campaign';
 import {
     foreignKeys,
     KNOWN_5E_LEAKS,
+    LEAK_SECTIONS,
     leaksOf,
 } from './helpers/known-5e-leaks';
 
@@ -373,6 +374,29 @@ describe('KNOWN_5E_LEAKS', () => {
         );
 
         expect(stubs.sort()).toEqual(leaksOf('contract'));
+    });
+
+    it('keeps stored shapes apart from behaviour', () => {
+        const groups = (section: 'storage' | 'behaviour') =>
+            Object.keys(LEAK_SECTIONS[section]).sort();
+
+        expect(Object.keys(LEAK_SECTIONS).sort()).toEqual([
+            'behaviour',
+            'storage',
+        ]);
+        expect(groups('storage')).toEqual([
+            'heroDefaults',
+            'heroRow',
+            'participant',
+            'unitRow',
+        ]);
+        expect(groups('behaviour')).toEqual([
+            'attackBody',
+            'contract',
+            'rest',
+            'sheet',
+            'ui',
+        ]);
     });
 
     it('points at code that exists', () => {

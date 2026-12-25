@@ -101,6 +101,26 @@ describe('ratchets of the audit', () => {
             ratchetGrowth(leaks, { ...base, ui: { cr: 'x.tsx#cr' } }, base)
         ).toMatchObject({ base: 1, current: 2 });
     });
+
+    it('lets neither section of the 5e leaks grow at the cost of the other', () => {
+        const leaks = 'ratchets/known-5e-leaks.json';
+
+        const base = {
+            storage: { heroRow: { level: 'a#level', cr: 'a#cr' } },
+            behaviour: { ui: {} },
+        };
+
+        expect(
+            ratchetGrowth(
+                leaks,
+                {
+                    storage: { heroRow: {} },
+                    behaviour: { ui: { cr: 'x#cr' } },
+                },
+                base
+            )
+        ).toMatchObject({ what: 'behaviour', base: 0, current: 1 });
+    });
 });
 
 describe('growthTrailers', () => {
