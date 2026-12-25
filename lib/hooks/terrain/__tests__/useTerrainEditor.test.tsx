@@ -101,6 +101,73 @@ describe('useTerrainEditor', () => {
         expect(at(masks, 40, 50)).toBe(255);
     });
 
+    describe('unsaved state', () => {
+        const save = (hook: ReturnType<typeof setup>['hook']) => {
+            const point = hook.result.current.savePoint();
+
+            act(() => hook.result.current.markSaved(point));
+        };
+
+        it('is clean once every stroke is undone, dirty again after redo', () => {
+            const { hook } = setup();
+
+            stroke(hook, 20, 60);
+            act(() => hook.result.current.undo());
+            expect(hook.result.current.dirty).toBe(false);
+
+            act(() => hook.result.current.redo());
+            expect(hook.result.current.dirty).toBe(true);
+        });
+
+        it('moves the clean point with a save', () => {
+            const { hook } = setup();
+
+            stroke(hook, 20, 60);
+            save(hook);
+            expect(hook.result.current.dirty).toBe(false);
+
+            act(() => hook.result.current.undo());
+            expect(hook.result.current.dirty).toBe(true);
+
+            act(() => hook.result.current.redo());
+            expect(hook.result.current.dirty).toBe(false);
+        });
+
+        it('stays dirty over a change that no undo step holds', () => {
+            const { hook } = setup();
+
+            stroke(hook, 20, 60);
+            act(() => hook.result.current.api.updateScene({ seed: 99 }, { undoable: false }));
+            act(() => hook.result.current.undo());
+
+            expect(hook.result.current.dirty).toBe(true);
+        });
+
+        it('a save that failed may have got through: nothing reads as clean until the next one', () => {
+            const { hook } = setup();
+
+            stroke(hook, 20, 60);
+            act(() => hook.result.current.forgetSaved());
+            act(() => hook.result.current.undo());
+
+            expect(hook.result.current.dirty).toBe(true);
+        });
+
+        it('a save taken in the middle of a stroke is no clean point', () => {
+            const { hook } = setup();
+
+            act(() => hook.result.current.pointer.down({ x: 20, y: 50 }));
+
+            const point = hook.result.current.savePoint();
+
+            act(() => hook.result.current.pointer.up({ x: 60, y: 50 }));
+            act(() => hook.result.current.markSaved(point));
+            act(() => hook.result.current.undo());
+
+            expect(hook.result.current.dirty).toBe(true);
+        });
+    });
+
     it('undo and redo report only the tiles and masks they changed', () => {
         const { hook, onMasksChanged } = setup();
 

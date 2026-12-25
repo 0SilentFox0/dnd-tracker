@@ -1,8 +1,8 @@
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 
 import type { TerrainDraft } from './useTerrainDraft';
 
-import { createHistory, type HistoryStep, stepsOf } from '@/lib/utils/terrain/history';
+import { type HistoryStep, stepsOf } from '@/lib/utils/terrain/history';
 import { type DirtyRect, unionRects } from '@/lib/utils/terrain/mask/brush';
 import { applyDiff, TILE } from '@/lib/utils/terrain/mask/tiles';
 
@@ -11,7 +11,7 @@ export function useTerrainHistory(
     draft: TerrainDraft,
     onMasksChanged?: (dirty: DirtyRect | null, masks: readonly number[]) => void
 ) {
-    const [history] = useState(() => createHistory());
+    const { history } = draft;
 
     /** Steps of the stroke being drawn; null between strokes. */
     const pending = useRef<HistoryStep[] | null>(null);

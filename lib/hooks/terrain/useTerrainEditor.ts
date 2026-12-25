@@ -70,7 +70,7 @@ export function useTerrainEditor({
 }: Args) {
     const draft = useTerrainDraft(scene, masks);
 
-    const { sceneDraft, maskSet, dirty, dirtyMasks, revision, markSaved } = draft;
+    const { sceneDraft, maskSet, dirty, dirtyMasks, revision, markSaved, forgetSaved } = draft;
 
     const [tool, setTool] = useState<string>(initialTool);
 
@@ -173,6 +173,8 @@ export function useTerrainEditor({
         maskSet,
         dirtyMasks,
         revision,
+        savePoint: () => draft.savePoint(drawing.current),
         markSaved,
+        forgetSaved,
     };
 }

@@ -172,8 +172,8 @@ describe('useTerrainEditor: golden script', () => {
             step('redo some', (e) => {
                 for (let i = 0; i < 6; i++) e.redo();
             });
-            step('saved', (e) => e.markSaved(e.revision()));
-            step('saved an older revision', (e) => e.markSaved(e.revision() - 1));
+            step('saved', (e) => e.markSaved(e.savePoint()));
+            step('saved an older revision', (e) => e.markSaved({ ...e.savePoint(), revision: e.revision() - 1, mask: null }));
             step('silent update', (e) => e.api.updateScene({ seed: 8 }, { undoable: false }));
             step('update from outside', (e) => e.api.updateScene({ seed: 9 }));
 

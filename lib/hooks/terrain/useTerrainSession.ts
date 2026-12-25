@@ -44,7 +44,7 @@ interface Args {
     owner: TerrainOwnerRef | null;
     editor: Pick<
         ReturnType<typeof useTerrainEditor>,
-        'api' | 'maskSet' | 'dirty' | 'dirtyMasks' | 'revision' | 'markSaved'
+        'api' | 'maskSet' | 'dirty' | 'dirtyMasks' | 'revision' | 'savePoint' | 'markSaved' | 'forgetSaved'
     >;
     /** Null while there is nothing to bake with: the scene is saved and the bake waits for a retry. */
     renderer: TerrainRenderer | null;
@@ -119,7 +119,7 @@ export function useTerrainSession({ owner, editor, renderer, mount, on }: Args) 
     };
 
     const saveAndBake = async (overwrite = false) => {
-        const revision = editor.revision();
+        const point = editor.savePoint();
 
         const { scene } = editor.api;
 
@@ -131,10 +131,13 @@ export function useTerrainSession({ owner, editor, renderer, mount, on }: Args) 
 
         const battleSave = await mount?.battleSave?.({ scene, masks, coverage, overwrite });
 
-        const record = await save({ scene, masks, dirtyMasks, battleSave }, resolved);
+        const record = await save({ scene, masks, dirtyMasks, battleSave }, resolved).catch((error: unknown) => {
+            editor.forgetSaved();
+            throw error;
+        });
 
-        savedRevision.current = revision;
-        editor.markSaved(revision);
+        savedRevision.current = point.revision;
+        editor.markSaved(point);
         setEverSaved(true);
         mount?.onSaved?.(record);
 

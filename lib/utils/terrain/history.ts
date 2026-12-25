@@ -14,6 +14,8 @@ export type HistoryEntry = HistoryStep | { kind: 'stroke'; steps: readonly Histo
 
 export const stepsOf = (e: HistoryEntry): readonly HistoryStep[] => (e.kind === 'stroke' ? e.steps : [e]);
 
+const writesMasks = (e: HistoryEntry) => stepsOf(e).some((step) => step.kind === 'mask');
+
 const POINTER_BYTES = 8;
 
 const jsonBytes = (value: unknown) => (JSON.stringify(value)?.length ?? 0) * 2;
@@ -43,7 +45,12 @@ const stepBytes = (step: HistoryStep): number =>
 const entryBytes = (e: HistoryEntry): number => stepsOf(e).reduce((n, step) => n + stepBytes(step), 0);
 
 export function createHistory(budgetBytes = 64 * 2 ** 20) {
-    const entries: { e: HistoryEntry; size: number }[] = [];
+    const entries: { e: HistoryEntry; size: number; id: number }[] = [];
+
+    let lastId = 0;
+
+    // the newest mask step that fell out of the budget: it stays applied
+    let evictedMask = 0;
 
     let cursor = 0;
 
@@ -57,11 +64,17 @@ export function createHistory(budgetBytes = 64 * 2 ** 20) {
 
             const size = entryBytes(e);
 
-            entries.push({ e, size });
+            entries.push({ e, size, id: ++lastId });
             bytes += size;
 
             while (entries.length > 0 && bytes > budgetBytes) {
-                bytes -= entries.shift()?.size ?? 0;
+                const oldest = entries.shift();
+
+                if (!oldest) break;
+
+                bytes -= oldest.size;
+
+                if (writesMasks(oldest.e)) evictedMask = oldest.id;
             }
 
             cursor = entries.length;
@@ -71,6 +84,12 @@ export function createHistory(budgetBytes = 64 * 2 ** 20) {
         },
         redo(): HistoryEntry | null {
             return cursor < entries.length ? entries[cursor++].e : null;
+        },
+        /** Equal marks mean equal mask pixels, as far as the steps tell. */
+        maskMark(): number {
+            for (let i = cursor - 1; i >= 0; i--) if (writesMasks(entries[i].e)) return entries[i].id;
+
+            return evictedMask;
         },
         get canUndo() {
             return cursor > 0;

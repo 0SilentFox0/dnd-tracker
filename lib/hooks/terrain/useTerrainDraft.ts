@@ -2,8 +2,24 @@ import { useRef, useState } from 'react';
 
 import { MAX_TERRAIN_MATERIALS } from './editor-types';
 
+import { jsonEqual } from '@/lib/utils/common/stable-stringify';
+import { createHistory } from '@/lib/utils/terrain/history';
 import { growMaskSet, type MaskSet } from '@/lib/utils/terrain/mask/layers';
 import type { MaterialId, TerrainScene } from '@/types/terrain';
+
+export interface SavePoint {
+    revision: number;
+    scene: TerrainScene;
+    /** Null while a stroke is drawn: its pixels belong to no step yet. */
+    mask: number | null;
+}
+
+// a material appended for a stroke that was taken back has no pixels once the mask marks agree
+function sameScene(now: TerrainScene, saved: TerrainScene): boolean {
+    const materials = now.materials.slice(0, saved.materials.length);
+
+    return jsonEqual({ ...now, materials }, saved);
+}
 
 /** The edited scene with its masks, and what has changed in them since the last save. */
 export function useTerrainDraft(scene: TerrainScene, masks: MaskSet) {
@@ -18,6 +34,14 @@ export function useTerrainDraft(scene: TerrainScene, masks: MaskSet) {
     const revision = useRef(0);
 
     const [dirty, setDirty] = useState(false);
+
+    const [history] = useState(() => createHistory());
+
+    /** What the store holds; null when that is not known. */
+    const saved = useRef<SavePoint | null>({ revision: 0, scene, mask: 0 });
+
+    const differs = () =>
+        !saved.current || saved.current.mask !== history.maskMark() || !sameScene(sceneRef.current, saved.current.scene);
 
     const [, bump] = useState(0);
 
@@ -36,7 +60,7 @@ export function useTerrainDraft(scene: TerrainScene, masks: MaskSet) {
     };
 
     const markChanged = () => {
-        setDirty(true);
+        setDirty(differs());
         bump((n) => n + 1);
     };
 
@@ -86,8 +110,22 @@ export function useTerrainDraft(scene: TerrainScene, masks: MaskSet) {
         },
         /** Grows with every scene or mask change; equal values mean nothing changed in between. */
         revision: () => revision.current,
-        /** Clears `dirty` unless something changed after the saved revision. */
-        markSaved: (saved: number) => setDirty(revision.current !== saved),
+        history,
+        savePoint: (midStroke: boolean): SavePoint => ({
+            revision: revision.current,
+            scene: sceneRef.current,
+            mask: midStroke ? null : history.maskMark(),
+        }),
+        /** `dirty` stays only for what differs from the saved point. */
+        markSaved: (point: SavePoint) => {
+            saved.current = point;
+            setDirty(revision.current !== point.revision && differs());
+        },
+        /** After a save that did not answer "saved": what is stored is not known. */
+        forgetSaved: () => {
+            saved.current = null;
+            setDirty(true);
+        },
     };
 }
 
