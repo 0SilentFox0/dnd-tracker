@@ -3,6 +3,7 @@ import { gridOf } from '@/lib/utils/battle/grid/geometry';
 import { mapSize, UNIT } from '@/lib/utils/battle/grid/layout';
 import type { MapDims } from '@/lib/utils/battle/map-art/scene';
 import { clamp } from '@/lib/utils/common/clamp';
+import type { BattleMapConfig } from '@/types/battle-grid';
 
 export const BAKE = {
     maxSidePx: 8192,
@@ -59,3 +60,23 @@ export function bakedBackgroundSpan(map: MapDims): {
         backgroundRows: size.height / (UNIT * ky),
     };
 }
+
+type PlacedPicture = MapDims &
+    Pick<BattleMapConfig, 'backgroundCols' | 'backgroundRows' | 'gridOffset'>;
+
+const near = (a: number | undefined, b: number) => a !== undefined && Math.abs(a - b) < 1e-6;
+
+/** Whether the picture lies exactly over the grid, as a picture baked for this size and kind of grid does. */
+export function coversMap(map: PlacedPicture): boolean {
+    const span = bakedBackgroundSpan(map);
+
+    return (
+        !map.gridOffset?.x &&
+        !map.gridOffset?.y &&
+        near(map.backgroundCols, span.backgroundCols) &&
+        near(map.backgroundRows, span.backgroundRows)
+    );
+}
+
+export const showsBaked = (map: PlacedPicture & Pick<BattleMapConfig, 'artBaked'>): boolean =>
+    !!map.artBaked && coversMap(map);

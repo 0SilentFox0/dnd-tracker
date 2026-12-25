@@ -178,7 +178,8 @@ export async function bakeTerrain(
         const releasedImages = await binding.applyBake(
             tx,
             mapIdOf(owner),
-            input
+            input,
+            scene
         );
 
         const updated = await tx.terrainArt.update({

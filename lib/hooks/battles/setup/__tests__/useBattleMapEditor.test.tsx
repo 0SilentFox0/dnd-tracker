@@ -12,6 +12,7 @@ import {
 import { DEFAULT_BATTLE_MAP } from '@/lib/constants/battle';
 import { MAP_LIMITS } from '@/lib/constants/map-limits';
 import { allInteriorEdges } from '@/lib/utils/battle/grid';
+import type { BattleMapConfig } from '@/types/battle-grid';
 
 describe('useBattleMapEditor', () => {
     it('вимкнено → value null; увімкнено → дефолт', () => {
@@ -574,5 +575,46 @@ describe('useBattleMapEditor', () => {
         );
         act(() => result.current.actions.setBackground('/maps/other.png'));
         expect(result.current.state.map.startZones).toBeUndefined();
+    });
+});
+
+describe('a baked picture in the setup of a battle', () => {
+    const baked: BattleMapConfig = {
+        cols: 16,
+        rows: 14,
+        background: 'https://cdn.test/baked.webp',
+        backgroundCols: 16,
+        backgroundRows: 14,
+        opacity: 1,
+        walls: ['1:1:e'],
+        artBaked: true,
+    };
+
+    it('stays on its cells when the size changes', () => {
+        const { result } = renderHook(() => useBattleMapEditor(baked));
+
+        act(() => result.current.actions.setSize(22, 14));
+
+        expect(result.current.state.map).toEqual({ ...baked, cols: 22 });
+    });
+
+    it('a plain picture is still fitted to the new size', () => {
+        const { artBaked: _baked, ...photo } = baked;
+
+        const { result } = renderHook(() => useBattleMapEditor(photo));
+
+        act(() => result.current.actions.setSize(22, 14));
+
+        expect(result.current.state.map).not.toHaveProperty('backgroundCols');
+        expect(result.current.state.map).not.toHaveProperty('backgroundRows');
+    });
+
+    it('another picture is not a baked one', () => {
+        const { result } = renderHook(() => useBattleMapEditor(baked));
+
+        act(() => result.current.actions.setBackground('https://cdn.test/photo.webp'));
+
+        expect(result.current.state.map.artBaked).toBeUndefined();
+        expect(result.current.state.map.walls).toEqual(['1:1:e']);
     });
 });

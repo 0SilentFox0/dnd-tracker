@@ -1,9 +1,11 @@
 import type { Prisma } from '@prisma/client';
 import { isDeepStrictEqual } from 'node:util';
 
+import { assembleGeometry, chunksToRecord } from '../assemble';
 import {
     chunkRowsWithTiles,
     conflict,
+    type Header,
     payloadOf,
     plain,
     type Released,
@@ -14,10 +16,12 @@ import { isSavedBy, signed, versionContent } from './version-payload';
 
 import { prisma } from '@/lib/db';
 import type { BattleMapSaveInput } from '@/lib/schemas/battle-maps';
+import { storedRecord } from '@/lib/schemas/stored-json';
 import {
     backgroundOf,
     removeUnreferencedBackgrounds,
 } from '@/lib/server/battle-maps/background-cleanup';
+import { type BakedOptions, withStoredPicture } from '@/lib/utils/battle/map-art/stored-picture';
 import type { BattleMapBrief } from '@/types/battle-map';
 
 export async function pruneMapVersions(
@@ -47,42 +51,12 @@ export async function saveMapTx(
     tx: Prisma.TransactionClient,
     mapId: string,
     rawInput: BattleMapSaveInput,
-    opts: { artBaked?: boolean; terrainBaked?: boolean } = {}
+    opts: BakedOptions = {}
 ): Promise<{ brief: BattleMapBrief; released: Released }> {
     const current = await tx.battleMap.findUniqueOrThrow({
         where: { id: mapId },
         select: { mapVersion: true, header: true, campaignId: true },
     });
-
-    const currentHeader = (current.header ?? {}) as {
-        artBaked?: unknown;
-        terrainBaked?: unknown;
-        background?: unknown;
-    };
-
-    const keepBaked =
-        currentHeader.artBaked === true &&
-        rawInput.map.background === currentHeader.background;
-
-    const { artBaked: _drop, terrainBaked: _dropTerrain, terrainAnimUrl: animUrl, ...mapRest } = rawInput.map;
-
-    const baked = opts.artBaked ?? keepBaked;
-
-    const terrainBaked = baked && (opts.terrainBaked ?? (keepBaked && currentHeader.terrainBaked === true));
-
-    const input = {
-        ...rawInput,
-        map: baked
-            ? {
-                  ...mapRest,
-                  artBaked: true as const,
-                  ...(terrainBaked ? { terrainBaked: true as const } : {}),
-                  ...(animUrl ? { terrainAnimUrl: animUrl } : {}),
-              }
-            : mapRest,
-    };
-
-    const { header, chunks, headerJson, payloadJson } = payloadOf(input);
 
     const released: Released = {
         campaignId: current.campaignId,
@@ -95,13 +69,23 @@ export async function saveMapTx(
         where: { mapId_version: { mapId, version: base } },
     });
 
-    if (input.expectedVersion !== base && !isSavedBy(snapshot, input.saveId))
+    if (rawInput.expectedVersion !== base && !isSavedBy(snapshot, rawInput.saveId))
         throw conflict();
 
     const oldRows = await tx.battleMapChunk.findMany({
         where: { mapId },
         select: { cx: true, cy: true, data: true, tileLayers: true },
     });
+
+    const stored = storedRecord<Header>().parse(current.header ?? {});
+
+    const input = withStoredPicture(
+        rawInput,
+        { header: stored, edges: () => assembleGeometry(stored, chunksToRecord(oldRows)) },
+        opts
+    );
+
+    const { header, chunks, headerJson, payloadJson } = payloadOf(input);
 
     const tileLayers = tileLayersFromRows(oldRows);
 

@@ -9,6 +9,7 @@ import { applyTerrain, replaceTerrain } from './terrain';
 import { parseEdgeKey } from './walls';
 
 import { MAP_LIMITS } from '@/lib/constants/map-limits';
+import { afterEdges } from '@/lib/utils/battle/map-art/baked-flags';
 import { maxEdgesFor } from '@/lib/utils/battle/map-storage/limits';
 import { clamp } from '@/lib/utils/common/clamp';
 import type {
@@ -157,10 +158,13 @@ export function resizeMap(
         }
     );
 
-    return withDoors(
-        resized,
-        Object.fromEntries(
-            Object.entries(map.doors ?? {}).filter(([edge]) => edgeInside(edge))
+    return afterEdges(
+        map,
+        withDoors(
+            resized,
+            Object.fromEntries(
+                Object.entries(map.doors ?? {}).filter(([edge]) => edgeInside(edge))
+            )
         )
     );
 }
@@ -247,7 +251,7 @@ export function paintEdges(
     }
 
     return {
-        map: withDoors(withEdges(map, { walls, bars }), doors),
+        map: afterEdges(map, withDoors(withEdges(map, { walls, bars }), doors)),
         overflow: false,
     };
 }
@@ -280,7 +284,7 @@ export function paintDoors(
     const bars = (map.bars ?? []).filter((e) => !gone.has(e));
 
     return {
-        map: withDoors(withEdges(map, { walls, bars }), doors),
+        map: afterEdges(map, withDoors(withEdges(map, { walls, bars }), doors)),
         overflow: false,
     };
 }

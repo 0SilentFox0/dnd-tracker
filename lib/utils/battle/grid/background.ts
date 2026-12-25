@@ -94,16 +94,18 @@ export function backgroundBox(
     if (map.backgroundCols && aspect) {
         const span = gridMetrics(grid).size(map);
 
-        const fillTo = (size: number, edge: number, full: number) => {
+        const fillTo = (size: number, edge: number, full: number, step: number) => {
             const gap = full - (edge + size);
 
-            return gap > 0 && gap < cellPx ? size + gap : size;
+            // a whole step is a column the picture does not have, never a gap; the sizes are not exact
+            return gap > 0 && gap < step * 0.999 ? size + gap : size;
         };
 
         const width = fillTo(
             map.backgroundCols * cellPx * kx,
             left,
-            (span.width / UNIT) * cellPx
+            (span.width / UNIT) * cellPx,
+            cellPx * kx
         );
 
         const height = map.backgroundRows
@@ -111,7 +113,8 @@ export function backgroundBox(
             : fillTo(
                   map.backgroundCols * cellPx * kx * aspect,
                   top,
-                  (span.height / UNIT) * cellPx
+                  (span.height / UNIT) * cellPx,
+                  cellPx * ky
               );
 
         return { left, top, width, height };

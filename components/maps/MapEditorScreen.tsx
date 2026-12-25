@@ -55,12 +55,25 @@ function EditorBody({
     );
 }
 
+/** A saved map can still have a picture of what it was before: that is said instead of a plain "saved". */
+function useSavedText({ editor, save, terrain }: ReturnType<typeof useMapEditorSession>['art']) {
+    const t = useTranslations('maps.editor');
+
+    const tTerrain = useTranslations('terrainEntry');
+
+    if (terrain.resized) return tTerrain('resized');
+
+    return editor.active && !editor.isDirty && save.needsBake ? t('art.bakeStale') : t('saved');
+}
+
 function EditorContent(session: MapEditorSessionInput) {
     const t = useTranslations('maps.editor');
 
     const text = useText();
 
     const { draft, art, workspace, tileSave } = useMapEditorSession(session);
+
+    const savedText = useSavedText(art);
 
     const [fullscreen, setFullscreen] = useState(false);
 
@@ -134,7 +147,7 @@ function EditorContent(session: MapEditorSessionInput) {
                         : art.editor.notice
                           ? text(art.editor.notice)
                           : draft.justSaved
-                            ? t('saved')
+                            ? savedText
                             : null
                 }
                 canvas={

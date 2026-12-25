@@ -65,6 +65,52 @@ describe('mergeLibraryHeader', () => {
         ).toBe('lib.png');
     });
 
+    describe('a picture and its scale go together', () => {
+        const picture = (url: string, cols: number): Partial<BattleMapConfig> => ({
+            background: url,
+            backgroundCols: cols,
+            backgroundRows: 10,
+        });
+
+        const baked = (url: string, cols: number): BattleMapConfig => ({
+            ...base,
+            ...picture(url, cols),
+            artBaked: true,
+        });
+
+        it('a picture baked anew in the library replaces the one of the battle whole', () => {
+            const out = mergeLibraryHeader(
+                baked('old.png', 10),
+                { ...baked('new.png', 16), cols: 16 },
+                { ...base, background: 'battle.png' }
+            );
+
+            expect(out).toEqual({ ...baked('new.png', 16), cols: 16 });
+        });
+
+        it('a picture put in the battle keeps its own scale and is never taken for a baked one', () => {
+            const old = { ...base, ...picture('old.png', 10) };
+
+            const out = mergeLibraryHeader(
+                old,
+                { ...old, artBaked: true, gridOffset: { x: 0.5, y: 0 } },
+                { ...base, background: 'battle.png' }
+            );
+
+            expect(out).toEqual({ ...base, background: 'battle.png' });
+        });
+
+        it('a scale changed in the library reaches the same picture in the battle', () => {
+            const out = mergeLibraryHeader(
+                { ...base, ...picture('old.png', 10) },
+                { ...base, ...picture('old.png', 12) },
+                { ...base, ...picture('old.png', 10) }
+            );
+
+            expect(out.backgroundCols).toBe(12);
+        });
+    });
+
     it('weather, motion і spellZones завжди бойові', () => {
         const out = mergeLibraryHeader(
             base,

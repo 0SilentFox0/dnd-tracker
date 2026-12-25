@@ -6,12 +6,20 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MapEditorScreen } from '../MapEditorScreen';
 
 import { ConfirmProvider } from '@/components/ui/confirm-dialog';
-import { getBattleMap, getBattleMapTiles, getMapArt } from '@/lib/api/battle-maps';
+import {
+    getBattleMap,
+    getBattleMapTiles,
+    getMapArt,
+    saveMapArt,
+    updateBattleMap,
+} from '@/lib/api/battle-maps';
 import { getTerrainScene } from '@/lib/api/terrain';
+import { bakeAndUpload } from '@/lib/hooks/battle-maps/map-art-editor/bakeAndUpload';
 import { terrainKeys } from '@/lib/hooks/terrain/keys';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 import { emptyScene as emptyArt } from '@/lib/utils/battle/map-art/scene';
+import { BakeError } from '@/lib/utils/canvas/map-art/bake';
 import { emptyScene } from '@/lib/utils/terrain/scene';
 
 enableRealIntl();
@@ -31,7 +39,10 @@ vi.mock('@/lib/api/battle-maps', async (orig) => ({
     getBattleMap: vi.fn(),
     getBattleMapTiles: vi.fn(),
     getMapArt: vi.fn(),
+    saveMapArt: vi.fn(),
+    updateBattleMap: vi.fn(),
 }));
+vi.mock('@/lib/hooks/battle-maps/map-art-editor/bakeAndUpload', () => ({ bakeAndUpload: vi.fn() }));
 vi.mock('@/lib/api/terrain', async (orig) => ({
     ...(await orig<object>()),
     getTerrainScene: vi.fn(),
@@ -106,6 +117,66 @@ beforeEach(() => {
 afterEach(() => {
     cleanup();
     vi.resetAllMocks();
+});
+
+describe('a map whose size changed under its picture', () => {
+    const PLACED = { background: PICTURE, backgroundCols: 10, backgroundRows: 8, artBaked: true };
+
+    const widenAndSave = async () => {
+        const cols = await screen.findByLabelText('Columns');
+
+        fireEvent.change(cols, { target: { value: '14' } });
+        fireEvent.blur(cols);
+        fireEvent.click(screen.getByRole('button', { name: 'Save map' }));
+    };
+
+    it('painted terrain: the save says that the picture is of the old size, whatever panel is open', async () => {
+        vi.mocked(getTerrainScene).mockResolvedValue(terrain());
+        vi.mocked(getBattleMap).mockResolvedValue(mapOf({ ...PLACED, terrainBaked: true }));
+        vi.mocked(updateBattleMap).mockResolvedValue({ version: 2 } as never);
+
+        await mount();
+        await waitFor(() => expect(painter()).toBeTruthy());
+        fireEvent.click(screen.getByText('close-plain'));
+        fireEvent.mouseDown(await screen.findByRole('tab', { name: 'Map' }));
+        await widenAndSave();
+
+        expect(await screen.findByText(/The map size changed after it was painted/)).toBeTruthy();
+        expect(screen.queryByText('Map saved')).toBeNull();
+        expect(vi.mocked(updateBattleMap).mock.calls[0][2].map).toMatchObject({
+            cols: 14,
+            backgroundCols: 10,
+            backgroundRows: 8,
+        });
+    });
+
+    it('art that could not be baked: the save says that the picture is out of date', async () => {
+        const art = {
+            scene: emptyArt(),
+            sceneVersion: 2,
+            bakedSceneVersion: 2,
+            bakedUrl: PICTURE,
+            bakedAt: null,
+        };
+
+        vi.mocked(getBattleMap).mockResolvedValue(mapOf(PLACED));
+        vi.mocked(getMapArt).mockResolvedValue(art);
+        vi.mocked(bakeAndUpload).mockRejectedValue(new BakeError('too-large'));
+        vi.mocked(saveMapArt).mockResolvedValue({
+            brief: { version: 2 },
+            art,
+            patch: { background: PICTURE, backgroundCols: 10, backgroundRows: 8, walls: [], bars: [] },
+        } as never);
+
+        await mount();
+        fireEvent.mouseDown(await screen.findByRole('tab', { name: 'Map' }));
+        await widenAndSave();
+        fireEvent.click(within(await question()).getByRole('button', { name: 'Got it' }));
+
+        expect(await screen.findByText(/The background is out of date/)).toBeTruthy();
+        expect(screen.queryByText('Map saved')).toBeNull();
+        expect(vi.mocked(saveMapArt).mock.calls[0][2]).not.toHaveProperty('bakedUrl');
+    });
 });
 
 describe('the way into the terrain painter', () => {

@@ -13,13 +13,23 @@ import {
 } from '@/lib/server/battle-maps/library-service';
 import type { Header } from '@/lib/server/battle-maps/library-service/shared';
 import { ContentError } from '@/lib/server/content/errors';
-import type { TerrainBinding } from '@/lib/server/terrain/binding';
+import type { TerrainBakeInput, TerrainBinding } from '@/lib/server/terrain/binding';
 import { BATTLE_MAPS_BUCKET } from '@/lib/supabase/battle-map-storage';
+import { bakedBackgroundSpan } from '@/lib/utils/battle/map-art/bake-size';
+import type { TerrainScene } from '@/types/terrain';
 
-function withAnim(header: Header, animUrl: string | undefined): Header {
-    const { terrainAnimUrl: _stale, ...rest } = header;
+/** The baked picture lies on the cells it was painted for, even when the map was resized meanwhile. */
+function withBake(header: Header, bake: TerrainBakeInput, scene: TerrainScene | null): Header {
+    const { terrainAnimUrl: _stale, gridOffset: _offset, ...rest } = header;
 
-    return animUrl ? { ...rest, terrainAnimUrl: animUrl } : rest;
+    const { cols, rows } = scene?.battle ?? header;
+
+    return {
+        ...rest,
+        background: bake.bakedUrl,
+        ...bakedBackgroundSpan({ cols, rows, gridType: header.gridType }),
+        ...(bake.animUrl && { terrainAnimUrl: bake.animUrl }),
+    };
 }
 
 export const battleBinding: TerrainBinding = {
@@ -53,7 +63,7 @@ export const battleBinding: TerrainBinding = {
         return row?.campaignId ?? null;
     },
 
-    async applyBake(tx, mapId, input) {
+    async applyBake(tx, mapId, input, scene) {
         const row = await tx.battleMap.findUniqueOrThrow({
             where: { id: mapId },
             select: { name: true, mapVersion: true, header: true },
@@ -78,7 +88,7 @@ export const battleBinding: TerrainBinding = {
             mapId,
             {
                 name: row.name,
-                map: withAnim({ ...header, background: input.bakedUrl }, input.animUrl),
+                map: withBake(header, input, scene),
                 walls,
                 bars,
                 expectedVersion: row.mapVersion,

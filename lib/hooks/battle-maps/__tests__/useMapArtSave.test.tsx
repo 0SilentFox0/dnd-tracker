@@ -53,6 +53,9 @@ const mapCfg = {
     rows: 4,
     gridType: 'square' as const,
     background: 'https://cdn.test/old.webp',
+    backgroundCols: 4,
+    backgroundRows: 4,
+    artBaked: true as const,
 };
 
 const light = {

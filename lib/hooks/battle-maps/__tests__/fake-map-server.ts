@@ -2,7 +2,11 @@ import { isDeepStrictEqual } from 'node:util';
 
 import { battleMapSaveSchema, battleMapTilePatchSchema } from '@/lib/schemas/battle-maps';
 import { mapArtSaveSchema } from '@/lib/schemas/map-art';
+import { bakedBackgroundSpan } from '@/lib/utils/battle/map-art/bake-size';
 import { composeArtSave } from '@/lib/utils/battle/map-art/compose';
+import { deriveMechanics } from '@/lib/utils/battle/map-art/derive';
+import { emptyScene } from '@/lib/utils/battle/map-art/scene';
+import { withStoredPicture } from '@/lib/utils/battle/map-art/stored-picture';
 import { CHUNK_SIDE, chunkKey } from '@/lib/utils/battle/map-storage/chunk-key';
 import type { BattleMapFull, MapArtRecord, MapArtScene } from '@/types/battle-map';
 
@@ -39,22 +43,27 @@ export const NO_ART: MapArtRecord = {
 export function createFakeMapServer(
     seed: { header?: Partial<Header>; version?: number; art?: MapArtScene; bakedUrl?: string } = {}
 ) {
-    const baked = seed.bakedUrl ? { background: seed.bakedUrl, artBaked: true as const } : {};
+    const plainHeader = {
+        cols: 20,
+        rows: 20,
+        gridType: 'square',
+        background: null,
+        opacity: 0.5,
+        ...seed.header,
+    } as Header;
+
+    const baked = seed.bakedUrl
+        ? { ...bakedBackgroundSpan(plainHeader), background: seed.bakedUrl, artBaked: true as const }
+        : {};
+
+    const drawn = deriveMechanics(seed.art ?? emptyScene(), plainHeader);
 
     const state = {
         name: 'Cave',
         version: seed.version ?? 5,
-        header: {
-            cols: 20,
-            rows: 20,
-            gridType: 'square',
-            background: null,
-            opacity: 0.5,
-            ...seed.header,
-            ...baked,
-        } as Header,
-        walls: [] as string[],
-        bars: [] as string[],
+        header: { ...plainHeader, ...baked } as Header,
+        walls: drawn.walls,
+        bars: drawn.bars,
         art: (seed.art
             ? {
                   scene: seed.art,
@@ -97,11 +106,11 @@ export function createFakeMapServer(
         if (input.expectedVersion !== state.version && !isRepeat((input as { saveId?: string }).saveId))
             return false;
 
-        const { artBaked: _flag, ...header } = input.map;
-
-        const keeps = artBaked ?? (state.header.artBaked && header.background === state.header.background);
-
-        const next = { ...header, ...(keeps && { artBaked: true }) } as Header;
+        const next = withStoredPicture(
+            input,
+            { header: state.header, edges: () => ({ walls: state.walls, bars: state.bars }) },
+            { artBaked }
+        ).map as Header;
 
         const unchanged =
             same(next, state.header) && same(input.walls, state.walls) && same(input.bars, state.bars);

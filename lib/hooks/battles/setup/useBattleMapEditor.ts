@@ -33,6 +33,7 @@ import {
     type SetupTool,
     showsBackground,
 } from '@/lib/utils/battle/grid';
+import { withoutBaked } from '@/lib/utils/battle/map-art/baked-flags';
 import type { MapModeKey } from '@/lib/utils/battle/modes';
 import { withClippedZones } from '@/lib/utils/battle/placement';
 import type { BattleMapConfig } from '@/types/battle-grid';
@@ -74,11 +75,23 @@ function mapReducer(
         : withClippedZones(next);
 }
 
+type ImportedMap = Pick<
+    BattleMapConfig,
+    'cols' | 'rows' | 'background' | 'backgroundCols' | 'walls' | 'doors'
+>;
+
+interface EditorOptions {
+    maxSide?: { photo: number; tile: number };
+    /** The baked picture of the map, known even when the map is no longer marked as baked. */
+    bakedUrl?: string | null;
+}
+
 export function useBattleMapEditor(
     initial: BattleMapConfig | null | undefined,
     {
         maxSide = { photo: MAX_SIDE, tile: MAX_SIDE },
-    }: { maxSide?: { photo: number; tile: number } } = {}
+        bakedUrl,
+    }: EditorOptions = {}
 ) {
     const [enabled, setEnabledState] = useState(Boolean(initial));
 
@@ -134,6 +147,7 @@ export function useBattleMapEditor(
         setNotice,
         image,
         maxSide,
+        bakedUrl,
     });
 
     const {
@@ -145,19 +159,9 @@ export function useBattleMapEditor(
     } = useMapBackground({ map, setMap, image });
 
     const replaceMapFromImport = useCallback(
-        (
-            imported: Pick<
-                BattleMapConfig,
-                | 'cols'
-                | 'rows'
-                | 'background'
-                | 'backgroundCols'
-                | 'walls'
-                | 'doors'
-            >
-        ) => {
+        (imported: ImportedMap) => {
             setMap((m) => ({
-                ...m,
+                ...withoutBaked(m),
                 ...imported,
                 bars: [],
                 gridType: 'square',

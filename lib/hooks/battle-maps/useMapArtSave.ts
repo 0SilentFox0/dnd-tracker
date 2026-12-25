@@ -13,6 +13,7 @@ import { saveMapArt } from '@/lib/api/battle-maps';
 import { useNotify, type useSingleFlight } from '@/lib/hooks/common';
 import type { BattleMapInput } from '@/lib/schemas/battle-maps';
 import { clipScene } from '@/lib/utils/battle/map-art';
+import { showsBaked } from '@/lib/utils/battle/map-art/bake-size';
 import { BakeError } from '@/lib/utils/canvas/map-art/bake';
 import type { MapArtRecord } from '@/types/battle-map';
 
@@ -53,7 +54,8 @@ export function useMapArtSave(
         art.isDirty ||
         (record.scene !== null &&
             (record.bakedSceneVersion !== record.sceneVersion ||
-                (map.background || null) !== (record.bakedUrl || null)));
+                (map.background || null) !== (record.bakedUrl || null) ||
+                !showsBaked(map)));
 
     const run = async (bake: boolean) => {
         const name = draft.name.value.trim();

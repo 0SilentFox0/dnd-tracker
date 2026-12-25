@@ -63,6 +63,17 @@ describe('applyBackground', () => {
             'https://a/b'
         );
     });
+
+    it('another picture is not the baked one: the walls are drawn again', () => {
+        const baked = {
+            ...map,
+            artBaked: true,
+            terrainBaked: true,
+            terrainAnimUrl: 'https://x/anim.png',
+        } as const;
+
+        expect(applyBackground(baked, 'https://a/b')).toEqual({ ...map, background: 'https://a/b' });
+    });
 });
 
 describe('applyTerrainCells', () => {

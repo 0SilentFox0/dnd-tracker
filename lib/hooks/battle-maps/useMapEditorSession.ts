@@ -45,7 +45,7 @@ export function useMapEditorSession({
         sceneVersion: record.sceneVersion,
     });
 
-    const draft = useMapEditorDraft(campaignId, source, writes);
+    const draft = useMapEditorDraft(campaignId, source, writes, record.bakedUrl);
 
     const { map } = draft.editor.state;
 

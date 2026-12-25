@@ -1,5 +1,7 @@
 import type { Prisma } from '@prisma/client';
 
+import type { TerrainScene } from '@/types/terrain';
+
 export interface TerrainBakeInput {
     sceneVersion: number;
     bakedUrl: string;
@@ -16,11 +18,12 @@ export interface TerrainBinding {
     showsAny(campaignId: string, urls: string[]): Promise<boolean>;
     /** Row-locks the owning map; null when it does not exist. */
     lock(tx: Prisma.TransactionClient, mapId: string): Promise<string | null>;
-    /** Applies the baked image to the map in the same transaction; returns image URLs it released. */
+    /** Applies the image baked from `scene` to the map in the same transaction; returns image URLs it released. */
     applyBake(
         tx: Prisma.TransactionClient,
         mapId: string,
-        input: TerrainBakeInput
+        input: TerrainBakeInput,
+        scene: TerrainScene | null
     ): Promise<string[]>;
     /** Deletes the files, masks and pictures alike, that no map uses any more. */
     removeReleased(campaignId: string, urls: string[]): Promise<void>;

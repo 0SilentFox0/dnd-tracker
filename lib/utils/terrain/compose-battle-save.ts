@@ -1,5 +1,4 @@
 import type { BattleMapSaveInput } from '@/lib/schemas/battle-maps';
-import { bakedBackgroundSpan } from '@/lib/utils/battle/map-art/bake-size';
 import { composeArtSave } from '@/lib/utils/battle/map-art/compose';
 import { emptyScene as emptyArtScene } from '@/lib/utils/battle/map-art/scene';
 import { battleCoverage } from '@/lib/utils/terrain/battle-coverage';
@@ -30,13 +29,12 @@ export function composeTerrainSave(input: {
     const composed = composeArtSave({ save, scene: artScene });
 
     // a look is drawn over the picture and would hide the painted terrain
-    const { terrain: _old, sightBlocked: _sight, gridOffset: _offset, look: _look, ...map } = composed.map;
+    const { terrain: _old, sightBlocked: _sight, look: _look, ...map } = composed.map;
 
     return {
         ...composed,
         map: {
             ...map,
-            ...bakedBackgroundSpan(save.map),
             ...(Object.keys(derived.terrain).length ? { terrain: derived.terrain } : {}),
             ...(derived.sightBlocked.length ? { sightBlocked: derived.sightBlocked } : {}),
         },

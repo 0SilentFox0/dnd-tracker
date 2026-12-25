@@ -7,6 +7,7 @@ import { edgeBar, edgeBarProps } from '../edges/edge-geometry';
 import { EDGE_WALL_WIDTH } from '@/lib/constants/battle';
 import { gridOf } from '@/lib/utils/battle/grid';
 import { edgeSegment } from '@/lib/utils/battle/grid/edge-keys';
+import { showsBaked } from '@/lib/utils/battle/map-art/bake-size';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
 const BRICKS_ROW_A = [0.5, 20.5];
@@ -54,7 +55,20 @@ export const WallsLayer = memo(function WallsLayer({
     map,
     ghost,
 }: {
-    map: Pick<BattleMapConfig, 'walls' | 'bars' | 'gridType' | 'artBaked' | 'terrainBaked' | 'look'>;
+    map: Pick<
+        BattleMapConfig,
+        | 'cols'
+        | 'rows'
+        | 'gridType'
+        | 'walls'
+        | 'bars'
+        | 'look'
+        | 'backgroundCols'
+        | 'backgroundRows'
+        | 'gridOffset'
+        | 'artBaked'
+        | 'terrainBaked'
+    >;
     ghost?: ReadonlySet<string>;
 }) {
     const { bars } = map;
@@ -63,7 +77,7 @@ export const WallsLayer = memo(function WallsLayer({
 
     const grid = gridOf(map);
 
-    if (map.artBaked && !map.terrainBaked) return null;
+    if (showsBaked(map) && !map.terrainBaked) return null;
 
     if (!walls?.length && !bars?.length && !ghost?.size) return null;
 

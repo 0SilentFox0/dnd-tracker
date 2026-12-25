@@ -9,6 +9,7 @@ import {
     MAX_SIDE,
     MIN_SIDE,
 } from '@/lib/utils/battle/grid';
+import { bakedBackgroundSpan } from '@/lib/utils/battle/map-art/bake-size';
 
 const tomb = { width: 1980, height: 1200 };
 
@@ -113,6 +114,19 @@ describe('backgroundBox fills the grid', () => {
 
         expect(box.width).toBe(240);
         expect(box.height).toBeCloseTo(100);
+    });
+
+    it.each(['square', 'hex'] as const)('%s: does not stretch a picture by a whole column, whatever the cell size', (grid) => {
+        const span = bakedBackgroundSpan({ cols: 16, rows: 14, gridType: grid });
+
+        for (let cellPx = 20; cellPx < 80; cellPx += 0.7) {
+            const own = backgroundBox({ cols: 16, rows: 14, ...span }, cellPx, 1, grid);
+
+            const box = backgroundBox({ cols: 17, rows: 15, ...span }, cellPx, 1, grid);
+
+            expect(box.width).toBeCloseTo(own.width, 6);
+            expect(box.height).toBeCloseTo(own.height, 6);
+        }
     });
 
     it('keeps an explicit backgroundRows height', () => {

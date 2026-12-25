@@ -296,6 +296,7 @@ import {
 
 import { MAP_LIMITS } from '@/lib/constants/map-limits';
 import type { BattleMapInput } from '@/lib/schemas/battle-maps';
+import type { BattleMapConfig } from '@/types/battle-grid';
 
 const input = (over: Partial<BattleMapInput> = {}): BattleMapInput => ({
     name: 'Crypt',
@@ -306,6 +307,8 @@ const input = (over: Partial<BattleMapInput> = {}): BattleMapInput => ({
 });
 
 const SAVE_ID = 'first-save';
+
+const SPAN = { backgroundCols: 20, backgroundRows: 20 };
 
 const save = async (id: string, data: BattleMapInput) =>
     saveMap(id, {
@@ -777,26 +780,24 @@ describe('battle map library service', () => {
     describe('artBaked flag', () => {
         const bakedInput = (background: string | null) =>
             input({
-                map: { cols: 20, rows: 20, background, opacity: 0.5 },
+                map: { cols: 20, rows: 20, background, ...SPAN, opacity: 0.5 },
             });
 
         const headerOf = (id: string) =>
-            db.maps.get(id)?.header as { artBaked?: boolean };
+            db.maps.get(id)?.header as Partial<BattleMapConfig>;
 
-        const seedBaked = async () => {
-            const { id } = await createMap(
-                'c1',
-                bakedInput('https://cdn.test/a.webp')
-            );
+        const seedBaked = async (doors?: BattleMapConfig['doors']) => {
+            const sent = bakedInput('https://cdn.test/a.webp');
+
+            const drawn = { ...sent, map: { ...sent.map, ...(doors && { doors }) } };
+
+            const { id } = await createMap('c1', drawn);
 
             await db.api.$transaction((tx: unknown) =>
                 saveMapTx(
                     tx as Parameters<typeof saveMapTx>[0],
                     id,
-                    {
-                        ...bakedInput('https://cdn.test/a.webp'),
-                        expectedVersion: 1,
-                    },
+                    { ...drawn, expectedVersion: 1 },
                     { artBaked: true }
                 )
             );
@@ -813,12 +814,68 @@ describe('battle map library service', () => {
         it('keeps the flag on a plain save with the same background', async () => {
             const id = await seedBaked();
 
-            await save(id, {
-                ...bakedInput('https://cdn.test/a.webp'),
-                walls: [],
-            });
+            await save(id, { ...bakedInput('https://cdn.test/a.webp'), name: 'Vault' });
 
             expect(headerOf(id).artBaked).toBe(true);
+        });
+
+        it.each<[string, Partial<BattleMapInput>, Partial<BattleMapConfig>]>([
+            ['more columns', {}, { cols: 26 }],
+            ['fewer rows', {}, { rows: 18 }],
+            ['a wall added', { walls: ['0:0:e', '17:3:s', '5:5:e'] }, {}],
+            ['bars taken away', { bars: [] }, {}],
+            ['a door added', {}, { doors: { '7:7:e': { open: false } } }],
+        ])('%s: a picture that no longer shows the map is not baked, and is not stretched', async (_name, edges, map) => {
+            const id = await seedBaked();
+
+            const sent = bakedInput('https://cdn.test/a.webp');
+
+            const { backgroundCols: _cols, backgroundRows: _rows, ...unscaled } = sent.map;
+
+            await save(id, { ...sent, ...edges, map: { ...unscaled, ...map } as BattleMapInput['map'] });
+
+            expect(headerOf(id).artBaked).toBeUndefined();
+            expect(headerOf(id)).toMatchObject({ ...map, background: 'https://cdn.test/a.webp', ...SPAN });
+        });
+
+        it('an opened door is not in the picture, so the map stays baked', async () => {
+            const id = await seedBaked({ '7:7:e': { open: false } });
+
+            const sent = bakedInput('https://cdn.test/a.webp');
+
+            await save(id, { ...sent, map: { ...sent.map, doors: { '7:7:e': { open: true } } } });
+
+            expect(headerOf(id)).toMatchObject({ artBaked: true, doors: { '7:7:e': { open: true } } });
+        });
+
+        it('painted terrain holds no walls: it stays baked and on its cells', async () => {
+            const { id } = await createMap('c1', bakedInput('https://cdn.test/a.webp'));
+
+            await db.api.$transaction((tx: unknown) =>
+                saveMapTx(
+                    tx as Parameters<typeof saveMapTx>[0],
+                    id,
+                    { ...bakedInput('https://cdn.test/a.webp'), expectedVersion: 1 },
+                    { artBaked: true, terrainBaked: true }
+                )
+            );
+
+            await save(id, {
+                ...bakedInput('https://cdn.test/a.webp'),
+                walls: ['5:5:e'],
+                map: { cols: 26, rows: 20, background: 'https://cdn.test/a.webp', opacity: 0.5 },
+            });
+
+            expect(headerOf(id)).toMatchObject({ cols: 26, artBaked: true, terrainBaked: true, ...SPAN });
+        });
+
+        it('a picture that is not baked keeps the scale it is sent with', async () => {
+            const { id } = await createMap('c1', bakedInput('https://cdn.test/a.webp'));
+
+            const sent = bakedInput('https://cdn.test/a.webp');
+
+            await save(id, { ...sent, map: { ...sent.map, backgroundCols: 12.5 } });
+            expect(headerOf(id).backgroundCols).toBe(12.5);
         });
 
         it('terrainBaked follows the bake: set by terrain bakes, kept on same background, dropped otherwise', async () => {
@@ -856,10 +913,8 @@ describe('battle map library service', () => {
         it('keeps terrainAnimUrl only while the map stays baked', async () => {
             const id = await seedBaked();
 
-            const withAnim = (background: string) => ({
-                ...input({ map: { cols: 20, rows: 20, background, opacity: 0.5, terrainAnimUrl: 'https://cdn.test/anim.png' } }),
-                walls: [],
-            });
+            const withAnim = (background: string) =>
+                input({ map: { cols: 20, rows: 20, background, opacity: 0.5, terrainAnimUrl: 'https://cdn.test/anim.png' } });
 
             await save(id, withAnim('https://cdn.test/a.webp'));
 

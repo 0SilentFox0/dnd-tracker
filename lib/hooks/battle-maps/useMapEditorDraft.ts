@@ -66,7 +66,8 @@ function useSavedDraft(current: MapDraft) {
 export function useMapEditorDraft(
     campaignId: string,
     source: BattleMapFull,
-    { write }: MapWrites
+    { write }: MapWrites,
+    bakedUrl: string | null = null
 ) {
     const fail = useWriteFailure(campaignId);
 
@@ -79,6 +80,7 @@ export function useMapEditorDraft(
                 photo: MAP_LIMITS.tileMaxSide,
                 tile: MAP_LIMITS.tileMaxSide,
             },
+            bakedUrl,
         }
     );
 

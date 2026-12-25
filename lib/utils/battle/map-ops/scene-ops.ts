@@ -10,6 +10,7 @@ import {
     inBounds,
     occupiedBy,
 } from '@/lib/utils/battle/grid';
+import { withoutBaked } from '@/lib/utils/battle/map-art/baked-flags';
 import type { BattleParticipant } from '@/types/battle';
 import type {
     BattleMapConfig,
@@ -94,13 +95,13 @@ export function applyBackground(
     map: BattleMapConfig,
     url: string | null
 ): BattleMapConfig {
-    // a new image has other alignment: reset to the default
+    // a new image has other alignment and none of the baked walls: reset to the default
     const {
         backgroundCols: _cols,
         backgroundRows: _rows,
         gridOffset: _offset,
         ...rest
-    } = map;
+    } = withoutBaked(map);
 
     return { ...rest, background: url };
 }

@@ -296,6 +296,36 @@ describe('paintEdges', () => {
     });
 });
 
+describe('edges of a map with baked art', () => {
+    const baked: BattleMapConfig = { ...base, walls: ['1:1:e'], artBaked: true };
+
+    it.each([
+        ['a wall added', paintEdges(baked, ['2:2:e'], 'add-walls').map],
+        ['a wall erased', paintEdges(baked, ['1:1:e'], 'erase').map],
+        ['a door cut into a wall', paintDoors(baked, { add: ['1:1:e'], remove: [] }).map],
+        ['a wall cut off', resizeMap({ ...baked, walls: ['1:1:e', '15:2:e'] }, 10, 12)],
+    ])('%s: the picture no longer holds its walls', (_name, map) => {
+        expect(map.artBaked).toBeUndefined();
+        expect(map.background).toBe(baked.background);
+    });
+
+    it.each([
+        ['a stroke that changes nothing', paintEdges(baked, ['1:1:e'], 'add-walls').map],
+        ['a size that cuts no wall', resizeMap(baked, 10, 12)],
+    ])('%s: it still does', (_name, map) => {
+        expect(map.artBaked).toBe(true);
+    });
+
+    it('walls over painted terrain are drawn apart from the picture', () => {
+        const painted: BattleMapConfig = { ...baked, terrainBaked: true };
+
+        expect(paintEdges(painted, ['2:2:e'], 'add-walls').map).toMatchObject({
+            artBaked: true,
+            terrainBaked: true,
+        });
+    });
+});
+
 describe('paintDoors', () => {
     it('ставить зачинені/замкнені двері, прибирає, витісняє стіну', () => {
         const walled = paintEdges(base, ['1:1:e'], 'add-walls').map;

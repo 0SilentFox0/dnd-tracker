@@ -29,6 +29,7 @@ export function useMapGridSizing({
     setNotice,
     image,
     maxSide,
+    bakedUrl,
 }: {
     map: BattleMapConfig;
     setMap: Dispatch<SetStateAction<BattleMapConfig>>;
@@ -37,6 +38,7 @@ export function useMapGridSizing({
     setNotice(notice: LogLine | null): void;
     image: ImageSize | null;
     maxSide: { photo: number; tile: number };
+    bakedUrl?: string | null;
 }) {
     const resize = useCallback(
         (
@@ -51,17 +53,18 @@ export function useMapGridSizing({
 
             const nextMargins = clampMargins({ cols, rows }, margins);
 
-            const {
-                backgroundCols: _cols,
-                backgroundRows: _rows,
-                ...sized
-            } = applyMargins(
+            const sized = applyMargins(
                 resizeMap(applyMargins(map, NO_MARGINS, margins), cols, rows),
                 nextMargins,
                 NO_MARGINS
             );
 
-            const next = { ...sized, ...calibration };
+            const { backgroundCols: _cols, backgroundRows: _rows, ...unscaled } = sized;
+
+            // a baked picture is no photo to refit: it stays on the cells it was painted for
+            const baked = !!map.background && (map.artBaked || map.background === bakedUrl);
+
+            const next = { ...(baked ? sized : unscaled), ...calibration };
 
             if (!hasPlayableArea(next)) return setNotice(NO_PLAYABLE_NOTICE);
 
@@ -69,7 +72,7 @@ export function useMapGridSizing({
             setMap(next);
             setMarginsState(nextMargins);
         },
-        [map, margins, maxSide, setMap, setMarginsState, setNotice]
+        [map, margins, maxSide, bakedUrl, setMap, setMarginsState, setNotice]
     );
 
     // a manual size resets the background scale: it refits the grid, and the slider shows the new cell

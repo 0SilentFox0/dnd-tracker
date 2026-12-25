@@ -6,6 +6,7 @@ import {
 } from 'react';
 
 import type { GridCalibration, ImageSize } from '@/lib/utils/battle/grid';
+import { withoutBaked } from '@/lib/utils/battle/map-art/baked-flags';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
 interface KeptCalibration {
@@ -43,7 +44,7 @@ export function useMapBackground({
                     gridOffset: _offset,
                     plainGrid: _plain,
                     ...m
-                }) => ({ ...m, background })
+                }) => ({ ...withoutBaked(m), background })
             );
         },
         [map, image, setMap]

@@ -21,6 +21,16 @@ const BATTLE_KEYS: ReadonlySet<string> = new Set([
     ...MODE_MAP_KEYS,
 ]);
 
+const PICTURE_KEYS = [
+    'background',
+    'backgroundCols',
+    'backgroundRows',
+    'gridOffset',
+    'artBaked',
+    'terrainBaked',
+    'terrainAnimUrl',
+] as const satisfies (keyof BattleMapConfig)[];
+
 const EDGE_KEYS: ReadonlySet<string> = new Set(['walls', 'bars']);
 
 const KEYED_KEYS: ReadonlySet<string> = new Set(['terrain', 'doors']);
@@ -59,6 +69,26 @@ function mergeKeyed<T>(
     return Object.keys(out).length > 0 ? out : undefined;
 }
 
+const pictureOf = (map: BattleMapConfig): Partial<BattleMapConfig> =>
+    Object.fromEntries(
+        PICTURE_KEYS.flatMap((key) => (map[key] === undefined ? [] : [[key, map[key]]]))
+    );
+
+/** A picture is taken whole, with its scale and what is baked into it. */
+function mergePicture(
+    oldLib: BattleMapConfig,
+    newLib: BattleMapConfig,
+    battle: BattleMapConfig
+): Partial<BattleMapConfig> {
+    const own = !same(battle.background, oldLib.background);
+
+    const changed = own
+        ? !same(newLib.background, oldLib.background)
+        : !same(pictureOf(newLib), pictureOf(oldLib));
+
+    return pictureOf(changed ? newLib : battle);
+}
+
 /**
  * Three-way merge of a library header into a battle's pinned copy: a field the library did not change keeps the
  * battle value (DM edits survive), a changed one takes the library value. Runtime layers always stay with the battle.
@@ -74,7 +104,9 @@ export function mergeLibraryHeader(
         ...Object.keys(battle),
     ]);
 
-    const out: Record<string, unknown> = {};
+    for (const key of PICTURE_KEYS) keys.delete(key);
+
+    const out: Record<string, unknown> = mergePicture(oldLib, newLib, battle);
 
     for (const key of keys) {
         if (EDGE_KEYS.has(key) || KEYED_KEYS.has(key)) continue;

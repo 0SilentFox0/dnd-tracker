@@ -9,14 +9,26 @@ import { createFakeMapServer, type FakeMapServer } from './fake-map-server';
 
 import { ConfirmContext } from '@/lib/hooks/common/confirm-context';
 import { emptyScene } from '@/lib/utils/battle/map-art';
+import { bakedBackgroundSpan } from '@/lib/utils/battle/map-art/bake-size';
 import { decodeTileChunk } from '@/lib/utils/battle/tiles/rle';
 import type { BattleMapFull } from '@/types/battle-map';
+import type { TerrainScene } from '@/types/terrain';
 
-const files = vi.hoisted(() => ({ kept: new Set<string>(), count: 0 }));
+const files = vi.hoisted(() => ({
+    kept: new Set<string>(),
+    count: 0,
+    /** The size of the map every baked picture was painted for. */
+    sizes: new Map<unknown, { cols: number; rows: number }>(),
+    bakeFails: false,
+}));
 
 vi.mock('@/lib/api/battle-map-background', () => ({
-    uploadBattleMapBackground: async () => {
+    uploadBattleMapBackground: async (_campaignId: string, blob: Blob) => {
         const url = `https://cdn.test/picture-${++files.count}.webp`;
+
+        const size = files.sizes.get(blob);
+
+        if (size) files.sizes.set(url, size);
 
         files.kept.add(url);
 
@@ -26,10 +38,22 @@ vi.mock('@/lib/api/battle-map-background', () => ({
         files.kept.delete(url);
     },
 }));
-vi.mock('@/lib/utils/canvas/map-art/bake', async (orig) => ({
-    ...(await orig<object>()),
-    bakeScene: async () => ({ blob: new Blob(['x']), cellPx: 64, width: 1, height: 1, ms: 1 }),
-}));
+vi.mock('@/lib/utils/canvas/map-art/bake', async (orig) => {
+    const real = await orig<typeof import('@/lib/utils/canvas/map-art/bake')>();
+
+    return {
+        ...real,
+        bakeScene: async ({ map }: { map: { cols: number; rows: number } }) => {
+            if (files.bakeFails) throw new real.BakeError('too-large');
+
+            const blob = new Blob(['x']);
+
+            files.sizes.set(blob, { cols: map.cols, rows: map.rows });
+
+            return { blob, cellPx: 64, width: 1, height: 1, ms: 1 };
+        },
+    };
+});
 vi.mock('@/lib/utils/canvas/map-art/assets', () => ({
     artTextureUrls: () => [],
     loadArtAssets: async () => ({ get: () => undefined }),
@@ -55,7 +79,7 @@ const confirm = vi.fn(async (question: { title?: string; description?: string })
     return true;
 });
 
-function openEditor(server: FakeMapServer) {
+function openEditor(server: FakeMapServer, terrain: TerrainScene | null = null) {
     vi.stubGlobal('fetch', server.fetch);
 
     const client = new QueryClient({
@@ -66,7 +90,7 @@ function openEditor(server: FakeMapServer) {
         campaignId: 'c1',
         source: server.full() as BattleMapFull,
         data: { tiles: server.tiles(), art: server.state.art },
-        terrain: { scene: null, openPainter: () => undefined },
+        terrain: { scene: terrain, openPainter: () => undefined },
     };
 
     const wrapper = ({ children }: { children: ReactNode }) => (
@@ -151,6 +175,8 @@ const storedWalls = (server: FakeMapServer) => Object.keys(server.state.art.scen
 beforeEach(() => {
     files.kept.clear();
     files.count = 0;
+    files.sizes.clear();
+    files.bakeFails = false;
     notices.length = 0;
     confirm.mockClear();
 });
@@ -584,5 +610,226 @@ describe('objects of a map whose size changed', () => {
         await editor.saveObjects();
         expect(storedObjects(server)).toBe(1);
         expect(editor.dirty()).toEqual(CLEAN);
+    });
+});
+
+describe('a baked picture that no longer shows the map', () => {
+    const rooms = () => ({ ...emptyScene(), walls: { '1:1:e': 'stone', '12:4:e': 'stone' } });
+
+    const bakedMap = (header: Partial<BattleMapFull['map']> = {}) => {
+        const size = { cols: 16, rows: 14, ...header };
+
+        files.sizes.set(OLD_PICTURE, { cols: size.cols, rows: size.rows });
+
+        return createFakeMapServer({ header: size, art: rooms(), bakedUrl: OLD_PICTURE });
+    };
+
+    const resize = (editor: Editor, cols: number, rows: number) =>
+        act(() => editor.now().draft.editor.actions.setSize(cols, rows));
+
+    /** The picture lies on the cells it was painted for, and only a picture of the whole map hides the walls. */
+    const expectTrueInBattle = ({ state: { header } }: FakeMapServer) => {
+        const painted = files.sizes.get(header.background) as { cols: number; rows: number };
+
+        const { cols, rows, gridType } = header;
+
+        expect({ cols: header.backgroundCols, rows: header.backgroundRows }).toEqual({
+            cols: bakedBackgroundSpan({ ...painted, gridType }).backgroundCols,
+            rows: bakedBackgroundSpan({ ...painted, gridType }).backgroundRows,
+        });
+        expect(header.artBaked ?? false).toBe(painted.cols === cols && painted.rows === rows);
+    };
+
+    const GRIDS = ['square', 'hex'] as const;
+
+    const SIZES = [
+        ['wider', 22, 14],
+        ['one column wider', 17, 14],
+        ['taller', 16, 20],
+        ['smaller, no wall cut off', 14, 14],
+        ['smaller, a wall cut off', 10, 10],
+    ] as const;
+
+    const CASES = GRIDS.flatMap((grid) => SIZES.map((size) => [grid, ...size] as const));
+
+    it.each(CASES)('%s, %s: the save bakes it anew', async (gridType, _name, cols, rows) => {
+        const server = bakedMap({ gridType });
+
+        const editor = openEditor(server);
+
+        expect(editor.now().art.save.needsBake).toBe(false);
+        resize(editor, cols, rows);
+        expect(editor.now().art.save.needsBake).toBe(true);
+        await editor.save();
+
+        expect(server.state.header).toMatchObject({ cols, rows, artBaked: true });
+        expect(server.state.header.background).toMatch(/picture-1/);
+        expectTrueInBattle(server);
+        expect(editor.now().art.save.needsBake).toBe(false);
+        expect(editor.dirty()).toEqual(CLEAN);
+        expect(notices).toEqual([]);
+    });
+
+    it.each(CASES)('%s, %s: a failed bake leaves it on its cells and is told', async (gridType, _name, cols, rows) => {
+        const server = bakedMap({ gridType });
+
+        const editor = openEditor(server);
+
+        files.bakeFails = true;
+        resize(editor, cols, rows);
+        await editor.save();
+
+        expect(notices).toEqual(['maps.editor.art.bakeFailed.too-large']);
+        expect(server.state.header).toMatchObject({ cols, rows, background: OLD_PICTURE });
+        expectTrueInBattle(server);
+        expect(editor.now().art.save.needsBake).toBe(true);
+
+        resize(editor, cols + 1, rows + 1);
+        await editor.save();
+        expectTrueInBattle(server);
+
+        files.bakeFails = false;
+
+        const reopened = openEditor(server);
+
+        expect(reopened.now().art.save.needsBake).toBe(true);
+        await act(async () => {
+            await reopened.now().art.save.save({ bake: true });
+        });
+        expect(server.state.header.background).toMatch(/picture-1/);
+        expectTrueInBattle(server);
+        expect(reopened.now().art.save.needsBake).toBe(false);
+    });
+
+    it('a size changed and put back needs no new picture', async () => {
+        const server = bakedMap();
+
+        const editor = openEditor(server);
+
+        resize(editor, 22, 14);
+        resize(editor, 16, 14);
+
+        expect(editor.now().art.save.needsBake).toBe(false);
+        await editor.save();
+        expect(server.state.header).toMatchObject({ background: OLD_PICTURE, artBaked: true });
+        expectTrueInBattle(server);
+    });
+
+    it('a size changed while the art is saved is baked by the next save', async () => {
+        const server = bakedMap();
+
+        const editor = openEditor(server);
+
+        editor.drawRoom(4, 2);
+
+        const release = server.hold();
+
+        let saving: Promise<unknown> = Promise.resolve();
+
+        act(() => {
+            saving = editor.now().art.save.save();
+        });
+        await editor.settle();
+        resize(editor, 22, 14);
+        release();
+        await act(async () => {
+            await saving;
+        });
+
+        expect(editor.now().art.save.needsBake).toBe(true);
+        files.bakeFails = true;
+        await editor.save();
+        expectTrueInBattle(server);
+        files.bakeFails = false;
+        await act(async () => {
+            await editor.now().art.save.save();
+        });
+        expect(server.state.header).toMatchObject({ cols: 22, artBaked: true });
+        expectTrueInBattle(server);
+    });
+
+    it('a photo under the art keeps no scale of its own once the art is baked over it', async () => {
+        const server = createFakeMapServer({
+            header: { cols: 16, rows: 14, background: 'https://cdn.test/photo.webp', backgroundCols: 15.5 },
+            art: rooms(),
+        });
+
+        const editor = openEditor(server);
+
+        const release = server.hold();
+
+        let saving: Promise<unknown> = Promise.resolve();
+
+        editor.drawRoom(4, 2);
+        act(() => {
+            saving = editor.now().art.save.save();
+        });
+        await editor.settle();
+        resize(editor, 22, 14);
+        release();
+        await act(async () => {
+            await saving;
+        });
+        files.bakeFails = true;
+        await editor.save();
+
+        expect(server.state.header.background).toMatch(/picture-1/);
+        expectTrueInBattle(server);
+    });
+
+    it('a map stored with a stretched picture asks for a new one as soon as it is opened', async () => {
+        const server = bakedMap();
+
+        const { backgroundCols: _cols, backgroundRows: _rows, ...stretched } = server.state.header;
+
+        server.state.header = { ...stretched, cols: 22 };
+
+        const editor = openEditor(server);
+
+        expect(editor.now().art.save.needsBake).toBe(true);
+        await act(async () => {
+            await editor.now().art.save.save();
+        });
+        expect(server.state.header).toMatchObject({ cols: 22, artBaked: true });
+        expectTrueInBattle(server);
+    });
+
+    it('walls stored by another tool ask for a new picture', async () => {
+        const server = bakedMap();
+
+        await server.fetch('/api/campaigns/c1/maps/m1', {
+            method: 'PUT',
+            body: JSON.stringify({
+                name: 'Cave',
+                map: server.state.header,
+                walls: ['5:5:e'],
+                bars: [],
+                expectedVersion: server.state.version,
+            }),
+        });
+        expect(server.state.header.artBaked).toBeUndefined();
+
+        const editor = openEditor(server);
+
+        expect(editor.now().art.save.needsBake).toBe(true);
+    });
+
+    it('painted terrain stays on its cells, and the painter is asked for', async () => {
+        const server = bakedMap();
+
+        server.state.header.terrainBaked = true;
+
+        const editor = openEditor(server, { battle: { cols: 16, rows: 14 } } as TerrainScene);
+
+        resize(editor, 22, 14);
+        await editor.save();
+
+        expect(server.state.header).toMatchObject({
+            cols: 22,
+            background: OLD_PICTURE,
+            backgroundCols: 16,
+            backgroundRows: 14,
+        });
+        expect(editor.now().art.terrain).toMatchObject({ resized: true, blocked: null });
     });
 });

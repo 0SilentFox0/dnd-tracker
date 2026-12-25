@@ -9,7 +9,7 @@ import { createMaskSet } from '@/lib/utils/terrain/mask/layers';
 import { emptyScene } from '@/lib/utils/terrain/scene';
 
 describe('buildBattleTerrainSave', () => {
-    it('drops the old image grid offset and spans the bake exactly over the grid', () => {
+    it('leaves the old picture where it lies: only the bake replaces it and its scale', () => {
         const scene = emptyScene('battle', { w: 32, h: 32 }, 'color', 1, 'grass');
 
         const save = {
@@ -30,9 +30,12 @@ describe('buildBattleTerrainSave', () => {
 
         const { map } = buildBattleTerrainSave({ save, scene, masks: createMaskSet(32, 32, 1) });
 
-        expect(map.gridOffset).toBeUndefined();
-        expect(map.backgroundCols).toBe(2);
-        expect(map.backgroundRows).toBe(2);
+        expect(map).toMatchObject({
+            background: 'https://cdn/photo.webp',
+            gridOffset: { x: 0.3, y: 0.2 },
+            backgroundCols: 7.5,
+            backgroundRows: 4.5,
+        });
     });
 });
 

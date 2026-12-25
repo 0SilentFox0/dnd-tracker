@@ -34,7 +34,14 @@ afterEach(() => {
     h.anim = null;
 });
 
-const map = { cols: 4, rows: 4, artBaked: true, terrainAnimUrl: 'https://cdn/anim.png' } as const;
+const map = {
+    cols: 4,
+    rows: 4,
+    backgroundCols: 4,
+    backgroundRows: 4,
+    artBaked: true,
+    terrainAnimUrl: 'https://cdn/anim.png',
+} as const;
 
 const anim = { groups: [{ code: 1 }], assets: { get: () => undefined } };
 
@@ -48,6 +55,12 @@ describe('TerrainAnimLayer', () => {
 
     it('does not ask for the mask on a map that is not baked', () => {
         render(<TerrainAnimLayer map={{ ...map, artBaked: false as never }} cellPx={32} />);
+
+        expect(h.url).toBeNull();
+    });
+
+    it('does not stretch the mask over a map of another size', () => {
+        render(<TerrainAnimLayer map={{ ...map, cols: 6 }} cellPx={32} />);
 
         expect(h.url).toBeNull();
     });

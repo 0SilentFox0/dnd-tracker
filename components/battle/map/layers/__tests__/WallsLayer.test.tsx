@@ -6,6 +6,8 @@ import { WallsLayer } from '../WallsLayer';
 
 afterEach(cleanup);
 
+const size = { cols: 16, rows: 14 };
+
 const renderLayer = (map: Parameters<typeof WallsLayer>[0]['map']) =>
     render(
         <svg>
@@ -15,13 +17,14 @@ const renderLayer = (map: Parameters<typeof WallsLayer>[0]['map']) =>
 
 describe('WallsLayer', () => {
     it('нічого не малює без стін і ґрат', () => {
-        const { container } = renderLayer({});
+        const { container } = renderLayer(size);
 
         expect(container.querySelector('[data-map-edges]')).toBeNull();
     });
 
     it('стіни — прямокутники на ребрах, ґрати — лінії', () => {
         const { container } = renderLayer({
+            ...size,
             walls: ['1:1:e', '2:0:s'],
             bars: ['3:3:e'],
         });
@@ -39,6 +42,7 @@ describe('WallsLayer', () => {
 
     it('на гекс-мапі стіни повернуті вздовж ребер', () => {
         const { container } = renderLayer({
+            ...size,
             gridType: 'hex',
             walls: ['2:2:ne', '2:2:se'],
         });
@@ -51,11 +55,19 @@ describe('WallsLayer', () => {
         );
     });
 
+    const baked = {
+        cols: 16,
+        rows: 14,
+        backgroundCols: 16,
+        backgroundRows: 14,
+        artBaked: true,
+    } as const;
+
     it('draws no walls, bars or ghosts when the map art is baked', () => {
         const { container } = render(
             <svg>
                 <WallsLayer
-                    map={{ walls: ['1:1:e'], bars: ['3:3:e'], artBaked: true }}
+                    map={{ ...baked, walls: ['1:1:e'], bars: ['3:3:e'] }}
                     ghost={new Set(['2:0:s'])}
                 />
             </svg>
@@ -65,10 +77,21 @@ describe('WallsLayer', () => {
         expect(container.querySelector('[data-map-edges]')).toBeNull();
     });
 
+    it.each([
+        ['a map made larger', { cols: 22 }],
+        ['a map made smaller', { rows: 10 }],
+        ['a picture without its scale', { backgroundCols: undefined }],
+        ['a picture shifted against the grid', { gridOffset: { x: 0.5, y: 0 } }],
+    ])('draws the walls over a baked picture that does not cover the map: %s', (_name, over) => {
+        const { container } = renderLayer({ ...baked, walls: ['1:1:e'], ...over });
+
+        expect(container.querySelectorAll('[data-map-wall]')).toHaveLength(1);
+    });
+
     it('still draws walls when only terrain is baked', () => {
         const { container } = render(
             <svg>
-                <WallsLayer map={{ walls: ['1:1:e'], bars: [], artBaked: true, terrainBaked: true }} />
+                <WallsLayer map={{ ...baked, walls: ['1:1:e'], bars: [], terrainBaked: true }} />
             </svg>
         );
 
@@ -79,6 +102,7 @@ describe('WallsLayer', () => {
 describe('WallsLayer with a map look', () => {
     it('draws bars only, no brick walls', () => {
         const { container } = renderLayer({
+            ...size,
             walls: ['1:1:e'],
             bars: ['3:3:e'],
             look: { floor: 1, wall: 'stone' },
