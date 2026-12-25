@@ -129,14 +129,17 @@ describe('hero ingredient stock', () => {
         ['an NPC hero of a DM', CharacterType.NPC_HERO, 'co-dm', false],
         ['an NPC hero a player holds', CharacterType.NPC_HERO, 'u1', true],
         ["a DM's own player hero", CharacterType.PLAYER, 'dm-user', true],
-    ])('%s (%s of %s) pays with ingredients: %s', async (_name, type, controlledBy, pays) => {
-        const { battleData } = await build(
-            { spellIngredients: { enabled: true } },
-            { ...character, type, controlledBy }
-        );
+    ])(
+        '%s (%s of %s) pays with ingredients: %s',
+        async (_name, type, controlledBy, pays) => {
+            const { battleData } = await build(
+                { spellIngredients: { enabled: true } },
+                { ...character, type, controlledBy }
+            );
 
-        expect(!!battleData.ingredientStock).toBe(pays);
-    });
+            expect(!!battleData.ingredientStock).toBe(pays);
+        }
+    );
 
     it('refreshFromSource keeps used and usedCp, takes fresh quantities', async () => {
         const fresh = await build({ spellIngredients: { enabled: true } });

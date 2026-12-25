@@ -87,15 +87,13 @@ export function useBattleMapFog(scene: BattleMapScene) {
         enabled: remembers,
     });
 
-    const explored = useMemo(() => {
-        if (fogMode !== 'vision') return view.visible;
-
-        const all = new Set(memory.explored);
-
-        for (const cell of view.visible) all.add(cell);
-
-        return all;
-    }, [fogMode, memory.explored, view.visible]);
+    const explored = useMemo(
+        () =>
+            fogMode === 'vision'
+                ? new Set([...memory.explored, ...view.visible])
+                : view.visible,
+        [fogMode, memory.explored, view.visible]
+    );
 
     const inDark = useMemo(
         () =>
