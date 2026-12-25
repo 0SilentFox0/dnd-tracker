@@ -22,6 +22,33 @@ import {
     readPlayerNavState,
     sourceUpdateState,
 } from '@/lib/server/campaigns/dashboard';
+import { parseRules } from '@/lib/utils/rules/schema';
+
+const d20 = parseRules({ system: { key: 'dnd5e' } });
+
+const wfrp = parseRules({ system: { key: 'wfrp' } });
+
+// what the table holds for a hero of a base without these columns
+const GRIM_HERO = {
+    id: 'h1',
+    name: 'Otto',
+    level: 1,
+    armorClass: 10,
+    speed: 30,
+    constitution: 10,
+    archetype: null,
+    characteristics: { base: { s: 35, t: 42, wp: 40 }, move: 4 },
+};
+
+const GRIM_FIGURES = {
+    level: null,
+    armorClass: null,
+    speed: null,
+    figures: [
+        { label: { message: 'gameTerms.stats.wounds' }, value: 15 },
+        { label: { message: 'gameTerms.stats.move' }, value: 4 },
+    ],
+};
 
 const FORBIDDEN = ['participants', 'map', 'snapshot', 'skills', 'abilities'];
 
@@ -52,7 +79,7 @@ describe('readDmDashboard', () => {
             { id: 'b1', name: 'Бій', status: 'prepared' },
         ]);
 
-        const res = await readDmDashboard('c1');
+        const res = await readDmDashboard('c1', d20);
 
         expect(res).toEqual({
             pendingDrafts: 2,
@@ -72,7 +99,7 @@ describe('readDmDashboard', () => {
     });
 
     it('активний бій першим і не більше трьох (сортування в БД)', async () => {
-        await readDmDashboard('c1');
+        await readDmDashboard('c1', d20);
 
         const arg = db.battleScene.findMany.mock.calls[0][0];
 
@@ -99,7 +126,7 @@ describe('readDmDashboard', () => {
             imageUrl: 'https://example.com/map.webp',
         });
 
-        const res = await readDmDashboard('c1');
+        const res = await readDmDashboard('c1', d20);
 
         expect(res.party).toHaveLength(1);
         expect(res.worldMap).toEqual({
@@ -139,7 +166,7 @@ describe('readDmDashboard', () => {
             },
         ]);
 
-        const res = await readDmDashboard('c1');
+        const res = await readDmDashboard('c1', d20);
 
         expect(res.latestSession).toEqual({
             id: 's1',
@@ -165,7 +192,7 @@ describe('readDmDashboard', () => {
             },
         ]);
 
-        const res = await readDmDashboard('c1');
+        const res = await readDmDashboard('c1', d20);
 
         expect(res.latestSession?.nextChapter).toBeNull();
         expect(res.latestSession?.lastChapter).toEqual({
@@ -188,7 +215,7 @@ describe('readDmDashboard', () => {
             },
         ]);
 
-        const res = await readDmDashboard('c1');
+        const res = await readDmDashboard('c1', d20);
 
         expect(res.lastGameSession).toEqual({
             id: 'gs1',
@@ -200,8 +227,27 @@ describe('readDmDashboard', () => {
         expect(res.latestSession).toBeNull();
     });
 
+    it('names the figures of the hero by the rules of the campaign and drops the raw columns', async () => {
+        db.character.findMany.mockResolvedValue([GRIM_HERO]);
+
+        expect((await readDmDashboard('c1', wfrp)).party).toEqual([
+            { id: 'h1', name: 'Otto', ...GRIM_FIGURES },
+        ]);
+
+        const {
+            constitution: _constitution,
+            archetype: _archetype,
+            characteristics: _characteristics,
+            ...shown
+        } = GRIM_HERO;
+
+        expect((await readDmDashboard('c1', d20)).party).toEqual([
+            { ...shown, figures: [] },
+        ]);
+    });
+
     it('select без важких полів', async () => {
-        await readDmDashboard('c1');
+        await readDmDashboard('c1', d20);
 
         selectsOf().forEach((s) =>
             FORBIDDEN.forEach((k) => expect(s).not.toHaveProperty(k))
@@ -218,7 +264,7 @@ describe('readPlayerDashboard', () => {
     it('без героя — порожній результат без запиту учасника', async () => {
         db.character.findFirst.mockResolvedValue(null);
 
-        expect(await readPlayerDashboard('c1', 'u1')).toEqual({
+        expect(await readPlayerDashboard('c1', 'u1', d20)).toEqual({
             hero: null,
             activeBattle: null,
             worldMap: null,
@@ -230,10 +276,21 @@ describe('readPlayerDashboard', () => {
         db.character.findFirst.mockResolvedValue({ id: 'h1' });
         db.battleParticipant.findFirst.mockResolvedValue(null);
 
-        expect(await readPlayerDashboard('c1', 'u1')).toEqual({
-            hero: { id: 'h1' },
+        expect(await readPlayerDashboard('c1', 'u1', d20)).toEqual({
+            hero: { id: 'h1', figures: [] },
             activeBattle: null,
             worldMap: null,
+        });
+    });
+
+    it('names the figures of the hero by the rules of the campaign', async () => {
+        db.character.findFirst.mockResolvedValue(GRIM_HERO);
+        db.battleParticipant.findFirst.mockResolvedValue(null);
+
+        expect((await readPlayerDashboard('c1', 'u1', wfrp)).hero).toEqual({
+            id: 'h1',
+            name: 'Otto',
+            ...GRIM_FIGURES,
         });
     });
 
@@ -252,7 +309,7 @@ describe('readPlayerDashboard', () => {
         ]);
         db.character.findFirst.mockResolvedValue(null);
 
-        expect((await readPlayerDashboard('c1', 'u1')).worldMap).toEqual({
+        expect((await readPlayerDashboard('c1', 'u1', d20)).worldMap).toEqual({
             id: 'm1',
             name: 'World',
             imageUrl: '/w.webp',
@@ -284,7 +341,7 @@ describe('readPlayerDashboard', () => {
         });
         db.character.findFirst.mockResolvedValue(null);
 
-        expect((await readPlayerDashboard('c1', 'u1')).worldMap).toEqual({
+        expect((await readPlayerDashboard('c1', 'u1', d20)).worldMap).toEqual({
             id: 'm1',
             name: 'World',
             imageUrl: '/w.webp',
@@ -300,7 +357,7 @@ describe('readPlayerDashboard', () => {
             tempHp: 3,
         });
 
-        const res = await readPlayerDashboard('c1', 'u1');
+        const res = await readPlayerDashboard('c1', 'u1', d20);
 
         expect(res.activeBattle).toEqual({
             battleId: 'b1',
@@ -446,7 +503,7 @@ describe('sourceUpdateState', () => {
             sync: { sourceCampaignId: 's1', sourceVersion: 3 },
         });
 
-        expect((await readDmDashboard('c1')).sourceUpdate).toEqual({
+        expect((await readDmDashboard('c1', d20)).sourceUpdate).toEqual({
             sourceVersion: 5,
         });
 
@@ -456,7 +513,7 @@ describe('sourceUpdateState', () => {
             sync: { sourceCampaignId: 's1', sourceVersion: 3 },
         });
 
-        expect((await readDmDashboard('c1')).sourceUpdate).toBeNull();
+        expect((await readDmDashboard('c1', d20)).sourceUpdate).toBeNull();
     });
 });
 

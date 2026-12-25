@@ -64,9 +64,11 @@ export function ProfileHeroes({ heroes }: { heroes: ProfileCharacter[] }) {
                                     <span className="block truncate text-hud-ink">
                                         {h.name}
                                     </span>
-                                    <span className="block truncate text-xs text-hud-muted">
-                                        {t('heroLine', { level: h.level })}
-                                    </span>
+                                    {h.level !== null && (
+                                        <span className="block truncate text-xs text-hud-muted">
+                                            {t('heroLine', { level: h.level })}
+                                        </span>
+                                    )}
                                     <span className="block truncate text-xs text-hud-muted">
                                         {h.campaignName}
                                     </span>

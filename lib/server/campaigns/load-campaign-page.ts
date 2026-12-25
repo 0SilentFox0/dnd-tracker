@@ -6,6 +6,7 @@ import {
     readPlayerDashboard,
 } from '@/lib/server/campaigns/dashboard';
 import { readCampaignOnboarding } from '@/lib/server/onboarding/campaign';
+import { parseRules } from '@/lib/utils/rules/schema';
 
 export async function loadCampaignPage(id: string) {
     const access = await requireCampaignWithMembers(id);
@@ -20,9 +21,13 @@ export async function loadCampaignPage(id: string) {
 
     const showDmBlocks = isDM && !isTemplate;
 
+    const rules = parseRules(campaign.rules);
+
     const [dmRead, player, onboarding] = await Promise.all([
-        showDmBlocks ? readDmDashboard(id).catch(() => null) : null,
-        isPlayer ? readPlayerDashboard(id, user.id).catch(() => null) : null,
+        showDmBlocks ? readDmDashboard(id, rules).catch(() => null) : null,
+        isPlayer
+            ? readPlayerDashboard(id, user.id, rules).catch(() => null)
+            : null,
         // onboarding must not break the campaign page
         hasMembership
             ? readCampaignOnboarding(id, user.id, isDM).catch(() => null)

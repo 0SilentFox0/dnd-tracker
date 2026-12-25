@@ -9,9 +9,58 @@ import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
 import { HudPill } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
 import { CharacterStatus } from '@/lib/constants/characters';
+import { useHeroFigures } from '@/lib/hooks/campaigns';
 import { useRuleSystem } from '@/lib/hooks/systems';
+import { useText } from '@/lib/i18n/use-text';
 import { statColumnsOf } from '@/lib/utils/rules/systems/stats';
-import type { PlayerDashboardData } from '@/types/campaigns';
+import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
+import type { DashboardHero, PlayerDashboardData } from '@/types/campaigns';
+
+function HeroFacts({
+    hero,
+    system,
+}: {
+    hero: DashboardHero;
+    system?: RuleSystemDefinition;
+}) {
+    const t = useTranslations('dashboard.hero');
+
+    const figuresOf = useHeroFigures();
+
+    const pending = hero.status === CharacterStatus.PENDING;
+
+    return (
+        <>
+            <p className="truncate text-sm text-hud-muted">
+                {hero.race}
+                {system &&
+                    statColumnsOf(system).has('classes') &&
+                    ` · ${hero.class}`}
+            </p>
+            <p className="text-xs text-hud-muted">
+                {[
+                    ...(hero.level === null
+                        ? []
+                        : [t('level', { value: hero.level })]),
+                    ...figuresOf(hero),
+                ].join(' · ')}
+            </p>
+            <div className="mt-2 flex flex-wrap gap-1.5 empty:hidden">
+                {pending && !hero.reviewNote && (
+                    <HudPill tone="meta">{t('pending')}</HudPill>
+                )}
+                {pending && hero.reviewNote && (
+                    <HudPill tone="accent">{t('returned')}</HudPill>
+                )}
+                {hero.seenLevel != null &&
+                    hero.level !== null &&
+                    hero.seenLevel < hero.level && (
+                        <HudPill tone="accent">{t('newLevel')}</HudPill>
+                    )}
+            </div>
+        </>
+    );
+}
 
 export function PlayerHeroCard({
     campaignId,
@@ -21,6 +70,8 @@ export function PlayerHeroCard({
     data: PlayerDashboardData;
 }) {
     const t = useTranslations('dashboard.hero');
+
+    const text = useText();
 
     const { system } = useRuleSystem({ campaignId });
 
@@ -89,31 +140,7 @@ export function PlayerHeroCard({
                             {hero.name}
                         </Link>
                     </h2>
-                    <p className="truncate text-sm text-hud-muted">
-                        {hero.race}
-                        {system &&
-                            statColumnsOf(system).has('classes') &&
-                            ` · ${hero.class}`}
-                    </p>
-                    <p className="text-xs text-hud-muted">
-                        {t('stats', {
-                            level: hero.level,
-                            armorClass: hero.armorClass,
-                            speed: hero.speed,
-                        })}
-                    </p>
-                    <div className="mt-2 flex flex-wrap gap-1.5 empty:hidden">
-                        {pending && !hero.reviewNote && (
-                            <HudPill tone="meta">{t('pending')}</HudPill>
-                        )}
-                        {pending && hero.reviewNote && (
-                            <HudPill tone="accent">{t('returned')}</HudPill>
-                        )}
-                        {hero.seenLevel != null &&
-                            hero.seenLevel < hero.level && (
-                                <HudPill tone="accent">{t('newLevel')}</HudPill>
-                            )}
-                    </div>
+                    <HeroFacts hero={hero} system={system} />
                 </div>
             </div>
             {pending && hero.reviewNote && (
@@ -124,7 +151,12 @@ export function PlayerHeroCard({
             {activeBattle && (
                 <div className="flex flex-col gap-3 rounded-lg border border-hud-line bg-hud-page/35 p-3 sm:flex-row sm:items-center">
                     <div className="min-w-0 flex-1">
-                        <HeroHp hp={activeBattle.hp} />
+                        <HeroHp
+                            hp={activeBattle.hp}
+                            label={text(
+                                system?.progression.hpLabel.chip ?? 'HP'
+                            )}
+                        />
                     </div>
                     <Button asChild className="w-full sm:w-auto">
                         <Link href={`${base}/battles/${activeBattle.battleId}`}>

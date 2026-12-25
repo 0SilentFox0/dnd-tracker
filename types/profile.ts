@@ -8,7 +8,8 @@ export interface ProfileCampaign {
 export interface ProfileCharacter {
     id: string;
     name: string;
-    level: number;
+    /** Null = the heroes of this campaign have no levels */
+    level: number | null;
     className: string;
     avatar: string | null;
     campaignId: string;

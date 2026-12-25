@@ -6,6 +6,8 @@ import { BattleStatus, ParticipantSourceType } from '@/lib/constants/battle';
 import { CharacterStatus, CharacterType } from '@/lib/constants/characters';
 import { prisma } from '@/lib/db';
 import { latestPublishedVersion } from '@/lib/server/templates/publish';
+import { heroFigures } from '@/lib/utils/characters/hero-figures';
+import type { Ruleset } from '@/lib/utils/rules/schema';
 import { withStoredColumns } from '@/lib/utils/rules/systems/column-view';
 import type { DmDashboardData, PlayerDashboardData } from '@/types/campaigns';
 import type { SessionHeadline } from '@/types/sessions';
@@ -15,6 +17,35 @@ const ROOT_WORLD_MAP = (campaignId: string) => ({
     campaignId,
     parentMarkerId: null,
 });
+
+const HERO_SELECT = {
+    id: true,
+    name: true,
+    level: true,
+    race: true,
+    class: true,
+    avatar: true,
+    armorClass: true,
+    speed: true,
+    constitution: true,
+    archetype: true,
+    characteristics: true,
+} as const;
+
+/** The figures by the rules of the campaign; the columns they come from stay on the server */
+function withFigures<Row extends Parameters<typeof heroFigures>[0]>(
+    stored: Row,
+    rules: Ruleset
+) {
+    const {
+        characteristics: _characteristics,
+        constitution: _constitution,
+        archetype: _archetype,
+        ...hero
+    } = withStoredColumns(stored);
+
+    return { ...hero, ...heroFigures(withStoredColumns(stored), rules) };
+}
 
 const WORLD_PREVIEW_SELECT = { id: true, name: true, imageUrl: true } as const;
 
@@ -153,7 +184,8 @@ async function readLastGameSession(
 }
 
 export async function readDmDashboard(
-    campaignId: string
+    campaignId: string,
+    rules: Ruleset
 ): Promise<DmDashboardData> {
     const [
         pendingDrafts,
@@ -196,17 +228,7 @@ export async function readDmDashboard(
                 status: CharacterStatus.ACTIVE,
             },
             orderBy: [{ level: 'desc' }, { name: 'asc' }],
-            select: {
-                id: true,
-                name: true,
-                level: true,
-                race: true,
-                class: true,
-                avatar: true,
-                armorClass: true,
-                speed: true,
-                characteristics: true,
-            },
+            select: HERO_SELECT,
         }),
         prisma.worldMap.findFirst({
             where: ROOT_WORLD_MAP(campaignId),
@@ -226,12 +248,7 @@ export async function readDmDashboard(
             : null,
         latestSession: playedScene,
         lastGameSession,
-        party: party.map((row) => {
-            const { characteristics: _characteristics, ...hero } =
-                withStoredColumns(row);
-
-            return hero;
-        }),
+        party: party.map((row) => withFigures(row, rules)),
         worldMap,
     };
 }
@@ -276,7 +293,8 @@ export const readPlayerNavState = cache(async function readPlayerNavState(
 
 export async function readPlayerDashboard(
     campaignId: string,
-    userId: string
+    userId: string,
+    rules: Ruleset
 ): Promise<PlayerDashboardData> {
     const [map, revealRows, stored] = await Promise.all([
         prisma.worldMap.findFirst({
@@ -305,15 +323,7 @@ export async function readPlayerDashboard(
             },
             orderBy: { createdAt: 'desc' },
             select: {
-                id: true,
-                name: true,
-                level: true,
-                race: true,
-                class: true,
-                avatar: true,
-                armorClass: true,
-                speed: true,
-                characteristics: true,
+                ...HERO_SELECT,
                 status: true,
                 reviewNote: true,
                 seenLevel: true,
@@ -337,8 +347,7 @@ export async function readPlayerDashboard(
 
     if (!stored) return { hero: null, activeBattle: null, worldMap };
 
-    const { characteristics: _characteristics, ...hero } =
-        withStoredColumns(stored);
+    const hero = withFigures(stored, rules);
 
     const participant = await findActiveParticipant(campaignId, hero.id);
 

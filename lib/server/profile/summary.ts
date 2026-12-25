@@ -1,7 +1,11 @@
 import 'server-only';
+import '@/lib/server/systems/registry';
 import { CampaignKind, CampaignStatus } from '@/lib/constants/campaigns';
 import { CharacterStatus, CharacterType } from '@/lib/constants/characters';
 import { prisma } from '@/lib/db';
+import { parseRules } from '@/lib/utils/rules/schema';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
+import { ownColumnsOf } from '@/lib/utils/rules/systems/stats';
 import type { ProfileSummary } from '@/types/profile';
 
 const RECENT_CAMPAIGNS = 5;
@@ -57,7 +61,7 @@ export async function getProfileSummary(
                     class: true,
                     avatar: true,
                     campaignId: true,
-                    campaign: { select: { name: true } },
+                    campaign: { select: { name: true, rules: true } },
                 },
             }),
         ]
@@ -75,7 +79,10 @@ export async function getProfileSummary(
         recentCharacters: heroes.map((c) => ({
             id: c.id,
             name: c.name,
-            level: c.level,
+            level: ownColumnsOf(
+                ruleSystemOf(parseRules(c.campaign.rules)),
+                c
+            )('level'),
             className: c.class,
             avatar: c.avatar,
             campaignId: c.campaignId,

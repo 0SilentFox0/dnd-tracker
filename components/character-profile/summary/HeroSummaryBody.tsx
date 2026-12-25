@@ -13,11 +13,15 @@ import { HeroResources } from './HeroResources';
 import { systemUiOf } from '@/components/systems';
 import { Button } from '@/components/ui/button';
 import { useCampaignSystem } from '@/lib/hooks/systems';
+import { useText } from '@/lib/i18n/use-text';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
 
 export function HeroSummaryBody({ inBattle }: { inBattle: boolean }) {
     const { campaignId, sheet } = useProfile();
 
     const t = useTranslations('characterProfile.levelUp');
+
+    const text = useText();
 
     const { system } = useCampaignSystem(campaignId, sheet.system);
 
@@ -49,7 +53,14 @@ export function HeroSummaryBody({ inBattle }: { inBattle: boolean }) {
                     )}
                 </div>
             )}
-            {!inBattle && hp && <HeroHp hp={hp} />}
+            {!inBattle && hp && (
+                <HeroHp
+                    hp={hp}
+                    label={text(
+                        ruleSystemOf({ system }).progression.hpLabel.chip
+                    )}
+                />
+            )}
             <div className="empty:hidden">
                 <Ui.StatsTab section="top" {...roll} />
             </div>

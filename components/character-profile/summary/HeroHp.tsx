@@ -8,7 +8,13 @@ const TONE_GRADIENT: Record<HpTone, string> = {
     low: 'linear-gradient(#ff8264, #a32216)',
 };
 
-export function HeroHp({ hp }: { hp: HeroHpValue }) {
+export function HeroHp({
+    hp,
+    label = 'HP',
+}: {
+    hp: HeroHpValue;
+    label?: string;
+}) {
     const pct =
         hp.max > 0
             ? clamp((hp.current / hp.max) * 100, 0, 100)
@@ -17,7 +23,7 @@ export function HeroHp({ hp }: { hp: HeroHpValue }) {
     return (
         <div className="min-w-0">
             <p className="text-hud-ink text-sm">
-                HP{' '}
+                {label}{' '}
                 <span className="hud-num">
                     {hp.current}/{hp.max}
                 </span>
@@ -30,7 +36,7 @@ export function HeroHp({ hp }: { hp: HeroHpValue }) {
             </p>
             <div
                 role="meter"
-                aria-label="HP"
+                aria-label={label}
                 aria-valuemin={0}
                 aria-valuemax={hp.max}
                 aria-valuenow={hp.current}

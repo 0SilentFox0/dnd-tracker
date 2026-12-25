@@ -97,7 +97,16 @@ describe('getProfileSummary', () => {
                 class: 'Wizard',
                 avatar: null,
                 campaignId: 'c1',
-                campaign: { name: 'Camp' },
+                campaign: { name: 'Camp', rules: { system: { key: 'dnd5e' } } },
+            },
+            {
+                id: 'h2',
+                name: 'Otto',
+                level: 1,
+                class: '',
+                avatar: null,
+                campaignId: 'c2',
+                campaign: { name: 'Grim', rules: { system: { key: 'wfrp' } } },
             },
         ]);
 
@@ -113,8 +122,10 @@ describe('getProfileSummary', () => {
         ]);
         expect(result.recentCharacters[0]).toMatchObject({
             id: 'h1',
+            level: 4,
             className: 'Wizard',
             campaignName: 'Camp',
         });
+        expect(result.recentCharacters[1].level).toBeNull();
     });
 });

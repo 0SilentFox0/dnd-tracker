@@ -78,8 +78,6 @@
     "components/battle/wizards/SpellBook.tsx#SpellBook": 186,
     "components/battle/wizards/spellbook/SpellAimPanel.tsx#SpellAimPanel": 132,
     "components/campaigns/dashboard/DashboardHero.tsx#DashboardHero": 125,
-    "components/campaigns/dashboard/DmPartyCard.tsx#DmPartyCard": 129,
-    "components/campaigns/dashboard/PlayerHeroCard.tsx#PlayerHeroCard": 128,
     "components/campaigns/info/InfoReferenceClient.tsx#InfoReferenceClient": 140,
     "components/campaigns/info/layout/ReferenceRail.tsx#ReferenceRail": 124,
     "components/campaigns/join/JoinCampaignDialog.tsx#JoinCampaignDialog": 128,

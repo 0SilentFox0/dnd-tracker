@@ -26,6 +26,7 @@ export { useCampaignSystemSelection } from './useCampaignSystemSelection';
 export { useDeleteCampaignCard } from './useDeleteCampaignCard';
 export { useAnswerDmRequest, useDmRequests } from './useDmRequests';
 export { useAdvanceClock, useGameClock } from './useGameClock';
+export { useHeroFigures } from './useHeroFigures';
 export { useBundleFilePicker, useImportCampaign } from './useImportCampaign';
 export { useInfoReferenceFilters } from './useInfoReferenceFilters';
 export { useJoinBattle } from './useJoinBattle';

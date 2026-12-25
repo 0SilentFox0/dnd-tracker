@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '@/lib/test/install-systems';
 import { PlayerHeroCard } from '@/components/campaigns/dashboard/PlayerHeroCard';
 import { CharacterStatus } from '@/lib/constants/characters';
+import { textRef } from '@/lib/i18n/text-ref';
 import { RULE_SYSTEM_REGISTRY } from '@/lib/utils/rules/systems';
 import type { DashboardHero, PlayerDashboardData } from '@/types/campaigns';
 
@@ -38,6 +39,7 @@ const hero: DashboardHero = {
     avatar: null,
     armorClass: 14,
     speed: 30,
+    figures: [],
     status: CharacterStatus.ACTIVE,
     reviewNote: null,
     seenLevel: 3,
@@ -85,12 +87,48 @@ describe('PlayerHeroCard', () => {
         expect(screen.getByText('Ельф · Маг')).toBeTruthy();
         expect(
             screen.getByText(
-                'dashboard.hero.stats {"level":3,"armorClass":14,"speed":30}'
+                'dashboard.hero.level {"value":3} · dashboard.hero.armorClass {"value":14} · dashboard.hero.speed {"value":30}'
             )
         ).toBeTruthy();
         expect(screen.queryByText('dashboard.hero.open')).toBeNull();
         expect(screen.queryByText('dashboard.hero.toBattle')).toBeNull();
         expect(screen.getByTestId('summary').dataset.inBattle).toBe('false');
+    });
+
+    it('shows wounds and Move, no level, AC or new-level pill for a wfrp hero', () => {
+        withSystem('wfrp');
+
+        const { container } = render(
+            <PlayerHeroCard
+                campaignId="c1"
+                data={data(
+                    {
+                        level: null,
+                        armorClass: null,
+                        speed: null,
+                        seenLevel: 0,
+                        figures: [
+                            {
+                                label: textRef('gameTerms.stats.wounds'),
+                                value: 14,
+                            },
+                            { label: textRef('gameTerms.stats.move'), value: 4 },
+                        ],
+                    },
+                    { battleId: 'b1', hp: { current: 5, max: 14, temp: 0 } }
+                )}
+            />
+        );
+
+        expect(
+            screen.getByText('gameTerms.stats.wounds 14 · gameTerms.stats.move 4')
+        ).toBeTruthy();
+        expect(
+            screen.getByRole('meter', { name: 'gameTerms.stats.wounds' })
+        ).toBeTruthy();
+        expect(container.textContent).not.toMatch(
+            /hero\.(level|armorClass|speed|newLevel)|\bHP\b|null/
+        );
     });
 
     it('avatar and name link to the hero page', () => {

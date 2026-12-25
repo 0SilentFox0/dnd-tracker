@@ -166,6 +166,7 @@
     "title": "Party",
     "empty": "There are no active heroes in this campaign yet.",
     "summary": "{count, plural, one {# hero} other {# heroes}} · average level {averageLevel}",
+    "count": "{count, plural, one {# hero} other {# heroes}}",
     "all": "All characters",
     "new": "New character"
   },
@@ -184,7 +185,7 @@
   "hero": {
     "none": "You don't have a hero yet",
     "create": "Create a character",
-    "stats": "Level {level} · AC {armorClass} · Speed {speed}",
+    "level": "Level {value}",
     "pending": "Awaiting approval",
     "returned": "Returned by DM",
     "newLevel": "New level",

@@ -5,6 +5,7 @@ import type { Ruleset } from '@/lib/utils/rules';
 import type { Composition } from '@/lib/utils/rules/systems/catalog';
 import type { TemplateContentLocale } from '@/lib/utils/templates/manifest';
 import type { SessionHeadline } from '@/types/sessions';
+import type { LogLine } from '@/types/text';
 import type { RevealShape } from '@/types/world';
 
 export interface Campaign {
@@ -177,28 +178,30 @@ export interface DmDashboardData {
         endedAt: string;
         headline: SessionHeadline | null;
     } | null;
-    party: {
+    party: (HeroFigures & {
         id: string;
         name: string;
-        level: number;
         race: string;
         class: string;
         avatar: string | null;
-        armorClass: number;
-        speed: number;
-    }[];
+    })[];
     worldMap: WorldMapPreview | null;
 }
 
-export interface DashboardHero {
+/** Null = the system of the campaign has no such value; `figures` are what it shows instead */
+export interface HeroFigures {
+    level: number | null;
+    armorClass: number | null;
+    speed: number | null;
+    figures: { label: LogLine; value: number }[];
+}
+
+export interface DashboardHero extends HeroFigures {
     id: string;
     name: string;
-    level: number;
     race: string;
     class: string;
     avatar: string | null;
-    armorClass: number;
-    speed: number;
     status: string;
     reviewNote: string | null;
     seenLevel: number | null;
