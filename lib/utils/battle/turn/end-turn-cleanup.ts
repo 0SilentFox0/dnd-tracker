@@ -7,7 +7,7 @@ import {
 } from '@/lib/utils/abilities/engine/core/participants';
 import type { RollModUse } from '@/lib/utils/abilities/engine/core/usage';
 import { restoreCharm } from '@/lib/utils/abilities/engine/effects/charm';
-import { syncExhaustion } from '@/lib/utils/battle/conditions/query';
+import { restackConditions } from '@/lib/utils/battle/conditions/query';
 import { setExtraActionPool } from '@/lib/utils/battle/participant/helpers';
 import { savesOf } from '@/lib/utils/battle/saves/access';
 import type { SaveEndsEntry } from '@/lib/utils/battle/saves/types';
@@ -81,7 +81,7 @@ export function finishTurnEffects(
     const { participant, expired } = countDownAtTurnEnd(p);
 
     // a custom condition may carry exhaustion that nothing derived when it was applied
-    const derived = syncExhaustion(participant);
+    const derived = restackConditions(participant);
 
     return {
         participant: derived.battleData.charmReturn

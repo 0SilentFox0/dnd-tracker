@@ -43,7 +43,6 @@
     "systems/d20/rules/classes/scale.ts": 2,
     "systems/d20/rules/classes/schema.ts": 3,
     "systems/d20/rules/conditions/apply.ts": 1,
-    "systems/d20/rules/conditions/registry.ts": 1,
     "systems/d20/rules/dice/roll-d20.ts": 1,
     "systems/d20/rules/hero/build.ts": 1,
     "systems/d20/rules/hero/class-pools.ts": 1,

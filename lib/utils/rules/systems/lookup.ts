@@ -139,6 +139,15 @@ export function allConditionKeys(): readonly string[] {
     ]);
 }
 
+/** `conditionSet.restack` of every installed base: an effect ends where no campaign rules are at hand */
+export const allConditionRestacks = () => [
+    ...new Set(
+        RULE_SYSTEM_KEYS.flatMap(
+            (key) => ruleSystemByKey(key)?.conditionSet.restack ?? []
+        )
+    ),
+];
+
 export const ruleSystemOf = (rules: {
     system: SystemSelection;
 }): ResolvedRuleSystem => {

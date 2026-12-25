@@ -1,4 +1,5 @@
 import { DODGE_KEY_PREFIX } from '../actions/effects';
+import { syncExhaustion } from './exhaustion';
 import {
     conditionEffectInput,
     customConditionDef,
@@ -18,7 +19,6 @@ import {
     hasEffectMarker,
     isCustomConditionKey,
     removeEffects,
-    syncExhaustion,
     textRef,
     updateParticipant,
     upsertLabeled,

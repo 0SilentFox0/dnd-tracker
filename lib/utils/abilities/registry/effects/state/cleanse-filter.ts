@@ -2,7 +2,7 @@ import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { withActiveEffects } from '@/lib/utils/abilities/engine/core/participants';
 import {
     removeEffects,
-    syncExhaustion,
+    restackConditions,
 } from '@/lib/utils/battle/conditions/query';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
 
@@ -50,7 +50,7 @@ export function reduceExhaustion(p: BattleParticipant): BattleParticipant {
 
     if (level <= 1) return removeEffects(p, (e) => e === last).participant;
 
-    return syncExhaustion(
+    return restackConditions(
         withActiveEffects(p, (list) =>
             list.map((e) =>
                 e === last

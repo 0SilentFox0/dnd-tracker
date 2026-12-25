@@ -1,4 +1,5 @@
 import { applyCondition5e } from './apply';
+import { syncExhaustion } from './exhaustion';
 import { CONDITION_5E_KEYS } from './keys';
 import { conditionEffectInput } from './registry';
 
@@ -16,6 +17,7 @@ export const D20_CONDITION_SET: RuleSystemConditionSet = {
     logKey: (key) => `battleActions.condition.lower.${key}`,
     enabled: (rules) => rules.conditions.enabled,
     custom: (rules) => rules.conditions.custom,
+    restack: syncExhaustion,
     apply: applyCondition5e,
     effectInput: conditionEffectInput,
 };

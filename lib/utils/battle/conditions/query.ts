@@ -1,7 +1,4 @@
-import { exhaustionEffects } from './exhaustion';
-
 import { CONDITION_LIMITS } from '@/lib/constants/battle';
-import { DEFAULT_RULES_EDITION } from '@/lib/constants/rules';
 import {
     findParticipant,
     isActive,
@@ -14,7 +11,10 @@ import {
     type StandardConditionKey,
 } from '@/lib/utils/abilities/schema/kinds';
 import { hasEffectMarker, isSuppressedAt } from '@/lib/utils/battle/participant/state';
-import { allConditionKeys } from '@/lib/utils/rules/systems/lookup';
+import {
+    allConditionKeys,
+    allConditionRestacks,
+} from '@/lib/utils/rules/systems/lookup';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
 
 const carries = (e: ActiveEffect, key: string) =>
@@ -83,33 +83,11 @@ function restoreMaxHp(
     };
 }
 
-export function syncExhaustion(p: BattleParticipant): BattleParticipant {
-    const stacks = p.battleData.activeEffects.filter((e) =>
-        carries(e, 'exhaustion')
-    );
-
-    if (!stacks.length) return p;
-
-    const variant =
-        stacks.find((e) => e.exhaustionVariant)?.exhaustionVariant ??
-        DEFAULT_RULES_EDITION;
-
-    const derived = exhaustionEffects(exhaustionLevel(p), variant);
-
-    const oldest = stacks[0];
-
-    return withActiveEffects(p, (list) =>
-        list.map((e) => {
-            if (!stacks.includes(e)) return e;
-
-            const { abilityEffects: _drop, ...rest } = e;
-
-            return e === oldest && derived.length
-                ? { ...rest, abilityEffects: derived }
-                : rest;
-        })
-    );
-}
+export const restackConditions = (
+    p: BattleParticipant,
+    removed?: readonly ActiveEffect[]
+): BattleParticipant =>
+    allConditionRestacks().reduce((acc, restack) => restack(acc, removed), p);
 
 export function returnSide(
     p: BattleParticipant,
@@ -151,9 +129,7 @@ export function removeEffects(
 
     const restored = restoreMaxHp(stripped, removed);
 
-    const synced = removed.some((e) => carries(e, 'exhaustion'))
-        ? syncExhaustion(restored)
-        : restored;
+    const synced = restackConditions(restored, removed);
 
     const origin = removed.find((e) => e.charmOrigin)?.charmOrigin;
 

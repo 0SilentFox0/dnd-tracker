@@ -1,7 +1,7 @@
+import { exhaustionEffects } from './exhaustion';
 import { type Condition5eKey, isCondition5eKey } from './keys';
 
 import { EffectMarker } from '@/lib/constants/battle';
-import { exhaustionEffects } from '@/lib/utils/battle/conditions/exhaustion';
 import {
     type ConditionEffectOptions,
     type CustomConditionKey,

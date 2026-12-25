@@ -99,6 +99,11 @@ export interface RuleSystemConditionSet {
     enabled?(rules: Ruleset): boolean;
     /** Campaign-defined conditions; absent means none */
     custom?(rules: Ruleset): Ruleset['conditions']['custom'];
+    /** Re-derives what stacked instances add up to, after `removed` ended or with no list at all; idempotent, asked without the campaign's rules */
+    restack?(
+        p: BattleParticipant,
+        removed?: readonly ActiveEffect[]
+    ): BattleParticipant;
     /** `blocked`: the target is immune, or the system has no such condition */
     apply(
         ps: BattleParticipant[],

@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
+import { exhaustionEffects } from '../exhaustion';
+
 import { textOf } from '@/lib/i18n/test/text';
 import { dynamicTextRef } from '@/lib/i18n/text-ref';
-import { exhaustionEffects } from '@/lib/utils/battle/conditions';
 import {
     CONDITION_5E_REGISTRY,
     conditionEffectInput,
