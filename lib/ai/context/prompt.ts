@@ -25,8 +25,6 @@ import { ContentError } from '@/lib/server/content/errors';
 import { loadDigestItems } from '@/lib/server/scenario/summary-store';
 import { systemServerOf } from '@/lib/server/systems/lookup';
 import { parseRules, type Ruleset } from '@/lib/utils/rules/schema';
-import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import { statColumnsOf } from '@/lib/utils/rules/systems/stats';
 import type {
     AiFocus,
     AssistantContextDisclosure,
@@ -51,16 +49,14 @@ function validateSourceSelection(selection: SourceNoteSelection): string[] {
 function promptMember(rules: Ruleset) {
     const own = systemServerOf(rules).ai?.promptMember;
 
-    const columns = statColumnsOf(ruleSystemOf(rules));
-
     return (m: PartyMember) =>
         own?.(m) ?? {
             id: m.id,
             name: m.name,
             level: m.level,
-            ...(columns.has('class') && { class: m.class }),
+            ...('class' in m && { class: m.class }),
             race: m.race,
-            ...(columns.has('armorClass') && { armorClass: m.armorClass }),
+            ...('armorClass' in m && { armorClass: m.armorClass }),
         };
 }
 

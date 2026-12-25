@@ -13,7 +13,9 @@ import { ContentError } from '@/lib/server/content/errors';
 import { readContent } from '@/lib/server/scenario/page-store';
 import { systemServerOf } from '@/lib/server/systems/lookup';
 import type { Ruleset } from '@/lib/utils/rules/schema';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { withStoredColumns } from '@/lib/utils/rules/systems/column-view';
+import { statColumnsOf } from '@/lib/utils/rules/systems/stats';
 import { docText } from '@/lib/utils/scenario/doc';
 
 const PARTY_SELECT = {
@@ -61,9 +63,19 @@ export async function partySummary(
     if (ai?.party)
         return (await ai.party(campaignId, query, resolved)) as PartyMember[];
 
+    const columns = statColumnsOf(ruleSystemOf(resolved));
+
     return (
         await prisma.character.findMany({ ...query, select: PARTY_SELECT })
-    ).map(flatRow);
+    ).map((row) => {
+        const { class: heroClass, armorClass, ...rest } = flatRow(row);
+
+        return {
+            ...rest,
+            ...(columns.has('class') && { class: heroClass }),
+            ...(columns.has('armorClass') && { armorClass }),
+        };
+    });
 }
 
 async function withOwnNotes<T extends { id: string }>(
