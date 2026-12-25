@@ -153,7 +153,7 @@ describe('composeServer heroProgress', () => {
 
     const withBalance: SystemServer = {
         ...base,
-        balance: { ...base.balance, heroPower },
+        balance: { ...base.balance!, heroPower },
     };
 
     const input = {
@@ -173,7 +173,7 @@ describe('composeServer heroProgress', () => {
             { id: 'm2', build: () => ({ heroProgress: [() => progress] }) },
         ]);
 
-        out.balance.heroPower(input);
+        out.balance?.heroPower(input);
 
         expect(heroPower).toHaveBeenCalledWith({ ...input, progress });
     });
@@ -181,6 +181,6 @@ describe('composeServer heroProgress', () => {
     it('without a progress module the base balance is left untouched', () => {
         const out = composeServer(withBalance, []);
 
-        expect(out.balance.heroPower).toBe(heroPower);
+        expect(out.balance?.heroPower).toBe(heroPower);
     });
 });

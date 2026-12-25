@@ -121,12 +121,7 @@
    "knownSpells": [
     "bolt"
    ],
-   "spellSlots": {
-    "universal": {
-     "current": 3,
-     "max": 3
-    }
-   }
+   "spellSlots": {}
   }
  },
  {
@@ -250,12 +245,7 @@
    "knownSpells": [
     "bolt"
    ],
-   "spellSlots": {
-    "universal": {
-     "current": 3,
-     "max": 3
-    }
-   }
+   "spellSlots": {}
   }
  },
  {
@@ -372,12 +362,7 @@
   },
   "spellcasting": {
    "knownSpells": [],
-   "spellSlots": {
-    "universal": {
-     "current": 3,
-     "max": 3
-    }
-   }
+   "spellSlots": {}
   }
  }
 ]

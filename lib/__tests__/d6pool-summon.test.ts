@@ -56,8 +56,7 @@ describe('a creature summoned in the bare base', () => {
         expect(summoned.abilities.saveProficiencies ?? []).toEqual([]);
         expect(summoned.battleData.resolvedAbilities).toEqual([]);
         expect(summoned.spellcasting?.knownSpells ?? []).toEqual([]);
+        expect(summoned.spellcasting.spellSlots).toEqual({});
     });
 
-    // from-unit.ts gives every creature the `universal` pool of slots
-    it.todo('has no pool of spell slots where the base has none');
 });

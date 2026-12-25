@@ -339,7 +339,8 @@ export interface SystemServer {
         current: string[];
         next: string[];
     }): Promise<void>;
-    balance: SystemBalance;
+    /** Absent: enemies are fielded as built and the setup has no hero numbers */
+    balance?: SystemBalance;
     operations?: Record<string, SystemOperation>;
     /** Keys are core assistant operations: rewrites an input body from before fields moved into pools/extra, so stored proposals still apply */
     legacyInput?: Record<

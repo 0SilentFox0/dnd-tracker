@@ -19,6 +19,7 @@ import { D20_HERO_BUILD } from './rules/hero/build';
 import { d20Initiative, d20TieBreak } from './rules/initiative';
 import { D20_OFF_TURN_ACTIONS } from './rules/legendary';
 import { D20_MAGIC } from './rules/magic';
+import { d20UnitCaster } from './rules/participant/unit-caster';
 import { d20UnitSpellDc } from './rules/participant/unit-spell-dc';
 import { d20UnitCr, isStatblockUnit } from './rules/participant/unit-statblock';
 import { proficiencyForLevel } from './rules/proficiency/level';
@@ -136,7 +137,7 @@ export const D20_MODULE: RuleSystemDefinition = {
         damageModel: D20_DAMAGE_MODEL,
         fromCharacter: [sheetScores],
         unitStatblock: isStatblockUnit,
-        fromUnit: [d20UnitCr, d20UnitSpellDc],
+        fromUnit: [d20UnitCr, d20UnitCaster, d20UnitSpellDc],
     },
     conditionSet: D20_CONDITION_SET,
     magic: D20_MAGIC,

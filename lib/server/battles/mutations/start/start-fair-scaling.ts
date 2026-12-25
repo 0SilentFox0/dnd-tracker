@@ -37,11 +37,12 @@ export async function scaleEnemiesForFairBattle(
         s.type === ParticipantSourceType.UNIT &&
         s.side === ParticipantSide.ENEMY;
 
-    if (!slots.some(isEnemyUnit)) return built;
+    const { balance } = systemServerOf(rules);
+
+    // a base without a balance formula fields its enemies as built
+    if (!balance || !slots.some(isEnemyUnit)) return built;
 
     const model = hitModelOf(rules);
-
-    const { balance } = systemServerOf(rules);
 
     const library = await loadUnitLibraryStats(campaignId, rules);
 

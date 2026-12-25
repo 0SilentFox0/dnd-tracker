@@ -16,6 +16,10 @@ export async function loadCharacterBalanceStats(
 ) {
     const system = ruleSystemOf(rules);
 
+    const { balance } = systemServerOf(rules);
+
+    if (!balance) return [];
+
     const characters = (
         await prisma.character.findMany({
             where: {
@@ -47,7 +51,7 @@ export async function loadCharacterBalanceStats(
 
             return {
                 character,
-                ...systemServerOf(rules).balance.heroPower({
+                ...balance.heroPower({
                     built,
                     rules,
                     character: { race: character.race, row: character },

@@ -116,6 +116,7 @@ export type {
     Recipe,
     RecipeValues,
 } from '@/lib/utils/abilities/templates/types';
+export { hasShield, wornArmorCategory } from '@/lib/utils/artifacts/worn-armor';
 export {
     actionsOf,
     coreActionsOn,
@@ -137,6 +138,10 @@ export type {
     RunCoreActionResult,
     ServerStrike,
 } from '@/lib/utils/battle/actions/types';
+export {
+    attackDamageModifier,
+    attackRollModifier,
+} from '@/lib/utils/battle/attack/ability';
 export {
     hasPoolAttack,
     spendFromPool,
@@ -292,7 +297,7 @@ export {
     hasLightData,
     hasSenseOf,
 } from '@/lib/utils/battle/vision/sight';
-export { readSpellLists } from '@/lib/utils/characters/choices/read';
+export { readSpellLists } from '@/lib/utils/characters/choices';
 export type {
     CharacterFormBindings,
     SectionBinding,
@@ -308,10 +313,6 @@ export {
     currentHp,
     withHp,
 } from '@/lib/utils/characters/resources/hp';
-export {
-    attackDamageModifier,
-    attackRollModifier,
-} from '@/lib/utils/battle/attack/ability';
 export { sheetLineKey } from '@/lib/utils/characters/sheet/line-key';
 export {
     abilitiesField,
@@ -322,6 +323,7 @@ export {
     nameField,
     textField,
 } from '@/lib/utils/content/import/fields/common';
+export { spellGrantFields, spellPoolKey } from '@/lib/utils/items/pools';
 export { type Ruleset, RulesetSchema } from '@/lib/utils/rules/schema';
 export type { SectionsContribution } from '@/lib/utils/rules/sections';
 export { attributesOf } from '@/lib/utils/spells/model/attributes';
@@ -332,3 +334,7 @@ export {
     type SpellMagic,
     type SpellMagicKind,
 } from '@/lib/utils/spells/model/schema';
+export {
+    bestMentalAbility,
+    readSaveProficiencies,
+} from '@/lib/utils/units/monster';

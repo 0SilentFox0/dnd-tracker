@@ -24,14 +24,16 @@ const singleDraftsOwner = (addon: Addon<SystemServer>): Addon<SystemServer> => (
 const withHeroProgress = (server: SystemServer): SystemServer => {
     const readers = server.heroProgress ?? [];
 
-    if (readers.length === 0) return server;
+    const { balance } = server;
 
-    const { heroPower } = server.balance;
+    if (readers.length === 0 || !balance) return server;
+
+    const { heroPower } = balance;
 
     return {
         ...server,
         balance: {
-            ...server.balance,
+            ...balance,
             heroPower: (input) =>
                 heroPower({
                     ...input,

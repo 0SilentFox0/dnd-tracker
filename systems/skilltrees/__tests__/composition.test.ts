@@ -78,7 +78,7 @@ describe('skilltrees module composition', () => {
         };
 
         const power = (modules: string[]) =>
-            systemServerOf(withModule(modules)).balance.heroPower({
+            systemServerOf(withModule(modules)).balance!.heroPower({
                 built: createMockParticipant(),
                 rules: withModule(modules),
                 character: { race: 'elf', row: { id: 'h1' } },

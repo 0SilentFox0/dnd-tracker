@@ -10,7 +10,6 @@ import {
     ParticipantSide,
     ParticipantSourceType,
 } from '@/lib/constants/battle';
-import { UNIT_SPELL_SLOTS } from '@/lib/constants/battle-balance';
 import { CONTROLLED_BY_DM } from '@/lib/constants/characters';
 import { bakePassives } from '@/lib/utils/abilities/build/bake';
 import { collectUnitAbilities } from '@/lib/utils/abilities/build/collect';
@@ -18,115 +17,22 @@ import { immunityAbilities } from '@/lib/utils/abilities/build/immunities';
 import { resolveLimitFormulas } from '@/lib/utils/abilities/build/limit-formulas';
 import { getAbilityModifier } from '@/lib/utils/common/calculations';
 import { fromJson } from '@/lib/utils/common/json';
-import { spellGrantFields, spellPoolKey } from '@/lib/utils/items/pools';
 import { getUnitImmunities } from '@/lib/utils/races/race-effects';
 import { type Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { withColumnView } from '@/lib/utils/rules/systems/column-view';
 import { systemSlotOf } from '@/lib/utils/rules/systems/slot';
 import {
-    bestMentalAbility,
     monsterSenseAbilities,
     multiattackAbilities,
-    readSaveProficiencies,
     unitXp,
 } from '@/lib/utils/units/monster';
 import type { ResolvedAbility } from '@/types/abilities';
-import type {
-    AbilityPool,
-    BattleParticipant,
-    BattleParticipantSpellcasting,
-} from '@/types/battle';
+import type { BattleParticipant } from '@/types/battle';
 import type { Unit } from '@/types/units';
 
 function isStatblockUnit(rules: Ruleset, unit: UnitFromPrisma): boolean {
     return ruleSystemOf(rules).participant?.unitStatblock?.(unit) ?? false;
-}
-
-function monsterSpellcasting(
-    unit: UnitFromPrisma,
-    monster: boolean
-): {
-    spellcasting: BattleParticipantSpellcasting;
-    pools: Record<string, AbilityPool>;
-} {
-    const config = monster
-        ? fromJson<NonNullable<Unit['spellcasting']>>(
-              unit.spellcasting ?? { spells: [] }
-          )
-        : { spells: [] };
-
-    const configuredSpells = Array.isArray(config.spells) ? config.spells : [];
-
-    const knownSpells = monster
-        ? [
-              ...new Set([
-                  ...((unit.knownSpells as string[]) || []),
-                  ...configuredSpells.map((grant) => grant.spellId),
-              ]),
-          ]
-        : (unit.knownSpells as string[]) || [];
-
-    const configured = new Set(configuredSpells.map((grant) => grant.spellId));
-
-    const grants = [
-        ...configuredSpells.map((grant) => ({
-            spellId: grant.spellId,
-            ...(grant.perBattle !== undefined && {
-                pool: spellPoolKey(grant.spellId),
-                cost: 1,
-            }),
-            ...spellGrantFields({
-                castLevel: grant.castLevel,
-                dc: grant.dc,
-                attackBonus: grant.attackBonus,
-            }),
-            ...(grant.legendaryOnly && { legendaryOnly: true as const }),
-        })),
-        ...knownSpells
-            .filter((id) => !configured.has(id))
-            .map((spellId) => ({ spellId })),
-    ];
-
-    const pools = Object.fromEntries(
-        configuredSpells.flatMap((grant) =>
-            grant.perBattle === undefined
-                ? []
-                : [
-                      [
-                          spellPoolKey(grant.spellId),
-                          {
-                              label: grant.spellId,
-                              max: grant.perBattle,
-                              rest: null,
-                              ...(grant.recharge !== undefined && {
-                                  recharge: grant.recharge,
-                              }),
-                          },
-                      ],
-                  ]
-        )
-    );
-
-    return {
-        pools,
-        spellcasting: {
-            spellcastingAbility: monster
-                ? (config.ability ?? bestMentalAbility(unit))
-                : undefined,
-            spellAttackBonus: monster ? config.attackBonus : undefined,
-            spellSlots: monster
-                ? {}
-                : {
-                      universal: {
-                          max: UNIT_SPELL_SLOTS,
-                          current: UNIT_SPELL_SLOTS,
-                      },
-                  },
-            knownSpells,
-            ...(monster && grants.length > 0 && { grants }),
-        },
-    };
 }
 
 type UnitRace = Prisma.RaceGetPayload<object> | null;
@@ -144,23 +50,6 @@ function unitModifiers(unit: UnitFromPrisma) {
     };
 }
 
-function unitLegendary(
-    unit: UnitFromPrisma,
-    monster: boolean,
-    statblock: UnitStatblock
-): NonNullable<BattleParticipant['battleData']['legendary']> | undefined {
-    return monster &&
-        (unit.legendaryActions > 0 ||
-            unit.legendaryResistances > 0 ||
-            (statblock.lairResistances ?? 0) > 0)
-        ? {
-              actions: unit.legendaryActions,
-              actionsLeft: unit.legendaryActions,
-              resistLeft: unit.legendaryResistances,
-          }
-        : undefined;
-}
-
 type UnitTraits = ReturnType<
     NonNullable<ReturnType<typeof ruleSystemOf>['traits']>['unitBuild']
 >;
@@ -174,10 +63,6 @@ function unitAbilities(
     creatureType: string | undefined,
     traits?: UnitTraits
 ): BattleParticipant['abilities'] {
-    const saveProficiencies = monster
-        ? readSaveProficiencies(unit.saveProficiencies)
-        : [];
-
     const baseStats = ruleSystemOf(rules).combat.baseStats?.(
         unit,
         undefined,
@@ -206,7 +91,6 @@ function unitAbilities(
         ),
         ...(creatureType && { creatureType }),
         ...(statblock.size && { size: statblock.size }),
-        ...(saveProficiencies.length > 0 && { saveProficiencies }),
     };
 }
 
@@ -231,14 +115,10 @@ function unitCombatStats(
 
 function unitBattleData(
     unit: UnitFromPrisma,
-    monster: boolean,
     statblock: UnitStatblock,
-    pools: Record<string, AbilityPool>,
     resolvedAbilities: ResolvedAbility[],
     traits?: UnitTraits
 ): BattleParticipant['battleData'] {
-    const legendary = unitLegendary(unit, monster, statblock);
-
     return {
         attacks: [...unitBattleAttacks(unit), ...(traits?.attacks ?? [])],
         activeEffects: [],
@@ -246,11 +126,6 @@ function unitBattleData(
         resolvedAbilities,
         abilityUsage: {},
         pendingExtraActions: 0,
-        ...(legendary && { legendary }),
-        ...(statblock.lairResistances !== undefined && {
-            lairResistances: statblock.lairResistances,
-        }),
-        ...(Object.keys(pools).length > 0 && { pools }),
         ...(statblock.senses && { senses: statblock.senses }),
         ...(statblock.movement && { movement: statblock.movement }),
         ...(statblock.languages && { languages: statblock.languages }),
@@ -282,8 +157,6 @@ export async function createBattleParticipantFromUnit(
 
     const creatureType = ((unit.statblock ?? {}) as UnitStatblock)
         .creatureType;
-
-    const { spellcasting, pools } = monsterSpellcasting(unit, monster);
 
     const resolvedAbilities = [
         ...collectUnitAbilities(unit, race),
@@ -325,12 +198,13 @@ export async function createBattleParticipantFromUnit(
             traits
         ),
         combatStats: unitCombatStats(unit, rules),
-        spellcasting,
+        spellcasting: {
+            spellSlots: {},
+            knownSpells: (unit.knownSpells as string[]) || [],
+        },
         battleData: unitBattleData(
             unit,
-            monster,
             statblock,
-            pools,
             resolvedAbilities,
             traits
         ),

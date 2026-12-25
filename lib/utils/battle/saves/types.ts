@@ -5,7 +5,7 @@ import type { SaveSourceTag } from '@/lib/utils/abilities/schema/kinds';
 import type { RiderPicker } from '@/lib/utils/battle/crit-choice/types';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
-import type { BattleParticipant } from '@/types/battle';
+import type { BattleAttack, BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 import type { GameClassData } from '@/types/classes';
 import type { LogLine } from '@/types/text';

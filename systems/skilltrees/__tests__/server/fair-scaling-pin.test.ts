@@ -130,7 +130,7 @@ const LIBRARY = [
 const powerOf = (rules: Ruleset) =>
     PARTY.map(
         ({ built, race }) =>
-            systemServerOf(rules).balance.heroPower({
+            systemServerOf(rules).balance!.heroPower({
                 built,
                 rules,
                 character: { race, row: { id: built.basicInfo.id } },

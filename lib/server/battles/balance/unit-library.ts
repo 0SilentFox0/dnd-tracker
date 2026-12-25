@@ -175,7 +175,7 @@ export async function loadUnitLibraryStats(
                 false
         );
 
-        const stats = built ? balance.unitStats(base, built) : base;
+        const stats = built && balance ? balance.unitStats(base, built) : base;
 
         return summoned.has(u.id) ? { ...stats, summon: true } : stats;
     });

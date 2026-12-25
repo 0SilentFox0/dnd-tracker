@@ -1,6 +1,9 @@
 import type { AbilityKey } from '@/lib/constants/abilities';
-import { textRef } from '@/lib/i18n/text-ref';
-import { hasShield, wornArmorCategory } from '@/lib/utils/artifacts/worn-armor';
+import {
+    hasShield,
+    textRef,
+    wornArmorCategory,
+} from '@/lib/utils/battle/kit';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 
 export const ARMOR_PENALTY_LABEL = textRef('battleLog.rollMode.armorPenalty');

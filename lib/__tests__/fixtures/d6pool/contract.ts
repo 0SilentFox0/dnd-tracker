@@ -24,9 +24,7 @@ export const D6POOL_CONTRACT = {
         rest: 'own',
         combat: 'own',
         conditionSet: 'own',
-        magic: 'stub',
         attacks: 'own',
-        spells: 'stub',
         items: 'own',
         inventory: 'own',
     } satisfies Slots<RuleSystemDefinition>,
@@ -55,7 +53,7 @@ export const D6POOL_CONTRACT = {
         advantageUsed: 'stub',
         chosenD20: 'stub',
     } satisfies Slots<AttackRollResult>,
-    server: { schemas: 'own', balance: 'stub' } satisfies Slots<SystemServer>,
+    server: { schemas: 'own' } satisfies Slots<SystemServer>,
     ui: {
         battle: 'own',
         HeroStats: 'own',
