@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { useGenerateSlide } from './useGenerateSlide';
 
@@ -37,21 +37,34 @@ export function useSlideGeneration(
 
     const useCampaignStyle = style ?? hasInstructions;
 
+    const gone = useRef(false);
+
+    useEffect(() => {
+        gone.current = false;
+
+        return () => {
+            gone.current = true;
+        };
+    }, []);
+
     const run = async () => {
         if (!option || !model) return;
 
         if (result) gen.discard(result);
 
         setResult(null);
-        setResult(
-            await gen.generate({
-                prompt: prompt.trim(),
-                provider: option.provider,
-                model: model.id,
-                aspect,
-                useCampaignStyle,
-            })
-        );
+
+        const url = await gen.generate({
+            prompt: prompt.trim(),
+            provider: option.provider,
+            model: model.id,
+            aspect,
+            useCampaignStyle,
+        });
+
+        // nobody would ever add or drop a picture that lands after unmount
+        if (gone.current && url) gen.discard(url);
+        else setResult(url);
     };
 
     const close = (next: boolean, added = false) => {
