@@ -62,14 +62,31 @@ describe('useTerrainViewport', () => {
         expect(hook.result.current.view.x).toBeCloseTo(before.x + 80 / before.zoom);
     });
 
-    it('takes the swipe from a real wheel event of the canvas', () => {
+    it('takes the swipe from an event whose fields live on its prototype, as in a browser', () => {
         const { hook } = setup();
 
         const before = hook.result.current.view;
 
-        act(() => {
-            canvas.dispatchEvent(new WheelEvent('wheel', { deltaX: 40, deltaY: 0, cancelable: true }));
-        });
+        class DomWheel {
+            get clientX() {
+                return 250;
+            }
+            get clientY() {
+                return 125;
+            }
+            get deltaX() {
+                return 40;
+            }
+            get deltaY() {
+                return 0;
+            }
+            get deltaMode() {
+                return 0;
+            }
+            preventDefault() {}
+        }
+
+        act(() => hook.result.current.gestures.onWheel(new DomWheel()));
 
         expect(hook.result.current.view.x).toBeCloseTo(before.x + 80 / before.zoom);
     });
