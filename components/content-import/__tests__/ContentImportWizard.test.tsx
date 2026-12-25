@@ -120,6 +120,21 @@ describe('ContentImportWizard', () => {
         ).toBe(true);
     });
 
+    it('the check waits for the AI mapping that is still on the way', async () => {
+        await show({
+            step: 'columns',
+            ai: { available: true, busy: true, notes: [], suggest: vi.fn() },
+        });
+
+        expect(
+            (
+                screen.getByRole('button', {
+                    name: 'Перевірити',
+                }) as HTMLButtonElement
+            ).disabled
+        ).toBe(true);
+    });
+
     it('крок перегляду: «Імпортувати N» рахує створення й оновлення', async () => {
         await show({
             step: 'preview',

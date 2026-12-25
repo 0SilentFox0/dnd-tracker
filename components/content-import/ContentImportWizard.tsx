@@ -61,7 +61,11 @@ export function ContentImportWizard({
                 </Button>
                 <Button
                     onClick={() => void wizard.actions.runPreview()}
-                    disabled={busy || wizard.mapping.missing.length > 0}
+                    disabled={
+                        busy ||
+                        wizard.ai.busy ||
+                        wizard.mapping.missing.length > 0
+                    }
                 >
                     {busy ? t('wizard.checking') : t('wizard.check')}
                 </Button>
