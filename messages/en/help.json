@@ -93,7 +93,8 @@
         "heading": "Map and modes",
         "b0": "The map is a grid with obstacles, walls and weather. Besides the regular mode there is a maze with fog. Obstacles on the line of fire grant cover automatically.",
         "b1": "Doors sit on a cell edge, placed with the Door brush, and are closed or locked. A closed door blocks movement, shots and sight; a player opens it with a hero standing next to it on their turn, the DM can lock, unlock or break a door.",
-        "b2": "Pan large maps by dragging and zoom with the wheel or a two-finger gesture. The minimap jumps to another part of the field; the Follow the turn switch moves the camera to the active participant automatically."
+        "b2": "Pan large maps by dragging and zoom with the wheel or a two-finger gesture. The minimap jumps to another part of the field; the Follow the turn switch moves the camera to the active participant automatically.",
+        "b3": "What fog hides and what it merely does not draw. The server does not send players the positions of enemies the party cannot see. The map picture and the painted floor, however, reach the browser whole under any fog, and in Hero vision mode and in a maze the walls, doors and terrain arrive whole too, because the browser works out the fog there. A curious player could dig them out with developer tools. If a map must stay secret, choose the Reveal mode (walls, doors, terrain and lamps outside the opened area are then not sent), keep secrets off the picture and the floor, and make the hidden part a separate map."
       },
       "s2": {
         "heading": "Turns, morale, finishing",
@@ -302,7 +303,7 @@
       },
       "s2": {
         "heading": "Showing to players",
-        "b0": "In \"Show\" or in the scene panel of the scenario (\"Location\" tab) press \"Show map to players\", pick a map and, if needed, a marker to focus on. Each player sees only their own fog, and a map unknown to them is open only while it is on screen. \"Enter\" in the panel's travel switches the show to the nested map with a falling animation."
+        "b0": "In \"Show\" or in the scene panel of the scenario (\"Location\" tab) press \"Show map to players\", pick a map and, if needed, a marker to focus on. Each player sees only their own fog, and a map unknown to them is open only while it is on screen. \"Enter\" in the panel's travel switches the show to the nested map with a falling animation. The world map picture also reaches players whole, even under fog: do not draw on it what must stay secret, make a separate map for that."
       },
       "s3": {
         "heading": "Notes",
