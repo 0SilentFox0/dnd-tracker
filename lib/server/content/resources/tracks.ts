@@ -217,7 +217,15 @@ export const tracksResource = defineResource<
 
         const { url } = existing;
 
-        if (existing.kind === 'file' && url) {
+        // campaign clones and templates copy the row, not the file
+        const shared =
+            url &&
+            (await prisma.campaignTrack.findFirst({
+                where: { url },
+                select: { id: true },
+            }));
+
+        if (existing.kind === 'file' && url && !shared) {
             const path = trackObjectPath(url);
 
             if (path && trackPathOwnedBy(path, actor.campaignId)) {

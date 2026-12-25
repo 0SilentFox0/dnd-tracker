@@ -4,15 +4,27 @@ const mocks = vi.hoisted(() => ({
     update: vi.fn(),
     deleteMany: vi.fn(),
     itemDeleteMany: vi.fn(),
+    findFirst: vi.fn(),
+    queueRemoval: vi.fn(),
 }));
 
 vi.mock('@/lib/db', () => ({
     prisma: {
-        campaignTrack: { update: mocks.update, deleteMany: mocks.deleteMany },
+        campaignTrack: {
+            update: mocks.update,
+            deleteMany: mocks.deleteMany,
+            findFirst: mocks.findFirst,
+        },
         campaignTrackPlaylistItem: { deleteMany: mocks.itemDeleteMany },
     },
 }));
-vi.mock('@/lib/supabase/battle-music-storage', () => ({}));
+vi.mock('@/lib/supabase/battle-music-storage', () => ({
+    trackObjectPath: () => 'c1/file.mp3',
+    trackPathOwnedBy: () => true,
+}));
+vi.mock('@/lib/server/content/write-context', () => ({
+    currentContentWrite: () => ({ onTrackFileRemoved: mocks.queueRemoval }),
+}));
 vi.mock('@/lib/server/billing/entitlements', () => ({}));
 import { toCampaignTrack } from '@/lib/server/audio/track-store';
 import { tracksResource } from '@/lib/server/content/resources/tracks';
@@ -27,6 +39,30 @@ beforeEach(() => {
 });
 
 describe('tracks resource', () => {
+    const fileTrack = {
+        id: 't1',
+        kind: 'file',
+        url: 'https://s/c1/file.mp3',
+    } as never;
+
+    it('keeps the file while a clone or a template still plays it', async () => {
+        mocks.findFirst.mockResolvedValue({ id: 'in-template' });
+
+        await tracksResource.remove(actor, fileTrack);
+
+        expect(mocks.queueRemoval).not.toHaveBeenCalled();
+    });
+
+    it('removes the file of the last row that points at it', async () => {
+        mocks.findFirst.mockResolvedValue(null);
+
+        await tracksResource.remove(actor, fileTrack);
+
+        expect(mocks.queueRemoval).toHaveBeenCalledWith(
+            'https://s/c1/file.mp3'
+        );
+    });
+
     it('removing a track drops its playlist items of this campaign only', async () => {
         await tracksResource.remove(actor, { id: 'base1', kind: 'youtube' } as never);
 
