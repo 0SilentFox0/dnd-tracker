@@ -1,5 +1,14 @@
 import type { Unit } from '@/types/units';
 
+type ReadOnlyUnitField =
+    | 'id'
+    | 'campaignId'
+    | 'abilitySummary'
+    | 'abilityIssues';
+
+/** Every stored field: an editor fills what the form lacks with defaults, and the save would write them */
+type UnitFormFields = Record<Exclude<keyof Unit, ReadOnlyUnitField>, unknown>;
+
 export function buildUnitFormData(unit: Unit): Partial<Unit> {
     return {
         name: unit.name,
@@ -35,7 +44,8 @@ export function buildUnitFormData(unit: Unit): Partial<Unit> {
             ...unit.spellcasting,
             spells: unit.spellcasting?.spells ?? [],
         },
-    };
+        characteristics: unit.characteristics,
+    } satisfies UnitFormFields;
 }
 
 export function emptyUnitFormDefaults(): Partial<Unit> {
