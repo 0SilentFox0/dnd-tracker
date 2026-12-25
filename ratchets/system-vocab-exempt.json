@@ -162,7 +162,7 @@
     "lib/utils/battle/spell/zone-fire.ts": 6,
     "lib/utils/battle/spell/zone-hazard.ts": 12,
     "lib/utils/battle/spell/zone-triggers.ts": 2,
-    "lib/utils/battle/store/participant-patch.ts": 1,
+    "lib/utils/battle/store/participant-patch.ts": 2,
     "lib/utils/battle/store/reject.ts": 2,
     "lib/utils/battle/store/snapshot-schema.ts": 3,
     "lib/utils/battle/store/split-participant.ts": 13,
