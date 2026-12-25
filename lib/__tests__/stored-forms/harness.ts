@@ -13,6 +13,8 @@ export interface StoredForm {
     save(row: Row, edit?: boolean): Promise<unknown[]>;
     /** The row after the server took the body */
     store(row: Row, body: unknown): Promise<Row> | Row;
+    /** What a reader of the row sees; the row itself when absent */
+    view?: (row: Row) => unknown;
     /** What the row means where it holds a value no release can write back */
     readAs?: (row: Row) => Row;
     /** What `save(row, true)` changes */

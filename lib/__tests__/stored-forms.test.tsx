@@ -10,6 +10,7 @@ import {
     loadedProfile,
 } from './stored-forms/campaign';
 import { settled, type StoredForm, writeRow } from './stored-forms/harness';
+import { loadedRules, RULES_FORMS, rulesSent } from './stored-forms/rules';
 import { metaSent, STORY_FORMS } from './stored-forms/story';
 import { WORLD_FORMS, worldMutations } from './stored-forms/world';
 
@@ -118,6 +119,18 @@ vi.mock('@/lib/hooks/systems-kit', async (orig) => ({
     ...(await orig<object>()),
     useFeats: () => ({ data: [] }),
 }));
+vi.mock('@/lib/hooks/campaigns/useCampaignRules', () => ({
+    useCampaignRules: () => ({
+        data: loadedRules.data,
+        isLoading: false,
+        isError: false,
+    }),
+    useUpdateCampaignRules: () => ({
+        isPending: false,
+        mutateAsync: async (patch: Record<string, unknown>) =>
+            rulesSent.push(patch),
+    }),
+}));
 vi.mock('@/lib/server/sessions/service', () => ({}));
 vi.mock('@/lib/hooks/common', async (orig) => ({
     ...(await orig<object>()),
@@ -149,6 +162,7 @@ const FORMS: StoredForm[] = [
     ...STORY_FORMS,
     ...BATTLE_FORMS,
     ...CAMPAIGN_FORMS,
+    ...RULES_FORMS,
 ];
 
 const CASES = FORMS.flatMap((form) =>
@@ -167,14 +181,17 @@ async function after(form: StoredForm, row: StoredForm['rows'][string], edit?: b
     return stored;
 }
 
+const seen = (form: StoredForm, row: StoredForm['rows'][string]) =>
+    settled(form.view?.(row) ?? row);
+
 afterEach(cleanup);
 
 describe('a form over a stored row', () => {
     it.each(CASES)(
         '%s: saved without a change stays as it is',
         async (_, form, row) => {
-            expect(settled(await after(form, row))).toEqual(
-                settled(form.readAs?.(row) ?? row)
+            expect(seen(form, await after(form, row))).toEqual(
+                seen(form, form.readAs?.(row) ?? row)
             );
         }
     );
@@ -184,8 +201,8 @@ describe('a form over a stored row', () => {
         async (_, form, row) => {
             const read = form.readAs?.(row) ?? row;
 
-            expect(settled(await after(form, row, true))).toEqual(
-                settled(writeRow(read, form.edit(read)))
+            expect(seen(form, await after(form, row, true))).toEqual(
+                seen(form, writeRow(read, form.edit(read)))
             );
         }
     );
