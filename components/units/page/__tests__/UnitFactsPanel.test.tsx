@@ -36,4 +36,15 @@ describe('UnitFactsPanel', () => {
 
         expect(container.querySelectorAll('dt')).toHaveLength(1);
     });
+
+    it('closes the list with the challenge and its experience', () => {
+        const { container } = render(
+            <UnitFactsPanel
+                facts={{ ...empty, languages: 'Common' }}
+                cr={{ label: '5', xp: 1800 }}
+            />
+        );
+
+        expect(container.innerHTML).toMatchSnapshot();
+    });
 });

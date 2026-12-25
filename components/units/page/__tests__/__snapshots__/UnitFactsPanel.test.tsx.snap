@@ -1,0 +1,3 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`UnitFactsPanel > closes the list with the challenge and its experience 1`] = `"<dl class="grid grid-cols-2 gap-x-4 gap-y-3 border-y border-hud-faint-deco/50 py-3 sm:grid-cols-3 xl:grid-cols-[repeat(auto-fit,minmax(8rem,1fr))]"><div class="min-w-0"><dt class="hud-label">units.view.facts.languages</dt><dd class="text-base break-words text-hud-ink">Common</dd></div><div class="min-w-0 xl:border-l xl:border-hud-faint-deco/50 xl:pl-4"><dt class="hud-label">units.view.facts.challenge</dt><dd class="text-base break-words text-hud-ink">5 (units.view.facts.xp {"value":1800})</dd></div></dl>"`;
