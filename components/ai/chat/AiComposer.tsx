@@ -16,6 +16,7 @@ const COUNTER_FROM = 7000;
 interface AiComposerProps {
     mode: AiThreadMode;
     busy: boolean;
+    blocked?: boolean;
     focusLabel: string | null;
     actions: {
         onSend: (text: string) => void;
@@ -27,6 +28,7 @@ interface AiComposerProps {
 export function AiComposer({
     mode,
     busy,
+    blocked = false,
     focusLabel,
     actions,
 }: AiComposerProps) {
@@ -39,7 +41,7 @@ export function AiComposer({
     const submit = () => {
         const value = text.trim();
 
-        if (!value || busy || tooLong) return;
+        if (!value || busy || blocked || tooLong) return;
 
         actions.onSend(value);
         setText('');
@@ -132,7 +134,7 @@ export function AiComposer({
                         type="button"
                         size="sm"
                         onClick={submit}
-                        disabled={!text.trim() || tooLong}
+                        disabled={!text.trim() || blocked || tooLong}
                     >
                         <Send className="size-3.5" aria-hidden />{' '}
                         {t('composer.send')}

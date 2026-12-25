@@ -131,6 +131,7 @@ function AiThreadChatBody({
             <AiComposer
                 mode={thread.mode}
                 busy={busy}
+                blocked={!!chat.blockedUntil}
                 focusLabel={focusLabel}
                 actions={{
                     onSend: (text) => void context.requestSend(text),
