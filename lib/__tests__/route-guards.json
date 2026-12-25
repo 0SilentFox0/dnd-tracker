@@ -324,7 +324,7 @@
     "POST /api/campaigns/[id]/maps/background-upload/discard": "dm",
     "GET /api/campaigns/[id]/members": "member",
     "DELETE /api/campaigns/[id]/members/[memberId]": "dm",
-    "PATCH /api/campaigns/[id]/members/[memberId]": "dm",
+    "PATCH /api/campaigns/[id]/members/[memberId]": "dm; limit players",
     "GET /api/campaigns/[id]/notifications": "member",
     "POST /api/campaigns/[id]/notifications/read": "member",
     "GET /api/campaigns/[id]/onboarding": "member",

@@ -271,6 +271,7 @@ export function sanitizeLogEntry(
 
     const redactLine = (l: LogLine) =>
         hook?.redactLine(l, namesKnown(participants, viewer)) ?? l;
+
     const open = openTextOf(e, participants, viewer);
 
     const lines = visible?.map((l) =>
