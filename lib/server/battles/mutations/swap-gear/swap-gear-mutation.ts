@@ -85,17 +85,7 @@ export function createSwapGearMutation(
         const participants = updateParticipant(
             ctx.participants,
             hero.basicInfo.id,
-            (live) => {
-                const next = refreshFromSource(live, fresh);
-
-                return applyBonusActionUsed({
-                    ...next,
-                    combatStats: {
-                        ...next.combatStats,
-                        armorClass: fresh.combatStats.armorClass,
-                    },
-                });
-            }
+            (live) => applyBonusActionUsed(refreshFromSource(live, fresh))
         );
 
         const text = logFields(

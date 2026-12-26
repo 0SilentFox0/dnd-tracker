@@ -69,11 +69,50 @@ function refreshedGridSize(
         : fresh.combatStats.gridSize;
 }
 
-/** Takes only what the library edits (abilities, attacks, spells, slot maxima, grid size, speed); HP, module state, effects, usage and flags stay live. */
+const wornKey = (p: BattleParticipant) =>
+    (p.battleData.equippedArtifacts ?? [])
+        .map((a) => `${a.slot}:${a.artifactId}`)
+        .sort()
+        .join();
+
+/** Armour class follows only a changed worn list; a shaped hero gets it back on the revert. */
+function reequipped(
+    live: BattleParticipant,
+    fresh: BattleParticipant
+): BattleParticipant {
+    if (wornKey(live) === wornKey(fresh)) return live;
+
+    const { armorClass } = fresh.combatStats;
+
+    const { transform } = live.battleData;
+
+    return {
+        ...live,
+        combatStats: {
+            ...live.combatStats,
+            ...(!transform && { armorClass }),
+        },
+        battleData: {
+            ...live.battleData,
+            equippedArtifacts: fresh.battleData.equippedArtifacts,
+            artifactSets: fresh.battleData.artifactSets,
+            ...(transform && {
+                transform: {
+                    ...transform,
+                    saved: { ...transform.saved, armorClass },
+                },
+            }),
+        },
+    };
+}
+
+/** Takes only what the library edits (abilities, attacks, spells, slot maxima, grid size, speed, worn gear); HP, module state, effects, usage and flags stay live. */
 export function refreshFromSource(
     live: BattleParticipant,
     fresh: BattleParticipant
 ): BattleParticipant {
+    const worn = reequipped(live, fresh);
+
     const pools =
         fresh.battleData.pools &&
         Object.fromEntries(
@@ -90,7 +129,7 @@ export function refreshFromSource(
         );
 
     return syncGrantedAttacks({
-        ...live,
+        ...worn,
         abilities: {
             ...live.abilities,
             creatureType: fresh.abilities.creatureType,
@@ -99,12 +138,12 @@ export function refreshFromSource(
             ...(fresh.abilities.system && { system: fresh.abilities.system }),
         },
         combatStats: {
-            ...live.combatStats,
+            ...worn.combatStats,
             gridSize: refreshedGridSize(live, fresh),
             speed: fresh.combatStats.speed,
         },
         battleData: {
-            ...live.battleData,
+            ...worn.battleData,
             resolvedAbilities: fresh.battleData.resolvedAbilities,
             attacks: fresh.battleData.attacks,
             pools,

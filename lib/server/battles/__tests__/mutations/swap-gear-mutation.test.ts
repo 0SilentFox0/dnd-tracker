@@ -12,7 +12,19 @@ const fresh = () => {
     return {
         ...p,
         combatStats: { ...p.combatStats, armorClass: 19 },
-        battleData: { ...p.battleData, attacks: [] },
+        battleData: {
+            ...p.battleData,
+            attacks: [],
+            equippedArtifacts: [
+                {
+                    artifactId: 'a1',
+                    name: 'Plate',
+                    slot: 'armor',
+                    bonuses: {},
+                    modifiers: [],
+                },
+            ],
+        },
     };
 };
 
@@ -41,6 +53,7 @@ describe('swap-gear mutation', () => {
         const next = out.participants[0];
 
         expect(next?.combatStats.armorClass).toBe(19);
+        expect(next?.battleData.equippedArtifacts).toHaveLength(1);
         expect(next?.actionFlags.hasUsedBonusAction).toBe(true);
         expect(out.events).toHaveLength(1);
     });
