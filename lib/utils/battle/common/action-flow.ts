@@ -74,7 +74,8 @@ export function applyFlowDamage(
     crit?: boolean,
     location?: string,
     damageTypes?: string | readonly string[],
-    actorId: string | null = null
+    actorId: string | null = null,
+    guardSettled = false
 ): void {
     if (amount <= 0) return;
 
@@ -101,12 +102,15 @@ export function applyFlowDamage(
         round: flow.ctx.round,
         rider: flow.ctx.crit?.rider,
         map: flow.ctx.map,
+        guardSettled,
     });
 
     flow.ps = r.participants;
     flow.messages.push(...r.messages);
 
-    const dealt = hpPool(before) - hpPool(after);
+    const lost = hpPool(before) - hpPool(after);
+
+    const dealt = Math.min(lost, r.taken ?? lost);
 
     fireNested(
         flow,

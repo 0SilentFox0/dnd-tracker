@@ -1,5 +1,10 @@
 import { textRef } from '@/lib/i18n/text-ref';
-import { replaceParticipant } from '@/lib/utils/abilities/engine/core/participants';
+import {
+    findParticipant,
+    replaceParticipant,
+} from '@/lib/utils/abilities/engine/core/participants';
+import { splitGuardedDamage } from '@/lib/utils/battle/attack/process/guard';
+import { applyDamageToTarget } from '@/lib/utils/battle/attack/process/damage';
 import type { RiderPicker } from '@/lib/utils/battle/crit-choice/types';
 import { markGuardedDamage } from '@/lib/utils/battle/damage/regen-guard';
 import { revertOnZero } from '@/lib/utils/battle/transform/revert';
@@ -23,15 +28,102 @@ export interface DamageConsequencesInput {
     round: number;
     rider?: RiderPicker;
     map: BattleMapConfig | null | undefined;
+    /** The guardian's share is already taken off `amount`, or this blow is that share */
+    guardSettled?: boolean;
 }
 
 export interface DamageConsequencesResult {
     participant: BattleParticipant;
     participants: BattleParticipant[];
     messages: LogLine[];
+    /** What the target itself took of the blow, when a guardian took the rest */
+    taken?: number;
 }
 
+/** A guardian takes its share of whatever hurts the one it guards, and nobody guards that share */
 export function applyDamageConsequences(
+    input: DamageConsequencesInput
+): DamageConsequencesResult {
+    if (input.guardSettled) return consequencesOf(input);
+
+    const { targetDamage, guardianId, guardianDamage } = splitGuardedDamage(
+        input.participants,
+        input.before.basicInfo.id,
+        input.amount
+    );
+
+    if (!guardianId) return consequencesOf(input);
+
+    const after = givenBack(input.before, input.after, targetDamage);
+
+    const own = consequencesOf({
+        ...input,
+        after,
+        amount: targetDamage,
+        participants: replaceParticipant(input.participants, after),
+        guardSettled: true,
+    });
+
+    const guardian = findParticipant(own.participants, guardianId)!;
+
+    const hurt = applyDamageToTarget(guardian, guardianDamage, input.rules);
+
+    const shared = consequencesOf({
+        ...input,
+        before: guardian,
+        after: hurt,
+        amount: guardianDamage,
+        participants: replaceParticipant(own.participants, hurt),
+        crit: undefined,
+        location: undefined,
+        rider: undefined,
+        guardSettled: true,
+    });
+
+    return {
+        participant: own.participant,
+        participants: shared.participants,
+        taken: targetDamage,
+        messages: [
+            ...own.messages,
+            textRef('battleLog.attack.guard', {
+                guardian: guardian.basicInfo.name,
+                damage: guardianDamage,
+                target: input.before.basicInfo.name,
+            }),
+            ...shared.messages,
+        ],
+    };
+}
+
+/** `after` with only `kept` of the blow left in it: temporary HP went first */
+function givenBack(
+    before: BattleParticipant,
+    after: BattleParticipant,
+    kept: number
+): BattleParticipant {
+    const was = before.combatStats;
+
+    const now = after.combatStats;
+
+    const fromTemp = Math.min(was.tempHp - now.tempHp, kept);
+
+    const lost = was.currentHp - now.currentHp;
+
+    const fromHp = Math.min(lost, kept - fromTemp);
+
+    return {
+        ...after,
+        combatStats: {
+            ...now,
+            tempHp: was.tempHp - fromTemp,
+            currentHp: was.currentHp - fromHp,
+            status: fromHp < lost ? was.status : now.status,
+        },
+    };
+}
+
+function consequencesOf(
     input: DamageConsequencesInput
 ): DamageConsequencesResult {
     const reverted = revertOnZero(input.before, input.after, input.amount);
@@ -43,7 +135,7 @@ export function applyDamageConsequences(
             overflow: reverted.overflow,
         });
 
-        const inner = applyDamageConsequences({
+        const inner = consequencesOf({
             ...input,
             before: reverted.before,
             after: reverted.after,

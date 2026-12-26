@@ -86,7 +86,7 @@ export function takeDots(
         event: damageTakenEvent({
             actorId: dot.sourceId,
             targetId: before.basicInfo.id,
-            amount: lost,
+            amount: Math.min(lost, taken.taken ?? lost),
             damageType,
             ...(others.length > 0 && { damageTypes: dot.damageTypes }),
         }),
