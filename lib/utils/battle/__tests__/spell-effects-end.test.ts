@@ -10,9 +10,11 @@ import {
 } from '@/lib/constants/battle';
 import {
     makeParticipant,
+    resolved,
     seq,
 } from '@/lib/utils/abilities/__tests__/fixtures';
 import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
+import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
 import { applyRawDamage } from '@/lib/utils/abilities/engine/effects/hp';
 import { movementBudget } from '@/lib/utils/battle/grid/movement-budget';
 import { castSpell } from '@/lib/utils/battle/spell';
@@ -532,3 +534,61 @@ describe('a spell attack spends what lasts one attack', () => {
         ).toBe(1);
     });
 });
+
+describe('a grapple says how to escape it', () => {
+    it.each([
+        ['constrictor-snake_constrict', 12],
+        ['giant-constrictor-snake_constrict', 14],
+    ])('%s: DC %i on the condition', (slug, dc) => {
+        const t = table(mk('c'), enemy('e'));
+
+        t.cast(slug, ['e']);
+
+        expect(
+            t
+                .of('e')
+                .battleData.activeEffects.map((e) => e.escapeDc)
+                .filter(Boolean)
+        ).toEqual([dc]);
+    });
+
+    it('a number written on the row needs no save DC of the one who grapples', () => {
+        const snake = mk('c', ParticipantSide.ENEMY);
+        const ability = resolved({
+            trigger: { event: 'action' },
+            effects: [
+                {
+                    kind: 'applyCondition',
+                    condition: 'grappled',
+                    duration: { rounds: 99 },
+                    escapeDc: 14,
+                    target: 'eventTarget',
+                },
+            ],
+        });
+        const out = runAbilities(
+            [
+                {
+                    ...snake,
+                    battleData: {
+                        ...snake.battleData,
+                        resolvedAbilities: [ability],
+                    },
+                },
+                mk('a'),
+            ],
+            {
+                type: 'action',
+                actorId: 'c',
+                abilityKey: ability.key,
+                targetIds: ['a'],
+            },
+            { round: 1, rng: seq(0.5), rules }
+        );
+
+        expect(
+            out.participants[1].battleData.activeEffects.map((e) => e.escapeDc)
+        ).toEqual([14]);
+    });
+});
+

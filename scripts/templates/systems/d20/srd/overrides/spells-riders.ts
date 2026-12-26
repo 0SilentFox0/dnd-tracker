@@ -657,6 +657,7 @@ export const SPELL_RIDER_OVERRIDES: Record<string, SpellOverride> = {
                                 kind: 'applyCondition',
                                 condition: 'grappled',
                                 duration: rounds(SPELL_DURATION),
+                                escapeDc: true,
                                 target: 'eventTarget',
                             },
                         ],

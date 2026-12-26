@@ -3062,6 +3062,7 @@
                 "duration": {
                   "rounds": 10
                 },
+                "escapeDc": true,
                 "target": "eventTarget"
               }
             ]
