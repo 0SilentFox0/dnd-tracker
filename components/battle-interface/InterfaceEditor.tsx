@@ -38,20 +38,24 @@ export function InterfaceEditor({
                 <LayoutEditorPage
                     campaignId={campaignId}
                     editor={editor}
-                    title={t('title')}
-                    nameOf={(id) => t(`blocks.${id}`)}
-                    warnOffText={t('editor.warnOff')}
+                    text={{
+                        title: t('title'),
+                        warnOff: t('editor.warnOff'),
+                        nameOf: (id) => t(`blocks.${id}`),
+                    }}
                     preview={(id, zone, size) => (
                         <BlockPreview id={id} zone={zone} size={size} />
                     )}
-                    notice={
-                        <OnboardingHint
-                            id="dm.battle-interface"
-                            className="mb-3"
-                        />
-                    }
-                    aside={actionOrder}
-                    compactContent={actionOrder}
+                    extras={{
+                        notice: (
+                            <OnboardingHint
+                                id="dm.battle-interface"
+                                className="mb-3"
+                            />
+                        ),
+                        aside: actionOrder,
+                        compact: actionOrder,
+                    }}
                 />
             </HudSlotTargetsContext>
         </BattleSceneProvider>

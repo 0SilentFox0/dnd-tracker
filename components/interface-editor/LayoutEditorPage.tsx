@@ -31,26 +31,24 @@ const TABS: Record<UiScreen, string> = {
 export function LayoutEditorPage<Id extends string>({
     campaignId,
     editor,
-    title,
-    nameOf,
-    warnOffText,
+    text,
     preview,
-    notice,
-    aside,
-    compactContent,
+    extras = {},
 }: {
     campaignId: string;
     editor: LayoutEditorOf<Id>;
-    title: string;
-    nameOf(id: Id): string;
-    warnOffText: string;
+    text: { title: string; warnOff: string; nameOf(id: Id): string };
     preview: BlockPreviewOf<Id>;
-    notice?: ReactNode;
-    /** more panels under the block list */
-    aside?: ReactNode;
-    /** what stays editable on a small screen */
-    compactContent?: ReactNode;
+    extras?: {
+        notice?: ReactNode;
+        /** more panels under the block list */
+        aside?: ReactNode;
+        /** what stays editable on a small screen */
+        compact?: ReactNode;
+    };
 }) {
+    const { title, warnOff, nameOf } = text;
+
     const t = useTranslations('battleInterface');
 
     const compact = useIsCompact();
@@ -102,9 +100,9 @@ export function LayoutEditorPage<Id extends string>({
                     active: key === def.key,
                 }))}
             />
-            {notice}
+            {extras.notice}
             {compact ? (
-                compactContent
+                extras.compact
             ) : (
                 <HudSplit
                     aside={{
@@ -117,9 +115,9 @@ export function LayoutEditorPage<Id extends string>({
                                 <BlockList
                                     editor={editor}
                                     nameOf={nameOf}
-                                    warnOffText={warnOffText}
+                                    warnOffText={warnOff}
                                 />
-                                {aside}
+                                {extras.aside}
                             </div>
                         ),
                     }}

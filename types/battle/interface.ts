@@ -43,7 +43,8 @@ export interface UiLayoutView {
 export type UiScreen = 'battle' | 'world';
 
 /** One screen per save; null = that screen goes back to «standard» */
-export type UiLayoutSave = { baseVersion: number } & (
+export type UiScreenLayout =
     | { screen: 'battle'; layout: NonNullable<UiLayout['battle']> | null }
-    | { screen: 'world'; layout: NonNullable<UiLayout['world']> | null }
-);
+    | { screen: 'world'; layout: NonNullable<UiLayout['world']> | null };
+
+export type UiLayoutSave = { baseVersion: number } & UiScreenLayout;

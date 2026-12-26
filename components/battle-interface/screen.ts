@@ -7,6 +7,8 @@ import type { HudBlockId } from '@/types/battle/interface';
 
 export const BATTLE_SCREEN: LayoutScreen<HudBlockId> = {
     key: 'battle',
+    read: (layout) => layout.battle,
+    write: (layout) => ({ screen: 'battle', layout }),
     hud: battleHud,
     presets: HUD_PRESETS,
     icons: BLOCK_ICONS,

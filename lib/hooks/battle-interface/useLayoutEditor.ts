@@ -14,14 +14,24 @@ import type {
     HudViewer,
     HudZone,
 } from '@/lib/utils/common/hud-layout';
-import { orderedIds } from '@/lib/utils/common/hud-layout/screen-draft';
+import {
+    orderedIds,
+    type ScreenPart,
+} from '@/lib/utils/common/hud-layout/screen-draft';
 import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
-import type { UiScreen } from '@/types/battle/interface';
+import type {
+    UiLayout,
+    UiScreen,
+    UiScreenLayout,
+} from '@/types/battle/interface';
 
 const DEFAULT_SCREEN: HudSize = { w: 1920, h: 1080 };
 
 export interface LayoutScreen<Id extends string> {
     key: UiScreen;
+    /** this screen's part of the stored layout, and the same part as a save names it */
+    read(layout: UiLayout): ScreenPart<Id> | undefined;
+    write(part: ScreenPart<Id> | null): UiScreenLayout;
     hud: ReturnType<typeof createHudLayout<Id>>;
     presets: Record<string, HudBlocksOf<Id>>;
     icons: Record<Id, LucideIcon>;
@@ -39,7 +49,7 @@ export function useLayoutEditor<Id extends string>(
 
     const draft = useLayoutDraft<Id>(campaignId, def);
 
-    const save = useLayoutSave<Id>(campaignId, def.key, draft);
+    const save = useLayoutSave<Id>(campaignId, def, draft);
 
     const [viewer, setViewer] = useState<HudViewer>('dm');
 

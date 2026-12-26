@@ -12,21 +12,24 @@ import {
     type ScreenPart,
 } from '@/lib/utils/common/hud-layout/screen-draft';
 import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
-import type { UiLayoutView, UiScreen } from '@/types/battle/interface';
+import type { UiLayout, UiLayoutView } from '@/types/battle/interface';
 
 const UNDO_LIMIT = 50;
 
 /** The unsaved edits of one screen over its stored layout, with their history */
 export function useLayoutDraft<Id extends string>(
     campaignId: string,
-    screen: { key: UiScreen; actions?: readonly string[] }
+    screen: {
+        read(layout: UiLayout): ScreenPart<Id> | undefined;
+        actions?: readonly string[];
+    }
 ) {
     const stored = useUiLayout(campaignId);
 
     const orderable = screen.actions ?? [];
 
     const saved = draftOfPart(
-        stored.layout?.[screen.key] as unknown as ScreenPart<Id> | undefined,
+        stored.layout ? screen.read(stored.layout) : null,
         orderable
     );
 

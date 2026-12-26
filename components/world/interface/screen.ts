@@ -16,6 +16,8 @@ import type { WorldBlockId } from '@/types/campaign/world-interface';
 
 export const WORLD_SCREEN: LayoutScreen<WorldBlockId> = {
     key: 'world',
+    read: (layout) => layout.world,
+    write: (layout) => ({ screen: 'world', layout }),
     hud: worldHud,
     presets: WORLD_PRESETS,
     icons: {

@@ -14,15 +14,18 @@ import { errorMessage } from '@/lib/utils/common/error-message';
 import type { ScreenPart } from '@/lib/utils/common/hud-layout/screen-draft';
 import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
 import type {
-    UiLayoutSave,
     UiLayoutView,
     UiScreen,
+    UiScreenLayout,
 } from '@/types/battle/interface';
 
 /** Writes one screen's layout over the version the edits started from */
 export function useLayoutSave<Id extends string>(
     campaignId: string,
-    screen: UiScreen,
+    screen: {
+        key: UiScreen;
+        write(part: ScreenPart<Id> | null): UiScreenLayout;
+    },
     on: {
         saved(view: UiLayoutView, sent: ScreenPart<Id> | null): void;
         /** the user took the stored version over their own */
@@ -43,14 +46,13 @@ export function useLayoutSave<Id extends string>(
     const write = useDocumentSave<ScreenPart<Id> | null, UiLayoutView>({
         send: (layout, expected) =>
             saveUiLayout(campaignId, {
-                screen,
+                ...screen.write(layout),
                 baseVersion: Number(expected),
-                layout,
-            } as unknown as UiLayoutSave),
+            }),
         read: () => getUiLayout(campaignId),
         versionOf: (view) => String(view?.version ?? 0),
         holds: (view, sent) =>
-            jsonEqual(view.layout?.[screen] ?? null, sent),
+            jsonEqual(view.layout?.[screen.key] ?? null, sent),
         accept: (view, sent) => {
             accept(view);
             on.saved(view, sent);

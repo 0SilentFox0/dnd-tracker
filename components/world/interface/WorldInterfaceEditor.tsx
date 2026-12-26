@@ -18,15 +18,19 @@ export function WorldInterfaceEditor({ campaignId }: { campaignId: string }) {
         <LayoutEditorPage
             campaignId={campaignId}
             editor={editor}
-            title={t('title')}
-            nameOf={(id) => t(`blocks.${id}`)}
-            warnOffText={t('warnOff')}
+            text={{
+                title: t('title'),
+                warnOff: t('warnOff'),
+                nameOf: (id) => t(`blocks.${id}`),
+            }}
             preview={(id, zone, size) => (
                 <WorldBlockPreview id={id} zone={zone} size={size} />
             )}
-            notice={
-                <OnboardingHint id="dm.world-interface" className="mb-3" />
-            }
+            extras={{
+                notice: (
+                    <OnboardingHint id="dm.world-interface" className="mb-3" />
+                ),
+            }}
         />
     );
 }

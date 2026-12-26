@@ -3,7 +3,6 @@
 import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import {
-    CornerLeftUp,
     Filter,
     LogIn,
     type LucideIcon,
@@ -18,16 +17,12 @@ import {
 } from 'lucide-react';
 
 import { CornerControl } from './CornerControl';
+import { ToParentButton } from './ToParentButton';
 import { useWorldEditorContext } from './WorldEditorContext';
 
 import { useHudSlot } from '@/components/common/hud-grid/hud-slot-context';
-import { HudButton } from '@/components/hud';
 import { TooltipProvider } from '@/components/ui/tooltip';
-import {
-    TOOL_BUTTON,
-    ToolButton,
-    ToolPopover,
-} from '@/components/world/nav/ToolButton';
+import { ToolButton, ToolPopover } from '@/components/world/nav/ToolButton';
 import {
     MODE_TOOLS,
     type useMapDrawing,
@@ -142,20 +137,10 @@ export function WorldToolbar({
                         />
                     ) : null}
                     {parent && !slot ? (
-                        <HudButton
-                            type="button"
-                            aria-label={t('toParent', {
-                                name: parent.name,
-                            })}
+                        <ToParentButton
+                            name={parent.name}
                             onClick={() => openMap(parent.id)}
-                            className={cn(
-                                TOOL_BUTTON,
-                                'world-tool-wide gap-1 px-2 text-sm'
-                            )}
-                        >
-                            <CornerLeftUp aria-hidden />
-                            <span className="truncate">{parent.name}</span>
-                        </HudButton>
+                        />
                     ) : null}
                     {snap && mode === 'build' ? (
                         <ToolButton

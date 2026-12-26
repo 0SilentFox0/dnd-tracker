@@ -2,23 +2,18 @@
 
 import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
-import { BookOpen } from 'lucide-react';
 
 import { InHudHost } from '@/components/common/hud-grid/InHudHost';
-import { HudButton } from '@/components/hud';
 import { WorldHud } from '@/components/world/hud/WorldHud';
 import { WorldMapView } from '@/components/world/map/WorldMapView';
-import { LayerLegend } from '@/components/world/nav/LayerLegend';
-import { TrailLegend } from '@/components/world/nav/TrailLegend';
 import { WorldCrumbs } from '@/components/world/nav/WorldCrumbs';
-import { WorldFilterLegend } from '@/components/world/nav/WorldFilterLegend';
 import {
-    WorldJourneyHud,
     WorldMapLegend,
     WorldSceneHeading,
 } from '@/components/world/nav/WorldJourneyHud';
+import { PlayFilters } from '@/components/world/play/PlayFilters';
+import { PlayPlaces } from '@/components/world/play/PlayPlaces';
 import type { useWorldHudGrid,WorldPlayView } from '@/lib/hooks/world';
-import { parentMapOf } from '@/lib/utils/world/parent-map';
 import { pickCard } from '@/lib/utils/world/pick-card';
 import { viewToMapProps } from '@/lib/utils/world/visibility/view-props';
 import type { WorldView } from '@/types/campaign/world';
@@ -62,24 +57,7 @@ export function PlayMapStage({
             data-tour="world.map"
         >
             <WorldHud grid={grid} probeRef={probeRef} onDemandClose={() => play.details.set(false)}>
-                {(play.layers.items.length > 0 || trail.trails.length > 0) && (
-                    <InHudHost id="filters">
-                        <WorldFilterLegend>
-                            <LayerLegend
-                                layers={play.layers.items}
-                                hidden={play.layers.hidden}
-                                onToggle={play.layers.toggle}
-                                showUnlayered={play.layers.showUnlayered}
-                            />
-                            <TrailLegend
-                                trails={trail.trails}
-                                sessions={trail.sessions}
-                                visible={trail.visible}
-                                onToggle={trail.toggle}
-                            />
-                        </WorldFilterLegend>
-                    </InHudHost>
-                )}
+                <PlayFilters play={play} trail={trail} />
                 <InHudHost id="crumbs">
                     <WorldSceneHeading>
                         <span data-tour="world.crumbs">
@@ -91,33 +69,11 @@ export function PlayMapStage({
                         </span>
                     </WorldSceneHeading>
                 </InHudHost>
-                <InHudHost id="places">
-                    <WorldJourneyHud
-                        places={{
-                            markers: play.styledMarkers,
-                            maps: view.maps,
-                            hidden: play.layers.hidden,
-                            selectedId: marker?.id,
-                            parent: parentMapOf(view.map, view.maps),
-                        }}
-                        actions={{
-                            pickMarker: play.pickPlace,
-                            openMap: play.openMap,
-                            openTree: () => play.tree.set(true),
-                        }}
-                        sections={
-                            <HudButton
-                                data-tour="world.journal-open"
-                                className="world-journey-icon"
-                                aria-label={t('play.journal')}
-                                title={t('play.journal')}
-                                onClick={() => journal.set(true)}
-                            >
-                                <BookOpen aria-hidden className="size-4 shrink-0" />
-                            </HudButton>
-                        }
-                    />
-                </InHudHost>
+                <PlayPlaces
+                    view={view}
+                    play={play}
+                    onJournal={() => journal.set(true)}
+                />
                 <InHudHost id="legend">
                     <WorldMapLegend fog={view.fog} />
                 </InHudHost>
