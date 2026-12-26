@@ -2,8 +2,19 @@ import { commitBundle } from '@/lib/utils/terrain/settlement/edit/commit';
 import { TAU } from '@/lib/utils/terrain/settlement/edit/constants';
 import * as civic from '@/lib/utils/terrain/settlement/edit/factories-civic';
 import * as home from '@/lib/utils/terrain/settlement/edit/factories-home';
-import { type Factory, type FactoryCtx, type PlaceOptions, tempIds, ui } from '@/lib/utils/terrain/settlement/edit/factory-kit';
-import { type Bundle, emptyBundle, fpOfItems } from '@/lib/utils/terrain/settlement/edit/footprints';
+import * as works from '@/lib/utils/terrain/settlement/edit/factories-works';
+import {
+    type Factory,
+    type FactoryCtx,
+    type PlaceOptions,
+    tempIds,
+    ui,
+} from '@/lib/utils/terrain/settlement/edit/factory-kit';
+import {
+    type Bundle,
+    emptyBundle,
+    fpOfItems,
+} from '@/lib/utils/terrain/settlement/edit/footprints';
 import { gate } from '@/lib/utils/terrain/settlement/edit/gates';
 import type { PaintedShore } from '@/lib/utils/terrain/settlement/edit/painted-shore';
 import type { PaletteId } from '@/lib/utils/terrain/settlement/edit/palette';
@@ -32,11 +43,11 @@ const FACTORIES: Partial<Record<PaletteId, Factory>> = {
     temple: civic.temple,
     hall: civic.hall,
     castle: civic.castle,
-    windmill: civic.windmill,
-    tower: civic.tower,
+    windmill: works.windmill,
+    tower: works.tower,
     gate,
-    watermill: civic.watermill,
-    dock: civic.dock,
+    watermill: works.watermill,
+    dock: works.dock,
 };
 
 const seeded = (seed: number) => mulberry32(seed >>> 0 || 1);
@@ -48,7 +59,14 @@ export interface BundleExtra {
     painted?: PaintedShore | null;
 }
 
-export function makeBundle(s: Settlement, id: PaletteId, x: number, y: number, opt: PlaceOptions, o: BundleExtra): Bundle | null {
+export function makeBundle(
+    s: Settlement,
+    id: PaletteId,
+    x: number,
+    y: number,
+    opt: PlaceOptions,
+    o: BundleExtra
+): Bundle | null {
     const make = FACTORIES[id];
 
     if (!make) return null;
@@ -56,7 +74,13 @@ export function makeBundle(s: Settlement, id: PaletteId, x: number, y: number, o
     const flags = PALETTE_FLAGS[id];
 
     const one = (px: number, py: number, a: number): Bundle | null => {
-        const ctx: FactoryCtx = { s, painted: o.painted, rng: seeded(o.seed), opt, nextId: tempIds() };
+        const ctx: FactoryCtx = {
+            s,
+            painted: o.painted,
+            rng: seeded(o.seed),
+            opt,
+            nextId: tempIds(),
+        };
 
         return make(ctx, px, py, a, opt.size);
     };
@@ -68,7 +92,7 @@ export function makeBundle(s: Settlement, id: PaletteId, x: number, y: number, o
     if (o.cluster) {
         const r = seeded(o.seed + 7);
 
-        a += (-0.2 + 0.4 * r()) + (r() < 0.12 ? Math.PI / 2 : 0);
+        a += -0.2 + 0.4 * r() + (r() < 0.12 ? Math.PI / 2 : 0);
     }
 
     let add = one(x, y, a);
@@ -86,7 +110,8 @@ export function makeBundle(s: Settlement, id: PaletteId, x: number, y: number, o
             for (const f of fpOfItems(add)) {
                 if (f.k !== 'y' && f.k !== 'b') continue;
 
-                for (const p of f.poly) ext = Math.max(ext, (p[0] - x) * -nx + (p[1] - y) * -ny);
+                for (const p of f.poly)
+                    ext = Math.max(ext, (p[0] - x) * -nx + (p[1] - y) * -ny);
             }
 
             const want = nr.r.w / 2 + ext + 1.5;
@@ -132,15 +157,30 @@ export function wallBundle(s: Settlement, a: Pt, b: Pt): Bundle {
 
         const y = a[1] + ((b[1] - a[1]) * i) / n;
 
-        if (s.utowers.some((t) => Math.hypot(t.x - x, t.y - y) < 10) || add.utowers.some((t) => Math.hypot(t.x - x, t.y - y) < 10)) continue;
+        if (
+            s.utowers.some((t) => Math.hypot(t.x - x, t.y - y) < 10) ||
+            add.utowers.some((t) => Math.hypot(t.x - x, t.y - y) < 10)
+        )
+            continue;
 
-        add.utowers.push({ id: nextId(), x, y, r: 9.5, cone: i % 2 === 0, roof: i % 3 === 0 ? 'terra' : 'slate' });
+        add.utowers.push({
+            id: nextId(),
+            x,
+            y,
+            r: 9.5,
+            cone: i % 2 === 0,
+            roof: i % 3 === 0 ? 'terra' : 'slate',
+        });
     }
 
     return add;
 }
 
-export function roadBundle(s: Settlement, raw: Pt[], road: PlaceOptions['road']): Bundle {
+export function roadBundle(
+    s: Settlement,
+    raw: Pt[],
+    road: PlaceOptions['road']
+): Bundle {
     const add = emptyBundle();
 
     const nextId = tempIds();
@@ -152,7 +192,13 @@ export function roadBundle(s: Settlement, raw: Pt[], road: PlaceOptions['road'])
     const pts: Pt[] = [raw[0]];
 
     for (const p of raw.slice(1, -1)) {
-        if (Math.hypot(p[0] - pts[pts.length - 1][0], p[1] - pts[pts.length - 1][1]) >= 14) pts.push(p);
+        if (
+            Math.hypot(
+                p[0] - pts[pts.length - 1][0],
+                p[1] - pts[pts.length - 1][1]
+            ) >= 14
+        )
+            pts.push(p);
     }
 
     pts.push(raw[raw.length - 1]);
@@ -175,7 +221,10 @@ export function roadBundle(s: Settlement, raw: Pt[], road: PlaceOptions['road'])
                         id: nextId(),
                         x: h.x,
                         y: h.y,
-                        a: Math.atan2(P[i][1] - P[i - 1][1], P[i][0] - P[i - 1][0]),
+                        a: Math.atan2(
+                            P[i][1] - P[i - 1][1],
+                            P[i][0] - P[i - 1][0]
+                        ),
                         w: w * 0.75 + 4,
                         l: s.river.w + 24,
                     });
@@ -192,7 +241,13 @@ export function roadBundle(s: Settlement, raw: Pt[], road: PlaceOptions['road'])
     return add;
 }
 
-export function dockFree(s: Settlement, a: Pt, b: Pt, rng: () => number, painted?: PaintedShore | null): Bundle {
+export function dockFree(
+    s: Settlement,
+    a: Pt,
+    b: Pt,
+    rng: () => number,
+    painted?: PaintedShore | null
+): Bundle {
     const add = emptyBundle();
 
     const nextId = tempIds();
@@ -204,7 +259,21 @@ export function dockFree(s: Settlement, a: Pt, b: Pt, rng: () => number, painted
     if (waterD(s, b[0], b[1], painted) < -4 && L > 28) {
         const ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
 
-        const ctx: FactoryCtx = { s, rng, opt: { rot: 0, size: 1, yards: false, roof: 'auto', shape: 'auto', road: 'dirt', dens: 0, rad: 0 }, nextId };
+        const ctx: FactoryCtx = {
+            s,
+            rng,
+            opt: {
+                rot: 0,
+                size: 1,
+                yards: false,
+                roof: 'auto',
+                shape: 'auto',
+                road: 'dirt',
+                dens: 0,
+                rad: 0,
+            },
+            nextId,
+        };
 
         add.boats.push({
             id: nextId(),
@@ -227,7 +296,7 @@ export function clusterTick(
     opt: PlaceOptions,
     dir: number,
     rng: () => number,
-    painted?: PaintedShore | null,
+    painted?: PaintedShore | null
 ): Bundle[] {
     const K = 1 + Math.floor(opt.dens * 3);
 
@@ -247,9 +316,22 @@ export function clusterTick(
 
             const qy = p.y + Math.sin(ang) * rr;
 
-            if (id !== 'tree' && cur.houses.some((h) => (h.kind === 'house' || h.kind === 'barn') && Math.hypot(h.x - qx, h.y - qy) < mind)) continue;
+            if (
+                id !== 'tree' &&
+                cur.houses.some(
+                    (h) =>
+                        (h.kind === 'house' || h.kind === 'barn') &&
+                        Math.hypot(h.x - qx, h.y - qy) < mind
+                )
+            )
+                continue;
 
-            const add = makeBundle(cur, id, qx, qy, opt, { cluster: true, seed: 1 + Math.floor(rng() * 1e9), dir, painted });
+            const add = makeBundle(cur, id, qx, qy, opt, {
+                cluster: true,
+                seed: 1 + Math.floor(rng() * 1e9),
+                dir,
+                painted,
+            });
 
             if (add && !validate(cur, add, painted)) {
                 out.push(add);
