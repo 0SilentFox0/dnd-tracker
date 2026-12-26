@@ -1,3 +1,5 @@
+import { createStripBuffer } from './strip-buffer';
+
 import { type AtlasTone } from '@/lib/constants/terrain/atlas';
 import { atlasDefines } from '@/lib/constants/terrain/atlas-glsl';
 import { bindUnit, type Program } from '@/lib/utils/canvas/gl';
@@ -9,8 +11,6 @@ import { GLSL_NOISE, GLSL_RING, GLSL_WAVES } from '@/lib/utils/canvas/terrain/wo
 import { catmullRom } from '@/lib/utils/terrain/paths/spline';
 import { riverWidths } from '@/lib/utils/terrain/paths/widths';
 import type { TerrainPath } from '@/types/terrain';
-
-const STRIDE = 5;
 
 const TEX_UNIT = 1;
 
@@ -93,27 +93,13 @@ export function createRiverLayer(gl: WebGL2RenderingContext): RiverLayer | null 
         return null;
     }
 
-    const vao = gl.createVertexArray();
+    const strip = createStripBuffer(gl);
 
-    const buf = gl.createBuffer();
+    const { vao, buf } = strip;
 
     const blank = createBlankTexture(gl);
 
-    const bindAttribs = () => {
-        gl.bindVertexArray(vao);
-        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-
-        (['pos', 'lc'] as const).forEach((name, i) => {
-            const loc = gl.getAttribLocation(program.program, name);
-
-            gl.enableVertexAttribArray(loc);
-            gl.vertexAttribPointer(loc, i === 0 ? 2 : 3, gl.FLOAT, false, STRIDE * 4, i * 8);
-        });
-
-        gl.bindVertexArray(null);
-    };
-
-    bindAttribs();
+    strip.bind(program.program);
 
     let verts = 0;
 
@@ -132,7 +118,7 @@ export function createRiverLayer(gl: WebGL2RenderingContext): RiverLayer | null 
             }
 
             tone = next;
-            bindAttribs();
+            strip.bind(program.program);
         },
         set(paths, nextUnit) {
             const mesh = buildRiverMesh(paths);

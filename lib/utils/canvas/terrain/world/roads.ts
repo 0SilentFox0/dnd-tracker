@@ -1,9 +1,9 @@
+import { createStripBuffer, STRIP_STRIDE } from './strip-buffer';
+
 import { bindUnit, createProgram, type Program } from '@/lib/utils/canvas/gl';
 import { GLSL_LIFT_VERTEX } from '@/lib/utils/canvas/terrain/world/lift-glsl';
 import { catmullRom } from '@/lib/utils/terrain/paths/spline';
 import type { TerrainPath } from '@/types/terrain';
-
-const STRIDE = 5;
 
 export const SEGMENTS = 6;
 
@@ -105,7 +105,7 @@ export function buildStripMesh(strips: readonly Strip[]): { data: Float32Array; 
 
     const data = new Float32Array(out);
 
-    return { data, count: data.length / STRIDE };
+    return { data, count: data.length / STRIP_STRIDE };
 }
 
 export function buildRoadMesh(paths: readonly TerrainPath[]): { data: Float32Array; count: number } {
@@ -144,21 +144,9 @@ export function createRoadLayer(gl: WebGL2RenderingContext): RoadLayer | null {
         return null;
     }
 
-    const vao = gl.createVertexArray();
+    const { vao, buf, bind } = createStripBuffer(gl);
 
-    const buf = gl.createBuffer();
-
-    gl.bindVertexArray(vao);
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-
-    (['pos', 'lc'] as const).forEach((name, i) => {
-        const loc = gl.getAttribLocation(program.program, name);
-
-        gl.enableVertexAttribArray(loc);
-        gl.vertexAttribPointer(loc, i === 0 ? 2 : 3, gl.FLOAT, false, STRIDE * 4, i * 8);
-    });
-
-    gl.bindVertexArray(null);
+    bind(program.program);
 
     let verts = 0;
 
