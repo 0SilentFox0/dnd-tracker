@@ -80,6 +80,20 @@ describe('CharacterClassesField', () => {
         ).toBe(false);
     });
 
+    it('lets a subclass kept from a higher level be removed', () => {
+        renderField([
+            { classId: 'fighter', level: 2, subclassId: 'champion' },
+        ]);
+
+        expect(
+            (
+                screen.getByRole('combobox', {
+                    name: `characters.form.classes.subclassN {"n":1}`,
+                }) as HTMLButtonElement
+            ).disabled
+        ).toBe(false);
+    });
+
     it('показує загальний рівень, кістки хітів і підказку навичок першого класу', () => {
         renderField([
             { classId: 'fighter', level: 5 },

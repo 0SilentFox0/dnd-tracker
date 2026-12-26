@@ -99,7 +99,8 @@ export function CharacterClassesField({
                                     value: s.id,
                                     label: s.name,
                                 }))}
-                                disabled={subclassOff}
+                                // a subclass left from a higher level must stay removable
+                                disabled={subclassOff && !entry.subclassId}
                                 allowNone
                                 noneLabel={t('noSubclass')}
                                 triggerClassName="w-full"
