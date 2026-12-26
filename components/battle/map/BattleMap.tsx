@@ -244,7 +244,7 @@ export function BattleMap({
                 )}
                 <WeatherLayer weather={map.weather} phone={phone} />
             </div>
-            <InHudHost id="tools" phone={phone}>
+            <InHudHost id="tools" inline={phone}>
                 {frame && !hideCameraControls && !locked && (
                     <MapCameraControls
                         onZoomIn={zoomIn}

@@ -6,18 +6,9 @@ import type { HudHostId } from './hud-slot-context';
 
 import { InHudHost as SharedInHudHost } from '@/components/common/hud-grid/InHudHost';
 
-export function InHudHost({
-    id,
-    phone,
-    children,
-}: {
+/** The shared one, not a wrapper: an extra component renders on every camera step */
+export const InHudHost: (props: {
     id: HudHostId;
-    phone?: boolean;
+    inline?: boolean;
     children: ReactNode;
-}) {
-    return (
-        <SharedInHudHost id={id} inline={phone}>
-            {children}
-        </SharedInHudHost>
-    );
-}
+}) => ReactNode = SharedInHudHost;
