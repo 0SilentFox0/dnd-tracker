@@ -5,7 +5,7 @@ import type { ErrorParams } from '@/lib/constants/api-errors';
 import { issueParams } from '@/lib/i18n/translate-issue';
 import { createSpellSchema } from '@/lib/schemas/spells';
 import { parseSpellFx } from '@/lib/utils/battle/fx/spell-fx-schema';
-import { editPatch } from '@/lib/utils/content/edit-patch';
+import { type EditPatch, editPatch } from '@/lib/utils/content/edit-patch';
 import type { Spell, SpellFormData } from '@/types/spells';
 
 export function defaultSpellForm(): SpellFormData {
@@ -225,7 +225,7 @@ export function spellEditPatch(
             key,
             key in parsed ? parsed[key] : value,
         ])
-    ) as typeof patch;
+    ) as EditPatch<ReturnType<typeof formToPayload>>;
 }
 
 export interface SpellFormIssue {

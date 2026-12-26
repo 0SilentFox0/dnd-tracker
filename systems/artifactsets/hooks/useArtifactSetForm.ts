@@ -129,7 +129,9 @@ export function useArtifactSetForm({
                     stored: seed.stored,
                 });
 
-                if (!(await saveContent(patch, (body) => save.mutateAsync(body))))
+                if (!(await saveContent(patch, (body) =>
+                        // an edit carries the changed fields only
+                        save.mutateAsync(body as typeof payload))))
                     return;
             } else await save.mutateAsync(payload);
 
