@@ -3,6 +3,7 @@ import { FLOOR_FS } from './animated-floor-shader';
 import { bindUnit, createTexture, uploadImage } from '@/lib/utils/canvas/gl';
 import { openGlScreen } from '@/lib/utils/canvas/gl-screen';
 import type { FloorPaint } from '@/lib/utils/canvas/map-art/animated-cells';
+import { markPainted } from '@/lib/utils/canvas/paint-mark';
 
 export interface FloorLayer {
     mask: TexImageSource;
@@ -96,6 +97,8 @@ export function createAnimatedFloorRenderer(
                 gl.uniform1f(u.uRipple, paint.ripple);
                 screen.draw();
             }
+
+            markPainted(canvas);
         },
 
         resize: screen.resize,

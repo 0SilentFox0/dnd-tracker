@@ -79,9 +79,12 @@ describe.skipIf(!isLocalDevDatabaseEnv())('an hour of play, WFRP', () => {
 
         await prisma.spell.create({
             data: {
-                type: 'aoe',
-                damageType: 'damage',
-                ...(spell as unknown as Prisma.SpellUncheckedCreateInput),
+                // the pack leaves the sheet columns of a spell to the database import
+                ...({
+                    type: 'aoe',
+                    damageType: 'damage',
+                    ...spell,
+                } as unknown as Prisma.SpellUncheckedCreateInput),
                 id: AREA,
                 campaignId: ids.campaign,
             },

@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { ASSISTANT_POLLING } from './assistant-polling';
@@ -8,6 +8,7 @@ import {
     flushAssistantBeforeApply,
     useAssistantEffects,
 } from './useAssistantEffects';
+import { useIntentSignal } from './useIntentSignal';
 
 import {
     applyAiProposal,
@@ -22,12 +23,6 @@ import {
     type IntentFilters,
     rejectAssistantIntent,
 } from '@/lib/api/assistant';
-import { useSessionUser } from '@/lib/hooks/auth';
-import { usePusherChannel } from '@/lib/hooks/common';
-import {
-    ASSISTANT_INTENTS_EVENT,
-    notifyChannelName,
-} from '@/lib/pusher/channels';
 import { proposalReceipt } from '@/lib/utils/ai/proposal-receipt';
 import type { IntentDetail } from '@/types/assistant';
 
@@ -39,31 +34,11 @@ export function useAssistantIntents(
 
     const { consumeReceipt } = useAssistantEffects(campaignId);
 
-    const user = useSessionUser();
-
-    const [live, setLive] = useState(false);
-
-    usePusherChannel(
-        user ? notifyChannelName(user.id) : null,
-        {
-            [ASSISTANT_INTENTS_EVENT]: () =>
-                void client.invalidateQueries({
-                    queryKey: aiKeys.intentsRoot(campaignId),
-                }),
-        },
-        {
-            onSubscribed: () => setLive(true),
-            onError: () => setLive(false),
-        }
-    );
-
     const query = useQuery({
         queryKey: aiKeys.intents(campaignId, filters.cursor, filters.limit),
         queryFn: () =>
             getAssistantIntents(campaignId, { ...filters, status: 'pending' }),
-        refetchInterval: live
-            ? ASSISTANT_POLLING.intentsLiveMs
-            : ASSISTANT_POLLING.intentsMs,
+        refetchInterval: useIntentSignal(campaignId),
     });
 
     const legacy = useQuery({

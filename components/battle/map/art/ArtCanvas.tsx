@@ -95,9 +95,7 @@ export const ArtCanvas = memo(function ArtCanvas({
 
     const dpr = typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1;
 
-    const size = mapSize(map, grid);
-
-    const side = Math.max(size.width, size.height) / UNIT;
+    const side = Math.max(...Object.values(mapSize(map, grid))) / UNIT;
 
     const px = Math.max(1, Math.min(cellPx * dpr, Math.floor(MAX_SIDE_PX / side)));
 

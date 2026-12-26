@@ -10,7 +10,7 @@ import { TILE_BY_ID, tileDefinition } from '@/lib/constants/tilesets/catalog';
 import type { TileDefinition } from '@/lib/constants/tilesets/types';
 import type { GridWindow } from '@/lib/utils/battle/grid';
 import type { TileLayerChunks } from '@/lib/utils/battle/tiles/derive';
-import { markPainted } from '@/lib/utils/canvas/paint-mark';
+import { contextToPaint } from '@/lib/utils/canvas/paint-mark';
 
 let mountedCanvases = 0;
 
@@ -108,7 +108,7 @@ export function TileCanvas({
     useEffect(() => {
         const canvas = canvasRef.current;
 
-        const context = canvas?.getContext('2d');
+        const context = contextToPaint(canvas);
 
         if (!canvas || !context || !viewport || cellPx <= 0) return;
 
@@ -140,7 +140,6 @@ export function TileCanvas({
             pixelRatio,
             seed: tiles.seed,
         });
-        markPainted(canvas);
     }, [tiles, assets, viewport, cellPx]);
 
     if (!viewport) return null;

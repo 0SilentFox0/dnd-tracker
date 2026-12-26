@@ -40,7 +40,7 @@ it('copies a still map once and again only after it was repainted or moved', () 
     vi.advanceTimersByTime(30_000);
     expect(draw).toHaveBeenCalledTimes(1);
 
-    markPainted(root.querySelector('canvas'));
+    markPainted(root.querySelector('canvas')!);
     vi.advanceTimersByTime(10_000);
     expect(draw).toHaveBeenCalledTimes(2);
 
