@@ -1,0 +1,10 @@
+{
+    "light": ["light", "легк"],
+    "medium": ["medium", "середн"],
+    "heavy": ["heavy", "важк"],
+    "shield": ["shield", "щит"],
+    "simple": ["simple", "прост"],
+    "martial": ["martial", "військов"],
+    "property": ["property", "властив"],
+    "finesse": ["finesse", "витончен"]
+}

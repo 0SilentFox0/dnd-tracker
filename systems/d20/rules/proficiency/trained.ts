@@ -4,6 +4,7 @@ import {
     textRef,
     wornArmorCategory,
 } from '@/lib/utils/battle/kit';
+import trainingWords from '@/systems/d20/constants/training-words.json';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 
 export const ARMOR_PENALTY_LABEL = textRef('battleLog.rollMode.armorPenalty');
@@ -21,8 +22,16 @@ export type WeaponProficiency = {
     martialTraits: string[];
 };
 
-const has = (lines: readonly string[], word: string) =>
-    lines.some((l) => new RegExp(`\\b${word}\\b`, 'i').test(l));
+type TrainingWord = keyof typeof trainingWords;
+
+/** The lists of a class are free text in the language of its campaign: a word is known by its stem in either language. */
+const names = (line: string, word: TrainingWord) =>
+    trainingWords[word].some((stem) =>
+        new RegExp(`(?<!\\p{L})${stem}`, 'iu').test(line)
+    );
+
+const has = (lines: readonly string[], word: TrainingWord) =>
+    lines.some((l) => names(l, word));
 
 export function parseArmorProficiency(
     lines: readonly string[]
@@ -31,23 +40,21 @@ export function parseArmorProficiency(
         light: has(lines, 'light'),
         medium: has(lines, 'medium'),
         heavy: has(lines, 'heavy'),
-        shield: has(lines, 'shields?'),
+        shield: has(lines, 'shield'),
     };
 }
 
 export function parseWeaponProficiency(
     lines: readonly string[]
 ): WeaponProficiency {
-    const martialLines = lines.filter((l) => /\bmartial\b/i.test(l));
+    const martialLines = lines.filter((l) => names(l, 'martial'));
 
-    const restricted = martialLines.filter((l) => /\bproperty\b/i.test(l));
+    const restricted = martialLines.filter((l) => names(l, 'property'));
 
-    const full = martialLines.some((l) => !/\bproperty\b/i.test(l));
+    const full = martialLines.some((l) => !names(l, 'property'));
 
     const martialTraits = restricted.flatMap((l) =>
-        (['finesse', 'light'] as const).filter((t) =>
-            new RegExp(`\\b${t}\\b`, 'i').test(l)
-        )
+        (['finesse', 'light'] as const).filter((t) => names(l, t))
     );
 
     return { simple: has(lines, 'simple'), martial: full, martialTraits };
