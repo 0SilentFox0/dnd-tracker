@@ -10,6 +10,7 @@ import { AbilityEditorProvider } from './editor-context';
 import { StoredIssues } from './StoredIssues';
 
 import { HudSection } from '@/components/hud/form';
+import { MechanicScopeContext } from '@/lib/hooks/abilities';
 import { withFreshIds } from '@/lib/utils/abilities/editor';
 import { validateAbilities } from '@/lib/utils/abilities/editor-validation';
 import type { ConversionIssue } from '@/lib/utils/abilities/schema';
@@ -20,7 +21,12 @@ interface AbilityListEditorProps {
     classColumns?: readonly ClassColumn[];
     itemCharges?: boolean;
     /** `unnamed`: the owner of the single ability edits its name */
-    display?: { withIcon?: boolean; single?: boolean; unnamed?: boolean };
+    display?: {
+        withIcon?: boolean;
+        single?: boolean;
+        unnamed?: boolean;
+        mechanic?: boolean;
+    };
     performChoices?: {
         attacks: readonly { name: string }[];
         spells: readonly { id: string; name: string }[];
@@ -43,7 +49,7 @@ export function AbilityListEditor({
     performChoices,
     display,
 }: AbilityListEditorProps) {
-    const { withIcon, single, unnamed } = display ?? {};
+    const { withIcon, single, unnamed, mechanic = false } = display ?? {};
 
     const t = useTranslations('abilities.editor');
 
@@ -107,6 +113,7 @@ export function AbilityListEditor({
     };
 
     return (
+        <MechanicScopeContext.Provider value={mechanic}>
         <AbilityEditorProvider
             value={{
                 campaignId,
@@ -114,7 +121,7 @@ export function AbilityListEditor({
                 classColumns,
                 itemCharges,
                 performChoices,
-                grantContext: single,
+                grantContext: single && !mechanic,
             }}
         >
             <HudSection
@@ -165,5 +172,6 @@ export function AbilityListEditor({
                 onPick={add}
             />
         </AbilityEditorProvider>
+        </MechanicScopeContext.Provider>
     );
 }

@@ -1,6 +1,11 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useContext, useMemo } from 'react';
+
+import {
+    MechanicScopeContext,
+    offeredInMechanic,
+} from './mechanic-scope';
 
 import { useCampaignRules } from '@/lib/hooks/campaigns';
 import {
@@ -47,6 +52,8 @@ const NO_LIMITS: ReadonlySet<string> = new Set();
 export function useAbilityComposition(campaignId: string) {
     const system = useCampaignRules(campaignId).data?.system;
 
+    const mechanic = useContext(MechanicScopeContext);
+
     return useMemo(() => {
         const c: Composition | null = system ? composition(system) : null;
 
@@ -57,7 +64,9 @@ export function useAbilityComposition(campaignId: string) {
         const slots = !system || hasSpellSlots({ system });
 
         const offers = (word: string) =>
-            (saves || !needsSaves(word)) && (slots || !needsSlots(word));
+            (saves || !needsSaves(word)) &&
+            (slots || !needsSlots(word)) &&
+            (!mechanic || offeredInMechanic(word));
 
         const inside = (e: { kind: string; flag?: string }) =>
             (!c || isEffectInComposition(e, c, SYSTEM_EFFECT_OWNERSHIP)) &&
@@ -109,5 +118,5 @@ export function useAbilityComposition(campaignId: string) {
             ).filter(offers),
             foreignLimits: system ? foreignLimits(system) : NO_LIMITS,
         };
-    }, [system]);
+    }, [system, mechanic]);
 }

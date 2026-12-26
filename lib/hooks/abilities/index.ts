@@ -1,4 +1,5 @@
 export { abilitySaveError } from './ability-save-error';
+export { MechanicScopeContext } from './mechanic-scope';
 export { useAbilitySources } from './useAbilitySources';
 export { useAbilityText } from './useAbilityText';
 export { type AbilityValidity, useAbilityValidity } from './useAbilityValidity';

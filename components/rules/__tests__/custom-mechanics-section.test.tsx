@@ -234,4 +234,29 @@ describe('campaign mechanics builder', () => {
             await screen.findByText('line-1', undefined, { timeout: 2000 })
         ).toBeTruthy();
     });
+
+    it('says why a mechanic will not save, at it and in the list', async () => {
+        const broken = courage('A');
+
+        renderWithConfirm(
+            <Harness
+                initial={[
+                    {
+                        ...broken,
+                        ability: { ...broken.ability, limits: { chance: 30 } },
+                    },
+                    { ...courage('B'), id: 'second' },
+                ]}
+            />
+        );
+
+        const marks = screen.getAllByRole('img', {
+            name: 'rules.validation.mechanicField',
+        });
+
+        expect(marks).toHaveLength(1);
+        expect((await screen.findByRole('alert')).textContent).toContain(
+            'rules.validation.mechanicField'
+        );
+    });
 });

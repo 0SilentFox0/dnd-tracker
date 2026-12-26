@@ -9,6 +9,7 @@ import { useConflictText } from './ConflictNotes';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import type { useCustomMechanics } from '@/lib/hooks/mechanics';
+import { useText } from '@/lib/i18n/use-text';
 import { cn } from '@/lib/utils';
 
 export function MechanicList({
@@ -18,11 +19,14 @@ export function MechanicList({
 }) {
     const t = useTranslations('rules.customMechanics');
 
-    const { list, selected, conflicts, canAdd, templates, actions } = mechanics;
+    const { list, selected, conflicts, issuesOf, canAdd, templates, actions } =
+        mechanics;
 
     const [picking, setPicking] = useState(false);
 
     const conflictText = useConflictText();
+
+    const text = useText();
 
     const warningOf = (id: string) =>
         conflicts
@@ -60,6 +64,15 @@ export function MechanicList({
                                 <span className="truncate">
                                     {m.name || t('newName')}
                                 </span>
+                                {issuesOf(m).length > 0 && (
+                                    <TriangleAlert
+                                        role="img"
+                                        aria-label={issuesOf(m)
+                                            .map(text)
+                                            .join('. ')}
+                                        className="size-4 shrink-0 text-hud-danger"
+                                    />
+                                )}
                                 {warningOf(m.id) && (
                                     <TriangleAlert
                                         role="img"

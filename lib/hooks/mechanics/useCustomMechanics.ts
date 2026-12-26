@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import type { RulesFormState } from '@/lib/hooks/campaigns';
 import {
     type CustomMechanic,
+    CustomMechanicSchema,
     MAX_MECHANICS,
 } from '@/lib/utils/rules/custom-mechanics';
 import { mechanicConflicts } from '@/lib/utils/rules/mechanic-conflicts';
@@ -18,6 +19,15 @@ function withFreshId(m: CustomMechanic, taken: ReadonlySet<string>) {
 
     return id === m.id ? m : { ...m, id, ability: { ...m.ability, id } };
 }
+
+/** Why the rules will not save the mechanic, as message keys; fields show their own errors, so only keys count */
+const issuesOf = (m: CustomMechanic): string[] => [
+    ...new Set(
+        CustomMechanicSchema.safeParse(m)
+            .error?.issues.map((i) => i.message)
+            .filter((message) => /^\w+(\.\w+)+$/.test(message))
+    ),
+];
 
 export function useCustomMechanics(form: RulesFormState) {
     const t = useTranslations('rules.customMechanics');
@@ -77,6 +87,7 @@ export function useCustomMechanics(form: RulesFormState) {
         list,
         selected,
         conflicts: mechanicConflicts(form.data),
+        issuesOf,
         canAdd: list.length < MAX_MECHANICS,
         templates: MECHANIC_TEMPLATES.map((x) => x.id),
         actions,

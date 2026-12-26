@@ -31,7 +31,7 @@ export function CustomMechanicsSection({ form }: { form: RulesFormState }) {
 
     const mechanics = useCustomMechanics(form);
 
-    const { selected, conflicts, actions } = mechanics;
+    const { selected, conflicts, issuesOf, actions } = mechanics;
 
     return (
         <RulesSection mechanic="customMechanics">
@@ -49,6 +49,7 @@ export function CustomMechanicsSection({ form }: { form: RulesFormState }) {
                                 key={selected.id}
                                 campaignId={form.campaignId}
                                 mechanic={selected}
+                                issues={issuesOf(selected)}
                                 actions={actions}
                             />
                         </div>

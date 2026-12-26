@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useConfirm } from '@/lib/hooks/common';
 import type { useCustomMechanics } from '@/lib/hooks/mechanics';
+import { useText } from '@/lib/i18n/use-text';
 import type { CustomMechanic } from '@/lib/utils/rules/custom-mechanics';
 
 const AUDIENCES = ['all', 'heroes', 'units'] as const;
@@ -17,15 +18,19 @@ const AUDIENCES = ['all', 'heroes', 'units'] as const;
 export function MechanicEditor({
     campaignId,
     mechanic,
+    issues,
     actions,
 }: {
     campaignId: string;
     mechanic: CustomMechanic;
+    issues: readonly string[];
     actions: ReturnType<typeof useCustomMechanics>['actions'];
 }) {
     const t = useTranslations('rules.customMechanics');
 
     const confirm = useConfirm();
+
+    const text = useText();
 
     const nameId = `mechanic-${mechanic.id}-name`;
 
@@ -48,6 +53,11 @@ export function MechanicEditor({
 
     return (
         <div className="space-y-3">
+            {issues.length > 0 && (
+                <p role="alert" className="text-sm text-hud-danger">
+                    {issues.map(text).join('. ')}
+                </p>
+            )}
             <div className="space-y-1">
                 <Label htmlFor={nameId}>{t('name')}</Label>
                 <Input
@@ -75,7 +85,7 @@ export function MechanicEditor({
                 />
             </div>
             <AbilityListEditor
-                display={{ single: true, unnamed: true }}
+                display={{ single: true, unnamed: true, mechanic: true }}
                 campaignId={campaignId}
                 value={[mechanic.ability]}
                 onChange={([ability]) =>

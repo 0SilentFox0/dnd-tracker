@@ -44,7 +44,7 @@ export type LimitFieldsProps = Pick<
 
 /** A limit stored before the rules changed stays on screen until it is removed */
 function useOfferedLimits({ limits }: Ability) {
-    const { foreignLimits } = useAbilityComposition(
+    const { foreignLimits, offers } = useAbilityComposition(
         useAbilityEditor().campaignId
     );
 
@@ -52,7 +52,8 @@ function useOfferedLimits({ limits }: Ability) {
         limits?.[name as keyof Limits] !== undefined;
 
     return {
-        isOffered: (name: string) => !foreignLimits.has(name) || isStored(name),
+        isOffered: (name: string) =>
+            (!foreignLimits.has(name) && offers(name)) || isStored(name),
         hasLeftover: [...foreignLimits].some(isStored),
     };
 }
@@ -146,9 +147,14 @@ function UsageFields({ ability, path, onChange }: LimitFieldsProps) {
 
     const { isOffered } = useOfferedLimits(ability);
 
-    const limitFields: readonly LocalizedFieldMeta[] = LIMIT_FIELD_NAMES.map(
-        (name) => ({ name, label: t(name), input: 'number', optional: true })
-    );
+    const limitFields: readonly LocalizedFieldMeta[] = LIMIT_FIELD_NAMES.filter(
+        isOffered
+    ).map((name) => ({
+        name,
+        label: t(name),
+        input: 'number',
+        optional: true,
+    }));
 
     return (
         <>
