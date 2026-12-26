@@ -205,6 +205,21 @@ export const SPELL_GROUPS = [
     ['stackable', 'maxStacks'],
 ];
 
+/** a manual spell turns automatic only with its full mechanics (`assertManualActivation`) */
+const ACTIVATION_FIELDS = [
+    'executionMode',
+    'cost',
+    'dice',
+    'targeting',
+    'resolution',
+    'spellEffects',
+];
+
+export const spellGroupsOf = (seed: SpellFormData, next: SpellFormData) =>
+    seed.executionMode === 'manual' && next.executionMode === 'native'
+        ? [...SPELL_GROUPS, ACTIVATION_FIELDS]
+        : SPELL_GROUPS;
+
 /** The body of an edit: what the user changed, in the values the schema would store */
 export function spellEditPatch(
     seed: SpellFormData,
@@ -215,7 +230,7 @@ export function spellEditPatch(
         before: payloadInput(seed),
         after: payloadInput(next),
         stored,
-        groups: SPELL_GROUPS,
+        groups: spellGroupsOf(seed, next),
     });
 
     const parsed: Record<string, unknown> = formToPayload(next);

@@ -23,9 +23,9 @@ import {
 } from '@/lib/hooks/spells';
 import { useSpellFormState } from '@/lib/hooks/spells/useSpellFormState';
 import {
-    SPELL_GROUPS,
     spellEditPatch,
     spellFormIssue,
+    spellGroupsOf,
 } from '@/lib/utils/spells/model/form';
 
 const FORM_ID = 'spell-form';
@@ -103,7 +103,7 @@ export function SpellEditForm({
             const written = await saveContent(
                 spellEditPatch(form.seed, form.data, form.stored),
                 (body) => updateSpellMutation.mutateAsync(body),
-                SPELL_GROUPS
+                spellGroupsOf(form.seed, form.data)
             );
 
             if (written) router.push(viewHref);
