@@ -1,0 +1,258 @@
+{"dnd5e":{"cases":{
+"leaving the reach of one foe":{"hash":"c492be6a0024883a","steps":[
+{"events":["ability | system>","retaliation | d>a | a 200->194"],"at":["a 6,2 used 4","d 2,3"],"reacted":["d"],"rng":3}]},
+"leaving the reach of two foes at once":{"hash":"156d58d3c7cc46ee","steps":[
+{"events":["ability | system>","retaliation | d>a | a 200->194","retaliation | e>a | a 194->188"],"at":["a 6,2 used 4","d 2,3","e 2,1"],"reacted":["d","e"],"rng":6}]},
+"a long path past several foes":{"hash":"0b5bdf97446d62c9","steps":[
+{"events":["ability | system>","retaliation | d>a | a 200->194","retaliation | e>a | a 194->188","retaliation | f>a"],"at":["a 9,2 used 9","d 1,3","e 4,1","f 7,3"],"reacted":["d","e","f"],"rng":8}]},
+"the reaction is spent by the first leaving":{"hash":"178b0e08846caf72","steps":[
+{"events":["ability | system>","retaliation | d>a | a 200->194"],"at":["a 4,2 used 2","d 2,3"],"reacted":["d"],"rng":3},
+{"events":[],"at":["a 2,2 used 4","d 2,3"],"reacted":["d"],"rng":0},
+{"events":[],"at":["a 4,2 used 6","d 2,3"],"reacted":["d"],"rng":0}]},
+"the next round brings the reaction back":{"hash":"53f9aef6ef9f6ba3","steps":[
+{"events":["ability | system>","retaliation | d>a | a 200->194"],"at":["a 4,2 used 2","d 2,3"],"reacted":["d"],"rng":3},
+{"events":[],"at":["a 4,2 used 2","d 2,3"],"reacted":[],"rng":0},
+{"events":[],"at":["a 4,2","d 2,3"],"reacted":[],"rng":0},
+{"events":[],"at":["a 2,2 used 2","d 2,3"],"reacted":[],"rng":0},
+{"events":["ability | system>","retaliation | d>a | a 194->188"],"at":["a 5,2 used 5","d 2,3"],"reacted":["d"],"rng":3}]},
+"a reaction refreshed by an ally":{"hash":"a55723ad274daae0","steps":[
+{"events":["ability | system>","retaliation | d>a | a 200->194"],"at":["a 4,2 used 2","cleric 9,7","d 2,3"],"reacted":["d"],"rng":3},
+{"events":["ability | cleric>"],"at":["a 4,2 used 2","cleric 9,7","d 2,3"],"reacted":[],"rng":0},
+{"events":[],"at":["a 4,2 used 2","cleric 9,7","d 2,3"],"reacted":[],"rng":0},
+{"events":[],"at":["a 4,2","cleric 9,7","d 2,3"],"reacted":[],"rng":0},
+{"events":[],"at":["a 2,2 used 2","cleric 9,7","d 2,3"],"reacted":[],"rng":0},
+{"events":["ability | system>","retaliation | d>a | a 194->188"],"at":["a 5,2 used 5","cleric 9,7","d 2,3"],"reacted":["d"],"rng":3}]},
+"a spent reaction":{"hash":"65ec3b42e28f1bf3","steps":[
+{"events":[],"at":["a 6,2 used 4","d 2,3"],"reacted":["d"],"rng":0}]},
+"a bow only":{"hash":"0266a1776f214ec0","steps":[
+{"events":[],"at":["a 6,2 used 4","d 2,3"],"reacted":[],"rng":0}]},
+"the first melee attack of the longest reach":{"hash":"c510a58ea66105b1","steps":[
+{"events":["ability | system>","retaliation | d>a | a 200->193"],"at":["a 6,2 used 4","d 2,3"],"reacted":["d"],"rng":3}]},
+"an off hand weapon alone":{"hash":"0266a1776f214ec0","steps":[
+{"events":[],"at":["a 6,2 used 4","d 2,3"],"reacted":[],"rng":0}]},
+"disabled melee attacks":{"hash":"0cc3a9e9cf437307","steps":[
+{"events":[],"at":["a 6,2 used 4","d 2,3"],"reacted":[],"rng":0}]},
+"a reach weapon":{"hash":"5e03a2f272c3f7b8","steps":[
+{"events":[],"at":["a 3,2 used 1","d 2,3"],"reacted":[],"rng":0},
+{"events":["ability | system>","retaliation | d>a | a 200->194"],"at":["a 5,2 used 3","d 2,3"],"reacted":["d"],"rng":3}]},
+"a weapon that reaches three cells":{"hash":"a571b6d7769a8724","steps":[
+{"events":[],"at":["a 5,3 used 3.162278","d 2,3"],"reacted":[],"rng":0},
+{"events":["ability | system>","retaliation | d>a | a 200->194"],"at":["a 6,3 used 4.162278000000001","d 2,3"],"reacted":["d"],"rng":3}]},
+"a large foe":{"hash":"2cf7900a3a5ca25c","steps":[
+{"events":[],"at":["a 5,2 used 3","d 3,3"],"reacted":[],"rng":0},
+{"events":["ability | system>","retaliation | d>a | a 200->194"],"at":["a 7,3 used 5.2360679999999995","d 3,3"],"reacted":["d"],"rng":3}]},
+"a large mover":{"hash":"ee04d7d7394efbc7","steps":[
+{"events":["ability | system>","retaliation | d>a | a 200->194"],"at":["a 6,2 used 4","d 2,4"],"reacted":["d"],"rng":3}]},
+"a hex grid":{"hash":"d1d3825e430d6a91","steps":[
+{"events":["ability | system>","retaliation | e>a | a 200->194","retaliation | d>a | a 194->188"],"at":["a 5,2 used 3","d 2,3","e 1,2"],"reacted":["d","e"],"rng":6}]},
+"a wall closes the sight":{"hash":"0266a1776f214ec0","steps":[
+{"events":[],"at":["a 6,2 used 4","d 2,3"],"reacted":[],"rng":0}]},
+"the no free attacks marker":{"hash":"9134541b9a9de8a4","steps":[
+{"events":[],"at":["a 6,2 used 4","d 2,3"],"reacted":[],"rng":0}]},
+"the no reaction marker":{"hash":"8a2d401f36942312","steps":[
+{"events":[],"at":["a 6,2 used 4","d 2,3"],"reacted":[],"rng":0}]},
+"a foe that is incapacitated":{"hash":"6009fa742e2904c3","steps":[
+{"events":[],"at":["a 6,2 used 4","d 2,3"],"reacted":["d"],"rng":0}]},
+"a foe that is stunned":{"hash":"2480a2c5dfe6157d","steps":[
+{"events":[],"at":["a 6,2 used 4","d 2,3"],"reacted":["d"],"rng":0}]},
+"a foe that is unconscious":{"hash":"bee9f3980e867e5f","steps":[
+{"events":[],"at":["a 6,2 used 4","d 2,3"],"reacted":["d"],"rng":0}]},
+"a foe charmed by the mover":{"hash":"b5eaaf71781ec7cc","steps":[
+{"events":[],"at":["a 6,2 used 4","d 2,3"],"reacted":[],"rng":0}]},
+"a foe charmed by somebody else":{"hash":"1f195edc79051b18","steps":[
+{"events":["ability | system>","retaliation | d>a | a 200->194"],"at":["a 6,2 used 4","d 2,3"],"reacted":["d"],"rng":3}]},
+"a downed foe":{"hash":"e34748258969f964","steps":[
+{"events":[],"at":["a 6,2 used 4","d 2,3"],"reacted":[],"rng":0}]},
+"a dormant creature still strikes":{"hash":"c492be6a0024883a","steps":[
+{"events":["ability | system>","retaliation | d>a | a 200->194"],"at":["a 6,2 used 4","d 2,3"],"reacted":["d"],"rng":3}]},
+"a foe in reserve":{"hash":"0266a1776f214ec0","steps":[
+{"events":[],"at":["a 6,2 used 4","d 2,3"],"reacted":[],"rng":0}]},
+"an ally does not strike":{"hash":"0266a1776f214ec0","steps":[
+{"events":[],"at":["a 6,2 used 4","d 2,3"],"reacted":[],"rng":0}]},
+"disengaged":{"hash":"ef95ea1bcbda5d80","steps":[
+{"events":["ability | system>"],"at":["a 2,2","d 2,3"],"reacted":[],"rng":0},
+{"events":[],"at":["a 6,2 used 4","d 2,3"],"reacted":[],"rng":0}]},
+"a move inside the reach":{"hash":"16b6b7c7ec9dbd20","steps":[
+{"events":[],"at":["a 3,2 used 1","d 2,3"],"reacted":[],"rng":0}]},
+"the DM places the mover":{"hash":"110831060c7215d4","steps":[
+{"events":[],"at":["a 6,2","d 2,3"],"reacted":[],"rng":0}]},
+"the mover falls and stops":{"hash":"a8d2a39a9d515be9","steps":[
+{"events":["ability | system>","retaliation | d>a | a 1->0"],"at":["a 1,1 used 1.4142135623730951","d 0,2","e 4,3"],"reacted":["d"],"rng":3}]},
+"the mover falls to the first of two foes of one cell":{"hash":"3ad2bea9baa46793","steps":[
+{"events":["ability | system>","retaliation | d>a | a 1->0"],"at":["a 3,2 used 1","d 2,3","e 2,1"],"reacted":["d"],"rng":3}]},
+"thorns of the mover":{"hash":"ee23dbfa5c1c1af2","steps":[
+{"events":["ability | system>","retaliation | d>a | a 200->194, d 3->0"],"at":["a 6,2 used 4","d 2,3"],"reacted":["d"],"rng":3}]},
+"the towed one does not strike":{"hash":"102a4ee85566678a","steps":[
+{"events":["ability | system>","retaliation | e>a | a 200->194"],"at":["a 5,2 used 6","d 4,2","e 2,1"],"reacted":["e"],"rng":3}]},
+"the mover falls with somebody in tow":{"hash":"5fa660a856986cad","steps":[
+{"events":["ability | system>","retaliation | e>a | a 1->0"],"at":["a 3,2 used 1","d 2,3","e 2,1"],"reacted":["e"],"rng":3}]},
+"a summoned creature strikes":{"hash":"7a65c5b1a3064a0f","steps":[
+{"events":["ability | system>","retaliation | inline:s:1>a | a 200->196"],"at":["a 6,2 used 4","owner 9,7","inline:s:1 2,3"],"reacted":["inline:s:1"],"rng":3}]},
+"switched off":{"hash":"0266a1776f214ec0","steps":[
+{"events":[],"at":["a 6,2 used 4","d 2,3"],"reacted":[],"rng":0}]},
+"not in the campaign":{"hash":"0266a1776f214ec0","steps":[
+{"events":[],"at":["a 6,2 used 4","d 2,3"],"reacted":[],"rng":0}]},
+"the actions section off":{"hash":"0266a1776f214ec0","steps":[
+{"events":[],"at":["a 6,2 used 4","d 2,3"],"reacted":[],"rng":0}]},
+"the counter blow does not answer a strike of opportunity":{"hash":"c492be6a0024883a","steps":[
+{"events":["ability | system>","retaliation | d>a | a 200->194"],"at":["a 6,2 used 4","d 2,3"],"reacted":["d"],"rng":3}]},
+"a provoking miss":{"hash":"a0265cf2a34f7071","steps":[
+{"events":["attack | a>d | fail crit 7","retaliation | d>a | fail crit 10"],"at":["a 2,2","d 2,3"],"reacted":[],"rng":4}]},
+"provoked with a spent reaction":{"hash":"ed809f2a1a944ecc","steps":[
+{"events":["attack | a>d | fail crit 7","retaliation | d>a | fail crit 10"],"at":["a 2,2","d 2,3"],"reacted":["d"],"rng":4}]},
+"provoked without a melee weapon":{"hash":"5d4b66f65539ef54","steps":[
+{"events":["attack | a>d | fail crit 7"],"at":["a 2,2","d 2,3"],"reacted":[],"rng":1}]},
+"provoked by a shot":{"hash":"769e9f60f728ff68","steps":[
+{"events":["attack | a>d | fail crit 7"],"at":["a 2,2","d 6,3"],"reacted":[],"rng":1}]},
+"provoked by a shot with a counter shot":{"hash":"d02b934f11be6dc0","steps":[
+{"events":["attack | a>d | fail crit 7","retaliation | d>a | fail crit 10"],"at":["a 2,2","d 6,3"],"reacted":[],"rng":4}]},
+"provoked with the no reaction marker":{"hash":"02d89f6c3a1c7a48","steps":[
+{"events":["attack | a>d | fail crit 7"],"at":["a 2,2","d 2,3"],"reacted":[],"rng":1}]},
+"provoked with the no free attacks marker":{"hash":"402b87b827382554","steps":[
+{"events":["attack | a>d | fail crit 7","retaliation | d>a | fail crit 10"],"at":["a 2,2","d 2,3"],"reacted":[],"rng":4}]},
+"provoked beyond the reach of the answering weapon":{"hash":"bee7d6eaf3d7f490","steps":[
+{"events":["attack | a>d | fail crit 7","retaliation | d>a | fail crit 10"],"at":["a 2,2","d 2,4"],"reacted":[],"rng":4}]},
+"provoked with the counter blow":{"hash":"a0265cf2a34f7071","steps":[
+{"events":["attack | a>d | fail crit 7","retaliation | d>a | fail crit 10"],"at":["a 2,2","d 2,3"],"reacted":[],"rng":4}]},
+"provoked without a weapon and with the counter blow":{"hash":"5d4b66f65539ef54","steps":[
+{"events":["attack | a>d | fail crit 7"],"at":["a 2,2","d 2,3"],"reacted":[],"rng":1}]},
+"provoked while switched off":{"hash":"a0265cf2a34f7071","steps":[
+{"events":["attack | a>d | fail crit 7","retaliation | d>a | fail crit 10"],"at":["a 2,2","d 2,3"],"reacted":[],"rng":4}]},
+"provoked while the actions section is off":{"hash":"a0265cf2a34f7071","steps":[
+{"events":["attack | a>d | fail crit 7","retaliation | d>a | fail crit 10"],"at":["a 2,2","d 2,3"],"reacted":[],"rng":4}]},
+"provoked without the attacks of opportunity":{"hash":"5d4b66f65539ef54","steps":[
+{"events":["attack | a>d | fail crit 7"],"at":["a 2,2","d 2,3"],"reacted":[],"rng":1}]},
+"provoked without them but with the counter blow":{"hash":"5d4b66f65539ef54","steps":[
+{"events":["attack | a>d | fail crit 7"],"at":["a 2,2","d 2,3"],"reacted":[],"rng":1}]},
+"a strike of opportunity that provokes":{"hash":"468370e4cbf39f6c","steps":[
+{"events":["ability | system>","retaliation | d>a | fail crit 7"],"at":["a 6,2 used 4","d 2,3"],"reacted":["d"],"rng":3}]}},
+"random":["230d1fc495b13820","6e441cf2e013625f","bac90244ba8419bb","cdb86eb0da26f5f1","cb59100d8bdc1810","fd0dac003d71374e","9feddd7b44e2ff3b","51715c10b7bf1887","2fda717037a9b535","7a0569fc4433cd54","cabd6a497066bcb1","3dc1ba8dddf3239e","e55c0bf83b2092f8","04205b50a5fb6cc2","1a30c8818e6a4bbd","5978c0a7048f2267","aded09ebf23b4211","4b7c2dccbf62b4e2","53fd6e90bccd6025","3ca017838ba3b1f4","8469fd1eb266dbd7","52e425d6a71a2567","218ec8e7c5f55876","088ad815a2979a5d","e76f6c61aac528ca","6e8c2cb926ec05a5","8f8b59149ff1c583","437df2cab7c3b7a5","1a8cac71ea011766","be5abb812defb632","f85e8b19e4052bb2","c18f27263731ea64","0b1edcd9b262c804","02b843e6941909b0","ed50447fc5bac764","ce08cfd550685ba6","a0f40321dff8f134","4d312e7c9b708f1d","57a17f7896c3f792","123e790ec70c5a93","dbd647f02e3f392b","c112879f505a84f8","97985146e3d4a164","7626054460965c40","2639dea11d1dd648","978ed2659b0bb064","6bd82ad16e1d6ecb","7bf0d47aaffc53c8","e57154f187dc9089","96fd00e48bd754f3","48b0348aa85709f5","fc30feed47cf5d5d","25826d51f068cbe0","ab2a52183b822f8b","d9d836f6a6c82427","4fc07d85bc35db7c","3e8962eb3219d72e","84f9f67872534a3f","10e66b43dd917844","a648c557f1c04302","8c8d01c3451259fe","fbc7f347a56302aa","25707e6929e861f4","7e118d977000ae60","c7173ee8640229fc","cabf8d560179ad11","79e08171d3ccb331","25d97591ee46ad80","0bccddea7f94cece","8efa179b99f210c0","a536335794116c6c","ed53d67ee44246c4","151b2562767e9fcc","757215caa1e5fdbc","1e628e9207ce1ad3","5adda2c627441bba","6d68d2d2c64f0595","e1448c83115d0e43","9863b9a896524934","dcc0e834f85c61d0","fe3ee858bc96bea6","2940e6ddda4453ea","074407ad2a511ee4","b41bc3f4ac464840","a82019f46d513c55","bb1fa3a90e1d9386","e762d1d2ff52f0f8","28b321a6a1cd50a0","196b824b2c15d5da","35ca460495f6fdbb","3cca722d2a51dc16","baafebc1c0fb87f1","6dffce3668e33282","86e1344fbd96ad58","b975fde8b9a9e0d3","7a36776a4a9acdcc","c177cb9e4f1914d6","17ed6d3593458491","57e3b97bb420942c","5d7ce5be440480d3","00159ecdcce1db4c","efada6b86e76345b","3cb2a17728c66943","8bf2e06c684da327","ae48e67347798d5f","6305867060bdb3e5","2b5ef7516a1a4d7f","bb198124948d7880","00e5d0fed89204a7","59b6274b1052caea","79e993682b7a68c5","18e9a95aac8aa57b","eca6775a486fd443","dfb40a5491598198","a993233f631176df","8a0673970e9d6d23","41d198117e82e47b","0643b20bbcb8e866","6893427511ff11f6","9ce2da134b8e646f","3152c8a025bf5af0","57a3acb1898f7d5f","2aacfc53ac5b2c74","fb3f6195f0fb3195","4e26dd90e8d0b832","0b4e086597f064f4","6c63672283673658","a7b5030e8bf3d102","1754be920fcf1c65","b62aac4094bcaf54","d94ccb7d15547ade","9cee7002f2207bdc","193ee98395eeb08c","87f04dcc9658edbe","4f3425ff03d41828","e78f200004634982","550cfd2886ab89df","b54fa598aa2760ae","a7823e99b8065dc1","c74bb4c0c6d5f581","0d666ff4eac7f035","aadeba69220cbabb","d3f6f24ed157372c","644271720d0a51cf","a9c7085e8aeaf0a5","98913d7420de393c","321b042553b98721","478be172333ec858","b8ed4189dcad3575","4a33053789623233","90d7be0bb7e5a943","4b03098e0f011cd5","6c5e720c112a0e3f","347a68532fa7dd82","c480842097c986e5","94ab5ee24d7beebb","48a63efe1db7be6f","d66f84c980b47181","444f7393b70952d1","080c2702c967af32","a7d768340ce014fb","cffc51f6bc5d45ab","238ce7f41cbbbf7f","08544ce8a359e873","90b095f2b0d16c6c","149f7c97985f39ba","c6081dfc665c8899","ff01a74ed6de36c6","c5e7c1594ee90f05","d35250e843995b59","33860527d0357292","b57af650771d5ffc","8f13763ccf319867","010808b1d7b8c9c3","ab5b8d56432f4921","dafe147c5afe3658","b0b0ce4510ffc1ad","b9154e3c45e8a222","824ccfefa54b7a18","c74685f6a6f3de79","69aaca7f00fe42d4","1d5530db2bafe939","1b4eb24342bb2a49","a8fd3b1700218ca9","e30a5d350c936da9","a50c6c6579477225","439dfd11e11c4c3e","056345315267e440","c5d183d592f718f4","c70d0bbf4c7a68f5","aa80761e00a0610f","4f6d620de44f5859","5e77e3c9864ad58c","be2094d46be876cf","e50acfc28feffaf8","bc6b396886d07566","dd1475e871ccbcf7","d9eedba8971ca4b3","65233f9a3d954810","f6a7cc2aa1e615ad"]},
+"homm":{"cases":{
+"leaving the reach of one foe":{"hash":"c492be6a0024883a","steps":[
+{"events":["ability | system>","retaliation | d>a | a 200->194"],"at":["a 6,2 used 4","d 2,3"],"reacted":["d"],"rng":3}]},
+"leaving the reach of two foes at once":{"hash":"156d58d3c7cc46ee","steps":[
+{"events":["ability | system>","retaliation | d>a | a 200->194","retaliation | e>a | a 194->188"],"at":["a 6,2 used 4","d 2,3","e 2,1"],"reacted":["d","e"],"rng":6}]},
+"a long path past several foes":{"hash":"0b5bdf97446d62c9","steps":[
+{"events":["ability | system>","retaliation | d>a | a 200->194","retaliation | e>a | a 194->188","retaliation | f>a"],"at":["a 9,2 used 9","d 1,3","e 4,1","f 7,3"],"reacted":["d","e","f"],"rng":8}]},
+"the reaction is spent by the first leaving":{"hash":"178b0e08846caf72","steps":[
+{"events":["ability | system>","retaliation | d>a | a 200->194"],"at":["a 4,2 used 2","d 2,3"],"reacted":["d"],"rng":3},
+{"events":[],"at":["a 2,2 used 4","d 2,3"],"reacted":["d"],"rng":0},
+{"events":[],"at":["a 4,2 used 6","d 2,3"],"reacted":["d"],"rng":0}]},
+"the next round brings the reaction back":{"hash":"53f9aef6ef9f6ba3","steps":[
+{"events":["ability | system>","retaliation | d>a | a 200->194"],"at":["a 4,2 used 2","d 2,3"],"reacted":["d"],"rng":3},
+{"events":[],"at":["a 4,2 used 2","d 2,3"],"reacted":[],"rng":0},
+{"events":[],"at":["a 4,2","d 2,3"],"reacted":[],"rng":0},
+{"events":[],"at":["a 2,2 used 2","d 2,3"],"reacted":[],"rng":0},
+{"events":["ability | system>","retaliation | d>a | a 194->188"],"at":["a 5,2 used 5","d 2,3"],"reacted":["d"],"rng":3}]},
+"a reaction refreshed by an ally":{"hash":"a55723ad274daae0","steps":[
+{"events":["ability | system>","retaliation | d>a | a 200->194"],"at":["a 4,2 used 2","cleric 9,7","d 2,3"],"reacted":["d"],"rng":3},
+{"events":["ability | cleric>"],"at":["a 4,2 used 2","cleric 9,7","d 2,3"],"reacted":[],"rng":0},
+{"events":[],"at":["a 4,2 used 2","cleric 9,7","d 2,3"],"reacted":[],"rng":0},
+{"events":[],"at":["a 4,2","cleric 9,7","d 2,3"],"reacted":[],"rng":0},
+{"events":[],"at":["a 2,2 used 2","cleric 9,7","d 2,3"],"reacted":[],"rng":0},
+{"events":["ability | system>","retaliation | d>a | a 194->188"],"at":["a 5,2 used 5","cleric 9,7","d 2,3"],"reacted":["d"],"rng":3}]},
+"a spent reaction":{"hash":"65ec3b42e28f1bf3","steps":[
+{"events":[],"at":["a 6,2 used 4","d 2,3"],"reacted":["d"],"rng":0}]},
+"a bow only":{"hash":"0266a1776f214ec0","steps":[
+{"events":[],"at":["a 6,2 used 4","d 2,3"],"reacted":[],"rng":0}]},
+"the first melee attack of the longest reach":{"hash":"c510a58ea66105b1","steps":[
+{"events":["ability | system>","retaliation | d>a | a 200->193"],"at":["a 6,2 used 4","d 2,3"],"reacted":["d"],"rng":3}]},
+"an off hand weapon alone":{"hash":"0266a1776f214ec0","steps":[
+{"events":[],"at":["a 6,2 used 4","d 2,3"],"reacted":[],"rng":0}]},
+"disabled melee attacks":{"hash":"0cc3a9e9cf437307","steps":[
+{"events":[],"at":["a 6,2 used 4","d 2,3"],"reacted":[],"rng":0}]},
+"a reach weapon":{"hash":"5e03a2f272c3f7b8","steps":[
+{"events":[],"at":["a 3,2 used 1","d 2,3"],"reacted":[],"rng":0},
+{"events":["ability | system>","retaliation | d>a | a 200->194"],"at":["a 5,2 used 3","d 2,3"],"reacted":["d"],"rng":3}]},
+"a weapon that reaches three cells":{"hash":"a571b6d7769a8724","steps":[
+{"events":[],"at":["a 5,3 used 3.162278","d 2,3"],"reacted":[],"rng":0},
+{"events":["ability | system>","retaliation | d>a | a 200->194"],"at":["a 6,3 used 4.162278000000001","d 2,3"],"reacted":["d"],"rng":3}]},
+"a large foe":{"hash":"2cf7900a3a5ca25c","steps":[
+{"events":[],"at":["a 5,2 used 3","d 3,3"],"reacted":[],"rng":0},
+{"events":["ability | system>","retaliation | d>a | a 200->194"],"at":["a 7,3 used 5.2360679999999995","d 3,3"],"reacted":["d"],"rng":3}]},
+"a large mover":{"hash":"ee04d7d7394efbc7","steps":[
+{"events":["ability | system>","retaliation | d>a | a 200->194"],"at":["a 6,2 used 4","d 2,4"],"reacted":["d"],"rng":3}]},
+"a hex grid":{"hash":"d1d3825e430d6a91","steps":[
+{"events":["ability | system>","retaliation | e>a | a 200->194","retaliation | d>a | a 194->188"],"at":["a 5,2 used 3","d 2,3","e 1,2"],"reacted":["d","e"],"rng":6}]},
+"a wall closes the sight":{"hash":"0266a1776f214ec0","steps":[
+{"events":[],"at":["a 6,2 used 4","d 2,3"],"reacted":[],"rng":0}]},
+"the no free attacks marker":{"hash":"9134541b9a9de8a4","steps":[
+{"events":[],"at":["a 6,2 used 4","d 2,3"],"reacted":[],"rng":0}]},
+"the no reaction marker":{"hash":"8a2d401f36942312","steps":[
+{"events":[],"at":["a 6,2 used 4","d 2,3"],"reacted":[],"rng":0}]},
+"a foe that is incapacitated":{"hash":"6009fa742e2904c3","steps":[
+{"events":[],"at":["a 6,2 used 4","d 2,3"],"reacted":["d"],"rng":0}]},
+"a foe that is stunned":{"hash":"2480a2c5dfe6157d","steps":[
+{"events":[],"at":["a 6,2 used 4","d 2,3"],"reacted":["d"],"rng":0}]},
+"a foe that is unconscious":{"hash":"bee9f3980e867e5f","steps":[
+{"events":[],"at":["a 6,2 used 4","d 2,3"],"reacted":["d"],"rng":0}]},
+"a foe charmed by the mover":{"hash":"b5eaaf71781ec7cc","steps":[
+{"events":[],"at":["a 6,2 used 4","d 2,3"],"reacted":[],"rng":0}]},
+"a foe charmed by somebody else":{"hash":"1f195edc79051b18","steps":[
+{"events":["ability | system>","retaliation | d>a | a 200->194"],"at":["a 6,2 used 4","d 2,3"],"reacted":["d"],"rng":3}]},
+"a downed foe":{"hash":"e34748258969f964","steps":[
+{"events":[],"at":["a 6,2 used 4","d 2,3"],"reacted":[],"rng":0}]},
+"a dormant creature still strikes":{"hash":"c492be6a0024883a","steps":[
+{"events":["ability | system>","retaliation | d>a | a 200->194"],"at":["a 6,2 used 4","d 2,3"],"reacted":["d"],"rng":3}]},
+"a foe in reserve":{"hash":"0266a1776f214ec0","steps":[
+{"events":[],"at":["a 6,2 used 4","d 2,3"],"reacted":[],"rng":0}]},
+"an ally does not strike":{"hash":"0266a1776f214ec0","steps":[
+{"events":[],"at":["a 6,2 used 4","d 2,3"],"reacted":[],"rng":0}]},
+"disengaged":{"hash":"ef95ea1bcbda5d80","steps":[
+{"events":["ability | system>"],"at":["a 2,2","d 2,3"],"reacted":[],"rng":0},
+{"events":[],"at":["a 6,2 used 4","d 2,3"],"reacted":[],"rng":0}]},
+"a move inside the reach":{"hash":"16b6b7c7ec9dbd20","steps":[
+{"events":[],"at":["a 3,2 used 1","d 2,3"],"reacted":[],"rng":0}]},
+"the DM places the mover":{"hash":"110831060c7215d4","steps":[
+{"events":[],"at":["a 6,2","d 2,3"],"reacted":[],"rng":0}]},
+"the mover falls and stops":{"hash":"a8d2a39a9d515be9","steps":[
+{"events":["ability | system>","retaliation | d>a | a 1->0"],"at":["a 1,1 used 1.4142135623730951","d 0,2","e 4,3"],"reacted":["d"],"rng":3}]},
+"the mover falls to the first of two foes of one cell":{"hash":"3ad2bea9baa46793","steps":[
+{"events":["ability | system>","retaliation | d>a | a 1->0"],"at":["a 3,2 used 1","d 2,3","e 2,1"],"reacted":["d"],"rng":3}]},
+"thorns of the mover":{"hash":"ee23dbfa5c1c1af2","steps":[
+{"events":["ability | system>","retaliation | d>a | a 200->194, d 3->0"],"at":["a 6,2 used 4","d 2,3"],"reacted":["d"],"rng":3}]},
+"the towed one does not strike":{"hash":"102a4ee85566678a","steps":[
+{"events":["ability | system>","retaliation | e>a | a 200->194"],"at":["a 5,2 used 6","d 4,2","e 2,1"],"reacted":["e"],"rng":3}]},
+"the mover falls with somebody in tow":{"hash":"5fa660a856986cad","steps":[
+{"events":["ability | system>","retaliation | e>a | a 1->0"],"at":["a 3,2 used 1","d 2,3","e 2,1"],"reacted":["e"],"rng":3}]},
+"a summoned creature strikes":{"hash":"7a65c5b1a3064a0f","steps":[
+{"events":["ability | system>","retaliation | inline:s:1>a | a 200->196"],"at":["a 6,2 used 4","owner 9,7","inline:s:1 2,3"],"reacted":["inline:s:1"],"rng":3}]},
+"switched off":{"hash":"0266a1776f214ec0","steps":[
+{"events":[],"at":["a 6,2 used 4","d 2,3"],"reacted":[],"rng":0}]},
+"not in the campaign":{"hash":"0266a1776f214ec0","steps":[
+{"events":[],"at":["a 6,2 used 4","d 2,3"],"reacted":[],"rng":0}]},
+"the actions section off":{"hash":"0266a1776f214ec0","steps":[
+{"events":[],"at":["a 6,2 used 4","d 2,3"],"reacted":[],"rng":0}]},
+"the counter blow does not answer a strike of opportunity":{"hash":"c492be6a0024883a","steps":[
+{"events":["ability | system>","retaliation | d>a | a 200->194"],"at":["a 6,2 used 4","d 2,3"],"reacted":["d"],"rng":3}]},
+"a provoking miss":{"hash":"a0265cf2a34f7071","steps":[
+{"events":["attack | a>d | fail crit 7","retaliation | d>a | fail crit 10"],"at":["a 2,2","d 2,3"],"reacted":[],"rng":4}]},
+"provoked with a spent reaction":{"hash":"ed809f2a1a944ecc","steps":[
+{"events":["attack | a>d | fail crit 7","retaliation | d>a | fail crit 10"],"at":["a 2,2","d 2,3"],"reacted":["d"],"rng":4}]},
+"provoked without a melee weapon":{"hash":"5d4b66f65539ef54","steps":[
+{"events":["attack | a>d | fail crit 7"],"at":["a 2,2","d 2,3"],"reacted":[],"rng":1}]},
+"provoked by a shot":{"hash":"769e9f60f728ff68","steps":[
+{"events":["attack | a>d | fail crit 7"],"at":["a 2,2","d 6,3"],"reacted":[],"rng":1}]},
+"provoked by a shot with a counter shot":{"hash":"d02b934f11be6dc0","steps":[
+{"events":["attack | a>d | fail crit 7","retaliation | d>a | fail crit 10"],"at":["a 2,2","d 6,3"],"reacted":[],"rng":4}]},
+"provoked with the no reaction marker":{"hash":"02d89f6c3a1c7a48","steps":[
+{"events":["attack | a>d | fail crit 7"],"at":["a 2,2","d 2,3"],"reacted":[],"rng":1}]},
+"provoked with the no free attacks marker":{"hash":"402b87b827382554","steps":[
+{"events":["attack | a>d | fail crit 7","retaliation | d>a | fail crit 10"],"at":["a 2,2","d 2,3"],"reacted":[],"rng":4}]},
+"provoked beyond the reach of the answering weapon":{"hash":"bee7d6eaf3d7f490","steps":[
+{"events":["attack | a>d | fail crit 7","retaliation | d>a | fail crit 10"],"at":["a 2,2","d 2,4"],"reacted":[],"rng":4}]},
+"provoked with the counter blow":{"hash":"a0265cf2a34f7071","steps":[
+{"events":["attack | a>d | fail crit 7","retaliation | d>a | fail crit 10"],"at":["a 2,2","d 2,3"],"reacted":[],"rng":4}]},
+"provoked without a weapon and with the counter blow":{"hash":"5d4b66f65539ef54","steps":[
+{"events":["attack | a>d | fail crit 7"],"at":["a 2,2","d 2,3"],"reacted":[],"rng":1}]},
+"provoked while switched off":{"hash":"a0265cf2a34f7071","steps":[
+{"events":["attack | a>d | fail crit 7","retaliation | d>a | fail crit 10"],"at":["a 2,2","d 2,3"],"reacted":[],"rng":4}]},
+"provoked while the actions section is off":{"hash":"a0265cf2a34f7071","steps":[
+{"events":["attack | a>d | fail crit 7","retaliation | d>a | fail crit 10"],"at":["a 2,2","d 2,3"],"reacted":[],"rng":4}]},
+"provoked without the attacks of opportunity":{"hash":"5d4b66f65539ef54","steps":[
+{"events":["attack | a>d | fail crit 7"],"at":["a 2,2","d 2,3"],"reacted":[],"rng":1}]},
+"provoked without them but with the counter blow":{"hash":"5d4b66f65539ef54","steps":[
+{"events":["attack | a>d | fail crit 7"],"at":["a 2,2","d 2,3"],"reacted":[],"rng":1}]},
+"a strike of opportunity that provokes":{"hash":"468370e4cbf39f6c","steps":[
+{"events":["ability | system>","retaliation | d>a | fail crit 7"],"at":["a 6,2 used 4","d 2,3"],"reacted":["d"],"rng":3}]}},
+"random":["092a168c7e38b6e4","4f6322f86acb810c","2da07b9d814ec4b7","514628e13b905c23","86af0aa7546f7e07","d39ff7bc6481a085","f96c5e960e751bcf","6cbe7d961429c87b","3cf07fd3434436e6","3883d8f22ef10860","dd3dcfa05bde42e0","e59c108a3fb8ebe6","933a935c5b9740e8","f866c9946effe554","13189d7f0da200e0","97b1643d30f518e4","ddaa20e5e3b926e8","3ab3a7f25d745c07","60f212c126097ce8","e19dac53e4df816e","1bf5f7bf93cbe9b2","38de52db2f5ca30e","9e9cc5b724848b01","59be2548d49431b3","b2693cfa26531714","0a83eeccbdb2f2e1","1ca749425f7c241f","797538b26c302913","6eb5290090f47bbf","06158b984677663b","1ef2685e17fb8ec7","125a38154f12de19","865b0cf3c5e04642","0fefba76cde73188","fc0c3a7b672bc8e9","7e6bf9bea3f9dd5f","18bad16b5b8cfc75","9575de6af13a5691","b08ec7c8745b8da6","984cc9849473f346","e866cfe827411996","8442e99c3b65f1b4","3b51ab72a443cd09","ee86d4ba60a689f7","57741cc5aed0170d","650012ba96cbc376","24aaeee6fdbb5ba9","7f2d5a5584e3cc24","62e697186bbe3c07","200a92e93907d5b6","5ae1a7681e6daee9","3ebf474269c64dbe","87e3ce61e3571058","c852ab9caa064d81","4ff75e830e817cf6","050120fc825851b4","d8088d1d28e544a5","27c449d5b75f9704","5b4c1ee0ff331832","91f6bd498bf413bc","3e506c11312c11c2","f801a87cbf4d23f4","28042e158ddae989","2d3df08d2af166d7","2e553551af29d4fc","5fd16b47bd9eba9a","7345dc308ce731d6","e55caf1dad9ffa42","00475a3f4d9c1030","e9b82c27b6252c9b","3b7ad2eb179eefcb","d21e1cca03b2a17e","4fe9ade612cb9424","bb18d69ad876c78e","45773a2f3ff9d2ab","94581c06e1d6232c","ebb4d9c0bd4493cf","d300a4296022fd99","e5986732cf526601","5b57538b15b0bfc7","be85b70bf4a6a5a1","b2cabba21902f498","19c0bed00a8af659","5e104f00f5733b9d","9b799095cc7e88a8","1ff4afbc08718708","ddfe3da9a2cc6305","d3ead59dcd8913af","6e5bab61c762cc53","6a690fe3bfa0bb39","5590ee0472a707b0","93a5a4b1428a6ae8","929b04340a8f64e2","336382fd5d3e5f01","d4d73052beab4b48","1e7879a2dba44db0","8dc883779cb45578","c4fba23473df9c41","9b24bd9c69bac5ee","2c393ebd4aaffe2f","092956d835e71e9a","6d1256d7a1f4b078","829d22ffb1beaa26","e7debb4dba40abef","26d8ab517a7d070b","9e9e157e1e8a220c","f20acc08be730e5a","9d7b5effd2f4b110","15486a801881b808","2629fb1bad46a3f1","667e424aaef6ed6a","08c83eae04417215","eddb2e15a73b56bb","81c5b4325e5a868c","3580ac8f646dbb0a","d76ae2ffcaa88fde","67253f91f4dcd4d0","2847b2fece3299f7","dff425b3d1e75462","d4385f58a6b738f2","be8d670b170bda1d","914d78f759469517","610199d86c8f6f50","6da9e0e9323e1397","001c6f98c5bd7906","39e90ef7274d0fc1","452fc2f1fa802801","77441c339e4495f3","d037d0a0e04a28be","e29b8427e28bc177","8478c09a5b94bbb2","b7bf09f2dd37713e","72e113cd038a8d94","e50cbeb8287d49a7","c96ec329c0195057","daf8ed467c37d390","6e78eb0d1a349cfa","aa1ed827d5399a79","8634412286a907b8","eaacf88b087a93f5","d5b457576395ca28","4af24225dd29bfe0","da31267f98f72907","a8d5d041f39ae9bf","5b1bcbdb2d24bbdf","245c1d8f01e85812","de54d3a4662b539e","c2b419311da327dc","a848d2cbbbe4ce53","9801eeecae9b3a42","9cba3a5d01866197","b149cc9ac002d8da","912ebb434a9ca7ed","bb0da43ee3d91d33","501c3d1b6e37179b","79ddae1006142c68","7d571d8f1778ff6b","953b9008168c450d","6029b398bd7444b7","b36c1433b67ef292","c99ea26aa9471c15","19444b029f4aa71b","478146b5aa6ffbe0","99be5944747eeea6","647b20ab9e9fc589","ab76ced747fa4858","b883c1ac6f44fe01","dfbdf74e20153fdb","81f433ca03d6fd7a","b97f7186c922d132","09534289d1db8ad8","f9499c7a218377bb","2ecf54e04c661cdd","c87b550e79e23c25","fe5417d0c964cd41","3355ecd612cc0e68","921b40213fbd0312","a61a1d35f3d9e863","bc0c21d0e21502f9","50c2970744945580","ed578ea25d5f2127","d8da65bd002d63c6","f6278375864814cb","0293029057f4d0fe","5d6bd7c60393f149","61c505c3c9d3590d","c6b995281abeb714","f1376a62cbdc1c4f","5323af4397ce7cca","5ac227f61048f03b","1b7f561ee536682b","51ee0ec2c1fc6573","b38b062fdc12a61f","40477345c305a08a","697578154db1f549","2a67e9273f79cb18","62b85689a12b5983","8c787854dd0c7958","9f79449414d6900b","3614f11fcc24b8ff"]}}
