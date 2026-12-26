@@ -7630,7 +7630,12 @@
     "resolution": {
       "kind": "auto"
     },
-    "spellEffects": [],
+    "spellEffects": [
+      {
+        "kind": "note",
+        "text": "The flood, parting and whirlpool effects, with their saves and damage, are played by hand."
+      }
+    ],
     "lists": [
       "Cleric",
       "Druid",
@@ -12755,6 +12760,10 @@
             ]
           }
         }
+      },
+      {
+        "kind": "note",
+        "text": "The Speed of 0 after a successful first save is applied by hand."
       }
     ],
     "lists": [
@@ -15603,6 +15612,10 @@
             }
           ]
         }
+      },
+      {
+        "kind": "note",
+        "text": "Dropping the object, and the Disadvantage of a creature that keeps holding it, are played by hand."
       }
     ],
     "lists": [
@@ -21421,6 +21434,10 @@
             }
           }
         ]
+      },
+      {
+        "kind": "note",
+        "text": "The Special result (two rays) is rolled by hand."
       }
     ],
     "lists": [
@@ -21481,7 +21498,12 @@
     "resolution": {
       "kind": "auto"
     },
-    "spellEffects": [],
+    "spellEffects": [
+      {
+        "kind": "note",
+        "text": "Only the fire of the first layer is played on entry; the other layers, their conditions and their removal are played by hand."
+      }
+    ],
     "lists": [
       "Bard",
       "Wizard"

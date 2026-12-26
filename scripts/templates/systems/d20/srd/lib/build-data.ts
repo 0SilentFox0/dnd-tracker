@@ -33,6 +33,7 @@ import {
 } from '../overrides/classes';
 import { withExtras } from '../overrides/extras';
 import { FEAT_MECHANICS } from '../overrides/feats';
+import { withHandNote } from '../overrides/hand-notes';
 import {
     BELT_STRENGTH,
     DRAGON_SLAYER_PK,
@@ -165,7 +166,7 @@ export function buildSrdData(source: Open5eData): SrdData {
             ...convertMonsterActions(data),
             ...convertBreathSpells(data),
         ]
-            .map(withCasterTurn)
+            .map(withCasterTurn).map(withHandNote)
             .sort(bySlug),
         races: applyRaceChoices(convertRaces(data), data),
         classes: applyStartingEquipment(
