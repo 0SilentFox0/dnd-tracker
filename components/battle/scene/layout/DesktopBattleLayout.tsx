@@ -2,11 +2,11 @@
 
 import { memo, type Ref, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { useTranslations } from 'next-intl';
 
-import { DialogBoundary, MapBoundary } from '../BattleBoundaries';
+import { DialogBoundary } from '../BattleBoundaries';
 import { BattleCallBlock } from './BattleCallBlock';
 import { BattleTopBar } from './BattleTopBar';
+import { DesktopMain } from './DesktopMain';
 import { HudBlock, HudRestoreButton } from './HudBlock';
 import { INITIATIVE_WIDTH_CLASS } from './initiative-width';
 import {
@@ -17,15 +17,10 @@ import {
 } from './SceneShared';
 
 import { AudioDock } from '@/components/audio/AudioDock';
-import { SideDot } from '@/components/battle/hud';
 import { TokenBubble } from '@/components/battle/map/bubble/TokenBubble';
-import { BattleMapPanel } from '@/components/battle/map/panels/BattleMapPanel';
-import { MapPreviewSlotContext } from '@/components/battle/map/panels/MapToolsSlot';
 import { HeroCluster } from '@/components/battle/participants/hero/HeroCluster';
 import { InitiativeTrack } from '@/components/battle/participants/InitiativeTrack';
-import { ParticipantList } from '@/components/battle/participants/ParticipantList';
 import { TurnDock } from '@/components/battle/turn/dock/TurnDock';
-import { ParticipantSide } from '@/lib/constants/battle';
 import {
     useBattleSceneChrome,
     useBattleSceneData,
@@ -49,47 +44,6 @@ const DmPanel = dynamic(
     () => import('@/components/battle/dm/DmPanel').then((m) => m.DmPanel),
     { ssr: false }
 );
-
-const H3 = ({
-    side,
-    children,
-}: {
-    side: ParticipantSide;
-    children: React.ReactNode;
-}) => (
-    <h3 className="hud-sc flex h-8 items-center gap-2 border-b border-white/[.14] text-base font-bold tracking-[.1em] text-hud-soft">
-        <SideDot side={side} />
-        {children}
-    </h3>
-);
-
-function BattleColumns() {
-    const t = useTranslations('battle.sides');
-
-    const {
-        roster: { allies, enemies },
-    } = useBattleSceneData();
-
-    return (
-        <>
-            <div className="min-w-0">
-                <H3 side={ParticipantSide.ALLY}>
-                    {t('alliesCount', { count: allies.length })}
-                </H3>
-                <ParticipantList side={ParticipantSide.ALLY} className="px-0" />
-            </div>
-            <div className="min-w-0">
-                <H3 side={ParticipantSide.ENEMY}>
-                    {t('enemiesCount', { count: enemies.length })}
-                </H3>
-                <ParticipantList
-                    side={ParticipantSide.ENEMY}
-                    className="px-0"
-                />
-            </div>
-        </>
-    );
-}
 
 function DesktopActionColumn({
     bindColumn,
@@ -189,26 +143,12 @@ export const DesktopBattleLayout = memo(function DesktopBattleLayout({
                 className="scene-full relative flex flex-col overflow-hidden"
             >
                 <div className="relative min-h-0 flex-1">
-                    {battle.map && viewMode === 'map' ? (
-                        <main className="absolute inset-0">
-                            <MapPreviewSlotContext.Provider value={previewSlot}>
-                                <MapBoundary
-                                    onShowList={() => setViewMode('columns')}
-                                >
-                                    <BattleMapPanel
-                                        onBusyChange={setMapBusy}
-                                    />
-                                </MapBoundary>
-                            </MapPreviewSlotContext.Provider>
-                        </main>
-                    ) : (
-                        <main
-                            data-participant-scroll
-                            className="absolute inset-0 grid grid-cols-2 content-start gap-6 overflow-y-auto pt-28 pr-6 pb-40 pl-6 [&:has(~[data-call-corner])]:pl-20"
-                        >
-                            <BattleColumns />
-                        </main>
-                    )}
+                    <DesktopMain
+                        onMap={!!battle.map && viewMode === 'map'}
+                        preview={{ slot: previewSlot }}
+                        onShowList={() => setViewMode('columns')}
+                        onBusyChange={setMapBusy}
+                    />
                     <BattleTopBar />
                     <HudBlock
                         block="initiative"
