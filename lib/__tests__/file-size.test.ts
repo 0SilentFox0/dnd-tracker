@@ -23,7 +23,7 @@ describe('file-size', () => {
     }, 120_000);
 
     it('counts a wide line as the formatter breaks it', async () => {
-        const wide = `export const table = { ${Array.from({ length: 600 }, (_, i) => `k${i}: ${i}`).join(', ')} };\n`;
+        const wide = `export const table = { ${Array.from({ length: 1200 }, (_, i) => `k${i}: ${i}`).join(', ')} };\n`;
 
         expect(countLines(wide)).toBe(1);
         expect(
