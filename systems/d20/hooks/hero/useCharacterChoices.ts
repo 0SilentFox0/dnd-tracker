@@ -5,11 +5,12 @@ import { useTranslations } from 'next-intl';
 
 import { CHOICE_GROUPS, type choicesPatch } from './choices-patch';
 
-import { ApiError, putCharacterChoices } from '@/lib/api/systems-kit';
+import { ApiError } from '@/lib/api/systems-kit';
 import { useContentSave, useCrudMutation } from '@/lib/hooks/common';
 import { levelUpInvalidateKeys } from '@/lib/hooks/systems-kit';
+import { putCharacterChoices } from '@/systems/d20/api/choices';
+import type { ChoiceIssue, ChoicesBody } from '@/systems/d20/types/choices';
 import type { Character } from '@/types/characters';
-import type { ChoiceIssue, ChoicesBody } from '@/types/choices';
 
 const issuesOf = (e: unknown): ChoiceIssue[] => {
     const issues =

@@ -5,8 +5,9 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { scoresOf } from './draft-form-helpers';
 
 import { createDraft, updateDraft } from '@/lib/api/systems-kit';
-import { characterKeys, choiceIssuesOf } from '@/lib/hooks/systems-kit';
+import { characterKeys } from '@/lib/hooks/systems-kit';
 import { type ChoiceRefs } from '@/lib/utils/characters/choices';
+import { choiceIssuesOf } from '@/systems/d20/hooks/hero/choice-issues';
 import { classSkillChoice } from '@/systems/d20/rules/choices/class-skills';
 import { pendingIssues } from '@/systems/d20/rules/choices/pending';
 import {
@@ -18,8 +19,8 @@ import {
     prunePicks,
     visitPicks,
 } from '@/systems/d20/rules/choices/walk';
+import type { ChoiceIssue } from '@/systems/d20/types/choices';
 import type { DraftInput } from '@/types/characters';
-import type { ChoiceIssue } from '@/types/choices';
 
 export interface PlayerDraftSubmitOptions {
     campaignId: string;

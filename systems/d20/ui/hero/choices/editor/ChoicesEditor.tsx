@@ -9,8 +9,8 @@ import { OriginFeatChoice } from './OriginFeatChoice';
 
 import { HudSection } from '@/components/hud/form';
 import { isChoiceOpen } from '@/systems/d20/rules/choices/count';
+import type { ChoiceIssue, ChoicesState } from '@/systems/d20/types/choices';
 import { pickerBase } from '@/systems/d20/ui/hero/choices/picker/picker-context';
-import type { ChoiceIssue, ChoicesState } from '@/types/choices';
 
 interface ChoicesEditorProps extends Pick<
     EditorView,

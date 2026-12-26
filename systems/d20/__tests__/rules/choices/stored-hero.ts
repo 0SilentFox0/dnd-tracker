@@ -2,7 +2,7 @@ import {
     withStepPicks,
     type WizardStep,
 } from '@/systems/d20/rules/choices/wizard';
-import type { ChoicesBody, ChoicesState } from '@/types/choices';
+import type { ChoicesBody, ChoicesState } from '@/systems/d20/types/choices';
 
 /** The state with the first option of the first option step picked: a change pruning keeps */
 export function withAnOption(data: ChoicesState, steps: WizardStep[]) {

@@ -16,14 +16,9 @@ import { proficientSkills } from '@/lib/utils/systems-kit/hero';
 import { walkOwners } from '@/systems/d20/rules/choices/engine';
 import { pruneOwnerPicks } from '@/systems/d20/rules/choices/prune';
 import { maxSlotLevelFor } from '@/systems/d20/rules/hero/class-slots';
+import type { ChoicesState } from '@/systems/d20/types/choices';
 import type { BackgroundData } from '@/types/backgrounds';
-import type {
-    CharacterFeat,
-    ChoiceRace,
-    ChoicesState,
-    FeatData,
-    Picks,
-} from '@/types/choices';
+import type { CharacterFeat, ChoiceRace, FeatData, Picks } from '@/types/choices';
 import type {
     CharacterClassEntry,
     GameClassData,

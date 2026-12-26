@@ -15,13 +15,13 @@ import {
     sorcerer,
 } from '@/systems/d20/__tests__/rules/choices/fixtures';
 import { withAnOption } from '@/systems/d20/__tests__/rules/choices/stored-hero';
-import type { ChoicesState } from '@/types/choices';
+import type { ChoicesState } from '@/systems/d20/types/choices';
 
 const api = vi.hoisted(() => ({ putCharacterChoices: vi.fn() }));
 
 const ask = vi.hoisted(() => vi.fn());
 
-vi.mock('@/lib/api/characters', () => api);
+vi.mock('@/systems/d20/api/choices', () => api);
 vi.mock('@/lib/hooks/common/useConflictChoice', () => ({
     useConflictChoice: () => ask,
 }));

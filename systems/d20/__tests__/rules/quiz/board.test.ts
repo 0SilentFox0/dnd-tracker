@@ -18,7 +18,8 @@ import {
     scoresWithPicks,
     withBoardPicks,
 } from '@/systems/d20/rules/quiz/board';
-import type { Choice, ChoiceIssue, ChoicesState } from '@/types/choices';
+import type { ChoiceIssue, ChoicesState } from '@/systems/d20/types/choices';
+import type { Choice } from '@/types/choices';
 import type { GameClassData } from '@/types/classes';
 
 const option = (id: string, extra: Partial<Choice> = {}): Choice => ({

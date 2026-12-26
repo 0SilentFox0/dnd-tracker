@@ -23,14 +23,9 @@ import {
     type PickContext,
     validatePicks,
 } from '@/systems/d20/rules/choices/validate';
+import type { ChoiceErrorCode, ChoiceIssue, ChoicesState } from '@/systems/d20/types/choices';
 import type { BackgroundData } from '@/types/backgrounds';
-import type {
-    Choice,
-    ChoiceErrorCode,
-    ChoiceIssue,
-    ChoicesState,
-    Picks,
-} from '@/types/choices';
+import type { Choice, Picks } from '@/types/choices';
 
 export interface PlanInput {
     before: ChoicesState;

@@ -17,9 +17,10 @@ import {
 } from '@/systems/d20/__tests__/rules/choices/fixtures';
 import { storedHero } from '@/systems/d20/__tests__/rules/choices/stored-hero';
 import type { ChoiceRefsView } from '@/systems/d20/hooks/hero';
+import type { ChoicesState } from '@/systems/d20/types/choices';
 import { ChoiceWizard } from '@/systems/d20/ui/hero/choices/picker/ChoiceWizard';
 import { SubclassCard } from '@/systems/d20/ui/hero/choices/picker/SubclassCard';
-import type { ChoicesState, FeatData } from '@/types/choices';
+import type { FeatData } from '@/types/choices';
 import type { GameClassData } from '@/types/classes';
 
 const mocks = vi.hoisted(() => ({

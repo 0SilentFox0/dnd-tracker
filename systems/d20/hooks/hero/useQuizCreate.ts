@@ -4,10 +4,11 @@ import { useTranslations } from 'next-intl';
 import type { ChoiceRefsView } from './useChoiceRefs';
 
 import { useNotify } from '@/lib/hooks/common';
-import { choiceIssuesOf, type SendHero } from '@/lib/hooks/systems-kit';
+import type { SendHero } from '@/lib/hooks/systems-kit';
+import { choiceIssuesOf } from '@/systems/d20/hooks/hero/choice-issues';
 import { pruneFormChoices } from '@/systems/d20/rules/choices/walk';
+import type { ChoiceIssue } from '@/systems/d20/types/choices';
 import type { CharacterFormData } from '@/types/characters';
-import type { ChoiceIssue } from '@/types/choices';
 
 /** What the picks of the form say at the moment of the request */
 export interface QuizCreateLive {

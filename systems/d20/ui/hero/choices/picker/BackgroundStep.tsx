@@ -10,7 +10,7 @@ import {
     type backgroundConflict,
     withStepBackground,
 } from '@/systems/d20/rules/choices/wizard';
-import type { ChoicesState } from '@/types/choices';
+import type { ChoicesState } from '@/systems/d20/types/choices';
 
 /** The background step of the wizard with what the new background would replace */
 export function BackgroundStep({

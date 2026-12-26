@@ -21,7 +21,8 @@ import {
     spells,
 } from '@/systems/d20/__tests__/rules/choices/fixtures';
 import { useQuizBoard } from '@/systems/d20/hooks/hero';
-import type { Choice, ChoicesState, FeatData, Picks } from '@/types/choices';
+import type { ChoicesState } from '@/systems/d20/types/choices';
+import type { Choice, FeatData, Picks } from '@/types/choices';
 
 const { useSpellsByIds } = vi.hoisted(() => ({ useSpellsByIds: vi.fn() }));
 

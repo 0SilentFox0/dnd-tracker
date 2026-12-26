@@ -12,8 +12,8 @@ import {
     type WizardStep,
     wizardSteps,
 } from '@/systems/d20/rules/choices/wizard';
+import type { ChoicesState } from '@/systems/d20/types/choices';
 import type { BackgroundData } from '@/types/backgrounds';
-import type { ChoicesState } from '@/types/choices';
 
 const draconic = {
     id: 'sub-dr',

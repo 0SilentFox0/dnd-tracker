@@ -1,11 +1,7 @@
 import type { ChoiceRefs, PickVisit } from '@/lib/utils/characters/choices';
 import { choiceIssue, featPrerequisiteMet } from '@/systems/d20/rules/choices/validate';
-import type {
-    Choice,
-    ChoiceIssue,
-    ChoicePick,
-    FeatData,
-} from '@/types/choices';
+import type { ChoiceIssue } from '@/systems/d20/types/choices';
+import type { Choice, ChoicePick, FeatData } from '@/types/choices';
 
 export function resolvedPickCount(
     choice: Choice,

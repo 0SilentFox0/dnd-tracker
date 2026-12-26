@@ -11,7 +11,7 @@ import {
     storedClassSkills,
     withClassSkills,
 } from '@/systems/d20/rules/choices/class-skills';
-import type { ChoicesState } from '@/types/choices';
+import type { ChoicesState } from '@/systems/d20/types/choices';
 import type { GameClassData } from '@/types/classes';
 
 const cls = {

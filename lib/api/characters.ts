@@ -34,8 +34,7 @@ import type {
     CharacterListItem,
     DraftInput,
 } from '@/types/characters';
-import type { ChoicesBody, StartingKitResult } from '@/types/choices';
-import type { ClassLevelUpPick } from '@/types/classes';
+import type { StartingKitResult } from '@/types/choices';
 import type {
     SheetRollBody,
     SheetRollResult,
@@ -174,7 +173,7 @@ export async function updateCharacter(
 export async function levelUpCharacter(
     campaignId: string,
     characterId: string,
-    pick: ClassLevelUpPick = {}
+    pick: object = {}
 ): Promise<Character & { levelUpDetails?: unknown }> {
     return campaignPost<Character & { levelUpDetails?: unknown }>(
         campaignId,
@@ -339,13 +338,3 @@ export const getCharacterLog = (
         `/characters/${characterId}/log${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ''}`
     );
 
-export const putCharacterChoices = (
-    campaignId: string,
-    characterId: string,
-    body: ChoicesBody
-) =>
-    campaignPut<Character>(
-        campaignId,
-        systemPath.character(characterId, 'choices'),
-        body
-    );

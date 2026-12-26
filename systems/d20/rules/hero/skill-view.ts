@@ -10,7 +10,7 @@ import { readSkillLevels } from '@/lib/utils/systems-kit/hero';
 import { classSkillPool } from '@/systems/d20/rules/choices/class-skills';
 import { skillPicksBySource } from '@/systems/d20/rules/choices/skill-picks';
 import { visitPicks } from '@/systems/d20/rules/choices/walk';
-import type { ChoicesState } from '@/types/choices';
+import type { ChoicesState } from '@/systems/d20/types/choices';
 
 export interface SkillLedgerViewInput {
     rules: Ruleset;

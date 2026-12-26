@@ -6,8 +6,8 @@ import { useTranslations } from 'next-intl';
 import { levelUpCharacter } from '@/lib/api/systems-kit';
 import { useCrudMutation } from '@/lib/hooks/common';
 import { levelUpInvalidateKeys } from '@/lib/hooks/systems-kit';
+import type { ClassLevelUpPick } from '@/systems/d20/types/classes';
 import type { Character } from '@/types/characters';
-import type { ClassLevelUpPick } from '@/types/classes';
 
 export function useClassLevelUp({
     campaignId,

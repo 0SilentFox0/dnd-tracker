@@ -26,13 +26,8 @@ import {
     withStepPicks,
     type WizardStep,
 } from '@/systems/d20/rules/choices/wizard';
-import type {
-    Choice,
-    ChoiceIssue,
-    ChoicePick,
-    ChoicesState,
-    FeatData,
-} from '@/types/choices';
+import type { ChoiceIssue, ChoicesState } from '@/systems/d20/types/choices';
+import type { Choice, ChoicePick, FeatData } from '@/types/choices';
 
 export type BoardKind = 'kit' | 'style' | 'mastery' | 'choice';
 

@@ -1,4 +1,3 @@
-export { choiceIssuesOf } from './choice-issues';
 export { characterKeys } from './keys';
 export { characterWriteKeys } from './keys';
 export { useAlignmentLabel } from './useAlignmentLabel';

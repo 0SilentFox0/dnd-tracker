@@ -1,8 +1,8 @@
 import { backgroundFields } from '@/lib/utils/characters/choices';
 import { hasPicks, readCharacterFeats, readPicks } from '@/lib/utils/characters/choices';
 import { isRecord } from '@/lib/utils/common/is-record';
+import type { ChoicesBody, ChoicesState } from '@/systems/d20/types/choices';
 import type { CharacterFormData, DraftInput } from '@/types/characters';
-import type { ChoicesBody, ChoicesState } from '@/types/choices';
 import type { CharacterClassEntry } from '@/types/classes';
 
 function readEntries(raw: unknown): CharacterClassEntry[] {

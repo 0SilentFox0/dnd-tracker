@@ -4,16 +4,8 @@ import { SKILL_KEYS, type SkillKey } from '@/lib/utils/rules/systems/skill-keys'
 import { isChoiceOpen, resolveChoiceCount } from '@/systems/d20/rules/choices/count';
 import { broughtBy } from '@/systems/d20/rules/choices/engine';
 import { isUnmet, requirementsOf } from '@/systems/d20/rules/choices/requirements';
-import type {
-    Choice,
-    ChoiceErrorCode,
-    ChoiceIssue,
-    ChoiceOwner,
-    ChoicePick,
-    FeatData,
-    Picks,
-    SpellRef,
-} from '@/types/choices';
+import type { ChoiceErrorCode, ChoiceIssue } from '@/systems/d20/types/choices';
+import type { Choice, ChoiceOwner, ChoicePick, FeatData, Picks, SpellRef } from '@/types/choices';
 import type { ClassColumn } from '@/types/classes';
 
 export interface PickContext {

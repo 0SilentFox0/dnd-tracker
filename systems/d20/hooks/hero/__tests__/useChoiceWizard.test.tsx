@@ -16,7 +16,7 @@ import {
     storedHero,
     withAnOption,
 } from '@/systems/d20/__tests__/rules/choices/stored-hero';
-import type { ChoicesState } from '@/types/choices';
+import type { ChoicesState } from '@/systems/d20/types/choices';
 
 const mocks = vi.hoisted(() => ({
     save: vi.fn(),

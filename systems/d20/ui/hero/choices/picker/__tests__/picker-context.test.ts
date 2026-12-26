@@ -9,7 +9,7 @@ import {
     scores,
 } from '@/systems/d20/__tests__/rules/choices/fixtures';
 import type { ChoiceRefsView } from '@/systems/d20/hooks/hero';
-import type { ChoiceIssue } from '@/types/choices';
+import type { ChoiceIssue } from '@/systems/d20/types/choices';
 
 describe('pickerBase', () => {
     it('counts every source of a skill, so a pick the background repeats is seen', () => {

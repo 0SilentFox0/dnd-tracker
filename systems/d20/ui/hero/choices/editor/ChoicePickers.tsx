@@ -3,12 +3,13 @@
 import type { ChoiceRefsView } from '@/systems/d20/hooks/hero';
 import type { ChoiceHero } from '@/systems/d20/rules/choices/hero';
 import type { PickerContext } from '@/systems/d20/rules/choices/pick-rows';
+import type { ChoiceIssue, ChoicesState } from '@/systems/d20/types/choices';
 import { ChoicePicker } from '@/systems/d20/ui/hero/choices/picker/ChoicePicker';
 import {
     issueFor,
     type PickerBase,
 } from '@/systems/d20/ui/hero/choices/picker/picker-context';
-import type { Choice, ChoiceIssue, ChoicesState, Picks } from '@/types/choices';
+import type { Choice, Picks } from '@/types/choices';
 
 /** What every section of the choices editor reads and writes */
 export interface EditorView {

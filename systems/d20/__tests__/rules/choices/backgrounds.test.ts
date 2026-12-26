@@ -4,8 +4,8 @@ import { empty, refs, scores } from './fixtures';
 
 import { withBackground } from '@/systems/d20/rules/backgrounds/selection';
 import { planChoices } from '@/systems/d20/rules/choices/plan';
+import type { ChoicesState } from '@/systems/d20/types/choices';
 import type { BackgroundData } from '@/types/backgrounds';
-import type { ChoicesState } from '@/types/choices';
 
 const a: BackgroundData = {
     id: 'a',

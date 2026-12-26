@@ -1,7 +1,7 @@
 import type { ChoiceRefsView } from './useChoiceRefs';
 
 import { withBackground } from '@/systems/d20/rules/backgrounds/selection';
-import type { ChoicesState } from '@/types/choices';
+import type { ChoicesState } from '@/systems/d20/types/choices';
 
 /** The background question of both quizzes: the picked one, the feat it brings and the options */
 export function useQuizBackground(

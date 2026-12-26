@@ -5,12 +5,8 @@ import { featsById, spellsById } from '@/systems/d20/__tests__/rules/choices/fix
 import { walkOwners } from '@/systems/d20/rules/choices/engine';
 import { pendingCount, pendingIssues } from '@/systems/d20/rules/choices/pending';
 import { pruneOwnerPicks } from '@/systems/d20/rules/choices/prune';
-import type {
-    Choice,
-    ChoiceRace,
-    ChoicesState,
-    Picks,
-} from '@/types/choices';
+import type { ChoicesState } from '@/systems/d20/types/choices';
+import type { Choice, ChoiceRace, Picks } from '@/types/choices';
 
 const option = (id: string, level = 1): Choice => ({
     id,

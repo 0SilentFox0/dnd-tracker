@@ -6,7 +6,6 @@ export {
     generateDraftAvatar,
     getBackstoryAvailability,
     levelUpCharacter,
-    putCharacterChoices,
     updateDraft,
 } from './characters';
 export {

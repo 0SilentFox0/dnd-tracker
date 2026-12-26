@@ -33,7 +33,6 @@ export {
     characterKeys,
     type CharacterQuizView,
     characterWriteKeys,
-    choiceIssuesOf,
     draftPortraitsQuery,
     levelUpInvalidateKeys,
     type RollStep,

@@ -9,7 +9,7 @@ import { useCampaignRules } from '@/lib/hooks/systems-kit';
 import { nextManualLevel, type SkillLevel } from '@/lib/utils/systems-kit/hero';
 import { type SkillLedgerView } from '@/lib/utils/systems-kit/hero';
 import { skillLedgerView } from '@/systems/d20/rules/hero/skill-view';
-import type { ChoicesState } from '@/types/choices';
+import type { ChoicesState } from '@/systems/d20/types/choices';
 
 export interface SkillLedgerOptions {
     campaignId: string;

@@ -63,12 +63,6 @@ export type CharacterClassEntry = {
     choices?: Picks;
 };
 
-export interface ClassLevelUpPick {
-    classId?: string;
-    subclassId?: string;
-    choices?: Picks;
-}
-
 export interface ResolvedClassEntry extends CharacterClassEntry {
     class: GameClassData | null;
     subclass: Subclass | null;

@@ -8,8 +8,8 @@ import { useSkillLedger } from './useSkillLedger';
 import { CREATION_SKILL_LEVELS, type SkillLevel } from '@/lib/utils/systems-kit/hero';
 import { formChoicesState, withChoicesState } from '@/systems/d20/rules/choices/state';
 import { prunePicks } from '@/systems/d20/rules/choices/walk';
+import type { ChoiceIssue, ChoicesState } from '@/systems/d20/types/choices';
 import type { CharacterFormData } from '@/types/characters';
-import type { ChoiceIssue, ChoicesState } from '@/types/choices';
 
 interface DmQuizChoicesOptions {
     campaignId: string;

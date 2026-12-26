@@ -2,13 +2,7 @@ import { CHOICE_KINDS } from '@/lib/constants/choices';
 import { isRecord } from '@/lib/utils/common/is-record';
 import { fromJson } from '@/lib/utils/common/json';
 import type { Ability } from '@/types/abilities';
-import type {
-    CharacterFeat,
-    Choice,
-    ChoiceOption,
-    ChoicesState,
-    Picks,
-} from '@/types/choices';
+import type { CharacterFeat, Choice, ChoiceOption, Picks } from '@/types/choices';
 
 const KINDS = new Set<string>(CHOICE_KINDS);
 
@@ -48,10 +42,11 @@ export function backgroundFields(row: {
     backgroundId?: unknown;
     backgroundChoices?: unknown;
     backgroundFeatPicks?: unknown;
-}): Pick<
-    ChoicesState,
-    'backgroundId' | 'backgroundChoices' | 'backgroundFeatPicks'
-> {
+}): {
+    backgroundId?: string | null;
+    backgroundChoices?: Picks;
+    backgroundFeatPicks?: Picks;
+} {
     if (row.backgroundId === undefined) return {};
 
     return {

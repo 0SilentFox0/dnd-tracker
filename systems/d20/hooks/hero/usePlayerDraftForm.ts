@@ -20,8 +20,8 @@ import {
     recommendedPriority,
     rerecommendScores,
 } from '@/systems/d20/rules/hero/ability-methods';
+import type { ChoicesState } from '@/systems/d20/types/choices';
 import type { DraftInput } from '@/types/characters';
-import type { ChoicesState } from '@/types/choices';
 
 export type { RollKey };
 

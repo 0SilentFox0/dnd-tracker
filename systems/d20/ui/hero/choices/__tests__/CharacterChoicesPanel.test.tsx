@@ -18,8 +18,8 @@ import {
     scores,
     spells,
 } from '@/systems/d20/__tests__/rules/choices/fixtures';
+import type { ChoicesState } from '@/systems/d20/types/choices';
 import { CharacterChoicesPanel } from '@/systems/d20/ui/hero/choices/CharacterChoicesPanel';
-import type { ChoicesState } from '@/types/choices';
 
 const save = vi.fn().mockResolvedValue({ id: 'h1' });
 

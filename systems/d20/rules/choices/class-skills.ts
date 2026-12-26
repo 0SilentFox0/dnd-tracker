@@ -8,7 +8,8 @@ import {
     type SkillKey,
 } from '@/lib/utils/rules/systems/skill-keys';
 import { choiceIssue } from '@/systems/d20/rules/choices/validate';
-import type { ChoiceIssue, ChoicesState, Picks } from '@/types/choices';
+import type { ChoiceIssue, ChoicesState } from '@/systems/d20/types/choices';
+import type { Picks } from '@/types/choices';
 import type { GameClassData } from '@/types/classes';
 
 type SkillGrant = Pick<GameClassData, 'skillChoices'>;

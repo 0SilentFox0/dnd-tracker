@@ -17,8 +17,8 @@ import {
 } from '@/systems/d20/hooks/hero';
 import { rebaseChoices } from '@/systems/d20/rules/choices/rebase';
 import { prunePicks } from '@/systems/d20/rules/choices/walk';
+import type { ChoicesState } from '@/systems/d20/types/choices';
 import type { Character } from '@/types/characters';
-import type { ChoicesState } from '@/types/choices';
 
 interface ChoicesDraft {
     from: ChoicesState;

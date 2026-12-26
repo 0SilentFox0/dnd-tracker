@@ -12,7 +12,7 @@ import type { HeroDb } from '@/lib/server/systems/types';
 import type { Ruleset } from '@/lib/utils/battle/kit';
 import type { ChoiceRefs } from '@/lib/utils/characters/choices';
 import { toInputJson } from '@/lib/utils/common/json';
-import type { ChoicesState } from '@/types/choices';
+import type { ChoicesState } from '@/systems/d20/types/choices';
 import type { CharacterClassEntry } from '@/types/classes';
 
 export type ChoiceFields = {

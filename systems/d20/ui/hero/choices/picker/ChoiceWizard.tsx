@@ -18,8 +18,8 @@ import {
     withStepPicks,
     withStepSubclass,
 } from '@/systems/d20/rules/choices/wizard';
+import type { ChoicesState } from '@/systems/d20/types/choices';
 import type { Character } from '@/types/characters';
-import type { ChoicesState } from '@/types/choices';
 
 interface ChoiceWizardProps {
     campaignId: string;
