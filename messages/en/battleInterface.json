@@ -48,6 +48,7 @@
   },
   "editor": {
     "save": "Save",
+    "saveFailed": "Could not save the layout",
     "saved": "Saved",
     "undo": "Undo",
     "redo": "Redo",
