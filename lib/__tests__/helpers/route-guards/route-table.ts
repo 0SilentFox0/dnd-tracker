@@ -7,6 +7,7 @@ import { listSourceFiles } from '../type-escapes';
 import {
     GUARDS,
     LIMITS_OF,
+    OWNER_CHECKS,
     PLAN_CHECKS,
     rankOf,
     SESSION_SOURCES,
@@ -140,6 +141,7 @@ export class RouteGuards {
         return [
             ...Object.keys(GUARDS),
             ...Object.keys(PLAN_CHECKS),
+            ...OWNER_CHECKS,
             ...SESSION_SOURCES,
             LIMITS_OF,
         ].filter((key) => {

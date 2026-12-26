@@ -217,10 +217,18 @@ export const POST = async (req: Request, { params }: never) =>
         expect(Object.values(guards.table(routes)).sort()).toEqual([
             'dm',
             'dm',
-            'member',
+            'member; checks actor',
             'member|token content:read',
             'owner',
         ]);
+    });
+
+    it('names a battle operation that lost its check of the actor', () => {
+        const row = 'POST /api/campaigns/[id]/battles/[battleId]/attack';
+
+        expect(
+            guardProblems({ [row]: 'member' }, { [row]: table[row] })[0]
+        ).toContain('LOST checks actor');
     });
 
     it('is refused by the rules when it lets outsiders in or creates past the plan', () => {
