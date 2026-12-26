@@ -66,11 +66,13 @@ export const FlagSchema = z.discriminatedUnion('flag', [
         ...linkableFlagBase,
         flag: z.literal('disadvantageForAttackers'),
         vsCreatureTypes: creatureTypeList.optional(),
+        consumeOn: z.literal('attackAgainst').optional(),
     }),
     z.object({
         ...linkableFlagBase,
         flag: z.literal('advantageForAttackers'),
         vsCreatureTypes: creatureTypeList.optional(),
+        consumeOn: z.literal('attackAgainst').optional(),
     }),
     z.object({ ...flagBase, flag: z.literal('guaranteedHit') }),
     z.object({ ...flagBase, flag: z.literal('healMaximize') }),

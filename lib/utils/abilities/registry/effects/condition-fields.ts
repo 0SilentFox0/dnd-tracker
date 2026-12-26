@@ -80,6 +80,7 @@ export const APPLY_CONDITION_FIELDS: readonly FieldMeta[] = [
         visibleWhen: (v) => Array.isArray(v.endsOn) && v.endsOn.includes('outOfSight'),
     },
     { name: 'onlyIfAffected', input: 'toggle', optional: true },
+    { name: 'linkedToCondition', input: 'toggle', optional: true },
     TARGET_FIELD,
     { ...DURATION_FIELD, optional: false },
 ];

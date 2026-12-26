@@ -634,7 +634,8 @@
       "charisma": "Charisma"
     },
     "consumeOn": {
-      "ownAttack": "yes"
+      "ownAttack": "yes",
+      "attackAgainst": "yes"
     },
     "mode": {
       "area": "area",
@@ -998,8 +999,8 @@
       "sense": "{sense} {range} ft",
       "advantage": "advantage on {kind, select, all {attacks} melee {melee attacks} other {ranged attacks}}{hasAbility, select, yes { ({ability})} other {}}{consume, select, yes {, until the first attack} other {}}",
       "disadvantage": "disadvantage on attacks{hasAbility, select, yes { ({ability})} other {}}{consume, select, yes {, until the first attack} other {}}",
-      "disadvantageForAttackers": "disadvantage for attackers{hasTypes, select, yes { from creatures: {types}} other {}}",
-      "advantageForAttackers": "attackers against this target have advantage{hasTypes, select, yes { (creatures: {types})} other {}}",
+      "disadvantageForAttackers": "disadvantage for attackers{hasTypes, select, yes { from creatures: {types}} other {}}{consume, select, yes {, until the first attack} other {}}",
+      "advantageForAttackers": "attackers against this target have advantage{hasTypes, select, yes { (creatures: {types})} other {}}{consume, select, yes {, until the first attack} other {}}",
       "healMaximize": "healing dice are maximized",
       "noHealing": "cannot be healed",
       "guaranteedHit": "guaranteed hit",

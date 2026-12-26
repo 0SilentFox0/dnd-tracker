@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { AbilityTargetSchema, DurationSchema, FlatSchema } from './common';
+import { LinkedToConditionSchema } from './effects-state';
 import {
     CONDITION_ENDS_ON,
     CONDITION_KEY_RE,
@@ -84,5 +85,7 @@ export const ApplyConditionSchema = z.object({
     endsOn: z.array(z.enum(CONDITION_ENDS_ON)).min(1).max(2).optional(),
     breakable: BreakableSchema.optional(),
     endsMinFeet: z.number().int().min(5).max(600).optional(),
+    /** Goes with that condition of the same cast: one save, one end */
+    linkedToCondition: LinkedToConditionSchema.optional(),
     target: AbilityTargetSchema.optional(),
 });

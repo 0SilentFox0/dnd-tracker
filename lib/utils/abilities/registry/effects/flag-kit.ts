@@ -65,6 +65,7 @@ export const LINKABLE_FLAGS = new Set<FlagKey>([
     'checkAdvantage',
     'checkDisadvantage',
     'spellFailure',
+    'spellImmunity',
 ]);
 
 export const ATTACK_KIND_ALL = [
@@ -85,10 +86,17 @@ export const forAttackers = (
 ) => ({
     fields: [
         { name: 'vsCreatureTypes', input: 'strings', optional: true },
+        {
+            name: 'consumeOn',
+            input: 'select',
+            optional: true,
+            options: [{ value: 'attackAgainst' }],
+        },
     ] as readonly FieldMeta[],
     defaults: {} as Record<string, unknown>,
-    describe: (e: { vsCreatureTypes?: string[] }) => [
+    describe: (e: { vsCreatureTypes?: string[]; consumeOn?: string }) => [
         flagSeg(key, {
+            consume: e.consumeOn ? 'yes' : 'no',
             hasTypes: e.vsCreatureTypes ? 'yes' : 'no',
             ...(e.vsCreatureTypes && { types: e.vsCreatureTypes.join(', ') }),
         }),

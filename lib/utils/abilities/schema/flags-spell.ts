@@ -6,7 +6,7 @@ import { LIST_LIMITS } from '@/lib/constants/list-limits';
 
 export const SPELL_FLAG_SCHEMAS = [
     z.object({
-        ...flagBase,
+        ...linkableFlagBase,
         flag: z.literal('spellImmunity'),
         spellIds: z
             .array(z.string().min(1))

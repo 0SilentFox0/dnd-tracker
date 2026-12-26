@@ -13,6 +13,7 @@ import {
     upsertTimedEffect,
 } from '@/lib/utils/abilities/engine/effects/timed-effects';
 import { each, immuneTo } from '@/lib/utils/abilities/registry/effects/each';
+import { linkAnchor } from '@/lib/utils/abilities/registry/effects/linked-condition';
 import type {
     EffectApplyInput,
     EffectApplyResult,
@@ -59,6 +60,19 @@ function applyConditionToTargets(
             : undefined;
 
     for (const id of input.targetIds) {
+        const target = findParticipant(ps, id);
+
+        const linkedTo =
+            target &&
+            linkAnchor(
+                effect.linkedToCondition,
+                target,
+                ability.key,
+                input.ownerId
+            );
+
+        if (linkedTo === null) continue;
+
         if (system.conditions?.catalog.some((c) => c.key === key)) {
             const applied = system.conditions.apply(ps, id, {
                 key,
@@ -110,6 +124,7 @@ function applyConditionToTargets(
 
         if (!result.blocked) {
             const patch: Partial<ActiveEffect> = {
+                ...(linkedTo && { linkedTo }),
                 ...(effect.escapeDc !== undefined &&
                     saveDc !== undefined && {
                         escapeDc:
@@ -173,6 +188,15 @@ export function applyCondition(
     return each(
         input,
         (p) => {
+            const linkedTo = linkAnchor(
+                effect.linkedToCondition,
+                p,
+                ability.key,
+                input.ownerId
+            );
+
+            if (linkedTo === null) return null;
+
             const next = upsertTimedEffect(
                 p,
                 {
@@ -197,6 +221,7 @@ export function applyCondition(
                     breakOnDamage: effect.breakOnDamage,
                     breakOnDamageFrom: effect.breakOnDamageFrom,
                     endsOn: effect.endsOn,
+                    ...(linkedTo && { linkedTo }),
                 },
                 ctx.round
             );

@@ -90,8 +90,7 @@ export function applyStatic(
         effect.flat < 0;
 
     const consumeOn =
-        effect.kind === 'flag' &&
-        (effect.flag === 'advantage' || effect.flag === 'disadvantage')
+        effect.kind === 'flag' && 'consumeOn' in effect
             ? effect.consumeOn
             : undefined;
 
