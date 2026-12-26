@@ -5,25 +5,82 @@ import {
 } from './participant-visibility';
 
 import { ParticipantSide } from '@/lib/constants/battle';
-import { cellKey, gridOf } from '@/lib/utils/battle/grid/geometry';
+import {
+    cellKey,
+    gridOf,
+    parseCellKey,
+} from '@/lib/utils/battle/grid/geometry';
 import { cellsOf } from '@/lib/utils/battle/grid/occupancy';
 import { modeUnseenIds } from '@/lib/utils/battle/modes/engine';
 import { hasMapMode } from '@/lib/utils/battle/modes/registry';
+import { canSee } from '@/lib/utils/battle/vision/can-see';
 import { lightEmitters } from '@/lib/utils/battle/vision/emitters';
 import { isUnseenInvisible } from '@/lib/utils/battle/vision/invisible';
 import { lightAt, type LightSource } from '@/lib/utils/battle/vision/light';
 import { lightHiddenIds } from '@/lib/utils/battle/vision/light-hidden';
-import { lightSourcesOf } from '@/lib/utils/battle/vision/light-sources';
-import { playerIdsOf } from '@/lib/utils/battle/vision/lookers';
+import {
+    lightSourcesOf,
+    sightEnvOf,
+} from '@/lib/utils/battle/vision/light-sources';
+import { isDimmed } from '@/lib/utils/battle/vision/lit-sees';
+import {
+    playerIdsOf,
+    sidesOf,
+    standsOnMap,
+} from '@/lib/utils/battle/vision/lookers';
+import {
+    opaqueCellsOf,
+    sightLineClear,
+} from '@/lib/utils/battle/vision/shadowcast';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
 
 export interface PartySight extends FogSight {
     /** Those the players see in the light of a carrier among `hiddenIds` alone */
     litUnseenIds: ReadonlySet<string>;
+    /** Without a fog on a dimmed map: whether somebody of the party sees the cell; null when nothing is judged by it */
+    seesInDark: ((cell: string) => boolean) | null;
 }
 
 const NOBODY: ReadonlySet<string> = new Set();
+
+function darkSight(
+    map: BattleMapConfig,
+    participants: BattleParticipant[],
+    userIds: readonly string[],
+    cellFeet: number
+): PartySight['seesInDark'] {
+    if (!isDimmed(map) || hasMapMode(map)) return null;
+
+    const sides = sidesOf(participants, userIds);
+
+    const eyes = participants.flatMap((p) => {
+        const from = p.battleData.position;
+
+        return from &&
+            standsOnMap(p) &&
+            (userIds.includes(p.basicInfo.controlledBy) ||
+                sides.has(p.basicInfo.side))
+            ? [{ viewer: p, from }]
+            : [];
+    });
+
+    const env = sightEnvOf(map, participants, cellFeet);
+
+    const opaque = opaqueCellsOf(map);
+
+    return (key) => {
+        const cell = parseCellKey(key);
+
+        return eyes.some(({ viewer, from }) =>
+            canSee(viewer, cell, {
+                ...env,
+                inView: (at) => sightLineClear(map, from, at, opaque),
+                staticLit: () => false,
+            })
+        );
+    };
+}
 
 function litByUnseen(
     map: BattleMapConfig,
@@ -82,6 +139,7 @@ export function partySightOf(
         return {
             hiddenIds,
             litUnseenIds: NOBODY,
+            seesInDark: null,
             visible,
             mode,
         };
@@ -125,6 +183,9 @@ export function partySightOf(
     return {
         hiddenIds,
         litUnseenIds: litByUnseen(map, participants, hiddenIds, cellFeet),
+        seesInDark: visible
+            ? null
+            : darkSight(map, participants, userIds, cellFeet),
         visible,
         mode,
     };

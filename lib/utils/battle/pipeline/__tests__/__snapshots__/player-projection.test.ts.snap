@@ -99,7 +99,6 @@ exports[`what a player gets from fully filled objects > a patch of an enemy 1`] 
           "endsOn": [
             "allyHelp",
           ],
-          "exhaustionHpHalved": 10,
           "exhaustionVariant": "2024",
           "expireAtTurnEnd": true,
           "fxAura": "burning",
@@ -180,7 +179,6 @@ exports[`what a player gets from fully filled objects > a patch of an enemy 1`] 
           "id": "eff",
           "label": "Curse",
           "linkedTo": "other",
-          "maxHpReduced": 5,
           "name": "Curse",
           "offMap": {
             "mode": "banish",
@@ -467,7 +465,6 @@ exports[`what a player gets from fully filled objects > an enemy: the same in th
         "endsOn": [
           "allyHelp",
         ],
-        "exhaustionHpHalved": 10,
         "exhaustionVariant": "2024",
         "expireAtTurnEnd": true,
         "fxAura": "burning",
@@ -548,7 +545,6 @@ exports[`what a player gets from fully filled objects > an enemy: the same in th
         "id": "eff",
         "label": "Curse",
         "linkedTo": "other",
-        "maxHpReduced": 5,
         "name": "Curse",
         "offMap": {
           "mode": "banish",

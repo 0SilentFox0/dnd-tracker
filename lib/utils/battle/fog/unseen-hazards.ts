@@ -1,3 +1,4 @@
+import type { PartySight } from '@/lib/utils/battle/fog/party-sight';
 import { hazardCells, replaceTerrain } from '@/lib/utils/battle/grid/terrain';
 import {
     controlledByDm,
@@ -5,6 +6,8 @@ import {
 } from '@/lib/utils/battle/participant/control-ownership';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, TerrainCell } from '@/types/battle-grid';
+
+type HazardSight = Pick<PartySight, 'visible' | 'hiddenIds' | 'seesInDark'>;
 
 /** What the cell does to sight, light and movement: the client must see exactly as far as the server */
 function shapeOf(cell: TerrainCell): TerrainCell | null {
@@ -67,18 +70,35 @@ export function zonesOfPlayers(
     );
 }
 
+/** In the dark without a fog the map is open, but not what a creature nobody sees puts on it */
+function seenInDark(
+    map: BattleMapConfig,
+    { seesInDark, hiddenIds }: HazardSight,
+    party: ReadonlySet<string>
+): ReadonlySet<string> | null {
+    if (!seesInDark || !hiddenIds.size) return null;
+
+    return new Set(
+        [...hazardCells(map)].filter((key) => {
+            const { damage, zoneId = '' } = map.terrain?.[key] ?? {};
+
+            const by = damage?.casterId ?? map.spellZones?.[zoneId]?.casterId;
+
+            return !by || party.has(zoneId) || !hiddenIds.has(by) || seesInDark(key);
+        })
+    );
+}
+
 /** The hazards the players know of: the seen ones and the zones of their own spells */
 export function hazardsForPlayers(
     map: BattleMapConfig,
-    visible: ReadonlySet<string> | null,
+    sight: HazardSight,
     participants: readonly BattleParticipant[],
     dmUserIds: DmIds
 ): BattleMapConfig {
-    return visible
-        ? withoutUnseenHazards(
-              map,
-              visible,
-              zonesOfPlayers(map, participants, dmUserIds)
-          )
-        : map;
+    const party = zonesOfPlayers(map, participants, dmUserIds);
+
+    const visible = sight.visible ?? seenInDark(map, sight, party);
+
+    return visible ? withoutUnseenHazards(map, visible, party) : map;
 }

@@ -110,6 +110,33 @@ function slotRedactor(rules: Ruleset): SlotRedact {
     };
 }
 
+const DC_KEY = /^dc$|Dc$/;
+
+/** Every number under a DC key becomes 0, at any depth; the same value when there is none */
+function zeroDcs<T>(value: T): T {
+    if (Array.isArray(value)) {
+        const next = value.map(zeroDcs);
+
+        return next.some((v, i) => v !== value[i]) ? (next as T) : value;
+    }
+
+    if (typeof value !== 'object' || value === null) return value;
+
+    let same = true;
+
+    const out = Object.fromEntries(
+        Object.entries(value).map(([key, v]) => {
+            const next = DC_KEY.test(key) && v ? 0 : zeroDcs(v);
+
+            if (next !== v) same = false;
+
+            return [key, next];
+        })
+    );
+
+    return same ? value : (out as T);
+}
+
 // no screen of a player shows these, and the log hides who set them
 function withoutDcs({
     dotDamage,
@@ -117,8 +144,14 @@ function withoutDcs({
     cureSave,
     hitRider,
     offMap,
+    anchoredZone,
+    effects,
+    abilityEffects,
 }: ActiveEffect): Partial<ActiveEffect> {
     return {
+        effects: zeroDcs(effects),
+        abilityEffects: zeroDcs(abilityEffects),
+        anchoredZone: anchoredZone && { ...anchoredZone, dc: undefined },
         dotDamage: dotDamage && {
             ...dotDamage,
             studyDc: undefined,
@@ -151,7 +184,10 @@ const hasDcs = (e: ActiveEffect): boolean =>
         e.escapeDc ||
         e.hitRider?.save?.dc ||
         e.offMap?.escape?.dc ||
-        e.offMap?.regurgitate?.dc
+        e.offMap?.regurgitate?.dc ||
+        e.anchoredZone?.dc ||
+        zeroDcs(e.effects) !== e.effects ||
+        zeroDcs(e.abilityEffects) !== e.abilityEffects
     );
 
 /** Actions are offered by the presence of a DC: the player's own keep it as 0 */
@@ -240,7 +276,7 @@ function redactAbilities(abilities: ResolvedAbility[]): ResolvedAbility[] {
 
         // collectModifiers/auraKey read id, condition and params; they stay only when nothing secret was cut
         const readable = allPublic
-            ? { id: a.id, condition: a.condition, params: a.params }
+            ? { id: a.id, condition: a.condition, params: zeroDcs(a.params) }
             : {};
 
         return [
@@ -250,7 +286,7 @@ function redactAbilities(abilities: ResolvedAbility[]): ResolvedAbility[] {
                 label,
                 source,
                 trigger,
-                effects,
+                effects: zeroDcs(effects),
                 ...readable,
             } as ResolvedAbility,
         ];

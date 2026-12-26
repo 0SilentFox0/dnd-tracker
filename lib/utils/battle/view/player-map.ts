@@ -1,11 +1,13 @@
 import { projectFields } from './field-rules';
 import { MAP_FIELDS } from './player-fields';
+import { withoutZoneSecrets } from './player-zones';
 
 import { openedMap } from '@/lib/utils/battle/fog/opened-map';
 import type {
     FogContext,
     FogSight,
 } from '@/lib/utils/battle/fog/participant-visibility';
+import type { PartySight } from '@/lib/utils/battle/fog/party-sight';
 import {
     hazardsForPlayers,
     zonesOfPlayers,
@@ -29,7 +31,10 @@ import type {
 
 export interface MapViewer {
     /** What the party sees */
-    sight: Pick<FogSight, 'visible' | 'mode'>;
+    sight: Pick<
+        PartySight,
+        'visible' | 'mode' | 'hiddenIds' | 'seesInDark'
+    >;
     participants: BattleParticipant[];
     dmUserIds: DmIds;
     /** Whose copy it is; null for the channel of all players, which carries nothing personal */
@@ -43,16 +48,19 @@ export function mapForPlayer(
 ): BattleMapConfig {
     const viewer = { userId, isDM: false, dmUserIds };
 
-    const { visible, mode } = sight;
+    const { visible, mode, hiddenIds } = sight;
 
-    const known = withoutDmSensors(
-        withoutHiddenZones(
-            hazardsForPlayers(map, visible, participants, dmUserIds),
+    const known = withoutZoneSecrets(
+        withoutDmSensors(
+            withoutHiddenZones(
+                hazardsForPlayers(map, sight, participants, dmUserIds),
+                viewer,
+                participants
+            ),
             viewer,
             participants
         ),
-        viewer,
-        participants
+        { hiddenIds, participants, dmUserIds }
     );
 
     // under any other fog the browser itself counts what is seen, from the true walls

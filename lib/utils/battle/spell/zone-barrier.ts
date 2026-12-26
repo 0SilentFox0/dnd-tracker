@@ -72,8 +72,9 @@ function activeBarriers(
     return zones.map(([id, z]) => ({
         barrier: z.barrier as Barrier,
         cells: byZone.get(id) ?? new Set(),
-        casterSide: participants.find((p) => p.basicInfo.id === z.casterId)
-            ?.basicInfo.side,
+        casterSide:
+            participants.find((p) => p.basicInfo.id === z.casterId)?.basicInfo
+                .side ?? z.casterSide,
     }));
 }
 

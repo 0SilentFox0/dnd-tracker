@@ -228,11 +228,14 @@ export function redactDeltaForPlayers(
 
     const patched =
         fogged.patched &&
-        redactPatchesForViewer(
-            viewer,
-            fogged.patched,
-            guised.participants,
-            rules
+        withoutDmIds(
+            redactPatchesForViewer(
+                viewer,
+                fogged.patched,
+                guised.participants,
+                rules
+            ),
+            dmUserIds
         );
 
     const pending =
