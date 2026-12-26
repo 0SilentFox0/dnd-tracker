@@ -56,6 +56,29 @@ describe('acquireCloudMotion', () => {
         expect(opened[1].isLost()).toBe(true);
     });
 
+    it('draws again after the context it lost comes back while in use', () => {
+        const { opened } = stubGl();
+
+        const clouds = acquireCloudMotion()!;
+
+        const lost = new Event('webglcontextlost', { cancelable: true });
+
+        opened[0].lose();
+        clouds.canvas.dispatchEvent(lost);
+
+        // without this the browser never gives the context back
+        expect(lost.defaultPrevented).toBe(true);
+        expect(clouds.render(1)).toBe(false);
+
+        opened[0].restore();
+        clouds.canvas.dispatchEvent(new Event('webglcontextrestored'));
+
+        expect(clouds.render(2)).toBe(true);
+        expect(opened.at(-1)!.draws.at(-1)).toMatchObject({ covers: true });
+
+        clouds.release();
+    });
+
     it('is null without WebGL2 or with a broken shader', () => {
         for (const fail of ['compile', 'link'] as const) {
             stubGl(fail);

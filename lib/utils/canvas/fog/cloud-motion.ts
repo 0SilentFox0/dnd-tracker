@@ -67,21 +67,35 @@ function createShared(): SharedContext | null {
     canvas.width = 256;
     canvas.height = 160;
 
-    const screen = openGlScreen(canvas, {
-        fs: FRAGMENT,
-        uniforms: ['time', 'uShadow', 'uLight', 'uMoon'],
-        context: { alpha: false, preserveDrawingBuffer: true },
-    });
+    const open = () =>
+        openGlScreen(canvas, {
+            fs: FRAGMENT,
+            uniforms: ['time', 'uShadow', 'uLight', 'uMoon'],
+            context: { alpha: false, preserveDrawingBuffer: true },
+        });
+
+    let screen = open();
 
     if (!screen) return null;
 
-    const { gl, u } = screen;
+    // asked for, or the browser never gives a lost context back
+    const onLost = (e: Event) => e.preventDefault();
+
+    const onRestored = () => {
+        screen?.dispose();
+        screen = open();
+    };
+
+    canvas.addEventListener('webglcontextlost', onLost);
+    canvas.addEventListener('webglcontextrestored', onRestored);
 
     return {
         canvas,
         refs: 0,
         render(seconds, { shadow, light, moon }) {
-            if (gl.isContextLost()) return false;
+            if (!screen || screen.gl.isContextLost()) return false;
+
+            const { gl, u } = screen;
 
             gl.uniform1f(u.time, seconds);
             gl.uniform3f(
@@ -101,7 +115,11 @@ function createShared(): SharedContext | null {
 
             return true;
         },
-        destroy: screen.dispose,
+        destroy() {
+            canvas.removeEventListener('webglcontextlost', onLost);
+            canvas.removeEventListener('webglcontextrestored', onRestored);
+            screen?.dispose();
+        },
     };
 }
 
