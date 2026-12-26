@@ -155,6 +155,7 @@ export async function buildStartOrder(
     order: BattleParticipant[];
     reserve: BattleParticipant[];
     triggerLogEntries: BattleAction[];
+    heroesRead?: { id: string; updatedAt: Date }[];
 }> {
     const participantsRaw = setup as Array<{
         id: string;
@@ -253,6 +254,7 @@ export async function buildStartOrder(
         order: sortedInitiativeOrder.order,
         reserve,
         triggerLogEntries: sortedInitiativeOrder.triggerLogEntries,
+        heroesRead: characters.map(({ id, updatedAt }) => ({ id, updatedAt })),
     };
 }
 

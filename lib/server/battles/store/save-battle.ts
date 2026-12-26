@@ -282,10 +282,10 @@ export async function saveBattle(
         await assertPinnedMap(tx, scope);
         await updateScene(tx, scope);
 
-        if (outcome.heroesReadAt)
+        if (outcome.heroesRead)
             await assertHeroesUnchanged(
                 tx,
-                outcome.heroesReadAt,
+                outcome.heroesRead,
                 scope.diff.created
             );
 
