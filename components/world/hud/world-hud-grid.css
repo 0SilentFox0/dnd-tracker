@@ -35,6 +35,12 @@
   white-space: nowrap;
 }
 
+[data-hud-grid] .world-scene-heading nav [aria-current='page'] {
+  min-width: 4rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 /* the heading keeps its words: the section buttons take their own row in a narrow panel */
 [data-hud-grid] .world-journey-header { flex-wrap: wrap; row-gap: .4rem; }
 [data-hud-grid] .world-journey-heading { flex: 1 1 7rem; }

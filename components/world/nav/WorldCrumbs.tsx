@@ -33,8 +33,7 @@ export function WorldCrumbs({ maps, mapId, onOpen }: WorldCrumbsProps) {
                     {i === path.length - 1 ? (
                         <span
                             aria-current="page"
-                            title={m.name}
-                            className="hud-sc min-w-16 truncate text-hud-ink"
+                            className="hud-sc text-hud-ink"
                         >
                             {m.name}
                         </span>
