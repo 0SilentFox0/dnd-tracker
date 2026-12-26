@@ -39,7 +39,10 @@ export function remapIds<T>(value: T, idMap: ReadonlyMap<string, string>): T {
         }
 
         return Object.fromEntries(
-            Object.entries(value).map(([k, v]) => [k, remapIds(v, idMap)])
+            Object.entries(value).map(([k, v]) => [
+                idMap.get(k) ?? k,
+                remapIds(v, idMap),
+            ])
         ) as T;
     }
 

@@ -11,6 +11,17 @@ const map = new Map([
 ]);
 
 describe('remapIds', () => {
+    it('renames map keys that are ids (the talents of a unit are keyed by feat id)', () => {
+        const row = { characteristics: { talents: { cold1: 2, hardy: 1 } } };
+
+        const out = remapIds(row, map);
+
+        expect(out).toEqual({
+            characteristics: { talents: { cnew1: 2, hardy: 1 } },
+        });
+        expect([...collectKeysAndStrings(out)]).not.toContain('cold1');
+    });
+
     it('replaces exact string values anywhere, keeps others, does not mutate', () => {
         const input = {
             a: 'cold1',
