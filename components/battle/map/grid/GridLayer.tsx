@@ -23,7 +23,7 @@ export interface GridScene {
     showBlocked?: boolean;
     window: GridWindow | null;
     through?: string[];
-    light?: { emitters: readonly LightEmitter[]; cellFeet?: number };
+    light?: { emitters: readonly LightEmitter[]; cellFeet: number };
 }
 
 interface GridLayerProps {

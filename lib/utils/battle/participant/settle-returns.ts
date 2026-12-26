@@ -6,7 +6,10 @@ import {
 } from '@/lib/utils/abilities/engine/core/participants';
 import { removeEffects } from '@/lib/utils/battle/conditions/query';
 import { isFallen } from '@/lib/utils/battle/grid/occupancy';
-import { returnCell, returnCellWithin } from '@/lib/utils/battle/grid/return-cell';
+import {
+    returnCell,
+    returnCellWithin,
+} from '@/lib/utils/battle/grid/return-cell';
 import { isOffMap, offMapOf } from '@/lib/utils/battle/participant/off-map';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
@@ -44,7 +47,7 @@ export function settleReturns(
     before: BattleParticipant[],
     after: BattleParticipant[],
     map: BattleMapConfig | null | undefined,
-    cellFeet = 5
+    cellFeet: number
 ): { participants: BattleParticipant[]; messages: LogLine[] } {
     const messages: LogLine[] = [];
 
@@ -59,8 +62,7 @@ export function settleReturns(
 
         const state = offMapOf(was);
 
-        const hostId =
-            state?.mode === 'engulfed' ? state.hostId : undefined;
+        const hostId = state?.mode === 'engulfed' ? state.hostId : undefined;
 
         // a host dismissed by this very action is still listed, but stands nowhere
         const anchor: GridPoint | undefined =

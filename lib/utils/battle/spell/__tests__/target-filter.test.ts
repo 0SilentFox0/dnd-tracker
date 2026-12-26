@@ -15,6 +15,7 @@ import { matchesTargetFilter } from '@/lib/utils/battle/spell/target-filter';
 import { resolveTargeting } from '@/lib/utils/battle/spell/targeting/values';
 import type { UnitFromPrisma } from '@/lib/utils/battle/types/participant';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { SpellTargetingSchema } from '@/lib/utils/spells/model/schema';
 
 const foe = (
@@ -119,14 +120,22 @@ describe('resolveSpellTargets with filter', () => {
         const bad = foe('b', { creatureType: 'beast', cr: 5 });
 
         expect(
-            resolveSpellTargets([caster, ok, bad], caster, spell, resolveTargeting(targeting, null), [
-                'a',
-            ])
+            resolveSpellTargets(
+                [caster, ok, bad],
+                caster,
+                spell,
+                resolveTargeting(targeting, null),
+                ['a']
+            )
         ).toMatchObject({ ok: true, targetIds: ['a'] });
         expect(
-            resolveSpellTargets([caster, ok, bad], caster, spell, resolveTargeting(targeting, null), [
-                'b',
-            ])
+            resolveSpellTargets(
+                [caster, ok, bad],
+                caster,
+                spell,
+                resolveTargeting(targeting, null),
+                ['b']
+            )
         ).toMatchObject({ ok: false });
     });
 });
@@ -328,9 +337,9 @@ describe('matchesTargetFilter: size, state, exclusion, sight', () => {
             },
         };
 
-        expect(
-            matchesTargetFilter(prone, { conditions: ['prone'] }, lvl)
-        ).toBe(true);
+        expect(matchesTargetFilter(prone, { conditions: ['prone'] }, lvl)).toBe(
+            true
+        );
         expect(matchesTargetFilter(t, { conditions: ['prone'] }, lvl)).toBe(
             false
         );
@@ -373,10 +382,13 @@ describe('matchesTargetFilter: size, state, exclusion, sight', () => {
         const f = { requiresLineOfSight: true as const };
 
         expect(
-            matchesTargetFilter(t, f, lvl, undefined, { caster: a, map })
+            matchesTargetFilter(t, f, lvl, DEFAULT_RULES, { caster: a, map })
         ).toBe(false);
         expect(
-            matchesTargetFilter(t, f, lvl, undefined, { caster: a, map: null })
+            matchesTargetFilter(t, f, lvl, DEFAULT_RULES, {
+                caster: a,
+                map: null,
+            })
         ).toBe(true);
     });
 

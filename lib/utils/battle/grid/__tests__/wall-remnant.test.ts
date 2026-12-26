@@ -128,7 +128,11 @@ const foe = (): BattleParticipant => {
 
     return {
         ...base,
-        basicInfo: { ...base.basicInfo, id: 'foe', side: ParticipantSide.ENEMY },
+        basicInfo: {
+            ...base.basicInfo,
+            id: 'foe',
+            side: ParticipantSide.ENEMY,
+        },
         combatStats: { ...base.combatStats, currentHp: 100, maxHp: 100 },
     };
 };

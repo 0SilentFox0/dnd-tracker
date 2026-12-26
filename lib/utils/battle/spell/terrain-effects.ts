@@ -10,7 +10,11 @@ import {
     inBounds,
     parseCellKey,
 } from '@/lib/utils/battle/grid/geometry';
-import { cellsOf, isOnMap, occupiedBy } from '@/lib/utils/battle/grid/occupancy';
+import {
+    cellsOf,
+    isOnMap,
+    occupiedBy,
+} from '@/lib/utils/battle/grid/occupancy';
 import { ringCells } from '@/lib/utils/battle/grid/ring';
 import { applyTerrain } from '@/lib/utils/battle/grid/terrain';
 import {
@@ -39,7 +43,7 @@ interface TerrainEffectInput {
     round: number;
     concentrationOf?: TerrainDamage['concentrationOf'];
     dc?: number;
-    cellFeet?: number;
+    cellFeet: number;
     castLevel?: number;
 }
 
@@ -64,9 +68,7 @@ function createTerrainCells(
 
         if (!centre) return [];
 
-        const radius = Math.round(
-            (effect.radiusFeet ?? 0) / (input.cellFeet ?? 5)
-        );
+        const radius = Math.round((effect.radiusFeet ?? 0) / input.cellFeet);
 
         return ringCells(centre, radius, gridOf(map))
             .filter((c) => inBounds(map, c))
@@ -198,7 +200,7 @@ export function spellTerrainEffects(
                 next,
                 sliceSegments(
                     keys,
-                    Math.round(seg.feet / (input.cellFeet ?? 5)),
+                    Math.round(seg.feet / input.cellFeet),
                     {
                         ac: seg.ac,
                         hp,
@@ -211,7 +213,8 @@ export function spellTerrainEffects(
                             ...(seg.immune && { immune: seg.immune }),
                         },
                         ...(concentrationOf && { zoneId }),
-                        ...(concentrationOf && seg.remnant && { remnant: true as const }),
+                        ...(concentrationOf &&
+                            seg.remnant && { remnant: true as const }),
                         ...(cell.untilRound !== undefined && {
                             untilRound: cell.untilRound,
                         }),
@@ -227,7 +230,9 @@ export function spellTerrainEffects(
 
         const remnantTrigger = upcastTrigger(remnant, steps);
 
-        const remnantTriggers = remnantTrigger ? { onEnter: remnantTrigger } : {};
+        const remnantTriggers = remnantTrigger
+            ? { onEnter: remnantTrigger }
+            : {};
 
         if (concentrationOf)
             next = withZone(next, zoneId, {

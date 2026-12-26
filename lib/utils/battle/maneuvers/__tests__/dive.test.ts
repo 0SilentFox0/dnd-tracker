@@ -64,7 +64,8 @@ describe('Пікірування', () => {
                 'allEnemies',
                 'e',
                 { type: 'turnStart', actorId: 'e' },
-                ps
+                ps,
+                { rules: DEFAULT_RULES }
             )
         ).not.toContain('g');
         expect(() =>
@@ -81,7 +82,7 @@ describe('Пікірування', () => {
                 },
                 ps,
                 ['g'],
-                { owner: byId(ps, 'e') }
+                { owner: byId(ps, 'e'), rules: DEFAULT_RULES }
             )
         ).toThrow();
     });

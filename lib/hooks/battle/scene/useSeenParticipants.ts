@@ -10,7 +10,7 @@ import type { BattleParticipant } from '@/types/battle';
 /** Whether the viewer may learn where a participant stands; without a map everybody is in plain sight. */
 export function useSeenParticipants(): (p: BattleParticipant) => boolean {
     const {
-        battle: { map, initiativeOrder: participants },
+        battle: { map, initiativeOrder: participants, rules },
         viewer,
     } = useBattleSceneData();
 
@@ -25,10 +25,11 @@ export function useSeenParticipants(): (p: BattleParticipant) => boolean {
                           participants,
                           actor: { isDM: viewer.isDM, viewer },
                           modeView,
+                          rules,
                       })
                   )
                 : null,
-        [map, participants, viewer, modeView]
+        [map, participants, viewer, modeView, rules]
     );
 
     return useCallback((p) => !seen || seen.has(p), [seen]);

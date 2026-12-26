@@ -50,6 +50,7 @@ export function deltaFogOf(
             dmUserIds: meta.dmUserIds,
             map: mapAfter(meta, scene, mapState),
             mapState,
+            rules: meta.rules,
         }),
         beforeParticipants: participants,
     };

@@ -13,10 +13,7 @@ import {
 import { applyEffect } from '@/lib/utils/abilities/registry/effects';
 import { byId, placed } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import { fogSightOfPlayers } from '@/lib/utils/battle/fog/participant-visibility';
-import {
-    isOnMap,
-    occupiedBy,
-} from '@/lib/utils/battle/grid/occupancy';
+import { isOnMap, occupiedBy } from '@/lib/utils/battle/grid/occupancy';
 import { REJECT } from '@/lib/utils/battle/store/reject';
 import { assertAbilityTargets } from '@/lib/utils/battle/validation/ability-targets';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
@@ -50,9 +47,7 @@ describe('off-map state', () => {
             mode: 'banish',
         });
 
-        expect(
-            occupiedBy([gone], () => true, 'square').size
-        ).toBe(0);
+        expect(occupiedBy([gone], () => true, 'square').size).toBe(0);
     });
 
     it('ethereal interacts with ethereal only; engulfed only with its host', () => {
@@ -91,7 +86,10 @@ describe('off-map state', () => {
         });
 
         expect(() =>
-            assertAbilityTargets(ability, [owner, banished], ['t'], { owner })
+            assertAbilityTargets(ability, [owner, banished], ['t'], {
+                owner,
+                rules: DEFAULT_RULES,
+            })
         ).toThrow(REJECT.targetOffMap);
     });
 
@@ -122,7 +120,7 @@ describe('off-map state', () => {
         );
 
         const hidden = fogSightOfPlayers(
-            { map: null, dmUserIds: null },
+            { map: null, dmUserIds: null, cellFeet: 5 },
             [mine, foe, placed('plain', { at: { x: 5, y: 5 } })]
         ).hiddenIds;
 

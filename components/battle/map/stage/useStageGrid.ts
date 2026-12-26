@@ -51,7 +51,7 @@ export function useGridScene({
     const cellFeet = view?.cellFeet;
 
     const light = useMemo(
-        () => ({ emitters, cellFeet }),
+        () => (cellFeet ? { emitters, cellFeet } : undefined),
         [emitters, cellFeet]
     );
 

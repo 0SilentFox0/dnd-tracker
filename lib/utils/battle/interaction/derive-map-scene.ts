@@ -56,7 +56,13 @@ export function deriveMapScene(input: MapSceneInput): MapScene {
         map,
         rules,
         participants,
-        seen: visibleToViewer({ map, participants, actor, modeView }),
+        seen: visibleToViewer({
+            map,
+            participants,
+            actor,
+            modeView,
+            rules,
+        }),
         actor,
         ...modeState,
         canAttack: actor.attackReady && canStartAttack(current),
@@ -75,7 +81,9 @@ export function deriveMapScene(input: MapSceneInput): MapScene {
     );
 
     return {
-        participants: participants.filter((p) => canSee(p, actor, participants)),
+        participants: participants.filter((p) =>
+            canSee(p, actor, participants)
+        ),
         seen: base.seen,
         view: {
             selectedId: placing ? modeState.placingId : selectedId,

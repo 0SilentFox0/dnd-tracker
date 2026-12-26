@@ -30,7 +30,10 @@ const godric = creature('h2', 'u2', 2, {
 
 const cora = creature('h3', 'u3', 3, { name: 'Cora' });
 
-const orc = creature('foe', DM, 5, { name: 'Orc', side: ParticipantSide.ENEMY });
+const orc = creature('foe', DM, 5, {
+    name: 'Orc',
+    side: ParticipantSide.ENEMY,
+});
 
 const party = [zehir, godric, cora, orc];
 
@@ -129,7 +132,10 @@ describe('two heroes swapped by an illusion', () => {
 
         const [me, foe, ally] = scene.initiativeOrder;
 
-        expect(me.basicInfo).toMatchObject({ name: 'Zehir', controlledBy: 'u1' });
+        expect(me.basicInfo).toMatchObject({
+            name: 'Zehir',
+            controlledBy: 'u1',
+        });
         expect(foe.basicInfo).toMatchObject({
             id: 'h2',
             name: 'Vampire',
@@ -181,12 +187,16 @@ describe('two heroes swapped by an illusion', () => {
             );
 
         expect(read('u1')).not.toMatch(/Godric/);
-        expect(read('u1')).toContain('Vampire strikes Zehir, and Vampire laughs');
+        expect(read('u1')).toContain(
+            'Vampire strikes Zehir, and Vampire laughs'
+        );
         expect(read('u3')).toContain('Godric Bold strikes Zehir');
     });
 
     const step = (p: BattleParticipant, x: number) =>
-        replace(creature(p.basicInfo.id, p.basicInfo.controlledBy, x, p.basicInfo));
+        replace(
+            creature(p.basicInfo.id, p.basicInfo.controlledBy, x, p.basicInfo)
+        );
 
     const TELLS = /nameless|personal|\{#|Godric|Vampire|Knight|illusion/;
 
@@ -194,7 +204,12 @@ describe('two heroes swapped by an illusion', () => {
         const told = (state: State) =>
             mutate(state, {
                 ...state,
-                ps: [zehir, godric, creature('h3', 'u3', 4, cora.basicInfo), orc],
+                ps: [
+                    zehir,
+                    godric,
+                    creature('h3', 'u3', 4, cora.basicInfo),
+                    orc,
+                ],
             });
 
         const { frame, merged, fresh } = told(swapped);
@@ -210,7 +225,10 @@ describe('two heroes swapped by an illusion', () => {
     });
 
     it.each([
-        ['a step of the disguised hero', () => mutate(swapped, step(godric, 4))],
+        [
+            'a step of the disguised hero',
+            () => mutate(swapped, step(godric, 4)),
+        ],
         [
             'a wound of the disguised hero',
             () => mutate(swapped, replace(hurt(godric, 12)), [hit(12)]),
@@ -268,9 +286,12 @@ describe('what the client mask would hide', () => {
     });
 
     it.each(['u1', 'u2', 'u3', 'nobody'])(
-        "GET: is not in the answer of %s",
+        'GET: is not in the answer of %s',
         (userId) => {
-            const { map: sent, initiativeOrder } = get({ map, ps: party }, { userId });
+            const { map: sent, initiativeOrder } = get(
+                { map, ps: party },
+                { userId }
+            );
 
             const view =
                 sent &&
@@ -279,6 +300,7 @@ describe('what the client mask would hide', () => {
                     participants: initiativeOrder,
                     userId,
                     isDM: false,
+                    cellFeet: 5,
                 });
 
             expect(view?.disguiseOf).toBeUndefined();

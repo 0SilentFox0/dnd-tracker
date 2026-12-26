@@ -157,7 +157,13 @@ export function attackReachError(
                 return textRef(REJECT.targetOutOfAttackRange);
 
             return (
-                modeTargetHiddenText(map, attacker, placed, participants) ??
+                modeTargetHiddenText(
+                    map,
+                    attacker,
+                    placed,
+                    cellFeetOf(rules),
+                    participants
+                ) ??
                 (behindWall(map, participants, attacker, placed)
                     ? textRef(REJECT.targetBehindWall)
                     : null)
@@ -170,7 +176,9 @@ export function attackReachError(
 
         if (modeBlocked) return modeBlocked;
 
-        return placed.some((t) => !wallsAllowSight(map, attacker, t))
+        return placed.some(
+            (t) => !wallsAllowSight(map, attacker, t, cellFeetOf(rules))
+        )
             ? textRef(REJECT.targetNotNear)
             : null;
     }
@@ -193,7 +201,13 @@ export function attackReachError(
     if (range !== null && placed.some((t) => distanceTo(t) > range))
         return textRef(REJECT.targetOutOfAttackRange);
 
-    const hidden = modeTargetHiddenText(map, attacker, placed, participants);
+    const hidden = modeTargetHiddenText(
+        map,
+        attacker,
+        placed,
+        cellFeetOf(rules),
+        participants
+    );
 
     if (hidden) return hidden;
 

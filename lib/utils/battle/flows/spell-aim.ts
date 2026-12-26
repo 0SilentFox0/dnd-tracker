@@ -1,6 +1,7 @@
 import type { SpellFlowState, SpellPick } from './spell-flow-types';
 
 import { isDying } from '@/lib/utils/battle/death-saves';
+import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import { gridOf } from '@/lib/utils/battle/grid/geometry';
 import {
     isMeasurable,
@@ -23,14 +24,14 @@ import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
 
-
 export function spellAimTargets(
     scene: AimScene,
     pick: SpellPick,
     aim: GridPoint
 ): BattleParticipant[] {
     if (pick.skillRadius)
-        return skillRadiusArea(scene, pick.skillRadius, aim, pick.heals).targets;
+        return skillRadiusArea(scene, pick.skillRadius, aim, pick.heals)
+            .targets;
 
     const targets = pick.template
         ? templateArea(
@@ -97,8 +98,14 @@ export function spellTargetInRange(
 
     return (
         inRange &&
-        !modeTargetHiddenText(map, caster, [target], participants) &&
-        wallsAllowSight(map, caster, target)
+        !modeTargetHiddenText(
+            map,
+            caster,
+            [target],
+            cellFeetOf(rules),
+            participants
+        ) &&
+        wallsAllowSight(map, caster, target, cellFeetOf(rules))
     );
 }
 

@@ -67,7 +67,11 @@ const view = (
     map: BattleMapConfig,
     participants: BattleParticipant[],
     viewerId: string,
-    extra: { shareAllies?: boolean; mode?: 'vision' | 'reveal'; revealed?: [number, number, number][] } = {}
+    extra: {
+        shareAllies?: boolean;
+        mode?: 'vision' | 'reveal';
+        revealed?: [number, number, number][];
+    } = {}
 ) =>
     fogView({
         map,
@@ -79,6 +83,7 @@ const view = (
         radius: 2,
         shareAllies: extra.shareAllies,
         sensors: liveSensorsOf(map, participants),
+        cellFeet: 5,
     });
 
 describe('sensor in the fog view', () => {
@@ -131,15 +136,29 @@ describe('sensor in the fog view', () => {
     });
 
     it('a DM caster sensor does not help players', () => {
-        const dmCaster = unit('dmmage', 'dm', 18, { side: ParticipantSide.ALLY });
-
-        const map = withSensors({
-            s1: sensor({ casterId: 'dmmage', anchor: { cell: { x: 14, y: 2 } } }),
+        const dmCaster = unit('dmmage', 'dm', 18, {
+            side: ParticipantSide.ALLY,
         });
 
-        const ctx = { map, fog: { mode: 'vision' as const, revealed: [], visionRadius: 2 }, dmUserIds: null };
+        const map = withSensors({
+            s1: sensor({
+                casterId: 'dmmage',
+                anchor: { cell: { x: 14, y: 2 } },
+            }),
+        });
 
-        const hidden = fogSightOfPlayers(ctx, [hero, dmCaster, enemy]).hiddenIds;
+        const ctx = {
+            map,
+            fog: { mode: 'vision' as const, revealed: [], visionRadius: 2 },
+            dmUserIds: null,
+            cellFeet: 5,
+        };
+
+        const hidden = fogSightOfPlayers(ctx, [
+            hero,
+            dmCaster,
+            enemy,
+        ]).hiddenIds;
 
         expect(hidden.has('enemy')).toBe(true);
     });
@@ -147,11 +166,21 @@ describe('sensor in the fog view', () => {
     it('server redaction follows the player sensor', () => {
         const map = withSensors({ s1: sensor() });
 
-        const ctx = { map, fog: { mode: 'vision' as const, revealed: [], visionRadius: 2 }, dmUserIds: null };
+        const ctx = {
+            map,
+            fog: { mode: 'vision' as const, revealed: [], visionRadius: 2 },
+            dmUserIds: null,
+            cellFeet: 5,
+        };
 
-        expect(fogSightOfPlayers(ctx, [hero, enemy]).hiddenIds.has('enemy')).toBe(false);
         expect(
-            fogSightOfPlayers({ ...ctx, map: baseMap }, [hero, enemy]).hiddenIds.has('enemy')
+            fogSightOfPlayers(ctx, [hero, enemy]).hiddenIds.has('enemy')
+        ).toBe(false);
+        expect(
+            fogSightOfPlayers({ ...ctx, map: baseMap, cellFeet: 5 }, [
+                hero,
+                enemy,
+            ]).hiddenIds.has('enemy')
         ).toBe(true);
     });
 
@@ -205,7 +234,9 @@ describe('sensor in the fog view', () => {
     });
 
     it('a fallen anchor participant deactivates the sensor', () => {
-        const fallen = unit('hero', 'a', 1, { status: CombatStatus.UNCONSCIOUS });
+        const fallen = unit('hero', 'a', 1, {
+            status: CombatStatus.UNCONSCIOUS,
+        });
 
         const map = withSensors({
             t: sensor({ anchor: { participantId: 'target' } }),
@@ -228,6 +259,7 @@ describe('sensor in the fog view', () => {
             revealed: [],
             radius: 2,
             sensors: liveSensorsOf(map, [hero, enemy]),
+            cellFeet: 5,
         });
 
         expect(off.visible.size).toBe(map.cols * map.rows);
@@ -252,8 +284,10 @@ describe('sensor lifecycle', () => {
         const pruned = pruneExpiredSensors(map, 4);
 
         expect(Object.keys(pruned?.sensors ?? {})).toEqual(['live']);
-        expect(pruneExpiredSensors((pruned as BattleMapConfig), 4)).toBeNull();
-        expect(pruneExpiredSensors((pruned as BattleMapConfig), 5)?.sensors).toBeUndefined();
+        expect(pruneExpiredSensors(pruned as BattleMapConfig, 4)).toBeNull();
+        expect(
+            pruneExpiredSensors(pruned as BattleMapConfig, 5)?.sensors
+        ).toBeUndefined();
     });
 
     it('drops sensors whose concentration is no longer live or whose caster left', () => {
@@ -270,7 +304,13 @@ describe('sensor lifecycle', () => {
         const out = dropDeadSensors(m, [hero], () => false);
 
         expect(Object.keys(out?.sensors ?? {})).toEqual(['free']);
-        expect(dropDeadSensors(withSensors({ free: sensor() }), [hero], () => false)).toBeNull();
+        expect(
+            dropDeadSensors(
+                withSensors({ free: sensor() }),
+                [hero],
+                () => false
+            )
+        ).toBeNull();
         expect(
             Object.keys(dropDeadSensors(m, [hero], () => true)?.sensors ?? {})
         ).toEqual(['held', 'free']);
@@ -282,7 +322,9 @@ describe('sensor lifecycle', () => {
         const m: BattleMapConfig = {
             ...baseMap,
             spellZones: { z: { concentrationOf: tag('a') } as never },
-            terrain: { '1,1': { damage: { concentrationOf: tag('b') } } as never },
+            terrain: {
+                '1,1': { damage: { concentrationOf: tag('b') } } as never,
+            },
             sensors: { s: sensor({ concentrationOf: tag('c') }) },
         };
 

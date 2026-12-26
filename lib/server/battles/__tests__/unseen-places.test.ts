@@ -381,11 +381,16 @@ describe('an enemy in the light of a carrier nobody sees', () => {
         darkState([hero, mate, foeAt(FAR), bearer(at)]);
 
     const drawn = (scene: ReturnType<typeof get>) =>
-        lightHiddenIds(scene.map, scene.initiativeOrder, {
-            userIds: ['u1'],
-            shareAllies: true,
-            dmUserIds: null,
-        });
+        lightHiddenIds(
+            scene.map,
+            scene.initiativeOrder,
+            {
+                userIds: ['u1'],
+                shareAllies: true,
+                dmUserIds: null,
+            },
+            5
+        );
 
     it('is shown, and the carrier is not', () => {
         const scene = get(party(FARTHER));

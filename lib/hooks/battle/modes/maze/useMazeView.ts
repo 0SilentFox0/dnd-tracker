@@ -6,6 +6,7 @@ import type { ModeViewValue } from '../useModeView';
 
 import { useBattleSceneData } from '@/lib/hooks/battle/scene/useBattleScene';
 import type { BattleSceneData } from '@/lib/hooks/battle/types';
+import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import { modeFxVisible } from '@/lib/utils/battle/modes/client';
 import {
     deriveMazeView,
@@ -50,6 +51,8 @@ function useDerivedMazeView(
 ): MazeView | null {
     const map = battle?.map;
 
+    const rules = battle?.rules;
+
     const order = battle?.initiativeOrder;
 
     const readOnly = viewer.readOnly === true;
@@ -57,7 +60,7 @@ function useDerivedMazeView(
     const picks = viewer.isDM || readOnly;
 
     return useMemo(() => {
-        if (!map?.maze) return null;
+        if (!map?.maze || !rules) return null;
 
         const participants = order ?? [];
 
@@ -78,9 +81,11 @@ function useDerivedMazeView(
             isDM: picks && (!readOnly || !!heroId),
             asHeroId: heroId,
             dmUserIds: viewer.dmUserIds,
+            cellFeet: cellFeetOf(rules),
         });
     }, [
         map,
+        rules,
         order,
         viewer.userId,
         viewer.isDM,

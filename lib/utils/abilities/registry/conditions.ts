@@ -170,11 +170,11 @@ export function evaluateCondition(
         case 'inLight': {
             const map = ctx.map;
 
-            if (!map) return false;
+            if (!map || !ctx.rules) return false;
 
             const grid = gridOf(map);
 
-            const feet = ctx.rules ? cellFeetOf(ctx.rules) : undefined;
+            const feet = cellFeetOf(ctx.rules);
 
             return subjects(c.who, ctx).some((p) =>
                 cellsOf(p, grid).some(

@@ -50,6 +50,7 @@ interface DeriveArgs {
     isDM: boolean;
     asHeroId?: string | null;
     dmUserIds?: DmIds;
+    cellFeet: number;
 }
 
 const always = () => true;
@@ -160,9 +161,10 @@ function partySees(
     map: BattleMapConfig,
     grid: MazeGrid,
     participants: BattleParticipant[],
-    userIds: readonly (string | null)[]
+    userIds: readonly (string | null)[],
+    cellFeet: number
 ): ReadonlySet<string> {
-    const litScene = mazeLitScene(map, grid, participants);
+    const litScene = mazeLitScene(map, grid, participants, cellFeet);
 
     return new Set(
         partiesOf(participants, userIds).flatMap((own) => [
@@ -209,13 +211,14 @@ const withUnplaced = (
 export function mazeUnseenIds(
     map: BattleMapConfig,
     participants: BattleParticipant[],
-    userIds: readonly (string | null)[]
+    userIds: readonly (string | null)[],
+    cellFeet: number
 ): Set<string> {
     const grid = mazeGridOf(map);
 
     if (!grid) return new Set();
 
-    const seen = partySees(map, grid, participants, userIds);
+    const seen = partySees(map, grid, participants, userIds, cellFeet);
 
     return new Set(participants.map(idOf).filter((id) => !seen.has(id)));
 }
@@ -227,6 +230,7 @@ export function deriveMazeView({
     isDM,
     asHeroId,
     dmUserIds = null,
+    cellFeet,
 }: DeriveArgs): MazeView | null {
     const grid = mazeGridOf(map);
 
@@ -278,7 +282,8 @@ export function deriveMazeView({
                         map,
                         grid,
                         participants,
-                        playerIdsOf(participants, dmUserIds)
+                        playerIdsOf(participants, dmUserIds),
+                        cellFeet
                     )
                 ),
                 participants
@@ -297,7 +302,7 @@ export function deriveMazeView({
         own,
         participants,
         grid,
-        mazeLitScene(map, grid, participants)
+        mazeLitScene(map, grid, participants, cellFeet)
     );
 
     const disguiseOf = disguiseSeenBy(pairs, own.map(idOf));

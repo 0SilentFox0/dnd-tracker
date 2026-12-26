@@ -52,7 +52,13 @@ const sleeper = flag(placed('zzz', { at: { x: 9, y: 2 } }), { dormant: true });
 const all = [hero, otherHero, near, far, sleeper];
 
 const playerView = () =>
-    deriveMazeView({ map, participants: all, userId: 'u1', isDM: false });
+    deriveMazeView({
+        map,
+        participants: all,
+        userId: 'u1',
+        isDM: false,
+        cellFeet: 5,
+    });
 
 const action = (
     actorId: string,
@@ -116,6 +122,7 @@ describe('maskMazeScene — гравець бачить лише своїх і �
                     participants: all,
                     userId: 'dm',
                     isDM: true,
+                    cellFeet: 5,
                 })
             )
         ).toBe(scene);
@@ -127,6 +134,7 @@ describe('maskMazeScene — гравець бачить лише своїх і �
                     participants: all,
                     userId: 'nobody',
                     isDM: false,
+                    cellFeet: 5,
                 })
             )
         ).toBe(scene);
@@ -266,6 +274,7 @@ describe('журнал і FX гравця в лабіринті', () => {
                     participants: all,
                     userId: 'dm',
                     isDM: true,
+                    cellFeet: 5,
                 }),
                 e
             )
@@ -308,6 +317,7 @@ describe('непритомний герой лишає гравця гравце
             participants: [down, otherHero, near, far],
             userId: 'u1',
             isDM: false,
+            cellFeet: 5,
         })!;
 
         expect(v.role).toBe('player');
@@ -330,6 +340,7 @@ describe('непритомний герой лишає гравця гравце
                 participants: [dead, otherHero],
                 userId: 'u1',
                 isDM: false,
+                cellFeet: 5,
             })!.role
         ).toBe('spectator');
     });
@@ -364,7 +375,13 @@ describe('журнал лабіринту: перетасовку не бачи�
     const empty = mazeMap({}, 12);
 
     const viewOf = (userId: string, isDM = false) =>
-        deriveMazeView({ map: empty, participants: [hero], userId, isDM });
+        deriveMazeView({
+            map: empty,
+            participants: [hero],
+            userId,
+            isDM,
+            cellFeet: 5,
+        });
 
     it('ДМ бачить інші події ДМа, але не перетасовку', () => {
         expect(ids(maskMazeScene(scene, viewOf('dm', true)))).toEqual([
@@ -395,9 +412,7 @@ describe('the shared entry of those who sit out', () => {
             { participantId: 'near', participantName: 'Rat' },
             { participantId: 'far', participantName: 'Ogre' },
         ],
-        log: [
-            textRef('battleLog.turn.skipAsleepMany', { names: 'Rat, Ogre' }),
-        ],
+        log: [textRef('battleLog.turn.skipAsleepMany', { names: 'Rat, Ogre' })],
         resultText: 'Rat, Ogre are asleep',
     });
 

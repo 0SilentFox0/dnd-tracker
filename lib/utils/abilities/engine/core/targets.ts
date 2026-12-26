@@ -1,12 +1,19 @@
 import { eventActorId, eventTargetIds } from './events';
-import { findParticipant, isActive, isDormant, isTargetable } from './participants';
+import {
+    findParticipant,
+    isActive,
+    isDormant,
+    isTargetable,
+} from './participants';
 
 import type { AbilityTarget } from '@/lib/utils/abilities/schema';
+import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import { gridOf } from '@/lib/utils/battle/grid/geometry';
 import { nearestTo } from '@/lib/utils/battle/grid/nearest';
 import { wallsAllowSight } from '@/lib/utils/battle/grid/sight';
 import { modeSees } from '@/lib/utils/battle/modes/engine';
 import { canInteract } from '@/lib/utils/battle/participant/off-map';
+import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { AbilityEvent, ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
@@ -19,10 +26,12 @@ export function resolveTargetIds(
     {
         map,
         ability,
+        rules,
     }: {
         map?: BattleMapConfig | null;
         ability?: Pick<ResolvedAbility, 'grantedBy'>;
-    } = {}
+        rules: Pick<Ruleset, 'system'>;
+    }
 ): string[] {
     const owner = findParticipant(ps, ownerId);
 
@@ -36,7 +45,8 @@ export function resolveTargetIds(
     const reachable = (p: BattleParticipant) =>
         targetableInPlay(p) &&
         (p.basicInfo.side === side ||
-            (modeSees(map, owner, p, ps) && wallsAllowSight(map, owner, p)));
+            (modeSees(map, owner, p, cellFeetOf(rules), ps) &&
+                wallsAllowSight(map, owner, p, cellFeetOf(rules))));
 
     switch (target ?? 'self') {
         case 'self':
@@ -49,7 +59,10 @@ export function resolveTargetIds(
             return actor ? [actor] : [];
         }
         case 'grantSource': {
-            const caster = findParticipant(ps, ability?.grantedBy?.casterId ?? '');
+            const caster = findParticipant(
+                ps,
+                ability?.grantedBy?.casterId ?? ''
+            );
 
             return caster && isActive(caster) ? [caster.basicInfo.id] : [];
         }
@@ -65,7 +78,9 @@ export function resolveTargetIds(
 
             const from = findParticipant(ps, taken[0] ?? '');
 
-            const pick = from ? nearestTo(from, others, gridOf(map)) : others[0];
+            const pick = from
+                ? nearestTo(from, others, gridOf(map))
+                : others[0];
 
             return pick ? [pick.basicInfo.id] : [];
         }

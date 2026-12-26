@@ -14,7 +14,7 @@ export function useCarriedLights(
     participants: BattleParticipant[],
     emitters: LightEmitter[],
     map: Pick<BattleMapConfig, 'gridType'>,
-    cellFeet?: number
+    cellFeet: number | undefined
 ): MapLight[] {
     const { gridType } = map;
 
@@ -27,7 +27,8 @@ export function useCarriedLights(
     );
 
     return useMemo(
-        () => (serialized === '[]' ? NONE : (JSON.parse(serialized) as MapLight[])),
+        () =>
+            serialized === '[]' ? NONE : (JSON.parse(serialized) as MapLight[]),
         [serialized]
     );
 }

@@ -7,7 +7,12 @@ import type { CanSeeScene } from '@/lib/utils/battle/vision/can-see';
 import { lightEmitters } from '@/lib/utils/battle/vision/emitters';
 import { hasLightData } from '@/lib/utils/battle/vision/sight';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, GridPoint, MapLight, MazeConfig } from '@/types/battle-grid';
+import type {
+    BattleMapConfig,
+    GridPoint,
+    MapLight,
+    MazeConfig,
+} from '@/types/battle-grid';
 
 /** Lamps from `look.lights` plus auto lights from emissive floor cells (lava). */
 export const mazeLightSources = (grid: MazeGrid): readonly MapLight[] =>
@@ -59,13 +64,15 @@ export function mazeLitCells(grid: MazeGrid): ReadonlySet<string> {
 export function mazeLitScene(
     map: BattleMapConfig | null | undefined,
     grid: MazeGrid,
-    participants: BattleParticipant[]
+    participants: BattleParticipant[],
+    cellFeet: number
 ): CanSeeScene {
     const lit = mazeLitCells(grid);
 
     return {
         map,
         participants,
+        cellFeet,
         emitters: hasLightData(map) ? lightEmitters(participants, map) : [],
         staticLit: (c) => lit.has(cellKey(c)),
     };

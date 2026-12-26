@@ -43,10 +43,10 @@ describe('hex walls in mechanics', () => {
 
         const enemy = placed('e', { at: at(3, 1) });
 
-        expect(wallsAllowSight(hexMap(), viewer, enemy)).toBe(true);
-        expect(wallsAllowSight(hexMap({ walls: [wall] }), viewer, enemy)).toBe(
-            false
-        );
+        expect(wallsAllowSight(hexMap(), viewer, enemy, 5)).toBe(true);
+        expect(
+            wallsAllowSight(hexMap({ walls: [wall] }), viewer, enemy, 5)
+        ).toBe(false);
     });
 
     it('wall breaks adjacency', () => {

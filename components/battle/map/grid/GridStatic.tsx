@@ -167,7 +167,7 @@ interface GridStaticProps {
     rotated: boolean;
     showBlocked?: boolean;
     hazardFx?: boolean;
-    light?: { emitters: readonly LightEmitter[]; cellFeet?: number };
+    light?: { emitters: readonly LightEmitter[]; cellFeet: number };
 }
 
 const NO_EMITTERS: readonly LightEmitter[] = [];
@@ -198,7 +198,7 @@ export const GridStatic = memo(function GridStatic({
                 },
                 light?.emitters ?? NO_EMITTERS,
                 window,
-                light?.cellFeet
+                light?.cellFeet ?? 0
             ),
         [
             map.cols,

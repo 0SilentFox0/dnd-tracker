@@ -92,6 +92,7 @@ export interface ModeEngineHooks<C> {
         map: BattleMapConfig;
         viewer: BattleParticipant;
         target: BattleParticipant;
+        cellFeet: number;
         participants?: BattleParticipant[];
     }): boolean;
     /** Whom the mode shows to none of the players `userIds`: the rule of its client view, the server sends no place of these. */
@@ -100,6 +101,7 @@ export interface ModeEngineHooks<C> {
         map: BattleMapConfig;
         participants: BattleParticipant[];
         userIds: readonly (string | null)[];
+        cellFeet: number;
     }): ReadonlySet<string>;
     /** The config as the players `userIds` may know it; every key is always there, or a change of it sends the whole map */
     forPlayer?(args: {
@@ -130,6 +132,7 @@ export interface ModeEngineHooks<C> {
         map: BattleMapConfig;
         caster: BattleParticipant;
         targets: BattleParticipant[];
+        cellFeet: number;
         participants?: BattleParticipant[];
     }): LogLine | null;
     meleeBlockedText?(args: {

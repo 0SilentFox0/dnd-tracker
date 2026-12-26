@@ -19,6 +19,7 @@ export function modeSees(
     map: MapArg,
     viewer: BattleParticipant,
     target: BattleParticipant,
+    cellFeet: number,
     participants?: BattleParticipant[]
 ): boolean {
     const active = activeModeWithConfig(map);
@@ -31,7 +32,8 @@ export function modeSees(
                 map,
                 viewer,
                 target,
-                participants && sightEnvOf(map, participants)
+                cellFeet,
+                participants && sightEnvOf(map, participants, cellFeet)
             )
         );
 
@@ -41,6 +43,7 @@ export function modeSees(
             map: active.map,
             viewer,
             target,
+            cellFeet,
             participants,
         }) ?? true
     );
@@ -51,7 +54,8 @@ const NOBODY: ReadonlySet<string> = new Set();
 export function modeUnseenIds(
     map: MapArg,
     participants: BattleParticipant[],
-    userIds: readonly (string | null)[]
+    userIds: readonly (string | null)[],
+    cellFeet: number
 ): ReadonlySet<string> {
     const active = activeModeWithConfig(map);
 
@@ -61,6 +65,7 @@ export function modeUnseenIds(
             map: active.map,
             participants,
             userIds,
+            cellFeet,
         }) ?? NOBODY
     );
 }
@@ -140,6 +145,7 @@ export function modeTargetHiddenText(
     map: MapArg,
     caster: BattleParticipant,
     targets: BattleParticipant[],
+    cellFeet: number,
     participants?: BattleParticipant[]
 ): LogLine | null {
     const active = activeModeWithConfig(map);
@@ -149,14 +155,14 @@ export function modeTargetHiddenText(
 
         const env =
             participants && isDimmed(map)
-                ? sightEnvOf(map, participants)
+                ? sightEnvOf(map, participants, cellFeet)
                 : undefined;
 
         return targets.some(
             (t) =>
                 t.basicInfo.side !== caster.basicInfo.side &&
                 !isBlindTarget(caster, t, participants ?? targets) &&
-                !litSees(map, caster, t, env)
+                !litSees(map, caster, t, cellFeet, env)
         )
             ? textRef(LIGHT_TEXTS.targetOutOfSight)
             : null;
@@ -168,6 +174,7 @@ export function modeTargetHiddenText(
             map: active.map,
             caster,
             targets,
+            cellFeet,
             participants,
         }) ?? null
     );
@@ -223,7 +230,8 @@ export function modeSightedTargets(
     map: MapArg,
     ps: BattleParticipant[],
     caster: BattleParticipant,
-    ids: string[]
+    ids: string[],
+    cellFeet: number
 ): string[] {
     if (!map) return ids;
 
@@ -235,7 +243,7 @@ export function modeSightedTargets(
         return (
             !p ||
             p.basicInfo.side === caster.basicInfo.side ||
-            modeSees(map, caster, p, ps)
+            modeSees(map, caster, p, cellFeet, ps)
         );
     });
 }

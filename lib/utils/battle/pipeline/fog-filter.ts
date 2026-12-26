@@ -6,6 +6,7 @@ import {
     partySightOf,
 } from '@/lib/utils/battle/fog/party-sight';
 import { placeOf, withoutPosition } from '@/lib/utils/battle/fog/place';
+import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import { cellKey, gridOf } from '@/lib/utils/battle/grid/geometry';
 import { cellsOf } from '@/lib/utils/battle/grid/occupancy';
 import { diffRecord } from '@/lib/utils/battle/grid/record-diff';
@@ -34,13 +35,14 @@ export interface DeltaFog {
 }
 
 export const fogContextOf = (
-    meta: Pick<LoadedBattle['meta'], 'map' | 'mapState' | 'dmUserIds'>
+    meta: Pick<LoadedBattle['meta'], 'map' | 'mapState' | 'dmUserIds' | 'rules'>
 ): FogContext => ({
     map: meta.map,
     fog: meta.mapState?.fog,
     doors: meta.mapState?.doors,
     removedEdges: meta.mapState?.removedEdges,
     dmUserIds: meta.dmUserIds ?? null,
+    cellFeet: cellFeetOf(meta.rules),
 });
 
 type SceneDelta = ClientBattleDelta['scene'];

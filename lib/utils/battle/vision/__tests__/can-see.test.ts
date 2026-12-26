@@ -17,14 +17,18 @@ const dark = testMap(12, 12, { ambientLight: 'darkness' });
 const sceneOf = (
     viewer: ReturnType<typeof placed>,
     extra: Partial<Parameters<typeof canSee>[2]> = {}
-) => ({ ...sightEnvOf(dark, [viewer]), ...extra });
+) => ({ ...sightEnvOf(dark, [viewer], 5), ...extra });
 
 describe('canSee', () => {
     it('a map without ambient light data is fully lit', () => {
         const viewer = placed('v', { at: { x: 0, y: 0 } });
 
         expect(
-            canSee(viewer, { x: 9, y: 0 }, sightEnvOf(testMap(12, 12), [viewer]))
+            canSee(
+                viewer,
+                { x: 9, y: 0 },
+                sightEnvOf(testMap(12, 12), [viewer], 5)
+            )
         ).toBe(true);
     });
 
@@ -41,22 +45,36 @@ describe('canSee', () => {
 
         const lit = (c: { x: number; y: number }) => c.x === 5;
 
-        expect(canSee(viewer, { x: 5, y: 0 }, sceneOf(viewer, { staticLit: lit }))).toBe(true);
-        expect(canSee(viewer, { x: 6, y: 0 }, sceneOf(viewer, { staticLit: lit }))).toBe(false);
+        expect(
+            canSee(viewer, { x: 5, y: 0 }, sceneOf(viewer, { staticLit: lit }))
+        ).toBe(true);
+        expect(
+            canSee(viewer, { x: 6, y: 0 }, sceneOf(viewer, { staticLit: lit }))
+        ).toBe(false);
     });
 
     it('darkvision reaches its range in feet and no further', () => {
-        const viewer = placed('v', { at: { x: 0, y: 0 }, abilities: [sense('darkvision', 30)] });
+        const viewer = placed('v', {
+            at: { x: 0, y: 0 },
+            abilities: [sense('darkvision', 30)],
+        });
 
         expect(canSee(viewer, { x: 6, y: 0 }, sceneOf(viewer))).toBe(true);
         expect(canSee(viewer, { x: 7, y: 0 }, sceneOf(viewer))).toBe(false);
     });
 
     it('geometry blocks even a lit or darkvision-reachable cell', () => {
-        const viewer = placed('v', { at: { x: 0, y: 0 }, abilities: [sense('darkvision', 60)] });
+        const viewer = placed('v', {
+            at: { x: 0, y: 0 },
+            abilities: [sense('darkvision', 60)],
+        });
 
         expect(
-            canSee(viewer, { x: 4, y: 0 }, sceneOf(viewer, { inView: () => false, staticLit: () => true }))
+            canSee(
+                viewer,
+                { x: 4, y: 0 },
+                sceneOf(viewer, { inView: () => false, staticLit: () => true })
+            )
         ).toBe(false);
     });
 
@@ -66,10 +84,21 @@ describe('canSee', () => {
             terrain: { '4:0': { kind: 'hazard', light: 'darkness' } },
         });
 
-        const viewer = placed('v', { at: { x: 0, y: 0 }, abilities: [sense('darkvision', 60)] });
+        const viewer = placed('v', {
+            at: { x: 0, y: 0 },
+            abilities: [sense('darkvision', 60)],
+        });
 
         expect(
-            canSee(viewer, { x: 4, y: 0 }, { ...sightEnvOf(map, [viewer]), staticLit: () => true })
+            canSee(
+                viewer,
+                { x: 4, y: 0 },
+                {
+                    ...sightEnvOf(map, [viewer], 5),
+                    staticLit: () => true,
+                    cellFeet: 5,
+                }
+            )
         ).toBe(false);
     });
 

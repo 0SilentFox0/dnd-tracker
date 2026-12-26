@@ -402,6 +402,7 @@ describe('spellTerrainEffects', () => {
             targetIds: [],
             cells: ['3:0'],
             round: 2,
+            cellFeet: 5,
         }) as BattleMapConfig;
 
         expect(map.terrain?.['3:0']).toMatchObject({
@@ -437,6 +438,7 @@ describe('spellTerrainEffects', () => {
                 targetIds: [],
                 cells: ['3:0'],
                 round: 1,
+                cellFeet: 5,
             })
         ).toBeNull();
     });
@@ -459,6 +461,7 @@ describe('spellTerrainEffects', () => {
             targetIds: ['foe'],
             cells: undefined,
             round: 1,
+            cellFeet: 5,
         }) as BattleMapConfig;
 
         expect(Object.keys(map.terrain ?? {}).sort()).toEqual([

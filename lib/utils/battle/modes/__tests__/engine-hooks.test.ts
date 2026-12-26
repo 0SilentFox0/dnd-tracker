@@ -90,10 +90,16 @@ describe('хуки рушія в ядрі', () => {
         const event = { type: 'turnStart' } as never;
 
         expect(
-            resolveTargetIds('allEnemies', 'h', event, ps, { map: withMode })
+            resolveTargetIds('allEnemies', 'h', event, ps, {
+                map: withMode,
+                rules: DEFAULT_RULES,
+            })
         ).toEqual(['seen']);
         expect(
-            resolveTargetIds('allEnemies', 'h', event, ps, { map: plain })
+            resolveTargetIds('allEnemies', 'h', event, ps, {
+                map: plain,
+                rules: DEFAULT_RULES,
+            })
         ).toEqual(['seen', 'hidden']);
     });
 
@@ -154,12 +160,12 @@ describe('хуки рушія в ядрі', () => {
 
         const ids = ['h', 'seen', 'hidden', 'ghost'];
 
-        expect(modeSightedTargets(withMode, ps, hero, ids)).toEqual([
+        expect(modeSightedTargets(withMode, ps, hero, ids, 5)).toEqual([
             'h',
             'seen',
             'ghost',
         ]);
-        expect(modeSightedTargets(plain, ps, hero, ids)).toEqual(ids);
+        expect(modeSightedTargets(plain, ps, hero, ids, 5)).toEqual(ids);
     });
 
     it('modeWalls: ребра режиму; без режиму порожньо', () => {

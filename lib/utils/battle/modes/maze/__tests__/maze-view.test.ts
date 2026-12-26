@@ -69,6 +69,7 @@ describe('deriveMazeView', () => {
                 participants: all,
                 userId: 'u1',
                 isDM: false,
+                cellFeet: 5,
             })
         ).toBeNull();
     });
@@ -79,6 +80,7 @@ describe('deriveMazeView', () => {
             participants: all,
             userId: 'u1',
             isDM: false,
+            cellFeet: 5,
         })!;
 
         expect(v.role).toBe('player');
@@ -101,6 +103,7 @@ describe('deriveMazeView', () => {
             participants: [...all, second],
             userId: 'u1',
             isDM: false,
+            cellFeet: 5,
         })!;
 
         expect(v.cells!.has('8:8')).toBe(true);
@@ -117,6 +120,7 @@ describe('deriveMazeView', () => {
                 participants: all,
                 userId: 'u1',
                 isDM: false,
+                cellFeet: 5,
             })!.dark
         ).toBe(true);
         expect(
@@ -125,6 +129,7 @@ describe('deriveMazeView', () => {
                 participants: all,
                 userId: 'u1',
                 isDM: true,
+                cellFeet: 5,
             })!.dark
         ).toBe(false);
         expect(
@@ -133,6 +138,7 @@ describe('deriveMazeView', () => {
                 participants: all,
                 userId: 'u1',
                 isDM: true,
+                cellFeet: 5,
             })!.mazeDark
         ).toBe(true);
     });
@@ -143,6 +149,7 @@ describe('deriveMazeView', () => {
             participants: all,
             userId: 'nobody',
             isDM: false,
+            cellFeet: 5,
         })!;
 
         expect(v.role).toBe('spectator');
@@ -163,6 +170,7 @@ describe('deriveMazeView', () => {
                 participants: out,
                 userId: 'u1',
                 isDM: false,
+                cellFeet: 5,
             })!.role
         ).toBe('spectator');
     });
@@ -173,6 +181,7 @@ describe('deriveMazeView', () => {
             participants: all,
             userId: 'dm',
             isDM: true,
+            cellFeet: 5,
         })!;
 
         expect(dm.role).toBe('dm');
@@ -186,6 +195,7 @@ describe('deriveMazeView', () => {
             userId: 'dm',
             isDM: true,
             asHeroId: 'a',
+            cellFeet: 5,
         })!;
 
         const player = deriveMazeView({
@@ -193,6 +203,7 @@ describe('deriveMazeView', () => {
             participants: all,
             userId: 'u1',
             isDM: false,
+            cellFeet: 5,
         })!;
 
         expect(eyes.role).toBe('player');
@@ -208,6 +219,7 @@ describe('deriveMazeView', () => {
             participants: all,
             userId: 'u1',
             isDM: false,
+            cellFeet: 5,
         })!;
 
         const order = [a, behindWall, seen, outOfCone].map((p) =>
@@ -245,6 +257,7 @@ describe('лабіринт: непритомні союзники', () => {
         participants: all,
         userId: 'u1',
         isDM: false,
+        cellFeet: 5,
     })!;
 
     it('непритомний союзник у полі зору видимий і є ціллю закляття воскресіння', () => {

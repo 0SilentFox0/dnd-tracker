@@ -6,6 +6,7 @@ import {
 } from '@/lib/utils/abilities/engine/core/participants';
 import { indifferentTowardIds } from '@/lib/utils/battle/conditions/indifferent';
 import { conditionSourceIds } from '@/lib/utils/battle/conditions/query';
+import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import { gridOf } from '@/lib/utils/battle/grid/geometry';
 import { isMeasurable } from '@/lib/utils/battle/grid/occupancy';
 import { sightedTargets, wallsAllowSight } from '@/lib/utils/battle/grid/sight';
@@ -61,12 +62,23 @@ function resolveSkillWidened(
     const skill = spellTargetingFor(ps, caster.basicInfo.id, spell);
 
     if (skill.mode === 'all') {
-        const all = sightedTargets(
-            map,
+        const everyone = skillAllTargets(
             ps,
             caster,
-            skillAllTargets(ps, caster, targeting.kind, map, spell.heals)
+            targeting.kind,
+            map,
+            spell.heals
         );
+
+        const all = live
+            ? sightedTargets(
+                  live.map,
+                  ps,
+                  caster,
+                  everyone,
+                  cellFeetOf(live.rules)
+              )
+            : everyone;
 
         return all.length > 0
             ? { ok: true, targetIds: all }
@@ -94,14 +106,15 @@ function pickedOrError(
     const { ps, caster, map, live, chosenIds, mapCtx } = ctx;
 
     // the other kinds take whoever they reach, the sent ids choose nobody
-    const unseen = PICKED_KINDS.has(targeting.kind) ? mapCtx?.unseen : undefined;
+    const unseen = PICKED_KINDS.has(targeting.kind)
+        ? mapCtx?.unseen
+        : undefined;
 
     const chosen = [...new Set(chosenIds)].map((id) =>
         unseen?.has(id) ? undefined : findParticipant(ps, id)
     );
 
-    if (chosen.some((p) => !p))
-        return fail(TARGET_MISSING);
+    if (chosen.some((p) => !p)) return fail(TARGET_MISSING);
 
     const picked = chosen as BattleParticipant[];
 
@@ -125,16 +138,24 @@ function pickedOrError(
         return fail(textRef('battleActions.spell.target.targetOutOfRange'));
 
     const hidden =
-        map && PICKED_KINDS.has(targeting.kind)
-            ? modeTargetHiddenText(map, caster, picked, ps)
+        live && PICKED_KINDS.has(targeting.kind)
+            ? modeTargetHiddenText(
+                  live.map,
+                  caster,
+                  picked,
+                  cellFeetOf(live.rules),
+                  ps
+              )
             : null;
 
     if (hidden) return fail(hidden);
 
     if (
-        map &&
+        live &&
         (targeting.kind === 'ally' || targeting.kind === 'enemy') &&
-        picked.some((p) => !wallsAllowSight(map, caster, p))
+        picked.some(
+            (p) => !wallsAllowSight(live.map, caster, p, cellFeetOf(live.rules))
+        )
     )
         return fail(textRef(REJECT.targetUnreachable));
 

@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { fogHiddenIds, fogSightOfPlayers, fogViewOf } from '../participant-visibility';
+import {
+    fogHiddenIds,
+    fogSightOfPlayers,
+    fogViewOf,
+} from '../participant-visibility';
 
 import { EffectMarker, ParticipantSide } from '@/lib/constants/battle';
 import { CONTROLLED_BY_DM } from '@/lib/constants/characters';
@@ -51,8 +55,16 @@ describe('players with different vision on one map', () => {
         token('near-b', CONTROLLED_BY_DM, { x: 9, y: 2 }, ENEMY),
     ];
 
-    const seenBy = (map: BattleMapConfig, viewerId: string, shareAllies = false) =>
-        fogViewOf({ map, fog: FOG, dmUserIds: null }, order, { viewerId, isDM: false, shareAllies });
+    const seenBy = (
+        map: BattleMapConfig,
+        viewerId: string,
+        shareAllies = false
+    ) =>
+        fogViewOf({ map, fog: FOG, dmUserIds: null, cellFeet: 5 }, order, {
+            viewerId,
+            isDM: false,
+            shareAllies,
+        });
 
     it('what one player sees never reaches the other, whoever is asked first', () => {
         for (const first of ['ann', 'bob']) {
@@ -60,8 +72,14 @@ describe('players with different vision on one map', () => {
 
             seenBy(map, first);
 
-            expect(ids(seenBy(map, 'ann').visibleIds)).toEqual(['a1', 'near-a']);
-            expect(ids(seenBy(map, 'bob').visibleIds)).toEqual(['b1', 'near-b']);
+            expect(ids(seenBy(map, 'ann').visibleIds)).toEqual([
+                'a1',
+                'near-a',
+            ]);
+            expect(ids(seenBy(map, 'bob').visibleIds)).toEqual([
+                'b1',
+                'near-b',
+            ]);
             expect(seenBy(map, 'ann').visible.has('8:2')).toBe(false);
             expect(seenBy(map, 'bob').visible.has('3:2')).toBe(false);
         }
@@ -70,9 +88,22 @@ describe('players with different vision on one map', () => {
     it('a shared view does not widen a later private one', () => {
         const map = rooms();
 
-        expect(ids(seenBy(map, 'ann', true).visibleIds)).toEqual(['a1', 'b1', 'near-a', 'near-b']);
+        expect(ids(seenBy(map, 'ann', true).visibleIds)).toEqual([
+            'a1',
+            'b1',
+            'near-a',
+            'near-b',
+        ]);
         expect(ids(seenBy(map, 'ann').visibleIds)).toEqual(['a1', 'near-a']);
-        expect(ids(fogHiddenIds({ map, fog: FOG, dmUserIds: null }, order, ['bob']))).toEqual(['a1', 'near-a']);
+        expect(
+            ids(
+                fogHiddenIds(
+                    { map, fog: FOG, dmUserIds: null, cellFeet: 5 },
+                    order,
+                    ['bob']
+                )
+            )
+        ).toEqual(['a1', 'near-a']);
     });
 
     it('an illusion studied by one side hides the target from the other on the same cell', () => {
@@ -80,7 +111,11 @@ describe('players with different vision on one map', () => {
             terrain: Object.fromEntries(
                 [0, 1, 2, 3, 4].map((y) => [
                     `5:${y}`,
-                    { kind: 'hazard' as const, zoneId: 'ill', blocksSight: true },
+                    {
+                        kind: 'hazard' as const,
+                        zoneId: 'ill',
+                        blocksSight: true,
+                    },
                 ])
             ),
             spellZones: {
@@ -103,9 +138,16 @@ describe('players with different vision on one map', () => {
         ];
 
         const see = (viewerId: string) =>
-            fogViewOf({ map, fog: FOG, dmUserIds: null }, both, { viewerId, isDM: false }).visibleIds.has('far');
+            fogViewOf({ map, fog: FOG, dmUserIds: null, cellFeet: 5 }, both, {
+                viewerId,
+                isDM: false,
+            }).visibleIds.has('far');
 
-        expect([see('ann'), see('eve'), see('ann')]).toEqual([true, false, true]);
+        expect([see('ann'), see('eve'), see('ann')]).toEqual([
+            true,
+            false,
+            true,
+        ]);
     });
 });
 
@@ -120,19 +162,36 @@ describe('fogSightOfPlayers', () => {
 
         const open = rooms({ doors: { '5:2:e': { open: true } } });
 
-        const hidden = (map: BattleMapConfig) => ids(fogSightOfPlayers({ map, fog: FOG, dmUserIds: null }, order).hiddenIds);
+        const hidden = (map: BattleMapConfig) =>
+            ids(
+                fogSightOfPlayers(
+                    { map, fog: FOG, dmUserIds: null, cellFeet: 5 },
+                    order
+                ).hiddenIds
+            );
 
-        expect([hidden(shut), hidden(open), hidden(shut)]).toEqual([['foe'], [], ['foe']]);
+        expect([hidden(shut), hidden(open), hidden(shut)]).toEqual([
+            ['foe'],
+            [],
+            ['foe'],
+        ]);
     });
 
     it('equals the union of every player asked alone', () => {
-        const rng = ((s: number) => () => (s = (s * 48271) % 2147483647) / 2147483647)(11);
+        const rng = (
+            (s: number) => () =>
+                (s = (s * 48271) % 2147483647) / 2147483647
+        )(11);
 
         const roll = (n: number) => Math.floor(rng() * n);
 
-        const hiddenEffect = makeEffect('h', { effects: [{ type: EffectMarker.HIDDEN }] as never });
+        const hiddenEffect = makeEffect('h', {
+            effects: [{ type: EffectMarker.HIDDEN }] as never,
+        });
 
-        const ethereal = makeEffect('o', { offMap: { mode: 'ethereal' } as never });
+        const ethereal = makeEffect('o', {
+            offMap: { mode: 'ethereal' } as never,
+        });
 
         for (let round = 0; round < 60; round++) {
             const owners = ['ann', 'bob', 'cid', CONTROLLED_BY_DM];
@@ -148,7 +207,10 @@ describe('fogSightOfPlayers', () => {
             );
 
             const map = testMap(12, 8, {
-                walls: Array.from({ length: 14 }, () => `${roll(11)}:${roll(7)}:${roll(2) ? 'e' : 's'}`),
+                walls: Array.from(
+                    { length: 14 },
+                    () => `${roll(11)}:${roll(7)}:${roll(2) ? 'e' : 's'}`
+                ),
                 sensors: {
                     eye: {
                         casterId: `p${roll(9)}`,
@@ -163,7 +225,12 @@ describe('fogSightOfPlayers', () => {
                 },
             });
 
-            const ctx = { map, fog: { ...FOG, visionRadius: 3 }, dmUserIds: null };
+            const ctx = {
+                map,
+                fog: { ...FOG, visionRadius: 3 },
+                dmUserIds: null,
+                cellFeet: 5,
+            };
 
             const players = [
                 ...new Set(order.map((p) => p.basicInfo.controlledBy)),
@@ -183,7 +250,9 @@ describe('fogSightOfPlayers', () => {
                 .map((p) => p.basicInfo.id)
                 .filter((id) => !alone.some((seen) => seen.has(id)));
 
-            expect(ids(fogSightOfPlayers(ctx, order).hiddenIds)).toEqual(unseen.sort());
+            expect(ids(fogSightOfPlayers(ctx, order).hiddenIds)).toEqual(
+                unseen.sort()
+            );
         }
     });
 });

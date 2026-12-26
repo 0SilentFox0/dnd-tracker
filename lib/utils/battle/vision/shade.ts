@@ -21,7 +21,7 @@ export function lightShade(
     map: ShadeMap,
     emitters: readonly LightEmitter[],
     window: GridWindow | null,
-    cellFeet = 5
+    cellFeet: number
 ): LightShade {
     const ambient = map.ambientLight ?? 'bright';
 

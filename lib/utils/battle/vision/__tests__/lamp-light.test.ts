@@ -76,7 +76,9 @@ describe('a lamp of the map lights for the rules too', () => {
     it('an enemy in its light is attacked without disadvantage, one outside with it', () => {
         const map = dark({ lights: [lamp(8, 5)] });
 
-        expect(reasons(map, hero, foe({ x: 7, y: 5 })).disadvantage).toEqual([]);
+        expect(reasons(map, hero, foe({ x: 7, y: 5 })).disadvantage).toEqual(
+            []
+        );
         expect(
             reasons(map, hero, foe({ x: 5, y: 5 })).disadvantage
         ).toHaveLength(1);
@@ -86,7 +88,9 @@ describe('a lamp of the map lights for the rules too', () => {
         const map = dark({ lights: [lamp(2, 5)] });
 
         expect(reasons(map, hero, foe({ x: 7, y: 5 })).advantage).toEqual([]);
-        expect(reasons(map, foe({ x: 7, y: 5 }), hero).advantage).toHaveLength(1);
+        expect(reasons(map, foe({ x: 7, y: 5 }), hero).advantage).toHaveLength(
+            1
+        );
     });
 
     it('its light does not go through a wall or into magical darkness', () => {
@@ -123,10 +127,9 @@ describe('a lamp of the map lights for the rules too', () => {
 
         const cells = Array.from({ length: 7 }, (_, i) =>
             [3, 4, 5, 6, 7].map((y) => ({ x: i + 5, y }))
-        )
-            .flat();
+        ).flat();
 
-        const lit = cells.filter((c) => modeSees(map, viewer, foe(c)));
+        const lit = cells.filter((c) => modeSees(map, viewer, foe(c), 5));
 
         expect(lit.length).toBeGreaterThan(2);
         expect(lit.length).toBeLessThan(cells.length);
@@ -142,22 +145,35 @@ describe('a lamp of the map lights for the rules too', () => {
         );
 
         expect(unlit.length).toBeGreaterThan(5);
-        for (const c of unlit) expect(modeSees(map, viewer, foe(c))).toBe(false);
+        for (const c of unlit)
+            expect(modeSees(map, viewer, foe(c), 5)).toBe(false);
     });
 
     it('the source of a fright is seen in it', () => {
         const source = foe({ x: 7, y: 5 });
 
-        expect(seesFrightSource(dark(), hero, source)).toBe(false);
         expect(
-            seesFrightSource(dark({ lights: [lamp(8, 5)] }), hero, source)
+            seesFrightSource(dark(), hero, source, undefined, { cellFeet: 5 })
+        ).toBe(false);
+        expect(
+            seesFrightSource(
+                dark({ lights: [lamp(8, 5)] }),
+                hero,
+                source,
+                undefined,
+                { cellFeet: 5 }
+            )
         ).toBe(true);
     });
 
     it.each(['dim', 'darkness'] as const)(
         'a condition on the light reads it as dim: %s',
         (level) => {
-            const condition: Condition = { type: 'inLight', who: 'self', level };
+            const condition: Condition = {
+                type: 'inLight',
+                who: 'self',
+                level,
+            };
 
             const map = dark({ lights: [lamp(2, 5)] });
 
@@ -198,7 +214,7 @@ describe('an enemy lit by somebody the players do not see', () => {
     });
 
     const sightOf = (on: BattleMapConfig) =>
-        partySightOf({ map: on, dmUserIds: null }, [
+        partySightOf({ map: on, dmUserIds: null, cellFeet: 5 }, [
             of(hero, 'player'),
             of(foe({ x: 7, y: 5 }), 'dm'),
             of(carrier, 'dm'),

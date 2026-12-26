@@ -47,7 +47,8 @@ describe('target everyone', () => {
                 'everyone',
                 'o',
                 { type: 'action', actorId: 'o', abilityKey: 'k' },
-                ps
+                ps,
+                { rules: DEFAULT_RULES }
             )
         ).toEqual(['o', 'a', 'e']);
     });

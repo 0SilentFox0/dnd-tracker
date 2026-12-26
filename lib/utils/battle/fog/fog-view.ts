@@ -1,7 +1,11 @@
 import { EffectMarker } from '@/lib/constants/battle';
 import { isEscaped } from '@/lib/utils/abilities/engine/core/participants';
 import type { ResolvedSensor } from '@/lib/utils/battle/fog/sensors';
-import { cellDistance, cellKey, gridOf } from '@/lib/utils/battle/grid/geometry';
+import {
+    cellDistance,
+    cellKey,
+    gridOf,
+} from '@/lib/utils/battle/grid/geometry';
 import { centreCell } from '@/lib/utils/battle/grid/map-scene';
 import { cellsOf, isFallen } from '@/lib/utils/battle/grid/occupancy';
 import { hasMapMode } from '@/lib/utils/battle/modes/registry';
@@ -10,13 +14,19 @@ import {
     isDmOwner,
 } from '@/lib/utils/battle/participant/control-ownership';
 import { isOffMap } from '@/lib/utils/battle/participant/off-map';
-import { hasIllusions, illusoryCellsFor } from '@/lib/utils/battle/vision/illusion';
+import {
+    hasIllusions,
+    illusoryCellsFor,
+} from '@/lib/utils/battle/vision/illusion';
 import {
     type Eyes,
     sidesOf,
     standsOnMap,
 } from '@/lib/utils/battle/vision/lookers';
-import { visibleFrom, visibleFromMany } from '@/lib/utils/battle/vision/shadowcast';
+import {
+    visibleFrom,
+    visibleFromMany,
+} from '@/lib/utils/battle/vision/shadowcast';
 import type { BattleParticipant } from '@/types/battle';
 import type {
     BattleMapConfig,
@@ -40,6 +50,7 @@ interface FogViewInput {
     explored?: ReadonlySet<string>;
     tileBlocksSight?: ReadonlySet<string>;
     sensors?: readonly ResolvedSensor[];
+    cellFeet: number;
 }
 
 export const fogView = ({
@@ -59,6 +70,41 @@ export const fogView = ({
         dmUserIds: null,
     });
 
+type SeenByInput = Pick<
+    FogViewInput,
+    'map' | 'participants' | 'radius' | 'tileBlocksSight' | 'cellFeet'
+> &
+    Pick<Eyes, 'sides'>;
+
+/** An illusion zone hides nothing from whoever sees through it, so then each viewer looks apart */
+function seenBy(
+    viewers: BattleParticipant[],
+    { map, participants, sides, radius, tileBlocksSight, cellFeet }: SeenByInput
+): Iterable<string> {
+    const grid = gridOf(map);
+
+    if (!hasIllusions(map))
+        return visibleFromMany(
+            map,
+            viewers.map((p) => centreCell(p, grid)),
+            radius,
+            tileBlocksSight
+        );
+
+    return viewers.flatMap((p) => [
+        ...visibleFromMany(
+            map,
+            [centreCell(p, grid)],
+            radius,
+            tileBlocksSight,
+            illusoryCellsFor(map, p, [...participants], {
+                bySide: sides.size > 0,
+                cellFeet,
+            })
+        ),
+    ]);
+}
+
 /** What at least one of `userIds` or of `sides` sees. One pass for all of them: allies share the same tokens. */
 export function fogViewOfAny({
     map,
@@ -73,6 +119,7 @@ export function fogViewOfAny({
     explored = new Set<string>(),
     tileBlocksSight,
     sensors = [],
+    cellFeet,
 }: FogViewInput & Eyes & { dmUserIds: DmIds }): FogViewResult {
     const visible = new Set<string>();
 
@@ -91,31 +138,18 @@ export function fogViewOfAny({
             for (let x = start; x < end; x++) visible.add(cellKey({ x, y }));
     } else {
         const viewers = participants.filter(
-            (p) =>
-                standsOnMap(p) &&
-                (isOwn(p) || sides.has(p.basicInfo.side))
+            (p) => standsOnMap(p) && (isOwn(p) || sides.has(p.basicInfo.side))
         );
 
-        const cells = hasIllusions(map)
-            ? viewers.flatMap((p) => [
-                  ...visibleFromMany(
-                      map,
-                      [centreCell(p, grid)],
-                      radius,
-                      tileBlocksSight,
-                      illusoryCellsFor(map, p, [...participants], {
-                          bySide: sides.size > 0,
-                      })
-                  ),
-              ])
-            : visibleFromMany(
-                  map,
-                  viewers.map((p) => centreCell(p, grid)),
-                  radius,
-                  tileBlocksSight
-              );
-
-        for (const cell of cells) visible.add(cell);
+        for (const cell of seenBy(viewers, {
+            map,
+            participants,
+            sides,
+            radius,
+            tileBlocksSight,
+            cellFeet,
+        }))
+            visible.add(cell);
     }
 
     const sensed = new Set<string>();

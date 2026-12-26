@@ -211,17 +211,18 @@ export async function runAbilityUse(
         ctx.participants,
         req.targetIds,
         {
+            ...ctx.meta,
             owner: participant,
             onMap: abilityOnMap(ctx.meta.map, participant),
-            map: ctx.meta.map,
         }
     );
 
     const id = participant.basicInfo.id;
 
-    const order = usage.spendFirst && !free
-        ? updateParticipant(ctx.participants, id, spend[trigger])
-        : ctx.participants;
+    const order =
+        usage.spendFirst && !free
+            ? updateParticipant(ctx.participants, id, spend[trigger])
+            : ctx.participants;
 
     const run = runAbilities(
         order,

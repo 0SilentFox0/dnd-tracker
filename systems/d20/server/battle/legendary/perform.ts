@@ -126,6 +126,7 @@ export async function performAbility({
             owner: actor,
             onMap: abilityOnMap(ctx.meta.map, actor),
             map: ctx.meta.map,
+            rules: ctx.meta.rules,
         }
     );
 

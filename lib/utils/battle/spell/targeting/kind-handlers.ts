@@ -3,6 +3,7 @@ import {
     isActive,
     isTargetable,
 } from '@/lib/utils/abilities/engine/core/participants';
+import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import { sightedTargets } from '@/lib/utils/battle/grid/sight';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
 import type { TargetingCtx } from '@/lib/utils/battle/spell/targeting/context';
@@ -28,7 +29,16 @@ const ids = (ctx: TargetingCtx, filter: (p: BattleParticipant) => boolean) =>
 const sighted = (
     ctx: TargetingCtx,
     filter: (p: BattleParticipant) => boolean
-) => sightedTargets(ctx.map, ctx.ps, ctx.caster, ids(ctx, filter));
+) =>
+    ctx.live
+        ? sightedTargets(
+              ctx.live.map,
+              ctx.ps,
+              ctx.caster,
+              ids(ctx, filter),
+              cellFeetOf(ctx.live.rules)
+          )
+        : ids(ctx, filter);
 
 const sideOf = (ctx: TargetingCtx) => ctx.caster.basicInfo.side;
 

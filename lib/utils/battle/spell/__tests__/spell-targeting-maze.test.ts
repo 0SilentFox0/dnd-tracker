@@ -86,7 +86,15 @@ const resolve = (
     ctx: SpellMapContext,
     list = ps,
     who = caster
-) => resolveSpellTargets(list, who, spell, resolveTargeting(targeting, null), chosen, ctx);
+) =>
+    resolveSpellTargets(
+        list,
+        who,
+        spell,
+        resolveTargeting(targeting, null),
+        chosen,
+        ctx
+    );
 
 describe('заклинання в лабіринті', () => {
     it('одиночна ціль: у полі зору — ок, позаду чи за стіною — відмова', () => {
@@ -264,7 +272,14 @@ const friendBehind = at('a2', { x: 3, y: 9 });
 const massPs = [caster, ahead, behind, friendBehind];
 
 const resolveMass = (targeting: SpellTargeting, ctx: SpellMapContext) =>
-    resolveSpellTargets(massPs, caster, spell, resolveTargeting(targeting, null), [], ctx);
+    resolveSpellTargets(
+        massPs,
+        caster,
+        spell,
+        resolveTargeting(targeting, null),
+        [],
+        ctx
+    );
 
 describe('масові заклинання в лабіринті — лише вороги в полі зору заклинателя', () => {
     it('«усі вороги»: ворог позаду не зачеплений; без лабіринту — усі', () => {
@@ -331,12 +346,15 @@ describe('масові вміння не зачіпають сплячих у л
             participantId: 'c',
         } as unknown as AbilityEvent;
 
-        expect(resolveTargetIds('allEnemies', 'c', event, list)).toEqual([
-            'e1',
-        ]);
-        expect(resolveTargetIds('everyone', 'c', event, list)).toEqual([
-            'c',
-            'e1',
-        ]);
+        expect(
+            resolveTargetIds('allEnemies', 'c', event, list, {
+                rules: DEFAULT_RULES,
+            })
+        ).toEqual(['e1']);
+        expect(
+            resolveTargetIds('everyone', 'c', event, list, {
+                rules: DEFAULT_RULES,
+            })
+        ).toEqual(['c', 'e1']);
     });
 });

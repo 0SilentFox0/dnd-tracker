@@ -49,7 +49,9 @@ export const mazeMode: MapModeDefinition<MazeConfig> = {
         placeAll: ({ map, config, participants }) => {
             const grid = mazeGridOf({ ...map, maze: config });
 
-            return grid ? placeMazeParticipants(grid, participants) : participants;
+            return grid
+                ? placeMazeParticipants(grid, participants)
+                : participants;
         },
         placeOne: ({ map, config, participants, mover, to }) => {
             const grid = { ...map, maze: config };
@@ -92,10 +94,10 @@ export const mazeMode: MapModeDefinition<MazeConfig> = {
             )
                 ? true
                 : undefined,
-        sees: ({ map, viewer, target, participants }) =>
-            seesTargetLit(map, viewer, target, participants),
-        unseenIds: ({ map, participants, userIds }) =>
-            mazeUnseenIds(map, participants, userIds),
+        sees: ({ map, viewer, target, cellFeet, participants }) =>
+            seesTargetLit(map, viewer, target, cellFeet, participants),
+        unseenIds: ({ map, participants, userIds, cellFeet }) =>
+            mazeUnseenIds(map, participants, userIds, cellFeet),
         forPlayer: ({ config, map, participants, userIds }) =>
             mazeForPlayer(map, config, participants, userIds),
         guise: ({ config, participants, userId }) =>
@@ -104,8 +106,8 @@ export const mazeMode: MapModeDefinition<MazeConfig> = {
             mazeAimHidden(map, caster, cell)
                 ? textRef(MAZE_TEXTS.aimOutOfSight)
                 : null,
-        targetHiddenText: ({ map, caster, targets, participants }) =>
-            mazeTargetHidden(map, caster, targets, participants)
+        targetHiddenText: ({ map, caster, targets, cellFeet, participants }) =>
+            mazeTargetHidden(map, caster, targets, cellFeet, participants)
                 ? textRef(LIGHT_TEXTS.targetOutOfSight)
                 : null,
         meleeBlockedText: ({ map, attacker, target }) =>

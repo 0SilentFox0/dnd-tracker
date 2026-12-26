@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest';
 
 import { ParticipantSide } from '@/lib/constants/battle';
 import { placed } from '@/lib/utils/battle/__tests__/fixtures/placed';
-import { deriveMapScene, type MapSceneActor } from '@/lib/utils/battle/interaction';
+import {
+    deriveMapScene,
+    type MapSceneActor,
+} from '@/lib/utils/battle/interaction';
 import { deriveMazeView } from '@/lib/utils/battle/modes/maze';
 import { mazeMap } from '@/lib/utils/battle/modes/maze/__tests__/fixtures';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
@@ -38,6 +41,7 @@ function scene(
         participants,
         userId: isDM ? 'dm' : 'u',
         isDM,
+        cellFeet: 5,
     });
 
     const actor: MapSceneActor = {

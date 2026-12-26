@@ -489,7 +489,7 @@ describe('creatureType in the unit snapshot', () => {
                     bloodless,
                     [owner, ally],
                     [ally.basicInfo.id],
-                    { owner }
+                    { owner, rules: DEFAULT_RULES }
                 )
             ).toThrow(expect.objectContaining({ code: 'invalid_target' }));
         }
@@ -516,9 +516,15 @@ describe('creatureType in the unit snapshot', () => {
 
         expect(ally.abilities.creatureType).toBeUndefined();
         expect(
-            assertAbilityTargets(bloodless, [owner, ally], [ally.basicInfo.id], {
-                owner,
-            })
+            assertAbilityTargets(
+                bloodless,
+                [owner, ally],
+                [ally.basicInfo.id],
+                {
+                    owner,
+                    rules: DEFAULT_RULES,
+                }
+            )
         ).toEqual([ally.basicInfo.id]);
     });
 });

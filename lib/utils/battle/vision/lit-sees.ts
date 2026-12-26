@@ -10,14 +10,14 @@ import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
 
 export const isDimmed = (
     map: Pick<BattleMapConfig, 'ambientLight'> | null | undefined
-): boolean =>
-    map?.ambientLight === 'dim' || map?.ambientLight === 'darkness';
+): boolean => map?.ambientLight === 'dim' || map?.ambientLight === 'darkness';
 
 /** Whether `viewer` sees `target` (any footprint cell) on a map with no mode; a missing position or a lit map never blocks. */
 export function litSees(
     map: BattleMapConfig,
     viewer: BattleParticipant,
     target: BattleParticipant,
+    cellFeet: number,
     env?: LitSightEnv
 ): boolean {
     const from = viewer.battleData.position;
@@ -27,7 +27,7 @@ export function litSees(
     if (!isDimmed(map) || !from || !at) return true;
 
     const scene = {
-        ...(env ?? sightEnvOf(map, [viewer, target])),
+        ...(env ?? sightEnvOf(map, [viewer, target], cellFeet)),
         inView: (cell: GridPoint) =>
             sightLineClear(map, from, cell, opaqueCellsOf(map)),
         staticLit: () => !!target.battleData.litUnseen,

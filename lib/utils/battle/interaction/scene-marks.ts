@@ -1,4 +1,5 @@
 import { findParticipant } from '@/lib/utils/abilities/engine/core/participants';
+import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import { cellKey, gridOf } from '@/lib/utils/battle/grid/geometry';
 import {
     type CellMark,
@@ -119,7 +120,8 @@ export function visibleToViewer({
     participants,
     actor,
     modeView,
-}: Pick<MapSceneInput, 'map' | 'participants' | 'modeView'> & {
+    rules,
+}: Pick<MapSceneInput, 'map' | 'participants' | 'modeView' | 'rules'> & {
     actor: SceneViewer;
 }): BattleParticipant[] {
     const inDark = lightHiddenIds(
@@ -131,7 +133,8 @@ export function visibleToViewer({
                   userIds: [actor.viewer.userId],
                   shareAllies: false,
                   dmUserIds: actor.viewer.dmUserIds ?? null,
-              }
+              },
+        cellFeetOf(rules)
     );
 
     return participants.filter(

@@ -185,8 +185,10 @@ const at = (p: BattleParticipant, x: number): BattleParticipant => ({
     battleData: { ...p.battleData, position: { x, y: 2 } },
 });
 
-const own = (p: BattleParticipant, over: Partial<BattleParticipant['basicInfo']>) =>
-    ({ ...p, basicInfo: { ...p.basicInfo, ...over } }) as BattleParticipant;
+const own = (
+    p: BattleParticipant,
+    over: Partial<BattleParticipant['basicInfo']>
+) => ({ ...p, basicInfo: { ...p.basicInfo, ...over } }) as BattleParticipant;
 
 const hurt = (p: BattleParticipant, currentHp: number): BattleParticipant => ({
     ...p,
@@ -224,10 +226,9 @@ const guard = at(participant('guard', { controlledBy: 'dm' }), 4);
 
 const summon = at(participant('summon', { controlledBy: ME }), 2);
 
-const seer = grantPassive(
-    { ...hero, battleData: { ...hero.battleData } },
-    [{ kind: 'flag', flag: 'seeEnemyHp' }] as never
-);
+const seer = grantPassive({ ...hero, battleData: { ...hero.battleData } }, [
+    { kind: 'flag', flag: 'seeEnemyHp' },
+] as never);
 
 const charmed = own(hero, { side: ParticipantSide.ENEMY });
 
@@ -347,7 +348,13 @@ describe('a public delta projected for players (S4-1)', () => {
             'an enemy unit is handed to the viewer',
             { order: party },
             {
-                order: [hero, mate, guard, own(near, { controlledBy: ME }), far],
+                order: [
+                    hero,
+                    mate,
+                    guard,
+                    own(near, { controlledBy: ME }),
+                    far,
+                ],
             },
         ],
         [
@@ -498,31 +505,34 @@ describe('the deferred GET (S4-11)', () => {
     it.each([
         ['this player', [ME], 1],
         ['somebody else', ['user-2'], 0],
-    ])('a frame that names %s as short of a secret of their own', async (_, personal, gets) => {
-        const before = { order: [hero, near] };
+    ])(
+        'a frame that names %s as short of a secret of their own',
+        async (_, personal, gets) => {
+            const before = { order: [hero, near] };
 
-        const after = { order: [hero, hurt(near, 5)] };
+            const after = { order: [hero, hurt(near, 5)] };
 
-        const { cached, unmount } = mount(getAnswer(2, before));
+            const { cached, unmount } = mount(getAnswer(2, before));
 
-        const { shared, reply } = step(3, before, after);
+            const { shared, reply } = step(3, before, after);
 
-        vi.mocked(getBattle).mockResolvedValue(getAnswer(3, after));
-        await receive({ ...shared, redacted: true, personal });
-        await wait();
-        expect(getBattle).toHaveBeenCalledTimes(gets);
-        expect(cached()?.version).toBe(3);
-        unmount();
+            vi.mocked(getBattle).mockResolvedValue(getAnswer(3, after));
+            await receive({ ...shared, redacted: true, personal });
+            await wait();
+            expect(getBattle).toHaveBeenCalledTimes(gets);
+            expect(cached()?.version).toBe(3);
+            unmount();
 
-        vi.mocked(getBattle).mockClear();
+            vi.mocked(getBattle).mockClear();
 
-        const asked = mount(getAnswer(2, before));
+            const asked = mount(getAnswer(2, before));
 
-        await receive({ ...shared, redacted: true, personal });
-        await asked.answer(reply);
-        await wait();
-        expect(getBattle).not.toHaveBeenCalled();
-    });
+            await receive({ ...shared, redacted: true, personal });
+            await asked.answer(reply);
+            await wait();
+            expect(getBattle).not.toHaveBeenCalled();
+        }
+    );
 
     it('unmount and a change of battle cancel it', async () => {
         const gone = mount(start);

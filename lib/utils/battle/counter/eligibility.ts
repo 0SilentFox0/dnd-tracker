@@ -124,7 +124,7 @@ export function counterReactors(args: CounterReactorsArgs): CounterOffer[] {
             p.basicInfo.side === caster.basicInfo.side ||
             !isActive(p) ||
             blocker(p) !== null ||
-            (map && !wallsAllowSight(map, p, caster))
+            (map && !wallsAllowSight(map, p, caster, cellFeetOf(rules)))
         )
             return [];
 

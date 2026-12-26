@@ -1,8 +1,12 @@
 import { lightAt } from './light';
-import { senseRangeOf,type SightEnv } from './sight';
+import { senseRangeOf, type SightEnv } from './sight';
 import { torchReachOf } from './torch';
 
-import { cellDistance, cellKey, gridOf } from '@/lib/utils/battle/grid/geometry';
+import {
+    cellDistance,
+    cellKey,
+    gridOf,
+} from '@/lib/utils/battle/grid/geometry';
 import type { BattleParticipant } from '@/types/battle';
 import type { GridPoint } from '@/types/battle-grid';
 
@@ -44,7 +48,10 @@ export function canSee(
 
     const key = cellKey(cell);
 
-    if (lightAt(map, scene.emitters ?? [], key, scene.cellFeet).level !== 'darkness')
+    if (
+        lightAt(map, scene.emitters ?? [], key, scene.cellFeet).level !==
+        'darkness'
+    )
         return true;
 
     const magical = map?.terrain?.[key]?.light === 'darkness';
@@ -53,10 +60,13 @@ export function canSee(
 
     if (!magical && reach <= torchReachOf(viewer)) return true;
 
-    const feet = reach * (scene.cellFeet ?? 5);
+    const feet = reach * scene.cellFeet;
 
     return (
-        senseRangeOf(scene, viewer, magical ? SEES_IN_MAGICAL_DARK : SEES_IN_DARK) >=
-        feet
+        senseRangeOf(
+            scene,
+            viewer,
+            magical ? SEES_IN_MAGICAL_DARK : SEES_IN_DARK
+        ) >= feet
     );
 }

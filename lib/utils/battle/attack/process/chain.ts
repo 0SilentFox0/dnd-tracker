@@ -11,6 +11,7 @@ import {
     participantDistance,
     wallsAllowSight,
 } from '@/lib/utils/battle/grid';
+import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import { gridOf } from '@/lib/utils/battle/grid/geometry';
 import { isHostile, modeSees } from '@/lib/utils/battle/modes/engine';
 import type { Ruleset } from '@/lib/utils/rules/schema';
@@ -55,8 +56,8 @@ export function nextChainTarget({
             !hit.has(p.basicInfo.id) &&
             isTargetable(p) &&
             !isDormant(p) &&
-            modeSees(map, attacker, p, order) &&
-            wallsAllowSight(map, attacker, p) &&
+            modeSees(map, attacker, p, cellFeetOf(rules), order) &&
+            wallsAllowSight(map, attacker, p, cellFeetOf(rules)) &&
             (!map ||
                 !isOnMap(p) ||
                 origin.length === 0 ||

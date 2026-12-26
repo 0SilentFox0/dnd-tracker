@@ -45,7 +45,8 @@ describe('settleReturns', () => {
         const { participants, messages } = settleReturns(
             [a],
             [cleared(a)],
-            map
+            map,
+            5
         );
 
         expect(byId(participants, 'a').battleData.position).toEqual({
@@ -65,7 +66,8 @@ describe('settleReturns', () => {
         const { participants } = settleReturns(
             [a, squatter],
             [cleared(a), squatter],
-            map
+            map,
+            5
         );
 
         const pos = byId(participants, 'a').battleData.position!;
@@ -89,7 +91,8 @@ describe('settleReturns', () => {
         const { participants } = settleReturns(
             [a, ...crowd],
             [cleared(a), ...crowd],
-            map
+            map,
+            5
         );
 
         const pos = byId(participants, 'a').battleData.position!;
@@ -147,7 +150,8 @@ describe('settleReturns', () => {
         const { participants } = settleReturns(
             [host, swallowed],
             after,
-            map
+            map,
+            5
         );
 
         const pos = byId(participants, 's').battleData.position!;
@@ -173,7 +177,8 @@ describe('settleReturns', () => {
         const { participants } = settleReturns(
             [host, swallowed],
             [dismissed, cleared(swallowed)],
-            map
+            map,
+            5
         );
 
         const pos = byId(participants, 's').battleData.position!;

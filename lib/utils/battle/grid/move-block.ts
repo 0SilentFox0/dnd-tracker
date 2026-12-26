@@ -15,7 +15,7 @@ export function directionalMoveBlock(
     participants: BattleParticipant[],
     mover: BattleParticipant,
     to: GridPoint,
-    cellFeet?: number
+    cellFeet: number
 ): MoveBlock | null {
     if (!map) return null;
 
@@ -77,7 +77,7 @@ export const frightenedBlocksMove = (
     participants: BattleParticipant[],
     mover: BattleParticipant,
     to: GridPoint,
-    cellFeet?: number
+    cellFeet: number
 ): boolean =>
     directionalMoveBlock(map, participants, mover, to, cellFeet) ===
     'frightened';

@@ -27,6 +27,7 @@ export interface FogContext {
     doors?: BattleMapState['doors'];
     removedEdges?: BattleMapState['removedEdges'];
     dmUserIds: DmIds;
+    cellFeet: number;
 }
 
 interface FogOptions {
@@ -64,6 +65,7 @@ const viewOfAny = (
         radius: ctx.fog?.visionRadius ?? FOG_DEFAULT_VISION_RADIUS,
         sensors: liveSensorsOf(ctx.map, participants),
         dmUserIds: ctx.dmUserIds,
+        cellFeet: ctx.cellFeet,
         ...options,
     });
 
@@ -108,11 +110,15 @@ function fogSight(
     if (!map || mode === 'off')
         return { hiddenIds: new Set(offMapIds), visible: null, mode: 'off' };
 
-    const { visible, visibleIds: seen } = viewOfAny({ ...ctx, map }, participants, {
-        userIds,
-        sides,
-        isDM: false,
-    });
+    const { visible, visibleIds: seen } = viewOfAny(
+        { ...ctx, map },
+        participants,
+        {
+            userIds,
+            sides,
+            isDM: false,
+        }
+    );
 
     const known = new Set([...sides, ...sidesOf(participants, userIds)]);
 

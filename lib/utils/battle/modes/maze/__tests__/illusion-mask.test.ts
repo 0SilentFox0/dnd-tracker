@@ -63,7 +63,14 @@ const pairs: IllusionPair[] = [
 const map = mazeMap({ illusionSwap: { pairs } }, 12);
 
 const viewFor = (userId: string, isDM = false, asHeroId?: string) =>
-    deriveMazeView({ map, participants: all, userId, isDM, asHeroId });
+    deriveMazeView({
+        map,
+        participants: all,
+        userId,
+        isDM,
+        asHeroId,
+        cellFeet: 5,
+    });
 
 const scene = () => ({
     battle: { battleLog: [] as BattleAction[], initiativeOrder: all },
@@ -304,6 +311,7 @@ describe('власні герої глядача пари', () => {
             participants: both,
             userId: 'u1',
             isDM: false,
+            cellFeet: 5,
         })!;
 
         const out = maskMazeScene(bothScene(), v);
@@ -324,6 +332,7 @@ describe('власні герої глядача пари', () => {
             participants: both,
             userId: 'u3',
             isDM: false,
+            cellFeet: 5,
         })!;
 
         expect(v.disguiseOf?.('godric')).toBeUndefined();
@@ -339,6 +348,7 @@ describe('disguiseNames', () => {
             participants: [zehir, godric, twin],
             userId: 'u1',
             isDM: false,
+            cellFeet: 5,
         })!;
 
         expect(v.disguiseNames?.has('Godric')).toBe(false);
@@ -381,6 +391,7 @@ describe('витоки справжнього імені партнера', () =
             participants: [...all, twin],
             userId: 'u1',
             isDM: false,
+            cellFeet: 5,
         })!;
 
         expect(
@@ -538,6 +549,7 @@ describe('імена як токени у довших рядках', () => {
             participants: people,
             userId: 'u1',
             isDM: false,
+            cellFeet: 5,
         })!;
 
         const src = maskMazeScene(sc, mine).battle.initiativeOrder?.[0]
@@ -553,6 +565,7 @@ describe('імена як токени у довших рядках', () => {
             participants: people,
             userId: 'u2',
             isDM: false,
+            cellFeet: 5,
         })!;
 
         expect(
@@ -575,6 +588,7 @@ describe('маскування окремих слів імені', () => {
             participants: people,
             userId: 'u1',
             isDM: false,
+            cellFeet: 5,
         })!;
 
         return renameAction(

@@ -36,14 +36,18 @@ function allowSight(
 export function wallsAllowSight(
     map: BattleMapConfig | null | undefined,
     viewer: BattleParticipant,
-    target: BattleParticipant
+    target: BattleParticipant,
+    cellFeet: number
 ): boolean {
     if (!map) return true;
 
     return allowSight(
         map,
         wallsOf(map),
-        sightBlockingCells(map, illusoryCellsFor(map, viewer)),
+        sightBlockingCells(
+            map,
+            illusoryCellsFor(map, viewer, [viewer], { cellFeet })
+        ),
         viewer,
         target
     );
@@ -63,9 +67,10 @@ export function sightedTargets(
     map: BattleMapConfig | null | undefined,
     ps: BattleParticipant[],
     caster: BattleParticipant,
-    ids: string[]
+    ids: string[],
+    cellFeet: number
 ): string[] {
-    const sighted = modeSightedTargets(map, ps, caster, ids);
+    const sighted = modeSightedTargets(map, ps, caster, ids, cellFeet);
 
     if (!map) return sighted;
 
@@ -73,7 +78,7 @@ export function sightedTargets(
 
     const blocking = sightBlockingCells(
         map,
-        illusoryCellsFor(map, caster, ps)
+        illusoryCellsFor(map, caster, ps, { cellFeet })
     );
 
     if (!walls.size && !blocking.size) return sighted;

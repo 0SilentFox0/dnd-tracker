@@ -12,6 +12,7 @@ import { partySightOf } from '@/lib/utils/battle/fog/party-sight';
 import { visibleToViewer } from '@/lib/utils/battle/interaction';
 import { deriveMazeView } from '@/lib/utils/battle/modes/maze';
 import { mazeMap } from '@/lib/utils/battle/modes/maze/__tests__/fixtures';
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, FogState, GridPoint } from '@/types/battle-grid';
 
@@ -137,7 +138,12 @@ const drawn = (
 ) => {
     const scene = {
         map,
-        battle: { id: 'b1', initiativeOrder: ps, mapState: { fog } },
+        battle: {
+            id: 'b1',
+            initiativeOrder: ps,
+            mapState: { fog },
+            rules: DEFAULT_RULES,
+        },
         viewer: {
             userId,
             isDM: dm.isDM ?? false,
@@ -175,6 +181,7 @@ const marked = (ps: BattleParticipant[], userId: string | null, isDM = false) =>
                     canSeeEnemyHp: false,
                 },
             },
+            rules: DEFAULT_RULES,
         })
     );
 
@@ -190,7 +197,10 @@ const sentTo = (
     ctx: { map: BattleMapConfig; fog?: FogState },
     ps: BattleParticipant[]
 ) => {
-    const { hiddenIds } = partySightOf({ ...ctx, dmUserIds: null }, ps);
+    const { hiddenIds } = partySightOf(
+        { ...ctx, dmUserIds: null, cellFeet: 5 },
+        ps
+    );
 
     return idsOf(ps).filter((id) => !hiddenIds.has(id));
 };
@@ -221,6 +231,7 @@ describe.each(CASES)('%s', (_name, userId, party, expected) => {
             participants: ps,
             userId: userId ?? '',
             isDM: false,
+            cellFeet: 5,
         });
 
         expect(hiddenFoes(sentTo({ map }, ps))).toEqual(expected);
@@ -244,7 +255,7 @@ it('the fallen and the allies stay known when nobody stands', () => {
 it('an invisible enemy is hidden from the players also when nobody stands', () => {
     const map = testMap(16, 10);
 
-    const { hiddenIds } = partySightOf({ map, dmUserIds: null }, [
+    const { hiddenIds } = partySightOf({ map, dmUserIds: null, cellFeet: 5 }, [
         dead(hero),
         veiled(foes[2]),
         foes[0],

@@ -69,6 +69,7 @@ describe.each(CASES)(
                     map: over.map ?? MAP,
                     fog: over.fog ?? FOG,
                     dmUserIds: null,
+                    cellFeet: 5,
                 },
                 ctx.participants
             );

@@ -28,7 +28,8 @@ const NOBODY: ReadonlySet<string> = new Set();
 function litByUnseen(
     map: BattleMapConfig,
     participants: BattleParticipant[],
-    hiddenIds: ReadonlySet<string>
+    hiddenIds: ReadonlySet<string>,
+    cellFeet: number
 ): ReadonlySet<string> {
     if (map.ambientLight !== 'darkness' || !hiddenIds.size) return NOBODY;
 
@@ -43,7 +44,7 @@ function litByUnseen(
     const shown = lightSourcesOf(map, seen);
 
     const lit = (sources: LightSource[], cell: GridPoint) =>
-        lightAt(map, sources, cellKey(cell)).level !== 'darkness';
+        lightAt(map, sources, cellKey(cell), cellFeet).level !== 'darkness';
 
     return new Set(
         participants
@@ -73,7 +74,7 @@ export function partySightOf(
         mode,
     } = fogSightOfPlayers(ctx, participants);
 
-    const { map, dmUserIds } = ctx;
+    const { map, dmUserIds, cellFeet } = ctx;
 
     const hiddenIds = new Set(fogged);
 
@@ -87,13 +88,18 @@ export function partySightOf(
 
     const userIds = playerIdsOf(participants, dmUserIds);
 
-    const inDark = lightHiddenIds(map, participants, {
-        userIds,
-        shareAllies: true,
-        dmUserIds,
-    });
+    const inDark = lightHiddenIds(
+        map,
+        participants,
+        {
+            userIds,
+            shareAllies: true,
+            dmUserIds,
+        },
+        cellFeet
+    );
 
-    const unseen = modeUnseenIds(map, participants, userIds);
+    const unseen = modeUnseenIds(map, participants, userIds, cellFeet);
 
     for (const p of participants) {
         const { id, side, controlledBy } = p.basicInfo;
@@ -113,13 +119,12 @@ export function partySightOf(
                   unseen.has(id) ||
                   isUnseenInvisible(p, participants);
 
-        if (hides)
-            hiddenIds.add(id);
+        if (hides) hiddenIds.add(id);
     }
 
     return {
         hiddenIds,
-        litUnseenIds: litByUnseen(map, participants, hiddenIds),
+        litUnseenIds: litByUnseen(map, participants, hiddenIds, cellFeet),
         visible,
         mode,
     };

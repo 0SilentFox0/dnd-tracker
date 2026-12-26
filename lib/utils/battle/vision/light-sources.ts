@@ -25,7 +25,7 @@ export function lightSourcesOf(
 export const sightEnvOf = (
     map: MapArg,
     participants: BattleParticipant[],
-    cellFeet?: number
+    cellFeet: number
 ): LitSightEnv => ({
     map,
     participants,

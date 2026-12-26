@@ -1,9 +1,13 @@
 import { type CreatureSize, MONSTER_SIZES } from '@/lib/constants/monster';
 import { GRAPPLED_BY_CASTER } from '@/lib/constants/spells';
 import { conditionSourceIds } from '@/lib/utils/battle/conditions/query';
+import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import { canFly } from '@/lib/utils/battle/grid/movement-modes';
 import { wallsAllowSight } from '@/lib/utils/battle/grid/sight';
-import { creatureTypeIn, creatureTypeOf } from '@/lib/utils/battle/participant/creature-type';
+import {
+    creatureTypeIn,
+    creatureTypeOf,
+} from '@/lib/utils/battle/participant/creature-type';
 import {
     participantSize,
     sizeIndex,
@@ -82,7 +86,8 @@ export function matchesTargetFilter(
     if (
         requiresLineOfSight &&
         scene?.caster &&
-        !wallsAllowSight(scene.map, scene.caster, p)
+        rules &&
+        !wallsAllowSight(scene.map, scene.caster, p, cellFeetOf(rules))
     )
         return false;
 
@@ -110,8 +115,7 @@ export function matchesTargetFilter(
             return false;
     }
 
-    if (movement === 'fly' && !canFly(p))
-        return false;
+    if (movement === 'fly' && !canFly(p)) return false;
 
     return true;
 }
