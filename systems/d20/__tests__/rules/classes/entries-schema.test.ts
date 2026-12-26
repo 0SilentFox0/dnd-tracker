@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { CharacterClassesSchema } from '@/lib/schemas/character-classes';
+import { CharacterClassesSchema } from '@/systems/d20/rules/classes/entries-schema';
 
 describe('CharacterClassesSchema', () => {
     it('rejects a repeated classId', () => {

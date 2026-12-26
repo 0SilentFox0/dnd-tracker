@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { FeatPrerequisiteSchema } from '@/lib/schemas/choices';
 import { createSpellSchema } from '@/lib/schemas/spells';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { classFeatureAbilities } from '@/lib/utils/abilities/read';
@@ -11,6 +10,7 @@ import {
     readSpellDefinition,
     spellDefinitionColumns,
 } from '@/lib/utils/spells/model/read';
+import { FeatPrerequisiteSchema } from '@/systems/d20/rules/choices/definitions-schema';
 import { createClassSchema } from '@/systems/d20/rules/classes/schema';
 
 describe('imported manual domain contracts', () => {

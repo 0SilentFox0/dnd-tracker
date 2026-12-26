@@ -1,4 +1,4 @@
-import { CharacterClassesSchema } from '@/lib/schemas/character-classes';
+import { SYSTEM_HERO_SCHEMAS } from '@/lib/schemas/systems-hero';
 import type {
     CharacterClassEntry,
     GameClassData,
@@ -26,7 +26,7 @@ export function classEntriesOf(
     classes: unknown,
     classesById: Record<string, GameClassData>
 ): ResolvedClassEntry[] {
-    const entries = CharacterClassesSchema.safeParse(classes);
+    const entries = SYSTEM_HERO_SCHEMAS.classes.safeParse(classes);
 
     return entries.success
         ? resolveClassEntries(entries.data, classesById)

@@ -1,8 +1,8 @@
 import { z } from 'zod';
 
 import { LIST_LIMITS } from '@/lib/constants/list-limits';
-import { RaceChoicesSchema } from '@/lib/schemas/choices';
 import { hexColorSchema, imageLinkField } from '@/lib/schemas/common';
+import { SYSTEM_HERO_SCHEMAS } from '@/lib/schemas/systems-hero';
 import { AbilitiesSchema } from '@/lib/utils/abilities/schema';
 import { boundedRecord } from '@/lib/utils/common/bounded-record';
 import { isImageLink } from '@/lib/utils/common/image-url';
@@ -57,7 +57,7 @@ export const createRaceSchema = z.object({
     disabledSkills: z.array(z.string()).max(LIST_LIMITS.refs).default([]),
     passiveAbility: passiveAbilitySchema,
     abilities: AbilitiesSchema.describe('Race abilities').optional(),
-    choices: RaceChoicesSchema.describe(
+    choices: SYSTEM_HERO_SCHEMAS.raceChoices.describe(
         'Race choices: lineage, skills, feats, options; an option spellId is a spell id'
     ).optional(),
     spellSlotProgression: spellSlotProgressionSchema,
@@ -71,7 +71,7 @@ export const updateRaceSchema = z.object({
     disabledSkills: z.array(z.string()).max(LIST_LIMITS.refs).optional(),
     passiveAbility: passiveAbilitySchema,
     abilities: AbilitiesSchema.describe('Race abilities').optional(),
-    choices: RaceChoicesSchema.describe(
+    choices: SYSTEM_HERO_SCHEMAS.raceChoices.describe(
         'Race choices: lineage, skills, feats, options; an option spellId is a spell id'
     ).optional(),
     spellSlotProgression: spellSlotProgressionSchema,

@@ -3,11 +3,7 @@ import { z, type ZodType } from 'zod';
 import 'server-only';
 import '@/lib/server/systems/registry';
 import { LIST_LIMITS } from '@/lib/constants/list-limits';
-import {
-    ChoiceSchema,
-    FeatPrerequisiteSchema,
-    SpellGrantPolicySchema,
-} from '@/lib/schemas/choices';
+import { SYSTEM_HERO_SCHEMAS } from '@/lib/schemas/systems-hero';
 import {
     UnitSpellcastingSchema,
     UnitSpellGrantSchema,
@@ -86,7 +82,7 @@ export const effectKind = (s: ZodType) => {
 
 const CORE_SHARED_SCHEMAS: ReadonlyArray<Entry> = [
     [AbilitySchema, 'Ability'],
-    [SpellGrantPolicySchema, 'SpellGrantPolicy'],
+    [SYSTEM_HERO_SCHEMAS.spellGrantPolicy, 'SpellGrantPolicy'],
     [SpellCastingTimeSchema, 'SpellCastingTime'],
     [SpellCostSchema, 'SpellCost'],
     [SpellResolutionSchema, 'SpellResolution'],
@@ -123,8 +119,8 @@ const CORE_SHARED_SCHEMAS: ReadonlyArray<Entry> = [
     [WeaponStatsSchema, 'WeaponStats'],
     [ArmorStatsSchema, 'ArmorStats'],
     [ItemStatsSchema, 'ItemStats'],
-    [ChoiceSchema, 'Choice'],
-    [FeatPrerequisiteSchema, 'FeatPrerequisite'],
+    [SYSTEM_HERO_SCHEMAS.choice, 'Choice'],
+    [SYSTEM_HERO_SCHEMAS.featPrerequisite, 'FeatPrerequisite'],
     [RulesetPatchSchema, 'RulesetPatch'],
     [UnitStatblockSchema, 'UnitStatblock'],
     [UnitSpellcastingSchema, 'UnitSpellcasting'],

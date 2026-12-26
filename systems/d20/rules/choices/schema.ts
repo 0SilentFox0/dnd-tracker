@@ -3,11 +3,13 @@ import { z } from 'zod';
 import { LIST_LIMITS } from '@/lib/constants/list-limits';
 import { boundedRecord } from '@/lib/utils/common/bounded-record';
 import {
-    BackgroundSelectionFields,
-    CharacterFeatsSchema,
     editBaseSchema,
     PicksSchema,
 } from '@/lib/utils/systems-kit/schemas';
+import {
+    BackgroundSelectionFields,
+    CharacterFeatsSchema,
+} from '@/systems/d20/rules/choices/definitions-schema';
 
 export const ChoicesBodySchema = z
     .object({

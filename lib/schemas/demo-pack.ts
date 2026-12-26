@@ -4,7 +4,6 @@ import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { PAGE_KINDS } from '@/lib/constants/scenario';
 import { LOCATION_TEMPLATE_KEYS } from '@/lib/constants/world-location-templates';
 import { battleMapSchema } from '@/lib/schemas/battle-map-config';
-import { PicksSchema } from '@/lib/schemas/choices';
 import { hexColorSchema } from '@/lib/schemas/common';
 import { questSchema } from '@/lib/schemas/quests';
 import {
@@ -13,6 +12,7 @@ import {
 } from '@/lib/schemas/scenario';
 import { slidesSchema } from '@/lib/schemas/show';
 import { createWorldMarkerSchema } from '@/lib/schemas/world';
+import { PicksSchema } from '@/lib/utils/common/picks-schema';
 
 const text = z.string().trim().min(1);
 

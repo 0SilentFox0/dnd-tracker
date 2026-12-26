@@ -11,13 +11,8 @@ import {
     HERO_INITIATIVE_BOUNDS,
 } from '@/lib/constants/characters';
 import { HERO_KINDS } from '@/lib/constants/hero-kinds';
-import { CharacterClassesSchema } from '@/lib/schemas/character-classes';
-import {
-    BackgroundSelectionFields,
-    CharacterFeatsSchema,
-    PicksSchema,
-} from '@/lib/schemas/choices';
 import { SystemDataSchema } from '@/lib/schemas/common';
+import { SYSTEM_HERO_SCHEMAS } from '@/lib/schemas/systems-hero';
 import { skillLevelsInput } from '@/lib/utils/characters/skills/input';
 
 export const createCharacterSchema = z.object({
@@ -27,10 +22,10 @@ export const createCharacterSchema = z.object({
     level: z.number().min(1).max(30).default(1),
     class: characterFields.class.optional(),
     subclass: characterFields.subclass.optional(),
-    classes: CharacterClassesSchema.optional(),
-    ...BackgroundSelectionFields,
-    raceChoices: PicksSchema.optional(),
-    feats: CharacterFeatsSchema.optional(),
+    classes: SYSTEM_HERO_SCHEMAS.classes.optional(),
+    ...SYSTEM_HERO_SCHEMAS.background,
+    raceChoices: SYSTEM_HERO_SCHEMAS.raceChoicePicks.optional(),
+    feats: SYSTEM_HERO_SCHEMAS.feats.optional(),
     archetype: z.enum(HERO_KINDS).nullable().optional(),
     race: characterFields.race.default(''),
     subrace: characterFields.subrace.optional(),

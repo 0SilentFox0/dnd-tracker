@@ -8,19 +8,18 @@ import {
 } from '@/lib/constants/abilities';
 import { HERO_INITIATIVE_BOUNDS } from '@/lib/constants/characters';
 import { HERO_KINDS } from '@/lib/constants/hero-kinds';
-import { CharacterClassesSchema } from '@/lib/schemas/character-classes';
-import { BackgroundSelectionFields } from '@/lib/schemas/choices';
 import { SystemDataSchema } from '@/lib/schemas/common';
 import { editBaseSchema } from '@/lib/schemas/edit-base';
+import { SYSTEM_HERO_SCHEMAS } from '@/lib/schemas/systems-hero';
 import { skillLevelsInput } from '@/lib/utils/characters/skills/input';
 
 export const updateCharacterSchema = z.object({
-    ...BackgroundSelectionFields,
+    ...SYSTEM_HERO_SCHEMAS.background,
     name: z.string().min(1).max(100).optional(),
     level: z.number().min(1).max(30).optional(),
     class: characterFields.class.optional(),
     subclass: characterFields.subclass.nullable().optional(),
-    classes: CharacterClassesSchema.optional(),
+    classes: SYSTEM_HERO_SCHEMAS.classes.optional(),
     race: z.preprocess(
         (v) => (v === '' || v === null ? undefined : v),
         characterFields.race.min(1).optional()

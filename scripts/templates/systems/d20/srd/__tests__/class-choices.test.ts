@@ -9,7 +9,7 @@ import { convertClasses } from '../convert/classes';
 import { convertSpells } from '../convert/spells';
 import { FIXTURE_4F4_DIR, loadOpen5e } from '../lib/open5e';
 
-import { ClassChoicesSchema } from '@/lib/schemas/choices';
+import { ClassChoicesSchema } from '@/systems/d20/rules/choices/definitions-schema';
 
 const data = loadOpen5e(FIXTURE_4F4_DIR);
 

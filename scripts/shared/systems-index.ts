@@ -223,6 +223,22 @@ export const ROOT_SPECS: readonly RootSpec[] = [
         ],
     },
     {
+        file: 'lib/schemas/systems-hero.ts',
+        blocks: [
+            {
+                layer: (id) => `systems/${id}/rules/hero-fields.ts`,
+                line: imp(
+                    (id) => `${upper(id)}_HERO_SCHEMAS`,
+                    (id) => `@/systems/${id}/rules/hero-fields`
+                ),
+            },
+            {
+                layer: (id) => `systems/${id}/rules/hero-fields.ts`,
+                line: (id) => `...${upper(id)}_HERO_SCHEMAS,`,
+            },
+        ],
+    },
+    {
         file: 'lib/utils/abilities/schema/system-effects.ts',
         blocks: [
             {

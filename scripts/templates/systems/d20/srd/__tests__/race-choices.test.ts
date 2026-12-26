@@ -4,7 +4,7 @@ import { applyRaceChoices, tableRows } from '../convert/race-choices';
 import { convertRaces } from '../convert/races';
 import { FIXTURE_4F4_DIR, loadOpen5e } from '../lib/open5e';
 
-import { RaceChoicesSchema } from '@/lib/schemas/choices';
+import { RaceChoicesSchema } from '@/systems/d20/rules/choices/definitions-schema';
 
 const data = loadOpen5e(FIXTURE_4F4_DIR);
 

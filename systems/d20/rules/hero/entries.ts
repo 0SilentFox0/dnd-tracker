@@ -1,5 +1,5 @@
 import type { Ruleset } from '@/lib/utils/battle/kit';
-import { CharacterClassesSchema } from '@/lib/utils/systems-kit/schemas';
+import { CharacterClassesSchema } from '@/systems/d20/rules/classes/entries-schema';
 import type { CharacterClassEntry } from '@/types/classes';
 
 /** Stored class rows the rules let the hero play with */

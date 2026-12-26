@@ -8,11 +8,15 @@ import {
     FEAT_TYPES,
 } from '@/lib/constants/choices';
 import { CLASS_COLUMN_KEY_RE, MAX_CLASS_LEVEL } from '@/lib/constants/classes';
-import { LIST_LIMITS } from '@/lib/constants/list-limits';
 import { MAX_SPELL_LEVEL } from '@/lib/constants/spells';
-import { AbilitiesSchema } from '@/lib/utils/abilities/schema';
-import { boundedRecord } from '@/lib/utils/common/bounded-record';
+import {
+    nestedPicks,
+    pickId,
+    PicksSchema,
+} from '@/lib/utils/common/picks-schema';
+import { SpellListsSchema } from '@/lib/utils/common/spell-lists-schema';
 import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
+import { AbilitiesSchema } from '@/lib/utils/systems-kit/hero-fields';
 import type { Choice, ChoiceOwner } from '@/types/choices';
 
 const choiceId = z.string().regex(CHOICE_ID_RE, 'choices.validation.idFormat');
@@ -30,10 +34,6 @@ export const SpellGrantPolicySchema = z.object({
     via: z.enum(['grant', 'slotOrGrant']).optional(),
     dcAbility: z.enum(ABILITY_KEYS).optional(),
 });
-
-export const SpellListsSchema = z
-    .array(z.string().trim().min(1).max(CHOICE_LIMITS.listLength))
-    .max(CHOICE_LIMITS.lists);
 
 export const StartingKitSchema = z.object({
     items: z
@@ -286,27 +286,11 @@ export const ClassChoicesSchema = choicesSchemaFor('class');
 
 export const FeatChoicesSchema = choicesSchemaFor('feat');
 
-const pickId = z.string().trim().min(1).max(100);
-
-const leafPicks = boundedRecord(
-    z.array(z.object({ id: pickId })).max(CHOICE_LIMITS.picks),
-    LIST_LIMITS.parts,
-    choiceId
-);
-
-export const PicksSchema = boundedRecord(
-    z
-        .array(z.object({ id: pickId, picks: leafPicks.optional() }))
-        .max(CHOICE_LIMITS.picks),
-    LIST_LIMITS.parts,
-    choiceId
-);
-
 export const CharacterFeatsSchema = z
     .array(
         z.object({
             id: pickId,
-            picks: leafPicks.optional(),
+            picks: nestedPicks.optional(),
             source: z.enum(['origin', 'dm']),
         })
     )

@@ -88,3 +88,5 @@ export const TARGETING_BOUNDS = {
 export const SUMMON_COUNT_BOUNDS = [1, 10] as const;
 
 export const GRAPPLED_BY_CASTER = 'grappledByCaster';
+
+export const SPELL_LIST_LIMITS = { count: 20, length: 40 } as const;

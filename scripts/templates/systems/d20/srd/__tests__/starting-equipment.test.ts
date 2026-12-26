@@ -6,7 +6,7 @@ import {
 } from '../convert/class-choices';
 import { readSrdData } from '../lib/data-files';
 
-import { ChoiceSchema } from '@/lib/schemas/choices';
+import { ChoiceSchema } from '@/systems/d20/rules/choices/definitions-schema';
 
 const data = readSrdData();
 

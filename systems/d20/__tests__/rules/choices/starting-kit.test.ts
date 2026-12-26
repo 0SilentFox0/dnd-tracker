@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { refs, sorcerer } from './fixtures';
 
-import { ChoiceSchema } from '@/lib/schemas/choices';
+import { ChoiceSchema } from '@/systems/d20/rules/choices/definitions-schema';
 import { pickedKit } from '@/systems/d20/rules/choices/kit';
 import { pendingCount } from '@/systems/d20/rules/choices/pending';
 import { validatePicks } from '@/systems/d20/rules/choices/validate';

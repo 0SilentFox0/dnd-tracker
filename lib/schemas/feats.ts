@@ -1,10 +1,6 @@
 import { z } from 'zod';
 
-import { FEAT_TYPES } from '@/lib/constants/choices';
-import {
-    FeatChoicesSchema,
-    FeatPrerequisiteSchema,
-} from '@/lib/schemas/choices';
+import { SYSTEM_HERO_SCHEMAS } from '@/lib/schemas/systems-hero';
 import { AbilitiesSchema } from '@/lib/utils/abilities/schema';
 
 const featIconSchema = z.preprocess(
@@ -20,14 +16,14 @@ const featIconSchema = z.preprocess(
 const featFields = {
     name: z.string().trim().min(1).max(100),
     icon: featIconSchema,
-    type: z.enum(FEAT_TYPES),
-    prerequisite: FeatPrerequisiteSchema,
+    type: SYSTEM_HERO_SCHEMAS.featType,
+    prerequisite: SYSTEM_HERO_SCHEMAS.featPrerequisite,
     repeatable: z.boolean(),
     xpCost: z.number().int().min(0).max(100000).nullable().optional(),
     maxRank: z.number().int().min(1).max(20).nullable().optional(),
     description: z.string().max(8000).nullable(),
     abilities: AbilitiesSchema,
-    choices: FeatChoicesSchema,
+    choices: SYSTEM_HERO_SCHEMAS.featChoices,
 };
 
 export const createFeatSchema = z.object({

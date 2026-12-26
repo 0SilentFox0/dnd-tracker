@@ -10,12 +10,12 @@ import { AbilitiesSchema } from '@/lib/utils/battle/kit';
 import { repeated } from '@/lib/utils/common/collections';
 import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 import { columnRefIssues } from '@/lib/utils/systems-kit/abilities';
-import { ClassChoicesSchema } from '@/lib/utils/systems-kit/schemas';
 import { hexColorSchema } from '@/lib/utils/systems-kit/schemas';
 import {
     CLASS_CASTERS,
     MAX_CLASS_COLUMNS,
 } from '@/systems/d20/constants/classes';
+import { ClassChoicesSchema } from '@/systems/d20/rules/choices/definitions-schema';
 import type { Choice } from '@/types/choices';
 import type { ClassColumn } from '@/types/classes';
 

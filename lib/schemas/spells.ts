@@ -3,7 +3,6 @@ import { z } from 'zod';
 import { LIST_LIMITS } from '@/lib/constants/list-limits';
 import { SPELL_GROUP_ICON_KEYS } from '@/lib/constants/spell-groups';
 import { SPELL_NAME_MAX } from '@/lib/constants/spells';
-import { SpellListsSchema } from '@/lib/schemas/choices';
 import { hexColorSchema, imageLinkField } from '@/lib/schemas/common';
 import {
     ComponentFlagsSchema,
@@ -12,6 +11,7 @@ import {
     SpellIngredientsSchema,
 } from '@/lib/schemas/spell-ingredients';
 import { SpellFxSchema } from '@/lib/utils/battle/fx/spell-fx-schema';
+import { SpellListsSchema } from '@/lib/utils/common/spell-lists-schema';
 import { SPELL_EXECUTION_MODES } from '@/lib/utils/spells/model/execution';
 import {
     RaceModifierSchema,
