@@ -23,6 +23,7 @@ import { CounterWindowBanner } from '@/components/battle/counter/CounterWindowBa
 import { CounterWindowDialog } from '@/components/battle/counter/CounterWindowDialog';
 import { ReactionWindowDialog } from '@/components/battle/counter/ReactionWindowDialog';
 import { BattlePreparationView } from '@/components/battle/overlays/BattlePreparationView';
+import { CheckResultCard } from '@/components/battle/overlays/CheckResultCard';
 import {
     useSystemBattleUi,
     useSystemFx,
@@ -330,6 +331,9 @@ export const BattleScreen = memo(function BattleScreen() {
                             />
                         </DialogBoundary>
                     )}
+                    <FxBoundary>
+                        <CheckResultCard />
+                    </FxBoundary>
                     <FxBoundary>
                         <BattleFxLayer fx={fx} />
                     </FxBoundary>
