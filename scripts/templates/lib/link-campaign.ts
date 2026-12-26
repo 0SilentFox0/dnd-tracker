@@ -23,10 +23,7 @@ import { cachedExport } from '@/lib/server/templates/bundle-cache';
 import { templateTranslationsFor } from '@/lib/server/templates/dictionaries';
 import { localizedExport } from '@/lib/server/templates/localized-export';
 import { rowName } from '@/lib/server/templates/sync/classify';
-import {
-    mechanicKeysOf,
-    settingsHash,
-} from '@/lib/server/templates/sync/hash';
+import { mechanicKeysOf, settingsHash } from '@/lib/server/templates/sync/hash';
 import type { SyncState } from '@/lib/server/templates/sync/types';
 import type { TemplateContentLocale } from '@/lib/utils/templates/manifest';
 import {
@@ -57,7 +54,9 @@ export type LinkPlan = {
     errors: string[];
     existingState: SyncState | null;
     linked: Set<string>;
-    sourceRows: (table: string) => Array<Record<string, unknown> & { id: string }>;
+    sourceRows: (
+        table: string
+    ) => Array<Record<string, unknown> & { id: string }>;
     ruleKeys: string[];
     settingsHash: string;
     breakCycle: boolean;
@@ -94,7 +93,9 @@ export async function planLink(db: Db, opts: LinkOptions): Promise<LinkPlan> {
         errors.push('layered campaigns are not supported (baseSourceId set)');
 
     if (campaign.createdFromId && campaign.createdFromId !== tpl.id)
-        errors.push(`campaign already has createdFromId ${campaign.createdFromId}`);
+        errors.push(
+            `campaign already has createdFromId ${campaign.createdFromId}`
+        );
 
     if (tpl.createdFromId && tpl.createdFromId !== campaign.id)
         errors.push(`template createdFromId points to ${tpl.createdFromId}`);
@@ -102,7 +103,9 @@ export async function planLink(db: Db, opts: LinkOptions): Promise<LinkPlan> {
     const locale = campaign.locale ?? opts.locale ?? 'uk';
 
     if (campaign.locale && opts.locale && campaign.locale !== opts.locale)
-        errors.push(`campaign locale is ${campaign.locale}, not ${opts.locale}`);
+        errors.push(
+            `campaign locale is ${campaign.locale}, not ${opts.locale}`
+        );
 
     const localization = isCanonicalTemplate(tpl) ? localizationOf(tpl) : null;
 
@@ -129,13 +132,13 @@ export async function planLink(db: Db, opts: LinkOptions): Promise<LinkPlan> {
         : raw;
 
     const wanted = new Set(
-        opts.kinds ?? BUNDLE_TABLES.map((t) => t.key).filter((k) => k !== 'tracks')
+        opts.kinds ??
+            BUNDLE_TABLES.map((t) => t.key).filter((k) => k !== 'tracks')
     );
 
     const known = new Set<string>(BUNDLE_TABLES.map((t) => t.key));
 
-    for (const k of wanted)
-        if (!known.has(k)) errors.push(`unknown kind ${k}`);
+    for (const k of wanted) if (!known.has(k)) errors.push(`unknown kind ${k}`);
 
     const sourceIndex = new Map<string, SourceRef>();
 
@@ -237,7 +240,12 @@ export async function planLink(db: Db, opts: LinkOptions): Promise<LinkPlan> {
         existingState,
         linked,
         sourceRows: (table) =>
-            (localized as unknown as Record<string, Array<Record<string, unknown> & { id: string }>>)[table] ?? [],
+            (
+                localized as unknown as Record<
+                    string,
+                    Array<Record<string, unknown> & { id: string }>
+                >
+            )[table] ?? [],
         ruleKeys: mechanicKeysOf(localized.rules),
         settingsHash: settingsHash(localized.settings),
         breakCycle: tpl.createdFromId === campaign.id,
@@ -260,7 +268,9 @@ export function formatPlan(plan: LinkPlan): string {
         );
 
         for (const a of match.ambiguous.slice(0, 10))
-            lines.push(`  ambiguous "${a.name}": local ${a.localIds.length}, source ${a.sourceIds.length}`);
+            lines.push(
+                `  ambiguous "${a.name}": local ${a.localIds.length}, source ${a.sourceIds.length}`
+            );
     }
 
     lines.push(`requiresUnlinked: ${plan.requiresUnlinked.length}`);
@@ -279,7 +289,9 @@ export function blockers(plan: LinkPlan, acceptRequires = false): string[] {
     return [
         ...plan.errors,
         ...(plan.requiresUnlinked.length && !acceptRequires
-            ? [`requiresUnlinked is not empty (${plan.requiresUnlinked.length})`]
+            ? [
+                  `requiresUnlinked is not empty (${plan.requiresUnlinked.length})`,
+              ]
             : []),
     ];
 }
@@ -450,7 +462,9 @@ export async function rollbackLink(prisma: PrismaClient, file: string) {
 
             for (const r of backup.rows) {
                 if (!own.has(r.campaignId))
-                    throw new Error(`backup row ${r.id} has a foreign campaign`);
+                    throw new Error(
+                        `backup row ${r.id} has a foreign campaign`
+                    );
 
                 await delegateOf(tx, tableDef(r.table)).updateMany({
                     where: { id: r.id, campaignId: r.campaignId },

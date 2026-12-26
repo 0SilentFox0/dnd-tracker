@@ -52,7 +52,10 @@ const pathSchema = z
         material: materialId.optional(),
         style: z.enum(['tract', 'trail']).optional(),
     })
-    .refine((p) => !p.ws || p.ws.length === p.pts.length, { path: ['ws'], message: 'ws must match pts' });
+    .refine((p) => !p.ws || p.ws.length === p.pts.length, {
+        path: ['ws'],
+        message: 'ws must match pts',
+    });
 
 const labelSchema = z.object({
     text: z.string().min(1).max(200),
@@ -67,7 +70,11 @@ const labelSchema = z.object({
 
 const fxSchema = z.object({
     kind: z.enum(['blizzard', 'hell', 'fog']),
-    mask: z.number().int().min(0).max(TERRAIN_LIMITS.masks - 1),
+    mask: z
+        .number()
+        .int()
+        .min(0)
+        .max(TERRAIN_LIMITS.masks - 1),
     channel: z.number().int().min(0).max(3),
 });
 
@@ -94,7 +101,10 @@ const battleSchema = z.object({
     openings: boundedRecord(openingSchema, MAP_LIMITS.libraryMaxEdges),
     lights: z.array(lightSchema).max(TERRAIN_LIMITS.lights),
     ambient: z.object({ tint: z.string(), darkness: coord }),
-    cellOverrides: boundedRecord(z.union([materialId, z.literal('none')]), MAP_LIMITS.libraryMaxTerrainCells),
+    cellOverrides: boundedRecord(
+        z.union([materialId, z.literal('none')]),
+        MAP_LIMITS.libraryMaxTerrainCells
+    ),
 });
 
 const sNum = coord;
@@ -113,9 +123,18 @@ const sLine = z.array(point).min(2).max(TERRAIN_LIMITS.settlementPts);
 
 const sTag = { id: sId, g: sId.optional(), u: z.literal(1).optional() };
 
-const sList = <T extends z.ZodTypeAny>(item: T) => z.array(item).max(TERRAIN_LIMITS.settlementItems);
+const sList = <T extends z.ZodTypeAny>(item: T) =>
+    z.array(item).max(TERRAIN_LIMITS.settlementItems);
 
-const sRoof = z.enum(['terracotta', 'slate', 'shingle', 'thatch', 'lead', 'moss', 'stone']);
+const sRoof = z.enum([
+    'terracotta',
+    'slate',
+    'shingle',
+    'thatch',
+    'lead',
+    'moss',
+    'stone',
+]);
 
 const sSign = z.union([z.literal(1), z.literal(-1)]);
 
@@ -141,7 +160,14 @@ const sTower = z.object({
     free: z.literal(true).optional(),
 });
 
-const sGate = z.object({ ...sTag, x: sNum, y: sNum, a: sNum, path: sPts.optional(), ext: sPts.optional() });
+const sGate = z.object({
+    ...sTag,
+    x: sNum,
+    y: sNum,
+    a: sNum,
+    path: sPts.optional(),
+    ext: sPts.optional(),
+});
 
 const sYard = z.object({
     ...sTag,
@@ -154,7 +180,16 @@ const sYard = z.object({
 const sHouse = z.object({
     ...sTag,
     ...sRect,
-    kind: z.enum(['house', 'barn', 'shed', 'church', 'cathedral', 'dome', 'keep', 'hall']),
+    kind: z.enum([
+        'house',
+        'barn',
+        'shed',
+        'church',
+        'cathedral',
+        'dome',
+        'keep',
+        'hall',
+    ]),
     rk: sRoof,
     tone: sNum,
     tint: sStr,
@@ -170,14 +205,49 @@ const sHouse = z.object({
     chimBig: z.literal(true).optional(),
     dorm: z.union([z.literal(0), z.literal(1)]),
     wear: z.boolean(),
-    wings: z.array(z.object({ c: sNum, ww: sSize, wl: sSize, sd: sSign, hip: z.boolean() })).max(8),
+    wings: z
+        .array(
+            z.object({
+                c: sNum,
+                ww: sSize,
+                wl: sSize,
+                sd: sSign,
+                hip: z.boolean(),
+            })
+        )
+        .max(8),
     parts: z.array(sPart).max(32).optional(),
-    pre: z.array(z.object({ t: z.literal('butt'), x: sNum, y: sNum, a: sNum, w: sSize, h: sSize })).max(64).optional(),
+    pre: z
+        .array(
+            z.object({
+                t: z.literal('butt'),
+                x: sNum,
+                y: sNum,
+                a: sNum,
+                w: sSize,
+                h: sSize,
+            })
+        )
+        .max(64)
+        .optional(),
     post: z
         .array(
             z.union([
-                z.object({ t: z.literal('apse'), x: sNum, y: sNum, a: sNum, r: sSize, rk: sRoof }),
-                z.object({ t: z.literal('cone'), x: sNum, y: sNum, r: sSize, rk: sRoof }),
+                z.object({
+                    t: z.literal('apse'),
+                    x: sNum,
+                    y: sNum,
+                    a: sNum,
+                    r: sSize,
+                    rk: sRoof,
+                }),
+                z.object({
+                    t: z.literal('cone'),
+                    x: sNum,
+                    y: sNum,
+                    r: sSize,
+                    rk: sRoof,
+                }),
             ])
         )
         .max(32)
@@ -187,74 +257,201 @@ const sHouse = z.object({
     r: sSize.optional(),
 });
 
-const ID_LISTS = ['roads', 'paths', 'houses', 'yards', 'lots', 'fields', 'trees', 'bridges', 'towers', 'gates', 'decor', 'docks', 'boats', 'stalls', 'greens', 'uyards', 'uplazas', 'ubaileys', 'uwalls', 'ugates', 'utowers'] as const;
+const ID_LISTS = [
+    'roads',
+    'paths',
+    'houses',
+    'yards',
+    'lots',
+    'fields',
+    'trees',
+    'bridges',
+    'towers',
+    'gates',
+    'decor',
+    'docks',
+    'boats',
+    'stalls',
+    'greens',
+    'uyards',
+    'uplazas',
+    'ubaileys',
+    'uwalls',
+    'ugates',
+    'utowers',
+] as const;
 
 const MAX_SETTLEMENT_EDGE = 2000;
 
-export const settlementSchema = z.object({
-    w: z.number().positive().max(TERRAIN_LIMITS.sceneEdge),
-    h: z.number().positive().max(TERRAIN_LIMITS.sceneEdge),
-    seedKey: sStr,
-    kind: z.enum(['hamlet', 'village', 'town', 'city', 'capital']),
-    opts: z.object({ wall: z.boolean(), river: z.boolean(), coast: z.boolean() }),
-    biome: z.enum(['savanna-grass-1', 'jungle-floor-2']),
-    name: z.string().max(80),
-    subtitle: z.string().max(80),
-    nextId: sId,
-    roads: sList(z.object({ ...sTag, pts: sLine, w: sSize, kind: z.enum(['dirt', 'street']), outside: z.literal(true).optional() })),
-    paths: sList(z.object({ ...sTag, pts: sLine, w: sSize, apron: z.literal(true).optional() })),
-    houses: sList(sHouse),
-    yards: sList(sYard),
-    lots: sList(z.object({ ...sTag, poly: sPoly, kind: z.enum(['ward', 'lot', 'park', 'yard', 'bailey']), tone: sNum.optional() })),
-    fields: sList(z.object({ ...sTag, poly: sPoly, a: sNum, kind: z.enum(['plough', 'wheat', 'green', 'flax', 'orchard']), hay: z.boolean() })),
-    trees: sList(z.object({ ...sTag, x: sNum, y: sNum, r: sSize, sp: z.enum(['oak', 'birch', 'poplar', 'pine', 'willow', 'bush', 'fruit']), j: sNum })),
-    ponds: sList(sPoly),
-    bridges: sList(z.object({ ...sTag, x: sNum, y: sNum, a: sNum, w: sSize, l: sSize })),
-    towers: sList(sTower),
-    gates: sList(sGate),
-    decor: sList(z.object({ ...sTag, t: z.enum(['well', 'hay', 'wheel', 'windmill', 'grave', 'sign', 'barrel', 'forge']), x: sNum, y: sNum, a: sNum.optional(), s: sNum.optional() })),
-    docks: sList(z.object({ ...sTag, a: point, b: point, w: sSize })),
-    boats: sList(z.object({ ...sTag, x: sNum, y: sNum, a: sNum, len: sSize, sail: z.boolean().optional(), hue: sNum.optional(), ship: z.literal(true).optional() })),
-    plazas: sList(sPoly),
-    greens: sList(z.object({ id: sId, x: sNum, y: sNum, r: sSize })),
-    stalls: sList(z.object({ ...sTag, ...sRect, col: sStr })),
-    river: z.object({ pts: sLine, w: sSize }).nullable(),
-    coast: z
-        .object({
-            side: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]),
-            base: sNum,
-            amp: sNum,
-            off: sNum,
-            len: sNum,
-            pts: sLine,
-        })
-        .nullable(),
-    wallPoly: sPoly.nullable(),
-    cityPoly: sPoly.nullable(),
-    gateIdx: z.array(z.number().int()).max(64),
-    castle: z.object({ poly: sPoly, c: point }).nullable(),
-    hallId: sId.nullable(),
-    center: point,
-    rw: sNum,
-    uyards: sList(sYard),
-    uplazas: sList(z.object({ ...sTag, poly: sPoly })),
-    ubaileys: sList(z.object({ ...sTag, poly: sPoly })),
-    uwalls: sList(z.object({ ...sTag, run: sLine })),
-    ugates: sList(sGate),
-    utowers: sList(sTower),
-}).superRefine((s, ctx) => {
-    if (Math.max(s.w, s.h) > MAX_SETTLEMENT_EDGE) ctx.addIssue({ code: 'custom', path: ['w'], message: 'settlement too large' });
+export const settlementSchema = z
+    .object({
+        w: z.number().positive().max(TERRAIN_LIMITS.sceneEdge),
+        h: z.number().positive().max(TERRAIN_LIMITS.sceneEdge),
+        seedKey: sStr,
+        kind: z.enum(['hamlet', 'village', 'town', 'city', 'capital']),
+        opts: z.object({
+            wall: z.boolean(),
+            river: z.boolean(),
+            coast: z.boolean(),
+        }),
+        biome: z.enum(['savanna-grass-1', 'jungle-floor-2']),
+        name: z.string().max(80),
+        subtitle: z.string().max(80),
+        nextId: sId,
+        roads: sList(
+            z.object({
+                ...sTag,
+                pts: sLine,
+                w: sSize,
+                kind: z.enum(['dirt', 'street']),
+                outside: z.literal(true).optional(),
+            })
+        ),
+        paths: sList(
+            z.object({
+                ...sTag,
+                pts: sLine,
+                w: sSize,
+                apron: z.literal(true).optional(),
+            })
+        ),
+        houses: sList(sHouse),
+        yards: sList(sYard),
+        lots: sList(
+            z.object({
+                ...sTag,
+                poly: sPoly,
+                kind: z.enum(['ward', 'lot', 'park', 'yard', 'bailey']),
+                tone: sNum.optional(),
+            })
+        ),
+        fields: sList(
+            z.object({
+                ...sTag,
+                poly: sPoly,
+                a: sNum,
+                kind: z.enum(['plough', 'wheat', 'green', 'flax', 'orchard']),
+                hay: z.boolean(),
+            })
+        ),
+        trees: sList(
+            z.object({
+                ...sTag,
+                x: sNum,
+                y: sNum,
+                r: sSize,
+                sp: z.enum([
+                    'oak',
+                    'birch',
+                    'poplar',
+                    'pine',
+                    'willow',
+                    'bush',
+                    'fruit',
+                ]),
+                j: sNum,
+            })
+        ),
+        ponds: sList(sPoly),
+        bridges: sList(
+            z.object({ ...sTag, x: sNum, y: sNum, a: sNum, w: sSize, l: sSize })
+        ),
+        towers: sList(sTower),
+        gates: sList(sGate),
+        decor: sList(
+            z.object({
+                ...sTag,
+                t: z.enum([
+                    'well',
+                    'hay',
+                    'wheel',
+                    'windmill',
+                    'grave',
+                    'sign',
+                    'barrel',
+                    'forge',
+                ]),
+                x: sNum,
+                y: sNum,
+                a: sNum.optional(),
+                s: sNum.optional(),
+            })
+        ),
+        docks: sList(z.object({ ...sTag, a: point, b: point, w: sSize })),
+        boats: sList(
+            z.object({
+                ...sTag,
+                x: sNum,
+                y: sNum,
+                a: sNum,
+                len: sSize,
+                sail: z.boolean().optional(),
+                hue: sNum.optional(),
+                ship: z.literal(true).optional(),
+            })
+        ),
+        plazas: sList(sPoly),
+        greens: sList(z.object({ id: sId, x: sNum, y: sNum, r: sSize })),
+        stalls: sList(z.object({ ...sTag, ...sRect, col: sStr })),
+        river: z.object({ pts: sLine, w: sSize }).nullable(),
+        coast: z
+            .object({
+                side: z.union([
+                    z.literal(0),
+                    z.literal(1),
+                    z.literal(2),
+                    z.literal(3),
+                ]),
+                base: sNum,
+                amp: sNum,
+                off: sNum,
+                len: sNum,
+                pts: sLine,
+            })
+            .nullable(),
+        wallPoly: sPoly.nullable(),
+        cityPoly: sPoly.nullable(),
+        gateIdx: z.array(z.number().int()).max(64),
+        castle: z.object({ poly: sPoly, c: point }).nullable(),
+        hallId: sId.nullable(),
+        center: point,
+        rw: sNum,
+        uyards: sList(sYard),
+        uplazas: sList(z.object({ ...sTag, poly: sPoly })),
+        ubaileys: sList(z.object({ ...sTag, poly: sPoly })),
+        uwalls: sList(z.object({ ...sTag, run: sLine })),
+        ugates: sList(sGate),
+        utowers: sList(sTower),
+    })
+    .superRefine((s, ctx) => {
+        if (Math.max(s.w, s.h) > MAX_SETTLEMENT_EDGE)
+            ctx.addIssue({
+                code: 'custom',
+                path: ['w'],
+                message: 'settlement too large',
+            });
 
-    const nWall = s.wallPoly?.length ?? 0;
+        const nWall = s.wallPoly?.length ?? 0;
 
-    if (s.gateIdx.some((i) => i < 0 || i >= nWall)) ctx.addIssue({ code: 'custom', path: ['gateIdx'], message: 'gateIdx out of range' });
+        if (s.gateIdx.some((i) => i < 0 || i >= nWall))
+            ctx.addIssue({
+                code: 'custom',
+                path: ['gateIdx'],
+                message: 'gateIdx out of range',
+            });
 
-    let maxId = -1;
+        let maxId = -1;
 
-    for (const key of ID_LISTS) for (const it of s[key]) maxId = Math.max(maxId, it.id);
+        for (const key of ID_LISTS)
+            for (const it of s[key]) maxId = Math.max(maxId, it.id);
 
-    if (s.nextId <= maxId) ctx.addIssue({ code: 'custom', path: ['nextId'], message: 'nextId must exceed every id' });
-});
+        if (s.nextId <= maxId)
+            ctx.addIssue({
+                code: 'custom',
+                path: ['nextId'],
+                message: 'nextId must exceed every id',
+            });
+    });
 
 export const terrainSceneSchema = z
     .object({
@@ -263,13 +460,17 @@ export const terrainSceneSchema = z
         size: z.object({ w: edge, h: edge }),
         style: z.enum(['color', 'ink']),
         seed: z.number().int(),
-        worldScale: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]).optional(),
+        worldScale: z
+            .union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)])
+            .optional(),
         stampLook: z.enum(['painted', 'schematic']).optional(),
         atlasTone: z.enum(['inkarnate', 'bright']).optional(),
         base: materialId,
         materials: z.array(materialId).max(TERRAIN_LIMITS.materials),
         masks: z.array(z.string().min(1).max(2000)).max(TERRAIN_LIMITS.masks),
-        stamps: z.array(stampSchema).max(TERRAIN_LIMITS.stamps, 'maps.editor.stamps.limit'),
+        stamps: z
+            .array(stampSchema)
+            .max(TERRAIN_LIMITS.stamps, 'maps.editor.stamps.limit'),
         paths: z.array(pathSchema).max(TERRAIN_LIMITS.paths),
         labels: z.array(labelSchema).max(TERRAIN_LIMITS.labels),
         fx: z.array(fxSchema).max(TERRAIN_LIMITS.fx),
@@ -287,14 +488,26 @@ export const terrainSceneSchema = z
 
         if (
             scene.mode !== 'world' &&
-            (scene.materials.length > TERRAIN_LIMITS.nonWorldMaterials || scene.masks.length > TERRAIN_LIMITS.nonWorldMasks)
+            (scene.materials.length > TERRAIN_LIMITS.nonWorldMaterials ||
+                scene.masks.length > TERRAIN_LIMITS.nonWorldMasks)
         ) {
-            ctx.addIssue({ code: 'custom', path: ['materials'], message: 'too many materials or masks' });
+            ctx.addIssue({
+                code: 'custom',
+                path: ['materials'],
+                message: 'too many materials or masks',
+            });
         }
 
         if (scene.mode === 'battle') {
-            if (scene.size.w > TERRAIN_LIMITS.maskEdge || scene.size.h > TERRAIN_LIMITS.maskEdge) {
-                ctx.addIssue({ code: 'custom', path: ['size'], message: 'battle size too big' });
+            if (
+                scene.size.w > TERRAIN_LIMITS.maskEdge ||
+                scene.size.h > TERRAIN_LIMITS.maskEdge
+            ) {
+                ctx.addIssue({
+                    code: 'custom',
+                    path: ['size'],
+                    message: 'battle size too big',
+                });
             }
 
             if (!scene.battle) {
@@ -322,19 +535,47 @@ export const terrainSceneSchema = z
         }
 
         if (scene.settlement && scene.mode !== 'location') {
-            ctx.addIssue({ code: 'custom', path: ['settlement'], message: 'settlement only allowed in location mode' });
+            ctx.addIssue({
+                code: 'custom',
+                path: ['settlement'],
+                message: 'settlement only allowed in location mode',
+            });
         }
 
-        if (scene.settlement && Math.abs(scene.settlement.w / scene.settlement.h / (scene.size.w / scene.size.h) - 1) > 0.05) {
-            ctx.addIssue({ code: 'custom', path: ['settlement'], message: 'settlement aspect must match the scene' });
+        if (
+            scene.settlement &&
+            Math.abs(
+                scene.settlement.w /
+                    scene.settlement.h /
+                    (scene.size.w / scene.size.h) -
+                    1
+            ) > 0.05
+        ) {
+            ctx.addIssue({
+                code: 'custom',
+                path: ['settlement'],
+                message: 'settlement aspect must match the scene',
+            });
         }
 
-        if (scene.stampLook !== undefined && scene.mode !== 'world' && scene.mode !== 'location') {
-            ctx.addIssue({ code: 'custom', path: ['stampLook'], message: 'stampLook only allowed in world and location modes' });
+        if (
+            scene.stampLook !== undefined &&
+            scene.mode !== 'world' &&
+            scene.mode !== 'location'
+        ) {
+            ctx.addIssue({
+                code: 'custom',
+                path: ['stampLook'],
+                message: 'stampLook only allowed in world and location modes',
+            });
         }
 
         if (scene.atlasTone !== undefined && scene.mode !== 'world') {
-            ctx.addIssue({ code: 'custom', path: ['atlasTone'], message: 'atlasTone only allowed in world mode' });
+            ctx.addIssue({
+                code: 'custom',
+                path: ['atlasTone'],
+                message: 'atlasTone only allowed in world mode',
+            });
         }
 
         if (scene.worldScale !== undefined && scene.mode !== 'world') {
