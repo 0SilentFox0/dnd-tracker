@@ -1,6 +1,6 @@
 import type { Ruleset } from '@/lib/utils/rules/schema';
 
-/** For the difficulty of an encounter, which does not count campaign mechanics */
+/** For what campaign mechanics must not reach: encounter difficulty and summoned objects */
 export const withoutMechanics = (rules: Ruleset): Ruleset =>
     rules.customMechanics.list.length === 0
         ? rules

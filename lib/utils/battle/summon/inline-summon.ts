@@ -13,6 +13,7 @@ import {
 import type { UnitFromPrisma } from '@/lib/utils/battle/types/participant';
 import { fromJson } from '@/lib/utils/common/records/json';
 import type { Ruleset } from '@/lib/utils/rules';
+import { withoutMechanics } from '@/lib/utils/rules/mechanics/without-mechanics';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle/grid';
 import type { SummonLife } from '@/types/battle/participant-state';
@@ -127,7 +128,8 @@ export async function buildInlineSummon({
         owner.basicInfo.side,
         number,
         {},
-        opts.rules
+        // an object is not a creature
+        inline.hp === null ? withoutMechanics(opts.rules) : opts.rules
     );
 
     const withAttacks =
