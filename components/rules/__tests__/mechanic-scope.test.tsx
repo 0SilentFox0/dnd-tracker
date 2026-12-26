@@ -97,3 +97,40 @@ describe('the editor of a campaign mechanic', () => {
         expect(screen.queryByText('abilities.save.title')).toBeNull();
     });
 });
+
+describe('the triggers of a mechanic with a check', () => {
+    const check = {
+        kind: 'check',
+        dice: '1d20',
+        atLeast: 10,
+        success: [{ kind: 'extraTurn' }],
+    };
+
+    const unusable = ['reaction', 'lethalDamage', 'passive'];
+
+    it.each([
+        ['on top', [check]],
+        [
+            'inside a condition',
+            [
+                {
+                    kind: 'when',
+                    if: { type: 'hpAtMost', who: 'self', amount: 5 },
+                    then: [check],
+                },
+            ],
+        ],
+    ])('are not offered when it cannot use them (%s)', (_at, effects) => {
+        show({ effects });
+
+        for (const id of unusable) expect(offered(id)).toBe(false);
+
+        expect(offered('attack')).toBe(true);
+    });
+
+    it('are all offered without one', () => {
+        show();
+
+        for (const id of unusable) expect(offered(id)).toBe(true);
+    });
+});

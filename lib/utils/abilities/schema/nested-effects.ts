@@ -20,3 +20,8 @@ export function nestedEffects(e: {
 
     return null;
 }
+
+export const hasCheck = (effects: readonly { kind: string }[]): boolean =>
+    effects.some(
+        (e) => e.kind === 'check' || hasCheck(nestedEffects(e) ?? [])
+    );

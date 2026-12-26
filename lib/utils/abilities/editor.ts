@@ -25,6 +25,7 @@ import {
     type StatKey,
 } from '@/lib/utils/abilities/schema/kinds';
 import type { ModuleEffectKind } from '@/lib/utils/abilities/schema/module-effects';
+import { hasCheck } from '@/lib/utils/abilities/schema/nested-effects';
 import type { SystemEffect } from '@/lib/utils/abilities/schema/system-effects';
 import type { Composition } from '@/lib/utils/rules/systems/catalog';
 import { SYSTEM_META, type SystemMeta } from '@/lib/utils/rules/systems/meta';
@@ -295,7 +296,11 @@ export function changeTriggerEvent(
     ability: Ability,
     event: TriggerEvent
 ): Ability {
-    const trigger = newTrigger(event);
+    let trigger = newTrigger(event);
+
+    // an attack starts "before", where a check cannot run
+    if (trigger.event === 'attack' && hasCheck(ability.effects))
+        trigger = { ...trigger, phase: 'after' };
 
     const { limits, maxTargets, targetSide, stackable, maxStacks, ...rest } =
         ability;

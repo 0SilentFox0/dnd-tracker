@@ -90,6 +90,24 @@ describe('editor helpers', () => {
         });
     });
 
+    it('changeTriggerEvent puts an attack after the roll when there is a check', () => {
+        const ability = {
+            id: 'a1',
+            name: 'x',
+            trigger: { event: 'turnStart' },
+            effects: [
+                { kind: 'check', dice: '1d20', atLeast: 10, success: [] },
+            ],
+        } as unknown as Parameters<typeof changeTriggerEvent>[0];
+
+        expect(changeTriggerEvent(ability, 'attack').trigger).toMatchObject({
+            phase: 'after',
+        });
+        expect(
+            changeTriggerEvent({ ...ability, effects: [] }, 'attack').trigger
+        ).toMatchObject({ phase: 'before' });
+    });
+
     it('changeTriggerEvent на пасивку прибирає ліміти й тривалості', () => {
         const a = {
             id: 'a',

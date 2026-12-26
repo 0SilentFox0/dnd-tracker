@@ -1,5 +1,6 @@
 'use client';
 
+import { useContext } from 'react';
 import { useTranslations } from 'next-intl';
 
 import type { AbilitySectionProps } from '../editor/AbilityPanel';
@@ -11,6 +12,7 @@ import { SectionShell } from './SectionShell';
 
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
+import { MechanicScopeContext } from '@/lib/hooks/abilities';
 import { useAbilityComposition } from '@/lib/hooks/abilities/useAbilityComposition';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import { changeTriggerEvent } from '@/lib/utils/abilities/editor';
@@ -21,6 +23,8 @@ import {
     triggerOptions,
 } from '@/lib/utils/abilities/registry/triggers';
 import type { Trigger, TriggerEvent } from '@/lib/utils/abilities/schema';
+import { eventAllowsCheck } from '@/lib/utils/abilities/schema/check-triggers';
+import { hasCheck } from '@/lib/utils/abilities/schema/nested-effects';
 
 export function TriggerSection({
     ability,
@@ -38,6 +42,9 @@ export function TriggerSection({
 
     const { offers } = useAbilityComposition(campaignId);
 
+    const checkOnly =
+        useContext(MechanicScopeContext) && hasCheck(ability.effects);
+
     const groups = TRIGGER_GROUPS.map((group) => ({
         label: te(`triggerGroups.${group}`),
         options: triggerOptions(group, ability.trigger.event)
@@ -45,6 +52,7 @@ export function TriggerSection({
                 (event) =>
                     event === ability.trigger.event ||
                     (offers(event) &&
+                        (!checkOnly || eventAllowsCheck(event)) &&
                         (event !== 'effectExpired' || grantContext))
             )
             .map((event) => ({

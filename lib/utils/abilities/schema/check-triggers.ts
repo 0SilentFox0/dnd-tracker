@@ -20,9 +20,12 @@ const CHECK_EVENTS: ReadonlySet<TriggerEvent> = new Set<TriggerEvent>([
     'bonusAction',
 ]);
 
+export const eventAllowsCheck = (event: TriggerEvent): boolean =>
+    CHECK_EVENTS.has(event);
+
 /** A check needs a trigger whose result nothing waits for in the middle of an action */
 export const allowsCheck = (t: Trigger): boolean =>
-    CHECK_EVENTS.has(t.event) &&
+    eventAllowsCheck(t.event) &&
     (!(t.event === 'attack' || t.event === 'spellCast') || t.phase === 'after');
 
 /** The turn has already moved on here, so nobody can be waited for */
