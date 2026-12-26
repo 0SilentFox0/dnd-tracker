@@ -51,6 +51,9 @@ export function useSessionForm({ campaignId, session, onDone }: Args) {
     };
 
     return {
+        dirty:
+            name !== (session?.name ?? '') ||
+            description !== (session?.description ?? ''),
         fields: { name, description, color, setName, setDescription, setColor },
         canSubmit,
         busy,

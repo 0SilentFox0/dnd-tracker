@@ -138,6 +138,7 @@ export { tabDirection, useTabDirection } from './useTabDirection';
 export { useTallSticky } from './useTallSticky';
 export { useTimeZoneSetting } from './useTimeZoneSetting';
 export { type Toast, useToasts } from './useToasts';
+export { useGuardedClose } from './useGuardedClose';
 export { useUnsavedChangesGuard } from './useUnsavedChangesGuard';
 export { type DraftStatus, useVersionedDraft } from './useVersionedDraft';
 export {

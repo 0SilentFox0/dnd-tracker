@@ -8,6 +8,7 @@ import type { QuestView } from '@/types/quests';
 
 vi.mock('next-intl', () => ({ useTranslations: () => (k: string) => k }));
 vi.mock('@/lib/hooks/common', () => ({
+    useGuardedClose: (_dirty: boolean, close: () => void) => close,
     useConfirm: () => vi.fn(),
     useIsMobile: () => false,
 }));

@@ -1,8 +1,15 @@
 'use client';
 
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { canSubmit, FORM_ID, payload, useFields } from './acquaintance-fields';
+import {
+    canSubmit,
+    type Fields,
+    FORM_ID,
+    payload,
+    useFields,
+} from './acquaintance-fields';
 import type { AcquaintanceDialogTarget } from './acquaintance-target';
 import { AcquaintanceExistingList } from './AcquaintanceExistingList';
 import { AcquaintanceForm } from './AcquaintanceForm';
@@ -13,6 +20,8 @@ import {
     useAcquaintanceActions,
     useAcquaintances,
 } from '@/lib/hooks/acquaintances';
+import { useGuardedClose } from '@/lib/hooks/common';
+import { changedFields } from '@/lib/utils/common/changed-fields';
 
 interface Props {
     campaignId: string;
@@ -37,14 +46,21 @@ export function AcquaintanceCreateBody({
 
     const { create } = useAcquaintanceActions(campaignId);
 
-    const [fields, change] = useFields({
+    const [seed] = useState<Fields>(() => ({
         kind: 'micro',
         characterId: '',
         name: target.name,
         description: '',
         dmNote: '',
         avatarUrl: '',
-    });
+    }));
+
+    const [fields, change] = useFields(seed);
+
+    const close = useGuardedClose(
+        Object.keys(changedFields(seed, fields)).length > 0,
+        onClose
+    );
 
     const submit = async () => {
         const created = await create
@@ -65,7 +81,7 @@ export function AcquaintanceCreateBody({
         <ResponsiveDialog
             hud
             open={open}
-            onOpenChange={(o) => !o && onClose()}
+            onOpenChange={(o) => !o && void close()}
             title={t('title')}
             footer={
                 <>

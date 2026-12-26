@@ -13,7 +13,7 @@ import { FormField } from '@/components/ui/labeled-input';
 import { Textarea } from '@/components/ui/textarea';
 import { INGREDIENT_SLUG_RE } from '@/lib/constants/spell-ingredients';
 import { useStashAction } from '@/lib/hooks/characters';
-import { useNotify } from '@/lib/hooks/common';
+import { useGuardedClose, useNotify } from '@/lib/hooks/common';
 import { changedFields } from '@/lib/utils/common/changed-fields';
 import { ingredientKey as ingredientSlug } from '@/lib/utils/spells/ingredients';
 import type { SpecialItem } from '@/types/inventory';
@@ -77,6 +77,11 @@ export function ItemDialog({ item, open, onOpenChange }: ItemDialogProps) {
 
     const invalid = hint !== undefined;
 
+    const close = useGuardedClose(
+        Object.keys(changedFields(opened, form)).length > 0,
+        () => onOpenChange(false)
+    );
+
     const submit = async () => {
         const fields = {
             name: name.trim(),
@@ -125,7 +130,7 @@ export function ItemDialog({ item, open, onOpenChange }: ItemDialogProps) {
         <FormDialog
             dialog={{
                 open,
-                onOpenChange,
+                onOpenChange: (o) => (o ? onOpenChange(o) : void close()),
                 title: item
                     ? t('itemDialog.editTitle')
                     : t('itemDialog.addTitle'),

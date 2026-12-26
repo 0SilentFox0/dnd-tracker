@@ -19,11 +19,14 @@ export function AcquaintanceJournal({
     item,
     target,
     sections,
+    draft: { text, setText },
 }: {
     campaignId: string;
     item: AcquaintanceView;
     target: Extract<AcquaintanceDialogTarget, { mode: 'edit' }>;
     sections: Section[];
+    /** The entry being typed: the dialog asks before dropping it */
+    draft: { text: string; setText: (text: string) => void };
 }) {
     const t = useTranslations('scenario.acquaintance');
 
@@ -34,8 +37,6 @@ export function AcquaintanceJournal({
     const confirm = useConfirm();
 
     const [sectionId, setSectionId] = useState(target.sectionId);
-
-    const [text, setText] = useState('');
 
     const add = async () => {
         const created = await addEntry

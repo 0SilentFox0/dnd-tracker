@@ -22,7 +22,8 @@ import {
     useAcquaintanceActions,
     useAcquaintances,
 } from '@/lib/hooks/acquaintances';
-import { useConfirm } from '@/lib/hooks/common';
+import { useConfirm, useGuardedClose } from '@/lib/hooks/common';
+import { changedFields } from '@/lib/utils/common/changed-fields';
 
 interface Props {
     campaignId: string;
@@ -54,15 +55,24 @@ export function AcquaintanceEditBody({
     // only the edits are held: the rest follows the stored entry, also when it arrives after the dialog opened
     const [edits, setEdits] = useState<Partial<Fields>>({});
 
-    const fields: Fields = {
+    const stored: Fields = {
         kind: item?.kind ?? 'micro',
         characterId: item?.characterId ?? '',
         name: item?.name ?? '',
         description: item?.description ?? '',
         avatarUrl: item?.avatarUrl ?? '',
         dmNote: item?.dmNote ?? '',
-        ...edits,
     };
+
+    const fields = { ...stored, ...edits };
+
+    const [entry, setEntry] = useState('');
+
+    const close = useGuardedClose(
+        !!entry.trim() ||
+            (!!item && Object.keys(changedFields(stored, fields)).length > 0),
+        onClose
+    );
 
     const change = (patch: Partial<Fields>) =>
         setEdits((e) => ({ ...e, ...patch }));
@@ -98,7 +108,7 @@ export function AcquaintanceEditBody({
         <ResponsiveDialog
             hud
             open={open}
-            onOpenChange={(o) => !o && onClose()}
+            onOpenChange={(o) => !o && void close()}
             title={t('title')}
             footer={
                 <>
@@ -152,6 +162,7 @@ export function AcquaintanceEditBody({
                         item={item}
                         target={target}
                         sections={sections}
+                        draft={{ text: entry, setText: setEntry }}
                     />
                 </div>
             )}

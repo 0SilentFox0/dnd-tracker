@@ -19,6 +19,7 @@ const { save, remove, confirm } = vi.hoisted(() => ({
 }));
 
 vi.mock('@/lib/hooks/common', () => ({
+    useGuardedClose: (_dirty: boolean, close: () => void) => close,
     useConfirm: () => confirm,
     useIsMobile: () => false,
 }));

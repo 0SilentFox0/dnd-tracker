@@ -20,6 +20,7 @@ vi.mock('@/lib/hooks/characters', () => ({
 vi.mock('@/lib/hooks/common', async (orig) => ({
     ...(await orig<object>()),
     useNotify: () => vi.fn(),
+    useGuardedClose: (_dirty: boolean, close: () => void) => close,
 }));
 
 afterEach(() => {
