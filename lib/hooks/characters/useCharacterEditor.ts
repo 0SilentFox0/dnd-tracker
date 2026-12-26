@@ -6,12 +6,11 @@ import { useCharacterForm } from './useCharacterForm';
 import { useCharacter, useUpdateCharacter } from './useCharacters';
 import { type HeroSeed, useHeroSeedSync } from './useHeroSeedSync';
 
-import { ApiError } from '@/lib/api/client';
 import {
     useCampaignMembers,
     useCampaignSystemSelection,
 } from '@/lib/hooks/campaigns';
-import { useContentSave } from '@/lib/hooks/common';
+import { isConflict,useContentSave } from '@/lib/hooks/common';
 import { useRaces } from '@/lib/hooks/races';
 import {
     changedCharacterFields,
@@ -87,7 +86,7 @@ export function useCharacterEditor({
         requireClass: system ? statColumnsOf(system).has('classes') : undefined,
         onSubmit: async (data) => {
             const saved = await send(data).catch(async (e: unknown) => {
-                if (e instanceof ApiError && e.status === 409)
+                if (isConflict(e))
                     await rebaseOnFresh();
 
                 throw e;

@@ -13,12 +13,12 @@ import {
 import { invalidateCampaignQueries } from './invalidate';
 import { campaignKeys } from './keys';
 
-import { ApiError } from '@/lib/api/client';
 import {
     applySafeSourceChanges,
     applySourceChanges,
     getSourceDiff,
 } from '@/lib/api/source-sync';
+import { isConflict } from '@/lib/hooks/common';
 import {
     autoAddedPreview,
     defaultSelection,
@@ -68,7 +68,7 @@ export function useApplySourceChanges(campaignId: string) {
                 body.apply.length > 0
             ),
         onError: (err) => {
-            if (err instanceof ApiError && err.status === 409)
+            if (isConflict(err))
                 void queryClient.invalidateQueries({
                     queryKey: campaignKeys.sourceDiff(campaignId),
                 });
@@ -118,7 +118,7 @@ export function useSourceSyncApply(
         apply.mutate(body, {
             onSuccess,
             onError: (err) => {
-                if (err instanceof ApiError && err.status === 409)
+                if (isConflict(err))
                     setStaleNotice(true);
                 else
                     setErrorState({

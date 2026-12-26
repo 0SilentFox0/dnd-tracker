@@ -2,14 +2,13 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-import { ApiError } from '@/lib/api/client';
 import { BattleStatus } from '@/lib/constants/battle';
 import {
     useBattleSceneData,
     useBattleSceneStatus,
 } from '@/lib/hooks/battle/scene/useBattleScene';
 import { useNextTurn } from '@/lib/hooks/battles';
-import { useNow } from '@/lib/hooks/common';
+import { isConflict,useNow } from '@/lib/hooks/common';
 
 const TICK_MS = 500;
 
@@ -88,7 +87,7 @@ export function useTurnTimer(): { secondsLeft: number | null } {
             { auto: true },
             {
                 onError: (error) => {
-                    if (error instanceof ApiError && error.status === 409)
+                    if (isConflict(error))
                         return;
 
                     sentTurns.delete(battleId);

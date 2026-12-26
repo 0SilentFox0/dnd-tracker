@@ -4,14 +4,13 @@ import { useTranslations } from 'next-intl';
 
 import { worldKeys } from './keys';
 
-import { ApiError } from '@/lib/api/client';
 import {
     createWorldLayer,
     deleteWorldLayer,
     setWorldLayerHeroes,
     updateWorldLayer,
 } from '@/lib/api/world';
-import { useCrudMutation, useOptionalNotify } from '@/lib/hooks/common';
+import { isConflict,useCrudMutation, useOptionalNotify } from '@/lib/hooks/common';
 import type {
     CreateWorldLayerData,
     DeleteWorldLayerMode,
@@ -67,7 +66,7 @@ export function useWorldLayers(campaignId: string, mapId: string) {
         invalidateKeys,
         onError: (error) =>
             notify(
-                error instanceof ApiError && error.status === 409
+                isConflict(error)
                     ? t('deleteLayerNested')
                     : t('deleteLayer')
             ),

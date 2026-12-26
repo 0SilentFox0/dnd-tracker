@@ -8,6 +8,7 @@ import { useShowCommandMutation } from '../useShowControl';
 
 import { ApiError } from '@/lib/api/client';
 import { postShowEphemeral } from '@/lib/api/show';
+import { isConflict } from '@/lib/hooks/common';
 import type { ShowCommand } from '@/types/show';
 import type { LiveStroke, ShowEphemeral } from '@/types/show-layers';
 
@@ -56,8 +57,7 @@ export function useShowLive(
                 return mutateAsync(cmd).catch((error: unknown) => {
                     if (
                         retry &&
-                        error instanceof ApiError &&
-                        error.status === 409
+                        isConflict(error)
                     )
                         return attempt(false);
 

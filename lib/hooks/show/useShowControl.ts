@@ -11,9 +11,9 @@ import {
 import { showKeys } from './keys';
 import { writeShowSnapshot } from './show-snapshot';
 
-import { ApiError } from '@/lib/api/client';
 import { sendShow } from '@/lib/api/show';
 import { battleKeys } from '@/lib/hooks/battles';
+import { isConflict } from '@/lib/hooks/common';
 import { errorMessage } from '@/lib/utils/common/error-message';
 import type { ShowCommand, ShowSnapshot } from '@/types/show';
 
@@ -41,7 +41,7 @@ export function useShowCommandMutation(
                 });
         },
         onError: (error, cmd) => {
-            if (error instanceof ApiError && error.status === 409) {
+            if (isConflict(error)) {
                 void queryClient.invalidateQueries({
                     queryKey: showKeys.state(campaignId),
                 });

@@ -3,8 +3,8 @@
 import { useMutation } from '@tanstack/react-query';
 
 import { deleteAccount } from '@/lib/api/account';
-import { ApiError } from '@/lib/api/client';
 import { accountKeys } from '@/lib/hooks/account/keys';
+import { isConflict } from '@/lib/hooks/common';
 import { createClient } from '@/lib/supabase/client';
 
 export function useDeleteAccount() {
@@ -25,6 +25,6 @@ export function useDeleteAccount() {
         isPending: mutation.isPending,
         error: mutation.error,
         isBlocked:
-            mutation.error instanceof ApiError && mutation.error.status === 409,
+            isConflict(mutation.error),
     };
 }

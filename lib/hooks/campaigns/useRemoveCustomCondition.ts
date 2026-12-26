@@ -6,12 +6,11 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { campaignKeys } from './keys';
 
-import { ApiError } from '@/lib/api/client';
 import {
     getCustomConditionUsage,
     removeCustomConditions,
 } from '@/lib/api/rules';
-import { useConfirm, useNotify } from '@/lib/hooks/common';
+import { isConflict,useConfirm, useNotify } from '@/lib/hooks/common';
 import { isConditionUsed } from '@/lib/utils/rules';
 import type { ConditionUsage } from '@/types/campaigns';
 
@@ -62,7 +61,7 @@ export function useRemoveCustomCondition(campaignId: string) {
 
             await mutation.mutateAsync(condition.key);
         } catch (error) {
-            if (error instanceof ApiError && error.status === 409) {
+            if (isConflict(error)) {
                 setUsage(await fetchUsage(condition.key));
 
                 return;

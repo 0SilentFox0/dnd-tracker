@@ -19,7 +19,8 @@ vi.mock('@/lib/api/rules', () => ({
 
 const confirm = vi.fn();
 
-vi.mock('@/lib/hooks/common', () => ({
+vi.mock('@/lib/hooks/common', async (original) => ({
+    ...(await original<object>()),
     useConfirm: () => confirm,
     useNotify: () => vi.fn(),
 }));
