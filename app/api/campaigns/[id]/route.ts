@@ -9,10 +9,8 @@ import {
 } from '@/lib/server/campaigns/action-service';
 import { readCampaign } from '@/lib/server/campaigns/read-campaign';
 import { sessionDmActor } from '@/lib/utils/api/actor';
-import { requireDM } from '@/lib/utils/api/api-auth';
 import { errorResponse } from '@/lib/utils/api/api-response';
 import { withAccess, withDM } from '@/lib/utils/api/as-dm';
-import { handleApiError } from '@/lib/utils/api/error-handler';
 import { parseBody } from '@/lib/utils/api/parse-body';
 
 export async function GET(
@@ -58,17 +56,11 @@ export async function DELETE(
     request: Request,
     { params }: { params: Promise<{ id: string }> }
 ) {
-    try {
-        const { id } = await params;
+    const { id } = await params;
 
-        const accessResult = await requireDM(id);
-
-        if (accessResult instanceof NextResponse) return accessResult;
-
+    return withDM(id, 'delete campaign', async (accessResult) => {
         await deleteCampaign(sessionDmActor(id, accessResult.userId));
 
         return NextResponse.json({ success: true });
-    } catch (error) {
-        return handleApiError(error, { action: 'delete campaign' });
-    }
+    });
 }

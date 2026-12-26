@@ -56,10 +56,6 @@ const DIRECT: Record<string, [number, string]> = {
         2,
         'the write answers its own errors, the read has no catch',
     ],
-    'app/api/campaigns/[id]/route.ts': [
-        1,
-        'delete: the route-guard walk must see the owner check behind it',
-    ],
     'app/api/campaigns/[id]/save-as-template/route.ts': [1, OWN_CATCH],
     'app/api/campaigns/[id]/scenario/[pageId]/sections/[sectionId]/section-handler.ts':
         [1, OWN_CATCH],

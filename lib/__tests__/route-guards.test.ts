@@ -121,6 +121,8 @@ const IMPORTS = `
 import { NextResponse } from 'next/server';
 import { requireAuth, requireCampaignAccess, requireDM } from '@/lib/utils/api/api-auth';
 import { withAccess, withDM } from '@/lib/utils/api/as-dm';
+import { withBody, withUser } from '@/lib/utils/api/with-user';
+import { assertCampaignOwner } from '@/lib/server/campaigns/action-service/owner';
 import { prisma } from '@/lib/db';
 `;
 
@@ -187,6 +189,47 @@ describe('a route nobody wrote yet', () => {
         ],
     ])('asks for %s', (_, body, level) => {
         expect(asks(body)).toBe(level);
+    });
+
+    const OWNER = 'await assertCampaignOwner({ campaignId: id } as never);';
+
+    const REFUSE =
+        'if (!access.isDM) return NextResponse.json({}, { status: 403 });';
+
+    it.each([
+        ['withDM', `withDM(id, 'x', async () => {`, 'campaign owner'],
+        ['withAccess', `withAccess(id, 'x', async () => {`, 'campaign owner'],
+        ['withUser', `withUser('x', async () => {`, 'campaign owner'],
+        [
+            'withBody',
+            `withBody('x', req, {} as never, async () => {`,
+            'campaign owner',
+        ],
+    ])('keeps a check made inside %s', (_, open, level) => {
+        expect(
+            asks(`return ${open} ${OWNER} return NextResponse.json({}); });`)
+        ).toBe(level);
+    });
+
+    it('keeps a refusal by a flag inside a wrapper, and a check before a body', () => {
+        expect(
+            asks(
+                `return withAccess(id, 'x', async (access) => { ${REFUSE} return NextResponse.json({}); });`
+            )
+        ).toBe('dm');
+        expect(
+            asks(
+                "return withBody('x', req, {} as never, async () => NextResponse.json({}));"
+            )
+        ).toBe('signed-in');
+    });
+
+    it('does not count a check on one side of a choice', () => {
+        expect(
+            asks(
+                `return withUser('x', async () => req.headers.has('x') ? NextResponse.json(await assertCampaignOwner({} as never)) : NextResponse.json({}));`
+            )
+        ).toBe('signed-in');
     });
 
     it('does not take a function of the same name for the guard', () => {

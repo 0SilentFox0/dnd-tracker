@@ -323,9 +323,22 @@ export class Walker {
                     this.expr(truth ? e.whenTrue : e.whenFalse, env)
                 );
 
+            const taken = this.expr(e.whenTrue, env);
+
+            const otherwise = this.expr(e.whenFalse, env);
+
+            // `x instanceof NextResponse ? x : run()` hands on a refusal: only the other side answers
+            const passed = this.reads.handsOn(e.whenTrue)
+                ? otherwise
+                : this.reads.handsOn(e.whenFalse)
+                  ? taken
+                  : null;
+
             return stronger(
                 before,
-                weaker(this.expr(e.whenTrue, env), this.expr(e.whenFalse, env))
+                passed === null
+                    ? weaker(taken, otherwise)
+                    : stronger(passed, this.reads.denied(e.condition, env))
             );
         }
 
