@@ -18,6 +18,7 @@ export function useBattleRules() {
 
         return {
             dice: combat.dice,
+            secondDie: !!combat.secondDie,
             attackDice: magic.attackDice,
             saveDice: magic.saveDice,
             serverJudged: combat.judge === 'server',

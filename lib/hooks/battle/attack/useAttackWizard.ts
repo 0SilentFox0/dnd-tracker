@@ -35,7 +35,7 @@ export function useAttackWizard(
 ) {
     const scene = useBattleSceneData();
 
-    const { dice, serverJudged, sceneState } = useBattleRules();
+    const { dice, secondDie, serverJudged, sceneState } = useBattleRules();
 
     const [state, dispatch] = useReducer(attackFlow, initialAttackFlow);
 
@@ -146,6 +146,7 @@ export function useAttackWizard(
         unknownDefense: hitsUnknownDefense(state.strikes, order, scene.viewer),
         previews,
         dice,
+        secondDie,
         serverJudged,
         judged: {
             target,

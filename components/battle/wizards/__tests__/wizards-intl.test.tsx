@@ -39,6 +39,8 @@ const wizard = {
             }),
         },
         inspirationAvailable: true,
+        dice: 20,
+        secondDie: true,
     },
     actions: {
         setMode: vi.fn(),

@@ -37,7 +37,7 @@
       "next": "Next · roll"
     },
     "roll": {
-      "title": "Attack roll · d20",
+      "title": "Attack roll · d{sides}",
       "strike": "Strike {n} of {total} · {name}",
       "cover": "🧱 Obstacle in the way · damage ×0.5",
       "diceHint": "First die first, then the second",
@@ -203,7 +203,8 @@
   },
   "zones": {
     "moveTile": "Move “{name}” · up to {feet} ft",
-    "moveEyeTile": "Move the eye “{name}” · up to {feet} ft"
+    "moveEyeTile": "Move the eye “{name}” · up to {feet} ft",
+    "correctTile": "Correct “{name}” for free · up to {feet} ft"
   },
   "aura": {
     "title": "Aura zone · {name}",

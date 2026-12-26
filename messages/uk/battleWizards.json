@@ -37,7 +37,7 @@
       "next": "Далі · кидок"
     },
     "roll": {
-      "title": "Кидок атаки · d20",
+      "title": "Кидок атаки · d{sides}",
       "strike": "Удар {n} з {total} · {name}",
       "cover": "🧱 Перешкода на лінії · шкода ×0.5",
       "diceHint": "Спершу перший кубик, потім другий",
@@ -203,7 +203,8 @@
   },
   "zones": {
     "moveTile": "Пересунути «{name}» · до {feet} фт",
-    "moveEyeTile": "Пересунути око «{name}» · до {feet} фт"
+    "moveEyeTile": "Пересунути око «{name}» · до {feet} фт",
+    "correctTile": "Виправити «{name}» без витрат · до {feet} фт"
   },
   "aura": {
     "title": "Зона аури · {name}",
