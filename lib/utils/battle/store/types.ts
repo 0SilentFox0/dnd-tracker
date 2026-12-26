@@ -10,6 +10,7 @@ import type {
     BattleParticipant,
     BattlePreparationParticipant,
 } from '@/types/battle';
+import type { LastCheck } from '@/types/battle/checks';
 import type {
     BattleMapConfig,
     BattleMapRef,
@@ -96,6 +97,7 @@ export interface ParticipantState {
     system?: SystemSlot;
     /** Changes with the module counter it replaces, so both live in the state */
     strikeBacks?: number;
+    lastCheck?: LastCheck;
     spellSlotsCurrent: Record<string, number>;
 }
 

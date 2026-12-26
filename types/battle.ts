@@ -25,7 +25,11 @@ import type {
     SpellResolution,
 } from '@/lib/utils/spells/model/schema';
 import type { StoredSpellSlots } from '@/lib/utils/spells/slot-keys';
-import { type CheckQueueState, type SettledCheck } from '@/types/battle/checks';
+import {
+    type CheckQueueState,
+    type LastCheck,
+    type SettledCheck,
+} from '@/types/battle/checks';
 import type { CriticalEffect } from '@/types/battle/crits';
 import type {
     AnchoredZoneState,
@@ -386,6 +390,8 @@ export interface ScaleState {
 export interface BattleParticipantBattleData extends CheckQueueState {
     scales?: Record<string, ScaleState>;
     settledChecks?: SettledCheck[];
+    /** Written on the roller; the next such roll overwrites it, nothing else clears it */
+    lastCheck?: LastCheck;
     ingredientStock?: IngredientStock;
     /** attack id → shots left; seeded at battle start from the weapon capacity, never persisted between battles */
     ammo?: Record<string, number>;

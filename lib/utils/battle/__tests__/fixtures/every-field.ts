@@ -302,6 +302,17 @@ export const everyParticipant = (slots: {
         languages: 'Abyssal',
         telepathy: 120,
         strikeBacks: 1,
+        scales: { hidden: { value: 7, min: -10, max: 10 } },
+        settledChecks: [{ scale: 'hidden', result: 'fail' }],
+        lastCheck: {
+            id: 'roll',
+            scale: 'hidden',
+            sides: 10,
+            die: 3,
+            bonus: 7,
+            atLeast: 11,
+            outcome: 'halt',
+        },
     },
     actionFlags: {
         hasUsedAction: true,

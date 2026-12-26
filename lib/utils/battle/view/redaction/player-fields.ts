@@ -142,6 +142,7 @@ const CORE_BATTLE_DATA: FieldRules<
     mechanicsTurnRound: 'hidden',
     scales: 'projected',
     settledChecks: 'hidden',
+    lastCheck: 'projected',
     reserved: 'public',
     revealPending: 'public',
     resolvedAbilities: 'projected',

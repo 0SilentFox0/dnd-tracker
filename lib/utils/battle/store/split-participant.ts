@@ -78,6 +78,7 @@ export function splitParticipant(
         reload,
         system,
         strikeBacks,
+        lastCheck,
         ...battleDataWithScoped
     } = p.battleData;
 
@@ -122,6 +123,7 @@ export function splitParticipant(
         ...(reload !== undefined && { reload }),
         ...(system !== undefined && { system }),
         ...(strikeBacks !== undefined && { strikeBacks }),
+        ...(lastCheck !== undefined && { lastCheck }),
         spellSlotsCurrent: slots.current,
     };
 
@@ -243,6 +245,9 @@ export function joinParticipant(
             ...(state.reload !== undefined && { reload: state.reload }),
             ...(state.strikeBacks !== undefined && {
                 strikeBacks: state.strikeBacks,
+            }),
+            ...(state.lastCheck !== undefined && {
+                lastCheck: state.lastCheck,
             }),
             ...(system !== undefined && { system }),
         },

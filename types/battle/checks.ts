@@ -55,6 +55,19 @@ export interface PendingStrike {
 /** An entry of the queue a battle waits on */
 export type PendingEntry = PendingCheck | PendingStrike;
 
+/** The latest roll of a one-die check that gives or takes a turn, for the die and the result card */
+export interface LastCheck {
+    /** Unique per roll, unlike the id of the check */
+    id: string;
+    scale?: string;
+    sides: number;
+    die: number;
+    /** Absent when the number of the scale is hidden from the viewer, as `atLeast` */
+    bonus?: number;
+    atLeast?: number;
+    outcome: 'extraTurn' | 'halt' | 'none';
+}
+
 /** A check of a scale that was answered; fires `checkResolved` at the end of the turn */
 export interface SettledCheck {
     scale: string;

@@ -1,5 +1,6 @@
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleParticipant, ScaleState } from '@/types/battle';
+import type { LastCheck } from '@/types/battle/checks';
 
 type Scales = Record<string, ScaleState>;
 
@@ -26,16 +27,45 @@ export function visibleScales(
     return kept.length === entries.length ? scales : Object.fromEntries(kept);
 }
 
+/** Who reads a roll: the player of the roller, somebody of its side, anybody else; `bonus` and `atLeast` give the number away */
+export function visibleLastCheck(
+    check: LastCheck,
+    rules: Ruleset,
+    reader: { ownSide: boolean; controls: boolean }
+): LastCheck | undefined {
+    const visibility = check.scale
+        ? (rules.scales.list.find((s) => s.id === check.scale)?.visibleTo ??
+          'dm')
+        : 'allies';
+
+    const numbers =
+        visibility === 'all' || (visibility === 'allies' && reader.ownSide);
+
+    if (!numbers && !reader.controls) return undefined;
+
+    if (numbers) return check;
+
+    const { bonus: _bonus, atLeast: _atLeast, ...rest } = check;
+
+    return rest;
+}
+
 type WithBattleData = {
     battleData?: Partial<BattleParticipant['battleData']>;
 };
 
-/** For a participant of the viewer's side: hides the DM's scales and what their checks were counted from */
+/** For a participant of the viewer's side: hides the DM's scales, what their checks were counted from and the settled checks */
 export function withShownScales<T extends WithBattleData>(
     value: T,
-    rules: Ruleset
+    rules: Ruleset,
+    controls: boolean
 ): T {
-    const { scales, pendingChecks } = value.battleData ?? {};
+    const { scales, pendingChecks, lastCheck, settledChecks } =
+        value.battleData ?? {};
+
+    const last =
+        lastCheck &&
+        visibleLastCheck(lastCheck, rules, { ownSide: true, controls });
 
     const shown = scales && visibleScales(scales, rules, true);
 
@@ -47,12 +77,21 @@ export function withShownScales<T extends WithBattleData>(
         (c) => c.kind !== 'strike' && !!c.scale && hidden.has(c.scale)
     );
 
-    if (shown === scales && !secret) return value;
+    // bookkeeping of the turn loop: a player never gets it, not even of the own side
+    if (shown === scales && !secret && last === lastCheck && !settledChecks)
+        return value;
+
+    const {
+        lastCheck: _last,
+        settledChecks: _settled,
+        ...battleData
+    } = value.battleData!;
 
     return {
         ...value,
         battleData: {
-            ...value.battleData,
+            ...battleData,
+            ...(last && { lastCheck: last }),
             ...(shown && { scales: shown }),
             ...(secret && {
                 pendingChecks: pendingChecks!.map((c) =>

@@ -13,7 +13,11 @@ import {
     PATCH_FIELDS,
 } from './player-fields';
 import { hideDcs, withoutDcs, zeroDcs } from './redact-dcs';
-import { visibleScales, withShownScales } from './scales';
+import {
+    visibleLastCheck,
+    visibleScales,
+    withShownScales,
+} from './scales';
 import { canSeeExactStats, type Viewer } from './visibility';
 
 import { AttackType } from '@/lib/constants/battle';
@@ -57,10 +61,11 @@ export const NEUTRAL_SCORES = {
     proficiencyBonus: 0,
 } as const;
 
+const controlledBy = (p: BattleParticipant, viewer: Viewer): boolean =>
+    viewer.userId !== null && p.basicInfo.controlledBy === viewer.userId;
+
 const isExact = (p: BattleParticipant, viewer: Viewer): boolean =>
-    viewer.userId !== null && p.basicInfo.controlledBy === viewer.userId
-        ? true
-        : canSeeExactStats(p, viewer);
+    controlledBy(p, viewer) || canSeeExactStats(p, viewer);
 
 function stripExt(slot: SystemSlot | undefined): SystemSlot | undefined {
     if (!slot || typeof slot.data !== 'object' || slot.data === null)
@@ -274,16 +279,34 @@ function projectHp(p: BattleParticipant) {
     };
 }
 
+/** `undefined` when the viewer may see none: a participant without scales looks the same */
+function otherSideScales(
+    scales: BattleData['scales'],
+    rules: Ruleset
+): BattleData['scales'] {
+    return scales && filled(visibleScales(scales, rules, false));
+}
+
 function redactOne(
     p: BattleParticipant,
     redact: SlotRedact,
     rules: Ruleset
 ): BattleParticipant {
+    // never the reader's own: those are kept whole by `isExact`
+    const last =
+        p.battleData.lastCheck &&
+        visibleLastCheck(p.battleData.lastCheck, rules, {
+            ownSide: false,
+            controls: false,
+        });
+
     const { attacks, activeEffects, resolvedAbilities } = p.battleData;
 
     const abilitySlot = redact.abilities(p.abilities.system);
 
     const battleSlot = redact.battle(p.battleData);
+
+    const scales = otherSideScales(p.battleData.scales, rules);
 
     return {
         basicInfo: projectFields(p.basicInfo, BASIC_INFO_FIELDS),
@@ -303,9 +326,8 @@ function redactOne(
         battleData: {
             ...projectFields(p.battleData, BATTLE_DATA_FIELDS),
             activeEffects: redactEffects(activeEffects),
-            ...(p.battleData.scales && {
-                scales: visibleScales(p.battleData.scales, rules, false),
-            }),
+            ...(scales && { scales }),
+            ...(last && { lastCheck: last }),
             attacks: (attacks ?? []).map(redactAttack),
             equippedArtifacts: [],
             resolvedAbilities: redactAbilities(resolvedAbilities ?? []),
@@ -333,7 +355,7 @@ export function redactParticipantsForViewer(
 
     const redacted = participants.map((p) =>
         isExact(p, viewer)
-            ? withShownScales(withHiddenDcs(p), rules)
+            ? withShownScales(withHiddenDcs(p), rules, controlledBy(p, viewer))
             : redactOne(p, redact, rules)
     );
 
@@ -418,9 +440,13 @@ function redactPatch(
                     activeEffects:
                         battleData.activeEffects &&
                         redactEffects(battleData.activeEffects),
-                    scales:
-                        battleData.scales &&
-                        visibleScales(battleData.scales, rules, false),
+                    scales: otherSideScales(battleData.scales, rules),
+                    lastCheck:
+                        battleData.lastCheck &&
+                        visibleLastCheck(battleData.lastCheck, rules, {
+                            ownSide: false,
+                            controls: false,
+                        }),
                     resolvedAbilities:
                         battleData.resolvedAbilities &&
                         redactAbilities(battleData.resolvedAbilities),
@@ -460,7 +486,11 @@ export function redactPatchesForViewer(
 
         return owner && !isExact(owner, viewer)
             ? redactPatch(patch, owner, redact, rules)
-            : withShownScales(withHiddenDcs(patch), rules);
+            : withShownScales(
+                  withHiddenDcs(patch),
+                  rules,
+                  !!owner && controlledBy(owner, viewer)
+              );
     });
 
     return redacted.some((p, i) => p !== patches[i]) ? redacted : patches;
