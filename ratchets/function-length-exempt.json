@@ -68,8 +68,6 @@
     "components/battle/wizards/QuickAttackCard.tsx#QuickAttackCard": 158,
     "components/battle/wizards/SpellBook.tsx#SpellBook": 174,
     "components/campaigns/dashboard/DashboardHero.tsx#DashboardHero": 125,
-    "components/campaigns/info/InfoReferenceClient.tsx#InfoReferenceClient": 140,
-    "components/campaigns/info/layout/ReferenceRail.tsx#ReferenceRail": 124,
     "components/campaigns/join/JoinCampaignDialog.tsx#JoinCampaignDialog": 128,
     "components/campaigns/members/CampaignMembersList.tsx#CampaignMembersList": 166,
     "components/campaigns/NewCampaignForm.tsx#NewCampaignForm": 127,
