@@ -20,6 +20,7 @@ import { useAbilityText } from '@/lib/hooks/abilities';
 import { useAbilityComposition } from '@/lib/hooks/abilities/useAbilityComposition';
 import { useSpellGroups } from '@/lib/hooks/spells';
 import { useTranslator } from '@/lib/i18n/use-translator';
+import { cn } from '@/lib/utils';
 import { newEffect } from '@/lib/utils/abilities/editor';
 import { getAtPath, setAtPath } from '@/lib/utils/abilities/editor-paths';
 import { EFFECT_REGISTRY } from '@/lib/utils/abilities/registry/effects';
@@ -182,6 +183,8 @@ export function EffectCard({
 
     const text = useAbilityText();
 
+    const wideKind = (effect as AnyEffect).kind;
+
     const { campaignId, errorsByPath } = useAbilityEditor();
 
     const kindErrors = errorsByPath[`${path}.kind`] ?? [];
@@ -248,7 +251,13 @@ export function EffectCard({
                 <RemoveButton onRemove={actions.onRemove} />
             </div>
             <FieldErrors errors={kindErrors} />
-            <div className="grid grid-cols-6 items-end gap-2 [&>*]:min-w-0">
+            {/* a formula's hints make one column of a check much taller */}
+            <div
+                className={cn(
+                    'grid grid-cols-6 gap-2 [&>*]:min-w-0',
+                    wideKind === 'check' ? 'items-start' : 'items-end'
+                )}
+            >
                 <EffectBody
                     effect={effect}
                     trigger={trigger}

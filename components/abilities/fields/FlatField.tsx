@@ -90,8 +90,8 @@ export function FlatField({
 
     return (
         <div className="space-y-1">
-            <div className="flex gap-1">
-                <div className={columns ? 'w-32 shrink-0' : 'w-24 shrink-0'}>
+            <div className="flex flex-wrap gap-1">
+                <div className="w-32 shrink-0">
                     <SelectField
                         aria-label={t('mode')}
                         value={mode}
@@ -105,6 +105,8 @@ export function FlatField({
                 {mode === 'scale' ? (
                     <ScaleColumnSelect
                         id={id}
+                        // wraps under the mode select rather than shrinking to nothing
+                        className="w-0 min-w-20 flex-1"
                         value={text}
                         onChange={(key) => onChange({ scale: key })}
                     />
