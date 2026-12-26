@@ -248,6 +248,8 @@ export interface SystemMeta {
     i18n: SystemI18n;
     /** Read by the conflict check of built mechanics */
     provides?: readonly MechanicTag[];
+    /** `section.item` of the rule whose `false` silences the module */
+    switchedBy?: string;
     /** World of the AI prompts; absent means a neutral fantasy one */
     aiSetting?: AiSetting;
     whatsNew?: readonly WhatsNewEntry[];

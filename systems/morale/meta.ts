@@ -6,6 +6,7 @@ export const MORALE_META = {
     keys: [],
     requires: ['d20'],
     provides: ['extraTurn'],
+    switchedBy: 'morale.enabled',
     characteristicsColumns: [
         { column: 'morale', path: ['ext', 'morale', 'value'] },
     ],

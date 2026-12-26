@@ -76,6 +76,14 @@ describe('mechanicConflicts', () => {
         ]);
     });
 
+    it('is silent about a module switched off in its own section', () => {
+        const off = rules([named('a')], 'homm');
+
+        off.morale = { ...off.morale, enabled: false };
+
+        expect(mechanicConflicts(off)).toEqual([]);
+    });
+
     it('marks an effect of a module that is off, nested too', () => {
         const effects = [
             {

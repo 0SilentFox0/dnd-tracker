@@ -2,6 +2,7 @@ import { isEffectInComposition } from '@/lib/utils/abilities/registry/effects/ow
 import { SYSTEM_EFFECT_OWNERSHIP } from '@/lib/utils/abilities/registry/effects/system-rows';
 import type { AnyEffect } from '@/lib/utils/abilities/schema/effects/effects';
 import { nestedEffects } from '@/lib/utils/abilities/schema/effects/nested-effects';
+import { valueAt } from '@/lib/utils/rules/builder/group-view';
 import type { CustomMechanic } from '@/lib/utils/rules/mechanics/custom-mechanics';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { composition } from '@/lib/utils/rules/systems/catalog';
@@ -51,7 +52,7 @@ const overlaps = (a: CustomMechanic, b: CustomMechanic) =>
 
 const idsOf = (list: readonly CustomMechanic[]) => list.map((m) => m.id);
 
-/** A module in the composition whose own switch is not off */
+/** A module in the composition whose switch is not off */
 function activeModules(rules: Ruleset): SystemMeta[] {
     const { modules } = composition(rules.system);
 
@@ -60,7 +61,7 @@ function activeModules(rules: Ruleset): SystemMeta[] {
     return metas.filter(
         (meta) =>
             modules.includes(meta.module) &&
-            Reflect.get(rules.actions, meta.module) !== false
+            (!meta.switchedBy || valueAt(rules, meta.switchedBy) !== false)
     );
 }
 

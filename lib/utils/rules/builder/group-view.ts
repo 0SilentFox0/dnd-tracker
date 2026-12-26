@@ -55,7 +55,7 @@ export interface UnmetDependency {
     needs: RuleDependency;
 }
 
-const valueAt = (data: object, path: string): unknown => {
+export const valueAt = (data: object, path: string): unknown => {
     const [section = '', item = ''] = path.split('.');
 
     const bucket: unknown = Reflect.get(data, section);
