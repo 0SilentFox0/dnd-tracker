@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { BAKE_TIME, WORLD_REF_EDGE } from '@/lib/constants/terrain/world-channels';
-import { useReducedMotion, useWebglContext } from '@/lib/hooks/common';
+import { useAmbientMotion, useWebglContext } from '@/lib/hooks/common';
 import type { WorldAnimMask } from '@/lib/hooks/terrain';
 import { createWorldAnimRenderer, type WorldAnimRenderer } from '@/lib/utils/canvas/terrain/world/anim-renderer';
 import { subscribe } from '@/lib/utils/canvas/ticker';
@@ -18,13 +18,13 @@ interface Props {
 }
 
 export function WorldAnimLayer({ mask, style, width, height }: Props) {
-    const reduced = useReducedMotion();
-
     const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null);
 
     const rendererRef = useRef<WorldAnimRenderer | null>(null);
 
     const { lost, generation } = useWebglContext(canvas);
+
+    const moving = useAmbientMotion(canvas);
 
     const [failed, setFailed] = useState(false);
 
@@ -68,12 +68,12 @@ export function WorldAnimLayer({ mask, style, width, height }: Props) {
     }, [canvas, mask, style, pxW, pxH, lost, generation]);
 
     useEffect(() => {
-        if (reduced || failed || !rendererRef.current) return;
+        if (!moving || failed || !rendererRef.current) return;
 
         const t0 = performance.now();
 
         return subscribe((now) => rendererRef.current?.frame(BAKE_TIME + (now - t0) / 1000), { fps: FPS });
-    }, [canvas, reduced, failed, mask, style, pxW, pxH, lost, generation]);
+    }, [canvas, moving, failed, mask, style, pxW, pxH, lost, generation]);
 
     if (failed) return null;
 

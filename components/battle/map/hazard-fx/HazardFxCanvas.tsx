@@ -9,6 +9,7 @@ import { createHazardRenderer, type HazardRenderer } from './renderer';
 import { useFxEnabled } from '@/lib/hooks/battle';
 import {
     useCoarsePointer,
+    useOnScreen,
     usePageHidden,
     useWebglContext,
 } from '@/lib/hooks/common';
@@ -25,26 +26,6 @@ interface HazardFxCanvasProps {
     isDM: boolean;
     phone: boolean;
     onLive(live: boolean): void;
-}
-
-function useOnScreen(el: HTMLElement | null): boolean {
-    const [visible, setVisible] = useState(true);
-
-    useEffect(() => {
-        if (!el || typeof IntersectionObserver === 'undefined') return;
-
-        const observer = new IntersectionObserver((entries) => {
-            const last = entries[entries.length - 1];
-
-            if (last) setVisible(last.isIntersecting);
-        });
-
-        observer.observe(el);
-
-        return () => observer.disconnect();
-    }, [el]);
-
-    return visible;
 }
 
 export function HazardFxCanvas({

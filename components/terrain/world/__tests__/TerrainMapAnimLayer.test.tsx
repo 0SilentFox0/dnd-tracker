@@ -9,7 +9,7 @@ const mocks = vi.hoisted(() => ({
     createSettlement: vi.fn(),
     createFloor: vi.fn(),
     images: vi.fn(),
-    reduced: vi.fn(() => false),
+    ambient: vi.fn(() => true),
     subscribe: vi.fn(() => () => {}),
 }));
 
@@ -18,7 +18,7 @@ vi.mock('@/lib/hooks/terrain', () => ({
     useAnimMask: mocks.images,
 }));
 vi.mock('@/lib/hooks/common', async () => ({
-    useReducedMotion: mocks.reduced,
+    useAmbientMotion: mocks.ambient,
     ...(await vi.importActual('@/lib/hooks/common/useWebglContext')),
 }));
 vi.mock('@/lib/utils/canvas/ticker', () => ({ subscribe: mocks.subscribe }));
@@ -44,7 +44,7 @@ const renderer = () => ({ resize: vi.fn(), frame: vi.fn(), dispose: vi.fn() });
 describe('TerrainMapAnimLayer', () => {
     beforeEach(() => {
         vi.clearAllMocks();
-        mocks.reduced.mockReturnValue(false);
+        mocks.ambient.mockReturnValue(true);
         mocks.create.mockReturnValue(renderer());
         mocks.createFloor.mockReturnValue(null);
         mocks.images.mockReturnValue(null);
@@ -79,11 +79,11 @@ describe('TerrainMapAnimLayer', () => {
         expect(mocks.create).not.toHaveBeenCalled();
     });
 
-    it('draws one static frame with reduced motion', () => {
+    it('draws one static frame where nothing should move', () => {
         const r = renderer();
 
         mocks.create.mockReturnValue(r);
-        mocks.reduced.mockReturnValue(true);
+        mocks.ambient.mockReturnValue(false);
         mocks.mask.mockReturnValue(maskOf('world-color'));
 
         render(<TerrainMapAnimLayer animUrl="u" width={100} height={50} />);
@@ -126,11 +126,11 @@ describe('TerrainMapAnimLayer', () => {
         expect(mocks.createSettlement.mock.calls[0][1].su).toEqual({ w: 1400, h: 1400 });
     });
 
-    it('draws one static settlement frame with reduced motion', () => {
+    it('draws one static settlement frame where nothing should move', () => {
         const r = { ...renderer(), setSea: vi.fn() };
 
         mocks.createSettlement.mockReturnValue(r);
-        mocks.reduced.mockReturnValue(true);
+        mocks.ambient.mockReturnValue(false);
         mocks.mask.mockReturnValue(maskOf('settlement'));
 
         render(<TerrainMapAnimLayer animUrl="u" width={100} height={50} />);

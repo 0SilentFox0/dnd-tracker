@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import { useRendererLife } from './useRendererLife';
 import { useStrokeStamps } from './useStrokeStamps';
 
-import { useReducedMotion } from '@/lib/hooks/common';
+import { useFogQuality } from '@/lib/hooks/common';
 import { createTerrainAssetCache, loadTerrainAssets } from '@/lib/utils/canvas/terrain/assets';
 import type { TerrainRenderer } from '@/lib/utils/canvas/terrain/renderer';
 import type { DirtyRect } from '@/lib/utils/terrain/mask/brush';
@@ -20,7 +20,8 @@ import type { TerrainScene } from '@/types/terrain';
 export function useTerrainRender(canvasRef: RefObject<HTMLCanvasElement | null>, masks: MaskSet) {
     const assets = useRef(createTerrainAssetCache());
 
-    const reducedMotion = useReducedMotion();
+    // a weak device or a modest phone gets the still picture
+    const moving = useFogQuality({ trackHidden: false }) === 'live';
 
     const north = useTranslations('terrain.location')('compassNorth');
 
@@ -71,8 +72,8 @@ export function useTerrainRender(canvasRef: RefObject<HTMLCanvasElement | null>,
     const { latestRef, showStamps } = useStrokeStamps(usable, assets, scheduleDraw);
 
     useEffect(() => {
-        if (animated && !reducedMotion && renderer) return animate();
-    }, [animated, reducedMotion, renderer, animate]);
+        if (animated && moving && renderer) return animate();
+    }, [animated, moving, renderer, animate]);
 
     useEffect(() => {
         if (!renderer) return;

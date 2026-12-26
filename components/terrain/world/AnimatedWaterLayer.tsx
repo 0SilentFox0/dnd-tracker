@@ -7,7 +7,7 @@ import {
     createAnimatedFloorRenderer,
 } from '@/components/battle/map/art/animated-floor-renderer';
 import { getMaterial } from '@/lib/constants/terrain';
-import { useReducedMotion, useWebglContext } from '@/lib/hooks/common';
+import { useAmbientMotion, useWebglContext } from '@/lib/hooks/common';
 import { useAnimMask, type WorldAnimMask } from '@/lib/hooks/terrain';
 import { subscribe } from '@/lib/utils/canvas/ticker';
 
@@ -30,11 +30,11 @@ export function AnimatedWaterLayer({ mask, width, height }: Props) {
 
     const images = useAnimMask(mask, water.look.color.texture);
 
-    const reduced = useReducedMotion();
-
     const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null);
 
     const { lost, generation } = useWebglContext(canvas);
+
+    const moving = useAmbientMotion(canvas);
 
     const rendererRef = useRef<AnimatedFloorRenderer | null>(null);
 
@@ -76,12 +76,12 @@ export function AnimatedWaterLayer({ mask, width, height }: Props) {
     }, [canvas, images, pxW, pxH, speed, grid, lost, generation]);
 
     useEffect(() => {
-        if (!images || reduced || failed || !rendererRef.current) return;
+        if (!images || !moving || failed || !rendererRef.current) return;
 
         const t0 = performance.now();
 
         return subscribe((now) => rendererRef.current?.frame(STATIC_T + (now - t0) / 1000, grid), { fps: FPS });
-    }, [canvas, images, reduced, failed, grid, lost, generation]);
+    }, [canvas, images, moving, failed, grid, lost, generation]);
 
     if (failed) return null;
 

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { SETTLEMENT_TEXTURE_FILES, SETTLEMENT_TEXTURES } from '@/lib/constants/terrain/settlement';
 import { BAKE_TIME } from '@/lib/constants/terrain/world-channels';
-import { useReducedMotion, useWebglContext } from '@/lib/hooks/common';
+import { useAmbientMotion, useWebglContext } from '@/lib/hooks/common';
 import type { WorldAnimMask } from '@/lib/hooks/terrain';
 import { createSettlementAnimRenderer } from '@/lib/utils/canvas/terrain/settlement/anim-renderer';
 import { subscribe } from '@/lib/utils/canvas/ticker';
@@ -30,11 +30,13 @@ function loadSea(): Promise<HTMLImageElement | undefined> {
 }
 
 export function SettlementAnimLayer({ mask, width, height }: Props) {
-    const reduced = useReducedMotion();
+    const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null);
 
-    const canvasRef = useRef<HTMLCanvasElement | null>(null);
+    const { lost, generation } = useWebglContext(canvas);
 
-    const { lost, generation } = useWebglContext(canvasRef);
+    const moving = useAmbientMotion(canvas);
+
+    const rendererRef = useRef<ReturnType<typeof createSettlementAnimRenderer>>(null);
 
     const [failed, setFailed] = useState(false);
 
@@ -45,8 +47,6 @@ export function SettlementAnimLayer({ mask, width, height }: Props) {
     const pxH = Math.max(1, Math.round(height * k));
 
     useEffect(() => {
-        const canvas = canvasRef.current;
-
         if (!canvas || lost) return;
 
         const long = mask.format.settlementLong || 1400;
@@ -64,6 +64,7 @@ export function SettlementAnimLayer({ mask, width, height }: Props) {
 
         let cancelled = false;
 
+        rendererRef.current = renderer;
         renderer.resize(pxW, pxH);
         renderer.frame(BAKE_TIME);
 
@@ -74,18 +75,22 @@ export function SettlementAnimLayer({ mask, width, height }: Props) {
             renderer.frame(BAKE_TIME);
         });
 
-        const t0 = performance.now();
-
-        const unsubscribe = reduced ? null : subscribe((now) => renderer.frame(BAKE_TIME + (now - t0) / 1000), { fps: FPS });
-
         return () => {
             cancelled = true;
-            unsubscribe?.();
+            rendererRef.current = null;
             renderer.dispose();
         };
-    }, [mask, reduced, pxW, pxH, lost, generation]);
+    }, [canvas, mask, pxW, pxH, lost, generation]);
+
+    useEffect(() => {
+        if (!moving || failed || !rendererRef.current) return;
+
+        const t0 = performance.now();
+
+        return subscribe((now) => rendererRef.current?.frame(BAKE_TIME + (now - t0) / 1000), { fps: FPS });
+    }, [canvas, moving, failed, mask, pxW, pxH, lost, generation]);
 
     if (failed) return null;
 
-    return <canvas ref={canvasRef} aria-hidden data-terrain-settlement-anim="" className={`pointer-events-none absolute inset-0 h-full w-full ${lost ? 'invisible' : ''}`} />;
+    return <canvas ref={setCanvas} aria-hidden data-terrain-settlement-anim="" className={`pointer-events-none absolute inset-0 h-full w-full ${lost ? 'invisible' : ''}`} />;
 }

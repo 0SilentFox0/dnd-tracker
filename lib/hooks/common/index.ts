@@ -31,6 +31,7 @@ export {
     type StorageValue,
     useStorageValue,
 } from './storage-value';
+export { useAmbientMotion } from './useAmbientMotion';
 export { useCheckedIds } from './useCheckedIds';
 export { useCoarsePointer } from './useCoarsePointer';
 export { useConfirm } from './useConfirm';
@@ -79,6 +80,7 @@ export { useNavigateFresh } from './useNavigateFresh';
 export { useIsNotFound, useMarkNotFound } from './useNotFoundMarker';
 export { useNotify, useOptionalNotify } from './useNotify';
 export { useNow } from './useNow';
+export { useOnScreen } from './useOnScreen';
 export { useMarkRoutePending, usePageArriving } from './usePageArriving';
 export { usePageHidden } from './usePageHidden';
 export {

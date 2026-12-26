@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
     create: vi.fn(),
-    reduced: vi.fn(() => false),
+    ambient: vi.fn(() => true),
     images: vi.fn(),
     subscribe: vi.fn(() => () => {}),
 }));
@@ -13,7 +13,7 @@ vi.mock('@/components/battle/map/art/animated-floor-renderer', () => ({
     createAnimatedFloorRenderer: mocks.create,
 }));
 vi.mock('@/lib/hooks/common', async () => ({
-    useReducedMotion: mocks.reduced,
+    useAmbientMotion: mocks.ambient,
     ...(await vi.importActual('@/lib/hooks/common/useWebglContext')),
 }));
 vi.mock('@/lib/hooks/terrain', () => ({
@@ -37,7 +37,7 @@ const mask = { rgba: new Uint8ClampedArray(4), w: 1, h: 1 } as WorldAnimMask;
 describe('AnimatedWaterLayer', () => {
     beforeEach(() => {
         vi.clearAllMocks();
-        mocks.reduced.mockReturnValue(false);
+        mocks.ambient.mockReturnValue(true);
         mocks.images.mockReturnValue({ mask: {}, texture: {} });
     });
 
@@ -66,11 +66,11 @@ describe('AnimatedWaterLayer', () => {
         expect(mocks.subscribe).toHaveBeenCalled();
     });
 
-    it('draws a single static frame under reduced motion', () => {
+    it('draws a single static frame where nothing should move', () => {
         const r = renderer();
 
         mocks.create.mockReturnValue(r);
-        mocks.reduced.mockReturnValue(true);
+        mocks.ambient.mockReturnValue(false);
 
         render(<AnimatedWaterLayer mask={mask} width={100} height={50} />);
 
