@@ -1,0 +1,242 @@
+import {
+    AttackType,
+    CombatStatus,
+    ParticipantSide,
+} from '@/lib/constants/battle';
+import type { Trigger } from '@/lib/utils/abilities/schema';
+import type { AbilityEvent, ResolvedAbility } from '@/types/abilities';
+import type { BattleParticipant } from '@/types/battle';
+
+export const PREVIEW_IDS = { owner: 'owner', ally: 'ally', foe: 'foe' } as const;
+
+function participant(
+    id: string,
+    name: string,
+    side: ParticipantSide,
+    abilities: ResolvedAbility[]
+): BattleParticipant {
+    const score = { strength: 14, dexterity: 12, constitution: 12 };
+
+    const mind = { intelligence: 10, wisdom: 14, charisma: 10 };
+
+    return {
+        basicInfo: {
+            id,
+            battleId: 'preview',
+            sourceId: id,
+            sourceType:
+                side === ParticipantSide.ALLY ? 'character' : 'unit',
+            name,
+            side,
+            controlledBy: 'dm',
+        },
+        abilities: {
+            level: 5,
+            initiative: 10,
+            baseInitiative: 10,
+            ...score,
+            ...mind,
+            modifiers: {
+                strength: 2,
+                dexterity: 1,
+                constitution: 1,
+                intelligence: 0,
+                wisdom: 2,
+                charisma: 0,
+            },
+            proficiencyBonus: 3,
+            race: '',
+        },
+        combatStats: {
+            maxHp: 30,
+            currentHp: 20,
+            tempHp: 0,
+            armorClass: 14,
+            speed: 30,
+            status: CombatStatus.ACTIVE,
+            minTargets: 1,
+            maxTargets: 1,
+        },
+        spellcasting: { spellSlots: {}, knownSpells: [] },
+        battleData: {
+            attacks: [],
+            activeEffects: [],
+            equippedArtifacts: [],
+            resolvedAbilities: abilities,
+        },
+        actionFlags: {
+            hasUsedAction: false,
+            hasUsedBonusAction: false,
+            hasUsedReaction: false,
+            hasExtraTurn: false,
+        },
+    };
+}
+
+/** The owner of the previewed ability, one of its side and one foe */
+export function previewParty(
+    who: 'heroes' | 'units',
+    abilities: ResolvedAbility[]
+): BattleParticipant[] {
+    const [own, other] =
+        who === 'heroes'
+            ? [ParticipantSide.ALLY, ParticipantSide.ENEMY]
+            : [ParticipantSide.ENEMY, ParticipantSide.ALLY];
+
+    const { owner, ally, foe } = PREVIEW_IDS;
+
+    return [
+        participant(owner, 'A', own, abilities),
+        participant(ally, 'B', own, []),
+        participant(foe, 'C', other, []),
+    ];
+}
+
+/** An event that the trigger of the owner's ability answers */
+export function previewEvent(
+    trigger: Trigger,
+    ability: ResolvedAbility
+): AbilityEvent {
+    const { owner, ally, foe } = PREVIEW_IDS;
+
+    const t = trigger as Partial<{
+        role: string;
+        whose: string;
+        phase: 'before' | 'after';
+        attackKind: AttackType;
+    }>;
+
+    const subject = t.whose === 'ally' ? ally : owner;
+
+    const attackKind = t.attackKind ?? AttackType.MELEE;
+
+    /** the subject stands on the side of the roll the role names */
+    const sides = (asActor: boolean) =>
+        asActor
+            ? { actorId: subject, targetId: foe }
+            : { actorId: foe, targetId: subject };
+
+    switch (trigger.event) {
+        case 'battleStart':
+        case 'roundStart':
+        case 'roundEnd':
+            return { type: trigger.event };
+        case 'turnStart':
+        case 'turnEnd':
+            return { type: trigger.event, actorId: owner };
+        case 'attack':
+            return {
+                type: 'attack',
+                phase: trigger.phase,
+                attackKind,
+                ...sides(t.role === 'attacker'),
+            };
+        case 'hit':
+            return {
+                type: 'hit',
+                attackKind,
+                damage: 5,
+                ...(trigger.source === 'spell' && { spellId: 'preview' }),
+                ...sides(t.role === 'attacker'),
+            };
+        case 'miss':
+            return {
+                type: 'miss',
+                attackKind,
+                ...(trigger.source === 'spell' && { spellId: 'preview' }),
+                ...sides(t.role === 'attacker'),
+            };
+        case 'damageTaken':
+            return {
+                type: 'damageTaken',
+                amount: Math.max(trigger.minAmount ?? 0, 5),
+                damageType: trigger.damageKinds?.[0] ?? 'slashing',
+                ...sides(t.role === 'source'),
+            };
+        case 'healed':
+            return {
+                type: 'healed',
+                amount: 5,
+                ...(trigger.fromSpell && { fromSpell: true }),
+                ...(trigger.role === 'healer'
+                    ? { actorId: owner, targetId: ally }
+                    : { actorId: ally, targetId: owner }),
+            };
+        case 'saveResolved':
+            return {
+                type: 'saveResolved',
+                ability: trigger.ability ?? 'wisdom',
+                success: trigger.result !== 'fail',
+                ...(trigger.role === 'caster'
+                    ? { actorId: owner, targetId: foe }
+                    : { actorId: foe, targetId: owner }),
+            };
+        case 'moved':
+            return {
+                type: 'moved',
+                actorId: trigger.cause === 'forced' ? foe : owner,
+                targetId: owner,
+                forced: trigger.cause === 'forced',
+            };
+        case 'kill':
+            return trigger.role === 'victimSide'
+                ? { type: 'kill', actorId: foe, targetId: ally }
+                : {
+                      type: 'kill',
+                      actorId: trigger.role === 'killer' ? owner : ally,
+                      targetId: foe,
+                  };
+        case 'lethalDamage':
+            return { type: 'lethalDamage', actorId: foe, targetId: owner };
+        case 'effectExpired':
+            return {
+                type: 'effectExpired',
+                actorId: owner,
+                effectId: 'preview',
+            };
+        case 'spellCast': {
+            const caster = t.role === 'caster' ? subject : foe;
+
+            return {
+                type: 'spellCast',
+                phase: trigger.phase,
+                actorId: caster,
+                targetIds: [t.role === 'caster' ? foe : subject],
+                spellId: trigger.spellIds?.[0] ?? 'preview',
+                school: trigger.school ?? null,
+                level: trigger.spellLevels?.[0] ?? 1,
+            };
+        }
+
+        case 'reaction':
+            return {
+                type: 'reaction',
+                on: trigger.on,
+                reactorId: owner,
+                actorId: foe,
+                targetId: subject,
+                attackKind,
+                damage: 5,
+            };
+        case 'action':
+        case 'bonusAction':
+            return {
+                type: trigger.event,
+                actorId: owner,
+                abilityKey: ability.key,
+                targetIds: [ability.targetSide === 'ally' ? ally : foe],
+            };
+        default: {
+            // a module's own event: every field its rows may read
+            const { result } = trigger as { result?: string };
+
+            return {
+                type: trigger.event,
+                actorId: subject,
+                targetId: foe,
+                targetIds: [foe],
+                result: result === 'any' ? 'success' : result,
+            } as unknown as AbilityEvent;
+        }
+    }
+}
