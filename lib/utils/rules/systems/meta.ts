@@ -197,6 +197,8 @@ export interface VocabShapes {
     attackFields: { id: string; field: 'secondary' | 'rerollToken' | 'riders' };
     characterLogTypes: { id: string; toggle?: true };
     unitImportFields: { id: string; type: 'int' };
+    /** A word of the compendium files of a base: with `group` it is a category of the file, listed under it; with `ref` a reference to it binds to that content kind */
+    compendiumKinds: { id: string; group?: string; ref?: string };
 }
 
 export type VocabKind = keyof VocabShapes;

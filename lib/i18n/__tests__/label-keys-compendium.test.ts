@@ -4,11 +4,11 @@ import { describe, expect, it } from 'vitest';
 
 import { expectLabelKeys } from '../test/label-keys';
 
+import { COMPENDIUM_ERROR_KEYS } from '@/lib/constants/compendium-import';
 import {
-    COMPENDIUM_ERROR_KEYS,
     COMPENDIUM_KINDS,
     COMPENDIUM_REF_KINDS,
-} from '@/lib/constants/compendium-import';
+} from '@/lib/utils/compendium-import/kinds';
 
 const INPUT_ONLY = ['spellSchool', 'mergeParent'];
 

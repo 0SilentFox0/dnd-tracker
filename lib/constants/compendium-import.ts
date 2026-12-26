@@ -9,33 +9,6 @@ export const COMPENDIUM_LIMITS = {
     selected: 2_000,
     sources: 100,
 } as const;
-export const COMPENDIUM_KINDS = [
-    'spell',
-    'monster',
-    'item',
-    'baseitem',
-    'race',
-    'subrace',
-    'background',
-    'feat',
-    'class',
-    'classFeature',
-    'subclass',
-    'subclassFeature',
-    'optionalfeature',
-    'adventure',
-    'adventureData',
-    'book',
-    'bookData',
-    'table',
-    'reward',
-    'condition',
-    'skill',
-    'language',
-    'itemProperty',
-    'itemType',
-] as const;
-
 export const COMPENDIUM_REQUEST_HEADROOM_BYTES = 8192;
 
 export type JsonRecord = Record<string, unknown>;
@@ -103,17 +76,6 @@ export const COMPENDIUM_ERROR_KEYS: Record<string, string> = {
     IDENTITY_SIZE: 'errors.identitySize',
 };
 
-export const COMPENDIUM_REF_KINDS: Record<string, string> = {
-    spell: 'spells',
-    feat: 'feats',
-    class: 'classes',
-    race: 'races',
-    monster: 'units',
-    background: 'backgrounds',
-    item: 'artifacts',
-    spellSchool: 'spell-groups',
-};
-
 export const COMPENDIUM_CHAPTER_KINDS = ['bookData', 'adventureData'] as const;
 
 export const COMPENDIUM_MATERIAL_KINDS = [
@@ -121,32 +83,6 @@ export const COMPENDIUM_MATERIAL_KINDS = [
     'adventure',
     ...COMPENDIUM_CHAPTER_KINDS,
 ] as const;
-
-export const recordSizeLimited = (kind: string) =>
-    (COMPENDIUM_KINDS as readonly string[]).includes(kind) &&
-    !(COMPENDIUM_MATERIAL_KINDS as readonly string[]).includes(kind);
-
-export function oversizedRecordKind(
-    root: JsonRecord,
-    kinds: Iterable<string> = Object.keys(root)
-): string | undefined {
-    for (const kind of kinds) {
-        const rows = root[kind];
-
-        if (
-            recordSizeLimited(kind) &&
-            Array.isArray(rows) &&
-            rows.some(
-                (row) =>
-                    byteLength(JSON.stringify(row)) >
-                    COMPENDIUM_LIMITS.recordBytes
-            )
-        )
-            return kind;
-    }
-
-    return undefined;
-}
 
 export const COMPENDIUM_INFO_ISSUE_CODES: ReadonlySet<string> = new Set([
     'UNSUPPORTED_CATEGORY',

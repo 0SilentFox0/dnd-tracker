@@ -2,11 +2,9 @@ import { parse } from 'csv-parse/browser/esm/sync';
 
 import { guardFormula, isEmptyValue } from './values';
 
-import {
-    byteLength,
-    COMPENDIUM_KINDS,
-} from '@/lib/constants/compendium-import';
+import { byteLength } from '@/lib/constants/compendium-import';
 import { isRecord } from '@/lib/utils/common/is-record';
+import { COMPENDIUM_KINDS } from '@/lib/utils/compendium-import/kinds';
 import type { ImportMessage, ParsedTable } from '@/types/content-import';
 
 export class ImportFileError extends Error {

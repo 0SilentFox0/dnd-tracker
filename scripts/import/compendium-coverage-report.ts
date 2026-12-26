@@ -39,7 +39,7 @@ async function main() {
     assertLocalTarget(process.env.DATABASE_URL);
 
     const { COMPENDIUM_REF_KINDS } = await import(
-        '@/lib/constants/compendium-import'
+        '@/lib/utils/compendium-import/kinds'
     );
 
     const { prisma } = await import('@/lib/db');

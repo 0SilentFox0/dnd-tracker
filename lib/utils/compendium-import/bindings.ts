@@ -1,5 +1,5 @@
-import { COMPENDIUM_REF_KINDS } from '@/lib/constants/compendium-import';
 import type { Translator } from '@/lib/i18n/translator';
+import { COMPENDIUM_REF_KINDS } from '@/lib/utils/compendium-import/kinds';
 import type {
     CompendiumGraphRow,
     CompendiumOptions,

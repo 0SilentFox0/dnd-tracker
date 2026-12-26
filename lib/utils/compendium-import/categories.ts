@@ -7,33 +7,9 @@ import {
     categoryInventory,
     MATERIAL_KINDS,
 } from '@/lib/utils/compendium-import/flow';
+import { CATEGORY_GROUPS } from '@/lib/utils/compendium-import/kinds';
 
 export const NOTES_LIMIT_BYTES = 64 * 1024;
-
-export const CATEGORY_GROUPS = [
-    { id: 'rules', kinds: ['condition'] },
-    { id: 'spells', kinds: ['spell'] },
-    {
-        id: 'characters',
-        kinds: [
-            'class',
-            'classFeature',
-            'subclass',
-            'subclassFeature',
-            'optionalfeature',
-            'background',
-            'race',
-            'subrace',
-            'feat',
-            'reward',
-            'skill',
-            'language',
-        ],
-    },
-    { id: 'items', kinds: ['item', 'baseitem', 'itemProperty', 'itemType'] },
-    { id: 'bestiary', kinds: ['monster', 'table'] },
-    { id: 'dm', kinds: ['book', 'bookData', 'adventure', 'adventureData'] },
-] as const;
 
 export type CategoryRow = ReturnType<typeof categoryInventory>[number];
 
@@ -51,9 +27,7 @@ export function groupInventory(root: JsonRecord): {
 
     const groups = CATEGORY_GROUPS.map((g) => ({
         id: g.id,
-        rows: supported.filter((row) =>
-            (g.kinds as readonly string[]).includes(row.kind)
-        ),
+        rows: supported.filter((row) => g.kinds.includes(row.kind)),
     }));
 
     const other = supported.filter((row) => !grouped.has(row.kind));
