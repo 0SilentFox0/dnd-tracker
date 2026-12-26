@@ -1,6 +1,7 @@
 import { EFFECT_FIELDS, itemEffects } from '../item-effects';
 import { description, unsupported } from '../shared';
 
+import type { WeaponTrait } from '@/lib/constants/weapon-traits';
 import {
     type Adapter,
     issue,
@@ -23,6 +24,46 @@ const DAMAGE: Record<string, string> = {
     Y: 'psychic',
     I: 'poison',
 };
+
+const PROPERTY_TRAITS: Record<string, WeaponTrait> = {
+    A: 'ammunition',
+    F: 'finesse',
+    L: 'light',
+    R: 'reach',
+    T: 'thrown',
+    '2H': 'twoHanded',
+    V: 'versatile',
+};
+
+const codeOf = (v: unknown): string =>
+    str(typeof v === 'string' ? v : object(v).uid).split('|')[0];
+
+/** Traits, range, training kind and the "Heavy. Mastery: X" text the engine reads */
+function weaponProperties(row: Record<string, unknown>) {
+    const codes = array(row.property).map(codeOf);
+
+    const traits = codes.flatMap((c) => PROPERTY_TRAITS[c] ?? []);
+
+    const mastery = codeOf(array(row.mastery)[0]);
+
+    const properties = [
+        codes.includes('H') ? 'Heavy.' : '',
+        mastery ? `Mastery: ${mastery}` : '',
+    ]
+        .filter(Boolean)
+        .join(' ');
+
+    const category = str(row.weaponCategory);
+
+    return {
+        ...(traits.length > 0 && { traits }),
+        ...(typeof row.range === 'string' && { range: row.range }),
+        ...((category === 'simple' || category === 'martial') && {
+            weaponCategory: category,
+        }),
+        ...(properties && { properties }),
+    };
+}
 
 const CONSUMABLE_TYPES = new Set(['P', 'SC', 'A', 'AF', 'EXP', 'FD']);
 
@@ -105,6 +146,7 @@ export const item: Adapter = (row, ctx) => {
             damageType: DAMAGE[str(row.dmgType)] ?? str(row.dmgType),
             attackType: type === 'M' ? 'melee' : 'ranged',
             ...(typeof row.dmg2 === 'string' && { versatileDice: row.dmg2 }),
+            ...weaponProperties(row),
             ...effects.weapon,
         };
 
@@ -116,7 +158,29 @@ export const item: Adapter = (row, ctx) => {
             ...(type === 'HA' && { dexCap: 0 }),
         };
 
-    if (effects.abilities.length > 0) body.abilities = effects.abilities;
+    const shieldAc = type === 'S' ? num(row.ac) : undefined;
+
+    const abilities = [
+        ...(shieldAc === undefined
+            ? []
+            : [
+                  {
+                      id: 'shield-ac',
+                      name: ctx.t('derived.trait.itemBonuses'),
+                      trigger: { event: 'passive' },
+                      effects: [
+                          {
+                              kind: 'modifyStat',
+                              stat: 'armor',
+                              flat: shieldAc,
+                          },
+                      ],
+                  },
+              ]),
+        ...effects.abilities,
+    ];
+
+    if (abilities.length > 0) body.abilities = abilities;
 
     const manual = [
         ...new Set([
@@ -144,6 +208,9 @@ export const item: Adapter = (row, ctx) => {
                 'dmg2',
                 'dmgType',
                 'ac',
+                ...(hasWeapon
+                    ? ['property', 'range', 'mastery', 'weaponCategory']
+                    : []),
                 'reqAttune',
                 'miscTags',
                 'wondrous',

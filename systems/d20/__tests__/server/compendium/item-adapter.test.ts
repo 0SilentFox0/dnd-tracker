@@ -236,3 +236,45 @@ describe('item magic effects', () => {
         expect(entry.notes).toContain('modifySpeed');
     });
 });
+
+describe('weapon and shield statistics', () => {
+    it('properties, range, training kind and mastery reach the weapon stats', () => {
+        const entry = adapt(
+            {
+                type: 'M',
+                rarity: 'none',
+                dmg1: '1d4',
+                dmgType: 'P',
+                weaponCategory: 'simple',
+                property: ['F', 'L|XPHB', 'T', 'H'],
+                range: '20/60',
+                mastery: ['Nick|XPHB'],
+            },
+            'baseitem'
+        );
+
+        expect(entry.body.weapon).toMatchObject({
+            traits: ['finesse', 'light', 'thrown'],
+            range: '20/60',
+            weaponCategory: 'simple',
+            properties: 'Heavy. Mastery: Nick',
+        });
+        expect(codes(entry)).toEqual([]);
+        expect(createArtifactSchema.safeParse(entry.body).success).toBe(true);
+    });
+
+    it('a shield gives its Armor Class', () => {
+        const entry = adapt(
+            { type: 'S', rarity: 'none', ac: 2 },
+            'baseitem'
+        );
+
+        expect(entry.body.abilities).toEqual([
+            expect.objectContaining({
+                trigger: { event: 'passive' },
+                effects: [{ kind: 'modifyStat', stat: 'armor', flat: 2 }],
+            }),
+        ]);
+        expect(createArtifactSchema.safeParse(entry.body).success).toBe(true);
+    });
+});
