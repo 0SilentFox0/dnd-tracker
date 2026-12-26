@@ -27,6 +27,7 @@ export type SystemStatePatch = Required<
 
 export interface DmParticipantActions {
     onSetHp: (p: BattleParticipant, hp: number) => void;
+    onSetScale: (p: BattleParticipant, scaleId: string, value: number) => void;
     onTakeControl: (p: BattleParticipant | null) => void;
     onRemove: (p: BattleParticipant) => void;
     onToReserve?: (p: BattleParticipant) => void;
@@ -127,6 +128,11 @@ export function useDmParticipantActions({ onDone }: Options = {}) {
                 updateParticipant({
                     participantId: p.basicInfo.id,
                     data: { currentHp },
+                }),
+            onSetScale: (p, scaleId, value) =>
+                updateParticipant({
+                    participantId: p.basicInfo.id,
+                    data: { scales: { [scaleId]: value } },
                 }),
             onTakeControl: (p) => control(p?.basicInfo.id ?? null),
             onRemove: (p) => update(p, { removeFromBattle: true }),

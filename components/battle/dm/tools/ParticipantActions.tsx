@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { HpInline } from './HpInline';
 import { useModuleTools } from './ModuleTools';
 import { ParticipantToolbar } from './ParticipantToolbar';
+import { ScaleInline } from './ScaleInline';
 
 import { HealthBar, Portrait } from '@/components/battle/hud';
 import { ParticipantModeMark } from '@/components/battle/modes';
@@ -116,11 +117,11 @@ export function ParticipantActions({
     inUse,
     layout,
 }: ParticipantActionsProps) {
-    const { onSetHp, unitControl } = handlers;
+    const { onSetHp, onSetScale, unitControl } = handlers;
 
     const t = useTranslations('battleDm.row');
 
-    const { battle, dmControl } = useBattleSceneData();
+    const { battle, dmControl, viewer } = useBattleSceneData();
 
     const { pending } = useBattleSceneStatus();
 
@@ -161,13 +162,27 @@ export function ParticipantActions({
         />
     );
 
+    const saving = pending.has('updateParticipant');
+
     const hp = (layout === 'popover' || hpOpen) && (
-        <HpInline
-            hpLabel={hpLabel}
-            participant={participant}
-            pending={pending.has('updateParticipant')}
-            onApply={(value) => onSetHp(participant, value)}
-        />
+        <>
+            <HpInline
+                hpLabel={hpLabel}
+                participant={participant}
+                pending={saving}
+                onApply={(value) => onSetHp(participant, value)}
+            />
+            {viewer.isDM && (
+                <ScaleInline
+                    participant={participant}
+                    scales={battle.rules.scales?.list ?? []}
+                    pending={saving}
+                    onApply={(id, value) =>
+                        onSetScale(participant, id, value)
+                    }
+                />
+            )}
+        </>
     );
 
     if (layout === 'popover')

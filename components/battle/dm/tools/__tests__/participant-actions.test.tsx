@@ -31,12 +31,14 @@ function setup({
     layout = 'row',
     participant: custom,
     handlers: over = {},
+    isDM = true,
 }: {
     mode?: DmToolsMode;
     inUse?: DmToolId[];
     layout?: 'row' | 'popover';
     participant?: BattleParticipant;
     handlers?: Partial<DmParticipantActions>;
+    isDM?: boolean;
 } = {}) {
     const participant = custom ?? makeParticipant({ id: 'gob', side: 'enemy' });
 
@@ -44,6 +46,7 @@ function setup({
 
     const handlers = {
         onSetHp: vi.fn(),
+        onSetScale: vi.fn(),
         onTakeControl: vi.fn(),
         onRemove: vi.fn(),
         onToReserve: vi.fn(),
@@ -53,7 +56,7 @@ function setup({
         ...over,
     } as unknown as DmParticipantActions;
 
-    const { wrapper } = fakeScene({ isDM: true });
+    const { wrapper } = fakeScene({ isDM });
 
     render(
         <ParticipantActions
@@ -236,5 +239,41 @@ describe('ParticipantActions row summary', () => {
         setup({ mode: 'simple', handlers: { unitControl } });
 
         expect(screen.queryByText('Керує:')).toBeNull();
+    });
+});
+
+describe('ParticipantActions scales', () => {
+    const scared = () => {
+        const p = makeParticipant({ id: 'gob', side: 'enemy' });
+
+        p.battleData.scales = { fear: { value: 1, min: -3, max: 3 } };
+
+        return p;
+    };
+
+    it('the DM steps a scale and sends it on confirm', () => {
+        const { handlers, participant } = setup({
+            layout: 'popover',
+            participant: scared(),
+        });
+
+        const press = (name: string) =>
+            fireEvent.click(screen.getByRole('button', { name }));
+
+        press('Збільшити: Шкалу видалено');
+        expect(handlers.onSetScale).not.toHaveBeenCalled();
+
+        press('Застосувати: Шкалу видалено');
+        expect(handlers.onSetScale).toHaveBeenCalledWith(
+            participant,
+            'fear',
+            2
+        );
+    });
+
+    it('a player gets no control', () => {
+        setup({ layout: 'popover', participant: scared(), isDM: false });
+
+        expect(screen.queryByRole('group', { name: 'Шкали' })).toBeNull();
     });
 });
