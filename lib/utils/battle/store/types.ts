@@ -94,6 +94,8 @@ export interface ParticipantState {
     ammo?: Record<string, number>;
     reload?: Record<string, number>;
     system?: SystemSlot;
+    /** Changes with the module counter it replaces, so both live in the state */
+    strikeBacks?: number;
     spellSlotsCurrent: Record<string, number>;
 }
 
