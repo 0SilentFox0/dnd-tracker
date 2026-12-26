@@ -63,6 +63,7 @@ export { type FogQuality, useFogCompact, useFogQuality } from './useFogQuality';
 export { type GhostFlash, useGhostValue } from './useGhostValue';
 export { type ItemSection, useGroupedItems } from './useGroupedItems';
 export { useGroupOpen } from './useGroupOpen';
+export { useGuardedClose } from './useGuardedClose';
 export { useHydrated } from './useHydrated';
 export { useIdle } from './useIdle';
 export { useImageFile } from './useImageFile';
@@ -138,7 +139,6 @@ export { tabDirection, useTabDirection } from './useTabDirection';
 export { useTallSticky } from './useTallSticky';
 export { useTimeZoneSetting } from './useTimeZoneSetting';
 export { type Toast, useToasts } from './useToasts';
-export { useGuardedClose } from './useGuardedClose';
 export { useUnsavedChangesGuard } from './useUnsavedChangesGuard';
 export { type DraftStatus, useVersionedDraft } from './useVersionedDraft';
 export {

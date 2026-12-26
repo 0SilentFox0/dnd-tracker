@@ -2,12 +2,12 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { LocationBattleTrackBlock } from '@/components/world/location/inside/LocationBattleTrackBlock';
-import { mockMatchMedia } from '@/components/ui/__tests__/match-media';
-
 import { BattlePickerDialog } from '../dialogs/BattlePickerDialog';
 import { SlidePickerDialog } from '../dialogs/SlidePickerDialog';
+
 import { CopySlidesDialog } from '@/components/show/editor/menu/CopySlidesDialog';
+import { mockMatchMedia } from '@/components/ui/__tests__/match-media';
+import { LocationBattleTrackBlock } from '@/components/world/location/inside/LocationBattleTrackBlock';
 
 const q = vi.hoisted(() => ({ value: {} as Record<string, unknown> }));
 
