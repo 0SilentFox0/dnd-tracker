@@ -44,6 +44,7 @@ import {
     IGNORED_DELETED,
     type SyncItem,
 } from '@/lib/server/templates/sync/types';
+import { jsonEqual } from '@/lib/utils/common/stable-stringify';
 import type { SourceApplyResult } from '@/types/campaigns';
 
 async function load(
@@ -325,7 +326,7 @@ async function saveIgnored(
     for (const i of ignored)
         setEntry(next, i.scope, i.key, i.sourceHash ?? IGNORED_DELETED);
 
-    if (JSON.stringify(next) === JSON.stringify(ctx.ignored)) return;
+    if (jsonEqual(next, ctx.ignored)) return;
 
     const data = {
         sourceCampaignId: ctx.source.id,

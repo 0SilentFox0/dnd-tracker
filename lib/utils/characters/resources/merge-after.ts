@@ -1,5 +1,7 @@
+import { jsonEqual } from '@/lib/utils/common/stable-stringify';
+
 export const sameStored = (a: unknown, b: unknown): boolean =>
-    JSON.stringify(a ?? 0) === JSON.stringify(b ?? 0);
+    jsonEqual(a ?? 0, b ?? 0);
 
 /** Record-valued keys merge into the locked row's record, so a concurrent writer's entries survive */
 export function mergeResourcesAfter(

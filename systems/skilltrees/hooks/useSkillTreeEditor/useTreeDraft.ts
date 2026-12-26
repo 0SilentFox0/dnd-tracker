@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 
 import { isDraftDirty, startingBranches } from './helpers';
 
+import { stableStringify } from '@/lib/utils/common/stable-stringify';
 import * as treeEdit from '@/systems/skilltrees/rules/progression';
 import type { RawTree } from '@/systems/skilltrees/rules/tree';
 import * as edit from '@/systems/skilltrees/rules/tree';
@@ -56,7 +57,7 @@ export function useTreeDraft({ races, mainSkills, trees, treesLoaded }: Args) {
             treeId: serverRow?.id ?? 'new',
             raw: stored ?? treeEdit.emptyTree(activeRace, starting),
             base: treeVersion(serverRow?.skills ?? null),
-            baseline: stored && JSON.stringify(stored),
+            baseline: stored && stableStringify(stored),
         };
     }, [seedKey, activeRace, serverRow, races, mainSkills]);
 
@@ -90,7 +91,7 @@ export function useTreeDraft({ races, mainSkills, trees, treesLoaded }: Args) {
                     treeId: row.id,
                     raw: now && now.raw !== sent ? now.raw : stored,
                     base: treeVersion(row.skills),
-                    baseline: JSON.stringify(stored),
+                    baseline: stableStringify(stored),
                 };
             });
         },

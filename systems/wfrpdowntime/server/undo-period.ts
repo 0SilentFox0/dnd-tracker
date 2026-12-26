@@ -4,6 +4,7 @@ import {
     type CampaignAccessResult,
     ContentError,
 } from '@/lib/server/systems/kit';
+import { jsonEqual } from '@/lib/utils/common/stable-stringify';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { applyStashAction } from '@/lib/utils/systems-kit/items';
 import {
@@ -68,14 +69,12 @@ export function checkUndoable(locked: Locked, ids: string[], periodId: string) {
         if (!hero || !d || !snapshot || snapshot.id !== periodId) throw stale();
 
         const sameIds =
-            JSON.stringify([...d.ailments.map((a) => a.id)].sort()) ===
-            JSON.stringify([...snapshot.after.ailmentIds].sort());
+            jsonEqual([...d.ailments.map((a) => a.id)].sort(), [...snapshot.after.ailmentIds].sort());
 
         if (
             hero.resources.hp !== snapshot.after.hp ||
             !sameIds ||
-            JSON.stringify(d.training) !==
-                JSON.stringify(snapshot.after.training) ||
+            !jsonEqual(d.training, snapshot.after.training) ||
             careerMoved(hero, snapshot)
         )
             throw stale();

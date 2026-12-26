@@ -1,6 +1,7 @@
 import { isEmptyParagraph, MARK_ORDER } from './markdown';
 
 import { CALLOUT_KINDS, MENTION_TYPES } from '@/lib/constants/scenario';
+import { jsonEqual } from '@/lib/utils/common/stable-stringify';
 import type {
     RichDoc,
     RichMark,
@@ -32,7 +33,7 @@ function parseInline(src: string): RichNode[] {
 
         if (
             last?.type === 'text' &&
-            JSON.stringify(last.marks) === JSON.stringify(m)
+            jsonEqual(last.marks, m)
         )
             last.text += text;
         else out.push({ type: 'text', text, ...(m && { marks: m }) });

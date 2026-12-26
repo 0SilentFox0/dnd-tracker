@@ -4,6 +4,7 @@ import {
 } from '@/lib/constants/battle';
 import { type EdgeTool, hazardDamage } from '@/lib/utils/battle/grid';
 import { clamp } from '@/lib/utils/common/clamp';
+import { jsonEqual } from '@/lib/utils/common/stable-stringify';
 import type { MapTerrainData } from '@/types/api';
 import type { TerrainKind } from '@/types/battle-grid';
 
@@ -43,8 +44,7 @@ export const DEFAULT_BRUSH: TerrainBrushSettings = {
 };
 
 const sameTerrain = (a: MapTerrainData, b: MapTerrainData) =>
-    JSON.stringify([a.terrain, a.eraseZone]) ===
-    JSON.stringify([b.terrain, b.eraseZone]);
+    jsonEqual([a.terrain, a.eraseZone], [b.terrain, b.eraseZone]);
 
 export function enqueue(queue: MapTerrainData[], next: MapTerrainData) {
     const last = queue.at(-1);

@@ -13,6 +13,7 @@ import { isRefused, useSingleFlight } from '@/lib/hooks/common';
 import type { BattleMapInput } from '@/lib/schemas/battle-maps';
 import { withArtPatch, withoutArt } from '@/lib/utils/battle/map-art/draft-patch';
 import { normalizeUvttBackground } from '@/lib/utils/battle/uvtt/normalize-background';
+import { stableStringify } from '@/lib/utils/common/stable-stringify';
 import type { BattleMapConfig } from '@/types/battle-grid';
 import type { ArtMapPatch, BattleMapFull } from '@/types/battle-map';
 
@@ -49,12 +50,12 @@ function useSavedDraft(current: MapDraft) {
     // answers can come one after another without a render between them
     const latest = useRef(saved);
 
-    const savedText = useMemo(() => JSON.stringify(saved), [saved]);
+    const savedText = useMemo(() => stableStringify(saved), [saved]);
 
     return {
         saved,
         latest,
-        isDirty: JSON.stringify(current) !== savedText,
+        isDirty: stableStringify(current) !== savedText,
         set: (next: MapDraft) => {
             latest.current = next;
             setSaved(next);

@@ -8,6 +8,7 @@ import { setAutoMentionIndex } from './auto-mention';
 import { buildExtensions } from './extensions';
 import { setContentKeepingCaret } from './keep-caret';
 
+import { jsonEqual } from '@/lib/utils/common/stable-stringify';
 import type { AutoMentionIndex } from '@/lib/utils/scenario/auto-mentions';
 import type { MentionOption, RichDoc } from '@/types/scenario';
 
@@ -62,7 +63,7 @@ export function RichTextEditor({
 
         emitted.current = null;
 
-        if (editor && JSON.stringify(editor.getJSON()) !== JSON.stringify(doc))
+        if (editor && !jsonEqual(editor.getJSON(), doc))
             setContentKeepingCaret(editor, doc);
     }, [editor, doc]);
 

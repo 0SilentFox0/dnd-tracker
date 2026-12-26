@@ -7,6 +7,7 @@ import { parseEdgeKey } from '@/lib/utils/battle/grid/walls';
 import { MODE_MAP_KEYS } from '@/lib/utils/battle/modes/client';
 import { withClippedZones } from '@/lib/utils/battle/placement/clip-zones';
 import { fromJson } from '@/lib/utils/common/json';
+import { jsonEqual } from '@/lib/utils/common/stable-stringify';
 import type { BattleMapConfig, TerrainCell } from '@/types/battle-grid';
 
 const BATTLE_KEYS: ReadonlySet<string> = new Set([
@@ -36,8 +37,7 @@ const EDGE_KEYS: ReadonlySet<string> = new Set(['walls', 'bars']);
 
 const KEYED_KEYS: ReadonlySet<string> = new Set(['terrain', 'doors']);
 
-const same = (a: unknown, b: unknown) =>
-    a === b || JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+const same = (a: unknown, b: unknown) => jsonEqual(a ?? null, b ?? null);
 
 const isRuntimeCell = (cell: TerrainCell | undefined) =>
     !!cell && (cell.zoneId !== undefined || cell.untilRound !== undefined);

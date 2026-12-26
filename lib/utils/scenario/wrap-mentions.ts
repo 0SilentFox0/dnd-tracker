@@ -1,5 +1,6 @@
 import { escapeRe } from './mentions';
 
+import { jsonEqual } from '@/lib/utils/common/stable-stringify';
 import type { MentionType, RichDoc, RichNode } from '@/types/scenario';
 
 export type MentionTarget = { id: string; type: MentionType };
@@ -63,7 +64,7 @@ function commonMarks(nodes: RichNode[]): Mark[] {
 
     return first.filter((m) =>
         rest.every((r) =>
-            r.some((x) => JSON.stringify(x) === JSON.stringify(m))
+            r.some((x) => jsonEqual(x, m))
         )
     );
 }

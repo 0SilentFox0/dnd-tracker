@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { stableStringify } from '@/lib/utils/common/stable-stringify';
 import {
     buildEditorView,
     isDraftDirty,
@@ -49,7 +50,7 @@ describe('isDraftDirty', () => {
             isDraftDirty({
                 raw: r,
                 draftActive: true,
-                baseline: JSON.stringify(r),
+                baseline: stableStringify(r),
             })
         ).toBe(false);
         expect(

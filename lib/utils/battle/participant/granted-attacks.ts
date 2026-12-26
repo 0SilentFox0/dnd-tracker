@@ -1,3 +1,4 @@
+import { jsonEqual } from '@/lib/utils/common/stable-stringify';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 
 export const GRANTED_ATTACK_PREFIX = 'granted:';
@@ -14,7 +15,7 @@ export function syncGrantedAttacks(p: BattleParticipant): BattleParticipant {
 
     const present = current.filter(isGranted);
 
-    if (JSON.stringify(present) === JSON.stringify(wanted)) return p;
+    if (jsonEqual(present, wanted)) return p;
 
     return {
         ...p,

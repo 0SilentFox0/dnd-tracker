@@ -1,6 +1,7 @@
 import { docToMarkdown, isEmptyParagraph, MARK_ORDER } from './markdown';
 import { markdownToDoc } from './markdown-parse';
 
+import { jsonEqual } from '@/lib/utils/common/stable-stringify';
 import type { RichDoc, RichNode } from '@/types/scenario';
 
 // ---------- comparison ----------
@@ -59,7 +60,7 @@ function mergeTexts(nodes: RichNode[]): RichNode[] {
         if (
             n.type === 'text' &&
             last?.type === 'text' &&
-            JSON.stringify(last.marks) === JSON.stringify(n.marks)
+            jsonEqual(last.marks, n.marks)
         )
             acc[acc.length - 1] = { ...last, text: `${last.text}${n.text}` };
         else acc.push(n.content ? { ...n, content: mergeTexts(n.content) } : n);

@@ -20,6 +20,9 @@ vi.mock(
 vi.mock('@/components/content-import/shared/SourceNotes', () => ({
     SourceNotes: () => null,
 }));
+vi.mock('@/lib/hooks/common/useConfirm', () => ({
+    useConfirm: () => async () => true,
+}));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock('@/lib/hooks/common', async (importOriginal) => ({
     ...(await importOriginal<typeof import('@/lib/hooks/common')>()),
@@ -51,7 +54,7 @@ vi.mock('@/components/systems', () => ({
 }));
 vi.mock('@/lib/hooks/feats/useFeats', () => ({
     useUpdateFeat: () => ({
-        mutate,
+        mutateAsync: mutate,
         isPending: false,
         error: failed.error,
     }),

@@ -16,6 +16,7 @@ import {
 import type { AbilityKey } from '@/lib/constants/abilities';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { type ChoiceRefs, hasPicks } from '@/lib/utils/characters/choices';
+import { jsonEqual } from '@/lib/utils/common/stable-stringify';
 import { pendingIssues } from '@/systems/d20/rules/choices/pending';
 import { choiceIssue, type PickContext, validatePicks } from '@/systems/d20/rules/choices/validate';
 import type { BackgroundData } from '@/types/backgrounds';
@@ -65,7 +66,7 @@ const failWith = (status: 403 | 422, issues: ChoiceIssue[]): PlanResult => ({
 });
 
 const same = (a: unknown, b: unknown) =>
-    JSON.stringify(a ?? []) === JSON.stringify(b ?? []);
+    jsonEqual(a ?? [], b ?? []);
 
 function lockedIssues(
     defs: readonly Choice[],

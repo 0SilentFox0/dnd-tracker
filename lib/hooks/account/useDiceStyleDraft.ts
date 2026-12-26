@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 
+import { jsonEqual } from '@/lib/utils/common/stable-stringify';
 import { applyPreset } from '@/lib/utils/dice-style';
 import type {
     DiceFaceKey,
@@ -43,7 +44,7 @@ export function useDiceStyleDraft(initial: DiceStyle) {
     );
 
     const dirty = useMemo(
-        () => JSON.stringify(draft) !== JSON.stringify(base),
+        () => !jsonEqual(draft, base),
         [draft, base]
     );
 

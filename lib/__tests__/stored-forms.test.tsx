@@ -138,11 +138,15 @@ vi.mock('@/lib/hooks/campaigns/useCampaignRules', () => ({
     }),
     useUpdateCampaignRules: () => ({
         isPending: false,
-        mutateAsync: async (patch: Record<string, unknown>) =>
+        // the base is left out: the view these rows are loaded from differs on purpose
+        mutateAsync: async ({ _base, ...patch }: Record<string, unknown>) =>
             rulesSent.push(patch),
     }),
 }));
 vi.mock('@/lib/server/sessions/service', () => ({}));
+vi.mock('@/lib/hooks/common/useConfirm', () => ({
+    useConfirm: () => async () => true,
+}));
 vi.mock('@/lib/hooks/common', async (orig) => ({
     ...(await orig<object>()),
     useConfirm: () => async () => true,

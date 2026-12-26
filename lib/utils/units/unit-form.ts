@@ -1,3 +1,4 @@
+import { jsonEqual } from '@/lib/utils/common/stable-stringify';
 import type { Unit } from '@/types/units';
 
 type ReadOnlyUnitField =
@@ -100,8 +101,7 @@ export function buildUnitUpdatePayload(
 
     if (
         unit &&
-        JSON.stringify(payload.characteristics) ===
-            JSON.stringify(unit.characteristics)
+        jsonEqual(payload.characteristics, unit.characteristics)
     )
         delete payload.characteristics;
 

@@ -1,4 +1,5 @@
 import { isRecord } from '@/lib/utils/common/is-record';
+import { jsonEqual } from '@/lib/utils/common/stable-stringify';
 import type { ScenarioAiOp } from '@/types/ai';
 import type { RichDoc, RichNode } from '@/types/scenario';
 
@@ -168,7 +169,7 @@ const asText = (n: RichNode): RichNode =>
         : n;
 
 const sameMarks = (a: RichNode, b: RichNode) =>
-    JSON.stringify(a.marks ?? []) === JSON.stringify(b.marks ?? []);
+    jsonEqual(a.marks ?? [], b.marks ?? []);
 
 function flatten(nodes: RichNode[]): RichNode[] {
     const out: RichNode[] = [];
@@ -198,8 +199,7 @@ export function addedMentionCount(
     after: RichDoc
 ): number | null {
     if (
-        JSON.stringify(flatten(before.content)) !==
-        JSON.stringify(flatten(after.content))
+        !jsonEqual(flatten(before.content), flatten(after.content))
     )
         return null;
 

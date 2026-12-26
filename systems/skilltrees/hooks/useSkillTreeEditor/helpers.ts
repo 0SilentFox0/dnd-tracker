@@ -1,3 +1,4 @@
+import { stableStringify } from '@/lib/utils/common/stable-stringify';
 import type { CellRef } from '@/systems/skilltrees/rules/progression';
 import * as treeEdit from '@/systems/skilltrees/rules/progression';
 import type { normalizeTree, RawTree, validateTree } from '@/systems/skilltrees/rules/tree';
@@ -40,7 +41,7 @@ export function isDraftDirty(args: {
     const { raw, draftActive, baseline } = args;
 
     return draftActive
-        ? JSON.stringify(raw) !== baseline
+        ? stableStringify(raw) !== baseline
         : baseline === null &&
               raw.mainSkills.some((b) => b.id !== RACIAL_BRANCH_ID);
 }

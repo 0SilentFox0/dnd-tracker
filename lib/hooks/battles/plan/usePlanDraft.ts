@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 
+import { stableStringify } from '@/lib/utils/common/stable-stringify';
 import type { PlanEvent, PlanTrigger } from '@/types/battle-plan';
 
 const WHEN_DEFAULTS: {
@@ -54,12 +55,12 @@ export function usePlanDraft(initial: PlanTrigger[]): PlanDraft {
     const [state, setState] = useState({
         triggers: initial,
         over: initial,
-        seen: JSON.stringify(initial),
+        seen: stableStringify(initial),
         stale: false,
         submitted: null as string | null,
     });
 
-    const baseline = useMemo(() => JSON.stringify(initial), [initial]);
+    const baseline = useMemo(() => stableStringify(initial), [initial]);
 
     const { triggers } = state;
 
@@ -74,7 +75,7 @@ export function usePlanDraft(initial: PlanTrigger[]): PlanDraft {
     );
 
     if (baseline !== state.seen) {
-        const draftJson = JSON.stringify(state.triggers);
+        const draftJson = stableStringify(state.triggers);
 
         // the server may normalize what was saved (uploaded urls, defaults), so adopt its version
         const adopt = draftJson === state.seen || draftJson === state.submitted;
@@ -155,7 +156,7 @@ export function usePlanDraft(initial: PlanTrigger[]): PlanDraft {
         () =>
             setState((s) => ({
                 ...s,
-                submitted: JSON.stringify(s.triggers),
+                submitted: stableStringify(s.triggers),
             })),
         []
     );
@@ -165,7 +166,7 @@ export function usePlanDraft(initial: PlanTrigger[]): PlanDraft {
         []
     );
 
-    const dirty = JSON.stringify(triggers) !== baseline;
+    const dirty = stableStringify(triggers) !== baseline;
 
     return {
         triggers,

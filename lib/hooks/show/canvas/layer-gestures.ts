@@ -1,4 +1,5 @@
 import { clamp } from '@/lib/utils/common/clamp';
+import { jsonEqual } from '@/lib/utils/common/stable-stringify';
 import type { BudgetReason, LayerBudget } from '@/lib/utils/show/layers/budget';
 import type {
     LayerAction,
@@ -303,7 +304,7 @@ export function editPreview(g: EditGesture): LayerPreview {
 }
 
 export const editChanged = (g: EditGesture) =>
-    JSON.stringify(editNext(g)) !== JSON.stringify(g.orig);
+    !jsonEqual(editNext(g), g.orig);
 
 function patchOf(shape: DrawShape): ShapePatch {
     switch (shape.kind) {

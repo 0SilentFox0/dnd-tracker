@@ -3,6 +3,7 @@ import { type Bundle, type BundleTable, tableKey } from './bundle';
 import { CONTENT_KINDS, type ContentKind } from '@/lib/constants/content-kinds';
 import { systemTemplateHooks } from '@/lib/server/systems/registry';
 import { isRecord } from '@/lib/utils/common/is-record';
+import { jsonEqual } from '@/lib/utils/common/stable-stringify';
 import { classOf, isTranslatable } from '@/lib/utils/templates/i18n/catalog';
 import {
     mapKeyed,
@@ -88,7 +89,7 @@ function localizeModifier(
         'item'
     );
 
-    return JSON.stringify(localized) === JSON.stringify(parsed)
+    return jsonEqual(localized, parsed)
         ? record
         : { ...record, value: JSON.stringify(localized) };
 }
@@ -104,7 +105,7 @@ export function localizeRules(rules: unknown, tr: TranslationsV2): unknown {
                 : text
     );
 
-    return JSON.stringify(tables) === JSON.stringify(rules.tables)
+    return jsonEqual(tables, rules.tables)
         ? rules
         : { ...rules, tables };
 }

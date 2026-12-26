@@ -3,6 +3,7 @@ import {
     collectKeysAndStrings,
     type SystemTemplateServer,
 } from '@/lib/server/systems/kit';
+import { jsonEqual } from '@/lib/utils/common/stable-stringify';
 import { backgroundAsiRules } from '@/systems/d20/rules/backgrounds/asi';
 import { backgroundReferenceError } from '@/systems/d20/rules/backgrounds/integrity';
 
@@ -54,8 +55,7 @@ const heroPicksError: ResultCheck = async (
             if (!updated) return API_ERRORS.FEAT_IN_USE;
 
             if (
-                JSON.stringify(backgroundAsiRules(previous.row.choices)) !==
-                JSON.stringify(backgroundAsiRules(updated.row.choices))
+                !jsonEqual(backgroundAsiRules(previous.row.choices), backgroundAsiRules(updated.row.choices))
             )
                 return API_ERRORS.BACKGROUND_ASI_IN_USE;
         }

@@ -12,6 +12,7 @@ import {
     ReferenceKind,
 } from '@/lib/server/systems/kit';
 import { toInputJson } from '@/lib/utils/common/json';
+import { jsonEqual } from '@/lib/utils/common/stable-stringify';
 import { backgroundAsiRules } from '@/systems/d20/rules/backgrounds/asi';
 import { backgroundSpellIds } from '@/systems/d20/rules/backgrounds/references';
 import { toBackgroundData } from '@/systems/d20/rules/backgrounds/row';
@@ -111,8 +112,7 @@ export const backgroundsResource = defineResource<
 
         if (
             data.choices !== undefined &&
-            JSON.stringify(backgroundAsiRules(existing.choices)) !==
-                JSON.stringify(backgroundAsiRules(data.choices)) &&
+            !jsonEqual(backgroundAsiRules(existing.choices), backgroundAsiRules(data.choices)) &&
             (await backgroundInUse(actor.campaignId, existing.id))
         )
             throw new ContentError(API_ERRORS.BACKGROUND_ASI_IN_USE, 409);
@@ -139,7 +139,7 @@ export const backgroundsResource = defineResource<
             ]);
 
             if (
-                JSON.stringify(before) !== JSON.stringify(after) &&
+                !jsonEqual(before, after) &&
                 (await backgroundInUse(actor.campaignId, existing.id))
             )
                 throw new ContentError(API_ERRORS.BACKGROUND_ASI_IN_USE, 409);
