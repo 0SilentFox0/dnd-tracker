@@ -30,6 +30,7 @@ import {
     CompendiumError,
     normalized,
 } from '@/lib/utils/compendium-import/parse';
+import { classesEnabled } from '@/lib/utils/rules/classes-enabled';
 import { parseRules } from '@/lib/utils/rules/schema';
 import { contentKindsOf } from '@/lib/utils/rules/systems/catalog';
 import type { ScenarioContent } from '@/types/scenario';
@@ -111,7 +112,7 @@ export const prismaImportRepository: ImportRepository = {
             settingsHash: digest(settings),
             hasCharacters,
             hasClasses,
-            classesEnabled: parsed.classes.enabled,
+            classesEnabled: classesEnabled(parsed),
             customConditionKeys: (parsed.conditions.custom ?? []).map(
                 (c) => c.key
             ),

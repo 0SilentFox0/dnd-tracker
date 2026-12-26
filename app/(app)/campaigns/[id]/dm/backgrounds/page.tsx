@@ -2,6 +2,7 @@ import { SystemDmPage } from '@/components/systems/SystemDmPage';
 import { getRequestLocale } from '@/lib/i18n/request-locale';
 import { getTranslator } from '@/lib/i18n/translator';
 import { requireCampaignDM } from '@/lib/server/campaigns/access';
+import { classesEnabled } from '@/lib/utils/rules/classes-enabled';
 import { parseRules } from '@/lib/utils/rules/schema';
 
 export default async function DMBackgroundsPage({
@@ -13,7 +14,7 @@ export default async function DMBackgroundsPage({
 
     const { campaign } = await requireCampaignDM(id);
 
-    if (!parseRules(campaign.rules).classes.enabled)
+    if (!classesEnabled(parseRules(campaign.rules)))
         return (
             <p className="p-4">
                 {(await getTranslator(await getRequestLocale(), 'backgrounds'))(

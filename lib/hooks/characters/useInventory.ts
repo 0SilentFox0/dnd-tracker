@@ -26,6 +26,7 @@ import {
     type DropTarget,
 } from '@/lib/utils/inventory/backpack';
 import type { StashAction } from '@/lib/utils/inventory/stash-result';
+import { classesEnabled } from '@/lib/utils/rules/classes-enabled';
 import type { CharacterSheet, SheetArtifact } from '@/types/character-sheet';
 import type {
     Purse,
@@ -124,7 +125,7 @@ export function useInventory(
 
     const columns = desktop ? 6 : 5;
 
-    const offHand = !!useCampaignRules(campaignId).data?.classes.enabled;
+    const offHand = classesEnabled(useCampaignRules(campaignId).data);
 
     const query = useStash(campaignId, characterId, { enabled: !pending });
 

@@ -38,6 +38,7 @@ import { systemUiOf } from '@/components/systems';
 import { useAbilityComposition } from '@/lib/hooks/abilities/useAbilityComposition';
 import { useCampaignRules } from '@/lib/hooks/campaigns';
 import { useRuleSystem } from '@/lib/hooks/systems';
+import { classesEnabled } from '@/lib/utils/rules/classes-enabled';
 import { spellCastErrors } from '@/lib/utils/spells/editor/effect-errors';
 import { isUtilitySpell } from '@/lib/utils/spells/model/execution';
 import type { IdName } from '@/types/common';
@@ -89,7 +90,7 @@ export function SpellFormBody({
 
     const { variables } = useAbilityComposition(campaignId);
 
-    const classesEnabled = !!useCampaignRules(campaignId).data?.classes.enabled;
+    const hasClasses = classesEnabled(useCampaignRules(campaignId).data);
 
     const { key, system } = useRuleSystem({ campaignId });
 
@@ -145,7 +146,7 @@ export function SpellFormBody({
                     campaignId={campaignId}
                     formData={formData}
                     setFormData={setFormData}
-                    classesEnabled={classesEnabled}
+                    classesEnabled={hasClasses}
                     magic={magic}
                     variables={variables}
                     utility={utility}
