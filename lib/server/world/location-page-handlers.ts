@@ -21,10 +21,8 @@ import { toWorldMarker } from '@/lib/server/world/map-store';
 import { rowChange } from '@/lib/server/world/world-change';
 import { publishWorldChanged } from '@/lib/server/world/world-events';
 import { ownedLocationPath } from '@/lib/supabase/world-map-storage';
-import { requireCampaignAccess } from '@/lib/utils/api/api-auth';
 import { errorResponse } from '@/lib/utils/api/api-response';
-import { withDM } from '@/lib/utils/api/as-dm';
-import { handleApiError } from '@/lib/utils/api/error-handler';
+import { withAccess, withDM } from '@/lib/utils/api/as-dm';
 import { parseBody } from '@/lib/utils/api/parse-body';
 import { fromJson } from '@/lib/utils/common/json';
 import { richDocImageSrcs } from '@/lib/utils/scenario/rich-doc-images';
@@ -120,11 +118,7 @@ export async function getLocationPageHandler(
     campaignId: string,
     markerId: string
 ) {
-    try {
-        const access = await requireCampaignAccess(campaignId, false);
-
-        if (access instanceof NextResponse) return access;
-
+    return withAccess(campaignId, 'read location page', async (access) => {
         const owned = await ownedMarker(campaignId, markerId);
 
         if (owned instanceof NextResponse) return owned;
@@ -150,9 +144,7 @@ export async function getLocationPageHandler(
             : { page: toPlayerPage(page), canEdit: false, collected };
 
         return NextResponse.json(body);
-    } catch (error) {
-        return handleApiError(error, { action: 'read location page' });
-    }
+    });
 }
 
 export async function saveSubjectPage(

@@ -7,12 +7,12 @@ import {
 } from '@/lib/utils/api/api-auth';
 import { handleApiError } from '@/lib/utils/api/error-handler';
 
-export async function withAccess(
+export async function withAccess<R extends Response>(
     campaignId: string,
     action: string,
-    run: (access: CampaignAccessResult) => Promise<NextResponse>,
+    run: (access: CampaignAccessResult) => Promise<R>,
     dmOnly = false
-): Promise<NextResponse> {
+) {
     try {
         const access = await (dmOnly
             ? requireDM(campaignId)
@@ -24,8 +24,8 @@ export async function withAccess(
     }
 }
 
-export const withDM = (
+export const withDM = <R extends Response>(
     campaignId: string,
     action: string,
-    run: (access: CampaignAccessResult) => Promise<NextResponse>
+    run: (access: CampaignAccessResult) => Promise<R>
 ) => withAccess(campaignId, action, run, true);

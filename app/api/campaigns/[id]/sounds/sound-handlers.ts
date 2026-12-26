@@ -5,18 +5,13 @@ import { PLAY_RATE_LIMIT } from '@/lib/constants/soundboard';
 import { playSoundSchema } from '@/lib/schemas/soundboard';
 import { findPlayableFor } from '@/lib/server/soundboard/library-store';
 import { publishSoundPlay } from '@/lib/server/soundboard/publish-play';
-import { requireDM } from '@/lib/utils/api/api-auth';
 import { errorResponse, privateJson } from '@/lib/utils/api/api-response';
-import { handleApiError } from '@/lib/utils/api/error-handler';
+import { withDM } from '@/lib/utils/api/as-dm';
 import { parseBody } from '@/lib/utils/api/parse-body';
 import { checkRateLimit, rateLimitResponse } from '@/lib/utils/api/rate-limit';
 
 export async function playSoundHandler(req: Request, campaignId: string) {
-    try {
-        const access = await requireDM(campaignId);
-
-        if (access instanceof NextResponse) return access;
-
+    return withDM(campaignId, 'play sound', async (access) => {
         const body = await parseBody(playSoundSchema, req);
 
         if (body instanceof NextResponse) return body;
@@ -46,7 +41,5 @@ export async function playSoundHandler(req: Request, campaignId: string) {
         );
 
         return privateJson({ ok: true });
-    } catch (error) {
-        return handleApiError(error, { action: 'play sound' });
-    }
+    });
 }

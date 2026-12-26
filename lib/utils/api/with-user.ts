@@ -5,10 +5,10 @@ import { requireAuth } from './api-auth';
 import { handleApiError } from './error-handler';
 import { parseBody } from './parse-body';
 
-export async function withUser(
+export async function withUser<R extends Response>(
     action: string,
-    run: (userId: string) => Promise<Response>
-): Promise<Response> {
+    run: (userId: string) => Promise<R>
+) {
     try {
         const auth = await requireAuth();
 
@@ -20,11 +20,11 @@ export async function withUser(
     }
 }
 
-export const withBody = <T>(
+export const withBody = <T, R extends Response>(
     action: string,
     req: Request,
     schema: z.ZodType<T>,
-    run: (userId: string, body: T) => Promise<Response>
+    run: (userId: string, body: T) => Promise<R>
 ) =>
     withUser(action, async (userId) => {
         const body = await parseBody(schema, req);

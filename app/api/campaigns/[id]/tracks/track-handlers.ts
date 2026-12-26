@@ -9,8 +9,8 @@ import { assertTrackRoom } from '@/lib/server/audio/track-store';
 import { runContentOperation } from '@/lib/server/content/operation-service';
 import { createTrackUploadTicket } from '@/lib/supabase/battle-music-storage';
 import type { Actor } from '@/lib/utils/api/actor';
-import { requireDM } from '@/lib/utils/api/api-auth';
 import { errorResponse } from '@/lib/utils/api/api-response';
+import { withDM } from '@/lib/utils/api/as-dm';
 import { handleApiError } from '@/lib/utils/api/error-handler';
 import { parseBody } from '@/lib/utils/api/parse-body';
 import { limitUploadTicket } from '@/lib/utils/api/upload-limit';
@@ -20,11 +20,7 @@ export async function issueUploadTicketHandler(
     req: Request,
     campaignId: string
 ) {
-    try {
-        const access = await requireDM(campaignId);
-
-        if (access instanceof NextResponse) return access;
-
+    return withDM(campaignId, 'issue track upload', async (access) => {
         const body = await parseBody(trackUploadRequestSchema, req);
 
         if (body instanceof NextResponse) return body;
@@ -48,9 +44,7 @@ export async function issueUploadTicketHandler(
         return ticket.ok
             ? NextResponse.json(ticket.value)
             : errorResponse(ticket.message, 500);
-    } catch (error) {
-        return handleApiError(error, { action: 'issue track upload' });
-    }
+    });
 }
 
 export async function reorderTracks({

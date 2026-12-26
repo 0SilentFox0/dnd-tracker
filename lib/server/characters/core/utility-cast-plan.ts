@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
 import type { UtilityCastInput } from '@/lib/schemas/out-of-combat';
+import { gearRefusal } from '@/lib/server/battles/mutations/spell/cast-preflight';
 import type { CharacterGate } from '@/lib/server/characters/access';
 import {
     buildTargetParticipants,
@@ -15,7 +16,6 @@ import {
 import { buildCharacterParticipant } from '@/lib/server/characters/participant';
 import { ContentError } from '@/lib/server/content/errors';
 import { systemServerOf } from '@/lib/server/systems/lookup';
-import { proficiencyOf } from '@/lib/utils/battle/saves/access';
 import { castMishap } from '@/lib/utils/battle/spell/cast/cast-test';
 import { toCastableSpell } from '@/lib/utils/battle/spell/to-castable';
 import type { Ruleset } from '@/lib/utils/rules';
@@ -118,11 +118,9 @@ export async function planUtilityCast(
               })
             : undefined;
 
-    if (proficiencyOf(rules).armorBlocks?.(participant))
-        throw new ContentError(
-            API_ERRORS.BATTLE_CASTER_ARMOR_NOT_PROFICIENT,
-            422
-        );
+    const gear = gearRefusal(rules, participant);
+
+    if (gear) throw new ContentError(gear, 422);
 
     if (body.ritual && !definition.ritual)
         throw new ContentError(API_ERRORS.OOC_CAST_NOT_RITUAL, 422);

@@ -13,9 +13,8 @@ import {
 import { listNoteRows } from '@/lib/server/world/note-store';
 import { terrainAnimUrlFor } from '@/lib/server/world/terrain-anim-url';
 import { activePlayerHeroes } from '@/lib/server/world/travel-store';
-import { requireCampaignAccess } from '@/lib/utils/api/api-auth';
 import { errorResponse } from '@/lib/utils/api/api-response';
-import { handleApiError } from '@/lib/utils/api/error-handler';
+import { withAccess } from '@/lib/utils/api/as-dm';
 import { ifNoneMatch, weakEtag } from '@/lib/utils/api/etag';
 import {
     buildWorldView,
@@ -120,11 +119,7 @@ function conditionalJson(req: Request, userId: string, view: WorldView) {
 }
 
 export async function viewHandler(req: Request, campaignId: string) {
-    try {
-        const access = await requireCampaignAccess(campaignId, false);
-
-        if (access instanceof NextResponse) return access;
-
+    return withAccess(campaignId, 'world view', async (access) => {
         const parsed = viewQuery.safeParse(
             Object.fromEntries(new URL(req.url).searchParams)
         );
@@ -187,14 +182,15 @@ export async function viewHandler(req: Request, campaignId: string) {
         if (!target || !summary || !allowed.has(target))
             return errorResponse(API_ERRORS.WORLD_MAP_NOT_FOUND, 404);
 
-        const [detail, banners, layers, notes, heroNames, animUrl] = await Promise.all([
-            readWorldMapDetail(target),
-            bannersOf([target]),
-            listLayerInputs(target),
-            listNoteRows(target, publicOr(asHero ? null : access.userId)),
-            heroNamesOf(campaignId, positions),
-            terrainAnimUrlFor(target, summary.imageUrl),
-        ]);
+        const [detail, banners, layers, notes, heroNames, animUrl] =
+            await Promise.all([
+                readWorldMapDetail(target),
+                bannersOf([target]),
+                listLayerInputs(target),
+                listNoteRows(target, publicOr(asHero ? null : access.userId)),
+                heroNamesOf(campaignId, positions),
+                terrainAnimUrlFor(target, summary.imageUrl),
+            ]);
 
         if (!detail) return errorResponse(API_ERRORS.WORLD_MAP_NOT_FOUND, 404);
 
@@ -218,7 +214,5 @@ export async function viewHandler(req: Request, campaignId: string) {
                 },
             })
         );
-    } catch (error) {
-        return handleApiError(error, { action: 'world view' });
-    }
+    });
 }

@@ -3,8 +3,7 @@ import { after, NextResponse } from 'next/server';
 import { showRouteCommandSchema } from '@/lib/schemas/show';
 import { applyAndWriteShowCommand } from '@/lib/server/show/command-service';
 import { publishShow, readShowState } from '@/lib/server/show/show-store';
-import { requireDM } from '@/lib/utils/api/api-auth';
-import { handleApiError } from '@/lib/utils/api/error-handler';
+import { withDM } from '@/lib/utils/api/as-dm';
 import { parseBody } from '@/lib/utils/api/parse-body';
 import {
     BATTLE_RATE_LIMITS,
@@ -19,11 +18,7 @@ export async function commandShow(
     req: Request,
     campaignId: string
 ): Promise<NextResponse> {
-    try {
-        const access = await requireDM(campaignId);
-
-        if (access instanceof NextResponse) return access;
-
+    return withDM(campaignId, 'show command', async (access) => {
         const cmd = await parseBody(showRouteCommandSchema, req);
 
         if (cmd instanceof NextResponse) return cmd;
@@ -67,7 +62,5 @@ export async function commandShow(
         return NextResponse.json({
             show: toClientShow(next),
         } satisfies ShowResponse);
-    } catch (error) {
-        return handleApiError(error, { action: 'show command' });
-    }
+    });
 }

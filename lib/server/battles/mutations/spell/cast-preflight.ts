@@ -39,6 +39,7 @@ import {
     systemEvent,
 } from '@/lib/utils/battle/store';
 import { assertCanAct } from '@/lib/utils/battle/turn';
+import type { Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BattleParticipant } from '@/types/battle';
 export function assertSpellRequestAllowed(
@@ -178,14 +179,18 @@ export async function assertCasterMayCast(
         );
     }
 
-    if (proficiencyOf(ctx.meta.rules).armorBlocks?.(caster))
-        throw new BattleRuleError(
-            'action_rejected',
-            API_ERRORS.BATTLE_CASTER_ARMOR_NOT_PROFICIENT
-        );
+    const gear = gearRefusal(ctx.meta.rules, caster);
+
+    if (gear) throw new BattleRuleError('action_rejected', gear);
 
     return system;
 }
+
+/** What the caster wears forbids casting, in a battle and from the sheet alike */
+export const gearRefusal = (rules: Ruleset, caster: BattleParticipant) =>
+    proficiencyOf(rules).armorBlocks?.(caster)
+        ? API_ERRORS.BATTLE_CASTER_ARMOR_NOT_PROFICIENT
+        : null;
 
 export function chooseSlot(
     ctx: BattleMutationContext,

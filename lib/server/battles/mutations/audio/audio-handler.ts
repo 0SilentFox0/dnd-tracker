@@ -4,9 +4,8 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import { BattleStatus } from '@/lib/constants/battle';
 import { prisma } from '@/lib/db';
 import { battleRecordHttp } from '@/lib/server/battles/http';
-import { requireCampaignAccess } from '@/lib/utils/api/api-auth';
 import { errorResponse } from '@/lib/utils/api/api-response';
-import { handleApiError } from '@/lib/utils/api/error-handler';
+import { withAccess } from '@/lib/utils/api/as-dm';
 import type { BattleAudioResponse, BattleAudioState } from '@/types/audio';
 
 const findAudio = (campaignId: string, battleId: string) =>
@@ -19,11 +18,7 @@ export async function readBattleAudio(
     campaignId: string,
     battleId: string
 ): Promise<NextResponse> {
-    try {
-        const access = await requireCampaignAccess(campaignId, false);
-
-        if (access instanceof NextResponse) return access;
-
+    return withAccess(campaignId, 'read battle audio', async (access) => {
         const battle = await findAudio(campaignId, battleId);
 
         if (!battle) return errorResponse(API_ERRORS.NOT_FOUND, 404);
@@ -39,9 +34,7 @@ export async function readBattleAudio(
         return NextResponse.json(body, {
             headers: { 'Cache-Control': 'no-store' },
         });
-    } catch (error) {
-        return handleApiError(error, { action: 'read battle audio' });
-    }
+    });
 }
 
 export function commandBattleAudio(

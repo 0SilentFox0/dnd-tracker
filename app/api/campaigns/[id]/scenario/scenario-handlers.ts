@@ -3,16 +3,11 @@ import { NextResponse } from 'next/server';
 import { createScenarioPageSchema } from '@/lib/schemas/scenario';
 import { runScenarioOperation } from '@/lib/server/scenario/action-service';
 import { sessionDmActor } from '@/lib/utils/api/actor';
-import { requireDM } from '@/lib/utils/api/api-auth';
-import { handleApiError } from '@/lib/utils/api/error-handler';
+import { withDM } from '@/lib/utils/api/as-dm';
 import { parseBody } from '@/lib/utils/api/parse-body';
 
 export async function createScenarioHandler(req: Request, campaignId: string) {
-    try {
-        const access = await requireDM(campaignId);
-
-        if (access instanceof NextResponse) return access;
-
+    return withDM(campaignId, 'create scenario page', async (access) => {
         const body = await parseBody(createScenarioPageSchema, req);
 
         if (body instanceof NextResponse) return body;
@@ -24,7 +19,5 @@ export async function createScenarioHandler(req: Request, campaignId: string) {
         );
 
         return NextResponse.json(result.data, { status: 201 });
-    } catch (error) {
-        return handleApiError(error, { action: 'create scenario page' });
-    }
+    });
 }

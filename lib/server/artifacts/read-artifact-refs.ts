@@ -3,12 +3,9 @@ import type { Prisma } from '@prisma/client';
 
 import { prisma } from '@/lib/db';
 import { systemServerOf } from '@/lib/server/systems/registry';
-import {
-    type CampaignAccessResult,
-    requireCampaignAccess,
-} from '@/lib/utils/api/api-auth';
+import { type CampaignAccessResult } from '@/lib/utils/api/api-auth';
+import { withAccess } from '@/lib/utils/api/as-dm';
 import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/cache-headers';
-import { handleApiError } from '@/lib/utils/api/error-handler';
 import { isUniqueRow } from '@/lib/utils/items/item-row';
 
 /** Treasure not handed out stays unnamed: common gear and what a starting package offers */
@@ -36,11 +33,7 @@ export async function readArtifactRefs({
 }: {
     id: string;
 }): Promise<NextResponse> {
-    try {
-        const access = await requireCampaignAccess(id, false);
-
-        if (access instanceof NextResponse) return access;
-
+    return withAccess(id, 'list artifact refs', async (access) => {
         const where = { campaignId: id, slug: { not: null } };
 
         const select = { slug: true, name: true, icon: true } as const;
@@ -50,7 +43,5 @@ export async function readArtifactRefs({
             : await playerRefs(access.campaign, where, select);
 
         return NextResponse.json(refs, { headers: PRIVATE_NO_STORE_HEADERS });
-    } catch (error) {
-        return handleApiError(error, { action: 'list artifact refs' });
-    }
+    });
 }

@@ -1,17 +1,10 @@
 import { NextResponse } from 'next/server';
 
 import { loadScenarioIndex } from '@/lib/server/scenario/index-store';
-import { requireDM } from '@/lib/utils/api/api-auth';
-import { handleApiError } from '@/lib/utils/api/error-handler';
+import { withDM } from '@/lib/utils/api/as-dm';
 
 export async function scenarioIndexHandler(campaignId: string) {
-    try {
-        const access = await requireDM(campaignId);
-
-        if (access instanceof NextResponse) return access;
-
+    return withDM(campaignId, 'get scenario index', async () => {
         return NextResponse.json(await loadScenarioIndex(campaignId));
-    } catch (error) {
-        return handleApiError(error, { action: 'get scenario index' });
-    }
+    });
 }

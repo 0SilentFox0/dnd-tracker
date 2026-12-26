@@ -12,9 +12,8 @@ import {
 import { showForViewer } from '@/lib/server/show/viewer-show';
 import { readUserDisplayName } from '@/lib/server/users/db-user';
 import { activePlayerHeroes } from '@/lib/server/world/travel-store';
-import { requireCampaignAccess } from '@/lib/utils/api/api-auth';
 import { errorResponse } from '@/lib/utils/api/api-response';
-import { handleApiError } from '@/lib/utils/api/error-handler';
+import { withAccess } from '@/lib/utils/api/as-dm';
 import { parseBody } from '@/lib/utils/api/parse-body';
 import {
     BATTLE_RATE_LIMITS,
@@ -55,11 +54,7 @@ export async function commandPuzzle(
     req: Request,
     campaignId: string
 ): Promise<NextResponse> {
-    try {
-        const access = await requireCampaignAccess(campaignId);
-
-        if (access instanceof NextResponse) return access;
-
+    return withAccess(campaignId, 'puzzle command', async (access) => {
         const rate = await checkRateLimit({
             userId: access.userId,
             scope: 'puzzle',
@@ -111,7 +106,5 @@ export async function commandPuzzle(
         }
 
         return errorResponse(API_ERRORS.SHOW_CONFLICT, 409);
-    } catch (error) {
-        return handleApiError(error, { action: 'puzzle command' });
-    }
+    });
 }

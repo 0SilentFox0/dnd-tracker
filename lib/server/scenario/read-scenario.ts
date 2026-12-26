@@ -10,18 +10,13 @@ import {
 } from '@/lib/server/scenario/page-store';
 import { requireDM } from '@/lib/utils/api/api-auth';
 import { errorResponse } from '@/lib/utils/api/api-response';
+import { withDM } from '@/lib/utils/api/as-dm';
 import { handleApiError } from '@/lib/utils/api/error-handler';
 
 export async function listScenarioHandler(campaignId: string) {
-    try {
-        const access = await requireDM(campaignId);
-
-        if (access instanceof NextResponse) return access;
-
+    return withDM(campaignId, 'list scenario pages', async () => {
         return NextResponse.json(await listPages(campaignId));
-    } catch (error) {
-        return handleApiError(error, { action: 'list scenario pages' });
-    }
+    });
 }
 
 export async function getScenarioPageHandler(

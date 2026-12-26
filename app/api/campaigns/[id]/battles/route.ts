@@ -5,8 +5,7 @@ import {
     listBattleBriefs,
     listCampaignBattles,
 } from '@/lib/server/battles/list-battles';
-import { requireDM } from '@/lib/utils/api/api-auth';
-import { handleApiError } from '@/lib/utils/api/error-handler';
+import { withDM } from '@/lib/utils/api/as-dm';
 
 type Params = { params: Promise<{ id: string }> };
 export async function POST(req: Request, { params }: Params) {
@@ -20,21 +19,13 @@ export async function GET(
     request: Request,
     { params }: { params: Promise<{ id: string }> }
 ) {
-    try {
-        const { id } = await params;
+    const { id } = await params;
 
-        const accessResult = await requireDM(id);
-
-        if (accessResult instanceof NextResponse) {
-            return accessResult;
-        }
-
+    return withDM(id, 'list battles', async () => {
         if (new URL(request.url).searchParams.get('brief') === '1') {
             return NextResponse.json(await listBattleBriefs(id));
         }
 
         return NextResponse.json(await listCampaignBattles(id));
-    } catch (error) {
-        return handleApiError(error, { action: 'list battles' });
-    }
+    });
 }

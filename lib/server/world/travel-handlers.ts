@@ -19,9 +19,7 @@ import { ownedMap, ownedMarker } from '@/lib/server/world/map-handlers';
 import { readTravelLog } from '@/lib/server/world/travel-log';
 import { activePlayerHeroes } from '@/lib/server/world/travel-store';
 import { publishWorldChanged } from '@/lib/server/world/world-events';
-import { requireCampaignAccess } from '@/lib/utils/api/api-auth';
-import { withDM } from '@/lib/utils/api/as-dm';
-import { handleApiError } from '@/lib/utils/api/error-handler';
+import { withAccess, withDM } from '@/lib/utils/api/as-dm';
 import { parseBody } from '@/lib/utils/api/parse-body';
 
 const answer = ({ positions }: Journey) =>
@@ -104,11 +102,7 @@ export function exitHandler(req: Request, campaignId: string) {
 }
 
 export async function logHandler(campaignId: string) {
-    try {
-        const access = await requireCampaignAccess(campaignId, false);
-
-        if (access instanceof NextResponse) return access;
-
+    return withAccess(campaignId, 'world travel log', async (access) => {
         if (access.isDM)
             return NextResponse.json(
                 await readTravelLog(campaignId, TRAVEL_LOG_LIMIT)
@@ -126,7 +120,5 @@ export async function logHandler(campaignId: string) {
                 heroIds: mine.map((h) => h.id),
             })
         );
-    } catch (error) {
-        return handleApiError(error, { action: 'world travel log' });
-    }
+    });
 }
