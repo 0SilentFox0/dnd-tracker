@@ -54,9 +54,20 @@ export interface ImportMessage {
 
 export type ImportRecord = Record<string, unknown>;
 
+/** Examples of a CSV cell by field: first row, second row */
+export type ImportExamples = Readonly<Record<string, readonly string[]>>;
+
+export interface ImportSpecExamples {
+    neutral: ImportExamples;
+    uk: ImportExamples;
+    en: ImportExamples;
+}
+
 export interface ImportSpec {
     kind: ImportKind;
     fields: readonly ImportField[];
+    /** Set by a system for its own kinds; the core kinds keep theirs in the alias tables */
+    examples?: ImportSpecExamples;
     toBody?: (record: ImportRecord, op: 'create' | 'update') => ImportRecord;
 }
 

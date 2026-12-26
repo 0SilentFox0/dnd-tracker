@@ -10,6 +10,11 @@ export {
     FREE_POINT_MAX,
     FREE_POINT_MIN,
 } from '@/systems/wfrpcareers/rules/advancement/rules';
+export { CAREERS_IMPORT } from '@/systems/wfrpcareers/rules/import/careers';
+export {
+    CAREER_TIER_PARTS,
+    careerTierKey,
+} from '@/systems/wfrpcareers/rules/import/tiers';
 export type { CareerState } from '@/systems/wfrpcareers/rules/state';
 export {
     type CoinAmount,

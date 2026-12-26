@@ -2,34 +2,17 @@ import { LOCALIZED, NEUTRAL } from './kinds';
 import type { Pair, PerField } from './types';
 
 import type { Locale } from '@/lib/i18n/config';
-import type { ImportKind } from '@/types/content-import';
+import type { ImportKind, ImportSpec } from '@/types/content-import';
 
-export {
-    CAREER_TIER_COUNT,
-    CAREER_TIER_PARTS,
-    careerTierKey,
-    type CareerTierPart,
-} from './common';
 export { FIELD_ALIASES } from './kinds';
 
-export const NUMBER_WORDS: Record<
-    ImportKind,
-    PerField<Readonly<Record<string, number>>>
+export const NUMBER_WORDS: Partial<
+    Record<ImportKind, PerField<Readonly<Record<string, number>>>>
 > = {
     units: {},
     spells: {
         level: { cantrip: 0, замовляння: 0, заговір: 0, 'заговір (0)': 0 },
     },
-    skills: {},
-    'main-skills': {},
-    'spell-groups': {},
-    races: {},
-    classes: {},
-    feats: {},
-    backgrounds: {},
-    careers: {},
-    artifacts: {},
-    'artifact-sets': {},
 };
 
 export const ENUM_LABELS: Partial<
@@ -54,15 +37,6 @@ export const ENUM_LABELS: Partial<
             armor: ['Броня'],
             boots: ['Черевики'],
             item: ['Артефакт'],
-        },
-    },
-    classes: {
-        caster: {
-            none: ['Не заклинач'],
-            full: ['Повний заклинач'],
-            half: ['Половинний заклинач'],
-            third: ['Третина заклинача'],
-            pact: ['Пакт'],
         },
     },
     feats: {
@@ -147,8 +121,18 @@ export const BOOLEAN_WORDS: Record<Locale, { yes: string; no: string }> = {
 
 const EMPTY_PAIR: Pair = ['', ''];
 
-export function exampleOf(locale: Locale, kind: ImportKind, key: string): Pair {
-    return LOCALIZED[locale][kind][key] ?? NEUTRAL[kind][key] ?? EMPTY_PAIR;
+export function exampleOf(
+    locale: Locale,
+    spec: Pick<ImportSpec, 'kind' | 'examples'>,
+    key: string
+): readonly string[] {
+    const { kind, examples } = spec;
+
+    return (
+        (examples ? examples[locale][key] : LOCALIZED[locale][kind]?.[key]) ??
+        (examples ? examples.neutral[key] : NEUTRAL[kind]?.[key]) ??
+        EMPTY_PAIR
+    );
 }
 
 export const LEGACY_DICE_LETTERS = 'кk';

@@ -5,7 +5,7 @@ import { toCareerData } from './row';
 import {
     careerTierKey,
     type CareerTierPart,
-} from '@/lib/constants/import-aliases';
+} from '@/systems/wfrpcareers/rules/import/tiers';
 import type { ImportRecord } from '@/types/content-import';
 
 export function careerToImportRecord(row: Career): ImportRecord {

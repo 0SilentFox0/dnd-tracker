@@ -5,9 +5,9 @@ import { join } from 'node:path';
 // before the pack is read: feats are parsed by the effect schemas of the installed modules
 import '@/lib/test/install-systems';
 import '@/lib/server/systems/registry';
-import { CAREER_TIER_PARTS, careerTierKey } from '@/lib/constants/import-aliases';
 import { toFeatData } from '@/lib/utils/feats/row';
 import { type Ruleset, RulesetSchema } from '@/lib/utils/rules/schema';
+import { CAREER_TIER_PARTS, careerTierKey } from '@/systems/wfrpcareers/rules/public';
 
 export const CAMPAIGN = 'camp';
 

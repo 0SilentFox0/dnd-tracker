@@ -50,7 +50,7 @@ export async function exampleCsv(
         spec.fields.map((f) =>
             f.type === 'ref' && f.ref
                 ? (firstName.get(f.ref) ?? '')
-                : exampleOf(locale, kind, f.key)[i]
+                : exampleOf(locale, spec, f.key)[i]
         )
     );
 

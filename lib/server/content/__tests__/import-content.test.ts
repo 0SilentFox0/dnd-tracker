@@ -461,7 +461,7 @@ describe('importContent: кожен вид', () => {
             const row = Object.fromEntries(
                 IMPORT_SPECS[kind].fields.map((f) => [
                     f.key,
-                    exampleOf('uk', kind, f.key)[0],
+                    exampleOf('uk', IMPORT_SPECS[kind], f.key)[0],
                 ])
             );
 

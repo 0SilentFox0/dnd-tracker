@@ -38,7 +38,7 @@ const exampleRow = (kind: ImportKind, i: 0 | 1, locale: Locale) =>
     Object.fromEntries(
         IMPORT_SPECS[kind].fields.map((f) => [
             f.key,
-            exampleOf(locale, kind, f.key)[i],
+            exampleOf(locale, IMPORT_SPECS[kind], f.key)[i],
         ])
     );
 

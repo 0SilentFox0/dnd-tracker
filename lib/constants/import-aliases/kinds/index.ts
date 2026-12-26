@@ -1,9 +1,6 @@
 import type { Examples, PerField } from '../types';
 import * as artifactSets from './artifact-sets';
 import * as artifacts from './artifacts';
-import * as backgrounds from './backgrounds';
-import * as careers from './careers';
-import * as classes from './classes';
 import * as feats from './feats';
 import * as mainSkills from './main-skills';
 import * as races from './races';
@@ -22,25 +19,24 @@ const KINDS = {
     'main-skills': mainSkills,
     'spell-groups': spellGroups,
     races: races,
-    classes: classes,
     feats: feats,
-    backgrounds: backgrounds,
-    careers: careers,
     artifacts: artifacts,
     'artifact-sets': artifactSets,
-} as const satisfies Record<ImportKind, unknown>;
+} as const satisfies Partial<Record<ImportKind, unknown>>;
+
+/** The kinds whose words the core keeps; a system states those of its own kinds */
+type CoreImportKind = keyof typeof KINDS;
 
 const pick = <T>(
-    get: (m: (typeof KINDS)[ImportKind]) => T
-): Record<ImportKind, T> =>
+    get: (m: (typeof KINDS)[CoreImportKind]) => T
+): Partial<Record<ImportKind, T>> =>
     Object.fromEntries(
-        (Object.keys(KINDS) as ImportKind[]).map((k) => [k, get(KINDS[k])])
-    ) as Record<ImportKind, T>;
+        (Object.keys(KINDS) as CoreImportKind[]).map((k) => [k, get(KINDS[k])])
+    ) as Partial<Record<ImportKind, T>>;
 
 // header aliases per field: Ukrainian and English column names accepted by the CSV import (the field key itself always matches)
-export const FIELD_ALIASES: Record<
-    ImportKind,
-    PerField<readonly string[]>
+export const FIELD_ALIASES: Partial<
+    Record<ImportKind, PerField<readonly string[]>>
 > = pick((m) => m.fieldAliases);
 
 export const NEUTRAL: Examples = pick((m) => m.neutralExamples);

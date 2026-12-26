@@ -6,12 +6,28 @@ import {
     LEGACY_ABILITY_SHORT,
     NUMBER_WORDS,
 } from '@/lib/constants/import-aliases';
-import type { ImportField, ImportSpec } from '@/types/content-import';
+import type {
+    ImportExamples,
+    ImportField,
+    ImportSpec,
+} from '@/types/content-import';
 
 export type FieldDef = Omit<ImportField, 'aliases' | 'labelKey'>;
 
-export type SpecDef = Omit<ImportSpec, 'fields'> & {
+/** The words of a CSV import a system states for its own kind */
+export interface ImportWords {
+    fieldAliases: Readonly<Record<string, readonly string[]>>;
+    neutralExamples: ImportExamples;
+    ukExamples: ImportExamples;
+    enExamples: ImportExamples;
+    enumLabels?: Readonly<
+        Record<string, Readonly<Record<string, readonly string[]>>>
+    >;
+}
+
+export type SpecDef = Omit<ImportSpec, 'fields' | 'examples'> & {
     fields: readonly FieldDef[];
+    words?: ImportWords;
 };
 
 export const ABILITY_ENUM = {
@@ -41,21 +57,36 @@ export const jsonField = (key: string): FieldDef => ({ key, type: 'json' });
 export const abilitiesField = (): FieldDef => ({
     key: 'abilities',
     type: 'abilitiesText',
+    nestedRef: { kind: 'spells', key: 'spellId' },
 });
 
-export function defineSpec({ kind, fields, ...rest }: SpecDef): ImportSpec {
+export function defineSpec({
+    kind,
+    fields,
+    words: own,
+    ...rest
+}: SpecDef): ImportSpec {
+    const aliases = own?.fieldAliases ?? FIELD_ALIASES[kind];
+
     return {
         kind,
         ...rest,
+        ...(own && {
+            examples: {
+                neutral: own.neutralExamples,
+                uk: own.ukExamples,
+                en: own.enExamples,
+            },
+        }),
         fields: fields.map((f) => {
-            const words = NUMBER_WORDS[kind][f.key];
+            const words = NUMBER_WORDS[kind]?.[f.key];
 
-            const labels = ENUM_LABELS[kind]?.[f.key];
+            const labels = (own?.enumLabels ?? ENUM_LABELS[kind])?.[f.key];
 
             return {
                 ...f,
                 labelKey: `contentImport.fields.${kind}.${f.key}`,
-                aliases: FIELD_ALIASES[kind][f.key] ?? [],
+                aliases: aliases?.[f.key] ?? [],
                 ...(words && { numberWords: words }),
                 ...(labels && { enumLabels: labels }),
             };
