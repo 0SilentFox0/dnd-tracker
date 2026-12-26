@@ -4,6 +4,7 @@ import { limitsSegments } from '../labels';
 import { describeTrigger } from '../triggers';
 import { CLEANSE_ROW } from './state/cleanse-row';
 import { SLOT_EFFECT_ROWS } from './state/slot-rows';
+import { applyCheck, describeCheck } from './check';
 import {
     applyBreakConcentration,
     describeBreakConcentration,
@@ -11,6 +12,7 @@ import {
 import { CONTROL_EFFECT_ROWS } from './control-rows';
 import { describeSpellOnly, isSpellOnlyEffect } from './describe-spell-only';
 import { describeEmitLight } from './emit-light';
+import { applyExtraTurn } from './extra-turn';
 import { describeFlag, FLAG_FIELDS, FLAG_KEYS, FLAG_OPTIONS } from './flags';
 import {
     applyForcedAction,
@@ -233,6 +235,27 @@ const BASE_EFFECT_REGISTRY: {
             }),
         ],
         apply: (i) => applyWhen(i, applyEffect),
+    },
+    check: {
+        kind: 'check',
+        static: false,
+        fields: [
+            { name: 'dice', input: 'text' },
+            { name: 'bonus', input: 'flat', optional: true },
+            { name: 'atLeast', input: 'flat' },
+            { name: 'success', input: 'effects' },
+            { name: 'failure', input: 'effects', optional: true },
+            TARGET_FIELD,
+        ],
+        describe: (e) => describeCheck(e, describeEffect),
+        apply: (i) => applyCheck(i, applyEffect),
+    },
+    extraTurn: {
+        kind: 'extraTurn',
+        static: false,
+        fields: [TARGET_FIELD],
+        describe: () => [seg('summary.effects.extraTurn')],
+        apply: applyExtraTurn,
     },
     randomOf: {
         kind: 'randomOf',

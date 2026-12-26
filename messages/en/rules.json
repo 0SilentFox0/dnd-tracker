@@ -26,7 +26,9 @@
     "moduleNeedsConfirm": "Module \"{module}\" changes how existing heroes are calculated: confirmation required",
     "tablesOrder": "Rows must be in ascending order of the upper bound",
     "tablesLast": "The last row must end at 100",
-    "tablesEffect": "This effect type is not allowed in this table"
+    "tablesEffect": "This effect type is not allowed in this table",
+    "mechanicField": "This field is not available in campaign mechanics",
+    "mechanicIds": "Two mechanics have the same id"
   },
   "sections": {
     "criticals": {
@@ -173,6 +175,10 @@
     "edition": {
       "label": "Edition",
       "description": "Which Grim d100 edition the campaign plays by: legacy or 5e canon. Existing campaigns stay on legacy until switched."
+    },
+    "customMechanics": {
+      "label": "Custom mechanics",
+      "description": "Combat rules of your table: when, under which condition and what happens. Players can see them."
     }
   },
   "customConditions": {
@@ -252,6 +258,47 @@
       "actions": "Combat actions",
       "keepsData": "Nothing is saved until you apply; switching a module off keeps its data.",
       "setupNotice": "Some of these changes affect how heroes are calculated; if the campaign has heroes, you will be asked to confirm when you apply."
+    }
+  },
+  "customMechanics": {
+    "name": "Name",
+    "namePlaceholder": "E.g. Fighting spirit",
+    "appliesTo": "Applies to",
+    "appliesToOptions": {
+      "all": "Everyone",
+      "heroes": "Heroes",
+      "units": "Creatures"
+    },
+    "enabled": "Enabled",
+    "enabledAria": "Enable \"{name}\"",
+    "add": "Add",
+    "empty": "No mechanics yet. Start from a template.",
+    "templates": {
+      "courageCheck": "Morale",
+      "blank": "Blank"
+    },
+    "templateHints": {
+      "courageCheck": "A check at the start of the turn, success gives an extra turn",
+      "blank": "Build from scratch"
+    },
+    "newName": "New mechanic",
+    "delete": "Delete mechanic",
+    "deleteTitle": "Delete \"{name}\"?",
+    "preview": {
+      "title": "How it plays",
+      "again": "Roll again",
+      "passive": "A passive mechanic is always active.",
+      "silent": "It did not fire this time.",
+      "fired": "Fires: {percent}%",
+      "extraTurn": "Extra turn: {percent}%",
+      "skipsTurn": "Turn skipped: {percent}%",
+      "runs": "Over {runs} runs",
+      "notInDifficulty": "The battle difficulty hint does not count this mechanic yet"
+    },
+    "conflicts": {
+      "extraTurnTwice": "Several mechanics give an extra turn to the same participants",
+      "extraTurnModule": "The \"{module}\" module already gives an extra turn",
+      "effectOff": "One of the effects belongs to a module that is off and will not work"
     }
   }
 }

@@ -1,5 +1,5 @@
 import type { ErrorParams } from '@/lib/constants/api-errors';
-import type { Ability, Effect } from '@/lib/utils/abilities/schema';
+import type { Ability, AnyEffect } from '@/lib/utils/abilities/schema';
 import type { ClassColumn } from '@/types/classes';
 
 type Path = (string | number)[];
@@ -25,7 +25,7 @@ export const isScaleRef = (v: unknown): v is { scale: string } =>
     typeof v === 'object' &&
     typeof (v as { scale?: unknown }).scale === 'string';
 
-function effectRefs(e: Effect, path: Path): ColumnRef[] {
+function effectRefs(e: AnyEffect, path: Path): ColumnRef[] {
     if (e.kind === 'randomOf')
         return e.options.flatMap((o, i) =>
             effectRefs(o, [...path, 'options', i])
@@ -39,9 +39,24 @@ function effectRefs(e: Effect, path: Path): ColumnRef[] {
             ),
         ];
 
+    if (e.kind === 'check')
+        return [
+            ...keyRefs(e, ['bonus', 'atLeast'], path),
+            ...e.success.flatMap((o, i) =>
+                effectRefs(o, [...path, 'success', i])
+            ),
+            ...(e.failure ?? []).flatMap((o, i) =>
+                effectRefs(o, [...path, 'failure', i])
+            ),
+        ];
+
+    return keyRefs(e, [...FLAT_KEYS, ...AMOUNT_KEYS], path);
+}
+
+function keyRefs(e: AnyEffect, keys: readonly string[], path: Path): ColumnRef[] {
     const record = e as Record<string, unknown>;
 
-    return [...FLAT_KEYS, ...AMOUNT_KEYS].flatMap((k) => {
+    return keys.flatMap((k) => {
         const v = record[k];
 
         return isScaleRef(v)

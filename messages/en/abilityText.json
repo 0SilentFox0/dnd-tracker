@@ -58,7 +58,13 @@
       "ethereal": "👻 {ability}: {target} slips into the Ethereal Plane ({rounds})",
       "engulfed": "🫧 {ability}: {target} is swallowed ({rounds})",
       "full": "🫧 {ability}: {target} cannot be swallowed, no room left"
-    }
+    },
+    "checkSuccess": "🎲 {ability}: {name} rolls {roll} + {bonus} = {total} against {atLeast} — success{auto, select, yes { (auto-roll)} other {}}",
+    "checkFail": "🎲 {ability}: {name} rolls {roll} + {bonus} = {total} against {atLeast} — failure{auto, select, yes { (auto-roll)} other {}}",
+    "checkSuccessHidden": "🎲 {ability}: {name} — success{auto, select, yes { (auto-roll)} other {}}",
+    "checkFailHidden": "🎲 {ability}: {name} — failure{auto, select, yes { (auto-roll)} other {}}",
+    "checkQueueFull": "{ability}: {name} has too many open checks, the new one is skipped",
+    "extraTurn": "⏩ {ability}: {target} — extra turn"
   },
   "derived": {
     "multiattack": "Multiattack ×{count}",

@@ -248,6 +248,10 @@ export const everyParticipant = (slots: {
         transform: { unitId: 'wolf', castId: 'c' } as never,
         dismissed: false,
         extraTurnActive: true,
+        extraTurnRound: 1,
+        pendingChecks: [],
+        turnResume: 'advance',
+        mechanicsTurnRound: 1,
         reserved: false,
         revealPending: true,
         resolvedAbilities: [

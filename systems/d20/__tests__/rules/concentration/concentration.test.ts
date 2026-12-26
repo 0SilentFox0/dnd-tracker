@@ -11,7 +11,6 @@ import {
     makeParticipant,
     seq,
 } from '@/lib/utils/abilities/__tests__/fixtures';
-import type { Effect } from '@/lib/utils/abilities/schema';
 import { uniqueCastId } from '@/lib/utils/battle/cast-tags';
 import { removeEffects } from '@/lib/utils/battle/conditions/query';
 import { createCritGate } from '@/lib/utils/battle/crit-choice/gate';
@@ -22,6 +21,7 @@ import { castSpell } from '@/lib/utils/battle/spell';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { type Ruleset } from '@/lib/utils/rules';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import type { SpellEffect } from '@/lib/utils/spells/model/schema';
 import { concentrationCheck } from '@/systems/d20/rules/concentration/check';
 import {
     beginConcentration,
@@ -40,7 +40,7 @@ const rulesOn = (dcCap: number | null = null): Ruleset => ({
     concentration: { enabled: true, dcCap },
 });
 
-const slowEffect: Effect = {
+const slowEffect: SpellEffect = {
     kind: 'modifyStat',
     stat: 'armor',
     flat: -2,
@@ -49,7 +49,7 @@ const slowEffect: Effect = {
 
 const spellOf = (
     concentration: boolean,
-    effects: Effect[] = [slowEffect]
+    effects: SpellEffect[] = [slowEffect]
 ): CastableSpell => ({
     id: 'sp',
     name: 'Сповільнення',
@@ -299,7 +299,7 @@ describe('каст із концентрацією', () => {
 
     it('заклинання без тегованих ефектів (зона) не знімається', () => {
         const r = cast(
-            spellOf(true, [{ kind: 'note', text: 'x' } as Effect]),
+            spellOf(true, [{ kind: 'note', text: 'x' } as SpellEffect]),
             [caster(), foe('e1'), foe('e2')],
             rulesOn()
         );

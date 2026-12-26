@@ -41,6 +41,7 @@ const EXPECTED_PATHS: Record<
     bonusAction: 'bonus-action',
     swapGear: 'swap-gear',
     castSpell: 'spell',
+    checkRoll: 'check-roll',
     counterWindow: 'counter-window',
     start: 'start',
     reset: 'reset',
@@ -135,6 +136,7 @@ describe('battleOps', () => {
             'mapLight',
             'mapLook',
             'mapWeather',
+            'checkRoll',
         ]);
     });
 

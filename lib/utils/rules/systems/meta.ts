@@ -85,6 +85,9 @@ export interface SystemI18n {
 
 export type SystemKind = 'base' | 'addon' | 'preset';
 
+/** What a module already does that a built mechanic could do twice */
+export type MechanicTag = 'extraTurn';
+
 /** English prompt fragments that name the game world to a generator; see `aiSettingOf` */
 export interface AiSetting {
     /** Follows "a player of" or "the dungeon master of" */
@@ -236,6 +239,8 @@ export interface SystemMeta {
     /** Rule words the core must not use, every base names its own; a phrase is written with spaces and matches every spelling (ratchet system-vocab) */
     vocabTokens?: readonly string[];
     i18n: SystemI18n;
+    /** Read by the conflict check of built mechanics */
+    provides?: readonly MechanicTag[];
     /** World of the AI prompts; absent means a neutral fantasy one */
     aiSetting?: AiSetting;
     whatsNew?: readonly WhatsNewEntry[];

@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react';
 
+import { CustomMechanicsSection } from './sections/CustomMechanicsSection';
 import { DefaultAttacksSection } from './sections/DefaultAttacksSection';
 import { EncountersSection } from './sections/EncountersSection';
 import { ItemsSection } from './sections/ItemsSection';
@@ -17,4 +18,5 @@ export const CORE_EDITORS: Partial<
     encounters: EncountersSection,
     items: ItemsSection,
     spellIngredients: SpellIngredientsSection,
+    customMechanics: CustomMechanicsSection,
 };

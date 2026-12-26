@@ -557,5 +557,18 @@
     "banish": "Banished",
     "ethereal": "Ethereal",
     "engulfed": "Swallowed"
+  },
+  "checkRoll": {
+    "title": "Roll: {name}",
+    "roller": "{name} rolls",
+    "need": "Need {target} or more",
+    "bonus": "Bonus +{bonus}",
+    "auto": "Auto-roll",
+    "autoAll": "Auto-roll for all of mine",
+    "submit": "Confirm",
+    "collapse": "Collapse",
+    "expand": "Open the roll",
+    "more": "Rolls left: {count}",
+    "waiting": "Waiting for a roll: {names}"
   }
 }

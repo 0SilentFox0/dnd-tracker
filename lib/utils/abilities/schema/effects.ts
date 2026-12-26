@@ -1,6 +1,11 @@
 import { z } from 'zod';
 
-import { AbilityTargetSchema, AmountSchema, DurationSchema } from './common';
+import {
+    AbilityTargetSchema,
+    AmountSchema,
+    DurationSchema,
+    FlatSchema,
+} from './common';
 import { ConditionSchema } from './conditions';
 import {
     BerserkSchema,
@@ -31,6 +36,7 @@ import {
     HealSchema,
     HotSchema,
 } from './effects-state';
+import { DICE_RE } from './kinds';
 import { LeaveMapSchema } from './leave-map';
 import { MODULE_EFFECT_SCHEMAS } from './module-effects';
 import { PushSchema } from './push';
@@ -167,14 +173,26 @@ export const BASE_EFFECTS = [
     ...MODULE_EFFECT_SCHEMAS,
 ] as const;
 
+const ExtraTurnSchema = z.object({
+    kind: z.literal('extraTurn'),
+    ...target,
+});
+
+/** Kinds of abilities only: a spell has no such effect at its top level */
+export const ABILITY_ONLY_EFFECTS = [ExtraTurnSchema] as const;
+
 export const StaticEffectSchema = z.discriminatedUnion('kind', [
     ModifyStatSchema,
     DamageBonusSchema,
     FlagSchema,
 ]);
 
+// check and the ability-only kinds are runtime members, like the system kinds (see AnyEffect)
+const spellCompatible = (list: readonly unknown[]) =>
+    list as unknown as typeof BASE_EFFECTS;
+
 export const NonRandomEffectSchema = z.discriminatedUnion('kind', [
-    ...BASE_EFFECTS,
+    ...spellCompatible([...BASE_EFFECTS, ...ABILITY_ONLY_EFFECTS]),
 ]);
 
 export const RandomOfSchema = z
@@ -197,6 +215,21 @@ export const WhenSchema = z.object({
     ...target,
 });
 
+export const CheckSchema = z
+    .object({
+        kind: z.literal('check'),
+        dice: z.string().regex(DICE_RE),
+        bonus: FlatSchema.optional(),
+        atLeast: FlatSchema,
+        success: z.array(NonRandomEffectSchema).max(4),
+        failure: z.array(NonRandomEffectSchema).max(4).optional(),
+        ...target,
+    })
+    .refine((e) => e.success.length > 0 || !!e.failure?.length, {
+        path: ['success'],
+        message: 'abilities.validation.checkEmpty',
+    });
+
 export const BaseEffectSchema = z.discriminatedUnion('kind', [
     ...BASE_EFFECTS,
     RandomOfSchema,
@@ -204,19 +237,34 @@ export const BaseEffectSchema = z.discriminatedUnion('kind', [
 ]);
 
 // system kinds exist at runtime only: the static Effect type stays the spell-compatible base union (see AnyEffect)
-export const RUNTIME_EFFECTS = [
+export const RUNTIME_EFFECTS = spellCompatible([
     ...BASE_EFFECTS,
     ...SYSTEM_EFFECT_SCHEMAS,
-] as unknown as typeof BASE_EFFECTS;
+]);
 
 export const EffectSchema: typeof BaseEffectSchema = z.discriminatedUnion(
     'kind',
-    [...RUNTIME_EFFECTS, RandomOfSchema, WhenSchema]
+    [
+        ...spellCompatible([
+            ...RUNTIME_EFFECTS,
+            ...ABILITY_ONLY_EFFECTS,
+            CheckSchema,
+        ]),
+        RandomOfSchema,
+        WhenSchema,
+    ]
 );
 
 export type Effect = z.infer<typeof BaseEffectSchema>;
 
-export type AnyEffect = Effect | SystemEffect;
+export type CheckEffect = z.infer<typeof CheckSchema>;
+
+export type ExtraTurnEffect = z.infer<typeof ExtraTurnSchema>;
+
+/** Kinds a spell never holds at its top level; `Effect` stays spell-compatible */
+export type AbilityOnlyEffect = CheckEffect | ExtraTurnEffect;
+
+export type AnyEffect = Effect | SystemEffect | AbilityOnlyEffect;
 
 export type NonRandomEffect = z.infer<typeof NonRandomEffectSchema>;
 

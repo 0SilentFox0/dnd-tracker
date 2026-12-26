@@ -249,7 +249,7 @@
     "lib/utils/abilities/registry/effects/leave-map.ts#applyLeaveMap": 128,
     "lib/utils/abilities/registry/effects/push.ts#applyPush": 130,
     "lib/utils/abilities/registry/effects/static.ts#applyStatic": 151,
-    "lib/utils/abilities/schema/ability.ts#AbilitySchema": 164,
+    "lib/utils/abilities/schema/ability.ts#AbilitySchema": 152,
     "lib/utils/battle/attack/bonus-math.ts#rollModeReasonsOf": 185,
     "lib/utils/battle/attack/process/run.ts#processAttack": 142,
     "lib/utils/battle/attack/server-attack.ts#resolveServerAttack": 131,

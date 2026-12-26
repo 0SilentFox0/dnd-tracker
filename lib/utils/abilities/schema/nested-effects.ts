@@ -1,4 +1,4 @@
-import type { Effect, NonRandomEffect } from './effects';
+import type { CheckEffect, Effect, NonRandomEffect } from './effects';
 
 export function nestedEffects(e: {
     kind: string;
@@ -10,6 +10,12 @@ export function nestedEffects(e: {
         const w = e as Extract<Effect, { kind: 'when' }>;
 
         return [...w.then, ...(w.else ?? [])];
+    }
+
+    if (e.kind === 'check') {
+        const c = e as CheckEffect;
+
+        return [...c.success, ...(c.failure ?? [])];
     }
 
     return null;

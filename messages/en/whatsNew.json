@@ -1,4 +1,8 @@
 {
+  "2026-12-26-campaign-mechanics": {
+    "title": "Custom campaign mechanics",
+    "body": "Build your own combat mechanic in \"Rules\": a roll check, its outcome and a limit, with a preview and a morale template."
+  },
   "2026-12-25-world-object-kinds": {
     "title": "World map objects: type, kind and size",
     "body": "In the world map editor you first choose an object type, then a random or a specific kind, and set its size. A small forest, mountain or hill brush now draws too, and the shadows under objects are gone. Settlements get gates: one appears by itself where a road crosses a wall."

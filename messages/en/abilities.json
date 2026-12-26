@@ -71,7 +71,11 @@
     "addThen": "+ then effect",
     "addElse": "+ otherwise effect",
     "defaultNote": "Description",
-    "kind": "Effect"
+    "kind": "Effect",
+    "branchSuccess": "Success",
+    "branchFailure": "Failure",
+    "addSuccess": "+ success effect",
+    "addFailure": "+ failure effect"
   },
   "effects": {
     "title": "What it does",
@@ -205,10 +209,20 @@
     "testModEmpty": "Set at least one of SL, advantage or difficulty steps",
     "forcedActionTurnStart": "Forced action works only with the turn start trigger",
     "sizeRange": "Set at least one size bound; min must not exceed max",
-    "weaponQualityEmpty": "Set at least one of qualities, damage, ignore AP or magical"
+    "weaponQualityEmpty": "Set at least one of qualities, damage, ignore AP or magical",
+    "checkEmpty": "A check needs an effect in \"Success\" or \"Failure\"",
+    "checkTrigger": "A check is not available for this trigger: the action would wait for its result",
+    "checkAutoOnly": "At the end of a turn or round only \"Auto at once\" is available",
+    "checkSummon": "Summoning is not available inside a check"
   },
   "read": {
     "partialInvalid": "Some of the stored abilities have invalid data — fix or remove them before saving",
     "columnInvalid": "The abilities data in the column is invalid — the list is empty"
+  },
+  "rolls": {
+    "label": "Who rolls",
+    "player": "Player",
+    "auto": "Auto at once",
+    "hint": "The DM rolls for creatures"
   }
 }

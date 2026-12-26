@@ -1,16 +1,15 @@
 import { z } from 'zod';
 
+import { allowsOnlyAutoCheck } from './check-triggers';
 import { FormulaSchema, ScaleSchema } from './common';
-import { ConditionSchema } from './conditions';
+import { type Condition, ConditionSchema } from './conditions';
 import { effectIssues } from './effect-issues';
-import {
-    EffectSchema,
-} from './effects';
+import { type AnyEffect, type Effect, EffectSchema } from './effects';
 import { AbilityKeySchema } from './effects-flag';
 import { AbilityParamsSchema } from './params';
 import { PASSIVE_LIMIT_KINDS } from './passive-limits';
 import { isStaticCondition } from './static-condition';
-import { TriggerSchema } from './triggers';
+import { type Trigger, TriggerSchema } from './triggers';
 
 import { CLASS_COLUMN_KEY_RE } from '@/lib/constants/classes';
 import { LIST_LIMITS } from '@/lib/constants/list-limits';
@@ -60,6 +59,37 @@ export const LimitsSchema = z.object({
         .optional(),
 });
 
+function effectListIssues(
+    a: {
+        trigger: Trigger;
+        condition?: Condition;
+        rolls?: 'player' | 'auto';
+        effects: Effect[];
+    },
+    ctx: z.RefinementCtx
+): void {
+    if (
+        a.rolls !== 'auto' &&
+        allowsOnlyAutoCheck(a.trigger) &&
+        a.effects.some((e) => (e as AnyEffect).kind === 'check')
+    ) {
+        ctx.addIssue({
+            code: 'custom',
+            path: ['rolls'],
+            message: 'abilities.validation.checkAutoOnly',
+        });
+    }
+
+    const conditional =
+        a.condition !== undefined && !isStaticCondition(a.condition);
+
+    a.effects.forEach((effect, i) => {
+        for (const issue of effectIssues(effect, a.trigger, conditional)) {
+            ctx.addIssue({ code: 'custom', path: ['effects', i], ...issue });
+        }
+    });
+}
+
 export const AbilitySchema = z
     .object({
         id: z.string().min(1),
@@ -97,6 +127,8 @@ export const AbilitySchema = z
             ])
             .optional(),
         effects: z.array(EffectSchema).max(LIST_LIMITS.parts).min(1),
+        /** Who rolls the checks of the ability: a person (default) or the server at once */
+        rolls: z.enum(['player', 'auto']).optional(),
         stackable: z.boolean().optional(),
         maxStacks: z.number().int().min(1).optional(),
         maxTargets: z.number().int().min(1).optional(),
@@ -266,19 +298,7 @@ export const AbilitySchema = z
             });
         }
 
-        a.effects.forEach((effect, i) => {
-            for (const issue of effectIssues(
-                effect,
-                a.trigger,
-                a.condition !== undefined && !isStaticCondition(a.condition)
-            )) {
-                ctx.addIssue({
-                    code: 'custom',
-                    path: ['effects', i],
-                    ...issue,
-                });
-            }
-        });
+        effectListIssues(a, ctx);
     })
     .describe(
         'Ability: trigger (when), condition (if), effects (what), limits. Passives allow only static effects without duration.'

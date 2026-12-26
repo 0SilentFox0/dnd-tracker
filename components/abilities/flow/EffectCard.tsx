@@ -87,7 +87,7 @@ function UnknownEffect({
 }
 
 /** The cards inside them name their own leftovers */
-const NESTING_KINDS: readonly string[] = ['when', 'randomOf'];
+const NESTING_KINDS: readonly string[] = ['when', 'randomOf', 'check'];
 
 const isVisible = (field: FieldMeta, effect: Effect) =>
     !field.visibleWhen ||
@@ -249,7 +249,7 @@ function RandomOfEditor({
 
     const kinds = useAbilityComposition(useAbilityEditor().campaignId)
         .kinds(trigger)
-        .filter((k) => k !== 'randomOf' && k !== 'when');
+        .filter((k) => k !== 'randomOf' && k !== 'when' && k !== 'check');
 
     return (
         <NestedEffectsEditor
@@ -299,7 +299,7 @@ function WhenEditor({
 
     const kinds = useAbilityComposition(useAbilityEditor().campaignId)
         .kinds(trigger)
-        .filter((k) => k !== 'randomOf' && k !== 'when');
+        .filter((k) => k !== 'randomOf' && k !== 'when' && k !== 'check');
 
     const tr = useTranslator('abilityRegistry');
 

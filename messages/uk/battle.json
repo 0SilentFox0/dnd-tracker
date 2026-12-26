@@ -557,5 +557,18 @@
     "banish": "Вигнаний",
     "ethereal": "Ефірний",
     "engulfed": "Проковтнутий"
+  },
+  "checkRoll": {
+    "title": "Кидок: {name}",
+    "roller": "Кидає {name}",
+    "need": "Потрібно {target} або більше",
+    "bonus": "Бонус +{bonus}",
+    "auto": "Автокидок",
+    "autoAll": "Автокидок для всіх моїх",
+    "submit": "Підтвердити",
+    "collapse": "Згорнути",
+    "expand": "Відкрити кидок",
+    "more": "Ще кидків: {count}",
+    "waiting": "Чекаємо на кидок: {names}"
   }
 }

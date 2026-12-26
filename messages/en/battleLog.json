@@ -40,7 +40,8 @@
       "unit": "Creature bonus",
       "character": "Character bonus",
       "effect": "Effect bonus",
-      "action": "Action bonus"
+      "action": "Action bonus",
+      "mechanic": "Mechanic bonus"
     },
     "immunityStep": "immunity → {after}"
   },

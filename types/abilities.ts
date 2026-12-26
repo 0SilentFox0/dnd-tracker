@@ -20,7 +20,8 @@ export type CoreAbilitySourceType =
     | 'character'
     | 'class'
     | 'feat'
-    | 'effect';
+    | 'effect'
+    | 'mechanic';
 
 export interface AbilitySource {
     type: CoreAbilitySourceType | ModuleVocabId<'abilitySources'>;

@@ -301,6 +301,24 @@ export const counterWindowSchema = z.discriminatedUnion('action', [
 
 export type CounterWindowBody = z.infer<typeof counterWindowSchema>;
 
+export const checkRollSchema = z.object({
+    rolls: z
+        .array(
+            z.object({
+                participantId: z.string().min(1),
+                checkId: z.string().min(1).max(64),
+                dice: z.union([
+                    z.literal('auto'),
+                    z.array(z.number().int().min(1).max(1000)).min(1).max(100),
+                ]),
+            })
+        )
+        .min(1)
+        .max(120),
+});
+
+export type CheckRollInput = z.infer<typeof checkRollSchema>;
+
 export const abilityActionSchema = z.object({
     participantId: z.string(),
     abilityKey: z.string(),

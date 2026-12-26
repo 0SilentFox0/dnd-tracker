@@ -3,6 +3,7 @@ import type {
     ResolvedAbility,
     StaticEffect,
 } from './abilities';
+import type { PendingCheck } from './battle-checks';
 import type {
     AirborneState,
     ForcedActionState,
@@ -407,6 +408,14 @@ export interface BattleParticipantBattleData {
     transform?: TransformState;
     dismissed?: boolean;
     extraTurnActive?: boolean;
+    /** The round of the last extra turn taken: one per round */
+    extraTurnRound?: number;
+    /** Checks waiting for a person to roll them */
+    pendingChecks?: PendingCheck[];
+    /** What the server resumes once the open checks are answered */
+    turnResume?: 'advance' | 'forced';
+    /** The round in which the turn-start mechanics of the participant have run */
+    mechanicsTurnRound?: number;
     reserved?: boolean;
     revealPending?: boolean;
     resolvedAbilities: ResolvedAbility[];

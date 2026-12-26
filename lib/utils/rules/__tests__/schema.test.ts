@@ -71,6 +71,7 @@ describe('parseRules', () => {
                 hpConCoefficient: 1.5,
             },
             initiative: { heroMin: 10, heroMax: 16, mode: 'static' },
+            customMechanics: { list: [] },
             defaultAttacks: {
                 meleeName: 'Unarmed Strike',
                 rangedName: 'Ranged Attack',

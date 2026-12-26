@@ -24,7 +24,10 @@ import { CONDITION_5E_KEYS } from '@/systems/d20/rules/conditions/keys';
 const duration = { rounds: 2 };
 
 const BASE_EFFECTS: Record<
-    Exclude<EffectKind, 'help' | 'push' | SystemEffect['kind']>,
+    Exclude<
+        EffectKind,
+        'help' | 'push' | SystemEffect['kind'] | 'check' | 'extraTurn'
+    >,
     Effect
 > = {
     modifyStat: { kind: 'modifyStat', stat: 'armor', flat: 2 },
@@ -389,6 +392,17 @@ export const EFFECT_FIXTURES: Effect[] = [
     ...VARIANT_EFFECTS,
     ...MERGED_EFFECTS,
     ...(TRAIT_FIXTURES as unknown as Effect[]),
+    ...([
+        {
+            kind: 'check',
+            dice: '1d20',
+            bonus: 2,
+            atLeast: 15,
+            success: [{ kind: 'extraTurn' }],
+            failure: [{ kind: 'heal', amount: 1 }],
+        },
+        { kind: 'extraTurn' },
+    ] as unknown as Effect[]),
 ];
 
 const isStatic = (e: Effect) => EFFECT_REGISTRY[e.kind].static;

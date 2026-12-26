@@ -5,6 +5,7 @@ export const MORALE_META = {
     kind: 'addon',
     keys: [],
     requires: ['d20'],
+    provides: ['extraTurn'],
     characteristicsColumns: [
         { column: 'morale', path: ['ext', 'morale', 'value'] },
     ],

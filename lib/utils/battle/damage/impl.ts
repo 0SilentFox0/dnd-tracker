@@ -47,6 +47,7 @@ const BONUS_PREFIX: Record<ModifierEntry['sourceType'], TextRef> = {
     unit: textRef('battleLog.damage.sources.unit'),
     character: textRef('battleLog.damage.sources.character'),
     effect: textRef('battleLog.damage.sources.effect'),
+    mechanic: textRef('battleLog.damage.sources.mechanic'),
     action: textRef('battleLog.damage.sources.action'),
 };
 

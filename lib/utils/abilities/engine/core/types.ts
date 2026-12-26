@@ -4,6 +4,7 @@ import type { ResolvedScaling } from '@/lib/utils/battle/summon/scaling';
 import type { Rng } from '@/lib/utils/common/rng';
 import type { Ruleset } from '@/lib/utils/rules';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
+import type { PendingCheck } from '@/types/battle-checks';
 import type {
     AnchoredZoneState,
     BattleMapConfig,
@@ -23,6 +24,8 @@ export interface AbilityRunContext {
     aim?: GridPoint;
     /** Casts that are this very action: what they granted waits for the next one */
     ownCasts?: readonly string[];
+    /** Preview, simulator and tests only: a check is rolled here instead of queued */
+    rollCheck?: (check: PendingCheck) => readonly number[];
 }
 
 export interface InlineSummon {

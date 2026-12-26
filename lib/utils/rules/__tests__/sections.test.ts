@@ -86,6 +86,7 @@ describe('sectionsOf', () => {
                 'concentration',
                 'conditions',
                 'criticals',
+                'customMechanics',
                 'deathSaves',
                 'defaultAttacks',
                 'edition',

@@ -241,6 +241,19 @@
         "bright": "Bright light radius (ft)",
         "dim": "Additional dim light (ft)"
       }
+    },
+    "check": {
+      "label": "Check",
+      "fields": {
+        "dice": "Dice",
+        "bonus": "Bonus",
+        "atLeast": "At least",
+        "success": "Success",
+        "failure": "Failure"
+      }
+    },
+    "extraTurn": {
+      "label": "Extra turn"
     }
   },
   "triggers": {
@@ -992,7 +1005,9 @@
         "engulfed": "swallowed × {rounds}{hasEscape, select, yes { (escape: {ability} DC {dc})} other {}}{hasDot, select, yes {, {type} {amount}/round{tick, select, sourceTurnStart { at the start of the swallower turn} other {}}} other {}}{hasConditions, select, yes {, {conditions}} other {}}{hasMax, select, yes {, holds up to {maxHeld}} other {}}{hasRegurgitate, select, yes {, regurgitates all if it takes {regDamage}+ damage in a turn from inside (Con DC {regDc}, {regFeet} ft)} other {}}"
       },
       "tallyBanish": "banished from the map",
-      "emitLight": "sheds bright light {bright} ft and dim light {dim} ft further"
+      "emitLight": "sheds bright light {bright} ft and dim light {dim} ft further",
+      "check": "check {dice}{hasBonus, select, yes { + {bonus}} other {}} ≥ {atLeast}{hasSuccess, select, yes {; success: {success}} other {}}{hasFailure, select, yes {; failure: {failure}} other {}}",
+      "extraTurn": "extra turn"
     },
     "flags": {
       "sense": "{sense} {range} ft",

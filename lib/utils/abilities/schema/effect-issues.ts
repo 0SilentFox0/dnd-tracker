@@ -1,4 +1,6 @@
+import { allowsCheck } from './check-triggers';
 import {
+    type AnyEffect,
     type Effect,
     isBakedStat,
     isStaticEffect,
@@ -6,15 +8,18 @@ import {
 } from './effects';
 import { isAreaTarget, PASSIVE_TARGETS, statFlag } from './kinds';
 import { nestedEffects } from './nested-effects';
+import { PASSIVE_ONLY_SYSTEM_KINDS } from './passive-limits';
+import { SYSTEM_EFFECT_SCHEMAS } from './system-effects';
 import { isActionScopedTrigger, type Trigger } from './triggers';
 
 import type { ErrorParams } from '@/lib/constants/api-errors';
-import {
-    isPassiveOnlySystemEffectKind,
-    isSystemEffectKind,
-} from '@/lib/utils/abilities/registry/effects/system-rows';
 
 type EffectIssue = { message: string; params?: ErrorParams };
+
+// read from the schemas, not the registry: rules parsing must not need an installed system
+const SYSTEM_KINDS: ReadonlySet<string> = new Set(
+    SYSTEM_EFFECT_SCHEMAS.map((s) => s.shape.kind.value)
+);
 
 function passiveEffectIssues(
     effect: Effect,
@@ -27,7 +32,7 @@ function passiveEffectIssues(
         effect.kind !== 'restoreSpellSlotLevels' &&
         effect.kind !== 'movementMode' &&
         effect.kind !== 'emitLight' &&
-        !isSystemEffectKind(effect.kind) &&
+        !SYSTEM_KINDS.has(effect.kind) &&
         !isStaticEffect(effect)
     ) {
         issues.push({ message: 'abilities.validation.passiveEffectKinds' });
@@ -77,7 +82,7 @@ function triggeredEffectIssues(
 ): EffectIssue[] {
     const issues: EffectIssue[] = [];
 
-    if (isPassiveOnlySystemEffectKind(effect.kind))
+    if (PASSIVE_ONLY_SYSTEM_KINDS.has(effect.kind))
         issues.push({ message: 'abilities.validation.passiveEffectKinds' });
 
     if ('target' in effect && isAreaTarget(effect.target)) {
@@ -132,6 +137,12 @@ function triggeredEffectIssues(
         issues.push({ message: 'abilities.validation.durationRequired' });
     }
 
+    if (
+        (effect as AnyEffect).kind === 'check' &&
+        nestedEffects(effect)?.some((e) => e.kind === 'summon')
+    )
+        issues.push({ message: 'abilities.validation.checkSummon' });
+
     for (const option of nestedEffects(effect) ?? [])
         issues.push(...effectIssues(option, trigger, hasCondition));
 
@@ -144,6 +155,9 @@ export function effectIssues(
     hasCondition: boolean
 ): EffectIssue[] {
     return [
+        ...((effect as AnyEffect).kind === 'check' && !allowsCheck(trigger)
+            ? [{ message: 'abilities.validation.checkTrigger' }]
+            : []),
         ...(trigger.event === 'rest' ? restEffectIssues(effect) : []),
         ...(trigger.event === 'passive'
             ? passiveEffectIssues(effect, hasCondition)

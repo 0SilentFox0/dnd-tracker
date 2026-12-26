@@ -6,7 +6,10 @@ import type {
     PlanResolveBody,
     PlanUpdateBody,
 } from '@/lib/schemas/battle-plan';
-import type { CounterWindowBody } from '@/lib/schemas/battles';
+import type {
+    CheckRollInput,
+    CounterWindowBody,
+} from '@/lib/schemas/battles';
 import type {
     CustomConditionKey,
     StandardConditionKey,
@@ -217,6 +220,10 @@ export const battleOps = {
     castSpell: op<SpellCastData, AttackResponse>({
         path: '/spell',
         mapResponse: withHpChanges,
+    }),
+    checkRoll: op<CheckRollInput>({
+        path: '/check-roll',
+        retryOnConflict: true,
     }),
     counterWindow: op<CounterWindowBody, { countered?: boolean }>({
         path: '/counter-window',

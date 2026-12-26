@@ -15,6 +15,11 @@ export function groupSectionKeys(
 ): { group: RulesGroup; keys: string[] }[] {
     return RULE_GROUP_IDS.map((group) => ({
         group,
-        keys: keys.filter((key) => groupOf(sections[key]) === group),
+        keys: keys
+            .filter((key) => groupOf(sections[key]) === group)
+            .sort(
+                (a, b) =>
+                    Number(!!sections[a]?.last) - Number(!!sections[b]?.last)
+            ),
     })).filter(({ keys: inGroup }) => inGroup.length > 0);
 }

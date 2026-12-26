@@ -32,6 +32,7 @@ export type SheetLineSource =
     | 'unit'
     | 'character'
     | 'effect'
+    | 'mechanic'
     | 'action'
     | 'multiplier';
 

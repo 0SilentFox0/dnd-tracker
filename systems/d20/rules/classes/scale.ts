@@ -45,6 +45,27 @@ function withClassLevel<T>(value: T, level: number): T {
     ) as T;
 }
 
+type CheckFields = {
+    bonus?: unknown;
+    atLeast?: unknown;
+    success: Effect[];
+    failure?: Effect[];
+};
+
+function scaleCheck<T extends object>(effect: T, ctx: ScaleContext): T {
+    const { bonus, atLeast, success, failure } = effect as T & CheckFields;
+
+    const branch = (list: Effect[]) => list.map((o) => scaleEffect(o, ctx));
+
+    return {
+        ...effect,
+        ...(isScaleRef(bonus) && { bonus: numberAt(bonus, ctx) }),
+        ...(isScaleRef(atLeast) && { atLeast: numberAt(atLeast, ctx) }),
+        success: branch(success),
+        ...(failure && { failure: branch(failure) }),
+    };
+}
+
 function scaleEffect(e: Effect, ctx: ScaleContext): Effect {
     if (e.kind === 'randomOf')
         return {
@@ -60,6 +81,8 @@ function scaleEffect(e: Effect, ctx: ScaleContext): Effect {
                 else: e.else.map((o) => scaleEffect(o, ctx) as typeof o),
             }),
         };
+
+    if ((e as { kind: string }).kind === 'check') return scaleCheck(e, ctx);
 
     const out: Record<string, unknown> = { ...e };
 

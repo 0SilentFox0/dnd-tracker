@@ -16,6 +16,7 @@ export const mechanicRegistryOf = (
 export const MECHANIC_REGISTRY = {
     // <systems:generated>
     defaultAttacks: true,
+    customMechanics: true,
     spellIngredients: true,
     outOfCombat: true,
     encounters: true,

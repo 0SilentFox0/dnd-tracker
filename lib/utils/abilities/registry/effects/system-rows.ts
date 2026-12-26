@@ -4,7 +4,10 @@ import { SYSTEM_FLAG_OWNERS } from './system-flag-rows';
 import { ownedBy, type SystemEffectRow } from './system-row';
 
 import { installedAbilityModules, onAbilityInstall } from '@/lib/utils/abilities/registry/install';
-import { PASSIVE_LIMIT_KINDS } from '@/lib/utils/abilities/schema/passive-limits';
+import {
+    PASSIVE_LIMIT_KINDS,
+    PASSIVE_ONLY_SYSTEM_KINDS,
+} from '@/lib/utils/abilities/schema/passive-limits';
 
 const rows: SystemEffectRow[] = [];
 
@@ -20,10 +23,6 @@ const flags: Record<string, string> = {};
 export const isSystemEffectKind = (kind: string): boolean =>
     Object.hasOwn(SYSTEM_EFFECT_DEFAULTS, kind);
 
-export const isPassiveOnlySystemEffectKind = (kind: string): boolean =>
-    isSystemEffectKind(kind) &&
-    !rows.some((r) => r.kind === kind && r.row.triggerable);
-
 export const SYSTEM_EFFECT_OWNERSHIP: EffectOwnership = { kinds, flags };
 
 onAbilityInstall(() => {
@@ -35,11 +34,15 @@ onAbilityInstall(() => {
     );
 
     PASSIVE_LIMIT_KINDS.clear();
+    PASSIVE_ONLY_SYSTEM_KINDS.clear();
 
     for (const r of rows) {
         SYSTEM_EFFECT_DEFAULTS[r.kind] = r.defaults;
 
         if (r.row.passiveLimits) PASSIVE_LIMIT_KINDS.add(r.kind);
+
+        if (!rows.some((o) => o.kind === r.kind && o.row.triggerable))
+            PASSIVE_ONLY_SYSTEM_KINDS.add(r.kind);
     }
 
     for (const r of [...rows, ...MODULE_EFFECT_ROWS]) kinds[r.kind] = r.system;

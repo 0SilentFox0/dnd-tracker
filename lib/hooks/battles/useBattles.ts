@@ -173,6 +173,7 @@ export const useMapWeather = makeBattleHook(battleOps.mapWeather);
 export const useBonusAction = makeBattleHook(battleOps.bonusAction);
 export const useCastSpell = makeBattleHook(battleOps.castSpell);
 
+export const useCheckRollOp = makeBattleHook(battleOps.checkRoll);
 export const useCounterWindowOp = makeBattleHook(battleOps.counterWindow);
 export const useStartBattle = makeBattleHook(battleOps.start);
 export const useResetBattle = makeBattleHook(battleOps.reset);

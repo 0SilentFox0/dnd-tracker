@@ -613,5 +613,9 @@
   "billingNotConfigured": "Payments are not configured yet",
   "billingAlreadySubscribed": "You already have an active subscription. Manage it in the billing portal",
   "billingWebhookInvalid": "Invalid webhook signature",
-  "billingCancelFailed": "Could not cancel your subscription, so the account was not deleted. Try again later"
+  "billingCancelFailed": "Could not cancel your subscription, so the account was not deleted. Try again later",
+  "checkPending": "An open roll has to be made first",
+  "checkStale": "This roll has already been made",
+  "checkForbidden": "Only the DM or the owner of the participant can roll",
+  "checkDiceInvalid": "The result does not match the dice of the check"
 }

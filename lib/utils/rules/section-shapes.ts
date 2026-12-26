@@ -8,11 +8,17 @@ import {
     CONDITION_KEYS,
     CUSTOM_CONDITION_KEY_RE,
 } from '@/lib/utils/abilities/schema/kinds';
+import {
+    CustomMechanicSchema,
+    MAX_MECHANICS,
+} from '@/lib/utils/rules/custom-mechanics';
 import { RULE_SYSTEM_KEYS } from '@/lib/utils/rules/systems/meta';
 
 export const INITIATIVE_ORDER_MESSAGE = 'rules.validation.initiativeOrder';
 
 export const CRITICALS_ORDER_MESSAGE = 'rules.validation.criticalsOrder';
+
+export const MECHANIC_IDS_MESSAGE = 'rules.validation.mechanicIds';
 
 export const UNKNOWN_SYSTEM_MESSAGE = 'rules.validation.unknownSystem';
 
@@ -79,6 +85,9 @@ export const sectionSchemas = {
     items: z.strictObject({
         enabled: z.boolean(),
         attunementLimit: z.number().int().min(1).max(10),
+    }),
+    customMechanics: z.strictObject({
+        list: z.array(CustomMechanicSchema).max(MAX_MECHANICS),
     }),
     spellIngredients: z.strictObject({
         enabled: z.boolean(),

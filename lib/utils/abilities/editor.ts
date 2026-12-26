@@ -18,6 +18,7 @@ import {
     type Trigger,
     type TriggerEvent,
 } from '@/lib/utils/abilities/schema';
+import { allowsCheck } from '@/lib/utils/abilities/schema/check-triggers';
 import {
     PASSIVE_TARGETS,
     STAT_KEYS,
@@ -68,10 +69,11 @@ export function allowedEffectKinds(trigger: Trigger): EffectKind[] {
 
     if (trigger.event === 'rest') return [...REST_KINDS];
 
-    const kinds =
-        trigger.event === 'turnStart'
-            ? ALL_KINDS
-            : ALL_KINDS.filter((k) => k !== 'forcedAction');
+    const kinds = ALL_KINDS.filter(
+        (k) =>
+            (k !== 'forcedAction' || trigger.event === 'turnStart') &&
+            (k !== 'check' || allowsCheck(trigger))
+    );
 
     return trigger.event === 'bonusAction' || trigger.event === 'action'
         ? kinds
@@ -162,6 +164,12 @@ const BASE_DEFAULTS: {
         then: [{ kind: 'heal', amount: '1d4' }],
         target: 'eventTarget',
     },
+    check: {
+        dice: '1d10',
+        atLeast: 6,
+        success: [{ kind: 'heal', amount: '1d4' }],
+    },
+    extraTurn: {},
     forcedAction: { action: 'flee' },
     breakConcentration: {},
     randomOf: {

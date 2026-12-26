@@ -21,6 +21,7 @@ import {
     type TriggerEvent,
 } from '@/lib/utils/abilities/schema';
 import { EffectSchema } from '@/lib/utils/abilities/schema';
+import { allowsOnlyAutoCheck } from '@/lib/utils/abilities/schema/check-triggers';
 
 const EVENTS = Object.keys(TRIGGER_REGISTRY) as TriggerEvent[];
 
@@ -41,6 +42,9 @@ describe('editor helpers', () => {
                     name: 'Т',
                     trigger,
                     effects: [newEffect(kind, trigger, 'note')],
+                    ...(allowsOnlyAutoCheck(trigger) && {
+                        rolls: 'auto' as const,
+                    }),
                 };
 
                 expect(
