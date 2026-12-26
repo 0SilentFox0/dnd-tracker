@@ -17,7 +17,7 @@
     "scripts/shared/{i18n-ns-gzip,props-budget}.ts",
     "scripts/shared/push-email-templates.mjs",
     "scripts/sim/{delta-size,log-size}.ts",
-    "scripts/srd/{build-coverage-verdicts,extract-fixture}.ts",
+    "scripts/templates/systems/d20/srd/{build-coverage-verdicts,extract-fixture}.ts",
     "scripts/templates/link-campaign.ts",
     "scripts/templates/*/build.ts",
     "scripts/templates/systems/wfrp/{migrate-w6-advancement,archive/backfill-lore-picks,archive/backfill-spell-missile,archive/backfill-talent-stats}.ts",

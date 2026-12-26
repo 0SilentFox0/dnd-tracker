@@ -9,12 +9,10 @@ import {
 } from './patterns';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
-import type {
-    SpellFacts,
-    Translator,
-} from '@/lib/server/systems/kit/compendium';
+import type { Translator } from '@/lib/server/systems/kit/compendium';
 import { array, str } from '@/lib/utils/common/json-read';
 import { allConditionKeys } from '@/lib/utils/rules/systems/lookup';
+import type { SpellFacts } from '@/systems/d20/server/compendium/derive/mechanics';
 
 export const tags = (raw: string, name: string): string[] => [
     ...new Set(

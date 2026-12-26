@@ -189,7 +189,6 @@
     "lib/utils/rules/systems/types-sheet.ts": 1,
     "lib/utils/rules/systems/types.ts": 2,
     "lib/utils/spells/card-model.ts": 1,
-    "lib/utils/spells/derive/mechanics.ts": 1,
     "lib/utils/spells/model/dice.ts": 2,
     "lib/utils/spells/model/primitives.ts": 2,
     "lib/utils/spells/model/schema-cast-effects.ts": 1,

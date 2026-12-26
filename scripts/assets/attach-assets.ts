@@ -4,7 +4,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 
 import { assertSeedTarget } from '../shared/seed-target';
-import { readSrdData } from '../srd/lib/data-files';
+import { readSrdData } from '../templates/systems/d20/srd/lib/data-files';
 import {
     assertAttachAllowed,
     ASSET_BUCKET,

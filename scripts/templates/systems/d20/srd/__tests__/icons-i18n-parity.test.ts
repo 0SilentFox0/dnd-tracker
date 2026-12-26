@@ -3,10 +3,10 @@ import { expect, it } from 'vitest';
 import {
     expectedTargets,
     IDENTITY_BUCKET,
-} from '../../assets/tokens-5e/identity-catalog';
-import { withIcons } from '../../templates/lib/icons-file';
-import type { IconsFile, PackRow } from '../../templates/lib/pack';
-import { withClassIcons } from '../../templates/systems/d20/prepare';
+} from '../../../../../assets/tokens-5e/identity-catalog';
+import { withIcons } from '../../../../lib/icons-file';
+import type { IconsFile, PackRow } from '../../../../lib/pack';
+import { withClassIcons } from '../../prepare';
 import { readSrdData, toImportRows } from '../lib/data-files';
 
 const fakeIcons = (): IconsFile => {

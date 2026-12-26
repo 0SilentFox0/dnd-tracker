@@ -17,7 +17,7 @@ import {
 
 const RECOUNT = join(
     __dirname,
-    '../../../docs/superpowers/research/2026-12-09-p11d-srd-spells-recount'
+    '../../../../../../docs/superpowers/research/2026-12-09-p11d-srd-spells-recount'
 );
 
 const get = (slug: string) =>

@@ -1,11 +1,8 @@
 import type { SpellRecognizer } from './index';
 
-import {
-    durationRounds,
-    type InlineCast,
-    spellRange,
-} from '@/lib/server/systems/kit/compendium';
+import { type InlineCast } from '@/lib/server/systems/kit/compendium';
 import { clamp } from '@/lib/utils/common/clamp';
+import { durationRounds, spellRange } from '@/systems/d20/server/compendium/derive/mechanics';
 
 const USE =
     /\b(you|(?:a|the) (?:creature|target|ally)[^.]{0,30}?)\s+(?:can|may)\s+(?:use|take)\s+(?:a|an|your|its|their)\s+(bonus action|action|reaction)\b/i;

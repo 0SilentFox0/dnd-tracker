@@ -25,14 +25,14 @@ import {
     spellTargeting,
     spellUpcast,
     validDice,
-} from '@/lib/utils/spells/derive/mechanics';
-import { parseMaterial } from '@/lib/utils/spells/ingredients/parse-material';
+} from '@/systems/d20/server/compendium/derive/mechanics';
+import { parseMaterial } from '@/systems/d20/server/compendium/derive/parse-material';
 
 export {
     durationRounds,
     spellKind,
     spellRange,
-} from '@/lib/utils/spells/derive/mechanics';
+} from '@/systems/d20/server/compendium/derive/mechanics';
 
 const CASTING_TIME: Record<string, string> = {
     action: 'Action',

@@ -68,7 +68,6 @@ const DATA_DIRS = [
     'scripts/sim/battle-sweep/profiles/',
     'scripts/assets/',
     'scripts/seed/',
-    'scripts/srd/',
 ] as const;
 
 export const isLiteralAllowed = (

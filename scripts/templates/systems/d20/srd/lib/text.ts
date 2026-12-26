@@ -1,7 +1,7 @@
 import type { AbilityKey } from '@/lib/constants/abilities';
 
 export { clamp } from '@/lib/utils/common/clamp';
-export { numberWord, parseDiceExpr } from '@/lib/utils/spells/derive/text';
+export { numberWord, parseDiceExpr } from '@/systems/d20/server/compendium/derive/text';
 
 export const ABILITY_BY_SHORT: Record<string, AbilityKey> = {
     str: 'strength',

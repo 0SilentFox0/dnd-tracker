@@ -8,12 +8,8 @@ import {
     UP_TO_CREATURES,
 } from './patterns';
 
-import {
-    numberWord,
-    type SpellFacts,
-    spellKind,
-    spellRange,
-} from '@/lib/server/systems/kit/compendium';
+import { type SpellFacts, spellKind, spellRange } from '@/systems/d20/server/compendium/derive/mechanics';
+import { numberWord } from '@/systems/d20/server/compendium/derive/text';
 
 export function damageSpellFacts(
     i: SpellInput,

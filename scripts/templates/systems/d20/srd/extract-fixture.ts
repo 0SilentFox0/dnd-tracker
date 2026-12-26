@@ -1,5 +1,5 @@
 #!/usr/bin/env tsx
-// pnpm exec tsx --tsconfig tsconfig.scripts.json scripts/srd/extract-fixture.ts [--source <dir>] [--out <dir>] <slug>...
+// pnpm exec tsx --tsconfig tsconfig.scripts.json scripts/templates/systems/d20/srd/extract-fixture.ts [--source <dir>] [--out <dir>] <slug>...
 import * as fs from 'fs';
 import * as path from 'path';
 

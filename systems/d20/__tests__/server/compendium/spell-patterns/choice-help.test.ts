@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 
 import { spellRow } from './helpers';
 
-import { derivedTranslator } from '@/lib/server/compendium-import/derived-text';
 import { spellCast } from '@/systems/d20/server/compendium/adapters/spell-cast';
 import { deriveSpell } from '@/systems/d20/server/compendium/adapters/spell-derive';
+import { derivedTranslator } from '@/systems/d20/server/compendium/derived-text';
 import { renderEntries } from '@/systems/d20/server/compendium/entries';
 
 const base = {

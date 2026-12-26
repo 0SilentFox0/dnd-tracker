@@ -5,7 +5,7 @@ import { makeParticipant, resolved } from '@/lib/utils/abilities/__tests__/fixtu
 import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
 import { hasCondition } from '@/lib/utils/battle/conditions';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { FEAT_MECHANICS } from '@/scripts/srd/overrides/feats';
+import { FEAT_MECHANICS } from '@/scripts/templates/systems/d20/srd/overrides/feats';
 import type { BattleParticipant } from '@/types/battle';
 
 const RULES = {

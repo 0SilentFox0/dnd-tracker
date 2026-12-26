@@ -7,14 +7,9 @@ import {
     ROUNDS_PER_HOUR,
     ROUNDS_PER_MINUTE,
 } from '@/lib/constants/duration';
-import type { Effect } from '@/lib/utils/abilities/schema';
+import { type Effect } from '@/lib/server/systems/kit/compendium';
+import { type SpellCastingTime, type SpellCost, type SpellResolution, type SpellTargeting } from '@/lib/server/systems/kit/compendium';
 import { clamp } from '@/lib/utils/common/clamp';
-import type {
-    SpellCastingTime,
-    SpellCost,
-    SpellResolution,
-    SpellTargeting,
-} from '@/lib/utils/spells/model/schema';
 
 export type SpellSide = 'ally' | 'enemy';
 

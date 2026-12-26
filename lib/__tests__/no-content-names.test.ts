@@ -33,7 +33,7 @@ const ALLOWED: Record<string, string> = {
         'stand-in fighter of the spell preview',
     'lib/utils/rules/defaults.ts: Unarmed Strike':
         'default attack of a hero without a weapon',
-    'lib/utils/units/monster-core-traits.ts: Regeneration':
+    'systems/d20/server/compendium/derive/monster-core-traits.ts: Regeneration':
         'heading of a stat block trait, also the name of a spell',
 };
 

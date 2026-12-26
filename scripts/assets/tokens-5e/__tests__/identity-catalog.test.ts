@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { readSrdData } from '../../../srd/lib/data-files';
-import type { SrdData } from '../../../srd/lib/types';
+import { readSrdData } from '../../../templates/systems/d20/srd/lib/data-files';
+import type { SrdData } from '../../../templates/systems/d20/srd/lib/types';
 import { expectedTargets, parseIdentityCsv } from '../identity-catalog';
 
 const ab = (id: string) => ({

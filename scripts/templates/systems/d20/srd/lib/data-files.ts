@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 
-import { readTranslations } from '../../templates/lib/i18n-store';
+import { readTranslations } from '../../../../lib/i18n-store';
 import { applyOverlay } from './apply-overlay';
 import { SRD_CREDITS } from './credits';
 import { OPEN5E_PATH, OPEN5E_REPO, OPEN5E_SHA, SRD_DATA_DIR } from './source';

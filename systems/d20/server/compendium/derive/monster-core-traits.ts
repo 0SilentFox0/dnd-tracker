@@ -1,4 +1,4 @@
-import type { Ability } from '@/lib/utils/abilities/schema';
+import { type Ability } from '@/lib/server/systems/kit/compendium';
 
 const REGEN =
     /regains (\d+) Hit Points at the start of (?:each of )?its turns?/i;

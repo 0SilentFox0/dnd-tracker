@@ -282,6 +282,9 @@ export const OPEN5E_FILE_OF: Record<keyof Open5eData, Open5eFile> = {
 export const FIXTURE_DIR = path.join(
     process.cwd(),
     'scripts',
+    'templates',
+    'systems',
+    'd20',
     'srd',
     '__tests__',
     'fixtures'
@@ -289,6 +292,9 @@ export const FIXTURE_DIR = path.join(
 export const FIXTURE_4F2_DIR = path.join(
     process.cwd(),
     'scripts',
+    'templates',
+    'systems',
+    'd20',
     'srd',
     '__tests__',
     'fixtures-4f2'
@@ -297,6 +303,9 @@ export const FIXTURE_4F2_DIR = path.join(
 export const FIXTURE_4F3_DIR = path.join(
     process.cwd(),
     'scripts',
+    'templates',
+    'systems',
+    'd20',
     'srd',
     '__tests__',
     'fixtures-4f3'
@@ -305,6 +314,9 @@ export const FIXTURE_4F3_DIR = path.join(
 export const FIXTURE_4F4_DIR = path.join(
     process.cwd(),
     'scripts',
+    'templates',
+    'systems',
+    'd20',
     'srd',
     '__tests__',
     'fixtures-4f4'

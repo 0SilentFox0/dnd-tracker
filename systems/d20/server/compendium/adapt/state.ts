@@ -1,23 +1,10 @@
 import { effectiveEdition } from '../adapters/shared';
 import type { FeatureResolutionContext } from '../feature-choices';
 
-import {
-    type AdaptedCompendium,
-    type AdaptedEntry,
-    type Adapter,
-    type AdapterContext,
-    type AdaptOptions,
-    byteLength,
-    canonicalKey,
-    collectEntryMedia,
-    type Compendium,
-    COMPENDIUM_LIMITS,
-    derivedTranslator,
-    issue,
-    type JsonRecord,
-    normalized,
-} from '@/lib/server/systems/kit/compendium';
+import { type AdaptedCompendium, type AdaptedEntry, type Adapter, type AdapterContext, type AdaptOptions, byteLength, canonicalKey, type Compendium, COMPENDIUM_LIMITS, issue, type JsonRecord, normalized } from '@/lib/server/systems/kit/compendium';
 import { array, object, str } from '@/lib/utils/common/json-read';
+import { derivedTranslator } from '@/systems/d20/server/compendium/derived-text';
+import { collectEntryMedia } from '@/systems/d20/server/compendium/media/collect';
 
 
 export interface AdaptState {

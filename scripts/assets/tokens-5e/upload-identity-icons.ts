@@ -9,8 +9,8 @@ import {
     assertSeedTarget,
     assertStorageTarget,
 } from '../../shared/seed-target';
-import { readSrdData } from '../../srd/lib/data-files';
 import { readIcons, writeIcons } from '../../templates/lib/icons-file';
+import { readSrdData } from '../../templates/systems/d20/srd/lib/data-files';
 import { toWebp } from './convert';
 import {
     expectedTargets,

@@ -1,7 +1,7 @@
 import 'server-only';
-import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n/config';
-import { runtimeTranslator } from '@/lib/i18n/runtime-translator';
-import type { Translator } from '@/lib/i18n/translator';
+import { DEFAULT_LOCALE, type Locale } from '@/lib/server/systems/kit/compendium';
+import { runtimeTranslator } from '@/lib/server/systems/kit/compendium';
+import { type Translator } from '@/lib/server/systems/kit/compendium';
 import en from '@/messages/en/compendiumReport.json';
 import uk from '@/messages/uk/compendiumReport.json';
 

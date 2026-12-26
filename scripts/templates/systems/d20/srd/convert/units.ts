@@ -32,8 +32,8 @@ import {
     engineAttackMod,
     multiattackCount,
     withFlat,
-} from '@/lib/utils/units/monster-attacks';
-import { battleSpeed, coreTrait } from '@/lib/utils/units/monster-core-traits';
+} from '@/systems/d20/server/compendium/derive/monster-attacks';
+import { battleSpeed, coreTrait } from '@/systems/d20/server/compendium/derive/monster-core-traits';
 import type { UnitSpellcasting, UnitStatblock } from '@/types/units';
 
 export { multiattackCount };

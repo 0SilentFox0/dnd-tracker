@@ -1,9 +1,7 @@
 import type { SpellRecognizer } from './index';
 
-import {
-    type SpellDefinition,
-    spellRange,
-} from '@/lib/server/systems/kit/compendium';
+import { type SpellDefinition } from '@/lib/server/systems/kit/compendium';
+import { spellRange } from '@/systems/d20/server/compendium/derive/mechanics';
 
 const SELF_HIT = /\byou (?:take|suffer) (\d+)d(\d+) (\w+) damage/i;
 

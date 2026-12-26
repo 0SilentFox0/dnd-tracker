@@ -1,14 +1,10 @@
 import { renderEntries } from '../../entries';
 import type { SpellRecognizer } from './index';
 
-import {
-    durationRounds,
-    numberWord,
-    type SpellDefinition,
-    type SpellEffect,
-    spellRange,
-} from '@/lib/server/systems/kit/compendium';
+import { type SpellDefinition, type SpellEffect } from '@/lib/server/systems/kit/compendium';
 import { isRecord } from '@/lib/utils/common/is-record';
+import { durationRounds, spellRange } from '@/systems/d20/server/compendium/derive/mechanics';
+import { numberWord } from '@/systems/d20/server/compendium/derive/text';
 
 const CHOOSE_ONE = /\b(?:choose|gaining|gain|have) one of the following\b/i;
 

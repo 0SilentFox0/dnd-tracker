@@ -1,4 +1,4 @@
-import { MEDIA_LIMITS, type MediaReason } from './types';
+import { MEDIA_LIMITS, type MediaReason } from '@/lib/server/systems/kit/compendium';
 
 export function normalizeMediaUrl(
     href: unknown

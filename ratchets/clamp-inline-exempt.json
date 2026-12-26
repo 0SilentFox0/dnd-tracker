@@ -87,7 +87,7 @@
     "file": "scripts/sim/battle-sweep.ts"
   },
   {
-    "file": "scripts/srd/convert/magic-items.ts"
+    "file": "scripts/templates/systems/d20/srd/convert/magic-items.ts"
   },
   {
     "file": "systems/wfrp/rules/conditions/apply.ts"

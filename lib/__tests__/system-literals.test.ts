@@ -100,7 +100,7 @@ describe('system literals ratchet', () => {
         expect(
             isLiteralAllowed('scripts/seed/seed-example-demo.ts', tokens)
         ).toBe(true);
-        expect(isLiteralAllowed('scripts/srd/lib/source.ts', tokens)).toBe(
+        expect(isLiteralAllowed('scripts/templates/systems/d20/srd/lib/source.ts', tokens)).toBe(
             true
         );
         expect(isLiteralAllowed('scripts/db/foo.ts', tokens)).toBe(false);

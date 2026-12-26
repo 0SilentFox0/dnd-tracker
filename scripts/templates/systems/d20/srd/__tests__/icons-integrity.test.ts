@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { ASSET_BUCKET } from '../../assets/attach-lib';
+import { ASSET_BUCKET } from '../../../../../assets/attach-lib';
 import {
     expectedTargets,
     IDENTITY_BUCKET,
-} from '../../assets/tokens-5e/identity-catalog';
-import { readIcons } from '../../templates/lib/icons-file';
+} from '../../../../../assets/tokens-5e/identity-catalog';
+import { readIcons } from '../../../../lib/icons-file';
 import { readSrdData } from '../lib/data-files';
 
 const data = readSrdData();

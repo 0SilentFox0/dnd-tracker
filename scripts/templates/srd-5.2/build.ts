@@ -1,14 +1,14 @@
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { magicVariants } from '../../srd/convert/magic-items';
-import { buildSrdData } from '../../srd/lib/build-data';
-import { coverage4f5b } from '../../srd/lib/coverage-4f5b';
-import { writeSrdData } from '../../srd/lib/data-files';
-import { fetchOpen5e, verifySourceDir } from '../../srd/lib/fetch';
-import { loadOpen5e } from '../../srd/lib/open5e';
-import { SRD_KINDS, type SrdData } from '../../srd/lib/types';
 import type { SourceAdapter } from '../lib/build';
+import { magicVariants } from '../systems/d20/srd/convert/magic-items';
+import { buildSrdData } from '../systems/d20/srd/lib/build-data';
+import { coverage4f5b } from '../systems/d20/srd/lib/coverage-4f5b';
+import { writeSrdData } from '../systems/d20/srd/lib/data-files';
+import { fetchOpen5e, verifySourceDir } from '../systems/d20/srd/lib/fetch';
+import { loadOpen5e } from '../systems/d20/srd/lib/open5e';
+import { SRD_KINDS, type SrdData } from '../systems/d20/srd/lib/types';
 
 const KEY = 'srd-5.2';
 

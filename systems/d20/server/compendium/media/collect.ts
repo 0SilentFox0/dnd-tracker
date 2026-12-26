@@ -1,9 +1,9 @@
-import type { TargetKind } from '../types';
-import { MEDIA_LIMITS, type MediaRef } from './types';
 import { normalizeMediaUrl } from './url';
 
+import { type TargetKind } from '@/lib/server/systems/kit/compendium';
+import { MEDIA_LIMITS, type MediaRef } from '@/lib/server/systems/kit/compendium';
+import { type Compendium, type JsonRecord } from '@/lib/server/systems/kit/compendium';
 import { array, object, str } from '@/lib/utils/common/json-read';
-import type { Compendium, JsonRecord } from '@/lib/utils/compendium-import/parse';
 
 const FIELD_OF: Partial<Record<TargetKind, 'avatar' | 'icon'>> = {
     units: 'avatar',
