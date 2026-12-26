@@ -10,7 +10,7 @@
     "app/(app)/campaigns/[id]/dm/spells/page-client.tsx#DMSpellsPageClient": 125,
     "app/(app)/campaigns/[id]/show/page-client.tsx#ShowPageClient": 176,
     "app/(app)/campaigns/page.tsx#CampaignsPage": 152,
-    "components/abilities/editor/AbilityListEditor.tsx#AbilityListEditor": 135,
+    "components/abilities/editor/AbilityListEditor.tsx#AbilityListEditor": 130,
     "components/abilities/editor/AbilityPanel.tsx#AbilityPanel": 171,
     "components/abilities/fields/SaveEndsField.tsx#SaveEndsField": 184,
     "components/abilities/recipes/RecipeGallery.tsx#RecipeGallery": 156,

@@ -38,6 +38,21 @@ interface AbilityListEditorProps {
     onValidityChange?: (ok: boolean, errorCount: number) => void;
 }
 
+function invalidAbilityIds(
+    errorsByPath: Record<string, unknown>,
+    value: Ability[]
+) {
+    const ids = new Set<string>();
+
+    for (const key of Object.keys(errorsByPath)) {
+        const id = value[Number(key.split('.')[0])]?.id;
+
+        if (id) ids.add(id);
+    }
+
+    return ids;
+}
+
 export function AbilityListEditor({
     campaignId,
     value,
@@ -72,17 +87,10 @@ export function AbilityListEditor({
 
     const errorCount = Object.keys(validation.errorsByPath).length;
 
-    const invalidIds = useMemo(() => {
-        const ids = new Set<string>();
-
-        for (const key of Object.keys(validation.errorsByPath)) {
-            const id = value[Number(key.split('.')[0])]?.id;
-
-            if (id) ids.add(id);
-        }
-
-        return ids;
-    }, [validation.errorsByPath, value]);
+    const invalidIds = useMemo(
+        () => invalidAbilityIds(validation.errorsByPath, value),
+        [validation.errorsByPath, value]
+    );
 
     const current = value.find((a) => a.id === selectedId) ?? value[0] ?? null;
 
