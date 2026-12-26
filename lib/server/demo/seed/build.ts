@@ -55,6 +55,7 @@ export async function buildDemoCampaign({
             await tx.worldMap.deleteMany({ where: { campaignId } });
             await tx.campaignTrack.deleteMany({ where: { campaignId } });
             await tx.quest.deleteMany({ where: { campaignId } });
+            await tx.campaignRulesVersion.deleteMany({ where: { campaignId } });
             for (const hook of hooks) await hook.reset(tx, ctx);
 
             await seedWorld(tx, ctx);

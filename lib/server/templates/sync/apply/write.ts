@@ -4,6 +4,7 @@ import { assertWritable } from './assert-writable';
 import { assertResultingGraph, cleanRow, deleteRemoved } from './graph';
 
 import { getTranslator } from '@/lib/i18n/translate/translator';
+import { writeCampaignRules } from '@/lib/server/campaigns/rules-history/write';
 import type { CompendiumBundleDb } from '@/lib/server/compendium-import/bundle';
 import { syncCompendiumProvenance } from '@/lib/server/compendium-import/sync';
 import { systemTemplateHooks } from '@/lib/server/systems/registry';
@@ -178,7 +179,8 @@ export async function writeTables(
 export async function writeCampaign(
     db: SyncDb,
     ctx: SyncContext,
-    selected: SyncItem[]
+    selected: SyncItem[],
+    authorId: string | null
 ) {
     const rules = selected.filter((i) => i.scope === 'rules');
 
@@ -198,14 +200,23 @@ export async function writeCampaign(
 
     for (const r of rules) next[r.key] = src[r.key];
 
-    await db.campaign.update({
-        where: { id: ctx.campaignId },
-        data: {
-            ...(rules.length > 0 && { rules: next as Prisma.InputJsonObject }),
-            ...(settings && settingsOf(ctx.sourceBundle.settings)),
-            ...(creditsChanged && { credits }),
-        },
-    });
+    if (rules.length > 0)
+        await writeCampaignRules(db, {
+            campaignId: ctx.campaignId,
+            before: ctx.target.rules,
+            after: next as Prisma.InputJsonObject,
+            authorId,
+            source: 'template',
+        });
+
+    if (settings || creditsChanged)
+        await db.campaign.update({
+            where: { id: ctx.campaignId },
+            data: {
+                ...(settings && settingsOf(ctx.sourceBundle.settings)),
+                ...(creditsChanged && { credits }),
+            },
+        });
 }
 
 export async function saveState(

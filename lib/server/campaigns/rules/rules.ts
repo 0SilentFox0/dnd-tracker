@@ -2,18 +2,21 @@ import type { Prisma } from '@prisma/client';
 
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import type { RulesVersionSource } from '@/lib/constants/rules-history';
 import { prisma } from '@/lib/db';
 import { findCustomConditionUsage } from '@/lib/server/campaigns/rules/condition-usage';
 import {
     assertModuleChange,
     assertValidSystem,
 } from '@/lib/server/campaigns/rules/modules';
+import { writeCampaignRules } from '@/lib/server/campaigns/rules-history/write';
 import { assertCan } from '@/lib/server/content/access';
 import { assertUnchanged } from '@/lib/server/content/assert-unchanged';
 import { assertEffectsInComposition } from '@/lib/server/content/effects-guard';
 import { ContentError } from '@/lib/server/content/errors';
 import { CONTENT_OPERATIONS } from '@/lib/server/content/operations/operations';
 import { withCampaignContentWrite } from '@/lib/server/content/write';
+import { currentContentWrite } from '@/lib/server/content/write-context';
 import {
     CUSTOM_CONDITION_KEY_RE,
     type CustomConditionKey,
@@ -50,7 +53,7 @@ export async function loadRules(campaignId: string): Promise<Ruleset> {
 
 type CountClient = Pick<Prisma.TransactionClient, 'character' | 'unit'>;
 
-async function systemBoundContent(
+export async function systemBoundContent(
     db: CountClient,
     campaignId: string
 ): Promise<{ systemLocked: boolean; hasCharacters: boolean }> {
@@ -84,7 +87,8 @@ export async function readCampaignRules(
 
 export async function updateCampaignRules(
     actor: Actor,
-    patch: RulesetPatch
+    patch: RulesetPatch,
+    source?: RulesVersionSource
 ): Promise<CampaignRulesView> {
     assertCan(actor, CONTENT_OPERATIONS['rules.update'].need);
 
@@ -173,12 +177,16 @@ export async function updateCampaignRules(
                 current.customMechanics.list.map((m) => m.ability)
             );
 
-        await prisma.campaign.update({
-            where: { id: actor.campaignId },
-            data: {
-                rules: (merged.stored ??
-                    merged.rules) as Prisma.InputJsonObject,
-            },
+        await writeCampaignRules(tx, {
+            campaignId: actor.campaignId,
+            before: raw,
+            after: (merged.stored ?? merged.rules) as Prisma.InputJsonObject,
+            authorId: actor.userId,
+            // an assistant acting through MCP also has a token actor
+            source:
+                source ??
+                currentContentWrite()?.origin ??
+                (actor.via === 'token' ? 'api' : 'dm'),
         });
 
         return {

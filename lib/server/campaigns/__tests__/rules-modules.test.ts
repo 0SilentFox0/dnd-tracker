@@ -10,6 +10,11 @@ import {
 
 const db = vi.hoisted(() => ({
     campaign: { findUnique: vi.fn(), update: vi.fn() },
+    campaignRulesVersion: {
+        findFirst: vi.fn(),
+        findMany: vi.fn().mockResolvedValue([]),
+        create: vi.fn(),
+    },
     character: { count: vi.fn() },
     unit: { count: vi.fn() },
     battleScene: { count: vi.fn() },

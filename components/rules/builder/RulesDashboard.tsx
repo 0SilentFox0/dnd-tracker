@@ -13,6 +13,7 @@ import { RulesUnsavedStrip } from './RulesSaveBar';
 import { RulesSearchResults } from './RulesSearchResults';
 
 import { HudPage } from '@/components/hud/page';
+import { RulesHistoryDialog } from '@/components/rules/history/RulesHistoryDialog';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { RulesGroup } from '@/lib/utils/rules/builder/groups';
@@ -24,7 +25,7 @@ const isWide = (group: RulesGroup) =>
 export function RulesDashboard() {
     const t = useTranslations('rulesBuilder');
 
-    const { campaignId, views } = useRulesBuilder();
+    const { campaignId, rules, views, labelOf } = useRulesBuilder();
 
     const [query, setQuery] = useState('');
 
@@ -41,6 +42,12 @@ export function RulesDashboard() {
                 </div>
                 <div className="flex items-center gap-3">
                     <RulesTocFilter value={query} onChange={setQuery} />
+                    <RulesHistoryDialog
+                        campaignId={campaignId}
+                        isDirty={rules.isDirty}
+                        labelOf={labelOf}
+                        onRestored={rules.reset}
+                    />
                     <Button asChild variant="outline">
                         <Link href={`/campaigns/${campaignId}/dm/interface`}>
                             {t('builder.battleInterface')}

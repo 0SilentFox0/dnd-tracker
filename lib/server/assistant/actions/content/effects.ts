@@ -60,6 +60,10 @@ export async function withContentEffects<T>(
 
     const previous = current.onTrackFileRemoved;
 
+    const previousOrigin = current.origin;
+
+    current.origin = 'assistant';
+
     current.onTrackFileRemoved = (url) =>
         ctx.afterCommit({
             key: `${ctx.intentId}:track-file`,
@@ -81,5 +85,6 @@ export async function withContentEffects<T>(
         return result;
     } finally {
         current.onTrackFileRemoved = previous;
+        current.origin = previousOrigin;
     }
 }
