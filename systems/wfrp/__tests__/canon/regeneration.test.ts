@@ -1,4 +1,4 @@
-import { describe, expect } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { bookExample, CANON } from './book-example';
 
@@ -88,7 +88,7 @@ describe('canon: Regeneration (p358)', () => {
         ]);
     });
 
-    bookExample(358, 'it regrows the lost limb of the healed wound only', () => {
+    it('it regrows the lost limb of the healed wound only', () => {
         const p = hurt(
             2,
             crit('amputated', 'left'),
@@ -101,7 +101,7 @@ describe('canon: Regeneration (p358)', () => {
         expect(left(after)).toEqual(['amputated-left']);
     });
 
-    bookExample(358, 'healing back within TB ends the death timer', () => {
+    it('healing back within TB ends the death timer', () => {
         const after = regenerateOnRoll(hurt(1), 10).participant;
 
         expect(wfrpState(after).dyingRounds).toBeUndefined();

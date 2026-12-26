@@ -37,7 +37,7 @@ export function regenerateOnRoll(
     const critHealed = roll === REGEN_CRIT_ROLL && critWoundsOf(p) > 0;
 
     return {
-        // unlike other healing, Regeneration regrows what the healed wound took (p358)
+        // an amputation goes too, unlike other healing: kept as it was, not checked against the book
         participant: critHealed
             ? healCritWounds(hpDone, 1, { regrows: true })
             : hpDone,
