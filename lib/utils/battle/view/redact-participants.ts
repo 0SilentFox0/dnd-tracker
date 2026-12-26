@@ -110,10 +110,43 @@ function slotRedactor(rules: Ruleset): SlotRedact {
     };
 }
 
+// no screen of a player shows these, and the log hides who set them
+function withoutDcs({
+    dotDamage,
+    saveEnds,
+    cureSave,
+    hitRider,
+    offMap,
+}: ActiveEffect): Partial<ActiveEffect> {
+    return {
+        dotDamage: dotDamage && {
+            ...dotDamage,
+            studyDc: undefined,
+            endCheck: dotDamage.endCheck && { ...dotDamage.endCheck, dc: 0 },
+        },
+        saveEnds: saveEnds && { ...saveEnds, dc: 0 },
+        cureSave: cureSave && { ...cureSave, dc: 0 },
+        hitRider: hitRider && {
+            ...hitRider,
+            ...(hitRider.save && {
+                save: { ...hitRider.save, dc: undefined },
+            }),
+        },
+        offMap: offMap && {
+            ...offMap,
+            ...(offMap.escape && { escape: { ...offMap.escape, dc: 0 } }),
+            ...(offMap.regurgitate && {
+                regurgitate: { ...offMap.regurgitate, dc: 0 },
+            }),
+        },
+    };
+}
+
 function redactEffect(e: ActiveEffect): ActiveEffect {
     const { granted, grantedAttacks, weaponOverride } = e;
 
     return projectFields(e, EFFECT_FIELDS, {
+        ...withoutDcs(e),
         granted:
             granted &&
             projectFields(granted, GRANTED_FIELDS, {

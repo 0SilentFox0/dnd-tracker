@@ -723,3 +723,64 @@ describe('weapon override of an enemy', () => {
         expect(JSON.stringify(p)).not.toContain('1d12');
     });
 });
+
+describe('redactParticipantsForViewer: DCs of effects', () => {
+    const effect = {
+        id: 'e1',
+        name: 'Held',
+        type: 'condition' as const,
+        duration: 3,
+        appliedAt: { round: 1, timestamp: new Date(0) },
+        effects: [],
+        saveEnds: { ability: 'wisdom' as const, dc: 17 },
+        cureSave: { ability: 'constitution' as const, dc: 15 },
+        escapeDc: 14,
+        dotDamage: {
+            damagePerRound: 2,
+            damageType: 'fire',
+            studyDc: 13,
+            endCheck: { skill: 'medicine', dc: 12 },
+        },
+        hitRider: {
+            attackKind: 'any' as const,
+            extraDice: '1d4',
+            damageType: 'fire',
+            chargesLeft: 1,
+            casterId: 'foe',
+            save: { ability: 'wisdom' as const, dc: 16, onFail: [] },
+        },
+        offMap: {
+            mode: 'engulfed' as const,
+            escape: { ability: 'strength' as const, dc: 18 },
+            regurgitate: { damage: 20, dc: 19, feet: 5 },
+        },
+    };
+
+    const holding = (): BattleParticipant => {
+        const p = foe();
+
+        return {
+            ...p,
+            battleData: { ...p.battleData, activeEffects: [effect] },
+        };
+    };
+
+    it('an enemy effect reaches a player without any of its DCs', () => {
+        const [out] = redactParticipantsForViewer(
+            player,
+            [holding()],
+            DEFAULT_RULES
+        );
+
+        const sent = JSON.stringify(out.battleData.activeEffects);
+
+        for (const dc of [12, 13, 14, 15, 16, 17, 18, 19])
+            expect(sent).not.toMatch(new RegExp(`Dc":${dc}|"dc":${dc}`));
+
+        expect(out.battleData.activeEffects[0]).toMatchObject({
+            saveEnds: { ability: 'wisdom' },
+            cureSave: { ability: 'constitution' },
+            offMap: { mode: 'engulfed' },
+        });
+    });
+});

@@ -80,7 +80,7 @@ exports[`what a player gets from fully filled objects > a patch of an enemy 1`] 
           "countdownAtTurnStart": true,
           "cureSave": {
             "ability": "wisdom",
-            "dc": 14,
+            "dc": 0,
           },
           "description": "text",
           "dotDamage": {
@@ -99,7 +99,6 @@ exports[`what a player gets from fully filled objects > a patch of an enemy 1`] 
           "endsOn": [
             "allyHelp",
           ],
-          "escapeDc": 13,
           "exhaustionHpHalved": 10,
           "exhaustionVariant": "2024",
           "expireAtTurnEnd": true,
@@ -189,7 +188,7 @@ exports[`what a player gets from fully filled objects > a patch of an enemy 1`] 
           "permanent": true,
           "saveEnds": {
             "ability": "wisdom",
-            "dc": 15,
+            "dc": 0,
           },
           "saveTally": {
             "f": 2,
@@ -448,7 +447,7 @@ exports[`what a player gets from fully filled objects > an enemy: the same in th
         "countdownAtTurnStart": true,
         "cureSave": {
           "ability": "wisdom",
-          "dc": 14,
+          "dc": 0,
         },
         "description": "text",
         "dotDamage": {
@@ -467,7 +466,6 @@ exports[`what a player gets from fully filled objects > an enemy: the same in th
         "endsOn": [
           "allyHelp",
         ],
-        "escapeDc": 13,
         "exhaustionHpHalved": 10,
         "exhaustionVariant": "2024",
         "expireAtTurnEnd": true,
@@ -557,7 +555,7 @@ exports[`what a player gets from fully filled objects > an enemy: the same in th
         "permanent": true,
         "saveEnds": {
           "ability": "wisdom",
-          "dc": 15,
+          "dc": 0,
         },
         "saveTally": {
           "f": 2,
