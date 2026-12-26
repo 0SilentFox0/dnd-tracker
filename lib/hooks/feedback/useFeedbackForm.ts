@@ -26,6 +26,24 @@ type NoticeKey =
 
 const labelOf = (index: number) => `[Image #${index + 1}]`;
 
+/** The message without the tag of a removed image, the later tags renumbered */
+function withoutTag(
+    message: string,
+    attachments: FeedbackAttachment[],
+    index: number
+) {
+    let next = message
+        .replace(attachments[index].label, '')
+        .replace(/ {2,}/g, ' ');
+
+    attachments.forEach((item, itemIndex) => {
+        if (itemIndex > index)
+            next = next.replace(item.label, labelOf(itemIndex - 1));
+    });
+
+    return next;
+}
+
 export function useFeedbackForm() {
     const [message, setMessage] = useState('');
 
@@ -101,15 +119,7 @@ export function useFeedbackForm() {
     const removeImage = (index: number) => {
         URL.revokeObjectURL(attachments[index].preview);
 
-        let next = messageValue.current
-            .replace(attachments[index].label, '')
-            .replace(/ {2,}/g, ' ');
-
-        attachments.forEach((item, itemIndex) => {
-            if (itemIndex > index)
-                next = next.replace(item.label, labelOf(itemIndex - 1));
-        });
-        update(next);
+        update(withoutTag(messageValue.current, attachments, index));
         setAttachments(
             attachments
                 .filter((_, itemIndex) => itemIndex !== index)

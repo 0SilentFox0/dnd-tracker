@@ -21,6 +21,36 @@ interface Options {
     isDM: boolean;
 }
 
+function useNoteLeaveGuard(
+    drafts: Record<string, string>,
+    editing: { text: string; from: string } | null
+) {
+    useUnsavedChangesGuard(
+        Object.values(drafts).some((d) => d.trim()) ||
+            (!!editing && editing.text !== editing.from)
+    );
+}
+
+/** A note is removed only after the question */
+function useRemoveNote(remove: (id: string) => Promise<unknown>) {
+    const confirm = useConfirm();
+
+    const t = useTranslations('world.notes');
+
+    const tc = useTranslations('common.actions');
+
+    return async (id: string) => {
+        if (
+            await confirm({
+                title: t('deleteTitle'),
+                confirmLabel: tc('delete'),
+                destructive: true,
+            })
+        )
+            await remove(id);
+    };
+}
+
 export function useNotesPanel({
     campaignId,
     mapId,
@@ -31,11 +61,7 @@ export function useNotesPanel({
 }: Options) {
     const { create, update, remove } = useWorldNotes(campaignId, mapId);
 
-    const confirm = useConfirm();
-
-    const t = useTranslations('world.notes');
-
-    const tc = useTranslations('common.actions');
+    const removeNote = useRemoveNote(remove.mutateOk);
 
     const [tab, setTab] = useState<NotesTab>('public');
 
@@ -57,10 +83,7 @@ export function useNotesPanel({
         from: string;
     } | null>(null);
 
-    useUnsavedChangesGuard(
-        Object.values(drafts).some((d) => d.trim()) ||
-            (!!editing && editing.text !== editing.from)
-    );
+    useNoteLeaveGuard(drafts, editing);
 
     const shown = notes.filter(
         (n) =>
@@ -109,17 +132,6 @@ export function useNotesPanel({
             })
         )
             setEditing(null);
-    };
-
-    const removeNote = async (id: string) => {
-        if (
-            await confirm({
-                title: t('deleteTitle'),
-                confirmLabel: tc('delete'),
-                destructive: true,
-            })
-        )
-            await remove.mutateOk(id);
     };
 
     return {

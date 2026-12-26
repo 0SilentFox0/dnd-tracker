@@ -20,14 +20,34 @@ import { useNotify, useUnsavedChangesGuard } from '@/lib/hooks/common';
 import { errorMessage } from '@/lib/utils/common/error-message';
 import { moduleCatalog } from '@/lib/utils/rules/systems/catalog';
 
+/** Opens the new campaign, or says why there is none */
+function useCreationOutcome() {
+    const t = useTranslations('campaigns');
+
+    const notify = useNotify();
+
+    const router = useRouter();
+
+    return {
+        onSuccess: (campaign: { id: string; warnings?: string[] }) => {
+            router.push(`/campaigns/${campaign.id}`);
+
+            if (campaign.warnings?.length)
+                void notify(
+                    t('form.warnings', { count: campaign.warnings.length })
+                );
+        },
+        onError: (e: unknown) =>
+            void notify(errorMessage(e, t('form.createFailed'))),
+    };
+}
+
 export function NewCampaignForm() {
     const t = useTranslations('campaigns');
 
     const tc = useTranslations('common');
 
-    const notify = useNotify();
-
-    const router = useRouter();
+    const outcome = useCreationOutcome();
 
     const [formData, setFormData] = useState({
         name: '',
@@ -60,23 +80,10 @@ export function NewCampaignForm() {
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
 
-        const options = {
-            onSuccess: (campaign: { id: string; warnings?: string[] }) => {
-                router.push(`/campaigns/${campaign.id}`);
-
-                if (campaign.warnings?.length)
-                    void notify(
-                        t('form.warnings', { count: campaign.warnings.length })
-                    );
-            },
-            onError: (e: unknown) =>
-                void notify(errorMessage(e, t('form.createFailed'))),
-        };
-
         if (selection.file) {
             importCampaign.mutate(
                 { name: formData.name, bundle: selection.file.bundle },
-                options
+                outcome
             );
 
             return;
@@ -90,7 +97,7 @@ export function NewCampaignForm() {
                 ...(needsSystem &&
                     defaultSystem && { system: { key: defaultSystem } }),
             },
-            options
+            outcome
         );
     };
 
