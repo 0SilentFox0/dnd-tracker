@@ -7,9 +7,9 @@ import { AbilityChips, pickAfterRemove } from '../flow/AbilityChips';
 import { LazyRecipeGallery } from '../recipes/LazyRecipeGallery';
 import { AbilityPanel } from './AbilityPanel';
 import { AbilityEditorProvider } from './editor-context';
+import { StoredIssues } from './StoredIssues';
 
 import { HudSection } from '@/components/hud/form';
-import { useText } from '@/lib/i18n/use-text';
 import { withFreshIds } from '@/lib/utils/abilities/editor';
 import { validateAbilities } from '@/lib/utils/abilities/editor-validation';
 import type { ConversionIssue } from '@/lib/utils/abilities/schema';
@@ -46,8 +46,6 @@ export function AbilityListEditor({
     const { withIcon, single, unnamed } = display ?? {};
 
     const t = useTranslations('abilities.editor');
-
-    const text = useText();
 
     const [pickerOpen, setPickerOpen] = useState(false);
 
@@ -131,16 +129,7 @@ export function AbilityListEditor({
                     </>
                 }
             >
-                {issues.length > 0 && (
-                    <div className="mb-2 rounded-lg border border-[#c9a04a]/50 bg-[#c9a04a]/10 p-2 text-xs text-hud-ink">
-                        <p className="font-medium">{t('storedInvalid')}</p>
-                        <ul className="list-disc pl-4">
-                            {issues.map((i, idx) => (
-                                <li key={idx}>{text(i.message)}</li>
-                            ))}
-                        </ul>
-                    </div>
-                )}
+                <StoredIssues issues={issues} />
                 <AbilityChips
                     abilities={value}
                     selectedId={current?.id ?? null}

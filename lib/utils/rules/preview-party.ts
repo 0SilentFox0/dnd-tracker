@@ -92,6 +92,81 @@ export function previewParty(
     ];
 }
 
+type ExchangeTrigger = Extract<Trigger, { event: 'attack' | 'hit' | 'miss' }>;
+
+/** An attack and how it landed */
+function exchangeEvent(
+    trigger: ExchangeTrigger,
+    attackKind: AttackType,
+    sides: { actorId: string; targetId: string }
+): AbilityEvent {
+    switch (trigger.event) {
+        case 'attack':
+            return {
+                type: 'attack',
+                phase: trigger.phase,
+                attackKind,
+                ...sides,
+            };
+        case 'hit':
+            return {
+                type: 'hit',
+                attackKind,
+                damage: 5,
+                ...(trigger.source === 'spell' && { spellId: 'preview' }),
+                ...sides,
+            };
+        case 'miss':
+            return {
+                type: 'miss',
+                attackKind,
+                ...(trigger.source === 'spell' && { spellId: 'preview' }),
+                ...sides,
+            };
+    }
+}
+
+type OutcomeTrigger = Extract<
+    Trigger,
+    { event: 'damageTaken' | 'healed' | 'saveResolved' }
+>;
+
+/** What happened to someone: damage, healing or a save */
+function outcomeEvent(
+    trigger: OutcomeTrigger,
+    sides: { actorId: string; targetId: string }
+): AbilityEvent {
+    const { owner, ally, foe } = PREVIEW_IDS;
+
+    switch (trigger.event) {
+        case 'damageTaken':
+            return {
+                type: 'damageTaken',
+                amount: Math.max(trigger.minAmount ?? 0, 5),
+                damageType: trigger.damageKinds?.[0] ?? 'slashing',
+                ...sides,
+            };
+        case 'healed':
+            return {
+                type: 'healed',
+                amount: 5,
+                ...(trigger.fromSpell && { fromSpell: true }),
+                ...(trigger.role === 'healer'
+                    ? { actorId: owner, targetId: ally }
+                    : { actorId: ally, targetId: owner }),
+            };
+        case 'saveResolved':
+            return {
+                type: 'saveResolved',
+                ability: trigger.ability ?? 'wisdom',
+                success: trigger.result !== 'fail',
+                ...(trigger.role === 'caster'
+                    ? { actorId: owner, targetId: foe }
+                    : { actorId: foe, targetId: owner }),
+            };
+    }
+}
+
 /** An event that the trigger of the owner's ability answers */
 export function previewEvent(
     trigger: Trigger,
@@ -125,52 +200,17 @@ export function previewEvent(
         case 'turnEnd':
             return { type: trigger.event, actorId: owner };
         case 'attack':
-            return {
-                type: 'attack',
-                phase: trigger.phase,
-                attackKind,
-                ...sides(t.role === 'attacker'),
-            };
         case 'hit':
-            return {
-                type: 'hit',
-                attackKind,
-                damage: 5,
-                ...(trigger.source === 'spell' && { spellId: 'preview' }),
-                ...sides(t.role === 'attacker'),
-            };
         case 'miss':
-            return {
-                type: 'miss',
+            return exchangeEvent(
+                trigger,
                 attackKind,
-                ...(trigger.source === 'spell' && { spellId: 'preview' }),
-                ...sides(t.role === 'attacker'),
-            };
+                sides(t.role === 'attacker')
+            );
         case 'damageTaken':
-            return {
-                type: 'damageTaken',
-                amount: Math.max(trigger.minAmount ?? 0, 5),
-                damageType: trigger.damageKinds?.[0] ?? 'slashing',
-                ...sides(t.role === 'source'),
-            };
         case 'healed':
-            return {
-                type: 'healed',
-                amount: 5,
-                ...(trigger.fromSpell && { fromSpell: true }),
-                ...(trigger.role === 'healer'
-                    ? { actorId: owner, targetId: ally }
-                    : { actorId: ally, targetId: owner }),
-            };
         case 'saveResolved':
-            return {
-                type: 'saveResolved',
-                ability: trigger.ability ?? 'wisdom',
-                success: trigger.result !== 'fail',
-                ...(trigger.role === 'caster'
-                    ? { actorId: owner, targetId: foe }
-                    : { actorId: foe, targetId: owner }),
-            };
+            return outcomeEvent(trigger, sides(t.role === 'source'));
         case 'moved':
             return {
                 type: 'moved',
@@ -236,7 +276,7 @@ export function previewEvent(
                 targetId: foe,
                 targetIds: [foe],
                 result: result === 'any' ? 'success' : result,
-            } as unknown as AbilityEvent;
+            } as AbilityEvent;
         }
     }
 }

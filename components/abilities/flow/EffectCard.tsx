@@ -26,7 +26,6 @@ import { EFFECT_REGISTRY } from '@/lib/utils/abilities/registry/effects';
 import type { FieldMeta } from '@/lib/utils/abilities/registry/fields';
 import type {
     AnyEffect,
-    CheckEffect,
     Effect,
     EffectKind,
     Trigger,
@@ -100,6 +99,73 @@ const isVisible = (field: FieldMeta, effect: Effect) =>
     !field.visibleWhen ||
     field.visibleWhen(effect as Record<string, unknown>);
 
+function EffectBody({
+    effect,
+    trigger,
+    path,
+    onChange,
+}: {
+    effect: Effect;
+    trigger: Trigger;
+    path: string;
+    onChange: (e: Effect) => void;
+}) {
+    const offer = useAbilityComposition(useAbilityEditor().campaignId);
+
+    const wide = effect as AnyEffect;
+
+    if (effect.kind === 'flag')
+        return <FlagEditor effect={effect} path={path} onChange={onChange} />;
+
+    if (effect.kind === 'when')
+        return (
+            <WhenEditor
+                effect={effect}
+                trigger={trigger}
+                path={path}
+                onChange={onChange}
+            />
+        );
+
+    if (wide.kind === 'check')
+        return (
+            <CheckEditor
+                effect={wide}
+                trigger={trigger}
+                path={path}
+                onChange={onChange}
+                renderCard={({ effect: child, ...rest }) => (
+                    <EffectCard effect={child} trigger={trigger} {...rest} />
+                )}
+            />
+        );
+
+    if (effect.kind === 'randomOf')
+        return (
+            <RandomOfEditor
+                effect={effect}
+                trigger={trigger}
+                path={path}
+                onChange={onChange}
+            />
+        );
+
+    return EFFECT_REGISTRY[effect.kind as EffectKind].fields
+        .filter(
+            (f) => isVisible(f, effect) && offer.offersField(f, effect)
+        )
+        .map((f) => (
+            <FieldRenderer
+                key={f.name}
+                meta={offer.narrowed(f, effect)}
+                owner={`effects.${effect.kind}`}
+                path={`${path}.${f.name}`}
+                value={getAtPath(effect, f.name)}
+                onChange={(v) => onChange(setAtPath(effect, f.name, v))}
+            />
+        ));
+}
+
 export function EffectCard({
     effect,
     trigger,
@@ -157,59 +223,6 @@ export function EffectCard({
         ...extraKinds,
     ];
 
-    const set = (name: string, v: unknown) =>
-        actions.onChange(setAtPath(effect, name, v));
-
-    const body =
-        effect.kind === 'flag' ? (
-            <FlagEditor
-                effect={effect}
-                path={path}
-                onChange={actions.onChange}
-            />
-        ) : effect.kind === 'when' ? (
-            <WhenEditor
-                effect={effect}
-                trigger={trigger}
-                path={path}
-                onChange={actions.onChange}
-            />
-        ) : (effect as AnyEffect).kind === 'check' ? (
-            <CheckEditor
-                effect={effect as unknown as CheckEffect}
-                trigger={trigger}
-                path={path}
-                onChange={actions.onChange}
-                renderCard={({ effect: child, ...rest }) => (
-                    <EffectCard effect={child} trigger={trigger} {...rest} />
-                )}
-            />
-        ) : effect.kind === 'randomOf' ? (
-            <RandomOfEditor
-                effect={effect}
-                trigger={trigger}
-                path={path}
-                onChange={actions.onChange}
-            />
-        ) : (
-            def.fields
-                .filter(
-                    (f) =>
-                        isVisible(f, effect) &&
-                        offer.offersField(f, effect)
-                )
-                .map((f) => (
-                    <FieldRenderer
-                        key={f.name}
-                        meta={offer.narrowed(f, effect)}
-                        owner={`effects.${effect.kind}`}
-                        path={`${path}.${f.name}`}
-                        value={getAtPath(effect, f.name)}
-                        onChange={(v) => set(f.name, v)}
-                    />
-                ))
-        );
-
     return (
         <div className="space-y-2 rounded-lg border bg-muted/30 p-2">
             <div className="flex items-start gap-2">
@@ -236,7 +249,12 @@ export function EffectCard({
             </div>
             <FieldErrors errors={kindErrors} />
             <div className="grid grid-cols-6 items-end gap-2 [&>*]:min-w-0">
-                {body}
+                <EffectBody
+                    effect={effect}
+                    trigger={trigger}
+                    path={path}
+                    onChange={actions.onChange}
+                />
             </div>
             {!NESTING_KINDS.includes(effect.kind) && (
                 <ForeignSaveNote value={effect} />

@@ -21,9 +21,9 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
 import {
     type RulesFormState,
-    type useRulesForm,
 } from '@/lib/hooks/campaigns';
 import { useSearch } from '@/lib/hooks/common';
+import type { useRulesForm } from '@/lib/hooks/rules-form';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import { cn } from '@/lib/utils';
 import type { MechanicKey } from '@/lib/utils/rules';
@@ -33,6 +33,16 @@ import { rulePaths } from '@/lib/utils/rules/sections';
 import { composition } from '@/lib/utils/rules/systems/catalog';
 
 const FORM_ID = 'campaign-rules-form';
+
+function ChangedDot({ label }: { label: string }) {
+    return (
+        <span
+            role="img"
+            aria-label={label}
+            className="size-2 rounded-full bg-hud-accent"
+        />
+    );
+}
 
 export function RulesBook({
     campaignId,
@@ -93,21 +103,15 @@ export function RulesBook({
 
     const dirty = new Set<string>(dirtyKeys);
 
-    const dot = (
-        <span
-            role="img"
-            aria-label={tb('page.changed')}
-            className="size-2 rounded-full bg-hud-accent"
-        />
-    );
-
     const tabs = groupSectionKeys(keys, active).flatMap(
         ({ group, keys: inGroup }) =>
             inGroup.map((key) => ({
                 id: key,
                 label: labelOf(key),
                 group: tb(`groups.${group}`),
-                badge: dirty.has(key) ? dot : undefined,
+                badge: dirty.has(key) ? (
+                    <ChangedDot label={tb('page.changed')} />
+                ) : undefined,
                 hidden: search.isActive && !shown.has(key),
             }))
     );

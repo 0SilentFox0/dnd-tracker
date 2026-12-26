@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { X } from 'lucide-react';
 
 import { AbilityFlow } from '../flow/AbilityFlow';
 import type { FlowPart } from '../flow/flow-part';
@@ -13,13 +12,12 @@ import { PerformSection } from '../sections/PerformSection';
 import { SaveSection } from '../sections/SaveSection';
 import { sectionId } from '../sections/SectionShell';
 import { TriggerSection } from '../sections/TriggerSection';
+import { AbilityNameRow } from './AbilityNameRow';
 import { useErrorsUnder } from './editor-context';
 import { FieldErrors } from './FieldErrors';
 import { RollsToggle } from './RollsToggle';
 
 import { ImageUpload } from '@/components/common/fields/ImageUpload';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useAbilityText, useRevealOnError } from '@/lib/hooks/abilities';
@@ -144,49 +142,16 @@ export function AbilityPanel({
 
     const section = { ability, path, onChange: actions.onChange };
 
-    const nameErrors = useErrorsUnder(`${path}.name`);
-
     const iconErrors = useErrorsUnder(`${path}.icon`);
 
     return (
         <div className="space-y-3 pt-2">
             {!unnamed && (
-                <div className="flex items-start gap-2">
-                    <div className="min-w-0 flex-1 space-y-1">
-                        <Label
-                            htmlFor={`${path}.name`}
-                            className="text-xs text-muted-foreground"
-                        >
-                            {t('name')}
-                        </Label>
-                        <Input
-                            id={`${path}.name`}
-                            value={ability.name}
-                            onChange={(e) =>
-                                actions.onChange({
-                                    ...ability,
-                                    name: e.target.value,
-                                })
-                            }
-                        />
-                        <FieldErrors
-                            errors={nameErrors}
-                            testId={`field-errors-${path}.name`}
-                        />
-                    </div>
-                    {actions.onRemove && (
-                        <Button
-                            type="button"
-                            size="icon"
-                            variant="ghost"
-                            className="mt-5 text-hud-danger"
-                            aria-label={t('delete', { name: ability.name })}
-                            onClick={actions.onRemove}
-                        >
-                            <X className="h-4 w-4" />
-                        </Button>
-                    )}
-                </div>
+                <AbilityNameRow
+                    ability={ability}
+                    path={path}
+                    actions={actions}
+                />
             )}
             {withIcon && (
                 <div className="space-y-1">
