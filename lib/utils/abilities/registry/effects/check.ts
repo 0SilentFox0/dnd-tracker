@@ -67,7 +67,7 @@ export function settleCheck(
 
     const minus = check.bonus < 0;
 
-    const key = `${passed ? 'checkSuccess' : 'checkFail'}${minus ? 'Minus' : ''}`;
+    const key = `${passed ? 'checkSuccess' : 'checkFail'}${minus ? 'Minus' : ''}` as const;
 
     const result: EffectApplyResult = {
         participants: i.participants,
