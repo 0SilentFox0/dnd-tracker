@@ -131,19 +131,27 @@ export const clearDeathTimer = (p: BattleParticipant): BattleParticipant =>
 
 const CRIT_KEY = 'wfrp:crit:';
 
-/** `wfrp:crit:<row>:<marker>[:<side>]`; null for an amputation, which no healing removes */
-function healableCrit(e: ActiveEffect) {
+type HealOptions = { regrows?: boolean };
+
+/** `wfrp:crit:<row>:<marker>[:<side>]`; null for an amputation, unless the healing regrows limbs */
+function healableCrit(e: ActiveEffect, { regrows }: HealOptions) {
     const key = e.abilityKey ?? '';
 
     if (!key.startsWith(CRIT_KEY)) return null;
 
     const [, , row, marker, side] = key.split(':');
 
-    return marker === 'amputated' ? null : { wound: `${row}:${side}`, marker };
+    return marker === 'amputated' && !regrows
+        ? null
+        : { wound: `${row}:${side}`, marker };
 }
 
 /** The effects of the `n` newest wounds: two wounds of one row stack, so each wound takes one effect per marker */
-function newestCritEffects(effects: ActiveEffect[], n: number) {
+function newestCritEffects(
+    effects: ActiveEffect[],
+    n: number,
+    options: HealOptions
+) {
     const gone = new Set<ActiveEffect>();
 
     const newestFirst = [...effects].reverse();
@@ -154,7 +162,7 @@ function newestCritEffects(effects: ActiveEffect[], n: number) {
         const taken = new Set<string>();
 
         for (const e of newestFirst) {
-            const crit = gone.has(e) ? null : healableCrit(e);
+            const crit = gone.has(e) ? null : healableCrit(e, options);
 
             if (!crit) continue;
 
@@ -170,9 +178,13 @@ function newestCritEffects(effects: ActiveEffect[], n: number) {
     return gone;
 }
 
-/** Heals `n` Critical Wounds: the newest crit effects go (never an amputation) and a count within TB ends the death timer */
-export function healCritWounds(p: BattleParticipant, n: number): BattleParticipant {
-    const gone = newestCritEffects(p.battleData.activeEffects, n);
+/** Heals `n` Critical Wounds: the newest crit effects go and a count within TB ends the death timer */
+export function healCritWounds(
+    p: BattleParticipant,
+    n: number,
+    options: HealOptions = {}
+): BattleParticipant {
+    const gone = newestCritEffects(p.battleData.activeEffects, n, options);
 
     const stripped = removeEffects(p, (e) => gone.has(e)).participant;
 

@@ -13,7 +13,7 @@ import {
     regenerateOnRoll,
 } from '@/systems/wfrp/rules/traits/regeneration';
 import { wfrpRegenerate } from '@/systems/wfrp/rules/turn/creature-hooks';
-import type { BattleParticipant } from '@/types/battle';
+import type { ActiveEffect, BattleParticipant } from '@/types/battle';
 
 const canon = RulesetSchema.parse({
     ...WFRP_RULES,
@@ -50,6 +50,61 @@ describe('canon: Regeneration (p358)', () => {
         expect(r.critHealed).toBe(true);
         expect(wfrpState(r.participant).critWounds).toBe(1);
         expect(regenerateOnRoll(p, 9).critHealed).toBe(false);
+    });
+
+    const crit = (marker: string, side: string): ActiveEffect => ({
+        id: `${marker}-${side}`,
+        name: marker,
+        type: 'debuff',
+        duration: -1,
+        appliedAt: { round: 1, timestamp: new Date(0) },
+        effects: [],
+        abilityKey: `wfrp:crit:arm.3:${marker}:${side}`,
+    });
+
+    const hurt = (critWounds: number, ...effects: ActiveEffect[]) => {
+        const p = withWfrpState(troll(5), { critWounds, dyingRounds: 2 });
+
+        return {
+            ...p,
+            battleData: { ...p.battleData, activeEffects: effects },
+        };
+    };
+
+    const left = (p: BattleParticipant) =>
+        p.battleData.activeEffects.map((e) => e.id);
+
+    bookExample(358, 'one wound of two on the same row heals alone', () => {
+        const p = hurt(
+            2,
+            crit('crippled', 'left'),
+            crit('amputated', 'left'),
+            crit('crippled', 'right')
+        );
+
+        expect(left(regenerateOnRoll(p, 10).participant)).toEqual([
+            'crippled-left',
+            'amputated-left',
+        ]);
+    });
+
+    bookExample(358, 'it regrows the lost limb of the healed wound only', () => {
+        const p = hurt(
+            2,
+            crit('amputated', 'left'),
+            crit('crippled', 'right'),
+            crit('amputated', 'right')
+        );
+
+        const after = regenerateOnRoll(p, 10).participant;
+
+        expect(left(after)).toEqual(['amputated-left']);
+    });
+
+    bookExample(358, 'healing back within TB ends the death timer', () => {
+        const after = regenerateOnRoll(hurt(1), 10).participant;
+
+        expect(wfrpState(after).dyingRounds).toBeUndefined();
     });
 
     bookExample(358, 'fire wounds do not regenerate', () => {
