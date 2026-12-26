@@ -24,7 +24,7 @@ import {
     type PathLayer,
 } from '@/lib/utils/canvas/terrain/path-strokes';
 import { createProgramWarmer } from '@/lib/utils/canvas/terrain/programs';
-import { readFramePixels } from '@/lib/utils/canvas/terrain/read-pixels';
+import { createBakeSteps } from '@/lib/utils/canvas/terrain/renderer-steps';
 import type {
     ReadOptions,
     TerrainFrame,
@@ -265,70 +265,17 @@ export function createTerrainRenderer(
         else drawLayers(gl, layers, frame);
     }
 
-    function settle(): void {
-        if (scene?.mode === 'location') location.settle();
-        else if (scene?.mode === 'world') world.scatter.settle();
-    }
-
-    function settleAsync(onReady: () => void): Promise<void> {
-        if (scene?.mode === 'world') return world.scatter.settleAsync(onReady);
-
-        settle();
-        onReady();
-
-        return scene?.mode === 'location'
-            ? location.ready()
-            : Promise.resolve();
-    }
-
-    async function prepareBake(set: MaskSet): Promise<void> {
-        stamps.renew();
-
-        if (scene?.mode === 'location') {
-            if (!location.hasMasks(set)) location.uploadMasks(set);
-
-            location.settle();
-
-            return location.ready();
-        }
-
-        if (scene?.mode !== 'world' || masks.current !== set) uploadMasks(set);
-        else {
-            masks.queue(set);
-            world.renewMasks();
-        }
-
-        if (scene?.mode === 'world') await world.scatter.renew();
-        else settle();
-    }
-
-    function readPixels(
-        w: number,
-        h: number,
-        {
-            anim = false,
-            time = BAKE_TIME,
-            topAlpha = true,
-            body,
-        }: ReadOptions = {}
-    ): ImageData {
-        if (!scene) throw new Error('terrain: readPixels before setScene');
-
-        const current = scene;
-
-        const pixels = readFramePixels(gl, w, h, () =>
-            render(w, h, { x: 0, y: 0, zoom: w / current.size.w }, time, anim, {
-                topAlpha,
-                body,
-            })
-        );
-
-        // programs of a lost or disposed renderer are invalid for good, even when the canvas has a new context
-        if (!gl.isProgram(layerProg.program))
-            throw new Error('terrain: the renderer lost its context');
-
-        return pixels;
-    }
+    const { settle, settleAsync, prepareBake, readPixels } = createBakeSteps({
+        gl,
+        scene: () => scene,
+        program: layerProg.program,
+        masks,
+        stamps,
+        location,
+        world,
+        uploadMasks,
+        render,
+    });
 
     function dispose(): void {
         for (const part of [
