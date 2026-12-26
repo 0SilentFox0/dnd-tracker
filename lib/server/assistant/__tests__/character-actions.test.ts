@@ -304,7 +304,7 @@ it('foreignCharacterRejectedBeforePatch', async () => {
             characterId: 'hero',
             name: 'X',
         })
-    ).rejects.toMatchObject({ status: 403 });
+    ).rejects.toMatchObject({ status: 404 });
     expect(h.character.update).not.toHaveBeenCalled();
 });
 it('assistantAvatarDoesNotPerformExternalStorageWork', async () => {
