@@ -154,19 +154,27 @@ const hasDcs = (e: ActiveEffect): boolean =>
         e.offMap?.regurgitate?.dc
     );
 
+/** Actions are offered by the presence of a DC: the player's own keep it as 0 */
+function withoutDcsButOffers(e: ActiveEffect): ActiveEffect {
+    const hidden = Object.fromEntries(
+        Object.entries(withoutDcs(e)).filter(([, v]) => v)
+    ) as Partial<ActiveEffect>;
+
+    return {
+        ...e,
+        ...hidden,
+        ...(e.escapeDc !== undefined && { escapeDc: 0 }),
+        ...(e.dotDamage?.studyDc !== undefined && {
+            dotDamage: { ...e.dotDamage, ...hidden.dotDamage, studyDc: 0 },
+        }),
+    };
+}
+
 /** An own or ally participant is told whole but for the DCs: what an enemy rolled them from is a secret */
 function hideDcs(effects: ActiveEffect[]): ActiveEffect[] {
     if (!effects.some(hasDcs)) return effects;
 
-    return effects.map((e) => {
-        if (!hasDcs(e)) return e;
-
-        const { escapeDc: _escapeDc, ...rest } = e;
-
-        const hidden = Object.entries(withoutDcs(e)).filter(([, v]) => v);
-
-        return { ...rest, ...Object.fromEntries(hidden) };
-    });
+    return effects.map((e) => (hasDcs(e) ? withoutDcsButOffers(e) : e));
 }
 
 function withHiddenDcs<T extends { battleData?: Partial<BattleData> }>(
