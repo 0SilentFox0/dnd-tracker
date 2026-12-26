@@ -6,7 +6,7 @@ import {
     storedModules,
     type SystemSelection,
 } from '@/lib/utils/rules/systems/catalog';
-import { SYSTEM_META } from '@/lib/utils/rules/systems/meta';
+import { metaOf } from '@/lib/utils/rules/systems/meta';
 import { RULES_PRESETS } from '@/lib/utils/rules/systems/rules-presets';
 
 const mergeSections = (
@@ -27,9 +27,7 @@ export function initialRules(
 ): Record<string, unknown> {
     const { base, modules } = composition(system);
 
-    const meta = SYSTEM_META.find((m) =>
-        (m.keys as readonly string[]).includes(system.key)
-    );
+    const meta = metaOf(system.key);
 
     const rules: Record<string, unknown> = {};
 

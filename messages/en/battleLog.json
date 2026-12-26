@@ -41,7 +41,8 @@
       "character": "Character bonus",
       "effect": "Effect bonus",
       "action": "Action bonus",
-      "mechanic": "Mechanic bonus"
+      "mechanic": "Mechanic bonus",
+      "scale": "Scale bonus"
     },
     "immunityStep": "immunity → {after}"
   },
