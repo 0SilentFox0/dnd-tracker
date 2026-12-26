@@ -101,7 +101,7 @@ const base = {
     participants: [mage(), foeAt({ x: 10, y: 4 })],
     zoneId,
     actorId: 'mage',
-    isDM: false,
+    correction: false,
     onTurn: true,
     to: { x: 10, y: 4 },
     round: 1,
@@ -182,7 +182,7 @@ describe('moveZone', () => {
             error: API_ERRORS.ZONE_MOVE_NO_ZONE,
         });
         expect(
-            moveZone({ ...base, isDM: true, onTurn: false, actorId: 'x' })
+            moveZone({ ...base, correction: true, onTurn: false, actorId: 'x' })
         ).toMatchObject({
             ok: false,
             error: API_ERRORS.BATTLE_PARTICIPANT_NOT_IN_BATTLE,
@@ -318,7 +318,7 @@ describe('moveZone free', () => {
         const dm = moveZone({
             ...base,
             map: freeMap(),
-            isDM: true,
+            correction: true,
             actorId: 'foe',
         });
 

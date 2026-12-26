@@ -116,7 +116,7 @@ describe('ZONE-DRIFT-CHOICE', () => {
             participants: [caster],
             zoneId: 'cloud',
             actorId: 'c',
-            isDM: false,
+            correction: false,
             onTurn: true,
             to,
             round,

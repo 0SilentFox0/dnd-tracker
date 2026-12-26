@@ -4,9 +4,9 @@ import { MyTurnActionGrid } from './MyTurnActionGrid';
 import { MyTurnDialogs } from './MyTurnDialogs';
 import { MyTurnDock } from './MyTurnDock';
 import { TurnCountdown } from './TurnCountdown';
+import { TurnMapControls } from './TurnMapControls';
 import { TurnRestrictionNotice } from './TurnRestrictionNotice';
 
-import { modeUiOf } from '@/components/battle/modes';
 import { useSceneSlot } from '@/components/battle/scene/layout/SceneSlots';
 import { useSystemBattleUi } from '@/components/battle/use-system-battle-ui';
 import { AuraZonePicker } from '@/components/battle/wizards/AuraZonePicker';
@@ -49,8 +49,6 @@ export function MyTurnControls({
 
     const dockSlot = useSceneSlot('dock');
 
-    const ui = modeUiOf(battle.map);
-
     const grid = (
         <MyTurnActionGrid
             my={my}
@@ -73,8 +71,12 @@ export function MyTurnControls({
         </div>
     );
 
-    const modeControls = turn.phase === 'acting' && ui?.TurnControls && (
-        <ui.TurnControls key="mode" hero={hero} />
+    const modeControls = turn.phase !== 'gate' && (
+        <TurnMapControls
+            key="mode"
+            hero={hero}
+            acting={turn.phase === 'acting'}
+        />
     );
 
     const countdown = turn.phase === 'countdown' && (

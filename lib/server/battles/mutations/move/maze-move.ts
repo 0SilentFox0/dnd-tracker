@@ -3,6 +3,7 @@ import { resolveMover } from './resolve-mover';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { replaceParticipant } from '@/lib/utils/abilities/engine/core/participants';
+import { isCorrection } from '@/lib/utils/battle/common/control';
 import { placeParticipants } from '@/lib/utils/battle/grid/placement';
 import {
     applyMazeMove,
@@ -48,7 +49,7 @@ export function mazeMove(
         (ps) => placeParticipants(base, ps)
     );
 
-    if (!ownTurn || (ctx.isDM && data.free === true)) {
+    if (isCorrection(ctx, ownTurn, data.free)) {
         const error = mazePlacementError(grid, {
             participants,
             mover,

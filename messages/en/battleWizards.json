@@ -204,7 +204,7 @@
   "zones": {
     "moveTile": "Move “{name}” · up to {feet} ft",
     "moveEyeTile": "Move the eye “{name}” · up to {feet} ft",
-    "correctTile": "Correct “{name}” for free · up to {feet} ft"
+    "correctTile": "Free: “{name}”"
   },
   "aura": {
     "title": "Aura zone · {name}",

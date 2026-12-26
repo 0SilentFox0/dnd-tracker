@@ -34,7 +34,8 @@ export interface MoveZoneInput {
     participants: BattleParticipant[];
     zoneId: string;
     actorId: string;
-    isDM: boolean;
+    /** the DM's free correction, see `isCorrection` */
+    correction: boolean;
     onTurn: boolean;
     to: GridPoint;
     round: number;
@@ -54,7 +55,7 @@ export type MoveZoneResult =
 const fail = (error: ApiErrorKey): MoveZoneResult => ({ ok: false, error });
 
 export function moveZone(input: MoveZoneInput): MoveZoneResult {
-    const { map, zoneId, actorId, isDM, to, round, rng, rules } = input;
+    const { map, zoneId, actorId, correction, to, round, rng, rules } = input;
 
     const zone = map.spellZones?.[zoneId];
 
@@ -67,15 +68,14 @@ export function moveZone(input: MoveZoneInput): MoveZoneResult {
     if (!zone.move || !by || by === 'drift' || !zone.centre || !zone.offsets)
         return fail(API_ERRORS.ZONE_MOVE_NOT_MOVABLE);
 
-    if (!isDM && (actorId !== zone.casterId || !input.onTurn))
+    if (!correction && (actorId !== zone.casterId || !input.onTurn))
         return fail(API_ERRORS.FORBIDDEN);
 
     const actor = findParticipant(input.participants, actorId);
 
     if (!actor) return fail(API_ERRORS.BATTLE_PARTICIPANT_NOT_IN_BATTLE);
 
-    // the DM corrects a zone: nothing is asked of the caster and nothing is spent, as for a sensor
-    if (!isDM && !isActive(actor)) return fail(API_ERRORS.ZONE_MOVE_NO_ACTION);
+    if (!correction && !isActive(actor)) return fail(API_ERRORS.ZONE_MOVE_NO_ACTION);
 
     const used =
         by === 'free'
@@ -84,7 +84,7 @@ export function moveZone(input: MoveZoneInput): MoveZoneResult {
               ? actor.actionFlags.hasUsedAction
               : actor.actionFlags.hasUsedBonusAction;
 
-    if (!isDM && used) return fail(API_ERRORS.ZONE_MOVE_NO_ACTION);
+    if (!correction && used) return fail(API_ERRORS.ZONE_MOVE_NO_ACTION);
 
     if (!inBounds(map, to)) return fail(API_ERRORS.ZONE_MOVE_OFF_MAP);
 
@@ -94,7 +94,7 @@ export function moveZone(input: MoveZoneInput): MoveZoneResult {
     if (feet > zone.move.feet) return fail(API_ERRORS.ZONE_MOVE_TOO_FAR);
 
     const spent =
-        isDM || by === 'free'
+        correction || by === 'free'
             ? actor
             : by === 'action'
               ? applyMainActionUsed(actor)
@@ -109,7 +109,7 @@ export function moveZone(input: MoveZoneInput): MoveZoneResult {
 
     let next = shifted.map;
 
-    if (!isDM && by === 'free')
+    if (!correction && by === 'free')
         next = markZoneMoved(next, zoneId, round);
 
     const messages: LogLine[] = [
@@ -148,12 +148,12 @@ export function moveZone(input: MoveZoneInput): MoveZoneResult {
 
 // Steering only stores the heading; the zone itself drifts at the start of the caster's turn.
 function steerZone(input: MoveZoneInput, zone: SpellZoneRuntime): MoveZoneResult {
-    const { map, zoneId, actorId, isDM, to, round } = input;
+    const { map, zoneId, actorId, correction, to, round } = input;
 
-    if (!isDM && (actorId !== zone.casterId || !input.onTurn))
+    if (!correction && (actorId !== zone.casterId || !input.onTurn))
         return fail(API_ERRORS.FORBIDDEN);
 
-    if (!isDM && zone.movedRound === round)
+    if (!correction && zone.movedRound === round)
         return fail(API_ERRORS.ZONE_MOVE_NO_ACTION);
 
     if (!zone.centre) return fail(API_ERRORS.ZONE_MOVE_NOT_MOVABLE);
@@ -166,7 +166,7 @@ function steerZone(input: MoveZoneInput, zone: SpellZoneRuntime): MoveZoneResult
 
     if (dx === 0 && dy === 0) return fail(API_ERRORS.ZONE_MOVE_NOT_MOVABLE);
 
-    const steered = isDM ? map : markZoneMoved(map, zoneId, round);
+    const steered = correction ? map : markZoneMoved(map, zoneId, round);
 
     const live = steered.spellZones?.[zoneId];
 

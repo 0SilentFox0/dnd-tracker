@@ -119,4 +119,28 @@ describe('sensor-move mutation', () => {
         });
         expect(out.participants[0].actionFlags.hasUsedBonusAction).toBe(false);
     });
+
+    it('charges the DM on the own turn of the caster, unless a free move is asked for', () => {
+        const dm = { isDM: true, userId: 'dm' };
+
+        const spent = sensorMoveMutation(ctx(dm), {
+            sensorId: 'c#sensor0',
+            to,
+        }).participants;
+
+        expect(spent[0].actionFlags.hasUsedBonusAction).toBe(true);
+
+        const again = ctx({ ...dm, participants: spent });
+
+        expect(() =>
+            sensorMoveMutation(again, { sensorId: 'c#sensor0', to })
+        ).toThrow(expect.objectContaining({ code: 'action_used' }));
+        expect(
+            sensorMoveMutation(again, {
+                sensorId: 'c#sensor0',
+                to,
+                free: true,
+            }).participants
+        ).toEqual(spent);
+    });
 });
