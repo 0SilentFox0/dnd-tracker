@@ -51,6 +51,8 @@ afterEach(() => {
     vi.clearAllMocks();
 });
 
+vi.mock('@/lib/hooks/auth', () => ({ useSessionUser: () => null }));
+
 function setup() {
     const client = new QueryClient({
         defaultOptions: {

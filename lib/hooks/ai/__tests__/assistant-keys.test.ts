@@ -9,6 +9,8 @@ import { useAssistantIntents } from '../useAssistantIntents';
 
 import type { IntentStatus } from '@/types/assistant';
 
+vi.mock('@/lib/hooks/auth', () => ({ useSessionUser: () => null }));
+
 const clients: QueryClient[] = [];
 
 const fetchMock = vi.fn();

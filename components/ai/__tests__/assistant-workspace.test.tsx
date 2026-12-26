@@ -14,6 +14,8 @@ import { AssistantWorkspace } from '../assistant/AssistantWorkspace';
 import * as ai from '@/lib/api/ai';
 import * as api from '@/lib/api/assistant';
 
+vi.mock('@/lib/hooks/auth', () => ({ useSessionUser: () => null }));
+
 vi.mock(
     '@/components/ui/select-field',
     () => import('@/components/ui/__tests__/select-field-mock')

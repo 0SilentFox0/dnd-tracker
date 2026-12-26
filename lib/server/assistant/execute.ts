@@ -1,3 +1,4 @@
+import { announceIntents } from './announce-intents';
 import { authorizeAssistant } from './authorize';
 import { assistantCatalog } from './catalog';
 import { conflict, forbidden } from './errors';
@@ -261,6 +262,8 @@ async function dispatchActionWith(
 
     const intent = await storeIntent(deps, caller, request, preview);
 
+    await deps.announce?.(caller.actor.userId, caller.actor.campaignId);
+
     if (
         confirmationFor(
             action,
@@ -303,6 +306,7 @@ export function createAssistantExecutor(options: Options = {}) {
         catalog,
         now,
         effects: options.effects ?? ASSISTANT_EFFECT_HANDLERS,
+        announce: options.announce,
     };
 
     const dispatchAction = (
@@ -357,7 +361,7 @@ export function createAssistantExecutor(options: Options = {}) {
     return { dispatchAction, confirmIntent, rejectIntent, reconcileEffects };
 }
 
-const executor = createAssistantExecutor();
+const executor = createAssistantExecutor({ announce: announceIntents });
 
 export const dispatchAction = executor.dispatchAction;
 export const confirmIntent = executor.confirmIntent;

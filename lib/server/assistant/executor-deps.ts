@@ -14,6 +14,8 @@ export type ExecutorDeps = {
     catalog: ReturnType<typeof createActionCatalog>;
     now: () => Date;
     effects: EffectHandlers;
+    /** Tells the owner's open review that an intent was stored */
+    announce?: (userId: string, campaignId: string) => Promise<void>;
 };
 
 export async function executionModeFor(
