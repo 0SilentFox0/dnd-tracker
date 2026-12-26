@@ -72,7 +72,9 @@ const creature = (
 
 const scene = (
     viewer: { isDM: boolean; userId: string },
-    ...initiativeOrder: ReturnType<typeof creature>[]
+    ...initiativeOrder: (Omit<ReturnType<typeof creature>, 'battleData'> & {
+        battleData: { pendingChecks: object[] };
+    })[]
 ) => ({ viewer, battle: { status: 'active', initiativeOrder } });
 
 const PLAYER = { isDM: false, userId: 'u' };

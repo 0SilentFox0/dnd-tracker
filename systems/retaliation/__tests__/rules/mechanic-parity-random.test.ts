@@ -189,7 +189,7 @@ const provokedIn = ({ steps }: Fight, { from, to }: { from: number; to: number }
         .flatMap((step) => step.events)
         .filter((e) => {
             const crit = (
-                e.details.actionDetails as {
+                e.details?.actionDetails as {
                     criticalEffect?: { id: number; type: string };
                 }
             ).criticalEffect;
@@ -218,7 +218,6 @@ describe.each(['homm', 'dnd5e'] as Base[])('random fights in %s', (base) => {
             provoked: 0,
             restored: 0,
             summonAnswers: 0,
-            noRetaliation: 0,
             ...(Object.fromEntries(FLAG_NAMES.map((f) => [f, 0])) as Record<
                 Flag,
                 number

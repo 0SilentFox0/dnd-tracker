@@ -436,7 +436,7 @@ describe.each(['homm', 'dnd5e'] as Base[])('counter blow in %s', (base) => {
             'provoke_opportunity_attack',
         ],
     ] as const)('%s, over the whole table', async (_, d20, table, needed) => {
-        const effects = new Set<string>();
+        const effects = new Set<number>();
 
         for (let seed = 1; seed <= 60; seed++) {
             const [withModule, withMechanic] = await both(base, {
@@ -453,8 +453,8 @@ describe.each(['homm', 'dnd5e'] as Base[])('counter blow in %s', (base) => {
             const [first] = withModule.steps[0].events;
 
             const effect = (
-                first.details.actionDetails as {
-                    criticalEffect?: { id: string };
+                first.details?.actionDetails as {
+                    criticalEffect?: { id: number };
                 }
             ).criticalEffect;
 
