@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
 import { CombatStatus } from '@/lib/constants/battle';
-import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
+import {
+    makeEffect,
+    resolved,
+} from '@/lib/utils/abilities/__tests__/fixtures';
 import { syncMapAuras } from '@/lib/utils/abilities/engine/effects/map-auras';
 import { CheckSchema } from '@/lib/utils/abilities/schema/effects/effects';
 import { placed, testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
+import { advanceTurn } from '@/lib/utils/battle/turn/advance-turn';
 import { processTurnStart } from '@/lib/utils/battle/turn/start/enter-source-turn';
 import { fireFirstTurnMechanics } from '@/lib/utils/battle/turn/start/first-turn';
 import { runTurnStartAbilities } from '@/lib/utils/battle/turn/start/mechanic-turn';
@@ -174,5 +178,60 @@ describe('a turn check reads the auras of today', () => {
         const ps = [hero(1, []), carrier(2)];
 
         expect(runTurnStartAbilities(ps, 'hero', ctx).participants).toEqual(ps);
+    });
+});
+
+describe('a berserk turn played by the loop before the check', () => {
+    const berserkCarrier = (x: number): BattleParticipant => {
+        const p = carrier(x);
+
+        return {
+            ...p,
+            battleData: {
+                ...p.battleData,
+                activeEffects: [
+                    makeEffect('rage', {
+                        effects: [{ type: 'berserk', value: 0 }],
+                    }),
+                ],
+            },
+        };
+    };
+
+    const after = (from: number, to: number) => {
+        const stale = syncMapAuras(
+            [placed('first', { at: { x: 9, y: 9 } }), berserkCarrier(from), hero(1)],
+            map
+        );
+
+        const moved = [stale[0], { ...stale[1], battleData: berserkCarrier(to).battleData }, stale[2]];
+
+        return advanceTurn({
+            rules: DEFAULT_RULES,
+            participants: moved,
+            pending: [],
+            scene: {
+                id: 'b1',
+                campaignId: 'c1',
+                status: 'active',
+                round: 1,
+                turnIndex: 0,
+                version: 1,
+                eventSeq: 0,
+                pendingChoice: null,
+                startedAt: null,
+                completedAt: null,
+            },
+            map,
+            rng: () => 0.5,
+        }).participants[2];
+    };
+
+    it('the check reads the aura it moved into', () => {
+        expect(bonusOf(after(9, 2))).toBe(1);
+    });
+
+    it('and not the one it moved out of', () => {
+        expect(bonusOf(after(2, 9))).toBeUndefined();
     });
 });
