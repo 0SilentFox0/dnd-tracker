@@ -783,4 +783,66 @@ describe('redactParticipantsForViewer: DCs of effects', () => {
             offMap: { mode: 'engulfed' },
         });
     });
+
+    const ownHero = (): BattleParticipant => {
+        const p = holding();
+
+        return {
+            ...p,
+            basicInfo: {
+                ...p.basicInfo,
+                side: ParticipantSide.ALLY,
+                controlledBy: 'u1',
+            },
+        };
+    };
+
+    it('nor on the player own hero, told whole otherwise', () => {
+        const hero = ownHero();
+
+        const [out] = redactParticipantsForViewer(
+            player,
+            [hero],
+            DEFAULT_RULES
+        );
+
+        const sent = JSON.stringify(out.battleData.activeEffects);
+
+        for (const dc of [12, 13, 14, 15, 16, 17, 18, 19])
+            expect(sent).not.toMatch(new RegExp(`Dc":${dc}|"dc":${dc}`));
+
+        expect(out.combatStats).toBe(hero.combatStats);
+        expect(out.abilities).toBe(hero.abilities);
+    });
+
+    it('nor in a patch of an ally', () => {
+        const hero = ownHero();
+
+        const [out] = redactPatchesForViewer(
+            player,
+            [
+                {
+                    id: hero.basicInfo.id,
+                    battleData: { activeEffects: [effect] },
+                },
+            ],
+            [hero],
+            DEFAULT_RULES
+        );
+
+        expect(JSON.stringify(out)).not.toContain('"dc":17');
+    });
+
+    it('an ally without effect DCs is passed through untouched', () => {
+        const list = [
+            {
+                ...ownHero(),
+                battleData: { ...ownHero().battleData, activeEffects: [] },
+            },
+        ];
+
+        expect(redactParticipantsForViewer(player, list, DEFAULT_RULES)).toBe(
+            list
+        );
+    });
 });

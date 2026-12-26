@@ -142,6 +142,48 @@ function withoutDcs({
     };
 }
 
+const hasDcs = (e: ActiveEffect): boolean =>
+    !!(
+        e.dotDamage?.studyDc ||
+        e.dotDamage?.endCheck?.dc ||
+        e.saveEnds?.dc ||
+        e.cureSave?.dc ||
+        e.escapeDc ||
+        e.hitRider?.save?.dc ||
+        e.offMap?.escape?.dc ||
+        e.offMap?.regurgitate?.dc
+    );
+
+/** An own or ally participant is told whole but for the DCs: what an enemy rolled them from is a secret */
+function hideDcs(effects: ActiveEffect[]): ActiveEffect[] {
+    if (!effects.some(hasDcs)) return effects;
+
+    return effects.map((e) => {
+        if (!hasDcs(e)) return e;
+
+        const { escapeDc: _escapeDc, ...rest } = e;
+
+        const hidden = Object.entries(withoutDcs(e)).filter(([, v]) => v);
+
+        return { ...rest, ...Object.fromEntries(hidden) };
+    });
+}
+
+function withHiddenDcs<T extends { battleData?: Partial<BattleData> }>(
+    value: T
+): T {
+    const effects = value.battleData?.activeEffects;
+
+    const hidden = effects && hideDcs(effects);
+
+    return hidden === effects
+        ? value
+        : {
+              ...value,
+              battleData: { ...value.battleData, activeEffects: hidden },
+          };
+}
+
 function redactEffect(e: ActiveEffect): ActiveEffect {
     const { granted, grantedAttacks, weaponOverride } = e;
 
@@ -253,7 +295,7 @@ function redactOne(
     };
 }
 
-/** Server-side: what `viewer` may learn about each participant; own and ally participants stay whole, the rest is projected (HP to a health bucket, no AC/scores/ext). */
+/** Server-side: what `viewer` may learn about each participant; own and ally participants stay whole but for effect DCs, the rest is projected (HP to a health bucket, no AC/scores/ext). */
 export function redactParticipantsForViewer(
     viewer: Viewer,
     participants: BattleParticipant[],
@@ -264,7 +306,7 @@ export function redactParticipantsForViewer(
     const redact = slotRedactor(rules);
 
     const redacted = participants.map((p) =>
-        isExact(p, viewer) ? p : redactOne(p, redact)
+        isExact(p, viewer) ? withHiddenDcs(p) : redactOne(p, redact)
     );
 
     return redacted.some((p, i) => p !== participants[i])
@@ -378,7 +420,7 @@ export function redactPatchesForViewer(
 
         return owner && !isExact(owner, viewer)
             ? redactPatch(patch, owner, redact)
-            : patch;
+            : withHiddenDcs(patch);
     });
 
     return redacted.some((p, i) => p !== patches[i]) ? redacted : patches;
