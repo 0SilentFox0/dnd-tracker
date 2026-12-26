@@ -1,5 +1,7 @@
 import { type SheetEffectEntry,SheetEffectEntrySchema } from './schema';
 
+import { upgradeLegacyScales } from '@/lib/utils/rules/scales/ready/upgrade-names';
+
 export function readSheetEffects(
     raw: unknown,
     gameMinutes: number
@@ -7,7 +9,9 @@ export function readSheetEffects(
     if (!Array.isArray(raw)) return [];
 
     return raw.flatMap((item) => {
-        const parsed = SheetEffectEntrySchema.safeParse(item);
+        const parsed = SheetEffectEntrySchema.safeParse(
+            upgradeLegacyScales(item)
+        );
 
         return parsed.success && parsed.data.expiresAt > gameMinutes
             ? [parsed.data]

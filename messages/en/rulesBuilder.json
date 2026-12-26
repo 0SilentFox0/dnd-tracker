@@ -254,6 +254,11 @@
       "nothingChanges": "Nothing changes the scale \"{name}\"",
       "thresholdOutOfRange": "Threshold \"{threshold}\" of the scale \"{name}\" is outside the bounds",
       "courageExtraTurn": "\"{name}\" together with another extra turn: a participant may act twice"
+    },
+    "addReady": "Add",
+    "addReadyAria": "Add the ready scale “{name}”",
+    "readyHints": {
+      "courage": "Adds the scale and its two mechanics together: Courage and Panic"
     }
   }
 }

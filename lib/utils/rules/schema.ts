@@ -6,6 +6,8 @@ import {
     seedReadyMechanics,
     withPresetMechanics,
 } from './mechanics/ready/seed';
+import { seedReadyScales, withPresetScales } from './scales/ready/seed';
+import { upgradeLegacyScales } from './scales/ready/upgrade-names';
 import { ALL_SECTIONS, systemIssues } from './section-registry';
 import {
     type Ruleset,
@@ -54,8 +56,11 @@ const withoutReplacedSwitches = (raw: unknown): unknown => {
 
     const rest = { ...raw };
 
-    for (const id of READY_MECHANIC_IDS)
-        delete rest[READY_MECHANICS[id].replaces];
+    for (const id of READY_MECHANIC_IDS) {
+        const { replaces } = READY_MECHANICS[id];
+
+        if (replaces) delete rest[replaces];
+    }
 
     return rest;
 };
@@ -132,8 +137,28 @@ export class RulesSystemError extends Error {
     }
 }
 
-export function parseRules(raw: unknown): Ruleset {
+/** The DM's own mechanics and thresholds may still name a replaced module */
+const upgradeRuleBlocks = (raw: unknown): Record<string, unknown> => {
     const obj = isRecord(raw) ? raw : {};
+
+    const { customMechanics, scales } = obj;
+
+    const next = {
+        customMechanics: upgradeLegacyScales(customMechanics),
+        scales: upgradeLegacyScales(scales),
+    };
+
+    return next.customMechanics === customMechanics && next.scales === scales
+        ? obj
+        : { ...obj, ...next };
+};
+
+/** Scales first: the mechanics of a ready scale are built against its id */
+const seeded = (raw: unknown, rules: Ruleset): Ruleset =>
+    seedReadyMechanics(raw, seedReadyScales(raw, rules));
+
+export function parseRules(raw: unknown): Ruleset {
+    const obj = upgradeRuleBlocks(raw);
 
     const system = sectionSchemas.system.safeParse(obj.system);
 
@@ -146,19 +171,19 @@ export function parseRules(raw: unknown): Ruleset {
     ) as Omit<Ruleset, 'system'>;
 
     if (validateComposition(system.data).length === 0)
-        return seedReadyMechanics(raw, { ...rules, system: system.data });
+        return seeded(raw, { ...rules, system: system.data });
 
     warnDroppedModules(system.data);
 
-    return seedReadyMechanics(raw, {
-        ...rules,
-        system: { key: system.data.key },
-    });
+    return seeded(raw, { ...rules, system: { key: system.data.key } });
 }
 
 /** `RulesetSchema.parse` for rules a writer stores: invalid input throws, ready mechanics are seeded */
 export const parseStrictRules = (raw: unknown): Ruleset =>
-    seedReadyMechanics(raw, RulesetSchema.parse(raw));
+    seeded(
+        raw,
+        RulesetSchema.parse(isRecord(raw) ? upgradeRuleBlocks(raw) : raw)
+    );
 
 export type SafeParsedRules =
     | { ok: true; rules: Ruleset }
@@ -331,15 +356,19 @@ function writeOverRaw(
     return stored;
 }
 
-function hasUnstoredSeeding(current: Ruleset, raw: unknown): boolean {
-    const section = isRecord(raw) ? raw.customMechanics : undefined;
+function hasUnstoredSeeding(
+    current: Ruleset,
+    raw: unknown,
+    name: 'customMechanics' | 'scales'
+): boolean {
+    const section = isRecord(raw) ? raw[name] : undefined;
 
     const stored =
         isRecord(section) && Array.isArray(section.seeded)
             ? section.seeded
             : [];
 
-    return !!current.customMechanics.seeded?.some((id) => !stored.includes(id));
+    return !!current[name].seeded?.some((id) => !stored.includes(id));
 }
 
 /** `raw` is the stored JSON: with it the result also carries `stored`, the raw JSON with the patch written over it (unknown and inactive sections stay) */
@@ -402,11 +431,17 @@ export function mergeRules(
             customMechanics: next.customMechanics as Ruleset['customMechanics'],
             system: { key: newKey },
         });
+        next.scales = withPresetScales({
+            ...current,
+            scales: next.scales as Ruleset['scales'],
+            system: { key: newKey },
+        });
     }
 
     // what reading added must reach the stored JSON before a save drops the retired module ids
-    if (hasUnstoredSeeding(current, raw) || keyChanged)
-        touched.customMechanics = ['list', 'seeded'];
+    for (const name of ['customMechanics', 'scales'] as const)
+        if (hasUnstoredSeeding(current, raw, name) || keyChanged)
+            touched[name] = ['list', 'seeded'];
 
     const parsed = RulesetSchema.safeParse(next);
 

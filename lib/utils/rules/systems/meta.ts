@@ -1,6 +1,7 @@
 import type { AbilityKey } from '@/lib/constants/abilities';
 import type { WhatsNewEntry } from '@/lib/onboarding/types';
 import type { ReadyMechanicId } from '@/lib/utils/rules/mechanics/ready/ids';
+import type { ReadyScaleId } from '@/lib/utils/rules/scales/ready/ids';
 import { i18nNamespaces } from '@/lib/utils/rules/systems/i18n-namespaces';
 // <systems:generated>
 import { ARTIFACTSETS_META } from '@/systems/artifactsets/meta';
@@ -213,6 +214,32 @@ export type SystemVocab = {
     [K in VocabKind]?: readonly VocabShapes[K][];
 };
 
+/** Stored names of a module that a ready scale replaces */
+export interface LegacyScaleNames {
+    /** `modifyStat` stat */
+    stat: string;
+    /** Effect kind with a signed `delta` */
+    change: string;
+    /** Formula variable */
+    variable: string;
+    /** Trigger event fired by the check */
+    trigger: string;
+    flags: Readonly<
+        Record<string, 'scaleFloor' | 'scaleIgnore' | 'scaleChance'>
+    >;
+    /** The own value of a hero or creature in `characteristics` */
+    storedPath: readonly string[];
+}
+
+export interface ScaleTakeover {
+    scale: ReadyScaleId;
+    /** Where the stored rules keep the largest value: the scale runs from minus it to it */
+    bound: readonly string[];
+    names: LegacyScaleNames;
+    /** Fields of a rolled and not yet applied check in the module's scene entry `pending` */
+    pendingCheck: { result: string; extra: string; skip: string };
+}
+
 export interface SystemMeta {
     module: string;
     /** Absent means "base" until every folder declares it */
@@ -252,6 +279,8 @@ export interface SystemMeta {
     provides?: readonly MechanicTag[];
     /** `section.item` of the rule whose `false` silences the module */
     switchedBy?: string;
+    /** The ready scale that does what this module does */
+    scaleTakeover?: ScaleTakeover;
     /** World of the AI prompts; absent means a neutral fantasy one */
     aiSetting?: AiSetting;
     whatsNew?: readonly WhatsNewEntry[];

@@ -27,6 +27,7 @@ import type {
     ParticipantColumns,
 } from '@/lib/utils/battle/store/types';
 import { upgradeReadyMechanics } from '@/lib/utils/battle/store/upgrade-ready-mechanics';
+import { upgradeBattleScales } from '@/lib/utils/battle/store/upgrade-ready-scales';
 import { deriveTileCells } from '@/lib/utils/battle/tiles/derive';
 import { MODULE_COLUMN_SELECT } from '@/lib/utils/rules/systems/columns/participant-columns';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
@@ -286,13 +287,25 @@ export async function loadBattle(
         effectiveMapOf(stored, mapRef, mapState),
     ]);
 
-    const all = withSnap.map((p) => ({
-        isPending: p.isPending,
-        participant: upgradeReadyMechanics(rowToParticipant(p), docs.rules),
-    }));
+    let upgradedScene = scene;
+
+    const all = withSnap.map((p) => {
+        const scaled = upgradeBattleScales(
+            rowToParticipant(p),
+            upgradedScene,
+            docs.rules
+        );
+
+        upgradedScene = scaled.scene;
+
+        return {
+            isPending: p.isPending,
+            participant: upgradeReadyMechanics(scaled.participant, docs.rules),
+        };
+    });
 
     return {
-        scene,
+        scene: upgradedScene,
         meta: {
             name: row.name,
             description: row.description,

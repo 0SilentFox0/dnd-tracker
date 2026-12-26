@@ -254,6 +254,11 @@
       "nothingChanges": "Шкалу «{name}» ніщо не змінює",
       "thresholdOutOfRange": "Поріг «{threshold}» шкали «{name}» поза межами шкали",
       "courageExtraTurn": "«{name}» разом з іншим додатковим ходом: учасник може ходити двічі"
+    },
+    "addReady": "Додати",
+    "addReadyAria": "Додати готову шкалу «{name}»",
+    "readyHints": {
+      "courage": "Додає шкалу і дві механіки разом: «Кураж» і «Паніка»"
     }
   }
 }

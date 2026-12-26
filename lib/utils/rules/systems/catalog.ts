@@ -39,9 +39,9 @@ export interface CompositionIssue {
     detail?: string;
 }
 
-type Metas = readonly SystemMeta[];
+export type Metas = readonly SystemMeta[];
 
-const ALL_META: Metas = SYSTEM_META;
+export const ALL_META: Metas = SYSTEM_META;
 
 export const kindOf = (meta: SystemMeta): SystemKind => meta.kind ?? 'base';
 

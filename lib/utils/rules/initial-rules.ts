@@ -40,11 +40,13 @@ export function initialRules(
     mergeSections(rules, extra);
 
     // parsed without a module list, so the preset gives its mechanics; the explicit list alone reads as "removed by the DM"
-    if (meta?.preset?.mechanics)
-        rules.customMechanics = parseRules({
-            ...rules,
-            system: { key: system.key },
-        }).customMechanics;
+    if (meta?.preset?.mechanics) {
+        const parsed = parseRules({ ...rules, system: { key: system.key } });
+
+        rules.customMechanics = parsed.customMechanics;
+
+        if (parsed.scales.seeded?.length) rules.scales = parsed.scales;
+    }
 
     return {
         ...rules,

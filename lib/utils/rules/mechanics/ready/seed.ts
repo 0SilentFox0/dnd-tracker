@@ -1,27 +1,41 @@
 import { READY_MECHANICS } from './catalog';
 import { READY_MECHANIC_IDS, type ReadyMechanicId } from './ids';
+import { moduleStanding, recordOf } from './standing';
 
-import { isRecord } from '@/lib/utils/common/records/is-record';
 import { stableStringify } from '@/lib/utils/common/records/stable-stringify';
 import {
     type CustomMechanic,
     withFreshId,
 } from '@/lib/utils/rules/mechanics/custom-mechanics';
+import { takenOver } from '@/lib/utils/rules/scales/ready/takeover';
 import type { Ruleset } from '@/lib/utils/rules/schema';
+import { getAtPath } from '@/lib/utils/rules/systems/columns/stored-columns';
 import { metaOf, type SystemMeta } from '@/lib/utils/rules/systems/meta';
 
-const recordOf = (value: unknown): Record<string, unknown> =>
-    isRecord(value) ? value : {};
+/** The module a ready mechanic replaced and whether the stored rules had it on; `undefined` while the mechanic takes nothing over */
+function replacedBy(
+    id: ReadyMechanicId,
+    stored: unknown
+): { module: string; on: boolean } | undefined {
+    const { replaces, scale } = READY_MECHANICS[id];
 
-const moduleListOf = (
-    stored: unknown,
-    rules: Ruleset
-): unknown[] | undefined => {
-    const listed = recordOf(recordOf(stored).system).modules;
+    if (replaces)
+        return {
+            module: replaces,
+            on: recordOf(recordOf(stored).actions)[replaces] !== false,
+        };
 
-    // an invalid stored list is ignored by every reader, the preset stands
-    return rules.system.modules && Array.isArray(listed) ? listed : undefined;
-};
+    const takeover = takenOver().find((t) => t.scale === scale);
+
+    if (!takeover) return undefined;
+
+    const { module, switchedBy } = takeover;
+
+    return {
+        module,
+        on: !switchedBy || getAtPath(stored, switchedBy.split('.')) !== false,
+    };
+}
 
 function withCopies(
     section: Ruleset['customMechanics'],
@@ -61,10 +75,6 @@ export function seedReadyMechanics(
 ): Ruleset {
     const section = rules.customMechanics;
 
-    const modules = moduleListOf(stored, rules);
-
-    const actions = recordOf(recordOf(stored).actions);
-
     const removed: ReadyMechanicId[] = [];
 
     const due: { id: ReadyMechanicId; on: boolean }[] = [];
@@ -72,14 +82,17 @@ export function seedReadyMechanics(
     for (const id of READY_MECHANIC_IDS) {
         if (section.seeded?.includes(id)) continue;
 
-        const { replaces } = READY_MECHANICS[id];
+        const replaced = replacedBy(id, stored);
 
-        const preset = !!meta?.preset?.mechanics?.includes(id);
+        if (!replaced) continue;
 
-        const listed = modules ? modules.includes(replaces) : preset;
+        const standing = moduleStanding(stored, rules, meta, {
+            module: replaced.module,
+            mechanics: [id],
+        });
 
-        if (listed) due.push({ id, on: actions[replaces] !== false });
-        else if (preset) removed.push(id);
+        if (standing === 'listed') due.push({ id, on: replaced.on });
+        else if (standing === 'removed') removed.push(id);
     }
 
     if (due.length === 0 && removed.length === 0) return rules;

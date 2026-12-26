@@ -14,6 +14,9 @@ function takeOverState(
         takeOver,
     }: (typeof READY_MECHANICS)[keyof typeof READY_MECHANICS]
 ): BattleData {
+    // the state of a module replaced by a scale is moved by `upgradeBattleScales`
+    if (!replaces || !takeOver) return data;
+
     const slot = data.system;
 
     const entry = slot && extOf(slot.data)[replaces];

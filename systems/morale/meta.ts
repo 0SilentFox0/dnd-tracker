@@ -7,6 +7,28 @@ export const MORALE_META = {
     requires: ['d20'],
     provides: ['extraTurn'],
     switchedBy: 'morale.enabled',
+    scaleTakeover: {
+        scale: 'courage',
+        bound: ['morale', 'cap'],
+        names: {
+            stat: 'morale',
+            change: 'changeMorale',
+            variable: 'morale',
+            trigger: 'moraleCheck',
+            flags: {
+                minMorale: 'scaleFloor',
+                noNegativeMorale: 'scaleFloor',
+                ignoreMorale: 'scaleIgnore',
+                moraleChance: 'scaleChance',
+            },
+            storedPath: ['ext', 'morale', 'value'],
+        },
+        pendingCheck: {
+            result: 'moraleResult',
+            extra: 'hasExtraTurn',
+            skip: 'shouldSkipTurn',
+        },
+    },
     characteristicsColumns: [
         { column: 'morale', path: ['ext', 'morale', 'value'] },
     ],

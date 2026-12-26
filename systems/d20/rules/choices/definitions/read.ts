@@ -1,6 +1,9 @@
 import { isRecord } from '@/lib/utils/common/records/is-record';
 import { fromJson } from '@/lib/utils/common/records/json';
-import { keptAbilities } from '@/lib/utils/systems-kit/ability-sources';
+import {
+    keptAbilities,
+    upgradeLegacyScales,
+} from '@/lib/utils/systems-kit/ability-sources';
 import { CHOICE_KINDS } from '@/systems/d20/constants/choices';
 import type { Choice, ChoiceOption } from '@/systems/d20/types/choices';
 import type { ClassFeature } from '@/systems/d20/types/classes';
@@ -20,7 +23,7 @@ function readOption(raw: unknown): ChoiceOption[] {
         {
             ...fromJson<ChoiceOption>(raw),
             abilities: Array.isArray(raw.abilities)
-                ? (raw.abilities as Ability[])
+                ? (upgradeLegacyScales(raw.abilities) as Ability[])
                 : [],
         },
     ];

@@ -15,6 +15,7 @@ import { effectIssues } from '@/lib/utils/abilities/schema/effects/effect-issues
 import { type AnyEffect, type Effect } from '@/lib/utils/abilities/schema/effects/effects';
 import { EffectSchema } from '@/lib/utils/abilities/schema/effects/effects';
 import { AbilityKeySchema } from '@/lib/utils/abilities/schema/flags/flag';
+import { upgradeLegacyScales } from '@/lib/utils/rules/scales/ready/upgrade-names';
 import {
     moduleVocab,
     type ModuleVocabId,
@@ -319,7 +320,7 @@ export type Limits = z.infer<typeof LimitsSchema>;
 export function parseAbilities(raw: unknown): Ability[] | null {
     if (raw === null || raw === undefined) return null;
 
-    const parsed = AbilitiesSchema.safeParse(raw);
+    const parsed = AbilitiesSchema.safeParse(upgradeLegacyScales(raw));
 
     return parsed.success ? parsed.data : null;
 }

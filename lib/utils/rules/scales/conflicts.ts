@@ -79,10 +79,7 @@ export function scaleConflicts(rules: Ruleset): ScaleConflict[] {
         uses.extraTurn = false;
         collect(mechanic.ability, uses);
 
-        // Widened: the courage mechanic has no ready id yet
-        const ready: string | undefined = mechanic.ready;
-
-        if (uses.extraTurn && ready !== 'courage')
+        if (uses.extraTurn && mechanic.ready !== 'courage')
             otherExtraTurn = true;
     }
 
@@ -102,7 +99,11 @@ export function scaleConflicts(rules: Ruleset): ScaleConflict[] {
             continue;
         }
 
-        if (!uses.changed.has(scale.id) && scale.recovery.length === 0)
+        if (
+            !scale.ready &&
+            !uses.changed.has(scale.id) &&
+            scale.recovery.length === 0
+        )
             found.push({ code: 'nothingChanges', scale });
 
         for (const t of scale.thresholds)

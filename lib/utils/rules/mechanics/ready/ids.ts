@@ -1,4 +1,4 @@
-export const READY_MECHANIC_IDS = ['counterBlow'] as const;
+export const READY_MECHANIC_IDS = ['counterBlow', 'courage', 'panic'] as const;
 
 export type ReadyMechanicId = (typeof READY_MECHANIC_IDS)[number];
 

@@ -263,14 +263,15 @@ export function classifyProfiles(
 }
 
 const hashesWithOldSwitches = (section: unknown): string[] =>
-    READY_MECHANIC_IDS.flatMap((id) =>
-        [true, false].map((on) =>
-            hashJson({
-                ...(section as object),
-                [READY_MECHANICS[id].replaces]: on,
-            })
-        )
-    );
+    READY_MECHANIC_IDS.flatMap((id) => {
+        const { replaces } = READY_MECHANICS[id];
+
+        return replaces
+            ? [true, false].map((on) =>
+                  hashJson({ ...(section as object), [replaces]: on })
+              )
+            : [];
+    });
 
 /** Differences that only come from a module turning into a ready mechanic, not from the source's author */
 function sameSourceAsBefore(

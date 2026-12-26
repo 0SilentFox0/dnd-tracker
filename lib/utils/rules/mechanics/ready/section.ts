@@ -1,5 +1,5 @@
 import { READY_MECHANICS } from './catalog';
-import { READY_MECHANIC_IDS } from './ids';
+import { READY_MECHANIC_IDS, type ReadyMechanicId } from './ids';
 import { isModified } from './seed';
 
 import {
@@ -19,8 +19,16 @@ export interface ReadyEntry {
 const idsOf = (list: readonly CustomMechanic[]) =>
     new Set(list.map((m) => m.id));
 
-const offeredTo = (rules: Ruleset): readonly string[] =>
-    moduleMetaOf(composition(rules.system).base)?.offers ?? [];
+const offeredTo = (rules: Ruleset, id: ReadyMechanicId): boolean => {
+    const { scale } = READY_MECHANICS[id];
+
+    // a mechanic of a ready scale comes with it, so it is offered only next to it
+    if (scale) return rules.scales.list.some((s) => s.ready === scale);
+
+    return !!moduleMetaOf(
+        composition(rules.system).base
+    )?.offers?.includes(id);
+};
 
 export function readyEntries(rules: Ruleset): ReadyEntry[] {
     const { list } = rules.customMechanics;
@@ -37,7 +45,7 @@ export function readyEntries(rules: Ruleset): ReadyEntry[] {
                 },
             ];
 
-        if (!offeredTo(rules).includes(id)) return [];
+        if (!offeredTo(rules, id)) return [];
 
         const unused = withFreshId(
             { ...READY_MECHANICS[id].build(rules), enabled: false },

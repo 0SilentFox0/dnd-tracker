@@ -1,5 +1,7 @@
 import type { z, ZodType } from 'zod';
 
+import { upgradeLegacyScales } from '@/lib/utils/rules/scales/ready/upgrade-names';
+
 /** Entries of a body; a form stays far below, only a map, a scene, a deck or a flood is above */
 const FORM_ENTRIES = 20_000;
 
@@ -34,8 +36,12 @@ function hasMoreEntries(value: unknown, limit: number): boolean {
 export const safeParseInput = <T>(
     schema: ZodType<T>,
     value: unknown
-): z.ZodSafeParseResult<T> =>
-    schema.safeParse(
-        value,
-        hasMoreEntries(value, FORM_ENTRIES) ? STOP_AT_FIRST : undefined
+): z.ZodSafeParseResult<T> => {
+    const large = hasMoreEntries(value, FORM_ENTRIES);
+
+    // an old tab still sends the names of a replaced module; a large input is not walked
+    return schema.safeParse(
+        large ? value : upgradeLegacyScales(value),
+        large ? STOP_AT_FIRST : undefined
     );
+};

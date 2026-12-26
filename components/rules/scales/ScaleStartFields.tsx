@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import { LabeledNumberInput } from '@/components/ui/labeled-input';
 import { useText } from '@/lib/i18n/react/use-text';
+import { legacyStart } from '@/lib/utils/abilities/build/scales';
 import { scaleLabel } from '@/lib/utils/rules/scales/label';
 import type { Scale } from '@/lib/utils/rules/scales/schema';
 import {
@@ -50,11 +51,12 @@ export function ScaleStartFields<T extends Record<string, unknown>>({
             <legend className="hud-label">{t('title')}</legend>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {scales.map((scale) => {
-                    const stored = getAtPath(characteristics, [
-                        'ext',
-                        'scales',
-                        scale.id,
-                    ]);
+                    const stored =
+                        getAtPath(characteristics, [
+                            'ext',
+                            'scales',
+                            scale.id,
+                        ]) ?? legacyStart(characteristics, scale.ready);
 
                     return (
                         <LabeledNumberInput

@@ -6,6 +6,13 @@ import { useTranslations } from 'next-intl';
 import type { RulesFormState } from '@/lib/hooks/campaigns';
 import { useText } from '@/lib/i18n/react/use-text';
 import { scaleConflicts } from '@/lib/utils/rules/scales/conflicts';
+import type { ReadyScaleId } from '@/lib/utils/rules/scales/ready/ids';
+import {
+    addReadyScale,
+    isScaleModified,
+    offeredReadyScales,
+    restoreScale,
+} from '@/lib/utils/rules/scales/ready/section';
 import {
     MAX_SCALES,
     ownScales,
@@ -44,6 +51,22 @@ export function useScaleSection(form: RulesFormState) {
 
     const actions = {
         select: (id: string) => setSelectedId(id),
+        /** The scale comes with its mechanics */
+        addReady: (id: ReadyScaleId) => {
+            const next = addReadyScale(form.data, id);
+
+            form.set('scales', next.scales);
+            form.set('customMechanics', next.customMechanics);
+            setSelectedId(
+                next.scales.list.find((s) => s.ready === id)?.id ?? null
+            );
+        },
+        restore: (scale: Scale) =>
+            set(
+                list.map((s) =>
+                    s.id === scale.id ? restoreScale(s, form.data) : s
+                )
+            ),
         add: (starter: ScaleStarterId) => {
             if (!canAdd) return;
 
@@ -77,6 +100,8 @@ export function useScaleSection(form: RulesFormState) {
     return {
         own,
         ready,
+        offered: offeredReadyScales(form.data),
+        isModified: (s: Scale) => isScaleModified(s, form.data),
         selected,
         canAdd,
         limit: MAX_SCALES,

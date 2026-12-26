@@ -18,6 +18,7 @@ import {
 } from './schema';
 
 import { toInputJson } from '@/lib/utils/common/records/json';
+import { upgradeLegacyScales } from '@/lib/utils/rules/scales/ready/upgrade-names';
 
 type SpellRulesRow = {
     id: string;
@@ -86,7 +87,7 @@ function readList<T>(
     }
 
     const valid = raw.flatMap((item) => {
-        const parsed = schema.safeParse(item);
+        const parsed = schema.safeParse(upgradeLegacyScales(item));
 
         return parsed.success ? [parsed.data] : [];
     });

@@ -7,6 +7,7 @@ import {
     unitProfileDocSchema,
     unitProfileFactsSchema,
 } from '@/lib/server/units/profile-schema';
+import { upgradeLegacyScales } from '@/lib/utils/rules/scales/ready/upgrade-names';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { ProfileKind } from '@/lib/utils/templates/i18n/profile';
 import type {
@@ -168,8 +169,9 @@ export function readPack(
     return {
         manifest,
         rules: rules ?? ({} as Ruleset),
-        rows,
-        extras,
+        // packs written before a module became a ready scale still use its names
+        rows: upgradeLegacyScales(rows),
+        extras: upgradeLegacyScales(extras),
         icons: readJsonIf<IconsFile>(key, 'icons.json', dir) ?? {},
         ...(profiles && { profiles }),
         ...(spellProfiles && { spellProfiles }),

@@ -8,6 +8,7 @@ import {
     parseAbilities,
 } from '@/lib/utils/abilities/schema';
 import { fromJson, toInputJson } from '@/lib/utils/common/records/json';
+import { upgradeLegacyScales } from '@/lib/utils/rules/scales/ready/upgrade-names';
 import {
     moduleVocab,
     type ModuleVocabId,
@@ -38,7 +39,16 @@ export const OwnerKind = {
 
 type OwnerRow = { id: string; abilities?: unknown };
 
-function read(row: OwnerRow): Ability[] {
+/** Every stored list goes through here: names of a replaced module are translated first */
+const upgraded = <R extends OwnerRow>(row: R): R => {
+    const abilities = upgradeLegacyScales(row.abilities);
+
+    return abilities === row.abilities ? row : { ...row, abilities };
+};
+
+function read(stored: OwnerRow): Ability[] {
+    const row = upgraded(stored);
+
     const parsed = parseAbilities(row.abilities);
 
     if (parsed) return parsed;
@@ -88,8 +98,10 @@ export function abilitiesJson(abilities: Ability[]): Prisma.InputJsonValue {
 
 export function readAbilities(
     _kind: OwnerKind,
-    row: OwnerRow
+    stored: OwnerRow
 ): { abilities: Ability[]; issues: ConversionIssue[] } {
+    const row = upgraded(stored);
+
     const parsed = parseAbilities(row.abilities);
 
     if (parsed) return { abilities: parsed, issues: [] };
