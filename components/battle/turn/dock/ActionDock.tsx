@@ -51,7 +51,7 @@ export function ActionDock({
 
     const { collapsed, toggle } = useHudBlock('dock');
 
-    const width = useHudSlot()?.px.w;
+    const inSlot = !!useHudSlot();
 
     // the countdown ends the turn by itself, so it must stay in sight
     const folded = collapsed && phase !== 'countdown';
@@ -59,7 +59,6 @@ export function ActionDock({
     return (
         <div
             data-slot="action-dock"
-            data-tight={(!!width && width >= 440 && width < 640) || undefined}
             className="pointer-events-none relative flex w-fit max-w-full flex-col items-end *:pointer-events-auto"
         >
             <ActionButtonDefs />
@@ -86,8 +85,8 @@ export function ActionDock({
                     status={status}
                     economy={economy}
                     move={move}
-                    compact={collapsed || (!!width && width < 440)}
-                    keepEnd={!!width}
+                    compact={collapsed}
+                    keepEnd={inSlot}
                     on={on}
                     panel={panel}
                 />

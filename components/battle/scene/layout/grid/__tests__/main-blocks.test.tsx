@@ -1,7 +1,13 @@
 // @vitest-environment happy-dom
 import type { ComponentType, ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import {
+    cleanup,
+    fireEvent,
+    screen,
+    waitFor,
+    within,
+} from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
@@ -216,6 +222,22 @@ describe('the main blocks in the grid', () => {
         expect(
             screen.getByRole('button', { name: 'Кінець ходу' })
         ).toBeTruthy();
+
+        const dock = document.querySelector('.hud-dock');
+
+        expect(dock?.getAttribute('data-height')).toBe('low');
+        expect(dock?.hasAttribute('data-compact')).toBe(true);
+    });
+
+    it('keeps the fold handle of the turn block inside its own box', () => {
+        const view = mount(HUD_DEFAULT_BLOCKS);
+
+        const handle = view.container.querySelector(
+            '[data-hud-block="dock"] > button'
+        );
+
+        expect(handle?.classList.contains('static')).toBe(true);
+        expect(handle?.classList.contains('absolute')).toBe(false);
     });
 
     it('a switched-off DM panel opens from the menu and can end the battle', async () => {
@@ -247,6 +269,13 @@ describe('the main blocks in the grid', () => {
         );
 
         expect(panel?.hidden).toBe(false);
+
+        const close = within(panel as HTMLElement).getByRole('button', {
+            name: 'Закрити панель',
+        });
+
+        // the round fold handle cannot hold a label
+        expect(close.classList.contains('hud-fold')).toBe(false);
 
         fireEvent.click(
             screen.getByRole('button', { name: /^Завершити(?! хід)/ })

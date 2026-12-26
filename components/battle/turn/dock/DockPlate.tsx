@@ -8,8 +8,10 @@ import { ActionsPopover } from './ActionsPopover';
 import { DockCell } from './DockCell';
 import { MoveBar } from './MoveBar';
 
+import { useHudSlot } from '@/components/battle/scene/layout/grid/hud-slot-context';
 import { HUD_FRAME_DOCK, HUD_FRAME_NEXT, HudButton } from '@/components/hud';
 import { actionIcon } from '@/components/hud/icons/battle';
+import { dockForm } from '@/lib/utils/battle/hud-layout';
 
 export type DockStatus = {
     actionUsed: boolean;
@@ -100,7 +102,7 @@ export function DockPlate({
     status,
     economy,
     move,
-    compact,
+    compact: folded,
     keepEnd,
     on,
     panel,
@@ -115,6 +117,12 @@ export function DockPlate({
     panel?: DockPanel;
 }) {
     const t = useTranslations('battle.dock');
+
+    const slot = useHudSlot();
+
+    const fit = slot && dockForm(slot.px);
+
+    const compact = folded || !!fit?.compact;
 
     const spentLabel = t('spent');
 
@@ -173,6 +181,8 @@ export function DockPlate({
             className="hud-dock"
             data-float-bar="dock"
             data-compact={compact || undefined}
+            data-tight={(!compact && fit?.tight) || undefined}
+            data-height={fit && fit.height !== 'full' ? fit.height : undefined}
         >
             {compact ? (
                 <Folded end={keepEnd && endButton}>

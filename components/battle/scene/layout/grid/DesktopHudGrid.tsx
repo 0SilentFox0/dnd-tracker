@@ -129,7 +129,7 @@ export function DesktopHudGrid({
                 edge="bottom"
                 align="end"
                 className="pointer-events-none relative"
-                detachedButton="top-0 left-[150px] aria-[expanded=false]:-top-3 aria-[expanded=false]:left-[84px]"
+                detachedButton="top-0 right-0"
             >
                 <HeroCluster hero={hero} />
             </HudBlock>
@@ -146,8 +146,9 @@ export function DesktopHudGrid({
                     edge="bottom"
                     align="end"
                     ignoreAll
-                    className="relative"
-                    detachedButton="top-0 right-1 -translate-y-full"
+                    className="relative flex-row items-end"
+                    // a handle of its own column, so it never leaves the slot
+                    detachedButton="static order-first mr-1 shrink-0 self-end"
                 >
                     <div
                         ref={bindDock}

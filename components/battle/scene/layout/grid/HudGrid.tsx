@@ -8,10 +8,11 @@ import { HudPanelsContext } from './hud-slot-context';
 import { HudSlot } from './HudSlot';
 
 import '@/components/battle/hud/hud-grid.css';
-import { HudButton } from '@/components/hud';
+import { HUD_FRAME_PANEL, HudButton } from '@/components/hud';
 import { HUD_BLOCKS } from '@/lib/constants/battle/hud';
 import { useHudAllHidden, type useHudGrid } from '@/lib/hooks/battle';
 import { useEscape } from '@/lib/hooks/common';
+import { cn } from '@/lib/utils';
 import type { HudBlockId } from '@/types/battle/interface';
 
 const IDS = Object.keys(HUD_BLOCKS) as HudBlockId[];
@@ -72,7 +73,10 @@ export function HudGrid({
                     >
                         {panel && (
                             <HudButton
-                                className="hud-fold pointer-events-auto self-end px-2 text-sm"
+                                className={cn(
+                                    HUD_FRAME_PANEL,
+                                    'pointer-events-auto mb-1 min-h-8 shrink-0 self-end px-3 text-sm whitespace-nowrap'
+                                )}
                                 onClick={() => setPicked(null)}
                             >
                                 {t('close')}

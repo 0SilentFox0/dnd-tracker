@@ -17,6 +17,7 @@ import {
     useBattleSpellLibrary,
     useHudBlock,
 } from '@/lib/hooks/battle';
+import { heroForm } from '@/lib/utils/battle/hud-layout';
 import {
     defaultSlotLevel,
     heroSlotViews,
@@ -39,12 +40,14 @@ export const HeroCluster = memo(function HeroCluster({
 
     const { collapsed } = useHudBlock('hero');
 
-    // the grid sizes the cluster by its block, not by the window
-    const width = useHudSlot()?.px.w;
+    const slot = useHudSlot();
 
     const timerElsewhere = !!useHudSlotTargets()?.timer;
 
-    const small = phone || collapsed || (!!width && width < 160);
+    // the grid sizes the cluster by its block, not by the window
+    const fit = slot && heroForm(slot.px, !timerElsewhere);
+
+    const small = phone || collapsed || !!fit?.small;
 
     const spells = useBattleSpellLibrary(hero, {
         isOpen: !small && !viewer.readOnly,
@@ -55,7 +58,7 @@ export const HeroCluster = memo(function HeroCluster({
         !small &&
         !viewer.readOnly &&
         spells.length > 0 &&
-        (!width || width >= 500);
+        (!fit || fit.ribbon);
 
     const slots = useMemo(
         () => (showRibbon ? heroSlotViews(hero) : []),
@@ -71,6 +74,11 @@ export const HeroCluster = memo(function HeroCluster({
         <div
             data-tour="battle.hero"
             className="pointer-events-auto relative flex items-center"
+            style={
+                fit
+                    ? ({ '--medal-zoom': fit.zoom } as React.CSSProperties)
+                    : undefined
+            }
         >
             <div className="flex flex-col">
                 <HeroMedallion hero={hero} small={small} />
@@ -83,7 +91,7 @@ export const HeroCluster = memo(function HeroCluster({
             {showRibbon && (
                 <div
                     className="hud-ribbon"
-                    data-tight={(!!width && width < 700) || undefined}
+                    data-tight={(!!fit && !fit.slotRow) || undefined}
                 >
                     <div
                         aria-hidden
@@ -96,7 +104,7 @@ export const HeroCluster = memo(function HeroCluster({
                             actionLeft={!hero.actionFlags.hasUsedAction}
                         />
                     )}
-                    {(!width || width >= 700) && (
+                    {(!fit || fit.slotRow) && (
                         <SpellSlotRow
                             slots={slots}
                             selected={level}

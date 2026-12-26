@@ -9,11 +9,8 @@ import { ParticipantList } from '@/components/battle/participants/ParticipantLis
 import { RoundBadge } from '@/components/battle/scene/layout/BattleTopBar';
 import { DockPlate } from '@/components/battle/turn/dock/DockPlate';
 import { ParticipantSide } from '@/lib/constants/battle';
-import { useBattleSceneData } from '@/lib/hooks/battle';
-import type { HudBlockId, HudSize } from '@/types/battle/interface';
-
-/** Below this width the turn block drops to its compact form */
-const COMPACT_DOCK_PX = 440;
+import { useBattleSceneData, useHudBlock } from '@/lib/hooks/battle';
+import type { HudBlockId } from '@/types/battle/interface';
 
 const noop = () => {};
 
@@ -25,14 +22,10 @@ function Hero() {
     return hero && <HeroCluster hero={hero} />;
 }
 
-/** Blocks that need requests, devices or actions have no entry and are drawn as a frame */
-export const PREVIEW_CONTENT: Partial<
-    Record<HudBlockId, (px: HudSize) => React.ReactNode>
-> = {
-    topbar: () => <RoundBadge />,
-    initiative: () => <InitiativeTrack />,
-    hero: () => <Hero />,
-    dock: (px) => (
+function Dock() {
+    const { collapsed } = useHudBlock('dock', true);
+
+    return (
         <DockPlate
             status={{
                 actionUsed: false,
@@ -42,10 +35,21 @@ export const PREVIEW_CONTENT: Partial<
             }}
             economy={{ bonusAction: true, reaction: true }}
             move={{ used: 10, max: 30 }}
-            compact={px.w < COMPACT_DOCK_PX}
+            compact={collapsed}
+            keepEnd
             on={{ actions: noop, end: noop }}
         />
-    ),
+    );
+}
+
+/** Blocks that need requests, devices or actions have no entry and are drawn as a frame */
+export const PREVIEW_CONTENT: Partial<
+    Record<HudBlockId, () => React.ReactNode>
+> = {
+    topbar: () => <RoundBadge />,
+    initiative: () => <InitiativeTrack />,
+    hero: () => <Hero />,
+    dock: () => <Dock />,
     tools: () => (
         <MapCameraControls
             zoom={1}

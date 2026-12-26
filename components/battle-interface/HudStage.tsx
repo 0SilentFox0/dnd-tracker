@@ -8,6 +8,7 @@ import { StageResize } from './StageResize';
 import { ZoneMarkers } from './ZoneMarkers';
 
 import { BattleSceneProvider } from '@/components/battle/scene/BattleSceneProvider';
+import { HudSlotTargetsContext } from '@/components/battle/scene/layout/grid/hud-slot-context';
 import {
     type LayoutEditor,
     usePreviewScene,
@@ -88,12 +89,17 @@ export function HudStage({
                 }}
             >
                 <BattleSceneProvider value={preview}>
-                    <StageBlocks
-                        placed={resolved?.placed ?? {}}
-                        selected={selected.id}
-                        onSelect={selected.select}
-                        onDrop={drop}
-                    />
+                    {/* as in battle, a timer block takes the timer off the hero */}
+                    <HudSlotTargetsContext
+                        value={{ timer: !!resolved?.placed.timer }}
+                    >
+                        <StageBlocks
+                            placed={resolved?.placed ?? {}}
+                            selected={selected.id}
+                            onSelect={selected.select}
+                            onDrop={drop}
+                        />
+                    </HudSlotTargetsContext>
                 </BattleSceneProvider>
                 {ghost && (
                     <div

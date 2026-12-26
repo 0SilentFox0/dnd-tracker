@@ -14,6 +14,7 @@ import {
     Portrait,
 } from '@/components/battle/hud';
 import { ParticipantModeMark } from '@/components/battle/modes';
+import { useHudSlot } from '@/components/battle/scene/layout/grid/hud-slot-context';
 import { HitFrame, PortraitFx } from '@/components/fx/PortraitFx';
 import { HudButton } from '@/components/hud';
 import type { SystemBattleUi } from '@/components/systems/types';
@@ -80,6 +81,9 @@ export const ParticipantRow = memo(function ParticipantRow({
 
     const down = isDown(participant);
 
+    // a narrow block wraps the hit points under the name instead of squeezing it out
+    const inSlot = !!useHudSlot();
+
     return (
         <div
             ref={shakeRef}
@@ -117,6 +121,7 @@ export const ParticipantRow = memo(function ParticipantRow({
                     </div>
                 )}
                 <div
+                    data-row-title={inSlot || undefined}
                     className={cn(
                         'hud-sc flex h-5 items-center text-base font-bold whitespace-nowrap text-[var(--ink)]',
                         down && 'line-through'

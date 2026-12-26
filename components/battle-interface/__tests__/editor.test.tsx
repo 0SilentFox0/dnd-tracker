@@ -19,6 +19,10 @@ import '@/lib/test/install-systems';
 import '@/components/systems/registry';
 import { ConfirmProvider } from '@/components/ui/confirm-dialog';
 import { HUD_BLOCKS } from '@/lib/constants/battle/hud';
+import {
+    resetHudVisibility,
+    toggleHudBlock,
+} from '@/lib/hooks/battle/scene/hud/useHudVisibility';
 import { uiLayoutKeys } from '@/lib/hooks/battle-interface';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import en from '@/messages/en/battleInterface.json';
@@ -56,6 +60,7 @@ beforeEach(() => {
 afterEach(() => {
     cleanup();
     fetched.mockClear();
+    resetHudVisibility();
 });
 
 describe('InterfaceEditor', () => {
@@ -147,6 +152,38 @@ describe('InterfaceEditor', () => {
         click(/1366/, 'radio');
 
         expect(fetched).not.toHaveBeenCalled();
+    });
+
+    it('previews the blocks folded as the viewer keeps them', () => {
+        toggleHudBlock('initiative');
+        toggleHudBlock('dock');
+        renderEditor();
+
+        const preview = (id: string) =>
+            screen.getByTestId(`stage-${id}`).querySelector('[data-preview]');
+
+        expect(preview('initiative')?.textContent).not.toContain('Knight');
+        expect(
+            preview('dock')?.querySelector('.hud-dock[data-compact]')
+        ).not.toBeNull();
+    });
+
+    it('takes the timer off the hero when the timer has a block', () => {
+        renderEditor();
+
+        const bars = (id: string) =>
+            screen
+                .getByTestId(`stage-${id}`)
+                .querySelectorAll('[role="progressbar"]').length;
+
+        expect(bars('hero')).toBe(1);
+
+        fireEvent.click(
+            within(screen.getByTestId('row-timer')).getByRole('switch')
+        );
+
+        expect(bars('hero')).toBe(0);
+        expect(bars('timer')).toBe(1);
     });
 
     it('offers only the action order on a small screen', () => {
