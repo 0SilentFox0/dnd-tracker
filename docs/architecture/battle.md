@@ -143,6 +143,15 @@ Wizards (attack, spellbook, player turn) are reducers in `lib/utils/battle/flows
 - The DM window in the mode does not host battle music (`isDM` is false there); the working DM window keeps hosting it.
 - Demo tours reset the mode on start (`resetPlayerViews`).
 
+## Розкладка інтерфейсу бою (`ui_layout`, етап 5a)
+
+Одна на кампанію: `campaigns.ui_layout` + `ui_version` (CAS; `GET/PUT /api/campaigns/[id]/interface`, `lib/server/campaigns/ui-layout.ts`). Порожньо = нинішній екран без змін (знімок `hud-legacy-snapshot`). З блоками екран на карті малює сітка `components/battle/scene/layout/grid/`: геометрія чиста (`lib/utils/battle/hud-layout`, реєстр `lib/constants/battle/hud.ts`), `resolveHud` повертає розставлені й згорнуті блоки, згорнуті й вимкнені `dm`/`log`/`call` відкриваються з меню. Збережене читає лише сервер (`hud-layout/read.ts`, поза барелем: він тягне логер), битий JSON не заважає відкрити бій.
+
+- **Місця.** Блок, що живе в іншому місці дерева (інструменти, палітра, панель ДМ, «Хід», кидок перевірки), потрапляє в слот порталом (`InHudHost`, `HudSlotTargetsContext`). Згорнутий кидок перевірки має власне місце (`hud-check-spot.ts`), тож `H` і розкладка його не ховають; у нинішньому екрані під `H` він стає над кнопкою повернення.
+- **Доставка.** Запис шле `battle-ui` у канали незавершених боїв кампанії; `useUiLayoutSync` кладе новішу версію в кеш і перечитує після вкладки у фоні. Нових опитувань немає, версію бою не чіпаємо.
+- **Телефон** лишає свій екран і бере з розкладки тільки порядок дій (`battle.actions`, той самий порядок у цифрових клавішах).
+- **Редактор** `/campaigns/[id]/dm/interface` (`components/battle-interface`, `lib/hooks/battle-interface`), посилання з «Правил» і з налаштувань бою.
+
 ## СК і охоронець
 
 - Гравцеві СК ефектів не віддаються, але на своїх і союзних учасниках лишаються як `0` (`redact-participants.ts`): клієнт пропонує «Вирватися» й «Розпізнати» за наявністю поля.
