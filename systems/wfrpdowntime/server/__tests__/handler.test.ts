@@ -207,6 +207,28 @@ describe('setDowntime', () => {
         expect(db.character.update).not.toHaveBeenCalled();
     });
 
+    it('reads the talent feats on the transaction', async () => {
+        const tx = { feat: { findMany: vi.fn().mockResolvedValue([]) } };
+
+        db.$transaction.mockImplementation(((fn: (t: unknown) => unknown) =>
+            fn(tx)) as never);
+        lockWith(
+            locked('c1', { characteristics: { talents: { hardy: 1 } } })
+        );
+
+        await expect(
+            setDowntime(makeGate(), {
+                endeavour: {
+                    kind: 'earn',
+                    params: { skill: 'trade', spec: 'smith' },
+                },
+            })
+        ).rejects.toMatchObject({ message: WFRP_ERRORS.SKILL_UNTRAINED });
+        expect(tx.feat.findMany).toHaveBeenCalledWith({
+            where: { campaignId: 'camp', id: { in: ['hardy'] } },
+        });
+    });
+
     it('409 when the character lacks the required skill', async () => {
         lockWith(locked('c1'));
 

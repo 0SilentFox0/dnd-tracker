@@ -125,7 +125,7 @@ export async function grantCorruptionIn(
 
     const abilities = talentAbilitiesOf(
         characteristics,
-        await loadTalentFeats(campaignId, [characteristics])
+        await loadTalentFeats(tx, campaignId, [characteristics])
     );
 
     const at = new Date().toISOString();

@@ -118,7 +118,8 @@ describe.each([
         expect(assertNotInActiveBattle).toHaveBeenCalledWith(
             'camp',
             ['c1'],
-            WFRP_ERRORS.CORRUPTION_IN_BATTLE
+            WFRP_ERRORS.CORRUPTION_IN_BATTLE,
+            db
         );
         expect(db.character.update).not.toHaveBeenCalled();
         expect(writeCharacterLog).not.toHaveBeenCalled();
@@ -138,6 +139,33 @@ describe('corruption status guard', () => {
 });
 
 describe('grantCorruption', () => {
+    it('reads inside the transaction take no second connection', async () => {
+        const tx = {
+            feat: { findMany: vi.fn().mockResolvedValue([]) },
+            character: { update: vi.fn() },
+        };
+
+        db.$transaction.mockImplementation(((fn: (t: unknown) => unknown) =>
+            fn(tx)) as never);
+        lockWith({ talents: { hardy: 1 } });
+        vi.mocked(planGrant).mockReturnValue({
+            state: corruptionState,
+            summary: { points: 1, total: 1, threshold: 5 },
+        } as never);
+
+        await grantCorruption(gate(), { points: 1, reason: 'r' });
+
+        expect(assertNotInActiveBattle).toHaveBeenCalledWith(
+            'camp',
+            ['c1'],
+            WFRP_ERRORS.CORRUPTION_IN_BATTLE,
+            tx
+        );
+        expect(tx.feat.findMany).toHaveBeenCalledWith({
+            where: { campaignId: 'camp', id: { in: ['hardy'] } },
+        });
+    });
+
     it('stores the planned state, logs the grant and returns it', async () => {
         lockWith({ fate: 2 });
 

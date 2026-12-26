@@ -122,7 +122,7 @@ export async function setDowntime(
 
         const abilities = talentAbilitiesOf(
             characteristics,
-            await loadTalentFeats(campaignId, [characteristics])
+            await loadTalentFeats(tx, campaignId, [characteristics])
         );
 
         const tested = foldCharacteristics(

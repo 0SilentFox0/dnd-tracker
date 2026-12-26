@@ -44,7 +44,8 @@ export function withLockedCharacter<T>(
         await assertNotInActiveBattle(
             access.campaign.id,
             [character.id],
-            WFRP_ERRORS.CORRUPTION_IN_BATTLE
+            WFRP_ERRORS.CORRUPTION_IN_BATTLE,
+            tx
         );
 
         return run(tx, locked);

@@ -135,6 +135,7 @@ export async function planDowntimePeriod(
     const locked = await repo.lockHeroes(tx, ids);
 
     const featsById = await loadTalentFeats(
+        tx,
         campaign.id,
         rows.map((row) => readCharacteristics(locked.get(row.id) ?? row))
     );
