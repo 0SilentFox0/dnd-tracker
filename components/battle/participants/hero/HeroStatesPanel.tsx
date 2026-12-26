@@ -3,7 +3,9 @@
 import { useTranslations } from 'next-intl';
 
 import { EffectLine } from '@/components/battle/hud';
+import { ScaleBadges } from '@/components/battle/scales/ScaleBadges';
 import { useSystemBattleUi } from '@/components/battle/use-system-battle-ui';
+import { useBattleSceneData } from '@/lib/hooks/battle';
 import { useFormatDuration } from '@/lib/i18n/react/use-duration';
 import type { DisplayEffect } from '@/lib/utils/battle/view';
 import { abilityCharges, NO_EFFECTS, poolViews } from '@/lib/utils/battle/view';
@@ -25,6 +27,8 @@ export function HeroStatesPanel({
     const formatDuration = useFormatDuration();
 
     const { heroPanels, ConditionTestPanel } = useSystemBattleUi();
+
+    const scales = useBattleSceneData().battle.rules.scales?.list ?? [];
 
     const charges = abilityCharges(hero, round);
 
@@ -59,6 +63,7 @@ export function HeroStatesPanel({
                     ))}
                 </div>
             )}
+            <ScaleBadges participant={hero} scales={scales} />
             {heroPanels?.map((Panel, i) => (
                 <Panel key={i} hero={hero} />
             ))}

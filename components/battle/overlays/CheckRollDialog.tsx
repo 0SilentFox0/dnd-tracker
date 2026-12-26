@@ -98,7 +98,7 @@ function RollWindow({
 }) {
     const t = useTranslations('battle.checkRoll');
 
-    const { check, roller, abilityName, strike } = entry;
+    const { check, roller, abilityName, strike, scale } = entry;
 
     const text = useText();
 
@@ -112,7 +112,11 @@ function RollWindow({
             onOpenChange={() => onCollapse()}
             dismissible={false}
             hud
-            title={t('title', { name: text(abilityName) })}
+            title={
+                scale
+                    ? t('scaleTitle', { scale: text(scale.name) })
+                    : t('title', { name: text(abilityName) })
+            }
             description={t('roller', { name: roller.basicInfo.name })}
             footer={
                 <>
@@ -145,6 +149,7 @@ function RollWindow({
                 ) : (
                     <CheckDice
                         check={check}
+                        formula={scale?.formula}
                         disabled={pending}
                         onRoll={(dice) => actions.submit(check.id, dice)}
                     />
@@ -164,12 +169,18 @@ function RollWindow({
     );
 }
 
+/** Whether this face of a single die passes the check */
+const faceWins = (check: PendingCheck, face: number) =>
+    face + check.bonus >= check.atLeast;
+
 function CheckDice({
     check,
+    formula,
     disabled,
     onRoll,
 }: {
     check: PendingCheck;
+    formula?: string;
     disabled: boolean;
     onRoll: (dice: number[]) => void;
 }) {
@@ -186,7 +197,7 @@ function CheckDice({
     const winning = Array.from(
         { length: slots[0] ?? 0 },
         (_, i) => i + 1
-    ).filter((n) => n + check.bonus >= check.atLeast);
+    ).filter((n) => faceWins(check, n));
 
     return (
         <>
@@ -198,6 +209,16 @@ function CheckDice({
                     </span>
                 )}
             </p>
+            {formula && (
+                <p className="text-center text-sm text-[var(--hud-muted)]">
+                    {t('scaleFormula', { formula })}
+                </p>
+            )}
+            {single && winning.length > 0 && (
+                <p className="text-center text-sm text-[var(--hud-muted)]">
+                    {t('lucky', { faces: winning.join(', ') })}
+                </p>
+            )}
             {single ? (
                 <DiceGrid
                     sides={slots[0]}

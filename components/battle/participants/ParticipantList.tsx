@@ -101,6 +101,7 @@ export const ParticipantList = memo(function ParticipantList({
                     impact={impactFor(participant.basicInfo.id)}
                     onSelect={clickParticipant}
                     badges={badges}
+                    scales={rules.scales?.list}
                 />
             ))}
             {reserved.map((p) => (

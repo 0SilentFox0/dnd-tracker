@@ -13,6 +13,7 @@ import {
     HpFigure,
     ZoomablePortrait,
 } from '@/components/battle/hud';
+import { ScaleDetails } from '@/components/battle/scales/ScaleDetails';
 import {
     useSystemBattleUi,
     useSystemFx,
@@ -187,6 +188,10 @@ function ParticipantDetailsBody({
             {ParticipantStats && (
                 <ParticipantStats participant={participant} exact={exact} />
             )}
+            <ScaleDetails
+                participant={participant}
+                scales={battle.rules.scales?.list ?? []}
+            />
             <Section title={t('effects')}>
                 {effects.length === 0 && (
                     <div className="py-2 text-sm text-[var(--hud-muted)]">

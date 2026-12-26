@@ -14,14 +14,18 @@ import {
     type StrikeDice,
     strikeDiceOf,
 } from '@/lib/utils/battle/checks/strike-dice';
+import { isRecord } from '@/lib/utils/common/records/is-record';
+import { scaleLabel } from '@/lib/utils/rules/scales/schema';
 import type { BattleParticipant } from '@/types/battle';
-import type { PendingEntry } from '@/types/battle/checks';
+import type { PendingCheck, PendingEntry } from '@/types/battle/checks';
 import type { LogLine } from '@/types/text';
 
 export interface RollableCheck {
     roller: BattleParticipant;
     check: PendingEntry;
     abilityName: LogLine;
+    /** Only of a check of a scale */
+    scale?: { name: LogLine; formula?: string };
     /** Only of a strike back a person can roll */
     strike?: { target: string; dice: StrikeDice | null };
     /** false: the DM may roll it for a player, but it does not pop up by itself */
@@ -34,12 +38,35 @@ export type RolledDice = CheckRollInput['rolls'][number]['dice'];
 const visible = (c: PendingEntry): boolean =>
     c.kind === 'strike' ? !!c.targetId : !!c.dice;
 
+const abilityOf = (p: BattleParticipant, c: PendingCheck) =>
+    c.fallback ??
+    p.battleData.resolvedAbilities?.find((a) => a.key === c.abilityKey);
+
 const abilityNameOf = (p: BattleParticipant, c: PendingEntry): LogLine => {
     const ability =
-        (c.kind === 'strike' ? c.ability : c.fallback) ??
-        p.battleData.resolvedAbilities?.find((a) => a.key === c.abilityKey);
+        c.kind === 'strike'
+            ? (c.ability ??
+              p.battleData.resolvedAbilities?.find(
+                  (a) => a.key === c.abilityKey
+              ))
+            : abilityOf(p, c);
 
     return ability ? abilityLabel(ability) : '';
+};
+
+const formulaOf = (
+    p: BattleParticipant,
+    c: PendingCheck
+): string | undefined => {
+    const effect = abilityOf(p, c)?.effects?.[c.effectIndex] as
+        | { bonus?: unknown }
+        | undefined;
+
+    const { bonus } = effect ?? {};
+
+    return isRecord(bonus) && typeof bonus.formula === 'string'
+        ? bonus.formula
+        : undefined;
 };
 
 export function useCheckRoll(): {
@@ -90,6 +117,21 @@ export function useCheckRoll(): {
         };
     };
 
+    const scaleOf = (roller: BattleParticipant, check: PendingEntry) => {
+        if (check.kind === 'strike' || !check.scale) return undefined;
+
+        const scale = battle.rules.scales?.list.find(
+            (s) => s.id === check.scale
+        );
+
+        return (
+            scale && {
+                name: scaleLabel(scale),
+                formula: formulaOf(roller, check),
+            }
+        );
+    };
+
     const mine = viewer.readOnly
         ? []
         : open
@@ -103,6 +145,7 @@ export function useCheckRoll(): {
                   abilityName: abilityNameOf(roller, check),
                   own: isOwn(roller),
                   strike: strikeOf(check),
+                  scale: scaleOf(roller, check),
               }))
               .sort((a, b) => Number(b.own) - Number(a.own));
 

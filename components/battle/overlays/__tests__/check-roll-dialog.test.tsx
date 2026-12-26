@@ -114,6 +114,45 @@ describe('CheckRollDialog', () => {
         ).toBeTruthy();
     });
 
+    it('names the winning faces of a single die, none for two dice', () => {
+        const one = creature('o', 'dm', '1d10', 2);
+
+        one.battleData.pendingChecks[0].atLeast = 11;
+        state.scene = scene(DM, one);
+        render(<CheckRollDialog />);
+
+        expect(
+            screen.getByText('battle.checkRoll.lucky {"faces":"9, 10"}')
+        ).toBeTruthy();
+
+        cleanup();
+        state.scene = scene(DM, creature('p', 'dm', '2d6', 2));
+        render(<CheckRollDialog />);
+
+        expect(screen.queryByText(/battle\.checkRoll\.lucky/)).toBeNull();
+    });
+
+    it('titles the check of a scale by the scale', () => {
+        const roller = creature('o', 'dm');
+
+        Object.assign(roller.battleData.pendingChecks[0], { scale: 'fear' });
+        state.scene = {
+            ...scene(DM, roller),
+            battle: {
+                status: 'active',
+                initiativeOrder: [roller],
+                rules: { scales: { list: [{ id: 'fear', name: 'Fear' }] } },
+            },
+        };
+        render(<CheckRollDialog />);
+
+        expect(
+            screen.getByRole('heading', {
+                name: 'battle.checkRoll.scaleTitle {"scale":"Fear"}',
+            })
+        ).toBeTruthy();
+    });
+
     it('the auto button asks the server to roll', () => {
         state.scene = scene(PLAYER, creature('hero', 'u'));
 

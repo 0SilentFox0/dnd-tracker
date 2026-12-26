@@ -14,6 +14,7 @@ import {
     Portrait,
 } from '@/components/battle/hud';
 import { ParticipantModeMark } from '@/components/battle/modes';
+import { ScaleBadges } from '@/components/battle/scales/ScaleBadges';
 import { useHudSlot } from '@/components/battle/scene/layout/grid/hud-slot-context';
 import { HitFrame, PortraitFx } from '@/components/fx/PortraitFx';
 import { HudButton } from '@/components/hud';
@@ -24,6 +25,7 @@ import { cn } from '@/lib/utils';
 import type { FxImpact } from '@/lib/utils/battle/fx';
 import { isDown } from '@/lib/utils/battle/participant/state';
 import { type DisplayEffect, hpRatio } from '@/lib/utils/battle/view';
+import type { Scale } from '@/lib/utils/rules/scales/schema';
 import type { HpLabel } from '@/lib/utils/rules/systems/types';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -45,6 +47,7 @@ interface ParticipantRowProps {
     onSelect: (id: string) => void;
     /** From the parent, not the scene context, to keep the row's memo */
     badges?: SystemBattleUi['badges'];
+    scales?: readonly Scale[];
 }
 
 const sameView = (a: ParticipantRowView, b: ParticipantRowView) =>
@@ -61,6 +64,7 @@ const sameProps = (a: ParticipantRowProps, b: ParticipantRowProps) =>
     a.impact === b.impact &&
     a.onSelect === b.onSelect &&
     a.badges === b.badges &&
+    a.scales === b.scales &&
     sameView(a.view, b.view);
 
 export const ParticipantRow = memo(function ParticipantRow({
@@ -70,6 +74,7 @@ export const ParticipantRow = memo(function ParticipantRow({
     impact,
     onSelect,
     badges,
+    scales,
 }: ParticipantRowProps) {
     const creatureTypeLabel = useCreatureTypeLabel();
 
@@ -157,6 +162,13 @@ export const ParticipantRow = memo(function ParticipantRow({
                 {badges?.map((Badge, i) => (
                     <Badge key={i} participant={participant} place="row" />
                 ))}
+                {scales && (
+                    <ScaleBadges
+                        participant={participant}
+                        scales={scales}
+                        className="mt-1"
+                    />
+                )}
                 {poolText && (
                     <div className="mt-1 text-xs text-[var(--hud-muted)]">
                         {poolText}
