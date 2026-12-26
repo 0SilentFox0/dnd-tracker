@@ -23,16 +23,23 @@ function toAttribute(list: AttributeEntry[]): SpellMagic['attribute'] {
 }
 
 /** No field shows `ifState.condition`: it moves with the condition it upgrades */
-const followCondition = (
-    before: AttributeEntry,
-    next: AttributeEntry
-): AttributeEntry =>
-    next.ifState && next.ifState.condition === before.condition
-        ? {
-              ...next,
-              ifState: { ...next.ifState, condition: next.condition },
-          }
-        : next;
+const patchAt = (
+    list: AttributeEntry[],
+    i: number,
+    change: Partial<AttributeEntry>
+): AttributeEntry[] =>
+    list.map((e, j) => {
+        if (j !== i) return e;
+
+        const next = { ...e, ...change };
+
+        return next.ifState?.condition === e.condition
+            ? {
+                  ...next,
+                  ifState: { ...next.ifState, condition: next.condition },
+              }
+            : next;
+    });
 
 export function AttributeRows({
     magic,
@@ -51,11 +58,7 @@ export function AttributeRows({
         set({ attribute: toAttribute(next) });
 
     const patch = (i: number, change: Partial<AttributeEntry>) =>
-        save(
-            list.map((e, j) =>
-                j === i ? followCondition(e, { ...e, ...change }) : e
-            )
-        );
+        save(patchAt(list, i, change));
 
     const add = () => {
         const used = new Set(list.map((e) => e.condition));
