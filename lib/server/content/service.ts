@@ -125,8 +125,21 @@ export async function updateContent(
 
     raw = sent.body;
 
+    const unchanged = (existing: Parameters<typeof item>[1]) => {
+        if (sent.base)
+            assertUnchanged(
+                sent.base,
+                sent.body as object,
+                (r.editView
+                    ? r.editView(existing)
+                    : item(r, existing)) as object
+            );
+    };
+
     if (r.prepareUpdate) {
         const existing = await found(r, actor, id, 'write');
+
+        unchanged(existing);
 
         raw = await r.prepareUpdate(
             actor,
@@ -138,15 +151,7 @@ export async function updateContent(
     const updated = await write(r, actor, async () => {
         const existing = await found(r, actor, id, 'write');
 
-        if (sent.base)
-            assertUnchanged(
-                sent.base,
-                sent.body as object,
-                (r.editView
-                    ? r.editView(existing)
-                    : item(r, existing)) as object
-            );
-
+        unchanged(existing);
 
         return r.update(actor, existing, parseInput(r.schemas.update, raw));
     });

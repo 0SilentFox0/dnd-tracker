@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { patchCharacter } from '@/app/api/campaigns/[id]/characters/[characterId]/patch-character';
 import { prisma } from '@/lib/db';
+import { resolveAvatarForPersistence } from '@/lib/supabase/avatar-storage';
 import * as apiAuth from '@/lib/utils/api/api-auth';
 import { fieldFingerprint } from '@/lib/utils/content/edit-patch';
 import { parseRules } from '@/lib/utils/rules/schema';
@@ -120,6 +121,29 @@ describe('character patch keeps stored ext columns', () => {
         expect(prisma.character.update).not.toHaveBeenCalled();
 
         expect((await edit('Theirs')).status).toBe(200);
+    });
+
+    it('a refused edit stores no avatar file', async () => {
+        vi.mocked(prisma.character.findUnique).mockResolvedValue({
+            id: 'ch',
+            campaignId: 'camp',
+            controlledBy: 'owner',
+            level: 1,
+            race: 'Human',
+            type: 'player',
+            avatar: null,
+            name: 'Theirs',
+            characteristics: DEFAULT_CHARACTERISTICS,
+        } as never);
+
+        const refused = await patch({
+            name: 'Mine',
+            avatar: 'data:image/png;base64,AAAA',
+            _base: { name: fieldFingerprint('Old') },
+        });
+
+        expect(refused.status).toBe(409);
+        expect(resolveAvatarForPersistence).not.toHaveBeenCalled();
     });
 
     it('a characteristics update without ext keeps the stored morale and inspiration', async () => {

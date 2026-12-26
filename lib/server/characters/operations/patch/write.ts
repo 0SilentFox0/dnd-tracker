@@ -90,8 +90,8 @@ async function ledgerCharacteristics(
         : reconciled;
 }
 
-/** Compared with the row as the hero is read, under the lock */
-async function assertHeroUnchanged(
+/** Compared with the row as the hero is read; again under the lock, and before an avatar is stored */
+export async function assertHeroUnchanged(
     tx: Prisma.TransactionClient,
     id: string,
     { _base, ...data }: Parsed
@@ -177,6 +177,9 @@ export async function patchCore(gate: Gate, parsed: Parsed) {
     if ('early' in editable) return editable.early;
 
     const { data } = editable;
+
+    if (data._base && data.avatar !== undefined)
+        await assertHeroUnchanged(prisma, character.id, data);
 
     const avatar = await resolveAvatarForPersistence(data.avatar, {
         campaignId: character.campaignId,

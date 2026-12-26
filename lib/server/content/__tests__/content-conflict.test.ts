@@ -117,6 +117,23 @@ describe('a content save over a change made elsewhere', () => {
         expect(row.die).toBe(10);
     });
 
+    it('refuses before the files of the edit are stored', async () => {
+        const prepareUpdate = vi.fn(async (_a, _row, input) => input);
+
+        row.die = 12;
+
+        await conflictOf(
+            updateContent(
+                { ...thing, prepareUpdate },
+                actor,
+                'a',
+                edit({ ...seed, die: 10 })
+            )
+        );
+
+        expect(prepareUpdate).not.toHaveBeenCalled();
+    });
+
     it('keeps the old behaviour for a body without a base', async () => {
         row.die = 12;
 
