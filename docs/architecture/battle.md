@@ -573,6 +573,15 @@ Spell reducer/payload facade — `flows/spell-flow.ts` (guards — `spell-flow-g
 - **Анімація ходу.** `useMoveRoutes` порівнює знімки учасників і через `moveRoutes` (`lib/utils/battle/grid/movement/move-route.ts`, шлях `pathTo` з урахуванням стін: спершу пряма, якщо вона вільна, інакше пошук, що зупиняється на цілі; бюджет — від відстані, а на всі жетони одного оновлення разом ≤ 1200 клітинок, далі жетон ковзає навпростець) дає маршрут; `useTokenGlide` проводить жетон і його HUD по клітинках (Web Animations, 120 мс/клітинку, ≤1.5 с; `prefers-reduced-motion` вимикає).
 - **Екіпіювання в бою.** Плитка «Екіпіювання» (`GearDialog`) відкриває `InventoryTab` героя; зміни пишуться в персонажа звичайними stash-діями, а «Застосувати» викликає `swap-gear` (`mutations/swap-gear/`): у свій хід за бонусну дію учасник перебудовується з листа (`refreshFromSource` + `armorClass`). Без застосування зміни діють з наступного бою.
 
+## Шкали в бою (етап 4)
+
+- **Де число:** `battleData.scales[id] = { value, min, max }`; кладе `withScales` (до `bakePassives`): `resources.scales` для шкал `keep: 'always'`, далі `characteristics.ext.scales`, далі `start`.
+- **Початок ходу:** шкода й ефекти ходу, далі вміння всіх на `turnStart`, далі аури «поруч» за нинішніми позиціями, далі механіки того, хто ходить (`turn/start/mechanic-turn.ts`, раз за раунд). Число, що змінилося посеред ходу, перевірки не просить: вона буде з наступного.
+- **Після бою:** `scalesAfterBattle` пише збережені шкали на аркуш незалежно від `persistResources`; відкат завершення їх повертає.
+- **Видимість:** сервер вирізає числа (`view/redaction/scales.ts`), рядки журналу несуть `veil`. ДМ змінює число операцією учасника (`patch-participant`, поле `scales`).
+- **Паритет з модулем моралі:** `systems/morale/__tests__/parity/` грає той самий бій двічі (модуль і шкала) і порівнює HP, порядок ходів, реакції та кидки; `PARITY_REPORT=<файл>` пише таблицю відмінностей. Дозволена одна: модуль просить перевірку, коли число стало не 0 посеред ходу до першої дії.
+- **Розпочаті бої** зі станом модуля переводить `upgradeBattleScales` під час читання (лише при `TAKEN_OVER`).
+
 ## Мораль: колонка `battle_participants.morale`
 
 Значення живе в `state.system.data.ext.morale.value`; колонку описує `participantColumns` у `meta.ts` модуля, і зникає вона в три кроки. **Реліз 1 (зараз):** правда — колонка (`slotWithColumns`, `COLUMN_SOURCE = 'column'`: після відкоту стара збірка пише лише її), запис іде в обидва місця. **Після його деплою** — `scripts/db/backfill-battle-morale-ext.ts` (dry-run типово, `--apply` зі знімком у `.migration-backup/ext-backfill`, `--revert <файл>`, `--report --expect-zero`; порівняння за старим `state` і колонкою, рядок, який бій змінив під час запуску, пропускається: запустити ще раз). **Реліз 2** читає слот, **`DROP COLUMN`** — окремо, коли `active-battles-report` показує `morale-column 0` (рядки, де слот не каже того, що колонка, разом з undo-рядками `battle_snapshots`: їх бекфіл не чіпає, вони зникають самі).

@@ -9,6 +9,7 @@ import { checkRollMutation } from '@/lib/server/battles/mutations/check-roll/che
 import { nextTurnMutation } from '@/lib/server/battles/mutations/next-turn/next-turn-mutation';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { mechanicAbilities } from '@/lib/utils/abilities/build/mechanics';
+import { scaleAbilities, withScales } from '@/lib/utils/abilities/build/scales';
 import { runAbilities } from '@/lib/utils/abilities/engine/core/run/run-abilities';
 import { openChecksOf } from '@/lib/utils/battle/checks/queue';
 import type {
@@ -25,6 +26,8 @@ import {
     type CustomMechanic,
     CustomMechanicSchema,
 } from '@/lib/utils/rules/mechanics/custom-mechanics';
+import { SCALE_COLORS } from '@/lib/utils/rules/scales/constants';
+import { type Scale, ScaleSchema } from '@/lib/utils/rules/scales/schema';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import { wfrpAbilitiesOf } from '@/systems/wfrp/rules/combat/participant';
@@ -183,7 +186,10 @@ function fighter(
         side,
         hp: 60,
         maxHp: 60,
-        abilities: mechanicAbilities(rules, who),
+        abilities: [
+            ...mechanicAbilities(rules, who),
+            ...scaleAbilities(rules, who),
+        ],
     });
 
     const characteristics = {
@@ -192,7 +198,7 @@ function fighter(
     };
 
     return {
-        ...p,
+        ...withScales(p, {}, rules, who),
         basicInfo: { ...p.basicInfo, battleId: 'b1', controlledBy: 'dm' },
         abilities: {
             ...p.abilities,
@@ -437,6 +443,201 @@ describe.each(Object.keys(SYSTEMS))('random mechanics on %s', (key) => {
             );
             expect(strikes).toBeGreaterThan(SEEDS);
             expect(checks > 0).toBe(rolls === 'player');
+        },
+        60_000
+    );
+});
+
+const SCALE_IDS = ['fatigue', 'mind', 'rot'];
+
+const scaleEffectOf = (rng: Rng): object => {
+    const scale = pick(rng, SCALE_IDS);
+
+    return withTarget(
+        rng,
+        pick(rng, [
+            {
+                kind: 'changeScale',
+                scale,
+                op: pick(rng, ['add', 'subtract', 'set']),
+                amount: pick(rng, [1, 3, '1d4']),
+            },
+            { kind: 'modifyStat', stat: 'scale', scale, flat: 2 },
+            {
+                kind: 'modifyStat',
+                stat: 'scale',
+                scale,
+                flat: -1,
+                duration: rounds,
+            },
+            { kind: 'flag', flag: 'scaleFloor', scale, value: 1 },
+            { kind: 'flag', flag: 'scaleIgnore', scale },
+            { kind: 'flag', flag: 'scaleChance', scale, percent: 25 },
+            {
+                kind: 'check',
+                scale,
+                dice: '1d10',
+                bonus: {
+                    formula: `scale_${scale} + floor(scale_${scale}_chance / 10)`,
+                },
+                atLeast: 1 + randInt(rng, 11),
+                success: [{ kind: 'extraTurn' }],
+                ...(rng() < 0.5 && {
+                    failure: [
+                        {
+                            kind: 'forcedAction',
+                            action: 'halt',
+                            spendReaction: true,
+                        },
+                    ],
+                }),
+            },
+        ])
+    );
+};
+
+function scaleOf(rng: Rng, id: string): Scale {
+    for (let attempt = 0; attempt < 200; attempt++) {
+        const min = pick(rng, [-5, -3, 0]);
+
+        const other = pick(
+            rng,
+            SCALE_IDS.filter((s) => s !== id)
+        );
+
+        const parsed = ScaleSchema.safeParse({
+            id,
+            name: id,
+            enabled: rng() < 0.9,
+            color: SCALE_COLORS[0],
+            appliesTo: pick(rng, ['all', 'all', 'heroes', 'units']),
+            min,
+            max: pick(rng, [3, 10]),
+            start: pick(rng, [min, 0, 2]),
+            visibleTo: pick(rng, ['all', 'allies', 'dm']),
+            keep: pick(rng, ['battle', 'always']),
+            recovery: [],
+            fear: rng() < 0.5,
+            thresholds: Array.from({ length: randInt(rng, 3) }, (_, i) => ({
+                id: `t${i}`,
+                name: `t${i}`,
+                when: pick(rng, ['atLeast', 'atMost']),
+                value: pick(rng, [-1, 0, 2]),
+                effects: [
+                    pick(rng, [
+                        { kind: 'modifyStat', stat: 'armorClass', flat: -1 },
+                        { kind: 'modifyStat', stat: 'attackBonus', flat: -2 },
+                        { kind: 'modifyStat', stat: 'speed', flat: -5 },
+                        {
+                            kind: 'modifyStat',
+                            stat: 'scale',
+                            scale: other,
+                            flat: 1,
+                        },
+                        {
+                            kind: 'flag',
+                            flag: 'scaleChance',
+                            scale: other,
+                            percent: 10,
+                        },
+                    ]),
+                ],
+            })),
+        });
+
+        if (parsed.success) return parsed.data;
+    }
+
+    throw new Error('the generator found no valid scale');
+}
+
+/** Mechanics that change, read and check the scales they are generated with */
+function scaleRulesFor(
+    base: Ruleset,
+    seed: number,
+    rolls: 'player' | 'auto'
+): Ruleset {
+    const rng = mulberry32(seed * 104729);
+
+    const list = SCALE_IDS.slice(0, 1 + randInt(rng, 3)).map((id) =>
+        scaleOf(rng, id)
+    );
+
+    const mechanics: CustomMechanic[] = [];
+
+    const count = 1 + randInt(rng, 4);
+
+    for (let attempt = 0; attempt < 200 && mechanics.length < count; attempt++) {
+        const scale = pick(rng, SCALE_IDS);
+
+        const id = `s${mechanics.length}`;
+
+        const parsed = CustomMechanicSchema.safeParse({
+            id,
+            name: id,
+            enabled: true,
+            appliesTo: 'all',
+            ability: {
+                id,
+                name: id,
+                rolls,
+                trigger: pick(rng, [
+                    ...TRIGGERS.filter((t) => t.event !== 'moraleCheck'),
+                    {
+                        event: 'checkResolved',
+                        scale,
+                        result: 'any',
+                        whose: pick(rng, ['self', 'ally']),
+                    },
+                ]),
+                ...(rng() < 0.5 && {
+                    condition: {
+                        type: 'scaleAtLeast',
+                        who: 'self',
+                        scale,
+                        value: pick(rng, [-1, 0, 1]),
+                    },
+                }),
+                effects: Array.from({ length: 1 + randInt(rng, 2) }, () =>
+                    scaleEffectOf(rng)
+                ),
+            },
+        });
+
+        if (parsed.success) mechanics.push(parsed.data);
+    }
+
+    return {
+        ...base,
+        scales: { list },
+        customMechanics: { list: mechanics },
+    };
+}
+
+describe.each(Object.keys(SYSTEMS))('random scales on %s', (key) => {
+    it.each(['player', 'auto'] as const)(
+        '100 sets with %s rolls play five rounds',
+        async (rolls) => {
+            const failures: string[] = [];
+
+            let strikes = 0;
+
+            for (let seed = 1; seed <= SEEDS; seed++) {
+                const rules = scaleRulesFor(SYSTEMS[key], seed, rolls);
+
+                try {
+                    strikes += (await play(rules, seed)).strikes;
+                } catch (error) {
+                    failures.push(
+                        `seed ${seed}: ${(error as Error).stack?.split('\n').slice(0, 6).join(' ')} ${JSON.stringify([rules.scales.list, rules.customMechanics.list.map((m) => m.ability)])}`
+                    );
+                }
+            }
+
+            expect(failures.slice(0, 5), `${failures.length} failed`).toEqual(
+                []
+            );
+            expect(strikes).toBeGreaterThan(SEEDS);
         },
         60_000
     );
