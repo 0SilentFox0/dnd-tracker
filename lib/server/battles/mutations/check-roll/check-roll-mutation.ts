@@ -59,6 +59,15 @@ export async function checkRollMutation(
 
     const summons: SummonRequest[] = [];
 
+    const entryKey = (participantId: string, checkId: string) =>
+        `${participantId} ${checkId}`;
+
+    const openAtStart = new Set(
+        ctx.participants.flatMap((p) =>
+            openChecksOf(p).map((c) => entryKey(p.basicInfo.id, c.id))
+        )
+    );
+
     for (const { participantId, checkId, dice } of rolls) {
         const roller = participants.find(
             (p) => p.basicInfo.id === participantId
@@ -67,11 +76,17 @@ export async function checkRollMutation(
         const check =
             roller && openChecksOf(roller).find((c) => c.id === checkId);
 
-        if (!roller || !check)
+        if (
+            !roller ||
+            (!check && !openAtStart.has(entryKey(participantId, checkId)))
+        )
             throw new BattleRuleError('action_rejected', API_ERRORS.CHECK_STALE);
 
         if (!controls(ctx, roller))
             throw new BattleAccessError(403, API_ERRORS.CHECK_FORBIDDEN);
+
+        // an earlier roll of this request downed the roller
+        if (!check) continue;
 
         const result = resolveCheck(
             participants,

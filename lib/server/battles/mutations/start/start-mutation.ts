@@ -21,6 +21,7 @@ import {
     type AdvanceTurnInput,
 } from '@/lib/utils/battle/turn/advance-turn';
 import { losesTurn } from '@/lib/utils/battle/turn/mechanic-turn';
+import { planHolds } from '@/lib/utils/battle/turn/victory';
 
 /** A mechanic that downs or halts the first to act in the same call passes the turn on */
 function passLostFirstTurn(input: AdvanceTurnInput) {
@@ -81,6 +82,7 @@ export function createStartMutation(build = buildStartOrder) {
             scene: opening,
             map,
             rules: ctx.meta.rules,
+            hold: planHolds(ctx.meta.plan),
         });
 
         const bound = ctx.meta.plan

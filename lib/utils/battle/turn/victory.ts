@@ -13,6 +13,7 @@ import {
 } from '@/lib/utils/abilities/engine/core/participants';
 import { restoreCharm } from '@/lib/utils/abilities/engine/effects/charm';
 import { logFields } from '@/lib/utils/battle/log/lines';
+import { withoutCheckState } from '@/lib/utils/battle/turn/check-pause';
 import type { Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { BattleParticipant } from '@/types/battle';
@@ -163,7 +164,10 @@ export function completeBattle(
     const reviveHp = (p: BattleParticipant) =>
         rules.outOfCombat.persistResources ? 1 : p.combatStats.maxHp;
 
-    const restored = initiativeOrder.map(restoreCharm);
+    // nobody is left to answer a queued check
+    const restored = initiativeOrder.map((p) =>
+        withoutCheckState(restoreCharm(p))
+    );
 
     const keepDowned = !!ruleSystemOf(rules).conditions?.keepDownedAfterVictory;
 

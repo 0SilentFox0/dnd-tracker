@@ -1,0 +1,47 @@
+// @vitest-environment happy-dom
+import { cleanup, renderHook } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
+
+import '@/lib/test/install-systems';
+import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
+import { useCheckRoll } from '@/lib/hooks/battle/turn/useCheckRoll';
+import type { PendingCheck } from '@/types/battle-checks';
+
+const check: PendingCheck = {
+    id: 'c1',
+    ownerId: 'gob',
+    abilityKey: 'skill:s1:a',
+    effectIndex: 0,
+    event: { type: 'turnStart', actorId: 'gob' },
+    round: 1,
+    depth: 0,
+    dice: '1d10',
+    bonus: 0,
+    atLeast: 5,
+};
+
+const render = (status: 'active' | 'completed') => {
+    const { wrapper, battle } = fakeScene({ status });
+
+    for (const p of battle.initiativeOrder) p.battleData.pendingChecks = [check];
+
+    return renderHook(() => useCheckRoll(), { wrapper }).result.current;
+};
+
+describe('useCheckRoll', () => {
+    afterEach(cleanup);
+
+    it('offers the own roll and names the others while the battle goes on', () => {
+        const { mine, waitingFor } = render('active');
+
+        expect(mine.length).toBeGreaterThan(0);
+        expect(waitingFor.length).toBeGreaterThan(0);
+    });
+
+    it('shows nothing for a queue left in a finished battle', () => {
+        const { mine, waitingFor } = render('completed');
+
+        expect(mine).toEqual([]);
+        expect(waitingFor).toEqual([]);
+    });
+});

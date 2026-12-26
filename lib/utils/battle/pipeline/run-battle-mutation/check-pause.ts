@@ -29,6 +29,10 @@ const playsItself = (p: BattleParticipant): boolean =>
     berserkBonusOf(p) !== undefined ||
     p.battleData.forcedAction?.action === 'attackRandom';
 
+// by id: a reorder swaps who stands at the index, a newcomer only shifts it
+const idAt = (ps: readonly BattleParticipant[], index: number) =>
+    ps[index]?.basicInfo.id;
+
 /** Runs after every mutation: whoever closes the last check (a roll or a DM tool) lets the held turn go on. */
 export function settleCheckPause(
     loaded: LoadedBattle,
@@ -52,7 +56,8 @@ export function settleCheckPause(
 
     const moved =
         scene.round !== loaded.scene.round ||
-        scene.turnIndex !== loaded.scene.turnIndex ||
+        idAt(mutated.participants, scene.turnIndex) !==
+            idAt(loaded.participants, loaded.scene.turnIndex) ||
         scene.status !== loaded.scene.status;
 
     return hasOpenChecks(mutated.participants)

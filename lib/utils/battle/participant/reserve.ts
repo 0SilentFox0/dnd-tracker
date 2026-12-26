@@ -1,3 +1,4 @@
+import { withoutCheckState } from '@/lib/utils/battle/turn/check-pause';
 import { fromJson } from '@/lib/utils/common/json';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -35,7 +36,7 @@ export function returnedToReserve(p: BattleParticipant): BattleParticipant {
         ...battleData
     } = p.battleData;
 
-    return toReserve({ ...p, battleData });
+    return toReserve(withoutCheckState({ ...p, battleData }));
 }
 
 export function dropBattleFlag(

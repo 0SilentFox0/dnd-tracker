@@ -42,3 +42,13 @@ export function withTurnResume(
         };
     });
 }
+
+/** What a check queue leaves on a participant who is gone from the turn order. */
+export function withoutCheckState(p: BattleParticipant): BattleParticipant {
+    const { pendingChecks, turnResume, turnPausedAt, ...battleData } =
+        p.battleData;
+
+    return pendingChecks || turnResume || turnPausedAt !== undefined
+        ? { ...p, battleData }
+        : p;
+}

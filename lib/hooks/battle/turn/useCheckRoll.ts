@@ -1,5 +1,6 @@
 'use client';
 
+import { BattleStatus } from '@/lib/constants/battle';
 import { CONTROLLED_BY_DM } from '@/lib/constants/characters';
 import {
     useBattleSceneActions,
@@ -39,7 +40,12 @@ export function useCheckRoll(): {
 
     const { pending } = useBattleSceneStatus();
 
-    const open = (battle.initiativeOrder ?? []).flatMap((roller) =>
+    const rollers =
+        battle.status === BattleStatus.ACTIVE
+            ? (battle.initiativeOrder ?? [])
+            : [];
+
+    const open = rollers.flatMap((roller) =>
         openChecksOf(roller).map((check) => ({ roller, check }))
     );
 

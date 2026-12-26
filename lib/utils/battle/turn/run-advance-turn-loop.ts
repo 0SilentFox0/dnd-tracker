@@ -236,7 +236,8 @@ export function runAdvanceTurnLoop(
     let settled =
         !!params.resumeForced &&
         (!(current && playForcedTurn(st, env, current, current)) ||
-            !!verdict(st.order).result);
+            !!verdict(st.order).result ||
+            holdForChecks(st));
 
     while (!settled && st.attempts < maxAttempts) {
         st.attempts++;
@@ -313,7 +314,18 @@ function passTurnOnce(st: LoopState, env: LoopEnv, verdict: Verdict): boolean {
 
     const forced = active && playForcedTurn(st, env, next, started.participant);
 
-    return (active && !forced) || !!verdict(st.order).result;
+    if (!forced) return active || !!verdict(st.order).result;
+
+    return !!verdict(st.order).result || holdForChecks(st);
+}
+
+/** A forced attack opened a check: the turn ends after the answer. */
+function holdForChecks(st: LoopState): boolean {
+    if (!hasOpenChecks(st.order)) return false;
+
+    st.order = withTurnResume(st.order, st.index, 'advance');
+
+    return true;
 }
 
 /** Ends the turn at `st.index` and moves to the next one; true when a round has passed. */
