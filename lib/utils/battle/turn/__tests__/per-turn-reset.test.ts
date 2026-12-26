@@ -54,3 +54,81 @@ describe('once per turn outside the own turn', () => {
         });
     });
 });
+
+const limited = (key: string, limits: object) => ({
+    key,
+    limits,
+    trigger: { event: 'passive' },
+    effects: [],
+});
+
+/** `b` spends every limit on `a`'s turn; turns then pass until `turns` of them ended */
+const holdingAfter = (turns: number) => {
+    const b = named('b');
+
+    const spent = { battle: 1, round: 1, turn: 1 };
+
+    let order: BattleParticipant[] = [
+        named('a'),
+        named('c'),
+        {
+            ...b,
+            battleData: {
+                ...b.battleData,
+                resolvedAbilities: [
+                    limited('presence', { perTurn: 1, legendaryCost: 1 }),
+                    limited('aim', { perTurn: 1, untilOwnTurn: true }),
+                    limited('sneak', { perTurn: 1 }),
+                ] as never,
+                abilityUsage: {
+                    presence: spent,
+                    aim: spent,
+                    sneak: spent,
+                    'spell:hex': spent,
+                },
+            },
+        },
+    ];
+
+    let turnIndex = 0;
+
+    for (let i = 0; i < turns; i++) {
+        const out = advanceTurn({
+            participants: order,
+            pending: [],
+            scene: { turnIndex, round: 1, status: 'active', eventSeq: 0 },
+            rules: DEFAULT_RULES,
+            rng: () => 0.5,
+        } as never);
+
+        order = out.participants;
+        turnIndex = out.scene.turnIndex;
+    }
+
+    const usage = order.find((p) => p.basicInfo.id === 'b')!.battleData
+        .abilityUsage!;
+
+    return Object.fromEntries(
+        Object.entries(usage).map(([key, u]) => [key, u.turn])
+    );
+};
+
+describe('a limit that lasts until the own turn', () => {
+    it("stays spent after another creature's turn: legendary, flagged and spell limits", () => {
+        expect(holdingAfter(1)).toEqual({
+            presence: 1,
+            aim: 1,
+            sneak: 0,
+            'spell:hex': 1,
+        });
+    });
+
+    it("is free when the owner's own turn starts", () => {
+        expect(holdingAfter(2)).toEqual({
+            presence: 0,
+            aim: 0,
+            sneak: 0,
+            'spell:hex': 0,
+        });
+    });
+});

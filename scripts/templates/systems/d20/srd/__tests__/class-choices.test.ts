@@ -232,7 +232,7 @@ describe('class choices', () => {
             )?.abilities[0]
         ).toMatchObject({
             trigger: { event: 'hit', role: 'attacker' },
-            limits: { perTurn: 1 },
+            limits: { perTurn: 1, untilOwnTurn: true },
             effects: [
                 { kind: 'dealDamage', amount: '1d8', damageType: 'radiant' },
             ],

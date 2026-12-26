@@ -8,6 +8,7 @@ import { textRef } from '@/lib/i18n/text-ref';
 import { takesTurn } from '@/lib/utils/abilities/engine/core/participants';
 import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
 import { resetUsage } from '@/lib/utils/abilities/engine/core/usage';
+import { isSpellUsageKey } from '@/lib/utils/battle/spell/limits';
 import { pruneExpiredMapEffects } from '@/lib/utils/battle/fog/sensors';
 import { logFields } from '@/lib/utils/battle/log/lines';
 import { actionsPerTurnPool } from '@/lib/utils/battle/participant/helpers';
@@ -79,16 +80,30 @@ function clearDamageReductionUsed(
         p.battleData.damageReductionUsed
             ? {
                   ...p,
-                  battleData: { ...p.battleData, damageReductionUsed: undefined },
+                  battleData: {
+                      ...p.battleData,
+                      damageReductionUsed: undefined,
+                  },
               }
             : p
     );
 }
 
+/** Legendary actions, `untilOwnTurn` and spells ("available from your turn") wait for `turnStart` */
+function heldUntilOwnTurn(p: BattleParticipant): (key: string) => boolean {
+    const held = new Set(
+        p.battleData.resolvedAbilities
+            ?.filter((a) => a.limits?.legendaryCost || a.limits?.untilOwnTurn)
+            .map((a) => a.key)
+    );
+
+    return (key) => held.has(key) || isSpellUsageKey(key);
+}
+
 /** "Once per turn" limits used off the own turn are free again as soon as any turn ends */
 function restorePerTurnUses(order: BattleParticipant[]): BattleParticipant[] {
     return order.map((p) => {
-        const restored = resetUsage(p, 'turn');
+        const restored = resetUsage(p, 'turn', heldUntilOwnTurn(p));
 
         const { activeEffects } = restored.battleData;
 

@@ -1418,7 +1418,8 @@
                   ]
                 },
                 "limits": {
-                  "perTurn": 1
+                  "perTurn": 1,
+                  "untilOwnTurn": true
                 },
                 "effects": [
                   {
@@ -2544,7 +2545,8 @@
                       "role": "attacker"
                     },
                     "limits": {
-                      "perTurn": 1
+                      "perTurn": 1,
+                      "untilOwnTurn": true
                     },
                     "effects": [
                       {
@@ -3292,7 +3294,8 @@
                       "role": "attacker"
                     },
                     "limits": {
-                      "perTurn": 1
+                      "perTurn": 1,
+                      "untilOwnTurn": true
                     },
                     "effects": [
                       {

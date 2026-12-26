@@ -11,6 +11,8 @@ import type { LogLine } from '@/types/text';
 
 export const spellUsageKey = (spellId: string) => `spell:${spellId}`;
 
+export const isSpellUsageKey = (key: string) => key.startsWith('spell:');
+
 export type SpellLimitBlock =
     | { reason: 'recharge'; min: 4 | 5 | 6 }
     | { reason: 'untilTurn' }

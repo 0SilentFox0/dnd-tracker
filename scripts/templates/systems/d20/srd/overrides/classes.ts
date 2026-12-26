@@ -349,7 +349,7 @@ export const CLASS_FEATURE_OVERRIDES: Record<
                 { type: 'hasMark', who: 'self', markId: 'reckless' },
             ],
         },
-        limits: { perTurn: 1 },
+        limits: { perTurn: 1, untilOwnTurn: true },
         effects: [
             {
                 kind: 'dealDamage',

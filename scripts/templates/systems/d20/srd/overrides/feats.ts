@@ -326,7 +326,7 @@ export const FEAT_MECHANICS: Record<string, FeatMechanics> = {
                 name: 'Peerless Aim',
                 core: {
                     trigger: { event: 'passive' },
-                    limits: { perTurn: 1 },
+                    limits: { perTurn: 1, untilOwnTurn: true },
                     effects: [
                         rollMod({
                             roll: 'attack',

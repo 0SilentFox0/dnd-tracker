@@ -138,14 +138,18 @@ export function applyRollUses(
 
 export function resetUsage(
     p: BattleParticipant,
-    scope: 'round' | 'turn'
+    scope: 'round' | 'turn',
+    keep?: (key: string) => boolean
 ): BattleParticipant {
     const usage = p.battleData.abilityUsage;
 
     if (!usage) return p;
 
     const next = Object.fromEntries(
-        Object.entries(usage).map(([k, u]) => [k, { ...u, [scope]: 0 }])
+        Object.entries(usage).map(([k, u]) => [
+            k,
+            keep?.(k) ? u : { ...u, [scope]: 0 },
+        ])
     );
 
     return { ...p, battleData: { ...p.battleData, abilityUsage: next } };

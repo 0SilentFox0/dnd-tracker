@@ -122,7 +122,7 @@ export const MASTERY_FEATURES: Record<
 
 const strike = (damageType: string): AbilityCore => ({
     trigger: { event: 'hit', role: 'attacker' },
-    limits: { perTurn: 1 },
+    limits: { perTurn: 1, untilOwnTurn: true },
     effects: [
         {
             kind: 'dealDamage',

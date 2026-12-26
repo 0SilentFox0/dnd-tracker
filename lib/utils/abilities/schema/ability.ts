@@ -3,9 +3,7 @@ import { z } from 'zod';
 import { FormulaSchema, ScaleSchema } from './common';
 import { ConditionSchema } from './conditions';
 import { effectIssues } from './effect-issues';
-import {
-    EffectSchema,
-} from './effects';
+import { EffectSchema } from './effects';
 import { AbilityKeySchema } from './effects-flag';
 import { AbilityParamsSchema } from './params';
 import { PASSIVE_LIMIT_KINDS } from './passive-limits';
@@ -29,12 +27,16 @@ const limitFlagSchemas = Object.fromEntries(
 >;
 
 const isLimitFlagSet = (limits: object | undefined) =>
-    LIMIT_FLAGS.some((f) => (limits as Record<string, unknown> | undefined)?.[f.id]);
+    LIMIT_FLAGS.some(
+        (f) => (limits as Record<string, unknown> | undefined)?.[f.id]
+    );
 
 export const LimitsSchema = z.object({
     perBattle: z.number().int().min(1).optional(),
     perRound: z.number().int().min(1).optional(),
     perTurn: z.number().int().min(1).optional(),
+    /** `perTurn` comes back at the owner's turn, not after every turn */
+    untilOwnTurn: z.literal(true).optional(),
     perRest: z
         .object({
             rest: z.enum(['short', 'long']),
