@@ -5,6 +5,7 @@ import { X } from 'lucide-react';
 
 import { FieldRenderer } from '../fields/FieldRenderer';
 import { ForeignSaveNote } from '../fields/ForeignSaveNote';
+import { useScaleDefaults } from '../fields/scale-options';
 import { useAbilityEditor } from './editor-context';
 
 import { Button } from '@/components/ui/button';
@@ -98,18 +99,17 @@ function ConditionGroup({
                         onChange: (next) =>
                             actions.onChange({
                                 ...condition,
-                                conditions: condition.conditions.map(
-                                    (x, j) => (j === i ? next : x)
+                                conditions: condition.conditions.map((x, j) =>
+                                    j === i ? next : x
                                 ),
                             }),
                         onRemove: () =>
                             condition.conditions.length > 1
                                 ? actions.onChange({
                                       ...condition,
-                                      conditions:
-                                          condition.conditions.filter(
-                                              (_, j) => j !== i
-                                          ),
+                                      conditions: condition.conditions.filter(
+                                          (_, j) => j !== i
+                                      ),
                                   })
                                 : actions.onRemove(),
                     }}
@@ -150,6 +150,8 @@ export function ConditionEditor({
 
     const { offers } = useAbilityComposition(useAbilityEditor().campaignId);
 
+    const withScale = useScaleDefaults();
+
     const typeOptions = Object.keys(CONDITION_REGISTRY)
         .filter((value) => offers(value) || value === condition.type)
         .map((value) => ({
@@ -168,7 +170,9 @@ export function ConditionEditor({
                         value={condition.type}
                         options={typeOptions}
                         onValueChange={(t) =>
-                            actions.onChange(defaultFor(t as Condition['type']))
+                            actions.onChange(
+                                withScale(defaultFor(t as Condition['type']))
+                            )
                         }
                     />
                 </div>

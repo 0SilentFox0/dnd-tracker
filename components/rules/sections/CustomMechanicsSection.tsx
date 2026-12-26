@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 
@@ -7,7 +8,9 @@ import { ConflictNotes } from '../mechanics/ConflictNotes';
 import { MechanicList } from '../mechanics/MechanicList';
 import { RulesSection } from '../RulesSection';
 
+import { DraftScalesProvider } from '@/components/abilities/fields/scale-options';
 import { LoadingState } from '@/components/common/states';
+import { HudSegmented } from '@/components/hud';
 import type { RulesFormState } from '@/lib/hooks/campaigns';
 import { useCustomMechanics } from '@/lib/hooks/mechanics';
 
@@ -26,8 +29,21 @@ const MechanicPreviewPanel = dynamic(
     { loading }
 );
 
+const ScalesPanel = dynamic(
+    () => import('../scales/ScalesPanel').then((m) => m.ScalesPanel),
+    { loading }
+);
+
+const TABS = ['mechanics', 'scales'] as const;
+
 export function CustomMechanicsSection({ form }: { form: RulesFormState }) {
     const t = useTranslations('rules.customMechanics');
+
+    const tt = useTranslations('rulesBuilder.scales.tabs');
+
+    const tm = useTranslations('rules.mechanics.customMechanics');
+
+    const [tab, setTab] = useState<(typeof TABS)[number]>('mechanics');
 
     const mechanics = useCustomMechanics(form);
 
@@ -35,34 +51,56 @@ export function CustomMechanicsSection({ form }: { form: RulesFormState }) {
 
     return (
         <RulesSection mechanic="customMechanics">
-            <div className="@container space-y-4 py-3">
-                <MechanicList mechanics={mechanics} />
-                {selected ? (
-                    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 border-t border-hud-accent/15 pt-4 @3xl:grid-cols-[minmax(0,1fr)_16rem]">
-                        <div className="min-w-0 space-y-3">
-                            <ConflictNotes
-                                conflicts={conflicts.filter((c) =>
-                                    c.mechanicIds.includes(selected.id)
-                                )}
-                            />
-                            <MechanicEditor
-                                key={selected.id}
-                                campaignId={form.campaignId}
-                                mechanic={selected}
-                                issues={issuesOf(selected)}
-                                actions={actions}
-                            />
-                        </div>
-                        <MechanicPreviewPanel
-                            key={selected.id}
-                            mechanic={selected}
-                            rules={form.data}
-                        />
-                    </div>
-                ) : (
-                    <p className="text-sm text-hud-muted">{t('empty')}</p>
-                )}
-            </div>
+            <DraftScalesProvider value={form.data.scales.list}>
+                <div className="@container space-y-4 py-3">
+                    <HudSegmented
+                        id="rules-mechanics-tab"
+                        label={tm('label')}
+                        value={tab}
+                        options={TABS.map((value) => ({
+                            value,
+                            label: tt(value),
+                        }))}
+                        onValueChange={setTab}
+                    />
+                    {tab === 'scales' ? (
+                        <ScalesPanel form={form} />
+                    ) : (
+                        <>
+                            <MechanicList mechanics={mechanics} />
+                            {selected ? (
+                                <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 border-t border-hud-accent/15 pt-4 @3xl:grid-cols-[minmax(0,1fr)_16rem]">
+                                    <div className="min-w-0 space-y-3">
+                                        <ConflictNotes
+                                            conflicts={conflicts.filter((c) =>
+                                                c.mechanicIds.includes(
+                                                    selected.id
+                                                )
+                                            )}
+                                        />
+                                        <MechanicEditor
+                                            key={selected.id}
+                                            campaignId={form.campaignId}
+                                            mechanic={selected}
+                                            issues={issuesOf(selected)}
+                                            actions={actions}
+                                        />
+                                    </div>
+                                    <MechanicPreviewPanel
+                                        key={selected.id}
+                                        mechanic={selected}
+                                        rules={form.data}
+                                    />
+                                </div>
+                            ) : (
+                                <p className="text-sm text-hud-muted">
+                                    {t('empty')}
+                                </p>
+                            )}
+                        </>
+                    )}
+                </div>
+            </DraftScalesProvider>
         </RulesSection>
     );
 }

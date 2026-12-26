@@ -8,6 +8,7 @@ import { useAbilityEditor, useFieldErrors } from '../editor/editor-context';
 import { FieldErrors } from '../editor/FieldErrors';
 import { FieldRenderer } from '../fields/FieldRenderer';
 import { ForeignSaveNote } from '../fields/ForeignSaveNote';
+import { useScaleDefaults } from '../fields/scale-options';
 import { SectionShell } from './SectionShell';
 
 import { Label } from '@/components/ui/label';
@@ -41,6 +42,8 @@ export function TriggerSection({
     const { campaignId, grantContext } = useAbilityEditor();
 
     const { offers } = useAbilityComposition(campaignId);
+
+    const withScale = useScaleDefaults();
 
     const checkOnly =
         useContext(MechanicScopeContext) && hasCheck(ability.effects);
@@ -80,7 +83,12 @@ export function TriggerSection({
                     groups={groups}
                     onValueChange={(event) =>
                         onChange(
-                            changeTriggerEvent(ability, event as TriggerEvent)
+                            withScale(
+                                changeTriggerEvent(
+                                    ability,
+                                    event as TriggerEvent
+                                )
+                            )
                         )
                     }
                 />

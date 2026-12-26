@@ -19,6 +19,7 @@ import {
 import { type Ruleset, type RulesetPatch } from '@/lib/utils/rules';
 import { editViewOf } from '@/lib/utils/rules/builder/edit-view';
 import { CustomMechanicSchema } from '@/lib/utils/rules/mechanics/custom-mechanics';
+import { ScaleSchema } from '@/lib/utils/rules/scales/schema';
 import type { CampaignRulesView } from '@/types/campaign/campaigns';
 
 export interface RulesFormState {
@@ -128,6 +129,9 @@ const hasBrokenMechanic = (data: Ruleset | undefined): boolean =>
         (m) => CustomMechanicSchema.safeParse(m).success
     );
 
+const hasBrokenScale = (data: Ruleset | undefined): boolean =>
+    !data?.scales.list.every((s) => ScaleSchema.safeParse(s).success);
+
 export function useRulesForm(
     campaignId: string,
     opts?: RulesFormOptions
@@ -176,7 +180,8 @@ export function useRulesForm(
             : null;
 
     const invalid =
-        dirtyKeys.includes('customMechanics') && hasBrokenMechanic(data);
+        (dirtyKeys.includes('customMechanics') && hasBrokenMechanic(data)) ||
+        (dirtyKeys.includes('scales') && hasBrokenScale(data));
 
     const save = async () => {
         if (!data || dirtyKeys.length === 0) return true;

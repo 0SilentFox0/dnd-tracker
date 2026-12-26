@@ -7,6 +7,7 @@ import type { AbilitySectionProps } from '../editor/AbilityPanel';
 import { useAbilityEditor } from '../editor/editor-context';
 import { FieldErrors } from '../editor/FieldErrors';
 import { NestedEffectsEditor } from '../editor/NestedEffectsEditor';
+import { useScaleDefaults } from '../fields/scale-options';
 import { EffectCard } from '../flow/EffectCard';
 import { sectionId, SectionShell } from './SectionShell';
 
@@ -24,6 +25,8 @@ export function EffectsSection({
     const { campaignId, errorsByPath } = useAbilityEditor();
 
     const { kinds } = useAbilityComposition(campaignId);
+
+    const withScale = useScaleDefaults();
 
     const frame = useRef<number>(undefined);
 
@@ -63,7 +66,9 @@ export function EffectsSection({
                 limits={{ min: 0 }}
                 labels={{ add: t('add') }}
                 create={() =>
-                    newEffect(kinds(ability.trigger)[0], ability.trigger)
+                    withScale(
+                        newEffect(kinds(ability.trigger)[0], ability.trigger)
+                    )
                 }
                 onChange={change}
                 renderCard={({ effect, path: p, actions }) => (

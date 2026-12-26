@@ -11,6 +11,8 @@ export interface AbilityEditorContextValue {
     classColumns?: readonly OwnerColumn[];
     itemCharges?: boolean;
     grantContext?: boolean;
+    /** Narrows the stats a `modifyStat` offers, for a scale threshold */
+    offersStat?: (stat: string) => boolean;
     performChoices?: {
         attacks: readonly { name: string }[];
         spells: readonly { id: string; name: string }[];

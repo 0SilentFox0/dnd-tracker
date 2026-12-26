@@ -10,6 +10,7 @@ import { FlagEditor } from '../effect-renderers/FlagEditor';
 import { ConditionField } from '../fields/ConditionField';
 import { FieldRenderer } from '../fields/FieldRenderer';
 import { ForeignSaveNote } from '../fields/ForeignSaveNote';
+import { useScaleDefaults } from '../fields/scale-options';
 import { CheckEditor } from './CheckEditor';
 
 import { localizeField } from '@/components/abilities/fields/registry-labels';
@@ -97,8 +98,7 @@ function UnknownEffect({
 const NESTING_KINDS: readonly string[] = ['when', 'randomOf', 'check'];
 
 const isVisible = (field: FieldMeta, effect: Effect) =>
-    !field.visibleWhen ||
-    field.visibleWhen(effect as Record<string, unknown>);
+    !field.visibleWhen || field.visibleWhen(effect as Record<string, unknown>);
 
 function EffectBody({
     effect,
@@ -152,9 +152,7 @@ function EffectBody({
         );
 
     return EFFECT_REGISTRY[effect.kind as EffectKind].fields
-        .filter(
-            (f) => isVisible(f, effect) && offer.offersField(f, effect)
-        )
+        .filter((f) => isVisible(f, effect) && offer.offersField(f, effect))
         .map((f) => (
             <FieldRenderer
                 key={f.name}
@@ -190,6 +188,8 @@ export function EffectCard({
     const kindErrors = errorsByPath[`${path}.kind`] ?? [];
 
     const offer = useAbilityComposition(campaignId);
+
+    const withScale = useScaleDefaults();
 
     const schoolFlag =
         effect.kind === 'flag' && effect.flag === 'spellTargeting';
@@ -238,11 +238,13 @@ export function EffectCard({
                             extraKinds.some((x) => x.value === k)
                                 ? actions.onSwitchKind?.(k)
                                 : actions.onChange(
-                                      offer.changeKind(
-                                          effect,
-                                          k as EffectKind,
-                                          trigger,
-                                          t('defaultNote')
+                                      withScale(
+                                          offer.changeKind(
+                                              effect,
+                                              k as EffectKind,
+                                              trigger,
+                                              t('defaultNote')
+                                          )
                                       )
                                   )
                         }

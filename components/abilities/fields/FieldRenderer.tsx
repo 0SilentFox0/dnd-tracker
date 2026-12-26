@@ -12,6 +12,7 @@ import { NumberField } from './NumberField';
 import { NumberListField } from './NumberListField';
 import { SaveAbilityField } from './SaveAbilityField';
 import { SaveEndsField } from './SaveEndsField';
+import { ScaleSelectField } from './ScaleSelectField';
 import { SelectInput } from './SelectInput';
 import { SpellPickerField } from './SpellPickerField';
 import { SpellSchoolField } from './SpellSchoolField';
@@ -133,6 +134,8 @@ export function FieldRenderer({
                 return <SaveAbilityField {...props} />;
             case 'match':
                 return <MatchField {...props} />;
+            case 'scale':
+                return <ScaleSelectField {...props} />;
             case 'unit':
                 return <UnitPickerField {...props} />;
             default:

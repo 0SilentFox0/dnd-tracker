@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import { useAbilityEditor } from '@/components/abilities/editor/editor-context';
 import { FieldRenderer } from '@/components/abilities/fields/FieldRenderer';
+import { useScaleDefaults } from '@/components/abilities/fields/scale-options';
 import { useAbilityComposition } from '@/lib/hooks/abilities/useAbilityComposition';
 import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { getAtPath, setAtPath } from '@/lib/utils/abilities/editor-paths';
@@ -35,6 +36,8 @@ export function FlagEditor({
         useAbilityEditor().campaignId
     );
 
+    const withScale = useScaleDefaults();
+
     const flagOptions = (
         flags.includes(effect.flag) ? flags : [effect.flag, ...flags]
     ).map((value) => ({ value, label: tr(`flags.${value}.label`) }));
@@ -54,7 +57,7 @@ export function FlagEditor({
         onChange({
             kind: 'flag',
             flag: next,
-            ...FLAG_DEFAULTS[next],
+            ...withScale(FLAG_DEFAULTS[next]),
             ...(effect.target && { target: effect.target }),
             ...(effect.duration && { duration: effect.duration }),
         } as Effect);
