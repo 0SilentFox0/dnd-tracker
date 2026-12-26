@@ -305,8 +305,6 @@ function applyStartOfBattleAndSort(
 
     const order = firstTurn.participants;
 
-    allTriggerMessages.push(...firstTurn.messages);
-
     const triggerLogEntries: BattleAction[] = [];
 
     const entry = (
@@ -347,6 +345,18 @@ function applyStartOfBattleAndSort(
                 'psychology-start',
                 battleStart.psychology.lines,
                 battleStart.psychology.targets
+            )
+        );
+
+    if (firstTurn.messages.length > 0)
+        triggerLogEntries.push(
+            entry(
+                'triggers-turn',
+                [
+                    textRef('battleLog.triggers.turnStart'),
+                    ...firstTurn.messages,
+                ],
+                []
             )
         );
 
