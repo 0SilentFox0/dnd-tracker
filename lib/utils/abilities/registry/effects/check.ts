@@ -65,16 +65,22 @@ export function settleCheck(
 
     const passed = total >= check.atLeast;
 
+    const minus = check.bonus < 0;
+
+    const key = `${passed ? 'checkSuccess' : 'checkFail'}${minus ? 'Minus' : ''}`;
+
     const result: EffectApplyResult = {
         participants: i.participants,
         messages: [
-            textRef(`abilityText.log.${passed ? 'checkSuccess' : 'checkFail'}`, {
+            textRef(`abilityText.log.${key}`, {
                 ability: i.ability.name,
                 name:
                     findParticipant(i.participants, roll.rollerId)?.basicInfo
                         .name ?? roll.rollerId,
                 roll: sum,
-                bonus: check.bonus,
+                ...(minus
+                    ? { penalty: -check.bonus }
+                    : { bonus: check.bonus }),
                 total,
                 atLeast: check.atLeast,
                 auto: roll.auto ? 'yes' : '',

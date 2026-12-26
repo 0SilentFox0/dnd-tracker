@@ -18,6 +18,7 @@ import {
 import { DESKTOP_QUERY, useMediaQuery } from '@/lib/hooks/common';
 import { cn } from '@/lib/utils';
 import { diceSlots } from '@/lib/utils/common/dice';
+import { signed } from '@/lib/utils/common/format/format';
 
 type View = ReturnType<typeof useCheckRoll>;
 
@@ -140,7 +141,7 @@ function RollWindow({
                     {t('need', { target: check.atLeast })}
                     {check.bonus !== 0 && (
                         <span className="ml-2 text-[var(--hud-muted)]">
-                            {t('bonus', { bonus: check.bonus })}
+                            {t('bonus', { bonus: signed(check.bonus) })}
                         </span>
                     )}
                 </p>

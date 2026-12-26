@@ -60,7 +60,9 @@
       "full": "🫧 {ability}: {target} не вдається проковтнути, місця немає"
     },
     "checkSuccess": "🎲 {ability}: {name} кидає {roll} + {bonus} = {total} проти {atLeast} — успіх{auto, select, yes { (автокидок)} other {}}",
+    "checkSuccessMinus": "🎲 {ability}: {name} кидає {roll} - {penalty} = {total} проти {atLeast} — успіх{auto, select, yes { (автокидок)} other {}}",
     "checkFail": "🎲 {ability}: {name} кидає {roll} + {bonus} = {total} проти {atLeast} — провал{auto, select, yes { (автокидок)} other {}}",
+    "checkFailMinus": "🎲 {ability}: {name} кидає {roll} - {penalty} = {total} проти {atLeast} — провал{auto, select, yes { (автокидок)} other {}}",
     "checkSuccessHidden": "🎲 {ability}: {name} — успіх{auto, select, yes { (автокидок)} other {}}",
     "checkFailHidden": "🎲 {ability}: {name} — провал{auto, select, yes { (автокидок)} other {}}",
     "checkQueueFull": "{ability}: у {name} забагато відкритих перевірок, нову пропущено",

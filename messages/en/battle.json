@@ -560,7 +560,7 @@
     "title": "Roll: {name}",
     "roller": "{name} rolls",
     "need": "Need {target} or more",
-    "bonus": "Bonus +{bonus}",
+    "bonus": "Bonus {bonus}",
     "auto": "Auto-roll",
     "autoAll": "Auto-roll for all of mine",
     "submit": "Confirm",

@@ -44,10 +44,15 @@ const CORE_SECRETS: readonly LogSecret[] = [
     own('battleLog.reaction.turnedMiss', 'target', 'defense'),
     own('battleLog.spellFx.zoneAttack', 'target', 'ac'),
     own('battleActions.spell.attack', 'name', 'ac'),
-    ...(['checkSuccess', 'checkFail'] as const).map((key) => ({
-        ...own(`abilityText.log.${key}`, 'name', 'roll', 'bonus', 'total', 'atLeast'),
-        as: `abilityText.log.${key}Hidden`,
-    })),
+    ...(['checkSuccess', 'checkFail'] as const).flatMap((key) =>
+        [
+            ['', 'bonus'],
+            ['Minus', 'penalty'],
+        ].map(([suffix, term]) => ({
+            ...own(`abilityText.log.${key}${suffix}`, 'name', 'roll', term!, 'total', 'atLeast'),
+            as: `abilityText.log.${key}Hidden`,
+        }))
+    ),
     own('abilityText.log.revive', 'target', 'hp'),
     own('abilityText.log.tempHp', 'target', 'amount'),
     own('abilityText.log.hotTemp', 'target', 'amount'),

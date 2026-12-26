@@ -46,7 +46,12 @@ vi.mock('@/lib/hooks/battle/scene/context/useBattleScene', () => ({
     useBattleSceneStatus: () => ({ pending: new Set() }),
 }));
 
-const creature = (id: string, controlledBy: string, dice = '1d20') => ({
+const creature = (
+    id: string,
+    controlledBy: string,
+    dice = '1d20',
+    bonus = 2
+) => ({
     basicInfo: { id, name: id, controlledBy },
     combatStats: { status: 'active', currentHp: 5 },
     battleData: {
@@ -55,7 +60,7 @@ const creature = (id: string, controlledBy: string, dice = '1d20') => ({
                 id: `k-${id}`,
                 abilityKey: 'a',
                 dice,
-                bonus: 2,
+                bonus,
                 atLeast: 15,
                 fallback: { name: 'Courage' },
             },
@@ -93,6 +98,16 @@ describe('CheckRollDialog', () => {
         expect(state.mutate).toHaveBeenCalledWith({
             rolls: [{ participantId: 'hero', checkId: 'k-hero', dice: [17] }],
         });
+    });
+
+    it('keeps the sign of a negative bonus in the window', () => {
+        state.scene = scene(PLAYER, creature('hero', 'u', '1d20', -1));
+
+        render(<CheckRollDialog />);
+
+        expect(
+            screen.getByText('battle.checkRoll.bonus {"bonus":"-1"}')
+        ).toBeTruthy();
     });
 
     it('the auto button asks the server to roll', () => {
