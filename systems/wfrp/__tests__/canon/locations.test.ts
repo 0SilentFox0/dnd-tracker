@@ -54,7 +54,7 @@ const attack = (
 
 const disarmedBy = (side: 'left' | 'right' | undefined) => {
     const crit = {
-        ...rollCrit('arm', WFRP_RULES, () => 0, 1, 0, side),
+        ...rollCrit('arm', WFRP_RULES, () => 0, { preset: 1, side }),
         markers: ['disarmed'],
     };
 
@@ -107,11 +107,11 @@ describe('canon: left and right hit locations (p164)', () => {
     });
 
     it('the crit result remembers the side of an arm or leg only', () => {
-        expect(rollCrit('arm', WFRP_RULES, () => 0, 1, 0, 'left').side).toBe(
+        expect(rollCrit('arm', WFRP_RULES, () => 0, { preset: 1, side: 'left' }).side).toBe(
             'left'
         );
         expect(
-            rollCrit('body', WFRP_RULES, () => 0, 1, 0, 'left').side
+            rollCrit('body', WFRP_RULES, () => 0, { preset: 1, side: 'left' }).side
         ).toBeUndefined();
     });
 

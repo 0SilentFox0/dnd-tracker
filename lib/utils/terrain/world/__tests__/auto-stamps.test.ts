@@ -52,10 +52,10 @@ const forested = () => {
 
 describe('scatterAutoStamps world scale', () => {
     it('places about scale squared more stamps for the same masks and scene', () => {
-        const base = scatterAutoStamps(forested(), size, 1, 'color', 1).length;
+        const base = scatterAutoStamps(forested(), size, 1, 'color', { worldScale: 1 }).length;
 
         for (const scale of [2, 3] as const) {
-            const n = scatterAutoStamps(forested(), size, 1, 'color', scale).length;
+            const n = scatterAutoStamps(forested(), size, 1, 'color', { worldScale: scale }).length;
 
             expect(n / base).toBeGreaterThan(scale * scale * 0.9);
             expect(n / base).toBeLessThan(scale * scale * 1.1);
@@ -148,7 +148,7 @@ describe('scatterAutoStamps schematic look', () => {
     };
 
     it('keeps the pre-carpet list', () => {
-        const out = scatterAutoStamps(world(), { w: 1536, h: 1024 }, 7, 'color', 1, 'schematic');
+        const out = scatterAutoStamps(world(), { w: 1536, h: 1024 }, 7, 'color', { worldScale: 1, look: 'schematic' });
 
         expect(out).toHaveLength(7664);
         expect(out.slice(0, 20).map((a) => `${a.kind}:${a.v}:${a.x.toFixed(2)}:${a.y.toFixed(2)}:${a.s.toFixed(3)}`)).toEqual(SCHEMATIC_HEAD);

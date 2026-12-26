@@ -351,8 +351,7 @@ describe('W8 tails: rolled crit marker duration', () => {
         const r = rollCrit(
             'body',
             rulesWith({ type: 'marker', key: 'winded', roundsDice: '1d10' }),
-            () => 0.5,
-            50
+            () => 0.5, { preset: 50 }
         );
 
         expect(r.markerRounds?.winded).toBeGreaterThanOrEqual(1);
@@ -370,11 +369,7 @@ describe('W8 tails: rolled crit marker duration', () => {
                     key: 'winded',
                     roundsDice: '1d10-TB',
                 }),
-                () => 0,
-                50,
-                0,
-                undefined,
-                9
+                () => 0, { preset: 50, tb: 9 }
             );
 
             expect(r.markerRounds?.winded).toBe(1);

@@ -212,15 +212,24 @@ export function assertTargetsFound(
         throw ruleErrorOf('invalid_target', found.error);
 }
 
+interface CastActors {
+    data: SpellRequestData;
+    order: BattleParticipant[];
+    caster: BattleParticipant;
+}
+
+interface CastChoice {
+    spell: Spellcast;
+    source: SpellSource;
+    castLevel: number | undefined;
+    system?: SystemSlot;
+    unseen: ReadonlySet<string>;
+}
+
 export function resolveCastTargets(
     ctx: BattleMutationContext,
-    data: SpellRequestData,
-    order: BattleParticipant[],
-    caster: BattleParticipant,
-    spell: Spellcast,
-    source: SpellSource,
-    castLevel: number | undefined,
-    { system, unseen }: { system?: SystemSlot; unseen: ReadonlySet<string> }
+    { data, order, caster }: CastActors,
+    { spell, source, castLevel, system, unseen }: CastChoice
 ): Resolution {
     const { definition } = spell;
 

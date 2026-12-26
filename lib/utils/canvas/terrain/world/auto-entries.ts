@@ -75,4 +75,4 @@ export function autoStampEntries(
 
 /** The automatic stamps of a world, ready for the batch. */
 export const scatterColumns = (set: MaskSet, { size, seed, style, worldScale, look, tone }: ScatterParams, blurred?: BlurredChannel): AutoColumns =>
-    packAutoStamps(autoStampEntries(scatterAutoStamps(set, size, seed, style, worldScale, look, tone, blurred), size, style, worldScale, tone));
+    packAutoStamps(autoStampEntries(scatterAutoStamps(set, size, seed, style, { worldScale, look, tone, blurred }), size, style, worldScale, tone));

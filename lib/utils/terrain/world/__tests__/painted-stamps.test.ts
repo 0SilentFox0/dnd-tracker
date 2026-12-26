@@ -25,11 +25,11 @@ const land = (...extra: [WorldChannel, number?][]) => {
     return set;
 };
 
-const cats = (set: MaskSet) => new Set(scatterAutoStamps(set, size, 3, 'color', 1, 'painted').map((s) => s.cat));
+const cats = (set: MaskSet) => new Set(scatterAutoStamps(set, size, 3, 'color', { worldScale: 1, look: 'painted' }).map((s) => s.cat));
 
 describe('scatterAutoStamps painted', () => {
     it('every stamp carries a catalog category with variants', () => {
-        const out = scatterAutoStamps(land(['forest'], ['mount', 200]), size, 3, 'color', 1, 'painted');
+        const out = scatterAutoStamps(land(['forest'], ['mount', 200]), size, 3, 'color', { worldScale: 1, look: 'painted' });
 
         expect(out.length).toBeGreaterThan(0);
         expect(out.every((s) => s.cat && [...PAINTED_CATEGORIES, ...CARPET_CATEGORIES].includes(s.cat))).toBe(true);
@@ -51,7 +51,7 @@ describe('scatterAutoStamps painted', () => {
     });
 
     it('solid mountains give no ranges; hills come from the hills mask', () => {
-        const solid = scatterAutoStamps(land(['mount']), size, 3, 'color', 1, 'painted');
+        const solid = scatterAutoStamps(land(['mount']), size, 3, 'color', { worldScale: 1, look: 'painted' });
 
         expect(solid.length).toBeGreaterThan(0);
         expect(solid.some((s) => s.cat === 'mountain-range')).toBe(false);
@@ -60,8 +60,8 @@ describe('scatterAutoStamps painted', () => {
     });
 
     it('is deterministic', () => {
-        expect(scatterAutoStamps(land(['forest'], ['mount', 200]), size, 3, 'color', 1, 'painted')).toEqual(
-            scatterAutoStamps(land(['forest'], ['mount', 200]), size, 3, 'color', 1, 'painted')
+        expect(scatterAutoStamps(land(['forest'], ['mount', 200]), size, 3, 'color', { worldScale: 1, look: 'painted' })).toEqual(
+            scatterAutoStamps(land(['forest'], ['mount', 200]), size, 3, 'color', { worldScale: 1, look: 'painted' })
         );
     });
 });
@@ -85,16 +85,16 @@ describe('autoStampEntries painted', () => {
 
 describe('painted grading data', () => {
     it('painted stamps carry the biome tint and the autumn flag; schematic ones do not', () => {
-        const desert = scatterAutoStamps(land(['forest'], ['desert']), size, 3, 'color', 1, 'painted');
+        const desert = scatterAutoStamps(land(['forest'], ['desert']), size, 3, 'color', { worldScale: 1, look: 'painted' });
 
         expect(desert.length).toBeGreaterThan(0);
         expect(desert.every((s) => s.tint && s.autumn === false)).toBe(true);
-        expect(scatterAutoStamps(land(['forest']), size, 3, 'color', 1, 'painted').every((s) => s.autumn)).toBe(true);
-        expect(scatterAutoStamps(land(['forest']), size, 3, 'color', 1, 'schematic').every((s) => !s.tint)).toBe(true);
+        expect(scatterAutoStamps(land(['forest']), size, 3, 'color', { worldScale: 1, look: 'painted' }).every((s) => s.autumn)).toBe(true);
+        expect(scatterAutoStamps(land(['forest']), size, 3, 'color', { worldScale: 1, look: 'schematic' }).every((s) => !s.tint)).toBe(true);
     });
 
     it('jungle gives palms and the entry grade is 1 for legacy categories', () => {
-        const jungle = scatterAutoStamps(land(['forest'], ['jungle']), size, 3, 'color', 1, 'painted');
+        const jungle = scatterAutoStamps(land(['forest'], ['jungle']), size, 3, 'color', { worldScale: 1, look: 'painted' });
 
         expect([...new Set(jungle.map((s) => s.cat))].every((c) => ['jungle-tree', 'palm', 'wm-tree-tropical'].includes(c as string))).toBe(true);
         expect([0.4, 1]).toContain(autoStampEntries(jungle.slice(0, 1), size, 'color', 1)[0].grade);

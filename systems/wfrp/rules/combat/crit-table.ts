@@ -53,19 +53,27 @@ export function rollCrit(
     location: HitLocation,
     rules: Pick<Ruleset, 'tables'>,
     rng: Rng,
-    presetRoll?: number,
-    /** +10 per Wound beyond what dropped the target to 0 (p171) */
-    bonus = 0,
-    side?: HitSide,
-    tb = 0,
-    keepBetter = false
+    {
+        preset,
+        bonus = 0,
+        side,
+        tb = 0,
+        keepBetter = false,
+    }: {
+        preset?: number;
+        /** +10 per Wound beyond what dropped the target to 0 (p171) */
+        bonus?: number;
+        side?: HitSide;
+        tb?: number;
+        keepBetter?: boolean;
+    } = {}
 ): CritResult {
     const slot = SLOT[location];
 
     const sided =
         side && (location === 'arm' || location === 'leg') ? { side } : {};
 
-    const first = (presetRoll ?? rollDie(100, rng)) + bonus;
+    const first = (preset ?? rollDie(100, rng)) + bonus;
 
     const roll = keepBetter
         ? Math.max(first, rollDie(100, rng) + bonus)

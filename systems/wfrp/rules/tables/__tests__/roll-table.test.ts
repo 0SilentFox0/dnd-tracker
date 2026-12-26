@@ -51,7 +51,7 @@ describe('rollCrit through rollTable', () => {
 
                 const index = table.findIndex((r) => preset <= r.max);
 
-                const crit = rollCrit(loc, DEFAULT_RULES, rng, preset);
+                const crit = rollCrit(loc, DEFAULT_RULES, rng, { preset });
 
                 expect(crit.id).toBe(`${loc}.${index + 1}`);
                 expect(crit.text).toEqual(

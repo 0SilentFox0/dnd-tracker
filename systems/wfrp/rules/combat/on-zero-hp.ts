@@ -63,11 +63,7 @@ function criticalOnZeroHp(ctx: ZeroHpCtx): DamageConsequencesResult {
             rollCrit(
                 location,
                 ctx.rules,
-                ctx.rng,
-                undefined,
-                excess * 10,
-                sideOf(spot),
-                participantStats(next)?.tb ?? 0
+                ctx.rng, { bonus: excess * 10, side: sideOf(spot), tb: participantStats(next)?.tb ?? 0 }
             ),
             ctx.round,
             editionOf(ctx.rules),
@@ -124,11 +120,7 @@ export function wfrpOnZeroHp(ctx: ZeroHpCtx): DamageConsequencesResult {
                 ...rollCrit(
                     asLocation(ctx.location),
                     ctx.rules,
-                    ctx.rng,
-                    undefined,
-                    0,
-                    sideOf(ctx.location),
-                    participantStats(next)?.tb ?? 0
+                    ctx.rng, { side: sideOf(ctx.location), tb: participantStats(next)?.tb ?? 0 }
                 ),
                 bonusDamage: 0,
             },

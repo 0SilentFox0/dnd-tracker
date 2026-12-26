@@ -57,9 +57,9 @@ describe('canon: Critical Wound tables (p173-176)', () => {
     it.each(ZONES)(
         '%s: the death threshold kills and the roll below does not',
         (_slot, zone, death) => {
-            expect(rollCrit(zone, rules, rng, death).death).toBe(true);
-            expect(rollCrit(zone, rules, rng, death + 30).death).toBe(true);
-            expect(rollCrit(zone, rules, rng, death - 1).death).toBe(false);
+            expect(rollCrit(zone, rules, rng, { preset: death }).death).toBe(true);
+            expect(rollCrit(zone, rules, rng, { preset: death + 30 }).death).toBe(true);
+            expect(rollCrit(zone, rules, rng, { preset: death - 1 }).death).toBe(false);
         }
     );
 
@@ -67,11 +67,11 @@ describe('canon: Critical Wound tables (p173-176)', () => {
         173,
         'head: 03 or less leaves a scratch, 04-09 a ringing ear',
         () => {
-            expect(rollCrit('head', rules, rng, 3).bonusDamage).toBe(0);
-            expect(rollCrit('head', rules, rng, 3).conditions).toEqual([
+            expect(rollCrit('head', rules, rng, { preset: 3 }).bonusDamage).toBe(0);
+            expect(rollCrit('head', rules, rng, { preset: 3 }).conditions).toEqual([
                 { key: 'bleeding', levels: 1 },
             ]);
-            expect(rollCrit('head', rules, rng, 4).conditions).toEqual([
+            expect(rollCrit('head', rules, rng, { preset: 4 }).conditions).toEqual([
                 { key: 'deafened', levels: 1 },
             ]);
         }
@@ -81,7 +81,7 @@ describe('canon: Critical Wound tables (p173-176)', () => {
         174,
         'Jarred Arm: 1d10 - TB rounds, at least 1 (TB 3, d10 = 2)',
         () => {
-            const crit = rollCrit('arm', rules, rng, 15, 0, 'left', 3);
+            const crit = rollCrit('arm', rules, rng, { preset: 15, side: 'left', tb: 3 });
 
             expect(crit.markers).toEqual(['disarmed']);
 
@@ -97,7 +97,7 @@ describe('canon: Critical Wound tables (p173-176)', () => {
         174,
         'Wrenched Arm: arm useless for 1d10 rounds, TB does not shorten it',
         () => {
-            const crit = rollCrit('arm', rules, rng, 52, 0, 'right', 5);
+            const crit = rollCrit('arm', rules, rng, { preset: 52, side: 'right', tb: 5 });
 
             expect(crit.bonusDamage).toBe(2);
             expect(crit.markerRoundsRolled?.disarmed?.tb).toBe(0);
@@ -108,7 +108,7 @@ describe('canon: Critical Wound tables (p173-176)', () => {
         174,
         'Dislocated Shoulder: the arm stays useless until reset',
         () => {
-            const crit = rollCrit('arm', rules, rng, 100, 0, 'left', 3);
+            const crit = rollCrit('arm', rules, rng, { preset: 100, side: 'left', tb: 3 });
 
             expect(crit.markers).toEqual(['disarmed']);
             expect(crit.markerRounds?.disarmed).toBeUndefined();
@@ -120,7 +120,7 @@ describe('canon: Critical Wound tables (p173-176)', () => {
         176,
         'Twisted Ankle: the leg is hampered for 1d10 - TB rounds',
         () => {
-            const crit = rollCrit('leg', rules, rng, 22, 0, 'left', 3);
+            const crit = rollCrit('leg', rules, rng, { preset: 22, side: 'left', tb: 3 });
 
             expect(crit.markers).toEqual(['crippled']);
             expect(crit.markerRoundsRolled?.crippled?.tb).toBe(-1);
@@ -128,7 +128,7 @@ describe('canon: Critical Wound tables (p173-176)', () => {
     );
 
     bookExample(175, 'body: Winded costs one round of breath', () => {
-        const crit = rollCrit('body', rules, rng, 5);
+        const crit = rollCrit('body', rules, rng, { preset: 5 });
 
         expect(crit.markers).toEqual(['winded']);
         expect(crit.markerRounds?.winded).toBe(1);
@@ -140,7 +140,7 @@ describe('canon: Critical Wound tables (p173-176)', () => {
         () => {
             const target = makeParticipant({ id: 't', hp: 30, maxHp: 30 });
 
-            const crit = rollCrit('head', rules, rng, 70);
+            const crit = rollCrit('head', rules, rng, { preset: 70 });
 
             expect(crit.bonusDamage).toBe(4);
 

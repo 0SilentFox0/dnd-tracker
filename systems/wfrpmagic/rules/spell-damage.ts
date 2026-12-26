@@ -253,11 +253,7 @@ export const wfrpSoakSpellDamage = (
             ? rollCrit(
                   location,
                   c.rules,
-                  c.rng,
-                  undefined,
-                  0,
-                  sideOf(spot),
-                  stats?.tb ?? 0
+                  c.rng, { side: sideOf(spot), tb: stats?.tb ?? 0 }
               )
             : undefined;
 

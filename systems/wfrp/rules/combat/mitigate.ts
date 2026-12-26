@@ -58,12 +58,7 @@ const rollMitigationCrit = (
         rollCrit(
             asLocation(ctx.location),
             ctx.rules,
-            ctx.rng,
-            undefined,
-            0,
-            sideOf(ctx.location),
-            tb,
-            keepBetter
+            ctx.rng, { side: sideOf(ctx.location), tb, keepBetter }
         );
 
     if (!twice) return rollOnce();

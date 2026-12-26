@@ -110,7 +110,7 @@ describe('terrain renderer: masks of a world', () => {
     };
 
     const expected = (masks: ReturnType<typeof createMaskSet>) =>
-        scatterAutoStamps(masks, scene.size, scene.seed, 'color', 1, 'schematic').filter((a) => a.kind !== 'mount').map(({ x, y }) => [x, y]);
+        scatterAutoStamps(masks, scene.size, scene.seed, 'color', { worldScale: 1, look: 'schematic' }).filter((a) => a.kind !== 'mount').map(({ x, y }) => [x, y]);
 
     it('a bake uploads the whole set and derives everything again, but takes the last scatter', async () => {
         const { renderer, masks, maskUploads } = setup();

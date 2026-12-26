@@ -20,7 +20,7 @@ const SIZE = { w: 1040, h: 720 };
 const scene: TerrainScene = { ...emptyWorldScene(SIZE, 'color', 5), stampLook: 'schematic' };
 
 const fresh = (masks: MaskSet, of: TerrainScene = scene) =>
-    packAutoStamps(autoStampEntries(scatterAutoStamps(masks, of.size, of.seed, of.style, 1, of.stampLook), of.size, of.style));
+    packAutoStamps(autoStampEntries(scatterAutoStamps(masks, of.size, of.seed, of.style, { worldScale: 1, look: of.stampLook }), of.size, of.style));
 
 const everywhere = (value: number, channels: ('land' | 'forest')[]) => {
     const masks = createMaskSet(260, 180, 8);
@@ -123,7 +123,7 @@ describe('auto stamps of a world', () => {
 
         const { size, seed, style } = painted;
 
-        const expected = packAutoStamps(autoStampEntries(scatterAutoStamps(masks, size, seed, style, 1, 'painted', atlasTone), size, style, 1, atlasTone));
+        const expected = packAutoStamps(autoStampEntries(scatterAutoStamps(masks, size, seed, style, { worldScale: 1, look: 'painted', tone: atlasTone }), size, style, 1, atlasTone));
 
         expect(shown).toEqual([expected]);
         expect(expected.count).toBeGreaterThan(0);

@@ -40,12 +40,12 @@ describe('terrain generators: the same seed gives the same result', () => {
             }).toMatchSnapshot();
 
             const carpets = (['inkarnate', 'bright'] as const).map((tone) => {
-                const made = scatterCarpets(masks, size, seed, style, scene.worldScale ?? 1, STAMP_CATALOG[style], tone);
+                const made = scatterCarpets(masks, size, seed, style, { worldScale: scene.worldScale ?? 1, catalog: STAMP_CATALOG[style], tone });
 
                 return [tone, made.length, digestOf(made)];
             });
 
-            const auto = scatterAutoStamps(masks, size, seed, style, scene.worldScale ?? 1, 'painted');
+            const auto = scatterAutoStamps(masks, size, seed, style, { worldScale: scene.worldScale ?? 1, look: 'painted' });
 
             expect({ carpets, auto: [auto.length, digestOf(auto)] }).toMatchSnapshot();
         }, WORLD_TIMEOUT_MS);

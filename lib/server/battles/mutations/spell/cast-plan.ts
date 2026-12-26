@@ -92,13 +92,8 @@ export async function planCast(
 
     const resolution = resolveCastTargets(
         ctx,
-        data,
-        order,
-        caster,
-        spell,
-        source,
-        castLevel,
-        { system, unseen }
+        { data, order, caster },
+        { spell, source, castLevel, system, unseen }
     );
 
     const picks = await resolvePicks(

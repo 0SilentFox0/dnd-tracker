@@ -129,10 +129,17 @@ export function scatterCarpets(
     size: { w: number; h: number },
     seed: number,
     style: TerrainStyle,
-    worldScale: number,
-    catalog: Parameters<typeof pickCarpetCategory>[1] = STAMP_CATALOG[style],
-    tone: AtlasTone = 'inkarnate',
-    blurred: BlurredChannel = createBlurMemo(set),
+    {
+        worldScale,
+        catalog = STAMP_CATALOG[style],
+        tone = 'inkarnate',
+        blurred = createBlurMemo(set),
+    }: {
+        worldScale: number;
+        catalog?: Parameters<typeof pickCarpetCategory>[1];
+        tone?: AtlasTone;
+        blurred?: BlurredChannel;
+    },
 ): AutoStamp[] {
     const carpet = atlasTable(tone, 'carpet');
 

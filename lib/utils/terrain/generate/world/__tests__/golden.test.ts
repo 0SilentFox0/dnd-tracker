@@ -57,7 +57,7 @@ function fingerprint({ seed, size, worldScale, style = 'color', relief, params, 
     });
 
     const auto = (['painted', 'schematic'] as const).map((look) =>
-        JSON.stringify(scatterAutoStamps(masks, size, seed, style, worldScale, look, style === 'ink' ? 'inkarnate' : 'bright'))
+        JSON.stringify(scatterAutoStamps(masks, size, seed, style, { worldScale, look, tone: style === 'ink' ? 'inkarnate' : 'bright' }))
     );
 
     return [

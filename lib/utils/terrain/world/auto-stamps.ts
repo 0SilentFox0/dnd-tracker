@@ -33,12 +33,14 @@ export function scatterAutoStamps(
     size: { w: number; h: number },
     seed: number,
     style: TerrainStyle,
-    worldScale = 1,
-    look: StampLook = 'schematic',
-    tone: AtlasTone = 'inkarnate',
-    blurred: BlurredChannel = createBlurMemo(set),
+    {
+        worldScale = 1,
+        look = 'schematic',
+        tone = 'inkarnate',
+        blurred = createBlurMemo(set),
+    }: { worldScale?: number; look?: StampLook; tone?: AtlasTone; blurred?: BlurredChannel } = {},
 ): AutoStamp[] {
-    if (look === 'painted') return scatterCarpets(set, size, seed, style, worldScale, undefined, tone, blurred);
+    if (look === 'painted') return scatterCarpets(set, size, seed, style, { worldScale, tone, blurred });
 
     const { w, h } = set;
 

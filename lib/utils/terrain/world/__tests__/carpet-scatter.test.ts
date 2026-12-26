@@ -35,7 +35,7 @@ const world = (...layers: [WorldChannel, ((x: number, y: number) => boolean)?][]
 
 const size = { w: 1536, h: 1024 };
 
-const run = (set: MaskSet, ws = 1, seed = 3) => scatterCarpets(set, size, seed, 'color', ws, catalog);
+const run = (set: MaskSet, ws = 1, seed = 3) => scatterCarpets(set, size, seed, 'color', { worldScale: ws, catalog });
 
 describe('scatterCarpets', () => {
     it('returns nothing for an empty world', () => {

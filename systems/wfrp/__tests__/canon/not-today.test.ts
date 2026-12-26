@@ -66,7 +66,7 @@ describe('canon: Not Today (p133)', () => {
         133,
         'the log line is Not Today instead of the death text',
         () => {
-            const crit = rollCrit('body', WFRP_RULES, () => 0, 95, 30);
+            const crit = rollCrit('body', WFRP_RULES, () => 0, { preset: 95, bonus: 30 });
 
             const r = applyWfrpCrit(
                 hero(1),

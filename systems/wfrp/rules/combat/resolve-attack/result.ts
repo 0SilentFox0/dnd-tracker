@@ -220,7 +220,7 @@ export const counterCritOf = (
     spot: string,
     rules: ResolveAttackCtx['rules'],
     rng: Parameters<typeof rollCrit>[2]
-) => rollCrit(asLocation(spot), rules, rng, undefined, 0, sideOf(spot));
+) => rollCrit(asLocation(spot), rules, rng, { side: sideOf(spot) });
 
 export const refsOf = (
     wielder: BattleParticipant,

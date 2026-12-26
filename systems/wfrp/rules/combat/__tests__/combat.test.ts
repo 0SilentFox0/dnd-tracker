@@ -250,7 +250,7 @@ describe('rollCrit', () => {
             const ids = new Set<string>();
 
             for (let roll = 1; roll <= 100; roll++)
-                ids.add(rollCrit(loc, WFRP_RULES, rng, roll).id);
+                ids.add(rollCrit(loc, WFRP_RULES, rng, { preset: roll }).id);
 
             expect([...ids].sort()).toEqual(
                 [1, 2, 3, 4, 5].map((i) => `${loc}.${i}`)
@@ -259,7 +259,7 @@ describe('rollCrit', () => {
     });
 
     it('returns text key, bonus and marker', () => {
-        expect(rollCrit('head', WFRP_RULES, rng, 100)).toEqual({
+        expect(rollCrit('head', WFRP_RULES, rng, { preset: 100 })).toEqual({
             id: 'head.5',
             text: dynamicTextRef('battleWfrp.crit.head.5'),
             bonusDamage: 5,
@@ -267,7 +267,7 @@ describe('rollCrit', () => {
             markers: [],
             death: false,
         });
-        expect(rollCrit('leg', WFRP_RULES, rng, 1)).toEqual({
+        expect(rollCrit('leg', WFRP_RULES, rng, { preset: 1 })).toEqual({
             id: 'leg.1',
             text: dynamicTextRef('battleWfrp.crit.leg.1'),
             bonusDamage: 1,

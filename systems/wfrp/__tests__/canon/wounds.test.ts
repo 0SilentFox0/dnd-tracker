@@ -84,7 +84,7 @@ describe('canon: Wounds and Critical Wounds (p171-172)', () => {
         171,
         '+10 per excess Wound can push the roll past the table into death',
         () => {
-            const crit = rollCrit('body', WFRP_RULES, () => 0, 95, 30);
+            const crit = rollCrit('body', WFRP_RULES, () => 0, { preset: 95, bonus: 30 });
 
             expect(crit.death).toBe(true);
         }
@@ -94,7 +94,7 @@ describe('canon: Wounds and Critical Wounds (p171-172)', () => {
         171,
         'without the excess the same roll stays a normal row',
         () => {
-            const crit = rollCrit('body', WFRP_RULES, () => 0, 95, 0);
+            const crit = rollCrit('body', WFRP_RULES, () => 0, { preset: 95 });
 
             expect(crit.death).toBe(false);
         }

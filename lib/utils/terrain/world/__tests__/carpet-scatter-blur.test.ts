@@ -17,7 +17,7 @@ describe('scatterCarpets blur sharing', () => {
             },
         });
 
-        scatterCarpets({ ...set, data }, { w: 1536, h: 1024 }, 1, 'color', 1, { tree: { variants: ['t0'] } });
+        scatterCarpets({ ...set, data }, { w: 1536, h: 1024 }, 1, 'color', { worldScale: 1, catalog: { tree: { variants: ['t0'] } } });
 
         expect(reads).toBeGreaterThan(0);
         expect(reads).toBeLessThanOrEqual(17);

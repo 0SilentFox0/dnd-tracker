@@ -152,15 +152,15 @@ describe('rollCrit keepBetter', () => {
     };
 
     it('rolls twice and keeps the higher row', () => {
-        const kept = rollCrit('head', WFRP_RULES, seq(87), 12, 0, undefined, 0, true);
+        const kept = rollCrit('head', WFRP_RULES, seq(87), { preset: 12, keepBetter: true });
 
-        expect(kept.id).toBe(rollCrit('head', WFRP_RULES, seq(), 87).id);
-        expect(kept.id).not.toBe(rollCrit('head', WFRP_RULES, seq(), 12).id);
+        expect(kept.id).toBe(rollCrit('head', WFRP_RULES, seq(), { preset: 87 }).id);
+        expect(kept.id).not.toBe(rollCrit('head', WFRP_RULES, seq(), { preset: 12 }).id);
     });
 
     it('is a single roll without the flag', () => {
-        expect(rollCrit('head', WFRP_RULES, seq(87), 12).id).toBe(
-            rollCrit('head', WFRP_RULES, seq(), 12).id
+        expect(rollCrit('head', WFRP_RULES, seq(87), { preset: 12 }).id).toBe(
+            rollCrit('head', WFRP_RULES, seq(), { preset: 12 }).id
         );
     });
 });
