@@ -106,44 +106,54 @@ function withLights(
     return lights ? { ...rest, lights } : rest;
 }
 
+type Scene = ClientBattleDelta['scene'];
+
+type MapData = NonNullable<BattleScene['map']>;
+
+type MapSection = (scene: Scene) => ((map: MapData) => MapData) | undefined;
+
+function section<K extends keyof Scene>(
+    key: K,
+    apply: (map: MapData, value: Exclude<Scene[K], undefined>) => MapData
+): MapSection {
+    return (scene) => {
+        const value = scene[key] as Exclude<Scene[K], undefined> | undefined;
+
+        return value === undefined ? undefined : (map) => apply(map, value);
+    };
+}
+
+// applied in this order: zones and segments first, so the terrain diff's orphan sweep sees them
+const MAP_SECTIONS: MapSection[] = [
+    section('look', applyLook),
+    section('lights', withLights),
+    section('lamps', (map, lamps) =>
+        withLights(map, applyLampDiff(map.lights ?? [], lamps))
+    ),
+    section('spellZones', (map, diff) => withRecord(map, 'spellZones', diff)),
+    section('sensors', (map, diff) => withRecord(map, 'sensors', diff)),
+    section('wallSegments', (map, diff) =>
+        withRecord(map, 'wallSegments', diff)
+    ),
+    section('terrain', applyTerrainDiff),
+    ...EDGE_FIELDS.map((key) =>
+        section(key, (map, diff) => applyEdgeDiff(map, key, diff))
+    ),
+    section('doors', (map, diff) => withRecord(map, 'doors', diff)),
+];
+
+const patchesOf = (scene: Scene) =>
+    MAP_SECTIONS.flatMap((patchOf) => patchOf(scene) ?? []);
+
 export function mergeMapDelta(
     map: BattleScene['map'],
-    scene: ClientBattleDelta['scene']
+    scene: Scene
 ): BattleScene['map'] | 'refetch' {
     const modePatched = MODE_MAP_KEYS.some((key) => scene[key] !== undefined);
 
     if (!map) return modePatched ? 'refetch' : map;
 
-    let merged = map;
-
-    if (scene.look !== undefined) merged = applyLook(merged, scene.look);
-
-    if (scene.lights !== undefined) merged = withLights(merged, scene.lights);
-
-    if (scene.lamps)
-        merged = withLights(
-            merged,
-            applyLampDiff(merged.lights ?? [], scene.lamps)
-        );
-
-    // zones and segments first, so the terrain diff's orphan sweep sees them
-    if (scene.spellZones)
-        merged = withRecord(merged, 'spellZones', scene.spellZones);
-
-    if (scene.sensors) merged = withRecord(merged, 'sensors', scene.sensors);
-
-    if (scene.wallSegments)
-        merged = withRecord(merged, 'wallSegments', scene.wallSegments);
-
-    if (scene.terrain) merged = applyTerrainDiff(merged, scene.terrain);
-
-    for (const key of EDGE_FIELDS) {
-        const diff = scene[key];
-
-        if (diff) merged = applyEdgeDiff(merged, key, diff);
-    }
-
-    if (scene.doors) merged = withRecord(merged, 'doors', scene.doors);
+    const merged = patchesOf(scene).reduce((next, patch) => patch(next), map);
 
     return mergeModeDeltas(merged, scene);
 }
@@ -197,18 +207,7 @@ export function applyBattleDelta(
 
     const { scene } = delta;
 
-    if (
-        (scene.look !== undefined ||
-            scene.lights !== undefined ||
-            scene.lamps ||
-            scene.terrain ||
-            EDGE_FIELDS.some((key) => scene[key]) ||
-            scene.doors ||
-            scene.spellZones ||
-            scene.sensors ||
-            scene.wallSegments) &&
-        !cached.map
-    )
+    if (patchesOf(scene).length > 0 && !cached.map)
         return 'refetch';
 
     const map =
