@@ -189,3 +189,26 @@ describe('бонус зброї «+N» у damageDice', () => {
         expect((plain as number) - (run('1d6+7') as number)).toBe(7);
     });
 });
+
+describe('damage steps', () => {
+    it('never run below the minimum the total is counted from', () => {
+        const weak = {
+            ...attacker,
+            abilities: { ...attacker.abilities, strength: 1 },
+        };
+
+        const r = computeHitDamage({
+            rules: DEFAULT_RULES,
+            attacker: weak,
+            target,
+            attack: weapon('1d4'),
+            damageRolls: [1],
+            allParticipants: [weak, target],
+            attackRoll: { isCritical: false },
+            currentRound: 1,
+        });
+
+        expect(Math.min(...r.damageSteps.map((s) => s.after))).toBe(0);
+    });
+});
+

@@ -226,10 +226,14 @@ function damageSteps(
     bonuses: DamageBonuses,
     totalDamage: number
 ): DamageStep[] {
+    // a penalty may run a step below the minimum the totals are raised to
     const steps = [
         ...baseSteps(base),
         ...bonusSteps(base.withStat, bonuses),
-    ];
+    ].map((s) => ({
+        ...s,
+        after: Math.max(BATTLE_CONSTANTS.MIN_DAMAGE, s.after),
+    }));
 
     steps[steps.length - 1] = {
         ...steps[steps.length - 1],

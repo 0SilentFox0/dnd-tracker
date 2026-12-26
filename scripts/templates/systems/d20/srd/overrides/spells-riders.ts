@@ -654,9 +654,7 @@ export const SPELL_RIDER_OVERRIDES: Record<string, SpellOverride> = {
                         save: { ability: 'dexterity', dc: 15 },
                         effects: [
                             {
-                                kind: 'applyCondition',
-                                condition: 'grappled',
-                                duration: rounds(SPELL_DURATION),
+                                ...cond('grappled', SPELL_DURATION),
                                 escapeDc: true,
                                 target: 'eventTarget',
                             },

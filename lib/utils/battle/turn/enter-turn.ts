@@ -79,5 +79,6 @@ export function enterChangedTurn({
             return { participants: order, turnIndex: i, messages };
     }
 
-    return unchanged;
+    // no one is left to act, but what the turn starts dealt stays
+    return { participants: order, turnIndex: toIndex, messages };
 }
