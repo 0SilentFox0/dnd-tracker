@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ConfirmProvider } from '@/components/ui/confirm-dialog';
 import { getCampaignRules, updateCampaignRules } from '@/lib/api/rules';
 import { type RulesFormState, useRulesForm } from '@/lib/hooks/campaigns';
+import { fieldFingerprint } from '@/lib/utils/content/edit-patch';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 
 vi.mock('next/navigation', () => ({
@@ -295,5 +296,51 @@ describe('useRulesForm', () => {
 
         expect(view.result.current.form?.data).toEqual(DEFAULT_RULES);
         expect(getCampaignRules).not.toHaveBeenCalled();
+    });
+
+    it('a section edited while its save runs stands on what that save stored', async () => {
+        let land = () => {};
+
+        vi.mocked(updateCampaignRules).mockImplementationOnce(
+            (_id, patch) =>
+                new Promise((resolve) => {
+                    land = () =>
+                        resolve({
+                            ...DEFAULT_RULES,
+                            ...patch,
+                        } as typeof DEFAULT_RULES);
+                })
+        );
+
+        const { result } = await setup();
+
+        const morale = (cap: number) =>
+            act(() =>
+                result.current.form.set('morale', {
+                    ...DEFAULT_RULES.morale,
+                    cap,
+                } as never)
+            );
+
+        morale(7);
+
+        let saving = Promise.resolve(true);
+
+        act(() => {
+            saving = result.current.save();
+        });
+        await waitFor(() => expect(updateCampaignRules).toHaveBeenCalled());
+        morale(9);
+        await act(async () => {
+            land();
+            await saving;
+        });
+        await act(async () => void (await result.current.save()));
+
+        const [first, second] = vi.mocked(updateCampaignRules).mock.calls;
+
+        expect(second![1]._base!.morale).toBe(
+            fieldFingerprint(first![1].morale)
+        );
     });
 });

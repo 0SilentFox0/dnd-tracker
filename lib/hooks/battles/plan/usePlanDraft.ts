@@ -49,6 +49,8 @@ export interface PlanDraft {
     drop: () => void;
     submit: () => void;
     unsubmit: () => void;
+    /** A save got through: the draft now stands on what it stored */
+    landed: (stored: PlanTrigger[]) => void;
 }
 
 type SetTriggers = (
@@ -104,6 +106,7 @@ export function usePlanDraft(initial: PlanTrigger[]): PlanDraft {
         seen: stableStringify(initial),
         stale: false,
         submitted: null as string | null,
+        saved: null as string | null,
     });
 
     const baseline = useMemo(() => stableStringify(initial), [initial]);
@@ -126,12 +129,15 @@ export function usePlanDraft(initial: PlanTrigger[]): PlanDraft {
         // the server may normalize what was saved (uploaded urls, defaults), so adopt its version
         const adopt = draftJson === state.seen || draftJson === state.submitted;
 
+        const ours = baseline === state.saved;
+
         setState({
             triggers: adopt ? initial : state.triggers,
-            over: adopt ? initial : state.over,
+            over: adopt || ours ? initial : state.over,
             seen: baseline,
-            stale: !adopt && draftJson !== baseline,
+            stale: !adopt && !ours && draftJson !== baseline,
             submitted: null,
+            saved: null,
         });
     }
 
@@ -179,6 +185,23 @@ export function usePlanDraft(initial: PlanTrigger[]): PlanDraft {
         []
     );
 
+    const landed = useCallback(
+        (stored: PlanTrigger[]) =>
+            setState((s) => {
+                const json = stableStringify(stored);
+
+                return {
+                    ...s,
+                    over: stored,
+                    stale: s.stale && s.seen !== json,
+                    submitted: null,
+                    // the refetch of this save may still be on its way
+                    saved: s.seen === json ? null : json,
+                };
+            }),
+        []
+    );
+
     const dirty = stableStringify(triggers) !== baseline;
 
     return {
@@ -191,5 +214,6 @@ export function usePlanDraft(initial: PlanTrigger[]): PlanDraft {
         drop,
         submit,
         unsubmit,
+        landed,
     };
 }

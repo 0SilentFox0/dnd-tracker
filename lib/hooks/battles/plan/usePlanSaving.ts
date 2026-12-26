@@ -15,7 +15,7 @@ export function usePlanSaving(
     send: (
         triggers: PlanTrigger[],
         base: Record<string, string>
-    ) => Promise<unknown>,
+    ) => Promise<PlanTrigger[] | undefined>,
     leaveRef?: LeaveRef
 ) {
     const t = useTranslations('battlePlan');
@@ -41,7 +41,9 @@ export function usePlanSaving(
                     // theirs was chosen: there is nothing left to write
                     if (!triggers) return draft.drop();
 
-                    await send(triggers, _base);
+                    const stored = await send(triggers, _base);
+
+                    if (stored) draft.landed(stored);
                 },
                 undefined,
                 () => t('editor.serverChanged')

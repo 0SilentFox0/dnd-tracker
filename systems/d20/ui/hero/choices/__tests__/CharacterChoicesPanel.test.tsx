@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import {
+    act,
     cleanup,
     fireEvent,
     render,
@@ -187,5 +188,52 @@ describe('CharacterChoicesPanel', () => {
             '_base',
             'raceChoices',
         ]);
+    });
+
+    it('a pick changed while its save runs is not dropped by the answer', async () => {
+        let answer = (_: unknown) => {};
+
+        save.mockImplementationOnce(
+            () => new Promise((resolve) => (answer = resolve))
+        );
+
+        const editor = (initial: ChoicesState) => (
+            <ConfirmProvider>
+                <CharacterChoicesPanel
+                    campaignId="c1"
+                    characterId="h1"
+                    initial={initial}
+                    hero={{
+                        race: 'Elf',
+                        level: 1,
+                        scores,
+                        skills: {},
+                        classMode: false,
+                    }}
+                />
+            </ConfirmProvider>
+        );
+
+        const empty = { raceChoices: {}, feats: [], classes: [] };
+
+        const drow = () => screen.getByRole('checkbox', { name: /Drow/ });
+
+        const { rerender } = render(editor(empty));
+
+        fireEvent.click(drow());
+        fireEvent.click(
+            screen.getByRole('button', { name: 'choices.editor.save' })
+        );
+        fireEvent.click(drow());
+
+        rerender(
+            editor({
+                ...empty,
+                raceChoices: { 'elven-lineage': [{ id: 'drow' }] },
+            })
+        );
+        await act(async () => answer({ id: 'h1' }));
+
+        expect(drow()).not.toBeChecked();
     });
 });

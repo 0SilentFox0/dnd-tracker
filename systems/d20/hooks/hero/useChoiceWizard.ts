@@ -7,6 +7,7 @@ import { useCharacterChoices } from './useCharacterChoices';
 import type { ChoiceRefsView } from './useChoiceRefs';
 
 import type { ChoiceHero } from '@/systems/d20/rules/choices/hero';
+import { rebaseChoices } from '@/systems/d20/rules/choices/rebase';
 import { choicesStateOf } from '@/systems/d20/rules/choices/state';
 import { prunePicks } from '@/systems/d20/rules/choices/walk';
 import {
@@ -111,7 +112,12 @@ export function useChoiceWizard({
             stored = choicesStateOf(updated);
         }
 
-        setData(stored);
+        // what was picked while the step was saved stays
+        setData((now) =>
+            now === data
+                ? stored
+                : rebaseChoices({ from: data, data: now }, stored)
+        );
         setSaved(stored);
         setSeen(steps.map((s) => s.key));
 

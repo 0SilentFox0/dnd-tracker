@@ -1,3 +1,6 @@
+import { useQueryClient } from '@tanstack/react-query';
+
+import { battleQueryKey } from '../keys';
 import {
     useBattle,
     useResolvePlanItem,
@@ -7,9 +10,12 @@ import {
 import { ApiError } from '@/lib/api/client';
 import type { PlanUpdateBody } from '@/lib/schemas/battle-plan';
 import { planIssuePaths } from '@/lib/utils/battle/plan/issues';
+import type { BattleScene } from '@/types/api';
 import type { PendingPlanItem, PlanTrigger } from '@/types/battle-plan';
 
 export function useBattlePlan(campaignId: string, battleId: string) {
+    const queryClient = useQueryClient();
+
     const { data } = useBattle(campaignId, battleId, { pausePolling: true });
 
     const save = useUpdateBattlePlan(campaignId, battleId);
@@ -25,11 +31,22 @@ export function useBattlePlan(campaignId: string, battleId: string) {
         pending,
         save: {
             // TerrainDamage.dice is optional in the client type; the server schema validates it
-            send: (triggers: PlanTrigger[], base?: Record<string, string>) =>
-                save.mutateAsync({
+            send: async (
+                triggers: PlanTrigger[],
+                base?: Record<string, string>
+            ) => {
+                await save.mutateAsync({
                     triggers: triggers as PlanUpdateBody['triggers'],
                     _base: base,
-                }),
+                });
+
+                // the delta of the answer is in the cache by now
+                const scene = queryClient.getQueryData<BattleScene>(
+                    battleQueryKey(campaignId, battleId)
+                );
+
+                return scene && (scene.plan?.triggers ?? []);
+            },
             isPending: save.isPending,
             error: save.error,
             issues:

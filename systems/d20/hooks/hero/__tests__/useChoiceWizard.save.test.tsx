@@ -164,4 +164,35 @@ describe('useChoiceWizard next with the real save pipeline', () => {
         expect(result.current.index).toBe(0);
         expect(result.current.error).toBe('boom');
     });
+
+    it('a pick changed while its step is saved stays', async () => {
+        let done = (_: unknown) => {};
+
+        api.putCharacterChoices.mockImplementationOnce(
+            () => new Promise((resolve) => (done = resolve))
+        );
+
+        const { result } = setup();
+
+        await pickOwn(result);
+
+        const sent = result.current.state.data.raceChoices;
+
+        let next = Promise.resolve();
+
+        act(() => {
+            next = result.current.next();
+        });
+        await act(async () => {
+            const { data, set } = result.current.state;
+
+            set({ ...data, raceChoices: {} });
+        });
+        await act(async () => {
+            done(answer(sent));
+            await next;
+        });
+
+        expect(result.current.state.data.raceChoices).toEqual({});
+    });
 });

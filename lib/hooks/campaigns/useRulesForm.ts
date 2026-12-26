@@ -92,6 +92,14 @@ const editedSince = (now: Partial<Ruleset>, sent: Partial<Ruleset>) =>
         )
     );
 
+const baseOf = (view: object, keys: string[]): EditBase =>
+    Object.fromEntries(
+        keys.map((key) => [
+            key,
+            fieldFingerprint((view as Record<string, unknown>)[key]),
+        ])
+    );
+
 const withoutKey = (changes: Partial<Ruleset>, key: keyof Ruleset) => {
     const next = { ...changes };
 
@@ -176,7 +184,7 @@ export function useRulesForm(
                     Object.keys(rest).length > 0
                         ? update.mutateAsync({ ...rest, _base })
                         : // every section was given up: theirs is read anew
-                          query.refetch(),
+                          (await query.refetch()).data,
                 undefined,
                 opts?.labelOf
             );
@@ -184,6 +192,15 @@ export function useRulesForm(
             if (!result) return false;
 
             setChanges((prev) => editedSince(prev, sent));
+
+            const stored = result.saved;
+
+            // a section edited again meanwhile now stands on what this save stored
+            if (stored)
+                setBases((prev) => ({
+                    ...prev,
+                    ...baseOf(editViewOf(stored), Object.keys(sent)),
+                }));
 
             return true;
         } catch (error) {

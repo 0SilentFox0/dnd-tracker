@@ -76,7 +76,11 @@ export function CharacterChoicesPanel({
 
             const saved = !hasChanges(patch) || !!(await choices.save(patch));
 
-            if (saved) setDraft(() => null);
+            // what was picked while the save ran stays, over what was sent
+            if (saved)
+                setDraft((now) =>
+                    now && now !== draft ? { from: data, data: now.data } : null
+                );
 
             return saved;
         });
