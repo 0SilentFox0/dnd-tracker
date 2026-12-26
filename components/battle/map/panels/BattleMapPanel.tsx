@@ -34,6 +34,28 @@ export const BattleMapPanel = memo(function BattleMapPanel({
     );
 });
 
+function usePublishBattleMapTools(
+    { followTurn, fogTool }: NonNullable<ReturnType<typeof useBattleMapScene>>,
+    { showRemember, mode, memory, share }: ReturnType<typeof useBattleMapFog>
+) {
+    const fogView = useMemo(
+        () => ({
+            remember: showRemember
+                ? { on: memory.remember, set: memory.set }
+                : null,
+            share: mode === 'vision' ? { on: share.on, set: share.set } : null,
+        }),
+        [showRemember, memory.remember, memory.set, mode, share.on, share.set]
+    );
+
+    const mapTools = useMemo(
+        () => ({ followTurn, fogTool, fogView }),
+        [followTurn, fogTool, fogView]
+    );
+
+    usePublishMapTools(mapTools);
+}
+
 function BattleMapPanelContent({
     phone,
     scene,
@@ -65,25 +87,7 @@ function BattleMapPanelContent({
 
     const fog = useBattleMapFog(scene);
 
-    const { showRemember, mode: fogMode, memory, share } = fog;
-
-    const fogView = useMemo(
-        () => ({
-            remember: showRemember
-                ? { on: memory.remember, set: memory.set }
-                : null,
-            share:
-                fogMode === 'vision' ? { on: share.on, set: share.set } : null,
-        }),
-        [showRemember, memory.remember, memory.set, fogMode, share.on, share.set]
-    );
-
-    const mapTools = useMemo(
-        () => ({ followTurn: scene.followTurn, fogTool, fogView }),
-        [scene.followTurn, fogTool, fogView]
-    );
-
-    usePublishMapTools(mapTools);
+    usePublishBattleMapTools(scene, fog);
 
     const fogControls = (
         <MapFogControls

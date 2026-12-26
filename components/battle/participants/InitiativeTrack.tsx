@@ -63,6 +63,31 @@ const NextRoundToggle = memo(function NextRoundToggle({
     );
 });
 
+function currentKeyOf(
+    queue: Parameters<typeof queueKeys>[0],
+    keys: ReturnType<typeof queueKeys>
+) {
+    const index = queue.findIndex((e) => e.kind !== 'round' && e.current);
+
+    return index < 0 ? null : keys[index];
+}
+
+/** Inside a grid slot the block decides the direction and the size of the chips */
+function useTrackLayout(
+    vertical: boolean | undefined,
+    compact: boolean | undefined,
+    wrap: boolean
+) {
+    const slot = useHudSlot();
+
+    const column = vertical ?? slot?.flow === 'col';
+
+    const narrow =
+        compact ?? (!!slot && (column ? slot.px.w : slot.px.h) < 84);
+
+    return { vertical: column, compact: narrow, wrap } satisfies QueueLayout;
+}
+
 export const InitiativeTrack = memo(function InitiativeTrack({
     onReorder,
     compact: compactProp,
@@ -81,14 +106,9 @@ export const InitiativeTrack = memo(function InitiativeTrack({
         openParticipant: open,
     } = useBattleSceneData();
 
-    const slot = useHudSlot();
+    const layout = useTrackLayout(verticalProp, compactProp, wrap);
 
-    const vertical = verticalProp ?? slot?.flow === 'col';
-
-    const compact =
-        compactProp ?? (!!slot && (vertical ? slot.px.w : slot.px.h) < 84);
-
-    const layout: QueueLayout = { compact, vertical, wrap };
+    const { vertical, compact } = layout;
 
     const [showNext, setShowNext] = useState(false);
 
@@ -118,16 +138,13 @@ export const InitiativeTrack = memo(function InitiativeTrack({
         onReorder
     );
 
-    const currentIndex = queue.findIndex(
-        (e) => e.kind !== 'round' && e.current
-    );
 
     const wrapSize = useMemo(
         () => wrapItemSize(queue, wrap ? trackSize.width : 0),
         [wrap, trackSize.width, queue]
     );
 
-    const currentKey = currentIndex < 0 ? null : keys[currentIndex];
+    const currentKey = currentKeyOf(queue, keys);
 
     useScrollToCurrentChip(track, currentKey, {
         vertical,

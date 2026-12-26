@@ -5,8 +5,8 @@ import dynamic from 'next/dynamic';
 
 import { DialogBoundary, MapBoundary } from '../BattleBoundaries';
 import { BattleTopBar } from './BattleTopBar';
-import { HudBlock } from './HudBlock';
 import { InitiativeSheet } from './InitiativeSheet';
+import { MobileBottomBar } from './MobileBottomBar';
 import {
     SceneDrawers,
     SceneNotices,
@@ -17,7 +17,6 @@ import {
 import { AudioDock } from '@/components/audio/AudioDock';
 import { TokenBubble } from '@/components/battle/map/bubble/TokenBubble';
 import { BattleMapPanel } from '@/components/battle/map/panels/BattleMapPanel';
-import { HeroCluster } from '@/components/battle/participants/hero/HeroCluster';
 import { ParticipantList } from '@/components/battle/participants/ParticipantList';
 import { TurnDock } from '@/components/battle/turn/dock/TurnDock';
 import { ParticipantSide } from '@/lib/constants/battle';
@@ -26,7 +25,6 @@ import {
     useBattleSceneChrome,
     useBattleSceneData,
     useBattleSceneIntents,
-    useHudBlock,
     useMobileBattleTabs,
     useSceneChrome,
     useSceneDrawers,
@@ -48,9 +46,6 @@ const DmPanel = dynamic(
     () => import('@/components/battle/dm/DmPanel').then((m) => m.DmPanel),
     { ssr: false }
 );
-
-const BAR =
-    'pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-end gap-2 px-2 pt-2 pb-[max(0.25rem,env(safe-area-inset-bottom))] *:pointer-events-auto';
 
 export const MobileBattleLayout = memo(function MobileBattleLayout({
     onComplete,
@@ -99,8 +94,6 @@ export const MobileBattleLayout = memo(function MobileBattleLayout({
     useCallDockSlot('none');
 
     const dmActive = isDM && !readOnly;
-
-    const { collapsed: heroCollapsed } = useHudBlock('hero');
 
     const turnKey =
         hero && isMyTurn ? myTurnKey(hero, battle.currentRound) : null;
@@ -161,36 +154,7 @@ export const MobileBattleLayout = memo(function MobileBattleLayout({
                         className="pointer-events-none absolute inset-x-0 bottom-24 z-20 flex flex-col items-center *:pointer-events-auto"
                     />
                 </div>
-                <div data-float-bar={hero ? 'dock' : undefined} className={BAR}>
-                    {hero && (
-                        <HudBlock
-                            ignoreAll
-                            block="hero"
-                            edge="left"
-                            className="relative min-h-6 items-end gap-1"
-                            detachedButton={
-                                heroCollapsed
-                                    ? 'bottom-0 left-0'
-                                    : 'top-0 left-[70px]'
-                            }
-                        >
-                            <HeroCluster hero={hero} phone />
-                        </HudBlock>
-                    )}
-                    <HudBlock
-                        ignoreAll
-                        block="dock"
-                        edge="bottom"
-                        align="end"
-                        className="relative min-w-0 flex-1"
-                        detachedButton="top-0 right-1 -translate-y-full"
-                    >
-                        <div
-                            ref={bindDock}
-                            className="flex min-w-0 flex-col items-end gap-2"
-                        />
-                    </HudBlock>
-                </div>
+                <MobileBottomBar bindDock={bindDock} />
                 <TurnDock />
                 <ActionResultCard />
                 {dmActive && <DmPanel phone onComplete={onComplete} />}

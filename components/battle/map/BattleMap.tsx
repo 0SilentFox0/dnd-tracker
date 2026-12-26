@@ -67,6 +67,17 @@ const touchClass = (
         ? cn(scrollsX && 'touch-pan-x', scrollsY && 'touch-pan-y')
         : 'touch-none';
 
+const viewportClass = (
+    touch: string,
+    attackCursor: keyof typeof ATTACK_CURSOR | undefined
+) =>
+    cn(
+        'relative shrink-0 overflow-hidden bg-black select-none',
+        touch,
+        // the weapon cursor must beat the inline cursor: pointer on cells and tokens
+        attackCursor && 'cursor-(--attack-cursor)! **:cursor-(--attack-cursor)!'
+    );
+
 const viewportStyle = (
     { box }: BattleMapFrame,
     map: BattleMapProps['map'],
@@ -197,12 +208,9 @@ export function BattleMap({
                 ref={containerRef}
                 data-fx-clip
                 data-attack-cursor={attackCursor}
-                className={cn(
-                    'relative shrink-0 overflow-hidden bg-black select-none',
+                className={viewportClass(
                     touchClass(mapFrame, zoom === 1 && !drawing),
-                    // the weapon cursor must beat the inline cursor: pointer on cells and tokens
-                    attackCursor &&
-                        'cursor-(--attack-cursor)! **:cursor-(--attack-cursor)!'
+                    attackCursor
                 )}
                 style={viewportStyle(mapFrame, map, attackCursor)}
                 {...bind}

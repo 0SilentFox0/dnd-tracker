@@ -4,6 +4,7 @@ import {
     createContext,
     memo,
     type PointerEvent,
+    type ReactNode,
     useContext,
     useId,
     useMemo,
@@ -223,6 +224,66 @@ function MinimapScene({
     );
 }
 
+const SHELL_AT = {
+    slot: 'pointer-events-auto relative shrink-0',
+    phone: 'absolute top-[7rem] right-2',
+    desktop: 'absolute top-2 right-2',
+};
+
+/** Where the map sits: inline, folded to its button, or behind a popup in a low block */
+function MinimapShell({
+    popup,
+    placed,
+    expanded,
+    onExpand,
+    children,
+}: {
+    popup: boolean;
+    placed: keyof typeof SHELL_AT;
+    expanded: boolean;
+    onExpand: () => void;
+    children: ReactNode;
+}) {
+    const t = useTranslations('battle.map.camera');
+
+    if (popup)
+        return (
+            <Popover>
+                <PopoverTrigger asChild>
+                    <Button
+                        type="button"
+                        size="icon"
+                        variant="ghost"
+                        aria-label={t('minimapShow')}
+                        className="pointer-events-auto shrink-0 border border-white/20 bg-black/75 shadow-lg"
+                    >
+                        <MapIcon />
+                    </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0">{children}</PopoverContent>
+            </Popover>
+        );
+
+    return (
+        <div className={cn('z-30', SHELL_AT[placed])}>
+            {!expanded ? (
+                <Button
+                    type="button"
+                    size="icon"
+                    variant="ghost"
+                    aria-label={t('minimapShow')}
+                    onClick={onExpand}
+                    className="border border-white/20 bg-black/75 shadow-lg"
+                >
+                    <MapIcon />
+                </Button>
+            ) : (
+                children
+            )}
+        </div>
+    );
+}
+
 const MinimapPanel = memo(function MinimapPanel({
     map,
     win: cellWin,
@@ -289,7 +350,13 @@ const MinimapPanel = memo(function MinimapPanel({
         );
     };
 
-    const panel = (
+    return (
+        <MinimapShell
+            popup={popup}
+            placed={slot ? 'slot' : phone ? 'phone' : 'desktop'}
+            expanded={expanded}
+            onExpand={() => store.set(true)}
+        >
                 <div className="relative overflow-hidden rounded-lg border border-white/30 bg-black/80 p-1 shadow-lg">
                     <Image
                         src={src}
@@ -335,49 +402,6 @@ const MinimapPanel = memo(function MinimapPanel({
                         <MinimapViewportRect cols={vbW} rows={vbH} />
                     </svg>
                 </div>
-    );
-
-    if (popup)
-        return (
-            <Popover>
-                <PopoverTrigger asChild>
-                    <Button
-                        type="button"
-                        size="icon"
-                        variant="ghost"
-                        aria-label={t('minimapShow')}
-                        className="pointer-events-auto shrink-0 border border-white/20 bg-black/75 shadow-lg"
-                    >
-                        <MapIcon />
-                    </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0">{panel}</PopoverContent>
-            </Popover>
-        );
-
-    return (
-        <div
-            className={cn(
-                'z-30',
-                slot
-                    ? 'pointer-events-auto relative shrink-0'
-                    : cn('absolute', phone ? 'top-[7rem] right-2' : 'top-2 right-2')
-            )}
-        >
-            {!expanded ? (
-                <Button
-                    type="button"
-                    size="icon"
-                    variant="ghost"
-                    aria-label={t('minimapShow')}
-                    onClick={() => store.set(true)}
-                    className="border border-white/20 bg-black/75 shadow-lg"
-                >
-                    <MapIcon />
-                </Button>
-            ) : (
-                panel
-            )}
-        </div>
+        </MinimapShell>
     );
 });

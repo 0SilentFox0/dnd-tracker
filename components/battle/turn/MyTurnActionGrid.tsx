@@ -67,7 +67,6 @@ export function MyTurnActionGrid({
 
     const actionGrid = (
         <ActionGrid
-            order={order}
             turn={turn}
             channelLabel={systemUi.ChannelLabel && <systemUi.ChannelLabel />}
             gateLabel={
@@ -79,6 +78,7 @@ export function MyTurnActionGrid({
             hotkeys={{
                 enabled: actionsOpen && !intents.mapAim && !intents.mapPick,
                 close: () => dialogs.actions.set(false),
+                order,
             }}
             available={{
                 channel: !!systemUi.ChannelDialog && tested && hasMagic,

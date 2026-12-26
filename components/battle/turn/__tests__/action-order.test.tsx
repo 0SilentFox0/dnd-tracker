@@ -30,8 +30,7 @@ const grid = (order?: string[]) => {
             pending={false}
             available={{ magic: true, bonus: true }}
             actions={actions}
-            order={order}
-            hotkeys={{ enabled: true, close: vi.fn() }}
+            hotkeys={{ enabled: true, close: vi.fn(), order }}
         />
     );
 

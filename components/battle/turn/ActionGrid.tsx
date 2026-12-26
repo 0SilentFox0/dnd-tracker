@@ -62,17 +62,20 @@ const Tile = ({
 };
 
 interface ActionGridProps extends ActionGridModel {
-    hotkeys?: { enabled: boolean; close(): void };
-    /** tile ids in the DM's order; the digits follow it */
-    order?: readonly string[];
+    hotkeys?: {
+        enabled: boolean;
+        close(): void;
+        /** tile ids in the DM's order; the digits follow it */
+        order?: readonly string[];
+    };
 }
 
-export function ActionGrid({ hotkeys, order, ...model }: ActionGridProps) {
+export function ActionGrid({ hotkeys, ...model }: ActionGridProps) {
     const { turn, pending, available } = model;
 
     const t = useTranslations('battle.actions');
 
-    const tiles = orderTiles(actionTiles(model, t), order);
+    const tiles = orderTiles(actionTiles(model, t), hotkeys?.order);
 
     const keyed = tiles.filter((tile) => tile.run);
 

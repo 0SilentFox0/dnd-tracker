@@ -1,12 +1,18 @@
 'use client';
 
-import { type KeyboardEvent, useEffect, useRef } from 'react';
+import {
+    type KeyboardEvent,
+    type ReactNode,
+    useEffect,
+    useRef,
+} from 'react';
 import { useTranslations } from 'next-intl';
 import { ChevronLeft, ChevronUp } from 'lucide-react';
 
 import {
     buildPaletteGroups,
     type PaletteGroupId,
+    type PaletteItem,
 } from './palette/palette-groups';
 import { focusFirstItem, focusGroup, onPaletteKey } from './palette/palette-keys';
 import { PaletteFlyout } from './palette/PaletteFlyout';
@@ -32,6 +38,52 @@ import {
     visibleTools,
 } from '@/lib/utils/battle/dm-tools';
 import { activeModeWithConfig } from '@/lib/utils/battle/modes';
+
+const HANDLE_AT = {
+    phone: 'hud-tool-col-phone relative',
+    slot: 'relative',
+    desktop: 'absolute top-[4.5rem] left-3',
+};
+
+/** The folded palette: one cell with the tool in hand */
+function CollapsedPalette({
+    current,
+    placed,
+    onShow,
+    children,
+}: {
+    current?: PaletteItem;
+    placed: keyof typeof HANDLE_AT;
+    onShow: () => void;
+    children: ReactNode;
+}) {
+    const t = useTranslations('battleDm.palette');
+
+    const Icon = current?.icon ?? PLACE_ICON;
+
+    return (
+        <div
+            className={cn(
+                HUD_FRAME_PANEL,
+                'hud-tool-col pointer-events-auto z-20',
+                HANDLE_AT[placed]
+            )}
+        >
+            <HudButton
+                aria-label={t('show')}
+                title={t('show')}
+                onClick={onShow}
+                className={cn(
+                    'hud-tool-cell pointer-coarse:min-h-0',
+                    current && 'hud-frame-lit'
+                )}
+            >
+                <Icon aria-hidden />
+            </HudButton>
+            {children}
+        </div>
+    );
+}
 
 interface MapToolPaletteProps {
     scene: BattleMapScene;
@@ -119,40 +171,18 @@ export function MapToolPalette({
         },
     });
 
-    if (collapsed) {
-        const current = groups
-            .flatMap((g) => g.items)
-            .find((item) => item.active);
-
-        const Icon = current?.icon ?? PLACE_ICON;
-
+    if (collapsed)
         return (
-            <div
-                className={cn(
-                    HUD_FRAME_PANEL,
-                    'hud-tool-col pointer-events-auto z-20',
-                    phone
-                        ? 'hud-tool-col-phone relative'
-                        : slot
-                          ? 'relative'
-                          : 'absolute top-[4.5rem] left-3'
-                )}
+            <CollapsedPalette
+                current={groups.flatMap((g) => g.items).find((i) => i.active)}
+                placed={phone ? 'phone' : slot ? 'slot' : 'desktop'}
+                onShow={toggle}
             >
-                <HudButton
-                    aria-label={t('show')}
-                    title={t('show')}
-                    onClick={toggle}
-                    className={cn(
-                        'hud-tool-cell pointer-coarse:min-h-0',
-                        current && 'hud-frame-lit'
-                    )}
-                >
-                    <Icon aria-hidden />
-                </HudButton>
-                {callSlot && <span ref={bindCallSlot} className="empty:hidden" />}
-            </div>
+                {callSlot && (
+                    <span ref={bindCallSlot} className="empty:hidden" />
+                )}
+            </CollapsedPalette>
         );
-    }
 
     const direct = (g: (typeof groups)[number]) =>
         g.items.length === 1 && !g.custom;

@@ -25,7 +25,6 @@ export function ScrollBlock({
         <HudBlock
             block={block}
             edge={side}
-            name={name}
             className="pointer-events-none max-h-full min-h-0 w-full"
         >
             <section
