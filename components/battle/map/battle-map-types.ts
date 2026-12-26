@@ -16,8 +16,8 @@ import type {
     BattleMapConfig,
     GridPoint,
     RevealedRun,
-} from '@/types/battle-grid';
-import type { MapArtScene } from '@/types/battle-map';
+} from '@/types/battle/grid';
+import type { MapArtScene } from '@/types/maps/battle-map';
 
 export interface BattleMapProps {
     map: BattleMapConfig;

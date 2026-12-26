@@ -3,7 +3,7 @@ import type {
     QuizDef,
     QuizQuestion,
     QuizStep,
-} from '@/types/quiz';
+} from '@/types/characters/quiz';
 
 export const visibleQuestions = <V>(
     step: QuizStep<V>,

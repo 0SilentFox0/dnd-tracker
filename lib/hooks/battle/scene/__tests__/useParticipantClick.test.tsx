@@ -5,11 +5,11 @@ import { describe, expect, it, vi } from 'vitest';
 import { AttackType } from '@/lib/constants/battle';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 import { useParticipantClick } from '@/lib/hooks/battle/scene/useParticipantClick';
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import type { MapPick } from '@/lib/utils/battle/interaction';
 import { REJECT } from '@/lib/utils/battle/store/reject';
 import type { BattleAttack } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const map: BattleMapConfig = {
     cols: 10,

@@ -1,8 +1,8 @@
-import type { BattleMapSaveInput } from '@/lib/schemas/battle-maps';
+import type { BattleMapSaveInput } from '@/lib/schemas/maps/battle-maps';
 import { bakedBackgroundSpan } from '@/lib/utils/battle/map-art/bake-size';
 import { deriveMechanics } from '@/lib/utils/battle/map-art/derive';
 import { ambientLevelOf, artLightsToMapLights } from '@/lib/utils/battle/map-art/dynamic-light';
-import type { MapArtScene } from '@/types/battle-map';
+import type { MapArtScene } from '@/types/maps/battle-map';
 
 export function composeArtSave(input: {
     save: BattleMapSaveInput;

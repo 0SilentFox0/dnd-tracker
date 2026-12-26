@@ -16,7 +16,7 @@ import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { useEditResources } from '@/lib/hooks/characters';
 import { useCountUp, useGhostValue } from '@/lib/hooks/common';
 import { useCampaignSystem } from '@/lib/hooks/systems';
-import { useText } from '@/lib/i18n/use-text';
+import { useText } from '@/lib/i18n/react/use-text';
 import { cn } from '@/lib/utils';
 import { hasTempHp } from '@/lib/utils/rules/temp-hp';
 

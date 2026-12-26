@@ -6,8 +6,8 @@ import { useTranslations } from 'next-intl';
 import { useDeleteCampaign, useUpdateCampaign } from './useCampaignMutations';
 
 import { useConfirm } from '@/lib/hooks/common';
-import { changedFields } from '@/lib/utils/common/changed-fields';
-import type { CampaignSettings } from '@/types/campaigns';
+import { changedFields } from '@/lib/utils/common/records/changed-fields';
+import type { CampaignSettings } from '@/types/campaign/campaigns';
 
 const toFields = (c: CampaignSettings) => ({
     ...c,

@@ -1,5 +1,5 @@
 import { publicSlideFace } from '@/lib/utils/show/layers/visibility';
-import type { ShowState, Slide } from '@/types/show';
+import type { ShowState, Slide } from '@/types/media/show';
 
 export type StageMode =
     | 'cover'

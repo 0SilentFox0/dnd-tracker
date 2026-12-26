@@ -21,7 +21,7 @@ import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/ke
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import type { SceneMomentum } from '@/systems/wfrp/rules/slots';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const sword: BattleAttack = {
     id: 'sw',

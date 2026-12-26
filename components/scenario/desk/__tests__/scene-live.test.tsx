@@ -44,17 +44,17 @@ const deck = vi.hoisted(() => ({
 const host = vi.hoisted(() => vi.fn(() => ({})));
 
 vi.mock('@/lib/hooks/show', async () => ({
-    useShowKeys: (await import('@/lib/hooks/show/useShowKeys')).useShowKeys,
+    useShowKeys: (await import('@/lib/hooks/show/playback/useShowKeys')).useShowKeys,
     useShowAudioHost: host,
     usePusherShowSync: sync,
     useDeck: () => ({ data: deck.data }),
 }));
 vi.mock('@/lib/hooks/scenario', async () => {
-    const live = await import('@/lib/hooks/scenario/useSceneLive');
+    const live = await import('@/lib/hooks/scenario/desk/useSceneLive');
 
     return {
         useScreenChange: (
-            await import('@/lib/hooks/scenario/useScreenChange')
+            await import('@/lib/hooks/scenario/desk/useScreenChange')
         ).useScreenChange,
         useNextRow: live.useNextRow,
         useSharedSound: live.useSharedSound,

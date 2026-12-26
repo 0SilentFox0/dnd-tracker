@@ -13,7 +13,7 @@ import {
     readCharacteristics,
 } from '@/systems/wfrp/rules/characteristics/keys';
 import { UnitStatsFields } from '@/systems/wfrp/ui/UnitStatsFields';
-import type { Unit } from '@/types/units';
+import type { Unit } from '@/types/content/units';
 
 afterEach(cleanup);
 

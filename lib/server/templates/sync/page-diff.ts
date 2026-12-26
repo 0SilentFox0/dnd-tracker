@@ -1,6 +1,6 @@
-import { AI_LIMITS } from '@/lib/constants/ai';
+import { AI_LIMITS } from '@/lib/constants/platform/ai';
 import { windowOf } from '@/lib/utils/api/page-of';
-import type { SourceDiff } from '@/types/campaigns';
+import type { SourceDiff } from '@/types/campaign/campaigns';
 
 export function pageSourceDiff(
     diff: SourceDiff,

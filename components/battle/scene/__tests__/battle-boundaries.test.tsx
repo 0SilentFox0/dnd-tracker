@@ -17,7 +17,7 @@ const broken = vi.hoisted(() => ({
 
 const expire = vi.hoisted(() => vi.fn());
 
-vi.mock('@/lib/hooks/common/useMediaQuery', () => ({
+vi.mock('@/lib/hooks/common/device/useMediaQuery', () => ({
     useMediaQuery: () => true,
 }));
 vi.mock('@/components/battle/map/panels/BattleMapPanel', () => ({

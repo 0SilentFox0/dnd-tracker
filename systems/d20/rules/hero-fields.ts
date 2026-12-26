@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { PicksSchema } from '@/lib/utils/common/picks-schema';
+import { PicksSchema } from '@/lib/utils/common/records/picks-schema';
 import { FEAT_TYPES } from '@/systems/d20/constants/choices';
 import {
     BackgroundSelectionFields,
@@ -10,7 +10,7 @@ import {
     FeatPrerequisiteSchema,
     RaceChoicesSchema,
     SpellGrantPolicySchema,
-} from '@/systems/d20/rules/choices/definitions-schema';
+} from '@/systems/d20/rules/choices/definitions/schema';
 import { CharacterClassesSchema } from '@/systems/d20/rules/classes/entries-schema';
 
 /** The fields this base gives the static core schemas of heroes, races and feats */

@@ -4,12 +4,12 @@ import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { Zap } from 'lucide-react';
 
-import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
+import { OptimizedImage } from '@/components/common/entity/images/OptimizedImage';
 import { HudButton } from '@/components/hud';
 import { useAbilityText } from '@/lib/hooks/abilities';
 import type { useAbilityPicker } from '@/lib/hooks/battle';
-import { useFormatDuration } from '@/lib/i18n/use-duration';
-import { useText } from '@/lib/i18n/use-text';
+import { useFormatDuration } from '@/lib/i18n/react/use-duration';
+import { useText } from '@/lib/i18n/react/use-text';
 import { abilityLabel } from '@/lib/utils/abilities/build/resolve';
 
 interface BonusMoveTileProps {

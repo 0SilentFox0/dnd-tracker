@@ -2,7 +2,7 @@ import { type Pack, type PackRow, readPack } from '../lib/pack';
 import type { PackIssue } from '../systems/types';
 
 import '@/lib/utils/rules/systems/registry';
-import { type DemoPack, DemoPackSchema } from '@/lib/schemas/demo-pack';
+import { type DemoPack, DemoPackSchema } from '@/lib/schemas/content/demo-pack';
 import { demoIds } from '@/lib/server/demo/seed/ids';
 import { demoIdOf, resolveTokens } from '@/lib/server/demo/seed/tokens';
 import { repeated } from '@/lib/utils/common/collections';

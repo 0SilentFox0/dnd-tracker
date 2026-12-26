@@ -17,9 +17,9 @@ import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 
-import { WORLD_MAPS_BUCKET } from '@/lib/constants/world';
+import { WORLD_MAPS_BUCKET } from '@/lib/constants/campaign/world';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { copyStorageObject } from '@/lib/supabase/copy-object';
+import { copyStorageObject } from '@/lib/supabase/storage/copy-object';
 import { bucketObjectPath } from '@/lib/utils/common/image-url';
 import {
     backupDirName,
@@ -30,7 +30,7 @@ import {
     restorePlan,
     type TerrainArtRow,
 } from '@/scripts/maps/lib/terrain-backup-plan';
-import { assertSeedTarget } from '@/scripts/shared/seed-target';
+import { assertSeedTarget } from '@/scripts/shared/db-target/seed-target';
 
 const BACKUP_ROOT = join(homedir(), 'Work/terrain-src/backup');
 

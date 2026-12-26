@@ -6,7 +6,7 @@ import { PrefetchedQuery } from '@/lib/providers/prefetched-query';
 import { requireCampaignMember } from '@/lib/server/campaigns/access';
 import { readShow } from '@/lib/server/show/read-show';
 import { readOkJson } from '@/lib/utils/api/read-json';
-import type { ShowResponse, ShowSnapshot } from '@/types/show';
+import type { ShowResponse, ShowSnapshot } from '@/types/media/show';
 
 export default async function ShowPage({
     params,

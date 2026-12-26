@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
-import { fumbleOutcome } from '@/systems/wfrp/rules/combat/fumble';
+import { fumbleOutcome } from '@/systems/wfrp/rules/combat/crit/fumble';
 
 describe('fumble effects', () => {
     it('are applied in the round of the fumble', () => {

@@ -2,8 +2,8 @@
 
 import { Sparkles } from 'lucide-react';
 
-import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
-import { spellSchoolColor } from '@/lib/constants/spells';
+import { OptimizedImage } from '@/components/common/entity/images/OptimizedImage';
+import { spellSchoolColor } from '@/lib/constants/spells/spells';
 import {
     getSpellGroupIcon,
     type SpellGroupLook,

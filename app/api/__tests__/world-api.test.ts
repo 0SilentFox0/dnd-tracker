@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
 import { publishWorldChanged } from '@/lib/server/world/world-events';
-import * as storage from '@/lib/supabase/world-map-storage';
+import * as storage from '@/lib/supabase/storage/world-map-storage';
 import * as apiAuth from '@/lib/utils/api/api-auth';
 
 const afterCallbacks = vi.hoisted(() => [] as Array<() => unknown>);
@@ -18,7 +18,7 @@ vi.mock('@/lib/server/world/world-events', () => ({
 
 const TREE_CHANGE = vi.hoisted(() => ({ kind: 'tree' }));
 
-vi.mock('@/lib/server/world/scene', () => ({
+vi.mock('@/lib/server/world/map/scene', () => ({
     treeChange: async () => TREE_CHANGE,
 }));
 vi.mock('next/server', async (orig) => ({
@@ -29,7 +29,7 @@ vi.mock('@/lib/utils/api/api-auth', () => ({
     requireDM: vi.fn(),
     requireCampaignAccess: vi.fn(),
 }));
-vi.mock('@/lib/supabase/world-map-storage', () => ({
+vi.mock('@/lib/supabase/storage/world-map-storage', () => ({
     ownedWorldMapPath: vi.fn((campaignId: string, url: string) =>
         url.includes(`/world-maps/${campaignId}/`) ? url : null
     ),

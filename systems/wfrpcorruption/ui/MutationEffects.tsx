@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 
-import { signed } from '@/lib/utils/common/format';
+import { signed } from '@/lib/utils/common/format/format';
 import type { MutationEffect } from '@/systems/wfrpcorruption/rules/types';
 
 export function MutationEffects({ effects }: { effects: MutationEffect[] }) {

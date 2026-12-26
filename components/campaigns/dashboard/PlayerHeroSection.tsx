@@ -1,7 +1,7 @@
 import { PlayerHeroCard } from './PlayerHeroCard';
 
 import { SystemGate } from '@/components/systems/SystemGate';
-import { RoleScope } from '@/lib/i18n/role-scope';
+import { RoleScope } from '@/lib/i18n/scopes/role-scope';
 import type { SystemSelection } from '@/lib/utils/rules/systems/catalog';
 
 type CardProps = React.ComponentProps<typeof PlayerHeroCard>;

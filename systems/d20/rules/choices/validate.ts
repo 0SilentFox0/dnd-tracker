@@ -12,7 +12,7 @@ import { broughtBy } from '@/systems/d20/rules/choices/engine';
 import {
     isUnmet,
     requirementsOf,
-} from '@/systems/d20/rules/choices/requirements';
+} from '@/systems/d20/rules/choices/options/requirements';
 import type { ChoiceErrorCode, ChoiceIssue } from '@/systems/d20/types/choices';
 import type {
     Choice,
@@ -20,8 +20,8 @@ import type {
     FeatData,
 } from '@/systems/d20/types/choices';
 import type { ClassColumn } from '@/systems/d20/types/classes';
-import type { ChoicePick, Picks } from '@/types/picks';
-import type { SpellRef } from '@/types/spells';
+import type { ChoicePick, Picks } from '@/types/characters/picks';
+import type { SpellRef } from '@/types/content/spells';
 
 export interface PickContext {
     owner: ChoiceOwner;

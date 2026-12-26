@@ -70,7 +70,7 @@ vi.mock('@/lib/server/billing/entitlements', async () =>
     (await import('@/lib/test/mock-entitlements')).entitlementsStub()
 );
 vi.mock('@/lib/db', () => ({ prisma: h.db }));
-vi.mock('@/lib/supabase/soundboard-storage', () => ({
+vi.mock('@/lib/supabase/storage/soundboard-storage', () => ({
     soundPathOwnedBy: h.owned,
     verifyUploadedSound: h.verify,
     removeSoundObject: h.remove,
@@ -86,7 +86,7 @@ import {
 } from '../library-store';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { MAX_LIBRARY_SOUNDS, PRESET_SLOTS } from '@/lib/constants/soundboard';
+import { MAX_LIBRARY_SOUNDS, PRESET_SLOTS } from '@/lib/constants/media/soundboard';
 import { getUserPlan } from '@/lib/server/billing/entitlements';
 
 type Mocks = Record<string, ReturnType<typeof vi.fn>>;

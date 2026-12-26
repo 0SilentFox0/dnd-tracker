@@ -9,15 +9,11 @@ import {
     value,
 } from '@/systems/wfrp/rules/characteristics/derive';
 import { isHelpless } from '@/systems/wfrp/rules/combat/attack-mods/helpless';
+import { fateSpendsOn } from '@/systems/wfrp/rules/combat/crit/fate';
 import { defensiveSl } from '@/systems/wfrp/rules/combat/defensive';
-import { fateSpendsOn } from '@/systems/wfrp/rules/combat/fate';
-import { mountedDodgeModes } from '@/systems/wfrp/rules/combat/mounted';
+import { mountedDodgeModes } from '@/systems/wfrp/rules/combat/movement/mounted';
 import { resolveOpposed } from '@/systems/wfrp/rules/combat/opposed';
 import { participantChars } from '@/systems/wfrp/rules/combat/participant';
-import {
-    rangeContext,
-    rangedOpposition,
-} from '@/systems/wfrp/rules/combat/range-band';
 import {
     detailsOf,
     negateByFate,
@@ -38,6 +34,10 @@ import {
     wfrpAbortedRoll,
 } from '@/systems/wfrp/rules/combat/resolve-attack/targets';
 import {
+    rangeContext,
+    rangedOpposition,
+} from '@/systems/wfrp/rules/combat/weapons/range-band';
+import {
     againstMod,
     cannotDefend,
     selfModes,
@@ -48,8 +48,8 @@ import { qualityImpaleCrit } from '@/systems/wfrp/rules/equipment/quality-effect
 import { resolvePercentileTest } from '@/systems/wfrp/rules/percentile';
 import { resolveModeSources } from '@/systems/wfrp/rules/percentile/advantage';
 import { DIFFICULTY_SL } from '@/systems/wfrp/rules/percentile/difficulty';
-import { applyFortune } from '@/systems/wfrp/rules/percentile/fortune';
-import { freeRerollOf } from '@/systems/wfrp/rules/percentile/free-reroll';
+import { applyFortune } from '@/systems/wfrp/rules/percentile/fortune/fortune';
+import { freeRerollOf } from '@/systems/wfrp/rules/percentile/fortune/free-reroll';
 import { isSuccess } from '@/systems/wfrp/rules/percentile/psych-test';
 import {
     bonusSlOf,

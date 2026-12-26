@@ -7,7 +7,7 @@ import { battleQueryKey } from '@/lib/hooks/battles';
 import { PrefetchedQuery } from '@/lib/providers/prefetched-query';
 import { getMap } from '@/lib/server/battle-maps/library-service';
 import { getSceneTiles } from '@/lib/server/battle-maps/player-tiles';
-import { readBattleScene } from '@/lib/server/battles/read-battle';
+import { readBattleScene } from '@/lib/server/battles/read/battle';
 import { requireCampaignMember } from '@/lib/server/campaigns/access';
 import { readOkJson } from '@/lib/utils/api/read-json';
 import { isMapComposed } from '@/lib/utils/battle/fog/participant-visibility';

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { choiceSlug } from '@/systems/d20/rules/choices/slug';
+import { choiceSlug } from '@/systems/d20/rules/choices/definitions/slug';
 
 describe('choiceSlug', () => {
     it('kebab slug, unique among taken, fallback for non-latin text', () => {

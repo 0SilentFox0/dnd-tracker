@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo } from 'react';
 
-import { useBattleSceneData } from '@/lib/hooks/battle/scene/useBattleScene';
+import { useBattleSceneData } from '@/lib/hooks/battle/scene/context/useBattleScene';
 import {
     usePrefetchSpellsByIds,
     useSpells,
@@ -10,9 +10,9 @@ import {
 } from '@/lib/hooks/spells';
 import { castBanned } from '@/lib/utils/battle/common/spell-block';
 import { inlineSpellTiles } from '@/lib/utils/battle/flows';
-import { isGrantLive } from '@/lib/utils/battle/spell/inline-grant';
+import { isGrantLive } from '@/lib/utils/battle/spell/source/inline-grant';
 import type { BattleParticipant, SpellGrant } from '@/types/battle';
-import type { BookSpell } from '@/types/spells';
+import type { BookSpell } from '@/types/content/spells';
 
 const NO_SPELLS: string[] = [];
 

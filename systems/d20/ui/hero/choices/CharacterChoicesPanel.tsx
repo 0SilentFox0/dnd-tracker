@@ -2,13 +2,11 @@
 
 import { useTranslations } from 'next-intl';
 
-import { ChoicesEditor } from './editor/ChoicesEditor';
-
 import { LoadingState } from '@/components/common/states';
 import { SaveButton } from '@/components/ui/save-button';
 import type { AbilityKey } from '@/lib/constants/abilities';
 import { useKeptDraft, useSaveStatus } from '@/lib/hooks/common';
-import { jsonEqual } from '@/lib/utils/common/stable-stringify';
+import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
 import {
     choicesPatch,
     hasChanges,
@@ -18,6 +16,7 @@ import {
 import { rebaseChoices } from '@/systems/d20/rules/choices/rebase';
 import { prunePicks } from '@/systems/d20/rules/choices/walk';
 import type { ChoicesState } from '@/systems/d20/types/choices';
+import { ChoicesEditor } from '@/systems/d20/ui/hero/choices/character/ChoicesEditor';
 import type { Character } from '@/types/characters';
 
 interface ChoicesDraft {

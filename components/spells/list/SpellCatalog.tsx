@@ -6,10 +6,10 @@ import { useTranslations } from 'next-intl';
 import { SpellGroupSection } from './SpellGroupSection';
 
 import { GroupRail, type RailItem } from '@/components/common/rail/GroupRail';
-import { groupDisplayName } from '@/lib/constants/ungrouped';
+import { groupDisplayName } from '@/lib/constants/content/ungrouped';
 import { useGroupOpen } from '@/lib/hooks/common';
 import type { useSpellsList } from '@/lib/hooks/spells';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { calculateTotalSpellsInGroup } from '@/lib/utils/spells/spells';
 
 interface SpellCatalogProps {

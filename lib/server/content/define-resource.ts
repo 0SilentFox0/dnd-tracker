@@ -2,10 +2,10 @@ import type { ZodType } from 'zod';
 
 import 'server-only';
 import type { ReferenceKindValue } from '@/lib/cache/tags';
-import type { ContentKind } from '@/lib/constants/content-kinds';
-import type { AccessLevel, Actor } from '@/lib/utils/api/actor';
+import type { ContentKind } from '@/lib/constants/content/kinds';
+import type { AccessLevel, Actor } from '@/lib/utils/api/access/actor';
 
-export type { ContentKind } from '@/lib/constants/content-kinds';
+export type { ContentKind } from '@/lib/constants/content/kinds';
 
 export type ContentHttp = {
     collection: readonly ('GET' | 'POST' | 'DELETE')[];

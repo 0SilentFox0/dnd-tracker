@@ -11,8 +11,8 @@ import { useZoneTools } from '../useZoneTools';
 import { type DeckDraftAction, deckDraftReducer } from '@/lib/utils/show/deck-draft';
 import type { LayerPreview } from '@/lib/utils/show/layers/draft-layers';
 import type { CanvasToolId } from '@/lib/utils/show/layers/tools';
-import type { Slide } from '@/types/show';
-import type { DrawShape, SlideLayer } from '@/types/show-layers';
+import type { Slide } from '@/types/media/show';
+import type { DrawShape, SlideLayer } from '@/types/media/show-layers';
 
 // 1000 x 500 px on screen, so 10 px are 0.01 across and 0.02 down
 const FRAME: FrameInfo = {

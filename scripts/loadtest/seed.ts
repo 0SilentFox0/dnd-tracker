@@ -3,7 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 import { prisma } from '@/lib/db';
-import { assertLocalTarget } from '@/scripts/shared/local-target';
+import { assertLocalTarget } from '@/scripts/shared/db-target/local-target';
 
 const CAMPAIGN_ID = process.env.LOADTEST_CAMPAIGN_ID ?? 'cmuylhk0c0001ia06lg5eommv';
 

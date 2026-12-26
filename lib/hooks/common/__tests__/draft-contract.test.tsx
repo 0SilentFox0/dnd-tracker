@@ -4,23 +4,22 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ConfirmContext } from '../confirm-context';
-import { DRAFT_RETRY_MS } from '../draft-machine';
-import { useVersionedDraft } from '../useVersionedDraft';
-
 import { ApiError } from '@/lib/api/client';
 import * as scenarioApi from '@/lib/api/scenario';
 import * as spellApi from '@/lib/api/spell-profile';
 import * as unitApi from '@/lib/api/unit-profile';
 import * as worldApi from '@/lib/api/world';
+import { ConfirmContext } from '@/lib/hooks/common/confirm/context';
+import { DRAFT_RETRY_MS } from '@/lib/hooks/common/save/draft-machine';
+import { useVersionedDraft } from '@/lib/hooks/common/save/useVersionedDraft';
 import { useScenarioDraft } from '@/lib/hooks/scenario';
 import { useSpellProfileDraft } from '@/lib/hooks/spells/useSpellProfileDraft';
 import { useUnitProfileDraft } from '@/lib/hooks/units/useUnitProfileDraft';
 import { useLocationPageDraft } from '@/lib/hooks/world/location-page/useLocationPageDraft';
-import type { RichDoc, ScenarioContent, ScenarioPage } from '@/types/scenario';
-import type { SpellProfileResponse } from '@/types/spell-profile';
-import type { UnitProfileResponse } from '@/types/unit-profile';
-import type { LocationPageResponse } from '@/types/world-location';
+import type { RichDoc, ScenarioContent, ScenarioPage } from '@/types/campaign/scenario';
+import type { LocationPageResponse } from '@/types/campaign/world-location';
+import type { SpellProfileResponse } from '@/types/content/spell-profile';
+import type { UnitProfileResponse } from '@/types/content/unit-profile';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock('@/lib/api/scenario', () => ({

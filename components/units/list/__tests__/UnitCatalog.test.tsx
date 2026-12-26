@@ -13,7 +13,7 @@ vi.mock('@/lib/hooks/units/useUnitSpellIndex', () => ({ useUnitSpellIndex: () =>
 import { UnitCatalog } from '@/components/units/list/UnitCatalog';
 import { UNIT_DRAG_TYPE } from '@/lib/utils/units/drag';
 import type { UnitRaceGroup } from '@/lib/utils/units/group-units';
-import type { Unit } from '@/types/units';
+import type { Unit } from '@/types/content/units';
 
 afterEach(cleanup);
 

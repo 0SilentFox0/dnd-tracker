@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import type { MapPoint } from '@/types/world';
+import type { MapPoint } from '@/types/campaign/world';
 
 export interface PickedCard {
     point: MapPoint;

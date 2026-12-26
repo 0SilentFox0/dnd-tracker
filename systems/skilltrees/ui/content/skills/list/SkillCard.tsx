@@ -7,7 +7,7 @@ import { useTranslations } from 'next-intl';
 import { SkillMenu } from './SkillMenu';
 
 import { AbilityFlowList } from '@/components/abilities/flow/AbilityFlow';
-import { EntityIcon } from '@/components/common/entity/EntityIcon';
+import { EntityIcon } from '@/components/common/entity/images/EntityIcon';
 import { HudCard } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
 import type { Skill } from '@/systems/skilltrees/types';

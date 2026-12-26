@@ -14,7 +14,7 @@ export type {
     PassionKind as WfrpPassionIcon,
     PsychologyKind as WfrpPsychologyIcon,
     TraitSize as WfrpSizeIcon,
-} from '@/systems/wfrp/rules/trait-kinds';
+} from '@/systems/wfrp/rules/traits/kinds';
 
 export const WFRP_UI_ICONS = {
     conditions: CONDITION_ICONS,

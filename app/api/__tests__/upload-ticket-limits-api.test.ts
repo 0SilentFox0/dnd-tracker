@@ -5,24 +5,24 @@ const m = vi.hoisted(() => ({ rate: vi.fn(), ticket: vi.fn() }));
 vi.mock('@/lib/utils/api/api-auth', () => ({
     requireDM: vi.fn(async () => ({ userId: 'dm', isDM: true })),
 }));
-vi.mock('@/lib/utils/api/rate-limit', async (orig) => ({
-    ...(await orig<typeof import('@/lib/utils/api/rate-limit')>()),
+vi.mock('@/lib/utils/api/request/rate-limit', async (orig) => ({
+    ...(await orig<typeof import('@/lib/utils/api/request/rate-limit')>()),
     checkRateLimit: m.rate,
 }));
 vi.mock('@/lib/server/audio/track-store', async (orig) => ({
     ...(await orig<typeof import('@/lib/server/audio/track-store')>()),
     assertTrackRoom: vi.fn(),
 }));
-vi.mock('@/lib/supabase/battle-music-storage', async (orig) => ({
-    ...(await orig<typeof import('@/lib/supabase/battle-music-storage')>()),
+vi.mock('@/lib/supabase/storage/battle-music-storage', async (orig) => ({
+    ...(await orig<typeof import('@/lib/supabase/storage/battle-music-storage')>()),
     createTrackUploadTicket: m.ticket,
 }));
-vi.mock('@/lib/supabase/scene-slide-storage', async (orig) => ({
-    ...(await orig<typeof import('@/lib/supabase/scene-slide-storage')>()),
+vi.mock('@/lib/supabase/storage/scene-slide-storage', async (orig) => ({
+    ...(await orig<typeof import('@/lib/supabase/storage/scene-slide-storage')>()),
     createSlideUploadTicket: m.ticket,
 }));
-vi.mock('@/lib/supabase/world-map-storage', async (orig) => ({
-    ...(await orig<typeof import('@/lib/supabase/world-map-storage')>()),
+vi.mock('@/lib/supabase/storage/world-map-storage', async (orig) => ({
+    ...(await orig<typeof import('@/lib/supabase/storage/world-map-storage')>()),
     createWorldMapUploadTicket: m.ticket,
     createLocationUploadTicket: m.ticket,
     createUnitProfileUploadTicket: m.ticket,

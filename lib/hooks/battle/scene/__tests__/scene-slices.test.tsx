@@ -4,21 +4,21 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { BattleSceneContexts } from '@/lib/hooks/battle/scene/BattleSceneContexts';
-import { useBattleLogHistory } from '@/lib/hooks/battle/scene/useBattleLogHistory';
+import { BattleSceneContexts } from '@/lib/hooks/battle/scene/context/BattleSceneContexts';
 import {
     useBattleSceneActions,
     useBattleSceneChrome,
     useBattleSceneData,
     useBattleSceneIntents,
     useBattleSceneStatus,
-} from '@/lib/hooks/battle/scene/useBattleScene';
+} from '@/lib/hooks/battle/scene/context/useBattleScene';
 import type {
     BattleSceneActionsSlice,
     BattleSceneStatusSlice,
-} from '@/lib/hooks/battle/scene/useBattleSceneSlices';
+} from '@/lib/hooks/battle/scene/context/useBattleSceneSlices';
+import { useBattleLogHistory } from '@/lib/hooks/battle/scene/sync/useBattleLogHistory';
 import type { BattleSceneValue } from '@/lib/hooks/battle/types';
-import type { BattleAction } from '@/types/battle-actions';
+import type { BattleAction } from '@/types/battle/actions';
 
 const renders = {
     data: 0,

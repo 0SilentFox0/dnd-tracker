@@ -15,12 +15,12 @@ import {
 import { rollModeReasons } from '@/lib/utils/battle/attack/bonus';
 import { seesFrightSource } from '@/lib/utils/battle/conditions/frightened';
 import { partySightOf } from '@/lib/utils/battle/fog/party-sight';
-import { canonicalEdge } from '@/lib/utils/battle/grid/edge-keys';
+import { canonicalEdge } from '@/lib/utils/battle/grid/obstacles/edge-keys';
 import { modeSees } from '@/lib/utils/battle/modes/engine';
 import { mazeMap } from '@/lib/utils/battle/modes/maze/__tests__/fixtures';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, GridPoint, MapLight } from '@/types/battle-grid';
+import type { BattleMapConfig, GridPoint, MapLight } from '@/types/battle/grid';
 
 const lamp = (x: number, y: number, radius = 2): MapLight => ({
     x,

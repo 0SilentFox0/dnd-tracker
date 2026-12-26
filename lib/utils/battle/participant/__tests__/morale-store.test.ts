@@ -3,10 +3,10 @@ import { describe, expect, it } from 'vitest';
 import '@/lib/server/systems/registry';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { createBattleParticipantFromCharacter } from '@/lib/server/battles/participant/from-character';
-import { createBattleParticipantFromUnit } from '@/lib/utils/battle/participant/from-unit';
+import { createBattleParticipantFromUnit } from '@/lib/utils/battle/participant/sources/from-unit';
 import type { UnitFromPrisma } from '@/lib/utils/battle/types/participant';
 import { parseRules } from '@/lib/utils/rules/schema';
-import { readStoredColumn } from '@/lib/utils/rules/systems/stored-columns';
+import { readStoredColumn } from '@/lib/utils/rules/systems/columns/stored-columns';
 import { moraleIn } from '@/systems/morale/__tests__/value';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 

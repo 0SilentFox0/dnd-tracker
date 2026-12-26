@@ -8,7 +8,7 @@ import { useCreateFeat, useDeleteFeat, useFeats } from './useFeats';
 import { useLibraryList, useRailGroups, useSearch } from '@/lib/hooks/common';
 import { featCatalogStats } from '@/lib/utils/feats/catalog-stats';
 import { moduleVocab } from '@/lib/utils/rules/systems/vocab';
-import type { FeatEntry, FeatEntryForm } from '@/types/feats';
+import type { FeatEntry, FeatEntryForm } from '@/types/content/feats';
 
 const featFields = (feat: FeatEntry) => [feat.name];
 

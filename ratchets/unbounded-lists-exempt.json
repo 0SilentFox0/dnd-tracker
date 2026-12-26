@@ -5,29 +5,34 @@
         "reason": "stored proposals, read only"
     },
     {
-        "file": "lib/schemas/assistant.ts",
+        "file": "lib/schemas/ai/assistant.ts",
         "count": 3,
         "reason": "previews the server builds itself"
     },
     {
-        "file": "lib/schemas/demo-pack.ts",
-        "count": 19,
-        "reason": "the demo pack of this repo"
-    },
-    {
-        "file": "lib/schemas/scenario-index.ts",
+        "file": "lib/schemas/campaign/scenario-index.ts",
         "count": 2,
         "reason": "facts the server takes from a saved page"
     },
     {
-        "file": "lib/schemas/scenario-summary.ts",
+        "file": "lib/schemas/campaign/scenario-summary.ts",
         "count": 4,
         "reason": "answer of the model, asked for and stored by the server"
     },
     {
-        "file": "lib/schemas/show.ts",
+        "file": "lib/schemas/campaign/show.ts",
         "count": 1,
         "reason": "stored trail of slides, read only"
+    },
+    {
+        "file": "lib/schemas/content/demo-pack.ts",
+        "count": 19,
+        "reason": "the demo pack of this repo"
+    },
+    {
+        "file": "lib/schemas/content/template-manifest.ts",
+        "count": 10,
+        "reason": "manifests of the packs of this repo"
     },
     {
         "file": "lib/schemas/stored-json.ts",
@@ -35,32 +40,27 @@
         "reason": "stored lists, a damaged entry is dropped"
     },
     {
-        "file": "lib/schemas/template-manifest.ts",
-        "count": 10,
-        "reason": "manifests of the packs of this repo"
-    },
-    {
         "file": "lib/server/assistant/actions/battle-actions.ts",
         "count": 1,
         "reason": "input of an assistant tool, the operation checks it with its own schema"
     },
     {
-        "file": "lib/server/assistant/actions/content-effects.ts",
-        "count": 1,
-        "reason": "input of an assistant tool, a list of enum values"
-    },
-    {
-        "file": "lib/server/assistant/actions/content.ts",
+        "file": "lib/server/assistant/actions/content/content.ts",
         "count": 1,
         "reason": "input of an assistant tool, the operation checks it with its own schema"
     },
     {
-        "file": "lib/server/assistant/intent-store.ts",
+        "file": "lib/server/assistant/actions/content/effects.ts",
+        "count": 1,
+        "reason": "input of an assistant tool, a list of enum values"
+    },
+    {
+        "file": "lib/server/assistant/execution/intent-store.ts",
         "count": 1,
         "reason": "stored intents"
     },
     {
-        "file": "lib/server/assistant/runtime-effects.ts",
+        "file": "lib/server/assistant/execution/runtime-effects.ts",
         "count": 6,
         "reason": "stored receipts"
     },

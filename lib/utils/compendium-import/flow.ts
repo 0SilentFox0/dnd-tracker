@@ -5,8 +5,8 @@ import {
     COMPENDIUM_MATERIAL_KINDS,
     COMPENDIUM_REQUEST_HEADROOM_BYTES,
     type JsonRecord,
-} from '@/lib/constants/compendium-import';
-import type { Translator } from '@/lib/i18n/translator';
+} from '@/lib/constants/content/compendium-import';
+import type { Translator } from '@/lib/i18n/translate/translator';
 import { ApiError } from '@/lib/utils/api/api-error';
 import {
     COMPENDIUM_KINDS,
@@ -17,7 +17,7 @@ import type {
     CompendiumOptions,
     ImportInput,
     ImportIssue,
-} from '@/types/compendium-import';
+} from '@/types/content/compendium-import';
 
 export const MATERIAL_KINDS = new Set<string>(COMPENDIUM_MATERIAL_KINDS);
 export const categoryLabel = (t: Translator, kind: string) =>

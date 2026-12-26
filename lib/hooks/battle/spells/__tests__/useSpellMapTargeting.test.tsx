@@ -11,8 +11,8 @@ import {
     useSpellBook,
 } from '@/lib/hooks/battle/spells/useSpellBook';
 import type { MapAim, MapPick } from '@/lib/utils/battle/interaction';
-import type { GridPoint } from '@/types/battle-grid';
-import type { BookSpell } from '@/types/spells';
+import type { GridPoint } from '@/types/battle/grid';
+import type { BookSpell } from '@/types/content/spells';
 
 const spells = [
     {

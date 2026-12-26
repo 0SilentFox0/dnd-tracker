@@ -1,4 +1,4 @@
-import { exitHandler } from '@/lib/server/world/travel-handlers';
+import { exitHandler } from '@/lib/server/world/travel/handlers';
 
 type Params = { params: Promise<{ id: string }> };
 

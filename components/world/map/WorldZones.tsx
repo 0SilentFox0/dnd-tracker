@@ -1,8 +1,8 @@
 import { useId, useMemo } from 'react';
 
-import { DEFAULT_ZONE_COLOR, ZONE_FILL_DEFAULT } from '@/lib/constants/world';
-import { edgeKey, sharedEdges } from '@/lib/utils/world/zone-snap';
-import type { MapPoint, WorldMarker } from '@/types/world';
+import { DEFAULT_ZONE_COLOR, ZONE_FILL_DEFAULT } from '@/lib/constants/campaign/world';
+import { edgeKey, sharedEdges } from '@/lib/utils/world/zones/snap';
+import type { MapPoint, WorldMarker } from '@/types/campaign/world';
 
 const asPoints = (ring: [number, number][]) =>
     ring.map(([x, y]) => `${x},${y}`).join(' ');

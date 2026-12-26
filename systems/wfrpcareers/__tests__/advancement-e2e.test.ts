@@ -14,7 +14,7 @@ import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modi
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
-import type { FeatEntry } from '@/types/feats';
+import type { FeatEntry } from '@/types/content/feats';
 
 const strikeTalent: FeatEntry = {
     id: 'f-strike',

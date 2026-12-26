@@ -5,10 +5,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useEditorGenerator } from '../useEditorGenerator';
 
-import { ConfirmContext } from '@/lib/hooks/common/confirm-context';
+import { ConfirmContext } from '@/lib/hooks/common/confirm/context';
 import { emptyScene } from '@/lib/utils/battle/map-art';
 import type { MapDims } from '@/lib/utils/battle/map-art/scene';
-import type { MapArtScene } from '@/types/battle-map';
+import type { MapArtScene } from '@/types/maps/battle-map';
 
 vi.mock('next-intl', () => ({ useTranslations: () => (k: string) => k }));
 

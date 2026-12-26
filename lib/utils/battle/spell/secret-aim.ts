@@ -1,15 +1,14 @@
-import type { ZoneViewer } from './hidden-zones';
-
 import { cellKey } from '@/lib/utils/battle/grid/geometry';
 import {
     controlledByDm,
     type DmIds,
-} from '@/lib/utils/battle/participant/control-ownership';
+} from '@/lib/utils/battle/participant/control/control-ownership';
+import type { ZoneViewer } from '@/lib/utils/battle/spell/zones/hidden-zones';
 import { battleMapEffectsOf } from '@/lib/utils/spells/model/execution';
 import type { SpellDefinition } from '@/lib/utils/spells/model/schema';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleAction } from '@/types/battle-actions';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleAction } from '@/types/battle/actions';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 /** The cast lays at its aim what `mapForPlayer` leaves out: a hidden zone or a sensor of the DM's caster */
 export function laysSecret(

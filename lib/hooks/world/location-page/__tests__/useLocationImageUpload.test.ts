@@ -8,13 +8,13 @@ import { uploadLocationImage } from '@/lib/api/world';
 import {
     LOCATION_BANNER_MAX_EDGE_PX,
     LOCATION_IMAGE_MAX_EDGE_PX,
-} from '@/lib/constants/world';
-import { resizeImageToBlob } from '@/lib/utils/common/image-resize';
+} from '@/lib/constants/campaign/world';
+import { resizeImageToBlob } from '@/lib/utils/common/browser/image-resize';
 
 vi.mock('@/lib/api/world', () => ({
     uploadLocationImage: vi.fn(),
 }));
-vi.mock('@/lib/utils/common/image-resize', async (orig) => ({
+vi.mock('@/lib/utils/common/browser/image-resize', async (orig) => ({
     ...(await orig<object>()),
     resizeImageToBlob: vi.fn(),
 }));

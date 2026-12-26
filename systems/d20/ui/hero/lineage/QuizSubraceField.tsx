@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { OptionButton } from '@/components/hud/OptionButton';
 import type { LineageVariantFieldProps } from '@/components/systems/types';
 import { Input } from '@/components/ui/input';
-import { subraceOptions } from '@/systems/d20/rules/choices/subrace-options';
+import { subraceOptions } from '@/systems/d20/rules/choices/sources/subrace-options';
 
 export function QuizSubraceField({
     race,

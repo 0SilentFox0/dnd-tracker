@@ -12,12 +12,12 @@ import {
 
 import { prisma } from '@/lib/db';
 import { isLocalDevDatabaseEnv } from '@/lib/server/test-support/local-db';
+import { visibleMarkersOf } from '@/lib/server/world/map/visible-markers';
 import {
     knownDestination,
     travelDestinationsFor,
-} from '@/lib/server/world/travel-destinations';
-import { readTravelLog } from '@/lib/server/world/travel-log';
-import { visibleMarkersOf } from '@/lib/server/world/visible-markers';
+} from '@/lib/server/world/travel/destinations';
+import { readTravelLog } from '@/lib/server/world/travel/log';
 
 const layer = (name: string, visibility: string, heroIds: string[] = []) =>
     prisma.worldLayer.create({

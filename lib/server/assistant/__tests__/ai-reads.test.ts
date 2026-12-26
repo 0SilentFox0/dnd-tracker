@@ -7,7 +7,7 @@ fakeModule('@/lib/db', () => ({ prisma: {} }));
 import { AI_TOOLS } from '@/lib/ai/tools';
 import { assistantCatalog } from '@/lib/server/assistant/catalog';
 import { AI_READ_ACTIONS } from '@/lib/server/assistant/reads';
-import type { Actor } from '@/lib/utils/api/actor';
+import type { Actor } from '@/lib/utils/api/access/actor';
 
 const token = (scopes: Actor['scopes']): Actor => ({
     campaignId: 'c',

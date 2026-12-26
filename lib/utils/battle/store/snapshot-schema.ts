@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import type { ParticipantSnapshot, ParticipantState } from './types';
 
-import { isRecord } from '@/lib/utils/common/is-record';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 
 // Only the container shape is checked: stored rows are upgraded on read and carry module keys (`ext`) that must survive untouched.
 export const participantSnapshotSchema = z.custom<ParticipantSnapshot>(

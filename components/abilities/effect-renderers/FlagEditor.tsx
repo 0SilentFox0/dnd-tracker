@@ -5,12 +5,12 @@ import { useTranslations } from 'next-intl';
 import { useAbilityEditor } from '@/components/abilities/editor/editor-context';
 import { FieldRenderer } from '@/components/abilities/fields/FieldRenderer';
 import { useAbilityComposition } from '@/lib/hooks/abilities/useAbilityComposition';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { getAtPath, setAtPath } from '@/lib/utils/abilities/editor-paths';
 import {
     FLAG_DEFAULTS,
     FLAG_FIELDS,
-} from '@/lib/utils/abilities/registry/effects/flags';
+} from '@/lib/utils/abilities/registry/effects/flags/flags';
 import {
     DURATION_FIELD,
     type LocalizedFieldMeta,

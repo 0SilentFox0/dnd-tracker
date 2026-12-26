@@ -3,8 +3,8 @@ import { notFound } from 'next/navigation';
 
 import { HudFormPage, HudSection } from '@/components/hud/form';
 import { HelpArticleView } from '@/components/onboarding/HelpArticleView';
-import { getRequestLocale } from '@/lib/i18n/request-locale';
-import { getTranslator } from '@/lib/i18n/translator';
+import { getRequestLocale } from '@/lib/i18n/locale/request-locale';
+import { getTranslator } from '@/lib/i18n/translate/translator';
 import { getHelpArticle, HELP_ARTICLES } from '@/lib/onboarding/help';
 
 export function generateStaticParams() {

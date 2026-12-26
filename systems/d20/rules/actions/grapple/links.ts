@@ -9,7 +9,7 @@ import {
     textRef,
 } from '@/lib/utils/battle/kit';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
+import type { BattleMapConfig, GridPoint } from '@/types/battle/grid';
 import type { LogLine } from '@/types/text';
 
 const GRAPPLE_KEY_PREFIX = 'core:grapple:';

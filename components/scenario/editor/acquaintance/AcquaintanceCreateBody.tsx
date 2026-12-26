@@ -21,7 +21,7 @@ import {
     useAcquaintances,
 } from '@/lib/hooks/acquaintances';
 import { useGuardedClose } from '@/lib/hooks/common';
-import { changedFields } from '@/lib/utils/common/changed-fields';
+import { changedFields } from '@/lib/utils/common/records/changed-fields';
 
 interface Props {
     campaignId: string;

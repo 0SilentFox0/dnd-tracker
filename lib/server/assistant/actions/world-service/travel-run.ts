@@ -8,14 +8,14 @@ import {
     exitSchema,
     restWorldSchema,
     travelSchema,
-} from '@/lib/schemas/world';
+} from '@/lib/schemas/campaign/world';
 import {
     enterNestedMap,
     exitToParentMap,
     type Journey,
     restOnMap,
     travelOnMap,
-} from '@/lib/server/world/journeys';
+} from '@/lib/server/world/travel/journeys';
 import type { CampaignAccessResult } from '@/lib/utils/api/api-auth';
 
 type TravelResult = {

@@ -4,7 +4,7 @@ import { useCallback, useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 
 import type { useEditorSections } from '@/lib/hooks/scenario';
-import { scrollToSection } from '@/lib/utils/scenario/section-scroll';
+import { scrollToSection } from '@/lib/utils/scenario/sections/section-scroll';
 
 /** The section list next to the page: a press there also moves the page and closes its drawer. */
 export function useStructureOps(

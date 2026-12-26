@@ -1,6 +1,6 @@
 import type { WorldMapViewProps } from './types';
 
-import type { Polygon, WorldMarker } from '@/types/world';
+import type { Polygon, WorldMarker } from '@/types/campaign/world';
 
 type VertexEdit = {
     zone: WorldMarker & { polygon: Polygon };

@@ -3,14 +3,14 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { UserFilters } from '@/components/admin/UserFilters';
-import { UsersTable } from '@/components/admin/UsersTable';
+import { UserFilters } from '@/components/admin/users/UserFilters';
+import { UsersTable } from '@/components/admin/users/UsersTable';
 import { QueryState } from '@/components/common/states';
 import { HudButton } from '@/components/hud/HudButton';
 import { HudPanel } from '@/components/hud/page';
 import { useAdminUsers } from '@/lib/hooks/admin';
 import { useDebouncedValue } from '@/lib/hooks/common';
-import type { AdminUsersQuery } from '@/types/admin';
+import type { AdminUsersQuery } from '@/types/platform/admin';
 
 const SEARCH_MS = 300;
 

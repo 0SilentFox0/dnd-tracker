@@ -1,8 +1,8 @@
-import { MAX_SOUND_SECONDS } from '@/lib/constants/soundboard';
+import { MAX_SOUND_SECONDS } from '@/lib/constants/media/soundboard';
 import { toMediaUrl } from '@/lib/utils/common/image-url';
 import { audioContextCtor } from '@/lib/utils/soundboard/audio-context';
 import { createVoicePool } from '@/lib/utils/soundboard/voices';
-import type { LibrarySound } from '@/types/soundboard';
+import type { LibrarySound } from '@/types/media/soundboard';
 
 type Playable = Pick<LibrarySound, 'id' | 'url'>;
 

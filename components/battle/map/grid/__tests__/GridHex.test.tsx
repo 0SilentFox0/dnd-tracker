@@ -7,7 +7,7 @@ import { GridMarks } from '../GridMarks';
 import { GridStatic } from '../GridStatic';
 
 import { hexCenter, hexPolygon } from '@/lib/utils/battle/grid/hex';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 afterEach(cleanup);
 

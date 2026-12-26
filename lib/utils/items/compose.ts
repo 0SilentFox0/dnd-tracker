@@ -3,11 +3,11 @@ import {
     ArtifactModifierType,
     ArtifactSlot,
     ItemModifierType,
-} from '@/lib/constants/artifacts';
-import { parseWeaponTraits } from '@/lib/constants/weapon-traits';
+} from '@/lib/constants/content/artifacts';
+import { parseWeaponTraits } from '@/lib/constants/content/weapon-traits';
 import { armorStatsFromRow } from '@/lib/utils/artifacts/armor-row';
 import { weaponCategoryFromText } from '@/lib/utils/artifacts/weapon-slot';
-import { isRecord } from '@/lib/utils/common/is-record';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 import { itemStatsFromRow, itemStatsRecords } from '@/lib/utils/items/item-row';
 import type { ItemKind, ItemStats } from '@/lib/utils/items/item-stats';
 import { itemRef } from '@/lib/utils/items/ref';

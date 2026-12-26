@@ -7,7 +7,7 @@ import { LayerProps } from '../LayerProps';
 import type { LayerEditing } from '@/lib/hooks/show';
 import { IntlWrapper } from '@/lib/i18n/test/intl-wrapper';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
-import type { SlideLayer } from '@/types/show-layers';
+import type { SlideLayer } from '@/types/media/show-layers';
 
 enableRealIntl();
 

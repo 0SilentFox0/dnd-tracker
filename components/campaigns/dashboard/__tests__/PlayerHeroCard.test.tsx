@@ -6,9 +6,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '@/lib/test/install-systems';
 import { PlayerHeroCard } from '@/components/campaigns/dashboard/PlayerHeroCard';
 import { CharacterStatus } from '@/lib/constants/characters';
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import { RULE_SYSTEM_REGISTRY } from '@/lib/utils/rules/systems';
-import type { DashboardHero, PlayerDashboardData } from '@/types/campaigns';
+import type { DashboardHero, PlayerDashboardData } from '@/types/campaign/campaigns';
 
 const mocks = vi.hoisted(() => ({ system: vi.fn() }));
 

@@ -6,7 +6,7 @@ import { getCampaignId } from './state-common';
 
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { CampaignRole } from '@/lib/constants/campaigns';
+import { CampaignRole } from '@/lib/constants/campaign/campaigns';
 import { ContentError } from '@/lib/server/content/errors';
 import {
     accessCampaign,
@@ -14,7 +14,7 @@ import {
     loadMembership,
 } from '@/lib/utils/api/api-auth';
 import { requestDigest } from '@/lib/utils/battle/store/stable-json';
-import { jsonContent } from '@/lib/utils/common/json';
+import { jsonContent } from '@/lib/utils/common/records/json';
 
 export async function dmAccess(
     caller: AssistantCaller

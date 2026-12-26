@@ -13,7 +13,7 @@ import { Label } from '@/components/ui/label';
 import { NumberInput } from '@/components/ui/number-input';
 import { SelectField } from '@/components/ui/select-field';
 import { ABILITY_KEYS, ABILITY_SCORE_CAP } from '@/lib/constants/abilities';
-import { MAX_SPELL_LEVEL } from '@/lib/constants/spells';
+import { MAX_SPELL_LEVEL } from '@/lib/constants/spells/spells';
 import { useTranslator } from '@/lib/hooks/systems-kit';
 import { toggleItem } from '@/lib/utils/common/collections';
 import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';

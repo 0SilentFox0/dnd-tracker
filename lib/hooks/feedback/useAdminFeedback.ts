@@ -15,8 +15,8 @@ import {
     getAdminFeedbackItem,
     updateAdminFeedbackStatus,
 } from '@/lib/api/feedback';
-import type { FeedbackStatus } from '@/lib/constants/feedback';
-import type { FeedbackPage } from '@/types/feedback';
+import type { FeedbackStatus } from '@/lib/constants/platform/feedback';
+import type { FeedbackPage } from '@/types/platform/feedback';
 
 export function useAdminFeedback() {
     const queryClient = useQueryClient();

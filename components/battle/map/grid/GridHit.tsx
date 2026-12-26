@@ -12,7 +12,7 @@ import { useTranslations } from 'next-intl';
 import { terrainTitle } from './grid-style';
 
 import { usePressDrag } from '@/lib/hooks/common';
-import { useFormatDuration } from '@/lib/i18n/use-duration';
+import { useFormatDuration } from '@/lib/i18n/react/use-duration';
 import {
     cellAtScreenPoint,
     cellKey,
@@ -24,7 +24,7 @@ import type {
     BattleMapActions,
     BattleMapConfig,
     GridPoint,
-} from '@/types/battle-grid';
+} from '@/types/battle/grid';
 
 export interface GridCellActions {
     onCellClick?: BattleMapActions['onCellClick'];

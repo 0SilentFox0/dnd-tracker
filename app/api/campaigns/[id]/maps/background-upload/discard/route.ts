@@ -4,9 +4,9 @@ import { z } from 'zod';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { removeUnreferencedBackgrounds } from '@/lib/server/battle-maps/background-cleanup';
 import { ownedBattleMapBackgroundPath } from '@/lib/server/battle-maps/background-upload';
-import { errorResponse } from '@/lib/utils/api/api-response';
-import { withDM } from '@/lib/utils/api/as-dm';
-import { parseBody } from '@/lib/utils/api/parse-body';
+import { withDM } from '@/lib/utils/api/access/as-dm';
+import { parseBody } from '@/lib/utils/api/request/parse-body';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
 
 const schema = z.object({ imageUrl: z.string().url().max(2000) });
 

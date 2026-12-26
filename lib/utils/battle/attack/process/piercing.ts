@@ -13,7 +13,7 @@ import {
 import { gridOf } from '@/lib/utils/battle/grid/geometry';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 export function piercingTargets(
     map: BattleMapConfig | null | undefined,

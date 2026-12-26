@@ -7,12 +7,12 @@ import {
     createWorldMarkerSchema,
     updateWorldMapSchema,
     updateWorldMarkerSchema,
-} from '@/lib/schemas/world';
-import { assertMapCreate, assertMapUpdate } from '@/lib/server/world/map-write';
+} from '@/lib/schemas/campaign/world';
 import {
     assertLayerOnMap,
     assertMarkerUpdate,
-} from '@/lib/server/world/marker-write';
+} from '@/lib/server/world/map/marker-write';
+import { assertMapCreate, assertMapUpdate } from '@/lib/server/world/map/write';
 
 type Check = (
     campaignId: string,

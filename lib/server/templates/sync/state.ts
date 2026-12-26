@@ -1,5 +1,5 @@
 import type { SyncState } from '@/lib/server/templates/sync/types';
-import type { SourceSyncScope } from '@/types/campaigns';
+import type { SourceSyncScope } from '@/types/campaign/campaigns';
 
 export const emptyState = (): SyncState => ({ tables: {}, rules: {} });
 

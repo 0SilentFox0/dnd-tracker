@@ -13,7 +13,7 @@ const m = vi.hoisted(() => ({
 }));
 
 vi.mock('@/lib/hooks/common', () => ({ useNotify: () => m.notify }));
-vi.mock('@/lib/i18n/use-translator', () => ({
+vi.mock('@/lib/i18n/react/use-translator', () => ({
     useTranslator: () => (key: string) => key,
 }));
 vi.mock('@/lib/api/profile', () => ({
@@ -29,13 +29,13 @@ vi.mock('@/lib/supabase/client', () => ({
         auth: { refreshSession: m.refreshSession },
     }),
 }));
-vi.mock('@/lib/utils/common/image-resize', async (orig) => ({
-    ...(await orig<typeof import('@/lib/utils/common/image-resize')>()),
+vi.mock('@/lib/utils/common/browser/image-resize', async (orig) => ({
+    ...(await orig<typeof import('@/lib/utils/common/browser/image-resize')>()),
     cropSquareToBlob: m.crop,
 }));
 
 import { useAvatar } from '@/lib/hooks/auth/useAvatar';
-import { ImageResizeError } from '@/lib/utils/common/image-resize';
+import { ImageResizeError } from '@/lib/utils/common/browser/image-resize';
 
 const file = (type: string, size = 10) => {
     const f = new File(['x'], 'a', { type });

@@ -3,11 +3,11 @@ import { isDeepStrictEqual } from 'node:util';
 
 import { loadSpendContext } from './spend-context';
 
-import { CharacterLogKind } from '@/lib/constants/character-log';
-import { addExperience } from '@/lib/constants/experience';
-import { InventoryLogKind } from '@/lib/constants/inventory';
+import { addExperience } from '@/lib/constants/characters/experience';
+import { InventoryLogKind } from '@/lib/constants/characters/inventory';
+import { CharacterLogKind } from '@/lib/constants/characters/log';
 import type { Locale } from '@/lib/i18n/config';
-import { getTranslator } from '@/lib/i18n/translator';
+import { getTranslator } from '@/lib/i18n/translate/translator';
 import {
     lockCharacters,
     type LockedCharacter,
@@ -25,7 +25,7 @@ import {
     takeBackGains,
 } from '@/lib/utils/characters/resources/additions';
 import { compactResources } from '@/lib/utils/characters/resources/hp';
-import { toInputJson } from '@/lib/utils/common/json';
+import { toInputJson } from '@/lib/utils/common/records/json';
 import { normalizeItems } from '@/lib/utils/inventory/items';
 import { returnCoins, walletToPurse } from '@/lib/utils/inventory/money';
 import { returnConsumables } from '@/lib/utils/items/consumables';

@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { BattleStatus } from '@/lib/constants/battle';
 import { prisma } from '@/lib/db';
-import { errorResponse } from '@/lib/utils/api/api-response';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
 
 type MapUse = { id: string; mapId: string | null; mapVersion: number | null };
 

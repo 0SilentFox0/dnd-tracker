@@ -16,8 +16,8 @@ import {
     type PlanId,
     type PlanLimits,
     UNLIMITED,
-} from '@/lib/constants/plans';
-import { DAY_MS } from '@/lib/constants/time';
+} from '@/lib/constants/platform/plans';
+import { DAY_MS } from '@/lib/constants/platform/time';
 
 export interface SubscriptionLike {
     plan: string;

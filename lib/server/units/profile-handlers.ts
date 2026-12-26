@@ -7,9 +7,9 @@ import {
     readUnitProfileVersion,
     saveUnitProfile,
 } from '@/lib/server/units/profile-store';
-import { ownedUnitProfilePath } from '@/lib/supabase/world-map-storage';
-import { loadOwned } from '@/lib/utils/api/load-owned';
-import { stripSecrets } from '@/lib/utils/world/strip-secrets';
+import { ownedUnitProfilePath } from '@/lib/supabase/storage/world-map-storage';
+import { loadOwned } from '@/lib/utils/api/access/load-owned';
+import { stripSecrets } from '@/lib/utils/world/visibility/strip-secrets';
 
 export const { get: getUnitProfileHandler, put: putUnitProfileHandler } =
     profileHandlers({

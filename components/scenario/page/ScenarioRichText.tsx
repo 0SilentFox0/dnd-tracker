@@ -2,16 +2,16 @@ import { Fragment, type ReactNode } from 'react';
 import Link from 'next/link';
 import { Lock } from 'lucide-react';
 
-import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
+import { OptimizedImage } from '@/components/common/entity/images/OptimizedImage';
 import { CapFrame } from '@/components/scenario/desk/ornaments';
-import { CALLOUT_KINDS, MENTION_TYPES } from '@/lib/constants/scenario';
-import { mentionHref } from '@/lib/utils/scenario/mention-href';
+import { CALLOUT_KINDS, MENTION_TYPES } from '@/lib/constants/campaign/scenario';
+import { mentionHref } from '@/lib/utils/scenario/mentions/mention-href';
 import type {
     CalloutKind,
     MentionType,
     RichDoc,
     RichNode,
-} from '@/types/scenario';
+} from '@/types/campaign/scenario';
 
 export type ScenarioRichTextLabels = { readAloud: string; secret: string };
 

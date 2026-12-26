@@ -19,7 +19,7 @@ import type {
     LookToolKind,
     LookTools,
 } from '@/lib/hooks/battle';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 
 const BRUSHES = ['cell', 'zone'] as const satisfies readonly LookBrush[];
 

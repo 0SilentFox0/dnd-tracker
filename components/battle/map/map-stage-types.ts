@@ -17,7 +17,7 @@ import type {
     BattleMapActions,
     BattleMapConfig,
     RevealedRun,
-} from '@/types/battle-grid';
+} from '@/types/battle/grid';
 
 export interface MapStageLayout {
     win: { x: number; y: number };

@@ -6,7 +6,7 @@ import { ScrollText, Star } from 'lucide-react';
 import { QuestProgress } from './QuestProgress';
 
 import { Button } from '@/components/ui/button';
-import type { QuestView } from '@/types/quests';
+import type { QuestView } from '@/types/campaign/quests';
 
 export function QuestListItem({
     quest,

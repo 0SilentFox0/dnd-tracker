@@ -11,7 +11,7 @@ import {
 import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import { rollCheck } from '@/systems/d20/rules/checks/roll-check';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 import type { LogLine } from '@/types/text';
 
 export const stanchableEffect = (p: BattleParticipant): ActiveEffect | undefined =>

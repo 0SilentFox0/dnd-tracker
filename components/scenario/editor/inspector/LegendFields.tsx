@@ -8,7 +8,7 @@ import { AddLine } from './AddLine';
 import { HudButton } from '@/components/hud';
 import { LegendColorPicker } from '@/components/scenario/editor/chrome/LegendColorPicker';
 import { Input } from '@/components/ui/input';
-import { SCENARIO_MAX_LEGEND } from '@/lib/constants/scenario';
+import { SCENARIO_MAX_LEGEND } from '@/lib/constants/campaign/scenario';
 import type { PageForm } from '@/lib/hooks/scenario';
 
 export function LegendFields({

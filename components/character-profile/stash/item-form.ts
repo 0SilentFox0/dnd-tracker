@@ -1,5 +1,5 @@
-import type { changedFields } from '@/lib/utils/common/changed-fields';
-import type { SpecialItem } from '@/types/inventory';
+import type { changedFields } from '@/lib/utils/common/records/changed-fields';
+import type { SpecialItem } from '@/types/characters/inventory';
 
 export const itemFormOf = (item: SpecialItem | null) => ({
     name: item?.name ?? '',

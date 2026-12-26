@@ -7,7 +7,7 @@ import { ScenarioPageView } from '@/components/scenario';
 import { render } from '@/components/ui/__tests__/uk-intl';
 import type { ScenarioPlay, SectionCollapse } from '@/lib/hooks/scenario';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
-import type { ScenarioPage, ScenarioRow } from '@/types/scenario';
+import type { ScenarioPage, ScenarioRow } from '@/types/campaign/scenario';
 
 afterEach(cleanup);
 

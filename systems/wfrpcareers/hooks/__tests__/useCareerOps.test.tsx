@@ -17,7 +17,7 @@ vi.mock('@/systems/wfrpcareers/api/advancement', () => {
 });
 
 import { characterKeys } from '@/lib/hooks/characters/keys';
-import { ConfirmContext } from '@/lib/hooks/common/confirm-context';
+import { ConfirmContext } from '@/lib/hooks/common/confirm/context';
 import { advanceCharacterCareer } from '@/systems/wfrpcareers/api/advancement';
 import { useCareerOps } from '@/systems/wfrpcareers/hooks';
 

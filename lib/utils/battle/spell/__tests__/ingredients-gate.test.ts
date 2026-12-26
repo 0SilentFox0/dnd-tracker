@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { ingredientsGate } from '@/lib/utils/battle/spell/ingredients';
+import { ingredientsGate } from '@/lib/utils/battle/spell/source/ingredients';
 import { parseRules } from '@/lib/utils/rules/schema';
 import { currencyValueOf } from '@/lib/utils/rules/systems';
 import { buildIngredientStock } from '@/lib/utils/spells/ingredients/stock';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import type { BattleParticipant } from '@/types/battle';
-import type { IngredientStock } from '@/types/battle-participant-state';
+import type { IngredientStock } from '@/types/battle/participant-state';
 
 const rules = parseRules({
     system: { key: 'homm' },

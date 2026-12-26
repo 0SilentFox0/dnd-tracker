@@ -31,7 +31,7 @@ import type {
     TerrainRenderer,
     TerrainView,
 } from '@/lib/utils/canvas/terrain/renderer-types';
-import { createLocationSync } from '@/lib/utils/canvas/terrain/settlement/location-sync';
+import { createLocationSync } from '@/lib/utils/canvas/terrain/settlement/render/location-sync';
 import {
     FULLSCREEN_VS,
     LAYER_FS,
@@ -41,11 +41,11 @@ import {
 import {
     createStampLayer,
     type StampLayer,
-} from '@/lib/utils/canvas/terrain/stamp-layer';
+} from '@/lib/utils/canvas/terrain/stamps/layer';
 import {
     createStampProgram,
     type StampProgram,
-} from '@/lib/utils/canvas/terrain/stamp-program';
+} from '@/lib/utils/canvas/terrain/stamps/program';
 import {
     createWorldLayers,
     type WorldLayers,
@@ -53,7 +53,7 @@ import {
 import type { DirtyRect } from '@/lib/utils/terrain/mask/brush';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import type { TerrainWorker } from '@/lib/workers/terrain-client';
-import type { AtlasTone, MaterialId, TerrainScene } from '@/types/terrain';
+import type { AtlasTone, MaterialId, TerrainScene } from '@/types/maps/terrain';
 
 export type { TerrainRenderer };
 

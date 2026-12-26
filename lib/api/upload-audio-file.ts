@@ -2,9 +2,9 @@ import {
     AUDIO_FORMATS,
     type AudioFormat,
     TRACK_CACHE_SECONDS,
-} from '@/lib/constants/music';
+} from '@/lib/constants/media/music';
 import { createClient } from '@/lib/supabase/client';
-import type { TrackUploadRequest, TrackUploadTicket } from '@/types/audio';
+import type { TrackUploadRequest, TrackUploadTicket } from '@/types/media/audio';
 
 /** The file goes from the browser straight to Storage: the request body to Vercel is capped at 4.5 MB. */
 export async function uploadAudioViaTicket(

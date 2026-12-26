@@ -8,7 +8,7 @@ import { sizeStep, traitEntries } from './read';
 
 import { type ExtractedAttack, type Ruleset } from '@/lib/utils/battle/kit';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
-import type { TraitSize } from '@/systems/wfrp/rules/trait-kinds';
+import type { TraitSize } from '@/systems/wfrp/rules/traits/kinds';
 import type { ResolvedAbility } from '@/types/abilities';
 
 export function wfrpUnitBuild(

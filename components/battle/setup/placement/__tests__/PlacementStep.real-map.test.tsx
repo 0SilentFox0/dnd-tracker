@@ -11,7 +11,7 @@ import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 import { UNIT } from '@/lib/utils/battle/grid';
 import type { BattlePreparationParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 enableRealIntl();
 

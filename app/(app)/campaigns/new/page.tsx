@@ -1,9 +1,9 @@
 import { CampaignLimitNotice } from '@/components/campaigns/CampaignLimitNotice';
 import { NewCampaignForm } from '@/components/campaigns/NewCampaignForm';
 import { getAuthUser } from '@/lib/auth';
-import { getRequestLocale } from '@/lib/i18n/request-locale';
-import { getTranslator } from '@/lib/i18n/translator';
-import { getCampaignLimitStatus } from '@/lib/server/campaigns/campaign-limit';
+import { getRequestLocale } from '@/lib/i18n/locale/request-locale';
+import { getTranslator } from '@/lib/i18n/translate/translator';
+import { getCampaignLimitStatus } from '@/lib/server/campaigns/lifecycle/campaign-limit';
 
 export default async function NewCampaignPage() {
     const user = await getAuthUser();

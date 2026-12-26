@@ -1,4 +1,4 @@
-import { DAMAGE_ELEMENT_OPTIONS } from '@/lib/constants/damage';
+import { DAMAGE_ELEMENT_OPTIONS } from '@/lib/constants/battle/damage';
 import type {
     AbilityTarget,
     Amount,
@@ -15,7 +15,7 @@ import {
     isCustomConditionKey,
 } from '@/lib/utils/abilities/schema/kinds';
 import { durationSeg, seg, type Segment } from '@/lib/utils/abilities/segments';
-import { signed } from '@/lib/utils/common/format';
+import { signed } from '@/lib/utils/common/format/format';
 import { allConditionKeys } from '@/lib/utils/rules/systems/lookup';
 
 export const conditionKeysAll = (): readonly AnyConditionKey[] => [

@@ -1,4 +1,4 @@
-import type { RichNode, ScenarioContent } from '@/types/scenario';
+import type { RichNode, ScenarioContent } from '@/types/campaign/scenario';
 
 export interface FilledImages {
     content: ScenarioContent;

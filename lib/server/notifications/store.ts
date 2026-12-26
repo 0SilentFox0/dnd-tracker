@@ -2,9 +2,9 @@ import 'server-only';
 import {
     NOTIFICATIONS_LIST_LIMIT,
     type NotificationType,
-} from '@/lib/constants/notifications';
+} from '@/lib/constants/platform/notifications';
 import { prisma } from '@/lib/db';
-import type { MyNotification } from '@/types/notifications';
+import type { MyNotification } from '@/types/platform/notifications';
 
 export interface ReadFilter {
     campaignId?: string;

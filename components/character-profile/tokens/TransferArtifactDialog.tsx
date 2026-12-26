@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import { useProfile } from '../ProfileContext';
 
-import { EntityIcon } from '@/components/common/entity/EntityIcon';
+import { EntityIcon } from '@/components/common/entity/images/EntityIcon';
 import {
     EmptyState,
     ErrorState,

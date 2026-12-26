@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { GridSizeSection } from '../sections/GridSizeSection';
 
-import { useBattleMapEditor } from '@/lib/hooks/battles/setup/useBattleMapEditor';
+import { useBattleMapEditor } from '@/lib/hooks/battles/setup/map/useBattleMapEditor';
 
 vi.mock('next-intl', () => ({
     useTranslations: (ns?: string) => (key: string) => `${ns}.${key}`,

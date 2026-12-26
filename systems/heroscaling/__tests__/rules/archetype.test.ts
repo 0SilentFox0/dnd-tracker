@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import '@/lib/utils/rules/systems/registry';
-import { runParticipantParts } from '@/lib/utils/battle/participant/parts';
+import { runParticipantParts } from '@/lib/utils/battle/participant/sources/parts';
 import { parseRules } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { CharacterPartRow } from '@/lib/utils/rules/systems/types';

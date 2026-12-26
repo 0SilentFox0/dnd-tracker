@@ -34,7 +34,7 @@ async function main() {
 
     if (!file) throw new Error('COMPENDIUM_REAL_FILE is required');
 
-    const { assertLocalTarget } = await import('@/scripts/shared/local-target');
+    const { assertLocalTarget } = await import('@/scripts/shared/db-target/local-target');
 
     assertLocalTarget(process.env.DATABASE_URL);
 
@@ -57,13 +57,13 @@ async function main() {
     );
 
     const { createCampaignFromBundle } = await import(
-        '@/lib/server/campaigns/create-campaign'
+        '@/lib/server/campaigns/lifecycle/create-campaign'
     );
 
     const { DEFAULT_RULES } = await import('@/lib/utils/rules/__tests__/fixtures/default-rules');
 
     const { withStoredColumns } = await import(
-        '@/lib/utils/rules/systems/column-view'
+        '@/lib/utils/rules/systems/columns/column-view'
     );
 
     const { categoryInventory, projectInput } = await import(

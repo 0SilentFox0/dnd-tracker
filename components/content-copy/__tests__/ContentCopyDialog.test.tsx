@@ -7,7 +7,7 @@ import { ContentCopyDialog } from '../ContentCopyDialog';
 
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
-import type { CopyResult } from '@/types/content-copy';
+import type { CopyResult } from '@/types/content/copy';
 
 const mocks = vi.hoisted(() => ({
     options: { data: undefined as unknown },

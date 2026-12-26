@@ -9,7 +9,7 @@ vi.mock('@/components/onboarding/OnboardingHint', () => ({
 
 import { ScenarioPageContent } from '../ScenarioPageContent';
 
-import type { ScenarioPage } from '@/types/scenario';
+import type { ScenarioPage } from '@/types/campaign/scenario';
 
 afterEach(cleanup);
 

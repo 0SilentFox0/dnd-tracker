@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { isOffMap, offMapOf } from '../off-map';
 import {
     banishedActionBlock,
     restrictedActionBlock,
@@ -13,7 +12,7 @@ import {
     resolved,
     seq,
 } from '@/lib/utils/abilities/__tests__/fixtures';
-import { resolveTargetIds } from '@/lib/utils/abilities/engine/core/targets';
+import { resolveTargetIds } from '@/lib/utils/abilities/engine/core/run/targets';
 import { applyEffect } from '@/lib/utils/abilities/registry/effects';
 import { EffectSchema } from '@/lib/utils/abilities/schema';
 import {
@@ -22,12 +21,13 @@ import {
     testMap,
 } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import { spellTargetInRange } from '@/lib/utils/battle/flows';
-import { hazardUnder } from '@/lib/utils/battle/grid/hazard';
-import { baseMovement } from '@/lib/utils/battle/grid/movement-budget';
+import { baseMovement } from '@/lib/utils/battle/grid/movement/movement-budget';
+import { hazardUnder } from '@/lib/utils/battle/grid/obstacles/hazard';
+import { isOffMap, offMapOf } from '@/lib/utils/battle/participant/presence/off-map';
 import { resolveSpellTargets } from '@/lib/utils/battle/spell/spell-targeting';
 import { skillAllTargets } from '@/lib/utils/battle/spell/targeting/skill-widening';
-import { zonesAt } from '@/lib/utils/battle/spell/zone-triggers';
-import { processStartOfTurn } from '@/lib/utils/battle/turn/turn-start';
+import { zonesAt } from '@/lib/utils/battle/spell/zones/triggers';
+import { processStartOfTurn } from '@/lib/utils/battle/turn/start/turn-start';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { coreActionTargets } from '@/systems/d20/rules/actions/availability';
 import type { BattleParticipant } from '@/types/battle';

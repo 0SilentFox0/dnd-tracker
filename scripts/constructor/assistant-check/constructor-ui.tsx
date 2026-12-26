@@ -30,7 +30,7 @@ import {
 import type { MapAim, MapPick } from '@/lib/utils/battle/interaction';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { AttackData, BattleScene } from '@/types/api';
-import type { HeroClassRow } from '@/types/hero-classes';
+import type { HeroClassRow } from '@/types/characters/hero-classes';
 
 export const browserBackground = {
     id: 'background',

@@ -5,7 +5,7 @@ import { reportKinds } from '@/lib/utils/compendium-import/report-kinds';
 import type {
     CompendiumReport,
     CompendiumRun,
-} from '@/types/compendium-import';
+} from '@/types/content/compendium-import';
 
 interface RunOpenerContext {
     media: CompendiumMediaController;

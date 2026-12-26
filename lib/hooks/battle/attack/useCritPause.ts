@@ -2,7 +2,7 @@
 
 import { useEffect, useEffectEvent, useRef } from 'react';
 
-import { useBattleSceneData } from '@/lib/hooks/battle/scene/useBattleScene';
+import { useBattleSceneData } from '@/lib/hooks/battle/scene/context/useBattleScene';
 
 interface CritPauseOptions {
     waiting: boolean | undefined;

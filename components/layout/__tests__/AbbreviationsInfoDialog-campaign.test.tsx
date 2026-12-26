@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('next/navigation', () => ({ useParams: () => ({ id: 'c1' }) }));
 
-import { AbbreviationsInfoDialog } from '@/components/layout/AbbreviationsInfoDialog';
+import { AbbreviationsInfoDialog } from '@/components/layout/header/AbbreviationsInfoDialog';
 import { campaignKeys } from '@/lib/hooks/campaigns';
 
 const fetchSpy = vi.fn(() => new Promise<Response>(() => {}));

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { boundedRecord } from '@/lib/utils/common/bounded-record';
+import { boundedRecord } from '@/lib/utils/common/records/bounded-record';
 
 export const hitDieSchema = z.object({ classId: z.string().min(1).max(100) });
 

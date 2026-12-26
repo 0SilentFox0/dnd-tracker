@@ -5,7 +5,7 @@ import type {
     ActGateBlock,
     ActGateScope,
 } from '@/lib/utils/rules/systems/types';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 type GateCtx = Omit<ActGateScope, 'rules'> & {
     meta: { rules: Ruleset; map?: BattleMapConfig | null };

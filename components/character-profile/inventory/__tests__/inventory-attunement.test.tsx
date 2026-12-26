@@ -10,8 +10,8 @@ import { InventoryTab } from '@/components/character-profile/inventory/Inventory
 import { ProfileContext } from '@/components/character-profile/ProfileContext';
 import { mockMatchMedia } from '@/components/ui/__tests__/match-media';
 import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
-import type { CharacterSheet } from '@/types/character-sheet';
-import type { StashArtifact } from '@/types/inventory';
+import type { StashArtifact } from '@/types/characters/inventory';
+import type { CharacterSheet } from '@/types/characters/sheet';
 
 const mocks = vi.hoisted(() => ({
     mutateAsync: vi.fn(),
@@ -30,7 +30,7 @@ vi.mock('@/lib/hooks/campaigns', () => ({
     }),
 }));
 
-vi.mock('@/lib/hooks/characters/useStash', async (orig) => ({
+vi.mock('@/lib/hooks/characters/inventory/useStash', async (orig) => ({
     ...(await orig<object>()),
     useStash: mocks.useStash,
     useStashAction: () => ({

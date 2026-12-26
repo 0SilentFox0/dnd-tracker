@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import '@/lib/server/systems/registry';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { makeParticipant, seq } from '@/lib/utils/abilities/__tests__/fixtures';
-import { critRulesOf } from '@/lib/utils/battle/attack/crit-rules';
+import { critRulesOf } from '@/lib/utils/battle/attack/crit/rules';
 import { castSpell } from '@/lib/utils/battle/spell';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { parseRules } from '@/lib/utils/rules/schema';

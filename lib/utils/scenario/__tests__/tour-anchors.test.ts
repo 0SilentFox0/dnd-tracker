@@ -5,7 +5,7 @@ import type {
     RichDoc,
     ScenarioRow,
     ScenarioSection,
-} from '@/types/scenario';
+} from '@/types/campaign/scenario';
 
 const doc = (text = ''): RichDoc => ({
     type: 'doc',

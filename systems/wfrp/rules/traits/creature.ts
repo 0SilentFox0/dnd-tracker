@@ -3,7 +3,7 @@ import { traitEffects } from './read';
 
 import { ParticipantSourceType } from '@/lib/constants/battle';
 import { resolvedAbilitiesOf } from '@/lib/utils/battle/kit';
-import { CREATURE_TRAITS } from '@/systems/wfrp/rules/trait-kinds';
+import { CREATURE_TRAITS } from '@/systems/wfrp/rules/traits/kinds';
 import type { BattleParticipant } from '@/types/battle';
 
 type CreatureTrait = (typeof CREATURE_TRAITS)[number];

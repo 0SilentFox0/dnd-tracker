@@ -9,7 +9,7 @@ import {
     useSystemBattleUi,
 } from '@/components/battle/use-system-battle-ui';
 import { HudButton } from '@/components/hud';
-import { useText } from '@/lib/i18n/use-text';
+import { useText } from '@/lib/i18n/react/use-text';
 import { cn } from '@/lib/utils';
 import type { AttackMode } from '@/lib/utils/battle/flows';
 import type { BattleParticipant } from '@/types/battle';

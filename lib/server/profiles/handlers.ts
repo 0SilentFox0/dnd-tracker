@@ -5,9 +5,9 @@ import type { ProfileValues } from './store';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { saveBumpingVersion } from '@/lib/server/profiles/save-bumping';
-import { errorResponse } from '@/lib/utils/api/api-response';
-import { withAccess, withDM } from '@/lib/utils/api/as-dm';
-import { parseBody } from '@/lib/utils/api/parse-body';
+import { withAccess, withDM } from '@/lib/utils/api/access/as-dm';
+import { parseBody } from '@/lib/utils/api/request/parse-body';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
 import { richDocImageSrcs } from '@/lib/utils/scenario/rich-doc-images';
 
 type Update = Partial<ProfileValues> & { expectedVersion: number };

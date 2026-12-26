@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { applyRestBenefit } from '@/lib/utils/characters/resources/rest-benefit';
 import { d20Rest } from '@/systems/d20/rules/rest/rules';
-import type { CharacterResources } from '@/types/character-state';
+import type { CharacterResources } from '@/types/characters/state';
 
 const benefit = d20Rest.benefit!;
 

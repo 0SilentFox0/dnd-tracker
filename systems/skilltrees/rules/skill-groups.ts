@@ -1,4 +1,4 @@
-import { isUngroupedKey, UNGROUPED_KEY } from '@/lib/constants/ungrouped';
+import { isUngroupedKey, UNGROUPED_KEY } from '@/lib/constants/content/ungrouped';
 import { groupBy } from '@/lib/utils/common/collections';
 import type { MainSkill, Skill } from '@/systems/skilltrees/types';
 

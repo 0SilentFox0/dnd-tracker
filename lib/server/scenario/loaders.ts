@@ -3,7 +3,7 @@ import type { Prisma } from '@prisma/client';
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
-import { loadOwned } from '@/lib/utils/api/load-owned';
+import { loadOwned } from '@/lib/utils/api/access/load-owned';
 
 type OwnedRow<S extends Prisma.ScenarioPageSelect> =
     Prisma.ScenarioPageGetPayload<{ select: S }> & { campaignId: string };

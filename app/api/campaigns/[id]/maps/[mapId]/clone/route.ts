@@ -2,19 +2,19 @@ import { NextResponse } from 'next/server';
 
 import '@/lib/server/systems/registry';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { MAP_LIMITS } from '@/lib/constants/map-limits';
-import { battleMapCloneSchema } from '@/lib/schemas/battle-maps';
+import { MAP_LIMITS } from '@/lib/constants/battle/map-limits';
+import { battleMapCloneSchema } from '@/lib/schemas/maps/battle-maps';
 import {
     cloneMap,
     getMap,
     getMapMeta,
 } from '@/lib/server/battle-maps/library-service';
+import { loadOwned } from '@/lib/utils/api/access/load-owned';
 import { requireDM } from '@/lib/utils/api/api-auth';
-import { errorResponse, privateJson } from '@/lib/utils/api/api-response';
-import { handleApiError } from '@/lib/utils/api/error-handler';
-import { loadOwned } from '@/lib/utils/api/load-owned';
-import { parseBody } from '@/lib/utils/api/parse-body';
-import { checkRateLimit, rateLimitResponse } from '@/lib/utils/api/rate-limit';
+import { parseBody } from '@/lib/utils/api/request/parse-body';
+import { checkRateLimit, rateLimitResponse } from '@/lib/utils/api/request/rate-limit';
+import { errorResponse, privateJson } from '@/lib/utils/api/response/api-response';
+import { handleApiError } from '@/lib/utils/api/response/error-handler';
 
 type Ctx = { params: Promise<{ id: string; mapId: string }> };
 

@@ -6,8 +6,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useLayerEditing } from '../useLayerEditing';
 
 import { applyLayerAction, withLayers } from '@/lib/utils/show/layers/draft-layers';
-import type { Slide } from '@/types/show';
-import type { DrawShape, SlideLayer } from '@/types/show-layers';
+import type { Slide } from '@/types/media/show';
+import type { DrawShape, SlideLayer } from '@/types/media/show-layers';
 
 const RECT = { left: 0, top: 0, width: 1000, height: 500 };
 

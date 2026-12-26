@@ -4,7 +4,7 @@ import { ParticipantSide } from '@/lib/constants/battle';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import type { Effect } from '@/lib/utils/abilities/schema';
 import { grantPassive } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
-import { fireTrigger } from '@/lib/utils/battle/spell/zone-fire';
+import { fireTrigger } from '@/lib/utils/battle/spell/zones/fire';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { initialRules } from '@/lib/utils/rules/initial-rules';
 import { parseRules, type Ruleset } from '@/lib/utils/rules/schema';

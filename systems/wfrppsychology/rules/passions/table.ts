@@ -2,7 +2,7 @@ import { inPlay, isHostile,resolvedAbilitiesOf } from '@/lib/utils/battle/kit';
 import { isGroupMember, isOwnKind, type PassionKind, psychBlocked, traitEffects } from '@/systems/wfrp/rules/public';
 import { psychologyState } from '@/systems/wfrppsychology/rules/state';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 export const HATRED_SL_BONUS = 1;
 

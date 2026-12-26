@@ -12,7 +12,7 @@ import {
     nestedId,
     normalized,
 } from '@/lib/server/systems/kit/compendium';
-import { array, object, str } from '@/lib/utils/common/json-read';
+import { array, object, str } from '@/lib/utils/common/records/json-read';
 import { CHOICE_LIMITS } from '@/systems/d20/constants/choices';
 
 export interface OptionalOwner {

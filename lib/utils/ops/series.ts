@@ -1,7 +1,7 @@
-import { MINUTE_MS } from '@/lib/constants/time';
+import { MINUTE_MS } from '@/lib/constants/platform/time';
 import { isKnownMetric, metricDef } from '@/lib/ops/metrics-catalog';
 import { quantileFromBuckets } from '@/lib/utils/ops/latency';
-import type { OpsRange, OpsSeriesPoint } from '@/types/ops';
+import type { OpsRange, OpsSeriesPoint } from '@/types/platform/ops';
 
 export const MAX_POINTS = 240;
 

@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { openingEditing, wallEditing } from '../edge-editing';
 
 import { emptyScene } from '@/lib/utils/battle/map-art';
-import type { MapArtScene } from '@/types/battle-map';
+import type { MapArtScene } from '@/types/maps/battle-map';
 
 const scene: MapArtScene = {
     ...emptyScene(),

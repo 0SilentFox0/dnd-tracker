@@ -2,13 +2,13 @@ import { describe, expect, it } from 'vitest';
 
 import '@/lib/server/systems/registry';
 import { AttackType } from '@/lib/constants/battle';
-import { attackBodySchema } from '@/lib/schemas/battles';
+import { attackBodySchema } from '@/lib/schemas/battle/battles';
 import {
     context,
     participant,
 } from '@/lib/server/battles/__tests__/mutations/fixtures';
 import { attackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
-import type { WallSegment } from '@/types/battle-grid';
+import type { WallSegment } from '@/types/battle/grid';
 
 const sword = {
     id: 'sword',

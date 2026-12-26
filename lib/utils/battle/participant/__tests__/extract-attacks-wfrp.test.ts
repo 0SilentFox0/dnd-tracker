@@ -1,24 +1,23 @@
 import type { Prisma } from '@prisma/client';
 import { describe, expect, it } from 'vitest';
 
-import { extractAttacksFromCharacter } from '../extract-attacks';
-
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
-import { dynamicTextRef } from '@/lib/i18n/text-ref';
+import { dynamicTextRef } from '@/lib/i18n/translate/text-ref';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
-import { attackReachError } from '@/lib/utils/battle/grid/attack-reach';
+import { attackReachError } from '@/lib/utils/battle/grid/reach/attack-reach';
+import { extractAttacksFromCharacter } from '@/lib/utils/battle/participant/sources/extract-attacks';
 import type { CharacterFromPrisma } from '@/lib/utils/battle/types/participant';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
-import { extractWfrpAttacks } from '@/systems/wfrp/rules/combat/extract-attacks';
-import { mitigateWfrpDamage } from '@/systems/wfrp/rules/combat/mitigate';
+import { mitigateWfrpDamage } from '@/systems/wfrp/rules/combat/damage/mitigate';
 import { wfrpAbilitiesOf } from '@/systems/wfrp/rules/combat/participant';
+import { extractWfrpAttacks } from '@/systems/wfrp/rules/combat/weapons/extract-attacks';
 import { armourAp } from '@/systems/wfrp/rules/equipment/armour';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { ATTACK_SLOT } from '@/systems/wfrp/rules/slots';
 import type { BattleAttack } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const weaponStats = (over: object) => ({
     type: 'weapon',

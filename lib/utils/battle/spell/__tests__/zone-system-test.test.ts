@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import '@/lib/test/install-systems';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
-import { fireTrigger } from '@/lib/utils/battle/spell/zone-fire';
+import { fireTrigger } from '@/lib/utils/battle/spell/zones/fire';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { ResistTestCtx } from '@/lib/utils/rules/systems/types';
 import type { ZoneTrigger } from '@/lib/utils/spells/model/schema';

@@ -6,7 +6,7 @@ import { HudToggleChip } from '@/components/hud';
 import { Label } from '@/components/ui/label';
 import { OPENING_MATERIALS } from '@/lib/constants/map-art/materials';
 import type { useMapArtEditor } from '@/lib/hooks/battle-maps';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 
 type Materials = ReturnType<typeof useMapArtEditor>['materials'];
 

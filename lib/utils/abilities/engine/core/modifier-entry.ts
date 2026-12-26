@@ -1,7 +1,7 @@
-import { resolveFlat } from './flat';
 import { findParticipant } from './participants';
 
 import type { AbilityKey } from '@/lib/constants/abilities';
+import { resolveFlat } from '@/lib/utils/abilities/engine/core/formula/flat';
 import { countMarks } from '@/lib/utils/abilities/engine/effects/marks';
 import type {
     AnyEffect,

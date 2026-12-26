@@ -4,7 +4,7 @@ import { classColumnIssues } from './columns';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import type { ErrorIssue } from '@/lib/constants/api-errors';
-import { CLASS_COLUMN_KEY_RE, MAX_CLASS_LEVEL } from '@/lib/constants/classes';
+import { CLASS_COLUMN_KEY_RE, MAX_CLASS_LEVEL } from '@/lib/constants/characters/classes';
 import { LIST_LIMITS } from '@/lib/constants/list-limits';
 import { AbilitiesSchema } from '@/lib/utils/battle/kit';
 import { repeated } from '@/lib/utils/common/collections';
@@ -15,7 +15,7 @@ import {
     CLASS_CASTERS,
     MAX_CLASS_COLUMNS,
 } from '@/systems/d20/constants/classes';
-import { ClassChoicesSchema } from '@/systems/d20/rules/choices/definitions-schema';
+import { ClassChoicesSchema } from '@/systems/d20/rules/choices/definitions/schema';
 import type { Choice } from '@/systems/d20/types/choices';
 import type { ClassColumn } from '@/systems/d20/types/classes';
 

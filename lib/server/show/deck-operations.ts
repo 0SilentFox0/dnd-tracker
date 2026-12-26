@@ -7,9 +7,9 @@ import { ContentError } from '@/lib/server/content/errors';
 import { withCampaignRuntimeWrite } from '@/lib/server/content/write';
 import { assertDeckRoom } from '@/lib/server/show/deck-room';
 import { publishShow, writeShowState } from '@/lib/server/show/show-store';
-import { toInputJson } from '@/lib/utils/common/json';
+import { toInputJson } from '@/lib/utils/common/records/json';
 import { refreshShowSlide } from '@/lib/utils/show/show-command';
-import type { ShowState, Slide, SlideDeck } from '@/types/show';
+import type { ShowState, Slide, SlideDeck } from '@/types/media/show';
 
 /** Native HTTP and actor adapters share these writes and their CAS/limits. */
 export async function createDeckRecord(campaignId: string, title: string) {

@@ -10,11 +10,11 @@ import { DashboardHero } from '@/components/campaigns/dashboard/DashboardHero';
 import { DashboardNotices } from '@/components/campaigns/dashboard/DashboardNotices';
 import { HudPage } from '@/components/hud/page';
 import { GameShell } from '@/components/layout/GameShell';
-import { isDemoCopy } from '@/lib/constants/campaigns';
-import { getRequestLocale } from '@/lib/i18n/request-locale';
-import { RouteScope } from '@/lib/i18n/route-scope';
-import { getTranslator } from '@/lib/i18n/translator';
-import { loadCampaignPage } from '@/lib/server/campaigns/load-campaign-page';
+import { isDemoCopy } from '@/lib/constants/campaign/campaigns';
+import { getRequestLocale } from '@/lib/i18n/locale/request-locale';
+import { RouteScope } from '@/lib/i18n/scopes/route-scope';
+import { getTranslator } from '@/lib/i18n/translate/translator';
+import { loadCampaignPage } from '@/lib/server/campaigns/pages/load-campaign-page';
 import {
     campaignGameNavigation,
     campaignSectionContext,

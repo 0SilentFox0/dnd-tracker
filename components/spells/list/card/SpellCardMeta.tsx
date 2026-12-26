@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 
 import { IconChip } from '@/components/common/entity/IconChip';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import type { SpellListRow } from '@/lib/utils/spells/list-row';
 import { getSpellGroupIcon } from '@/lib/utils/spells/spell-icons';
 

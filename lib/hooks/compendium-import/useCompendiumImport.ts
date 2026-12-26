@@ -14,9 +14,9 @@ import { useCompendiumRequests } from './useCompendiumRequests';
 import { useCompendiumSelection } from './useCompendiumSelection';
 
 import { useImportCore } from '@/lib/hooks/content-import';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { compendiumErrorMessage } from '@/lib/utils/compendium-import/flow';
-import type { CompendiumOptions } from '@/types/compendium-import';
+import type { CompendiumOptions } from '@/types/content/compendium-import';
 
 export type { CompendiumPhase };
 

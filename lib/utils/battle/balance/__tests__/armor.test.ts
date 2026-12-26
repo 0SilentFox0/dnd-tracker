@@ -8,7 +8,7 @@ import {
     DEFENSE_FACTOR_MAX,
     REF_HERO_HIT,
     REF_UNIT_HIT,
-} from '@/lib/constants/battle-balance';
+} from '@/lib/constants/battle/balance';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { calculateAttackBonus } from '@/lib/utils/battle/attack/bonus';
 import {

@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ProfileLorePanel } from '../ProfileLorePanel';
 import type { ProfileLabels } from '../types';
 
-import type { RichDoc } from '@/types/scenario';
+import type { RichDoc } from '@/types/campaign/scenario';
 
 vi.mock('next/navigation', () => ({
     useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),

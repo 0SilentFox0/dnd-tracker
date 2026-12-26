@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { BODY_LIMITS } from '@/lib/constants/body-limits';
-import { type BattleMapSaveInput, battleMapSaveSchema } from '@/lib/schemas/battle-maps';
-import { terrainSaveSchema } from '@/lib/schemas/terrain';
+import { BODY_LIMITS } from '@/lib/constants/platform/body-limits';
+import { type BattleMapSaveInput, battleMapSaveSchema } from '@/lib/schemas/maps/battle-maps';
+import { terrainSaveSchema } from '@/lib/schemas/maps/terrain';
 import { cellCenter } from '@/lib/utils/battle/grid/layout';
 import { buildBattleTerrainSave, terrainSaveBase } from '@/lib/utils/terrain/compose-battle-save';
 import { createMaskSet } from '@/lib/utils/terrain/mask/layers';

@@ -5,8 +5,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { SpellResolutionFields } from '../SpellResolutionFields';
 
-import { SpellResolutionSchema } from '@/lib/utils/spells/model/schema-targeting';
-import type { SpellResolution } from '@/types/spells';
+import { SpellResolutionSchema } from '@/lib/utils/spells/model/fields/targeting';
+import type { SpellResolution } from '@/types/content/spells';
 
 const LABEL = 'ignoresCover';
 

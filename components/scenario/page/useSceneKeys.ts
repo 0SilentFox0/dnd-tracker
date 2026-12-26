@@ -10,7 +10,7 @@ import {
     useDeskKeys,
     type useDeskZones,
 } from '@/lib/hooks/scenario';
-import type { ScenarioPage } from '@/types/scenario';
+import type { ScenarioPage } from '@/types/campaign/scenario';
 
 /** The page's keyboard; returns the state of the dialog that lists the keys. */
 export function useSceneKeys({

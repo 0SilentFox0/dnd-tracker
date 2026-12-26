@@ -13,7 +13,7 @@ import {
 
 import { HudPanel } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
-import type { SessionDetail } from '@/types/sessions';
+import type { SessionDetail } from '@/types/campaign/sessions';
 
 export function SessionSummaryView({
     detail,

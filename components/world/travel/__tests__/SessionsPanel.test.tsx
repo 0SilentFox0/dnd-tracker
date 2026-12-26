@@ -7,9 +7,9 @@ import { SessionsPanel } from '../SessionsPanel';
 
 import { renderWithConfirm } from '@/components/ui/__tests__/uk-intl';
 import * as api from '@/lib/api/world';
-import { WORLD_SESSION_COLORS } from '@/lib/constants/world';
+import { WORLD_SESSION_COLORS } from '@/lib/constants/campaign/world';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
-import type { WorldSession } from '@/types/world';
+import type { WorldSession } from '@/types/campaign/world';
 
 enableRealIntl();
 

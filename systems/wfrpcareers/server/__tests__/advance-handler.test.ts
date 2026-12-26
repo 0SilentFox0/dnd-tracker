@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import '@/lib/server/systems/registry';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { CharacterLogKind } from '@/lib/constants/character-log';
+import { CharacterLogKind } from '@/lib/constants/characters/log';
 import { prisma } from '@/lib/db';
 import { lockCharacters } from '@/lib/server/characters/lock';
 import { writeCharacterLog } from '@/lib/server/characters/log';

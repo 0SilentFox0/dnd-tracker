@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CampaignSettingsDialog } from '@/components/campaigns/settings/CampaignSettingsDialog';
 import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
 import { deleteCampaign, updateCampaign } from '@/lib/api/campaigns';
-import type { CampaignSettings, CampaignSettingsMeta } from '@/types/campaigns';
+import type { CampaignSettings, CampaignSettingsMeta } from '@/types/campaign/campaigns';
 
 vi.mock('next/navigation', () => ({
     useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),

@@ -8,10 +8,11 @@ import {
     ShadowMaterial,
 } from 'three';
 
-import { faceLabel } from './atlas';
 import { createDieFactory } from './die-factory';
 import { type Backend, createDiceEngine, type DiceEngine } from './engine';
 import { openDiceRenderer, roomEnvMap } from './renderer';
+
+import { faceLabel } from '@/components/dice/atlas/atlas';
 
 export { faceLabel };
 

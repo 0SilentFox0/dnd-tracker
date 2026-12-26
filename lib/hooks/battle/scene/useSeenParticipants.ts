@@ -3,7 +3,7 @@
 import { useCallback, useMemo } from 'react';
 
 import { useModeView } from '@/lib/hooks/battle/modes/useModeView';
-import { useBattleSceneData } from '@/lib/hooks/battle/scene/useBattleScene';
+import { useBattleSceneData } from '@/lib/hooks/battle/scene/context/useBattleScene';
 import { visibleToViewer } from '@/lib/utils/battle/interaction';
 import type { BattleParticipant } from '@/types/battle';
 

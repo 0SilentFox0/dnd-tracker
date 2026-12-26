@@ -1,11 +1,11 @@
 import { NextResponse } from 'next/server';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { avatarCommitSchema } from '@/lib/schemas/profile';
+import { avatarCommitSchema } from '@/lib/schemas/account/profile';
 import { commitUserAvatar, removeUserAvatar } from '@/lib/server/users/avatar';
-import { errorResponse } from '@/lib/utils/api/api-response';
-import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/cache-headers';
-import { withBody, withUser } from '@/lib/utils/api/with-user';
+import { withBody, withUser } from '@/lib/utils/api/access/with-user';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
+import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/response/cache-headers';
 
 export function PUT(req: Request) {
     return withBody(

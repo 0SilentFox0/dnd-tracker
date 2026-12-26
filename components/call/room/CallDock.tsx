@@ -21,7 +21,7 @@ import {
 import { useCallTiles } from '@/lib/hooks/call/room';
 import { useIsMobile } from '@/lib/hooks/common';
 import { cn } from '@/lib/utils';
-import type { CallDockMode, CallDockVariant } from '@/types/call';
+import type { CallDockMode, CallDockVariant } from '@/types/media/call';
 
 function CallPill({ onClick }: { onClick?: () => void }) {
     const t = useTranslations('call');

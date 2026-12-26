@@ -1,6 +1,6 @@
 import type { Spell } from '@prisma/client';
 
-import type { SpellRequestData } from '@/lib/schemas/battles';
+import type { SpellRequestData } from '@/lib/schemas/battle/battles';
 import type { SpellMutationDeps } from '@/lib/server/battles/mutations/spell/cast-types';
 import {
     interruptSpellsIn,

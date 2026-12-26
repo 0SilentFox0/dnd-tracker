@@ -1,5 +1,5 @@
 import type { SystemServer } from '@/lib/server/systems/types';
-import { defineAddon } from '@/lib/utils/rules/systems/compose';
+import { defineAddon } from '@/lib/utils/rules/systems/composition/compose';
 import {
     raceProfileSaveHandler,
     raceProfilesHandler,

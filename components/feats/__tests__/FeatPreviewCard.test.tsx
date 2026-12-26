@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { FeatPreviewCard } from '@/components/feats/preview/FeatPreviewCard';
-import type { FeatEntry } from '@/types/feats';
+import type { FeatEntry } from '@/types/content/feats';
 
 describe('FeatPreviewCard', () => {
     it('shows name, description and prerequisite pills', () => {

@@ -5,7 +5,7 @@ import type {
     MarkNotificationsReadData,
     MyNotification,
     PlayerNotification,
-} from '@/types/notifications';
+} from '@/types/platform/notifications';
 
 export const getNotifications = (campaignId: string) =>
     campaignGet<PlayerNotification[]>(campaignId, '/notifications');

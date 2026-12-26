@@ -6,9 +6,9 @@ import { careerClassReader, startingKit } from './starting-kit';
 import { wfrpDraftSchema } from './wfrp-draft-schema';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { BODY_LIMITS } from '@/lib/constants/body-limits';
-import { CampaignRole } from '@/lib/constants/campaigns';
+import { CampaignRole } from '@/lib/constants/campaign/campaigns';
 import { CharacterStatus, CharacterType } from '@/lib/constants/characters';
+import { BODY_LIMITS } from '@/lib/constants/platform/body-limits';
 import {
     type CampaignAccessResult,
     errorResponse,

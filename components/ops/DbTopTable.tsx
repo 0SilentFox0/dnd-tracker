@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 
-import type { OpsDbTop } from '@/types/ops';
+import type { OpsDbTop } from '@/types/platform/ops';
 
 export function DbTopTable({ data }: { data: OpsDbTop }) {
     const t = useTranslations('ops.slow');

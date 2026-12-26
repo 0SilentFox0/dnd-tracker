@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { CHUNK_CELLS, chunkKey, parseChunkKey } from '../chunk-key';
 
-import { formatEdgeKey } from '@/lib/utils/battle/grid/walls';
+import { formatEdgeKey } from '@/lib/utils/battle/grid/obstacles/walls';
 import { toBase64 } from '@/lib/utils/common/base64';
 
 describe('chunk keys', () => {

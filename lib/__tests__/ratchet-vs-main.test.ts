@@ -11,7 +11,7 @@ import {
     ratchetGrowth,
     ratchetSize,
     unapprovedGrowth,
-} from '@/scripts/shared/ratchet-vs-main';
+} from '@/scripts/shared/ratchets/vs-main';
 
 describe('ratchetSize', () => {
     it('sums numeric-count objects', () => {

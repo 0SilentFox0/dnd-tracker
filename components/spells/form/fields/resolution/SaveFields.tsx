@@ -16,7 +16,7 @@ import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { SwitchField } from '@/components/ui/switch-field';
 import type { AbilityKey } from '@/lib/constants/abilities';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import type { SaveResolution } from '@/lib/utils/spells/editor/target-filter';
 
 export interface SaveFieldsProps {

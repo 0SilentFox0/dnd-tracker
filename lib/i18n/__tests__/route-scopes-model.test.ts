@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
 import { NAMESPACES } from '../config';
+
 import {
     CAMPAIGN_BASE,
     PACKS,
     ROUTE_SCOPES,
     routeNamespaces,
     systemPackScope,
-} from '../route-scopes';
+} from '@/lib/i18n/scopes/route-scopes';
 
 describe('route scope model', () => {
     it('every pack namespace exists and packs do not repeat the base', () => {

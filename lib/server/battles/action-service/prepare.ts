@@ -9,7 +9,7 @@ import {
 } from './checks';
 import { state } from './state';
 
-import { getTranslator } from '@/lib/i18n/translator';
+import { getTranslator } from '@/lib/i18n/translate/translator';
 import { battleActionInput } from '@/lib/server/assistant/actions/battle-actions';
 import type {
     ActionPreview,
@@ -20,15 +20,15 @@ import {
     assertParticipantSources,
     type ParticipantSourceRef,
     sourceIdsOf,
-} from '@/lib/server/battles/participant-sources';
+} from '@/lib/server/battles/record/participant-sources';
 import {
     type RecordOperation,
     recordSchemas,
-} from '@/lib/server/battles/record-schemas';
+} from '@/lib/server/battles/record/schemas';
 import { withBattleWrite } from '@/lib/server/battles/write-lock';
 import { ContentError, parseInput } from '@/lib/server/content/errors';
 import { BattleAccessError, BattleRuleError } from '@/lib/utils/battle/store';
-import { jsonContent } from '@/lib/utils/common/json';
+import { jsonContent } from '@/lib/utils/common/records/json';
 
 async function prepared(
     caller: AssistantCaller,

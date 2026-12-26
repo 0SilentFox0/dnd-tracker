@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
-import { computeHitDamage } from '@/lib/utils/battle/attack/process/compute';
+import { computeHitDamage } from '@/lib/utils/battle/attack/process/hit/compute';
 import { computeDamageBreakdown } from '@/lib/utils/battle/damage';
 import {
     attackDamageContext,
@@ -12,7 +12,7 @@ import {
 import { averageAttackDamage } from '@/lib/utils/battle/damage/average';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
-import type { CriticalEffect } from '@/types/battle-crits';
+import type { CriticalEffect } from '@/types/battle/crits';
 
 const base = createMockParticipant();
 

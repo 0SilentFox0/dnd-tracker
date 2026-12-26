@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { contentImportKeys,importInvalidateKeys } from '../keys';
 
 import { artifactSetKeys } from '@/systems/artifactsets/hooks/keys';
-import type { ImportKind } from '@/types/content-import';
+import type { ImportKind } from '@/types/content/import';
 
 const C = 'C';
 

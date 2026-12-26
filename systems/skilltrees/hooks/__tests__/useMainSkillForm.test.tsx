@@ -11,7 +11,7 @@ const h = vi.hoisted(() => ({
 }));
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: h.push }) }));
-vi.mock('@/lib/hooks/common/useConfirm', () => ({
+vi.mock('@/lib/hooks/common/confirm/useConfirm', () => ({
     useConfirm: () => vi.fn(),
 }));
 vi.mock('@/lib/hooks/common', async (importOriginal) => ({

@@ -16,7 +16,7 @@ const ALLOWED: Record<string, string> = {
     'lib/utils/show/layers/tools.ts': 'components/show/editor/canvas/CanvasEditor.tsx',
 };
 
-const CALL_OWN = 'lib/constants/call.ts';
+const CALL_OWN = 'lib/constants/media/call.ts';
 
 const walk = (dir: string): string[] =>
     fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap((e) => {

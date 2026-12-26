@@ -3,8 +3,8 @@
 import { useTranslations } from 'next-intl';
 
 import { HudSegmented } from '@/components/hud';
-import { DICE_MATERIALS } from '@/lib/constants/dice-style';
-import type { DiceMaterial } from '@/types/dice-style';
+import { DICE_MATERIALS } from '@/lib/constants/media/dice-style';
+import type { DiceMaterial } from '@/types/media/dice-style';
 
 export function MaterialPicker({
     value,

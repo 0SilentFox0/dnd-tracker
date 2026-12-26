@@ -17,7 +17,7 @@ import type { BattleAttack } from '@/types/battle';
 
 let runGuardedBattleOperationCore: typeof import('@/lib/utils/battle/pipeline/run-battle-mutation').runGuardedBattleOperationCore;
 
-let attackBodySchema: typeof import('@/lib/schemas/battles').attackBodySchema;
+let attackBodySchema: typeof import('@/lib/schemas/battle/battles').attackBodySchema;
 
 let attackMutation: typeof import('@/lib/server/battles/mutations/attack/attack-mutation').attackMutation;
 
@@ -47,7 +47,7 @@ beforeAll(async () => {
     ({ runGuardedBattleOperationCore } = await import(
         '@/lib/utils/battle/pipeline/run-battle-mutation'
     ));
-    ({ attackBodySchema } = await import('@/lib/schemas/battles'));
+    ({ attackBodySchema } = await import('@/lib/schemas/battle/battles'));
     ({ attackMutation } = await import(
         '@/lib/server/battles/mutations/attack/attack-mutation'
     ));

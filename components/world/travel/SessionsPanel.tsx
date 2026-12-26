@@ -13,7 +13,7 @@ import { HudPanel, HudPill } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
 import { useConfirm } from '@/lib/hooks/common';
 import { useWorldSessions } from '@/lib/hooks/world';
-import type { WorldSession } from '@/types/world';
+import type { WorldSession } from '@/types/campaign/world';
 
 function SessionTitle({
     campaignId,

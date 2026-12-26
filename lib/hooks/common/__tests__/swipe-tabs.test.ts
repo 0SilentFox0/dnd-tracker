@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { swipeTarget } from '../useSwipeTabs';
+import { swipeTarget } from '@/lib/hooks/common/input/useSwipeTabs';
 
 const order = ['a', 'b', 'c'];
 

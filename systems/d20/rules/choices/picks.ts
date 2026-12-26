@@ -1,6 +1,6 @@
 import type { ChoiceRace } from '@/systems/d20/types/choices';
 import type { CharacterClassEntry } from '@/systems/d20/types/classes';
-import type { Picks } from '@/types/picks';
+import type { Picks } from '@/types/characters/picks';
 
 export const withClassPicks = (
     entries: CharacterClassEntry[],

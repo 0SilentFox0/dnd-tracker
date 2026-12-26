@@ -57,7 +57,7 @@ vi.mock('@/components/ui/select-field', () => ({
 import { SectionPanel } from '@/components/scenario/editor/inspector/SectionPanel';
 import { RevealSettings } from '@/components/scenario/editor/rows/RevealSettings';
 import { render } from '@/components/ui/__tests__/uk-intl';
-import type { ScenarioContent } from '@/types/scenario';
+import type { ScenarioContent } from '@/types/campaign/scenario';
 
 afterEach(cleanup);
 

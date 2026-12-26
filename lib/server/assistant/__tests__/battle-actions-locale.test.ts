@@ -4,7 +4,7 @@ import { BATTLE_ACTIONS } from '@/lib/server/assistant/actions/battles';
 import type { AssistantCaller } from '@/lib/server/assistant/types';
 import { readBattleAction } from '@/lib/server/battles/action-service';
 
-vi.unmock('@/lib/i18n/translator');
+vi.unmock('@/lib/i18n/translate/translator');
 
 const h = vi.hoisted(() => ({
     findMany: vi.fn(async () => [

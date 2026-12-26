@@ -8,7 +8,7 @@ import type {
     spellSourceModel,
 } from '@/lib/utils/battle/flows';
 import type { BattleParticipant } from '@/types/battle';
-import type { BookSpell } from '@/types/spells';
+import type { BookSpell } from '@/types/content/spells';
 
 type Grants = ReturnType<typeof spellSourceModel>;
 

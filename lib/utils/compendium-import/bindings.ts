@@ -1,10 +1,10 @@
-import type { Translator } from '@/lib/i18n/translator';
+import type { Translator } from '@/lib/i18n/translate/translator';
 import { COMPENDIUM_REF_KINDS } from '@/lib/utils/compendium-import/kinds';
 import type {
     CompendiumGraphRow,
     CompendiumOptions,
     CompendiumTargets,
-} from '@/types/compendium-import';
+} from '@/types/content/compendium-import';
 
 export type CompendiumRef = CompendiumGraphRow['refs'][number];
 

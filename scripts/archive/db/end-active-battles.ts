@@ -13,7 +13,7 @@ import { join } from 'node:path';
 import '@/lib/server/systems/registry';
 import { prisma } from '@/lib/db';
 import { DEFAULT_LOCALE } from '@/lib/i18n/config';
-import { getBattleOperation } from '@/lib/server/battles/operations';
+import { getBattleOperation } from '@/lib/server/battles/operations/operations';
 import { loadBattle, loadBattleAccess } from '@/lib/server/battles/store/load-battle';
 import { saveBattle } from '@/lib/server/battles/store/save-battle';
 import { withCampaignRuntimeWrite } from '@/lib/server/content/write';
@@ -32,7 +32,7 @@ import {
     snapshotFileName,
     summarize,
 } from '@/scripts/archive/db/lib/end-battles-plan';
-import { assertSeedTarget } from '@/scripts/shared/seed-target';
+import { assertSeedTarget } from '@/scripts/shared/db-target/seed-target';
 
 async function loadActive(): Promise<ActiveSceneRow[]> {
     const rows = await prisma.battleScene.findMany({

@@ -3,9 +3,9 @@ import { describe, expect, it } from 'vitest';
 import {
     jsonContent as compatibilityJson,
     snapshotHash,
-} from '@/lib/server/assistant/actions/content-snapshot';
+} from '@/lib/server/assistant/actions/content/snapshot';
 import { requestDigest } from '@/lib/utils/battle/store/stable-json';
-import { jsonContent } from '@/lib/utils/common/json';
+import { jsonContent } from '@/lib/utils/common/records/json';
 
 const legacy = (value: unknown) => JSON.parse(JSON.stringify(value ?? null));
 

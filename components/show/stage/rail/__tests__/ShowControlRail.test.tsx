@@ -6,7 +6,7 @@ import { ShowControlRail } from '../ShowControlRail';
 
 import { type CallControls, CallControlsContext } from '@/lib/hooks/call';
 import type { LayerPanelModel, ShowControl } from '@/lib/hooks/show';
-import type { ShowState } from '@/types/show';
+import type { ShowState } from '@/types/media/show';
 
 vi.mock('next-intl', () => ({
     useTranslations: () => (k: string) => k,

@@ -1,7 +1,7 @@
 import {
     deleteWorldMarkerHandler,
     updateWorldMarkerHandler,
-} from '@/lib/server/world/marker-handlers';
+} from '@/lib/server/world/map/marker-handlers';
 
 type Params = { params: Promise<{ id: string; markerId: string }> };
 

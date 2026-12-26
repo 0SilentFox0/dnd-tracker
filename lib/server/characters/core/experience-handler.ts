@@ -1,11 +1,11 @@
 import type { Prisma } from '@prisma/client';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { CharacterLogKind } from '@/lib/constants/character-log';
 import { CharacterStatus } from '@/lib/constants/characters';
-import { addExperience, xpShare } from '@/lib/constants/experience';
+import { addExperience, xpShare } from '@/lib/constants/characters/experience';
+import { CharacterLogKind } from '@/lib/constants/characters/log';
 import { prisma } from '@/lib/db';
-import type { ExperienceInput } from '@/lib/schemas/out-of-combat';
+import type { ExperienceInput } from '@/lib/schemas/characters/out-of-combat';
 import { lockCharacters } from '@/lib/server/characters/lock';
 import { writeCharacterLog } from '@/lib/server/characters/log';
 import { ContentError } from '@/lib/server/content/errors';

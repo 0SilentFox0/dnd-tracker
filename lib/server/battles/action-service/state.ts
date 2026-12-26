@@ -3,13 +3,13 @@ import { assertScope, isCommand, isRead, loadDmBattle } from './access';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
 import { type BattleActionInput } from '@/lib/server/assistant/actions/battle-actions';
-import { contentSnapshot } from '@/lib/server/assistant/actions/content-snapshot';
+import { contentSnapshot } from '@/lib/server/assistant/actions/content/snapshot';
 import { loadAudioLibrary } from '@/lib/server/audio/track-store';
 import { requireDmMember } from '@/lib/server/battles/guards';
-import { recordSchemas } from '@/lib/server/battles/record-schemas';
-import { battleRecord } from '@/lib/server/battles/record-service';
+import { recordSchemas } from '@/lib/server/battles/record/schemas';
+import { battleRecord } from '@/lib/server/battles/record/service';
 import { ContentError } from '@/lib/server/content/errors';
-import type { Actor } from '@/lib/utils/api/actor';
+import type { Actor } from '@/lib/utils/api/access/actor';
 import { requestDigest } from '@/lib/utils/battle/store/stable-json';
 
 export async function state(

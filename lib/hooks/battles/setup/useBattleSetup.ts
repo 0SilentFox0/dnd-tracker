@@ -3,19 +3,19 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useBattle } from '../useBattles';
-import { useBalanceSuggestions } from './useBalanceSuggestions';
 import { useBattleForm } from './useBattleForm';
 import { useBattleLibraryMap } from './useBattleLibraryMap';
-import { useBattleMapEditor } from './useBattleMapEditor';
 import { useBattleParticipants } from './useBattleParticipants';
-import { useBattlePlacement } from './useBattlePlacement';
 import { useBattlePlacementMap } from './useBattlePlacementMap';
-import { useFairBalance } from './useFairBalance';
 import { useNewBattleData } from './useNewBattleData';
-import { useXpBalance } from './useXpBalance';
 
 import { ParticipantSourceType } from '@/lib/constants/battle';
 import { CharacterType } from '@/lib/constants/characters';
+import { useBalanceSuggestions } from '@/lib/hooks/battles/setup/balance/useBalanceSuggestions';
+import { useFairBalance } from '@/lib/hooks/battles/setup/balance/useFairBalance';
+import { useXpBalance } from '@/lib/hooks/battles/setup/balance/useXpBalance';
+import { useBattleMapEditor } from '@/lib/hooks/battles/setup/map/useBattleMapEditor';
+import { useBattlePlacement } from '@/lib/hooks/battles/setup/placement/useBattlePlacement';
 import {
     useCampaignRules,
     useCampaignSystemSelection,
@@ -25,7 +25,7 @@ import { sharedEnemyRace } from '@/lib/utils/battle/balance/setup';
 import { encounterBudgetOf } from '@/lib/utils/battle/balance/xp-budget';
 import type { StartSlot } from '@/lib/utils/battle/placement';
 import { clamp } from '@/lib/utils/common/clamp';
-import { fromJson } from '@/lib/utils/common/json';
+import { fromJson } from '@/lib/utils/common/records/json';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { FALLBACK_SYSTEM_KEY } from '@/lib/utils/rules/systems/catalog';
@@ -33,7 +33,7 @@ import type {
     BattleParticipant,
     BattlePreparationParticipant,
 } from '@/types/battle';
-import type { BattleMapConfig, BattleMapRef } from '@/types/battle-grid';
+import type { BattleMapConfig, BattleMapRef } from '@/types/battle/grid';
 
 export interface BattleSetupInitial {
     name: string;

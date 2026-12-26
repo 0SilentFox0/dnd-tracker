@@ -1,12 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { toAiSdkTools } from '@/lib/ai/tools';
-import { API_TOKEN_SCOPES } from '@/lib/constants/ai';
-import { assistantRequestSchema } from '@/lib/schemas/assistant';
-import { dispatchAction } from '@/lib/server/assistant/execute';
+import { API_TOKEN_SCOPES } from '@/lib/constants/platform/ai';
+import { assistantRequestSchema } from '@/lib/schemas/ai/assistant';
+import { dispatchAction } from '@/lib/server/assistant/execution/execute';
 import type { AssistantCaller } from '@/lib/server/assistant/types';
 
-vi.mock('@/lib/server/assistant/execute', () => ({
+vi.mock('@/lib/server/assistant/execution/execute', () => ({
     dispatchAction: vi.fn(async () => ({
         kind: 'result',
         result: { data: {}, affected: [], warnings: [] },

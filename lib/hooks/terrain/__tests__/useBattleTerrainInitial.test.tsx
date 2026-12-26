@@ -9,7 +9,7 @@ import { useBattleTerrainInitial } from '../useBattleTerrainInitial';
 import { getBattleMap, getMapArt } from '@/lib/api/battle-maps';
 import { fetchMaskBlob, getTerrainScene } from '@/lib/api/terrain';
 import { emptyScene as emptyArt } from '@/lib/utils/battle/map-art/scene';
-import { encodeMaskPng } from '@/lib/utils/canvas/terrain/png';
+import { encodeMaskPng } from '@/lib/utils/canvas/terrain/bake/png';
 import { emptyScene } from '@/lib/utils/terrain/scene';
 
 vi.mock('@/lib/api/terrain', () => ({ getTerrainScene: vi.fn(), fetchMaskBlob: vi.fn() }));

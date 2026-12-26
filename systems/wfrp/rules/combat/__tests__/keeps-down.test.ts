@@ -8,7 +8,7 @@ import {
     resolved,
     seq,
 } from '@/lib/utils/abilities/__tests__/fixtures';
-import { applyHeal } from '@/lib/utils/abilities/registry/effects/heal';
+import { applyHeal } from '@/lib/utils/abilities/registry/effects/hp/heal';
 import { keepsDown, statusForHp } from '@/lib/utils/battle/participant/state';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';

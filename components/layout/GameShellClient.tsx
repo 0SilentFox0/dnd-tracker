@@ -6,7 +6,7 @@ import {
     type GameShellNavItem,
     HudGameShell,
 } from '@/components/hud';
-import { HeaderActions } from '@/components/layout/HeaderActions';
+import { HeaderActions } from '@/components/layout/header/HeaderActions';
 
 export function GameShellClient({
     items,

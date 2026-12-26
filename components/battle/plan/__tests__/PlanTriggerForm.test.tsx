@@ -12,7 +12,7 @@ import { PlanTriggerForm } from '../PlanTriggerForm';
 
 import { newPlanTrigger } from '@/lib/hooks/battles/plan/usePlanDraft';
 import { render } from '@/lib/i18n/test/render-uk';
-import type { PlanAction } from '@/types/battle-plan';
+import type { PlanAction } from '@/types/battle/plan';
 
 enableRealIntl();
 

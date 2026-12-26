@@ -7,7 +7,7 @@ import { useFxBadgeLabels } from '../use-badge-labels';
 
 import { IntlWrapper } from '@/lib/i18n/test/intl-wrapper';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 
 enableRealIntl();
 

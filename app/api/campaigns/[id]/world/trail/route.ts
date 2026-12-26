@@ -1,4 +1,4 @@
-import { trailHandler } from '@/lib/server/world/trail-handlers';
+import { trailHandler } from '@/lib/server/world/travel/trail-handlers';
 
 type Params = { params: Promise<{ id: string }> };
 

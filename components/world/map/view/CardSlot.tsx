@@ -6,7 +6,7 @@ import { useWorldMapLayout } from './WorldMapContext';
 
 import { useElementSize } from '@/lib/hooks/common';
 import { useMarkerBubblePosition } from '@/lib/hooks/world';
-import type { MapPoint } from '@/types/world';
+import type { MapPoint } from '@/types/campaign/world';
 
 const CARD_FALLBACK_SIZE = { width: 208, height: 64 };
 

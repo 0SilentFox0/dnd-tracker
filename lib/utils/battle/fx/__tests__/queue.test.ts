@@ -12,7 +12,7 @@ import {
     trimFxQueue,
 } from '@/lib/utils/battle/fx/queue';
 import type { SystemDice } from '@/lib/utils/battle/fx/system-dice';
-import type { BattleAction } from '@/types/battle-actions';
+import type { BattleAction } from '@/types/battle/actions';
 
 const adv = (
     s: FxQueueState,

@@ -8,7 +8,7 @@ import { createProgram, warmPrograms } from '@/lib/utils/canvas/gl';
 import { emptyLocationScene } from '@/lib/utils/terrain/settlement/scene';
 import { emptyWorldScene, worldMaskSet } from '@/lib/utils/terrain/world/scene';
 import { createTerrainWorker } from '@/lib/workers/terrain-client';
-import type { TerrainScene } from '@/types/terrain';
+import type { TerrainScene } from '@/types/maps/terrain';
 
 const DONE = 0x91b1;
 

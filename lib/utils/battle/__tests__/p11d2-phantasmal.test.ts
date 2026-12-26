@@ -5,7 +5,7 @@ import { makeEffect } from '@/lib/utils/abilities/__tests__/fixtures';
 import { placed, testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import type { ServerStrike } from '@/lib/utils/battle/actions/types';
 import { applyDOTEffects } from '@/lib/utils/battle/turn/effects';
-import { processTurnStart } from '@/lib/utils/battle/turn/enter-source-turn';
+import { processTurnStart } from '@/lib/utils/battle/turn/start/enter-source-turn';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { validateCoreAction } from '@/systems/d20/rules/actions/availability';
 import { runCoreAction } from '@/systems/d20/rules/actions/run';

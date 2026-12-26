@@ -6,7 +6,7 @@ import { BattleStatus } from '@/lib/constants/battle';
 import {
     useBattleSceneActions,
     useBattleSceneData,
-} from '@/lib/hooks/battle/scene/useBattleScene';
+} from '@/lib/hooks/battle/scene/context/useBattleScene';
 import { moveId } from '@/lib/utils/battle/turn/move-id';
 
 /** `ids` is the server order of one set of participants: it shows until the DM moves somebody */

@@ -13,7 +13,7 @@ import {
     unbanAdminUser,
 } from '@/lib/api/admin';
 import { ApiError } from '@/lib/api/client';
-import type { PlanGrantBody } from '@/types/admin';
+import type { PlanGrantBody } from '@/types/platform/admin';
 
 const blockedTemplateIds = (error: unknown): string[] => {
     if (!(error instanceof ApiError) || error.status !== 409) return [];

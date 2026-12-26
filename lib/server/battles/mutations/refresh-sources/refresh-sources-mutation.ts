@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { ParticipantSourceType } from '@/lib/constants/battle';
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import {
     type CharacterRow,
     defaultSourceLoaders,
@@ -9,7 +9,7 @@ import {
     type UnitRow,
 } from '@/lib/server/battles/mutations/source-loaders';
 import { buildCampaignContextForStart } from '@/lib/server/battles/mutations/start/start-build-context';
-import { refreshFromSource } from '@/lib/utils/battle/participant/refresh-from-source';
+import { refreshFromSource } from '@/lib/utils/battle/participant/sources/refresh-from-source';
 import type {
     BattleMutationContext,
     MutationResult,

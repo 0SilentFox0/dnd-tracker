@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { WEAPON_TRAITS, type WeaponTrait } from '@/lib/constants/weapon-traits';
+import { WEAPON_TRAITS, type WeaponTrait } from '@/lib/constants/content/weapon-traits';
 
 type TraitsValue = { traits?: WeaponTrait[]; versatileDice?: string };
 

@@ -7,7 +7,7 @@ const state = vi.hoisted(() => ({ actor: null as unknown }));
 
 const importContent = vi.hoisted(() => vi.fn());
 
-vi.mock('@/lib/utils/api/actor', () => ({
+vi.mock('@/lib/utils/api/access/actor', () => ({
     resolveActor: vi.fn(async () => state.actor),
 }));
 vi.mock('@/lib/server/content/import/import-content', () => ({
@@ -15,7 +15,7 @@ vi.mock('@/lib/server/content/import/import-content', () => ({
 }));
 
 import { POST } from '@/app/api/campaigns/[id]/content-import/[kind]/route';
-import { resolveActor } from '@/lib/utils/api/actor';
+import { resolveActor } from '@/lib/utils/api/access/actor';
 
 const actor = {
     campaignId: 'c1',

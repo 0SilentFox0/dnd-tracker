@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { terrainTitle } from '../grid-style';
 
-import type { TerrainCell } from '@/types/battle-grid';
+import type { TerrainCell } from '@/types/battle/grid';
 
 const t = ((key: string) => key) as never;
 

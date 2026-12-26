@@ -36,7 +36,7 @@ import { runCharacterOperation as runOperation } from '@/lib/server/characters/a
 import {
     buildSheetFor,
     loadSheetCharacter,
-} from '@/lib/server/characters/core/sheet-handler';
+} from '@/lib/server/characters/core/read/sheet-handler';
 import { runCharacterProgression } from '@/lib/server/characters/progression-service';
 import { isLocalDevDatabaseEnv } from '@/lib/server/test-support/local-db';
 import { parseRules } from '@/lib/utils/rules/schema';

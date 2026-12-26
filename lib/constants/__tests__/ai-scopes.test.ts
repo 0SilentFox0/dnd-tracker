@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { hasScope } from '@/lib/constants/ai';
+import { hasScope } from '@/lib/constants/platform/ai';
 
 describe('hasScope', () => {
     it('content:write включає content:read', () => {

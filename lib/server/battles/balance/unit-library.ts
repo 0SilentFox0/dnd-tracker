@@ -11,15 +11,15 @@ import {
     unitRowStats,
     type UnitSpellRow,
 } from '@/lib/utils/battle/balance/unit-library';
-import { createBattleParticipantFromUnit } from '@/lib/utils/battle/participant/from-unit';
-import { saveDcBaseOf } from '@/lib/utils/battle/spell/save-dc';
+import { createBattleParticipantFromUnit } from '@/lib/utils/battle/participant/sources/from-unit';
+import { saveDcBaseOf } from '@/lib/utils/battle/spell/numbers/save-dc';
 import type { UnitFromPrisma } from '@/lib/utils/battle/types/participant';
 import { type Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import { withColumnView } from '@/lib/utils/rules/systems/column-view';
+import { withColumnView } from '@/lib/utils/rules/systems/columns/column-view';
 import { unitXp } from '@/lib/utils/units/monster';
 import type { BattleParticipant } from '@/types/battle';
-import type { RaceRow } from '@/types/races';
+import type { RaceRow } from '@/types/content/races';
 
 /** Every column the participant builder reads; the test runs it on rows without the others. */
 const LIBRARY_UNIT_SELECT = {

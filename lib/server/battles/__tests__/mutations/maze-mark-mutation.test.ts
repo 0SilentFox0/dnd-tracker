@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { context, goblin, hero, participant } from './fixtures';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { mazeMarkSchema } from '@/lib/schemas/battles';
+import { mazeMarkSchema } from '@/lib/schemas/battle/battles';
 import { mazeMarkMutation } from '@/lib/server/battles/mutations/maze-mark/maze-mark-mutation';
 import { runBattleMutation } from '@/lib/server/battles/run-mutation';
 import { markColor } from '@/lib/utils/battle/modes/maze';
@@ -17,7 +17,7 @@ import type {
     PipelineDeps,
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { BattleAccess } from '@/lib/utils/battle/pipeline/run-battle-mutation';
-import type { MazeConfig } from '@/types/battle-grid';
+import type { MazeConfig } from '@/types/battle/grid';
 
 const hero2 = participant('hero2', { controlledBy: 'user-2', name: 'Друга' });
 

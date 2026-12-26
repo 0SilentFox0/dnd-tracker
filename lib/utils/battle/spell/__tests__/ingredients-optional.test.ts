@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { ingredientsGate } from '@/lib/utils/battle/spell/ingredients';
+import { ingredientsGate } from '@/lib/utils/battle/spell/source/ingredients';
 import { parseRules } from '@/lib/utils/rules/schema';
 import { buildIngredientStock } from '@/lib/utils/spells/ingredients/stock';
 import type { BattleParticipant } from '@/types/battle';

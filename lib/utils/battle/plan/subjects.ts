@@ -1,7 +1,7 @@
 import { isObject } from '@/lib/utils/abilities/engine/core/participants';
-import { originalSide } from '@/lib/utils/battle/turn/original-side';
+import { originalSide } from '@/lib/utils/battle/turn/victory/original-side';
 import type { BattleParticipant } from '@/types/battle';
-import type { Who } from '@/types/battle-plan';
+import type { Who } from '@/types/battle/plan';
 
 export const countsForSide = (p: BattleParticipant): boolean =>
     !isObject(p) && !p.basicInfo.isExtraTurnSlot;

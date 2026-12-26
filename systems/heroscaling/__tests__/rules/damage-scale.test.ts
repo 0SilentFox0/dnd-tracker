@@ -8,12 +8,12 @@ import {
 } from '@/lib/constants/battle';
 import { createBattleParticipantFromCharacter } from '@/lib/server/battles/participant/from-character';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
-import { computeHitDamage } from '@/lib/utils/battle/attack/process/compute';
+import { computeHitDamage } from '@/lib/utils/battle/attack/process/hit/compute';
 import { computeDamageBreakdown } from '@/lib/utils/battle/damage';
 import { averageAttackDamage } from '@/lib/utils/battle/damage/average';
 import { scaleDamage } from '@/lib/utils/battle/damage/scale';
 import { rowLines } from '@/lib/utils/battle/log/__tests__/event-text';
-import { computeSpellPower } from '@/lib/utils/battle/spell/power';
+import { computeSpellPower } from '@/lib/utils/battle/spell/numbers/power';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';

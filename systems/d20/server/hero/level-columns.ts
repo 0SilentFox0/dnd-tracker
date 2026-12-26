@@ -6,7 +6,7 @@ import {
     type SpellSlots,
 } from '@/systems/d20/rules/hero/spell-slots';
 import { applyLevelGain } from '@/systems/d20/rules/level-up/apply-level-gain';
-import type { SpellSlotProgression } from '@/types/races';
+import type { SpellSlotProgression } from '@/types/content/races';
 
 type AbilityScores = Record<AbilityKey, number>;
 

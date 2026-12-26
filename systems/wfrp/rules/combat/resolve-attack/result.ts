@@ -3,17 +3,17 @@ import type {
     ResolveAttackCtx,
     ResolvedAttack,
 } from '@/lib/utils/rules/systems/types';
-import { applyWfrpCrit } from '@/systems/wfrp/rules/combat/crit-effect';
+import { applyWfrpCrit } from '@/systems/wfrp/rules/combat/crit/effect';
+import { fateLeftOf } from '@/systems/wfrp/rules/combat/crit/fate';
 import {
     type CritResult,
     rollCrit,
-} from '@/systems/wfrp/rules/combat/crit-table';
-import { fateLeftOf } from '@/systems/wfrp/rules/combat/fate';
+} from '@/systems/wfrp/rules/combat/crit/table';
 import {
     asLocation,
     hitLocation,
     sideOf,
-} from '@/systems/wfrp/rules/combat/location';
+} from '@/systems/wfrp/rules/combat/damage/location';
 import { percentileLines } from '@/systems/wfrp/rules/combat/log';
 import {
     hasMomentum,
@@ -23,12 +23,12 @@ import {
     settle,
     withMomentum,
 } from '@/systems/wfrp/rules/combat/momentum';
-import { weaponRefsOf } from '@/systems/wfrp/rules/combat/weapon-refs';
-import { type WeaponUse } from '@/systems/wfrp/rules/combat/weapon-use';
+import { weaponRefsOf } from '@/systems/wfrp/rules/combat/weapons/refs';
+import { type WeaponUse } from '@/systems/wfrp/rules/combat/weapons/use';
 import { type EditionProfile } from '@/systems/wfrp/rules/edition';
 import { type PercentileTestResult } from '@/systems/wfrp/rules/percentile';
 import type { PercentileAttackDetails } from '@/systems/wfrp/rules/percentile/details';
-import { spentFate } from '@/systems/wfrp/rules/percentile/fortune';
+import { spentFate } from '@/systems/wfrp/rules/percentile/fortune/fortune';
 import {
     ACTION_SLOT,
     SCENE_SLOT,

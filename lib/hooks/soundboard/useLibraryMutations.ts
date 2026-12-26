@@ -12,7 +12,7 @@ import { useCrudMutation } from '@/lib/hooks/common';
 import type {
     CreateLibrarySoundData,
     UpdateLibrarySoundData,
-} from '@/types/soundboard';
+} from '@/types/media/soundboard';
 
 export function useLibraryMutations() {
     const invalidateKeys = [soundKeys.library()];

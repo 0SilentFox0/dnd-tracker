@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect } from 'react';
 
-import { useBattleSceneChrome } from '@/lib/hooks/battle/scene/useBattleScene';
+import { useBattleSceneChrome } from '@/lib/hooks/battle/scene/context/useBattleScene';
 import { isActionResult } from '@/lib/utils/battle/view';
 
 export const ACTION_RESULT_MS = 4_000;

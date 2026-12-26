@@ -1,6 +1,6 @@
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { CampaignKind, CampaignRole } from '@/lib/constants/campaigns';
+import { CampaignKind, CampaignRole } from '@/lib/constants/campaign/campaigns';
 import { prisma } from '@/lib/db';
 import { ContentError } from '@/lib/server/content/errors';
 import type { IdName } from '@/types/common';

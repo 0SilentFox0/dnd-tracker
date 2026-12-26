@@ -18,7 +18,7 @@ import { SelectField } from '@/components/ui/select-field';
 import { useAbilityText } from '@/lib/hooks/abilities';
 import { useAbilityComposition } from '@/lib/hooks/abilities/useAbilityComposition';
 import { useSpellGroups } from '@/lib/hooks/spells';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { newEffect } from '@/lib/utils/abilities/editor';
 import { getAtPath, setAtPath } from '@/lib/utils/abilities/editor-paths';
 import { EFFECT_REGISTRY } from '@/lib/utils/abilities/registry/effects';

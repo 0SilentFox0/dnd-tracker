@@ -87,7 +87,7 @@ vi.mock(
 
 import ScenarioEditor from '@/components/scenario/editor';
 import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
-import type { ScenarioPage } from '@/types/scenario';
+import type { ScenarioPage } from '@/types/campaign/scenario';
 
 const page: ScenarioPage = {
     id: 'p1',

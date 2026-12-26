@@ -4,12 +4,12 @@ import { invalidateCampaignLists } from '@/lib/cache/campaign-list';
 import {
     CampaignStatus,
     DEMO_PROVISIONING_STATUS,
-} from '@/lib/constants/campaigns';
-import { DAY_MS } from '@/lib/constants/time';
+} from '@/lib/constants/campaign/campaigns';
+import { DAY_MS } from '@/lib/constants/platform/time';
 import { prisma } from '@/lib/db';
-import { getTranslator } from '@/lib/i18n/translator';
-import { createCampaignFromBundle } from '@/lib/server/campaigns/create-campaign';
-import { deleteCampaignRows } from '@/lib/server/campaigns/delete-campaign-rows';
+import { getTranslator } from '@/lib/i18n/translate/translator';
+import { createCampaignFromBundle } from '@/lib/server/campaigns/lifecycle/create-campaign';
+import { deleteCampaignRows } from '@/lib/server/campaigns/lifecycle/delete-campaign-rows';
 import {
     DemoCopyForbiddenError,
     DemoCopyTimeoutError,

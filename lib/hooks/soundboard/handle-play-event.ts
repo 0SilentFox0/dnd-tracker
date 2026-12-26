@@ -1,6 +1,6 @@
 import { playBuffer } from './player';
 
-import { SOUNDBOARD_BUCKET } from '@/lib/constants/soundboard';
+import { SOUNDBOARD_BUCKET } from '@/lib/constants/media/soundboard';
 import { readAudioPrefs } from '@/lib/hooks/audio';
 import {
     bucketObjectPath,

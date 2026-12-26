@@ -24,7 +24,7 @@ import {
     useShowState,
     useSlideFileDrop,
 } from '@/lib/hooks/show';
-import type { SlideDeck } from '@/types/show';
+import type { SlideDeck } from '@/types/media/show';
 
 export function DeckEditorPageClient({
     campaignId,

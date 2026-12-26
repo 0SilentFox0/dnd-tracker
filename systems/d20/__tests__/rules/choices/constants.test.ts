@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { CharacterLogKind } from '@/lib/constants/character-log';
+import { CharacterLogKind } from '@/lib/constants/characters/log';
 import { describeCharacterLog } from '@/lib/utils/characters/resources/describe-log';
 import { RulesetSchema } from '@/lib/utils/rules/schema';
 import { CHOICE_ID_RE, CHOICE_KINDS, FEAT_TYPES } from '@/systems/d20/constants/choices';

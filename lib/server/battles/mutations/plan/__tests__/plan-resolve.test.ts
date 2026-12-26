@@ -4,7 +4,7 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import { context, participant } from '@/lib/server/battles/__tests__/mutations/fixtures';
 import { planResolveMutation } from '@/lib/server/battles/mutations/plan/plan-resolve-mutation';
 import { testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
-import type { BattlePlan } from '@/types/battle-plan';
+import type { BattlePlan } from '@/types/battle/plan';
 
 const plan = (): BattlePlan => ({
     triggers: [

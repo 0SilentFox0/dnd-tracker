@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { CONTENT_KINDS } from '@/lib/constants/content-kinds';
+import { CONTENT_KINDS } from '@/lib/constants/content/kinds';
 
 const MAX_IDS = 500;
 

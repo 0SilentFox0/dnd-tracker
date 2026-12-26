@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 import 'server-only';
 import { ContentError } from '@/lib/server/content/errors';
-import { resolveArtifactIconForPersistence } from '@/lib/supabase/artifact-icon-storage';
+import { resolveArtifactIconForPersistence } from '@/lib/supabase/storage/artifact-icon-storage';
 
 export async function persistIcon(
     campaignId: string,

@@ -7,8 +7,8 @@ import type { InspectorDraft } from './EditorInspector';
 
 import { useConfirm } from '@/lib/hooks/common';
 import { type PageForm, useScenarioPageActions } from '@/lib/hooks/scenario';
-import { jsonEqual } from '@/lib/utils/common/stable-stringify';
-import type { ScenarioPage } from '@/types/scenario';
+import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
+import type { ScenarioPage } from '@/types/campaign/scenario';
 
 /** Saving and deleting the page behind the properties form. */
 export function usePageSaving(

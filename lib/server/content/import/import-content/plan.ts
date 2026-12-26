@@ -10,7 +10,7 @@ import type {
     ImportKind,
     ImportMode,
     ImportSpec,
-} from '@/types/content-import';
+} from '@/types/content/import';
 
 export type PlanCtx = {
     spec: ImportSpec;

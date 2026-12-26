@@ -1,4 +1,4 @@
-import type { Translator } from '../translator';
+import type { Translator } from '@/lib/i18n/translate/translator';
 
 function plainValues(
     values?: Record<string, unknown>

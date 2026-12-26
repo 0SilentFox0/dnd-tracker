@@ -5,7 +5,7 @@ import {
     abilityScoreDelta,
 } from '@/systems/d20/rules/choices/ability';
 import type { ChoiceHero } from '@/systems/d20/rules/choices/hero';
-import type { PickerContext } from '@/systems/d20/rules/choices/pick-rows';
+import type { PickerContext } from '@/systems/d20/rules/choices/options/pick-rows';
 import {
     countFeats,
     countSkills,

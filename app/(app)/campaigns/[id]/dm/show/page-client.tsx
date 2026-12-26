@@ -16,7 +16,7 @@ import { WorldMapLink } from '@/components/world/WorldMapLink';
 import { useNotify } from '@/lib/hooks/common';
 import { useScenarioPages } from '@/lib/hooks/scenario';
 import { useDeckMutations, useDecks, useShowControl } from '@/lib/hooks/show';
-import type { SlideDeckSummary } from '@/types/show';
+import type { SlideDeckSummary } from '@/types/media/show';
 
 export function DMShowPageClient({
     campaignId,

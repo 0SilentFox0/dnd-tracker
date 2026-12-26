@@ -36,7 +36,7 @@ import { dispatchedRoute } from './dispatched-route';
 
 import * as artifactOne from '@/app/api/campaigns/[id]/artifacts/[artifactId]/route';
 import * as artifacts from '@/app/api/campaigns/[id]/artifacts/route';
-import { CampaignRole } from '@/lib/constants/campaigns';
+import { CampaignRole } from '@/lib/constants/campaign/campaigns';
 
 const sets = dispatchedRoute('artifact-sets');
 

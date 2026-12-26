@@ -4,7 +4,7 @@ import type { CSSProperties } from 'react';
 import { useTranslations } from 'next-intl';
 import { Plus } from 'lucide-react';
 
-import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
+import { OptimizedImage } from '@/components/common/entity/images/OptimizedImage';
 import { HudButton } from '@/components/hud';
 import type { QuizItemArt } from '@/systems/d20/hooks/hero';
 import type { ChoiceOption } from '@/systems/d20/types/choices';

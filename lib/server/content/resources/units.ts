@@ -28,18 +28,18 @@ import {
     withAbilityIssues,
 } from '@/lib/utils/abilities/read';
 import { parseRules, type Ruleset } from '@/lib/utils/rules/schema';
-import { splitColumnView } from '@/lib/utils/rules/systems/column-view';
-import { withForeignCharacteristics } from '@/lib/utils/rules/systems/foreign-characteristics';
-import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
+import { splitColumnView } from '@/lib/utils/rules/systems/columns/column-view';
+import { withForeignCharacteristics } from '@/lib/utils/rules/systems/columns/foreign-characteristics';
 import {
     STORED_COLUMN,
     storedColumnWrite,
-} from '@/lib/utils/rules/systems/stored-columns';
+} from '@/lib/utils/rules/systems/columns/stored-columns';
+import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
 import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
-import { unitCompact, unitKnowsSpell } from '@/lib/utils/units/compact';
-import { unitListRow } from '@/lib/utils/units/list-row';
 import { toUnit } from '@/lib/utils/units/to-unit';
 import { unitCreateData } from '@/lib/utils/units/unit-create-data';
+import { unitCompact, unitKnowsSpell } from '@/lib/utils/units/view/compact';
+import { unitListRow } from '@/lib/utils/units/view/list-row';
 
 async function loadCampaignSystem(
     campaignId: string

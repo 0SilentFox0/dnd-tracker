@@ -4,7 +4,7 @@
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { CampaignTrack } from '@/types/audio';
+import type { CampaignTrack } from '@/types/media/audio';
 
 const h = vi.hoisted(() => ({ tracks: [] as unknown[] }));
 

@@ -20,7 +20,7 @@ import { useErrorTotals } from '@/lib/hooks/common';
 import { useFeatForm } from '@/lib/hooks/feats';
 import { errorMessage } from '@/lib/utils/common/error-message';
 import type { SystemSelection } from '@/lib/utils/rules/systems/catalog';
-import type { FeatEntry } from '@/types/feats';
+import type { FeatEntry } from '@/types/content/feats';
 
 const FORM_ID = 'feat-form';
 

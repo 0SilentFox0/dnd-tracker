@@ -28,7 +28,7 @@ import {
     withPsychologyState,
 } from '@/systems/wfrppsychology/rules/state';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 import type { LogLine } from '@/types/text';
 
 const extendedOf = (rules?: Ruleset) =>

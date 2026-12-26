@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
-import { MIN_UNIT_STAT, TYPICAL_TARGETS } from '@/lib/constants/battle-balance';
+import { MIN_UNIT_STAT, TYPICAL_TARGETS } from '@/lib/constants/battle/balance';
 import {
     makeParticipant,
     resolved,
 } from '@/lib/utils/abilities/__tests__/fixtures';
 import { calculateAttackBonus } from '@/lib/utils/battle/attack/bonus';
-import { computeHitDamage } from '@/lib/utils/battle/attack/process/compute';
+import { computeHitDamage } from '@/lib/utils/battle/attack/process/hit/compute';
 import { getCharacterStats, getUnitStats } from '@/lib/utils/battle/balance';
 import { averageAttackDamage } from '@/lib/utils/battle/damage/average';
 import { getEffectiveArmorClass } from '@/lib/utils/battle/participant/helpers';

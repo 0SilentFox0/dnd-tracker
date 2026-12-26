@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { ArrowLeftRight, Eye, EyeOff, Minus, Plus, X } from 'lucide-react';
 
-import { EntityIcon } from '@/components/common/entity/EntityIcon';
+import { EntityIcon } from '@/components/common/entity/images/EntityIcon';
 import { Button } from '@/components/ui/button';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { cn } from '@/lib/utils';

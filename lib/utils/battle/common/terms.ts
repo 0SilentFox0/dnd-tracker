@@ -1,5 +1,5 @@
 import type { AbilityKey } from '@/lib/constants/abilities';
-import { dynamicTextRef } from '@/lib/i18n/text-ref';
+import { dynamicTextRef } from '@/lib/i18n/translate/text-ref';
 import type { ActiveEffect } from '@/types/battle';
 import type { LogLine, TextRef } from '@/types/text';
 

@@ -1,13 +1,13 @@
 import type { AbilityKey } from '@/lib/constants/abilities';
 import type { BonusDieRoll } from '@/lib/utils/abilities/engine/core/dice-bonus';
-import type { RollModUse } from '@/lib/utils/abilities/engine/core/usage';
+import type { RollModUse } from '@/lib/utils/abilities/engine/core/run/usage';
 import type { SaveSourceTag } from '@/lib/utils/abilities/schema/kinds';
 import type { RiderPicker } from '@/lib/utils/battle/crit-choice/types';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
-import type { HeroClassRow } from '@/types/hero-classes';
+import type { BattleMapConfig } from '@/types/battle/grid';
+import type { HeroClassRow } from '@/types/characters/hero-classes';
 import type { LogLine } from '@/types/text';
 
 export type D20Mode = 'advantage' | 'disadvantage' | 'normal';

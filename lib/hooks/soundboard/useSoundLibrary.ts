@@ -7,7 +7,7 @@ import { soundKeys } from './keys';
 
 import { getSoundLibrary } from '@/lib/api/sound-library';
 import { BUILTIN_LIBRARY_SOUNDS } from '@/lib/utils/soundboard/resolve-sound';
-import type { LibrarySound, SoundPreset } from '@/types/soundboard';
+import type { LibrarySound, SoundPreset } from '@/types/media/soundboard';
 
 const NO_PRESETS: SoundPreset[] = [];
 

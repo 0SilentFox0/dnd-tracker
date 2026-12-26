@@ -1,9 +1,9 @@
 import type { Prisma } from '@prisma/client';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { CharacterLogKind } from '@/lib/constants/character-log';
+import { CharacterLogKind } from '@/lib/constants/characters/log';
 import { prisma } from '@/lib/db';
-import type { ResourcesEditInput } from '@/lib/schemas/out-of-combat';
+import type { ResourcesEditInput } from '@/lib/schemas/characters/out-of-combat';
 import type { CharacterGate } from '@/lib/server/characters/access';
 import { assertNotInActiveBattle } from '@/lib/server/characters/battle-lock';
 import { lockCharacters } from '@/lib/server/characters/lock';
@@ -13,7 +13,7 @@ import { ContentError } from '@/lib/server/content/errors';
 import {
     restUses,
     shortRegainOf,
-} from '@/lib/utils/abilities/engine/core/usage';
+} from '@/lib/utils/abilities/engine/core/run/usage';
 import { editResources } from '@/lib/utils/characters/resources/edit';
 import { ownerMayEdit } from '@/lib/utils/characters/resources/owner-edit';
 import {

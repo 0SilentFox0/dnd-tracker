@@ -4,7 +4,7 @@ import { readSource, sources } from './helpers/source-files';
 
 const DELETE = /(?:storage|bucket|\))\s*\.remove\(/i;
 
-const GUARD = 'lib/supabase/remove-objects.ts';
+const GUARD = 'lib/supabase/storage/remove-objects.ts';
 
 it('stored files are deleted only through removeObjects', () => {
     expect(DELETE.test("bucket.remove(['a'])")).toBe(true);

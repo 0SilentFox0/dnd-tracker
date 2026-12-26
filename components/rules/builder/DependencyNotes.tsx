@@ -4,11 +4,11 @@ import Link from 'next/link';
 
 import { useRulesBuilder } from './builder-context';
 
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import {
     sectionLocation,
     unmetDependencies,
-} from '@/lib/utils/rules/group-view';
+} from '@/lib/utils/rules/builder/group-view';
 
 export function DependencyNotes({
     sectionKeys,

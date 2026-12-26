@@ -1,14 +1,14 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 
-import { CampaignRole } from '@/lib/constants/campaigns';
+import { CampaignRole } from '@/lib/constants/campaign/campaigns';
 import {
     removeCampaignMember,
     setCampaignMemberRole,
 } from '@/lib/server/campaigns/action-service';
-import { sessionDmActor } from '@/lib/utils/api/actor';
-import { withDM } from '@/lib/utils/api/as-dm';
-import { parseBody } from '@/lib/utils/api/parse-body';
+import { sessionDmActor } from '@/lib/utils/api/access/actor';
+import { withDM } from '@/lib/utils/api/access/as-dm';
+import { parseBody } from '@/lib/utils/api/request/parse-body';
 
 export async function DELETE(
     request: Request,

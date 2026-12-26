@@ -10,7 +10,7 @@ import { withPlacement } from '@/lib/utils/battle/pipeline/post-mutation';
 import type { MutationResult } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const rules = {
     ...DEFAULT_RULES,

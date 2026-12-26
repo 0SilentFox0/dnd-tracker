@@ -9,11 +9,11 @@ import {
     useBattleRules,
     useBattleSceneData,
 } from '@/lib/hooks/battle';
-import { useServiceActorName } from '@/lib/i18n/use-service-actor-name';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useServiceActorName } from '@/lib/i18n/react/use-service-actor-name';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { formatBattleLog, renameLog } from '@/lib/utils/battle/log/lines';
 import { lastAction } from '@/lib/utils/battle/view';
-import { signedDelta } from '@/lib/utils/common/format';
+import { signedDelta } from '@/lib/utils/common/format/format';
 
 export const LastActionTicker = memo(function LastActionTicker({
     onOpenLog,

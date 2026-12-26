@@ -1,5 +1,5 @@
 import { clamp } from '@/lib/utils/common/clamp';
-import type { SpellSlotProgression } from '@/types/races';
+import type { SpellSlotProgression } from '@/types/content/races';
 
 export interface SpellSlots {
     [key: string]: {

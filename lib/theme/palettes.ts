@@ -1,4 +1,4 @@
-import type { PaletteId } from '@/types/theme';
+import type { PaletteId } from '@/types/platform/theme';
 
 export const PALETTE_IDS = ['tavern', 'parchment'] as const;
 // Enable palettes after WCAG AA contrast checks pass across shared HUD and spellbook surfaces.

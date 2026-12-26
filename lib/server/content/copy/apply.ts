@@ -19,11 +19,11 @@ import { CONTENT_RESOURCES } from '@/lib/server/content/resources';
 import { withCampaignContentWrite } from '@/lib/server/content/write';
 import { afterContentCommit } from '@/lib/server/content/write-context';
 import type { Bundle } from '@/lib/server/templates/bundle';
-import { exportNames } from '@/lib/server/templates/export-campaign';
-import { importBundle } from '@/lib/server/templates/import-bundle';
-import { type Actor } from '@/lib/utils/api/actor';
+import { importBundle } from '@/lib/server/templates/import/bundle';
+import { exportNames } from '@/lib/server/templates/publish/export-campaign';
+import { type Actor } from '@/lib/utils/api/access/actor';
 import { ContentError } from '@/lib/utils/api/content-error';
-import type { CopyRowRef } from '@/types/content-copy';
+import type { CopyRowRef } from '@/types/content/copy';
 
 const requireKind = (table: string) => {
     const kind = kindOfTable(table);

@@ -14,21 +14,21 @@ import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { SystemConditionInfo } from '@/lib/utils/rules/systems';
 import type { SystemSelection } from '@/lib/utils/rules/systems/catalog';
 import type { SystemData, SystemSlot } from '@/lib/utils/rules/systems/slot';
-import type { UnitPageModel } from '@/lib/utils/units/page-model';
-import type {
-    ArtifactCardData,
-    ItemGroupCardData,
-    ItemGroupsView,
-} from '@/types/artifacts';
+import type { UnitPageModel } from '@/lib/utils/units/view/page-model';
+import type { CharacterListItem } from '@/types/characters';
 import type {
     CharacterSheet,
     SheetRest,
     SheetTotal,
-} from '@/types/character-sheet';
-import type { CharacterListItem } from '@/types/characters';
-import type { Race } from '@/types/races';
-import type { SheetRollBody, SheetRollResult } from '@/types/sheet-rolls';
-import type { Unit } from '@/types/units';
+} from '@/types/characters/sheet';
+import type { SheetRollBody, SheetRollResult } from '@/types/characters/sheet-rolls';
+import type {
+    ArtifactCardData,
+    ItemGroupCardData,
+    ItemGroupsView,
+} from '@/types/content/artifacts';
+import type { Race } from '@/types/content/races';
+import type { Unit } from '@/types/content/units';
 
 export interface SheetRollRequest {
     label: string;

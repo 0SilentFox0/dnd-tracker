@@ -2,8 +2,8 @@ import { mapToArtScene } from '@/lib/utils/battle/look/art-scene';
 import { sceneFromMap } from '@/lib/utils/battle/map-art/scene';
 import { type ConvertMap, fromMapArtScene } from '@/lib/utils/terrain/convert/from-map-art';
 import { growMaskSet, type MaskSet } from '@/lib/utils/terrain/mask/layers';
-import type { BattleMapConfig } from '@/types/battle-grid';
-import type { MaterialId, TerrainScene } from '@/types/terrain';
+import type { BattleMapConfig } from '@/types/battle/grid';
+import type { MaterialId, TerrainScene } from '@/types/maps/terrain';
 
 const GROUND: MaterialId = 'grass';
 

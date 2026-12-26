@@ -10,7 +10,7 @@ import {
     hasSpellSlotProgression,
     NO_SPELL_SLOTS,
 } from '@/systems/d20/rules/hero/spell-slots';
-import type { SpellSlotProgression } from '@/types/races';
+import type { SpellSlotProgression } from '@/types/content/races';
 
 describe('calculateCharacterSpellSlots', () => {
     it('рівень 1: завжди тільки 2 слоти 1 рівня (без слотів 2–5)', () => {

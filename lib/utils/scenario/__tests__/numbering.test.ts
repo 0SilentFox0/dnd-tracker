@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { sceneOrderOf, sectionNumber } from '@/lib/utils/scenario/numbering';
-import type { ScenarioPageSummary } from '@/types/scenario';
+import type { ScenarioPageSummary } from '@/types/campaign/scenario';
 
 const page = (over: Partial<ScenarioPageSummary>): ScenarioPageSummary => ({
     id: 'x',

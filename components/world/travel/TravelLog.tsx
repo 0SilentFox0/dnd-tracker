@@ -7,7 +7,7 @@ import { ArrowRight, DoorOpen, LogOut, Moon, Route, Sparkles, Users } from 'luci
 import { EmptyState, QueryState } from '@/components/common/states';
 import { HudPill } from '@/components/hud/page';
 import { useTravelLog } from '@/lib/hooks/world';
-import type { TravelKind, WorldTravelEntry } from '@/types/world';
+import type { TravelKind, WorldTravelEntry } from '@/types/campaign/world';
 
 const KIND_BADGE: Record<
     TravelKind,

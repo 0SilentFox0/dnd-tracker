@@ -8,7 +8,7 @@ import { effectiveAttack } from '@/lib/utils/battle/attack/effective-attack';
 import { resolveServerAttack } from '@/lib/utils/battle/attack/server-attack';
 import type { ActionFlow } from '@/lib/utils/battle/common/action-flow';
 import { damageDiceSlots } from '@/lib/utils/battle/damage/attack-parts';
-import { weaponPreview } from '@/lib/utils/battle/view/hero';
+import { weaponPreview } from '@/lib/utils/battle/view/dock/hero';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleParticipant, WeaponOverrideState } from '@/types/battle';
 

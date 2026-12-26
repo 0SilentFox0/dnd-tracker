@@ -5,7 +5,7 @@ import { prisma } from '@/lib/db';
 import { SESSION_CHANGED_EVENT } from '@/lib/pusher/channels';
 import { publishToUsers } from '@/lib/server/notifications/publish-to-users';
 import { publishWorldChanged } from '@/lib/server/world/world-events';
-import type { SessionChangedEvent } from '@/types/sessions';
+import type { SessionChangedEvent } from '@/types/campaign/sessions';
 
 export async function publishSessionChanged(
     campaignId: string,

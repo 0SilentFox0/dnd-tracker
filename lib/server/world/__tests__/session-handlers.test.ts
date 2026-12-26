@@ -5,7 +5,7 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
     MAX_WORLD_SESSIONS,
     WORLD_SESSION_COLORS,
-} from '@/lib/constants/world';
+} from '@/lib/constants/campaign/world';
 
 const m = vi.hoisted(() => ({
     requireDM: vi.fn(),

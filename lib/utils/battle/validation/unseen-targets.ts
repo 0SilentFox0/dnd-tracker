@@ -3,7 +3,7 @@ import { findParticipant } from '@/lib/utils/abilities/engine/core/participants'
 import { partySightOf } from '@/lib/utils/battle/fog/party-sight';
 import { isFallen } from '@/lib/utils/battle/grid/occupancy';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
-import { canInteract, isOffMap } from '@/lib/utils/battle/participant/off-map';
+import { canInteract, isOffMap } from '@/lib/utils/battle/participant/presence/off-map';
 import { fogContextOf } from '@/lib/utils/battle/pipeline/fog-filter';
 import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { BattleRuleError } from '@/lib/utils/battle/store/errors';

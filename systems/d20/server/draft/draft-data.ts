@@ -4,8 +4,8 @@ import type { DraftData } from './draft-schema';
 
 import { mergeDraftGoals } from '@/lib/server/systems/kit';
 import type { Ruleset } from '@/lib/utils/battle/kit';
-import { toInputJson } from '@/lib/utils/common/json';
-import { splitColumnView } from '@/lib/utils/rules/systems/column-view';
+import { toInputJson } from '@/lib/utils/common/records/json';
+import { splitColumnView } from '@/lib/utils/rules/systems/columns/column-view';
 import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
 import { statColumnsOf } from '@/lib/utils/rules/systems/stats';
 

@@ -18,7 +18,7 @@ import {
 import {
     CompositionError,
     validateComposition,
-} from '@/lib/utils/rules/systems/compose';
+} from '@/lib/utils/rules/systems/composition/compose';
 import { SECTION_CONTRIBUTIONS } from '@/lib/utils/rules/systems/sections';
 
 export const sectionsOfComposition = (c: Composition): SectionMap =>

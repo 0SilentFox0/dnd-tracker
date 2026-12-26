@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { BUNDLE_TABLES, BundleSchema, emptyBundle } from '../bundle';
-import { remapIds } from '../remap-ids';
+
+import { remapIds } from '@/lib/server/templates/import/remap-ids';
 
 describe('background bundle', () => {
     it('places backgrounds after feats and declares origin dependency', () => {
@@ -26,8 +27,9 @@ describe('background bundle', () => {
     });
 });
 
-import { importBundle } from '../import-bundle';
 import { createFakeDb } from './fake-db';
+
+import { importBundle } from '@/lib/server/templates/import/bundle';
 
 const id = (s: string) => 'c' + s.repeat(24);
 

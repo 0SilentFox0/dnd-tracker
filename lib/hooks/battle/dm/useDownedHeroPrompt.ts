@@ -7,7 +7,7 @@ import {
     useBattleSceneActions,
     useBattleSceneData,
     useBattleSceneStatus,
-} from '@/lib/hooks/battle/scene/useBattleScene';
+} from '@/lib/hooks/battle/scene/context/useBattleScene';
 import { downedHeroes } from '@/lib/utils/battle/view';
 import type { BattleParticipant } from '@/types/battle';
 

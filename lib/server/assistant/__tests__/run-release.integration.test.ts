@@ -10,8 +10,8 @@ vi.mock('next/cache', () => ({ revalidateTag: vi.fn() }));
 
 import { toolRequestKey } from '@/lib/ai/tools/request-key';
 import { createActionCatalog } from '@/lib/server/assistant/catalog';
-import { createAssistantExecutor } from '@/lib/server/assistant/execute';
-import { createAssistantRunStore } from '@/lib/server/assistant/runs';
+import { createAssistantExecutor } from '@/lib/server/assistant/execution/execute';
+import { createAssistantRunStore } from '@/lib/server/assistant/execution/runs';
 import type { AssistantCaller } from '@/lib/server/assistant/types';
 import {
     isLocalDevDatabaseEnv,

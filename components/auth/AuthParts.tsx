@@ -8,7 +8,7 @@ import { MailCheck } from 'lucide-react';
 import { HudPage, HudPanel } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
 import { useGoogleOAuth, useResendConfirmation } from '@/lib/hooks/auth';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { parseForm } from '@/lib/utils/auth';
 
 // useSearchParams on a static page needs a Suspense boundary

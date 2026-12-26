@@ -6,7 +6,7 @@ import { X } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { SelectField, type SelectOption } from '@/components/ui/select-field';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 
 /** The frame of a spell-only effect: its kind, its removal and the fields under them */
 export function KindCard({

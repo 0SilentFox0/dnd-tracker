@@ -67,7 +67,7 @@ describe('the reach of the nonce policy', () => {
     it('reads the pages of the app', () => {
         expect(all.length).toBeGreaterThan(50);
         expect(
-            readFileSync('lib/i18n/request-locale.ts', 'utf8'),
+            readFileSync('lib/i18n/locale/request-locale.ts', 'utf8'),
             'LocaleScope is a marker because it reads cookies'
         ).toContain('cookies()');
     });

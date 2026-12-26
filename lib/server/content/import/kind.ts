@@ -2,7 +2,7 @@ import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { ContentError } from '@/lib/server/content/errors';
 import { isImportKind } from '@/lib/utils/content/import/kinds';
-import type { ImportKind } from '@/types/content-import';
+import type { ImportKind } from '@/types/content/import';
 
 export function importKindOf(value: string | undefined): ImportKind {
     if (!value || !isImportKind(value))

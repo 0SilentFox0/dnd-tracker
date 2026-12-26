@@ -23,7 +23,7 @@ import {
     buildUnitUpdatePayload,
     emptyUnitFormDefaults,
 } from '@/lib/utils/units/unit-form';
-import type { Unit } from '@/types/units';
+import type { Unit } from '@/types/content/units';
 
 export function useUnitEditForm(campaignId: string, unitId: string) {
     const t = useTranslations('units.form');

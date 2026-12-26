@@ -3,11 +3,11 @@ import { wfrpExt, type WfrpRulesRef } from '../../extensions';
 import { ATTACK_SLOT, type SceneMomentum } from '../../slots';
 import { wfrpState, withWfrpState } from '../../state';
 import { hasTalent } from '../../traits/talents';
-import { wfrpAttackBlocked } from '../disarm';
-import { isDistracted } from '../trade-markers';
 
 import { AttackType } from '@/lib/constants/battle';
 import { type Ruleset, withAttacksLeft } from '@/lib/utils/battle/kit';
+import { wfrpAttackBlocked } from '@/systems/wfrp/rules/combat/maneuvers/disarm';
+import { isDistracted } from '@/systems/wfrp/rules/combat/maneuvers/trade-markers';
 import type {
     BattleAttack,
     BattleParticipant,

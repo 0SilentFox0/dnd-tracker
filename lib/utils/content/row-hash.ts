@@ -1,11 +1,11 @@
 import { hashJson } from '@/lib/utils/battle/store/stable-json';
-import { isRecord } from '@/lib/utils/common/is-record';
-import { SYSTEM_META, type SystemMeta } from '@/lib/utils/rules/systems/meta';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 import {
     getAtPath,
     omitAtPath,
     STORED_COLUMN_ENTRIES,
-} from '@/lib/utils/rules/systems/stored-columns';
+} from '@/lib/utils/rules/systems/columns/stored-columns';
+import { SYSTEM_META, type SystemMeta } from '@/lib/utils/rules/systems/meta';
 
 const EMPTY_HASHES = new Set<string>(
     (SYSTEM_META as readonly SystemMeta[]).flatMap(

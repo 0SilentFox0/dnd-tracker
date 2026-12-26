@@ -8,8 +8,8 @@ import {
     FULL_PARTICIPANT,
     isToldByPatch,
 } from '@/lib/utils/battle/store';
-import { redactPatchesForViewer } from '@/lib/utils/battle/view/redact-participants';
-import { PLAYER_VIEWER } from '@/lib/utils/battle/view/visibility';
+import { redactPatchesForViewer } from '@/lib/utils/battle/view/redaction/redact-participants';
+import { PLAYER_VIEWER } from '@/lib/utils/battle/view/redaction/visibility';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
 

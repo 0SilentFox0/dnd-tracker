@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { summaryInputHash } from '../hash';
 
-import type { RichDoc, ScenarioContent } from '@/types/scenario';
+import type { RichDoc, ScenarioContent } from '@/types/campaign/scenario';
 
 const doc = (text: string): RichDoc => ({
     type: 'doc',

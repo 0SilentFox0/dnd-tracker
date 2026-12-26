@@ -1,8 +1,7 @@
 import type { z } from 'zod';
 
 import { BattleStatus, type CombatStatusType } from '@/lib/constants/battle';
-import { type CampaignRoleValue } from '@/lib/constants/campaigns';
-import type { sensorMoveSchema } from '@/lib/schemas/battle-sensors';
+import { type CampaignRoleValue } from '@/lib/constants/campaign/campaigns';
 import type {
     abilityActionSchema,
     attackBodyInputSchema,
@@ -26,19 +25,19 @@ import type {
     moveSchema,
     patchParticipantSchema,
     zoneMoveSchema,
-} from '@/lib/schemas/battles';
-import type { mapLookBodySchema } from '@/lib/schemas/look-parts';
+} from '@/lib/schemas/battle/battles';
+import type { sensorMoveSchema } from '@/lib/schemas/battle/sensors';
+import type { mapLookBodySchema } from '@/lib/schemas/maps/look-parts';
 // Battles API
 import type { MapModeKey } from '@/lib/utils/battle/modes';
-import type { BattleKnowledge } from '@/lib/utils/battle/view/knowledge';
+import type { BattleKnowledge } from '@/lib/utils/battle/view/redaction/knowledge';
 import type { Ruleset } from '@/lib/utils/rules';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
-import type { BattleAudioState } from '@/types/audio';
 import type {
     BattleParticipant,
     BattlePreparationParticipant,
 } from '@/types/battle';
-import type { BattleAction } from '@/types/battle-actions';
+import type { BattleAction } from '@/types/battle/actions';
 import type {
     BattleMapConfig,
     BattleMapRef,
@@ -53,8 +52,9 @@ import type {
     SpellZoneRuntime,
     TerrainDiff,
     WallSegment,
-} from '@/types/battle-grid';
-import type { BattlePlan } from '@/types/battle-plan';
+} from '@/types/battle/grid';
+import type { BattlePlan } from '@/types/battle/plan';
+import type { BattleAudioState } from '@/types/media/audio';
 
 export interface BattleScene {
     id: string;

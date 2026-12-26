@@ -8,7 +8,7 @@ import { DIFFICULTY_KEYS, type DifficultyKey } from '../percentile/difficulty';
 import type { WfrpTestRef } from '../percentile/test-bonus';
 import { skillDef } from '../skills/catalog';
 
-import type { SheetRollBody } from '@/types/sheet-rolls';
+import type { SheetRollBody } from '@/types/characters/sheet-rolls';
 
 export type WfrpTestBody = {
     kind: 'test';

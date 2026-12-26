@@ -1,13 +1,13 @@
 import { EFFECT_FIELDS, itemEffects } from '../item-effects';
 import { description, unsupported } from '../shared';
 
-import type { WeaponTrait } from '@/lib/constants/weapon-traits';
+import type { WeaponTrait } from '@/lib/constants/content/weapon-traits';
 import {
     type Adapter,
     issue,
     stableJson,
 } from '@/lib/server/systems/kit/compendium';
-import { array, num, object, str } from '@/lib/utils/common/json-read';
+import { array, num, object, str } from '@/lib/utils/common/records/json-read';
 
 const DAMAGE: Record<string, string> = {
     P: 'piercing',

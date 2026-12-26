@@ -2,7 +2,7 @@ import { DOWNTIME_READER, downtimeStats } from './rules/characteristics';
 import { describeDowntimeLog } from './rules/log';
 import { TRAINING_DISCOUNT } from './rules/training';
 
-import { defineAddon } from '@/lib/utils/rules/systems/compose';
+import { defineAddon } from '@/lib/utils/rules/systems/composition/compose';
 import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
 
 declare module '@/lib/utils/rules/systems/types' {

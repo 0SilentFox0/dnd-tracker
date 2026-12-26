@@ -1,7 +1,7 @@
 import type { Prisma } from '@prisma/client';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { CharacterLogKind } from '@/lib/constants/character-log';
+import { CharacterLogKind } from '@/lib/constants/characters/log';
 import {
     assertNotInActiveBattle,
     type CharacterGate,
@@ -23,7 +23,7 @@ import {
     type SpendHitDieError,
 } from '@/systems/d20/rules/rest/hit-dice';
 import type { HitDieInput } from '@/systems/d20/server/operations/schemas';
-import type { HitDieResult } from '@/types/sheet-rolls';
+import type { HitDieResult } from '@/types/characters/sheet-rolls';
 
 const ERRORS: Record<SpendHitDieError, string> = {
     closed: API_ERRORS.SHORT_REST_CLOSED,

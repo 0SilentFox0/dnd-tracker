@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 
-import { createCampaignSchema, updateCampaignSchema } from '../campaigns';
-import { cloneCampaignSchema, saveAsTemplateSchema } from '../templates';
+import { createCampaignSchema, updateCampaignSchema } from '@/lib/schemas/campaign/campaigns';
+import { cloneCampaignSchema, saveAsTemplateSchema } from '@/lib/schemas/content/templates';
 
 it('accepts allowlisted content locale only for creation and clone', () => {
     for (const schema of [createCampaignSchema, cloneCampaignSchema]) {

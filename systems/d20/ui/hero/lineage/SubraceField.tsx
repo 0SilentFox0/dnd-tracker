@@ -7,7 +7,7 @@ import type { LineageVariantFieldProps } from '@/components/systems/types';
 import { Label } from '@/components/ui/label';
 import { LabeledInput } from '@/components/ui/labeled-input';
 import { SelectField } from '@/components/ui/select-field';
-import { subraceOptions } from '@/systems/d20/rules/choices/subrace-options';
+import { subraceOptions } from '@/systems/d20/rules/choices/sources/subrace-options';
 
 const OTHER = '__other__';
 

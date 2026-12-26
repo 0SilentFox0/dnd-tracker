@@ -24,13 +24,13 @@ vi.mock('@/lib/server/content/write', () => ({
 vi.mock('@/lib/server/content/write-context', () => ({
     afterContentCommit: vi.fn(),
 }));
-vi.mock('@/lib/supabase/image-storage', () => ({
+vi.mock('@/lib/supabase/storage/image-storage', () => ({
     resolveImageForPersistence: mocks.resolve,
     YEAR_CACHE_SECONDS: '31536000',
 }));
 
 import { updateCampaignSettings } from '@/lib/server/campaigns/action-service/settings';
-import type { Actor } from '@/lib/utils/api/actor';
+import type { Actor } from '@/lib/utils/api/access/actor';
 
 const actor: Actor = {
     campaignId: 'c1',

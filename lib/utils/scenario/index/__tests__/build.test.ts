@@ -8,7 +8,7 @@ import type {
     IndexRef,
     PageFacts,
     ScenarioPageSummary,
-} from '@/types/scenario';
+} from '@/types/campaign/scenario';
 
 const page = (id: string, sortOrder: number, title = id): ScenarioPageSummary =>
     ({

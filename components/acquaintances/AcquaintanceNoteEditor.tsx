@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { ACQUAINTANCE_LIMITS } from '@/lib/constants/acquaintances';
+import { ACQUAINTANCE_LIMITS } from '@/lib/constants/campaign/acquaintances';
 import { useAcquaintanceNote } from '@/lib/hooks/acquaintances';
 
 export function AcquaintanceNoteEditor({

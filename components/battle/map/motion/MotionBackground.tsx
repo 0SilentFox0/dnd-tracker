@@ -13,7 +13,7 @@ import {
 } from '@/lib/utils/battle/map-motion';
 import { subscribe } from '@/lib/utils/canvas/ticker';
 import { toMediaUrl } from '@/lib/utils/common/image-url';
-import type { BattleMapConfig, MapMotion } from '@/types/battle-grid';
+import type { BattleMapConfig, MapMotion } from '@/types/battle/grid';
 
 const REST_PX_PER_S = 0.5;
 

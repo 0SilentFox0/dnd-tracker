@@ -4,7 +4,7 @@ import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { BattleScene } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';
-import type { BookSpell } from '@/types/spells';
+import type { BookSpell } from '@/types/content/spells';
 
 export interface PickBuildOptions {
     castLevel?: number;

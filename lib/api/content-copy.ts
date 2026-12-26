@@ -4,7 +4,7 @@ import type {
     ContentCopyKind,
     CopyRequest,
     CopyResult,
-} from '@/types/content-copy';
+} from '@/types/content/copy';
 
 export const contentCopyApi = {
     options: (campaignId: string, kind: ContentCopyKind) =>

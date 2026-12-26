@@ -3,7 +3,7 @@ import { getSchema } from '@tiptap/core';
 import { describe, expect, it } from 'vitest';
 
 import { buildExtensions } from '@/components/scenario/editor/rich-text/extensions';
-import { scenarioContentSchema } from '@/lib/schemas/scenario';
+import { scenarioContentSchema } from '@/lib/schemas/campaign/scenario';
 import { parseArtifactHtml } from '@/scripts/import/scenario/parse-artifact';
 
 const scene = `<!DOCTYPE html><html><body>

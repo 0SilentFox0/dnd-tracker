@@ -1,5 +1,5 @@
 import { bbox, distPoly } from '@/lib/utils/terrain/settlement/geometry';
-import type { Pt } from '@/types/terrain';
+import type { Pt } from '@/types/maps/terrain';
 
 /** Segments looked at together. */
 const RUN = 8;

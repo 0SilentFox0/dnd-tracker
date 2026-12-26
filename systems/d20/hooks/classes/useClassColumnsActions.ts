@@ -1,6 +1,6 @@
 import { useTranslations } from 'next-intl';
 
-import { MAX_CLASS_LEVEL } from '@/lib/constants/classes';
+import { MAX_CLASS_LEVEL } from '@/lib/constants/characters/classes';
 import type { ClassColumn } from '@/systems/d20/types/classes';
 
 export function useClassColumnsActions(

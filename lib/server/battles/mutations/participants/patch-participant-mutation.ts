@@ -1,15 +1,15 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CombatStatus } from '@/lib/constants/battle';
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import { findParticipant } from '@/lib/utils/abilities/engine/core/participants';
-import { resolveDowned } from '@/lib/utils/abilities/engine/core/run-abilities';
+import { resolveDowned } from '@/lib/utils/abilities/engine/core/run/run-abilities';
 import { lairOf } from '@/lib/utils/battle/actions/access';
 import { settleStatusChange } from '@/lib/utils/battle/damage/consequences';
 import { lineText } from '@/lib/utils/battle/log/lines';
 import {
     reserveOf,
     returnedToReserve,
-} from '@/lib/utils/battle/participant/reserve';
+} from '@/lib/utils/battle/participant/presence/reserve';
 import { isUp, statusForHp } from '@/lib/utils/battle/participant/state';
 import type {
     BattleMutationContext,
@@ -24,7 +24,7 @@ import {
 } from '@/lib/utils/battle/store';
 import { advanceAfterRemoval } from '@/lib/utils/battle/turn';
 import { reanchorTurnIndex } from '@/lib/utils/battle/turn/reanchor-turn-index';
-import { planHolds } from '@/lib/utils/battle/turn/victory';
+import { planHolds } from '@/lib/utils/battle/turn/victory/victory';
 import { rngOf } from '@/lib/utils/common/rng';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { PatchParticipantData } from '@/types/api';

@@ -1,5 +1,5 @@
-import { formulaContext } from '@/lib/utils/abilities/engine/core/flat';
-import type { SummonScaling } from '@/lib/utils/abilities/schema/effects';
+import { formulaContext } from '@/lib/utils/abilities/engine/core/formula/flat';
+import type { SummonScaling } from '@/lib/utils/abilities/schema/effects/effects';
 import { tryEvaluateFormula } from '@/lib/utils/battle/common/formula-evaluator';
 import { multiattackAbilities } from '@/lib/utils/units/monster';
 import type { BattleParticipant } from '@/types/battle';

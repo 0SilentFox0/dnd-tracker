@@ -12,7 +12,7 @@ import {
     minimapPointToContent,
     zoomAround,
 } from '@/lib/utils/battle/camera';
-import { IDENTITY } from '@/lib/utils/common/camera';
+import { IDENTITY } from '@/lib/utils/common/geometry/camera';
 
 export interface CameraTarget {
     point: { x: number; y: number };

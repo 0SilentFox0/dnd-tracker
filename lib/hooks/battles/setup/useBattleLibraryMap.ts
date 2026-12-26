@@ -3,15 +3,15 @@
 import { useCallback, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { MAP_LIMITS } from '@/lib/constants/map-limits';
+import { MAP_LIMITS } from '@/lib/constants/battle/map-limits';
 import { useBattleMaps, useMapLibrarySync } from '@/lib/hooks/battle-maps';
-import { useImportCatalogMap } from '@/lib/hooks/battle-maps/useImportCatalogMap';
+import { useImportCatalogMap } from '@/lib/hooks/battle-maps/library/useImportCatalogMap';
 import { useMapLibraryEnabled } from '@/lib/hooks/campaigns';
 import { useConfirm } from '@/lib/hooks/common';
 import { battleMapMaxSide } from '@/lib/utils/battle/map-storage/limits';
 import type { UvttImport } from '@/lib/utils/battle/uvtt/parse';
-import type { BattleMapRef } from '@/types/battle-grid';
-import type { MapCatalogEntry } from '@/types/map-catalog';
+import type { BattleMapRef } from '@/types/battle/grid';
+import type { MapCatalogEntry } from '@/types/maps/map-catalog';
 
 interface LibraryMapOptions {
     linked?: BattleMapRef | null;

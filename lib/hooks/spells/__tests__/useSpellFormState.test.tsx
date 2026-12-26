@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { useSpellFormState } from '@/lib/hooks/spells/useSpellFormState';
 import { defaultSpellForm, formToPayload } from '@/lib/utils/spells/model/form';
-import type { Spell } from '@/types/spells';
+import type { Spell } from '@/types/content/spells';
 
 const stored = (over: Partial<Spell>) =>
     ({

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { SPELL_ONLY_FIXTURES } from '@/components/spells/form/effects/__tests__/spell-only-fixtures';
 import { formToPayload, spellToForm } from '@/lib/utils/spells/model/form';
-import type { Spell } from '@/types/spells';
+import type { Spell } from '@/types/content/spells';
 
 const row: Spell = {
     id: 's1',

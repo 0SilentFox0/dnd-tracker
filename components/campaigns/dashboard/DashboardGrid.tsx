@@ -13,12 +13,12 @@ import { OnboardingChecklist } from '@/components/onboarding/OnboardingChecklist
 import {
     type DashboardContext,
     dashboardHiddenKeys,
-} from '@/lib/constants/campaign-dashboard';
+} from '@/lib/constants/campaign/dashboard';
 import { onboardingKeys } from '@/lib/hooks/onboarding';
-import type { Translator } from '@/lib/i18n/translator';
+import type { Translator } from '@/lib/i18n/translate/translator';
 import { PrefetchedQuery } from '@/lib/providers/prefetched-query';
 import type { SystemSelection } from '@/lib/utils/rules/systems/catalog';
-import type { DashboardPageData } from '@/types/campaigns';
+import type { DashboardPageData } from '@/types/campaign/campaigns';
 
 function ChecklistRow({
     campaignId,

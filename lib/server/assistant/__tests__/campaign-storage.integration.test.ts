@@ -11,10 +11,10 @@ import {
 } from 'vitest';
 
 import { CAMPAIGN_ACTIONS } from '@/lib/server/assistant/actions/campaign';
-import { authorizeAssistant } from '@/lib/server/assistant/authorize';
 import { createActionCatalog } from '@/lib/server/assistant/catalog';
-import { createAssistantExecutor } from '@/lib/server/assistant/execute';
-import { readDeletionReceipt } from '@/lib/server/assistant/receipts';
+import { authorizeAssistant } from '@/lib/server/assistant/execution/authorize';
+import { createAssistantExecutor } from '@/lib/server/assistant/execution/execute';
+import { readDeletionReceipt } from '@/lib/server/assistant/execution/receipts';
 import type { AssistantCaller } from '@/lib/server/assistant/types';
 import { runCampaignOperation } from '@/lib/server/campaigns/action-service';
 import {

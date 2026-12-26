@@ -7,7 +7,7 @@ import { ChoiceOptionRow } from './ChoiceOptionRow';
 
 import { Button } from '@/components/ui/button';
 import { useRowKeys } from '@/lib/hooks/common';
-import { choiceSlug } from '@/systems/d20/rules/choices/slug';
+import { choiceSlug } from '@/systems/d20/rules/choices/definitions/slug';
 import type { ChoiceOption, ChoiceOwner } from '@/systems/d20/types/choices';
 import type { ClassColumn } from '@/systems/d20/types/classes';
 

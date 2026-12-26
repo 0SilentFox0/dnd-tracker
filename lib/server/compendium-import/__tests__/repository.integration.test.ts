@@ -20,7 +20,6 @@ vi.mock('@/lib/cache/tags', async (original) => ({
     invalidateReference: vi.fn(),
 }));
 
-import { canonicalKey } from '../identity';
 import { prismaImportRepository } from '../repository';
 import {
     confirmImport,
@@ -29,6 +28,7 @@ import {
 } from '../service';
 
 import { prisma } from '@/lib/db';
+import { canonicalKey } from '@/lib/server/compendium-import/plan/identity';
 import { withCampaignContentWrite } from '@/lib/server/content/write';
 import { runContentWriteContext } from '@/lib/server/content/write-context';
 import {

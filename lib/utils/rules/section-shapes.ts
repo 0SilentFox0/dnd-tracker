@@ -2,8 +2,8 @@ import { z } from 'zod';
 
 import { LIST_LIMITS } from '@/lib/constants/list-limits';
 import { RULES_EDITIONS } from '@/lib/constants/rules';
-import { UnitGroupAppearancesSchema } from '@/lib/schemas/unit-groups';
-import { StaticEffectSchema } from '@/lib/utils/abilities/schema/effects';
+import { UnitGroupAppearancesSchema } from '@/lib/schemas/content/unit-groups';
+import { StaticEffectSchema } from '@/lib/utils/abilities/schema/effects/effects';
 import {
     CONDITION_KEYS,
     CUSTOM_CONDITION_KEY_RE,

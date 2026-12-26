@@ -1,5 +1,5 @@
-import { diceStyleSchema } from '@/lib/schemas/dice-style';
-import type { DiceStyle } from '@/types/dice-style';
+import { diceStyleSchema } from '@/lib/schemas/account/dice-style';
+import type { DiceStyle } from '@/types/media/dice-style';
 
 export function parseStoredDiceStyle(raw: unknown): DiceStyle | null {
     const parsed = diceStyleSchema.safeParse(raw);

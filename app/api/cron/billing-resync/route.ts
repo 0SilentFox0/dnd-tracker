@@ -2,10 +2,10 @@ import { NextResponse } from 'next/server';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { resyncSubscriptions } from '@/lib/server/billing/resync';
-import { errorResponse } from '@/lib/utils/api/api-response';
-import { bearerToken } from '@/lib/utils/api/bearer';
-import { handleApiError } from '@/lib/utils/api/error-handler';
-import { safeEqual } from '@/lib/utils/api/safe-equal';
+import { bearerToken } from '@/lib/utils/api/access/bearer';
+import { safeEqual } from '@/lib/utils/api/access/safe-equal';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
+import { handleApiError } from '@/lib/utils/api/response/error-handler';
 
 export const dynamic = 'force-dynamic';
 

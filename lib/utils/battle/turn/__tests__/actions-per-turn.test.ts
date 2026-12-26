@@ -6,9 +6,9 @@ import {
     resolved,
     seq,
 } from '@/lib/utils/abilities/__tests__/fixtures';
-import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
-import { endTurnCleanup } from '@/lib/utils/battle/turn/end-turn-cleanup';
-import { processTurnStart as processStartOfTurn } from '@/lib/utils/battle/turn/enter-source-turn';
+import { runAbilities } from '@/lib/utils/abilities/engine/core/run/run-abilities';
+import { endTurnCleanup } from '@/lib/utils/battle/turn/end/end-turn-cleanup';
+import { processTurnStart as processStartOfTurn } from '@/lib/utils/battle/turn/start/enter-source-turn';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { AbilityEvent } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';

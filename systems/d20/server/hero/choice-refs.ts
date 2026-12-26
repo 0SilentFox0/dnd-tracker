@@ -7,10 +7,10 @@ import {
 } from '@/lib/server/systems/kit';
 import type { HeroDb } from '@/lib/server/systems/types';
 import { readSpellLists } from '@/lib/utils/battle/kit';
-import { isRecord } from '@/lib/utils/common/is-record';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 import { toFeatData } from '@/lib/utils/systems-kit/items';
 import { toBackgroundData } from '@/systems/d20/rules/backgrounds/row';
-import { readChoiceList } from '@/systems/d20/rules/choices/read';
+import { readChoiceList } from '@/systems/d20/rules/choices/definitions/read';
 import { d20Feats } from '@/systems/d20/rules/choices/rows';
 import { classesById } from '@/systems/d20/rules/classes/lookup';
 import { toGameClassData } from '@/systems/d20/rules/classes/row';

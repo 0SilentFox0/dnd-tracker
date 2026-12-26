@@ -1,5 +1,5 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import {
     findParticipant,
     isActive,
@@ -7,7 +7,7 @@ import {
 import { canActNow, currentOf } from '@/lib/utils/battle/common/control';
 import { areEdgesKnown } from '@/lib/utils/battle/fog/edges-in-sight';
 import { cellKey, cellsOf, gridOf } from '@/lib/utils/battle/grid';
-import { parseEdgeKey } from '@/lib/utils/battle/grid/walls';
+import { parseEdgeKey } from '@/lib/utils/battle/grid/obstacles/walls';
 import { baseDoorsOf } from '@/lib/utils/battle/map-storage/effective-map';
 import { fogContextOf } from '@/lib/utils/battle/pipeline/fog-filter';
 import type {
@@ -20,7 +20,7 @@ import { REJECT } from '@/lib/utils/battle/store/reject';
 import { assertCanAct } from '@/lib/utils/battle/turn';
 import type { MapDoorToggleData } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, DoorState } from '@/types/battle-grid';
+import type { BattleMapConfig, DoorState } from '@/types/battle/grid';
 
 const sameDoor = (a: DoorState | undefined, b: DoorState | undefined) =>
     !!a && !!b && a.open === b.open && !!a.locked === !!b.locked;

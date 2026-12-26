@@ -1,9 +1,9 @@
 import { knownMap } from './known-map';
 
-import { replaceTerrain } from '@/lib/utils/battle/grid/terrain';
+import { replaceTerrain } from '@/lib/utils/battle/grid/obstacles/terrain';
 import { manualLightsOf } from '@/lib/utils/battle/look/lights';
 import { cellsLitBy } from '@/lib/utils/battle/vision/static-lit';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 /** A lamp is known by the light that falls on an open cell; the lamps of the look move to the map, so a stroke never sends the look again */
 function withKnownLamps(

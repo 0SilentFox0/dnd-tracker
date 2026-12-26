@@ -2,7 +2,7 @@ import { Prisma, PrismaClient } from '@prisma/client';
 
 import { SEEDED } from './seeded-random';
 
-import { assertLocalTarget } from '@/scripts/shared/local-target';
+import { assertLocalTarget } from '@/scripts/shared/db-target/local-target';
 
 type ReadArgs = { orderBy?: unknown };
 

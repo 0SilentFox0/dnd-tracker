@@ -9,7 +9,7 @@ import { DEFAULT_ADVANCEMENT_RULES } from '@/systems/wfrpcareers/rules/advanceme
 import { AdvanceLedger } from '@/systems/wfrpcareers/ui/advancement/AdvanceLedger';
 import { AdvanceRow } from '@/systems/wfrpcareers/ui/advancement/AdvanceRow';
 import { TalentRows } from '@/systems/wfrpcareers/ui/advancement/TalentRows';
-import type { FeatEntry } from '@/types/feats';
+import type { FeatEntry } from '@/types/content/feats';
 
 enableRealIntl();
 

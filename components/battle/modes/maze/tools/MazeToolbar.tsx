@@ -26,7 +26,7 @@ import { Presence } from '@/components/ui/presence';
 import { MAZE_LIMITS } from '@/lib/constants/battle';
 import { useBattleSceneData } from '@/lib/hooks/battle';
 import { type MazeTool, type MazeTools } from '@/lib/hooks/battle/modes/maze';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { cn } from '@/lib/utils';
 
 const EDIT_TOOLS = [

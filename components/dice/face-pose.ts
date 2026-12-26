@@ -1,7 +1,7 @@
 import { Matrix4, Quaternion, Vector3 } from 'three';
 
 import { getPolyhedron, type Vec3 } from '@/lib/utils/battle/fx/dice';
-import type { DieSides } from '@/types/battle-actions';
+import type { DieSides } from '@/types/battle/actions';
 
 const Y = new Vector3(0, 1, 0);
 

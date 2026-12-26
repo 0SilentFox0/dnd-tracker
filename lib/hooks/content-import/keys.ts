@@ -1,13 +1,13 @@
 import type { QueryKey } from '@tanstack/react-query';
 
-import type { ContentKind } from '@/lib/constants/content-kinds';
+import type { ContentKind } from '@/lib/constants/content/kinds';
 import { artifactKeys } from '@/lib/hooks/artifacts/keys';
 import { featKeys } from '@/lib/hooks/feats/keys';
 import { raceKeys } from '@/lib/hooks/races/keys';
 import { spellKeys } from '@/lib/hooks/spells/keys';
 import { unitKeys, unitWriteKeys } from '@/lib/hooks/units/keys';
 import { SYSTEM_META, type SystemMeta } from '@/lib/utils/rules/systems/meta';
-import type { ImportKind } from '@/types/content-import';
+import type { ImportKind } from '@/types/content/import';
 
 export const contentImportKeys = {
     aiAvailability: (campaignId: string, kind: ImportKind) =>

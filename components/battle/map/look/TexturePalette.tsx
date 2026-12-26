@@ -8,7 +8,7 @@ import { FLOOR_MATERIALS, WALL_MATERIALS } from '@/lib/constants/map-art/materia
 import { TEXTURE_GROUPS, type TextureGroupId, textureGroupOf } from '@/lib/constants/map-art/texture-groups';
 import { TILE_CATALOG, tileAssetPath } from '@/lib/constants/tilesets/catalog';
 import { useGroupedItems } from '@/lib/hooks/common';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { cn } from '@/lib/utils';
 
 export type TextureTarget = 'floor' | 'wall';

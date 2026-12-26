@@ -2,8 +2,8 @@ import { NextResponse } from 'next/server';
 
 import { battleBalance } from '@/lib/server/battles/action-service';
 import { balanceSchema } from '@/lib/server/battles/balance/balance-schema';
-import { withDM } from '@/lib/utils/api/as-dm';
-import { parseBody } from '@/lib/utils/api/parse-body';
+import { withDM } from '@/lib/utils/api/access/as-dm';
+import { parseBody } from '@/lib/utils/api/request/parse-body';
 
 export async function GET(
     _request: Request,

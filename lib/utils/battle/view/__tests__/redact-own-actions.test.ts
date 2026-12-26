@@ -2,23 +2,23 @@ import { describe, expect, it } from 'vitest';
 
 import '@/lib/utils/rules/systems/registry';
 import { ParticipantSide } from '@/lib/constants/battle';
-import type { Translator } from '@/lib/i18n/translator';
+import type { Translator } from '@/lib/i18n/translate/translator';
 import {
     makeEffect,
     makeParticipant,
 } from '@/lib/utils/abilities/__tests__/fixtures';
 import { actionsOf } from '@/lib/utils/battle/actions/access';
 import { effectSummary } from '@/lib/utils/battle/view/effect-summary';
-import { playerMap } from '@/lib/utils/battle/view/player-map';
-import { redactParticipantsForViewer } from '@/lib/utils/battle/view/redact-participants';
-import { PLAYER_VIEWER } from '@/lib/utils/battle/view/visibility';
+import { playerMap } from '@/lib/utils/battle/view/redaction/player-map';
+import { redactParticipantsForViewer } from '@/lib/utils/battle/view/redaction/redact-participants';
+import { PLAYER_VIEWER } from '@/lib/utils/battle/view/redaction/visibility';
 import type { Ruleset } from '@/lib/utils/rules';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { RULE_SYSTEM_REGISTRY } from '@/lib/utils/rules/systems';
 import { studiableZones } from '@/systems/d20/rules/actions/study';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const source = { participantId: 'foe', name: 'foe' };
 

@@ -1,7 +1,7 @@
 import type { WorldTool } from './useMapDrawing';
 import type { useWorldEditor } from './useWorldEditor';
 
-import type { WorldMapDetail, WorldMapSummary } from '@/types/world';
+import type { WorldMapDetail, WorldMapSummary } from '@/types/campaign/world';
 
 export interface WorldEditorCtx {
     campaignId: string;

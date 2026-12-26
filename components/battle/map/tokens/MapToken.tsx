@@ -18,11 +18,11 @@ import { useIsMobile } from '@/lib/hooks/common';
 import { cn } from '@/lib/utils';
 import type { FxImpact } from '@/lib/utils/battle/fx';
 import { isFallen } from '@/lib/utils/battle/grid';
-import { isOffMap } from '@/lib/utils/battle/participant/off-map';
+import { isOffMap } from '@/lib/utils/battle/participant/presence/off-map';
 import { isDown } from '@/lib/utils/battle/participant/state';
 import { NO_EFFECTS } from '@/lib/utils/battle/view';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
-import type { CallCameraFeed } from '@/types/call';
+import type { CallCameraFeed } from '@/types/media/call';
 
 export interface MapTokenProps {
     participant: BattleParticipant;

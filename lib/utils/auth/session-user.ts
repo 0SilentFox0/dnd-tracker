@@ -1,4 +1,4 @@
-import { USER_AVATARS_BUCKET } from '@/lib/constants/profile';
+import { USER_AVATARS_BUCKET } from '@/lib/constants/platform/profile';
 import {
     bucketObjectPath,
     isHostedOnProjectStorage,

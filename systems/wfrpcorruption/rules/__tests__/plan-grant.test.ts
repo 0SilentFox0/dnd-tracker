@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { planGrant } from '../plan-grant';
 import type { Mutation, MutationEffect } from '../types';
 
-import { dynamicTextRef } from '@/lib/i18n/text-ref';
+import { dynamicTextRef } from '@/lib/i18n/translate/text-ref';
 import { parseRules } from '@/lib/utils/rules/schema';
 import {
     type Characteristics,

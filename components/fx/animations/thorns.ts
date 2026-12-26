@@ -16,6 +16,7 @@ import {
     rand,
 } from '@/components/fx/runtime/geometry';
 import { motionPath } from '@/components/fx/runtime/motion';
+import { streakBurst } from '@/components/fx/runtime/particles/streaks';
 import { emit } from '@/components/fx/runtime/primitives';
 import { perTarget } from '@/components/fx/runtime/recipes';
 import {
@@ -26,7 +27,6 @@ import {
     timeline,
     tween,
 } from '@/components/fx/runtime/stage';
-import { streakBurst } from '@/components/fx/runtime/streaks';
 import { glow, sprite } from '@/components/fx/runtime/texture';
 
 const TOTAL_MS = 2600;

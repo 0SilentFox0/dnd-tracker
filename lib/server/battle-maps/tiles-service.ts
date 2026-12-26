@@ -1,6 +1,6 @@
 import { Prisma } from '@prisma/client';
 
-import { MAP_LIMITS } from '@/lib/constants/map-limits';
+import { MAP_LIMITS } from '@/lib/constants/battle/map-limits';
 import { validateTileIdsForLayer } from '@/lib/constants/tilesets/catalog';
 import { prisma } from '@/lib/db';
 import { memoTiles } from '@/lib/server/battle-maps/assemble';

@@ -8,14 +8,14 @@ import type { SceneTabProps } from './types';
 
 import { ErrorState, LoadingState } from '@/components/common/states';
 import { HudButton } from '@/components/hud';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { battleStatusLabel } from '@/lib/utils/scenario/battle-status';
 import {
     battleAction,
     battleActionKey,
     rowBattleState,
 } from '@/lib/utils/scenario/play';
-import type { ScenarioContent, ScenarioRow } from '@/types/scenario';
+import type { ScenarioContent, ScenarioRow } from '@/types/campaign/scenario';
 
 function battleRows(content: ScenarioContent) {
     const rows = new Map<string, ScenarioRow>();

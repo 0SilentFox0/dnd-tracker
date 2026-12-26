@@ -11,7 +11,7 @@ import common from '@/messages/uk/common.json';
 import dashboard from '@/messages/uk/dashboard.json';
 import scenario from '@/messages/uk/scenario.json';
 import scenarioDesk from '@/messages/uk/scenarioDesk.json';
-import type { ScenarioPage } from '@/types/scenario';
+import type { ScenarioPage } from '@/types/campaign/scenario';
 
 enableRealIntl();
 

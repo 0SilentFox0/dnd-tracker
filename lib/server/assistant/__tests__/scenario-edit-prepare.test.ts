@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { SCENARIO_EDIT_ACTION } from '@/lib/server/assistant/actions/scenario-edit';
-import { sessionDmActor } from '@/lib/utils/api/actor';
+import { sessionDmActor } from '@/lib/utils/api/access/actor';
 
 const db = vi.hoisted(() => ({ campaign: { findUnique: vi.fn() } }));
 

@@ -3,7 +3,7 @@ import { profileFileSweep } from '@/lib/server/profiles/file-sweep';
 import {
     listUnitProfileFiles,
     removeUnitProfileObjects,
-} from '@/lib/supabase/world-map-storage';
+} from '@/lib/supabase/storage/world-map-storage';
 
 export const {
     sweep: sweepOrphanUnitProfileFiles,

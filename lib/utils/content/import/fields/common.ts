@@ -10,7 +10,7 @@ import type {
     ImportExamples,
     ImportField,
     ImportSpec,
-} from '@/types/content-import';
+} from '@/types/content/import';
 
 export type FieldDef = Omit<ImportField, 'aliases' | 'labelKey'>;
 

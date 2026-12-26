@@ -1,4 +1,4 @@
-import type { Race, RaceFormData } from '@/types/races';
+import type { Race, RaceFormData } from '@/types/content/races';
 
 export function toRacePreview(race: Race, data: RaceFormData): Race {
     return {

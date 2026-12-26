@@ -10,7 +10,7 @@ import {
     wfrpResistTest,
 } from '@/systems/wfrp/rules/public';
 import { armourSl } from '@/systems/wfrpmagic/rules/armour';
-import { wfrpLoreAttribute } from '@/systems/wfrpmagic/rules/attribute';
+import { wfrpLoreAttribute } from '@/systems/wfrpmagic/rules/attribute/attribute';
 import { channelBadge } from '@/systems/wfrpmagic/rules/badge';
 import {
     castCnOf,
@@ -23,8 +23,8 @@ import {
 import {
     channelTargetOf,
     wfrpChannel,
-} from '@/systems/wfrpmagic/rules/channel';
-import { wfrpCastReaction } from '@/systems/wfrpmagic/rules/dispel-reaction';
+} from '@/systems/wfrpmagic/rules/channel/channel';
+import { wfrpCastReaction } from '@/systems/wfrpmagic/rules/dispel/reaction';
 import { wfrpMiscast } from '@/systems/wfrpmagic/rules/miscast';
 import {
     wfrpSoakSpellDamage,

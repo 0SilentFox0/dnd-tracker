@@ -13,7 +13,7 @@ import { rngOf } from '@/lib/utils/common/rng';
 import type { Ruleset } from '@/lib/utils/rules';
 import type { AbilityEvent } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 import type { LogLine } from '@/types/text';
 
 export interface ResistedHit {

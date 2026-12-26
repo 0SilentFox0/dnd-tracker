@@ -2,24 +2,24 @@ import { NextResponse } from 'next/server';
 
 import { aiGuard } from './guard';
 
-import { discardGeneratedImage } from '@/lib/ai/generated-images';
 import { guarded } from '@/lib/ai/guarded';
-import { AiImageError, generateSlideImage } from '@/lib/ai/images';
+import { discardGeneratedImage } from '@/lib/ai/images/generated-images';
+import { AiImageError, generateSlideImage } from '@/lib/ai/images/images';
+import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
     AI_BODY_LIMITS,
     AI_RATE_LIMITS,
     isKnownImageModel,
-} from '@/lib/constants/ai';
-import { API_ERRORS } from '@/lib/constants/api-errors';
+} from '@/lib/constants/platform/ai';
 import {
     discardGeneratedImageSchema,
     generateSlideImageSchema,
-} from '@/lib/schemas/ai';
+} from '@/lib/schemas/ai/ai';
 import { assertFeature, getCampaignPlan } from '@/lib/server/billing/entitlements';
-import { errorResponse } from '@/lib/utils/api/api-response';
-import { parseBody } from '@/lib/utils/api/parse-body';
-import { checkRateLimit, rateLimitResponse } from '@/lib/utils/api/rate-limit';
-import { requireNonDemoDM } from '@/lib/utils/api/require-non-demo-dm';
+import { requireNonDemoDM } from '@/lib/utils/api/access/require-non-demo-dm';
+import { parseBody } from '@/lib/utils/api/request/parse-body';
+import { checkRateLimit, rateLimitResponse } from '@/lib/utils/api/request/rate-limit';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
 
 export const generateSlideImageHandler = (req: Request, campaignId: string) =>
     guarded(

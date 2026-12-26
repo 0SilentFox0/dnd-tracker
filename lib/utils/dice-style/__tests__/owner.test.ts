@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { CLASSIC_DICE_STYLE } from '@/lib/constants/dice-style';
+import { CLASSIC_DICE_STYLE } from '@/lib/constants/media/dice-style';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { diceOwnerResolver } from '@/lib/utils/dice-style';
 import type { BattleParticipant } from '@/types/battle';
-import type { CampaignDiceStyles, DiceStyle } from '@/types/dice-style';
+import type { CampaignDiceStyles, DiceStyle } from '@/types/media/dice-style';
 
 const style = (ink: string): DiceStyle => ({ ...CLASSIC_DICE_STYLE, ink });
 

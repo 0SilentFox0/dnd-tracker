@@ -30,7 +30,7 @@ import {
 } from '../overrides/multiclass';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
-import { MAX_CLASS_LEVEL } from '@/lib/constants/classes';
+import { MAX_CLASS_LEVEL } from '@/lib/constants/characters/classes';
 import type { Ability } from '@/lib/utils/abilities/schema';
 import { groupBy } from '@/lib/utils/common/collections';
 import {

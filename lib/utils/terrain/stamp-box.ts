@@ -1,7 +1,7 @@
 import { STAMP_SIZES } from '@/lib/constants/terrain/stamp-sizes';
 import { LEGACY_STAMP_PREFIX, stampImage, stampVariants } from '@/lib/constants/terrain/stamps';
 import { stampDrawSize } from '@/lib/utils/terrain/stamps';
-import type { TerrainScene, TerrainStamp, TerrainStyle } from '@/types/terrain';
+import type { TerrainScene, TerrainStamp, TerrainStyle } from '@/types/maps/terrain';
 
 type Pt = { x: number; y: number };
 

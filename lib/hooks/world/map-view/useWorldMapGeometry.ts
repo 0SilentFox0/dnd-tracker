@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef } from 'react';
 
-import { WORLD_MAX_ZOOM, WORLD_SNAP_PX } from '@/lib/constants/world';
+import { WORLD_MAX_ZOOM, WORLD_SNAP_PX } from '@/lib/constants/campaign/world';
 import { useElementSize, useViewport } from '@/lib/hooks/common';
 import { toMapPoint } from '@/lib/utils/world/geometry';
 import {
@@ -10,8 +10,8 @@ import {
     rectContains,
     visibleMapRect,
 } from '@/lib/utils/world/map-box';
-import { snapPoint } from '@/lib/utils/world/zone-snap';
-import type { MapFocus, MapPoint, Polygon } from '@/types/world';
+import { snapPoint } from '@/lib/utils/world/zones/snap';
+import type { MapFocus, MapPoint, Polygon } from '@/types/campaign/world';
 
 const FOCUS_ZOOM = 3;
 

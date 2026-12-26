@@ -2,15 +2,15 @@ import {
     createPresetSchema,
     reorderPresetsSchema,
     updatePresetSchema,
-} from '@/lib/schemas/soundboard';
+} from '@/lib/schemas/campaign/soundboard';
 import {
     createPreset,
     deletePreset,
     reorderPresets,
     updatePreset,
 } from '@/lib/server/soundboard/preset-store';
-import { privateJson } from '@/lib/utils/api/api-response';
-import { withBody, withUser } from '@/lib/utils/api/with-user';
+import { withBody, withUser } from '@/lib/utils/api/access/with-user';
+import { privateJson } from '@/lib/utils/api/response/api-response';
 
 export const createPresetHandler = (req: Request) =>
     withBody(

@@ -8,7 +8,7 @@ import { RichPageText } from '../RichPageText';
 import { ProfileSectionHeader } from './ProfileSectionHeader';
 import type { ProfileEdit, ProfileLabels } from './types';
 
-import type { RichDoc } from '@/types/scenario';
+import type { RichDoc } from '@/types/campaign/scenario';
 
 export function ProfileLorePanel({
     campaignId,

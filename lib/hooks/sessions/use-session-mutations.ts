@@ -7,7 +7,7 @@ import { sessionKeys } from './keys';
 import { endSession, startSession,type StartSessionBody } from '@/lib/api/sessions';
 import { useCrudMutation } from '@/lib/hooks/common';
 import { worldKeys } from '@/lib/hooks/world/keys';
-import type { SessionEndReason } from '@/types/sessions';
+import type { SessionEndReason } from '@/types/campaign/sessions';
 
 export function useStartSession(campaignId: string) {
     const t = useTranslations('session.errors');

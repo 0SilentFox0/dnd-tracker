@@ -11,7 +11,7 @@ import { conditionLevel, wfrpConditions } from '../levels';
 import { reduceWfrpConditionIn } from '../reduce';
 
 import { CombatStatus, EffectMarker } from '@/lib/constants/battle';
-import { dynamicTextRef, textRef } from '@/lib/i18n/text-ref';
+import { dynamicTextRef, textRef } from '@/lib/i18n/translate/text-ref';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import {
     conditionEffects,

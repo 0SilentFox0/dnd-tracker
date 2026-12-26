@@ -1,5 +1,5 @@
 import { clamp } from '@/lib/utils/common/clamp';
-import { smoothstep } from '@/lib/utils/common/easing';
+import { smoothstep } from '@/lib/utils/common/geometry/easing';
 import { mulberry32, type Rng } from '@/lib/utils/common/rng';
 import { columnNoise, columnsOf } from '@/lib/utils/terrain/generate/world/noise';
 import type { WorldParams } from '@/lib/utils/terrain/generate/world/params';

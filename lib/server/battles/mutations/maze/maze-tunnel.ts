@@ -11,7 +11,7 @@ import {
     nearestFree,
 } from '@/lib/utils/battle/modes/maze';
 import { MAZE_TEXTS } from '@/lib/utils/battle/modes/maze/texts';
-import { returnedToReserve } from '@/lib/utils/battle/participant/reserve';
+import { returnedToReserve } from '@/lib/utils/battle/participant/presence/reserve';
 import type {
     BattleMutationContext,
     MutationResult,
@@ -22,11 +22,11 @@ import {
     rejectAction,
 } from '@/lib/utils/battle/store';
 import { advanceAfterRemoval } from '@/lib/utils/battle/turn';
-import { originalSide } from '@/lib/utils/battle/turn/original-side';
 import { reanchorTurnIndex } from '@/lib/utils/battle/turn/reanchor-turn-index';
-import { planHolds } from '@/lib/utils/battle/turn/victory';
+import { originalSide } from '@/lib/utils/battle/turn/victory/original-side';
+import { planHolds } from '@/lib/utils/battle/turn/victory/victory';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, MazeConfig } from '@/types/battle-grid';
+import type { BattleMapConfig, MazeConfig } from '@/types/battle/grid';
 
 const isDead = (p: BattleParticipant) =>
     p.combatStats.status === CombatStatus.DEAD;

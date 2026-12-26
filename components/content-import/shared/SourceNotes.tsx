@@ -3,8 +3,8 @@ import { PagerNav } from '@/components/common/shell/PagerNav';
 import { FormAlert } from '@/components/common/states';
 import { HudSection } from '@/components/hud/form';
 import { useSourceNotes } from '@/lib/hooks/compendium-import';
-import { useTranslator } from '@/lib/i18n/use-translator';
-import { isRecord } from '@/lib/utils/common/is-record';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 import {
     editionLabel,
     readablePath,

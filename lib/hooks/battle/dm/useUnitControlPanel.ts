@@ -8,14 +8,14 @@ import {
     useBattleSceneActions,
     useBattleSceneData,
     useBattleSceneStatus,
-} from '@/lib/hooks/battle/scene/useBattleScene';
+} from '@/lib/hooks/battle/scene/context/useBattleScene';
 import {
     allyOwners,
     controlledByDm,
     freeUnits,
     isAssignableUnit,
     ownerHeroNames,
-} from '@/lib/utils/battle/participant/unit-control';
+} from '@/lib/utils/battle/participant/control/unit-control';
 import type { BattleParticipant } from '@/types/battle';
 
 export interface UnitControlRow {

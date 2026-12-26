@@ -7,7 +7,7 @@ import type {
     PageFacts,
     ScenarioIndex,
     ScenarioPageSummary,
-} from '@/types/scenario';
+} from '@/types/campaign/scenario';
 
 export const entityKey = (type: MentionType, id: string) => `${type}:${id}`;
 

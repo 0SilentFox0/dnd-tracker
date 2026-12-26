@@ -12,8 +12,8 @@ import { useSoundLibrary } from '../useSoundLibrary';
 
 import { request } from '@/lib/api/client';
 import { getSoundLibrary } from '@/lib/api/sound-library';
-import { MAX_SOUND_BYTES } from '@/lib/constants/soundboard';
-import type { SoundPreset } from '@/types/soundboard';
+import { MAX_SOUND_BYTES } from '@/lib/constants/media/soundboard';
+import type { SoundPreset } from '@/types/media/soundboard';
 
 vi.mock('@/lib/api/client', async (orig) => ({
     ...(await orig<typeof import('@/lib/api/client')>()),

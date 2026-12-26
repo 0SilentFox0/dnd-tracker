@@ -4,7 +4,7 @@ import type { SpellOnlyEditorProps } from '../spell-only-types';
 import { SpellOnlyField } from '../SpellOnlyField';
 import { ZoneTriggerEditor } from '../ZoneTriggerEditor';
 
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 
 export function BurstEditor({
     effect,

@@ -13,7 +13,7 @@ import { cn } from '@/lib/utils';
 import {
     type DmIds,
     isPlayed,
-} from '@/lib/utils/battle/participant/control-ownership';
+} from '@/lib/utils/battle/participant/control/control-ownership';
 import type { BattleParticipant } from '@/types/battle';
 
 const CHIP =

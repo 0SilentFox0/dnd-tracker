@@ -5,7 +5,7 @@ import {
     drawReveal,
 } from './reveal-carve';
 
-import type { RevealShape } from '@/types/world';
+import type { RevealShape } from '@/types/campaign/world';
 
 const EDGE_FEATHER = 0.15;
 

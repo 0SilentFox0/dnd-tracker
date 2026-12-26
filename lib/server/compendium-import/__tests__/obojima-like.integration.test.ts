@@ -32,7 +32,7 @@ import { confirmImport, type ImportInput, previewImport } from '../service';
 import type { TargetKind } from '../types';
 
 import { prisma } from '@/lib/db';
-import { createCampaignFromBundle } from '@/lib/server/campaigns/create-campaign';
+import { createCampaignFromBundle } from '@/lib/server/campaigns/lifecycle/create-campaign';
 import {
     categoryInventory,
     projectInput,

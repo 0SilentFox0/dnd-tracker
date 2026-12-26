@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { rollOutcomeOf } from '../roll-outcome';
-
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
 import type { StaticEffect } from '@/lib/utils/abilities/schema';
 import { grantPassive } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { placed, testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
+import { rollOutcomeOf } from '@/lib/utils/battle/flows/attack/roll-outcome';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 
 const SWORD = {

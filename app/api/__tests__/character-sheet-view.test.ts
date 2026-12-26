@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { parseSheetView } from '@/lib/server/characters/core/read-sheet';
+import { parseSheetView } from '@/lib/server/characters/core/read/sheet';
 
 describe('parseSheetView', () => {
     it('summary is recognised, anything else falls back to the full sheet', () => {

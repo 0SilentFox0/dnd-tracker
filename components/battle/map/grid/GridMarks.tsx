@@ -20,7 +20,7 @@ import type {
     BattleMapConfig,
     BattleMapView,
     GridKind,
-} from '@/types/battle-grid';
+} from '@/types/battle/grid';
 
 interface GridMarksProps {
     map: BattleMapConfig;

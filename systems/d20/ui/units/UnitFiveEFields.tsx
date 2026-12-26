@@ -12,7 +12,7 @@ import {
     xpForChallenge,
 } from '@/systems/d20/constants/challenge';
 import { applyChallenge } from '@/systems/d20/rules/progression/unit-rating';
-import type { Unit } from '@/types/units';
+import type { Unit } from '@/types/content/units';
 
 type CountKey = 'multiattack' | 'legendaryActions' | 'legendaryResistances';
 

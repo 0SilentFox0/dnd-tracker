@@ -1,7 +1,7 @@
 import { attackDamageParts } from './attack-parts';
 import { computeDamageBreakdown } from './breakdown';
 
-import { critDoublesDice } from '@/lib/utils/battle/attack/crit-dice';
+import { critDoublesDice } from '@/lib/utils/battle/attack/crit/dice';
 import { parseDiceLenient, rollGroups } from '@/lib/utils/common/dice';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';

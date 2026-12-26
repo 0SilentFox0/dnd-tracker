@@ -3,14 +3,14 @@ import {
     cooldownLeft,
     poolAffordable,
     withinCountLimits,
-} from '@/lib/utils/abilities/engine/core/usage';
+} from '@/lib/utils/abilities/engine/core/run/usage';
 import {
     banishedActionBlock,
     restrictedActionBlock,
 } from '@/lib/utils/battle/participant/restricted-actions';
 import { BattleRuleError, ruleErrorOf } from '@/lib/utils/battle/store/errors';
 import { REJECT } from '@/lib/utils/battle/store/reject';
-import { usableAbilities } from '@/lib/utils/battle/view/ability-options';
+import { usableAbilities } from '@/lib/utils/battle/view/dock/ability-options';
 import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
 

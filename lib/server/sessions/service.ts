@@ -2,8 +2,8 @@ import { after } from 'next/server';
 
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { CampaignKind } from '@/lib/constants/campaigns';
-import { SESSION_IDLE_MINUTES } from '@/lib/constants/sessions';
+import { CampaignKind } from '@/lib/constants/campaign/campaigns';
+import { SESSION_IDLE_MINUTES } from '@/lib/constants/campaign/sessions';
 import { prisma } from '@/lib/db';
 import { callPresence, closeCallRoom, isCallConfigured } from '@/lib/server/call/livekit';
 import { lastActivityAt } from '@/lib/server/sessions/activity';
@@ -18,8 +18,8 @@ import {
 } from '@/lib/server/world/session-store';
 import { logger } from '@/lib/utils/common/logger';
 import { isSessionIdle } from '@/lib/utils/sessions/idle';
-import type { SessionDetail, SessionEndReason } from '@/types/sessions';
-import type { WorldSession } from '@/types/world';
+import type { SessionDetail, SessionEndReason } from '@/types/campaign/sessions';
+import type { WorldSession } from '@/types/campaign/world';
 
 export async function endGameSession(
     campaignId: string,

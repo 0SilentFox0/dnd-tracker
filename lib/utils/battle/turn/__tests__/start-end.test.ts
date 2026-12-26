@@ -11,9 +11,9 @@ import {
 import { testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import { applyCriticalEffect } from '@/lib/utils/battle/attack';
 import { textsOf } from '@/lib/utils/battle/log/__tests__/event-text';
-import { endTurnCleanup } from '@/lib/utils/battle/turn/end-turn-cleanup';
-import { processTurnStart as processStartOfTurn } from '@/lib/utils/battle/turn/enter-source-turn';
-import { processStartOfRound } from '@/lib/utils/battle/turn/round-start';
+import { endTurnCleanup } from '@/lib/utils/battle/turn/end/end-turn-cleanup';
+import { processStartOfRound } from '@/lib/utils/battle/turn/round/round-start';
+import { processTurnStart as processStartOfTurn } from '@/lib/utils/battle/turn/start/enter-source-turn';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import { wfrpAbilitiesOf } from '@/systems/wfrp/rules/combat/participant';
@@ -21,8 +21,8 @@ import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { trait } from '@/systems/wfrp/rules/traits/__tests__/fixtures';
 import { psychologyState } from '@/systems/wfrppsychology/rules/state';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
-import type { CriticalEffect, CriticalEffectType } from '@/types/battle-crits';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { CriticalEffect, CriticalEffectType } from '@/types/battle/crits';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const debuff = (type: string, duration: number): ActiveEffect =>
     makeEffect(`e-${type}`, {

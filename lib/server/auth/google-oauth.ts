@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 
 import 'server-only';
-import { isSecureRequest } from '@/lib/utils/api/same-origin';
+import { isSecureRequest } from '@/lib/utils/api/access/same-origin';
 
 export const GOOGLE_AUTH_PATH = '/auth/google';
 

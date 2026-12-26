@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { extractAttacksFromCharacter } from '../extract-attacks';
-
 import { weaponStatsColumns } from '@/lib/utils/artifacts/weapon-stats';
+import { extractAttacksFromCharacter } from '@/lib/utils/battle/participant/sources/extract-attacks';
 import { type ItemStats, itemStatsColumns } from '@/lib/utils/items/item-stats';
 
 const row = (

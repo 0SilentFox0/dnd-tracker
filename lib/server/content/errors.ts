@@ -3,7 +3,7 @@ import type { ZodType } from 'zod';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { ContentError } from '@/lib/utils/api/content-error';
-import { safeParseInput } from '@/lib/utils/api/safe-parse-input';
+import { safeParseInput } from '@/lib/utils/api/request/safe-parse-input';
 
 export { ContentError };
 

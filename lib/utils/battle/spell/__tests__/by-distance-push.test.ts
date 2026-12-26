@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { EffectSchema } from '@/lib/utils/abilities/schema';
-import { pushAway } from '@/lib/utils/battle/grid/push';
+import { pushAway } from '@/lib/utils/battle/grid/movement/push';
 import { textsOf } from '@/lib/utils/battle/log/__tests__/event-text';
 import { castSpell } from '@/lib/utils/battle/spell';
 import {
@@ -18,7 +18,7 @@ import {
     type SpellEffect,
 } from '@/lib/utils/spells/model/schema';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
+import type { BattleMapConfig, GridPoint } from '@/types/battle/grid';
 
 const map: BattleMapConfig = {
     cols: 40,

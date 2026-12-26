@@ -3,13 +3,13 @@
 import { type Dispatch, useCallback } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { useSlideUpload } from '../useSlideUpload';
 import { puzzleImage, useSlideImages } from './useSlideImages';
 
 import { useNotify } from '@/lib/hooks/common';
+import { useSlideUpload } from '@/lib/hooks/show/slides/useSlideUpload';
 import { randomPuzzleSeed } from '@/lib/utils/puzzle/generate';
 import { type DeckDraftAction, newSlideId } from '@/lib/utils/show/deck-draft';
-import type { Slide } from '@/types/show';
+import type { Slide } from '@/types/media/show';
 
 export function useDeckUploads(
     campaignId: string,

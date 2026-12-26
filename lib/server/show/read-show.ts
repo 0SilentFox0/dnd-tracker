@@ -2,8 +2,8 @@ import { NextResponse } from 'next/server';
 
 import { readShowState } from '@/lib/server/show/show-store';
 import { showForViewer } from '@/lib/server/show/viewer-show';
-import { withAccess } from '@/lib/utils/api/as-dm';
-import type { ShowResponse } from '@/types/show';
+import { withAccess } from '@/lib/utils/api/access/as-dm';
+import type { ShowResponse } from '@/types/media/show';
 
 export async function readShow(campaignId: string): Promise<NextResponse> {
     return withAccess(campaignId, 'read show', async (access) => {

@@ -9,7 +9,7 @@ export const imp =
 /** Roots that gather the zod schemas of the systems into core schemas */
 export const SCHEMA_ROOT_SPECS: readonly RootSpec[] = [
     {
-        file: 'lib/schemas/systems-hero.ts',
+        file: 'lib/schemas/characters/systems-hero.ts',
         blocks: [
             {
                 layer: (id) => `systems/${id}/rules/hero-fields.ts`,

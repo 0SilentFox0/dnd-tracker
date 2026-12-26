@@ -6,7 +6,7 @@ import { convertMagicItems, convertMagicUniques } from '../convert/magic-items';
 import { readSrdData } from '../lib/data-files';
 import { FIXTURE_4F2_DIR, FIXTURE_4F3_DIR, loadOpen5e } from '../lib/open5e';
 
-import { createArtifactSchema } from '@/lib/schemas/artifacts';
+import { createArtifactSchema } from '@/lib/schemas/content/artifacts';
 
 const fixture = (file: string) =>
     JSON.parse(

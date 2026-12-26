@@ -18,7 +18,7 @@ vi.mock('@/lib/server/campaigns/game-clock', () => ({
 
 import { advanceClockHandler, getClockHandler } from '../clock-handlers';
 
-import { errorResponse } from '@/lib/utils/api/api-response';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
 
 const req = (body: unknown) =>
     new Request('http://x', {

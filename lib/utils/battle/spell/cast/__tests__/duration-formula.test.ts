@@ -1,13 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { applyCastExtension } from '../extension';
-import { applyGrantAbilities } from '../grant-ability';
-
 import {
     makeParticipant,
     resolved,
     seq,
 } from '@/lib/utils/abilities/__tests__/fixtures';
+import { applyGrantAbilities } from '@/lib/utils/battle/spell/cast/grants/ability';
+import { applyCastExtension } from '@/lib/utils/battle/spell/cast/steps/extension';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { SpellEffect } from '@/lib/utils/spells/model/schema';
 import { slotOf } from '@/systems/wfrp/rules/__tests__/slot-fixtures';

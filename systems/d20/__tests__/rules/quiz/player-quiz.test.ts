@@ -12,7 +12,7 @@ import {
     type PlayerQuizValues,
 } from '@/systems/d20/rules/quiz/player-quiz';
 import type { DraftInput } from '@/types/characters';
-import type { QuizContext, QuizMode } from '@/types/quiz';
+import type { QuizContext, QuizMode } from '@/types/characters/quiz';
 
 const CAPS = { picksSkills: true, lineage: true, alignments: true };
 

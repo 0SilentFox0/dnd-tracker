@@ -2,7 +2,7 @@ import type { Prisma } from '@prisma/client';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
-import type { BattleMapSaveInput } from '@/lib/schemas/battle-maps';
+import type { BattleMapSaveInput } from '@/lib/schemas/maps/battle-maps';
 import { storedRecord } from '@/lib/schemas/stored-json';
 import { assembleGeometry } from '@/lib/server/battle-maps/assemble';
 import { removeUnreferencedBackgrounds } from '@/lib/server/battle-maps/background-cleanup';
@@ -14,9 +14,9 @@ import {
 import type { Header } from '@/lib/server/battle-maps/library-service/shared';
 import { ContentError } from '@/lib/server/content/errors';
 import type { TerrainBakeInput, TerrainBinding } from '@/lib/server/terrain/binding';
-import { BATTLE_MAPS_BUCKET } from '@/lib/supabase/battle-map-storage';
+import { BATTLE_MAPS_BUCKET } from '@/lib/supabase/storage/battle-map-storage';
 import { bakedBackgroundSpan } from '@/lib/utils/battle/map-art/bake-size';
-import type { TerrainScene } from '@/types/terrain';
+import type { TerrainScene } from '@/types/maps/terrain';
 
 /** The baked picture lies on the cells it was painted for, even when the map was resized meanwhile. */
 function withBake(header: Header, bake: TerrainBakeInput, scene: TerrainScene | null): Header {

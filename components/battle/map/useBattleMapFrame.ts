@@ -18,7 +18,7 @@ import {
     UNIT,
     viewCellPx,
 } from '@/lib/utils/battle/grid';
-import type { BattleMapConfig, GridKind } from '@/types/battle-grid';
+import type { BattleMapConfig, GridKind } from '@/types/battle/grid';
 
 export const MAP_EDGE_PAD = 16;
 

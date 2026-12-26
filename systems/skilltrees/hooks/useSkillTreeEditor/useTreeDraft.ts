@@ -2,12 +2,12 @@ import { useMemo, useState } from 'react';
 
 import { isDraftDirty, startingBranches } from './helpers';
 
-import { stableStringify } from '@/lib/utils/common/stable-stringify';
+import { stableStringify } from '@/lib/utils/common/records/stable-stringify';
 import * as treeEdit from '@/systems/skilltrees/rules/progression';
 import type { RawTree } from '@/systems/skilltrees/rules/tree';
 import * as edit from '@/systems/skilltrees/rules/tree';
 import { treeVersion } from '@/systems/skilltrees/rules/tree-version';
-import type { Race } from '@/types/races';
+import type { Race } from '@/types/content/races';
 
 interface Draft {
     key: string;

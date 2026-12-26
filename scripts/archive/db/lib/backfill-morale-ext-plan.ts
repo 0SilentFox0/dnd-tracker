@@ -1,6 +1,6 @@
-import { isRecord } from '@/lib/utils/common/is-record';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 import { contentRowHash } from '@/lib/utils/content/row-hash';
-import { getAtPath } from '@/lib/utils/rules/systems/stored-columns';
+import { getAtPath } from '@/lib/utils/rules/systems/columns/stored-columns';
 
 export const MORALE_TABLES = ['characters', 'units', 'units_base'] as const;
 

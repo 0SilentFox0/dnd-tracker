@@ -13,7 +13,7 @@ import { Presence } from '@/components/ui/presence';
 import { useContentTransferUrls } from '@/lib/hooks/content-import/transfer';
 import { useCompendiumAvailable } from '@/lib/hooks/systems';
 import { cn } from '@/lib/utils';
-import type { ImportKind } from '@/types/content-import';
+import type { ImportKind } from '@/types/content/import';
 
 // csv-parse and the wizard load only when the dialog opens
 const ContentImportWizard = dynamic(

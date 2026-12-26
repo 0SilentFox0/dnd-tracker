@@ -5,11 +5,11 @@ import type {
     ReadOptions,
     TerrainView,
 } from '@/lib/utils/canvas/terrain/renderer-types';
-import type { createLocationSync } from '@/lib/utils/canvas/terrain/settlement/location-sync';
-import type { StampLayer } from '@/lib/utils/canvas/terrain/stamp-layer';
+import type { createLocationSync } from '@/lib/utils/canvas/terrain/settlement/render/location-sync';
+import type { StampLayer } from '@/lib/utils/canvas/terrain/stamps/layer';
 import type { WorldLayers } from '@/lib/utils/canvas/terrain/world/world-layers';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
-import type { TerrainScene } from '@/types/terrain';
+import type { TerrainScene } from '@/types/maps/terrain';
 
 interface StepsContext {
     gl: WebGL2RenderingContext;

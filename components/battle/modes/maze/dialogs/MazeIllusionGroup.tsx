@@ -10,7 +10,7 @@ import type {
     IllusionMember,
 } from '@/lib/hooks/battle/modes/maze';
 import { useUnitPicker } from '@/lib/hooks/units';
-import type { IllusionDisguise } from '@/types/battle-grid';
+import type { IllusionDisguise } from '@/types/battle/grid';
 
 function MaskPicker({
     campaignId,

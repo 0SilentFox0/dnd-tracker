@@ -4,11 +4,11 @@ import { context, goblin, hero } from './fixtures';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { zoneMoveMutation } from '@/lib/server/battles/mutations/zone-move/zone-move-mutation';
-import { spellZoneHazard } from '@/lib/utils/battle/spell/zone-hazard';
+import { spellZoneHazard } from '@/lib/utils/battle/spell/zones/hazard';
 import { BattleAccessError } from '@/lib/utils/battle/store';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const spell: CastableSpell = {
     id: 'z',

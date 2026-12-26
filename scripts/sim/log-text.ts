@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { createTranslator } from 'use-intl/core';
 
 import { NAMESPACES } from '@/lib/i18n/config';
-import type { Translator } from '@/lib/i18n/translator';
+import type { Translator } from '@/lib/i18n/translate/translator';
 import { formatBattleLog } from '@/lib/utils/battle/log/lines';
 import type { LogLine } from '@/types/text';
 

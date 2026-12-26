@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 
 import { useSpellsByIds } from '@/lib/hooks/spells';
-import type { BookSpell } from '@/types/spells';
+import type { BookSpell } from '@/types/content/spells';
 
 export type SpellLookup = (id: string) => BookSpell | undefined;
 

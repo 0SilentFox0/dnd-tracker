@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { smallNatureStroke } from '../nature-stroke';
 import { emptyWorldScene } from '../scene';
 
-import type { TerrainScene } from '@/types/terrain';
+import type { TerrainScene } from '@/types/maps/terrain';
 
 const LONG = 2000;
 

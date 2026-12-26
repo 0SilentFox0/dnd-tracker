@@ -10,7 +10,7 @@ import {
     pip,
     rectCorners,
 } from '@/lib/utils/terrain/settlement/geometry';
-import type { Pt, RoofKind, SBuilding } from '@/types/terrain';
+import type { Pt, RoofKind, SBuilding } from '@/types/maps/terrain';
 
 const edgeAngle = (p: Pt[]): number => {
     const ei = longestEdge(p);

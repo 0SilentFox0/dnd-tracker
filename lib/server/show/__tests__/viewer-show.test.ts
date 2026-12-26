@@ -14,7 +14,7 @@ vi.mock('@/lib/pusher/safe-trigger', () => ({
     safePusherTrigger: (_p: unknown, ...args: unknown[]) =>
         trigger(...(args as [])),
 }));
-vi.mock('@/lib/server/world/travel-store', () => ({
+vi.mock('@/lib/server/world/travel/store', () => ({
     activePlayerHeroes: heroes,
 }));
 

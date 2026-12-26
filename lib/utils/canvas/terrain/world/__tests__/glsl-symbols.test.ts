@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest';
 
 import { WORLD_ANIM_FS } from '../anim-renderer';
 import { RIVER_FS } from '../river-layer';
-import { WORLD_FS, WORLD_FX_FS } from '../shaders';
 import { undefinedGlslSymbols } from './glsl-symbols';
+
+import { WORLD_FS, WORLD_FX_FS } from '@/lib/utils/canvas/terrain/world/glsl/shaders';
 
 describe('composed world shaders', () => {
     it('the checker flags a missing function and define', () => {

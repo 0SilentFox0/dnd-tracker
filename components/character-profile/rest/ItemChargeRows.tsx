@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import type { SheetRest } from '@/types/character-sheet';
+import type { SheetRest } from '@/types/characters/sheet';
 
 /** Spent charges of the items the hero carries */
 export function ItemChargeRows({

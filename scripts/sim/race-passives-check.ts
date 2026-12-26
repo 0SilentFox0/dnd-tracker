@@ -12,11 +12,11 @@ import {
     collectModifiers,
     statWithModifiers,
 } from '@/lib/utils/abilities/engine/core/collect-modifiers';
-import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
+import { runAbilities } from '@/lib/utils/abilities/engine/core/run/run-abilities';
 import type { Ability } from '@/lib/utils/abilities/schema';
 import { applyResistance, hasImmunity } from '@/lib/utils/battle/resistance';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { withColumnValue } from '@/lib/utils/rules/systems/participant-columns';
+import { withColumnValue } from '@/lib/utils/rules/systems/columns/participant-columns';
 import { d20RowData } from '@/scripts/shared/d20-row-data';
 import type { BattleParticipant } from '@/types/battle';
 

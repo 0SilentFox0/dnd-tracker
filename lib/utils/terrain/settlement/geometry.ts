@@ -1,5 +1,5 @@
-import { nearestOnSegment } from '@/lib/utils/common/segment';
-import type { Pt } from '@/types/terrain';
+import { nearestOnSegment } from '@/lib/utils/common/geometry/segment';
+import type { Pt } from '@/types/maps/terrain';
 
 const TAU = Math.PI * 2;
 

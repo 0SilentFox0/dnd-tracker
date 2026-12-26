@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 
 import { FormDialog } from '@/components/common/dialogs/FormDialog';
-import { EntityIcon } from '@/components/common/entity/EntityIcon';
+import { EntityIcon } from '@/components/common/entity/images/EntityIcon';
 import { Input } from '@/components/ui/input';
 import { FormField } from '@/components/ui/labeled-input';
 import { useUpdateCampaignRules } from '@/lib/hooks/campaigns';

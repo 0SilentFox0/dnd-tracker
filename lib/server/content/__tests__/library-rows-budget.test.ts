@@ -6,9 +6,9 @@ import { gzipSync } from 'zlib';
 import { abilitySummary } from '@/lib/utils/abilities/summary';
 import { artifactListRow } from '@/lib/utils/artifacts/list-row';
 import { spellListRow } from '@/lib/utils/spells/list-row';
-import { unitListRow } from '@/lib/utils/units/list-row';
 import { toUnit } from '@/lib/utils/units/to-unit';
-import type { Spell } from '@/types/spells';
+import { unitListRow } from '@/lib/utils/units/view/list-row';
+import type { Spell } from '@/types/content/spells';
 
 const template = (file: string): Record<string, unknown>[] =>
     JSON.parse(

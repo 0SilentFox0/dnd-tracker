@@ -5,7 +5,7 @@ import { useMemo } from 'react';
 import { useArtifactSetsList } from './useArtifactSets';
 
 import type { ArtifactSetCardData } from '@/systems/artifactsets/types';
-import type { ItemGroupsView } from '@/types/artifacts';
+import type { ItemGroupsView } from '@/types/content/artifacts';
 
 const EMPTY_SETS: ArtifactSetCardData[] = [];
 

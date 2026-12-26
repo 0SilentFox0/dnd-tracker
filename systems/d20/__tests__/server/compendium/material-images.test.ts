@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { scenarioContentSchema } from '@/lib/schemas/scenario';
+import { scenarioContentSchema } from '@/lib/schemas/campaign/scenario';
 import { mediaIdOf } from '@/lib/server/compendium-import/media/types';
-import { buildImportPlan } from '@/lib/server/compendium-import/plan';
+import { buildImportPlan } from '@/lib/server/compendium-import/plan/plan';
 import { adaptCompendium } from '@/systems/d20/server/compendium/adapt';
 import { renderEntryBlocks } from '@/systems/d20/server/compendium/entries';
 

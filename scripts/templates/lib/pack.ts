@@ -2,7 +2,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { z } from 'zod';
 
-import { TemplateManifestSchema } from '@/lib/schemas/template-manifest';
+import { TemplateManifestSchema } from '@/lib/schemas/content/template-manifest';
 import {
     unitProfileDocSchema,
     unitProfileFactsSchema,

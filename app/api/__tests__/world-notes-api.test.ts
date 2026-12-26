@@ -11,7 +11,7 @@ vi.mock('@/lib/utils/api/api-auth', () => ({
     requireDM: vi.fn(),
     requireCampaignAccess: vi.fn(),
 }));
-vi.mock('@/lib/supabase/world-map-storage', () => ({
+vi.mock('@/lib/supabase/storage/world-map-storage', () => ({
     ownedWorldMapPath: vi.fn(),
     removeWorldMapFiles: vi.fn(),
     createWorldMapUploadTicket: vi.fn(),

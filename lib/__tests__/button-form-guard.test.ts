@@ -29,7 +29,7 @@ const FORMS: Record<string, Entry> = Object.fromEntries([
         'lib/hooks/feedback/useFeedbackForm.ts'
     ),
     guardedBy(
-        'components/artifacts/ArtifactForm.tsx',
+        'components/artifacts/form/ArtifactForm.tsx',
         'lib/hooks/artifacts/form/useArtifactForm.ts'
     ),
     guardedBy(
@@ -39,11 +39,11 @@ const FORMS: Record<string, Entry> = Object.fromEntries([
     self('components/campaigns/NewCampaignForm.tsx'),
     guardedBy(
         'components/character-profile/ProfileEditor.tsx',
-        'lib/hooks/characters/useProfileEditor.ts'
+        'lib/hooks/characters/editor/useProfileEditor.ts'
     ),
     guardedBy(
         'components/characters/quiz/DmQuizView.tsx',
-        'lib/hooks/characters/useDmQuiz.ts'
+        'lib/hooks/characters/quiz/useDmQuiz.ts'
     ),
     self('components/characters/review/ReviewActions.tsx'),
     guardedBy(
@@ -69,7 +69,7 @@ const FORMS: Record<string, Entry> = Object.fromEntries([
     ),
     guardedBy(
         'components/spells/groups/SpellGroupForm.tsx',
-        'lib/hooks/spells/useSpellGroupForm.ts'
+        'lib/hooks/spells/groups/useSpellGroupForm.ts'
     ),
     guardedBy(
         'components/units/form/UnitFormPage.tsx',
@@ -93,7 +93,7 @@ const FORMS: Record<string, Entry> = Object.fromEntries([
     ),
     guardedBy(
         'systems/d20/ui/hero/quiz/player/PlayerQuizForm.tsx',
-        'systems/d20/hooks/hero/usePlayerQuiz.ts'
+        'systems/d20/hooks/hero/quiz/usePlayerQuiz.ts'
     ),
     guardedBy(
         'systems/skilltrees/ui/content/main-skills/MainSkillEditForm.tsx',

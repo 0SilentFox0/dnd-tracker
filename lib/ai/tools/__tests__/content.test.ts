@@ -3,7 +3,7 @@ import { beforeEach, expect, it, vi } from 'vitest';
 const f = vi.hoisted(() => ({ dispatch: vi.fn() }));
 
 vi.mock('@/lib/db', () => ({ prisma: {} }));
-vi.mock('@/lib/server/assistant/execute', () => ({
+vi.mock('@/lib/server/assistant/execution/execute', () => ({
     dispatchAction: f.dispatch,
     rejectIntent: vi.fn(),
 }));

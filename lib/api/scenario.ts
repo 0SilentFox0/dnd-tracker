@@ -20,7 +20,7 @@ import type {
     ScenarioSummaries,
     ScenarioVersionSummary,
     UpdateScenarioMetaData,
-} from '@/types/scenario';
+} from '@/types/campaign/scenario';
 
 const pagesApi = createCampaignCrudApi<
     ScenarioPageSummary,

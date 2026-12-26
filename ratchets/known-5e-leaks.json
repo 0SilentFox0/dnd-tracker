@@ -64,11 +64,11 @@
         "sheet": {},
         "rest": {},
         "attackBody": {
-            "advantageRoll": "lib/schemas/attack-body.ts#advantageRoll: z",
-            "d20Roll": "lib/schemas/attack-body.ts#d20Roll: z",
-            "disadvantageRoll": "lib/schemas/attack-body.ts#disadvantageRoll: z",
-            "rollMode": "lib/schemas/attack-body.ts#rollMode: z",
-            "secondRolls": "lib/schemas/attack-body.ts#secondRolls: z"
+            "advantageRoll": "lib/schemas/battle/attack-body.ts#advantageRoll: z",
+            "d20Roll": "lib/schemas/battle/attack-body.ts#d20Roll: z",
+            "disadvantageRoll": "lib/schemas/battle/attack-body.ts#disadvantageRoll: z",
+            "rollMode": "lib/schemas/battle/attack-body.ts#rollMode: z",
+            "secondRolls": "lib/schemas/battle/attack-body.ts#secondRolls: z"
         },
         "contract": {},
         "ui": {}

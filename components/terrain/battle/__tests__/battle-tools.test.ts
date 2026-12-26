@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { battleTools } from '../battle-tools';
 
 import type { TerrainEditorApi } from '@/lib/hooks/terrain';
-import { edgeSegment } from '@/lib/utils/battle/grid/edge-keys';
+import { edgeSegment } from '@/lib/utils/battle/grid/obstacles/edge-keys';
 import { emptyScene } from '@/lib/utils/terrain/scene';
 
 function fakeApi() {

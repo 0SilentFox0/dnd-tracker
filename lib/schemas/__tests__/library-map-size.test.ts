@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { MAP_LIMITS } from '@/lib/constants/map-limits';
+import { MAP_LIMITS } from '@/lib/constants/battle/map-limits';
 import { BATTLE_TERRAIN_MAX_SIDE } from '@/lib/constants/terrain/battle-size';
-import { battleMapObject } from '@/lib/schemas/battle-map-config';
-import { battleMapSaveSchema } from '@/lib/schemas/battle-maps';
-import { startZonesSchema } from '@/lib/schemas/battle-starts';
-import { moveSchema } from '@/lib/schemas/battles';
+import { moveSchema } from '@/lib/schemas/battle/battles';
+import { startZonesSchema } from '@/lib/schemas/battle/starts';
+import { battleMapObject } from '@/lib/schemas/maps/battle-map-config';
+import { battleMapSaveSchema } from '@/lib/schemas/maps/battle-maps';
 
 const cellsOf = (cols: number, rows: number) =>
     Array.from({ length: cols * rows }, (_, i) => `${i % cols}:${Math.floor(i / cols)}`);

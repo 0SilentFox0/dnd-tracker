@@ -2,7 +2,7 @@ import type { Box } from '@/lib/utils/canvas/terrain/settlement/style';
 import { bbox, centroid, rectCorners } from '@/lib/utils/terrain/settlement/geometry';
 import { GATE_HT, GATE_ROOF, liftSu, roofRiseSu } from '@/lib/utils/terrain/settlement/oblique';
 import { partsOf } from '@/lib/utils/terrain/settlement/parts';
-import type { Pt, SBoat, SBuilding, SDecor, SDock, Settlement, SField, SGate, STower, STree } from '@/types/terrain';
+import type { Pt, SBoat, SBuilding, SDecor, SDock, Settlement, SField, SGate, STower, STree } from '@/types/maps/terrain';
 
 /** How far the blur carries a shadow: three sigmas of the widest one and a pixel. */
 export const SHADOW_BLUR = 9;

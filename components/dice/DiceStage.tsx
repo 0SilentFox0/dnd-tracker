@@ -13,7 +13,7 @@ import type { DiceEngine } from './engine';
 
 import { FX_LOAD_TIMEOUT_MS } from '@/components/fx/runtime/play';
 import type { DiceThrowSpec } from '@/lib/utils/battle/fx/dice';
-import type { DiceStyle } from '@/types/dice-style';
+import type { DiceStyle } from '@/types/media/dice-style';
 
 export interface DiceStageHandle {
     play(spec: DiceThrowSpec): Promise<void>;

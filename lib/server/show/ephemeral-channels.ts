@@ -1,8 +1,8 @@
 import 'server-only';
-import { CampaignRole } from '@/lib/constants/campaigns';
+import { CampaignRole } from '@/lib/constants/campaign/campaigns';
 import { prisma } from '@/lib/db';
 import { notifyChannelName, showChannelName } from '@/lib/pusher/channels';
-import { activePlayerHeroes } from '@/lib/server/world/travel-store';
+import { activePlayerHeroes } from '@/lib/server/world/travel/store';
 
 const TTL_MS = 10_000;
 

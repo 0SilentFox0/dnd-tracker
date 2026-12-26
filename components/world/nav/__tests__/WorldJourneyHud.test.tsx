@@ -11,7 +11,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { WorldJourneyHud } from '../WorldJourneyHud';
 
-import type { WorldMarker } from '@/types/world';
+import type { WorldMarker } from '@/types/campaign/world';
 
 const marker = (
     id: string,

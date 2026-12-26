@@ -1,12 +1,12 @@
 import { NextResponse } from 'next/server';
 
-import { saveAsTemplateSchema } from '@/lib/schemas/templates';
+import { saveAsTemplateSchema } from '@/lib/schemas/content/templates';
 import { saveCampaignAsTemplate } from '@/lib/server/campaigns/action-service';
 import { bundleErrorResponse } from '@/lib/server/templates/bundle-error';
-import { sessionDmActor } from '@/lib/utils/api/actor';
+import { sessionDmActor } from '@/lib/utils/api/access/actor';
 import { requireDM } from '@/lib/utils/api/api-auth';
-import { handleApiError } from '@/lib/utils/api/error-handler';
-import { parseBody } from '@/lib/utils/api/parse-body';
+import { parseBody } from '@/lib/utils/api/request/parse-body';
+import { handleApiError } from '@/lib/utils/api/response/error-handler';
 
 export async function POST(
     request: Request,

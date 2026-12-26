@@ -1,13 +1,6 @@
 import { z } from 'zod';
 
 import { skillTarget } from '../../rules/characteristics/derive';
-import { engagedFoes, engagementJournal } from '../../rules/combat/engagement';
-import {
-    chargeBand,
-    sprintYards,
-    strongLegsSl,
-    yardsToFeet,
-} from '../../rules/combat/movement';
 import {
     armourPenaltyFor,
     participantChars,
@@ -47,6 +40,13 @@ import {
 } from '@/lib/utils/battle/kit';
 import { rngOf } from '@/lib/utils/common/rng';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
+import { engagedFoes, engagementJournal } from '@/systems/wfrp/rules/combat/movement/engagement';
+import {
+    chargeBand,
+    sprintYards,
+    strongLegsSl,
+    yardsToFeet,
+} from '@/systems/wfrp/rules/combat/movement/movement';
 import type { BattleParticipant } from '@/types/battle';
 
 export const movementSchema = z.discriminatedUnion('kind', [

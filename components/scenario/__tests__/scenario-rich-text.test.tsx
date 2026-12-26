@@ -3,7 +3,7 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { ScenarioRichText } from '@/components/scenario';
-import type { RichDoc } from '@/types/scenario';
+import type { RichDoc } from '@/types/campaign/scenario';
 
 afterEach(cleanup);
 

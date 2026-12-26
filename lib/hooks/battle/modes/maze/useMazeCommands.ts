@@ -8,7 +8,7 @@ import {
     type MazeToolState,
 } from './useMazeToolState';
 
-import { useBattleSceneActions } from '@/lib/hooks/battle/scene/useBattleScene';
+import { useBattleSceneActions } from '@/lib/hooks/battle/scene/context/useBattleScene';
 import type { MazeActionData } from '@/types/api';
 
 export type MazeReshuffleMode = 'walls' | 'scatter' | 'tunnel';

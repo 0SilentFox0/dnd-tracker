@@ -1,5 +1,5 @@
-import type { AppMessageKey } from '@/lib/i18n/text-ref';
-import type { SpellRequestData } from '@/lib/schemas/battles';
+import type { AppMessageKey } from '@/lib/i18n/translate/text-ref';
+import type { SpellRequestData } from '@/lib/schemas/battle/battles';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 
 export interface CounterOffer {

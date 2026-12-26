@@ -8,7 +8,7 @@ import { memoryDb } from './memory-db';
 
 import { ParticipantSide } from '@/lib/constants/battle';
 import { fakeModule } from '@/lib/test/fake-modules';
-import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune';
+import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune/fortune';
 
 vi.mock('next/cache', () => ({ unstable_cache: <T>(load: T) => load }));
 

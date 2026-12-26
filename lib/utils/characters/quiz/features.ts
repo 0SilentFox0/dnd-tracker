@@ -1,4 +1,4 @@
-import type { HeroFeature } from '@/types/quiz';
+import type { HeroFeature } from '@/types/characters/quiz';
 
 interface Named {
     name?: string;

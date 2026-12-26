@@ -14,10 +14,10 @@ import {
     resolved,
     seq,
 } from '@/lib/utils/abilities/__tests__/fixtures';
-import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
+import { runAbilities } from '@/lib/utils/abilities/engine/core/run/run-abilities';
 import { testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import { applyCriticalEffect } from '@/lib/utils/battle/attack';
-import { processTurnStart as processStartOfTurn } from '@/lib/utils/battle/turn/enter-source-turn';
+import { processTurnStart as processStartOfTurn } from '@/lib/utils/battle/turn/start/enter-source-turn';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { parseRules } from '@/lib/utils/rules/schema';
 import { packAbility } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';

@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import { conditionLevel } from '../../conditions/levels';
-import { applyWfrpCrit } from '../crit-effect';
-import { rollCrit } from '../crit-table';
 
-import { dynamicTextRef } from '@/lib/i18n/text-ref';
+import { dynamicTextRef } from '@/lib/i18n/translate/text-ref';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { mulberry32 } from '@/lib/utils/common/rng';
+import { applyWfrpCrit } from '@/systems/wfrp/rules/combat/crit/effect';
+import { rollCrit } from '@/systems/wfrp/rules/combat/crit/table';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import type { TableRow } from '@/systems/wfrp/rules/tables/schema';
 

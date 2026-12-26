@@ -3,17 +3,17 @@ import { expect } from 'vitest';
 
 import { type Row, type StoredForm, writeRow } from './harness';
 
-import { useMapEditorDraft } from '@/lib/hooks/battle-maps/useMapEditorDraft';
+import { useMapEditorDraft } from '@/lib/hooks/battle-maps/editor/useMapEditorDraft';
 import { usePlanDraft } from '@/lib/hooks/battles/plan/usePlanDraft';
+import { useBattleMapEditor } from '@/lib/hooks/battles/setup/map/useBattleMapEditor';
 import { useBattleForm } from '@/lib/hooks/battles/setup/useBattleForm';
-import { useBattleMapEditor } from '@/lib/hooks/battles/setup/useBattleMapEditor';
 import { useBattleParticipants } from '@/lib/hooks/battles/setup/useBattleParticipants';
 import { useBattleSetupInitial } from '@/lib/hooks/battles/setup/useBattleSetup';
-import { battleMapSaveSchema } from '@/lib/schemas/battle-maps';
-import { battlePlanSchema, planUpdateBodySchema } from '@/lib/schemas/battle-plan';
-import { patchBattleSchema } from '@/lib/server/battles/record-schemas';
+import { battlePlanSchema, planUpdateBodySchema } from '@/lib/schemas/battle/plan';
+import { battleMapSaveSchema } from '@/lib/schemas/maps/battle-maps';
+import { patchBattleSchema } from '@/lib/server/battles/record/schemas';
 import { headerWithZones } from '@/lib/utils/battle/map-storage/header-zones';
-import { toInputJson } from '@/lib/utils/common/json';
+import { toInputJson } from '@/lib/utils/common/records/json';
 
 /** What the mocked battle and map mutations of the open form were given */
 export const battleSent: unknown[] = [];

@@ -1,10 +1,10 @@
-import type { LightLevel } from '@/lib/constants/battle-light';
+import type { LightLevel } from '@/lib/constants/battle/light';
 import {
     footprintDistance,
     gridOf,
     parseCellKey,
 } from '@/lib/utils/battle/grid/geometry';
-import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
+import type { BattleMapConfig, GridPoint } from '@/types/battle/grid';
 
 export interface LightEmitter {
     cells: GridPoint[];

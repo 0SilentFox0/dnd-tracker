@@ -4,7 +4,7 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import { AttackType, BattleStatus } from '@/lib/constants/battle';
 import { textOf } from '@/lib/i18n/test/text';
 import { critChoiceSchema } from '@/lib/schemas';
-import { attackBodySchema } from '@/lib/schemas/battles';
+import { attackBodySchema } from '@/lib/schemas/battle/battles';
 import {
     context,
     goblin as baseGoblin,
@@ -16,7 +16,7 @@ import { resetMutation } from '@/lib/server/battles/mutations/reset/reset-mutati
 import { createRollbackMutation } from '@/lib/server/battles/mutations/rollback/rollback-mutation';
 import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
 import { runBattleMutation } from '@/lib/server/battles/run-mutation';
-import { critNameRef } from '@/lib/utils/battle/attack/critical';
+import { critNameRef } from '@/lib/utils/battle/attack/crit/critical';
 import { critPendingOf } from '@/lib/utils/battle/crit-choice/pending';
 import { eventTextOf } from '@/lib/utils/battle/log/__tests__/event-text';
 import type {

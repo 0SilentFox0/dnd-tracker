@@ -15,7 +15,7 @@ import {
     useContentCopy,
     useContentCopyOptions,
 } from '@/lib/hooks/content-copy';
-import type { ContentCopyKind, CopyRequest } from '@/types/content-copy';
+import type { ContentCopyKind, CopyRequest } from '@/types/content/copy';
 
 type Step = 'pick' | 'preview' | 'result';
 

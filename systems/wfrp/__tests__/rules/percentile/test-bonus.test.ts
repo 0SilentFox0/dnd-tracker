@@ -16,7 +16,7 @@ import {
     testKeyMatches,
     wfrpTestBonus,
 } from '@/systems/wfrp/rules/percentile/test-bonus';
-import { WFRP_EFFECT_KINDS } from '@/systems/wfrp/rules/trait-kinds';
+import { WFRP_EFFECT_KINDS } from '@/systems/wfrp/rules/traits/kinds';
 import type { BattleParticipant } from '@/types/battle';
 
 const heroWith = (...effects: object[]): BattleParticipant => {

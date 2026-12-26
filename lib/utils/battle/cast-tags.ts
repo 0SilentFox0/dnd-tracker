@@ -2,7 +2,7 @@ import { CombatStatus } from '@/lib/constants/battle';
 import { withActiveEffects } from '@/lib/utils/abilities/engine/core/participants';
 import { isMarkKey } from '@/lib/utils/abilities/engine/effects/marks';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 /** The cast an effect, zone, object, form or grant hangs on */
 export interface CastTag {

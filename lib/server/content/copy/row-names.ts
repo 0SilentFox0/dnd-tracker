@@ -1,4 +1,4 @@
-import { CONTENT_KINDS } from '@/lib/constants/content-kinds';
+import { CONTENT_KINDS } from '@/lib/constants/content/kinds';
 import { type BundleTable, tableOfKind } from '@/lib/server/templates/bundle';
 
 export const nameOf = (row: Record<string, unknown>) =>

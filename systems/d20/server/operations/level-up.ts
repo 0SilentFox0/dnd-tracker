@@ -10,7 +10,7 @@ import {
 } from './class-level-up';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { CharacterLogKind } from '@/lib/constants/character-log';
+import { CharacterLogKind } from '@/lib/constants/characters/log';
 import { notifyCharacterOwners } from '@/lib/server/systems/kit';
 import {
     assertNotInActiveBattle,
@@ -27,7 +27,7 @@ import { PUBLIC_USER_SELECT } from '@/lib/server/systems/kit';
 import {
     columnViewDto,
     withColumnView,
-} from '@/lib/utils/rules/systems/column-view';
+} from '@/lib/utils/rules/systems/columns/column-view';
 import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
 import { hasPicks } from '@/lib/utils/systems-kit/hero';
 import { seenLevelOnLevelChange } from '@/lib/utils/systems-kit/hero';

@@ -9,7 +9,7 @@ import {
     isActive,
     resolvedAbilitiesOf,
 } from '@/lib/utils/abilities/engine/core/participants';
-import { withinLimits } from '@/lib/utils/abilities/engine/core/usage';
+import { withinLimits } from '@/lib/utils/abilities/engine/core/run/usage';
 import { reactionsOf } from '@/lib/utils/battle/actions/access';
 import {
     slotLevelsFor,
@@ -18,18 +18,18 @@ import {
 import { cellsOf, footprintDistance, isOnMap } from '@/lib/utils/battle/grid';
 import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import { gridOf } from '@/lib/utils/battle/grid/geometry';
-import { wallsAllowSight } from '@/lib/utils/battle/grid/sight';
+import { wallsAllowSight } from '@/lib/utils/battle/grid/reach/sight';
 import {
     controlledByDm,
     type DmIds,
-} from '@/lib/utils/battle/participant/control-ownership';
-import { spellLimitBlock } from '@/lib/utils/battle/spell/limits';
+} from '@/lib/utils/battle/participant/control/control-ownership';
+import { spellLimitBlock } from '@/lib/utils/battle/spell/source/limits';
 import { resolveTargeting } from '@/lib/utils/battle/spell/targeting/values';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import type { Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
+import type { BattleMapConfig, GridPoint } from '@/types/battle/grid';
 
 export interface ReactionOffersArgs {
     info: ReactionTriggerInfo;

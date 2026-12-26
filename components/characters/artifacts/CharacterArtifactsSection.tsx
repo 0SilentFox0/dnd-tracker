@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { EntityIcon } from '@/components/common/entity/EntityIcon';
+import { EntityIcon } from '@/components/common/entity/images/EntityIcon';
 import { HudButton } from '@/components/hud';
 import {
     DropdownMenu,
@@ -11,15 +11,15 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { ARTIFACT_GRID_9, ArtifactSlot } from '@/lib/constants/artifacts';
+import { ARTIFACT_GRID_9, ArtifactSlot } from '@/lib/constants/content/artifacts';
 import { useCampaignRules } from '@/lib/hooks/campaigns';
 import { useEquipArtifact } from '@/lib/hooks/characters';
 import { useNotify } from '@/lib/hooks/common';
 import { fitsSecondHand } from '@/lib/utils/artifacts/off-hand';
 import { isPropertyRow, isUniqueRow } from '@/lib/utils/items/item-row';
 import { resolveItemRow } from '@/lib/utils/items/resolve';
-import type { ArtifactListItem } from '@/types/artifacts';
-import type { EquippedItems } from '@/types/inventory';
+import type { EquippedItems } from '@/types/characters/inventory';
+import type { ArtifactListItem } from '@/types/content/artifacts';
 
 export type ArtifactOption = Pick<
     ArtifactListItem,

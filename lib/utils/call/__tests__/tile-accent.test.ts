@@ -9,7 +9,7 @@ import {
     tileAccent,
 } from '../tile-accent';
 
-import { raceColorAt } from '@/lib/constants/race-colors';
+import { raceColorAt } from '@/lib/constants/content/race-colors';
 
 const hero = (over: Record<string, unknown>) => ({
     id: 'c1',

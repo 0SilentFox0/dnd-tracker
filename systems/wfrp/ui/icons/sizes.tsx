@@ -1,7 +1,7 @@
 import { Drawn } from './svg';
 import type { WfrpIcon } from './types';
 
-import type { TraitSize } from '@/systems/wfrp/rules/trait-kinds';
+import type { TraitSize } from '@/systems/wfrp/rules/traits/kinds';
 
 const RADII: Record<TraitSize, number> = {
     tiny: 1.5,

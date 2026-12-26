@@ -1,5 +1,5 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import {
     findParticipant,
     isAirborne,
@@ -9,12 +9,12 @@ import { conditionSourceIds } from '@/lib/utils/battle/conditions/query';
 import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import { gridOf } from '@/lib/utils/battle/grid/geometry';
 import { isMeasurable } from '@/lib/utils/battle/grid/occupancy';
-import { sightedTargets, wallsAllowSight } from '@/lib/utils/battle/grid/sight';
+import { sightedTargets, wallsAllowSight } from '@/lib/utils/battle/grid/reach/sight';
 import {
     isHostile,
     modeTargetHiddenText,
 } from '@/lib/utils/battle/modes/engine';
-import { canInteract } from '@/lib/utils/battle/participant/off-map';
+import { canInteract } from '@/lib/utils/battle/participant/presence/off-map';
 import { findEffectMarker } from '@/lib/utils/battle/participant/state';
 import {
     outOfRange,
@@ -41,7 +41,7 @@ import { withoutWarded } from '@/lib/utils/battle/spell/targeting/ward-filter';
 import { REJECT } from '@/lib/utils/battle/store/reject';
 import type { CastTargeting as SpellTargetingDef } from '@/lib/utils/spells/model/schema';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const PICKED_KINDS: ReadonlySet<SpellTargetingDef['kind']> = new Set([
     'ally',

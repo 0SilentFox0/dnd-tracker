@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import { ResizeHandle } from './AiResizeHandle';
 
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
-import type { AiThreadMode } from '@/lib/constants/ai';
+import type { AiThreadMode } from '@/lib/constants/platform/ai';
 import { useAiPanelWidth } from '@/lib/hooks/ai';
 import { DESKTOP_QUERY, useMediaQuery } from '@/lib/hooks/common';
 

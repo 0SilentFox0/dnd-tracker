@@ -5,7 +5,7 @@ import { useState } from 'react';
 import {
     useBattleSceneActions,
     useBattleSceneData,
-} from '@/lib/hooks/battle/scene/useBattleScene';
+} from '@/lib/hooks/battle/scene/context/useBattleScene';
 import { useOptionalNotify } from '@/lib/hooks/common';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 

@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { ABILITY_SCORE_CAP } from '@/lib/constants/abilities';
 import { useErrorTotals, useRowKeys } from '@/lib/hooks/common';
 import { CHOICE_KINDS } from '@/systems/d20/constants/choices';
-import { choiceSlug } from '@/systems/d20/rules/choices/slug';
+import { choiceSlug } from '@/systems/d20/rules/choices/definitions/slug';
 import type {
     Choice,
     ChoiceKind,

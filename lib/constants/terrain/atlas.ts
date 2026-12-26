@@ -1,4 +1,4 @@
-import type { AtlasTone } from '@/types/terrain';
+import type { AtlasTone } from '@/types/maps/terrain';
 
 export type { AtlasTone };
 

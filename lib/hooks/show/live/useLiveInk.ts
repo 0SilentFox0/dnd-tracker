@@ -11,11 +11,11 @@ import {
     INK_SIMPLIFY_EPS,
     LASER_COLOR,
     LIVE_STROKE_POINTS_MAX,
-} from '@/lib/constants/show';
+} from '@/lib/constants/media/show';
 import { clamp } from '@/lib/utils/common/clamp';
 import { newStrokeId } from '@/lib/utils/show/layers/ids';
 import { round4, simplifyStroke } from '@/lib/utils/show/layers/simplify';
-import type { InkColor } from '@/types/show-layers';
+import type { InkColor } from '@/types/media/show-layers';
 
 export type InkMode = 'laser' | 'marker';
 

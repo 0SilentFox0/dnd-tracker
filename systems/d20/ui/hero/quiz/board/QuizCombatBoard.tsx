@@ -19,7 +19,7 @@ import {
     type QuizItemArt,
     useQuizItemArt,
 } from '@/systems/d20/hooks/hero';
-import { togglePick } from '@/systems/d20/rules/choices/pick-rows';
+import { togglePick } from '@/systems/d20/rules/choices/options/pick-rows';
 import type { BoardItem } from '@/systems/d20/rules/quiz/board';
 
 function CombatSection({

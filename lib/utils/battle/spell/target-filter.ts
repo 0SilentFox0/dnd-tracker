@@ -1,10 +1,10 @@
-import { type CreatureSize, MONSTER_SIZES } from '@/lib/constants/monster';
-import { GRAPPLED_BY_CASTER } from '@/lib/constants/spells';
+import { type CreatureSize, MONSTER_SIZES } from '@/lib/constants/content/monster';
+import { GRAPPLED_BY_CASTER } from '@/lib/constants/spells/spells';
 import { wornArmorCategory } from '@/lib/utils/artifacts/worn-armor';
 import { conditionSourceIds } from '@/lib/utils/battle/conditions/query';
 import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
-import { canFly } from '@/lib/utils/battle/grid/movement-modes';
-import { wallsAllowSight } from '@/lib/utils/battle/grid/sight';
+import { canFly } from '@/lib/utils/battle/grid/movement/movement-modes';
+import { wallsAllowSight } from '@/lib/utils/battle/grid/reach/sight';
 import {
     creatureTypeIn,
     creatureTypeOf,
@@ -19,7 +19,7 @@ import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { SpellTargetFilter } from '@/lib/utils/spells/model/schema';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 /** Resolves `max: 'belowCaster'` to the size one step under the caster's; undefined = nothing is small enough */
 function sizeRange(

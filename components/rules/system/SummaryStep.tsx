@@ -1,7 +1,7 @@
 import { useMechanicText } from '../mechanic-text';
 
-import { useTranslator } from '@/lib/i18n/use-translator';
-import type { CompositionPreview } from '@/lib/utils/rules/systems/preview';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
+import type { CompositionPreview } from '@/lib/utils/rules/systems/composition/preview';
 
 function Group({
     title,

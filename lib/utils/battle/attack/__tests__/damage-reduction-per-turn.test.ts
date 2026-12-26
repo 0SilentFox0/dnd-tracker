@@ -5,7 +5,7 @@ import { makeParticipant, seq } from '@/lib/utils/abilities/__tests__/fixtures';
 import type { StaticEffect } from '@/lib/utils/abilities/schema';
 import { grantPassive } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { processAttack } from '@/lib/utils/battle/attack/process';
-import { applyResistanceForAdditional } from '@/lib/utils/battle/attack/process/damage';
+import { applyResistanceForAdditional } from '@/lib/utils/battle/attack/process/hit/damage';
 import { castSpell } from '@/lib/utils/battle/spell';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';

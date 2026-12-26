@@ -1,18 +1,18 @@
 import { itemsIn } from '@/lib/utils/canvas/terrain/settlement/bounds';
-import { drawBuilding } from '@/lib/utils/canvas/terrain/settlement/buildings';
+import { drawBuilding } from '@/lib/utils/canvas/terrain/settlement/buildings/buildings';
 import { compassCenter, drawCompass, drawTitle } from '@/lib/utils/canvas/terrain/settlement/cartouche';
 import { drawDecorItem, drawStall } from '@/lib/utils/canvas/terrain/settlement/decor';
 import { blurInto, SHADOW_SIGMA, shadowCanvases, shadowMargin } from '@/lib/utils/canvas/terrain/settlement/filter';
-import { drawBaileyWall, drawGatehouse, drawWallRun, drawWallTower } from '@/lib/utils/canvas/terrain/settlement/fortif';
-import { drawGroundItems, drawUserFortif } from '@/lib/utils/canvas/terrain/settlement/ground-items';
-import { drawRoad } from '@/lib/utils/canvas/terrain/settlement/roads';
+import { drawBaileyWall, drawGatehouse, drawWallRun, drawWallTower } from '@/lib/utils/canvas/terrain/settlement/fortif/fortif';
+import { drawGroundItems, drawUserFortif } from '@/lib/utils/canvas/terrain/settlement/ground/items';
+import { drawRoad } from '@/lib/utils/canvas/terrain/settlement/ground/roads';
 import { type PaintCtx, polyPath, TAU } from '@/lib/utils/canvas/terrain/settlement/style';
-import { drawTree } from '@/lib/utils/canvas/terrain/settlement/trees';
+import { drawTree } from '@/lib/utils/canvas/terrain/settlement/trees/trees';
 import { rectCorners } from '@/lib/utils/terrain/settlement/geometry';
 import { partsOf } from '@/lib/utils/terrain/settlement/parts';
 import { itemRnd } from '@/lib/utils/terrain/settlement/rng';
 import { riverCrossings, wallRuns, wallTowers } from '@/lib/utils/terrain/settlement/walls';
-import type { Pt, Settlement } from '@/types/terrain';
+import type { Pt, Settlement } from '@/types/maps/terrain';
 
 export function drawGateRoads(p: PaintCtx, s: Settlement): void {
     const { c, S } = p;

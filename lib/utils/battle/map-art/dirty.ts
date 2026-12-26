@@ -1,12 +1,11 @@
-import { stampAabb, stampBox } from './stamp-geometry';
-
 import { stampDef } from '@/lib/constants/map-art/stamps';
-import { edgeCellsOf, edgeOnGrid } from '@/lib/utils/battle/grid/edge-keys';
 import { parseCellKey } from '@/lib/utils/battle/grid/geometry';
 import { gridMetrics } from '@/lib/utils/battle/grid/layout';
+import { edgeCellsOf, edgeOnGrid } from '@/lib/utils/battle/grid/obstacles/edge-keys';
+import { stampAabb, stampBox } from '@/lib/utils/battle/map-art/stamps/geometry';
 import { CHUNK_SIDE, chunkKey, parseChunkKey } from '@/lib/utils/battle/map-storage/chunk-key';
-import type { GridKind } from '@/types/battle-grid';
-import type { MapArtOpening, MapArtScene, MapArtStamp } from '@/types/battle-map';
+import type { GridKind } from '@/types/battle/grid';
+import type { MapArtOpening, MapArtScene, MapArtStamp } from '@/types/maps/battle-map';
 
 const sameOpening = (a?: MapArtOpening, b?: MapArtOpening): boolean =>
     a === b ||

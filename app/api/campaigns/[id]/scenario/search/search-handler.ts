@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 
 import { searchScenarioPages } from '@/lib/server/scenario/search';
-import { withDM } from '@/lib/utils/api/as-dm';
+import { withDM } from '@/lib/utils/api/access/as-dm';
 
 export async function searchScenarioHandler(req: Request, campaignId: string) {
     return withDM(campaignId, 'search scenario', async () => {

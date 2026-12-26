@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
-import { MAX_CLASS_LEVEL } from '@/lib/constants/classes';
-import { PicksSchema } from '@/lib/utils/common/picks-schema';
+import { MAX_CLASS_LEVEL } from '@/lib/constants/characters/classes';
+import { PicksSchema } from '@/lib/utils/common/records/picks-schema';
 
 const CharacterClassEntrySchema = z.object({
     classId: z.string().min(1),

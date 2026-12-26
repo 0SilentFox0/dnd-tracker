@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createEphemeralInkStore } from '../ephemeral-ink-store';
 
-import type { ShowEphemeral } from '@/types/show-layers';
+import type { ShowEphemeral } from '@/types/media/show-layers';
 
 const ink = (
     over: Partial<Extract<ShowEphemeral, { type: 'ink' }>> = {}

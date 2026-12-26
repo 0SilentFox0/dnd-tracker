@@ -3,7 +3,7 @@ import {
     MAX_TRACK_BYTES,
     TRACK_EXTENSIONS,
     type TrackFormat,
-} from '@/lib/constants/music';
+} from '@/lib/constants/media/music';
 import type { Result } from '@/types/common';
 
 const isTrackFormat = (ext: string | undefined): ext is TrackFormat =>

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { buildRetellPrompt } from '../session-retell';
 
-import type { SessionSummary } from '@/types/sessions';
+import type { SessionSummary } from '@/types/campaign/sessions';
 
 const summary = {
     v: 1,

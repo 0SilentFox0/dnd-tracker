@@ -4,7 +4,7 @@ import { prisma } from '@/lib/db';
 import type { UpdateRaceInput } from '@/lib/schemas';
 import { systemRaceRenames } from '@/lib/server/systems/lookup';
 import { abilitiesJson } from '@/lib/utils/abilities/read';
-import { toInputJson } from '@/lib/utils/common/json';
+import { toInputJson } from '@/lib/utils/common/records/json';
 
 // characters.race and rows of some modules reference the race by name
 export async function updateRaceCascade(

@@ -1,8 +1,8 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import type { SourceSyncApplyInput } from '@/lib/schemas/source-sync';
+import type { SourceSyncApplyInput } from '@/lib/schemas/content/source-sync';
 import { ContentError } from '@/lib/server/content/errors';
 import type { SyncItem } from '@/lib/server/templates/sync/types';
-import type { SyncRef } from '@/types/campaigns';
+import type { SyncRef } from '@/types/campaign/campaigns';
 
 export const keyOf = (i: { scope: string; key: string }) =>
     `${i.scope}:${i.key}`;

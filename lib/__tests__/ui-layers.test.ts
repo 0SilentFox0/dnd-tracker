@@ -136,8 +136,8 @@ describe('ui layers ratchet', () => {
         expect(allowed('hud', '@/types/battle')).toBe(false);
         expect(allowed('common', '@/components/hud')).toBe(true);
         expect(allowed('common', '@/components/battle/x')).toBe(false);
-        expect(allowed('common', '@/types/units')).toBe(false);
-        expect(allowed('common', '@/types/theme')).toBe(true);
+        expect(allowed('common', '@/types/content/units')).toBe(false);
+        expect(allowed('common', '@/types/platform/theme')).toBe(true);
         expect(allowed('common', '@/lib/utils/text/x')).toBe(true);
         expect(allowed('common', '@/lib/api/units')).toBe(false);
     });

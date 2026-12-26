@@ -33,7 +33,7 @@ import {
     sightLineClear,
 } from '@/lib/utils/battle/vision/shadowcast';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
+import type { BattleMapConfig, GridPoint } from '@/types/battle/grid';
 
 type SeesCell = (cell: string) => boolean;
 

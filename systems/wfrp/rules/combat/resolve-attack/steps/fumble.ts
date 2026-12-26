@@ -3,8 +3,8 @@ import type {
     ResolveAttackCtx,
     ResolvedAttack,
 } from '@/lib/utils/rules/systems/types';
-import { loseWounds } from '@/systems/wfrp/rules/combat/direct-damage';
-import { fumbleOutcome } from '@/systems/wfrp/rules/combat/fumble';
+import { fumbleOutcome } from '@/systems/wfrp/rules/combat/crit/fumble';
+import { loseWounds } from '@/systems/wfrp/rules/combat/damage/direct-damage';
 import { editionOf } from '@/systems/wfrp/rules/edition';
 import { ACTION_SLOT, ATTACK_SLOT } from '@/systems/wfrp/rules/slots';
 import type { BattleParticipant } from '@/types/battle';

@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { terrainSceneSchema } from '@/lib/schemas/terrain';
+import { terrainSceneSchema } from '@/lib/schemas/maps/terrain';
 import { generateSettlement, generateSettlementRaw } from '@/lib/utils/terrain/generate/settlement';
 import { KIND_PARAMS } from '@/lib/utils/terrain/generate/settlement/kinds';
 import { marketStalls } from '@/lib/utils/terrain/generate/settlement/stalls';
 import { pip } from '@/lib/utils/terrain/settlement/geometry';
 import { emptyLocationScene } from '@/lib/utils/terrain/settlement/scene';
-import type { SettlementKind } from '@/types/terrain';
+import type { SettlementKind } from '@/types/maps/terrain';
 
 const opts = (seedKey: string, kind: SettlementKind, wall = true, river = true, coast = false, w = 1400, h = 1000) => ({
     seedKey,

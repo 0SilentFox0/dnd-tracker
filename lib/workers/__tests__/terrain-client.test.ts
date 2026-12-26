@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createTerrainWorker, sharedTerrainWorker, type TerrainPost } from '../terrain-client';
 import { FakeTerrainWorker, stubTerrainWorker } from './fake-terrain-worker';
 
-import { NO_AUTO_STAMPS } from '@/lib/utils/canvas/terrain/auto-columns';
+import { NO_AUTO_STAMPS } from '@/lib/utils/canvas/terrain/stamps/auto-columns';
 import { createMaskSet } from '@/lib/utils/terrain/mask/layers';
 
 const scatter = (): TerrainPost<'scatter'> => ({

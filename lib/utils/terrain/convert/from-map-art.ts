@@ -3,15 +3,15 @@ import { LEGACY_FLOOR_TO_MATERIAL } from '@/lib/constants/terrain/materials/batt
 import { LEGACY_STAMP_PREFIX } from '@/lib/constants/terrain/stamps';
 import { cellCenter, mapSize } from '@/lib/utils/battle/grid/layout';
 import { decodeFloors } from '@/lib/utils/battle/map-art/floors';
-import { stampCells } from '@/lib/utils/battle/map-art/stamp-cells';
+import { stampCells } from '@/lib/utils/battle/map-art/stamps/cells';
 import { CHUNK_SIDE, parseChunkKey } from '@/lib/utils/battle/map-storage/chunk-key';
 import { orderedStamps } from '@/lib/utils/canvas/map-art/paint-stamps';
 import { hexCellPolygon, insideConvex } from '@/lib/utils/terrain/battle-coverage';
 import { createMaskSet, type MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { emptyScene } from '@/lib/utils/terrain/scene';
-import type { GridKind } from '@/types/battle-grid';
-import type { MapArtScene } from '@/types/battle-map';
-import type { MaterialId, TerrainScene, TerrainStamp } from '@/types/terrain';
+import type { GridKind } from '@/types/battle/grid';
+import type { MapArtScene } from '@/types/maps/battle-map';
+import type { MaterialId, TerrainScene, TerrainStamp } from '@/types/maps/terrain';
 
 const MAX_MATERIALS = 16;
 

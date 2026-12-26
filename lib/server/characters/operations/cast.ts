@@ -10,9 +10,9 @@ import {
 import '@/lib/server/systems/registry';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CharacterStatus } from '@/lib/constants/characters';
-import { utilityCastSchema } from '@/lib/schemas/out-of-combat';
-import { castUtilityFor } from '@/lib/server/characters/core/utility-cast-handler';
-import { errorResponse } from '@/lib/utils/api/api-response';
+import { utilityCastSchema } from '@/lib/schemas/characters/out-of-combat';
+import { castUtilityFor } from '@/lib/server/characters/core/utility-cast/handler';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
 
 export const castOperation = defineCharacterOperation({
     name: 'cast',

@@ -5,7 +5,7 @@ import { exampleOf } from '@/lib/constants/import-aliases';
 import { CAREERS_IMPORT } from '@/systems/wfrpcareers/rules/public';
 import { careerClassReader } from '@/systems/wfrpcreation/server/draft/starting-kit';
 
-vi.unmock('@/lib/i18n/translator');
+vi.unmock('@/lib/i18n/translate/translator');
 vi.mock('@/lib/db', () => ({ prisma: {} }));
 
 describe('careerClassReader', () => {

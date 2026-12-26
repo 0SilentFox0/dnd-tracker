@@ -4,11 +4,11 @@ import { useEffect, useMemo, useReducer, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { BattleStatus } from '@/lib/constants/battle';
-import { useBattleRules } from '@/lib/hooks/battle/scene/useBattleRules';
 import {
     useBattleSceneActions,
     useBattleSceneData,
-} from '@/lib/hooks/battle/scene/useBattleScene';
+} from '@/lib/hooks/battle/scene/context/useBattleScene';
+import { useBattleRules } from '@/lib/hooks/battle/scene/useBattleRules';
 import { turnStartDue, turnStartOutcome } from '@/lib/hooks/battle/turn/turn-start-check';
 import { readAutoEndTurn } from '@/lib/hooks/battle/turn/useAutoEndTurnSetting';
 import type { TurnGateControls } from '@/lib/hooks/battle/types';

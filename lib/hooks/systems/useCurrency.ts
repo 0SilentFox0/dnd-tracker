@@ -4,8 +4,8 @@ import { useMemo } from 'react';
 
 import { useRuleSystem } from './useRuleSystem';
 
-import { type Coin, DEFAULT_CURRENCY } from '@/lib/constants/inventory';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { type Coin, DEFAULT_CURRENCY } from '@/lib/constants/characters/inventory';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 
 export interface CurrencyView {
     value: Record<Coin, number>;

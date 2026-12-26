@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { SaveButton } from '@/components/ui/save-button';
-import { MAP_LIMITS } from '@/lib/constants/map-limits';
+import { MAP_LIMITS } from '@/lib/constants/battle/map-limits';
 import type {
     useMapArtEditor,
     useMapArtSave,

@@ -39,11 +39,11 @@ import {
     useSpellBook,
 } from '@/lib/hooks/battle';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
-import { BattleSceneChromeContext } from '@/lib/hooks/battle/scene/useBattleScene';
+import { BattleSceneChromeContext } from '@/lib/hooks/battle/scene/context/useBattleScene';
 import type { BattleSceneValue } from '@/lib/hooks/battle/types';
 import { render } from '@/lib/i18n/test/render-uk';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleAction } from '@/types/battle-actions';
+import type { BattleAction } from '@/types/battle/actions';
 
 enableRealIntl();
 

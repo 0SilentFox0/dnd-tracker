@@ -7,7 +7,7 @@ import { makeEffect } from '@/lib/utils/abilities/__tests__/fixtures';
 import { byId, placed, testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const WIN = () => 0.99;
 

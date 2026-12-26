@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { CLASSIC_DICE_STYLE } from '@/lib/constants/dice-style';
+import { CLASSIC_DICE_STYLE } from '@/lib/constants/media/dice-style';
 import {
     faceColor,
     materialParams,
     needsOutline,
     styleKey,
 } from '@/lib/utils/dice-style';
-import type { DiceStyle } from '@/types/dice-style';
+import type { DiceStyle } from '@/types/media/dice-style';
 
 describe('styleKey', () => {
     it('is equal for deep-equal styles and ignores preset', () => {

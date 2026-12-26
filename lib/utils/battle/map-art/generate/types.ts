@@ -1,4 +1,4 @@
-import { MAP_LIMITS } from '@/lib/constants/map-limits';
+import { MAP_LIMITS } from '@/lib/constants/battle/map-limits';
 import type { MapDims } from '@/lib/utils/battle/map-art/scene';
 
 export type GenBiome = 'forest' | 'meadow' | 'swamp' | 'snow';

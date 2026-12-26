@@ -1,4 +1,4 @@
-import { SYSTEM_HERO_SCHEMAS } from '@/lib/schemas/systems-hero';
+import { SYSTEM_HERO_SCHEMAS } from '@/lib/schemas/characters/systems-hero';
 import { safeParseRules } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
 import { statColumnsOf } from '@/lib/utils/rules/systems/stats';

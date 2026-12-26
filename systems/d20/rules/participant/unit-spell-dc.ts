@@ -5,7 +5,7 @@ import type {
 } from '@/lib/utils/rules/systems/types';
 import { monsterSaveDc } from '@/lib/utils/systems-kit/hero';
 import { isStatblockUnit } from '@/systems/d20/rules/participant/unit-statblock';
-import type { Unit } from '@/types/units';
+import type { Unit } from '@/types/content/units';
 
 export const d20UnitSpellDc: ParticipantPart<UnitPartRow> = (
     p,

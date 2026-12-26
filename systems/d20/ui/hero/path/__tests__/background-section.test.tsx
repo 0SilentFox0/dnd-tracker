@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { BackgroundSection } from '@/systems/d20/ui/hero/path/BackgroundSection';
-import type { SheetBackground } from '@/types/hero-picks';
+import type { SheetBackground } from '@/types/characters/hero-picks';
 
 const bg: SheetBackground = {
     id: 'b',

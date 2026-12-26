@@ -13,7 +13,7 @@ import {
 import {
     type MusicIconKey,
     trackCategoryIconKey,
-} from '@/lib/constants/music-categories';
+} from '@/lib/constants/media/music-categories';
 
 const ICONS: Record<MusicIconKey, IconType> = {
     combat: GiCrossedSwords,

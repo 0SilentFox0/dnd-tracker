@@ -1,5 +1,5 @@
-import { dynamicTextRef, joinLines } from '@/lib/i18n/text-ref';
-import type { Translator } from '@/lib/i18n/translator';
+import { dynamicTextRef, joinLines } from '@/lib/i18n/translate/text-ref';
+import type { Translator } from '@/lib/i18n/translate/translator';
 import type { Rounds } from '@/lib/utils/abilities/schema';
 import {
     DURATION_SEGMENT_KEY,

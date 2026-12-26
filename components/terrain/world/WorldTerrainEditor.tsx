@@ -3,16 +3,16 @@
 import { type ComponentType, useState } from 'react';
 
 import { GenerateWorldDialog, type GenerateWorldDialogProps } from './GenerateWorldDialog';
-import { createLabelTool } from './LabelTool';
 import { PathDraftOverlay } from './PathDraftOverlay';
-import { createPathTool } from './PathTool';
-import { WorldPathPanel } from './WorldPathPanel';
-import { createWorldEraseTool, createWorldLandStampsTool, createWorldSeaStampsTool } from './WorldStampTools';
-import { WorldStylePanel } from './WorldStylePanel';
-import { WorldToolPanels } from './WorldToolPanels';
-import { createWorldFxTool, createWorldGroundTool, createWorldShapeTool, createWorldWaterTool } from './WorldTools';
 
 import { TerrainEditor, type TerrainEditorMount } from '@/components/terrain/editor/TerrainEditor';
+import { WorldPathPanel } from '@/components/terrain/world/panels/WorldPathPanel';
+import { WorldStylePanel } from '@/components/terrain/world/panels/WorldStylePanel';
+import { WorldToolPanels } from '@/components/terrain/world/panels/WorldToolPanels';
+import { createLabelTool } from '@/components/terrain/world/tools/LabelTool';
+import { createPathTool } from '@/components/terrain/world/tools/PathTool';
+import { createWorldEraseTool, createWorldLandStampsTool, createWorldSeaStampsTool } from '@/components/terrain/world/tools/WorldStampTools';
+import { createWorldFxTool, createWorldGroundTool, createWorldShapeTool, createWorldWaterTool } from '@/components/terrain/world/tools/WorldTools';
 import { type TerrainEditorApi, useWorldPaths, type useWorldTerrainFlow, useWorldTools } from '@/lib/hooks/terrain';
 
 type Flow = ReturnType<typeof useWorldTerrainFlow>;

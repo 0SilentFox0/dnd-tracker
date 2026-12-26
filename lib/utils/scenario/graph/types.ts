@@ -2,7 +2,7 @@ import type {
     MentionType,
     ScenarioPageKind,
     ScenarioPageStatus,
-} from '@/types/scenario';
+} from '@/types/campaign/scenario';
 
 export interface GraphNode {
     id: string;

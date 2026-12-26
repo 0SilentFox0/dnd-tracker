@@ -1,5 +1,5 @@
 import { ROUNDS_PER_HOUR, ROUNDS_PER_MINUTE } from '@/lib/constants/duration';
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import type { TextRef } from '@/types/text';
 
 export type DurationArgs = Record<'unit', string> &

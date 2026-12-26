@@ -1,4 +1,4 @@
-import { MINUTE_MS } from '@/lib/constants/time';
+import { MINUTE_MS } from '@/lib/constants/platform/time';
 import type { AlertRule } from '@/lib/ops/alert-rules';
 
 export type AlertStatus = 'ok' | 'warn' | 'crit';

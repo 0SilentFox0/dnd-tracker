@@ -8,7 +8,7 @@ import {
     gridOf,
 } from '@/lib/utils/battle/grid/geometry';
 import type { BattleParticipant } from '@/types/battle';
-import type { GridPoint } from '@/types/battle-grid';
+import type { GridPoint } from '@/types/battle/grid';
 
 export interface CanSeeScene extends SightEnv {
     /** Mode geometry: line of sight and field of view to the cell, walls included. */

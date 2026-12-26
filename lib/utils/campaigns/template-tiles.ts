@@ -1,4 +1,4 @@
-import { DEFAULT_TEMPLATE_LOCALE } from '@/lib/constants/campaigns';
+import { DEFAULT_TEMPLATE_LOCALE } from '@/lib/constants/campaign/campaigns';
 import {
     groupTemplates,
     pickVariant,
@@ -10,7 +10,7 @@ import {
     templateKeyOf,
     templateOf,
 } from '@/lib/utils/templates/registry';
-import type { TemplateCard, TemplateSelection } from '@/types/campaigns';
+import type { TemplateCard, TemplateSelection } from '@/types/campaign/campaigns';
 
 export interface TileLanguage {
     code: string;

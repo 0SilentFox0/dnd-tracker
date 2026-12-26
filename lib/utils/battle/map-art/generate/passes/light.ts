@@ -5,7 +5,7 @@ import type { Pass } from './pass';
 import { AMBIENT_TINTS } from '@/lib/constants/map-art/lights';
 import { MAP_ART_LIMITS } from '@/lib/constants/map-art/limits';
 import { unitOf } from '@/lib/utils/battle/grid/layout';
-import type { MapArtScene } from '@/types/battle-map';
+import type { MapArtScene } from '@/types/maps/battle-map';
 
 interface Lamp {
     radius: number;

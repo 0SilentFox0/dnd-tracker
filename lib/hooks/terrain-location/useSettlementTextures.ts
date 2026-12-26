@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 
-import { loadSettlementTextures } from '@/lib/utils/canvas/terrain/settlement/texture-load';
+import { loadSettlementTextures } from '@/lib/utils/canvas/terrain/settlement/preview/texture-load';
 import type { SettlementTextures } from '@/lib/utils/canvas/terrain/settlement/textures';
 
 /** Null until the roof textures are decoded (the editor draws flat fallbacks meanwhile). */

@@ -2,8 +2,8 @@ import { cache } from 'react';
 
 import 'server-only';
 import { prisma } from '@/lib/db';
-import type { SystemScopeInput } from '@/lib/i18n/system-scope';
-import { isRecord } from '@/lib/utils/common/is-record';
+import type { SystemScopeInput } from '@/lib/i18n/scopes/system-scope';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 import { type SystemSelection, unknownIds } from '@/lib/utils/rules/systems/catalog';
 
 function systemInputOf(raw: unknown): SystemScopeInput | null {

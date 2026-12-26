@@ -16,7 +16,7 @@ import { FLOOR_TOOLS } from '@/lib/constants/map-art/lights';
 import { BLOCKED_MATERIALS } from '@/lib/constants/map-art/materials';
 import { isStampTool, type useMapArtEditor } from '@/lib/hooks/battle-maps';
 import { useScrollIntoViewOnChange } from '@/lib/hooks/common';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 
 type Art = ReturnType<typeof useMapArtEditor>;
 

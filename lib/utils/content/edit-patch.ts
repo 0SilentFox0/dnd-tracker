@@ -1,8 +1,8 @@
-import { changedFields } from '@/lib/utils/common/changed-fields';
+import { changedFields } from '@/lib/utils/common/records/changed-fields';
 import {
     jsonEqual,
     stableStringify,
-} from '@/lib/utils/common/stable-stringify';
+} from '@/lib/utils/common/records/stable-stringify';
 import { hashString } from '@/lib/utils/dice-style/surface';
 
 /** Body key: for each field sent, a fingerprint of the stored value the edit was made over */

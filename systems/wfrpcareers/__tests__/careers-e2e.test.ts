@@ -35,7 +35,7 @@ vi.mock('@/systems/wfrpcareers/server/content/cache', () => ({
     getCachedCareers: vi.fn(async () => []),
 }));
 
-import type { Actor } from '@/lib/utils/api/actor';
+import type { Actor } from '@/lib/utils/api/access/actor';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';

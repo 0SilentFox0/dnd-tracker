@@ -13,12 +13,12 @@ vi.mock('@/lib/cache/reference-data', () => ({
 }));
 
 import '@/lib/server/systems/registry';
-import { createUnitSchema, updateUnitSchema } from '@/lib/schemas/units';
+import { createUnitSchema, updateUnitSchema } from '@/lib/schemas/content/units';
 import { unitsResource } from '@/lib/server/content/resources/units';
-import type { Actor } from '@/lib/utils/api/actor';
+import type { Actor } from '@/lib/utils/api/access/actor';
 import { coerceRecord, recordToCells } from '@/lib/utils/content/import';
 import { IMPORT_SPECS } from '@/lib/utils/content/import/fields';
-import { flattenStoredColumns } from '@/lib/utils/rules/systems/column-view';
+import { flattenStoredColumns } from '@/lib/utils/rules/systems/columns/column-view';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 

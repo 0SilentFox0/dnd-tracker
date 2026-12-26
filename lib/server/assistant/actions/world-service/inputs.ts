@@ -11,7 +11,7 @@ import {
     travelSchema,
     updateWorldMapSchema,
     updateWorldMarkerSchema,
-} from '@/lib/schemas/world';
+} from '@/lib/schemas/campaign/world';
 
 const id = z.string().min(1);
 

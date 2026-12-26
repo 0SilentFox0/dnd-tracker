@@ -1,7 +1,7 @@
 import type { z } from 'zod';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { mapTerrainSchema } from '@/lib/schemas/battles';
+import { mapTerrainSchema } from '@/lib/schemas/battle/battles';
 import { applyTerrain, removeSpellZones } from '@/lib/utils/battle/grid';
 import {
     applyTerrainCells,

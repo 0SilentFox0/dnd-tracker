@@ -2,14 +2,14 @@ import { describe } from 'vitest';
 
 import { expectLabelKeys } from '../test/label-keys';
 
+import { DM_SECTIONS } from '@/lib/constants/campaign/campaigns';
 import {
     ARMOR_CATEGORIES,
     ArtifactRarity,
     ArtifactSlot,
     ITEM_KINDS,
     ITEM_REST_VALUES,
-} from '@/lib/constants/artifacts';
-import { DM_SECTIONS } from '@/lib/constants/campaigns';
+} from '@/lib/constants/content/artifacts';
 import type { Namespace } from '@/lib/i18n/config';
 import { CHOICE_KINDS, FEAT_TYPES } from '@/systems/d20/constants/choices';
 import { CLASS_CASTERS } from '@/systems/d20/constants/classes';

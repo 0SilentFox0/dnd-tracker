@@ -26,7 +26,7 @@ import type {
     ScenarioContent,
     ScenarioPage,
     ScenarioSection,
-} from '@/types/scenario';
+} from '@/types/campaign/scenario';
 
 type SetContent = (fn: (c: ScenarioContent) => ScenarioContent) => void;
 

@@ -7,7 +7,7 @@ import { trackKeys } from './keys';
 
 import { updateTrack } from '@/lib/api/tracks';
 import { useCrudMutation } from '@/lib/hooks/common';
-import type { CampaignTrack } from '@/types/audio';
+import type { CampaignTrack } from '@/types/media/audio';
 
 export function useToggleFavorite(
     campaignId: string,

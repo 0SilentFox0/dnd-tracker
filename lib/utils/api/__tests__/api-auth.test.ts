@@ -7,13 +7,13 @@ import {
     requireCampaignAccess,
     requireDM,
 } from '../api-auth';
-import { requireNonDemoDM } from '../require-non-demo-dm';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
     CampaignRole,
     type CampaignRoleValue,
-} from '@/lib/constants/campaigns';
+} from '@/lib/constants/campaign/campaigns';
+import { requireNonDemoDM } from '@/lib/utils/api/access/require-non-demo-dm';
 
 const getUser = vi.hoisted(() => vi.fn());
 

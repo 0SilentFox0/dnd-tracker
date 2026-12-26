@@ -10,7 +10,7 @@ import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics';
 import { assertWfrpInput } from '@/systems/wfrp/rules/combat/input';
 import { wfrpAbilitiesOf } from '@/systems/wfrp/rules/combat/participant';
 import { applyWfrpConditionGained } from '@/systems/wfrp/rules/conditions/apply-gained';
-import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune';
+import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune/fortune';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { ACTION_SLOT } from '@/systems/wfrp/rules/slots';
 import { WfrpFortuneInputSchema } from '@/systems/wfrp/server/attack-input';

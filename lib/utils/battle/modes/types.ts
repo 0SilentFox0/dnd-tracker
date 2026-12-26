@@ -5,8 +5,8 @@ import type {
     ScenePatch,
 } from '@/lib/utils/battle/store/types';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
-import type { BattleAction } from '@/types/battle-actions';
-import type { BattleMapConfig, GridKind, GridPoint } from '@/types/battle-grid';
+import type { BattleAction } from '@/types/battle/actions';
+import type { BattleMapConfig, GridKind, GridPoint } from '@/types/battle/grid';
 import type { LogLine } from '@/types/text';
 
 export interface ModeView {

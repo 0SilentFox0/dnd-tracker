@@ -2,14 +2,14 @@
 
 import { useMemo, useState } from 'react';
 
-import { jsonEqual } from '@/lib/utils/common/stable-stringify';
+import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
 import { applyPreset } from '@/lib/utils/dice-style';
 import type {
     DiceFaceKey,
     DiceMaterial,
     DicePresetId,
     DiceStyle,
-} from '@/types/dice-style';
+} from '@/types/media/dice-style';
 
 export function useDiceStyleDraft(initial: DiceStyle) {
     const [base, setBase] = useState(initial);

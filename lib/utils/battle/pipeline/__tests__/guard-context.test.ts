@@ -7,7 +7,7 @@ import {
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import type { LoadedBattle } from '@/lib/utils/battle/store';
 import { BattleConflictError } from '@/lib/utils/battle/store/errors';
-import * as victory from '@/lib/utils/battle/turn/victory';
+import * as victory from '@/lib/utils/battle/turn/victory/victory';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 
 const loaded = {

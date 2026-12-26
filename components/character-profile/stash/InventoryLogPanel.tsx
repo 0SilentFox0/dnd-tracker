@@ -11,7 +11,7 @@ import { HudPanel } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
 import { useInventoryLog } from '@/lib/hooks/characters';
 import { useCurrency } from '@/lib/hooks/systems';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 
 export function InventoryLogPanel() {
     const { campaignId, characterId } = useProfile();

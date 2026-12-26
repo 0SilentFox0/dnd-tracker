@@ -12,7 +12,7 @@ import type {
     BattleMapConfig,
     BattleMapView,
     GridPoint,
-} from '@/types/battle-grid';
+} from '@/types/battle/grid';
 
 export type { GridCellActions } from './GridHit';
 

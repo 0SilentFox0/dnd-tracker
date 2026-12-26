@@ -5,9 +5,9 @@
  *
  *   pnpm exec tsx --env-file=.env.local --tsconfig tsconfig.scripts.json scripts/ops/seed-fake-metrics.ts [--clean]
  */
-import { HOUR_MS, MINUTE_MS } from '@/lib/constants/time';
+import { HOUR_MS, MINUTE_MS } from '@/lib/constants/platform/time';
 import { buildSeedRows, type SeedRow } from '@/scripts/ops/lib/fake-metrics';
-import { assertLocalTarget } from '@/scripts/shared/local-target';
+import { assertLocalTarget } from '@/scripts/shared/db-target/local-target';
 
 const CHUNK = 2000;
 

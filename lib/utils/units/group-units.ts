@@ -1,10 +1,10 @@
-import { UNGROUPED_KEY } from '@/lib/constants/ungrouped';
-import type { UnitGroupAppearance } from '@/lib/schemas/unit-groups';
+import { UNGROUPED_KEY } from '@/lib/constants/content/ungrouped';
+import type { UnitGroupAppearance } from '@/lib/schemas/content/unit-groups';
 import { groupBy } from '@/lib/utils/common/collections';
-import { byName } from '@/lib/utils/common/text';
-import { matchesQuery } from '@/lib/utils/common/text-search';
-import type { Race } from '@/types/races';
-import type { Unit } from '@/types/units';
+import { byName } from '@/lib/utils/common/format/text';
+import { matchesQuery } from '@/lib/utils/common/format/text-search';
+import type { Race } from '@/types/content/races';
+import type { Unit } from '@/types/content/units';
 
 export const NO_RACE = 'none';
 

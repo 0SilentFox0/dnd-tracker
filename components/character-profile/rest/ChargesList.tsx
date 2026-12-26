@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useProfile } from '../ProfileContext';
 
 import { HudSection } from '@/components/hud/form';
-import type { CharacterSheet } from '@/types/character-sheet';
+import type { CharacterSheet } from '@/types/characters/sheet';
 
 export const sheetCharges = (sheet: CharacterSheet) =>
     sheet.rest?.persist ? sheet.rest.charges : [];

@@ -14,7 +14,7 @@ import { SlideThumb } from '@/components/show/SlideThumb';
 import { Button } from '@/components/ui/button';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { useDeck, useDecks } from '@/lib/hooks/show';
-import type { ScenarioRowSlide } from '@/types/scenario';
+import type { ScenarioRowSlide } from '@/types/campaign/scenario';
 
 type Props = {
     campaignId: string;

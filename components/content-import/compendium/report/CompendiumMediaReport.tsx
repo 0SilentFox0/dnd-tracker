@@ -4,12 +4,12 @@ import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Disclosure } from '@/components/ui/disclosure';
 import type { CompendiumImportController } from '@/lib/hooks/compendium-import';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import {
     groupMediaFailures,
     mediaReasonLabel,
 } from '@/lib/utils/compendium-import/labels';
-import type { MediaProgress } from '@/types/compendium-import';
+import type { MediaProgress } from '@/types/content/compendium-import';
 
 const FAILURES_STEP = 20;
 

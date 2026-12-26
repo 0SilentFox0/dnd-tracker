@@ -1,15 +1,15 @@
-import { edgeCellsOf } from '@/lib/utils/battle/grid/edge-keys';
 import {
     cellKey,
     gridOf,
     parseCellKey,
 } from '@/lib/utils/battle/grid/geometry';
 import { playableBounds } from '@/lib/utils/battle/grid/grid-window';
+import { edgeCellsOf } from '@/lib/utils/battle/grid/obstacles/edge-keys';
 import type {
     BattleMapConfig,
     GridPoint,
     TerrainCell,
-} from '@/types/battle-grid';
+} from '@/types/battle/grid';
 
 const RIM = [-1, 0, 1];
 

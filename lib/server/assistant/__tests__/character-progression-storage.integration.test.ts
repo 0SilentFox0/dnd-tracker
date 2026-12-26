@@ -14,7 +14,7 @@ import { PRIVATE_COLUMNS } from '@/lib/db/private-columns';
 import { CHARACTER_PROGRESSION_ACTIONS } from '@/lib/server/assistant/actions/character-progression';
 import { CHARACTER_ACTIONS } from '@/lib/server/assistant/actions/characters';
 import { createActionCatalog } from '@/lib/server/assistant/catalog';
-import { createAssistantExecutor } from '@/lib/server/assistant/execute';
+import { createAssistantExecutor } from '@/lib/server/assistant/execution/execute';
 import type { AssistantCaller } from '@/lib/server/assistant/types';
 import { createBattleParticipantFromCharacter } from '@/lib/server/battles/participant/from-character';
 import { loadCharacterContext } from '@/lib/server/battles/participant/load-character-context';

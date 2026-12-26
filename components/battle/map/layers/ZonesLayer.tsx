@@ -3,7 +3,7 @@
 import { memo } from 'react';
 
 import { cellPolygon, gridMetrics } from '@/lib/utils/battle/grid';
-import type { GridKind, StartRect } from '@/types/battle-grid';
+import type { GridKind, StartRect } from '@/types/battle/grid';
 
 const SIDES = ['ally', 'enemy'] as const;
 

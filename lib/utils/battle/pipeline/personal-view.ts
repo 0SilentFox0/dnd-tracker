@@ -5,12 +5,12 @@ import { mergeMapDelta } from '@/lib/utils/battle/client/apply-delta';
 import type { FogContext } from '@/lib/utils/battle/fog/participant-visibility';
 import type { PartySight } from '@/lib/utils/battle/fog/party-sight';
 import { modeGuise } from '@/lib/utils/battle/modes/engine';
-import { mapForPlayer } from '@/lib/utils/battle/view/player-map';
+import { mapForPlayer } from '@/lib/utils/battle/view/redaction/player-map';
 import { renamesOf } from '@/lib/utils/battle/view/rename';
 import { playerIdsOf } from '@/lib/utils/battle/vision/lookers';
-import { jsonEqual } from '@/lib/utils/common/stable-stringify';
+import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
 import type { Ruleset } from '@/lib/utils/rules/schema';
-import { columnMirror } from '@/lib/utils/rules/systems/participant-columns';
+import { columnMirror } from '@/lib/utils/rules/systems/columns/participant-columns';
 import type { ClientBattleDelta } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';
 

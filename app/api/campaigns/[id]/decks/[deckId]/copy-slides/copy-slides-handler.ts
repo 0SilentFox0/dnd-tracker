@@ -1,7 +1,7 @@
 import { after, NextResponse } from 'next/server';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { copySlidesSchema, readSlides } from '@/lib/schemas/show';
+import { copySlidesSchema, readSlides } from '@/lib/schemas/campaign/show';
 import { appendCopies } from '@/lib/server/show/copy-slides';
 import {
     refreshShownDeck,
@@ -9,9 +9,9 @@ import {
 } from '@/lib/server/show/deck-operations';
 import { loadOwnedDeck, toSlideDeck } from '@/lib/server/show/deck-store';
 import { readShowState } from '@/lib/server/show/show-store';
-import { errorResponse } from '@/lib/utils/api/api-response';
-import { withDM } from '@/lib/utils/api/as-dm';
-import { parseBody } from '@/lib/utils/api/parse-body';
+import { withDM } from '@/lib/utils/api/access/as-dm';
+import { parseBody } from '@/lib/utils/api/request/parse-body';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
 
 export function copySlidesHandler(
     req: Request,

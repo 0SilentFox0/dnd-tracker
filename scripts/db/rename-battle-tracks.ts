@@ -1,10 +1,9 @@
 #!/usr/bin/env tsx
-import { assertSeedTarget } from '../shared/seed-target';
-
 import '@/lib/utils/rules/systems/registry';
 import { prisma } from '@/lib/db';
 import { bypassLayer } from '@/lib/db/content-layer';
 import { planBattleTitles } from '@/lib/utils/audio/battle-titles';
+import { assertSeedTarget } from '@/scripts/shared/db-target/seed-target';
 
 async function main() {
     const args = process.argv.slice(2);

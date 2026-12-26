@@ -6,7 +6,7 @@ import {
     resolved,
     seq,
 } from '@/lib/utils/abilities/__tests__/fixtures';
-import { castHitSpell } from '@/lib/utils/battle/attack/process/hit-spell';
+import { castHitSpell } from '@/lib/utils/battle/attack/process/hit/spell';
 import { textsOf } from '@/lib/utils/battle/log/__tests__/event-text';
 import { mazeMap } from '@/lib/utils/battle/modes/maze/__tests__/fixtures';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';

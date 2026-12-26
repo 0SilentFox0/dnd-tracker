@@ -17,7 +17,7 @@ import { attackOf } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
 import { WFRP_EFFECT_SCHEMAS } from '@/systems/wfrp/rules/ability-effects';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import { assertWfrpAction } from '@/systems/wfrp/rules/combat/assert-action';
-import { mitigateWfrpDamage } from '@/systems/wfrp/rules/combat/mitigate';
+import { mitigateWfrpDamage } from '@/systems/wfrp/rules/combat/damage/mitigate';
 import { wfrpAbilitiesOf } from '@/systems/wfrp/rules/combat/participant';
 import { resolveWfrpAttack } from '@/systems/wfrp/rules/combat/resolve-attack';
 import { applyWfrpCondition } from '@/systems/wfrp/rules/conditions/apply';

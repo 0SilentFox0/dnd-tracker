@@ -2,12 +2,12 @@
 // pnpm constructor:backfill <campaignId|--all> [--dry-run] [--allow-remote]
 import type { Prisma } from '@prisma/client';
 
-import { assertSeedTarget } from '../shared/seed-target';
 import { type CampaignRows, type Change, planBackfill } from './backfill/plan';
 
 import '@/lib/utils/rules/systems/registry';
 import { prisma } from '@/lib/db';
 import { bypassLayer } from '@/lib/db/content-layer';
+import { assertSeedTarget } from '@/scripts/shared/db-target/seed-target';
 
 async function loadRows(campaignId: string): Promise<CampaignRows> {
     const [spells, spellGroups, mainSkills, races, units, characters] =

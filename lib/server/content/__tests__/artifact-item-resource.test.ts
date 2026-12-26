@@ -23,7 +23,7 @@ vi.mock('@/lib/server/campaigns/campaign-refs', () => ({
 
 import { artifactsResource } from '@/lib/server/content/resources/artifacts';
 import { createContent, updateContent } from '@/lib/server/content/service';
-import type { Actor } from '@/lib/utils/api/actor';
+import type { Actor } from '@/lib/utils/api/access/actor';
 
 const actor: Actor = {
     campaignId: 'c1',

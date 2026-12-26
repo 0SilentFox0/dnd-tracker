@@ -6,9 +6,9 @@ import { BoldText } from '@/components/common/entity/BoldText';
 import { EntityPreviewCard } from '@/components/common/entity/EntityPreviewCard';
 import { ChoicePills } from '@/components/feats/ChoicePills';
 import { HudPill } from '@/components/hud/page';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { summarizeChoices } from '@/lib/utils/choices/summary';
-import type { FeatEntry } from '@/types/feats';
+import type { FeatEntry } from '@/types/content/feats';
 
 export function FeatPreviewCard({ feat }: { feat: FeatEntry }) {
     const t = useTranslations('feats');

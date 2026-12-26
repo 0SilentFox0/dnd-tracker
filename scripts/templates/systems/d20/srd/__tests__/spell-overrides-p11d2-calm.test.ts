@@ -16,7 +16,7 @@ import { inlineSummonRequests } from '@/lib/utils/battle/spell/cast/summon-inlin
 import {
     grantMoveBlock,
     spendGrantMove,
-} from '@/lib/utils/battle/spell/grant-move';
+} from '@/lib/utils/battle/spell/source/grant-move';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import {

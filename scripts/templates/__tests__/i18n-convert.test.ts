@@ -3,11 +3,11 @@ import * as os from 'os';
 import * as path from 'path';
 import { describe, expect, it } from 'vitest';
 
-import { catalogOf, catalogOfPack, convertV1, hashText } from '../lib/i18n-convert';
-import { readTranslations, writeTranslations } from '../lib/i18n-store';
 import { readPack } from '../lib/pack';
 
 import { extractKeyed, statusOf } from '@/lib/utils/templates/i18n/keys';
+import { catalogOf, catalogOfPack, convertV1, hashText } from '@/scripts/templates/lib/i18n/convert';
+import { readTranslations, writeTranslations } from '@/scripts/templates/lib/i18n/store';
 
 const catalog = extractKeyed(
     {

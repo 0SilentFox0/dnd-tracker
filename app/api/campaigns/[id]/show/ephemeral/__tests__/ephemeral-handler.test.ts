@@ -15,7 +15,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock('@/lib/server/show/ephemeral-access', () => ({
     requireDMForRelay: mocks.requireDM,
 }));
-vi.mock('@/lib/utils/api/rate-limit', async (orig) => ({
+vi.mock('@/lib/utils/api/request/rate-limit', async (orig) => ({
     ...(await orig<object>()),
     checkRateLimit: mocks.checkRateLimit,
     rateLimitResponse: () => NextResponse.json({ error: 'rate' }, { status: 429 }),

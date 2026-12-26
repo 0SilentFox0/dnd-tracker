@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { validatePack } from '@/scripts/templates/lib/validate';
+import { validatePack } from '@/scripts/templates/lib/import/validate';
 import { PACK_ADAPTERS } from '@/scripts/templates/systems';
 import {
     fixturePack,

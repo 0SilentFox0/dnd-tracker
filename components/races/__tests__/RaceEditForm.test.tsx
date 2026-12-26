@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { RaceEditForm } from '@/components/races/RaceEditForm';
-import type { Race } from '@/types/races';
+import type { Race } from '@/types/content/races';
 
 const state = vi.hoisted(() => ({ error: null as unknown }));
 

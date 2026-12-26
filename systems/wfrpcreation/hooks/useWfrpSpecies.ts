@@ -5,7 +5,7 @@ import {
     isUsableProfile,
     type SpeciesProfile,
 } from '@/systems/wfrpcreation/rules';
-import type { Race } from '@/types/races';
+import type { Race } from '@/types/content/races';
 
 export function useWfrpSpecies({
     enabled,

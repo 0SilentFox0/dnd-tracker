@@ -1,5 +1,5 @@
 import { flagSeg, plain, type SystemFlagRows } from '@/lib/utils/battle/kit';
-import { signed } from '@/lib/utils/common/format';
+import { signed } from '@/lib/utils/common/format/format';
 
 export const MORALE_FLAG_ROWS: SystemFlagRows<
     'moraleChance' | 'noNegativeMorale' | 'ignoreMorale' | 'minMorale'

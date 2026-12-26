@@ -6,7 +6,7 @@ import { eraseAt } from '@/lib/utils/terrain/settlement/edit/erase';
 import { commitPlacement } from '@/lib/utils/terrain/settlement/edit/gates';
 import { validate } from '@/lib/utils/terrain/settlement/edit/validate';
 import { wallSegments } from '@/lib/utils/terrain/settlement/oblique';
-import type { Pt, Settlement } from '@/types/terrain';
+import type { Pt, Settlement } from '@/types/maps/terrain';
 
 const empty: Settlement = { ...bare(dry(alpha())), roads: [], trees: [] };
 

@@ -5,7 +5,7 @@ import { type Lookers, lookersOf, sidesOf, standsOnMap } from './lookers';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { hasMapMode } from '@/lib/utils/battle/modes/registry';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 /** The creatures `lookers` see through, and the sides whose place they know anyway */
 function eyesOf(participants: readonly BattleParticipant[], lookers: Lookers) {

@@ -7,7 +7,7 @@ import { edgeBar, edgeBarProps } from './edge-geometry';
 import { EDGE_WALL_WIDTH } from '@/lib/constants/battle';
 import { type EdgeEditing, useEdgeStroke } from '@/lib/hooks/battle';
 import { gridOf, mapSize } from '@/lib/utils/battle/grid';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 interface Props {
     map: Pick<BattleMapConfig, 'cols' | 'rows' | 'gridType'>;

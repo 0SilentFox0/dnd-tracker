@@ -14,19 +14,19 @@ import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
 import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n/config';
-import { putGoalsSchema } from '@/lib/schemas/character-goals';
-import { putNotesSchema } from '@/lib/schemas/character-notes';
-import { createTokenSchema } from '@/lib/schemas/character-tokens';
+import { putGoalsSchema } from '@/lib/schemas/characters/goals';
+import { putNotesSchema } from '@/lib/schemas/characters/notes';
+import { createTokenSchema } from '@/lib/schemas/characters/tokens';
 import { actionResult } from '@/lib/server/assistant/json';
 import { resultLabel } from '@/lib/server/assistant/result-labels';
 import type { ActionResult } from '@/lib/server/assistant/types';
-import { createCharacterSchema } from '@/lib/server/characters/core/create-character-schema';
-import { updateCharacterSchema } from '@/lib/server/characters/core/update-character-schema';
+import { createCharacterSchema } from '@/lib/server/characters/core/input/create-character-schema';
+import { updateCharacterSchema } from '@/lib/server/characters/core/input/update-character-schema';
 import { assertFingerprint } from '@/lib/server/common/action-service';
 import { assertCan } from '@/lib/server/content/access';
 import { ContentError, parseInput } from '@/lib/server/content/errors';
-import type { Actor } from '@/lib/utils/api/actor';
-import { safeParseInput } from '@/lib/utils/api/safe-parse-input';
+import type { Actor } from '@/lib/utils/api/access/actor';
+import { safeParseInput } from '@/lib/utils/api/request/safe-parse-input';
 
 export { characterIdSchema };
 export const CHARACTER_INPUTS = {

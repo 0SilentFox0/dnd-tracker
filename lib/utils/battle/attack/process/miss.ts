@@ -1,6 +1,6 @@
 import { buildBattleActionForMiss } from './actions';
-import { applyDamageToTarget } from './damage';
 
+import { applyDamageToTarget } from '@/lib/utils/battle/attack/process/hit/damage';
 import { attackSourceOf } from '@/lib/utils/battle/attack/source';
 import {
     type ActionFlow,

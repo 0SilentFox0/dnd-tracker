@@ -3,15 +3,6 @@ import type {
     ResolvedAbility,
     StaticEffect,
 } from './abilities';
-import type {
-    AirborneState,
-    ForcedActionState,
-    IngredientStock,
-    LegendaryState,
-    RestrictedActionsState,
-    SummonLife,
-    TransformState,
-} from './battle-participant-state';
 
 import {
     AttackType,
@@ -19,9 +10,9 @@ import {
     ParticipantSide,
     type ParticipantSourceTypeValue,
 } from '@/lib/constants/battle';
-import type { CreatureSize } from '@/lib/constants/monster';
+import type { CreatureSize } from '@/lib/constants/content/monster';
+import type { WeaponTrait } from '@/lib/constants/content/weapon-traits';
 import type { RulesEdition } from '@/lib/constants/rules';
-import type { WeaponTrait } from '@/lib/constants/weapon-traits';
 import type { NonRandomEffect, SaveTally } from '@/lib/utils/abilities/schema';
 import type { SystemEffect } from '@/lib/utils/abilities/schema/system-effects';
 import type { FxAuraKind } from '@/lib/utils/battle/fx';
@@ -34,15 +25,24 @@ import type {
     SpellResolution,
 } from '@/lib/utils/spells/model/schema';
 import type { StoredSpellSlots } from '@/lib/utils/spells/slot-keys';
-import type { CriticalEffect } from '@/types/battle-crits';
+import type { CriticalEffect } from '@/types/battle/crits';
 import type {
     AnchoredZoneState,
     Direction8,
     GridPoint,
     PendingHit,
-} from '@/types/battle-grid';
-import type { SetProgress } from '@/types/character-sheet';
+} from '@/types/battle/grid';
+import type {
+    AirborneState,
+    ForcedActionState,
+    IngredientStock,
+    LegendaryState,
+    RestrictedActionsState,
+    SummonLife,
+    TransformState,
+} from '@/types/battle/participant-state';
 import type { AbilityKey } from '@/types/characters';
+import type { SetProgress } from '@/types/characters/sheet';
 import type { LogLine } from '@/types/text';
 
 export type { CriticalEffect };

@@ -6,7 +6,7 @@ import {
     campaignPut,
 } from './client';
 
-import { YEAR_CACHE_SECONDS } from '@/lib/constants/storage';
+import { YEAR_CACHE_SECONDS } from '@/lib/constants/platform/storage';
 import { createClient } from '@/lib/supabase/client';
 import { readableMessage } from '@/lib/utils/api/network-error';
 import type {
@@ -18,7 +18,7 @@ import type {
     SlideDeckSummary,
     SlideUploadRequest,
     SlideUploadTicket,
-} from '@/types/show';
+} from '@/types/media/show';
 
 export const getDecks = (campaignId: string) =>
     campaignGet<SlideDeckSummary[]>(campaignId, '/decks', {

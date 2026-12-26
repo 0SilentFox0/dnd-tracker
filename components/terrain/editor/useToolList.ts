@@ -4,7 +4,7 @@ import type { TerrainEditorMount } from './mount';
 import { CORE_TOOL_GROUPS, CORE_TOOL_ICONS, type ToolbarTool } from './TerrainToolbar';
 
 import { CORE_TOOLS } from '@/lib/hooks/terrain';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 
 const HOTKEYS = { material: 'B', stamp: 'S', eraser: 'E' };
 

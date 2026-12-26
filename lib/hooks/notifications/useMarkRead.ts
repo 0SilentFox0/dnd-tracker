@@ -9,7 +9,7 @@ import { matchesRead } from '@/lib/utils/notifications/select';
 import type {
     MarkNotificationsReadData,
     PlayerNotification,
-} from '@/types/notifications';
+} from '@/types/platform/notifications';
 
 export function useMarkRead(campaignId: string) {
     const queryClient = useQueryClient();

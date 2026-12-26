@@ -13,7 +13,7 @@ import { readSrdData } from '../lib/data-files';
 import { FIXTURE_4F2_DIR, FIXTURE_4F3_DIR, loadOpen5e } from '../lib/open5e';
 import type { ArtifactRow } from '../lib/types';
 
-import { createArtifactSchema } from '@/lib/schemas/artifacts';
+import { createArtifactSchema } from '@/lib/schemas/content/artifacts';
 import { armorStatsColumns } from '@/lib/utils/artifacts/armor-stats';
 import { weaponStatsColumns } from '@/lib/utils/artifacts/weapon-stats';
 import { composeItemRow, matchesAppliesTo } from '@/lib/utils/items/compose';

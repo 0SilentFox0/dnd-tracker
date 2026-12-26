@@ -1,11 +1,11 @@
 import { isAbilityKey } from '@/lib/constants/abilities';
-import { isRecord } from '@/lib/utils/common/is-record';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 import { FEAT_TYPES } from '@/systems/d20/constants/choices';
 import {
     choiceSpellIds,
     readChoiceList,
     readChoices,
-} from '@/systems/d20/rules/choices/read';
+} from '@/systems/d20/rules/choices/definitions/read';
 import type { FeatPrerequisite, FeatType } from '@/systems/d20/types/choices';
 
 function prerequisiteOf(raw: unknown): FeatPrerequisite {

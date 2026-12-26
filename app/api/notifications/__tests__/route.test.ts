@@ -14,7 +14,7 @@ fakeModule('@/lib/utils/api/api-auth', () => ({ requireAuth }));
 
 import { GET } from '../route';
 
-import { NOTIFICATIONS_LIST_LIMIT } from '@/lib/constants/notifications';
+import { NOTIFICATIONS_LIST_LIMIT } from '@/lib/constants/platform/notifications';
 
 const row = (id: string, campaignId: string, name: string) => ({
     id,

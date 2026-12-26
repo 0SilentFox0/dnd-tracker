@@ -11,7 +11,7 @@ import { CONTROLLED_BY_DM } from '@/lib/constants/characters';
 import { makeEffect } from '@/lib/utils/abilities/__tests__/fixtures';
 import { placed, testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, FogState, GridPoint } from '@/types/battle-grid';
+import type { BattleMapConfig, FogState, GridPoint } from '@/types/battle/grid';
 
 const { ALLY, ENEMY } = ParticipantSide;
 

@@ -5,9 +5,9 @@ import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { campaignKeys } from '../keys';
-import { useUpdateCampaignRules } from '../useCampaignRules';
 
-import { setSystemPreloader } from '@/lib/utils/rules/systems/preload';
+import { useUpdateCampaignRules } from '@/lib/hooks/campaigns/rules/useCampaignRules';
+import { setSystemPreloader } from '@/lib/utils/rules/systems/composition/preload';
 
 const update = vi.hoisted(() => vi.fn());
 

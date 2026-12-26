@@ -2,9 +2,9 @@ import Link from 'next/link';
 
 import { HudPanel, HudTileArt } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
-import type { Translator } from '@/lib/i18n/translator';
+import type { Translator } from '@/lib/i18n/translate/translator';
 import { cn } from '@/lib/utils';
-import type { ActiveQuestSummary } from '@/types/quests';
+import type { ActiveQuestSummary } from '@/types/campaign/quests';
 
 const MAX_MARKS = 8;
 

@@ -12,7 +12,7 @@ import type {
     Translator,
 } from '@/lib/server/systems/kit/compendium';
 import { clamp } from '@/lib/utils/common/clamp';
-import { num } from '@/lib/utils/common/json-read';
+import { num } from '@/lib/utils/common/records/json-read';
 
 const SIGNED = /^([+-]\d+)$/;
 

@@ -1,7 +1,7 @@
 import { hasCondition } from './query';
 
 import { isActive } from '@/lib/utils/abilities/engine/core/participants';
-import { wallsAllowSight } from '@/lib/utils/battle/grid/sight';
+import { wallsAllowSight } from '@/lib/utils/battle/grid/reach/sight';
 import { sightEnvOf } from '@/lib/utils/battle/vision/light-sources';
 import {
     isRevealed,
@@ -9,7 +9,7 @@ import {
     type SightEnv,
 } from '@/lib/utils/battle/vision/sight';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 export function seesFrightSource(
     map: BattleMapConfig | null | undefined,

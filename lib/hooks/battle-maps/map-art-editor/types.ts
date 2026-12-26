@@ -3,7 +3,7 @@ import type {
     MapArtScene,
     MapArtStamp,
     OpeningKind,
-} from '@/types/battle-map';
+} from '@/types/maps/battle-map';
 import type { LogLine } from '@/types/text';
 
 export type ArtTool =

@@ -1,8 +1,8 @@
 import { z } from 'zod';
 
-import { ITEM_LIMITS } from '@/lib/constants/artifacts';
-import { boundedRecord } from '@/lib/utils/common/bounded-record';
-import type { SpecialItem } from '@/types/inventory';
+import { ITEM_LIMITS } from '@/lib/constants/content/artifacts';
+import { boundedRecord } from '@/lib/utils/common/records/bounded-record';
+import type { SpecialItem } from '@/types/characters/inventory';
 
 const id = z.string().max(100);
 

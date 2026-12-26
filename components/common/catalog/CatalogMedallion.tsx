@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { EntityIcon } from '@/components/common/entity/EntityIcon';
+import { EntityIcon } from '@/components/common/entity/images/EntityIcon';
 
 export function CatalogMedallion({
     src,

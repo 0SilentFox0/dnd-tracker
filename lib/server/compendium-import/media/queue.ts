@@ -1,4 +1,3 @@
-import type { PlannedWrite } from '../plan';
 import {
     MEDIA_LIMITS,
     mediaIdOf,
@@ -8,15 +7,16 @@ import {
     type MediaRef,
 } from './types';
 
+import type { PlannedWrite } from '@/lib/server/compendium-import/plan/plan';
 import type {
     MediaPlanSummary,
     MediaProgress,
-} from '@/types/compendium-import';
+} from '@/types/content/compendium-import';
 export type {
     MediaPlanSummary,
     MediaProgress,
     MediaReportState,
-} from '@/types/compendium-import';
+} from '@/types/content/compendium-import';
 
 type QueueWrite = Pick<PlannedWrite, 'kind' | 'localId' | 'nested' | 'media'>;
 

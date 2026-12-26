@@ -9,7 +9,7 @@ import {
 import type {
     CompendiumReport,
     MediaProgress,
-} from '@/types/compendium-import';
+} from '@/types/content/compendium-import';
 
 const progress = (
     saved: number,

@@ -5,7 +5,7 @@ import { Minus, Plus, Shield, Swords } from 'lucide-react';
 
 import { SideToggle } from './SideToggle';
 
-import { EntityIcon } from '@/components/common/entity/EntityIcon';
+import { EntityIcon } from '@/components/common/entity/images/EntityIcon';
 import { HudButton, HudIconButton } from '@/components/hud';
 import { Button } from '@/components/ui/button';
 import {
@@ -14,11 +14,11 @@ import {
     TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { ParticipantSide } from '@/lib/constants/battle';
-import { clampUnitQuantity, UNIT_QUANTITY } from '@/lib/constants/battle-units';
-import { useText } from '@/lib/i18n/use-text';
+import { clampUnitQuantity, UNIT_QUANTITY } from '@/lib/constants/battle/units';
+import { useText } from '@/lib/i18n/react/use-text';
 import { cn } from '@/lib/utils';
-import { round1 } from '@/lib/utils/common/format';
-import type { EntityStats } from '@/types/battle-setup';
+import { round1 } from '@/lib/utils/common/format/format';
+import type { EntityStats } from '@/types/battle/setup';
 import type { LogLine } from '@/types/text';
 
 export interface CatalogActions {

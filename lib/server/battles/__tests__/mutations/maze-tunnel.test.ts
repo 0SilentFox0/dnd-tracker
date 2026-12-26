@@ -16,17 +16,17 @@ import {
     withMap,
 } from '@/lib/utils/battle/modes/maze/__tests__/fixtures';
 import { MAZE_TEXTS } from '@/lib/utils/battle/modes/maze/texts';
-import { isReserved } from '@/lib/utils/battle/participant/reserve';
+import { isReserved } from '@/lib/utils/battle/participant/presence/reserve';
 import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { buildSnapshotState } from '@/lib/utils/battle/store';
-import { checkVictoryConditions as checkVictory } from '@/lib/utils/battle/turn/victory';
+import { checkVictoryConditions as checkVictory } from '@/lib/utils/battle/turn/victory/victory';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleParticipant } from '@/types/battle';
 import type {
     BattleMapConfig,
     GridPoint,
     MazeConfig,
-} from '@/types/battle-grid';
+} from '@/types/battle/grid';
 
 const checkVictoryConditions = (
     order: BattleParticipant[],

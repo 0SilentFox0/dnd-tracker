@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
-import { patchBattleSchema } from '@/lib/server/battles/record-schemas';
-import { updateCharacterSchema } from '@/lib/server/characters/core/update-character-schema';
+import { patchBattleSchema } from '@/lib/server/battles/record/schemas';
+import { updateCharacterSchema } from '@/lib/server/characters/core/input/update-character-schema';
 import { CONTENT_RESOURCES } from '@/lib/server/content/resources';
 import { RulesetPatchSchema } from '@/lib/utils/rules/schema';
 

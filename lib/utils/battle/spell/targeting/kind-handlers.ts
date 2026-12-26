@@ -1,10 +1,10 @@
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import {
     isActive,
     isTargetable,
 } from '@/lib/utils/abilities/engine/core/participants';
 import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
-import { sightedTargets } from '@/lib/utils/battle/grid/sight';
+import { sightedTargets } from '@/lib/utils/battle/grid/reach/sight';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
 import type { TargetingCtx } from '@/lib/utils/battle/spell/targeting/context';
 import { inReachOf } from '@/lib/utils/battle/spell/targeting/healing';

@@ -17,13 +17,13 @@ const ALLOWED: Record<string, string> = {
         'withActiveEffects itself; its callers are checked',
     'lib/server/battles/participant/from-character/resources.ts':
         'new participant',
-    'lib/utils/battle/participant/from-unit.ts': 'new participant',
+    'lib/utils/battle/participant/sources/from-unit.ts': 'new participant',
     'lib/utils/battle/summon/phantom-summon.ts': 'new participant',
     'lib/utils/battle/store/split-participant.ts': 'storage shape',
-    'lib/utils/battle/modes/maze/illusion-mask.ts': 'player view',
-    'lib/utils/battle/view/redact-participants.ts': 'player view',
+    'lib/utils/battle/modes/maze/visibility/illusion-mask.ts': 'player view',
+    'lib/utils/battle/view/redaction/redact-participants.ts': 'player view',
     'lib/utils/battle/pipeline/player-order.ts': 'player view',
-    'lib/utils/battle/view/player-fields.ts': 'field visibility table',
+    'lib/utils/battle/view/redaction/player-fields.ts': 'field visibility table',
 };
 
 const lossy = (text: string) => lossyEffectWrites('x.ts', text).length;

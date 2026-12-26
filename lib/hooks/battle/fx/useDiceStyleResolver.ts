@@ -3,11 +3,11 @@
 import { useCallback, useMemo } from 'react';
 
 import { useCampaignDiceStyles } from '@/lib/hooks/account';
-import { useBattleSceneData } from '@/lib/hooks/battle/scene/useBattleScene';
+import { useBattleSceneData } from '@/lib/hooks/battle/scene/context/useBattleScene';
 import type { DiceThrowSpec } from '@/lib/utils/battle/fx/dice';
 import { styleDice } from '@/lib/utils/battle/fx/dice';
 import { diceOwnerResolver } from '@/lib/utils/dice-style';
-import type { DiceStyle } from '@/types/dice-style';
+import type { DiceStyle } from '@/types/media/dice-style';
 
 export function useDiceStyleResolver() {
     const { campaignId, battle } = useBattleSceneData();

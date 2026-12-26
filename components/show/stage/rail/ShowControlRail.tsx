@@ -9,7 +9,7 @@ import { ShowLayerPanel } from '@/components/show/stage/live/ShowLayerPanel';
 import { ShowDeckStrip } from '@/components/show/stage/ShowDeckStrip';
 import { type LayerPanelModel, type ShowControl, useDeck } from '@/lib/hooks/show';
 import { cn } from '@/lib/utils';
-import type { ShowState } from '@/types/show';
+import type { ShowState } from '@/types/media/show';
 
 export function ShowControlRail({
     campaignId,

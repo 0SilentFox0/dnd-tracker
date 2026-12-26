@@ -2,8 +2,8 @@ import { describe, expect } from 'vitest';
 
 import { bookExample, CANON, LEGACY, NO_RNG } from './book-example';
 
+import { winChanceFor } from '@/systems/wfrp/rules/combat/damage/win-chance';
 import { resolveOpposed } from '@/systems/wfrp/rules/combat/opposed';
-import { winChanceFor } from '@/systems/wfrp/rules/combat/win-chance';
 
 const opposed = (
     attackerTarget: number,

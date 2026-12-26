@@ -4,7 +4,7 @@ import {
     layerVisible,
     publicSlideFace,
 } from '@/lib/utils/show/layers/visibility';
-import type { Slide } from '@/types/show';
+import type { Slide } from '@/types/media/show';
 
 const slide: Slide = {
     id: 'slide-0001',

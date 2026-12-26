@@ -1,5 +1,5 @@
 import type { SystemUi } from '@/components/systems/types';
-import type { AddonBuilder } from '@/lib/utils/rules/systems/compose';
+import type { AddonBuilder } from '@/lib/utils/rules/systems/composition/compose';
 
 const Section = () => null;
 

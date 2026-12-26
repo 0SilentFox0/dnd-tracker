@@ -1,11 +1,10 @@
-import type { ComputeHitDamageResult } from './compute';
-
-import { dynamicTextRef, textRef } from '@/lib/i18n/text-ref';
+import { dynamicTextRef, textRef } from '@/lib/i18n/translate/text-ref';
 import { counterActionType } from '@/lib/utils/battle/action-types';
 import {
     type CritFlavor,
     critNameRef,
-} from '@/lib/utils/battle/attack/critical';
+} from '@/lib/utils/battle/attack/crit/critical';
+import type { ComputeHitDamageResult } from '@/lib/utils/battle/attack/process/hit/compute';
 import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
 import { newBattleAction } from '@/lib/utils/battle/common/new-action';
 import { lineText, logFields } from '@/lib/utils/battle/log/lines';
@@ -13,8 +12,8 @@ import { immunityNote } from '@/lib/utils/battle/resistance';
 import type { AttackRollResult } from '@/lib/utils/battle/types/attack';
 import type { Ruleset } from '@/lib/utils/rules';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
-import type { BattleAction } from '@/types/battle-actions';
-import type { CriticalEffect } from '@/types/battle-crits';
+import type { BattleAction } from '@/types/battle/actions';
+import type { CriticalEffect } from '@/types/battle/crits';
 import type { LogLine } from '@/types/text';
 
 const critDetails = (effect: CriticalEffect, flavor?: CritFlavor) => ({

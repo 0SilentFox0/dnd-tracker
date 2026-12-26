@@ -11,7 +11,7 @@ import { assertUnchanged } from '@/lib/server/content/assert-unchanged';
 import { ContentError } from '@/lib/server/content/errors';
 import { notifyCharacterOwners } from '@/lib/server/notifications/notify';
 import { systemServerOf } from '@/lib/server/systems/lookup';
-import { resolveAvatarForPersistence } from '@/lib/supabase/avatar-storage';
+import { resolveAvatarForPersistence } from '@/lib/supabase/storage/avatar-storage';
 import {
     levelNotificationEvents,
     spellNotificationEvents,
@@ -21,7 +21,7 @@ import {
     columnViewDto,
     flattenStoredColumns,
     withColumnView,
-} from '@/lib/utils/rules/systems/column-view';
+} from '@/lib/utils/rules/systems/columns/column-view';
 
 /** These fields change by comparison with what is stored, so the row is read again under the lock */
 const COMPARED_FIELDS = [

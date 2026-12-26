@@ -2,7 +2,7 @@ import type { Prisma } from '@prisma/client';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
-import type { BattleMapSaveInput } from '@/lib/schemas/battle-maps';
+import type { BattleMapSaveInput } from '@/lib/schemas/maps/battle-maps';
 import { removeUnreferencedBackgrounds } from '@/lib/server/battle-maps/background-cleanup';
 import { saveMapTx } from '@/lib/server/battle-maps/library-service';
 import { ContentError } from '@/lib/server/content/errors';
@@ -18,8 +18,8 @@ import {
     mapIdOf,
     type TerrainOwner,
 } from '@/lib/server/terrain/owner';
-import { toInputJsonObject } from '@/lib/utils/common/json';
-import type { TerrainArtRecord, TerrainScene } from '@/types/terrain';
+import { toInputJsonObject } from '@/lib/utils/common/records/json';
+import type { TerrainArtRecord, TerrainScene } from '@/types/maps/terrain';
 
 const EMPTY: TerrainArtRecord = {
     scene: null,

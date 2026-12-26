@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { MAX_SOUND_SECONDS } from '@/lib/constants/soundboard';
+import { MAX_SOUND_SECONDS } from '@/lib/constants/media/soundboard';
 
 export type RecorderState = 'idle' | 'recording' | 'ready' | 'denied' | 'error';
 

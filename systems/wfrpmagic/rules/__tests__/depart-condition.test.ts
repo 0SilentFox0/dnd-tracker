@@ -4,12 +4,12 @@ import { caster } from './fixtures';
 
 import { ParticipantSide } from '@/lib/constants/battle';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
-import { applyDepartCondition } from '@/lib/utils/battle/spell/cast/depart-condition';
+import { applyDepartCondition } from '@/lib/utils/battle/spell/cast/movement/depart-condition';
 import type { SpellCastState } from '@/lib/utils/battle/spell/cast/state';
 import { conditionLevel } from '@/systems/wfrp/rules/conditions/levels';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
+import type { BattleMapConfig, GridPoint } from '@/types/battle/grid';
 
 const map: BattleMapConfig = { cols: 20, rows: 10, background: null, opacity: 0.3 };
 

@@ -1,6 +1,6 @@
 import { DmAiPageClient } from './page-client';
 
-import { CampaignKind } from '@/lib/constants/campaigns';
+import { CampaignKind } from '@/lib/constants/campaign/campaigns';
 import { requireCampaignDM } from '@/lib/server/campaigns/access';
 
 export default async function DmAiPage({

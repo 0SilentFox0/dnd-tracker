@@ -13,7 +13,7 @@ import { FORBIDDEN_CONDITIONS, spellIssues, unitSpellIssues } from './spells';
 import { unitIssues } from './units';
 
 import '@/lib/utils/rules/systems/registry';
-import { isRecord } from '@/lib/utils/common/is-record';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 import {
     coerceRecord,
     IMPORT_SPECS,

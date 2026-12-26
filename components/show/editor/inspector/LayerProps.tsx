@@ -6,14 +6,14 @@ import { RefreshCw } from 'lucide-react';
 import { HudSegmented } from '@/components/hud';
 import { HudToolTile } from '@/components/hud/tool/HudToolTile';
 import { SelectField } from '@/components/ui/select-field';
-import { APPEARS } from '@/lib/constants/show';
+import { APPEARS } from '@/lib/constants/media/show';
 import type { LayerEditing } from '@/lib/hooks/show';
 import type {
     EffectIntensity,
     RevealCover,
     ShowMediaOption,
     SlideLayer,
-} from '@/types/show-layers';
+} from '@/types/media/show-layers';
 
 export interface LayerPropsProps {
     layer: SlideLayer;

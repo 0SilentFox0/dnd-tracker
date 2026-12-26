@@ -16,7 +16,7 @@ import type { SpellEffect } from '@/lib/utils/spells/model/schema';
 import { runEscape } from '@/systems/d20/rules/actions/grapple';
 import { bestSaveAbility } from '@/systems/d20/rules/saves/roll-save';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const map: BattleMapConfig = {
     cols: 20,

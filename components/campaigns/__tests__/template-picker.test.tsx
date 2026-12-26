@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { TemplatePicker } from '@/components/campaigns/templates/TemplatePicker';
-import type { TemplateCard } from '@/types/campaigns';
+import type { TemplateCard } from '@/types/campaign/campaigns';
 
 const card = (id: string, name: string): TemplateCard => ({
     id,

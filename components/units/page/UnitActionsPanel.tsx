@@ -4,8 +4,8 @@ import { useTranslations } from 'next-intl';
 import { Swords, Target } from 'lucide-react';
 
 import { SectionHeading } from '@/components/rich-page/profile/SectionHeading';
-import { signed } from '@/lib/utils/common/format';
-import type { UnitCardModel } from '@/lib/utils/units/card-model';
+import { signed } from '@/lib/utils/common/format/format';
+import type { UnitCardModel } from '@/lib/utils/units/view/card-model';
 
 export function UnitActionsPanel({ card }: { card: UnitCardModel }) {
     const t = useTranslations('units.view.actions');

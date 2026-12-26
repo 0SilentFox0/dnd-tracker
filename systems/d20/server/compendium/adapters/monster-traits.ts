@@ -10,7 +10,7 @@ import {
 } from '@/lib/server/systems/kit/compendium';
 import { getAbilityModifier } from '@/lib/utils/common/calculations';
 import { clamp } from '@/lib/utils/common/clamp';
-import { array, object, str } from '@/lib/utils/common/json-read';
+import { array, object, str } from '@/lib/utils/common/records/json-read';
 import { allConditionKeys } from '@/lib/utils/rules/systems/lookup';
 
 const DAMAGE_TYPES = new Set([

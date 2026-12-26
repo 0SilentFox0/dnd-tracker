@@ -12,7 +12,7 @@ import { WeaponOverrideEditor } from './WeaponOverrideEditor';
 
 import { EffectCard } from '@/components/abilities/flow/EffectCard';
 import { NESTED_KINDS } from '@/components/spells/form/effects/EffectListEditor';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { newEffect } from '@/lib/utils/abilities/editor';
 import type { Effect, EffectKind } from '@/lib/utils/abilities/schema';
 import type { SpellOnlyKind } from '@/lib/utils/spells/editor/spell-only';

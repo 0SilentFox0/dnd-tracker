@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import { HudSection } from '@/components/hud/form';
 import { HudCard } from '@/components/hud/page';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import type { XpBudgetResult } from '@/lib/utils/battle/balance/xp-budget';
 
 interface XpBalanceSummaryProps {

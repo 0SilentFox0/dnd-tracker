@@ -29,7 +29,7 @@ vi.mock('@/lib/server/battles/mutations/start/start-fair-scaling', () => ({
             }))
     ),
 }));
-vi.mock('@/lib/server/battles/participant-sources', () => ({
+vi.mock('@/lib/server/battles/record/participant-sources', () => ({
     assertJoinGuards: mocks.assertJoinGuards,
 }));
 vi.mock('@/lib/server/battles/participant/from-character', () => ({

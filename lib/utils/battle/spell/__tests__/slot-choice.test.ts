@@ -5,8 +5,8 @@ import { rowLines } from '@/lib/utils/battle/log/__tests__/event-text';
 import {
     computeSpellPower,
     spellAttackBonus,
-} from '@/lib/utils/battle/spell/power';
-import { resolveChosenSlot } from '@/lib/utils/battle/spell/slot';
+} from '@/lib/utils/battle/spell/numbers/power';
+import { resolveChosenSlot } from '@/lib/utils/battle/spell/source/slot';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleParticipant } from '@/types/battle';
 

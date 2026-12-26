@@ -11,17 +11,17 @@ import { assertBindingsAvailable } from './bindings';
 
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { SCENARIO_MAX_CONTENT_BYTES } from '@/lib/constants/scenario';
+import { SCENARIO_MAX_CONTENT_BYTES } from '@/lib/constants/campaign/scenario';
 import { prisma } from '@/lib/db';
-import { scenarioContentSchema } from '@/lib/schemas/scenario';
+import { scenarioContentSchema } from '@/lib/schemas/campaign/scenario';
 import { notifyRevealForContentChange } from '@/lib/server/acquaintances/reveal';
 import { assertCan } from '@/lib/server/content/access';
 import { ContentError, parseInput } from '@/lib/server/content/errors';
 import { withCampaignRuntimeWrite } from '@/lib/server/content/write';
 import { markContentDirty } from '@/lib/server/content/write-context';
-import type { Actor } from '@/lib/utils/api/actor';
+import type { Actor } from '@/lib/utils/api/access/actor';
 import type { SummaryInputPage } from '@/lib/utils/scenario/summary/input';
-import type { ScenarioContent } from '@/types/scenario';
+import type { ScenarioContent } from '@/types/campaign/scenario';
 
 type Checked = { content: ScenarioContent; stored: ScenarioContent };
 

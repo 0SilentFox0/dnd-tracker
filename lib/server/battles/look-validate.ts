@@ -1,7 +1,7 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { lightsOutsideMap, lookOutsideMap } from '@/lib/utils/battle/look/bounds';
 import { rejectAction } from '@/lib/utils/battle/store';
-import type { BattleMapConfig, MapLight, MapLook } from '@/types/battle-grid';
+import type { BattleMapConfig, MapLight, MapLook } from '@/types/battle/grid';
 
 type Size = Pick<BattleMapConfig, 'cols' | 'rows'>;
 

@@ -1,7 +1,6 @@
 import { editionOf } from '../edition';
 import { qualityFast } from '../equipment/quality-effects';
 import { ATTACK_SLOT } from '../slots';
-import { canonWeaponUse } from './weapon-use';
 
 import { AttackType } from '@/lib/constants/battle';
 import {
@@ -12,6 +11,7 @@ import {
 import { rollDie } from '@/lib/utils/common/dice';
 import type { Rng } from '@/lib/utils/common/rng';
 import type { InitiativeScore } from '@/lib/utils/rules/systems/types';
+import { canonWeaponUse } from '@/systems/wfrp/rules/combat/weapons/use';
 import type { BattleParticipant } from '@/types/battle';
 
 const INITIATIVE_DIE = 10;

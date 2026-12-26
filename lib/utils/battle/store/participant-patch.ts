@@ -3,8 +3,8 @@ import {
     type ModuleCombatStat,
 } from '@/lib/utils/battle/combat-stats';
 import { MAP_MODE_REGISTRY } from '@/lib/utils/battle/modes/registry';
-import { asRecord } from '@/lib/utils/common/json';
-import { stableStringify } from '@/lib/utils/common/stable-stringify';
+import { asRecord } from '@/lib/utils/common/records/json';
+import { stableStringify } from '@/lib/utils/common/records/stable-stringify';
 import type { BattleParticipantPatch } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';
 

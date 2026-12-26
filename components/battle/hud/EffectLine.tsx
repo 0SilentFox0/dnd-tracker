@@ -9,8 +9,8 @@ import {
     TooltipContent,
     TooltipTrigger,
 } from '@/components/ui/tooltip';
-import { useText } from '@/lib/i18n/use-text';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useText } from '@/lib/i18n/react/use-text';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { cn } from '@/lib/utils';
 import { effectName } from '@/lib/utils/battle/common/terms';
 import { type DisplayEffect, effectSummary } from '@/lib/utils/battle/view';

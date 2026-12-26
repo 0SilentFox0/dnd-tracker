@@ -18,9 +18,9 @@ import {
 import { CAMPAIGN_ACTIONS } from '@/lib/server/assistant/actions/campaign';
 import { CHARACTER_ACTIONS } from '@/lib/server/assistant/actions/characters';
 import { createActionCatalog } from '@/lib/server/assistant/catalog';
-import { createAssistantExecutor } from '@/lib/server/assistant/execute';
-import { readDeletionReceipt } from '@/lib/server/assistant/receipts';
-import { readReceipt } from '@/lib/server/assistant/receipts';
+import { createAssistantExecutor } from '@/lib/server/assistant/execution/execute';
+import { readDeletionReceipt } from '@/lib/server/assistant/execution/receipts';
+import { readReceipt } from '@/lib/server/assistant/execution/receipts';
 import type {
     ActionExecutionContext,
     AssistantCaller,
@@ -40,7 +40,7 @@ import { manifestTracker } from '@/scripts/constructor/assistant-check/manifest'
 vi.mock('@/lib/pusher/server', () => ({
     pusherServer: { trigger: vi.fn(async () => {}) },
 }));
-vi.mock('@/lib/server/assistant/runtime-effects', () => ({
+vi.mock('@/lib/server/assistant/execution/runtime-effects', () => ({
     ASSISTANT_EFFECT_HANDLERS: {},
 }));
 vi.mock('@/lib/cache/campaign-list', () => ({

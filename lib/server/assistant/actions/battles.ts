@@ -8,7 +8,7 @@ import {
 } from './battle-actions';
 
 import 'server-only';
-import { getTranslator } from '@/lib/i18n/translator';
+import { getTranslator } from '@/lib/i18n/translate/translator';
 import {
     admitBattleAction,
     prepareBattleAction,

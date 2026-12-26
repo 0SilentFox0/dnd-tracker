@@ -1,7 +1,7 @@
-import { ENGAGEMENT_FRESH } from '../combat/engagement';
 import { wfrpState, withWfrpState } from '../state';
 
 import type { TurnHook, TurnHookCtx } from '@/lib/utils/rules/systems/types';
+import { ENGAGEMENT_FRESH } from '@/systems/wfrp/rules/combat/movement/engagement';
 
 /** Each round start wears the attack journal down: an engagement untouched for a whole round lapses (p163) */
 export const wfrpEngagementAge: TurnHook<TurnHookCtx> = ({ participants }) => ({

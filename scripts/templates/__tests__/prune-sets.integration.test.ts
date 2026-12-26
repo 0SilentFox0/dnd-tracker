@@ -29,7 +29,7 @@ vi.mock('@/lib/cache/tags', async (orig) => ({
     invalidateAllReference: vi.fn(),
 }));
 
-import { importPack } from '../lib/import-pack';
+import { importPack } from '@/scripts/templates/lib/import/pack';
 
 const marker = `prunesets-${randomUUID()}`;
 

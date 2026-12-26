@@ -9,7 +9,7 @@ import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rule
 import type { ResolveAttackCtx } from '@/lib/utils/rules/systems/types';
 import { resolveD20Attack } from '@/systems/d20/rules/attack';
 import type { BattleAttack } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const flagged = (flag: 'critImmunity' | 'autoCritAdjacent') =>
     resolved({

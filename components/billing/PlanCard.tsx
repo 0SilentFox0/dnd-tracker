@@ -8,7 +8,7 @@ import {
     type PlanId,
     type PriceCurrency,
     TRIAL_DAYS,
-} from '@/lib/constants/plans';
+} from '@/lib/constants/platform/plans';
 import { cn } from '@/lib/utils';
 import { isPaidPlan } from '@/lib/utils/billing/plan';
 import { priceMajor } from '@/lib/utils/billing/plan-display';

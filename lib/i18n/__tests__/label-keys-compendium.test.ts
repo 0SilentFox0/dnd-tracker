@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import { expectLabelKeys } from '../test/label-keys';
 
-import { COMPENDIUM_ERROR_KEYS } from '@/lib/constants/compendium-import';
+import { COMPENDIUM_ERROR_KEYS } from '@/lib/constants/content/compendium-import';
 import {
     COMPENDIUM_KINDS,
     COMPENDIUM_REF_KINDS,

@@ -10,9 +10,9 @@ import {
     deleteCharacterToken,
 } from '@/lib/api/characters';
 import { useCrudMutation } from '@/lib/hooks/common';
-import type { CreateTokenInput } from '@/lib/schemas/character-tokens';
-import type { CharacterSheet } from '@/types/character-sheet';
-import type { CharacterToken } from '@/types/character-tokens';
+import type { CreateTokenInput } from '@/lib/schemas/characters/tokens';
+import type { CharacterSheet } from '@/types/characters/sheet';
+import type { CharacterToken } from '@/types/characters/tokens';
 
 export function useCharacterTokens(campaignId: string, characterId: string) {
     const t = useTranslations('characterProfile.tokens');

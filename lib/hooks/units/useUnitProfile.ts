@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { unitKeys } from './keys';
 
 import { getUnitProfile } from '@/lib/api/unit-profile';
-import { LOCATION_PAGE_STALE_MS } from '@/lib/constants/world';
+import { LOCATION_PAGE_STALE_MS } from '@/lib/constants/campaign/world';
 
 export function useUnitProfile(campaignId: string, unitId: string) {
     return useQuery({

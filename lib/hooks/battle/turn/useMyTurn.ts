@@ -3,9 +3,9 @@
 import { ParticipantSourceType } from '@/lib/constants/battle';
 import { useAttackWizard } from '@/lib/hooks/battle/attack/useAttackWizard';
 import { useQuickAttack } from '@/lib/hooks/battle/attack/useQuickAttack';
+import { useBattleSceneData } from '@/lib/hooks/battle/scene/context/useBattleScene';
 import { useAuraZones } from '@/lib/hooks/battle/scene/useAuraZones';
 import { useBattleRules } from '@/lib/hooks/battle/scene/useBattleRules';
-import { useBattleSceneData } from '@/lib/hooks/battle/scene/useBattleScene';
 import { useKnownSpells } from '@/lib/hooks/battle/spells/useBattleSpellLibrary';
 import {
     useBonusSpells,
@@ -19,7 +19,7 @@ import { usePlayerTurn } from '@/lib/hooks/battle/turn/usePlayerTurn';
 import { canSecondaryAttack } from '@/lib/utils/battle/attack/secondary-attack';
 import { turnAllowsAttack } from '@/lib/utils/battle/flows';
 import { hasFreeReady } from '@/lib/utils/battle/participant/ability-block';
-import { movableZonesOf } from '@/lib/utils/battle/spell/movable-zones';
+import { movableZonesOf } from '@/lib/utils/battle/spell/zones/movable-zones';
 import { canCastAnySpell, usableAbilities } from '@/lib/utils/battle/view';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BattleParticipant } from '@/types/battle';

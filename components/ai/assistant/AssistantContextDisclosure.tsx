@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
-import { AI_LIMITS } from '@/lib/constants/ai';
+import { AI_LIMITS } from '@/lib/constants/platform/ai';
 import type { useAssistantContext } from '@/lib/hooks/ai';
 
 type Context = ReturnType<typeof useAssistantContext>;

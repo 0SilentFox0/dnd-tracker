@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import '@/lib/server/systems/registry';
 import { D6POOL_RESOLVED } from '@/lib/__tests__/fixtures/d6pool/definition';
-import { critRulesOf } from '@/lib/utils/battle/attack/crit-rules';
+import { critRulesOf } from '@/lib/utils/battle/attack/crit/rules';
 import { parseRules } from '@/lib/utils/rules/schema';
 import * as systems from '@/lib/utils/rules/systems';
 

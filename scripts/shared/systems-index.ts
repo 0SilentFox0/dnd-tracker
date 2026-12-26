@@ -77,7 +77,7 @@ export const ROOT_SPECS: readonly RootSpec[] = [
         ],
     },
     {
-        file: 'lib/constants/content-kinds.ts',
+        file: 'lib/constants/content/kinds.ts',
         blocks: [
             {
                 layer: metaLayer,

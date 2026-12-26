@@ -4,8 +4,8 @@ import { moraleCapOf, redactMoraleSlot } from '../rules/cap';
 
 import { ParticipantSide } from '@/lib/constants/battle';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
-import { redactParticipantsForViewer } from '@/lib/utils/battle/view/redact-participants';
-import { PLAYER_VIEWER } from '@/lib/utils/battle/view/visibility';
+import { redactParticipantsForViewer } from '@/lib/utils/battle/view/redaction/redact-participants';
+import { PLAYER_VIEWER } from '@/lib/utils/battle/view/redaction/visibility';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { MORALE } from '@/systems/morale/rules/participant-ext';
 

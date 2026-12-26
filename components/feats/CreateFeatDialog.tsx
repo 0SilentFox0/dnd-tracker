@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 
 import { NameOnlyCreateDialog } from '@/components/common/dialogs/NameOnlyCreateDialog';
-import type { FeatEntryForm } from '@/types/feats';
+import type { FeatEntryForm } from '@/types/content/feats';
 
 const emptyFeat = (name: string): FeatEntryForm => ({
     name,

@@ -1,4 +1,4 @@
-import { DAY_MS } from '@/lib/constants/time';
+import { DAY_MS } from '@/lib/constants/platform/time';
 import { prisma } from '@/lib/db';
 
 const ACCESS_RETENTION_DAYS = 180;

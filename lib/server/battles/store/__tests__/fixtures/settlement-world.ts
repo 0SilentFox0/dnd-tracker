@@ -14,7 +14,7 @@ import type {
 } from '@/lib/utils/battle/store/types';
 import type { Ruleset } from '@/lib/utils/rules';
 import type { BattleParticipant } from '@/types/battle';
-import type { SpecialItem } from '@/types/inventory';
+import type { SpecialItem } from '@/types/characters/inventory';
 
 type Character = { id: string; experience: number; resources: unknown };
 

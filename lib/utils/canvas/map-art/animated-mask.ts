@@ -4,7 +4,7 @@ import { gridOf } from '@/lib/utils/battle/grid/geometry';
 import { UNIT } from '@/lib/utils/battle/grid/layout';
 import { bakePixelSize } from '@/lib/utils/battle/map-art/bake-size';
 import type { MapDims } from '@/lib/utils/battle/map-art/scene';
-import type { GridPoint } from '@/types/battle-grid';
+import type { GridPoint } from '@/types/battle/grid';
 
 export const FLOOR_MASK_PX = 16;
 

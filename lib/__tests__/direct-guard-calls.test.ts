@@ -69,18 +69,18 @@ const DIRECT: Record<string, [number, string]> = {
     'app/api/ops/series/route.ts': [1, ADMIN],
     'app/api/ops/summary/route.ts': [1, ADMIN],
     'app/api/ops/test-notify/route.ts': [1, ADMIN],
-    'lib/ai/context-http.ts': [1, OWN_CATCH],
+    'lib/ai/context/http.ts': [1, OWN_CATCH],
     'lib/server/admin/run-user-action.ts': [1, ADMIN],
     'lib/server/assistant/http.ts': [2, OWN_CATCH],
     'lib/server/battle-maps/library-access.ts': [1, HELPER],
     'lib/server/battles/http.ts': [1, OWN_CATCH],
     'lib/server/scenario/read-scenario.ts': [1, OWN_CATCH],
-    'lib/server/characters/core/read-sheet.ts': [
+    'lib/server/characters/core/read/sheet.ts': [
         1,
         'asks only when no actor is given',
     ],
     'lib/server/races/read-races.ts': [1, 'asks only when no actor is given'],
-    'lib/server/world/trail-handlers.ts': [
+    'lib/server/world/travel/trail-handlers.ts': [
         1,
         'the wrapper would add a second function over the length limit',
     ],

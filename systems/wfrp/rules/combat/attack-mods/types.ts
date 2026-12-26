@@ -1,7 +1,7 @@
 import type { EditionProfile } from '../../edition';
-import type { WfrpAttackMods } from '../../percentile/fortune';
 
 import type { ResolveAttackCtx } from '@/lib/utils/rules/systems/types';
+import type { WfrpAttackMods } from '@/systems/wfrp/rules/percentile/fortune/fortune';
 
 export interface AttackModCtx {
     ctx: ResolveAttackCtx;

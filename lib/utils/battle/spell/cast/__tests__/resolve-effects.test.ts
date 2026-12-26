@@ -13,7 +13,7 @@ import type {
 import { initialRules } from '@/lib/utils/rules/initial-rules';
 import { parseRules } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
+import type { BattleMapConfig, GridPoint } from '@/types/battle/grid';
 
 const rules = parseRules(initialRules({ key: 'dnd5e' }));
 

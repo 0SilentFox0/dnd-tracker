@@ -9,12 +9,12 @@ import { SlideCaption } from '@/components/show/face/SlideCaption';
 import { SlideFace, type SlideFaceLive } from '@/components/show/face/SlideFace';
 import { PuzzleStage } from '@/components/show/puzzle/PuzzleStage';
 import { ShowWorldStage } from '@/components/show/world/ShowWorldStage';
-import { SLIDE_CROSSFADE_MS } from '@/lib/constants/show';
+import { SLIDE_CROSSFADE_MS } from '@/lib/constants/media/show';
 import { useSlideLayers } from '@/lib/hooks/show';
 import { cn } from '@/lib/utils';
 import { isSupabaseStorageUrl, toMediaUrl } from '@/lib/utils/common/image-url';
 import { stageMode, visibleSlide } from '@/lib/utils/show/player-view';
-import type { ShowState } from '@/types/show';
+import type { ShowState } from '@/types/media/show';
 
 const imageProps = (src: string) => ({
     src: toMediaUrl(src),

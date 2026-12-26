@@ -10,10 +10,10 @@ const notify = vi.hoisted(() => vi.fn());
 
 const refuse = vi.hoisted(() => () => Promise.reject(new Error('down')));
 
-vi.mock('@/lib/hooks/common/useNotify', () => ({
+vi.mock('@/lib/hooks/common/confirm/useNotify', () => ({
     useOptionalNotify: () => notify,
 }));
-vi.mock('@/lib/hooks/common/useConfirm', () => ({
+vi.mock('@/lib/hooks/common/confirm/useConfirm', () => ({
     useConfirm: () => () => Promise.resolve(true),
 }));
 vi.mock('@/lib/api/spells', async (original) => ({
@@ -41,8 +41,8 @@ vi.mock('@/lib/hooks/campaigns', () => ({
 }));
 
 import { useRacesList } from '@/lib/hooks/races/useRacesList';
-import { useSpellGroupActions } from '@/lib/hooks/spells/useSpellGroupActions';
-import { useSpellsList } from '@/lib/hooks/spells/useSpellsList';
+import { useSpellGroupActions } from '@/lib/hooks/spells/groups/useSpellGroupActions';
+import { useSpellsList } from '@/lib/hooks/spells/list/useSpellsList';
 import { useUnitsList } from '@/lib/hooks/units/useUnitsList';
 
 const wrapper = ({ children }: { children: ReactNode }) => (

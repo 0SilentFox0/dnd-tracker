@@ -1,10 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { reachable } from '../path';
-
-import type { MapBiome } from '@/lib/constants/map-biomes';
+import type { MapBiome } from '@/lib/constants/battle/map-biomes';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { placed, testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
+import { reachable } from '@/lib/utils/battle/grid/movement/path';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 
 const strider = (terrain?: MapBiome) =>

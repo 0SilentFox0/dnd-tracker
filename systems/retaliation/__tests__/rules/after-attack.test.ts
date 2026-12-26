@@ -17,7 +17,7 @@ import {
     retaliationsUsedOf,
 } from '@/systems/retaliation/rules/state';
 import type { BattleParticipant } from '@/types/battle';
-import type { CriticalEffect } from '@/types/battle-crits';
+import type { CriticalEffect } from '@/types/battle/crits';
 
 const rulesOf = (system: Ruleset['system']): Ruleset => ({
     ...DEFAULT_RULES,

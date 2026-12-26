@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { HERO_KINDS } from '@/lib/constants/hero-kinds';
+import { HERO_KINDS } from '@/lib/constants/characters/hero-kinds';
 import { type Ruleset } from '@/lib/utils/rules';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import { validateComposition } from '@/lib/utils/rules/systems/compose';
+import { validateComposition } from '@/lib/utils/rules/systems/composition/compose';
 
 const MODULE = 'heroscaling';
 

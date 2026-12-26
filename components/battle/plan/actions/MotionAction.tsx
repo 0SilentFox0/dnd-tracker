@@ -9,7 +9,7 @@ import { Slider } from '@/components/ui/slider';
 import {
     MAP_MOTION_DEFAULT_SPEED,
     MAP_MOTION_MAX_SPEED,
-} from '@/lib/constants/battle-motion';
+} from '@/lib/constants/battle/motion';
 
 export function MotionAction({ action, onChange }: ActionFormProps<'motion'>) {
     const t = useTranslations('battlePlan.editor');

@@ -20,7 +20,7 @@ import { FeatRow } from '@/components/feats/FeatRow';
 import { Button } from '@/components/ui/button';
 import { useCanEditContent } from '@/lib/hooks/common';
 import { useFeatsList } from '@/lib/hooks/feats';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 
 const featsBanner = (
     stats: ReturnType<typeof useFeatsList>['stats'],

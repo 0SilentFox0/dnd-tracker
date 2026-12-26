@@ -13,7 +13,7 @@ import {
     isLocalDevDatabaseEnv,
     singleConnectionDatabaseUrl,
 } from '@/lib/server/test-support/local-db';
-import { sessionDmActor } from '@/lib/utils/api/actor';
+import { sessionDmActor } from '@/lib/utils/api/access/actor';
 import { initialRules } from '@/lib/utils/rules/initial-rules';
 
 const raw = new PrismaClient({

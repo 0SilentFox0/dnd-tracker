@@ -20,7 +20,7 @@ import {
 
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { composition } from '@/lib/utils/rules/systems/catalog';
-import { CompositionError } from '@/lib/utils/rules/systems/compose';
+import { CompositionError } from '@/lib/utils/rules/systems/composition/compose';
 import { DEFAULT_ADVANCEMENT_RULES } from '@/systems/wfrpcareers/rules/advancement/rules';
 
 const item = <T>(schema: z.ZodType<T>, def: T): RulesItem<T> => ({

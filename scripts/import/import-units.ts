@@ -3,13 +3,13 @@ import * as path from 'path';
 
 import '@/lib/utils/rules/systems/registry';
 import { prisma } from '@/lib/db';
-import { importUnitsSchema } from '@/lib/schemas/units';
-import { loadRules } from '@/lib/server/campaigns/rules';
+import { importUnitsSchema } from '@/lib/schemas/content/units';
+import { loadRules } from '@/lib/server/campaigns/rules/rules';
 import { parseTable } from '@/lib/utils/content/import/table';
-import { importUnitsIntoCampaign } from '@/lib/utils/units/import-units';
-import { convertCSVRowToUnit } from '@/lib/utils/units/unit-parsing';
+import { importUnitsIntoCampaign } from '@/lib/utils/units/import/import-units';
+import { convertCSVRowToUnit } from '@/lib/utils/units/import/unit-parsing';
+import { assertSeedTarget } from '@/scripts/shared/db-target/seed-target';
 import { DEFAULT_CAMPAIGN_ID } from '@/scripts/shared/default-campaign';
-import { assertSeedTarget } from '@/scripts/shared/seed-target';
 import type { CSVUnitRow } from '@/types/import';
 
 async function main() {

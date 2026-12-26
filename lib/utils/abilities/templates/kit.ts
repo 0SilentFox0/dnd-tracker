@@ -6,7 +6,7 @@ import type {
     RecipeValues,
 } from './types';
 
-import { DAMAGE_ELEMENT_OPTIONS } from '@/lib/constants/damage';
+import { DAMAGE_ELEMENT_OPTIONS } from '@/lib/constants/battle/damage';
 import { newEffect } from '@/lib/utils/abilities/editor';
 import type { Effect, EffectKind, Trigger } from '@/lib/utils/abilities/schema';
 import { SPELL_EFFECT_TRIGGER } from '@/lib/utils/spells/editor/spell-only';

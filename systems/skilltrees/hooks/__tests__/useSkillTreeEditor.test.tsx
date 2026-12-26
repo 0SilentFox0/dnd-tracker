@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ConfirmContext } from '@/lib/hooks/common/confirm-context';
+import { ConfirmContext } from '@/lib/hooks/common/confirm/context';
 import { createMainSkill } from '@/systems/skilltrees/api/main-skills';
 import * as updateApi from '@/systems/skilltrees/api/skill-trees';
 import { useSkillTreeEditor } from '@/systems/skilltrees/hooks';

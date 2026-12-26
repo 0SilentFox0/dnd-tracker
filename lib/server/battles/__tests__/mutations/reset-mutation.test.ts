@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { context, participant } from './fixtures';
 
 import { resetMutation } from '@/lib/server/battles/mutations/reset/reset-mutation';
-import { withoutStartZones } from '@/lib/utils/battle/participant/reserve';
+import { withoutStartZones } from '@/lib/utils/battle/participant/presence/reserve';
 
 describe('reset mutation', () => {
     it('повертає бій у prepared, прибирає учасників і весь журнал', () => {

@@ -4,7 +4,7 @@ const persist = vi.hoisted(() =>
     vi.fn(async () => ({ ok: true, value: 'https://storage/icon.webp' }))
 );
 
-vi.mock('@/lib/supabase/artifact-icon-storage', () => ({
+vi.mock('@/lib/supabase/storage/artifact-icon-storage', () => ({
     resolveArtifactIconForPersistence: persist,
 }));
 

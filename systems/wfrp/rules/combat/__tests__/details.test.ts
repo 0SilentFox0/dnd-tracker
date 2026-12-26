@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { ACTION_SLOT } from '../../slots';
 import { wfrpActionDetails as hook } from '../details';
 
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import { percentileDice } from '@/lib/utils/battle/fx/dice';
 import { ruleSystemByKey } from '@/lib/utils/rules/systems';
 import type {

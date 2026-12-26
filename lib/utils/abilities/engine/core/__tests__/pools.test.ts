@@ -5,14 +5,14 @@ import {
     resolved,
     seq,
 } from '@/lib/utils/abilities/__tests__/fixtures';
-import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
+import { runAbilities } from '@/lib/utils/abilities/engine/core/run/run-abilities';
 import {
     poolAffordable,
     poolLeft,
     recordUse,
     resetUsage,
     withinCountLimits,
-} from '@/lib/utils/abilities/engine/core/usage';
+} from '@/lib/utils/abilities/engine/core/run/usage';
 import { abilityOptions, poolViews } from '@/lib/utils/battle/view';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleParticipant } from '@/types/battle';

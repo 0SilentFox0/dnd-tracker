@@ -13,7 +13,7 @@ import { RichTextEditor } from '@/components/scenario/editor/rich-text/RichTextE
 import { HiddenFileInput } from '@/components/ui/file-button';
 import { useOptionalNotify } from '@/lib/hooks/common';
 import { useAutoMentionIndex, useMentionSearch } from '@/lib/hooks/scenario';
-import type { RichDoc } from '@/types/scenario';
+import type { RichDoc } from '@/types/campaign/scenario';
 
 export function RichPageEditor({
     campaignId,

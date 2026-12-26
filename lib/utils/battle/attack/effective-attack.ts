@@ -1,5 +1,5 @@
 import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
-import { GRANTED_ATTACK_PREFIX } from '@/lib/utils/battle/participant/granted-attacks';
+import { GRANTED_ATTACK_PREFIX } from '@/lib/utils/battle/participant/sources/granted-attacks';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 
 const overrideOf = (p: BattleParticipant, attack: BattleAttack) => {

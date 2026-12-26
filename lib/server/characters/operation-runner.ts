@@ -10,11 +10,11 @@ import {
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { ContentError } from '@/lib/server/content/errors';
-import type { Actor } from '@/lib/utils/api/actor';
+import type { Actor } from '@/lib/utils/api/access/actor';
 import type { CampaignAccessResult } from '@/lib/utils/api/api-auth';
-import { handleApiError } from '@/lib/utils/api/error-handler';
-import { parseBody } from '@/lib/utils/api/parse-body';
-import { apiErrorSourceOf } from '@/lib/utils/api/translate-error';
+import { parseBody } from '@/lib/utils/api/request/parse-body';
+import { handleApiError } from '@/lib/utils/api/response/error-handler';
+import { apiErrorSourceOf } from '@/lib/utils/api/response/translate-error';
 
 export type CharacterOpCtx = {
     campaignId: string;

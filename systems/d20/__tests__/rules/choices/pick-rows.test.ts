@@ -10,7 +10,7 @@ import {
     spellPool,
     togglePick,
     withoutLastPick,
-} from '@/systems/d20/rules/choices/pick-rows';
+} from '@/systems/d20/rules/choices/options/pick-rows';
 import type { Choice } from '@/systems/d20/types/choices';
 
 const choice = (extra: Partial<Choice>): Choice => ({

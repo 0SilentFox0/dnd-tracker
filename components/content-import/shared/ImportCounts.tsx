@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl';
 
 import { IMPORT_STATUSES } from '@/lib/utils/content/import/kinds';
-import type { ImportReport } from '@/types/content-import';
+import type { ImportReport } from '@/types/content/import';
 
 export function ImportCounts({ report }: { report: ImportReport }) {
     const t = useTranslations('contentImport.status');

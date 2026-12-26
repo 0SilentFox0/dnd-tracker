@@ -10,7 +10,7 @@ import { getDeck, saveDeck } from '@/lib/api/decks';
 import { useDocumentSave, useNotify } from '@/lib/hooks/common';
 import { errorMessage } from '@/lib/utils/common/error-message';
 import { type DeckDraft, sameDraft } from '@/lib/utils/show/deck-draft';
-import type { SlideDeck } from '@/types/show';
+import type { SlideDeck } from '@/types/media/show';
 
 export function useDeckSaving(
     campaignId: string,

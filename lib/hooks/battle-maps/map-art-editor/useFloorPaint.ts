@@ -11,8 +11,8 @@ import {
     type FloorChunks,
 } from '@/lib/utils/battle/map-art';
 import type { TileEditTool } from '@/lib/utils/battle/tiles/edit';
-import type { GridPoint } from '@/types/battle-grid';
-import type { MapArtScene } from '@/types/battle-map';
+import type { GridPoint } from '@/types/battle/grid';
+import type { MapArtScene } from '@/types/maps/battle-map';
 
 export interface FloorStroke {
     points: readonly GridPoint[];

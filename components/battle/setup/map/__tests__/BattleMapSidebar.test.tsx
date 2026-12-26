@@ -7,8 +7,8 @@ import { BattleMapSidebar } from '../BattleMapSidebar';
 import { useMapModeFlags } from '../sections/ModeSection';
 
 import type { BattleMapEditor } from '@/lib/hooks/battles';
-import { useBattleMapSections } from '@/lib/hooks/battles/setup/useBattleMapSections';
-import type { BattleMapSection } from '@/lib/utils/battle/grid/map-sections';
+import { useBattleMapSections } from '@/lib/hooks/battles/setup/map/useBattleMapSections';
+import type { BattleMapSection } from '@/lib/utils/battle/grid/map/sections';
 
 const touch = vi.hoisted(() => ({ value: false }));
 

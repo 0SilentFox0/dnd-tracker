@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { EntityIcon } from '@/components/common/entity/EntityIcon';
+import { EntityIcon } from '@/components/common/entity/images/EntityIcon';
 import { HudButton } from '@/components/hud';
 import {
     Popover,
@@ -12,7 +12,7 @@ import {
 } from '@/components/ui/popover';
 import type { HeroDragHandlers } from '@/lib/hooks/world';
 import { cn } from '@/lib/utils';
-import type { HeroClusterGroup } from '@/lib/utils/world/hero-clusters';
+import type { HeroClusterGroup } from '@/lib/utils/world/pins/hero-clusters';
 
 interface HeroClusterProps {
     cluster: HeroClusterGroup;

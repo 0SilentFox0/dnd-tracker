@@ -13,13 +13,13 @@ import {
     saveEnemyPage,
     saveLocationPage,
 } from '@/lib/api/world';
-import { LOCATION_AUTOSAVE_MS } from '@/lib/constants/world';
+import { LOCATION_AUTOSAVE_MS } from '@/lib/constants/campaign/world';
 import type {
     LocationPage,
     LocationPageResponse,
-} from '@/types/world-location';
+} from '@/types/campaign/world-location';
 
-vi.mock('@/lib/hooks/common/useUnsavedChangesGuard', () => ({
+vi.mock('@/lib/hooks/common/confirm/useUnsavedChangesGuard', () => ({
     useUnsavedChangesGuard: vi.fn(),
 }));
 vi.mock('@/lib/api/world', () => ({

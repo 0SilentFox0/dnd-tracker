@@ -3,11 +3,11 @@ import type { Prisma } from '@prisma/client';
 import { recordToChunkRows } from '../assemble';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import type { BattleMapInput } from '@/lib/schemas/battle-maps';
+import type { BattleMapInput } from '@/lib/schemas/maps/battle-maps';
 import { backgroundOf } from '@/lib/server/battle-maps/background-cleanup';
 import { ContentError } from '@/lib/server/content/errors';
 import { gridOf } from '@/lib/utils/battle/grid/geometry';
-import { isPreviewSafeBackground } from '@/lib/utils/battle/grid/map-editor';
+import { isPreviewSafeBackground } from '@/lib/utils/battle/grid/map/editor';
 import { chunkKey } from '@/lib/utils/battle/map-storage/chunk-key';
 import {
     type EdgeChunks,
@@ -16,9 +16,9 @@ import {
 } from '@/lib/utils/battle/map-storage/edge-chunks';
 import { withoutEdges } from '@/lib/utils/battle/map-storage/persisted-map';
 import { isTileLayer, type TileLayer } from '@/lib/utils/battle/tiles/types';
-import { toInputJsonObject } from '@/lib/utils/common/json';
-import type { BattleMapConfig } from '@/types/battle-grid';
-import type { BattleMapBrief, BattleMapFull } from '@/types/battle-map';
+import { toInputJsonObject } from '@/lib/utils/common/records/json';
+import type { BattleMapConfig } from '@/types/battle/grid';
+import type { BattleMapBrief, BattleMapFull } from '@/types/maps/battle-map';
 
 export type Header = BattleMapFull['map'];
 

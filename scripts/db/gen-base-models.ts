@@ -2,7 +2,7 @@
 import { execSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 
-import { prismaSchemaFiles } from '@/scripts/shared/prisma-schema-files';
+import { prismaSchemaFiles } from '@/scripts/shared/db-target/prisma-schema-files';
 
 export const CONTENT_MODELS = [
     'Unit',

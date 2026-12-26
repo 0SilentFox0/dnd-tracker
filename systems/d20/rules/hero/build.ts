@@ -1,4 +1,3 @@
-import { choiceSelections } from '../choices/selections';
 import { proficiencyForLevel } from '../proficiency/level';
 import { classAbilityGroups } from './class-groups';
 import { classPools } from './class-pools';
@@ -13,14 +12,15 @@ import type {
     HeroBuildInput,
     RuleSystemHeroBuild,
 } from '@/lib/utils/rules/systems/types';
+import { readChoiceList } from '@/systems/d20/rules/choices/definitions/read';
 import { describeFeatPicks } from '@/systems/d20/rules/choices/describe';
 import { walkOwners } from '@/systems/d20/rules/choices/engine';
 import {
     backgroundOpenCount,
     pendingCount,
 } from '@/systems/d20/rules/choices/pending';
-import { readChoiceList } from '@/systems/d20/rules/choices/read';
 import { d20BuildRefs } from '@/systems/d20/rules/choices/rows';
+import { choiceSelections } from '@/systems/d20/rules/choices/selections/selections';
 import {
     choicesStateOf,
     selectionNeedsFeats,

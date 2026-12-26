@@ -11,7 +11,7 @@ import { PresetList } from '@/components/soundboard/library/PresetList';
 import { SoundEditDialog } from '@/components/soundboard/library/SoundEditDialog';
 import { SoundTile } from '@/components/soundboard/library/SoundTile';
 import { useSoundLibrary, useSoundPreview } from '@/lib/hooks/soundboard';
-import type { LibrarySound } from '@/types/soundboard';
+import type { LibrarySound } from '@/types/media/soundboard';
 
 export function SoundLibraryPageClient() {
     const t = useTranslations('soundboard');

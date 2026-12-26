@@ -4,13 +4,12 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ConfirmContext } from '../confirm-context';
-import { useProfileDraft } from '../useProfileDraft';
-
+import { ConfirmContext } from '@/lib/hooks/common/confirm/context';
+import { useProfileDraft } from '@/lib/hooks/common/save/useProfileDraft';
 import { useRaceForm } from '@/lib/hooks/races/form/useRaceForm';
 import { useUnitEditForm } from '@/lib/hooks/units/form/useUnitEditForm';
 import { useSpeciesProfileDraft } from '@/systems/wfrpcreation/hooks/useSpeciesProfileDraft';
-import type { Race } from '@/types/races';
+import type { Race } from '@/types/content/races';
 
 const nav = vi.hoisted(() => ({ push: vi.fn(), refresh: vi.fn() }));
 

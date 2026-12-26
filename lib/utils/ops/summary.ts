@@ -1,10 +1,10 @@
-import { MINUTE_MS } from '@/lib/constants/time';
+import { MINUTE_MS } from '@/lib/constants/platform/time';
 import type { AlertRule } from '@/lib/ops/alert-rules';
 import type { Limit } from '@/lib/ops/limits';
 import type { AlertStatus } from '@/lib/utils/ops/alert-state';
 import { RANK, targetStatus } from '@/lib/utils/ops/alert-state';
 import { forecastHoursToLimit } from '@/lib/utils/ops/forecast';
-import type { OpsLimitRow, OpsSeriesPoint } from '@/types/ops';
+import type { OpsLimitRow, OpsSeriesPoint } from '@/types/platform/ops';
 
 const MAX_FORECAST_HOURS = 30 * 24;
 

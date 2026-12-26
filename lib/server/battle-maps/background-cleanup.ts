@@ -4,7 +4,7 @@ import {
     removeBattleMapBackgroundFiles,
 } from '@/lib/server/battle-maps/background-upload';
 import { objectNamesIn } from '@/lib/server/uploads/object-references';
-import { BATTLE_MAPS_BUCKET } from '@/lib/supabase/battle-map-storage';
+import { BATTLE_MAPS_BUCKET } from '@/lib/supabase/storage/battle-map-storage';
 import { groupBy } from '@/lib/utils/common/collections';
 import { bucketObjectPath } from '@/lib/utils/common/image-url';
 

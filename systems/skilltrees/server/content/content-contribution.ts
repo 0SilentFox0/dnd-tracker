@@ -27,7 +27,7 @@ import {
     OwnerKind,
     skillAbilities,
 } from '@/lib/utils/battle/kit';
-import { isRecord } from '@/lib/utils/common/is-record';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 import { saveSkillTreeSchema } from '@/systems/skilltrees/rules/schemas/skills';
 import { readTreeJson } from '@/systems/skilltrees/rules/tree';
 

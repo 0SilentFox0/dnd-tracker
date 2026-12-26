@@ -6,7 +6,7 @@ import { withConditionRule } from '../../conditions/condition-rules';
 import { conditionLevel } from '../../conditions/levels';
 import { wfrpMoveTest } from '../move-test';
 
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';

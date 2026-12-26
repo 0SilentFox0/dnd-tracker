@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { CONTENT_KINDS } from '@/lib/constants/content-kinds';
+import { CONTENT_KINDS } from '@/lib/constants/content/kinds';
 import { type Bundle, tableKey } from '@/lib/server/templates/bundle';
-import { localizeTemplateBundle } from '@/lib/server/templates/localize-template-bundle';
+import { localizeTemplateBundle } from '@/lib/server/templates/publish/localize-template-bundle';
 import type { PackKind } from '@/lib/utils/templates/manifest';
 import { packLibrary } from '@/scripts/shared/pack-library';
-import { readTranslations } from '@/scripts/templates/lib/i18n-store';
+import { readTranslations } from '@/scripts/templates/lib/i18n/store';
 import { JSON_REFS, mapJsonRefs } from '@/scripts/templates/lib/json-refs';
 
 const HEROES = 'heroes-homm';

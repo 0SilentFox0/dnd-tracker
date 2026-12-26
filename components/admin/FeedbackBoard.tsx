@@ -6,7 +6,7 @@ import { FeedbackDetail } from '@/components/admin/FeedbackDetail';
 import { HudButton } from '@/components/hud';
 import { Button } from '@/components/ui/button';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
-import { FEEDBACK_STATUSES } from '@/lib/constants/feedback';
+import { FEEDBACK_STATUSES } from '@/lib/constants/platform/feedback';
 import { useAdminFeedback } from '@/lib/hooks/feedback';
 
 export function FeedbackBoard() {

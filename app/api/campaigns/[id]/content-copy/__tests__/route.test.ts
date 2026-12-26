@@ -9,13 +9,13 @@ const listCopyTargets = vi.hoisted(() => vi.fn());
 
 const loadCopyNames = vi.hoisted(() => vi.fn());
 
-vi.mock('@/lib/utils/api/actor', () => ({ resolveActor }));
+vi.mock('@/lib/utils/api/access/actor', () => ({ resolveActor }));
 vi.mock('@/lib/server/systems/registry', () => ({}));
 vi.mock('@/lib/server/content/copy/service', () => ({ copyContent }));
 vi.mock('@/lib/server/content/copy/targets', () => ({ listCopyTargets }));
 vi.mock('@/lib/server/content/copy/names', () => ({ loadCopyNames }));
 
-vi.mock('@/lib/utils/api/translate-error', async (orig) => ({
+vi.mock('@/lib/utils/api/response/translate-error', async (orig) => ({
     ...(await orig<object>()),
     requestTranslator: async () => ({
         has: (k: string) => k === 'errors.internal',

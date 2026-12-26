@@ -39,15 +39,15 @@ vi.mock('@/lib/db', async (importOriginal) => {
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
-import { createCampaignFromBundle } from '@/lib/server/campaigns/create-campaign';
+import { createCampaignFromBundle } from '@/lib/server/campaigns/lifecycle/create-campaign';
 import { saveScenarioContent } from '@/lib/server/scenario/action-service';
-import { sessionDmActor } from '@/lib/utils/api/actor';
+import { sessionDmActor } from '@/lib/utils/api/access/actor';
 import type {
     RichDoc,
     ScenarioContent,
     ScenarioRow,
     ScenarioSection,
-} from '@/types/scenario';
+} from '@/types/campaign/scenario';
 
 const userId = randomUUID();
 

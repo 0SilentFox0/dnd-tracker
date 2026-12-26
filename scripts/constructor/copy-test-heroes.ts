@@ -7,12 +7,11 @@ import type {
     Prisma,
 } from '@prisma/client';
 
-import { assertSeedTarget } from '../shared/seed-target';
-
 import '@/lib/utils/rules/systems/registry';
 import { CharacterType } from '@/lib/constants/characters';
 import { prisma } from '@/lib/db';
-import { remapIds } from '@/lib/server/templates/remap-ids';
+import { remapIds } from '@/lib/server/templates/import/remap-ids';
+import { assertSeedTarget } from '@/scripts/shared/db-target/seed-target';
 
 type IdMap = ReadonlyMap<string, string>;
 

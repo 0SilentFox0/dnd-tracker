@@ -1,4 +1,4 @@
-import { CharacterLogKind } from '@/lib/constants/character-log';
+import { CharacterLogKind } from '@/lib/constants/characters/log';
 import type { LogLine } from '@/types/text';
 
 export function describeD20RestLog(

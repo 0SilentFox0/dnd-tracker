@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { StashError } from '../stash-result';
 
 import { applyStashAction } from '@/lib/utils/inventory/stash-actions';
-import type { StashState } from '@/types/inventory';
+import type { StashState } from '@/types/characters/inventory';
 
 const state = (): StashState => ({
     equipped: { shield: 'buckler', weapon: 'sword' },

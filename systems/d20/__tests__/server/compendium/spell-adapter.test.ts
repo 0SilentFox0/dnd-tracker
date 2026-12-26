@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { createSpellSchema } from '@/lib/schemas/spells';
+import { createSpellSchema } from '@/lib/schemas/content/spells';
 import { adaptCompendium } from '@/systems/d20/server/compendium/adapt';
 import { spellCast } from '@/systems/d20/server/compendium/adapters/spell-cast';
 import { deriveSpell } from '@/systems/d20/server/compendium/adapters/spell-derive';

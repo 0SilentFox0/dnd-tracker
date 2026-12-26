@@ -19,10 +19,10 @@ const commits = vi.hoisted(() => ({
     rows: new Map<string, number>(),
 }));
 
-vi.mock('@/lib/hooks/common/useMediaQuery', () => ({
+vi.mock('@/lib/hooks/common/device/useMediaQuery', () => ({
     useMediaQuery: () => false,
 }));
-vi.mock('@/lib/hooks/battle/scene/usePusherBattleSync', () => ({
+vi.mock('@/lib/hooks/battle/scene/sync/usePusherBattleSync', () => ({
     usePusherBattleSync: () => ({ connectionState: 'connected' }),
 }));
 vi.mock('@/lib/api/battles', async (orig) => ({
@@ -103,7 +103,7 @@ import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/moc
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleScene, ClientBattleDelta } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleAction } from '@/types/battle-actions';
+import type { BattleAction } from '@/types/battle/actions';
 
 enableRealIntl();
 

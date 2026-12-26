@@ -16,18 +16,18 @@ import {
     updateScenarioMetaHandler,
 } from '@/app/api/campaigns/[id]/scenario/[pageId]/page-handlers';
 import { usePageSaving } from '@/components/scenario/editor/inspector/usePageSaving';
-import { LEGEND_KINDS } from '@/lib/constants/scenario';
-import { useGoalEditor } from '@/lib/hooks/characters/useGoalEditor';
+import { LEGEND_KINDS } from '@/lib/constants/campaign/scenario';
+import { useGoalEditor } from '@/lib/hooks/characters/editor/useGoalEditor';
 import { ConfirmContext } from '@/lib/hooks/common';
-import { createFormCarry, usePageForm } from '@/lib/hooks/scenario/usePageForm';
+import { createFormCarry, usePageForm } from '@/lib/hooks/scenario/editor/usePageForm';
 import { useDeckDraft } from '@/lib/hooks/show/deck-editor/useDeckDraft';
-import { useSlideForm } from '@/lib/hooks/show/useSlideForm';
-import { parseGoals } from '@/lib/schemas/character-goals';
+import { useSlideForm } from '@/lib/hooks/show/slides/useSlideForm';
+import { parseGoals } from '@/lib/schemas/characters/goals';
 import { saveQuestHandler } from '@/lib/server/quests/handlers';
 import { readQuests } from '@/lib/server/quests/store';
 import { toPage } from '@/lib/server/scenario/page-store';
 import { toSlideDeck } from '@/lib/server/show/deck-store';
-import { changedFields } from '@/lib/utils/common/changed-fields';
+import { changedFields } from '@/lib/utils/common/records/changed-fields';
 import {
     questInputOf,
 } from '@/lib/utils/quests/quest-input';

@@ -8,7 +8,7 @@ import type { Rng } from '@/lib/utils/abilities/engine/core/types';
 import type {
     BattleRateLimitScope,
     RateLimitResult,
-} from '@/lib/utils/api/rate-limit';
+} from '@/lib/utils/api/request/rate-limit';
 import type {
     BattleAccessError,
     BattleDelta,
@@ -18,11 +18,11 @@ import type {
     BattleWrite,
     LoadedBattle,
 } from '@/lib/utils/battle/store';
-import type { BattleKnowledge } from '@/lib/utils/battle/view/knowledge';
+import type { BattleKnowledge } from '@/lib/utils/battle/view/redaction/knowledge';
 import type { BattleScene, ClientBattleDelta } from '@/types/api';
-import type { BattleAudioCommand } from '@/types/audio';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleAction } from '@/types/battle-actions';
+import type { BattleAction } from '@/types/battle/actions';
+import type { BattleAudioCommand } from '@/types/media/audio';
 
 export const BattleAccess = {
     DM: 'dm',

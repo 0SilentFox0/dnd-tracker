@@ -157,7 +157,7 @@ async function main() {
 
     // Import production paths only after both-URL guard and pool configuration.
     const { CONTENT_ACTIONS } = await import(
-        '@/lib/server/assistant/actions/content'
+        '@/lib/server/assistant/actions/content/content'
     );
 
     const { prisma } = await import('@/lib/db');
@@ -262,7 +262,7 @@ async function main() {
                 }
 
                 const { contentSnapshot } = await import(
-                    '@/lib/server/assistant/actions/content-snapshot'
+                    '@/lib/server/assistant/actions/content/snapshot'
                 );
 
                 const state = await db.$transaction(async (tx) => {
@@ -324,10 +324,10 @@ async function main() {
             }).trim(),
             productionBlobs: Object.fromEntries(
                 [
-                    'lib/server/assistant/actions/content-dependencies.ts',
-                    'lib/server/assistant/actions/content-snapshot.ts',
+                    'lib/server/assistant/actions/content/dependencies.ts',
+                    'lib/server/assistant/actions/content/snapshot.ts',
                     'lib/server/assistant/json.ts',
-                    'lib/utils/common/json.ts',
+                    'lib/utils/common/records/json.ts',
                     'lib/utils/battle/store/stable-json.ts',
                 ].map((file) => [
                     file,

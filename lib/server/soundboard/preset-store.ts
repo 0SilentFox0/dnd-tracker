@@ -8,11 +8,11 @@ import {
     BUILTIN_SOUND_IDS,
     MAX_PRESETS,
     PRESET_SLOTS,
-} from '@/lib/constants/soundboard';
+} from '@/lib/constants/media/soundboard';
 import { prisma } from '@/lib/db';
 import { lockUserSounds } from '@/lib/server/soundboard/user-lock';
 import { ContentError } from '@/lib/utils/api/content-error';
-import type { SoundPreset } from '@/types/soundboard';
+import type { SoundPreset } from '@/types/media/soundboard';
 
 const slotInvalid = () =>
     new ContentError(API_ERRORS.PRESET_SLOT_INVALID, 400);

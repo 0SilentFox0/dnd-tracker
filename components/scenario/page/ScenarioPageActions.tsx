@@ -25,7 +25,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { WorldMapLink } from '@/components/world/WorldMapLink';
 import { useScenarioPageActions } from '@/lib/hooks/scenario';
-import type { ScenarioPage } from '@/types/scenario';
+import type { ScenarioPage } from '@/types/campaign/scenario';
 
 type Props = {
     campaignId: string;

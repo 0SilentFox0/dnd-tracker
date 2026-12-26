@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import '@/lib/test/install-systems';
 import { FeatForm } from '@/components/feats/FeatForm';
 import type { FeatFormChoicesProps } from '@/components/systems/types';
-import type { FeatEntry } from '@/types/feats';
+import type { FeatEntry } from '@/types/content/feats';
 
 const mutate = vi.fn();
 
@@ -20,7 +20,7 @@ vi.mock(
 vi.mock('@/components/content-import/shared/SourceNotes', () => ({
     SourceNotes: () => null,
 }));
-vi.mock('@/lib/hooks/common/useConfirm', () => ({
+vi.mock('@/lib/hooks/common/confirm/useConfirm', () => ({
     useConfirm: () => async () => true,
 }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
@@ -28,7 +28,7 @@ vi.mock('@/lib/hooks/common', async (importOriginal) => ({
     ...(await importOriginal<typeof import('@/lib/hooks/common')>()),
     useNavigateFresh: () => vi.fn(),
 }));
-vi.mock('@/lib/hooks/common/useNotify', () => ({ useNotify: () => vi.fn() }));
+vi.mock('@/lib/hooks/common/confirm/useNotify', () => ({ useNotify: () => vi.fn() }));
 
 const rules = vi.hoisted(() => ({ system: 'dnd5e' }));
 

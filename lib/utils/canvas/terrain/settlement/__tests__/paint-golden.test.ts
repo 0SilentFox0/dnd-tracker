@@ -22,13 +22,13 @@ vi.mock('@/lib/utils/terrain/settlement/rng', async (original) => {
 });
 
 import { createTrace, tracing2d } from '@/lib/utils/canvas/__tests__/trace';
-import { drawDome } from '@/lib/utils/canvas/terrain/settlement/buildings';
-import { groundLayer } from '@/lib/utils/canvas/terrain/settlement/ground-cover';
-import { drawRoofPart } from '@/lib/utils/canvas/terrain/settlement/roofs';
+import { drawDome } from '@/lib/utils/canvas/terrain/settlement/buildings/buildings';
+import { drawRoofPart } from '@/lib/utils/canvas/terrain/settlement/buildings/roofs';
+import { groundLayer } from '@/lib/utils/canvas/terrain/settlement/ground/cover';
 import { type PaintCtx, type SettlementTextures, STY,type StyleKey } from '@/lib/utils/canvas/terrain/settlement/style';
-import { drawTree } from '@/lib/utils/canvas/terrain/settlement/trees';
+import { drawTree } from '@/lib/utils/canvas/terrain/settlement/trees/trees';
 import { emptySettlement } from '@/lib/utils/terrain/settlement/scene';
-import type { RoofKind, SBuilding, SPart, STree } from '@/types/terrain';
+import type { RoofKind, SBuilding, SPart, STree } from '@/types/maps/terrain';
 
 const ROOFS: RoofKind[] = ['thatch', 'stone', 'terracotta', 'slate', 'moss', 'shingle'];
 

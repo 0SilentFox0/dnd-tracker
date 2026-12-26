@@ -7,7 +7,7 @@ import { useTranslations } from 'next-intl';
 
 import { normalizeImageUrl } from '@/lib/utils/common/image-url';
 import { coverUnoptimized } from '@/lib/utils/scenario/cover';
-import type { ScenarioPageStatus } from '@/types/scenario';
+import type { ScenarioPageStatus } from '@/types/campaign/scenario';
 
 type Props = {
     href?: string;

@@ -5,12 +5,12 @@ import {
     CampaignKind,
     CampaignVisibility,
     DEFAULT_TEMPLATE_LOCALE,
-} from '@/lib/constants/campaigns';
+} from '@/lib/constants/campaign/campaigns';
 import { prisma } from '@/lib/db';
-import { createCampaignFromBundle } from '@/lib/server/campaigns/create-campaign';
+import { createCampaignFromBundle } from '@/lib/server/campaigns/lifecycle/create-campaign';
 import { emptyBundle } from '@/lib/server/templates/bundle';
 import { templateLocaleWhere } from '@/lib/server/templates/locale-filter';
-import { jsonContent } from '@/lib/utils/common/json';
+import { jsonContent } from '@/lib/utils/common/records/json';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { TemplateManifest } from '@/lib/utils/templates/manifest';
 import { templateKeyOf } from '@/lib/utils/templates/registry';

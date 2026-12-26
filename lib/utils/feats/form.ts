@@ -1,4 +1,4 @@
-import type { FeatEntryForm } from '@/types/feats';
+import type { FeatEntryForm } from '@/types/content/feats';
 
 export const buildFeatPayload = (form: FeatEntryForm): FeatEntryForm => ({
     ...form,

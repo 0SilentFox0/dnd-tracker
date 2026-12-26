@@ -17,7 +17,7 @@ import {
 import { clamp } from '@/lib/utils/common/clamp';
 import type { WfrpEffect } from '@/systems/wfrp/rules/ability-effects';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 export { WFRP_TEST_GROUPS } from './test-groups';
 

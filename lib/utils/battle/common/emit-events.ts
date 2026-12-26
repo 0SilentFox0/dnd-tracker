@@ -1,7 +1,7 @@
 import {
     resolveDowned,
     runAbilities,
-} from '@/lib/utils/abilities/engine/core/run-abilities';
+} from '@/lib/utils/abilities/engine/core/run/run-abilities';
 import type {
     AbilityRunContext,
     AbilityRunResult,
@@ -15,7 +15,7 @@ export {
     hpPool,
     movedEvent,
     saveResolvedEvent,
-} from '@/lib/utils/abilities/engine/core/event-builders';
+} from '@/lib/utils/abilities/engine/core/run/event-builders';
 
 /** Runs abilities for the event only at depth 0; the nested run gets depth + 1 and returns its unsettled `downed`. */
 export function emitAtDepth0(

@@ -55,8 +55,6 @@ vi.mock('@/components/abilities/editor/AbilityListEditor', () => ({
 }));
 
 import { DEFAULT_LOCALE, type Namespace } from '../config';
-import { loadMessages } from '../messages';
-import { type RouteKey, routeNamespaces } from '../route-scopes';
 import { crawlEditor, readKey } from '../test/editor-crawler';
 import {
     ALWAYS_CORE,
@@ -83,6 +81,8 @@ import { TriggerSection } from '@/components/abilities/sections/TriggerSection';
 import { SpellEffectCard } from '@/components/spells/form/effects/SpellEffectCard';
 import { ZoneExtrasEditor } from '@/components/spells/form/effects/ZoneExtrasEditor';
 import { campaignKeys } from '@/lib/hooks/campaigns';
+import { loadMessages } from '@/lib/i18n/scopes/messages';
+import { type RouteKey, routeNamespaces } from '@/lib/i18n/scopes/route-scopes';
 import { newEffect } from '@/lib/utils/abilities/editor';
 import { CONDITION_REGISTRY } from '@/lib/utils/abilities/registry/condition-fields';
 import {

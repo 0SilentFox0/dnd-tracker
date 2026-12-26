@@ -1,8 +1,8 @@
 #!/usr/bin/env tsx
 import '@/lib/utils/rules/systems/registry';
-import { LEGACY_THREAD_TITLE } from '@/lib/constants/ai';
+import { LEGACY_THREAD_TITLE } from '@/lib/constants/platform/ai';
 import { prisma } from '@/lib/db';
-import { assertSeedTarget } from '@/scripts/shared/seed-target';
+import { assertSeedTarget } from '@/scripts/shared/db-target/seed-target';
 
 async function main() {
     const args = process.argv.slice(2);

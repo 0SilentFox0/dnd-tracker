@@ -6,7 +6,7 @@ import { PresetList } from '../PresetList';
 
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
-import type { SoundPreset } from '@/types/soundboard';
+import type { SoundPreset } from '@/types/media/soundboard';
 
 const mocks = vi.hoisted(() => ({
     create: vi.fn().mockResolvedValue({ id: 'new' }),

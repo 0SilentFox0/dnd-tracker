@@ -1,6 +1,6 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { ContentError } from '@/lib/server/content/errors';
-import { resolveMapBackgroundForPersistence } from '@/lib/supabase/battle-map-storage';
+import { resolveMapBackgroundForPersistence } from '@/lib/supabase/storage/battle-map-storage';
 import { applyBackground } from '@/lib/utils/battle/map-ops/scene-ops';
 import type {
     BattleMutationContext,

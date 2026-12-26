@@ -5,15 +5,15 @@ import { context, goblin, hero } from './fixtures';
 import { POST } from '@/app/api/campaigns/[id]/battles/[battleId]/map-walls/route';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { BattleStatus, MAP_EDGES_PER_OP } from '@/lib/constants/battle';
-import { mapWallsSchema } from '@/lib/schemas/battles';
+import { mapWallsSchema } from '@/lib/schemas/battle/battles';
 import { mapWallsMutation } from '@/lib/server/battles/mutations/map-walls/map-walls-mutation';
-import { getBattleOperation } from '@/lib/server/battles/operations';
+import { getBattleOperation } from '@/lib/server/battles/operations/operations';
 import { allInteriorEdges } from '@/lib/utils/battle/grid';
 import { mazeMap } from '@/lib/utils/battle/modes/maze/__tests__/fixtures';
 import { BattleAccess } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { BattleRuleError } from '@/lib/utils/battle/store';
 import { REJECT } from '@/lib/utils/battle/store/reject';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const runBattleMutation = vi.hoisted(() => vi.fn());
 

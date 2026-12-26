@@ -1,10 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { compareInitiative, scoreInitiative } from '../initiative';
-
 import { D6POOL_RESOLVED } from '@/lib/__tests__/fixtures/d6pool/definition';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { placed } from '@/lib/utils/battle/__tests__/fixtures/placed';
+import { compareInitiative, scoreInitiative } from '@/lib/utils/battle/turn/initiative/initiative';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleParticipant } from '@/types/battle';
 

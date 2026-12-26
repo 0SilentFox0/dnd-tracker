@@ -1,16 +1,16 @@
 import type { EffectApplyInput, EffectApplyResult } from './types';
 
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import {
     findParticipant,
     replaceParticipant,
 } from '@/lib/utils/abilities/engine/core/participants';
-import { applyRollUses } from '@/lib/utils/abilities/engine/core/usage';
+import { applyRollUses } from '@/lib/utils/abilities/engine/core/run/usage';
 import type { Effect } from '@/lib/utils/abilities/schema';
 import { seg, type Segment } from '@/lib/utils/abilities/segments';
 import { savesOf } from '@/lib/utils/battle/saves/access';
 import { absentSaveLine } from '@/lib/utils/battle/saves/none';
-import { spellSaveDc } from '@/lib/utils/battle/spell/save-dc';
+import { spellSaveDc } from '@/lib/utils/battle/spell/numbers/save-dc';
 import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
 import type { LogLine } from '@/types/text';
 

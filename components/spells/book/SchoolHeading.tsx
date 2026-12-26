@@ -1,6 +1,6 @@
 import { useTranslations } from 'next-intl';
 
-import { spellSchoolColor } from '@/lib/constants/spells';
+import { spellSchoolColor } from '@/lib/constants/spells/spells';
 import { normalizeHexColor } from '@/lib/theme/contrast-text-color';
 import { NO_SCHOOL } from '@/lib/utils/spells/group-by-school';
 

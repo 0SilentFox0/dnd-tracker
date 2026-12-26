@@ -5,15 +5,15 @@ import { cleanup, renderHook } from '@testing-library/react';
 import { afterEach, vi } from 'vitest';
 
 import { createFakeMapServer } from '@/lib/hooks/battle-maps/__tests__/fake-map-server';
-import { useMapEditorSession } from '@/lib/hooks/battle-maps/useMapEditorSession';
-import { ConfirmContext } from '@/lib/hooks/common/confirm-context';
-import { useDeckEditor } from '@/lib/hooks/show/useDeckEditor';
-import { useTerrainDraft } from '@/lib/hooks/terrain/useTerrainDraft';
-import { useTerrainSession } from '@/lib/hooks/terrain/useTerrainSession';
+import { useMapEditorSession } from '@/lib/hooks/battle-maps/editor/useMapEditorSession';
+import { ConfirmContext } from '@/lib/hooks/common/confirm/context';
+import { useDeckEditor } from '@/lib/hooks/show/deck-editor/useDeckEditor';
+import { useTerrainDraft } from '@/lib/hooks/terrain/editor/useTerrainDraft';
+import { useTerrainSession } from '@/lib/hooks/terrain/save/useTerrainSession';
 import { answerWindows, createStore, itSavesByHand, type Tab, windows } from '@/lib/test/manual-save-table';
 import { createMaskSet } from '@/lib/utils/terrain/mask/layers';
-import type { BattleMapFull } from '@/types/battle-map';
-import type { TerrainScene } from '@/types/terrain';
+import type { BattleMapFull } from '@/types/maps/battle-map';
+import type { TerrainScene } from '@/types/maps/terrain';
 
 const stores = vi.hoisted(() => ({}) as Record<'deck' | 'terrain', ReturnType<typeof createStore>>);
 

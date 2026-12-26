@@ -1,6 +1,6 @@
 import { STAMP_CATALOG, STAMP_REF_SIZE } from '@/lib/constants/terrain/stamps';
 import { WORLD_REF_EDGE } from '@/lib/constants/terrain/world-channels';
-import type { TerrainStyle } from '@/types/terrain';
+import type { TerrainStyle } from '@/types/maps/terrain';
 
 /** Mean image size (px) and opaque share of the catalog variants, measured from public/assets/terrain/stamps. */
 const PAINTED_IMAGE: Record<TerrainStyle, Record<string, { w: number; h: number; opaque: number }>> = {

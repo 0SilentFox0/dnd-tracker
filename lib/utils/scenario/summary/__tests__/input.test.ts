@@ -5,8 +5,8 @@ import { buildSummaryInput, filterSummaryEntities } from '../input';
 import {
     type PageSummary,
     SUMMARY_LIMITS,
-} from '@/lib/schemas/scenario-summary';
-import type { RichDoc, RichNode, ScenarioContent } from '@/types/scenario';
+} from '@/lib/schemas/campaign/scenario-summary';
+import type { RichDoc, RichNode, ScenarioContent } from '@/types/campaign/scenario';
 
 const t = (text: string, secret = false): RichNode => ({
     type: 'text',

@@ -5,7 +5,7 @@ import { context, goblin, hero } from './fixtures';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { sensorMoveMutation } from '@/lib/server/battles/mutations/sensor-move/sensor-move-mutation';
 import { BattleAccessError } from '@/lib/utils/battle/store';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const map: BattleMapConfig = {
     cols: 20,

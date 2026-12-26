@@ -6,7 +6,7 @@ import {
     ParticipantSide,
     SYSTEM_ACTOR,
 } from '@/lib/constants/battle';
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import { placed } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import {
     deriveMazeView,
@@ -24,8 +24,8 @@ import {
 } from '@/lib/utils/battle/modes/maze/__tests__/fixtures';
 import { turnQueue } from '@/lib/utils/battle/view';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleAction } from '@/types/battle-actions';
-import type { GridPoint } from '@/types/battle-grid';
+import type { BattleAction } from '@/types/battle/actions';
+import type { GridPoint } from '@/types/battle/grid';
 
 const mine = (id: string, at: GridPoint, user = 'u1'): BattleParticipant => {
     const p = placed(id, { side: ParticipantSide.ALLY, at });

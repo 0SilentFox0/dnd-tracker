@@ -9,7 +9,7 @@ import { battleCoverage } from '@/lib/utils/terrain/battle-coverage';
 import { fromMapArtScene } from '@/lib/utils/terrain/convert/from-map-art';
 import { cellCoverage, dominantMaterial } from '@/lib/utils/terrain/mask/coverage';
 import { deriveTerrainMechanics } from '@/lib/utils/terrain/mechanics';
-import type { MapArtScene } from '@/types/battle-map';
+import type { MapArtScene } from '@/types/maps/battle-map';
 
 vi.mock('@/lib/constants/map-art/stamps', () => {
     const defs: Record<string, unknown> = {

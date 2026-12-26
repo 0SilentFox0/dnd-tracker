@@ -43,7 +43,7 @@ vi.mock('@/components/fx/frames/CanvasFrame', () => ({
 }));
 
 import SpellBattlePreviewPanel from '@/components/spells/preview/SpellBattlePreviewPanel';
-import type { PreviewSpell } from '@/lib/utils/battle/fx/spell-preview';
+import type { PreviewSpell } from '@/lib/utils/battle/fx/preview/spell-preview';
 import { spellRules } from '@/lib/utils/spells/to-book-spell';
 import {
     HEROES,

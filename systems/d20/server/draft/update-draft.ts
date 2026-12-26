@@ -14,7 +14,7 @@ import {
     updatePendingDraft,
 } from '@/lib/server/systems/kit/hero';
 import type { SystemDrafts } from '@/lib/server/systems/types';
-import { columnViewDto } from '@/lib/utils/rules/systems/column-view';
+import { columnViewDto } from '@/lib/utils/rules/systems/columns/column-view';
 import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
 import { storedDraftChoices } from '@/systems/d20/rules/choices/state';
 import { validateAbilityScores } from '@/systems/d20/rules/hero/ability-methods';

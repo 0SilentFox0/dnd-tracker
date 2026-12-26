@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { context, goblin, hero } from './fixtures';
 
 import { DEFAULT_ART } from '@/lib/constants/map-art/materials';
-import { mazeActionSchema, mazeSchema } from '@/lib/schemas/battles';
+import { mazeActionSchema, mazeSchema } from '@/lib/schemas/battle/battles';
 import { mazeMutation } from '@/lib/server/battles/mutations/maze/maze-mutation';
 import { paintCells } from '@/lib/utils/battle/look/paint';
 import {
@@ -12,9 +12,9 @@ import {
     mazeMap,
     withMap,
 } from '@/lib/utils/battle/modes/maze/__tests__/fixtures';
-import { shapeOutside } from '@/lib/utils/battle/modes/maze/shape';
+import { shapeOutside } from '@/lib/utils/battle/modes/maze/generation/shape';
 import { MAZE_TEXTS } from '@/lib/utils/battle/modes/maze/texts';
-import type { BattleMapConfig, MapLook } from '@/types/battle-grid';
+import type { BattleMapConfig, MapLook } from '@/types/battle/grid';
 
 const ctx = (over: Parameters<typeof mazeMap>[0] = {}, cols = 8) =>
     withMap(

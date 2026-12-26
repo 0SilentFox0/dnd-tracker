@@ -4,8 +4,8 @@ import { useCallback } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { battleMapKeys } from './keys';
-import { announceMapLibraryChange } from './mapLibrarySync';
 
+import { announceMapLibraryChange } from '@/lib/hooks/battle-maps/library/sync';
 import { terrainKeys } from '@/lib/hooks/terrain/keys';
 
 /**

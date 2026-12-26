@@ -1,4 +1,4 @@
-import { MENTION_TYPES } from '@/lib/constants/scenario';
+import { MENTION_TYPES } from '@/lib/constants/campaign/scenario';
 import { isSecret } from '@/lib/utils/scenario/doc';
 import { entityKey } from '@/lib/utils/scenario/index/build';
 import type {
@@ -8,7 +8,7 @@ import type {
     RichDoc,
     RichNode,
     ScenarioContent,
-} from '@/types/scenario';
+} from '@/types/campaign/scenario';
 
 type Acc = Map<string, IndexRef>;
 

@@ -11,7 +11,7 @@ vi.mock('@/lib/utils/api/api-auth', () => ({
 
 const checkRateLimit = vi.fn();
 
-vi.mock('@/lib/utils/api/rate-limit', () => ({
+vi.mock('@/lib/utils/api/request/rate-limit', () => ({
     checkRateLimit: (...a: unknown[]) => checkRateLimit(...a),
     rateLimitResponse: () =>
         NextResponse.json({ error: 'slow down' }, { status: 429 }),

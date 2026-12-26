@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { describe, expect, it } from 'vitest';
 
-import { SPELL_GROUP_ICON_KEYS } from '@/lib/constants/spell-groups';
+import { SPELL_GROUP_ICON_KEYS } from '@/lib/constants/spells/groups';
 import { getSpellGroupIcon } from '@/lib/utils/spells/spell-icons';
 
 describe('getSpellGroupIcon', () => {

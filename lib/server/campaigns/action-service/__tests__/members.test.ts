@@ -54,7 +54,7 @@ vi.mock('../shared', () => ({ need: () => ({}) }));
 
 import { removeCampaignMember, setCampaignMemberRole } from '../members';
 
-import type { Actor } from '@/lib/utils/api/actor';
+import type { Actor } from '@/lib/utils/api/access/actor';
 
 const actor = { campaignId: 'c1', userId: 'dm' } as unknown as Actor;
 

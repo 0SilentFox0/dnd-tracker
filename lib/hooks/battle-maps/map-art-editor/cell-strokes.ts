@@ -1,12 +1,12 @@
 import { withoutKeys } from './scene-helpers';
 import type { Point } from './types';
 
+import { MAP_LIMITS } from '@/lib/constants/battle/map-limits';
 import { MAP_ART_LIMITS } from '@/lib/constants/map-art/limits';
-import { MAP_LIMITS } from '@/lib/constants/map-limits';
 import { cellKey } from '@/lib/utils/battle/grid/geometry';
 import { unitOf } from '@/lib/utils/battle/grid/layout';
-import type { GridPoint } from '@/types/battle-grid';
-import type { MapArtLight, MapArtScene } from '@/types/battle-map';
+import type { GridPoint } from '@/types/battle/grid';
+import type { MapArtLight, MapArtScene } from '@/types/maps/battle-map';
 
 /** The first cell says whether the stroke blocks or frees, as with walls. `null` when the scene cannot hold them all. */
 export function toggleBlocked(

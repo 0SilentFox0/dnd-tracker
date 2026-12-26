@@ -1,4 +1,4 @@
-import { rebase } from '@/lib/utils/common/rebase';
+import { rebase } from '@/lib/utils/common/records/rebase';
 import type { ChoicesState } from '@/systems/d20/types/choices';
 
 const byClass = ({ classes, ...rest }: ChoicesState) => ({

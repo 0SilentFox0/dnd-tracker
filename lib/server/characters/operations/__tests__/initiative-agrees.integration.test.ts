@@ -23,9 +23,9 @@ import { buildStartOrder } from '@/lib/server/battles/mutations/start/start-batt
 import {
     buildSheetFor,
     loadSheetCharacter,
-} from '@/lib/server/characters/core/sheet-handler';
+} from '@/lib/server/characters/core/read/sheet-handler';
 import { isLocalDevDatabaseEnv } from '@/lib/server/test-support/local-db';
-import { rollInitiative } from '@/lib/utils/battle/turn/roll-initiative';
+import { rollInitiative } from '@/lib/utils/battle/turn/initiative/roll-initiative';
 import type { Ruleset } from '@/lib/utils/rules';
 import { RulesetSchema } from '@/lib/utils/rules/schema';
 import type { CharacterListItem } from '@/types/characters';

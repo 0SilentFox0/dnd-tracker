@@ -9,12 +9,12 @@ import { AbilityPanel } from './AbilityPanel';
 import { AbilityEditorProvider } from './editor-context';
 
 import { HudSection } from '@/components/hud/form';
-import { useText } from '@/lib/i18n/use-text';
+import { useText } from '@/lib/i18n/react/use-text';
 import { withFreshIds } from '@/lib/utils/abilities/editor';
 import { validateAbilities } from '@/lib/utils/abilities/editor-validation';
 import type { ConversionIssue } from '@/lib/utils/abilities/schema';
 import type { Ability } from '@/lib/utils/abilities/schema';
-import type { OwnerColumn } from '@/types/hero-classes';
+import type { OwnerColumn } from '@/types/characters/hero-classes';
 
 interface AbilityListEditorProps {
     classColumns?: readonly OwnerColumn[];

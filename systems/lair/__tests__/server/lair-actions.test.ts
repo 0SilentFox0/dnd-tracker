@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { bareD20Rules } from '@/lib/__tests__/helpers/dnd5e-modules';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { ParticipantSide } from '@/lib/constants/battle';
-import { patchParticipantSchema } from '@/lib/schemas/battles';
+import { patchParticipantSchema } from '@/lib/schemas/battle/battles';
 import {
     context,
     hero,
@@ -16,7 +16,7 @@ import {
     joinParticipant,
     splitParticipant,
 } from '@/lib/utils/battle/store/split-participant';
-import { processStartOfRound } from '@/lib/utils/battle/turn/round-start';
+import { processStartOfRound } from '@/lib/utils/battle/turn/round/round-start';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { D20_ERRORS } from '@/systems/d20/constants/errors';
 import { legendaryActionSchema } from '@/systems/d20/rules/legendary/schema';

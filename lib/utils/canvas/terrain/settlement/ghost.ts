@@ -1,14 +1,14 @@
-import { drawBuilding } from '@/lib/utils/canvas/terrain/settlement/buildings';
+import { drawBuilding } from '@/lib/utils/canvas/terrain/settlement/buildings/buildings';
 import { drawDecorItem, drawStall } from '@/lib/utils/canvas/terrain/settlement/decor';
-import { drawWallRun, drawWallTower } from '@/lib/utils/canvas/terrain/settlement/fortif';
-import { drawGroundFlat, drawGroundItems, drawUserFortif } from '@/lib/utils/canvas/terrain/settlement/ground-items';
+import { drawWallRun, drawWallTower } from '@/lib/utils/canvas/terrain/settlement/fortif/fortif';
+import { drawGroundFlat, drawGroundItems, drawUserFortif } from '@/lib/utils/canvas/terrain/settlement/ground/items';
 import { drawBoatStanding, drawDockStanding } from '@/lib/utils/canvas/terrain/settlement/painted/boats';
 import { drawBuildingOblique } from '@/lib/utils/canvas/terrain/settlement/painted/building';
 import { cachedFacades, facadePatterns } from '@/lib/utils/canvas/terrain/settlement/painted/facade';
 import { drawGateOblique, drawTowerOblique, drawWallSegmentOblique } from '@/lib/utils/canvas/terrain/settlement/painted/fortif';
 import { drawDecorStanding, drawTreeStanding } from '@/lib/utils/canvas/terrain/settlement/painted/props';
 import { type PaintCtx, polyPath, strokeLine, TAU } from '@/lib/utils/canvas/terrain/settlement/style';
-import { drawTree } from '@/lib/utils/canvas/terrain/settlement/trees';
+import { drawTree } from '@/lib/utils/canvas/terrain/settlement/trees/trees';
 import { drawDock } from '@/lib/utils/canvas/terrain/settlement/water-objects';
 import type { Bundle } from '@/lib/utils/terrain/settlement/edit/bundle';
 import { fpOfItems } from '@/lib/utils/terrain/settlement/edit/footprints';
@@ -16,7 +16,7 @@ import type { PlaceReason } from '@/lib/utils/terrain/settlement/edit/validate';
 import { catmull, rectCorners } from '@/lib/utils/terrain/settlement/geometry';
 import { liftSu, WALL_HT } from '@/lib/utils/terrain/settlement/oblique';
 import { partsOf } from '@/lib/utils/terrain/settlement/parts';
-import type { Pt, Settlement, StampLook } from '@/types/terrain';
+import type { Pt, Settlement, StampLook } from '@/types/maps/terrain';
 
 export interface SettlementGhost {
     bundle: Bundle | null;

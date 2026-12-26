@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 
 import { useCoarsePointer } from '@/lib/hooks/common';
 import { cellCenter, unitOf } from '@/lib/utils/battle/grid';
-import type { GridKind, PathPreview } from '@/types/battle-grid';
+import type { GridKind, PathPreview } from '@/types/battle/grid';
 
 interface MapPathPreviewProps {
     preview: PathPreview | null | undefined;

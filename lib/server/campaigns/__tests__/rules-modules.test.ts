@@ -20,12 +20,12 @@ vi.mock('@/lib/server/content/write', () => ({
     withCampaignContentWrite: (_id: string, cb: (tx: unknown) => unknown) =>
         cb(db),
 }));
-vi.mock('@/lib/server/campaigns/condition-usage', () => ({
+vi.mock('@/lib/server/campaigns/rules/condition-usage', () => ({
     findCustomConditionUsage: vi.fn(),
 }));
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import type { Actor } from '@/lib/utils/api/actor';
+import type { Actor } from '@/lib/utils/api/access/actor';
 import { parseRules, type RulesetPatch } from '@/lib/utils/rules/schema';
 import { sectionsOfSystem } from '@/lib/utils/rules/section-registry';
 import {
@@ -36,13 +36,13 @@ import {
 } from '@/lib/utils/rules/systems/catalog';
 import { SYSTEM_META, type SystemMeta } from '@/lib/utils/rules/systems/meta';
 
-let updateCampaignRules: typeof import('@/lib/server/campaigns/rules').updateCampaignRules;
+let updateCampaignRules: typeof import('@/lib/server/campaigns/rules/rules').updateCampaignRules;
 
 let systemServerOf: typeof import('@/lib/server/systems/registry').systemServerOf;
 
 beforeAll(async () => {
     ({ systemServerOf } = await import('@/lib/server/systems/registry'));
-    ({ updateCampaignRules } = await import('@/lib/server/campaigns/rules'));
+    ({ updateCampaignRules } = await import('@/lib/server/campaigns/rules/rules'));
 }, 30_000);
 
 const dm = {

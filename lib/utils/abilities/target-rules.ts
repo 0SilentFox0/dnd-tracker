@@ -2,7 +2,7 @@ import { ParticipantSourceType } from '@/lib/constants/battle';
 import { isActive } from '@/lib/utils/abilities/engine/core/participants';
 import { conditionRequiresDeadTarget } from '@/lib/utils/abilities/registry/condition-needs';
 import type { Effect } from '@/lib/utils/abilities/schema';
-import { nestedEffects } from '@/lib/utils/abilities/schema/nested-effects';
+import { nestedEffects } from '@/lib/utils/abilities/schema/effects/nested-effects';
 import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
 

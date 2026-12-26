@@ -13,7 +13,7 @@ import {
     unknownIds,
     withModule,
 } from '@/lib/utils/rules/systems/catalog';
-import { validateComposition } from '@/lib/utils/rules/systems/compose';
+import { validateComposition } from '@/lib/utils/rules/systems/composition/compose';
 import type { SystemMeta } from '@/lib/utils/rules/systems/meta';
 
 const builtin = (module: string, rest: Partial<SystemMeta> = {}): SystemMeta => ({

@@ -15,30 +15,30 @@ const m = vi.hoisted(() => ({
 vi.mock('@/lib/db', () => ({
     prisma: { worldNote: { create: m.noteCreate } },
 }));
-vi.mock('@/lib/server/world/map-handlers', () => ({
+vi.mock('@/lib/server/world/map/handlers', () => ({
     ownedMarker: m.ownedMarker,
 }));
-vi.mock('@/lib/server/world/map-store', () => ({
+vi.mock('@/lib/server/world/map/store', () => ({
     readWorldMapDetail: m.detail,
 }));
-vi.mock('@/lib/server/world/layer-store', () => ({
+vi.mock('@/lib/server/world/map/layer-store', () => ({
     listLayerInputs: m.layers,
 }));
-vi.mock('@/lib/server/world/note-store', () => ({
+vi.mock('@/lib/server/world/map/note-store', () => ({
     noteInclude: {},
     toNote: (v: unknown) => v,
 }));
-vi.mock('@/lib/server/world/travel-store', () => ({
+vi.mock('@/lib/server/world/travel/store', () => ({
     activePlayerHeroes: m.heroes,
 }));
-vi.mock('@/lib/server/world/view-handlers', () => ({
+vi.mock('@/lib/server/world/map/view-handlers', () => ({
     readViewerScope: m.scope,
     shownMapIdOf: m.shown,
 }));
 vi.mock('@/lib/server/world/world-events', () => ({
     publishWorldChanged: vi.fn(),
 }));
-vi.mock('@/lib/utils/api/as-dm', () => ({
+vi.mock('@/lib/utils/api/access/as-dm', () => ({
     withAccess: async (
         _c: string,
         _a: string,
@@ -47,7 +47,7 @@ vi.mock('@/lib/utils/api/as-dm', () => ({
     withDM: vi.fn(),
 }));
 
-import { createNoteHandler } from '../note-handlers';
+import { createNoteHandler } from '@/lib/server/world/map/note-handlers';
 
 const map = {
     id: 'root',

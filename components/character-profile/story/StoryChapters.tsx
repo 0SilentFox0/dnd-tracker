@@ -11,7 +11,7 @@ import {
     READER_SIZES,
     useReaderPrefs,
 } from '@/lib/hooks/scenario/useReaderPrefs';
-import type { StoryChapter } from '@/types/scenario';
+import type { StoryChapter } from '@/types/campaign/scenario';
 
 export function StoryChapters({
     chapters,

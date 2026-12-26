@@ -3,7 +3,7 @@ import { useTranslations } from 'next-intl';
 import { Swords } from 'lucide-react';
 
 import { usePlayerView } from '@/lib/hooks/common';
-import type { ShowBattle } from '@/types/show';
+import type { ShowBattle } from '@/types/media/show';
 
 export function ShowBattleCall({
     campaignId,

@@ -1,7 +1,7 @@
 import {
     deleteNoteHandler,
     updateNoteHandler,
-} from '@/lib/server/world/note-handlers';
+} from '@/lib/server/world/map/note-handlers';
 
 type Params = { params: Promise<{ id: string; noteId: string }> };
 

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
+import { moraleTriggerRolls } from '@/systems/morale/rules/check/trigger-rolls';
 import { MORALE } from '@/systems/morale/rules/participant-ext';
-import { moraleTriggerRolls } from '@/systems/morale/rules/trigger-rolls';
 
 const withMorale = (value: number) =>
     MORALE.with(createMockParticipant(), { value });

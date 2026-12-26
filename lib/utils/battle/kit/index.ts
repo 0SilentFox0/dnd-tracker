@@ -5,14 +5,9 @@ export {
     dynamicTextRef,
     joinLines,
     textRef,
-} from '@/lib/i18n/text-ref';
-export { translateIssue } from '@/lib/i18n/translate-issue';
-export type { Translator } from '@/lib/i18n/translator';
-export {
-    castFormulaContext,
-    castValueOr,
-    freezeCastValues,
-} from '@/lib/utils/abilities/engine/core/cast-values';
+} from '@/lib/i18n/translate/text-ref';
+export { translateIssue } from '@/lib/i18n/translate/translate-issue';
+export type { Translator } from '@/lib/i18n/translate/translator';
 export {
     collectModifiers,
     collectStatDeltas,
@@ -22,8 +17,14 @@ export {
     statWithModifiers,
 } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 export { rollDiceBonuses } from '@/lib/utils/abilities/engine/core/dice-bonus';
-export { roundsValue } from '@/lib/utils/abilities/engine/core/duration';
-export { resolveFlat } from '@/lib/utils/abilities/engine/core/flat';
+export {
+    castFormulaContext,
+    castValueOr,
+    freezeCastValues,
+} from '@/lib/utils/abilities/engine/core/formula/cast-values';
+export { roundsValue } from '@/lib/utils/abilities/engine/core/formula/duration';
+export { resolveFlat } from '@/lib/utils/abilities/engine/core/formula/flat';
+export type { AbilityVariables } from '@/lib/utils/abilities/engine/core/formula/variables';
 export {
     findParticipant,
     inPlay,
@@ -39,7 +40,7 @@ export {
 export {
     resolveDowned,
     runAbilities,
-} from '@/lib/utils/abilities/engine/core/run-abilities';
+} from '@/lib/utils/abilities/engine/core/run/run-abilities';
 export {
     applyRollUses,
     cooldownLeft,
@@ -47,8 +48,7 @@ export {
     type RollModUse,
     withinCountLimits,
     withinLimits,
-} from '@/lib/utils/abilities/engine/core/usage';
-export type { AbilityVariables } from '@/lib/utils/abilities/engine/core/variables';
+} from '@/lib/utils/abilities/engine/core/run/usage';
 export {
     applyRawDamage,
     dropBreakOnDamage,
@@ -69,7 +69,7 @@ export {
     plain,
     PROFICIENCY_OPTIONS,
     SKILL_OPTIONS,
-} from '@/lib/utils/abilities/registry/effects/flag-kit';
+} from '@/lib/utils/abilities/registry/effects/flags/kit';
 export type { SystemFlagRows } from '@/lib/utils/abilities/registry/effects/system-flag-row';
 export type { SystemEffectRowInput } from '@/lib/utils/abilities/registry/effects/system-row';
 export type { EffectApplyInput } from '@/lib/utils/abilities/registry/effects/types';
@@ -154,7 +154,7 @@ export {
     activeEffectIds,
     consumeAttackEffects,
 } from '@/lib/utils/battle/attack/consume-effects';
-export { critThresholdOf } from '@/lib/utils/battle/attack/crit-threshold';
+export { critThresholdOf } from '@/lib/utils/battle/attack/crit/threshold';
 export { effectiveAttack } from '@/lib/utils/battle/attack/effective-attack';
 export { attackSourceOf } from '@/lib/utils/battle/attack/source';
 export {
@@ -223,13 +223,7 @@ export {
 } from '@/lib/utils/battle/damage/regen-guard';
 export { stepRow } from '@/lib/utils/battle/damage/rows';
 export { replaceTerrain } from '@/lib/utils/battle/grid';
-export {
-    adjacencyOf,
-    isAdjacentInPlay,
-    isAdjacentOnMap,
-} from '@/lib/utils/battle/grid/adjacency';
 export { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
-export { cellsConnected } from '@/lib/utils/battle/grid/edges';
 export {
     cellDistance,
     cellKey,
@@ -243,7 +237,8 @@ export {
     baseMovement,
     movementBudget,
     remainingMovement,
-} from '@/lib/utils/battle/grid/movement-budget';
+} from '@/lib/utils/battle/grid/movement/movement-budget';
+export { cellsConnected } from '@/lib/utils/battle/grid/obstacles/edges';
 export {
     canStand,
     cellsOf,
@@ -251,19 +246,24 @@ export {
     isOnMap,
     sizeOf,
 } from '@/lib/utils/battle/grid/occupancy';
+export {
+    adjacencyOf,
+    isAdjacentInPlay,
+    isAdjacentOnMap,
+} from '@/lib/utils/battle/grid/reach/adjacency';
 export { lineText, logFields, uniqueLines } from '@/lib/utils/battle/log/lines';
 export { isHostile } from '@/lib/utils/battle/modes/engine';
 export { abilityModOf } from '@/lib/utils/battle/participant/ability-mod';
-export { controlledByDm } from '@/lib/utils/battle/participant/control-ownership';
-export { GRANTED_ATTACK_PREFIX } from '@/lib/utils/battle/participant/granted-attacks';
+export { controlledByDm } from '@/lib/utils/battle/participant/control/control-ownership';
 export {
     applyBonusActionUsed,
     applyMainActionUsed,
     getEffectiveArmorClass,
 } from '@/lib/utils/battle/participant/helpers';
-export { canInteract } from '@/lib/utils/battle/participant/off-map';
 export { endOwnActionStates } from '@/lib/utils/battle/participant/own-action';
+export { canInteract } from '@/lib/utils/battle/participant/presence/off-map';
 export { sheetScores } from '@/lib/utils/battle/participant/sheet-scores';
+export { GRANTED_ATTACK_PREFIX } from '@/lib/utils/battle/participant/sources/granted-attacks';
 export { hasEffectMarker } from '@/lib/utils/battle/participant/state';
 export type {
     BattleMutationContext,
@@ -271,10 +271,10 @@ export type {
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 export { feetBetween, feetToCells } from '@/lib/utils/battle/reaction/offers';
 export { handedOverState } from '@/lib/utils/battle/scene-state';
-export { TOUCH_FEET } from '@/lib/utils/battle/spell/attack-type';
+export { TOUCH_FEET } from '@/lib/utils/battle/spell/numbers/attack-type';
+export { upcastSteps } from '@/lib/utils/battle/spell/numbers/upcast';
 export { suppressionFilter } from '@/lib/utils/battle/spell/suppress';
-export { upcastSteps } from '@/lib/utils/battle/spell/upcast';
-export { missileBlockedBy } from '@/lib/utils/battle/spell/zone-missile';
+export { missileBlockedBy } from '@/lib/utils/battle/spell/zones/missile';
 export {
     BattleAccessError,
     battleActionToEvent,
@@ -286,7 +286,7 @@ export {
 } from '@/lib/utils/battle/store';
 export { REJECT } from '@/lib/utils/battle/store/reject';
 export { assertCanAct, enterChangedTurn } from '@/lib/utils/battle/turn';
-export { PINNED_INITIATIVE } from '@/lib/utils/battle/turn/initiative-constants';
+export { PINNED_INITIATIVE } from '@/lib/utils/battle/turn/initiative/constants';
 export type { AttackRollResult } from '@/lib/utils/battle/types/attack';
 export { defineContextExt } from '@/lib/utils/battle/types/context-ext';
 export type {

@@ -12,7 +12,7 @@ vi.mock('@/lib/db', () => ({
     prisma: { campaign: { findUnique: hoisted.findCampaign } },
 }));
 vi.mock('@/lib/server/content/content-routes', async () => {
-    const { handleApiError } = await import('@/lib/utils/api/error-handler');
+    const { handleApiError } = await import('@/lib/utils/api/response/error-handler');
 
     return {
         runContent: async (

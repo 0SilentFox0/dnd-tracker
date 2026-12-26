@@ -11,18 +11,18 @@ import type {
 } from '@/lib/utils/rules/systems/types';
 import { collectAttackMods } from '@/systems/wfrp/rules/combat/attack-mods';
 import { OFFHAND_SL_PENALTY } from '@/systems/wfrp/rules/combat/constants';
-import { deniesAdvantage } from '@/systems/wfrp/rules/combat/deny-advantage';
+import { fumbleModelOf } from '@/systems/wfrp/rules/combat/crit/fumble';
+import { asLocation } from '@/systems/wfrp/rules/combat/damage/location';
 import { sumOf } from '@/systems/wfrp/rules/combat/extension-types';
-import { fumbleModelOf } from '@/systems/wfrp/rules/combat/fumble';
-import { asLocation } from '@/systems/wfrp/rules/combat/location';
+import { deniesAdvantage } from '@/systems/wfrp/rules/combat/maneuvers/deny-advantage';
+import { isDistracted } from '@/systems/wfrp/rules/combat/maneuvers/trade-markers';
 import { refsOf } from '@/systems/wfrp/rules/combat/resolve-attack/result';
 import { attackTestRef } from '@/systems/wfrp/rules/combat/resolve-attack/targets';
-import { isDistracted } from '@/systems/wfrp/rules/combat/trade-markers';
-import { ignoresDangerous } from '@/systems/wfrp/rules/combat/weapon-flaws';
+import { ignoresDangerous } from '@/systems/wfrp/rules/combat/weapons/flaws';
 import {
     canonWeaponUse,
     type WeaponUse,
-} from '@/systems/wfrp/rules/combat/weapon-use';
+} from '@/systems/wfrp/rules/combat/weapons/use';
 import { editionOf, type EditionProfile } from '@/systems/wfrp/rules/edition';
 import {
     qualityAttackSl,
@@ -37,8 +37,8 @@ import {
     forcedOf,
     FORTUNE_INPUT,
     spentFor,
-} from '@/systems/wfrp/rules/percentile/fortune';
-import { withoutFreeReroll } from '@/systems/wfrp/rules/percentile/free-reroll';
+} from '@/systems/wfrp/rules/percentile/fortune/fortune';
+import { withoutFreeReroll } from '@/systems/wfrp/rules/percentile/fortune/free-reroll';
 import {
     bonusSlOf,
     type WfrpTestBonus,

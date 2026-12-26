@@ -10,23 +10,23 @@ const mocks = vi.hoisted(() => ({
     readTravelLog: vi.fn(),
 }));
 
-vi.mock('@/lib/server/assistant/authorize', () => ({
+vi.mock('@/lib/server/assistant/execution/authorize', () => ({
     authorizeAssistant: mocks.authorizeAssistant,
 }));
-vi.mock('@/lib/server/assistant/execute', () => ({
+vi.mock('@/lib/server/assistant/execution/execute', () => ({
     dispatchAction: mocks.dispatchAction,
 }));
-vi.mock('@/lib/server/world/map-store', () => ({
+vi.mock('@/lib/server/world/map/store', () => ({
     listWorldMaps: mocks.listWorldMaps,
     readWorldMapDetail: mocks.readWorldMapDetail,
 }));
-vi.mock('@/lib/server/world/note-store', () => ({
+vi.mock('@/lib/server/world/map/note-store', () => ({
     listPublicMapNotes: mocks.listPublicMapNotes,
 }));
-vi.mock('@/lib/server/world/travel-log', () => ({
+vi.mock('@/lib/server/world/travel/log', () => ({
     readTravelLog: mocks.readTravelLog,
 }));
-vi.mock('@/lib/server/world/travel-store', () => ({
+vi.mock('@/lib/server/world/travel/store', () => ({
     listHeroesOnMap: mocks.listHeroesOnMap,
 }));
 

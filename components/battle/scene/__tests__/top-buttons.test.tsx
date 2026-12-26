@@ -14,7 +14,7 @@ import {
     getHudVisibility,
     resetHudVisibility,
     toggleHudBlock,
-} from '@/lib/hooks/battle/scene/useHudVisibility';
+} from '@/lib/hooks/battle/scene/hud/useHudVisibility';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 

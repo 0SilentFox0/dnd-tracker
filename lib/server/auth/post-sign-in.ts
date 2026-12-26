@@ -3,7 +3,7 @@ import type { User } from '@supabase/supabase-js';
 
 import 'server-only';
 import type { Locale } from '@/lib/i18n/config';
-import { readLocaleCookie, setLocaleCookie } from '@/lib/i18n/cookie';
+import { readLocaleCookie, setLocaleCookie } from '@/lib/i18n/locale/cookie';
 import { ensureDbUser } from '@/lib/server/users/db-user';
 import { syncUserLocale } from '@/lib/server/users/locale';
 

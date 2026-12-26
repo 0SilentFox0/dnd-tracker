@@ -1,10 +1,10 @@
 import type { Prisma } from '@prisma/client';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { SYNC_DEFAULT_ON } from '@/lib/constants/source-sync';
+import { SYNC_DEFAULT_ON } from '@/lib/constants/content/source-sync';
 import { bypassLayer } from '@/lib/db/content-layer';
 import { BASE_ONLY, layeredModels } from '@/lib/db/layer/config';
-import type { SourceSyncApplyInput } from '@/lib/schemas/source-sync';
+import type { SourceSyncApplyInput } from '@/lib/schemas/content/source-sync';
 import {
     DETACH_KIND_BY_TABLE,
     detachRefs,
@@ -44,8 +44,8 @@ import {
     IGNORED_DELETED,
     type SyncItem,
 } from '@/lib/server/templates/sync/types';
-import { jsonEqual } from '@/lib/utils/common/stable-stringify';
-import type { SourceApplyResult } from '@/types/campaigns';
+import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
+import type { SourceApplyResult } from '@/types/campaign/campaigns';
 
 async function load(
     db: LayeredDb,

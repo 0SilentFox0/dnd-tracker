@@ -9,8 +9,8 @@ import {
     collectModifiers,
     statWithModifiers,
 } from '@/lib/utils/abilities/engine/core/collect-modifiers';
-import { formulaContext } from '@/lib/utils/abilities/engine/core/flat';
-import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
+import { formulaContext } from '@/lib/utils/abilities/engine/core/formula/flat';
+import { runAbilities } from '@/lib/utils/abilities/engine/core/run/run-abilities';
 import { countMarks, markKey } from '@/lib/utils/abilities/engine/effects/marks';
 import { castSpell } from '@/lib/utils/battle/spell';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';

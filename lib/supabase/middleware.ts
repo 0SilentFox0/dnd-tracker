@@ -2,8 +2,8 @@ import { type NextRequest, NextResponse } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 import { waitUntil } from '@vercel/functions';
 
-import { AFTER_SIGN_IN_PATH } from '@/lib/constants/auth';
-import { LEGAL_PATHS } from '@/lib/constants/site';
+import { AFTER_SIGN_IN_PATH } from '@/lib/constants/platform/auth';
+import { LEGAL_PATHS } from '@/lib/constants/platform/site';
 import { parseClientIp, parseCountry } from '@/lib/utils/admin/client-ip';
 import { parseDevice } from '@/lib/utils/admin/device';
 import {
@@ -12,12 +12,12 @@ import {
     seenValue,
     shouldTouch,
 } from '@/lib/utils/admin/seen-cookie';
-import { bearerToken } from '@/lib/utils/api/bearer';
+import { bearerToken } from '@/lib/utils/api/access/bearer';
 import {
     checkIpRateLimit,
     ipRateLimitResponse,
     ipScopeOf,
-} from '@/lib/utils/api/ip-rate-limit';
+} from '@/lib/utils/api/request/ip-rate-limit';
 import { safeNextPath } from '@/lib/utils/auth/next-path';
 import { isProtectedPath } from '@/lib/utils/auth/protected-paths';
 

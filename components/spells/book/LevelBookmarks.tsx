@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl';
 
 import { HudButton, spellLevelMetal } from '@/components/hud';
-import { spellLevelRoman } from '@/lib/constants/spells';
+import { spellLevelRoman } from '@/lib/constants/spells/spells';
 import { cn } from '@/lib/utils';
 
 const LEVELS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] as const;

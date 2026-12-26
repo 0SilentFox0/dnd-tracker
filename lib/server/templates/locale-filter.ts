@@ -1,4 +1,4 @@
-import { DEFAULT_TEMPLATE_LOCALE } from '@/lib/constants/campaigns';
+import { DEFAULT_TEMPLATE_LOCALE } from '@/lib/constants/campaign/campaigns';
 
 export const templateLocaleWhere = (
     locale: string = DEFAULT_TEMPLATE_LOCALE

@@ -15,17 +15,17 @@ vi.mock('@/lib/db', () => ({
         character: { findMany: mocks.findCharacters },
     },
 }));
-vi.mock('@/lib/server/world/map-store', () => ({
+vi.mock('@/lib/server/world/map/store', () => ({
     orphanedImagesOfSubtree: vi.fn(),
     toWorldMap: vi.fn(),
     toWorldMarker: vi.fn(),
 }));
-vi.mock('@/lib/server/world/note-store', () => ({
+vi.mock('@/lib/server/world/map/note-store', () => ({
     noteInclude: {},
     toNote: vi.fn(),
 }));
-vi.mock('@/lib/server/world/rest', () => ({ applyWorldRest: vi.fn() }));
-vi.mock('@/lib/server/world/travel-store', () => ({
+vi.mock('@/lib/server/world/travel/rest', () => ({ applyWorldRest: vi.fn() }));
+vi.mock('@/lib/server/world/travel/store', () => ({
     activePlayerHeroes: mocks.activePlayerHeroes,
     commitTravel: vi.fn(),
     readPositions: mocks.readPositions,

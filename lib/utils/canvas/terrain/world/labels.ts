@@ -1,9 +1,9 @@
 import { ATLAS_LABELS } from '@/lib/constants/terrain/atlas';
 import { atlasToneOf } from '@/lib/constants/terrain/world-channels';
 import { createProgram, createTexture, type Program, uploadImage } from '@/lib/utils/canvas/gl';
+import { WORLD_VS } from '@/lib/utils/canvas/terrain/world/glsl/shaders';
 import { layoutLabels } from '@/lib/utils/canvas/terrain/world/label-layout';
-import { WORLD_VS } from '@/lib/utils/canvas/terrain/world/shaders';
-import type { AtlasTone, TerrainLabel, TerrainScene, TerrainStyle } from '@/types/terrain';
+import type { AtlasTone, TerrainLabel, TerrainScene, TerrainStyle } from '@/types/maps/terrain';
 
 export const LABEL_FONTS = {
     region: '700 {px}px "Cormorant SC"',

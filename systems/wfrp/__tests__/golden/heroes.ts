@@ -6,7 +6,7 @@ import { createBattleParticipantFromCharacter } from '@/lib/server/battles/parti
 import { runCharacterOperation } from '@/lib/server/characters/operation-runner';
 import { systemServerOf } from '@/lib/server/systems/lookup';
 import type { CampaignSpellContext } from '@/lib/utils/battle/types/participant';
-import { isRecord } from '@/lib/utils/common/is-record';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 
 export type Edition = Parameters<typeof grimRules>[0];

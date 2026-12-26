@@ -33,7 +33,7 @@ import { applyCondition5e } from '@/systems/d20/rules/conditions/apply';
 import { D20_HELD_DIE, HELD_DIE_EFFECT } from '@/systems/d20/rules/rider/held';
 import { DEATH_SAVES_TIMED_KEY } from '@/systems/deathsaves/rules/state';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const rulesOn = (dcCap: number | null = null): Ruleset => ({
     ...DEFAULT_RULES,

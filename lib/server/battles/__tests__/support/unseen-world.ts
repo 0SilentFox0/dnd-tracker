@@ -14,7 +14,7 @@ import type { LoadedBattle } from '@/lib/utils/battle/store';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { ClientBattleDelta } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, FogState, GridPoint } from '@/types/battle-grid';
+import type { BattleMapConfig, FogState, GridPoint } from '@/types/battle/grid';
 
 export const by = (
     p: BattleParticipant,

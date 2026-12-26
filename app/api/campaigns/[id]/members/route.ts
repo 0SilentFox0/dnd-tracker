@@ -1,10 +1,10 @@
 import { NextResponse } from 'next/server';
 
-import type { CampaignRoleValue } from '@/lib/constants/campaigns';
+import type { CampaignRoleValue } from '@/lib/constants/campaign/campaigns';
 import { loadCampaignMembers } from '@/lib/server/campaigns/action-service';
-import { withAccess } from '@/lib/utils/api/as-dm';
-import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/cache-headers';
-import type { CampaignMember } from '@/types/campaigns';
+import { withAccess } from '@/lib/utils/api/access/as-dm';
+import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/response/cache-headers';
+import type { CampaignMember } from '@/types/campaign/campaigns';
 
 export async function GET(
     request: Request,

@@ -3,7 +3,7 @@ import { CORE_MATERIALS } from '@/lib/constants/terrain/materials/core';
 import { LOCATION_MATERIALS } from '@/lib/constants/terrain/materials/location';
 import { WORLD_MATERIALS } from '@/lib/constants/terrain/materials/world';
 import type { TerrainMaterial } from '@/lib/constants/terrain/types';
-import type { MaterialId, TerrainMode } from '@/types/terrain';
+import type { MaterialId, TerrainMode } from '@/types/maps/terrain';
 
 export {
     STAMP_BLOCKING,

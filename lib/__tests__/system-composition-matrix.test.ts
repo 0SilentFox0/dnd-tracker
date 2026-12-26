@@ -38,7 +38,7 @@ import {
     compositionOrder,
     SYSTEM_FIELD_KINDS,
     validateComposition,
-} from '@/lib/utils/rules/systems/compose';
+} from '@/lib/utils/rules/systems/composition/compose';
 import { SYSTEM_META, type SystemMeta } from '@/lib/utils/rules/systems/meta';
 
 const REAL: readonly SystemMeta[] = SYSTEM_META;

@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { ARTIFACT_SLOT_VALUES } from '@/lib/constants/artifacts';
+import { ARTIFACT_SLOT_VALUES } from '@/lib/constants/content/artifacts';
 import type { AbilityFlowSummary } from '@/lib/utils/abilities/segments';
 import { ArtifactSetBonusDisplay } from '@/systems/artifactsets/ui/content/ArtifactSetBonusDisplay';
 import { ArtifactSetMembersPicker } from '@/systems/artifactsets/ui/content/ArtifactSetMembersPicker';
@@ -10,7 +10,7 @@ import {
     ArtifactSetsLink,
     ArtifactSetsPanel,
 } from '@/systems/artifactsets/ui/content/ArtifactSetsCatalogParts';
-import type { ArtifactListItem } from '@/types/artifacts';
+import type { ArtifactListItem } from '@/types/content/artifacts';
 
 vi.mock('@/systems/artifactsets/ui/content/ArtifactSetCard', () => ({
     ArtifactSetCard: ({ set }: { set: { name: string } }) => (

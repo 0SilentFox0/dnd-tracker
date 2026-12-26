@@ -16,7 +16,7 @@ import { type AudioPrefs, useAudioPrefs } from './useAudioPrefs';
 import { useAudioState } from './useAudioState';
 
 import { type MusicLibrary, useMusicLibrary } from '@/lib/hooks/music';
-import type { BattleAudioState } from '@/types/audio';
+import type { BattleAudioState } from '@/types/media/audio';
 
 export interface PlayerAudioDm {
     control: AudioControl;

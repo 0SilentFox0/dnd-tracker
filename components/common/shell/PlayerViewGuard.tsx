@@ -5,7 +5,7 @@ import {
     PLAYER_VIEW_GUARD_CSS,
     playerViewKey,
     type PlayerViewScope,
-} from '@/lib/utils/common/player-view';
+} from '@/lib/utils/common/browser/player-view';
 
 /** Hides the prefetched DM scene in the server HTML when this window is in player view; usePlayerView clears it once the scene has read the flag. */
 export function PlayerViewGuard({

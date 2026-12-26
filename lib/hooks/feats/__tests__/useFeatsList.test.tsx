@@ -12,10 +12,10 @@ vi.mock('@/lib/hooks/feats/useFeats', () => ({
     useCreateFeat: () => ({ mutate: vi.fn() }),
     useDeleteFeat: () => ({ mutate: vi.fn() }),
 }));
-vi.mock('@/lib/hooks/common/useConfirm', () => ({
+vi.mock('@/lib/hooks/common/confirm/useConfirm', () => ({
     useConfirm: () => vi.fn(async () => true),
 }));
-vi.mock('@/lib/hooks/common/useNotify', () => ({ useNotify: () => vi.fn() }));
+vi.mock('@/lib/hooks/common/confirm/useNotify', () => ({ useNotify: () => vi.fn() }));
 
 import { useFeatsList } from '@/lib/hooks/feats/useFeatsList';
 

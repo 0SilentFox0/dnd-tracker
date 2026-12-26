@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { type ApiTokenScope, tokenScopeKey } from '@/lib/constants/ai';
+import { type ApiTokenScope, tokenScopeKey } from '@/lib/constants/platform/ai';
 
 export const API_TOKEN_FORM_ID = 'api-token-form';
 

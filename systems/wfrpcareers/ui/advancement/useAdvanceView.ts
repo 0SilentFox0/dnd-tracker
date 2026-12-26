@@ -3,7 +3,7 @@
 import { useState } from 'react';
 
 import { useDebouncedValue } from '@/lib/hooks/common';
-import { matchesQuery } from '@/lib/utils/common/text-search';
+import { matchesQuery } from '@/lib/utils/common/format/text-search';
 
 export const ADVANCE_FILTERS = [
     'all',

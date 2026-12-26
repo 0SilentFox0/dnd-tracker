@@ -17,8 +17,8 @@ import {
     isKindActive,
 } from '@/lib/server/content/kind-active';
 import { unreferencedGuard } from '@/lib/server/content/referenced';
-import type { Actor } from '@/lib/utils/api/actor';
-import { NEED } from '@/lib/utils/api/need';
+import type { Actor } from '@/lib/utils/api/access/actor';
+import { NEED } from '@/lib/utils/api/access/need';
 import { EDIT_BASE_KEY, type EditBase } from '@/lib/utils/content/edit-patch';
 
 const write = <T>(

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { createBattleParticipantFromUnit } from '@/lib/utils/battle/participant/from-unit';
+import { createBattleParticipantFromUnit } from '@/lib/utils/battle/participant/sources/from-unit';
 import { type Ruleset } from '@/lib/utils/rules';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 

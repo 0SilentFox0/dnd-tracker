@@ -1,7 +1,7 @@
 import type { z } from 'zod';
 
-import type { LightLevel } from '@/lib/constants/battle-light';
-import type { mapTerrainSchema } from '@/lib/schemas/battles';
+import type { LightLevel } from '@/lib/constants/battle/light';
+import type { mapTerrainSchema } from '@/lib/schemas/battle/battles';
 import {
     applyTerrain,
     blockedSet,
@@ -19,7 +19,7 @@ import type {
     MapMotion,
     TerrainCell,
     WeatherKind,
-} from '@/types/battle-grid';
+} from '@/types/battle/grid';
 
 export type TerrainPaint = z.infer<typeof mapTerrainSchema>['terrain'];
 

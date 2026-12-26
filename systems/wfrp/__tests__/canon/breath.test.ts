@@ -7,15 +7,15 @@ import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { RulesetSchema } from '@/lib/utils/rules/schema';
 import { withStats } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
-import { mitigateWfrpDamage } from '@/systems/wfrp/rules/combat/mitigate';
+import { mitigateWfrpDamage } from '@/systems/wfrp/rules/combat/damage/mitigate';
 import { participantStats } from '@/systems/wfrp/rules/combat/participant';
 import { resolveWfrpAttack } from '@/systems/wfrp/rules/combat/resolve-attack';
 import { conditionLevel } from '@/systems/wfrp/rules/conditions/levels';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { ACTION_SLOT, ATTACK_SLOT, PARTICIPANT_SLOT } from '@/systems/wfrp/rules/slots';
 import { wfrpState } from '@/systems/wfrp/rules/state';
-import type { BreathKind } from '@/systems/wfrp/rules/trait-kinds';
 import { trait } from '@/systems/wfrp/rules/traits/__tests__/fixtures';
+import type { BreathKind } from '@/systems/wfrp/rules/traits/kinds';
 import { wfrpUnitBuild } from '@/systems/wfrp/rules/traits/unit-build';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 

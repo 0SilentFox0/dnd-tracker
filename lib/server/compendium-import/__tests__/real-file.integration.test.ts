@@ -10,7 +10,7 @@ import {
     attackBodySchema,
     castSpellSchema,
     moveSchema,
-} from '@/lib/schemas/battles';
+} from '@/lib/schemas/battle/battles';
 
 vi.mock('next/cache', async (original) => ({
     ...(await original<object>()),
@@ -36,19 +36,19 @@ import { moveMutation } from '@/lib/server/battles/mutations/move/move-mutation'
 import { nextTurnMutation } from '@/lib/server/battles/mutations/next-turn/next-turn-mutation';
 import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
 import { createStartMutation } from '@/lib/server/battles/mutations/start/start-mutation';
+import { mutateSystemOperation } from '@/lib/server/battles/operations/system-operations';
 import { runBattleMutation } from '@/lib/server/battles/run-mutation';
 import { loadSpellsFromDb } from '@/lib/server/battles/spell/load-spells-db';
 import { loadBattle } from '@/lib/server/battles/store/load-battle';
 import { saveBattle } from '@/lib/server/battles/store/save-battle';
-import { mutateSystemOperation } from '@/lib/server/battles/system-operations';
-import { createCampaignFromBundle } from '@/lib/server/campaigns/create-campaign';
+import { createCampaignFromBundle } from '@/lib/server/campaigns/lifecycle/create-campaign';
 import { isLocalDevDatabaseEnv } from '@/lib/server/test-support/local-db';
 import { cellDistance, parseCellKey } from '@/lib/utils/battle/grid/geometry';
 import {
     baseMovement,
     remainingMovement,
-} from '@/lib/utils/battle/grid/movement-budget';
-import { reachable } from '@/lib/utils/battle/grid/path';
+} from '@/lib/utils/battle/grid/movement/movement-budget';
+import { reachable } from '@/lib/utils/battle/grid/movement/path';
 import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { loadRecentEvents } from '@/lib/utils/battle/store';
 import { rollDiceList } from '@/lib/utils/common/dice';
@@ -59,7 +59,7 @@ import {
 import { itemStatsFromRow } from '@/lib/utils/items/item-row';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { D20_COMPENDIUM } from '@/systems/d20/server/compendium';
-import { awaitsMoraleCheck } from '@/systems/morale/rules/awaits-check';
+import { awaitsMoraleCheck } from '@/systems/morale/rules/check/awaits-check';
 
 // Raw JSON battle state is probed structurally, as before
 type Loose = any;

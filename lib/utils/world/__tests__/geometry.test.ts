@@ -14,7 +14,7 @@ import {
     zoneTouchesReveal,
 } from '../geometry';
 
-import type { Polygon, RevealShape } from '@/types/world';
+import type { Polygon, RevealShape } from '@/types/campaign/world';
 
 describe('toMapPoint', () => {
     it('zoom 1 без зсуву: центр → 0.5', () => {

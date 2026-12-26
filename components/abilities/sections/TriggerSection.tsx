@@ -12,7 +12,7 @@ import { SectionShell } from './SectionShell';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { useAbilityComposition } from '@/lib/hooks/abilities/useAbilityComposition';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { changeTriggerEvent } from '@/lib/utils/abilities/editor';
 import { getAtPath, setAtPath } from '@/lib/utils/abilities/editor-paths';
 import {

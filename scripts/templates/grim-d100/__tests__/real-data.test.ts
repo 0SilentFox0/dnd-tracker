@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import { readPack } from '../../lib/pack';
-import { validatePack } from '../../lib/validate';
 import { WFRP_ROW_KINDS, wfrpDataOf } from '../../systems/wfrp/common';
 import { grimCoverage, grimInfo } from '../../systems/wfrp/coverage';
 
@@ -9,6 +8,7 @@ import { mulberry32 } from '@/lib/utils/common/rng';
 import { nameKey } from '@/lib/utils/content/import';
 import { mergeRules } from '@/lib/utils/rules/schema';
 import { isSlug } from '@/lib/utils/templates/slug';
+import { validatePack } from '@/scripts/templates/lib/import/validate';
 import { CHAR_STATS } from '@/systems/wfrp/rules/characteristics/char-stat-keys';
 import { CHARACTERISTIC_KEYS } from '@/systems/wfrp/rules/characteristics/constants';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';

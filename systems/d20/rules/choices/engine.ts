@@ -1,7 +1,7 @@
 import { isChoiceOpen, resolveChoiceCount } from '@/systems/d20/rules/choices/count';
 import type { Choice } from '@/systems/d20/types/choices';
 import type { ChoiceOwnerVisit, ChoiceRefs, PickVisit } from '@/systems/d20/types/owners';
-import type { ChoicePick } from '@/types/picks';
+import type { ChoicePick } from '@/types/characters/picks';
 
 /** What a pick of a `feat` choice opens: choices of the feat, or of the option built into the choice */
 export function broughtBy(

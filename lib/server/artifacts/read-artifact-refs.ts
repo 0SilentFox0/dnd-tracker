@@ -3,9 +3,9 @@ import type { Prisma } from '@prisma/client';
 
 import { prisma } from '@/lib/db';
 import { systemServerOf } from '@/lib/server/systems/registry';
+import { withAccess } from '@/lib/utils/api/access/as-dm';
 import { type CampaignAccessResult } from '@/lib/utils/api/api-auth';
-import { withAccess } from '@/lib/utils/api/as-dm';
-import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/cache-headers';
+import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/response/cache-headers';
 import { isUniqueRow } from '@/lib/utils/items/item-row';
 
 /** Treasure not handed out stays unnamed: common gear and what a starting package offers */

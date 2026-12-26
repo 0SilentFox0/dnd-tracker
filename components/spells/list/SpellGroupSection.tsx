@@ -8,19 +8,19 @@ import { SpellCard } from './card/SpellCard';
 
 import { RenameGroupDialog } from '@/components/common/dialogs/RenameGroupDialog';
 import { ActionsMenu } from '@/components/common/entity/ActionsMenu';
-import { groupRenameParts } from '@/components/common/entity/group-rename';
+import { groupRenameParts } from '@/components/common/entity/groups/group-rename';
 import { Reveal } from '@/components/common/entity/Reveal';
 import { GroupHeader } from '@/components/common/rail/GroupHeader';
 import { HudPill } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
-import { groupDisplayName } from '@/lib/constants/ungrouped';
+import { groupDisplayName } from '@/lib/constants/content/ungrouped';
 import { useConfirm } from '@/lib/hooks/common';
 import { useDeleteSpellsByLevel, useSpellGroupActions } from '@/lib/hooks/spells';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import type { SpellListRow } from '@/lib/utils/spells/list-row';
 import { getSpellGroupIcon } from '@/lib/utils/spells/spell-icons';
 import { calculateTotalSpellsInGroup } from '@/lib/utils/spells/spells';
-import type { SpellGroup } from '@/types/spells';
+import type { SpellGroup } from '@/types/content/spells';
 
 interface SpellCardActions {
     onRemoveFromGroup: (spellId: string) => void;

@@ -1,4 +1,4 @@
-import { smoothstep, smoothUnit } from '@/lib/utils/common/easing';
+import { smoothstep, smoothUnit } from '@/lib/utils/common/geometry/easing';
 
 const TEXTURE_WIDTH = 224;
 

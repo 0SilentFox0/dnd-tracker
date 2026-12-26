@@ -2,9 +2,9 @@ import { NextResponse } from 'next/server';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { getCampaignDiceStyles } from '@/lib/server/users/dice-style';
-import { errorResponse } from '@/lib/utils/api/api-response';
-import { withAccess } from '@/lib/utils/api/as-dm';
-import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/cache-headers';
+import { withAccess } from '@/lib/utils/api/access/as-dm';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
+import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/response/cache-headers';
 import type { CampaignRouteContext } from '@/types/api';
 
 export async function GET(_request: Request, { params }: CampaignRouteContext) {

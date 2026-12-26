@@ -1,11 +1,11 @@
 import { LOOK_LIMITS } from '@/lib/constants/battle';
-import type { LightLevel } from '@/lib/constants/battle-light';
-import { MAP_LIMITS } from '@/lib/constants/map-limits';
+import type { LightLevel } from '@/lib/constants/battle/light';
+import { MAP_LIMITS } from '@/lib/constants/battle/map-limits';
 import { cellKey } from '@/lib/utils/battle/grid/geometry';
 import { cellAtUnitPoint, cellCenter, gridMetrics } from '@/lib/utils/battle/grid/layout';
 import { clamp } from '@/lib/utils/common/clamp';
-import type { BattleMapConfig, MapLight } from '@/types/battle-grid';
-import type { MapArtLight } from '@/types/battle-map';
+import type { BattleMapConfig, MapLight } from '@/types/battle/grid';
+import type { MapArtLight } from '@/types/maps/battle-map';
 
 export const ART_AMBIENT_THRESHOLDS = { darkness: 0.66, dim: 0.15 } as const;
 

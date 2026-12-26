@@ -12,7 +12,7 @@ import {
 } from '@/lib/utils/battle/spell/suppress';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const blessFrom = (casterId: string): ActiveEffect => ({
     id: 'bless',

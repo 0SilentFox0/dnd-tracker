@@ -1,4 +1,4 @@
-import { CampaignRole } from '@/lib/constants/campaigns';
+import { CampaignRole } from '@/lib/constants/campaign/campaigns';
 import { prisma } from '@/lib/db';
 
 /** Everybody who may be the owner of a DM's hero: the owner of the campaign and the members with the role of the DM */

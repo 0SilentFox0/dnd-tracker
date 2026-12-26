@@ -10,7 +10,7 @@ import {
     heroInitiativeRange,
 } from '@/lib/utils/battle/kit';
 import { clamp } from '@/lib/utils/common/clamp';
-import type { SheetTotal } from '@/types/character-sheet';
+import type { SheetTotal } from '@/types/characters/sheet';
 
 export function CharacterCombatParams({
     campaignId,

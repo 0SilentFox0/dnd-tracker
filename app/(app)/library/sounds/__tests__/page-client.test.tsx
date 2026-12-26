@@ -6,7 +6,7 @@ import { SoundLibraryPageClient } from '../page-client';
 
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
-import type { LibrarySound, SoundPreset } from '@/types/soundboard';
+import type { LibrarySound, SoundPreset } from '@/types/media/soundboard';
 
 const mocks = vi.hoisted(() => {
     const lib = (id: string, name: string): LibrarySound => ({

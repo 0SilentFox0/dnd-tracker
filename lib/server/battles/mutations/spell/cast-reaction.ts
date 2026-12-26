@@ -5,13 +5,13 @@ import {
 } from '@/lib/server/battles/mutations/spell/cast-execute';
 import type { CastPlan } from '@/lib/server/battles/mutations/spell/cast-types';
 import { findParticipant } from '@/lib/utils/abilities/engine/core/participants';
-import { critCatalogOf } from '@/lib/utils/battle/attack/crit-rules';
+import { critCatalogOf } from '@/lib/utils/battle/attack/crit/rules';
 import { openCounterWindow } from '@/lib/utils/battle/counter/pending';
 import { createCritGate } from '@/lib/utils/battle/crit-choice/gate';
 import {
     controlledByDm,
     dmIdsIn,
-} from '@/lib/utils/battle/participant/control-ownership';
+} from '@/lib/utils/battle/participant/control/control-ownership';
 import type { MutationResult } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { mulberry32 } from '@/lib/utils/common/rng';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';

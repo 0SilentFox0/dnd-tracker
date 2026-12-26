@@ -1,4 +1,4 @@
-import type { ContentKind } from '@/lib/constants/content-kinds';
+import type { ContentKind } from '@/lib/constants/content/kinds';
 
 const text = 'A text';
 

@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { type StatefulGl, statefulGl } from '@/lib/utils/canvas/__tests__/gl-state';
-import { createSettlementAnimRenderer } from '@/lib/utils/canvas/terrain/settlement/anim-renderer';
+import { createSettlementAnimRenderer } from '@/lib/utils/canvas/terrain/settlement/water/anim-renderer';
 import { createWorldAnimRenderer } from '@/lib/utils/canvas/terrain/world/anim-renderer';
 
 const imageOf = (w: number, h: number) => {

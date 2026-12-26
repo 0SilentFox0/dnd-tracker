@@ -8,7 +8,7 @@ import { HazardFxCanvas } from '../hazard-fx/HazardFxCanvas';
 
 import { type StatefulGl, statefulGl } from '@/lib/utils/canvas/__tests__/gl-state';
 import { tracing2d } from '@/lib/utils/canvas/__tests__/trace';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const frames = vi.hoisted(() => ({ run: new Set<(now: number) => void>() }));
 

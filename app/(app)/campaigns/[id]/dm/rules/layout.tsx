@@ -1,7 +1,7 @@
 import SystemLayout from '@/app/(app)/campaigns/[id]/system-layout';
 import { RulesBuilderProvider } from '@/components/rules/builder/RulesBuilder';
 import { RulesRouteSkeleton } from '@/components/rules/skeleton/RulesRouteSkeleton';
-import { RouteScope } from '@/lib/i18n/route-scope';
+import { RouteScope } from '@/lib/i18n/scopes/route-scope';
 
 export default async function Layout({
     children,

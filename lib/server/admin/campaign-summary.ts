@@ -1,7 +1,7 @@
 import 'server-only';
 import { prisma } from '@/lib/db';
 import { cloneWhere, systemKey } from '@/lib/server/admin/campaign-links';
-import type { AdminCampaignSummary } from '@/types/admin';
+import type { AdminCampaignSummary } from '@/types/platform/admin';
 
 export async function getAdminCampaignSummary(
     id: string

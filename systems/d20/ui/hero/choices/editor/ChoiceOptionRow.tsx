@@ -14,7 +14,7 @@ import { Disclosure } from '@/components/ui/disclosure';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { MAX_CLASS_LEVEL } from '@/lib/constants/classes';
+import { MAX_CLASS_LEVEL } from '@/lib/constants/characters/classes';
 import { toggleItem } from '@/lib/utils/common/collections';
 import { hasMarkdownTable } from '@/lib/utils/systems-kit/text';
 import type { ChoiceOption, ChoiceOwner } from '@/systems/d20/types/choices';

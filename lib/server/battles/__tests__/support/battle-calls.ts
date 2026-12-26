@@ -1,6 +1,6 @@
 import type { BattleWorld } from './battle-world';
 
-import { readBattleScene } from '@/lib/server/battles/read-battle';
+import { readBattleScene } from '@/lib/server/battles/read/battle';
 import {
     type NamedBattleMutationOptions,
     runBattleMutation,

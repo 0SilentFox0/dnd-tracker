@@ -6,8 +6,8 @@ import { useProfile } from '../ProfileContext';
 
 import { HudSection } from '@/components/hud/form';
 import { HudPill } from '@/components/hud/page';
-import { translateIssue } from '@/lib/i18n/translate-issue';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
+import { translateIssue } from '@/lib/i18n/translate/translate-issue';
 import type { TextRef } from '@/types/text';
 
 export function FeatsBlock() {

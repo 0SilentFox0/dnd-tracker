@@ -31,7 +31,7 @@ vi.mock('@/lib/server/content/copy/apply', () => ({
 vi.mock('@/lib/server/content/copy/maps', () => ({ copyMaps }));
 vi.mock('@/lib/server/content/copy/plan', () => ({ buildCopyPlan }));
 vi.mock('@/lib/server/content/copy/targets', () => ({ resolveTargets }));
-vi.mock('@/lib/server/templates/export-campaign', () => ({
+vi.mock('@/lib/server/templates/publish/export-campaign', () => ({
     exportCampaign,
     exportNames: exportCampaign,
 }));

@@ -5,11 +5,11 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Images } from 'lucide-react';
 
-import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
+import { OptimizedImage } from '@/components/common/entity/images/OptimizedImage';
 import { HudCard } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
 import { useConfirm } from '@/lib/hooks/common';
-import type { SlideDeckSummary } from '@/types/show';
+import type { SlideDeckSummary } from '@/types/media/show';
 
 export function DeckCard({
     deck,

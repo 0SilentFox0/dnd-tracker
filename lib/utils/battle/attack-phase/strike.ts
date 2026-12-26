@@ -3,14 +3,14 @@ import { holdBackNewEffects } from './hold-back';
 import type { PhaseCtx, PhaseState } from './phase-types';
 import { strikeRoll } from './strike-rolls';
 
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import {
     findParticipant,
     mergeParticipants,
 } from '@/lib/utils/abilities/engine/core/participants';
 import { processAttack } from '@/lib/utils/battle/attack';
 import { counterStrike } from '@/lib/utils/battle/attack/counter-strike';
-import { critDoublesDice } from '@/lib/utils/battle/attack/crit-dice';
+import { critDoublesDice } from '@/lib/utils/battle/attack/crit/dice';
 import { damageDiceSlots } from '@/lib/utils/battle/damage/attack-parts';
 import { coverBetween, shotObstacle } from '@/lib/utils/battle/grid';
 import { withLines } from '@/lib/utils/battle/log/lines';

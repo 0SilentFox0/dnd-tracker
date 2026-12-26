@@ -9,7 +9,7 @@ import {
     type Compendium,
     type JsonRecord,
 } from '@/lib/server/systems/kit/compendium';
-import { array, object, str } from '@/lib/utils/common/json-read';
+import { array, object, str } from '@/lib/utils/common/records/json-read';
 
 const FIELD_OF: Partial<Record<TargetKind, 'avatar' | 'icon'>> = {
     units: 'avatar',

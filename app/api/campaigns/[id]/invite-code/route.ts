@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
 
 import { rotateInviteCode } from '@/lib/server/campaigns/action-service';
-import { sessionDmActor } from '@/lib/utils/api/actor';
-import { withDM } from '@/lib/utils/api/as-dm';
+import { sessionDmActor } from '@/lib/utils/api/access/actor';
+import { withDM } from '@/lib/utils/api/access/as-dm';
 
 export async function POST(
     _request: Request,

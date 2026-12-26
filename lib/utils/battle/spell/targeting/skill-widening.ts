@@ -1,16 +1,16 @@
 import { DEFAULT_AREA_TARGETS } from '@/lib/constants/abilities';
 import { SKILL_AREA_RADIUS_FEET } from '@/lib/constants/battle';
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { isActive } from '@/lib/utils/abilities/engine/core/participants';
 import type { FlagEffect } from '@/lib/utils/abilities/schema';
+import { templateArea } from '@/lib/utils/battle/grid/areas/template';
 import { footprintDistance, gridOf } from '@/lib/utils/battle/grid/geometry';
 import { cellsOf, isOnMap } from '@/lib/utils/battle/grid/occupancy';
-import { templateArea } from '@/lib/utils/battle/grid/template';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
-import { canInteract } from '@/lib/utils/battle/participant/off-map';
-import { isReserved } from '@/lib/utils/battle/participant/reserve';
-import { casterPicksSlot } from '@/lib/utils/battle/spell/picks-slot';
+import { canInteract } from '@/lib/utils/battle/participant/presence/off-map';
+import { isReserved } from '@/lib/utils/battle/participant/presence/reserve';
+import { casterPicksSlot } from '@/lib/utils/battle/spell/source/picks-slot';
 import { inReachOf } from '@/lib/utils/battle/spell/targeting/healing';
 import {
     type AimScene,
@@ -26,7 +26,7 @@ import {
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { cantripTier } from '@/lib/utils/spells/model/dice';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
+import type { BattleMapConfig, GridPoint } from '@/types/battle/grid';
 import type { LogLine } from '@/types/text';
 
 type TargetingFlag = Extract<FlagEffect, { flag: 'spellTargeting' }>;

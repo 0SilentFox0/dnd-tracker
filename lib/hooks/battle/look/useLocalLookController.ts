@@ -7,7 +7,7 @@ import type { LookController } from './types';
 import { manualLightsOf } from '@/lib/utils/battle/look/lights';
 import { mapLookOf } from '@/lib/utils/battle/look/map-look';
 import { applyLights, applyLook } from '@/lib/utils/battle/map-ops/scene-ops';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 export function useLocalLookController({
     map,

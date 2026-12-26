@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { prepareSave } from '../prepare-save';
 
 import * as battleConstants from '@/lib/constants/battle';
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import { context } from '@/lib/server/battles/__tests__/mutations/fixtures';
 import { decodeStoredLog, encodeLog } from '@/lib/utils/battle/log/codec';
 import { legacyLines } from '@/lib/utils/battle/log/legacy';

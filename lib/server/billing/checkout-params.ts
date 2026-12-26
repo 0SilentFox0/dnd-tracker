@@ -5,7 +5,7 @@ import {
     type PriceCurrency,
     TRIAL_DAYS,
     TRIAL_PLAN,
-} from '@/lib/constants/plans';
+} from '@/lib/constants/platform/plans';
 
 export interface CheckoutParamsInput {
     userId: string;

@@ -1,6 +1,6 @@
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import type { HeroClassEntry } from '@/types/hero-classes';
+import type { HeroClassEntry } from '@/types/characters/hero-classes';
 import type { TextRef } from '@/types/text';
 
 export interface HpBreakdownLine {

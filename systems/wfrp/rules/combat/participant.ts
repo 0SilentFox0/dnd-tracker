@@ -17,7 +17,7 @@ import { LOCATIONS } from './constants';
 import { type Ruleset } from '@/lib/utils/battle/kit';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { BurdenLoad } from '@/lib/utils/rules/systems/types';
-import type { TraitSize } from '@/systems/wfrp/rules/trait-kinds';
+import type { TraitSize } from '@/systems/wfrp/rules/traits/kinds';
 import type { BattleParticipant } from '@/types/battle';
 
 export interface WfrpParticipantStats {

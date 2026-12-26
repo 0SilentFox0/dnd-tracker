@@ -1,7 +1,7 @@
 import type { EffectApplyInput, EffectApplyResult } from './types';
 
 import { findParticipant } from '@/lib/utils/abilities/engine/core/participants';
-import { resolveTargetIds } from '@/lib/utils/abilities/engine/core/targets';
+import { resolveTargetIds } from '@/lib/utils/abilities/engine/core/run/targets';
 import { narrowEventTarget, whenBranch } from '@/lib/utils/abilities/engine/core/when';
 import type { Effect, NonRandomEffect } from '@/lib/utils/abilities/schema';
 

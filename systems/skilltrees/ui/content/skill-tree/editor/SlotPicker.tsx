@@ -11,7 +11,7 @@ import { Label } from '@/components/ui/label';
 import { Presence } from '@/components/ui/presence';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { useLastDefined } from '@/lib/hooks/common';
-import { matchesQuery } from '@/lib/utils/common/text-search';
+import { matchesQuery } from '@/lib/utils/common/format/text-search';
 import type { CellRef } from '@/systems/skilltrees/rules/progression';
 
 export function SlotPicker({

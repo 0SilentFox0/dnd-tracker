@@ -5,7 +5,7 @@ import {
     auraKey,
     isAuraTarget,
 } from '@/lib/utils/abilities/engine/core/collect-modifiers';
-import { staticEffectStrength } from '@/lib/utils/abilities/engine/core/effect-strength';
+import { staticEffectStrength } from '@/lib/utils/abilities/engine/core/formula/effect-strength';
 import {
     isActive,
     resolvedAbilitiesOf,

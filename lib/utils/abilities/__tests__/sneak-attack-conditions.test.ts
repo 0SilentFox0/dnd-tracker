@@ -6,14 +6,14 @@ import {
     resolved,
     seq,
 } from '@/lib/utils/abilities/__tests__/fixtures';
-import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
+import { runAbilities } from '@/lib/utils/abilities/engine/core/run/run-abilities';
 import type { Condition } from '@/lib/utils/abilities/schema';
 import { eventRollMode } from '@/lib/utils/battle/attack/event-roll-mode';
 import type { AttackRollResult } from '@/lib/utils/battle/types/attack';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { AbilityEvent } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
-import type { GridPoint } from '@/types/battle-grid';
+import type { GridPoint } from '@/types/battle/grid';
 
 const POSITIONING: Condition = {
     type: 'any',

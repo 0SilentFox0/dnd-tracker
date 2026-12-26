@@ -2,14 +2,14 @@ import { request } from './client';
 import { uploadAudioViaTicket } from './upload-audio-file';
 
 import { validateSoundFile } from '@/lib/utils/soundboard/validate-file';
-import type { TrackUploadTicket } from '@/types/audio';
+import type { TrackUploadTicket } from '@/types/media/audio';
 import type {
     CreateLibrarySoundData,
     LibrarySoundRow,
     SoundLibrary,
     SoundPreset,
     UpdateLibrarySoundData,
-} from '@/types/soundboard';
+} from '@/types/media/soundboard';
 
 const json = (method: string, body?: unknown): RequestInit => ({
     method,

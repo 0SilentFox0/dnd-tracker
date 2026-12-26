@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 
-import type { BattleAction } from '@/types/battle-actions';
+import type { BattleAction } from '@/types/battle/actions';
 import type { LogLine } from '@/types/text';
 
 const PLAN_MESSAGE_KEY = 'battleLog.dm.planMessage';

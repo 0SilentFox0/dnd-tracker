@@ -6,7 +6,7 @@ import { SourceNotes } from '@/components/content-import/shared/SourceNotes';
 import { HudSection } from '@/components/hud/form';
 import type { ClassFormData } from '@/systems/d20/rules/classes/types';
 import { ClassPreviewCard } from '@/systems/d20/ui/content/classes/ClassPreviewCard';
-import type { ClassForReference } from '@/types/info-reference';
+import type { ClassForReference } from '@/types/content/info-reference';
 
 export function ClassFormSide({
     campaignId,

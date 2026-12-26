@@ -2,16 +2,16 @@ import type { Career } from '@prisma/client';
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/lib/db', () => ({ prisma: {} }));
-vi.mock('@/lib/utils/api/actor', () => ({ resolveActor: vi.fn() }));
-vi.mock('@/lib/i18n/translator', async () =>
-    vi.importActual('@/lib/i18n/translator')
+vi.mock('@/lib/utils/api/access/actor', () => ({ resolveActor: vi.fn() }));
+vi.mock('@/lib/i18n/translate/translator', async () =>
+    vi.importActual('@/lib/i18n/translate/translator')
 );
 
-import { getTranslator } from '@/lib/i18n/translator';
+import { getTranslator } from '@/lib/i18n/translate/translator';
 import { exampleCsv } from '@/lib/server/content/import/example';
 import { exportCsv } from '@/lib/server/content/import/export';
-import { buildOpenApi } from '@/lib/server/content/openapi';
-import type { Actor } from '@/lib/utils/api/actor';
+import { buildOpenApi } from '@/lib/server/content/schema/openapi';
+import type { Actor } from '@/lib/utils/api/access/actor';
 import {
     autoMap,
     IMPORT_SPECS,
@@ -20,7 +20,7 @@ import {
 } from '@/lib/utils/content/import';
 import { careerToImportRecord } from '@/systems/wfrpcareers/server/content/import-record';
 import type { IdName } from '@/types/common';
-import type { ImportKind } from '@/types/content-import';
+import type { ImportKind } from '@/types/content/import';
 
 const actor: Actor = {
     campaignId: 'c1',

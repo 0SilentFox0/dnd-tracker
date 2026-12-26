@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { withAbilityErrors } from './save-label';
 
 import { Button } from '@/components/ui/button';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 
 interface AbilityFormActionsProps {
     formId: string;

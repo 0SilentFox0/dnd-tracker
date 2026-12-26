@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import '@/lib/server/systems/registry';
 import { ParticipantSide } from '@/lib/constants/battle';
-import { attackBodySchema } from '@/lib/schemas/battles';
+import { attackBodySchema } from '@/lib/schemas/battle/battles';
 import { context } from '@/lib/server/battles/__tests__/mutations/fixtures';
 import { attackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
 import { fakeModule } from '@/lib/test/fake-modules';

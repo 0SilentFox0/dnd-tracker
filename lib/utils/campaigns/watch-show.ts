@@ -1,5 +1,5 @@
 import { pickActiveTarget } from '@/lib/utils/campaigns/join-battle';
-import type { ActiveShowRef } from '@/types/campaigns';
+import type { ActiveShowRef } from '@/types/campaign/campaigns';
 
 export const showHref = (s: ActiveShowRef) => `/campaigns/${s.campaignId}/show`;
 

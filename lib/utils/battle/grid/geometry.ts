@@ -5,7 +5,7 @@ import type {
     GridKind,
     GridPoint,
     TerrainCell,
-} from '@/types/battle-grid';
+} from '@/types/battle/grid';
 
 export const gridOf = (
     map: Pick<BattleMapConfig, 'gridType'> | null | undefined

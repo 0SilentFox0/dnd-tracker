@@ -5,7 +5,7 @@ import { createArtifactSetSchema, patchArtifactSetSchema } from './schema';
 
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { BODY_LIMITS } from '@/lib/constants/body-limits';
+import { BODY_LIMITS } from '@/lib/constants/platform/body-limits';
 import {
     assertCampaignEffects,
     ContentError,

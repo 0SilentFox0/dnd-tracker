@@ -5,8 +5,8 @@ import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 
 import { aiKeys } from '../keys';
-import { useAssistantIntents } from '../useAssistantIntents';
 
+import { useAssistantIntents } from '@/lib/hooks/ai/assistant/useAssistantIntents';
 import type { IntentStatus } from '@/types/assistant';
 
 vi.mock('@/lib/hooks/auth', () => ({ useSessionUser: () => null }));

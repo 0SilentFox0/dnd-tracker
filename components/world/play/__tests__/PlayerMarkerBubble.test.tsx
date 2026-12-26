@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { PlayerMarkerBubble } from '../PlayerMarkerBubble';
 
-import type { WorldMarker } from '@/types/world';
+import type { WorldMarker } from '@/types/campaign/world';
 
 afterEach(cleanup);
 

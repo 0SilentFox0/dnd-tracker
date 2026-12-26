@@ -2,7 +2,7 @@ import type { Prisma } from '@prisma/client';
 
 import type { DemoIds } from './ids';
 
-import type { DemoPack } from '@/lib/schemas/demo-pack';
+import type { DemoPack } from '@/lib/schemas/content/demo-pack';
 
 export const json = (value: unknown) => value as Prisma.InputJsonValue;
 

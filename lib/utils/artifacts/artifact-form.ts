@@ -1,11 +1,11 @@
-import { ArtifactRarity, ArtifactSlot } from '@/lib/constants/artifacts';
+import { ArtifactRarity, ArtifactSlot } from '@/lib/constants/content/artifacts';
 import type { Ability } from '@/lib/utils/abilities/schema';
 import type { ArmorStats } from '@/lib/utils/artifacts/armor-stats';
 import { isWeaponSlot } from '@/lib/utils/artifacts/weapon-slot';
 import type { WeaponStats } from '@/lib/utils/artifacts/weapon-stats';
-import { jsonEqual } from '@/lib/utils/common/stable-stringify';
+import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
 import type { ItemStats } from '@/lib/utils/items/item-stats';
-import type { ArtifactData } from '@/types/artifacts';
+import type { ArtifactData } from '@/types/content/artifacts';
 
 export interface ArtifactFormState {
     name: string;

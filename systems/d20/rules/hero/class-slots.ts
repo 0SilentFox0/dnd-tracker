@@ -1,4 +1,4 @@
-import { MAX_CLASS_LEVEL } from '@/lib/constants/classes';
+import { MAX_CLASS_LEVEL } from '@/lib/constants/characters/classes';
 import { clamp } from '@/lib/utils/common/clamp';
 import type { StoredSpellSlots } from '@/lib/utils/systems-kit/spells';
 import {

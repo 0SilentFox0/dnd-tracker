@@ -30,10 +30,10 @@ vi.mock('@/lib/server/content/write', () => ({
 vi.mock('@/lib/server/content/write-context', () => ({
     afterContentCommit: vi.fn(),
 }));
-vi.mock('@/lib/server/templates/export-campaign', () => ({
+vi.mock('@/lib/server/templates/publish/export-campaign', () => ({
     exportNames: h.exportNames,
 }));
-vi.mock('@/lib/server/templates/import-bundle', () => ({
+vi.mock('@/lib/server/templates/import/bundle', () => ({
     importBundle: h.importBundle,
 }));
 vi.mock('@/lib/db', () => ({

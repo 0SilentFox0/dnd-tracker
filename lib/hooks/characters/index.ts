@@ -1,13 +1,7 @@
 export { characterKeys } from './keys';
 export { characterWriteKeys } from './keys';
 export { useAlignmentLabel } from './useAlignmentLabel';
-export { useArchetypeOptions } from './useArchetypeOptions';
-export { useCastTargets } from './useCastTargets';
-export { useCharacterEditor } from './useCharacterEditor';
-export { useCharacterForm } from './useCharacterForm';
-export { useCharacterGoals } from './useCharacterGoals';
 export { useCharacterNotes } from './useCharacterNotes';
-export { type CharacterQuizView, useCharacterQuiz } from './useCharacterQuiz';
 export { useCharacterRoster } from './useCharacterRoster';
 export {
     levelUpInvalidateKeys,
@@ -24,34 +18,46 @@ export {
     useCharactersListView,
 } from './useCharactersListView';
 export { useCharacterTokens } from './useCharacterTokens';
+export { useDmCharactersPage } from './useDmCharactersPage';
+export { draftPortraitsQuery, useDraftPortraits } from './useDraftPortraits';
+export { useReviewCharacter } from './useReviewCharacter';
+export { useWithdrawDraft } from './useWithdrawDraft';
+export { useCharacterEditor } from '@/lib/hooks/characters/editor/useCharacterEditor';
+export { useCharacterForm } from '@/lib/hooks/characters/editor/useCharacterForm';
+export { useCharacterGoals } from '@/lib/hooks/characters/editor/useCharacterGoals';
 export {
     type DmCharacterEditor,
     useDmCharacterEditor,
-} from './useDmCharacterEditor';
-export { useDmCharactersPage } from './useDmCharactersPage';
-export { type DmQuiz, type SendHero, useDmQuiz } from './useDmQuiz';
-export { draftPortraitsQuery, useDraftPortraits } from './useDraftPortraits';
-export { useEquipArtifact } from './useEquipArtifact';
-export { useFirstOption } from './useFirstOption';
+} from '@/lib/hooks/characters/editor/useDmCharacterEditor';
 export {
     type GoalDraft,
     type GoalEditor,
     useGoalEditor,
-} from './useGoalEditor';
+} from '@/lib/hooks/characters/editor/useGoalEditor';
+export { useProfileEditor } from '@/lib/hooks/characters/editor/useProfileEditor';
+export { useEquipArtifact } from '@/lib/hooks/characters/inventory/useEquipArtifact';
 export {
     clampGrantQuantity,
     useGrantArtifactForm,
-} from './useGrantArtifactForm';
+} from '@/lib/hooks/characters/inventory/useGrantArtifactForm';
 export {
     type EquipmentCell,
     type InventoryModel,
     type InventorySelection,
     useInventory,
-} from './useInventory';
+} from '@/lib/hooks/characters/inventory/useInventory';
 export {
     type InventoryDialogsModel,
     useInventoryDialogs,
-} from './useInventoryDialogs';
+} from '@/lib/hooks/characters/inventory/useInventoryDialogs';
+export {
+    useFreeArtifacts,
+    useInventoryLog,
+    useStash,
+    useStashAction,
+} from '@/lib/hooks/characters/inventory/useStash';
+export { useTransferArtifact } from '@/lib/hooks/characters/inventory/useTransferArtifact';
+export { useCastTargets } from '@/lib/hooks/characters/play/useCastTargets';
 export {
     useAwardXp,
     useCharacterLog,
@@ -61,19 +67,13 @@ export {
     useSheetRoll,
     useSlotToggle,
     useUtilityCast,
-} from './useOutOfCombat';
-export { useProfileEditor } from './useProfileEditor';
-export { useQuizLeaveGuard } from './useQuizLeaveGuard';
-export { useReviewCharacter } from './useReviewCharacter';
-export { type RollStep, useRollReveal } from './useRollReveal';
-export { useInstantSheetRoll, useSheetRollThrow } from './useSheetRollThrow';
-export { useSpellBrowser } from './useSpellBrowser';
-export {
-    useFreeArtifacts,
-    useInventoryLog,
-    useStash,
-    useStashAction,
-} from './useStash';
-export { useTransferArtifact } from './useTransferArtifact';
-export { useTravelDestinations } from './useTravelDestinations';
-export { useWithdrawDraft } from './useWithdrawDraft';
+} from '@/lib/hooks/characters/play/useOutOfCombat';
+export { type RollStep, useRollReveal } from '@/lib/hooks/characters/play/useRollReveal';
+export { useInstantSheetRoll, useSheetRollThrow } from '@/lib/hooks/characters/play/useSheetRollThrow';
+export { useSpellBrowser } from '@/lib/hooks/characters/play/useSpellBrowser';
+export { useTravelDestinations } from '@/lib/hooks/characters/play/useTravelDestinations';
+export { useArchetypeOptions } from '@/lib/hooks/characters/quiz/useArchetypeOptions';
+export { type CharacterQuizView, useCharacterQuiz } from '@/lib/hooks/characters/quiz/useCharacterQuiz';
+export { type DmQuiz, type SendHero, useDmQuiz } from '@/lib/hooks/characters/quiz/useDmQuiz';
+export { useFirstOption } from '@/lib/hooks/characters/quiz/useFirstOption';
+export { useQuizLeaveGuard } from '@/lib/hooks/characters/quiz/useQuizLeaveGuard';

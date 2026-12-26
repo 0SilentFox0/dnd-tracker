@@ -9,7 +9,7 @@ import {
     createTrackSchema,
     createYoutubeTrackSchema,
     updateTrackSchema,
-} from '@/lib/schemas/music';
+} from '@/lib/schemas/campaign/music';
 import {
     assertTrackRoom,
     listTracks,
@@ -27,7 +27,7 @@ import {
     trackObjectPath,
     trackPathOwnedBy,
     verifyUploadedTrack,
-} from '@/lib/supabase/battle-music-storage';
+} from '@/lib/supabase/storage/battle-music-storage';
 import { parseYoutubeId, youtubeWatchUrl } from '@/lib/utils/audio/youtube-id';
 import { fetchYoutubeTitle } from '@/lib/utils/audio/youtube-oembed';
 import type { Result } from '@/types/common';

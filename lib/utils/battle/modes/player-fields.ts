@@ -1,5 +1,5 @@
 import type { MapModeKey } from '@/lib/utils/battle/modes/registry';
-import type { FieldRules } from '@/lib/utils/battle/view/field-rules';
+import type { FieldRules } from '@/lib/utils/battle/view/redaction/field-rules';
 import type { ClientBattleDelta } from '@/types/api';
 import type { BattleParticipantBattleData } from '@/types/battle';
 

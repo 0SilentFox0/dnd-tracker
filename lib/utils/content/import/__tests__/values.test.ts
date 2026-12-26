@@ -8,7 +8,7 @@ import {
     splitList,
 } from '../values';
 
-import type { ImportField } from '@/types/content-import';
+import type { ImportField } from '@/types/content/import';
 
 const f = (
     type: ImportField['type'],

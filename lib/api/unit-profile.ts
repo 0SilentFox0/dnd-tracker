@@ -2,7 +2,7 @@ import { campaignGet, campaignPut } from '@/lib/api/client';
 import type {
     UnitProfileResponse,
     UnitProfileUpdate,
-} from '@/types/unit-profile';
+} from '@/types/content/unit-profile';
 
 export const getUnitProfile = (campaignId: string, unitId: string) =>
     campaignGet<UnitProfileResponse>(campaignId, `/units/${unitId}/profile`, {

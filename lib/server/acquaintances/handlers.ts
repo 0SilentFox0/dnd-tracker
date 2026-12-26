@@ -15,10 +15,10 @@ import {
     createAcquaintanceSchema,
     updateAcquaintanceSchema,
 } from '@/lib/schemas/acquaintances';
-import { errorResponse } from '@/lib/utils/api/api-response';
-import { withAccess } from '@/lib/utils/api/as-dm';
-import { loadOwned } from '@/lib/utils/api/load-owned';
-import { parseBody } from '@/lib/utils/api/parse-body';
+import { withAccess } from '@/lib/utils/api/access/as-dm';
+import { loadOwned } from '@/lib/utils/api/access/load-owned';
+import { parseBody } from '@/lib/utils/api/request/parse-body';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
 
 const ownedCharacter = (campaignId: string, characterId: string) =>
     loadOwned(

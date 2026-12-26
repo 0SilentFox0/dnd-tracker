@@ -1,4 +1,4 @@
-import { LEGAL_PATHS } from '@/lib/constants/site';
+import { LEGAL_PATHS } from '@/lib/constants/platform/site';
 import { LOCALE_COOKIE } from '@/lib/i18n/config';
 
 export const MARKETING_ZONE_HEADER = 'x-critnest-zone';

@@ -1,4 +1,4 @@
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import type { BonusDieRoll } from '@/lib/utils/abilities/engine/core/dice-bonus';
 import type { LogLine } from '@/types/text';
 

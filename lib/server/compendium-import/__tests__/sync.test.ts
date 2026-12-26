@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { syncCompendiumProvenance } from '../sync';
 
-import { createContentOperationActions } from '@/lib/server/assistant/actions/content-operations';
+import { createContentOperationActions } from '@/lib/server/assistant/actions/content/operations';
 import { runContentWriteContext } from '@/lib/server/content/write-context';
 
 describe('provenance accompanying native source sync', () => {

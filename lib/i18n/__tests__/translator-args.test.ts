@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import { LOCALES, NAMESPACES } from '../config';
-import { loadMessages } from '../messages';
 import { collectKeyUses, repoSources } from '../test/translator-args';
 
+import { loadMessages } from '@/lib/i18n/scopes/messages';
 import { MERGES } from '@/lib/utils/rules/systems/meta';
 
 const uses = collectKeyUses(repoSources());

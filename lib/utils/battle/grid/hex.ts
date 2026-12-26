@@ -1,4 +1,4 @@
-import type { GridPoint } from '@/types/battle-grid';
+import type { GridPoint } from '@/types/battle/grid';
 
 export interface Cube {
     x: number;

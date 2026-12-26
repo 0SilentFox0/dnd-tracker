@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
     updateSpellGroupSchema,
     updateSpellSchema,
-} from '@/lib/schemas/spells';
+} from '@/lib/schemas/content/spells';
 import { updateMainSkillSchema } from '@/systems/skilltrees/rules/schemas/main-skills';
 
 describe('constructor content fields', () => {

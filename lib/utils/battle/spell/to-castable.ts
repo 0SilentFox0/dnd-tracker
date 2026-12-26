@@ -5,7 +5,7 @@ import type { CastableSpell } from '../types/spell-process';
 import {
     ComponentFlagsSchema,
     readStoredIngredients,
-} from '@/lib/schemas/spell-ingredients';
+} from '@/lib/schemas/content/spell-ingredients';
 import { parseSpellFx } from '@/lib/utils/battle/fx/spell-fx-schema';
 import { readSpellDefinition } from '@/lib/utils/spells/model/read';
 

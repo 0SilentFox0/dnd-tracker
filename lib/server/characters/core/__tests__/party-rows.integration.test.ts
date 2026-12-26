@@ -18,7 +18,7 @@ vi.mock('@/lib/pusher/server', () => ({
 import '@/lib/server/systems/registry';
 import { CharacterStatus, CharacterType } from '@/lib/constants/characters';
 import { prisma } from '@/lib/db';
-import type { RestInput } from '@/lib/schemas/out-of-combat';
+import type { RestInput } from '@/lib/schemas/characters/out-of-combat';
 import { awardExperience } from '@/lib/server/characters/core/experience-handler';
 import { restParty } from '@/lib/server/characters/core/rest-handler';
 import { withCharacterOperation } from '@/lib/server/characters/operation-context';

@@ -1,4 +1,4 @@
-import { MAX_CLASS_LEVEL } from '@/lib/constants/classes';
+import { MAX_CLASS_LEVEL } from '@/lib/constants/characters/classes';
 import { clamp } from '@/lib/utils/common/clamp';
 import { DICE_TERM_PATTERN } from '@/lib/utils/common/dice';
 import type { ClassColumn } from '@/systems/d20/types/classes';

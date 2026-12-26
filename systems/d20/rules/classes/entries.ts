@@ -11,7 +11,7 @@ import type {
     HeroClassMode,
     HeroClassRow,
     StoredClassEntry,
-} from '@/types/hero-classes';
+} from '@/types/characters/hero-classes';
 
 /** What the core hands back to the base was built by the base */
 export const d20Entries = (

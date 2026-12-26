@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { ParticipantSide } from '@/lib/constants/battle';
 import { makeEffect, makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
-import { EffectSchema } from '@/lib/utils/abilities/schema/effects';
+import { EffectSchema } from '@/lib/utils/abilities/schema/effects/effects';
 import { creatureTypeOf } from '@/lib/utils/battle/participant/creature-type';
 import { matchesTargetFilter } from '@/lib/utils/battle/spell/target-filter';
 import { isRevealed } from '@/lib/utils/battle/vision/sight';

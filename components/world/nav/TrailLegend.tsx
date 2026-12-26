@@ -3,9 +3,9 @@
 import { useTranslations } from 'next-intl';
 
 import { HudChipTabs } from '@/components/hud/page';
-import { WORLD_NO_SESSION_COLOR } from '@/lib/constants/world';
+import { WORLD_NO_SESSION_COLOR } from '@/lib/constants/campaign/world';
 import type { Trail } from '@/lib/utils/world/trail';
-import type { WorldTrailSession } from '@/types/world';
+import type { WorldTrailSession } from '@/types/campaign/world';
 
 interface TrailLegendProps {
     trails: Trail[];

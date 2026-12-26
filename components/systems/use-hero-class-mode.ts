@@ -3,7 +3,7 @@ import { systemUiOf } from './lookup';
 
 import { useCampaignSystemSelection } from '@/lib/hooks/campaigns';
 import type { SystemSelection } from '@/lib/utils/rules/systems/catalog';
-import type { HeroClassMode } from '@/types/hero-classes';
+import type { HeroClassMode } from '@/types/characters/hero-classes';
 
 /** The hook behind it belongs to the system, so the system must be known at the first render and stay the same */
 export function useHeroClassMode(

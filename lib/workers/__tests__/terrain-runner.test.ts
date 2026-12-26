@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { createTerrainRunner, transferOf } from '../terrain-runner';
 
-import { buffersOf } from '@/lib/utils/canvas/terrain/auto-columns';
+import { buffersOf } from '@/lib/utils/canvas/terrain/stamps/auto-columns';
 import { generateWorld } from '@/lib/utils/terrain/generate/world';
 import { emptyWorldScene } from '@/lib/utils/terrain/world/scene';
 

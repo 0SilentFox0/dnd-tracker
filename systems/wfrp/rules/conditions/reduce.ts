@@ -1,4 +1,3 @@
-import { isOutOfFight } from '../combat/critical';
 import { wfrpState, withWfrpState } from '../state';
 import {
     isWfrpConditionKey,
@@ -13,6 +12,7 @@ import { conditionLevel } from './levels';
 import { CombatStatus } from '@/lib/constants/battle';
 import { dynamicTextRef, removeEffects, textRef } from '@/lib/utils/battle/kit';
 import type { SystemConditionResult } from '@/lib/utils/rules/systems/types';
+import { isOutOfFight } from '@/systems/wfrp/rules/combat/crit/critical';
 import type { BattleParticipant } from '@/types/battle';
 
 export const labelKey = (key: WfrpConditionKey) =>

@@ -16,8 +16,8 @@ import { collectAttackMods } from '@/systems/wfrp/rules/combat/attack-mods';
 import {
     chargeSb,
     mountedDodgeModes,
-} from '@/systems/wfrp/rules/combat/mounted';
-import { mountCandidates } from '@/systems/wfrp/rules/combat/mounts';
+} from '@/systems/wfrp/rules/combat/movement/mounted';
+import { mountCandidates } from '@/systems/wfrp/rules/combat/movement/mounts';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { ATTACK_SLOT } from '@/systems/wfrp/rules/slots';
 import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';

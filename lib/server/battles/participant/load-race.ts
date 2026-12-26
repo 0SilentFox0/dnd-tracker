@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/db';
-import type { RaceRow } from '@/types/races';
+import type { RaceRow } from '@/types/content/races';
 
 export async function loadRace(
     raceName: string | null | undefined,

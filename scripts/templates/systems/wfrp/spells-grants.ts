@@ -1,10 +1,10 @@
 import '@/lib/utils/rules/systems/registry';
-import { FORMULA_VARIABLES } from '@/lib/utils/abilities/engine/core/flat';
+import { FORMULA_VARIABLES } from '@/lib/utils/abilities/engine/core/formula/flat';
 import { isCastValue } from '@/lib/utils/abilities/schema/cast-value';
 import { tryEvaluateFormula } from '@/lib/utils/battle/common/formula-evaluator';
 import { expandDice } from '@/lib/utils/common/dice';
-import { isRecord } from '@/lib/utils/common/is-record';
-import { GrantSpellSchema } from '@/lib/utils/spells/model/grant-spell-schema';
+import { isRecord } from '@/lib/utils/common/records/is-record';
+import { GrantSpellSchema } from '@/lib/utils/spells/model/fields/grant-spell';
 import { WFRP_CONDITION_KEYS } from '@/systems/wfrp/constants/conditions';
 import {
     WfrpAdvantageDrainSchema,

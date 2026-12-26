@@ -7,8 +7,8 @@ import {
     seq,
 } from '@/lib/utils/abilities/__tests__/fixtures';
 import { applySummon } from '@/lib/utils/abilities/registry/effects/summon';
-import { SummonSchema } from '@/lib/utils/abilities/schema/summon';
-import { isAdjacentOnMap } from '@/lib/utils/battle/grid/adjacency';
+import { SummonSchema } from '@/lib/utils/abilities/schema/effects/summon';
+import { isAdjacentOnMap } from '@/lib/utils/battle/grid/reach/adjacency';
 import {
     applyAbilitySummons,
     type SummonDeps,
@@ -17,7 +17,7 @@ import type { UnitFromPrisma } from '@/lib/utils/battle/types/participant';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { AbilityEvent } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const swarm = {
     id: 'u-swarm',

@@ -4,9 +4,9 @@ import { dmIdsOf } from './dm-ids';
 import { readSceneDocs } from './scene-map';
 
 import { BattleStatus } from '@/lib/constants/battle';
-import { CampaignRole } from '@/lib/constants/campaigns';
+import { CampaignRole } from '@/lib/constants/campaign/campaigns';
 import { TILE_BY_ID } from '@/lib/constants/tilesets/catalog';
-import { parsePlan } from '@/lib/schemas/battle-plan';
+import { parsePlan } from '@/lib/schemas/battle/plan';
 import { storedRecord, storedRecordList } from '@/lib/schemas/stored-json';
 import { getPinnedGeometry } from '@/lib/server/battle-maps/library-service';
 import { getPinnedTileChunks } from '@/lib/server/battle-maps/tiles-service';
@@ -27,9 +27,8 @@ import type {
     ParticipantColumns,
 } from '@/lib/utils/battle/store/types';
 import { deriveTileCells } from '@/lib/utils/battle/tiles/derive';
-import { MODULE_COLUMN_SELECT } from '@/lib/utils/rules/systems/participant-columns';
+import { MODULE_COLUMN_SELECT } from '@/lib/utils/rules/systems/columns/participant-columns';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
-import type { BattleAudioState } from '@/types/audio';
 import type {
     BattleParticipant,
     BattlePreparationParticipant,
@@ -39,7 +38,8 @@ import type {
     BattleMapRef,
     BattleMapState,
     MapBase,
-} from '@/types/battle-grid';
+} from '@/types/battle/grid';
+import type { BattleAudioState } from '@/types/media/audio';
 
 type ParticipantRow = ParticipantColumns & {
     battleId: string;

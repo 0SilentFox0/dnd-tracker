@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { MAX_CLASS_LEVEL } from '@/lib/constants/classes';
+import { MAX_CLASS_LEVEL } from '@/lib/constants/characters/classes';
 import { useErrorTotals } from '@/lib/hooks/common';
 import type { Choice } from '@/systems/d20/types/choices';
 import type { ClassFeature } from '@/systems/d20/types/classes';

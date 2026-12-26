@@ -1,9 +1,9 @@
 import type { Prisma } from '@prisma/client';
 
-import { receiptBase } from '../receipts';
 import type { ActionResult } from '../types';
 
 import 'server-only';
+import { receiptBase } from '@/lib/server/assistant/execution/receipts';
 
 /** The proposal ended on its own page: its intent in the review queue ends the same way. */
 export async function reconcileLegacyProposal(

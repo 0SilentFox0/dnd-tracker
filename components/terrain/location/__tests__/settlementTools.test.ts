@@ -10,7 +10,7 @@ import { alpha, bare, dry } from '@/lib/utils/terrain/settlement/edit/__tests__/
 import { makeBundle } from '@/lib/utils/terrain/settlement/edit/bundle';
 import { validate } from '@/lib/utils/terrain/settlement/edit/validate';
 import { emptyLocationScene } from '@/lib/utils/terrain/settlement/scene';
-import type { Settlement, TerrainScene } from '@/types/terrain';
+import type { Settlement, TerrainScene } from '@/types/maps/terrain';
 
 const key = (k: string, extra: Partial<KeyboardEvent> = {}) => ({ key: k, metaKey: false, ctrlKey: false, altKey: false, shiftKey: false, ...extra }) as KeyboardEvent;
 

@@ -1,4 +1,4 @@
-import type { WeaponTrait } from '@/lib/constants/weapon-traits';
+import type { WeaponTrait } from '@/lib/constants/content/weapon-traits';
 import type { BattleAttack } from '@/types/battle';
 
 export const hasTrait = (

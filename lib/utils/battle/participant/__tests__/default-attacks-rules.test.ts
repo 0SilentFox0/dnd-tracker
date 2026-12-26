@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { extractAttacksFromCharacter } from '@/lib/utils/battle/participant/extract-attacks';
+import { extractAttacksFromCharacter } from '@/lib/utils/battle/participant/sources/extract-attacks';
 import type { CharacterFromPrisma } from '@/lib/utils/battle/types/participant';
 import { parseRules } from '@/lib/utils/rules/schema';
 

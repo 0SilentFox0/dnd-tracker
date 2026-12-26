@@ -1,4 +1,4 @@
-import type { RoofKind, SBuilding, SPart } from '@/types/terrain';
+import type { RoofKind, SBuilding, SPart } from '@/types/maps/terrain';
 
 /** The parts of a cathedral around its middle: one shape for the generated town and the hand-placed one */
 export function cathedralShape(

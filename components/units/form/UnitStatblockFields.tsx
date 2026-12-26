@@ -12,8 +12,8 @@ import {
     MONSTER_CREATURE_TYPES,
     MONSTER_SENSE_KEYS,
     MONSTER_SIZES,
-} from '@/lib/constants/monster';
-import type { Unit, UnitStatblock } from '@/types/units';
+} from '@/lib/constants/content/monster';
+import type { Unit, UnitStatblock } from '@/types/content/units';
 
 const MOVEMENT_KEYS = ['fly', 'swim', 'climb', 'burrow'] as const;
 

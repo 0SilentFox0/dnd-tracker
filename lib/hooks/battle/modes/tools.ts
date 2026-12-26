@@ -4,8 +4,8 @@ import { useMazeModeTools } from './maze/useMazeModeTools';
 import { useMazeDarkAutoSkip, useMazePlaceUnit } from './maze';
 
 import { activeMapMode, type MapModeKey } from '@/lib/utils/battle/modes';
-import type { AddParticipantData } from '@/types/battle-actions';
-import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
+import type { AddParticipantData } from '@/types/battle/actions';
+import type { BattleMapConfig, GridPoint } from '@/types/battle/grid';
 
 export interface ModeTools {
     panLocked: boolean;

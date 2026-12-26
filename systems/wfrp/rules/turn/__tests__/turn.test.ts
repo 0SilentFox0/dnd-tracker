@@ -6,7 +6,7 @@ import { trait } from '../../traits/__tests__/fixtures';
 import { WFRP_TURN } from '..';
 
 import { CombatStatus, ParticipantSide } from '@/lib/constants/battle';
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { applyDamageConsequences } from '@/lib/utils/battle/damage/consequences';
 import { runTurnHooks } from '@/lib/utils/battle/turn/hooks';

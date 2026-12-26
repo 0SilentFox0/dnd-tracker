@@ -17,8 +17,8 @@ import { Switch } from '@/components/ui/switch';
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
 import { useAbilityComposition } from '@/lib/hooks/abilities/useAbilityComposition';
 import { useRuleSystem } from '@/lib/hooks/systems';
-import { useTranslator } from '@/lib/i18n/use-translator';
-import type { NonRandomEffect } from '@/lib/utils/abilities/schema/effects';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
+import type { NonRandomEffect } from '@/lib/utils/abilities/schema/effects/effects';
 import type { ZoneEffect, ZoneTrigger } from '@/lib/utils/spells/model/schema';
 
 type Check = 'none' | 'save' | 'attack' | 'systemTest';

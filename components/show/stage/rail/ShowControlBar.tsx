@@ -17,7 +17,7 @@ import {
 } from '@/components/ui/popover';
 import type { LiveInkBarModel, ShowControl } from '@/lib/hooks/show';
 import { cn } from '@/lib/utils';
-import type { ShowState } from '@/types/show';
+import type { ShowState } from '@/types/media/show';
 
 export function ShowControlBar({
     campaignId,

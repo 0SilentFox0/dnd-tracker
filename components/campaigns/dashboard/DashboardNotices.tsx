@@ -4,7 +4,7 @@ import { CreditsText } from '@/components/campaigns/templates/CreditsText';
 import { PublishTemplateButton } from '@/components/campaigns/templates/PublishTemplateButton';
 import { SourceSyncButton } from '@/components/campaigns/templates/SourceSyncButton';
 import { HudPanel } from '@/components/hud/page';
-import type { Translator } from '@/lib/i18n/translator';
+import type { Translator } from '@/lib/i18n/translate/translator';
 
 export function DashboardNotices({
     campaignId,

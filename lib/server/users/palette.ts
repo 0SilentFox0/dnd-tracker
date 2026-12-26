@@ -1,7 +1,7 @@
 import 'server-only';
 import { prisma } from '@/lib/db';
 import { paletteFor } from '@/lib/theme/palettes';
-import type { PaletteId } from '@/types/theme';
+import type { PaletteId } from '@/types/platform/theme';
 
 export async function getUserPalette(userId: string): Promise<PaletteId> {
     const user = await prisma.user.findUnique({

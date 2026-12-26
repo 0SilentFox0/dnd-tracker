@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { Mic, MicOff, PhoneOff, ScanFace, Video, VideoOff } from 'lucide-react';
 
 import { HudToolTile } from '@/components/hud';
-import { CALL_MUTE_KEY, CALL_TOKEN_CAMS_KEY } from '@/lib/constants/call';
+import { CALL_MUTE_KEY, CALL_TOKEN_CAMS_KEY } from '@/lib/constants/media/call';
 import {
     useCall,
     useCallPresence,

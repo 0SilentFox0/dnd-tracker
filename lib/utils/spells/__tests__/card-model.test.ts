@@ -8,7 +8,7 @@ import {
     splitHigherLevels,
 } from '../card-model';
 
-import type { Spell } from '@/types/spells';
+import type { Spell } from '@/types/content/spells';
 
 const spell = (over: Partial<Spell> = {}): Spell =>
     ({

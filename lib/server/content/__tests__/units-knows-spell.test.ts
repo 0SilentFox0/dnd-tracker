@@ -30,7 +30,7 @@ vi.mock('@/lib/cache/reference-data', () => ({
 }));
 
 import { unitsResource } from '@/lib/server/content/resources/units';
-import type { Actor } from '@/lib/utils/api/actor';
+import type { Actor } from '@/lib/utils/api/access/actor';
 
 const actor: Actor = {
     campaignId: 'c1',

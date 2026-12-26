@@ -1,4 +1,4 @@
-import type { FeatEntry } from '@/types/feats';
+import type { FeatEntry } from '@/types/content/feats';
 
 export interface FeatCatalogStats {
     feats: number;

@@ -2,7 +2,7 @@ import { damageKey } from './resist';
 import type { UnitStats } from './stats';
 
 import { AttackType } from '@/lib/constants/battle';
-import { MIN_UNIT_STAT, TYPICAL_TARGETS } from '@/lib/constants/battle-balance';
+import { MIN_UNIT_STAT, TYPICAL_TARGETS } from '@/lib/constants/battle/balance';
 import { getAbilityModifier } from '@/lib/utils/common/calculations';
 import {
     averageOf,
@@ -18,7 +18,7 @@ import {
 } from '@/lib/utils/spells/model/read';
 import type { SpellTargeting } from '@/lib/utils/spells/model/schema';
 import { monsterSaveDc } from '@/lib/utils/units/monster';
-import type { UnitSpellPower } from '@/types/battle-setup';
+import type { UnitSpellPower } from '@/types/battle/setup';
 
 export interface UnitSpellInput {
     dice?: number | null;

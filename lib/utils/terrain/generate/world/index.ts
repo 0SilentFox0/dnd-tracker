@@ -1,5 +1,5 @@
 import { WORLD_SCALES, type WorldScale } from '@/lib/constants/terrain/world-channels';
-import { atOnce } from '@/lib/utils/common/in-slices';
+import { atOnce } from '@/lib/utils/common/async/in-slices';
 import { mulberry32 } from '@/lib/utils/common/rng';
 import { channelMasks } from '@/lib/utils/terrain/generate/world/channel-masks';
 import { generateClimate } from '@/lib/utils/terrain/generate/world/climate';
@@ -15,7 +15,7 @@ import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { type BlurredChannel, createBlurMemo } from '@/lib/utils/terrain/world/blur';
 import { reliefLow } from '@/lib/utils/terrain/world/relief';
 import { emptyWorldScene, worldMaskSet } from '@/lib/utils/terrain/world/scene';
-import type { TerrainScene, TerrainStyle } from '@/types/terrain';
+import type { TerrainScene, TerrainStyle } from '@/types/maps/terrain';
 
 export { randomWorldParams, type WorldParams } from '@/lib/utils/terrain/generate/world/params';
 

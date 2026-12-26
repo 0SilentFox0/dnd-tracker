@@ -14,28 +14,28 @@ import {
 } from '@/lib/constants/battle';
 import { ACTIVE_CHARACTER } from '@/lib/constants/characters';
 import { prisma } from '@/lib/db';
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import { createBattleParticipantFromCharacter } from '@/lib/server/battles/participant/from-character';
-import { assertJoinGuards } from '@/lib/server/battles/participant-sources';
+import { assertJoinGuards } from '@/lib/server/battles/record/participant-sources';
 import { applyBakedAuras } from '@/lib/utils/abilities/build/bake';
-import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
+import { runAbilities } from '@/lib/utils/abilities/engine/core/run/run-abilities';
 import { encounterBudgetOf } from '@/lib/utils/battle/balance/xp-budget';
 import { logFields } from '@/lib/utils/battle/log/lines';
 import { modeEnter } from '@/lib/utils/battle/modes/server';
 import { createBattleParticipantFromUnit } from '@/lib/utils/battle/participant';
-import { instancesAbove } from '@/lib/utils/battle/participant/setup-instances';
+import { instancesAbove } from '@/lib/utils/battle/participant/presence/setup-instances';
 import {
     calculateInitiative,
     sortByInitiative,
-} from '@/lib/utils/battle/turn/initiative';
-import { runJoinTriggers } from '@/lib/utils/battle/turn/join-triggers';
+} from '@/lib/utils/battle/turn/initiative/initiative';
+import { runJoinTriggers } from '@/lib/utils/battle/turn/round/join-triggers';
 import { type Ruleset } from '@/lib/utils/rules';
 import type {
     BattleParticipant,
     BattlePreparationParticipant,
 } from '@/types/battle';
-import type { BattleAction } from '@/types/battle-actions';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleAction } from '@/types/battle/actions';
+import type { BattleMapConfig } from '@/types/battle/grid';
 import type { LogLine } from '@/types/text';
 
 type SetupParticipant = {

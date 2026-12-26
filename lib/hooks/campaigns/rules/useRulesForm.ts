@@ -1,0 +1,229 @@
+'use client';
+import { useState } from 'react';
+import { useTranslations } from 'next-intl';
+
+import { useCampaignRules, useUpdateCampaignRules } from './useCampaignRules';
+
+import { MAX_CLASS_LEVEL } from '@/lib/constants/characters/classes';
+import {
+    useContentSave,
+    useNotify,
+    useUnsavedChangesGuard,
+} from '@/lib/hooks/common';
+import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
+import {
+    type EditBase,
+    fieldFingerprint,
+} from '@/lib/utils/content/edit-patch';
+import { type Ruleset, type RulesetPatch } from '@/lib/utils/rules';
+import { editViewOf } from '@/lib/utils/rules/builder/edit-view';
+import type { CampaignRulesView } from '@/types/campaign/campaigns';
+
+export const HERO_LEVELS = Array.from(
+    { length: MAX_CLASS_LEVEL },
+    (_, i) => i + 1
+);
+
+export interface RulesFormState {
+    campaignId: string;
+    data: Ruleset;
+    set: <K extends keyof Ruleset>(key: K, value: Ruleset[K]) => void;
+}
+
+async function rulesPatch(
+    data: Ruleset,
+    keys: (keyof Ruleset)[]
+): Promise<RulesetPatch> {
+    // Lazy: the registry pulls every system's rules into the battle entry chunk
+    const { ALL_SECTIONS } = await import('@/lib/utils/rules/section-registry');
+
+    const patchValue = (key: keyof Ruleset) => {
+        const prepare = ALL_SECTIONS[key]?.prepareSave;
+
+        if (prepare) return prepare(data[key] as Record<string, unknown>);
+
+        if (key === 'conditions')
+            return {
+                enabled: data.conditions.enabled,
+                exhaustion: data.conditions.exhaustion,
+            };
+
+        return data[key];
+    };
+
+    return Object.fromEntries(
+        keys.map((key) => [key, patchValue(key)])
+    ) as RulesetPatch;
+}
+
+/** The draft over the stored rules; custom conditions are written apart and stay theirs */
+function shownRules(server: Ruleset, changes: Partial<Ruleset>): Ruleset {
+    const merged = { ...server, ...changes };
+
+    return {
+        ...merged,
+        conditions: {
+            ...merged.conditions,
+            custom: server.conditions.custom,
+        },
+    };
+}
+
+/** A base picked back without add-ons is the stored one again */
+function draftValue<K extends keyof Ruleset>(
+    key: K,
+    value: Ruleset[K],
+    server: Ruleset
+) {
+    const system = value as Ruleset['system'];
+
+    return key === 'system' &&
+        system.key === server.system.key &&
+        !system.modules
+        ? server.system
+        : value;
+}
+
+/** What was edited while the request was on its way stays unsaved */
+const editedSince = (now: Partial<Ruleset>, sent: Partial<Ruleset>) =>
+    Object.fromEntries(
+        Object.entries(now).filter(
+            ([key, value]) => sent[key as keyof Ruleset] !== value
+        )
+    );
+
+const baseOf = (view: object, keys: string[]): EditBase =>
+    Object.fromEntries(
+        keys.map((key) => [
+            key,
+            fieldFingerprint((view as Record<string, unknown>)[key]),
+        ])
+    );
+
+const withoutKey = (changes: Partial<Ruleset>, key: keyof Ruleset) => {
+    const next = { ...changes };
+
+    delete next[key];
+
+    return next;
+};
+
+export function useRulesForm(
+    campaignId: string,
+    opts?: {
+        initial?: CampaignRulesView;
+        /** True for a page that keeps this draft */
+        keeps?: (url: URL) => boolean;
+        /** Names a section in the conflict question */
+        labelOf?: (key: string) => string;
+    }
+) {
+    const query = useCampaignRules(campaignId, opts);
+
+    const update = useUpdateCampaignRules(campaignId);
+
+    const notify = useNotify();
+
+    const t = useTranslations('rules');
+
+    const contentSave = useContentSave();
+
+    const [changes, setChanges] = useState<Partial<Ruleset>>({});
+
+    // the section as it was when its edit began: a refetch does not move it
+    const [bases, setBases] = useState<EditBase>({});
+
+    const server = query.data;
+
+    const data: Ruleset | undefined = server && shownRules(server, changes);
+
+    const dirtyKeys = server
+        ? (Object.keys(changes) as (keyof Ruleset)[]).filter(
+              (key) => !jsonEqual(changes[key], server[key])
+          )
+        : [];
+
+    useUnsavedChangesGuard(dirtyKeys.length > 0, undefined, opts?.keeps);
+
+    const form: RulesFormState | null =
+        server && data
+            ? {
+                  campaignId,
+                  data,
+                  set: (key, value) => {
+                      if (!(key in changes))
+                          setBases((prev) => ({
+                              ...prev,
+                              [key]: fieldFingerprint(editViewOf(server)[key]),
+                          }));
+
+                      setChanges((prev) => ({
+                          ...prev,
+                          [key]: draftValue(key, value, server),
+                      }));
+                  },
+              }
+            : null;
+
+    const save = async () => {
+        if (!data || dirtyKeys.length === 0) return true;
+
+        const patch = await rulesPatch(data, dirtyKeys);
+
+        const sent = changes;
+
+        try {
+            const result = await contentSave(
+                {
+                    ...patch,
+                    _base: Object.fromEntries(
+                        dirtyKeys.map((key) => [key, bases[key]])
+                    ),
+                },
+                async ({ _base, ...rest }) =>
+                    Object.keys(rest).length > 0
+                        ? update.mutateAsync({ ...rest, _base })
+                        : // every section was given up: theirs is read anew
+                          (await query.refetch()).data,
+                undefined,
+                opts?.labelOf
+            );
+
+            if (!result) return false;
+
+            setChanges((prev) => editedSince(prev, sent));
+
+            const stored = result.saved;
+
+            // a section edited again meanwhile now stands on what this save stored
+            if (stored)
+                setBases((prev) => ({
+                    ...prev,
+                    ...baseOf(editViewOf(stored), Object.keys(sent)),
+                }));
+
+            return true;
+        } catch (error) {
+            await notify(
+                error instanceof Error ? error.message : t('form.saveFailed')
+            );
+
+            return false;
+        }
+    };
+
+    return {
+        form,
+        save,
+        isSaving: update.isPending,
+        isDirty: dirtyKeys.length > 0,
+        systemLocked: query.data?.systemLocked ?? false,
+        isLoading: query.isLoading,
+        loadError: query.isError ? query.error : null,
+        reload: () => void query.refetch(),
+        reset: () => setChanges({}),
+        dirtyKeys,
+        resetKey: (key: keyof Ruleset) =>
+            setChanges((prev) => withoutKey(prev, key)),
+    };
+}

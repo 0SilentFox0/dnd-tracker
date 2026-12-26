@@ -4,13 +4,13 @@ import { createContext, useContext, useMemo, useState } from 'react';
 
 import type { LookBrush } from '@/lib/hooks/battle/look';
 import { DEFAULT_MAP_LOOK } from '@/lib/utils/battle/look/default-look';
-import type { AddParticipantData } from '@/types/battle-actions';
+import type { AddParticipantData } from '@/types/battle/actions';
 import type {
     GridPoint,
     MapLight,
     MazeDifficulty,
     MazeShape,
-} from '@/types/battle-grid';
+} from '@/types/battle/grid';
 
 export type MazeTool =
     | 'none'

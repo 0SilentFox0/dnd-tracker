@@ -3,10 +3,10 @@ import {
     SLIDE_LAYERS_BYTES,
     SLIDE_LAYERS_MAX,
     SLIDE_POINTS_MAX,
-} from '@/lib/constants/show';
+} from '@/lib/constants/media/show';
 import { applyLayerAction, type LayerAction } from '@/lib/utils/show/layers/draft-layers';
-import type { Slide } from '@/types/show';
-import type { DrawShape, SlideLayer } from '@/types/show-layers';
+import type { Slide } from '@/types/media/show';
+import type { DrawShape, SlideLayer } from '@/types/media/show-layers';
 
 const shapePoints = (shape: DrawShape) =>
     shape.kind === 'stroke'

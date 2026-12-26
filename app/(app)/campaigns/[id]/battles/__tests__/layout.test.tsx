@@ -7,7 +7,7 @@ vi.mock('@/components/common/states', () => ({
     LoadingState: () => <div data-testid="skeleton" />,
 }));
 
-vi.mock('@/lib/i18n/route-scope', () => ({
+vi.mock('@/lib/i18n/scopes/route-scope', () => ({
     RouteScope: ({ children }: { children: React.ReactNode }) => children,
 }));
 

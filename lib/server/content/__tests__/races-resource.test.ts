@@ -22,7 +22,7 @@ vi.mock('@/lib/server/races/update-race', () => ({
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { racesResource } from '@/lib/server/content/resources/races';
-import type { Actor } from '@/lib/utils/api/actor';
+import type { Actor } from '@/lib/utils/api/access/actor';
 
 const actor: Actor = {
     campaignId: 'c1',

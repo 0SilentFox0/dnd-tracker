@@ -7,7 +7,7 @@ import {
 } from '@/lib/constants/battle';
 import { makeParticipant, seq } from '@/lib/utils/abilities/__tests__/fixtures';
 import { resolveRetaliation } from '@/lib/utils/battle/attack/__tests__/helpers';
-import { computeHitDamage } from '@/lib/utils/battle/attack/process/compute';
+import { computeHitDamage } from '@/lib/utils/battle/attack/process/hit/compute';
 import { averageAttackDamage } from '@/lib/utils/battle/damage/average';
 import { computeDamageBreakdown } from '@/lib/utils/battle/damage/breakdown';
 import { WEAPON_FLAT_LABEL } from '@/lib/utils/battle/damage/weapon-flat';
@@ -15,7 +15,7 @@ import { getAttackAbilityModifier } from '@/lib/utils/common/calculations';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { CRITICAL_SUCCESS_EFFECTS } from '@/systems/d20/rules/crit/attack-table';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
-import type { CriticalEffect } from '@/types/battle-crits';
+import type { CriticalEffect } from '@/types/battle/crits';
 
 const weapon = (damageDice: string): BattleAttack => ({
     id: 'w',

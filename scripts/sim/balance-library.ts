@@ -5,19 +5,19 @@ import { z } from 'zod';
 import { awaitsMoraleCheck } from './morale-gate';
 import { FAIR_WEAPONS, SIM_PLAYER, SIM_USER } from './simulate-battle-scenario';
 
-import { ARTIFACT_GRID_9 } from '@/lib/constants/artifacts';
 import {
     BATTLE_LOG_RECENT_EVENTS,
     ParticipantSourceType,
 } from '@/lib/constants/battle';
-import { CampaignRole } from '@/lib/constants/campaigns';
+import { CampaignRole } from '@/lib/constants/campaign/campaigns';
+import { ARTIFACT_GRID_9 } from '@/lib/constants/content/artifacts';
 import { prisma } from '@/lib/db';
 import {
     abilityActionSchema,
     attackBodySchema,
     bonusActionSchema,
     castSpellSchema,
-} from '@/lib/schemas/battles';
+} from '@/lib/schemas/battle/battles';
 import { loadCharacterBalanceStats } from '@/lib/server/battles/balance/character-stats';
 import { loadUnitLibraryStats } from '@/lib/server/battles/balance/unit-library';
 import { createAbilityActionMutation } from '@/lib/server/battles/mutations/ability-action/ability-action-mutation';
@@ -26,12 +26,12 @@ import { createBonusActionMutation } from '@/lib/server/battles/mutations/bonus-
 import { nextTurnMutation } from '@/lib/server/battles/mutations/next-turn/next-turn-mutation';
 import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
 import { createStartMutation } from '@/lib/server/battles/mutations/start/start-mutation';
+import { mutateSystemOperation } from '@/lib/server/battles/operations/system-operations';
 import { runBattleMutation } from '@/lib/server/battles/run-mutation';
 import { loadSpellsFromDb } from '@/lib/server/battles/spell/load-spells-db';
 import { loadBattle } from '@/lib/server/battles/store/load-battle';
 import { saveBattle } from '@/lib/server/battles/store/save-battle';
-import { mutateSystemOperation } from '@/lib/server/battles/system-operations';
-import { createCampaignForUser } from '@/lib/server/campaigns/create-campaign';
+import { createCampaignForUser } from '@/lib/server/campaigns/lifecycle/create-campaign';
 import { systemServerOf } from '@/lib/server/systems/lookup';
 import {
     buildPartyPower,
@@ -45,12 +45,12 @@ import { attackDamageParts } from '@/lib/utils/battle/damage/attack-parts';
 import {
     loadEquippedArtifactRows,
     toEquippedArtifacts,
-} from '@/lib/utils/battle/participant/extract-artifacts';
+} from '@/lib/utils/battle/participant/sources/extract-artifacts';
 import type {
     PipelineDeps,
     RunBattleMutationOptions,
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
-import { casterSpellDice } from '@/lib/utils/battle/spell/caster-dice';
+import { casterSpellDice } from '@/lib/utils/battle/spell/numbers/caster-dice';
 import { spellTargetingFor } from '@/lib/utils/battle/spell/spell-targeting';
 import { loadRecentEvents } from '@/lib/utils/battle/store';
 import {
@@ -59,11 +59,11 @@ import {
     usableAbilities,
 } from '@/lib/utils/battle/view';
 import { rollDiceList } from '@/lib/utils/common/dice';
-import { byName } from '@/lib/utils/common/text';
+import { byName } from '@/lib/utils/common/format/text';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { d20RowData } from '@/scripts/shared/d20-row-data';
 import { HEROES_PACK } from '@/scripts/shared/pack-library';
-import { importPack } from '@/scripts/templates/lib/import-pack';
+import { importPack } from '@/scripts/templates/lib/import/pack';
 import {
     branchLevelNodeId,
     canLearn,

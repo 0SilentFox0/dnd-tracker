@@ -2,8 +2,8 @@ import { NextResponse } from 'next/server';
 
 import '@/lib/server/systems/registry';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { BODY_LIMITS } from '@/lib/constants/body-limits';
-import { battleMapSaveSchema } from '@/lib/schemas/battle-maps';
+import { BODY_LIMITS } from '@/lib/constants/platform/body-limits';
+import { battleMapSaveSchema } from '@/lib/schemas/maps/battle-maps';
 import {
     deleteMap,
     getMap,
@@ -13,12 +13,12 @@ import {
 } from '@/lib/server/battle-maps/library-service';
 import { resolveMapReadVersion } from '@/lib/server/battle-maps/player-access';
 import { isMapFogged } from '@/lib/server/battle-maps/player-tiles';
+import { loadOwned } from '@/lib/utils/api/access/load-owned';
 import { requireCampaignAccess, requireDM } from '@/lib/utils/api/api-auth';
-import { errorResponse, privateJson } from '@/lib/utils/api/api-response';
-import { handleApiError } from '@/lib/utils/api/error-handler';
-import { ifNoneMatch, weakEtag } from '@/lib/utils/api/etag';
-import { loadOwned } from '@/lib/utils/api/load-owned';
-import { parseBody } from '@/lib/utils/api/parse-body';
+import { parseBody } from '@/lib/utils/api/request/parse-body';
+import { errorResponse, privateJson } from '@/lib/utils/api/response/api-response';
+import { handleApiError } from '@/lib/utils/api/response/error-handler';
+import { ifNoneMatch, weakEtag } from '@/lib/utils/api/response/etag';
 import { gridOf } from '@/lib/utils/battle/grid';
 
 type Ctx = { params: Promise<{ id: string; mapId: string }> };

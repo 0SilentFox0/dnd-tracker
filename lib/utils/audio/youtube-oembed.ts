@@ -1,4 +1,4 @@
-import { TRACK_TITLE_MAX } from '@/lib/constants/music';
+import { TRACK_TITLE_MAX } from '@/lib/constants/media/music';
 import { safeFetchBuffer } from '@/lib/utils/api/safe-fetch';
 import { youtubeWatchUrl } from '@/lib/utils/audio/youtube-id';
 

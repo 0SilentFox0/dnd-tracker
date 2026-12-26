@@ -1,5 +1,5 @@
 import { createCampaignCrudApi } from '@/lib/api/client';
-import type { Race, RaceFormData } from '@/types/races';
+import type { Race, RaceFormData } from '@/types/content/races';
 
 const racesApi = createCampaignCrudApi<
     Race,

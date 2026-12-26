@@ -6,7 +6,7 @@ import { HeartPulse, Skull, X } from 'lucide-react';
 
 import { HudButton } from '@/components/hud';
 import { useBattleRules, useDownedHeroPrompt } from '@/lib/hooks/battle';
-import { useRichText } from '@/lib/i18n/use-rich-text';
+import { useRichText } from '@/lib/i18n/react/use-rich-text';
 
 export function DmRevivePrompt() {
     const t = useTranslations('battleDm.revive');

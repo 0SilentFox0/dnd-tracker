@@ -8,12 +8,12 @@ import { createRain } from '../rain';
 import { createStorm, FLASH_SEC, nextFlashIn } from '../storm';
 import { particleCount, type WeatherSim } from '../types';
 
-import { WEATHER_KINDS } from '@/lib/constants/battle-weather';
+import { WEATHER_KINDS } from '@/lib/constants/battle/weather';
 import {
     type RecordedCall,
     recordingContext,
 } from '@/lib/utils/canvas/__tests__/recording-canvas';
-import type { WeatherKind } from '@/types/battle-grid';
+import type { WeatherKind } from '@/types/battle/grid';
 
 const size = { width: 800, height: 600 };
 

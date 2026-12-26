@@ -8,7 +8,7 @@ fakeModule('@/lib/db', () => ({
     prisma: { feedback: { findMany: db.findMany, findUnique: db.findUnique } },
 }));
 
-import { FEEDBACK_PAGE_SIZE } from '@/lib/constants/feedback';
+import { FEEDBACK_PAGE_SIZE } from '@/lib/constants/platform/feedback';
 import { getFeedback, listFeedback } from '@/lib/server/feedback/service';
 
 const row = (id: string, extra = {}) => ({

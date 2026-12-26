@@ -86,7 +86,7 @@ export const UI_LAYER_ZONES = [
         files: ['components/common/**/*.{ts,tsx}'],
         forbidden: [
             '^@/components/(?!ui/|hud(/|$)|common/)',
-            '^@/types/(?!theme$)',
+            '^@/types/(?!platform/theme$)',
             '^@/lib/utils/(?!common/|text/)',
             ...BOTTOM_COMMON,
         ],

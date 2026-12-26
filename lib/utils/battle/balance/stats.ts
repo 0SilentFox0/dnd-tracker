@@ -2,7 +2,7 @@ import { damageKey, spellResistances } from './resist';
 
 import type { AbilityKey } from '@/lib/constants/abilities';
 import { AttackType } from '@/lib/constants/battle';
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { calculateAttackBonus } from '@/lib/utils/battle/attack/bonus';
 import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
@@ -15,7 +15,7 @@ import type { BattleAttack, BattleParticipant } from '@/types/battle';
 import type {
     CharacterDprBreakdown,
     UnitSpellPower,
-} from '@/types/battle-setup';
+} from '@/types/battle/setup';
 
 export type { UnitSpellPower };
 

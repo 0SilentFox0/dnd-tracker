@@ -1,5 +1,5 @@
 import { API_ERRORS, type ApiErrorKey } from '@/lib/constants/api-errors';
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import {
     findParticipant,
     isActive,
@@ -18,7 +18,7 @@ import {
 } from '@/lib/utils/battle/participant';
 import type { Ruleset } from '@/lib/utils/rules';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
+import type { BattleMapConfig, GridPoint } from '@/types/battle/grid';
 import type { LogLine } from '@/types/text';
 
 export interface MoveSensorInput {

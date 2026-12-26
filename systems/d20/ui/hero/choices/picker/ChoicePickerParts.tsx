@@ -3,7 +3,7 @@
 import { Fragment, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { EntityIcon } from '@/components/common/entity/EntityIcon';
+import { EntityIcon } from '@/components/common/entity/images/EntityIcon';
 import { HudButton } from '@/components/hud';
 import { OptionButton } from '@/components/hud/OptionButton';
 import type { AbilityKey } from '@/lib/constants/abilities';
@@ -14,14 +14,14 @@ import {
     type PickerContext,
     spellPool,
     withoutLastPick,
-} from '@/systems/d20/rules/choices/pick-rows';
-import { summarize } from '@/systems/d20/rules/classes/summary';
+} from '@/systems/d20/rules/choices/options/pick-rows';
+import { summarize } from '@/systems/d20/rules/classes/reference/summary';
 import type { Choice } from '@/systems/d20/types/choices';
 import {
     ChoiceCard,
     DetailsButton,
-} from '@/systems/d20/ui/hero/choices/editor/ChoiceCard';
-import type { ChoicePick } from '@/types/picks';
+} from '@/systems/d20/ui/hero/choices/picker/ChoiceCard';
+import type { ChoicePick } from '@/types/characters/picks';
 
 export function Card({
     role,

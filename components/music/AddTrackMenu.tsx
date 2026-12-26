@@ -12,7 +12,7 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { HiddenFileInput } from '@/components/ui/file-button';
-import { TRACK_FILE_ACCEPT } from '@/lib/constants/music';
+import { TRACK_FILE_ACCEPT } from '@/lib/constants/media/music';
 
 export function AddTrackMenu({
     onFile,

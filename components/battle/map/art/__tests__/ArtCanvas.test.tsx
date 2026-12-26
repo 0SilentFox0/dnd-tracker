@@ -7,7 +7,7 @@ import { ArtCanvas } from '../ArtCanvas';
 import { FLOOR_MATERIALS } from '@/lib/constants/map-art/materials';
 import { emptyScene } from '@/lib/utils/battle/map-art/scene';
 import { encodeTileChunk } from '@/lib/utils/battle/tiles/rle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const paintScene = vi.hoisted(() => vi.fn());
 

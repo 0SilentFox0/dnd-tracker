@@ -8,7 +8,7 @@ import {
     engagementJournal,
     foesOnAttack,
     isSurrounded,
-} from '@/systems/wfrp/rules/combat/engagement';
+} from '@/systems/wfrp/rules/combat/movement/engagement';
 import { editionOf } from '@/systems/wfrp/rules/edition';
 import { ACTION_SLOT } from '@/systems/wfrp/rules/slots';
 

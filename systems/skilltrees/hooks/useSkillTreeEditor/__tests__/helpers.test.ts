@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { stableStringify } from '@/lib/utils/common/stable-stringify';
+import { stableStringify } from '@/lib/utils/common/records/stable-stringify';
 import {
     buildEditorView,
     isDraftDirty,

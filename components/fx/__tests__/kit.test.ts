@@ -8,7 +8,7 @@ import {
     pulse,
 } from '@/components/fx/runtime/easing';
 import { cubicBezier } from '@/components/fx/runtime/geometry';
-import { stepBodies } from '@/components/fx/runtime/physics';
+import { stepBodies } from '@/components/fx/runtime/particles/physics';
 
 const box = { x: 10, y: 20, w: 100, h: 50 };
 

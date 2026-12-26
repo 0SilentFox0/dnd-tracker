@@ -4,11 +4,11 @@ import { lightAt, type LightEmitter } from '../light';
 
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
-import { diffTerrain } from '@/lib/utils/battle/grid/terrain';
-import { spellZoneHazard } from '@/lib/utils/battle/spell/zone-hazard';
+import { diffTerrain } from '@/lib/utils/battle/grid/obstacles/terrain';
+import { spellZoneHazard } from '@/lib/utils/battle/spell/zones/hazard';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import type { SpellZone } from '@/lib/utils/spells/model/schema';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const torch: LightEmitter = { cells: [{ x: 2, y: 2 }], bright: 20, dim: 20 };
 

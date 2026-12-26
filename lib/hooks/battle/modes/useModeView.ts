@@ -2,10 +2,10 @@
 
 import { createContext, useCallback, useContext, useMemo } from 'react';
 
-import { useBattleSceneData } from '@/lib/hooks/battle/scene/useBattleScene';
+import { useBattleSceneData } from '@/lib/hooks/battle/scene/context/useBattleScene';
 import type { ModeView } from '@/lib/utils/battle/modes';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleAction } from '@/types/battle-actions';
+import type { BattleAction } from '@/types/battle/actions';
 
 export interface ModeViewValue {
     view: ModeView | null;

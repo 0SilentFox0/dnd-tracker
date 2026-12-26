@@ -13,7 +13,7 @@ vi.mock('../useCharacters', () => ({
 
 import { useDmCharactersPage } from '../useDmCharactersPage';
 
-import { ConfirmContext } from '@/lib/hooks/common/confirm-context';
+import { ConfirmContext } from '@/lib/hooks/common/confirm/context';
 import type { CharacterListItem } from '@/types/characters';
 
 const character = { id: 'a', name: 'Ann' } as CharacterListItem;

@@ -4,8 +4,8 @@ import { battleRecordHttp } from '@/lib/server/battles/http';
 import {
     listBattleBriefs,
     listCampaignBattles,
-} from '@/lib/server/battles/list-battles';
-import { withDM } from '@/lib/utils/api/as-dm';
+} from '@/lib/server/battles/read/list-battles';
+import { withDM } from '@/lib/utils/api/access/as-dm';
 
 type Params = { params: Promise<{ id: string }> };
 export async function POST(req: Request, { params }: Params) {

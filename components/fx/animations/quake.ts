@@ -9,7 +9,7 @@ import {
 import {
     type Debris,
     stepBodies,
-} from '@/components/fx/runtime/physics';
+} from '@/components/fx/runtime/particles/physics';
 import { emit } from '@/components/fx/runtime/primitives';
 import { perTarget } from '@/components/fx/runtime/recipes';
 import { progress } from '@/components/fx/runtime/stage';

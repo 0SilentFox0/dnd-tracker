@@ -4,12 +4,12 @@ import {
     sheetLineKey,
     textRef,
 } from '@/lib/utils/battle/kit';
-import { signed } from '@/lib/utils/common/format';
+import { signed } from '@/lib/utils/common/format/format';
 import { armorDexCap } from '@/lib/utils/systems-kit/items';
 import { wornArmor } from '@/lib/utils/systems-kit/items';
 import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
-import type { SheetLine } from '@/types/character-sheet';
+import type { SheetLine } from '@/types/characters/sheet';
 
 export const ARMOR_STRENGTH_SPEED_PENALTY = 10;
 

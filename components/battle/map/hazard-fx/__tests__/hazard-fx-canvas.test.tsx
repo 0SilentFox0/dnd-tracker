@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HazardFxCanvas } from '../HazardFxCanvas';
 import { createHazardRenderer } from '../renderer';
 
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const fx = vi.hoisted(() => ({ enabled: false, subscribe: vi.fn(() => () => {}) }));
 

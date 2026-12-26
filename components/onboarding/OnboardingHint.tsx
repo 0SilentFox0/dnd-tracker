@@ -9,7 +9,7 @@ import {
     useMarkPlayerSheetSeen,
     useOnboardingHint,
 } from '@/lib/hooks/onboarding';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { HINTS } from '@/lib/onboarding/hints';
 import { cn } from '@/lib/utils';
 

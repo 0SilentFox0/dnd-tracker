@@ -1,7 +1,7 @@
 import { createCharacter } from './create-character';
 import { listCharacters } from './list-characters';
 
-import { handleApiError } from '@/lib/utils/api/error-handler';
+import { handleApiError } from '@/lib/utils/api/response/error-handler';
 import type { CampaignRouteContext } from '@/types/api';
 
 export async function POST(request: Request, { params }: CampaignRouteContext) {

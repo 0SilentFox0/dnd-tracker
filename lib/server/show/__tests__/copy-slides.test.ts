@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { appendCopies } from '../copy-slides';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { MAX_SLIDES_PER_DECK } from '@/lib/constants/show';
-import type { Slide } from '@/types/show';
+import { MAX_SLIDES_PER_DECK } from '@/lib/constants/media/show';
+import type { Slide } from '@/types/media/show';
 
 const img = (n: number, extra: Partial<Slide> = {}): Slide => ({
     id: `slide-${String(n).padStart(4, '0')}`,

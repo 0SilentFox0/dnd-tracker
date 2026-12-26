@@ -15,7 +15,7 @@ vi.mock('@/lib/api/sessions', () => ({
     startSession: vi.fn(),
     endSession: vi.fn(),
 }));
-vi.mock('@/lib/hooks/common/useNotify', () => ({
+vi.mock('@/lib/hooks/common/confirm/useNotify', () => ({
     useOptionalNotify: () => vi.fn(),
 }));
 

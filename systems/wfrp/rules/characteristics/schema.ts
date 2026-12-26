@@ -8,7 +8,7 @@ import {
 import { type Characteristics, LEDGER_MAX } from './keys';
 import { characteristicReaders } from './readers';
 
-import { boundedRecord } from '@/lib/utils/common/bounded-record';
+import { boundedRecord } from '@/lib/utils/common/records/bounded-record';
 
 // above the 245 talents of the grim-d100 template
 const RECORD_MAX = 300;

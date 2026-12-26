@@ -15,7 +15,7 @@ import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rule
 import { parseRules } from '@/lib/utils/rules/schema';
 import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant, SpellGrant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const D20 = { ...DEFAULT_RULES, system: { key: 'd20' } } as Ruleset;
 

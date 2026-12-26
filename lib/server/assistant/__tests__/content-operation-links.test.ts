@@ -2,9 +2,9 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { executorDatabase } from './fixtures/executor-db';
 
-import { createContentOperationActions } from '@/lib/server/assistant/actions/content-operations';
+import { createContentOperationActions } from '@/lib/server/assistant/actions/content/operations';
 import { createActionCatalog } from '@/lib/server/assistant/catalog';
-import { createAssistantExecutor } from '@/lib/server/assistant/execute';
+import { createAssistantExecutor } from '@/lib/server/assistant/execution/execute';
 import type { AssistantCaller } from '@/lib/server/assistant/types';
 
 const caller: AssistantCaller = {

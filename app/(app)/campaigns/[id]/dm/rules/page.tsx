@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation';
 
 import { RulesDashboard } from '@/components/rules/builder/RulesDashboard';
 import { requireCampaignDM } from '@/lib/server/campaigns/access';
-import { sectionLocation } from '@/lib/utils/rules/group-view';
+import { sectionLocation } from '@/lib/utils/rules/builder/group-view';
 import { ALL_SECTIONS } from '@/lib/utils/rules/section-registry';
 
 const first = (value: string | string[] | undefined) =>

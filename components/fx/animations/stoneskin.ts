@@ -10,6 +10,7 @@ import {
     envelope,
 } from '@/components/fx/runtime/easing';
 import { type FxPoint, rand } from '@/components/fx/runtime/geometry';
+import { streakBurst } from '@/components/fx/runtime/particles/streaks';
 import { emit } from '@/components/fx/runtime/primitives';
 import { perTarget } from '@/components/fx/runtime/recipes';
 import { jaggedShape, stonePlate } from '@/components/fx/runtime/shapes';
@@ -19,7 +20,6 @@ import {
     timeline,
     wait,
 } from '@/components/fx/runtime/stage';
-import { streakBurst } from '@/components/fx/runtime/streaks';
 import { glow, sprite } from '@/components/fx/runtime/texture';
 import { ARCHETYPE_FX } from '@/lib/utils/battle/fx';
 

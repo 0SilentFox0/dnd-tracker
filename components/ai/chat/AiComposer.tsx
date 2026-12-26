@@ -7,7 +7,7 @@ import { Send, Square, X } from 'lucide-react';
 import { HudButton } from '@/components/hud';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { AI_LIMITS, type AiThreadMode } from '@/lib/constants/ai';
+import { AI_LIMITS, type AiThreadMode } from '@/lib/constants/platform/ai';
 
 const QUICK_PROMPTS = ['npcName', 'microNpc', 'nextInScenario', 'dc'] as const;
 

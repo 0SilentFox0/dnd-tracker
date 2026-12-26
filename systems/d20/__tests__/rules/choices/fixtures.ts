@@ -3,7 +3,7 @@ import type { ChoiceRace, FeatData } from '@/systems/d20/types/choices';
 import type { GameClassData } from '@/systems/d20/types/classes';
 import type { ChoiceRefs } from '@/systems/d20/types/owners';
 import type { Ability } from '@/types/abilities';
-import type { SpellRef } from '@/types/spells';
+import type { SpellRef } from '@/types/content/spells';
 
 export const note = (id: string): Ability => ({
     id,

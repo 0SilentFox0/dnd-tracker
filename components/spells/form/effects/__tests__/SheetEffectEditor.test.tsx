@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SheetEffectEditor } from '../editors/SheetEffectEditor';
 
 import { newSpellOnlyEffect } from '@/lib/utils/spells/editor/spell-only';
-import type { SheetEffectSpellEffect } from '@/lib/utils/spells/model/utility-effects';
+import type { SheetEffectSpellEffect } from '@/lib/utils/spells/model/fields/utility-effects';
 
 const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={new QueryClient()}>

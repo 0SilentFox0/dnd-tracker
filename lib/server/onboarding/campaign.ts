@@ -3,7 +3,7 @@ import { prisma } from '@/lib/db';
 import { checklistKey } from '@/lib/onboarding/flag-keys';
 import { checklistProgress, checklistState } from '@/lib/onboarding/progress';
 import { readOnboardingSnapshot } from '@/lib/server/onboarding/facts';
-import type { CampaignOnboardingResponse } from '@/types/onboarding';
+import type { CampaignOnboardingResponse } from '@/types/platform/onboarding';
 
 /** Caller has already checked campaign membership. */
 export async function readCampaignOnboarding(

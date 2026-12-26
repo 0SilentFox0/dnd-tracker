@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import {
     makeParticipant,
     seq,

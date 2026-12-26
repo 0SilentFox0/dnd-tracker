@@ -1,9 +1,9 @@
 import { itemIngredientKey } from './key';
 
-import type { Coin } from '@/lib/constants/inventory';
+import type { Coin } from '@/lib/constants/characters/inventory';
 import { normalizeItems } from '@/lib/utils/inventory/items';
 import { toCopper, walletToPurse } from '@/lib/utils/inventory/money';
-import type { IngredientStock } from '@/types/battle-participant-state';
+import type { IngredientStock } from '@/types/battle/participant-state';
 
 type StockSource = {
     items: unknown;

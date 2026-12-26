@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import type { AcquaintanceKind } from '@/types/acquaintances';
+import type { AcquaintanceKind } from '@/types/campaign/acquaintances';
 
 export type Section = { id: string; title: string };
 

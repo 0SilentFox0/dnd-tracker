@@ -8,9 +8,9 @@ import {
     useBattleSceneActions,
     useBattleSceneChrome,
     useBattleSceneData,
-} from '@/lib/hooks/battle/scene/useBattleScene';
+} from '@/lib/hooks/battle/scene/context/useBattleScene';
 import { useSubmitTicket } from '@/lib/hooks/common/useSubmitTicket';
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import {
     type SpellFlowAction,
     type SpellFlowState,
@@ -22,7 +22,7 @@ import {
     wasCountered,
 } from '@/lib/utils/battle/view';
 import type { BattleParticipant } from '@/types/battle';
-import type { BookSpell } from '@/types/spells';
+import type { BookSpell } from '@/types/content/spells';
 
 type HpChanges = Parameters<typeof buildSpellResultFx>[1];
 

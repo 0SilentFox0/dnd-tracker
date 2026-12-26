@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { LIST_LIMITS } from '@/lib/constants/list-limits';
-import { boundedRecord } from '@/lib/utils/common/bounded-record';
+import { boundedRecord } from '@/lib/utils/common/records/bounded-record';
 import {
     editBaseSchema,
     PicksSchema,
@@ -9,7 +9,7 @@ import {
 import {
     BackgroundSelectionFields,
     CharacterFeatsSchema,
-} from '@/systems/d20/rules/choices/definitions-schema';
+} from '@/systems/d20/rules/choices/definitions/schema';
 
 export const ChoicesBodySchema = z
     .object({

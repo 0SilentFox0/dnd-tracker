@@ -1,4 +1,4 @@
-import { HOUR_MS } from '@/lib/constants/time';
+import { HOUR_MS } from '@/lib/constants/platform/time';
 
 const MAX_POINTS = 60;
 

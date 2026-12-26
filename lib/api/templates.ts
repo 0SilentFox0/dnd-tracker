@@ -5,7 +5,7 @@ import type {
     CampaignWithWarnings,
     TemplateList,
     TemplatePublishResult,
-} from '@/types/campaigns';
+} from '@/types/campaign/campaigns';
 
 export async function getTemplates(): Promise<TemplateList> {
     return request<TemplateList>('/api/templates');

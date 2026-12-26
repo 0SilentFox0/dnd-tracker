@@ -11,8 +11,8 @@ import {
 import { Button } from '@/components/ui/button';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { useGrantArtifactForm } from '@/lib/hooks/characters';
-import { useTranslator } from '@/lib/i18n/use-translator';
-import type { FreeArtifact } from '@/types/inventory';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
+import type { FreeArtifact } from '@/types/characters/inventory';
 
 interface GrantArtifactDialogProps {
     open: boolean;

@@ -2,8 +2,8 @@ import { describe } from 'vitest';
 
 import { expectLabelKeys } from '../test/label-keys';
 
-import { ARTIFACT_GRID_9 } from '@/lib/constants/artifacts';
-import { COINS, InventoryLogKind } from '@/lib/constants/inventory';
+import { COINS, InventoryLogKind } from '@/lib/constants/characters/inventory';
+import { ARTIFACT_GRID_9 } from '@/lib/constants/content/artifacts';
 
 const LOG_KINDS = Object.values(InventoryLogKind);
 

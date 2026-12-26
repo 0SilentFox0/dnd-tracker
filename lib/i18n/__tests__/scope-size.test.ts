@@ -2,24 +2,24 @@ import { gzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 
 import { type Locale, LOCALES, type Namespace } from '../config';
-import { loadMessages, loadStaticMessages, trimWhatsNew } from '../messages';
+import { ROLE_BUDGETS_KB, ROUTE_BUDGETS_KB } from '../test/route-budgets';
+import { campaignPages, routeGraph } from '../test/route-namespaces';
+
+import { loadMessages, loadStaticMessages, trimWhatsNew } from '@/lib/i18n/scopes/messages';
 import {
     ROLE_SCOPES,
     roleNamespaces,
     type RoleScopeRoute,
-} from '../role-scopes';
+} from '@/lib/i18n/scopes/role-scopes';
 import {
     CAMPAIGN_BASE,
     CAMPAIGN_BASE_LIMIT_KB,
     ROUTE_SCOPES,
     type RouteKey,
     routeNamespaces,
-} from '../route-scopes';
-import { ROOT_NAMESPACES } from '../scopes';
-import { logScope, systemPackScope, systemScope } from '../system-scope';
-import { ROLE_BUDGETS_KB, ROUTE_BUDGETS_KB } from '../test/route-budgets';
-import { campaignPages, routeGraph } from '../test/route-namespaces';
-
+} from '@/lib/i18n/scopes/route-scopes';
+import { ROOT_NAMESPACES } from '@/lib/i18n/scopes/scopes';
+import { logScope, systemPackScope, systemScope } from '@/lib/i18n/scopes/system-scope';
 import { SYSTEM_META, type SystemMeta } from '@/lib/utils/rules/systems/meta';
 
 // page limits are the measured uk gzip + 2.5 KB headroom, rounded up to a whole KB; the root, the base and the packs keep ~0.5 KB

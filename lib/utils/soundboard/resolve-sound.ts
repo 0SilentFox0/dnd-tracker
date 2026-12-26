@@ -1,5 +1,5 @@
-import { BUILTIN_SOUNDS } from '@/lib/constants/soundboard';
-import type { BuiltinSound, LibrarySound } from '@/types/soundboard';
+import { BUILTIN_SOUNDS } from '@/lib/constants/media/soundboard';
+import type { BuiltinSound, LibrarySound } from '@/types/media/soundboard';
 
 export const builtinToSound = (b: BuiltinSound): LibrarySound => ({
     id: b.id,

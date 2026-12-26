@@ -27,7 +27,7 @@ import {
 } from '@/lib/utils/battle/grid';
 import type { LightEmitter } from '@/lib/utils/battle/vision/light';
 import { lightShade } from '@/lib/utils/battle/vision/shade';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const NO_KEYS: string[] = [];
 

@@ -1,7 +1,7 @@
 import { BattleStatus } from '@/lib/constants/battle';
 import { pruneExpiredMapEffects } from '@/lib/utils/battle/fog/sensors';
 import { modeReset } from '@/lib/utils/battle/modes/server';
-import { withDrawnStartZones } from '@/lib/utils/battle/participant/reserve';
+import { withDrawnStartZones } from '@/lib/utils/battle/participant/presence/reserve';
 import type {
     BattleMutationContext,
     MutationResult,

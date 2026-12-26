@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 
 import { HexBadge } from '@/components/common/badges';
-import { EntityPortrait } from '@/components/common/entity/EntityPortrait';
+import { EntityPortrait } from '@/components/common/entity/images/EntityPortrait';
 import { ORNATE_CARD_CLASS } from '@/components/common/entity/ornate-card';
 import { OrnateCorners } from '@/components/common/entity/OrnateCorners';
 import { SpellCardMenu } from '@/components/spells/list/card/SpellCardMenu';
@@ -25,7 +25,7 @@ import { Button } from '@/components/ui/button';
 import { useCanEditContent, useCopyToClipboard } from '@/lib/hooks/common';
 import { cn } from '@/lib/utils';
 import type { SpellCardModel } from '@/lib/utils/spells/card-model';
-import type { Spell, SpellGroup } from '@/types/spells';
+import type { Spell, SpellGroup } from '@/types/content/spells';
 
 interface SpellPageHeroProps {
     spell: Spell;

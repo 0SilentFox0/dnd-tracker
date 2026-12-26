@@ -2,7 +2,7 @@ import { useId } from 'react';
 
 import { toMediaUrl } from '@/lib/utils/common/image-url';
 import { pieceDiag, type PuzzlePiece } from '@/lib/utils/puzzle/generate';
-import type { PuzzleSpec } from '@/types/show';
+import type { PuzzleSpec } from '@/types/media/show';
 
 interface Props {
     piece: PuzzlePiece;

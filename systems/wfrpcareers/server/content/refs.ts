@@ -4,7 +4,7 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import { collectKeysAndStrings } from '@/lib/server/systems/kit';
 import type { SyncDb } from '@/lib/server/systems/kit/content';
 import type { ContentRefSource } from '@/lib/server/systems/types';
-import { isRecord } from '@/lib/utils/common/is-record';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 import { parseProfile, WFRP_ERRORS } from '@/systems/wfrp/rules/public';
 import { profileRefIds } from '@/systems/wfrp/server/public';
 

@@ -2,7 +2,7 @@ import type { HeroBuildRefs } from '@/lib/utils/rules/systems/types';
 import type { Choice, FeatData } from '@/systems/d20/types/choices';
 import type { ClassFeature } from '@/systems/d20/types/classes';
 import type { WalkRefs } from '@/systems/d20/types/owners';
-import type { FeatEntry } from '@/types/feats';
+import type { FeatEntry } from '@/types/content/feats';
 
 /* The rows the core carries opaque were read by this base's own readers, so they are its shapes */
 

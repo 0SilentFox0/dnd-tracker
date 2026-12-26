@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { forceMove, pushAway, towardStep } from '../push';
-
 import { ParticipantSide } from '@/lib/constants/battle';
 import { placed, testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
+import { forceMove, pushAway, towardStep } from '@/lib/utils/battle/grid/movement/push';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const caster = placed('c', { side: ParticipantSide.ALLY, at: { x: 0, y: 3 } });
 

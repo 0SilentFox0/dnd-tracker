@@ -1,7 +1,7 @@
 import {
     damageTakenEvent,
     hpPool,
-} from '@/lib/utils/abilities/engine/core/event-builders';
+} from '@/lib/utils/abilities/engine/core/run/event-builders';
 import type { DamageConsequencesInput } from '@/lib/utils/battle/damage/consequences';
 import type { AbilityEvent } from '@/types/abilities';
 

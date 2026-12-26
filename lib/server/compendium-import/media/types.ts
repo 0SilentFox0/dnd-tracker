@@ -1,11 +1,11 @@
 import { createHash } from 'node:crypto';
 
-import type { MediaItem, MediaReason } from '@/types/compendium-import';
+import type { MediaItem, MediaReason } from '@/types/content/compendium-import';
 export type {
     MediaItem,
     MediaReason,
     MediaTarget,
-} from '@/types/compendium-import';
+} from '@/types/content/compendium-import';
 
 export type MediaRole = 'avatar' | 'icon' | 'inline';
 

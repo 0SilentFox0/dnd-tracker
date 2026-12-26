@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { ALIGNMENTS } from '@/lib/constants/alignment';
+import { ALIGNMENTS } from '@/lib/constants/characters/alignment';
 import {
     ALIGNMENT_KEYS,
     alignmentKey,

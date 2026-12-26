@@ -12,7 +12,7 @@ import {
 } from './simulate-battle-scenario';
 
 import { ParticipantSourceType } from '@/lib/constants/battle';
-import { CampaignRole } from '@/lib/constants/campaigns';
+import { CampaignRole } from '@/lib/constants/campaign/campaigns';
 import { prisma } from '@/lib/db';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { d20RowData } from '@/scripts/shared/d20-row-data';

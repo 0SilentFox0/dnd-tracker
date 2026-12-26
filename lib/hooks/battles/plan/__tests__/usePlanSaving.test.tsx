@@ -10,7 +10,7 @@ import {
 } from '@/lib/hooks/battles/plan/usePlanDraft';
 import { usePlanSaving } from '@/lib/hooks/battles/plan/usePlanSaving';
 import { fieldFingerprint } from '@/lib/utils/content/edit-patch';
-import type { PlanTrigger } from '@/types/battle-plan';
+import type { PlanTrigger } from '@/types/battle/plan';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 

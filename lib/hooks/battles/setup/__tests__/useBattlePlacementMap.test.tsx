@@ -50,7 +50,7 @@ vi.mock('@/lib/utils/battle/tiles/derive', async (importOriginal) => {
 
 import { placementTabShown, useBattlePlacementMap } from '../useBattlePlacementMap';
 
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const cfg = (cols: number) => ({ cols, rows: cols }) as BattleMapConfig;
 

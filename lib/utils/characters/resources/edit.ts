@@ -9,7 +9,7 @@ import type { AbilityPool } from '@/types/battle';
 import type {
     ResourcesEditBody,
     ResourcesStored,
-} from '@/types/character-operations';
+} from '@/types/characters/operations';
 
 export function editResources(
     r: ResourcesStored,

@@ -11,7 +11,7 @@ import { useLook } from '../useLook';
 
 import { LOOK_LIGHT_PRESETS, LOOK_LIMITS } from '@/lib/constants/battle';
 import { lookFloorGrid } from '@/lib/utils/battle/look/paint';
-import type { MapLight, MapLook } from '@/types/battle-grid';
+import type { MapLight, MapLook } from '@/types/battle/grid';
 
 const GRID = { cols: 10, rows: 10 };
 

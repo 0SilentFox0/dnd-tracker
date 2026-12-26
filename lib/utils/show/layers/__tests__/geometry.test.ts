@@ -10,7 +10,7 @@ import {
     translateShape,
     zoneFromDrag,
 } from '@/lib/utils/show/layers/geometry';
-import type { DrawShape, SlideLayer, Zone } from '@/types/show-layers';
+import type { DrawShape, SlideLayer, Zone } from '@/types/media/show-layers';
 
 const line = (
     id: string,

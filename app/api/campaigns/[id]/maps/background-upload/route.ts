@@ -4,12 +4,12 @@ import { z } from 'zod';
 import {
     BATTLE_MAP_BACKGROUND_TYPES,
     MAP_LIMITS,
-} from '@/lib/constants/map-limits';
+} from '@/lib/constants/battle/map-limits';
 import { createBattleMapBackgroundUploadTicket } from '@/lib/server/battle-maps/background-upload';
-import { errorResponse } from '@/lib/utils/api/api-response';
-import { withDM } from '@/lib/utils/api/as-dm';
-import { parseBody } from '@/lib/utils/api/parse-body';
-import { limitUploadTicket } from '@/lib/utils/api/upload-limit';
+import { withDM } from '@/lib/utils/api/access/as-dm';
+import { parseBody } from '@/lib/utils/api/request/parse-body';
+import { limitUploadTicket } from '@/lib/utils/api/request/upload-limit';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
 
 const requestSchema = z.object({
     size: z.number().int().positive().max(MAP_LIMITS.backgroundUploadBytes),

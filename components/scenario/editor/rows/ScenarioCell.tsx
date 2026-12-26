@@ -11,7 +11,7 @@ import {
 
 import { ScenarioRichText } from '@/components/scenario/page/ScenarioRichText';
 import { isDocEmpty } from '@/lib/utils/scenario/doc';
-import type { RichDoc } from '@/types/scenario';
+import type { RichDoc } from '@/types/campaign/scenario';
 
 export type CellColumn = 'story' | 'notes';
 

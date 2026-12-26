@@ -1,6 +1,6 @@
 import { campaignPost, systemPath } from '@/lib/api/systems-kit';
-import type { CharacterResources } from '@/types/character-state';
-import type { HitDieResult } from '@/types/sheet-rolls';
+import type { HitDieResult } from '@/types/characters/sheet-rolls';
+import type { CharacterResources } from '@/types/characters/state';
 
 export const postArcaneRecovery = (
     campaignId: string,

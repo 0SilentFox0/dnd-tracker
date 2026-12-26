@@ -7,7 +7,6 @@ import {
     participantChars,
 } from '../../rules/combat/participant';
 import { parryTargetOf } from '../../rules/combat/resolve-attack';
-import { withTradeMarker } from '../../rules/combat/trade-markers';
 import { selfSlMod, selfTestMod } from '../../rules/conditions/test-mod';
 import { editionOf } from '../../rules/edition';
 import { resolvePercentileTest } from '../../rules/percentile';
@@ -36,6 +35,7 @@ import {
 } from '@/lib/utils/battle/kit';
 import { rngOf } from '@/lib/utils/common/rng';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
+import { withTradeMarker } from '@/systems/wfrp/rules/combat/maneuvers/trade-markers';
 import type { BattleParticipant } from '@/types/battle';
 
 export const TALENT_ACTIONS = ['distract', 'inFighter'] as const;

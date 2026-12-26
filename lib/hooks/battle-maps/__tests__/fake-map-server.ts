@@ -1,14 +1,14 @@
 import { isDeepStrictEqual } from 'node:util';
 
-import { battleMapSaveSchema, battleMapTilePatchSchema } from '@/lib/schemas/battle-maps';
-import { mapArtSaveSchema } from '@/lib/schemas/map-art';
+import { battleMapSaveSchema, battleMapTilePatchSchema } from '@/lib/schemas/maps/battle-maps';
+import { mapArtSaveSchema } from '@/lib/schemas/maps/map-art';
 import { bakedBackgroundSpan } from '@/lib/utils/battle/map-art/bake-size';
 import { composeArtSave } from '@/lib/utils/battle/map-art/compose';
 import { deriveMechanics } from '@/lib/utils/battle/map-art/derive';
 import { emptyScene } from '@/lib/utils/battle/map-art/scene';
 import { withStoredPicture } from '@/lib/utils/battle/map-art/stored-picture';
 import { CHUNK_SIDE, chunkKey } from '@/lib/utils/battle/map-storage/chunk-key';
-import type { BattleMapFull, MapArtRecord, MapArtScene } from '@/types/battle-map';
+import type { BattleMapFull, MapArtRecord, MapArtScene } from '@/types/maps/battle-map';
 
 type Header = BattleMapFull['map'];
 

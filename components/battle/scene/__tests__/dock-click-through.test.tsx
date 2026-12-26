@@ -8,7 +8,7 @@ import { ActionDock } from '../../turn/dock/ActionDock';
 
 import '@/lib/test/install-systems';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
-import { resetHudVisibility } from '@/lib/hooks/battle/scene/useHudVisibility';
+import { resetHudVisibility } from '@/lib/hooks/battle/scene/hud/useHudVisibility';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render as renderUk } from '@/lib/i18n/test/render-uk';
 

@@ -3,11 +3,11 @@ import { describe, expect, it } from 'vitest';
 import { makeParticipant, resolved } from './fixtures';
 
 import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
-import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
+import { runAbilities } from '@/lib/utils/abilities/engine/core/run/run-abilities';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { FEAT_MECHANICS } from '@/scripts/templates/systems/d20/srd/overrides/feats';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const RULES = {
     ...DEFAULT_RULES,

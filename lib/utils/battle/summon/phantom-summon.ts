@@ -1,5 +1,5 @@
 import { CombatStatus, ParticipantSourceType } from '@/lib/constants/battle';
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import { isActive } from '@/lib/utils/abilities/engine/core/participants';
 import { nearestStandable } from '@/lib/utils/battle/grid/occupancy';
 import { type Ruleset } from '@/lib/utils/rules';
@@ -7,10 +7,10 @@ import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import {
     moduleColumnsOf,
     slotWithColumns,
-} from '@/lib/utils/rules/systems/participant-columns';
+} from '@/lib/utils/rules/systems/columns/participant-columns';
 import { systemSlotOf } from '@/lib/utils/rules/systems/slot';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 import type { LogLine } from '@/types/text';
 
 interface PhantomInput {

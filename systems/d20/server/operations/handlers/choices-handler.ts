@@ -10,8 +10,8 @@ import {
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { CharacterLogKind } from '@/lib/constants/character-log';
 import { CharacterStatus } from '@/lib/constants/characters';
+import { CharacterLogKind } from '@/lib/constants/characters/log';
 import {
     assertNotInActiveBattle,
     type CharacterGate,
@@ -26,7 +26,7 @@ import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import {
     columnViewDto,
     withColumnView,
-} from '@/lib/utils/rules/systems/column-view';
+} from '@/lib/utils/rules/systems/columns/column-view';
 import { mergeBackground } from '@/systems/d20/rules/backgrounds/selection';
 import {
     choicesBodyOf,

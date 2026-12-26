@@ -11,7 +11,7 @@ import {
     TooltipProvider,
     TooltipTrigger,
 } from '@/components/ui/tooltip';
-import type { SheetLine } from '@/types/character-sheet';
+import type { SheetLine } from '@/types/characters/sheet';
 
 export function CombatRow({
     label,

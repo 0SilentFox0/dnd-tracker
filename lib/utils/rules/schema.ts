@@ -14,13 +14,13 @@ import {
 } from './sections';
 
 import { editBaseSchema } from '@/lib/schemas/edit-base';
-import { isRecord } from '@/lib/utils/common/is-record';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 import type { EditBase } from '@/lib/utils/content/edit-patch';
 import {
     listableModules,
     MODULE_ID_RE,
 } from '@/lib/utils/rules/systems/catalog';
-import { validateComposition } from '@/lib/utils/rules/systems/compose';
+import { validateComposition } from '@/lib/utils/rules/systems/composition/compose';
 
 export type { Ruleset };
 

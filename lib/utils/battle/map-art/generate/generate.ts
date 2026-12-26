@@ -11,7 +11,7 @@ import { validateGenParams } from './validate';
 
 import { clipScene, type MapDims } from '@/lib/utils/battle/map-art/scene';
 import { mulberry32 } from '@/lib/utils/common/rng';
-import type { MapArtScene } from '@/types/battle-map';
+import type { MapArtScene } from '@/types/maps/battle-map';
 
 export function generateOpenMap(params: GenParams, dims: MapDims): MapArtScene {
     if (validateGenParams(params, dims).length) throw new Error('invalid gen params');

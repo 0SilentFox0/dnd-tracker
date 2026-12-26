@@ -1,7 +1,7 @@
 import { getMaterial } from '@/lib/constants/terrain';
 import { hexToRgb } from '@/lib/utils/terrain/color';
 import { materialSlot } from '@/lib/utils/terrain/scene';
-import type { TerrainScene } from '@/types/terrain';
+import type { TerrainScene } from '@/types/maps/terrain';
 
 export const EDGE_CODE = { none: 0, soft: 1, coast: 2, rock: 3 } as const;
 

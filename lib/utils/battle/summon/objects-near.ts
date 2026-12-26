@@ -4,7 +4,7 @@ import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import { isOnMap } from '@/lib/utils/battle/grid/occupancy';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';
-import type { GridKind } from '@/types/battle-grid';
+import type { GridKind } from '@/types/battle/grid';
 
 export function objectsNear(
     ps: BattleParticipant[],

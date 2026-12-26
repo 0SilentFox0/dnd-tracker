@@ -8,7 +8,7 @@ import { soundIcon } from '../sound-icon';
 
 import { HudButton, HudIconButton } from '@/components/hud';
 import { HudPill } from '@/components/hud/page';
-import type { LibrarySound } from '@/types/soundboard';
+import type { LibrarySound } from '@/types/media/soundboard';
 
 export function SoundTile({
     sound,

@@ -2,8 +2,6 @@ import { z } from 'zod';
 
 import { value } from '../../rules/characteristics/derive';
 import { MIN_DAMAGE } from '../../rules/combat/constants';
-import { loseWounds } from '../../rules/combat/direct-damage';
-import { hitLocation } from '../../rules/combat/location';
 import {
     participantChars,
     participantStats,
@@ -47,6 +45,8 @@ import {
     textRef,
 } from '@/lib/utils/battle/kit';
 import { type Rng, rngOf } from '@/lib/utils/common/rng';
+import { loseWounds } from '@/systems/wfrp/rules/combat/damage/direct-damage';
+import { hitLocation } from '@/systems/wfrp/rules/combat/damage/location';
 import type { BattleParticipant } from '@/types/battle';
 
 export const GRAPPLE_CHOICES = ['damage', 'entangle', 'free'] as const;

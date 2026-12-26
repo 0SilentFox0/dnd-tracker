@@ -17,7 +17,7 @@ import { useTokenCameraFeeds } from '@/lib/hooks/call';
 import { useIsMobile } from '@/lib/hooks/common';
 import { cn } from '@/lib/utils';
 import { isDormant } from '@/lib/utils/abilities/engine/core/participants';
-import type { BattleMapActions, BattleMapView } from '@/types/battle-grid';
+import type { BattleMapActions, BattleMapView } from '@/types/battle/grid';
 
 export interface MapTokensLayerState {
     /** see `StageSheet` */

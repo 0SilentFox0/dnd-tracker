@@ -7,7 +7,7 @@ import { FogSurface } from './FogSurface';
 
 import { revealedHas } from '@/lib/utils/battle/fog/revealed-runs';
 import { cellKey, gridOf } from '@/lib/utils/battle/grid/geometry';
-import type { BattleMapConfig, RevealedRun } from '@/types/battle-grid';
+import type { BattleMapConfig, RevealedRun } from '@/types/battle/grid';
 
 const NO_CELLS: ReadonlySet<string> = new Set();
 

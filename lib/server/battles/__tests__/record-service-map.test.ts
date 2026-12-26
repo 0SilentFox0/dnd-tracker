@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const mocks = vi.hoisted(() => ({
     assert: vi.fn(),
@@ -35,15 +35,15 @@ vi.mock('@/lib/server/battle-maps/library-service', () => ({
     getMap: mocks.getMap,
     lockMapRow: mocks.lock,
 }));
-vi.mock('@/lib/server/battles/participant-sources', async (orig) => ({
+vi.mock('@/lib/server/battles/record/participant-sources', async (orig) => ({
     ...(await orig<
-        typeof import('@/lib/server/battles/participant-sources')
+        typeof import('@/lib/server/battles/record/participant-sources')
     >()),
     assertParticipantSources: mocks.assert,
 }));
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { writeBattleRecord } from '@/lib/server/battles/record-service';
+import { writeBattleRecord } from '@/lib/server/battles/record/service';
 
 const header = { cols: 20, rows: 10, background: null, opacity: 0.3 };
 

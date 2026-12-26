@@ -8,7 +8,7 @@ import {
     collectModifiers,
     statWithModifiers,
 } from '@/lib/utils/abilities/engine/core/collect-modifiers';
-import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
+import { runAbilities } from '@/lib/utils/abilities/engine/core/run/run-abilities';
 import { applyResistance, hasImmunity } from '@/lib/utils/battle/resistance';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import {

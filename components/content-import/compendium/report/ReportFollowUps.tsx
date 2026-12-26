@@ -4,14 +4,14 @@ import { useMemo } from 'react';
 
 import { IssueGroupCard } from './CompendiumReportCards';
 
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { destination } from '@/lib/utils/compendium-import/flow';
 import {
     groupIssues,
     infoSummary,
     splitInfoIssues,
 } from '@/lib/utils/compendium-import/labels';
-import type { CompendiumReport as Report } from '@/types/compendium-import';
+import type { CompendiumReport as Report } from '@/types/content/compendium-import';
 
 export function ReportFollowUps({
     campaignId,

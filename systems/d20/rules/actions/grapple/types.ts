@@ -1,6 +1,6 @@
 import type { Ruleset } from '@/lib/utils/battle/kit';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 import type { LogLine } from '@/types/text';
 
 export type RollInput = {

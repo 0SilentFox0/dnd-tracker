@@ -7,8 +7,8 @@ import {
     readSpellProfileVersion,
     saveSpellProfile,
 } from '@/lib/server/spells/profile-store';
-import { ownedSpellProfilePath } from '@/lib/supabase/world-map-storage';
-import { loadOwned } from '@/lib/utils/api/load-owned';
+import { ownedSpellProfilePath } from '@/lib/supabase/storage/world-map-storage';
+import { loadOwned } from '@/lib/utils/api/access/load-owned';
 
 export const { get: getSpellProfileHandler, put: putSpellProfileHandler } =
     profileHandlers({

@@ -4,7 +4,7 @@ import { LabeledField } from './LabeledField';
 
 import { NumberInput } from '@/components/ui/number-input';
 import { SelectField } from '@/components/ui/select-field';
-import { UNIT_QUANTITY as QUANTITY } from '@/lib/constants/battle-units';
+import { UNIT_QUANTITY as QUANTITY } from '@/lib/constants/battle/units';
 import type { useAddParticipantForm } from '@/lib/hooks/battle';
 
 export function AddUnitFields({

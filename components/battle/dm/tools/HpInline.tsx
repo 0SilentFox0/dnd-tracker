@@ -6,7 +6,7 @@ import { Check, Minus, Plus } from 'lucide-react';
 
 import { HudIconButton } from '@/components/hud';
 import { BoundedNumberInput } from '@/components/ui/bounded-number-input';
-import { useText } from '@/lib/i18n/use-text';
+import { useText } from '@/lib/i18n/react/use-text';
 import type { HpLabel } from '@/lib/utils/rules/systems/types';
 import type { BattleParticipant } from '@/types/battle';
 

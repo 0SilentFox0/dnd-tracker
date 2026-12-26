@@ -10,7 +10,7 @@ import { hasEffectMarker } from '@/lib/utils/battle/participant/state';
 import { BattleRuleError } from '@/lib/utils/battle/store';
 import { FEAT_MECHANICS } from '@/scripts/templates/systems/d20/srd/overrides/feats';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const merge = FEAT_MECHANICS[
     'srd-2024_boon-of-the-night-spirit'

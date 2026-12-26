@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useParticipants, useRoomContext, useTracks } from '@livekit/components-react';
 import { RoomEvent, Track, type VideoTrack } from 'livekit-client';
 
-import { CALL_MAX_TILES } from '@/lib/constants/call';
+import { CALL_MAX_TILES } from '@/lib/constants/media/call';
 import { isDmMetadata } from '@/lib/utils/call/camera-feeds';
 
 export type CallTileView = {

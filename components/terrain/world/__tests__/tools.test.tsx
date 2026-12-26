@@ -2,8 +2,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { createPathTool } from '../PathTool';
-
+import { createPathTool } from '@/components/terrain/world/tools/PathTool';
 import { useTerrainEditor } from '@/lib/hooks/terrain';
 import { createMaskSet } from '@/lib/utils/terrain/mask/layers';
 import { createPathDraft } from '@/lib/utils/terrain/paths/draft';

@@ -7,9 +7,9 @@ import {
 } from '@/lib/utils/abilities/__tests__/fixtures';
 import { statWithModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { EffectSchema } from '@/lib/utils/abilities/schema';
-import { movementBudget } from '@/lib/utils/battle/grid/movement-budget';
-import { createBattleParticipantFromUnit } from '@/lib/utils/battle/participant/from-unit';
-import { refreshFromSource } from '@/lib/utils/battle/participant/refresh-from-source';
+import { movementBudget } from '@/lib/utils/battle/grid/movement/movement-budget';
+import { createBattleParticipantFromUnit } from '@/lib/utils/battle/participant/sources/from-unit';
+import { refreshFromSource } from '@/lib/utils/battle/participant/sources/refresh-from-source';
 import { resolveSpellTargets } from '@/lib/utils/battle/spell/spell-targeting';
 import { matchesTargetFilter } from '@/lib/utils/battle/spell/target-filter';
 import { resolveTargeting } from '@/lib/utils/battle/spell/targeting/values';

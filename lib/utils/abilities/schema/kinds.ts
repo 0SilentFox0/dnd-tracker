@@ -1,9 +1,9 @@
-import type { Effect, StaticEffect } from './effects';
 import type { Trigger } from './triggers';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { AttackType, EffectMarker } from '@/lib/constants/battle';
-import { MONSTER_SENSE_KEYS } from '@/lib/constants/monster';
+import { MONSTER_SENSE_KEYS } from '@/lib/constants/content/monster';
+import type { Effect, StaticEffect } from '@/lib/utils/abilities/schema/effects/effects';
 import { DICE_PATTERN } from '@/lib/utils/common/dice';
 import {
     moduleVocab,

@@ -1,8 +1,8 @@
 import type { BuildRefs } from './resources';
 
 import { systemServerOf } from '@/lib/server/systems/lookup';
-import { itemSpellGrants } from '@/lib/utils/battle/participant/item-spell-grants';
-import { loadFeatsById } from '@/lib/utils/battle/participant/load-feats';
+import { itemSpellGrants } from '@/lib/utils/battle/participant/sources/item-spell-grants';
+import { loadFeatsById } from '@/lib/utils/battle/participant/sources/load-feats';
 import type {
     CampaignSpellContext,
     CharacterFromPrisma,

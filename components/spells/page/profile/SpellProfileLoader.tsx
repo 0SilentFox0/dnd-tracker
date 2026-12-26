@@ -13,7 +13,7 @@ import { useSpellProfileDraft } from '@/lib/hooks/spells';
 import type {
     SpellProfileResponse,
     SpellProfileValues,
-} from '@/types/spell-profile';
+} from '@/types/content/spell-profile';
 
 export type SpellProfileState = ProfileState<SpellProfileValues>;
 

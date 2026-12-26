@@ -7,7 +7,7 @@ import { QuizLevelField } from '@/components/characters/quiz/extras/QuizLevelFie
 import { HudButton } from '@/components/hud';
 import type { HeroClassFieldProps } from '@/components/systems/types';
 import { SelectField } from '@/components/ui/select-field';
-import { MAX_CLASS_LEVEL } from '@/lib/constants/classes';
+import { MAX_CLASS_LEVEL } from '@/lib/constants/characters/classes';
 import { useClassEntriesField } from '@/systems/d20/hooks/hero';
 import {
     d20ClassMode,

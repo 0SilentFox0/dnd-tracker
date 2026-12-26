@@ -2,9 +2,9 @@ import { SECTION_DEFAULTS } from './defaults';
 import { CustomConditionSchema, sectionSchemas } from './section-shapes';
 import { itemsFromShape } from './sections';
 
-import { UnitGroupAppearanceSchema } from '@/lib/schemas/unit-groups';
-import { isRecord } from '@/lib/utils/common/is-record';
-import { asRecord } from '@/lib/utils/common/json';
+import { UnitGroupAppearanceSchema } from '@/lib/schemas/content/unit-groups';
+import { isRecord } from '@/lib/utils/common/records/is-record';
+import { asRecord } from '@/lib/utils/common/records/json';
 
 /** Lists of a section read entry by entry: read as none, the next save writes over all of them */
 const ENTRY_READERS: Record<string, (raw: unknown) => unknown> = {

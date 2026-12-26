@@ -13,7 +13,7 @@ import type {
     WorldHero,
     WorldMapDetail,
     WorldViewLayer,
-} from '@/types/world';
+} from '@/types/campaign/world';
 
 export interface WorldMapViewProps {
     detail: WorldMapDetail;

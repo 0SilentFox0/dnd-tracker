@@ -2,7 +2,7 @@ import { DEFAULT_ART } from './default-art';
 
 import { TILE_CATALOG, tileAssetPath } from '@/lib/constants/tilesets/catalog';
 import type { TileDefinition } from '@/lib/constants/tilesets/types';
-import type { OpeningKind } from '@/types/battle-map';
+import type { OpeningKind } from '@/types/maps/battle-map';
 
 export interface MaterialAnimation {
     speed: number;

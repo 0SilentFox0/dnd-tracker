@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SessionSummaryView } from '../SessionSummaryView';
 
-import type { SessionSummary } from '@/types/sessions';
+import type { SessionSummary } from '@/types/campaign/sessions';
 
 afterEach(cleanup);
 

@@ -4,13 +4,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { tempRepo } from './helpers/temp-repo';
 
-import { cycleFileCounts } from '@/scripts/shared/cycles';
+import { cycleFileCounts } from '@/scripts/shared/ratchets/cycles';
 import {
     allowGrowthReason,
     growthOf,
     growthVerdict,
     renamesSince,
-} from '@/scripts/shared/ratchet-growth';
+} from '@/scripts/shared/ratchets/growth';
 import { type Snapshot, snapshotVerdicts } from '@/scripts/shared/system-ratchet';
 
 describe('growthOf', () => {

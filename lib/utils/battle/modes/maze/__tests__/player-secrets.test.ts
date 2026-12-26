@@ -13,8 +13,8 @@ import {
     type State,
 } from '@/lib/utils/battle/pipeline/__tests__/helpers/secrets';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleAction } from '@/types/battle-actions';
-import type { BattleMapConfig, MazeConfig } from '@/types/battle-grid';
+import type { BattleAction } from '@/types/battle/actions';
+import type { BattleMapConfig, MazeConfig } from '@/types/battle/grid';
 
 const ME = { userId: 'u-me' };
 

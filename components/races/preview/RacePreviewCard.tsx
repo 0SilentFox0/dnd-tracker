@@ -9,7 +9,7 @@ import {
     modifiedAbilityScores,
     normalizePassiveAbility,
 } from '@/lib/utils/races/race-summary';
-import type { Race } from '@/types/races';
+import type { Race } from '@/types/content/races';
 
 export function RacePreviewCard({ race }: { race: Race }) {
     const t = useTranslations('races.card');

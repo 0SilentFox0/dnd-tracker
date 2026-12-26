@@ -21,15 +21,15 @@ import {
     canDispel,
     isCanonDispel,
     wfrpDispelPersistent,
-} from '@/systems/wfrpmagic/rules/dispel';
-import {
-    dispelSpotsOf,
-    isDispelRange,
-} from '@/systems/wfrpmagic/rules/dispel-range';
+} from '@/systems/wfrpmagic/rules/dispel/dispel';
 import {
     endHeldSpell,
     heldSpellsOf,
-} from '@/systems/wfrpmagic/rules/held-spells';
+} from '@/systems/wfrpmagic/rules/dispel/held-spells';
+import {
+    dispelSpotsOf,
+    isDispelRange,
+} from '@/systems/wfrpmagic/rules/dispel/range';
 import { magicState, withMagicState } from '@/systems/wfrpmagic/rules/state';
 
 export const dispelSchema = z

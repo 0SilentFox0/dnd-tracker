@@ -7,7 +7,7 @@ import { ArrowUpLeft, ArrowUpRight, Diamond, ImagePlus } from 'lucide-react';
 import { HudButton } from '@/components/hud';
 import { MARKER_ICON } from '@/components/world/marker-icons';
 import { toMediaUrl } from '@/lib/utils/common/image-url';
-import type { WorldMapSummary, WorldMarker } from '@/types/world';
+import type { WorldMapSummary, WorldMarker } from '@/types/campaign/world';
 
 export interface JourneyActions {
     pickMarker(id: string): void;

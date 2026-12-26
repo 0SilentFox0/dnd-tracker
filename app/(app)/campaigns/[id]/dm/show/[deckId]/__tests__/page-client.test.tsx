@@ -11,8 +11,8 @@ import type { SlideDialog } from '@/components/show/editor/SlideDialog';
 import type { DeckEditorHeader } from '@/components/show/editor/workspace/DeckEditorHeader';
 import type { SlideCanvas } from '@/components/show/editor/workspace/SlideCanvas';
 import type { SlideFilmstrip } from '@/components/show/editor/workspace/SlideFilmstrip';
-import type { DeckEditorKeyActions } from '@/lib/hooks/show/useDeckEditorKeys';
-import type { SlideDeck } from '@/types/show';
+import type { DeckEditorKeyActions } from '@/lib/hooks/show/deck-editor/useDeckEditorKeys';
+import type { SlideDeck } from '@/types/media/show';
 
 const h = vi.hoisted(() => ({
     props: {} as Record<string, unknown>,
@@ -68,22 +68,22 @@ vi.mock('@/lib/hooks/show/useDecks', async (orig) => ({
         data: o.initial,
     }),
 }));
-vi.mock('@/lib/hooks/show/useDeckEditor', () => ({
+vi.mock('@/lib/hooks/show/deck-editor/useDeckEditor', () => ({
     useDeckEditor: () => h.editor,
 }));
-vi.mock('@/lib/hooks/show/useDeckWorkspace', () => ({
+vi.mock('@/lib/hooks/show/deck-editor/useDeckWorkspace', () => ({
     useDeckWorkspace: () => h.workspace,
 }));
-vi.mock('@/lib/hooks/show/useShowControl', () => ({
+vi.mock('@/lib/hooks/show/playback/useShowControl', () => ({
     useShowControl: () => ({ send: h.send, pending: false }),
 }));
-vi.mock('@/lib/hooks/show/useShowState', () => ({
+vi.mock('@/lib/hooks/show/playback/useShowState', () => ({
     useShowState: () => ({ show: h.show }),
 }));
-vi.mock('@/lib/hooks/show/useSlideFileDrop', () => ({
+vi.mock('@/lib/hooks/show/slides/useSlideFileDrop', () => ({
     useSlideFileDrop: () => ({ over: false, handlers: {} }),
 }));
-vi.mock('@/lib/hooks/show/useDeckEditorKeys', () => ({
+vi.mock('@/lib/hooks/show/deck-editor/useDeckEditorKeys', () => ({
     useDeckEditorKeys: (actions: unknown) => {
         h.props.keys = actions;
     },

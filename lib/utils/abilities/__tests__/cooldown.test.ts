@@ -5,7 +5,7 @@ import {
     cooldownLeft,
     recordUse,
     withinLimits,
-} from '@/lib/utils/abilities/engine/core/usage';
+} from '@/lib/utils/abilities/engine/core/run/usage';
 import type { ResolvedAbility } from '@/types/abilities';
 
 const ability = {

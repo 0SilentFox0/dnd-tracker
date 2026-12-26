@@ -1,6 +1,6 @@
 import type { AbilityKey } from '@/lib/constants/abilities';
-import type { SpellGroupIconKey } from '@/lib/constants/spell-groups';
-import type { WeaponTrait } from '@/lib/constants/weapon-traits';
+import type { WeaponTrait } from '@/lib/constants/content/weapon-traits';
+import type { SpellGroupIconKey } from '@/lib/constants/spells/groups';
 import type { Ability } from '@/lib/utils/abilities/schema';
 import type { ArmorStats } from '@/lib/utils/artifacts/armor-stats';
 import type { WeaponStats } from '@/lib/utils/artifacts/weapon-stats';
@@ -23,7 +23,7 @@ import type {
     FeatType,
 } from '@/systems/d20/types/choices';
 import type { ClassCaster, ClassColumn } from '@/systems/d20/types/classes';
-import type { UnitSpellcasting, UnitStatblock } from '@/types/units';
+import type { UnitSpellcasting, UnitStatblock } from '@/types/content/units';
 
 export const SRD_KINDS = [
     'spell-groups',

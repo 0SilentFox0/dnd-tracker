@@ -9,7 +9,7 @@ import { useCallController } from '../use-call-controller';
 
 import * as api from '@/lib/api/call';
 import { ApiError } from '@/lib/api/client';
-import type { CallCameraFeeds } from '@/types/call';
+import type { CallCameraFeeds } from '@/types/media/call';
 
 vi.mock('@/lib/api/call');
 

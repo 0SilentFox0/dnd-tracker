@@ -5,7 +5,7 @@ import {
     type EdgeChunks,
 } from '@/lib/utils/battle/map-storage/edge-chunks';
 import type { TileLayerChunks } from '@/lib/utils/battle/tiles/derive';
-import type { BattleMapFull } from '@/types/battle-map';
+import type { BattleMapFull } from '@/types/maps/battle-map';
 
 export type MapGeometry = Pick<BattleMapFull, 'map' | 'walls' | 'bars'>;
 

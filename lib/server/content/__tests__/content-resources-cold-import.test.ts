@@ -24,7 +24,7 @@ describe('content resources import cold', () => {
             );
 
             const { CONTENT_KINDS } = await import(
-                '@/lib/constants/content-kinds'
+                '@/lib/constants/content/kinds'
             );
 
             for (const kind of CONTENT_KINDS)
@@ -38,7 +38,7 @@ describe('content resources import cold', () => {
             '@/lib/server/content/resources'
         );
 
-        const { CONTENT_KINDS } = await import('@/lib/constants/content-kinds');
+        const { CONTENT_KINDS } = await import('@/lib/constants/content/kinds');
 
         expect(Object.keys(CONTENT_RESOURCES).sort()).toEqual(
             [...CONTENT_KINDS].sort()

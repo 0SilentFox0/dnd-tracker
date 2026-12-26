@@ -5,7 +5,7 @@ import {
     context,
     participant,
 } from '@/lib/server/battles/__tests__/mutations/fixtures';
-import { getBattleOperation } from '@/lib/server/battles/operations';
+import { getBattleOperation } from '@/lib/server/battles/operations/operations';
 import { runBattleMutation } from '@/lib/server/battles/run-mutation';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
@@ -22,8 +22,8 @@ import { wfrpAbilitiesOf } from '@/systems/wfrp/rules/combat/participant';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { SCENE_SLOT } from '@/systems/wfrp/rules/slots';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
-import type { BattlePlan } from '@/types/battle-plan';
+import type { BattleMapConfig, GridPoint } from '@/types/battle/grid';
+import type { BattlePlan } from '@/types/battle/plan';
 
 export const HOMM = DEFAULT_RULES;
 

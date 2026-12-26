@@ -1,4 +1,4 @@
-import type { Slide } from '@/types/show';
+import type { Slide } from '@/types/media/show';
 
 type FileSlide = Pick<Slide, 'imageUrl' | 'layers'>;
 

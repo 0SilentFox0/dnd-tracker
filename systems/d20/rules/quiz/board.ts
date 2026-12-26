@@ -3,7 +3,6 @@ import {
     abilityScoreDelta,
     applyDelta,
 } from '@/systems/d20/rules/choices/ability';
-import { CLASS_SKILLS_PATH } from '@/systems/d20/rules/choices/class-skills';
 import {
     isChoiceOpen,
     resolveChoiceCount,
@@ -14,6 +13,7 @@ import {
     pendingIssues,
     resolvedPickCount,
 } from '@/systems/d20/rules/choices/pending';
+import { CLASS_SKILLS_PATH } from '@/systems/d20/rules/choices/sources/class-skills';
 import {
     countFeats,
     forEachChoiceOwner,
@@ -28,7 +28,7 @@ import {
 import type { ChoiceIssue, ChoicesState } from '@/systems/d20/types/choices';
 import type { Choice, FeatData } from '@/systems/d20/types/choices';
 import type { ChoiceRefs, WalkRefs } from '@/systems/d20/types/owners';
-import type { ChoicePick } from '@/types/picks';
+import type { ChoicePick } from '@/types/characters/picks';
 
 export type BoardKind = 'kit' | 'style' | 'mastery' | 'choice';
 

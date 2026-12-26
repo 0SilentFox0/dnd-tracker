@@ -1,11 +1,11 @@
 import { clamp } from '@/lib/utils/common/clamp';
-import { distToSegment as segmentDistance } from '@/lib/utils/common/segment';
+import { distToSegment as segmentDistance } from '@/lib/utils/common/geometry/segment';
 import type {
     MapPoint,
     Polygon,
     RevealShape,
     WorldMarker,
-} from '@/types/world';
+} from '@/types/campaign/world';
 
 const DUPLICATE_EPS = 0.002;
 

@@ -5,8 +5,8 @@ import { useTranslations } from 'next-intl';
 import type { ActionFormProps } from './types';
 
 import { HudToggleChip } from '@/components/hud';
-import { WEATHER_KINDS } from '@/lib/constants/battle-weather';
-import type { WeatherKind } from '@/types/battle-grid';
+import { WEATHER_KINDS } from '@/lib/constants/battle/weather';
+import type { WeatherKind } from '@/types/battle/grid';
 
 const OPTIONS: readonly (WeatherKind | null)[] = [null, ...WEATHER_KINDS];
 

@@ -2,12 +2,12 @@ import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import type { ZodType } from 'zod';
 
-import { DemoPackSchema } from '@/lib/schemas/demo-pack';
-import { createFeatSchema, updateFeatSchema } from '@/lib/schemas/feats';
-import { createRaceSchema, updateRaceSchema } from '@/lib/schemas/races';
-import { createCharacterSchema } from '@/lib/server/characters/core/create-character-schema';
-import { updateCharacterSchema } from '@/lib/server/characters/core/update-character-schema';
-import { buildOpenApi } from '@/lib/server/content/openapi';
+import { DemoPackSchema } from '@/lib/schemas/content/demo-pack';
+import { createFeatSchema, updateFeatSchema } from '@/lib/schemas/content/feats';
+import { createRaceSchema, updateRaceSchema } from '@/lib/schemas/content/races';
+import { createCharacterSchema } from '@/lib/server/characters/core/input/create-character-schema';
+import { updateCharacterSchema } from '@/lib/server/characters/core/input/update-character-schema';
+import { buildOpenApi } from '@/lib/server/content/schema/openapi';
 
 const choice = {
     id: 'style',

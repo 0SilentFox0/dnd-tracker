@@ -9,7 +9,7 @@ import type {
     ScenarioContent,
     ScenarioRow,
     ScenarioSection,
-} from '@/types/scenario';
+} from '@/types/campaign/scenario';
 
 const doc = (...content: RichNode[]): RichDoc => ({ type: 'doc', content });
 

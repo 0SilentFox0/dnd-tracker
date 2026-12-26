@@ -7,8 +7,6 @@ import {
     spendAttackAction,
 } from './attack-run';
 import { handleCriticalFail } from './critical-fail';
-import { hitResult } from './hit-result';
-import { spendRidersOnMiss } from './hit-rider';
 import { abortedResult, judge } from './judge';
 import { handleMiss } from './miss';
 
@@ -18,7 +16,9 @@ import {
     withSelf,
 } from '@/lib/utils/abilities/engine/core/participants';
 import { activeEffectIds } from '@/lib/utils/battle/attack/consume-effects';
-import { critFlavorOf } from '@/lib/utils/battle/attack/critical';
+import { critFlavorOf } from '@/lib/utils/battle/attack/crit/critical';
+import { hitResult } from '@/lib/utils/battle/attack/process/hit/result';
+import { spendRidersOnMiss } from '@/lib/utils/battle/attack/process/hit/rider';
 import { attackSourceOf } from '@/lib/utils/battle/attack/source';
 import {
     type ActionFlow,
@@ -37,7 +37,7 @@ import type {
 } from '@/lib/utils/battle/types/attack-process';
 import { rngOf } from '@/lib/utils/common/rng';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import type { BattleAction } from '@/types/battle-actions';
+import type { BattleAction } from '@/types/battle/actions';
 
 export type { ProcessAttackParams, ProcessAttackResult };
 

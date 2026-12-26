@@ -1,4 +1,4 @@
-import type { CompendiumReport, TargetKind } from '@/types/compendium-import';
+import type { CompendiumReport, TargetKind } from '@/types/content/compendium-import';
 
 /** Content kinds of the report: every one of them, or only those the run has written */
 export const reportKinds = (

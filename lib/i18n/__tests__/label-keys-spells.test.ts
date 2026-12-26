@@ -7,7 +7,7 @@ import {
     SPELL_SAVE_ON_SUCCESS_KEYS,
     SPELL_TARGETING_KINDS,
     TEMPLATE_SHAPE_KEYS,
-} from '@/lib/constants/spells';
+} from '@/lib/constants/spells/spells';
 import {
     FX_ARCHETYPES,
     FX_AURA_KINDS,

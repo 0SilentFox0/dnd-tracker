@@ -17,10 +17,10 @@ vi.mock('@/lib/server/artifacts/persist-icon', () => ({
 import { FULL_ROWS } from './edit-form-samples';
 import { rowStore } from './row-store';
 
-import type { ContentKind } from '@/lib/constants/content-kinds';
+import type { ContentKind } from '@/lib/constants/content/kinds';
 import { CONTENT_RESOURCES } from '@/lib/server/content/resources';
 import { readAbilities } from '@/lib/utils/abilities/read';
-import type { Actor } from '@/lib/utils/api/actor';
+import type { Actor } from '@/lib/utils/api/access/actor';
 import {
     artifactFormValues,
     buildArtifactPayload,

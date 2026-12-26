@@ -4,11 +4,11 @@ import type { Campaign, CampaignMember } from '@prisma/client';
 
 import 'server-only';
 import { getAuthUser } from '@/lib/auth';
-import { CampaignRole } from '@/lib/constants/campaigns';
+import { CampaignRole } from '@/lib/constants/campaign/campaigns';
 import { prisma } from '@/lib/db';
 import { PUBLIC_USER_SELECT } from '@/lib/server/users/db-user';
 import { campaignNoticeUrl } from '@/lib/utils/campaigns/notice';
-import type { PublicUser } from '@/types/campaigns';
+import type { PublicUser } from '@/types/campaign/campaigns';
 
 // aiInstructions is DM-only and always omitted from page reads
 type PublicCampaign = Omit<Campaign, 'aiInstructions'>;

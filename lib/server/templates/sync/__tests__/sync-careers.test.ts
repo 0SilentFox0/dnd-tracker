@@ -6,7 +6,7 @@ import { id, visible as visibleItems } from './helpers';
 import { applySourceChanges } from '@/lib/server/templates/sync/apply';
 import { classify } from '@/lib/server/templates/sync/classify';
 import { loadSyncContext } from '@/lib/server/templates/sync/context';
-import type { SyncRef } from '@/types/campaigns';
+import type { SyncRef } from '@/types/campaign/campaigns';
 
 const SRC = 'src',
     TGT = 'tgt';

@@ -1,4 +1,4 @@
-import type { CharacterLogKindValue } from '@/lib/constants/character-log';
+import type { CharacterLogKindValue } from '@/lib/constants/characters/log';
 import type { RestAbilityGain } from '@/lib/utils/characters/resources/rest-abilities';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
@@ -6,7 +6,7 @@ import {
     moduleVocab,
     type ModuleVocabId,
 } from '@/lib/utils/rules/systems/vocab';
-import type { CharacterLogEntry } from '@/types/character-operations';
+import type { CharacterLogEntry } from '@/types/characters/operations';
 import type { LogLine } from '@/types/text';
 
 type CoreLogKind = Exclude<

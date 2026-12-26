@@ -33,7 +33,7 @@ import { cn } from '@/lib/utils';
 import { minimapViewport } from '@/lib/utils/battle/camera';
 import { gridOf } from '@/lib/utils/battle/grid';
 import { drawnParticipants } from '@/lib/utils/battle/view';
-import type { BattleMapActions, BattleMapView } from '@/types/battle-grid';
+import type { BattleMapActions, BattleMapView } from '@/types/battle/grid';
 
 export type { BattleMapActions, BattleMapView };
 export type { BattleMapEditing, BattleMapLook, BattleMapProps };

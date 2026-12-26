@@ -1,9 +1,9 @@
 import { ParticipantSourceType } from '@/lib/constants/battle';
-import { previewParticipant } from '@/lib/utils/battle/fx/preview-participant';
+import { previewParticipant } from '@/lib/utils/battle/fx/preview/participant';
 import type { StartSlot } from '@/lib/utils/battle/placement';
 import type { BattleParticipant } from '@/types/battle';
-import type { GridPoint } from '@/types/battle-grid';
-import type { SetupCharacter, SetupUnit } from '@/types/battle-setup';
+import type { GridPoint } from '@/types/battle/grid';
+import type { SetupCharacter, SetupUnit } from '@/types/battle/setup';
 
 export interface SlotFace {
     name: string;

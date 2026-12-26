@@ -2,7 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import { useOnboardingFlags } from '@/lib/hooks/onboarding';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { HIDE_ALL_HINTS_KEY } from '@/lib/onboarding/flag-keys';
 
 export function HelpSettings() {

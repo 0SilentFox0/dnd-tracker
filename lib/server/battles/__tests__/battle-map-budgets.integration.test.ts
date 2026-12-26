@@ -7,8 +7,8 @@ import { prisma } from '@/lib/db';
 import { isLocalDevDatabaseEnv } from '@/lib/server/test-support/local-db';
 import { CHUNK_CELLS } from '@/lib/utils/battle/map-storage/chunk-key';
 import { encodeTileChunk } from '@/lib/utils/battle/tiles/rle';
-import { toInputJson } from '@/lib/utils/common/json';
-import type { TerrainCell } from '@/types/battle-grid';
+import { toInputJson } from '@/lib/utils/common/records/json';
+import type { TerrainCell } from '@/types/battle/grid';
 
 // hoisted above every import: the counter has to be there before lib/db
 const { countQueries } = await vi.hoisted(

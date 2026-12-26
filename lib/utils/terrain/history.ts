@@ -1,5 +1,5 @@
 import type { TileDiff } from '@/lib/utils/terrain/mask/tiles';
-import type { TerrainScene } from '@/types/terrain';
+import type { TerrainScene } from '@/types/maps/terrain';
 
 export type HistoryStep =
     | { kind: 'mask'; diff: TileDiff }

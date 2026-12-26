@@ -7,8 +7,8 @@ import { ShowStage } from '@/components/show/stage/ShowStage';
 import { render } from '@/components/ui/__tests__/uk-intl';
 import { getWorldMap, getWorldView } from '@/lib/api/world';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
-import type { ShowState } from '@/types/show';
-import type { WorldMap, WorldMarker, WorldView } from '@/types/world';
+import type { WorldMap, WorldMarker, WorldView } from '@/types/campaign/world';
+import type { ShowState } from '@/types/media/show';
 
 enableRealIntl();
 

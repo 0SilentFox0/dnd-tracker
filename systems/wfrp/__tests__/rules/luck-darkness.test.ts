@@ -21,7 +21,7 @@ import { editionOf } from '@/systems/wfrp/rules/edition';
 import { onSession } from '@/systems/wfrp/rules/session';
 import { SHEET_SLOT } from '@/systems/wfrp/rules/slots';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const luck = {
     abilities: [

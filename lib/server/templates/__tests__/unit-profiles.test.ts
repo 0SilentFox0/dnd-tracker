@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 import { BundleInvalidError, emptyBundle, type TemplateDb } from '../bundle';
-import { exportCampaign, exportLocalLayer } from '../export-campaign';
-import { importBundle } from '../import-bundle';
 import { exportUnitProfiles, importUnitProfiles } from '../unit-profiles';
 import { createFakeDb } from './fake-db';
+
+import { importBundle } from '@/lib/server/templates/import/bundle';
+import { exportCampaign, exportLocalLayer } from '@/lib/server/templates/publish/export-campaign';
 
 const id = (c: string) => 'c' + c.repeat(24);
 

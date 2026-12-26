@@ -3,7 +3,7 @@ import type { AssistantActionDef } from '../types';
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CharacterType } from '@/lib/constants/characters';
-import { getTranslator } from '@/lib/i18n/translator';
+import { getTranslator } from '@/lib/i18n/translate/translator';
 import {
     CHARACTER_INPUTS,
     characterReads,
@@ -16,7 +16,7 @@ import { readOwnNotes } from '@/lib/server/characters/private-notes';
 import { ContentError } from '@/lib/server/content/errors';
 import { externalLinks } from '@/lib/utils/ai/external-links';
 import { requestDigest } from '@/lib/utils/battle/store/stable-json';
-import { jsonContent } from '@/lib/utils/common/json';
+import { jsonContent } from '@/lib/utils/common/records/json';
 
 const DELETIONS = ['delete', 'delete-all', 'tokens.delete'];
 

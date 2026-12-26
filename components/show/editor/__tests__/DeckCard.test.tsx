@@ -11,7 +11,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DeckCard } from '../DeckCard';
 
 import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
-import type { SlideDeckSummary } from '@/types/show';
+import type { SlideDeckSummary } from '@/types/media/show';
 
 const deck = {
     id: 'd1',

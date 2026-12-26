@@ -1,5 +1,5 @@
 import { groupIndex } from '@/lib/utils/scenario/index-groups';
-import type { ScenarioPageSummary } from '@/types/scenario';
+import type { ScenarioPageSummary } from '@/types/campaign/scenario';
 
 export const sectionNumber = (sceneOrder: number, sectionIndex: number) =>
     `${sceneOrder}.${sectionIndex + 1}`;

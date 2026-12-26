@@ -1,14 +1,14 @@
 import type { battleOps } from '@/lib/api/battle-ops';
 import type { DialogState } from '@/lib/hooks/battle/dm/useAwaitingDmDialog';
-import type { BattleLogHistory } from '@/lib/hooks/battle/scene/useBattleLogHistory';
-import type { PusherConnectionState } from '@/lib/hooks/battle/scene/usePusherBattleSync';
+import type { BattleLogHistory } from '@/lib/hooks/battle/scene/sync/useBattleLogHistory';
+import type { PusherConnectionState } from '@/lib/hooks/battle/scene/sync/usePusherBattleSync';
 import type { BattleToastApi } from '@/lib/hooks/battle/turn/useBattleToast';
 import type { BattleOpMutation } from '@/lib/hooks/battles';
 import type { AttackIntent, TurnGateOutcome } from '@/lib/utils/battle/flows';
 import type { MapAim, MapPick } from '@/lib/utils/battle/interaction';
 import type { TileLayerChunks } from '@/lib/utils/battle/tiles/derive';
 import type { DisplayEffect } from '@/lib/utils/battle/view';
-import type { Viewer } from '@/lib/utils/battle/view/visibility';
+import type { Viewer } from '@/lib/utils/battle/view/redaction/visibility';
 import type { BattleScene } from '@/types/api';
 import type {
     BattleLogPanel,
@@ -16,7 +16,7 @@ import type {
     BattleSceneRoster,
     BattleSceneTurn,
     DmControl,
-} from '@/types/battle-scene';
+} from '@/types/battle/scene';
 
 export interface TurnGateControls {
     /** Aborts when the whole player turn unmounts, not just the gate panel */

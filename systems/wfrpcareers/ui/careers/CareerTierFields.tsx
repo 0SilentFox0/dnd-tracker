@@ -18,7 +18,7 @@ import {
 } from '@/systems/wfrp/rules/public';
 import { skillLabel } from '@/systems/wfrp/ui/public';
 import type { CareerTierDef } from '@/systems/wfrpcareers/rules/types';
-import type { FeatEntry } from '@/types/feats';
+import type { FeatEntry } from '@/types/content/feats';
 
 interface Props {
     index: number;

@@ -15,7 +15,7 @@ import {
     type JsonRecord,
     normalized,
 } from '@/lib/server/systems/kit/compendium';
-import { array, object, str } from '@/lib/utils/common/json-read';
+import { array, object, str } from '@/lib/utils/common/records/json-read';
 import { derivedTranslator } from '@/systems/d20/server/compendium/derived-text';
 import { collectEntryMedia } from '@/systems/d20/server/compendium/media/collect';
 

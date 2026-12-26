@@ -4,7 +4,7 @@ const findFirst = vi.hoisted(() => vi.fn());
 
 vi.mock('@/lib/db', () => ({ prisma: { gameClass: { findFirst } } }));
 
-import type { Actor } from '@/lib/utils/api/actor';
+import type { Actor } from '@/lib/utils/api/access/actor';
 
 const actor: Actor = {
     campaignId: 'c1',
@@ -23,12 +23,12 @@ const ability = (id: string) => ({
     ],
 });
 
-type Ops = typeof import('@/lib/server/content/operation-service');
+type Ops = typeof import('@/lib/server/content/operations/service');
 
 let ops: Ops;
 
 beforeAll(async () => {
-    ops = await import('@/lib/server/content/operation-service');
+    ops = await import('@/lib/server/content/operations/service');
 }, 30_000);
 
 const read = () =>

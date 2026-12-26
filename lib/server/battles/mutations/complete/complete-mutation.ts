@@ -9,7 +9,7 @@ import { battleActionToEvent } from '@/lib/utils/battle/store';
 import {
     checkVictoryConditions,
     completeBattle,
-} from '@/lib/utils/battle/turn/victory';
+} from '@/lib/utils/battle/turn/victory/victory';
 
 export const completeBattleSchema = z.object({
     result: z.enum(['victory', 'defeat']).optional(),

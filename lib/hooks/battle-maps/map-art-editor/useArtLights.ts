@@ -4,7 +4,7 @@ import { useCallback, useState } from 'react';
 
 import type { EditorCore, Point } from './types';
 
-import type { MapArtLight } from '@/types/battle-map';
+import type { MapArtLight } from '@/types/maps/battle-map';
 
 export function useArtLights({
     commit,

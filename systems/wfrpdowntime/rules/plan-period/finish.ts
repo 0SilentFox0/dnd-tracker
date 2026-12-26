@@ -11,7 +11,7 @@ import type {
     PeriodSnapshot,
     PeriodSummary,
 } from '@/systems/wfrpdowntime/rules/types';
-import type { CharacterResources } from '@/types/character-state';
+import type { CharacterResources } from '@/types/characters/state';
 
 export function snapshotAfter(
     resources: CharacterResources,

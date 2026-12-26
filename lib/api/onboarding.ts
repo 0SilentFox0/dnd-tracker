@@ -5,7 +5,7 @@ import type {
     OnboardingFlagsResponse,
     ResetScope,
     SetFlagBody,
-} from '@/types/onboarding';
+} from '@/types/platform/onboarding';
 
 export const getOnboardingFlags = () =>
     request<OnboardingFlagsResponse>('/api/onboarding', { cache: 'no-store' });

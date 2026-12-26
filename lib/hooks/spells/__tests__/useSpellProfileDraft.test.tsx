@@ -8,10 +8,10 @@ import { spellKeys } from '../keys';
 import { useSpellProfileDraft } from '../useSpellProfileDraft';
 
 import { saveSpellProfile } from '@/lib/api/spell-profile';
-import { LOCATION_AUTOSAVE_MS } from '@/lib/constants/world';
-import type { SpellProfileResponse } from '@/types/spell-profile';
+import { LOCATION_AUTOSAVE_MS } from '@/lib/constants/campaign/world';
+import type { SpellProfileResponse } from '@/types/content/spell-profile';
 
-vi.mock('@/lib/hooks/common/useUnsavedChangesGuard', () => ({
+vi.mock('@/lib/hooks/common/confirm/useUnsavedChangesGuard', () => ({
     useUnsavedChangesGuard: vi.fn(),
 }));
 vi.mock('@/lib/api/spell-profile', () => ({

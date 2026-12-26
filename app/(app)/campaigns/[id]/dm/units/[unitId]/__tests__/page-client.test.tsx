@@ -8,7 +8,7 @@ import { UnitPageClient } from '../page-client';
 import '@/lib/test/install-systems';
 import '@/components/systems/registry';
 import { unitKeys } from '@/lib/hooks/units/keys';
-import type { Unit } from '@/types/units';
+import type { Unit } from '@/types/content/units';
 
 vi.mock('next/navigation', () => ({
     useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),

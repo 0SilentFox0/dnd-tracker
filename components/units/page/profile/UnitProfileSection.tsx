@@ -5,8 +5,8 @@ import type { UseQueryResult } from '@tanstack/react-query';
 import { UnitProfileLoader, useUnitProfileLabels } from './UnitProfileLoader';
 
 import { ProfileSections } from '@/components/rich-page/profile/ProfileSections';
-import { UNIT_PROFILE_GALLERY_MAX } from '@/lib/constants/unit-profile';
-import type { UnitProfileResponse } from '@/types/unit-profile';
+import { UNIT_PROFILE_GALLERY_MAX } from '@/lib/constants/content/unit-profile';
+import type { UnitProfileResponse } from '@/types/content/unit-profile';
 
 export function UnitProfileSection({
     campaignId,

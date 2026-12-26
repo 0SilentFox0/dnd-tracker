@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { HERO_KINDS } from '@/lib/constants/hero-kinds';
+import { HERO_KINDS } from '@/lib/constants/characters/hero-kinds';
 import { heroArchetype } from '@/systems/heroscaling/constants/archetypes';
 
 describe('heroArchetype', () => {

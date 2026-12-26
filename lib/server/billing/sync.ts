@@ -9,7 +9,7 @@ import {
     type BillingInterval,
     type PaidPlanId,
     parsePriceLookupKey,
-} from '@/lib/constants/plans';
+} from '@/lib/constants/platform/plans';
 import { prisma } from '@/lib/db';
 import { isFreshEvent } from '@/lib/server/billing/event-age';
 import { getStripe, isStripeNotFound } from '@/lib/server/billing/stripe';

@@ -1,9 +1,9 @@
-import { drawFountain, haystack } from '@/lib/utils/canvas/terrain/settlement/ground';
-import { drawCone } from '@/lib/utils/canvas/terrain/settlement/roofs';
+import { drawCone } from '@/lib/utils/canvas/terrain/settlement/buildings/roofs';
+import { drawFountain, haystack } from '@/lib/utils/canvas/terrain/settlement/ground/ground';
 import { type PaintCtx, polyPath, TAU } from '@/lib/utils/canvas/terrain/settlement/style';
 import { bbox, rectCorners } from '@/lib/utils/terrain/settlement/geometry';
 import { hashSeed, mulberry32 } from '@/lib/utils/terrain/settlement/rng';
-import type { SDecor, SPoly, SStall } from '@/types/terrain';
+import type { SDecor, SPoly, SStall } from '@/types/maps/terrain';
 
 export function drawStall(p: PaintCtx, s: SStall): void {
     const { c, st, S } = p;

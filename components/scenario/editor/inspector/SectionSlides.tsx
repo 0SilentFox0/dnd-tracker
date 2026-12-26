@@ -10,12 +10,12 @@ import { HudButton } from '@/components/hud';
 import { SlideThumb } from '@/components/show/SlideThumb';
 import { Presence } from '@/components/ui/presence';
 import { useDeck } from '@/lib/hooks/show';
-import { scrollToRow } from '@/lib/utils/scenario/section-scroll';
+import { scrollToRow } from '@/lib/utils/scenario/sections/section-scroll';
 import { bindTargetRow } from '@/lib/utils/scenario/structure';
 import type {
     ScenarioRowSlide,
     ScenarioSection,
-} from '@/types/scenario';
+} from '@/types/campaign/scenario';
 
 function Tile({
     campaignId,

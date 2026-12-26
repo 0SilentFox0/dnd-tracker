@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NumberInput } from '@/components/ui/number-input';
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
-import { MAX_CLASS_LEVEL } from '@/lib/constants/classes';
+import { MAX_CLASS_LEVEL } from '@/lib/constants/characters/classes';
 import { useTranslator } from '@/lib/hooks/systems-kit';
 import { toggleItem } from '@/lib/utils/common/collections';
 import { CHOICE_LIMITS } from '@/systems/d20/constants/choices';

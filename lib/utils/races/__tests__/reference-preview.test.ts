@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { toRacePreview } from '@/lib/utils/races/reference-preview';
-import type { Race } from '@/types/races';
+import type { Race } from '@/types/content/races';
 
 const race = {
     id: 'r1',

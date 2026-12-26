@@ -1,4 +1,4 @@
-import { jsonEqual } from '@/lib/utils/common/stable-stringify';
+import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
 
 /** The form after a written save: fields typed since `sent` stay, the rest is the written row's */
 export function rebaseForm<T extends object>(

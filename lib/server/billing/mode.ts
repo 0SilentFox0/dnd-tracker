@@ -1,8 +1,8 @@
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { BILLING_MODES, type BillingMode } from '@/lib/constants/plans';
+import { BILLING_MODES, type BillingMode } from '@/lib/constants/platform/plans';
 import { prisma } from '@/lib/db';
-import { isAdmin } from '@/lib/utils/api/admin-access';
+import { isAdmin } from '@/lib/utils/api/access/admin-access';
 import { ContentError } from '@/lib/utils/api/content-error';
 import { isBillingActive } from '@/lib/utils/billing/plan';
 import { logger } from '@/lib/utils/common/logger';

@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { prisma } from '@/lib/db';
 import { BATTLE_ACTIONS } from '@/lib/server/assistant/actions/battles';
 import { createActionCatalog } from '@/lib/server/assistant/catalog';
-import { createAssistantExecutor } from '@/lib/server/assistant/execute';
+import { createAssistantExecutor } from '@/lib/server/assistant/execution/execute';
 import type { AssistantCaller } from '@/lib/server/assistant/types';
 import { executeBattleOperation } from '@/lib/server/battles/execute-battle-operation';
 import { loadBattle } from '@/lib/server/battles/store/load-battle';

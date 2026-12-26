@@ -1,4 +1,4 @@
-import { restHandler } from '@/lib/server/world/travel-handlers';
+import { restHandler } from '@/lib/server/world/travel/handlers';
 
 type Params = { params: Promise<{ id: string }> };
 

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 
-import { CALL_ALONE_LEAVE_MS, CALL_SILENCE_LEAVE_MS } from '@/lib/constants/call';
+import { CALL_ALONE_LEAVE_MS, CALL_SILENCE_LEAVE_MS } from '@/lib/constants/media/call';
 
 export function useCallAutoLeave(
     input: { connected: boolean; participants: number; lastSpeechAt: number },

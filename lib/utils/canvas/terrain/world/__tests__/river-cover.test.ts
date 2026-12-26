@@ -5,7 +5,7 @@ import { riverCover } from '../river-cover';
 import { worldSlot } from '@/lib/constants/terrain/world-channels';
 import { createMaskSet } from '@/lib/utils/terrain/mask/layers';
 import { worldAnimMaskPixels } from '@/lib/utils/terrain/world/anim-mask';
-import type { TerrainPath } from '@/types/terrain';
+import type { TerrainPath } from '@/types/maps/terrain';
 
 const river: TerrainPath = { kind: 'river', pts: [[0, 500], [1000, 500]], w: 60 };
 

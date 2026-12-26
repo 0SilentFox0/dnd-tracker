@@ -3,12 +3,12 @@
 import { type CSSProperties, useState } from 'react';
 import { Type } from 'lucide-react';
 
-import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
+import { OptimizedImage } from '@/components/common/entity/images/OptimizedImage';
 import { ThumbLayers } from '@/components/show/face/layers/ThumbLayers';
 import { cn } from '@/lib/utils';
 import type { Size } from '@/lib/utils/show/layers/geometry';
-import type { Slide } from '@/types/show';
-import type { SlideLayer } from '@/types/show-layers';
+import type { Slide } from '@/types/media/show';
+import type { SlideLayer } from '@/types/media/show-layers';
 
 const firstWords = (text: string) => text.split(/\s+/).slice(0, 6).join(' ');
 

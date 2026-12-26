@@ -3,7 +3,7 @@ import { useTranslations } from 'next-intl';
 import { dragProps, dropProps } from './dnd';
 import { InventoryCell } from './InventoryCell';
 
-import { ArtifactSlot } from '@/lib/constants/artifacts';
+import { ArtifactSlot } from '@/lib/constants/content/artifacts';
 import type { InventoryModel } from '@/lib/hooks/characters';
 import { cn } from '@/lib/utils';
 

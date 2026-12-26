@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ShowDeckStrip } from '../ShowDeckStrip';
 
 import type { ShowControl } from '@/lib/hooks/show';
-import type { ShowState } from '@/types/show';
+import type { ShowState } from '@/types/media/show';
 
 vi.mock('next-intl', () => ({
     useTranslations: () => (k: string) => k,

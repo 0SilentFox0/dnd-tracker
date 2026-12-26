@@ -19,7 +19,7 @@ vi.mock('@/lib/hooks/battle', () => ({
     useCounterWindow: () => view.value,
     useReactionWindow: () => view.value,
 }));
-vi.mock('@/lib/i18n/use-text', () => ({ useText: () => () => '' }));
+vi.mock('@/lib/i18n/react/use-text', () => ({ useText: () => () => '' }));
 
 afterEach(cleanup);
 

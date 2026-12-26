@@ -5,11 +5,11 @@ import {
     makeParticipant,
     resolved,
 } from '@/lib/utils/abilities/__tests__/fixtures';
-import { applyCriticalEffect } from '@/lib/utils/battle/attack/critical';
+import { applyCriticalEffect } from '@/lib/utils/battle/attack/crit/critical';
 import { applyScenePatch } from '@/lib/utils/battle/scene-state';
 import type { BattleSceneState } from '@/lib/utils/battle/store';
 import { advanceTurn } from '@/lib/utils/battle/turn';
-import { processTurnStart as processStartOfTurn } from '@/lib/utils/battle/turn/enter-source-turn';
+import { processTurnStart as processStartOfTurn } from '@/lib/utils/battle/turn/start/enter-source-turn';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { SAVE_SUCCESS_EFFECTS } from '@/systems/d20/rules/crit/save-table';
 import type { BattleParticipant } from '@/types/battle';

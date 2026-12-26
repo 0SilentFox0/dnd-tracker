@@ -20,12 +20,12 @@ import { Portrait } from '@/components/battle/hud';
 import { LogEntryDetails } from '@/components/battle/log/LogEntryDetails';
 import { HudButton } from '@/components/hud';
 import { ParticipantSide } from '@/lib/constants/battle';
-import { useServiceActorName } from '@/lib/i18n/use-service-actor-name';
-import { useText } from '@/lib/i18n/use-text';
+import { useServiceActorName } from '@/lib/i18n/react/use-service-actor-name';
+import { useText } from '@/lib/i18n/react/use-text';
 import { cn } from '@/lib/utils';
 import { logEntryView } from '@/lib/utils/battle/view';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleAction } from '@/types/battle-actions';
+import type { BattleAction } from '@/types/battle/actions';
 import type { TextRef } from '@/types/text';
 
 const ICON: Partial<Record<BattleAction['actionType'], LucideIcon>> = {

@@ -14,13 +14,13 @@ import {
     type AcquaintanceRecord,
     viewAcquaintances,
 } from '@/lib/utils/acquaintances/visibility';
-import { errorResponse } from '@/lib/utils/api/api-response';
-import { loadOwned } from '@/lib/utils/api/load-owned';
+import { loadOwned } from '@/lib/utils/api/access/load-owned';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
 import { playedLookup } from '@/lib/utils/scenario/reveal';
 import type {
     AcquaintancesResponse,
     AcquaintanceView,
-} from '@/types/acquaintances';
+} from '@/types/campaign/acquaintances';
 
 // players only ever see their own note, so other authors' texts never leave the DB for them
 export const acquaintanceInclude = (viewer?: {

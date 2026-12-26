@@ -4,10 +4,10 @@ import { context, goblin, hero } from './fixtures';
 
 import { moveMutation } from '@/lib/server/battles/mutations/move/move-mutation';
 import { makeEffect } from '@/lib/utils/abilities/__tests__/fixtures';
-import type { offMapOf } from '@/lib/utils/battle/participant/off-map';
+import type { offMapOf } from '@/lib/utils/battle/participant/presence/off-map';
 import { REJECT } from '@/lib/utils/battle/store/reject';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const map: BattleMapConfig = {
     cols: 10,

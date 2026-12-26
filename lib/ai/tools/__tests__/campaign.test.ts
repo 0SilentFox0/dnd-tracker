@@ -4,7 +4,7 @@ import { chatToolCtx } from './helpers/direct-dispatch';
 
 import { prisma } from '@/lib/db';
 
-vi.mock('@/lib/server/assistant/execute', async () =>
+vi.mock('@/lib/server/assistant/execution/execute', async () =>
     (await import('./helpers/direct-dispatch')).directDispatchModule()
 );
 vi.mock('@/lib/db', () => ({ prisma: { campaign: { findUnique: vi.fn() } } }));

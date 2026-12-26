@@ -8,7 +8,7 @@ import type {
     AnchoredZoneState,
     BattleMapConfig,
     GridPoint,
-} from '@/types/battle-grid';
+} from '@/types/battle/grid';
 import type { LogLine } from '@/types/text';
 
 export type { Rng };

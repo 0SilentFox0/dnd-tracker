@@ -1,4 +1,4 @@
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 
 /** Refusal reasons are full message keys (read by the server and UI with `t(key)`); log lines are refs. */
 export const MAZE_TEXTS = {

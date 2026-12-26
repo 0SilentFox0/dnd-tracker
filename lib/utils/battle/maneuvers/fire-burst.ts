@@ -7,7 +7,7 @@ import {
 } from './strike';
 import type { ManeuverInput, ManeuverResult } from './types';
 
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import {
     findParticipant,
     replaceParticipant,
@@ -15,7 +15,7 @@ import {
 import { isAdjacentOnMap, isOnMap } from '@/lib/utils/battle/grid';
 import { savesOf } from '@/lib/utils/battle/saves/access';
 import { effectCover } from '@/lib/utils/battle/saves/cover';
-import { spellSaveDc } from '@/lib/utils/battle/spell/save-dc';
+import { spellSaveDc } from '@/lib/utils/battle/spell/numbers/save-dc';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 

@@ -1,5 +1,5 @@
-import { INK_SIMPLIFY_EPS, STROKE_POINTS_MAX } from '@/lib/constants/show';
-import { distToSegment } from '@/lib/utils/common/segment';
+import { INK_SIMPLIFY_EPS, STROKE_POINTS_MAX } from '@/lib/constants/media/show';
+import { distToSegment } from '@/lib/utils/common/geometry/segment';
 
 export const round4 = (v: number) => Math.round(v * 1e4) / 1e4;
 

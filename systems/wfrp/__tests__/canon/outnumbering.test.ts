@@ -6,9 +6,9 @@ import { ParticipantSide } from '@/lib/constants/battle';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { withStats } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
 import { collectAttackMods } from '@/systems/wfrp/rules/combat/attack-mods';
-import { isOutnumbering } from '@/systems/wfrp/rules/combat/engagement';
+import { isOutnumbering } from '@/systems/wfrp/rules/combat/movement/engagement';
 import { withWfrpState } from '@/systems/wfrp/rules/state';
-import type { TraitSize } from '@/systems/wfrp/rules/trait-kinds';
+import type { TraitSize } from '@/systems/wfrp/rules/traits/kinds';
 import { outnumberWeight } from '@/systems/wfrp/rules/traits/size';
 import type { BattleParticipant } from '@/types/battle';
 

@@ -6,7 +6,7 @@ import {
     STAMP_HUE,
 } from './atlas';
 
-import type { AtlasTone } from '@/types/terrain';
+import type { AtlasTone } from '@/types/maps/terrain';
 
 const f = (n: number): string => (Number.isInteger(n) ? n.toFixed(1) : String(n));
 

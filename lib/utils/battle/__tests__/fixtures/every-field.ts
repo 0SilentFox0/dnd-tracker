@@ -15,7 +15,7 @@ import type {
     BattleMapConfig,
     BattleMapState,
     MapStateDelta,
-} from '@/types/battle-grid';
+} from '@/types/battle/grid';
 
 /** Every declared key set, so a projection test sees each of them; a new key of the type must be added here */
 export type EveryField<T> = { [K in keyof T]-?: Exclude<T[K], undefined> };

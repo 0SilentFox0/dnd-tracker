@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { SummaryMore, SummarySection } from './SummarySection';
 
 import { HudPill } from '@/components/hud/page';
-import type { SessionSummary } from '@/types/sessions';
+import type { SessionSummary } from '@/types/campaign/sessions';
 
 export function SummaryTravel({ travel }: { travel: SessionSummary['travel'] }) {
     const t = useTranslations('session.detail');

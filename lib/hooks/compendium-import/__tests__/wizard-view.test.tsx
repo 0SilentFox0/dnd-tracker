@@ -7,7 +7,7 @@ import type { CompendiumImportController } from '../useCompendiumImport';
 import { useCompendiumWizardView } from '../useCompendiumWizardView';
 import { usePreviewExpiry } from '../usePreviewExpiry';
 
-import { COMPENDIUM_PREVIEW_TTL_MS } from '@/lib/constants/compendium-import';
+import { COMPENDIUM_PREVIEW_TTL_MS } from '@/lib/constants/content/compendium-import';
 
 type State = CompendiumImportController['state'];
 

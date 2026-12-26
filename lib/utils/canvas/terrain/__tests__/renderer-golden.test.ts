@@ -13,7 +13,7 @@ import { createMaskSet, type MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { emptyScene } from '@/lib/utils/terrain/scene';
 import { emptyWorldScene, worldMaskSet } from '@/lib/utils/terrain/world/scene';
 import { createTerrainWorker } from '@/lib/workers/terrain-client';
-import type { TerrainScene, TerrainStamp, TerrainStyle } from '@/types/terrain';
+import type { TerrainScene, TerrainStamp, TerrainStyle } from '@/types/maps/terrain';
 
 const image = (name: string, w = 64, h = 64) => ({ name, width: w, height: h }) as unknown as TexImageSource;
 

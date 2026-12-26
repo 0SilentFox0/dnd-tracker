@@ -11,7 +11,7 @@ import {
 } from '@/components/hud/icons/show';
 import { HudToolTile } from '@/components/hud/tool/HudToolTile';
 import { INK_SWATCHES } from '@/components/show/face/ink-swatches';
-import { LIVE_INK_COLORS } from '@/lib/constants/show';
+import { LIVE_INK_COLORS } from '@/lib/constants/media/show';
 import type { LiveInkBarModel } from '@/lib/hooks/show';
 
 // inline: the unlayered .hud-tool-col rule outranks a Tailwind custom-property utility

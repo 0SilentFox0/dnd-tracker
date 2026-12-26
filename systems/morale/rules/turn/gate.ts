@@ -1,7 +1,7 @@
 import { REJECT } from '@/lib/utils/battle/kit';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { ActGate } from '@/lib/utils/rules/systems/types';
-import { awaitsMoraleCheck } from '@/systems/morale/rules/awaits-check';
+import { awaitsMoraleCheck } from '@/systems/morale/rules/check/awaits-check';
 import { pendingMoraleOf } from '@/systems/morale/rules/state';
 
 export function isPanicking(

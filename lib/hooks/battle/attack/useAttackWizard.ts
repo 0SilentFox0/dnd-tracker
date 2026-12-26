@@ -2,21 +2,21 @@
 
 import { useMemo, useReducer } from 'react';
 
+import { useAttackActions } from '@/lib/hooks/battle/attack/actions/useAttackActions';
 import {
     aimView,     ammoView,
     hitsUnknownDefense,
 judgedTargets,
     riderView,
 } from '@/lib/hooks/battle/attack/attack-view';
-import { useAttackActions } from '@/lib/hooks/battle/attack/useAttackActions';
 import { useAttackSteps } from '@/lib/hooks/battle/attack/useAttackSteps';
 import { useAttackSubmit } from '@/lib/hooks/battle/attack/useAttackSubmit';
 import { useAttackTargets } from '@/lib/hooks/battle/attack/useAttackTargets';
 import { useSegmentTargets } from '@/lib/hooks/battle/attack/useSegmentTargets';
+import { useBattleSceneData } from '@/lib/hooks/battle/scene/context/useBattleScene';
 import { useBattleRules } from '@/lib/hooks/battle/scene/useBattleRules';
-import { useBattleSceneData } from '@/lib/hooks/battle/scene/useBattleScene';
 import { attackCounter } from '@/lib/utils/battle/attack/attacks-left';
-import { critDoublesDice } from '@/lib/utils/battle/attack/crit-dice';
+import { critDoublesDice } from '@/lib/utils/battle/attack/crit/dice';
 import { effectiveAttack } from '@/lib/utils/battle/attack/effective-attack';
 import { canUseInspiration } from '@/lib/utils/battle/attack/inspiration';
 import {
@@ -24,7 +24,7 @@ import {
     initialAttackFlow,
     strikeMode,
 } from '@/lib/utils/battle/flows';
-import type { AttackFlowState } from '@/lib/utils/battle/flows/attack-flow-types';
+import type { AttackFlowState } from '@/lib/utils/battle/flows/attack/flow-types';
 import { weaponPreview } from '@/lib/utils/battle/view';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BattleParticipant } from '@/types/battle';

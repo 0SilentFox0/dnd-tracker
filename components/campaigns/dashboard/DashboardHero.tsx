@@ -9,8 +9,8 @@ import { GameSessionButton } from '@/components/sessions/GameSessionButton';
 import { GameSessionPill } from '@/components/sessions/GameSessionPill';
 import { PlayerCallButton } from '@/components/sessions/PlayerCallButton';
 import { Button } from '@/components/ui/button';
-import type { Translator } from '@/lib/i18n/translator';
-import type { CampaignSettings } from '@/types/campaigns';
+import type { Translator } from '@/lib/i18n/translate/translator';
+import type { CampaignSettings } from '@/types/campaign/campaigns';
 
 interface HeroCampaign extends CampaignSettings {
     createdFromId: string | null;

@@ -6,7 +6,7 @@ import { UsersClient } from '../users/users-client';
 
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
-import type { AdminUserRow } from '@/types/admin';
+import type { AdminUserRow } from '@/types/platform/admin';
 
 enableRealIntl();
 

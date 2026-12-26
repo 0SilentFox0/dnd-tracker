@@ -8,18 +8,18 @@ import {
     type StoredForm,
 } from './harness';
 
-import { useLayerForm } from '@/lib/hooks/world/useLayerForm';
-import { useMapFields } from '@/lib/hooks/world/useMapFields';
-import { useMarkerFields } from '@/lib/hooks/world/useMarkerFields';
+import { useLayerForm } from '@/lib/hooks/world/layers/useLayerForm';
+import { useMapFields } from '@/lib/hooks/world/maps/useMapFields';
+import { useMarkerFields } from '@/lib/hooks/world/markers/useMarkerFields';
+import { useSessionForm } from '@/lib/hooks/world/travel/useSessionForm';
 import { useNotesPanel } from '@/lib/hooks/world/useNotesPanel';
-import { useSessionForm } from '@/lib/hooks/world/useSessionForm';
-import { layerPatchHandler } from '@/lib/server/world/layer-handlers';
-import { toWorldLayer } from '@/lib/server/world/layer-store';
-import { updateWorldMapHandler } from '@/lib/server/world/map-handlers';
-import { toWorldMap, toWorldMarker } from '@/lib/server/world/map-store';
-import { updateWorldMarkerHandler } from '@/lib/server/world/marker-handlers';
-import { updateNoteHandler } from '@/lib/server/world/note-handlers';
-import { toNote } from '@/lib/server/world/note-store';
+import { updateWorldMapHandler } from '@/lib/server/world/map/handlers';
+import { layerPatchHandler } from '@/lib/server/world/map/layer-handlers';
+import { toWorldLayer } from '@/lib/server/world/map/layer-store';
+import { updateWorldMarkerHandler } from '@/lib/server/world/map/marker-handlers';
+import { updateNoteHandler } from '@/lib/server/world/map/note-handlers';
+import { toNote } from '@/lib/server/world/map/note-store';
+import { toWorldMap, toWorldMarker } from '@/lib/server/world/map/store';
 import { sessionPatchHandler } from '@/lib/server/world/session-handlers';
 import { toWorldSession } from '@/lib/server/world/session-store';
 

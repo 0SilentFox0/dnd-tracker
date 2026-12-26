@@ -12,7 +12,7 @@ import { HudSection, type HudTab } from '@/components/hud/form';
 import { systemUiOf } from '@/components/systems';
 import { useCampaignSystemSelection } from '@/lib/hooks/campaigns';
 import type { ConversionIssue } from '@/lib/utils/abilities/schema';
-import type { RaceFormData } from '@/types/races';
+import type { RaceFormData } from '@/types/content/races';
 
 export interface RaceFormTabsInput {
     campaignId: string;

@@ -10,8 +10,8 @@ import {
     LOCATION_FIELD_KEY_MAX,
     LOCATION_FIELD_VALUE_MAX,
     LOCATION_FIELDS_MAX,
-} from '@/lib/constants/world';
-import type { PageField } from '@/types/rich-page';
+} from '@/lib/constants/campaign/world';
+import type { PageField } from '@/types/campaign/rich-page';
 
 export function FactsFieldsEditor({
     value,

@@ -5,7 +5,7 @@ import {
     PenToolIcon,
     RevealLayerIcon,
 } from '@/components/hud/icons/show';
-import type { SlideLayer } from '@/types/show-layers';
+import type { SlideLayer } from '@/types/media/show-layers';
 
 export function layerIcon(layer: SlideLayer): PaletteIcon {
     switch (layer.type) {

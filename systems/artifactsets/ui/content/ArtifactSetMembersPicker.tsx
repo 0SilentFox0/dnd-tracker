@@ -8,8 +8,8 @@ import { Label } from '@/components/ui/label';
 import {
     ARTIFACT_SLOT_VALUES,
     type ArtifactSlot,
-} from '@/lib/constants/artifacts';
-import type { ArtifactListItem } from '@/types/artifacts';
+} from '@/lib/constants/content/artifacts';
+import type { ArtifactListItem } from '@/types/content/artifacts';
 
 export interface ArtifactSetMembersPickerProps {
     artifacts: ArtifactListItem[];

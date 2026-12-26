@@ -1,5 +1,5 @@
 import 'server-only';
-import { revokeUserApiTokens } from '@/lib/ai/api-tokens';
+import { revokeUserApiTokens } from '@/lib/ai/mcp/api-tokens';
 import { prisma } from '@/lib/db';
 import { terminateUserSockets } from '@/lib/server/pusher/terminate-user';
 import { createAdminClient } from '@/lib/supabase/admin';

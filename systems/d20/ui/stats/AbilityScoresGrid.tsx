@@ -6,7 +6,7 @@ import { BoundedNumberInput } from '@/components/ui/bounded-number-input';
 import { Label } from '@/components/ui/label';
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
 import { getAbilityModifier } from '@/lib/utils/common/calculations';
-import { signed } from '@/lib/utils/common/format';
+import { signed } from '@/lib/utils/common/format/format';
 
 const DEFAULT_SCORE = 10;
 

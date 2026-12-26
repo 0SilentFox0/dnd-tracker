@@ -9,7 +9,7 @@ import {
 import { footprintSizeOf, isOnMap } from '@/lib/utils/battle/grid/occupancy';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 export interface SuppressCtx {
     map: BattleMapConfig | null | undefined;

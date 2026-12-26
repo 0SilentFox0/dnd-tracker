@@ -76,7 +76,7 @@ vi.mock('@/lib/server/battle-maps/background-cleanup', () => ({
 import { deleteArt, getArt, saveArt } from '../art-service';
 
 import { ContentError } from '@/lib/server/content/errors';
-import type { MapArtScene } from '@/types/battle-map';
+import type { MapArtScene } from '@/types/maps/battle-map';
 
 const scene = (darkness = 0): MapArtScene => ({
     v: 1,

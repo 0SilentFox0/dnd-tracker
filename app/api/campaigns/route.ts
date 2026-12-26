@@ -4,20 +4,20 @@ import '@/lib/server/systems/registry';
 import { campaignListKey } from '@/lib/cache/campaign-list';
 import { kvGet, kvSet } from '@/lib/cache/kv';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { getRequestLocale } from '@/lib/i18n/request-locale';
+import { getRequestLocale } from '@/lib/i18n/locale/request-locale';
 import { createCampaignSchema } from '@/lib/schemas';
-import { assertCanCreateCampaign } from '@/lib/server/campaigns/campaign-limit';
-import { createCampaignForUser } from '@/lib/server/campaigns/create-campaign';
+import { assertCanCreateCampaign } from '@/lib/server/campaigns/lifecycle/campaign-limit';
+import { createCampaignForUser } from '@/lib/server/campaigns/lifecycle/create-campaign';
 import { listUserCampaigns } from '@/lib/server/campaigns/read-campaign';
 import { bundleErrorResponse } from '@/lib/server/templates/bundle-error';
 import { ensureDbUser } from '@/lib/server/users/db-user';
+import { withUser } from '@/lib/utils/api/access/with-user';
 import { requireAuthUser } from '@/lib/utils/api/api-auth';
-import { errorResponse } from '@/lib/utils/api/api-response';
-import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/cache-headers';
-import { handleApiError } from '@/lib/utils/api/error-handler';
-import { parseBody } from '@/lib/utils/api/parse-body';
-import { checkDailyLimit } from '@/lib/utils/api/rate-limit';
-import { withUser } from '@/lib/utils/api/with-user';
+import { parseBody } from '@/lib/utils/api/request/parse-body';
+import { checkDailyLimit } from '@/lib/utils/api/request/rate-limit';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
+import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/response/cache-headers';
+import { handleApiError } from '@/lib/utils/api/response/error-handler';
 
 export async function POST(request: Request) {
     try {

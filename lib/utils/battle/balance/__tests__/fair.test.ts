@@ -11,7 +11,7 @@ import {
     SCALE_MAX,
     SCALE_MIN,
     TARGET_ROUNDS,
-} from '@/lib/constants/battle-balance';
+} from '@/lib/constants/battle/balance';
 import {
     buildPartyPower as buildPartyPowerWith,
     computeFairScaling as computeFairScalingFor,

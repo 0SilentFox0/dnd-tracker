@@ -9,7 +9,7 @@ import { noReactions } from '@/lib/utils/battle/actions/none';
 import { noReactions as none } from '@/lib/utils/battle/actions/none';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleParticipant, SpellGrant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const mocks = vi.hoisted(() => ({ off: false }));
 

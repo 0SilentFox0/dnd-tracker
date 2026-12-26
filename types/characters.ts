@@ -1,21 +1,20 @@
-import type { PublicUser } from './campaigns';
-import type { ShownInitiative } from './character-sheet';
-import type { CharacterGoal, CharacterResources } from './character-state';
-import type { EquippedItems, InventoryItem } from './inventory';
-
 import type {
     AbilityKey,
     SpellcastingAbility,
 } from '@/lib/constants/abilities';
 import type { CharacterTypeValue, GoalKind } from '@/lib/constants/characters';
-import type { HeroKind } from '@/lib/constants/hero-kinds';
+import type { HeroKind } from '@/lib/constants/characters/hero-kinds';
 import type { SkillLevel } from '@/lib/utils/characters/skills';
 import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type { SystemData } from '@/lib/utils/rules/systems/slot';
-import type { HeroRole } from '@/types/character-roster';
-import type { StoredClassEntry } from '@/types/hero-classes';
-import type { BackgroundSelection } from '@/types/picks';
-import type { CharacterFeat, Picks } from '@/types/picks';
+import type { PublicUser } from '@/types/campaign/campaigns';
+import type { StoredClassEntry } from '@/types/characters/hero-classes';
+import type { EquippedItems, InventoryItem } from '@/types/characters/inventory';
+import type { BackgroundSelection } from '@/types/characters/picks';
+import type { CharacterFeat, Picks } from '@/types/characters/picks';
+import type { HeroRole } from '@/types/characters/roster';
+import type { ShownInitiative } from '@/types/characters/sheet';
+import type { CharacterGoal, CharacterResources } from '@/types/characters/state';
 
 export type { AbilityKey };
 

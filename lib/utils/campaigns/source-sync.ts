@@ -2,13 +2,13 @@ import {
     SYNC_DEFAULT_ON,
     SYNC_PROFILE_SCOPES,
     SYNC_TABLE_SCOPES,
-} from '@/lib/constants/source-sync';
-import type { Translator } from '@/lib/i18n/translator';
+} from '@/lib/constants/content/source-sync';
+import type { Translator } from '@/lib/i18n/translate/translator';
 import type {
     SourceDiffItem,
     SourceSyncScope,
     SyncRef,
-} from '@/types/campaigns';
+} from '@/types/campaign/campaigns';
 
 export const itemKey = (i: { scope: string; key: string }) =>
     `${i.scope}:${i.key}`;

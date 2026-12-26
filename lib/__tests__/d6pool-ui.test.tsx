@@ -10,7 +10,7 @@ import { leaksOf } from './helpers/known-5e-leaks';
 
 import { ParticipantSide } from '@/lib/constants/battle';
 import type { BattleParticipant } from '@/types/battle';
-import type { Unit } from '@/types/units';
+import type { Unit } from '@/types/content/units';
 
 vi.mock('@/lib/utils/rules/systems/meta', async (importOriginal) => {
     const { withD6poolMeta } = await import(
@@ -214,7 +214,7 @@ describe('d6pool screens through the real UI registry', () => {
             '@/components/ui/confirm-dialog'
         );
 
-        const { unitPageModel } = await import('@/lib/utils/units/page-model');
+        const { unitPageModel } = await import('@/lib/utils/units/view/page-model');
 
         const system = await d6pool();
 

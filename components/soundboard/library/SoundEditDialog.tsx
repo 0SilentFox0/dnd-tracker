@@ -12,10 +12,10 @@ import { Label } from '@/components/ui/label';
 import { Presence } from '@/components/ui/presence';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { Slider } from '@/components/ui/slider';
-import { SOUND_NAME_MAX } from '@/lib/constants/soundboard';
+import { SOUND_NAME_MAX } from '@/lib/constants/media/soundboard';
 import { useConfirm, useLastDefined } from '@/lib/hooks/common';
 import { useLibraryMutations } from '@/lib/hooks/soundboard';
-import type { LibrarySound, SoundPreset } from '@/types/soundboard';
+import type { LibrarySound, SoundPreset } from '@/types/media/soundboard';
 
 const DEFAULT_COLOR = '#c8a24a';
 

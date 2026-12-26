@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { stubImportDeps } from '@/lib/server/content/__tests__/stub-import-deps';
 
-vi.mock('@/lib/utils/api/translate-error', () => ({
+vi.mock('@/lib/utils/api/response/translate-error', () => ({
     requestTranslator: vi.fn(),
 }));
 
@@ -10,12 +10,12 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import { importContent } from '@/lib/server/content/import/import-content';
 import { translateImportReport } from '@/lib/server/content/import/translate-report';
 import { createClassSchema } from '@/systems/d20/rules/classes/schema';
-import type { ImportReport } from '@/types/content-import';
+import type { ImportReport } from '@/types/content/import';
 
 const getTranslator = async (locale: 'en' | 'uk') =>
     (
-        await vi.importActual<typeof import('@/lib/i18n/translator')>(
-            '@/lib/i18n/translator'
+        await vi.importActual<typeof import('@/lib/i18n/translate/translator')>(
+            '@/lib/i18n/translate/translator'
         )
     ).getTranslator(locale);
 

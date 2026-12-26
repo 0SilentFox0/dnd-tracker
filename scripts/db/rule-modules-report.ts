@@ -1,6 +1,6 @@
 #!/usr/bin/env tsx
 import '@/lib/utils/rules/systems/registry';
-import { assertSeedTarget } from '@/scripts/shared/seed-target';
+import { assertSeedTarget } from '@/scripts/shared/db-target/seed-target';
 
 const flags = new Set(process.argv.slice(2));
 
@@ -10,11 +10,11 @@ async function main() {
     const { prisma } = await import('@/lib/db');
 
     const { loadRows } = await import(
-        '@/scripts/db/lib/backfill-rule-modules-db'
+        '@/scripts/db/lib/backfill-rule-modules/db'
     );
 
     const { reportRows } = await import(
-        '@/scripts/db/lib/rule-modules-report-lib'
+        '@/scripts/db/lib/backfill-rule-modules/rule-modules-report-lib'
     );
 
     try {

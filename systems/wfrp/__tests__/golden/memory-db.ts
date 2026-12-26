@@ -1,6 +1,6 @@
 import { CAMPAIGN, PACK } from './grim-pack';
 
-import { isRecord } from '@/lib/utils/common/is-record';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 
 type Row = Record<string, unknown>;
 

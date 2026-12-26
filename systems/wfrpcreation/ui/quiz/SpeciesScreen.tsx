@@ -15,7 +15,7 @@ import { TileQuestion } from '@/components/quiz/TileQuestion';
 import { SelectField } from '@/components/ui/select-field';
 import { SwitchField } from '@/components/ui/switch-field';
 import { useConfirm } from '@/lib/hooks/common';
-import { signedDelta } from '@/lib/utils/common/format';
+import { signedDelta } from '@/lib/utils/common/format/format';
 import { memberOptions } from '@/lib/utils/systems-kit/hero';
 import { CHARACTERISTIC_KEYS } from '@/systems/wfrp/rules/public';
 import { LANGUAGE_PURCHASES } from '@/systems/wfrpcreation/rules';

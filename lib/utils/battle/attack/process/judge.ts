@@ -1,7 +1,7 @@
 import { buildAbortedAttackAction } from './actions';
 import type { AttackRun, Modifiers, SecondRoll } from './attack-run';
 
-import { applyRollUses } from '@/lib/utils/abilities/engine/core/usage';
+import { applyRollUses } from '@/lib/utils/abilities/engine/core/run/usage';
 import {
     type ActionFlow,
     appendHpChanges,

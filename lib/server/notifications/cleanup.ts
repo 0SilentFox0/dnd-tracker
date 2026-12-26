@@ -1,8 +1,8 @@
 import type { Prisma } from '@prisma/client';
 
 import 'server-only';
-import { NOTIFICATION_RETENTION_DAYS } from '@/lib/constants/notifications';
-import { DAY_MS } from '@/lib/constants/time';
+import { NOTIFICATION_RETENTION_DAYS } from '@/lib/constants/platform/notifications';
+import { DAY_MS } from '@/lib/constants/platform/time';
 import { prisma } from '@/lib/db';
 
 export async function cleanupReadNotifications(

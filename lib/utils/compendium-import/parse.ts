@@ -2,8 +2,8 @@ import {
     byteLength,
     COMPENDIUM_LIMITS,
     type JsonRecord,
-} from '@/lib/constants/compendium-import';
-import { isRecord } from '@/lib/utils/common/is-record';
+} from '@/lib/constants/content/compendium-import';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 import {
     COMPENDIUM_KINDS,
     oversizedRecordKind,

@@ -15,7 +15,7 @@ import { useCampaignSystemSelection } from '@/lib/hooks/campaigns';
 import { useRaceForm } from '@/lib/hooks/races/form';
 import { errorMessage } from '@/lib/utils/common/error-message';
 import { toRacePreview } from '@/lib/utils/races/reference-preview';
-import type { Race } from '@/types/races';
+import type { Race } from '@/types/content/races';
 
 const FORM_ID = 'race-form';
 

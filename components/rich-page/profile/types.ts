@@ -1,8 +1,8 @@
 import type { ImageUploadPort } from '../types';
 
 import type { DraftStatus } from '@/lib/hooks/common';
-import type { PageFacts } from '@/types/rich-page';
-import type { RichDoc } from '@/types/scenario';
+import type { PageFacts } from '@/types/campaign/rich-page';
+import type { RichDoc } from '@/types/campaign/scenario';
 
 export interface ProfileValues {
     lore: RichDoc;

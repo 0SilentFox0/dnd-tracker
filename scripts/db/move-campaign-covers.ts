@@ -4,12 +4,12 @@
  * (the local setup shares Supabase storage with production).
  */
 import { prisma } from '@/lib/db';
-import { resolveCoverForPersistence } from '@/lib/supabase/campaign-cover-storage';
+import { resolveCoverForPersistence } from '@/lib/supabase/storage/campaign-cover-storage';
 import { moveCampaignCovers } from '@/scripts/db/lib/move-campaign-covers';
 import {
     assertSeedTarget,
     assertStorageTarget,
-} from '@/scripts/shared/seed-target';
+} from '@/scripts/shared/db-target/seed-target';
 
 async function main() {
     const args = process.argv.slice(2);

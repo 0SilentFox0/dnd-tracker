@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import '@/lib/test/install-systems';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 
-vi.mock('@/lib/hooks/battle/scene/usePusherBattleSync', () => ({
+vi.mock('@/lib/hooks/battle/scene/sync/usePusherBattleSync', () => ({
     usePusherBattleSync: () => ({ connectionState: 'connected' }),
 }));
 vi.mock('@/lib/api/battles', async (orig) => ({

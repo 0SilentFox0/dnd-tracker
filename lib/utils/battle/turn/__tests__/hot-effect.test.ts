@@ -14,8 +14,8 @@ import {
 } from '@/lib/utils/abilities/registry/effects';
 import type { Effect } from '@/lib/utils/abilities/schema';
 import { renderSegments } from '@/lib/utils/abilities/segments';
-import { endTurnCleanup } from '@/lib/utils/battle/turn/end-turn-cleanup';
-import { processTurnStart as processStartOfTurn } from '@/lib/utils/battle/turn/enter-source-turn';
+import { endTurnCleanup } from '@/lib/utils/battle/turn/end/end-turn-cleanup';
+import { processTurnStart as processStartOfTurn } from '@/lib/utils/battle/turn/start/enter-source-turn';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 
 const hot: Effect = {

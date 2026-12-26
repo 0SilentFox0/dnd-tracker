@@ -7,9 +7,9 @@ vi.mock('next/cache', () => ({
     revalidateTag: vi.fn(),
 }));
 
-vi.mock('@/lib/server/templates/import-bundle', async (orig) => {
+vi.mock('@/lib/server/templates/import/bundle', async (orig) => {
     const actual =
-        await orig<typeof import('@/lib/server/templates/import-bundle')>();
+        await orig<typeof import('@/lib/server/templates/import/bundle')>();
 
     return {
         ...actual,
@@ -28,7 +28,7 @@ import {
     isLocalDevDatabaseEnv,
     singleConnectionDatabaseUrl,
 } from '@/lib/server/test-support/local-db';
-import { sessionDmActor } from '@/lib/utils/api/actor';
+import { sessionDmActor } from '@/lib/utils/api/access/actor';
 import { initialRules } from '@/lib/utils/rules/initial-rules';
 
 const raw = new PrismaClient({

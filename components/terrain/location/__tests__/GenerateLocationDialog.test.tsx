@@ -2,7 +2,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@/lib/utils/canvas/terrain/settlement/preview-cpu', () => ({
+vi.mock('@/lib/utils/canvas/terrain/settlement/preview/preview-cpu', () => ({
     renderSettlementPreviewCpu: () => ({ width: 1, height: 1, data: new Uint8ClampedArray(4) }),
 }));
 

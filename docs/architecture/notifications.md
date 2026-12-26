@@ -1,6 +1,6 @@
 # Сповіщення «нове» для гравця
 
-- Таблиця `player_notifications` (RLS увімкнено): унікальність `userId + type + refId`. Повторна подія того самого предмета/заклинання/рівня видаляє старий рядок і створює новий, тож прочитане знову стає непрочитаним без дубля. Типи рівно чотири: `level`, `item`, `spell`, `acquaintance` (`lib/constants/notifications.ts`).
+- Таблиця `player_notifications` (RLS увімкнено): унікальність `userId + type + refId`. Повторна подія того самого предмета/заклинання/рівня видаляє старий рядок і створює новий, тож прочитане знову стає непрочитаним без дубля. Типи рівно чотири: `level`, `item`, `spell`, `acquaintance` (`lib/constants/platform/notifications.ts`).
 - Сповіщення лише гравцям: не DM, не автору дії, лише `type = player` зі `status = active` (`notifyCharacterOwners`). Загальний вхід для всіх гравців кампанії — `notifyCampaignPlayers` (знайомства, частина A).
 - Точки виклику: `writeInventoryLog` (`artifact_grant` і отримувач `artifact_transfer`), `level-up.ts` (обидві гілки), `lib/server/characters/operations/patch/` (рівень і `knownSpells`). Події виводять чисті функції з `lib/utils/notifications/events.ts`.
 - Pusher: приватний канал `private-notify-<userId>` (`notifyChannelName`), подія `notifications-changed` з `{ campaignId }` — лише сигнал, клієнт інвалідує ключ запиту. Окремо від `private-user-*`, бо `usePusherBattleSync` відписується від нього при виході з бою. Без Pusher — полінг раз на 60 с. Поза request scope (`tsx`-скрипти) `after()` кидає, тому є fallback без падіння.

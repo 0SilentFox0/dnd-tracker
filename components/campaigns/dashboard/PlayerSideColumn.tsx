@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 import { CampaignWorldPreview } from './CampaignWorldPreview';
 
-import type { PlayerDashboardData } from '@/types/campaigns';
+import type { PlayerDashboardData } from '@/types/campaign/campaigns';
 
 export function PlayerSideColumn({
     campaignId,

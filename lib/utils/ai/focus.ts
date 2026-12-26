@@ -1,6 +1,6 @@
-import type { Translator } from '@/lib/i18n/translator';
+import type { Translator } from '@/lib/i18n/translate/translator';
 import type { AiFocus } from '@/types/ai';
-import type { ScenarioPage } from '@/types/scenario';
+import type { ScenarioPage } from '@/types/campaign/scenario';
 
 export function focusLabelOf(
     t: Translator,

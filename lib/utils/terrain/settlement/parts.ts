@@ -1,4 +1,4 @@
-import type { Pt, SBuilding, SPart } from '@/types/terrain';
+import type { Pt, SBuilding, SPart } from '@/types/maps/terrain';
 
 export interface Plane {
     p: Pt[];

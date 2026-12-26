@@ -12,7 +12,7 @@ import {
     useBattleSceneActions,
     useBattleSceneData,
     useBattleSceneStatus,
-} from '@/lib/hooks/battle/scene/useBattleScene';
+} from '@/lib/hooks/battle/scene/context/useBattleScene';
 import { useConfirm } from '@/lib/hooks/common';
 import { hasAnyStandardCondition } from '@/lib/utils/battle/conditions';
 import type { DmToolId } from '@/lib/utils/battle/dm-tools';

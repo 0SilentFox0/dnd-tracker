@@ -19,7 +19,7 @@ vi.mock('@/lib/db', () => ({
 
 import { GET } from '../backstory/route';
 
-import type { PlanId } from '@/lib/constants/plans';
+import type { PlanId } from '@/lib/constants/platform/plans';
 import { getCampaignPlan } from '@/lib/server/billing/entitlements';
 
 describe('GET /characters/draft/backstory: the DM has a key', () => {

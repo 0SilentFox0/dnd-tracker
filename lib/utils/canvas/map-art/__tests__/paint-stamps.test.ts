@@ -7,7 +7,7 @@ import { containSize, orderedStamps } from '../paint-stamps';
 
 import { UNIT } from '@/lib/utils/battle/grid/layout';
 import { emptyScene } from '@/lib/utils/battle/map-art/scene';
-import type { MapArtStamp } from '@/types/battle-map';
+import type { MapArtStamp } from '@/types/maps/battle-map';
 
 const CELL = 64;
 

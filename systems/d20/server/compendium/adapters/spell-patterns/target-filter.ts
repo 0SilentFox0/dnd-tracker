@@ -1,6 +1,6 @@
 import type { SpellRecognizer } from './index';
 
-import type { CreatureSize } from '@/lib/constants/monster';
+import type { CreatureSize } from '@/lib/constants/content/monster';
 import {
     type SpellDefinition,
     type SpellTargetFilter,

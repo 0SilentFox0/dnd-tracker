@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from 'react';
 
 import type { PathDraft } from '@/lib/utils/terrain/paths/draft';
-import type { TerrainStyle } from '@/types/terrain';
+import type { TerrainStyle } from '@/types/maps/terrain';
 
 const COLORS: Record<'river' | 'road', Record<TerrainStyle, string>> = {
     river: { color: '#477d89', ink: '#45301a' },

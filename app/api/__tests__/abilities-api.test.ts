@@ -50,7 +50,7 @@ const req = (url: string, init?: RequestInit) =>
     new Request(`http://localhost${url}`, init);
 
 beforeAll(async () => {
-    await import('@/lib/server/content/module-dispatch');
+    await import('@/lib/server/content/operations/module-dispatch');
 }, 30_000);
 
 describe('abilities API', () => {

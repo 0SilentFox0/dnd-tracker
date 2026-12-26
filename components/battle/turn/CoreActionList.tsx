@@ -18,8 +18,8 @@ import {
 
 import { OptionButton } from '@/components/hud/OptionButton';
 import type { useCoreActions } from '@/lib/hooks/battle';
-import { useText } from '@/lib/i18n/use-text';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useText } from '@/lib/i18n/react/use-text';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 
 const ACTION_ICONS: Record<string, LucideIcon> = {
     dash: Wind,

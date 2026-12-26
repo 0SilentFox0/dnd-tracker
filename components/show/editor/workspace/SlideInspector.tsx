@@ -11,7 +11,7 @@ import { HudTabs } from '@/components/hud/form';
 import { Button } from '@/components/ui/button';
 import { type LayerEditing, useSlideForm } from '@/lib/hooks/show';
 import type { DeckDraftAction } from '@/lib/utils/show/deck-draft';
-import type { Slide } from '@/types/show';
+import type { Slide } from '@/types/media/show';
 
 export interface SlideInspectorProps {
     campaignId: string;

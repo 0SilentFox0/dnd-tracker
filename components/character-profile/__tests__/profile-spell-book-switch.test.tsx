@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ProfileSpellBook } from '@/components/character-profile/hero/ProfileSpellBook';
 import { mockMatchMedia } from '@/components/ui/__tests__/match-media';
-import type { BookSpell } from '@/types/spells';
+import type { BookSpell } from '@/types/content/spells';
 
 vi.mock('@/components/character-profile/hero/UtilityCastButton', () => ({
     UtilityCastButton: () => {

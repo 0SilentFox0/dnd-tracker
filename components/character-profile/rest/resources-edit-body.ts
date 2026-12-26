@@ -1,5 +1,5 @@
-import { changedFields } from '@/lib/utils/common/changed-fields';
-import type { ResourcesEditBody } from '@/types/character-operations';
+import { changedFields } from '@/lib/utils/common/records/changed-fields';
+import type { ResourcesEditBody } from '@/types/characters/operations';
 
 interface ResourceValues {
     hp: string;

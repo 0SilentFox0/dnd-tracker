@@ -6,9 +6,9 @@ import type { ResourcePoolSpec } from '@/lib/utils/rules/systems/types';
 import type {
     RestKind,
     RuleSystemRest,
-} from '@/lib/utils/rules/systems/types-rest';
-import type { CharacterResources } from '@/types/character-state';
-import type { HeroClassEntry } from '@/types/hero-classes';
+} from '@/lib/utils/rules/systems/types/rest';
+import type { HeroClassEntry } from '@/types/characters/hero-classes';
+import type { CharacterResources } from '@/types/characters/state';
 
 export type RestAction = RestKind | 'close';
 

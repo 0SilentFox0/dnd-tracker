@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import { HudToggleChip } from '@/components/hud';
 import { materialsFor } from '@/lib/constants/terrain';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import type { CellOverride } from '@/lib/utils/terrain/battle-edit';
 
 interface CellOverridePanelProps {

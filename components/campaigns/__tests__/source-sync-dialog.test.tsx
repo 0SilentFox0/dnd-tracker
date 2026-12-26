@@ -8,7 +8,7 @@ import { mockMatchMedia } from '@/components/ui/__tests__/match-media';
 import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
 import { ConfirmProvider } from '@/components/ui/confirm-dialog';
 import { ApiError } from '@/lib/api/client';
-import type { SourceDiffItem } from '@/types/campaigns';
+import type { SourceDiffItem } from '@/types/campaign/campaigns';
 
 const mocks = vi.hoisted(() => ({
     items: [] as unknown[],

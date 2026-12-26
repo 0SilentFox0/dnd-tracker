@@ -8,7 +8,7 @@ import '@/components/ui/__tests__/match-media';
 import '@/lib/test/install-systems';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 
-vi.mock('@/lib/i18n/use-translator', () => ({
+vi.mock('@/lib/i18n/react/use-translator', () => ({
     useTranslator: (ns?: string) => (key: string) =>
         ns ? `${ns}.${key}` : `T:${key}`,
 }));

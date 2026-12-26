@@ -4,8 +4,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { generateDraftAvatar } from '../avatar/generate-avatar';
 import { guardDraftAi, limitDraftAi } from '../draft-ai-guard';
 
-import { pickDmImageModel } from '@/lib/ai/dm-model';
-import { AiImageError, generateAvatarImage } from '@/lib/ai/images';
+import { AiImageError, generateAvatarImage } from '@/lib/ai/images/images';
+import { pickDmImageModel } from '@/lib/ai/provider/dm-model';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 
@@ -13,8 +13,8 @@ vi.mock('../draft-ai-guard', () => ({
     guardDraftAi: vi.fn(),
     limitDraftAi: vi.fn(),
 }));
-vi.mock('@/lib/ai/dm-model', () => ({ pickDmImageModel: vi.fn() }));
-vi.mock('@/lib/ai/images', () => {
+vi.mock('@/lib/ai/provider/dm-model', () => ({ pickDmImageModel: vi.fn() }));
+vi.mock('@/lib/ai/images/images', () => {
     class AiImageError extends Error {
         constructor(
             message: string,

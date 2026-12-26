@@ -2,13 +2,13 @@ import { uploadBattleMapBackground } from './battle-map-background';
 import { campaignGet, campaignPost, campaignPut } from './client';
 import { uploadTerrainMaskImage, uploadWorldMapImage } from './world';
 
-import type { BattleMapSaveInput } from '@/lib/schemas/battle-maps';
+import type { BattleMapSaveInput } from '@/lib/schemas/maps/battle-maps';
 import { rethrowNetworkError } from '@/lib/utils/api/network-error';
 import type {
     TerrainArtRecord,
     TerrainOwnerRef,
     TerrainScene,
-} from '@/types/terrain';
+} from '@/types/maps/terrain';
 
 export interface TerrainSaveBody {
     scene: TerrainScene;

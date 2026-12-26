@@ -12,7 +12,7 @@ import {
     stateOf,
 } from './support/scene-state-world';
 
-import { CORE_BATTLE_OPERATIONS } from '@/lib/server/battles/operations';
+import { CORE_BATTLE_OPERATIONS } from '@/lib/server/battles/operations/operations';
 import { systemServerUnion } from '@/lib/server/systems/registry';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { pendingMoraleOf } from '@/systems/morale/rules/state';

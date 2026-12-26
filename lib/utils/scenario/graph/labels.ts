@@ -1,4 +1,4 @@
-import { GRAPH_SCENE_H, GRAPH_SCENE_W } from '@/lib/constants/scenario-graph';
+import { GRAPH_SCENE_H, GRAPH_SCENE_W } from '@/lib/constants/campaign/scenario-graph';
 import type { PositionedNode } from '@/lib/utils/scenario/graph/layout';
 
 const CHAR_W = 6.4;

@@ -1,11 +1,11 @@
-import type { AutoColumns } from '@/lib/utils/canvas/terrain/auto-columns';
-import type { BakedMap, PictureSubject } from '@/lib/utils/canvas/terrain/picture';
-import type { SettlementSwatchId } from '@/lib/utils/canvas/terrain/settlement/swatches';
-import type { PaintedWater, WaterField, WaterSource } from '@/lib/utils/canvas/terrain/settlement/water-tex';
+import type { BakedMap, PictureSubject } from '@/lib/utils/canvas/terrain/preview/picture';
+import type { SettlementSwatchId } from '@/lib/utils/canvas/terrain/settlement/preview/swatches';
+import type { PaintedWater, WaterField, WaterSource } from '@/lib/utils/canvas/terrain/settlement/water/tex';
+import type { AutoColumns } from '@/lib/utils/canvas/terrain/stamps/auto-columns';
 import type { LocationGenParams, SettlementNames } from '@/lib/utils/terrain/generate/settlement/params';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import type { TilePatch } from '@/lib/utils/terrain/mask/tiles';
-import type { AtlasTone, GenerateRequest, StampLook, TerrainScene, TerrainStyle } from '@/types/terrain';
+import type { AtlasTone, GenerateRequest, StampLook, TerrainScene, TerrainStyle } from '@/types/maps/terrain';
 
 /** Brings the masks the worker keeps up to date; in a tile update `before` holds the new pixels of the tile. */
 export type MaskUpdate = { kind: 'full'; masks: MaskSet } | { kind: 'tiles'; tiles: TilePatch };

@@ -1,4 +1,4 @@
-import type { TerrainOwnerRef } from '@/types/terrain';
+import type { TerrainOwnerRef } from '@/types/maps/terrain';
 
 export const terrainKeys = {
     scene: (ref: TerrainOwnerRef) =>

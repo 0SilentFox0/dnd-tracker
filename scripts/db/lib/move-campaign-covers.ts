@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@prisma/client';
 
-import type { resolveCoverForPersistence } from '@/lib/supabase/campaign-cover-storage';
+import type { resolveCoverForPersistence } from '@/lib/supabase/storage/campaign-cover-storage';
 
 export interface CoverMove {
     id: string;

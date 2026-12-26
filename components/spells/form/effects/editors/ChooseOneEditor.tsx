@@ -6,7 +6,7 @@ import { ChooseOneOptionCard } from './ChooseOneOptionCard';
 import { useFieldErrors } from '@/components/abilities/editor/editor-context';
 import { FieldErrors } from '@/components/abilities/editor/FieldErrors';
 import { NestedEffectsEditor } from '@/components/abilities/editor/NestedEffectsEditor';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { newEffect } from '@/lib/utils/abilities/editor';
 import { SPELL_EFFECT_TRIGGER } from '@/lib/utils/spells/editor/spell-only';
 import type { ChooseOneOption } from '@/lib/utils/spells/model/schema';

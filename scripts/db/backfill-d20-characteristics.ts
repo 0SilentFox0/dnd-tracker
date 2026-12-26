@@ -18,7 +18,7 @@ import {
     planAll,
     reportRows,
     summarizePlans,
-} from '@/scripts/db/lib/backfill-d20-characteristics-plan';
+} from '@/scripts/db/lib/backfill-d20-characteristics/plan';
 import {
     assertNoActiveBattles,
     type CharacteristicsSnapshot,
@@ -28,13 +28,13 @@ import {
     snapshotFileName,
     snapshotKey,
     writeSnapshotAtomically,
-} from '@/scripts/db/lib/backfill-d20-characteristics-snapshot';
+} from '@/scripts/db/lib/backfill-d20-characteristics/snapshot';
 import type { RawDb } from '@/scripts/db/lib/raw-db';
-import { assertSeedTarget } from '@/scripts/shared/seed-target';
+import { assertSeedTarget } from '@/scripts/shared/db-target/seed-target';
 
 async function load(db: RawDb) {
     const { loadCampaignFacts, loadStatRows } = await import(
-        '@/scripts/db/lib/backfill-d20-characteristics-db'
+        '@/scripts/db/lib/backfill-d20-characteristics/db'
     );
 
     return loadStatRows(db, await loadCampaignFacts(db));
@@ -42,7 +42,7 @@ async function load(db: RawDb) {
 
 async function loadNonD20(db: RawDb) {
     const { countNonD20, loadCampaignFacts } = await import(
-        '@/scripts/db/lib/backfill-d20-characteristics-db'
+        '@/scripts/db/lib/backfill-d20-characteristics/db'
     );
 
     return countNonD20(db, await loadCampaignFacts(db));
@@ -50,7 +50,7 @@ async function loadNonD20(db: RawDb) {
 
 async function revert(db: RawDb, args: CliArgs, header: string) {
     const { currentTexts, revertSnapshot } = await import(
-        '@/scripts/db/lib/backfill-d20-characteristics-db'
+        '@/scripts/db/lib/backfill-d20-characteristics/db'
     );
 
     const snapshot = parseSnapshot(readFileSync(args.revertFile ?? '', 'utf8'));
@@ -140,7 +140,7 @@ async function main() {
 
         if (args.mode === 'apply') {
             const { applyPlans } = await import(
-                '@/scripts/db/lib/backfill-d20-characteristics-db'
+                '@/scripts/db/lib/backfill-d20-characteristics/db'
             );
 
             const now = new Date();

@@ -23,14 +23,14 @@ vi.mock('@/lib/server/content/resources', async (original) => {
     };
 });
 
-import { createContentActions } from '../actions/content';
-import { importLinks } from '../actions/saved-links';
-import { confirmationNotice } from '../policy';
 import type { AssistantCaller, AssistantWriteAction } from '../types';
 
+import { createContentActions } from '@/lib/server/assistant/actions/content/content';
+import { importLinks } from '@/lib/server/assistant/actions/content/saved-links';
+import { confirmationNotice } from '@/lib/server/assistant/execution/policy';
 import type { AnyContentResource } from '@/lib/server/content/define-resource';
 import { tracksResource } from '@/lib/server/content/resources/tracks';
-import type { Actor } from '@/lib/utils/api/actor';
+import type { Actor } from '@/lib/utils/api/access/actor';
 
 const OLD = 'https://old.example/a.png';
 

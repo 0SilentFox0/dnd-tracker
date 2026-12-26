@@ -9,7 +9,7 @@ import {
 import { dynamicTextRef } from '@/lib/utils/battle/kit';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { conditionTestOp, fortuneConditionOp } from '@/systems/wfrp/api/battle';
-import { fateSpendsOn } from '@/systems/wfrp/rules/combat/fate';
+import { fateSpendsOn } from '@/systems/wfrp/rules/combat/crit/fate';
 import {
     conditionLocked,
     conditionRuleOf,

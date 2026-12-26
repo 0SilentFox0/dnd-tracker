@@ -8,7 +8,7 @@ import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 
 const media = vi.hoisted(() => ({ wide: true }));
 
-vi.mock('@/lib/hooks/common/useMediaQuery', () => ({
+vi.mock('@/lib/hooks/common/device/useMediaQuery', () => ({
     useMediaQuery: () => media.wide,
 }));
 vi.mock('@/lib/hooks/battle/fx/useFxEnabled', () => ({

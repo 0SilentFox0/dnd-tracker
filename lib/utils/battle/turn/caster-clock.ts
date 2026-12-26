@@ -1,5 +1,5 @@
 import { CombatStatus } from '@/lib/constants/battle';
-import { joinLines, textRef } from '@/lib/i18n/text-ref';
+import { joinLines, textRef } from '@/lib/i18n/translate/text-ref';
 import { isEscaped } from '@/lib/utils/abilities/engine/core/participants';
 import { effectName } from '@/lib/utils/battle/common/terms';
 import { removeEffects } from '@/lib/utils/battle/conditions/query';

@@ -19,7 +19,7 @@ import {
     type useSpellBook,
 } from '@/lib/hooks/battle';
 import { DESKTOP_QUERY, useMediaQuery } from '@/lib/hooks/common';
-import { useText } from '@/lib/i18n/use-text';
+import { useText } from '@/lib/i18n/react/use-text';
 import { cn } from '@/lib/utils';
 import { canGoBack, type SpellTargetMode } from '@/lib/utils/battle/flows';
 import type { LogLine } from '@/types/text';

@@ -16,10 +16,10 @@ import {
     useNavigateFresh,
     useNotify,
 } from '@/lib/hooks/common';
-import { jsonEqual } from '@/lib/utils/common/stable-stringify';
+import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
 import type { BattlePreparationParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
-import type { CreateBattleData } from '@/types/battle-setup';
+import type { BattleMapConfig } from '@/types/battle/grid';
+import type { CreateBattleData } from '@/types/battle/setup';
 
 interface UseBattleFormParams {
     campaignId: string;

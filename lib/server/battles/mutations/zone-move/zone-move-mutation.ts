@@ -1,7 +1,7 @@
 import type { z } from 'zod';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import type { zoneMoveSchema } from '@/lib/schemas/battles';
+import type { zoneMoveSchema } from '@/lib/schemas/battle/battles';
 import { findParticipant } from '@/lib/utils/abilities/engine/core/participants';
 import {
     controls,
@@ -14,7 +14,7 @@ import type {
     BattleMutationContext,
     MutationResult,
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
-import { moveZone } from '@/lib/utils/battle/spell/zone-move';
+import { moveZone } from '@/lib/utils/battle/spell/zones/move';
 import {
     BattleAccessError,
     BattleRuleError,

@@ -7,7 +7,7 @@ import { MarkerStyleFields } from '../MarkerStyleFields';
 import { render } from '@/components/ui/__tests__/uk-intl';
 import type { useMarkerFields } from '@/lib/hooks/world';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
-import type { WorldMarker } from '@/types/world';
+import type { WorldMarker } from '@/types/campaign/world';
 
 enableRealIntl();
 

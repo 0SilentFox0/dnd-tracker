@@ -5,7 +5,7 @@ import {
     useBattleSceneActions,
     useBattleSceneData,
     useBattleSceneStatus,
-} from '@/lib/hooks/battle/scene/useBattleScene';
+} from '@/lib/hooks/battle/scene/context/useBattleScene';
 import { useNow } from '@/lib/hooks/common';
 import { asShownReaction } from '@/lib/utils/battle/reaction/pending';
 import type {

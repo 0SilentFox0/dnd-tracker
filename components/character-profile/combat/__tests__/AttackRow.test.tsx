@@ -14,7 +14,7 @@ vi.mock('@/lib/hooks/systems', () => ({
 
 import { AttackRow } from '../AttackRow';
 
-import type { SheetAttack } from '@/types/character-sheet';
+import type { SheetAttack } from '@/types/characters/sheet';
 
 afterEach(cleanup);
 

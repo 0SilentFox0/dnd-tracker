@@ -11,7 +11,7 @@ import { BattlePickerDialog } from '@/components/scenario/editor/dialogs/BattleP
 import { SectionTrackDialog } from '@/components/scenario/editor/dialogs/SectionTrackDialog';
 import { Button } from '@/components/ui/button';
 import { BattleStatus } from '@/lib/constants/battle';
-import { LOCATION_LINKS_MAX } from '@/lib/constants/world';
+import { LOCATION_LINKS_MAX } from '@/lib/constants/campaign/world';
 import { useLocationLinks } from '@/lib/hooks/world';
 
 function LinkSection<T>({

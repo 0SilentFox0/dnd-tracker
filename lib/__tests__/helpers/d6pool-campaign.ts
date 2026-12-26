@@ -50,7 +50,7 @@ export async function d6poolCampaign() {
         '@/lib/server/characters/participant'
     );
 
-    const { sessionDmActor } = await import('@/lib/utils/api/actor');
+    const { sessionDmActor } = await import('@/lib/utils/api/access/actor');
 
     const { parseRules } = await import('@/lib/utils/rules/schema');
 

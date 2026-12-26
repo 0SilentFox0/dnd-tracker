@@ -11,7 +11,7 @@ const h = vi.hoisted(() => ({
 vi.mock('@/lib/db', () => ({
     prisma: { user: { findUnique: h.findUser } },
 }));
-vi.mock('@/lib/utils/api/require-platform-admin', () => ({
+vi.mock('@/lib/utils/api/access/require-platform-admin', () => ({
     requirePlatformAdmin: h.admin,
 }));
 vi.mock('@/lib/server/admin/admin-actions', () => ({ logAdminAction: h.log }));

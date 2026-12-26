@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 
 import { OptionButton } from '@/components/hud/OptionButton';
 import { Label } from '@/components/ui/label';
-import type { GridKind } from '@/types/battle-grid';
+import type { GridKind } from '@/types/battle/grid';
 
 const KINDS: GridKind[] = ['square', 'hex'];
 

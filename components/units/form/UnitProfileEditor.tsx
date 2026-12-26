@@ -5,7 +5,7 @@ import {
     UnitProfileLoader,
     useUnitProfileLabels,
 } from '@/components/units/page/profile/UnitProfileLoader';
-import { UNIT_PROFILE_GALLERY_MAX } from '@/lib/constants/unit-profile';
+import { UNIT_PROFILE_GALLERY_MAX } from '@/lib/constants/content/unit-profile';
 import { useUnitProfile } from '@/lib/hooks/units';
 
 export function UnitProfileEditor({

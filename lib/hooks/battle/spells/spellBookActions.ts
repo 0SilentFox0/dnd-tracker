@@ -1,6 +1,6 @@
 import type { SpellBookActionsContext } from '@/lib/hooks/battle/spells/spell-actions-types';
 import { spellSourceActions } from '@/lib/hooks/battle/spells/spell-source-actions';
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import {
     type SpellFlowAction,
     spellPayload,

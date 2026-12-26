@@ -30,7 +30,7 @@ import {
     withBoltExtraMove,
 } from '@/systems/wfrp/rules/combat/talent-flags';
 import { conditionLevel } from '@/systems/wfrp/rules/conditions/levels';
-import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune';
+import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune/fortune';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
 import { trait } from '@/systems/wfrp/rules/traits/__tests__/fixtures';

@@ -1,9 +1,9 @@
 import type { GameIconProps } from '@/components/hud/icons/battle/game/types';
 import type { PaletteIcon } from '@/components/hud/icons/battle/palette';
 import { PaletteSvg } from '@/components/hud/icons/PaletteSvg';
-import { INK_COLORS } from '@/lib/constants/show';
+import { INK_COLORS } from '@/lib/constants/media/show';
 import { cn } from '@/lib/utils';
-import type { InkColor } from '@/types/show-layers';
+import type { InkColor } from '@/types/media/show-layers';
 
 const swatch = (color: InkColor): PaletteIcon =>
     function Swatch({ className }: GameIconProps) {

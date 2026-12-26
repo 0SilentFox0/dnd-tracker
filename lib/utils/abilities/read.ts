@@ -1,13 +1,13 @@
 import type { Prisma } from '@prisma/client';
 
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import {
     type Ability,
     AbilitySchema,
     type ConversionIssue,
     parseAbilities,
 } from '@/lib/utils/abilities/schema';
-import { fromJson, toInputJson } from '@/lib/utils/common/json';
+import { fromJson, toInputJson } from '@/lib/utils/common/records/json';
 import {
     moduleVocab,
     type ModuleVocabId,

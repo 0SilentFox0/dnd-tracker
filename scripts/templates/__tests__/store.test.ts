@@ -30,7 +30,7 @@ vi.mock('@/lib/db', () => ({
         },
     },
 }));
-vi.mock('@/lib/server/campaigns/create-campaign', () => ({
+vi.mock('@/lib/server/campaigns/lifecycle/create-campaign', () => ({
     createCampaignFromBundle: (...a: unknown[]) =>
         createCampaignFromBundle(...a),
 }));

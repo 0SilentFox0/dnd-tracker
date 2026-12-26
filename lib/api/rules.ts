@@ -1,6 +1,6 @@
 import { campaignGet, campaignPatch } from '@/lib/api/client';
 import type { RulesetPatch } from '@/lib/utils/rules';
-import type { CampaignRulesView, ConditionUsage } from '@/types/campaigns';
+import type { CampaignRulesView, ConditionUsage } from '@/types/campaign/campaigns';
 
 export function getCampaignRules(
     campaignId: string

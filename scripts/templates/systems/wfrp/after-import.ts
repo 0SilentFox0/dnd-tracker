@@ -6,7 +6,7 @@ import { wfrpDataOf } from './common';
 import '@/lib/utils/rules/systems/registry';
 import '@/lib/server/systems/registry';
 import { prisma } from '@/lib/db';
-import { jsonContent } from '@/lib/utils/common/json';
+import { jsonContent } from '@/lib/utils/common/records/json';
 import { nameKey } from '@/lib/utils/content/import';
 import type { SpeciesProfile } from '@/systems/wfrpcreation/rules';
 import { saveRaceProfile } from '@/systems/wfrpcreation/server/race-profile';

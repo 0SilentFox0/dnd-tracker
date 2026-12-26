@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import { Label } from '@/components/ui/label';
 import { SaveButton } from '@/components/ui/save-button';
 import { Textarea } from '@/components/ui/textarea';
-import { AI_LIMITS } from '@/lib/constants/ai';
+import { AI_LIMITS } from '@/lib/constants/platform/ai';
 import { useSaveStatus, useUnsavedChangesGuard } from '@/lib/hooks/common';
 
 interface AiInstructionsEditorProps {

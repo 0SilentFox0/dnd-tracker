@@ -15,16 +15,16 @@ import {
     type AiProvider,
     type AiThreadMode,
     LEGACY_THREAD_TITLE,
-} from '@/lib/constants/ai';
+} from '@/lib/constants/platform/ai';
 import {
     useAiCredentials,
     useAiProposals,
     useAiThreads,
 } from '@/lib/hooks/ai';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { focusLabelOf } from '@/lib/utils/ai/focus';
 import type { AiFocus } from '@/types/ai';
-import type { ScenarioPage } from '@/types/scenario';
+import type { ScenarioPage } from '@/types/campaign/scenario';
 
 export type { RenderProposal };
 

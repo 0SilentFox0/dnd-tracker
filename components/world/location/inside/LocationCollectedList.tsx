@@ -12,7 +12,7 @@ import { mapHref } from '@/lib/utils/world/map-href';
 import type {
     LocationCollected,
     LocationMarkerRef,
-} from '@/types/world-location';
+} from '@/types/campaign/world-location';
 
 const ROW =
     'ds-interactive flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm text-hud-ink';

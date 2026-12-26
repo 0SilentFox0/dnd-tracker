@@ -5,7 +5,7 @@ import {
     type Addon,
     composeParts,
     CompositionError,
-} from '@/lib/utils/rules/systems/compose';
+} from '@/lib/utils/rules/systems/composition/compose';
 
 const singleDraftsOwner = (addon: Addon<SystemServer>): Addon<SystemServer> => ({
     ...addon,

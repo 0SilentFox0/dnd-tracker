@@ -6,7 +6,7 @@ import {
     ParticipantSide,
     ParticipantSourceType,
 } from '@/lib/constants/battle';
-import type { PlanUpdateBody } from '@/lib/schemas/battle-plan';
+import type { PlanUpdateBody } from '@/lib/schemas/battle/plan';
 import {
     context,
     participant,
@@ -22,7 +22,7 @@ vi.mock('@/lib/server/battle-maps/background-cleanup', () => ({
     removeUnreferencedBackgrounds: cleanup,
 }));
 
-vi.mock('@/lib/supabase/battle-map-storage', () => ({
+vi.mock('@/lib/supabase/storage/battle-map-storage', () => ({
     resolveMapBackgroundForPersistence: resolve,
 }));
 

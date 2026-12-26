@@ -24,7 +24,7 @@ import { useErrorsUnder } from '@/components/abilities/editor/editor-context';
 import { FieldErrors } from '@/components/abilities/editor/FieldErrors';
 import { localizeField } from '@/components/abilities/fields/registry-labels';
 import { Label } from '@/components/ui/label';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import type {
     FieldMeta,
     LocalizedFieldMeta,

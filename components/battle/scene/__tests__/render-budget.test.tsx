@@ -10,7 +10,7 @@ import { createRenderProfile, type RenderReport } from './fiber-profile';
 import '@/lib/test/install-systems';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 
-vi.mock('@/lib/hooks/battle/scene/usePusherBattleSync', () => ({
+vi.mock('@/lib/hooks/battle/scene/sync/usePusherBattleSync', () => ({
     usePusherBattleSync: () => ({ connectionState: 'connected' }),
 }));
 vi.mock('@/lib/api/client', async (orig) => ({
@@ -41,7 +41,7 @@ import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/moc
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleScene, ClientBattleDelta } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
+import type { BattleMapConfig, GridPoint } from '@/types/battle/grid';
 
 enableRealIntl();
 

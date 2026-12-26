@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-import { CONTENT_KINDS } from '@/lib/constants/content-kinds';
+import { CONTENT_KINDS } from '@/lib/constants/content/kinds';
 
 /** The hook that writes an existing row of each kind; null: the kind has no editor of saved content */
 const UPDATE_HOOKS: Record<(typeof CONTENT_KINDS)[number], string | null> = {
@@ -30,9 +30,9 @@ const SINGLE_FIELD_WRITERS = [
 
 /** The guard and the save of these live in a hook or a form beside the caller */
 const SPLIT: Record<string, { guard: string; save: string }> = {
-    'components/artifacts/ArtifactEditForm.tsx': {
+    'components/artifacts/form/ArtifactEditForm.tsx': {
         guard: 'lib/hooks/artifacts/form/useArtifactForm.ts',
-        save: 'components/artifacts/ArtifactEditForm.tsx',
+        save: 'components/artifacts/form/ArtifactEditForm.tsx',
     },
 };
 

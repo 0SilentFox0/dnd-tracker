@@ -5,7 +5,7 @@ import {
     withCharacterId,
 } from '@/lib/server/systems/kit';
 import type { SystemOperation, SystemServer } from '@/lib/server/systems/types';
-import { defineAddon } from '@/lib/utils/rules/systems/compose';
+import { defineAddon } from '@/lib/utils/rules/systems/composition/compose';
 import { WFRP_SHARED_SCHEMAS } from '@/systems/wfrp/server/public';
 import { careerAiPart } from '@/systems/wfrpcareers/server/ai';
 import { careersResource } from '@/systems/wfrpcareers/server/content/careers';

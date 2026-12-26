@@ -1,8 +1,8 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
-import { COMPENDIUM_PREVIEW_TTL_MS } from '@/lib/constants/compendium-import';
-import type { Actor } from '@/lib/utils/api/actor';
-import { isRecord } from '@/lib/utils/common/is-record';
+import { COMPENDIUM_PREVIEW_TTL_MS } from '@/lib/constants/content/compendium-import';
+import type { Actor } from '@/lib/utils/api/access/actor';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 import {
     CompendiumError,
     type JsonRecord,

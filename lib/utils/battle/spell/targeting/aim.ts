@@ -1,18 +1,18 @@
-import { textRef } from '@/lib/i18n/text-ref';
-import {
-    footprintDistance,
-    gridOf,
-    inBounds,
-} from '@/lib/utils/battle/grid/geometry';
-import { cellsOf } from '@/lib/utils/battle/grid/occupancy';
-import { wallsAllowAim } from '@/lib/utils/battle/grid/sight';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import {
     aimInRange,
     feetToCells,
     templateAimAllowed,
     templateArea,
     templateCentre,
-} from '@/lib/utils/battle/grid/template';
+} from '@/lib/utils/battle/grid/areas/template';
+import {
+    footprintDistance,
+    gridOf,
+    inBounds,
+} from '@/lib/utils/battle/grid/geometry';
+import { cellsOf } from '@/lib/utils/battle/grid/occupancy';
+import { wallsAllowAim } from '@/lib/utils/battle/grid/reach/sight';
 import { modeAimHiddenText } from '@/lib/utils/battle/modes/engine';
 import { matchesTargetFilter } from '@/lib/utils/battle/spell/target-filter';
 import { inReachOf } from '@/lib/utils/battle/spell/targeting/healing';
@@ -27,7 +27,7 @@ import { REJECT } from '@/lib/utils/battle/store/reject';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { CastTargeting as SpellTargetingDef } from '@/lib/utils/spells/model/schema';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, GridKind, GridPoint } from '@/types/battle-grid';
+import type { BattleMapConfig, GridKind, GridPoint } from '@/types/battle/grid';
 
 export type TemplateTargeting = Extract<
     SpellTargetingDef,

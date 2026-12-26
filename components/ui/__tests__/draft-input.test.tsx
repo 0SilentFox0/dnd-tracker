@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { DraftInput } from '@/components/ui/draft-input';
-import { parseCommaList } from '@/lib/utils/common/text';
+import { parseCommaList } from '@/lib/utils/common/format/text';
 
 function Harness() {
     const [items, setItems] = useState(['fire']);

@@ -8,7 +8,7 @@ import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { UNIT_DRAG_TYPE } from '@/lib/utils/units/drag';
-import type { Unit } from '@/types/units';
+import type { Unit } from '@/types/content/units';
 
 afterEach(cleanup);
 

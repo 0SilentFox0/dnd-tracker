@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { fillImageSources } from '../fill-image-sources';
 
-import type { RichNode, ScenarioContent } from '@/types/scenario';
+import type { RichNode, ScenarioContent } from '@/types/campaign/scenario';
 
 const A = 'a'.repeat(24),
     B = 'b'.repeat(24);

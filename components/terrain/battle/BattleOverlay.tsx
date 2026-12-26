@@ -2,15 +2,15 @@
 
 import { useTranslations } from 'next-intl';
 
-import { edgeOnGrid, edgeSegment } from '@/lib/utils/battle/grid/edge-keys';
 import { cellKey } from '@/lib/utils/battle/grid/geometry';
 import { hexPolygon } from '@/lib/utils/battle/grid/hex';
 import { mapSize, UNIT } from '@/lib/utils/battle/grid/layout';
+import { edgeOnGrid, edgeSegment } from '@/lib/utils/battle/grid/obstacles/edge-keys';
 import { battleCoverage } from '@/lib/utils/terrain/battle-coverage';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { deriveTerrainMechanics } from '@/lib/utils/terrain/mechanics';
-import type { GridKind, TerrainCell } from '@/types/battle-grid';
-import type { TerrainBattle, TerrainScene } from '@/types/terrain';
+import type { GridKind, TerrainCell } from '@/types/battle/grid';
+import type { TerrainBattle, TerrainScene } from '@/types/maps/terrain';
 
 export type MechanicKind = 'blocked' | 'sight' | 'difficult' | 'obscured' | 'hazard';
 

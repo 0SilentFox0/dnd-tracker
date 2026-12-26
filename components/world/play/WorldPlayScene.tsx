@@ -10,7 +10,7 @@ import { PlayerMarkerBubble } from '@/components/world/play/PlayerMarkerBubble';
 import { PlayMapStage } from '@/components/world/play/PlayMapStage';
 import type { WorldPlayView } from '@/lib/hooks/world';
 import { applyLayerStyle } from '@/lib/utils/world/marker-style';
-import type { WorldView } from '@/types/world';
+import type { WorldView } from '@/types/campaign/world';
 
 interface WorldPlaySceneProps {
     campaignId: string;

@@ -1,7 +1,7 @@
 import { AbilitySchema } from '@/lib/utils/abilities/schema';
 import { type AbilityFlowSummary, summarizeAbility } from '@/lib/utils/abilities/summary';
 import type { ArtifactFormState } from '@/lib/utils/artifacts/artifact-form';
-import type { ArtifactForReference } from '@/types/info-reference';
+import type { ArtifactForReference } from '@/types/content/info-reference';
 
 export function toArtifactReferencePreview(
     data: Pick<

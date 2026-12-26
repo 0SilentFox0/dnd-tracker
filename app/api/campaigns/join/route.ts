@@ -2,16 +2,16 @@ import { NextResponse } from 'next/server';
 
 import '@/lib/server/systems/registry';
 import { joinCampaignSchema } from '@/lib/schemas';
-import { joinCampaignByCode } from '@/lib/server/campaigns/join-campaign';
+import { joinCampaignByCode } from '@/lib/server/campaigns/lifecycle/join-campaign';
 import { requireAuthUser } from '@/lib/utils/api/api-auth';
-import { errorResponse } from '@/lib/utils/api/api-response';
-import { handleApiError } from '@/lib/utils/api/error-handler';
-import { parseBody } from '@/lib/utils/api/parse-body';
+import { parseBody } from '@/lib/utils/api/request/parse-body';
 import {
     checkRateLimit,
     JOIN_RATE_LIMIT,
     rateLimitResponse,
-} from '@/lib/utils/api/rate-limit';
+} from '@/lib/utils/api/request/rate-limit';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
+import { handleApiError } from '@/lib/utils/api/response/error-handler';
 
 export async function POST(request: Request) {
     try {

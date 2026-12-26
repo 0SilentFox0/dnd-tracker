@@ -30,7 +30,7 @@ import { type LayerBudget, layerBudget } from '@/lib/utils/show/layers/budget';
 import type { LayerPreview } from '@/lib/utils/show/layers/draft-layers';
 import type { Rect, Size } from '@/lib/utils/show/layers/geometry';
 import type { CanvasToolId } from '@/lib/utils/show/layers/tools';
-import type { Slide } from '@/types/show';
+import type { Slide } from '@/types/media/show';
 
 export interface LayerEditSurfaceBindings {
     bind(el: HTMLDivElement | null): void;

@@ -4,17 +4,17 @@ import { empty, refs as base, rogue, scores } from './fixtures';
 
 import classes from '@/data/templates/srd-5.2/classes.json';
 import uk from '@/data/templates/srd-5.2/i18n/uk.json';
-import { levelUpChoiceDefs } from '@/systems/d20/rules/choices/class-choices';
 import { broughtBy, walkOwners } from '@/systems/d20/rules/choices/engine';
 import { pendingCount } from '@/systems/d20/rules/choices/pending';
 import { planChoices } from '@/systems/d20/rules/choices/plan';
-import { choiceSelections } from '@/systems/d20/rules/choices/selections';
+import { choiceSelections } from '@/systems/d20/rules/choices/selections/selections';
+import { levelUpChoiceDefs } from '@/systems/d20/rules/choices/sources/class-choices';
 import { heroChoiceOwners, prunePicks } from '@/systems/d20/rules/choices/walk';
 import { wizardSteps } from '@/systems/d20/rules/choices/wizard';
 import { boardDone, boardItems } from '@/systems/d20/rules/quiz/board';
 import type { ChoicesState } from '@/systems/d20/types/choices';
 import type { ClassFeature, GameClassData } from '@/systems/d20/types/classes';
-import type { ChoicePick } from '@/types/picks';
+import type { ChoicePick } from '@/types/characters/picks';
 
 const STYLE = 'fighting-style-2';
 

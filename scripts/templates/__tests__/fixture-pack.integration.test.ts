@@ -29,10 +29,11 @@ vi.mock('@/lib/cache/tags', async (orig) => ({
     invalidateAllReference: vi.fn(),
 }));
 
-import { catalogOfPack } from '../lib/i18n-convert';
-import { writeTranslations } from '../lib/i18n-store';
-import { importPack, publishPack } from '../lib/import-pack';
 import { readPack } from '../lib/pack';
+
+import { catalogOfPack } from '@/scripts/templates/lib/i18n/convert';
+import { writeTranslations } from '@/scripts/templates/lib/i18n/store';
+import { importPack, publishPack } from '@/scripts/templates/lib/import/pack';
 
 const marker = `fixpack-${randomUUID()}`;
 

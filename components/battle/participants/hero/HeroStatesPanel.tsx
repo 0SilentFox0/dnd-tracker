@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import { EffectLine } from '@/components/battle/hud';
 import { useSystemBattleUi } from '@/components/battle/use-system-battle-ui';
-import { useFormatDuration } from '@/lib/i18n/use-duration';
+import { useFormatDuration } from '@/lib/i18n/react/use-duration';
 import type { DisplayEffect } from '@/lib/utils/battle/view';
 import { abilityCharges, NO_EFFECTS, poolViews } from '@/lib/utils/battle/view';
 import type { BattleParticipant } from '@/types/battle';

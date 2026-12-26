@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import '@/lib/test/install-systems';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
-import { FlagSchema } from '@/lib/utils/abilities/schema/effects-flag';
+import { FlagSchema } from '@/lib/utils/abilities/schema/flags/flag';
 import { placed } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import { rollModeReasons } from '@/lib/utils/battle/attack/bonus';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';

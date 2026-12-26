@@ -1,7 +1,7 @@
 import { EffectMarker } from '@/lib/constants/battle';
-import { dynamicTextRef, textRef } from '@/lib/i18n/text-ref';
-import { durationRounds } from '@/lib/utils/abilities/engine/core/duration';
-import { resolveFlat } from '@/lib/utils/abilities/engine/core/flat';
+import { dynamicTextRef, textRef } from '@/lib/i18n/translate/text-ref';
+import { durationRounds } from '@/lib/utils/abilities/engine/core/formula/duration';
+import { resolveFlat } from '@/lib/utils/abilities/engine/core/formula/flat';
 import {
     findParticipant,
     updateParticipant,
@@ -24,7 +24,7 @@ import {
     isMechanicalConditionKey,
 } from '@/lib/utils/abilities/schema/kinds';
 import type { ConditionKey } from '@/lib/utils/battle/conditions/set';
-import { spellSaveDc } from '@/lib/utils/battle/spell/save-dc';
+import { spellSaveDc } from '@/lib/utils/battle/spell/numbers/save-dc';
 import { durationRef } from '@/lib/utils/duration/format';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';

@@ -2,7 +2,7 @@ import { type ArcaneRecoveryPicks, pickedLevels } from './picked-levels';
 
 import { resolveFlat } from '@/lib/utils/battle/kit';
 import type { BattleParticipant } from '@/types/battle';
-import type { CharacterResources } from '@/types/character-state';
+import type { CharacterResources } from '@/types/characters/state';
 
 export interface ArcaneRecoveryOffer {
     key: string;

@@ -11,7 +11,7 @@ const m = vi.hoisted(() => ({
 }));
 
 vi.mock('@/lib/hooks/common', () => ({ useNotify: () => m.notify }));
-vi.mock('@/lib/i18n/use-translator', () => ({
+vi.mock('@/lib/i18n/react/use-translator', () => ({
     useTranslator: () => (key: string) => key,
 }));
 vi.mock('@/lib/api/dice-style', () => ({
@@ -22,8 +22,8 @@ vi.mock('@/lib/supabase/client', () => ({
         storage: { from: () => ({ uploadToSignedUrl: m.uploadToSignedUrl }) },
     }),
 }));
-vi.mock('@/lib/utils/common/image-resize', async (orig) => ({
-    ...(await orig<typeof import('@/lib/utils/common/image-resize')>()),
+vi.mock('@/lib/utils/common/browser/image-resize', async (orig) => ({
+    ...(await orig<typeof import('@/lib/utils/common/browser/image-resize')>()),
     cropSquareToBlob: m.crop,
 }));
 

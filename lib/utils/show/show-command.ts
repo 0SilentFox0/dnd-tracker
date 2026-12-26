@@ -10,14 +10,14 @@ import { applyLiveCommand, liveKept } from '@/lib/utils/show/layers/live';
 import { sameSlideContent } from '@/lib/utils/show/same-slide';
 import { firstVisibleIndex, stepIndex } from '@/lib/utils/show/slide-nav';
 import { nextTrail, puzzleOf, slideAt } from '@/lib/utils/show/slide-placement';
-import type { BattleAudioState } from '@/types/audio';
 import type { Result } from '@/types/common';
+import type { BattleAudioState } from '@/types/media/audio';
 import type {
     ShowBattle,
     ShowCommand,
     ShowState,
     Slide,
-} from '@/types/show';
+} from '@/types/media/show';
 
 export interface ShowDeck {
     id: string;

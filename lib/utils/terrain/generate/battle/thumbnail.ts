@@ -1,9 +1,9 @@
 import { getMaterial } from '@/lib/constants/terrain';
-import { edgeSegment } from '@/lib/utils/battle/grid/edge-keys';
 import { UNIT } from '@/lib/utils/battle/grid/layout';
+import { edgeSegment } from '@/lib/utils/battle/grid/obstacles/edge-keys';
 import { hexToRgb } from '@/lib/utils/terrain/color';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
-import type { TerrainScene } from '@/types/terrain';
+import type { TerrainScene } from '@/types/maps/terrain';
 
 export interface Thumbnail {
     w: number;

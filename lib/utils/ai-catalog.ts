@@ -1,4 +1,4 @@
-import { BRAND, SITE_URL } from '@/lib/constants/site';
+import { BRAND, SITE_URL } from '@/lib/constants/platform/site';
 
 // ARD spec (github.com/ards-project/ard-spec, spec/schemas/ai-catalog.schema.json); Lighthouse reads ai-catalog.json, ARD v0.9 names ard.json
 export function aiCatalog(siteUrl: string = SITE_URL) {

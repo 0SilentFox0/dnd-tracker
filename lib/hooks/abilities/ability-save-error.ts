@@ -1,5 +1,5 @@
 import { ApiError } from '@/lib/api/client';
-import type { Translator } from '@/lib/i18n/translator';
+import type { Translator } from '@/lib/i18n/translate/translator';
 
 interface Issue {
     path?: unknown[];

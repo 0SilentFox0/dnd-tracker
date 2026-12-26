@@ -1,12 +1,12 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import {
     findParticipant,
     isActive,
     resolvedAbilitiesOf,
     updateParticipant,
 } from '@/lib/utils/abilities/engine/core/participants';
-import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
+import { runAbilities } from '@/lib/utils/abilities/engine/core/run/run-abilities';
 import type { AbilityRunContext } from '@/lib/utils/abilities/engine/core/types';
 import {
     conditionKnownAtUse,
@@ -16,7 +16,7 @@ import { conditionRequiresStill } from '@/lib/utils/abilities/registry/condition
 import { evaluateCondition } from '@/lib/utils/abilities/registry/conditions';
 import { sceneActionsOf } from '@/lib/utils/battle/actions/access';
 import { canActNow, currentOf } from '@/lib/utils/battle/common/control';
-import { adjacencyOf } from '@/lib/utils/battle/grid/adjacency';
+import { adjacencyOf } from '@/lib/utils/battle/grid/reach/adjacency';
 import { lineText, logFields } from '@/lib/utils/battle/log/lines';
 import {
     applyBonusActionUsed,
@@ -45,7 +45,7 @@ import { abilityOnMap } from '@/lib/utils/battle/view';
 import { emittersFor } from '@/lib/utils/battle/vision/light-sources';
 import { rngOf } from '@/lib/utils/common/rng';
 import type { BattleParticipant } from '@/types/battle';
-import type { GridPoint } from '@/types/battle-grid';
+import type { GridPoint } from '@/types/battle/grid';
 
 export type { AbilityUseTrigger };
 

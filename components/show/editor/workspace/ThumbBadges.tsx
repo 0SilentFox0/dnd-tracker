@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { EyeOff, Music, Puzzle, Star } from 'lucide-react';
 
-import type { Slide } from '@/types/show';
+import type { Slide } from '@/types/media/show';
 
 export function ThumbBadges({
     slide,

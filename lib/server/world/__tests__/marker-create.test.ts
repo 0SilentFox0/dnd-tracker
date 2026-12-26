@@ -27,19 +27,19 @@ vi.mock('@/lib/db', () => ({
     },
 }));
 vi.mock('@/lib/server/world/lock', () => ({ lockWorldMap: m.lockWorldMap }));
-vi.mock('@/lib/server/world/map-handlers', () => ({
+vi.mock('@/lib/server/world/map/handlers', () => ({
     ownedMap: vi.fn().mockResolvedValue({ id: 'map1' }),
     ownedMarker: vi
         .fn()
         .mockResolvedValue({ id: 'k1', mapId: 'map1', kind: 'point' }),
 }));
-vi.mock('@/lib/server/world/map-store', () => ({
+vi.mock('@/lib/server/world/map/store', () => ({
     toWorldMarker: (v: unknown) => v,
 }));
 vi.mock('@/lib/server/world/world-events', () => ({
     publishWorldChanged: vi.fn(),
 }));
-vi.mock('@/lib/utils/api/as-dm', async () => {
+vi.mock('@/lib/utils/api/access/as-dm', async () => {
     return {
         withDM: async (
             _c: string,
@@ -49,14 +49,13 @@ vi.mock('@/lib/utils/api/as-dm', async () => {
     };
 });
 
+import { API_ERRORS } from '@/lib/constants/api-errors';
+import { MAX_MARKERS_PER_MAP } from '@/lib/constants/campaign/world';
 import {
     createWorldMarkerHandler,
     updateWorldMarkerHandler,
-} from '../marker-handlers';
-
-import { API_ERRORS } from '@/lib/constants/api-errors';
-import { MAX_MARKERS_PER_MAP } from '@/lib/constants/world';
-import { handleApiError } from '@/lib/utils/api/error-handler';
+} from '@/lib/server/world/map/marker-handlers';
+import { handleApiError } from '@/lib/utils/api/response/error-handler';
 
 const req = (extra: Record<string, unknown> = {}) =>
     new Request('http://localhost/x', {

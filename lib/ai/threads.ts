@@ -7,7 +7,7 @@ import {
     type AiThreadMode,
     defaultModelFor,
     isKnownModel,
-} from '@/lib/constants/ai';
+} from '@/lib/constants/platform/ai';
 import { prisma } from '@/lib/db';
 import type {
     AiChatMessage,

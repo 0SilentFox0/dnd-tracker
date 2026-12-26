@@ -12,11 +12,11 @@ import { Label } from '@/components/ui/label';
 import { LabeledInput, LabeledNumberInput } from '@/components/ui/labeled-input';
 import { SelectField } from '@/components/ui/select-field';
 import { Textarea } from '@/components/ui/textarea';
-import { SPELL_NAME_MAX } from '@/lib/constants/spells';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { SPELL_NAME_MAX } from '@/lib/constants/spells/spells';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import type { SpellReactionOn } from '@/lib/utils/spells/model/schema';
 import type { IdName } from '@/types/common';
-import type { SpellCost } from '@/types/spells';
+import type { SpellCost } from '@/types/content/spells';
 
 export interface SpellFormFieldsProps {
     formData: SpellFormData;

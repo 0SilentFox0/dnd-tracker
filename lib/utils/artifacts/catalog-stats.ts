@@ -1,4 +1,4 @@
-import type { ArtifactListItem } from '@/types/artifacts';
+import type { ArtifactListItem } from '@/types/content/artifacts';
 
 export interface ArtifactCatalogStats {
     artifacts: number;

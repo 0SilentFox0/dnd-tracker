@@ -4,7 +4,7 @@ import { prisma } from '@/lib/db';
 import { getCampaignForLayout } from '@/lib/server/campaigns/access';
 import { readCharacter } from '@/lib/server/characters/operations/get';
 import { isLocalDevDatabaseEnv } from '@/lib/server/test-support/local-db';
-import { tokenActorOf } from '@/lib/utils/api/actor';
+import { tokenActorOf } from '@/lib/utils/api/access/actor';
 
 // hoisted above every import: the counter has to be there before lib/db
 const { countQueries } = await vi.hoisted(

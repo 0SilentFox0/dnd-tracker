@@ -1,8 +1,8 @@
 import { prisma } from '@/lib/db';
-import { visibleMarkersOf } from '@/lib/server/world/visible-markers';
+import { visibleMarkersOf } from '@/lib/server/world/map/visible-markers';
 import { objectiveView } from '@/lib/utils/quests/privacy';
 import { questProgress } from '@/lib/utils/quests/progress';
-import type { ActiveQuestSummary, QuestList } from '@/types/quests';
+import type { ActiveQuestSummary, QuestList } from '@/types/campaign/quests';
 
 export const questScope = (campaignId: string, isDM: boolean) => ({
     campaignId,

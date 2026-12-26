@@ -3,7 +3,7 @@ import { describe } from 'vitest';
 import { expectLabelKeys } from '../test/label-keys';
 
 import { MECHANIC_REGISTRY } from '@/lib/utils/rules';
-import { RULE_GROUP_IDS } from '@/lib/utils/rules/groups';
+import { RULE_GROUP_IDS } from '@/lib/utils/rules/builder/groups';
 
 const MODULE_OWNED = ['morale', 'heroScaling', 'deathSaves'];
 

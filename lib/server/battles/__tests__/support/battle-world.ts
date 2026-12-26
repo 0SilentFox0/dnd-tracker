@@ -18,9 +18,9 @@ import { saveBattle } from '@/lib/server/battles/store/save-battle';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import type { PipelineDeps } from '@/lib/utils/battle/pipeline/run-battle-mutation';
-import { toInputJson } from '@/lib/utils/common/json';
+import { toInputJson } from '@/lib/utils/common/records/json';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, TerrainCell } from '@/types/battle-grid';
+import type { BattleMapConfig, TerrainCell } from '@/types/battle/grid';
 
 export const HERO_COUNT = 5;
 

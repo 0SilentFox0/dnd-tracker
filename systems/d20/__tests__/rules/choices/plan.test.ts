@@ -7,7 +7,7 @@ import {
     type PlanInput,
 } from '@/systems/d20/rules/choices/plan';
 import type { ChoicesState } from '@/systems/d20/types/choices';
-import type { Picks } from '@/types/picks';
+import type { Picks } from '@/types/characters/picks';
 
 const sorc = (level: number, choices?: Picks) => ({
     classId: sorcerer.id,

@@ -3,12 +3,12 @@ import { z } from 'zod';
 import type { Bundle, TemplateDb } from './bundle';
 import { CONTENT_ID_RE } from './ids';
 
-import { UNIT_PROFILE_GALLERY_MAX } from '@/lib/constants/unit-profile';
+import { UNIT_PROFILE_GALLERY_MAX } from '@/lib/constants/content/unit-profile';
 import {
     bundleProfileFactsSchema,
     bundleProfileLoreSchema,
 } from '@/lib/server/profiles/bundle-schema';
-import { jsonContentInput } from '@/lib/utils/common/json';
+import { jsonContentInput } from '@/lib/utils/common/records/json';
 
 export interface BundleUnitProfile {
     unitId: string;

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { magicInitiate } from './fixtures';
 
-import { featSpellList } from '@/systems/d20/rules/choices/feat-spell-list';
+import { featSpellList } from '@/systems/d20/rules/choices/options/feat-spell-list';
 
 const variant = (list: string) => ({
     choices: magicInitiate.choices.map((c) => ({

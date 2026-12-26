@@ -5,7 +5,7 @@ import { context } from './fixtures';
 import '@/lib/server/systems/registry';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
-import { attackBodySchema } from '@/lib/schemas/battles';
+import { attackBodySchema } from '@/lib/schemas/battle/battles';
 import { validateAttackPreview } from '@/lib/server/battles/dice';
 import { attackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';

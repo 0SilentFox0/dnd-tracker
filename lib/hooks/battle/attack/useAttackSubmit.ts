@@ -7,9 +7,9 @@ import {
     useBattleSceneActions,
     useBattleSceneChrome,
     useBattleSceneData,
-} from '@/lib/hooks/battle/scene/useBattleScene';
+} from '@/lib/hooks/battle/scene/context/useBattleScene';
 import { useSubmitTicket } from '@/lib/hooks/common/useSubmitTicket';
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import {
     type AttackFlowAction,
     type AttackFlowState,

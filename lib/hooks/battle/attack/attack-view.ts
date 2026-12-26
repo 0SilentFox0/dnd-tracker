@@ -2,11 +2,11 @@ import type { BattleSceneData } from '@/lib/hooks/battle/types';
 import type { StrikeRiderEffect } from '@/lib/utils/abilities/schema';
 import { ammoStatus } from '@/lib/utils/battle/ammo';
 import type { AttackFlowState } from '@/lib/utils/battle/flows';
-import { shownAttackKind } from '@/lib/utils/battle/grid/attack-reach';
+import { shownAttackKind } from '@/lib/utils/battle/grid/reach/attack-reach';
 import { canSeeExactStats } from '@/lib/utils/battle/view';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import type { AttackRiderOffer } from '@/lib/utils/rules/systems/types-attack-hooks';
+import type { AttackRiderOffer } from '@/lib/utils/rules/systems/types/attack-hooks';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 

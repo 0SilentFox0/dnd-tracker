@@ -2,7 +2,7 @@ import 'server-only';
 import { prisma } from '@/lib/db';
 import { modelDelegate } from '@/lib/db/model-delegate';
 import { tableOfKind as bundleTable } from '@/lib/server/templates/bundle';
-import type { ImportKind } from '@/types/content-import';
+import type { ImportKind } from '@/types/content/import';
 
 export interface KeyRow {
     id: string;

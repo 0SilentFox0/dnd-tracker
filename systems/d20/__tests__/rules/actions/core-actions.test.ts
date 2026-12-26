@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import {
     createMockParticipant,
     grantPassive,
@@ -14,10 +14,10 @@ import {
 import {
     baseMovement,
     remainingMovement,
-} from '@/lib/utils/battle/grid/movement-budget';
+} from '@/lib/utils/battle/grid/movement/movement-budget';
 import { eventTextOf } from '@/lib/utils/battle/log/__tests__/event-text';
-import { finishTurnEffects } from '@/lib/utils/battle/turn/end-turn-cleanup';
-import { processTurnStart as processStartOfTurn } from '@/lib/utils/battle/turn/enter-source-turn';
+import { finishTurnEffects } from '@/lib/utils/battle/turn/end/end-turn-cleanup';
+import { processTurnStart as processStartOfTurn } from '@/lib/utils/battle/turn/start/enter-source-turn';
 import { resetTurnState } from '@/lib/utils/battle/turn/turn-state';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import {
@@ -29,7 +29,7 @@ import { coreActionSchema } from '@/systems/d20/rules/actions/schema';
 import { passivePerception } from '@/systems/d20/rules/checks/roll-check';
 import { applyCondition5e } from '@/systems/d20/rules/conditions/apply';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const map: BattleMapConfig = {
     cols: 10,

@@ -13,7 +13,7 @@ import {
     setTrackPlaylistItems,
 } from '@/lib/api/track-playlists';
 import { isLastInScope, useCrudMutation } from '@/lib/hooks/common';
-import type { TrackPlaylist } from '@/types/audio';
+import type { TrackPlaylist } from '@/types/media/audio';
 
 export interface TrackPlaylistActions {
     create: (name: string) => Promise<boolean>;

@@ -9,9 +9,9 @@ import {
     WFRP_TEST_GROUPS,
     wfrpTestBonus,
 } from '@/systems/wfrp/rules/public';
-import { channelTargetOf } from '@/systems/wfrpmagic/rules/channel';
+import { channelTargetOf } from '@/systems/wfrpmagic/rules/channel/channel';
 import type { BattleParticipant } from '@/types/battle';
-import type { SpellZoneRuntime } from '@/types/battle-grid';
+import type { SpellZoneRuntime } from '@/types/battle/grid';
 import type { LogLine } from '@/types/text';
 
 /** Channelling +0 that keeps a zone alive for one more round; it never touches the banked pool. */

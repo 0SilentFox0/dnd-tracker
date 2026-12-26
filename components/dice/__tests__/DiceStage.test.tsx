@@ -17,7 +17,7 @@ vi.mock('../scene', () => ({ createThreeDice: h.createThreeDice }));
 
 import { DiceStage, type DiceStageHandle, sceneLoader } from '../DiceStage';
 
-import { CLASSIC_DICE_STYLE } from '@/lib/constants/dice-style';
+import { CLASSIC_DICE_STYLE } from '@/lib/constants/media/dice-style';
 import type { DiceThrowSpec } from '@/lib/utils/battle/fx/dice';
 
 const spec: DiceThrowSpec = { seed: 3, groups: [[{ sides: 20, value: 15 }]] };

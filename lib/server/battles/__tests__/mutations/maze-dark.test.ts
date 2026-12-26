@@ -5,10 +5,10 @@ import { describe, expect, it, vi } from 'vitest';
 import { context, goblin, hero } from './fixtures';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { attackBodySchema, castSpellSchema } from '@/lib/schemas/battles';
+import { attackBodySchema, castSpellSchema } from '@/lib/schemas/battle/battles';
 import { moveMutation } from '@/lib/server/battles/mutations/move/move-mutation';
 import { nextTurnMutation } from '@/lib/server/battles/mutations/next-turn/next-turn-mutation';
-import { getBattleOperation } from '@/lib/server/battles/operations';
+import { getBattleOperation } from '@/lib/server/battles/operations/operations';
 import { runBattleMutation } from '@/lib/server/battles/run-mutation';
 import {
     at,
@@ -21,7 +21,7 @@ import type {
     RunBattleMutationOptions,
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { BattleAccess } from '@/lib/utils/battle/pipeline/run-battle-mutation';
-import type { BattleMapConfig, MazeConfig } from '@/types/battle-grid';
+import type { BattleMapConfig, MazeConfig } from '@/types/battle/grid';
 
 const mapOf = (over: Partial<MazeConfig> = {}): BattleMapConfig =>
     mazeMap({ exit: { x: 5, y: 0 }, dark: true, moved: true, ...over }, 6);

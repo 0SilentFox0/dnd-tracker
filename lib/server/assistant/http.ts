@@ -1,25 +1,25 @@
 import { NextResponse } from 'next/server';
 
 import { chatCaller } from './caller';
-import { confirmIntent, rejectIntent } from './execute';
-import { getIntent, listIntents } from './intent-store';
-import { readDeletionReceipt, readReceipt } from './receipts';
 
 import 'server-only';
-import { AI_BODY_LIMITS } from '@/lib/constants/ai';
 import { API_ERRORS, type ErrorParams } from '@/lib/constants/api-errors';
+import { AI_BODY_LIMITS } from '@/lib/constants/platform/ai';
 import { prisma } from '@/lib/db';
-import { getRequestLocale } from '@/lib/i18n/request-locale';
-import { assistantPolicySchema } from '@/lib/schemas/assistant';
+import { getRequestLocale } from '@/lib/i18n/locale/request-locale';
+import { assistantPolicySchema } from '@/lib/schemas/ai/assistant';
+import { confirmIntent, rejectIntent } from '@/lib/server/assistant/execution/execute';
+import { getIntent, listIntents } from '@/lib/server/assistant/execution/intent-store';
+import { readDeletionReceipt, readReceipt } from '@/lib/server/assistant/execution/receipts';
 import { ContentError } from '@/lib/server/content/errors';
+import { requireNonDemoDM } from '@/lib/utils/api/access/require-non-demo-dm';
+import { isSameOriginRequest } from '@/lib/utils/api/access/same-origin';
 import { requireAuth } from '@/lib/utils/api/api-auth';
-import { privateJson } from '@/lib/utils/api/api-response';
-import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/cache-headers';
-import { parseBody } from '@/lib/utils/api/parse-body';
-import { checkRateLimit, rateLimitResponse } from '@/lib/utils/api/rate-limit';
-import { requireNonDemoDM } from '@/lib/utils/api/require-non-demo-dm';
-import { isSameOriginRequest } from '@/lib/utils/api/same-origin';
-import { apiErrorJson } from '@/lib/utils/api/translate-error';
+import { parseBody } from '@/lib/utils/api/request/parse-body';
+import { checkRateLimit, rateLimitResponse } from '@/lib/utils/api/request/rate-limit';
+import { privateJson } from '@/lib/utils/api/response/api-response';
+import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/response/cache-headers';
+import { apiErrorJson } from '@/lib/utils/api/response/translate-error';
 
 type RouteMode =
     | 'list'

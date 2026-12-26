@@ -2,8 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-import { CORE_CONTENT_KINDS } from '@/lib/constants/content-kinds';
-import { CORE_NAMESPACES } from '@/lib/i18n/core-namespaces';
+import { CORE_CONTENT_KINDS } from '@/lib/constants/content/kinds';
+import { CORE_NAMESPACES } from '@/lib/i18n/scopes/core-namespaces';
 import { allSections } from '@/lib/utils/rules/section-registry';
 import { i18nNamespaces } from '@/lib/utils/rules/systems/i18n-namespaces';
 import type { SystemMeta } from '@/lib/utils/rules/systems/meta';
@@ -52,7 +52,7 @@ export async function contentKindsIn(
         for (const kind of (await loadMeta(root, id)).contentKinds ?? [])
             kinds.add(kind);
 
-    const file = path.join(root, 'lib/constants/content-kinds.ts');
+    const file = path.join(root, 'lib/constants/content/kinds.ts');
 
     // Kinds already in the generated block keep their place; new ones follow
     const kept = fs.existsSync(file)

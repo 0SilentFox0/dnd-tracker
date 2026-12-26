@@ -4,7 +4,7 @@ import { hasLightData, type LitSightEnv } from './sight';
 import { staticLitCells } from './static-lit';
 
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 type MapArg = BattleMapConfig | null | undefined;
 

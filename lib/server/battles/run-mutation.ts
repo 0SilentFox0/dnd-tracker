@@ -1,18 +1,18 @@
 import { NextResponse } from 'next/server';
 
-import { getBattleOperation } from './operations';
 import { defaultPipelineDeps } from './pipeline-deps';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { getRequestLocale } from '@/lib/i18n/request-locale';
+import { getRequestLocale } from '@/lib/i18n/locale/request-locale';
 import { incr, observe } from '@/lib/ops/metrics';
-import { battleVersionBodySchema } from '@/lib/schemas/battles';
+import { battleVersionBodySchema } from '@/lib/schemas/battle/battles';
+import { getBattleOperation } from '@/lib/server/battles/operations/operations';
 import { ContentError } from '@/lib/server/content/errors';
 import { systemBattleOperation } from '@/lib/server/systems/registry';
-import { errorResponse } from '@/lib/utils/api/api-response';
-import { rateLimitResponse } from '@/lib/utils/api/rate-limit';
-import { readJsonBody } from '@/lib/utils/api/read-json-body';
-import { apiErrorJson } from '@/lib/utils/api/translate-error';
+import { rateLimitResponse } from '@/lib/utils/api/request/rate-limit';
+import { readJsonBody } from '@/lib/utils/api/request/read-json-body';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
+import { apiErrorJson } from '@/lib/utils/api/response/translate-error';
 import type {
     BattleOperationOutcome,
     PipelineDeps,

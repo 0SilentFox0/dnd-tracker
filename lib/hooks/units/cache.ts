@@ -7,14 +7,14 @@ import {
     patchRows,
     placeRow,
     storeRecord,
-} from '@/lib/hooks/common/cached-rows';
+} from '@/lib/hooks/common/list/cached-rows';
 import {
     type UnitCompact,
     unitCompact,
     unitKnowsSpell,
-} from '@/lib/utils/units/compact';
-import { type UnitListRow, unitListRow } from '@/lib/utils/units/list-row';
-import type { Unit } from '@/types/units';
+} from '@/lib/utils/units/view/compact';
+import { type UnitListRow, unitListRow } from '@/lib/utils/units/view/list-row';
+import type { Unit } from '@/types/content/units';
 
 type Ordered = Pick<Unit, 'level' | 'name'>;
 

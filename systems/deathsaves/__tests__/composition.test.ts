@@ -6,7 +6,7 @@ import {
 } from '@/lib/__tests__/helpers/dnd5e-modules';
 import { CombatStatus, ParticipantSide } from '@/lib/constants/battle';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
-import { checkVictoryConditions } from '@/lib/utils/battle/turn/victory';
+import { checkVictoryConditions } from '@/lib/utils/battle/turn/victory/victory';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { startDying } from '@/systems/deathsaves/rules/start';
 

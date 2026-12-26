@@ -20,12 +20,12 @@ import { isSupabaseStorageUrl, toMediaUrl } from '@/lib/utils/common/image-url';
 import { type LayerPreview,withPreview } from '@/lib/utils/show/layers/draft-layers';
 import type { Rect, Size } from '@/lib/utils/show/layers/geometry';
 import { lookOf } from '@/lib/utils/show/slide-look';
-import type { Slide } from '@/types/show';
+import type { Slide } from '@/types/media/show';
 import type {
     EffectIntensity,
     LiveStroke,
     SlideLayer,
-} from '@/types/show-layers';
+} from '@/types/media/show-layers';
 
 const SIZES = { stage: '100vw', canvas: '(min-width: 1024px) 60vw, 100vw' };
 

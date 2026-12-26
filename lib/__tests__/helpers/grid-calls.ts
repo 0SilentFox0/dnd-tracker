@@ -32,7 +32,7 @@ export const ARITY: Record<string, number> = {
 };
 
 const GRID_MODULE =
-    /^(?:@\/lib\/utils\/battle\/grid(?:\/(?:geometry|occupancy|template|nearest|push|map-scene|layout))?|\.\/(?:geometry|occupancy|template|nearest|push|map-scene|layout))$/;
+    /^(?:@\/lib\/utils\/battle\/grid(?:\/(?:geometry|occupancy|areas\/template|nearest|movement\/push|map\/scene|layout))?|\.\/(?:geometry|occupancy|template|nearest|push|scene|layout))$/;
 
 const RANGE_BAND_MODULE = /range-band$/;
 

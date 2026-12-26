@@ -1,4 +1,4 @@
-import type { CallDockMode, CallDockVariant } from '@/types/call';
+import type { CallDockMode, CallDockVariant } from '@/types/media/call';
 
 const DEFAULTS: Record<CallDockVariant, CallDockMode> = {
     page: 'collapsed',

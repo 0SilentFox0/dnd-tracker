@@ -5,7 +5,7 @@ import {
     BATTLE_SNAPSHOT_RETENTION_DAYS,
     BattleStatus,
 } from '@/lib/constants/battle';
-import { DAY_MS } from '@/lib/constants/time';
+import { DAY_MS } from '@/lib/constants/platform/time';
 import { prisma } from '@/lib/db';
 
 export async function cleanupBattleSnapshots(

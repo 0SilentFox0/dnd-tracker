@@ -6,12 +6,12 @@ import { prisma } from '@/lib/db';
 import {
     contentDeleteCascades,
     contentDependencies,
-} from '@/lib/server/assistant/actions/content-dependencies';
+} from '@/lib/server/assistant/actions/content/dependencies';
 import {
     contentOperationState,
     contentPreviewState,
-} from '@/lib/server/assistant/actions/content-preview';
-import { contentSnapshot } from '@/lib/server/assistant/actions/content-snapshot';
+} from '@/lib/server/assistant/actions/content/preview';
+import { contentSnapshot } from '@/lib/server/assistant/actions/content/snapshot';
 import { fullRowDigest, stampDigest } from '@/lib/server/assistant/digest';
 import { prepareBattleAction } from '@/lib/server/battles/action-service';
 import { ContentError } from '@/lib/server/content/errors';

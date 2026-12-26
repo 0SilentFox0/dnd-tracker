@@ -1,10 +1,10 @@
 import type { Prisma } from '@prisma/client';
 
-import { CampaignKind, CampaignRole } from '@/lib/constants/campaigns';
+import { CampaignKind, CampaignRole } from '@/lib/constants/campaign/campaigns';
 import { prisma } from '@/lib/db';
 import { PUBLIC_USER_SELECT } from '@/lib/server/users/db-user';
 
-/** What `Campaign` of `types/campaigns.ts` promises; `rules` have their own route, which hides sections from players. */
+/** What `Campaign` of `types/campaign/campaigns.ts` promises; `rules` have their own route, which hides sections from players. */
 const CAMPAIGN_SELECT = {
     id: true,
     name: true,

@@ -1,5 +1,5 @@
 import { systemTemplateHooks } from '@/lib/server/systems/registry';
-import { collectKeysAndStrings } from '@/lib/server/templates/remap-ids';
+import { collectKeysAndStrings } from '@/lib/server/templates/import/remap-ids';
 import { classify } from '@/lib/server/templates/sync/classify';
 import type { SyncDb } from '@/lib/server/templates/sync/context';
 import {
@@ -11,7 +11,7 @@ import type {
     SourceDiff,
     SourceDiffItem,
     SourceSyncScope,
-} from '@/types/campaigns';
+} from '@/types/campaign/campaigns';
 
 type Usage = NonNullable<SourceDiffItem['usage']>;
 

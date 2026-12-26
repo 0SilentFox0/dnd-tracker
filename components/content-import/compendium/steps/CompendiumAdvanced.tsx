@@ -3,9 +3,9 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Disclosure } from '@/components/ui/disclosure';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import type { JsonRecord } from '@/lib/constants/compendium-import';
+import type { JsonRecord } from '@/lib/constants/content/compendium-import';
 import type { CompendiumImportController } from '@/lib/hooks/compendium-import';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import {
     describeRulesPatch,
     metaSummary,

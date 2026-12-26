@@ -11,9 +11,9 @@ import { SourceNotes } from '@/components/content-import/shared/SourceNotes';
 import { HudChipTabs } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
 import { useReportRows } from '@/lib/hooks/compendium-import';
-import { useTranslator } from '@/lib/i18n/use-translator';
-import { downloadText } from '@/lib/utils/common/download-text';
-import type { CompendiumReport as Report } from '@/types/compendium-import';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
+import { downloadText } from '@/lib/utils/common/browser/download-text';
+import type { CompendiumReport as Report } from '@/types/content/compendium-import';
 
 export type ReportTab = 'records' | 'deps' | 'sources' | 'media';
 

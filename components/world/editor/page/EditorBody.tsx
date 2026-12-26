@@ -10,7 +10,7 @@ import type { EditorFlags, EditorPage, EditorParts } from './types';
 import { Button } from '@/components/ui/button';
 import { OrnatePanel } from '@/components/world/OrnatePanel';
 import type { PickedCard } from '@/lib/utils/world/pick-card';
-import type { WorldMapDetail } from '@/types/world';
+import type { WorldMapDetail } from '@/types/campaign/world';
 
 export function EditorBody({
     page,

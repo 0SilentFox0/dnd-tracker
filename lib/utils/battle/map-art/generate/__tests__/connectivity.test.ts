@@ -11,7 +11,7 @@ import { biomeOf, draftOf, params, rngFor } from './helpers';
 
 import { stampDef } from '@/lib/constants/map-art/stamps';
 import { roomPerimeter } from '@/lib/utils/battle/map-art/room';
-import { stampCells } from '@/lib/utils/battle/map-art/stamp-cells';
+import { stampCells } from '@/lib/utils/battle/map-art/stamps/cells';
 
 const boulder = stampDef('boulder');
 

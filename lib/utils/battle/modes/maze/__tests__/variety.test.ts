@@ -1,15 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { CARVE_ALGOS, pickAlgo } from '../carve';
-import { allReachExit, mazeDistances } from '../connectivity';
-import { generateMaze, reshuffleMaze } from '../generate';
 import { mazeCells,type MazeGrid } from '../grid';
-import { placeMazeParticipants } from '../movement';
-import { mazePlacementError } from '../placement';
-import { mulberry32 } from '../rng';
-import { carveRooms, planRooms, roomCells } from '../rooms';
-import { scatterStarts } from '../scatter';
-import { shapeCells } from '../shape';
 import {
     allInteriorEdges,
     edgeCells,
@@ -25,13 +16,22 @@ import { MAZE_LIMITS } from '@/lib/constants/battle';
 import { placed } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import { cellKey, parseCellKey } from '@/lib/utils/battle/grid/geometry';
 import { MAZE_EXIT_MIN_DISTANCE } from '@/lib/utils/battle/modes/maze/constants';
+import { CARVE_ALGOS, pickAlgo } from '@/lib/utils/battle/modes/maze/generation/carve';
+import { allReachExit, mazeDistances } from '@/lib/utils/battle/modes/maze/generation/connectivity';
+import { generateMaze, reshuffleMaze } from '@/lib/utils/battle/modes/maze/generation/generate';
+import { mulberry32 } from '@/lib/utils/battle/modes/maze/generation/rng';
+import { carveRooms, planRooms, roomCells } from '@/lib/utils/battle/modes/maze/generation/rooms';
+import { scatterStarts } from '@/lib/utils/battle/modes/maze/generation/scatter';
+import { shapeCells } from '@/lib/utils/battle/modes/maze/generation/shape';
+import { placeMazeParticipants } from '@/lib/utils/battle/modes/maze/movement/movement';
+import { mazePlacementError } from '@/lib/utils/battle/modes/maze/movement/placement';
 import { MAZE_TEXTS } from '@/lib/utils/battle/modes/maze/texts';
 import type {
     GridPoint,
     MazeConfig,
     MazeDifficulty,
     MazeShape,
-} from '@/types/battle-grid';
+} from '@/types/battle/grid';
 
 const LEVELS: MazeDifficulty[] = ['easy', 'medium', 'hard'];
 

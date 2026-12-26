@@ -1,9 +1,9 @@
 import 'server-only';
 import '@/lib/server/systems/registry';
-import { ArtifactSlot } from '@/lib/constants/artifacts';
+import { ArtifactSlot } from '@/lib/constants/content/artifacts';
 import { prisma } from '@/lib/db';
 import type { Locale } from '@/lib/i18n/config';
-import { getTranslator } from '@/lib/i18n/translator';
+import { getTranslator } from '@/lib/i18n/translate/translator';
 import { assertCan } from '@/lib/server/content/access';
 import { loadNames } from '@/lib/server/content/import/names';
 import { systemContentKinds } from '@/lib/server/systems/lookup';
@@ -13,9 +13,9 @@ import {
     raceAbilities,
     unitAbilities,
 } from '@/lib/utils/abilities/read';
-import type { Actor } from '@/lib/utils/api/actor';
-import { NEED } from '@/lib/utils/api/need';
-import { localeOrRequest } from '@/lib/utils/api/translate-error';
+import type { Actor } from '@/lib/utils/api/access/actor';
+import { NEED } from '@/lib/utils/api/access/need';
+import { localeOrRequest } from '@/lib/utils/api/response/translate-error';
 import { armorStatsFromRow } from '@/lib/utils/artifacts/armor-stats';
 import {
     isWeaponSlot,
@@ -26,9 +26,9 @@ import { refKindsOf } from '@/lib/utils/content/import/kinds';
 import { recordToCells } from '@/lib/utils/content/import/mapping';
 import { toCsv } from '@/lib/utils/content/import/table';
 import { itemStatsFromRow } from '@/lib/utils/items/item-row';
-import { flattenStoredColumns } from '@/lib/utils/rules/systems/column-view';
+import { flattenStoredColumns } from '@/lib/utils/rules/systems/columns/column-view';
 import type { IdName } from '@/types/common';
-import type { ImportKind, ImportRecord } from '@/types/content-import';
+import type { ImportKind, ImportRecord } from '@/types/content/import';
 
 export type ExportDeps = {
     loadRecords(campaignId: string, kind: ImportKind): Promise<ImportRecord[]>;

@@ -30,7 +30,7 @@ vi.mock('@/lib/hooks/spells', async (importOriginal) => ({
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 import { useSpellBook } from '@/lib/hooks/battle/spells/useSpellBook';
 import { textOf } from '@/lib/i18n/test/text';
-import type { BattleAction } from '@/types/battle-actions';
+import type { BattleAction } from '@/types/battle/actions';
 
 describe('useSpellBook: пауза на вибір крита ДМ', () => {
     it('очікування без результату, після зняття pending — результат з нових записів журналу', async () => {

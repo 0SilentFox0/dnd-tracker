@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { importOrder } from '../lib/import-order';
+import { importOrder } from '@/scripts/templates/lib/import/order';
 
 describe('importOrder', () => {
     it('puts a kind after the kinds it links to, keeping the given order otherwise', () => {

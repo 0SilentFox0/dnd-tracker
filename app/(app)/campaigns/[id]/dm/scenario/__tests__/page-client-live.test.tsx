@@ -160,7 +160,7 @@ vi.mock('@/lib/hooks/audio', () => ({
     usePlayerAudio: () => ({ state: null, dm: null }),
 }));
 vi.mock('@/lib/hooks/show', async () => ({
-    useShowKeys: (await import('@/lib/hooks/show/useShowKeys')).useShowKeys,
+    useShowKeys: (await import('@/lib/hooks/show/playback/useShowKeys')).useShowKeys,
     useShowAudioHost: () => ({}),
     usePusherShowSync: () => {},
     useDeck: () => ({}),

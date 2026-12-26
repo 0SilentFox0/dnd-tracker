@@ -21,7 +21,7 @@ import type {
     SaveEndsResult,
 } from '@/lib/utils/systems-kit/battle';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 import type { LogLine } from '@/types/text';
 
 interface Rolled {

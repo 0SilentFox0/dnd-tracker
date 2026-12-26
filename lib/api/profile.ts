@@ -1,5 +1,5 @@
 import { request } from '@/lib/api/client';
-import type { SlideUploadTicket } from '@/types/show';
+import type { SlideUploadTicket } from '@/types/media/show';
 
 export const profileApi = {
     avatarTicket: (contentType: string) =>

@@ -4,9 +4,9 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
 import { QueryState } from '@/components/common/states';
-import { GRAPH_TYPE_STYLE } from '@/lib/constants/scenario-graph';
+import { GRAPH_TYPE_STYLE } from '@/lib/constants/campaign/scenario-graph';
 import { useScenarioIndex } from '@/lib/hooks/scenario';
-import { mentionHref } from '@/lib/utils/scenario/mention-href';
+import { mentionHref } from '@/lib/utils/scenario/mentions/mention-href';
 import { sceneEntityGroups } from '@/lib/utils/scenario/scene-entities';
 
 export function SceneEntities({

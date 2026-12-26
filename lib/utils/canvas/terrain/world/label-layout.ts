@@ -1,4 +1,4 @@
-import type { TerrainLabel } from '@/types/terrain';
+import type { TerrainLabel } from '@/types/maps/terrain';
 
 export interface LabelPlacement {
     dx: number;

@@ -6,7 +6,7 @@ import type { Point } from './layer-gestures';
 import type { ZoneDraftState } from './zone-gestures';
 
 import { useReducedMotion } from '@/lib/hooks/common';
-import type { Zone, ZoneShape } from '@/types/show-layers';
+import type { Zone, ZoneShape } from '@/types/media/show-layers';
 
 export type ZonePicker = { at: Point; zone?: Zone };
 

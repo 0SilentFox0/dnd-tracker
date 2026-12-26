@@ -1,7 +1,7 @@
 import { QueryClient, type QueryKey } from '@tanstack/react-query';
 import { describe, expect, it } from 'vitest';
 
-import type { ContentKind } from '@/lib/constants/content-kinds';
+import type { ContentKind } from '@/lib/constants/content/kinds';
 import { artifactKeys } from '@/lib/hooks/artifacts/keys';
 import { importInvalidateKeys } from '@/lib/hooks/content-import/keys';
 import { spellKeys } from '@/lib/hooks/spells/keys';

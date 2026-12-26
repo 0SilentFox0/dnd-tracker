@@ -1,5 +1,4 @@
 import { hasCreatureTrait } from '../traits/creature';
-import { engagedFoes, engagementJournal } from './engagement';
 import { participantStats } from './participant';
 
 import {
@@ -10,6 +9,7 @@ import {
 } from '@/lib/utils/battle/kit';
 import { rollDie } from '@/lib/utils/common/dice';
 import type { DamagedHook } from '@/lib/utils/rules/systems/types';
+import { engagedFoes, engagementJournal } from '@/systems/wfrp/rules/combat/movement/engagement';
 
 const CORROSIVE_TYPE = 'corrosive-blood';
 

@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 
 import { abilitySaveError, useAbilityValidity } from '@/lib/hooks/abilities';
 import { useConfirm, useFormGuard } from '@/lib/hooks/common';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import type { ArmorStats } from '@/lib/utils/artifacts/armor-stats';
 import {
     type ArtifactFormState,
@@ -13,7 +13,7 @@ import {
     buildArtifactPayload,
 } from '@/lib/utils/artifacts/artifact-form';
 import type { WeaponStats } from '@/lib/utils/artifacts/weapon-stats';
-import { jsonEqual } from '@/lib/utils/common/stable-stringify';
+import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
 import type { ItemStats } from '@/lib/utils/items/item-stats';
 
 interface UseArtifactFormOptions {

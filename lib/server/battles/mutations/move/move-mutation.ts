@@ -19,7 +19,7 @@ import { runTurnHooks } from '@/lib/utils/battle/turn/hooks';
 import { rngOf } from '@/lib/utils/common/rng';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 type ModeMove = (
     ctx: BattleMutationContext,

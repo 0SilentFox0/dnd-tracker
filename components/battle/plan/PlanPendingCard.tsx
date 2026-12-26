@@ -7,8 +7,8 @@ import { HudButton } from '@/components/hud';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { usePlanPendingQueue } from '@/lib/hooks/battles';
-import { translateIssue } from '@/lib/i18n/translate-issue';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
+import { translateIssue } from '@/lib/i18n/translate/translate-issue';
 
 export function PlanPendingCard({
     campaignId,

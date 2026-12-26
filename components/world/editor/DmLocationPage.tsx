@@ -4,7 +4,7 @@ import { MarkerNotesTab, MarkerSettingsTab } from './panels/MarkerPageTabs';
 import { useWorldEditorContext } from './WorldEditorContext';
 
 import { LocationPagePanel } from '@/components/world/location/LocationPagePanel';
-import type { WorldMarker } from '@/types/world';
+import type { WorldMarker } from '@/types/campaign/world';
 
 export function DmLocationPage({
     marker,

@@ -3,8 +3,8 @@ import { describe, expect, it, vi } from 'vitest';
 import {
     contentDeleteCascades,
     contentDependencies,
-} from '@/lib/server/assistant/actions/content-dependencies';
-import { snapshotHash } from '@/lib/server/assistant/actions/content-snapshot';
+} from '@/lib/server/assistant/actions/content/dependencies';
+import { snapshotHash } from '@/lib/server/assistant/actions/content/snapshot';
 
 // The current bundle contains optional SetNull relations. Exercise the remaining
 // DMMF branches with synthetic metadata, without changing Prisma or the DB.

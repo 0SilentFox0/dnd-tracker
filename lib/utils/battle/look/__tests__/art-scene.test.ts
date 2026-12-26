@@ -8,8 +8,8 @@ import { deriveMechanics } from '@/lib/utils/battle/map-art';
 import { decodeFloors } from '@/lib/utils/battle/map-art/floors';
 import { CHUNK_SIDE } from '@/lib/utils/battle/map-storage/chunk-key';
 import { emptyMaze } from '@/lib/utils/battle/modes/maze/constants';
-import { shapeCells } from '@/lib/utils/battle/modes/maze/shape';
-import type { BattleMapConfig, MapLook } from '@/types/battle-grid';
+import { shapeCells } from '@/lib/utils/battle/modes/maze/generation/shape';
+import type { BattleMapConfig, MapLook } from '@/types/battle/grid';
 
 const cellCode = (scene: ReturnType<typeof mapToArtScene>, x: number, y: number) => {
     const chunk = decodeFloors(scene.floors)[

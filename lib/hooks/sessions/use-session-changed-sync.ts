@@ -7,7 +7,7 @@ import { sessionKeys } from './keys';
 import { useSessionUser } from '@/lib/hooks/auth';
 import { usePusherChannel } from '@/lib/hooks/common';
 import { notifyChannelName, SESSION_CHANGED_EVENT } from '@/lib/pusher/channels';
-import type { SessionChangedEvent } from '@/types/sessions';
+import type { SessionChangedEvent } from '@/types/campaign/sessions';
 
 const isSessionChanged = (data: unknown): data is SessionChangedEvent =>
     typeof data === 'object' &&

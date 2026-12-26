@@ -5,7 +5,7 @@ import { trait } from './fixtures';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
-import { deniesAdvantage } from '@/systems/wfrp/rules/combat/deny-advantage';
+import { deniesAdvantage } from '@/systems/wfrp/rules/combat/maneuvers/deny-advantage';
 import { wfrpAbilitiesOf } from '@/systems/wfrp/rules/combat/participant';
 import { canonRules } from '@/systems/wfrp/rules/combat/resolve-attack/__tests__/fixtures';
 import { buildAttackSetup } from '@/systems/wfrp/rules/combat/resolve-attack/setup';

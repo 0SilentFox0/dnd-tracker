@@ -7,7 +7,7 @@ import { LampMarkers } from './LampMarkers';
 
 import type { LookEditing } from '@/lib/hooks/battle';
 import { cellPolygon, parseCellKey } from '@/lib/utils/battle/grid';
-import type { GridKind } from '@/types/battle-grid';
+import type { GridKind } from '@/types/battle/grid';
 
 export const LookLayer = memo(function LookLayer({
     grid,

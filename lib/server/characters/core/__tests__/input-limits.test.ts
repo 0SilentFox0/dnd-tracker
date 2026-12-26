@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest';
 
 import { updateInventorySchema } from '../../operations/inventory-schema';
 
-import { ITEM_LIMITS } from '@/lib/constants/artifacts';
-import { createCharacterSchema } from '@/lib/server/characters/core/create-character-schema';
-import { updateCharacterSchema } from '@/lib/server/characters/core/update-character-schema';
+import { ITEM_LIMITS } from '@/lib/constants/content/artifacts';
+import { createCharacterSchema } from '@/lib/server/characters/core/input/create-character-schema';
+import { updateCharacterSchema } from '@/lib/server/characters/core/input/update-character-schema';
 import { normalizeItems } from '@/lib/utils/inventory/items';
-import type { SpecialItem } from '@/types/inventory';
+import type { SpecialItem } from '@/types/characters/inventory';
 
 const CREATE = { name: 'Hero', type: 'player', controlledBy: 'u1' };
 

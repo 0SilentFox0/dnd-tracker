@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { type MediaHandle, useDriftSync } from './useDriftSync';
 
 import { toMediaUrl } from '@/lib/utils/common/image-url';
-import type { BattleAudioState } from '@/types/audio';
+import type { BattleAudioState } from '@/types/media/audio';
 
 export interface MediaSyncInput {
     src: string | null;

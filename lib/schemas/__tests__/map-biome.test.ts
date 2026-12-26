@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { battleMapObject } from '../battle-map-config';
-
+import { battleMapObject } from '@/lib/schemas/maps/battle-map-config';
 import { EffectSchema } from '@/lib/utils/abilities/schema';
 
 const map = { cols: 10, rows: 10, background: null, opacity: 1 };

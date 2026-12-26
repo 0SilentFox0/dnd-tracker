@@ -4,13 +4,13 @@ import { useTranslations } from 'next-intl';
 
 import { HudSection } from '@/components/hud/form';
 import { HudCard } from '@/components/hud/page';
-import { useText } from '@/lib/i18n/use-text';
+import { useText } from '@/lib/i18n/react/use-text';
 import type {
     BalanceHint,
     FairScaling,
     PartyPower,
 } from '@/lib/utils/battle/balance';
-import { mult, round1 } from '@/lib/utils/common/format';
+import { mult, round1 } from '@/lib/utils/common/format/format';
 import type { LogLine } from '@/types/text';
 
 function Stat({

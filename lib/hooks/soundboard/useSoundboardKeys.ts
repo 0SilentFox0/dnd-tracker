@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react';
 
 import { shortcutBlocked } from '@/lib/hooks/common';
-import type { LibrarySound } from '@/types/soundboard';
+import type { LibrarySound } from '@/types/media/soundboard';
 
 export function useSoundboardKeys(
     pads: (LibrarySound | null)[] | null,

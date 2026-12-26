@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 
 import { SlideThumb } from '@/components/show/SlideThumb';
 import { clamp } from '@/lib/utils/common/clamp';
-import type { Slide } from '@/types/show';
+import type { Slide } from '@/types/media/show';
 
 type Point = { x: number; y: number };
 

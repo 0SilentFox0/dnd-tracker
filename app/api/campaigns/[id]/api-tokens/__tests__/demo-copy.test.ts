@@ -27,7 +27,7 @@ vi.mock('@/lib/auth', () => ({ getSessionUserId: hoisted.session }));
 vi.mock('@/lib/db', () => ({
     prisma: { campaign: { findUnique: hoisted.findCampaign } },
 }));
-vi.mock('@/lib/ai/api-tokens', () => ({
+vi.mock('@/lib/ai/mcp/api-tokens', () => ({
     createApiToken: hoisted.createApiToken,
     rotateApiToken: hoisted.rotateApiToken,
     listApiTokens: vi.fn(),

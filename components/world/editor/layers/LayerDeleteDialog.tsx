@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import { Button } from '@/components/ui/button';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
-import type { DeleteWorldLayerMode } from '@/types/world';
+import type { DeleteWorldLayerMode } from '@/types/campaign/world';
 
 interface LayerDeleteDialogProps {
     open: boolean;

@@ -1,5 +1,5 @@
-import { RouteScope } from '@/lib/i18n/route-scope';
-import { dmSectionLayout } from '@/lib/server/campaigns/dm-section-layout';
+import { RouteScope } from '@/lib/i18n/scopes/route-scope';
+import { dmSectionLayout } from '@/lib/server/campaigns/pages/dm-section-layout';
 
 const Section = dmSectionLayout('classes');
 

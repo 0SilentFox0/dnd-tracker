@@ -1,6 +1,5 @@
 import { z } from 'zod';
 
-import { engagedFoes, engagementJournal } from '../../rules/combat/engagement';
 import { withMomentum } from '../../rules/combat/momentum';
 import { applyWfrpConditionTo } from '../../rules/conditions/apply';
 import { editionOf } from '../../rules/edition';
@@ -20,6 +19,7 @@ import {
 } from '@/lib/utils/battle/kit';
 import { rngOf } from '@/lib/utils/common/rng';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
+import { engagedFoes, engagementJournal } from '@/systems/wfrp/rules/combat/movement/engagement';
 
 export const fleeSchema = z
     .object({ participantId: z.string().min(1) })

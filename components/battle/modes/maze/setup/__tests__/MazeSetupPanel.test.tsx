@@ -6,7 +6,7 @@ import { MazeSetupPanel } from '../MazeSetupPanel';
 
 import '@/lib/test/install-systems';
 import { DEFAULT_MAP_BACKGROUND } from '@/lib/constants/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 afterEach(cleanup);
 

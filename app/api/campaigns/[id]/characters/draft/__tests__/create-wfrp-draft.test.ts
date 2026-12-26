@@ -2,13 +2,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { prisma } from '@/lib/db';
 import { lockPlayerDrafts } from '@/lib/server/characters/draft-lock';
-import { resolveAvatarForPersistence } from '@/lib/supabase/avatar-storage';
+import { resolveAvatarForPersistence } from '@/lib/supabase/storage/avatar-storage';
 import * as apiAuth from '@/lib/utils/api/api-auth';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 
-vi.unmock('@/lib/i18n/translator');
+vi.unmock('@/lib/i18n/translate/translator');
 vi.mock('@/lib/utils/api/api-auth', () => ({ requireCampaignAccess: vi.fn() }));
-vi.mock('@/lib/supabase/avatar-storage', () => ({
+vi.mock('@/lib/supabase/storage/avatar-storage', () => ({
     resolveAvatarForPersistence: vi.fn(async (a: string | undefined) => ({
         ok: true,
         avatar: a,

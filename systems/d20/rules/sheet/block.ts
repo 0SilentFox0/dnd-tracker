@@ -2,7 +2,7 @@ import { d20HalfProficiency } from './half-proficiency';
 import { abilityLines, armorTotal, checkBonus } from './lines';
 
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
-import { effectiveSkillLevels } from '@/lib/constants/skill-levels';
+import { effectiveSkillLevels } from '@/lib/constants/characters/skill-levels';
 import { getAbilityModifier } from '@/lib/utils/common/calculations';
 import type {
     SheetBlock,

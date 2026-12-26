@@ -2,7 +2,7 @@ import {
     deleteWorldMapHandler,
     getWorldMapHandler,
     updateWorldMapHandler,
-} from '@/lib/server/world/map-handlers';
+} from '@/lib/server/world/map/handlers';
 
 type Params = { params: Promise<{ id: string; mapId: string }> };
 

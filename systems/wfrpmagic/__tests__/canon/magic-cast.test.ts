@@ -8,7 +8,7 @@ import type { SpellMagic } from '@/lib/utils/spells/model/schema';
 import { bookExample } from '@/systems/wfrp/__tests__/canon/book-example';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics';
 import { wfrpAbilitiesOf } from '@/systems/wfrp/rules/combat/participant';
-import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune';
+import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune/fortune';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { ACTION_SLOT } from '@/systems/wfrp/rules/slots';
 import { wfrpState } from '@/systems/wfrp/rules/state';
@@ -19,7 +19,7 @@ import { caster } from '@/systems/wfrpmagic/rules/__tests__/fixtures';
 import { armourSl } from '@/systems/wfrpmagic/rules/armour';
 import { wfrpCastTest } from '@/systems/wfrpmagic/rules/cast-test';
 import { wfrpMiscast } from '@/systems/wfrpmagic/rules/miscast';
-import { OVERCAST_COLUMNS } from '@/systems/wfrpmagic/rules/overcast';
+import { OVERCAST_COLUMNS } from '@/systems/wfrpmagic/rules/overcast/overcast';
 import { magicState, withMagicState } from '@/systems/wfrpmagic/rules/state';
 
 const rulesOf = (preset: 'legacy' | 'canon5e'): Ruleset =>

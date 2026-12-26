@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { FocusPicker } from '../FocusPicker';
 
-vi.mock('@/components/common/entity/OptimizedImage', () => ({
+vi.mock('@/components/common/entity/images/OptimizedImage', () => ({
     OptimizedImage: () => null,
 }));
 

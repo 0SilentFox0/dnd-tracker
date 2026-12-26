@@ -5,7 +5,7 @@ import {
     createSessionSchema,
     updateEnemySchema,
     updateSessionSchema,
-} from '@/lib/schemas/world';
+} from '@/lib/schemas/campaign/world';
 
 describe('createSessionSchema', () => {
     it('accepts a name with optional fields', () => {

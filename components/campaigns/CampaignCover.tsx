@@ -1,4 +1,4 @@
-import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
+import { OptimizedImage } from '@/components/common/entity/images/OptimizedImage';
 
 const DEFAULT_CAMPAIGN_COVER = '/example-demo/maps/grove-cover.webp';
 

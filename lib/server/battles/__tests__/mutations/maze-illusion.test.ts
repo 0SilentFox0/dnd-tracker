@@ -15,9 +15,9 @@ import {
     mazeMap,
     withMap,
 } from '@/lib/utils/battle/modes/maze/__tests__/fixtures';
-import { pruneIllusion } from '@/lib/utils/battle/modes/maze/illusion';
-import { illusionPairs } from '@/lib/utils/battle/modes/maze/illusion';
 import { MAZE_TEXTS } from '@/lib/utils/battle/modes/maze/texts';
+import { pruneIllusion } from '@/lib/utils/battle/modes/maze/visibility/illusion';
+import { illusionPairs } from '@/lib/utils/battle/modes/maze/visibility/illusion';
 import type {
     BattleMutationContext,
     PipelineDeps,
@@ -27,7 +27,7 @@ import type {
     NewBattleEvent,
     ScenePatch,
 } from '@/lib/utils/battle/store/types';
-import type { IllusionPair, MazeConfig } from '@/types/battle-grid';
+import type { IllusionPair, MazeConfig } from '@/types/battle/grid';
 
 const hero2 = participant('hero2', { controlledBy: 'user-2' });
 

@@ -4,12 +4,12 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import { sourceSyncQuerySchema } from '@/lib/schemas';
 import { operationRoute } from '@/lib/server/content/content-routes';
 import { parseInput } from '@/lib/server/content/errors';
-import { CONTENT_OPERATIONS } from '@/lib/server/content/operations';
+import { CONTENT_OPERATIONS } from '@/lib/server/content/operations/operations';
 import {
     applySource,
     getSourceDiff,
 } from '@/lib/server/templates/sync/service';
-import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/cache-headers';
+import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/response/cache-headers';
 
 export const GET = operationRoute(
     CONTENT_OPERATIONS['source.diff'],

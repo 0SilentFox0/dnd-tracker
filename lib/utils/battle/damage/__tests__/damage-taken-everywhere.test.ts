@@ -5,9 +5,9 @@ import {
     makeParticipant,
     resolved,
 } from '@/lib/utils/abilities/__tests__/fixtures';
-import { applyFireWave } from '@/lib/utils/battle/attack/process/fire-wave';
+import { applyFireWave } from '@/lib/utils/battle/attack/process/hit/fire-wave';
 import { judge } from '@/lib/utils/battle/attack/process/judge';
-import { hazardHit } from '@/lib/utils/battle/grid/hazard';
+import { hazardHit } from '@/lib/utils/battle/grid/obstacles/hazard';
 import { maneuverResult, strikeAll } from '@/lib/utils/battle/maneuvers/strike';
 import { resolvePendingHits } from '@/lib/utils/battle/spell/pending-hits';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';

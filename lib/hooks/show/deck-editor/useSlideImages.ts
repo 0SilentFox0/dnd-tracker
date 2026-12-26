@@ -3,15 +3,14 @@
 import { type Dispatch, useCallback } from 'react';
 import { useTranslations } from 'next-intl';
 
-import type { useSlideUpload } from '../useSlideUpload';
-
-import { SLIDE_MAX_EDGE_PX } from '@/lib/constants/show';
+import { SLIDE_MAX_EDGE_PX } from '@/lib/constants/media/show';
 import { useNotify } from '@/lib/hooks/common';
-import { imageSizeOf, loadImage } from '@/lib/utils/common/image-decode';
-import { fitWithin } from '@/lib/utils/common/image-resize';
+import type { useSlideUpload } from '@/lib/hooks/show/slides/useSlideUpload';
+import { imageSizeOf, loadImage } from '@/lib/utils/common/browser/image-decode';
+import { fitWithin } from '@/lib/utils/common/browser/image-resize';
 import type { DeckDraftAction } from '@/lib/utils/show/deck-draft';
 import { isUnsupportedSlideFile } from '@/lib/utils/show/deck-files';
-import type { Slide } from '@/types/show';
+import type { Slide } from '@/types/media/show';
 
 const sizeOf = (source: File | string) =>
     typeof source === 'string'

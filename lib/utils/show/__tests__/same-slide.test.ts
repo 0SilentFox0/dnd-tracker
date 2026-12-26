@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { sameSlideContent } from '../same-slide';
 
-import type { Slide } from '@/types/show';
+import type { Slide } from '@/types/media/show';
 
 const base: Slide = { id: 'slide-0001', imageUrl: 'https://x/a.webp' };
 

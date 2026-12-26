@@ -7,8 +7,8 @@ import type {
     Edition,
 } from '@/lib/server/systems/kit/compendium';
 import { clamp } from '@/lib/utils/common/clamp';
-import { array, num, object, str } from '@/lib/utils/common/json-read';
-import type { UnitSpellcasting } from '@/types/units';
+import { array, num, object, str } from '@/lib/utils/common/records/json-read';
+import type { UnitSpellcasting } from '@/types/content/units';
 
 interface Grant {
     name: string;

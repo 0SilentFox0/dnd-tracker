@@ -8,9 +8,9 @@ import { setAutoMentionIndex } from './auto-mention';
 import { buildExtensions } from './extensions';
 import { setContentKeepingCaret } from './keep-caret';
 
-import { jsonEqual } from '@/lib/utils/common/stable-stringify';
-import type { AutoMentionIndex } from '@/lib/utils/scenario/auto-mentions';
-import type { MentionOption, RichDoc } from '@/types/scenario';
+import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
+import type { AutoMentionIndex } from '@/lib/utils/scenario/mentions/auto-mentions';
+import type { MentionOption, RichDoc } from '@/types/campaign/scenario';
 
 export type MentionSources = {
     search: (q: string) => Promise<MentionOption[]>;

@@ -1,14 +1,14 @@
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import { fogModeOf } from '@/lib/utils/battle/fog/participant-visibility';
 import { occupiesCells } from '@/lib/utils/battle/grid/occupancy';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
 import { hasMapMode } from '@/lib/utils/battle/modes/registry';
-import { canInteract, isOffMap } from '@/lib/utils/battle/participant/off-map';
+import { canInteract, isOffMap } from '@/lib/utils/battle/participant/presence/off-map';
 import { isBlindTarget } from '@/lib/utils/battle/vision/invisible';
 import { isDimmed } from '@/lib/utils/battle/vision/lit-sees';
 import { LIGHT_TEXTS } from '@/lib/utils/battle/vision/texts';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, BattleMapState } from '@/types/battle-grid';
+import type { BattleMapConfig, BattleMapState } from '@/types/battle/grid';
 import type { LogLine } from '@/types/text';
 
 export const IN_FOG = textRef('battleWizards.spell.cast.inFog');

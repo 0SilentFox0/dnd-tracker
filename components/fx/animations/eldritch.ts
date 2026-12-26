@@ -9,10 +9,10 @@ import {
     perTick,
     rand,
 } from '@/components/fx/runtime/geometry';
+import { streakBurst } from '@/components/fx/runtime/particles/streaks';
 import { emit, flash, ring } from '@/components/fx/runtime/primitives';
 import { perTarget } from '@/components/fx/runtime/recipes';
 import { show, type Stage, tween, wait } from '@/components/fx/runtime/stage';
-import { streakBurst } from '@/components/fx/runtime/streaks';
 import { glow, sprite } from '@/components/fx/runtime/texture';
 import { ARCHETYPE_FX } from '@/lib/utils/battle/fx';
 

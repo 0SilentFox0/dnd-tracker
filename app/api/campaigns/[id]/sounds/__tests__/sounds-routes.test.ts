@@ -2,11 +2,11 @@ import { NextResponse } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { POST } from '@/app/api/campaigns/[id]/sounds/play/route';
-import { PLAY_RATE_LIMIT } from '@/lib/constants/soundboard';
+import { PLAY_RATE_LIMIT } from '@/lib/constants/media/soundboard';
 import * as store from '@/lib/server/soundboard/library-store';
 import { publishSoundPlay } from '@/lib/server/soundboard/publish-play';
 import * as apiAuth from '@/lib/utils/api/api-auth';
-import { checkRateLimit } from '@/lib/utils/api/rate-limit';
+import { checkRateLimit } from '@/lib/utils/api/request/rate-limit';
 
 vi.mock('next/server', async (orig) => ({
     ...(await orig<typeof import('next/server')>()),
@@ -21,8 +21,8 @@ vi.mock('@/lib/server/soundboard/library-store', () => ({
 vi.mock('@/lib/server/soundboard/publish-play', () => ({
     publishSoundPlay: vi.fn(),
 }));
-vi.mock('@/lib/utils/api/rate-limit', async (orig) => ({
-    ...(await orig<typeof import('@/lib/utils/api/rate-limit')>()),
+vi.mock('@/lib/utils/api/request/rate-limit', async (orig) => ({
+    ...(await orig<typeof import('@/lib/utils/api/request/rate-limit')>()),
     checkRateLimit: vi.fn(),
 }));
 

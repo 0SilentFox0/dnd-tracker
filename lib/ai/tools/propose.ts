@@ -6,8 +6,8 @@ import 'server-only';
 import {
     assistantRequestIdSchema,
     proposeScenarioEditSchema,
-} from '@/lib/schemas/ai';
-import { dispatchAction } from '@/lib/server/assistant/execute';
+} from '@/lib/schemas/ai/ai';
+import { dispatchAction } from '@/lib/server/assistant/execution/execute';
 
 export const proposeScenarioEditTool = defineTool({
     name: 'propose_scenario_edit',

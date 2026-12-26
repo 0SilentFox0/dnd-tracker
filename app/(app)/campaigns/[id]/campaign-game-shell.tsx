@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
 
 import { GameShell } from '@/components/layout/GameShell';
-import { getRequestLocale } from '@/lib/i18n/request-locale';
-import { getTranslator } from '@/lib/i18n/translator';
+import { getRequestLocale } from '@/lib/i18n/locale/request-locale';
+import { getTranslator } from '@/lib/i18n/translate/translator';
 import type { requireCampaignMember } from '@/lib/server/campaigns/access';
-import { readPlayerNavState } from '@/lib/server/campaigns/dashboard';
+import { readPlayerNavState } from '@/lib/server/campaigns/pages/dashboard';
 import {
     campaignGameNavigation,
     campaignSectionContext,

@@ -24,7 +24,7 @@ vi.mock('@/lib/hooks/battle', () => ({
     })(),
     isSystemActionPending: (_a: unknown, key: string) => key === 'crit-choice',
 }));
-vi.mock('@/lib/utils/battle/attack/crit-rules', () => ({
+vi.mock('@/lib/utils/battle/attack/crit/rules', () => ({
     critCatalogOf: catalogOf,
 }));
 

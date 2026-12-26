@@ -2,7 +2,7 @@ import { BattleStatus } from '@/lib/constants/battle';
 import type { BattleDb } from '@/lib/utils/battle/store/types';
 import type { Ruleset } from '@/lib/utils/rules';
 import { parseRulesCached } from '@/lib/utils/rules/schema';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const CACHE_LIMIT = 16;
 

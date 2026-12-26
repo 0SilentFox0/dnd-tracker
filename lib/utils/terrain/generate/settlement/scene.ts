@@ -4,7 +4,7 @@ import type { LocationGenParams, SettlementNames } from '@/lib/utils/terrain/gen
 import { createMaskSet, type MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { emptyLocationScene, settlementSize } from '@/lib/utils/terrain/settlement/scene';
 import { worldMaskSize } from '@/lib/utils/terrain/world-size';
-import type { GenerateRequest, TerrainScene } from '@/types/terrain';
+import type { GenerateRequest, TerrainScene } from '@/types/maps/terrain';
 
 // The short edge snaps to 10 su so a preview and the full-size scene (aspects differ by rounding) generate the same model.
 function modelSize(choice: SettlementSizeId, scene: { w: number; h: number }): { w: number; h: number } {

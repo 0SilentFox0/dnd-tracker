@@ -4,7 +4,7 @@ import type {
     ASSISTANT_CONFIRMATION_REASONS,
     ASSISTANT_EFFECT_STATUSES,
     ASSISTANT_INTENT_STATUSES,
-} from '@/lib/constants/assistant';
+} from '@/lib/constants/platform/assistant';
 // Public DTOs have no stored action payload, origin token identity or credentials.
 export type JsonValue = Prisma.JsonValue;
 

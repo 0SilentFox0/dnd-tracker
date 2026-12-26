@@ -1,7 +1,7 @@
 import { describeEffect } from '@/lib/utils/abilities/registry/effects';
 import { targetingFacetKey } from '@/lib/utils/spells/model/labels';
-import type { SpellForReference } from '@/types/info-reference';
-import type { SpellFormData, SpellRules } from '@/types/spells';
+import type { SpellForReference } from '@/types/content/info-reference';
+import type { SpellFormData, SpellRules } from '@/types/content/spells';
 
 function rulesOf(data: SpellFormData): SpellRules {
     return {

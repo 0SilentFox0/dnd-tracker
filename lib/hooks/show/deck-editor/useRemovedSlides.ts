@@ -3,9 +3,9 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { MAX_SLIDES_PER_DECK } from '@/lib/constants/show';
+import { MAX_SLIDES_PER_DECK } from '@/lib/constants/media/show';
 import { useToasts } from '@/lib/hooks/common';
-import type { Slide } from '@/types/show';
+import type { Slide } from '@/types/media/show';
 
 export function useRemovedSlides(slides: Slide[], revision: number) {
     const te = useTranslations('showEditor');

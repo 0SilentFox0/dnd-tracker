@@ -7,10 +7,10 @@ import {
 } from '@/lib/constants/characters';
 import { backgroundFields } from '@/lib/utils/characters/picks';
 import { type SkillLevel } from '@/lib/utils/characters/skills';
-import { changedFields } from '@/lib/utils/common/changed-fields';
+import { changedFields } from '@/lib/utils/common/records/changed-fields';
 import type { HeroFormRules } from '@/lib/utils/rules/systems/types';
 import type { Character, CharacterFormData } from '@/types/characters';
-import type { SpellSlotProgression } from '@/types/races';
+import type { SpellSlotProgression } from '@/types/content/races';
 
 interface SlotDefaults {
     raceProgression?: SpellSlotProgression[];

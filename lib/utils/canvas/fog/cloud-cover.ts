@@ -1,7 +1,7 @@
 import { DEFAULT_FOG_PALETTE, type FogPalette } from './cloud-texture';
 
 import { clamp } from '@/lib/utils/common/clamp';
-import { smoothUnit } from '@/lib/utils/common/easing';
+import { smoothUnit } from '@/lib/utils/common/geometry/easing';
 
 const BINS = 128;
 

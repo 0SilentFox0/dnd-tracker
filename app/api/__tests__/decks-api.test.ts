@@ -4,8 +4,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
-import * as imageStorage from '@/lib/supabase/image-storage';
-import * as storage from '@/lib/supabase/scene-slide-storage';
+import * as imageStorage from '@/lib/supabase/storage/image-storage';
+import * as storage from '@/lib/supabase/storage/scene-slide-storage';
 import * as apiAuth from '@/lib/utils/api/api-auth';
 
 const trigger = vi.hoisted(() => vi.fn(async () => undefined));
@@ -28,7 +28,7 @@ vi.mock('@/lib/utils/api/api-auth', () => {
         requireDM: vi.fn((id: string) => requireDM(id)),
     };
 });
-vi.mock('@/lib/supabase/scene-slide-storage', () => ({
+vi.mock('@/lib/supabase/storage/scene-slide-storage', () => ({
     removeSlideFiles: vi.fn(async () => undefined),
     createSlideUploadTicket: vi.fn(),
     ensureSlidesBucket: vi.fn(async () => ({ ok: true })),
@@ -37,7 +37,7 @@ vi.mock('@/lib/utils/common/image-url', async (original) => ({
     ...(await original<object>()),
     isHostedOnProjectStorage: (u: string) => u.includes('.supabase.co/'),
 }));
-vi.mock('@/lib/supabase/image-storage', () => ({
+vi.mock('@/lib/supabase/storage/image-storage', () => ({
     resolveImageForPersistence: vi.fn(async () => ({
         ok: true,
         value: 'https://p.supabase.co/storage/v1/object/public/scene-slides/c1/mirrored.png',

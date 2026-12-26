@@ -3,9 +3,9 @@
 import { type CSSProperties, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { EntityIcon } from '@/components/common/entity/EntityIcon';
-import { ImageZoomDialog } from '@/components/common/entity/ImageZoomDialog';
-import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
+import { EntityIcon } from '@/components/common/entity/images/EntityIcon';
+import { ImageZoomDialog } from '@/components/common/entity/images/ImageZoomDialog';
+import { OptimizedImage } from '@/components/common/entity/images/OptimizedImage';
 import { HudButton } from '@/components/hud';
 import { cn } from '@/lib/utils';
 import { toMediaUrl } from '@/lib/utils/common/image-url';

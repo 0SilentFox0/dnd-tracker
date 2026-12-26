@@ -13,7 +13,7 @@ import {
     SCALE_MIN,
     TARGET_ROUNDS,
     TIER_CEILING_QUANTILE,
-} from '@/lib/constants/battle-balance';
+} from '@/lib/constants/battle/balance';
 import { clamp } from '@/lib/utils/common/clamp';
 
 export interface UnitScale {

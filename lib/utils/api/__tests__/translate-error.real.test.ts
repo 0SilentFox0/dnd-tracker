@@ -1,12 +1,11 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { translateErrorBody } from '../translate-error';
-
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { MAX_TRACKS_PER_CAMPAIGN } from '@/lib/constants/music';
-import { getTranslator, type Translator } from '@/lib/i18n/translator';
+import { MAX_TRACKS_PER_CAMPAIGN } from '@/lib/constants/media/music';
+import { getTranslator, type Translator } from '@/lib/i18n/translate/translator';
+import { translateErrorBody } from '@/lib/utils/api/response/translate-error';
 
-vi.unmock('@/lib/i18n/translator');
+vi.unmock('@/lib/i18n/translate/translator');
 
 let en: Translator;
 
@@ -15,7 +14,7 @@ let uk: Translator;
 beforeAll(async () => {
     const { getTranslator: real } = await vi.importActual<{
         getTranslator: typeof getTranslator;
-    }>('@/lib/i18n/translator');
+    }>('@/lib/i18n/translate/translator');
 
     en = await real('en');
     uk = await real('uk');

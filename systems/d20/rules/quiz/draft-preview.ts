@@ -2,7 +2,7 @@ import { previewScores } from './preview-scores';
 
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
 import type { DraftInput } from '@/types/characters';
-import type { HeroPreview } from '@/types/quiz';
+import type { HeroPreview } from '@/types/characters/quiz';
 
 export const buildDraftPreview = (
     draft: DraftInput,

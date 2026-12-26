@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 
 import { Input } from '@/components/ui/input';
-import { LAYER_TEXT_MAX } from '@/lib/constants/show';
+import { LAYER_TEXT_MAX } from '@/lib/constants/media/show';
 import type { LayerEditing } from '@/lib/hooks/show';
 
 export function TextShapeEditor({ edit }: { edit: LayerEditing }) {

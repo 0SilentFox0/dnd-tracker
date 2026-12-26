@@ -11,7 +11,7 @@ import { describeCharacterLog } from '@/lib/utils/characters/resources/describe-
 import { parseRules } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
 import { buildSessionSummary } from '@/lib/utils/sessions/summary';
-import type { SessionStartState, SessionSummary } from '@/types/sessions';
+import type { SessionStartState, SessionSummary } from '@/types/campaign/sessions';
 
 export async function buildAndStoreSummary(
     sessionId: string

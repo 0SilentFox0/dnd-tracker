@@ -10,7 +10,7 @@ import {
     spellToForm,
     withSpellMagic,
 } from '@/lib/utils/spells/model/form';
-import type { Spell } from '@/types/spells';
+import type { Spell } from '@/types/content/spells';
 
 const row: Spell = {
     id: 's1',

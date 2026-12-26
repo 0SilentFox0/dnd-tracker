@@ -2,10 +2,10 @@ import { NextResponse } from 'next/server';
 
 import { getSessionUserId } from '@/lib/auth';
 import { API_ERRORS, type ApiErrorKey } from '@/lib/constants/api-errors';
-import { CampaignRole } from '@/lib/constants/campaigns';
+import { CampaignRole } from '@/lib/constants/campaign/campaigns';
 import { prisma } from '@/lib/db';
 import { createClient } from '@/lib/supabase/server';
-import { errorResponse } from '@/lib/utils/api/api-response';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
 import type { Ruleset } from '@/lib/utils/rules';
 import { parseRulesCached } from '@/lib/utils/rules/schema';
 

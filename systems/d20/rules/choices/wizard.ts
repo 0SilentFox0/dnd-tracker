@@ -10,7 +10,7 @@ import { pendingCount, resolvedPickCount } from '@/systems/d20/rules/choices/pen
 import type { ChoicesState } from '@/systems/d20/types/choices';
 import type { Choice } from '@/systems/d20/types/choices';
 import type { WalkRefs } from '@/systems/d20/types/owners';
-import type { ChoicePick, Picks } from '@/types/picks';
+import type { ChoicePick, Picks } from '@/types/characters/picks';
 
 export type StepSource = {
     owner: 'race' | 'background' | 'backgroundFeat' | 'class' | 'feat';

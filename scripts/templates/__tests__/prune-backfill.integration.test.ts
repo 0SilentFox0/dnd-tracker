@@ -30,8 +30,9 @@ vi.mock('@/lib/cache/tags', async (orig) => ({
 }));
 
 import { backfillSlugs } from '../lib/backfill-slugs';
-import { importPack } from '../lib/import-pack';
 import { backfillLocale } from '../lib/locale-backfill';
+
+import { importPack } from '@/scripts/templates/lib/import/pack';
 
 const marker = `prunebf-${randomUUID()}`;
 

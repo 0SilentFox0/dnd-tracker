@@ -2,7 +2,6 @@
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { FORTUNE_INPUT } from '../../../rules/percentile/fortune';
 import { WFRP_RULES } from '../../../rules/rules-preset';
 import { SCENE_SLOT } from '../../../rules/slots';
 import { D100RollBody } from '../D100RollBody';
@@ -12,6 +11,7 @@ import { ParticipantSide } from '@/lib/constants/battle';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 import { RulesetSchema } from '@/lib/utils/rules/schema';
+import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune/fortune';
 
 enableRealIntl();
 

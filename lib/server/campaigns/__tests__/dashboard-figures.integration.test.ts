@@ -21,10 +21,10 @@ vi.mock(
 
 import '@/lib/server/systems/registry';
 import srdRules from '@/data/templates/srd-5.2/rules.json';
-import { ArmorModifierType } from '@/lib/constants/artifacts';
 import { CharacterStatus, CharacterType } from '@/lib/constants/characters';
+import { ArmorModifierType } from '@/lib/constants/content/artifacts';
 import { prisma } from '@/lib/db';
-import { readDmDashboard } from '@/lib/server/campaigns/dashboard';
+import { readDmDashboard } from '@/lib/server/campaigns/pages/dashboard';
 import { listOperation } from '@/lib/server/characters/operations/list';
 import { bakedStatsFor } from '@/lib/server/characters/operations/list-baked-stats';
 import { isLocalDevDatabaseEnv } from '@/lib/server/test-support/local-db';

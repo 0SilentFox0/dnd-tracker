@@ -7,7 +7,7 @@ import {
     loadOwnedDraftCharacter,
 } from '@/lib/server/characters/draft-store';
 import { requireCampaignAccess } from '@/lib/utils/api/api-auth';
-import { errorResponse } from '@/lib/utils/api/api-response';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
 
 export async function withdrawDraft(
     campaignId: string,

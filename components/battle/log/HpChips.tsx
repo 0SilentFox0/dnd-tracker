@@ -1,6 +1,6 @@
 import { cn } from '@/lib/utils';
 import type { LogEntryView } from '@/lib/utils/battle/view';
-import { signedDelta } from '@/lib/utils/common/format';
+import { signedDelta } from '@/lib/utils/common/format/format';
 
 export function HpChips({ hp }: { hp: LogEntryView['hp'] }) {
     if (hp.length === 0) return null;

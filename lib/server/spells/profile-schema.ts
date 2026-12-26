@@ -1,7 +1,7 @@
 import {
     SPELL_PROFILE_GALLERY_MAX,
     SPELL_PROFILE_MAX_BYTES,
-} from '@/lib/constants/spell-profile';
+} from '@/lib/constants/spells/profile';
 import { profileSchemas } from '@/lib/server/profiles/profile-schema';
 
 const schemas = profileSchemas({

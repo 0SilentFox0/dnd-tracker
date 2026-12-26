@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { CampaignRecentSession } from './CampaignRecentSession';
 import { DmPrepPanel } from './DmPrepPanel';
 
-import type { DmDashboardData } from '@/types/campaigns';
+import type { DmDashboardData } from '@/types/campaign/campaigns';
 
 export function DmSideColumn({
     campaignId,

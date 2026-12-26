@@ -1,15 +1,15 @@
 import { buildOffTurnAction, type BuildOffTurnParams } from './process/actions';
-import { resolveHit } from './process/hit';
-import { spendRidersOnMiss } from './process/hit-rider';
 import { activeEffectIds, consumeAttackEffects } from './consume-effects';
-import { critDamageRolls, critDoublesDice } from './crit-dice';
-import { applyCriticalEffect, critFlavorOf } from './critical';
 
-import { dynamicTextRef, textRef } from '@/lib/i18n/text-ref';
+import { dynamicTextRef, textRef } from '@/lib/i18n/translate/text-ref';
 import { isActive } from '@/lib/utils/abilities/engine/core/participants';
-import { applyRollUses } from '@/lib/utils/abilities/engine/core/usage';
+import { applyRollUses } from '@/lib/utils/abilities/engine/core/run/usage';
 import type { ServerLabelType } from '@/lib/utils/battle/action-types';
+import { applyCriticalEffect, critFlavorOf } from '@/lib/utils/battle/attack/crit/critical';
+import { critDamageRolls, critDoublesDice } from '@/lib/utils/battle/attack/crit/dice';
 import { effectiveAttack } from '@/lib/utils/battle/attack/effective-attack';
+import { resolveHit } from '@/lib/utils/battle/attack/process/hit/hit';
+import { spendRidersOnMiss } from '@/lib/utils/battle/attack/process/hit/rider';
 import {
     type ActionFlow,
     appendHpChanges,
@@ -25,7 +25,7 @@ import { parseDiceLenient, rollGroups } from '@/lib/utils/common/dice';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { moduleVocab } from '@/lib/utils/rules/systems/vocab';
 import type { BattleAttack } from '@/types/battle';
-import type { BattleAction } from '@/types/battle-actions';
+import type { BattleAction } from '@/types/battle/actions';
 import type { TextRef } from '@/types/text';
 
 type CoreLabel = 'readied' | 'legendary';

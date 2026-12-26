@@ -7,7 +7,7 @@ import { HudSection } from '@/components/hud/form';
 import { HudPanel } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
 import { useCampaignOnboarding } from '@/lib/hooks/onboarding';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import type { StepStatus } from '@/lib/onboarding/progress';
 import { stepText } from '@/lib/onboarding/step-text';
 import type { OnboardingRole } from '@/lib/onboarding/types';

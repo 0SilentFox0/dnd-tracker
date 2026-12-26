@@ -6,11 +6,11 @@ import { useToggleFavorite } from './useToggleFavorite';
 import { useTrackPlaylists } from './useTrackPlaylists';
 
 import { useConfirm, useNotify } from '@/lib/hooks/common';
-import { translateIssue } from '@/lib/i18n/translate-issue';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
+import { translateIssue } from '@/lib/i18n/translate/translate-issue';
 import { moveTrack } from '@/lib/utils/audio/order';
 import { errorMessage } from '@/lib/utils/common/error-message';
-import type { TrackPlaylist } from '@/types/audio';
+import type { TrackPlaylist } from '@/types/media/audio';
 
 export interface MusicCollectionActions {
     create(name: string): Promise<boolean>;

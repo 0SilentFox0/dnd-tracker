@@ -4,7 +4,7 @@ import { ABILITIES, byId, MAP, perform, unit } from './fixtures';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { ParticipantSide } from '@/lib/constants/battle';
-import { participantAttackIntent } from '@/lib/utils/battle/flows/attack-intent';
+import { participantAttackIntent } from '@/lib/utils/battle/flows/attack/intent';
 import { placeParticipants } from '@/lib/utils/battle/grid';
 import { resolveSpellTargets } from '@/lib/utils/battle/spell/spell-targeting';
 import { needsBonusTarget } from '@/lib/utils/battle/view';

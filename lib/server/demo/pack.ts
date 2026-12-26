@@ -7,7 +7,7 @@ import rules from '@/data/templates/demo-5e/rules.json';
 import scenario from '@/data/templates/demo-5e/scenario.json';
 import tracks from '@/data/templates/demo-5e/tracks.json';
 import world from '@/data/templates/demo-5e/world.json';
-import { type DemoPack, DemoPackSchema } from '@/lib/schemas/demo-pack';
+import { type DemoPack, DemoPackSchema } from '@/lib/schemas/content/demo-pack';
 import { RulesetSchema } from '@/lib/utils/rules/schema';
 
 export const DEMO_RULES = RulesetSchema.parse(rules);

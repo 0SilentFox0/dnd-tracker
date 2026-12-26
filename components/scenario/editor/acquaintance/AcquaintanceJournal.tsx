@@ -9,10 +9,10 @@ import type { AcquaintanceDialogTarget } from './acquaintance-target';
 import { Button } from '@/components/ui/button';
 import { SelectField } from '@/components/ui/select-field';
 import { Textarea } from '@/components/ui/textarea';
-import { ACQUAINTANCE_LIMITS } from '@/lib/constants/acquaintances';
+import { ACQUAINTANCE_LIMITS } from '@/lib/constants/campaign/acquaintances';
 import { useAcquaintanceActions } from '@/lib/hooks/acquaintances';
 import { useConfirm } from '@/lib/hooks/common';
-import type { AcquaintanceView } from '@/types/acquaintances';
+import type { AcquaintanceView } from '@/types/campaign/acquaintances';
 
 export function AcquaintanceJournal({
     campaignId,

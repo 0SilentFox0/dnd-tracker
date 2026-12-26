@@ -1,6 +1,6 @@
 import { bbox, oct, rectCorners } from '@/lib/utils/terrain/settlement/geometry';
 import { partsOf } from '@/lib/utils/terrain/settlement/parts';
-import type { Pt, SDock, Settlement } from '@/types/terrain';
+import type { Pt, SDock, Settlement } from '@/types/maps/terrain';
 
 export type FootprintKind = 'b' | 'y' | 'p' | 'c' | 't' | 'd' | 's' | 'w' | 'k' | 'g';
 

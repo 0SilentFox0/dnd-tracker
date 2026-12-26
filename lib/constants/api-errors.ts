@@ -1,29 +1,30 @@
-import { ASSISTANT_API_ERRORS } from './api-errors-assistant';
-import { BATTLE_API_ERRORS } from './api-errors-battle';
-import { BATTLE_MAP_API_ERRORS } from './api-errors-battle-map';
-import { BILLING_API_ERRORS } from './api-errors-billing';
-import { CALL_API_ERRORS } from './api-errors-call';
-import { ITEM_API_ERRORS } from './api-errors-items';
-import { MUSIC_API_ERRORS } from './api-errors-music';
-import { OOC_API_ERRORS } from './api-errors-ooc';
-import { SHOW_API_ERRORS } from './api-errors-show';
-import { WORLD_API_ERRORS } from './api-errors-world';
-import { ZONE_MOVE_API_ERRORS } from './api-errors-zone-move';
 import { BATTLE_SNAPSHOTS_KEPT_AFTER_COMPLETE } from './battle';
-import { MAP_LIMITS } from './map-limits';
+
+import { ASSISTANT_API_ERRORS } from '@/lib/constants/api-errors/assistant';
+import { BATTLE_API_ERRORS } from '@/lib/constants/api-errors/battle';
+import { BATTLE_MAP_API_ERRORS } from '@/lib/constants/api-errors/battle-map';
+import { BILLING_API_ERRORS } from '@/lib/constants/api-errors/billing';
+import { CALL_API_ERRORS } from '@/lib/constants/api-errors/call';
+import { ITEM_API_ERRORS } from '@/lib/constants/api-errors/items';
+import { MUSIC_API_ERRORS } from '@/lib/constants/api-errors/music';
+import { OOC_API_ERRORS } from '@/lib/constants/api-errors/ooc';
+import { SHOW_API_ERRORS } from '@/lib/constants/api-errors/show';
+import { WORLD_API_ERRORS } from '@/lib/constants/api-errors/world';
+import { ZONE_MOVE_API_ERRORS } from '@/lib/constants/api-errors/zone-move';
+import { MAP_LIMITS } from '@/lib/constants/battle/map-limits';
 import {
     MAX_TRACK_MB,
     MAX_TRACKS_PER_CAMPAIGN,
     TRACK_FORMATS_LABEL,
     TRACK_TITLE_MAX,
-} from './music';
-import { MAX_SLIDE_MB, MAX_SLIDES_PER_DECK } from './show';
+} from '@/lib/constants/media/music';
+import { MAX_SLIDE_MB, MAX_SLIDES_PER_DECK } from '@/lib/constants/media/show';
 import {
     MAX_LIBRARY_SOUNDS,
     MAX_PRESETS,
     MAX_SOUND_BYTES,
     MAX_SOUND_SECONDS,
-} from './soundboard';
+} from '@/lib/constants/media/soundboard';
 
 export const API_ERRORS = {
     ...OOC_API_ERRORS,

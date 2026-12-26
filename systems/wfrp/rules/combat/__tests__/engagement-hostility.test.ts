@@ -6,7 +6,7 @@ import { mazeMap } from '@/lib/utils/battle/modes/maze/__tests__/fixtures';
 import {
     engagedFoes,
     isOutnumbering,
-} from '@/systems/wfrp/rules/combat/engagement';
+} from '@/systems/wfrp/rules/combat/movement/engagement';
 
 const ally = ParticipantSide.ALLY;
 

@@ -1,9 +1,9 @@
 import { NextResponse } from 'next/server';
 
 import { buildSummary } from '@/lib/server/ops/summary';
-import { privateJson } from '@/lib/utils/api/api-response';
-import { handleApiError } from '@/lib/utils/api/error-handler';
-import { requirePlatformAdmin } from '@/lib/utils/api/require-platform-admin';
+import { requirePlatformAdmin } from '@/lib/utils/api/access/require-platform-admin';
+import { privateJson } from '@/lib/utils/api/response/api-response';
+import { handleApiError } from '@/lib/utils/api/response/error-handler';
 
 export const dynamic = 'force-dynamic';
 

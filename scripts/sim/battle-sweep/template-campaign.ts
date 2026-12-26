@@ -13,7 +13,7 @@ import { seededId } from './seeded-random';
 
 import { prisma } from '@/lib/db';
 import { mergeRules, parseRules } from '@/lib/utils/rules/schema';
-import { importPack } from '@/scripts/templates/lib/import-pack';
+import { importPack } from '@/scripts/templates/lib/import/pack';
 
 export interface TemplateRun {
     campaign: any;

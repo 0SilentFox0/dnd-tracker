@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import { SkillCard } from './list/SkillCard';
 
 import { PrintPageShell } from '@/components/common/shell/PrintPageShell';
-import { groupDisplayName } from '@/lib/constants/ungrouped';
+import { groupDisplayName } from '@/lib/constants/content/ungrouped';
 import { useTranslator } from '@/lib/hooks/systems-kit';
 import {
     convertGroupedSkillsToArray,

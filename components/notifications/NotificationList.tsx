@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { QueryState } from '@/components/common/states';
 import { NOTIFICATION_ICONS } from '@/components/notifications/notification-icons';
 import type { useMyNotifications } from '@/lib/hooks/notifications';
-import { formatRelative } from '@/lib/utils/common/relative-time';
+import { formatRelative } from '@/lib/utils/common/format/relative-time';
 
 export const NOTIFICATION_ROW =
     'ds-interactive flex items-center gap-3 rounded-lg px-2 py-2 text-left text-sm text-hud-ink';

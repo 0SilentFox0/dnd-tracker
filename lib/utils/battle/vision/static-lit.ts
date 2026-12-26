@@ -3,7 +3,7 @@ import { visibleFrom } from './shadowcast';
 import { cellDistance, gridOf, parseCellKey } from '@/lib/utils/battle/grid/geometry';
 import { lightsOf } from '@/lib/utils/battle/look/lights';
 import { activeModeWithConfig } from '@/lib/utils/battle/modes/registry';
-import type { BattleMapConfig, MapLight } from '@/types/battle-grid';
+import type { BattleMapConfig, MapLight } from '@/types/battle/grid';
 
 const litCache = new WeakMap<BattleMapConfig, ReadonlySet<string>>();
 

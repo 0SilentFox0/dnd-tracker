@@ -3,7 +3,7 @@
 import { useId } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { EntityIcon } from '@/components/common/entity/EntityIcon';
+import { EntityIcon } from '@/components/common/entity/images/EntityIcon';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { isHttpUrl } from '@/lib/utils/common/image-url';

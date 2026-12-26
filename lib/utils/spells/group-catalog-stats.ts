@@ -1,4 +1,4 @@
-import type { SpellGroup } from '@/types/spells';
+import type { SpellGroup } from '@/types/content/spells';
 
 export interface SpellGroupCatalogStats {
     groups: number;

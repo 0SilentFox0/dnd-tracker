@@ -8,20 +8,19 @@ import {
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 
+import * as ai from '@/lib/api/ai';
+import * as api from '@/lib/api/assistant';
+import * as scenarioApi from '@/lib/api/scenario';
 import {
     flushAssistantBeforeApply,
     registerAssistantBeforeApply,
     useAssistantEffects,
-} from '../useAssistantEffects';
-import { useAssistantIntents } from '../useAssistantIntents';
-
-import * as ai from '@/lib/api/ai';
-import * as api from '@/lib/api/assistant';
-import * as scenarioApi from '@/lib/api/scenario';
+} from '@/lib/hooks/ai/assistant/useAssistantEffects';
+import { useAssistantIntents } from '@/lib/hooks/ai/assistant/useAssistantIntents';
 import { battleKeys } from '@/lib/hooks/battles/keys';
-import { ConfirmContext } from '@/lib/hooks/common/confirm-context';
+import { ConfirmContext } from '@/lib/hooks/common/confirm/context';
+import { useScenarioDraft } from '@/lib/hooks/scenario/editor/useScenarioDraft';
 import { scenarioKeys } from '@/lib/hooks/scenario/keys';
-import { useScenarioDraft } from '@/lib/hooks/scenario/useScenarioDraft';
 import { showKeys } from '@/lib/hooks/show/keys';
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock('@/lib/api/assistant', () => ({

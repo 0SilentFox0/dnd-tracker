@@ -16,7 +16,7 @@ vi.mock('@/lib/server/battle-maps/background-cleanup', () => ({
 vi.mock('@/lib/utils/common/image-url', () => ({
     isHostedOnProjectStorage: () => true,
 }));
-vi.mock('@/lib/supabase/battle-map-storage', () => ({
+vi.mock('@/lib/supabase/storage/battle-map-storage', () => ({
     resolveMapBackgroundForPersistence: async (b: string) => ({
         ok: true,
         background: b,

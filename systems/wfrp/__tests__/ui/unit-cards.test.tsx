@@ -14,9 +14,9 @@ import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { statColumnFillOf } from '@/lib/utils/rules/systems/stats';
-import { unitCardModel } from '@/lib/utils/units/card-model';
-import { unitPageModel } from '@/lib/utils/units/page-model';
-import type { Unit } from '@/types/units';
+import { unitCardModel } from '@/lib/utils/units/view/card-model';
+import { unitPageModel } from '@/lib/utils/units/view/page-model';
+import type { Unit } from '@/types/content/units';
 
 enableRealIntl();
 

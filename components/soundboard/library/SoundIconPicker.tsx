@@ -3,7 +3,7 @@
 import { soundIcon } from '../sound-icon';
 
 import { HudButton } from '@/components/hud';
-import { SOUND_ICONS } from '@/lib/constants/soundboard';
+import { SOUND_ICONS } from '@/lib/constants/media/soundboard';
 import { cn } from '@/lib/utils';
 
 export function SoundIconPicker({

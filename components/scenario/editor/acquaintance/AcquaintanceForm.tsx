@@ -11,10 +11,10 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { ACQUAINTANCE_LIMITS } from '@/lib/constants/acquaintances';
+import { ACQUAINTANCE_LIMITS } from '@/lib/constants/campaign/acquaintances';
 import { useCharacters } from '@/lib/hooks/characters';
 import { cn } from '@/lib/utils';
-import type { AcquaintanceKind } from '@/types/acquaintances';
+import type { AcquaintanceKind } from '@/types/campaign/acquaintances';
 
 const KINDS: AcquaintanceKind[] = ['micro', 'character'];
 

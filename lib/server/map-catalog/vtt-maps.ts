@@ -4,7 +4,7 @@ import {
     SafeFetchError,
     type SafeFetchResult,
 } from '@/lib/utils/api/safe-fetch';
-import type { MapCatalogEntry } from '@/types/map-catalog';
+import type { MapCatalogEntry } from '@/types/maps/map-catalog';
 
 const OWNER = 'mbround18';
 

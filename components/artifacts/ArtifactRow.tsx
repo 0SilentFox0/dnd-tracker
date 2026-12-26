@@ -15,9 +15,9 @@ import {
     ARTIFACT_RARITY_VALUES,
     type ArtifactRarity,
     type ArtifactSlot,
-} from '@/lib/constants/artifacts';
+} from '@/lib/constants/content/artifacts';
 import { useCanEditContent } from '@/lib/hooks/common';
-import type { ArtifactCardData } from '@/types/artifacts';
+import type { ArtifactCardData } from '@/types/content/artifacts';
 
 export function ArtifactRow({
     campaignId,

@@ -8,7 +8,7 @@ import { parkTrees, rectFromPoly, splitLots } from '@/lib/utils/terrain/generate
 import { bridgesFor } from '@/lib/utils/terrain/generate/settlement/water';
 import { area, catmull, centroid, clipHalf, distPoly, insetConvex, pip, rectCorners } from '@/lib/utils/terrain/settlement/geometry';
 import { partsOf } from '@/lib/utils/terrain/settlement/parts';
-import type { Pt } from '@/types/terrain';
+import type { Pt } from '@/types/maps/terrain';
 
 const TAU = Math.PI * 2;
 

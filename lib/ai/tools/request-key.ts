@@ -4,10 +4,10 @@ import { callerOf } from './assistant-caller';
 import type { AiToolContext } from './define';
 
 import 'server-only';
-import { AI_LIMITS } from '@/lib/constants/ai';
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { AI_LIMITS } from '@/lib/constants/platform/ai';
 import { prisma } from '@/lib/db';
-import { originKeyOf } from '@/lib/server/assistant/prepare';
+import { originKeyOf } from '@/lib/server/assistant/execution/prepare';
 import { ContentError } from '@/lib/server/content/errors';
 import { stableStringify } from '@/lib/utils/battle/store/stable-json';
 

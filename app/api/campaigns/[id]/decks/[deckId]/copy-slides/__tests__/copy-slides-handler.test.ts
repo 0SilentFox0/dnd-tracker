@@ -30,7 +30,7 @@ vi.mock('@/lib/server/show/show-store', () => ({
     writeShowState: vi.fn(),
     publishShow: vi.fn(),
 }));
-vi.mock('@/lib/supabase/scene-slide-storage', () => ({
+vi.mock('@/lib/supabase/storage/scene-slide-storage', () => ({
     createSlideUploadTicket: vi.fn(),
     removeSlideFiles: vi.fn(),
 }));

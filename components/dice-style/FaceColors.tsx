@@ -6,9 +6,9 @@ import { useTranslations } from 'next-intl';
 import { ColorInput } from './ColorInput';
 
 import { SwitchField } from '@/components/ui/switch-field';
-import { DICE_FACE_KEYS } from '@/lib/constants/dice-style';
+import { DICE_FACE_KEYS } from '@/lib/constants/media/dice-style';
 import type { DiceStyleDraftActions } from '@/lib/hooks/account';
-import type { DiceStyle } from '@/types/dice-style';
+import type { DiceStyle } from '@/types/media/dice-style';
 
 export function FaceColors({
     draft,

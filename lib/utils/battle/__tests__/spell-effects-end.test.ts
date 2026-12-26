@@ -14,17 +14,17 @@ import {
     seq,
 } from '@/lib/utils/abilities/__tests__/fixtures';
 import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
-import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
+import { runAbilities } from '@/lib/utils/abilities/engine/core/run/run-abilities';
 import { applyRawDamage } from '@/lib/utils/abilities/engine/effects/hp';
 import {
     helpEffect,
     upsertLabeled,
 } from '@/lib/utils/battle/actions/effects';
-import { movementBudget } from '@/lib/utils/battle/grid/movement-budget';
+import { movementBudget } from '@/lib/utils/battle/grid/movement/movement-budget';
 import { castSpell } from '@/lib/utils/battle/spell';
 import { matchesTargetFilter } from '@/lib/utils/battle/spell/target-filter';
 import { toCastableSpell } from '@/lib/utils/battle/spell/to-castable';
-import { zoneTurnEnd } from '@/lib/utils/battle/spell/zone-schedule';
+import { zoneTurnEnd } from '@/lib/utils/battle/spell/zones/schedule';
 import { advanceTurn } from '@/lib/utils/battle/turn/advance-turn';
 import { parseRules } from '@/lib/utils/rules/schema';
 import { dropConcentration } from '@/systems/d20/rules/concentration/sustain';

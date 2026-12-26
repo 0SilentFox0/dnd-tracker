@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { extractAttacksFromCharacter } from '../extract-attacks';
+import { extractAttacksFromCharacter } from '@/lib/utils/battle/participant/sources/extract-attacks';
 
 const artifactRow = (o: {
     id: string;

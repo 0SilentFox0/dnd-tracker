@@ -6,7 +6,7 @@ import { RulesBook } from './RulesBook';
 
 import { ErrorState, LoadingState } from '@/components/common/states';
 import { useRulesForm } from '@/lib/hooks/campaigns';
-import type { CampaignRulesView } from '@/types/campaigns';
+import type { CampaignRulesView } from '@/types/campaign/campaigns';
 
 export function RulesForm({
     campaignId,

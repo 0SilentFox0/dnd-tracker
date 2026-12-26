@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { clamp } from '@/lib/utils/common/clamp';
-import type { Slide } from '@/types/show';
+import type { Slide } from '@/types/media/show';
 
 /** The selected slide; when it disappears, the slide that took its place. */
 export function useSlideChoice(slides: Slide[], revision: number) {

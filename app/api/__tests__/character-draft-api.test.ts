@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import '@/lib/server/systems/registry';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
-import { resolveAvatarForPersistence } from '@/lib/supabase/avatar-storage';
+import { resolveAvatarForPersistence } from '@/lib/supabase/storage/avatar-storage';
 import * as apiAuth from '@/lib/utils/api/api-auth';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 
@@ -38,7 +38,7 @@ vi.mock('@/lib/db', () => ({
     },
 }));
 
-vi.mock('@/lib/supabase/avatar-storage', () => ({
+vi.mock('@/lib/supabase/storage/avatar-storage', () => ({
     resolveAvatarForPersistence: vi.fn(async (a: string | undefined) => ({
         ok: true,
         avatar: a,
@@ -59,9 +59,9 @@ vi.mock('ai', async (orig) => ({
     ...(await orig<typeof import('ai')>()),
     generateObject: gen.generateObject,
 }));
-vi.mock('@/lib/ai/dm-model', () => ({ pickDmTextModel: gen.pickDmTextModel }));
-vi.mock('@/lib/utils/api/rate-limit', async (orig) => ({
-    ...(await orig<typeof import('@/lib/utils/api/rate-limit')>()),
+vi.mock('@/lib/ai/provider/dm-model', () => ({ pickDmTextModel: gen.pickDmTextModel }));
+vi.mock('@/lib/utils/api/request/rate-limit', async (orig) => ({
+    ...(await orig<typeof import('@/lib/utils/api/request/rate-limit')>()),
     checkRateLimit: gen.checkRateLimit,
 }));
 

@@ -1,9 +1,9 @@
 'use client';
 import { HudPill } from '@/components/hud/page';
 import { Disclosure } from '@/components/ui/disclosure';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { mediaReasonLabel } from '@/lib/utils/compendium-import/labels';
-import type { MediaPlanSummary } from '@/types/compendium-import';
+import type { MediaPlanSummary } from '@/types/content/compendium-import';
 
 export function CompendiumMediaSummary({ media }: { media: MediaPlanSummary }) {
     const t = useTranslator('compendium');

@@ -12,7 +12,7 @@ import {
     isHostedOnProjectStorage,
     toMediaUrl,
 } from '@/lib/utils/common/image-url';
-import type { ProfileCharacter } from '@/types/profile';
+import type { ProfileCharacter } from '@/types/platform/profile';
 
 function Portrait({ hero }: { hero: ProfileCharacter }) {
     return (

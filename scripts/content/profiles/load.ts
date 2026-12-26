@@ -4,7 +4,7 @@ import { contentFiles, type Kind, parseKind, readBatch } from './content';
 
 import { prisma } from '@/lib/db';
 import type { ProfileText } from '@/lib/utils/templates/i18n/profile';
-import { assertLocalTarget } from '@/scripts/shared/local-target';
+import { assertLocalTarget } from '@/scripts/shared/db-target/local-target';
 
 const force = process.argv.includes('--force');
 

@@ -1,18 +1,18 @@
 import { referencedObjectNames } from './object-references';
 
 import 'server-only';
-import { USER_DICE_IMAGES_BUCKET } from '@/lib/constants/dice-style';
-import { BATTLE_MUSIC_BUCKET } from '@/lib/constants/music';
-import { SCENE_SLIDES_BUCKET } from '@/lib/constants/show';
-import { SOUNDBOARD_BUCKET } from '@/lib/constants/soundboard';
-import { UPLOAD_ORPHAN_MIN_AGE_MS } from '@/lib/constants/upload-limits';
-import { WORLD_MAPS_BUCKET } from '@/lib/constants/world';
+import { WORLD_MAPS_BUCKET } from '@/lib/constants/campaign/world';
+import { USER_DICE_IMAGES_BUCKET } from '@/lib/constants/media/dice-style';
+import { BATTLE_MUSIC_BUCKET } from '@/lib/constants/media/music';
+import { SCENE_SLIDES_BUCKET } from '@/lib/constants/media/show';
+import { SOUNDBOARD_BUCKET } from '@/lib/constants/media/soundboard';
+import { UPLOAD_ORPHAN_MIN_AGE_MS } from '@/lib/constants/platform/upload-limits';
 import { prisma } from '@/lib/db';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { BATTLE_MAPS_BUCKET } from '@/lib/supabase/battle-map-storage';
 import { isMissingBucket } from '@/lib/supabase/buckets';
-import { listEntries, type StorageBucket } from '@/lib/supabase/list-entries';
-import { removeObjects } from '@/lib/supabase/remove-objects';
+import { BATTLE_MAPS_BUCKET } from '@/lib/supabase/storage/battle-map-storage';
+import { listEntries, type StorageBucket } from '@/lib/supabase/storage/list-entries';
+import { removeObjects } from '@/lib/supabase/storage/remove-objects';
 import { logger } from '@/lib/utils/common/logger';
 
 /** Buckets of signed uploads with one folder per owner. `user-avatars` is absent: its reference lives in Supabase Auth, and each commit clears it. */

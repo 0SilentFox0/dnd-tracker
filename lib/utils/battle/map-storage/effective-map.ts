@@ -4,14 +4,14 @@ import {
     diffRevealedRuns,
     removeRevealedRuns,
 } from '@/lib/utils/battle/fog/revealed-runs';
-import { diffEdges, diffSize } from '@/lib/utils/battle/grid/edge-diff';
+import { diffEdges, diffSize } from '@/lib/utils/battle/grid/diff/edge-diff';
 import type {
     BattleMapConfig,
     BattleMapState,
     DoorState,
     FogState,
     MapStateDelta,
-} from '@/types/battle-grid';
+} from '@/types/battle/grid';
 
 export interface LibraryEdges {
     walls: readonly string[];

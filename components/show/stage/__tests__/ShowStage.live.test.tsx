@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ShowStage } from '../ShowStage';
 
 import { createEphemeralInkStore } from '@/lib/hooks/show/live/ephemeral-ink-store';
-import type { ShowState } from '@/types/show';
+import type { ShowState } from '@/types/media/show';
 
 vi.mock('next/image', () => ({ default: () => null }));
 

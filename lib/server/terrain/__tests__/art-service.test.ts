@@ -77,13 +77,13 @@ const h = vi.hoisted(() => {
 
 vi.mock('@/lib/db', () => ({ prisma: h.prisma }));
 vi.mock('next/server', () => ({ after: (fn: () => void) => fn() }));
-vi.mock('@/lib/supabase/world-map-storage', () => ({
+vi.mock('@/lib/supabase/storage/world-map-storage', () => ({
     removeWorldMapFiles: h.removeWorldMapFiles,
     removeTerrainMaskFiles: h.removeTerrainMaskFiles,
     ownedTerrainMaskPath: (_c: string, url: string) =>
         url.includes('/terrain/') ? url : null,
 }));
-vi.mock('@/lib/server/world/map-store', () => ({
+vi.mock('@/lib/server/world/map/store', () => ({
     worldImageInUse: h.worldImageInUse,
     terrainFileInUse: h.terrainFileInUse,
 }));
@@ -102,7 +102,7 @@ vi.mock('@/lib/server/battle-maps/background-upload', () => ({
     ownedBattleMapBackgroundPath: vi.fn(),
     removeBattleMapBackgroundFiles: vi.fn(),
 }));
-vi.mock('@/lib/supabase/battle-map-storage', () => ({ BATTLE_MAPS_BUCKET: 'battle-maps' }));
+vi.mock('@/lib/supabase/storage/battle-map-storage', () => ({ BATTLE_MAPS_BUCKET: 'battle-maps' }));
 vi.mock('@/lib/supabase/admin', () => ({
     createAdminClient: () => ({ storage: { from: () => ({ exists: h.exists }) } }),
 }));

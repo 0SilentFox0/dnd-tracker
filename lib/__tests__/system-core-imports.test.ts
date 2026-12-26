@@ -1,14 +1,14 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
+import { readCoreImportsExempt } from '@/scripts/shared/system-ratchet';
 import {
     coreImportsOf,
     countCoreImports,
     kitEntryFiles,
     scanCoreImports,
     unusedKitExports,
-} from '@/scripts/shared/system-core-imports';
-import { readCoreImportsExempt } from '@/scripts/shared/system-ratchet';
+} from '@/scripts/shared/system-ratchet/system-core-imports';
 
 describe('system core-imports ratchet', () => {
     const exempt: Record<string, number> = Object.assign(

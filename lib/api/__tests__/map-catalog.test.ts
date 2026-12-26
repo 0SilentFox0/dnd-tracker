@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { getMapCatalogAsset } from '../map-catalog';
 
-import type { MapCatalogEntry } from '@/types/map-catalog';
+import type { MapCatalogEntry } from '@/types/maps/map-catalog';
 
 const entry: MapCatalogEntry = {
     id: 'maps/cave/Room.dd2vtt',

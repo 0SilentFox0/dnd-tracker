@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { edgeSegment, edgesOfCell } from '../edge-keys';
 import {
     cellCenter,
     cellPolygon,
@@ -9,7 +8,6 @@ import {
     tokenBox,
     UNIT,
 } from '../layout';
-import { fitMapBox } from '../map-fit';
 import {
     cellAtScreenPoint,
     cellScreenPoint,
@@ -17,6 +15,8 @@ import {
 } from '../screen-point';
 
 import { placed } from '@/lib/utils/battle/__tests__/fixtures/placed';
+import { fitMapBox } from '@/lib/utils/battle/grid/map/fit';
+import { edgeSegment, edgesOfCell } from '@/lib/utils/battle/grid/obstacles/edge-keys';
 
 const identity = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
 

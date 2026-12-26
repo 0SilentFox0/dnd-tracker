@@ -1,8 +1,8 @@
 import { z } from 'zod';
 
-import { ITEM_LIMITS } from '@/lib/constants/artifacts';
-import { COINS } from '@/lib/constants/inventory';
-import { INGREDIENT_SLUG_RE } from '@/lib/constants/spell-ingredients';
+import { COINS } from '@/lib/constants/characters/inventory';
+import { ITEM_LIMITS } from '@/lib/constants/content/artifacts';
+import { INGREDIENT_SLUG_RE } from '@/lib/constants/spells/ingredients';
 import { ITEM_REF_RE } from '@/lib/utils/items/ref';
 
 const amount = z.number().int().min(1).max(1_000_000);

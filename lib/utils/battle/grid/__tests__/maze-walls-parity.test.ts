@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
-import { edgeBlocks, wallsOf } from '../edges';
 import { cellKey } from '../geometry';
-import { searchPaths } from '../path';
 
 import { ParticipantSide } from '@/lib/constants/battle';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
+import { searchPaths } from '@/lib/utils/battle/grid/movement/path';
+import { edgeBlocks, wallsOf } from '@/lib/utils/battle/grid/obstacles/edges';
 import { mazeMap } from '@/lib/utils/battle/modes/maze/__tests__/fixtures';
 import { canStep, wallSet } from '@/lib/utils/battle/modes/maze/walls';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import type { GridPoint } from '@/types/battle-grid';
+import type { GridPoint } from '@/types/battle/grid';
 
 // Server maze moves go through mazeMove/canStep; the client preview uses the generic grid path, so the two must agree.
 const COLS = 4;

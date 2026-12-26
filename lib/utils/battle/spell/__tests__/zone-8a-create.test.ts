@@ -2,16 +2,16 @@ import { describe, expect, it } from 'vitest';
 
 import { ParticipantSide } from '@/lib/constants/battle';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
-import { pruneExpiredTerrain } from '@/lib/utils/battle/grid/terrain';
-import { fireTrigger } from '@/lib/utils/battle/spell/zone-fire';
+import { pruneExpiredTerrain } from '@/lib/utils/battle/grid/obstacles/terrain';
+import { fireTrigger } from '@/lib/utils/battle/spell/zones/fire';
 import {
     spellZoneHazard,
     zoneHasRuntime,
-} from '@/lib/utils/battle/spell/zone-hazard';
+} from '@/lib/utils/battle/spell/zones/hazard';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { SpellZone } from '@/lib/utils/spells/model/schema';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const blank: BattleMapConfig = {
     cols: 14,

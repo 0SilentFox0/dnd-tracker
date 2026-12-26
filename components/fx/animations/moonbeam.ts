@@ -8,6 +8,7 @@ import {
     envelope,
 } from '@/components/fx/runtime/easing';
 import { chance, type FxPoint, rand } from '@/components/fx/runtime/geometry';
+import { streakBurst } from '@/components/fx/runtime/particles/streaks';
 import { emit, flash, ring } from '@/components/fx/runtime/primitives';
 import { perTarget } from '@/components/fx/runtime/recipes';
 import { crescent } from '@/components/fx/runtime/shapes';
@@ -17,7 +18,6 @@ import {
     type Stage,
     timeline,
 } from '@/components/fx/runtime/stage';
-import { streakBurst } from '@/components/fx/runtime/streaks';
 import { glow, spritePx } from '@/components/fx/runtime/texture';
 import { ARCHETYPE_FX } from '@/lib/utils/battle/fx';
 import { clamp } from '@/lib/utils/common/clamp';

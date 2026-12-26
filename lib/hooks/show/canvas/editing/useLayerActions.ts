@@ -16,14 +16,14 @@ import {
 } from '@/lib/utils/show/layers/draft-layers';
 import { initialOverlayBox } from '@/lib/utils/show/layers/geometry';
 import { newLayerId } from '@/lib/utils/show/layers/ids';
-import type { Slide } from '@/types/show';
+import type { Slide } from '@/types/media/show';
 import type {
     DrawShape,
     EffectKind,
     LayerPatch,
     OverlaySource,
     SlideLayer,
-} from '@/types/show-layers';
+} from '@/types/media/show-layers';
 
 export interface LayerActions {
     addEffect(kind: EffectKind): void;

@@ -1,6 +1,6 @@
-import { TARGETING_BOUNDS } from '@/lib/constants/spells';
-import { castValueOr } from '@/lib/utils/abilities/engine/core/cast-values';
-import { formulaContext } from '@/lib/utils/abilities/engine/core/flat';
+import { TARGETING_BOUNDS } from '@/lib/constants/spells/spells';
+import { castValueOr } from '@/lib/utils/abilities/engine/core/formula/cast-values';
+import { formulaContext } from '@/lib/utils/abilities/engine/core/formula/flat';
 import { isCastValue } from '@/lib/utils/abilities/schema/cast-value-guard';
 import { evaluateFormula } from '@/lib/utils/battle/common/formula-evaluator';
 import { clamp } from '@/lib/utils/common/clamp';

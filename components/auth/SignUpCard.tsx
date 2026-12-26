@@ -17,15 +17,15 @@ import { PasswordInput } from '@/components/auth/PasswordInput';
 import { HudButton } from '@/components/hud';
 import { Button } from '@/components/ui/button';
 import { LabeledInput } from '@/components/ui/labeled-input';
-import { PASSWORD_MIN_LENGTH } from '@/lib/constants/auth';
-import { LEGAL_PATH } from '@/lib/constants/site';
+import { PASSWORD_MIN_LENGTH } from '@/lib/constants/platform/auth';
+import { LEGAL_PATH } from '@/lib/constants/platform/site';
 import {
     useAuthUrlError,
     useEmailSignUp,
     useRedirectIfSignedIn,
 } from '@/lib/hooks/auth';
 import type { Locale } from '@/lib/i18n/config';
-import { signUpSchema } from '@/lib/schemas/auth';
+import { signUpSchema } from '@/lib/schemas/account/auth';
 import { authPathWithNext } from '@/lib/utils/auth';
 
 export function SignUpCard() {

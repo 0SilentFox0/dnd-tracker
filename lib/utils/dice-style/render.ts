@@ -1,9 +1,9 @@
 import { emissiveStrength } from './surface';
 
-import { CLASSIC_DICE_STYLE, DICE_FACE_KEYS } from '@/lib/constants/dice-style';
+import { CLASSIC_DICE_STYLE, DICE_FACE_KEYS } from '@/lib/constants/media/dice-style';
 import { contrastRatio } from '@/lib/theme/contrast-text-color';
-import type { DieSides } from '@/types/battle-actions';
-import type { DiceMaterial, DiceStyle } from '@/types/dice-style';
+import type { DieSides } from '@/types/battle/actions';
+import type { DiceMaterial, DiceStyle } from '@/types/media/dice-style';
 
 export interface MaterialParams {
     kind: 'standard' | 'physical';

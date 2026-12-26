@@ -7,11 +7,11 @@ import {
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
-import { parseGoals, putGoalsSchema } from '@/lib/schemas/character-goals';
+import { parseGoals, putGoalsSchema } from '@/lib/schemas/characters/goals';
 import { lockCharacters } from '@/lib/server/characters/lock';
 import { mergeDmGoals, mergePlayerGoals } from '@/lib/utils/characters/goals';
-import { toInputJson } from '@/lib/utils/common/json';
-import type { CharacterGoal } from '@/types/character-state';
+import { toInputJson } from '@/lib/utils/common/records/json';
+import type { CharacterGoal } from '@/types/characters/state';
 
 export const goalsOperation = defineCharacterOperation({
     name: 'goals',

@@ -1,6 +1,6 @@
 import { docText } from './doc';
 
-import type { ScenarioContent } from '@/types/scenario';
+import type { ScenarioContent } from '@/types/campaign/scenario';
 
 const SECTION_PREFIX = '§';
 

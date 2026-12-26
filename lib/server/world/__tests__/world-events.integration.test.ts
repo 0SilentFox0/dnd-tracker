@@ -46,25 +46,26 @@ import { patchView } from '@/lib/hooks/world/view-patch';
 import { bakeTerrain, saveTerrain } from '@/lib/server/terrain/art-service';
 import { isLocalDevDatabaseEnv } from '@/lib/server/test-support/local-db';
 import {
+    deleteWorldMapHandler,
+    updateWorldMapHandler,
+} from '@/lib/server/world/map/handlers';
+import {
     layerCreateHandler,
     layerDeleteHandler,
     layerHeroesHandler,
     layerPatchHandler,
-} from '@/lib/server/world/layer-handlers';
-import {
-    deleteWorldMapHandler,
-    updateWorldMapHandler,
-} from '@/lib/server/world/map-handlers';
+} from '@/lib/server/world/map/layer-handlers';
 import {
     createWorldMarkerHandler,
     deleteWorldMarkerHandler,
     updateWorldMarkerHandler,
-} from '@/lib/server/world/marker-handlers';
+} from '@/lib/server/world/map/marker-handlers';
 import {
     createNoteHandler,
     deleteNoteHandler,
     updateNoteHandler,
-} from '@/lib/server/world/note-handlers';
+} from '@/lib/server/world/map/note-handlers';
+import { viewHandler } from '@/lib/server/world/map/view-handlers';
 import {
     sessionPatchHandler,
     sessionStartHandler,
@@ -73,10 +74,9 @@ import {
     enterHandler,
     restHandler,
     travelHandler,
-} from '@/lib/server/world/travel-handlers';
-import { viewHandler } from '@/lib/server/world/view-handlers';
+} from '@/lib/server/world/travel/handlers';
 import { emptyScene } from '@/lib/utils/terrain/scene';
-import type { WorldView, WorldViewEvent } from '@/types/world';
+import type { WorldView, WorldViewEvent } from '@/types/campaign/world';
 
 const C = W.campaign;
 

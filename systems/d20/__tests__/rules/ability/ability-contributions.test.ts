@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
-import { PROFICIENCY_KINDS } from '@/lib/constants/artifacts';
+import { PROFICIENCY_KINDS } from '@/lib/constants/content/artifacts';
 import { buildRecipe } from '@/lib/utils/abilities/templates';
 import type { RecipeContext } from '@/lib/utils/abilities/templates/types';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
@@ -11,7 +11,7 @@ import { D20_FLAG_ROWS } from '@/systems/d20/rules/ability-flag-rows';
 import { D20_FLAG_SCHEMAS } from '@/systems/d20/rules/ability-flags';
 import { D20_ABILITY_RECIPES } from '@/systems/d20/rules/ability-recipes';
 import { D20_ABILITY_VARIABLES } from '@/systems/d20/rules/ability-variables';
-import { isFiveE } from '@/systems/d20/rules/damage-model';
+import { isFiveE } from '@/systems/d20/rules/damage/model';
 import { D20_SCENE } from '@/systems/d20/rules/scene-state';
 import { D20_SECTIONS } from '@/systems/d20/rules/sections';
 import type { BattleParticipant } from '@/types/battle';

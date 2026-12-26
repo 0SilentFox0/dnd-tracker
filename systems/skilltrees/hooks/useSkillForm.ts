@@ -18,7 +18,7 @@ import {
     useAbilityValidity,
     useTranslator,
 } from '@/lib/hooks/systems-kit';
-import { jsonEqual } from '@/lib/utils/common/stable-stringify';
+import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
 import { skillEditView } from '@/systems/skilltrees/rules/form/edit-view';
 import { initialSkillFormValues } from '@/systems/skilltrees/rules/form/normalize';
 import { buildSkillFormPayload } from '@/systems/skilltrees/rules/form/payload';

@@ -1,10 +1,10 @@
 import { NextResponse } from 'next/server';
 
 import { operationRoute } from '@/lib/server/content/content-routes';
-import { CONTENT_OPERATIONS } from '@/lib/server/content/operations';
+import { CONTENT_OPERATIONS } from '@/lib/server/content/operations/operations';
 import { bundleErrorResponse } from '@/lib/server/templates/bundle-error';
-import { exportCampaignDownload } from '@/lib/server/templates/export-download';
-import { attachmentHeaders } from '@/lib/utils/api/api-response';
+import { exportCampaignDownload } from '@/lib/server/templates/publish/export-download';
+import { attachmentHeaders } from '@/lib/utils/api/response/api-response';
 
 export const GET = operationRoute(
     CONTENT_OPERATIONS['campaign.export'],

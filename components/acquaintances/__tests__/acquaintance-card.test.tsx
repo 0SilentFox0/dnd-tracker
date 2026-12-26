@@ -7,7 +7,7 @@ vi.mock('@/lib/hooks/acquaintances', () => ({
 }));
 
 import { AcquaintanceCard } from '@/components/acquaintances/AcquaintanceCard';
-import type { AcquaintanceView } from '@/types/acquaintances';
+import type { AcquaintanceView } from '@/types/campaign/acquaintances';
 
 const note = (
     over: Partial<AcquaintanceView['notes'][number]> = {}

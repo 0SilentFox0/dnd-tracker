@@ -1,8 +1,8 @@
-import { painted } from '@/lib/utils/common/in-slices';
+import { painted } from '@/lib/utils/common/async/in-slices';
 import { offPage } from '@/lib/utils/terrain/generate/off-page';
 import type { LocationGenParams, SettlementNames } from '@/lib/utils/terrain/generate/settlement/params';
 import type { TerrainJobResults } from '@/lib/workers/terrain-jobs';
-import type { GenerateRequest } from '@/types/terrain';
+import type { GenerateRequest } from '@/types/maps/terrain';
 
 /** Generates in a worker; without one on the page, where it runs in one piece. */
 export const generateLocationLazy = (

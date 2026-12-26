@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { listGoldScanFiles, ROOT } from '../../shared/hud-gold';
+import { listGoldScanFiles, ROOT } from '@/scripts/shared/ratchets/hud-gold';
 
 const G =
     '(?:hud-gold(?:-strong|-bright)?|\\[var\\(--gold\\)\\]|\\[var\\(--color-hud-gold(?:-strong|-bright)?\\)\\])';

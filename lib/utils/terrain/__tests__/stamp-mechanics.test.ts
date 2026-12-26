@@ -9,8 +9,8 @@ import { drawnStamps } from '@/lib/utils/canvas/terrain/__tests__/drawn-stamps';
 import { deriveTerrainMechanics } from '@/lib/utils/terrain/mechanics';
 import { emptyScene } from '@/lib/utils/terrain/scene';
 import { centredStamp } from '@/lib/utils/terrain/stamp-box';
-import type { GridKind } from '@/types/battle-grid';
-import type { TerrainScene, TerrainStamp, TerrainStyle } from '@/types/terrain';
+import type { GridKind } from '@/types/battle/grid';
+import type { TerrainScene, TerrainStamp, TerrainStyle } from '@/types/maps/terrain';
 
 const files = new Map<string, { width: number; height: number }>();
 

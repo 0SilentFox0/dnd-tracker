@@ -13,7 +13,7 @@ import { SectionShell } from './SectionShell';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { useAbilityComposition } from '@/lib/hooks/abilities/useAbilityComposition';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import {
     type RestLimitPatch,
     setLimit,

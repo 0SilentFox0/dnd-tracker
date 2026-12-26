@@ -7,7 +7,7 @@ import { showKeys } from '../keys';
 
 import { searchShowMedia } from '@/lib/api/show';
 import { SEARCH_DEBOUNCE_MS, useDebouncedValue } from '@/lib/hooks/common';
-import type { OverlayRefType, ShowMediaOption } from '@/types/show-layers';
+import type { OverlayRefType, ShowMediaOption } from '@/types/media/show-layers';
 
 const STALE_MS = 60_000;
 

@@ -16,14 +16,14 @@ import { systemUiOf } from '@/components/systems';
 import { useNoOwnPools } from '@/components/systems/compose';
 import type { OwnSlotPool } from '@/components/systems/types';
 import { Button } from '@/components/ui/button';
-import { spellLevelRoman } from '@/lib/constants/spells';
+import { spellLevelRoman } from '@/lib/constants/spells/spells';
 import { useSeenOnOpen } from '@/lib/hooks/notifications';
 import { useCampaignSystem } from '@/lib/hooks/systems';
-import { translateIssue } from '@/lib/i18n/translate-issue';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
+import { translateIssue } from '@/lib/i18n/translate/translate-issue';
 import { cn } from '@/lib/utils';
-import { signed } from '@/lib/utils/common/format';
-import type { CharacterSheet } from '@/types/character-sheet';
+import { signed } from '@/lib/utils/common/format/format';
+import type { CharacterSheet } from '@/types/characters/sheet';
 
 function CastingStats({
     magic,

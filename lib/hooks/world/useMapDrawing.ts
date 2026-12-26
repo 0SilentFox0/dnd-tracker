@@ -6,7 +6,7 @@ import { useEscape, useSuppressSingleKeys } from '@/lib/hooks/common';
 import { isTerrainEditorOpen } from '@/lib/utils/terrain/editor-open';
 import { closePolygon } from '@/lib/utils/world/geometry';
 import { isTyping } from '@/lib/utils/world/is-typing';
-import type { MapPoint, Polygon } from '@/types/world';
+import type { MapPoint, Polygon } from '@/types/campaign/world';
 
 export type WorldTool =
     | 'select'

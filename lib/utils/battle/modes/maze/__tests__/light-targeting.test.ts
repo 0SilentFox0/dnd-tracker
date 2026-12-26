@@ -6,7 +6,7 @@ import { AttackType, ParticipantSide } from '@/lib/constants/battle';
 import { DEFAULT_ART } from '@/lib/constants/map-art/materials';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
-import { attackReachError } from '@/lib/utils/battle/grid/attack-reach';
+import { attackReachError } from '@/lib/utils/battle/grid/reach/attack-reach';
 import {
     modeAimHiddenText,
     modeSees,
@@ -16,7 +16,7 @@ import { assertAbilityTargets } from '@/lib/utils/battle/validation/ability-targ
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, GridPoint, MapLight } from '@/types/battle-grid';
+import type { BattleMapConfig, GridPoint, MapLight } from '@/types/battle/grid';
 
 const lamp = (x: number, y: number): MapLight => ({
     x,

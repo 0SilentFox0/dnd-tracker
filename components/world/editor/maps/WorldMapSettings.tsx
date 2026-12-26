@@ -18,11 +18,11 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { LabeledInput } from '@/components/ui/labeled-input';
 import { Switch } from '@/components/ui/switch';
-import { WORLD_NAME_MAX } from '@/lib/constants/world';
+import { WORLD_NAME_MAX } from '@/lib/constants/campaign/world';
 import { DESKTOP_QUERY, useMediaQuery } from '@/lib/hooks/common';
 import { useNestedEntryMode, useTerrainEntryHost } from '@/lib/hooks/terrain-location';
 import { useWorldMap } from '@/lib/hooks/world';
-import type { WorldMapDetail } from '@/types/world';
+import type { WorldMapDetail } from '@/types/campaign/world';
 
 export function WorldMapSettings() {
     const { detail } = useWorldEditorContext();

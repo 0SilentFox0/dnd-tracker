@@ -1,14 +1,14 @@
 import { after, NextResponse } from 'next/server';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { PLAY_RATE_LIMIT } from '@/lib/constants/soundboard';
-import { playSoundSchema } from '@/lib/schemas/soundboard';
+import { PLAY_RATE_LIMIT } from '@/lib/constants/media/soundboard';
+import { playSoundSchema } from '@/lib/schemas/campaign/soundboard';
 import { findPlayableFor } from '@/lib/server/soundboard/library-store';
 import { publishSoundPlay } from '@/lib/server/soundboard/publish-play';
-import { errorResponse, privateJson } from '@/lib/utils/api/api-response';
-import { withDM } from '@/lib/utils/api/as-dm';
-import { parseBody } from '@/lib/utils/api/parse-body';
-import { checkRateLimit, rateLimitResponse } from '@/lib/utils/api/rate-limit';
+import { withDM } from '@/lib/utils/api/access/as-dm';
+import { parseBody } from '@/lib/utils/api/request/parse-body';
+import { checkRateLimit, rateLimitResponse } from '@/lib/utils/api/request/rate-limit';
+import { errorResponse, privateJson } from '@/lib/utils/api/response/api-response';
 
 export async function playSoundHandler(req: Request, campaignId: string) {
     return withDM(campaignId, 'play sound', async (access) => {

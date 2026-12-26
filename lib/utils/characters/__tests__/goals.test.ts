@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { parseGoals } from '@/lib/schemas/character-goals';
+import { parseGoals } from '@/lib/schemas/characters/goals';
 import {
     canAddGoal,
     canCycleGoalStatus,
@@ -10,7 +10,7 @@ import {
     nextGoalStatus,
     sortGoalsByStatus,
 } from '@/lib/utils/characters/goals';
-import type { CharacterGoal } from '@/types/character-state';
+import type { CharacterGoal } from '@/types/characters/state';
 
 const dm: CharacterGoal = {
     id: 'd1',

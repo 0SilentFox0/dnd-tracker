@@ -3,9 +3,9 @@ import {
     campaignGet,
     createCampaignCrudApi,
 } from '@/lib/api/client';
-import type { UnitCompact } from '@/lib/utils/units/compact';
-import type { UnitListRow } from '@/lib/utils/units/list-row';
-import type { Unit } from '@/types/units';
+import type { UnitCompact } from '@/lib/utils/units/view/compact';
+import type { UnitListRow } from '@/lib/utils/units/view/list-row';
+import type { Unit } from '@/types/content/units';
 
 const unitsApi = createCampaignCrudApi<
     Unit,

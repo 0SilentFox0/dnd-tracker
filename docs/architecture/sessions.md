@@ -7,7 +7,7 @@
 - `lib/server/sessions/service.ts` — `startGameSession`, `endGameSession`, `endIfIdle`, `endIdleSessions`, `getActiveSession`, `getSessionDetail`. Панель світу (`lib/server/world/session-handlers.ts`) і кнопка на дашборді йдуть через нього, тож кожна завершена сесія отримує підсумок.
 - Колонки `world_sessions`: `summary` (JSON), `startState` (JSON, стан квестів і зіграних секцій на старті), `endReason`, `startedById`.
 - Гонки: старт двох вкладок — один рядок, інша отримує 409 `WORLD_SESSION_CONFLICT`; завершення — захоплення через `updateMany where endedAt null`, повторний виклик повертає завершений рядок без змін.
-- Шар: route → `lib/api/sessions.ts` → `lib/hooks/sessions/` (ключі `sessionKeys`) → `types/sessions.ts`. Подія `session-changed` (Pusher `publishToUsers`, `announceSessionChange`) оновлює кеш активної сесії; polling нема.
+- Шар: route → `lib/api/sessions.ts` → `lib/hooks/sessions/` (ключі `sessionKeys`) → `types/campaign/sessions.ts`. Подія `session-changed` (Pusher `publishToUsers`, `announceSessionChange`) оновлює кеш активної сесії; polling нема.
 
 ## Маршрути (`app/api/campaigns/[id]/sessions/`)
 

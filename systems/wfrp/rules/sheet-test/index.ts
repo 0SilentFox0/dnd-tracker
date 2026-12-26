@@ -2,10 +2,8 @@ import { withCharMods } from '../characteristics/char-stats';
 import { skillTarget, value } from '../characteristics/derive';
 import { foldCharacteristics } from '../characteristics/fold';
 import { readCharacteristics } from '../characteristics/keys';
-import { fateSpendsOn } from '../combat/fate';
 import { selfTestMod } from '../conditions/test-mod';
 import { editionOf } from '../edition';
-import { applyFortune, forcedOf } from '../percentile/fortune';
 import {
     type PercentileTestResult,
     resolvePercentileTest,
@@ -26,6 +24,8 @@ import type {
 } from '@/lib/utils/rules/systems/types';
 import { ContentError } from '@/lib/utils/systems-kit/rules';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
+import { fateSpendsOn } from '@/systems/wfrp/rules/combat/crit/fate';
+import { applyFortune, forcedOf } from '@/systems/wfrp/rules/percentile/fortune/fortune';
 
 export { acceptsWfrpSheetTest } from './body';
 

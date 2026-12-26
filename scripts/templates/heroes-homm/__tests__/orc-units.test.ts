@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import '@/lib/server/systems/registry';
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
-import { attackBodySchema } from '@/lib/schemas/battles';
+import { attackBodySchema } from '@/lib/schemas/battle/battles';
 import { context } from '@/lib/server/battles/__tests__/mutations/fixtures';
 import { abilityActionMutation } from '@/lib/server/battles/mutations/ability-action/ability-action-mutation';
 import { attackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
@@ -18,9 +18,9 @@ import {
     collectModifiers,
     statWithModifiers,
 } from '@/lib/utils/abilities/engine/core/collect-modifiers';
-import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
+import { runAbilities } from '@/lib/utils/abilities/engine/core/run/run-abilities';
+import { withinLimits } from '@/lib/utils/abilities/engine/core/run/usage';
 import type { Rng } from '@/lib/utils/abilities/engine/core/types';
-import { withinLimits } from '@/lib/utils/abilities/engine/core/usage';
 import {
     applyAuraZone,
     areaAuras,
@@ -43,7 +43,7 @@ import { saveRollMode } from '@/systems/d20/rules/saves/roll-save';
 import { effectiveMorale } from '@/systems/morale/rules/effective-morale';
 import type { AbilityEvent } from '@/types/abilities';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const ORC_UNITS = HEROES.rows('units')
     .filter((u) => u.raceId === 'orcs')

@@ -1,4 +1,4 @@
-import { readChoices } from '@/systems/d20/rules/choices/read';
+import { readChoices } from '@/systems/d20/rules/choices/definitions/read';
 
 export const backgroundAsiRules = (raw: unknown) =>
     readChoices(raw)

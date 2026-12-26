@@ -18,7 +18,7 @@ import {
 } from '@/lib/utils/battle/kit';
 import { diceAverage, rollDice } from '@/lib/utils/common/dice';
 import type { ActiveEffect, BattleAttack, BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 import type { LogLine } from '@/types/text';
 
 const NAT_MISS = 1;

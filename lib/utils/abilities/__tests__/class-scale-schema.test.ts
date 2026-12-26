@@ -8,12 +8,12 @@ import {
 import {
     resolveAmount,
     resolveFlat,
-} from '@/lib/utils/abilities/engine/core/amount';
+} from '@/lib/utils/abilities/engine/core/formula/amount';
 import {
     battleLimit,
     restUses,
     withinCountLimits,
-} from '@/lib/utils/abilities/engine/core/usage';
+} from '@/lib/utils/abilities/engine/core/run/usage';
 import {
     amountSegment,
     flatSegment,

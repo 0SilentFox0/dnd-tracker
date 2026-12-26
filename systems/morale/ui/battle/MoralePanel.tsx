@@ -8,7 +8,7 @@ import { useBattleSceneData } from '@/lib/hooks/systems-kit';
 import { cn } from '@/lib/utils';
 import { cryptoRandom, rollDie } from '@/lib/utils/common/dice';
 import { useMoraleRoll } from '@/systems/morale/hooks/useMoraleRoll';
-import { moraleTriggerRolls } from '@/systems/morale/rules/trigger-rolls';
+import { moraleTriggerRolls } from '@/systems/morale/rules/check/trigger-rolls';
 
 export function MoralePanel({ hero, gate }: TurnStartPanelProps) {
     const tm = useTranslations('battleMorale');

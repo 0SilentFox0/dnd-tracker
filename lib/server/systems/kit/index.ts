@@ -13,7 +13,7 @@ export {
 } from '@/lib/cache/tags';
 export { prisma } from '@/lib/db';
 export { isLocale, LOCALES } from '@/lib/i18n/config';
-export { getTranslator } from '@/lib/i18n/translator';
+export { getTranslator } from '@/lib/i18n/translate/translator';
 export type { AttackBody } from '@/lib/server/battles/mutations/attack/attack-input';
 export {
     addedIds,
@@ -61,18 +61,18 @@ export {
     asSystemOperation,
     withCharacterId,
 } from '@/lib/server/systems/operation-helpers';
-export { collectKeysAndStrings } from '@/lib/server/templates/remap-ids';
+export { collectKeysAndStrings } from '@/lib/server/templates/import/remap-ids';
 export { PUBLIC_USER_SELECT } from '@/lib/server/users/db-user';
-export { resolveAvatarForPersistence } from '@/lib/supabase/avatar-storage';
-export type { Actor } from '@/lib/utils/api/actor';
+export { resolveAvatarForPersistence } from '@/lib/supabase/storage/avatar-storage';
+export type { Actor } from '@/lib/utils/api/access/actor';
+export { NEED } from '@/lib/utils/api/access/need';
 export type { CampaignAccessResult } from '@/lib/utils/api/api-auth';
-export { errorResponse } from '@/lib/utils/api/api-response';
-export { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/cache-headers';
-export { NEED } from '@/lib/utils/api/need';
-export { parseBody } from '@/lib/utils/api/parse-body';
-export { readLimitedBody } from '@/lib/utils/api/read-limited-body';
-export { localeOrRequest } from '@/lib/utils/api/translate-error';
-export { loadFeatsById } from '@/lib/utils/battle/participant/load-feats';
+export { parseBody } from '@/lib/utils/api/request/parse-body';
+export { readLimitedBody } from '@/lib/utils/api/request/read-limited-body';
+export { errorResponse } from '@/lib/utils/api/response/api-response';
+export { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/response/cache-headers';
+export { localeOrRequest } from '@/lib/utils/api/response/translate-error';
+export { loadFeatsById } from '@/lib/utils/battle/participant/sources/load-feats';
 export { readSheetEffects } from '@/lib/utils/characters/sheet-effects/read';
 export { sheetActiveEffects } from '@/lib/utils/characters/sheet-effects/to-active';
 export { classesEnabled } from '@/lib/utils/rules/classes-enabled';

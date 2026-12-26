@@ -5,12 +5,12 @@ import { context, goblin, hero } from './fixtures';
 import { POST } from '@/app/api/campaigns/[id]/battles/[battleId]/map-move-color/route';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { BattleStatus } from '@/lib/constants/battle';
-import { mapMoveColorSchema } from '@/lib/schemas/battles';
+import { mapMoveColorSchema } from '@/lib/schemas/battle/battles';
 import { mapMoveColorMutation } from '@/lib/server/battles/mutations/map-move-color/map-move-color-mutation';
-import { getBattleOperation } from '@/lib/server/battles/operations';
+import { getBattleOperation } from '@/lib/server/battles/operations/operations';
 import { BattleAccess } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { BattleRuleError } from '@/lib/utils/battle/store';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const runBattleMutation = vi.hoisted(() => vi.fn());
 

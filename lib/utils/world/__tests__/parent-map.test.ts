@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { parentMapOf } from '../parent-map';
 
-import type { WorldMapSummary } from '@/types/world';
+import type { WorldMapSummary } from '@/types/campaign/world';
 
 const m = (id: string, parentMapId: string | null): WorldMapSummary => ({
     id,

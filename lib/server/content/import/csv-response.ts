@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 
 import 'server-only';
-import { attachmentHeaders } from '@/lib/utils/api/api-response';
+import { attachmentHeaders } from '@/lib/utils/api/response/api-response';
 
 export const csvResponse = (fileName: string, csv: string) =>
     new NextResponse(csv, {

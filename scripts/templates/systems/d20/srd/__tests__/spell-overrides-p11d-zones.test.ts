@@ -5,14 +5,14 @@ import { SPELL_OVERRIDES } from '../overrides/spells';
 
 import { ParticipantSide } from '@/lib/constants/battle';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
-import { fireTrigger } from '@/lib/utils/battle/spell/zone-fire';
+import { fireTrigger } from '@/lib/utils/battle/spell/zones/fire';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { SpellTargetingSchema } from '@/lib/utils/spells/model/fields/targeting';
 import {
     SpellEffectSchema,
     SpellZoneSchema,
     type ZoneTrigger,
 } from '@/lib/utils/spells/model/schema';
-import { SpellTargetingSchema } from '@/lib/utils/spells/model/schema-targeting';
 
 const row = (slug: string) =>
     resolveSpellDuration(SPELL_OVERRIDES[`srd-2024_${slug}`], 600);

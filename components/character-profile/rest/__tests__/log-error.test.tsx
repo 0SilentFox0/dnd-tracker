@@ -6,7 +6,7 @@ import { InventoryLogPanel } from '../../stash/InventoryLogPanel';
 import { CharacterLogTab } from '../CharacterLogTab';
 
 import { ProfileContext } from '@/components/character-profile/ProfileContext';
-import type { CharacterSheet } from '@/types/character-sheet';
+import type { CharacterSheet } from '@/types/characters/sheet';
 
 const failed = vi.hoisted(() => () => ({
     data: undefined,

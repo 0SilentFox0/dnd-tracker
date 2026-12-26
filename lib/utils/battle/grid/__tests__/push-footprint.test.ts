@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { pushAway } from '../push';
-
 import { placed, testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
+import { pushAway } from '@/lib/utils/battle/grid/movement/push';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 
 describe('pushAway footprint', () => {

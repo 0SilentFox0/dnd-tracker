@@ -1,4 +1,4 @@
-import type { SpellTargeting } from '@/types/spells';
+import type { SpellTargeting } from '@/types/content/spells';
 
 export const RANGED_KINDS = ['ally', 'enemy', 'allyDead', 'area', 'template'];
 

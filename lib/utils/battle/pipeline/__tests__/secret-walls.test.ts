@@ -17,7 +17,7 @@ import type {
     MapLight,
     RevealedRun,
     SpellZoneRuntime,
-} from '@/types/battle-grid';
+} from '@/types/battle/grid';
 
 const ME = { userId: 'u-me' };
 

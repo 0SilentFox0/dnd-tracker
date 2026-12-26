@@ -5,7 +5,7 @@ import { type OwnedBattleMap, tileLayersFromRows } from './shared';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
-import type { BattleMapInput } from '@/lib/schemas/battle-maps';
+import type { BattleMapInput } from '@/lib/schemas/maps/battle-maps';
 import { backgroundOf } from '@/lib/server/battle-maps/background-cleanup';
 import {
     copiedHeader,
@@ -14,7 +14,7 @@ import {
     terrainFilesOf,
 } from '@/lib/server/battle-maps/map-files';
 import { ContentError } from '@/lib/server/content/errors';
-import type { BattleMapBrief } from '@/types/battle-map';
+import type { BattleMapBrief } from '@/types/maps/battle-map';
 
 /** The clone shares the background, which is only deleted when no map uses it, and gets its own terrain files. */
 export async function cloneMap(

@@ -4,7 +4,7 @@ import { lookFloorGrid } from './paint';
 import { LOOK_LIGHT_PRESETS, LOOK_LIMITS } from '@/lib/constants/battle';
 import { EMISSIVE_FLOOR_CODES } from '@/lib/constants/map-art/emissive-floors';
 import { cellKey } from '@/lib/utils/battle/grid/geometry';
-import type { BattleMapConfig, GridPoint, MapLight } from '@/types/battle-grid';
+import type { BattleMapConfig, GridPoint, MapLight } from '@/types/battle/grid';
 
 type LightsMap = Pick<
     BattleMapConfig,

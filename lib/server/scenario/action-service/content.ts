@@ -1,5 +1,5 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { scenarioSectionPatchSchema } from '@/lib/schemas/scenario';
+import { scenarioSectionPatchSchema } from '@/lib/schemas/campaign/scenario';
 import { ContentError, parseInput } from '@/lib/server/content/errors';
 import {
     moveRow,
@@ -8,7 +8,7 @@ import {
     removeSection,
     updateSection,
 } from '@/lib/utils/scenario/structure';
-import type { ScenarioContent } from '@/types/scenario';
+import type { ScenarioContent } from '@/types/campaign/scenario';
 
 export function transformScenarioContent(
     content: ScenarioContent,

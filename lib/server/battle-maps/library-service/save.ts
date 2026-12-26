@@ -15,14 +15,14 @@ import {
 import { isSavedBy, signed, versionContent } from './version-payload';
 
 import { prisma } from '@/lib/db';
-import type { BattleMapSaveInput } from '@/lib/schemas/battle-maps';
+import type { BattleMapSaveInput } from '@/lib/schemas/maps/battle-maps';
 import { storedRecord } from '@/lib/schemas/stored-json';
 import {
     backgroundOf,
     removeUnreferencedBackgrounds,
 } from '@/lib/server/battle-maps/background-cleanup';
 import { type BakedOptions, withStoredPicture } from '@/lib/utils/battle/map-art/stored-picture';
-import type { BattleMapBrief } from '@/types/battle-map';
+import type { BattleMapBrief } from '@/types/maps/battle-map';
 
 export async function pruneMapVersions(
     tx: Prisma.TransactionClient,

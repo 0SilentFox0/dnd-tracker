@@ -10,7 +10,7 @@ fakeModule('@/lib/db', () => ({ prisma: {} }));
 type Route =
     typeof import('@/app/api/campaigns/[id]/battles/[battleId]/system/[action]/route');
 
-type Operations = typeof import('@/lib/server/battles/operations');
+type Operations = typeof import('@/lib/server/battles/operations/operations');
 
 let route: Route;
 
@@ -20,7 +20,7 @@ beforeAll(async () => {
     route = await import(
         '@/app/api/campaigns/[id]/battles/[battleId]/system/[action]/route'
     );
-    getBattleOperation = (await import('@/lib/server/battles/operations'))
+    getBattleOperation = (await import('@/lib/server/battles/operations/operations'))
         .getBattleOperation;
 }, 30_000);
 

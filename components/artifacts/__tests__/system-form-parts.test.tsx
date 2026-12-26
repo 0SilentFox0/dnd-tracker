@@ -10,7 +10,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import '@/components/systems/registry';
-import { ArtifactForm } from '@/components/artifacts/ArtifactForm';
+import { ArtifactForm } from '@/components/artifacts/form/ArtifactForm';
 import { useRaceFormTabs } from '@/components/races/useRaceFormTabs';
 import { mockMatchMedia } from '@/components/ui/__tests__/match-media';
 import { ConfirmProvider } from '@/components/ui/confirm-dialog';

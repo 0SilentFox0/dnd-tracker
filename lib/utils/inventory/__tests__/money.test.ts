@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { DEFAULT_CURRENCY } from '@/lib/constants/inventory';
+import { DEFAULT_CURRENCY } from '@/lib/constants/characters/inventory';
 import {
     formatCoins,
     gainCoins,
@@ -8,7 +8,7 @@ import {
     spendCoins,
     toCopper,
 } from '@/lib/utils/inventory/money';
-import type { Purse } from '@/types/inventory';
+import type { Purse } from '@/types/characters/inventory';
 
 const p = (gp: number, sp: number, cp: number) => ({ gp, sp, cp });
 

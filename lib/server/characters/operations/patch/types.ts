@@ -3,7 +3,7 @@ import type { z } from 'zod';
 
 import type { requireCharacterRecord } from '../../access';
 
-import type { updateCharacterSchema } from '@/lib/server/characters/core/update-character-schema';
+import type { updateCharacterSchema } from '@/lib/server/characters/core/input/update-character-schema';
 
 export type Gate = Exclude<
     Awaited<ReturnType<typeof requireCharacterRecord>>,

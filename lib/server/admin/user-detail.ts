@@ -1,10 +1,10 @@
 import 'server-only';
-import { DAY_MS } from '@/lib/constants/time';
+import { DAY_MS } from '@/lib/constants/platform/time';
 import { prisma } from '@/lib/db';
 import { findBlockingTemplates } from '@/lib/server/account/template-guard';
 import { cloneWhere, systemKey } from '@/lib/server/admin/campaign-links';
 import { getAdminUserRow } from '@/lib/server/admin/users-list';
-import type { AdminUserDetail } from '@/types/admin';
+import type { AdminUserDetail } from '@/types/platform/admin';
 
 const ACTIVITY_DAYS = 90;
 

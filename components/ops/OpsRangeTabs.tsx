@@ -3,8 +3,8 @@
 import { useTranslations } from 'next-intl';
 
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { OPS_RANGES } from '@/lib/schemas/ops';
-import type { OpsRange } from '@/types/ops';
+import { OPS_RANGES } from '@/lib/schemas/account/ops';
+import type { OpsRange } from '@/types/platform/ops';
 
 export function OpsRangeTabs({
     value,

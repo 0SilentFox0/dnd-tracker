@@ -25,7 +25,7 @@ vi.mock('next/server', async (orig) => ({
 vi.mock('next/navigation', () => ({
     useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
 }));
-vi.mock('@/lib/utils/api/as-dm', () => {
+vi.mock('@/lib/utils/api/access/as-dm', () => {
     const run = async (
         _: string,
         __: string,
@@ -37,7 +37,7 @@ vi.mock('@/lib/utils/api/as-dm', () => {
 vi.mock('@/lib/server/world/world-events', () => ({
     publishWorldChanged: () => {},
 }));
-vi.mock('@/lib/server/world/scene', () => ({ treeChange: async () => null }));
+vi.mock('@/lib/server/world/map/scene', () => ({ treeChange: async () => null }));
 vi.mock('@/lib/utils/api/api-auth', () => ({
     requireDM: async () => ({ userId: 'dm', isDM: true, campaign: {} }),
     requireCampaignAccess: async () => ({
@@ -62,7 +62,7 @@ vi.mock('@/lib/hooks/scenario/useScenarioPageActions', () => ({
         updateMeta: async (_: string, data: unknown) => metaSent.push(data),
     }),
 }));
-vi.mock('@/lib/hooks/characters/useCharacterGoals', () => ({
+vi.mock('@/lib/hooks/characters/editor/useCharacterGoals', () => ({
     useCharacterGoals: () => ({
         isPending: false,
         save: async (goals: unknown, seen?: string[]) => {
@@ -95,7 +95,7 @@ vi.mock('@/lib/api/battle-maps', () => ({
         return body;
     },
 }));
-vi.mock('@/lib/hooks/battle-maps/useWriteFailure', () => ({
+vi.mock('@/lib/hooks/battle-maps/editor/useWriteFailure', () => ({
     useWriteFailure: () => async (error: unknown) => {
         throw error;
     },
@@ -134,7 +134,7 @@ vi.mock('@/lib/hooks/systems-kit', async (orig) => ({
     ...(await orig<object>()),
     useFeats: () => ({ data: [] }),
 }));
-vi.mock('@/lib/hooks/campaigns/useCampaignRules', () => ({
+vi.mock('@/lib/hooks/campaigns/rules/useCampaignRules', () => ({
     useCampaignRules: () => ({
         data: loadedRules.data,
         isLoading: false,
@@ -148,7 +148,7 @@ vi.mock('@/lib/hooks/campaigns/useCampaignRules', () => ({
     }),
 }));
 vi.mock('@/lib/server/sessions/service', () => ({}));
-vi.mock('@/lib/hooks/common/useConfirm', () => ({
+vi.mock('@/lib/hooks/common/confirm/useConfirm', () => ({
     useConfirm: () => async () => true,
 }));
 vi.mock('@/lib/hooks/common', async (orig) => ({
@@ -158,10 +158,10 @@ vi.mock('@/lib/hooks/common', async (orig) => ({
     useUnsavedChangesGuard: () => undefined,
     useImageSize: () => null,
 }));
-vi.mock('@/lib/hooks/world/useWorldMapUpload', () => ({
+vi.mock('@/lib/hooks/world/maps/useWorldMapUpload', () => ({
     useWorldMapUpload: () => ({ upload: vi.fn(), discard: vi.fn() }),
 }));
-vi.mock('@/lib/hooks/world/useWorldSessions', () => ({
+vi.mock('@/lib/hooks/world/travel/useWorldSessions', () => ({
     useWorldSessions: () => ({
         list: { data: [] },
         start: worldMutations.create,

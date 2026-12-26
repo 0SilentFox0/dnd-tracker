@@ -1,12 +1,12 @@
 import { NextResponse } from 'next/server';
 
-import { gameClockStepSchema } from '@/lib/schemas/game-clock';
+import { gameClockStepSchema } from '@/lib/schemas/campaign/game-clock';
 import {
     readGameClock,
     tickGameClock,
 } from '@/lib/server/campaigns/game-clock';
-import { withAccess, withDM } from '@/lib/utils/api/as-dm';
-import { parseBody } from '@/lib/utils/api/parse-body';
+import { withAccess, withDM } from '@/lib/utils/api/access/as-dm';
+import { parseBody } from '@/lib/utils/api/request/parse-body';
 
 export function getClockHandler(campaignId: string) {
     return withAccess(campaignId, 'game clock read', async () =>

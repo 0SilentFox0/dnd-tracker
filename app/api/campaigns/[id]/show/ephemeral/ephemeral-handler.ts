@@ -3,16 +3,16 @@ import { NextResponse } from 'next/server';
 import { SHOW_EPHEMERAL_EVENT } from '@/lib/pusher/channels';
 import { safePusherTrigger } from '@/lib/pusher/safe-trigger';
 import { pusherServer } from '@/lib/pusher/server';
-import { showEphemeralSchema } from '@/lib/schemas/show-layers';
+import { showEphemeralSchema } from '@/lib/schemas/campaign/show-layers';
 import { requireDMForRelay } from '@/lib/server/show/ephemeral-access';
 import { ephemeralChannels } from '@/lib/server/show/ephemeral-channels';
-import { handleApiError } from '@/lib/utils/api/error-handler';
-import { parseBody } from '@/lib/utils/api/parse-body';
+import { parseBody } from '@/lib/utils/api/request/parse-body';
 import {
     BATTLE_RATE_LIMITS,
     checkRateLimit,
     rateLimitResponse,
-} from '@/lib/utils/api/rate-limit';
+} from '@/lib/utils/api/request/rate-limit';
+import { handleApiError } from '@/lib/utils/api/response/error-handler';
 
 export async function relayShowEphemeral(
     req: Request,

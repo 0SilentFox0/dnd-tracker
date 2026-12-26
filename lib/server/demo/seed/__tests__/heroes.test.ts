@@ -4,7 +4,7 @@ import { upsertHero } from '../heroes';
 
 import heroes from '@/data/templates/demo-5e/heroes.json';
 import classes from '@/data/templates/srd-5.2/classes.json';
-import type { DemoHero } from '@/lib/schemas/demo-pack';
+import type { DemoHero } from '@/lib/schemas/content/demo-pack';
 
 describe('upsertHero', () => {
     it.each(heroes.map((hero) => [hero.name, hero] as const))(

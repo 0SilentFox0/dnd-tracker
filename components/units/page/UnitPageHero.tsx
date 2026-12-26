@@ -4,11 +4,11 @@ import { useTranslations } from 'next-intl';
 
 import { HexBadge } from '@/components/common/badges';
 import { useAlignmentLabel } from '@/lib/hooks/characters';
-import { useCreatureTypeLabel } from '@/lib/i18n/use-creature-type';
-import { useText } from '@/lib/i18n/use-text';
+import { useCreatureTypeLabel } from '@/lib/i18n/react/use-creature-type';
+import { useText } from '@/lib/i18n/react/use-text';
 import { cn } from '@/lib/utils';
-import { signed } from '@/lib/utils/common/format';
-import type { UnitPageModel } from '@/lib/utils/units/page-model';
+import { signed } from '@/lib/utils/common/format/format';
+import type { UnitPageModel } from '@/lib/utils/units/view/page-model';
 
 function StatBox({ label, value }: { label: string; value: string | number }) {
     return (

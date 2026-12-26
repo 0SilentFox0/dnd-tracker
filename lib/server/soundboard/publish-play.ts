@@ -1,12 +1,12 @@
 import 'server-only';
 import { BattleStatus } from '@/lib/constants/battle';
-import { SOUNDBOARD_PLAY_EVENT } from '@/lib/constants/soundboard';
+import { SOUNDBOARD_PLAY_EVENT } from '@/lib/constants/media/soundboard';
 import { prisma } from '@/lib/db';
 import { battleChannelName, showChannelName } from '@/lib/pusher/channels';
 import { safePusherTrigger } from '@/lib/pusher/safe-trigger';
 import { pusherServer } from '@/lib/pusher/server';
 import { logger } from '@/lib/utils/common/logger';
-import type { SoundPlayEvent } from '@/types/soundboard';
+import type { SoundPlayEvent } from '@/types/media/soundboard';
 
 export async function publishSoundPlay(
     campaignId: string,

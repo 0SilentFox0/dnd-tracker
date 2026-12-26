@@ -9,7 +9,7 @@ import {
     SYSTEM_EFFECT_ROWS,
 } from '@/lib/utils/abilities/registry/effects/system-rows';
 import { WFRP_EFFECT_ROWS } from '@/systems/wfrp/rules/ability-effect-rows';
-import { WFRP_EFFECT_KINDS } from '@/systems/wfrp/rules/trait-kinds';
+import { WFRP_EFFECT_KINDS } from '@/systems/wfrp/rules/traits/kinds';
 
 const ability = (effect: unknown, trigger: unknown = { event: 'passive' }) => ({
     id: 'a1',

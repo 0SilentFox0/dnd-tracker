@@ -4,7 +4,7 @@ import {
     PLAN_FEATURE_KEYS,
     PLAN_LIMIT_KEYS,
     PLAN_LIMITS,
-} from '@/lib/constants/plans';
+} from '@/lib/constants/platform/plans';
 import {
     COMPARE_SECTIONS,
     compareValue,

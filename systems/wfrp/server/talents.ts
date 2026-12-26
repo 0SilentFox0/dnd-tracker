@@ -4,7 +4,7 @@ import { toFeatData } from '@/lib/utils/systems-kit/items';
 import type { Characteristics } from '@/systems/wfrp/rules/characteristics/keys';
 import { WFRP_ADVANCEMENT } from '@/systems/wfrp/rules/talents';
 import type { Ability } from '@/types/abilities';
-import type { FeatEntry } from '@/types/feats';
+import type { FeatEntry } from '@/types/content/feats';
 
 /** Every caller holds a transaction: reading on it takes no second pool connection */
 export async function loadTalentFeats(

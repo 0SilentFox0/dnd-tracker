@@ -41,7 +41,7 @@ vi.mock('@/lib/api/artifacts', () => ({
     deleteAllArtifacts: vi.fn(async () => undefined),
     getArtifacts: vi.fn(async () => []),
 }));
-vi.mock('@/components/artifacts/ArtifactForm', () => ({
+vi.mock('@/components/artifacts/form/ArtifactForm', () => ({
     ArtifactForm: (props: NonNullable<typeof nav.form>) => {
         nav.form = props;
 
@@ -49,9 +49,9 @@ vi.mock('@/components/artifacts/ArtifactForm', () => ({
     },
 }));
 
-import { ArtifactCreateForm } from '@/components/artifacts/ArtifactCreateForm';
 import { ArtifactDeleteButton } from '@/components/artifacts/ArtifactDeleteButton';
-import { ArtifactEditForm } from '@/components/artifacts/ArtifactEditForm';
+import { ArtifactCreateForm } from '@/components/artifacts/form/ArtifactCreateForm';
+import { ArtifactEditForm } from '@/components/artifacts/form/ArtifactEditForm';
 import { ConfirmProvider } from '@/components/ui/confirm-dialog';
 import { deleteArtifact } from '@/lib/api/artifacts';
 

@@ -1,5 +1,5 @@
 import type { AbilityFlowSummary } from '@/lib/utils/battle/kit';
-import type { ItemGroupCardData } from '@/types/artifacts';
+import type { ItemGroupCardData } from '@/types/content/artifacts';
 export interface ArtifactSetSummaryArtifact {
     id: string;
     name: string;

@@ -4,7 +4,7 @@ import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { action } from '@/lib/utils/battle/fx/__tests__/action-fixture';
-import type { BattleAction } from '@/types/battle-actions';
+import type { BattleAction } from '@/types/battle/actions';
 
 function stubReducedMotion(initial: boolean) {
     const listeners = new Set<() => void>();
@@ -48,7 +48,7 @@ async function loadQueue() {
 
     const [queue, scene, impact, busy, hold] = await Promise.all([
         import('@/lib/hooks/battle/fx/useBattleFxQueue'),
-        import('@/lib/hooks/battle/scene/useBattleScene'),
+        import('@/lib/hooks/battle/scene/context/useBattleScene'),
         import('@/lib/hooks/battle/fx/fx-impact'),
         import('@/lib/hooks/battle/fx/fx-busy'),
         import('@/lib/hooks/battle/fx/fx-hold'),

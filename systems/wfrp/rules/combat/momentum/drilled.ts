@@ -1,13 +1,13 @@
 import { hasTalent } from '../../traits/talents';
-import { engagedFoes, engagementJournal } from '../engagement';
 
 import {
     isActive,
     isAdjacentOnMap,
     type Ruleset,
 } from '@/lib/utils/battle/kit';
+import { engagedFoes, engagementJournal } from '@/systems/wfrp/rules/combat/movement/engagement';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 type MapCfg = BattleMapConfig | null | undefined;
 

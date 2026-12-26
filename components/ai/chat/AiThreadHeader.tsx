@@ -12,7 +12,7 @@ import {
     AI_PROVIDER_LABELS,
     type AiProvider,
     LEGACY_THREAD_TITLE,
-} from '@/lib/constants/ai';
+} from '@/lib/constants/platform/ai';
 import type { AiThread } from '@/types/ai';
 
 interface AiThreadHeaderProps {

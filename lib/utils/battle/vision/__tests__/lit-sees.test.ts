@@ -4,8 +4,8 @@ import { isDimmed, litSees } from '../lit-sees';
 
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { placed, testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
-import { canonicalEdge } from '@/lib/utils/battle/grid/edge-keys';
-import type { BattleMapConfig, MapLight } from '@/types/battle-grid';
+import { canonicalEdge } from '@/lib/utils/battle/grid/obstacles/edge-keys';
+import type { BattleMapConfig, MapLight } from '@/types/battle/grid';
 
 const sense = (range: number) =>
     resolved({

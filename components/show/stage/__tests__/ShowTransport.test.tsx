@@ -6,7 +6,7 @@ import { ShowTransport } from '../ShowTransport';
 
 import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
 import type { ShowControl } from '@/lib/hooks/show';
-import type { ShowState } from '@/types/show';
+import type { ShowState } from '@/types/media/show';
 
 vi.mock('next-intl', () => ({
     useTranslations: () => {

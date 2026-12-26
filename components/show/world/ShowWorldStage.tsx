@@ -9,7 +9,7 @@ import { useMediaQuery, useReducedMotion } from '@/lib/hooks/common';
 import { DESKTOP_QUERY } from '@/lib/hooks/common';
 import { useShowWorld, useWorldDive } from '@/lib/hooks/world';
 import { cn } from '@/lib/utils';
-import type { ShowWorld } from '@/types/show';
+import type { ShowWorld } from '@/types/media/show';
 
 export function ShowWorldStage({
     campaignId,

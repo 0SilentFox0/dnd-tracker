@@ -13,7 +13,7 @@ vi.mock('@/lib/db', () => ({ prisma: db }));
 vi.mock('@/lib/server/billing/entitlements', async () =>
     (await import('@/lib/test/mock-entitlements')).entitlementsStub()
 );
-vi.mock('@/lib/server/campaigns/campaign-limit', () => ({
+vi.mock('@/lib/server/campaigns/lifecycle/campaign-limit', () => ({
     assertCampaignQuotaLocked: vi.fn(),
     assertCanCreateCampaign: vi.fn(),
     canCreateCampaign: vi.fn().mockResolvedValue(true),

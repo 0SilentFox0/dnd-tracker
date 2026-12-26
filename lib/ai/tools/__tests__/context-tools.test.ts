@@ -3,13 +3,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { chatToolCtx } from './helpers/direct-dispatch';
 
 import { prisma } from '@/lib/db';
-import { loadRules } from '@/lib/server/campaigns/rules';
+import { loadRules } from '@/lib/server/campaigns/rules/rules';
 import { parseRules } from '@/lib/utils/rules/schema';
 import { slotOf } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
 import { readCharacteristics } from '@/systems/wfrp/rules/characteristics/keys';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 
-vi.mock('@/lib/server/assistant/execute', async () =>
+vi.mock('@/lib/server/assistant/execution/execute', async () =>
     (await import('./helpers/direct-dispatch')).directDispatchModule()
 );
 vi.mock('@/lib/db', () => ({
@@ -22,7 +22,7 @@ vi.mock('@/lib/db', () => ({
         artifact: { findMany: vi.fn(), findFirst: vi.fn() },
     },
 }));
-vi.mock('@/lib/server/campaigns/rules', () => ({ loadRules: vi.fn() }));
+vi.mock('@/lib/server/campaigns/rules/rules', () => ({ loadRules: vi.fn() }));
 vi.mock('@/lib/server/show/show-store', () => ({ readShowState: vi.fn() }));
 vi.mock('@/lib/server/battles/store/load-battle', () => ({
     loadBattle: vi.fn(),

@@ -3,11 +3,7 @@ export {
     invalidateCampaignRules,
 } from './invalidate';
 export { campaignKeys } from './keys';
-export { useActiveSessions } from './useActiveSessions';
-export { useCampaignExportUrl } from './useCampaignExportUrl';
-export { useIsTemplateCampaign } from './useCampaignKind';
 export { useCampaignMembers } from './useCampaignMembers';
-export { useCampaignModules } from './useCampaignModules';
 export {
     useCreateCampaign,
     useDeleteCampaign,
@@ -17,29 +13,33 @@ export {
     useSetCampaignMemberRole,
 } from './useCampaignMutations';
 export { useCampaignNotice } from './useCampaignNotice';
-export { useCampaignRules, useUpdateCampaignRules } from './useCampaignRules';
 export {
     type CampaignSettingsForm,
     useCampaignSettingsForm,
 } from './useCampaignSettingsForm';
-export { useCampaignSystemSelection } from './useCampaignSystemSelection';
 export { useDeleteCampaignCard } from './useDeleteCampaignCard';
 export { useAnswerDmRequest, useDmRequests } from './useDmRequests';
 export { useAdvanceClock, useGameClock } from './useGameClock';
 export { useHeroFigures } from './useHeroFigures';
-export { useBundleFilePicker, useImportCampaign } from './useImportCampaign';
-export { useJoinBattle } from './useJoinBattle';
 export { useMapLibraryEnabled } from './useMapLibraryEnabled';
-export { usePublishTemplate } from './usePublishTemplate';
-export { useRemoveCustomCondition } from './useRemoveCustomCondition';
-export { HERO_LEVELS, type RulesFormState, useRulesForm } from './useRulesForm';
-export { useSaveAsTemplate } from './useSaveAsTemplate';
+export { useActiveSessions } from '@/lib/hooks/campaigns/join/useActiveSessions';
+export { useJoinBattle } from '@/lib/hooks/campaigns/join/useJoinBattle';
+export { useWatchShow } from '@/lib/hooks/campaigns/join/useWatchShow';
+export { useIsTemplateCampaign } from '@/lib/hooks/campaigns/rules/useCampaignKind';
+export { useCampaignModules } from '@/lib/hooks/campaigns/rules/useCampaignModules';
+export { useCampaignRules, useUpdateCampaignRules } from '@/lib/hooks/campaigns/rules/useCampaignRules';
+export { useCampaignSystemSelection } from '@/lib/hooks/campaigns/rules/useCampaignSystemSelection';
+export { useRemoveCustomCondition } from '@/lib/hooks/campaigns/rules/useRemoveCustomCondition';
+export { HERO_LEVELS, type RulesFormState, useRulesForm } from '@/lib/hooks/campaigns/rules/useRulesForm';
+export { useCampaignExportUrl } from '@/lib/hooks/campaigns/templates/useCampaignExportUrl';
+export { useBundleFilePicker, useImportCampaign } from '@/lib/hooks/campaigns/templates/useImportCampaign';
+export { usePublishTemplate } from '@/lib/hooks/campaigns/templates/usePublishTemplate';
+export { useSaveAsTemplate } from '@/lib/hooks/campaigns/templates/useSaveAsTemplate';
 export {
     useApplySafeSourceChanges,
     useApplySourceChanges,
     useSourceDiff,
     useSourceSyncApply,
     useSourceSyncSelection,
-} from './useSourceSync';
-export { useTemplates, useTemplateSelection } from './useTemplates';
-export { useWatchShow } from './useWatchShow';
+} from '@/lib/hooks/campaigns/templates/useSourceSync';
+export { useTemplates, useTemplateSelection } from '@/lib/hooks/campaigns/templates/useTemplates';

@@ -2,9 +2,9 @@
 
 import { useMemo } from 'react';
 
-import type { IngredientPresetId } from '@/lib/constants/spell-ingredients';
-import { SPELL_INGREDIENTS_MAX } from '@/lib/constants/spell-ingredients';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import type { IngredientPresetId } from '@/lib/constants/spells/ingredients';
+import { SPELL_INGREDIENTS_MAX } from '@/lib/constants/spells/ingredients';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { ingredientKey } from '@/lib/utils/spells/ingredients/key';
 import {
     blankIngredient,
@@ -19,7 +19,7 @@ import type {
     ComponentFlags,
     SpellIngredient,
 } from '@/lib/utils/spells/ingredients/types';
-import type { SpellFormData } from '@/types/spells';
+import type { SpellFormData } from '@/types/content/spells';
 
 const NO_FLAGS: ComponentFlags = { v: false, s: false, m: false };
 

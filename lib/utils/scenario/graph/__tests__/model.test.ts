@@ -15,7 +15,7 @@ import type {
     IndexSceneNode,
     MentionType,
     ScenarioIndex,
-} from '@/types/scenario';
+} from '@/types/campaign/scenario';
 
 const scene = (
     id: string,

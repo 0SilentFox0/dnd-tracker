@@ -1,5 +1,5 @@
 import { jsonEqual } from '@/lib/utils/battle/store/stable-json';
-import { isRecord } from '@/lib/utils/common/is-record';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 
 export interface ProgressSourceRow {
     characterId: string;

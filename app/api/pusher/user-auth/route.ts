@@ -6,8 +6,8 @@ import { getSessionUserId } from '@/lib/auth';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { pusherServer } from '@/lib/pusher/server';
 import { isUserBanned } from '@/lib/server/auth/banned';
-import { errorResponse } from '@/lib/utils/api/api-response';
-import { handleApiError } from '@/lib/utils/api/error-handler';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
+import { handleApiError } from '@/lib/utils/api/response/error-handler';
 
 /** Ties the socket to the session user: only signed-in connections can be ended by `terminateUserConnections`. */
 export async function POST(request: Request) {

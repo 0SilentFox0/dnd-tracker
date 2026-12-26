@@ -3,14 +3,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('@/lib/redis', () => ({ getRedisClient: () => null }));
 vi.mock('@/lib/ops/metrics', () => ({ incr: vi.fn() }));
 
+import { UPLOAD_TICKET_LIMITS } from '@/lib/constants/platform/upload-limits';
 import {
     checkDailyLimit,
     checkRateLimit,
     DAILY_LIMITS,
     isFailClosedScope,
-} from '../rate-limit';
-
-import { UPLOAD_TICKET_LIMITS } from '@/lib/constants/upload-limits';
+} from '@/lib/utils/api/request/rate-limit';
 
 const base = { userId: 'u1', limit: 5, windowSeconds: 60 };
 

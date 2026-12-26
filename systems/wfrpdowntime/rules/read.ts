@@ -7,8 +7,8 @@ import {
     type TrainingCredit,
 } from './types';
 
-import { COINS } from '@/lib/constants/inventory';
-import { isRecord } from '@/lib/utils/common/is-record';
+import { COINS } from '@/lib/constants/characters/inventory';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 import {
     AILMENTS_MAX,
     CHARACTERISTIC_KEYS,

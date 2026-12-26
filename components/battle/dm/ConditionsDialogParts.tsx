@@ -11,9 +11,9 @@ import { SelectField } from '@/components/ui/select-field';
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
 import { CONDITION_LIMITS } from '@/lib/constants/battle';
 import type { useConditionsForm } from '@/lib/hooks/battle';
-import { dynamicTextRef } from '@/lib/i18n/text-ref';
-import { useFormatDuration } from '@/lib/i18n/use-duration';
-import { useText } from '@/lib/i18n/use-text';
+import { useFormatDuration } from '@/lib/i18n/react/use-duration';
+import { useText } from '@/lib/i18n/react/use-text';
+import { dynamicTextRef } from '@/lib/i18n/translate/text-ref';
 import { effectName } from '@/lib/utils/battle/common/terms';
 import {
     conditionEffects,

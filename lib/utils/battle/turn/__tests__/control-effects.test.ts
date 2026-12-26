@@ -7,7 +7,7 @@ import {
     resolved,
     seq,
 } from '@/lib/utils/abilities/__tests__/fixtures';
-import { resolveDowned } from '@/lib/utils/abilities/engine/core/run-abilities';
+import { resolveDowned } from '@/lib/utils/abilities/engine/core/run/run-abilities';
 import { applyEffect } from '@/lib/utils/abilities/registry/effects';
 import type { Effect } from '@/lib/utils/abilities/schema';
 import { eventTextOf } from '@/lib/utils/battle/log/__tests__/event-text';

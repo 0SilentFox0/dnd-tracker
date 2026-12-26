@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 
 import { SessionPageClient } from './page-client';
 
-import { RouteScope } from '@/lib/i18n/route-scope';
+import { RouteScope } from '@/lib/i18n/scopes/route-scope';
 import { requireCampaignDM } from '@/lib/server/campaigns/access';
 import { getSessionDetail } from '@/lib/server/sessions/service';
 

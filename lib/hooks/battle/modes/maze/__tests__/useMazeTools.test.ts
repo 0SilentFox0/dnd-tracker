@@ -10,7 +10,7 @@ import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 import { lookFloorGrid } from '@/lib/utils/battle/look/paint';
 import { mazeMap } from '@/lib/utils/battle/modes/maze/__tests__/fixtures';
 import { MAZE_TEXTS } from '@/lib/utils/battle/modes/maze/texts';
-import type { MazeConfig } from '@/types/battle-grid';
+import type { MazeConfig } from '@/types/battle/grid';
 
 function setup(maze: Partial<MazeConfig> = {}, isDM = true) {
     const scene = fakeScene({ isDM, map: mazeMap(maze, 8, 6) });

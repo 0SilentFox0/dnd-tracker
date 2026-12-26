@@ -1,7 +1,7 @@
 import type { Prisma } from '@prisma/client';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { CharacterLogKind } from '@/lib/constants/character-log';
+import { CharacterLogKind } from '@/lib/constants/characters/log';
 import {
     assertNotInActiveBattle,
     type CharacterGate,
@@ -19,7 +19,7 @@ import {
 } from '@/systems/d20/rules/rest/arcane-recovery';
 import { pickedLevels } from '@/systems/d20/rules/rest/picked-levels';
 import type { ArcaneRecoveryInput } from '@/systems/d20/server/operations/schemas';
-import type { CharacterResources } from '@/types/character-state';
+import type { CharacterResources } from '@/types/characters/state';
 
 const ERRORS: Record<ArcaneRecoveryFailure, string> = {
     used: API_ERRORS.ARCANE_RECOVERY_USED,

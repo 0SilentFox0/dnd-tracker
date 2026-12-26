@@ -1,8 +1,8 @@
 import 'server-only';
 import { ACTIVE_CHARACTER } from '@/lib/constants/characters';
 import { prisma } from '@/lib/db';
-import { pageFactsSchema } from '@/lib/schemas/scenario-index';
-import { relationsSchema } from '@/lib/schemas/scenario-summary';
+import { pageFactsSchema } from '@/lib/schemas/campaign/scenario-index';
+import { relationsSchema } from '@/lib/schemas/campaign/scenario-summary';
 import { listPages, readContent } from '@/lib/server/scenario/page-store';
 import {
     buildScenarioIndex,
@@ -15,7 +15,7 @@ import type {
     PageFacts,
     ScenarioContent,
     ScenarioIndex,
-} from '@/types/scenario';
+} from '@/types/campaign/scenario';
 
 const BATCH = 20;
 

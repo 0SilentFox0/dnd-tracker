@@ -9,8 +9,8 @@ import {
     type SkillLedgerView,
 } from '@/lib/utils/systems-kit/hero';
 import { readSkillLevels } from '@/lib/utils/systems-kit/hero';
-import { classSkillPool } from '@/systems/d20/rules/choices/class-skills';
-import { skillPicksBySource } from '@/systems/d20/rules/choices/skill-picks';
+import { classSkillPool } from '@/systems/d20/rules/choices/sources/class-skills';
+import { skillPicksBySource } from '@/systems/d20/rules/choices/sources/skill-picks';
 import { visitPicks } from '@/systems/d20/rules/choices/walk';
 import { resolveClassEntries } from '@/systems/d20/rules/classes/entries';
 import type { ChoicesState } from '@/systems/d20/types/choices';

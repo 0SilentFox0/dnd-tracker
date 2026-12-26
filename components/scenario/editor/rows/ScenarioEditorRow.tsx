@@ -21,7 +21,7 @@ import {
     setRowSlide,
     updateRow,
 } from '@/lib/utils/scenario/structure';
-import type { ScenarioContent, ScenarioRow } from '@/types/scenario';
+import type { ScenarioContent, ScenarioRow } from '@/types/campaign/scenario';
 
 export type ActiveCell = {
     sectionId: string;

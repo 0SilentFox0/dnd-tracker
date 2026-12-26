@@ -1,7 +1,5 @@
 import { z } from 'zod';
 
-import { isRoundsFormula } from '../combat/rounds-formula';
-
 import {
     CHARACTERISTIC_KEYS,
     type CharacteristicKey,
@@ -15,6 +13,7 @@ import {
     SIGNED_EFFECT_LIMITS,
     SIGNED_EFFECTS_MAX,
 } from '@/systems/wfrp/constants/table-effects';
+import { isRoundsFormula } from '@/systems/wfrp/rules/combat/crit/rounds-formula';
 
 export const TABLE_SLOTS = [
     'critHead',

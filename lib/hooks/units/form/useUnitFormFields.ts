@@ -8,11 +8,11 @@ import { useRaces } from '@/lib/hooks/races';
 import { useSpellRefs } from '@/lib/hooks/spells';
 import { useRuleSystem } from '@/lib/hooks/systems';
 import { encounterBudgetOf } from '@/lib/utils/battle/balance/xp-budget';
-import { jsonEqual } from '@/lib/utils/common/stable-stringify';
-import { byName } from '@/lib/utils/common/text';
+import { byName } from '@/lib/utils/common/format/text';
+import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
 import { rebaseForm } from '@/lib/utils/content/rebase-form';
 import { classesEnabled } from '@/lib/utils/rules/classes-enabled';
-import type { Unit } from '@/types/units';
+import type { Unit } from '@/types/content/units';
 
 export function useUnitFormFields(
     campaignId: string,

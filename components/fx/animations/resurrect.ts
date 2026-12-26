@@ -19,7 +19,7 @@ import {
 } from '@/components/fx/runtime/stage';
 import { glow, sprite } from '@/components/fx/runtime/texture';
 import { ARCHETYPE_FX } from '@/lib/utils/battle/fx';
-import { smoothUnit } from '@/lib/utils/common/easing';
+import { smoothUnit } from '@/lib/utils/common/geometry/easing';
 
 const SOUL_MS = ARCHETYPE_FX.resurrect.impactMs;
 

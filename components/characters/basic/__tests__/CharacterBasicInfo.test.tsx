@@ -12,9 +12,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import '@/components/systems/registry';
 import { CharacterBasicInfo } from '@/components/characters/basic/CharacterBasicInfo';
 import { systemUiOf } from '@/components/systems';
-import { CampaignRole } from '@/lib/constants/campaigns';
+import { CampaignRole } from '@/lib/constants/campaign/campaigns';
 import { CharacterType } from '@/lib/constants/characters';
-import { HERO_KINDS } from '@/lib/constants/hero-kinds';
+import { HERO_KINDS } from '@/lib/constants/characters/hero-kinds';
 import type { CharacterFormBindings } from '@/lib/utils/characters/form/bindings';
 
 vi.mock('@/lib/hooks/characters', () => ({

@@ -3,7 +3,7 @@ import { Prisma } from '@prisma/client';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { CampaignKind, CampaignRole } from '@/lib/constants/campaigns';
+import { CampaignKind, CampaignRole } from '@/lib/constants/campaign/campaigns';
 import { INVITE_CODE_ATTEMPTS } from '@/lib/utils/campaigns/invite-code';
 
 const OLD_CODE = 'OLD234';
@@ -29,7 +29,7 @@ vi.mock('@/lib/server/pusher/terminate-user', () => ({
     terminateUserSockets: vi.fn(),
 }));
 vi.mock('@/lib/server/call/livekit', () => ({ removeParticipant: vi.fn() }));
-vi.mock('@/lib/utils/api/rate-limit', async (orig) => ({
+vi.mock('@/lib/utils/api/request/rate-limit', async (orig) => ({
     ...(await orig<object>()),
     checkRateLimit: async () => ({ allowed: true }),
 }));

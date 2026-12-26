@@ -33,7 +33,7 @@ vi.mock('@/lib/utils/api/api-auth', () => ({
     requireCampaignAccess: m.access,
     requireDM: m.dm,
 }));
-vi.mock('@/lib/supabase/world-map-storage', () => ({
+vi.mock('@/lib/supabase/storage/world-map-storage', () => ({
     ownedUnitProfilePath: m.ownedPath,
 }));
 

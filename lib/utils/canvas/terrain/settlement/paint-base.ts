@@ -1,15 +1,15 @@
 import { itemsIn } from '@/lib/utils/canvas/terrain/settlement/bounds';
-import { dotsPerPoly, eachDot, strew } from '@/lib/utils/canvas/terrain/settlement/dots';
-import { drawFields, drawFountain, drawYard } from '@/lib/utils/canvas/terrain/settlement/ground';
-import { groundLayer } from '@/lib/utils/canvas/terrain/settlement/ground-cover';
-import type { KeptPicture } from '@/lib/utils/canvas/terrain/settlement/kept-pictures';
+import { groundLayer } from '@/lib/utils/canvas/terrain/settlement/ground/cover';
+import { dotsPerPoly, eachDot, strew } from '@/lib/utils/canvas/terrain/settlement/ground/dots';
+import { drawFields, drawFountain, drawYard } from '@/lib/utils/canvas/terrain/settlement/ground/ground';
+import { bankPass, cutWater, drawPaths, drawRoad } from '@/lib/utils/canvas/terrain/settlement/ground/roads';
 import { paintedCobble, paintedFields, paintedGround, paintedRuts } from '@/lib/utils/canvas/terrain/settlement/painted/ground-style';
-import { bankPass, cutWater, drawPaths, drawRoad } from '@/lib/utils/canvas/terrain/settlement/roads';
+import type { KeptPicture } from '@/lib/utils/canvas/terrain/settlement/render/kept-pictures';
 import { hash2, hsl, type PaintCtx, polyPath, TAU } from '@/lib/utils/canvas/terrain/settlement/style';
 import { bbox, centroid } from '@/lib/utils/terrain/settlement/geometry';
 import { itemRnd } from '@/lib/utils/terrain/settlement/rng';
 import { coastFns } from '@/lib/utils/terrain/settlement/scene';
-import type { Settlement, StampLook } from '@/types/terrain';
+import type { Settlement, StampLook } from '@/types/maps/terrain';
 
 export interface PaintBaseOpts {
     ground?: (c: CanvasRenderingContext2D) => void;

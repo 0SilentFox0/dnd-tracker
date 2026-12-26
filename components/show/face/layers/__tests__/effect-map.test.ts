@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { fxModeOf, particleEffects } from '../effect-map';
 
-import type { SlideLayer } from '@/types/show-layers';
+import type { SlideLayer } from '@/types/media/show-layers';
 
 describe('fxModeOf', () => {
     const base = { reduced: false, running: false, animate: false };

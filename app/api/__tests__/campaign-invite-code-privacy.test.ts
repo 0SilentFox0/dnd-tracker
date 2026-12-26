@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { GET } from '@/app/api/campaigns/[id]/route';
-import { CampaignRole, CampaignStatus } from '@/lib/constants/campaigns';
+import { CampaignRole, CampaignStatus } from '@/lib/constants/campaign/campaigns';
 import { prisma } from '@/lib/db';
 
 const session = vi.hoisted(() => ({ userId: 'player' }));

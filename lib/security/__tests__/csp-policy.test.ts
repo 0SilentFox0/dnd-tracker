@@ -4,9 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
     YOUTUBE_IFRAME_API_SRC,
     YOUTUBE_NOCOOKIE_HOST,
-} from '@/lib/constants/music';
+} from '@/lib/constants/media/music';
 import { PALETTE_BOOTSTRAP } from '@/lib/theme/client';
-import { PLAYER_VIEW_BOOTSTRAP } from '@/lib/utils/common/player-view';
+import { PLAYER_VIEW_BOOTSTRAP } from '@/lib/utils/common/browser/player-view';
 
 type Csp = typeof import('@/lib/security/csp');
 

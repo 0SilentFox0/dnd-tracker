@@ -3,7 +3,6 @@ import {
     loseMomentum,
     withMomentum,
 } from '../../rules/combat/momentum';
-import { isInFighting, withoutMarker } from '../../rules/combat/trade-markers';
 import { hasTalent } from '../../rules/traits/talents';
 import { applyChanges, reject } from './preamble';
 
@@ -13,6 +12,7 @@ import {
     textRef,
 } from '@/lib/utils/battle/kit';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
+import { isInFighting, withoutMarker } from '@/systems/wfrp/rules/combat/maneuvers/trade-markers';
 import type { BattleParticipant } from '@/types/battle';
 
 /** Drilled: losing Momentum hands it to the adjacent drilled allies */

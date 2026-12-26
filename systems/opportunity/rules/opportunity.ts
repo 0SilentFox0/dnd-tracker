@@ -26,8 +26,8 @@ import {
     pickMeleeAttack,
 } from '@/systems/d20/rules/public';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleAction } from '@/types/battle-actions';
-import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
+import type { BattleAction } from '@/types/battle/actions';
+import type { BattleMapConfig, GridPoint } from '@/types/battle/grid';
 import type { LogLine } from '@/types/text';
 
 export interface OpportunityInput {

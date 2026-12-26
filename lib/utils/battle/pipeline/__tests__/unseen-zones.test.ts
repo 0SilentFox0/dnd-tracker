@@ -4,15 +4,15 @@ import { creature, DM, get, mutate, type State } from './helpers/secrets';
 
 import { ParticipantSide } from '@/lib/constants/battle';
 import { mazeOf } from '@/lib/utils/battle/modes/maze/__tests__/fixtures';
-import { zoneIdOf } from '@/lib/utils/battle/spell/zone-hazard';
-import { UNSEEN_CASTER } from '@/lib/utils/battle/view/player-zones';
+import { zoneIdOf } from '@/lib/utils/battle/spell/zones/hazard';
+import { UNSEEN_CASTER } from '@/lib/utils/battle/view/redaction/player-zones';
 import type { ClientBattleDelta } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';
 import type {
     BattleMapConfig,
     SpellZoneRuntime,
     TerrainCell,
-} from '@/types/battle-grid';
+} from '@/types/battle/grid';
 
 const ME = { userId: 'u-me' };
 

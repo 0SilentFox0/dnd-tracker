@@ -1,8 +1,8 @@
-import type { LightLevel } from '@/lib/constants/battle-light';
-import type { Point } from '@/lib/utils/battle/grid/edge-keys';
+import type { LightLevel } from '@/lib/constants/battle/light';
+import type { Point } from '@/lib/utils/battle/grid/obstacles/edge-keys';
 import { rgba } from '@/lib/utils/canvas/map-art/paint-light';
 import { clamp } from '@/lib/utils/common/clamp';
-import type { MapLight } from '@/types/battle-grid';
+import type { MapLight } from '@/types/battle/grid';
 
 export const AMBIENT_DARKNESS: Record<LightLevel, number> = {
     bright: 0,

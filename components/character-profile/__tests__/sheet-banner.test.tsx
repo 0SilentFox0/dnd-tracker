@@ -6,7 +6,7 @@ import {
     type BannerHero,
     bannerPalette,
     SheetBanner,
-} from '../sheet/SheetBanner';
+} from '@/components/character-profile/sheet/identity/SheetBanner';
 
 const hero: BannerHero = {
     name: 'Ліра',

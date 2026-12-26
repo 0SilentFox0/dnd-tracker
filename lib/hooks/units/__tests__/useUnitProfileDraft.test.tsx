@@ -8,10 +8,10 @@ import { unitKeys } from '../keys';
 import { useUnitProfileDraft } from '../useUnitProfileDraft';
 
 import { saveUnitProfile } from '@/lib/api/unit-profile';
-import { LOCATION_AUTOSAVE_MS } from '@/lib/constants/world';
-import type { UnitProfileResponse } from '@/types/unit-profile';
+import { LOCATION_AUTOSAVE_MS } from '@/lib/constants/campaign/world';
+import type { UnitProfileResponse } from '@/types/content/unit-profile';
 
-vi.mock('@/lib/hooks/common/useUnsavedChangesGuard', () => ({
+vi.mock('@/lib/hooks/common/confirm/useUnsavedChangesGuard', () => ({
     useUnsavedChangesGuard: vi.fn(),
 }));
 vi.mock('@/lib/api/unit-profile', () => ({

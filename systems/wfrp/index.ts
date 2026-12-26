@@ -16,30 +16,22 @@ import {
 import { wfrpSheetBlock } from './rules/characteristics/sheet-block';
 import { assertWfrpAction } from './rules/combat/assert-action';
 import { wfrpCorrosiveBlood } from './rules/combat/corrosive-blood';
-import { isOutOfFight, wfrpOnRevived } from './rules/combat/critical';
 import { wfrpActionDetails } from './rules/combat/details';
-import { wfrpAttackBlocked } from './rules/combat/disarm';
-import { extractWfrpAttacks } from './rules/combat/extract-attacks';
 import { WFRP_HEALTH_LINES } from './rules/combat/health-lines';
-import { wfrpHitModel, wfrpHitModelFor } from './rules/combat/hit-model';
 import { wfrpInitiative } from './rules/combat/initiative';
 import { assertWfrpInput } from './rules/combat/input';
-import { wfrpDamage } from './rules/combat/mitigate';
 import { wfrpMomentumOnDamage } from './rules/combat/momentum';
-import { wfrpOnZeroHp } from './rules/combat/on-zero-hp';
 import {
     participantStats,
     wfrpBaseStats,
     wfrpParticipantFields,
 } from './rules/combat/participant';
-import { wfrpReactionStrikeAfterAttack } from './rules/combat/reaction-markers';
 import {
     resolveWfrpAttack,
     wfrpAbortedRoll,
     wfrpAttackTarget,
 } from './rules/combat/resolve-attack';
 import { wfrpTargetable } from './rules/combat/targetable';
-import { tuneWfrpReload } from './rules/combat/weapon-flaws';
 import { WFRP_CONDITIONS } from './rules/conditions';
 import { WFRP_CONDITION_SET } from './rules/conditions/standard-set';
 import { editionOf } from './rules/edition';
@@ -62,11 +54,19 @@ import { targetHasTag } from './rules/traits/creature';
 import { sizeOn5eScale } from './rules/traits/size';
 import { WFRP_TURN } from './rules/turn';
 
-import { COINS } from '@/lib/constants/inventory';
+import { COINS } from '@/lib/constants/characters/inventory';
 import { sheetScores, textRef } from '@/lib/utils/battle/kit';
 import type { SystemData } from '@/lib/utils/rules/systems/slot';
 import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
 import { noMagic } from '@/lib/utils/systems-kit/battle';
+import { isOutOfFight, wfrpOnRevived } from '@/systems/wfrp/rules/combat/crit/critical';
+import { wfrpOnZeroHp } from '@/systems/wfrp/rules/combat/crit/on-zero-hp';
+import { wfrpHitModel, wfrpHitModelFor } from '@/systems/wfrp/rules/combat/damage/hit-model';
+import { wfrpDamage } from '@/systems/wfrp/rules/combat/damage/mitigate';
+import { wfrpAttackBlocked } from '@/systems/wfrp/rules/combat/maneuvers/disarm';
+import { wfrpReactionStrikeAfterAttack } from '@/systems/wfrp/rules/combat/maneuvers/reaction-markers';
+import { extractWfrpAttacks } from '@/systems/wfrp/rules/combat/weapons/extract-attacks';
+import { tuneWfrpReload } from '@/systems/wfrp/rules/combat/weapons/flaws';
 
 export const WFRP_MODULE: RuleSystemDefinition = {
     key: 'wfrp',

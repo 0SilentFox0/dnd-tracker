@@ -1,14 +1,7 @@
 import type { ZodType } from 'zod';
 
-import { MAP_BIOMES } from '@/lib/constants/map-biomes';
-import { isRecord } from '@/lib/utils/common/is-record';
-import {
-    WfrpCastModSchema,
-    WfrpDowntimeModSchema,
-    WfrpRerollSchema,
-    WfrpSpellListSchema,
-    WfrpTestModSchema,
-} from '@/systems/wfrp/rules/ability-effects';
+import { MAP_BIOMES } from '@/lib/constants/battle/map-biomes';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 import {
     WfrpAdvanceModSchema,
     WfrpAttackModFloorSchema,
@@ -19,9 +12,16 @@ import {
     WfrpSessionPowerSchema,
     WfrpSpellPickSchema,
     WfrpWeaponFlawSchema,
-} from '@/systems/wfrp/rules/ability-effects-talent';
+} from '@/systems/wfrp/rules/abilities/effects-talent';
+import {
+    WfrpCastModSchema,
+    WfrpDowntimeModSchema,
+    WfrpRerollSchema,
+    WfrpSpellListSchema,
+    WfrpTestModSchema,
+} from '@/systems/wfrp/rules/ability-effects';
 import { CHAR_STATS } from '@/systems/wfrp/rules/characteristics/char-stat-keys';
-import { TALENT_KINDS } from '@/systems/wfrp/rules/trait-kinds';
+import { TALENT_KINDS } from '@/systems/wfrp/rules/traits/kinds';
 
 export const FEAT_STATS: readonly string[] = [
     'attackBonus',

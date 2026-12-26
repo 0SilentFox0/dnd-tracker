@@ -1,7 +1,7 @@
-import { subraceOptions } from '@/systems/d20/rules/choices/subrace-options';
+import { subraceOptions } from '@/systems/d20/rules/choices/sources/subrace-options';
 import type { CharacterFormData } from '@/types/characters';
-import type { QuizQuestion } from '@/types/quiz';
-import type { Race } from '@/types/races';
+import type { QuizQuestion } from '@/types/characters/quiz';
+import type { Race } from '@/types/content/races';
 
 export const subraceQuestions = (
     race?: Race

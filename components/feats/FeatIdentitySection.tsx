@@ -9,7 +9,7 @@ import { HUD_SELECT_TRIGGER_CLASS, HudSection } from '@/components/hud/form';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { moduleVocab } from '@/lib/utils/rules/systems/vocab';
 
 const numberOrNull = (text: string) => (text === '' ? null : Number(text));

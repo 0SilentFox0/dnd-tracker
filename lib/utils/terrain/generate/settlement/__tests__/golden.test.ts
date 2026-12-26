@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { generateSettlementRaw } from '@/lib/utils/terrain/generate/settlement';
 import golden from '@/lib/utils/terrain/generate/settlement/__tests__/fixtures/proto-golden.json';
-import type { SettlementKind } from '@/types/terrain';
+import type { SettlementKind } from '@/types/maps/terrain';
 
 interface Case {
     key: string;

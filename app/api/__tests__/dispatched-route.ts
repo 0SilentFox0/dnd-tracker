@@ -1,6 +1,6 @@
 import type { NextResponse } from 'next/server';
 
-import { moduleContentRoute } from '@/lib/server/content/module-dispatch';
+import { moduleContentRoute } from '@/lib/server/content/operations/module-dispatch';
 
 type Ctx = { params: Promise<Record<string, string>> };
 

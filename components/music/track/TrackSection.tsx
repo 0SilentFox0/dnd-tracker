@@ -9,7 +9,7 @@ import { TrackCollection } from './TrackCollection';
 import { TrackSectionHeader } from './TrackSectionHeader';
 
 import { HudButton } from '@/components/hud';
-import type { CampaignTrack } from '@/types/audio';
+import type { CampaignTrack } from '@/types/media/audio';
 
 export const SECTION_TRACK_LIMIT = 8;
 

@@ -2,7 +2,7 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import type { SystemServer } from '@/lib/server/systems/types';
 import { rollDie } from '@/lib/utils/common/dice';
 import { rngOf } from '@/lib/utils/common/rng';
-import { defineAddon } from '@/lib/utils/rules/systems/compose';
+import { defineAddon } from '@/lib/utils/rules/systems/composition/compose';
 
 export const MORALE_MODULE_SERVER = defineAddon<SystemServer>(() => ({
     battle: {

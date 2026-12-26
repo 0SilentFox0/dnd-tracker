@@ -8,12 +8,12 @@ import {
     testMap,
 } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import { cellKey } from '@/lib/utils/battle/grid/geometry';
-import { isOffMap } from '@/lib/utils/battle/participant/off-map';
+import { isOffMap } from '@/lib/utils/battle/participant/presence/off-map';
 import {
     dropOrphanedEngulf,
     settleReturns,
-} from '@/lib/utils/battle/participant/settle-returns';
-import { processTurnStart as processStartOfTurn } from '@/lib/utils/battle/turn/enter-source-turn';
+} from '@/lib/utils/battle/participant/presence/settle-returns';
+import { processTurnStart as processStartOfTurn } from '@/lib/utils/battle/turn/start/enter-source-turn';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
 

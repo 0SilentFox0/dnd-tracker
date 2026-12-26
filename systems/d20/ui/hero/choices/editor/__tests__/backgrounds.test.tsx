@@ -12,7 +12,7 @@ import {
 } from '@/systems/d20/__tests__/rules/choices/fixtures';
 import type { BackgroundData } from '@/systems/d20/types/backgrounds';
 import type { ChoicesState } from '@/systems/d20/types/choices';
-import { ChoicesEditor } from '@/systems/d20/ui/hero/choices/editor/ChoicesEditor';
+import { ChoicesEditor } from '@/systems/d20/ui/hero/choices/character/ChoicesEditor';
 
 const bg: BackgroundData = {
     id: 'sage',

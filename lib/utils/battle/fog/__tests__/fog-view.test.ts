@@ -4,7 +4,7 @@ import { fogView } from '../fog-view';
 
 import { CombatStatus, ParticipantSide } from '@/lib/constants/battle';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const participant = (
     id: string,

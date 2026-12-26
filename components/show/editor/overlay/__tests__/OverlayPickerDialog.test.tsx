@@ -17,7 +17,7 @@ vi.mock('@/lib/hooks/show', () => ({
         lookup: vi.fn(),
     }),
 }));
-vi.mock('@/components/common/entity/OptimizedImage', () => ({
+vi.mock('@/components/common/entity/images/OptimizedImage', () => ({
     OptimizedImage: () => null,
 }));
 

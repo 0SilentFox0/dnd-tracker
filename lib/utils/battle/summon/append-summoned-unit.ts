@@ -3,7 +3,7 @@ import { applyBakedAuras } from '@/lib/utils/abilities/build/bake';
 import {
     type InitiativeRules,
     staticInitiative,
-} from '@/lib/utils/battle/turn/initiative';
+} from '@/lib/utils/battle/turn/initiative/initiative';
 import type { BattleParticipant } from '@/types/battle';
 
 export function nextInstanceNumber(

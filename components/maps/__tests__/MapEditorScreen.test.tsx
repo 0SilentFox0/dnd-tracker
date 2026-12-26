@@ -12,7 +12,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { MapEditorScreen } from '../MapEditorScreen';
 
-import { ConfirmContext } from '@/lib/hooks/common/confirm-context';
+import { ConfirmContext } from '@/lib/hooks/common/confirm/context';
 import { makeT } from '@/lib/i18n/test/mock-t';
 import ukTileLabels from '@/messages/uk/tileLabels.json';
 
@@ -67,7 +67,7 @@ vi.mock('@/lib/hooks/common', async (orig) => ({
     useCoarsePointer: () => touch.value,
     useUnsavedChangesGuard: () => undefined,
 }));
-vi.mock('@/lib/hooks/battle-maps/useBattleMaps', async (orig) => ({
+vi.mock('@/lib/hooks/battle-maps/library/useBattleMaps', async (orig) => ({
     ...(await orig<object>()),
     useBattleMap: () => query.value,
 }));
@@ -75,14 +75,14 @@ vi.mock('@/lib/api/battle-maps', async (orig) => ({
     ...(await orig<object>()),
     patchBattleMapTiles: tileSaveMutation,
 }));
-vi.mock('@/lib/hooks/battle-maps/useMapEditorData', () => ({
+vi.mock('@/lib/hooks/battle-maps/editor/useMapEditorData', () => ({
     useMapEditorData: () => ({
         isPending: false,
         isError: false,
         data: { tiles: { version: 1, chunks: {} }, art: artRecord.value },
     }),
 }));
-vi.mock('@/lib/hooks/battle-maps/useMapArtSave', () => ({
+vi.mock('@/lib/hooks/battle-maps/map-art-editor/useMapArtSave', () => ({
     useMapArtSave: () => ({
         save: artSave,
         phase: 'idle',

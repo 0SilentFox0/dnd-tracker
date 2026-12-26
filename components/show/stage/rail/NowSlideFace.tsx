@@ -2,8 +2,8 @@ import { Type } from 'lucide-react';
 
 import { SlideThumb } from '@/components/show/SlideThumb';
 import { slideTextLead } from '@/lib/utils/show/slide-text';
-import type { ShowState } from '@/types/show';
-import type { SlideLayer } from '@/types/show-layers';
+import type { ShowState } from '@/types/media/show';
+import type { SlideLayer } from '@/types/media/show-layers';
 
 export function NowSlideFace({
     slide,

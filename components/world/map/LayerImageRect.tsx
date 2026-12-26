@@ -11,7 +11,7 @@ import {
     type RectCorner,
     resizeRect,
 } from '@/lib/utils/world/layer-rect';
-import type { LayerRect, MapPoint, WorldViewLayer } from '@/types/world';
+import type { LayerRect, MapPoint, WorldViewLayer } from '@/types/campaign/world';
 
 type Handle = RectCorner | 'body';
 

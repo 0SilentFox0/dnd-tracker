@@ -6,9 +6,9 @@ import { BookOpen } from 'lucide-react';
 
 import { SpellIcon } from '@/components/spells/SpellIcon';
 import type { SpellLookup } from '@/lib/hooks/units';
-import { signed } from '@/lib/utils/common/format';
-import type { UnitListRow } from '@/lib/utils/units/list-row';
-import type { BookSpell } from '@/types/spells';
+import { signed } from '@/lib/utils/common/format/format';
+import type { UnitListRow } from '@/lib/utils/units/view/list-row';
+import type { BookSpell } from '@/types/content/spells';
 
 
 type Caster = Pick<UnitListRow, 'spellcasting' | 'knownSpells'>;

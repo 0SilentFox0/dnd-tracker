@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest';
 
 import { stampVariants } from '@/lib/constants/terrain/stamps';
 import { type WorldChannel, worldSlot } from '@/lib/constants/terrain/world-channels';
-import { autoStampEntries } from '@/lib/utils/canvas/terrain/world/auto-entries';
-import { toneOf } from '@/lib/utils/canvas/terrain/world/variant-tone';
+import { autoStampEntries } from '@/lib/utils/canvas/terrain/world/scatter/auto-entries';
+import { toneOf } from '@/lib/utils/canvas/terrain/world/scatter/variant-tone';
 import { createMaskSet, type MaskSet } from '@/lib/utils/terrain/mask/layers';
-import { PAINTED_CATEGORIES, scatterAutoStamps } from '@/lib/utils/terrain/world/auto-stamps';
-import { CARPET_CATEGORIES } from '@/lib/utils/terrain/world/carpet-sets';
+import { PAINTED_CATEGORIES, scatterAutoStamps } from '@/lib/utils/terrain/world/stamps/auto-stamps';
+import { CARPET_CATEGORIES } from '@/lib/utils/terrain/world/stamps/carpet-sets';
 
 function fill(set: MaskSet, c: WorldChannel, v = 255) {
     const { mask, channel } = worldSlot(c);

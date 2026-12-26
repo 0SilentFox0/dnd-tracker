@@ -8,10 +8,11 @@ import {
     OUTNUMBERING_BONUS,
 } from '@/systems/wfrp/rules/combat/constants';
 import { canonDefence } from '@/systems/wfrp/rules/combat/defence';
-import { isOutnumbering } from '@/systems/wfrp/rules/combat/engagement';
 import { sumOf } from '@/systems/wfrp/rules/combat/extension-types';
+import { isBeaten } from '@/systems/wfrp/rules/combat/maneuvers/trade-markers';
 import { hasMomentum } from '@/systems/wfrp/rules/combat/momentum';
-import { mountedDodgeModes } from '@/systems/wfrp/rules/combat/mounted';
+import { isOutnumbering } from '@/systems/wfrp/rules/combat/movement/engagement';
+import { mountedDodgeModes } from '@/systems/wfrp/rules/combat/movement/mounted';
 import { resolveOpposed } from '@/systems/wfrp/rules/combat/opposed';
 import { participantChars } from '@/systems/wfrp/rules/combat/participant';
 import { heldOf } from '@/systems/wfrp/rules/combat/resolve-attack/result';
@@ -21,7 +22,6 @@ import {
     attackerTargetOf,
     parryTargetOf,
 } from '@/systems/wfrp/rules/combat/resolve-attack/targets';
-import { isBeaten } from '@/systems/wfrp/rules/combat/trade-markers';
 import {
     againstMod,
     againstSl,

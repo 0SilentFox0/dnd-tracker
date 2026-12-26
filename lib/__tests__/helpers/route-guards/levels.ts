@@ -71,7 +71,7 @@ const needed: Guard = (args, ev) => {
         : `${access.v}|token ${scope.v}`;
 };
 
-const OPERATIONS_FILE = 'lib/server/battles/operations.ts';
+const OPERATIONS_FILE = 'lib/server/battles/operations/operations.ts';
 
 const BATTLE_LEVELS: Record<string, string> = {
     dm: 'dm',
@@ -144,16 +144,16 @@ export const GUARDS: Record<string, Guard> = {
     'lib/utils/api/api-auth.ts#requireAuthUser': always('signed-in'),
     'lib/utils/api/api-auth.ts#requireCampaignAccess': dmWhen(1, 'member'),
     'lib/utils/api/api-auth.ts#requireDM': always('dm'),
-    'lib/utils/api/require-non-demo-dm.ts#requireNonDemoDM':
+    'lib/utils/api/access/require-non-demo-dm.ts#requireNonDemoDM':
         always('dm, not in a demo'),
-    'lib/utils/api/require-live-dm.ts#requireLiveNonDemoDM': always(
+    'lib/utils/api/access/require-live-dm.ts#requireLiveNonDemoDM': always(
         'dm, not in a demo, live session'
     ),
-    'lib/utils/api/require-platform-admin.ts#requirePlatformAdmin':
+    'lib/utils/api/access/require-platform-admin.ts#requirePlatformAdmin':
         always('platform admin'),
-    'lib/utils/api/actor.ts#verifyBearer': always('api token'),
-    'lib/utils/api/actor.ts#authenticateToken': always('api token'),
-    'lib/utils/api/actor.ts#resolveActor': needed,
+    'lib/utils/api/access/actor.ts#verifyBearer': always('api token'),
+    'lib/utils/api/access/actor.ts#authenticateToken': always('api token'),
+    'lib/utils/api/access/actor.ts#resolveActor': needed,
     'lib/server/characters/campaign-access.ts#operationAccess': dmWhen(
         1,
         'member'
@@ -164,9 +164,9 @@ export const GUARDS: Record<string, Guard> = {
     // `requireDM` whose answer is remembered for half a minute: the walk would see only the session check
     'lib/server/show/ephemeral-access.ts#requireDMForRelay': always('dm'),
     // each module route is a row of its own
-    'lib/server/content/module-dispatch.ts#handlersFor': always(BY_MODULE),
+    'lib/server/content/operations/module-dispatch.ts#handlersFor': always(BY_MODULE),
     'lib/server/billing/webhook.ts#verifyWebhook': always('stripe signature'),
-    'lib/utils/api/safe-equal.ts#safeEqual': secret,
+    'lib/utils/api/access/safe-equal.ts#safeEqual': secret,
 };
 
 /** They answer, not refuse: a caller that ignores the answer is not guarded. */

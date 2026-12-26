@@ -1,5 +1,5 @@
 import { MANIFESTS } from '@/data/templates/manifests';
-import { CampaignKind, CampaignVisibility } from '@/lib/constants/campaigns';
+import { CampaignKind, CampaignVisibility } from '@/lib/constants/campaign/campaigns';
 import type {
     TemplateContentLocale,
     TemplateManifest,

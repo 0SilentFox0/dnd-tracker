@@ -13,8 +13,8 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
 import { campaignForViewer } from '@/lib/server/campaigns/viewer-campaign';
 import { PUBLIC_USER_SELECT } from '@/lib/server/users/db-user';
-import type { Actor } from '@/lib/utils/api/actor';
-import { flattenStoredColumns } from '@/lib/utils/rules/systems/column-view';
+import type { Actor } from '@/lib/utils/api/access/actor';
+import { flattenStoredColumns } from '@/lib/utils/rules/systems/columns/column-view';
 
 export const getOperation = defineCharacterOperation({
     name: 'get',

@@ -4,7 +4,7 @@ import type { BattleSceneData } from '@/lib/hooks/battle/types';
 import type { AttackFlowState } from '@/lib/utils/battle/flows';
 import { strikeDamageSteps } from '@/lib/utils/battle/view';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
-import type { DamageStep } from '@/types/battle-actions';
+import type { DamageStep } from '@/types/battle/actions';
 
 export function useAttackSteps({
     attacker,

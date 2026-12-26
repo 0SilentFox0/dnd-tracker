@@ -11,8 +11,8 @@ import {
 import {
     KNOWLEDGE_EVENT_TYPES,
     summarizeKnowledge,
-} from '@/lib/utils/battle/view/knowledge';
-import { toInputJson } from '@/lib/utils/common/json';
+} from '@/lib/utils/battle/view/redaction/knowledge';
+import { toInputJson } from '@/lib/utils/common/records/json';
 
 // hoisted above every import: the counter has to be there before lib/db
 const { countQueries } = await vi.hoisted(

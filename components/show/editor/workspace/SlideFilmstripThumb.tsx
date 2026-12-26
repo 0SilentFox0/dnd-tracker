@@ -14,7 +14,7 @@ import { SlideThumb } from '@/components/show/SlideThumb';
 import { useReducedMotion } from '@/lib/hooks/common';
 import { useThumbMove } from '@/lib/hooks/show';
 import { cn } from '@/lib/utils';
-import type { Slide } from '@/types/show';
+import type { Slide } from '@/types/media/show';
 
 export function SlideFilmstripThumb({
     slide,

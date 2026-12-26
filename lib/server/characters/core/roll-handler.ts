@@ -1,11 +1,11 @@
 import type { Prisma } from '@prisma/client';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { CharacterLogKind } from '@/lib/constants/character-log';
+import { CharacterLogKind } from '@/lib/constants/characters/log';
 import { prisma } from '@/lib/db';
-import { getRequestLocale } from '@/lib/i18n/request-locale';
-import { getTranslator } from '@/lib/i18n/translator';
-import type { SheetRollInput } from '@/lib/schemas/out-of-combat';
+import { getRequestLocale } from '@/lib/i18n/locale/request-locale';
+import { getTranslator } from '@/lib/i18n/translate/translator';
+import type { SheetRollInput } from '@/lib/schemas/characters/out-of-combat';
 import type { CharacterGate } from '@/lib/server/characters/access';
 import { loadBattleEffects } from '@/lib/server/characters/battle-effects';
 import { assertNotInActiveBattle } from '@/lib/server/characters/battle-lock';
@@ -24,8 +24,8 @@ import {
     readStoredColumn,
     STORED_COLUMN,
     storedColumnUpdate,
-} from '@/lib/utils/rules/systems/stored-columns';
-import type { SheetRollResult } from '@/types/sheet-rolls';
+} from '@/lib/utils/rules/systems/columns/stored-columns';
+import type { SheetRollResult } from '@/types/characters/sheet-rolls';
 
 function logData(
     result: SheetRollResult,

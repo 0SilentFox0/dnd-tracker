@@ -5,7 +5,7 @@ import {
     recordSpellUse,
     spellLimitBlock,
     spellLimitLine,
-} from '@/lib/utils/battle/spell/limits';
+} from '@/lib/utils/battle/spell/source/limits';
 import type { SpellLimits } from '@/lib/utils/spells/model/schema';
 
 const limitLine = (

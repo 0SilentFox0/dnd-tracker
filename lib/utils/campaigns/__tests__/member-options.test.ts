@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { memberOptions } from '../member-options';
 
-import { CampaignRole } from '@/lib/constants/campaigns';
+import { CampaignRole } from '@/lib/constants/campaign/campaigns';
 
 describe('memberOptions', () => {
     const gm = {

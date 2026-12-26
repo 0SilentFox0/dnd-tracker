@@ -17,7 +17,7 @@ vi.mock('@/lib/utils/api/api-auth', () => ({
 
 const resolveMock = vi.hoisted(() => vi.fn());
 
-vi.mock('@/lib/supabase/battle-map-storage', () => ({
+vi.mock('@/lib/supabase/storage/battle-map-storage', () => ({
     resolveMapBackgroundForPersistence: resolveMock,
 }));
 

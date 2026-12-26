@@ -3,7 +3,7 @@ import { settlementOf, type Spot, type Toolkit, toSu } from './settlementToolkit
 import type { TerrainEditorApi, TerrainToolDef } from '@/lib/hooks/terrain';
 import { eraseAt, standingAnchor } from '@/lib/utils/terrain/settlement/edit/erase';
 import { pickStanding, renderLookOf } from '@/lib/utils/terrain/settlement/oblique';
-import type { Settlement } from '@/types/terrain';
+import type { Settlement } from '@/types/maps/terrain';
 
 export const ERASE_FACTOR = 0.5;
 

@@ -12,7 +12,7 @@ import type {
     FogState,
     SpellZoneRuntime,
     TerrainCell,
-} from '@/types/battle-grid';
+} from '@/types/battle/grid';
 
 const ME = { userId: 'u-me' };
 

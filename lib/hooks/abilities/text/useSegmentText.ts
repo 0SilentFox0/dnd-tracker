@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react';
 
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import {
     type AbilityFlowSummary,
     flowSegments,

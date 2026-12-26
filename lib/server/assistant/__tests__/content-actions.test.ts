@@ -9,17 +9,17 @@ vi.mock('@/lib/server/content/kind-active', () => ({
 import { executorDatabase } from './fixtures/executor-db';
 
 import { ASSISTANT_ROUTE_COVERAGE } from '@/lib/server/assistant/__tests__/helpers/coverage';
-import { createContentActions } from '@/lib/server/assistant/actions/content';
-import { dispatchContentAlias } from '@/lib/server/assistant/actions/content-aliases';
-import { CONTENT_ACTION_COVERAGE } from '@/lib/server/assistant/actions/content-coverage';
+import { dispatchContentAlias } from '@/lib/server/assistant/actions/content/aliases';
+import { createContentActions } from '@/lib/server/assistant/actions/content/content';
+import { CONTENT_ACTION_COVERAGE } from '@/lib/server/assistant/actions/content/coverage';
 import { createActionCatalog } from '@/lib/server/assistant/catalog';
-import { createAssistantExecutor } from '@/lib/server/assistant/execute';
+import { createAssistantExecutor } from '@/lib/server/assistant/execution/execute';
 import type { AssistantCaller } from '@/lib/server/assistant/types';
 import type {
     AnyContentResource,
     ContentResource,
 } from '@/lib/server/content/define-resource';
-import { moduleContentOperations } from '@/lib/server/content/module-operations';
+import { moduleContentOperations } from '@/lib/server/content/operations/module-operations';
 import { CONTENT_RESOURCES } from '@/lib/server/content/resources';
 import { systemContentKinds } from '@/lib/server/systems/lookup';
 

@@ -1,7 +1,7 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { ContentError } from '@/lib/server/content/errors';
 import type { BundleTable } from '@/lib/server/templates/bundle';
-import { isRecord } from '@/lib/utils/common/is-record';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 import { mapStrings } from '@/lib/utils/templates/i18n/catalog';
 
 type Entry = { table: BundleTable; row: Record<string, unknown> };

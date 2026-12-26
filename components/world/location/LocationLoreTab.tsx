@@ -6,9 +6,9 @@ import { LazyRichPageEditor as RichPageEditor } from '@/components/rich-page/Laz
 import { RichPageBook } from '@/components/rich-page/RichPageBook';
 import { RichPageGallery } from '@/components/rich-page/RichPageGallery';
 import { RichPageText } from '@/components/rich-page/RichPageText';
-import { LOCATION_GALLERY_MAX } from '@/lib/constants/world';
+import { LOCATION_GALLERY_MAX } from '@/lib/constants/campaign/world';
 import { useRichPageImage } from '@/lib/hooks/world';
-import type { RichDoc } from '@/types/scenario';
+import type { RichDoc } from '@/types/campaign/scenario';
 
 export function LocationLoreTab({
     campaignId,

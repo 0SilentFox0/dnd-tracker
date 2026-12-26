@@ -28,7 +28,7 @@ vi.mock('../object-references', () => ({ referencedObjectNames: m.referenced }))
 
 import { sweepOrphanUploads } from '../orphan-sweep';
 
-import { UPLOAD_ORPHAN_MIN_AGE_MS } from '@/lib/constants/upload-limits';
+import { UPLOAD_ORPHAN_MIN_AGE_MS } from '@/lib/constants/platform/upload-limits';
 
 const NOW = Date.parse('2026-12-23T03:00:00Z');
 

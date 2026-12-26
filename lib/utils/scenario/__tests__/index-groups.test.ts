@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { groupIndex } from '@/lib/utils/scenario/index-groups';
-import type { ScenarioPageSummary } from '@/types/scenario';
+import type { ScenarioPageSummary } from '@/types/campaign/scenario';
 
 const page = (over: Partial<ScenarioPageSummary>): ScenarioPageSummary => ({
     id: 'x',

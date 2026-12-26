@@ -1,10 +1,10 @@
 import { NextResponse } from 'next/server';
 
-import { markNotificationsReadSchema } from '@/lib/schemas/notifications';
+import { markNotificationsReadSchema } from '@/lib/schemas/account/notifications';
 import { listUnread, markRead } from '@/lib/server/notifications/store';
-import { withAccess } from '@/lib/utils/api/as-dm';
-import { parseBody } from '@/lib/utils/api/parse-body';
-import type { PlayerNotification } from '@/types/notifications';
+import { withAccess } from '@/lib/utils/api/access/as-dm';
+import { parseBody } from '@/lib/utils/api/request/parse-body';
+import type { PlayerNotification } from '@/types/platform/notifications';
 
 export async function listNotificationsHandler(
     campaignId: string

@@ -11,7 +11,7 @@ import {
 } from '@/lib/utils/battle/attack-phase/request';
 import { requireActor } from '@/lib/utils/battle/common/control';
 import { segmentReachError } from '@/lib/utils/battle/grid';
-import { attackSegment } from '@/lib/utils/battle/grid/wall-segments';
+import { attackSegment } from '@/lib/utils/battle/grid/obstacles/wall-segments';
 import { lineText } from '@/lib/utils/battle/log/lines';
 import type {
     BattleMutationContext,
@@ -21,7 +21,7 @@ import { battleActionToEvent, systemEvent } from '@/lib/utils/battle/store';
 import { ruleErrorOf } from '@/lib/utils/battle/store/errors';
 import { REJECT } from '@/lib/utils/battle/store/reject';
 import { advanceTurn, assertCanAct } from '@/lib/utils/battle/turn';
-import { planHolds } from '@/lib/utils/battle/turn/victory';
+import { planHolds } from '@/lib/utils/battle/turn/victory/victory';
 import { rngOf } from '@/lib/utils/common/rng';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 

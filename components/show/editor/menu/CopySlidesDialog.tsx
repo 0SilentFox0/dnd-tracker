@@ -13,7 +13,7 @@ import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { SelectField } from '@/components/ui/select-field';
 import { useLastDefined, useNotify } from '@/lib/hooks/common';
 import { useCopySlides, useDecks } from '@/lib/hooks/show';
-import type { Slide } from '@/types/show';
+import type { Slide } from '@/types/media/show';
 
 interface CopySource {
     deckId: string;

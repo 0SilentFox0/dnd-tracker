@@ -1,6 +1,6 @@
 import { defineSpec, nameField, textField } from './common';
 
-import { SPELL_GROUP_ICON_KEYS } from '@/lib/constants/spell-groups';
+import { SPELL_GROUP_ICON_KEYS } from '@/lib/constants/spells/groups';
 export const SPELL_GROUPS_IMPORT = defineSpec({
     kind: 'spell-groups',
     fields: [

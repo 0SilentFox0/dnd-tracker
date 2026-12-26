@@ -13,7 +13,7 @@ import { HeroResources } from './HeroResources';
 import { systemUiOf } from '@/components/systems';
 import { Button } from '@/components/ui/button';
 import { useCampaignSystem } from '@/lib/hooks/systems';
-import { useText } from '@/lib/i18n/use-text';
+import { useText } from '@/lib/i18n/react/use-text';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 
 export function HeroSummaryBody({ inBattle }: { inBattle: boolean }) {

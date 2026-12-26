@@ -6,7 +6,7 @@ import type { useTreeDraft } from './useTreeDraft';
 
 import { ApiError } from '@/lib/api/systems-kit';
 import { useDocumentSave, useNotify } from '@/lib/hooks/common';
-import { jsonEqual } from '@/lib/utils/common/stable-stringify';
+import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
 import { type RawTree, readTreeJson } from '@/systems/skilltrees/rules/tree';
 import {
     TREE_CONFLICT_KEY,

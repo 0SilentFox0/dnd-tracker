@@ -4,8 +4,8 @@ import { useTranslations } from 'next-intl';
 
 import { SwitchField } from '@/components/ui/switch-field';
 import { Textarea } from '@/components/ui/textarea';
-import { SLIDE_NOTES_MAX } from '@/lib/constants/show';
-import type { Slide } from '@/types/show';
+import { SLIDE_NOTES_MAX } from '@/lib/constants/media/show';
+import type { Slide } from '@/types/media/show';
 
 export function SlideNotesField({
     slide,

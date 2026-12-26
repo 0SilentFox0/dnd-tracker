@@ -19,7 +19,7 @@ import {
     isLocalDevDatabaseEnv,
     singleConnectionDatabaseUrl,
 } from '@/lib/server/test-support/local-db';
-import { resolveAiOps } from '@/lib/utils/scenario/ai-ops';
+import { resolveAiOps } from '@/lib/utils/scenario/ai/ai-ops';
 
 const database = vi.hoisted(() => ({
     client: undefined as PrismaClient | undefined,

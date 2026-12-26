@@ -13,7 +13,7 @@ import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 import { emptyScene } from '@/lib/utils/terrain/scene';
 import { fitCamera, viewOf } from '@/lib/utils/terrain/viewport';
-import type { TerrainOwnerRef } from '@/types/terrain';
+import type { TerrainOwnerRef } from '@/types/maps/terrain';
 
 enableRealIntl();
 
@@ -55,7 +55,7 @@ vi.mock('@/lib/api/terrain', () => ({
     uploadTerrainMask: vi.fn(),
 }));
 
-vi.mock('@/lib/utils/common/image-decode', () => ({
+vi.mock('@/lib/utils/common/browser/image-decode', () => ({
     loadImage: () => Promise.reject(new Error('no network')),
 }));
 

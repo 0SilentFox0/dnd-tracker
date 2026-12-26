@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import classes from '@/data/templates/srd-5.2/classes.json';
-import { ArtifactSlot } from '@/lib/constants/artifacts';
+import { ArtifactSlot } from '@/lib/constants/content/artifacts';
 import {
     makeParticipant,
     resolved,

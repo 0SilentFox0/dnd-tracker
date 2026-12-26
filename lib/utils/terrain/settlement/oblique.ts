@@ -2,7 +2,7 @@ import { HT_SU, OBLIQUE_LIFT, WALL_SEGMENT_SU } from '@/lib/constants/terrain/se
 import { area, oct, pip, rectCorners } from '@/lib/utils/terrain/settlement/geometry';
 import { partsOf } from '@/lib/utils/terrain/settlement/parts';
 import { wallRuns, wallTowers } from '@/lib/utils/terrain/settlement/walls';
-import type { Pt, SBuilding, SDecor, Settlement, SGate, SPart, SStall, STower, STree } from '@/types/terrain';
+import type { Pt, SBuilding, SDecor, Settlement, SGate, SPart, SStall, STower, STree } from '@/types/maps/terrain';
 
 export { DEFAULT_SETTLEMENT_LOOK, renderLookOf, settlementLookOf } from '@/lib/constants/terrain/settlement';
 

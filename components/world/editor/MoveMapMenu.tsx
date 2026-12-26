@@ -8,7 +8,7 @@ import { HudButton } from '@/components/hud';
 import { bubbleButton } from '@/components/world/nav/bubble-button';
 import { MarkerPickerDialog } from '@/components/world/nav/MarkerPickerDialog';
 import { subtreeMapIds } from '@/lib/utils/world/tree';
-import type { WorldMapSummary, WorldMarker } from '@/types/world';
+import type { WorldMapSummary, WorldMarker } from '@/types/campaign/world';
 
 const isFree = (m: WorldMarker) => !m.childMapId;
 

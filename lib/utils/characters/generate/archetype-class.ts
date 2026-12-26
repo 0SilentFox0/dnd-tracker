@@ -1,6 +1,6 @@
 import { ARCHETYPE_CLASS_UK } from './archetype-class.uk';
 
-import type { HeroKind } from '@/lib/constants/hero-kinds';
+import type { HeroKind } from '@/lib/constants/characters/hero-kinds';
 import type { Locale } from '@/lib/i18n/config';
 
 const ARCHETYPE_CLASS_EN: Record<HeroKind, string> = {

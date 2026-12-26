@@ -1,6 +1,6 @@
 import { resolveMover } from '../move/resolve-mover';
 
-import { mazeMarkSchema } from '@/lib/schemas/battles';
+import { mazeMarkSchema } from '@/lib/schemas/battle/battles';
 import {
     isDormant,
     replaceParticipant,

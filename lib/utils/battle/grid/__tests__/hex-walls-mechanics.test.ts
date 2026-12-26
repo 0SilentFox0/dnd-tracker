@@ -1,15 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
-import { isAdjacentOnMap } from '../adjacency';
-import { canonicalEdge, edgesOfCell } from '../edge-keys';
-import { reachable } from '../path';
-import { pushAway } from '../push';
-import { wallsAllowSight } from '../sight';
-import { rayCells } from '../template-shapes';
-
 import { ParticipantSide } from '@/lib/constants/battle';
 import { placed, testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import { floodRoom } from '@/lib/utils/battle/fog/reveal';
+import { rayCells } from '@/lib/utils/battle/grid/areas/template-shapes';
+import { reachable } from '@/lib/utils/battle/grid/movement/path';
+import { pushAway } from '@/lib/utils/battle/grid/movement/push';
+import { canonicalEdge, edgesOfCell } from '@/lib/utils/battle/grid/obstacles/edge-keys';
+import { isAdjacentOnMap } from '@/lib/utils/battle/grid/reach/adjacency';
+import { wallsAllowSight } from '@/lib/utils/battle/grid/reach/sight';
 import { visibleFrom } from '@/lib/utils/battle/vision/shadowcast';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 

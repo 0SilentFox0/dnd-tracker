@@ -5,7 +5,7 @@ import { persistedMap } from '@/lib/utils/battle/map-storage/persisted-map';
 import type { BattleMeta, LoadedBattle } from '@/lib/utils/battle/store';
 import { currentMapOf } from '@/lib/utils/battle/store/current-map';
 import type { ScenePatch } from '@/lib/utils/battle/store/types';
-import type { BattleMapConfig, BattleMapState } from '@/types/battle-grid';
+import type { BattleMapConfig, BattleMapState } from '@/types/battle/grid';
 
 const COMPOSED_KEYS = ['walls', 'bars', 'doors'] as const;
 

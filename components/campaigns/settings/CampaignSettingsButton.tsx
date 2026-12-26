@@ -6,7 +6,7 @@ import { Settings } from 'lucide-react';
 
 import { CampaignSettingsDialog } from '@/components/campaigns/settings/CampaignSettingsDialog';
 import { Button } from '@/components/ui/button';
-import type { CampaignSettings, CampaignSettingsMeta } from '@/types/campaigns';
+import type { CampaignSettings, CampaignSettingsMeta } from '@/types/campaign/campaigns';
 
 interface CampaignSettingsButtonProps {
     campaignId: string;

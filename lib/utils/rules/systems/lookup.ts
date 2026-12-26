@@ -4,18 +4,18 @@ import {
     PRESETS,
     type SystemSelection,
 } from './catalog';
-import { composeSystem } from './compose';
 import { RULE_SYSTEM_KEYS } from './meta';
-import { type ModuleEntry, resolveSystem } from './resolve';
 import type {
     LevelResetPart,
     ResolvedRuleSystem,
     RuleSystemDefinition,
 } from './types';
 
-import { type Coin, COIN_VALUE } from '@/lib/constants/inventory';
+import { type Coin, COIN_VALUE } from '@/lib/constants/characters/inventory';
 import { noMagic } from '@/lib/utils/battle/spell/none';
 import type { Ruleset } from '@/lib/utils/rules/schema';
+import { composeSystem } from '@/lib/utils/rules/systems/composition/compose';
+import { type ModuleEntry, resolveSystem } from '@/lib/utils/rules/systems/composition/resolve';
 
 type Entries = Readonly<Record<string, ModuleEntry<RuleSystemDefinition>>>;
 

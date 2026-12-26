@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as api from '@/lib/api/scenario';
 import { ConfirmContext } from '@/lib/hooks/common';
 import { scenarioKeys, useScenarioPageActions } from '@/lib/hooks/scenario';
-import type { ScenarioPageSummary } from '@/types/scenario';
+import type { ScenarioPageSummary } from '@/types/campaign/scenario';
 
 vi.mock('@/lib/api/scenario', () => ({
     createScenarioPage: vi.fn(),

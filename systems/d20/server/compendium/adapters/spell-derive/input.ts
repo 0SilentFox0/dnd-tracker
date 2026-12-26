@@ -10,7 +10,7 @@ import {
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import type { Translator } from '@/lib/server/systems/kit/compendium';
-import { array, str } from '@/lib/utils/common/json-read';
+import { array, str } from '@/lib/utils/common/records/json-read';
 import { allConditionKeys } from '@/lib/utils/rules/systems/lookup';
 import type { SpellFacts } from '@/systems/d20/server/compendium/derive/mechanics';
 

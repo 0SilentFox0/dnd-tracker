@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { createMaskSet } from '@/lib/utils/terrain/mask/layers';
-import { scatterCarpets } from '@/lib/utils/terrain/world/carpet-scatter';
+import { scatterCarpets } from '@/lib/utils/terrain/world/stamps/carpet-scatter';
 
 describe('scatterCarpets blur sharing', () => {
     it('reads and blurs each mask channel once per scatter', () => {

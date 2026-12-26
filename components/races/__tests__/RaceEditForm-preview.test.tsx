@@ -7,7 +7,7 @@ import { RaceEditForm } from '@/components/races/RaceEditForm';
 import { mockMatchMedia } from '@/components/ui/__tests__/match-media';
 import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
 import { getInitialRaceFormData } from '@/lib/utils/races/race-form';
-import type { Race } from '@/types/races';
+import type { Race } from '@/types/content/races';
 
 vi.mock('next/navigation', () => ({
     useRouter: () => ({ push: vi.fn() }),

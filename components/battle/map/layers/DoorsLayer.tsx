@@ -7,7 +7,7 @@ import { edgeBar } from '../edges/edge-geometry';
 
 import { UNIT } from '@/lib/utils/battle/grid';
 import { WALL_THICKNESS } from '@/lib/utils/canvas/map-art/paint-walls';
-import type { BattleMapConfig, DoorState, GridKind } from '@/types/battle-grid';
+import type { BattleMapConfig, DoorState, GridKind } from '@/types/battle/grid';
 
 const MIN_HIT_PX = 30;
 

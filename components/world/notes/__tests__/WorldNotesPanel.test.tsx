@@ -7,9 +7,9 @@ import { WorldNotesPanel, type WorldNotesPanelProps } from '../WorldNotesPanel';
 
 import { renderWithConfirm } from '@/components/ui/__tests__/uk-intl';
 import * as api from '@/lib/api/world';
-import { WORLD_NOTE_MAX } from '@/lib/constants/world';
+import { WORLD_NOTE_MAX } from '@/lib/constants/campaign/world';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
-import type { WorldMarker, WorldNote } from '@/types/world';
+import type { WorldMarker, WorldNote } from '@/types/campaign/world';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock(

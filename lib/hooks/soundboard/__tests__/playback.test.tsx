@@ -14,8 +14,8 @@ import { useSoundboardPads } from '../useSoundboardPads';
 
 import { getSoundLibrary } from '@/lib/api/sound-library';
 import { playSound } from '@/lib/api/soundboard';
-import { MAX_SOUND_SECONDS, PAD_GUARD_MS } from '@/lib/constants/soundboard';
-import type { LibrarySound } from '@/types/soundboard';
+import { MAX_SOUND_SECONDS, PAD_GUARD_MS } from '@/lib/constants/media/soundboard';
+import type { LibrarySound } from '@/types/media/soundboard';
 
 vi.mock('@/lib/api/soundboard', () => ({
     playSound: vi.fn(() => Promise.resolve({ ok: true })),

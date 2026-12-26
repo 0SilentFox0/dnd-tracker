@@ -11,9 +11,9 @@ import { expect } from 'vitest';
 import { db, type Row, type StoredForm, writeRow } from './harness';
 
 import { useCampaignSettingsForm } from '@/lib/hooks/campaigns/useCampaignSettingsForm';
-import { updateTrackSchema } from '@/lib/schemas/music';
+import { updateTrackSchema } from '@/lib/schemas/campaign/music';
 import { updateCampaignSettings } from '@/lib/server/campaigns/action-service/settings';
-import { updateCharacterSchema } from '@/lib/server/characters/core/update-character-schema';
+import { updateCharacterSchema } from '@/lib/server/characters/core/input/update-character-schema';
 import { buildTrackPatch, trackToDraft } from '@/lib/utils/audio/track-edit';
 import {
     changedCharacterFields,

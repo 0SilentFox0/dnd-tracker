@@ -15,11 +15,11 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('@/lib/auth', () => ({ getAuthUserOptional: mocks.user }));
-vi.mock('@/lib/utils/api/rate-limit', () => ({
+vi.mock('@/lib/utils/api/request/rate-limit', () => ({
     checkRateLimit: mocks.rate,
     rateLimitResponse: () => NextResponse.json({}, { status: 429 }),
 }));
-vi.mock('@/lib/utils/api/require-platform-admin', () => ({
+vi.mock('@/lib/utils/api/access/require-platform-admin', () => ({
     requirePlatformAdmin: mocks.admin,
 }));
 vi.mock('@/lib/server/feedback/storage', () => ({

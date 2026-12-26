@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { MAP_LIMITS } from '@/lib/constants/map-limits';
+import { MAP_LIMITS } from '@/lib/constants/battle/map-limits';
 import { battleMapMaxSide } from '@/lib/utils/battle/map-storage/limits';
 
 describe('battleMapMaxSide', () => {

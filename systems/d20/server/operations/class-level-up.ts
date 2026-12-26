@@ -4,7 +4,7 @@ import { z } from 'zod';
 
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { BODY_LIMITS } from '@/lib/constants/body-limits';
+import { BODY_LIMITS } from '@/lib/constants/platform/body-limits';
 import { errorResponse, readLimitedBody } from '@/lib/server/systems/kit';
 import type { HeroDb } from '@/lib/server/systems/types';
 import { type Ruleset } from '@/lib/utils/battle/kit';

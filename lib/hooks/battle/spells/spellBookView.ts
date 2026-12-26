@@ -1,9 +1,9 @@
-import type { useBattleSceneData } from '@/lib/hooks/battle/scene/useBattleScene';
+import type { useBattleSceneData } from '@/lib/hooks/battle/scene/context/useBattleScene';
 import { slotCostLabelOf } from '@/lib/hooks/battle/spells/spell-book-labels';
 import type { useCastChoices } from '@/lib/hooks/battle/spells/useCastChoices';
 import type { useIngredientPlan } from '@/lib/hooks/battle/spells/useIngredientPlan';
 import type { useSpellBookTargets } from '@/lib/hooks/battle/spells/useSpellBookTargets';
-import type { useText } from '@/lib/i18n/use-text';
+import type { useText } from '@/lib/i18n/react/use-text';
 import { reactionBlockerOf } from '@/lib/utils/battle/actions/access';
 import {
     costBlocked,
@@ -19,17 +19,17 @@ import {
     type spellSourceModel,
     type spellWidening,
 } from '@/lib/utils/battle/flows';
-import { passengerCandidates } from '@/lib/utils/battle/spell/cast/move-self';
-import { verbalCastBlocked } from '@/lib/utils/battle/spell/cast/spell-failure';
+import { passengerCandidates } from '@/lib/utils/battle/spell/cast/movement/move-self';
+import { verbalCastBlocked } from '@/lib/utils/battle/spell/cast/steps/spell-failure';
 import {
     spellLimitBlock,
     spellLimitLine,
-} from '@/lib/utils/battle/spell/limits';
+} from '@/lib/utils/battle/spell/source/limits';
 import { slotLevels } from '@/lib/utils/battle/view';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { groupSpellsByLevel } from '@/lib/utils/spells/group-by-level';
 import type { BattleParticipant } from '@/types/battle';
-import type { BookSpell } from '@/types/spells';
+import type { BookSpell } from '@/types/content/spells';
 
 type Targeting = ReturnType<typeof useSpellBookTargets>;
 

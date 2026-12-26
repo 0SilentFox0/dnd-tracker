@@ -10,8 +10,8 @@ import { D6POOL_UI } from './fixtures/d6pool/ui';
 import { assertSystemContract } from './helpers/system-contract';
 
 import { SYSTEM_UI } from '@/components/systems/registry';
-import { PACKS } from '@/lib/i18n/route-scopes';
-import { textRef } from '@/lib/i18n/text-ref';
+import { PACKS } from '@/lib/i18n/scopes/route-scopes';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import { SYSTEM_SERVER } from '@/lib/server/systems/registry';
 import { mergeSystemOperations } from '@/lib/server/systems/registry';
 import { RULE_SYSTEM_REGISTRY } from '@/lib/utils/rules/systems';
@@ -22,7 +22,7 @@ import {
     type SystemMeta,
     systemNamespaces,
 } from '@/lib/utils/rules/systems/meta';
-import { importSpecs } from '@/scripts/shared/import-specs';
+import { importSpecs } from '@/scripts/shared/system-ratchet/import-specs';
 import { readRequires } from '@/scripts/shared/system-requires.mjs';
 import { PACK_HOOKS, SYSTEM_MODULE } from '@/scripts/templates/systems';
 

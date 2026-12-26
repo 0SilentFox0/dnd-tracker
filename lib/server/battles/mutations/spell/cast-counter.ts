@@ -1,5 +1,5 @@
-import { textRef } from '@/lib/i18n/text-ref';
-import type { SpellRequestData } from '@/lib/schemas/battles';
+import { textRef } from '@/lib/i18n/translate/text-ref';
+import type { SpellRequestData } from '@/lib/schemas/battle/battles';
 import { spendLegendaryCast } from '@/lib/server/battles/mutations/spell/cast-execute';
 import type {
     CastPlan,
@@ -14,12 +14,12 @@ import {
 import { reactionsOf } from '@/lib/utils/battle/actions/access';
 import { counterReactors } from '@/lib/utils/battle/counter/eligibility';
 import { openCounterWindow } from '@/lib/utils/battle/counter/pending';
-import { dmIdsIn } from '@/lib/utils/battle/participant/control-ownership';
+import { dmIdsIn } from '@/lib/utils/battle/participant/control/control-ownership';
 import type {
     BattleMutationContext,
     MutationResult,
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
-import { spendCastEconomy } from '@/lib/utils/battle/spell/cast/finish';
+import { spendCastEconomy } from '@/lib/utils/battle/spell/cast/steps/finish';
 import { actorEvent } from '@/lib/utils/battle/store';
 import type { BattleParticipant } from '@/types/battle';
 

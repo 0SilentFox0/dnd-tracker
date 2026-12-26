@@ -13,7 +13,7 @@ import { SelectField } from '@/components/ui/select-field';
 import { Switch } from '@/components/ui/switch';
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
 import { useAbilityComposition } from '@/lib/hooks/abilities/useAbilityComposition';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 
 type RiderProps = SpellOnlyEditorProps<'hitRider'>;
 

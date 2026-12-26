@@ -1,4 +1,4 @@
-import type { AdminRange } from '@/types/admin';
+import type { AdminRange } from '@/types/platform/admin';
 
 export const adminKeys = {
     all: ['admin'] as const,

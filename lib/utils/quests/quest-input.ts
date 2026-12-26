@@ -1,4 +1,4 @@
-import type { QuestInput, QuestView } from '@/types/quests';
+import type { QuestInput, QuestView } from '@/types/campaign/quests';
 
 export type QuestObjectiveInput = QuestInput['objectives'][number];
 

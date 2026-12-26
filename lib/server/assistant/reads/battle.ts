@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { readAction } from './define';
 
 import 'server-only';
-import { readLegacyBattleState } from '@/lib/server/battles/read-service';
+import { readLegacyBattleState } from '@/lib/server/battles/read/service';
 
 export const battleStateInput = z.strictObject({
     battleId: z.string().min(1).max(200).optional(),

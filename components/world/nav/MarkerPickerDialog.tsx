@@ -17,8 +17,8 @@ import { WorldMapLink } from '@/components/world/WorldMapLink';
 import { DESKTOP_QUERY, useMediaQuery, useSearch } from '@/lib/hooks/common';
 import { useWorldMap, useWorldMaps } from '@/lib/hooks/world';
 import { treeDepth, treeOrder } from '@/lib/utils/world/tree';
-import type { ScenarioMarkerRef } from '@/types/scenario';
-import type { WorldMarker } from '@/types/world';
+import type { ScenarioMarkerRef } from '@/types/campaign/scenario';
+import type { WorldMarker } from '@/types/campaign/world';
 
 interface Props {
     campaignId: string;

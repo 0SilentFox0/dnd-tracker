@@ -1,6 +1,6 @@
 import type { AbilityKey } from '@/lib/constants/abilities';
 import type { AbilityGroup } from '@/types/abilities';
-import type { HeroSelections } from '@/types/hero-picks';
+import type { HeroSelections } from '@/types/characters/hero-picks';
 import type { LogLine, TextRef } from '@/types/text';
 
 export interface SpellGrantPolicy {

@@ -1,20 +1,20 @@
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { AttackType } from '@/lib/constants/battle';
-import { resolveFlat } from '@/lib/utils/abilities/engine/core/amount';
 import { auraKey } from '@/lib/utils/abilities/engine/core/collect-modifiers';
-import { staticEffectStrength } from '@/lib/utils/abilities/engine/core/effect-strength';
+import { resolveFlat } from '@/lib/utils/abilities/engine/core/formula/amount';
+import { staticEffectStrength } from '@/lib/utils/abilities/engine/core/formula/effect-strength';
 import { evaluateCondition } from '@/lib/utils/abilities/registry/conditions';
 import type { Effect } from '@/lib/utils/abilities/schema';
 import { isBakedStat, statFlag } from '@/lib/utils/abilities/schema/kinds';
 import { isStaticCondition } from '@/lib/utils/abilities/schema/static-condition';
 import { getAbilityModifier } from '@/lib/utils/common/calculations';
 import { clamp } from '@/lib/utils/common/clamp';
-import { asRecord } from '@/lib/utils/common/json';
+import { asRecord } from '@/lib/utils/common/records/json';
 import {
     carriesColumn,
     columnValueOf,
     withColumnValue,
-} from '@/lib/utils/rules/systems/participant-columns';
+} from '@/lib/utils/rules/systems/columns/participant-columns';
 import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
 

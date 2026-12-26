@@ -10,13 +10,13 @@ import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modi
 import { syncMapAuras } from '@/lib/utils/abilities/engine/effects/map-auras';
 import { AbilitySchema } from '@/lib/utils/abilities/schema';
 import { castSpell } from '@/lib/utils/battle/spell';
-import { computeSpellPower } from '@/lib/utils/battle/spell/power';
-import { weakenedAmount } from '@/lib/utils/battle/spell/weaken';
+import { computeSpellPower } from '@/lib/utils/battle/spell/numbers/power';
+import { weakenedAmount } from '@/lib/utils/battle/spell/numbers/weaken';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { HEROES, packAbilities, packSpell } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import type { AbilitySource, ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const SCHOOLS = [
     { slug: 'light', school: 'light', spell: 'divine-retribution' },

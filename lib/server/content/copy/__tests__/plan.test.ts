@@ -3,8 +3,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { buildCopyPlan, removeFromPlan } from '@/lib/server/content/copy/plan';
 import { createFakeDb } from '@/lib/server/templates/__tests__/fake-db';
 import { emptyBundle } from '@/lib/server/templates/bundle';
-import { importBundle } from '@/lib/server/templates/import-bundle';
-import type { Actor } from '@/lib/utils/api/actor';
+import { importBundle } from '@/lib/server/templates/import/bundle';
+import type { Actor } from '@/lib/utils/api/access/actor';
 
 const inactive = new Set<string>();
 

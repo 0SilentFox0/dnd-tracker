@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
-import { imageUrlSchema } from '@/lib/schemas/show-layers';
+import { imageUrlSchema } from '@/lib/schemas/campaign/show-layers';
 import { isHttpsUrl } from '@/lib/utils/common/image-url';
 
 export function SlideUrlDialog({

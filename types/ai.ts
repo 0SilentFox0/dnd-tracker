@@ -2,9 +2,9 @@ import type {
     AiProvider,
     AiThreadMode,
     ApiTokenScope,
-} from '@/lib/constants/ai';
-import type { RichDoc, ScenarioRow, ScenarioSection } from '@/types/scenario';
-import type { Slide } from '@/types/show';
+} from '@/lib/constants/platform/ai';
+import type { RichDoc, ScenarioRow, ScenarioSection } from '@/types/campaign/scenario';
+import type { Slide } from '@/types/media/show';
 
 export type { AiProvider, AiThreadMode };
 

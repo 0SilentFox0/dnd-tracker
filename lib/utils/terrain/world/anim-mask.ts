@@ -3,7 +3,7 @@ import { gaussBlur, landSigma, readChannel } from './blur';
 import { SETTLEMENT_ANIM_FORMAT, SETTLEMENT_ANIM_LONG } from '@/lib/constants/terrain/settlement';
 import { ANIM_MASK_MAX_PX, WORLD_BLUR, type WorldScale } from '@/lib/constants/terrain/world-channels';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
-import type { AtlasTone, TerrainStyle } from '@/types/terrain';
+import type { AtlasTone, TerrainStyle } from '@/types/maps/terrain';
 
 // 200/100 = land, blizzard, hell; 220/120 = the same plus a second section with fog, storm, sandstorm, arcane;
 // 240/140 = both plus a third section whose R is the calm-water mask (deep or ice) and +4 on A marks the painted look; its G = 255 marks the bright atlas tone, B = necrotic, A = 255 - glowmoss (old masks: 0 and 255).

@@ -3,27 +3,27 @@ import { createStripBuffer } from './strip-buffer';
 import { type AtlasTone } from '@/lib/constants/terrain/atlas';
 import { atlasDefines } from '@/lib/constants/terrain/atlas-glsl';
 import { bindUnit, type Program } from '@/lib/utils/canvas/gl';
+import { createToneProgram } from '@/lib/utils/canvas/terrain/stamps/tone-program';
 import { createBlankTexture } from '@/lib/utils/canvas/terrain/texture-map';
-import { createToneProgram } from '@/lib/utils/canvas/terrain/tone-program';
 import {
     GLSL_ATLAS_GRADE,
     GLSL_ATLAS_WATER,
     GLSL_SEA_HELPERS,
-} from '@/lib/utils/canvas/terrain/world/atlas-glsl';
+} from '@/lib/utils/canvas/terrain/world/glsl/atlas-glsl';
+import {
+    GLSL_NOISE,
+    GLSL_RING,
+    GLSL_WAVES,
+} from '@/lib/utils/canvas/terrain/world/glsl/shaders';
 import {
     buildStripMesh,
     ROAD_VS,
     SEGMENTS,
     type Strip,
 } from '@/lib/utils/canvas/terrain/world/roads';
-import {
-    GLSL_NOISE,
-    GLSL_RING,
-    GLSL_WAVES,
-} from '@/lib/utils/canvas/terrain/world/shaders';
 import { catmullRom } from '@/lib/utils/terrain/paths/spline';
 import { riverWidths } from '@/lib/utils/terrain/paths/widths';
-import type { TerrainPath } from '@/types/terrain';
+import type { TerrainPath } from '@/types/maps/terrain';
 
 const TEX_UNIT = 1;
 

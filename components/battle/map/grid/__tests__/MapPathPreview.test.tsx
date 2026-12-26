@@ -17,7 +17,7 @@ vi.mock('next-intl', () => ({
 import { MapPathPreview } from '../MapPathPreview';
 
 import { cellCenter } from '@/lib/utils/battle/grid';
-import type { PathPreview } from '@/types/battle-grid';
+import type { PathPreview } from '@/types/battle/grid';
 
 const preview: PathPreview = {
     from: { x: 0, y: 0 },

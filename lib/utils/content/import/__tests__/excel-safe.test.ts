@@ -6,7 +6,7 @@ import { parseTable, toCsv } from '../table';
 import { parseFieldValue } from '../values';
 import { decodeImportBytes } from '../wizard';
 
-import type { ImportField } from '@/types/content-import';
+import type { ImportField } from '@/types/content/import';
 
 const units = IMPORT_SPECS.units.fields;
 

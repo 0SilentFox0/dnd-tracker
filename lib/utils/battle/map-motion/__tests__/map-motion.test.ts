@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { mapMotionSchema } from '@/lib/schemas/battles';
+import { mapMotionSchema } from '@/lib/schemas/battle/battles';
 import {
     clampMotionSpeed,
     mirrorTileCount,

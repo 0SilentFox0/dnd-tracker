@@ -4,7 +4,7 @@ import { createContext, useContext, useMemo, useState } from 'react';
 
 import type { ModeViewValue } from '../useModeView';
 
-import { useBattleSceneData } from '@/lib/hooks/battle/scene/useBattleScene';
+import { useBattleSceneData } from '@/lib/hooks/battle/scene/context/useBattleScene';
 import type { BattleSceneData } from '@/lib/hooks/battle/types';
 import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import { modeFxVisible } from '@/lib/utils/battle/modes/client';
@@ -16,10 +16,10 @@ import {
     mazeViewHeroes,
     mazeVisible,
 } from '@/lib/utils/battle/modes/maze';
-import { maskBattleBy } from '@/lib/utils/battle/modes/maze/illusion-mask';
-import type { DmIds } from '@/lib/utils/battle/participant/control-ownership';
+import { maskBattleBy } from '@/lib/utils/battle/modes/maze/visibility/illusion-mask';
+import type { DmIds } from '@/lib/utils/battle/participant/control/control-ownership';
 import type { BattleScene } from '@/types/api';
-import type { BattleAction } from '@/types/battle-actions';
+import type { BattleAction } from '@/types/battle/actions';
 
 export interface MazeAsHero {
     id: string | null;

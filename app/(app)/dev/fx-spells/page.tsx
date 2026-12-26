@@ -4,8 +4,8 @@ import { FxSpells } from '@/components/battle/dev/spells/FxSpells';
 import type { SpellCardData } from '@/components/battle/dev/spells/types';
 import icons from '@/data/templates/heroes-homm/icons.json';
 import rows from '@/data/templates/heroes-homm/spells.json';
+import { previewSpellFx } from '@/lib/utils/battle/fx/preview/spell-preview';
 import { parseSpellFx } from '@/lib/utils/battle/fx/spell-fx-schema';
-import { previewSpellFx } from '@/lib/utils/battle/fx/spell-preview';
 import { readSpellDefinition } from '@/lib/utils/spells/model/read';
 import { spellRules } from '@/lib/utils/spells/to-book-spell';
 

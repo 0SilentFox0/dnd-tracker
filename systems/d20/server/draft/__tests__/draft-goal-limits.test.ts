@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { classDraftSchema, draftSchema } from '../draft-schema';
 
 import { GOAL_TEXT_MAX, MAX_GOALS } from '@/lib/constants/characters';
-import { characterFields } from '@/lib/server/characters/core/input-fields';
+import { characterFields } from '@/lib/server/characters/core/input/input-fields';
 import { wfrpDraftIdentitySchema } from '@/systems/wfrpcreation/server/draft/wfrp-draft-schema';
 
 const goals = Array.from({ length: MAX_GOALS }, () => ({

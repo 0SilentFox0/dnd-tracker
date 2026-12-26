@@ -6,9 +6,9 @@ import { useTranslations } from 'next-intl';
 import { SearchInput } from '@/components/common/fields/SearchInput';
 import { HudButton, HudToggleChip } from '@/components/hud';
 import { MARKER_ICON } from '@/components/world/marker-icons';
-import { WORLD_MARKER_ICON_KEYS } from '@/lib/constants/world';
+import { WORLD_MARKER_ICON_KEYS } from '@/lib/constants/campaign/world';
 import { useSearch } from '@/lib/hooks/common';
-import type { MarkerKind, WorldMarker } from '@/types/world';
+import type { MarkerKind, WorldMarker } from '@/types/campaign/world';
 
 interface PlaceSearchBarProps {
     markers: WorldMarker[];

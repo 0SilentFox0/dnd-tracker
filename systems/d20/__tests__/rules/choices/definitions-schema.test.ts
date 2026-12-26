@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { createFeatSchema, updateFeatSchema } from '@/lib/schemas/feats';
-import { PicksSchema } from '@/lib/utils/common/picks-schema';
+import { createFeatSchema, updateFeatSchema } from '@/lib/schemas/content/feats';
+import { PicksSchema } from '@/lib/utils/common/records/picks-schema';
 import {
     ChoiceSchema,
     ClassChoicesSchema,
     FeatChoicesSchema,
     RaceChoicesSchema,
-} from '@/systems/d20/rules/choices/definitions-schema';
+} from '@/systems/d20/rules/choices/definitions/schema';
 
 const option = (id: string, extra: object = {}) => ({
     id,

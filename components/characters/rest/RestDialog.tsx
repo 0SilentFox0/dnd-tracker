@@ -10,7 +10,7 @@ import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { useRest } from '@/lib/hooks/characters';
 import { useCheckedIds } from '@/lib/hooks/common';
 import { cn } from '@/lib/utils';
-import type { RestKind } from '@/lib/utils/rules/systems/types-rest';
+import type { RestKind } from '@/lib/utils/rules/systems/types/rest';
 import type { CharacterListItem } from '@/types/characters';
 
 interface RestDialogProps {

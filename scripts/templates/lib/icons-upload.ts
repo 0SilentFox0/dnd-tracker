@@ -4,21 +4,21 @@ import * as path from 'path';
 
 import { ASSET_BUCKET } from '../../assets/attach-lib';
 import { toWebp } from '../../assets/tokens-5e/convert';
-import {
-    assertSeedTarget,
-    assertStorageTarget,
-} from '../../shared/seed-target';
 import { readIcons, writeIcons } from './icons-file';
 import { type Pack, readPack, TEMPLATES_DIR } from './pack';
 import { makeTemplateStore } from './store';
 
 import '@/lib/utils/rules/systems/registry';
-import type { ICON_BUCKETS } from '@/lib/constants/storage';
+import type { ICON_BUCKETS } from '@/lib/constants/platform/storage';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { ensureBucket } from '@/lib/supabase/buckets';
-import { staticAssetUploadOptions } from '@/lib/supabase/storage-cache';
+import { staticAssetUploadOptions } from '@/lib/supabase/storage/storage-cache';
 import { templateAssetPath } from '@/lib/utils/common/image-url';
 import type { PackKind } from '@/lib/utils/templates/manifest';
+import {
+    assertSeedTarget,
+    assertStorageTarget,
+} from '@/scripts/shared/db-target/seed-target';
 
 type Bucket = (typeof ICON_BUCKETS)[number];
 

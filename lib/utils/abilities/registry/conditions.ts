@@ -2,14 +2,14 @@ import { allyNextToTarget } from './ally-next-to-target';
 import { hasConditionFrom } from './condition-target';
 
 import {
-    eventActorId,
-    eventAttackKind,
-    eventTargetIds,
-} from '@/lib/utils/abilities/engine/core/events';
-import {
     findParticipant,
     isActive,
 } from '@/lib/utils/abilities/engine/core/participants';
+import {
+    eventActorId,
+    eventAttackKind,
+    eventTargetIds,
+} from '@/lib/utils/abilities/engine/core/run/events';
 import {
     countMarks,
     markKey,
@@ -33,7 +33,7 @@ import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { AbilityEvent } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 export interface ConditionContext {
     owner: BattleParticipant;

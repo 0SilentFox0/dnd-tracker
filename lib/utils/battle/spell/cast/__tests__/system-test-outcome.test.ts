@@ -1,11 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { testedResolutionOk } from '../tested-resolution';
-
 import '@/lib/test/install-systems';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { makeParticipant, seq } from '@/lib/utils/abilities/__tests__/fixtures';
 import { castSpell } from '@/lib/utils/battle/spell';
+import { testedResolutionOk } from '@/lib/utils/battle/spell/cast/steps/tested-resolution';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { ResistTestCtx } from '@/lib/utils/rules/systems/types';

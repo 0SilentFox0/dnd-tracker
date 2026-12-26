@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { isUnmet, type RequirementCtx, requirementsOf } from '@/systems/d20/rules/choices/requirements';
+import { isUnmet, type RequirementCtx, requirementsOf } from '@/systems/d20/rules/choices/options/requirements';
 import { featPrerequisiteMet } from '@/systems/d20/rules/choices/validate';
 import type { ChoiceOption, FeatData } from '@/systems/d20/types/choices';
 

@@ -8,8 +8,8 @@ import type { Toolbar } from './useToolbar';
 
 import { Input } from '@/components/ui/input';
 import { SelectField } from '@/components/ui/select-field';
-import { CALLOUT_KINDS } from '@/lib/constants/scenario';
-import type { CalloutKind } from '@/types/scenario';
+import { CALLOUT_KINDS } from '@/lib/constants/campaign/scenario';
+import type { CalloutKind } from '@/types/campaign/scenario';
 
 export function CalloutTools({
     editor,

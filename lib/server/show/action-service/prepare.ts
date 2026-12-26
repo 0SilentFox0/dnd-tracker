@@ -7,10 +7,10 @@ import {
     state,
 } from './shared';
 
-import { isKnownImageModel } from '@/lib/constants/ai';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { getTranslator } from '@/lib/i18n/translator';
-import { readSlides } from '@/lib/schemas/show';
+import { isKnownImageModel } from '@/lib/constants/platform/ai';
+import { getTranslator } from '@/lib/i18n/translate/translator';
+import { readSlides } from '@/lib/schemas/campaign/show';
 import type {
     AssistantCaller,
     PreparedPreview,
@@ -20,8 +20,8 @@ import { withCampaignRuntimeWrite } from '@/lib/server/content/write';
 import { toSlideDeck } from '@/lib/server/show/deck-store';
 import { externalLinks } from '@/lib/utils/ai/external-links';
 import { requestDigest } from '@/lib/utils/battle/store/stable-json';
-import { jsonContent } from '@/lib/utils/common/json';
-import type { Slide } from '@/types/show';
+import { jsonContent } from '@/lib/utils/common/records/json';
+import type { Slide } from '@/types/media/show';
 
 export async function prepareShowAction(
     caller: AssistantCaller,

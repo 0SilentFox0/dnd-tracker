@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { HAZARD_DICE_PATTERN } from '@/lib/constants/battle';
-import { DAMAGE_ELEMENT_OPTIONS } from '@/lib/constants/damage';
+import { DAMAGE_ELEMENT_OPTIONS } from '@/lib/constants/battle/damage';
 import type { BattleMapEditor } from '@/lib/hooks/battles';
 import type { SetupTool } from '@/lib/utils/battle/grid';
 

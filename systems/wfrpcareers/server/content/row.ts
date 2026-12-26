@@ -2,7 +2,7 @@ import type { Career } from '@prisma/client';
 
 import { careerTierSchema } from './schema';
 
-import { isRecord } from '@/lib/utils/common/is-record';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 import type {
     CareerData,
     CareerTierDef,

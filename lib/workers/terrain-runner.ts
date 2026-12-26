@@ -2,19 +2,19 @@ import type { TerrainPost, TerrainWorker } from './terrain-client';
 import type { GroundUpdate, MaskUpdate, Scatter, TerrainJob, TerrainJobKind, TerrainJobResults, TerrainJobs, TerrainResult } from './terrain-jobs';
 
 import { encodeOpaqueImage } from '@/lib/utils/canvas/encode-opaque';
-import { buffersOf } from '@/lib/utils/canvas/terrain/auto-columns';
-import { createPictureDesk } from '@/lib/utils/canvas/terrain/picture';
+import { createPictureDesk } from '@/lib/utils/canvas/terrain/preview/picture';
 import { halveBitmaps } from '@/lib/utils/canvas/terrain/settlement/painted/halves';
-import { drawStyleCards, drawSwatches } from '@/lib/utils/canvas/terrain/settlement/thumbs';
-import { waterField } from '@/lib/utils/canvas/terrain/settlement/water-tex';
-import { scatterColumns } from '@/lib/utils/canvas/terrain/world/auto-entries';
-import { worldWithStamps } from '@/lib/utils/canvas/terrain/world/world-with-stamps';
-import { atOnce } from '@/lib/utils/common/in-slices';
+import { drawStyleCards, drawSwatches } from '@/lib/utils/canvas/terrain/settlement/preview/thumbs';
+import { waterField } from '@/lib/utils/canvas/terrain/settlement/water/tex';
+import { buffersOf } from '@/lib/utils/canvas/terrain/stamps/auto-columns';
+import { scatterColumns } from '@/lib/utils/canvas/terrain/world/scatter/auto-entries';
+import { worldWithStamps } from '@/lib/utils/canvas/terrain/world/scatter/world-with-stamps';
+import { atOnce } from '@/lib/utils/common/async/in-slices';
 import { generateLocationScene } from '@/lib/utils/terrain/generate/settlement/scene';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { applyDiff } from '@/lib/utils/terrain/mask/tiles';
 import { type BlurredChannel, createBlurMemo, isBlank, type MaskPrints } from '@/lib/utils/terrain/world/blur';
-import { biomeFields } from '@/lib/utils/terrain/world/stamp-grade';
+import { biomeFields } from '@/lib/utils/terrain/world/stamps/stamp-grade';
 
 function encode({ pixels, w, h, quality }: TerrainJobs['encode']): Promise<Blob> {
     const canvas = new OffscreenCanvas(w, h);

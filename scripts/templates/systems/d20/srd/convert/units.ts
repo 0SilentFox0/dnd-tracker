@@ -23,7 +23,7 @@ import {
 } from './monster-actions';
 
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
-import type { WeaponTrait } from '@/lib/constants/weapon-traits';
+import type { WeaponTrait } from '@/lib/constants/content/weapon-traits';
 import type { Ability, Effect } from '@/lib/utils/abilities/schema';
 import { STATBLOCK_NOTE } from '@/lib/utils/abilities/statblock-note';
 import { getAbilityModifier } from '@/lib/utils/common/calculations';
@@ -37,7 +37,7 @@ import {
     battleSpeed,
     coreTrait,
 } from '@/systems/d20/server/compendium/derive/monster-core-traits';
-import type { UnitSpellcasting, UnitStatblock } from '@/types/units';
+import type { UnitSpellcasting, UnitStatblock } from '@/types/content/units';
 
 export { multiattackCount };
 

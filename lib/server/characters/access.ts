@@ -6,11 +6,11 @@ import { operationAccess } from './campaign-access';
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
-import type { Actor } from '@/lib/utils/api/actor';
+import type { Actor } from '@/lib/utils/api/access/actor';
+import { loadOwned } from '@/lib/utils/api/access/load-owned';
 import { type CampaignAccessResult } from '@/lib/utils/api/api-auth';
-import { errorResponse } from '@/lib/utils/api/api-response';
-import { loadOwned } from '@/lib/utils/api/load-owned';
-import { withStoredColumns } from '@/lib/utils/rules/systems/column-view';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
+import { withStoredColumns } from '@/lib/utils/rules/systems/columns/column-view';
 
 export type CharacterWithInventory = Prisma.CharacterGetPayload<{
     include: { inventory: true };

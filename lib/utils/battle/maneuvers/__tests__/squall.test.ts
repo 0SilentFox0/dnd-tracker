@@ -11,8 +11,8 @@ import {
 } from './fixtures';
 
 import { ParticipantSide } from '@/lib/constants/battle';
-import { withinLimits } from '@/lib/utils/abilities/engine/core/usage';
-import type { GridPoint } from '@/types/battle-grid';
+import { withinLimits } from '@/lib/utils/abilities/engine/core/run/usage';
+import type { GridPoint } from '@/types/battle/grid';
 
 const griffin = (at?: GridPoint) =>
     unit('g', {

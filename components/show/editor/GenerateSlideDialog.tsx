@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { AI_IMAGE_PROMPT_MAX } from '@/lib/constants/ai';
+import { AI_IMAGE_PROMPT_MAX } from '@/lib/constants/platform/ai';
 import { useSlideGeneration } from '@/lib/hooks/show';
 
 const FORM_ID = 'generate-slide-form';

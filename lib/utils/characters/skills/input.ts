@@ -1,8 +1,8 @@
 import { z } from 'zod';
 
+import { type SkillLevel, skillLevelOf } from '@/lib/constants/characters/skill-levels';
 import { LIST_LIMITS } from '@/lib/constants/list-limits';
-import { type SkillLevel, skillLevelOf } from '@/lib/constants/skill-levels';
-import { boundedRecord } from '@/lib/utils/common/bounded-record';
+import { boundedRecord } from '@/lib/utils/common/records/bounded-record';
 import { isSkillKey,type SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 
 export const skillLevelsInput = boundedRecord(

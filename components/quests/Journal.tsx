@@ -14,7 +14,7 @@ import { Presence } from '@/components/ui/presence';
 import { useLastDefined, useSearch } from '@/lib/hooks/common';
 import { useQuestActions, useQuests } from '@/lib/hooks/quests';
 import { pickQuest } from '@/lib/utils/quests/pick-quest';
-import type { QuestView } from '@/types/quests';
+import type { QuestView } from '@/types/campaign/quests';
 
 const fieldsOf = (q: QuestView) => [
     q.title,

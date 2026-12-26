@@ -9,8 +9,8 @@ import { useSpellBook } from '@/lib/hooks/battle/spells/useSpellBook';
 import type { MapAim, MapPick } from '@/lib/utils/battle/interaction';
 import { IN_FOG } from '@/lib/utils/battle/validation/unseen-place';
 import type { BattleParticipant } from '@/types/battle';
-import type { FogMode, GridPoint } from '@/types/battle-grid';
-import type { BookSpell } from '@/types/spells';
+import type { FogMode, GridPoint } from '@/types/battle/grid';
+import type { BookSpell } from '@/types/content/spells';
 
 const spell = (over: Partial<BookSpell> = {}) =>
     ({

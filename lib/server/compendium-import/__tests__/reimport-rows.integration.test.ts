@@ -23,7 +23,7 @@ import { prismaImportRepository } from '../repository';
 import { confirmImport, type ImportInput, previewImport } from '../service';
 
 import { prisma } from '@/lib/db';
-import { createCampaignFromBundle } from '@/lib/server/campaigns/create-campaign';
+import { createCampaignFromBundle } from '@/lib/server/campaigns/lifecycle/create-campaign';
 import type { AnyContentResource } from '@/lib/server/content/define-resource';
 import { CONTENT_RESOURCES } from '@/lib/server/content/resources';
 import { withCampaignContentWrite } from '@/lib/server/content/write';

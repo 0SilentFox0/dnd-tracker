@@ -5,7 +5,7 @@ import type { ArtPreviewState } from '../battle-map-types';
 import { modeUiOf } from '@/components/battle/modes';
 import { isOverlayLook, mapLookOf } from '@/lib/utils/battle/look/map-look';
 import { cachedArtScene } from '@/lib/utils/battle/look/scene-cache';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 /** What the art canvas draws: the editor preview, else the scene of the map mode, else the look of the map. */
 export function useStageArt(

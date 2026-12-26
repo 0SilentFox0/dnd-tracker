@@ -8,10 +8,10 @@ import {
 } from '../useBattles';
 
 import { ApiError } from '@/lib/api/client';
-import type { PlanUpdateBody } from '@/lib/schemas/battle-plan';
+import type { PlanUpdateBody } from '@/lib/schemas/battle/plan';
 import { planIssuePaths } from '@/lib/utils/battle/plan/issues';
 import type { BattleScene } from '@/types/api';
-import type { PendingPlanItem, PlanTrigger } from '@/types/battle-plan';
+import type { PendingPlanItem, PlanTrigger } from '@/types/battle/plan';
 
 export function useBattlePlan(campaignId: string, battleId: string) {
     const queryClient = useQueryClient();

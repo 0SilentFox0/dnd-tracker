@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { mitigateWfrpDamage } from '../mitigate';
 import { wfrpAbilitiesOf } from '../participant';
 import { resolveWfrpAttack } from '../resolve-attack';
 
@@ -9,8 +8,9 @@ import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { withStats } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
 import { attackOf } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
+import { mitigateWfrpDamage } from '@/systems/wfrp/rules/combat/damage/mitigate';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
-import type { TraitSize } from '@/systems/wfrp/rules/trait-kinds';
+import type { TraitSize } from '@/systems/wfrp/rules/traits/kinds';
 import type { BattleAttack } from '@/types/battle';
 
 const unit = (

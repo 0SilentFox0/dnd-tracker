@@ -1,5 +1,5 @@
-import type { ScenarioPage } from '@/types/scenario';
-import type { SlideDeck } from '@/types/show';
+import type { ScenarioPage } from '@/types/campaign/scenario';
+import type { SlideDeck } from '@/types/media/show';
 
 /** The apply route of stored proposals answers with the changed record; the caches are refreshed by a receipt. */
 export const proposalReceipt = (

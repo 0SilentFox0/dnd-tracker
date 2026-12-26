@@ -1,14 +1,14 @@
 import type { MediaRef } from './media/types';
 
 import type { ErrorParams } from '@/lib/constants/api-errors';
-import type { Translator } from '@/lib/i18n/translator';
+import type { Translator } from '@/lib/i18n/translate/translator';
 import type { CONDITION_KEYS } from '@/lib/utils/abilities/schema/kinds';
 import type { Compendium, JsonRecord } from '@/lib/utils/compendium-import/parse';
 import type {
     AdaptOptions,
     ImportIssue,
     TargetKind,
-} from '@/types/compendium-import';
+} from '@/types/content/compendium-import';
 
 export type { AdaptOptions, ImportIssue, TargetKind };
 

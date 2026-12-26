@@ -3,10 +3,10 @@ import { Prisma } from '@prisma/client';
 import { buildRestingParty } from './rest-party';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { CharacterLogKind } from '@/lib/constants/character-log';
 import { CharacterStatus } from '@/lib/constants/characters';
+import { CharacterLogKind } from '@/lib/constants/characters/log';
 import { prisma } from '@/lib/db';
-import type { RestInput } from '@/lib/schemas/out-of-combat';
+import type { RestInput } from '@/lib/schemas/characters/out-of-combat';
 import {
     advanceGameClock,
     publishGameClock,
@@ -41,8 +41,8 @@ import {
 } from '@/lib/utils/characters/sheet-effects/rest-denial';
 import type { SheetEffectEntry } from '@/lib/utils/characters/sheet-effects/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import type { CharacterResources } from '@/types/character-state';
-import type { HeroClassRow } from '@/types/hero-classes';
+import type { HeroClassRow } from '@/types/characters/hero-classes';
+import type { CharacterResources } from '@/types/characters/state';
 
 const LOG_KIND = {
     short: CharacterLogKind.SHORT_REST,

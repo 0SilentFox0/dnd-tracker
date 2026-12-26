@@ -13,19 +13,19 @@ import {
     FULL_PARTICIPANT,
     isToldByPatch,
 } from '@/lib/utils/battle/store';
-import { planHolds } from '@/lib/utils/battle/turn/victory';
-import type { BattleKnowledge } from '@/lib/utils/battle/view/knowledge';
-import { jsonEqual } from '@/lib/utils/common/stable-stringify';
-import { columnMirror } from '@/lib/utils/rules/systems/participant-columns';
+import { planHolds } from '@/lib/utils/battle/turn/victory/victory';
+import type { BattleKnowledge } from '@/lib/utils/battle/view/redaction/knowledge';
+import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
+import { columnMirror } from '@/lib/utils/rules/systems/columns/participant-columns';
 import type { BattleParticipantPatch, ClientBattleDelta } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleAction } from '@/types/battle-actions';
+import type { BattleAction } from '@/types/battle/actions';
 import type {
     BattleMapConfig,
     BattleMapRef,
     BattleMapState,
-} from '@/types/battle-grid';
-import type { BattlePlan } from '@/types/battle-plan';
+} from '@/types/battle/grid';
+import type { BattlePlan } from '@/types/battle/plan';
 
 const ids = (list: BattleParticipant[]) => list.map((p) => p.basicInfo.id);
 

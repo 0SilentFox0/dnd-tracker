@@ -19,7 +19,7 @@ import {
     bubbleButton,
 } from '@/components/world/nav/bubble-button';
 import { cn } from '@/lib/utils';
-import type { WorldMarker } from '@/types/world';
+import type { WorldMarker } from '@/types/campaign/world';
 
 interface MarkerBubbleProps {
     marker: Pick<

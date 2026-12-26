@@ -64,7 +64,7 @@ vi.mock('next/link', () => ({
 vi.mock('@/components/campaigns/dm-requests/DmRequestsPanel', () => ({
     DmRequestsPanel: () => null,
 }));
-vi.mock('@/components/common/entity/OptimizedImage', () => ({
+vi.mock('@/components/common/entity/images/OptimizedImage', () => ({
     OptimizedImage: () => null,
 }));
 vi.mock('@/lib/hooks/systems', () => ({

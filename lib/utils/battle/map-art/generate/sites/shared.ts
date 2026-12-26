@@ -4,7 +4,7 @@ import { footprintKeys, makeStamp, ROTATIONS, type StampRot } from '../place';
 import { stampDef } from '@/lib/constants/map-art/stamps';
 import { parseCellKey } from '@/lib/utils/battle/grid/geometry';
 import { type Rng, shuffled } from '@/lib/utils/common/rng';
-import type { MapArtStamp } from '@/types/battle-map';
+import type { MapArtStamp } from '@/types/maps/battle-map';
 
 /** connectivity frees lower values first; scatter stamps count as 0 */
 export const KEEP = { prop: 1, core: 2, anchor: 3 } as const;

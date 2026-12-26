@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SpellCard } from '../SpellCard';
 
 import { spellListRow } from '@/lib/utils/spells/list-row';
-import type { Spell, SpellGroup } from '@/types/spells';
+import type { Spell, SpellGroup } from '@/types/content/spells';
 
 afterEach(cleanup);
 

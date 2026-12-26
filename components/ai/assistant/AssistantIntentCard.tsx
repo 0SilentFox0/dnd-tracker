@@ -5,9 +5,9 @@ import { ScenarioOpList } from '../proposals/ScenarioOpList';
 
 import { PagerNav } from '@/components/common/shell/PagerNav';
 import { Button } from '@/components/ui/button';
-import { ASSISTANT_PAGE_SIZES } from '@/lib/constants/ai';
+import { ASSISTANT_PAGE_SIZES } from '@/lib/constants/platform/ai';
 import { useExpiry, usePager } from '@/lib/hooks/common';
-import { isScenarioAiOps } from '@/lib/utils/scenario/ai-refs';
+import { isScenarioAiOps } from '@/lib/utils/scenario/ai/ai-refs';
 import type { AssistantReviewReceipt, IntentDetail } from '@/types/assistant';
 
 interface IntentCardProps {

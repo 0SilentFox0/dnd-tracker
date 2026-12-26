@@ -7,7 +7,7 @@ import {
     deckDraftReducer,
     sameDraft,
 } from '@/lib/utils/show/deck-draft';
-import type { SlideDeck } from '@/types/show';
+import type { SlideDeck } from '@/types/media/show';
 
 const versionOf = ({ title, slides, updatedAt }: SlideDeck) => ({
     draft: { title, slides } as DeckDraft,

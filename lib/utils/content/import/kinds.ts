@@ -4,7 +4,7 @@ import type {
     ImportMode,
     ImportRowStatus,
     ImportSpec,
-} from '@/types/content-import';
+} from '@/types/content/import';
 
 export const IMPORT_KINDS = [
     'units',

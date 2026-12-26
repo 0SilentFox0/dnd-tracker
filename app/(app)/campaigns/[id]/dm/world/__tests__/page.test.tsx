@@ -18,7 +18,7 @@ vi.mock('@/lib/providers/prefetched-query', () => ({
 vi.mock('@/lib/server/campaigns/access', () => ({
     requireCampaignDM: vi.fn(async () => ({ campaign: { name: 'K' } })),
 }));
-vi.mock('@/lib/server/world/map-handlers', () => ({
+vi.mock('@/lib/server/world/map/handlers', () => ({
     listWorldMapsHandler: vi.fn(async () =>
         Response.json([
             { id: 'root', parentMarkerId: null },

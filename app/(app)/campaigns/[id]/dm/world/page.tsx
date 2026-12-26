@@ -8,9 +8,9 @@ import { requireCampaignDM } from '@/lib/server/campaigns/access';
 import {
     getWorldMapHandler,
     listWorldMapsHandler,
-} from '@/lib/server/world/map-handlers';
+} from '@/lib/server/world/map/handlers';
 import { readOkJson } from '@/lib/utils/api/read-json';
-import type { WorldMapDetail, WorldMapSummary } from '@/types/world';
+import type { WorldMapDetail, WorldMapSummary } from '@/types/campaign/world';
 
 export default async function DMWorldPage({
     params,

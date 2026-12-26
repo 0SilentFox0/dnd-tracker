@@ -1,4 +1,4 @@
-import type { SlideLayer } from '@/types/show-layers';
+import type { SlideLayer } from '@/types/media/show-layers';
 
 const ALPHABET = '0123456789abcdefghijklmnopqrstuvwxyz';
 

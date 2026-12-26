@@ -6,7 +6,7 @@ import type { WfrpConditionKey } from '../catalog';
 import { attemptWfrpConditionEnd, conditionEndPowers } from '../end-test';
 import { conditionLevel } from '../levels';
 
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import {
     makeParticipant,
     resolved,

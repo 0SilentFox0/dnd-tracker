@@ -4,14 +4,8 @@ import { applyWfrpConditionTo } from '../../conditions/apply';
 import type { WfrpConditionKey } from '../../conditions/catalog';
 import { conditionLevel } from '../../conditions/levels';
 import { reverseRoll } from '../../percentile';
-import { FORTUNE_INPUT } from '../../percentile/fortune';
 import { SCENE_SLOT } from '../../slots';
 import { LOCATIONS } from '../constants';
-import { applyWfrpCrit } from '../crit-effect';
-import { type CritResult, rollCrit } from '../crit-table';
-import { computeWfrpDamage } from '../damage';
-import { hitLocation } from '../location';
-import { mitigateWfrpDamage } from '../mitigate';
 import { resolveOpposed } from '../opposed';
 import { wfrpAbilitiesOf } from '../participant';
 import { resolveWfrpAttack } from '../resolve-attack';
@@ -21,7 +15,7 @@ import {
     CombatStatus,
     ParticipantSide,
 } from '@/lib/constants/battle';
-import { dynamicTextRef, textRef } from '@/lib/i18n/text-ref';
+import { dynamicTextRef, textRef } from '@/lib/i18n/translate/text-ref';
 import {
     makeParticipant,
     resolved,
@@ -30,6 +24,12 @@ import { mulberry32 } from '@/lib/utils/common/rng';
 import { slotStats } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
 import { attackOf } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
+import { applyWfrpCrit } from '@/systems/wfrp/rules/combat/crit/effect';
+import { type CritResult, rollCrit } from '@/systems/wfrp/rules/combat/crit/table';
+import { computeWfrpDamage } from '@/systems/wfrp/rules/combat/damage/damage';
+import { hitLocation } from '@/systems/wfrp/rules/combat/damage/location';
+import { mitigateWfrpDamage } from '@/systems/wfrp/rules/combat/damage/mitigate';
+import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune/fortune';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 

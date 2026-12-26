@@ -1,6 +1,6 @@
 import { clamp } from '@/lib/utils/common/clamp';
 import { newLayerId, newShapeId } from '@/lib/utils/show/layers/ids';
-import type { Slide } from '@/types/show';
+import type { Slide } from '@/types/media/show';
 import type {
     Box,
     DrawShape,
@@ -8,7 +8,7 @@ import type {
     ShapePatch,
     SlideLayer,
     Zone,
-} from '@/types/show-layers';
+} from '@/types/media/show-layers';
 
 export type LayerAction =
     | { type: 'layerAdd'; slideId: string; layer: SlideLayer }

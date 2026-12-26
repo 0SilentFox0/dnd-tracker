@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { ContentError } from '@/lib/server/content/errors';
-import { handleApiError } from '@/lib/utils/api/error-handler';
+import { handleApiError } from '@/lib/utils/api/response/error-handler';
 
 describe('handleApiError', () => {
     it('ContentError → its status, text and issues, without an error log', async () => {

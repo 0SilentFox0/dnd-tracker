@@ -5,20 +5,20 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
     CLASSIC_DICE_STYLE,
     type UserDiceImageContentType,
-} from '@/lib/constants/dice-style';
+} from '@/lib/constants/media/dice-style';
 import { prisma } from '@/lib/db';
 import {
     assertFeature,
     getUserPlan,
     getUserPlans,
 } from '@/lib/server/billing/entitlements';
-import { userDiceImages } from '@/lib/supabase/user-dice-image-storage';
+import { userDiceImages } from '@/lib/supabase/storage/user-dice-image-storage';
 import { hasFeature } from '@/lib/utils/billing/plan';
 import { parseStoredDiceStyle } from '@/lib/utils/dice-style/parse';
 import { isStandardDiceStyle } from '@/lib/utils/dice-style/presets';
 import type { Result } from '@/types/common';
-import type { CampaignDiceStyles, DiceStyle } from '@/types/dice-style';
-import type { SlideUploadTicket } from '@/types/show';
+import type { CampaignDiceStyles, DiceStyle } from '@/types/media/dice-style';
+import type { SlideUploadTicket } from '@/types/media/show';
 
 const toJson = (style: DiceStyle): Prisma.InputJsonObject => ({ ...style });
 

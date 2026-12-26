@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderPresetD20 } from '../preset-render';
 import { createThreeDice } from '../scene';
 
-import { CLASSIC_DICE_STYLE } from '@/lib/constants/dice-style';
+import { CLASSIC_DICE_STYLE } from '@/lib/constants/media/dice-style';
 
 const rig = vi.hoisted(() => ({ renderers: [] as Record<string, unknown>[], events: [] as string[] }));
 

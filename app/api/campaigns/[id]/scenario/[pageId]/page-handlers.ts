@@ -1,19 +1,19 @@
 import { NextResponse } from 'next/server';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { SCENARIO_MAX_CONTENT_BYTES } from '@/lib/constants/scenario';
+import { SCENARIO_MAX_CONTENT_BYTES } from '@/lib/constants/campaign/scenario';
 import {
     saveScenarioContentSchema,
     updateScenarioMetaSchema,
-} from '@/lib/schemas/scenario';
+} from '@/lib/schemas/campaign/scenario';
 import {
     runScenarioOperation,
     saveScenarioContent,
 } from '@/lib/server/scenario/action-service';
-import { sessionDmActor } from '@/lib/utils/api/actor';
-import { errorResponse } from '@/lib/utils/api/api-response';
-import { withDM } from '@/lib/utils/api/as-dm';
-import { parseBody } from '@/lib/utils/api/parse-body';
+import { sessionDmActor } from '@/lib/utils/api/access/actor';
+import { withDM } from '@/lib/utils/api/access/as-dm';
+import { parseBody } from '@/lib/utils/api/request/parse-body';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
 
 export async function saveScenarioContentHandler(
     req: Request,

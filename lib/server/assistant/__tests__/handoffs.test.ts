@@ -7,14 +7,14 @@ import {
     ASSISTANT_ROUTE_COVERAGE,
     exportedHttpMethods,
 } from '@/lib/server/assistant/__tests__/helpers/coverage';
-import { HANDOFF_ACTION_COVERAGE } from '@/lib/server/assistant/actions/handoff-coverage';
+import { HANDOFF_ACTION_COVERAGE } from '@/lib/server/assistant/actions/handoff/coverage';
 import {
     buildAssistantHandoff,
     HANDOFF_ACTIONS,
     readCompendiumSummary,
-} from '@/lib/server/assistant/actions/handoffs';
+} from '@/lib/server/assistant/actions/handoff/handoffs';
 import { createActionCatalog } from '@/lib/server/assistant/catalog';
-import { createAssistantExecutor } from '@/lib/server/assistant/execute';
+import { createAssistantExecutor } from '@/lib/server/assistant/execution/execute';
 import type { AssistantCaller } from '@/lib/server/assistant/types';
 import { prismaImportRepository } from '@/lib/server/compendium-import/repository';
 import {

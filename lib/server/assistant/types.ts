@@ -2,7 +2,7 @@ import type { AssistantIntent, Prisma } from '@prisma/client';
 import type { z } from 'zod';
 
 import type { Locale } from '@/lib/i18n/config';
-import type { Actor, ActorNeed } from '@/lib/utils/api/actor';
+import type { Actor, ActorNeed } from '@/lib/utils/api/access/actor';
 import type {
     ActionPreview,
     ActionResult,

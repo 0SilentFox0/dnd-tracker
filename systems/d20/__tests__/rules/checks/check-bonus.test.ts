@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { seq } from '@/lib/utils/abilities/__tests__/fixtures';
 import type { StaticEffect } from '@/lib/utils/abilities/schema';
-import { EffectSchema } from '@/lib/utils/abilities/schema/effects';
+import { EffectSchema } from '@/lib/utils/abilities/schema/effects/effects';
 import {
     createMockParticipant,
     grantPassive,

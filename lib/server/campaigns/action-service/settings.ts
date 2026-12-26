@@ -1,14 +1,14 @@
-import { CAMPAIGN_INCLUDE, CAMPAIGN_OMIT } from '../create-campaign';
 import { assertCampaignOwner } from './owner';
 import { need } from './shared';
 
 import { invalidateCampaignLists } from '@/lib/cache/campaign-list';
 import { invalidateAllReference } from '@/lib/cache/tags';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { CampaignKind } from '@/lib/constants/campaigns';
+import { CampaignKind } from '@/lib/constants/campaign/campaigns';
 import { prisma } from '@/lib/db';
-import { updateCampaignSchema } from '@/lib/schemas/campaigns';
-import { deleteCampaignRows } from '@/lib/server/campaigns/delete-campaign-rows';
+import { updateCampaignSchema } from '@/lib/schemas/campaign/campaigns';
+import { CAMPAIGN_INCLUDE, CAMPAIGN_OMIT } from '@/lib/server/campaigns/lifecycle/create-campaign';
+import { deleteCampaignRows } from '@/lib/server/campaigns/lifecycle/delete-campaign-rows';
 import { assertCan } from '@/lib/server/content/access';
 import { ContentError, parseInput } from '@/lib/server/content/errors';
 import {
@@ -16,9 +16,9 @@ import {
     withCampaignRuntimeWrite,
 } from '@/lib/server/content/write';
 import { afterContentCommit } from '@/lib/server/content/write-context';
-import { resolveCoverForPersistence } from '@/lib/supabase/campaign-cover-storage';
-import type { Actor } from '@/lib/utils/api/actor';
-import { isPlatformAdmin } from '@/lib/utils/api/platform-admin';
+import { resolveCoverForPersistence } from '@/lib/supabase/storage/campaign-cover-storage';
+import type { Actor } from '@/lib/utils/api/access/actor';
+import { isPlatformAdmin } from '@/lib/utils/api/access/platform-admin';
 
 async function assertMayPublish(actor: Actor) {
     const row = await prisma.campaign.findUnique({

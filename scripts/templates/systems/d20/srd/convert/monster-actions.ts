@@ -10,10 +10,10 @@ import { MONSTER_ACTION_OVERRIDES } from '../overrides/monster-actions';
 import { MONSTER_ACTIONS_GROUP } from './spell-groups';
 
 import type { AbilityKey } from '@/lib/constants/abilities';
-import { TARGETING_BOUNDS } from '@/lib/constants/spells';
+import { TARGETING_BOUNDS } from '@/lib/constants/spells/spells';
 import type { Effect } from '@/lib/utils/abilities/schema';
 import type { SpellTargeting } from '@/lib/utils/spells/model/schema';
-import type { UnitSpellcasting } from '@/types/units';
+import type { UnitSpellcasting } from '@/types/content/units';
 
 type Grant = UnitSpellcasting['spells'][number];
 

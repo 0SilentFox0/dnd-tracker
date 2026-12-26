@@ -1,22 +1,22 @@
-import { TARGETING_BOUNDS } from '@/lib/constants/spells';
-import { dynamicTextRef, textRef } from '@/lib/i18n/text-ref';
+import { TARGETING_BOUNDS } from '@/lib/constants/spells/spells';
+import { dynamicTextRef, textRef } from '@/lib/i18n/translate/text-ref';
 import { castIdFor } from '@/lib/utils/battle/cast-tags';
+import { feetToCells } from '@/lib/utils/battle/grid/areas/template';
 import { cellDistance, gridOf } from '@/lib/utils/battle/grid/geometry';
-import { centreCell } from '@/lib/utils/battle/grid/map-scene';
-import { feetToCells } from '@/lib/utils/battle/grid/template';
+import { centreCell } from '@/lib/utils/battle/grid/map/scene';
 import { applyWeather } from '@/lib/utils/battle/map-ops/scene-ops';
 import { matchesTargetFilter } from '@/lib/utils/battle/spell/target-filter';
 import { targetingNumber } from '@/lib/utils/battle/spell/targeting/values';
-import { disperseGas } from '@/lib/utils/battle/spell/zone-dissipate';
+import { disperseGas } from '@/lib/utils/battle/spell/zones/dissipate';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import type { Ruleset } from '@/lib/utils/rules/schema';
-import type { BattleMapEffect } from '@/lib/utils/spells/model/map-effects';
+import type { BattleMapEffect } from '@/lib/utils/spells/model/fields/map-effects';
 import type { BattleParticipant } from '@/types/battle';
 import type {
     BattleMapConfig,
     GridPoint,
     SpellSensor,
-} from '@/types/battle-grid';
+} from '@/types/battle/grid';
 import type { LogLine, TextArg } from '@/types/text';
 
 export interface SpellMapEffectsInput {

@@ -6,7 +6,7 @@ import { ParticipantSide } from '@/lib/constants/battle';
 import { createRefreshSourcesMutation } from '@/lib/server/battles/mutations/refresh-sources/refresh-sources-mutation';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { eventTextOf } from '@/lib/utils/battle/log/__tests__/event-text';
-import { toReserve } from '@/lib/utils/battle/participant/reserve';
+import { toReserve } from '@/lib/utils/battle/participant/presence/reserve';
 
 const fresh = (id: string) => {
     const p = participant(id);

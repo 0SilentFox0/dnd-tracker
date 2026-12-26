@@ -4,15 +4,15 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { useMapEditorSession } from '../useMapEditorSession';
 import { createFakeMapServer, type FakeMapServer } from './fake-map-server';
 
-import { ConfirmContext } from '@/lib/hooks/common/confirm-context';
+import { useMapEditorSession } from '@/lib/hooks/battle-maps/editor/useMapEditorSession';
+import { ConfirmContext } from '@/lib/hooks/common/confirm/context';
 import { emptyScene } from '@/lib/utils/battle/map-art';
 import { bakedBackgroundSpan } from '@/lib/utils/battle/map-art/bake-size';
 import { decodeTileChunk } from '@/lib/utils/battle/tiles/rle';
-import type { BattleMapFull } from '@/types/battle-map';
-import type { TerrainScene } from '@/types/terrain';
+import type { BattleMapFull } from '@/types/maps/battle-map';
+import type { TerrainScene } from '@/types/maps/terrain';
 
 const files = vi.hoisted(() => ({
     kept: new Set<string>(),

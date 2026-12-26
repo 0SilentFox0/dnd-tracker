@@ -1,7 +1,7 @@
 import type { Ability, ConversionIssue } from '@/lib/utils/abilities/schema';
-import { fromJson } from '@/lib/utils/common/json';
+import { fromJson } from '@/lib/utils/common/records/json';
 import { SYSTEM_CONTENT_COLUMNS as columns } from '@/lib/utils/rules/systems/content-columns';
-import type { Race, RaceRow } from '@/types/races';
+import type { Race, RaceRow } from '@/types/content/races';
 
 export function toRace(
     row: Omit<RaceRow, 'abilities'> | Race,

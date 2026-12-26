@@ -1,7 +1,7 @@
 import type { TurnStartCheck } from '@/lib/utils/rules/systems/types';
 import type { TurnGateOutcome } from '@/lib/utils/systems-kit/battle-view';
+import type { MoraleCheckResult } from '@/systems/morale/rules/check/threshold';
 import { pendingMoraleOf } from '@/systems/morale/rules/state';
-import type { MoraleCheckResult } from '@/systems/morale/rules/threshold';
 
 export function moraleOutcome(
     r:

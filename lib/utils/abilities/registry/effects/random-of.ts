@@ -2,8 +2,8 @@ import type { FieldMeta } from '../fields';
 import { pickWeighted } from './forced';
 import type { EffectApplyInput, EffectApplyResult } from './types';
 
-import { textRef } from '@/lib/i18n/text-ref';
-import { resolveTargetIds } from '@/lib/utils/abilities/engine/core/targets';
+import { textRef } from '@/lib/i18n/translate/text-ref';
+import { resolveTargetIds } from '@/lib/utils/abilities/engine/core/run/targets';
 import type { Effect } from '@/lib/utils/abilities/schema';
 import { seg, type Segment } from '@/lib/utils/abilities/segments';
 

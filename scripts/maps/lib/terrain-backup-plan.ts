@@ -1,4 +1,4 @@
-import { WORLD_MAPS_BUCKET } from '@/lib/constants/world';
+import { WORLD_MAPS_BUCKET } from '@/lib/constants/campaign/world';
 import { bucketObjectPath } from '@/lib/utils/common/image-url';
 
 export interface WorldMapRow {

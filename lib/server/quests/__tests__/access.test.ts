@@ -36,7 +36,7 @@ vi.mock('@/lib/utils/api/api-auth', () => ({
     requireCampaignAccess: mocks.access,
     requireDM: mocks.dm,
 }));
-vi.mock('@/lib/server/world/visible-markers', () => ({
+vi.mock('@/lib/server/world/map/visible-markers', () => ({
     visibleMarkersOf: mocks.visible,
 }));
 import {

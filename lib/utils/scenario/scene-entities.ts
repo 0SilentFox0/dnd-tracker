@@ -1,5 +1,5 @@
-import { MENTION_TYPES } from '@/lib/constants/scenario';
-import type { MentionType, ScenarioIndex } from '@/types/scenario';
+import { MENTION_TYPES } from '@/lib/constants/campaign/scenario';
+import type { MentionType, ScenarioIndex } from '@/types/campaign/scenario';
 
 export type SceneEntity = {
     id: string;

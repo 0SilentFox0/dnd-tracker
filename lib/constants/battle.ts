@@ -1,8 +1,8 @@
+import { MAP_LIMITS } from '@/lib/constants/battle/map-limits';
 import { MAX_DURATION_ROUNDS } from '@/lib/constants/duration';
 import { MAP_ART_LIMITS } from '@/lib/constants/map-art/limits';
-import { MAP_LIMITS } from '@/lib/constants/map-limits';
 import { clamp } from '@/lib/utils/common/clamp';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 export const CONDITION_LIMITS = {
     rounds: MAX_DURATION_ROUNDS,

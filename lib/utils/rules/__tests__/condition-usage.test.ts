@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { isConditionUsed } from '../condition-usage';
 
-import type { ConditionUsage } from '@/types/campaigns';
+import type { ConditionUsage } from '@/types/campaign/campaigns';
 
 const EMPTY: ConditionUsage = {
     battles: [],

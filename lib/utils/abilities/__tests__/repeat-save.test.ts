@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { makeEffect, makeParticipant, resolved, seq } from './fixtures';
 
-import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
+import { runAbilities } from '@/lib/utils/abilities/engine/core/run/run-abilities';
 import type { EffectMatch } from '@/lib/utils/abilities/schema';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { moraleIn } from '@/systems/morale/__tests__/value';

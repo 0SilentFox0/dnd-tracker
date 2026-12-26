@@ -6,11 +6,11 @@ import { DependencyCard } from './dependencies/DependencyCard';
 import { PagerNav } from '@/components/common/shell/PagerNav';
 import { ActionBar } from '@/components/ui/action-bar';
 import { Button } from '@/components/ui/button';
-import { COMPENDIUM_PAGE_SIZES } from '@/lib/constants/compendium-import';
+import { COMPENDIUM_PAGE_SIZES } from '@/lib/constants/content/compendium-import';
 import { usePager } from '@/lib/hooks/common';
 import type { CompendiumImportController } from '@/lib/hooks/compendium-import';
-import { useTranslator } from '@/lib/i18n/use-translator';
-import type { CompendiumGraphRow } from '@/types/compendium-import';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
+import type { CompendiumGraphRow } from '@/types/content/compendium-import';
 
 export function CompendiumDependencies({
     wizard,

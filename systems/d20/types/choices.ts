@@ -4,9 +4,9 @@ import type { CHOICE_KINDS, FEAT_TYPES } from '@/systems/d20/constants/choices';
 import type { CharacterClassEntry } from '@/systems/d20/types/classes';
 import type { SpellGrantPolicy } from '@/systems/d20/types/selections';
 import type { Ability } from '@/types/abilities';
-import type { FeatEntry } from '@/types/feats';
-import type { StartingKit } from '@/types/picks';
-import type { CharacterFeat, Picks } from '@/types/picks';
+import type { StartingKit } from '@/types/characters/picks';
+import type { CharacterFeat, Picks } from '@/types/characters/picks';
+import type { FeatEntry } from '@/types/content/feats';
 
 export interface ChoicesState {
     backgroundId?: string | null;

@@ -9,7 +9,7 @@ import {
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
-import { createTokenSchema } from '@/lib/schemas/character-tokens';
+import { createTokenSchema } from '@/lib/schemas/characters/tokens';
 
 export const tokensCreateOperation = defineCharacterOperation({
     name: 'tokens-create',

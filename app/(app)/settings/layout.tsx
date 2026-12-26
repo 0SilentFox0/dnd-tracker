@@ -1,8 +1,8 @@
-import { AccountShell } from '@/components/layout/AccountShell';
+import { AccountShell } from '@/components/layout/account/AccountShell';
 import { getAccountSeed } from '@/lib/auth';
 import { AccountSeedProvider } from '@/lib/hooks/auth';
-import { LocaleScope } from '@/lib/i18n/locale-scope';
-import { hasDmRole } from '@/lib/server/campaigns/has-dm-role';
+import { LocaleScope } from '@/lib/i18n/scopes/locale-scope';
+import { hasDmRole } from '@/lib/server/campaigns/pages/has-dm-role';
 
 export default async function Layout({ children }: { children: React.ReactNode }) {
     const seed = await getAccountSeed();

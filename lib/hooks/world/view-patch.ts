@@ -1,4 +1,4 @@
-import type { WorldView, WorldViewPatch } from '@/types/world';
+import type { WorldView, WorldViewPatch } from '@/types/campaign/world';
 
 function merge<T extends { id: string }>(
     items: T[],

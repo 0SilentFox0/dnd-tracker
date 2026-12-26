@@ -4,7 +4,7 @@ import {
     type CampaignAccessResult,
     ContentError,
 } from '@/lib/server/systems/kit';
-import { jsonEqual } from '@/lib/utils/common/stable-stringify';
+import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { applyStashAction } from '@/lib/utils/systems-kit/items';
 import {
@@ -21,7 +21,7 @@ import type {
 import type { Locked, Tx } from '@/systems/wfrpdowntime/server/repo';
 import * as repo from '@/systems/wfrpdowntime/server/repo';
 import type { Income } from '@/systems/wfrpdowntime/server/types';
-import type { CharacterResources } from '@/types/character-state';
+import type { CharacterResources } from '@/types/characters/state';
 
 type Campaign = CampaignAccessResult['campaign'];
 

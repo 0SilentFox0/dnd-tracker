@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { useMazeSetup } from '../useMazeSetup';
 
 import { DEFAULT_MAP_BACKGROUND } from '@/lib/constants/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const MAP = {
     cols: 12,

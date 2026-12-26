@@ -16,12 +16,12 @@ import {
 import '@/lib/server/systems/registry';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CombatStatus, ParticipantSide } from '@/lib/constants/battle';
-import { createSpellSchema } from '@/lib/schemas/spells';
+import { createSpellSchema } from '@/lib/schemas/content/spells';
 import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
 import { fakeModule } from '@/lib/test/fake-modules';
 import { initAmmo } from '@/lib/utils/battle/ammo';
 import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-battle-mutation';
-import { casterSpellDice } from '@/lib/utils/battle/spell/caster-dice';
+import { casterSpellDice } from '@/lib/utils/battle/spell/numbers/caster-dice';
 import { coerceRecord, IMPORT_SPECS } from '@/lib/utils/content/import';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
@@ -32,8 +32,8 @@ import {
 import { castOf } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import { readCharacteristics } from '@/systems/wfrp/rules/characteristics/keys';
-import { extractWfrpAttacks } from '@/systems/wfrp/rules/combat/extract-attacks';
 import { wfrpAbilitiesOf } from '@/systems/wfrp/rules/combat/participant';
+import { extractWfrpAttacks } from '@/systems/wfrp/rules/combat/weapons/extract-attacks';
 import { armourAp } from '@/systems/wfrp/rules/equipment';
 import { ATTACK_SLOT } from '@/systems/wfrp/rules/slots';
 import { must } from '@/systems/wfrp/rules/traits/__tests__/fixtures';

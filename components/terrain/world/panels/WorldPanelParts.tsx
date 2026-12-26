@@ -1,0 +1,118 @@
+'use client';
+
+import { useId } from 'react';
+import { useTranslations } from 'next-intl';
+
+import { PaintEraseSwitch } from '@/components/terrain/editor/panel/PaintEraseSwitch';
+import { SwatchGrid, SwatchTile } from '@/components/terrain/editor/panel/SwatchTile';
+import { Label } from '@/components/ui/label';
+import { Slider } from '@/components/ui/slider';
+import { worldBrushRange, type WorldToolsState } from '@/lib/hooks/terrain';
+import type { WorldSwatchId } from '@/lib/utils/canvas/terrain/world/swatches';
+import { worldSwatchColor } from '@/lib/utils/terrain/world/swatch-colors';
+import type { TerrainStyle } from '@/types/maps/terrain';
+
+export interface PanelProps {
+    state: WorldToolsState;
+    onChange(patch: Partial<WorldToolsState>): void;
+    sceneSize: { w: number; h: number };
+}
+
+export function SizeSlider({ state, onChange, sceneSize }: PanelProps) {
+    const t = useTranslations('terrain.world.panel');
+
+    const id = useId();
+
+    const range = worldBrushRange(sceneSize);
+
+    return (
+        <div className="flex flex-col gap-1">
+            <Label htmlFor={id} className="hud-label">
+                {t('size')}
+            </Label>
+            <Slider
+                id={id}
+                min={range.min}
+                max={range.max}
+                step={(range.max - range.min) / 100}
+                value={state.size}
+                onValueChange={(size) => onChange({ size })}
+            />
+        </div>
+    );
+}
+
+export function DensitySlider({ state, onChange }: PanelProps) {
+    const t = useTranslations('terrain.world.panel');
+
+    const id = useId();
+
+    return (
+        <div className="flex flex-col gap-1">
+            <Label htmlFor={id} className="hud-label">
+                {t('density')}
+            </Label>
+            <Slider
+                id={id}
+                min={0.05}
+                max={1}
+                step={0.05}
+                value={state.density}
+                onValueChange={(density) => onChange({ density })}
+            />
+        </div>
+    );
+}
+
+export function BrushBlock({
+    panel,
+    erase,
+    density = true,
+}: {
+    panel: PanelProps;
+    erase?: { value: boolean; onChange(value: boolean): void };
+    density?: boolean;
+}) {
+    return (
+        <div className="flex flex-col gap-3">
+            {erase && <PaintEraseSwitch erasing={erase.value} onChange={erase.onChange} />}
+            <SizeSlider {...panel} />
+            {density && <DensitySlider {...panel} />}
+        </div>
+    );
+}
+
+export interface SwatchOption<T extends string> {
+    id: T;
+    name: string;
+}
+
+export function SwatchPicker<T extends WorldSwatchId>({
+    label,
+    options,
+    value,
+    onSelect,
+    swatches,
+    style,
+}: {
+    label: string;
+    options: readonly SwatchOption<T>[];
+    value: string;
+    onSelect(id: T): void;
+    swatches: Map<WorldSwatchId, string>;
+    style: TerrainStyle;
+}) {
+    return (
+        <SwatchGrid label={label}>
+            {options.map((option) => (
+                <SwatchTile
+                    key={option.id}
+                    label={option.name}
+                    active={value === option.id}
+                    onSelect={() => onSelect(option.id)}
+                    art={{ src: swatches.get(option.id), unoptimized: true, color: worldSwatchColor(option.id, style) }}
+                />
+            ))}
+        </SwatchGrid>
+    );
+}

@@ -1,6 +1,6 @@
 import { isDocEmpty } from './doc';
 
-import type { ScenarioSection } from '@/types/scenario';
+import type { ScenarioSection } from '@/types/campaign/scenario';
 
 export type TourAnchors = {
     section?: string;

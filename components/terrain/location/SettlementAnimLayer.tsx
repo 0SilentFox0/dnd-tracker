@@ -9,7 +9,7 @@ import {
 } from '@/lib/constants/terrain/settlement';
 import { BAKE_TIME } from '@/lib/constants/terrain/world-channels';
 import type { WorldAnimMask } from '@/lib/hooks/terrain';
-import { createSettlementAnimRenderer } from '@/lib/utils/canvas/terrain/settlement/anim-renderer';
+import { createSettlementAnimRenderer } from '@/lib/utils/canvas/terrain/settlement/water/anim-renderer';
 
 const MAX_EDGE = 2048;
 

@@ -5,11 +5,11 @@ import {
     ASSISTANT_DELETABLE_RECEIPT_STATUSES,
     ASSISTANT_LIMITS,
     ASSISTANT_REDACTABLE_INTENT_STATUSES,
-} from '@/lib/constants/assistant';
-import { DAY_MS } from '@/lib/constants/time';
+} from '@/lib/constants/platform/assistant';
+import { DAY_MS } from '@/lib/constants/platform/time';
 import { prisma } from '@/lib/db';
 import { DEFAULT_LOCALE } from '@/lib/i18n/config';
-import { getTranslator } from '@/lib/i18n/translator';
+import { getTranslator } from '@/lib/i18n/translate/translator';
 
 export async function cleanupAssistantData(
     now = new Date(),

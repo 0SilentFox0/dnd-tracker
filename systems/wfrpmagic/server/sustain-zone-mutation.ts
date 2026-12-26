@@ -17,10 +17,10 @@ import {
 } from '@/lib/utils/battle/kit';
 import { rngOf } from '@/lib/utils/common/rng';
 import { WFRP_ERRORS } from '@/systems/wfrp/rules/public';
-import { isCanonDispel } from '@/systems/wfrpmagic/rules/dispel';
+import { isCanonDispel } from '@/systems/wfrpmagic/rules/dispel/dispel';
 import { magicState } from '@/systems/wfrpmagic/rules/state';
 import { sustainableZonesOf, wfrpSustainTest } from '@/systems/wfrpmagic/rules/sustain-zone';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 export const sustainZoneSchema = z
     .object({

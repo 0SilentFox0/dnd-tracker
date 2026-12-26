@@ -1,7 +1,7 @@
 import type { ActionResult } from './types';
 
 import 'server-only';
-import { jsonContent } from '@/lib/utils/common/json';
+import { jsonContent } from '@/lib/utils/common/records/json';
 
 export const actionResult =
     (domain: string, name: string) =>

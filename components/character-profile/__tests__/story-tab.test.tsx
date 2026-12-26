@@ -10,7 +10,7 @@ const { save, saveNotes } = vi.hoisted(() => ({
 }));
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
-vi.mock('@/lib/hooks/characters/useCharacterGoals', () => ({
+vi.mock('@/lib/hooks/characters/editor/useCharacterGoals', () => ({
     useCharacterGoals: () => ({ save, isPending: false }),
 }));
 vi.mock('@/lib/hooks/characters', async (orig) => ({
@@ -26,7 +26,7 @@ vi.mock('@/lib/hooks/characters', async (orig) => ({
 import { BiographyText, StoryTab } from '@/components/character-profile';
 import { ProfileContext } from '@/components/character-profile/ProfileContext';
 import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
-import type { CharacterSheet } from '@/types/character-sheet';
+import type { CharacterSheet } from '@/types/characters/sheet';
 
 const inProfile = (sheet: CharacterSheet) =>
     renderWithConfirm(

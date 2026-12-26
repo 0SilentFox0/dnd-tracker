@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { patchCharacter } from '@/app/api/campaigns/[id]/characters/[characterId]/patch-character';
 import { prisma } from '@/lib/db';
-import { resolveAvatarForPersistence } from '@/lib/supabase/avatar-storage';
+import { resolveAvatarForPersistence } from '@/lib/supabase/storage/avatar-storage';
 import * as apiAuth from '@/lib/utils/api/api-auth';
 import { fieldFingerprint } from '@/lib/utils/content/edit-patch';
 import { parseRules } from '@/lib/utils/rules/schema';
@@ -14,7 +14,7 @@ vi.mock('@/lib/utils/api/api-auth', () => ({
     requireCampaignAccess: vi.fn(),
     requireDM: vi.fn(),
 }));
-vi.mock('@/lib/server/characters/core/resolve-character-owner', () => ({
+vi.mock('@/lib/server/characters/core/input/resolve-character-owner', () => ({
     resolveCharacterOwner: vi.fn(async () => ({ controlledBy: 'owner' })),
 }));
 vi.mock('@/lib/server/characters/lock', () => ({
@@ -28,7 +28,7 @@ vi.mock('@/lib/server/characters/lock', () => ({
             )
     ),
 }));
-vi.mock('@/lib/supabase/avatar-storage', () => ({
+vi.mock('@/lib/supabase/storage/avatar-storage', () => ({
     resolveAvatarForPersistence: vi.fn(async (a: string | undefined) => ({
         ok: true,
         avatar: a,

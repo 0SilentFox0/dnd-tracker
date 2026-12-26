@@ -6,13 +6,13 @@ import { useTranslations } from 'next-intl';
 import type { MazeLookTools } from './useMazeLook';
 import type { MazeTool, MazeToolState } from './useMazeToolState';
 
-import { useBattleSceneActions } from '@/lib/hooks/battle/scene/useBattleScene';
+import { useBattleSceneActions } from '@/lib/hooks/battle/scene/context/useBattleScene';
 import { useNotify } from '@/lib/hooks/common';
 import { cellKey, samePoint } from '@/lib/utils/battle/grid';
 import { inShape, inStartZone } from '@/lib/utils/battle/modes/maze';
 import { MAZE_TEXTS } from '@/lib/utils/battle/modes/maze/texts';
 import type { MazeActionData } from '@/types/api';
-import type { GridPoint, MazeConfig } from '@/types/battle-grid';
+import type { GridPoint, MazeConfig } from '@/types/battle/grid';
 
 interface Params {
     maze: MazeConfig | null;

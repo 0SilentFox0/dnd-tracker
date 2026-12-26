@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { applyProposal } from '@/lib/server/assistant/proposals';
-import { applyAiOps } from '@/lib/utils/scenario/ai-ops';
+import { applyAiOps } from '@/lib/utils/scenario/ai/ai-ops';
 
 const tx = vi.hoisted(() => ({
     $queryRaw: vi.fn(async () => [{ id: 'camp' }]),
@@ -22,7 +22,7 @@ vi.mock('@/lib/server/scenario/versions', () => ({
     snapshotIfDue: vi.fn(),
     pruneVersions: vi.fn(),
 }));
-vi.mock('@/lib/utils/scenario/ai-ops', () => ({ applyAiOps: vi.fn() }));
+vi.mock('@/lib/utils/scenario/ai/ai-ops', () => ({ applyAiOps: vi.fn() }));
 
 const content = { legend: [], sections: [] };
 

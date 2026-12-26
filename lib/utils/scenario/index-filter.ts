@@ -1,4 +1,4 @@
-import type { ScenarioPageSummary } from '@/types/scenario';
+import type { ScenarioPageSummary } from '@/types/campaign/scenario';
 
 export interface ScenarioIndexStats {
     total: number;

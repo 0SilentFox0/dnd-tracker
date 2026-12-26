@@ -4,12 +4,12 @@ import { createRaceSchema } from '@/lib/schemas';
 import {
     createArtifactSchema,
     patchArtifactSchema,
-} from '@/lib/schemas/artifacts';
-import { createUnitSchema, updateUnitSchema } from '@/lib/schemas/units';
+} from '@/lib/schemas/content/artifacts';
+import { createUnitSchema, updateUnitSchema } from '@/lib/schemas/content/units';
 import { stubImportDeps } from '@/lib/server/content/__tests__/stub-import-deps';
 import type { AnyContentResource } from '@/lib/server/content/define-resource';
 import { importContent } from '@/lib/server/content/import/import-content';
-import type { Actor } from '@/lib/utils/api/actor';
+import type { Actor } from '@/lib/utils/api/access/actor';
 import { IMPORT_SPECS } from '@/lib/utils/content/import';
 import { recordToCells } from '@/lib/utils/content/import/mapping';
 

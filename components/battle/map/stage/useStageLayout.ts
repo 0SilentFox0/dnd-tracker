@@ -6,7 +6,7 @@ import type { BattleMapFrame } from '../useBattleMapFrame';
 
 import { useGridWindow } from '@/lib/hooks/battle';
 import { gridOf, mapSize } from '@/lib/utils/battle/grid';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 interface Params {
     map: BattleMapConfig;

@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
 
 import { readCampaignOnboarding } from '@/lib/server/onboarding/campaign';
-import { withAccess } from '@/lib/utils/api/as-dm';
-import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/cache-headers';
+import { withAccess } from '@/lib/utils/api/access/as-dm';
+import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/response/cache-headers';
 import type { CampaignRouteContext } from '@/types/api';
 
 export async function GET(_request: Request, { params }: CampaignRouteContext) {

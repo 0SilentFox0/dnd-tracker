@@ -15,11 +15,11 @@ import { Label } from '@/components/ui/label';
 import { useCampaignSystemSelection } from '@/lib/hooks/campaigns';
 import { useEditResources } from '@/lib/hooks/characters';
 import { useConfirm } from '@/lib/hooks/common';
-import { useText } from '@/lib/i18n/use-text';
+import { useText } from '@/lib/i18n/react/use-text';
 import { GRANT_POOL_PREFIX, ITEM_POOL_PREFIX } from '@/lib/utils/items/pools';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import type { ResourcesEditBody } from '@/types/character-operations';
-import type { SheetRest } from '@/types/character-sheet';
+import type { ResourcesEditBody } from '@/types/characters/operations';
+import type { SheetRest } from '@/types/characters/sheet';
 
 const FORM_ID = 'resources-edit-form';
 

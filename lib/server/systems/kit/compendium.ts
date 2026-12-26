@@ -1,18 +1,18 @@
 // Core kit for the compendium adapters of a system; apart from `index.ts`, so only an import loads it.
 export { DEFAULT_LOCALE, type Locale } from '@/lib/i18n/config';
-export { runtimeTranslator } from '@/lib/i18n/runtime-translator';
-export type { Translator } from '@/lib/i18n/translator';
-export {
-    canonicalKey,
-    nestedId,
-    stableJson,
-} from '@/lib/server/compendium-import/identity';
+export { runtimeTranslator } from '@/lib/i18n/translate/runtime-translator';
+export type { Translator } from '@/lib/i18n/translate/translator';
 export {
     mediaIdOf,
     type MediaReason,
     type MediaRef,
 } from '@/lib/server/compendium-import/media/types';
 export { MEDIA_LIMITS } from '@/lib/server/compendium-import/media/types';
+export {
+    canonicalKey,
+    nestedId,
+    stableJson,
+} from '@/lib/server/compendium-import/plan/identity';
 export {
     type AdaptedCompendium,
     type AdaptedEntry,

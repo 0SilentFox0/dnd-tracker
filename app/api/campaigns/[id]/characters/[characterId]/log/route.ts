@@ -1,5 +1,5 @@
-import { readCharacterLog } from '@/lib/server/characters/core/read-character-log';
-import { handleApiError } from '@/lib/utils/api/error-handler';
+import { readCharacterLog } from '@/lib/server/characters/core/read/character-log';
+import { handleApiError } from '@/lib/utils/api/response/error-handler';
 import type { CharacterRouteContext } from '@/types/api';
 
 export async function GET(request: Request, { params }: CharacterRouteContext) {

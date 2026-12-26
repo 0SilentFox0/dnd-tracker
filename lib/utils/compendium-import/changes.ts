@@ -1,4 +1,4 @@
-import type { CompendiumReport } from '@/types/compendium-import';
+import type { CompendiumReport } from '@/types/content/compendium-import';
 
 export type KindChanges = {
     kind: string;

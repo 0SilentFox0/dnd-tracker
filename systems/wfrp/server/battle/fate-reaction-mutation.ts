@@ -11,7 +11,7 @@ import {
     critPendingOf,
     type MutationResult,
 } from '@/lib/utils/battle/kit';
-import { boundedRecord } from '@/lib/utils/common/bounded-record';
+import { boundedRecord } from '@/lib/utils/common/records/bounded-record';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 
 export const fateReactionSchema = z.object({

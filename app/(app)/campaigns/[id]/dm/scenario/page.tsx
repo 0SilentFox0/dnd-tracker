@@ -5,7 +5,7 @@ import { PrefetchedQuery } from '@/lib/providers/prefetched-query';
 import { requireCampaignDM } from '@/lib/server/campaigns/access';
 import { listScenarioHandler } from '@/lib/server/scenario/read-scenario';
 import { readOkJson } from '@/lib/utils/api/read-json';
-import type { ScenarioPageSummary } from '@/types/scenario';
+import type { ScenarioPageSummary } from '@/types/campaign/scenario';
 
 export default async function DMScenarioPage({
     params,

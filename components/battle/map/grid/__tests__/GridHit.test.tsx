@@ -6,7 +6,7 @@ import { clickCell, hoverCell, pressCell } from '../../__tests__/grid-pointer';
 import { GridHit } from '../GridHit';
 
 import { UNIT } from '@/lib/utils/battle/grid';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 afterEach(cleanup);
 

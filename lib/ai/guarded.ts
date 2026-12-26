@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 
-import { handleApiError } from '@/lib/utils/api/error-handler';
+import { handleApiError } from '@/lib/utils/api/response/error-handler';
 
 export async function guarded<A>(
     action: string,

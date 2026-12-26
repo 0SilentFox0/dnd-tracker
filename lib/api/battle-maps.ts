@@ -9,15 +9,15 @@ import type {
     BattleMapInput,
     BattleMapSaveInput,
     BattleMapTilePatchInput,
-} from '@/lib/schemas/battle-maps';
-import type { MapArtSaveInput } from '@/lib/schemas/map-art';
+} from '@/lib/schemas/maps/battle-maps';
+import type { MapArtSaveInput } from '@/lib/schemas/maps/map-art';
 import type {
     BattleMapBrief,
     BattleMapFull,
     BattleMapTileChunks,
     MapArtRecord,
     MapArtSaveResult,
-} from '@/types/battle-map';
+} from '@/types/maps/battle-map';
 
 export const getBattleMaps = (campaignId: string) =>
     campaignGet<BattleMapBrief[]>(campaignId, '/maps', { cache: 'no-store' });

@@ -3,9 +3,9 @@ import {
     ITEM_KINDS,
     ITEM_LIMITS,
     ItemModifierType,
-} from '@/lib/constants/artifacts';
-import { WEAPON_TRAITS } from '@/lib/constants/weapon-traits';
-import { isRecord } from '@/lib/utils/common/is-record';
+} from '@/lib/constants/content/artifacts';
+import { WEAPON_TRAITS } from '@/lib/constants/content/weapon-traits';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 import type { ItemStats } from '@/lib/utils/items/item-stats';
 
 const KINDS: ReadonlySet<string> = new Set(ITEM_KINDS);

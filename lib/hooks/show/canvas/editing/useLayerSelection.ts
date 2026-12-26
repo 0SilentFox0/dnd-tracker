@@ -7,7 +7,7 @@ import type { CanvasTools } from '../useCanvasTools';
 
 import type { LayerBudget } from '@/lib/utils/show/layers/budget';
 import type { CanvasToolId } from '@/lib/utils/show/layers/tools';
-import type { SlideLayer } from '@/types/show-layers';
+import type { SlideLayer } from '@/types/media/show-layers';
 
 const ALL_TOOLS: CanvasToolId[] = [
     'select',

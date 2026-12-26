@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { scenarioContentSchema } from '@/lib/schemas/scenario';
+import { scenarioContentSchema } from '@/lib/schemas/campaign/scenario';
 import { sceneCover } from '@/lib/utils/scenario/cover';
-import type { ScenarioContent, ScenarioRow } from '@/types/scenario';
+import type { ScenarioContent, ScenarioRow } from '@/types/campaign/scenario';
 
 const doc = { type: 'doc' as const, content: [] };
 

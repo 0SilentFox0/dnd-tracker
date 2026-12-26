@@ -13,7 +13,7 @@ import { AutoMention } from './auto-mention';
 import { BlockHotkeys } from './block-hotkeys';
 import { mentionSuggestion } from './mention-suggestion';
 
-import type { MentionOption } from '@/types/scenario';
+import type { MentionOption } from '@/types/campaign/scenario';
 
 const Secret = Mark.create({
     name: 'secret',

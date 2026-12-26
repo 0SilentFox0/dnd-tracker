@@ -1,6 +1,6 @@
 import { ActiveQuests } from '@/components/quests/ActiveQuests';
-import { getRequestLocale } from '@/lib/i18n/request-locale';
-import { getTranslator } from '@/lib/i18n/translator';
+import { getRequestLocale } from '@/lib/i18n/locale/request-locale';
+import { getTranslator } from '@/lib/i18n/translate/translator';
 import { readActiveQuestSummary } from '@/lib/server/quests/store';
 
 export async function ActiveQuestsPanel({

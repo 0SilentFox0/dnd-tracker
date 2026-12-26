@@ -16,7 +16,7 @@ import { HudChipTabs, HudPage, HudPageHeader } from '@/components/hud/page';
 import { SpellBattlePreview } from '@/components/spells/preview/SpellBattlePreview';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
-import { byName } from '@/lib/utils/common/text';
+import { byName } from '@/lib/utils/common/format/text';
 
 const ALL = 'all';
 

@@ -1,5 +1,5 @@
 import { worldSlot } from '@/lib/constants/terrain/world-channels';
-import { smoothstep } from '@/lib/utils/common/easing';
+import { smoothstep } from '@/lib/utils/common/geometry/easing';
 import { columnNoise, columnsOf } from '@/lib/utils/terrain/generate/world/noise';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { reliefAt, type ReliefField, ridgePeaks } from '@/lib/utils/terrain/world/relief';

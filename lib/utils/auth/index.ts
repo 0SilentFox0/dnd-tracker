@@ -1,7 +1,7 @@
-import { PASSWORD_MIN_LENGTH } from '@/lib/constants/auth';
-import { translateIssue } from '@/lib/i18n/translate-issue';
-import type { Translator } from '@/lib/i18n/translator';
-import { zodErrorMap } from '@/lib/i18n/zod-errors';
+import { PASSWORD_MIN_LENGTH } from '@/lib/constants/platform/auth';
+import { translateIssue } from '@/lib/i18n/translate/translate-issue';
+import type { Translator } from '@/lib/i18n/translate/translator';
+import { zodErrorMap } from '@/lib/i18n/translate/zod-errors';
 import { readableMessage } from '@/lib/utils/api/network-error';
 
 export { authPathWithNext, safeNextPath } from './next-path';

@@ -11,8 +11,8 @@ import type { BattleSceneState } from '@/lib/utils/battle/store';
 import { advanceTurn } from '@/lib/utils/battle/turn';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { pendingMoraleOf, pendingSlot } from '@/systems/morale/__tests__/pending';
-import type { BattleAction } from '@/types/battle-actions';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleAction } from '@/types/battle/actions';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const scene: BattleSceneState = {
     id: 'b1',

@@ -18,7 +18,7 @@ import type {
     ScenarioPage,
     ScenarioPageSummary,
     UpdateScenarioMetaData,
-} from '@/types/scenario';
+} from '@/types/campaign/scenario';
 
 export function useScenarioPageActions(campaignId: string) {
     const queryClient = useQueryClient();

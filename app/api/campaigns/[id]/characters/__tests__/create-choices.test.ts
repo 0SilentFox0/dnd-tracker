@@ -38,13 +38,13 @@ vi.mock('@/systems/d20/server/hero/apply-classes', () => ({
             : null,
     })),
 }));
-vi.mock('@/lib/server/characters/core/resolve-character-owner', () => ({
+vi.mock('@/lib/server/characters/core/input/resolve-character-owner', () => ({
     resolveCharacterOwner: vi.fn(async () => ({ controlledBy: 'p1' })),
 }));
 vi.mock('@/systems/d20/server/hero/race-slots', () => ({
     startingSlots: vi.fn(async () => ({})),
 }));
-vi.mock('@/lib/supabase/avatar-storage', () => ({
+vi.mock('@/lib/supabase/storage/avatar-storage', () => ({
     resolveAvatarForPersistence: vi.fn(async (a: string | undefined) => ({
         ok: true,
         avatar: a,

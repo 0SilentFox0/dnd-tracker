@@ -21,7 +21,7 @@ import {
 } from '@/systems/wfrp/rules/public';
 import { toCareerData } from '@/systems/wfrpcareers/server/public';
 import type { Income } from '@/systems/wfrpdowntime/server/types';
-import type { CharacterResources } from '@/types/character-state';
+import type { CharacterResources } from '@/types/characters/state';
 
 export type Tx = Prisma.TransactionClient;
 

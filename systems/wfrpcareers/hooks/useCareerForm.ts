@@ -6,7 +6,7 @@ import { useCreateCareer, useUpdateCareer } from './useCareers';
 
 import { useContentSave, useFormGuard } from '@/lib/hooks/common';
 import { editPatch } from '@/lib/hooks/systems-kit';
-import { jsonEqual } from '@/lib/utils/common/stable-stringify';
+import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
 import type {
     CareerData,
     CareerFormData,

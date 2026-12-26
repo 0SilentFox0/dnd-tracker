@@ -5,7 +5,7 @@ import { D20_MODEL, type PartialModelParty, withD20Model } from './d20-model';
 import {
     TARGET_ROUNDS,
     UNIT_SPELL_SLOTS,
-} from '@/lib/constants/battle-balance';
+} from '@/lib/constants/battle/balance';
 import {
     buildPartyPower as buildPartyPowerWith,
     effectiveUnit,
@@ -17,7 +17,7 @@ import {
     unitSpellDpr as unitSpellDprFor,
 } from '@/lib/utils/battle/balance/hit-chance';
 import { summonedUnitIds } from '@/lib/utils/battle/balance/unit-library';
-import type { UnitSpellPower } from '@/types/battle-setup';
+import type { UnitSpellPower } from '@/types/battle/setup';
 
 const unitSpellDpr = (
     spell: UnitSpellPower,

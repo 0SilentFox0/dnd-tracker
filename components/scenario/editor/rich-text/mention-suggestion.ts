@@ -13,7 +13,7 @@ import {
 
 import { MentionList, type MentionListHandle } from './MentionList';
 
-import type { MentionOption } from '@/types/scenario';
+import type { MentionOption } from '@/types/campaign/scenario';
 
 const LIST_WIDTH = 288;
 

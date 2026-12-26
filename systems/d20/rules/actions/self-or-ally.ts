@@ -5,7 +5,7 @@ import {
     isHostile,
 } from '@/lib/utils/battle/kit';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 /** The actor itself and adjacent non-hostile creatures that satisfy `has`. */
 export const selfOrAllyWith = (

@@ -5,7 +5,7 @@ import { buildCampaignContextForStart } from '@/lib/server/battles/mutations/sta
 import { createBattleParticipantFromCharacter } from '@/lib/server/battles/participant/from-character';
 import { applyBakedAuras } from '@/lib/utils/abilities/build/bake';
 import { getEffectiveArmorClass } from '@/lib/utils/battle/participant/helpers';
-import { sheetInitiative } from '@/lib/utils/battle/turn/initiative';
+import { sheetInitiative } from '@/lib/utils/battle/turn/initiative/initiative';
 import type { CharacterListItem } from '@/types/characters';
 
 type FullRow = Prisma.CharacterGetPayload<{ include: { inventory: true } }>;

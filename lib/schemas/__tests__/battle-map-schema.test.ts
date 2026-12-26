@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { battleMapSchema } from '../battle-map-config';
-import { mapUpdateSchema } from '../battles';
-
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { mapUpdateSchema } from '@/lib/schemas/battle/battles';
+import { battleMapSchema } from '@/lib/schemas/maps/battle-map-config';
 
 const map = { cols: 10, rows: 10, background: null, opacity: 0.3 };
 

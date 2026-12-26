@@ -8,9 +8,9 @@ import {
     createSyntheticCampaign,
     deleteSyntheticCampaign,
 } from '@/fixtures/campaign.synthetic';
-import { CONTENT_ACTIONS } from '@/lib/server/assistant/actions/content';
+import { CONTENT_ACTIONS } from '@/lib/server/assistant/actions/content/content';
 import { createActionCatalog } from '@/lib/server/assistant/catalog';
-import { createAssistantExecutor } from '@/lib/server/assistant/execute';
+import { createAssistantExecutor } from '@/lib/server/assistant/execution/execute';
 import type { AssistantCaller } from '@/lib/server/assistant/types';
 import {
     isLocalDevDatabaseEnv,
@@ -18,7 +18,7 @@ import {
 } from '@/lib/server/test-support/local-db';
 
 vi.mock('next/cache', () => ({ revalidateTag: vi.fn() }));
-vi.mock('@/lib/server/assistant/runtime-effects', () => ({
+vi.mock('@/lib/server/assistant/execution/runtime-effects', () => ({
     ASSISTANT_EFFECT_HANDLERS: {},
 }));
 

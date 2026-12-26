@@ -9,10 +9,10 @@ import {
     isLocationTemplateKey,
     LOCATION_TEMPLATE_KEYS,
     LOCATION_TEMPLATES,
-} from '@/lib/constants/world-location-templates';
-import { useTranslator } from '@/lib/i18n/use-translator';
-import { suggestTemplate } from '@/lib/utils/world/location-template';
-import type { LocationMarkerRef } from '@/types/world-location';
+} from '@/lib/constants/campaign/world-location-templates';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
+import { suggestTemplate } from '@/lib/utils/world/location/template';
+import type { LocationMarkerRef } from '@/types/campaign/world-location';
 
 export function LocationTemplatePicker({
     marker,

@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { CombatStatus } from '@/lib/constants/battle';
 import { makeEffect, makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
-import { tickDots } from '@/lib/utils/battle/turn/dot-tick';
-import { processStartOfTurn } from '@/lib/utils/battle/turn/turn-start';
+import { tickDots } from '@/lib/utils/battle/turn/start/dot-tick';
+import { processStartOfTurn } from '@/lib/utils/battle/turn/start/turn-start';
 import { RulesetSchema } from '@/lib/utils/rules/schema';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';

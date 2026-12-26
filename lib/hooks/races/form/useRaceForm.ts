@@ -10,7 +10,7 @@ import {
     useNavigateFresh,
 } from '@/lib/hooks/common';
 import { useUpdateRace } from '@/lib/hooks/races/useRaces';
-import { jsonEqual } from '@/lib/utils/common/stable-stringify';
+import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
 import { editPatch } from '@/lib/utils/content/edit-patch';
 import { rebaseForm } from '@/lib/utils/content/rebase-form';
 import {
@@ -18,7 +18,7 @@ import {
     getInitialRaceFormData,
 } from '@/lib/utils/races/race-form';
 import { toRace } from '@/lib/utils/races/to-race';
-import type { Race, RaceFormData } from '@/types/races';
+import type { Race, RaceFormData } from '@/types/content/races';
 
 export function useRaceForm(campaignId: string, race: Race) {
     const raceId = race.id;

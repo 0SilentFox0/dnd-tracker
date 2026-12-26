@@ -4,7 +4,7 @@ import { useState } from 'react';
 
 import { LocationPagePanel } from '@/components/world/location/LocationPagePanel';
 import { MarkerBubble } from '@/components/world/nav/MarkerBubble';
-import type { WorldMarker } from '@/types/world';
+import type { WorldMarker } from '@/types/campaign/world';
 
 interface PlayerMarkerBubbleProps {
     campaignId: string;

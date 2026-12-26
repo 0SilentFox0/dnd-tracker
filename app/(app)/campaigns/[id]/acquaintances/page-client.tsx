@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/button';
 import { useAcquaintances } from '@/lib/hooks/acquaintances';
 import { useSearch } from '@/lib/hooks/common';
 import { useSeenOnOpen } from '@/lib/hooks/notifications';
-import type { AcquaintanceView } from '@/types/acquaintances';
+import type { AcquaintanceView } from '@/types/campaign/acquaintances';
 
 const fieldsOf = (a: AcquaintanceView) => [a.name, a.description];
 

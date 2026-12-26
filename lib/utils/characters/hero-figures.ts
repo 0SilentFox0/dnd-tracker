@@ -3,7 +3,7 @@ import { characterBaseHp } from './hero-hp';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { ownColumnsOf, statProfileOf } from '@/lib/utils/rules/systems/stats';
-import type { HeroFigures } from '@/types/campaigns';
+import type { HeroFigures } from '@/types/campaign/campaigns';
 
 interface HeroFigureRow {
     level: number;

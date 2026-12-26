@@ -1,14 +1,14 @@
 import { NameIndex } from './shared';
 
 import 'server-only';
-import { isRecord } from '@/lib/utils/common/is-record';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 import { nameKey } from '@/lib/utils/content/import';
 import type {
     ImportField,
     ImportIssue,
     ImportKind,
     ImportRecord,
-} from '@/types/content-import';
+} from '@/types/content/import';
 
 export function resolveRefs(
     record: ImportRecord,

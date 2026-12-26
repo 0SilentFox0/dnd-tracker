@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 
-import { useBattleSceneData } from '@/lib/hooks/battle/scene/useBattleScene';
+import { useBattleSceneData } from '@/lib/hooks/battle/scene/context/useBattleScene';
 import type { BattleParticipant } from '@/types/battle';
 
 export function useDmCaster() {

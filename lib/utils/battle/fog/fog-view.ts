@@ -6,14 +6,14 @@ import {
     cellKey,
     gridOf,
 } from '@/lib/utils/battle/grid/geometry';
-import { centreCell } from '@/lib/utils/battle/grid/map-scene';
+import { centreCell } from '@/lib/utils/battle/grid/map/scene';
 import { cellsOf, isFallen } from '@/lib/utils/battle/grid/occupancy';
 import { hasMapMode } from '@/lib/utils/battle/modes/registry';
 import {
     type DmIds,
     isDmOwner,
-} from '@/lib/utils/battle/participant/control-ownership';
-import { isOffMap } from '@/lib/utils/battle/participant/off-map';
+} from '@/lib/utils/battle/participant/control/control-ownership';
+import { isOffMap } from '@/lib/utils/battle/participant/presence/off-map';
 import {
     hasIllusions,
     illusoryCellsFor,
@@ -32,7 +32,7 @@ import type {
     BattleMapConfig,
     FogMode,
     RevealedRun,
-} from '@/types/battle-grid';
+} from '@/types/battle/grid';
 
 export interface FogViewResult {
     visible: ReadonlySet<string>;

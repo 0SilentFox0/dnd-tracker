@@ -26,11 +26,11 @@ import {
     updateSpellGroupSchema,
     updateSpellSchema,
 } from '@/lib/schemas';
-import { createFeatSchema, updateFeatSchema } from '@/lib/schemas/feats';
-import { createUnitSchema, updateUnitSchema } from '@/lib/schemas/units';
+import { createFeatSchema, updateFeatSchema } from '@/lib/schemas/content/feats';
+import { createUnitSchema, updateUnitSchema } from '@/lib/schemas/content/units';
 import type { AnyContentResource } from '@/lib/server/content/define-resource';
 import { importContent } from '@/lib/server/content/import/import-content';
-import type { Actor } from '@/lib/utils/api/actor';
+import type { Actor } from '@/lib/utils/api/access/actor';
 import {
     extractKeyed,
     type TranslationsV2,

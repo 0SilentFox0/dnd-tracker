@@ -6,7 +6,7 @@ import { liftOf } from '@/lib/utils/canvas/terrain/world/lift';
 import { createReliefPass } from '@/lib/utils/canvas/terrain/world/relief-pass';
 import { type DirtyRect, unionRects } from '@/lib/utils/terrain/mask/brush';
 import { groundFromScreen } from '@/lib/utils/terrain/world/relief';
-import type { TerrainScene } from '@/types/terrain';
+import type { TerrainScene } from '@/types/maps/terrain';
 
 export interface WorldFields {
     readonly blurred: BlurTargets | null;

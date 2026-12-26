@@ -1,9 +1,9 @@
-import { stepRatio } from '@/lib/utils/battle/grid/background';
 import { gridOf } from '@/lib/utils/battle/grid/geometry';
 import { mapSize, UNIT } from '@/lib/utils/battle/grid/layout';
+import { stepRatio } from '@/lib/utils/battle/grid/map/background';
 import type { MapDims } from '@/lib/utils/battle/map-art/scene';
 import { clamp } from '@/lib/utils/common/clamp';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 export const BAKE = {
     maxSidePx: 8192,

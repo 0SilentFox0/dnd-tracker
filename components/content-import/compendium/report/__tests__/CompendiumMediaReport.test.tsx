@@ -7,7 +7,7 @@ import { CompendiumMediaSummary } from '../CompendiumMediaSummary';
 
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
-import type { MediaProgress } from '@/types/compendium-import';
+import type { MediaProgress } from '@/types/content/compendium-import';
 
 enableRealIntl();
 afterEach(cleanup);

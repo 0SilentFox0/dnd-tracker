@@ -5,10 +5,6 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 
-import {
-    assertSeedTarget,
-    assertStorageTarget,
-} from '../../shared/seed-target';
 import { readIcons, writeIcons } from '../../templates/lib/icons-file';
 import { readSrdData } from '../../templates/systems/d20/srd/lib/data-files';
 import { ASSET_BUCKET } from '../attach-lib';
@@ -21,13 +17,17 @@ import {
 import { toWebp } from './convert';
 
 import '@/lib/utils/rules/systems/registry';
-import { CampaignKind } from '@/lib/constants/campaigns';
+import { CampaignKind } from '@/lib/constants/campaign/campaigns';
 import { prisma } from '@/lib/db';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { ensureBucket } from '@/lib/supabase/buckets';
-import { staticAssetUploadOptions } from '@/lib/supabase/storage-cache';
+import { staticAssetUploadOptions } from '@/lib/supabase/storage/storage-cache';
 import { templateAssetPath } from '@/lib/utils/common/image-url';
 import { templateKeyOf } from '@/lib/utils/templates/registry';
+import {
+    assertSeedTarget,
+    assertStorageTarget,
+} from '@/scripts/shared/db-target/seed-target';
 
 const USAGE =
     'Використання: pnpm assets:tokens-5e <templateId> [--dir <v2>] [--dry-run] [--allow-remote]';

@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { useDiceStyleResolver } from '@/lib/hooks/battle/fx/useDiceStyleResolver';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
-import type { DiceStyle } from '@/types/dice-style';
+import type { DiceStyle } from '@/types/media/dice-style';
 
 const styleA = { id: 'a' } as unknown as DiceStyle;
 
@@ -23,7 +23,7 @@ const state = vi.hoisted(() => ({
     data: null as unknown,
 }));
 
-vi.mock('@/lib/hooks/battle/scene/useBattleScene', () => ({
+vi.mock('@/lib/hooks/battle/scene/context/useBattleScene', () => ({
     useBattleSceneData: () => ({
         campaignId: 'c1',
         battle: { initiativeOrder: state.order },

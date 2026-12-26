@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 
 import { handleStripeEvent, verifyWebhook } from '@/lib/server/billing/webhook';
-import { handleApiError } from '@/lib/utils/api/error-handler';
+import { handleApiError } from '@/lib/utils/api/response/error-handler';
 
 export const dynamic = 'force-dynamic';
 

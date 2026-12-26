@@ -1,5 +1,5 @@
 import SystemLayout from '@/app/(app)/campaigns/[id]/system-layout';
-import { RouteScope } from '@/lib/i18n/route-scope';
+import { RouteScope } from '@/lib/i18n/scopes/route-scope';
 
 export default async function Layout({
     children,

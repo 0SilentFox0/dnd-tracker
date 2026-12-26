@@ -13,7 +13,7 @@ import { useSpellPicks } from '@/systems/d20/hooks/hero';
 import {
     type SpellPool,
     spellPool,
-} from '@/systems/d20/rules/choices/pick-rows';
+} from '@/systems/d20/rules/choices/options/pick-rows';
 
 function LevelTabs({
     levels,

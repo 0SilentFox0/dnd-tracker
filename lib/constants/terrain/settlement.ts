@@ -1,4 +1,4 @@
-import type { RoofKind, SettlementKind, StampLook, TerrainScene } from '@/types/terrain';
+import type { RoofKind, SettlementKind, StampLook, TerrainScene } from '@/types/maps/terrain';
 
 export const ROOFS: readonly RoofKind[] = ['terracotta', 'slate', 'shingle', 'thatch', 'lead', 'moss', 'stone'];
 

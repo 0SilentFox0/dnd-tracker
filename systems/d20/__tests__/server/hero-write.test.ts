@@ -32,7 +32,7 @@ vi.mock('@/lib/db', () => {
 
     return { prisma };
 });
-vi.mock('@/lib/server/characters/core/resolve-character-owner', () => ({
+vi.mock('@/lib/server/characters/core/input/resolve-character-owner', () => ({
     resolveCharacterOwner: async () => ({ controlledBy: 'u1' }),
 }));
 
@@ -44,8 +44,8 @@ import {
 } from '../fixtures/heroes';
 
 import '@/lib/server/systems/registry';
-import { createCharacterSchema } from '@/lib/server/characters/core/create-character-schema';
-import { updateCharacterSchema } from '@/lib/server/characters/core/update-character-schema';
+import { createCharacterSchema } from '@/lib/server/characters/core/input/create-character-schema';
+import { updateCharacterSchema } from '@/lib/server/characters/core/input/update-character-schema';
 import { createOperation } from '@/lib/server/characters/operations/create';
 import { D20_HERO_SERVER } from '@/systems/d20/server/hero';
 

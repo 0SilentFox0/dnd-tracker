@@ -1,5 +1,5 @@
 import { parseInline } from '@/lib/utils/systems-kit/text';
-import { summarize } from '@/systems/d20/rules/classes/summary';
+import { summarize } from '@/systems/d20/rules/classes/reference/summary';
 
 const LEAD_MAX = 160;
 

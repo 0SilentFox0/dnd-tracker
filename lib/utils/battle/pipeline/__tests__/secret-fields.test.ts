@@ -4,7 +4,7 @@ import { creature, DM, get, mutate, type State } from './helpers/secrets';
 
 import { ParticipantSide } from '@/lib/constants/battle';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, DoorState } from '@/types/battle-grid';
+import type { BattleMapConfig, DoorState } from '@/types/battle/grid';
 
 const ME = { userId: 'u-me' };
 

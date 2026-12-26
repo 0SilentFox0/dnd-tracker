@@ -10,7 +10,7 @@ import { HudSection } from '@/components/hud/form';
 import type { FeatPrerequisiteFieldsProps } from '@/components/systems/types';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import type { FeatEntryForm } from '@/types/feats';
+import type { FeatEntryForm } from '@/types/content/feats';
 
 export interface FeatSectionProps {
     data: FeatEntryForm;

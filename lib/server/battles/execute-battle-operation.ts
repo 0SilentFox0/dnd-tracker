@@ -2,14 +2,7 @@ import type { Prisma } from '@prisma/client';
 
 import { schemaDiceInput, withServerBattleDice } from './dice';
 import { assertWriteScope } from './guards';
-import { getBattleOperation } from './operations';
 import { defaultPipelineDeps, scopedPipelineDeps } from './pipeline-deps';
-import {
-    admitBattleRecord,
-    runGuardedBattleRecordOperation,
-} from './record-operation';
-import type { RecordOperation } from './record-schemas';
-import { battleRecord, writeBattleRecord } from './record-service';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n/config';
@@ -18,13 +11,20 @@ import type {
     ActionExecutionContext,
     ActionResult,
 } from '@/lib/server/assistant/types';
+import { getBattleOperation } from '@/lib/server/battles/operations/operations';
+import {
+    admitBattleRecord,
+    runGuardedBattleRecordOperation,
+} from '@/lib/server/battles/record/operation';
+import type { RecordOperation } from '@/lib/server/battles/record/schemas';
+import { battleRecord, writeBattleRecord } from '@/lib/server/battles/record/service';
 import { ContentError } from '@/lib/server/content/errors';
 import {
     currentContentWrite,
     runContentWriteContext,
 } from '@/lib/server/content/write-context';
-import type { Actor } from '@/lib/utils/api/actor';
-import { needFailure } from '@/lib/utils/api/need';
+import type { Actor } from '@/lib/utils/api/access/actor';
+import { needFailure } from '@/lib/utils/api/access/need';
 import {
     admitBattleRequest,
     BattleOperationError,

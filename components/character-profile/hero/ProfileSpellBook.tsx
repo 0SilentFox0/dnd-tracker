@@ -14,7 +14,7 @@ import { useSpellBrowser } from '@/lib/hooks/characters';
 import { DESKTOP_QUERY, useMediaQuery } from '@/lib/hooks/common';
 import { cn } from '@/lib/utils';
 import { castableOutOfCombat } from '@/lib/utils/spells/model/execution';
-import type { BookSpell } from '@/types/spells';
+import type { BookSpell } from '@/types/content/spells';
 
 export function ProfileSpellBook({
     spells,

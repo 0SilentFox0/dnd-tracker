@@ -9,13 +9,13 @@ import { getBattleMap, getMapArt } from '@/lib/api/battle-maps';
 import { fetchMaskBlob, getTerrainScene } from '@/lib/api/terrain';
 import { battleMapKeys } from '@/lib/hooks/battle-maps/keys';
 import { gridOf } from '@/lib/utils/battle/grid/geometry';
-import { loadMaskSet } from '@/lib/utils/canvas/terrain/load-masks';
+import { loadMaskSet } from '@/lib/utils/canvas/terrain/bake/load-masks';
 import { fitBattleScene } from '@/lib/utils/terrain/convert/fit-size';
 import { fromMap } from '@/lib/utils/terrain/convert/from-map';
 import { fromMapArtScene, mendTurns } from '@/lib/utils/terrain/convert/from-map-art';
 import { createMaskSet, type MaskSet } from '@/lib/utils/terrain/mask/layers';
-import type { GridKind } from '@/types/battle-grid';
-import type { TerrainScene } from '@/types/terrain';
+import type { GridKind } from '@/types/battle/grid';
+import type { TerrainScene } from '@/types/maps/terrain';
 
 interface Args {
     campaignId: string;

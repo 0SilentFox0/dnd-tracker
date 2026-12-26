@@ -7,7 +7,7 @@ import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 import { useSpellBook } from '@/lib/hooks/battle/spells/useSpellBook';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import type { BattleParticipant, SpellGrant } from '@/types/battle';
-import type { BookSpell } from '@/types/spells';
+import type { BookSpell } from '@/types/content/spells';
 
 const hands = {
     id: 'hands',

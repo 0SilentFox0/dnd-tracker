@@ -6,7 +6,7 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 vi.mock('@/lib/server/billing/entitlements', async () =>
     (await import('@/lib/test/mock-entitlements')).entitlementsStub()
 );
-vi.mock('@/lib/server/templates/dictionaries', () => ({
+vi.mock('@/lib/server/templates/publish/dictionaries', () => ({
     templateTranslationsFor: (_key: string, locale: string) =>
         locale === 'uk'
             ? { 'spells/bless/name': { text: 'Благословення', en: 'Bless' } }
@@ -42,7 +42,7 @@ vi.mock('@/lib/db', () => ({
         get: (target, key: string) => target[key] ?? { groupBy: m.groupBy },
     }),
 }));
-vi.mock('@/lib/server/campaigns/campaign-limit', () => ({
+vi.mock('@/lib/server/campaigns/lifecycle/campaign-limit', () => ({
     assertCampaignQuotaLocked: vi.fn(),
     assertCanCreateCampaign: vi.fn(),
     canCreateCampaign: vi.fn().mockResolvedValue(true),
@@ -52,7 +52,7 @@ vi.mock('@/lib/cache/kv', () => ({
     kvGet: vi.fn(),
     kvSet: vi.fn(),
 }));
-vi.mock('@/lib/utils/api/platform-admin', () => ({ isPlatformAdmin: m.admin }));
+vi.mock('@/lib/utils/api/access/platform-admin', () => ({ isPlatformAdmin: m.admin }));
 vi.mock('@/lib/utils/api/api-auth', async () => {
     return {
         requireAuth: vi.fn(async () => ({ userId: m.userId.current })),
@@ -63,13 +63,13 @@ vi.mock('@/lib/utils/api/api-auth', async () => {
         requireDM: (id: string) => m.requireDM(id),
     };
 });
-vi.mock('@/lib/server/templates/import-bundle', () => ({
+vi.mock('@/lib/server/templates/import/bundle', () => ({
     importBundle: m.importBundle,
 }));
-vi.mock('@/lib/server/templates/export-campaign', () => ({
+vi.mock('@/lib/server/templates/publish/export-campaign', () => ({
     exportCampaign: m.exportCampaign,
 }));
-vi.mock('@/lib/server/templates/publish', () => ({
+vi.mock('@/lib/server/templates/publish/publish', () => ({
     latestPublishedVersion: async () => null,
 }));
 
@@ -81,7 +81,7 @@ import { POST as joinPost } from '@/app/api/campaigns/join/route';
 import { POST as createPost } from '@/app/api/campaigns/route';
 import { GET as templatesGet } from '@/app/api/templates/route';
 import { BundleInvalidError } from '@/lib/server/templates/bundle';
-import { clearBundleCache } from '@/lib/server/templates/bundle-cache';
+import { clearBundleCache } from '@/lib/server/templates/publish/bundle-cache';
 
 const bundle = {
     formatVersion: 1,

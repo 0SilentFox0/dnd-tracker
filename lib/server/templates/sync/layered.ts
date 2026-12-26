@@ -10,7 +10,7 @@ import {
     type BundleTableDef,
     delegateOf,
 } from '@/lib/server/templates/bundle';
-import { collectKeysAndStrings } from '@/lib/server/templates/remap-ids';
+import { collectKeysAndStrings } from '@/lib/server/templates/import/remap-ids';
 import {
     changed,
     item,
@@ -25,8 +25,8 @@ import type {
     SyncItem,
     SyncState,
 } from '@/lib/server/templates/sync/types';
-import { canReadSource } from '@/lib/utils/api/is-dm';
-import type { SourceSyncScope } from '@/types/campaigns';
+import { canReadSource } from '@/lib/utils/api/access/is-dm';
+import type { SourceSyncScope } from '@/types/campaign/campaigns';
 
 export type LayeredDb = SyncDb &
     Pick<Prisma.TransactionClient, 'campaignContentHide'>;

@@ -7,7 +7,7 @@ import type {
 } from './types';
 
 import type { ReactionPicker } from '@/lib/utils/battle/crit-choice/types';
-import type { DmIds } from '@/lib/utils/battle/participant/control-ownership';
+import type { DmIds } from '@/lib/utils/battle/participant/control/control-ownership';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 
 export { withoutReaction } from './execute';

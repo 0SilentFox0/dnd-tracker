@@ -1,4 +1,4 @@
-import type { OpsRange } from '@/types/ops';
+import type { OpsRange } from '@/types/platform/ops';
 
 export const opsKeys = {
     all: ['ops'] as const,

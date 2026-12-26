@@ -10,13 +10,13 @@ import type { LocationDmTabs } from './types';
 import { QueryState } from '@/components/common/states';
 import { DraftSaveStatus } from '@/components/rich-page/DraftSaveStatus';
 import { useLocationPage, useLocationPageDraft } from '@/lib/hooks/world';
-import { visibleLocationTabs } from '@/lib/utils/world/location-tabs';
+import { visibleLocationTabs } from '@/lib/utils/world/location/tabs';
 import type {
     LocationMarkerRef,
     LocationPageResponse,
     LocationSubjectRef,
     LocationTab,
-} from '@/types/world-location';
+} from '@/types/campaign/world-location';
 
 type Actions = { onOpenMarker: (marker: LocationMarkerRef) => void };
 

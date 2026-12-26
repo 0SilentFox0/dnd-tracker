@@ -82,7 +82,7 @@ describe('hero notes', () => {
 
         expect(files.trim().split('\n').sort()).toEqual([
             // notes of an imported source, not of a hero
-            'lib/server/assistant/actions/compendium-reads.ts',
+            'lib/server/assistant/actions/handoff/compendium-reads.ts',
             'lib/server/characters/private-notes.ts',
             'lib/server/compendium-import/http.ts',
         ]);

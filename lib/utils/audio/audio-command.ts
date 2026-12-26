@@ -1,11 +1,11 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { audioPosition } from '@/lib/utils/audio/position';
+import type { Result } from '@/types/common';
 import type {
     BattleAudioCommand,
     BattleAudioState,
     BattleAudioTrack,
-} from '@/types/audio';
-import type { Result } from '@/types/common';
+} from '@/types/media/audio';
 
 export interface AudioLibraryEntry {
     id: string;

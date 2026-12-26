@@ -1,6 +1,5 @@
-import { markdownToDoc } from '../../scenario/markdown-parse';
-
-import type { RichNode } from '@/types/scenario';
+import { markdownToDoc } from '@/lib/utils/scenario/markdown/parse';
+import type { RichNode } from '@/types/campaign/scenario';
 
 const textOf = (node: RichNode): string =>
     node.text ?? node.content?.map(textOf).join('') ?? '';

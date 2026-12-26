@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
 import { ConfirmProvider } from '@/components/ui/confirm-dialog';
-import { ArtifactRarity, ArtifactSlot } from '@/lib/constants/artifacts';
+import { ArtifactRarity, ArtifactSlot } from '@/lib/constants/content/artifacts';
 import { useArtifactForm } from '@/lib/hooks/artifacts/form';
 
 const setup = (onSubmit: () => Promise<void>) =>

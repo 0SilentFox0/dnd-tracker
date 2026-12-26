@@ -7,7 +7,7 @@ import {
     DEMO_DAMAGE,
     DEMO_TEMPLATE,
 } from '@/lib/hooks/battle/dev/playground-demo';
-import { PREVIEW_RULES } from '@/lib/utils/battle/fx/preview-rules';
+import { PREVIEW_RULES } from '@/lib/utils/battle/fx/preview/rules';
 import { cellKey, cellsOf, gridOf, templateArea } from '@/lib/utils/battle/grid';
 import { aimView, type MapAim } from '@/lib/utils/battle/interaction';
 import type { BattleParticipant } from '@/types/battle';
@@ -15,7 +15,7 @@ import type {
     BattleMapConfig,
     GridPoint,
     MazeMarkSymbol,
-} from '@/types/battle-grid';
+} from '@/types/battle/grid';
 
 export interface PlaygroundClickContext {
     mode: BattleMapPlaygroundMode;

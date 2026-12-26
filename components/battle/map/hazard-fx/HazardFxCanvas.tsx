@@ -15,7 +15,7 @@ import {
 } from '@/lib/hooks/common';
 import { gridOf, hazardMaskCells } from '@/lib/utils/battle/grid';
 import { subscribe } from '@/lib/utils/canvas/ticker';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const STATIC_T = 8;
 

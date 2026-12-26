@@ -3,7 +3,7 @@ import type { TileDefinition } from '@/lib/constants/tilesets/types';
 import type { GridWindow } from '@/lib/utils/battle/grid';
 import { CHUNK_SIDE, chunkKey } from '@/lib/utils/battle/map-storage/chunk-key';
 import type { TileLayerChunks } from '@/lib/utils/battle/tiles/derive';
-import { loadImage } from '@/lib/utils/common/image-decode';
+import { loadImage } from '@/lib/utils/common/browser/image-decode';
 
 const imagePromises = new Map<string, Promise<HTMLImageElement>>();
 

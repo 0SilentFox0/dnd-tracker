@@ -5,7 +5,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { compendiumKeys } from './keys';
 
 import { getCompendiumReports } from '@/lib/api/compendium';
-import { COMPENDIUM_PAGE_SIZES } from '@/lib/constants/compendium-import';
+import { COMPENDIUM_PAGE_SIZES } from '@/lib/constants/content/compendium-import';
 import { offsetPager } from '@/lib/hooks/common';
 
 export function useCompendiumReports(campaignId: string) {

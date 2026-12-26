@@ -1,11 +1,11 @@
 import type { EffectApplyInput, EffectApplyResult } from './types';
 
 import { CombatStatus, ParticipantSourceType } from '@/lib/constants/battle';
-import { SUMMON_COUNT_BOUNDS } from '@/lib/constants/spells';
-import { textRef } from '@/lib/i18n/text-ref';
+import { SUMMON_COUNT_BOUNDS } from '@/lib/constants/spells/spells';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import { applyBakedAuras } from '@/lib/utils/abilities/build/bake';
-import { castValueOr } from '@/lib/utils/abilities/engine/core/cast-values';
-import { durationRounds } from '@/lib/utils/abilities/engine/core/duration';
+import { castValueOr } from '@/lib/utils/abilities/engine/core/formula/cast-values';
+import { durationRounds } from '@/lib/utils/abilities/engine/core/formula/duration';
 import {
     findParticipant,
     participantNames,
@@ -16,8 +16,8 @@ import type { Effect } from '@/lib/utils/abilities/schema';
 import { castLabel } from '@/lib/utils/abilities/schema/cast-value-guard';
 import { durationSeg, seg, type Segment } from '@/lib/utils/abilities/segments';
 import { removeEffects } from '@/lib/utils/battle/conditions/query';
-import { spellAttackBonus } from '@/lib/utils/battle/spell/power';
-import { spellSaveDc } from '@/lib/utils/battle/spell/save-dc';
+import { spellAttackBonus } from '@/lib/utils/battle/spell/numbers/power';
+import { spellSaveDc } from '@/lib/utils/battle/spell/numbers/save-dc';
 import { resolveSummonScaling } from '@/lib/utils/battle/summon/scaling';
 import type { LogLine } from '@/types/text';
 

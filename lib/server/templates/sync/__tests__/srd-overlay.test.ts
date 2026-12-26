@@ -3,8 +3,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createFakeSyncDb } from './fake-sync-db';
 import { id, visible } from './helpers';
 
-import { importBundle } from '@/lib/server/templates/import-bundle';
-import { prepareCampaignSource } from '@/lib/server/templates/prepare-source';
+import { importBundle } from '@/lib/server/templates/import/bundle';
+import { prepareCampaignSource } from '@/lib/server/templates/publish/prepare-source';
 import { applySourceChanges } from '@/lib/server/templates/sync/apply';
 import { classify } from '@/lib/server/templates/sync/classify';
 import { loadSyncContext } from '@/lib/server/templates/sync/context';
@@ -15,13 +15,13 @@ import {
 import { SECTION_DEFAULTS } from '@/lib/utils/rules/defaults';
 import { parseRules } from '@/lib/utils/rules/schema';
 import type { TranslationsV2 } from '@/lib/utils/templates/i18n/keys';
-import type { SyncRef } from '@/types/campaigns';
+import type { SyncRef } from '@/types/campaign/campaigns';
 
-vi.unmock('@/lib/i18n/translator');
+vi.unmock('@/lib/i18n/translate/translator');
 
 const dictionary = vi.hoisted(() => ({ values: {} as TranslationsV2 }));
 
-vi.mock('@/lib/server/templates/dictionaries', () => ({
+vi.mock('@/lib/server/templates/publish/dictionaries', () => ({
     templateTranslationsFor: (_key: string, locale: string) =>
         locale === 'uk' ? dictionary.values : {},
 }));

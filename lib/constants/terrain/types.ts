@@ -1,6 +1,6 @@
 import type { MaterialAnimation } from '@/lib/constants/map-art/materials';
-import type { TerrainDamage } from '@/types/battle-grid';
-import type { MaterialId, TerrainMode } from '@/types/terrain';
+import type { TerrainDamage } from '@/types/battle/grid';
+import type { MaterialId, TerrainMode } from '@/types/maps/terrain';
 
 export interface MaterialLook {
     texture: string;

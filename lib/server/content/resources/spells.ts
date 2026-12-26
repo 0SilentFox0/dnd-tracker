@@ -26,11 +26,11 @@ import { resolveIngredientsUpdate } from '@/lib/server/spells/ingredients-update
 import { readSpellRows } from '@/lib/server/spells/read-spells';
 import { saveKeysOf } from '@/lib/utils/abilities/saves-in-system';
 import { assertManualActivation } from '@/lib/utils/spells/model/execution';
-import { spellDefinitionColumns } from '@/lib/utils/spells/model/read';
 import {
     UTILITY_ONLY_ISSUE,
     utilityOnlyKindsAllowed,
-} from '@/lib/utils/spells/model/utility-effects';
+} from '@/lib/utils/spells/model/fields/utility-effects';
+import { spellDefinitionColumns } from '@/lib/utils/spells/model/read';
 
 const withGroup = { spellGroup: true } as const;
 

@@ -7,9 +7,9 @@ import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { runCoreAction } from '@/lib/utils/battle/actions/dispatch';
 import { hasCondition } from '@/lib/utils/battle/conditions';
-import { edgeKeyBetween } from '@/lib/utils/battle/grid/edge-keys';
-import { pathTo, reachable } from '@/lib/utils/battle/grid/path';
-import { awayStep } from '@/lib/utils/battle/grid/push';
+import { pathTo, reachable } from '@/lib/utils/battle/grid/movement/path';
+import { awayStep } from '@/lib/utils/battle/grid/movement/push';
+import { edgeKeyBetween } from '@/lib/utils/battle/grid/obstacles/edge-keys';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import {
     contest,
@@ -21,7 +21,7 @@ import {
 } from '@/systems/d20/rules/actions/grapple/links';
 import { applyCondition5e } from '@/systems/d20/rules/conditions/apply';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const map: BattleMapConfig = {
     cols: 10,

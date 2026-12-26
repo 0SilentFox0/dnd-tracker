@@ -1,7 +1,7 @@
 import {
     layerDeleteHandler,
     layerPatchHandler,
-} from '@/lib/server/world/layer-handlers';
+} from '@/lib/server/world/map/layer-handlers';
 
 type Params = { params: Promise<{ id: string; layerId: string }> };
 

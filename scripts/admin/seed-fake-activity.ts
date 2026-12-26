@@ -5,8 +5,8 @@
  *
  *   pnpm admin:seed [--clean]
  */
-import { DAY_MS } from '@/lib/constants/time';
-import { assertLocalTarget } from '@/scripts/shared/local-target';
+import { DAY_MS } from '@/lib/constants/platform/time';
+import { assertLocalTarget } from '@/scripts/shared/db-target/local-target';
 
 const DAYS = 60;
 

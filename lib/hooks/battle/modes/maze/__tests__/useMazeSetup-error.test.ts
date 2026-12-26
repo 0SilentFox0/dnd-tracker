@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { useMazeSetup } from '../useMazeSetup';
 
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 vi.mock('@/lib/utils/battle/modes/maze', async (importActual) => ({
     ...(await importActual<object>()),

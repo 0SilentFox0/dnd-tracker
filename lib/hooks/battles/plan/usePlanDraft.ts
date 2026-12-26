@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 
-import { stableStringify } from '@/lib/utils/common/stable-stringify';
-import type { PlanEvent, PlanTrigger } from '@/types/battle-plan';
+import { stableStringify } from '@/lib/utils/common/records/stable-stringify';
+import type { PlanEvent, PlanTrigger } from '@/types/battle/plan';
 
 const WHEN_DEFAULTS: {
     [K in PlanEvent['type']]: Extract<PlanEvent, { type: K }>;

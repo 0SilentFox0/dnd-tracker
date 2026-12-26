@@ -10,8 +10,8 @@ import { HudCard, HudPanel, HudPill } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { useAnswerDmRequest, useDmRequests } from '@/lib/hooks/campaigns';
-import { formatRelative } from '@/lib/utils/common/relative-time';
-import type { DmRequest } from '@/types/campaigns';
+import { formatRelative } from '@/lib/utils/common/format/relative-time';
+import type { DmRequest } from '@/types/campaign/campaigns';
 
 function RequestCard({
     request,

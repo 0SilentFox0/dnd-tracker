@@ -8,7 +8,7 @@ import { markMyNotificationsRead } from '@/lib/api/notifications';
 import type {
     MarkMyNotificationsReadData,
     MyNotification,
-} from '@/types/notifications';
+} from '@/types/platform/notifications';
 
 export function useMarkMyRead() {
     const queryClient = useQueryClient();

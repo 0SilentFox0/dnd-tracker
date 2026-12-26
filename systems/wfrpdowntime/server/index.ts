@@ -3,7 +3,7 @@ import {
     withCharacterId,
 } from '@/lib/server/systems/kit';
 import type { SystemOperation, SystemServer } from '@/lib/server/systems/types';
-import { defineAddon } from '@/lib/utils/rules/systems/compose';
+import { defineAddon } from '@/lib/utils/rules/systems/composition/compose';
 import { downtimePeriodOperation } from '@/systems/wfrpdowntime/server/operations/period';
 import { downtimePeriodUndoOperation } from '@/systems/wfrpdowntime/server/operations/period-undo';
 import { downtimeSetOperation } from '@/systems/wfrpdowntime/server/operations/set';

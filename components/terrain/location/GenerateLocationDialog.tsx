@@ -7,7 +7,7 @@ import {
     type GenerateTerrainDialogProps,
     type GenerateTerrainParams,
 } from '@/components/terrain/shared/GenerateTerrainDialog';
-import { renderSettlementPreviewCpu } from '@/lib/utils/canvas/terrain/settlement/preview-cpu';
+import { renderSettlementPreviewCpu } from '@/lib/utils/canvas/terrain/settlement/preview/preview-cpu';
 import { DEFAULT_LOCATION_PARAMS, type LocationGenParams } from '@/lib/utils/terrain/generate/settlement/params';
 
 const PARAMS: GenerateTerrainParams<LocationGenParams> = {

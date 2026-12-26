@@ -1,5 +1,5 @@
-import { jsonEqual } from '@/lib/utils/common/stable-stringify';
-import type { Unit } from '@/types/units';
+import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
+import type { Unit } from '@/types/content/units';
 
 type ReadOnlyUnitField =
     | 'id'

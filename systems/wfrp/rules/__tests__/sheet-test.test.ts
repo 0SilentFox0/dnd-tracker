@@ -7,7 +7,7 @@ import type { SheetPercentileRollResult } from '../sheet-test/types';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { makeT } from '@/lib/i18n/test/mock-t';
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { ContentError } from '@/lib/utils/api/content-error';
 import { mulberry32 } from '@/lib/utils/common/rng';

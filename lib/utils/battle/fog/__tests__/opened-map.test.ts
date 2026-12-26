@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { openedMap } from '../opened-map';
 
-import type { BattleMapConfig, MapLight } from '@/types/battle-grid';
+import type { BattleMapConfig, MapLight } from '@/types/battle/grid';
 
 const lamp = (x: number): MapLight => ({
     x,

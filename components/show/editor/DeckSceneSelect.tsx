@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { useScenarioPages } from '@/lib/hooks/scenario';
 import { useDeckScene } from '@/lib/hooks/show';
-import type { SlideDeck } from '@/types/show';
+import type { SlideDeck } from '@/types/media/show';
 
 export function DeckSceneSelect({
     campaignId,

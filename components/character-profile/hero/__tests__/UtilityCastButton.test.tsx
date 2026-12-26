@@ -5,8 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { UtilityCastButton } from '../UtilityCastButton';
 
 import { ProfileContext } from '@/components/character-profile/ProfileContext';
-import type { CharacterSheet } from '@/types/character-sheet';
-import type { BookSpell } from '@/types/spells';
+import type { CharacterSheet } from '@/types/characters/sheet';
+import type { BookSpell } from '@/types/content/spells';
 
 const castMock = vi.fn();
 

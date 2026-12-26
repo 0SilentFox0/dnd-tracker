@@ -2,7 +2,7 @@ import { useTranslations } from 'next-intl';
 
 import { GraphNodeAvatar } from './GraphNodeAvatar';
 
-import { GRAPH_TYPE_STYLE } from '@/lib/constants/scenario-graph';
+import { GRAPH_TYPE_STYLE } from '@/lib/constants/campaign/scenario-graph';
 import { graphImageSrc } from '@/lib/utils/scenario/graph/image';
 import type { PositionedNode } from '@/lib/utils/scenario/graph/layout';
 

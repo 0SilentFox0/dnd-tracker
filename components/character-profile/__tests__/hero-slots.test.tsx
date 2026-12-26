@@ -12,7 +12,7 @@ import { MagicTab } from '@/components/character-profile/tabs/MagicTab';
 import { SkillsTab } from '@/components/character-profile/tabs/SkillsTab';
 import type { SystemHeroUi } from '@/components/systems/types';
 import { mockMatchMedia } from '@/components/ui/__tests__/match-media';
-import type { CharacterSheet } from '@/types/character-sheet';
+import type { CharacterSheet } from '@/types/characters/sheet';
 
 const h = vi.hoisted(() => ({
     hero: undefined as SystemHeroUi | undefined,
@@ -106,7 +106,7 @@ vi.mock('@/components/character-profile/profile-editor/PathEditTab', () => ({
 vi.mock('@/components/character-profile/profile-editor/StoryEditTab', () => ({
     StoryEditTab: () => null,
 }));
-vi.mock('@/components/character-profile/sheet/SheetIdentityPanel', () => ({
+vi.mock('@/components/character-profile/sheet/identity/SheetIdentityPanel', () => ({
     SheetIdentityPanel: (p: { badge?: ReactNode; body?: ReactNode }) => (
         <>
             {p.badge}

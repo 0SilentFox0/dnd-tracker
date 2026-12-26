@@ -10,13 +10,13 @@ import 'server-only';
 import {
     createWorldMarkerSchema,
     updateWorldMarkerSchema,
-} from '@/lib/schemas/world';
-import { toWorldMarker } from '@/lib/server/world/map-store';
+} from '@/lib/schemas/campaign/world';
 import {
     createWorldMarker,
     deleteWorldMarker,
     updateWorldMarker,
-} from '@/lib/server/world/marker-write';
+} from '@/lib/server/world/map/marker-write';
+import { toWorldMarker } from '@/lib/server/world/map/store';
 
 export async function writeMarkersCreate({
     campaignId,

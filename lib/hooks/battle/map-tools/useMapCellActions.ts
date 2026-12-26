@@ -2,10 +2,10 @@
 
 import { useEffect, useMemo, useRef } from 'react';
 
-import type { CellStore } from '@/lib/hooks/battle/scene/cell-store';
+import type { CellStore } from '@/lib/hooks/battle/scene/map/cell-store';
 import { cellKey } from '@/lib/utils/battle/grid';
 import { type MapClick, type MapScene } from '@/lib/utils/battle/interaction';
-import type { BattleMapActions, GridPoint } from '@/types/battle-grid';
+import type { BattleMapActions, GridPoint } from '@/types/battle/grid';
 
 interface MapCellActionsInput {
     scene: MapScene | null;

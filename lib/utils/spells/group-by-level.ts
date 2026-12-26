@@ -1,5 +1,5 @@
-import { byName } from '@/lib/utils/common/text';
-import type { BookSpell } from '@/types/spells';
+import { byName } from '@/lib/utils/common/format/text';
+import type { BookSpell } from '@/types/content/spells';
 
 export function groupSpellsByLevel(
     spells: BookSpell[]

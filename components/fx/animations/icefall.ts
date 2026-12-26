@@ -10,7 +10,8 @@ import type { FxAnimation } from './types';
 
 import { clamp01 } from '@/components/fx/runtime/easing';
 import { type FxTarget, perTick, rand } from '@/components/fx/runtime/geometry';
-import { stepBodies } from '@/components/fx/runtime/physics';
+import { stepBodies } from '@/components/fx/runtime/particles/physics';
+import { streakBurst } from '@/components/fx/runtime/particles/streaks';
 import { emit } from '@/components/fx/runtime/primitives';
 import {
     burst,
@@ -19,7 +20,6 @@ import {
 } from '@/components/fx/runtime/recipes';
 import { jaggedShape } from '@/components/fx/runtime/shapes';
 import { animateEl, timeline } from '@/components/fx/runtime/stage';
-import { streakBurst } from '@/components/fx/runtime/streaks';
 import { glow } from '@/components/fx/runtime/texture';
 import { ARCHETYPE_FX } from '@/lib/utils/battle/fx';
 

@@ -8,16 +8,16 @@ import { editItemBody, type ItemForm, itemFormOf } from './item-form';
 import { ItemFormFields } from './ItemFormFields';
 
 import { FormDialog } from '@/components/common/dialogs/FormDialog';
-import { INGREDIENT_SLUG_RE } from '@/lib/constants/spell-ingredients';
+import { INGREDIENT_SLUG_RE } from '@/lib/constants/spells/ingredients';
 import { useStashAction } from '@/lib/hooks/characters';
 import {
     useDialogSession,
     useGuardedClose,
     useNotify,
 } from '@/lib/hooks/common';
-import { changedFields } from '@/lib/utils/common/changed-fields';
+import { changedFields } from '@/lib/utils/common/records/changed-fields';
 import { ingredientKey as ingredientSlug } from '@/lib/utils/spells/ingredients';
-import type { SpecialItem } from '@/types/inventory';
+import type { SpecialItem } from '@/types/characters/inventory';
 
 interface ItemDialogProps {
     item: SpecialItem | null;

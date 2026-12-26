@@ -12,7 +12,7 @@ import { prisma } from '@/lib/db';
 import {
     activePlayerHeroes,
     readPositions,
-} from '@/lib/server/world/travel-store';
+} from '@/lib/server/world/travel/store';
 
 const withRestRules = (restRules: RestRules | undefined) =>
     restRules ? { restRules } : {};

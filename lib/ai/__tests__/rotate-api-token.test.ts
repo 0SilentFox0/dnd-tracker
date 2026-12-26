@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { rotateApiToken } from '../api-tokens';
-
+import { rotateApiToken } from '@/lib/ai/mcp/api-tokens';
 import { fakeModule } from '@/lib/test/fake-modules';
 
 type Row = {

@@ -27,13 +27,13 @@ import { transferOperation } from './transfer';
 
 import '@/lib/server/systems/registry';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { loadRules } from '@/lib/server/campaigns/rules';
+import { loadRules } from '@/lib/server/campaigns/rules/rules';
 import {
     mergeSystemOperations,
     operationInComposition,
 } from '@/lib/server/systems/lookup';
 import type { CampaignAccessResult } from '@/lib/utils/api/api-auth';
-import { errorResponse } from '@/lib/utils/api/api-response';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 
 const erased = (op: unknown) => op as CharacterOperation;

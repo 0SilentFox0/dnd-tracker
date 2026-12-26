@@ -7,12 +7,12 @@ import {
     emptyBundle,
     pick,
 } from '../bundle';
-import { exportCampaign } from '../export-campaign';
-import { importBundle } from '../import-bundle';
 import { rowHash } from '../sync/hash';
 import { createFakeDb } from './fake-db';
 
-import { SYNC_TABLE_SCOPES } from '@/lib/constants/source-sync';
+import { SYNC_TABLE_SCOPES } from '@/lib/constants/content/source-sync';
+import { importBundle } from '@/lib/server/templates/import/bundle';
+import { exportCampaign } from '@/lib/server/templates/publish/export-campaign';
 import { hashJson } from '@/lib/utils/battle/store/stable-json';
 
 const id = (c: string) => 'c' + c.repeat(24);

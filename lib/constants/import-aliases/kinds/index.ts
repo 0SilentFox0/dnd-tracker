@@ -10,7 +10,7 @@ import * as spells from './spells';
 import * as units from './units';
 
 import type { Locale } from '@/lib/i18n/config';
-import type { ImportKind } from '@/types/content-import';
+import type { ImportKind } from '@/types/content/import';
 
 const KINDS = {
     units: units,

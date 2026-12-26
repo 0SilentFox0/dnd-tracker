@@ -1,13 +1,13 @@
+import { MAP_LIMITS } from '@/lib/constants/battle/map-limits';
 import { MAP_ART_LIMITS } from '@/lib/constants/map-art/limits';
 import { DEFAULT_ART } from '@/lib/constants/map-art/materials';
-import { MAP_LIMITS } from '@/lib/constants/map-limits';
-import { edgeCellsOf, edgeSegment, edgesOfCell } from '@/lib/utils/battle/grid/edge-keys';
-import { connectedEdgePath, edgesBetween } from '@/lib/utils/battle/grid/edge-path';
 import { cellKey, cellLine } from '@/lib/utils/battle/grid/geometry';
 import { cellAtUnitPoint, cellCenter, mapSize, UNIT } from '@/lib/utils/battle/grid/layout';
-import { distToSegment } from '@/lib/utils/common/segment';
-import type { GridKind, GridPoint } from '@/types/battle-grid';
-import type { MaterialId, TerrainBattle, TerrainScene } from '@/types/terrain';
+import { edgeCellsOf, edgeSegment, edgesOfCell } from '@/lib/utils/battle/grid/obstacles/edge-keys';
+import { connectedEdgePath, edgesBetween } from '@/lib/utils/battle/grid/obstacles/edge-path';
+import { distToSegment } from '@/lib/utils/common/geometry/segment';
+import type { GridKind, GridPoint } from '@/types/battle/grid';
+import type { MaterialId, TerrainBattle, TerrainScene } from '@/types/maps/terrain';
 
 export type CellOverride = MaterialId | 'none';
 

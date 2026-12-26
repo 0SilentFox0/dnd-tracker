@@ -1,4 +1,4 @@
-import { INGREDIENT_NAME_MAX } from '@/lib/constants/spell-ingredients';
+import { INGREDIENT_NAME_MAX } from '@/lib/constants/spells/ingredients';
 import {
     defaultFocus,
     type SpellIngredient,

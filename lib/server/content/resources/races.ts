@@ -6,7 +6,7 @@ import 'server-only';
 import { getCachedRaces } from '@/lib/cache/reference-data';
 import { ReferenceKind } from '@/lib/cache/tags';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { raceColorAt } from '@/lib/constants/race-colors';
+import { raceColorAt } from '@/lib/constants/content/race-colors';
 import { prisma } from '@/lib/db';
 import { createRaceSchema, updateRaceSchema } from '@/lib/schemas';
 import {
@@ -24,7 +24,7 @@ import { raceNameTaken } from '@/lib/server/races/race-name';
 import { updateRaceCascade } from '@/lib/server/races/update-race';
 import { readAbilities } from '@/lib/utils/abilities/read';
 import { abilitiesJson, withAbilityIssues } from '@/lib/utils/abilities/read';
-import { toInputJson } from '@/lib/utils/common/json';
+import { toInputJson } from '@/lib/utils/common/records/json';
 import { toRace } from '@/lib/utils/races/to-race';
 import { SYSTEM_CONTENT_COLUMNS as columns } from '@/lib/utils/rules/systems/content-columns';
 

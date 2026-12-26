@@ -13,7 +13,7 @@ import {
 } from '@/lib/server/battle-maps/map-files';
 import { getCampaignPlan } from '@/lib/server/billing/entitlements';
 import { limitsOf } from '@/lib/utils/billing/plan';
-import { asRecord } from '@/lib/utils/common/json';
+import { asRecord } from '@/lib/utils/common/records/json';
 
 export type MapCopySkipReason =
     | 'exists'

@@ -25,7 +25,7 @@ import type {
     PercentileCastDetails,
 } from '@/systems/wfrp/rules/percentile/details';
 import { ACTION_SLOT } from '@/systems/wfrp/rules/slots';
-import type { ActionResultFx } from '@/types/battle-scene';
+import type { ActionResultFx } from '@/types/battle/scene';
 
 const atk = (attack: PercentileAttackDetails) => ACTION_SLOT.write({ attack });
 

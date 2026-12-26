@@ -7,7 +7,7 @@ import { svgPoint } from './svg-point';
 
 import { usePointerDrag } from '@/lib/hooks/common';
 import { unitOf } from '@/lib/utils/battle/grid';
-import type { MapArtLight } from '@/types/battle-map';
+import type { MapArtLight } from '@/types/maps/battle-map';
 
 interface Props {
     lights: MapArtLight[];

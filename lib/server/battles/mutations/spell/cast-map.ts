@@ -1,4 +1,4 @@
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import type { CastPlan } from '@/lib/server/battles/mutations/spell/cast-types';
 import type { Rng } from '@/lib/utils/abilities/engine/core/types';
 import { FOG_DEFAULT_VISION_RADIUS } from '@/lib/utils/battle/fog/constants';
@@ -11,21 +11,21 @@ import { spellMapEffects } from '@/lib/utils/battle/spell/map-effects';
 import {
     castingAbilityOf,
     spellSaveDc,
-} from '@/lib/utils/battle/spell/save-dc';
+} from '@/lib/utils/battle/spell/numbers/save-dc';
 import { spellTerrainEffects } from '@/lib/utils/battle/spell/terrain-effects';
-import { tagCastCarried } from '@/lib/utils/battle/spell/zone-carry';
-import { burnByCast } from '@/lib/utils/battle/spell/zone-dissipate';
+import { tagCastCarried } from '@/lib/utils/battle/spell/zones/carry';
+import { burnByCast } from '@/lib/utils/battle/spell/zones/dissipate';
 import {
     spellZoneHazard,
     zoneIdOf,
-} from '@/lib/utils/battle/spell/zone-hazard';
+} from '@/lib/utils/battle/spell/zones/hazard';
 import type { CastSpellResult } from '@/lib/utils/battle/types/spell-process';
 import {
     battleMapEffectsOf,
     worldTravelOf,
 } from '@/lib/utils/spells/model/execution';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 import type { LogLine } from '@/types/text';
 
 /** What the cast leaves on the map, in order: its zone, created terrain, fog and light effects, then what its fire burns away. */

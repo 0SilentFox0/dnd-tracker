@@ -6,12 +6,12 @@ import { useTranslations } from 'next-intl';
 import { AiPanel, AiProposalCard, AiResizeHandle } from '@/components/ai';
 import { AssistantReview } from '@/components/ai/assistant/AssistantReview';
 import { SideSheet } from '@/components/ui/side-sheet';
-import type { AiThreadMode } from '@/lib/constants/ai';
+import type { AiThreadMode } from '@/lib/constants/platform/ai';
 import { useAiPanelWidth,type useAiProposals } from '@/lib/hooks/ai';
 import { DESKTOP_QUERY, useMediaQuery } from '@/lib/hooks/common';
 import { openerOrBar } from '@/lib/utils/scenario/sheet-focus';
 import type { AiFocus } from '@/types/ai';
-import type { ScenarioPage } from '@/types/scenario';
+import type { ScenarioPage } from '@/types/campaign/scenario';
 
 type Props = {
     campaignId: string;

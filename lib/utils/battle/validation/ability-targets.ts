@@ -15,14 +15,14 @@ import {
     isHostile,
     modeTargetHiddenText,
 } from '@/lib/utils/battle/modes/engine';
-import { canInteract } from '@/lib/utils/battle/participant/off-map';
+import { canInteract } from '@/lib/utils/battle/participant/presence/off-map';
 import { BattleRuleError, ruleErrorOf } from '@/lib/utils/battle/store/errors';
 import { REJECT } from '@/lib/utils/battle/store/reject';
 import { bonusTargetSide, needsBonusTarget } from '@/lib/utils/battle/view';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 export const abilityMaxTargets = (a: ResolvedAbility): number =>
     a.maxTargets ?? 1;

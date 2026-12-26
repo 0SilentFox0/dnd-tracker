@@ -4,16 +4,16 @@ import type { z } from 'zod';
 import {
     reorderTracksSchema,
     trackUploadRequestSchema,
-} from '@/lib/schemas/music';
+} from '@/lib/schemas/campaign/music';
 import { assertTrackRoom } from '@/lib/server/audio/track-store';
-import { runContentOperation } from '@/lib/server/content/operation-service';
-import { createTrackUploadTicket } from '@/lib/supabase/battle-music-storage';
-import type { Actor } from '@/lib/utils/api/actor';
-import { errorResponse } from '@/lib/utils/api/api-response';
-import { withDM } from '@/lib/utils/api/as-dm';
-import { handleApiError } from '@/lib/utils/api/error-handler';
-import { parseBody } from '@/lib/utils/api/parse-body';
-import { limitUploadTicket } from '@/lib/utils/api/upload-limit';
+import { runContentOperation } from '@/lib/server/content/operations/service';
+import { createTrackUploadTicket } from '@/lib/supabase/storage/battle-music-storage';
+import type { Actor } from '@/lib/utils/api/access/actor';
+import { withDM } from '@/lib/utils/api/access/as-dm';
+import { parseBody } from '@/lib/utils/api/request/parse-body';
+import { limitUploadTicket } from '@/lib/utils/api/request/upload-limit';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
+import { handleApiError } from '@/lib/utils/api/response/error-handler';
 import { validateTrackFile } from '@/lib/utils/audio/track-file';
 
 export async function issueUploadTicketHandler(

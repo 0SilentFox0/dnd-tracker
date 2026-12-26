@@ -48,11 +48,11 @@ import { isLocalDevDatabaseEnv } from '@/lib/server/test-support/local-db';
 import {
     getLocationPageHandler,
     putLocationPageHandler,
-} from '@/lib/server/world/location-page-handlers';
-import { getWorldMapHandler } from '@/lib/server/world/map-handlers';
-import { updateWorldMarkerHandler } from '@/lib/server/world/marker-handlers';
-import { travelHandler } from '@/lib/server/world/travel-handlers';
-import { viewHandler } from '@/lib/server/world/view-handlers';
+} from '@/lib/server/world/location/page-handlers';
+import { getWorldMapHandler } from '@/lib/server/world/map/handlers';
+import { updateWorldMarkerHandler } from '@/lib/server/world/map/marker-handlers';
+import { viewHandler } from '@/lib/server/world/map/view-handlers';
+import { travelHandler } from '@/lib/server/world/travel/handlers';
 
 const C = W.campaign;
 

@@ -7,12 +7,12 @@ import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 import { useAttackTargets } from '@/lib/hooks/battle/attack/useAttackTargets';
 import { useAttackWizard } from '@/lib/hooks/battle/attack/useAttackWizard';
 import { useQuickAttack } from '@/lib/hooks/battle/attack/useQuickAttack';
-import { createCellStore } from '@/lib/hooks/battle/scene/cell-store';
-import { createMapHoverSource } from '@/lib/hooks/battle/scene/map-hover';
+import { createCellStore } from '@/lib/hooks/battle/scene/map/cell-store';
+import { createMapHoverSource } from '@/lib/hooks/battle/scene/map/hover';
 import { testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import { deriveMapScene } from '@/lib/utils/battle/interaction';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
-import type { GridPoint } from '@/types/battle-grid';
+import type { GridPoint } from '@/types/battle/grid';
 
 afterEach(cleanup);
 

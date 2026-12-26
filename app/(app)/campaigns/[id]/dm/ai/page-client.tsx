@@ -8,7 +8,7 @@ import { RestApiPanel } from '@/components/ai/settings/RestApiPanel';
 import { TokensPanel } from '@/components/ai/settings/TokensPanel';
 import { HudPage, HudPageHeader } from '@/components/hud/page';
 import { Disclosure } from '@/components/ui/disclosure';
-import { API_TOKEN_SCOPES, CONTENT_SCOPES } from '@/lib/constants/ai';
+import { API_TOKEN_SCOPES, CONTENT_SCOPES } from '@/lib/constants/platform/ai';
 
 export function DmAiPageClient({
     campaignId,

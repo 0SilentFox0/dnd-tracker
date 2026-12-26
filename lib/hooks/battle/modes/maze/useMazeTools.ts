@@ -22,19 +22,19 @@ import { ParticipantSide, ParticipantSourceType } from '@/lib/constants/battle';
 import {
     useBattleSceneActions,
     useBattleSceneData,
-} from '@/lib/hooks/battle/scene/useBattleScene';
+} from '@/lib/hooks/battle/scene/context/useBattleScene';
 import { useEscape } from '@/lib/hooks/common';
 import {
     illusionGroups,
     illusionPairs,
-} from '@/lib/utils/battle/modes/maze/illusion';
+} from '@/lib/utils/battle/modes/maze/visibility/illusion';
 import type { MazeActionData } from '@/types/api';
 import type {
     GridPoint,
     IllusionGroup,
     IllusionPair,
     MazeConfig,
-} from '@/types/battle-grid';
+} from '@/types/battle/grid';
 
 export type {
     MazeEdgeStroke,

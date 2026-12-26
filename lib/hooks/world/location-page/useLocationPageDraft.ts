@@ -7,17 +7,17 @@ import { useQueryClient } from '@tanstack/react-query';
 import { worldKeys } from '../keys';
 import { LOCATION_SUBJECTS } from './subjects';
 
-import { LOCATION_AUTOSAVE_MS } from '@/lib/constants/world';
-import { useVersionedDraft } from '@/lib/hooks/common/useVersionedDraft';
-import type { WorldMapDetail } from '@/types/world';
+import { LOCATION_AUTOSAVE_MS } from '@/lib/constants/campaign/world';
+import { useVersionedDraft } from '@/lib/hooks/common/save/useVersionedDraft';
+import type { WorldMapDetail } from '@/types/campaign/world';
 import type {
     LocationPage,
     LocationPageResponse,
     LocationPageSaveResponse,
     LocationSubjectRef,
-} from '@/types/world-location';
+} from '@/types/campaign/world-location';
 
-export type { DraftState as LocationDraftState } from '@/lib/hooks/common/useVersionedDraft';
+export type { DraftState as LocationDraftState } from '@/lib/hooks/common/save/useVersionedDraft';
 
 export type LocationDraftValues = Pick<
     LocationPage,

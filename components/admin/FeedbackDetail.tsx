@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 
 import { Button } from '@/components/ui/button';
-import { FEEDBACK_STATUSES } from '@/lib/constants/feedback';
+import { FEEDBACK_STATUSES } from '@/lib/constants/platform/feedback';
 import type { useAdminFeedback } from '@/lib/hooks/feedback';
 
 type Board = ReturnType<typeof useAdminFeedback>;

@@ -2,7 +2,7 @@ import type { Ruleset } from './schema';
 import { ALL_SECTIONS } from './section-registry';
 import { parseSection } from './sections';
 
-import { isRecord } from '@/lib/utils/common/is-record';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 
 const HIDDEN = Object.entries(ALL_SECTIONS)
     .filter(([, section]) => section.playerHidden)

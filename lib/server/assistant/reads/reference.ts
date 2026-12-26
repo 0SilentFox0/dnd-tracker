@@ -8,12 +8,12 @@ import {
     getCachedSpells,
     getCachedUnits,
 } from '@/lib/cache/reference-data';
-import { AI_LIMITS } from '@/lib/constants/ai';
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { AI_LIMITS } from '@/lib/constants/platform/ai';
 import { prisma } from '@/lib/db';
 import type { Locale } from '@/lib/i18n/config';
-import { getTranslator } from '@/lib/i18n/translator';
-import { loadRules } from '@/lib/server/campaigns/rules';
+import { getTranslator } from '@/lib/i18n/translate/translator';
+import { loadRules } from '@/lib/server/campaigns/rules/rules';
 import { ContentError } from '@/lib/server/content/errors';
 import { systemServerOf } from '@/lib/server/systems/lookup';
 import {

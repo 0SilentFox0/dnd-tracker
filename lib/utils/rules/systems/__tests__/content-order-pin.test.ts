@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { CONTENT_KINDS } from '@/lib/constants/content-kinds';
+import { CONTENT_KINDS } from '@/lib/constants/content/kinds';
 import { BUNDLE_TABLES } from '@/lib/server/templates/bundle';
 import { SYNC_TABLE_SCOPES } from '@/lib/utils/rules/systems/content-tables';
 

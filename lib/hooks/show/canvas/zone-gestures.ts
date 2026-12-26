@@ -1,10 +1,10 @@
 import type { Point } from './layer-gestures';
 
-import { POLY_POINTS_MAX } from '@/lib/constants/show';
+import { POLY_POINTS_MAX } from '@/lib/constants/media/show';
 import { zoneFromDrag } from '@/lib/utils/show/layers/geometry';
 import { newLayerId } from '@/lib/utils/show/layers/ids';
 import { zoneBounds } from '@/lib/utils/show/layers/zones';
-import type { EffectKind, SlideLayer, Zone, ZoneShape } from '@/types/show-layers';
+import type { EffectKind, SlideLayer, Zone, ZoneShape } from '@/types/media/show-layers';
 
 export const POLY_CLOSE_PX = 10;
 

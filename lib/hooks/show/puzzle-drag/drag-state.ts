@@ -1,4 +1,4 @@
-import type { PuzzleState } from '@/types/show';
+import type { PuzzleState } from '@/types/media/show';
 
 export interface DragState {
     id: string;

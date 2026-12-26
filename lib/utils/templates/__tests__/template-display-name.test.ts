@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { CampaignKind, CampaignVisibility } from '@/lib/constants/campaigns';
+import { CampaignKind, CampaignVisibility } from '@/lib/constants/campaign/campaigns';
 import {
     DEFAULT_TEMPLATE_KEY,
     templateDisplayName,

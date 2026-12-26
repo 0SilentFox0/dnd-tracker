@@ -7,13 +7,13 @@ import { type MediaHandle, useDriftSync } from './useDriftSync';
 import {
     YOUTUBE_NOCOOKIE_HOST,
     YOUTUBE_PLAYER_PX,
-} from '@/lib/constants/music';
+} from '@/lib/constants/media/music';
 import {
     loadYoutubeIframeApi,
     YT_STATE,
     type YtPlayer,
 } from '@/lib/utils/audio/youtube-iframe-api';
-import type { BattleAudioState } from '@/types/audio';
+import type { BattleAudioState } from '@/types/media/audio';
 
 const TAP_HINT_AFTER_MS = 3_000;
 

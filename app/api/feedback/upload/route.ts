@@ -5,12 +5,12 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
     feedbackUploadSchema,
     isFeedbackImageType,
-} from '@/lib/schemas/feedback';
+} from '@/lib/schemas/account/feedback';
 import { createFeedbackUploadTicket } from '@/lib/server/feedback/storage';
-import { errorResponse, privateJson } from '@/lib/utils/api/api-response';
-import { handleApiError } from '@/lib/utils/api/error-handler';
-import { parseBody } from '@/lib/utils/api/parse-body';
-import { limitUploadTicket } from '@/lib/utils/api/upload-limit';
+import { parseBody } from '@/lib/utils/api/request/parse-body';
+import { limitUploadTicket } from '@/lib/utils/api/request/upload-limit';
+import { errorResponse, privateJson } from '@/lib/utils/api/response/api-response';
+import { handleApiError } from '@/lib/utils/api/response/error-handler';
 
 export const dynamic = 'force-dynamic';
 

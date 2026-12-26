@@ -5,7 +5,7 @@ import { flatSlots } from './diff-dumps';
 import type { RowCounts } from './row-counts';
 
 import { prisma } from '@/lib/db';
-import { stableStringify } from '@/lib/utils/common/stable-stringify';
+import { stableStringify } from '@/lib/utils/common/records/stable-stringify';
 
 const VOLATILE: ReadonlyArray<[RegExp, string]> = [
     [/\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z/g, '<time>'],

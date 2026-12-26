@@ -6,7 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import type { EntryMode } from './useTerrainEntryFlow';
 
 import { getTerrainScene } from '@/lib/api/terrain';
-import { SETTLEMENT_MARKER_ICONS } from '@/lib/constants/world';
+import { SETTLEMENT_MARKER_ICONS } from '@/lib/constants/campaign/world';
 import { terrainKeys } from '@/lib/hooks/terrain/keys';
 
 interface Args {

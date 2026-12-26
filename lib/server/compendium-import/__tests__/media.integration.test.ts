@@ -28,7 +28,7 @@ import { prismaImportRepository } from '../repository';
 import { confirmImport, previewImport } from '../service';
 
 import { prisma } from '@/lib/db';
-import { createCampaignFromBundle } from '@/lib/server/campaigns/create-campaign';
+import { createCampaignFromBundle } from '@/lib/server/campaigns/lifecycle/create-campaign';
 
 const userId = randomUUID(),
     name = `ImportImages ${userId}`,

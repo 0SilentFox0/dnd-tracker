@@ -1,4 +1,4 @@
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import {
     collectModifiers,
     type DiceBonus,
@@ -14,9 +14,9 @@ import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
 import { effectName } from '@/lib/utils/battle/common/terms';
 import { seesFrightSource } from '@/lib/utils/battle/conditions/frightened';
 import { conditionSourceIds } from '@/lib/utils/battle/conditions/query';
-import { isAdjacentAttack } from '@/lib/utils/battle/grid/adjacent-attack';
 import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
-import * as reachCheck from '@/lib/utils/battle/grid/reach-check';
+import { isAdjacentAttack } from '@/lib/utils/battle/grid/reach/adjacent-attack';
+import * as reachCheck from '@/lib/utils/battle/grid/reach/reach-check';
 import { uniqueLines } from '@/lib/utils/battle/log/lines';
 import { creatureTypeIn } from '@/lib/utils/battle/participant/creature-type';
 import type { RuleSystemProficiency } from '@/lib/utils/battle/saves/types';
@@ -39,7 +39,7 @@ import type {
     BattleAttack,
     BattleParticipant,
 } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 import type { LogLine } from '@/types/text';
 
 /** The system-dependent inputs of an attack roll, passed in so this module never reads the registry (a d20 system file imports it). */

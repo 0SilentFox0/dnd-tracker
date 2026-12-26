@@ -1,5 +1,5 @@
-import type { BattleMapConfig } from '@/types/battle-grid';
-import type { ArtMapPatch } from '@/types/battle-map';
+import type { BattleMapConfig } from '@/types/battle/grid';
+import type { ArtMapPatch } from '@/types/maps/battle-map';
 
 const NOTHING = {
     walls: undefined,

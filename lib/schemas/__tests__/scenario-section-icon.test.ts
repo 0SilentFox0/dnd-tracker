@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { scenarioContentSchema } from '@/lib/schemas/scenario';
+import { scenarioContentSchema } from '@/lib/schemas/campaign/scenario';
 
 const content = (icon?: unknown) => ({
     legend: [],

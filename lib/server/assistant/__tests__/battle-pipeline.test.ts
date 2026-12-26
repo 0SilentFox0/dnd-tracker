@@ -6,7 +6,7 @@ import type { ActionExecutionContext } from '@/lib/server/assistant/types';
 import { executeBattleOperation } from '@/lib/server/battles/execute-battle-operation';
 import { runBattleMutation } from '@/lib/server/battles/run-mutation';
 import { ContentError } from '@/lib/server/content/errors';
-import type { Actor } from '@/lib/utils/api/actor';
+import type { Actor } from '@/lib/utils/api/access/actor';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { mazeMap } from '@/lib/utils/battle/modes/maze/__tests__/fixtures';
 import type {
@@ -20,7 +20,7 @@ const registry = vi.hoisted(() => ({
     definition: {} as RunBattleMutationOptions<unknown>,
 }));
 
-vi.mock('@/lib/server/battles/operations', () => ({
+vi.mock('@/lib/server/battles/operations/operations', () => ({
     getBattleOperation: async () => registry.definition,
 }));
 
@@ -138,8 +138,8 @@ beforeEach(() => {
 describe('shared battle operation pipeline', () => {
     it('real next-turn definition preserves HTTP delta, events and actor result refs', async () => {
         const { getBattleOperation } = await vi.importActual<
-            typeof import('@/lib/server/battles/operations')
-        >('@/lib/server/battles/operations');
+            typeof import('@/lib/server/battles/operations/operations')
+        >('@/lib/server/battles/operations/operations');
 
         registry.definition = {
             ...(await getBattleOperation('next-turn', {

@@ -1,5 +1,5 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import type { SpellRequestData } from '@/lib/schemas/battles';
+import type { SpellRequestData } from '@/lib/schemas/battle/battles';
 import type {
     Resolution,
     Spellcast,
@@ -7,15 +7,15 @@ import type {
 } from '@/lib/server/battles/mutations/spell/cast-types';
 import { findParticipant } from '@/lib/utils/abilities/engine/core/participants';
 import { evaluateCondition } from '@/lib/utils/abilities/registry/conditions';
-import { adjacencyOf } from '@/lib/utils/battle/grid/adjacency';
+import { feetToCells } from '@/lib/utils/battle/grid/areas/template';
 import {
     cellDistance,
     gridOf,
     inBounds,
 } from '@/lib/utils/battle/grid/geometry';
-import { feetToCells } from '@/lib/utils/battle/grid/template';
+import { adjacencyOf } from '@/lib/utils/battle/grid/reach/adjacency';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
-import { canInteract } from '@/lib/utils/battle/participant/off-map';
+import { canInteract } from '@/lib/utils/battle/participant/presence/off-map';
 import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import {
     cellPushOf,
@@ -23,8 +23,8 @@ import {
     inputDiceOf,
     teleportSelfOf,
 } from '@/lib/utils/battle/spell/cast/effect-queries';
-import { passengerAdjacent } from '@/lib/utils/battle/spell/cast/move-self';
-import { casterSpellDice } from '@/lib/utils/battle/spell/caster-dice';
+import { passengerAdjacent } from '@/lib/utils/battle/spell/cast/movement/move-self';
+import { casterSpellDice } from '@/lib/utils/battle/spell/numbers/caster-dice';
 import {
     pacifiedBlock,
     resolveSpellTargets,
@@ -40,7 +40,7 @@ import { rngOf } from '@/lib/utils/common/rng';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { BattleParticipant } from '@/types/battle';
-import type { GridPoint } from '@/types/battle-grid';
+import type { GridPoint } from '@/types/battle/grid';
 
 const refOf = (spell: Spellcast) => ({
     ...spell,

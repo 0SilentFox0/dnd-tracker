@@ -1,11 +1,11 @@
 import type { PrismaClient } from '@prisma/client';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { CampaignRole } from '@/lib/constants/campaigns';
+import { CampaignRole } from '@/lib/constants/campaign/campaigns';
 import type { ActionExecutionContext } from '@/lib/server/assistant/types';
 import { ContentError } from '@/lib/server/content/errors';
 import { currentContentWrite } from '@/lib/server/content/write-context';
-import type { Actor } from '@/lib/utils/api/actor';
+import type { Actor } from '@/lib/utils/api/access/actor';
 
 export function assertExecutionScope(
     actor: Actor,

@@ -4,17 +4,16 @@
 //   rollback is only safe before any sync ran after linking (it restores the saved baseline)
 import { readFileSync } from 'node:fs';
 
-import { assertSeedTarget } from '../shared/seed-target';
+import '@/lib/utils/rules/systems/registry';
+import { prisma } from '@/lib/db';
+import { assertSeedTarget } from '@/scripts/shared/db-target/seed-target';
 import {
     applyLink,
     defaultBackupPath,
     planLink,
     rollbackLink,
-} from './lib/link-campaign';
-import { blockers, formatPlan } from './lib/link-report';
-
-import '@/lib/utils/rules/systems/registry';
-import { prisma } from '@/lib/db';
+} from '@/scripts/templates/lib/link/campaign';
+import { blockers, formatPlan } from '@/scripts/templates/lib/link/report';
 
 function flag(argv: string[], name: string): string | undefined {
     const i = argv.indexOf(name);

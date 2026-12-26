@@ -4,10 +4,10 @@ import 'server-only';
 import { invalidateAllReference } from '@/lib/cache/tags';
 import { prisma } from '@/lib/db';
 import type { Locale } from '@/lib/i18n/config';
-import { getTranslator } from '@/lib/i18n/translator';
-import type { SourceSyncApplyInput } from '@/lib/schemas/source-sync';
+import { getTranslator } from '@/lib/i18n/translate/translator';
+import type { SourceSyncApplyInput } from '@/lib/schemas/content/source-sync';
 import { assertCan } from '@/lib/server/content/access';
-import { CONTENT_OPERATIONS } from '@/lib/server/content/operations';
+import { CONTENT_OPERATIONS } from '@/lib/server/content/operations/operations';
 import { withCampaignContentWrite } from '@/lib/server/content/write';
 import { afterContentCommit } from '@/lib/server/content/write-context';
 import {
@@ -21,13 +21,13 @@ import {
     layerOf,
     loadLayeredContext,
 } from '@/lib/server/templates/sync/layered';
-import type { Actor, ActorNeed } from '@/lib/utils/api/actor';
-import { localeOrRequest } from '@/lib/utils/api/translate-error';
+import type { Actor, ActorNeed } from '@/lib/utils/api/access/actor';
+import { localeOrRequest } from '@/lib/utils/api/response/translate-error';
 import type {
     SourceApplyResult,
     SourceDiff,
     SourceSyncScope,
-} from '@/types/campaigns';
+} from '@/types/campaign/campaigns';
 
 const APPLY_TX_OPTIONS = { timeout: 60_000, maxWait: 10_000 };
 

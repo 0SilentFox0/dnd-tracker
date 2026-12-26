@@ -13,7 +13,7 @@ import { useUnitProfileDraft } from '@/lib/hooks/units';
 import type {
     UnitProfileResponse,
     UnitProfileValues,
-} from '@/types/unit-profile';
+} from '@/types/content/unit-profile';
 
 export type UnitProfileState = ProfileState<UnitProfileValues>;
 

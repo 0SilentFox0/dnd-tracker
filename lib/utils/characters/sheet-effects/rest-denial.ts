@@ -1,7 +1,7 @@
 import { readSheetEffects } from './read';
 import type { SheetEffectEntry } from './schema';
 
-import { isRecord } from '@/lib/utils/common/is-record';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 
 const NO_REST_FLAG = 'noRestBenefit';
 

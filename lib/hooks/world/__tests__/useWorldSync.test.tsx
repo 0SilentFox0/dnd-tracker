@@ -12,7 +12,7 @@ import type {
     WorldNote,
     WorldView,
     WorldViewEvent,
-} from '@/types/world';
+} from '@/types/campaign/world';
 
 const channel = vi.hoisted(() => ({
     name: null as string | null,

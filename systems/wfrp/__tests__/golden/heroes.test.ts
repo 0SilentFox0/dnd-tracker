@@ -20,7 +20,7 @@ import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 
 // the career class of a pack row is known by its translated name
-vi.unmock('@/lib/i18n/translator');
+vi.unmock('@/lib/i18n/translate/translator');
 vi.mock('next/cache', () => ({
     unstable_cache: <T>(load: T) => load,
     revalidateTag: () => {},

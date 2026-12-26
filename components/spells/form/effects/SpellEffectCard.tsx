@@ -14,7 +14,7 @@ import { FieldErrors } from '@/components/abilities/editor/FieldErrors';
 import { EffectCard } from '@/components/abilities/flow/EffectCard';
 import { useAbilityText } from '@/lib/hooks/abilities';
 import { useAbilityComposition } from '@/lib/hooks/abilities/useAbilityComposition';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { newEffect } from '@/lib/utils/abilities/editor';
 import type { Effect, EffectKind } from '@/lib/utils/abilities/schema';
 import {

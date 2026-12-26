@@ -5,10 +5,10 @@ const h = vi.hoisted(() => ({
     removeFile: vi.fn(),
 }));
 
-vi.mock('@/lib/supabase/copy-object', () => ({
+vi.mock('@/lib/supabase/storage/copy-object', () => ({
     copyStorageObject: h.copyObject,
 }));
-vi.mock('@/lib/supabase/battle-music-storage', () => ({
+vi.mock('@/lib/supabase/storage/battle-music-storage', () => ({
     removeTrackFile: h.removeFile,
     trackPathOwnedBy: (path: string, owner: string) =>
         path.startsWith(`${owner}/`),

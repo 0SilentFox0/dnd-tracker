@@ -24,7 +24,7 @@ import { gridOf } from '@/lib/utils/battle/grid/geometry';
 import { footprintSizeOf } from '@/lib/utils/battle/grid/occupancy';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
+import type { BattleMapConfig, GridPoint } from '@/types/battle/grid';
 
 function flightPath(
     map: BattleMapConfig,

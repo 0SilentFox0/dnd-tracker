@@ -2,7 +2,7 @@ import { UnitProfileEditor } from './UnitProfileEditor';
 import { UnitStatblockFields } from './UnitStatblockFields';
 
 import type { UnitFormFieldsState } from '@/lib/hooks/units/form';
-import type { Translator } from '@/lib/i18n/translator';
+import type { Translator } from '@/lib/i18n/translate/translator';
 
 export function UnitLoreTab({
     campaignId,

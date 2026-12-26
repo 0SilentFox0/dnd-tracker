@@ -5,7 +5,7 @@ import {
     type SpellDefinition,
     type SpellEffect,
 } from '@/lib/server/systems/kit/compendium';
-import { isRecord } from '@/lib/utils/common/is-record';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 import {
     durationRounds,
     spellRange,

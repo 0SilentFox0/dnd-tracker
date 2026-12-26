@@ -16,10 +16,9 @@ vi.mock('@upstash/ratelimit', () => ({
 vi.mock('@/lib/redis', () => ({ getRedisClient: vi.fn() }));
 vi.mock('@/lib/ops/metrics', () => ({ incr: vi.fn() }));
 
-import { checkRateLimit } from '../rate-limit';
-
 import { incr } from '@/lib/ops/metrics';
 import { getRedisClient } from '@/lib/redis';
+import { checkRateLimit } from '@/lib/utils/api/request/rate-limit';
 
 afterEach(() => {
     vi.unstubAllEnvs();

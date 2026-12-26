@@ -30,10 +30,10 @@ vi.mock('@/lib/server/sessions/service', () => ({
     endIdleSessions: m.sessions,
 }));
 vi.mock('@/lib/server/ops/rollup', () => ({ rollupAndPrune: m.rollup }));
-vi.mock('@/lib/server/world/location-file-sweep', () => ({
+vi.mock('@/lib/server/world/location/file-sweep', () => ({
     sweepAllOrphanLocationFiles: m.locations,
 }));
-vi.mock('@/lib/server/world/terrain-file-sweep', () => ({
+vi.mock('@/lib/server/world/location/terrain-file-sweep', () => ({
     sweepAllOrphanTerrainFiles: m.terrain,
 }));
 vi.mock('@/lib/server/units/profile-file-sweep', () => ({

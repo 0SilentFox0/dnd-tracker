@@ -11,7 +11,7 @@ import { OverlayImage } from './OverlayImage';
 import { RevealMasks } from './RevealMasks';
 
 import { bucketOf } from '@/lib/utils/show/layers/draft-layers';
-import type { SlideLayer } from '@/types/show-layers';
+import type { SlideLayer } from '@/types/media/show-layers';
 
 export function SlideLayers({
     layers,

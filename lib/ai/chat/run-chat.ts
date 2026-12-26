@@ -11,24 +11,24 @@ import {
 } from 'ai';
 
 import 'server-only';
+import { compactToolOutputs } from '@/lib/ai/chat/compact';
+import { recoveredState } from '@/lib/ai/chat/recovered-state';
 import { withTransientRetry } from '@/lib/ai/chat/retry-model';
 import { createRunSignal } from '@/lib/ai/chat/run-signal';
-import { compactToolOutputs } from '@/lib/ai/compact';
 import { buildInstructions } from '@/lib/ai/context/prompt';
-import { AiKeyUnreadableError, loadApiKey } from '@/lib/ai/credentials';
 import { aiErrorMessage } from '@/lib/ai/errors';
-import { createModel } from '@/lib/ai/providers';
-import { recoveredState } from '@/lib/ai/recovered-state';
+import { AiKeyUnreadableError, loadApiKey } from '@/lib/ai/provider/credentials';
+import { createModel } from '@/lib/ai/provider/providers';
 import { appendMessage, loadMessages, loadThread } from '@/lib/ai/threads';
 import { toAiSdkTools } from '@/lib/ai/tools';
+import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
     AI_LIMITS,
     AI_SCENARIO_READ_TOOLS,
     API_TOKEN_SCOPES,
-} from '@/lib/constants/ai';
-import { API_ERRORS } from '@/lib/constants/api-errors';
-import { getRequestLocale } from '@/lib/i18n/request-locale';
-import { getTranslator } from '@/lib/i18n/translator';
+} from '@/lib/constants/platform/ai';
+import { getRequestLocale } from '@/lib/i18n/locale/request-locale';
+import { getTranslator } from '@/lib/i18n/translate/translator';
 import { chatCaller } from '@/lib/server/assistant/caller';
 import {
     beginAssistantRun,
@@ -37,11 +37,11 @@ import {
     recordAssistantRunUsage,
     releaseAssistantRun,
     RUN_GRACE_MS,
-} from '@/lib/server/assistant/runs';
+} from '@/lib/server/assistant/execution/runs';
 import { ContentError } from '@/lib/server/content/errors';
-import { errorResponse } from '@/lib/utils/api/api-response';
-import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/cache-headers';
-import { translateErrorBody } from '@/lib/utils/api/translate-error';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
+import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/response/cache-headers';
+import { translateErrorBody } from '@/lib/utils/api/response/translate-error';
 import { publicToolData } from '@/lib/utils/common/public-tool-data';
 import type {
     AiFocus,

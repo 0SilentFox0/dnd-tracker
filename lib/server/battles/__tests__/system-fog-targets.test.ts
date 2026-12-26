@@ -16,7 +16,7 @@ import {
     VEIL,
     withEffect,
 } from '@/lib/server/battles/mutations/spell/__tests__/fog-fixtures';
-import { mutateSystemOperation } from '@/lib/server/battles/system-operations';
+import { mutateSystemOperation } from '@/lib/server/battles/operations/system-operations';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { parseRules, type Ruleset } from '@/lib/utils/rules/schema';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';

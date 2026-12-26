@@ -7,8 +7,8 @@ import { pruneExpiredMapEffects } from '@/lib/utils/battle/fog/sensors';
 import { spellMapEffects } from '@/lib/utils/battle/spell/map-effects';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import type { BattleMapEffect } from '@/lib/utils/spells/model/map-effects';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapEffect } from '@/lib/utils/spells/model/fields/map-effects';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const map: BattleMapConfig = {
     cols: 20,

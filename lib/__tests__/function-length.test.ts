@@ -5,8 +5,8 @@ import {
     FUNCTION_LENGTH_FILE,
     functionLengthProblems,
     functionLengths,
-} from '@/scripts/shared/function-length';
-import { readCountsFile } from '@/scripts/shared/ratchet-growth';
+} from '@/scripts/shared/ratchets/function-length';
+import { readCountsFile } from '@/scripts/shared/ratchets/growth';
 
 const body = (n: number) => Array(n).fill('    x();').join('\n');
 

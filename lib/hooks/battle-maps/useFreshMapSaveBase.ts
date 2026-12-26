@@ -5,7 +5,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { battleMapKeys } from './keys';
 
 import { getBattleMap } from '@/lib/api/battle-maps';
-import type { BattleMapInput, BattleMapSaveInput } from '@/lib/schemas/battle-maps';
+import type { BattleMapInput, BattleMapSaveInput } from '@/lib/schemas/maps/battle-maps';
 
 /** Builds a save base from the server copy of a map, so `expectedVersion` is never stale and host drafts are not committed. */
 export function useFreshMapSaveBase(campaignId: string) {

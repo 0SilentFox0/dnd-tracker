@@ -13,9 +13,9 @@ import { DEFAULT_SCENE_THUMB,sceneCover } from '@/lib/utils/scenario/cover';
 import { groupIndex } from '@/lib/utils/scenario/index-groups';
 import { sectionNumber } from '@/lib/utils/scenario/numbering';
 import { type PlayedLookup, sectionDone } from '@/lib/utils/scenario/reveal';
-import { sectionIcon } from '@/lib/utils/scenario/section-icon';
-import { scrollToSection } from '@/lib/utils/scenario/section-scroll';
-import type { ScenarioPage } from '@/types/scenario';
+import { sectionIcon } from '@/lib/utils/scenario/sections/section-icon';
+import { scrollToSection } from '@/lib/utils/scenario/sections/section-scroll';
+import type { ScenarioPage } from '@/types/campaign/scenario';
 
 type Props = {
     campaignId: string;

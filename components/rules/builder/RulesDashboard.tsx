@@ -18,7 +18,7 @@ import { RulesUnsavedStrip } from './RulesSaveBar';
 import { HudPage } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { buildRulesIndex, searchRules } from '@/lib/utils/rules/search-index';
+import { buildRulesIndex, searchRules } from '@/lib/utils/rules/builder/search-index';
 
 export function RulesDashboard() {
     const t = useTranslations('rulesBuilder');

@@ -61,7 +61,7 @@ import {
 } from '@/lib/constants/battle';
 import { CONTROLLED_BY_DM } from '@/lib/constants/characters';
 import { prisma } from '@/lib/db';
-import { currentLogKey } from '@/lib/i18n/legacy-log-keys';
+import { currentLogKey } from '@/lib/i18n/translate/legacy-log-keys';
 import {
     abilityActionSchema,
     attackBodySchema,
@@ -74,7 +74,7 @@ import {
     mazeMarkSchema,
     moveSchema,
     patchParticipantSchema,
-} from '@/lib/schemas/battles';
+} from '@/lib/schemas/battle/battles';
 import { createAbilityActionMutation } from '@/lib/server/battles/mutations/ability-action/ability-action-mutation';
 import { createAttackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
 import { auraZoneMutation } from '@/lib/server/battles/mutations/aura-zone/aura-zone-mutation';
@@ -100,11 +100,11 @@ import {
     unitControlMutation,
     unitControlSchema,
 } from '@/lib/server/battles/mutations/unit-control/unit-control-mutation';
+import { mutateSystemOperation } from '@/lib/server/battles/operations/system-operations';
 import { runBattleMutation } from '@/lib/server/battles/run-mutation';
 import { loadSpellsFromDb } from '@/lib/server/battles/spell/load-spells-db';
 import { loadBattle } from '@/lib/server/battles/store/load-battle';
 import { saveBattle } from '@/lib/server/battles/store/save-battle';
-import { mutateSystemOperation } from '@/lib/server/battles/system-operations';
 import { abilityLabel } from '@/lib/utils/abilities/build/resolve';
 import {
     auraKey,
@@ -120,7 +120,6 @@ import { isAreaTarget } from '@/lib/utils/abilities/schema/kinds';
 import { applyBattleDelta } from '@/lib/utils/battle/client/apply-delta';
 import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
 import { attackDamageParts } from '@/lib/utils/battle/damage/attack-parts';
-import { edgeBlocks, wallsOf } from '@/lib/utils/battle/grid/edges';
 import {
     cellDistance,
     cellKey,
@@ -130,8 +129,9 @@ import {
     neighbors,
     parseCellKey,
 } from '@/lib/utils/battle/grid/geometry';
+import { edgeBlocks, wallsOf } from '@/lib/utils/battle/grid/obstacles/edges';
+import { canStep } from '@/lib/utils/battle/grid/obstacles/walls';
 import { cellsOf } from '@/lib/utils/battle/grid/occupancy';
-import { canStep } from '@/lib/utils/battle/grid/walls';
 import {
     decodeEdges,
     encodeEdges,
@@ -161,22 +161,22 @@ import {
     MAZE_SCATTER_MIN_GAP,
     MAZE_STEPS_PER_TURN,
 } from '@/lib/utils/battle/modes/maze/constants';
-import { mazePlacementError } from '@/lib/utils/battle/modes/maze/placement';
+import { mazePlacementError } from '@/lib/utils/battle/modes/maze/movement/placement';
 import { MAZE_TEXTS } from '@/lib/utils/battle/modes/maze/texts';
-import { casterSpellDice } from '@/lib/utils/battle/spell/caster-dice';
+import { casterSpellDice } from '@/lib/utils/battle/spell/numbers/caster-dice';
 import { spellTargetingFor } from '@/lib/utils/battle/spell/spell-targeting';
 import { loadRecentEvents } from '@/lib/utils/battle/store';
 import { REJECT } from '@/lib/utils/battle/store/reject';
-import { checkVictoryConditions } from '@/lib/utils/battle/turn/victory';
+import { checkVictoryConditions } from '@/lib/utils/battle/turn/victory/victory';
 import { rollDiceList } from '@/lib/utils/common/dice';
-import { isRecord } from '@/lib/utils/common/is-record';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 import { mulberry32 } from '@/lib/utils/common/rng';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { ruleSystemByKey } from '@/lib/utils/rules/systems';
 import {
     carriesColumn,
     columnValueOf,
-} from '@/lib/utils/rules/systems/participant-columns';
+} from '@/lib/utils/rules/systems/columns/participant-columns';
 import { moduleVocab } from '@/lib/utils/rules/systems/vocab';
 import { spellEffects } from '@/lib/utils/spells/model/read';
 import { fullHeroSlots } from '@/scripts/shared/d20-row-data';

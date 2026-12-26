@@ -3,7 +3,7 @@ import {
     readBackstoryAvailability,
 } from './generate-backstory';
 
-import { handleApiError } from '@/lib/utils/api/error-handler';
+import { handleApiError } from '@/lib/utils/api/response/error-handler';
 import type { CampaignRouteContext } from '@/types/api';
 
 export async function GET(_request: Request, { params }: CampaignRouteContext) {

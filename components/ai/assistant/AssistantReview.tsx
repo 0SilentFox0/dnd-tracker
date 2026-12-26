@@ -7,7 +7,7 @@ import { AssistantIntentCard } from './AssistantIntentCard';
 import { AssistantQueue } from './AssistantQueue';
 
 import { Button } from '@/components/ui/button';
-import { ASSISTANT_PAGE_SIZES } from '@/lib/constants/ai';
+import { ASSISTANT_PAGE_SIZES } from '@/lib/constants/platform/ai';
 import { useAssistantIntents } from '@/lib/hooks/ai';
 
 type Queue = ReturnType<typeof useAssistantIntents>;

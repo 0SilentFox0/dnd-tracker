@@ -19,7 +19,7 @@ import { resolveSpellTargets } from '@/lib/utils/battle/spell/spell-targeting';
 import { resolveTargeting } from '@/lib/utils/battle/spell/targeting/values';
 import type { BattleSceneState } from '@/lib/utils/battle/store';
 import { advanceTurn } from '@/lib/utils/battle/turn';
-import { calculateInitiative } from '@/lib/utils/battle/turn/initiative';
+import { calculateInitiative } from '@/lib/utils/battle/turn/initiative/initiative';
 import type { UnitFromPrisma } from '@/lib/utils/battle/types/participant';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { packSpell } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';

@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
-import { moraleTriggerRolls } from '@/systems/morale/rules/trigger-rolls';
+import { moraleTriggerRolls } from '@/systems/morale/rules/check/trigger-rolls';
 import { MoraleLabel } from '@/systems/morale/ui/battle/MoraleLabel';
 import { MoralePanel } from '@/systems/morale/ui/battle/MoralePanel';
 

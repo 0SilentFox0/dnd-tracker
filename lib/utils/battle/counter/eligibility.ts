@@ -1,22 +1,22 @@
 import type { CounterOffer, InterruptSpell } from './types';
 
 import { isActive } from '@/lib/utils/abilities/engine/core/participants';
-import { poolLeft } from '@/lib/utils/abilities/engine/core/usage';
+import { poolLeft } from '@/lib/utils/abilities/engine/core/run/usage';
 import { reactionsOf } from '@/lib/utils/battle/actions/access';
 import { cellsOf, footprintDistance, isOnMap } from '@/lib/utils/battle/grid';
 import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import { gridOf } from '@/lib/utils/battle/grid/geometry';
-import { wallsAllowSight } from '@/lib/utils/battle/grid/sight';
+import { wallsAllowSight } from '@/lib/utils/battle/grid/reach/sight';
 import {
     controlledByDm,
     type DmIds,
-} from '@/lib/utils/battle/participant/control-ownership';
-import { isGrantLive } from '@/lib/utils/battle/spell/inline-grant';
-import { resolveChosenSlot } from '@/lib/utils/battle/spell/slot';
+} from '@/lib/utils/battle/participant/control/control-ownership';
+import { isGrantLive } from '@/lib/utils/battle/spell/source/inline-grant';
+import { resolveChosenSlot } from '@/lib/utils/battle/spell/source/slot';
 import type { Ruleset } from '@/lib/utils/rules';
 import { slotRestoreOrder } from '@/lib/utils/spells/slot-keys';
 import type { BattleParticipant, SpellGrant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 export interface CounterReactorsArgs {
     caster: BattleParticipant;

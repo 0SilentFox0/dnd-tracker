@@ -10,7 +10,7 @@ import { Prisma } from '@prisma/client';
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { isRecord } from '@/lib/utils/common/is-record';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 import {
     formatProgressPlan,
     planProgressRevert,
@@ -30,7 +30,7 @@ import {
     EXT_TX_OPTIONS,
 } from '@/scripts/db/lib/backfill-ext-db';
 import type { RawDb, RawTx } from '@/scripts/db/lib/raw-db';
-import { assertSeedTarget } from '@/scripts/shared/seed-target';
+import { assertSeedTarget } from '@/scripts/shared/db-target/seed-target';
 
 const KIND = 'skill-tree-progress';
 

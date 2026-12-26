@@ -1,7 +1,7 @@
 import { descriptionIssues, type Row } from './common';
 
 import '@/lib/utils/rules/systems/registry';
-import { ARTIFACT_RARITY_VALUES } from '@/lib/constants/artifacts';
+import { ARTIFACT_RARITY_VALUES } from '@/lib/constants/content/artifacts';
 import {
     ARMOUR_KINDS,
     GEAR_CATEGORIES,

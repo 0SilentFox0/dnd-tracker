@@ -9,9 +9,9 @@ import { PlanWhenField } from './PlanWhenField';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { SwitchField } from '@/components/ui/switch-field';
-import { PLAN_LIMITS } from '@/lib/constants/battle-plan';
+import { PLAN_LIMITS } from '@/lib/constants/battle/plan';
 import type { PlanRoster } from '@/lib/hooks/battles';
-import type { PlanTrigger } from '@/types/battle-plan';
+import type { PlanTrigger } from '@/types/battle/plan';
 
 export interface PlanTriggerFormProps {
     trigger: PlanTrigger;

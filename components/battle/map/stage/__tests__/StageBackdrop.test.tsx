@@ -6,7 +6,7 @@ import { StageBackdrop } from '../StageBackdrop';
 import { useStageArt } from '../useStageArt';
 
 import { paintCells } from '@/lib/utils/battle/look/paint';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 vi.mock('../../art/ArtCanvas', () => ({ ArtCanvas: () => <canvas data-art-canvas /> }));
 vi.mock('../../layers/MapBackground', () => ({ MapBackground: () => <div data-map-background /> }));

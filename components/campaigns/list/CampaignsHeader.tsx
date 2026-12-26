@@ -3,7 +3,7 @@ import { Compass, Plus } from 'lucide-react';
 
 import { JoinCampaignDialog } from '@/components/campaigns/join/JoinCampaignDialog';
 import { Button } from '@/components/ui/button';
-import type { Translator } from '@/lib/i18n/translator';
+import type { Translator } from '@/lib/i18n/translate/translator';
 import { SUBSCRIPTION_HREF } from '@/lib/utils/billing/upsell';
 
 export function CampaignsHeader({

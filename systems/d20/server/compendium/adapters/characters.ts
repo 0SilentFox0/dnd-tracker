@@ -17,7 +17,7 @@ import {
     issue,
     stableJson,
 } from '@/lib/server/systems/kit/compendium';
-import { array, num, object, str } from '@/lib/utils/common/json-read';
+import { array, num, object, str } from '@/lib/utils/common/records/json-read';
 import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 
 export const background: Adapter = (row, ctx) => {

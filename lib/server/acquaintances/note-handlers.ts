@@ -9,11 +9,11 @@ import {
 } from '@/lib/server/acquaintances/store';
 import { loadPlayedSections } from '@/lib/server/scenario/page-store';
 import { isAcquaintanceRevealed } from '@/lib/utils/acquaintances/visibility';
-import { errorResponse } from '@/lib/utils/api/api-response';
-import { withAccess } from '@/lib/utils/api/as-dm';
-import { parseBody } from '@/lib/utils/api/parse-body';
+import { withAccess } from '@/lib/utils/api/access/as-dm';
+import { parseBody } from '@/lib/utils/api/request/parse-body';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
 import { playedLookup } from '@/lib/utils/scenario/reveal';
-import type { AcquaintanceNoteView } from '@/types/acquaintances';
+import type { AcquaintanceNoteView } from '@/types/campaign/acquaintances';
 
 export function saveNoteHandler(
     req: Request,

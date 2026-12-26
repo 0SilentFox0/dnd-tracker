@@ -4,12 +4,12 @@ import { useTranslations } from 'next-intl';
 
 import { PagerNav } from '@/components/common/shell/PagerNav';
 import { ScenarioRichText } from '@/components/scenario/page/ScenarioRichText';
-import { ASSISTANT_PAGE_SIZES } from '@/lib/constants/ai';
+import { ASSISTANT_PAGE_SIZES } from '@/lib/constants/platform/ai';
 import { usePager } from '@/lib/hooks/common';
-import { addedMentionCount } from '@/lib/utils/scenario/ai-refs';
-import { describeLost, lostBlocks } from '@/lib/utils/scenario/block-inventory';
+import { addedMentionCount } from '@/lib/utils/scenario/ai/ai-refs';
+import { describeLost, lostBlocks } from '@/lib/utils/scenario/ai/block-inventory';
 import type { ScenarioAiOp } from '@/types/ai';
-import type { RichDoc, ScenarioRow } from '@/types/scenario';
+import type { RichDoc, ScenarioRow } from '@/types/campaign/scenario';
 
 type Op = Exclude<ScenarioAiOp, { op: 'createAcquaintance' }>;
 

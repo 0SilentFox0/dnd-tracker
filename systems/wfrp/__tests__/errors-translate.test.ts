@@ -1,12 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { translateErrorBody } from '@/lib/utils/api/translate-error';
+import { translateErrorBody } from '@/lib/utils/api/response/translate-error';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 
 // the global setup stubs the translator; this test needs the real catalogs
 const { getTranslator } = await vi.importActual<
-    typeof import('@/lib/i18n/translator')
->('@/lib/i18n/translator');
+    typeof import('@/lib/i18n/translate/translator')
+>('@/lib/i18n/translate/translator');
 
 describe('WFRP_ERRORS translation', () => {
     it('the server translator loads the wfrpErrors namespace', async () => {

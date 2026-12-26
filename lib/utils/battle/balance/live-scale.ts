@@ -3,7 +3,7 @@ import {
     ParticipantSide,
     ParticipantSourceType,
 } from '@/lib/constants/battle';
-import { LIVE_SCALE_STEP } from '@/lib/constants/battle-balance';
+import { LIVE_SCALE_STEP } from '@/lib/constants/battle/balance';
 import { clamp } from '@/lib/utils/common/clamp';
 import type { BattleParticipant } from '@/types/battle';
 

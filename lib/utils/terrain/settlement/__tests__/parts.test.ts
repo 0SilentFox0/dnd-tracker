@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { partsOf, planesOf } from '@/lib/utils/terrain/settlement/parts';
-import type { SBuilding } from '@/types/terrain';
+import type { SBuilding } from '@/types/maps/terrain';
 
 const base = { x: 0, y: 0, w: 30, h: 20, a: 0.5, hip: false, rk: 'slate' as const, wings: [] as SBuilding['wings'] };
 

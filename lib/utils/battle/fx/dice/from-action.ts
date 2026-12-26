@@ -3,7 +3,7 @@ import type { DieFx } from './types';
 
 import { ruleSystemByKey } from '@/lib/utils/rules/systems';
 import { moduleVocab } from '@/lib/utils/rules/systems/vocab';
-import type { BattleAction, DiceRollGroup } from '@/types/battle-actions';
+import type { BattleAction, DiceRollGroup } from '@/types/battle/actions';
 
 export interface DiceThrowSpec {
     seed: number;

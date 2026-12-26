@@ -13,12 +13,12 @@ import {
 } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { hasDisadvantage } from '@/lib/utils/battle/attack/bonus';
 import { castSpell } from '@/lib/utils/battle/spell';
-import { casterSpellDice } from '@/lib/utils/battle/spell/caster-dice';
+import { casterSpellDice } from '@/lib/utils/battle/spell/numbers/caster-dice';
 import { resolveSpellTargets } from '@/lib/utils/battle/spell/spell-targeting';
 import { resolveTargeting } from '@/lib/utils/battle/spell/targeting/values';
 import type { BattleSceneState } from '@/lib/utils/battle/store';
 import { advanceTurn } from '@/lib/utils/battle/turn';
-import { checkVictoryConditions as checkVictory } from '@/lib/utils/battle/turn/victory';
+import { checkVictoryConditions as checkVictory } from '@/lib/utils/battle/turn/victory/victory';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { packSpell } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';

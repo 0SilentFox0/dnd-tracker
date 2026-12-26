@@ -11,7 +11,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SpellFormPowerFields } from '@/components/spells/form/fields/SpellFormPowerFields';
 import { formToPayload } from '@/lib/utils/spells/model/form';
-import type { SpellFormData } from '@/types/spells';
+import type { SpellFormData } from '@/types/content/spells';
 
 afterEach(cleanup);
 

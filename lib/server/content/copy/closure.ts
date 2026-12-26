@@ -4,7 +4,7 @@ import {
     type BundleTable,
 } from '@/lib/server/templates/bundle';
 import { CONTENT_ID_RE } from '@/lib/server/templates/ids';
-import { collectKeysAndStrings } from '@/lib/server/templates/remap-ids';
+import { collectKeysAndStrings } from '@/lib/server/templates/import/remap-ids';
 
 export type CopyRow = {
     table: BundleTable;

@@ -5,13 +5,13 @@ import { useTranslations } from 'next-intl';
 
 import { PrintPageShell } from '@/components/common/shell/PrintPageShell';
 import { SpellPrintCard } from '@/components/spells/list/SpellPrintCard';
-import { groupDisplayName } from '@/lib/constants/ungrouped';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { groupDisplayName } from '@/lib/constants/content/ungrouped';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import {
     convertGroupedSpellsToArray,
     groupSpellsByGroupAndLevel,
 } from '@/lib/utils/spells/spells';
-import type { Spell } from '@/types/spells';
+import type { Spell } from '@/types/content/spells';
 
 interface PrintSpellsPageClientProps {
     campaignName: string;

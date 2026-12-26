@@ -2,7 +2,7 @@ import type { OwnedFlagRows } from './effects/system-flag-row';
 import type { SystemEffectRowInput } from './effects/system-row';
 import type { SystemTriggerRows } from './trigger-kit';
 
-import type { AbilityVariables } from '@/lib/utils/abilities/engine/core/variables';
+import type { AbilityVariables } from '@/lib/utils/abilities/engine/core/formula/variables';
 import type { TriggerEvent } from '@/lib/utils/abilities/schema';
 
 export interface AbilityModule {

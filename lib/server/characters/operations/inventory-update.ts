@@ -20,16 +20,16 @@ import {
 } from './inventory-schema';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { ARTIFACT_GRID_9 } from '@/lib/constants/artifacts';
-import { InventoryLogKind } from '@/lib/constants/inventory';
+import { InventoryLogKind } from '@/lib/constants/characters/inventory';
+import { ARTIFACT_GRID_9 } from '@/lib/constants/content/artifacts';
 import { prisma } from '@/lib/db';
 import { lockCampaignArtifacts } from '@/lib/server/artifacts/lock';
 import { ContentError } from '@/lib/server/content/errors';
 import { writeInventoryLog } from '@/lib/server/inventory/log';
-import type { Actor } from '@/lib/utils/api/actor';
+import type { Actor } from '@/lib/utils/api/access/actor';
 import { normalizeStash } from '@/lib/utils/inventory/items';
 import { parseRules } from '@/lib/utils/rules/schema';
-import type { EquippedItems } from '@/types/inventory';
+import type { EquippedItems } from '@/types/characters/inventory';
 
 type Gate = Exclude<
     Awaited<ReturnType<typeof requireCharacterRecord>>,

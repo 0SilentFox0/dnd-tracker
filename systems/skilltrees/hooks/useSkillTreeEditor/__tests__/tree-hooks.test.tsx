@@ -10,7 +10,7 @@ import * as treeEdit from '@/systems/skilltrees/rules/progression';
 import type { RawTree } from '@/systems/skilltrees/rules/tree';
 import { RACIAL_BRANCH_ID } from '@/systems/skilltrees/rules/tree';
 import type { MainSkill, Skill } from '@/systems/skilltrees/types';
-import type { Race } from '@/types/races';
+import type { Race } from '@/types/content/races';
 
 const mocks = vi.hoisted(() => ({
     notify: vi.fn(),

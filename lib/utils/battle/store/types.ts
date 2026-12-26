@@ -3,10 +3,9 @@ import type { PrismaClient } from '@prisma/client';
 import type { BattleStatus } from '@/lib/constants/battle';
 import type { Locale } from '@/lib/i18n/config';
 import type { Ruleset } from '@/lib/utils/rules';
-import type { ModuleColumns } from '@/lib/utils/rules/systems/participant-columns';
+import type { ModuleColumns } from '@/lib/utils/rules/systems/columns/participant-columns';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { AbilityUsageCounter } from '@/types/abilities';
-import type { BattleAudioState } from '@/types/audio';
 import type {
     BattleParticipant,
     BattlePreparationParticipant,
@@ -19,14 +18,15 @@ import type {
     GridPoint,
     MapBase,
     PendingHit,
-} from '@/types/battle-grid';
+} from '@/types/battle/grid';
 import type {
     AirborneState,
     ForcedActionState,
     IngredientStock,
     RestrictedActionsState,
-} from '@/types/battle-participant-state';
-import type { BattlePlan } from '@/types/battle-plan';
+} from '@/types/battle/participant-state';
+import type { BattlePlan } from '@/types/battle/plan';
+import type { BattleAudioState } from '@/types/media/audio';
 
 /** A pause the system raised for a decision: `shown` goes to clients, `hidden` stays on the server */
 export interface PendingChoice {

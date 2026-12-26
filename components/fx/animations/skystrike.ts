@@ -8,6 +8,7 @@ import {
     rand,
     zigzag,
 } from '@/components/fx/runtime/geometry';
+import { streakBurst } from '@/components/fx/runtime/particles/streaks';
 import { emit } from '@/components/fx/runtime/primitives';
 import {
     burst,
@@ -16,7 +17,6 @@ import {
 } from '@/components/fx/runtime/recipes';
 import { cloudPath, polyline } from '@/components/fx/runtime/shapes';
 import { animateEl, timeline } from '@/components/fx/runtime/stage';
-import { streakBurst } from '@/components/fx/runtime/streaks';
 import { glow, sprite } from '@/components/fx/runtime/texture';
 import { ARCHETYPE_FX } from '@/lib/utils/battle/fx';
 

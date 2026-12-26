@@ -8,7 +8,7 @@ import type { Choice, FeatFormData } from '@/systems/d20/types/choices';
 import { FeatChoices } from '@/systems/d20/ui/hero/feat/FeatChoices';
 import { RaceChoices } from '@/systems/d20/ui/hero/race/RaceChoices';
 import { RaceSpellSlots } from '@/systems/d20/ui/hero/race/RaceSpellSlots';
-import type { RaceFormData } from '@/types/races';
+import type { RaceFormData } from '@/types/content/races';
 
 vi.mock('@/systems/d20/ui/hero/choices/editor/ChoiceListEditor', () => ({
     ChoiceListEditor: (p: {

@@ -10,8 +10,8 @@ import { saveOwnNotes } from '../private-notes';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
-import { putNotesSchema } from '@/lib/schemas/character-notes';
-import { errorResponse } from '@/lib/utils/api/api-response';
+import { putNotesSchema } from '@/lib/schemas/characters/notes';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
 
 export const notesOperation = defineCharacterOperation({
     name: 'notes',

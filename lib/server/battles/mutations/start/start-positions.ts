@@ -6,7 +6,7 @@ import type {
     BattleParticipant,
     BattlePreparationParticipant,
 } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 export type StartPlacementSlot =
     | { type: typeof ParticipantSourceType.CHARACTER; id: string; reserved: boolean }

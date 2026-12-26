@@ -6,7 +6,7 @@ import { makeParticipant, resolved } from '@/lib/utils/abilities/__tests__/fixtu
 import { withStats } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import { wfrpAbilitiesOf } from '@/systems/wfrp/rules/combat/participant';
-import type { TraitSize } from '@/systems/wfrp/rules/trait-kinds';
+import type { TraitSize } from '@/systems/wfrp/rules/traits/kinds';
 
 const sized = (id: string, size?: TraitSize, ward?: number) => {
     const p = makeParticipant({ id });

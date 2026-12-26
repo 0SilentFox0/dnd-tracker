@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { fitPaint, lookFloorGrid, paintCells, paintRect } from '../paint';
 
 import { FLOOR_MATERIALS } from '@/lib/constants/map-art/materials';
-import type { MapLook } from '@/types/battle-grid';
+import type { MapLook } from '@/types/battle/grid';
 
 const [A, B] = [FLOOR_MATERIALS[0].code, FLOOR_MATERIALS[1].code];
 

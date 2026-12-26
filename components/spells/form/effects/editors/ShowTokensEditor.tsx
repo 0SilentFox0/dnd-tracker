@@ -5,7 +5,7 @@ import { AnchorField } from './AnchorField';
 import { MapNumberField } from './MapNumberField';
 
 import { SpellTargetFilterFields } from '@/components/spells/form/fields/SpellTargetFilterFields';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { pruneEmpty } from '@/lib/utils/spells/editor/spell-only';
 
 export function ShowTokensEditor({

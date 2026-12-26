@@ -13,7 +13,7 @@ import {
     battleActionKey,
     rowBattleState,
 } from '@/lib/utils/scenario/play';
-import type { ScenarioContent } from '@/types/scenario';
+import type { ScenarioContent } from '@/types/campaign/scenario';
 
 function battleTarget(
     content: ScenarioContent,

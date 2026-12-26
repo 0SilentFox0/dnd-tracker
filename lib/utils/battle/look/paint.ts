@@ -1,6 +1,6 @@
 import { decodeFloors, encodeFloors, type FloorChunks } from '@/lib/utils/battle/map-art/floors';
 import { CHUNK_CELLS, CHUNK_SIDE, chunkKey, parseChunkKey } from '@/lib/utils/battle/map-storage/chunk-key';
-import type { GridPoint, MapLook } from '@/types/battle-grid';
+import type { GridPoint, MapLook } from '@/types/battle/grid';
 
 interface Dims {
     cols: number;

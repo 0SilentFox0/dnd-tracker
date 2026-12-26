@@ -8,7 +8,7 @@ import { GameClockBadge } from './GameClockBadge';
 import { Button } from '@/components/ui/button';
 import { LabeledInput } from '@/components/ui/labeled-input';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
-import { MAX_CLOCK_STEP } from '@/lib/constants/game-clock';
+import { MAX_CLOCK_STEP } from '@/lib/constants/campaign/game-clock';
 import { useAdvanceClock } from '@/lib/hooks/campaigns';
 
 const STEPS = [

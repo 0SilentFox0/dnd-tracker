@@ -6,7 +6,7 @@ import {
     type FxTarget,
     rand,
 } from '@/components/fx/runtime/geometry';
-import { type Debris } from '@/components/fx/runtime/physics';
+import { type Debris } from '@/components/fx/runtime/particles/physics';
 import { polyPath } from '@/components/fx/runtime/shapes';
 import { sprite } from '@/components/fx/runtime/texture';
 import { ARCHETYPE_FX } from '@/lib/utils/battle/fx';

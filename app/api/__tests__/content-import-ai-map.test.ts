@@ -23,8 +23,8 @@ vi.mock('@/lib/server/campaigns/demo-guard', () => ({
     assertNotDemoCopy: vi.fn(async () => undefined),
     isDemoCopyCampaign: vi.fn(async () => false),
 }));
-vi.mock('@/lib/ai/dm-model', async (orig) => ({
-    ...(await orig<typeof import('@/lib/ai/dm-model')>()),
+vi.mock('@/lib/ai/provider/dm-model', async (orig) => ({
+    ...(await orig<typeof import('@/lib/ai/provider/dm-model')>()),
     pickDmTextModel,
 }));
 vi.mock('@/lib/db', () => ({
@@ -33,11 +33,11 @@ vi.mock('@/lib/db', () => ({
         aiCredential: { findMany: async () => [{ provider: 'openai' }] },
     },
 }));
-vi.mock('@/lib/utils/api/rate-limit', async (importOriginal) => ({
-    ...(await importOriginal<typeof import('@/lib/utils/api/rate-limit')>()),
+vi.mock('@/lib/utils/api/request/rate-limit', async (importOriginal) => ({
+    ...(await importOriginal<typeof import('@/lib/utils/api/request/rate-limit')>()),
     checkRateLimit,
 }));
-vi.mock('@/lib/utils/api/actor', () => ({
+vi.mock('@/lib/utils/api/access/actor', () => ({
     resolveActor: vi.fn(async () => state.actor),
 }));
 
@@ -47,7 +47,7 @@ import {
 } from '@/app/api/campaigns/[id]/content-import/[kind]/ai-map/route';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { getCampaignPlan } from '@/lib/server/billing/entitlements';
-import { resolveActor } from '@/lib/utils/api/actor';
+import { resolveActor } from '@/lib/utils/api/access/actor';
 
 const actor = {
     campaignId: 'c1',

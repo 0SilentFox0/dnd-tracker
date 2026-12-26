@@ -1,5 +1,5 @@
 import { clamp } from '@/lib/utils/common/clamp';
-import { jsonEqual } from '@/lib/utils/common/stable-stringify';
+import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
 import type { BudgetReason, LayerBudget } from '@/lib/utils/show/layers/budget';
 import type {
     LayerAction,
@@ -28,7 +28,7 @@ import type {
     ShapePatch,
     SlideLayer,
     Zone,
-} from '@/types/show-layers';
+} from '@/types/media/show-layers';
 
 export type Point = [number, number];
 

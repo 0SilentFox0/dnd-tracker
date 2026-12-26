@@ -1,11 +1,11 @@
 import type { Prisma } from '@prisma/client';
 
 import type { AttackType } from '@/lib/constants/battle';
-import type { WeaponTrait } from '@/lib/constants/weapon-traits';
+import type { WeaponTrait } from '@/lib/constants/content/weapon-traits';
 import type { Ruleset } from '@/lib/utils/rules';
 import type { BattleAttack } from '@/types/battle';
-import type { FeatEntry } from '@/types/feats';
-import type { HeroClassRow } from '@/types/hero-classes';
+import type { HeroClassRow } from '@/types/characters/hero-classes';
+import type { FeatEntry } from '@/types/content/feats';
 
 export type ArtifactModifier = {
     type: string;

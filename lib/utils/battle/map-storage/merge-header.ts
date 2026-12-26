@@ -3,12 +3,12 @@ import {
     parseCellKey,
     replaceTerrain,
 } from '@/lib/utils/battle/grid';
-import { parseEdgeKey } from '@/lib/utils/battle/grid/walls';
+import { parseEdgeKey } from '@/lib/utils/battle/grid/obstacles/walls';
 import { MODE_MAP_KEYS } from '@/lib/utils/battle/modes/client';
 import { withClippedZones } from '@/lib/utils/battle/placement/clip-zones';
-import { fromJson } from '@/lib/utils/common/json';
-import { jsonEqual } from '@/lib/utils/common/stable-stringify';
-import type { BattleMapConfig, TerrainCell } from '@/types/battle-grid';
+import { fromJson } from '@/lib/utils/common/records/json';
+import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
+import type { BattleMapConfig, TerrainCell } from '@/types/battle/grid';
 
 const BATTLE_KEYS: ReadonlySet<string> = new Set([
     'spellZones',

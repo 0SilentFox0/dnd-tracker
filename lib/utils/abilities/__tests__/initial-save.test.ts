@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { makeEffect, makeParticipant, resolved, seq } from './fixtures';
 
 import { ParticipantSide } from '@/lib/constants/battle';
-import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
+import { runAbilities } from '@/lib/utils/abilities/engine/core/run/run-abilities';
 import { markKey } from '@/lib/utils/abilities/engine/effects/marks';
 import {
     type Ability,

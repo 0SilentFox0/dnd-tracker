@@ -1,10 +1,10 @@
 import { type QueueEntry, turnQueue } from './queue';
-import { canSeeEnemyHp } from './visibility';
 
 import { BattleStatus, ParticipantSide } from '@/lib/constants/battle';
-import { controlledByDm } from '@/lib/utils/battle/participant/control-ownership';
-import { reserveOf } from '@/lib/utils/battle/participant/reserve';
-import { checkVictoryConditions } from '@/lib/utils/battle/turn/victory';
+import { controlledByDm } from '@/lib/utils/battle/participant/control/control-ownership';
+import { reserveOf } from '@/lib/utils/battle/participant/presence/reserve';
+import { checkVictoryConditions } from '@/lib/utils/battle/turn/victory/victory';
+import { canSeeEnemyHp } from '@/lib/utils/battle/view/redaction/visibility';
 import type { BattleScene } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';
 

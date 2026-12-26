@@ -5,7 +5,7 @@ import {
     BALANCE_TOLERANCE,
     HINT_MAX_STEPS,
     MAX_UNIT_QUANTITY,
-} from '@/lib/constants/battle-balance';
+} from '@/lib/constants/battle/balance';
 
 export interface BalanceHintChange {
     unitId: string;

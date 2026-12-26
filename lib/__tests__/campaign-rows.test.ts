@@ -6,9 +6,9 @@ import { readSource, sources } from './helpers/source-files';
 /** Files that read a whole campaign row (with `rules` and `inviteCode`) and never send it to a player. */
 const SERVER_ONLY: Record<string, string> = {
     'lib/server/campaigns/access.ts': 'server pages; they pass picked fields',
-    'lib/server/campaigns/join-campaign.ts': 'join checks',
-    'lib/server/campaigns/create-campaign.ts': 'source of a new campaign',
-    'lib/server/templates/prepare-source.ts': 'source of a new campaign',
+    'lib/server/campaigns/lifecycle/join-campaign.ts': 'join checks',
+    'lib/server/campaigns/lifecycle/create-campaign.ts': 'source of a new campaign',
+    'lib/server/templates/publish/prepare-source.ts': 'source of a new campaign',
 };
 
 const GATE = 'campaignForViewer';

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { terrainSceneSchema } from '@/lib/schemas/terrain';
+import { terrainSceneSchema } from '@/lib/schemas/maps/terrain';
 import { drawLabels, LABEL_FONTS } from '@/lib/utils/canvas/terrain/world/labels';
 import { emptyScene } from '@/lib/utils/terrain/scene';
-import type { TerrainLabel } from '@/types/terrain';
+import type { TerrainLabel } from '@/types/maps/terrain';
 
 const T = { scale: 1, ox: 0, oy: 0, style: 'color' } as const;
 

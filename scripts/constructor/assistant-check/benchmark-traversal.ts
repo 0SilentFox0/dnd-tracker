@@ -5,7 +5,7 @@ import type { BenchmarkSample } from './benchmark-report';
 import {
     contentDeleteCascades,
     contentDependencies,
-} from '@/lib/server/assistant/actions/content-dependencies';
+} from '@/lib/server/assistant/actions/content/dependencies';
 
 /** 100 calls per sample amortize timer noise. Same locked synthetic snapshot;
  * no DB, JSON serialization, state mutation or per-call global row cache. */

@@ -17,7 +17,7 @@ import {
 } from '@/lib/constants/battle';
 import { useAddParticipantForm } from '@/lib/hooks/battle';
 import type { BattleParticipant } from '@/types/battle';
-import type { AddParticipantData } from '@/types/battle-actions';
+import type { AddParticipantData } from '@/types/battle/actions';
 
 const FORM_ID = 'add-participant-form';
 

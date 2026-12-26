@@ -3,8 +3,8 @@
 import { useTranslations } from 'next-intl';
 import { Swords, Target } from 'lucide-react';
 
-import { signed } from '@/lib/utils/common/format';
-import type { UnitCardModel } from '@/lib/utils/units/card-model';
+import { signed } from '@/lib/utils/common/format/format';
+import type { UnitCardModel } from '@/lib/utils/units/view/card-model';
 
 export function UnitActionRows({
     actions,

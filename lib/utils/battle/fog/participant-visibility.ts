@@ -4,8 +4,8 @@ import { liveSensorsOf } from './sensors';
 
 import { isFallen } from '@/lib/utils/battle/grid/occupancy';
 import { hasMapMode } from '@/lib/utils/battle/modes/registry';
-import type { DmIds } from '@/lib/utils/battle/participant/control-ownership';
-import { isOffMap } from '@/lib/utils/battle/participant/off-map';
+import type { DmIds } from '@/lib/utils/battle/participant/control/control-ownership';
+import { isOffMap } from '@/lib/utils/battle/participant/presence/off-map';
 import {
     type Eyes,
     lookersOf,
@@ -19,7 +19,7 @@ import type {
     BattleMapState,
     FogMode,
     FogState,
-} from '@/types/battle-grid';
+} from '@/types/battle/grid';
 
 export interface FogContext {
     map: BattleMapConfig | null | undefined;

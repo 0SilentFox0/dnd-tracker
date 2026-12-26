@@ -1,8 +1,8 @@
 import { z } from 'zod';
 
 import { LIST_LIMITS } from '@/lib/constants/list-limits';
-import { boundedRecord } from '@/lib/utils/common/bounded-record';
 import { isImageLink } from '@/lib/utils/common/image-url';
+import { boundedRecord } from '@/lib/utils/common/records/bounded-record';
 
 export const SystemDataSchema = boundedRecord(
     z.unknown(),

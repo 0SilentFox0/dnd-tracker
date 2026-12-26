@@ -19,7 +19,7 @@ import {
 import { glow, spritePx } from '@/components/fx/runtime/texture';
 import { ARCHETYPE_FX } from '@/lib/utils/battle/fx';
 import { clamp } from '@/lib/utils/common/clamp';
-import { smoothUnit } from '@/lib/utils/common/easing';
+import { smoothUnit } from '@/lib/utils/common/geometry/easing';
 
 const FORM_MS = 350;
 

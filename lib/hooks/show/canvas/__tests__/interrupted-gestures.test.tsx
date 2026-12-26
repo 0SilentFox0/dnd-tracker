@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { cancel, click, down, drawing, move, overlay, rect, setup, slideOf, up } from './gesture-harness';
 
 import type { CanvasToolId } from '@/lib/utils/show/layers/tools';
-import type { Slide } from '@/types/show';
+import type { Slide } from '@/types/media/show';
 
 describe('a cancelled zone gesture', () => {
     it.each(['zoneReveal', 'zoneEffect'] as const)('%s: takes the dragged draft away', (tool) => {

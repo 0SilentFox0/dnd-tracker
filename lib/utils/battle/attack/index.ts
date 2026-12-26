@@ -8,6 +8,6 @@ export {
     predictAttack,
     rollModeReasons,
 } from './bonus';
-export { applyCriticalEffect } from './critical';
 export type { ProcessAttackParams, ProcessAttackResult } from './process';
 export { processAttack } from './process';
+export { applyCriticalEffect } from '@/lib/utils/battle/attack/crit/critical';

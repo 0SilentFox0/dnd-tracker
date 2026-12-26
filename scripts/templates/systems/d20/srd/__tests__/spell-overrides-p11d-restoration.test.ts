@@ -9,7 +9,7 @@ import {
     seq,
 } from '@/lib/utils/abilities/__tests__/fixtures';
 import { castSpell } from '@/lib/utils/battle/spell';
-import { withInlineDefinition } from '@/lib/utils/battle/spell/inline-grant';
+import { withInlineDefinition } from '@/lib/utils/battle/spell/source/inline-grant';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import {

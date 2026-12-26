@@ -51,7 +51,7 @@ import * as templatePublish from '@/app/api/campaigns/[id]/template/publish/rout
 import * as worldRest from '@/app/api/campaigns/[id]/world/rest/route';
 import * as worldUpload from '@/app/api/campaigns/[id]/world/upload-url/route';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { CampaignRole } from '@/lib/constants/campaigns';
+import { CampaignRole } from '@/lib/constants/campaign/campaigns';
 
 type Handler = (req: Request, ctx: never) => Promise<Response>;
 

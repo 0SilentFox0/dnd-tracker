@@ -6,7 +6,7 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
     CampaignRole,
     type CampaignRoleValue,
-} from '@/lib/constants/campaigns';
+} from '@/lib/constants/campaign/campaigns';
 import { prisma } from '@/lib/db';
 import { assertLimit, getUserPlan } from '@/lib/server/billing/entitlements';
 import { removeParticipant } from '@/lib/server/call/livekit';
@@ -18,7 +18,7 @@ import {
     outsideWriteScope,
 } from '@/lib/server/content/write-context';
 import { terminateUserSockets } from '@/lib/server/pusher/terminate-user';
-import type { Actor } from '@/lib/utils/api/actor';
+import type { Actor } from '@/lib/utils/api/access/actor';
 import { logger } from '@/lib/utils/common/logger';
 
 export async function loadCampaignMembers(campaignId: string) {

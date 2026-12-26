@@ -9,13 +9,13 @@ import {
     ArmorModifierType,
     ArtifactSlot,
     ItemModifierType,
-} from '@/lib/constants/artifacts';
-import { BODY_LIMITS } from '@/lib/constants/body-limits';
+} from '@/lib/constants/content/artifacts';
+import { BODY_LIMITS } from '@/lib/constants/platform/body-limits';
 import { prisma } from '@/lib/db';
 import {
     createArtifactSchema,
     patchArtifactSchema,
-} from '@/lib/schemas/artifacts';
+} from '@/lib/schemas/content/artifacts';
 import { persistIcon } from '@/lib/server/artifacts/persist-icon';
 import {
     readArtifactRows,
@@ -23,7 +23,7 @@ import {
 } from '@/lib/server/artifacts/read-artifacts-list';
 import { systemStatsOrThrow } from '@/lib/server/artifacts/system-stats';
 import { assertCampaignRefs } from '@/lib/server/campaigns/campaign-refs';
-import { loadRules } from '@/lib/server/campaigns/rules';
+import { loadRules } from '@/lib/server/campaigns/rules/rules';
 import { defineResource } from '@/lib/server/content/define-resource';
 import { embedRows } from '@/lib/server/content/embeds';
 import { ContentError } from '@/lib/server/content/errors';

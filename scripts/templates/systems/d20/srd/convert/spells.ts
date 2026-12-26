@@ -12,7 +12,7 @@ import { schoolName } from './spell-groups';
 
 import { MAX_DURATION_ROUNDS } from '@/lib/constants/duration';
 import { groupBy } from '@/lib/utils/common/collections';
-import { capitalize } from '@/lib/utils/common/text';
+import { capitalize } from '@/lib/utils/common/format/text';
 import {
     ADDS_MOD,
     castingFields,

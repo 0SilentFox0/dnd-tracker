@@ -97,8 +97,8 @@ const AI_IN_ASSISTANT_PATTERN = {
         '@/lib/ai/tools/*',
         '@/lib/ai/context',
         '@/lib/ai/context/*',
-        '@/lib/ai/context-http',
-        '@/lib/ai/recovered-state',
+        '@/lib/ai/context/http',
+        '@/lib/ai/chat/recovered-state',
         '@/lib/ai/proposals',
     ],
     message:
@@ -112,10 +112,10 @@ const DICE_THREE_FILES = [
     'components/dice/materials.ts',
     'components/dice/die-factory.ts',
     'components/dice/face-pose.ts',
-    'components/dice/showcase.ts',
-    'components/dice/showcase-dice.ts',
-    'components/dice/showcase-stage.ts',
-    'components/dice/showcase-textures.ts',
+    'components/dice/showcase/showcase.ts',
+    'components/dice/showcase/dice.ts',
+    'components/dice/showcase/stage.ts',
+    'components/dice/showcase/textures.ts',
     'components/dice/preset-render.ts',
 ];
 
@@ -137,14 +137,14 @@ const SYSTEM_IDS = readdirSync(new URL('./systems', import.meta.url), {
 
 const SYSTEM_ROOTS = [
     'lib/utils/rules/systems/meta.ts',
-    'lib/constants/content-kinds.ts',
+    'lib/constants/content/kinds.ts',
     'lib/utils/rules/systems/registry.ts',
     'lib/utils/rules/systems/sections.ts',
     'lib/utils/rules/systems/rules-presets.ts',
     'components/systems/registry.ts',
     'components/systems/install.ts',
     'lib/server/systems/registry.ts',
-    'lib/schemas/systems-hero.ts',
+    'lib/schemas/characters/systems-hero.ts',
     'lib/utils/rules/systems/content-columns.ts',
     'lib/utils/abilities/schema/system-effects.ts',
     'lib/utils/abilities/registry/effects/system-rows.ts',

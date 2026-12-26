@@ -1,7 +1,7 @@
 import type { AiToolContext } from './define';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { authorizeAssistant } from '@/lib/server/assistant/authorize';
+import { authorizeAssistant } from '@/lib/server/assistant/execution/authorize';
 import type { AssistantCaller } from '@/lib/server/assistant/types';
 import { ContentError } from '@/lib/server/content/errors';
 

@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import type { ExistingEntry } from '../plan';
 import { previewPresentation } from '../presentation';
 import {
     confirmImport,
@@ -9,6 +8,7 @@ import {
     previewImport,
 } from '../service';
 
+import type { ExistingEntry } from '@/lib/server/compendium-import/plan/plan';
 import { projectInput } from '@/lib/utils/compendium-import/flow';
 import { D20_COMPENDIUM } from '@/systems/d20/server/compendium';
 

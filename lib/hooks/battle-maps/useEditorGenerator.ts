@@ -8,8 +8,8 @@ import { useMapGenerator } from './useMapGenerator';
 import { useConfirm } from '@/lib/hooks/common';
 import { hasSceneContent, sceneFromMap } from '@/lib/utils/battle/map-art';
 import type { MapDims } from '@/lib/utils/battle/map-art/scene';
-import type { BattleMapConfig } from '@/types/battle-grid';
-import type { MapArtScene } from '@/types/battle-map';
+import type { BattleMapConfig } from '@/types/battle/grid';
+import type { MapArtScene } from '@/types/maps/battle-map';
 
 interface ArtPreviewScene {
     scene: MapArtScene;

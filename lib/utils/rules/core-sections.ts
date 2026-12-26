@@ -1,7 +1,7 @@
 import { sectionItems } from './section-items';
 import type { RulesSection, SectionsContribution } from './sections';
 
-import { isRecord } from '@/lib/utils/common/is-record';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 
 const mergeEncounters: NonNullable<RulesSection['merge']> = (
     current,

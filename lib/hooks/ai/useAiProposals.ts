@@ -5,11 +5,6 @@ import { useTranslations } from 'next-intl';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { aiKeys } from './keys';
-import {
-    AssistantUiError,
-    flushAssistantBeforeApply,
-    useAssistantEffects,
-} from './useAssistantEffects';
 
 import {
     applyAiProposal,
@@ -17,11 +12,16 @@ import {
     getAiProposalSummaries,
     rejectAiProposal,
 } from '@/lib/api/ai';
+import {
+    AssistantUiError,
+    flushAssistantBeforeApply,
+    useAssistantEffects,
+} from '@/lib/hooks/ai/assistant/useAssistantEffects';
 import { useOptionalNotify } from '@/lib/hooks/common';
 import { scenarioKeys } from '@/lib/hooks/scenario/keys';
 import { showKeys } from '@/lib/hooks/show/keys';
 import { proposalReceipt } from '@/lib/utils/ai/proposal-receipt';
-import type { ScenarioPage } from '@/types/scenario';
+import type { ScenarioPage } from '@/types/campaign/scenario';
 
 type Options = {
     enabled?: boolean;

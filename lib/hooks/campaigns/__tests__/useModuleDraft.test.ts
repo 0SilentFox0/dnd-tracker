@@ -100,7 +100,7 @@ describe('useModuleDraft', () => {
 
         let installed = false;
 
-        vi.doMock('@/lib/utils/rules/systems/preload', () => ({
+        vi.doMock('@/lib/utils/rules/systems/composition/preload', () => ({
             preloadSystem: preload,
         }));
         vi.doMock('@/lib/utils/rules/systems/lookup', async (orig) => ({
@@ -126,7 +126,7 @@ describe('useModuleDraft', () => {
 
         expect(result.current.error).toBeNull();
 
-        vi.doUnmock('@/lib/utils/rules/systems/preload');
+        vi.doUnmock('@/lib/utils/rules/systems/composition/preload');
         vi.doUnmock('@/lib/utils/rules/systems/lookup');
     });
 });

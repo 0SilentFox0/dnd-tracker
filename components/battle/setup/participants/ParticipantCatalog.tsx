@@ -16,7 +16,7 @@ import {
     PopoverTrigger,
 } from '@/components/ui/popover';
 import { ParticipantSourceType } from '@/lib/constants/battle';
-import { groupDisplayName } from '@/lib/constants/ungrouped';
+import { groupDisplayName } from '@/lib/constants/content/ungrouped';
 import {
     type BattleSetup,
     type CatalogTab,
@@ -28,10 +28,10 @@ import {
     type StorageValue,
     useStorageValue,
 } from '@/lib/hooks/common';
-import { useText } from '@/lib/i18n/use-text';
-import { matchesQuery } from '@/lib/utils/common/text-search';
+import { useText } from '@/lib/i18n/react/use-text';
+import { matchesQuery } from '@/lib/utils/common/format/text-search';
 import type { BattlePreparationParticipant } from '@/types/battle';
-import type { EntityStats } from '@/types/battle-setup';
+import type { EntityStats } from '@/types/battle/setup';
 import type { LogLine } from '@/types/text';
 
 export type SetupData = BattleSetup['data'];

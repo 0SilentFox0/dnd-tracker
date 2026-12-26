@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
 
-vi.mock('@/lib/hooks/common/useMediaQuery', () => ({
+vi.mock('@/lib/hooks/common/device/useMediaQuery', () => ({
     useMediaQuery: () => false,
 }));
 vi.mock('@/lib/hooks/battle/fx/useFxEnabled', () => ({

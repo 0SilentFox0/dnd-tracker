@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
-import { choiceOf } from '@/lib/utils/battle/flows/spell-pick';
+import { choiceOf } from '@/lib/utils/battle/flows/spell/pick';
 import { chosenSpellOnly } from '@/lib/utils/battle/spell/cast/effect-queries';
 import { inlineSummonRequests } from '@/lib/utils/battle/spell/cast/summon-inline';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';

@@ -22,7 +22,7 @@ import {
     stubMediaElement,
     youtubeTrack,
 } from '@/lib/utils/audio/__tests__/fixtures';
-import type { BattleAudioState } from '@/types/audio';
+import type { BattleAudioState } from '@/types/media/audio';
 
 vi.mock('@/lib/api/battle-audio', () => ({
     getBattleAudio: vi.fn(() => new Promise(() => undefined)),

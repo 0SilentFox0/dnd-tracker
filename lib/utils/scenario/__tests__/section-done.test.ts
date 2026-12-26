@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { sectionDone } from '@/lib/utils/scenario/reveal';
-import type { ScenarioSection } from '@/types/scenario';
+import type { ScenarioSection } from '@/types/campaign/scenario';
 
 const s = (over: Partial<ScenarioSection> = {}): ScenarioSection => ({
     id: 's1',

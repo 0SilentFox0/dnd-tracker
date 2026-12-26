@@ -1,13 +1,13 @@
 import { NextResponse } from 'next/server';
 
 import { getSessionUserId } from '@/lib/auth';
-import { readLocaleCookie, setLocaleCookie } from '@/lib/i18n/cookie';
-import { localeSchema } from '@/lib/schemas/locale';
+import { readLocaleCookie, setLocaleCookie } from '@/lib/i18n/locale/cookie';
+import { localeSchema } from '@/lib/schemas/account/locale';
 import { saveUserPreferences, syncUserLocale } from '@/lib/server/users/locale';
 import { getProfileTimeZone } from '@/lib/server/users/time-zone';
-import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/cache-headers';
-import { handleApiError } from '@/lib/utils/api/error-handler';
-import { parseBody } from '@/lib/utils/api/parse-body';
+import { parseBody } from '@/lib/utils/api/request/parse-body';
+import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/response/cache-headers';
+import { handleApiError } from '@/lib/utils/api/response/error-handler';
 
 export async function GET(req: Request) {
     try {

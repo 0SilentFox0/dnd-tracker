@@ -4,11 +4,11 @@ import { useTranslations } from 'next-intl';
 
 import { wfrpBinding } from './characteristics-binding';
 import { CharacteristicsEditor } from './CharacteristicsEditor';
-import { SkillAdvancesEditor } from './SkillAdvancesEditor';
 
 import { HudSection } from '@/components/hud/form';
 import type { StatsFieldsProps } from '@/components/systems/types';
 import { useCampaignRules } from '@/lib/hooks/systems-kit';
+import { SkillAdvancesEditor } from '@/systems/wfrp/ui/skills/SkillAdvancesEditor';
 
 export function StatsFields({ bindings, campaignId, part }: StatsFieldsProps) {
     const t = useTranslations('characters.wfrp');

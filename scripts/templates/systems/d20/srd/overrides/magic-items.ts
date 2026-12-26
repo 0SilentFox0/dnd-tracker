@@ -1,7 +1,7 @@
 import type { ArtifactRow } from '../lib/types';
 
+import type { WeaponTrait } from '@/lib/constants/content/weapon-traits';
 import { ROUNDS_PER_MINUTE } from '@/lib/constants/duration';
-import type { WeaponTrait } from '@/lib/constants/weapon-traits';
 import type { Ability, Condition, Effect } from '@/lib/utils/abilities/schema';
 import type { ItemStats } from '@/lib/utils/items/item-stats';
 

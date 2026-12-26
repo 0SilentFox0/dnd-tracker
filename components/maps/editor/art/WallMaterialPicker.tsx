@@ -2,7 +2,7 @@
 
 import { HudToggleChip } from '@/components/hud';
 import { WALL_MATERIALS } from '@/lib/constants/map-art/materials';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 
 export function WallMaterialPicker({
     selected,

@@ -1,10 +1,9 @@
 #!/usr/bin/env tsx
-import { assertSeedTarget } from '../shared/seed-target';
-
 import '@/lib/server/systems/registry';
 import '@/lib/utils/rules/systems/registry';
 import { prisma } from '@/lib/db';
 import { ensureDemoCopy, resetDemoCopy } from '@/lib/server/demo';
+import { assertSeedTarget } from '@/scripts/shared/db-target/seed-target';
 
 async function seed(userId: string) {
     const existing = await prisma.campaign.findUnique({

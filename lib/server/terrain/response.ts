@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 
-import { ifNoneMatch, weakEtag } from '@/lib/utils/api/etag';
-import type { TerrainArtRecord } from '@/types/terrain';
+import { ifNoneMatch, weakEtag } from '@/lib/utils/api/response/etag';
+import type { TerrainArtRecord } from '@/types/maps/terrain';
 
 const REVALIDATE = 'private, max-age=0, must-revalidate';
 

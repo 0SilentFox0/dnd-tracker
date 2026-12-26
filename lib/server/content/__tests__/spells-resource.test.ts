@@ -14,7 +14,7 @@ vi.mock('@/lib/server/content/detach-refs', () => ({
 }));
 
 import { spellsResource } from '@/lib/server/content/resources/spells';
-import type { Actor } from '@/lib/utils/api/actor';
+import type { Actor } from '@/lib/utils/api/access/actor';
 
 const actor: Actor = {
     campaignId: 'c1',

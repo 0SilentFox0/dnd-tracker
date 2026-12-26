@@ -11,15 +11,15 @@ import { useHeroClassMode } from '@/components/systems/use-hero-class-mode';
 import { CharacterType } from '@/lib/constants/characters';
 import { useCampaignRules } from '@/lib/hooks/campaigns';
 import { useRuleSystem } from '@/lib/hooks/systems';
-import { useText } from '@/lib/i18n/use-text';
+import { useText } from '@/lib/i18n/react/use-text';
 import { cn } from '@/lib/utils';
 import { heroCardFigures } from '@/lib/utils/characters/card-figures';
 import { roleLabel } from '@/lib/utils/characters/role-label';
-import { signed } from '@/lib/utils/common/format';
+import { signed } from '@/lib/utils/common/format/format';
 import { rerollTokenOn } from '@/lib/utils/rules/reroll-token-on';
 import { statColumnsOf } from '@/lib/utils/rules/systems/stats';
-import type { ShownInitiative } from '@/types/character-sheet';
 import type { CharacterListItem } from '@/types/characters';
+import type { ShownInitiative } from '@/types/characters/sheet';
 
 interface DmCharacterCardProps {
     character: CharacterListItem;

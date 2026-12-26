@@ -25,7 +25,7 @@ import {
     useScenarioPlay,
 } from '@/lib/hooks/scenario';
 import { playedLookup } from '@/lib/utils/scenario/reveal';
-import type { ScenarioPage } from '@/types/scenario';
+import type { ScenarioPage } from '@/types/campaign/scenario';
 
 type PlayedPages = { id: string; played: string[] }[];
 

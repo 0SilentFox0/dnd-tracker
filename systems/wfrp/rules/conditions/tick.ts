@@ -1,14 +1,5 @@
 import { skillTarget, value } from '../characteristics/derive';
 import { MIN_DAMAGE } from '../combat/constants';
-import {
-    clearDeathTimer,
-    isOutOfFight,
-    notToday,
-    notTodayLine,
-    tickDeathTimer,
-} from '../combat/critical';
-import { inflictWounds } from '../combat/direct-damage';
-import { fateSpendsOn } from '../combat/fate';
 import { participantChars, participantStats } from '../combat/participant';
 import { editionOf } from '../edition';
 import { resolvePercentileTest } from '../percentile';
@@ -35,6 +26,15 @@ import type {
     ApplyDamageConsequences,
     SystemConditionResult,
 } from '@/lib/utils/rules/systems/types';
+import {
+    clearDeathTimer,
+    isOutOfFight,
+    notToday,
+    notTodayLine,
+    tickDeathTimer,
+} from '@/systems/wfrp/rules/combat/crit/critical';
+import { fateSpendsOn } from '@/systems/wfrp/rules/combat/crit/fate';
+import { inflictWounds } from '@/systems/wfrp/rules/combat/damage/direct-damage';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 

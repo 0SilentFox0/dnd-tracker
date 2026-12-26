@@ -12,7 +12,7 @@ import { HudToolTile } from '@/components/hud/tool/HudToolTile';
 import { layerIcon } from '@/components/show/layer-icon';
 import type { LayerEditing } from '@/lib/hooks/show';
 import { cn } from '@/lib/utils';
-import type { SlideLayer } from '@/types/show-layers';
+import type { SlideLayer } from '@/types/media/show-layers';
 
 export interface LayerRowProps {
     layer: SlideLayer;

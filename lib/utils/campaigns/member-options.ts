@@ -1,5 +1,5 @@
-import { CampaignRole } from '@/lib/constants/campaigns';
-import type { CampaignMember } from '@/types/campaigns';
+import { CampaignRole } from '@/lib/constants/campaign/campaigns';
+import type { CampaignMember } from '@/types/campaign/campaigns';
 
 const isDm = ({ role }: CampaignMember) => role === CampaignRole.DM;
 

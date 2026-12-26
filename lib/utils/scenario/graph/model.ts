@@ -1,6 +1,6 @@
-import { MENTION_TYPES } from '@/lib/constants/scenario';
-import { GRAPH_ENTITY_CAP } from '@/lib/constants/scenario-graph';
-import { matchesQuery } from '@/lib/utils/common/text-search';
+import { MENTION_TYPES } from '@/lib/constants/campaign/scenario';
+import { GRAPH_ENTITY_CAP } from '@/lib/constants/campaign/scenario-graph';
+import { matchesQuery } from '@/lib/utils/common/format/text-search';
 import type {
     GraphEdge,
     GraphFilters,
@@ -8,7 +8,7 @@ import type {
     GraphNode,
 } from '@/lib/utils/scenario/graph/types';
 import { relationPairKey } from '@/lib/utils/scenario/index/build';
-import type { MentionType, ScenarioIndex } from '@/types/scenario';
+import type { MentionType, ScenarioIndex } from '@/types/campaign/scenario';
 
 export const sceneNodeId = (id: string) => `scene:${id}`;
 export const entityNodeId = (type: MentionType, id: string) => `${type}:${id}`;

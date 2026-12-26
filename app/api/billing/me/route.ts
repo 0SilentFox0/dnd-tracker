@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
 
 import { getBillingState } from '@/lib/server/billing/state';
-import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/cache-headers';
-import { withUser } from '@/lib/utils/api/with-user';
+import { withUser } from '@/lib/utils/api/access/with-user';
+import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/response/cache-headers';
 
 export const dynamic = 'force-dynamic';
 

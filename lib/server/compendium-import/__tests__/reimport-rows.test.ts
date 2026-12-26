@@ -2,10 +2,10 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 import { domainSchemaOf } from '../domain-schemas';
-import { buildImportPlan, type ImportPlan } from '../plan';
-import type { ExistingEntry } from '../plan-types';
 import type { TargetKind } from '../types';
 
+import { buildImportPlan, type ImportPlan } from '@/lib/server/compendium-import/plan/plan';
+import type { ExistingEntry } from '@/lib/server/compendium-import/plan/types';
 import { mulberry32, shuffled } from '@/lib/utils/common/rng';
 import type { JsonRecord } from '@/lib/utils/compendium-import/parse';
 import { D20_COMPENDIUM } from '@/systems/d20/server/compendium';

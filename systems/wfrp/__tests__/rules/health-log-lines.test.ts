@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import '@/lib/test/install-systems';
-import { dynamicTextRef } from '@/lib/i18n/text-ref';
+import { dynamicTextRef } from '@/lib/i18n/translate/text-ref';
 import { renameLines } from '@/lib/utils/battle/log/lines';
 import { parseRules } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';

@@ -25,7 +25,7 @@ import {
     useBattleMapSections,
 } from '@/lib/hooks/battles';
 import { useCoarsePointer } from '@/lib/hooks/common';
-import { useText } from '@/lib/i18n/use-text';
+import { useText } from '@/lib/i18n/react/use-text';
 import {
     isEdgeTool,
     isFreshMap,

@@ -1,10 +1,10 @@
-import { hazardCells, replaceTerrain } from '@/lib/utils/battle/grid/terrain';
+import { hazardCells, replaceTerrain } from '@/lib/utils/battle/grid/obstacles/terrain';
 import {
     controlledByDm,
     type DmIds,
-} from '@/lib/utils/battle/participant/control-ownership';
+} from '@/lib/utils/battle/participant/control/control-ownership';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, TerrainCell } from '@/types/battle-grid';
+import type { BattleMapConfig, TerrainCell } from '@/types/battle/grid';
 
 /** What the cell does to sight, light and movement: the client must see exactly as far as the server */
 function shapeOf(cell: TerrainCell): TerrainCell | null {

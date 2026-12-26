@@ -7,7 +7,7 @@ import { BookOpen, CalendarDays } from 'lucide-react';
 import { LastGameSession } from './LastGameSession';
 
 import { HudPanel, HudTileArt } from '@/components/hud/page';
-import type { DmDashboardData } from '@/types/campaigns';
+import type { DmDashboardData } from '@/types/campaign/campaigns';
 
 export function CampaignRecentSession({
     campaignId,

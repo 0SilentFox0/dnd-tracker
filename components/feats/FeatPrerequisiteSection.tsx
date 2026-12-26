@@ -10,7 +10,7 @@ import type { FeatPrerequisiteFieldsProps } from '@/components/systems/types';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import type { FeatEntryPrerequisite } from '@/types/feats';
+import type { FeatEntryPrerequisite } from '@/types/content/feats';
 
 export function FeatPrerequisiteSection({
     data,

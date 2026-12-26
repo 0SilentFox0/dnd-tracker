@@ -8,12 +8,12 @@ import {
     questStatusSchema,
     questTrackingSchema,
     questUpdateSchema,
-} from '@/lib/schemas/quests';
+} from '@/lib/schemas/campaign/quests';
 import { questScope, readQuests } from '@/lib/server/quests/store';
-import { errorResponse } from '@/lib/utils/api/api-response';
-import { withAccess, withDM } from '@/lib/utils/api/as-dm';
-import { parseBody } from '@/lib/utils/api/parse-body';
-import type { QuestInput } from '@/types/quests';
+import { withAccess, withDM } from '@/lib/utils/api/access/as-dm';
+import { parseBody } from '@/lib/utils/api/request/parse-body';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
+import type { QuestInput } from '@/types/campaign/quests';
 
 const ACTION = 'quest operation';
 

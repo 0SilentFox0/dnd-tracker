@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { scenarioSectionPatchSchema } from '@/lib/schemas/scenario';
+import { scenarioSectionPatchSchema } from '@/lib/schemas/campaign/scenario';
 import { withCampaignRuntimeWrite } from '@/lib/server/content/write';
 import {
     markPlayedWhenComplete,
@@ -15,9 +15,9 @@ import {
     updatePageContentIfVersion,
 } from '@/lib/server/scenario/page-store';
 import { requireDM } from '@/lib/utils/api/api-auth';
-import { errorResponse } from '@/lib/utils/api/api-response';
-import { handleApiError } from '@/lib/utils/api/error-handler';
-import { parseBody } from '@/lib/utils/api/parse-body';
+import { parseBody } from '@/lib/utils/api/request/parse-body';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
+import { handleApiError } from '@/lib/utils/api/response/error-handler';
 import { updateSection } from '@/lib/utils/scenario/structure';
 
 export async function patchScenarioSectionHandler(

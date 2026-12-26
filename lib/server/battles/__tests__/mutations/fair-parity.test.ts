@@ -1,4 +1,4 @@
-vi.mock('@/lib/server/battles/participant-sources', () => ({
+vi.mock('@/lib/server/battles/record/participant-sources', () => ({
     assertJoinGuards: vi.fn(async () => undefined),
 }));
 

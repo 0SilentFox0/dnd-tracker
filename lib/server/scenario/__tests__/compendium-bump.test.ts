@@ -30,7 +30,7 @@ vi.mock('@/lib/server/assistant/proposals/media', () => ({
 }));
 
 import { runScenarioOperation } from '@/lib/server/scenario/action-service';
-import { sessionDmActor } from '@/lib/utils/api/actor';
+import { sessionDmActor } from '@/lib/utils/api/access/actor';
 
 const page = {
     id: 'p',

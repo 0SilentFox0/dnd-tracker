@@ -14,7 +14,7 @@ import type {
     BattleMapConfig,
     Direction8,
     GridPoint,
-} from '@/types/battle-grid';
+} from '@/types/battle/grid';
 
 const hero = (at: GridPoint, facing: Direction8): BattleParticipant => {
     const p = placed('h', { side: ParticipantSide.ALLY, at });

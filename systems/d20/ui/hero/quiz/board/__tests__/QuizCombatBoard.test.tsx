@@ -21,7 +21,7 @@ import {
 import { useQuizBoard } from '@/systems/d20/hooks/hero';
 import type { ChoicesState } from '@/systems/d20/types/choices';
 import type { Choice, FeatData } from '@/systems/d20/types/choices';
-import type { Picks } from '@/types/picks';
+import type { Picks } from '@/types/characters/picks';
 
 vi.mock('@/lib/hooks/artifacts', () => ({
     useArtifactRefs: () => ({

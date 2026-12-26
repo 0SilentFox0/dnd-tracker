@@ -18,8 +18,8 @@ import {
 import type { WorldPlayView } from '@/lib/hooks/world';
 import { parentMapOf } from '@/lib/utils/world/parent-map';
 import { pickCard } from '@/lib/utils/world/pick-card';
-import { viewToMapProps } from '@/lib/utils/world/view-props';
-import type { WorldView } from '@/types/world';
+import { viewToMapProps } from '@/lib/utils/world/visibility/view-props';
+import type { WorldView } from '@/types/campaign/world';
 
 interface PlayMapStageProps {
     view: WorldView;

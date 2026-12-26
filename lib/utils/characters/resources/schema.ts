@@ -2,8 +2,8 @@ import { z } from 'zod';
 
 import { CONDITION_LIMITS } from '@/lib/constants/battle';
 import { LIST_LIMITS } from '@/lib/constants/list-limits';
-import { boundedRecord } from '@/lib/utils/common/bounded-record';
-import type { CharacterResources } from '@/types/character-state';
+import { boundedRecord } from '@/lib/utils/common/records/bounded-record';
+import type { CharacterResources } from '@/types/characters/state';
 
 const count = z.number().int().min(0).max(999);
 

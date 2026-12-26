@@ -1,6 +1,6 @@
 import type { ErrorParams } from '@/lib/constants/api-errors';
 import type { Ability, Effect } from '@/lib/utils/abilities/schema';
-import type { OwnerColumn } from '@/types/hero-classes';
+import type { OwnerColumn } from '@/types/characters/hero-classes';
 
 type Path = (string | number)[];
 

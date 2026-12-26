@@ -1,12 +1,12 @@
 import { NextResponse } from 'next/server';
 
-import { avatarTicketSchema } from '@/lib/schemas/profile';
+import { avatarTicketSchema } from '@/lib/schemas/account/profile';
 import { createUserAvatarTicket } from '@/lib/server/users/avatar';
-import { errorResponse } from '@/lib/utils/api/api-response';
-import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/cache-headers';
-import { parseBody } from '@/lib/utils/api/parse-body';
-import { limitUploadTicket } from '@/lib/utils/api/upload-limit';
-import { withUser } from '@/lib/utils/api/with-user';
+import { withUser } from '@/lib/utils/api/access/with-user';
+import { parseBody } from '@/lib/utils/api/request/parse-body';
+import { limitUploadTicket } from '@/lib/utils/api/request/upload-limit';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
+import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/response/cache-headers';
 
 export function POST(req: Request) {
     return withUser('create avatar ticket', async (userId) => {

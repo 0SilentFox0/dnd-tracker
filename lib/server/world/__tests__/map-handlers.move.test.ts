@@ -33,26 +33,26 @@ vi.mock('@/lib/db', () => {
         },
     };
 });
-vi.mock('@/lib/server/world/map-store', () => ({
+vi.mock('@/lib/server/world/map/store', () => ({
     toWorldMap: (v: unknown) => v,
     listWorldMaps: vi.fn(),
     orphanedImagesOfSubtree: vi.fn(),
     readWorldMapDetail: vi.fn(),
 }));
-vi.mock('@/lib/server/world/scene', () => ({
+vi.mock('@/lib/server/world/map/scene', () => ({
     treeChange: async () => ({ kind: 'tree' }),
 }));
 vi.mock('@/lib/server/world/world-events', () => ({
     publishWorldChanged: vi.fn(),
 }));
 vi.mock('@/lib/server/show/show-store', () => ({ clearShowWorld: vi.fn() }));
-vi.mock('@/lib/server/world/note-store', () => ({}));
-vi.mock('@/lib/server/world/travel-store', () => ({}));
-vi.mock('@/lib/supabase/world-map-storage', () => ({
+vi.mock('@/lib/server/world/map/note-store', () => ({}));
+vi.mock('@/lib/server/world/travel/store', () => ({}));
+vi.mock('@/lib/supabase/storage/world-map-storage', () => ({
     ownedWorldMapPath: vi.fn(() => true),
     removeWorldMapFiles: vi.fn(),
 }));
-vi.mock('@/lib/utils/api/as-dm', async () => {
+vi.mock('@/lib/utils/api/access/as-dm', async () => {
     return {
         withDM: async (
             _c: string,
@@ -62,10 +62,9 @@ vi.mock('@/lib/utils/api/as-dm', async () => {
     };
 });
 
-import { updateWorldMapHandler } from '../map-handlers';
-
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { handleApiError } from '@/lib/utils/api/error-handler';
+import { updateWorldMapHandler } from '@/lib/server/world/map/handlers';
+import { handleApiError } from '@/lib/utils/api/response/error-handler';
 
 const req = (body: unknown) =>
     new Request('http://localhost/x', {

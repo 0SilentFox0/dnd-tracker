@@ -17,7 +17,7 @@ import type {
     BattleMapConfig,
     SpellZoneRuntime,
     TerrainCell,
-} from '@/types/battle-grid';
+} from '@/types/battle/grid';
 
 const scene: BattleSceneState = {
     id: 'b1',

@@ -10,8 +10,8 @@ import type {
     ClassColumn,
     GameClassData,
 } from '@/systems/d20/types/classes';
-import type { CharacterFeat, ChoicePick, Picks } from '@/types/picks';
-import type { SpellRef } from '@/types/spells';
+import type { CharacterFeat, ChoicePick, Picks } from '@/types/characters/picks';
+import type { SpellRef } from '@/types/content/spells';
 
 /** Library rows the picks of a hero point at */
 export interface ChoiceRefs {

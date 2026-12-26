@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { NAMESPACES } from '../config';
-import { localSource } from '../local-source';
+
+import { localSource } from '@/lib/i18n/scopes/local-source';
 
 type Tree = Record<string, unknown>;
 

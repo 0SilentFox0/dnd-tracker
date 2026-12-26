@@ -3,7 +3,8 @@ import { render } from '@testing-library/react';
 import { vi } from 'vitest';
 
 import { DEFAULT_LOCALE, type Locale, type Namespace } from '../config';
-import { loadMessages } from '../messages';
+
+import { loadMessages } from '@/lib/i18n/scopes/messages';
 
 // `errors` is server-only (see docs/architecture/i18n.md): loading it would hide raw-key bugs in client code
 const CLIENT_NAMESPACES: readonly Namespace[] = ['common', 'validation'];

@@ -5,7 +5,7 @@ import {
     CombatStatus,
     ParticipantSide,
 } from '@/lib/constants/battle';
-import { dynamicTextRef } from '@/lib/i18n/text-ref';
+import { dynamicTextRef } from '@/lib/i18n/translate/text-ref';
 import { makeParticipant, seq } from '@/lib/utils/abilities/__tests__/fixtures';
 import { processAttack } from '@/lib/utils/battle/attack/process';
 import { settleStatusChange } from '@/lib/utils/battle/damage/consequences';

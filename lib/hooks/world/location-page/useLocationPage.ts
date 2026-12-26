@@ -4,8 +4,8 @@ import { useQuery } from '@tanstack/react-query';
 
 import { LOCATION_SUBJECTS } from './subjects';
 
-import { LOCATION_PAGE_STALE_MS } from '@/lib/constants/world';
-import type { LocationSubjectRef } from '@/types/world-location';
+import { LOCATION_PAGE_STALE_MS } from '@/lib/constants/campaign/world';
+import type { LocationSubjectRef } from '@/types/campaign/world-location';
 
 export function useLocationPage(
     campaignId: string,

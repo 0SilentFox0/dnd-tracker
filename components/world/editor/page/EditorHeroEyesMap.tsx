@@ -12,7 +12,7 @@ import {
 } from '@/components/world/nav/WorldJourneyHud';
 import { applyLayerStyle } from '@/lib/utils/world/marker-style';
 import { parentMapOf } from '@/lib/utils/world/parent-map';
-import { viewToMapProps } from '@/lib/utils/world/view-props';
+import { viewToMapProps } from '@/lib/utils/world/visibility/view-props';
 
 export function EditorHeroEyesMap({ page }: { page: EditorPage }) {
     const t = useTranslations('world');

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { visibleFrom } from '../shadowcast';
 
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const corridor = (over: Partial<BattleMapConfig> = {}): BattleMapConfig => ({
     cols: 12,

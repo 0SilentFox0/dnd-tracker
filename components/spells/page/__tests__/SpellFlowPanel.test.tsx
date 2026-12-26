@@ -8,7 +8,7 @@ import { NS, spell } from './fixtures';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 import { spellFlowModel } from '@/lib/utils/spells/flow-model';
-import type { Spell } from '@/types/spells';
+import type { Spell } from '@/types/content/spells';
 
 enableRealIntl();
 

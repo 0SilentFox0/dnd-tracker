@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { createArtifactSchema } from '@/lib/schemas/artifacts';
+import { createArtifactSchema } from '@/lib/schemas/content/artifacts';
 import { adaptCompendium } from '@/systems/d20/server/compendium/adapt';
 
 const adapt = (

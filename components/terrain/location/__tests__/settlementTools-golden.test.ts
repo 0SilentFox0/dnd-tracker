@@ -9,7 +9,7 @@ import { mulberry32 } from '@/lib/utils/common/rng';
 import { generateSettlement } from '@/lib/utils/terrain/generate/settlement';
 import { PALETTE } from '@/lib/utils/terrain/settlement/edit/palette';
 import { emptyLocationScene } from '@/lib/utils/terrain/settlement/scene';
-import type { TerrainScene } from '@/types/terrain';
+import type { TerrainScene } from '@/types/maps/terrain';
 
 const { settlement: town } = generateSettlement({ seedKey: '4', kind: 'village', w: 1400, h: 1000, wall: true, river: true, coast: false });
 

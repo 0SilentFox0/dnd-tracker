@@ -6,7 +6,7 @@
 
 | Шлях | Де | Що несе | Редакція зараз |
 |---|---|---|---|
-| GET сцени | `readBattleScene` (`lib/server/battles/read-battle.ts`) -> `toBattleResponse` (`lib/utils/battle/pipeline/battle-response.ts`) | `initiativeOrder`, `pendingSummons`, `setup`, `battleLog` | усе для не-DM (L8b): учасники, журнал, `redacted: true` на сцені |
+| GET сцени | `readBattleScene` (`lib/server/battles/read/battle.ts`) -> `toBattleResponse` (`lib/utils/battle/pipeline/battle-response.ts`) | `initiativeOrder`, `pendingSummons`, `setup`, `battleLog` | усе для не-DM (L8b): учасники, журнал, `redacted: true` на сцені |
 | SSR першого HTML | `app/(app)/campaigns/[id]/battles/[battleId]/page.tsx` через `PrefetchedQuery` (та сама відповідь `readBattleScene`) | те саме, потрапляє в HTML | як GET |
 | Відповідь мутації | `runBattleMutation` (`pipeline/run-battle-mutation.ts` + `run-battle-mutation/`): `ClientBattleDelta` | `upserted`/`patched`/`pending`/`setup` | `log` і учасники для не-DM; preview заклинання проходить `sanitizeLogEntry` |
 | Pusher `private-battle-<id>` | `buildPusherMessages` | та сама дельта, що й гравцю; `redacted: true`, якщо щось змінено | `log` і учасники |
@@ -42,7 +42,7 @@
 
 ## Що вже обмежено на клієнті
 
-`canSeeExactStats(p, viewer)` (`lib/utils/battle/view/visibility.ts`): точні стати бачить ДМ, глядач з прапорцем `seeEnemyHp` (`canSeeEnemyHp`/`alwaysSeesEnemyStats`) або союзник. Для решти UI ховає HP/AC/опори (`ParticipantList`, `ParticipantDetails`, `interaction/derive-map-scene` HUD, `strike-steps`, майстер атаки, `useAttackSubmit`); `resolveObservedTraits` і `knowledge` дають лише спостережене. Це суто презентаційний гейт: дані в кеші клієнта повні.
+`canSeeExactStats(p, viewer)` (`lib/utils/battle/view/redaction/visibility.ts`): точні стати бачить ДМ, глядач з прапорцем `seeEnemyHp` (`canSeeEnemyHp`/`alwaysSeesEnemyStats`) або союзник. Для решти UI ховає HP/AC/опори (`ParticipantList`, `ParticipantDetails`, `interaction/derive-map-scene` HUD, `strike-steps`, майстер атаки, `useAttackSubmit`); `resolveObservedTraits` і `knowledge` дають лише спостережене. Це суто презентаційний гейт: дані в кеші клієнта повні.
 
 ## Що вже закрито на сервері (Ч19)
 
@@ -97,7 +97,7 @@
 
 ## Реалізація (L8b-1)
 
-`redactParticipantsForViewer(viewer, participants)` / `redactPatchesForViewer` / `redactPendingForViewer` (`lib/utils/battle/view/redact-participants.ts`), чисті функції; точки виходу: `toBattleResponse` (GET, SSR, відповідь ДМ-сервісу), `redactDeltaForPlayers` (відповідь мутації й публічна Pusher-дельта). ДМ і dm-канал бачать усе.
+`redactParticipantsForViewer(viewer, participants)` / `redactPatchesForViewer` / `redactPendingForViewer` (`lib/utils/battle/view/redaction/redact-participants.ts`), чисті функції; точки виходу: `toBattleResponse` (GET, SSR, відповідь ДМ-сервісу), `redactDeltaForPlayers` (відповідь мутації й публічна Pusher-дельта). ДМ і dm-канал бачать усе.
 
 Рішення для учасника, який не точний для глядача (`canSeeExactStats` + власні герої за `controlledBy`):
 
@@ -152,7 +152,7 @@
 
 ## Дозволені поля (S3-7)
 
-Проєкція для гравця будується з переліку дозволених полів, а не відніманням секретних. Перелік: `lib/utils/battle/view/player-fields.ts` (механізм — `field-rules.ts` поруч). Кожне поле типу має правило:
+Проєкція для гравця будується з переліку дозволених полів, а не відніманням секретних. Перелік: `lib/utils/battle/view/redaction/player-fields.ts` (механізм — `field-rules.ts` поруч). Кожне поле типу має правило:
 
 - `public` — іде як є;
 - `hidden` — не йде ніколи;

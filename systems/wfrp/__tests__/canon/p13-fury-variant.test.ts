@@ -11,8 +11,8 @@ import { wfrpAbilitiesOf } from '@/systems/wfrp/rules/combat/participant';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { withWfrpState } from '@/systems/wfrp/rules/state';
 import { trait } from '@/systems/wfrp/rules/traits/__tests__/fixtures';
+import { withVariantExtras } from '@/systems/wfrpmagic/rules/attribute/variant';
 import { wfrpSoakSpellDamage, wfrpSpellPower } from '@/systems/wfrpmagic/rules/spell-damage';
-import { withVariantExtras } from '@/systems/wfrpmagic/rules/variant';
 import type { BattleParticipant } from '@/types/battle';
 
 const make = (

@@ -1,6 +1,6 @@
-import { capitalizeLine, lineKey, textRef } from '@/lib/i18n/text-ref';
-import type { Translator } from '@/lib/i18n/translator';
-import { resolveFlat } from '@/lib/utils/abilities/engine/core/flat';
+import { capitalizeLine, lineKey, textRef } from '@/lib/i18n/translate/text-ref';
+import type { Translator } from '@/lib/i18n/translate/translator';
+import { resolveFlat } from '@/lib/utils/abilities/engine/core/formula/flat';
 import { legacyActiveEffectModifiers } from '@/lib/utils/abilities/engine/effects/legacy-active-effects';
 import { describeEffect } from '@/lib/utils/abilities/registry/effects';
 import type { AnyEffect, Effect } from '@/lib/utils/abilities/schema';

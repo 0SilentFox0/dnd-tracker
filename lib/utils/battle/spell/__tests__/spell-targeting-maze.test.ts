@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import { ParticipantSide } from '@/lib/constants/battle';
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import {
     makeParticipant,
     resolved,
 } from '@/lib/utils/abilities/__tests__/fixtures';
-import { resolveTargetIds } from '@/lib/utils/abilities/engine/core/targets';
+import { resolveTargetIds } from '@/lib/utils/abilities/engine/core/run/targets';
 import type { Effect } from '@/lib/utils/abilities/schema';
 import { spellTargetInRange } from '@/lib/utils/battle/flows';
 import { mazeMap } from '@/lib/utils/battle/modes/maze/__tests__/fixtures';
@@ -24,7 +24,7 @@ import type {
     Direction8,
     GridPoint,
     MazeConfig,
-} from '@/types/battle-grid';
+} from '@/types/battle/grid';
 
 const mapOf = (over: Partial<MazeConfig> = {}): BattleMapConfig =>
     mazeMap({ exit: { x: 11, y: 11 }, ...over }, 12);

@@ -7,10 +7,10 @@ import type {
 import {
     engagementJournal,
     withEngagement,
-} from '@/systems/wfrp/rules/combat/engagement';
+} from '@/systems/wfrp/rules/combat/movement/engagement';
 import { applyWfrpConditionTo } from '@/systems/wfrp/rules/conditions/apply';
 import { editionOf } from '@/systems/wfrp/rules/edition';
-import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune';
+import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune/fortune';
 import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
 import type { BattleParticipant } from '@/types/battle';
 

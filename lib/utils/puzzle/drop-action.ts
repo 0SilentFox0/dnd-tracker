@@ -1,5 +1,5 @@
 import { clamp } from '@/lib/utils/common/clamp';
-import type { PuzzleCommand, PuzzleSpec } from '@/types/show';
+import type { PuzzleCommand, PuzzleSpec } from '@/types/media/show';
 
 const TAP_PX = 5;
 

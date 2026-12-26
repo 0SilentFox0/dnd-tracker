@@ -18,7 +18,7 @@ import {
 import { sectionNumber } from '@/lib/utils/scenario/numbering';
 import { type PlayedLookup, sectionDone } from '@/lib/utils/scenario/reveal';
 import { tourAnchors } from '@/lib/utils/scenario/tour-anchors';
-import type { ScenarioPage, ScenarioSection } from '@/types/scenario';
+import type { ScenarioPage, ScenarioSection } from '@/types/campaign/scenario';
 
 type Progress = {
     onPlayed: (sectionId: string, played: boolean) => void;

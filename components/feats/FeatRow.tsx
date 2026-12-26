@@ -11,9 +11,9 @@ import {
 import { ChoicePills } from '@/components/feats/ChoicePills';
 import { HudPill } from '@/components/hud/page';
 import { useCanEditContent } from '@/lib/hooks/common';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { summarizeChoices } from '@/lib/utils/choices/summary';
-import type { FeatEntry } from '@/types/feats';
+import type { FeatEntry } from '@/types/content/feats';
 
 export function FeatRow({
     feat,

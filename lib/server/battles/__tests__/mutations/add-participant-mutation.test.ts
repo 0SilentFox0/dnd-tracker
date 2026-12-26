@@ -12,7 +12,7 @@ import {
     mazeMap,
     withMap,
 } from '@/lib/utils/battle/modes/maze/__tests__/fixtures';
-import { toReserve } from '@/lib/utils/battle/participant/reserve';
+import { toReserve } from '@/lib/utils/battle/participant/presence/reserve';
 import { parseRules } from '@/lib/utils/rules/schema';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import { wfrpAbilitiesOf } from '@/systems/wfrp/rules/combat/participant';

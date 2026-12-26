@@ -16,7 +16,7 @@ import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithConfirm } from '@/lib/i18n/test/render-uk';
 import { SpeciesProfileSchema } from '@/systems/wfrp/rules/species/schema';
 import type { SpeciesProfile } from '@/systems/wfrpcreation/rules';
-import type { Race } from '@/types/races';
+import type { Race } from '@/types/content/races';
 
 enableRealIntl();
 

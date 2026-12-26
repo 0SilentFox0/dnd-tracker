@@ -4,7 +4,7 @@ import { afterEach, expect, it } from 'vitest';
 
 import { ClassPreviewCard } from '../ClassPreviewCard';
 
-import type { ClassForReference } from '@/types/info-reference';
+import type { ClassForReference } from '@/types/content/info-reference';
 
 const preview: ClassForReference = {
     id: 'c',

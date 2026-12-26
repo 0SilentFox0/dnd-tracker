@@ -18,8 +18,8 @@ import { pick, rngOf } from '@/lib/utils/common/rng';
 import { attackBonusOf, attackDiceOf, type AttackMathSystem, type RollMode } from '@/lib/utils/systems-kit/battle';
 import { d20CritCatalog } from '@/systems/d20/rules/crit/catalog';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
-import type { CriticalEffect, CritKind } from '@/types/battle-crits';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { CriticalEffect, CritKind } from '@/types/battle/crits';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 export const D20_MATH: AttackMathSystem = {
     abilityOf: (p, attack, participants = [p]) =>

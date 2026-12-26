@@ -2,7 +2,7 @@
 import { useTranslations } from 'next-intl';
 
 import { questProgress } from '@/lib/utils/quests/progress';
-import type { QuestView } from '@/types/quests';
+import type { QuestView } from '@/types/campaign/quests';
 
 export function QuestProgress({ quest }: { quest: QuestView }) {
     const t = useTranslations('quests');

@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { CONTENT_KINDS } from '@/lib/constants/content-kinds';
+import { CONTENT_KINDS } from '@/lib/constants/content/kinds';
 import { runContent } from '@/lib/server/content/content-routes';
 import { loadCopyNames } from '@/lib/server/content/copy/names';
 import { copyRequestSchema } from '@/lib/server/content/copy/schema';
@@ -9,14 +9,14 @@ import { copyContent } from '@/lib/server/content/copy/service';
 import { listCopyTargets } from '@/lib/server/content/copy/targets';
 import { ContentError } from '@/lib/server/content/errors';
 import { withHeavySlot } from '@/lib/server/ops/heavy-limiter';
-import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/cache-headers';
-import { NEED } from '@/lib/utils/api/need';
-import { parseBody } from '@/lib/utils/api/parse-body';
-import { checkDailyLimit } from '@/lib/utils/api/rate-limit';
+import { NEED } from '@/lib/utils/api/access/need';
+import { parseBody } from '@/lib/utils/api/request/parse-body';
+import { checkDailyLimit } from '@/lib/utils/api/request/rate-limit';
+import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/response/cache-headers';
 import {
     requestTranslator,
     translateErrorBody,
-} from '@/lib/utils/api/translate-error';
+} from '@/lib/utils/api/response/translate-error';
 
 export const maxDuration = 120;
 

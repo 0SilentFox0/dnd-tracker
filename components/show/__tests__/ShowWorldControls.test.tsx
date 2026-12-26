@@ -8,8 +8,8 @@ import { render } from '@/components/ui/__tests__/uk-intl';
 import { getWorldMap, getWorldMaps } from '@/lib/api/world';
 import type { ShowControl } from '@/lib/hooks/show';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
-import type { ShowState } from '@/types/show';
-import type { WorldMapSummary } from '@/types/world';
+import type { WorldMapSummary } from '@/types/campaign/world';
+import type { ShowState } from '@/types/media/show';
 
 vi.mock('@/components/ui/select-field', () =>
     import('@/components/ui/__tests__/select-field-mock')

@@ -11,7 +11,7 @@ import {
     setQuestStatus,
     trackQuest,
 } from '@/lib/api/quests';
-import type { ObjectiveState, QuestSave, QuestView } from '@/types/quests';
+import type { ObjectiveState, QuestSave, QuestView } from '@/types/campaign/quests';
 
 export function useQuests(campaignId: string) {
     return useQuery({

@@ -4,14 +4,14 @@ import { expectLabelKeys } from '../test/label-keys';
 
 import { optionSetKey } from '@/components/abilities/fields/registry-labels';
 import { LOCALES } from '@/lib/i18n/config';
-import { localSource } from '@/lib/i18n/local-source';
-import { loadMessages } from '@/lib/i18n/messages';
+import { localSource } from '@/lib/i18n/scopes/local-source';
+import { loadMessages } from '@/lib/i18n/scopes/messages';
 import { CONDITION_REGISTRY } from '@/lib/utils/abilities/registry/condition-fields';
 import { EFFECT_REGISTRY } from '@/lib/utils/abilities/registry/effects';
 import {
     FLAG_FIELDS,
     FLAG_KEYS,
-} from '@/lib/utils/abilities/registry/effects/flags';
+} from '@/lib/utils/abilities/registry/effects/flags/flags';
 import {
     DURATION_FIELD,
     type FieldMeta,

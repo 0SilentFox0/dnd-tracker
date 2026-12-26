@@ -8,12 +8,12 @@ import {
     DropdownMenuLabel,
     DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
-import { groupDisplayName } from '@/lib/constants/ungrouped';
+import { groupDisplayName } from '@/lib/constants/content/ungrouped';
 import {
     getSpellGroupIcon,
     type SpellGroupLook,
 } from '@/lib/utils/spells/spell-icons';
-import type { Spell } from '@/types/spells';
+import type { Spell } from '@/types/content/spells';
 
 type DropdownSpell = Pick<Spell, 'id' | 'name' | 'level'> & {
     spellGroup?: SpellGroupLook | null;

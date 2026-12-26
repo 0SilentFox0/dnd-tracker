@@ -3,7 +3,7 @@ import { RulesSection } from '../RulesSection';
 
 import { SwitchField } from '@/components/ui/switch-field';
 import type { RulesFormState } from '@/lib/hooks/campaigns';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import type { Ruleset } from '@/lib/utils/rules';
 
 const SECTION = 'encounters';

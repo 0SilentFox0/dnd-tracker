@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { POST } from '@/app/api/mcp/route';
-import { hashToken } from '@/lib/ai/api-tokens';
+import { hashToken } from '@/lib/ai/mcp/api-tokens';
 import { prisma } from '@/lib/db';
 
 vi.mock('@/lib/server/billing/entitlements', async () =>
@@ -45,13 +45,13 @@ const mcpContext = vi.hoisted(() => ({
     maps: [{ id: 'map-1', name: 'The Vale' }],
 }));
 
-vi.mock('@/lib/server/assistant/authorize', () => ({
+vi.mock('@/lib/server/assistant/execution/authorize', () => ({
     authorizeAssistant: vi.fn(),
 }));
 vi.mock('@/lib/server/scenario/page-store', () => ({
     listPages: vi.fn(async () => mcpContext.pages),
 }));
-vi.mock('@/lib/server/world/map-store', () => ({
+vi.mock('@/lib/server/world/map/store', () => ({
     listWorldMaps: vi.fn(async () => mcpContext.maps),
 }));
 
@@ -114,15 +114,15 @@ vi.mock('@/lib/server/content/resources', async () => {
     return { CONTENT_RESOURCES: { units: unit } };
 });
 
-vi.mock('@/lib/server/assistant/actions/content-preview', () => ({
+vi.mock('@/lib/server/assistant/actions/content/preview', () => ({
     contentPreviewState: async () => ({ tables: {}, characters: [] }),
     contentOperationState: async () => null,
 }));
 vi.mock(
-    '@/lib/server/assistant/actions/content-basis',
+    '@/lib/server/assistant/actions/content/basis',
     async (importOriginal) => ({
         ...(await importOriginal<
-            typeof import('@/lib/server/assistant/actions/content-basis')
+            typeof import('@/lib/server/assistant/actions/content/basis')
         >()),
         recordState: async () => ({ tables: {}, characters: [] }),
     })
@@ -229,7 +229,7 @@ describe('API tokens + MCP', () => {
             createdAt: new Date(),
         })) as never);
 
-        const { createApiToken } = await import('@/lib/ai/api-tokens');
+        const { createApiToken } = await import('@/lib/ai/mcp/api-tokens');
 
         const created = await createApiToken('camp1', 'dm', {
             name: 'Claude Desktop',
@@ -417,7 +417,7 @@ describe('API tokens + MCP', () => {
             scopes: ['content:write', 'junk'],
         } as never);
 
-        const { verifyApiToken } = await import('@/lib/ai/api-tokens');
+        const { verifyApiToken } = await import('@/lib/ai/mcp/api-tokens');
 
         expect(await verifyApiToken('dndt_abc')).toEqual({
             id: 'k1',
@@ -441,7 +441,7 @@ describe('API tokens + MCP', () => {
             locale: null,
         } as never);
 
-        const { verifyApiToken } = await import('@/lib/ai/api-tokens');
+        const { verifyApiToken } = await import('@/lib/ai/mcp/api-tokens');
 
         expect(await verifyApiToken('dndt_abc')).toMatchObject({
             locale: 'en',
@@ -794,7 +794,7 @@ describe('API tokens + MCP', () => {
     });
 
     it('bearerToken: немає заголовка → null, інший формат → порожній рядок', async () => {
-        const { bearerToken } = await import('@/lib/utils/api/bearer');
+        const { bearerToken } = await import('@/lib/utils/api/access/bearer');
 
         expect(bearerToken(new Request('http://x'))).toBeNull();
         expect(

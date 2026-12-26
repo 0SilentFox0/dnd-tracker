@@ -9,12 +9,12 @@ import { FactsEditor } from '@/components/rich-page/facts/FactsEditor';
 import { RichPageBook } from '@/components/rich-page/RichPageBook';
 import { RichPageText } from '@/components/rich-page/RichPageText';
 import { useRichPageImage } from '@/lib/hooks/world';
-import { hasDoc, hasFacts } from '@/lib/utils/world/location-tabs';
-import { applyTemplate } from '@/lib/utils/world/location-template';
+import { hasDoc, hasFacts } from '@/lib/utils/world/location/tabs';
+import { applyTemplate } from '@/lib/utils/world/location/template';
 import type {
     LocationFacts,
     LocationMarkerRef,
-} from '@/types/world-location';
+} from '@/types/campaign/world-location';
 
 export interface FactsEdit {
     kind: string | null;

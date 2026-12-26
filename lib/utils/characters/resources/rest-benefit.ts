@@ -2,8 +2,8 @@ import { compactResources, currentHp, withHp } from './hp';
 import { shortRestCharges } from './rest';
 
 import { mergeDiceFormulas, rollDice } from '@/lib/utils/common/dice';
-import type { RuleSystemRest } from '@/lib/utils/rules/systems/types-rest';
-import type { CharacterResources } from '@/types/character-state';
+import type { RuleSystemRest } from '@/lib/utils/rules/systems/types/rest';
+import type { CharacterResources } from '@/types/characters/state';
 
 export interface RestBenefitSpec {
     heal?: string;

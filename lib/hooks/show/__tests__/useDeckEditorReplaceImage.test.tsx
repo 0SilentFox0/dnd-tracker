@@ -4,10 +4,9 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { useDeckEditor } from '../useDeckEditor';
-
 import { ConfirmContext } from '@/lib/hooks/common';
-import type { PuzzleSpec, SlideDeck } from '@/types/show';
+import { useDeckEditor } from '@/lib/hooks/show/deck-editor/useDeckEditor';
+import type { PuzzleSpec, SlideDeck } from '@/types/media/show';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock('@/lib/api/decks', () => ({
@@ -22,10 +21,10 @@ const uploaded = vi.hoisted(() =>
     ])
 );
 
-vi.mock('../useSlideUpload', () => ({
+vi.mock('@/lib/hooks/show/slides/useSlideUpload', () => ({
     useSlideUpload: () => ({ upload: uploaded, progress: null }),
 }));
-vi.mock('@/lib/utils/common/image-decode', () => ({
+vi.mock('@/lib/utils/common/browser/image-decode', () => ({
     imageSizeOf: async () => ({ width: 4000, height: 2000 }),
     loadImage: async () => ({ naturalWidth: 800, naturalHeight: 400 }),
 }));

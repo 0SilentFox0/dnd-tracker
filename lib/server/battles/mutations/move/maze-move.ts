@@ -4,7 +4,7 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { replaceParticipant } from '@/lib/utils/abilities/engine/core/participants';
 import { isCorrection } from '@/lib/utils/battle/common/control';
-import { placeParticipants } from '@/lib/utils/battle/grid/placement';
+import { placeParticipants } from '@/lib/utils/battle/grid/placement/placement';
 import {
     applyMazeMove,
     mazeGridOf,
@@ -22,8 +22,8 @@ import {
     rejectAction,
 } from '@/lib/utils/battle/store';
 import { advanceTurn, assertCanAct } from '@/lib/utils/battle/turn';
-import { planHolds } from '@/lib/utils/battle/turn/victory';
-import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
+import { planHolds } from '@/lib/utils/battle/turn/victory/victory';
+import type { BattleMapConfig, GridPoint } from '@/types/battle/grid';
 
 export interface MazeMoveBody {
     participantId: string;

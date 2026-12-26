@@ -26,7 +26,7 @@ describe('type-escapes', () => {
             const b = y as unknown as Foo;
             // eslint-disable-next-line no-console
             /* eslint-disable */
-            import { fromJson, toInputJson } from '@/lib/utils/common/json';
+            import { fromJson, toInputJson } from '@/lib/utils/common/records/json';
             const c = fromJson<Foo>(row.foo) ?? fromJson(row.bar);
             const d = [toInputJson(c), toInputJsonObject({ c })];
             const e = unsafeCast<Foo>(c);

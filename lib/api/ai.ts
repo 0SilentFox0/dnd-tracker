@@ -11,7 +11,7 @@ import {
     request,
 } from './client';
 
-import type { AiImageAspect, AiProvider } from '@/lib/constants/ai';
+import type { AiImageAspect, AiProvider } from '@/lib/constants/platform/ai';
 import type {
     AiChatMessage,
     AiCredentialSummary,
@@ -26,8 +26,8 @@ import type {
     CreateApiTokenInput,
     CreatedApiToken,
 } from '@/types/ai';
-import type { ScenarioPage } from '@/types/scenario';
-import type { SlideDeck } from '@/types/show';
+import type { ScenarioPage } from '@/types/campaign/scenario';
+import type { SlideDeck } from '@/types/media/show';
 
 const json = (method: string, body: unknown): RequestInit => ({
     method,

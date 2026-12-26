@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 
 import { HudPill } from '@/components/hud/page';
-import { offMapOf } from '@/lib/utils/battle/participant/off-map';
+import { offMapOf } from '@/lib/utils/battle/participant/presence/off-map';
 import type { BattleParticipant } from '@/types/battle';
 
 interface OffMapBadgeProps {

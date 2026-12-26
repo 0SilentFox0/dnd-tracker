@@ -7,7 +7,7 @@ const exampleCsv = vi.hoisted(() => vi.fn(async () => '﻿Назва\r\nА\r\n')
 
 const exportCsv = vi.hoisted(() => vi.fn(async () => '﻿Назва\r\nБ\r\n'));
 
-vi.mock('@/lib/utils/api/actor', () => ({
+vi.mock('@/lib/utils/api/access/actor', () => ({
     resolveActor: vi.fn(async () => state.actor),
 }));
 vi.mock('@/lib/server/content/import/example', () => ({ exampleCsv }));
@@ -15,7 +15,7 @@ vi.mock('@/lib/server/content/import/export', () => ({ exportCsv }));
 
 import { GET as getExport } from '@/app/api/campaigns/[id]/content-export/[kind]/route';
 import { GET as getExample } from '@/app/api/campaigns/[id]/content-import/[kind]/example.csv/route';
-import { resolveActor } from '@/lib/utils/api/actor';
+import { resolveActor } from '@/lib/utils/api/access/actor';
 
 const actor = {
     campaignId: 'c1',

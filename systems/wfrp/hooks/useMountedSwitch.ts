@@ -7,7 +7,7 @@ import {
     useBattleSceneStatus,
 } from '@/lib/hooks/systems-kit';
 import { mountedOp } from '@/systems/wfrp/api/battle';
-import { mountCandidates } from '@/systems/wfrp/rules/combat/mounts';
+import { mountCandidates } from '@/systems/wfrp/rules/combat/movement/mounts';
 import { editionOf } from '@/systems/wfrp/rules/edition';
 import { wfrpState } from '@/systems/wfrp/rules/state';
 import type { BattleParticipant } from '@/types/battle';

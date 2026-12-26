@@ -2,19 +2,18 @@ import type { NextResponse } from 'next/server';
 import { describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 
-import { capIssues } from '../cap-issues';
-import { parseBody } from '../parse-body';
-import { safeParseInput } from '../safe-parse-input';
-
 import '@/lib/test/install-systems';
-import { BODY_LIMITS } from '@/lib/constants/body-limits';
-import { battleMapInputSchema } from '@/lib/schemas/battle-maps';
-import { planUpdateBodySchema } from '@/lib/schemas/battle-plan';
-import { castSpellSchema, createBattleSchema } from '@/lib/schemas/battles';
-import { mapArtSaveSchema } from '@/lib/schemas/map-art';
-import { saveScenarioContentSchema } from '@/lib/schemas/scenario';
+import { BODY_LIMITS } from '@/lib/constants/platform/body-limits';
+import { castSpellSchema, createBattleSchema } from '@/lib/schemas/battle/battles';
+import { planUpdateBodySchema } from '@/lib/schemas/battle/plan';
+import { saveScenarioContentSchema } from '@/lib/schemas/campaign/scenario';
+import { battleMapInputSchema } from '@/lib/schemas/maps/battle-maps';
+import { mapArtSaveSchema } from '@/lib/schemas/maps/map-art';
 import { ZOD_SIZE_FIRST } from '@/lib/test/zod-size-first';
-import { boundedRecord } from '@/lib/utils/common/bounded-record';
+import { parseBody } from '@/lib/utils/api/request/parse-body';
+import { safeParseInput } from '@/lib/utils/api/request/safe-parse-input';
+import { capIssues } from '@/lib/utils/api/response/cap-issues';
+import { boundedRecord } from '@/lib/utils/common/records/bounded-record';
 
 const ANSWER_MAX = 20_000;
 

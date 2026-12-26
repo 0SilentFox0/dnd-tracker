@@ -4,7 +4,7 @@ import type { SpellOnlyEditorProps } from '../spell-only-types';
 import { AnchorField } from './AnchorField';
 import { MapNumberField } from './MapNumberField';
 
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 
 export function DisperseZonesEditor({
     effect,

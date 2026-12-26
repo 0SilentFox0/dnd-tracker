@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import { AbilityFlow } from '@/components/abilities/flow/AbilityFlow';
 import { SectionHeading } from '@/components/rich-page/profile/SectionHeading';
-import type { UnitTraitLine } from '@/lib/utils/units/page-model';
+import type { UnitTraitLine } from '@/lib/utils/units/view/page-model';
 
 export function UnitTraitLineRow({ line }: { line: UnitTraitLine }) {
     return (

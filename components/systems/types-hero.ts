@@ -3,9 +3,9 @@ import type { ComponentType, Dispatch, SetStateAction } from 'react';
 import type { AbilityKey } from '@/lib/constants/abilities';
 import type { CharacterFormBindings } from '@/lib/utils/characters/form/bindings';
 import type { Character, CharacterFormData } from '@/types/characters';
-import type { FeatEntryForm, FeatEntryPrerequisite } from '@/types/feats';
-import type { HeroClassMode,StoredClassEntry } from '@/types/hero-classes';
-import type { Race, RaceFormData } from '@/types/races';
+import type { HeroClassMode,StoredClassEntry } from '@/types/characters/hero-classes';
+import type { FeatEntryForm, FeatEntryPrerequisite } from '@/types/content/feats';
+import type { Race, RaceFormData } from '@/types/content/races';
 
 export interface LevelUpCharacter {
     campaignId: string;

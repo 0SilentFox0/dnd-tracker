@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { logTextOf } from '@/lib/i18n/test/text';
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import { actionLines } from '@/lib/utils/battle/log/lines';
 import {
     battleActionToEvent,
@@ -9,7 +9,7 @@ import {
     eventToBattleAction,
     systemEvent,
 } from '@/lib/utils/battle/store/event-mapping';
-import type { BattleAction } from '@/types/battle-actions';
+import type { BattleAction } from '@/types/battle/actions';
 
 const action: BattleAction = {
     id: 'x',

@@ -5,7 +5,7 @@ import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { attackAbilityFor } from '@/lib/utils/battle/attack/ability';
 import { calculateAttackBonus } from '@/lib/utils/battle/attack/bonus';
-import { computeHitDamage } from '@/lib/utils/battle/attack/process/compute';
+import { computeHitDamage } from '@/lib/utils/battle/attack/process/hit/compute';
 import {
     attackDamageContext,
     attackDamageParts,

@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react';
 
-import { useBattleSceneData } from '@/lib/hooks/battle/scene/useBattleScene';
+import { useBattleSceneData } from '@/lib/hooks/battle/scene/context/useBattleScene';
 import {
     type DmToolId,
     type ParticipantToolRef,

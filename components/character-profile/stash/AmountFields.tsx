@@ -5,8 +5,8 @@ import { useTranslations } from 'next-intl';
 import { Input } from '@/components/ui/input';
 import { FormField } from '@/components/ui/labeled-input';
 import { SelectField } from '@/components/ui/select-field';
-import { type Coin, COINS } from '@/lib/constants/inventory';
-import type { MoneyMode } from '@/types/inventory';
+import { type Coin, COINS } from '@/lib/constants/characters/inventory';
+import type { MoneyMode } from '@/types/characters/inventory';
 
 /** How much of which coin is gained or spent, and what for */
 export function AmountFields({

@@ -3,7 +3,7 @@ import { Prisma } from '@prisma/client';
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma, visibleRows } from '@/lib/server/systems/kit';
-import { jsonEqual } from '@/lib/utils/common/stable-stringify';
+import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
 import { backgroundAsiRules } from '@/systems/d20/rules/backgrounds/asi';
 
 export async function backgroundInUse(

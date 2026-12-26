@@ -1,14 +1,14 @@
 import { NextResponse } from 'next/server';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { OVERLAY_REF_TYPES } from '@/lib/constants/show';
+import { OVERLAY_REF_TYPES } from '@/lib/constants/media/show';
 import {
     lookupShowMedia,
     searchShowMedia,
 } from '@/lib/server/show/media-search';
-import { errorResponse } from '@/lib/utils/api/api-response';
-import { withDM } from '@/lib/utils/api/as-dm';
-import type { OverlayRefType } from '@/types/show-layers';
+import { withDM } from '@/lib/utils/api/access/as-dm';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
+import type { OverlayRefType } from '@/types/media/show-layers';
 
 const REF_RE = new RegExp(`^(${OVERLAY_REF_TYPES.join('|')}):([\\w-]{1,64})$`);
 

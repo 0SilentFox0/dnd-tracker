@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { resolveSpellDuration } from '../overrides/durations';
 import { SPELL_OVERRIDES } from '../overrides/spells';
 
+import { SpellTargetingSchema } from '@/lib/utils/spells/model/fields/targeting';
 import { SpellEffectSchema } from '@/lib/utils/spells/model/schema';
-import { SpellTargetingSchema } from '@/lib/utils/spells/model/schema-targeting';
 
 const get = (slug: string) =>
     resolveSpellDuration(SPELL_OVERRIDES[`srd-2024_${slug}`], 10);

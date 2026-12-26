@@ -20,7 +20,7 @@ import {
     type BattlePlan,
     EMPTY_PLAN_STATE,
     type PlanTrigger,
-} from '@/types/battle-plan';
+} from '@/types/battle/plan';
 
 const PARAMS = { id: 'c1', battleId: 'b1' };
 

@@ -1,7 +1,7 @@
 import { mockCtx, mockFactory } from '@/lib/utils/canvas/terrain/settlement/__tests__/mock-ctx';
 import { FACADE_KINDS, type FacadeKind } from '@/lib/utils/canvas/terrain/settlement/painted/facade';
 import { type PaintCtx, STY } from '@/lib/utils/canvas/terrain/settlement/style';
-import type { SBuilding } from '@/types/terrain';
+import type { SBuilding } from '@/types/maps/terrain';
 
 export function paintCtx() {
     const rec = mockCtx(1400, 1000);

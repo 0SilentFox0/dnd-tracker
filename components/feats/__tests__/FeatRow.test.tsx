@@ -11,7 +11,7 @@ vi.mock('@/lib/hooks/common', async (importActual) => ({
 
 import { FeatRow } from '@/components/feats/FeatRow';
 import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
-import type { FeatEntry } from '@/types/feats';
+import type { FeatEntry } from '@/types/content/feats';
 
 const feat = (over: Partial<FeatEntry> = {}): FeatEntry => ({
     id: 'f1',

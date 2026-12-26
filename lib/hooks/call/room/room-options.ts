@@ -1,6 +1,6 @@
 import type { RoomOptions } from 'livekit-client';
 
-import { CALL_VIDEO } from '@/lib/constants/call';
+import { CALL_VIDEO } from '@/lib/constants/media/call';
 
 export const CALL_ROOM_OPTIONS: RoomOptions = {
     adaptiveStream: true,

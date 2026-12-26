@@ -1,6 +1,6 @@
 import '@/lib/utils/rules/systems/registry';
 import { jsonEqual } from '@/lib/utils/battle/store/stable-json';
-import { isRecord } from '@/lib/utils/common/is-record';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 import { defaultRulesFor } from '@/lib/utils/rules/section-registry';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { FALLBACK_SYSTEM_KEY } from '@/lib/utils/rules/systems/catalog';

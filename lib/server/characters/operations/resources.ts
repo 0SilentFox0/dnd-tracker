@@ -6,7 +6,7 @@ import {
 } from '../operation-runner';
 
 import '@/lib/server/systems/registry';
-import { resourcesEditSchema } from '@/lib/schemas/out-of-combat';
+import { resourcesEditSchema } from '@/lib/schemas/characters/out-of-combat';
 import { editResourcesFor } from '@/lib/server/characters/core/resources-handler';
 
 export const resourcesOperation = defineCharacterOperation({

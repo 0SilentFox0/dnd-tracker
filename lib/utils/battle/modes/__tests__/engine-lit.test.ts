@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { mazeMap } from '../maze/__tests__/fixtures';
 
 import { ParticipantSide } from '@/lib/constants/battle';
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import { placed, testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import {
     modeSees,

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { refScale, refScaleOf, WORLD_REF_EDGE, worldScaleOf } from '@/lib/constants/terrain/world-channels';
-import { terrainSceneSchema } from '@/lib/schemas/terrain';
+import { terrainSceneSchema } from '@/lib/schemas/maps/terrain';
 import { landSigma } from '@/lib/utils/terrain/world/blur';
 import { emptyWorldScene } from '@/lib/utils/terrain/world/scene';
 

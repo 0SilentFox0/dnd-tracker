@@ -5,7 +5,7 @@ import { useCallback, useMemo } from 'react';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { useFxEnabled } from '@/lib/hooks/battle/fx/useFxEnabled';
 import { useSystemDice } from '@/lib/hooks/battle/fx/useSystemDice';
-import { useBattleSceneData } from '@/lib/hooks/battle/scene/useBattleScene';
+import { useBattleSceneData } from '@/lib/hooks/battle/scene/context/useBattleScene';
 import { usePageHidden } from '@/lib/hooks/common';
 import {
     type FxImpact,
@@ -17,7 +17,7 @@ import {
     type SystemFx,
 } from '@/lib/utils/battle/fx';
 import { DICE_TOTAL_MS } from '@/lib/utils/battle/fx/dice';
-import type { BattleAction } from '@/types/battle-actions';
+import type { BattleAction } from '@/types/battle/actions';
 
 const FX_IMPACT_SLACK_MS = 1500;
 

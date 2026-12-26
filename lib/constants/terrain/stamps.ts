@@ -2,7 +2,7 @@ import { BLOCKED_MATERIALS } from '@/lib/constants/map-art/materials';
 import { stampDef } from '@/lib/constants/map-art/stamps';
 import { STAMP_DATA } from '@/lib/constants/terrain/stamps-data';
 import type { StampCatalogData } from '@/lib/constants/terrain/types';
-import type { StampType, TerrainStamp, TerrainStyle } from '@/types/terrain';
+import type { StampType, TerrainStamp, TerrainStyle } from '@/types/maps/terrain';
 
 export const STAMP_CATALOG: StampCatalogData = STAMP_DATA;
 

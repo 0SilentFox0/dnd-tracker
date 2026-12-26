@@ -1,4 +1,4 @@
-import type { WorldMapSummary } from '@/types/world';
+import type { WorldMapSummary } from '@/types/campaign/world';
 
 /** The parent map when the viewer knows it; maps the viewer cannot see are never in `maps`. */
 export const parentMapOf = (

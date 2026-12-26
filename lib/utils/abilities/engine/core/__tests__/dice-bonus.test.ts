@@ -7,9 +7,9 @@ import {
 } from '@/lib/utils/abilities/__tests__/fixtures';
 import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { rollDiceBonuses } from '@/lib/utils/abilities/engine/core/dice-bonus';
-import { numericStrength } from '@/lib/utils/abilities/engine/core/strength-core';
+import { numericStrength } from '@/lib/utils/abilities/engine/core/formula/strength-core';
 import type { StaticEffect } from '@/lib/utils/abilities/schema';
-import { StaticEffectSchema } from '@/lib/utils/abilities/schema/effects';
+import { StaticEffectSchema } from '@/lib/utils/abilities/schema/effects/effects';
 import { diceBonusLine } from '@/lib/utils/battle/common/dice-bonus-line';
 
 const bless = {

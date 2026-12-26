@@ -3,7 +3,7 @@ import {
     ContentError,
     writeCharacterLog,
 } from '@/lib/server/systems/kit';
-import { isRecord } from '@/lib/utils/common/is-record';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 import { keepForeign } from '@/systems/wfrp/rules/characteristics/foreign';
 import { readCharacteristics } from '@/systems/wfrp/rules/characteristics/keys';

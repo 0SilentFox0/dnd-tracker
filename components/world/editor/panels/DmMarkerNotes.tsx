@@ -4,7 +4,7 @@ import { useWorldEditorContext } from '../WorldEditorContext';
 
 import { WorldNotesPanel } from '@/components/world/notes/WorldNotesPanel';
 import type { RosterHero } from '@/lib/hooks/world';
-import type { WorldMarker, WorldNote } from '@/types/world';
+import type { WorldMarker, WorldNote } from '@/types/campaign/world';
 
 const NO_NOTES: WorldNote[] = [];
 

@@ -16,7 +16,7 @@ import {
 import { planUndo } from '@/systems/wfrpcareers/rules/advancement/undo';
 import { availableXp } from '@/systems/wfrpcareers/rules/advancement/xp';
 import { TRAINING_DISCOUNT } from '@/systems/wfrpdowntime/rules/training';
-import type { FeatEntry } from '@/types/feats';
+import type { FeatEntry } from '@/types/content/feats';
 
 const base = (extra: Partial<Characteristics> = {}): Characteristics => ({
     ...DEFAULT_CHARACTERISTICS,

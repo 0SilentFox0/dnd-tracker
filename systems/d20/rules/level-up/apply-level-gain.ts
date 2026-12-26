@@ -4,7 +4,7 @@ import {
     calculateSpellSlotGain,
     type SpellSlots,
 } from '@/systems/d20/rules/hero/spell-slots';
-import type { SpellSlotProgression } from '@/types/races';
+import type { SpellSlotProgression } from '@/types/content/races';
 
 export const ABILITY_SCORE_CAP = 30;
 

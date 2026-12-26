@@ -7,13 +7,13 @@ import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { mulberry32 } from '@/lib/utils/common/rng';
 import { RulesetSchema } from '@/lib/utils/rules/schema';
 import { withStats } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
-import { rollCrit } from '@/systems/wfrp/rules/combat/crit-table';
 import {
     critWoundsOf,
     recordCritWound,
     tickDeathTimer,
-} from '@/systems/wfrp/rules/combat/critical';
-import { wfrpOnZeroHp } from '@/systems/wfrp/rules/combat/on-zero-hp';
+} from '@/systems/wfrp/rules/combat/crit/critical';
+import { wfrpOnZeroHp } from '@/systems/wfrp/rules/combat/crit/on-zero-hp';
+import { rollCrit } from '@/systems/wfrp/rules/combat/crit/table';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { wfrpState } from '@/systems/wfrp/rules/state';
 

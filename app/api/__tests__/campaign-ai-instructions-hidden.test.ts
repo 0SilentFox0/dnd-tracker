@@ -1,6 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { CampaignStatus } from '@/lib/constants/campaigns';
+import { CampaignStatus } from '@/lib/constants/campaign/campaigns';
 import { prisma } from '@/lib/db';
 
 vi.mock('@/lib/server/billing/entitlements', async () =>

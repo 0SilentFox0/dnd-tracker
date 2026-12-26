@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { LogEntryDetails } from '@/components/battle/log/LogEntryDetails';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
-import type { BattleAction } from '@/types/battle-actions';
+import type { BattleAction } from '@/types/battle/actions';
 
 enableRealIntl();
 

@@ -12,7 +12,7 @@ import { errorResponse } from '@/lib/server/systems/kit';
 import { countPlayerCharacters, insertPlayerDraft } from '@/lib/server/systems/kit/hero';
 import type { SystemDrafts } from '@/lib/server/systems/types';
 import { heroInitiativeRange } from '@/lib/utils/battle/kit';
-import { columnViewDto } from '@/lib/utils/rules/systems/column-view';
+import { columnViewDto } from '@/lib/utils/rules/systems/columns/column-view';
 import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
 
 export const createD20Draft: SystemDrafts['create'] = async (

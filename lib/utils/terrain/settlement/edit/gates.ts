@@ -7,7 +7,7 @@ import { waterD } from '@/lib/utils/terrain/settlement/edit/queries';
 import { closed, distPoly, segInt } from '@/lib/utils/terrain/settlement/geometry';
 import { shownGates } from '@/lib/utils/terrain/settlement/oblique';
 import { GATE_CLEAR, wallRuns } from '@/lib/utils/terrain/settlement/walls';
-import type { Pt, Settlement } from '@/types/terrain';
+import type { Pt, Settlement } from '@/types/maps/terrain';
 
 const FLANK = 17;
 

@@ -1,4 +1,4 @@
-import type { NotificationType } from '@/lib/constants/notifications';
+import type { NotificationType } from '@/lib/constants/platform/notifications';
 
 export function notificationHref(
     campaignId: string,

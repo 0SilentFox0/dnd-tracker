@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { terrainSceneSchema } from '@/lib/schemas/terrain';
+import { terrainSceneSchema } from '@/lib/schemas/maps/terrain';
 import { DEFAULT_LOCATION_PARAMS, NAME_PARTS } from '@/lib/utils/terrain/generate/settlement/params';
 import { generateLocationScene } from '@/lib/utils/terrain/generate/settlement/scene';
 

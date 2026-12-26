@@ -1,6 +1,6 @@
 import type { Ability } from '@/lib/utils/abilities/schema';
 import { normalizePassiveAbility } from '@/lib/utils/races/race-summary';
-import type { RaceFormData, SpellSlotProgression } from '@/types/races';
+import type { RaceFormData, SpellSlotProgression } from '@/types/content/races';
 
 export function getInitialRaceFormData(race: {
     name: string;

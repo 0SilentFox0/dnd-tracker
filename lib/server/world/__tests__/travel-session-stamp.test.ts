@@ -23,13 +23,13 @@ vi.mock('@/lib/server/content/write', () => ({
     withCampaignRuntimeWrite: (_id: string, run: (tx: unknown) => unknown) =>
         run(m.tx),
 }));
-vi.mock('@/lib/server/world/map-store', () => ({ listWorldMaps: vi.fn() }));
+vi.mock('@/lib/server/world/map/store', () => ({ listWorldMaps: vi.fn() }));
 vi.mock('@/lib/server/world/lock', () => ({
     lockActiveSession: m.activeSession,
     lockJourney: m.lockJourney,
 }));
 
-import { commitTravel, writeRestLog } from '../travel-store';
+import { commitTravel, writeRestLog } from '@/lib/server/world/travel/store';
 
 const travelArgs = () => ({
     campaignId: 'c1',

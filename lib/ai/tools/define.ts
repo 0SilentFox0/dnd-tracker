@@ -4,14 +4,14 @@ import { formatIssues } from './issues';
 import { project } from './projection';
 
 import 'server-only';
-import { AI_LIMITS, type ApiTokenScope } from '@/lib/constants/ai';
 import { API_ERRORS, type ErrorParams } from '@/lib/constants/api-errors';
+import { AI_LIMITS, type ApiTokenScope } from '@/lib/constants/platform/ai';
 import type { Locale } from '@/lib/i18n/config';
-import { translateIssue } from '@/lib/i18n/translate-issue';
-import { getTranslator } from '@/lib/i18n/translator';
+import { translateIssue } from '@/lib/i18n/translate/translate-issue';
+import { getTranslator } from '@/lib/i18n/translate/translator';
 import type { AssistantCaller } from '@/lib/server/assistant/types';
 import { ContentError } from '@/lib/server/content/errors';
-import { translateErrorBody } from '@/lib/utils/api/translate-error';
+import { translateErrorBody } from '@/lib/utils/api/response/translate-error';
 import { publicToolData } from '@/lib/utils/common/public-tool-data';
 
 export type AiToolContext = {

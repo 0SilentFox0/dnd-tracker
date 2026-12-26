@@ -6,7 +6,7 @@ import {
 import {
     resolveDowned,
     runAbilities,
-} from '@/lib/utils/abilities/engine/core/run-abilities';
+} from '@/lib/utils/abilities/engine/core/run/run-abilities';
 import type {
     AbilityRunContext,
     AbilityRunResult,
@@ -19,7 +19,7 @@ import { markGuardedDamage } from '@/lib/utils/battle/damage/regen-guard';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { AbilityEvent } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleAction } from '@/types/battle-actions';
+import type { BattleAction } from '@/types/battle/actions';
 import type { LogLine } from '@/types/text';
 
 export interface ActionFlow {

@@ -7,7 +7,7 @@ import { conditionLevel } from '../levels';
 import { wfrpConditionsTurnStart, wfrpSkippedTurn } from '../tick';
 
 import { CombatStatus } from '@/lib/constants/battle';
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import { makeParticipant, seq } from '@/lib/utils/abilities/__tests__/fixtures';
 import { applyDamageConsequences } from '@/lib/utils/battle/damage/consequences';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';

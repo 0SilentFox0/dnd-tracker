@@ -31,7 +31,7 @@ vi.mock('next/navigation', () => ({
 vi.mock('@/components/character-profile/ProfileContext', () => ({
     useProfile: () => ({ campaignId: 'c', characterId: 'h' }),
 }));
-vi.mock('@/lib/hooks/characters/useStash', () => ({
+vi.mock('@/lib/hooks/characters/inventory/useStash', () => ({
     useStashAction: () => ({ mutateAsync: api.send, isPending: false }),
 }));
 vi.mock('@/lib/hooks/soundboard', () => ({
@@ -52,7 +52,7 @@ vi.mock('@/lib/hooks/common', async (orig) => ({
     ...(await orig<object>()),
     useNotify: () => vi.fn(),
 }));
-vi.mock('@/lib/hooks/common/useConfirm', () => ({
+vi.mock('@/lib/hooks/common/confirm/useConfirm', () => ({
     useConfirm: () => vi.fn(),
 }));
 

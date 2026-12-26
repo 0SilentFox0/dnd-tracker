@@ -10,8 +10,8 @@ import { HudButton } from '@/components/hud';
 import { BadgeFrame, StarDivider } from '@/components/scenario/desk/ornaments';
 import type { ScenarioPlay } from '@/lib/hooks/scenario';
 import { cn } from '@/lib/utils';
-import { sectionIcon } from '@/lib/utils/scenario/section-icon';
-import type { ScenarioSection } from '@/types/scenario';
+import { sectionIcon } from '@/lib/utils/scenario/sections/section-icon';
+import type { ScenarioSection } from '@/types/campaign/scenario';
 
 export function SectionBindings({
     campaignId,

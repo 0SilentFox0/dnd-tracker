@@ -16,7 +16,7 @@ import {
 } from '@/lib/utils/battle/pipeline/battle-response';
 import type { DeltaFog } from '@/lib/utils/battle/pipeline/fog-filter';
 import type { BattleSceneState } from '@/lib/utils/battle/store';
-import { withoutPlace } from '@/lib/utils/battle/view/redact-participants';
+import { withoutPlace } from '@/lib/utils/battle/view/redaction/redact-participants';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { parseRules } from '@/lib/utils/rules/schema';
 import type { BattleParticipantPatch, ClientBattleDelta } from '@/types/api';

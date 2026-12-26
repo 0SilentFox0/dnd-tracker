@@ -5,7 +5,8 @@ import { renderHook, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { battleMapKeys } from '../keys';
-import { announceMapLibraryChange, useMapLibrarySync } from '../mapLibrarySync';
+
+import { announceMapLibraryChange, useMapLibrarySync } from '@/lib/hooks/battle-maps/library/sync';
 
 describe('map library sync', () => {
     it('invalidates the list when another tab announces a change', async () => {

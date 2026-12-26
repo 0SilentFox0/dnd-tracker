@@ -7,7 +7,7 @@ import {
 import {
     collectKeysAndStrings,
     remapIds,
-} from '@/lib/server/templates/remap-ids';
+} from '@/lib/server/templates/import/remap-ids';
 import {
     EMPTY_PROFILE,
     EMPTY_PROFILE_HASH,
@@ -30,7 +30,7 @@ import {
 } from '@/lib/server/templates/sync/types';
 import { hashJson } from '@/lib/utils/battle/store/stable-json';
 import { parseRules } from '@/lib/utils/rules/schema';
-import type { SourceSyncStatus } from '@/types/campaigns';
+import type { SourceSyncStatus } from '@/types/campaign/campaigns';
 
 type Row = Record<string, unknown> & { id: string };
 

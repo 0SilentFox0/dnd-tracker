@@ -14,7 +14,7 @@ import type {
     HeroPatchInput,
     SystemHeroServer,
 } from '@/lib/server/systems/types';
-import { toInputJson } from '@/lib/utils/common/json';
+import { toInputJson } from '@/lib/utils/common/records/json';
 import { mergeBackground } from '@/systems/d20/rules/backgrounds/selection';
 import {
     choicesStateOf,

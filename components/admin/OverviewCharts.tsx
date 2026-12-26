@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { type ChartSeries, TimeSeriesChart } from '@/components/admin/charts';
 import { HudSegmented } from '@/components/hud/HudSegmented';
 import { HudPanel } from '@/components/hud/page';
-import type { AdminOverview } from '@/types/admin';
+import type { AdminOverview } from '@/types/platform/admin';
 
 type SeriesKey = keyof Omit<AdminOverview['series'], 'days'>;
 

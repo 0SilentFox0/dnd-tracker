@@ -13,10 +13,10 @@ import {
     isKnownPick,
     type PickerContext,
     togglePick,
-} from '@/systems/d20/rules/choices/pick-rows';
+} from '@/systems/d20/rules/choices/options/pick-rows';
 import type { Choice } from '@/systems/d20/types/choices';
 import { ChoiceSummary } from '@/systems/d20/ui/hero/choices/picker/ChoicePickerParts';
-import type { ChoicePick } from '@/types/picks';
+import type { ChoicePick } from '@/types/characters/picks';
 
 const aboutKey = ({ kind, spells, grant }: Choice) => {
     if (kind === 'skill' || kind === 'expertise') return kind;

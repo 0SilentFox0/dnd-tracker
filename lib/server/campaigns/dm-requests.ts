@@ -2,15 +2,15 @@ import { NextResponse } from 'next/server';
 
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { CharacterLogKind } from '@/lib/constants/character-log';
+import { CharacterLogKind } from '@/lib/constants/characters/log';
 import { prisma } from '@/lib/db';
-import { dmAnswerSchema } from '@/lib/schemas/dm-requests';
+import { dmAnswerSchema } from '@/lib/schemas/campaign/dm-requests';
 import { notifyCharacterOwners } from '@/lib/server/notifications/notify';
 import { markRead } from '@/lib/server/notifications/store';
-import { errorResponse } from '@/lib/utils/api/api-response';
-import { withDM } from '@/lib/utils/api/as-dm';
-import { parseBody } from '@/lib/utils/api/parse-body';
-import type { DmRequest } from '@/types/campaigns';
+import { withDM } from '@/lib/utils/api/access/as-dm';
+import { parseBody } from '@/lib/utils/api/request/parse-body';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
+import type { DmRequest } from '@/types/campaign/campaigns';
 
 const LIST_LIMIT = 50;
 

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { resolveServerAttack } from '@/lib/utils/battle/attack/server-attack';
-import { pathTo } from '@/lib/utils/battle/grid/path';
+import { pathTo } from '@/lib/utils/battle/grid/movement/path';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import { D20_ACTIONS } from '@/systems/d20/rules/actions';
@@ -20,7 +20,7 @@ import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/ke
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import type { SceneMomentum } from '@/systems/wfrp/rules/slots';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 // WFRP has no core actions or reactions (`noActions`); the d20 strike plumbing is still verified under WFRP rules
 const map: BattleMapConfig = {

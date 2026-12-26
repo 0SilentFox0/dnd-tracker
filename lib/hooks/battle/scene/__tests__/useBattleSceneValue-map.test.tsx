@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '@/lib/test/install-systems';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 
-vi.mock('@/lib/hooks/battle/scene/usePusherBattleSync', () => ({
+vi.mock('@/lib/hooks/battle/scene/sync/usePusherBattleSync', () => ({
     usePusherBattleSync: () => ({ connectionState: 'connected' }),
 }));
 vi.mock('@/lib/api/battles', async (orig) => ({
@@ -28,7 +28,7 @@ import { writeBattleDelta } from '@/lib/hooks/battles/write-battle-delta';
 import { IntlWrapper } from '@/lib/i18n/test/intl-wrapper';
 import { encodeTileChunk } from '@/lib/utils/battle/tiles/rle';
 import type { BattleScene, ClientBattleDelta } from '@/types/api';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 enableRealIntl();
 

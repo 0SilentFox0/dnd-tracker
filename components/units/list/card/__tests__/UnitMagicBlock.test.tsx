@@ -4,8 +4,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { UnitMagicBlock } from '../UnitMagicBlock';
 
-import type { BookSpell } from '@/types/spells';
-import type { Unit } from '@/types/units';
+import type { BookSpell } from '@/types/content/spells';
+import type { Unit } from '@/types/content/units';
 
 afterEach(cleanup);
 

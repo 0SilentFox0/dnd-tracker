@@ -5,7 +5,7 @@ import type { Dispatch } from 'react';
 import {
     useBattleSceneData,
     useBattleSceneIntents,
-} from '@/lib/hooks/battle/scene/useBattleScene';
+} from '@/lib/hooks/battle/scene/context/useBattleScene';
 import { useSeenParticipants } from '@/lib/hooks/battle/scene/useSeenParticipants';
 import { useSpellMapTargeting } from '@/lib/hooks/battle/spells/useSpellMapTargeting';
 import { useSpellTargetReach } from '@/lib/hooks/battle/spells/useSpellTargetReach';
@@ -21,14 +21,14 @@ import {
 import { isOnMap, sightedTargets } from '@/lib/utils/battle/grid';
 import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
-import { canInteract } from '@/lib/utils/battle/participant/off-map';
+import { canInteract } from '@/lib/utils/battle/participant/presence/off-map';
 import {
     skillAllTargets,
     spellChain,
 } from '@/lib/utils/battle/spell/spell-targeting';
 import type { BattleScene } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
+import type { BattleMapConfig, GridPoint } from '@/types/battle/grid';
 
 function wholeSide(
     pick: SpellFlowState['pick'],

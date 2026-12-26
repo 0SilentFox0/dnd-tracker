@@ -13,7 +13,7 @@ import { FLOOR_MATERIALS } from '@/lib/constants/map-art/materials';
 import { TEXTURE_GROUPS, textureGroupOf } from '@/lib/constants/map-art/texture-groups';
 import { TILE_CATALOG } from '@/lib/constants/tilesets/catalog';
 import { useGroupedItems, useSearch } from '@/lib/hooks/common';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 
 const FLOORS = FLOOR_MATERIALS.flatMap((material) => {
     const tile = TILE_CATALOG.find((def) => def.id === material.code);

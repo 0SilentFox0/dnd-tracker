@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { ROOT_NAMESPACES } from '../scopes';
 import { reachableSources, walkSources } from '../test/import-graph';
+
+import { ROOT_NAMESPACES } from '@/lib/i18n/scopes/scopes';
 
 const USE_CLIENT = /^\s*(?:\/\/[^\n]*\n\s*)*["']use client["']/;
 
@@ -37,7 +38,7 @@ describe('server components', () => {
 describe('app header', () => {
     it('reads only namespaces delivered by the root layout (it renders outside every scope)', () => {
         const graph = reachableSources(
-            ['components/layout/HeaderGate.tsx'],
+            ['components/layout/header/HeaderGate.tsx'],
             () => false
         );
 

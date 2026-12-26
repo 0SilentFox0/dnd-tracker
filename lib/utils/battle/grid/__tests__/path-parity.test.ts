@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import { cellKey, difficultSet, parseCellKey } from '../geometry';
-import { type PathSearch, pathTo, searchPaths } from '../path';
-import { expandSegments } from '../path-square';
 import { referencePaths } from './helpers/reference-paths';
 
 import { ParticipantSide } from '@/lib/constants/battle';
 import { placed, testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
+import { type PathSearch, pathTo, searchPaths } from '@/lib/utils/battle/grid/movement/path';
+import { expandSegments } from '@/lib/utils/battle/grid/movement/path-square';
 import { mulberry32, type Rng } from '@/lib/utils/common/rng';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type {
@@ -14,7 +14,7 @@ import type {
     GridKind,
     SpellZoneRuntime,
     TerrainCell,
-} from '@/types/battle-grid';
+} from '@/types/battle/grid';
 
 const SIDES = {
     square: ['e', 's'],

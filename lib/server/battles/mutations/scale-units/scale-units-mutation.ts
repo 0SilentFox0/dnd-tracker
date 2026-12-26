@@ -1,8 +1,8 @@
 import { z } from 'zod';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { LIVE_SCALE_STEP } from '@/lib/constants/battle-balance';
-import { textRef } from '@/lib/i18n/text-ref';
+import { LIVE_SCALE_STEP } from '@/lib/constants/battle/balance';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import { liveScaleEnemyUnits } from '@/lib/utils/battle/balance';
 import type {
     BattleMutationContext,

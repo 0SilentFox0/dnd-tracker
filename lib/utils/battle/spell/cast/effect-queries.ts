@@ -1,5 +1,5 @@
 import type { Amount, Effect } from '@/lib/utils/abilities/schema';
-import { nestedEffects } from '@/lib/utils/abilities/schema/nested-effects';
+import { nestedEffects } from '@/lib/utils/abilities/schema/effects/nested-effects';
 import type {
     AnchoredZoneEffect,
     BurstEffect,

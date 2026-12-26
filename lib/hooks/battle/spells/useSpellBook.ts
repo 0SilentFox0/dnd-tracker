@@ -2,11 +2,11 @@
 
 import { useReducer, useState } from 'react';
 
-import { useBattleRules } from '@/lib/hooks/battle/scene/useBattleRules';
 import {
     useBattleSceneActions,
     useBattleSceneData,
-} from '@/lib/hooks/battle/scene/useBattleScene';
+} from '@/lib/hooks/battle/scene/context/useBattleScene';
+import { useBattleRules } from '@/lib/hooks/battle/scene/useBattleRules';
 import { spellPickBuilder } from '@/lib/hooks/battle/spells/spell-pick-builder';
 import { spellBookActions } from '@/lib/hooks/battle/spells/spellBookActions';
 import { buildSpellBookView } from '@/lib/hooks/battle/spells/spellBookView';
@@ -17,7 +17,7 @@ import { useSpellAutoPick } from '@/lib/hooks/battle/spells/useSpellAutoPick';
 import { useSpellBookTargets } from '@/lib/hooks/battle/spells/useSpellBookTargets';
 import { useSpellCastSubmit } from '@/lib/hooks/battle/spells/useSpellCastSubmit';
 import { useSubmitTicket } from '@/lib/hooks/common/useSubmitTicket';
-import { useText } from '@/lib/i18n/use-text';
+import { useText } from '@/lib/i18n/react/use-text';
 import {
     casterUsesUniversalSlot,
     initialSpellFlow,
@@ -27,7 +27,7 @@ import {
     spellWidening,
 } from '@/lib/utils/battle/flows';
 import type { BattleParticipant } from '@/types/battle';
-import type { BookSpell } from '@/types/spells';
+import type { BookSpell } from '@/types/content/spells';
 
 export {
     useBonusSpells,

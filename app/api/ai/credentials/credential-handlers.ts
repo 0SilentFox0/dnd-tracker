@@ -1,29 +1,29 @@
 import { NextResponse } from 'next/server';
 
+import { guarded } from '@/lib/ai/guarded';
 import {
     deleteCredential,
     listCredentials,
     saveCredential,
     setDefaultModel,
-} from '@/lib/ai/credentials';
-import { isAiConfigured } from '@/lib/ai/crypto';
-import { guarded } from '@/lib/ai/guarded';
-import { verifyProviderKey } from '@/lib/ai/providers';
+} from '@/lib/ai/provider/credentials';
+import { isAiConfigured } from '@/lib/ai/provider/crypto';
+import { verifyProviderKey } from '@/lib/ai/provider/providers';
+import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
     AI_BODY_LIMITS,
     AI_RATE_LIMITS,
     isKnownModel,
-} from '@/lib/constants/ai';
-import { API_ERRORS } from '@/lib/constants/api-errors';
+} from '@/lib/constants/platform/ai';
 import {
     aiProviderSchema,
     patchCredentialSchema,
     saveCredentialSchema,
-} from '@/lib/schemas/ai';
+} from '@/lib/schemas/ai/ai';
 import { requireAuth } from '@/lib/utils/api/api-auth';
-import { errorResponse } from '@/lib/utils/api/api-response';
-import { parseBody } from '@/lib/utils/api/parse-body';
-import { checkRateLimit, rateLimitResponse } from '@/lib/utils/api/rate-limit';
+import { parseBody } from '@/lib/utils/api/request/parse-body';
+import { checkRateLimit, rateLimitResponse } from '@/lib/utils/api/request/rate-limit';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
 
 async function guardUser() {
     if (!isAiConfigured())

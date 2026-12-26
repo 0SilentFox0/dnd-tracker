@@ -3,7 +3,7 @@ import type { EditorState, SystemUi } from './types';
 import { CharacterSkillsSection } from '@/components/characters/skills/CharacterSkillsSection';
 import { SystemFormFields } from '@/components/characters/stats/SystemFormFields';
 import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
-import type { SheetTotal } from '@/types/character-sheet';
+import type { SheetTotal } from '@/types/characters/sheet';
 
 export function CombatEditTab({
     state,

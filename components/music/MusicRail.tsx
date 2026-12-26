@@ -14,7 +14,7 @@ import {
     scopeOfKey,
     type TrackScope,
 } from '@/lib/utils/audio/track-view';
-import type { TrackPlaylist } from '@/types/audio';
+import type { TrackPlaylist } from '@/types/media/audio';
 
 export interface MusicRailModel {
     total: number;

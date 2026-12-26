@@ -17,7 +17,7 @@ import {
     useRecipeCatalog,
     useRecipeValues,
 } from '@/lib/hooks/abilities/useRecipeValues';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import type { Ability } from '@/lib/utils/abilities/schema';
 import {
     buildRecipe,

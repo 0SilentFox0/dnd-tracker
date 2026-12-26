@@ -8,7 +8,7 @@ import {
     FLAG_FIELDS,
     FLAG_KEYS,
     FLAG_REGISTRY,
-} from '@/lib/utils/abilities/registry/effects/flags';
+} from '@/lib/utils/abilities/registry/effects/flags/flags';
 import { renderSegments } from '@/lib/utils/abilities/segments';
 
 describe('FLAG_REGISTRY', () => {

@@ -7,8 +7,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useShowLiveDesk } from '../useShowLiveDesk';
 
 import { LiveInkSvg } from '@/components/show/face/LiveInkSvg';
-import type { ShowState } from '@/types/show';
-import type { ShowEphemeral } from '@/types/show-layers';
+import type { ShowState } from '@/types/media/show';
+import type { ShowEphemeral } from '@/types/media/show-layers';
 
 vi.mock('@/lib/api/show', () => ({
     sendShow: vi.fn(),

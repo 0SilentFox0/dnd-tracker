@@ -6,12 +6,12 @@ import { useTranslations } from 'next-intl';
 import { FormDialog } from '@/components/common/dialogs/FormDialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { TRACK_TITLE_MAX } from '@/lib/constants/music';
-import { translateIssue } from '@/lib/i18n/translate-issue';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { TRACK_TITLE_MAX } from '@/lib/constants/media/music';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
+import { translateIssue } from '@/lib/i18n/translate/translate-issue';
 import { buildTrackPatch, trackToDraft } from '@/lib/utils/audio/track-edit';
 import { trackLink } from '@/lib/utils/audio/track-link';
-import type { CampaignTrack, UpdateTrackData } from '@/types/audio';
+import type { CampaignTrack, UpdateTrackData } from '@/types/media/audio';
 
 const FORM_ID = 'edit-track';
 

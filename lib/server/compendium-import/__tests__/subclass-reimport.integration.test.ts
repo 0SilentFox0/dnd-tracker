@@ -19,12 +19,12 @@ vi.mock('@/lib/cache/tags', async (original) => ({
     invalidateReference: vi.fn(),
 }));
 
-import { canonicalKey } from '../identity';
 import { prismaImportRepository } from '../repository';
 import { confirmImport, type ImportInput, previewImport } from '../service';
 
 import { prisma } from '@/lib/db';
-import { createCampaignFromBundle } from '@/lib/server/campaigns/create-campaign';
+import { createCampaignFromBundle } from '@/lib/server/campaigns/lifecycle/create-campaign';
+import { canonicalKey } from '@/lib/server/compendium-import/plan/identity';
 
 const userId = randomUUID(),
     name = `Subclass reimport ${userId}`,

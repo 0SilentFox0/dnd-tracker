@@ -28,7 +28,7 @@ vi.mock('@/lib/hooks/notifications', () => ({
 import { AcquaintancesPageClient } from '../page-client';
 
 import { useSeenOnOpen } from '@/lib/hooks/notifications';
-import type { AcquaintanceView } from '@/types/acquaintances';
+import type { AcquaintanceView } from '@/types/campaign/acquaintances';
 
 Object.assign(Element.prototype, { scrollIntoView: vi.fn() });
 

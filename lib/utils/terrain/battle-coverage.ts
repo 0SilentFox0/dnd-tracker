@@ -2,7 +2,7 @@ import { hexVertices } from '@/lib/utils/battle/grid/hex';
 import { mapSize } from '@/lib/utils/battle/grid/layout';
 import { cellCoverage } from '@/lib/utils/terrain/mask/coverage';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
-import type { GridKind } from '@/types/battle-grid';
+import type { GridKind } from '@/types/battle/grid';
 
 export interface CoverageMap {
     cols: number;

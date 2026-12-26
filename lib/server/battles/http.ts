@@ -1,26 +1,25 @@
 import { NextResponse } from 'next/server';
 
+import { API_ERRORS } from '@/lib/constants/api-errors';
+import { BATTLE_CHANGED_ONLY_PARAM } from '@/lib/constants/battle/record';
+import { BODY_LIMITS } from '@/lib/constants/platform/body-limits';
+import { readBattleScene } from '@/lib/server/battles/read/battle';
 import {
     admitBattleRecord,
     runGuardedBattleRecordOperation,
-} from './record-operation';
-import type { BattleRecordPatch } from './record-patch';
-import type { RecordOperation } from './record-schemas';
+} from '@/lib/server/battles/record/operation';
+import type { BattleRecordPatch } from '@/lib/server/battles/record/patch';
+import type { RecordOperation } from '@/lib/server/battles/record/schemas';
 import {
     prepareHttpBattleRecord,
     requireBattleId,
     writeBattleRecord,
-} from './record-service';
-
-import { API_ERRORS } from '@/lib/constants/api-errors';
-import { BATTLE_CHANGED_ONLY_PARAM } from '@/lib/constants/battle-record';
-import { BODY_LIMITS } from '@/lib/constants/body-limits';
-import { readBattleScene } from '@/lib/server/battles/read-battle';
+} from '@/lib/server/battles/record/service';
 import { readContentBody } from '@/lib/server/content/read-content-body';
-import { sessionDmActor } from '@/lib/utils/api/actor';
+import { sessionDmActor } from '@/lib/utils/api/access/actor';
 import { requireDM } from '@/lib/utils/api/api-auth';
-import { handleApiError } from '@/lib/utils/api/error-handler';
-import { rateLimitResponse } from '@/lib/utils/api/rate-limit';
+import { rateLimitResponse } from '@/lib/utils/api/request/rate-limit';
+import { handleApiError } from '@/lib/utils/api/response/error-handler';
 import { BattleOperationError } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 
 const RECORD_BODY_BYTES: Partial<Record<RecordOperation, number>> = {

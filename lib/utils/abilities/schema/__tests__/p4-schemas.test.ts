@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { ConditionSchema } from '../conditions';
-import { EffectSchema } from '../effects';
 
+import { EffectSchema } from '@/lib/utils/abilities/schema/effects/effects';
 import {
     SpellResolutionSchema,
     SpellTargetFilterSchema,

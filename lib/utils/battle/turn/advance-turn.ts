@@ -1,34 +1,34 @@
 import { beforeAdvanceHooks, runTurnHooks } from './hooks';
 import { runAdvanceTurnLoop } from './run-advance-turn-loop';
-import { endTurnOf, turnEndAction, turnLogAction } from './turn-ending';
 import { applyVictoryCompletion } from './turn-helpers';
 import { resetTurnState } from './turn-state';
 
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import {
     resolvedAbilitiesOf,
     takesTurn,
 } from '@/lib/utils/abilities/engine/core/participants';
-import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
-import { resetUsage } from '@/lib/utils/abilities/engine/core/usage';
+import { runAbilities } from '@/lib/utils/abilities/engine/core/run/run-abilities';
+import { resetUsage } from '@/lib/utils/abilities/engine/core/run/usage';
 import { removeEffects } from '@/lib/utils/battle/conditions/query';
 import { pruneExpiredMapEffects } from '@/lib/utils/battle/fog/sensors';
 import { actionsPerTurnPool } from '@/lib/utils/battle/participant/helpers';
 import {
     dropBattleFlag,
     reserveOf,
-} from '@/lib/utils/battle/participant/reserve';
+} from '@/lib/utils/battle/participant/presence/reserve';
 import {
     resetSceneState,
     sceneResetPatch,
 } from '@/lib/utils/battle/scene-state';
-import { isSpellUsageKey } from '@/lib/utils/battle/spell/limits';
+import { isSpellUsageKey } from '@/lib/utils/battle/spell/source/limits';
 import type { BattleSceneState, ScenePatch } from '@/lib/utils/battle/store';
+import { endTurnOf, turnEndAction, turnLogAction } from '@/lib/utils/battle/turn/end/turn-ending';
 import type { Ruleset } from '@/lib/utils/rules';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleAction } from '@/types/battle-actions';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleAction } from '@/types/battle/actions';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 export interface AdvanceTurnInput {
     rng?: () => number;

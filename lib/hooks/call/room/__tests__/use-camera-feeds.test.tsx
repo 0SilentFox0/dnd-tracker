@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { NO_CAMERAS } from '../../call-context';
 import { useCameraFeeds } from '../use-camera-feeds';
 
-import type { CallCameraFeeds } from '@/types/call';
+import type { CallCameraFeeds } from '@/types/media/call';
 
 const m = vi.hoisted(() => ({ tracks: [] as unknown[], useTracks: vi.fn() }));
 

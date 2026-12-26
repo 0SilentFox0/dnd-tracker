@@ -1,4 +1,4 @@
-import type { SessionSummary } from '@/types/sessions';
+import type { SessionSummary } from '@/types/campaign/sessions';
 
 export const RETELL_MAX_CHARS = 4000;
 

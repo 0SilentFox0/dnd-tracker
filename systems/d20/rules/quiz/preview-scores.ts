@@ -1,6 +1,6 @@
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
 import { getAbilityModifier } from '@/lib/utils/common/calculations';
-import type { PreviewScore } from '@/types/quiz';
+import type { PreviewScore } from '@/types/characters/quiz';
 
 export const previewScores = (
     values: Record<AbilityKey, number>

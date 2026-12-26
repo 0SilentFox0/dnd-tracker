@@ -6,7 +6,7 @@ import { createBattleParticipantFromCharacter } from '@/lib/server/battles/parti
 import { systemServerOf } from '@/lib/server/systems/lookup';
 import { type Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import { withColumnView } from '@/lib/utils/rules/systems/column-view';
+import { withColumnView } from '@/lib/utils/rules/systems/columns/column-view';
 
 /** Same participants as at battle start, from one context load (no per-character queries). */
 export async function loadCharacterBalanceStats(

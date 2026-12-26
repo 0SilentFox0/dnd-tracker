@@ -12,10 +12,10 @@ import {
     executeCharacterRoute,
 } from '@/lib/server/characters/operation-runner';
 import { CHARACTER_OPERATIONS } from '@/lib/server/characters/operations/registry';
-import type { Actor } from '@/lib/utils/api/actor';
-import { errorResponse } from '@/lib/utils/api/api-response';
-import { handleApiError } from '@/lib/utils/api/error-handler';
-import { parseBody } from '@/lib/utils/api/parse-body';
+import type { Actor } from '@/lib/utils/api/access/actor';
+import { parseBody } from '@/lib/utils/api/request/parse-body';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
+import { handleApiError } from '@/lib/utils/api/response/error-handler';
 
 export type SystemRouteScope = 'campaign' | 'character';
 

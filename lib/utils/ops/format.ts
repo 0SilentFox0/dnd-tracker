@@ -1,5 +1,5 @@
 import type { ChartUnit } from '@/lib/ops/chart-groups';
-import { formatBytes, scaled } from '@/lib/utils/common/format';
+import { formatBytes, scaled } from '@/lib/utils/common/format/format';
 
 export { formatBytes };
 

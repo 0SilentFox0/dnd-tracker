@@ -7,7 +7,7 @@ import {
     resolved,
     seq,
 } from '@/lib/utils/abilities/__tests__/fixtures';
-import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
+import { runAbilities } from '@/lib/utils/abilities/engine/core/run/run-abilities';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { diffParticipants } from '@/lib/utils/battle/store/diff-participants';
 import { restoreParticipantsAt } from '@/lib/utils/battle/store/history';

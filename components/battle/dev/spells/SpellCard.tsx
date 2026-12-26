@@ -3,7 +3,7 @@ import { Play } from 'lucide-react';
 
 import type { SpellCardData } from './types';
 
-import { EntityIcon } from '@/components/common/entity/EntityIcon';
+import { EntityIcon } from '@/components/common/entity/images/EntityIcon';
 import {
     ARCHETYPE_LABEL,
     AURA_LABEL,
@@ -14,7 +14,7 @@ import { PALETTE } from '@/components/fx/runtime/palette';
 import { HudButton } from '@/components/hud';
 import { HudCard, HudPill } from '@/components/hud/page';
 import { useAbilityText } from '@/lib/hooks/abilities';
-import { useText } from '@/lib/i18n/use-text';
+import { useText } from '@/lib/i18n/react/use-text';
 
 function FxField({ label, children }: { label: string; children: ReactNode }) {
     return (

@@ -7,10 +7,10 @@ import { writeAudioSnapshot } from './audio-snapshot';
 import type { AudioHost } from './host';
 
 import { isConflict,useSingleFlight } from '@/lib/hooks/common';
-import { translateIssue } from '@/lib/i18n/translate-issue';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
+import { translateIssue } from '@/lib/i18n/translate/translate-issue';
 import { errorMessage } from '@/lib/utils/common/error-message';
-import type { BattleAudioCommand } from '@/types/audio';
+import type { BattleAudioCommand } from '@/types/media/audio';
 
 export interface AudioControl {
     send(cmd: BattleAudioCommand): void;

@@ -7,7 +7,7 @@ import {
 } from '@/lib/utils/characters/sheet';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { asi } from '@/systems/d20/__tests__/rules/choices/fixtures';
-import type { HeroSelections } from '@/types/hero-picks';
+import type { HeroSelections } from '@/types/characters/hero-picks';
 
 function input(
     over: Partial<SheetInput> = {},

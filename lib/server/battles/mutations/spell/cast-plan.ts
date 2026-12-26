@@ -1,5 +1,5 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import type { SpellRequestData } from '@/lib/schemas/battles';
+import type { SpellRequestData } from '@/lib/schemas/battle/battles';
 import { resolvePicks } from '@/lib/server/battles/mutations/spell/cast-pick';
 import {
     assertCasterMayCast,
@@ -28,10 +28,10 @@ import type {
     BattleMutationContext,
     MutationResult,
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
-import { verbalCastBlocked } from '@/lib/utils/battle/spell/cast/spell-failure';
-import { ingredientsGate } from '@/lib/utils/battle/spell/ingredients';
-import { resolveSpellSource } from '@/lib/utils/battle/spell/resolve-source';
-import { splitSaveRolls } from '@/lib/utils/battle/spell/save-rolls';
+import { verbalCastBlocked } from '@/lib/utils/battle/spell/cast/steps/spell-failure';
+import { splitSaveRolls } from '@/lib/utils/battle/spell/numbers/save-rolls';
+import { ingredientsGate } from '@/lib/utils/battle/spell/source/ingredients';
+import { resolveSpellSource } from '@/lib/utils/battle/spell/source/resolve-source';
 import { BattleRuleError, systemEvent } from '@/lib/utils/battle/store';
 import { REJECT } from '@/lib/utils/battle/store/reject';
 import {

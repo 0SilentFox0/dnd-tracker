@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import { usePlaylistView } from '../usePlaylistView';
 
-import type { CampaignTrack, TrackPlaylist } from '@/types/audio';
+import type { CampaignTrack, TrackPlaylist } from '@/types/media/audio';
 
 const track = (id: string, title: string, over: Partial<CampaignTrack> = {}): CampaignTrack => ({
     id,

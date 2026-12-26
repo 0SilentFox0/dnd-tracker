@@ -1,5 +1,5 @@
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
-import { type HeroKind } from '@/lib/constants/hero-kinds';
+import { type HeroKind } from '@/lib/constants/characters/hero-kinds';
 import { shuffled } from '@/lib/utils/common/rng';
 import type { GameClassData } from '@/systems/d20/types/classes';
 

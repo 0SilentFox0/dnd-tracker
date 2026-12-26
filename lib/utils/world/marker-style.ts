@@ -1,4 +1,4 @@
-import type { WorldMarker, WorldViewLayer } from '@/types/world';
+import type { WorldMarker, WorldViewLayer } from '@/types/campaign/world';
 
 type StyleLayer = Pick<
     WorldViewLayer,

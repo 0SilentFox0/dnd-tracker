@@ -1,14 +1,14 @@
 import { after, NextResponse } from 'next/server';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { BODY_LIMITS } from '@/lib/constants/body-limits';
+import { BODY_LIMITS } from '@/lib/constants/platform/body-limits';
 import {
     createDeckSchema,
     deckSceneSchema,
     readSlides,
     saveDeckSchema,
     slideUploadRequestSchema,
-} from '@/lib/schemas/show';
+} from '@/lib/schemas/campaign/show';
 import {
     bindDeckRecord,
     createDeckRecord,
@@ -31,17 +31,17 @@ import {
 import {
     createSlideUploadTicket,
     removeSlideFiles,
-} from '@/lib/supabase/scene-slide-storage';
-import { errorResponse } from '@/lib/utils/api/api-response';
-import { withDM } from '@/lib/utils/api/as-dm';
-import { parseBody } from '@/lib/utils/api/parse-body';
-import { limitUploadTicket } from '@/lib/utils/api/upload-limit';
+} from '@/lib/supabase/storage/scene-slide-storage';
+import { withDM } from '@/lib/utils/api/access/as-dm';
+import { parseBody } from '@/lib/utils/api/request/parse-body';
+import { limitUploadTicket } from '@/lib/utils/api/request/upload-limit';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
 import {
     removedSlideUrls,
     shownImageUrls,
 } from '@/lib/utils/show/deck-files';
 import { applyShowCommand } from '@/lib/utils/show/show-command';
-import type { ShowState, Slide } from '@/types/show';
+import type { ShowState, Slide } from '@/types/media/show';
 
 async function removeUnusedFiles(
     campaignId: string,

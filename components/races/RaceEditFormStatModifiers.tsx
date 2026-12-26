@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { ABILITY_SCORES, abilityScoreTermKey } from '@/lib/constants/abilities';
-import type { RaceFormData, StatModifier } from '@/types/races';
+import type { RaceFormData, StatModifier } from '@/types/content/races';
 
 interface RaceEditFormStatModifiersProps {
     formData: RaceFormData;

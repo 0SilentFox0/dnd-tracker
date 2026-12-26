@@ -16,7 +16,7 @@ import { WorldCrumbs } from '@/components/world/nav/WorldCrumbs';
 import { WorldSceneHeading } from '@/components/world/nav/WorldJourneyHud';
 import { useWorldControlsLayout } from '@/lib/hooks/world';
 import type { PickedCard } from '@/lib/utils/world/pick-card';
-import type { WorldMapDetail } from '@/types/world';
+import type { WorldMapDetail } from '@/types/campaign/world';
 
 export function EditorViewport({
     page,

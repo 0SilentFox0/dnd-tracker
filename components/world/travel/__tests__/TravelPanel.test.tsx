@@ -10,7 +10,7 @@ import * as rulesApi from '@/lib/api/rules';
 import * as api from '@/lib/api/world';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import type { WorldMarker } from '@/types/world';
+import type { WorldMarker } from '@/types/campaign/world';
 
 enableRealIntl();
 

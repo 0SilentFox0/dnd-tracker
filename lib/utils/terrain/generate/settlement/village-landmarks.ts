@@ -1,7 +1,7 @@
 import { clamp } from '@/lib/utils/common/clamp';
 import type { GenCtx } from '@/lib/utils/terrain/generate/settlement/context';
 import { insetConvex, nearestIdx, rectCorners } from '@/lib/utils/terrain/settlement/geometry';
-import type { Pt, SPart } from '@/types/terrain';
+import type { Pt, SPart } from '@/types/maps/terrain';
 
 const TAU = Math.PI * 2;
 

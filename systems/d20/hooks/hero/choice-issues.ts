@@ -1,5 +1,5 @@
 import { ApiError } from '@/lib/api/systems-kit';
-import { isRecord } from '@/lib/utils/common/is-record';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 import type { ChoiceIssue } from '@/systems/d20/types/choices';
 
 // the 400 body may carry plain Zod issues (path is an array), not only ChoiceIssue

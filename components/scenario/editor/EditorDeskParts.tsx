@@ -13,7 +13,7 @@ import { SectionStructure } from './structure/SectionStructure';
 
 import type { EditorSlots } from '@/lib/hooks/scenario';
 import { setCover } from '@/lib/utils/scenario/structure';
-import type { ScenarioContent, ScenarioPage } from '@/types/scenario';
+import type { ScenarioContent, ScenarioPage } from '@/types/campaign/scenario';
 
 /** The editor's parts that sit in the page around it, each only while its slot is on screen. */
 export function EditorDeskParts({

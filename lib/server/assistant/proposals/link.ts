@@ -1,19 +1,19 @@
 import type { Prisma } from '@prisma/client';
 
-import { authorizeAssistant } from '../authorize';
-import { intentSummary } from '../intent-store';
 import type { ActionPreview, AssistantCaller } from '../types';
 
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { ASSISTANT_LIMITS } from '@/lib/constants/assistant';
+import { ASSISTANT_LIMITS } from '@/lib/constants/platform/assistant';
 import { prisma } from '@/lib/db';
-import { getTranslator } from '@/lib/i18n/translator';
+import { getTranslator } from '@/lib/i18n/translate/translator';
+import { authorizeAssistant } from '@/lib/server/assistant/execution/authorize';
+import { intentSummary } from '@/lib/server/assistant/execution/intent-store';
 import { ContentError } from '@/lib/server/content/errors';
 import { withCampaignRuntimeWrite } from '@/lib/server/content/write';
 import { scenarioState } from '@/lib/server/scenario/action-service';
 import { requestDigest } from '@/lib/utils/battle/store/stable-json';
-import { jsonContent } from '@/lib/utils/common/json';
+import { jsonContent } from '@/lib/utils/common/records/json';
 
 export const LEGACY_PROPOSAL_ID = 'scenario.legacy-proposal';
 

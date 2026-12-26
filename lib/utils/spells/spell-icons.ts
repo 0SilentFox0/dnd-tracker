@@ -14,7 +14,7 @@ import {
     VenetianMask,
 } from 'lucide-react';
 
-import type { SpellGroupIconKey } from '@/lib/constants/spell-groups';
+import type { SpellGroupIconKey } from '@/lib/constants/spells/groups';
 
 export type SpellGroupLook = { color?: string | null; icon?: string | null };
 

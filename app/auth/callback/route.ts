@@ -3,7 +3,7 @@ import type { EmailOtpType } from '@supabase/supabase-js';
 
 import { getRedirectOrigin } from './redirect-origin';
 
-import { RESET_PASSWORD_PATH } from '@/lib/constants/auth';
+import { RESET_PASSWORD_PATH } from '@/lib/constants/platform/auth';
 import { finishSignIn } from '@/lib/server/auth/post-sign-in';
 import { createClient } from '@/lib/supabase/server';
 import { safeNextPath } from '@/lib/utils/auth';

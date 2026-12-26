@@ -6,7 +6,7 @@ import {
     careerTierKey,
     type CareerTierPart,
 } from '@/systems/wfrpcareers/rules/import/tiers';
-import type { ImportRecord } from '@/types/content-import';
+import type { ImportRecord } from '@/types/content/import';
 
 export function careerToImportRecord(row: Career): ImportRecord {
     const { id, name, icon, class: careerClass, tiers } = toCareerData(row);

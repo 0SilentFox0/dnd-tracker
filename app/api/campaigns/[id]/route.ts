@@ -1,17 +1,17 @@
 import { NextResponse } from 'next/server';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { BODY_LIMITS } from '@/lib/constants/body-limits';
+import { BODY_LIMITS } from '@/lib/constants/platform/body-limits';
 import { updateCampaignSchema } from '@/lib/schemas';
 import {
     deleteCampaign,
     updateCampaignSettings,
 } from '@/lib/server/campaigns/action-service';
 import { readCampaign } from '@/lib/server/campaigns/read-campaign';
-import { sessionDmActor } from '@/lib/utils/api/actor';
-import { errorResponse } from '@/lib/utils/api/api-response';
-import { withAccess, withDM } from '@/lib/utils/api/as-dm';
-import { parseBody } from '@/lib/utils/api/parse-body';
+import { sessionDmActor } from '@/lib/utils/api/access/actor';
+import { withAccess, withDM } from '@/lib/utils/api/access/as-dm';
+import { parseBody } from '@/lib/utils/api/request/parse-body';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
 
 export async function GET(
     request: Request,

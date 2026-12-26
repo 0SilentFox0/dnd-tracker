@@ -4,7 +4,7 @@ import { useMemo, useRef, useState } from 'react';
 
 import type { LookStroke } from '@/lib/hooks/battle/look';
 import { cellKey } from '@/lib/utils/battle/grid';
-import type { GridPoint } from '@/types/battle-grid';
+import type { GridPoint } from '@/types/battle/grid';
 
 export interface MazeCellStroke {
     begin(cell: GridPoint): void;

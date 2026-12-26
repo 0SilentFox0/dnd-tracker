@@ -32,7 +32,7 @@ import {
     signOutUser,
     unbanUser,
 } from '@/lib/server/admin/auth-admin';
-import { verifyBearer } from '@/lib/utils/api/actor';
+import { verifyBearer } from '@/lib/utils/api/access/actor';
 
 const client = (error: unknown = null) => {
     const updateUserById = vi.fn().mockResolvedValue({ error });

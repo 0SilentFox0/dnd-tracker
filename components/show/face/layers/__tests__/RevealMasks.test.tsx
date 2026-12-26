@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { RevealMasks } from '../RevealMasks';
 
 import { zoneClipPath } from '@/lib/utils/show/layers/zones';
-import type { Zone } from '@/types/show-layers';
+import type { Zone } from '@/types/media/show-layers';
 
 const measured = vi.hoisted(() => ({ width: 0, height: 0 }));
 

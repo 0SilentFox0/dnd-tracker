@@ -8,7 +8,7 @@ import {
     spellEditPatch,
     spellGroupsOf,
 } from '@/lib/utils/spells/model/form';
-import type { Spell } from '@/types/spells';
+import type { Spell } from '@/types/content/spells';
 
 const seed = {
     ...defaultSpellForm(),

@@ -1,4 +1,4 @@
-import type { ImportKind } from '@/types/content-import';
+import type { ImportKind } from '@/types/content/import';
 
 export type PerField<T> = Readonly<Record<string, T>>;
 

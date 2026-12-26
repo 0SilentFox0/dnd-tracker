@@ -2,7 +2,7 @@
 
 План: `docs/superpowers/plans/2026-12-16-billing-stripe-plan.md`. **Платить лише ДМ**: ліміти й функції кампанії беруться з тарифу її ДМ (`campaign.dmUserId`), гравці завжди безкоштовні.
 
-## Тарифи й ліміти (єдине джерело — `lib/constants/plans.ts`)
+## Тарифи й ліміти (єдине джерело — `lib/constants/platform/plans.ts`)
 
 | | Free | Hero | Legend |
 |---|---|---|---|

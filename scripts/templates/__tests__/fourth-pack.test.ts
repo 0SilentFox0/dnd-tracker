@@ -3,12 +3,12 @@ import * as os from 'os';
 import * as path from 'path';
 import { afterAll, describe, expect, it } from 'vitest';
 
-import { importOrder } from '../lib/import-order';
 import { renderManifestsModule } from '../lib/index-gen';
 import { listPackKeys, readPack } from '../lib/pack';
-import { validatePack } from '../lib/validate';
 
 import { TEMPLATE_REGISTRY } from '@/lib/utils/templates/registry';
+import { importOrder } from '@/scripts/templates/lib/import/order';
+import { validatePack } from '@/scripts/templates/lib/import/validate';
 
 const root = path.join(__dirname, '..', '..', '..');
 

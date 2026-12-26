@@ -14,7 +14,7 @@ vi.mock('next/navigation', () => ({
 vi.mock('@/lib/hooks/common', () => ({
     useToasts: () => ({ toasts: [], push, dismiss: vi.fn() }),
 }));
-vi.mock('@/lib/i18n/use-translator', () => ({
+vi.mock('@/lib/i18n/react/use-translator', () => ({
     useTranslator: () => (key: string) => key,
 }));
 

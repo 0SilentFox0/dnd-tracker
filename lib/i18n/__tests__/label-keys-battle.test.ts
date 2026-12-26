@@ -3,8 +3,8 @@ import { describe } from 'vitest';
 import { expectLabelKeys } from '../test/label-keys';
 
 import { CombatStatus } from '@/lib/constants/battle';
-import { WEATHER_KINDS } from '@/lib/constants/battle-weather';
-import { DAMAGE_ELEMENT_OPTIONS } from '@/lib/constants/damage';
+import { DAMAGE_ELEMENT_OPTIONS } from '@/lib/constants/battle/damage';
+import { WEATHER_KINDS } from '@/lib/constants/battle/weather';
 import { actionsOf } from '@/lib/utils/battle/actions/access';
 import { HEALTH_LABEL } from '@/lib/utils/battle/view';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';

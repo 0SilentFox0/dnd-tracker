@@ -1,7 +1,6 @@
 import * as fs from 'fs';
 import * as path from 'path';
 
-import { readTranslations, writeTranslations } from '../../templates/lib/i18n-store';
 import {
     PACK_PROFILE_FILES,
     packPath,
@@ -17,6 +16,7 @@ import {
     type ProfileKind,
     type ProfileText,
 } from '@/lib/utils/templates/i18n/profile';
+import { readTranslations, writeTranslations } from '@/scripts/templates/lib/i18n/store';
 
 const MODES: Record<Kind, { kind: ProfileKind; table: string }> = {
     units: { kind: 'unitProfiles', table: 'units.json' },

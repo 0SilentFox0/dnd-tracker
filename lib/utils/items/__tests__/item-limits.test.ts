@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { ITEM_LIMITS, ItemModifierType } from '@/lib/constants/artifacts';
+import { ITEM_LIMITS, ItemModifierType } from '@/lib/constants/content/artifacts';
 import {
     itemStatsFromRow,
     ItemStatsSchema,

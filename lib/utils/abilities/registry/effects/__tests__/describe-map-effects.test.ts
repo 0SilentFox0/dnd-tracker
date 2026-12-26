@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { describeSpellOnly } from '../describe-spell-only';
+import { describeSpellOnly } from '@/lib/utils/abilities/registry/effects/spell-only/describe';
 
 const run = (e: unknown) =>
     describeSpellOnly(

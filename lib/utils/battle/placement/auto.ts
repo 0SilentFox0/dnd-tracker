@@ -3,7 +3,7 @@ import type { StartSlot } from './slots';
 
 import { ParticipantSide } from '@/lib/constants/battle';
 import { cellKey, footprint, impassableSet } from '@/lib/utils/battle/grid';
-import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
+import type { BattleMapConfig, GridPoint } from '@/types/battle/grid';
 
 function zoneCells(map: BattleMapConfig, side: ParticipantSide): GridPoint[] {
     const rects = map.startZones?.[side] ?? [];

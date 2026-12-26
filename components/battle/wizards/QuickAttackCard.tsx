@@ -7,7 +7,7 @@ import { Loader2, Swords, X } from 'lucide-react';
 import { HudButton, HudIconButton, HudToggleChip } from '@/components/hud';
 import type { QuickAttackModel } from '@/lib/hooks/battle';
 import { useEscape } from '@/lib/hooks/common';
-import { useText } from '@/lib/i18n/use-text';
+import { useText } from '@/lib/i18n/react/use-text';
 
 export function QuickAttackCard({ quick }: { quick: QuickAttackModel }) {
     const t = useTranslations('battleWizards.attack.quick');

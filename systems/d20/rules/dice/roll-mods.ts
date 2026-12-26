@@ -16,7 +16,7 @@ import type {
 import type { RollModifier } from '@/systems/d20/rules/ability-effects';
 import type { AbilityEvent, ResolvedAbility } from '@/types/abilities';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 import type { LogLine } from '@/types/text';
 
 type Ruleset = ResolveAttackCtx['rules'];

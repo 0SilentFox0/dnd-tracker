@@ -1,4 +1,4 @@
-import type { MazeMarkSymbol } from '@/types/battle-grid';
+import type { MazeMarkSymbol } from '@/types/battle/grid';
 
 export const RUNE = 'M0,-30 L26,15 L-26,15 Z M0,30 L-26,-15 L26,-15 Z';
 

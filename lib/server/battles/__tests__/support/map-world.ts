@@ -27,7 +27,7 @@ import type {
     ClientBattleDelta,
 } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, BattleMapState } from '@/types/battle-grid';
+import type { BattleMapConfig, BattleMapState } from '@/types/battle/grid';
 
 /** The layers as the rows keep them */
 export interface Stored {

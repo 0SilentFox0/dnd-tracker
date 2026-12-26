@@ -21,12 +21,12 @@ import type {
     ClientBattleDelta,
 } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleAction } from '@/types/battle-actions';
+import type { BattleAction } from '@/types/battle/actions';
 import type {
     BattleMapConfig,
     BattleMapState,
     MapBase,
-} from '@/types/battle-grid';
+} from '@/types/battle/grid';
 
 export const DM = 'dm-user';
 

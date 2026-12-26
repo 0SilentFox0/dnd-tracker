@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
 
 import { operationRoute } from '@/lib/server/content/content-routes';
-import { runContentOperation } from '@/lib/server/content/operation-service';
-import { CONTENT_OPERATIONS } from '@/lib/server/content/operations';
+import { CONTENT_OPERATIONS } from '@/lib/server/content/operations/operations';
+import { runContentOperation } from '@/lib/server/content/operations/service';
 
 export const POST = operationRoute(
     CONTENT_OPERATIONS['spell-groups.remove-all-spells'],

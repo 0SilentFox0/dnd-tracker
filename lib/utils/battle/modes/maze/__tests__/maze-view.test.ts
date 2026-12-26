@@ -19,7 +19,7 @@ import {
 import { turnQueue } from '@/lib/utils/battle/view';
 import { filterQueueByView } from '@/lib/utils/battle/view/queue';
 import type { BattleParticipant } from '@/types/battle';
-import type { GridPoint, MazeConfig } from '@/types/battle-grid';
+import type { GridPoint, MazeConfig } from '@/types/battle/grid';
 
 const withControl = (
     p: BattleParticipant,

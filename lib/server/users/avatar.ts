@@ -2,11 +2,11 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
     USER_AVATARS_BUCKET,
     type UserAvatarContentType,
-} from '@/lib/constants/profile';
+} from '@/lib/constants/platform/profile';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { userAvatars } from '@/lib/supabase/user-avatar-storage';
+import { userAvatars } from '@/lib/supabase/storage/user-avatar-storage';
 import type { Result } from '@/types/common';
-import type { SlideUploadTicket } from '@/types/show';
+import type { SlideUploadTicket } from '@/types/media/show';
 
 export const createUserAvatarTicket = (
     userId: string,

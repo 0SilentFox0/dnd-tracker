@@ -6,7 +6,7 @@ vi.mock('next/cache', () => ({ revalidateTag: vi.fn() }));
 
 import { prisma } from '@/lib/db';
 import { assistantCatalog } from '@/lib/server/assistant/catalog';
-import { createAssistantExecutor } from '@/lib/server/assistant/execute';
+import { createAssistantExecutor } from '@/lib/server/assistant/execution/execute';
 import type { AssistantCaller } from '@/lib/server/assistant/types';
 import {
     isLocalDevDatabaseEnv,

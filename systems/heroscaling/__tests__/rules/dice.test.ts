@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { AttackType } from '@/lib/constants/battle';
-import { runParticipantParts } from '@/lib/utils/battle/participant/parts';
+import { runParticipantParts } from '@/lib/utils/battle/participant/sources/parts';
 import { type Ruleset } from '@/lib/utils/rules';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';

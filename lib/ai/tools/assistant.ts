@@ -6,15 +6,15 @@ import { defineTool } from './define';
 import { project } from './projection';
 import { toolRequestId, writeRequestId } from './request-key';
 
-import { API_TOKEN_SCOPES } from '@/lib/constants/ai';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { assistantRequestIdSchema } from '@/lib/schemas/ai';
-import { authorizeAssistant } from '@/lib/server/assistant/authorize';
+import { API_TOKEN_SCOPES } from '@/lib/constants/platform/ai';
+import { assistantRequestIdSchema } from '@/lib/schemas/ai/ai';
 import { assistantCatalog } from '@/lib/server/assistant/catalog';
-import { dispatchAction } from '@/lib/server/assistant/execute';
-import { loadRules } from '@/lib/server/campaigns/rules';
+import { authorizeAssistant } from '@/lib/server/assistant/execution/authorize';
+import { dispatchAction } from '@/lib/server/assistant/execution/execute';
+import { loadRules } from '@/lib/server/campaigns/rules/rules';
 import { ContentError } from '@/lib/server/content/errors';
-import { inputJsonSchema } from '@/lib/server/content/json-schema';
+import { inputJsonSchema } from '@/lib/server/content/schema/json-schema';
 import { windowOf } from '@/lib/utils/api/page-of';
 
 export const assistantScopes = API_TOKEN_SCOPES.filter(

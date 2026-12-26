@@ -2,7 +2,7 @@
 
 import { useComponentsLine } from '@/lib/hooks/spells';
 import { cn } from '@/lib/utils';
-import type { Spell } from '@/types/spells';
+import type { Spell } from '@/types/content/spells';
 
 export function SpellComponentsLine({
     spell,

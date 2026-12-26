@@ -10,8 +10,8 @@ import {
     type PlanId,
     type PlanLimitKey,
     type PriceCurrency,
-} from '@/lib/constants/plans';
-import type { BillingState } from '@/types/billing';
+} from '@/lib/constants/platform/plans';
+import type { BillingState } from '@/types/platform/billing';
 
 const HEADLINE_LIMITS = ['campaigns', 'players'] as const;
 

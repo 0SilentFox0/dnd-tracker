@@ -2,7 +2,7 @@ import { CELL_PX } from '@/lib/constants/terrain/battle-size';
 import { makeNoise } from '@/lib/utils/battle/map-art/generate/noise';
 import { clamp } from '@/lib/utils/common/clamp';
 import { createMaskSet, type MaskSet } from '@/lib/utils/terrain/mask/layers';
-import type { MaterialId } from '@/types/terrain';
+import type { MaterialId } from '@/types/maps/terrain';
 
 
 const WARP_CELLS = 0.55;

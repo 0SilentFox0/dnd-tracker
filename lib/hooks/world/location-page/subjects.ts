@@ -6,7 +6,7 @@ import {
     saveEnemyPage,
     saveLocationPage,
 } from '@/lib/api/world';
-import type { LocationSubjectKind } from '@/types/world-location';
+import type { LocationSubjectKind } from '@/types/campaign/world-location';
 
 export const LOCATION_SUBJECTS = {
     marker: {

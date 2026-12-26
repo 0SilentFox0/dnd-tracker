@@ -11,14 +11,14 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { Textarea } from '@/components/ui/textarea';
-import { spellLevelRoman } from '@/lib/constants/spells';
+import { spellLevelRoman } from '@/lib/constants/spells/spells';
 import {
     useCastTargets,
     useTravelDestinations,
     useUtilityCast,
 } from '@/lib/hooks/characters';
 import { castableOutOfCombat } from '@/lib/utils/spells/model/execution';
-import type { BookSpell } from '@/types/spells';
+import type { BookSpell } from '@/types/content/spells';
 
 export function UtilityCastButton({ spell }: { spell: BookSpell }) {
     const { campaignId, characterId, sheet } = useProfile();

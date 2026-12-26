@@ -7,7 +7,7 @@ import { CONTROLLED_BY_DM } from '@/lib/constants/characters';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { placed, testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, MapLight } from '@/types/battle-grid';
+import type { BattleMapConfig, MapLight } from '@/types/battle/grid';
 
 const darkvision = resolved({
     trigger: { event: 'passive' },

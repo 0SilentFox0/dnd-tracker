@@ -3,22 +3,22 @@ import { APICallError, generateObject } from 'ai';
 import { z } from 'zod';
 
 import 'server-only';
-import { pickDmTextModel, readDmAiAvailability } from '@/lib/ai/dm-model';
 import { aiErrorMessage } from '@/lib/ai/errors';
+import { pickDmTextModel, readDmAiAvailability } from '@/lib/ai/provider/dm-model';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import type { Locale } from '@/lib/i18n/config';
-import { languageName } from '@/lib/i18n/language-name';
-import { getRequestLocale } from '@/lib/i18n/request-locale';
-import { getTranslator, type Translator } from '@/lib/i18n/translator';
-import type { AiMapRequest } from '@/lib/schemas/content-import';
+import { languageName } from '@/lib/i18n/locale/language-name';
+import { getRequestLocale } from '@/lib/i18n/locale/request-locale';
+import { getTranslator, type Translator } from '@/lib/i18n/translate/translator';
+import type { AiMapRequest } from '@/lib/schemas/content/import';
 import { assertFeature, getCampaignPlan } from '@/lib/server/billing/entitlements';
-import type { Actor } from '@/lib/utils/api/actor';
-import { errorResponse } from '@/lib/utils/api/api-response';
+import type { Actor } from '@/lib/utils/api/access/actor';
 import {
     AI_PLAYER_RATE_LIMIT,
     checkRateLimit,
     rateLimitResponse,
-} from '@/lib/utils/api/rate-limit';
+} from '@/lib/utils/api/request/rate-limit';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
 import { IMPORT_SPECS } from '@/lib/utils/content/import/fields';
 import { IMPORT_LIMITS } from '@/lib/utils/content/import/kinds';
 import type {
@@ -27,7 +27,7 @@ import type {
     ImportKind,
     ImportMapping,
     ImportSpec,
-} from '@/types/content-import';
+} from '@/types/content/import';
 
 // an array of pairs: providers' structured output handles arbitrary object keys poorly
 export const aiMapResultSchema = z.object({

@@ -46,7 +46,7 @@ import {
     makeEffect,
     makeParticipant,
 } from '@/lib/utils/abilities/__tests__/fixtures';
-import { takeDots } from '@/lib/utils/battle/turn/take-dots';
+import { takeDots } from '@/lib/utils/battle/turn/start/take-dots';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 
 const tick = (key: string) => {

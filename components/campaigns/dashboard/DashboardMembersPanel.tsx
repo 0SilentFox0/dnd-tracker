@@ -1,6 +1,6 @@
 import { CampaignMembersList } from '@/components/campaigns/members/CampaignMembersList';
 import { HudPanel } from '@/components/hud/page';
-import type { Translator } from '@/lib/i18n/translator';
+import type { Translator } from '@/lib/i18n/translate/translator';
 
 type Members = Parameters<typeof CampaignMembersList>[0]['members'];
 

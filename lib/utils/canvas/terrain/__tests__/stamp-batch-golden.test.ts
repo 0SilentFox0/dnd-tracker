@@ -1,14 +1,13 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { type AutoStampEntry, packAutoStamps } from '../auto-columns';
-import { buildStampBatch, createStampCache } from '../stamp-batch';
-
 import { stampVariants } from '@/lib/constants/terrain/stamps';
 import { digestOf } from '@/lib/utils/canvas/__tests__/trace';
+import { type AutoStampEntry, packAutoStamps } from '@/lib/utils/canvas/terrain/stamps/auto-columns';
+import { buildStampBatch, createStampCache } from '@/lib/utils/canvas/terrain/stamps/batch';
 import { mulberry32 } from '@/lib/utils/common/rng';
 import { emptyWorldScene } from '@/lib/utils/terrain/world/scene';
-import type { TerrainScene, TerrainStamp } from '@/types/terrain';
+import type { TerrainScene, TerrainStamp } from '@/types/maps/terrain';
 
 const SIZE = { w: 4096, h: 2731 };
 

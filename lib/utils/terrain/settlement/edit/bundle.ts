@@ -23,7 +23,7 @@ import { nearRoad, waterD } from '@/lib/utils/terrain/settlement/edit/queries';
 import { validate } from '@/lib/utils/terrain/settlement/edit/validate';
 import { catmull, segInt } from '@/lib/utils/terrain/settlement/geometry';
 import { mulberry32 } from '@/lib/utils/terrain/settlement/rng';
-import type { Pt, Settlement } from '@/types/terrain';
+import type { Pt, Settlement } from '@/types/maps/terrain';
 
 export type { Bundle, PlaceOptions };
 

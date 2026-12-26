@@ -1,4 +1,4 @@
-import { ARMOR_LIMITS, ArmorModifierType } from '@/lib/constants/artifacts';
+import { ARMOR_LIMITS, ArmorModifierType } from '@/lib/constants/content/artifacts';
 import type {
     ArmorCategory,
     ArmorStats,

@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { fadeProgress, fogDprScale } from '../fog-canvas';
 import { type At, carve, carveCloudCore, drawReveal } from '../reveal-carve';
 
-import type { RevealShape } from '@/types/world';
+import type { RevealShape } from '@/types/campaign/world';
 
 const at: At = (x, y) => [x * 100, y * 100];
 

@@ -1,4 +1,4 @@
-import { ALIGNMENTS } from '@/lib/constants/alignment';
+import { ALIGNMENTS } from '@/lib/constants/characters/alignment';
 
 export type AlignmentKey =
     | 'lawfulGood'

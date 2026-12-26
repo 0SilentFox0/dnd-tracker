@@ -2,7 +2,7 @@ import {
     byteLength,
     COMPENDIUM_CHAPTER_KINDS,
     type JsonRecord,
-} from '@/lib/constants/compendium-import';
+} from '@/lib/constants/content/compendium-import';
 import {
     categoryInventory,
     MATERIAL_KINDS,

@@ -60,7 +60,7 @@ export const RATCHET_TESTS = [
     'lib/i18n/__tests__/route-namespaces.test.ts',
     'lib/i18n/__tests__/route-scopes-model.test.ts',
     'lib/i18n/__tests__/route-scopes-systems.test.ts',
-    'lib/i18n/__tests__/route-scopes.test.ts',
+    'lib/i18n/scopes/__tests__/route-scopes.test.ts',
     'lib/i18n/__tests__/scope-size.test.ts',
     'lib/i18n/__tests__/translator-args.test.ts',
     'lib/server/__tests__/error-literals.test.ts',

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { SPELL_FLAG_ROWS } from '@/lib/utils/abilities/registry/effects/flag-rows-spell';
-import { EffectSchema } from '@/lib/utils/abilities/schema/effects';
+import { SPELL_FLAG_ROWS } from '@/lib/utils/abilities/registry/effects/flags/rows-spell';
+import { EffectSchema } from '@/lib/utils/abilities/schema/effects/effects';
 
 const flag = (extra: Record<string, unknown>) =>
     EffectSchema.safeParse({

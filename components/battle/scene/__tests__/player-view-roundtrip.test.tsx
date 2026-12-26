@@ -8,7 +8,7 @@ import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 
 const media = vi.hoisted(() => ({ wide: false }));
 
-vi.mock('@/lib/hooks/common/useMediaQuery', () => ({
+vi.mock('@/lib/hooks/common/device/useMediaQuery', () => ({
     useMediaQuery: () => media.wide,
 }));
 vi.mock('@/lib/hooks/battle/fx/useFxEnabled', () => ({
@@ -41,7 +41,7 @@ import {
 import {
     resetHudVisibility,
     toggleHudBlock,
-} from '@/lib/hooks/battle/scene/useHudVisibility';
+} from '@/lib/hooks/battle/scene/hud/useHudVisibility';
 import { render } from '@/lib/i18n/test/render-uk';
 
 enableRealIntl();

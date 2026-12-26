@@ -13,7 +13,7 @@ import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/ke
 import { wfrpAbilitiesOf } from '@/systems/wfrp/rules/combat/participant';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, FogState } from '@/types/battle-grid';
+import type { BattleMapConfig, FogState } from '@/types/battle/grid';
 
 export const D20 = parseRules(initialRules({ key: 'dnd5e' }));
 

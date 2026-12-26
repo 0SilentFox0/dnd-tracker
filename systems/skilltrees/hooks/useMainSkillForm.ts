@@ -13,7 +13,7 @@ import {
 } from '@/lib/hooks/common';
 import { editPatch, useSpellGroups } from '@/lib/hooks/systems-kit';
 import { errorMessage } from '@/lib/utils/common/error-message';
-import { jsonEqual } from '@/lib/utils/common/stable-stringify';
+import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
 import {
     buildMainSkillPayload,
     mainSkillFormValues,

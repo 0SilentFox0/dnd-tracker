@@ -16,7 +16,7 @@ import {
     rand,
 } from '@/components/fx/runtime/geometry';
 import { holdFilter } from '@/components/fx/runtime/motion';
-import { stepBodies } from '@/components/fx/runtime/physics';
+import { stepBodies } from '@/components/fx/runtime/particles/physics';
 import { emit, flash, ring } from '@/components/fx/runtime/primitives';
 import { perTarget } from '@/components/fx/runtime/recipes';
 import { jaggedShape } from '@/components/fx/runtime/shapes';

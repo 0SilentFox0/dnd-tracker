@@ -11,8 +11,8 @@ import {
     withCampaignContentWrite,
 } from '@/lib/server/systems/kit';
 import { assertUnchanged } from '@/lib/server/systems/kit/content';
-import { isRecord } from '@/lib/utils/common/is-record';
-import { jsonContentInput } from '@/lib/utils/common/json';
+import { isRecord } from '@/lib/utils/common/records/is-record';
+import { jsonContentInput } from '@/lib/utils/common/records/json';
 import { parseProfile, WFRP_ERRORS } from '@/systems/wfrp/rules/public';
 import { profileRefIds } from '@/systems/wfrp/server/public';
 import type { SpeciesProfile } from '@/systems/wfrpcreation/rules';

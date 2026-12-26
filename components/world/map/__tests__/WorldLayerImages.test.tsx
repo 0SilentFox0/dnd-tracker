@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { WorldLayerImages } from '../WorldLayerImages';
 
-import type { WorldViewLayer } from '@/types/world';
+import type { WorldViewLayer } from '@/types/campaign/world';
 
 vi.mock('next/image', () => ({
     default: (p: { alt: string; src: string }) => (

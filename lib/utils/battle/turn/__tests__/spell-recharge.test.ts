@@ -1,15 +1,15 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { ParticipantSide, SYSTEM_ACTOR } from '@/lib/constants/battle';
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { textsOf } from '@/lib/utils/battle/log/__tests__/event-text';
 import {
     joinParticipant,
     splitParticipant,
 } from '@/lib/utils/battle/store/split-participant';
-import { processTurnStart as processStartOfTurn } from '@/lib/utils/battle/turn/enter-source-turn';
 import { runAdvanceTurnLoop } from '@/lib/utils/battle/turn/run-advance-turn-loop';
+import { processTurnStart as processStartOfTurn } from '@/lib/utils/battle/turn/start/enter-source-turn';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleParticipant } from '@/types/battle';
 

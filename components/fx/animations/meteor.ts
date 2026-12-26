@@ -7,7 +7,7 @@ import {
     perTick,
     rand,
 } from '@/components/fx/runtime/geometry';
-import { type Debris, stepBodies } from '@/components/fx/runtime/physics';
+import { type Debris, stepBodies } from '@/components/fx/runtime/particles/physics';
 import { emit } from '@/components/fx/runtime/primitives';
 import {
     burst,

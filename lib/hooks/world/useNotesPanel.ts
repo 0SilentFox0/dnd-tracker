@@ -3,12 +3,12 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
-import type { RosterHero } from './useWorldHeroes';
 import { useWorldNotes } from './useWorldNotes';
 
-import { WORLD_NOTE_MAX } from '@/lib/constants/world';
+import { WORLD_NOTE_MAX } from '@/lib/constants/campaign/world';
 import { useConfirm, useUnsavedChangesGuard } from '@/lib/hooks/common';
-import type { WorldNote } from '@/types/world';
+import type { RosterHero } from '@/lib/hooks/world/travel/useWorldHeroes';
+import type { WorldNote } from '@/types/campaign/world';
 
 export type NotesTab = 'public' | 'private';
 

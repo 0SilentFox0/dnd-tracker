@@ -11,7 +11,7 @@ import type {
     BattleMapActions,
     BattleMapView,
     GridKind,
-} from '@/types/battle-grid';
+} from '@/types/battle/grid';
 
 interface SceneParams {
     view?: BattleMapView;

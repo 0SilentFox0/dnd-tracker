@@ -5,7 +5,7 @@ import {
     newShapeId,
     reidLayers,
 } from '@/lib/utils/show/layers/ids';
-import type { SlideLayer } from '@/types/show-layers';
+import type { SlideLayer } from '@/types/media/show-layers';
 
 describe('ids', () => {
     it('match the schema format', () => {

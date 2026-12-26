@@ -3,13 +3,13 @@ import { describe, expect, it } from 'vitest';
 import { makeEffect, makeParticipant, resolved, seq } from './fixtures';
 
 import { applyEffect } from '@/lib/utils/abilities/registry/effects';
-import { splitHealPool } from '@/lib/utils/abilities/registry/effects/heal-pool';
+import { splitHealPool } from '@/lib/utils/abilities/registry/effects/hp/heal-pool';
 import {
     type CleanseFilter,
     matchesCleanse,
 } from '@/lib/utils/abilities/registry/effects/state/cleanse-filter';
 import type { Effect } from '@/lib/utils/abilities/schema';
-import { CleanseSchema, HealSchema } from '@/lib/utils/abilities/schema/effects-state';
+import { CleanseSchema, HealSchema } from '@/lib/utils/abilities/schema/effects/state';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
 

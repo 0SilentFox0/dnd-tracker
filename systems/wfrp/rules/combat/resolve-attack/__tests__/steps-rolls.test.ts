@@ -19,7 +19,7 @@ import {
     resolveHelplessFor,
 } from '@/systems/wfrp/rules/combat/resolve-attack/steps/helpless';
 import { editionOf } from '@/systems/wfrp/rules/edition';
-import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune';
+import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune/fortune';
 import { ACTION_SLOT } from '@/systems/wfrp/rules/slots';
 
 const lineKeys = (lines: unknown[]) => JSON.stringify(lines);

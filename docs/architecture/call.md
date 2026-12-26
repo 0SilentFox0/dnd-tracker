@@ -23,7 +23,7 @@
 
 ## Тарифи
 
-`callVoice` (усі плани, включно з Free) і `callVideo` (Legend) у `lib/constants/plans.ts`; плани гравців не потрібні. Деталі — [billing.md](billing.md).
+`callVoice` (усі плани, включно з Free) і `callVideo` (Legend) у `lib/constants/platform/plans.ts`; плани гравців не потрібні. Деталі — [billing.md](billing.md).
 
 ## Клієнт
 
@@ -31,7 +31,7 @@
 - `CallProvider` (layout кампанії): контролер стану, авто-вихід (5 хв наодинці / 30 хв без мови, тост), гаряча клавіша `M`, контексти керування, присутності й сесії. Вихід з кампанії = відключення. Падіння сторінки дзвінок не рве: `campaigns/[id]/error.tsx` стоїть усередині layout-а (див. [platform.md](platform.md), «Error pages»).
 - Вхід: `join({ ready })` бере мікрофон синхронно в кліку (`getUserMedia`), чекає `ready` (старт сесії для DM), потім токен. Мікрофон заборонено → listen-only + тост `call.micBlocked`.
 - Відключення з причиною `ROOM_DELETED` / `PARTICIPANT_REMOVED` — нормальний кінець сесії, без помилки.
-- `M` — один слухач, поки статус `connected`; ігнорує `shortcutBlocked`, `repeat`, а редактор колод показу (`CanvasEditor`) вмикає `useSuppressSingleKeys()` (`lib/hooks/common/shortcut-guard`) (там `M` = анімація).
+- `M` — один слухач, поки статус `connected`; ігнорує `shortcutBlocked`, `repeat`, а редактор колод показу (`CanvasEditor`) вмикає `useSuppressSingleKeys()` (`lib/hooks/common/input/shortcut-guard`) (там `M` = анімація).
 
 ## Док: слоти й режими
 

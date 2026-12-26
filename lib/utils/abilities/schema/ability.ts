@@ -2,16 +2,16 @@ import { z } from 'zod';
 
 import { FormulaSchema, ScaleSchema } from './common';
 import { ConditionSchema } from './conditions';
-import { effectIssues } from './effect-issues';
-import { EffectSchema } from './effects';
-import { AbilityKeySchema } from './effects-flag';
 import { AbilityParamsSchema } from './params';
 import { PASSIVE_LIMIT_KINDS } from './passive-limits';
 import { isStaticCondition } from './static-condition';
 import { TriggerSchema } from './triggers';
 
-import { CLASS_COLUMN_KEY_RE } from '@/lib/constants/classes';
+import { CLASS_COLUMN_KEY_RE } from '@/lib/constants/characters/classes';
 import { LIST_LIMITS } from '@/lib/constants/list-limits';
+import { effectIssues } from '@/lib/utils/abilities/schema/effects/effect-issues';
+import { EffectSchema } from '@/lib/utils/abilities/schema/effects/effects';
+import { AbilityKeySchema } from '@/lib/utils/abilities/schema/flags/flag';
 import {
     moduleVocab,
     type ModuleVocabId,

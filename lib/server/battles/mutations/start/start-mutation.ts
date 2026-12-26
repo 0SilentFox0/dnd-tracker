@@ -2,9 +2,9 @@ import { buildStartOrder } from './start-battle-handler';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { BattleStatus } from '@/lib/constants/battle';
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import { modeStart } from '@/lib/utils/battle/modes/server';
-import { withoutStartZones } from '@/lib/utils/battle/participant/reserve';
+import { withoutStartZones } from '@/lib/utils/battle/participant/presence/reserve';
 import type {
     BattleMutationContext,
     MutationResult,

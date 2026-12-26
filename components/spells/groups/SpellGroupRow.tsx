@@ -8,7 +8,7 @@ import { SpellGroupGlyph } from './SpellGroupGlyph';
 import { CatalogMedallion } from '@/components/common/catalog/CatalogMedallion';
 import { CatalogRow } from '@/components/common/catalog/CatalogRow';
 import { Button } from '@/components/ui/button';
-import type { SpellGroup } from '@/types/spells';
+import type { SpellGroup } from '@/types/content/spells';
 
 export function SpellGroupRow({
     group,

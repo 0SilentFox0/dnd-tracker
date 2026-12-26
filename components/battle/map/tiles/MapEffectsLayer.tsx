@@ -6,7 +6,7 @@ import { tileDefinition } from '@/lib/constants/tilesets/catalog';
 import type { MapSpellEffect } from '@/lib/constants/tilesets/types';
 import { cellKey, type GridWindow } from '@/lib/utils/battle/grid';
 import type { TileLayerChunks } from '@/lib/utils/battle/tiles/derive';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const SIDE = 16;
 

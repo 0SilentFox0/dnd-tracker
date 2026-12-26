@@ -6,7 +6,7 @@ import { BattleStatus } from '@/lib/constants/battle';
 import {
     useBattleSceneData,
     useBattleSceneStatus,
-} from '@/lib/hooks/battle/scene/useBattleScene';
+} from '@/lib/hooks/battle/scene/context/useBattleScene';
 import { useNextTurn } from '@/lib/hooks/battles';
 import { isConflict,useNow } from '@/lib/hooks/common';
 

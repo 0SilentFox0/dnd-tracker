@@ -4,13 +4,13 @@ import { useMemo } from 'react';
 
 import { CompendiumCoverage } from './CompendiumCoverage';
 
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import {
     editionLabel,
     sourceLabel,
     splitCategories,
 } from '@/lib/utils/compendium-import/labels';
-import type { CompendiumReport as Report } from '@/types/compendium-import';
+import type { CompendiumReport as Report } from '@/types/content/compendium-import';
 
 export function ReportSources({ report }: { report: Report }) {
     const t = useTranslator('compendium');

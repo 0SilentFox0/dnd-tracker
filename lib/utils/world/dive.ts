@@ -1,4 +1,4 @@
-import type { MapPoint, WorldView } from '@/types/world';
+import type { MapPoint, WorldView } from '@/types/campaign/world';
 
 export function diveOrigin(
     prev: Pick<WorldView, 'map' | 'markers'> | null,

@@ -2,17 +2,17 @@ import { describe, expect, it } from 'vitest';
 
 import { ParticipantSide } from '@/lib/constants/battle';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
-import { fireZoneTrigger } from '@/lib/utils/battle/spell/zone-fire';
-import { spellZoneHazard } from '@/lib/utils/battle/spell/zone-hazard';
+import { fireZoneTrigger } from '@/lib/utils/battle/spell/zones/fire';
+import { spellZoneHazard } from '@/lib/utils/battle/spell/zones/hazard';
 import {
     shiftZone,
     zoneCasterTurnStart,
     zoneTurnEnd,
-} from '@/lib/utils/battle/spell/zone-schedule';
+} from '@/lib/utils/battle/spell/zones/schedule';
 import {
     zoneMove,
     zoneTurnStart,
-} from '@/lib/utils/battle/spell/zone-triggers';
+} from '@/lib/utils/battle/spell/zones/triggers';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { SpellZone } from '@/lib/utils/spells/model/schema';
@@ -21,7 +21,7 @@ import type {
     BattleMapConfig,
     GridPoint,
     SpellZoneRuntime,
-} from '@/types/battle-grid';
+} from '@/types/battle/grid';
 
 const blank: BattleMapConfig = {
     cols: 20,

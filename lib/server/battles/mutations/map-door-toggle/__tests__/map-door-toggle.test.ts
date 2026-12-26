@@ -9,7 +9,7 @@ import { mapDoorToggleMutation } from '@/lib/server/battles/mutations/map-door-t
 import { composeEffectiveMap } from '@/lib/utils/battle/map-storage/effective-map';
 import { REJECT } from '@/lib/utils/battle/store/reject';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, BattleMapState } from '@/types/battle-grid';
+import type { BattleMapConfig, BattleMapState } from '@/types/battle/grid';
 
 const base: BattleMapConfig = {
     cols: 8,

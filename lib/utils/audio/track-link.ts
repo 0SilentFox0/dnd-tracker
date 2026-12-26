@@ -1,4 +1,4 @@
-import type { CampaignTrack } from '@/types/audio';
+import type { CampaignTrack } from '@/types/media/audio';
 
 export function trackLink(
     track: Pick<CampaignTrack, 'kind' | 'url' | 'youtubeId'>

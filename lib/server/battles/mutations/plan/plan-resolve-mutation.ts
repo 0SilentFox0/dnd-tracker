@@ -1,6 +1,6 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { textRef } from '@/lib/i18n/text-ref';
-import type { PlanResolveBody } from '@/lib/schemas/battle-plan';
+import { textRef } from '@/lib/i18n/translate/text-ref';
+import type { PlanResolveBody } from '@/lib/schemas/battle/plan';
 import type {
     BattleMutationContext,
     MutationResult,
@@ -8,7 +8,7 @@ import type {
 import { applyPlanAction } from '@/lib/utils/battle/plan';
 import { BattleAccessError, dmEvent } from '@/lib/utils/battle/store';
 import { rngOf } from '@/lib/utils/common/rng';
-import type { BattleAudioCommand } from '@/types/audio';
+import type { BattleAudioCommand } from '@/types/media/audio';
 
 export function planResolveMutation(
     ctx: BattleMutationContext,

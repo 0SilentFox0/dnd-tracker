@@ -2,7 +2,7 @@ import {
     useBattleSceneActions,
     useBattleSceneData,
     useBattleSceneStatus,
-} from '@/lib/hooks/battle/scene/useBattleScene';
+} from '@/lib/hooks/battle/scene/context/useBattleScene';
 import { useCharacterSheet } from '@/lib/hooks/characters';
 import type { BattleParticipant } from '@/types/battle';
 

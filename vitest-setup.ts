@@ -94,7 +94,7 @@ vi.mock('next-intl/server', async () => {
     };
 });
 
-vi.mock('@/lib/i18n/translator', async () => {
+vi.mock('@/lib/i18n/translate/translator', async () => {
     const { makeT } = await import('@/lib/i18n/test/mock-t');
 
     return {
@@ -103,7 +103,7 @@ vi.mock('@/lib/i18n/translator', async () => {
     };
 });
 
-vi.mock('@/lib/i18n/request-locale', () => ({
+vi.mock('@/lib/i18n/locale/request-locale', () => ({
     getRequestLocale: async () => 'uk',
 }));
 

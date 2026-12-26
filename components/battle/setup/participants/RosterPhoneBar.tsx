@@ -9,7 +9,7 @@ import type { BalanceView } from '../balance/BalanceMeter';
 import { Button } from '@/components/ui/button';
 import { SideSheet } from '@/components/ui/side-sheet';
 import { ParticipantSide } from '@/lib/constants/battle';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import type { BattlePreparationParticipant } from '@/types/battle';
 
 interface RosterPhoneBarProps {

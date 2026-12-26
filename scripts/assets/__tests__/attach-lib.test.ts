@@ -12,7 +12,7 @@ import {
 } from '../attach-lib';
 import { IDENTITY_BUCKET } from '../tokens-5e/identity-catalog';
 
-import { ICON_BUCKETS } from '@/lib/constants/storage';
+import { ICON_BUCKETS } from '@/lib/constants/platform/storage';
 
 const names = [
     { id: 'u1', name: 'Adult Red Dragon' },

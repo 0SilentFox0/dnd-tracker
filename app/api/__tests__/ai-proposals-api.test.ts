@@ -10,7 +10,7 @@ import { prisma } from '@/lib/db';
 import { makeT } from '@/lib/i18n/test/mock-t';
 import { fakeModule } from '@/lib/test/fake-modules';
 import * as apiAuth from '@/lib/utils/api/api-auth';
-import { resolveAiOps } from '@/lib/utils/scenario/ai-ops';
+import { resolveAiOps } from '@/lib/utils/scenario/ai/ai-ops';
 
 fakeModule('@/lib/utils/api/api-auth', () => ({ requireDM: vi.fn() }));
 fakeModule('@/lib/db', () => {

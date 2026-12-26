@@ -12,7 +12,7 @@ import { faceBase } from './face-pose';
 import { openDiceRenderer, roomEnvMap } from './renderer';
 
 import { styleKey } from '@/lib/utils/dice-style';
-import type { DiceStyle } from '@/types/dice-style';
+import type { DiceStyle } from '@/types/media/dice-style';
 
 const SIZE = 192;
 

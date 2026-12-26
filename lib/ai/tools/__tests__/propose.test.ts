@@ -5,7 +5,7 @@ const dispatch = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/db', () => ({
     prisma: { assistantIntent: { findFirst: vi.fn(async () => null) } },
 }));
-vi.mock('@/lib/server/assistant/execute', () => ({
+vi.mock('@/lib/server/assistant/execution/execute', () => ({
     dispatchAction: dispatch,
     rejectIntent: vi.fn(),
 }));

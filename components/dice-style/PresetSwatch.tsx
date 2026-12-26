@@ -3,9 +3,9 @@
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 
-import { DICE_PRESETS } from '@/lib/constants/dice-style';
+import { DICE_PRESETS } from '@/lib/constants/media/dice-style';
 import { applyPreset } from '@/lib/utils/dice-style';
-import type { DicePresetId } from '@/types/dice-style';
+import type { DicePresetId } from '@/types/media/dice-style';
 
 const SWATCH_DELAY_MS = 300;
 

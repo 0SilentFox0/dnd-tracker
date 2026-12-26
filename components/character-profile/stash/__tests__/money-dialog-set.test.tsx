@@ -14,7 +14,7 @@ enableRealIntl();
 vi.mock('../../ProfileContext', () => ({
     useProfile: () => ({ campaignId: 'c', characterId: 'h' }),
 }));
-vi.mock('@/lib/hooks/characters/useStash', () => ({
+vi.mock('@/lib/hooks/characters/inventory/useStash', () => ({
     useStashAction: () => ({ mutateAsync: send, isPending: false }),
 }));
 vi.mock('@/lib/hooks/common', async (orig) => ({

@@ -4,7 +4,7 @@ import '@/lib/test/install-systems';
 
 const rules = vi.hoisted(() => ({ key: 'wfrp' }));
 
-vi.mock('@/lib/server/campaigns/rules', () => ({
+vi.mock('@/lib/server/campaigns/rules/rules', () => ({
     loadRules: async () => ({ system: { key: rules.key } }),
 }));
 
@@ -13,7 +13,7 @@ import type { AnyContentResource } from '@/lib/server/content/define-resource';
 import { checkPlan } from '@/lib/server/content/import/import-content/apply';
 import { spellsResource } from '@/lib/server/content/resources/spells';
 import { assertCampaignEffects } from '@/lib/server/content/traits-guard';
-import type { Actor } from '@/lib/utils/api/actor';
+import type { Actor } from '@/lib/utils/api/access/actor';
 
 const deps = { checkEffects: assertCampaignEffects };
 

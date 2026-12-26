@@ -1,6 +1,6 @@
 import 'server-only';
-import { ACTIVE_SUBSCRIPTION_STATUSES } from '@/lib/constants/plans';
-import { DAY_MS } from '@/lib/constants/time';
+import { ACTIVE_SUBSCRIPTION_STATUSES } from '@/lib/constants/platform/plans';
+import { DAY_MS } from '@/lib/constants/platform/time';
 import { prisma } from '@/lib/db';
 import { syncSubscriptionById } from '@/lib/server/billing/sync';
 import { logger } from '@/lib/utils/common/logger';

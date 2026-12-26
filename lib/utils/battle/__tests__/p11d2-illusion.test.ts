@@ -6,8 +6,8 @@ import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { placed, testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import type { ServerStrike } from '@/lib/utils/battle/actions/types';
 import { fogView } from '@/lib/utils/battle/fog/fog-view';
-import { sightedTargets, wallsAllowSight } from '@/lib/utils/battle/grid/sight';
-import { touchIllusion } from '@/lib/utils/battle/spell/zone-illusion';
+import { sightedTargets, wallsAllowSight } from '@/lib/utils/battle/grid/reach/sight';
+import { touchIllusion } from '@/lib/utils/battle/spell/zones/illusion';
 import {
     hasIllusions,
     illusoryCellsFor,
@@ -16,11 +16,11 @@ import { sightEnvOf } from '@/lib/utils/battle/vision/light-sources';
 import { visibleFrom } from '@/lib/utils/battle/vision/shadowcast';
 import { sightBlocked } from '@/lib/utils/battle/vision/sight';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { zoneSchema } from '@/lib/utils/spells/model/zone-schema-factory';
+import { zoneSchema } from '@/lib/utils/spells/model/zone/schema-factory';
 import { validateCoreAction } from '@/systems/d20/rules/actions/availability';
 import { runCoreAction } from '@/systems/d20/rules/actions/run';
 import { studiableZones } from '@/systems/d20/rules/actions/study';
-import type { BattleMapConfig, SpellZoneRuntime } from '@/types/battle-grid';
+import type { BattleMapConfig, SpellZoneRuntime } from '@/types/battle/grid';
 
 const WALL = [0, 1, 2, 3, 4];
 

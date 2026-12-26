@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
     createArtifactSchema,
     patchArtifactSchema,
-} from '@/lib/schemas/artifacts';
+} from '@/lib/schemas/content/artifacts';
 
 const property = { property: { appliesTo: { kinds: ['weapon'] } } };
 

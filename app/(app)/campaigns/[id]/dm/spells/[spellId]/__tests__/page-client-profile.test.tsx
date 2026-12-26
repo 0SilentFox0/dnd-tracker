@@ -13,10 +13,10 @@ import { SpellPageClient } from '../page-client';
 
 import '@/lib/test/install-systems';
 import { ApiError } from '@/lib/api/client';
-import { ConfirmContext } from '@/lib/hooks/common/confirm-context';
+import { ConfirmContext } from '@/lib/hooks/common/confirm/context';
 import { spellKeys } from '@/lib/hooks/spells/keys';
-import type { SpellProfileResponse } from '@/types/spell-profile';
-import type { Spell } from '@/types/spells';
+import type { SpellProfileResponse } from '@/types/content/spell-profile';
+import type { Spell } from '@/types/content/spells';
 
 const api = vi.hoisted(() => ({
     getSpellProfile: vi.fn(),

@@ -22,10 +22,10 @@ import { ContentError } from '@/lib/server/content/errors';
 import { withCampaignRuntimeWrite } from '@/lib/server/content/write';
 import { afterContentCommit } from '@/lib/server/content/write-context';
 import { publishShow, writeShowState } from '@/lib/server/show/show-store';
-import type { Actor } from '@/lib/utils/api/actor';
-import { jsonContent } from '@/lib/utils/common/json';
+import type { Actor } from '@/lib/utils/api/access/actor';
 import { ownHandler } from '@/lib/utils/common/own-handler';
-import type { ShowState } from '@/types/show';
+import { jsonContent } from '@/lib/utils/common/records/json';
+import type { ShowState } from '@/types/media/show';
 
 /** Shared native/actor writer. Media has already been prepared outside the transaction. */
 export async function runShowOperation(

@@ -6,7 +6,7 @@ import {
     type Effect,
     EffectSchema,
     type StaticEffect,
-} from '@/lib/utils/abilities/schema/effects';
+} from '@/lib/utils/abilities/schema/effects/effects';
 
 // system kinds exist at runtime only, so the static type stays the base union (see AnyEffect)
 export type SheetModifier = StaticEffect;

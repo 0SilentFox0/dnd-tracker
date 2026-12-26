@@ -22,15 +22,15 @@ vi.mock('@/lib/utils/api/api-auth', () => ({
     requireDM: mocks.dm,
     requireAuth: mocks.auth,
 }));
-vi.mock('@/lib/server/assistant/intent-store', () => ({
+vi.mock('@/lib/server/assistant/execution/intent-store', () => ({
     listIntents: mocks.list,
     getIntent: mocks.detail,
 }));
-vi.mock('@/lib/server/assistant/execute', () => ({
+vi.mock('@/lib/server/assistant/execution/execute', () => ({
     confirmIntent: mocks.confirm,
     rejectIntent: mocks.reject,
 }));
-vi.mock('@/lib/server/assistant/receipts', () => ({
+vi.mock('@/lib/server/assistant/execution/receipts', () => ({
     readReceipt: mocks.receipt,
     readDeletionReceipt: mocks.deletion,
 }));
@@ -40,7 +40,7 @@ vi.mock('@/lib/db', () => ({
         aiThread: { updateMany: mocks.threadUpdate },
     },
 }));
-vi.mock('@/lib/utils/api/rate-limit', () => ({
+vi.mock('@/lib/utils/api/request/rate-limit', () => ({
     checkRateLimit: mocks.rate,
     rateLimitResponse: () =>
         NextResponse.json({ code: 'RATE_LIMITED' }, { status: 429 }),

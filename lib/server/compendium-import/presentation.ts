@@ -1,14 +1,14 @@
 import { mediaProgress } from './media/queue';
-import { canonicalKey } from './identity';
 import { kindTable, prismaImportRepository } from './repository';
 import type { CompendiumReport, ImportInput } from './service';
 import type { CompendiumServer } from './types';
 
-import { CampaignKind, CampaignVisibility } from '@/lib/constants/campaigns';
+import { CampaignKind, CampaignVisibility } from '@/lib/constants/campaign/campaigns';
 import { prisma } from '@/lib/db';
+import { canonicalKey } from '@/lib/server/compendium-import/plan/identity';
 import { BUNDLE_TABLES, delegateOf } from '@/lib/server/templates/bundle';
 import { templateLocaleWhere } from '@/lib/server/templates/locale-filter';
-import type { Actor } from '@/lib/utils/api/actor';
+import type { Actor } from '@/lib/utils/api/access/actor';
 import { parseCompendium } from '@/lib/utils/compendium-import/parse';
 import {
     compendiumTemplateKeys,

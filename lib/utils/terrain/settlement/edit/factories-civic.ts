@@ -12,7 +12,7 @@ import { emptyBundle } from '@/lib/utils/terrain/settlement/edit/footprints';
 import { type Bundle } from '@/lib/utils/terrain/settlement/edit/footprints';
 import { addGate } from '@/lib/utils/terrain/settlement/edit/gates';
 import { rectCorners } from '@/lib/utils/terrain/settlement/geometry';
-import type { SYard } from '@/types/terrain';
+import type { SYard } from '@/types/maps/terrain';
 
 const STALL_COLS = ['#b8473a', '#3b6c8c', '#c79a2f', '#5a8a45', '#8a4b86'];
 

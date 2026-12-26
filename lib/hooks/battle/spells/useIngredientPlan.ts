@@ -2,9 +2,9 @@
 
 import { useMemo } from 'react';
 
-import { COIN_VALUE } from '@/lib/constants/inventory';
-import { useBattleSceneData } from '@/lib/hooks/battle/scene/useBattleScene';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { COIN_VALUE } from '@/lib/constants/characters/inventory';
+import { useBattleSceneData } from '@/lib/hooks/battle/scene/context/useBattleScene';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { currencyValueOf, ruleSystemOf } from '@/lib/utils/rules/systems';
 import { trackedIngredients } from '@/lib/utils/spells/ingredients';
 import { planIngredients } from '@/lib/utils/spells/ingredients/plan';

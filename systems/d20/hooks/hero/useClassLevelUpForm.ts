@@ -6,7 +6,7 @@ import { useClassLevelUp } from './useClassLevelUp';
 
 import type { LevelUpCharacter } from '@/components/systems/types';
 import { useClasses } from '@/systems/d20/hooks/classes';
-import { levelUpChoiceDefs } from '@/systems/d20/rules/choices/class-choices';
+import { levelUpChoiceDefs } from '@/systems/d20/rules/choices/sources/class-choices';
 import { d20StoredEntries } from '@/systems/d20/rules/classes/entries';
 import { classesById } from '@/systems/d20/rules/classes/lookup';
 import {
@@ -20,7 +20,7 @@ import type {
     GameClassData,
 } from '@/systems/d20/types/classes';
 import type { Character } from '@/types/characters';
-import type { Picks } from '@/types/picks';
+import type { Picks } from '@/types/characters/picks';
 
 interface UseClassLevelUpFormArgs {
     open: boolean;

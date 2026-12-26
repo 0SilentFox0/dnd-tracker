@@ -19,22 +19,22 @@ import {
 } from './types';
 
 import { prisma } from '@/lib/db';
-import { getRequestLocale } from '@/lib/i18n/request-locale';
-import { getTranslator, type Translator } from '@/lib/i18n/translator';
+import { getRequestLocale } from '@/lib/i18n/locale/request-locale';
+import { getTranslator, type Translator } from '@/lib/i18n/translate/translator';
 import { withHeavySlot } from '@/lib/server/ops/heavy-limiter';
-import { storeCompendiumImage } from '@/lib/supabase/compendium-media-storage';
-import { resolveActor } from '@/lib/utils/api/actor';
-import { privateJson } from '@/lib/utils/api/api-response';
+import { storeCompendiumImage } from '@/lib/supabase/storage/compendium-media-storage';
+import { resolveActor } from '@/lib/utils/api/access/actor';
+import { isSameOriginRequest } from '@/lib/utils/api/access/same-origin';
 import {
     checkDailyLimit,
     checkRateLimit,
     rateLimitResponse,
-} from '@/lib/utils/api/rate-limit';
-import { readLimitedBodyBytes } from '@/lib/utils/api/read-limited-body';
-import { isSameOriginRequest } from '@/lib/utils/api/same-origin';
+} from '@/lib/utils/api/request/rate-limit';
+import { readLimitedBodyBytes } from '@/lib/utils/api/request/read-limited-body';
+import { privateJson } from '@/lib/utils/api/response/api-response';
 import { clamp } from '@/lib/utils/common/clamp';
-import { isRecord } from '@/lib/utils/common/is-record';
-import { fromJson } from '@/lib/utils/common/json';
+import { isRecord } from '@/lib/utils/common/records/is-record';
+import { fromJson } from '@/lib/utils/common/records/json';
 import {
     COMPENDIUM_LIMITS,
     CompendiumError,

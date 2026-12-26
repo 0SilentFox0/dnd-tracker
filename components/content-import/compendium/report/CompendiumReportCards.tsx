@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { HudPill } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
 import { Disclosure } from '@/components/ui/disclosure';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { destination } from '@/lib/utils/compendium-import/flow';
 import {
     coverageLabel,
@@ -15,7 +15,7 @@ import {
     splitInfoIssues,
     statusLabel,
 } from '@/lib/utils/compendium-import/labels';
-import type { CompendiumReport as Report } from '@/types/compendium-import';
+import type { CompendiumReport as Report } from '@/types/content/compendium-import';
 
 export type Row = Report['rows'][number];
 

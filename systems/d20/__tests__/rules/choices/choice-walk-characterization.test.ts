@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { alert, elf, featsById, refs, rogue, sorcerer } from './fixtures';
 
-import { choiceSelections } from '@/systems/d20/rules/choices/selections';
+import { choiceSelections } from '@/systems/d20/rules/choices/selections/selections';
 import { prunePicks, visitPicks } from '@/systems/d20/rules/choices/walk';
 import type { BackgroundData } from '@/systems/d20/types/backgrounds';
 import type { ChoicesState } from '@/systems/d20/types/choices';

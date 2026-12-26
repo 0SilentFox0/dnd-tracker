@@ -4,7 +4,7 @@ import { finishMove } from './finish-move';
 import { settleWalk } from './settle-walk';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { moveSchema } from '@/lib/schemas/battles';
+import { moveSchema } from '@/lib/schemas/battle/battles';
 import {
     isActive,
     replaceParticipant,
@@ -22,7 +22,7 @@ import {
     searchPaths,
 } from '@/lib/utils/battle/grid';
 import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
-import { isOffMap, offMapOf } from '@/lib/utils/battle/participant/off-map';
+import { isOffMap, offMapOf } from '@/lib/utils/battle/participant/presence/off-map';
 import type {
     BattleMutationContext,
     MutationResult,
@@ -32,7 +32,7 @@ import { REJECT } from '@/lib/utils/battle/store/reject';
 import { assertCanAct } from '@/lib/utils/battle/turn';
 import { rngOf } from '@/lib/utils/common/rng';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
+import type { BattleMapConfig, GridPoint } from '@/types/battle/grid';
 
 export type MoveBody = z.infer<typeof moveSchema>;
 

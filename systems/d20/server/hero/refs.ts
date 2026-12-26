@@ -4,7 +4,7 @@ import { loadClassesById } from './load-classes';
 import 'server-only';
 import { loadFeatsById } from '@/lib/server/systems/kit';
 import type { SystemHeroServer } from '@/lib/server/systems/types';
-import { readChoiceList } from '@/systems/d20/rules/choices/read';
+import { readChoiceList } from '@/systems/d20/rules/choices/definitions/read';
 import { choicesStateOf, selectionNeedsFeats } from '@/systems/d20/rules/choices/state';
 import { loadBackground } from '@/systems/d20/server/hero/load-backgrounds';
 

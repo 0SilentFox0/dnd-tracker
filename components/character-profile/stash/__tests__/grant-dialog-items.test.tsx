@@ -13,7 +13,7 @@ const h = vi.hoisted(() => ({
 vi.mock('../../ProfileContext', () => ({
     useProfile: () => ({ campaignId: 'c', characterId: 'h' }),
 }));
-vi.mock('@/lib/hooks/characters/useStash', () => ({
+vi.mock('@/lib/hooks/characters/inventory/useStash', () => ({
     useStashAction: () => ({ mutateAsync: h.mutateAsync, isPending: false }),
     useFreeArtifacts: () => ({
         isLoading: false,

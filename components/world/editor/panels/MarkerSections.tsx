@@ -22,8 +22,8 @@ import { Textarea } from '@/components/ui/textarea';
 import {
     WORLD_MARKER_DESCRIPTION_MAX,
     WORLD_NAME_MAX,
-} from '@/lib/constants/world';
-import type { WorldMarker } from '@/types/world';
+} from '@/lib/constants/campaign/world';
+import type { WorldMarker } from '@/types/campaign/world';
 
 interface SectionProps {
     marker: WorldMarker;

@@ -10,9 +10,9 @@ import { battleActionInput } from '@/lib/server/assistant/actions/battle-actions
 import { actionResult } from '@/lib/server/assistant/json';
 import { resultLabel } from '@/lib/server/assistant/result-labels';
 import type { ActionResult } from '@/lib/server/assistant/types';
-import { battleRecord } from '@/lib/server/battles/record-service';
+import { battleRecord } from '@/lib/server/battles/record/service';
 import { ContentError, parseInput } from '@/lib/server/content/errors';
-import type { Actor } from '@/lib/utils/api/actor';
+import type { Actor } from '@/lib/utils/api/access/actor';
 import { pageOf } from '@/lib/utils/api/page-of';
 import { toBattleResponse } from '@/lib/utils/battle/pipeline/battle-response';
 import {

@@ -3,7 +3,7 @@ import { Editor } from '@tiptap/core';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { buildExtensions } from '@/components/scenario/editor/rich-text/extensions';
-import type { RichNode } from '@/types/scenario';
+import type { RichNode } from '@/types/campaign/scenario';
 
 let editor: Editor | null = null;
 

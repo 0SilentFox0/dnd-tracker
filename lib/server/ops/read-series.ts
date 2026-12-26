@@ -1,5 +1,5 @@
 import 'server-only';
-import { HOUR_MS, MINUTE_MS } from '@/lib/constants/time';
+import { HOUR_MS, MINUTE_MS } from '@/lib/constants/platform/time';
 import { prisma } from '@/lib/db';
 import {
     aggregateSeries,
@@ -9,7 +9,7 @@ import {
     sourceMetric,
     stepFor,
 } from '@/lib/utils/ops/series';
-import type { OpsRange, OpsSeriesResponse } from '@/types/ops';
+import type { OpsRange, OpsSeriesResponse } from '@/types/platform/ops';
 
 const select = {
     bucket: true,

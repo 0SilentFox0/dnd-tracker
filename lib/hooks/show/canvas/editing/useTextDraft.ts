@@ -7,8 +7,8 @@ import type { InkStyle } from '../layer-gestures';
 import type { SlideUndo } from '../useSlideUndo';
 
 import { newLayerId, newShapeId } from '@/lib/utils/show/layers/ids';
-import type { Slide } from '@/types/show';
-import type { DrawShape, SlideLayer } from '@/types/show-layers';
+import type { Slide } from '@/types/media/show';
+import type { DrawShape, SlideLayer } from '@/types/media/show-layers';
 
 export function useTextDraft({
     slide,

@@ -12,9 +12,9 @@ beforeEach(() => {
 const load = async () => ({
     install: await import('@/lib/utils/abilities/registry/install'),
     effects: await import('@/lib/utils/abilities/registry/effects'),
-    flags: await import('@/lib/utils/abilities/registry/effects/flags'),
+    flags: await import('@/lib/utils/abilities/registry/effects/flags/flags'),
     rows: await import('@/lib/utils/abilities/registry/effects/system-rows'),
-    vars: await import('@/lib/utils/abilities/engine/core/variables'),
+    vars: await import('@/lib/utils/abilities/engine/core/formula/variables'),
     triggers: await import('@/lib/utils/abilities/registry/triggers'),
 });
 
@@ -171,7 +171,7 @@ describe('schema and rows stay in step', () => {
         );
 
         const { FLAG_REGISTRY } = await import(
-            '@/lib/utils/abilities/registry/effects/flags'
+            '@/lib/utils/abilities/registry/effects/flags/flags'
         );
 
         const { EFFECT_REGISTRY } = await import(

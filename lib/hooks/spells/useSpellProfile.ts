@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { spellKeys } from './keys';
 
 import { getSpellProfile } from '@/lib/api/spell-profile';
-import { LOCATION_PAGE_STALE_MS } from '@/lib/constants/world';
+import { LOCATION_PAGE_STALE_MS } from '@/lib/constants/campaign/world';
 
 export function useSpellProfile(campaignId: string, spellId: string) {
     return useQuery({

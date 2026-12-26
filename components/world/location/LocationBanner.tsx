@@ -4,17 +4,17 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { MapPin } from 'lucide-react';
 
-import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
+import { OptimizedImage } from '@/components/common/entity/images/OptimizedImage';
 import { HudButton } from '@/components/hud';
 import { HudPill } from '@/components/hud/page';
 import { MapFileDropzone } from '@/components/world/editor/maps/MapFileDropzone';
 import { MARKER_ICON } from '@/components/world/marker-icons';
-import { isLocationTemplateKey } from '@/lib/constants/world-location-templates';
+import { isLocationTemplateKey } from '@/lib/constants/campaign/world-location-templates';
 import { useOptionalNotify } from '@/lib/hooks/common';
 import { useLocationImageUpload } from '@/lib/hooks/world';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { cn } from '@/lib/utils';
-import type { WorldMarker } from '@/types/world';
+import type { WorldMarker } from '@/types/campaign/world';
 
 const BANNER_ACTION =
     'min-h-10 rounded-lg border border-hud-rule bg-hud-panel px-3 py-1 text-base';

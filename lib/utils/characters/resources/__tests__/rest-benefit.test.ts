@@ -6,7 +6,7 @@ import {
 } from '../rest-benefit';
 
 import { d20Rest } from '@/systems/d20/rules/rest/rules';
-import type { CharacterResources } from '@/types/character-state';
+import type { CharacterResources } from '@/types/characters/state';
 
 describe('applyRestBenefit', () => {
     const spent: CharacterResources = {

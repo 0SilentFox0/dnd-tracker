@@ -1,7 +1,7 @@
 import type { GenCtx } from '@/lib/utils/terrain/generate/settlement/context';
 import { catmull, segInt } from '@/lib/utils/terrain/settlement/geometry';
 import { buildCoastFns } from '@/lib/utils/terrain/settlement/scene';
-import type { Pt } from '@/types/terrain';
+import type { Pt } from '@/types/maps/terrain';
 
 const TAU = Math.PI * 2;
 

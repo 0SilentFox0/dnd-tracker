@@ -1,6 +1,6 @@
-import type { RichDoc, RichNode } from '@/types/scenario';
+import type { RichDoc, RichNode } from '@/types/campaign/scenario';
 
-export { stripSecrets } from '@/lib/utils/world/strip-secrets';
+export { stripSecrets } from '@/lib/utils/world/visibility/strip-secrets';
 
 export const EMPTY_DOC: RichDoc = { type: 'doc', content: [] };
 

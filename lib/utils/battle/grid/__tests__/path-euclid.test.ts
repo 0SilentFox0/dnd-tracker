@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { pathTo, reachable } from '../path';
-
 import { placed, testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
+import { pathTo, reachable } from '@/lib/utils/battle/grid/movement/path';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 
 const mover = placed('m', { at: { x: 10, y: 10 }, side: 'ally' });

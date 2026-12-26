@@ -11,7 +11,7 @@ import {
     transformRow,
 } from '../mapping';
 
-import type { ImportField, ImportSpec } from '@/types/content-import';
+import type { ImportField, ImportSpec } from '@/types/content/import';
 
 const FIELDS: ImportField[] = [
     {

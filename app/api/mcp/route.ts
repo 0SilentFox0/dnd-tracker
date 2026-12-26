@@ -2,16 +2,16 @@ import { NextResponse } from 'next/server';
 import { createMcpHandler } from 'mcp-handler';
 
 import { DATA_NOTICE } from '@/lib/ai/data-notice';
-import { mcpAuditLogger } from '@/lib/ai/mcp-audit';
-import { registerMcpCapabilities } from '@/lib/ai/mcp-capabilities';
-import { buildToolContext } from '@/lib/ai/mcp-context';
-import { boundMcpRequest } from '@/lib/ai/mcp-request';
-import { refuseToken } from '@/lib/ai/token-admission';
+import { mcpAuditLogger } from '@/lib/ai/mcp/audit';
+import { registerMcpCapabilities } from '@/lib/ai/mcp/capabilities';
+import { buildToolContext } from '@/lib/ai/mcp/context';
+import { boundMcpRequest } from '@/lib/ai/mcp/request';
+import { refuseToken } from '@/lib/ai/mcp/token-admission';
 import { registerMcpTools, toolsFor } from '@/lib/ai/tools';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { verifyBearer } from '@/lib/utils/api/actor';
-import { errorResponse } from '@/lib/utils/api/api-response';
-import { bearerToken } from '@/lib/utils/api/bearer';
+import { verifyBearer } from '@/lib/utils/api/access/actor';
+import { bearerToken } from '@/lib/utils/api/access/bearer';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
 
 export const maxDuration = 300;
 

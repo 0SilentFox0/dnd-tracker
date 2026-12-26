@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 import { useCoreActions } from '@/lib/hooks/battle/attack/useCoreActions';
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 
 describe('useCoreActions', () => {
     it('items: дію витрачено — дії за дію недоступні з причиною, рух (підвестися) — з іншою', () => {

@@ -9,7 +9,7 @@ import {
     missingFixed,
     moduleToggles,
 } from '@/lib/utils/rules/systems/catalog';
-import { validateComposition } from '@/lib/utils/rules/systems/compose';
+import { validateComposition } from '@/lib/utils/rules/systems/composition/compose';
 
 const ROUTES = ['race-profiles', 'race-profile'];
 

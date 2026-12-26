@@ -16,9 +16,9 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useCopyToClipboard } from '@/lib/hooks/common';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import type { SpellListRow } from '@/lib/utils/spells/list-row';
-import type { SpellGroup } from '@/types/spells';
+import type { SpellGroup } from '@/types/content/spells';
 
 interface SpellCardMenuProps {
     spell: { id: string; spellGroup?: SpellListRow['spellGroup'] };

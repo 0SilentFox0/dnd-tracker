@@ -39,19 +39,19 @@ import { d20SheetBlock } from './rules/sheet/block';
 import { d20HalfProficiency } from './rules/sheet/half-proficiency';
 import { d20AttackParts } from './rules/sheet/lines';
 import { d20SheetRest } from './rules/sheet/rest';
-import { rollFromSheet } from './rules/sheet-roll';
 import { D20_STAT_COLUMNS, d20StatProfile } from './rules/stats';
 import { D20_TURN } from './rules/turn';
-import { d20OnZeroHp } from './rules/zero-hp';
 
 import { sheetScores, textRef } from '@/lib/utils/battle/kit';
 import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
 import { D20_SKILLS } from '@/systems/d20/constants/skills';
-import { D20_DAMAGE_MODEL } from '@/systems/d20/rules/damage-model';
+import { D20_DAMAGE_MODEL } from '@/systems/d20/rules/damage/model';
+import { d20OnZeroHp } from '@/systems/d20/rules/damage/zero-hp';
 import { d20ZoneAttack } from '@/systems/d20/rules/magic/spell-roll';
 import { D20_UNIT_RATING } from '@/systems/d20/rules/progression/unit-rating';
 import { D20_HELD_DIE } from '@/systems/d20/rules/rider/held';
-import type { SheetRollSubject } from '@/types/sheet-rolls';
+import { rollFromSheet } from '@/systems/d20/rules/sheet/roll';
+import type { SheetRollSubject } from '@/types/characters/sheet-rolls';
 
 export const D20_MODULE: RuleSystemDefinition = {
     key: 'd20',

@@ -2,10 +2,10 @@ import { BattleStatus } from '@/lib/constants/battle';
 import {
     checkVictoryConditions,
     completeBattle,
-} from '@/lib/utils/battle/turn/victory';
+} from '@/lib/utils/battle/turn/victory/victory';
 import type { Ruleset } from '@/lib/utils/rules';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleAction } from '@/types/battle-actions';
+import type { BattleAction } from '@/types/battle/actions';
 
 export interface ApplyVictoryParams {
     updatedInitiativeOrder: BattleParticipant[];

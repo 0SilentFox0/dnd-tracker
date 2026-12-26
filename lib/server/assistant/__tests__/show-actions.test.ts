@@ -4,7 +4,7 @@ import { z } from 'zod';
 
 import { executorDatabase } from './fixtures/executor-db';
 
-import { discardGeneratedImage } from '@/lib/ai/generated-images';
+import { discardGeneratedImage } from '@/lib/ai/images/generated-images';
 import {
     ASSISTANT_ROUTE_COVERAGE,
     exportedHttpMethods,
@@ -12,11 +12,11 @@ import {
 import { SHOW_ACTIONS } from '@/lib/server/assistant/actions/show';
 import { SHOW_ACTION_COVERAGE } from '@/lib/server/assistant/actions/show-coverage';
 import { createActionCatalog } from '@/lib/server/assistant/catalog';
-import { createAssistantExecutor } from '@/lib/server/assistant/execute';
+import { createAssistantExecutor } from '@/lib/server/assistant/execution/execute';
 import {
     confirmationFor,
     confirmationNotice,
-} from '@/lib/server/assistant/policy';
+} from '@/lib/server/assistant/execution/policy';
 import type {
     AssistantCaller,
     AssistantWriteAction,
@@ -84,7 +84,7 @@ vi.mock('@/lib/server/show/show-store', async (original) => ({
     ...(await original<object>()),
     publishShow: vi.fn(),
 }));
-vi.mock('@/lib/supabase/scene-slide-storage', () => ({
+vi.mock('@/lib/supabase/storage/scene-slide-storage', () => ({
     ownedSlidePath: (_c: string, url: string) =>
         url.startsWith('https://owned/c/') ? 'c/x.webp' : null,
     removeSlideFiles: async (_c: string, urls: string[]) => {

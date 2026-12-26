@@ -9,12 +9,12 @@ import { patchView } from './view-patch';
 import { useSessionUser } from '@/lib/hooks/auth';
 import { usePusherChannel } from '@/lib/hooks/common';
 import { notifyChannelName, WORLD_CHANGED_EVENT } from '@/lib/pusher/channels';
-import { worldViewEventSchema } from '@/lib/schemas/world-events';
+import { worldViewEventSchema } from '@/lib/schemas/campaign/world-events';
 import type {
     WorldChangedEvent,
     WorldView,
     WorldViewEvent,
-} from '@/types/world';
+} from '@/types/campaign/world';
 
 const THROTTLE_MS = 1000;
 

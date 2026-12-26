@@ -3,7 +3,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-import { importSpecs } from '@/scripts/shared/import-specs';
 import {
     importsSystem,
     isImportAllowed,
@@ -12,6 +11,7 @@ import {
     scanImporters,
     SYSTEM_ROOTS,
 } from '@/scripts/shared/system-ratchet';
+import { importSpecs } from '@/scripts/shared/system-ratchet/import-specs';
 
 const BARREL = 'lib/utils/rules/systems/index.ts';
 

@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import { AiProviderCard } from '@/components/ai/settings/AiProviderCard';
 import { ErrorState, QueryState } from '@/components/common/states';
 import { HudFormPage, HudSection } from '@/components/hud/form';
-import { AI_PROVIDERS } from '@/lib/constants/ai';
+import { AI_PROVIDERS } from '@/lib/constants/platform/ai';
 import { useAiCredentials } from '@/lib/hooks/ai';
 import { useConfirm } from '@/lib/hooks/common';
 

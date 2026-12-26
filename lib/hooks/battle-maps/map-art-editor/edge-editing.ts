@@ -2,7 +2,7 @@ import { notice, withoutKeys } from './scene-helpers';
 import type { EditorCore, OpeningMaterial } from './types';
 
 import type { EdgeEditing } from '@/lib/hooks/battle/map-tools/useEdgeStroke';
-import type { MapArtScene } from '@/types/battle-map';
+import type { MapArtScene } from '@/types/maps/battle-map';
 
 /** A removed wall takes its opening with it. */
 export const wallEditing = (

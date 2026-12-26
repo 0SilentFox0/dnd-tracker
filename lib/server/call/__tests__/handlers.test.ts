@@ -22,7 +22,7 @@ vi.mock('@/lib/utils/api/api-auth', () => ({
     requireCampaignAccess: m.requireCampaignAccess,
     requireDM: vi.fn(),
 }));
-vi.mock('@/lib/utils/api/rate-limit', () => ({
+vi.mock('@/lib/utils/api/request/rate-limit', () => ({
     checkRateLimit: m.checkRateLimit,
     rateLimitResponse: () => NextResponse.json({}, { status: 429 }),
 }));

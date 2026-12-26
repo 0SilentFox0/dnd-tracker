@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { BUILTIN_SOUNDS } from '@/lib/constants/soundboard';
+import { BUILTIN_SOUNDS } from '@/lib/constants/media/soundboard';
 import { createNonceGuard } from '@/lib/utils/soundboard/dedupe';
 import { resolveBuiltinSound } from '@/lib/utils/soundboard/resolve-sound';
 import { validateSoundFile } from '@/lib/utils/soundboard/validate-file';

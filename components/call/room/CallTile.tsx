@@ -7,7 +7,7 @@ import { MicOff } from 'lucide-react';
 import './call-frame.css';
 import type { CallTileView } from '@/lib/hooks/call/room';
 import { cn } from '@/lib/utils';
-import type { CallTileAccent } from '@/types/call';
+import type { CallTileAccent } from '@/types/media/call';
 
 export function CallTile({
     tile,

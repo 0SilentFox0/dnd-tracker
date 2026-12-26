@@ -33,7 +33,7 @@ import type {
     BattleMapConfig,
     GridPoint,
     MazeMarkSymbol,
-} from '@/types/battle-grid';
+} from '@/types/battle/grid';
 
 export function useBattleMapPlayground(
     snapshot: BattleMapPlaygroundSnapshot = {}

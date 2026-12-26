@@ -5,8 +5,8 @@ import { useMemo } from 'react';
 import { spellKeys } from './keys';
 
 import { getSpellProfile, saveSpellProfile } from '@/lib/api/spell-profile';
-import { useProfileDraft } from '@/lib/hooks/common/useProfileDraft';
-import type { SpellProfileResponse } from '@/types/spell-profile';
+import { useProfileDraft } from '@/lib/hooks/common/save/useProfileDraft';
+import type { SpellProfileResponse } from '@/types/content/spell-profile';
 
 export function useSpellProfileDraft({
     campaignId,

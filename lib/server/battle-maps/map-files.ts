@@ -1,15 +1,15 @@
 import type { Prisma } from '@prisma/client';
 
 import 'server-only';
-import { BATTLE_MAP_BACKGROUND_FORMATS } from '@/lib/constants/map-limits';
+import { BATTLE_MAP_BACKGROUND_FORMATS } from '@/lib/constants/battle/map-limits';
 import { backgroundOf } from '@/lib/server/battle-maps/background-cleanup';
 import {
     ownedBattleMapBackgroundPath,
     removeBattleMapBackgroundFiles,
 } from '@/lib/server/battle-maps/background-upload';
-import { BATTLE_MAPS_BUCKET } from '@/lib/supabase/battle-map-storage';
-import { copyStorageObject } from '@/lib/supabase/copy-object';
-import { asRecord, toInputJsonObject } from '@/lib/utils/common/json';
+import { BATTLE_MAPS_BUCKET } from '@/lib/supabase/storage/battle-map-storage';
+import { copyStorageObject } from '@/lib/supabase/storage/copy-object';
+import { asRecord, toInputJsonObject } from '@/lib/utils/common/records/json';
 
 type Url = string | null | undefined;
 

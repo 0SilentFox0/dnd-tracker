@@ -7,7 +7,7 @@ import { UnlockSoundButton } from './UnlockSoundButton';
 
 import { HudButton } from '@/components/hud';
 import { cn } from '@/lib/utils';
-import type { AudioDockView } from '@/types/audio';
+import type { AudioDockView } from '@/types/media/audio';
 
 export function AudioDockFloating({
     placement,

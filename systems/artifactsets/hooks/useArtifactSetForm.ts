@@ -19,7 +19,7 @@ import {
     useTranslator,
 } from '@/lib/hooks/systems-kit';
 import type { Ability } from '@/lib/utils/battle/kit';
-import { jsonEqual } from '@/lib/utils/common/stable-stringify';
+import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
 import {
     artifactSetEditView,
     buildArtifactSetPayload,

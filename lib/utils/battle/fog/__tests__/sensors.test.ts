@@ -16,7 +16,7 @@ import {
 } from '@/lib/utils/battle/cast-tags';
 import { cellKey } from '@/lib/utils/battle/grid/geometry';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, SpellSensor } from '@/types/battle-grid';
+import type { BattleMapConfig, SpellSensor } from '@/types/battle/grid';
 
 const unit = (
     id: string,

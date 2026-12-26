@@ -9,14 +9,14 @@ import {
 import { assertHeroUnchanged, patchCore } from './write';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { BODY_LIMITS } from '@/lib/constants/body-limits';
 import { CharacterStatus } from '@/lib/constants/characters';
+import { BODY_LIMITS } from '@/lib/constants/platform/body-limits';
 import { prisma } from '@/lib/db';
-import { updateCharacterSchema } from '@/lib/server/characters/core/update-character-schema';
+import { updateCharacterSchema } from '@/lib/server/characters/core/input/update-character-schema';
 import { ContentError } from '@/lib/server/content/errors';
-import { resolveAvatarForPersistence } from '@/lib/supabase/avatar-storage';
-import type { Actor } from '@/lib/utils/api/actor';
-import { errorResponse } from '@/lib/utils/api/api-response';
+import { resolveAvatarForPersistence } from '@/lib/supabase/storage/avatar-storage';
+import type { Actor } from '@/lib/utils/api/access/actor';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
 
 export const patchOperation = defineCharacterOperation({
     name: 'patch',

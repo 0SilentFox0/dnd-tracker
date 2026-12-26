@@ -7,7 +7,7 @@ import { battleWorld } from './support/battle-world';
 import { prisma } from '@/lib/db';
 import { isLocalDevDatabaseEnv } from '@/lib/server/test-support/local-db';
 import { loadMembership, membershipAccess } from '@/lib/utils/api/api-auth';
-import { toInputJson } from '@/lib/utils/common/json';
+import { toInputJson } from '@/lib/utils/common/records/json';
 
 // hoisted above every import: the counter has to be there before lib/db
 const { countQueries } = await vi.hoisted(

@@ -29,7 +29,7 @@ import { getShowStateTool } from './show';
 import { WORLD_TOOLS } from './world';
 
 import 'server-only';
-import { type ApiTokenScope, hasScope } from '@/lib/constants/ai';
+import { type ApiTokenScope, hasScope } from '@/lib/constants/platform/ai';
 
 export const AI_TOOLS: AiToolDef[] = [
     getCampaignBriefTool,

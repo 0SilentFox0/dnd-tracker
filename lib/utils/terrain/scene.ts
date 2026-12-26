@@ -1,10 +1,10 @@
-import { terrainSceneSchema } from '@/lib/schemas/terrain';
+import { terrainSceneSchema } from '@/lib/schemas/maps/terrain';
 import type {
     MaterialId,
     TerrainMode,
     TerrainScene,
     TerrainStyle,
-} from '@/types/terrain';
+} from '@/types/maps/terrain';
 
 export function migrateTerrainScene(raw: unknown): TerrainScene {
     return terrainSceneSchema.parse(raw) as TerrainScene;

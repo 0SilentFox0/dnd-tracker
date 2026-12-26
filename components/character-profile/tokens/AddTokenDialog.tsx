@@ -7,9 +7,9 @@ import { HudButton } from '@/components/hud';
 import { Input } from '@/components/ui/input';
 import { TOKEN_COLORS, TOKEN_LABEL_MAX } from '@/lib/constants/characters';
 import { useDraftState } from '@/lib/hooks/common';
-import type { CreateTokenInput } from '@/lib/schemas/character-tokens';
+import type { CreateTokenInput } from '@/lib/schemas/characters/tokens';
 import { cn } from '@/lib/utils';
-import type { TokenColor } from '@/types/character-tokens';
+import type { TokenColor } from '@/types/characters/tokens';
 
 export const TOKEN_DOT: Record<TokenColor, string> = {
     red: 'bg-red-600',

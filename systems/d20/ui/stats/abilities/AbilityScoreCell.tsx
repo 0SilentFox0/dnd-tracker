@@ -5,7 +5,7 @@ import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import type { AbilityKey } from '@/lib/constants/abilities';
 import { getAbilityModifier } from '@/lib/utils/common/calculations';
-import { signed } from '@/lib/utils/common/format';
+import { signed } from '@/lib/utils/common/format/format';
 
 const MIN_SCORE = 8;
 

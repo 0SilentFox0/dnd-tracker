@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { Backpack, Coins } from 'lucide-react';
 
-import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
+import { OptimizedImage } from '@/components/common/entity/images/OptimizedImage';
 import { kitItemLabel } from '@/lib/utils/systems-kit/items';
 import type { QuizItemArt } from '@/systems/d20/hooks/hero';
 import type { ChoiceOption } from '@/systems/d20/types/choices';

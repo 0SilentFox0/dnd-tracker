@@ -8,7 +8,7 @@ import {
     GUARD,
     scriptDbUse,
     unguardedScripts,
-} from '@/scripts/shared/script-db-guard';
+} from '@/scripts/shared/db-target/script-db-guard';
 
 const LOCAL_ONLY = 'localhost|127\\.0\\.0\\.1';
 
@@ -52,7 +52,7 @@ const EXEMPT: Record<
         only: ['prisma'],
         reason: 'reads only, used by the integration tests',
     },
-    'scripts/templates/lib/validate.ts': {
+    'scripts/templates/lib/import/validate.ts': {
         only: ['CONTENT_RESOURCES'],
         reason: 'takes the Zod schemas of the resources, no query',
     },
@@ -207,7 +207,7 @@ describe('detector', () => {
         ).toMatchObject({ ownClient: true, writes: ['PrismaClient'] });
     });
 
-    const IMPORT_GUARD = `import { ${GUARD} } from '@/scripts/shared/seed-target';\n`;
+    const IMPORT_GUARD = `import { ${GUARD} } from '@/scripts/shared/db-target/seed-target';\n`;
 
     const guard = `${GUARD}(url, false);\n`;
 
@@ -425,7 +425,7 @@ describe('detector', () => {
 
         it('assertLocalTarget is the guard of a script without --allow-remote', () => {
             const local =
-                "import { assertLocalTarget } from '@/scripts/shared/local-target';\n";
+                "import { assertLocalTarget } from '@/scripts/shared/db-target/local-target';\n";
 
             expect(
                 caught(
@@ -449,12 +449,12 @@ describe('detector', () => {
         it('knows the guard by import() and under another name', () => {
             expect(
                 caught(
-                    `async function main() { const [{ ${GUARD} }, { prisma }] = await Promise.all([import('./shared/seed-target'), import('@/lib/db')]); ${guard} await prisma.unit.deleteMany(); }\nmain();`
+                    `async function main() { const [{ ${GUARD} }, { prisma }] = await Promise.all([import('./shared/db-target/seed-target'), import('@/lib/db')]); ${guard} await prisma.unit.deleteMany(); }\nmain();`
                 )
             ).toBe(false);
             expect(
                 caught(
-                    `${DB}import { ${GUARD} as guard } from './shared/seed-target';\nguard(url, false);\nprisma.unit.deleteMany();`
+                    `${DB}import { ${GUARD} as guard } from './shared/db-target/seed-target';\nguard(url, false);\nprisma.unit.deleteMany();`
                 )
             ).toBe(false);
         });

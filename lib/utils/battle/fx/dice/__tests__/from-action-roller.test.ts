@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { diceThrowsOf } from '@/lib/utils/battle/fx/dice';
-import type { BattleAction } from '@/types/battle-actions';
+import type { BattleAction } from '@/types/battle/actions';
 
 const d = (value: number) => [{ sides: 20 as const, value }];
 

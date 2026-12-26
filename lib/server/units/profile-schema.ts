@@ -1,7 +1,7 @@
 import {
     UNIT_PROFILE_GALLERY_MAX,
     UNIT_PROFILE_MAX_BYTES,
-} from '@/lib/constants/unit-profile';
+} from '@/lib/constants/content/unit-profile';
 import { profileSchemas } from '@/lib/server/profiles/profile-schema';
 
 const schemas = profileSchemas({

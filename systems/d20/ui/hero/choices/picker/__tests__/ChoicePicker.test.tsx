@@ -14,10 +14,10 @@ import {
     sorcerer,
     spells,
 } from '@/systems/d20/__tests__/rules/choices/fixtures';
-import type { PickerContext } from '@/systems/d20/rules/choices/pick-rows';
+import type { PickerContext } from '@/systems/d20/rules/choices/options/pick-rows';
 import { featureChoices } from '@/systems/d20/rules/choices/rows';
 import type { Choice } from '@/systems/d20/types/choices';
-import type { ChoicePick } from '@/types/picks';
+import type { ChoicePick } from '@/types/characters/picks';
 
 const ctx = (
     level: number,

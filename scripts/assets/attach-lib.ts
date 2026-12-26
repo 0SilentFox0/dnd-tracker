@@ -6,8 +6,8 @@ import {
     type SrdKind,
 } from '../templates/systems/d20/srd/lib/types';
 
-import { CampaignKind, CampaignVisibility } from '@/lib/constants/campaigns';
-import type { ICON_BUCKETS } from '@/lib/constants/storage';
+import { CampaignKind, CampaignVisibility } from '@/lib/constants/campaign/campaigns';
+import type { ICON_BUCKETS } from '@/lib/constants/platform/storage';
 import { sharedAssetPath } from '@/lib/utils/common/image-url';
 import type { IdName } from '@/types/common';
 

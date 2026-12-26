@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { catalogOf } from '../../../lib/i18n-convert';
 import { wfrpI18nIssues } from '../i18n';
 import { grimPack } from './pack-helpers';
 
 import { statusOf } from '@/lib/utils/templates/i18n/keys';
-import { readTranslations } from '@/scripts/templates/lib/i18n-store';
-import { checkTranslation } from '@/scripts/templates/lib/i18n-validate';
+import { catalogOf } from '@/scripts/templates/lib/i18n/convert';
+import { readTranslations } from '@/scripts/templates/lib/i18n/store';
+import { checkTranslation } from '@/scripts/templates/lib/i18n/validate';
 
 const pack = grimPack();
 

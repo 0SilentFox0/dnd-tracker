@@ -2,7 +2,7 @@ import { describe } from 'vitest';
 
 import { expectLabelKeys } from '../test/label-keys';
 
-import type { MediaReason } from '@/types/compendium-import';
+import type { MediaReason } from '@/types/content/compendium-import';
 
 const REASONS: Record<MediaReason, true> = {
     MEDIA_INVALID_URL: true,

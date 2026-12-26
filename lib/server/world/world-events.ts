@@ -18,10 +18,10 @@ import {
     readScenes,
     snapshotViews,
     viewOf,
-} from '@/lib/server/world/scene';
-import { diffViews } from '@/lib/server/world/view-diff';
+} from '@/lib/server/world/map/scene';
+import { diffViews } from '@/lib/server/world/map/view-diff';
 import type { WorldChange, WorldScene } from '@/lib/server/world/world-change';
-import type { WorldChangedEvent, WorldViewEvent } from '@/types/world';
+import type { WorldChangedEvent, WorldViewEvent } from '@/types/campaign/world';
 
 type Update = Pick<WorldViewEvent, 'view' | 'journal'>;
 

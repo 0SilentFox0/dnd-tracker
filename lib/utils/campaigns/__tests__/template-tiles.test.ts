@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { buildOfficialTiles } from '@/lib/utils/campaigns/template-tiles';
-import type { TemplateCard } from '@/types/campaigns';
+import type { TemplateCard } from '@/types/campaign/campaigns';
 
 const card = (id: string, templateKey: string): TemplateCard => ({
     id,

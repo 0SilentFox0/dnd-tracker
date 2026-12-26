@@ -11,9 +11,9 @@ import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { MarkerPickerDialog } from '@/components/world/nav/MarkerPickerDialog';
 import { useConfirm, useGuardedClose } from '@/lib/hooks/common';
 import { useQuestActions } from '@/lib/hooks/quests';
-import { changedFields } from '@/lib/utils/common/changed-fields';
+import { changedFields } from '@/lib/utils/common/records/changed-fields';
 import { questInputOf } from '@/lib/utils/quests/quest-input';
-import type { QuestInput, QuestView } from '@/types/quests';
+import type { QuestInput, QuestView } from '@/types/campaign/quests';
 
 function QuestDeleteButton({
     disabled,

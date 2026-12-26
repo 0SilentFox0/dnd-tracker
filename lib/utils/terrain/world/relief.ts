@@ -1,7 +1,7 @@
 import { RELIEF } from '@/lib/constants/terrain/atlas';
-import { bilerp } from '@/lib/utils/common/bilerp';
 import { clamp } from '@/lib/utils/common/clamp';
-import { smoothstep } from '@/lib/utils/common/easing';
+import { bilerp } from '@/lib/utils/common/geometry/bilerp';
+import { smoothstep } from '@/lib/utils/common/geometry/easing';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { type BlurredChannel, createBlurMemo, gaussBlur, landSigma, maskSigma, readChannel } from '@/lib/utils/terrain/world/blur';
 

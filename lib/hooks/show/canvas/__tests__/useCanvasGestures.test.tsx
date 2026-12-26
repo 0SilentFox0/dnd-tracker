@@ -21,8 +21,8 @@ import {
 } from './gesture-harness';
 
 import type { CanvasToolId } from '@/lib/utils/show/layers/tools';
-import type { Slide } from '@/types/show';
-import type { DrawShape, SlideLayer } from '@/types/show-layers';
+import type { Slide } from '@/types/media/show';
+import type { DrawShape, SlideLayer } from '@/types/media/show-layers';
 
 const shapesOf = (layer: SlideLayer | undefined) => (layer?.type === 'drawing' ? layer.shapes : []);
 

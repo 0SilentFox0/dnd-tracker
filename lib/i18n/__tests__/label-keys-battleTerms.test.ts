@@ -11,7 +11,7 @@ import {
     SAVE_FAIL_EFFECTS,
     SAVE_SUCCESS_EFFECTS,
 } from '@/systems/d20/rules/crit/save-table';
-import type { CriticalEffect } from '@/types/battle-crits';
+import type { CriticalEffect } from '@/types/battle/crits';
 
 const critKeys = (effects: CriticalEffect[]) =>
     effects.flatMap((e) => [

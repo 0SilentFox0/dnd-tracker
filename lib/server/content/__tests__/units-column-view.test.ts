@@ -14,14 +14,14 @@ vi.mock('@/lib/cache/reference-data', () => ({
 
 import '@/lib/server/systems/registry';
 import { ParticipantSide } from '@/lib/constants/battle';
-import { createUnitSchema } from '@/lib/schemas/units';
+import { createUnitSchema } from '@/lib/schemas/content/units';
 import { unitsResource } from '@/lib/server/content/resources/units';
-import type { Actor } from '@/lib/utils/api/actor';
-import { createBattleParticipantFromUnit } from '@/lib/utils/battle/participant/from-unit';
+import type { Actor } from '@/lib/utils/api/access/actor';
+import { createBattleParticipantFromUnit } from '@/lib/utils/battle/participant/sources/from-unit';
 import { hashJson } from '@/lib/utils/battle/store/stable-json';
 import { parseRules } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
-import { toUnitCreateData } from '@/lib/utils/units/import-units';
+import { toUnitCreateData } from '@/lib/utils/units/import/import-units';
 import { unitCreateData } from '@/lib/utils/units/unit-create-data';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';

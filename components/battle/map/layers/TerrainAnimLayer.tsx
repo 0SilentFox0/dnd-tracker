@@ -9,7 +9,7 @@ import { useTerrainAnim } from '@/lib/hooks/terrain/useTerrainAnim';
 import { gridOf, mapPixelSize } from '@/lib/utils/battle/grid';
 import { showsBaked } from '@/lib/utils/battle/map-art/bake-size';
 import { floorAnimationMode } from '@/lib/utils/canvas/map-art/animated-cells';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const noop = () => {};
 

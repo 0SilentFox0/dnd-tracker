@@ -48,7 +48,7 @@ import {
 } from '@/systems/wfrpdowntime/server/set-downtime';
 import type { Income } from '@/systems/wfrpdowntime/server/types';
 import { planUndo } from '@/systems/wfrpdowntime/server/undo-period';
-import type { Purse } from '@/types/inventory';
+import type { Purse } from '@/types/characters/inventory';
 
 function assertDowntimeSupported(access: CampaignAccessResult) {
     if (!ruleSystemOf(access.campaign.rules).ext?.downtime)

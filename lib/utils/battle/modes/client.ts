@@ -6,10 +6,10 @@ import {
 } from './registry';
 import type { ModeView } from './types';
 
-import { jsonEqual } from '@/lib/utils/common/stable-stringify';
+import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
 import type { ClientBattleDelta } from '@/types/api';
-import type { BattleAction } from '@/types/battle-actions';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleAction } from '@/types/battle/actions';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 export type ModeDeltas = Partial<Pick<ClientBattleDelta['scene'], MapModeKey>>;
 

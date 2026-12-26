@@ -1,6 +1,7 @@
 import { sizeRangedSl } from '../../traits/size';
-import { foesOnAttack, isOutnumbering, isSurrounded } from '../engagement';
 import type { AttackModSource } from './types';
+
+import { foesOnAttack, isOutnumbering, isSurrounded } from '@/systems/wfrp/rules/combat/movement/engagement';
 
 const SURROUNDED_SL = 2;
 

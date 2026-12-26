@@ -44,7 +44,7 @@ await import('@/lib/test/install-systems');
 const { castSpell } = await import('@/lib/utils/battle/spell');
 
 const { finishTurnEffects } = await import(
-    '@/lib/utils/battle/turn/end-turn-cleanup'
+    '@/lib/utils/battle/turn/end/end-turn-cleanup'
 );
 
 const fire: Effect = {

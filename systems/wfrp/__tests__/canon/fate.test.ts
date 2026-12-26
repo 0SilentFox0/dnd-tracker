@@ -10,7 +10,7 @@ import {
     forcedOf,
     FORTUNE_INPUT,
     spentFor,
-} from '@/systems/wfrp/rules/percentile/fortune';
+} from '@/systems/wfrp/rules/percentile/fortune/fortune';
 import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
 
 describe('canon: Fate, "I Will Not Fail!" (p133)', () => {

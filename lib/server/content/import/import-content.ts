@@ -13,9 +13,9 @@ import { err, indexNames, Plan, toResult } from './import-content/shared';
 
 import 'server-only';
 import { invalidateReference } from '@/lib/cache/tags';
-import { AI_LIMITS } from '@/lib/constants/ai';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import type { ContentImportInput } from '@/lib/schemas/content-import';
+import { AI_LIMITS } from '@/lib/constants/platform/ai';
+import type { ContentImportInput } from '@/lib/schemas/content/import';
 import { assertCan } from '@/lib/server/content/access';
 import type { AnyContentResource } from '@/lib/server/content/define-resource';
 import { ContentError } from '@/lib/server/content/errors';
@@ -28,8 +28,8 @@ import {
     currentContentWrite,
     markContentDirty,
 } from '@/lib/server/content/write-context';
-import type { Actor } from '@/lib/utils/api/actor';
-import { NEED } from '@/lib/utils/api/need';
+import type { Actor } from '@/lib/utils/api/access/actor';
+import { NEED } from '@/lib/utils/api/access/need';
 import {
     emptyCounts,
     IMPORT_SPECS,
@@ -39,7 +39,7 @@ import type {
     ImportKind,
     ImportReport,
     ImportRowResult,
-} from '@/types/content-import';
+} from '@/types/content/import';
 
 function report(dryRun: boolean, results: ImportRowResult[]): ImportReport {
     const counts = emptyCounts();

@@ -14,7 +14,7 @@ vi.mock('@/lib/cache/reference-data', () => ({
 
 import '@/lib/server/systems/registry';
 import { unitsResource } from '@/lib/server/content/resources/units';
-import type { Actor } from '@/lib/utils/api/actor';
+import type { Actor } from '@/lib/utils/api/access/actor';
 import { parseRules } from '@/lib/utils/rules/schema';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 

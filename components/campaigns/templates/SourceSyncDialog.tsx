@@ -15,22 +15,22 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
-import { syncStatusKey, syncTitleKey } from '@/lib/constants/source-sync';
+import { syncStatusKey, syncTitleKey } from '@/lib/constants/content/source-sync';
 import {
     useSourceDiff,
     useSourceSyncApply,
     useSourceSyncSelection,
 } from '@/lib/hooks/campaigns';
 import { useConfirm, useNotify } from '@/lib/hooks/common';
-import type { Translator } from '@/lib/i18n/translator';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
+import type { Translator } from '@/lib/i18n/translate/translator';
 import {
     formatUsage,
     groupItems,
     itemKey,
     usageTotals,
 } from '@/lib/utils/campaigns/source-sync';
-import type { SourceDiffItem } from '@/types/campaigns';
+import type { SourceDiffItem } from '@/types/campaign/campaigns';
 
 interface SourceSyncDialogProps {
     campaignId: string;

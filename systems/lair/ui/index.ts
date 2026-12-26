@@ -1,7 +1,7 @@
 import { Castle } from 'lucide-react';
 
 import type { ParticipantTool, SystemUi } from '@/components/systems/types';
-import { defineAddon } from '@/lib/utils/rules/systems/compose';
+import { defineAddon } from '@/lib/utils/rules/systems/composition/compose';
 import { hasLair, inLair } from '@/systems/lair/rules/lair';
 import { LairResistancesField } from '@/systems/lair/ui/LairResistancesField';
 

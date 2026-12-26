@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import type { BookSpell } from '@/types/spells';
+import type { BookSpell } from '@/types/content/spells';
 
 type BookView = {
     costUsed(s: BookSpell): boolean;

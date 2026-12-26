@@ -1,4 +1,4 @@
-import { ROMAN_NUMERALS } from '@/lib/constants/spells';
+import { ROMAN_NUMERALS } from '@/lib/constants/spells/spells';
 import { cn } from '@/lib/utils';
 import type { QueueLayout } from '@/lib/utils/battle/view';
 

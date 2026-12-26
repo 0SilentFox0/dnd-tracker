@@ -7,7 +7,7 @@ import {
     getImportAiAvailability,
     suggestImportMapping,
 } from '@/lib/api/content-import';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { errorMessage } from '@/lib/utils/common/error-message';
 import { IMPORT_LIMITS } from '@/lib/utils/content/import';
 import { aiSample } from '@/lib/utils/content/import/wizard';
@@ -15,7 +15,7 @@ import type {
     ImportKind,
     ImportMapping,
     ParsedTable,
-} from '@/types/content-import';
+} from '@/types/content/import';
 
 export function useImportAiMapping({
     campaignId,

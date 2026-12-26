@@ -1,9 +1,9 @@
 import { after, NextResponse } from 'next/server';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { getRequestLocale } from '@/lib/i18n/request-locale';
-import { getTranslator } from '@/lib/i18n/translator';
-import { puzzleCommandSchema } from '@/lib/schemas/puzzle';
+import { getRequestLocale } from '@/lib/i18n/locale/request-locale';
+import { getTranslator } from '@/lib/i18n/translate/translator';
+import { puzzleCommandSchema } from '@/lib/schemas/campaign/puzzle';
 import {
     publishShow,
     readShowState,
@@ -11,18 +11,18 @@ import {
 } from '@/lib/server/show/show-store';
 import { showForViewer } from '@/lib/server/show/viewer-show';
 import { readUserDisplayName } from '@/lib/server/users/db-user';
-import { activePlayerHeroes } from '@/lib/server/world/travel-store';
-import { errorResponse } from '@/lib/utils/api/api-response';
-import { withAccess } from '@/lib/utils/api/as-dm';
-import { parseBody } from '@/lib/utils/api/parse-body';
+import { activePlayerHeroes } from '@/lib/server/world/travel/store';
+import { withAccess } from '@/lib/utils/api/access/as-dm';
+import { parseBody } from '@/lib/utils/api/request/parse-body';
 import {
     BATTLE_RATE_LIMITS,
     checkRateLimit,
     rateLimitResponse,
-} from '@/lib/utils/api/rate-limit';
+} from '@/lib/utils/api/request/rate-limit';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
 import { applyPuzzleCommand } from '@/lib/utils/puzzle/puzzle-command';
 import { sees } from '@/lib/utils/show/player-view';
-import type { ShowResponse, ShowState } from '@/types/show';
+import type { ShowResponse, ShowState } from '@/types/media/show';
 
 const ATTEMPTS = 3;
 

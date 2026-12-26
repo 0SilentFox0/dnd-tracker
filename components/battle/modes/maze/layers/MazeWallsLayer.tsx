@@ -7,7 +7,7 @@ import { EDGE_WALL_WIDTH } from '@/lib/constants/battle';
 import { UNIT } from '@/lib/utils/battle/grid';
 import { mapLookOf } from '@/lib/utils/battle/look/map-look';
 import type { MazeView } from '@/lib/utils/battle/modes/maze';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const HALF = EDGE_WALL_WIDTH / 2;
 

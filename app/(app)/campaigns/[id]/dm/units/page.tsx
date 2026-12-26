@@ -1,9 +1,9 @@
 import { DMUnitsPageClient } from './page-client';
 
 import { getCachedUnits } from '@/lib/cache/reference-data';
-import { RouteScope } from '@/lib/i18n/route-scope';
+import { RouteScope } from '@/lib/i18n/scopes/route-scope';
 import { requireCampaignMember } from '@/lib/server/campaigns/access';
-import { unitListRow } from '@/lib/utils/units/list-row';
+import { unitListRow } from '@/lib/utils/units/view/list-row';
 
 export default async function DMUnitsPage({
     params,

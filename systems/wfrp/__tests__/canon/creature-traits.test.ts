@@ -8,9 +8,9 @@ import { applyDamageConsequences } from '@/lib/utils/battle/damage/consequences'
 import { RulesetSchema } from '@/lib/utils/rules/schema';
 import { withStats } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
 import { traitMods } from '@/systems/wfrp/rules/combat/attack-mods/traits';
-import { applyWfrpCrit } from '@/systems/wfrp/rules/combat/crit-effect';
-import { withEngagement } from '@/systems/wfrp/rules/combat/engagement';
-import { rangeContext } from '@/systems/wfrp/rules/combat/range-band';
+import { applyWfrpCrit } from '@/systems/wfrp/rules/combat/crit/effect';
+import { withEngagement } from '@/systems/wfrp/rules/combat/movement/engagement';
+import { rangeContext } from '@/systems/wfrp/rules/combat/weapons/range-band';
 import { conditionLevel } from '@/systems/wfrp/rules/conditions/levels';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { ATTACK_SLOT } from '@/systems/wfrp/rules/slots';

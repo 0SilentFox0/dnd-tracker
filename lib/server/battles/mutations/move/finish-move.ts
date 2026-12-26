@@ -3,7 +3,7 @@ import {
     isActive,
     replaceParticipant,
 } from '@/lib/utils/abilities/engine/core/participants';
-import { resolveDowned } from '@/lib/utils/abilities/engine/core/run-abilities';
+import { resolveDowned } from '@/lib/utils/abilities/engine/core/run/run-abilities';
 import {
     emitAndSettle,
     movedEvent,
@@ -15,13 +15,13 @@ import type {
     MutationResult,
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { sceneStatePatch } from '@/lib/utils/battle/scene-state';
-import { hasAnchors } from '@/lib/utils/battle/spell/anchored-zone';
-import { zoneMove } from '@/lib/utils/battle/spell/zone-triggers';
+import { hasAnchors } from '@/lib/utils/battle/spell/zones/anchored-zone';
+import { zoneMove } from '@/lib/utils/battle/spell/zones/triggers';
 import { type NewBattleEvent, systemEvent } from '@/lib/utils/battle/store';
 import { rngOf } from '@/lib/utils/common/rng';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { BattleParticipant } from '@/types/battle';
-import type { GridPoint, TerrainCell } from '@/types/battle-grid';
+import type { GridPoint, TerrainCell } from '@/types/battle/grid';
 import type { LogLine } from '@/types/text';
 
 interface MoveOutcome {

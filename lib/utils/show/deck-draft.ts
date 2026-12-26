@@ -6,7 +6,7 @@ import {
 import { reidLayers } from '@/lib/utils/show/layers/ids';
 import { sameSlideContent } from '@/lib/utils/show/same-slide';
 import { normalizeLook } from '@/lib/utils/show/slide-look';
-import type { Slide } from '@/types/show';
+import type { Slide } from '@/types/media/show';
 
 export interface DeckDraft {
     title: string;

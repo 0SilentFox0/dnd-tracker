@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 
 import { DrawingSvg } from './layers/DrawingSvg';
 
-import { INK_CHUNK_MS, INK_WIDTH_FRACTION } from '@/lib/constants/show';
+import { INK_CHUNK_MS, INK_WIDTH_FRACTION } from '@/lib/constants/media/show';
 import {
     type EphemeralInkStore,
     useEphemeralInk,
@@ -14,7 +14,7 @@ import {
     growing,
     strokePoints,
 } from '@/lib/utils/show/layers/live-ink';
-import type { LiveStroke } from '@/types/show-layers';
+import type { LiveStroke } from '@/types/media/show-layers';
 
 const W = 1000;
 

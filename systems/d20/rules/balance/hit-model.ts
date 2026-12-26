@@ -1,4 +1,4 @@
-import { REF_HERO_HIT, REF_UNIT_HIT } from '@/lib/constants/battle-balance';
+import { REF_HERO_HIT, REF_UNIT_HIT } from '@/lib/constants/battle/balance';
 import { getEffectiveArmorClass } from '@/lib/utils/battle/kit';
 import { diceAverage } from '@/lib/utils/common/dice';
 import type { RuleSystemCombat } from '@/lib/utils/rules/systems/types';

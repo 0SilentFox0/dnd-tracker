@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SlideLayers } from '../SlideLayers';
 
-import type { SlideLayer } from '@/types/show-layers';
+import type { SlideLayer } from '@/types/media/show-layers';
 
 vi.mock('next/image', () => ({
     default: (p: { src: string }) => <img src={p.src} alt="" />,

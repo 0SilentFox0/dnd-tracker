@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { type SectionsContribution } from '@/lib/utils/battle/kit';
-import { isRecord } from '@/lib/utils/common/is-record';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 import { CUSTOM_CONDITION_KEY_RE } from '@/lib/utils/systems-kit/ability-schema';
 import { sectionItems } from '@/lib/utils/systems-kit/rules';
 import { CRITICALS_ORDER_MESSAGE, INITIATIVE_ORDER_MESSAGE } from '@/lib/utils/systems-kit/rules';

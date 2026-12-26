@@ -3,7 +3,7 @@
 import { createContext, useContext } from 'react';
 
 import type { AbilityError } from '@/lib/utils/abilities/editor-validation';
-import type { OwnerColumn } from '@/types/hero-classes';
+import type { OwnerColumn } from '@/types/characters/hero-classes';
 
 export interface AbilityEditorContextValue {
     campaignId: string;

@@ -11,7 +11,7 @@ const image = {
     upload: () => new Promise<string>((r) => (resolveUpload = r)),
 };
 
-vi.mock('@/components/common/entity/OptimizedImage', () => ({
+vi.mock('@/components/common/entity/images/OptimizedImage', () => ({
     OptimizedImage: () => <span />,
 }));
 vi.mock('@/components/ui/file-button', () => ({

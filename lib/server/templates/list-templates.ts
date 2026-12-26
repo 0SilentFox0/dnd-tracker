@@ -8,11 +8,11 @@ import {
     CampaignKind,
     CampaignRole,
     CampaignVisibility,
-} from '@/lib/constants/campaigns';
+} from '@/lib/constants/campaign/campaigns';
 import { prisma } from '@/lib/db';
 import { modelDelegate } from '@/lib/db/model-delegate';
 import { ContentError } from '@/lib/server/content/errors';
-import { asRecord } from '@/lib/utils/common/json';
+import { asRecord } from '@/lib/utils/common/records/json';
 import { type Ruleset, safeParseRules } from '@/lib/utils/rules/schema';
 import { systemKeyOf } from '@/lib/utils/rules/systems';
 import {
@@ -22,7 +22,7 @@ import {
     type TemplateIdentity,
     templateKeyOf,
 } from '@/lib/utils/templates/registry';
-import type { TemplateCard, TemplateList } from '@/types/campaigns';
+import type { TemplateCard, TemplateList } from '@/types/campaign/campaigns';
 
 const campaignRelationKeys = new Set(
     Prisma.dmmf.datamodel.models

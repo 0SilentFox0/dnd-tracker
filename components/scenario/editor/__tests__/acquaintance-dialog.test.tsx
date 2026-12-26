@@ -55,7 +55,7 @@ import {
 import { AcquaintanceDialog } from '@/components/scenario/editor/acquaintance/AcquaintanceDialog';
 import { renderWithConfirm } from '@/components/ui/__tests__/uk-intl';
 import { ConfirmProvider } from '@/components/ui/confirm-dialog';
-import type { AcquaintanceView } from '@/types/acquaintances';
+import type { AcquaintanceView } from '@/types/campaign/acquaintances';
 
 Object.assign(Element.prototype, {
     hasPointerCapture: () => false,

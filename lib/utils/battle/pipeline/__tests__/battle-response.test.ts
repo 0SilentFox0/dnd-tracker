@@ -9,9 +9,9 @@ import {
 import { buildPusherMessages } from '@/lib/utils/battle/pipeline/pusher-messages';
 import type { BattleSceneState } from '@/lib/utils/battle/store';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { columnMirror } from '@/lib/utils/rules/systems/participant-columns';
+import { columnMirror } from '@/lib/utils/rules/systems/columns/participant-columns';
 import type { ClientBattleDelta } from '@/types/api';
-import type { BattlePlan } from '@/types/battle-plan';
+import type { BattlePlan } from '@/types/battle/plan';
 
 const scene: BattleSceneState = {
     id: 'b1',

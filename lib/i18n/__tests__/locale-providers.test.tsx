@@ -3,10 +3,9 @@ import { useLocale } from 'next-intl';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ClientLocaleProvider } from '../client-locale-provider';
-import { FixedLocaleProvider } from '../fixed-locale-provider';
-import { resetHtmlLangForTests } from '../html-lang';
-
+import { ClientLocaleProvider } from '@/lib/i18n/react/client-locale-provider';
+import { FixedLocaleProvider } from '@/lib/i18n/react/fixed-locale-provider';
+import { resetHtmlLangForTests } from '@/lib/i18n/react/html-lang';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 
 enableRealIntl();

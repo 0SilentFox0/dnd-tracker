@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { docText, isDocEmpty, stripSecrets } from '@/lib/utils/scenario/doc';
-import type { RichDoc } from '@/types/scenario';
+import type { RichDoc } from '@/types/campaign/scenario';
 
 const secret = [{ type: 'secret' as const }];
 

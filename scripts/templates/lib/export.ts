@@ -5,7 +5,7 @@ import type { IconsFile, Pack, PackProfile, PackRow } from './pack';
 import { EXTRA_COLUMNS, OMITTED_DEFAULTS } from './row-columns';
 
 import '@/lib/utils/rules/systems/registry';
-import { ArtifactSlot } from '@/lib/constants/artifacts';
+import { ArtifactSlot } from '@/lib/constants/content/artifacts';
 import { type Bundle, tableOfKind } from '@/lib/server/templates/bundle';
 import { CONTENT_ID_RE } from '@/lib/server/templates/ids';
 import {
@@ -21,12 +21,12 @@ import { weaponStatsFromRow } from '@/lib/utils/artifacts/weapon-stats';
 import { IMPORT_SPECS, isImportKind } from '@/lib/utils/content/import';
 import { itemStatsFromRow } from '@/lib/utils/items/item-row';
 import { RulesetSchema } from '@/lib/utils/rules/schema';
-import { flattenStoredColumns } from '@/lib/utils/rules/systems/column-view';
+import { flattenStoredColumns } from '@/lib/utils/rules/systems/columns/column-view';
 import type {
     PackKind,
     TemplateManifest,
 } from '@/lib/utils/templates/manifest';
-import type { ImportKind } from '@/types/content-import';
+import type { ImportKind } from '@/types/content/import';
 
 type Row = Record<string, unknown> & { id: string };
 

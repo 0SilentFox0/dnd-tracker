@@ -12,10 +12,10 @@ import {
     ZoneRectIcon,
 } from '@/components/hud/icons/show';
 import { HudToolTile } from '@/components/hud/tool/HudToolTile';
-import { ZONE_SHAPES } from '@/lib/constants/show';
+import { ZONE_SHAPES } from '@/lib/constants/media/show';
 import type { ZoneTools } from '@/lib/hooks/show';
 import { hotkeyLabel, ZONE_SHAPE_KEYS } from '@/lib/utils/show/layers/tools';
-import type { ZoneShape } from '@/types/show-layers';
+import type { ZoneShape } from '@/types/media/show-layers';
 
 const SHAPE_ICONS: Record<ZoneShape, PaletteIcon> = {
     rect: ZoneRectIcon,

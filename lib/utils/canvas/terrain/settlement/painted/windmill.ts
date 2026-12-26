@@ -1,6 +1,6 @@
 import { FORE, INK } from '@/lib/utils/canvas/terrain/settlement/painted/oblique';
 import { type PaintCtx, TAU } from '@/lib/utils/canvas/terrain/settlement/style';
-import type { SDecor } from '@/types/terrain';
+import type { SDecor } from '@/types/maps/terrain';
 
 export function drawWindmillStanding(p: PaintCtx, d: SDecor): void {
     const { c } = p;

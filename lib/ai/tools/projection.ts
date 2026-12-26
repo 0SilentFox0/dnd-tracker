@@ -1,5 +1,5 @@
-import { AI_LIMITS } from '@/lib/constants/ai';
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { AI_LIMITS } from '@/lib/constants/platform/ai';
 import { ContentError } from '@/lib/server/content/errors';
 import { publicToolData } from '@/lib/utils/common/public-tool-data';
 

@@ -81,110 +81,12 @@ export type {
     LookTools,
     MapLookTool,
 } from './look';
-export { useBattleMapFog } from './map-tools/useBattleMapFog';
 export { type EdgeEditing, useEdgeStroke } from './map-tools/useEdgeStroke';
-export { useFogMemory } from './map-tools/useFogMemory';
-export {
-    type MapBackgroundTool,
-    useMapBackgroundTool,
-} from './map-tools/useMapBackgroundTool';
-export { type MapDoorsTool, useMapDoors } from './map-tools/useMapDoors';
-export {
-    type FogBrush,
-    type MapFogTool,
-    useMapFogTool,
-} from './map-tools/useMapFogTool';
-export {
-    type MapLightTool,
-    useMapLightTool,
-} from './map-tools/useMapLightTool';
-export {
-    type MapMotionTool,
-    useMapMotionTool,
-} from './map-tools/useMapMotionTool';
-export {
-    type MapMoveColorTool,
-    useMapMoveColorTool,
-} from './map-tools/useMapMoveColorTool';
 export { useMapPainting } from './map-tools/useMapPainting';
-export {
-    type MapTerrainTool,
-    MAX_BARRIER_ROUNDS,
-    type StateEdgeSource,
-    type TerrainBrush,
-    useMapTerrainTool,
-} from './map-tools/useMapTerrainTool';
-export {
-    type MapUpdateTool,
-    useMapUpdateTool,
-} from './map-tools/useMapUpdateTool';
-export {
-    type MapWeatherTool,
-    useMapWeatherTool,
-} from './map-tools/useMapWeatherTool';
 export { usePaletteFlyout } from './map-tools/usePaletteFlyout';
 export * from './modes';
-export { BattleSceneContexts } from './scene/BattleSceneContexts';
-export {
-    type BattleMapLiveView,
-    type MapHoverSource,
-    useMapHover,
-} from './scene/map-hover';
 export { type AuraZoneStep, useAuraZones } from './scene/useAuraZones';
-export {
-    type BattleMapScene,
-    useBattleMapScene,
-} from './scene/useBattleMapScene';
-export {
-    type BattlePageDialogs,
-    useBattlePageDialogs,
-} from './scene/useBattlePageDialogs';
-export {
-    RESYNC_AFTER_HIDDEN_MS,
-    useBattleResync,
-} from './scene/useBattleResync';
 export { useBattleRules } from './scene/useBattleRules';
-export {
-    BattleSceneActionsContext,
-    BattleSceneChromeContext,
-    BattleSceneDataContext,
-    BattleSceneIntentsContext,
-    BattleSceneStatusContext,
-    useBattleSceneActions,
-    useBattleSceneChrome,
-    useBattleSceneData,
-    useBattleSceneDataValue,
-    useBattleSceneIntents,
-    useBattleSceneStatus,
-    useBattleSceneValue,
-} from './scene/useBattleScene';
-export type {
-    BattleSceneActionsSlice,
-    BattleSceneStatusSlice,
-} from './scene/useBattleSceneSlices';
-export {
-    useBattleSceneActionsValue,
-    useBattleSceneIntentsValue,
-} from './scene/useBattleSceneSlices';
-export { useBattleStartIntro } from './scene/useBattleStartIntro';
-export { useBattleTitle } from './scene/useBattleTitle';
-export {
-    type BattleViewMode,
-    useBattleViewMode,
-} from './scene/useBattleViewMode';
-export { useDesktopHud } from './scene/useDesktopHud';
-export {
-    type HudBlockKey,
-    toggleHudAll,
-    useHudAllHidden,
-    useHudBlock,
-    useHudHotkey,
-} from './scene/useHudVisibility';
-export {
-    MAP_TAB,
-    type MobileBattleTab,
-    useMobileBattleTabs,
-} from './scene/useMobileBattleTabs';
 export {
     type ParticipantClickInput,
     useParticipantClick,
@@ -194,9 +96,6 @@ export {
     useParticipantFace,
     useParticipantFacesValue,
 } from './scene/useParticipantFace';
-export { useSceneChrome } from './scene/useSceneChrome';
-export { type SceneDrawerKey, useSceneDrawers } from './scene/useSceneDrawers';
-export { useStageLight } from './scene/useStageLight';
 export { useUnseenPlace } from './scene/useUnseenPlace';
 export { useZoneMoveAim } from './scene/useZoneMove';
 export { castBlocked, preparingCast } from './spells/spellBookView';
@@ -226,3 +125,104 @@ export { useScrollToCurrentChip } from './turn/useScrollToCurrentChip';
 export { useTurnCountdown, useTurnTimer } from './turn/useTurnTimer';
 export type { TurnGateControls } from './types';
 export type { BattleSceneChrome, BattleSceneValue } from './types';
+export {
+    type MapBackgroundTool,
+    useMapBackgroundTool,
+} from '@/lib/hooks/battle/map-tools/dm-tools/useMapBackgroundTool';
+export { type MapDoorsTool, useMapDoors } from '@/lib/hooks/battle/map-tools/dm-tools/useMapDoors';
+export {
+    type MapLightTool,
+    useMapLightTool,
+} from '@/lib/hooks/battle/map-tools/dm-tools/useMapLightTool';
+export {
+    type MapMotionTool,
+    useMapMotionTool,
+} from '@/lib/hooks/battle/map-tools/dm-tools/useMapMotionTool';
+export {
+    type MapMoveColorTool,
+    useMapMoveColorTool,
+} from '@/lib/hooks/battle/map-tools/dm-tools/useMapMoveColorTool';
+export {
+    type MapUpdateTool,
+    useMapUpdateTool,
+} from '@/lib/hooks/battle/map-tools/dm-tools/useMapUpdateTool';
+export {
+    type MapWeatherTool,
+    useMapWeatherTool,
+} from '@/lib/hooks/battle/map-tools/dm-tools/useMapWeatherTool';
+export { useBattleMapFog } from '@/lib/hooks/battle/map-tools/fog/useBattleMapFog';
+export { useFogMemory } from '@/lib/hooks/battle/map-tools/fog/useFogMemory';
+export {
+    type FogBrush,
+    type MapFogTool,
+    useMapFogTool,
+} from '@/lib/hooks/battle/map-tools/fog/useMapFogTool';
+export {
+    type MapTerrainTool,
+    MAX_BARRIER_ROUNDS,
+    type StateEdgeSource,
+    type TerrainBrush,
+    useMapTerrainTool,
+} from '@/lib/hooks/battle/map-tools/terrain/useMapTerrainTool';
+export { BattleSceneContexts } from '@/lib/hooks/battle/scene/context/BattleSceneContexts';
+export {
+    BattleSceneActionsContext,
+    BattleSceneChromeContext,
+    BattleSceneDataContext,
+    BattleSceneIntentsContext,
+    BattleSceneStatusContext,
+    useBattleSceneActions,
+    useBattleSceneChrome,
+    useBattleSceneData,
+    useBattleSceneDataValue,
+    useBattleSceneIntents,
+    useBattleSceneStatus,
+    useBattleSceneValue,
+} from '@/lib/hooks/battle/scene/context/useBattleScene';
+export type {
+    BattleSceneActionsSlice,
+    BattleSceneStatusSlice,
+} from '@/lib/hooks/battle/scene/context/useBattleSceneSlices';
+export {
+    useBattleSceneActionsValue,
+    useBattleSceneIntentsValue,
+} from '@/lib/hooks/battle/scene/context/useBattleSceneSlices';
+export {
+    type BattlePageDialogs,
+    useBattlePageDialogs,
+} from '@/lib/hooks/battle/scene/hud/useBattlePageDialogs';
+export { useBattleStartIntro } from '@/lib/hooks/battle/scene/hud/useBattleStartIntro';
+export { useBattleTitle } from '@/lib/hooks/battle/scene/hud/useBattleTitle';
+export {
+    type BattleViewMode,
+    useBattleViewMode,
+} from '@/lib/hooks/battle/scene/hud/useBattleViewMode';
+export { useDesktopHud } from '@/lib/hooks/battle/scene/hud/useDesktopHud';
+export {
+    type HudBlockKey,
+    toggleHudAll,
+    useHudAllHidden,
+    useHudBlock,
+    useHudHotkey,
+} from '@/lib/hooks/battle/scene/hud/useHudVisibility';
+export {
+    MAP_TAB,
+    type MobileBattleTab,
+    useMobileBattleTabs,
+} from '@/lib/hooks/battle/scene/hud/useMobileBattleTabs';
+export { useSceneChrome } from '@/lib/hooks/battle/scene/hud/useSceneChrome';
+export { type SceneDrawerKey, useSceneDrawers } from '@/lib/hooks/battle/scene/hud/useSceneDrawers';
+export {
+    type BattleMapLiveView,
+    type MapHoverSource,
+    useMapHover,
+} from '@/lib/hooks/battle/scene/map/hover';
+export {
+    type BattleMapScene,
+    useBattleMapScene,
+} from '@/lib/hooks/battle/scene/map/useBattleMapScene';
+export { useStageLight } from '@/lib/hooks/battle/scene/map/useStageLight';
+export {
+    RESYNC_AFTER_HIDDEN_MS,
+    useBattleResync,
+} from '@/lib/hooks/battle/scene/sync/useBattleResync';

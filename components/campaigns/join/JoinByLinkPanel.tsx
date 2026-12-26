@@ -8,7 +8,7 @@ import { AlertCircle } from 'lucide-react';
 import '@/components/systems/install';
 import { Button } from '@/components/ui/button';
 import { useJoinCampaign } from '@/lib/hooks/campaigns';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import {
     isAlreadyMemberError,
     joinErrorMessage,

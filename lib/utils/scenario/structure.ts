@@ -8,7 +8,7 @@ import type {
     ScenarioRow,
     ScenarioRowSlide,
     ScenarioSection,
-} from '@/types/scenario';
+} from '@/types/campaign/scenario';
 
 export const newId = () => shortId(10);
 

@@ -3,10 +3,10 @@ import {
     CALL_TOKEN_CAM_MAX,
     CALL_TOKEN_CAM_MIN_PX,
     CALL_TOKEN_CAM_OFF_PX,
-} from '@/lib/constants/call';
-import { controlledByDm } from '@/lib/utils/battle/participant/control-ownership';
+} from '@/lib/constants/media/call';
+import { controlledByDm } from '@/lib/utils/battle/participant/control/control-ownership';
 import type { BattleParticipant } from '@/types/battle';
-import type { CallCameraFeeds } from '@/types/call';
+import type { CallCameraFeeds } from '@/types/media/call';
 
 const isCharmedOrSummon = (p: BattleParticipant) =>
     !!p.battleData.summonedBy ||

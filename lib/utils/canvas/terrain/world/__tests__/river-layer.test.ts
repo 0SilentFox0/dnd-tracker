@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { GLSL_ATLAS_WATER } from '../atlas-glsl';
 import { buildRiverMesh, RIVER_FS } from '../river-layer';
-import { WORLD_FS } from '../shaders';
 
-import type { TerrainPath } from '@/types/terrain';
+import { GLSL_ATLAS_WATER } from '@/lib/utils/canvas/terrain/world/glsl/atlas-glsl';
+import { WORLD_FS } from '@/lib/utils/canvas/terrain/world/glsl/shaders';
+import type { TerrainPath } from '@/types/maps/terrain';
 
 const acrossAt = (data: Float32Array, x: number) => {
     let max = 0;

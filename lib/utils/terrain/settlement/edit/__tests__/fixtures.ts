@@ -1,6 +1,6 @@
 import { generateSettlement } from '@/lib/utils/terrain/generate/settlement';
 import type { PlaceOptions } from '@/lib/utils/terrain/settlement/edit/factory-kit';
-import type { Settlement } from '@/types/terrain';
+import type { Settlement } from '@/types/maps/terrain';
 
 export const OPT: PlaceOptions = { rot: 0, size: 1, yards: true, roof: 'auto', shape: 'auto', road: 'dirt', dens: 0.55, rad: 70 };
 

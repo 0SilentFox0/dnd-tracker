@@ -8,7 +8,7 @@ import {
 } from '@/lib/utils/spells/model/form';
 import { targetingLabel } from '@/lib/utils/spells/model/labels';
 import { SpellTargetingSchema } from '@/lib/utils/spells/model/schema';
-import type { Spell } from '@/types/spells';
+import type { Spell } from '@/types/content/spells';
 
 const template = {
     kind: 'template',

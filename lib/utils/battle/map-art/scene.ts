@@ -1,12 +1,12 @@
 import { DEFAULT_ART } from '@/lib/constants/map-art/materials';
-import { edgeCellsOf, edgeOnGrid } from '@/lib/utils/battle/grid/edge-keys';
 import { gridOf, parseCellKey } from '@/lib/utils/battle/grid/geometry';
 import { mapSize } from '@/lib/utils/battle/grid/layout';
+import { edgeCellsOf, edgeOnGrid } from '@/lib/utils/battle/grid/obstacles/edge-keys';
 import { darknessOf, mapLightsToArtLights } from '@/lib/utils/battle/map-art/dynamic-light';
 import { decodeFloors, encodeFloors } from '@/lib/utils/battle/map-art/floors';
 import { CHUNK_SIDE } from '@/lib/utils/battle/map-storage/chunk-key';
-import type { BattleMapConfig, GridKind } from '@/types/battle-grid';
-import type { MapArtScene } from '@/types/battle-map';
+import type { BattleMapConfig, GridKind } from '@/types/battle/grid';
+import type { MapArtScene } from '@/types/maps/battle-map';
 
 const DEFAULT_AMBIENT_TINT = '#000000';
 

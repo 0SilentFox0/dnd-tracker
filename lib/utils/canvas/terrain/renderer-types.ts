@@ -1,8 +1,8 @@
-import type { AutoColumns } from '@/lib/utils/canvas/terrain/auto-columns';
-import type { SettlementBake } from '@/lib/utils/canvas/terrain/settlement/pass';
+import type { SettlementBake } from '@/lib/utils/canvas/terrain/settlement/render/pass';
+import type { AutoColumns } from '@/lib/utils/canvas/terrain/stamps/auto-columns';
 import type { DirtyRect } from '@/lib/utils/terrain/mask/brush';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
-import type { MaterialId, TerrainScene, TerrainStamp } from '@/types/terrain';
+import type { MaterialId, TerrainScene, TerrainStamp } from '@/types/maps/terrain';
 
 export interface TerrainView {
     x: number;

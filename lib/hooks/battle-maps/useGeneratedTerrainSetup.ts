@@ -4,15 +4,15 @@ import { useRef } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { battleMapKeys } from './keys';
-import { announceMapLibraryChange } from './mapLibrarySync';
 import { useFreshMapSaveBase } from './useFreshMapSaveBase';
 
 import { createBattleMap, deleteBattleMap } from '@/lib/api/battle-maps';
 import { DEFAULT_BATTLE_MAP } from '@/lib/constants/battle';
-import type { BattleMapSaveInput } from '@/lib/schemas/battle-maps';
+import { announceMapLibraryChange } from '@/lib/hooks/battle-maps/library/sync';
+import type { BattleMapSaveInput } from '@/lib/schemas/maps/battle-maps';
 import { battleMapToLibraryInput } from '@/lib/utils/battle/grid';
 import type { MapDims } from '@/lib/utils/battle/map-art/scene';
-import type { TerrainOwnerRef } from '@/types/terrain';
+import type { TerrainOwnerRef } from '@/types/maps/terrain';
 
 /** Creates the library map lazily on the first terrain save and hands the editor a fresh save base. */
 export function useGeneratedTerrainSetup(campaignId: string, dims: MapDims, name: string) {

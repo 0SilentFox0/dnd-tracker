@@ -20,7 +20,7 @@ vi.mock('@/systems/d20/server/hero/apply-classes', () => ({
         },
     })),
 }));
-vi.mock('@/lib/supabase/avatar-storage', () => ({
+vi.mock('@/lib/supabase/storage/avatar-storage', () => ({
     resolveAvatarForPersistence: vi.fn(async (a: string | undefined) => ({
         ok: true,
         avatar: a,

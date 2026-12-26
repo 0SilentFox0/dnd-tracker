@@ -5,17 +5,17 @@ import {
 } from '@/lib/constants/import-aliases';
 import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n/config';
 import { normalizeDiceText } from '@/lib/utils/common/dice';
-import { isUnitRating } from '@/lib/utils/units/rating';
-import { specialAbilitiesToAbilities } from '@/lib/utils/units/special-abilities';
+import { specialAbilitiesToAbilities } from '@/lib/utils/units/import/special-abilities';
 import {
     parseAttacksDetailed,
     parseSpecialAbilities,
-} from '@/lib/utils/units/unit-parsing';
+} from '@/lib/utils/units/import/unit-parsing';
+import { isUnitRating } from '@/lib/utils/units/view/rating';
 import type {
     ImportField,
     ImportKind,
     ImportMessage,
-} from '@/types/content-import';
+} from '@/types/content/import';
 
 export type ParsedValue = {
     value?: unknown;

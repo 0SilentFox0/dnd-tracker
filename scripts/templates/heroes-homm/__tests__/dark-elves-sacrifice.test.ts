@@ -5,10 +5,10 @@ import {
     resolved,
 } from '@/lib/utils/abilities/__tests__/fixtures';
 import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
-import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
+import { runAbilities } from '@/lib/utils/abilities/engine/core/run/run-abilities';
 import { AbilitySchema } from '@/lib/utils/abilities/schema';
 import { armEffects } from '@/lib/utils/battle/turn/effects';
-import { finishTurnEffects } from '@/lib/utils/battle/turn/end-turn-cleanup';
+import { finishTurnEffects } from '@/lib/utils/battle/turn/end/end-turn-cleanup';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { packAbilities, packAbility } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 

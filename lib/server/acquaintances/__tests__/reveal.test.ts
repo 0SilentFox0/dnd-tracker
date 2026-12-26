@@ -5,7 +5,7 @@ import { runContentWriteContext } from '@/lib/server/content/write-context';
 import { notifyCampaignPlayers } from '@/lib/server/notifications/notify';
 import { loadPlayedSections } from '@/lib/server/scenario/page-store';
 import { logger } from '@/lib/utils/common/logger';
-import type { ScenarioContent } from '@/types/scenario';
+import type { ScenarioContent } from '@/types/campaign/scenario';
 
 vi.mock('@/lib/utils/common/logger', () => ({ logger: { error: vi.fn() } }));
 vi.mock('@/lib/server/notifications/notify', () => ({

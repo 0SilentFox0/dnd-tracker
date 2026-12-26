@@ -1,6 +1,6 @@
 import type { AbilitySource } from '@/types/abilities';
 import type { AbilityGroup } from '@/types/abilities';
-import type { FeatEntry } from '@/types/feats';
+import type { FeatEntry } from '@/types/content/feats';
 
 // Effects are per rank: the group repeats once per rank (ability scale is bound to class columns, unavailable for feats).
 export function talentGroups(

@@ -4,7 +4,7 @@ import { memo, type PointerEvent, useEffect, useMemo } from 'react';
 
 import type { MazeCellStroke } from '@/lib/hooks/battle/modes/maze';
 import { UNIT } from '@/lib/utils/battle/grid';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const cellOf = (e: PointerEvent) => {
     const raw = (e.target as Element).getAttribute('data-maze-cell');

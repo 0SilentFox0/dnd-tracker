@@ -10,7 +10,7 @@ import {
     mazeSetupMap,
 } from '@/lib/utils/battle/modes/maze';
 import { clamp } from '@/lib/utils/common/clamp';
-import type { BattleMapConfig, MapLook } from '@/types/battle-grid';
+import type { BattleMapConfig, MapLook } from '@/types/battle/grid';
 import type { TextRef } from '@/types/text';
 
 export type MazeSetupForm = Omit<MazeSetupInput, 'look'>;

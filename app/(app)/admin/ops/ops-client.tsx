@@ -20,7 +20,7 @@ import {
     useOpsSummary,
 } from '@/lib/hooks/ops';
 import { CHART_GROUPS, type ChartGroup } from '@/lib/ops/chart-groups';
-import type { OpsRange } from '@/types/ops';
+import type { OpsRange } from '@/types/platform/ops';
 
 const SIDE_TABS = ['limits', 'alerts', 'slow'] as const;
 

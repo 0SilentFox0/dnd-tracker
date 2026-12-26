@@ -8,8 +8,8 @@ import {
     PUZZLE_HOLD_MS,
     PUZZLE_MAX_PIECES,
     PUZZLE_SNAP,
-} from '@/lib/constants/show';
-import type { PuzzleCommand, PuzzleSpec, ShowState } from '@/types/show';
+} from '@/lib/constants/media/show';
+import type { PuzzleCommand, PuzzleSpec, ShowState } from '@/types/media/show';
 
 const spec: PuzzleSpec = {
     cut: 'classic',

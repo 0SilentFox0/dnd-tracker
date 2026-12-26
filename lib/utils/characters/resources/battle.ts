@@ -2,7 +2,7 @@ import { compactResources, currentHp, withHp } from './hp';
 import { readResources } from './schema';
 
 import { CombatStatus } from '@/lib/constants/battle';
-import { shortRegainOf } from '@/lib/utils/abilities/engine/core/usage';
+import { shortRegainOf } from '@/lib/utils/abilities/engine/core/run/usage';
 import { isCastPool, isConsumablePool } from '@/lib/utils/items/pools';
 import type { Ruleset } from '@/lib/utils/rules';
 import { storedInspiration } from '@/lib/utils/rules/reroll-token-on';
@@ -16,7 +16,7 @@ import type { BattleParticipant } from '@/types/battle';
 import type {
     CharacterResources,
     StoredCharacterState,
-} from '@/types/character-state';
+} from '@/types/characters/state';
 
 export function storedCharacterState(
     character: {

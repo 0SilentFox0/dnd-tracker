@@ -17,7 +17,7 @@ import {
     SpellTargetingSchema,
 } from './schema';
 
-import { toInputJson } from '@/lib/utils/common/json';
+import { toInputJson } from '@/lib/utils/common/records/json';
 
 type SpellRulesRow = {
     id: string;

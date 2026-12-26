@@ -8,7 +8,7 @@ import { useNotify } from '@/lib/hooks/common';
 import { useTracks } from '@/lib/hooks/music';
 import { useBattleLaunch, useShowControl } from '@/lib/hooks/show';
 import { errorMessage } from '@/lib/utils/common/error-message';
-import type { BattleBrief } from '@/types/battle-actions';
+import type { BattleBrief } from '@/types/battle/actions';
 
 export interface LocationLinkRow<T> {
     id: string;

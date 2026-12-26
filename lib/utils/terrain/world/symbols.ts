@@ -5,8 +5,8 @@ import {
 } from '@/lib/constants/terrain/world-channels';
 import { mulberry32, randInt } from '@/lib/utils/common/rng';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
-import { WM_CATEGORY } from '@/lib/utils/terrain/world/painted-pick';
-import type { StampLook, TerrainScene, TerrainStamp, TerrainStyle } from '@/types/terrain';
+import { WM_CATEGORY } from '@/lib/utils/terrain/world/stamps/painted-pick';
+import type { StampLook, TerrainScene, TerrainStamp, TerrainStyle } from '@/types/maps/terrain';
 
 export type SymbolKind = 'land' | 'sea';
 

@@ -3,8 +3,8 @@ import { clipScene, sceneFromMap } from '@/lib/utils/battle/map-art/scene';
 import { CHUNK_CELLS } from '@/lib/utils/battle/map-storage/chunk-key';
 import { decodeTileChunk, encodeTileChunk } from '@/lib/utils/battle/tiles/rle';
 import type { TileLayer } from '@/lib/utils/battle/tiles/types';
-import type { BattleMapConfig } from '@/types/battle-grid';
-import type { MapArtScene } from '@/types/battle-map';
+import type { BattleMapConfig } from '@/types/battle/grid';
+import type { MapArtScene } from '@/types/maps/battle-map';
 
 export type ChunkTileLayers = Record<
     string,

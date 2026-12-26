@@ -18,7 +18,7 @@ vi.mock('@/lib/constants/map-art/stamps', () => {
     return { stampDef: (id: string) => defs[id], isStampId: (id: string) => id in defs };
 });
 
-import type { MapArtScene } from '@/types/battle-map';
+import type { MapArtScene } from '@/types/maps/battle-map';
 
 const SQ = { cols: 10, rows: 10, gridType: 'square' as const };
 

@@ -14,7 +14,7 @@ import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rule
 import { SYSTEM_ROOTS } from '@/scripts/shared/system-ratchet';
 import type { BattleAttack } from '@/types/battle';
 
-let attackBodySchema: typeof import('@/lib/schemas/battles').attackBodySchema;
+let attackBodySchema: typeof import('@/lib/schemas/battle/battles').attackBodySchema;
 
 let context: typeof import('@/lib/server/battles/__tests__/mutations/fixtures').context;
 
@@ -28,13 +28,13 @@ let castSpell: typeof import('@/lib/utils/battle/spell').castSpell;
 
 let placed: typeof import('@/lib/utils/battle/__tests__/fixtures/placed').placed;
 
-let rollOutcomeOf: typeof import('@/lib/utils/battle/flows/roll-outcome').rollOutcomeOf;
+let rollOutcomeOf: typeof import('@/lib/utils/battle/flows/attack/roll-outcome').rollOutcomeOf;
 
 // the global setup already loaded the lookup modules; the mocks below only reach a fresh graph
 beforeAll(async () => {
     vi.resetModules();
 
-    ({ attackBodySchema } = await import('@/lib/schemas/battles'));
+    ({ attackBodySchema } = await import('@/lib/schemas/battle/battles'));
     ({ context } = await import(
         '@/lib/server/battles/__tests__/mutations/fixtures'
     ));
@@ -50,7 +50,7 @@ beforeAll(async () => {
     ({ castSpell } = await import('@/lib/utils/battle/spell'));
     ({ placed } = await import('@/lib/utils/battle/__tests__/fixtures/placed'));
     ({ rollOutcomeOf } = await import(
-        '@/lib/utils/battle/flows/roll-outcome'
+        '@/lib/utils/battle/flows/attack/roll-outcome'
     ));
 });
 
@@ -240,7 +240,7 @@ describe('core actions of a base without them', () => {
 describe('5e tables of a base without them', () => {
     it('has no random critical effect and no encounter budget', async () => {
         const { critCatalogOf } =
-            await import('@/lib/utils/battle/attack/crit-rules');
+            await import('@/lib/utils/battle/attack/crit/rules');
 
         const { encounterBudgetOf } =
             await import('@/lib/utils/battle/balance/xp-budget');

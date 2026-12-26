@@ -4,10 +4,10 @@ import { useRef } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { Input } from '@/components/ui/input';
-import { TRACK_TITLE_MAX } from '@/lib/constants/music';
+import { TRACK_TITLE_MAX } from '@/lib/constants/media/music';
 import { cn } from '@/lib/utils';
 import { normalizeTrackTitle } from '@/lib/utils/audio/track-title';
-import type { CampaignTrack } from '@/types/audio';
+import type { CampaignTrack } from '@/types/media/audio';
 
 export function TrackTitleInput({
     track,

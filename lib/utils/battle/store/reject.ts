@@ -1,4 +1,4 @@
-import type { AppMessageKey } from '@/lib/i18n/text-ref';
+import type { AppMessageKey } from '@/lib/i18n/translate/text-ref';
 
 /** Reasons the engine refuses an action: full keys, read by the server (`apiErrorJson`) and the client alike. */
 export const REJECT = {

@@ -7,7 +7,7 @@ import { scenarioKeys } from './keys';
 
 import { reorderScenarioPages } from '@/lib/api/scenario';
 import { useCrudMutation } from '@/lib/hooks/common';
-import type { ScenarioPageSummary } from '@/types/scenario';
+import type { ScenarioPageSummary } from '@/types/campaign/scenario';
 
 // the server also pulls equal places apart; its answer replaces this
 function withOrder(pages: ScenarioPageSummary[], ids: string[]) {

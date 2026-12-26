@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Presence } from '@/components/ui/presence';
 import { useContentCopyCampaigns } from '@/lib/hooks/content-copy';
 import { cn } from '@/lib/utils';
-import type { ContentCopyKind } from '@/types/content-copy';
+import type { ContentCopyKind } from '@/types/content/copy';
 
 const ContentCopyDialog = dynamic(
     () => import('./ContentCopyDialog').then((m) => m.ContentCopyDialog),

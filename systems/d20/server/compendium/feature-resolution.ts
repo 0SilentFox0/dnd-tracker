@@ -13,7 +13,7 @@ import {
     type JsonRecord,
     normalized,
 } from '@/lib/server/systems/kit/compendium';
-import { array, object, str } from '@/lib/utils/common/json-read';
+import { array, object, str } from '@/lib/utils/common/records/json-read';
 
 type Kind = 'classFeature' | 'subclassFeature';
 

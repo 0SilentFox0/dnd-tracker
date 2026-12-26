@@ -2,14 +2,14 @@ import {
     edgeSidesOf,
     formatEdge,
     parseEdge,
-} from '@/lib/utils/battle/grid/edge-keys';
+} from '@/lib/utils/battle/grid/obstacles/edge-keys';
 import {
     CHUNK_SIDE,
     chunkKey,
     parseChunkKey,
 } from '@/lib/utils/battle/map-storage/chunk-key';
 import { toBase64 } from '@/lib/utils/common/base64';
-import type { GridKind } from '@/types/battle-grid';
+import type { GridKind } from '@/types/battle/grid';
 
 const HEX_VERSION = 2;
 

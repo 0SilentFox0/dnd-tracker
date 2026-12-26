@@ -38,7 +38,7 @@ import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 import {
     getHudVisibility,
     resetHudVisibility,
-} from '@/lib/hooks/battle/scene/useHudVisibility';
+} from '@/lib/hooks/battle/scene/hud/useHudVisibility';
 
 enableRealIntl();
 

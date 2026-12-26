@@ -17,13 +17,13 @@ import { resolveServerAttack } from '@/lib/utils/battle/attack/server-attack';
 import { validateAttackRequest } from '@/lib/utils/battle/attack-phase/request';
 import { applyMainActionUsed } from '@/lib/utils/battle/participant';
 import { resetTurnState } from '@/lib/utils/battle/turn/turn-state';
-import { turnExhausted } from '@/lib/utils/battle/view/turn-exhausted';
+import { turnExhausted } from '@/lib/utils/battle/view/dock/turn-exhausted';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { parseRules } from '@/lib/utils/rules/schema';
 import { OFFHAND } from '@/systems/offhand/rules/ext-codec';
 import { resolveOpportunityAttacks } from '@/systems/opportunity/rules/opportunity';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const spendAttack = (
     p: BattleParticipant,

@@ -1,4 +1,4 @@
-import type { PuzzlePieceState } from '@/types/show';
+import type { PuzzlePieceState } from '@/types/media/show';
 
 export const isHeldByOther = (
     piece: PuzzlePieceState,

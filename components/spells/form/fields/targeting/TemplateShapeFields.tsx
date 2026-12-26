@@ -9,10 +9,10 @@ import { NumberOrFormulaInput } from '../NumberOrFormulaInput';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { Switch } from '@/components/ui/switch';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { TARGETING_BOUNDS } from '@/lib/utils/spells/model/schema';
-import type { TemplateShape } from '@/types/battle-grid';
-import type { SpellTargeting } from '@/types/spells';
+import type { TemplateShape } from '@/types/battle/grid';
+import type { SpellTargeting } from '@/types/content/spells';
 
 type TemplateTargeting = Extract<SpellTargeting, { kind: 'template' }>;
 

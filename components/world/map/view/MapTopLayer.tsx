@@ -10,7 +10,7 @@ import { WorldTrails, type WorldTrailsProps } from '../WorldTrails';
 import type { WorldMapViewProps } from './types';
 import { useWorldMapLayout } from './WorldMapContext';
 
-import type { MapPoint, WorldMarker, WorldViewLayer } from '@/types/world';
+import type { MapPoint, WorldMarker, WorldViewLayer } from '@/types/campaign/world';
 
 type Handlers = NonNullable<WorldMapViewProps['handlers']>;
 

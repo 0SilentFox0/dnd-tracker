@@ -7,7 +7,7 @@ import { MapNumberField } from './MapNumberField';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { Switch } from '@/components/ui/switch';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import {
     pruneEmpty,
     type SpellOnlyEffect,

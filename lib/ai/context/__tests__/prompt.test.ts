@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { buildInstructions } from '@/lib/ai/context/prompt';
-import { AI_LIMITS } from '@/lib/constants/ai';
+import { AI_LIMITS } from '@/lib/constants/platform/ai';
 import { prisma } from '@/lib/db';
 import { partySummary } from '@/lib/server/assistant/reads/party';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
@@ -23,10 +23,10 @@ const caller = {
 vi.mock('@/lib/server/assistant/catalog', () => ({
     assistantCatalog: { listActions: () => [{ id: 'campaign.read' }] },
 }));
-vi.mock('@/lib/server/assistant/authorize', () => ({
+vi.mock('@/lib/server/assistant/execution/authorize', () => ({
     revalidateAssistantCaller: vi.fn(async (c) => c.actor),
 }));
-vi.mock('@/lib/server/assistant/actions/compendium-reads', () => ({
+vi.mock('@/lib/server/assistant/actions/handoff/compendium-reads', () => ({
     readCompendiumSummary: vi.fn(),
 }));
 vi.mock('@/lib/db', () => ({

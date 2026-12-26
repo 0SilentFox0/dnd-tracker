@@ -6,7 +6,7 @@ import {
     readAbilities,
 } from '@/lib/utils/abilities/read';
 import { SYSTEM_CONTENT_COLUMNS as columns } from '@/lib/utils/rules/systems/content-columns';
-import type { FeatEntry } from '@/types/feats';
+import type { FeatEntry } from '@/types/content/feats';
 
 export function toFeatData(row: Feat): FeatEntry {
     return {

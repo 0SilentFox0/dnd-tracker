@@ -8,7 +8,7 @@ import { GameSessionHost } from '../GameSessionHost';
 
 import { type CallControls, CallControlsContext } from '@/lib/hooks/call';
 import { sessionKeys } from '@/lib/hooks/sessions';
-import type { SessionChangedEvent } from '@/types/sessions';
+import type { SessionChangedEvent } from '@/types/campaign/sessions';
 
 const sync = vi.hoisted(() => ({
     onChange: undefined as ((e: SessionChangedEvent) => void) | undefined,

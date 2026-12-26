@@ -9,7 +9,7 @@ vi.mock('@/lib/server/scenario/player-story', () => ({
     loadStoryChapters: vi.fn(async () => []),
 }));
 vi.mock(
-    '@/lib/utils/battle/participant/extract-artifacts',
+    '@/lib/utils/battle/participant/sources/extract-artifacts',
     async (importOriginal) => ({
         ...(await importOriginal<object>()),
         loadEquippedArtifactRows: vi.fn(async () => []),
@@ -19,7 +19,7 @@ vi.mock('@/lib/server/characters/participant', () => ({
     buildCharacterParticipant: vi.fn(),
 }));
 
-import { buildSheetFor } from '@/lib/server/characters/core/sheet-handler';
+import { buildSheetFor } from '@/lib/server/characters/core/read/sheet-handler';
 import { buildCharacterParticipant } from '@/lib/server/characters/participant';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';

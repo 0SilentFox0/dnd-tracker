@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { composeServer } from '../compose';
 import type { SystemOperation, SystemServer } from '../types';
 
-import { CompositionError } from '@/lib/utils/rules/systems/compose';
+import { CompositionError } from '@/lib/utils/rules/systems/composition/compose';
 
 const op = (): SystemOperation => ({
     operation: vi.fn() as never,

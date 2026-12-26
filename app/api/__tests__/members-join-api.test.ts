@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { CampaignRole } from '@/lib/constants/campaigns';
+import { CampaignRole } from '@/lib/constants/campaign/campaigns';
 
 const db = vi.hoisted(() => ({
     $transaction: async (callback: (tx: object) => unknown) =>
@@ -46,7 +46,7 @@ vi.mock('@/lib/cache/kv', () => ({ kvDel }));
 vi.mock('@/lib/server/pusher/terminate-user', () => ({
     terminateUserSockets: vi.fn(),
 }));
-vi.mock('@/lib/utils/api/rate-limit', async (orig) => ({
+vi.mock('@/lib/utils/api/request/rate-limit', async (orig) => ({
     ...(await orig<object>()),
     checkRateLimit: rate.checkRateLimit,
 }));

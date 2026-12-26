@@ -1,0 +1,151 @@
+'use client';
+
+import { useMemo, useState } from 'react';
+
+import { useCharacterForm } from './useCharacterForm';
+import { type HeroSeed, useHeroSeedSync } from './useHeroSeedSync';
+
+import {
+    useCampaignMembers,
+    useCampaignSystemSelection,
+} from '@/lib/hooks/campaigns';
+import { useCharacter, useUpdateCharacter } from '@/lib/hooks/characters/useCharacters';
+import { isConflict, useContentSave } from '@/lib/hooks/common';
+import { useRaces } from '@/lib/hooks/races';
+import {
+    changedCharacterFields,
+    characterBodyGroups,
+    characterToFormData,
+} from '@/lib/utils/characters/character-form';
+import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
+import { editBaseOf } from '@/lib/utils/content/edit-patch';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
+import { statColumnsOf } from '@/lib/utils/rules/systems/stats';
+import type { Character, CharacterFormData } from '@/types/characters';
+import type { HeroClassRow } from '@/types/characters/hero-classes';
+import type { EquippedItems } from '@/types/characters/inventory';
+
+export interface CharacterEditorOptions {
+    campaignId: string;
+    characterId: string;
+    /** Class rows of the campaign; absent when its system has no class mode */
+    classesById?: Record<string, HeroClassRow>;
+    onSaved: () => void;
+}
+
+function heroEdit(seed: HeroSeed, data: CharacterFormData) {
+    const body = changedCharacterFields(seed.data, data);
+
+    // the server merges the ledger of paid advances itself
+    const { characteristics: _c, systemBaseline: _b, ...compared } = body;
+
+    return { body, _base: editBaseOf(seed.row, compared) };
+}
+
+export function useCharacterEditor({
+    campaignId,
+    characterId,
+    classesById,
+    onSaved,
+}: CharacterEditorOptions) {
+    const query = useCharacter(campaignId, characterId);
+
+    const update = useUpdateCharacter(campaignId, characterId);
+
+    const { members, isLoading: membersLoading } =
+        useCampaignMembers(campaignId);
+
+    const { data: races = [] } = useRaces(campaignId);
+
+    const progressionOf = (race: string) =>
+        races.find((r) => r.name === race)?.spellSlotProgression;
+
+    const [equipped, setEquipped] = useState<EquippedItems>({});
+
+    // known from the first render, so the form is never seeded without the slot table
+    const selection = useCampaignSystemSelection(campaignId);
+
+    const system = selection && ruleSystemOf({ system: selection });
+
+    const [seed, setSeed] = useState<HeroSeed | null>(null);
+
+    const contentSave = useContentSave();
+
+    const heroForm = system?.heroBuild?.form;
+
+    const toFormData = (character: Partial<Character> & { race: string }) =>
+        characterToFormData(character, {
+            raceProgression: progressionOf(character.race),
+            slots: heroForm?.slots,
+        });
+
+    const form = useCharacterForm({
+        classesById,
+        heroForm,
+        requireRace: system && !!system.lineage,
+        requireClass: system ? statColumnsOf(system).has('classes') : undefined,
+        onSubmit: async (data) => {
+            const saved = await send(data).catch(async (e: unknown) => {
+                if (isConflict(e)) await rebaseOnFresh();
+
+                throw e;
+            });
+
+            // the conflict question was closed: the form stays as typed
+            if (!saved) return;
+
+            onSaved();
+
+            const next = toFormData(saved);
+
+            setSeed({ id: characterId, data: next, row: saved });
+
+            return next;
+        },
+    });
+
+    const send = async (data: CharacterFormData) => {
+        if (!seed) return update.mutateAsync(data);
+
+        const { body, _base } = heroEdit(seed, data);
+
+        const result = await contentSave(
+            { ...body, _base },
+            (patch) => update.mutateAsync(patch),
+            characterBodyGroups(data)
+        );
+
+        return result?.saved;
+    };
+
+    const { rebaseOnFresh, mergeLevelUp } = useHeroSeedSync({
+        characterId,
+        seed: { value: seed, set: setSeed },
+        query,
+        form: {
+            toFormData,
+            set: form.actions.setFormData,
+            adopt: (row) =>
+                setEquipped((row.inventory?.equipped as EquippedItems) ?? {}),
+        },
+        slots: heroForm?.slots,
+    });
+
+    const ready = seed?.id === characterId;
+
+    const dirty = useMemo(
+        () => ready && !jsonEqual(seed.data, form.formData),
+        [ready, seed, form.formData]
+    );
+
+    return {
+        query,
+        ready,
+        dirty,
+        form,
+        mergeLevelUp,
+        equipped,
+        setEquipped,
+        options: { members, membersLoading, races },
+    };
+}

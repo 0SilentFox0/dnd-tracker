@@ -3,7 +3,7 @@ import { pickerContextOf } from './board-context';
 import type { Tile } from '@/components/quiz/TileQuestion';
 import { slugTail } from '@/lib/utils/systems-kit/items';
 import type { QuizBoardView } from '@/systems/d20/hooks/hero';
-import { isUnmet, requirementsOf } from '@/systems/d20/rules/choices/requirements';
+import { isUnmet, requirementsOf } from '@/systems/d20/rules/choices/options/requirements';
 import type { BoardItem } from '@/systems/d20/rules/quiz/board';
 import type { ChoiceOption, FeatData } from '@/systems/d20/types/choices';
 

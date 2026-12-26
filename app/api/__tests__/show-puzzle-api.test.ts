@@ -16,8 +16,8 @@ vi.mock('next/server', async (orig) => ({
 vi.mock('@/lib/pusher/server', () => ({
     pusherServer: { trigger: vi.fn(async () => undefined) },
 }));
-vi.mock('@/lib/utils/api/rate-limit', async (orig) => ({
-    ...(await orig<typeof import('@/lib/utils/api/rate-limit')>()),
+vi.mock('@/lib/utils/api/request/rate-limit', async (orig) => ({
+    ...(await orig<typeof import('@/lib/utils/api/request/rate-limit')>()),
     checkRateLimit: vi.fn(async () => ({
         allowed: true,
         count: 1,

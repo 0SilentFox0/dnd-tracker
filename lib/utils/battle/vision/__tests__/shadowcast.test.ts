@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { sightBlockingCells, visibleFrom, visibleFromMany } from '../shadowcast';
 
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const map = (overrides: Partial<BattleMapConfig> = {}): BattleMapConfig => ({
     cols: 9,

@@ -5,7 +5,7 @@ import { expectLabelKeys } from '../test/label-keys';
 import {
     CharacterLogKind,
     type CharacterLogKindValue,
-} from '@/lib/constants/character-log';
+} from '@/lib/constants/characters/log';
 import { describeCharacterLog } from '@/lib/utils/characters/resources/describe-log';
 import { moduleVocab } from '@/lib/utils/rules/systems/vocab';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';

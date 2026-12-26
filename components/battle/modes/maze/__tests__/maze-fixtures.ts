@@ -11,7 +11,7 @@ import type {
     Direction8,
     GridPoint,
     MazeConfig,
-} from '@/types/battle-grid';
+} from '@/types/battle/grid';
 
 export class RO {
     constructor(

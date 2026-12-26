@@ -15,7 +15,7 @@ import {
 
 import type { AbilityKey } from '@/lib/constants/abilities';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { jsonEqual } from '@/lib/utils/common/stable-stringify';
+import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
 import { hasPicks } from '@/lib/utils/systems-kit/hero';
 import { pendingIssues } from '@/systems/d20/rules/choices/pending';
 import {
@@ -27,7 +27,7 @@ import type { BackgroundData } from '@/systems/d20/types/backgrounds';
 import type { ChoiceErrorCode, ChoiceIssue, ChoicesState } from '@/systems/d20/types/choices';
 import type { Choice } from '@/systems/d20/types/choices';
 import type { ChoiceRefs } from '@/systems/d20/types/owners';
-import type { Picks } from '@/types/picks';
+import type { Picks } from '@/types/characters/picks';
 
 export interface PlanInput {
     before: ChoicesState;

@@ -1,25 +1,25 @@
 import { describe, expect, it } from 'vitest';
 
-import { isAdjacentOnMap } from '../adjacency';
 import { cellKey } from '../geometry';
 import { hexDisk, hexDistance, hexLine, hexNeighbors } from '../hex';
-import { lineOfFire } from '../line-of-fire';
-import { rangeWindow } from '../map-scene';
 import { nearestTo } from '../nearest';
-import { reachable } from '../path';
-import { awayStep, pushAway } from '../push';
+
+import { ParticipantSide } from '@/lib/constants/battle';
+import { placed, testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import {
     aimInRange,
     areaCentre,
     participantsInCells,
     templateCells,
-} from '../template';
-
-import { ParticipantSide } from '@/lib/constants/battle';
-import { placed, testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
+} from '@/lib/utils/battle/grid/areas/template';
+import { rangeWindow } from '@/lib/utils/battle/grid/map/scene';
+import { reachable } from '@/lib/utils/battle/grid/movement/path';
+import { awayStep, pushAway } from '@/lib/utils/battle/grid/movement/push';
+import { isAdjacentOnMap } from '@/lib/utils/battle/grid/reach/adjacency';
+import { lineOfFire } from '@/lib/utils/battle/grid/reach/line-of-fire';
 import { visibleFrom } from '@/lib/utils/battle/vision/shadowcast';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import type { GridPoint } from '@/types/battle-grid';
+import type { GridPoint } from '@/types/battle/grid';
 
 const hexMap = testMap(12, 12, { gridType: 'hex' });
 

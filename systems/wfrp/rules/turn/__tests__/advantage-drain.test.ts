@@ -10,7 +10,7 @@ import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import { RulesetSchema } from '@/lib/utils/rules/schema';
 import { caster } from '@/systems/wfrpmagic/rules/__tests__/fixtures';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const rules = RulesetSchema.parse(WFRP_RULES);
 

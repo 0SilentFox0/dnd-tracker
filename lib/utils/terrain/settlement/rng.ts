@@ -1,5 +1,5 @@
-import { bilerp } from '@/lib/utils/common/bilerp';
-import { smoothUnit } from '@/lib/utils/common/easing';
+import { bilerp } from '@/lib/utils/common/geometry/bilerp';
+import { smoothUnit } from '@/lib/utils/common/geometry/easing';
 import { mulberry32 } from '@/lib/utils/common/rng';
 
 export { mulberry32 };

@@ -5,7 +5,7 @@ import { mulberry32 } from '@/lib/utils/common/rng';
 import { type Grid } from '@/lib/utils/terrain/generate/world/heightmap';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { rawLandAt, symbolFor } from '@/lib/utils/terrain/world/symbols';
-import type { TerrainStamp, TerrainStyle } from '@/types/terrain';
+import type { TerrainStamp, TerrainStyle } from '@/types/maps/terrain';
 
 export const SETTLEMENTS = {
     perRefPx2: 1 / (140 * 140),

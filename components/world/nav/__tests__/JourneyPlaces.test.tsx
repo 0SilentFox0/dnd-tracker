@@ -6,7 +6,7 @@ import { type JourneyActions, JourneyPlaces } from '../JourneyPlaces';
 
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
-import type { WorldMapSummary, WorldMarker } from '@/types/world';
+import type { WorldMapSummary, WorldMarker } from '@/types/campaign/world';
 
 enableRealIntl();
 

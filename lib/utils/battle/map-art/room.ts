@@ -1,8 +1,8 @@
-import { edgeCellsOf, edgesOfCell } from '@/lib/utils/battle/grid/edge-keys';
 import { cellKey } from '@/lib/utils/battle/grid/geometry';
 import { gridOf } from '@/lib/utils/battle/grid/geometry';
+import { edgeCellsOf, edgesOfCell } from '@/lib/utils/battle/grid/obstacles/edge-keys';
 import type { MapDims } from '@/lib/utils/battle/map-art/scene';
-import type { GridPoint } from '@/types/battle-grid';
+import type { GridPoint } from '@/types/battle/grid';
 
 export function roomPerimeter(
     map: MapDims,

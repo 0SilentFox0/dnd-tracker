@@ -73,7 +73,7 @@ const mainSkillOne = dispatchedRoute('main-skills/:mainSkillId');
 const duplicateSkill = dispatchedRoute('skills/:skillId/duplicate');
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { CampaignRole } from '@/lib/constants/campaigns';
+import { CampaignRole } from '@/lib/constants/campaign/campaigns';
 
 type Handler = (req: Request, ctx: never) => Promise<Response>;
 

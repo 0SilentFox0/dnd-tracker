@@ -16,7 +16,7 @@ import type {
     SaveAcquaintanceNoteData,
     UpdateAcquaintanceData,
     UpdateAcquaintanceEntryData,
-} from '@/types/acquaintances';
+} from '@/types/campaign/acquaintances';
 
 const base = '/acquaintances';
 

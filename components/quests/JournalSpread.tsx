@@ -7,7 +7,7 @@ import { QuestSidebar } from './QuestSidebar';
 
 import { HudPanel } from '@/components/hud/page';
 import type { useQuestActions } from '@/lib/hooks/quests';
-import type { QuestView } from '@/types/quests';
+import type { QuestView } from '@/types/campaign/quests';
 
 function detailActions(
     quest: QuestView,

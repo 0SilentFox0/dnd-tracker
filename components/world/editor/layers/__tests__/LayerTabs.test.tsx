@@ -6,7 +6,7 @@ import { LayerAccessTab, LayerImageTab } from '../LayerTabs';
 
 import { render } from '@/components/ui/__tests__/uk-intl';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
-import type { WorldLayer } from '@/types/world';
+import type { WorldLayer } from '@/types/campaign/world';
 
 enableRealIntl();
 

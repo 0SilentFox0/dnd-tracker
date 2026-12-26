@@ -1,7 +1,7 @@
 import { memoOn } from '@/lib/utils/common/memo-last';
 import { segInt } from '@/lib/utils/terrain/settlement/geometry';
 import { coastFns } from '@/lib/utils/terrain/settlement/scene';
-import type { Pt, Settlement, STower } from '@/types/terrain';
+import type { Pt, Settlement, STower } from '@/types/maps/terrain';
 
 /** Wall towers this close to a placed gate would stand in its passage. */
 export const GATE_CLEAR = 28;

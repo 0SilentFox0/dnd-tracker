@@ -1,11 +1,11 @@
 import { isBiggerThan } from '../../../traits/size';
 import { hasTalent } from '../../../traits/talents';
-import { applyDisarmMarker } from '../../disarm-marker';
-import { withTradeMarker } from '../../trade-markers';
 import type { AttackSetup } from '../setup';
 
 import { textRef } from '@/lib/utils/battle/kit';
 import type { ResolvedAttack } from '@/lib/utils/rules/systems/types';
+import { applyDisarmMarker } from '@/systems/wfrp/rules/combat/maneuvers/disarm-marker';
+import { withTradeMarker } from '@/systems/wfrp/rules/combat/maneuvers/trade-markers';
 
 export const TRADE_TALENTS = ['beatBlade', 'disarm'] as const;
 

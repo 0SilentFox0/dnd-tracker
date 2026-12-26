@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { roleNamespaces, type RoleScopeRoute } from '../role-scopes';
-import { type RouteKey, routeNamespaces } from '../route-scopes';
 import { isExempt, isSystemReadAllowed } from '../test/route-scope-allow';
 import {
     ALWAYS_CORE,
@@ -12,6 +10,9 @@ import {
     ROLE_GRAPHS,
     systemReads,
 } from '../test/system-reads';
+
+import { roleNamespaces, type RoleScopeRoute } from '@/lib/i18n/scopes/role-scopes';
+import { type RouteKey, routeNamespaces } from '@/lib/i18n/scopes/route-scopes';
 
 describe('system UI reads only namespaces in its route scope', () => {
     it('a hero part counts only on pages that read this part', () => {

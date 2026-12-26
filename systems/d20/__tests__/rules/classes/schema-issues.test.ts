@@ -1,10 +1,10 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
-import type { getTranslator, Translator } from '@/lib/i18n/translator';
-import { translateErrorBody } from '@/lib/utils/api/translate-error';
+import type { getTranslator, Translator } from '@/lib/i18n/translate/translator';
+import { translateErrorBody } from '@/lib/utils/api/response/translate-error';
 import { createClassSchema } from '@/systems/d20/rules/classes/schema';
 
-vi.unmock('@/lib/i18n/translator');
+vi.unmock('@/lib/i18n/translate/translator');
 
 let uk: Translator;
 
@@ -13,7 +13,7 @@ let en: Translator;
 beforeAll(async () => {
     const { getTranslator: real } = await vi.importActual<{
         getTranslator: typeof getTranslator;
-    }>('@/lib/i18n/translator');
+    }>('@/lib/i18n/translate/translator');
 
     uk = await real('uk');
     en = await real('en');

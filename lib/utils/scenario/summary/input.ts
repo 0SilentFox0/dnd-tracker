@@ -1,11 +1,11 @@
 import {
     type PageSummary,
     SUMMARY_LIMITS,
-} from '@/lib/schemas/scenario-summary';
+} from '@/lib/schemas/campaign/scenario-summary';
 import { entityKey, relationPairKey } from '@/lib/utils/scenario/index/build';
 import { extractPageFacts } from '@/lib/utils/scenario/index/extract';
-import { docToMarkdown } from '@/lib/utils/scenario/markdown';
-import type { IndexRef, RichDoc, ScenarioContent } from '@/types/scenario';
+import { docToMarkdown } from '@/lib/utils/scenario/markdown/markdown';
+import type { IndexRef, RichDoc, ScenarioContent } from '@/types/campaign/scenario';
 
 export interface SummaryInputPage {
     title: string;

@@ -9,8 +9,8 @@ const toolbar = vi.hoisted(() => ({
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock('@/lib/hooks/scenario', async () => ({
     usePageForm: (await vi.importActual<
-        typeof import('@/lib/hooks/scenario/usePageForm')
-    >('@/lib/hooks/scenario/usePageForm')).usePageForm,
+        typeof import('@/lib/hooks/scenario/editor/usePageForm')
+    >('@/lib/hooks/scenario/editor/usePageForm')).usePageForm,
     useEditorSections: () => ({
         activeId: null,
         pick: () => {},
@@ -59,7 +59,7 @@ vi.mock('@/components/scenario/editor/chrome/ScenarioToolbar', () => ({
 
 import ScenarioEditor from '@/components/scenario/editor';
 import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
-import type { ScenarioPage } from '@/types/scenario';
+import type { ScenarioPage } from '@/types/campaign/scenario';
 
 afterEach(() => {
     cleanup();

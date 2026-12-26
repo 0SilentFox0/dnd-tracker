@@ -19,14 +19,14 @@ import {
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 import { useAttackWizard } from '@/lib/hooks/battle/attack/useAttackWizard';
 import { useMazeView } from '@/lib/hooks/battle/modes/maze';
-import { useBattleSceneData } from '@/lib/hooks/battle/scene/useBattleScene';
+import { useBattleSceneData } from '@/lib/hooks/battle/scene/context/useBattleScene';
 import type { BattleSceneData } from '@/lib/hooks/battle/types';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 import { testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import { MAZE_UNKNOWN_NAME } from '@/lib/utils/battle/modes/maze';
 import { mazeMap } from '@/lib/utils/battle/modes/maze/__tests__/fixtures';
-import type { BattleAction } from '@/types/battle-actions';
+import type { BattleAction } from '@/types/battle/actions';
 
 enableRealIntl();
 

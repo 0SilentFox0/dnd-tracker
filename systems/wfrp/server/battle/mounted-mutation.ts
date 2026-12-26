@@ -1,6 +1,5 @@
 import { z } from 'zod';
 
-import { canCarry } from '../../rules/combat/mounts';
 import { participantStats } from '../../rules/combat/participant';
 import { wfrpState, withWfrpState } from '../../rules/state';
 import { requireCanon } from './preamble';
@@ -15,6 +14,7 @@ import {
     type MutationResult,
     textRef,
 } from '@/lib/utils/battle/kit';
+import { canCarry } from '@/systems/wfrp/rules/combat/movement/mounts';
 
 export const mountedSchema = z
     .object({

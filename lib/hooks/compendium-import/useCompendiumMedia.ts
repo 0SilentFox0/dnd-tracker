@@ -7,7 +7,7 @@ import { compendiumWriteKeys } from './keys';
 import { ApiError } from '@/lib/api/client';
 import { processCompendiumMedia } from '@/lib/api/compendium';
 import { runMediaLoop } from '@/lib/utils/compendium-import/media-loop';
-import type { MediaProgress, TargetKind } from '@/types/compendium-import';
+import type { MediaProgress, TargetKind } from '@/types/content/compendium-import';
 
 const isRetryable = (error: unknown) =>
     !(error instanceof ApiError) ||

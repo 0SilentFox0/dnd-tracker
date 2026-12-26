@@ -5,12 +5,12 @@ import {
 } from '@/lib/api/client';
 import type { Ability } from '@/lib/utils/abilities/schema';
 import type { WeaponStats } from '@/lib/utils/artifacts/weapon-stats';
-import type { ArtifactListRow } from '@/types/artifacts';
+import type { ArtifactListRow } from '@/types/content/artifacts';
 import type {
     Artifact,
     ArtifactListItem,
     ArtifactRef,
-} from '@/types/artifacts';
+} from '@/types/content/artifacts';
 
 export type CreateArtifactData = {
     name: string;

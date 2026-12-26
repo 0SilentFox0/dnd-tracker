@@ -4,15 +4,15 @@ import {
     EDGE_DIFF_LIMIT,
     EDGE_FIELDS,
     type EdgeField,
-} from '@/lib/utils/battle/grid/edge-diff';
-import { diffLamps } from '@/lib/utils/battle/grid/lamp-diff';
-import { diffRecord } from '@/lib/utils/battle/grid/record-diff';
-import { diffTerrain } from '@/lib/utils/battle/grid/terrain';
+} from '@/lib/utils/battle/grid/diff/edge-diff';
+import { diffLamps } from '@/lib/utils/battle/grid/diff/lamp-diff';
+import { diffRecord } from '@/lib/utils/battle/grid/diff/record-diff';
+import { diffTerrain } from '@/lib/utils/battle/grid/obstacles/terrain';
 import { MODE_MAP_KEYS, modeDeltas } from '@/lib/utils/battle/modes/client';
 import type { MapModeKey } from '@/lib/utils/battle/modes/registry';
-import { jsonEqual } from '@/lib/utils/common/stable-stringify';
+import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
 import type { ClientBattleDelta } from '@/types/api';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 type MapKey = keyof BattleMapConfig;
 

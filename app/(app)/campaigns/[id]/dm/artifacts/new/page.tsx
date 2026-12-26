@@ -1,4 +1,4 @@
-import { ArtifactCreateForm } from '@/components/artifacts/ArtifactCreateForm';
+import { ArtifactCreateForm } from '@/components/artifacts/form/ArtifactCreateForm';
 import { listArtifactSetOptions } from '@/lib/server/artifacts/page-loaders';
 import { requireCampaignDM } from '@/lib/server/campaigns/access';
 

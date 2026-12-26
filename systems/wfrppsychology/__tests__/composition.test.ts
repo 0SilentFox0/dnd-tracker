@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 
 import { systemUiOf } from '@/components/systems/registry';
 import { ParticipantSide } from '@/lib/constants/battle';
-import { getBattleOperation } from '@/lib/server/battles/operations';
+import { getBattleOperation } from '@/lib/server/battles/operations/operations';
 import { systemServerOf } from '@/lib/server/systems/registry';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
-import { runJoinTriggers } from '@/lib/utils/battle/turn/join-triggers';
+import { runJoinTriggers } from '@/lib/utils/battle/turn/round/join-triggers';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import {

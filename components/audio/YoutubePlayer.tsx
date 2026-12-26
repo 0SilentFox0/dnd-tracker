@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { YOUTUBE_PLAYER_PX } from '@/lib/constants/music';
+import { YOUTUBE_PLAYER_PX } from '@/lib/constants/media/music';
 import { usePlayerAudio, useYoutubeSync } from '@/lib/hooks/audio';
 import { cn } from '@/lib/utils';
 

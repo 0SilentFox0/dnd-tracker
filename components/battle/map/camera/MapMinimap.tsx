@@ -32,7 +32,7 @@ import {
 import { clamp } from '@/lib/utils/common/clamp';
 import { toMediaUrl } from '@/lib/utils/common/image-url';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, GridKind } from '@/types/battle-grid';
+import type { BattleMapConfig, GridKind } from '@/types/battle/grid';
 
 const phoneOpen = createStorageFlag('battle-map-minimap-phone', false);
 

@@ -7,8 +7,8 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import { pusherServer } from '@/lib/pusher/server';
 import { isUserBanned } from '@/lib/server/auth/banned';
 import { isChannelAllowedForUser } from '@/lib/server/pusher/channel-access';
-import { errorResponse } from '@/lib/utils/api/api-response';
-import { handleApiError } from '@/lib/utils/api/error-handler';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
+import { handleApiError } from '@/lib/utils/api/response/error-handler';
 
 /** Subscription is allowed only to the user's own channel or to a battle channel of a campaign they belong to. */
 export async function POST(request: Request) {

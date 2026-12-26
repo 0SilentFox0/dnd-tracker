@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 
-import type { CopyResult, CopyTargetReport } from '@/types/content-copy';
+import type { CopyResult, CopyTargetReport } from '@/types/content/copy';
 
 const REASON_KEYS = [
     'exists',

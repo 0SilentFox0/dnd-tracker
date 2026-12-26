@@ -5,7 +5,7 @@ import Link from 'next/link';
 
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { useWhatsNew } from '@/lib/hooks/onboarding';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 
 export function WhatsNewDialog({
     open,

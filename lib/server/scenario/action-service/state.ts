@@ -8,8 +8,8 @@ import { actionResult } from '@/lib/server/assistant/json';
 import { resultLabel } from '@/lib/server/assistant/result-labels';
 import type { ActionResult } from '@/lib/server/assistant/types';
 import { ContentError } from '@/lib/server/content/errors';
-import { collectKeysAndStrings } from '@/lib/server/templates/remap-ids';
-import type { Actor } from '@/lib/utils/api/actor';
+import { collectKeysAndStrings } from '@/lib/server/templates/import/remap-ids';
+import type { Actor } from '@/lib/utils/api/access/actor';
 import { requestDigest } from '@/lib/utils/battle/store/stable-json';
 
 export const scenarioFingerprint = requestDigest;

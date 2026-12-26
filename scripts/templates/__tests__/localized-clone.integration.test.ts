@@ -29,20 +29,20 @@ vi.mock('@/lib/cache/tags', async (orig) => ({
     invalidateAllReference: vi.fn(),
 }));
 
-import { catalogOf } from '../lib/i18n-convert';
-import { importPack } from '../lib/import-pack';
 import { readPack } from '../lib/pack';
 import { grimData } from '../systems/wfrp/__tests__/pack-helpers';
 import { GRIM_SPELL_LISTS } from '../systems/wfrp/spells';
 
-import { createCampaignForUser } from '@/lib/server/campaigns/create-campaign';
-import { exportCampaign } from '@/lib/server/templates/export-campaign';
-import { localizeTemplateBundle } from '@/lib/server/templates/localize-template-bundle';
+import { createCampaignForUser } from '@/lib/server/campaigns/lifecycle/create-campaign';
+import { exportCampaign } from '@/lib/server/templates/publish/export-campaign';
+import { localizeTemplateBundle } from '@/lib/server/templates/publish/localize-template-bundle';
 import { getSourceDiff } from '@/lib/server/templates/sync/service';
 import type { TranslationsV2 } from '@/lib/utils/templates/i18n/keys';
 import { translateAt } from '@/lib/utils/templates/i18n/overlay';
 import { slugify } from '@/lib/utils/templates/slug';
-import { readTranslations } from '@/scripts/templates/lib/i18n-store';
+import { catalogOf } from '@/scripts/templates/lib/i18n/convert';
+import { readTranslations } from '@/scripts/templates/lib/i18n/store';
+import { importPack } from '@/scripts/templates/lib/import/pack';
 import { listRaceProfiles } from '@/systems/wfrpcreation/server/race-profile';
 
 // whole packs are imported, which takes over 30 s on a busy machine

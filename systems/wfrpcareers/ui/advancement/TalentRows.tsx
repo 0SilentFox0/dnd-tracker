@@ -10,7 +10,7 @@ import {
     type AdvancementRules,
     talentCost,
 } from '@/systems/wfrpcareers/rules/advancement';
-import type { FeatEntry } from '@/types/feats';
+import type { FeatEntry } from '@/types/content/feats';
 
 interface Props {
     feats: FeatEntry[];

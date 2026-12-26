@@ -12,7 +12,7 @@ import {
     seq,
 } from '@/lib/utils/abilities/__tests__/fixtures';
 import type { StrikeRiderEffect } from '@/lib/utils/abilities/schema';
-import { resolveHit } from '@/lib/utils/battle/attack/process/hit';
+import { resolveHit } from '@/lib/utils/battle/attack/process/hit/hit';
 import { validateAttackRequest } from '@/lib/utils/battle/attack-phase/request';
 import { textsOf } from '@/lib/utils/battle/log/__tests__/event-text';
 import { hasEffectMarker } from '@/lib/utils/battle/participant/state';

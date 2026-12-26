@@ -11,7 +11,7 @@ import {
     writeCharacterLog,
 } from '@/lib/server/systems/kit';
 import { rerollTokenOn } from '@/lib/server/systems/kit';
-import { storedColumnUpdate } from '@/lib/utils/rules/systems/stored-columns';
+import { storedColumnUpdate } from '@/lib/utils/rules/systems/columns/stored-columns';
 
 export async function setInspiration(
     { access, character }: CharacterGate<CharacterRow>,

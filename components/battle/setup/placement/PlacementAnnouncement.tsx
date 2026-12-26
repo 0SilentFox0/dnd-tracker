@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import type { SlotFace } from './previewParticipants';
 
-import { START_ZONES_MAX } from '@/lib/constants/map-limits';
+import { START_ZONES_MAX } from '@/lib/constants/battle/map-limits';
 import type { usePlacementInput, ZoneKeyEvent } from '@/lib/hooks/battles';
 
 type Input = ReturnType<typeof usePlacementInput>;

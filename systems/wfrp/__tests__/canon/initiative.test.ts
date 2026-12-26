@@ -2,7 +2,7 @@ import { describe, expect } from 'vitest';
 
 import { bookExample, CANON, LEGACY } from './book-example';
 
-import { compareInitiative } from '@/lib/utils/battle/turn/initiative';
+import { compareInitiative } from '@/lib/utils/battle/turn/initiative/initiative';
 import { wfrpInitiative } from '@/systems/wfrp/rules/combat/initiative';
 import type { BattleParticipant } from '@/types/battle';
 

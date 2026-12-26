@@ -1,11 +1,11 @@
 import { NextResponse } from 'next/server';
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('@/lib/server/campaigns/rules', () => ({
+vi.mock('@/lib/server/campaigns/rules/rules', () => ({
     readCampaignRules: vi.fn(),
     updateCampaignRules: vi.fn(async () => ({ ok: true })),
 }));
-vi.mock('@/lib/utils/api/actor', async (original) => ({
+vi.mock('@/lib/utils/api/access/actor', async (original) => ({
     ...(await original<object>()),
     resolveActor: vi.fn(async () => ({
         campaignId: 'c',
@@ -25,9 +25,9 @@ vi.mock('@/lib/server/content/write', () => ({
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { operationRoute } from '@/lib/server/content/content-routes';
 import { ContentError } from '@/lib/server/content/errors';
-import { runContentOperation } from '@/lib/server/content/operation-service';
-import { CONTENT_OPERATIONS } from '@/lib/server/content/operations';
-import type { Actor } from '@/lib/utils/api/actor';
+import { CONTENT_OPERATIONS } from '@/lib/server/content/operations/operations';
+import { runContentOperation } from '@/lib/server/content/operations/service';
+import type { Actor } from '@/lib/utils/api/access/actor';
 
 const actor: Actor = {
     campaignId: 'c',

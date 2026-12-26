@@ -12,7 +12,7 @@ import {
 } from '@/lib/api/world';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { useCrudMutation, useOptionalNotify } from '@/lib/hooks/common';
-import type { CreateWorldMapData, UpdateWorldMapData } from '@/types/world';
+import type { CreateWorldMapData, UpdateWorldMapData } from '@/types/campaign/world';
 
 const MOVE_ERROR_KEYS: Record<
     string,

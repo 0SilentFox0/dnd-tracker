@@ -2,7 +2,7 @@ import { materialPage } from '../adapters/content';
 import { type AdaptState, addEntry, isEnabled } from './state';
 
 import { issue } from '@/lib/server/systems/kit/compendium';
-import { array, object, str } from '@/lib/utils/common/json-read';
+import { array, object, str } from '@/lib/utils/common/records/json-read';
 
 export function adaptBooks(state: AdaptState) {
     const { root, issues } = state;

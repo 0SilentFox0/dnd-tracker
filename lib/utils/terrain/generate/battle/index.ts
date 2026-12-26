@@ -13,14 +13,14 @@ import { makeNoise } from '@/lib/utils/battle/map-art/generate/noise';
 import { passableComponents } from '@/lib/utils/battle/map-art/generate/passes/connectivity';
 import type { GenBiome, GenParams } from '@/lib/utils/battle/map-art/generate/types';
 import { validateGenParams } from '@/lib/utils/battle/map-art/generate/validate';
-import { stampCells } from '@/lib/utils/battle/map-art/stamp-cells';
+import { stampCells } from '@/lib/utils/battle/map-art/stamps/cells';
 import { battleCoverage } from '@/lib/utils/terrain/battle-coverage';
 import { cellMaterials, fromMapArtScene, rankMaterials } from '@/lib/utils/terrain/convert/from-map-art';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { deriveTerrainMechanics } from '@/lib/utils/terrain/mechanics';
-import type { GridKind } from '@/types/battle-grid';
-import type { MapArtScene } from '@/types/battle-map';
-import type { MaterialId, TerrainScene } from '@/types/terrain';
+import type { GridKind } from '@/types/battle/grid';
+import type { MapArtScene } from '@/types/maps/battle-map';
+import type { MaterialId, TerrainScene } from '@/types/maps/terrain';
 
 export { type BattleParams, randomBattleParams, varietyFor } from './params';
 

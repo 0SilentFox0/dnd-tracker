@@ -11,7 +11,7 @@ import { EmptyState } from '@/components/common/states';
 import { Button } from '@/components/ui/button';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { SaveButton } from '@/components/ui/save-button';
-import { PLAN_LIMITS } from '@/lib/constants/battle-plan';
+import { PLAN_LIMITS } from '@/lib/constants/battle/plan';
 import {
     type LeaveRef,
     useBattlePlan,
@@ -21,7 +21,7 @@ import {
 } from '@/lib/hooks/battles';
 import { usePendingSaveStatus } from '@/lib/hooks/common';
 import { mapTriggerRefs } from '@/lib/utils/battle/plan/bind';
-import type { PlanTrigger } from '@/types/battle-plan';
+import type { PlanTrigger } from '@/types/battle/plan';
 
 const NO_TRIGGERS: PlanTrigger[] = [];
 

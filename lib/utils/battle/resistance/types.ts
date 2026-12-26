@@ -2,7 +2,7 @@ import type { AttackKind, StaticEffect } from '@/lib/utils/abilities/schema';
 import type { Rng } from '@/lib/utils/common/rng';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';
-import type { DamageStep } from '@/types/battle-actions';
+import type { DamageStep } from '@/types/battle/actions';
 import type { LogLine } from '@/types/text';
 
 export interface ResistanceOptions {

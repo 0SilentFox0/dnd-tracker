@@ -5,7 +5,7 @@ import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query';
 import { adminKeys } from './keys';
 
 import { getAdminUsers } from '@/lib/api/admin';
-import type { AdminUsersQuery } from '@/types/admin';
+import type { AdminUsersQuery } from '@/types/platform/admin';
 
 export function useAdminUsers(query: Omit<AdminUsersQuery, 'cursor'>) {
     return useInfiniteQuery({

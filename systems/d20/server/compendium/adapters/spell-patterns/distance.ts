@@ -6,7 +6,7 @@ import {
     type SpellDefinition,
     type SpellEffect,
 } from '@/lib/server/systems/kit/compendium';
-import { array } from '@/lib/utils/common/json-read';
+import { array } from '@/lib/utils/common/records/json-read';
 import { spellRange } from '@/systems/d20/server/compendium/derive/mechanics';
 
 const RANGE_ROW = /(\d+)\s*-\s*(\d+) feet:?\s*(\d+d\d+)\b/gi;

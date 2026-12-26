@@ -1,6 +1,6 @@
-import { MAP_LIMITS } from '@/lib/constants/map-limits';
-import { imageSizeOf } from '@/lib/utils/common/image-decode';
-import { resizeImageToBlob } from '@/lib/utils/common/image-resize';
+import { MAP_LIMITS } from '@/lib/constants/battle/map-limits';
+import { imageSizeOf } from '@/lib/utils/common/browser/image-decode';
+import { resizeImageToBlob } from '@/lib/utils/common/browser/image-resize';
 
 export async function normalizeUvttBackground(dataUrl: string): Promise<Blob> {
     const response = await fetch(dataUrl);

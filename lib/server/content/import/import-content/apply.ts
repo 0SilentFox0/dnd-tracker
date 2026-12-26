@@ -12,8 +12,8 @@ import {
     withCampaignRuntimeWrite,
 } from '@/lib/server/content/write';
 import { rowHash } from '@/lib/server/templates/sync/hash';
-import type { Actor } from '@/lib/utils/api/actor';
-import type { ImportKind, ImportRowResult } from '@/types/content-import';
+import type { Actor } from '@/lib/utils/api/access/actor';
+import type { ImportKind, ImportRowResult } from '@/types/content/import';
 
 export async function writePlan(
     resource: AnyContentResource,

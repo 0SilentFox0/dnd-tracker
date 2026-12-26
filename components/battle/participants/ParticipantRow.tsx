@@ -18,7 +18,7 @@ import { HitFrame, PortraitFx } from '@/components/fx/PortraitFx';
 import { HudButton } from '@/components/hud';
 import type { SystemBattleUi } from '@/components/systems/types';
 import { useHitFx } from '@/lib/hooks/battle';
-import { useCreatureTypeLabel } from '@/lib/i18n/use-creature-type';
+import { useCreatureTypeLabel } from '@/lib/i18n/react/use-creature-type';
 import { cn } from '@/lib/utils';
 import type { FxImpact } from '@/lib/utils/battle/fx';
 import { isDown } from '@/lib/utils/battle/participant/state';

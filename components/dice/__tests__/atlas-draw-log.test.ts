@@ -2,11 +2,10 @@
 import { createHash } from 'node:crypto';
 import { describe, expect, it, vi } from 'vitest';
 
-import { type AtlasCanvases, createAtlasCanvases, drawAtlas } from '../atlas';
-
-import { CLASSIC_DICE_STYLE, DICE_PRESETS } from '@/lib/constants/dice-style';
-import type { DieSides } from '@/types/battle-actions';
-import type { DicePresetId, DiceStyle } from '@/types/dice-style';
+import { type AtlasCanvases, createAtlasCanvases, drawAtlas } from '@/components/dice/atlas/atlas';
+import { CLASSIC_DICE_STYLE, DICE_PRESETS } from '@/lib/constants/media/dice-style';
+import type { DieSides } from '@/types/battle/actions';
+import type { DicePresetId, DiceStyle } from '@/types/media/dice-style';
 
 const sha = (data: string | Uint8ClampedArray) =>
     createHash('sha1').update(data).digest('hex').slice(0, 12);

@@ -13,7 +13,7 @@ import {
     resolved,
     seq,
 } from '@/lib/utils/abilities/__tests__/fixtures';
-import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
+import { runAbilities } from '@/lib/utils/abilities/engine/core/run/run-abilities';
 import { validateAttackRequest } from '@/lib/utils/battle/attack-phase/request';
 import { resetTurnState } from '@/lib/utils/battle/turn/turn-state';
 import {

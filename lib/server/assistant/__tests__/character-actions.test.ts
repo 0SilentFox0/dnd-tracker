@@ -3,12 +3,12 @@ import { beforeEach, expect, it, vi } from 'vitest';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CHARACTER_ACTIONS } from '@/lib/server/assistant/actions/characters';
-import { confirmationFor } from '@/lib/server/assistant/policy';
+import { confirmationFor } from '@/lib/server/assistant/execution/policy';
 import { runCharacterOperation } from '@/lib/server/characters/action-service';
 import { characterState } from '@/lib/server/characters/action-service';
 import { createCharacter } from '@/lib/server/characters/operations/create';
 import { currentContentWrite } from '@/lib/server/content/write-context';
-import { resolveAvatarForPersistence } from '@/lib/supabase/avatar-storage';
+import { resolveAvatarForPersistence } from '@/lib/supabase/storage/avatar-storage';
 import { requireDM } from '@/lib/utils/api/api-auth';
 import { requestDigest } from '@/lib/utils/battle/store/stable-json';
 import { parseRules } from '@/lib/utils/rules/schema';
@@ -59,7 +59,7 @@ vi.mock('@/lib/utils/api/api-auth', async (original) => ({
 vi.mock('@/lib/db', () => ({
     prisma: { ...h, $transaction: (fn: (tx: typeof h) => unknown) => fn(h) },
 }));
-vi.mock('@/lib/supabase/avatar-storage', () => ({
+vi.mock('@/lib/supabase/storage/avatar-storage', () => ({
     resolveAvatarForPersistence: vi.fn(async () => ({
         ok: true,
         avatar: null,

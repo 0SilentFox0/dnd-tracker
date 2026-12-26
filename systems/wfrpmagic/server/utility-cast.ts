@@ -7,7 +7,7 @@ import {
     wfrpState,
     withWfrpState,
 } from '@/systems/wfrp/rules/public';
-import { applyWfrpBodyEffects } from '@/systems/wfrpmagic/rules/body-effects';
+import { applyWfrpBodyEffects } from '@/systems/wfrpmagic/rules/attribute/body-effects';
 
 export const WFRP_UTILITY_KINDS = ['wfrpCorruption', 'wfrpAilment', 'wfrpCrit'] as const;
 

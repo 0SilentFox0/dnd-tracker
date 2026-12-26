@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 
 import { FormDialog } from '@/components/common/dialogs/FormDialog';
 import { Input } from '@/components/ui/input';
-import { TRACK_PLAYLIST_NAME_MAX } from '@/lib/constants/music';
+import { TRACK_PLAYLIST_NAME_MAX } from '@/lib/constants/media/music';
 
 export interface PlaylistNameTarget {
     id: string | null;

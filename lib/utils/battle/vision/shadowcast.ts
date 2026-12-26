@@ -1,15 +1,15 @@
-import { edgeBlocks } from '@/lib/utils/battle/grid/edges';
 import {
     cellKey,
     gridOf,
     inBounds,
 } from '@/lib/utils/battle/grid/geometry';
 import { hexDistance, hexLine } from '@/lib/utils/battle/grid/hex';
+import { edgeBlocks } from '@/lib/utils/battle/grid/obstacles/edges';
 import type {
     BattleMapConfig,
     GridKind,
     GridPoint,
-} from '@/types/battle-grid';
+} from '@/types/battle/grid';
 
 const MAX_RADIUS = 40;
 

@@ -8,7 +8,7 @@ import {
     type InkEvent,
 } from './ephemeral-ink-store';
 
-import type { LiveStroke, ShowEphemeral } from '@/types/show-layers';
+import type { LiveStroke, ShowEphemeral } from '@/types/media/show-layers';
 
 export interface ShowEphemeralView {
     store: EphemeralInkStore;

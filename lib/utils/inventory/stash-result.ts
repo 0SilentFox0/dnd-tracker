@@ -1,6 +1,6 @@
-import type { Coin, InventoryLogKindValue } from '@/lib/constants/inventory';
+import type { Coin, InventoryLogKindValue } from '@/lib/constants/characters/inventory';
 import type { GrantPlan } from '@/lib/utils/items/grant';
-import type { StashState } from '@/types/inventory';
+import type { StashState } from '@/types/characters/inventory';
 
 export type ItemFields = {
     name: string;

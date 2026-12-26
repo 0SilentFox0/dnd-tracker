@@ -1,6 +1,6 @@
-import type { SyncProfileScope } from '@/lib/constants/source-sync';
+import type { SyncProfileScope } from '@/lib/constants/content/source-sync';
 import type { Bundle, BundleTable } from '@/lib/server/templates/bundle';
-import type { SourceSyncScope, SourceSyncStatus } from '@/types/campaigns';
+import type { SourceSyncScope, SourceSyncStatus } from '@/types/campaign/campaigns';
 
 export type TableHashes = Partial<
     Record<BundleTable | SyncProfileScope, Record<string, string>>

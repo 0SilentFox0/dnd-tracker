@@ -22,7 +22,7 @@ const api = vi.hoisted(() => ({ putCharacterChoices: vi.fn() }));
 const ask = vi.hoisted(() => vi.fn());
 
 vi.mock('@/systems/d20/api/choices', () => api);
-vi.mock('@/lib/hooks/common/useConflictChoice', () => ({
+vi.mock('@/lib/hooks/common/confirm/useConflictChoice', () => ({
     useConflictChoice: () => ask,
 }));
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));

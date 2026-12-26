@@ -1,7 +1,6 @@
-import { withZone, zoneIdOf } from './zone-hazard';
-
-import { formulaContext } from '@/lib/utils/abilities/engine/core/flat';
+import { formulaContext } from '@/lib/utils/abilities/engine/core/formula/flat';
 import { evaluateFormula } from '@/lib/utils/battle/common/formula-evaluator';
+import { ringCells } from '@/lib/utils/battle/grid/areas/ring';
 import {
     cellKey,
     cellLine,
@@ -10,18 +9,18 @@ import {
     inBounds,
     parseCellKey,
 } from '@/lib/utils/battle/grid/geometry';
+import { applyTerrain } from '@/lib/utils/battle/grid/obstacles/terrain';
+import {
+    paintSegments,
+    sliceSegments,
+} from '@/lib/utils/battle/grid/obstacles/wall-segments';
 import {
     cellsOf,
     isOnMap,
     occupiedBy,
 } from '@/lib/utils/battle/grid/occupancy';
-import { ringCells } from '@/lib/utils/battle/grid/ring';
-import { applyTerrain } from '@/lib/utils/battle/grid/terrain';
-import {
-    paintSegments,
-    sliceSegments,
-} from '@/lib/utils/battle/grid/wall-segments';
-import { upcastTrigger } from '@/lib/utils/battle/spell/zone-upcast';
+import { withZone, zoneIdOf } from '@/lib/utils/battle/spell/zones/hazard';
+import { upcastTrigger } from '@/lib/utils/battle/spell/zones/upcast';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { expandDice } from '@/lib/utils/common/dice';
 import type { CreateTerrainEffect } from '@/lib/utils/spells/model/schema';
@@ -30,7 +29,7 @@ import type {
     BattleMapConfig,
     TerrainCell,
     TerrainDamage,
-} from '@/types/battle-grid';
+} from '@/types/battle/grid';
 
 interface TerrainEffectInput {
     map: BattleMapConfig | null | undefined;

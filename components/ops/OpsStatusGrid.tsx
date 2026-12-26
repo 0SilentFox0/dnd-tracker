@@ -14,7 +14,7 @@ import { PROVIDER_DASHBOARD_URLS } from '@/lib/ops/chart-groups';
 import { providerNoSource } from '@/lib/ops/no-source';
 import type { AlertStatus } from '@/lib/utils/ops/alert-state';
 import { splitAge } from '@/lib/utils/ops/format';
-import type { OpsSummary } from '@/types/ops';
+import type { OpsSummary } from '@/types/platform/ops';
 
 const STATE_ICON = {
     ok: CircleCheck,

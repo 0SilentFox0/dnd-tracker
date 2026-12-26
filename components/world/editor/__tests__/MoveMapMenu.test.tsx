@@ -6,8 +6,8 @@ import { MoveMapMenu } from '../MoveMapMenu';
 
 import { render } from '@/components/ui/__tests__/uk-intl';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
-import type { ScenarioMarkerRef } from '@/types/scenario';
-import type { WorldMapSummary, WorldMarker } from '@/types/world';
+import type { ScenarioMarkerRef } from '@/types/campaign/scenario';
+import type { WorldMapSummary, WorldMarker } from '@/types/campaign/world';
 
 enableRealIntl();
 

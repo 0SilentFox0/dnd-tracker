@@ -1,7 +1,6 @@
 import type { Prisma } from '@prisma/client';
 import { z } from 'zod';
 
-import { loadHeroRoles } from '../core/hero-roles';
 import {
     characterHandler,
     defineCharacterOperation,
@@ -18,17 +17,18 @@ import {
     type CharacterTypeValue,
 } from '@/lib/constants/characters';
 import { prisma } from '@/lib/db';
+import { loadHeroRoles } from '@/lib/server/characters/core/read/hero-roles';
 import { ContentError } from '@/lib/server/content/errors';
-import type { Actor } from '@/lib/utils/api/actor';
+import type { Actor } from '@/lib/utils/api/access/actor';
 import {
     type RuleSystemDefinition,
     ruleSystemOf,
 } from '@/lib/utils/rules/systems';
-import { flattenStoredColumns } from '@/lib/utils/rules/systems/column-view';
+import { flattenStoredColumns } from '@/lib/utils/rules/systems/columns/column-view';
 import {
     readStoredColumn,
     STORED_COLUMN,
-} from '@/lib/utils/rules/systems/stored-columns';
+} from '@/lib/utils/rules/systems/columns/stored-columns';
 
 const COMPACT_SELECT = {
     id: true,

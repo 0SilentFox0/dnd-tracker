@@ -21,7 +21,7 @@ import {
     parseRules,
     RulesetPatchSchema,
 } from '@/lib/utils/rules/schema';
-import type { Unit } from '@/types/units';
+import type { Unit } from '@/types/content/units';
 
 vi.mock('@/lib/hooks/content-copy', () => ({
     useContentCopyCampaigns: () => ({ data: { campaigns: [] } }),

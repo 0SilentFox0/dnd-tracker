@@ -1,4 +1,4 @@
-import type { ArtifactListItem, ArtifactListRow } from '@/types/artifacts';
+import type { ArtifactListItem, ArtifactListRow } from '@/types/content/artifacts';
 
 // two lines of the widest catalog row (--container-page tops out at 160rem) with a margin
 export const ROW_DESCRIPTION_LENGTH = 900;

@@ -9,7 +9,7 @@ import { ParticipantSide } from '@/lib/constants/battle';
 import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { attackDamageModifier } from '@/lib/utils/battle/attack/ability';
 import { attacksPerAction } from '@/lib/utils/battle/attack/attacks-left';
-import { createBattleParticipantFromUnit } from '@/lib/utils/battle/participant/from-unit';
+import { createBattleParticipantFromUnit } from '@/lib/utils/battle/participant/sources/from-unit';
 import {
     joinParticipant,
     splitParticipant,

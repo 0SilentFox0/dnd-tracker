@@ -3,7 +3,7 @@ import { whoMatches } from './subjects';
 
 import { isUp } from '@/lib/utils/battle/participant/state';
 import { hpRatio } from '@/lib/utils/battle/view/health';
-import type { PlanCondition } from '@/types/battle-plan';
+import type { PlanCondition } from '@/types/battle/plan';
 
 function holds(cond: PlanCondition, after: PlanFrame): boolean {
     switch (cond.type) {

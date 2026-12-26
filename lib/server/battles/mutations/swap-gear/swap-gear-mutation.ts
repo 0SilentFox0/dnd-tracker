@@ -8,7 +8,7 @@ import { type CharacterRow } from '../source-loaders';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { ParticipantSourceType } from '@/lib/constants/battle';
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import {
     findParticipant,
     isActive,
@@ -17,7 +17,7 @@ import {
 import { canActNow, currentOf } from '@/lib/utils/battle/common/control';
 import { logFields } from '@/lib/utils/battle/log/lines';
 import { applyBonusActionUsed } from '@/lib/utils/battle/participant/helpers';
-import { refreshFromSource } from '@/lib/utils/battle/participant/refresh-from-source';
+import { refreshFromSource } from '@/lib/utils/battle/participant/sources/refresh-from-source';
 import type {
     BattleMutationContext,
     MutationResult,

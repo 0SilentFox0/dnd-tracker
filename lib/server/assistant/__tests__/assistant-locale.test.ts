@@ -1,16 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { getTranslator } from '@/lib/i18n/translator';
+import { getTranslator } from '@/lib/i18n/translate/translator';
 import { CAMPAIGN_ACTIONS } from '@/lib/server/assistant/actions/campaign';
-import { buildAssistantHandoff } from '@/lib/server/assistant/actions/handoffs';
+import { buildAssistantHandoff } from '@/lib/server/assistant/actions/handoff/handoffs';
 import type {
     AssistantCaller,
     AssistantWriteAction,
 } from '@/lib/server/assistant/types';
 import { runCampaignOperation } from '@/lib/server/campaigns/action-service';
-import { resolveAiOps } from '@/lib/utils/scenario/ai-ops';
+import { resolveAiOps } from '@/lib/utils/scenario/ai/ai-ops';
 
-vi.unmock('@/lib/i18n/translator');
+vi.unmock('@/lib/i18n/translate/translator');
 
 const h = vi.hoisted(() => ({
     campaign: { findUnique: vi.fn(), update: vi.fn(), delete: vi.fn() },

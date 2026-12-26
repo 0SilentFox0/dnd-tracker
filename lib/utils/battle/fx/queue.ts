@@ -3,7 +3,7 @@ import { takeNewActions } from './new-events';
 import type { SystemDice } from './system-dice';
 import type { FxSpec } from './types';
 
-import type { BattleAction } from '@/types/battle-actions';
+import type { BattleAction } from '@/types/battle/actions';
 
 export interface FxQueueState {
     log: BattleAction[] | null;

@@ -28,7 +28,7 @@ vi.mock('@/lib/server/campaigns/access', () => ({
             members: [{ role: mocks.role }],
         }),
 }));
-vi.mock('@/lib/server/campaigns/dashboard', () => ({
+vi.mock('@/lib/server/campaigns/pages/dashboard', () => ({
     readPlayerNavState: () => Promise.resolve({ hasWorld: false }),
 }));
 vi.mock('@/components/layout/CampaignRailFrame', () => ({
@@ -52,10 +52,10 @@ vi.mock('@/lib/server/systems/campaign-system', () => ({
         return Promise.resolve(key === null ? null : { key });
     },
 }));
-vi.mock('@/lib/i18n/request-locale', () => ({
+vi.mock('@/lib/i18n/locale/request-locale', () => ({
     getRequestLocale: () => Promise.resolve('en'),
 }));
-vi.mock('@/lib/i18n/translator', () => ({
+vi.mock('@/lib/i18n/translate/translator', () => ({
     getTranslator: () => Promise.resolve((key: string) => key),
 }));
 vi.mock('@/components/common/states', () => ({
@@ -63,7 +63,7 @@ vi.mock('@/components/common/states', () => ({
         <div data-testid="error-state">{error.message}</div>
     ),
 }));
-vi.mock('@/lib/i18n/extend-locale-scope', () => ({
+vi.mock('@/lib/i18n/scopes/extend-locale-scope', () => ({
     ExtendLocaleScope: ({
         children,
         namespaces,

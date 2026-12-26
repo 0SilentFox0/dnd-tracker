@@ -12,7 +12,7 @@ import {
 import { characterKeys } from '@/lib/hooks/characters/keys';
 import { useCrudMutation } from '@/lib/hooks/common';
 import { REFERENCE_STALE_MS } from '@/lib/providers/query-provider';
-import type { FeatEntry, FeatEntryForm } from '@/types/feats';
+import type { FeatEntry, FeatEntryForm } from '@/types/content/feats';
 
 const featDependentKeys = (campaignId: string) => [
     featKeys.list(campaignId),

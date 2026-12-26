@@ -9,7 +9,7 @@ import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import type { ContentImportState } from '@/lib/hooks/content-import';
 import { IMPORT_LIMITS, IMPORT_MODES } from '@/lib/utils/content/import';
-import type { ImportMode } from '@/types/content-import';
+import type { ImportMode } from '@/types/content/import';
 
 export function PreviewStep({ wizard }: { wizard: ContentImportState }) {
     const t = useTranslations('contentImport');

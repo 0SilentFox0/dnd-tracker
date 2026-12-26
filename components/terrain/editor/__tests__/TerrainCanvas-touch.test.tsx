@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TerrainCanvas } from '../TerrainCanvas';
 
 import type { TerrainViewport } from '@/lib/hooks/terrain';
-import { useTerrainViewport } from '@/lib/hooks/terrain/useTerrainViewport';
+import { useTerrainViewport } from '@/lib/hooks/terrain/render/useTerrainViewport';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 

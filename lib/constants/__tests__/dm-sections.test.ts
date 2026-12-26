@@ -5,7 +5,7 @@ import {
     dmSectionHref,
     dmSectionsFor,
     dmTilesFor,
-} from '@/lib/constants/campaigns';
+} from '@/lib/constants/campaign/campaigns';
 
 const paths = (s: { path: string }[]) => s.map((x) => x.path);
 

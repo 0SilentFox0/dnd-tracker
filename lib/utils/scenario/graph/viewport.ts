@@ -1,6 +1,6 @@
 import type { PositionedGraph } from './layout';
 
-import { type Camera, panCamera, type Point, toContent, zoomCamera } from '@/lib/utils/common/camera';
+import { type Camera, panCamera, type Point, toContent, zoomCamera } from '@/lib/utils/common/geometry/camera';
 
 /** The element the box is shown in, in screen px. */
 export interface Frame {

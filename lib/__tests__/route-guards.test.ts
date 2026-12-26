@@ -142,8 +142,8 @@ const POST = 'POST /api/campaigns/[id]/imagined';
 const IMPORTS = `
 import { NextResponse } from 'next/server';
 import { requireAuth, requireCampaignAccess, requireDM } from '@/lib/utils/api/api-auth';
-import { withAccess, withDM } from '@/lib/utils/api/as-dm';
-import { withBody, withUser } from '@/lib/utils/api/with-user';
+import { withAccess, withDM } from '@/lib/utils/api/access/as-dm';
+import { withBody, withUser } from '@/lib/utils/api/access/with-user';
 import { assertCampaignOwner } from '@/lib/server/campaigns/action-service/owner';
 import { prisma } from '@/lib/db';
 `;
@@ -269,7 +269,7 @@ describe('a route nobody wrote yet', () => {
             `
 import { runBattleMutation } from '@/lib/server/battles/run-mutation';
 import { operationRoute } from '@/lib/server/content/content-routes';
-import { CONTENT_OPERATIONS } from '@/lib/server/content/operations';
+import { CONTENT_OPERATIONS } from '@/lib/server/content/operations/operations';
 export { PUT } from '@/lib/server/characters/operations/notes';
 export { DELETE } from '@/lib/server/characters/operations/delete';
 export const GET = operationRoute(CONTENT_OPERATIONS['rules.get'], async () => new Response());

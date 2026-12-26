@@ -21,7 +21,7 @@ import { NewPasswordForm } from '@/components/auth/NewPasswordForm';
 import { PasswordInput } from '@/components/auth/PasswordInput';
 import { Button } from '@/components/ui/button';
 import { LabeledInput } from '@/components/ui/labeled-input';
-import { AFTER_SIGN_IN_PATH } from '@/lib/constants/auth';
+import { AFTER_SIGN_IN_PATH } from '@/lib/constants/platform/auth';
 import {
     useAuthUrlError,
     useEmailSignIn,
@@ -29,7 +29,7 @@ import {
     useRedirectIfSignedIn,
     useUpdatePassword,
 } from '@/lib/hooks/auth';
-import { emailSchema, signInSchema } from '@/lib/schemas/auth';
+import { emailSchema, signInSchema } from '@/lib/schemas/account/auth';
 import { authPathWithNext } from '@/lib/utils/auth';
 
 function SignInCard() {

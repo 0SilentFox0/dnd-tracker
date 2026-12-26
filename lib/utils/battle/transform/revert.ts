@@ -1,12 +1,12 @@
 import { CombatStatus } from '@/lib/constants/battle';
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import { applyRawDamage } from '@/lib/utils/abilities/engine/effects/hp';
 import { removeEffects } from '@/lib/utils/battle/conditions/query';
 import { isFallen } from '@/lib/utils/battle/grid/occupancy';
 import type { Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BattleParticipant } from '@/types/battle';
-import type { TransformState } from '@/types/battle-participant-state';
+import type { TransformState } from '@/types/battle/participant-state';
 import type { LogLine } from '@/types/text';
 
 export const transformKey = (castId: string) => `transform:${castId}`;

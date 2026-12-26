@@ -5,8 +5,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { accountKeys } from './keys';
 
 import { diceStyleApi } from '@/lib/api/dice-style';
-import { CLASSIC_DICE_STYLE } from '@/lib/constants/dice-style';
-import type { DiceStyle } from '@/types/dice-style';
+import { CLASSIC_DICE_STYLE } from '@/lib/constants/media/dice-style';
+import type { DiceStyle } from '@/types/media/dice-style';
 
 export function useDiceStyle() {
     const { data, isLoading } = useQuery({

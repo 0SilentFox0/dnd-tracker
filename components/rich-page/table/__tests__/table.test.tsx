@@ -16,7 +16,7 @@ import { TableInsertPicker } from '../TableInsertPicker';
 import { replaceTableNode } from '../write-back';
 
 import { RichTextEditor } from '@/components/scenario/editor/rich-text/RichTextEditor';
-import type { RichDoc, RichNode } from '@/types/scenario';
+import type { RichDoc, RichNode } from '@/types/campaign/scenario';
 
 afterEach(cleanup);
 

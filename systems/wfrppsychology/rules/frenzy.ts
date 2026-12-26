@@ -15,7 +15,7 @@ import {
 } from '@/systems/wfrp/rules/public';
 import { psychologyState } from '@/systems/wfrppsychology/rules/state';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, GridKind } from '@/types/battle-grid';
+import type { BattleMapConfig, GridKind } from '@/types/battle/grid';
 
 export const FRENZY_DAMAGE_BONUS = 1;
 

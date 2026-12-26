@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest';
 
 import { ParticipantSide } from '@/lib/constants/battle';
 import { placed } from '@/lib/utils/battle/__tests__/fixtures/placed';
-import { buildSpellPick } from '@/lib/utils/battle/flows/spell-flow';
+import { buildSpellPick } from '@/lib/utils/battle/flows/spell/flow';
 import { resolveSpellTargets } from '@/lib/utils/battle/spell/spell-targeting';
 import { resolveTargeting } from '@/lib/utils/battle/spell/targeting/values';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { SpellTargeting } from '@/lib/utils/spells/model/schema';
-import type { BookSpell } from '@/types/spells';
+import type { BookSpell } from '@/types/content/spells';
 
 const targeting: SpellTargeting = {
     kind: 'area',

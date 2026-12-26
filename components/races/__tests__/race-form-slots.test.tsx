@@ -6,7 +6,7 @@ import { RaceFormFields } from '@/components/races/RaceFormFields';
 import type { SystemHeroUi } from '@/components/systems/types';
 import { mockMatchMedia } from '@/components/ui/__tests__/match-media';
 import { ConfirmProvider } from '@/components/ui/confirm-dialog';
-import type { RaceFormData } from '@/types/races';
+import type { RaceFormData } from '@/types/content/races';
 
 const h = vi.hoisted(() => ({
     parts: undefined as SystemHeroUi['RaceFormTabs'],

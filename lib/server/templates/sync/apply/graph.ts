@@ -10,7 +10,7 @@ import {
     delegateOf,
     pick,
 } from '@/lib/server/templates/bundle';
-import { remapIds } from '@/lib/server/templates/remap-ids';
+import { remapIds } from '@/lib/server/templates/import/remap-ids';
 import { type SyncDb } from '@/lib/server/templates/sync/context';
 import { indexOf } from '@/lib/server/templates/sync/index';
 import { assertSrdNameReferences } from '@/lib/server/templates/sync/name-references';

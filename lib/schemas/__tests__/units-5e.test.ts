@@ -4,7 +4,7 @@ import {
     createUnitSchema,
     importUnitSchema,
     updateUnitSchema,
-} from '@/lib/schemas/units';
+} from '@/lib/schemas/content/units';
 
 describe('unit 5e fields', () => {
     it('create: дефолти HOMM', () => {

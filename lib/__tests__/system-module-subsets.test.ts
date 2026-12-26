@@ -4,7 +4,7 @@ import { assertMatrixCase } from './helpers/composition-matrix';
 import { realCompose } from './helpers/real-compose';
 
 import { kindOf, moduleMetaOf } from '@/lib/utils/rules/systems/catalog';
-import { validateComposition } from '@/lib/utils/rules/systems/compose';
+import { validateComposition } from '@/lib/utils/rules/systems/composition/compose';
 import { SYSTEM_META, type SystemMeta } from '@/lib/utils/rules/systems/meta';
 
 const METAS: readonly SystemMeta[] = SYSTEM_META;

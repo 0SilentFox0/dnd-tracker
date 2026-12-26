@@ -2,16 +2,16 @@ import { WORLD_TEXTURES } from '@/lib/constants/terrain/world-channels';
 import type { Program } from '@/lib/utils/canvas/gl';
 import { onChange } from '@/lib/utils/canvas/terrain/on-change';
 import type { TerrainFrame } from '@/lib/utils/canvas/terrain/renderer-types';
-import type { StampLayer } from '@/lib/utils/canvas/terrain/stamp-layer';
-import { type AutoScatter, createAutoScatter } from '@/lib/utils/canvas/terrain/world/auto-scatter';
-import { createGroundSampler, type GroundSampler } from '@/lib/utils/canvas/terrain/world/ground-sample';
+import type { StampLayer } from '@/lib/utils/canvas/terrain/stamps/layer';
 import { createWorldPass, type WorldPass } from '@/lib/utils/canvas/terrain/world/pass';
 import { createRiverLayer, type RiverLayer } from '@/lib/utils/canvas/terrain/world/river-layer';
 import { createRoadLayer, type RoadLayer } from '@/lib/utils/canvas/terrain/world/roads';
+import { type AutoScatter, createAutoScatter } from '@/lib/utils/canvas/terrain/world/scatter/auto-scatter';
+import { createGroundSampler, type GroundSampler } from '@/lib/utils/canvas/terrain/world/scatter/ground-sample';
 import type { DirtyRect } from '@/lib/utils/terrain/mask/brush';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import type { TerrainWorker } from '@/lib/workers/terrain-client';
-import type { AtlasTone, TerrainPath, TerrainScene } from '@/types/terrain';
+import type { AtlasTone, TerrainPath, TerrainScene } from '@/types/maps/terrain';
 
 const LIFT_UNIT = 5;
 

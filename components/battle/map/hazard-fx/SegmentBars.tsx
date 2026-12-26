@@ -1,7 +1,7 @@
 'use client';
 
 import { gridMetrics, gridOf, parseCellKey, UNIT } from '@/lib/utils/battle/grid';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 export type CellFilter = readonly (ReadonlySet<string> | null | undefined)[];
 

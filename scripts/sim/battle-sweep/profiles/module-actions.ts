@@ -4,10 +4,10 @@ import { SEEDED } from '../seeded-random';
 
 import '@/lib/server/systems/registry';
 import { prisma } from '@/lib/db';
-import { counterWindowSchema } from '@/lib/schemas/battles';
+import { counterWindowSchema } from '@/lib/schemas/battle/battles';
 import { createCounterWindowMutation } from '@/lib/server/battles/mutations/counter-window/counter-window-mutation';
-import { mutateSystemOperation } from '@/lib/server/battles/system-operations';
-import { storedColumnUpdate } from '@/lib/utils/rules/systems/stored-columns';
+import { mutateSystemOperation } from '@/lib/server/battles/operations/system-operations';
+import { storedColumnUpdate } from '@/lib/utils/rules/systems/columns/stored-columns';
 
 const ROLL = { serverRoll: true };
 

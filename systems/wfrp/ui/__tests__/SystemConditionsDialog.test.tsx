@@ -30,7 +30,7 @@ vi.mock('@/systems/wfrp/hooks/useMountedSwitch', () => ({
 import { SystemConditionsDialog } from '../SystemConditionsDialog';
 
 import { render } from '@/lib/i18n/test/render-uk';
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { applyWfrpConditionTo } from '@/systems/wfrp/rules/conditions/apply';
 

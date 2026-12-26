@@ -8,10 +8,10 @@ import {
     participant,
 } from '@/lib/server/battles/__tests__/mutations/fixtures';
 import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
-import { zoneCasterTurnStart } from '@/lib/utils/battle/spell/zone-schedule';
+import { zoneCasterTurnStart } from '@/lib/utils/battle/spell/zones/schedule';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const whirl = {
     id: 'w1',

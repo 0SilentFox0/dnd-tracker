@@ -3,7 +3,7 @@ import { buildBattleActionForCriticalFail } from './actions';
 import {
     applyCriticalEffect,
     type CritFlavor,
-} from '@/lib/utils/battle/attack/critical';
+} from '@/lib/utils/battle/attack/crit/critical';
 import { attackSourceOf } from '@/lib/utils/battle/attack/source';
 import {
     type ActionFlow,

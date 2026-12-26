@@ -1,4 +1,3 @@
-import { wfrpAttackFromProfile } from '../combat/extract-attacks';
 import type { WeaponProfile } from '../equipment/weapon-profile';
 import { breathBlastCells, breathRangeFt } from './breath';
 import {
@@ -10,6 +9,7 @@ import {
 
 import type { ExtractedAttack } from '@/lib/utils/battle/kit';
 import type { WfrpEffect } from '@/systems/wfrp/rules/ability-effects';
+import { wfrpAttackFromProfile } from '@/systems/wfrp/rules/combat/weapons/extract-attacks';
 
 type AttackEffect = Extract<WfrpEffect, { kind: 'wfrpAttack' }>;
 

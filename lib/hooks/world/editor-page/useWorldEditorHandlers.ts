@@ -4,7 +4,7 @@ import type { WorldEditorData } from './useWorldEditorData';
 import type { WorldEditorTools } from './useWorldEditorTools';
 import type { useWorldSelection } from './useWorldSelection';
 
-import type { MapPoint } from '@/types/world';
+import type { MapPoint } from '@/types/campaign/world';
 
 interface Options {
     data: WorldEditorData;

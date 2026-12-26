@@ -2,15 +2,15 @@ import type { Row } from './store';
 import type { ApplyFailure, Tx } from './types';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { DECK_TITLE_MAX, MAX_SLIDES_PER_DECK } from '@/lib/constants/show';
+import { DECK_TITLE_MAX, MAX_SLIDES_PER_DECK } from '@/lib/constants/media/show';
 import { type Locale } from '@/lib/i18n/config';
-import { getTranslator } from '@/lib/i18n/translator';
-import { slidesSchema } from '@/lib/schemas/show';
+import { getTranslator } from '@/lib/i18n/translate/translator';
+import { slidesSchema } from '@/lib/schemas/campaign/show';
 import { assertDeckRoom } from '@/lib/server/show/deck-room';
 import { toSlideDeck } from '@/lib/server/show/deck-store';
-import { toInputJson } from '@/lib/utils/common/json';
+import { toInputJson } from '@/lib/utils/common/records/json';
 import type { AddSlideAiOp } from '@/types/ai';
-import type { SlideDeck } from '@/types/show';
+import type { SlideDeck } from '@/types/media/show';
 
 export async function applySlideOps(
     tx: Tx,

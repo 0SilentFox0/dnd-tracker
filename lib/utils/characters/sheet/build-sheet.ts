@@ -1,16 +1,16 @@
 import { attackSheet } from './lines';
 
 import type { AbilityKey } from '@/lib/constants/abilities';
-import { ARTIFACT_GRID_9 } from '@/lib/constants/artifacts';
 import { CharacterStatus } from '@/lib/constants/characters';
-import { parseGoals } from '@/lib/schemas/character-goals';
-import { sheetInitiative } from '@/lib/utils/battle/turn/initiative';
+import { ARTIFACT_GRID_9 } from '@/lib/constants/content/artifacts';
+import { parseGoals } from '@/lib/schemas/characters/goals';
+import { sheetInitiative } from '@/lib/utils/battle/turn/initiative/initiative';
 import { characterBaseHp } from '@/lib/utils/characters/hero-hp';
 import { readResources } from '@/lib/utils/characters/resources/schema';
 import { sheetLineKey } from '@/lib/utils/characters/sheet/line-key';
 import { buildRestBlock } from '@/lib/utils/characters/sheet/rest-block';
 import { targetsOf } from '@/lib/utils/characters/sheet/targets';
-import { signed } from '@/lib/utils/common/format';
+import { signed } from '@/lib/utils/common/format/format';
 import type { Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { statColumnsOf } from '@/lib/utils/rules/systems/stats';
@@ -20,19 +20,19 @@ import type {
     SheetBlockPart,
 } from '@/lib/utils/rules/systems/types';
 import type { BattleParticipant } from '@/types/battle';
-import type { HeroRole } from '@/types/character-roster';
+import type { StoryChapter } from '@/types/campaign/scenario';
+import type { HeroClassEntry } from '@/types/characters/hero-classes';
+import type { HeroSelections } from '@/types/characters/hero-picks';
+import type { Picks } from '@/types/characters/picks';
+import type { HeroRole } from '@/types/characters/roster';
 import type {
     CharacterSheet,
     SheetArtifact,
     SheetEffectEntry,
-} from '@/types/character-sheet';
-import type { TokenColor } from '@/types/character-tokens';
-import type { FeatEntry } from '@/types/feats';
-import type { HeroClassEntry } from '@/types/hero-classes';
-import type { HeroSelections } from '@/types/hero-picks';
-import type { Picks } from '@/types/picks';
-import type { StoryChapter } from '@/types/scenario';
-import type { BookSpell } from '@/types/spells';
+} from '@/types/characters/sheet';
+import type { TokenColor } from '@/types/characters/tokens';
+import type { FeatEntry } from '@/types/content/feats';
+import type { BookSpell } from '@/types/content/spells';
 import type { TextRef } from '@/types/text';
 
 export interface SheetInput {

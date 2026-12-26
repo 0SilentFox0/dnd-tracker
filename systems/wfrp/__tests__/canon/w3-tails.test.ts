@@ -10,12 +10,12 @@ import {
 } from '@/lib/server/battles/__tests__/mutations/fixtures';
 import { RulesetSchema } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import { applyWfrpCrit } from '@/systems/wfrp/rules/combat/crit-effect';
+import { applyWfrpCrit } from '@/systems/wfrp/rules/combat/crit/effect';
 import {
     isRoundsFormula,
     resolveRounds,
     rollRoundsFormula,
-} from '@/systems/wfrp/rules/combat/rounds-formula';
+} from '@/systems/wfrp/rules/combat/crit/rounds-formula';
 import { WFRP_CONDITION_REGISTRY } from '@/systems/wfrp/rules/conditions/catalog';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { withWfrpState } from '@/systems/wfrp/rules/state';

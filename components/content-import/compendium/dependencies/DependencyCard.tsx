@@ -8,13 +8,13 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Disclosure } from '@/components/ui/disclosure';
 import { Label } from '@/components/ui/label';
 import type { CompendiumImportController } from '@/lib/hooks/compendium-import';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import {
     type CompendiumRef,
     withOverwrite,
 } from '@/lib/utils/compendium-import/bindings';
 import { kindLabel, summaryLines } from '@/lib/utils/compendium-import/labels';
-import type { CompendiumGraphRow } from '@/types/compendium-import';
+import type { CompendiumGraphRow } from '@/types/content/compendium-import';
 
 export function DependencyCard({
     row,

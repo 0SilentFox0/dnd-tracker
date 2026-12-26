@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Namespace } from '../config';
-import { loadMessages } from '../messages';
-import { CAMPAIGN_BASE, type RouteKey, routeNamespaces } from '../route-scopes';
-import { ROOT_NAMESPACES } from '../scopes';
 import { routeGraph } from '../test/route-namespaces';
 import { isExempt } from '../test/route-scope-allow';
+
+import { loadMessages } from '@/lib/i18n/scopes/messages';
+import { CAMPAIGN_BASE, type RouteKey, routeNamespaces } from '@/lib/i18n/scopes/route-scopes';
+import { ROOT_NAMESPACES } from '@/lib/i18n/scopes/scopes';
 
 const BASE = 'app/(app)/campaigns/[id]/dm';
 

@@ -1,4 +1,4 @@
-import { discardWorldUploadHandler } from '@/lib/server/world/upload-handler';
+import { discardWorldUploadHandler } from '@/lib/server/world/location/upload-handler';
 
 export async function POST(
     req: Request,

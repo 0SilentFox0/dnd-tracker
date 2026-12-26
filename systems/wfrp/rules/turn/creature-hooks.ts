@@ -1,5 +1,3 @@
-import { inflictWounds } from '../combat/direct-damage';
-import { engagedFoes, engagementJournal } from '../combat/engagement';
 import { editionOf } from '../edition';
 import { SWARM_ENGAGED_WOUNDS } from '../traits/constants';
 import { hasRegenerate, isSwarm } from '../traits/creature';
@@ -12,6 +10,8 @@ import type {
     TurnHook,
     TurnStartCtx,
 } from '@/lib/utils/rules/systems/types';
+import { inflictWounds } from '@/systems/wfrp/rules/combat/damage/direct-damage';
+import { engagedFoes, engagementJournal } from '@/systems/wfrp/rules/combat/movement/engagement';
 import type { LogLine } from '@/types/text';
 
 const REGEN_DIE = 10;

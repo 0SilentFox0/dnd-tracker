@@ -9,7 +9,7 @@ import {
     playedLookup,
     revealTargets,
 } from '@/lib/utils/scenario/reveal';
-import type { StoryChapter } from '@/types/scenario';
+import type { StoryChapter } from '@/types/campaign/scenario';
 
 export async function loadStoryChapters(
     characterId: string,

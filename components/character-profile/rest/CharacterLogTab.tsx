@@ -9,8 +9,8 @@ import { HudSection } from '@/components/hud/form';
 import { Button } from '@/components/ui/button';
 import { useCampaignRules } from '@/lib/hooks/campaigns';
 import { useCharacterLog } from '@/lib/hooks/characters';
-import { useText } from '@/lib/i18n/use-text';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useText } from '@/lib/i18n/react/use-text';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { describeCharacterLog } from '@/lib/utils/characters/resources/describe-log';
 
 const LOG_DATE = {

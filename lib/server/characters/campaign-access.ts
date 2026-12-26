@@ -2,14 +2,14 @@ import { NextResponse } from 'next/server';
 
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import type { Actor } from '@/lib/utils/api/actor';
+import type { Actor } from '@/lib/utils/api/access/actor';
 import {
     type CampaignAccessResult,
     membershipAccess,
     requireCampaignAccess,
     requireDM,
 } from '@/lib/utils/api/api-auth';
-import { errorResponse } from '@/lib/utils/api/api-response';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
 
 /** Resolve actual membership and rules for actor calls; session paths retain their existing auth. */
 export async function operationAccess(

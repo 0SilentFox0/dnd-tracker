@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { caster } from './fixtures';
 
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import { mulberry32 } from '@/lib/utils/common/rng';
 import { RulesetSchema } from '@/lib/utils/rules/schema';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
@@ -12,7 +12,7 @@ import type {
     SpellMagicKind,
 } from '@/lib/utils/spells/model/schema';
 import { applyWfrpConditionTo } from '@/systems/wfrp/rules/conditions/apply';
-import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune';
+import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune/fortune';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { ACTION_SLOT } from '@/systems/wfrp/rules/slots';
 import { WFRP_TESTED_MAGIC } from '@/systems/wfrpmagic/rules';

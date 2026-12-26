@@ -1,5 +1,5 @@
 import { stampVariants } from '@/lib/constants/terrain/stamps';
-import type { AtlasTone, StampLook, TerrainStyle } from '@/types/terrain';
+import type { AtlasTone, StampLook, TerrainStyle } from '@/types/maps/terrain';
 
 export const forestSprite = (style: TerrainStyle): string | undefined => stampVariants(style, 'wm-forest-clump')[0];
 

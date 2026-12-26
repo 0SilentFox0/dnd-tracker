@@ -2,7 +2,7 @@
 
 import type { CSSProperties } from 'react';
 
-import { useText } from '@/lib/i18n/use-text';
+import { useText } from '@/lib/i18n/react/use-text';
 import { fitLabelSize } from '@/lib/utils/battle/hud/fit-label';
 import type { BattleParticipant } from '@/types/battle';
 import type { TextRef } from '@/types/text';

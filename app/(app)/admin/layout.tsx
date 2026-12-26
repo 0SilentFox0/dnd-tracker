@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 import { AdminShell } from '@/components/admin/AdminShell';
-import { LocaleScope } from '@/lib/i18n/locale-scope';
+import { LocaleScope } from '@/lib/i18n/scopes/locale-scope';
 import { assertAdmin } from '@/lib/server/admin/page-guard';
 
 export const metadata: Metadata = {

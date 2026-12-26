@@ -14,7 +14,7 @@ vi.mock('next/server', async (orig) => ({
     after: (fn: () => unknown) => void fn(),
 }));
 vi.mock('@/lib/utils/api/api-auth', () => ({ requireDM: mocks.requireDM }));
-vi.mock('@/lib/utils/api/rate-limit', async (orig) => ({
+vi.mock('@/lib/utils/api/request/rate-limit', async (orig) => ({
     ...(await orig<object>()),
     checkRateLimit: mocks.checkRateLimit,
 }));
@@ -30,7 +30,7 @@ import { commandShow } from '../show-handler';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { ContentError } from '@/lib/server/content/errors';
-import type { ShowState } from '@/types/show';
+import type { ShowState } from '@/types/media/show';
 
 const prev: ShowState = {
     deckId: 'd1',

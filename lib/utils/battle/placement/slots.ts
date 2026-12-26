@@ -3,10 +3,10 @@ import {
     ParticipantSourceType,
     type ParticipantSourceTypeValue,
 } from '@/lib/constants/battle';
-import { isReservedSlot } from '@/lib/utils/battle/participant/reserve';
-import { instancesAbove } from '@/lib/utils/battle/participant/setup-instances';
+import { isReservedSlot } from '@/lib/utils/battle/participant/presence/reserve';
+import { instancesAbove } from '@/lib/utils/battle/participant/presence/setup-instances';
 import type { BattlePreparationParticipant } from '@/types/battle';
-import type { GridPoint } from '@/types/battle-grid';
+import type { GridPoint } from '@/types/battle/grid';
 
 export interface StartSlot {
     key: string;

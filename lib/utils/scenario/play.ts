@@ -1,12 +1,12 @@
 import { BattleStatus } from '@/lib/constants/battle';
-import type { BattleBrief } from '@/types/battle-actions';
+import type { BattleBrief } from '@/types/battle/actions';
 import type {
     ScenarioContent,
     ScenarioMarkerRef,
     ScenarioRow,
     ScenarioSection,
-} from '@/types/scenario';
-import type { ShowState, Slide } from '@/types/show';
+} from '@/types/campaign/scenario';
+import type { ShowState, Slide } from '@/types/media/show';
 
 export type RowSlideState =
     | { kind: 'none' }

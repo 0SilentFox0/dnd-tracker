@@ -4,15 +4,15 @@ import { useMemo } from 'react';
 
 import { useArtifactRows } from './useArtifacts';
 
-import { ARTIFACT_SLOT_VALUES } from '@/lib/constants/artifacts';
+import { ARTIFACT_SLOT_VALUES } from '@/lib/constants/content/artifacts';
 import { useSearch } from '@/lib/hooks/common';
 import { artifactCatalogStats } from '@/lib/utils/artifacts/catalog-stats';
-import { matchesQuery } from '@/lib/utils/common/text-search';
+import { matchesQuery } from '@/lib/utils/common/format/text-search';
 import type {
     ArtifactCardData,
     ArtifactListRow,
     ItemGroupsView,
-} from '@/types/artifacts';
+} from '@/types/content/artifacts';
 
 const EMPTY_ARTIFACTS: ArtifactListRow[] = [];
 

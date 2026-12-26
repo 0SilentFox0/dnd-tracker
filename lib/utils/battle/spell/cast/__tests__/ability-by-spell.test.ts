@@ -6,7 +6,7 @@ import {
     seq,
 } from '@/lib/utils/abilities/__tests__/fixtures';
 import { castSpell } from '@/lib/utils/battle/spell';
-import { castingAbilityOf, spellSaveDc } from '@/lib/utils/battle/spell/save-dc';
+import { castingAbilityOf, spellSaveDc } from '@/lib/utils/battle/spell/numbers/save-dc';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleParticipant } from '@/types/battle';

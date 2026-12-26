@@ -8,7 +8,7 @@ import { commitPlacement } from '@/lib/utils/terrain/settlement/edit/gates';
 import { PALETTE_FLAGS } from '@/lib/utils/terrain/settlement/edit/palette';
 import { validate } from '@/lib/utils/terrain/settlement/edit/validate';
 import { mulberry32 } from '@/lib/utils/terrain/settlement/rng';
-import type { Pt, Settlement } from '@/types/terrain';
+import type { Pt, Settlement } from '@/types/maps/terrain';
 
 const CLICK_SLOP = 8;
 

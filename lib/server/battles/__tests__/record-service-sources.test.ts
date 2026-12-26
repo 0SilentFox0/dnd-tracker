@@ -16,15 +16,15 @@ vi.mock('@/lib/db', () => ({
         },
     },
 }));
-vi.mock('@/lib/server/battles/participant-sources', async (orig) => ({
+vi.mock('@/lib/server/battles/record/participant-sources', async (orig) => ({
     ...(await orig<
-        typeof import('@/lib/server/battles/participant-sources')
+        typeof import('@/lib/server/battles/record/participant-sources')
     >()),
     assertParticipantSources: mocks.assert,
 }));
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { writeBattleRecord } from '@/lib/server/battles/record-service';
+import { writeBattleRecord } from '@/lib/server/battles/record/service';
 import { ContentError } from '@/lib/server/content/errors';
 
 const participants = [{ id: 'foreign', type: 'character', side: 'ally' }];

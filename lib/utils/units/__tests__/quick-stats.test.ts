@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { planQuickStatUpdate } from '@/lib/utils/units/quick-stats';
-import type { Unit } from '@/types/units';
+import type { Unit } from '@/types/content/units';
 
 const unit = {
     id: 'u1',

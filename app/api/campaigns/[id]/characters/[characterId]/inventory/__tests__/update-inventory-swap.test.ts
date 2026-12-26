@@ -33,7 +33,7 @@ vi.mock('@/lib/utils/api/api-auth', () => ({
         campaign: { rules: { system: { key: 'homm' } } },
     })),
 }));
-vi.mock('@/lib/utils/api/load-owned', () => ({
+vi.mock('@/lib/utils/api/access/load-owned', () => ({
     loadOwned: vi.fn(async () => ({ id: 'c' })),
 }));
 

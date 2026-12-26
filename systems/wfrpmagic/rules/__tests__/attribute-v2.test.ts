@@ -15,8 +15,8 @@ import {
 } from '@/systems/wfrp/rules/conditions/spell-rules';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { wfrpState } from '@/systems/wfrp/rules/state';
-import { wfrpLoreAttribute } from '@/systems/wfrpmagic/rules/attribute';
-import { applyWfrpCleanse } from '@/systems/wfrpmagic/rules/cleanse';
+import { wfrpLoreAttribute } from '@/systems/wfrpmagic/rules/attribute/attribute';
+import { applyWfrpCleanse } from '@/systems/wfrpmagic/rules/attribute/cleanse';
 import type { BattleParticipant } from '@/types/battle';
 
 const HIGH = () => 0.989;

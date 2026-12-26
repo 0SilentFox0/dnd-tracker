@@ -7,10 +7,10 @@ import { CharacterLogTab } from '../CharacterLogTab';
 
 import { ProfileProvider } from '@/components/character-profile/ProfileContext';
 import type { Namespace } from '@/lib/i18n/config';
-import { loadMessages } from '@/lib/i18n/messages';
+import { loadMessages } from '@/lib/i18n/scopes/messages';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import type { CharacterSheet } from '@/types/character-sheet';
+import type { CharacterSheet } from '@/types/characters/sheet';
 
 enableRealIntl();
 

@@ -2,7 +2,7 @@ import { LOCALIZED, NEUTRAL } from './kinds';
 import type { Pair, PerField } from './types';
 
 import type { Locale } from '@/lib/i18n/config';
-import type { ImportKind, ImportSpec } from '@/types/content-import';
+import type { ImportKind, ImportSpec } from '@/types/content/import';
 
 export { FIELD_ALIASES } from './kinds';
 

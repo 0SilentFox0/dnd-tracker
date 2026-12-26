@@ -5,7 +5,7 @@ import type {
     ImportMode,
     ImportRecord,
     ImportReport,
-} from '@/types/content-import';
+} from '@/types/content/import';
 
 export const importContentRows = (
     campaignId: string,

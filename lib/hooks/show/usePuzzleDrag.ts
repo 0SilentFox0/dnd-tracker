@@ -17,7 +17,7 @@ import type { PuzzleControl } from './usePuzzleControl';
 
 import { dropAction } from '@/lib/utils/puzzle/drop-action';
 import { isHeldByOther } from '@/lib/utils/puzzle/hold';
-import type { PuzzleSpec, PuzzleState } from '@/types/show';
+import type { PuzzleSpec, PuzzleState } from '@/types/media/show';
 
 export type { DragState };
 

@@ -7,7 +7,7 @@ import { SummaryStep } from '../system/SummaryStep';
 import '@/components/ui/__tests__/match-media';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
-import type { CompositionPreview } from '@/lib/utils/rules/systems/preview';
+import type { CompositionPreview } from '@/lib/utils/rules/systems/composition/preview';
 
 enableRealIntl();
 

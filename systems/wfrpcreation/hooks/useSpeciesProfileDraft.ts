@@ -7,7 +7,7 @@ import { useRaceProfiles, useSaveRaceProfile } from './useRaceProfiles';
 
 import { useContentSave, useUnsavedChangesGuard } from '@/lib/hooks/common';
 import { fieldFingerprint } from '@/lib/hooks/systems-kit';
-import { jsonEqual } from '@/lib/utils/common/stable-stringify';
+import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
 import { parseProfile } from '@/systems/wfrp/rules/public';
 import type { SpeciesProfile } from '@/systems/wfrpcreation/rules';
 

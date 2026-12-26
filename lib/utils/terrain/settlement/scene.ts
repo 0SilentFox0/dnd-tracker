@@ -1,7 +1,7 @@
 import { DEFAULT_SETTLEMENT_LOOK, protoType, SETTLEMENT_SIZES, type SettlementSizeId } from '@/lib/constants/terrain/settlement';
 import { emptyScene } from '@/lib/utils/terrain/scene';
 import { hashSeed, makeNoise, mulberry32, type ProtoNoise } from '@/lib/utils/terrain/settlement/rng';
-import type { Pt, Settlement, SettlementCoast, SettlementKind, TerrainScene } from '@/types/terrain';
+import type { Pt, Settlement, SettlementCoast, SettlementKind, TerrainScene } from '@/types/maps/terrain';
 
 export function settlementSize(
     choice: SettlementSizeId,

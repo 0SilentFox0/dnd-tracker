@@ -6,13 +6,13 @@ import {
     resolved,
     seq,
 } from '@/lib/utils/abilities/__tests__/fixtures';
-import { resolveAmount } from '@/lib/utils/abilities/engine/core/amount';
-import { resolveTargetIds } from '@/lib/utils/abilities/engine/core/targets';
+import { resolveAmount } from '@/lib/utils/abilities/engine/core/formula/amount';
+import { resolveTargetIds } from '@/lib/utils/abilities/engine/core/run/targets';
 import {
     recordUse,
     resetUsage,
     withinLimits,
-} from '@/lib/utils/abilities/engine/core/usage';
+} from '@/lib/utils/abilities/engine/core/run/usage';
 import { applyRawDamage } from '@/lib/utils/abilities/engine/effects/hp';
 import { upsertTimedEffect } from '@/lib/utils/abilities/engine/effects/timed-effects';
 import { rollDice } from '@/lib/utils/common/dice';

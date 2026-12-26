@@ -13,7 +13,7 @@ import type {
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { BattleRuleError } from '@/lib/utils/battle/store';
 import type { MapFogData } from '@/types/api';
-import type { FogState } from '@/types/battle-grid';
+import type { FogState } from '@/types/battle/grid';
 
 export function mapFogMutation(
     ctx: BattleMutationContext,

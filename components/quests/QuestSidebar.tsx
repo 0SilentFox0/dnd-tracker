@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { QuestListItem } from './QuestListItem';
 
 import { SearchInput } from '@/components/common/fields/SearchInput';
-import type { QuestView } from '@/types/quests';
+import type { QuestView } from '@/types/campaign/quests';
 
 export function QuestSidebar({
     search,

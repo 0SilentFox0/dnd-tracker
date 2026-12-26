@@ -12,12 +12,12 @@ import {
 import { HUD_SURFACE, HudButton } from '@/components/hud';
 import { systemUiByKey } from '@/components/systems';
 import { useActionResult, useBattleRules } from '@/lib/hooks/battle';
-import { dynamicTextRef } from '@/lib/i18n/text-ref';
-import { useText } from '@/lib/i18n/use-text';
+import { useText } from '@/lib/i18n/react/use-text';
+import { dynamicTextRef } from '@/lib/i18n/translate/text-ref';
 import { cn } from '@/lib/utils';
 import { ruleSystemByKey } from '@/lib/utils/rules/systems';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
-import type { ActionResultFx } from '@/types/battle-scene';
+import type { ActionResultFx } from '@/types/battle/scene';
 
 const TONE = {
     hit: 'text-[#e9705a]',

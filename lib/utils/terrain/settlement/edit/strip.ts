@@ -1,5 +1,5 @@
 import { CLEARED } from '@/lib/utils/terrain/generate/settlement';
-import type { Settlement } from '@/types/terrain';
+import type { Settlement } from '@/types/maps/terrain';
 
 const USER_KEYS = ['utowers', 'uwalls', 'ugates', 'uyards', 'uplazas', 'ubaileys'] as const;
 

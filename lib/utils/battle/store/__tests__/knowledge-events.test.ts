@@ -9,7 +9,7 @@ import type { BattleDb } from '@/lib/utils/battle/store/types';
 import {
     KNOWLEDGE_EVENT_TYPES,
     summarizeKnowledge,
-} from '@/lib/utils/battle/view/knowledge';
+} from '@/lib/utils/battle/view/redaction/knowledge';
 
 type Row = {
     seq: number;

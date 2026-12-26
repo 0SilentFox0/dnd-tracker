@@ -134,7 +134,7 @@ describe('background choices', () => {
     });
 });
 
-import { choiceSelections } from '@/systems/d20/rules/choices/selections';
+import { choiceSelections } from '@/systems/d20/rules/choices/selections/selections';
 it('emits background skill, tool and origin feat without copying character feats', () => {
     const result = choiceSelections({
         race: null,

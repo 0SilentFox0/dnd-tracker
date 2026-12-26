@@ -11,7 +11,7 @@ import {
     updatePreset,
 } from '@/lib/api/sound-library';
 import { isLastInScope, useCrudMutation } from '@/lib/hooks/common';
-import type { SoundLibrary } from '@/types/soundboard';
+import type { SoundLibrary } from '@/types/media/soundboard';
 
 const PRESET_SCOPE = 'sound-presets';
 

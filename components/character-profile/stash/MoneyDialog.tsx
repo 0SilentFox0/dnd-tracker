@@ -9,12 +9,12 @@ import { AmountFields } from './AmountFields';
 import { FormDialog } from '@/components/common/dialogs/FormDialog';
 import { Input } from '@/components/ui/input';
 import { FormField } from '@/components/ui/labeled-input';
-import { type Coin, COINS } from '@/lib/constants/inventory';
+import { type Coin, COINS } from '@/lib/constants/characters/inventory';
 import { useStashAction } from '@/lib/hooks/characters';
 import { useDialogSession, useNotify } from '@/lib/hooks/common';
 import type { CurrencyView } from '@/lib/hooks/systems';
-import { changedFields } from '@/lib/utils/common/changed-fields';
-import type { MoneyMode, Purse } from '@/types/inventory';
+import { changedFields } from '@/lib/utils/common/records/changed-fields';
+import type { MoneyMode, Purse } from '@/types/characters/inventory';
 
 interface MoneyDialogProps {
     mode: MoneyMode;

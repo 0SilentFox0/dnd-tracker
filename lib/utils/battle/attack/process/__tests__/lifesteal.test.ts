@@ -12,7 +12,7 @@ import {
     seq,
 } from '@/lib/utils/abilities/__tests__/fixtures';
 import { processAttack } from '@/lib/utils/battle/attack/process';
-import { applyVampirism } from '@/lib/utils/battle/attack/process/hit-effects';
+import { applyVampirism } from '@/lib/utils/battle/attack/process/hit/effects';
 import { castSpell } from '@/lib/utils/battle/spell';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { initialRules } from '@/lib/utils/rules/initial-rules';

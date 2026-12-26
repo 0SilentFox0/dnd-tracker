@@ -6,7 +6,7 @@ import {
     type TalentStats,
 } from './keys';
 
-import { isRecord } from '@/lib/utils/common/is-record';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 
 export type TalentFeats = ReadonlyMap<string, { abilities?: unknown }>;
 

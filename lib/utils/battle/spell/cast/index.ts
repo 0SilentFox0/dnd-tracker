@@ -1,19 +1,19 @@
-import { buildCastState } from '@/lib/utils/battle/spell/cast/build-state';
-import { completeCast } from '@/lib/utils/battle/spell/cast/complete-cast';
 import { expandChosen } from '@/lib/utils/battle/spell/cast/effect-queries';
-import { initCast } from '@/lib/utils/battle/spell/cast/init-cast';
+import type { ChosenSpell } from '@/lib/utils/battle/spell/cast/state';
+import { buildCastState } from '@/lib/utils/battle/spell/cast/steps/build-state';
+import { completeCast } from '@/lib/utils/battle/spell/cast/steps/complete-cast';
+import { initCast } from '@/lib/utils/battle/spell/cast/steps/init-cast';
 import {
     castCostOf,
     refuseIfUnpayable,
-} from '@/lib/utils/battle/spell/cast/pay-cost';
-import { prepareCastTest } from '@/lib/utils/battle/spell/cast/prepare-cast-test';
+} from '@/lib/utils/battle/spell/cast/steps/pay-cost';
+import { prepareCastTest } from '@/lib/utils/battle/spell/cast/steps/prepare-cast-test';
 import {
     refuseManual,
     refuseSystemMismatch,
-} from '@/lib/utils/battle/spell/cast/refusals';
-import type { ChosenSpell } from '@/lib/utils/battle/spell/cast/state';
-import { testedResolutionOk } from '@/lib/utils/battle/spell/cast/tested-resolution';
-import { castUtility } from '@/lib/utils/battle/spell/cast/utility';
+} from '@/lib/utils/battle/spell/cast/steps/refusals';
+import { testedResolutionOk } from '@/lib/utils/battle/spell/cast/steps/tested-resolution';
+import { castUtility } from '@/lib/utils/battle/spell/cast/steps/utility';
 import { resolveTargeting } from '@/lib/utils/battle/spell/targeting/values';
 import type {
     CastSpellParams,
@@ -22,7 +22,7 @@ import type {
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { isUtilitySpell } from '@/lib/utils/spells/model/execution';
 
-export { effectRounds } from '@/lib/utils/battle/spell/cast/begin-sustain';
+export { effectRounds } from '@/lib/utils/battle/spell/cast/steps/begin-sustain';
 
 export function castSpell(params: CastSpellParams): CastSpellResult {
     const { spell: source } = params;

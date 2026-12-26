@@ -8,7 +8,7 @@ import { HudButton } from '@/components/hud';
 import { SessionsPanel } from '@/components/world/travel/SessionsPanel';
 import { TravelPanel } from '@/components/world/travel/TravelPanel';
 import type { TravelMoved } from '@/lib/hooks/world';
-import type { WorldMapDetail } from '@/types/world';
+import type { WorldMapDetail } from '@/types/campaign/world';
 
 export function EditorTravelPanel({
     page,

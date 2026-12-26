@@ -7,7 +7,7 @@ import { ChevronLeft, Pencil } from 'lucide-react';
 import { HudPill } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
 import { useCanEditContent } from '@/lib/hooks/common';
-import type { UnitPageModel } from '@/lib/utils/units/page-model';
+import type { UnitPageModel } from '@/lib/utils/units/view/page-model';
 
 export function UnitPageTop({
     model,

@@ -3,7 +3,7 @@ import {
     COMPENDIUM_LIMITS,
     COMPENDIUM_MATERIAL_KINDS,
     type JsonRecord,
-} from '@/lib/constants/compendium-import';
+} from '@/lib/constants/content/compendium-import';
 import { moduleVocab } from '@/lib/utils/rules/systems/vocab';
 
 const WORDS = moduleVocab('compendiumKinds');

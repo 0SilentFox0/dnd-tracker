@@ -18,9 +18,9 @@ import {
     type StashResult,
 } from './stash-result';
 
-import { InventoryLogKind } from '@/lib/constants/inventory';
+import { InventoryLogKind } from '@/lib/constants/characters/inventory';
 import { clamp } from '@/lib/utils/common/clamp';
-import type { Purse, SpecialItem, StashState } from '@/types/inventory';
+import type { Purse, SpecialItem, StashState } from '@/types/characters/inventory';
 
 const INT4_MAX = 2_147_483_647;
 

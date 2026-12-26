@@ -5,8 +5,8 @@ import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 
 const getTranslator = async (locale: 'uk' | 'en') =>
     (
-        await vi.importActual<typeof import('@/lib/i18n/translator')>(
-            '@/lib/i18n/translator'
+        await vi.importActual<typeof import('@/lib/i18n/translate/translator')>(
+            '@/lib/i18n/translate/translator'
         )
     ).getTranslator(locale);
 

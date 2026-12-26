@@ -8,8 +8,8 @@ import { LayerRow } from './LayerRow';
 import { useNotify } from '@/lib/hooks/common';
 import { type LayerEditing, useShowMediaSearch } from '@/lib/hooks/show';
 import { bucketOf } from '@/lib/utils/show/layers/draft-layers';
-import type { Slide } from '@/types/show';
-import type { SlideLayer } from '@/types/show-layers';
+import type { Slide } from '@/types/media/show';
+import type { SlideLayer } from '@/types/media/show-layers';
 
 const GROUPS = [
     { bucket: 6, title: 'groupReveals' },

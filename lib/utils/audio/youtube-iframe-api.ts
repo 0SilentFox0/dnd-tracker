@@ -1,4 +1,4 @@
-import { YOUTUBE_IFRAME_API_SRC } from '@/lib/constants/music';
+import { YOUTUBE_IFRAME_API_SRC } from '@/lib/constants/media/music';
 
 export interface YtPlayer {
     playVideo(): void;

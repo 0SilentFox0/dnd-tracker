@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { buildGraphList } from '@/lib/utils/scenario/graph/list';
 import { defaultFilters } from '@/lib/utils/scenario/graph/model';
-import type { MentionType, ScenarioIndex } from '@/types/scenario';
+import type { MentionType, ScenarioIndex } from '@/types/campaign/scenario';
 
 const entity = (
     type: MentionType,

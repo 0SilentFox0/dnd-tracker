@@ -5,15 +5,15 @@ import { describe, expect, it } from 'vitest';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { castSpell } from '@/lib/utils/battle/spell';
-import { casterSpellDice } from '@/lib/utils/battle/spell/caster-dice';
-import { withInlineDefinition } from '@/lib/utils/battle/spell/inline-grant';
-import { fireZoneTrigger } from '@/lib/utils/battle/spell/zone-fire';
-import { spellZoneHazard } from '@/lib/utils/battle/spell/zone-hazard';
+import { casterSpellDice } from '@/lib/utils/battle/spell/numbers/caster-dice';
+import { withInlineDefinition } from '@/lib/utils/battle/spell/source/inline-grant';
+import { fireZoneTrigger } from '@/lib/utils/battle/spell/zones/fire';
+import { spellZoneHazard } from '@/lib/utils/battle/spell/zones/hazard';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { RulesetSchema } from '@/lib/utils/rules/schema';
 import { readSpellDefinition } from '@/lib/utils/spells/model/read';
 import type { BattleParticipant, SpellGrant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const packFile = (name: string): unknown =>
     JSON.parse(

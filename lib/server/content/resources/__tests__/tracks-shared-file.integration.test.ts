@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 const files = vi.hoisted(() => ({ remove: vi.fn() }));
 
 vi.mock('next/server', () => ({ after: (fn: () => unknown) => void fn() }));
-vi.mock('@/lib/supabase/battle-music-storage', () => ({
+vi.mock('@/lib/supabase/storage/battle-music-storage', () => ({
     removeTrackFile: files.remove,
     trackPathOwnedBy: (path: string, owner: string) =>
         path.startsWith(`${owner}/`),

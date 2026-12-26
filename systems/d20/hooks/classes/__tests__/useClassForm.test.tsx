@@ -13,7 +13,7 @@ const mutate = vi.fn();
 const navigateFresh = vi.fn();
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
-vi.mock('@/lib/hooks/common/useConfirm', () => ({
+vi.mock('@/lib/hooks/common/confirm/useConfirm', () => ({
     useConfirm: () => vi.fn(),
 }));
 vi.mock('@/lib/hooks/common', async (importOriginal) => ({

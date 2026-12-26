@@ -6,12 +6,12 @@ import { bookExample } from './book-example';
 
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { RulesetSchema } from '@/lib/utils/rules/schema';
-import { applyWfrpCrit } from '@/systems/wfrp/rules/combat/crit-effect';
-import { rollCrit } from '@/systems/wfrp/rules/combat/crit-table';
+import { applyWfrpCrit } from '@/systems/wfrp/rules/combat/crit/effect';
 import {
     resolveRounds,
     rollRoundsFormula,
-} from '@/systems/wfrp/rules/combat/rounds-formula';
+} from '@/systems/wfrp/rules/combat/crit/rounds-formula';
+import { rollCrit } from '@/systems/wfrp/rules/combat/crit/table';
 import { conditionLevel } from '@/systems/wfrp/rules/conditions/levels';
 import { EDITION_PROFILES } from '@/systems/wfrp/rules/edition/profiles';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';

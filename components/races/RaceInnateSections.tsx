@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl';
 
-import { EntityIcon } from '@/components/common/entity/EntityIcon';
-import type { RacePassiveAbility } from '@/types/races';
+import { EntityIcon } from '@/components/common/entity/images/EntityIcon';
+import type { RacePassiveAbility } from '@/types/content/races';
 
 function Described({
     title,

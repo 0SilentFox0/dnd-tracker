@@ -12,11 +12,11 @@ import {
     useFormGuard,
     useNavigateFresh,
 } from '@/lib/hooks/common';
-import { jsonEqual } from '@/lib/utils/common/stable-stringify';
+import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
 import { editPatch } from '@/lib/utils/content/edit-patch';
 import { buildFeatPayload } from '@/lib/utils/feats/form';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import type { FeatEntryForm } from '@/types/feats';
+import type { FeatEntryForm } from '@/types/content/feats';
 
 export function useFeatForm(
     campaignId: string,

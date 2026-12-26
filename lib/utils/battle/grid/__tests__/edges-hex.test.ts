@@ -1,10 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { canonicalEdge } from '../edge-keys';
-import { cellsConnected, edgeBlocks } from '../edges';
-import { canStep, wallSet } from '../walls';
-
 import { testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
+import { canonicalEdge } from '@/lib/utils/battle/grid/obstacles/edge-keys';
+import { cellsConnected, edgeBlocks } from '@/lib/utils/battle/grid/obstacles/edges';
+import { canStep, wallSet } from '@/lib/utils/battle/grid/obstacles/walls';
 
 const at = (x: number, y: number) => ({ x, y });
 

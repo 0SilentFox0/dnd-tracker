@@ -8,7 +8,7 @@ import { SummonStatFields } from './summon/SummonStatFields';
 
 import { AbilityListEditor } from '@/components/abilities/editor/AbilityListEditor';
 import { useAbilityEditor } from '@/components/abilities/editor/editor-context';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { pruneEmpty } from '@/lib/utils/spells/editor/spell-only';
 import { SUMMON_INLINE_SIZES } from '@/lib/utils/spells/model/schema';
 

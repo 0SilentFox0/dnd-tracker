@@ -14,9 +14,9 @@ import { MENTION_SUGGESTION_KEY } from './mention-suggestion';
 import {
     type AutoMentionIndex,
     findAutoMentionAtEnd,
-} from '@/lib/utils/scenario/auto-mentions';
-import { UNTAGGABLE_MARKS } from '@/lib/utils/scenario/wrap-mentions';
-import type { MentionOption } from '@/types/scenario';
+} from '@/lib/utils/scenario/mentions/auto-mentions';
+import { UNTAGGABLE_MARKS } from '@/lib/utils/scenario/mentions/wrap-mentions';
+import type { MentionOption } from '@/types/campaign/scenario';
 
 type GetIndex = () => AutoMentionIndex | null;
 

@@ -1,6 +1,6 @@
-import { type CellMark } from '@/lib/utils/battle/grid/map-view';
+import { type CellMark } from '@/lib/utils/battle/grid/map/view';
 import type { ModeMoveZone, ModeView } from '@/lib/utils/battle/modes/types';
-import { type Viewer } from '@/lib/utils/battle/view/visibility';
+import { type Viewer } from '@/lib/utils/battle/view/redaction/visibility';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';
 import type {
@@ -8,7 +8,7 @@ import type {
     BattleMapView,
     GridPoint,
     SpellTemplate,
-} from '@/types/battle-grid';
+} from '@/types/battle/grid';
 import type { LogLine } from '@/types/text';
 
 export interface MapAim {

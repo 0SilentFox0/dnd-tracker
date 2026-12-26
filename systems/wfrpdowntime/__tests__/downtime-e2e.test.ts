@@ -69,7 +69,7 @@ vi.mock('@/lib/server/notifications/notify', () => ({
 }));
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { InventoryLogKind } from '@/lib/constants/inventory';
+import { InventoryLogKind } from '@/lib/constants/characters/inventory';
 import { runCharacterOperation } from '@/lib/server/characters/operation-runner';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import {

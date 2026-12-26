@@ -6,8 +6,8 @@ import { paintTop } from '@/lib/utils/canvas/terrain/settlement/paint-top';
 import { type PaintCtx, STY } from '@/lib/utils/canvas/terrain/settlement/style';
 import { generateSettlement } from '@/lib/utils/terrain/generate/settlement';
 
-vi.mock('@/lib/utils/canvas/terrain/settlement/buildings', () => ({ drawBuilding: vi.fn() }));
-vi.mock('@/lib/utils/canvas/terrain/settlement/trees', () => ({ drawTree: vi.fn() }));
+vi.mock('@/lib/utils/canvas/terrain/settlement/buildings/buildings', () => ({ drawBuilding: vi.fn() }));
+vi.mock('@/lib/utils/canvas/terrain/settlement/trees/trees', () => ({ drawTree: vi.fn() }));
 
 const model = (river: boolean, kind: 'village' | 'town' = 'village') =>
     generateSettlement({ seedKey: 'alpha', kind, w: 1400, h: 1000, wall: true, river, coast: false }).settlement;
@@ -81,7 +81,7 @@ describe('paintBase', () => {
 
 describe('paintTop', () => {
     it('paints buildings in ascending y', async () => {
-        const { drawBuilding } = await import('@/lib/utils/canvas/terrain/settlement/buildings');
+        const { drawBuilding } = await import('@/lib/utils/canvas/terrain/settlement/buildings/buildings');
 
         const rec = mockCtx(1400, 1000);
 

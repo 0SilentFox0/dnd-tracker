@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import { HudSegmented } from '@/components/hud';
 import type { CharacterQuizView } from '@/lib/hooks/characters';
-import type { QuizMode } from '@/types/quiz';
+import type { QuizMode } from '@/types/characters/quiz';
 
 export function QuizModeToggle<V>({ quiz }: { quiz: CharacterQuizView<V> }) {
     const t = useTranslations('characterQuiz');

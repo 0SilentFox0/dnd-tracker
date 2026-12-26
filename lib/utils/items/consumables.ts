@@ -11,7 +11,7 @@ import {
     type RowsById,
 } from '@/lib/utils/items/resolve';
 import type { AbilityPool, BattleParticipant } from '@/types/battle';
-import type { SpecialItem } from '@/types/inventory';
+import type { SpecialItem } from '@/types/characters/inventory';
 
 export interface ConsumableEntry<R> {
     itemId: string;

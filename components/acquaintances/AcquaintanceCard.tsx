@@ -6,10 +6,10 @@ import { Lock } from 'lucide-react';
 
 import { AcquaintanceNoteEditor } from './AcquaintanceNoteEditor';
 
-import { EntityIcon } from '@/components/common/entity/EntityIcon';
+import { EntityIcon } from '@/components/common/entity/images/EntityIcon';
 import { NewPill } from '@/components/common/entity/NewPill';
 import { HudCard, HudPill } from '@/components/hud/page';
-import type { AcquaintanceView } from '@/types/acquaintances';
+import type { AcquaintanceView } from '@/types/campaign/acquaintances';
 
 interface Flags {
     isDM: boolean;

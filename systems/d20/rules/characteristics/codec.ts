@@ -1,6 +1,6 @@
 import { D20_CHARACTERISTICS_COLUMNS, D20_COLUMN_DEFAULTS } from './columns';
 
-import { isRecord } from '@/lib/utils/common/is-record';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 import type { SystemData } from '@/lib/utils/rules/systems/slot';
 
 export function readD20Columns(

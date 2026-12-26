@@ -9,7 +9,7 @@ import {
     prisma,
     ReferenceKind,
 } from '@/lib/server/systems/kit';
-import { toInputJson } from '@/lib/utils/common/json';
+import { toInputJson } from '@/lib/utils/common/records/json';
 import { WFRP_ERRORS } from '@/systems/wfrp/rules/public';
 import type { CareerTierDef } from '@/systems/wfrpcareers/rules/types';
 import { getCachedCareers } from '@/systems/wfrpcareers/server/content/cache';

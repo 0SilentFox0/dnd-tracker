@@ -10,7 +10,7 @@ import {
 
 import { useReducedMotion } from '@/lib/hooks/common';
 import { easeCamera, type Frame, holdCamera } from '@/lib/utils/battle/camera';
-import { type Camera, IDENTITY } from '@/lib/utils/common/camera';
+import { type Camera, IDENTITY } from '@/lib/utils/common/geometry/camera';
 
 export function useCameraFlight(frameRef: RefObject<Frame | null>) {
     const [cameraState, setCameraState] = useState(IDENTITY);

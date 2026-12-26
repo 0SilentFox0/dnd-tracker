@@ -1,6 +1,6 @@
 import { jsonEqual } from '@/lib/utils/battle/store/stable-json';
-import { isRecord } from '@/lib/utils/common/is-record';
-import { legacyShapes } from '@/scripts/db/lib/legacy-shapes';
+import { isRecord } from '@/lib/utils/common/records/is-record';
+import { legacyShapes } from '@/scripts/db/lib/battle-state/legacy-shapes';
 import type { BattleParticipant } from '@/types/battle';
 
 export interface CapRow {

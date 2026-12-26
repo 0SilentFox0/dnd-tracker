@@ -7,7 +7,7 @@ import CampaignsPage from '../page';
 import { CampaignCard } from '@/components/campaigns/list/CampaignCard';
 import { CampaignsHeader } from '@/components/campaigns/list/CampaignsHeader';
 import { TemplateTiles } from '@/components/campaigns/templates/TemplateTiles';
-import { CampaignRole, CampaignStatus } from '@/lib/constants/campaigns';
+import { CampaignRole, CampaignStatus } from '@/lib/constants/campaign/campaigns';
 import { fakeModule } from '@/lib/test/fake-modules';
 
 const findMany = vi.fn();

@@ -10,7 +10,7 @@ import { FormDialog } from '@/components/common/dialogs/FormDialog';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import type { MazeGenerateInput } from '@/lib/hooks/battle/modes/maze';
-import type { MazeDifficulty, MazeShape } from '@/types/battle-grid';
+import type { MazeDifficulty, MazeShape } from '@/types/battle/grid';
 
 interface Props {
     open: boolean;

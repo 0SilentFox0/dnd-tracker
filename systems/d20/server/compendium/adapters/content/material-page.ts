@@ -7,8 +7,8 @@ import {
     type MediaRef,
     nestedId,
 } from '@/lib/server/systems/kit/compendium';
-import { str } from '@/lib/utils/common/json-read';
-import type { RichNode, ScenarioContent } from '@/types/scenario';
+import { str } from '@/lib/utils/common/records/json-read';
+import type { RichNode, ScenarioContent } from '@/types/campaign/scenario';
 
 export const materialPage: Adapter = (row, ctx) => {
     const rendered = renderEntryBlocks(row.entries ?? row, ctx.path);

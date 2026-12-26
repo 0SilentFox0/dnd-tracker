@@ -4,8 +4,8 @@ import type {
     HeroClassMode,
     HeroClassRow,
     StoredClassEntry,
-} from '@/types/hero-classes';
-import type { Picks } from '@/types/picks';
+} from '@/types/characters/hero-classes';
+import type { Picks } from '@/types/characters/picks';
 
 export type ClassCaster = 'none' | 'full' | 'half' | 'third' | 'pact';
 

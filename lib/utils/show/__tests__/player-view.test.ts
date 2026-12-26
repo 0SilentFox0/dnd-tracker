@@ -8,8 +8,8 @@ import {
     toClientShow,
 } from '../player-view';
 
-import type { BattleAudioState } from '@/types/audio';
-import type { ShowState, Slide } from '@/types/show';
+import type { BattleAudioState } from '@/types/media/audio';
+import type { ShowState, Slide } from '@/types/media/show';
 
 const base: ShowState = {
     deckId: null,

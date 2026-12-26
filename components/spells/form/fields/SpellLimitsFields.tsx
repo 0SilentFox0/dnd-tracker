@@ -4,7 +4,7 @@ import { FieldRenderer } from '@/components/abilities/fields/FieldRenderer';
 import { Disclosure } from '@/components/ui/disclosure';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import type { LocalizedFieldMeta } from '@/lib/utils/abilities/registry/fields';
 import type {
     SpellCastingTime,

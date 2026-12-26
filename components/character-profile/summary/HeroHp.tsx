@@ -1,6 +1,6 @@
 import { type HpTone,hpTone } from '@/lib/utils/battle/view/health';
 import { clamp } from '@/lib/utils/common/clamp';
-import type { HeroHpValue } from '@/types/campaigns';
+import type { HeroHpValue } from '@/types/campaign/campaigns';
 
 const TONE_GRADIENT: Record<HpTone, string> = {
     high: 'linear-gradient(#9be87a, #3c8a2c)',

@@ -1,4 +1,4 @@
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import { sitOutReason } from '@/lib/utils/abilities/engine/core/participants';
 import { logFields } from '@/lib/utils/battle/log/lines';
 import {
@@ -7,7 +7,7 @@ import {
     type SystemEntryState,
 } from '@/lib/utils/battle/turn/system-entry';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleAction } from '@/types/battle-actions';
+import type { BattleAction } from '@/types/battle/actions';
 import type { LogLine } from '@/types/text';
 
 type SitOutReason = NonNullable<ReturnType<typeof sitOutReason>>;

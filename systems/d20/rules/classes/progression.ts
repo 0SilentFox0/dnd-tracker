@@ -1,10 +1,9 @@
-import { summarize } from './summary';
-
-import { MAX_CLASS_LEVEL } from '@/lib/constants/classes';
+import { MAX_CLASS_LEVEL } from '@/lib/constants/characters/classes';
 import { clamp } from '@/lib/utils/common/clamp';
 import { resolveChoiceCount } from '@/systems/d20/rules/choices/count';
 import { resolvedPickCount } from '@/systems/d20/rules/choices/pending';
 import { featureChoices } from '@/systems/d20/rules/choices/rows';
+import { summarize } from '@/systems/d20/rules/classes/reference/summary';
 import type {
     ClassProgression,
     ProgressionItem,

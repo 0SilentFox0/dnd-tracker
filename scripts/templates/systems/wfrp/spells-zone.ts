@@ -1,8 +1,8 @@
 import '@/lib/utils/rules/systems/registry';
-import { FORMULA_VARIABLES } from '@/lib/utils/abilities/engine/core/flat';
+import { FORMULA_VARIABLES } from '@/lib/utils/abilities/engine/core/formula/flat';
 import { tryEvaluateFormula } from '@/lib/utils/battle/common/formula-evaluator';
 import { expandDice } from '@/lib/utils/common/dice';
-import { isRecord } from '@/lib/utils/common/is-record';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 import { AnchoredZoneSchema } from '@/lib/utils/spells/model/schema';
 import { WFRP_CONDITION_KEYS } from '@/systems/wfrp/constants/conditions';
 import { DIFFICULTY_SL } from '@/systems/wfrp/rules/percentile/difficulty';

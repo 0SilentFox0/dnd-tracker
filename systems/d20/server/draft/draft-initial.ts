@@ -3,7 +3,7 @@ import { characterClassMode } from '../hero/resolve-choices';
 
 import 'server-only';
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
-import { HERO_KINDS } from '@/lib/constants/hero-kinds';
+import { HERO_KINDS } from '@/lib/constants/characters/hero-kinds';
 import type { DraftEditRow } from '@/lib/server/systems/types';
 import type { Ruleset } from '@/lib/utils/battle/kit';
 import { draftIdentity } from '@/lib/utils/systems-kit/hero';
@@ -11,7 +11,7 @@ import {
     abilityPicksOf,
     abilityScoreDelta,
 } from '@/systems/d20/rules/choices/ability';
-import { storedClassSkills } from '@/systems/d20/rules/choices/class-skills';
+import { storedClassSkills } from '@/systems/d20/rules/choices/sources/class-skills';
 import {
     choicesStateOf,
     storedDraftChoices,

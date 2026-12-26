@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 
-import { aiMapRequestSchema } from '@/lib/schemas/content-import';
+import { aiMapRequestSchema } from '@/lib/schemas/content/import';
 import {
     assertNotDemoCopy,
     isDemoCopyCampaign,
@@ -11,8 +11,8 @@ import {
     aiMapResponse,
 } from '@/lib/server/content/import/ai-map';
 import { importKindOf } from '@/lib/server/content/import/kind';
-import { NEED } from '@/lib/utils/api/need';
-import { parseBody } from '@/lib/utils/api/parse-body';
+import { NEED } from '@/lib/utils/api/access/need';
+import { parseBody } from '@/lib/utils/api/request/parse-body';
 
 export const maxDuration = 60;
 

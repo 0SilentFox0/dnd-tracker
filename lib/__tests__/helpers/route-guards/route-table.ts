@@ -16,7 +16,7 @@ import { ModuleRoutes } from './module-routes';
 import type { Module } from './modules';
 import { type Guarded, Walker } from './walk';
 
-import type { PlanLimitKey } from '@/lib/constants/plans';
+import type { PlanLimitKey } from '@/lib/constants/platform/plans';
 
 export type Table = Record<string, string>;
 

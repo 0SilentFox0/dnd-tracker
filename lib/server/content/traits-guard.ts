@@ -18,7 +18,7 @@ import {
     isCustomConditionKey,
     isMechanicalConditionKey,
 } from '@/lib/utils/abilities/schema/kinds';
-import type { Actor } from '@/lib/utils/api/actor';
+import type { Actor } from '@/lib/utils/api/access/actor';
 import { hasSaves } from '@/lib/utils/rules/saves';
 import { hasSpellSlots } from '@/lib/utils/rules/spell-slots';
 import {

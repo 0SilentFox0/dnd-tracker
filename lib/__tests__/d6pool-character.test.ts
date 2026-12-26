@@ -20,9 +20,9 @@ import {
     leaksOf,
 } from './helpers/known-5e-leaks';
 
-import { attackBodyInputSchema } from '@/lib/schemas/battles';
-import type { CharacterSheet } from '@/types/character-sheet';
-import type { Unit } from '@/types/units';
+import { attackBodyInputSchema } from '@/lib/schemas/battle/battles';
+import type { CharacterSheet } from '@/types/characters/sheet';
+import type { Unit } from '@/types/content/units';
 
 vi.mock('@/lib/utils/rules/systems/meta', async (importOriginal) => {
     const { withD6poolMeta } = await import(

@@ -1,4 +1,4 @@
-import type { RouteKey } from '../route-scopes';
+import type { RouteKey } from '@/lib/i18n/scopes/route-scopes';
 
 /** uk gzip budget (KB) per deepest RouteScope key: base + whatsNew + packs of the whole layout chain. The base holds the names and summaries of all modules, so every row moves with it */
 export const ROUTE_BUDGETS_KB: Partial<Record<RouteKey, number>> = {

@@ -1,5 +1,5 @@
-import { isRecord } from '@/lib/utils/common/is-record';
-import type { CharacterFeat, Picks } from '@/types/picks';
+import { isRecord } from '@/lib/utils/common/records/is-record';
+import type { CharacterFeat, Picks } from '@/types/characters/picks';
 
 const isPick = (v: unknown): v is Record<string, unknown> & { id: string } =>
     isRecord(v) && typeof v.id === 'string' && v.id !== '';

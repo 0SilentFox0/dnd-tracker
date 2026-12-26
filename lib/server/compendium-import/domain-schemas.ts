@@ -3,18 +3,18 @@ import type { ZodType } from 'zod';
 import type { TargetKind } from './types';
 
 import '@/lib/server/systems/registry';
-import { createArtifactSchema } from '@/lib/schemas/artifacts';
-import { createFeatSchema } from '@/lib/schemas/feats';
-import { createRaceSchema } from '@/lib/schemas/races';
 import {
     createScenarioPageSchema,
     scenarioContentSchema,
-} from '@/lib/schemas/scenario';
+} from '@/lib/schemas/campaign/scenario';
+import { createArtifactSchema } from '@/lib/schemas/content/artifacts';
+import { createFeatSchema } from '@/lib/schemas/content/feats';
+import { createRaceSchema } from '@/lib/schemas/content/races';
 import {
     createSpellGroupSchema,
     createSpellSchema,
-} from '@/lib/schemas/spells';
-import { createUnitSchema } from '@/lib/schemas/units';
+} from '@/lib/schemas/content/spells';
+import { createUnitSchema } from '@/lib/schemas/content/units';
 import { systemContentKinds } from '@/lib/server/systems/lookup';
 
 const CORE_SCHEMAS: Partial<Record<TargetKind, ZodType>> = {

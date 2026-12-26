@@ -6,13 +6,13 @@ import type {
     ReactionTriggerInfo,
 } from './types';
 
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import {
     findParticipant,
     isActive,
     resolvedAbilitiesOf,
 } from '@/lib/utils/abilities/engine/core/participants';
-import { runAbilityList } from '@/lib/utils/abilities/engine/core/run-abilities';
+import { runAbilityList } from '@/lib/utils/abilities/engine/core/run/run-abilities';
 import { reactionsOf } from '@/lib/utils/battle/actions/access';
 import {
     type ActionFlow,
@@ -25,8 +25,8 @@ import {
     spendKeepingNew,
 } from '@/lib/utils/battle/participant/own-action';
 import { castSpell } from '@/lib/utils/battle/spell/cast';
-import { casterSpellDice } from '@/lib/utils/battle/spell/caster-dice';
-import { recordSpellUse } from '@/lib/utils/battle/spell/limits';
+import { casterSpellDice } from '@/lib/utils/battle/spell/numbers/caster-dice';
+import { recordSpellUse } from '@/lib/utils/battle/spell/source/limits';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { rollDiceList } from '@/lib/utils/common/dice';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';

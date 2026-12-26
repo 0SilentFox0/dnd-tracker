@@ -18,7 +18,7 @@ import {
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { eventTextOf } from '@/lib/utils/battle/log/__tests__/event-text';
 import { BattleAccessError } from '@/lib/utils/battle/store';
-import { processStartOfRound } from '@/lib/utils/battle/turn/round-start';
+import { processStartOfRound } from '@/lib/utils/battle/turn/round/round-start';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { pendingSlot } from '@/systems/morale/__tests__/pending';
 

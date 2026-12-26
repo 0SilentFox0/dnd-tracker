@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { makeParticipant, resolved } from './fixtures';
 
 import { CombatStatus } from '@/lib/constants/battle';
-import { resolveTargetIds } from '@/lib/utils/abilities/engine/core/targets';
+import { resolveTargetIds } from '@/lib/utils/abilities/engine/core/run/targets';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { AbilityEvent } from '@/types/abilities';
 

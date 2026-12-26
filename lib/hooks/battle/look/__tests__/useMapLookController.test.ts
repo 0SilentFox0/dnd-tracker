@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { useMapLookController } from '../useMapLookController';
 
-import type { BattleMapConfig, MapLight } from '@/types/battle-grid';
+import type { BattleMapConfig, MapLight } from '@/types/battle/grid';
 
 const MAP: BattleMapConfig = {
     cols: 8,

@@ -1,5 +1,5 @@
-import { bilerp } from '@/lib/utils/common/bilerp';
-import { smoothUnit } from '@/lib/utils/common/easing';
+import { bilerp } from '@/lib/utils/common/geometry/bilerp';
+import { smoothUnit } from '@/lib/utils/common/geometry/easing';
 
 const hash = (ix: number, iy: number, seed: number): number => {
     let h = Math.imul(ix | 0, 0x27d4eb2d) ^ Math.imul(iy | 0, 0x165667b1) ^ seed;

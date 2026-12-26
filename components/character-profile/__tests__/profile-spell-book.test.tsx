@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import { ProfileSpellBook } from '@/components/character-profile/hero/ProfileSpellBook';
 import { mockMatchMedia } from '@/components/ui/__tests__/match-media';
-import type { BookSpell } from '@/types/spells';
+import type { BookSpell } from '@/types/content/spells';
 
 const spells: BookSpell[] = [
     {

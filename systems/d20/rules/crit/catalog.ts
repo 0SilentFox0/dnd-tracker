@@ -10,7 +10,7 @@ import type {
     CriticalEffect,
     CritKind,
     CritSource,
-} from '@/types/battle-crits';
+} from '@/types/battle/crits';
 
 const TABLES: Record<
     CritSource,

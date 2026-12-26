@@ -9,7 +9,7 @@ import {
     PAGE_KINDS,
     PAGE_STATUSES,
     SECTION_ICON_KEYS,
-} from '@/lib/constants/scenario';
+} from '@/lib/constants/campaign/scenario';
 
 describe('scenario labels have translations', () => {
     expectLabelKeys('scenario', 'pageKinds', PAGE_KINDS);

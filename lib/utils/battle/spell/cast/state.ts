@@ -5,8 +5,8 @@ import type { Effect, StaticEffect } from '@/lib/utils/abilities/schema';
 import type { ActionFlow } from '@/lib/utils/battle/common/action-flow';
 import { newBattleAction } from '@/lib/utils/battle/common/new-action';
 import { logFields } from '@/lib/utils/battle/log/lines';
-import type { OpenSpellHit } from '@/lib/utils/battle/spell/cast/spell-hit';
-import type { SpellPower } from '@/lib/utils/battle/spell/power';
+import type { OpenSpellHit } from '@/lib/utils/battle/spell/cast/hit/spell-hit';
+import type { SpellPower } from '@/lib/utils/battle/spell/numbers/power';
 import type { TransformRequest } from '@/lib/utils/battle/transform/types';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
@@ -16,8 +16,8 @@ import type {
 } from '@/lib/utils/spells/model/schema';
 import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant, SpellGrant } from '@/types/battle';
-import type { BattleAction, DamageStep } from '@/types/battle-actions';
-import type { GridPoint } from '@/types/battle-grid';
+import type { BattleAction, DamageStep } from '@/types/battle/actions';
+import type { GridPoint } from '@/types/battle/grid';
 import type { LogLine } from '@/types/text';
 
 export type ChosenSpell = Omit<CastableSpell, 'definition'> & {

@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { ScenarioRichText } from '@/components/scenario';
-import { markdownToDoc } from '@/lib/utils/scenario/markdown-parse';
+import { markdownToDoc } from '@/lib/utils/scenario/markdown/parse';
 import { splitHigherLevels } from '@/lib/utils/spells/card-model';
 import { spellDescriptionBody } from '@/lib/utils/spells/description-body';
 

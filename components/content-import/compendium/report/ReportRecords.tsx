@@ -6,9 +6,9 @@ import { PagerNav } from '@/components/common/shell/PagerNav';
 import { HudChipTabs } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
 import type { ReportRows } from '@/lib/hooks/compendium-import';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { REPORT_ROW_FILTERS } from '@/lib/utils/compendium-import/labels';
-import type { CompendiumReport as Report } from '@/types/compendium-import';
+import type { CompendiumReport as Report } from '@/types/content/compendium-import';
 
 export function ReportRecords({
     campaignId,

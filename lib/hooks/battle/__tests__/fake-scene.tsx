@@ -7,7 +7,7 @@ import {
     MazeToolStateContext,
     useMazeToolStateValue,
 } from '@/lib/hooks/battle/modes/maze/useMazeToolState';
-import { BattleSceneContexts } from '@/lib/hooks/battle/scene/BattleSceneContexts';
+import { BattleSceneContexts } from '@/lib/hooks/battle/scene/context/BattleSceneContexts';
 import type { BattleSceneValue } from '@/lib/hooks/battle/types';
 import { ConfirmContext } from '@/lib/hooks/common';
 import { IntlWrapper } from '@/lib/i18n/test/intl-wrapper';
@@ -25,8 +25,8 @@ import type { SceneMomentum } from '@/systems/wfrp/rules/slots';
 import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleScene } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleAction } from '@/types/battle-actions';
-import type { ResultFx } from '@/types/battle-scene';
+import type { BattleAction } from '@/types/battle/actions';
+import type { ResultFx } from '@/types/battle/scene';
 
 export interface FakeSceneOptions {
     toastMessage?: string;

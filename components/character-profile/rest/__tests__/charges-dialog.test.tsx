@@ -12,7 +12,7 @@ import '@/lib/test/install-systems';
 import { mockMatchMedia } from '@/components/ui/__tests__/match-media';
 import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
 import { ConfirmProvider } from '@/components/ui/confirm-dialog';
-import type { SheetRest } from '@/types/character-sheet';
+import type { SheetRest } from '@/types/characters/sheet';
 
 const h = vi.hoisted(() => ({
     edit: { mutateOk: vi.fn(async () => true), isPending: false },

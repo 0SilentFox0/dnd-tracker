@@ -7,10 +7,10 @@ import type {
     PlanFeature,
     PlanId,
     PlanLimitKey,
-} from '@/lib/constants/plans';
+} from '@/lib/constants/platform/plans';
 import { prisma } from '@/lib/db';
 import { billingMode } from '@/lib/server/billing/mode';
-import { isAdmin } from '@/lib/utils/api/admin-access';
+import { isAdmin } from '@/lib/utils/api/access/admin-access';
 import { ContentError } from '@/lib/utils/api/content-error';
 import {
     type Entitlement,

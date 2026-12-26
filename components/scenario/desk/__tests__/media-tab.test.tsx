@@ -11,7 +11,7 @@ import music from '@/messages/uk/music.json';
 import scenarioDesk from '@/messages/uk/scenarioDesk.json';
 import show from '@/messages/uk/show.json';
 import world from '@/messages/uk/world.json';
-import type { ScenarioPage } from '@/types/scenario';
+import type { ScenarioPage } from '@/types/campaign/scenario';
 
 enableRealIntl();
 

@@ -1,7 +1,7 @@
 import type { BranchLevel, Circle } from './types';
 import { RACIAL_BRANCH_ID, RACIAL_BRANCH_NAME } from './types';
 
-import { isRecord } from '@/lib/utils/common/is-record';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 
 export interface RawSlot {
     id: string;

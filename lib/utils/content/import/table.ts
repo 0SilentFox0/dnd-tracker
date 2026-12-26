@@ -2,10 +2,10 @@ import { parse } from 'csv-parse/browser/esm/sync';
 
 import { guardFormula, isEmptyValue } from './values';
 
-import { byteLength } from '@/lib/constants/compendium-import';
-import { isRecord } from '@/lib/utils/common/is-record';
+import { byteLength } from '@/lib/constants/content/compendium-import';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 import { COMPENDIUM_KINDS } from '@/lib/utils/compendium-import/kinds';
-import type { ImportMessage, ParsedTable } from '@/types/content-import';
+import type { ImportMessage, ParsedTable } from '@/types/content/import';
 
 export class ImportFileError extends Error {
     readonly params?: ImportMessage['params'];

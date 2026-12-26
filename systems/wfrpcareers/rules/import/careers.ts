@@ -13,7 +13,7 @@ import {
     careerTierKey,
     type CareerTierPart,
 } from '@/systems/wfrpcareers/rules/import/tiers';
-import type { ImportRecord } from '@/types/content-import';
+import type { ImportRecord } from '@/types/content/import';
 
 const tiers = Array.from({ length: CAREER_TIER_COUNT }, (_, i) => i + 1);
 

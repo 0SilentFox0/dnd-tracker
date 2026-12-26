@@ -7,8 +7,8 @@ import { LayerList } from '../LayerList';
 import type { LayerEditing } from '@/lib/hooks/show';
 import { IntlWrapper } from '@/lib/i18n/test/intl-wrapper';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
-import type { Slide } from '@/types/show';
-import type { SlideLayer } from '@/types/show-layers';
+import type { Slide } from '@/types/media/show';
+import type { SlideLayer } from '@/types/media/show-layers';
 
 enableRealIntl();
 vi.mock('@/lib/hooks/common', async (orig) => ({
@@ -22,7 +22,7 @@ vi.mock('@/lib/hooks/show', () => ({
         lookup: vi.fn(),
     }),
 }));
-vi.mock('@/components/common/entity/OptimizedImage', () => ({
+vi.mock('@/components/common/entity/images/OptimizedImage', () => ({
     OptimizedImage: () => null,
 }));
 

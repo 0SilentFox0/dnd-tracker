@@ -1,4 +1,4 @@
-import type { QuestObjectiveView } from '@/types/quests';
+import type { QuestObjectiveView } from '@/types/campaign/quests';
 export function objectiveView(
     objective: {
         id: string;

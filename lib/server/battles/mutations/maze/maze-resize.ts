@@ -1,11 +1,11 @@
 import { inBounds, parseCellKey } from '@/lib/utils/battle/grid/geometry';
 import { fitPaint } from '@/lib/utils/battle/look/paint';
 import { mazeHeroes, onMazeField } from '@/lib/utils/battle/modes/maze';
-import { shapeOutside } from '@/lib/utils/battle/modes/maze/shape';
+import { shapeOutside } from '@/lib/utils/battle/modes/maze/generation/shape';
 import { MAZE_TEXTS } from '@/lib/utils/battle/modes/maze/texts';
 import { rejectAction } from '@/lib/utils/battle/store';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, MazeConfig } from '@/types/battle-grid';
+import type { BattleMapConfig, MazeConfig } from '@/types/battle/grid';
 
 export function resized(
     map: BattleMapConfig,

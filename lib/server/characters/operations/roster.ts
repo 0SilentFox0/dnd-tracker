@@ -9,11 +9,11 @@ import {
 import type { CharacterTypeValue } from '@/lib/constants/characters';
 import { ACTIVE_CHARACTER, CharacterType } from '@/lib/constants/characters';
 import { prisma } from '@/lib/db';
-import type { Actor } from '@/lib/utils/api/actor';
+import type { Actor } from '@/lib/utils/api/access/actor';
 import { isUniqueRow } from '@/lib/utils/items/item-row';
 import { refArtifactIds } from '@/lib/utils/items/ref';
 import { resolveItemRow } from '@/lib/utils/items/resolve';
-import type { RosterHero } from '@/types/character-roster';
+import type { RosterHero } from '@/types/characters/roster';
 
 const urlOnly = (avatar: string | null) =>
     avatar?.startsWith('http') ? avatar : null;

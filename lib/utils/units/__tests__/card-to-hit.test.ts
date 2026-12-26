@@ -1,15 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
-import { unitCardModel } from '../card-model';
-
 import { ParticipantSide } from '@/lib/constants/battle';
 import { attackDamageModifier } from '@/lib/utils/battle/attack/ability';
 import { calculateAttackBonus } from '@/lib/utils/battle/attack/bonus';
-import { createBattleParticipantFromUnit } from '@/lib/utils/battle/participant/from-unit';
+import { createBattleParticipantFromUnit } from '@/lib/utils/battle/participant/sources/from-unit';
 import type { UnitFromPrisma } from '@/lib/utils/battle/types/participant';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import type { Unit } from '@/types/units';
+import { unitCardModel } from '@/lib/utils/units/view/card-model';
+import type { Unit } from '@/types/content/units';
 
 const row = (over: Record<string, unknown>) =>
     ({

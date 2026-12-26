@@ -1,4 +1,4 @@
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import { noMagic } from '@/lib/utils/battle/spell/none';
 import { rollDie } from '@/lib/utils/common/dice';
 import type {

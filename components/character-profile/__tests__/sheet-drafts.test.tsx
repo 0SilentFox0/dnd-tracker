@@ -51,7 +51,7 @@ vi.mock('@/systems/skilltrees/hooks', async (orig) => ({
     useCharacterProgression: () => ({ view: null }),
     useLevelUpCelebration: () => ({ celebration: null, dismiss: () => {} }),
 }));
-vi.mock('@/lib/hooks/characters/useCharacterGoals', () => ({
+vi.mock('@/lib/hooks/characters/editor/useCharacterGoals', () => ({
     useCharacterGoals: () => ({ save: vi.fn(), isPending: false }),
 }));
 vi.mock('@/lib/hooks/characters', async (orig) => ({

@@ -1,14 +1,13 @@
 import { after } from 'next/server';
 import type { Prisma } from '@prisma/client';
 
-import type { BattleReadDeps } from './read-battle';
-
 import { getSessionUserId } from '@/lib/auth';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
 import { safePusherTrigger } from '@/lib/pusher/safe-trigger';
 import { pusherServer } from '@/lib/pusher/server';
-import { writeBattleAudioCommand } from '@/lib/server/battles/record-audio';
+import type { BattleReadDeps } from '@/lib/server/battles/read/battle';
+import { writeBattleAudioCommand } from '@/lib/server/battles/record/audio';
 import {
     loadBattle,
     loadBattleAccess,
@@ -21,7 +20,7 @@ import {
     createScopedDatabase,
 } from '@/lib/server/content/write-context';
 import { clearShowBattle } from '@/lib/server/show/show-store';
-import { BATTLE_RATE_LIMITS, checkRateLimit } from '@/lib/utils/api/rate-limit';
+import { BATTLE_RATE_LIMITS, checkRateLimit } from '@/lib/utils/api/request/rate-limit';
 import { redactionCtxOf } from '@/lib/utils/battle/pipeline/redaction-ctx';
 import type { PipelineDeps } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import {
@@ -31,7 +30,7 @@ import {
     loadKnowledgeEvents,
     loadRecentEvents,
 } from '@/lib/utils/battle/store';
-import { summarizeKnowledge } from '@/lib/utils/battle/view/knowledge';
+import { summarizeKnowledge } from '@/lib/utils/battle/view/redaction/knowledge';
 
 function recheckAccessWith(
     db: Parameters<typeof loadBattleAccess>[0]

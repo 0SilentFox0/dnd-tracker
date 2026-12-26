@@ -13,7 +13,7 @@ import {
     PLAN_PRICES,
     PRICE_CURRENCIES,
     priceLookupKey,
-} from '@/lib/constants/plans';
+} from '@/lib/constants/platform/plans';
 
 const PRODUCT_NAMES: Record<PaidPlanId, string> = {
     hero: 'Critnest Hero',

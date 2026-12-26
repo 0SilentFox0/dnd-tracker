@@ -4,15 +4,15 @@ import { bookExample, CANON } from './book-example';
 
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { RulesetSchema } from '@/lib/utils/rules/schema';
-import { applyWfrpCrit } from '@/systems/wfrp/rules/combat/crit-effect';
-import { rollCrit } from '@/systems/wfrp/rules/combat/crit-table';
-import { wfrpAttackBlocked } from '@/systems/wfrp/rules/combat/disarm';
+import { applyWfrpCrit } from '@/systems/wfrp/rules/combat/crit/effect';
+import { rollCrit } from '@/systems/wfrp/rules/combat/crit/table';
 import {
     asLocation,
     hitLocation,
     LOCATION_WEIGHTS,
     sideOf,
-} from '@/systems/wfrp/rules/combat/location';
+} from '@/systems/wfrp/rules/combat/damage/location';
+import { wfrpAttackBlocked } from '@/systems/wfrp/rules/combat/maneuvers/disarm';
 import {
     hasMomentum,
     secondAttackBlocker,

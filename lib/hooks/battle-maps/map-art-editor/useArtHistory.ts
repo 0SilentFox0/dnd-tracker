@@ -8,9 +8,9 @@ import {
 } from './scene-helpers';
 import type { MapInput } from './types';
 
-import { useUndoStack } from '@/lib/hooks/common/useUndoStack';
+import { useUndoStack } from '@/lib/hooks/common/forms/useUndoStack';
 import { sceneFromMap } from '@/lib/utils/battle/map-art';
-import type { MapArtRecord, MapArtScene } from '@/types/battle-map';
+import type { MapArtRecord, MapArtScene } from '@/types/maps/battle-map';
 import type { LogLine } from '@/types/text';
 
 interface Doc {

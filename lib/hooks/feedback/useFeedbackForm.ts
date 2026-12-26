@@ -7,7 +7,7 @@ import {
     FEEDBACK_IMAGE_TYPES,
     FEEDBACK_MAX_IMAGE_BYTES,
     FEEDBACK_MAX_IMAGES,
-} from '@/lib/constants/feedback';
+} from '@/lib/constants/platform/feedback';
 import { useUnsavedChangesGuard } from '@/lib/hooks/common';
 
 export type FeedbackAttachment = {

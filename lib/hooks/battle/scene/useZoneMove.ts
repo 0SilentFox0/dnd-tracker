@@ -7,16 +7,16 @@ import {
     useBattleSceneData,
     useBattleSceneIntents,
     useBattleSceneStatus,
-} from '@/lib/hooks/battle/scene/useBattleScene';
+} from '@/lib/hooks/battle/scene/context/useBattleScene';
 import { useEscape } from '@/lib/hooks/common';
 import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import {
     type MovableZone,
     movableZonesOf,
     type ZoneMoveBy,
-} from '@/lib/utils/battle/spell/movable-zones';
+} from '@/lib/utils/battle/spell/zones/movable-zones';
 import type { BattleParticipant } from '@/types/battle';
-import type { GridPoint } from '@/types/battle-grid';
+import type { GridPoint } from '@/types/battle/grid';
 
 export function useZoneMoveAim(
     caster: BattleParticipant,

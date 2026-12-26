@@ -12,7 +12,7 @@ import type {
     useSectionProgress,
 } from '@/lib/hooks/scenario';
 import type { PlayedLookup } from '@/lib/utils/scenario/reveal';
-import type { ScenarioPage } from '@/types/scenario';
+import type { ScenarioPage } from '@/types/campaign/scenario';
 
 type Props = {
     campaignId: string;

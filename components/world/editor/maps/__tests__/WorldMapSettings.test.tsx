@@ -13,7 +13,7 @@ import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 
 enableRealIntl();
 
-vi.mock('@/lib/hooks/world/useWorldMapUpload', () => ({
+vi.mock('@/lib/hooks/world/maps/useWorldMapUpload', () => ({
     useWorldMapUpload: () => ({
         upload: vi.fn(),
         discard: vi.fn(),

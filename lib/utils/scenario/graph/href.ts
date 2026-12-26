@@ -1,5 +1,5 @@
 import type { GraphNode } from '@/lib/utils/scenario/graph/types';
-import { mentionHref } from '@/lib/utils/scenario/mention-href';
+import { mentionHref } from '@/lib/utils/scenario/mentions/mention-href';
 
 export function graphNodeHref(
     campaignId: string,

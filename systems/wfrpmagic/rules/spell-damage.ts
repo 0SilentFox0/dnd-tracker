@@ -4,7 +4,7 @@ import {
     stepRow,
     textRef,
 } from '@/lib/utils/battle/kit';
-import { signed } from '@/lib/utils/common/format';
+import { signed } from '@/lib/utils/common/format/format';
 import type {
     MitigateResult,
     RuleSystemMagic,
@@ -35,9 +35,9 @@ import {
     wardSaved,
     withFireWounds,
 } from '@/systems/wfrp/rules/public';
-import { entryReaches } from '@/systems/wfrpmagic/rules/attribute-tags';
-import { channelGainUpdate } from '@/systems/wfrpmagic/rules/channel-gain';
-import { castVariantOf } from '@/systems/wfrpmagic/rules/variant';
+import { entryReaches } from '@/systems/wfrpmagic/rules/attribute/tags';
+import { castVariantOf } from '@/systems/wfrpmagic/rules/attribute/variant';
+import { channelGainUpdate } from '@/systems/wfrpmagic/rules/channel/gain';
 import type { BattleParticipant } from '@/types/battle';
 
 type Ctx<K extends 'spellPower' | 'soakSpellDamage'> = Parameters<

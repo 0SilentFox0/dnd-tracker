@@ -1,8 +1,8 @@
 import type { Prisma } from '@prisma/client';
 
-import { fromJson, jsonContentInput } from '@/lib/utils/common/json';
-import type { PageFacts } from '@/types/rich-page';
-import type { RichDoc } from '@/types/scenario';
+import { fromJson, jsonContentInput } from '@/lib/utils/common/records/json';
+import type { PageFacts } from '@/types/campaign/rich-page';
+import type { RichDoc } from '@/types/campaign/scenario';
 
 const EMPTY_DOC: RichDoc = { type: 'doc', content: [] };
 

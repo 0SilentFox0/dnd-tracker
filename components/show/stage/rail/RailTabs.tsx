@@ -9,7 +9,7 @@ import { ShowWorldControls } from '@/components/show/world/ShowWorldControls';
 import { SoundboardPanel } from '@/components/soundboard/SoundboardPanel';
 import { useCall, useCallDockSlot } from '@/lib/hooks/call';
 import type { ShowControl } from '@/lib/hooks/show';
-import type { ShowState } from '@/types/show';
+import type { ShowState } from '@/types/media/show';
 
 type RailTab = 'world' | 'music' | 'sounds' | 'call';
 

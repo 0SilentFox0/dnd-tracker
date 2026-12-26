@@ -1,13 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { applyLeaveMap } from '../leave-map';
-import { applyPush } from '../push';
-
 import { ParticipantSide } from '@/lib/constants/battle';
 import { resolved, seq } from '@/lib/utils/abilities/__tests__/fixtures';
+import { applyLeaveMap } from '@/lib/utils/abilities/registry/effects/movement/leave-map';
+import { applyPush } from '@/lib/utils/abilities/registry/effects/movement/push';
 import { placed, testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const warded = (): BattleMapConfig => {
     const map = testMap(12, 8);

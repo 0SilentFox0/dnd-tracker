@@ -5,11 +5,11 @@ import { Label } from '@/components/ui/label';
 import { NumberInput } from '@/components/ui/number-input';
 import { SelectField } from '@/components/ui/select-field';
 import type { CharacterSystemColumn } from '@/lib/constants/stat-columns';
-import { useText } from '@/lib/i18n/use-text';
+import { useText } from '@/lib/i18n/react/use-text';
 import { statColumnsOf } from '@/lib/utils/rules/systems/stats';
 import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
-import type { Race } from '@/types/races';
-import type { Unit } from '@/types/units';
+import type { Race } from '@/types/content/races';
+import type { Unit } from '@/types/content/units';
 
 type NumericKey =
     | 'level'

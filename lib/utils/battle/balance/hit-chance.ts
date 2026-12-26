@@ -9,7 +9,7 @@ import {
     MIN_UNIT_STAT,
     TARGET_ROUNDS,
     UNIT_SPELL_SLOTS,
-} from '@/lib/constants/battle-balance';
+} from '@/lib/constants/battle/balance';
 import { clamp } from '@/lib/utils/common/clamp';
 
 /** d20 + bonus ≥ AC; natural 1 always misses, natural 20 always hits. */

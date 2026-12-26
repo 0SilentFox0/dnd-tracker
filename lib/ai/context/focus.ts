@@ -5,7 +5,7 @@ import { loadPageForAi } from '@/lib/server/assistant/reads/scenario';
 import { ContentError } from '@/lib/server/content/errors';
 import { systemServerOf } from '@/lib/server/systems/lookup';
 import type { Ruleset } from '@/lib/utils/rules/schema';
-import { withStoredColumns } from '@/lib/utils/rules/systems/column-view';
+import { withStoredColumns } from '@/lib/utils/rules/systems/columns/column-view';
 import type { AiFocus } from '@/types/ai';
 
 /** Queries always bind nested ids to the authorized campaign. No unscoped existence lookup. */

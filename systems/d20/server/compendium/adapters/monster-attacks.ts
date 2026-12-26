@@ -1,9 +1,9 @@
 import { renderEntries } from '../entries';
 
 import { type AbilityKey } from '@/lib/constants/abilities';
-import type { WeaponTrait } from '@/lib/constants/weapon-traits';
+import type { WeaponTrait } from '@/lib/constants/content/weapon-traits';
 import { parseDice } from '@/lib/utils/common/dice';
-import { array, str } from '@/lib/utils/common/json-read';
+import { array, str } from '@/lib/utils/common/records/json-read';
 import { proficiencyForChallenge } from '@/systems/d20/constants/challenge';
 import {
     engineAttackMod,

@@ -4,7 +4,7 @@ import { composeUi } from '../compose';
 import { systemUiOf } from '../registry';
 import type { SystemUi } from '../types';
 
-import { CompositionError } from '@/lib/utils/rules/systems/compose';
+import { CompositionError } from '@/lib/utils/rules/systems/composition/compose';
 
 const A = () => null;
 

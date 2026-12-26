@@ -5,8 +5,8 @@ import { useMemo } from 'react';
 import { unitKeys } from './keys';
 
 import { getUnitProfile, saveUnitProfile } from '@/lib/api/unit-profile';
-import { useProfileDraft } from '@/lib/hooks/common/useProfileDraft';
-import type { UnitProfileResponse } from '@/types/unit-profile';
+import { useProfileDraft } from '@/lib/hooks/common/save/useProfileDraft';
+import type { UnitProfileResponse } from '@/types/content/unit-profile';
 
 export function useUnitProfileDraft({
     campaignId,

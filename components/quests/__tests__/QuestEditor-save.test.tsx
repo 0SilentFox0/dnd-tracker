@@ -10,7 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { QuestEditor } from '../QuestEditor';
 
-import type { QuestView } from '@/types/quests';
+import type { QuestView } from '@/types/campaign/quests';
 
 const { save, remove, confirm } = vi.hoisted(() => ({
     save: vi.fn(),

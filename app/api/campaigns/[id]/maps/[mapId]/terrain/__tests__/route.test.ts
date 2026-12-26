@@ -32,7 +32,7 @@ vi.mock('@/lib/server/battle-maps/background-upload', () => ({
 import { POST } from '../bake/route';
 import { GET, PUT } from '../route';
 
-import { MAP_LIMITS } from '@/lib/constants/map-limits';
+import { MAP_LIMITS } from '@/lib/constants/battle/map-limits';
 import { emptyScene } from '@/lib/utils/terrain/scene';
 
 const ctx = { params: Promise.resolve({ id: 'c1', mapId: 'm1' }) };

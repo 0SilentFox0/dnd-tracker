@@ -31,7 +31,7 @@ import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rule
 import type { HpLabel } from '@/lib/utils/rules/systems/types';
 import type { BattleScene } from '@/types/api';
 import type { ActiveEffect } from '@/types/battle';
-import type { BattleAction } from '@/types/battle-actions';
+import type { BattleAction } from '@/types/battle/actions';
 
 enableRealIntl();
 

@@ -6,8 +6,8 @@ import {
     moveLayerInBucket,
     withPreview,
 } from '@/lib/utils/show/layers/draft-layers';
-import type { Slide } from '@/types/show';
-import type { DrawShape, SlideLayer } from '@/types/show-layers';
+import type { Slide } from '@/types/media/show';
+import type { DrawShape, SlideLayer } from '@/types/media/show-layers';
 
 const shape = (id: string, extra: Partial<DrawShape> = {}): DrawShape =>
     ({

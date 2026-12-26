@@ -1,5 +1,5 @@
 import { isSupabaseStorageUrl } from '@/lib/utils/common/image-url';
-import type { ScenarioContent } from '@/types/scenario';
+import type { ScenarioContent } from '@/types/campaign/scenario';
 
 export const DEFAULT_SCENE_BANNER = '/scenario/default-banner.webp';
 export const DEFAULT_SCENE_THUMB = '/scenario/default-thumb.webp';

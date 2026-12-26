@@ -6,7 +6,7 @@ import {
     moveReach,
     moveZoneMarks,
     targetMarks,
-} from '@/lib/utils/battle/grid/map-view';
+} from '@/lib/utils/battle/grid/map/view';
 import { cellsOf, isOnMap } from '@/lib/utils/battle/grid/occupancy';
 import { aimView } from '@/lib/utils/battle/interaction/aim-view';
 import type {
@@ -21,7 +21,7 @@ import { modeMoveZone } from '@/lib/utils/battle/modes/engine';
 import { isUnseenInvisible } from '@/lib/utils/battle/vision/invisible';
 import { lightHiddenIds } from '@/lib/utils/battle/vision/light-hidden';
 import type { BattleParticipant } from '@/types/battle';
-import type { GridKind } from '@/types/battle-grid';
+import type { GridKind } from '@/types/battle/grid';
 
 type SceneViewer = Pick<MapSceneActor, 'isDM' | 'viewer'>;
 

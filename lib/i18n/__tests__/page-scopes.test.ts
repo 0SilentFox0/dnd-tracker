@@ -2,14 +2,15 @@ import { readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
+import { exists, parse, read, ROOT } from '../test/namespace-parser';
+import { collectUses, reach, rootsOf } from '../test/route-namespaces';
+
 import {
     CAMPAIGN_BASE,
     type RouteKey,
     routeNamespaces,
-} from '../route-scopes';
-import { ROOT_NAMESPACES } from '../scopes';
-import { exists, parse, read, ROOT } from '../test/namespace-parser';
-import { collectUses, reach, rootsOf } from '../test/route-namespaces';
+} from '@/lib/i18n/scopes/route-scopes';
+import { ROOT_NAMESPACES } from '@/lib/i18n/scopes/scopes';
 
 /** Not walked: `campaigns` has its own, stricter check (route-scopes.test.ts), `dev` answers 404 in production. */
 const walk = (dir: string): string[] =>

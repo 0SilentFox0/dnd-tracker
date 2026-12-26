@@ -1,13 +1,13 @@
+import { DURATION_UNIT_MINUTES } from '@/lib/constants/campaign/game-clock';
 import {
     MAX_DURATION_ROUNDS,
     ROUNDS_PER_MINUTE,
 } from '@/lib/constants/duration';
-import { DURATION_UNIT_MINUTES } from '@/lib/constants/game-clock';
-import { castFormulaContext } from '@/lib/utils/abilities/engine/core/cast-values';
+import { castFormulaContext } from '@/lib/utils/abilities/engine/core/formula/cast-values';
 import { evaluateFormula } from '@/lib/utils/battle/common/formula-evaluator';
 import { clamp } from '@/lib/utils/common/clamp';
 import { expandDice } from '@/lib/utils/common/dice';
-import type { SheetEffectSpellEffect } from '@/lib/utils/spells/model/utility-effects';
+import type { SheetEffectSpellEffect } from '@/lib/utils/spells/model/fields/utility-effects';
 import type { BattleParticipant } from '@/types/battle';
 
 export function sheetDuration(

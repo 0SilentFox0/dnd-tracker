@@ -7,7 +7,7 @@ import {
     gateOptions,
 } from '../operation-runner';
 
-import { travelDestinationsFor } from '@/lib/server/world/travel-destinations';
+import { travelDestinationsFor } from '@/lib/server/world/travel/destinations';
 
 export const travelDestinationsOperation = defineCharacterOperation({
     name: 'travel-destinations',

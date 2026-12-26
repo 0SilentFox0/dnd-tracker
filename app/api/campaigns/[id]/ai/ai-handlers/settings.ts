@@ -1,11 +1,11 @@
 import { NextResponse } from 'next/server';
 
 import { guarded } from '@/lib/ai/guarded';
-import { getAiSettings, saveAiSettings } from '@/lib/ai/settings';
-import { AI_BODY_LIMITS } from '@/lib/constants/ai';
-import { aiSettingsSchema } from '@/lib/schemas/ai';
-import { parseBody } from '@/lib/utils/api/parse-body';
-import { requireNonDemoDM } from '@/lib/utils/api/require-non-demo-dm';
+import { getAiSettings, saveAiSettings } from '@/lib/ai/provider/settings';
+import { AI_BODY_LIMITS } from '@/lib/constants/platform/ai';
+import { aiSettingsSchema } from '@/lib/schemas/ai/ai';
+import { requireNonDemoDM } from '@/lib/utils/api/access/require-non-demo-dm';
+import { parseBody } from '@/lib/utils/api/request/parse-body';
 
 export const getSettingsHandler = (campaignId: string) =>
     guarded(

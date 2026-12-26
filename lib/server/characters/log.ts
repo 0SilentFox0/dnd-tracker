@@ -1,6 +1,6 @@
 import type { Prisma } from '@prisma/client';
 
-import type { CharacterLogKindValue } from '@/lib/constants/character-log';
+import type { CharacterLogKindValue } from '@/lib/constants/characters/log';
 
 // no server-only: the module imports the battle store, which simulations load through tsx
 export type CharacterLogInput = {

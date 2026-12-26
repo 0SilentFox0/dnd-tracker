@@ -6,7 +6,7 @@ import {
 } from '@/lib/utils/show/layers/draft-layers';
 import { type Handle, shapeBounds } from '@/lib/utils/show/layers/geometry';
 import { layerZone, zoneBounds } from '@/lib/utils/show/layers/zones';
-import type { Box, SlideLayer } from '@/types/show-layers';
+import type { Box, SlideLayer } from '@/types/media/show-layers';
 
 const CORNERS: [Handle, number, number][] = [
     ['nw', 0, 0],

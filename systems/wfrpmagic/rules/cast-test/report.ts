@@ -17,7 +17,7 @@ import {
 import { withMagicState } from '@/systems/wfrpmagic/rules/state';
 import { warWizardWaiver } from '@/systems/wfrpmagic/rules/war-wizard';
 import type { BattleParticipant } from '@/types/battle';
-import type { GridPoint } from '@/types/battle-grid';
+import type { GridPoint } from '@/types/battle/grid';
 
 export function castLines(
     ctx: CastTestCtx,

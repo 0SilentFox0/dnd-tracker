@@ -1,6 +1,6 @@
 import { readSpellLists } from '@/lib/utils/spells/lists';
-import type { SpellRef } from '@/types/spells';
-import type { Spell, SpellGroupRef } from '@/types/spells';
+import type { SpellRef } from '@/types/content/spells';
+import type { Spell, SpellGroupRef } from '@/types/content/spells';
 
 /** Row of `GET …/spells/refs`: what pickers show and group by */
 export interface SpellListRef extends SpellRef {

@@ -7,9 +7,9 @@ import {
 } from './ability-methods';
 
 import { type AbilityKey } from '@/lib/constants/abilities';
-import { ALIGNMENTS } from '@/lib/constants/alignment';
 import type { GoalKind } from '@/lib/constants/characters';
-import { HERO_KINDS, type HeroKind } from '@/lib/constants/hero-kinds';
+import { ALIGNMENTS } from '@/lib/constants/characters/alignment';
+import { HERO_KINDS, type HeroKind } from '@/lib/constants/characters/hero-kinds';
 import type { Locale } from '@/lib/utils/battle/kit';
 import { mulberry32, pick } from '@/lib/utils/common/rng';
 import {

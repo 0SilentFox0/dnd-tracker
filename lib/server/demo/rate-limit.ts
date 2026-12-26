@@ -1,8 +1,8 @@
-import { DAY_MS } from '@/lib/constants/time';
+import { DAY_MS } from '@/lib/constants/platform/time';
 import {
     checkRateLimit,
     type RateLimitResult,
-} from '@/lib/utils/api/rate-limit';
+} from '@/lib/utils/api/request/rate-limit';
 
 const PER_MINUTE = 3;
 

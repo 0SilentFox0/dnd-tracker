@@ -8,7 +8,7 @@ import type {
     CompendiumTargets,
     ImportInput,
     MediaProgress,
-} from '@/types/compendium-import';
+} from '@/types/content/compendium-import';
 
 const NO_STORE = { cache: 'no-store' } as const;
 

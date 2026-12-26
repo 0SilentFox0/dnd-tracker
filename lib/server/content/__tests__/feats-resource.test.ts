@@ -20,7 +20,7 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import { createFeatSchema } from '@/lib/schemas';
 import { ContentError } from '@/lib/server/content/errors';
 import { featsResource } from '@/lib/server/content/resources/feats';
-import type { Actor } from '@/lib/utils/api/actor';
+import type { Actor } from '@/lib/utils/api/access/actor';
 
 const actor: Actor = {
     campaignId: 'c1',

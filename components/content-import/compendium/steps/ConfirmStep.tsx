@@ -10,7 +10,7 @@ import type {
     CompendiumImportController,
     PreviewExpiry,
 } from '@/lib/hooks/compendium-import';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { changesByKind } from '@/lib/utils/compendium-import/changes';
 import { kindLabel } from '@/lib/utils/compendium-import/labels';
 

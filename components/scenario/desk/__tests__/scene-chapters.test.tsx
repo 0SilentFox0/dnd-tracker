@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SceneChapters } from '../SceneChapters';
 
-import type { ScenarioPage, ScenarioPageSummary } from '@/types/scenario';
+import type { ScenarioPage, ScenarioPageSummary } from '@/types/campaign/scenario';
 
 const pages = vi.hoisted(() => ({ data: [] as unknown[] }));
 

@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import type { Translator } from '@/lib/i18n/translator';
+import type { Translator } from '@/lib/i18n/translate/translator';
 import {
     classSummaryText,
     toClassForReference,
-} from '@/systems/d20/rules/classes/reference';
+} from '@/systems/d20/rules/classes/reference/reference';
 import type { GameClassData } from '@/systems/d20/types/classes';
 
 describe('toClassForReference', () => {
@@ -97,8 +97,8 @@ describe('toClassForReference', () => {
         'a class without a skill list says that any will do (%s)',
         async (locale, text) => {
             const { getTranslator } = await vi.importActual<
-                typeof import('@/lib/i18n/translator')
-            >('@/lib/i18n/translator');
+                typeof import('@/lib/i18n/translate/translator')
+            >('@/lib/i18n/translate/translator');
 
             const real: Translator = await getTranslator(locale);
 
@@ -115,8 +115,8 @@ describe('toClassForReference', () => {
 
     it('з реальним uk-каталогом зведення читається як раніше', async () => {
         const { getTranslator } = await vi.importActual<
-            typeof import('@/lib/i18n/translator')
-        >('@/lib/i18n/translator');
+            typeof import('@/lib/i18n/translate/translator')
+        >('@/lib/i18n/translate/translator');
 
         const real: Translator = await getTranslator('uk');
 

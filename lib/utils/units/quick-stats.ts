@@ -1,4 +1,4 @@
-import type { Unit } from '@/types/units';
+import type { Unit } from '@/types/content/units';
 
 export type QuickStatField = 'ac' | 'init' | 'dice';
 

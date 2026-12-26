@@ -6,7 +6,7 @@ import { HERO_TORCH_CELLS, LOOK_LIGHT_PRESETS } from '@/lib/constants/battle';
 import { cellKey, gridOf } from '@/lib/utils/battle/grid/geometry';
 import { cellsOf } from '@/lib/utils/battle/grid/occupancy';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, MapLight } from '@/types/battle-grid';
+import type { BattleMapConfig, MapLight } from '@/types/battle/grid';
 
 // the falloff is quadratic, so a radius-2 glow reads as ~1 cell; drawing it wider keeps 2 cells visibly lit
 const TORCH_GLOW_CELLS = HERO_TORCH_CELLS + 1;

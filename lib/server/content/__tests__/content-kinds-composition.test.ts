@@ -6,7 +6,7 @@ const loadRules = vi.hoisted(() => vi.fn());
 const del = vi.hoisted(() => vi.fn());
 
 vi.mock('@/lib/cache/tags', () => ({ invalidateReference: vi.fn() }));
-vi.mock('@/lib/server/campaigns/rules', () => ({ loadRules }));
+vi.mock('@/lib/server/campaigns/rules/rules', () => ({ loadRules }));
 vi.mock('@/lib/db', () => ({
     prisma: {
         $transaction: async (callback: (tx: object) => unknown) =>
@@ -18,7 +18,7 @@ vi.mock('@/lib/db', () => ({
     },
 }));
 
-import type { ContentKind } from '@/lib/constants/content-kinds';
+import type { ContentKind } from '@/lib/constants/content/kinds';
 import { defineResource } from '@/lib/server/content/define-resource';
 import { ContentError } from '@/lib/server/content/errors';
 import {

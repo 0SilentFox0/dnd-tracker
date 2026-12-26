@@ -4,12 +4,11 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { useDeckEditor } from '../useDeckEditor';
-
 import { ConfirmContext } from '@/lib/hooks/common';
+import { useDeckEditor } from '@/lib/hooks/show/deck-editor/useDeckEditor';
 import { IntlWrapper } from '@/lib/i18n/test/intl-wrapper';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
-import type { SlideDeck } from '@/types/show';
+import type { SlideDeck } from '@/types/media/show';
 
 enableRealIntl();
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
@@ -21,8 +20,8 @@ const mocks = vi.hoisted(() => ({
     load: vi.fn(async () => ({ naturalWidth: 800, naturalHeight: 400 })),
 }));
 
-vi.mock('../useSlideUpload', () => ({ useSlideUpload: () => ({ upload: mocks.upload, progress: null }) }));
-vi.mock('@/lib/utils/common/image-decode', () => ({ imageSizeOf: mocks.size, loadImage: mocks.load }));
+vi.mock('@/lib/hooks/show/slides/useSlideUpload', () => ({ useSlideUpload: () => ({ upload: mocks.upload, progress: null }) }));
+vi.mock('@/lib/utils/common/browser/image-decode', () => ({ imageSizeOf: mocks.size, loadImage: mocks.load }));
 
 const puzzle = { cut: 'organic' as const, count: 12, seed: 7, imageWidth: 10, imageHeight: 10 };
 

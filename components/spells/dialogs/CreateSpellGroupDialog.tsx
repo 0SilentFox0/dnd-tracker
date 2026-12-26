@@ -10,7 +10,7 @@ import { ActionLabel, ICON_ONLY } from '@/components/common/entity/ActionLabel';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { SPELL_NAME_MAX } from '@/lib/constants/spells';
+import { SPELL_NAME_MAX } from '@/lib/constants/spells/spells';
 import { useDialogSession } from '@/lib/hooks/common';
 import { useCreateSpellGroup } from '@/lib/hooks/spells';
 

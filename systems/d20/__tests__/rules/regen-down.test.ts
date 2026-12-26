@@ -4,7 +4,7 @@ import { CombatStatus, ParticipantSourceType } from '@/lib/constants/battle';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { markGuardedDamage } from '@/lib/utils/battle/damage/regen-guard';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { d20RegenWake, regenGoesDown } from '@/systems/d20/rules/regen-down';
+import { d20RegenWake, regenGoesDown } from '@/systems/d20/rules/damage/regen-down';
 import type { BattleParticipant } from '@/types/battle';
 
 function troll(): BattleParticipant {

@@ -33,7 +33,7 @@ import {
     writeCharacteristicsCas,
 } from '@/scripts/db/lib/backfill-ext-db';
 import type { RawDb } from '@/scripts/db/lib/raw-db';
-import { assertSeedTarget } from '@/scripts/shared/seed-target';
+import { assertSeedTarget } from '@/scripts/shared/db-target/seed-target';
 
 const KIND = 'inspiration-ext';
 

@@ -5,7 +5,7 @@ import { Check, Minus } from 'lucide-react';
 import { useRulesBuilder } from './builder-context';
 import { RULES_FRAME_CLASS, RULES_TITLE_CLASS } from './frame';
 
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { cn } from '@/lib/utils';
 
 interface EffectRow {

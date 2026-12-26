@@ -4,7 +4,7 @@ import {
     groupSpellsBySchool,
     NO_SCHOOL,
 } from '@/lib/utils/spells/group-by-school';
-import type { BookSpell } from '@/types/spells';
+import type { BookSpell } from '@/types/content/spells';
 
 const spell = (id: string, school?: string) =>
     ({

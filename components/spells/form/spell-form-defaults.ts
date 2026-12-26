@@ -4,9 +4,9 @@ import {
     SPELL_SAVE_ON_SUCCESS_KEYS,
     SPELL_TARGETING_KINDS,
     TEMPLATE_SHAPE_KEYS as SHAPE_KEYS,
-} from '@/lib/constants/spells';
+} from '@/lib/constants/spells/spells';
 import { defaultSpellForm } from '@/lib/utils/spells/model/form';
-import type { SpellFormData } from '@/types/spells';
+import type { SpellFormData } from '@/types/content/spells';
 
 export type { SpellFormData };
 

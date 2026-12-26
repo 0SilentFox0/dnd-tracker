@@ -14,7 +14,7 @@ import {
 } from '@/lib/api/decks';
 import { useNotify } from '@/lib/hooks/common';
 import { errorMessage } from '@/lib/utils/common/error-message';
-import type { SlideDeck, SlideDeckSummary } from '@/types/show';
+import type { SlideDeck, SlideDeckSummary } from '@/types/media/show';
 
 const STALE_MS = 30_000;
 

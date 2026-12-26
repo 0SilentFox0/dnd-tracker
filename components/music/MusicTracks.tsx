@@ -17,7 +17,7 @@ import type { useMusicPage } from '@/lib/hooks/music';
 import { trackGroupLabel } from '@/lib/utils/audio/playlist-groups';
 import { trackLink } from '@/lib/utils/audio/track-link';
 import type { TrackScope } from '@/lib/utils/audio/track-view';
-import type { CampaignTrack, TrackPlaylist } from '@/types/audio';
+import type { CampaignTrack, TrackPlaylist } from '@/types/media/audio';
 
 type MusicPage = ReturnType<typeof useMusicPage>;
 

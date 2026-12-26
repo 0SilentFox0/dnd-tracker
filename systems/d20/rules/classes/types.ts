@@ -45,7 +45,7 @@ export interface ClassProgression {
     rows: ProgressionRow[];
 }
 
-declare module '@/types/character-sheet' {
+declare module '@/types/characters/sheet' {
     interface CharacterSheet {
         classProgression?: ClassProgression[];
     }

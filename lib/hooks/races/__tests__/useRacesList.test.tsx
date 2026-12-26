@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { useRacesList } from '../useRacesList';
 
 import { ConfirmProvider } from '@/components/ui/confirm-dialog';
-import { ConfirmContext } from '@/lib/hooks/common/confirm-context';
+import { ConfirmContext } from '@/lib/hooks/common/confirm/context';
 
 const typed = (id: string, name: string, creatureType?: string) => ({
     id,

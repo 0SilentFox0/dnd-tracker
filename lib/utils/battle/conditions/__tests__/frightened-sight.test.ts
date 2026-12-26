@@ -9,12 +9,12 @@ import {
 } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import { rollModeReasons } from '@/lib/utils/battle/attack/bonus';
 import { seesFrightSource } from '@/lib/utils/battle/conditions/frightened';
-import { frightenedBlocksMove } from '@/lib/utils/battle/grid/move-block';
+import { frightenedBlocksMove } from '@/lib/utils/battle/grid/movement/move-block';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { applyCondition5e } from '@/systems/d20/rules/conditions/apply';
 import type { Condition5eKey } from '@/systems/d20/rules/conditions/keys';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const give = (
     ps: BattleParticipant[],

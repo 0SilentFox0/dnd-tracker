@@ -6,9 +6,9 @@ import { FormError, useFormErrors } from '@/components/auth/AuthParts';
 import { PasswordInput } from '@/components/auth/PasswordInput';
 import { Button } from '@/components/ui/button';
 import { SaveButton } from '@/components/ui/save-button';
-import { PASSWORD_MIN_LENGTH } from '@/lib/constants/auth';
+import { PASSWORD_MIN_LENGTH } from '@/lib/constants/platform/auth';
 import type { SaveStatus } from '@/lib/hooks/common';
-import { newPasswordSchema, type NewPasswordValues } from '@/lib/schemas/auth';
+import { newPasswordSchema, type NewPasswordValues } from '@/lib/schemas/account/auth';
 
 interface NewPasswordFormProps {
     pending: boolean;

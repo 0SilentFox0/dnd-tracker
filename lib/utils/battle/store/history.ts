@@ -11,10 +11,10 @@ import type {
 } from './types';
 
 import { BATTLE_LOG_RECENT_EVENTS } from '@/lib/constants/battle';
-import { KNOWLEDGE_EVENT_TYPES } from '@/lib/utils/battle/view/knowledge';
-import { fromJson } from '@/lib/utils/common/json';
+import { KNOWLEDGE_EVENT_TYPES } from '@/lib/utils/battle/view/redaction/knowledge';
+import { fromJson } from '@/lib/utils/common/records/json';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleAction } from '@/types/battle-actions';
+import type { BattleAction } from '@/types/battle/actions';
 
 const EVENT_SELECT = {
     seq: true,

@@ -1,4 +1,4 @@
-import type { Translator } from '@/lib/i18n/translator';
+import type { Translator } from '@/lib/i18n/translate/translator';
 
 export const withAbilityErrors = (
     label: string,

@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { GRAPH_GOLD, GraphEdgeLine } from './GraphEdgeLine';
 import type { GraphSceneView } from './GraphScene';
 
-import { GRAPH_TYPE_STYLE } from '@/lib/constants/scenario-graph';
+import { GRAPH_TYPE_STYLE } from '@/lib/constants/campaign/scenario-graph';
 import type {
     PositionedGraph,
     PositionedNode,

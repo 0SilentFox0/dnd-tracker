@@ -21,7 +21,7 @@ import { featNameTaken } from '@/lib/server/feats/feat-name';
 import { featInUse } from '@/lib/server/feats/feat-usage';
 import { systemContent } from '@/lib/server/systems/registry';
 import { abilitiesJson } from '@/lib/utils/abilities/read';
-import { toInputJson } from '@/lib/utils/common/json';
+import { toInputJson } from '@/lib/utils/common/records/json';
 import { toFeatData, toFeatEditData } from '@/lib/utils/feats/row';
 import { SYSTEM_CONTENT_COLUMNS as columns } from '@/lib/utils/rules/systems/content-columns';
 

@@ -7,7 +7,7 @@ import {
     resolved,
     seq,
 } from '@/lib/utils/abilities/__tests__/fixtures';
-import { applyRollUses } from '@/lib/utils/abilities/engine/core/usage';
+import { applyRollUses } from '@/lib/utils/abilities/engine/core/run/usage';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { CORE_ACTION_HANDLERS } from '@/systems/d20/rules/actions/run/handlers';
 import { rollCheck } from '@/systems/d20/rules/checks/roll-check';

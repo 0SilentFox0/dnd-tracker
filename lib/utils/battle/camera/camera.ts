@@ -1,4 +1,5 @@
-import { type MapView, MIN_TAP_CELL_PX } from '@/lib/utils/battle/grid/map-fit';
+import { type MapView, MIN_TAP_CELL_PX } from '@/lib/utils/battle/grid/map/fit';
+import { clamp } from '@/lib/utils/common/clamp';
 import {
     aimCamera,
     type Camera,
@@ -13,8 +14,7 @@ import {
     toContent,
     toScreen,
     zoomCamera,
-} from '@/lib/utils/common/camera';
-import { clamp } from '@/lib/utils/common/clamp';
+} from '@/lib/utils/common/geometry/camera';
 
 export interface Size {
     width: number;

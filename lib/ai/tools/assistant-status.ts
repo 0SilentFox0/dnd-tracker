@@ -4,19 +4,19 @@ import { authorizeDiscovery, callerOf } from './assistant-caller';
 import { defineTool } from './define';
 import { project } from './projection';
 
-import { API_TOKEN_SCOPES } from '@/lib/constants/ai';
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { API_TOKEN_SCOPES } from '@/lib/constants/platform/ai';
 import { prisma } from '@/lib/db';
-import { authorizeAssistant } from '@/lib/server/assistant/authorize';
 import { assistantCatalog } from '@/lib/server/assistant/catalog';
-import { rejectIntent } from '@/lib/server/assistant/execute';
+import { authorizeAssistant } from '@/lib/server/assistant/execution/authorize';
+import { rejectIntent } from '@/lib/server/assistant/execution/execute';
 import {
     getIntent,
     intentOwner,
     listIntents,
-} from '@/lib/server/assistant/intent-store';
+} from '@/lib/server/assistant/execution/intent-store';
+import { readReceipt } from '@/lib/server/assistant/execution/receipts';
 import { stageLegacyProposals } from '@/lib/server/assistant/proposals/link';
-import { readReceipt } from '@/lib/server/assistant/receipts';
 import { ContentError } from '@/lib/server/content/errors';
 
 export const assistantStatusTool = defineTool({

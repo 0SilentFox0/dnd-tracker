@@ -1,35 +1,35 @@
 import type { MapModeDefinition } from '../types';
-import { withMazeAwareness } from './awareness';
 import { emptyMaze } from './constants';
 import { mazeChange } from './delta';
 import { mazeGridOf } from './grid';
-import { areIllusionFoes, illusionPairs, pruneIllusion } from './illusion';
-import { mazeLitCells } from './light';
-import { mazeMoveZone } from './move-zone';
-import { mazeBudgetLeft, placeMazeParticipants } from './movement';
-import { mazePlacementError, placeInMaze } from './placement';
-import { mazeForPlayer, mazeGuise } from './player';
-import { nearestMazeCell } from './revive';
+import { MAZE_TEXTS } from './texts';
+
+import { API_ERRORS } from '@/lib/constants/api-errors';
+import { ParticipantSide } from '@/lib/constants/battle';
+import { textRef } from '@/lib/i18n/translate/text-ref';
+import { inPlay } from '@/lib/utils/abilities/engine/core/participants';
+import { mazeMoveZone } from '@/lib/utils/battle/modes/maze/movement/move-zone';
+import { mazeBudgetLeft, placeMazeParticipants } from '@/lib/utils/battle/modes/maze/movement/movement';
+import { mazePlacementError, placeInMaze } from '@/lib/utils/battle/modes/maze/movement/placement';
+import { nearestMazeCell } from '@/lib/utils/battle/modes/maze/movement/revive';
+import { startMaze } from '@/lib/utils/battle/modes/maze/movement/start';
+import { withMazeAwareness } from '@/lib/utils/battle/modes/maze/visibility/awareness';
+import { areIllusionFoes, illusionPairs, pruneIllusion } from '@/lib/utils/battle/modes/maze/visibility/illusion';
+import { mazeLitCells } from '@/lib/utils/battle/modes/maze/visibility/light';
+import { mazeForPlayer, mazeGuise } from '@/lib/utils/battle/modes/maze/visibility/player';
 import {
     mazeAimHidden,
     mazeLineBlocked,
     mazeTargetHidden,
     meleeWallBetween,
     seesTargetLit,
-} from './sight';
-import { startMaze } from './start';
-import { MAZE_TEXTS } from './texts';
-import { mazeSeesCells, mazeUnseenIds } from './view';
-import { mazeFxVisible, mazeLogVisible } from './view-mask';
-
-import { API_ERRORS } from '@/lib/constants/api-errors';
-import { ParticipantSide } from '@/lib/constants/battle';
-import { textRef } from '@/lib/i18n/text-ref';
-import { inPlay } from '@/lib/utils/abilities/engine/core/participants';
+} from '@/lib/utils/battle/modes/maze/visibility/sight';
+import { mazeSeesCells, mazeUnseenIds } from '@/lib/utils/battle/modes/maze/visibility/view';
+import { mazeFxVisible, mazeLogVisible } from '@/lib/utils/battle/modes/maze/visibility/view-mask';
 import { currentMapOf } from '@/lib/utils/battle/store/current-map';
 import { BattleRuleError } from '@/lib/utils/battle/store/errors';
 import { LIGHT_TEXTS } from '@/lib/utils/battle/vision/texts';
-import type { BattleMapConfig, MazeConfig } from '@/types/battle-grid';
+import type { BattleMapConfig, MazeConfig } from '@/types/battle/grid';
 
 const gridOf = (map: BattleMapConfig) => mazeGridOf(map)!;
 

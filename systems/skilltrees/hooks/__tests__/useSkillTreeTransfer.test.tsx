@@ -38,7 +38,7 @@ vi.mock('@/lib/hooks/common', async (importOriginal) => ({
     useNotify: () => notify,
     useConfirm: () => confirm,
 }));
-vi.mock('@/lib/utils/common/download-text', () => ({ downloadText }));
+vi.mock('@/lib/utils/common/browser/download-text', () => ({ downloadText }));
 
 const fileOf = (data: unknown) =>
     new File([JSON.stringify(data)], 'trees.json');

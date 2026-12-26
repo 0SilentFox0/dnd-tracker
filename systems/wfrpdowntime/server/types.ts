@@ -1,5 +1,5 @@
 import type { StashResult } from '@/lib/utils/systems-kit/items';
-import type { StashState } from '@/types/inventory';
+import type { StashState } from '@/types/characters/inventory';
 
 export type Income = {
     id: string;

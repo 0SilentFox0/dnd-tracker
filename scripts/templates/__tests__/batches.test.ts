@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { inPhase, mergeApplied, missing, planBatches } from '../lib/batches';
-
 import type { KeyedString } from '@/lib/utils/templates/i18n/keys';
+import { inPhase, mergeApplied, missing, planBatches } from '@/scripts/templates/lib/i18n/batches';
 
 const e = (
     key: string,

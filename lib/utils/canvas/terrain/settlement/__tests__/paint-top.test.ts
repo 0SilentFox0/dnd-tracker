@@ -2,14 +2,14 @@ import { describe, expect, it, vi } from 'vitest';
 
 const order = vi.hoisted(() => [] as string[]);
 
-vi.mock('@/lib/utils/canvas/terrain/settlement/buildings', () => ({ drawBuilding: () => order.push('building') }));
-vi.mock('@/lib/utils/canvas/terrain/settlement/trees', () => ({ drawTree: () => order.push('tree') }));
+vi.mock('@/lib/utils/canvas/terrain/settlement/buildings/buildings', () => ({ drawBuilding: () => order.push('building') }));
+vi.mock('@/lib/utils/canvas/terrain/settlement/trees/trees', () => ({ drawTree: () => order.push('tree') }));
 vi.mock('@/lib/utils/canvas/terrain/settlement/decor', async (orig) => ({
     ...(await orig<object>()),
     drawStall: () => order.push('stall'),
     drawDecorItem: (_p: unknown, d: { t: string }) => order.push(`decor:${d.t}`),
 }));
-vi.mock('@/lib/utils/canvas/terrain/settlement/fortif', async (orig) => ({
+vi.mock('@/lib/utils/canvas/terrain/settlement/fortif/fortif', async (orig) => ({
     ...(await orig<object>()),
     drawWallRun: () => order.push('wall'),
     drawWallTower: () => order.push('tower'),

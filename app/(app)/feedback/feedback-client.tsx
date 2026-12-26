@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { FileButton } from '@/components/ui/file-button';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { FEEDBACK_MAX_MESSAGE_CHARS } from '@/lib/constants/feedback';
+import { FEEDBACK_MAX_MESSAGE_CHARS } from '@/lib/constants/platform/feedback';
 import { useFeedbackForm } from '@/lib/hooks/feedback';
 
 export function FeedbackClient() {

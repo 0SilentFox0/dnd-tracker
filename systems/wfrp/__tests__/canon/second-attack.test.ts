@@ -8,7 +8,7 @@ import { RulesetSchema } from '@/lib/utils/rules/schema';
 import { slotOf } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import { OFFHAND_SL_PENALTY } from '@/systems/wfrp/rules/combat/constants';
-import { wfrpAttackBlocked } from '@/systems/wfrp/rules/combat/disarm';
+import { wfrpAttackBlocked } from '@/systems/wfrp/rules/combat/maneuvers/disarm';
 import {
     grantSecondAttack,
     secondAttackBlocker,

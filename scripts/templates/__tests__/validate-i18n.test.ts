@@ -4,8 +4,9 @@ import * as path from 'path';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { type Pack, type PackRow, readPack } from '../lib/pack';
-import { validatePack } from '../lib/validate';
 import { nameRefIssues } from '../systems/homm/name-refs';
+
+import { validatePack } from '@/scripts/templates/lib/import/validate';
 
 const fixtures = path.join(__dirname, 'fixtures');
 

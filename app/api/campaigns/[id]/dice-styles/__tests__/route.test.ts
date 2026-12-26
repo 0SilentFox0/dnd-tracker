@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { GET } from '@/app/api/campaigns/[id]/dice-styles/route';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { CLASSIC_DICE_STYLE } from '@/lib/constants/dice-style';
+import { CLASSIC_DICE_STYLE } from '@/lib/constants/media/dice-style';
 import { getCampaignDiceStyles } from '@/lib/server/users/dice-style';
 import { requireCampaignAccess } from '@/lib/utils/api/api-auth';
 

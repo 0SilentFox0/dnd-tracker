@@ -1,13 +1,13 @@
 import { applyResistance, getCombinedResistancePercent } from '../resistance';
 
-import { PHYSICAL_DAMAGE_TYPES } from '@/lib/constants/damage';
-import { textRef } from '@/lib/i18n/text-ref';
+import { PHYSICAL_DAMAGE_TYPES } from '@/lib/constants/battle/damage';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { withSelf } from '@/lib/utils/abilities/engine/core/participants';
 import type { AttackKind } from '@/lib/utils/abilities/schema';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';
-import type { DamageStep } from '@/types/battle-actions';
+import type { DamageStep } from '@/types/battle/actions';
 import type { LogLine } from '@/types/text';
 
 function isPhysicalDamageType(dt: string): boolean {

@@ -13,11 +13,11 @@ import {
     withVictory,
 } from '@/lib/utils/battle/pipeline/post-mutation';
 import type { LoadedBattle } from '@/lib/utils/battle/store';
-import { planHolds } from '@/lib/utils/battle/turn/victory';
+import { planHolds } from '@/lib/utils/battle/turn/victory/victory';
 import {
     alwaysSeesEnemyStats,
     redactLogForPlayers,
-} from '@/lib/utils/battle/view/visibility';
+} from '@/lib/utils/battle/view/redaction/visibility';
 
 export type PreviewOptions = Pick<
     RunBattleMutationOptions<unknown>,

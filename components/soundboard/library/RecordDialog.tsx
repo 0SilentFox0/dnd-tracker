@@ -11,11 +11,11 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Presence } from '@/components/ui/presence';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
-import { MAX_SOUND_SECONDS, SOUND_NAME_MAX } from '@/lib/constants/soundboard';
+import { MAX_SOUND_SECONDS, SOUND_NAME_MAX } from '@/lib/constants/media/soundboard';
 import { useNotify, useSingleFlight } from '@/lib/hooks/common';
 import { useLibraryMutations, useSoundRecorder } from '@/lib/hooks/soundboard';
-import { translateIssue } from '@/lib/i18n/translate-issue';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
+import { translateIssue } from '@/lib/i18n/translate/translate-issue';
 import { decodeDurationMs } from '@/lib/utils/soundboard/decode-duration';
 
 function RecordFields({

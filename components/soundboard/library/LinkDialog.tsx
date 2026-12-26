@@ -8,11 +8,11 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Presence } from '@/components/ui/presence';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
-import { MAX_SOUND_SECONDS } from '@/lib/constants/soundboard';
+import { MAX_SOUND_SECONDS } from '@/lib/constants/media/soundboard';
 import { useDialogSession } from '@/lib/hooks/common';
 import { useImportSoundLink } from '@/lib/hooks/soundboard';
-import { translateIssue } from '@/lib/i18n/translate-issue';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
+import { translateIssue } from '@/lib/i18n/translate/translate-issue';
 
 function LinkForm({ open, onClose }: { open: boolean; onClose: () => void }) {
     const t = useTranslations('soundboard');

@@ -1,4 +1,4 @@
-import { durationRounds } from '@/lib/utils/abilities/engine/core/duration';
+import { durationRounds } from '@/lib/utils/abilities/engine/core/formula/duration';
 import { isEffectInSystem } from '@/lib/utils/abilities/registry/effects/ownership';
 import { SYSTEM_EFFECT_OWNERSHIP } from '@/lib/utils/abilities/registry/effects/system-rows';
 import type { SpellCastState } from '@/lib/utils/battle/spell/cast/state';

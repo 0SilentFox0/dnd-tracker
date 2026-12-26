@@ -14,7 +14,7 @@ const mocks = vi.hoisted(() => ({
     rate: vi.fn(),
 }));
 
-vi.mock('@/lib/utils/api/actor', () => ({ resolveActor: mocks.actor }));
+vi.mock('@/lib/utils/api/access/actor', () => ({ resolveActor: mocks.actor }));
 vi.mock('../presentation', () => ({
     previewPresentation: () => ({ graph: [], rulesDiff: {} }),
     importTargetOptions: mocks.options,
@@ -26,13 +26,13 @@ vi.mock('../repository', () => ({
         compendium: mocks.compendium,
     },
 }));
-vi.mock('@/lib/i18n/request-locale', () => ({
+vi.mock('@/lib/i18n/locale/request-locale', () => ({
     getRequestLocale: async () => 'uk',
 }));
 vi.mock('../media/service', () => ({ processMediaBatch: mocks.media }));
 vi.mock('../media/repository', () => ({ prismaMediaRepository: {} }));
 vi.mock('../media/fetch-image', () => ({ fetchImportImage: vi.fn() }));
-vi.mock('@/lib/supabase/compendium-media-storage', () => ({
+vi.mock('@/lib/supabase/storage/compendium-media-storage', () => ({
     storeCompendiumImage: vi.fn(),
 }));
 vi.mock('../service', () => ({
@@ -45,7 +45,7 @@ vi.mock('@/lib/db', () => ({
         compendiumEntry: { findMany: mocks.entry },
     },
 }));
-vi.mock('@/lib/utils/api/rate-limit', () => ({
+vi.mock('@/lib/utils/api/request/rate-limit', () => ({
     checkRateLimit: mocks.rate,
     checkDailyLimit: async () => null,
     rateLimitResponse: () => NextResponse.json({}, { status: 429 }),

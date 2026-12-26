@@ -8,7 +8,7 @@ import { AfterSectionPicker } from './AfterSectionPicker';
 import { HudButton } from '@/components/hud';
 import { SelectField } from '@/components/ui/select-field';
 import { useScenarioPage, useScenarioPages } from '@/lib/hooks/scenario';
-import type { RevealRule } from '@/types/scenario';
+import type { RevealRule } from '@/types/campaign/scenario';
 
 type Mode = 'manual' | 'afterSection';
 

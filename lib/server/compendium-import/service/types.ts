@@ -1,25 +1,25 @@
 import { z } from 'zod';
 
-import type { PlanContext, PlannedWrite, SavedWrite } from '../plan';
 import {
     type AdaptedEntry,
     type CompendiumServer,
     TARGET_KINDS,
 } from '../types';
 
-import type { Actor } from '@/lib/utils/api/actor';
+import type { PlanContext, PlannedWrite, SavedWrite } from '@/lib/server/compendium-import/plan/plan';
+import type { Actor } from '@/lib/utils/api/access/actor';
 import {
     COMPENDIUM_LIMITS,
     CompendiumError,
     type JsonRecord,
 } from '@/lib/utils/compendium-import/parse';
 import { RulesetPatchSchema } from '@/lib/utils/rules/schema';
-import type { CompendiumReport, ImportInput } from '@/types/compendium-import';
+import type { CompendiumReport, ImportInput } from '@/types/content/compendium-import';
 export type {
     CompendiumReport,
     DependencyChoice,
     ImportInput,
-} from '@/types/compendium-import';
+} from '@/types/content/compendium-import';
 
 const CLASSES_SECTION = 'classes';
 

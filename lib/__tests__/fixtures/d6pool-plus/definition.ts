@@ -1,6 +1,6 @@
 import { D6POOL_SLOT, D6POOL_SYSTEM } from '../d6pool/definition';
 
-import type { AddonBuilder } from '@/lib/utils/rules/systems/compose';
+import type { AddonBuilder } from '@/lib/utils/rules/systems/composition/compose';
 import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
 
 export interface D6Turn {

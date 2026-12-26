@@ -18,7 +18,7 @@ import { assertNotInActiveBattle } from '@/lib/server/characters/battle-lock';
 import {
     buildStashView,
     STASH_ROW_SELECT,
-} from '@/lib/server/characters/core/read-stash';
+} from '@/lib/server/characters/core/read/stash';
 import { stashActionSchema } from '@/lib/server/characters/core/stash-schema';
 import {
     loadStashState,
@@ -27,11 +27,11 @@ import {
 import { lockCharacters } from '@/lib/server/characters/lock';
 import { ContentError } from '@/lib/server/content/errors';
 import { writeInventoryLog } from '@/lib/server/inventory/log';
-import type { Actor } from '@/lib/utils/api/actor';
-import { loadOwned } from '@/lib/utils/api/load-owned';
+import type { Actor } from '@/lib/utils/api/access/actor';
+import { loadOwned } from '@/lib/utils/api/access/load-owned';
 import { fitsSecondHand } from '@/lib/utils/artifacts/off-hand';
 import { findHolder } from '@/lib/utils/artifacts/ownership';
-import { toInputJson } from '@/lib/utils/common/json';
+import { toInputJson } from '@/lib/utils/common/records/json';
 import { normalizeStash } from '@/lib/utils/inventory/items';
 import { canStashAction } from '@/lib/utils/inventory/permissions';
 import { applyStashAction } from '@/lib/utils/inventory/stash-actions';
@@ -53,7 +53,7 @@ import {
 } from '@/lib/utils/items/resolve';
 import { parseRules } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import type { EquippedItems, StashState } from '@/types/inventory';
+import type { EquippedItems, StashState } from '@/types/characters/inventory';
 
 const STASH_ERROR_TEXT: Record<StashErrorCode, string> = {
     [StashError.NOT_ENOUGH_MONEY]: API_ERRORS.NOT_ENOUGH_MONEY,

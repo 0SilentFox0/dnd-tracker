@@ -10,14 +10,14 @@ import {
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CharacterStatus, CharacterType } from '@/lib/constants/characters';
-import { InventoryLogKind } from '@/lib/constants/inventory';
+import { InventoryLogKind } from '@/lib/constants/characters/inventory';
 import { prisma } from '@/lib/db';
 import { ensureInventory } from '@/lib/server/artifacts/inventory';
 import { lockCampaignArtifacts } from '@/lib/server/artifacts/lock';
 import { ContentError } from '@/lib/server/content/errors';
 import { writeInventoryLog } from '@/lib/server/inventory/log';
-import type { Actor } from '@/lib/utils/api/actor';
-import { loadOwned } from '@/lib/utils/api/load-owned';
+import type { Actor } from '@/lib/utils/api/access/actor';
+import { loadOwned } from '@/lib/utils/api/access/load-owned';
 import {
     planTransfer,
     TransferError,
@@ -25,7 +25,7 @@ import {
 } from '@/lib/utils/artifacts/ownership';
 import { normalizeStash } from '@/lib/utils/inventory/items';
 import { pruneAttuned } from '@/lib/utils/items/resolve';
-import type { EquippedItems } from '@/types/inventory';
+import type { EquippedItems } from '@/types/characters/inventory';
 
 export const transferSchema = z
     .object({

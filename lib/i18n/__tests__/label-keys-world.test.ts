@@ -2,8 +2,8 @@ import { describe } from 'vitest';
 
 import { expectLabelKeys } from '../test/label-keys';
 
-import { WORLD_MARKER_ICON_KEYS } from '@/lib/constants/world';
-import { TRAVEL_KINDS } from '@/types/world';
+import { WORLD_MARKER_ICON_KEYS } from '@/lib/constants/campaign/world';
+import { TRAVEL_KINDS } from '@/types/campaign/world';
 
 describe('world labels have translations', () => {
     expectLabelKeys('world', 'markerKinds', WORLD_MARKER_ICON_KEYS);

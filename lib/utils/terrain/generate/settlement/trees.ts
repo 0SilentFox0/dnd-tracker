@@ -1,6 +1,6 @@
 import type { GenCtx } from '@/lib/utils/terrain/generate/settlement/context';
 import { pip } from '@/lib/utils/terrain/settlement/geometry';
-import type { STree } from '@/types/terrain';
+import type { STree } from '@/types/maps/terrain';
 
 /** Willows grow this near to the river. */
 const SHORE = 44;

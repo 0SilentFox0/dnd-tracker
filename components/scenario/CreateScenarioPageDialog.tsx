@@ -8,12 +8,12 @@ import { FormDialog } from '@/components/common/dialogs/FormDialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
-import { PAGE_KINDS } from '@/lib/constants/scenario';
+import { PAGE_KINDS } from '@/lib/constants/campaign/scenario';
 import { useDraftState } from '@/lib/hooks/common';
 import type {
     CreateScenarioPageData,
     ScenarioPageKind,
-} from '@/types/scenario';
+} from '@/types/campaign/scenario';
 
 type Props = {
     open: boolean;

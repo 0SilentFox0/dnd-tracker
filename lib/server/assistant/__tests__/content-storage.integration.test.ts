@@ -14,17 +14,17 @@ vi.mock('next/cache', () => ({ revalidateTag: vi.fn() }));
 
 import { runToolResult } from '@/lib/ai/tools/define';
 import { prisma } from '@/lib/db';
-import { CONTENT_ACTIONS } from '@/lib/server/assistant/actions/content';
-import { CONTENT_EFFECT_HANDLERS } from '@/lib/server/assistant/actions/content-effects';
+import { CONTENT_ACTIONS } from '@/lib/server/assistant/actions/content/content';
+import { CONTENT_EFFECT_HANDLERS } from '@/lib/server/assistant/actions/content/effects';
 import { createActionCatalog } from '@/lib/server/assistant/catalog';
-import { createAssistantExecutor } from '@/lib/server/assistant/execute';
+import { createAssistantExecutor } from '@/lib/server/assistant/execution/execute';
 import type {
     ActionExecutionContext,
     AssistantCaller,
 } from '@/lib/server/assistant/types';
 import { ContentError } from '@/lib/server/content/errors';
 import { DEFAULT_IMPORT_DEPS } from '@/lib/server/content/import/import-content';
-import { runContentOperation } from '@/lib/server/content/operation-service';
+import { runContentOperation } from '@/lib/server/content/operations/service';
 import { CONTENT_RESOURCES } from '@/lib/server/content/resources';
 import { createContent, updateContent } from '@/lib/server/content/service';
 import { runContentWriteContext } from '@/lib/server/content/write-context';

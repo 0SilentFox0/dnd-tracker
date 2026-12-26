@@ -1,4 +1,4 @@
-import { LIGHT_LEVELS } from '@/lib/constants/battle-light';
+import { LIGHT_LEVELS } from '@/lib/constants/battle/light';
 import type {
     SpellEffect,
     SpellZone,

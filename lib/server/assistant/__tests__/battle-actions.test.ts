@@ -1,14 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { isAssistantHandoffHref } from '@/lib/schemas/assistant-handoff';
+import { isAssistantHandoffHref } from '@/lib/schemas/ai/assistant-handoff';
 import {
     ASSISTANT_ROUTE_COVERAGE,
     exportedHttpMethods,
 } from '@/lib/server/assistant/__tests__/helpers/coverage';
 import { battleActionCoverage } from '@/lib/server/assistant/actions/battle-coverage';
 import { BATTLE_ACTIONS } from '@/lib/server/assistant/actions/battles';
-import { confirmationFor } from '@/lib/server/assistant/policy';
+import { confirmationFor } from '@/lib/server/assistant/execution/policy';
 import type {
     AssistantCaller,
     AssistantWriteAction,
@@ -33,7 +33,7 @@ const fixture = vi.hoisted(() => ({
     rateAllowed: true,
 }));
 
-vi.mock('@/lib/server/assistant/actions/content-snapshot', () => ({
+vi.mock('@/lib/server/assistant/actions/content/snapshot', () => ({
     contentSnapshot: async () => fixture.content,
 }));
 vi.mock('@/lib/db', () => ({

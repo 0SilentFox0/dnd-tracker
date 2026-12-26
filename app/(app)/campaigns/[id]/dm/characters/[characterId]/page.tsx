@@ -4,10 +4,10 @@ import { campaignKeys } from '@/lib/hooks/campaigns';
 import { characterKeys } from '@/lib/hooks/characters';
 import { PrefetchedQuery } from '@/lib/providers/prefetched-query';
 import { requireCampaignDM } from '@/lib/server/campaigns/access';
-import { loadRules } from '@/lib/server/campaigns/rules';
-import { readCharacterSheet } from '@/lib/server/characters/core/read-sheet';
+import { loadRules } from '@/lib/server/campaigns/rules/rules';
+import { readCharacterSheet } from '@/lib/server/characters/core/read/sheet';
 import { readOkJson } from '@/lib/utils/api/read-json';
-import type { CharacterSheet } from '@/types/character-sheet';
+import type { CharacterSheet } from '@/types/characters/sheet';
 
 export default async function DmCharacterPage({
     params,

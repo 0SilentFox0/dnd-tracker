@@ -1,6 +1,6 @@
-import { textRef } from '@/lib/i18n/text-ref';
-import { resolveAmount } from '@/lib/utils/abilities/engine/core/amount';
-import { durationRounds } from '@/lib/utils/abilities/engine/core/duration';
+import { textRef } from '@/lib/i18n/translate/text-ref';
+import { resolveAmount } from '@/lib/utils/abilities/engine/core/formula/amount';
+import { durationRounds } from '@/lib/utils/abilities/engine/core/formula/duration';
 import { findParticipant } from '@/lib/utils/abilities/engine/core/participants';
 import {
     countMarks,

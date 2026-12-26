@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { convertFeats, parsePrerequisite } from '../convert/feats';
 import { FIXTURE_4F4_DIR, loadOpen5e } from '../lib/open5e';
 
-import { createFeatSchema } from '@/lib/schemas/feats';
+import { createFeatSchema } from '@/lib/schemas/content/feats';
 
 const feats = convertFeats(loadOpen5e(FIXTURE_4F4_DIR));
 

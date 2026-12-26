@@ -17,7 +17,7 @@ vi.mock('@/lib/db', () => ({
         unitProfileRelease: { findMany: m.released },
     },
 }));
-vi.mock('@/lib/supabase/world-map-storage', () => ({
+vi.mock('@/lib/supabase/storage/world-map-storage', () => ({
     listUnitProfileFiles: m.list,
     removeUnitProfileObjects: m.remove,
 }));

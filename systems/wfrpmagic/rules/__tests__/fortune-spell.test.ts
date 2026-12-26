@@ -5,7 +5,7 @@ import { caster } from './fixtures';
 import { mulberry32 } from '@/lib/utils/common/rng';
 import { RulesetSchema } from '@/lib/utils/rules/schema';
 import type { CastTestCtx } from '@/lib/utils/rules/systems/types';
-import { spentFortune } from '@/systems/wfrp/rules/percentile/fortune';
+import { spentFortune } from '@/systems/wfrp/rules/percentile/fortune/fortune';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
 import { wfrpPersist } from '@/systems/wfrp/rules/state-parts';

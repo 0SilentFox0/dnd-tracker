@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { LookStroke } from './types';
 
 import { cellKey } from '@/lib/utils/battle/grid';
-import type { GridPoint } from '@/types/battle-grid';
+import type { GridPoint } from '@/types/battle/grid';
 
 type Commit = (cells: GridPoint[], onSettled: () => void) => void;
 

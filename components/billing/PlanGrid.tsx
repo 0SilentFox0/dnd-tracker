@@ -11,10 +11,10 @@ import {
     type PlanId,
     type PriceCurrency,
     TRIAL_PLAN,
-} from '@/lib/constants/plans';
-import { LEGAL_PATH } from '@/lib/constants/site';
+} from '@/lib/constants/platform/plans';
+import { LEGAL_PATH } from '@/lib/constants/platform/site';
 import { yearlySavedMonths } from '@/lib/utils/billing/plan-display';
-import type { BillingState } from '@/types/billing';
+import type { BillingState } from '@/types/platform/billing';
 
 function ctaFor(plan: PlanId, billing: BillingState): PlanCta {
     if (plan === billing.plan) return 'current';

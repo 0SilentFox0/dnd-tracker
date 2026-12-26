@@ -6,7 +6,7 @@ import { featureChoices } from '@/systems/d20/rules/choices/rows';
 import {
     choiceSelections,
     type SelectionInput,
-} from '@/systems/d20/rules/choices/selections';
+} from '@/systems/d20/rules/choices/selections/selections';
 import type { ResolvedClassEntry } from '@/systems/d20/types/classes';
 import type { Ability } from '@/types/abilities';
 

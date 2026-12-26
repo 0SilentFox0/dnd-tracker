@@ -5,17 +5,17 @@ import type {
 import { upsertTimedEffect } from '@/lib/utils/abilities/engine/effects/timed-effects';
 import { nearestStandable } from '@/lib/utils/battle/grid/occupancy';
 import { createBattleParticipantFromUnit } from '@/lib/utils/battle/participant';
-import { unitAttackType } from '@/lib/utils/battle/participant/unit-attacks';
+import { unitAttackType } from '@/lib/utils/battle/participant/sources/unit-attacks';
 import {
     applyResolvedScaling,
     withMultiattack,
 } from '@/lib/utils/battle/summon/scaling';
 import type { UnitFromPrisma } from '@/lib/utils/battle/types/participant';
-import { fromJson } from '@/lib/utils/common/json';
+import { fromJson } from '@/lib/utils/common/records/json';
 import type { Ruleset } from '@/lib/utils/rules';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
-import type { SummonLife } from '@/types/battle-participant-state';
+import type { BattleMapConfig } from '@/types/battle/grid';
+import type { SummonLife } from '@/types/battle/participant-state';
 
 const GRID_SIZE: Record<InlineSummon['size'], number> = {
     tiny: 1,

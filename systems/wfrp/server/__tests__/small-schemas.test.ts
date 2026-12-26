@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune';
+import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune/fortune';
 import { WfrpFortuneInputSchema } from '@/systems/wfrp/server/attack-input';
 import {
     profileRefIds,

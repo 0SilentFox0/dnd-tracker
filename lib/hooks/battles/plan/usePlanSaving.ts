@@ -5,7 +5,7 @@ import type { PlanDraft } from './usePlanDraft';
 
 import { useContentSave, useUnsavedChangesGuard } from '@/lib/hooks/common';
 import { fieldFingerprint } from '@/lib/utils/content/edit-patch';
-import type { PlanTrigger } from '@/types/battle-plan';
+import type { PlanTrigger } from '@/types/battle/plan';
 
 /** Asks whether the editor may close: true when nothing is lost or the user lets it go */
 export type LeaveRef = RefObject<(() => Promise<boolean>) | null>;

@@ -1,5 +1,5 @@
-import { jsonEqual } from '@/lib/utils/common/stable-stringify';
-import type { PuzzleSpec, Slide } from '@/types/show';
+import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
+import type { PuzzleSpec, Slide } from '@/types/media/show';
 
 export const samePuzzleSpec = (a?: PuzzleSpec, b?: PuzzleSpec) =>
     a === b ||

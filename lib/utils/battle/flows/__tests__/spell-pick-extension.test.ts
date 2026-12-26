@@ -8,8 +8,8 @@ import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rule
 import type { CastExtension } from '@/lib/utils/rules/systems/types';
 import type { CastTargeting } from '@/lib/utils/spells/model/schema';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
-import type { BookSpell } from '@/types/spells';
+import type { BattleMapConfig } from '@/types/battle/grid';
+import type { BookSpell } from '@/types/content/spells';
 
 const MAP = {
     cols: 40,

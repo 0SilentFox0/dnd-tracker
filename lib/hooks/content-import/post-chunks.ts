@@ -4,7 +4,7 @@ import type {
     ImportMode,
     ImportRecord,
     ImportReport,
-} from '@/types/content-import';
+} from '@/types/content/import';
 
 export type ImportPart = { offset: number; report: ImportReport };
 

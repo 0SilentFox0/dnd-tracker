@@ -3,7 +3,7 @@
 import { DoorMenu } from './DoorMenu';
 
 import type { MapDoorsTool } from '@/lib/hooks/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 interface StageDoorMenuProps
     extends Pick<Parameters<typeof DoorMenu>[0], 'grid' | 'layout'> {

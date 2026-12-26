@@ -1,4 +1,4 @@
-import { isRecord } from '@/lib/utils/common/is-record';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 
 /** References inside choices, including option abilities and spell grants. */
 export function backgroundSpellIds(value: unknown): string[] {

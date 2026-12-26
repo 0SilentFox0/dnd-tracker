@@ -17,7 +17,7 @@ import { nextTurnMutation } from '@/lib/server/battles/mutations/next-turn/next-
 import { sensorMoveMutation } from '@/lib/server/battles/mutations/sensor-move/sensor-move-mutation';
 import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
 import { zoneMoveMutation } from '@/lib/server/battles/mutations/zone-move/zone-move-mutation';
-import { readBattleScene } from '@/lib/server/battles/read-battle';
+import { readBattleScene } from '@/lib/server/battles/read/battle';
 import { testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import {
     type BattleMutationContext,
@@ -28,7 +28,7 @@ import type { StoredBattleEvent } from '@/lib/utils/battle/store';
 import { eventToBattleAction } from '@/lib/utils/battle/store/event-mapping';
 import type { BattleScene, ClientBattleDelta } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleAction } from '@/types/battle-actions';
+import type { BattleAction } from '@/types/battle/actions';
 
 const [DM] = DM_IDS;
 

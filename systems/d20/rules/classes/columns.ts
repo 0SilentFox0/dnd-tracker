@@ -1,5 +1,5 @@
 import type { ErrorIssue } from '@/lib/constants/api-errors';
-import { MAX_CLASS_LEVEL } from '@/lib/constants/classes';
+import { MAX_CLASS_LEVEL } from '@/lib/constants/characters/classes';
 import {
     cellIndex,
     parseColumnValue,

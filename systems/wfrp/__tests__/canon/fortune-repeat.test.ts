@@ -7,7 +7,7 @@ import {
     applyFortune,
     FORTUNE_INPUT,
     spentFortune,
-} from '@/systems/wfrp/rules/percentile/fortune';
+} from '@/systems/wfrp/rules/percentile/fortune/fortune';
 import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
 
 const reroll = (rerolls?: number, manualReroll?: number) =>

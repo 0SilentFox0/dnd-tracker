@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 
 import { generateWorld } from '@/lib/utils/terrain/generate/world';
 import { randomWorldParams, type ReliefType, type WorldParams } from '@/lib/utils/terrain/generate/world/params';
-import { scatterAutoStamps } from '@/lib/utils/terrain/world/auto-stamps';
-import type { TerrainStyle } from '@/types/terrain';
+import { scatterAutoStamps } from '@/lib/utils/terrain/world/stamps/auto-stamps';
+import type { TerrainStyle } from '@/types/maps/terrain';
 
 const USUAL = { w: 4096, h: 2731 };
 

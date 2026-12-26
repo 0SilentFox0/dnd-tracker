@@ -1,7 +1,7 @@
 import {
     getLocationPageHandler,
     putLocationPageHandler,
-} from '@/lib/server/world/location-page-handlers';
+} from '@/lib/server/world/location/page-handlers';
 
 type Params = { params: Promise<{ id: string; markerId: string }> };
 

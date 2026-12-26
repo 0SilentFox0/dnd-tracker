@@ -1,4 +1,4 @@
-import type { AtlasTone, StampLook, TerrainScene } from '@/types/terrain';
+import type { AtlasTone, StampLook, TerrainScene } from '@/types/maps/terrain';
 
 export const WORLD_CHANNELS = [
     'land',

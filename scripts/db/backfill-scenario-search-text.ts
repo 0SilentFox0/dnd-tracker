@@ -1,10 +1,10 @@
 #!/usr/bin/env tsx
 import '@/lib/utils/rules/systems/registry';
 import { prisma } from '@/lib/db';
-import { scenarioContentSchema } from '@/lib/schemas/scenario';
+import { scenarioContentSchema } from '@/lib/schemas/campaign/scenario';
 import { buildSearchText } from '@/lib/utils/scenario/search-text';
 import { emptyContent } from '@/lib/utils/scenario/structure';
-import { assertSeedTarget } from '@/scripts/shared/seed-target';
+import { assertSeedTarget } from '@/scripts/shared/db-target/seed-target';
 
 const BATCH = 50;
 

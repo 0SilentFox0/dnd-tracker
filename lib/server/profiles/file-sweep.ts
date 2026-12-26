@@ -1,6 +1,6 @@
-import { LOCATION_ORPHAN_MIN_AGE_MS } from '@/lib/constants/world';
+import { LOCATION_ORPHAN_MIN_AGE_MS } from '@/lib/constants/campaign/world';
 import { sweepEach } from '@/lib/server/cron/sweep-each';
-import { pickOrphanLocationFiles } from '@/lib/server/world/location-file-sweep';
+import { pickOrphanLocationFiles } from '@/lib/server/world/location/file-sweep';
 
 export interface SweepOptions {
     olderThanMs?: number;

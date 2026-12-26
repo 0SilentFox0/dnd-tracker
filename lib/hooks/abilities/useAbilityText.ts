@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 
 import { useSegmentText } from './text/useSegmentText';
 
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { describeEffect } from '@/lib/utils/abilities/registry/effects';
 import type { Effect } from '@/lib/utils/abilities/schema';
 import { draftSegments, joinSegments } from '@/lib/utils/abilities/segments';

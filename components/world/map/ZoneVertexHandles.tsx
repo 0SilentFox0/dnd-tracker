@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import { HudButton } from '@/components/hud';
 import { useZoneVertexDrag } from '@/lib/hooks/world';
-import type { MapPoint, Polygon } from '@/types/world';
+import type { MapPoint, Polygon } from '@/types/campaign/world';
 
 interface ZoneVertexHandlesProps {
     markerId: string;

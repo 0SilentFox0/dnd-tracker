@@ -8,7 +8,7 @@ import {
 import { createMaskSet, growMaskSet, type MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { emptyScene } from '@/lib/utils/terrain/scene';
 import { worldMaskSize } from '@/lib/utils/terrain/world-size';
-import type { TerrainScene, TerrainStyle } from '@/types/terrain';
+import type { TerrainScene, TerrainStyle } from '@/types/maps/terrain';
 
 export function emptyWorldScene(
     size: { w: number; h: number },

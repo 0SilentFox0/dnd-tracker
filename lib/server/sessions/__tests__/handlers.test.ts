@@ -34,14 +34,14 @@ vi.mock('@/lib/server/sessions/service', () => ({
 vi.mock('@/lib/server/call/availability', () => ({
     callAvailability: m.callAvailability,
 }));
-vi.mock('@/lib/utils/api/rate-limit', () => ({
+vi.mock('@/lib/utils/api/request/rate-limit', () => ({
     checkRateLimit: m.checkRateLimit,
     rateLimitResponse: () => NextResponse.json({}, { status: 429 }),
 }));
-vi.mock('@/lib/i18n/request-locale', () => ({
+vi.mock('@/lib/i18n/locale/request-locale', () => ({
     getRequestLocale: async () => 'en',
 }));
-vi.mock('@/lib/i18n/translator', () => ({
+vi.mock('@/lib/i18n/translate/translator', () => ({
     getTranslator: async () => (key: string, v?: { n: number }) =>
         `${key}:${v?.n}`,
 }));

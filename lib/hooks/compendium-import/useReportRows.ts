@@ -2,10 +2,10 @@
 
 import { useMemo, useState } from 'react';
 
-import { COMPENDIUM_PAGE_SIZES } from '@/lib/constants/compendium-import';
+import { COMPENDIUM_PAGE_SIZES } from '@/lib/constants/content/compendium-import';
 import { usePager } from '@/lib/hooks/common';
 import { REPORT_ROW_FILTERS } from '@/lib/utils/compendium-import/labels';
-import type { CompendiumReport } from '@/types/compendium-import';
+import type { CompendiumReport } from '@/types/content/compendium-import';
 
 type Filter = keyof typeof REPORT_ROW_FILTERS;
 

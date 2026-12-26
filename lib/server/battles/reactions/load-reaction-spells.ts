@@ -5,7 +5,7 @@ import { reactionsOf } from '@/lib/utils/battle/actions/access';
 import type { InterruptSpell } from '@/lib/utils/battle/counter/types';
 import { toCastableSpell } from '@/lib/utils/battle/spell/to-castable';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
-import { isRecord } from '@/lib/utils/common/is-record';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 import type { Ruleset } from '@/lib/utils/rules';
 import { readSpellDefinition } from '@/lib/utils/spells/model/read';
 import type { BattleParticipant } from '@/types/battle';

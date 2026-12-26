@@ -6,7 +6,7 @@ import type { WfrpIcon } from './types';
 import type {
     PassionKind,
     PsychologyKind,
-} from '@/systems/wfrp/rules/trait-kinds';
+} from '@/systems/wfrp/rules/traits/kinds';
 
 const Frenzy: WfrpIcon = (props) => (
     <Drawn {...props}>

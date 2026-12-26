@@ -1,11 +1,11 @@
 import { readFileSync } from 'node:fs';
 
-import { CAMPAIGN_BASE } from '../route-scopes';
-import { ROOT_NAMESPACES } from '../scopes';
 import type { RoleRoot } from './role-roots';
 import { campaignPages, collectUses, type NsUse, reach, routeGraph } from './route-namespaces';
 import { slotFilesOf } from './system-slots';
 
+import { CAMPAIGN_BASE } from '@/lib/i18n/scopes/route-scopes';
+import { ROOT_NAMESPACES } from '@/lib/i18n/scopes/scopes';
 import { composition } from '@/lib/utils/rules/systems/catalog';
 import { SYSTEM_META } from '@/lib/utils/rules/systems/meta';
 

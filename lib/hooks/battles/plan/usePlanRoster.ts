@@ -6,10 +6,10 @@ import {
     ParticipantSide,
     ParticipantSourceType,
 } from '@/lib/constants/battle';
-import { isReserved, isReservedSlot } from '@/lib/utils/battle/participant/reserve';
-import { instancesAbove } from '@/lib/utils/battle/participant/setup-instances';
+import { isReserved, isReservedSlot } from '@/lib/utils/battle/participant/presence/reserve';
+import { instancesAbove } from '@/lib/utils/battle/participant/presence/setup-instances';
 import { slotRef } from '@/lib/utils/battle/plan/bind';
-import { originalSide } from '@/lib/utils/battle/turn/original-side';
+import { originalSide } from '@/lib/utils/battle/turn/victory/original-side';
 
 export interface PlanRosterEntry {
     ref: string;

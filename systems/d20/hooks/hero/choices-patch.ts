@@ -1,5 +1,5 @@
 import { editPatch } from '@/lib/hooks/systems-kit';
-import { jsonEqual } from '@/lib/utils/common/stable-stringify';
+import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
 import { choicesBodyOf } from '@/systems/d20/rules/choices/state';
 import type { ChoicesBody, ChoicesState } from '@/systems/d20/types/choices';
 

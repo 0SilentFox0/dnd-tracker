@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { releaseTerrainPreview, renderTerrainPreview } from '@/lib/utils/canvas/terrain/preview';
-import { whenIdle } from '@/lib/utils/common/idle';
+import { releaseTerrainPreview, renderTerrainPreview } from '@/lib/utils/canvas/terrain/preview/preview';
+import { whenIdle } from '@/lib/utils/common/async/idle';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
-import type { GenerateRequest, TerrainGenerator, TerrainScene, TerrainStyle } from '@/types/terrain';
+import type { GenerateRequest, TerrainGenerator, TerrainScene, TerrainStyle } from '@/types/maps/terrain';
 
 interface Args<P> {
     open: boolean;

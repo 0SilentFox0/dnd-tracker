@@ -9,7 +9,7 @@ import {
     mapAction,
 } from '@/lib/utils/battle/fx';
 import { packSpellFx } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
-import type { BattleAction } from '@/types/battle-actions';
+import type { BattleAction } from '@/types/battle/actions';
 
 const impactFor = (action: BattleAction | undefined, id: string) =>
     impactForSpec(action ? mapAction(action)[0] : undefined, id);

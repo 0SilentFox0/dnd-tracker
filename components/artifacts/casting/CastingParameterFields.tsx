@@ -6,7 +6,7 @@ import { HUD_SELECT_TRIGGER_CLASS } from '@/components/hud/form';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
-import { MONSTER_CREATURE_TYPES } from '@/lib/constants/monster';
+import { MONSTER_CREATURE_TYPES } from '@/lib/constants/content/monster';
 import type { ItemStats } from '@/lib/utils/items/item-stats';
 
 const PARAM_OPTIONS = {

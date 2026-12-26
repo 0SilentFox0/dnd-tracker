@@ -2,8 +2,8 @@ import { NextResponse } from 'next/server';
 
 import { getCachedRaces } from '@/lib/cache/reference-data';
 import { requireCampaignAccess } from '@/lib/utils/api/api-auth';
-import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/cache-headers';
-import { handleApiError } from '@/lib/utils/api/error-handler';
+import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/response/cache-headers';
+import { handleApiError } from '@/lib/utils/api/response/error-handler';
 
 /** `GET …/races`; the DM races page reuses it for the first HTML (`accessChecked` skips the repeated access query). */
 export async function readRaces({

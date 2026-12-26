@@ -1,10 +1,10 @@
 import type { Prisma } from '@prisma/client';
 
-import { CharacterLogKind } from '@/lib/constants/character-log';
 import { CharacterStatus } from '@/lib/constants/characters';
-import { addExperience } from '@/lib/constants/experience';
+import { addExperience } from '@/lib/constants/characters/experience';
+import { CharacterLogKind } from '@/lib/constants/characters/log';
 import type { Locale } from '@/lib/i18n/config';
-import { getTranslator } from '@/lib/i18n/translator';
+import { getTranslator } from '@/lib/i18n/translate/translator';
 import { lockCharacters } from '@/lib/server/characters/lock';
 import {
     type CharacterLogInput,
@@ -15,7 +15,7 @@ import type { NewBattleEvent } from '@/lib/utils/battle/store/types';
 import {
     autoXpEnabled,
     battleXpAward,
-} from '@/lib/utils/battle/turn/battle-xp';
+} from '@/lib/utils/battle/turn/victory/battle-xp';
 import type { Ruleset } from '@/lib/utils/rules';
 import type { BattleParticipant } from '@/types/battle';
 

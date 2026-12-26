@@ -6,7 +6,7 @@ import {
     paletteFor,
     UNTHEMED_PATH,
 } from '@/lib/theme/palettes';
-import type { PaletteId, PaletteSettings } from '@/types/theme';
+import type { PaletteId, PaletteSettings } from '@/types/platform/theme';
 
 export const ACTIVE_PALETTE_KEY = 'dnd-palette-active';
 export const paletteStorageKey = (userId: string) => `dnd-palette:${userId}`;

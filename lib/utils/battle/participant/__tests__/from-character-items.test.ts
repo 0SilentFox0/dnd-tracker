@@ -4,7 +4,7 @@ import '@/lib/server/systems/registry';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { createBattleParticipantFromCharacter } from '@/lib/server/battles/participant/from-character';
 import { weaponStatsColumns } from '@/lib/utils/artifacts/weapon-stats';
-import { loadEquippedArtifactRows } from '@/lib/utils/battle/participant/extract-artifacts';
+import { loadEquippedArtifactRows } from '@/lib/utils/battle/participant/sources/extract-artifacts';
 import { type ItemStats, itemStatsColumns } from '@/lib/utils/items/item-stats';
 import { type Ruleset } from '@/lib/utils/rules';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';

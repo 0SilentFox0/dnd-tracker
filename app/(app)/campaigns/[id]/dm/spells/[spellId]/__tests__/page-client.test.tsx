@@ -7,7 +7,7 @@ import { SpellPageClient } from '../page-client';
 
 import '@/lib/test/install-systems';
 import { spellKeys } from '@/lib/hooks/spells/keys';
-import type { Spell } from '@/types/spells';
+import type { Spell } from '@/types/content/spells';
 
 vi.mock('next/navigation', () => ({
     useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),

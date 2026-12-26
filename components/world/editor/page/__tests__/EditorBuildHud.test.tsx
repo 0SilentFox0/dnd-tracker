@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { EditorBuildHud } from '../EditorBuildHud';
 import type { EditorPage } from '../types';
 
-import type { WorldMapDetail } from '@/types/world';
+import type { WorldMapDetail } from '@/types/campaign/world';
 
 vi.mock('@/components/world/editor/DmLocationPage', () => ({
     DmLocationPage: ({

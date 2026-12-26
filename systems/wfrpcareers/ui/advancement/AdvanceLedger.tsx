@@ -8,7 +8,7 @@ import {
     parseSkillAdvanceKey,
 } from '@/systems/wfrp/rules/public';
 import { skillLabel } from '@/systems/wfrp/ui/public';
-import type { FeatEntry } from '@/types/feats';
+import type { FeatEntry } from '@/types/content/feats';
 
 const LEDGER_SHOWN = 20;
 

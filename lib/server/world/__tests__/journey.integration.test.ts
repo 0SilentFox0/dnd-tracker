@@ -40,14 +40,14 @@ import {
 import '@/lib/server/systems/registry';
 import { prisma } from '@/lib/db';
 import { isLocalDevDatabaseEnv } from '@/lib/server/test-support/local-db';
-import { deleteWorldMapHandler } from '@/lib/server/world/map-handlers';
-import { createWorldMarkerHandler } from '@/lib/server/world/marker-handlers';
+import { deleteWorldMapHandler } from '@/lib/server/world/map/handlers';
+import { createWorldMarkerHandler } from '@/lib/server/world/map/marker-handlers';
 import {
     enterHandler,
     exitHandler,
     restHandler,
     travelHandler,
-} from '@/lib/server/world/travel-handlers';
+} from '@/lib/server/world/travel/handlers';
 
 const post = (body: unknown) =>
     new Request('http://x', {

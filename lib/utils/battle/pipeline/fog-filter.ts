@@ -7,9 +7,9 @@ import {
 } from '@/lib/utils/battle/fog/party-sight';
 import { placeOf } from '@/lib/utils/battle/fog/place';
 import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
+import { diffRecord } from '@/lib/utils/battle/grid/diff/record-diff';
 import { cellKey, gridOf } from '@/lib/utils/battle/grid/geometry';
 import { cellsOf } from '@/lib/utils/battle/grid/occupancy';
-import { diffRecord } from '@/lib/utils/battle/grid/record-diff';
 import {
     baseDoorsOf,
     diffMapState,
@@ -22,16 +22,16 @@ import {
     playerMap,
     playerMapState,
     withoutLocks,
-} from '@/lib/utils/battle/view/player-map';
+} from '@/lib/utils/battle/view/redaction/player-map';
 import {
     auraChange,
     withoutPlace,
-} from '@/lib/utils/battle/view/redact-participants';
+} from '@/lib/utils/battle/view/redaction/redact-participants';
 import { isDimmed } from '@/lib/utils/battle/vision/lit-sees';
-import { pickKeys } from '@/lib/utils/common/pick-keys';
+import { pickKeys } from '@/lib/utils/common/records/pick-keys';
 import type { BattleParticipantPatch, ClientBattleDelta } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 export interface DeltaFog {
     before: FogContext;

@@ -5,8 +5,8 @@ import { expect } from 'vitest';
 
 import { db, type Row, type StoredForm, writeRow } from './harness';
 
-import { useRulesForm } from '@/lib/hooks/campaigns/useRulesForm';
-import { updateCampaignRules } from '@/lib/server/campaigns/rules';
+import { useRulesForm } from '@/lib/hooks/campaigns/rules/useRulesForm';
+import { updateCampaignRules } from '@/lib/server/campaigns/rules/rules';
 import { parseRules } from '@/lib/utils/rules/schema';
 
 export const rulesSent: Row[] = [];

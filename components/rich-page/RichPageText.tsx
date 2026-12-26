@@ -3,7 +3,7 @@
 import { PageReadTable } from './table/PageReadTable';
 
 import { ScenarioRichText } from '@/components/scenario/page/ScenarioRichText';
-import type { RichDoc } from '@/types/scenario';
+import type { RichDoc } from '@/types/campaign/scenario';
 
 export function RichPageText({
     doc,

@@ -3,7 +3,6 @@
 import * as fs from 'fs';
 import * as path from 'path';
 
-import { assertSeedTarget } from '../shared/seed-target';
 import { readSrdData } from '../templates/systems/d20/srd/lib/data-files';
 import {
     assertAttachAllowed,
@@ -18,8 +17,8 @@ import {
 } from './attach-lib';
 
 import { prisma } from '@/lib/db';
-import { translateIssue } from '@/lib/i18n/translate-issue';
-import { getTranslator } from '@/lib/i18n/translator';
+import { translateIssue } from '@/lib/i18n/translate/translate-issue';
+import { getTranslator } from '@/lib/i18n/translate/translator';
 import {
     importContent,
     OFFLINE_IMPORT_DEPS,
@@ -27,8 +26,9 @@ import {
 import { loadNames } from '@/lib/server/content/import/names';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { ensureBucket } from '@/lib/supabase/buckets';
-import { staticAssetUploadOptions } from '@/lib/supabase/storage-cache';
-import type { Actor } from '@/lib/utils/api/actor';
+import { staticAssetUploadOptions } from '@/lib/supabase/storage/storage-cache';
+import type { Actor } from '@/lib/utils/api/access/actor';
+import { assertSeedTarget } from '@/scripts/shared/db-target/seed-target';
 
 const LIST_PAGE = 1000;
 

@@ -2,7 +2,7 @@ import type { AbilityCore } from '../lib/abilities';
 import { HOUR } from './durations';
 
 import type { AbilityKey } from '@/lib/constants/abilities';
-import { MAX_CLASS_LEVEL } from '@/lib/constants/classes';
+import { MAX_CLASS_LEVEL } from '@/lib/constants/characters/classes';
 import type { Condition, Effect } from '@/lib/utils/abilities/schema';
 import type { ClassColumn } from '@/systems/d20/types/classes';
 

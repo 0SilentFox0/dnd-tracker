@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { convertArtifacts } from '../convert/artifacts';
 import { FIXTURE_4F2_DIR, loadOpen5e } from '../lib/open5e';
 
-import { createArtifactSchema } from '@/lib/schemas/artifacts';
+import { createArtifactSchema } from '@/lib/schemas/content/artifacts';
 
 const items = convertArtifacts(loadOpen5e(FIXTURE_4F2_DIR));
 

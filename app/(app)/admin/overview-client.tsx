@@ -11,8 +11,8 @@ import { QueryState } from '@/components/common/states';
 import { HudButton } from '@/components/hud/HudButton';
 import { HudSegmented } from '@/components/hud/HudSegmented';
 import { useAdminOverview } from '@/lib/hooks/admin';
-import { ADMIN_RANGES } from '@/lib/schemas/admin';
-import type { AdminRange } from '@/types/admin';
+import { ADMIN_RANGES } from '@/lib/schemas/account/admin';
+import type { AdminRange } from '@/types/platform/admin';
 
 const percent = (v: number | null, na: string) =>
     v === null ? na : `${Math.round(v * 100)}%`;

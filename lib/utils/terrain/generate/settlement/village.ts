@@ -5,7 +5,7 @@ import type { GenCtx } from '@/lib/utils/terrain/generate/settlement/context';
 import type { KindParams } from '@/lib/utils/terrain/generate/settlement/kinds';
 import { placeChurch, placePond, placeWatermill, placeWindmill } from '@/lib/utils/terrain/generate/settlement/village-landmarks';
 import { bridgesFor } from '@/lib/utils/terrain/generate/settlement/water';
-import type { Pt } from '@/types/terrain';
+import type { Pt } from '@/types/maps/terrain';
 
 const TAU = Math.PI * 2;
 

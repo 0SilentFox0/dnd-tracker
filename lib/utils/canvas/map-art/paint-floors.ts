@@ -10,14 +10,14 @@ import {
 
 import { BLOCKED_LOOK } from '@/lib/constants/map-art/blocked-look';
 import { floorMaterial } from '@/lib/constants/map-art/materials';
+import { parseCellKey } from '@/lib/utils/battle/grid/geometry';
+import { HEX_H, hexCenter, hexVertices } from '@/lib/utils/battle/grid/hex';
+import { gridMetrics } from '@/lib/utils/battle/grid/layout';
 import {
     edgeCellsOf,
     edgeSegment,
     edgesOfCell,
-} from '@/lib/utils/battle/grid/edge-keys';
-import { parseCellKey } from '@/lib/utils/battle/grid/geometry';
-import { HEX_H, hexCenter, hexVertices } from '@/lib/utils/battle/grid/hex';
-import { gridMetrics } from '@/lib/utils/battle/grid/layout';
+} from '@/lib/utils/battle/grid/obstacles/edge-keys';
 import {
     decodeFloors,
     type FloorChunks,
@@ -25,9 +25,9 @@ import {
 import { floorRegionSeeds } from '@/lib/utils/battle/map-art/regions';
 import { CHUNK_SIDE, chunkKey } from '@/lib/utils/battle/map-storage/chunk-key';
 import { seedHash } from '@/lib/utils/battle/tiles/variant';
-import { bilerp } from '@/lib/utils/common/bilerp';
-import { smoothUnit } from '@/lib/utils/common/easing';
-import type { GridKind, GridPoint } from '@/types/battle-grid';
+import { bilerp } from '@/lib/utils/common/geometry/bilerp';
+import { smoothUnit } from '@/lib/utils/common/geometry/easing';
+import type { GridKind, GridPoint } from '@/types/battle/grid';
 
 const STRIP = 0.4;
 

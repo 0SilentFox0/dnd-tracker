@@ -6,10 +6,9 @@ import {
     campaignPut,
 } from './client';
 
-import { YEAR_CACHE_SECONDS } from '@/lib/constants/storage';
+import { YEAR_CACHE_SECONDS } from '@/lib/constants/platform/storage';
 import { createClient } from '@/lib/supabase/client';
 import { readableMessage } from '@/lib/utils/api/network-error';
-import type { SlideUploadTicket } from '@/types/show';
 import type {
     CreateEnemyData,
     CreateSessionData,
@@ -40,12 +39,13 @@ import type {
     WorldTravelEntry,
     WorldUploadRequest,
     WorldView,
-} from '@/types/world';
+} from '@/types/campaign/world';
 import type {
     LocationPageResponse,
     LocationPageSaveResponse,
     LocationPageUpdate,
-} from '@/types/world-location';
+} from '@/types/campaign/world-location';
+import type { SlideUploadTicket } from '@/types/media/show';
 
 export const getWorldMaps = (campaignId: string) =>
     campaignGet<WorldMapSummary[]>(campaignId, '/world/maps', {

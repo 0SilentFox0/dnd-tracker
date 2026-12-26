@@ -2,9 +2,9 @@ import { z } from 'zod';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { ParticipantSide, ParticipantSourceType } from '@/lib/constants/battle';
-import { UNIT_QUANTITY } from '@/lib/constants/battle-units';
-import { textRef } from '@/lib/i18n/text-ref';
-import { mapCellSchema } from '@/lib/schemas/battles';
+import { UNIT_QUANTITY } from '@/lib/constants/battle/units';
+import { textRef } from '@/lib/i18n/translate/text-ref';
+import { mapCellSchema } from '@/lib/schemas/battle/battles';
 import {
     type CharacterRow,
     defaultSourceLoaders,
@@ -14,8 +14,8 @@ import { buildCampaignContextForStart } from '@/lib/server/battles/mutations/sta
 import { applyBakedAuras } from '@/lib/utils/abilities/build/bake';
 import { canStand } from '@/lib/utils/battle/grid/occupancy';
 import { modeEnter, modePlaceOne } from '@/lib/utils/battle/modes/server';
-import { heroIdsIn } from '@/lib/utils/battle/participant/heroes-in-battle';
-import { reserveOf, toReserve } from '@/lib/utils/battle/participant/reserve';
+import { heroIdsIn } from '@/lib/utils/battle/participant/presence/heroes-in-battle';
+import { reserveOf, toReserve } from '@/lib/utils/battle/participant/presence/reserve';
 import type {
     BattleMutationContext,
     MutationResult,
@@ -29,12 +29,12 @@ import {
     calculateInitiative,
     compareInitiative,
     initiativeSlot,
-} from '@/lib/utils/battle/turn/initiative';
-import { runJoinTests } from '@/lib/utils/battle/turn/join-triggers';
+} from '@/lib/utils/battle/turn/initiative/initiative';
+import { runJoinTests } from '@/lib/utils/battle/turn/round/join-triggers';
 import type { CampaignSpellContext } from '@/lib/utils/battle/types/participant';
 import { rngOf } from '@/lib/utils/common/rng';
 import type { BattleParticipant } from '@/types/battle';
-import type { GridPoint } from '@/types/battle-grid';
+import type { GridPoint } from '@/types/battle/grid';
 
 export const addParticipantSchema = z.object({
     sourceId: z.string(),

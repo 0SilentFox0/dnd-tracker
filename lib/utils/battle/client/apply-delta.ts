@@ -5,10 +5,10 @@ import {
     diffSize,
     EDGE_DIFF_LIMIT,
     EDGE_FIELDS,
-} from '@/lib/utils/battle/grid/edge-diff';
-import { applyLampDiff } from '@/lib/utils/battle/grid/lamp-diff';
-import { applyRecordDiff } from '@/lib/utils/battle/grid/record-diff';
-import { applyTerrainDiff } from '@/lib/utils/battle/grid/terrain';
+} from '@/lib/utils/battle/grid/diff/edge-diff';
+import { applyLampDiff } from '@/lib/utils/battle/grid/diff/lamp-diff';
+import { applyRecordDiff } from '@/lib/utils/battle/grid/diff/record-diff';
+import { applyTerrainDiff } from '@/lib/utils/battle/grid/obstacles/terrain';
 import { applyLook } from '@/lib/utils/battle/map-ops/scene-ops';
 import { applyMapStateDelta } from '@/lib/utils/battle/map-storage/effective-map';
 import {
@@ -21,12 +21,12 @@ import type {
     ClientBattleDelta,
 } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleAction } from '@/types/battle-actions';
+import type { BattleAction } from '@/types/battle/actions';
 import type {
     MapLight,
     MapStateDelta,
     RecordDiff,
-} from '@/types/battle-grid';
+} from '@/types/battle/grid';
 
 function mergeLog(
     previous: BattleAction[],

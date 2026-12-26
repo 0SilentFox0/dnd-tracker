@@ -6,7 +6,7 @@ import {
     campaignPut,
 } from './client';
 
-import type { TrackPlaylist } from '@/types/audio';
+import type { TrackPlaylist } from '@/types/media/audio';
 
 const BASE = '/track-playlists';
 

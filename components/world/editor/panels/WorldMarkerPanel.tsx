@@ -13,7 +13,7 @@ import {
 import { WorldPanelHeader } from './WorldPanelHeader';
 
 import { DESKTOP_QUERY, useMediaQuery } from '@/lib/hooks/common';
-import type { WorldMarker } from '@/types/world';
+import type { WorldMarker } from '@/types/campaign/world';
 
 export function WorldMarkerPanel() {
     const { detail, selectedId } = useWorldEditorContext();

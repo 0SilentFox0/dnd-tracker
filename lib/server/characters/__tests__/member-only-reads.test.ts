@@ -49,10 +49,10 @@ fakeModule('@/lib/db', () => ({
     },
 }));
 
-import { readInventory } from '../core/read-inventory';
 import { readCharacter } from '../operations/get';
 
-import type { Actor } from '@/lib/utils/api/actor';
+import { readInventory } from '@/lib/server/characters/core/read/inventory';
+import type { Actor } from '@/lib/utils/api/access/actor';
 
 const actor = (userId: string, via: Actor['via']): Actor => ({
     campaignId: 'camp',

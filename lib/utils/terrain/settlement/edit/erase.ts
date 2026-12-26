@@ -2,7 +2,7 @@ import { dropOrphanGates } from '@/lib/utils/terrain/settlement/edit/gates';
 import { distPoly, pip, polyD, rectCorners } from '@/lib/utils/terrain/settlement/geometry';
 import { GATE_REACH, GATE_SIZE, type Standing } from '@/lib/utils/terrain/settlement/oblique';
 import { partsOf } from '@/lib/utils/terrain/settlement/parts';
-import type { Settlement } from '@/types/terrain';
+import type { Settlement } from '@/types/maps/terrain';
 
 export interface EraseFilters {
     trees: boolean;

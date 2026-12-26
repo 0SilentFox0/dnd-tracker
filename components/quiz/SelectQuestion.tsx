@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
+import { OptimizedImage } from '@/components/common/entity/images/OptimizedImage';
 import { SelectField } from '@/components/ui/select-field';
 
 interface SelectQuestionProps {

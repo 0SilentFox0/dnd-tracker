@@ -5,7 +5,7 @@ import {
     envelope,
 } from '@/components/fx/runtime/easing';
 import { type FxPoint } from '@/components/fx/runtime/geometry';
-import { type Debris } from '@/components/fx/runtime/physics';
+import { type Debris } from '@/components/fx/runtime/particles/physics';
 import { chainLink, polyPath, twinkle } from '@/components/fx/runtime/shapes';
 import { type Stage } from '@/components/fx/runtime/stage';
 import { sprite } from '@/components/fx/runtime/texture';

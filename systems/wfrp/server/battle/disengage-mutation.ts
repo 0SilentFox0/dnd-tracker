@@ -2,12 +2,6 @@ import { z } from 'zod';
 
 import { skillTarget } from '../../rules/characteristics/derive';
 import {
-    engagedFoes,
-    engagementJournal,
-    isOutnumbered,
-    isSurrounded,
-} from '../../rules/combat/engagement';
-import {
     drilledCovers,
     hasMomentum,
     loseMomentum,
@@ -49,6 +43,12 @@ import {
 } from '@/lib/utils/battle/kit';
 import { rngOf } from '@/lib/utils/common/rng';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
+import {
+    engagedFoes,
+    engagementJournal,
+    isOutnumbered,
+    isSurrounded,
+} from '@/systems/wfrp/rules/combat/movement/engagement';
 
 export const disengageSchema = z
     .object({

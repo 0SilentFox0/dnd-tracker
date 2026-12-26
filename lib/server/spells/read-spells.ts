@@ -2,8 +2,8 @@ import { NextResponse } from 'next/server';
 
 import '@/lib/server/systems/registry';
 import { getCachedSpells } from '@/lib/cache/reference-data';
-import { withAccess } from '@/lib/utils/api/as-dm';
-import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/cache-headers';
+import { withAccess } from '@/lib/utils/api/access/as-dm';
+import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/response/cache-headers';
 import { type SpellListRow, spellListRow } from '@/lib/utils/spells/list-row';
 import { spellListRef } from '@/lib/utils/spells/refs';
 

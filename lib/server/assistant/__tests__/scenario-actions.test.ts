@@ -1,14 +1,14 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { SCENARIO_ACTIONS } from '@/lib/server/assistant/actions/scenario';
-import { confirmationFor } from '@/lib/server/assistant/policy';
+import { confirmationFor } from '@/lib/server/assistant/execution/policy';
 import {
     runScenarioOperation,
     scenarioFingerprint,
     transformScenarioContent,
 } from '@/lib/server/scenario/action-service';
-import { sessionDmActor } from '@/lib/utils/api/actor';
-import type { ScenarioContent } from '@/types/scenario';
+import { sessionDmActor } from '@/lib/utils/api/access/actor';
+import type { ScenarioContent } from '@/types/campaign/scenario';
 
 vi.mock('@/lib/db', () => ({
     prisma: {

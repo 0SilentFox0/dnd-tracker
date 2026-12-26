@@ -3,7 +3,7 @@ import { broughtBy } from '@/systems/d20/rules/choices/engine';
 import type { ChoicesState } from '@/systems/d20/types/choices';
 import type { Choice } from '@/systems/d20/types/choices';
 import type { ChoiceOwnerVisit, ChoiceRefs } from '@/systems/d20/types/owners';
-import type { ChoicePick, Picks } from '@/types/picks';
+import type { ChoicePick, Picks } from '@/types/characters/picks';
 
 type LevelOf = Pick<ChoiceOwnerVisit, 'choiceOwner' | 'level' | 'columns'>;
 

@@ -25,7 +25,7 @@ import {
 
 import 'server-only';
 import { requestDigest } from '@/lib/utils/battle/store/stable-json';
-import { jsonContent } from '@/lib/utils/common/json';
+import { jsonContent } from '@/lib/utils/common/records/json';
 
 const WORLD_WRITERS: Partial<
     Record<WorldOperation, (args: WriteArgs) => Promise<WriteResult>>

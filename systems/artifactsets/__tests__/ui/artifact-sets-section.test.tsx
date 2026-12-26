@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { sheetFixture } from '@/components/character-profile/__tests__/sheet-fixture';
 import { systemUiOf } from '@/components/systems';
 import { ArtifactSetsSection } from '@/systems/artifactsets/ui/ArtifactSetsSection';
-import type { CharacterSheet } from '@/types/character-sheet';
+import type { CharacterSheet } from '@/types/characters/sheet';
 
 const withSets = (sets: unknown[]): CharacterSheet =>
     ({

@@ -6,7 +6,7 @@ import type { LitSightEnv } from './sight';
 import { gridOf } from '@/lib/utils/battle/grid/geometry';
 import { cellsOf } from '@/lib/utils/battle/grid/occupancy';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
+import type { BattleMapConfig, GridPoint } from '@/types/battle/grid';
 
 export const isDimmed = (
     map: Pick<BattleMapConfig, 'ambientLight'> | null | undefined

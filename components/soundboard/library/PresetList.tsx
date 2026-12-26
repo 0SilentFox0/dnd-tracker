@@ -9,11 +9,11 @@ import { usePresetName } from '../labels';
 import { HudButton, HudIconButton } from '@/components/hud';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { PRESET_NAME_MAX } from '@/lib/constants/soundboard';
+import { PRESET_NAME_MAX } from '@/lib/constants/media/soundboard';
 import { useConfirm } from '@/lib/hooks/common';
 import { usePresetMutations } from '@/lib/hooks/soundboard';
 import { cn } from '@/lib/utils';
-import type { SoundPreset } from '@/types/soundboard';
+import type { SoundPreset } from '@/types/media/soundboard';
 
 export function PresetList({
     presets,

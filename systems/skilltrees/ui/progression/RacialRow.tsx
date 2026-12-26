@@ -2,7 +2,7 @@ import { useTranslations } from 'next-intl';
 
 import { SlotButton } from './SlotButton';
 
-import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
+import { OptimizedImage } from '@/components/common/entity/images/OptimizedImage';
 import type { NodeState } from '@/systems/skilltrees/rules/progression';
 import type { CharacterProgressionDto } from '@/systems/skilltrees/rules/progression/dto';
 import type { TreeNodes } from '@/systems/skilltrees/rules/tree';

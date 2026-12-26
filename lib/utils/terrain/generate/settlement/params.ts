@@ -1,5 +1,5 @@
 import { DEFAULT_SETTLEMENT_SIZE, type SettlementSizeId } from '@/lib/constants/terrain/settlement';
-import type { SettlementKind } from '@/types/terrain';
+import type { SettlementKind } from '@/types/maps/terrain';
 
 export interface LocationGenParams {
     kind: SettlementKind;

@@ -4,7 +4,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { X } from 'lucide-react';
 
 import { HudIconButton } from '@/components/hud';
-import { WORLD_NO_SESSION_COLOR } from '@/lib/constants/world';
+import { WORLD_NO_SESSION_COLOR } from '@/lib/constants/campaign/world';
 import type { SelectedTrailNode } from '@/lib/hooks/world';
 import { cn } from '@/lib/utils';
 

@@ -7,9 +7,9 @@ import { Swords } from 'lucide-react';
 import { HudPill } from '@/components/hud/page';
 import { ProfileEmptyState } from '@/components/profile/ProfileEmptyState';
 import { ProfileSectionCard } from '@/components/profile/ProfileSectionCard';
-import { CampaignRole } from '@/lib/constants/campaigns';
-import { formatRelativeDays } from '@/lib/utils/common/relative-days';
-import type { ProfileCampaign } from '@/types/profile';
+import { CampaignRole } from '@/lib/constants/campaign/campaigns';
+import { formatRelativeDays } from '@/lib/utils/common/format/relative-days';
+import type { ProfileCampaign } from '@/types/platform/profile';
 
 export function ProfileCampaigns({
     campaigns,

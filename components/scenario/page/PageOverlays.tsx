@@ -9,7 +9,7 @@ import { VersionsDialog } from '@/components/scenario/editor/dialogs/VersionsDia
 import { Presence } from '@/components/ui/presence';
 import type { RightSheet, useScenarioPageAi } from '@/lib/hooks/scenario';
 import { closestBook } from '@/lib/utils/scenario/sheet-focus';
-import type { ScenarioPage } from '@/types/scenario';
+import type { ScenarioPage } from '@/types/campaign/scenario';
 
 const ScenarioAiPanel = dynamic(
     () =>

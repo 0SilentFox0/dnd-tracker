@@ -13,7 +13,7 @@ import { PresetGrid } from '@/components/dice-style/PresetGrid';
 import { HudFormPage, HudSection } from '@/components/hud/form';
 import { Button } from '@/components/ui/button';
 import { SaveButton } from '@/components/ui/save-button';
-import { CLASSIC_DICE_STYLE } from '@/lib/constants/dice-style';
+import { CLASSIC_DICE_STYLE } from '@/lib/constants/media/dice-style';
 import {
     useDiceStyle,
     useDiceStyleDraft,
@@ -22,7 +22,7 @@ import {
 } from '@/lib/hooks/account';
 import { usePlanFeature } from '@/lib/hooks/billing';
 import { useSaveStatus, useUnsavedChangesGuard } from '@/lib/hooks/common';
-import type { DiceStyle } from '@/types/dice-style';
+import type { DiceStyle } from '@/types/media/dice-style';
 
 function DiceStyleForm({ initial }: { initial: DiceStyle }) {
     const t = useTranslations('diceStyle');

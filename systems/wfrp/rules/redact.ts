@@ -2,7 +2,7 @@ import { readCharacteristics } from './characteristics/keys';
 import { LOCATIONS } from './combat/constants';
 import { PARTICIPANT_SLOT, PARTICIPANT_STATE } from './slots';
 
-import type { SlotRedactor } from '@/lib/utils/rules/systems/types-participant';
+import type { SlotRedactor } from '@/lib/utils/rules/systems/types/participant';
 
 const NO_AP = Object.fromEntries(LOCATIONS.map((l) => [l, 0])) as Record<
     (typeof LOCATIONS)[number],

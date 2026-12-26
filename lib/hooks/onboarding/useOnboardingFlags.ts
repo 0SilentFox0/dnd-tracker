@@ -18,7 +18,7 @@ import type {
     OnboardingFlagsResponse,
     ResetScope,
     SetFlagBody,
-} from '@/types/onboarding';
+} from '@/types/platform/onboarding';
 
 const NO_AUDIENCES: OnboardingRole[] = [];
 

@@ -1,6 +1,6 @@
 import { HeroIcon } from './QuizIcons';
 
-import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
+import { OptimizedImage } from '@/components/common/entity/images/OptimizedImage';
 import { isImageSrc } from '@/lib/utils/common/image-url';
 
 const PORTRAIT = { width: 512, height: 640 };

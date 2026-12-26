@@ -1,6 +1,6 @@
 import { clamp } from '@/lib/utils/common/clamp';
 import { round4 } from '@/lib/utils/show/layers/simplify';
-import type { Box, SlideLayer, Zone } from '@/types/show-layers';
+import type { Box, SlideLayer, Zone } from '@/types/media/show-layers';
 
 const pct = (v: number) => `${round4(v * 100)}%`;
 

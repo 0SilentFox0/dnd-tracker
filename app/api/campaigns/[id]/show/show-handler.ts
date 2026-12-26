@@ -1,18 +1,18 @@
 import { after, NextResponse } from 'next/server';
 
-import { showRouteCommandSchema } from '@/lib/schemas/show';
+import { showRouteCommandSchema } from '@/lib/schemas/campaign/show';
 import { applyAndWriteShowCommand } from '@/lib/server/show/command-service';
 import { publishShow, readShowState } from '@/lib/server/show/show-store';
-import { withDM } from '@/lib/utils/api/as-dm';
-import { parseBody } from '@/lib/utils/api/parse-body';
+import { withDM } from '@/lib/utils/api/access/as-dm';
+import { parseBody } from '@/lib/utils/api/request/parse-body';
 import {
     BATTLE_RATE_LIMITS,
     checkRateLimit,
     rateLimitResponse,
-} from '@/lib/utils/api/rate-limit';
+} from '@/lib/utils/api/request/rate-limit';
 import { isLiveCommand, liveDeltaOf } from '@/lib/utils/show/layers/live';
 import { toClientShow } from '@/lib/utils/show/player-view';
-import type { ShowResponse } from '@/types/show';
+import type { ShowResponse } from '@/types/media/show';
 
 export async function commandShow(
     req: Request,

@@ -6,7 +6,7 @@ import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 import { useAttackWizard } from '@/lib/hooks/battle/attack/useAttackWizard';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { sceneOf } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
-import type { BattleAction } from '@/types/battle-actions';
+import type { BattleAction } from '@/types/battle/actions';
 
 const hitLog = (changes: { participantId: string; change: number }[]) =>
     [

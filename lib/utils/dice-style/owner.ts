@@ -1,6 +1,6 @@
-import { controlledByDm } from '@/lib/utils/battle/participant/unit-control';
+import { controlledByDm } from '@/lib/utils/battle/participant/control/unit-control';
 import type { BattleParticipant } from '@/types/battle';
-import type { CampaignDiceStyles, DiceStyle } from '@/types/dice-style';
+import type { CampaignDiceStyles, DiceStyle } from '@/types/media/dice-style';
 
 export function diceOwnerResolver(
     participants: readonly BattleParticipant[],

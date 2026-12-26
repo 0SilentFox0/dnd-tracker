@@ -2,8 +2,8 @@ import { NextResponse } from 'next/server';
 
 import { guarded } from '@/lib/ai/guarded';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { getRequestLocale } from '@/lib/i18n/request-locale';
-import { listProposalsQuerySchema } from '@/lib/schemas/ai';
+import { getRequestLocale } from '@/lib/i18n/locale/request-locale';
+import { listProposalsQuerySchema } from '@/lib/schemas/ai/ai';
 import {
     applyProposal,
     listIntentLinks,
@@ -11,9 +11,9 @@ import {
     listProposalSummaries,
     rejectProposal,
 } from '@/lib/server/assistant/proposals';
-import { errorResponse } from '@/lib/utils/api/api-response';
-import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/cache-headers';
-import { requireNonDemoDM } from '@/lib/utils/api/require-non-demo-dm';
+import { requireNonDemoDM } from '@/lib/utils/api/access/require-non-demo-dm';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
+import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/response/cache-headers';
 
 export const listProposalsHandler = (req: Request, campaignId: string) =>
     guarded(

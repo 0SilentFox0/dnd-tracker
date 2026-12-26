@@ -1,14 +1,6 @@
 export { spellKeys } from './keys';
-export { useComponentsLine } from './useComponentsLine';
-export { ALL_SCHOOLS, useSchoolFilter } from './useSchoolFilter';
 export { useSpellComponents } from './useSpellComponents';
 export { useSpellDescriptionDoc } from './useSpellDescriptionDoc';
-export { useSpellFacts } from './useSpellFacts';
-export { useSpellGroupActions } from './useSpellGroupActions';
-export { useSpellGroupForm } from './useSpellGroupForm';
-export { useSpellGroupsList } from './useSpellGroupsList';
-export { useSpellIssueText } from './useSpellIssueText';
-export { useSpellLabels } from './useSpellLabels';
 export { useSpellProfile } from './useSpellProfile';
 export { useSpellProfileDraft } from './useSpellProfileDraft';
 export { useSpellRefs } from './useSpellRefs';
@@ -27,6 +19,14 @@ export {
     useUpdateSpellGroup,
 } from './useSpells';
 export { usePrefetchSpellsByIds, useSpellsByIds } from './useSpellsByIds';
-export { useSpellSelection } from './useSpellSelection';
-export { useSpellsList } from './useSpellsList';
 export { useUpdateSpellAppearance } from './useUpdateSpellAppearance';
+export { useSpellGroupActions } from '@/lib/hooks/spells/groups/useSpellGroupActions';
+export { useSpellGroupForm } from '@/lib/hooks/spells/groups/useSpellGroupForm';
+export { useSpellGroupsList } from '@/lib/hooks/spells/groups/useSpellGroupsList';
+export { ALL_SCHOOLS, useSchoolFilter } from '@/lib/hooks/spells/list/useSchoolFilter';
+export { useSpellSelection } from '@/lib/hooks/spells/list/useSpellSelection';
+export { useSpellsList } from '@/lib/hooks/spells/list/useSpellsList';
+export { useComponentsLine } from '@/lib/hooks/spells/text/useComponentsLine';
+export { useSpellFacts } from '@/lib/hooks/spells/text/useSpellFacts';
+export { useSpellIssueText } from '@/lib/hooks/spells/text/useSpellIssueText';
+export { useSpellLabels } from '@/lib/hooks/spells/text/useSpellLabels';

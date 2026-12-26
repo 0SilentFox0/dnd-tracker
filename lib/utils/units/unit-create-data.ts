@@ -1,15 +1,15 @@
 import type { Prisma } from '@prisma/client';
 import type { z } from 'zod';
 
-import type { createUnitSchema } from '@/lib/schemas/units';
+import type { createUnitSchema } from '@/lib/schemas/content/units';
 import { abilitiesJson } from '@/lib/utils/abilities/read';
 import type { Ruleset } from '@/lib/utils/rules/schema';
-import { splitColumnView } from '@/lib/utils/rules/systems/column-view';
-import { withForeignCharacteristics } from '@/lib/utils/rules/systems/foreign-characteristics';
+import { splitColumnView } from '@/lib/utils/rules/systems/columns/column-view';
+import { withForeignCharacteristics } from '@/lib/utils/rules/systems/columns/foreign-characteristics';
 import {
     STORED_COLUMN,
     storedColumnWrite,
-} from '@/lib/utils/rules/systems/stored-columns';
+} from '@/lib/utils/rules/systems/columns/stored-columns';
 import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
 import { resolveUnitProficiency } from '@/lib/utils/units/monster';
 

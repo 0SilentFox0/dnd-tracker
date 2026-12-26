@@ -1,5 +1,5 @@
 import { hsl, type PaintCtx, TAU } from '@/lib/utils/canvas/terrain/settlement/style';
-import type { SBoat, SBridge, SDock } from '@/types/terrain';
+import type { SBoat, SBridge, SDock } from '@/types/maps/terrain';
 
 export function drawBridge(p: PaintCtx, b: SBridge): void {
     const { c, st, S } = p;

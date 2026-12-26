@@ -1,6 +1,6 @@
 # Fair battles (balance)
 
-There is no difficulty setting. `lib/utils/battle/balance` (`computeFairScaling` in `fair.ts`, on top of `party-power.ts` and `enemy-scale.ts`, the setup hint in `hint.ts`; `pickEnemyRoster`; constants in `lib/constants/battle-balance.ts`) scales enemy units to the party power. The battle setup UI (via `useFairBalance`) and the battle start (`start-fair-scaling.ts`) call the same function. In the XP mode (`rules.encounters.balance: "xp"`) neither of them scales — see below.
+There is no difficulty setting. `lib/utils/battle/balance` (`computeFairScaling` in `fair.ts`, on top of `party-power.ts` and `enemy-scale.ts`, the setup hint in `hint.ts`; `pickEnemyRoster`; constants in `lib/constants/battle/balance.ts`) scales enemy units to the party power. The battle setup UI (via `useFairBalance`) and the battle start (`start-fair-scaling.ts`) call the same function. In the XP mode (`rules.encounters.balance: "xp"`) neither of them scales — see below.
 
 The numbers come from the system's `server.balance`; a base without the slot has none: the setup shows no hero numbers, the start fields enemies as built and the unit library keeps the plain row reading.
 
@@ -28,4 +28,4 @@ Summon targets (units a spell or ability summons by `unitId`, `summonedUnitIds` 
 
 ## WFRP hit model
 
-The wfrp `hitModel` (`systems/wfrp/rules/combat/hit-model.ts`): `durability` also scales by the defender's TB (on top of AP and Ward), so wfrp fair scaling changes even for units without Traits. The `damage` formula no longer adds SB to `noSb` weapons or to participants with no attacks.
+The wfrp `hitModel` (`systems/wfrp/rules/combat/damage/hit-model.ts`): `durability` also scales by the defender's TB (on top of AP and Ward), so wfrp fair scaling changes even for units without Traits. The `damage` formula no longer adds SB to `noSb` weapons or to participants with no attacks.

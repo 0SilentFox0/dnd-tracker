@@ -11,7 +11,7 @@ import { RULE_SYSTEM_REGISTRY } from '@/lib/utils/rules/systems';
 import { resolveClassEntries } from '@/systems/d20/rules/classes/entries';
 import type { GameClassData } from '@/systems/d20/types/classes';
 import type { CharacterListItem } from '@/types/characters';
-import type { StoredClassEntry } from '@/types/hero-classes';
+import type { StoredClassEntry } from '@/types/characters/hero-classes';
 
 const mocks = vi.hoisted(() => ({
     rules: vi.fn(),

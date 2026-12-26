@@ -4,8 +4,8 @@ import { mazeOf } from './fixtures';
 
 import { ParticipantSide, ParticipantSourceType } from '@/lib/constants/battle';
 import { deriveMazeView } from '@/lib/utils/battle/modes/maze';
-import { mazeOpEvent } from '@/lib/utils/battle/modes/maze/illusion';
 import { MAZE_TEXTS } from '@/lib/utils/battle/modes/maze/texts';
+import { mazeOpEvent } from '@/lib/utils/battle/modes/maze/visibility/illusion';
 import {
     creature,
     DM,
@@ -17,8 +17,8 @@ import { redactionCtxOf } from '@/lib/utils/battle/pipeline/redaction-ctx';
 import { redactLogForPlayers } from '@/lib/utils/battle/view';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
-import type { BattleAction } from '@/types/battle-actions';
-import type { BattleMapConfig, MazeConfig } from '@/types/battle-grid';
+import type { BattleAction } from '@/types/battle/actions';
+import type { BattleMapConfig, MazeConfig } from '@/types/battle/grid';
 
 const zehir = creature('h1', 'u1', 1, { name: 'Zehir' });
 

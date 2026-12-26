@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import { Button } from '@/components/ui/button';
 import type { ContentImportState } from '@/lib/hooks/content-import';
-import type { ImportReport } from '@/types/content-import';
+import type { ImportReport } from '@/types/content/import';
 
 export function ErrorReportButton({
     wizard,

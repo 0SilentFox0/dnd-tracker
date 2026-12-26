@@ -1,10 +1,10 @@
 import { z } from 'zod';
 
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import {
     reassignControlledBy,
     retargetPendingChoice,
-} from '@/lib/utils/battle/participant/reassign-controller';
+} from '@/lib/utils/battle/participant/control/reassign-controller';
 import type {
     BattleMutationContext,
     MutationResult,

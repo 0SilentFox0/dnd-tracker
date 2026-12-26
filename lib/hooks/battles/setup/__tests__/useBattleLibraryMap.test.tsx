@@ -22,7 +22,7 @@ vi.mock('@/lib/hooks/battle-maps', () => ({
     useBattleMaps: () => ({ data: h.maps }),
     useMapLibrarySync: h.sync,
 }));
-vi.mock('@/lib/hooks/battle-maps/useImportCatalogMap', () => ({
+vi.mock('@/lib/hooks/battle-maps/library/useImportCatalogMap', () => ({
     useImportCatalogMap: () => ({
         importEntry: h.importEntry,
         isPending: false,

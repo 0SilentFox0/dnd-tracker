@@ -16,7 +16,7 @@ import type {
     BattleMapConfig,
     BattleMapState,
     MapLight,
-} from '@/types/battle-grid';
+} from '@/types/battle/grid';
 
 vi.mock('@/components/battle/use-system-battle-ui', () => ({
     useSystemBattleUi: () => ({}),

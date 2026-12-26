@@ -7,7 +7,7 @@ vi.mock('@/lib/supabase/admin', () => ({ createAdminClient: () => ({}) }));
 
 const removeSlideFiles = vi.hoisted(() => vi.fn());
 
-vi.mock('@/lib/supabase/scene-slide-storage', () => ({
+vi.mock('@/lib/supabase/storage/scene-slide-storage', () => ({
     removeSlideFiles,
     ensureSlidesBucket: async () => ({ ok: true, value: undefined }),
 }));
@@ -15,11 +15,11 @@ vi.mock('@/lib/utils/common/image-url', async (original) => ({
     ...(await original<object>()),
     isHostedOnProjectStorage: () => false,
 }));
-vi.mock('@/lib/supabase/image-storage', () => ({ resolveImageForPersistence }));
+vi.mock('@/lib/supabase/storage/image-storage', () => ({ resolveImageForPersistence }));
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { persistSlideImages } from '@/lib/server/show/deck-store';
-import type { Slide } from '@/types/show';
+import type { Slide } from '@/types/media/show';
 
 const slide = (imageUrl: string) => ({ imageUrl }) as Slide;
 

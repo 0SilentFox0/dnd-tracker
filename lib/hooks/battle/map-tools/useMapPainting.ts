@@ -4,14 +4,14 @@ import { useCallback } from 'react';
 
 import type { LookEditing } from '../look';
 import type { EdgeEditing } from './useEdgeStroke';
-import type { FogBrush } from './useMapFogTool';
 import { useStrokePaint } from './useStrokePaint';
 
+import type { FogBrush } from '@/lib/hooks/battle/map-tools/fog/useMapFogTool';
 import type {
     BattleMapActions,
     GridKind,
     GridPoint,
-} from '@/types/battle-grid';
+} from '@/types/battle/grid';
 
 interface Params {
     dims: { cols: number; rows: number };

@@ -8,11 +8,11 @@ DM-панель швидких звуків: один дотик відтвор�
 - `sound_presets` — `userId`, `name`, `slots Json` (рівно 9 елементів: `soundId | null`), `sortOrder`; індекс `(userId, sortOrder)`, RLS. FK на слоти немає: видалення звуку в транзакції замінює його `null` у всіх пресетах акаунта.
 - `soundId` — id рядка бібліотеки або `builtin:<slug>`. Ліміти: `MAX_LIBRARY_SOUNDS` 100, `MAX_PRESETS` 30, `PRESET_SLOTS` 9.
 - Стартові пресети «Бій» і «Атмосфера» (`STARTER_PRESETS`, назви — ключі `soundboard.starter.*`) створюються один раз на акаунт при першому `GET`: маркер — прапорець `sound-presets-seeded` у `user_onboarding_flags` (видалення останнього пресета їх не повертає); дешева перевірка маркера йде до advisory lock `sound-presets:<userId>`.
-- Файли — bucket `soundboard` (`SOUNDBOARD_BUCKET`), створюється ліниво через `ensureBucket`; signed upload через `lib/supabase/audio-upload.ts` і `lib/api/upload-audio-file.ts` (спільні з battle-music). Стара `campaign_sounds` і `Campaign.hiddenBuiltinSounds` прибрані з Prisma-схеми, і видалені з БД міграцією нижче.
+- Файли — bucket `soundboard` (`SOUNDBOARD_BUCKET`), створюється ліниво через `ensureBucket`; signed upload через `lib/supabase/storage/audio-upload.ts` і `lib/api/upload-audio-file.ts` (спільні з battle-music). Стара `campaign_sounds` і `Campaign.hiddenBuiltinSounds` прибрані з Prisma-схеми, і видалені з БД міграцією нижче.
 
 ## Вбудований реєстр
 
-`BUILTIN_SOUNDS` у `lib/constants/soundboard.ts`: `{ id: "builtin:<slug>", nameKey, icon, url: "/sfx/<slug>.mp3" }`. Файли — `public/sfx/`, джерела й ліцензії — `public/sfx/LICENSE.md` (лише CC0). Назви — ключі `soundboard.builtin.<slug>`; реєстр, файли й ключі мають збігатися. Вбудовані лише для читання.
+`BUILTIN_SOUNDS` у `lib/constants/media/soundboard.ts`: `{ id: "builtin:<slug>", nameKey, icon, url: "/sfx/<slug>.mp3" }`. Файли — `public/sfx/`, джерела й ліцензії — `public/sfx/LICENSE.md` (лише CC0). Назви — ключі `soundboard.builtin.<slug>`; реєстр, файли й ключі мають збігатися. Вбудовані лише для читання.
 
 ## Маршрути
 

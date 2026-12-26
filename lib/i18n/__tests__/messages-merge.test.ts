@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { loadMessages } from '../messages';
-
+import { loadMessages } from '@/lib/i18n/scopes/messages';
 import { mergedInto } from '@/lib/utils/rules/systems/meta';
 
 describe('module namespace merge', () => {

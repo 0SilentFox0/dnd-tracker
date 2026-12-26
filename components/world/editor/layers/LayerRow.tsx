@@ -10,14 +10,14 @@ import { LayerAccessTab, LayerAppearanceTab, LayerImageTab } from './LayerTabs';
 import { HudButton, HudIconButton } from '@/components/hud';
 import { HudTabs } from '@/components/hud/form';
 import { Input } from '@/components/ui/input';
-import { WORLD_NAME_MAX } from '@/lib/constants/world';
+import { WORLD_NAME_MAX } from '@/lib/constants/campaign/world';
 import {
     useLayerForm,
     useRemoveLayer,
     type useWorldEditor,
 } from '@/lib/hooks/world';
-import type { RosterHero } from '@/types/character-roster';
-import type { WorldLayer } from '@/types/world';
+import type { WorldLayer } from '@/types/campaign/world';
+import type { RosterHero } from '@/types/characters/roster';
 
 interface LayerRowProps {
     campaignId: string;

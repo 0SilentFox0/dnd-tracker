@@ -20,9 +20,9 @@ import { hasEffectMarker } from '@/lib/utils/battle/participant/state';
 import type { Ruleset } from '@/lib/utils/rules';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
-import type { BattleAction } from '@/types/battle-actions';
-import type { CriticalEffect } from '@/types/battle-crits';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleAction } from '@/types/battle/actions';
+import type { CriticalEffect } from '@/types/battle/crits';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 type Kind = AttackType;
 

@@ -7,12 +7,12 @@ import {
     ParticipantSourceType,
     type ParticipantSourceTypeValue,
 } from '@/lib/constants/battle';
-import { UNIT_QUANTITY as QUANTITY } from '@/lib/constants/battle-units';
+import { UNIT_QUANTITY as QUANTITY } from '@/lib/constants/battle/units';
 import { useCharacters } from '@/lib/hooks/characters';
 import { useUnitPicker } from '@/lib/hooks/units';
-import { heroIdsIn } from '@/lib/utils/battle/participant/heroes-in-battle';
+import { heroIdsIn } from '@/lib/utils/battle/participant/presence/heroes-in-battle';
 import type { BattleParticipant } from '@/types/battle';
-import type { AddParticipantData } from '@/types/battle-actions';
+import type { AddParticipantData } from '@/types/battle/actions';
 
 interface Options {
     campaignId: string;

@@ -7,11 +7,11 @@ import type { countQueries } from './query-counter';
 
 import { prisma } from '@/lib/db';
 import { saveBattle } from '@/lib/server/battles/store/save-battle';
-import { isAdjacentOnMap } from '@/lib/utils/battle/grid/adjacency';
+import { isAdjacentOnMap } from '@/lib/utils/battle/grid/reach/adjacency';
 import { emptyMaze } from '@/lib/utils/battle/modes/maze/constants';
 import { PUSHER_DELTA_LIMIT_BYTES } from '@/lib/utils/battle/pipeline/limits';
 import type { PusherMessage } from '@/lib/utils/battle/pipeline/pusher-messages';
-import { toInputJson } from '@/lib/utils/common/json';
+import { toInputJson } from '@/lib/utils/common/records/json';
 import type { BattleParticipant } from '@/types/battle';
 
 export type Ground = 'no map' | 'painted map with fog' | 'maze';

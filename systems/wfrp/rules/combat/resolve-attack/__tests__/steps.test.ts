@@ -14,7 +14,7 @@ import {
     modLines,
     surroundedNote,
 } from '@/systems/wfrp/rules/combat/resolve-attack/steps/notes';
-import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune';
+import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune/fortune';
 import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
 
 describe('withAimSpent', () => {

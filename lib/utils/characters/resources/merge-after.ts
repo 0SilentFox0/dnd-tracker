@@ -1,4 +1,4 @@
-import { jsonEqual } from '@/lib/utils/common/stable-stringify';
+import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
 
 export const sameStored = (a: unknown, b: unknown): boolean =>
     jsonEqual(a ?? 0, b ?? 0);
