@@ -20,7 +20,7 @@ export function toArtifactReferencePreview(
         icon: data.icon || null,
         rarity: data.rarity || null,
         slot: data.slot,
-        description: data.description,
+        description: data.description || null,
         effects,
         setName: ctx.setName ?? null,
         holderName: null,
