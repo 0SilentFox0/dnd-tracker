@@ -108,7 +108,7 @@ export interface SystemHeroUi {
     useClassMode?(campaignId: string): HeroClassMode;
     /** Under the origin in the editor and in the DM quiz; absent = no field */
     LineageVariantField?: ComponentType<LineageVariantFieldProps>;
-        /** Beside the free class name; absent = no field */
+    /** Beside the free class name; absent = no field */
     ClassPathField?: ComponentType<ClassPathFieldProps>;
     /** Class rows of the character form */
     ClassField?: ComponentType<HeroClassFieldProps>;
