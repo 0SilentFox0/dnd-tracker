@@ -30,7 +30,7 @@ export function targetingNumber(
     const raw = Math.floor(
         evaluateFormula(
             expandDice(v.formula, 'average'),
-            formulaContext(caster)
+            formulaContext(caster, undefined, v.formula)
         )
     );
 

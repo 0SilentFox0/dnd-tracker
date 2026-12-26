@@ -1,24 +1,4 @@
-import { scaleStateOf } from './state';
+// The collector must be loaded for flags and thresholds to count
+import '@/lib/utils/abilities/engine/core/collect-modifiers';
 
-import type { BattleParticipant } from '@/types/battle';
-
-export interface ScaleReading {
-    value: number;
-    ignored: boolean;
-}
-
-/** `own`: with timed changes but without flags, what conditions read while flags are collected */
-export function scaleValue(
-    p: BattleParticipant,
-    id: string,
-    _all?: BattleParticipant[],
-    _opts?: { own?: true }
-): ScaleReading {
-    return { value: scaleStateOf(p, id)?.value ?? 0, ignored: false };
-}
-
-export const scaleChance = (
-    _p: BattleParticipant,
-    _id: string,
-    _all?: BattleParticipant[]
-): number => 0;
+export { scaleChance, type ScaleReading, scaleValue } from './reading';

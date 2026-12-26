@@ -10,6 +10,7 @@ import {
     eventAttackKind,
     eventTargetIds,
 } from '@/lib/utils/abilities/engine/core/run/events';
+import { scaleValue } from '@/lib/utils/abilities/engine/core/scales/reading';
 import {
     countMarks,
     markKey,
@@ -27,6 +28,7 @@ import {
     participantSize,
     sizeWithin,
 } from '@/lib/utils/battle/participant/size';
+import { actsOnItsOwn, losesTurn } from '@/lib/utils/battle/turn/free-turn';
 import { hpRatio } from '@/lib/utils/battle/view/health';
 import { lightAt, type LightSource } from '@/lib/utils/battle/vision/light';
 import type { Ruleset } from '@/lib/utils/rules/schema';
@@ -40,6 +42,8 @@ export interface ConditionContext {
     event: AbilityEvent | null;
     participants: BattleParticipant[];
     sourceId?: string;
+    /** Scale flags are being collected: a scale reads without them */
+    ownScales?: true;
     /** Who granted the evaluated ability to its owner; read by `actorIsGrantSource` */
     grantSourceId?: string;
     /** Inject `adjacencyOf(map)`: grid/edges imports the ability engine, so conditions cannot import it back. */
@@ -255,8 +259,17 @@ export function evaluateCondition(
             );
         }
         case 'scaleAtLeast':
+            return subjects(c.who, ctx).some(
+                (p) =>
+                    scaleValue(
+                        p,
+                        c.scale,
+                        ctx.participants,
+                        ctx.ownScales && { own: true }
+                    ).value >= c.value
+            );
         case 'freeTurn':
-            return false;
+            return !losesTurn(ctx.owner) && !actsOnItsOwn(ctx.owner);
         case 'critical':
             return ctx.event?.type === 'hit' && !!ctx.event.crit;
         case 'not':

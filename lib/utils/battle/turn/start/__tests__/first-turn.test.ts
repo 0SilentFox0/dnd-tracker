@@ -91,7 +91,11 @@ describe('the first turn after a reorder', () => {
     });
 
     it('runs the mechanic of a later turn start', () => {
-        const [a] = fireFirstTurnMechanics([withMechanic('a')], ctx).participants;
+        // mechanics run after the skills, and temp HP does not stack: only a larger one shows
+        const [a] = fireFirstTurnMechanics(
+            [withMechanic('a', { kind: 'tempHp', amount: 9 })],
+            ctx
+        ).participants;
 
         const bare = { ...a, combatStats: { ...a.combatStats, tempHp: 0 } };
 

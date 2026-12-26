@@ -13,7 +13,14 @@ export const castFormulaContext = (
 ): Record<string, number> => ({ ...formulaContext(caster), sl });
 
 const evalCast = (formula: string, ctx: Record<string, number>): number => {
-    const n = Math.floor(evaluateFormula(expandDice(formula, 'average'), ctx));
+    // a scale the context does not carry reads as 0 instead of rejecting the formula
+    const scales = Object.fromEntries(
+        Array.from(formula.matchAll(/\bscale_\w+/g), ([name]) => [name, 0])
+    );
+
+    const n = Math.floor(
+        evaluateFormula(expandDice(formula, 'average'), { ...scales, ...ctx })
+    );
 
     return Number.isFinite(n) ? n : 0;
 };

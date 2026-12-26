@@ -56,11 +56,11 @@ import type {
     Effect,
     EffectKind,
 } from '@/lib/utils/abilities/schema';
-import { SCALE_OPS } from '@/lib/utils/abilities/schema/effects/scale';
 import {
     FORCED_ACTIONS,
     MANEUVERS,
     MOVEMENT_MODES,
+    SCALE_OPS,
 } from '@/lib/utils/abilities/schema/kinds';
 import type { ModuleEffectKind } from '@/lib/utils/abilities/schema/module-effects';
 import type { SystemEffect } from '@/lib/utils/abilities/schema/system-effects';

@@ -6,10 +6,7 @@ import {
     AmountSchema,
     ScaleIdSchema,
 } from '@/lib/utils/abilities/schema/common';
-
-export const SCALE_OPS = ['add', 'subtract', 'set'] as const;
-
-export type ScaleOp = (typeof SCALE_OPS)[number];
+import { SCALE_OPS } from '@/lib/utils/abilities/schema/kinds';
 
 export const ChangeScaleSchema = z.object({
     kind: z.literal('changeScale'),

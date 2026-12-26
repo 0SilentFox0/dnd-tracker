@@ -29,7 +29,7 @@ export function resolveSummonScaling(
     if (!s) return {};
 
     const vars = {
-        ...formulaContext(ctx.caster),
+        ...formulaContext(ctx.caster, undefined, JSON.stringify(s)),
         slotLevel: ctx.slotLevel,
         spellLevel: ctx.spellLevel,
         spellDc: ctx.spellDc,

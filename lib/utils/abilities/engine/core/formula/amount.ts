@@ -68,7 +68,11 @@ export function resolveAmount(
                         amount.formula,
                         input.maximize ? 'max' : input.rng
                     ),
-                    formulaContext(input.owner, input.participants)
+                    formulaContext(
+                        input.owner,
+                        input.participants,
+                        amount.formula
+                    )
                 )
             )
         );

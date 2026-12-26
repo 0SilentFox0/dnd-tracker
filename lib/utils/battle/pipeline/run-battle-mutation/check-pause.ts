@@ -13,21 +13,17 @@ import {
 } from '@/lib/utils/battle/store';
 import { currentMapOf } from '@/lib/utils/battle/store/current-map';
 import { advanceTurn, resumeForcedTurn } from '@/lib/utils/battle/turn/advance-turn';
-import { berserkBonusOf } from '@/lib/utils/battle/turn/berserk';
 import {
     withTurnPause,
     withTurnResume,
 } from '@/lib/utils/battle/turn/check-pause';
+import { actsOnItsOwn as playsItself } from '@/lib/utils/battle/turn/free-turn';
 import { losesTurn } from '@/lib/utils/battle/turn/start/mechanic-turn';
 import {
     checkVictoryConditions,
     planHolds,
 } from '@/lib/utils/battle/turn/victory/victory';
 import type { BattleParticipant } from '@/types/battle';
-
-const playsItself = (p: BattleParticipant): boolean =>
-    berserkBonusOf(p) !== undefined ||
-    p.battleData.forcedAction?.action === 'attackRandom';
 
 // by id: a reorder swaps who stands at the index, a newcomer only shifts it
 const idAt = (ps: readonly BattleParticipant[], index: number) =>

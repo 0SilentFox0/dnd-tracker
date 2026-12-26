@@ -20,7 +20,7 @@ export function roundsValue(
             : Math.floor(
                   evaluateFormula(
                       expandDice(r.formula, rng ?? 'average'),
-                      owner ? formulaContext(owner) : {}
+                      owner ? formulaContext(owner, undefined, r.formula) : {}
                   )
               );
 

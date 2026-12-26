@@ -1,6 +1,5 @@
 import {
     findParticipant,
-    isActive,
     updateParticipant,
 } from '@/lib/utils/abilities/engine/core/participants';
 import {
@@ -11,26 +10,13 @@ import type {
     AbilityRunContext,
     AbilityRunResult,
 } from '@/lib/utils/abilities/engine/core/types';
-import { forcedSkipsTurn } from '@/lib/utils/abilities/registry/effects/forced';
-import { offMapOf } from '@/lib/utils/battle/participant/presence/off-map';
-import { hasEffectMarker } from '@/lib/utils/battle/participant/state';
+import { syncMapAuras } from '@/lib/utils/abilities/engine/effects/map-auras';
+import { placeParticipants } from '@/lib/utils/battle/grid/placement/placement';
 import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
-/** Someone who is up but whose effects take the turn away */
-export function losesTurn(p: BattleParticipant): boolean {
-    if (!isActive(p)) return false;
-
-    const offMap = offMapOf(p);
-
-    return (
-        (hasEffectMarker(p, 'disable_melee_attacks') &&
-            hasEffectMarker(p, 'disable_ranged_attacks') &&
-            hasEffectMarker(p, 'disable_spell_casting')) ||
-        forcedSkipsTurn(p.battleData.forcedAction?.action) ||
-        (offMap?.mode === 'banish' && !offMap.escape)
-    );
-}
+export { losesTurn } from '@/lib/utils/battle/turn/free-turn';
 
 const isTurnMechanic = (a: ResolvedAbility) =>
     a.source.type === 'mechanic' && a.trigger.event === 'turnStart';
@@ -48,6 +34,13 @@ const withBattleData = (
         battleData: { ...p.battleData, ...data },
     }));
 
+/** Auras as the positions stand now, so a turn check reads today's number and not the one of the last action */
+export const freshAuras = (
+    participants: BattleParticipant[],
+    map: BattleMapConfig
+): BattleParticipant[] =>
+    syncMapAuras(placeParticipants(map, participants), map);
+
 /** Turn mechanics of the actor, once per round: `mechanicsTurnRound` outlives an initiative swap */
 export function runMechanicsOnce(
     participants: BattleParticipant[],
@@ -63,7 +56,11 @@ export function runMechanicsOnce(
     if (abilities.length === 0) return null;
 
     return runAbilityList(
-        withBattleData(participants, id, { mechanicsTurnRound: ctx.round }),
+        withBattleData(
+            ctx.map ? freshAuras(participants, ctx.map) : participants,
+            id,
+            { mechanicsTurnRound: ctx.round }
+        ),
         id,
         abilities,
         { type: 'turnStart', actorId: id },
@@ -71,7 +68,7 @@ export function runMechanicsOnce(
     );
 }
 
-/** The `turnStart` event of the actor, without the mechanics that already ran this round */
+/** The `turnStart` event of the actor: everyone's abilities first, then the mechanics not yet run this round */
 export function runTurnStartAbilities(
     participants: BattleParticipant[],
     id: string,
@@ -84,16 +81,9 @@ export function runTurnStartAbilities(
     if (!actor || turnMechanicsOf(actor).length === 0)
         return runAbilities(participants, event, ctx);
 
-    if (actor.battleData.mechanicsTurnRound !== ctx.round)
-        return runAbilities(
-            withBattleData(participants, id, { mechanicsTurnRound: ctx.round }),
-            event,
-            ctx
-        );
-
     const own = actor.battleData.resolvedAbilities;
 
-    const result = runAbilities(
+    const first = runAbilities(
         withBattleData(participants, id, {
             resolvedAbilities: own?.filter((a) => !isTurnMechanic(a)),
         }),
@@ -101,10 +91,34 @@ export function runTurnStartAbilities(
         ctx
     );
 
+    const rest = withBattleData(first.participants, id, {
+        resolvedAbilities: own,
+    });
+
+    const second = runMechanicsOnce(rest, id, ctx);
+
+    if (!second) return { ...first, participants: rest };
+
     return {
-        ...result,
-        participants: withBattleData(result.participants, id, {
-            resolvedAbilities: own,
-        }),
+        participants: second.participants,
+        messages: [...first.messages, ...second.messages],
+        actionModifiers: mergeModifiers(
+            first.actionModifiers,
+            second.actionModifiers
+        ),
+        fired: [...first.fired, ...second.fired],
+        summons: [...first.summons, ...second.summons],
     };
+}
+
+function mergeModifiers(
+    a: AbilityRunResult['actionModifiers'],
+    b: AbilityRunResult['actionModifiers']
+): AbilityRunResult['actionModifiers'] {
+    const out = { ...a };
+
+    for (const [id, effects] of Object.entries(b))
+        out[id] = [...(out[id] ?? []), ...effects];
+
+    return out;
 }

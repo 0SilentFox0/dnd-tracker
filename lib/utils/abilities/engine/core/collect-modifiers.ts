@@ -1,3 +1,4 @@
+import { installScaleModifiers } from './scales/reading';
 import {
     type EntryMeta,
     matchesQuery,
@@ -114,9 +115,16 @@ export function collectModifiers(
 
     if (!subject) return result;
 
-    const scan: ModifierScan = { participants, subject, query, result };
+    const scan: ModifierScan = {
+        participants,
+        subject,
+        query,
+        result,
+        ...(readsScales(query) && { ownScales: true }),
+    };
 
-    if (!('stat' in query && isBakedStat(query.stat))) addPassives(scan);
+    // baked stats already hold their passives, but thresholds come and go with the scale
+    addPassives(scan, 'stat' in query && isBakedStat(query.stat));
 
     addActiveEffects(scan, opts.suppressed);
 
@@ -128,6 +136,13 @@ export function collectModifiers(
 
     return result;
 }
+
+const readsScales = (query: ModifierQuery): boolean =>
+    'flags' in query
+        ? query.flags.some((f) => f.startsWith('scale'))
+        : 'flag' in query
+          ? query.flag.startsWith('scale')
+          : 'stat' in query && query.stat === 'scale';
 
 function pushEntry(result: ModifierResult, entry: ModifierEntry): void {
     if (entry.flag) result.flags.push(entry.flag);
@@ -165,7 +180,7 @@ interface AuraEntries {
 }
 
 /** Passive abilities of everyone in play; of the same aura only the strongest counts. */
-function addPassives(scan: ModifierScan): void {
+function addPassives(scan: ModifierScan, thresholdsOnly: boolean): void {
     const { participants, subject, result } = scan;
 
     const auras = new Map<string, AuraEntries>();
@@ -174,6 +189,8 @@ function addPassives(scan: ModifierScan): void {
         if (source !== subject && !isActive(source)) continue;
 
         for (const ability of resolvedAbilitiesOf(source)) {
+            if (thresholdsOnly && ability.source.type !== 'scale') continue;
+
             if (!passiveHolds(scan, source, ability)) continue;
 
             const aura = addPassive(scan, source, ability);
@@ -193,7 +210,7 @@ function addPassives(scan: ModifierScan): void {
 }
 
 function passiveHolds(
-    { participants, query }: ModifierScan,
+    { participants, query, ownScales }: ModifierScan,
     source: BattleParticipant,
     { trigger, effects, condition }: ResolvedAbility
 ): boolean {
@@ -219,7 +236,12 @@ function passiveHolds(
                 }
               : null;
 
-    return evaluateCondition(condition, { owner: source, event, participants });
+    return evaluateCondition(condition, {
+        owner: source,
+        event,
+        participants,
+        ownScales,
+    });
 }
 
 /** Adds the ability's own bonuses at once and returns the aura ones, which compete with other sources. */
@@ -260,7 +282,10 @@ function addPassive(
             aura.entries.push(entry);
             aura.strength += staticEffectStrength(
                 effect as StaticEffect,
-                source
+                // scale changes compare as numbers, see `modifierEntryOf`
+                'stat' in scan.query && scan.query.stat === 'scale'
+                    ? undefined
+                    : source
             );
         }
     }
@@ -374,3 +399,15 @@ export function findFlagsMany<F extends FlagKey>(
         flags.map((flag) => [flag, found.filter((f) => f.flag === flag)])
     ) as { [K in F]: Extract<FlagEffect, { flag: K }>[] };
 }
+
+installScaleModifiers({
+    flags: (ps, id) =>
+        collectModifiers(ps, id, {
+            flags: ['scaleIgnore', 'scaleFloor', 'scaleChance'],
+        }).flags,
+    thresholds: (ps, id, scale) =>
+        collectModifiers(ps, id, { stat: 'scale', scale }).entries.reduce(
+            (sum, e) => (e.sourceType === 'scale' ? sum + e.flat : sum),
+            0
+        ),
+});

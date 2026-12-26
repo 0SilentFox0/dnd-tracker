@@ -190,7 +190,7 @@ export function spellTerrainEffects(
                 Math.floor(
                     evaluateFormula(
                         expandDice(seg.hp.formula, 'average'),
-                        formulaContext(caster)
+                        formulaContext(caster, undefined, seg.hp.formula)
                     )
                 )
             );

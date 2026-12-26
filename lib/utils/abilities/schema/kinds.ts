@@ -179,6 +179,8 @@ export const CONDITION_KEYS = [
     EffectMarker.IMMOBILIZED,
 ] as const;
 
+export const SCALE_OPS = ['add', 'subtract', 'set'] as const;
+
 export const DOT_TICKS = [
     'turnStart',
     'turnEnd',

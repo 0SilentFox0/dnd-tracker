@@ -1,7 +1,7 @@
 import { findParticipant } from './participants';
 
 import type { AbilityKey } from '@/lib/constants/abilities';
-import { resolveFlat } from '@/lib/utils/abilities/engine/core/formula/flat';
+import { resolveFlat, usesScale } from '@/lib/utils/abilities/engine/core/formula/flat';
 import { countMarks } from '@/lib/utils/abilities/engine/effects/marks';
 import type {
     AnyEffect,
@@ -9,6 +9,7 @@ import type {
     DamageKind,
     FlagEffect,
     FlagKey,
+    Flat,
     StaticEffect,
     StatKey,
 } from '@/lib/utils/abilities/schema';
@@ -24,6 +25,7 @@ import type { LogLine } from '@/types/text';
 export type ModifierQuery =
     | {
           stat: StatKey;
+          scale?: string;
           attackKind?: AttackKind;
           saveAbility?: AbilityKey;
           skill?: SkillKey;
@@ -68,6 +70,8 @@ export type EntryMeta = Pick<
 export interface ModifierContext {
     query: ModifierQuery;
     participants: BattleParticipant[];
+    /** Scale flags are being collected: conditions see own numbers, or they would ask for the flags again */
+    ownScales?: true;
 }
 
 export function matchesQuery(effect: AnyEffect, query: ModifierQuery): boolean {
@@ -87,6 +91,7 @@ export function matchesQuery(effect: AnyEffect, query: ModifierQuery): boolean {
         return (
             effect.kind === 'modifyStat' &&
             effect.stat === query.stat &&
+            (!query.scale || effect.scale === query.scale) &&
             (!effect.saveAbility || effect.saveAbility === query.saveAbility) &&
             (!effect.skill || effect.skill === query.skill) &&
             (!effect.checkAbility ||
@@ -165,14 +170,23 @@ export function modifierEntryOf(
         if (multiplier === 0) return null;
     }
 
+    // a formula that changes a scale counts only once frozen, else reading the scale would ask for itself
+    const frozen =
+        staticEffect.kind !== 'modifyStat' ||
+        staticEffect.stat !== 'scale' ||
+        typeof staticEffect.flat === 'number';
+
+    const resolve = (value: Flat | { spellRoll: number }) =>
+        resolveFlat(value, owner, usesScale(value) ? participants : undefined);
+
     const flat =
-        (staticEffect.flat !== undefined
-            ? resolveFlat(staticEffect.flat, owner)
+        (staticEffect.flat !== undefined && frozen
+            ? resolve(staticEffect.flat)
             : 0) * multiplier;
 
     const percent =
         (staticEffect.percent !== undefined
-            ? resolveFlat(staticEffect.percent, owner)
+            ? resolve(staticEffect.percent)
             : 0) * multiplier;
 
     return {

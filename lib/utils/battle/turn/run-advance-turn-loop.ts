@@ -1,5 +1,6 @@
-import { berserkBonusOf, runBerserkTurn } from './berserk';
+import { runBerserkTurn } from './berserk';
 import { withTurnResume } from './check-pause';
+import { berserkBonusOf } from './free-turn';
 import type { LoopEnv, LoopState } from './loop-state';
 
 import { joinLines, lineKey, textRef } from '@/lib/i18n/translate/text-ref';

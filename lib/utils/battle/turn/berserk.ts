@@ -28,14 +28,6 @@ import type { BattleAction } from '@/types/battle/actions';
 import type { BattleMapConfig } from '@/types/battle/grid';
 import type { LogLine } from '@/types/text';
 
-export function berserkBonusOf(p: BattleParticipant): number | undefined {
-    return p.battleData.activeEffects
-        .flatMap((e) =>
-            e.effects.filter((d) => d.type === 'berserk').map((d) => d.value)
-        )
-        .at(0);
-}
-
 interface BerserkTurnParams {
     participants: BattleParticipant[];
     restrictedBy: BattleParticipant;
