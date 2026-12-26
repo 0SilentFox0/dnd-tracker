@@ -11,7 +11,13 @@ import {
 } from '../useBattles';
 
 import { startBattle } from '@/lib/api/battles';
-import { useConfirm, useNavigateFresh, useNotify } from '@/lib/hooks/common';
+import {
+    useConfirm,
+    useNavigateFresh,
+    useNotify,
+    useUnsavedChangesGuard,
+} from '@/lib/hooks/common';
+import { jsonEqual } from '@/lib/utils/common/stable-stringify';
 import type { BattlePreparationParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 import type { CreateBattleData } from '@/types/battle-setup';
@@ -113,6 +119,29 @@ export function useBattleForm({
 
     const [opening, setOpening] = useState(false);
 
+    const zones = battleId ? (startZones ?? null) : startZones;
+
+    const body = {
+        name: formData.name,
+        description: formData.description,
+        participants,
+        turnTimerSeconds: formData.turnTimerSeconds,
+        ...(isLinked
+            ? { startZones: zones }
+            : unlink
+              ? { mapId: null, startZones: zones }
+              : libraryMapId
+                ? { mapId: libraryMapId, startZones: zones }
+                : { map: map ?? null }),
+    };
+
+    // what a save of the form as it was opened would have sent
+    const [opened] = useState(body);
+
+    useUnsavedChangesGuard(
+        !jsonEqual(opened, body) && !update.isSuccess && !opening
+    );
+
     const handleSubmit = useCallback(
         (e: React.FormEvent, opts?: { start?: boolean }) => {
             e.preventDefault();
@@ -122,22 +151,6 @@ export function useBattleForm({
 
                 return;
             }
-
-            const zones = battleId ? (startZones ?? null) : startZones;
-
-            const body = {
-                name: formData.name,
-                description: formData.description,
-                participants,
-                turnTimerSeconds: formData.turnTimerSeconds,
-                ...(isLinked
-                    ? { startZones: zones }
-                    : unlink
-                      ? { mapId: null, startZones: zones }
-                      : libraryMapId
-                        ? { mapId: libraryMapId, startZones: zones }
-                        : { map: map ?? null }),
-            };
 
             if (battleId) {
                 update.mutate(body, {
@@ -196,15 +209,8 @@ export function useBattleForm({
         [
             campaignId,
             battleId,
-            formData.name,
-            formData.description,
-            formData.turnTimerSeconds,
-            participants,
-            map,
-            startZones,
-            libraryMapId,
-            isLinked,
-            unlink,
+            body,
+            participants.length,
             router,
             navigateFresh,
             notify,

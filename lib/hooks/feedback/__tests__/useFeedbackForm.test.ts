@@ -9,6 +9,8 @@ vi.mock('@/lib/api/feedback', () => ({
     uploadFeedbackImage: api.upload,
 }));
 
+vi.mock('@/lib/hooks/common', () => ({ useUnsavedChangesGuard: vi.fn() }));
+
 import { useFeedbackForm } from '@/lib/hooks/feedback';
 
 const png = (size = 10) =>

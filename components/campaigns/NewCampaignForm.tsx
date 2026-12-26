@@ -16,7 +16,7 @@ import {
     useImportCampaign,
     useTemplateSelection,
 } from '@/lib/hooks/campaigns';
-import { useNotify } from '@/lib/hooks/common';
+import { useNotify, useUnsavedChangesGuard } from '@/lib/hooks/common';
 import { errorMessage } from '@/lib/utils/common/error-message';
 import { moduleCatalog } from '@/lib/utils/rules/systems/catalog';
 
@@ -50,6 +50,12 @@ export function NewCampaignForm() {
     const importCampaign = useImportCampaign();
 
     const loading = create.isPending || importCampaign.isPending;
+
+    useUnsavedChangesGuard(
+        !!(formData.name || formData.description || selection.file) &&
+            !create.isSuccess &&
+            !importCampaign.isSuccess
+    );
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();

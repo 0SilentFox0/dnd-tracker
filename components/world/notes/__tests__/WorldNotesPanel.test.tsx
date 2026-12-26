@@ -11,6 +11,7 @@ import { WORLD_NOTE_MAX } from '@/lib/constants/world';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import type { WorldMarker, WorldNote } from '@/types/world';
 
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock(
     '@/components/ui/select-field',
     () => import('@/components/ui/__tests__/select-field-mock')

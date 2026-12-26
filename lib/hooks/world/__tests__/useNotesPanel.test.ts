@@ -13,7 +13,10 @@ vi.mock('../useWorldNotes', () => ({
         remove: { mutateOk: vi.fn() },
     }),
 }));
-vi.mock('@/lib/hooks/common', () => ({ useConfirm: () => vi.fn() }));
+vi.mock('@/lib/hooks/common', () => ({
+    useConfirm: () => vi.fn(),
+    useUnsavedChangesGuard: vi.fn(),
+}));
 
 const setup = () =>
     renderHook(

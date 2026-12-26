@@ -8,6 +8,7 @@ import {
     FEEDBACK_MAX_IMAGE_BYTES,
     FEEDBACK_MAX_IMAGES,
 } from '@/lib/constants/feedback';
+import { useUnsavedChangesGuard } from '@/lib/hooks/common';
 
 export type FeedbackAttachment = {
     path: string;
@@ -39,6 +40,8 @@ export function useFeedbackForm() {
     const messageRef = useRef<HTMLTextAreaElement>(null);
 
     const messageValue = useRef('');
+
+    useUnsavedChangesGuard(!!message.trim() || attachments.length > 0);
 
     const update = (next: string) => {
         messageValue.current = next;

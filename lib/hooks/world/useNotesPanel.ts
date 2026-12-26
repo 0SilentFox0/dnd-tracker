@@ -7,7 +7,7 @@ import type { RosterHero } from './useWorldHeroes';
 import { useWorldNotes } from './useWorldNotes';
 
 import { WORLD_NOTE_MAX } from '@/lib/constants/world';
-import { useConfirm } from '@/lib/hooks/common';
+import { useConfirm, useUnsavedChangesGuard } from '@/lib/hooks/common';
 import type { WorldNote } from '@/types/world';
 
 export type NotesTab = 'public' | 'private';
@@ -51,8 +51,15 @@ export function useNotesPanel({
 
     const [characterId, setCharacterId] = useState('');
 
-    const [editing, setEditing] = useState<{ id: string; text: string } | null>(
-        null
+    const [editing, setEditing] = useState<{
+        id: string;
+        text: string;
+        from: string;
+    } | null>(null);
+
+    useUnsavedChangesGuard(
+        Object.values(drafts).some((d) => d.trim()) ||
+            (!!editing && editing.text !== editing.from)
     );
 
     const shown = notes.filter(
@@ -127,7 +134,8 @@ export function useNotesPanel({
         canSubmit,
         submit,
         editing,
-        startEdit: (n: WorldNote) => setEditing({ id: n.id, text: n.text }),
+        startEdit: (n: WorldNote) =>
+            setEditing({ id: n.id, text: n.text, from: n.text }),
         setEditText: (t: string) =>
             setEditing((e) => (e ? { ...e, text: t } : e)),
         cancelEdit: () => setEditing(null),

@@ -95,6 +95,7 @@ afterEach(() => {
     vi.clearAllMocks();
 });
 
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock('@/components/world/editor/MoveMapMenu', () => ({
     MoveMapMenu: ({ map }: { map: { id: string } }) => (
         <span>move-menu:{map.id}</span>
