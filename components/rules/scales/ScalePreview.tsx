@@ -19,12 +19,17 @@ const MechanicPreviewPanel = dynamic(
     { loading: () => <LoadingState /> }
 );
 
-const checksOf = (rules: Ruleset, scaleId: string) =>
-    rules.customMechanics.list.find(
-        (m) =>
+/** The first mechanic that checks the scale, reads it or names it in a formula */
+const mechanicOf = (rules: Ruleset, scaleId: string) =>
+    rules.customMechanics.list.find((m) => {
+        const text = JSON.stringify(m.ability);
+
+        return (
             m.enabled &&
-            m.ability.effects.some((e) => 'scale' in e && e.scale === scaleId)
-    );
+            (text.includes(`"scale":"${scaleId}"`) ||
+                new RegExp(`\\bscale_${scaleId}(_chance)?\\b`).test(text))
+        );
+    });
 
 export function ScalePreview({
     scale,
@@ -48,7 +53,7 @@ export function ScalePreview({
 
     const active = activeThresholds(scale.thresholds, value);
 
-    const mechanic = checksOf(rules, scale.id);
+    const mechanic = mechanicOf(rules, scale.id);
 
     return (
         <aside className="min-w-0 space-y-3 rounded-lg border border-hud-accent/15 p-3 text-sm">
@@ -96,7 +101,11 @@ export function ScalePreview({
                     : t('noThreshold')}
             </p>
             {mechanic ? (
-                <MechanicPreviewPanel mechanic={mechanic} rules={rules} />
+                <MechanicPreviewPanel
+                    mechanic={mechanic}
+                    rules={rules}
+                    scale={{ id: scale.id, value }}
+                />
             ) : (
                 <p className="text-hud-muted">{t('noCheck')}</p>
             )}

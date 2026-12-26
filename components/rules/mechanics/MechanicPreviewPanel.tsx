@@ -18,15 +18,18 @@ const percent = (share: number) => Math.round(share * 100);
 export function MechanicPreviewPanel({
     mechanic,
     rules,
+    scale,
 }: {
     mechanic: CustomMechanic;
     rules: Ruleset;
+    /** Set by the preview of a scale: the value its slider shows */
+    scale?: { id: string; value: number };
 }) {
     const t = useTranslations('rules.customMechanics.preview');
 
     const text = useText();
 
-    const { result, rollAgain } = useMechanicPreview(mechanic, rules);
+    const { result, rollAgain } = useMechanicPreview(mechanic, rules, scale);
 
     const passive = mechanic.ability.trigger.event === 'passive';
 

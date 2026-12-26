@@ -11,6 +11,7 @@ import {
     type MechanicPreview,
     previewMechanic,
     previewOdds,
+    type PreviewScale,
 } from '@/lib/utils/rules/mechanics/mechanic-preview';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 
@@ -18,7 +19,11 @@ const DEBOUNCE_MS = 300;
 
 export const PREVIEW_RUNS = 200;
 
-export function useMechanicPreview(mechanic: CustomMechanic, rules: Ruleset) {
+export function useMechanicPreview(
+    mechanic: CustomMechanic,
+    rules: Ruleset,
+    scale?: PreviewScale
+) {
     const [seed, setSeed] = useState(1);
 
     const [result, setResult] = useState<{
@@ -27,7 +32,7 @@ export function useMechanicPreview(mechanic: CustomMechanic, rules: Ruleset) {
     } | null>(null);
 
     // the form rebuilds both objects on every render
-    const draft = JSON.stringify([mechanic, rules]);
+    const draft = JSON.stringify([mechanic, rules, scale]);
 
     const run = useEffectEvent(() => {
         const valid = CustomMechanicSchema.safeParse(mechanic).success;
@@ -35,8 +40,8 @@ export function useMechanicPreview(mechanic: CustomMechanic, rules: Ruleset) {
         setResult(
             valid
                 ? {
-                      preview: previewMechanic(mechanic, rules, seed),
-                      odds: previewOdds(mechanic, rules, PREVIEW_RUNS),
+                      preview: previewMechanic(mechanic, rules, seed, scale),
+                      odds: previewOdds(mechanic, rules, PREVIEW_RUNS, scale),
                   }
                 : null
         );

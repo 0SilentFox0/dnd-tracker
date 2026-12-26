@@ -2,7 +2,12 @@ import { previewEvent, previewParty } from './preview-party';
 
 import { textRef } from '@/lib/i18n/translate/text-ref';
 import { mechanicAbilities } from '@/lib/utils/abilities/build/mechanics';
+import {
+    scaleAbilities,
+    withScales,
+} from '@/lib/utils/abilities/build/scales';
 import { runAbilities } from '@/lib/utils/abilities/engine/core/run/run-abilities';
+import { withScale } from '@/lib/utils/abilities/engine/core/scales/state';
 import { losesTurn } from '@/lib/utils/battle/turn/start/mechanic-turn';
 import { rollDiceList } from '@/lib/utils/common/dice';
 import { mulberry32 } from '@/lib/utils/common/rng';
@@ -24,11 +29,18 @@ export interface MechanicOdds {
     strikesBack: number;
 }
 
+/** The number the made-up participants hold instead of the scale's start */
+export interface PreviewScale {
+    id: string;
+    value: number;
+}
+
 /** One run of the mechanic by the real engine on made-up participants */
 export function previewMechanic(
     mechanic: CustomMechanic,
     rules: Ruleset,
-    seed: number
+    seed: number,
+    scale?: PreviewScale
 ): MechanicPreview {
     const who = mechanic.appliesTo === 'units' ? 'units' : 'heroes';
 
@@ -53,7 +65,15 @@ export function previewMechanic(
 
     const event = previewEvent(ability.trigger, ability);
 
-    const party = previewParty(who, abilities).map((p) =>
+    const thresholds = scaleAbilities(rules, who);
+
+    const party = previewParty(who, [...abilities, ...thresholds])
+        .map((p) => {
+            const scaled = withScales(p, {}, rules, who);
+
+            return scale ? withScale(scaled, scale.id, scale.value) : scaled;
+        })
+        .map((p) =>
         // the fallen one of a lethal blow is its owner
         event.type === 'lethalDamage' && p.basicInfo.id === event.targetId
             ? {
@@ -65,7 +85,7 @@ export function previewMechanic(
                   },
               }
             : p
-    );
+        );
 
     const rng = mulberry32(seed);
 
@@ -103,12 +123,13 @@ export function previewMechanic(
 export function previewOdds(
     mechanic: CustomMechanic,
     rules: Ruleset,
-    runs = 200
+    runs = 200,
+    scale?: PreviewScale
 ): MechanicOdds {
     const count = { fired: 0, extraTurn: 0, skipsTurn: 0, strikesBack: 0 };
 
     for (let seed = 1; seed <= runs; seed++) {
-        const { fired, outcome } = previewMechanic(mechanic, rules, seed);
+        const { fired, outcome } = previewMechanic(mechanic, rules, seed, scale);
 
         count.fired += Number(fired);
         count.extraTurn += Number(outcome.extraTurn);
