@@ -1,4 +1,9 @@
-import { type PublicFields, publicFields } from './field-rules';
+import {
+    type FieldRules,
+    type PublicFields,
+    publicFields,
+    shownFields,
+} from './field-rules';
 
 import { PUBLIC_MODULE_STATS } from '@/lib/utils/battle/combat-stats';
 import {
@@ -104,9 +109,9 @@ export const ACTION_FLAG_FIELDS = publicFields<BattleParticipantActionFlags>({
     hasExtraTurn: 'public',
 });
 
-const CORE_BATTLE_DATA = publicFields<
+const CORE_BATTLE_DATA: FieldRules<
     Omit<BattleParticipantBattleData, ModuleVocabId<'battleDataFields'>>
->({
+> = {
     ...MODE_BATTLE_DATA_RULES,
     ingredientStock: 'hidden',
     ammo: 'hidden',
@@ -167,11 +172,21 @@ const CORE_BATTLE_DATA = publicFields<
     movement: 'public',
     languages: 'hidden',
     telepathy: 'hidden',
-});
+};
+
+const MODULE_BATTLE_DATA = moduleVocab('battleDataFields').flatMap((e) =>
+    e.hidden ? [] : [e.id]
+);
 
 export const BATTLE_DATA_FIELDS: PublicFields = new Set([
-    ...CORE_BATTLE_DATA,
-    ...moduleVocab('battleDataFields').flatMap((e) => (e.hidden ? [] : [e.id])),
+    ...publicFields(CORE_BATTLE_DATA),
+    ...MODULE_BATTLE_DATA,
+]);
+
+/** `cleared` names keys without values: a projected one reaches the viewer too */
+export const BATTLE_DATA_CLEARABLE: PublicFields = new Set([
+    ...shownFields(CORE_BATTLE_DATA),
+    ...MODULE_BATTLE_DATA,
 ]);
 
 export const ATTACK_FIELDS = publicFields<BattleAttack>({

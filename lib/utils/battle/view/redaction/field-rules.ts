@@ -15,6 +15,14 @@ export const publicFields = <T>(rules: FieldRules<T>): PublicFields =>
         )
     );
 
+/** Fields a viewer has any view of: a change to them may be told, a hidden one not even by name */
+export const shownFields = <T>(rules: FieldRules<T>): PublicFields =>
+    new Set(
+        Object.entries(rules).flatMap(([key, rule]) =>
+            rule === 'hidden' ? [] : [key]
+        )
+    );
+
 /**
  * Keeps the public fields and swaps a non-public one for its stand-in, if there is one.
  * Returns `value` itself when nothing changed and keeps the key order, so callers can compare cheaply.

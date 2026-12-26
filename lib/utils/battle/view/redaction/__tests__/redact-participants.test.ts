@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { CombatStatus, ParticipantSide } from '@/lib/constants/battle';
+import {
+    AttackType,
+    CombatStatus,
+    ParticipantSide,
+} from '@/lib/constants/battle';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
+import { buildParticipantPatch } from '@/lib/utils/battle/store/participant-patch';
 import {
     healthState,
     PLAYER_VIEWER,
@@ -12,7 +17,9 @@ import {
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { moraleIn } from '@/systems/morale/__tests__/value';
 import { MORALE } from '@/systems/morale/rules/participant-ext';
+import type { BattleParticipantPatch } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';
+import type { PendingStrike } from '@/types/battle/checks';
 
 const base = createMockParticipant();
 
@@ -220,6 +227,81 @@ describe('redactPatchesForViewer', () => {
         expect(
             redactPatchesForViewer(player, patches, [ally], DEFAULT_RULES)
         ).toBe(patches);
+    });
+});
+
+describe('a roll that is no longer pending', () => {
+    const strike: PendingStrike = {
+        kind: 'strike',
+        id: 's1',
+        ownerId: 'foe',
+        abilityKey: 'mechanic:m:a',
+        ability: { key: 'mechanic:m:a', name: 'Blow' },
+        targetId: 'hero',
+        attackKind: AttackType.MELEE,
+        usesReaction: true,
+        refundable: true,
+        round: 1,
+    };
+
+    const waiting = (): BattleParticipant => ({
+        ...foe(),
+        battleData: { ...foe().battleData, pendingChecks: [strike] },
+    });
+
+    const redact = (patch: BattleParticipantPatch) =>
+        redactPatchesForViewer(player, [patch], [foe()], DEFAULT_RULES)[0];
+
+    it('tells the player a rolled strike back of a monster is gone', () => {
+        const patch = buildParticipantPatch(waiting(), foe());
+
+        expect(patch).toMatchObject({ cleared: ['pendingChecks'] });
+        expect(redact(patch as BattleParticipantPatch).cleared).toEqual([
+            'pendingChecks',
+        ]);
+    });
+
+    it('keeps an emptied queue', () => {
+        expect(
+            redact({ id: 'foe', battleData: { pendingChecks: [] } }).battleData
+        ).toEqual({ pendingChecks: [] });
+    });
+
+    it('names cleared projected fields but no hidden one', () => {
+        const out = redact({
+            id: 'foe',
+            cleared: [
+                'pendingChecks',
+                'strikeBacks',
+                'turnResume',
+                'forcedAction',
+                'resolvedAbilities',
+                'system',
+            ],
+        });
+
+        expect(out.cleared).toEqual([
+            'pendingChecks',
+            'resolvedAbilities',
+            'system',
+        ]);
+    });
+
+    it('shows a pending strike with no numbers, target or flags', () => {
+        const [seen] = redactParticipantsForViewer(
+            player,
+            [waiting()],
+            DEFAULT_RULES
+        );
+
+        expect(seen.battleData.pendingChecks).toEqual([
+            {
+                ...strike,
+                targetId: '',
+                usesReaction: false,
+                refundable: false,
+            },
+        ]);
     });
 });
 

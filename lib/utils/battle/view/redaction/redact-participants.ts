@@ -5,6 +5,7 @@ import {
     ACTION_FLAG_FIELDS,
     ATTACK_FIELDS,
     BASIC_INFO_FIELDS,
+    BATTLE_DATA_CLEARABLE,
     BATTLE_DATA_FIELDS,
     COMBAT_STAT_FIELDS,
     EFFECT_FIELDS,
@@ -384,7 +385,9 @@ function redactPatch(
     const { basicInfo, abilities, combatStats, battleData, actionFlags } =
         patch;
 
-    const cleared = patch.cleared?.filter((key) => BATTLE_DATA_FIELDS.has(key));
+    const cleared = patch.cleared?.filter((key) =>
+        BATTLE_DATA_CLEARABLE.has(key)
+    );
 
     return projectFields(patch, PATCH_FIELDS, {
         cleared: filled(cleared),
@@ -406,12 +409,12 @@ function redactPatch(
                     resolvedAbilities:
                         battleData.resolvedAbilities &&
                         redactAbilities(battleData.resolvedAbilities),
-                    pendingChecks: battleData.pendingChecks?.length
-                        ? redactChecks(
+                    pendingChecks:
+                        battleData.pendingChecks &&
+                        redactChecks(
                             battleData.pendingChecks,
                             owner.battleData.resolvedAbilities ?? []
-                        )
-                        : undefined,
+                        ),
                     system:
                         battleData.system &&
                         redact.battle({
