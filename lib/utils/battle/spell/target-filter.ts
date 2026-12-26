@@ -14,6 +14,7 @@ import {
     sizeWithin,
 } from '@/lib/utils/battle/participant/size';
 import { findEffectMarker } from '@/lib/utils/battle/participant/state';
+import { wornArmorCategory } from '@/lib/utils/artifacts/worn-armor';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { SpellTargetFilter } from '@/lib/utils/spells/model/schema';
@@ -54,7 +55,10 @@ export function matchesTargetFilter(
         conditions,
         excludeCreatureTypes,
         requiresLineOfSight,
+        unarmored,
     } = filter;
+
+    if (unarmored && wornArmorCategory(p) !== 'none') return false;
 
     const type = creatureTypeOf(p);
 

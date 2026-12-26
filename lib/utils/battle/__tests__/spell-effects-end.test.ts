@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 
 import '@/lib/test/install-systems';
-import { ParticipantSide, BattleStatus } from '@/lib/constants/battle';
+import { BattleStatus,ParticipantSide } from '@/lib/constants/battle';
 import {
     makeParticipant,
     seq,
@@ -12,8 +12,9 @@ import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modi
 import { applyRawDamage } from '@/lib/utils/abilities/engine/effects/hp';
 import { movementBudget } from '@/lib/utils/battle/grid/movement-budget';
 import { castSpell } from '@/lib/utils/battle/spell';
-import { zoneTurnEnd } from '@/lib/utils/battle/spell/zone-schedule';
+import { matchesTargetFilter } from '@/lib/utils/battle/spell/target-filter';
 import { toCastableSpell } from '@/lib/utils/battle/spell/to-castable';
+import { zoneTurnEnd } from '@/lib/utils/battle/spell/zone-schedule';
 import { advanceTurn } from '@/lib/utils/battle/turn/advance-turn';
 import { parseRules } from '@/lib/utils/rules/schema';
 import { dropConcentration } from '@/systems/d20/rules/concentration/sustain';
@@ -48,7 +49,7 @@ const slots = () =>
         [1, 2, 3, 4, 5].map((i) => [i, { max: 9, current: 9 }])
     );
 
-function mk(id: string, side = ParticipantSide.ALLY): BattleParticipant {
+function mk(id: string, side: ParticipantSide = ParticipantSide.ALLY): BattleParticipant {
     const p = makeParticipant({ id, side, hp: 100, maxHp: 100, level: 5 });
 
     return { ...p, spellcasting: { ...p.spellcasting, spellSlots: slots() } };
@@ -189,6 +190,7 @@ describe('what a concentration spell put goes with it', () => {
 describe('effects of one cast end together', () => {
     it('Hypnotic Pattern: damage wakes, movement included', () => {
         const t = table(mk('c'), enemy('e'));
+
         const full = movementBudget(t.of('e'), rules);
 
         t.cast('hypnotic-pattern', ['e']);
@@ -211,6 +213,7 @@ describe('effects of one cast end together', () => {
             const t = table(mk('c'), enemy('e'));
 
             t.cast(slug, ['e']);
+
             const rng = seq(...rolls);
 
             t.next(rng);
@@ -251,6 +254,7 @@ describe('effects of one cast end together', () => {
 describe('durations that name the caster turn', () => {
     it('Guiding Bolt: the next attack only, up to the end of the caster next turn', () => {
         const t = table(mk('c'), mk('a1'), enemy('e'), mk('a2'));
+
         const lit = () => flags(t.of('e')).includes('advantageForAttackers');
 
         t.cast('guiding-bolt', ['e']);
@@ -271,6 +275,7 @@ describe('durations that name the caster turn', () => {
         ['ray-of-frost', 'start'],
     ])('%s lasts to the %s of the caster next turn', (slug, at) => {
         const t = table(mk('c'), enemy('e'), mk('a'));
+
         const on = () => t.of('e').battleData.activeEffects.length > 0;
 
         t.cast(slug, ['e']);
@@ -294,6 +299,7 @@ describe('auras that catch who ends a turn inside', () => {
         '%s: who starts inside and leaves takes nothing, who ends inside rolls once',
         (slug) => {
             const t = table(place(mk('c'), 0), place(enemy('e'), 1));
+
             const map = {
                 gridType: 'square',
                 cols: 40,
@@ -301,7 +307,9 @@ describe('auras that catch who ends a turn inside', () => {
                 blocked: [],
                 terrain: {},
             } as unknown as Parameters<typeof zoneTurnEnd>[0]['map'];
+
             const hp = () => t.of('e').combatStats.currentHp;
+
             const end = () =>
                 t.set(
                     zoneTurnEnd({
@@ -329,6 +337,7 @@ describe('auras that catch who ends a turn inside', () => {
 
             t.set(inside);
             end();
+
             const hurt = hp();
 
             expect(hurt).toBeLessThan(100);
@@ -348,5 +357,39 @@ describe('auras that catch who ends a turn inside', () => {
             expect.arrayContaining(['onEnter', 'onTurnEnd'])
         );
         expect(row.spellEffects[0].aura).not.toHaveProperty('onTurnStart');
+    });
+});
+
+describe('Mage Armor', () => {
+    it('is refused on who wears armour', () => {
+        const target = mk('a');
+
+        const armoured = {
+            ...target,
+            battleData: {
+                ...target.battleData,
+                equippedArtifacts: [
+                    {
+                        artifactId: 'x',
+                        name: 'Plate',
+                        slot: 'armor',
+                        bonuses: {},
+                        modifiers: [
+                            { type: 'armorCategory', value: 'heavy' },
+                            { type: 'armorBase', value: '18' },
+                        ],
+                    },
+                ],
+            },
+        } as unknown as BattleParticipant;
+
+        const filter = (get('mage-armor').definition.targeting as {
+            filter?: Parameters<typeof matchesTargetFilter>[1];
+        }).filter;
+
+        expect(matchesTargetFilter(armoured, filter, { spellLevel: 1 }, rules))
+            .toBe(false);
+        expect(matchesTargetFilter(target, filter, { spellLevel: 1 }, rules))
+            .toBe(true);
     });
 });

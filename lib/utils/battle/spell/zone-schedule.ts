@@ -143,7 +143,7 @@ export function zoneTurnEnd(
     if (!actor) return { participants: ps, map, messages };
 
     for (const zoneId of zonesAt(map, actor)) {
-        const trigger = map.spellZones?.[zoneId]?.onTurnEnd;
+        const trigger = map?.spellZones?.[zoneId]?.onTurnEnd;
 
         if (!trigger) continue;
 

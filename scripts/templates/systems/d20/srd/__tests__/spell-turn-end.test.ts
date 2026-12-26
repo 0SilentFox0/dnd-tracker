@@ -137,6 +137,7 @@ describe('timing and repeated saves as the text says', () => {
 
         const wrong = spells.filter((s) => {
             const top = s.spellEffects as unknown as Node[];
+
             const held = top.filter(
                 (e) => e.kind === 'applyCondition' || e.kind === 'modifyStat'
             );

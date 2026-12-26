@@ -746,19 +746,6 @@ export const SPELL_RIDER_OVERRIDES: Record<string, SpellOverride> = {
         ...flat(),
         spellEffects: [cond('charmed', SPELL_DURATION)],
     },
-    'srd-2024_sequester': {
-        spellEffects: [
-            { ...cond('unconscious', 14400), breakOnDamage: true },
-            {
-                kind: 'flag',
-                flag: 'spellImmunity',
-                spellIds: DIVINATION_TARGETED,
-                duration: rounds(14400),
-                linkedToCondition: 'unconscious',
-            },
-            { ...cond('invisible', 14400), linkedToCondition: 'unconscious' },
-        ],
-    },
     'srd-2024_power-word-stun': {
         resolution: { kind: 'auto' },
         spellEffects: [

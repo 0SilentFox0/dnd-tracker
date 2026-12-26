@@ -17,6 +17,7 @@ import { convertRaces } from '../convert/races';
 import { convertSpellGroups } from '../convert/spell-groups';
 import { convertSpells } from '../convert/spells';
 import { convertUnits } from '../convert/units';
+import { withCasterTurn } from '../overrides/caster-turn';
 import { EXTRA_CHOICES } from '../overrides/class-choices';
 import {
     CLASS_FEATURE_OVERRIDES,
@@ -43,7 +44,6 @@ import {
     RACE_CHOICE_TRAITS,
 } from '../overrides/race-choices';
 import { RACE_OVERRIDES } from '../overrides/races';
-import { withCasterTurn } from '../overrides/caster-turn';
 import { SPELL_OVERRIDES } from '../overrides/spells';
 import { UNIT_OVERRIDES } from '../overrides/units';
 import type { Open5eData } from './open5e';

@@ -34,7 +34,7 @@ export function clockByCaster(
 ): BattleParticipant[] {
     const { effects, abilityKey, casterId, optionIndex } = cast;
 
-    const byKey = new Map(
+    const byKey = new Map<string, Ends>(
         effects.flatMap((e, i) => {
             const ends = endsOf(e, optionIndex);
 

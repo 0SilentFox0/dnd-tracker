@@ -1,6 +1,6 @@
 import type { SpellRow } from '../lib/types';
 import { HOUR, MINUTE, rounds, SPELL_DURATION, TEN_MINUTES } from './durations';
-import { endsOnOwnAction, repeatSaveOnDamage } from './grants';
+import { endsOnOwnAction } from './grants';
 import {
     abilityChecks,
     areaSave,
@@ -31,6 +31,7 @@ import {
     vampiricHeal,
     wall,
 } from './spell-helpers';
+import { LINKED_SPELL_OVERRIDES } from './spells-linked';
 import { SPELL_RIDER_OVERRIDES } from './spells-riders';
 import { UTILITY_SPELL_OVERRIDES } from './spells-utility';
 
@@ -155,7 +156,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
         ],
     },
     'srd-2024_mage-armor': {
-        targeting: { kind: 'ally', range: 5 },
+        targeting: { kind: 'ally', range: 5, filter: { unarmored: true } },
         spellEffects: [
             {
                 kind: 'modifyStat',
@@ -871,24 +872,6 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             },
         ],
     },
-    'srd-2024_hideous-laughter': {
-        resolution: { kind: 'save', ability: 'wisdom', onSuccess: 'none' },
-        spellEffects: [
-            {
-                kind: 'applyCondition',
-                condition: 'incapacitated',
-                duration: rounds(10),
-                saveEnds: { ability: 'wisdom' },
-            },
-            {
-                kind: 'applyCondition',
-                condition: 'prone',
-                duration: rounds(10),
-                linkedToCondition: 'incapacitated',
-            },
-            repeatSaveOnDamage(),
-        ],
-    },
     'srd-2024_blindnessdeafness': {
         resolution: {
             kind: 'save',
@@ -1309,30 +1292,6 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
                         at: 'target',
                     },
                 ],
-            },
-        ],
-    },
-    'srd-2024_hypnotic-pattern': {
-        spellEffects: [
-            {
-                kind: 'applyCondition',
-                condition: 'charmed',
-                duration: rounds(10),
-                breakOnDamage: true,
-                endsOn: ['allyHelp'],
-            },
-            {
-                kind: 'applyCondition',
-                condition: 'incapacitated',
-                duration: rounds(10),
-                linkedToCondition: 'charmed',
-            },
-            {
-                kind: 'modifyStat',
-                stat: 'speed',
-                percent: -100,
-                duration: rounds(10),
-                linkedToCondition: 'charmed',
             },
         ],
     },
@@ -2242,44 +2201,6 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             },
         ],
     },
-    'srd-2024_modify-memory': {
-        resolution: FIGHTING_ADVANTAGE_SAVE,
-        spellEffects: [
-            {
-                kind: 'applyCondition',
-                condition: 'charmed',
-                duration: rounds(MINUTE),
-                breakOnDamage: true,
-            },
-            {
-                kind: 'applyCondition',
-                condition: 'incapacitated',
-                duration: rounds(MINUTE),
-                linkedToCondition: 'charmed',
-            },
-            {
-                kind: 'grantAbility',
-                target: 'targets',
-                duration: rounds(MINUTE),
-                ability: {
-                    id: 'ends-when-targeted',
-                    name: 'Ends when targeted by a spell',
-                    trigger: {
-                        event: 'spellCast',
-                        phase: 'after',
-                        role: 'target',
-                    },
-                    effects: [
-                        { kind: 'endEffect', target: 'self', match: 'grant' },
-                    ],
-                },
-            },
-            {
-                kind: 'note',
-                text: 'The caster rewrites one memory; the DM adjudicates the change.',
-            },
-        ],
-    },
 };
 
 export const SPELL_OVERRIDES: Record<string, SpellOverride> = {
@@ -2292,5 +2213,8 @@ export const SPELL_OVERRIDES: Record<string, SpellOverride> = {
     ),
 };
 
-for (const [slug, override] of Object.entries(SPELL_RIDER_OVERRIDES))
+for (const [slug, override] of Object.entries({
+    ...SPELL_RIDER_OVERRIDES,
+    ...LINKED_SPELL_OVERRIDES,
+}))
     SPELL_OVERRIDES[slug] = { ...SPELL_OVERRIDES[slug], ...override };

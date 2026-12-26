@@ -18384,7 +18384,10 @@
     ],
     "targeting": {
       "kind": "ally",
-      "range": 5
+      "range": 5,
+      "filter": {
+        "unarmored": true
+      }
     },
     "resolution": {
       "kind": "auto"

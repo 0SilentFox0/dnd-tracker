@@ -44,6 +44,11 @@ interface SpellTargetFilterFieldsProps {
     listsOnly?: boolean;
 }
 
+const SWITCHES = [
+    ['requiresLineOfSight', 'los'],
+    ['unarmored', 'unarmored'],
+] as const;
+
 export function SpellTargetFilterFields({
     value,
     onChange,
@@ -186,15 +191,18 @@ export function SpellTargetFilterFields({
                         set('movement', on ? 'fly' : undefined)
                     }
                 />
-                <SwitchField
-                    id={`${idPrefix}-los`}
-                    className="col-span-2"
-                    label={tf('requiresLineOfSight')}
-                    checked={!!value?.requiresLineOfSight}
-                    onCheckedChange={(on) =>
-                        set('requiresLineOfSight', on ? true : undefined)
-                    }
-                />
+                {SWITCHES.map(([key, id]) => (
+                    <SwitchField
+                        key={key}
+                        id={`${idPrefix}-${id}`}
+                        className="col-span-2"
+                        label={tf(key)}
+                        checked={!!value?.[key]}
+                        onCheckedChange={(on) =>
+                            set(key, on ? true : undefined)
+                        }
+                    />
+                ))}
                     </>
                 )}
                 {!listsOnly && (

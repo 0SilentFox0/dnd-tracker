@@ -32,6 +32,36 @@ import type { LogLine } from '@/types/text';
 
 export type Of<K extends Effect['kind']> = Extract<Effect, { kind: K }>;
 
+/** What the condition of the row carries beyond what the condition set puts */
+function effectPatch(
+    effect: Of<'applyCondition'>,
+    saveDc: number | undefined,
+    linkedTo: string | undefined
+): Partial<ActiveEffect> {
+    return {
+        ...(linkedTo && { linkedTo }),
+        ...(effect.escapeDc !== undefined &&
+            saveDc !== undefined && {
+                escapeDc:
+                    effect.escapeDc === true ? saveDc : effect.escapeDc,
+            }),
+        ...(effect.breakOnDamage && {
+            breakOnDamage: true,
+            ...(effect.breakOnDamageFrom && {
+                breakOnDamageFrom: effect.breakOnDamageFrom,
+            }),
+        }),
+        ...(effect.endsOn && { endsOn: effect.endsOn }),
+        ...(effect.breakable && { breakable: effect.breakable }),
+        ...(effect.endsMinFeet && { endsMinFeet: effect.endsMinFeet }),
+        ...(effect.cureSave &&
+            saveDc !== undefined && {
+                cureSave: { ability: effect.cureSave, dc: saveDc },
+            }),
+        ...(effect.saveEnds?.tally && { saveTally: undefined }),
+    };
+}
+
 function applyConditionToTargets(
     input: EffectApplyInput<Of<'applyCondition'>>,
     key: ConditionKey
@@ -123,28 +153,7 @@ function applyConditionToTargets(
         messages.push(...result.messages);
 
         if (!result.blocked) {
-            const patch: Partial<ActiveEffect> = {
-                ...(linkedTo && { linkedTo }),
-                ...(effect.escapeDc !== undefined &&
-                    saveDc !== undefined && {
-                        escapeDc:
-                            effect.escapeDc === true ? saveDc : effect.escapeDc,
-                    }),
-                ...(effect.breakOnDamage && {
-                    breakOnDamage: true,
-                    ...(effect.breakOnDamageFrom && {
-                        breakOnDamageFrom: effect.breakOnDamageFrom,
-                    }),
-                }),
-                ...(effect.endsOn && { endsOn: effect.endsOn }),
-                ...(effect.breakable && { breakable: effect.breakable }),
-                ...(effect.endsMinFeet && { endsMinFeet: effect.endsMinFeet }),
-                ...(effect.cureSave &&
-                    saveDc !== undefined && {
-                        cureSave: { ability: effect.cureSave, dc: saveDc },
-                    }),
-                ...(effect.saveEnds?.tally && { saveTally: undefined }),
-            };
+            const patch = effectPatch(effect, saveDc, linkedTo);
 
             if (Object.keys(patch).length)
                 ps = updateParticipant(ps, id, (p) =>

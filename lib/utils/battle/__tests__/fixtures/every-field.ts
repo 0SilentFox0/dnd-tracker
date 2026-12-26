@@ -80,6 +80,7 @@ export const everyEffect: EveryField<Omit<ActiveEffect, 'concealed'>> = {
     consumeOn: 'ownHit',
     expireAtTurnEnd: true,
     countdownAtTurnStart: true,
+    clock: { id: 'a', at: 'turnStart' },
     armed: true,
     charmOrigin: { side: ParticipantSide.ENEMY, controlledBy: 'dm' },
     abilityKey: 'k',
