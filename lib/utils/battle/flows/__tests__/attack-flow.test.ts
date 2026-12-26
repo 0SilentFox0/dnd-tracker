@@ -818,3 +818,16 @@ describe('attackFlow QUICK_ROLL', () => {
         expect(s).toMatchObject({ step: 'roll', quick: true, error: 'x' });
     });
 });
+
+describe('an answer that lands after the flow moved on', () => {
+    const fresh = run(open());
+
+    it('leaves a new or closed flow as it is', () => {
+        for (const state of [fresh, initialAttackFlow]) {
+            expect(attackFlow(state, { type: 'SUCCESS', results: [] })).toBe(
+                state
+            );
+            expect(attackFlow(state, { type: 'FAIL', error: 'x' })).toBe(state);
+        }
+    });
+});

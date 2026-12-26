@@ -93,8 +93,11 @@ function CoreActionsBody({
 
     const targets = key && needsTarget ? targetsFor(key) : [];
 
+    // a delta may take the action or the chosen target away
     const ready =
-        !!current && !isPending && (!needsTarget || targetId !== null);
+        !!current?.ok &&
+        !isPending &&
+        (!needsTarget || targets.some((p) => p.basicInfo.id === targetId));
 
     const choose = (k: string) => {
         setKey(k);

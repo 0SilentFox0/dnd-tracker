@@ -1350,3 +1350,27 @@ it('AoE preview і server cast вражають невидимого учасн�
     ).toBe(16);
     expect(invisible.combatStats.currentHp).toBe(20);
 });
+
+describe('an answer outside of sending', () => {
+    const picked = run(
+        { type: 'OPEN', casterId: 'me', level: 3 },
+        { type: 'PICK', pick: aura }
+    );
+
+    it('a late success does not turn a new flow into a result', () => {
+        expect(spellFlow(picked, { type: 'SUCCESS' })).toBe(picked);
+        expect(spellFlow(initialSpellFlow, { type: 'SUCCESS' })).toBe(
+            initialSpellFlow
+        );
+    });
+
+    it('a failed preparation stays on the spell page with its error', () => {
+        expect(spellFlow(picked, { type: 'FAIL', error: 'x' })).toMatchObject({
+            step: 'spell',
+            error: 'x',
+        });
+        expect(spellFlow(initialSpellFlow, { type: 'FAIL', error: 'x' })).toBe(
+            initialSpellFlow
+        );
+    });
+});

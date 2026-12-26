@@ -247,26 +247,40 @@ export function spellFlow(
                 : s;
         case 'WAIT_CRIT':
             return s.step === 'submitting' ? { ...s, waitingCrit: true } : s;
+        // an answer may land after the book was closed or opened anew
         case 'SUCCESS':
-            return { ...s, step: 'result', waitingCrit: false };
+            return s.step === 'submitting'
+                ? { ...s, step: 'result', waitingCrit: false }
+                : s;
         case 'FAIL':
-            return {
-                ...s,
-                step: 'summary',
-                error: a.error,
-                waitingCrit: false,
-            };
+            return failFlow(s, a);
         case 'CLOSE':
             return initialSpellFlow;
     }
 }
 
+/** A failed preparation of a long cast keeps the page it was sent from */
+function failFlow(
+    s: SpellFlowState,
+    { error }: Extract<SpellFlowAction, { type: 'FAIL' }>
+): SpellFlowState {
+    if (s.step === 'closed') return s;
+
+    return {
+        ...s,
+        step: s.step === 'submitting' ? 'summary' : s.step,
+        error,
+        waitingCrit: false,
+    };
+}
+
 function setCastSystem(
     s: SpellFlowState,
-    { value, pick, unreached = [] }: Extract<
-        SpellFlowAction,
-        { type: 'SET_CAST_SYSTEM' }
-    >
+    {
+        value,
+        pick,
+        unreached = [],
+    }: Extract<SpellFlowAction, { type: 'SET_CAST_SYSTEM' }>
 ): SpellFlowState {
     const patch = {
         castSystem: value ?? undefined,

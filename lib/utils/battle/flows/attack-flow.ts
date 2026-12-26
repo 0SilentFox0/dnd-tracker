@@ -105,17 +105,20 @@ export function attackFlow(
                 : s;
         case 'WAIT_CRIT':
             return s.step === 'submitting' ? { ...s, waitingCrit: true } : s;
+        // an answer may land after the wizard was closed or opened anew
         case 'SUCCESS':
-            return {
-                ...s,
-                quick: undefined,
-                step: 'result',
-                results: a.results,
-                error: undefined,
-                waitingCrit: false,
-            };
+            return s.step === 'submitting'
+                ? {
+                      ...s,
+                      quick: undefined,
+                      step: 'result',
+                      results: a.results,
+                      error: undefined,
+                      waitingCrit: false,
+                  }
+                : s;
         case 'FAIL':
-            return failSubmit(s, a);
+            return s.step === 'submitting' ? failSubmit(s, a) : s;
         case 'CLOSE':
             return initialAttackFlow;
     }
@@ -293,8 +296,7 @@ function failSubmit(
     s: AttackFlowState,
     { error }: ActionOf<'FAIL'>
 ): AttackFlowState {
-    const toSummary =
-        !s.quick && s.strikes.some(isHit) && s.judge !== 'server';
+    const toSummary = !s.quick && s.strikes.some(isHit) && s.judge !== 'server';
 
     return {
         ...s,
