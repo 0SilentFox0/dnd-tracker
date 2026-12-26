@@ -24,6 +24,21 @@ interface ChoiceOptionsEditorProps {
     };
 }
 
+/** `requires` points at sibling ids and the server refuses one that names nobody */
+function retarget(options: ChoiceOption[], from: string, to?: string) {
+    if (options.filter((o) => o.id === from).length > 1) return options;
+
+    return options.map((o) => {
+        if (!o.requires?.includes(from)) return o;
+
+        const requires = o.requires.flatMap((r) =>
+            r !== from ? [r] : to === undefined ? [] : [to]
+        );
+
+        return { ...o, requires: requires.length ? requires : undefined };
+    });
+}
+
 export function ChoiceOptionsEditor({
     campaignId,
     owner,
@@ -36,8 +51,14 @@ export function ChoiceOptionsEditor({
 
     const { keys, removeAt } = useRowKeys(value.length);
 
-    const set = (i: number, patch: Partial<ChoiceOption>) =>
-        onChange(value.map((o, k) => (k === i ? { ...o, ...patch } : o)));
+    const set = (i: number, patch: Partial<ChoiceOption>) => {
+        const followed =
+            patch.id === undefined || patch.id === value[i].id
+                ? value
+                : retarget(value, value[i].id, patch.id);
+
+        onChange(followed.map((o, k) => (k === i ? { ...o, ...patch } : o)));
+    };
 
     const rename = (i: number, name: string) => {
         const others = value.filter((_, k) => k !== i).map((o) => o.id);
@@ -66,7 +87,11 @@ export function ChoiceOptionsEditor({
                             onRemove: () => {
                                 errors.drop(optionKey);
                                 removeAt(i);
-                                onChange(value.filter((_, k) => k !== i));
+                                onChange(
+                                    retarget(value, option.id).filter(
+                                        (_, k) => k !== i
+                                    )
+                                );
                             },
                             onAbilityErrors: (n) =>
                                 errors.report(optionKey, n),
