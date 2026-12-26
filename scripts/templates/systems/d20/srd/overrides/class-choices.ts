@@ -141,7 +141,14 @@ export const BINARY_FEATURES: Record<string, Record<string, AbilityCore>> = {
     'hunters-prey': {
         'colossus-slayer': {
             trigger: { event: 'hit', role: 'attacker' },
-            condition: { type: 'hpBelow', who: 'eventTarget', percent: 100 },
+            condition: {
+                type: 'not',
+                condition: {
+                    type: 'hpAbove',
+                    who: 'eventTarget',
+                    percent: 100,
+                },
+            },
             limits: { perTurn: 1 },
             effects: [
                 { kind: 'dealDamage', amount: '1d8', target: 'eventTarget' },

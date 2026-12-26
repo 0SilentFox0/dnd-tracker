@@ -452,7 +452,7 @@ export const CLASS_FEATURE_OVERRIDES: Record<
                 kind: 'modifyStat',
                 stat: 'attackBonus',
                 flat: { formula: 'max(1, cha_mod)' },
-                duration: { rounds: 10 },
+                duration: { rounds: 100 },
                 target: 'self',
             },
         ],
@@ -656,9 +656,14 @@ export const CLASS_FEATURE_OVERRIDES: Record<
     'srd-2024_ranger_feral-senses': passive([
         { kind: 'flag', flag: 'sense', sense: 'blindsight', range: 30 },
     ]),
-    'srd-2024_ranger_roving': passive([
-        { kind: 'modifyStat', stat: 'speed', flat: 10 },
-    ]),
+    'srd-2024_ranger_roving': {
+        trigger: { event: 'passive' },
+        condition: {
+            type: 'armorWorn',
+            categories: ['none', 'light', 'medium'],
+        },
+        effects: [{ kind: 'modifyStat', stat: 'speed', flat: 10 }],
+    },
     'srd-2024_paladin_aura-of-courage': passive([
         {
             kind: 'flag',

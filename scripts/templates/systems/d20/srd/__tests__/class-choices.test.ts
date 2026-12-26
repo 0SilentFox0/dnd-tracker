@@ -241,7 +241,10 @@ describe('class choices', () => {
             choice('Ranger', 'hunters-prey-3')?.options?.find(
                 (o) => o.id === 'colossus-slayer'
             )?.abilities[0].condition
-        ).toEqual({ type: 'hpBelow', who: 'eventTarget', percent: 100 });
+        ).toEqual({
+            type: 'not',
+            condition: { type: 'hpAbove', who: 'eventTarget', percent: 100 },
+        });
         expect(
             choice('Sorcerer', 'elemental-affinity-6')?.options?.map(
                 (o) => o.id
