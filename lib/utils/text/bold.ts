@@ -23,3 +23,8 @@ export const parseInline = (text: string): InlineSegment[] =>
 
             return { text: part };
         });
+
+export const stripMarks = (text: string): string =>
+    parseInline(text)
+        .map((part) => part.text)
+        .join('');

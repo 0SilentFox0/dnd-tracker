@@ -1,4 +1,5 @@
 import type { Translator } from '@/lib/utils/battle/kit';
+import { isSkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type { ClassFeature, GameClassData } from '@/systems/d20/types/classes';
 import type {
     ClassFeatureForReference,
@@ -106,6 +107,12 @@ export function classSummaryText(
         params.list = String(params.list)
             .split(',')
             .map((id) => t(`gameTerms.abilities.${id}.label`))
+            .join(', ');
+
+    if (line.key === 'skills')
+        params.list = String(params.list)
+            .split(', ')
+            .map((id) => (isSkillKey(id) ? t(`gameTerms.dndSkills.${id}`) : id))
             .join(', ');
 
     if (params.caster) params.caster = t(`classes.casters.${params.caster}`);

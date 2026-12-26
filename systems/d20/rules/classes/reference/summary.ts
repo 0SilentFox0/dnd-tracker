@@ -1,8 +1,14 @@
+import { parseInline } from '@/lib/utils/systems-kit/text';
+
 const SUMMARY_MAX = 120;
 
 export const summarize = (text?: string): string => {
+    const plain = parseInline(text ?? '')
+        .map((part) => part.text)
+        .join('');
+
     const line =
-        (text ?? '')
+        plain
             .split('\n')
             .map((l) => l.trim())
             .find(Boolean) ?? '';
