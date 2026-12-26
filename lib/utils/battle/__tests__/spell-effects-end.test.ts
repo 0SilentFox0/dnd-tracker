@@ -1,0 +1,283 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { beforeAll, describe, expect, it } from 'vitest';
+
+import '@/lib/test/install-systems';
+import { ParticipantSide, BattleStatus } from '@/lib/constants/battle';
+import {
+    makeParticipant,
+    seq,
+} from '@/lib/utils/abilities/__tests__/fixtures';
+import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
+import { applyRawDamage } from '@/lib/utils/abilities/engine/effects/hp';
+import { movementBudget } from '@/lib/utils/battle/grid/movement-budget';
+import { castSpell } from '@/lib/utils/battle/spell';
+import { toCastableSpell } from '@/lib/utils/battle/spell/to-castable';
+import { advanceTurn } from '@/lib/utils/battle/turn/advance-turn';
+import { parseRules } from '@/lib/utils/rules/schema';
+import { dropConcentration } from '@/systems/d20/rules/concentration/sustain';
+import type { BattleParticipant } from '@/types/battle';
+
+const read = (f: string) =>
+    JSON.parse(
+        readFileSync(
+            join(process.cwd(), `data/templates/srd-5.2/${f}.json`),
+            'utf8'
+        )
+    );
+
+const spells: { slug: string }[] = read('spells');
+
+let rules: ReturnType<typeof parseRules>;
+
+beforeAll(() => {
+    rules = parseRules({ ...read('rules'), system: { key: 'dnd5e' } });
+});
+
+const get = (slug: string) => {
+    const row = spells.find(
+        (s) => s.slug === `srd-2024_${slug}`
+    ) as unknown as Parameters<typeof toCastableSpell>[0];
+
+    return toCastableSpell({ ...row, id: `srd-2024_${slug}` });
+};
+
+const slots = () =>
+    Object.fromEntries(
+        [1, 2, 3, 4, 5].map((i) => [i, { max: 9, current: 9 }])
+    );
+
+function mk(id: string, side = ParticipantSide.ALLY): BattleParticipant {
+    const p = makeParticipant({ id, side, hp: 100, maxHp: 100, level: 5 });
+
+    return { ...p, spellcasting: { ...p.spellcasting, spellSlots: slots() } };
+}
+
+const enemy = (id: string) => mk(id, ParticipantSide.ENEMY);
+
+function table(...ps: BattleParticipant[]) {
+    let list = ps;
+
+    let scene = {
+        id: 'b',
+        campaignId: 'x',
+        status: BattleStatus.ACTIVE as string,
+        round: 1,
+        turnIndex: 0,
+        version: 1,
+        pendingChoice: null,
+        sceneState: undefined,
+    };
+
+    const of = (id: string) => list.find((p) => p.basicInfo.id === id)!;
+
+    return {
+        of,
+        all: () => list,
+        set: (p: BattleParticipant[]) => (list = p),
+        cast(slug: string, targets: string[], save = 1, casterId = 'c') {
+            const spell = get(slug);
+
+            list = list.map((p) =>
+                p.basicInfo.id === casterId
+                    ? {
+                          ...p,
+                          actionFlags: {
+                              ...p.actionFlags,
+                              hasUsedAction: false,
+                              hasUsedBonusAction: false,
+                          },
+                      }
+                    : p
+            );
+
+            list = castSpell({
+                rules,
+                caster: of(casterId),
+                spell,
+                targetIds: targets,
+                allParticipants: list,
+                currentRound: scene.round,
+                battleId: 'b',
+                diceRolls: [3, 3, 3, 3, 3, 3, 3, 3],
+                attackRolls: [{ participantId: targets[0], roll: 18 }],
+                saveRolls: targets.map((participantId) => ({
+                    participantId,
+                    roll: save,
+                })),
+                grant: { spellId: spell.id, dc: 15, via: 'slotOrGrant' },
+                rng: seq(0.5),
+            } as unknown as Parameters<typeof castSpell>[0])
+                .allParticipantsUpdated;
+        },
+        next(rng: () => number = seq(0.05)) {
+            const out = advanceTurn({
+                participants: list,
+                pending: [],
+                scene: scene as unknown as Parameters<
+                    typeof advanceTurn
+                >[0]['scene'],
+                rules,
+                rng,
+                map: null,
+            });
+
+            list = out.participants;
+            scene = { ...scene, ...(out.scene as object) };
+
+            return out;
+        },
+        turn: () => list[scene.turnIndex].basicInfo.id,
+    };
+}
+
+const kinds = (p: BattleParticipant) =>
+    p.battleData.activeEffects.flatMap((e) => e.effects.map((m) => m.type));
+
+const keys = (p: BattleParticipant) =>
+    p.battleData.activeEffects.map((e) => e.abilityKey);
+
+const flags = (p: BattleParticipant) =>
+    p.battleData.activeEffects.flatMap(
+        (e) => e.abilityEffects?.map((x) => ('flag' in x ? x.flag : '')) ?? []
+    );
+
+const markDice = (ps: BattleParticipant[], targetId: string) =>
+    collectModifiers(ps, 'c', {
+        damage: {
+            targetId,
+            attackType: 'ranged',
+            damageType: 'piercing',
+            physical: true,
+        },
+    } as unknown as Parameters<typeof collectModifiers>[2]);
+
+describe('what a concentration spell put goes with it', () => {
+    it('one mark per caster and spell, none after concentration ends', () => {
+        const t = table(mk('c'), enemy('e1'), enemy('e2'));
+
+        t.cast('hunters-mark', ['e1']);
+        t.cast('hunters-mark', ['e2']);
+
+        expect(keys(t.of('e1'))).not.toContain('mark:hunters-mark');
+
+        t.cast('hunters-mark', ['e1']);
+
+        expect(
+            keys(t.of('e1')).filter((k) => k === 'mark:hunters-mark')
+        ).toHaveLength(1);
+        expect(JSON.stringify(markDice(t.all(), 'e1'))).toContain('1d6');
+
+        const dropped = dropConcentration(t.all(), 'c', 'x').participants;
+
+        expect(dropped.flatMap(keys).filter(Boolean)).toEqual([]);
+    });
+
+    it('the immunity of Calm Emotions ends with the spell', () => {
+        const t = table(mk('c'), mk('a'));
+
+        t.cast('calm-emotions', ['a']);
+
+        const dropped = dropConcentration(t.all(), 'c', 'x').participants;
+
+        expect(dropped.flatMap(keys)).toEqual([]);
+    });
+});
+
+describe('effects of one cast end together', () => {
+    it('Hypnotic Pattern: damage wakes, movement included', () => {
+        const t = table(mk('c'), enemy('e'));
+        const full = movementBudget(t.of('e'), rules);
+
+        t.cast('hypnotic-pattern', ['e']);
+        expect(movementBudget(t.of('e'), rules)).toBe(0);
+
+        const woken = applyRawDamage(t.of('e'), 5);
+
+        expect(movementBudget(woken, rules)).toBe(full);
+        expect(kinds(woken)).toEqual([]);
+    });
+
+    it.each([
+        ['hideous-laughter', ['incapacitated', 'prone']],
+        ['chuul_paralyzing-tentacles', ['paralyzed', 'poisoned']],
+    ])('%s is saved against once', (slug, both) => {
+        for (const rolls of [
+            [0.05, 0.99],
+            [0.99, 0.05],
+        ]) {
+            const t = table(mk('c'), enemy('e'));
+
+            t.cast(slug, ['e']);
+            const rng = seq(...rolls);
+
+            t.next(rng);
+            t.next(rng);
+
+            const left = kinds(t.of('e'))
+                .filter((k) => both.includes(k))
+                .sort();
+
+            expect(left).toEqual(left.length ? both : []);
+        }
+    });
+
+    it.each(['behir', 'couatl', 'marilith', 'salamander'])(
+        '%s: restrained as long as grappled',
+        (beast) => {
+            const t = table(mk('c'), enemy('e'));
+
+            t.cast(`${beast}_constrict`, ['e']);
+            for (let i = 0; i < 6; i++) t.next();
+
+            expect(kinds(t.of('e'))).toEqual(
+                expect.arrayContaining(['grappled', 'restrained'])
+            );
+        }
+    );
+
+    it('Sequester: damage ends all of it', () => {
+        const t = table(mk('c'), mk('a'));
+
+        t.cast('sequester', ['a']);
+
+        expect(kinds(applyRawDamage(t.of('a'), 5))).toEqual([]);
+        expect(flags(applyRawDamage(t.of('a'), 5))).toEqual([]);
+    });
+});
+
+describe('durations that name the caster turn', () => {
+    it('Guiding Bolt: the next attack only, up to the end of the caster next turn', () => {
+        const t = table(mk('c'), mk('a1'), enemy('e'), mk('a2'));
+        const lit = () => flags(t.of('e')).includes('advantageForAttackers');
+
+        t.cast('guiding-bolt', ['e']);
+
+        // a1, e, a2, then the caster again
+        for (let i = 0; i < 4; i++) {
+            t.next();
+            expect([t.turn(), lit()]).toEqual([t.turn(), true]);
+        }
+
+        t.next();
+        expect(lit()).toBe(false);
+    });
+
+    it.each([
+        ['chill-touch', 'end'],
+        ['color-spray', 'end'],
+        ['ray-of-frost', 'start'],
+    ])('%s lasts to the %s of the caster next turn', (slug, at) => {
+        const t = table(mk('c'), enemy('e'), mk('a'));
+        const on = () => t.of('e').battleData.activeEffects.length > 0;
+
+        t.cast(slug, ['e']);
+        t.next();
+        t.next();
+        expect([t.turn(), on()]).toEqual(['a', true]);
+        t.next();
+        expect([t.turn(), on()]).toEqual(['c', at === 'end']);
+        t.next();
+        expect(on()).toBe(false);
+    });
+});

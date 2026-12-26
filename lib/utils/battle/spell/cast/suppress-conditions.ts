@@ -4,6 +4,7 @@ import {
     replaceParticipant,
 } from '@/lib/utils/abilities/engine/core/participants';
 import { upsertTimedEffect } from '@/lib/utils/abilities/engine/effects/timed-effects';
+import { immunityKey } from '@/lib/utils/battle/cast-tags';
 import type { ActionFlow } from '@/lib/utils/battle/common/action-flow';
 import { suppressConditionsEffect } from '@/lib/utils/battle/spell/suppress';
 import type { SpellEffect } from '@/lib/utils/spells/model/schema';
@@ -34,7 +35,7 @@ export function applySuppressConditions(input: {
                 ? upsertTimedEffect(
                       suppressed,
                       {
-                          timedKey: `spell:${spellId}:immune`,
+                          timedKey: immunityKey(`spell:${spellId}`),
                           name: spellId,
                           type: 'buff',
                           rounds: effect.rounds,
