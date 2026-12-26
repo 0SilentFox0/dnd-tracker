@@ -28,6 +28,10 @@ vi.mock('@/lib/server/characters/participant', () => ({
 }));
 
 const { editResourcesFor } = await import('../resources-handler');
+const { assertNotInActiveBattle } = await import(
+    '@/lib/server/characters/battle-lock'
+);
+const { lockCharacters } = await import('@/lib/server/characters/lock');
 
 const gate = (rules: Ruleset) =>
     ({
@@ -77,5 +81,25 @@ describe('editResourcesFor temporary hit points', () => {
 
             expect(out.resources).toMatchObject({ tempHp: 5 });
         }
+    });
+});
+
+describe('editResourcesFor and a starting battle', () => {
+    it('asks about the battle after the sheet is locked, on the same transaction', async () => {
+        vi.mocked(assertNotInActiveBattle).mockClear();
+
+        await editResourcesFor(gate(DEFAULT_RULES), { tempHp: 1 });
+
+        const [locked] = vi.mocked(lockCharacters).mock.invocationCallOrder.slice(-1);
+
+        const [asked] = vi.mocked(assertNotInActiveBattle).mock.invocationCallOrder;
+
+        expect(asked).toBeGreaterThan(locked);
+        expect(assertNotInActiveBattle).toHaveBeenCalledWith(
+            'camp',
+            ['c1'],
+            undefined,
+            { character: { update } }
+        );
     });
 });

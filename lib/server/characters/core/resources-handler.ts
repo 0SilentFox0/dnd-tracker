@@ -84,8 +84,6 @@ export async function editResourcesFor(
     if (!rules.outOfCombat.persistResources)
         throw new ContentError(API_ERRORS.OOC_RESOURCES_DISABLED, 409);
 
-    await assertNotInActiveBattle(character.campaignId, [character.id]);
-
     const built =
         body.hp !== undefined ||
         body.hpChange !== undefined ||
@@ -101,6 +99,13 @@ export async function editResourcesFor(
         const before =
             (await lockCharacters(tx, [character.id])).get(character.id)
                 ?.resources ?? readResources(character.resources);
+
+        await assertNotInActiveBattle(
+            character.campaignId,
+            [character.id],
+            undefined,
+            tx
+        );
 
         const edited = editResources(
             before,

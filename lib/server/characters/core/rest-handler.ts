@@ -154,14 +154,14 @@ export async function restParty(access: CampaignAccessResult, body: RestInput) {
     if (characters.length !== ids.length)
         throw new ContentError(API_ERRORS.REST_CHARACTERS_INVALID, 400);
 
-    await assertNotInActiveBattle(campaign.id, ids);
-
     const { members, classesById } = benefits
         ? await buildRestingParty(campaign.id, sheets)
         : { members: [], classesById: {} };
 
     const updated = await prisma.$transaction(async (tx) => {
         const locked = await lockCharacters(tx, ids);
+
+        await assertNotInActiveBattle(campaign.id, ids, undefined, tx);
 
         const denied = benefits
             ? await deniedHeroes(tx, campaign.id, locked)

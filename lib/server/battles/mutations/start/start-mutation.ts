@@ -25,6 +25,8 @@ export function createStartMutation(build = buildStartOrder) {
             );
         }
 
+        const heroesReadAt = new Date();
+
         const { order, reserve, triggerLogEntries } = await build(
             ctx.scene.id,
             ctx.scene.campaignId,
@@ -68,6 +70,7 @@ export function createStartMutation(build = buildStartOrder) {
         );
 
         return {
+            heroesReadAt,
             participants,
             pending: reserve,
             scene: {

@@ -77,12 +77,6 @@ export async function setDowntime(
     if (input.ailments && !access.isDM)
         throw new ContentError(API_ERRORS.FORBIDDEN, 403);
 
-    await assertNotInActiveBattle(
-        campaignId,
-        [character.id],
-        WFRP_ERRORS.DOWNTIME_IN_BATTLE
-    );
-
     const canon = editionOf(access.campaign.rules).downtimeModel === 'canon5e';
 
     if (input.endeavours && !canon)
@@ -106,6 +100,13 @@ export async function setDowntime(
 
         if (!locked)
             throw new ContentError(API_ERRORS.CHARACTER_NOT_FOUND, 404);
+
+        await assertNotInActiveBattle(
+            campaignId,
+            [character.id],
+            WFRP_ERRORS.DOWNTIME_IN_BATTLE,
+            tx
+        );
 
         const characteristics = readCharacteristics(locked);
 
@@ -200,6 +201,8 @@ export async function passPeriod(
             periodId,
         });
 
+        await repo.assertStillOutOfBattle(tx, campaign.id, ids);
+
         await repo.persistPeriod(
             tx,
             access,
@@ -238,6 +241,8 @@ export async function undoPeriod(
             ids,
             periodId
         );
+
+        await repo.assertStillOutOfBattle(tx, access.campaign.id, ids);
 
         await repo.persistUndo(tx, access, periodId, restored, incomes);
 

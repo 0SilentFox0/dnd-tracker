@@ -180,6 +180,8 @@ export interface BattleMutationOutcome {
     history?: HistoryChange;
     /** the mutation deliberately changed the turn order (initiative roll / manual reorder) */
     reordered?: boolean;
+    /** Set by the start: when the sheets behind the new participants were read */
+    heroesReadAt?: Date;
 }
 
 export interface BattleDelta {

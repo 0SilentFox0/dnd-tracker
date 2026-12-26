@@ -169,14 +169,23 @@ describe('setDowntime', () => {
             new ContentError(WFRP_ERRORS.DOWNTIME_IN_BATTLE, 409)
         );
 
+        db.$transaction.mockImplementation((async (
+            run: (tx: unknown) => unknown
+        ) => run(db)) as never);
+        vi.mocked(lockCharacters).mockResolvedValue(
+            new Map([['c1', {}]]) as never
+        );
+
         await expect(
             setDowntime(makeGate(), { endeavour: rest })
         ).rejects.toMatchObject({ message: WFRP_ERRORS.DOWNTIME_IN_BATTLE });
         expect(assertNotInActiveBattle).toHaveBeenCalledWith(
             'camp',
             ['c1'],
-            WFRP_ERRORS.DOWNTIME_IN_BATTLE
+            WFRP_ERRORS.DOWNTIME_IN_BATTLE,
+            db
         );
+        expect(db.character.update).not.toHaveBeenCalled();
     });
 
     it('400 when the tend patient is not an active character of the campaign', async () => {

@@ -97,6 +97,19 @@ export async function earningSkillOf(
     return row ? toCareerData(row).tiers[0]?.earningSkill : undefined;
 }
 
+/** After the sheets are locked: a battle may have started since they were loaded */
+export const assertStillOutOfBattle = (
+    tx: Tx,
+    campaignId: string,
+    ids: string[]
+) =>
+    assertNotInActiveBattle(
+        campaignId,
+        ids,
+        WFRP_ERRORS.DOWNTIME_IN_BATTLE,
+        tx
+    );
+
 export async function saveDowntimeState(
     tx: Tx,
     characterId: string,

@@ -15,6 +15,7 @@ import { CharacterStatus } from '@/lib/constants/characters';
 import { prisma } from '@/lib/db';
 import { lockCampaignArtifacts } from '@/lib/server/artifacts/lock';
 import { assertNotInActiveBattle } from '@/lib/server/characters/battle-lock';
+import { lockCharacters } from '@/lib/server/characters/lock';
 import {
     buildStashView,
     STASH_ROW_SELECT,
@@ -309,12 +310,20 @@ async function applyStashCore(
     if (isAttuneAction(data)) {
         if (!rules.items.enabled)
             throw new ContentError(API_ERRORS.ITEMS_DISABLED, 409);
-
-        await assertNotInActiveBattle(campaignId, [characterId]);
     }
 
     return prisma.$transaction(async (tx) => {
         await lockCampaignArtifacts(tx, campaignId);
+
+        if (isAttuneAction(data)) {
+            await lockCharacters(tx, [characterId]);
+            await assertNotInActiveBattle(
+                campaignId,
+                [characterId],
+                undefined,
+                tx
+            );
+        }
 
         const state = await loadStashState(tx, characterId);
 
