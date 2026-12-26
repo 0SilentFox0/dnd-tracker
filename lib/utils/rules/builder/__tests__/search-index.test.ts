@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { buildRulesIndex, searchRules } from '../search-index';
 
 import type { SectionMap } from '@/lib/utils/rules/sections';
+import en from '@/messages/en/rules.json';
 
 const sections: SectionMap = {
     initiative: { owner: 'd20', group: 'combat', mechanic: true, items: {} },
@@ -60,5 +61,16 @@ describe('rules search index', () => {
         );
 
         expect(searchRules(withKeywords, 'відсіч')).toHaveLength(1);
+    });
+
+    it('leads "retaliation" to the mechanics by the English ready name', () => {
+        const withKeywords = buildRulesIndex(
+            sections,
+            ['morale'],
+            (key, part) => TEXTS[key][part === 'label' ? 0 : 1],
+            () => en.readyMechanics.counterBlow.name
+        );
+
+        expect(searchRules(withKeywords, 'retaliation')).toHaveLength(1);
     });
 });

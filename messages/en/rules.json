@@ -289,7 +289,7 @@
     "templates": {
       "courageCheck": "Morale",
       "blank": "Blank",
-      "counterBlow": "Counter blow"
+      "counterBlow": "Retaliation"
     },
     "templateHints": {
       "courageCheck": "A check at the start of the turn, success gives an extra turn",
@@ -330,7 +330,7 @@
   },
   "readyMechanics": {
     "counterBlow": {
-      "name": "Counter blow",
+      "name": "Retaliation",
       "description": "When a creature is attacked, it strikes back, spending its reaction."
     },
     "courage": {
