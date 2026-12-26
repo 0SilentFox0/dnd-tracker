@@ -33,6 +33,7 @@ const setup = (patch: Partial<UnitAttackValue> = {}, index = 0) => {
             index={index}
             onChange={onChange}
             onRemove={onRemove}
+            modifiers
         />
     );
 

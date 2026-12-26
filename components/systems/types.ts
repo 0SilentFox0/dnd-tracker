@@ -67,6 +67,11 @@ export interface AdvancementEditorProps {
     campaignId: string;
 }
 
+export interface UnitFieldProps {
+    formData: Partial<Unit>;
+    onChange: (patch: Partial<Unit>) => void;
+}
+
 export interface UnitStatsFieldsProps {
     formData: Partial<Unit>;
     onChange: (patch: Partial<Unit>) => void;
@@ -237,13 +242,14 @@ export interface SystemFormParts {
     artifactProperty?: true;
     /** Attack bonus and weapon traits of a creature's attack */
     unitAttackModifiers?: true;
-    unitLairResistances?: true;
     raceAbilityModifiers?: true;
 }
 
 export interface SystemUi {
     ext?: SystemUiExtensions;
     formParts?: SystemFormParts;
+    /** Fields a module adds to the combat part of a creature's stat block; lists concatenate across modules */
+    unitCombatFields?: readonly ComponentType<UnitFieldProps>[];
     battle: SystemBattleUi;
     fx?: SystemFx;
     /** Glyphs a module draws itself; an effect points at one with `icon: "ui:<key>"` */
