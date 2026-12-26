@@ -91,6 +91,13 @@ const FROZEN: Record<VocabKind, string[]> = {
         'corruption',
     ],
     unitImportFields: ['morale'],
+    compendiumKinds: [
+        ...['condition', 'spell', 'class', 'classFeature', 'subclass'],
+        ...['subclassFeature', 'optionalfeature', 'background', 'race'],
+        ...['subrace', 'feat', 'reward', 'skill', 'language', 'item'],
+        ...['baseitem', 'itemProperty', 'itemType', 'monster', 'table'],
+        ...['book', 'bookData', 'adventure', 'adventureData', 'spellSchool'],
+    ],
     skills: [
         'acrobatics',
         'animalHandling',
