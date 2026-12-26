@@ -43,6 +43,7 @@ import {
     RACE_CHOICE_TRAITS,
 } from '../overrides/race-choices';
 import { RACE_OVERRIDES } from '../overrides/races';
+import { withCasterTurn } from '../overrides/caster-turn';
 import { SPELL_OVERRIDES } from '../overrides/spells';
 import { UNIT_OVERRIDES } from '../overrides/units';
 import type { Open5eData } from './open5e';
@@ -160,8 +161,8 @@ export function buildSrdData(source: Open5eData): SrdData {
     const out: SrdData = {
         'spell-groups': convertSpellGroups(),
         spells: [
-            ...convertSpells(data),
-            ...convertMonsterActions(data),
+            ...convertSpells(data).map(withCasterTurn),
+            ...convertMonsterActions(data).map(withCasterTurn),
             ...convertBreathSpells(data),
         ].sort(bySlug),
         races: applyRaceChoices(convertRaces(data), data),

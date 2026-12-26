@@ -3948,8 +3948,9 @@
         "kind": "applyCondition",
         "condition": "restrained",
         "duration": {
-          "rounds": 1
-        }
+          "rounds": 99
+        },
+        "linkedToCondition": "grappled"
       }
     ],
     "lists": []
@@ -5208,7 +5209,8 @@
         "kind": "applyCondition",
         "condition": "restrained",
         "duration": {
-          "rounds": 1
+          "rounds": 1,
+          "ends": "casterTurnEnd"
         }
       },
       {
@@ -5423,7 +5425,8 @@
         "kind": "flag",
         "flag": "noHealing",
         "duration": {
-          "rounds": 1
+          "rounds": 1,
+          "ends": "casterTurnEnd"
         }
       }
     ],
@@ -5601,9 +5604,7 @@
         "duration": {
           "rounds": 10
         },
-        "saveEnds": {
-          "ability": "constitution"
-        }
+        "linkedToCondition": "poisoned"
       }
     ],
     "lists": []
@@ -5761,7 +5762,8 @@
         "kind": "applyCondition",
         "condition": "frightened",
         "duration": {
-          "rounds": 1
+          "rounds": 1,
+          "ends": "casterTurnEnd"
         }
       }
     ],
@@ -5948,7 +5950,8 @@
         "kind": "applyCondition",
         "condition": "blinded",
         "duration": {
-          "rounds": 1
+          "rounds": 1,
+          "ends": "casterTurnEnd"
         }
       }
     ],
@@ -7052,7 +7055,8 @@
         "kind": "applyCondition",
         "condition": "frightened",
         "duration": {
-          "rounds": 1
+          "rounds": 1,
+          "ends": "casterTurnStart"
         }
       },
       {
@@ -7086,7 +7090,8 @@
               "kind": "applyCondition",
               "condition": "frightened",
               "duration": {
-                "rounds": 1
+                "rounds": 1,
+                "ends": "casterTurnStart"
               }
             }
           ]
@@ -7793,8 +7798,9 @@
         "kind": "applyCondition",
         "condition": "restrained",
         "duration": {
-          "rounds": 1
-        }
+          "rounds": 99
+        },
+        "linkedToCondition": "grappled"
       }
     ],
     "lists": []
@@ -10528,7 +10534,8 @@
         "kind": "applyCondition",
         "condition": "blinded",
         "duration": {
-          "rounds": 1
+          "rounds": 1,
+          "ends": "casterTurnEnd"
         }
       }
     ],
@@ -13644,7 +13651,8 @@
         "kind": "applyCondition",
         "condition": "frightened",
         "duration": {
-          "rounds": 1
+          "rounds": 1,
+          "ends": "casterTurnStart"
         }
       }
     ],
@@ -14040,7 +14048,8 @@
         "kind": "applyCondition",
         "condition": "blinded",
         "duration": {
-          "rounds": 1
+          "rounds": 1,
+          "ends": "casterTurnEnd"
         }
       }
     ],
@@ -14736,7 +14745,8 @@
         "kind": "applyCondition",
         "condition": "blinded",
         "duration": {
-          "rounds": 1
+          "rounds": 1,
+          "ends": "casterTurnStart"
         }
       }
     ],
@@ -14946,8 +14956,10 @@
       {
         "kind": "flag",
         "flag": "advantageForAttackers",
+        "consumeOn": "attackAgainst",
         "duration": {
-          "rounds": 1
+          "rounds": 1,
+          "ends": "casterTurnEnd"
         }
       }
     ],
@@ -15970,7 +15982,7 @@
     "spellEffects": [
       {
         "kind": "applyCondition",
-        "condition": "prone",
+        "condition": "incapacitated",
         "duration": {
           "rounds": 10
         },
@@ -15980,13 +15992,11 @@
       },
       {
         "kind": "applyCondition",
-        "condition": "incapacitated",
+        "condition": "prone",
         "duration": {
           "rounds": 10
         },
-        "saveEnds": {
-          "ability": "wisdom"
-        }
+        "linkedToCondition": "incapacitated"
       },
       {
         "kind": "grantAbility",
@@ -16405,10 +16415,7 @@
         "duration": {
           "rounds": 10
         },
-        "breakOnDamage": true,
-        "endsOn": [
-          "allyHelp"
-        ]
+        "linkedToCondition": "charmed"
       },
       {
         "kind": "modifyStat",
@@ -16416,7 +16423,8 @@
         "percent": -100,
         "duration": {
           "rounds": 10
-        }
+        },
+        "linkedToCondition": "charmed"
       }
     ],
     "lists": [
@@ -17702,14 +17710,16 @@
         "kind": "applyCondition",
         "condition": "blinded",
         "duration": {
-          "rounds": 1
+          "rounds": 1,
+          "ends": "casterTurnEnd"
         }
       },
       {
         "kind": "applyCondition",
         "condition": "poisoned",
         "duration": {
-          "rounds": 1
+          "rounds": 1,
+          "ends": "casterTurnEnd"
         }
       }
     ],
@@ -18136,7 +18146,8 @@
         "kind": "applyCondition",
         "condition": "frightened",
         "duration": {
-          "rounds": 1
+          "rounds": 1,
+          "ends": "casterTurnStart"
         }
       }
     ],
@@ -18969,8 +18980,9 @@
         "kind": "applyCondition",
         "condition": "restrained",
         "duration": {
-          "rounds": 1
-        }
+          "rounds": 99
+        },
+        "linkedToCondition": "grappled"
       }
     ],
     "lists": []
@@ -20175,7 +20187,8 @@
         "kind": "applyCondition",
         "condition": "frightened",
         "duration": {
-          "rounds": 1
+          "rounds": 1,
+          "ends": "casterTurnEnd"
         }
       }
     ],
@@ -20214,7 +20227,8 @@
         "kind": "applyCondition",
         "condition": "paralyzed",
         "duration": {
-          "rounds": 1
+          "rounds": 1,
+          "ends": "casterTurnEnd"
         }
       }
     ],
@@ -20374,7 +20388,8 @@
         "kind": "applyCondition",
         "condition": "stunned",
         "duration": {
-          "rounds": 1
+          "rounds": 1,
+          "ends": "casterTurnStart"
         }
       }
     ],
@@ -20686,7 +20701,8 @@
         "kind": "applyCondition",
         "condition": "charmed",
         "duration": {
-          "rounds": 1
+          "rounds": 1,
+          "ends": "casterTurnStart"
         }
       }
     ],
@@ -21192,7 +21208,8 @@
             "stat": "speed",
             "percent": -100,
             "duration": {
-              "rounds": 1
+              "rounds": 1,
+              "ends": "casterTurnStart"
             }
           }
         ]
@@ -22224,14 +22241,16 @@
         "kind": "applyCondition",
         "condition": "frightened",
         "duration": {
-          "rounds": 1
+          "rounds": 1,
+          "ends": "casterTurnStart"
         }
       },
       {
         "kind": "applyCondition",
         "condition": "incapacitated",
         "duration": {
-          "rounds": 1
+          "rounds": 1,
+          "ends": "casterTurnStart"
         }
       }
     ],
@@ -22373,7 +22392,8 @@
         "stat": "speed",
         "flat": -10,
         "duration": {
-          "rounds": 1
+          "rounds": 1,
+          "ends": "casterTurnStart"
         }
       }
     ],
@@ -22422,7 +22442,8 @@
         "kind": "applyCondition",
         "condition": "poisoned",
         "duration": {
-          "rounds": 2
+          "rounds": 1,
+          "ends": "casterTurnEnd"
         }
       }
     ],
@@ -23284,8 +23305,9 @@
         "kind": "applyCondition",
         "condition": "restrained",
         "duration": {
-          "rounds": 1
-        }
+          "rounds": 99
+        },
+        "linkedToCondition": "grappled"
       }
     ],
     "lists": []
@@ -23831,6 +23853,14 @@
     },
     "spellEffects": [
       {
+        "kind": "applyCondition",
+        "condition": "unconscious",
+        "duration": {
+          "rounds": 14400
+        },
+        "breakOnDamage": true
+      },
+      {
         "kind": "flag",
         "flag": "spellImmunity",
         "spellIds": [
@@ -23848,22 +23878,16 @@
         ],
         "duration": {
           "rounds": 14400
-        }
+        },
+        "linkedToCondition": "unconscious"
       },
       {
         "kind": "applyCondition",
         "condition": "invisible",
         "duration": {
           "rounds": 14400
-        }
-      },
-      {
-        "kind": "applyCondition",
-        "condition": "unconscious",
-        "duration": {
-          "rounds": 14400
         },
-        "breakOnDamage": true
+        "linkedToCondition": "unconscious"
       }
     ],
     "lists": [
@@ -25186,7 +25210,8 @@
         "kind": "applyCondition",
         "condition": "incapacitated",
         "duration": {
-          "rounds": 1
+          "rounds": 1,
+          "ends": "casterTurnStart"
         }
       }
     ],
@@ -25566,7 +25591,8 @@
         "kind": "flag",
         "flag": "revealed",
         "duration": {
-          "rounds": 2
+          "rounds": 1,
+          "ends": "casterTurnEnd"
         }
       },
       {
@@ -25574,7 +25600,8 @@
         "bright": 0,
         "dim": 10,
         "duration": {
-          "rounds": 2
+          "rounds": 1,
+          "ends": "casterTurnEnd"
         }
       }
     ],
@@ -25622,7 +25649,8 @@
         "stat": "speed",
         "flat": -10,
         "duration": {
-          "rounds": 1
+          "rounds": 1,
+          "ends": "casterTurnEnd"
         }
       }
     ],
@@ -26623,7 +26651,8 @@
         "kind": "applyCondition",
         "condition": "blinded",
         "duration": {
-          "rounds": 1
+          "rounds": 1,
+          "ends": "casterTurnStart"
         }
       },
       {
@@ -26660,7 +26689,8 @@
               "kind": "applyCondition",
               "condition": "blinded",
               "duration": {
-                "rounds": 1
+                "rounds": 1,
+                "ends": "casterTurnStart"
               }
             }
           ]
@@ -26765,14 +26795,16 @@
         "kind": "applyCondition",
         "condition": "deafened",
         "duration": {
-          "rounds": 1
+          "rounds": 1,
+          "ends": "casterTurnStart"
         }
       },
       {
         "kind": "flag",
         "flag": "disadvantage",
         "duration": {
-          "rounds": 1
+          "rounds": 1,
+          "ends": "casterTurnStart"
         }
       },
       {
@@ -26780,7 +26812,8 @@
         "flag": "checkDisadvantage",
         "skills": "all",
         "duration": {
-          "rounds": 1
+          "rounds": 1,
+          "ends": "casterTurnStart"
         }
       }
     ],
@@ -26997,7 +27030,8 @@
         "kind": "applyCondition",
         "condition": "restrained",
         "duration": {
-          "rounds": 2
+          "rounds": 1,
+          "ends": "casterTurnEnd"
         }
       }
     ],
@@ -28298,7 +28332,8 @@
         "kind": "applyCondition",
         "condition": "stunned",
         "duration": {
-          "rounds": 1
+          "rounds": 1,
+          "ends": "casterTurnEnd"
         }
       }
     ],

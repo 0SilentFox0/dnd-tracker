@@ -42,6 +42,7 @@ export const cond = (
         breakable?: Breakable;
         endsOn?: 'sourceDown' | 'outOfSight';
         breakOnDamage?: true;
+        linkedTo?: string;
     } = {}
 ): SpellEffect => ({
     kind: 'applyCondition',
@@ -57,6 +58,7 @@ export const cond = (
     ...(more.breakable && { breakable: more.breakable }),
     ...(more.endsOn && { endsOn: [more.endsOn] }),
     ...(more.breakOnDamage && { breakOnDamage: true }),
+    ...(more.linkedTo && { linkedToCondition: more.linkedTo }),
 });
 
 export const withFilter = (

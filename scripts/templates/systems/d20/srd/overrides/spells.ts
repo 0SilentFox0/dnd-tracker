@@ -876,15 +876,15 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
         spellEffects: [
             {
                 kind: 'applyCondition',
-                condition: 'prone',
+                condition: 'incapacitated',
                 duration: rounds(10),
                 saveEnds: { ability: 'wisdom' },
             },
             {
                 kind: 'applyCondition',
-                condition: 'incapacitated',
+                condition: 'prone',
                 duration: rounds(10),
-                saveEnds: { ability: 'wisdom' },
+                linkedToCondition: 'incapacitated',
             },
             repeatSaveOnDamage(),
         ],
@@ -1325,14 +1325,14 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
                 kind: 'applyCondition',
                 condition: 'incapacitated',
                 duration: rounds(10),
-                breakOnDamage: true,
-                endsOn: ['allyHelp'],
+                linkedToCondition: 'charmed',
             },
             {
                 kind: 'modifyStat',
                 stat: 'speed',
                 percent: -100,
                 duration: rounds(10),
+                linkedToCondition: 'charmed',
             },
         ],
     },
@@ -1659,6 +1659,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             {
                 kind: 'flag',
                 flag: 'advantageForAttackers',
+                consumeOn: 'attackAgainst',
                 duration: rounds(1),
             },
         ],

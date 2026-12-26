@@ -45,6 +45,8 @@ const grappleDc = (dc: number): SpellEffect =>
 
 const restrain = cond('restrained', 1);
 
+const restrainWhileGrappled = cond('restrained', 99, { linkedTo: 'grappled' });
+
 const dot = (
     damagePerRound: string,
     damageType: string,
@@ -275,7 +277,7 @@ export const MONSTER_ACTION_OVERRIDES: Record<string, Override> = {
         filter: grappledBy,
         spellEffects: [
             cond('poisoned', 10, { saveEnds: 'constitution' }),
-            cond('paralyzed', 10, { saveEnds: 'constitution' }),
+            cond('paralyzed', 10, { linkedTo: 'poisoned' }),
         ],
     },
     'srd-2024_aboleth_dominate-mind': {
@@ -380,14 +382,14 @@ export const MONSTER_ACTION_OVERRIDES: Record<string, Override> = {
         filter: sizedTo('medium'),
         spellEffects: [grappleDc(13)],
     },
-    'srd-2024_behir_constrict': constrict('large', grappleDc(16), restrain),
-    'srd-2024_couatl_constrict': constrict('medium', grappleDc(13), restrain),
-    'srd-2024_marilith_constrict': constrict('medium', grappleDc(14), restrain),
+    'srd-2024_behir_constrict': constrict('large', grappleDc(16), restrainWhileGrappled),
+    'srd-2024_couatl_constrict': constrict('medium', grappleDc(13), restrainWhileGrappled),
+    'srd-2024_marilith_constrict': constrict('medium', grappleDc(14), restrainWhileGrappled),
     'srd-2024_salamander_constrict': constrict(
         'large',
         extra('2d6', 'fire'),
         grappleDc(14),
-        restrain
+        restrainWhileGrappled
     ),
     'srd-2024_constrictor-snake_constrict': constrict('medium', grappleDc(12)),
     'srd-2024_giant-constrictor-snake_constrict': constrict(
