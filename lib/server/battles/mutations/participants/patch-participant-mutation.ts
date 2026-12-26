@@ -3,6 +3,10 @@ import { CombatStatus } from '@/lib/constants/battle';
 import { textRef } from '@/lib/i18n/translate/text-ref';
 import { findParticipant } from '@/lib/utils/abilities/engine/core/participants';
 import { resolveDowned } from '@/lib/utils/abilities/engine/core/run/run-abilities';
+import {
+    scaleStateOf,
+    withScale,
+} from '@/lib/utils/abilities/engine/core/scales/state';
 import { lairOf } from '@/lib/utils/battle/actions/access';
 import { settleStatusChange } from '@/lib/utils/battle/damage/consequences';
 import { lineText } from '@/lib/utils/battle/log/lines';
@@ -26,6 +30,7 @@ import { advanceAfterRemoval } from '@/lib/utils/battle/turn';
 import { reanchorTurnIndex } from '@/lib/utils/battle/turn/reanchor-turn-index';
 import { planHolds } from '@/lib/utils/battle/turn/victory/victory';
 import { rngOf } from '@/lib/utils/common/rng';
+import { scaleLabel } from '@/lib/utils/rules/scales/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { PatchParticipantData } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';
@@ -85,10 +90,65 @@ export function patchParticipantMutation(
     if (data.currentHp !== undefined)
         return updateHp(ctx, participantId, data.currentHp);
 
+    if (data.scales !== undefined)
+        return updateScales(ctx, participantId, data.scales);
+
     throw new BattleRuleError(
         'action_rejected',
         API_ERRORS.BATTLE_PATCH_PARTICIPANT_EMPTY
     );
+}
+
+/** Ids the participant does not carry are ignored */
+function updateScales(
+    ctx: BattleMutationContext,
+    participantId: string,
+    values: Record<string, number>
+): MutationResult {
+    const participant = findParticipant(ctx.participants, participantId);
+
+    if (!participant)
+        throw new BattleAccessError(404, API_ERRORS.MEMBER_NOT_FOUND);
+
+    const name = participant.basicInfo.name;
+
+    let updated = participant;
+
+    const events: MutationResult['events'] = [];
+
+    for (const [id, value] of Object.entries(values)) {
+        const old = scaleStateOf(updated, id)?.value;
+
+        updated = withScale(updated, id, value);
+
+        const next = scaleStateOf(updated, id)?.value;
+
+        if (old === undefined || next === undefined || next === old) continue;
+
+        const scale = ctx.meta.rules.scales.list.find((s) => s.id === id);
+
+        events.push(
+            dmEvent(
+                ctx.scene.round,
+                textRef('battleLog.dm.scaleChanged', {
+                    name,
+                    scale: scale ? scaleLabel(scale) : id,
+                    old,
+                    new: next,
+                    veil: scale?.visibleTo ?? 'dm',
+                }),
+                [{ participantId, participantName: name }]
+            )
+        );
+    }
+
+    return {
+        participants: ctx.participants.map((p) =>
+            p === participant ? updated : p
+        ),
+        pending: ctx.pending,
+        events,
+    };
 }
 
 function removeParticipant(

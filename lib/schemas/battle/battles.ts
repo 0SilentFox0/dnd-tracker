@@ -22,9 +22,11 @@ import {
 } from '@/lib/schemas/maps/battle-map-config';
 import { edgeKeySchema, mapCellSchema } from '@/lib/schemas/maps/grid-keys';
 import { mazeMarkSymbolSchema } from '@/lib/schemas/maps/maze-parts';
+import { SCALE_ID_RE } from '@/lib/utils/abilities/schema/kinds';
 import { FOG_MAX_VISION_RADIUS } from '@/lib/utils/battle/fog/constants';
 import { REJECT } from '@/lib/utils/battle/store/reject';
 import { boundedRecord } from '@/lib/utils/common/records/bounded-record';
+import { SCALE_LIMIT } from '@/lib/utils/rules/scales/schema';
 
 export { attackBodyInputSchema, attackBodySchema } from '@/lib/schemas/battle/attack-body';
 export { edgeKeySchema, mapCellSchema } from '@/lib/schemas/maps/grid-keys';
@@ -357,6 +359,11 @@ export const patchParticipantSchema = z
         returnToReserve: z.boolean().optional(),
         kill: z.boolean().optional(),
         revive: z.boolean().optional(),
+        scales: boundedRecord(
+            z.number().int().min(-SCALE_LIMIT).max(SCALE_LIMIT),
+            LIST_LIMITS.parts,
+            z.string().regex(SCALE_ID_RE)
+        ).optional(),
     })
     .refine((d) => Object.keys(d).length > 0, {
         message: 'At least one field is required',
