@@ -16,7 +16,7 @@ describe('while the module exists', () => {
             'read with a module list',
             () => parseRules({ system: { key: 'homm', modules: ['morale'] } }),
         ],
-        ['created', () => initialRules({ key: 'homm' })],
+        ['created', () => parseRules(initialRules({ key: 'homm' }))],
     ])('a campaign %s gets neither the scale nor a mark', (_, build) => {
         const rules = build();
 

@@ -102,7 +102,7 @@ describe('seeding the courage scale', () => {
     });
 
     it('is given to a new campaign of the preset', () => {
-        const rules = initialRules({ key: 'homm' });
+        const rules = parseRules(initialRules({ key: 'homm' }));
 
         expect(rules.scales.list).toMatchObject([{ ready: 'courage' }]);
         expect(mechanicsOf(rules)).toHaveLength(2);
