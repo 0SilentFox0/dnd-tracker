@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { Bell, Images, Swords } from 'lucide-react';
 
+import { QueryState } from '@/components/common/states';
 import { HudButton, HudIconButton } from '@/components/hud';
 import { NOTIFICATION_ICONS } from '@/components/notifications/notification-icons';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
@@ -26,7 +27,9 @@ export function NotificationBell() {
 
     const [now, setNow] = useState(() => Date.now());
 
-    const { data: events = [] } = useMyNotifications();
+    const query = useMyNotifications();
+
+    const events = query.data ?? [];
 
     const { markRead } = useMarkMyRead();
 
@@ -107,42 +110,49 @@ export function NotificationBell() {
                                 </HudButton>
                             )}
                         </div>
-                        {events.length === 0 ? (
-                            <p className="py-2 text-sm text-hud-muted">
-                                {t('empty')}
-                            </p>
-                        ) : (
-                            <ul>
-                                {events.map((n) => (
-                                    <li key={n.id}>
-                                        <Link
-                                            href={n.href}
-                                            className={ROW}
-                                            onClick={() => {
-                                                void markRead({ ids: [n.id] });
-                                                setOpen(false);
-                                            }}
-                                        >
-                                            {NOTIFICATION_ICONS[n.type]}
-                                            <span className="min-w-0 flex-1">
-                                                <span className="block">
-                                                    {tType(n.type)}
+                        <QueryState
+                            query={query}
+                            empty={
+                                <p className="py-2 text-sm text-hud-muted">
+                                    {t('empty')}
+                                </p>
+                            }
+                        >
+                            {(list) => (
+                                <ul>
+                                    {list.map((n) => (
+                                        <li key={n.id}>
+                                            <Link
+                                                href={n.href}
+                                                className={ROW}
+                                                onClick={() => {
+                                                    void markRead({
+                                                        ids: [n.id],
+                                                    });
+                                                    setOpen(false);
+                                                }}
+                                            >
+                                                {NOTIFICATION_ICONS[n.type]}
+                                                <span className="min-w-0 flex-1">
+                                                    <span className="block">
+                                                        {tType(n.type)}
+                                                    </span>
+                                                    <span className="block truncate text-xs text-hud-muted">
+                                                        {n.campaignName}
+                                                        {' · '}
+                                                        {formatRelative(
+                                                            n.createdAt,
+                                                            locale,
+                                                            now
+                                                        )}
+                                                    </span>
                                                 </span>
-                                                <span className="block truncate text-xs text-hud-muted">
-                                                    {n.campaignName}
-                                                    {' · '}
-                                                    {formatRelative(
-                                                        n.createdAt,
-                                                        locale,
-                                                        now
-                                                    )}
-                                                </span>
-                                            </span>
-                                        </Link>
-                                    </li>
-                                ))}
-                            </ul>
-                        )}
+                                            </Link>
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                        </QueryState>
                     </section>
                 </div>
             </ResponsiveDialog>

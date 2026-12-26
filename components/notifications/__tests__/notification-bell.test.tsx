@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const state = vi.hoisted(() => ({
+    query: {} as { isPending?: boolean; isError?: boolean },
     events: [] as unknown[],
     unseen: [] as unknown[],
     battle: null as string | null,
@@ -12,7 +13,11 @@ const state = vi.hoisted(() => ({
 const markRead = vi.hoisted(() => vi.fn());
 
 vi.mock('@/lib/hooks/notifications', () => ({
-    useMyNotifications: () => ({ data: state.events }),
+    useMyNotifications: () => ({
+        data: state.query.isPending ? undefined : state.events,
+        refetch: vi.fn(),
+        ...state.query,
+    }),
     useMarkMyRead: () => ({ markRead }),
 }));
 vi.mock('@/lib/hooks/onboarding', () => ({
@@ -51,12 +56,31 @@ const open = () =>
 
 beforeEach(() => {
     vi.clearAllMocks();
-    Object.assign(state, { events: [], unseen: [], battle: null, show: null });
+    Object.assign(state, {
+        query: {},
+        events: [],
+        unseen: [],
+        battle: null,
+        show: null,
+    });
 });
 
 afterEach(cleanup);
 
 describe('NotificationBell', () => {
+    it.each([{ isPending: true }, { isError: true }])(
+        'does not say there are no events while the list is %o',
+        (query) => {
+            state.query = query;
+            render(<NotificationBell />);
+            open();
+
+            expect(
+                screen.queryByText('common.notificationCenter.empty')
+            ).toBeNull();
+        }
+    );
+
     it('counts unread events only, not unseen whats-new entries', () => {
         state.events = [event('a'), event('b')];
         state.unseen = [{ id: 'w1' }];
