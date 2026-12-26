@@ -11,6 +11,7 @@ import {
 } from '@/lib/server/show/show-store';
 import { showForViewer } from '@/lib/server/show/viewer-show';
 import { readUserDisplayName } from '@/lib/server/users/db-user';
+import { activePlayerHeroes } from '@/lib/server/world/travel-store';
 import { requireCampaignAccess } from '@/lib/utils/api/api-auth';
 import { errorResponse } from '@/lib/utils/api/api-response';
 import { handleApiError } from '@/lib/utils/api/error-handler';
@@ -21,9 +22,27 @@ import {
     rateLimitResponse,
 } from '@/lib/utils/api/rate-limit';
 import { applyPuzzleCommand } from '@/lib/utils/puzzle/puzzle-command';
-import type { ShowResponse } from '@/types/show';
+import { sees } from '@/lib/utils/show/player-view';
+import type { ShowResponse, ShowState } from '@/types/show';
 
 const ATTEMPTS = 3;
+
+async function outsideAudience(
+    campaignId: string,
+    access: { userId: string; isDM: boolean },
+    show: ShowState | null
+): Promise<boolean> {
+    if (access.isDM || !show?.slide?.audience) return false;
+
+    const heroes = await activePlayerHeroes(campaignId, {
+        controlledBy: access.userId,
+    });
+
+    return !sees(
+        show.slide,
+        heroes.map((h) => h.id)
+    );
+}
 
 async function displayName(userId: string): Promise<string> {
     return (
@@ -65,6 +84,9 @@ export async function commandPuzzle(
 
         for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
             const prev = await readShowState(campaignId);
+
+            if (await outsideAudience(campaignId, access, prev))
+                return errorResponse(API_ERRORS.PUZZLE_NOT_ACTIVE, 422);
 
             const result = applyPuzzleCommand(prev, cmd, {
                 now: Date.now(),

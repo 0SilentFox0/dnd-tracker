@@ -27,7 +27,7 @@ export function stageMode(show: ShowState | null): StageMode {
     return show?.slide ? 'slide' : 'waiting';
 }
 
-const sees = (slide: Slide, heroIds: readonly string[]) =>
+export const sees = (slide: Slide, heroIds: readonly string[]) =>
     !slide.audience || slide.audience.some((id) => heroIds.includes(id));
 
 export const isRestricted = (show: ShowState | null): boolean =>
