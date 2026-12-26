@@ -10,6 +10,7 @@ import {
     isObject,
     updateParticipant,
 } from '@/lib/utils/abilities/engine/core/participants';
+import { pushSettled } from '@/lib/utils/abilities/engine/core/scales/settled';
 import { amountSegment } from '@/lib/utils/abilities/registry/labels';
 import type { CheckEffect, Effect } from '@/lib/utils/abilities/schema';
 import { seg, type Segment } from '@/lib/utils/abilities/segments';
@@ -71,8 +72,21 @@ export function settleCheck(
 
     const key = `${passed ? 'checkSuccess' : 'checkFail'}${minus ? 'Minus' : ''}` as const;
 
+    const { scale } = check;
+
+    const settled = scale
+        ? updateParticipant(i.participants, roll.rollerId, (p) =>
+              pushSettled(p, {
+                  scale,
+                  // a failure nothing hangs on is not one
+                  result:
+                      passed || !i.effect.failure?.length ? 'success' : 'fail',
+              })
+          )
+        : i.participants;
+
     const result: EffectApplyResult = {
-        participants: i.participants,
+        participants: settled,
         messages: [
             textRef(`abilityText.log.${key}`, {
                 ability: abilityLabel(i.ability),

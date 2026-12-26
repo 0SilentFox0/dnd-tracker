@@ -84,9 +84,14 @@ export function applyStatic(
                 e.source?.participantId !== input.ownerId
         );
 
+    // a scale says itself whether fear immunity stops its losses
     const fearBlocked =
         effect.kind === 'modifyStat' &&
-        statFlag(effect.stat, 'fearBlock') &&
+        (statFlag(effect.stat, 'fearBlock') ||
+            (effect.stat === 'scale' &&
+                ctx.rules.scales.list.some(
+                    (s) => s.id === effect.scale && s.fear
+                ))) &&
         typeof effect.flat === 'number' &&
         effect.flat < 0;
 

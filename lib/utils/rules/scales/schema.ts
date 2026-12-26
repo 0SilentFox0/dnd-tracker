@@ -1,16 +1,15 @@
 import { z } from 'zod';
 
-import { READY_SCALE_IDS, type ReadyScaleId } from './ready/ids';
+import { READY_SCALE_IDS } from './ready/ids';
 
 import { WORLD_SESSION_COLORS } from '@/lib/constants/campaign/world';
-import { textRef } from '@/lib/i18n/translate/text-ref';
 import {
     type StaticEffect,
     StaticEffectSchema,
 } from '@/lib/utils/abilities/schema/effects/effects';
 import { DYNAMIC_STATS, SCALE_ID_RE } from '@/lib/utils/abilities/schema/kinds';
-import type { LogLine } from '@/types/text';
 
+export { readyScaleNameRef, scaleLabel } from './label';
 export { SCALE_ID_RE };
 
 export const MAX_SCALES = 8;
@@ -147,17 +146,6 @@ export const ScaleSchema = z
     });
 
 export type Scale = z.output<typeof ScaleSchema>;
-
-export const readyScaleNameRef = (ready: ReadyScaleId) =>
-    textRef(`rules.readyScales.${ready}.name`);
-
-/** The name to show; an unnamed ready scale is translated where it is rendered */
-export function scaleLabel({
-    name,
-    ready,
-}: Pick<Scale, 'name' | 'ready'>): LogLine {
-    return name || !ready ? name : readyScaleNameRef(ready);
-}
 
 /** The DM's own scales, the only ones `MAX_SCALES` counts */
 export const ownScales = <T extends { ready?: string }>(

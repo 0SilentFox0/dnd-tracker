@@ -12,6 +12,7 @@ import {
 import { runAbilities } from '@/lib/utils/abilities/engine/core/run/run-abilities';
 import { resetUsage } from '@/lib/utils/abilities/engine/core/run/usage';
 import { hasOpenChecks } from '@/lib/utils/battle/checks/queue';
+import { fireSettledChecks } from '@/lib/utils/battle/checks/settled';
 import { removeEffects } from '@/lib/utils/battle/conditions/query';
 import { pruneExpiredMapEffects } from '@/lib/utils/battle/fog/sensors';
 import { actionsPerTurnPool } from '@/lib/utils/battle/participant/helpers';
@@ -191,7 +192,23 @@ function advanceFrom(
             actions,
         };
 
-    const order = clearDamageReductionUsed(before.participants);
+    const settled = fireSettledChecks(before.participants, {
+        round: scene.round,
+        rng,
+        rules,
+        map,
+    });
+
+    const actor = settled.participants[scene.turnIndex] ?? current;
+
+    if (settled.messages.length > 0 && actor)
+        actions.push({
+            ...turnEndAction(actor, scene, settled.messages),
+            id: `checks-${scene.eventSeq}`,
+            actionIndex: scene.eventSeq + actions.length,
+        });
+
+    const order = clearDamageReductionUsed(settled.participants);
 
     const ending =
         skipEnding || before.skipTurn ? undefined : order[scene.turnIndex];

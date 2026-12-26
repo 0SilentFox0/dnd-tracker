@@ -103,6 +103,12 @@ export function applyForcedAction(
             }));
         }
 
+        if (effect.spendReaction)
+            ps = updateParticipant(ps, id, (p) => ({
+                ...p,
+                actionFlags: { ...p.actionFlags, hasUsedReaction: true },
+            }));
+
         messages.push(
             textRef('abilityText.log.forcedAction', {
                 ability: abilityLabel(ability),

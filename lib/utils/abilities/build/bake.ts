@@ -3,6 +3,10 @@ import { AttackType } from '@/lib/constants/battle';
 import { auraKey } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { resolveFlat } from '@/lib/utils/abilities/engine/core/formula/amount';
 import { staticEffectStrength } from '@/lib/utils/abilities/engine/core/formula/effect-strength';
+import {
+    scaleStateOf,
+    withScale,
+} from '@/lib/utils/abilities/engine/core/scales/state';
 import { evaluateCondition } from '@/lib/utils/abilities/registry/conditions';
 import type { Effect } from '@/lib/utils/abilities/schema';
 import { isBakedStat, statFlag } from '@/lib/utils/abilities/schema/kinds';
@@ -109,6 +113,13 @@ function bakeOne(
                 ...p,
                 spellcasting: { ...p.spellcasting, spellSlots: slots },
             };
+        }
+        case 'scale': {
+            const state = e.scale ? scaleStateOf(p, e.scale) : undefined;
+
+            return state && e.scale
+                ? withScale(p, e.scale, state.value + flat)
+                : p;
         }
         default: {
             if (statFlag(e.stat, 'capped')) return bakeCapped(p, e.stat, flat);
@@ -233,7 +244,7 @@ export function applyBakedAuras(
 
                 if (target === 'allAllies' ? !sameSide : sameSide) continue;
 
-                const key = `${auraKey(ability)}:${effect.stat}`;
+                const key = `${auraKey(ability)}:${effect.stat}:${effect.scale ?? ''}`;
 
                 const list = groups.get(key) ?? [];
 
