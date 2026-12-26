@@ -4,7 +4,10 @@ const resolveImageForPersistence = vi.hoisted(() => vi.fn());
 
 vi.mock('@/lib/db', () => ({ prisma: {} }));
 vi.mock('@/lib/supabase/admin', () => ({ createAdminClient: () => ({}) }));
+const removeSlideFiles = vi.hoisted(() => vi.fn());
+
 vi.mock('@/lib/supabase/scene-slide-storage', () => ({
+    removeSlideFiles,
     ensureSlidesBucket: async () => ({ ok: true, value: undefined }),
 }));
 vi.mock('@/lib/utils/common/image-url', async (original) => ({
@@ -39,6 +42,28 @@ describe('persistSlideImages failure', () => {
             message: API_ERRORS.SLIDE_IMAGE_FAILED,
             params: { index: 1, detail: API_ERRORS.SAFE_FETCH_FAILED },
         });
+    });
+});
+
+describe('persistSlideImages partial failure', () => {
+    it('removes what it had already copied when a later picture fails', async () => {
+        resolveImageForPersistence.mockReset();
+        resolveImageForPersistence
+            .mockResolvedValueOnce({ ok: true, value: 'https://hosted/a.webp' })
+            .mockResolvedValueOnce({
+                ok: false,
+                message: API_ERRORS.SAFE_FETCH_FAILED,
+            });
+
+        await persistSlideImages(
+            'c1',
+            [slide('https://x/a.png'), slide('https://x/b.png')],
+            []
+        );
+
+        expect(removeSlideFiles).toHaveBeenCalledWith('c1', [
+            'https://hosted/a.webp',
+        ]);
     });
 });
 

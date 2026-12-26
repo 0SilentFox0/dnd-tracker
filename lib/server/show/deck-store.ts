@@ -8,7 +8,10 @@ import { prisma } from '@/lib/db';
 import { readSlides } from '@/lib/schemas/show';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { resolveImageForPersistence } from '@/lib/supabase/image-storage';
-import { ensureSlidesBucket } from '@/lib/supabase/scene-slide-storage';
+import {
+    ensureSlidesBucket,
+    removeSlideFiles,
+} from '@/lib/supabase/scene-slide-storage';
 import { loadOwned } from '@/lib/utils/api/load-owned';
 import { isHostedOnProjectStorage } from '@/lib/utils/common/image-url';
 import { mapSlideUrls, slideImageUrls } from '@/lib/utils/show/deck-files';
@@ -112,7 +115,10 @@ export async function persistSlideImages(
             cacheControl: YEAR_CACHE_SECONDS,
         });
 
-        if (!stored.ok)
+        if (!stored.ok) {
+            if (mirrored.size > 0)
+                await removeSlideFiles(campaignId, [...mirrored.values()]);
+
             return {
                 ok: false,
                 message: API_ERRORS.SLIDE_IMAGE_FAILED,
@@ -125,6 +131,7 @@ export async function persistSlideImages(
                     ...stored.params,
                 },
             };
+        }
 
         if (stored.value) mirrored.set(url, stored.value);
     }
