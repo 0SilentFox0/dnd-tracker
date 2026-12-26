@@ -6,6 +6,7 @@ import {
     scaleAbilities,
     withScales,
 } from '@/lib/utils/abilities/build/scales';
+import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { createBattleParticipantFromUnit } from '@/lib/utils/battle/participant/sources/from-unit';
 import { refreshFromSource } from '@/lib/utils/battle/participant/sources/refresh-from-source';
@@ -157,6 +158,47 @@ describe('thresholds', () => {
                 value: 3,
             },
         });
+    });
+});
+
+describe('a reached threshold', () => {
+    const rules = rulesWith(
+        scale({
+            thresholds: [
+                {
+                    id: 'worn',
+                    name: 'Worn out',
+                    when: 'atLeast',
+                    value: 3,
+                    effects: [
+                        { kind: 'modifyStat', stat: 'attackBonus', flat: -2 },
+                        { kind: 'modifyStat', stat: 'speed', flat: -2 },
+                    ] as never,
+                },
+            ],
+        })
+    );
+
+    const at = (fatigue: number) => {
+        const base = createMockParticipant();
+
+        const p = {
+            ...base,
+            battleData: {
+                ...base.battleData,
+                resolvedAbilities: scaleAbilities(rules, 'heroes'),
+                scales: { fatigue: { value: fatigue, min: 0, max: 6 } },
+            },
+        };
+
+        return (['attackBonus', 'speed'] as const).map(
+            (stat) => collectModifiers([p], p.basicInfo.id, { stat }).flat
+        );
+    };
+
+    it('works from its number and goes when the number drops', () => {
+        expect(at(3)).toEqual([-2, -2]);
+        expect(at(2)).toEqual([0, 0]);
     });
 });
 
