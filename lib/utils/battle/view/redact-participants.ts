@@ -469,3 +469,36 @@ export function redactPatchesForViewer(
 
     return redacted.some((p, i) => p !== patches[i]) ? redacted : patches;
 }
+
+type Effects = BattleParticipant['battleData']['activeEffects'];
+
+const hasAura = (effects: Effects | undefined): effects is Effects =>
+    !!effects?.some((e) => e.anchoredZone);
+
+/** An aura reaches around a place: around one nobody sees it is not told */
+const withoutAuras = (effects: Effects): Effects =>
+    effects.map(({ anchoredZone: _aura, ...effect }) => effect);
+
+export function withoutPlace<
+    T extends { battleData?: { activeEffects?: Effects } },
+>(value: T): T {
+    const placeless = withoutPosition(value);
+
+    const effects = placeless.battleData?.activeEffects;
+
+    return hasAura(effects)
+        ? {
+              ...placeless,
+              battleData: {
+                  ...placeless.battleData,
+                  activeEffects: withoutAuras(effects),
+              },
+          }
+        : placeless;
+}
+
+/** The effects a patch carries when the auras go, or come back, with the place */
+export const auraChange = (effects: Effects, hidden: boolean) =>
+    hasAura(effects)
+        ? { activeEffects: hidden ? withoutAuras(effects) : effects }
+        : undefined;

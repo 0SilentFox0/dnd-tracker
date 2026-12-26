@@ -44,6 +44,7 @@ function castIdTaken(
     const sensorPrefix = `${castId}#sensor`;
 
     return (
+        castsOnMap(map).has(castId) ||
         Object.keys(map?.spellZones ?? {}).some((id) =>
             id.startsWith(zonePrefix)
         ) ||

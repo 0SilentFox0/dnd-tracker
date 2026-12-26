@@ -352,6 +352,8 @@ export interface TerrainCell {
     cover?: 'half' | 'threeQuarters';
     segmentId?: string;
     zoneId?: string;
+    /** Who put the cell, only where the zone has no record; never sent to a player */
+    casterId?: string;
 }
 
 export interface RecordDiff<T> {

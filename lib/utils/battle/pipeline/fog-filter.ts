@@ -5,7 +5,7 @@ import {
     type PartySight,
     partySightOf,
 } from '@/lib/utils/battle/fog/party-sight';
-import { placeOf, withoutPosition } from '@/lib/utils/battle/fog/place';
+import { placeOf } from '@/lib/utils/battle/fog/place';
 import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import { cellKey, gridOf } from '@/lib/utils/battle/grid/geometry';
 import { cellsOf } from '@/lib/utils/battle/grid/occupancy';
@@ -23,6 +23,10 @@ import {
     playerMapState,
     withoutLocks,
 } from '@/lib/utils/battle/view/player-map';
+import {
+    auraChange,
+    withoutPlace,
+} from '@/lib/utils/battle/view/redact-participants';
 import { pickKeys } from '@/lib/utils/common/pick-keys';
 import type { BattleParticipantPatch, ClientBattleDelta } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';
@@ -232,7 +236,7 @@ export function unseenCellsOf(
 const seenAs = (p: BattleParticipant, sight: PartySight): BattleParticipant => {
     const { id } = p.basicInfo;
 
-    if (sight.hiddenIds.has(id)) return withoutPosition(p);
+    if (sight.hiddenIds.has(id)) return withoutPlace(p);
 
     return sight.litUnseenIds.has(id)
         ? { ...p, battleData: { ...p.battleData, litUnseen: true } }
@@ -249,12 +253,17 @@ function sightPatch(
 
     const hidden = now.hiddenIds.has(id);
 
-    if (hidden) return was.hiddenIds.has(id) ? null : { unplaced: true };
+    const auras = auraChange(p.battleData.activeEffects, hidden);
+
+    if (hidden)
+        return was.hiddenIds.has(id)
+            ? null
+            : { unplaced: true, ...(auras && { battleData: auras }) };
 
     const lit = now.litUnseenIds.has(id);
 
     const place = {
-        ...(was.hiddenIds.has(id) && placeOf(p)),
+        ...(was.hiddenIds.has(id) && { ...placeOf(p), ...auras }),
         ...(lit !== was.litUnseenIds.has(id) && { litUnseen: lit }),
     };
 
@@ -296,7 +305,7 @@ export function fogFilterDelta(
     const patches = new Map(
         delta.patched?.map((patch) => [
             patch.id,
-            now.hiddenIds.has(patch.id) ? withoutPosition(patch) : patch,
+            now.hiddenIds.has(patch.id) ? withoutPlace(patch) : patch,
         ])
     );
 

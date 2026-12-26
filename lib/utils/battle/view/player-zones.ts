@@ -1,5 +1,6 @@
 import { type PublicFields, publicFields } from './field-rules';
 
+import { replaceTerrain } from '@/lib/utils/battle/grid/terrain';
 import {
     controlledByDm,
     type DmIds,
@@ -52,6 +53,8 @@ export const ZONE_FIELDS: PublicFields = publicFields<SpellZoneRuntime>({
 
 export interface ZoneAudience {
     hiddenIds: ReadonlySet<string>;
+    /** Whether the party sees the cell; null when nothing hides a cell from it */
+    sees: ((cell: string) => boolean) | null;
     participants: readonly BattleParticipant[];
     dmUserIds: DmIds;
 }
@@ -107,9 +110,17 @@ function redactZone(
 }
 
 function redactCell(
-    cell: TerrainCell,
+    source: TerrainCell,
     { isParty, isUnseen }: Casters
 ): TerrainCell {
+    let cell = source;
+
+    if (source.casterId !== undefined) {
+        const { casterId: _owner, ...rest } = source;
+
+        cell = rest;
+    }
+
     const by =
         cell.damage?.casterId ?? cell.damage?.concentrationOf?.casterId;
 
@@ -118,6 +129,35 @@ function redactCell(
     const { casterId: _by, concentrationOf: _anchor, ...damage } = cell.damage;
 
     return { ...cell, damage };
+}
+
+/** The cells without those a creature nobody sees has put where nobody looks: no shape, light or name of theirs */
+function withoutUnseenCells(
+    map: BattleMapConfig,
+    { sees, hiddenIds }: ZoneAudience,
+    { isParty }: Casters
+): BattleMapConfig {
+    if (!sees || !map.terrain || !hiddenIds.size) return map;
+
+    const isUnseenWork = (key: string, cell: TerrainCell) => {
+        const zone = cell.zoneId ? map.spellZones?.[cell.zoneId] : undefined;
+
+        const by =
+            zone?.casterId ??
+            cell.casterId ??
+            cell.damage?.casterId ??
+            cell.damage?.concentrationOf?.casterId;
+
+        return !!by && hiddenIds.has(by) && !isParty(by) && !sees(key);
+    };
+
+    const kept = Object.entries(map.terrain).filter(
+        ([key, cell]) => !isUnseenWork(key, cell)
+    );
+
+    return kept.length === Object.keys(map.terrain).length
+        ? map
+        : replaceTerrain(map, Object.fromEntries(kept));
 }
 
 function mapRecord<T>(
@@ -150,14 +190,16 @@ export function withoutZoneSecrets(
 
     const casters = castersOf(audience);
 
-    const spellZones = mapRecord(map.spellZones, (z) => redactZone(z, casters));
+    const cut = withoutUnseenCells(map, audience, casters);
 
-    const terrain = mapRecord(map.terrain, (c) => redactCell(c, casters));
+    const spellZones = mapRecord(cut.spellZones, (z) => redactZone(z, casters));
 
-    return spellZones === map.spellZones && terrain === map.terrain
-        ? map
+    const terrain = mapRecord(cut.terrain, (c) => redactCell(c, casters));
+
+    return spellZones === cut.spellZones && terrain === cut.terrain
+        ? cut
         : {
-              ...map,
+              ...cut,
               ...(spellZones && { spellZones }),
               ...(terrain && { terrain }),
           };

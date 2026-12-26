@@ -1,3 +1,5 @@
+import { createHmac } from 'node:crypto';
+
 import { parseCellKey } from '@/lib/utils/battle/grid/geometry';
 import { applyTerrain } from '@/lib/utils/battle/grid/terrain';
 import { resolveTargeting } from '@/lib/utils/battle/spell/targeting/values';
@@ -135,12 +137,23 @@ export function registerZone({
     };
 }
 
+/** The same key for the same cast, from which nobody without the secret of the server tells the caster */
+const opaqueKey = (base: string) =>
+    `z${createHmac('sha256', process.env.PUSHER_SECRET ?? '')
+        .update(`zone:${base}`)
+        .digest('hex')
+        .slice(0, 20)}`;
+
 export const zoneIdOf = (
     casterId: string | undefined,
     spell: CastableSpell,
     round: number,
     castKey?: string
-) => `${castKey ?? `${casterId ?? 'dm'}:${spell.id}`}@${round}`;
+) => {
+    const base = castKey ?? `${casterId ?? 'dm'}:${spell.id}`;
+
+    return `${casterId && base.includes(casterId) ? opaqueKey(base) : base}@${round}`;
+};
 
 export function spellZoneHazard({
     map,
@@ -194,6 +207,8 @@ export function spellZoneHazard({
         label: zone.label ?? spell.name,
         ...(untilRound !== undefined && { untilRound }),
         ...((registers || !spellDamage) && { zoneId }),
+        // without a record of the zone the cell itself says whose it is
+        ...(!registers && !spellDamage && casterId && { casterId }),
         ...(zone.terrain?.includes('difficult') && {
             difficult: true as const,
         }),

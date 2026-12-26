@@ -3,7 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { creature, DM, get, mutate, type State } from './helpers/secrets';
 
 import { ParticipantSide } from '@/lib/constants/battle';
+import { zoneIdOf } from '@/lib/utils/battle/spell/zone-hazard';
 import { UNSEEN_CASTER } from '@/lib/utils/battle/view/player-zones';
+import type { ClientBattleDelta } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';
 import type {
     BattleMapConfig,
@@ -121,22 +123,112 @@ describe('the zone of a caster nobody sees', () => {
         expect(JSON.stringify(shown)).not.toContain(String(SECRET));
     });
 
-    it('keeps the shape of what moves and sight need', () => {
-        const shown = get(stateOf('vision', false), ME).map;
+    it.each([
+        ['damaging', true, {}],
+        ['difficult ground', false, {}],
+        ['a barrier', false, { barrier: { blocks: 'both', who: 'all' } }],
+        [
+            'a barrier with no centre',
+            false,
+            {
+                barrier: { blocks: 'both', who: 'all' },
+                centre: undefined,
+                offsets: undefined,
+            },
+        ],
+    ] as const)(
+        'nothing of a zone with no cell in sight is sent (%s)',
+        (_, damaging, extra) => {
+            for (const light of ['vision', 'darkness', 'reveal'] as const) {
+                const state = stateOf(
+                    light,
+                    damaging,
+                    [hero, lich],
+                    zone('lich', 18, extra)
+                );
 
-        expect(Object.keys(shown?.terrain ?? {})).toEqual(cells);
-        expect(shown?.spellZones?.z).toMatchObject({
-            spellName: 'Spirit Guardians',
+                const shown = get(state, ME).map;
+
+                expect(shown?.spellZones).toBeUndefined();
+                expect(shown?.terrain).toBeUndefined();
+                expect(JSON.stringify(shown)).not.toContain('lich');
+
+                const before = stateOf(light, damaging, state.ps, undefined, [
+                    '14:2',
+                ]);
+
+                const sent = mutate(before, state);
+
+                for (const { scene } of [sent.frame, sent.answer('u-me')].map(
+                    (m) => m as ClientBattleDelta
+                )) {
+                    const text = JSON.stringify(scene);
+
+                    expect(text).not.toContain('lich');
+
+                    for (const key of cells)
+                        expect(JSON.stringify(scene.terrain?.set ?? [])).not
+                            .toContain(key);
+                }
+            }
+        }
+    );
+
+    it('of a zone half in sight only the seen cells are sent, without its author', () => {
+        const state = stateOf('vision', false, [hero, lich], zone('lich'), [
+            '3:2',
+            ...cells,
+        ]);
+
+        const shown = get(state, ME).map;
+
+        expect(Object.keys(shown?.terrain ?? {})).toEqual(['3:2']);
+        expect(shown?.spellZones?.z).toEqual({
             casterId: UNSEEN_CASTER,
             casterSide: ParticipantSide.ENEMY,
+            spellId: 's',
+            spellName: 'Spirit Guardians',
+            side: 'enemies',
+            triggers: {},
         });
     });
 
-    it('damaging cells the party does not see go in the dark as under fog', () => {
-        const shown = get(stateOf('darkness', true), ME).map;
+    it('a cell of a zone without a record is cut and names nobody', () => {
+        const state = stateOf('vision', false);
 
-        expect(shown?.spellZones).toBeUndefined();
-        expect(shown?.terrain).toBeUndefined();
+        state.map = {
+            ...state.map,
+            spellZones: undefined,
+            terrain: {
+                '3:2': { kind: 'hazard', zoneId: 'k', casterId: 'lich' },
+                '18:2': { kind: 'hazard', zoneId: 'k', casterId: 'lich' },
+            },
+        };
+
+        expect(get(state, ME).map?.terrain).toEqual({
+            '3:2': { kind: 'hazard', zoneId: 'k' },
+        });
+    });
+
+    it('a sensor of the hidden caster is not sent', () => {
+        const state = stateOf('vision', false);
+
+        state.map = {
+            ...state.map,
+            sensors: {
+                eye: {
+                    casterId: 'lich',
+                    spellId: 'e',
+                    spellName: 'Eye',
+                    kind: 'sight',
+                    anchor: { cell: { x: 18, y: 2 } },
+                    radius: 3,
+                    untilRound: 9,
+                },
+            },
+        };
+
+        expect(get(state, ME).map?.sensors).toBeUndefined();
     });
 
     it('a seen caster keeps the author and the centre, not the DC', () => {
@@ -194,6 +286,22 @@ describe('the zone of a caster nobody sees', () => {
     );
 });
 
+describe('the key of a zone', () => {
+    const spell = { id: 'fog' } as never;
+
+    it.each([
+        ['by the caster', undefined],
+        ['by the cast', 'lich-7:fog@1#0'],
+    ])('does not tell who cast it (%s)', (_, castKey) => {
+        const key = zoneIdOf('lich-7', spell, 1, castKey);
+
+        expect(key).not.toContain('lich-7');
+        expect(key).toBe(zoneIdOf('lich-7', spell, 1, castKey));
+        expect(key).not.toBe(zoneIdOf('lich-8', spell, 1));
+        expect(key.endsWith('@1')).toBe(true);
+    });
+});
+
 describe('DCs and hidden numbers of others on a participant', () => {
     const effect = {
         id: 'e',
@@ -244,6 +352,39 @@ describe('DCs and hidden numbers of others on a participant', () => {
         expect(text).not.toContain(String(SECRET));
         expect(text).not.toContain('maxHpReduced');
         expect(text).not.toContain('exhaustionHpHalved');
+    });
+
+    it('an aura on a bearer nobody sees is not told', () => {
+        const unseen = {
+            ...lich,
+            battleData: {
+                ...bearer(lich).battleData,
+                position: { x: 18, y: 2 },
+            },
+        };
+
+        const state = stateOf('vision', false, [hero, unseen]);
+
+        const [, shown] = get(state, ME).initiativeOrder;
+
+        expect(shown.battleData.position).toBeUndefined();
+        expect(shown.battleData.activeEffects[0].anchoredZone).toBeUndefined();
+
+        const lit = stateOf('none', false, [hero, unseen]);
+
+        for (const [from, to] of [
+            [state, lit],
+            [lit, state],
+        ]) {
+            const sent = mutate(from, { ...to, ps: from.ps });
+
+            const cached = sent.merged(ME, sent.answer('u-me'));
+
+            if (cached !== 'refetch' && to === lit)
+                expect(cached.initiativeOrder[1].battleData.activeEffects).toEqual(
+                    sent.fresh(ME).initiativeOrder[1].battleData.activeEffects
+                );
+        }
     });
 
     it('an own hero keeps its numbers but the DCs of its effects', () => {

@@ -50,17 +50,26 @@ export function mapForPlayer(
 
     const { visible, mode, hiddenIds } = sight;
 
-    const known = withoutZoneSecrets(
-        withoutDmSensors(
-            withoutHiddenZones(
-                hazardsForPlayers(map, sight, participants, dmUserIds),
-                viewer,
-                participants
-            ),
+    const sees = visible
+        ? (cell: string) => visible.has(cell)
+        : sight.seesInDark;
+
+    // first, while every cell still names the zone it is of
+    const told = withoutZoneSecrets(map, {
+        hiddenIds,
+        sees,
+        participants,
+        dmUserIds,
+    });
+
+    const known = withoutDmSensors(
+        withoutHiddenZones(
+            hazardsForPlayers(told, visible, participants, dmUserIds),
             viewer,
             participants
         ),
-        { hiddenIds, participants, dmUserIds }
+        viewer,
+        participants
     );
 
     // under any other fog the browser itself counts what is seen, from the true walls
