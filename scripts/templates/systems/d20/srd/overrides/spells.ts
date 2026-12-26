@@ -1131,6 +1131,14 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             kind: 'save',
             ability: 'constitution',
             onSuccess: 'none',
+            onSuccessEffects: [
+                {
+                    kind: 'flag',
+                    flag: 'disadvantage',
+                    consumeOn: 'ownAttack',
+                    duration: rounds(1),
+                },
+            ],
         },
         spellEffects: [
             {
@@ -1139,6 +1147,11 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
                 duration: rounds(MINUTE),
                 saveEnds: { ability: 'constitution' },
                 modifiers: [
+                    {
+                        kind: 'flag',
+                        flag: 'disadvantage',
+                        attackAbility: 'strength',
+                    },
                     {
                         kind: 'damageBonus',
                         filter: { kind: 'all' },

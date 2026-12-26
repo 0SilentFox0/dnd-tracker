@@ -134,6 +134,21 @@ describe('part 5 dice data', () => {
         });
     });
 
+    it('ray of enfeeblement hinders Strength attacks, and the next attack even on a success', () => {
+        expect(effectsOf('ray-of-enfeeblement')[0]).toMatchObject({
+            modifiers: expect.arrayContaining([
+                {
+                    kind: 'flag',
+                    flag: 'disadvantage',
+                    attackAbility: 'strength',
+                },
+            ]),
+        });
+        expect(
+            row('ray-of-enfeeblement').resolution?.onSuccessEffects
+        ).toMatchObject([{ flag: 'disadvantage', consumeOn: 'ownAttack' }]);
+    });
+
     it('resistance reduces damage by 1d4 once per turn', () => {
         const [choice] = effectsOf('resistance');
 

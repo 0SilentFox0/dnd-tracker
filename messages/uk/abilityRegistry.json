@@ -997,7 +997,7 @@
     "flags": {
       "sense": "{sense} {range} фт",
       "advantage": "перевага на {kind, select, all {атаки} melee {ближні атаки} other {дальні атаки}}{hasAbility, select, yes { ({ability})} other {}}{consume, select, yes {, до першої атаки} other {}}",
-      "disadvantage": "недолік на атаки{consume, select, yes {, до першої атаки} other {}}",
+      "disadvantage": "недолік на атаки{hasAbility, select, yes { ({ability})} other {}}{consume, select, yes {, до першої атаки} other {}}",
       "disadvantageForAttackers": "недолік для атакувальників{hasTypes, select, yes { від істот: {types}} other {}}",
       "advantageForAttackers": "атакуючі цю ціль мають перевагу{hasTypes, select, yes { (істоти: {types})} other {}}",
       "healMaximize": "кубики лікування максимізуються",

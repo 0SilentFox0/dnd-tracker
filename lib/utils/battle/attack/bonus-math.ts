@@ -260,7 +260,12 @@ export function rollModeReasonsOf(
             flagEntries(id, 'disadvantage', opts.extra).filter(
                 (e) =>
                     !(attackerBlindSees && e.condition === 'blinded') &&
-                    !(e.condition === 'grappled' && onlyGrappledBy(target))
+                    !(e.condition === 'grappled' && onlyGrappledBy(target)) &&
+                    !(
+                        e.flag?.flag === 'disadvantage' &&
+                        e.flag.attackAbility &&
+                        e.flag.attackAbility !== abilityKey()
+                    )
             )
         ),
         ...(opts.targetId

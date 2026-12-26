@@ -116,6 +116,12 @@ const BASE_FLAG_REGISTRY: {
     disadvantage: {
         fields: [
             {
+                name: 'attackAbility',
+                input: 'select',
+                optional: true,
+                options: ABILITY_OPTIONS,
+            },
+            {
                 name: 'consumeOn',
                 input: 'select',
                 optional: true,
@@ -124,7 +130,13 @@ const BASE_FLAG_REGISTRY: {
         ],
         defaults: {},
         describe: (e) => [
-            flagSeg('disadvantage', { consume: e.consumeOn ? 'yes' : 'no' }),
+            flagSeg('disadvantage', {
+                hasAbility: e.attackAbility ? 'yes' : 'no',
+                ...(e.attackAbility && {
+                    ability: seg(`options.attackAbility.${e.attackAbility}`),
+                }),
+                consume: e.consumeOn ? 'yes' : 'no',
+            }),
         ],
     },
     disadvantageForAttackers: forAttackers('disadvantageForAttackers'),

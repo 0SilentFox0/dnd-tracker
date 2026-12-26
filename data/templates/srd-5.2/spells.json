@@ -22263,7 +22263,17 @@
     "resolution": {
       "kind": "save",
       "ability": "constitution",
-      "onSuccess": "none"
+      "onSuccess": "none",
+      "onSuccessEffects": [
+        {
+          "kind": "flag",
+          "flag": "disadvantage",
+          "consumeOn": "ownAttack",
+          "duration": {
+            "rounds": 1
+          }
+        }
+      ]
     },
     "spellEffects": [
       {
@@ -22276,6 +22286,11 @@
           "ability": "constitution"
         },
         "modifiers": [
+          {
+            "kind": "flag",
+            "flag": "disadvantage",
+            "attackAbility": "strength"
+          },
           {
             "kind": "damageBonus",
             "filter": {

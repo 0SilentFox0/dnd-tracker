@@ -59,6 +59,7 @@ export const FlagSchema = z.discriminatedUnion('flag', [
     z.object({
         ...linkableFlagBase,
         flag: z.literal('disadvantage'),
+        attackAbility: AbilityKeySchema.optional(),
         consumeOn: z.literal('ownAttack').optional(),
     }),
     z.object({

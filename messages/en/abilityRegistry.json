@@ -997,7 +997,7 @@
     "flags": {
       "sense": "{sense} {range} ft",
       "advantage": "advantage on {kind, select, all {attacks} melee {melee attacks} other {ranged attacks}}{hasAbility, select, yes { ({ability})} other {}}{consume, select, yes {, until the first attack} other {}}",
-      "disadvantage": "disadvantage on attacks{consume, select, yes {, until the first attack} other {}}",
+      "disadvantage": "disadvantage on attacks{hasAbility, select, yes { ({ability})} other {}}{consume, select, yes {, until the first attack} other {}}",
       "disadvantageForAttackers": "disadvantage for attackers{hasTypes, select, yes { from creatures: {types}} other {}}",
       "advantageForAttackers": "attackers against this target have advantage{hasTypes, select, yes { (creatures: {types})} other {}}",
       "healMaximize": "healing dice are maximized",
