@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import '@/lib/test/install-systems';
 import { DMFeatsPageClient } from '@/app/(app)/campaigns/[id]/dm/feats/page-client';
 import { OverlayPickerDialog } from '@/components/show/editor/overlay/OverlayPickerDialog';
 import { ConfirmProvider } from '@/components/ui/confirm-dialog';
@@ -11,8 +12,6 @@ import { ArtifactSetsList } from '@/systems/artifactsets/ui/content/ArtifactSets
 import { BackgroundsList } from '@/systems/d20/ui/content/backgrounds/BackgroundsList';
 import { ClassesList } from '@/systems/d20/ui/content/classes/ClassesList';
 import { CareersPage } from '@/systems/wfrpcareers/ui/dm/CareersPage';
-
-import '@/lib/test/install-systems';
 
 vi.mock('next/navigation', () => ({
     useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),

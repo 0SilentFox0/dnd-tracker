@@ -19,6 +19,38 @@ const SOURCES = ['server', 'manual'] as const;
 const btn =
     'h-10 w-full border border-white/25 px-2 text-left text-sm text-[var(--bone)] disabled:opacity-50';
 
+/** Ticked under one condition, a power rides with the test of that one only */
+function PowerChecks({
+    powers,
+    ticked,
+    onTick,
+}: {
+    powers: { key: string; source: string }[];
+    ticked: string | null;
+    onTick(key: string | null): void;
+}) {
+    const t = useTranslations('battleWfrp.ui.test');
+
+    const uid = useId();
+
+    return powers.map((w) => (
+        <div key={w.key} className="mt-2 flex items-center gap-2">
+            <Checkbox
+                id={`${uid}-${w.key}`}
+                checked={ticked === w.key}
+                onCheckedChange={(v) => onTick(v === true ? w.key : null)}
+            />
+            <Label
+                htmlFor={`${uid}-${w.key}`}
+                variant="plain"
+                className="text-sm"
+            >
+                {t('power', { source: w.source })}
+            </Label>
+        </div>
+    ));
+}
+
 export function ConditionTestPanel({ hero }: ConditionTestPanelProps) {
     const t = useTranslations('battleWfrp.ui.test');
 
@@ -30,9 +62,6 @@ export function ConditionTestPanel({ hero }: ConditionTestPanelProps) {
 
     const [open, setOpen] = useState<string | null>(null);
 
-    const uid = useId();
-
-    // ticked under one condition, a power rides with the test of that one only
     const [power, setPower] = useState<{
         condition: string;
         key: string;
@@ -54,97 +83,94 @@ export function ConditionTestPanel({ hero }: ConditionTestPanelProps) {
 
     return (
         <div className="mt-2 space-y-1.5">
-            {panel.items.map(({ key, label, stand, testable, fortune, powers }) => (
-                <div key={key}>
-                    {testable && (
-                        <HudButton
-                            type="button"
-                            disabled={panel.isPending}
-                            aria-expanded={open === key}
-                            className={btn}
-                            onClick={() =>
-                                stand
-                                    ? run(key)
-                                    : setOpen(open === key ? null : key)
-                            }
-                        >
-                            {stand
-                                ? t('stand')
-                                : t('attempt', { condition: text(label) })}
-                        </HudButton>
-                    )}
-                    {fortune && (
-                        <HudButton
-                            type="button"
-                            disabled={panel.isPending}
-                            className={cn(btn, testable && 'mt-1')}
-                            onClick={() => panel.removeWithFortune(key)}
-                        >
-                            {tf('removeCondition')} · {text(label)}
-                        </HudButton>
-                    )}
-                    {testable && open === key && (
-                        <div className="pb-1">
-                            {powers.map((w) => (
-                                <div
-                                    key={w.key}
-                                    className="mt-2 flex items-center gap-2"
-                                >
-                                    <Checkbox
-                                        id={`${uid}-${w.key}`}
-                                        checked={
-                                            power?.condition === key &&
-                                            power.key === w.key
-                                        }
-                                        onCheckedChange={(v) =>
-                                            setPower(
-                                                v === true
-                                                    ? {
-                                                          condition: key,
-                                                          key: w.key,
-                                                      }
-                                                    : null
-                                            )
-                                        }
+            {panel.items.map(
+                ({ key, label, stand, testable, fortune, powers }) => (
+                    <div key={key}>
+                        {testable && (
+                            <HudButton
+                                type="button"
+                                disabled={panel.isPending}
+                                aria-expanded={open === key}
+                                className={btn}
+                                onClick={() =>
+                                    stand
+                                        ? run(key)
+                                        : setOpen(open === key ? null : key)
+                                }
+                            >
+                                {stand
+                                    ? t('stand')
+                                    : t('attempt', { condition: text(label) })}
+                            </HudButton>
+                        )}
+                        {fortune && (
+                            <HudButton
+                                type="button"
+                                disabled={panel.isPending}
+                                className={cn(btn, testable && 'mt-1')}
+                                onClick={() => panel.removeWithFortune(key)}
+                            >
+                                {tf('removeCondition')} · {text(label)}
+                            </HudButton>
+                        )}
+                        {testable && open === key && (
+                            <div className="pb-1">
+                                <PowerChecks
+                                    powers={powers}
+                                    ticked={
+                                        power?.condition === key
+                                            ? power.key
+                                            : null
+                                    }
+                                    onTick={(picked) =>
+                                        setPower(
+                                            picked
+                                                ? {
+                                                      condition: key,
+                                                      key: picked,
+                                                  }
+                                                : null
+                                        )
+                                    }
+                                />
+                                <div className="mt-2 grid h-9 grid-cols-2 border border-white/20">
+                                    {SOURCES.map((m) => (
+                                        <HudButton
+                                            key={m}
+                                            type="button"
+                                            aria-pressed={source === m}
+                                            onClick={() => setSource(m)}
+                                            className={cn(
+                                                'border-l border-white/20 text-sm first:border-l-0',
+                                                source === m
+                                                    ? 'bg-white/10 font-bold text-[var(--ink)]'
+                                                    : 'text-hud-soft'
+                                            )}
+                                        >
+                                            {t(
+                                                m === 'server'
+                                                    ? 'auto'
+                                                    : 'manual'
+                                            )}
+                                        </HudButton>
+                                    ))}
+                                </div>
+                                {source === 'manual' ? (
+                                    <D100Input
+                                        onRoll={(roll) => run(key, roll)}
                                     />
-                                    <Label
-                                        htmlFor={`${uid}-${w.key}`}
-                                        variant="plain"
-                                        className="text-sm"
-                                    >
-                                        {t('power', { source: w.source })}
-                                    </Label>
-                                </div>
-                            ))}
-                            <div className="mt-2 grid h-9 grid-cols-2 border border-white/20">
-                                {SOURCES.map((m) => (
-                                    <HudButton
-                                        key={m}
-                                        type="button"
-                                        aria-pressed={source === m}
-                                        onClick={() => setSource(m)}
-                                        className={cn(
-                                            'border-l border-white/20 text-sm first:border-l-0',
-                                            source === m
-                                                ? 'bg-white/10 font-bold text-[var(--ink)]'
-                                                : 'text-hud-soft'
-                                        )}
-                                    >
-                                        {t(m === 'server' ? 'auto' : 'manual')}
-                                    </HudButton>
-                                ))}
+                                ) : (
+                                    <div className="mt-2">
+                                        <AiRollButton
+                                            onClick={() => run(key)}
+                                        />
+                                    </div>
+                                )}
                             </div>
-                            {source === 'manual' ? (
-                                <D100Input onRoll={(roll) => run(key, roll)} />
-                            ) : (
-                                <div className="mt-2">
-                                    <AiRollButton onClick={() => run(key)} />
-                                </div>
-                            )}
-                        </div>
-                    )}
-                </div>
-            ))}
+                        )}
+                    </div>
+                )
+            )}
         </div>
     );
 }

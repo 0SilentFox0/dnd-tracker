@@ -27,6 +27,35 @@ interface ContentCopyDialogProps {
     onOpenChange: (open: boolean) => void;
 }
 
+function PickBody({
+    options,
+    selection,
+    onChange,
+}: {
+    options: ReturnType<typeof useContentCopyOptions>;
+    selection: CopySelection;
+    onChange(next: CopySelection): void;
+}) {
+    if (options.data)
+        return (
+            <PickStep
+                items={options.data.items}
+                campaigns={options.data.campaigns}
+                selection={selection}
+                onChange={onChange}
+            />
+        );
+
+    return options.isError ? (
+        <ErrorState
+            error={options.error}
+            onRetry={() => void options.refetch()}
+        />
+    ) : (
+        <LoadingState />
+    );
+}
+
 export function ContentCopyDialog({
     campaignId,
     kind,
@@ -126,22 +155,13 @@ export function ContentCopyDialog({
             description={t(`steps.${step}`)}
             footer={footer}
         >
-            {step === 'pick' &&
-                (options.data ? (
-                    <PickStep
-                        items={options.data.items}
-                        campaigns={options.data.campaigns}
-                        selection={selection}
-                        onChange={setSelection}
-                    />
-                ) : options.isError ? (
-                    <ErrorState
-                        error={options.error}
-                        onRetry={() => void options.refetch()}
-                    />
-                ) : (
-                    <LoadingState />
-                ))}
+            {step === 'pick' && (
+                <PickBody
+                    options={options}
+                    selection={selection}
+                    onChange={setSelection}
+                />
+            )}
             {step === 'preview' && (
                 <PreviewStep
                     result={preview.data}

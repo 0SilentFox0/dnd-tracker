@@ -21,7 +21,14 @@ const hero = {} as unknown as ConditionTestPanelProps['hero'];
 
 const panel = (over: Partial<Panel> = {}): Panel => ({
     items: [
-        { key: 'prone', label: 'Збитий', stand: true, testable: true, fortune: false, powers: [] },
+        {
+            key: 'prone',
+            label: 'Збитий',
+            stand: true,
+            testable: true,
+            fortune: false,
+            powers: [],
+        },
         {
             key: 'stunned',
             label: 'Приголомшений',
@@ -130,7 +137,9 @@ describe('ConditionTestPanel', () => {
 
         const open = (name: string) =>
             fireEvent.click(
-                screen.getByRole('button', { name: `Спробувати зняти: ${name}` })
+                screen.getByRole('button', {
+                    name: `Спробувати зняти: ${name}`,
+                })
             );
 
         open('Отруєний');

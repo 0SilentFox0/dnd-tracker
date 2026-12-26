@@ -27,9 +27,8 @@ vi.mock('@/lib/hooks/content-copy', () => ({
     useContentCopyCampaigns: () => ({
         data: mocks.options.data
             ? {
-                  campaigns: (
-                      mocks.options.data as { campaigns: unknown[] }
-                  ).campaigns,
+                  campaigns: (mocks.options.data as { campaigns: unknown[] })
+                      .campaigns,
               }
             : undefined,
     }),

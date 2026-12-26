@@ -88,7 +88,7 @@ export function BackgroundsList({ campaignId }: { campaignId: string }) {
                 ) : undefined
             }
         >
-            {list.loadError && !hasItems ? (
+            {list.loadError ? (
                 <ErrorState error={list.loadError} onRetry={list.reload} />
             ) : list.isLoading && !hasItems ? (
                 <LoadingState count={6} label={t('page.loading')} />

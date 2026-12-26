@@ -15,6 +15,7 @@ export {
     useHasKeptDrafts,
     useKeptDraft,
 } from './kept-drafts-context';
+export { loadStateOf } from './load-state';
 export { prefersReducedMotion } from './media-query';
 export {
     shortcutBlocked,

@@ -2,7 +2,7 @@
 
 import { useArtifactSetsList } from './useArtifactSets';
 
-import { useSearch } from '@/lib/hooks/common';
+import { loadStateOf, useSearch } from '@/lib/hooks/common';
 import type { ArtifactSetRow } from '@/systems/artifactsets/types';
 
 const EMPTY_SETS: ArtifactSetRow[] = [];
@@ -20,7 +20,6 @@ export function useArtifactSetsPage(campaignId: string) {
         sets: search.items,
         total: sets.length,
         search,
-        loadError: query.isError && !query.data ? query.error : null,
-        reload: () => void query.refetch(),
+        ...loadStateOf(query),
     };
 }

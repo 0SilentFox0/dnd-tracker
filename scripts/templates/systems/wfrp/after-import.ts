@@ -81,6 +81,12 @@ export async function writeRaceProfiles({
         });
 
         if (!isDeepStrictEqual(jsonContent(resolved), stored.get(raceId)))
-            await saveRaceProfile(templateId, raceId, resolved, noop);
+            await saveRaceProfile(
+                templateId,
+                raceId,
+                resolved,
+                undefined,
+                noop
+            );
     }
 }

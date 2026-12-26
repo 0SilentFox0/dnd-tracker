@@ -21,6 +21,33 @@ import { ClassRow } from '@/systems/d20/ui/content/classes/ClassRow';
 import { CreateClassDialog } from '@/systems/d20/ui/content/classes/CreateClassDialog';
 import type { ClassCaster } from '@/types/classes';
 
+const classesBanner = (
+    stats: ReturnType<typeof useClassesList>['stats'],
+    t: ReturnType<typeof useTranslations<'classes'>>
+) => ({
+    art: <CatalogArt name="classes" />,
+    stats: [
+        {
+            key: 'classes',
+            icon: <GraduationCap className="size-5" />,
+            value: stats.classes,
+            label: t('page.stats.classes'),
+        },
+        {
+            key: 'subclasses',
+            icon: <Layers className="size-5" />,
+            value: stats.subclasses,
+            label: t('page.stats.subclasses'),
+        },
+        {
+            key: 'features',
+            icon: <BookOpen className="size-5" />,
+            value: stats.features,
+            label: t('page.stats.features'),
+        },
+    ],
+});
+
 export function ClassesList({ campaignId }: { campaignId: string }) {
     const t = useTranslations('classes');
 
@@ -61,33 +88,7 @@ export function ClassesList({ campaignId }: { campaignId: string }) {
                     </>
                 ),
             }}
-            banner={
-                hasClasses
-                    ? {
-                          art: <CatalogArt name="classes" />,
-                          stats: [
-                              {
-                                  key: 'classes',
-                                  icon: <GraduationCap className="size-5" />,
-                                  value: stats.classes,
-                                  label: t('page.stats.classes'),
-                              },
-                              {
-                                  key: 'subclasses',
-                                  icon: <Layers className="size-5" />,
-                                  value: stats.subclasses,
-                                  label: t('page.stats.subclasses'),
-                              },
-                              {
-                                  key: 'features',
-                                  icon: <BookOpen className="size-5" />,
-                                  value: stats.features,
-                                  label: t('page.stats.features'),
-                              },
-                          ],
-                      }
-                    : undefined
-            }
+            banner={hasClasses ? classesBanner(stats, t) : undefined}
             toolbar={
                 hasClasses ? (
                     <SearchInput
@@ -114,7 +115,7 @@ export function ClassesList({ campaignId }: { campaignId: string }) {
                     : undefined
             }
         >
-            {list.loadError && !hasClasses ? (
+            {list.loadError ? (
                 <ErrorState error={list.loadError} onRetry={list.reload} />
             ) : list.isLoading && !hasClasses ? (
                 <LoadingState count={6} label={t('page.loading')} />

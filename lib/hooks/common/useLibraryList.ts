@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
+import { loadStateOf } from './load-state';
 import { useConfirm } from './useConfirm';
 import { useLeavingIds } from './useLeavingIds';
 import { useNotify } from './useNotify';
@@ -56,9 +57,7 @@ export function useLibraryList<T, TCreate>({
     return {
         leavingIds: leaving.ids,
         items: query.data ?? (NO_ITEMS as T[]),
-        isLoading: query.isLoading,
-        loadError: query.isError ? query.error : null,
-        reload: () => void query.refetch?.(),
+        ...loadStateOf(query),
         createDialog: { open: createOpen, setOpen: setCreateOpen },
         create: (data: TCreate) =>
             create.mutate(data, {

@@ -4,7 +4,10 @@ import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ConfirmProvider } from '@/components/ui/confirm-dialog';
-import { newPlanTrigger, usePlanDraft } from '@/lib/hooks/battles/plan/usePlanDraft';
+import {
+    newPlanTrigger,
+    usePlanDraft,
+} from '@/lib/hooks/battles/plan/usePlanDraft';
 import { usePlanSaving } from '@/lib/hooks/battles/plan/usePlanSaving';
 import { fieldFingerprint } from '@/lib/utils/content/edit-patch';
 import type { PlanTrigger } from '@/types/battle-plan';

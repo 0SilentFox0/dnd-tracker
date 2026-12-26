@@ -11,10 +11,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SpeciesProfileEditor } from '../SpeciesProfileEditor';
 
+import '@/lib/test/install-systems';
 import { ConfirmProvider } from '@/components/ui/confirm-dialog';
 import { fieldFingerprint } from '@/lib/utils/content/edit-patch';
-
-import '@/lib/test/install-systems';
 
 vi.mock('@/components/ui/select-field', () => ({
     SelectField: ({
@@ -67,7 +66,7 @@ vi.mock('@/lib/hooks/feats', () => ({
     useFeats: () => ({ data: [{ id: 'f0', name: 'Hardy' }] }),
 }));
 
-vi.mock('@/systems/wfrpcreation/hooks', async (orig) => ({
+vi.mock('@/systems/wfrpcreation/hooks/useRaceProfiles', async (orig) => ({
     ...(await orig<object>()),
     useRaceProfiles: () =>
         failed.on

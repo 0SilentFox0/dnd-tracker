@@ -1,11 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { updateCharacterSchema } from '@/lib/server/characters/core/update-character-schema';
+import '@/lib/test/install-systems';
 import { patchBattleSchema } from '@/lib/server/battles/record-schemas';
+import { updateCharacterSchema } from '@/lib/server/characters/core/update-character-schema';
 import { CONTENT_RESOURCES } from '@/lib/server/content/resources';
 import { RulesetPatchSchema } from '@/lib/utils/rules/schema';
-
-import '@/lib/test/install-systems';
 
 vi.mock('@/lib/db', () => ({ prisma: {} }));
 
@@ -21,7 +20,9 @@ describe('a save with no changes', () => {
     });
 
     it('a hero, a prepared battle and the campaign rules take one too', () => {
-        expect(updateCharacterSchema.safeParse({ _base: {} }).success).toBe(true);
+        expect(updateCharacterSchema.safeParse({ _base: {} }).success).toBe(
+            true
+        );
         expect(patchBattleSchema.safeParse({}).success).toBe(true);
         expect(RulesetPatchSchema.safeParse({ _base: {} }).success).toBe(true);
     });

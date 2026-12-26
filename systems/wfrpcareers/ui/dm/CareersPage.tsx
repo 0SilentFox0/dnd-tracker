@@ -22,6 +22,33 @@ import { useCareersList } from '@/systems/wfrpcareers/hooks';
 import { CareerEditPage } from '@/systems/wfrpcareers/ui/careers/CareerEditPage';
 import { CareerRow } from '@/systems/wfrpcareers/ui/dm/CareerRow';
 
+const careersBanner = (
+    stats: ReturnType<typeof useCareersList>['stats'],
+    t: ReturnType<typeof useTranslations<'wfrpCareers'>>
+) => ({
+    art: <CatalogArt name="careers" />,
+    stats: [
+        {
+            key: 'careers',
+            icon: <Briefcase className="size-5" />,
+            value: stats.careers,
+            label: t('page.stats.careers'),
+        },
+        {
+            key: 'tiers',
+            icon: <Layers className="size-5" />,
+            value: stats.tiers,
+            label: t('page.stats.tiers'),
+        },
+        {
+            key: 'classes',
+            icon: <Tag className="size-5" />,
+            value: stats.classes,
+            label: t('page.stats.classes'),
+        },
+    ],
+});
+
 export function CareersPage({ campaignId }: { campaignId: string }) {
     const t = useTranslations('wfrpCareers');
 
@@ -92,33 +119,7 @@ export function CareersPage({ campaignId }: { campaignId: string }) {
                     </>
                 ),
             }}
-            banner={
-                hasCareers
-                    ? {
-                          art: <CatalogArt name="careers" />,
-                          stats: [
-                              {
-                                  key: 'careers',
-                                  icon: <Briefcase className="size-5" />,
-                                  value: stats.careers,
-                                  label: t('page.stats.careers'),
-                              },
-                              {
-                                  key: 'tiers',
-                                  icon: <Layers className="size-5" />,
-                                  value: stats.tiers,
-                                  label: t('page.stats.tiers'),
-                              },
-                              {
-                                  key: 'classes',
-                                  icon: <Tag className="size-5" />,
-                                  value: stats.classes,
-                                  label: t('page.stats.classes'),
-                              },
-                          ],
-                      }
-                    : undefined
-            }
+            banner={hasCareers ? careersBanner(stats, t) : undefined}
             toolbar={
                 hasCareers ? (
                     <SearchInput
@@ -145,7 +146,7 @@ export function CareersPage({ campaignId }: { campaignId: string }) {
                     : undefined
             }
         >
-            {list.loadError && !hasCareers ? (
+            {list.loadError ? (
                 <ErrorState error={list.loadError} onRetry={list.reload} />
             ) : list.isLoading && !hasCareers ? (
                 <LoadingState count={6} label={t('page.loading')} />

@@ -19,61 +19,67 @@ vi.mock('@/lib/hooks/characters/useStash', () => ({
         isLoading: false,
         ...(h.failed.on && { error: new Error('offline'), isError: true }),
         refetch: vi.fn(),
-        data: h.failed.on ? undefined : [
-            {
-                id: 'ls',
-                name: 'Longsword',
-                icon: null,
-                rarity: 'common',
-                slot: 'weapon',
-                gear: true,
-            },
-            {
-                id: 'gs',
-                name: 'Greatsword',
-                icon: null,
-                rarity: 'common',
-                slot: 'weapon',
-                gear: true,
-            },
-            {
-                id: 'ft',
-                name: 'Flame Tongue',
-                icon: null,
-                rarity: 'rare',
-                slot: 'weapon',
-                property: {
-                    nameTemplate: 'Flame Tongue {base}',
-                    bases: ['ls', 'gs'],
-                },
-            },
-            {
-                id: 'pot',
-                name: 'Spell Scroll',
-                icon: null,
-                rarity: 'common',
-                slot: 'item',
-                consumable: true,
-                spells: [
-                    { spellId: 'spell-light', label: 'Light', castLevel: 1 },
-                ],
-            },
-            {
-                id: 'res',
-                name: 'Armor of Resistance ({param})',
-                icon: null,
-                rarity: 'rare',
-                slot: 'armor',
-                gear: true,
-                parameter: {
-                    kind: 'damageType',
-                    options: [
-                        { key: 'fire', label: 'Fire' },
-                        { key: 'cold', label: 'Cold' },
-                    ],
-                },
-            },
-        ],
+        data: h.failed.on
+            ? undefined
+            : [
+                  {
+                      id: 'ls',
+                      name: 'Longsword',
+                      icon: null,
+                      rarity: 'common',
+                      slot: 'weapon',
+                      gear: true,
+                  },
+                  {
+                      id: 'gs',
+                      name: 'Greatsword',
+                      icon: null,
+                      rarity: 'common',
+                      slot: 'weapon',
+                      gear: true,
+                  },
+                  {
+                      id: 'ft',
+                      name: 'Flame Tongue',
+                      icon: null,
+                      rarity: 'rare',
+                      slot: 'weapon',
+                      property: {
+                          nameTemplate: 'Flame Tongue {base}',
+                          bases: ['ls', 'gs'],
+                      },
+                  },
+                  {
+                      id: 'pot',
+                      name: 'Spell Scroll',
+                      icon: null,
+                      rarity: 'common',
+                      slot: 'item',
+                      consumable: true,
+                      spells: [
+                          {
+                              spellId: 'spell-light',
+                              label: 'Light',
+                              castLevel: 1,
+                          },
+                      ],
+                  },
+                  {
+                      id: 'res',
+                      name: 'Armor of Resistance ({param})',
+                      icon: null,
+                      rarity: 'rare',
+                      slot: 'armor',
+                      gear: true,
+                      parameter: {
+                          kind: 'damageType',
+                          options: [
+                              { key: 'fire', label: 'Fire' },
+                              { key: 'cold', label: 'Cold' },
+                          ],
+                      },
+                  },
+              ],
     }),
 }));
 vi.mock('@/lib/hooks/common', async (orig) => ({

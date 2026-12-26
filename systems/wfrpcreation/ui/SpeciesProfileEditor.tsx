@@ -1,6 +1,5 @@
 'use client';
 
-import { useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { ProfileFooter } from './ProfileFooter';
@@ -13,18 +12,10 @@ import {
 import { ProfileTables } from './SpeciesProfileTables';
 import { TalentChoicesEditor } from './TalentChoicesEditor';
 
-import { useContentSave, useUnsavedChangesGuard } from '@/lib/hooks/common';
-import { fieldFingerprint, useFeats } from '@/lib/hooks/systems-kit';
-import { jsonEqual } from '@/lib/utils/common/stable-stringify';
-import {
-    parseProfile,
-    SpeciesProfileSchema,
-} from '@/systems/wfrp/rules/public';
+import { useFeats } from '@/lib/hooks/systems-kit';
+import { SpeciesProfileSchema } from '@/systems/wfrp/rules/public';
 import { useCareers } from '@/systems/wfrpcareers/hooks/public';
-import {
-    useRaceProfiles,
-    useSaveRaceProfile,
-} from '@/systems/wfrpcreation/hooks';
+import { useSpeciesProfileDraft } from '@/systems/wfrpcreation/hooks';
 import type { SpeciesProfile } from '@/systems/wfrpcreation/rules';
 
 const TABLE_ERRORS: Record<string, 'tableAscending' | 'tableEnd'> = {
@@ -44,37 +35,12 @@ export function SpeciesProfileEditor({
 }) {
     const t = useTranslations('wfrpCreation.editor');
 
-    const profiles = useRaceProfiles(campaignId);
-
     const careers = useCareers(campaignId);
 
     const feats = useFeats(campaignId);
 
-    const save = useSaveRaceProfile(campaignId);
-
-    // `over`: the stored profile the edit was made from, what a save is compared with
-    const [draft, setDraft] = useState<{
-        data: SpeciesProfile;
-        over: SpeciesProfile;
-    }>();
-
-    const [sent, setSent] = useState<SpeciesProfile>();
-
-    const contentSave = useContentSave();
-
-    const stored = useMemo(
-        () =>
-            parseProfile(
-                profiles.data?.find((p) => p.raceId === raceId)?.profile
-            ),
-        [profiles.data, raceId]
-    );
-
-    const saved = !!sent && jsonEqual(sent, draft?.data ?? stored);
-
-    useUnsavedChangesGuard(
-        !!draft && !saved && !jsonEqual(draft.data, stored)
-    );
+    const { profiles, profile, edit, submit, saved, save } =
+        useSpeciesProfileDraft(campaignId, raceId);
 
     if (profiles.isPending)
         return (
@@ -82,14 +48,6 @@ export function SpeciesProfileEditor({
                 {t('loading')}
             </p>
         );
-
-    const profile = draft?.data ?? stored;
-
-    const edit = (patch: Partial<SpeciesProfile>) =>
-        setDraft((prev) => ({
-            data: { ...profile, ...patch },
-            over: prev?.over ?? stored,
-        }));
 
     const parsed = SpeciesProfileSchema.safeParse(profile);
 
@@ -109,45 +67,6 @@ export function SpeciesProfileEditor({
 
     const featNames = (id: string) =>
         feats.data?.find((f) => f.id === id)?.name ?? id;
-
-    const submit = async () => {
-        try {
-            const result = await contentSave(
-                {
-                    profile: parsed.data as SpeciesProfile,
-                    _base: {
-                        profile: fieldFingerprint(draft?.over ?? stored),
-                    },
-                },
-                async ({ profile: next, _base }) =>
-                    next
-                        ? save.mutateAsync({
-                              raceId,
-                              profile: { ...next, _base },
-                          })
-                        : null,
-                undefined,
-                () => t('title')
-            );
-
-            if (!result) return;
-
-            // theirs was chosen: the edit is given up for the stored profile
-            if (!result.saved) {
-                await profiles.refetch();
-                setDraft(undefined);
-
-                return;
-            }
-
-            const over = result.saved.profile;
-
-            setSent(profile);
-            setDraft((now) => now && { data: now.data, over });
-        } catch {
-            // the footer shows the refusal from the state of the request
-        }
-    };
 
     return (
         <section
@@ -194,7 +113,7 @@ export function SpeciesProfileEditor({
                 canSave={parsed.success && !!profiles.data}
                 pending={save.isPending}
                 saved={saved}
-                onSave={() => void submit()}
+                onSave={() => void submit(parsed.data as SpeciesProfile)}
             />
         </section>
     );

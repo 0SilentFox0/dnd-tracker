@@ -7,10 +7,7 @@ import { Layers } from 'lucide-react';
 import { ArtifactSetCard } from './ArtifactSetCard';
 
 import { SearchInput } from '@/components/common/fields/SearchInput';
-import {
-    EmptyState,
-    ErrorState,
-} from '@/components/common/states';
+import { EmptyState, ErrorState } from '@/components/common/states';
 import { SearchEmptyState } from '@/components/common/states/SearchEmptyState';
 import { ContentTransferButtons } from '@/components/content-import/shared/ContentTransferButtons';
 import { HudPage, HudPageHeader } from '@/components/hud/page';

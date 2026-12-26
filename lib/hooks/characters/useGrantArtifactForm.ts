@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useFreeArtifacts, useStashAction } from './useStash';
 
 import { ITEM_LIMITS } from '@/lib/constants/artifacts';
-import { useNotify } from '@/lib/hooks/common';
+import { loadStateOf, useNotify } from '@/lib/hooks/common';
 import { clamp } from '@/lib/utils/common/clamp';
 import type { FreeArtifact } from '@/types/inventory';
 
@@ -127,9 +127,7 @@ export function useGrantArtifactForm({
 
     return {
         artifacts,
-        isLoading: free.isLoading,
-        loadError: free.isError ? free.error : null,
-        reload: () => void free.refetch(),
+        ...loadStateOf(free),
         isPending: action.isPending,
         picked,
         detail,

@@ -22,6 +22,33 @@ import { useCanEditContent } from '@/lib/hooks/common';
 import { useFeatsList } from '@/lib/hooks/feats';
 import type { FeatType } from '@/types/choices';
 
+const featsBanner = (
+    stats: ReturnType<typeof useFeatsList>['stats'],
+    t: ReturnType<typeof useTranslations<'feats'>>
+) => ({
+    art: <CatalogArt name="feats" />,
+    stats: [
+        {
+            key: 'feats',
+            icon: <ScrollText className="size-5" />,
+            value: stats.feats,
+            label: t('page.stats.feats'),
+        },
+        {
+            key: 'types',
+            icon: <Layers className="size-5" />,
+            value: stats.types,
+            label: t('page.stats.types'),
+        },
+        {
+            key: 'repeatable',
+            icon: <Repeat className="size-5" />,
+            value: stats.repeatable,
+            label: t('page.stats.repeatable'),
+        },
+    ],
+});
+
 export function DMFeatsPageClient({ campaignId }: { campaignId: string }) {
     const t = useTranslations('feats');
 
@@ -56,33 +83,7 @@ export function DMFeatsPageClient({ campaignId }: { campaignId: string }) {
                     </>
                 ),
             }}
-            banner={
-                hasFeats
-                    ? {
-                          art: <CatalogArt name="feats" />,
-                          stats: [
-                              {
-                                  key: 'feats',
-                                  icon: <ScrollText className="size-5" />,
-                                  value: stats.feats,
-                                  label: t('page.stats.feats'),
-                              },
-                              {
-                                  key: 'types',
-                                  icon: <Layers className="size-5" />,
-                                  value: stats.types,
-                                  label: t('page.stats.types'),
-                              },
-                              {
-                                  key: 'repeatable',
-                                  icon: <Repeat className="size-5" />,
-                                  value: stats.repeatable,
-                                  label: t('page.stats.repeatable'),
-                              },
-                          ],
-                      }
-                    : undefined
-            }
+            banner={hasFeats ? featsBanner(stats, t) : undefined}
             toolbar={
                 hasFeats ? (
                     <SearchInput
@@ -113,7 +114,7 @@ export function DMFeatsPageClient({ campaignId }: { campaignId: string }) {
                     : undefined
             }
         >
-            {list.loadError && !hasFeats ? (
+            {list.loadError ? (
                 <ErrorState error={list.loadError} onRetry={list.reload} />
             ) : list.isLoading && !hasFeats ? (
                 <LoadingState count={6} label={t('page.loading')} />

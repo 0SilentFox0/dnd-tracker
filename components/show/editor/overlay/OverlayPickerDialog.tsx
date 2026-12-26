@@ -6,10 +6,7 @@ import { ImageOff } from 'lucide-react';
 
 import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
 import { SearchInput } from '@/components/common/fields/SearchInput';
-import {
-    EmptyState,
-    ErrorState,
-} from '@/components/common/states';
+import { EmptyState, ErrorState } from '@/components/common/states';
 import { HudButton } from '@/components/hud';
 import { HudTabs } from '@/components/hud/form';
 import { FileButton } from '@/components/ui/file-button';
