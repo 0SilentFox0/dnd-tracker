@@ -45,9 +45,9 @@ describe('the world map grid', () => {
 
     it('asks for no place when the block has one', () => {
         const grid = worldGridFor(worldHud.defaults, 'dm', box, {
+            ...closed,
             lists: true,
             work: 'details',
-            filters: false,
         });
 
         expect(grid?.demand).toBeNull();
