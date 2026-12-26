@@ -89,6 +89,27 @@ function subjects(
 
 const hpPercent = (p: BattleParticipant) => hpRatio(p) * 100;
 
+/** A condition on who was hit reads the HP it had before the hit */
+function hpSubjects(
+    who: ConditionSubject,
+    ctx: ConditionContext
+): BattleParticipant[] {
+    const list = subjects(who, ctx);
+
+    const { event } = ctx;
+
+    if (who !== 'eventTarget' || event?.type !== 'hit') return list;
+
+    const currentHp = event.targetHpBefore;
+
+    return currentHp === undefined
+        ? list
+        : list.map((p) => ({
+              ...p,
+              combatStats: { ...p.combatStats, currentHp },
+          }));
+}
+
 function eventRollModeOf(
     e: AbilityEvent | null
 ): 'advantage' | 'disadvantage' | 'normal' | null {
@@ -107,11 +128,11 @@ export function evaluateCondition(
 ): boolean {
     switch (c.type) {
         case 'hpBelow':
-            return subjects(c.who, ctx).some((p) => hpPercent(p) <= c.percent);
+            return hpSubjects(c.who, ctx).some((p) => hpPercent(p) <= c.percent);
         case 'hpAbove':
-            return subjects(c.who, ctx).some((p) => hpPercent(p) >= c.percent);
+            return hpSubjects(c.who, ctx).some((p) => hpPercent(p) >= c.percent);
         case 'hpAtMost':
-            return subjects(c.who, ctx).some(
+            return hpSubjects(c.who, ctx).some(
                 (p) => p.combatStats.currentHp <= c.amount
             );
         case 'attackKind':

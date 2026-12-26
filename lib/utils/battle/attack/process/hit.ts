@@ -62,6 +62,8 @@ export function resolveHit(p: ResolveHitParams): {
 } {
     const { flow, attackerId, targetId, attack } = p;
 
+    const targetHpBefore = getP(flow, targetId).combatStats.currentHp;
+
     const hitDamage = computeHitDamage({
         map: flow.ctx.map,
         attacker: getP(flow, attackerId),
@@ -89,7 +91,7 @@ export function resolveHit(p: ResolveHitParams): {
 
     applyThorns(flow, { attackerId, targetId, attack, tempHpBefore });
 
-    const abilityHit = runHitTriggers(p, hitDamage);
+    const abilityHit = runHitTriggers(p, hitDamage, targetHpBefore);
 
     applyFireWave(flow, attackerId, targetId, hitDamage.totalFinalDamage);
     castHitSpells(p);
@@ -195,7 +197,8 @@ function applyAfterHit(
 /** The `hit` event, riders and masteries; returns what they took from the target on top of the hit. */
 function runHitTriggers(
     p: ResolveHitParams,
-    hitDamage: ComputeHitDamageResult
+    hitDamage: ComputeHitDamageResult,
+    targetHpBefore: number
 ): AbilityHit | null {
     const { flow, attackerId, targetId, attack } = p;
 
@@ -232,6 +235,7 @@ function runHitTriggers(
         crit,
         damageType: attack.damageType,
         ...hitTraits(attack),
+        targetHpBefore,
     });
 
     applyHitRiders(flow, { attackerId, targetId, attack, crit });
