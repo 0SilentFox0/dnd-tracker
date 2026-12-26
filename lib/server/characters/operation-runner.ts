@@ -15,6 +15,9 @@ import type { CampaignAccessResult } from '@/lib/utils/api/api-auth';
 import { parseBody } from '@/lib/utils/api/request/parse-body';
 import { handleApiError } from '@/lib/utils/api/response/error-handler';
 import { apiErrorSourceOf } from '@/lib/utils/api/response/translate-error';
+import { hideScales } from '@/lib/utils/characters/resources/scales';
+import { isRecord } from '@/lib/utils/common/records/is-record';
+import type { Ruleset } from '@/lib/utils/rules';
 
 export type CharacterOpCtx = {
     campaignId: string;
@@ -152,6 +155,22 @@ export const orThrow = async <T>(
         : (value as Exclude<T, NextResponse>);
 };
 
+/** A player never gets the numbers of the DM's own scales, whichever operation answers with the hero */
+function forViewer(gate: unknown, data: unknown): unknown {
+    if (data instanceof NextResponse || !isRecord(data)) return data;
+
+    const access = isRecord(gate) && isRecord(gate.access) ? gate.access : gate;
+
+    if (
+        !isRecord(access) ||
+        access.isDM !== false ||
+        !isRecord(access.campaign)
+    )
+        return data;
+
+    return hideScales(data, access.campaign.rules as Ruleset);
+}
+
 /** Pure core shared by HTTP routes and the assistant: gate once, then `run(gate, input)`. */
 export async function runCharacterOperation<I, G>(
     op: CharacterOperation<I, G>,
@@ -164,7 +183,9 @@ export async function runCharacterOperation<I, G>(
 
     const result = await op.run(gate, input);
 
-    return result instanceof NextResponse ? responseBody(result) : result;
+    return result instanceof NextResponse
+        ? responseBody(result)
+        : forViewer(gate, result);
 }
 
 const jsonOf = (data: unknown, init?: { status: number }) =>
@@ -209,7 +230,11 @@ export async function executeCharacterRoute<I, G>(
 
         const init = op.status ? { status: op.status } : undefined;
 
-        if (op.unlocked) return jsonOf(await op.run(gate, parsed as I), init);
+        if (op.unlocked)
+            return jsonOf(
+                forViewer(gate, await op.run(gate, parsed as I)),
+                init
+            );
 
         const input = op.prepare
             ? await op.prepare(gate, parsed as I)
@@ -222,7 +247,7 @@ export async function executeCharacterRoute<I, G>(
             () => op.run(gate, input)
         );
 
-        return jsonOf(data, init);
+        return jsonOf(forViewer(gate, data), init);
     } catch (error) {
         return handleApiError(error, { action: op.action });
     }
