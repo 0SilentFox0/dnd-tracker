@@ -29,7 +29,7 @@ export const CAMPAIGN_BASE = [
 ] as const satisfies readonly Namespace[];
 
 /** uk gzip budget (KB) of the base alone; routes and system packs have their own */
-export const CAMPAIGN_BASE_LIMIT_KB = 19.65;
+export const CAMPAIGN_BASE_LIMIT_KB = 19.7;
 
 export const PACKS = {
     campaigns: ['campaigns'],

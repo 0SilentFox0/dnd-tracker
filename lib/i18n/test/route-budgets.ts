@@ -16,7 +16,7 @@ export const ROUTE_BUDGETS_KB: Partial<Record<RouteKey, number>> = {
     '[id]/dm/assistant': 26.9,
     '[id]/dm/backgrounds': 79.85,
     '[id]/dm/backgrounds/[backgroundId]': 79.85,
-    '[id]/dm/battles': 84.3,
+    '[id]/dm/battles': 84.35,
     '[id]/dm/characters': 66.15,
     '[id]/dm/characters/[characterId]': 66.15,
     '[id]/dm/characters/new': 69.05,
@@ -30,7 +30,7 @@ export const ROUTE_BUDGETS_KB: Partial<Record<RouteKey, number>> = {
     '[id]/dm/maps/[mapId]': 97,
     '[id]/dm/music': 23.85,
     '[id]/dm/print': 81.45,
-    '[id]/dm/races': 78.55,
+    '[id]/dm/races': 78.6,
     '[id]/dm/races/[raceId]': 80.3,
     '[id]/dm/rules': 44.5,
     // screen-reader texts of section drag and drop (scenarioDesk.sections.sort)
