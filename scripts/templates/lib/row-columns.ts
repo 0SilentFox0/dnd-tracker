@@ -11,11 +11,11 @@ export const EXTRA_COLUMNS: Partial<Record<PackKind, readonly string[]>> = {
     units: ['levelScaling'],
 };
 
-/** Column defaults the export leaves out; the import puts them back, or a row would keep its old value. */
+/** Column defaults a pack row may leave out; the import puts them back, or a row would keep its old value. */
 export const OMITTED_DEFAULTS: Partial<
     Record<PackKind, Record<string, unknown>>
 > = {
-    spells: { executionMode: 'native' },
+    spells: { executionMode: 'native', resolution: { kind: 'auto' } },
 };
 
 export const withOmittedDefaults = <T extends object>(
