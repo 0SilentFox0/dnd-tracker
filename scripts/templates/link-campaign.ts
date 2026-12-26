@@ -7,12 +7,11 @@ import { readFileSync } from 'node:fs';
 import { assertSeedTarget } from '../shared/seed-target';
 import {
     applyLink,
-    blockers,
     defaultBackupPath,
-    formatPlan,
     planLink,
     rollbackLink,
 } from './lib/link-campaign';
+import { blockers, formatPlan } from './lib/link-report';
 
 import '@/lib/utils/rules/systems/registry';
 import { prisma } from '@/lib/db';
@@ -79,7 +78,8 @@ async function main(argv: string[]) {
 
     const problems = blockers(plan, argv.includes('--accept-new-requires'));
 
-    if (problems.length) throw new Error(`refusing to apply: ${problems.join('; ')}`);
+    if (problems.length)
+        throw new Error(`refusing to apply: ${problems.join('; ')}`);
 
     const done = await applyLink(prisma, plan, {
         offerNew,
