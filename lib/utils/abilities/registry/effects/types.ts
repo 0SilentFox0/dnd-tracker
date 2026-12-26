@@ -37,6 +37,8 @@ export interface EffectApplyResult {
     summons?: SummonRequest[];
     /** Follow-up events; the depth-0 run fires them after the effect (never from nested runs). */
     events?: AbilityEvent[];
+    /** Follow-ups of a check branch: the run they start opens no checks */
+    checkEvents?: AbilityEvent[];
 }
 
 export interface EffectDefinition<K extends EffectKind> {

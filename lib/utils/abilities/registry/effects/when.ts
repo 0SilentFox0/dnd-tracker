@@ -1,8 +1,8 @@
+import { runBranch } from './branch';
 import type { EffectApplyInput, EffectApplyResult } from './types';
 
 import { findParticipant } from '@/lib/utils/abilities/engine/core/participants';
-import { resolveTargetIds } from '@/lib/utils/abilities/engine/core/targets';
-import { narrowEventTarget, whenBranch } from '@/lib/utils/abilities/engine/core/when';
+import { whenBranch } from '@/lib/utils/abilities/engine/core/when';
 import type { Effect, NonRandomEffect } from '@/lib/utils/abilities/schema';
 
 type When = Extract<Effect, { kind: 'when' }>;
@@ -44,49 +44,7 @@ export function applyWhen(
     for (const [branch, ids] of groups) {
         if (!ids.length) continue;
 
-        for (const effect of branch) {
-            const targetIds =
-                'target' in effect && effect.target
-                    ? [
-                          ...new Set(
-                              ids.flatMap((id) =>
-                                  resolveTargetIds(
-                                      effect.target,
-                                      i.ownerId,
-                                      narrowEventTarget(i.event, id),
-                                      result.participants,
-                                      { ...i.ctx, ability: i.ability }
-                                  )
-                              )
-                          ),
-                      ]
-                    : ids;
-
-            const next = apply({
-                ...i,
-                participants: result.participants,
-                effect,
-                targetIds,
-            });
-
-            result.participants = next.participants;
-            result.messages.push(...next.messages);
-
-            if (next.actionModifiers)
-                result.actionModifiers = [
-                    ...(result.actionModifiers ?? []),
-                    ...next.actionModifiers,
-                ];
-
-            if (next.downed)
-                result.downed = [...(result.downed ?? []), ...next.downed];
-
-            if (next.summons)
-                result.summons = [...(result.summons ?? []), ...next.summons];
-
-            if (next.events)
-                result.events = [...(result.events ?? []), ...next.events];
-        }
+        runBranch(i, branch, ids, result, apply);
     }
 
     return result;

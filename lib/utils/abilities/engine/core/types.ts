@@ -26,6 +26,8 @@ export interface AbilityRunContext {
     ownCasts?: readonly string[];
     /** Preview, simulator and tests only: a check is rolled here instead of queued */
     rollCheck?: (check: PendingCheck) => readonly number[];
+    /** Set on the follow-ups of a check branch, so a check cannot ask in a circle */
+    inCheckBranch?: true;
 }
 
 export interface InlineSummon {

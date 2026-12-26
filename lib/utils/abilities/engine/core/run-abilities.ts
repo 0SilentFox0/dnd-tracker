@@ -8,6 +8,12 @@ import {
     resolvedAbilitiesOf,
     updateParticipant,
 } from './participants';
+import {
+    absorbEffect,
+    fireFollowUps,
+    newState,
+    type RunState,
+} from './run-state';
 import { resolveTargetIds } from './targets';
 import type {
     AbilityRunContext,
@@ -28,7 +34,6 @@ import { applyEffect } from '@/lib/utils/abilities/registry/effects';
 import { isEffectInSystem } from '@/lib/utils/abilities/registry/effects/ownership';
 import { SYSTEM_EFFECT_OWNERSHIP } from '@/lib/utils/abilities/registry/effects/system-rows';
 import { triggerMatches } from '@/lib/utils/abilities/registry/triggers';
-import type { StaticEffect } from '@/lib/utils/abilities/schema';
 import { removeEffects } from '@/lib/utils/battle/conditions/query';
 import { adjacencyOf } from '@/lib/utils/battle/grid/adjacency';
 import { trackSwallowDamage } from '@/lib/utils/battle/participant/swallow';
@@ -121,32 +126,6 @@ function perTargetEvent(
         : conditionEventForTarget(event, id);
 }
 
-interface RunState {
-    ps: BattleParticipant[];
-    messages: LogLine[];
-    actionModifiers: Record<string, StaticEffect[]>;
-    fired: string[];
-    downed: Downed[];
-    summons: SummonRequest[];
-}
-
-const newState = (ps: BattleParticipant[]): RunState => ({
-    ps,
-    messages: [],
-    actionModifiers: {},
-    fired: [],
-    downed: [],
-    summons: [],
-});
-
-function mergeModifiers(
-    into: Record<string, StaticEffect[]>,
-    from: Record<string, StaticEffect[]>
-): void {
-    for (const [id, list] of Object.entries(from))
-        (into[id] ??= []).push(...list);
-}
-
 function runOwnerAbilities(
     state: RunState,
     ownerId: string,
@@ -154,30 +133,14 @@ function runOwnerAbilities(
     event: AbilityEvent,
     ctx: AbilityRunContext
 ): void {
-    const { messages, actionModifiers, fired, downed, summons } = state;
+    const { messages, fired } = state;
 
-    let ps = state.ps;
-
-    const fireFollowUps = (followUps: readonly AbilityEvent[]): void => {
-        if ((ctx.depth ?? 0) !== 0) return;
-
-        for (const followUp of followUps) {
-            const nested = runAbilities(ps, followUp, { ...ctx, depth: 1 });
-
-            ps = nested.participants;
-            messages.push(...nested.messages);
-            summons.push(...nested.summons);
-            downed.push(...(nested.downed ?? []));
-            mergeModifiers(actionModifiers, nested.actionModifiers);
-        }
-    };
-
-    const start = findParticipant(ps, ownerId);
+    const start = findParticipant(state.ps, ownerId);
 
     const wasDown = event.type === 'lethalDamage' && !!start && !inPlay(start);
 
     for (const ability of abilities) {
-        const owner = findParticipant(ps, ownerId);
+        const owner = findParticipant(state.ps, ownerId);
 
         if (!owner || !canAct(owner, event)) break;
 
@@ -190,7 +153,7 @@ function runOwnerAbilities(
         )
             continue;
 
-        if (!answers(ability, event, owner, ps, ctx)) continue;
+        if (!answers(ability, event, owner, state.ps, ctx)) continue;
 
         const perTarget = hasCreatureTypeCondition(ability.condition);
 
@@ -200,11 +163,11 @@ function runOwnerAbilities(
             !evaluateCondition(ability.condition, {
                 owner,
                 event,
-                participants: ps,
+                participants: state.ps,
                 sourceId: ability.source.id,
                 grantSourceId: ability.grantedBy?.casterId,
                 adjacent: adjacencyOf(ctx.map),
-                ...lightContext(ability.condition, ps, ctx),
+                ...lightContext(ability.condition, state.ps, ctx),
             })
         )
             continue;
@@ -225,7 +188,7 @@ function runOwnerAbilities(
                     'target' in effect ? effect.target : undefined,
                     ownerId,
                     event,
-                    ps,
+                    state.ps,
                     { ...ctx, ability }
                 ).filter(
                     (id) =>
@@ -234,11 +197,11 @@ function runOwnerAbilities(
                         evaluateCondition(ability.condition, {
                             owner,
                             event: perTargetEvent(event, id, ownerId),
-                            participants: ps,
+                            participants: state.ps,
                             sourceId: ability.source.id,
                             grantSourceId: ability.grantedBy?.casterId,
                             adjacent: adjacencyOf(ctx.map),
-                            ...lightContext(ability.condition, ps, ctx),
+                            ...lightContext(ability.condition, state.ps, ctx),
                         })
                 ),
             }));
@@ -265,7 +228,7 @@ function runOwnerAbilities(
             continue;
         }
 
-        ps = updateParticipant(ps, ownerId, (p) =>
+        state.ps = updateParticipant(state.ps, ownerId, (p) =>
             recordUse(p, ability.key, ctx.round, ability.limits?.pool)
         );
         fired.push(ability.key);
@@ -277,14 +240,14 @@ function runOwnerAbilities(
                 ability,
                 ownerId,
                 effects.flatMap(({ targetIds }) => targetIds),
-                ps,
+                state.ps,
                 ctx
             );
 
             failed = saved.failed;
-            ps = saved.participants;
+            state.ps = saved.participants;
             messages.push(...saved.messages);
-            fireFollowUps(saved.events);
+            fireFollowUps(state, saved.events, ctx, runAbilities);
         }
 
         for (const { effectIndex, effect, targetIds: filteredIds } of effects) {
@@ -294,7 +257,7 @@ function runOwnerAbilities(
                       'target' in effect ? effect.target : undefined,
                       ownerId,
                       event,
-                      ps,
+                      state.ps,
                       { ...ctx, ability }
                   );
 
@@ -303,7 +266,7 @@ function runOwnerAbilities(
                 : resolvedIds;
 
             const r = applyEffect({
-                participants: ps,
+                participants: state.ps,
                 ability,
                 effectIndex,
                 ownerId,
@@ -313,35 +276,15 @@ function runOwnerAbilities(
                 ctx,
             });
 
-            ps = r.participants;
-            messages.push(
-                ...r.messages.map((m) =>
-                    ability.limits?.chance !== undefined
-                        ? textRef('abilityText.log.withChance', {
-                              text: m,
-                              chance: ability.limits.chance,
-                          })
-                        : m
-                )
-            );
-
-            for (const m of r.actionModifiers ?? [])
-                (actionModifiers[m.participantId] ??= []).push(m.effect);
-
-            downed.push(...(r.downed ?? []));
-            summons.push(...(r.summons ?? []));
-
-            fireFollowUps(r.events ?? []);
+            absorbEffect(state, r, ability, ctx, runAbilities);
         }
 
         if (ability.source.type === 'effect')
-            ps = consumeGrant(ps, ownerId, ability.key);
+            state.ps = consumeGrant(state.ps, ownerId, ability.key);
     }
-
-    state.ps = ps;
 }
 
-function finishRun(state: RunState, ctx: AbilityRunContext): AbilityRunResult {
+export function finishRun(state: RunState, ctx: AbilityRunContext): AbilityRunResult {
     let ps = state.ps;
 
     const { messages, summons } = state;
@@ -457,7 +400,7 @@ export function resolveDowned(
     }
 
     const kill = runAbilities(
-        ps,
+        dropChecks(ps, downed.victimId),
         { type: 'kill', actorId: downed.actorId, targetId: downed.victimId },
         deep
     );
@@ -469,6 +412,17 @@ export function resolveDowned(
         summons: [...summons, ...kill.summons],
     };
 }
+
+// the fallen lose their checks for good: a revival must not bring old rolls back
+const dropChecks = (ps: BattleParticipant[], id: string) =>
+    updateParticipant(ps, id, (p) =>
+        p.battleData.pendingChecks
+            ? {
+                  ...p,
+                  battleData: { ...p.battleData, pendingChecks: undefined },
+              }
+            : p
+    );
 
 function lightContext(
     condition: unknown,

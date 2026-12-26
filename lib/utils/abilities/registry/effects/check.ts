@@ -1,15 +1,180 @@
+import { runBranch } from './branch';
 import type { EffectApplyInput, EffectApplyResult } from './types';
 
+import { textRef } from '@/lib/i18n/text-ref';
+import { resolveFlat } from '@/lib/utils/abilities/engine/core/flat';
+import {
+    findParticipant,
+    inPlay,
+    isObject,
+    updateParticipant,
+} from '@/lib/utils/abilities/engine/core/participants';
 import { amountSegment } from '@/lib/utils/abilities/registry/labels';
 import type { CheckEffect, Effect } from '@/lib/utils/abilities/schema';
 import { seg, type Segment } from '@/lib/utils/abilities/segments';
+import { MAX_PENDING_CHECKS } from '@/lib/utils/battle/checks/queue';
+import { parseDice, rollDiceList } from '@/lib/utils/common/dice';
+import type { BattleParticipant } from '@/types/battle';
+import type { PendingCheck } from '@/types/battle-checks';
 
-/** Stub: queues or rolls the check; `apply` runs the effects of the chosen branch */
+type Apply = (input: EffectApplyInput) => EffectApplyResult;
+
+function newCheck(
+    i: EffectApplyInput<CheckEffect>,
+    roller: BattleParticipant,
+    owner: BattleParticipant
+): PendingCheck {
+    const { ability, effect, ctx } = i;
+
+    const queue = roller.battleData.pendingChecks ?? [];
+
+    const prefix = `${ability.key}:${i.effectIndex}:${ctx.round}:`;
+
+    let n = queue.length;
+
+    while (queue.some((c) => c.id === prefix + n)) n++;
+
+    const mayVanish = ability.source.type === 'effect' || !!ability.grantedBy;
+
+    return {
+        id: prefix + n,
+        ownerId: i.ownerId,
+        abilityKey: ability.key,
+        ...(mayVanish && { fallback: ability }),
+        effectIndex: i.effectIndex,
+        event: i.event,
+        round: ctx.round,
+        depth: ctx.depth ?? 0,
+        dice: effect.dice,
+        bonus:
+            resolveFlat(effect.bonus ?? 0, roller, i.participants) +
+            (parseDice(effect.dice)?.flat ?? 0),
+        atLeast: resolveFlat(effect.atLeast, owner, i.participants),
+    };
+}
+
+/** Writes the line of the roll and runs the branch it chose */
+export function settleCheck(
+    i: EffectApplyInput<CheckEffect>,
+    check: PendingCheck,
+    roll: { rollerId: string; rolls: readonly number[]; auto: boolean },
+    apply: Apply
+): EffectApplyResult {
+    const sum = roll.rolls.reduce((a, b) => a + b, 0);
+
+    const total = sum + check.bonus;
+
+    const passed = total >= check.atLeast;
+
+    const result: EffectApplyResult = {
+        participants: i.participants,
+        messages: [
+            textRef(`abilityText.log.${passed ? 'checkSuccess' : 'checkFail'}`, {
+                ability: i.ability.name,
+                name:
+                    findParticipant(i.participants, roll.rollerId)?.basicInfo
+                        .name ?? roll.rollerId,
+                roll: sum,
+                bonus: check.bonus,
+                total,
+                atLeast: check.atLeast,
+                auto: roll.auto ? 'yes' : '',
+            }),
+        ],
+    };
+
+    runBranch(
+        i as unknown as EffectApplyInput,
+        passed ? i.effect.success : (i.effect.failure ?? []),
+        [roll.rollerId],
+        result,
+        apply
+    );
+
+    const { events, ...rest } = result;
+
+    return events ? { ...rest, checkEvents: events } : rest;
+}
+
 export function applyCheck(
     i: EffectApplyInput<CheckEffect>,
-    _apply: (input: EffectApplyInput) => EffectApplyResult
+    apply: Apply
 ): EffectApplyResult {
-    return { participants: i.participants, messages: [] };
+    const result: EffectApplyResult = {
+        participants: i.participants,
+        messages: [],
+    };
+
+    if (i.ctx.inCheckBranch) return result;
+
+    for (const rollerId of i.targetIds) {
+        const roller = findParticipant(result.participants, rollerId);
+
+        const owner = findParticipant(result.participants, i.ownerId);
+
+        if (!owner || !roller || !inPlay(roller) || isObject(roller)) continue;
+
+        const input = { ...i, participants: result.participants };
+
+        const check = newCheck(input, roller, owner);
+
+        const auto = i.ability.rolls === 'auto';
+
+        const rolls = auto
+            ? rollDiceList(check.dice, i.ctx.rng)
+            : i.ctx.rollCheck?.(check);
+
+        if (rolls) {
+            merge(
+                result,
+                settleCheck(input, check, { rollerId, rolls, auto }, apply)
+            );
+            continue;
+        }
+
+        const queue = roller.battleData.pendingChecks ?? [];
+
+        if (queue.length >= MAX_PENDING_CHECKS) {
+            result.messages.push(
+                textRef('abilityText.log.checkQueueFull', {
+                    ability: i.ability.name,
+                    name: roller.basicInfo.name,
+                })
+            );
+            continue;
+        }
+
+        result.participants = updateParticipant(
+            result.participants,
+            rollerId,
+            (p) => ({
+                ...p,
+                battleData: {
+                    ...p.battleData,
+                    pendingChecks: [...queue, check],
+                },
+            })
+        );
+    }
+
+    return result;
+}
+
+function merge(into: EffectApplyResult, from: EffectApplyResult): void {
+    into.participants = from.participants;
+    into.messages.push(...from.messages);
+
+    for (const key of [
+        'actionModifiers',
+        'downed',
+        'summons',
+        'checkEvents',
+    ] as const) {
+        if (from[key])
+            Object.assign(into, {
+                [key]: [...(into[key] ?? []), ...from[key]],
+            });
+    }
 }
 
 export function describeCheck(
