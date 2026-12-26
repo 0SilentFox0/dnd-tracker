@@ -1,8 +1,9 @@
 'use client';
 
 import { useRef } from 'react';
+import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { Crosshair, Dices, ImageUp, Map as MapIcon, Paintbrush } from 'lucide-react';
+import { Crosshair, Dices, ImageUp, LayoutGrid, Map as MapIcon, Paintbrush } from 'lucide-react';
 
 import {
     QuietDeleteButton,
@@ -137,6 +138,10 @@ function MapImageSection({
 function MapForm({ detail }: { detail: WorldMapDetail }) {
     const t = useTranslations('world');
 
+    const tLayout = useTranslations('worldInterface');
+
+    const { campaignId } = useWorldEditorContext();
+
     const m = useEditorMapFields(detail);
 
     const sheet = !useMediaQuery(DESKTOP_QUERY);
@@ -217,6 +222,12 @@ function MapForm({ detail }: { detail: WorldMapDetail }) {
                 <ChildMapList maps={m.children} onOpen={m.openMap} limit={3} />
             </HudSection>
             <MapImageSection detail={detail} replaceImage={m.replaceImage} />
+            <Button asChild variant="outline" className="w-full">
+                <Link href={`/campaigns/${campaignId}/dm/world/interface`}>
+                    <LayoutGrid aria-hidden className="size-5" />
+                    {tLayout('link')}
+                </Link>
+            </Button>
             <QuietDeleteButton
                 label={t('editor.deleteMapAll')}
                 onClick={() => void m.remove()}

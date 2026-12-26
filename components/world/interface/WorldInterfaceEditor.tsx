@@ -6,6 +6,7 @@ import { WORLD_SCREEN } from './screen';
 import { WorldBlockPreview } from './world-preview';
 
 import { LayoutEditorPage } from '@/components/interface-editor/LayoutEditorPage';
+import { OnboardingHint } from '@/components/onboarding/OnboardingHint';
 import { useLayoutEditor } from '@/lib/hooks/battle-interface';
 
 export function WorldInterfaceEditor({ campaignId }: { campaignId: string }) {
@@ -23,6 +24,9 @@ export function WorldInterfaceEditor({ campaignId }: { campaignId: string }) {
             preview={(id, zone, size) => (
                 <WorldBlockPreview id={id} zone={zone} size={size} />
             )}
+            notice={
+                <OnboardingHint id="dm.world-interface" className="mb-3" />
+            }
         />
     );
 }

@@ -6,6 +6,7 @@ import { WORLD_SCREEN } from './screen';
 
 import '@/components/world/world-atlas.css';
 import '@/components/world/world-atlas-tools.css';
+import '@/components/world/hud/world-hud-grid.css';
 import { HudSlot } from '@/components/common/hud-grid/HudSlot';
 import { ZoomControls } from '@/components/world/map/view/ZoomControls';
 import { JourneyPlaces } from '@/components/world/nav/JourneyPlaces';

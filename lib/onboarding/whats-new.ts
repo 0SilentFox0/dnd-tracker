@@ -7,6 +7,12 @@ export const WHATS_NEW_BUNDLED = 15;
 
 const CORE_WHATS_NEW: WhatsNewEntry[] = [
     {
+        id: '2026-12-26-world-interface',
+        date: '2026-12-26',
+        audience: 'dm',
+        href: '/help/dm-world-interface',
+    },
+    {
         id: '2026-12-26-campaign-scales',
         date: '2026-12-26',
         audience: 'dm',

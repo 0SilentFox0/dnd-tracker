@@ -52,6 +52,8 @@ export const ROUTE_BUDGETS_KB: Partial<Record<RouteKey, number>> = {
     '[id]/dm/units/[unitId]/edit': 78,
     '[id]/dm/units/new': 78,
     '[id]/dm/world': 58,
+    // the world scope plus the layout editor's texts; estimated, not measured
+    '[id]/dm/world/interface': 60,
     '[id]/journal': 47,
     '[id]/show': 47,
     '[id]/world': 49,

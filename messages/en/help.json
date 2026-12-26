@@ -173,6 +173,30 @@
       }
     }
   },
+  "dm-world-interface": {
+    "title": "World map interface",
+    "summary": "Your own layout of the world map: blocks, their places and sizes.",
+    "sections": {
+      "s0": {
+        "heading": "What it is",
+        "b0": "One layout per campaign: the DM sets which blocks the world map has, where they stand and how big they are. It opens from \"Rules\" (the \"Interface\" button, \"World map\" tab) or from the map settings. The battle screen has its own layout."
+      },
+      "s1": {
+        "heading": "The editor",
+        "b0": "Pick a block on the screen or in the list, then its zone and size. You can also drag its corner.",
+        "b1": {
+          "i0": "Ready layouts: \"Standard\" and \"More map\".",
+          "i1": "Preview as the DM or a player on three screen sizes.",
+          "i2": "The call block is off by default; turn it on to give the video its own place."
+        }
+      },
+      "s2": {
+        "heading": "On the map",
+        "b0": "A saved layout reaches open maps without a reload. Blocks that do not fit open from the \"Panels\" button next to the map path. The map tree and the layers open in the place of \"Where to next\".",
+        "b1": "The grid works on screens from 1024 px; phones and tablets keep their own screen. \"Standard\" brings back the current one."
+      }
+    }
+  },
   "dm-scales": {
     "title": "Scales",
     "summary": "Your campaign's own numbers: what changes them and what they affect.",

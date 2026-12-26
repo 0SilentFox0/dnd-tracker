@@ -26,6 +26,11 @@ const list: OnboardingHintDef[] = [
     { id: 'dm.show', audience: 'dm', helpSlug: 'dm-scenario-show' },
     { id: 'dm.world', audience: 'dm', helpSlug: 'dm-world-map' },
     {
+        id: 'dm.world-interface',
+        audience: 'dm',
+        helpSlug: 'dm-world-interface',
+    },
+    {
         id: 'dm.compendium-import',
         audience: 'dm',
         helpSlug: 'compendium-import',

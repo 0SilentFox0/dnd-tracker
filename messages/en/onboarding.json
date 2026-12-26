@@ -148,6 +148,10 @@
       "battle-interface": {
         "title": "One layout for the campaign",
         "body": "Pick a ready layout or move the blocks. It is saved for every player; \"Standard\" brings back the current screen."
+      },
+      "world-interface": {
+        "title": "World map layout",
+        "body": "Pick a ready layout or move the blocks. It is saved for every player; \"Standard\" brings back the current screen."
       }
     },
     "player": {
