@@ -13,7 +13,7 @@ import { PerformSection } from '../sections/PerformSection';
 import { SaveSection } from '../sections/SaveSection';
 import { sectionId } from '../sections/SectionShell';
 import { TriggerSection } from '../sections/TriggerSection';
-import { useErrorsUnder } from './editor-context';
+import { useAbilityEditor, useErrorsUnder } from './editor-context';
 import { FieldErrors } from './FieldErrors';
 
 import { ImageUpload } from '@/components/common/fields/ImageUpload';
@@ -44,6 +44,15 @@ const HIGHLIGHT_MS = 1200;
 
 const FLOW_PARTS: readonly FlowPart[] = ['when', 'if', 'then', 'limits'];
 
+function useDraftSummary(ability: Ability) {
+    const { classColumns } = useAbilityEditor();
+
+    return useMemo(
+        () => summarizeDraft(ability, classColumns),
+        [ability, classColumns]
+    );
+}
+
 export function AbilityPanel({
     ability,
     path,
@@ -57,7 +66,7 @@ export function AbilityPanel({
 }) {
     const t = useTranslations('abilities.panel');
 
-    const summary = useMemo(() => summarizeDraft(ability), [ability]);
+    const summary = useDraftSummary(ability);
 
     const text = useAbilityText();
 

@@ -72,6 +72,31 @@ export function abilityColumnRefs(a: Ability): ColumnRef[] {
     return refs;
 }
 
+const withNames = (v: unknown, names: Map<string, string>): unknown => {
+    if (Array.isArray(v)) return v.map((item) => withNames(item, names));
+
+    if (!v || typeof v !== 'object') return v;
+
+    return Object.fromEntries(
+        Object.entries(v).map(([k, value]) => [
+            k,
+            k === 'scale' && typeof value === 'string'
+                ? (names.get(value) ?? value)
+                : withNames(value, names),
+        ])
+    );
+};
+
+/** For descriptions only: scale references read by column name, not id. */
+export const withColumnNames = (
+    ability: Ability,
+    columns: readonly OwnerColumn[] = []
+): Ability =>
+    withNames(
+        ability,
+        new Map(columns.map((c) => [c.key, c.label]))
+    ) as Ability;
+
 export function columnRefIssues(
     abilities: readonly Ability[],
     columns: readonly OwnerColumn[] | null
