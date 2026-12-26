@@ -48,6 +48,23 @@ const at = (masks: ReturnType<typeof createMaskSet>, x: number, y: number) =>
     masks.data[0][(y * masks.w + x) * 4];
 
 describe('useTerrainEditor', () => {
+    it('keeps the tool of a stroke until its release, so the stroke stays one undo step', () => {
+        const { hook, masks } = setup();
+
+        act(() => hook.result.current.pointer.down({ x: 20, y: 50 }));
+        act(() => hook.result.current.setTool('stamp'));
+        act(() => hook.result.current.pointer.move({ x: 60, y: 50 }));
+        act(() => hook.result.current.pointer.up({ x: 60, y: 50 }));
+
+        expect(hook.result.current.tool).toBe('material');
+        expect(hook.result.current.canUndo).toBe(true);
+        expect(hook.result.current.dirty).toBe(true);
+
+        act(() => hook.result.current.undo());
+
+        expect(at(masks, 40, 50)).toBe(0);
+    });
+
     it('takes a cancelled stroke back: nothing to save, redo kept', () => {
         const { hook, masks } = setup();
 

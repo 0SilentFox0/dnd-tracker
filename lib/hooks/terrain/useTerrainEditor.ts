@@ -80,6 +80,11 @@ export function useTerrainEditor({
 
     const drawing = useRef(false);
 
+    // a tool picked in the middle of a stroke would get its release, and the stroke would miss the history
+    const pickTool = (next: string) => {
+        if (!drawing.current) setTool(next);
+    };
+
     const drawStamps = (next: TerrainScene) => {
         draft.stageScene(next);
         onStampsChanged?.(next);
@@ -119,7 +124,7 @@ export function useTerrainEditor({
         },
         maskSet,
         tool,
-        setTool,
+        setTool: pickTool,
         ground: groundOf,
         updateScene,
         ensureMaterial: draft.ensureMaterial,
@@ -157,7 +162,7 @@ export function useTerrainEditor({
 
     return {
         tool,
-        setTool,
+        setTool: pickTool,
         ...settings,
         pointer: {
             down: route('down'),
