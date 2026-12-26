@@ -1,18 +1,14 @@
 import { scaleVeil } from '@/lib/utils/rules/scales/label';
 import type { Ruleset } from '@/lib/utils/rules/schema';
+import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
 import type { LastCheck, PendingEntry } from '@/types/battle/checks';
 import type { ScaleState } from '@/types/battle/scales';
 
 type Scales = Record<string, ScaleState>;
 
-/** `ownSide`: a viewer who sees the exact stats; a scale the rules no longer know stays with the DM */
-export function visibleScales(
-    scales: Scales,
-    rules: Ruleset,
-    ownSide: boolean
-): Scales {
-    const shown = new Set(
+const shownScaleIds = (rules: Ruleset, ownSide: boolean) =>
+    new Set(
         rules.scales.list
             .filter(
                 (s) =>
@@ -21,6 +17,31 @@ export function visibleScales(
             )
             .map((s) => s.id)
     );
+
+/** A viewer without the number would read it as 0 and take every "at most" threshold as reached */
+export function withoutHiddenThresholds(
+    abilities: ResolvedAbility[],
+    rules: Ruleset,
+    ownSide: boolean
+): ResolvedAbility[] {
+    if (!abilities.some((a) => a.source.type === 'scale')) return abilities;
+
+    const shown = shownScaleIds(rules, ownSide);
+
+    const kept = abilities.filter(
+        (a) => a.source.type !== 'scale' || shown.has(a.source.id)
+    );
+
+    return kept.length === abilities.length ? abilities : kept;
+}
+
+/** `ownSide`: a viewer who sees the exact stats; a scale the rules no longer know stays with the DM */
+export function visibleScales(
+    scales: Scales,
+    rules: Ruleset,
+    ownSide: boolean
+): Scales {
+    const shown = shownScaleIds(rules, ownSide);
 
     const entries = Object.entries(scales);
 
@@ -61,8 +82,17 @@ export function withShownScales<T extends WithBattleData>(
     rules: Ruleset,
     controls: boolean
 ): T {
-    const { scales, pendingChecks, lastCheck, settledChecks } =
-        value.battleData ?? {};
+    const {
+        scales,
+        pendingChecks,
+        lastCheck,
+        settledChecks,
+        resolvedAbilities,
+    } = value.battleData ?? {};
+
+    const abilities =
+        resolvedAbilities &&
+        withoutHiddenThresholds(resolvedAbilities, rules, true);
 
     const last =
         lastCheck &&
@@ -77,7 +107,13 @@ export function withShownScales<T extends WithBattleData>(
     const secret = !!pendingChecks?.some(hides);
 
     // bookkeeping of the turn loop: a player never gets it, not even of the own side
-    if (shown === scales && !secret && last === lastCheck && !settledChecks)
+    if (
+        shown === scales &&
+        abilities === resolvedAbilities &&
+        !secret &&
+        last === lastCheck &&
+        !settledChecks
+    )
         return value;
 
     const {
@@ -92,6 +128,7 @@ export function withShownScales<T extends WithBattleData>(
             ...battleData,
             ...(last && { lastCheck: last }),
             ...(shown && { scales: shown }),
+            ...(abilities && { resolvedAbilities: abilities }),
             ...(secret && {
                 pendingChecks: pendingChecks!.map((c) =>
                     c.kind !== 'strike' && hides(c)

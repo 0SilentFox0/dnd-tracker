@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import '@/lib/test/install-systems';
 import { ParticipantSide } from '@/lib/constants/battle';
+import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { everyParticipant } from '@/lib/utils/battle/__tests__/fixtures/every-field';
 import {
     redactParticipantsForViewer,
@@ -147,5 +148,33 @@ describe('a check whose numbers come from a hidden scale without its label', () 
             expect(data.lastCheck).not.toHaveProperty('bonus');
             expect(data.lastCheck).not.toHaveProperty('atLeast');
         }
+    });
+});
+
+describe('thresholds of a cut scale', () => {
+    it('leave with it, so nothing reads the missing number as 0', () => {
+        const own = of(ParticipantSide.ALLY, 'me');
+
+        const p: BattleParticipant = {
+            ...own,
+            battleData: {
+                ...own.battleData,
+                resolvedAbilities: [
+                    resolved(
+                        {
+                            trigger: { event: 'passive' },
+                            effects: [],
+                        },
+                        { type: 'scale', id: 'hidden' }
+                    ),
+                ],
+            },
+        };
+
+        for (const data of views(p, rulesWith('dm')))
+            expect(data.resolvedAbilities).toEqual([]);
+
+        for (const data of views(p, rulesWith('allies')))
+            expect(data.resolvedAbilities).toHaveLength(1);
     });
 });
