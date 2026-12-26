@@ -18,7 +18,7 @@ export function FeedbackDetail({
 }) {
     const t = useTranslations('admin.feedback');
 
-    const tActions = useTranslations('common.actions');
+    const tStates = useTranslations('common.states');
 
     const { details } = selection;
 
@@ -34,7 +34,7 @@ export function FeedbackDetail({
                     size="sm"
                     onClick={selection.retry}
                 >
-                    {tActions('retry')}
+                    {tStates('retry')}
                 </Button>
             </div>
         ) : (

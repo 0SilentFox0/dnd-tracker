@@ -143,16 +143,21 @@ export function ParticipantActions({
 
     const controlled = dmControl.id === participant.basicInfo.id;
 
+    const openInRow = layout === 'row' ? hpOpen : undefined;
+
+    const hpTool = useMemo(
+        () => ({ label: hpLabel, open: openInRow, setOpen: setHpOpen }),
+        [hpLabel, openInRow]
+    );
+
     const toolbar = (
         <ParticipantToolbar
             participant={participant}
             handlers={handlers}
             shown={shown}
             controlled={controlled}
-            hpLabel={hpLabel}
             moduleTools={moduleTools}
-            hpOpen={layout === 'row' ? hpOpen : undefined}
-            setHpOpen={setHpOpen}
+            hp={hpTool}
         />
     );
 

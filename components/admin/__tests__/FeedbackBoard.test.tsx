@@ -39,7 +39,7 @@ describe('FeedbackBoard', () => {
         expect(dialog.textContent).not.toContain('admin.feedback.loading');
 
         fireEvent.click(
-            screen.getByRole('button', { name: 'common.actions.retry' })
+            screen.getByRole('button', { name: 'common.states.retry' })
         );
         expect(retry).toHaveBeenCalled();
     });

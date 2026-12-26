@@ -30,11 +30,13 @@ interface ParticipantToolbarProps {
     handlers: DmParticipantActions;
     shown: ReadonlySet<DmToolId>;
     controlled: boolean;
-    hpLabel: ReturnType<typeof useBattleRules>['hpLabel'];
     moduleTools: Parameters<typeof ModuleTools>[0]['tools'];
-    /** The HP toggle of a row; a popover shows the HP editor all the time */
-    hpOpen?: boolean;
-    setHpOpen(open: boolean): void;
+    hp: {
+        label: ReturnType<typeof useBattleRules>['hpLabel'];
+        /** The HP toggle of a row; a popover shows the HP editor all the time */
+        open?: boolean;
+        setOpen(open: boolean): void;
+    };
 }
 
 // memoised and free of battle contexts: a row re-renders its tiles only for its own participant
@@ -43,10 +45,8 @@ export const ParticipantToolbar = memo(function ParticipantToolbar({
     handlers,
     shown,
     controlled,
-    hpLabel,
     moduleTools,
-    hpOpen,
-    setHpOpen,
+    hp,
 }: ParticipantToolbarProps) {
     const {
         onTakeControl,
@@ -90,15 +90,15 @@ export const ParticipantToolbar = memo(function ParticipantToolbar({
         <div
             className={cn(
                 'flex flex-wrap items-center gap-0.5',
-                hpOpen !== undefined && 'pl-[3.25rem] [--hud-cell:36px]'
+                hp.open !== undefined && 'pl-[3.25rem] [--hud-cell:36px]'
             )}
         >
-            {hpOpen !== undefined &&
-                tile('pHp', Heart, () => setHpOpen(!hpOpen), {
-                    active: hpOpen,
+            {hp.open !== undefined &&
+                tile('pHp', Heart, () => hp.setOpen(!hp.open), {
+                    active: hp.open,
                     hint: {
-                        name: text(hpLabel.chip),
-                        hint: text(hpLabel.edit.hint),
+                        name: text(hp.label.chip),
+                        hint: text(hp.label.edit.hint),
                     },
                 })}
             {tile(
