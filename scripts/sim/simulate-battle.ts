@@ -57,6 +57,7 @@ import { loadSpellsFromDb } from '@/lib/server/battles/spell/load-spells-db';
 import { loadBattle } from '@/lib/server/battles/store/load-battle';
 import { saveBattle } from '@/lib/server/battles/store/save-battle';
 import { countMarks } from '@/lib/utils/abilities/engine/effects/marks';
+import { actionTypeVocab } from '@/lib/utils/battle/action-types';
 import { applyBattleDelta } from '@/lib/utils/battle/client/apply-delta';
 import { attackDamageParts } from '@/lib/utils/battle/damage/attack-parts';
 import { PUSHER_DELTA_LIMIT_BYTES } from '@/lib/utils/battle/pipeline/limits';
@@ -72,7 +73,6 @@ import { stableStringify } from '@/lib/utils/battle/store/stable-json';
 import { rollDiceList } from '@/lib/utils/common/dice';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { columnMirror, columnValueOf } from '@/lib/utils/rules/systems/columns/participant-columns';
-import { moduleVocab } from '@/lib/utils/rules/systems/vocab';
 import { d20RowData } from '@/scripts/shared/d20-row-data';
 import type {
     BattleMutationResponse,
@@ -297,7 +297,7 @@ function printState(title: string) {
     }
 }
 
-const RETALIATION_ACTION = moduleVocab('actionTypes').find(
+const RETALIATION_ACTION = actionTypeVocab().find(
     (a) => a.blockFlag
 )?.id;
 

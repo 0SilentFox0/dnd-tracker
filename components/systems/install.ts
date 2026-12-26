@@ -97,10 +97,6 @@ export const LOADERS: Record<string, Loader> = {
             import('@/systems/retaliation/ui').then(
                 (m) => m.RETALIATION_MODULE_UI
             ),
-        ability: () =>
-            import('@/systems/retaliation/rules/ability-install').then(
-                (m) => m.RETALIATION_ABILITY_MODULE
-            ),
     },
     skilltrees: {
         rules: () =>

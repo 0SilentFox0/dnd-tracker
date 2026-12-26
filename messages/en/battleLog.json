@@ -104,11 +104,13 @@
     "miss": "{title}: {attacker} → {target}: d20 {checkRoll}, miss{crit}",
     "second": "🎲 {noun}, {mode}: second d20 = {value}",
     "titles": {
+      "retaliation": "Retaliation",
       "opportunity": "Opportunity attack",
       "readied": "Readied attack",
       "legendary": "Legendary action"
     },
     "nouns": {
+      "retaliation": "retaliation",
       "opportunity": "opportunity attack",
       "readied": "readied attack",
       "legendary": "legendary attack"

@@ -47,7 +47,7 @@ const FROZEN: Record<VocabKind, string[]> = {
     ],
     abilityLimits: ['legendaryCost'],
     abilityLimitFlags: ['lair'],
-    actionTypes: ['retaliation', 'opportunity', 'morale_skip'],
+    actionTypes: ['opportunity', 'morale_skip'],
     legendaryKinds: ['lair'],
     rollKinds: ['morale'],
     combatStats: ['morale'],
@@ -146,7 +146,7 @@ describe('module vocab', () => {
 
     it('derives literal ids from the meta', () => {
         expectTypeOf<ModuleVocabId<'actionTypes'>>().toEqualTypeOf<
-            'retaliation' | 'opportunity' | 'morale_skip'
+            'opportunity' | 'morale_skip'
         >();
         expectTypeOf<ModuleVocabId<'equipSlots'>>().toEqualTypeOf<'offHand'>();
     });

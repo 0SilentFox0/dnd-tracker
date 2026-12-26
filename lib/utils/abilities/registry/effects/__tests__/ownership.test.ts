@@ -36,12 +36,11 @@ describe('effect ownership', () => {
         expect(SYSTEM_EFFECT_OWNERSHIP.flags).toMatchObject({
             moraleChance: 'morale',
             minMorale: 'morale',
-            noRetaliation: 'retaliation',
-            extraRetaliations: 'retaliation',
             saveProficiency: 'd20',
             proficiency: 'd20',
         });
         expect(SYSTEM_EFFECT_OWNERSHIP.flags.advantage).toBeUndefined();
+        expect(SYSTEM_EFFECT_OWNERSHIP.flags.noRetaliation).toBeUndefined();
     });
 
     it('effectKindsOf lists only the owned keys of active modules', () => {

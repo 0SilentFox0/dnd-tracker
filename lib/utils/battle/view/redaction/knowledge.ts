@@ -1,6 +1,6 @@
 import { BattleActionType } from '@/lib/constants/battle';
 import { lineKey } from '@/lib/i18n/translate/text-ref';
-import { moduleVocab } from '@/lib/utils/rules/systems/vocab';
+import { actionTypeVocab } from '@/lib/utils/battle/action-types';
 import type { BattleAction, DamageStep } from '@/types/battle/actions';
 import type { LogLine } from '@/types/text';
 
@@ -24,7 +24,7 @@ export interface ObservedTrait {
 
 const AC_EVENT_TYPES: readonly string[] = [
     BattleActionType.ATTACK,
-    ...moduleVocab('actionTypes')
+    ...actionTypeVocab()
         .filter((e) => e.fx === 'attack')
         .map((e) => e.id),
 ];

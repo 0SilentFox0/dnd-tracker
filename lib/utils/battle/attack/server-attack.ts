@@ -5,6 +5,7 @@ import { dynamicTextRef, textRef } from '@/lib/i18n/translate/text-ref';
 import { isActive } from '@/lib/utils/abilities/engine/core/participants';
 import { applyRollUses } from '@/lib/utils/abilities/engine/core/run/usage';
 import type { ServerLabelType } from '@/lib/utils/battle/action-types';
+import { actionTypeVocab } from '@/lib/utils/battle/action-types';
 import {
     applyCriticalEffect,
     critFlavorOf,
@@ -29,7 +30,6 @@ import {
 import type { AttackRollResult } from '@/lib/utils/battle/types/attack';
 import { parseDiceLenient, rollGroups } from '@/lib/utils/common/dice';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import { moduleVocab } from '@/lib/utils/rules/systems/vocab';
 import type { BattleAttack } from '@/types/battle';
 import type { BattleAction } from '@/types/battle/actions';
 import type { TextRef } from '@/types/text';
@@ -52,7 +52,7 @@ const CORE_LABELS: Record<CoreLabel, { title: TextRef; noun: TextRef }> = {
 function labelsOf(label: ServerAttackLabel): { title: TextRef; noun: TextRef } {
     if (label in CORE_LABELS) return CORE_LABELS[label as CoreLabel];
 
-    const keys = moduleVocab('actionTypes').find((e) => e.id === label)?.label;
+    const keys = actionTypeVocab().find((e) => e.id === label)?.label;
 
     if (!keys) throw new Error(`no log label for server attack "${label}"`);
 

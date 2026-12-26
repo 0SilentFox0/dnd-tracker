@@ -15,21 +15,4 @@ export const RETALIATION_META = {
             'battle.result.retaliation': 'retaliationLog.result',
         },
     },
-    vocab: {
-        actionTypes: [
-            {
-                id: 'retaliation',
-                counter: true,
-                serverLabel: true,
-                fx: 'attack',
-                logged: true,
-                blockFlag: 'noRetaliation',
-                label: {
-                    title: 'retaliationLog.title',
-                    noun: 'retaliationLog.noun',
-                    result: 'retaliationLog.result',
-                },
-            },
-        ],
-    },
 } as const satisfies SystemMeta;

@@ -104,11 +104,13 @@
     "miss": "{title}: {attacker} → {target}: d20 {checkRoll}, промах{crit}",
     "second": "🎲 {noun}, {mode}: другий d20 = {value}",
     "titles": {
+      "retaliation": "Відсіч",
       "opportunity": "Атака можливості",
       "readied": "Підготовлена атака",
       "legendary": "Легендарна дія"
     },
     "nouns": {
+      "retaliation": "відсіч",
       "opportunity": "атака можливості",
       "readied": "підготовлена атака",
       "legendary": "легендарна атака"

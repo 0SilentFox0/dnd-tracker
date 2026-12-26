@@ -196,7 +196,7 @@ describe('useAttackWizard', () => {
                     retaliation: {
                         name: 'Гоблін',
                         damage: 4,
-                        resultKey: 'retaliationLog.result',
+                        resultKey: 'battleLog.offTurn.counterResult',
                     },
                 })
             )
