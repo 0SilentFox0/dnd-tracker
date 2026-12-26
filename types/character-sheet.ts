@@ -1,6 +1,5 @@
 import type { CharacterGoal } from './character-state';
 import type { CharacterToken } from './character-tokens';
-import type { ClassProgression } from './classes';
 import type { StoryChapter } from './scenario';
 import type { BookSpell } from './spells';
 
@@ -139,7 +138,6 @@ export interface CharacterSheet {
     magic?: { ability: AbilityKey; saveDC: number; attackBonus: number } | null;
     hitDice?: string | null;
     classTable?: string[];
-    classProgression?: ClassProgression[];
     pact?: { level: number; max: number; current: number } | null;
     slots?: { level: number; count: number; current: number }[];
     rest: SheetRest | null;

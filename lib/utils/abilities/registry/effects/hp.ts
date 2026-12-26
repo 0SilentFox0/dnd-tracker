@@ -82,6 +82,57 @@ function resistAbilityDamage(
     return { amount: finalDamage, perTurnSpent };
 }
 
+/** What the effect deals to one target before its resistances: rolled, forgone dice and falloff applied */
+function rawDamage(
+    input: EffectApplyInput<Of<'dealDamage'>>,
+    {
+        owner,
+        target,
+        index,
+    }: { owner: BattleParticipant; target: BattleParticipant; index: number }
+) {
+    const { ability, effect, ctx } = input;
+
+    const forgone =
+        ability.params?.sneakAttack && input.event.type === 'hit'
+            ? (input.event.cunningDice ?? 0)
+            : 0;
+
+    const hitEvent = input.event.type === 'hit' ? input.event : null;
+
+    const planned = forgoDice(effect.amount, forgone);
+
+    const doubleDice =
+        typeof planned === 'string' &&
+        critDoublesDice(ctx.rules, !!hitEvent?.crit);
+
+    const rolled = resolveAmount(doubleDice ? doubledDice(planned) : planned, {
+        owner,
+        target,
+        eventDamage: eventDamage(input.event),
+        spellRoll: eventSpellRoll(input.event),
+        rng: ctx.rng,
+        participants: input.participants,
+        rules: ctx.rules,
+    });
+
+    const lethal = isLethal(target, effect.killIfHpAtMost);
+
+    const amount = lethal
+        ? lethalAmount(target)
+        : effect.falloff
+          ? Math.floor(
+                (rolled *
+                    effect.falloff[
+                        Math.min(index, effect.falloff.length - 1)
+                    ]) /
+                    100
+            )
+          : rolled;
+
+    return { amount, lethal };
+}
+
 export function applyDealDamage(
     input: EffectApplyInput<Of<'dealDamage'>>
 ): EffectApplyResult {
@@ -108,45 +159,11 @@ export function applyDealDamage(
 
         let t = found;
 
-        const forgone =
-            ability.params?.sneakAttack && input.event.type === 'hit'
-                ? (input.event.cunningDice ?? 0)
-                : 0;
-
-        const hitEvent = input.event.type === 'hit' ? input.event : null;
-
-        const planned = forgoDice(effect.amount, forgone);
-
-        const doubleDice =
-            typeof planned === 'string' &&
-            critDoublesDice(ctx.rules, !!hitEvent?.crit);
-
-        const rolled = resolveAmount(
-            doubleDice ? doubledDice(planned) : planned,
-            {
-                owner,
-                target: t,
-                eventDamage: eventDamage(input.event),
-                spellRoll: eventSpellRoll(input.event),
-                rng: ctx.rng,
-                participants: input.participants,
-                rules: ctx.rules,
-            }
-        );
-
-        const lethal = isLethal(t, effect.killIfHpAtMost);
-
-        const amount = lethal
-            ? lethalAmount(t)
-            : effect.falloff
-              ? Math.floor(
-                    (rolled *
-                        effect.falloff[
-                            Math.min(index, effect.falloff.length - 1)
-                        ]) /
-                        100
-                )
-              : rolled;
+        const { amount, lethal } = rawDamage(input, {
+            owner,
+            target: t,
+            index,
+        });
 
         if (amount <= 0) continue;
 
@@ -184,7 +201,7 @@ export function applyDealDamage(
             after,
             amount: dealt,
             damageType,
-            crit: hitEvent?.crit,
+            crit: input.event.type === 'hit' ? input.event.crit : undefined,
             rules: ctx.rules,
             rng: ctx.rng,
             participants: ps,

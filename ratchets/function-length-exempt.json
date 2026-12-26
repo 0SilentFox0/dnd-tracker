@@ -255,7 +255,6 @@
     "lib/utils/abilities/engine/core/run-abilities.ts#runOwnerAbilities": 150,
     "lib/utils/abilities/registry/condition-describe.ts#describeCondition": 121,
     "lib/utils/abilities/registry/effects/heal.ts#applyHeal": 123,
-    "lib/utils/abilities/registry/effects/hp.ts#applyDealDamage": 133,
     "lib/utils/abilities/registry/effects/leave-map.ts#applyLeaveMap": 130,
     "lib/utils/abilities/registry/effects/push.ts#applyPush": 125,
     "lib/utils/abilities/registry/effects/static.ts#applyStatic": 152,
