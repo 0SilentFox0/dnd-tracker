@@ -1,11 +1,11 @@
 import { NextResponse } from 'next/server';
 
 import { getSessionUserId } from '@/lib/auth';
-import { API_ERRORS } from '@/lib/constants/api-errors';
+import { API_ERRORS, type ApiErrorKey } from '@/lib/constants/api-errors';
+import { CampaignRole } from '@/lib/constants/campaigns';
 import { prisma } from '@/lib/db';
 import { createClient } from '@/lib/supabase/server';
 import { errorResponse } from '@/lib/utils/api/api-response';
-import { isDmMember } from '@/lib/utils/api/is-dm';
 import type { Ruleset } from '@/lib/utils/rules';
 import { parseRules } from '@/lib/utils/rules/schema';
 
@@ -28,6 +28,8 @@ export interface AuthUserResult extends AuthResult {
 
 export interface CampaignAccessResult extends AuthResult {
     isDM: boolean;
+    /** The caller's own role. Who else is in the campaign is not here: DM ids come from `loadDmIds` */
+    role: string;
     campaign: {
         id: string;
         kind: string;
@@ -35,7 +37,6 @@ export interface CampaignAccessResult extends AuthResult {
         rules: Ruleset;
         allowPlayerEdit: boolean;
         demoOwnerId?: string | null;
-        members: Array<{ userId: string; role: string }>;
     };
 }
 
@@ -70,19 +71,9 @@ export async function requireAuthUser(): Promise<
     };
 }
 
-export async function requireCampaignAccess(
-    campaignId: string,
-    requireDM: boolean = false
-): Promise<CampaignAccessResult | NextResponse> {
-    const authResult = await requireAuth();
-
-    if (authResult instanceof NextResponse) {
-        return authResult;
-    }
-
-    const { userId } = authResult;
-
-    const campaign = await prisma.campaign.findUnique({
+/** The one read of a campaign together with the caller's own membership; `role` is absent for a stranger */
+export async function loadMembership(campaignId: string, userId: string) {
+    const row = await prisma.campaign.findUnique({
         where: { id: campaignId },
         select: {
             id: true,
@@ -98,36 +89,56 @@ export async function requireCampaignAccess(
         },
     });
 
-    if (!campaign) {
-        return errorResponse(API_ERRORS.CAMPAIGN_NOT_FOUND, 404);
+    if (!row) return null;
+
+    const { members, ...campaign } = row;
+
+    return { campaign, role: members[0]?.role };
+}
+
+/** Rules are parsed only for a caller who is let in */
+export const accessCampaign = ({
+    rules,
+    ...campaign
+}: NonNullable<
+    Awaited<ReturnType<typeof loadMembership>>
+>['campaign']): CampaignAccessResult['campaign'] => ({
+    ...campaign,
+    rules: parseRules(rules),
+});
+
+export async function membershipAccess(
+    campaignId: string,
+    userId: string,
+    { dmOnly, denied }: { dmOnly: boolean; denied: ApiErrorKey }
+): Promise<CampaignAccessResult | NextResponse> {
+    const found = await loadMembership(campaignId, userId);
+
+    if (!found) return errorResponse(API_ERRORS.CAMPAIGN_NOT_FOUND, 404);
+
+    const { role, campaign } = found;
+
+    const isDM = role === CampaignRole.DM;
+
+    if (!role || (dmOnly && !isDM)) return errorResponse(denied, 403);
+
+    return { userId, isDM, role, campaign: accessCampaign(campaign) };
+}
+
+export async function requireCampaignAccess(
+    campaignId: string,
+    requireDM: boolean = false
+): Promise<CampaignAccessResult | NextResponse> {
+    const authResult = await requireAuth();
+
+    if (authResult instanceof NextResponse) {
+        return authResult;
     }
 
-    if (campaign.members.length === 0) {
-        return errorResponse(API_ERRORS.FORBIDDEN, 403);
-    }
-
-    const isDM = isDmMember(campaign.members);
-
-    if (requireDM && !isDM) {
-        return errorResponse(API_ERRORS.FORBIDDEN, 403);
-    }
-
-    return {
-        ...authResult,
-        isDM,
-        campaign: {
-            id: campaign.id,
-            kind: campaign.kind,
-            maxLevel: campaign.maxLevel,
-            rules: parseRules(campaign.rules),
-            allowPlayerEdit: campaign.allowPlayerEdit,
-            demoOwnerId: campaign.demoOwnerId,
-            members: campaign.members.map((m) => ({
-                userId: m.userId,
-                role: m.role,
-            })),
-        },
-    };
+    return membershipAccess(campaignId, authResult.userId, {
+        dmOnly: requireDM,
+        denied: API_ERRORS.FORBIDDEN,
+    });
 }
 
 export async function requireDM(

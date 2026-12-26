@@ -1,6 +1,6 @@
-import { CampaignRole } from '@/lib/constants/campaigns';
 import { prisma } from '@/lib/db';
 import type { UtilityCastInput } from '@/lib/schemas/out-of-combat';
+import { loadDmIds } from '@/lib/server/battles/store/dm-ids';
 import type { CharacterGate } from '@/lib/server/characters/access';
 import { commitUtilityCast } from '@/lib/server/characters/core/utility-cast-commit';
 import { planUtilityCast } from '@/lib/server/characters/core/utility-cast-plan';
@@ -29,9 +29,9 @@ async function askDms(
     { access, character: { campaignId } }: CharacterGate,
     requestId: string
 ): Promise<void> {
-    const userIds = access.campaign.members
-        .filter((m) => m.role === CampaignRole.DM && m.userId !== access.userId)
-        .map((m) => m.userId);
+    const userIds = (await loadDmIds(campaignId)).filter(
+        (id) => id !== access.userId
+    );
 
     if (userIds.length === 0) return;
 

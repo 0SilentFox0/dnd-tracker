@@ -182,14 +182,14 @@ describe('api-auth', () => {
         it('гравець — доступ і дані кампанії', async () => {
             findCampaign.mockResolvedValue(campaign(CampaignRole.PLAYER));
 
-            expect(await requireCampaignAccess('c1')).toMatchObject({
+            const access = await requireCampaignAccess('c1');
+
+            expect(access).toMatchObject({
                 userId: 'u1',
-                campaign: {
-                    id: 'c1',
-                    maxLevel: 20,
-                    members: [{ userId: 'u1', role: CampaignRole.PLAYER }],
-                },
+                role: CampaignRole.PLAYER,
+                campaign: { id: 'c1', maxLevel: 20 },
             });
+            expect(access).not.toHaveProperty('campaign.members');
         });
     });
 

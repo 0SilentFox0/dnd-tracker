@@ -68,13 +68,14 @@ vi.mock('@/lib/utils/api/rate-limit', async (orig) => ({
 const access = (userId: string, role: 'dm' | 'player') =>
     ({
         userId,
+        role,
         isDM: role === 'dm',
         campaign: {
             id: 'camp',
             rules: DEFAULT_RULES,
             maxLevel: 20,
             allowPlayerEdit: true,
-            members: [{ userId, role }],
+            
         },
     }) as never;
 

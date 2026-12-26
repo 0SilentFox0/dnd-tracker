@@ -6,39 +6,30 @@ import { getCampaignId } from './state-common';
 
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { prisma } from '@/lib/db';
+import { CampaignRole } from '@/lib/constants/campaigns';
 import { ContentError } from '@/lib/server/content/errors';
-import type { CampaignAccessResult } from '@/lib/utils/api/api-auth';
+import {
+    accessCampaign,
+    type CampaignAccessResult,
+    loadMembership,
+} from '@/lib/utils/api/api-auth';
 import { requestDigest } from '@/lib/utils/battle/store/stable-json';
 import { jsonContent } from '@/lib/utils/common/json';
-import { parseRules } from '@/lib/utils/rules/schema';
 
 export async function dmAccess(
     caller: AssistantCaller
 ): Promise<CampaignAccessResult> {
     const campaignId = getCampaignId(caller);
 
-    const row = await prisma.campaign.findUnique({
-        where: { id: campaignId },
-        select: {
-            id: true,
-            kind: true,
-            maxLevel: true,
-            rules: true,
-            allowPlayerEdit: true,
-            members: {
-                where: { userId: caller.actor.userId },
-                select: { userId: true, role: true },
-            },
-        },
-    });
+    const found = await loadMembership(campaignId, caller.actor.userId);
 
-    if (!row) throw new ContentError(API_ERRORS.CAMPAIGN_NOT_FOUND, 404);
+    if (!found) throw new ContentError(API_ERRORS.CAMPAIGN_NOT_FOUND, 404);
 
     return {
         userId: caller.actor.userId,
         isDM: true,
-        campaign: { ...row, rules: parseRules(row.rules) },
+        role: found.role ?? CampaignRole.DM,
+        campaign: accessCampaign(found.campaign),
     };
 }
 

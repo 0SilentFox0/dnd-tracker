@@ -183,13 +183,13 @@ describe('PATCH /api/campaigns/[id]', () => {
         vi.mocked(apiAuth.requireDM).mockResolvedValue({
             userId: 'dm-1',
             isDM: false,
+            role: 'dm',
             campaign: {
                 kind: 'campaign',
                 rules: DEFAULT_RULES,
                 id: campaignId,
                 maxLevel: 20,
                 allowPlayerEdit: true,
-                members: [{ userId: 'dm-1', role: 'dm' }],
             },
         });
         vi.mocked(prisma.campaign.findUnique).mockResolvedValue({
@@ -254,13 +254,13 @@ describe('PATCH /api/campaigns/[id]', () => {
         vi.mocked(apiAuth.requireDM).mockResolvedValue({
             userId: 'dm-1',
             isDM: false,
+            role: 'dm',
             campaign: {
                 kind: 'campaign',
                 rules: DEFAULT_RULES,
                 id: 'c1',
                 maxLevel: 20,
                 allowPlayerEdit: true,
-                members: [{ userId: 'dm-1', role: 'dm' }],
             },
         });
         vi.mocked(prisma.campaign.update).mockResolvedValue({
@@ -290,13 +290,13 @@ describe('PATCH /api/campaigns/[id]', () => {
         vi.mocked(apiAuth.requireDM).mockResolvedValue({
             userId: 'dm-1',
             isDM: false,
+            role: 'dm',
             campaign: {
                 kind: 'campaign',
                 rules: DEFAULT_RULES,
                 id: 'c1',
                 maxLevel: 20,
                 allowPlayerEdit: true,
-                members: [{ userId: 'dm-1', role: 'dm' }],
             },
         });
         vi.mocked(prisma.campaign.update).mockResolvedValue({
@@ -325,13 +325,13 @@ describe('PATCH /api/campaigns/[id]', () => {
         vi.mocked(apiAuth.requireDM).mockResolvedValue({
             userId: 'dm-1',
             isDM: false,
+            role: 'dm',
             campaign: {
                 kind: 'campaign',
                 rules: DEFAULT_RULES,
                 id: 'c1',
                 maxLevel: 20,
                 allowPlayerEdit: true,
-                members: [{ userId: 'dm-1', role: 'dm' }],
             },
         });
         vi.mocked(prisma.campaign.update).mockResolvedValue({

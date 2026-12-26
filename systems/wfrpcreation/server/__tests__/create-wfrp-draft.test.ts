@@ -64,10 +64,9 @@ const db = vi.mocked(prisma, true);
 const campaign = {
     id: 'camp',
     rules: { advancement: {}, initiative: { heroMin: 5 }, edition: {} },
-    members: [{ userId: 'u1', role: 'player' }],
 } as never;
 
-const access = { userId: 'u1', isDM: false } as never;
+const access = { userId: 'u1', isDM: false, role: 'player' } as never;
 
 const body = (over: object = {}) =>
     new Request('http://x', {

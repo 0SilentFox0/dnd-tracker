@@ -85,8 +85,8 @@ export async function d6poolCampaign() {
             maxLevel: 20,
             rules,
             allowPlayerEdit: false,
-            members: [],
         },
+        role: 'dm',
     } satisfies CampaignAccessResult;
 
     const run = async (name: string, input: unknown, characterId = '') => {

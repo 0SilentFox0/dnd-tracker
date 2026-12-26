@@ -51,7 +51,8 @@ const h = vi.hoisted(() => ({
     $queryRaw: vi.fn(async () => [{ id: 'c' }]),
 }));
 
-vi.mock('@/lib/utils/api/api-auth', () => ({
+vi.mock('@/lib/utils/api/api-auth', async (original) => ({
+    ...(await original<object>()),
     requireDM: vi.fn(async () => new Response()),
     requireCampaignAccess: vi.fn(),
 }));

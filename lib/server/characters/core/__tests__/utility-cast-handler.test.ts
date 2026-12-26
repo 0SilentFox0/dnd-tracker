@@ -1,3 +1,4 @@
+import { NextResponse } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { castUtilityFor } from '../utility-cast-handler';
@@ -5,6 +6,7 @@ import { castUtilityFor } from '../utility-cast-handler';
 import '@/lib/test/install-systems';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CharacterLogKind } from '@/lib/constants/character-log';
+import { requireCharacterAccess } from '@/lib/server/characters/access';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
@@ -32,10 +34,56 @@ const targetFindMany = vi.fn();
 vi.mock('@/lib/db', () => ({
     prisma: {
         spell: { findFirst: (...a: unknown[]) => spellFindFirst(...a) },
-        character: { findMany: (...a: unknown[]) => targetFindMany(...a) },
+        character: {
+            findMany: (...a: unknown[]) => targetFindMany(...a),
+            findUnique: async () => ({
+                id: 'c',
+                name: 'Hero',
+                campaignId: 'camp',
+                controlledBy: 'u',
+                resources: {},
+                inventory: null,
+            }),
+        },
+        campaign: {
+            findUnique: (args: MembersQuery) => campaignQuery(args),
+        },
         $transaction: (fn: (t: unknown) => unknown) => fn(tx),
     },
 }));
+
+type MembersQuery = {
+    select: { members?: { where?: { userId?: string; role?: string } } };
+};
+
+const sessionUserId = vi.fn();
+
+vi.mock('@/lib/auth', () => ({ getSessionUserId: () => sessionUserId() }));
+
+const MEMBERS = [
+    { userId: 'dm', role: 'dm' },
+    { userId: 'u', role: 'player' },
+];
+
+/** Answers as the database does: only the members the query asks for */
+const campaignQuery = async ({ select }: MembersQuery) => {
+    const where = select.members?.where ?? {};
+
+    return {
+        id: 'camp',
+        kind: 'campaign',
+        maxLevel: 20,
+        rules: DEFAULT_RULES,
+        allowPlayerEdit: true,
+        demoOwnerId: null,
+        dmUserId: 'dm',
+        members: MEMBERS.filter(
+            (m) =>
+                (!where.userId || m.userId === where.userId) &&
+                (!where.role || m.role === where.role)
+        ),
+    };
+};
 
 const writeCharacterLog = vi.fn();
 
@@ -539,32 +587,20 @@ describe('castUtilityFor', () => {
         const askRow = () =>
             row({ level: 0, spellEffects: [{ kind: 'askDm' }] });
 
-        const askGate = (actor = 'u') =>
-            ({
-                access: {
-                    userId: actor,
-                    isDM: actor === 'dm',
-                    campaign: {
-                        rules: rulesOf(true),
-                        maxLevel: 20,
-                        members: [
-                            { userId: 'dm', role: 'dm' },
-                            { userId: 'u', role: 'player' },
-                        ],
-                    },
-                },
-                character: {
-                    id: 'c',
-                    name: 'Hero',
-                    campaignId: 'camp',
-                    resources: {},
-                },
-            }) as never;
+        const askGate = async (actor = 'u') => {
+            sessionUserId.mockResolvedValue(actor);
+
+            const gate = await requireCharacterAccess('camp', 'c');
+
+            if (gate instanceof NextResponse) throw new Error('refused');
+
+            return gate;
+        };
 
         it('writes a dm_request row with the question and notifies the DM', async () => {
             spellFindFirst.mockResolvedValue(askRow());
 
-            await castUtilityFor(askGate(), {
+            await castUtilityFor(await askGate(), {
                 spellId: 's1',
                 question: 'Trap?',
             });
@@ -591,7 +627,7 @@ describe('castUtilityFor', () => {
         it('does not notify when the DM casts', async () => {
             spellFindFirst.mockResolvedValue(askRow());
 
-            await castUtilityFor(askGate('dm'), { spellId: 's1' });
+            await castUtilityFor(await askGate('dm'), { spellId: 's1' });
 
             expect(writeCharacterLog.mock.calls[0][1][0].kind).toBe(
                 CharacterLogKind.DM_REQUEST

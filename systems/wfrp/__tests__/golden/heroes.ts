@@ -22,8 +22,8 @@ const accessOf = (rules: Ruleset, userId: string) => ({
         id: CAMPAIGN,
         maxLevel: 20,
         rules,
-        members: [{ userId, role: userId === DM ? 'dm' : 'player' }],
     },
+    role: userId === DM ? 'dm' : 'player',
 });
 
 /** `drafts.create` of the campaign's system, the way the draft route calls it */

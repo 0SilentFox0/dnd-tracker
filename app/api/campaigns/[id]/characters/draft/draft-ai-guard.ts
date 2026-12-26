@@ -30,16 +30,12 @@ export async function guardDraftAi(
         return errorResponse(API_ERRORS.DEMO_FEATURE_DISABLED, 403);
 
     if (!access.isDM) {
-        const role = access.campaign.members.find(
-            (m) => m.userId === access.userId
-        )?.role;
-
         const hasActive = await countActiveCharactersOf(
             campaignId,
             access.userId
         );
 
-        if (role !== CampaignRole.PLAYER || hasActive > 0)
+        if (access.role !== CampaignRole.PLAYER || hasActive > 0)
             return errorResponse(API_ERRORS.FORBIDDEN, 403);
     }
 

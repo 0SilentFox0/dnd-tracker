@@ -34,7 +34,8 @@ const h = vi.hoisted(() => ({
 vi.mock('@/lib/db', () => ({
     prisma: { ...h, $transaction: (fn: (db: typeof h) => unknown) => fn(h) },
 }));
-vi.mock('@/lib/utils/api/api-auth', () => ({
+vi.mock('@/lib/utils/api/api-auth', async (original) => ({
+    ...(await original<object>()),
     requireCampaignAccess: h.access,
     requireDM: h.access,
 }));

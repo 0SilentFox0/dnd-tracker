@@ -59,9 +59,6 @@ export async function createWfrpDraft(
     if (data.owner && !access.isDM)
         return errorResponse(API_ERRORS.DM_ONLY, 403);
 
-    const role =
-        campaign.members.find((m) => m.userId === access.userId)?.role ?? '';
-
     const ownDrafts = {
         campaignId,
         controlledBy: access.userId,
@@ -69,7 +66,7 @@ export async function createWfrpDraft(
     };
 
     const reject = (existing: number) =>
-        role !== CampaignRole.PLAYER
+        access.role !== CampaignRole.PLAYER
             ? API_ERRORS.DRAFT_PLAYERS_ONLY
             : existing > 0
               ? API_ERRORS.DRAFT_ALREADY_EXISTS

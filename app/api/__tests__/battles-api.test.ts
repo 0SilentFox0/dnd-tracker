@@ -69,13 +69,13 @@ describe('GET /api/campaigns/[id]/battles', () => {
         vi.mocked(apiAuth.requireDM).mockResolvedValue({
             userId: 'user-1',
             isDM: true,
+            role: 'dm',
             campaign: {
                 kind: 'campaign',
                 rules: DEFAULT_RULES,
                 id: 'c1',
                 maxLevel: 20,
                 allowPlayerEdit: true,
-                members: [{ userId: 'user-1', role: 'dm' }],
             },
         });
 
@@ -167,13 +167,13 @@ describe('POST /api/campaigns/[id]/battles', () => {
         vi.mocked(apiAuth.requireDM).mockResolvedValue({
             userId: 'dm-1',
             isDM: false,
+            role: 'dm',
             campaign: {
                 kind: 'campaign',
                 rules: DEFAULT_RULES,
                 id: 'c1',
                 maxLevel: 20,
                 allowPlayerEdit: true,
-                members: [{ userId: 'dm-1', role: 'dm' }],
             },
         });
 
@@ -200,13 +200,13 @@ describe('POST /api/campaigns/[id]/battles', () => {
         vi.mocked(apiAuth.requireDM).mockResolvedValue({
             userId: 'dm-1',
             isDM: false,
+            role: 'dm',
             campaign: {
                 kind: 'campaign',
                 rules: DEFAULT_RULES,
                 id: 'c1',
                 maxLevel: 20,
                 allowPlayerEdit: true,
-                members: [{ userId: 'dm-1', role: 'dm' }],
             },
         });
 

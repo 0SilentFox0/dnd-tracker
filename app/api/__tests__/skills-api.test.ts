@@ -69,13 +69,13 @@ describe('GET /api/campaigns/[id]/skills', () => {
         vi.mocked(apiAuth.requireCampaignAccess).mockResolvedValue({
             userId: 'user-1',
             isDM: false,
+            role: 'player',
             campaign: {
                 kind: 'campaign',
                 rules: DEFAULT_RULES,
                 id: 'c1',
                 maxLevel: 20,
                 allowPlayerEdit: true,
-                members: [{ userId: 'user-1', role: 'player' }],
             },
         });
 
@@ -136,13 +136,13 @@ describe('GET /api/campaigns/[id]/skills', () => {
         vi.mocked(apiAuth.requireCampaignAccess).mockResolvedValue({
             userId: 'user-1',
             isDM: false,
+            role: 'player',
             campaign: {
                 kind: 'campaign',
                 rules: DEFAULT_RULES,
                 id: 'c1',
                 maxLevel: 20,
                 allowPlayerEdit: true,
-                members: [{ userId: 'user-1', role: 'player' }],
             },
         });
         vi.mocked(prisma.skill.findMany).mockResolvedValue([]);
@@ -169,13 +169,13 @@ describe('GET /api/campaigns/[id]/skills', () => {
         vi.mocked(apiAuth.requireCampaignAccess).mockResolvedValue({
             userId: 'user-1',
             isDM: false,
+            role: 'player',
             campaign: {
                 kind: 'campaign',
                 id: 'c1',
                 maxLevel: 20,
                 rules: DEFAULT_RULES,
                 allowPlayerEdit: true,
-                members: [{ userId: 'user-1', role: 'player' }],
             },
         });
         vi.mocked(prisma.skill.findMany).mockResolvedValue([
@@ -252,13 +252,13 @@ describe('POST /api/campaigns/[id]/skills', () => {
         vi.mocked(apiAuth.requireDM).mockResolvedValue({
             userId: 'dm-1',
             isDM: false,
+            role: 'dm',
             campaign: {
                 kind: 'campaign',
                 rules: DEFAULT_RULES,
                 id: 'c1',
                 maxLevel: 20,
                 allowPlayerEdit: true,
-                members: [{ userId: 'dm-1', role: 'dm' }],
             },
         });
 
@@ -285,13 +285,13 @@ describe('POST /api/campaigns/[id]/skills', () => {
         vi.mocked(apiAuth.requireDM).mockResolvedValue({
             userId: 'dm-1',
             isDM: false,
+            role: 'dm',
             campaign: {
                 kind: 'campaign',
                 rules: DEFAULT_RULES,
                 id: 'c1',
                 maxLevel: 20,
                 allowPlayerEdit: true,
-                members: [{ userId: 'dm-1', role: 'dm' }],
             },
         });
 
@@ -424,13 +424,13 @@ describe('DELETE /api/campaigns/[id]/skills (delete all)', () => {
         vi.mocked(apiAuth.requireDM).mockResolvedValue({
             userId: 'dm-1',
             isDM: false,
+            role: 'dm',
             campaign: {
                 kind: 'campaign',
                 rules: DEFAULT_RULES,
                 id: 'c1',
                 maxLevel: 20,
                 allowPlayerEdit: true,
-                members: [{ userId: 'dm-1', role: 'dm' }],
             },
         });
         vi.mocked(prisma.skill.deleteMany).mockResolvedValue({ count: 5 });
@@ -486,13 +486,13 @@ describe('GET /api/campaigns/[id]/skills/[skillId]', () => {
         vi.mocked(apiAuth.requireCampaignAccess).mockResolvedValue({
             userId: 'user-1',
             isDM: false,
+            role: 'player',
             campaign: {
                 kind: 'campaign',
                 rules: DEFAULT_RULES,
                 id: 'c1',
                 maxLevel: 20,
                 allowPlayerEdit: true,
-                members: [{ userId: 'user-1', role: 'player' }],
             },
         });
         vi.mocked(prisma.skill.findFirst).mockResolvedValue(null);
@@ -518,13 +518,13 @@ describe('GET /api/campaigns/[id]/skills/[skillId]', () => {
         vi.mocked(apiAuth.requireCampaignAccess).mockResolvedValue({
             userId: 'user-1',
             isDM: false,
+            role: 'player',
             campaign: {
                 kind: 'campaign',
                 rules: DEFAULT_RULES,
                 id: 'c1',
                 maxLevel: 20,
                 allowPlayerEdit: true,
-                members: [{ userId: 'user-1', role: 'player' }],
             },
         });
         vi.mocked(prisma.skill.findFirst).mockResolvedValue(null);
@@ -546,13 +546,13 @@ describe('GET /api/campaigns/[id]/skills/[skillId]', () => {
         vi.mocked(apiAuth.requireCampaignAccess).mockResolvedValue({
             userId: 'user-1',
             isDM: false,
+            role: 'player',
             campaign: {
                 kind: 'campaign',
                 rules: DEFAULT_RULES,
                 id: 'c1',
                 maxLevel: 20,
                 allowPlayerEdit: true,
-                members: [{ userId: 'user-1', role: 'player' }],
             },
         });
 
@@ -642,13 +642,13 @@ describe('PATCH /api/campaigns/[id]/skills/[skillId]', () => {
         vi.mocked(apiAuth.requireDM).mockResolvedValue({
             userId: 'dm-1',
             isDM: false,
+            role: 'dm',
             campaign: {
                 kind: 'campaign',
                 rules: DEFAULT_RULES,
                 id: 'c1',
                 maxLevel: 20,
                 allowPlayerEdit: true,
-                members: [{ userId: 'dm-1', role: 'dm' }],
             },
         });
         vi.mocked(prisma.skill.findFirst).mockResolvedValue(null);
@@ -675,13 +675,13 @@ describe('PATCH /api/campaigns/[id]/skills/[skillId]', () => {
         vi.mocked(apiAuth.requireDM).mockResolvedValue({
             userId: 'dm-1',
             isDM: false,
+            role: 'dm',
             campaign: {
                 kind: 'campaign',
                 rules: DEFAULT_RULES,
                 id: 'c1',
                 maxLevel: 20,
                 allowPlayerEdit: true,
-                members: [{ userId: 'dm-1', role: 'dm' }],
             },
         });
 
@@ -787,13 +787,13 @@ describe('DELETE /api/campaigns/[id]/skills/[skillId]', () => {
         vi.mocked(apiAuth.requireDM).mockResolvedValue({
             userId: 'dm-1',
             isDM: false,
+            role: 'dm',
             campaign: {
                 kind: 'campaign',
                 rules: DEFAULT_RULES,
                 id: 'c1',
                 maxLevel: 20,
                 allowPlayerEdit: true,
-                members: [{ userId: 'dm-1', role: 'dm' }],
             },
         });
         vi.mocked(prisma.skill.findFirst).mockResolvedValue(null);
@@ -818,13 +818,13 @@ describe('DELETE /api/campaigns/[id]/skills/[skillId]', () => {
         vi.mocked(apiAuth.requireDM).mockResolvedValue({
             userId: 'dm-1',
             isDM: false,
+            role: 'dm',
             campaign: {
                 kind: 'campaign',
                 rules: DEFAULT_RULES,
                 id: 'c1',
                 maxLevel: 20,
                 allowPlayerEdit: true,
-                members: [{ userId: 'dm-1', role: 'dm' }],
             },
         });
         vi.mocked(prisma.skill.findFirst).mockResolvedValue({

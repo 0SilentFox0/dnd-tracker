@@ -1,4 +1,5 @@
 import { CampaignRole } from '@/lib/constants/campaigns';
+import { prisma } from '@/lib/db';
 
 /** Everybody who may be the owner of a DM's hero: the owner of the campaign and the members with the role of the DM */
 export const dmIdsOf = (campaign: {
@@ -12,3 +13,19 @@ export const dmIdsOf = (campaign: {
             .map((m) => m.userId),
     ]),
 ];
+
+/** The same, read for a caller that holds only the campaign id */
+export async function loadDmIds(campaignId: string): Promise<string[]> {
+    const campaign = await prisma.campaign.findUnique({
+        where: { id: campaignId },
+        select: {
+            dmUserId: true,
+            members: {
+                where: { role: CampaignRole.DM },
+                select: { userId: true, role: true },
+            },
+        },
+    });
+
+    return dmIdsOf(campaign ?? {});
+}
