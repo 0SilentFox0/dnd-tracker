@@ -190,7 +190,7 @@ describe('shared overlay compatibility', () => {
             )
         );
 
-        expect(Object.keys(translations)).toHaveLength(9409);
+        expect(Object.keys(translations)).toHaveLength(9411);
         expect(
             Object.keys(translations).filter((key) => !entries.has(key))
         ).toEqual([]);
