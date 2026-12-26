@@ -148,7 +148,13 @@ export function fireTrigger(
     )
         return none;
 
-    const once = ONCE_PER_TURN.has(kind);
+    // a slow that starts with the turn is not the zone's once-a-turn harm
+    const once =
+        ONCE_PER_TURN.has(kind) &&
+        !(
+            kind === 'onTurnStart' &&
+            trigger.effects.every((e) => e.kind === 'modifyStat')
+        );
 
     // enter, turn start and turn end share one key: a creature triggers a zone once per turn
     const key = `${src.hitKey}:${kind === 'onExit' ? 'out' : 'in'}`;

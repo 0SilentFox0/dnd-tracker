@@ -1177,7 +1177,7 @@
         "allies": "союзники",
         "all": "усі"
       },
-      "anchoredZone": "аура {radius} фт на цілі ({side}{excludeBearer, select, yes {, крім носія} other {}}) на {rounds}{hasEnter, select, yes {; вхід: {enter}} other {}}{hasTurnStart, select, yes {; початок ходу: {turnStart}} other {}}{endsOutside, select, yes {; закінчується, якщо хід починається поза аурою} other {}}{suppress, select, yes {; придушує магію всередині} other {}}",
+      "anchoredZone": "аура {radius} фт на цілі ({side}{excludeBearer, select, yes {, крім носія} other {}}) на {rounds}{hasEnter, select, yes {; вхід: {enter}} other {}}{hasTurnStart, select, yes {; початок ходу: {turnStart}} other {}}{hasTurnEnd, select, yes {; кінець ходу: {turnEnd}} other {}}{endsOutside, select, yes {; закінчується, якщо хід починається поза аурою} other {}}{suppress, select, yes {; придушує магію всередині} other {}}",
       "item": "предмет",
       "abilityMod": "модифікатор {ability} заклинача (мін. 1)",
       "hp": "{hp} HP",

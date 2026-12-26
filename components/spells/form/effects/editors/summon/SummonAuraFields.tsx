@@ -72,6 +72,17 @@ export function SummonAuraFields({
                             })
                         }
                     />
+                    <ZoneTriggerEditor
+                        value={aura.onTurnEnd}
+                        path={`${path}.aura.onTurnEnd`}
+                        label={t('aura.onTurnEnd')}
+                        onChange={(onTurnEnd) =>
+                            onChange({
+                                ...effect,
+                                aura: { ...aura, onTurnEnd },
+                            })
+                        }
+                    />
                 </>
             )}
         </>

@@ -55,6 +55,7 @@ export const AnchoredZoneSchema = z.object({
     excludeBearer: z.boolean().optional(),
     onEnter: ZoneTriggerSchema.optional(),
     onTurnStart: ZoneTriggerSchema.optional(),
+    onTurnEnd: ZoneTriggerSchema.optional(),
     suppress: z.literal('magic').optional(),
     endsWhenStartOutside: z.boolean().optional(),
     duration: DurationSchema,

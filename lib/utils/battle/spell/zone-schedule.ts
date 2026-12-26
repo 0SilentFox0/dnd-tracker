@@ -1,3 +1,4 @@
+import { anchorTurnEnd } from './anchored-zone';
 import { carryParticipants } from './zone-carry';
 import { fireZoneTrigger } from './zone-fire';
 import { zonesAt } from './zone-triggers';
@@ -139,7 +140,7 @@ export function zoneTurnEnd(
 
     const actor = findParticipant(ps, actorId);
 
-    if (!map?.spellZones || !actor) return { participants: ps, map, messages };
+    if (!actor) return { participants: ps, map, messages };
 
     for (const zoneId of zonesAt(map, actor)) {
         const trigger = map.spellZones?.[zoneId]?.onTurnEnd;
@@ -158,6 +159,13 @@ export function zoneTurnEnd(
         ps = fired.participants;
         map = fired.map ?? map;
         messages.push(...fired.messages);
+    }
+
+    if (map) {
+        const anchored = anchorTurnEnd(ps, actorId, { ...ctx, map });
+
+        ps = anchored.participants;
+        messages.push(...anchored.messages);
     }
 
     return { participants: ps, map, messages };

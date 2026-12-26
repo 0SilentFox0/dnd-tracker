@@ -12,6 +12,7 @@ import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modi
 import { applyRawDamage } from '@/lib/utils/abilities/engine/effects/hp';
 import { movementBudget } from '@/lib/utils/battle/grid/movement-budget';
 import { castSpell } from '@/lib/utils/battle/spell';
+import { zoneTurnEnd } from '@/lib/utils/battle/spell/zone-schedule';
 import { toCastableSpell } from '@/lib/utils/battle/spell/to-castable';
 import { advanceTurn } from '@/lib/utils/battle/turn/advance-turn';
 import { parseRules } from '@/lib/utils/rules/schema';
@@ -100,6 +101,7 @@ function table(...ps: BattleParticipant[]) {
                 currentRound: scene.round,
                 battleId: 'b',
                 diceRolls: [3, 3, 3, 3, 3, 3, 3, 3],
+                dice: { count: 3, sides: 8 },
                 attackRolls: [{ participantId: targets[0], roll: 18 }],
                 saveRolls: targets.map((participantId) => ({
                     participantId,
@@ -110,7 +112,7 @@ function table(...ps: BattleParticipant[]) {
             } as unknown as Parameters<typeof castSpell>[0])
                 .allParticipantsUpdated;
         },
-        next(rng: () => number = seq(0.05)) {
+        next(rng: () => number = seq(0.05), map: unknown = null) {
             const out = advanceTurn({
                 participants: list,
                 pending: [],
@@ -119,7 +121,7 @@ function table(...ps: BattleParticipant[]) {
                 >[0]['scene'],
                 rules,
                 rng,
-                map: null,
+                map: map as null,
             });
 
             list = out.participants;
@@ -279,5 +281,72 @@ describe('durations that name the caster turn', () => {
         expect([t.turn(), on()]).toEqual(['c', at === 'end']);
         t.next();
         expect(on()).toBe(false);
+    });
+});
+
+describe('auras that catch who ends a turn inside', () => {
+    const place = (p: BattleParticipant, x: number) => ({
+        ...p,
+        battleData: { ...p.battleData, position: { x, y: 0 } },
+    });
+
+    it.each(['spirit-guardians', 'conjure-woodland-beings'])(
+        '%s: who starts inside and leaves takes nothing, who ends inside rolls once',
+        (slug) => {
+            const t = table(place(mk('c'), 0), place(enemy('e'), 1));
+            const map = {
+                gridType: 'square',
+                cols: 40,
+                rows: 40,
+                blocked: [],
+                terrain: {},
+            } as unknown as Parameters<typeof zoneTurnEnd>[0]['map'];
+            const hp = () => t.of('e').combatStats.currentHp;
+            const end = () =>
+                t.set(
+                    zoneTurnEnd({
+                        map,
+                        participants: t.all(),
+                        actorId: 'e',
+                        round: 2,
+                        rng: seq(0.05),
+                        rules,
+                    }).participants
+                );
+
+            t.cast(slug, ['c']);
+            t.next(seq(0.05), map);
+            expect([t.turn(), hp()]).toEqual(['e', 100]);
+
+            if (slug === 'spirit-guardians')
+                expect(movementBudget(t.of('e'), rules)).toBe(3);
+
+            const inside = t.all();
+
+            t.set(inside.map((p) => (p.basicInfo.id === 'e' ? place(p, 30) : p)));
+            end();
+            expect(hp()).toBe(100);
+
+            t.set(inside);
+            end();
+            const hurt = hp();
+
+            expect(hurt).toBeLessThan(100);
+            end();
+            expect(hp()).toBe(hurt);
+        }
+    );
+
+    it('Flaming Sphere burns at the end of a turn, not at its start', () => {
+        const row = spells.find(
+            (s) => s.slug === 'srd-2024_flaming-sphere'
+        ) as unknown as {
+            spellEffects: { aura?: Record<string, unknown> }[];
+        };
+
+        expect(Object.keys(row.spellEffects[0].aura!)).toEqual(
+            expect.arrayContaining(['onEnter', 'onTurnEnd'])
+        );
+        expect(row.spellEffects[0].aura).not.toHaveProperty('onTurnStart');
     });
 });

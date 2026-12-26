@@ -78,6 +78,12 @@ export function AnchoredZoneEditor({
                 label={t('spellEffects.fields.anchoredZone.onTurnStart')}
                 onChange={(onTurnStart) => onChange({ ...effect, onTurnStart })}
             />
+            <ZoneTriggerEditor
+                value={effect.onTurnEnd}
+                path={`${path}.onTurnEnd`}
+                label={t('spellEffects.fields.anchoredZone.onTurnEnd')}
+                onChange={(onTurnEnd) => onChange({ ...effect, onTurnEnd })}
+            />
         </>
     );
 }

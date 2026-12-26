@@ -251,6 +251,59 @@ export function anchorTurnStart(
     return { participants: ps, messages };
 }
 
+export function anchorTurnEnd(
+    participants: BattleParticipant[],
+    targetId: string,
+    ctx: ZoneCtx
+): AnchorResult {
+    let ps = participants;
+
+    const messages: LogLine[] = [];
+
+    for (const anchor of anchorsOf(participants)) {
+        const target = findParticipant(ps, targetId);
+
+        const bearer = findParticipant(ps, anchor.bearerId);
+
+        const at = target?.battleData.position;
+
+        const bearerAt = bearer?.battleData.position;
+
+        if (
+            !anchor.state.onTurnEnd ||
+            !target ||
+            !bearer ||
+            !at ||
+            !bearerAt ||
+            !isOnMap(target) ||
+            !inRadius(
+                bearer,
+                bearerAt,
+                target,
+                at,
+                anchor.state.radiusFeet,
+                ctx.rules,
+                gridOf(ctx.map)
+            )
+        )
+            continue;
+
+        const fired = fireTrigger(
+            ps,
+            sourceOf(anchor),
+            anchor.state.onTurnEnd,
+            'onTurnEnd',
+            targetId,
+            ctx
+        );
+
+        ps = fired.participants;
+        messages.push(...fired.messages);
+    }
+
+    return { participants: ps, messages };
+}
+
 export function sweepOrphanedAnchored(
     ps: BattleParticipant[]
 ): BattleParticipant[] {

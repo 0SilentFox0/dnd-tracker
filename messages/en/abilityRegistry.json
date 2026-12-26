@@ -1177,7 +1177,7 @@
         "allies": "allies",
         "all": "everyone"
       },
-      "anchoredZone": "aura {radius} ft on the target ({side}{excludeBearer, select, yes {, except the bearer} other {}}) for {rounds}{hasEnter, select, yes {; on enter: {enter}} other {}}{hasTurnStart, select, yes {; turn start: {turnStart}} other {}}{endsOutside, select, yes {; ends if the turn starts outside the aura} other {}}{suppress, select, yes {; suppresses magic inside} other {}}",
+      "anchoredZone": "aura {radius} ft on the target ({side}{excludeBearer, select, yes {, except the bearer} other {}}) for {rounds}{hasEnter, select, yes {; on enter: {enter}} other {}}{hasTurnStart, select, yes {; turn start: {turnStart}} other {}}{hasTurnEnd, select, yes {; turn end: {turnEnd}} other {}}{endsOutside, select, yes {; ends if the turn starts outside the aura} other {}}{suppress, select, yes {; suppresses magic inside} other {}}",
       "item": "object",
       "abilityMod": "the caster's {ability} modifier (min 1)",
       "hp": "{hp} HP",

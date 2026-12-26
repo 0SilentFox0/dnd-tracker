@@ -1,4 +1,5 @@
 import type { AbilityKey } from '@/lib/constants/abilities';
+import type { ParticipantSide } from '@/lib/constants/battle';
 import {
     type MAZE_DIFFICULTIES,
     type MAZE_MARK_SYMBOLS,
@@ -225,6 +226,7 @@ export interface AnchoredZoneState {
     excludeBearer?: boolean;
     onEnter?: ZoneTrigger;
     onTurnStart?: ZoneTrigger;
+    onTurnEnd?: ZoneTrigger;
     endsWhenStartOutside?: boolean;
     suppress?: 'magic';
     attackBonus?: number;
@@ -259,6 +261,8 @@ export interface SpellSensor {
 
 export interface SpellZoneRuntime {
     casterId: string;
+    /** Only in what a player gets: the side of a caster the party does not see */
+    casterSide?: ParticipantSide;
     spellId: string;
     spellName: string;
     dc?: number;

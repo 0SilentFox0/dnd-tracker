@@ -141,7 +141,8 @@ export const GRANT_DESCRIBERS: SpellDescribers<
             auraRadius: effect.aura?.radiusFeet ?? 0,
             auraAttack: yn(
                 effect.aura?.onEnter?.attack ||
-                    effect.aura?.onTurnStart?.attack
+                    effect.aura?.onTurnStart?.attack ||
+                    effect.aura?.onTurnEnd?.attack
             ),
         }),
     ],
@@ -162,6 +163,10 @@ export const GRANT_DESCRIBERS: SpellDescribers<
             hasTurnStart: yn(effect.onTurnStart),
             turnStart: effect.onTurnStart
                 ? list(effect.onTurnStart.effects, describe)
+                : '',
+            hasTurnEnd: yn(effect.onTurnEnd),
+            turnEnd: effect.onTurnEnd
+                ? list(effect.onTurnEnd.effects, describe)
                 : '',
             endsOutside: yn(effect.endsWhenStartOutside),
             suppress: yn(effect.suppress),

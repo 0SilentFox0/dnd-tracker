@@ -51,6 +51,7 @@ export const SummonInlineSchema = z.object({
             side: z.enum(['enemies', 'allies', 'all']),
             onEnter: ZoneTriggerSchema.optional(),
             onTurnStart: ZoneTriggerSchema.optional(),
+            onTurnEnd: ZoneTriggerSchema.optional(),
         })
         .optional(),
     duration: DurationSchema,

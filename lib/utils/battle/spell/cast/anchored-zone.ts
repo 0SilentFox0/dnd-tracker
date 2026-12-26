@@ -104,6 +104,9 @@ export function applyAnchoredZones({
                         ...(effect.onTurnStart && {
                             onTurnStart: effect.onTurnStart,
                         }),
+                        ...(effect.onTurnEnd && {
+                            onTurnEnd: effect.onTurnEnd,
+                        }),
                         ...(effect.suppress && { suppress: effect.suppress }),
                         ...(effect.endsWhenStartOutside && {
                             endsWhenStartOutside: true,

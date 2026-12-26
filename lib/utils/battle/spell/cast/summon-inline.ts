@@ -83,7 +83,10 @@ export function inlineSummonRequests({
             side: e.aura.side,
             ...(e.aura.onEnter && { onEnter: e.aura.onEnter }),
             ...(e.aura.onTurnStart && { onTurnStart: e.aura.onTurnStart }),
-            ...(e.aura.onEnter?.attack || e.aura.onTurnStart?.attack
+            ...(e.aura.onTurnEnd && { onTurnEnd: e.aura.onTurnEnd }),
+            ...(e.aura.onEnter?.attack ||
+            e.aura.onTurnStart?.attack ||
+            e.aura.onTurnEnd?.attack
                 ? { attackBonus: spellAttackBonus(caster, rules) }
                 : {}),
         };

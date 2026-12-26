@@ -133,6 +133,7 @@
         "endsWhenStartOutside": "Закінчується, якщо хід починається поза аурою",
         "onEnter": "Тригер входу",
         "onTurnStart": "Тригер початку ходу",
+        "onTurnEnd": "Тригер кінця ходу",
         "suppress": "Придушує магію всередині"
       },
       "summonInline": {
@@ -162,7 +163,8 @@
           "radiusFeet": "Радіус (фути)",
           "side": "Діє на",
           "onEnter": "Тригер входу",
-          "onTurnStart": "Тригер початку ходу"
+          "onTurnStart": "Тригер початку ходу",
+          "onTurnEnd": "Тригер кінця ходу"
         },
         "multiattack": "Атак за дію",
         "scalingHeading": "Масштаб зі слотом (формули)",
