@@ -25,3 +25,9 @@ export const hasCheck = (effects: readonly { kind: string }[]): boolean =>
     effects.some(
         (e) => e.kind === 'check' || hasCheck(nestedEffects(e) ?? [])
     );
+
+export const hasStrikeBack = (effects: readonly { kind: string }[]): boolean =>
+    effects.some(
+        (e) =>
+            e.kind === 'strikeBack' || hasStrikeBack(nestedEffects(e) ?? [])
+    );

@@ -66,10 +66,12 @@ describe('editor helpers', () => {
             'wfrpCastMod',
         ]);
         expect(allowedEffectKinds({ event: 'turnStart' })).toEqual(
-            KINDS.filter((k) => k !== 'summon' && k !== 'maneuver')
+            KINDS.filter(
+                (k) => k !== 'summon' && k !== 'maneuver' && k !== 'strikeBack'
+            )
         );
         expect(allowedEffectKinds({ event: 'action' })).toEqual(
-            KINDS.filter((k) => k !== 'forcedAction')
+            KINDS.filter((k) => k !== 'forcedAction' && k !== 'strikeBack')
         );
     });
 

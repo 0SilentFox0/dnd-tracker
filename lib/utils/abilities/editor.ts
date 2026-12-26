@@ -19,7 +19,11 @@ import {
     type TriggerEvent,
 } from '@/lib/utils/abilities/schema';
 import { allowsCheck } from '@/lib/utils/abilities/schema/effects/check-triggers';
-import { hasCheck } from '@/lib/utils/abilities/schema/effects/nested-effects';
+import {
+    hasCheck,
+    hasStrikeBack,
+} from '@/lib/utils/abilities/schema/effects/nested-effects';
+import { allowsStrikeBack } from '@/lib/utils/abilities/schema/effects/strike-back-triggers';
 import {
     PASSIVE_TARGETS,
     STAT_KEYS,
@@ -73,7 +77,8 @@ export function allowedEffectKinds(trigger: Trigger): EffectKind[] {
     const kinds = ALL_KINDS.filter(
         (k) =>
             (k !== 'forcedAction' || trigger.event === 'turnStart') &&
-            (k !== 'check' || allowsCheck(trigger))
+            (k !== 'check' || allowsCheck(trigger)) &&
+            (k !== 'strikeBack' || allowsStrikeBack(trigger))
     );
 
     return trigger.event === 'bonusAction' || trigger.event === 'action'
@@ -171,6 +176,7 @@ const BASE_DEFAULTS: {
         success: [{ kind: 'heal', amount: '1d4' }],
     },
     extraTurn: {},
+    strikeBack: { usesReaction: true },
     forcedAction: { action: 'flee' },
     breakConcentration: {},
     randomOf: {
@@ -292,15 +298,29 @@ export function newTrigger(event: TriggerEvent): Trigger {
     }
 }
 
+// an attack starts "before", where neither a check nor a strike back can run
+function triggerFor(event: TriggerEvent, ability: Ability): Trigger {
+    const trigger = newTrigger(event);
+
+    const strikes = hasStrikeBack(ability.effects);
+
+    if (trigger.event === 'attack' && (strikes || hasCheck(ability.effects)))
+        return {
+            ...trigger,
+            phase: 'after',
+            ...(strikes && { role: 'target' }),
+        };
+
+    return strikes && (trigger.event === 'hit' || trigger.event === 'miss')
+        ? { ...trigger, role: 'target' }
+        : trigger;
+}
+
 export function changeTriggerEvent(
     ability: Ability,
     event: TriggerEvent
 ): Ability {
-    let trigger = newTrigger(event);
-
-    // an attack starts "before", where a check cannot run
-    if (trigger.event === 'attack' && hasCheck(ability.effects))
-        trigger = { ...trigger, phase: 'after' };
+    const trigger = triggerFor(event, ability);
 
     const { limits, maxTargets, targetSide, stackable, maxStacks, ...rest } =
         ability;

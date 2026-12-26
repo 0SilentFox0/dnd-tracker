@@ -7,6 +7,7 @@ import {
     TIMED_STATS,
 } from './effects';
 import { nestedEffects } from './nested-effects';
+import { allowsStrikeBack } from './strike-back-triggers';
 
 import type { ErrorParams } from '@/lib/constants/api-errors';
 import {
@@ -105,6 +106,9 @@ function triggeredEffectIssues(
             params: { stat: effect.stat },
         });
     }
+
+    if ((effect as AnyEffect).kind === 'strikeBack' && !allowsStrikeBack(trigger))
+        issues.push({ message: 'abilities.validation.strikeBackTrigger' });
 
     if (effect.kind === 'forcedAction' && trigger.event !== 'turnStart')
         issues.push({ message: 'abilities.validation.forcedActionTurnStart' });

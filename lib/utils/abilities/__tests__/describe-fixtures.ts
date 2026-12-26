@@ -26,7 +26,7 @@ const duration = { rounds: 2 };
 const BASE_EFFECTS: Record<
     Exclude<
         EffectKind,
-        'help' | 'push' | SystemEffect['kind'] | 'check' | 'extraTurn'
+        'help' | 'push' | SystemEffect['kind'] | 'check' | 'extraTurn' | 'strikeBack'
     >,
     Effect
 > = {
@@ -402,6 +402,7 @@ export const EFFECT_FIXTURES: Effect[] = [
             failure: [{ kind: 'heal', amount: 1 }],
         },
         { kind: 'extraTurn' },
+        { kind: 'strikeBack', usesReaction: true },
     ] as unknown as Effect[]),
 ];
 
@@ -415,7 +416,9 @@ const effectAbility = (e: Effect, i: number): Ability => ({
             ? { event: 'passive' }
             : e.kind === 'forcedAction'
               ? { event: 'turnStart' }
-              : { event: 'action' },
+              : e.kind === 'strikeBack'
+                ? { event: 'hit', role: 'target' }
+                : { event: 'action' },
     effects: [e],
 });
 

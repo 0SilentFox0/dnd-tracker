@@ -254,6 +254,12 @@
     },
     "extraTurn": {
       "label": "Extra turn"
+    },
+    "strikeBack": {
+      "label": "Strike back",
+      "fields": {
+        "usesReaction": "Uses the reaction"
+      }
     }
   },
   "triggers": {
@@ -1008,7 +1014,8 @@
       "tallyBanish": "banished from the map",
       "emitLight": "sheds bright light {bright} ft and dim light {dim} ft further",
       "check": "check {dice}{hasBonus, select, yes { + {bonus}} other {}} ≥ {atLeast}{hasSuccess, select, yes {; success: {success}} other {}}{hasFailure, select, yes {; failure: {failure}} other {}}",
-      "extraTurn": "extra turn"
+      "extraTurn": "extra turn",
+      "strikeBack": "strikes back{usesReaction, select, yes { (reaction)} other {}}"
     },
     "flags": {
       "sense": "{sense} {range} ft",

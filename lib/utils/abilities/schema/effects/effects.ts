@@ -173,8 +173,16 @@ const ExtraTurnSchema = z.object({
     ...target,
 });
 
+const StrikeBackSchema = z.object({
+    kind: z.literal('strikeBack'),
+    usesReaction: z.boolean(),
+});
+
 /** Kinds of abilities only: a spell has no such effect at its top level */
-export const ABILITY_ONLY_EFFECTS = [ExtraTurnSchema] as const;
+export const ABILITY_ONLY_EFFECTS = [
+    ExtraTurnSchema,
+    StrikeBackSchema,
+] as const;
 
 export const StaticEffectSchema = z.discriminatedUnion('kind', [
     ModifyStatSchema,
@@ -267,7 +275,12 @@ export type CheckEffect = z.infer<typeof CheckSchema>;
 export type ExtraTurnEffect = z.infer<typeof ExtraTurnSchema>;
 
 /** Kinds a spell never holds at its top level; `Effect` stays spell-compatible */
-export type AbilityOnlyEffect = CheckEffect | ExtraTurnEffect;
+export type StrikeBackEffect = z.infer<typeof StrikeBackSchema>;
+
+export type AbilityOnlyEffect =
+    | CheckEffect
+    | ExtraTurnEffect
+    | StrikeBackEffect;
 
 export type AnyEffect = Effect | SystemEffect | AbilityOnlyEffect;
 
