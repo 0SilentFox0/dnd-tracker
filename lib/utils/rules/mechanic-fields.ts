@@ -6,6 +6,9 @@ const FORBIDDEN_KEYS = ['perform', 'save', 'saveEnds'];
 
 const FORBIDDEN_KINDS = ['randomOf', 'repeatSave'];
 
+// no rest behind a mechanic, and only granted abilities hear their effect expire
+const FORBIDDEN_EVENTS = ['rest', 'effectExpired'];
+
 const FORBIDDEN_LIMITS = [
     'pool',
     'perRest',
@@ -28,7 +31,7 @@ export function isForbiddenInMechanic(node: unknown): boolean {
 
     return (
         isScale(node) ||
-        node.event === 'rest' ||
+        FORBIDDEN_EVENTS.includes(node.event as string) ||
         FORBIDDEN_KINDS.includes(node.kind as string) ||
         FORBIDDEN_KEYS.some((key) => node[key] !== undefined) ||
         hasForbiddenLimit(node.limits) ||

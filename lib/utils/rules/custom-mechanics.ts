@@ -10,7 +10,6 @@ export const CustomMechanicSchema = z
     .object({
         id: z.string().regex(/^[a-z0-9-]{1,40}$/),
         name: z.string().trim().min(1).max(60),
-        description: z.string().max(2000).optional(),
         enabled: z.boolean(),
         appliesTo: z.enum(['all', 'heroes', 'units']),
         ability: AbilitySchema,

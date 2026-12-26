@@ -211,6 +211,7 @@
     "sizeRange": "Set at least one size bound; min must not exceed max",
     "weaponQualityEmpty": "Set at least one of qualities, damage, ignore AP or magical",
     "checkEmpty": "A check needs an effect in \"Success\" or \"Failure\"",
+    "checkDice": "From 1 to 100 dice, up to d1000",
     "checkTrigger": "A check is not available for this trigger: the action would wait for its result",
     "checkAutoOnly": "At the end of a turn or round only \"Auto at once\" is available",
     "checkSummon": "Summoning is not available inside a check"

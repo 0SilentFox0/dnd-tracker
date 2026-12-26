@@ -215,10 +215,20 @@ export const WhenSchema = z.object({
     ...target,
 });
 
+// the limits of a hand-entered roll in `checkRollSchema`
+function canBeEntered(dice: string): boolean {
+    const [count, size] = dice.split(/[d+-]/).map(Number);
+
+    return count >= 1 && count <= 100 && size >= 1 && size <= 1000;
+}
+
 export const CheckSchema = z
     .object({
         kind: z.literal('check'),
-        dice: z.string().regex(DICE_RE),
+        dice: z
+            .string()
+            .regex(DICE_RE)
+            .refine(canBeEntered, 'abilities.validation.checkDice'),
         bonus: FlatSchema.optional(),
         atLeast: FlatSchema,
         success: z.array(NonRandomEffectSchema).max(4),

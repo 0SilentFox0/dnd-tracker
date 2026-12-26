@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
@@ -5,6 +7,7 @@ import { TRIGGER_REGISTRY } from '@/lib/utils/abilities/registry/triggers';
 import type { Ability } from '@/lib/utils/abilities/schema';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { CustomMechanic } from '@/lib/utils/rules/custom-mechanics';
+import { isForbiddenInMechanic } from '@/lib/utils/rules/mechanic-fields';
 import {
     previewMechanic,
     previewOdds,
@@ -59,7 +62,6 @@ const TRIGGERS: Ability['trigger'][] = [
     { event: 'kill', role: 'killerSide' },
     { event: 'kill', role: 'victimSide' },
     { event: 'lethalDamage' },
-    { event: 'effectExpired' },
     {
         event: 'spellCast',
         phase: 'after',
@@ -77,15 +79,54 @@ const TRIGGERS: Ability['trigger'][] = [
     { event: 'action' },
 ] as Ability['trigger'][];
 
+const allowedEvents = () =>
+    Object.keys(TRIGGER_REGISTRY).filter(
+        (event) => event !== 'passive' && !isForbiddenInMechanic({ event })
+    );
+
+/** Sources whose events reach the abilities a participant holds; grant expiry runs granted ones only */
+function emitterSources(): string {
+    const roots = [
+        'lib/utils/battle',
+        'lib/utils/abilities/engine',
+        'lib/server/battles',
+        'systems',
+    ];
+
+    return roots
+        .flatMap((root) =>
+            readdirSync(root, { recursive: true, encoding: 'utf8' })
+                .filter(
+                    (file) =>
+                        /\.ts$/.test(file) &&
+                        !file.includes('__tests__') &&
+                        !file.endsWith('grant-expiry.ts')
+                )
+                .map((file) => readFileSync(join(root, file), 'utf8'))
+        )
+        .join('\n');
+}
+
 describe('previewMechanic', () => {
+    it('offers no trigger the battle never sends to a mechanic', () => {
+        const sources = emitterSources();
+
+        // the player starts it by hand, there is no event to emit
+        const silent = allowedEvents().filter(
+            (event) =>
+                event !== 'bonusAction' &&
+                !sources.includes(`type: '${event}'`)
+        );
+
+        expect(silent).toEqual([]);
+    });
+
     it('covers every trigger a mechanic may have', () => {
         const covered = new Set(TRIGGERS.map((t) => t.event));
 
-        const allowed = Object.keys(TRIGGER_REGISTRY).filter(
-            (e) => e !== 'rest' && e !== 'passive'
+        expect(allowedEvents().filter((e) => !covered.has(e as never))).toEqual(
+            []
         );
-
-        expect(allowed.filter((e) => !covered.has(e as never))).toEqual([]);
     });
 
     it.each(TRIGGERS.map((t) => [JSON.stringify(t), t] as const))(

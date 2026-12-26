@@ -68,6 +68,7 @@ describe('customMechanics section', () => {
         ['uses per rest', { limits: { perRest: { rest: 'long', uses: 1 } } }],
         ['a hidden chance', { limits: { chance: 50 } }],
         ['a save', { save: { ability: 'wisdom', dc: 10 } }],
+        ['the effect expiry trigger', { trigger: { event: 'effectExpired' } }],
         [
             'a class column',
             {
@@ -104,5 +105,38 @@ describe('customMechanics section', () => {
         expect(
             errorsOf([mechanic('one', {}, { limits: { perRound: 1 } })])
         ).toEqual([]);
+    });
+
+    const checkOf = (dice: string) => ({
+        effects: [
+            {
+                kind: 'check',
+                dice,
+                atLeast: 5,
+                success: [{ kind: 'note', text: 'x' }],
+            },
+        ],
+    });
+
+    it.each(['101d6', '1d1001', '0d6', '2d0'])(
+        'rejects check dice %s nobody can enter',
+        (dice) => {
+            expect(errorsOf([mechanic('one', {}, checkOf(dice))])).toContain(
+                'abilities.validation.checkDice'
+            );
+        }
+    );
+
+    it('accepts the largest dice that can be entered', () => {
+        expect(errorsOf([mechanic('one', {}, checkOf('100d1000'))])).toEqual([]);
+    });
+
+    it('drops a description stored by an earlier build', () => {
+        const [kept] = parseRules(
+            stored([mechanic('one', { description: 'old' })])
+        ).customMechanics.list;
+
+        expect(kept.id).toBe('one');
+        expect(kept).not.toHaveProperty('description');
     });
 });
