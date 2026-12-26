@@ -149,15 +149,14 @@ export function placeWatermill(g: GenCtx): void {
     }
 }
 
-export function placeWindmill(g: GenCtx): void {
-    const { M, rr, R, cx, cy } = g;
-
-    if (M.river && R() >= 0.4) return;
+/** A windmill on free ground, `min` to `max` from the centre */
+export function windmillBetween(g: GenCtx, min: number, max: number): void {
+    const { M, rr, cx, cy } = g;
 
     for (let t = 0; t < 60; t++) {
         const a = rr(0, TAU);
 
-        const d = rr(180, 380);
+        const d = rr(min, max);
 
         const x = cx + Math.cos(a) * d;
 
@@ -169,4 +168,10 @@ export function placeWindmill(g: GenCtx): void {
         M.decor.push({ id: g.id(), t: 'windmill', x, y, a: rr(0, TAU) });
         break;
     }
+}
+
+export function placeWindmill(g: GenCtx): void {
+    if (g.M.river && g.R() >= 0.4) return;
+
+    windmillBetween(g, 180, 380);
 }

@@ -1,6 +1,6 @@
 import { beforeAdvanceHooks, runTurnHooks } from './hooks';
 import { runAdvanceTurnLoop } from './run-advance-turn-loop';
-import { endTurnOf, turnEndAction } from './turn-ending';
+import { endTurnOf, turnEndAction, turnLogAction } from './turn-ending';
 import { applyVictoryCompletion } from './turn-helpers';
 import { resetTurnState } from './turn-state';
 
@@ -13,7 +13,6 @@ import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
 import { resetUsage } from '@/lib/utils/abilities/engine/core/usage';
 import { removeEffects } from '@/lib/utils/battle/conditions/query';
 import { pruneExpiredMapEffects } from '@/lib/utils/battle/fog/sensors';
-import { logFields } from '@/lib/utils/battle/log/lines';
 import { actionsPerTurnPool } from '@/lib/utils/battle/participant/helpers';
 import {
     dropBattleFlag,
@@ -349,26 +348,12 @@ function passTurn(
     };
 }
 
-function extraTurnAction(
+const extraTurnAction = (
     p: BattleParticipant,
     scene: BattleSceneState
-): BattleAction {
-    return {
-        id: `extra-turn-${p.basicInfo.id}-${Date.now()}`,
-        battleId: scene.id,
-        round: scene.round,
+): BattleAction =>
+    turnLogAction(p, scene, {
+        id: 'extra-turn',
         actionIndex: scene.eventSeq,
-        timestamp: new Date(),
-        actorId: p.basicInfo.id,
-        actorName: p.basicInfo.name,
-        actorSide: p.basicInfo.side,
-        actionType: 'ability',
-        targets: [],
-        actionDetails: {},
-        ...logFields(
-            textRef('battleLog.turn.extraTurn', { name: p.basicInfo.name })
-        ),
-        hpChanges: [],
-        isCancelled: false,
-    };
-}
+        lines: textRef('battleLog.turn.extraTurn', { name: p.basicInfo.name }),
+    });

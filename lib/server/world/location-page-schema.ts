@@ -12,23 +12,11 @@ import {
 } from '@/lib/constants/world';
 import { LOCATION_TEMPLATE_KEYS } from '@/lib/constants/world-location-templates';
 import { urlField } from '@/lib/schemas/common';
-import { richDocSchemaWith, shortImageText } from '@/lib/schemas/scenario';
-import { isHostedOnProjectStorage } from '@/lib/utils/common/image-url';
-
-// unlike scenario images, location images have no media id: the src itself is the reference
-const locationImageOk = (attrs: Record<string, unknown> | undefined) => {
-    const { src, alt, caption } = attrs ?? {};
-
-    return (
-        typeof src === 'string' &&
-        isHostedOnProjectStorage(src) &&
-        shortImageText(alt) &&
-        shortImageText(caption)
-    );
-};
+import { richDocSchemaWith } from '@/lib/schemas/scenario';
+import { hostedImageOk } from '@/lib/server/profiles/profile-schema';
 
 const richDocSchema = richDocSchemaWith(
-    locationImageOk,
+    hostedImageOk,
     'world.validation.locationImage'
 );
 

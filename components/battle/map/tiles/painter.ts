@@ -3,6 +3,7 @@ import type { GridWindow } from '@/lib/utils/battle/grid';
 import { CHUNK_SIDE, chunkKey } from '@/lib/utils/battle/map-storage/chunk-key';
 import { edgeMask } from '@/lib/utils/battle/tiles/autotile';
 import type { TileLayerChunks } from '@/lib/utils/battle/tiles/derive';
+import { tileAt } from '@/lib/utils/battle/tiles/edit';
 import type { TileLayer } from '@/lib/utils/battle/tiles/types';
 import { variantFor } from '@/lib/utils/battle/tiles/variant';
 
@@ -21,23 +22,6 @@ const LAYER_ORDER: readonly TileLayer[] = [
     'edge-art',
     'objects',
 ];
-
-function tileAt(
-    chunks: TileLayerChunks,
-    layer: TileLayer,
-    x: number,
-    y: number
-): number {
-    if (x < 0 || y < 0) return 0;
-
-    const cx = Math.floor(x / CHUNK_SIDE);
-
-    const cy = Math.floor(y / CHUNK_SIDE);
-
-    const chunk = chunks[layer]?.[chunkKey(cx, cy)];
-
-    return chunk?.[(y % CHUNK_SIDE) * CHUNK_SIDE + (x % CHUNK_SIDE)] ?? 0;
-}
 
 function variantImage(
     seed: string,

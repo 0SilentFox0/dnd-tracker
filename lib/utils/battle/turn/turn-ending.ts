@@ -171,16 +171,17 @@ function settleEndSaves(
     return { participants, messages };
 }
 
-export function turnEndAction(
+/** A row of the log about the turn of `p`, with no targets and no changes of hit points */
+export function turnLogAction(
     p: BattleParticipant,
     scene: BattleSceneState,
-    messages: LogLine[]
+    row: { id: string; actionIndex: number; lines: LogLine | LogLine[] }
 ): BattleAction {
     return {
-        id: `triggers-turn-end-${p.basicInfo.id}-${Date.now()}`,
+        id: `${row.id}-${p.basicInfo.id}-${Date.now()}`,
         battleId: scene.id,
         round: scene.round,
-        actionIndex: 0,
+        actionIndex: row.actionIndex,
         timestamp: new Date(),
         actorId: p.basicInfo.id,
         actorName: p.basicInfo.name,
@@ -188,8 +189,19 @@ export function turnEndAction(
         actionType: 'ability',
         targets: [],
         actionDetails: {},
-        ...logFields([textRef('battleLog.triggers.turnEnd'), ...messages]),
+        ...logFields(row.lines),
         hpChanges: [],
         isCancelled: false,
     };
 }
+
+export const turnEndAction = (
+    p: BattleParticipant,
+    scene: BattleSceneState,
+    messages: LogLine[]
+): BattleAction =>
+    turnLogAction(p, scene, {
+        id: 'triggers-turn-end',
+        actionIndex: 0,
+        lines: [textRef('battleLog.triggers.turnEnd'), ...messages],
+    });

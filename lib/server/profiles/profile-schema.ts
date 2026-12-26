@@ -11,7 +11,8 @@ import { urlField } from '@/lib/schemas/common';
 import { richDocSchemaWith, shortImageText } from '@/lib/schemas/scenario';
 import { isHostedOnProjectStorage } from '@/lib/utils/common/image-url';
 
-const imageOk = (attrs: Record<string, unknown> | undefined) => {
+/** Unlike scenario images, a profile image has no media id: the src itself is the reference */
+export const hostedImageOk = (attrs: Record<string, unknown> | undefined) => {
     const { src, alt, caption } = attrs ?? {};
 
     return (
@@ -29,7 +30,7 @@ export function profileSchemas(opts: {
     imageMessage: string;
     tooLargeMessage: string;
 }) {
-    const doc = richDocSchemaWith(imageOk, opts.imageMessage);
+    const doc = richDocSchemaWith(hostedImageOk, opts.imageMessage);
 
     const facts = z.object({
         tags: z

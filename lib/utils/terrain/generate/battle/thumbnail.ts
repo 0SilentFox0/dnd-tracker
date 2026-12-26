@@ -1,6 +1,7 @@
 import { getMaterial } from '@/lib/constants/terrain';
 import { edgeSegment } from '@/lib/utils/battle/grid/edge-keys';
 import { UNIT } from '@/lib/utils/battle/grid/layout';
+import { hexToRgb } from '@/lib/utils/terrain/color';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import type { TerrainScene } from '@/types/terrain';
 
@@ -15,12 +16,6 @@ type Rgb = [number, number, number];
 const MAX_SIDE = 320;
 
 const WALL: Rgb = [30, 24, 20];
-
-const hexToRgb = (hex: string): Rgb => {
-    const n = Number.parseInt(hex.slice(1), 16);
-
-    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-};
 
 const colorOf = (id: string): Rgb => hexToRgb(getMaterial(id).look.color.palette[0]);
 

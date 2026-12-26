@@ -92,12 +92,8 @@ const asUser = (
     vi.mocked(apiAuth.requireCampaignAccess).mockResolvedValue({
         userId: 'u1',
         isDM,
-        campaign: {
-            id: 'camp',
-            maxLevel: 20,
-            rules,
-            members: [{ userId: 'u1', role }],
-        },
+        role,
+        campaign: { id: 'camp', maxLevel: 20, rules },
     } as never);
 
 beforeEach(() => {
