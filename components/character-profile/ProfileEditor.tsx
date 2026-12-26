@@ -19,6 +19,7 @@ import { HudFormMenu } from '@/components/hud';
 import { systemUiOf } from '@/components/systems';
 import { useHeroClassMode } from '@/components/systems/use-hero-class-mode';
 import { Button } from '@/components/ui/button';
+import { useCampaignScales } from '@/lib/hooks/campaigns';
 import { useProfileEditor } from '@/lib/hooks/characters';
 import { useCampaignSystem } from '@/lib/hooks/systems';
 
@@ -36,6 +37,8 @@ export function ProfileEditor({ onDone }: { onDone: () => void }) {
     const Ui = systemUiOf(system.key, system.modules);
 
     const classMode = useHeroClassMode(campaignId, system);
+
+    const scales = useCampaignScales(campaignId);
 
     const state = useProfileEditor({
         campaignId,
@@ -67,6 +70,7 @@ export function ProfileEditor({ onDone }: { onDone: () => void }) {
                     system={{ ui: Ui, def }}
                     campaignId={campaignId}
                     armorClass={sheet.armorClass}
+                    scales={scales}
                 />
             ),
         },

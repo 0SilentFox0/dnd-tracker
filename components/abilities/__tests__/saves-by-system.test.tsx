@@ -8,6 +8,7 @@ const rules = vi.hoisted(() => ({ key: 'wfrp' }));
 
 vi.mock('@/lib/hooks/campaigns', async (orig) => ({
     ...(await orig<object>()),
+    useCampaignScales: () => [],
     useCampaignRules: () => ({ data: { system: { key: rules.key } } }),
 }));
 

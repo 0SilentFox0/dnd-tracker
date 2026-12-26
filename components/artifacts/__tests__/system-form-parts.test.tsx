@@ -164,6 +164,7 @@ const unitEditor = (system: SystemSelection): UnitFormFieldsState =>
             races: [],
             spells: [],
             monsterStats: false,
+            scales: [],
             system: system.key,
             modules: system.modules,
         },

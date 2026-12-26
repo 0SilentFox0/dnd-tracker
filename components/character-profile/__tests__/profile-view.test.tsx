@@ -79,6 +79,7 @@ vi.mock('@/lib/hooks/campaigns', async (orig) => ({
     ...(await orig<object>()),
     useCampaignSystemSelection: () => undefined,
     useCampaignRules: () => ({ data: undefined }),
+    useCampaignScales: () => [],
 }));
 vi.mock('@/systems/skilltrees/hooks', async (orig) => ({
     ...(await orig<object>()),

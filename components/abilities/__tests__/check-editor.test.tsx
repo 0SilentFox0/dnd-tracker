@@ -7,6 +7,10 @@ import { EffectCard } from '../flow/EffectCard';
 
 import type { Effect } from '@/lib/utils/abilities/schema';
 
+vi.mock('@/lib/hooks/campaigns', () => ({
+    useCampaignScales: () => [],
+}));
+
 vi.mock('@/lib/hooks/abilities/useAbilityComposition', () => ({
     useAbilityComposition: () => ({
         offers: () => true,

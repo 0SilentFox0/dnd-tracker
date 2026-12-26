@@ -3,9 +3,9 @@
 import { useTranslations } from 'next-intl';
 
 import { LabeledNumberInput } from '@/components/ui/labeled-input';
-import { useCampaignScales } from '@/lib/hooks/campaigns';
 import { useText } from '@/lib/i18n/react/use-text';
 import { scaleLabel } from '@/lib/utils/rules/scales/label';
+import type { Scale } from '@/lib/utils/rules/scales/schema';
 import {
     getAtPath,
     omitAtPath,
@@ -14,12 +14,13 @@ import {
 
 /** The own starting values of a hero or creature, kept in `characteristics.ext.scales` */
 export function ScaleStartFields<T extends Record<string, unknown>>({
-    campaignId,
+    scales: all,
     who,
     characteristics,
     onChange,
 }: {
-    campaignId: string;
+    /** The campaign scales, from whoever already holds the rules */
+    scales: readonly Scale[];
     who: 'heroes' | 'units';
     characteristics: T | undefined;
     onChange: (next: T) => void;
@@ -28,7 +29,7 @@ export function ScaleStartFields<T extends Record<string, unknown>>({
 
     const text = useText();
 
-    const scales = useCampaignScales(campaignId).filter(
+    const scales = all.filter(
         (s) => s.enabled && (s.appliesTo === 'all' || s.appliesTo === who)
     );
 

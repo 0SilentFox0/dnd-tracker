@@ -27,6 +27,7 @@ const editor = (cr: number | null, change = vi.fn()): UnitFormFieldsState =>
             races: [],
             spells: [{ id: 'breath', name: 'Подих' }],
             monsterStats: true,
+            scales: [],
             system: 'homm',
         },
         abilities: { errors: 0 },

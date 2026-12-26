@@ -63,6 +63,7 @@ export function useUnitFormFields(
             system,
             modules: rules?.system.modules,
             systemDef,
+            scales: rules?.scales?.list ?? [],
         },
         abilities,
     };

@@ -26,6 +26,10 @@ const h = vi.hoisted(() => ({
     },
 }));
 
+vi.mock('@/lib/hooks/campaigns', async (orig) => ({
+    ...(await orig<object>()),
+    useCampaignScales: () => [],
+}));
 vi.mock('@/components/systems', () => ({
     systemUiOf: () => ({ hero: h.hero }),
 }));

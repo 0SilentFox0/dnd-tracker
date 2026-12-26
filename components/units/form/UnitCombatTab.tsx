@@ -7,16 +7,10 @@ import { ScaleStartFields } from '@/components/rules/scales/ScaleStartFields';
 import { systemUiOf } from '@/components/systems';
 import type { UnitFormFieldsState } from '@/lib/hooks/units/form';
 
-export function UnitCombatTab({
-    campaignId,
-    editor,
-}: {
-    campaignId: string;
-    editor: UnitFormFieldsState;
-}) {
+export function UnitCombatTab({ editor }: { editor: UnitFormFieldsState }) {
     const { data: formData, change } = editor.form;
 
-    const { monsterStats, system, modules } = editor.options;
+    const { monsterStats, system, modules, scales } = editor.options;
 
     const Ui = system ? systemUiOf(system, modules) : undefined;
 
@@ -31,7 +25,7 @@ export function UnitCombatTab({
             )}
             <UnitImmunities formData={formData} onChange={change} />
             <ScaleStartFields
-                campaignId={campaignId}
+                scales={scales}
                 who="units"
                 characteristics={formData.characteristics ?? undefined}
                 onChange={(characteristics) => change({ characteristics })}

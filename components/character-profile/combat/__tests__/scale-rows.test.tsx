@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import { ScaleRows } from '../ScaleRows';
 
@@ -19,9 +19,6 @@ const fatigue = {
 
 const secret = { ...fatigue, id: 'dark', name: 'Dark', visibleTo: 'dm' };
 
-vi.mock('@/lib/hooks/campaigns', () => ({
-    useCampaignScales: () => [fatigue, secret],
-}));
 
 const sheet = (isDM: boolean) =>
     ({
@@ -37,7 +34,7 @@ const show = (isDM: boolean) =>
             sheet={sheet(isDM)}
             canEdit={false}
         >
-            <ScaleRows />
+            <ScaleRows scales={[fatigue, secret] as never} />
         </ProfileProvider>
     );
 

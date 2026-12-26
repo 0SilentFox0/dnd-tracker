@@ -56,7 +56,7 @@ export function unitFormTabs({
             id: UNIT_FORM_TAB.combat,
             label: t('units.form.tabs.combat'),
             icon: <Swords />,
-            content: <UnitCombatTab campaignId={campaignId} editor={editor} />,
+            content: <UnitCombatTab editor={editor} />,
         },
         {
             id: UNIT_FORM_TAB.actions,

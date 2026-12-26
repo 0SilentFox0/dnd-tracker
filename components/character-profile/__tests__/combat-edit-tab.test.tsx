@@ -26,7 +26,12 @@ const setup = ({ levels, ...ui }: { levels?: true; hero?: object }) =>
         <CombatEditTab
             state={
                 {
-                    editor: { form: { formData: { basicInfo: {} } } },
+                    editor: {
+                        form: {
+                            formData: { basicInfo: {} },
+                            characteristics: { data: {} },
+                        },
+                    },
                     classesEnabled: true,
                     heroClassMode: true,
                 } as never
@@ -37,6 +42,7 @@ const setup = ({ levels, ...ui }: { levels?: true; hero?: object }) =>
             }}
             campaignId="c"
             armorClass={undefined}
+            scales={[]}
         />
     );
 

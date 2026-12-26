@@ -105,7 +105,7 @@ export function CombatTab() {
                     )}
                 </HudSection>
             )}
-            <ScaleRows />
+            <ScaleRows scales={rules?.scales?.list ?? []} />
             {rest && state && (
                 <HudSection
                     panel

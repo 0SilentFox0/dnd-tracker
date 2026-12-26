@@ -57,6 +57,7 @@ vi.mock('@/components/systems', () => ({
 vi.mock('@/lib/hooks/campaigns', () => ({
     useCampaignMembers: () => ({ members: state.members, isLoading: false }),
     useCampaignRules: () => ({ data: {} }),
+    useCampaignScales: () => [],
 }));
 
 vi.mock('@/lib/hooks/races', () => ({

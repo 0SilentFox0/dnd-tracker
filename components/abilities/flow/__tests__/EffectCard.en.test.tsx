@@ -10,6 +10,7 @@ vi.mock('@/lib/hooks/spells', async (importOriginal) => ({
 }));
 
 vi.mock('@/lib/hooks/campaigns', () => ({
+    useCampaignScales: () => [],
     useCampaignRules: () => ({ data: undefined }),
 }));
 
