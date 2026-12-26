@@ -1,4 +1,5 @@
 import { cache } from 'react';
+import type { Prisma } from '@prisma/client';
 
 import 'server-only';
 import '@/lib/server/systems/registry';
@@ -7,6 +8,7 @@ import { CharacterStatus, CharacterType } from '@/lib/constants/characters';
 import { prisma } from '@/lib/db';
 import { bakedStatsFor } from '@/lib/server/characters/operations/list-baked-stats';
 import { latestPublishedVersion } from '@/lib/server/templates/publish';
+import type { CharacterFromPrisma } from '@/lib/utils/battle/types/participant';
 import { heroFigures } from '@/lib/utils/characters/hero-figures';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { withStoredColumns } from '@/lib/utils/rules/systems/column-view';
@@ -52,16 +54,37 @@ function withFigures<Row extends Parameters<typeof heroFigures>[0]>(
     };
 }
 
+/** What no figure is computed from stays in the database */
+const BUILD_ROW = {
+    omit: {
+        notes: true,
+        notesAuthorId: true,
+        goals: true,
+        reviewNote: true,
+        seenLevel: true,
+        languages: true,
+        alignment: true,
+        createdAt: true,
+        updatedAt: true,
+    },
+    include: {
+        inventory: {
+            omit: { backpack: true, stash: true, updatedAt: true },
+        },
+    },
+} satisfies Prisma.CharacterDefaultArgs;
+
 /** One campaign context for the whole party: the cards show what the sheets compute */
 async function builtStatsFor(campaignId: string, ids: string[]) {
     if (!ids.length) return new Map<string, never>();
 
     const rows = await prisma.character.findMany({
         where: { id: { in: ids } },
-        include: { inventory: true },
+        ...BUILD_ROW,
     });
 
-    return bakedStatsFor(campaignId, rows);
+    // the builder is typed for a whole row and reads none of the omitted columns
+    return bakedStatsFor(campaignId, rows as CharacterFromPrisma[]);
 }
 
 const WORLD_PREVIEW_SELECT = { id: true, name: true, imageUrl: true } as const;

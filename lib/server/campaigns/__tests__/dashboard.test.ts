@@ -290,6 +290,33 @@ describe('readDmDashboard', () => {
         expect(bakedStatsFor).toHaveBeenCalledTimes(1);
     });
 
+    it('builds the figures from rows without the free text, the history and the unworn items', async () => {
+        db.character.findMany.mockResolvedValue([GRIM_HERO]);
+
+        await readDmDashboard('c1', wfrp);
+
+        // the second read feeds the build: egress is the budget here
+        expect(db.character.findMany.mock.calls[1][0]).toEqual({
+            where: { id: { in: ['h1'] } },
+            omit: {
+                notes: true,
+                notesAuthorId: true,
+                goals: true,
+                reviewNote: true,
+                seenLevel: true,
+                languages: true,
+                alignment: true,
+                createdAt: true,
+                updatedAt: true,
+            },
+            include: {
+                inventory: {
+                    omit: { backpack: true, stash: true, updatedAt: true },
+                },
+            },
+        });
+    });
+
     it('select без важких полів', async () => {
         await readDmDashboard('c1', d20);
 
