@@ -7,6 +7,7 @@ import type {
     TurnSubjectCtx,
 } from '@/lib/utils/rules/systems/types';
 import {
+    combatTestEdge,
     DIFFICULTY_SL,
     editionOf,
     participantChars,
@@ -24,6 +25,7 @@ import type { BattleParticipant } from '@/types/battle';
 type Ctx = { rules: Ruleset; rng: Rng; round: number };
 
 const testOf = (
+    ps: BattleParticipant[],
     p: BattleParticipant,
     skill: 'cool' | 'endurance',
     fallback: 'wp' | 't',
@@ -34,11 +36,20 @@ const testOf = (
 
     const edition = editionOf(ctx.rules);
 
+    const edge = combatTestEdge(
+        ps,
+        p,
+        { skill, characteristic: fallback },
+        { rules: ctx.rules }
+    );
+
     return resolvePercentileTest({
         target:
             (skillTarget(chars, skill)?.target ?? value(chars, fallback)) +
             selfTestMod(p, 'test', edition),
-        slModifier: DIFFICULTY_SL[difficulty] + selfSlMod(p, edition),
+        slModifier:
+            DIFFICULTY_SL[difficulty] + selfSlMod(p, edition) + edge.sl,
+        mode: edge.mode,
         slModel: edition.slModel,
         rng: ctx.rng,
     });
@@ -59,7 +70,7 @@ export function channelShock(
 
     if (!p || held <= 0) return { participants, messages: [] };
 
-    const test = testOf(p, 'cool', 'wp', 'hard', ctx);
+    const test = testOf(participants, p, 'cool', 'wp', 'hard', ctx);
 
     if (passed(test.outcome)) return { participants, messages: [] };
 
@@ -116,7 +127,7 @@ export function channelUpkeep(
     if (!p || held <= 0 || magicState(p).channelledNow)
         return { participants, messages: [] };
 
-    const test = testOf(p, 'endurance', 't', 'average', ctx);
+    const test = testOf(participants, p, 'endurance', 't', 'average', ctx);
 
     const name = p.basicInfo.name;
 

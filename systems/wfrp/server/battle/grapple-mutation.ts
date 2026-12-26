@@ -18,7 +18,7 @@ import {
 } from '../../rules/conditions/test-mod';
 import { editionOf } from '../../rules/edition';
 import { resolvePercentileTest } from '../../rules/percentile';
-import { resolveModeSources } from '../../rules/percentile/advantage';
+import { combatTestEdge } from '../../rules/percentile/test-bonus';
 import { wfrpState, withWfrpState } from '../../rules/state';
 import { isBiggerThan, sizeOpposedStrength } from '../../rules/traits/size';
 import {
@@ -66,6 +66,7 @@ const released = (p: BattleParticipant) =>
 
 /** Opposed Strength between the fighters; size can decide it outright (p360) */
 function strengthContest(
+    ctx: BattleMutationContext,
     actor: BattleParticipant,
     foe: BattleParticipant,
     edition: ReturnType<typeof editionOf>,
@@ -73,15 +74,21 @@ function strengthContest(
     presetRoll?: number
 ): { won: boolean; sl: number; rawRoll: number } {
     const roll = (p: BattleParticipant, preset?: number) => {
-        const modes = resolveModeSources(selfModes(p, 'test', edition));
+        const edge = combatTestEdge(
+            ctx.participants,
+            p,
+            { characteristic: 's' },
+            { map: ctx.meta.map, rules: ctx.meta.rules },
+            selfModes(p, 'test', edition)
+        );
 
         return resolvePercentileTest({
             target:
                 value(participantChars(p), 's') +
                 selfTestMod(p, 'test', edition),
-            slModifier: selfSlMod(p, edition) + modes.slMod,
+            slModifier: selfSlMod(p, edition) + edge.sl,
             slModel: edition.slModel,
-            mode: modes.mode,
+            mode: edge.mode,
             rng,
             presetRoll: preset,
         });
@@ -232,6 +239,7 @@ export function grappleMutation(
     const rng = rngOf(ctx);
 
     const contest = strengthContest(
+        ctx,
         actor,
         foe,
         edition,

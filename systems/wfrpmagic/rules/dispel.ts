@@ -149,6 +149,11 @@ export function wfrpDispelPersistent(
         slModifier:
             DIFFICULTY_SL.challenging +
             selfSlMod(ctx.dispeller, edition) +
+            wfrpCastModSl(
+                [ctx.dispeller],
+                ctx.dispeller.basicInfo.id,
+                'dispel'
+            ) +
             (ctx.ownSpell ? DISPEL_PERSISTENT_SL_OWN : 0),
         slModel: edition.slModel,
         doubles: false,

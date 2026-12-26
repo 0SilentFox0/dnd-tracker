@@ -12,6 +12,7 @@ import { fateSpendsOn } from '../combat/fate';
 import { participantChars, participantStats } from '../combat/participant';
 import { editionOf } from '../edition';
 import { resolvePercentileTest } from '../percentile';
+import { combatTestEdge } from '../percentile/test-bonus';
 import { withFireWounds } from '../traits/regeneration';
 import { applyWfrpConditionTo } from './apply';
 import { BLEEDING_UNCONSCIOUS_CHANCE_PER_LEVEL } from './catalog';
@@ -35,6 +36,7 @@ const POISON_WOUNDS = 1;
 const BLEED_OUT_ROLL = 10;
 
 function endurancePasses(
+    ps: BattleParticipant[],
     p: BattleParticipant,
     ctx: { rng: Rng; rules: Ruleset }
 ): boolean {
@@ -42,9 +44,17 @@ function endurancePasses(
 
     const c = participantChars(p);
 
+    const edge = combatTestEdge(
+        ps,
+        p,
+        { skill: 'endurance', characteristic: 't' },
+        { rules: ctx.rules }
+    );
+
     const t = resolvePercentileTest({
         target: skillTarget(c, 'endurance')?.target ?? value(c, 't'),
-        slModifier: selfSlMod(p, edition),
+        slModifier: selfSlMod(p, edition) + edge.sl,
+        mode: edge.mode,
         slModel: edition.slModel,
         rng: ctx.rng,
     });
@@ -105,7 +115,7 @@ export function wfrpConditionsTurnStart(
         if (
             isActive(now) &&
             (canon
-                ? now.combatStats.currentHp <= 0 && !endurancePasses(now, ctx)
+                ? now.combatStats.currentHp <= 0 && !endurancePasses(participants, now, ctx)
                 : ctx.rng() < BLEEDING_UNCONSCIOUS_CHANCE_PER_LEVEL * bleeding)
         ) {
             const faint = applyWfrpConditionTo(now, {

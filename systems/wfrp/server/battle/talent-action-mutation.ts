@@ -13,6 +13,8 @@ import { withTradeMarker } from '../../rules/combat/trade-markers';
 import { selfSlMod, selfTestMod } from '../../rules/conditions/test-mod';
 import { editionOf } from '../../rules/edition';
 import { resolvePercentileTest } from '../../rules/percentile';
+import { combatTestEdge } from '../../rules/percentile/test-bonus';
+import { skillDef } from '../../rules/skills/catalog';
 import { hasTalent } from '../../rules/traits/talents';
 import { applyChanges, reject, requireCanon, requireOwnTurnActor } from './preamble';
 
@@ -128,12 +130,38 @@ export function talentActionMutation(
 
     const rng = rngOf(ctx);
 
+    const geo = { map: ctx.meta.map, rules: ctx.meta.rules };
+
+    const myEdge = combatTestEdge(
+        ctx.participants,
+        actor,
+        {
+            skill: own.key,
+            characteristic: skillDef(own.key)?.characteristic ?? 'ag',
+            opponentId: target.basicInfo.id,
+        },
+        geo
+    );
+
+    const theirEdge = combatTestEdge(
+        ctx.participants,
+        target,
+        {
+            skill: distract ? 'perception' : 'melee',
+            characteristic: distract ? 'i' : 'ws',
+            opponentId: actor.basicInfo.id,
+        },
+        geo
+    );
+
     const mine = resolvePercentileTest({
         target: own.target + selfTestMod(actor, 'test', edition),
         slModifier:
-            selfSlMod(actor, edition) + armourPenaltyFor(actor, own.key),
+            selfSlMod(actor, edition) +
+            armourPenaltyFor(actor, own.key) +
+            myEdge.sl,
         slModel: edition.slModel,
-        mode: 'normal',
+        mode: myEdge.mode,
         rng,
         presetRoll: body.serverRoll ? undefined : body.roll,
     });
@@ -146,9 +174,9 @@ export function talentActionMutation(
                 ? (skillTarget(tChars, 'perception')?.target ?? value(tChars, 'i'))
                 : parryTargetOf(target, edition)) +
             selfTestMod(target, 'test', edition),
-        slModifier: selfSlMod(target, edition),
+        slModifier: selfSlMod(target, edition) + theirEdge.sl,
         slModel: edition.slModel,
-        mode: 'normal',
+        mode: theirEdge.mode,
         rng,
     });
 

@@ -22,8 +22,8 @@ import {
 import { editionOf } from '../../rules/edition';
 import { asBurdenTier } from '../../rules/equipment/burden';
 import { resolvePercentileTest } from '../../rules/percentile';
-import { resolveModeSources } from '../../rules/percentile/advantage';
 import { DIFFICULTY_SL } from '../../rules/percentile/difficulty';
+import { combatTestEdge } from '../../rules/percentile/test-bonus';
 import { wfrpState, withWfrpState } from '../../rules/state';
 import { hasTalent } from '../../rules/traits/talents';
 import { assertParticipantMomentum, requireOwnTurnActor } from './preamble';
@@ -150,7 +150,13 @@ function sprintMove(
 
     if (!skill) throw reject(WFRP_ERRORS.MOVE_SKILL_MISSING);
 
-    const mode = resolveModeSources(selfModes(actor, 'test', edition));
+    const edge = combatTestEdge(
+        ctx.participants,
+        actor,
+        { skill: 'athletics', characteristic: 'ag' },
+        { map: ctx.meta.map, rules: ctx.meta.rules },
+        selfModes(actor, 'test', edition)
+    );
 
     const test = resolvePercentileTest({
         target: skill.target + selfTestMod(actor, 'test', edition),
@@ -158,10 +164,10 @@ function sprintMove(
             selfSlMod(actor, edition) +
             movementSlMod(actor, edition) +
             armourPenaltyFor(actor, 'athletics') +
-            mode.slMod +
+            edge.sl +
             DIFFICULTY_SL.average,
         slModel: edition.slModel,
-        mode: mode.mode,
+        mode: edge.mode,
         rng: rngOf(ctx),
         presetRoll: body.serverRoll ? undefined : body.roll,
     });
