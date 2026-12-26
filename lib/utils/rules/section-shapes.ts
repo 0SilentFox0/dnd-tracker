@@ -8,6 +8,7 @@ import {
     CONDITION_KEYS,
     CUSTOM_CONDITION_KEY_RE,
 } from '@/lib/utils/abilities/schema/kinds';
+import { MagicLayersShape } from '@/lib/utils/rules/magic-layers/schema';
 import {
     CustomMechanicSchema,
     MAX_MECHANICS,
@@ -143,6 +144,7 @@ export const sectionSchemas = {
         enabled: z.boolean(),
         autoPay: z.boolean(),
     }),
+    magicLayers: MagicLayersShape,
     system: z.strictObject({
         key: z.enum(RULE_SYSTEM_KEYS as [string, ...string[]], {
             message: UNKNOWN_SYSTEM_MESSAGE,

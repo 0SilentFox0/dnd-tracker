@@ -2,7 +2,10 @@ import { z } from 'zod';
 
 import { target } from './base';
 
-import { FormulaSchema } from '@/lib/utils/abilities/schema/common';
+import {
+    AmountSchema,
+    FormulaSchema,
+} from '@/lib/utils/abilities/schema/common';
 
 export const RestoreSpellSlotSchema = z
     .object({
@@ -26,5 +29,12 @@ export const RestoreSpellSlotLevelsSchema = z.object({
 export const DrainSpellSlotSchema = z.object({
     kind: z.literal('drainSpellSlot'),
     count: z.number().int().min(1),
+    ...target,
+});
+
+export const ChangeManaSchema = z.object({
+    kind: z.literal('changeMana'),
+    op: z.enum(['add', 'subtract']),
+    amount: AmountSchema,
     ...target,
 });

@@ -92,6 +92,12 @@ export const CORE_SECTIONS: SectionsContribution = {
             mechanic: true,
             items: sectionItems('spellIngredients', ['enabled', 'autoPay']),
         },
+        magicLayers: {
+            owner: 'core',
+            group: 'magic',
+            mechanic: true,
+            items: sectionItems('magicLayers'),
+        },
         outOfCombat: {
             owner: 'core',
             group: 'world',

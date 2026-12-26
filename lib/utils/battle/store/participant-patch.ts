@@ -46,6 +46,7 @@ const CORE_PATCHABLE_FIELDS = {
         'turnPausedAt',
         'extraTurnRound',
         'mechanicsTurnRound',
+        'regenRound',
         'ingredientStock',
         'ammo',
         'reload',

@@ -185,6 +185,29 @@
       "missing": "Missing: {list}",
       "autoPay": "{gp} gp will be paid from the purse",
       "use": "Use ingredient (cancels a miscast)"
+    },
+    "pay": {
+      "title": "Payment",
+      "mana": "Level {level} · {name}: {cost} ({left} left after)",
+      "copy": "Level {level} copy · {left} left",
+      "charge": "Charge · {left} left",
+      "health": "Pay {cost} HP",
+      "scale": "Level {level} · {name} {change, select, gain {+} other {−}}{cost}",
+      "free": "No payment",
+      "defaultMana": "Mana",
+      "price": "{name}: {cost}",
+      "priceHealth": "{cost} HP",
+      "copiesLeft": "copies: {left}",
+      "chargesLeft": "{left} / {uses}",
+      "notEnough": "Needs {need} {unit}, {have} left",
+      "noCopy": "This spell is not prepared",
+      "noCharges": "No charges left for this spell",
+      "scaleLimit": "{name} cannot go further",
+      "noScale": "The paying scale is not available",
+      "noMana": "No mana",
+      "creature": "1/{uses} of the reserve, {percent}% left",
+      "rollNeeded": "Spell roll: {target}+ needed",
+      "rollAuto": "The server rolls for the spell"
     }
   },
   "gear": {

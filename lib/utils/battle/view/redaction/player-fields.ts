@@ -140,6 +140,7 @@ const CORE_BATTLE_DATA: FieldRules<
     turnResume: 'hidden',
     turnPausedAt: 'hidden',
     mechanicsTurnRound: 'hidden',
+    regenRound: 'hidden',
     scales: 'projected',
     settledChecks: 'hidden',
     lastCheck: 'projected',

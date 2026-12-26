@@ -1,3 +1,4 @@
+import { MAGIC_LAYERS_DEFAULTS } from './magic-layers/defaults';
 import type { CoreRuleset } from './section-shapes';
 
 export type SectionDefaults = Omit<CoreRuleset, 'system'>;
@@ -34,6 +35,7 @@ export const SECTION_DEFAULTS: SectionDefaults = {
     encounters: { balance: 'fair', edition: '2014', autoXp: false },
     items: { enabled: false, attunementLimit: 3 },
     spellIngredients: { enabled: false, autoPay: true },
+    magicLayers: MAGIC_LAYERS_DEFAULTS,
     customMechanics: { list: [] },
     scales: { list: [] },
 };

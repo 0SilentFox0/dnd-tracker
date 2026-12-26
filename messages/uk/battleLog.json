@@ -491,5 +491,17 @@
     "prefix": "🗣️ Примус: ",
     "noTarget": "🗣️ Примус: {name} нікого не досягає і втрачає хід"
   },
-  "initiativeSwapped": "{actor} і {ally} міняються місцями в черзі ініціативи"
+  "initiativeSwapped": "{actor} і {ally} міняються місцями в черзі ініціативи",
+  "magic": {
+    "paidMana": "{name}: −{cost} ({pool} {current}/{max})",
+    "paidCopy": "{name}: витрачено копію «{spell}» {level} рівня (ще {left})",
+    "paidCharge": "{name}: заряд «{spell}» ({left}/{uses})",
+    "paidHealth": "{name}: плата здоров’ям {cost} HP",
+    "paidScale": "{name}: {scale} {from} → {to}",
+    "paidScaleHidden": "{name}: {scale}",
+    "regen": "{name}: +{amount} ({pool} {current}/{max})",
+    "rollPassed": "{name}: кидок на закляття {total} проти {target}, вдалося",
+    "rollFailed": "{name}: кидок на закляття {total} проти {target}, провал",
+    "failCost": "{name}: за провал {cost, select, full {повна ціна} half {половина ціни} other {ціна не списана}}"
+  }
 }

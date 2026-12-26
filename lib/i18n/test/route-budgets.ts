@@ -6,9 +6,9 @@ export const ROUTE_BUDGETS_KB: Partial<Record<RouteKey, number>> = {
     '[id]/acquaintances': 47,
     // the scale rows, effects and result card of stage 4
     '[id]/battles': 121,
-    '[id]/character': 73,
+    '[id]/character': 74,
     '[id]/character/draft': 76,
-    '[id]/character/edit': 73,
+    '[id]/character/edit': 74,
     '[id]/character/new': 76,
     '[id]/dm/ai': 30,
     '[id]/dm/artifacts': 66,
@@ -64,5 +64,5 @@ export const ROUTE_BUDGETS_KB: Partial<Record<RouteKey, number>> = {
 
 /** uk gzip budget (KB) of a route plus one role's extra namespaces, keyed `route:role` */
 export const ROLE_BUDGETS_KB: Record<string, number> = {
-    '[id]:player': 61,
+    '[id]:player': 62,
 };

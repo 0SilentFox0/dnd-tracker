@@ -34,6 +34,7 @@ const BASE_EFFECTS: Record<
         | 'extraTurn'
         | 'strikeBack'
         | 'changeScale'
+        | 'changeMana'
     >,
     Effect
 > = {
@@ -458,6 +459,7 @@ export const EFFECT_FIXTURES: Effect[] = [
         { kind: 'extraTurn' },
         { kind: 'strikeBack', usesReaction: true },
         { kind: 'changeScale', scale: 'fatigue', op: 'add', amount: 1 },
+        { kind: 'changeMana', op: 'add', amount: 3 },
     ] as unknown as Effect[]),
 ];
 

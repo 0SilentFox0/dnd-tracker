@@ -704,5 +704,18 @@
   "checkForbidden": "Only the DM or the owner of the participant can roll",
   "checkDiceInvalid": "The result does not match the dice of the check",
   "uiLayoutConflict": "The battle interface was changed in another window",
-  "uiLayoutInvalid": "This layout is not possible"
+  "uiLayoutInvalid": "This layout is not possible",
+  "castNotEnough": "Not enough {unit}: {need} needed, {have} left",
+  "castRollRequired": "Roll for the spell",
+  "magicPaymentLocked": "The spell payment cannot change while the campaign has heroes. Prices, the reserve and recovery can.",
+  "magicCopiesOverCapacity": "No room for another level {level} copy",
+  "magicCopiesUnknownSpell": "Only spells the hero knows can be prepared, at a fitting level",
+  "magicCopiesBelowSpent": "Spent copies cannot be removed",
+  "magicPoolChanged": "The reserve has just changed. Try again",
+  "castUnit": {
+    "mana": "mana",
+    "health": "HP",
+    "copy": "copies",
+    "charge": "charges"
+  }
 }

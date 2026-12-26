@@ -18,6 +18,7 @@ import { DamageBonusSchema, ModifyStatSchema } from './modifier';
 import { PushSchema } from './push';
 import { ChangeScaleSchema } from './scale';
 import {
+    ChangeManaSchema,
     DrainSpellSlotSchema,
     RestoreSpellSlotLevelsSchema,
     RestoreSpellSlotSchema,
@@ -154,6 +155,7 @@ export const BASE_EFFECTS = [
     RestoreSpellSlotSchema,
     RestoreSpellSlotLevelsSchema,
     DrainSpellSlotSchema,
+    ChangeManaSchema,
     CleanseSchema,
     MarkSchema,
     RemoveMarkSchema,

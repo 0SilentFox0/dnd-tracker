@@ -491,5 +491,17 @@
     "prefix": "🗣️ Compelled: ",
     "noTarget": "🗣️ Compelled: {name} reaches no one and loses the turn"
   },
-  "initiativeSwapped": "{actor} and {ally} swap places in the initiative order"
+  "initiativeSwapped": "{actor} and {ally} swap places in the initiative order",
+  "magic": {
+    "paidMana": "{name}: −{cost} ({pool} {current}/{max})",
+    "paidCopy": "{name}: spent a level {level} copy of “{spell}” ({left} left)",
+    "paidCharge": "{name}: a charge of “{spell}” ({left}/{uses})",
+    "paidHealth": "{name}: pays {cost} HP",
+    "paidScale": "{name}: {scale} {from} → {to}",
+    "paidScaleHidden": "{name}: {scale}",
+    "regen": "{name}: +{amount} ({pool} {current}/{max})",
+    "rollPassed": "{name}: spell roll {total} against {target}, passed",
+    "rollFailed": "{name}: spell roll {total} against {target}, failed",
+    "failCost": "{name}: the failure costs {cost, select, full {the full price} half {half the price} other {nothing}}"
+  }
 }

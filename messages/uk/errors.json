@@ -704,5 +704,18 @@
   "checkForbidden": "Кидати може лише ДМ або власник учасника",
   "checkDiceInvalid": "Результат не відповідає кубикам перевірки",
   "uiLayoutConflict": "Інтерфейс бою вже змінили в іншому вікні",
-  "uiLayoutInvalid": "Така розкладка неможлива"
+  "uiLayoutInvalid": "Така розкладка неможлива",
+  "castNotEnough": "Бракує запасу ({unit}): потрібно {need}, є {have}",
+  "castRollRequired": "Киньте кубик на закляття",
+  "magicPaymentLocked": "Оплату заклять не можна змінити, поки в кампанії є герої. Ціни, запас і відновлення міняти можна.",
+  "magicCopiesOverCapacity": "Немає місця для ще однієї копії {level} рівня",
+  "magicCopiesUnknownSpell": "Готувати можна лише відомі герою закляття відповідного рівня",
+  "magicCopiesBelowSpent": "Не можна прибрати вже витрачені копії",
+  "magicPoolChanged": "Запас щойно змінився. Спробуйте ще раз",
+  "castUnit": {
+    "mana": "мана",
+    "health": "HP",
+    "copy": "копії",
+    "charge": "заряди"
+  }
 }

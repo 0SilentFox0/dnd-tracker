@@ -29,6 +29,7 @@ import {
     type SyncItem,
 } from '@/lib/server/templates/sync/types';
 import { hashJson } from '@/lib/utils/battle/store/stable-json';
+import { SECTION_DEFAULTS } from '@/lib/utils/rules/defaults';
 import { READY_MECHANICS } from '@/lib/utils/rules/mechanics/ready/catalog';
 import { READY_MECHANIC_IDS } from '@/lib/utils/rules/mechanics/ready/ids';
 import { isModified } from '@/lib/utils/rules/mechanics/ready/seed';
@@ -286,6 +287,12 @@ function sameSourceAsBefore(
     if (!base && key === 'scales')
         return rules.scales.list.every(
             (s) => s.ready && s.enabled && !isScaleModified(s)
+        );
+
+    if (!base && key === 'magicLayers')
+        return (
+            hashJson(rules.magicLayers) ===
+            hashJson(SECTION_DEFAULTS.magicLayers)
         );
 
     if (!base)

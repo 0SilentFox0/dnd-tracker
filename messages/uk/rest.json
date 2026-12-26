@@ -53,7 +53,9 @@
     "sin": "Гріх",
     "fortune": "Удача",
     "fate": "Доля",
-    "scales": "Шкали"
+    "scales": "Шкали",
+    "mana": "{name} (з {max})",
+    "manaSpent": "{name}: витрачено"
   },
   "sheetRoll": {
     "roll": "Кинути",
@@ -93,7 +95,10 @@
     "less": "Менше {level}-го кола",
     "more": "Більше {level}-го кола",
     "restore": "Відновити слоти",
-    "used": "Arcane Recovery використано — до довгого відпочинку"
+    "used": "Arcane Recovery використано — до довгого відпочинку",
+    "mana": "Повернути мани: {amount}",
+    "copies": "Повернути витрачені копії: кіл {total} / {budget}",
+    "copy": "«{spell}», {level}-е коло: витрачено {spent}"
   },
   "badges": {
     "dead": "Загинув",

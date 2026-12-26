@@ -68,7 +68,15 @@
     "checkQueueFull": "{ability}: у {name} забагато відкритих перевірок, нову пропущено",
     "extraTurn": "⏩ {ability}: {target} — додатковий хід",
     "changeScale": "{target}: {scale} {from} → {to}",
-    "changeScaleHidden": "{target}: {scale}"
+    "changeScaleHidden": "{target}: {scale}",
+    "changeMana": "{target}: {pool} {from} → {to}",
+    "noMana": "{target}: немає мани",
+    "creatureMana": "{target}: запас істоти рахується закляттями",
+    "copyRestored": "{ability}: {target} повертає копію «{spell}» {level} рівня",
+    "copyDrained": "{target} втрачає копію «{spell}» {level} рівня",
+    "chargeRestored": "{ability}: {target} повертає заряд «{spell}»",
+    "chargeDrained": "{target} втрачає заряд «{spell}»",
+    "slotNoEffect": "{ability}: за цієї оплати не діє"
   },
   "derived": {
     "multiattack": "Мультиатака ×{count}",

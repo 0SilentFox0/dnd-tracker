@@ -83,6 +83,7 @@ describe('sectionsOf', () => {
                 'heroScaling',
                 'initiative',
                 'items',
+                'magicLayers',
                 'outOfCombat',
                 'saves',
                 'scales',

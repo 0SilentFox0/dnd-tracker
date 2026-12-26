@@ -87,5 +87,9 @@
     "label": "Screen",
     "battle": "Battle",
     "world": "World map"
+  },
+  "magic": {
+    "pool": "{name}: {current} of {max}",
+    "creature": "{name}: {percent}%"
   }
 }

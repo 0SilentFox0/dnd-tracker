@@ -16,6 +16,7 @@ import type { RulesEdition } from '@/lib/constants/rules';
 import type { NonRandomEffect, SaveTally } from '@/lib/utils/abilities/schema';
 import type { SystemEffect } from '@/lib/utils/abilities/schema/system-effects';
 import type { FxAuraKind } from '@/lib/utils/battle/fx';
+import type { MagicPayment } from '@/lib/utils/rules/magic-layers/schema';
 import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { ModuleVocabId } from '@/lib/utils/rules/systems/vocab';
@@ -349,7 +350,19 @@ export interface BattleParticipantCombatStats {
     maxTargets: number;
 }
 
+/** How a hero pays for spells when the campaign changes it; absent: the system's own resource */
+export interface CastLayer {
+    pay: MagicPayment;
+    prices: number[];
+    healthPrices: number[];
+    shortfall: 'refuse' | 'health';
+    /** Highest spell level a cast may be raised to */
+    top: number;
+    raise: boolean;
+}
+
 export interface BattleParticipantSpellcasting {
+    layer?: CastLayer;
     spellcastingAbility?: AbilityKey;
     spellSaveDC?: number;
     spellAttackBonus?: number;
@@ -375,6 +388,9 @@ export interface AbilityPool {
     rest: 'short' | 'long' | null;
     regain?: number;
     recharge?: 4 | 5 | 6;
+    /** Not kept between battles */
+    volatile?: true;
+    perRound?: number;
 }
 
 export interface BattleParticipantBattleData extends ScaleBattleState {
@@ -422,6 +438,8 @@ export interface BattleParticipantBattleData extends ScaleBattleState {
     turnPausedAt?: number;
     /** The round in which the turn-start mechanics of the participant have run */
     mechanicsTurnRound?: number;
+    /** The round in which the magic reserve has regenerated */
+    regenRound?: number;
     reserved?: boolean;
     revealPending?: boolean;
     resolvedAbilities: ResolvedAbility[];

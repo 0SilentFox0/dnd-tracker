@@ -27,6 +27,7 @@ import type { SourceDiff } from '@/types/campaign/campaigns';
 const {
     customMechanics: _off,
     scales: _noScales,
+    magicLayers: _noMagicLayers,
     ...AI_RULE_SECTIONS
 } = ALL_SECTIONS;
 

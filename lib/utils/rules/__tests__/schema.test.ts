@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { parseRulesCached } from '../schema';
 
+import { MAGIC_LAYERS_DEFAULTS } from '@/lib/utils/rules/magic-layers/defaults';
 import { seedReadyMechanics } from '@/lib/utils/rules/mechanics/ready/seed';
 import { seedReadyScales } from '@/lib/utils/rules/scales/ready/seed';
 import {
@@ -77,6 +78,7 @@ describe('parseRules', () => {
             initiative: { heroMin: 10, heroMax: 16, mode: 'static' },
             customMechanics: { list: [] },
             scales: { list: [] },
+            magicLayers: MAGIC_LAYERS_DEFAULTS,
             defaultAttacks: {
                 meleeName: 'Unarmed Strike',
                 rangedName: 'Ranged Attack',

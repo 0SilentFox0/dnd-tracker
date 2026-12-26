@@ -68,7 +68,15 @@
     "checkQueueFull": "{ability}: {name} has too many open checks, the new one is skipped",
     "extraTurn": "⏩ {ability}: {target} — extra turn",
     "changeScale": "{target}: {scale} {from} → {to}",
-    "changeScaleHidden": "{target}: {scale}"
+    "changeScaleHidden": "{target}: {scale}",
+    "changeMana": "{target}: {pool} {from} → {to}",
+    "noMana": "{target}: no mana",
+    "creatureMana": "{target}: a creature’s reserve is counted in spells",
+    "copyRestored": "{ability}: {target} regains a level {level} copy of “{spell}”",
+    "copyDrained": "{target} loses a level {level} copy of “{spell}”",
+    "chargeRestored": "{ability}: {target} regains a charge of “{spell}”",
+    "chargeDrained": "{target} loses a charge of “{spell}”",
+    "slotNoEffect": "{ability}: does nothing with this payment"
   },
   "derived": {
     "multiattack": "Multiattack ×{count}",

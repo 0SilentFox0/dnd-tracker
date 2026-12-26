@@ -250,7 +250,7 @@ const castSpellShape = {
     inputCount: z.number().int().min(0).max(40).optional(),
     slotKey: z
         .string()
-        .regex(/^([1-9]|pact)$/)
+        .regex(/^([1-9]|pact|(pay|hp):[1-9])$/)
         .optional(),
     castRoll: z.number().int().min(1).max(100).optional(),
     serverRoll: z.literal(true).optional(),

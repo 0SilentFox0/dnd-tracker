@@ -53,7 +53,9 @@
     "sin": "Sin",
     "fortune": "Fortune",
     "fate": "Fate",
-    "scales": "Scales"
+    "scales": "Scales",
+    "mana": "{name} (of {max})",
+    "manaSpent": "{name}: spent"
   },
   "sheetRoll": {
     "roll": "Roll",
@@ -93,7 +95,10 @@
     "less": "Fewer level {level}",
     "more": "More level {level}",
     "restore": "Recover slots",
-    "used": "Arcane Recovery used — until a long rest"
+    "used": "Arcane Recovery used — until a long rest",
+    "mana": "Restore {amount} mana",
+    "copies": "Restore spent copies: levels {total} / {budget}",
+    "copy": "“{spell}”, level {level}: {spent} spent"
   },
   "badges": {
     "dead": "Dead",

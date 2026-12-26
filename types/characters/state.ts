@@ -39,4 +39,6 @@ export interface CharacterResources {
     exhaustion?: number;
     shortRestOpen?: boolean;
     scales?: Record<string, number>;
+    /** Prepared spell copies, keyed `<level>:<spellId>` */
+    copies?: Record<string, number>;
 }

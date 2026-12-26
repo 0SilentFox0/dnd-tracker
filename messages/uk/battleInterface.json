@@ -87,5 +87,9 @@
     "label": "Екран",
     "battle": "Бій",
     "world": "Карта світу"
+  },
+  "magic": {
+    "pool": "{name}: {current} з {max}",
+    "creature": "{name}: {percent}%"
   }
 }

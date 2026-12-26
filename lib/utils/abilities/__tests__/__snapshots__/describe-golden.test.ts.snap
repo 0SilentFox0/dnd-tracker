@@ -157,6 +157,7 @@ exports[`describe golden (uk) > describeAbility 1`] = `
   "effect-205-extraTurn": "Основна дія (кнопка) · додатковий хід",
   "effect-206-strikeBack": "Влучання · удар у відповідь (реакція)",
   "effect-207-changeScale": "Основна дія (кнопка) · шкала fatigue: +1",
+  "effect-208-changeMana": "Основна дія (кнопка) · мана: +3",
   "effect-21-summon": "Основна дія (кнопка) · прикликати 2× юніта «Haven», Tier 2",
   "effect-22-raiseDead": "Основна дія (кнопка) · підняти мертвих юнітів на 30% HP",
   "effect-23-cleanse": "Основна дія (кнопка) · зняття дебафів",
@@ -1187,6 +1188,10 @@ exports[`describe golden (uk) > describeEffect 1`] = `
   [
     "changeScale",
     "шкала fatigue: +1",
+  ],
+  [
+    "changeMana",
+    "мана: +3",
   ],
 ]
 `;

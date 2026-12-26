@@ -264,6 +264,12 @@
       "fields": {
         "amount": "На скільки (число, кубики, формула; формула не буває меншою за нуль)"
       }
+    },
+    "changeMana": {
+      "label": "Змінити ману",
+      "fields": {
+        "amount": "Скільки мани (число, кубики, формула). Істот не стосується: для них є «Забери слот»"
+      }
     }
   },
   "triggers": {
@@ -1038,7 +1044,8 @@
       "extraTurn": "додатковий хід",
       "strikeBack": "удар у відповідь{usesReaction, select, yes { (реакція)} other {}}",
       "changeScale": "шкала {scale}: {op, select, add {+} subtract {−} other {=}}{amount}",
-      "spendReaction": "забирає реакцію"
+      "spendReaction": "забирає реакцію",
+      "changeMana": "мана: {op, select, add {+} other {−}}{amount}"
     },
     "flags": {
       "sense": "{sense} {range} фт",

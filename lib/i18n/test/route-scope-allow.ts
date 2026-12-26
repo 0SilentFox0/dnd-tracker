@@ -47,6 +47,10 @@ const ROUTE_SCOPE_LITERAL_EXEMPT: {
         reason: 'a validation issue key: only the rules form and its PATCH show it, a sheet just salvages the stored list',
     },
     {
+        file: 'lib/utils/rules/magic-layers/schema.ts',
+        reason: 'a validation issue key, shown by the rules form only; a sheet just reads the stored section',
+    },
+    {
         file: 'lib/utils/rules/scales/schema.ts',
         reason: 'validation issue keys, shown by the rules form only; a sheet just salvages the stored list',
     },

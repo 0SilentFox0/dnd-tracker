@@ -3,6 +3,7 @@ import { DURATION_FIELD, TARGET_FIELD } from '../fields';
 import { limitsSegments } from '../labels';
 import { describeTrigger } from '../triggers';
 import { CLEANSE_ROW } from './state/cleanse-row';
+import { MAGIC_POOL_ROWS } from './state/magic-pool';
 import { SLOT_EFFECT_ROWS } from './state/slot-rows';
 import { applyChangeScale, describeChangeScale } from './change-scale';
 import { applyCheck, describeCheck } from './check';
@@ -151,6 +152,7 @@ const BASE_EFFECT_REGISTRY: {
         apply: (input) => ({ participants: input.participants, messages: [] }),
     },
     ...SLOT_EFFECT_ROWS,
+    ...MAGIC_POOL_ROWS,
     ...MARK_EFFECT_ROWS,
     ...SUMMON_EFFECT_ROWS,
     cleanse: CLEANSE_ROW,

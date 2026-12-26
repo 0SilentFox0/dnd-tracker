@@ -150,6 +150,7 @@ const BASE_DEFAULTS: {
         maxSlotLevel: 5,
     },
     drainSpellSlot: { count: 1, target: 'eventTarget' },
+    changeMana: { op: 'add', amount: 1 },
     cleanse: {},
     removeMark: { markId: 'mark', target: 'self' },
     repeatSave: { target: 'self', match: 'grant' },

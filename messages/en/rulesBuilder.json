@@ -97,7 +97,8 @@
       "unreadable": "This version can no longer be restored",
       "systemLocked": "The rule system cannot be changed: the campaign has heroes or creatures",
       "modulesInBattle": "The set of modules cannot be changed during an active battle",
-      "conditionsLimit": "With the conditions that stay there would be more than 50: remove some first"
+      "conditionsLimit": "With the conditions that stay there would be more than 50: remove some first",
+      "paymentLocked": "The spell payment cannot change while the campaign has heroes"
     }
   },
   "scales": {
@@ -259,6 +260,117 @@
     "addReadyAria": "Add the ready scale “{name}”",
     "readyHints": {
       "courage": "Adds the scale and its two mechanics together: Courage and Panic"
+    }
+  },
+  "magic": {
+    "pay": {
+      "system": {
+        "label": "As the system does",
+        "hint": "Slots by level, as the rulebook says.",
+        "hintNoSlots": "Spells cost nothing."
+      },
+      "mana": {
+        "label": "Mana",
+        "hint": "One shared reserve. A stronger spell costs more, and the reserve can return every round."
+      },
+      "copies": {
+        "label": "Prepared copies",
+        "hint": "In the morning the player decides what to cast and how many times."
+      },
+      "charges": {
+        "label": "Charges",
+        "hint": "Every spell has its own number of uses."
+      },
+      "health": {
+        "label": "Health",
+        "hint": "Magic without a reserve, paid by the body."
+      },
+      "scale": {
+        "label": "Scale",
+        "hint": "Magic moves a number of your own, such as Fatigue."
+      },
+      "none": {
+        "label": "No payment",
+        "hint": "Only actions and the spells’ own limits restrain it."
+      }
+    },
+    "payTitle": "What pays for spells",
+    "priceLevel": "Level {level}",
+    "shortfallRefuse": "Refuse",
+    "shortfallHealth": "Health may pay",
+    "manaName": "Name of the reserve",
+    "manaDefaultName": "Mana",
+    "manaColor": "Colour",
+    "manaView": "Look",
+    "viewBar": "Bar",
+    "viewPips": "Pips",
+    "manaMax": "Maximum",
+    "maxSlots": "From the slot table",
+    "maxFormula": "By formula",
+    "formula": "Formula",
+    "chargesUses": "Uses by spell level",
+    "chargesPer": "Return",
+    "perBattle": "every battle",
+    "perShort": "on a short rest",
+    "perLong": "on a long rest",
+    "scaleSelect": "Scale",
+    "scaleChange": "A spell",
+    "scaleSpend": "lowers the scale",
+    "scaleGain": "raises the scale",
+    "noScales": "Create a scale first",
+    "shortRest": "A short rest returns",
+    "shortNone": "nothing",
+    "shortHalf": "half",
+    "shortAll": "all",
+    "shortNumber": "a number",
+    "shortAmount": "How much mana",
+    "longRest": "A long rest returns everything.",
+    "perRound": "Mana every round",
+    "perRoundHint": "From round 2, at the start of the hero’s turn.",
+    "start": "A battle starts",
+    "startFull": "with a full reserve",
+    "startEmpty": "from zero",
+    "rollEnabled": "Ask for a roll",
+    "rollBonus": "Bonus",
+    "bonusSpellAttack": "Spell attack bonus",
+    "bonusNumber": "Number",
+    "atLeast": "Target number",
+    "perLevel": "Step per spell level",
+    "fromLevel": "From spell level",
+    "rolls": "Who rolls",
+    "rollsPlayer": "The player rolls",
+    "rollsAuto": "Rolled automatically",
+    "onFail": "On a failure",
+    "failCost": "Price",
+    "costFull": "full",
+    "costHalf": "half",
+    "costNone": "not charged",
+    "halfNote": "Half applies to mana, health and a scale only; the rest pay in full.",
+    "failEffects": "What happens to the caster",
+    "rollChance": "Chance to fail: {percent}%",
+    "balanceNote": "Battle balance does not account for mana.",
+    "locked": "The spell payment cannot change while the campaign has heroes. Prices, the reserve and recovery can.",
+    "preview": {
+      "title": "Example",
+      "heroName": "Maya",
+      "mana": "{name}, level {level}: {max} {pool}. A level {spellLevel} spell: {price}. Enough for {count}.",
+      "copies": "{name}, level {level}: {count} copy slots.",
+      "charges": "{name}, level {level}: a level {spellLevel} spell can be cast {count} times.",
+      "health": "{name}: {hp} HP, a level {spellLevel} spell costs {price} HP.",
+      "scale": "{name}: a level {spellLevel} spell costs {price} ({pool}).",
+      "free": "Spells cost nothing.",
+      "system": "Payment works as in the system.",
+      "cast": "Cast the spell"
+    },
+    "conflicts": {
+      "title": "Mind this",
+      "noCounterpart": "These abilities do nothing with this payment: {names}",
+      "noPoolForMana": "Without mana these mana effects do nothing: {names}",
+      "healthTooHigh": "A health price is above the HP of the weakest hero",
+      "noSlotTable": "The system has no slot table: copies and mana “from the table” have no source",
+      "scaleOff": "The scale is missing, switched off or does not apply to heroes",
+      "noRaise": "Casting at a higher level does not work: the cap is 0",
+      "rollTrivial": "The roll cannot be failed or cannot be passed"
     }
   }
 }

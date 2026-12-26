@@ -117,6 +117,18 @@
         "legacy": "Legacy (pre-5e values)",
         "canon5e": "5e canon"
       }
+    },
+    "magicLayers": {
+      "payment": "Payment",
+      "shortfall": "When the reserve falls short",
+      "prices": "Price by level",
+      "healthPrices": "Health price by level",
+      "mana": "Mana reserve",
+      "charges": "Charges",
+      "scale": "Paying scale",
+      "recovery": "Recovery",
+      "roll": "Spell roll",
+      "weight": "Price by spell weight"
     }
   },
   "mechanics": {
@@ -191,6 +203,10 @@
     "scales": {
       "label": "Scales",
       "description": "Your own numbers for heroes and creatures (fatigue, psyche, disease, morale): thresholds give bonuses and penalties, mechanics and abilities change and read them."
+    },
+    "magicLayers": {
+      "label": "What pays for spells",
+      "description": "Slots, mana, prepared copies, charges, health, a scale or nothing; a roll for the spell and how the reserve returns."
     }
   },
   "customConditions": {

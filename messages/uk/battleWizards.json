@@ -185,6 +185,29 @@
       "missing": "Бракує: {list}",
       "autoPay": "Буде сплачено {gp} gp з гаманця",
       "use": "Використати інгредієнт (скасує збій)"
+    },
+    "pay": {
+      "title": "Оплата",
+      "mana": "Рівень {level} · {name}: {cost} (лишиться {left})",
+      "copy": "Копія {level} рівня · є {left}",
+      "charge": "Заряд · лишилося {left}",
+      "health": "Заплатити {cost} HP",
+      "scale": "Рівень {level} · {name} {change, select, gain {+} other {−}}{cost}",
+      "free": "Без оплати",
+      "defaultMana": "Мана",
+      "price": "{name}: {cost}",
+      "priceHealth": "{cost} HP",
+      "copiesLeft": "копій: {left}",
+      "chargesLeft": "{left} / {uses}",
+      "notEnough": "Потрібно {need} ({unit}), є {have}",
+      "noCopy": "Це закляття не підготовлене",
+      "noCharges": "Заряди цього закляття вичерпано",
+      "scaleLimit": "{name}: далі нікуди",
+      "noScale": "Шкала оплати недоступна",
+      "noMana": "Немає мани",
+      "creature": "1/{uses} запасу, лишилося {percent}%",
+      "rollNeeded": "Кидок на закляття: потрібно {target}+",
+      "rollAuto": "Кидок на закляття кине сервер"
     }
   },
   "gear": {

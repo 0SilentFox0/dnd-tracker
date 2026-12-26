@@ -264,6 +264,12 @@
       "fields": {
         "amount": "By how much (number, dice, formula; a formula never goes below zero)"
       }
+    },
+    "changeMana": {
+      "label": "Change mana",
+      "fields": {
+        "amount": "How much mana (number, dice, formula). Creatures are not affected: use the slot drain for them"
+      }
     }
   },
   "triggers": {
@@ -1038,7 +1044,8 @@
       "extraTurn": "extra turn",
       "strikeBack": "strikes back{usesReaction, select, yes { (reaction)} other {}}",
       "changeScale": "scale {scale}: {op, select, add {+} subtract {−} other {=}}{amount}",
-      "spendReaction": "takes the reaction"
+      "spendReaction": "takes the reaction",
+      "changeMana": "mana: {op, select, add {+} other {−}}{amount}"
     },
     "flags": {
       "sense": "{sense} {range} ft",
