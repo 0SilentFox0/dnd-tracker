@@ -15,22 +15,18 @@ import { ScaleStartFields } from '@/components/rules/scales/ScaleStartFields';
 import { systemUiOf } from '@/components/systems';
 import { Input } from '@/components/ui/input';
 import { SelectField } from '@/components/ui/select-field';
-import { useCampaignScales } from '@/lib/hooks/campaigns';
 import { type DmQuiz, useArchetypeOptions } from '@/lib/hooks/characters';
 import type { Locale } from '@/lib/i18n/config';
 import { memberOptions } from '@/lib/utils/campaigns/member-options';
 import { createRng, generateName } from '@/lib/utils/characters/generate';
 import { skillCards } from '@/lib/utils/characters/skills/cards';
-import type { Scale } from '@/lib/utils/rules/scales/schema';
 
 function QuizStats({
-    dm: { campaignId, selection, form },
+    dm: { campaignId, selection, form, scales },
     part,
     classArmor,
-    scales,
 }: {
     dm: DmQuiz;
-    scales: readonly Scale[];
     part: 'first' | 'second';
     classArmor?: null;
 }) {
@@ -71,8 +67,6 @@ export function useDmQuizRenderers(
     classArmor?: null
 ): QuizRenderers {
     const { campaignId, selection, system, form, races, members } = dm;
-
-    const scales = useCampaignScales(campaignId);
 
     const t = useTranslations('characterQuiz');
 
@@ -150,10 +144,10 @@ export function useDmQuizRenderers(
             />
         ),
         combatScores: () => (
-            <QuizStats scales={scales} dm={dm} part="first" classArmor={classArmor} />
+            <QuizStats dm={dm} part="first" classArmor={classArmor} />
         ),
         combatFields: () => (
-            <QuizStats scales={scales} dm={dm} part="second" classArmor={classArmor} />
+            <QuizStats dm={dm} part="second" classArmor={classArmor} />
         ),
         ...(!!Ui.forms?.abilityFields?.length && {
             personalAbility: () => (

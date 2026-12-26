@@ -34,6 +34,7 @@ const setup = ({ levels, ...ui }: { levels?: true; hero?: object }) =>
                     },
                     classesEnabled: true,
                     heroClassMode: true,
+                    scales: [],
                 } as never
             }
             system={{
@@ -42,7 +43,6 @@ const setup = ({ levels, ...ui }: { levels?: true; hero?: object }) =>
             }}
             campaignId="c"
             armorClass={undefined}
-            scales={[]}
         />
     );
 

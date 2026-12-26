@@ -8,7 +8,10 @@ import { useQuizLeaveGuard } from './useQuizLeaveGuard';
 import { useStartInitiative } from './useStartInitiative';
 
 import type { CharacterTypeValue } from '@/lib/constants/characters';
-import { useCampaignMembers } from '@/lib/hooks/campaigns';
+import {
+    useCampaignMembers,
+    useCampaignScales,
+} from '@/lib/hooks/campaigns';
 import { useCharacterForm } from '@/lib/hooks/characters/editor/useCharacterForm';
 import { useCreateCharacter } from '@/lib/hooks/characters/useCharacters';
 import { useNavigateFresh } from '@/lib/hooks/common';
@@ -181,6 +184,7 @@ export function useDmQuiz({
 
     return {
         campaignId,
+        scales: useCampaignScales(campaignId),
         system,
         selection,
         hasClasses: classes,

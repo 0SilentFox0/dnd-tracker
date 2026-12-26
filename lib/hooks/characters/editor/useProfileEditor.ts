@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useDmCharacterEditor } from './useDmCharacterEditor';
 import { GOAL_DRAFT, useGoalEditor } from './useGoalEditor';
 
+import { useCampaignScales } from '@/lib/hooks/campaigns';
 import { useCharacterRoster } from '@/lib/hooks/characters/useCharacterRoster';
 import { useHasKeptDrafts, useUnsavedChangesGuard } from '@/lib/hooks/common';
 import type { HeroClassMode } from '@/types/characters/hero-classes';
@@ -32,6 +33,8 @@ export function useProfileEditor({
         classesById: classMode.byId,
         onSaved: onDone,
     });
+
+    const scales = useCampaignScales(campaignId);
 
     const goals = useGoalEditor({ campaignId, characterId, sheet });
 
@@ -102,6 +105,7 @@ export function useProfileEditor({
 
     return {
         editor,
+        scales,
         goals,
         submit,
         saving: editor.form.status.isLoading || goals.isPending,

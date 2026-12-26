@@ -84,6 +84,7 @@ vi.mock('@/components/systems', () => ({
 }));
 
 vi.mock('@/lib/hooks/campaigns', () => ({
+    useCampaignScales: () => [],
     useCampaignMembers: () => ({ members: [], isLoading: false }),
     useCampaignRules: () => ({ data: undefined }),
 }));

@@ -9,6 +9,9 @@ const h = vi.hoisted(() => ({
     saveGoals: vi.fn(),
 }));
 
+vi.mock('@/lib/hooks/campaigns', () => ({
+    useCampaignScales: () => [],
+}));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock('@/lib/hooks/characters/useCharacterRoster', () => ({
     useCharacterRoster: () => ({ data: [] }),
