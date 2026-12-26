@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { Loader2 } from 'lucide-react';
 
+import { useHudSlot } from '@/components/battle/scene/layout/grid/hud-slot-context';
 import { HudButton } from '@/components/hud';
 import { actionIcon } from '@/components/hud/icons/battle';
 import { BattleStatus } from '@/lib/constants/battle';
@@ -32,6 +33,11 @@ export function RoundBadge({ className }: { className?: string }) {
 
     const { connection } = useBattleSceneChrome();
 
+    const slot = useHudSlot();
+
+    // the full label does not fit a narrow block
+    const narrow = !!slot && slot.px.w <= 365;
+
     const canAdvance = isDM && !readOnly && status === BattleStatus.ACTIVE;
 
     const hint = current
@@ -43,7 +49,12 @@ export function RoundBadge({ className }: { className?: string }) {
             data-tour="battle.topbar"
             className={cn('flex items-center', className)}
         >
-            <span className="hud-frame-panel hud-sc flex h-[50px] items-center gap-2.5 px-6 text-xl text-hud-ink max-md:h-9 max-md:gap-1.5 max-md:px-4 max-md:text-base">
+            <span
+                className={cn(
+                    'hud-frame-panel hud-sc flex h-[50px] items-center gap-2.5 px-6 text-xl text-hud-ink max-md:h-9 max-md:gap-1.5 max-md:px-4 max-md:text-base',
+                    narrow && 'gap-1.5 px-3'
+                )}
+            >
                 {t('round', { round: currentRound })}
                 <i
                     role="img"
@@ -82,7 +93,10 @@ export function RoundBadge({ className }: { className?: string }) {
                         aria-label={hint}
                         title={hint}
                         onClick={() => actions.nextTurn.mutate({})}
-                        className="hud-frame-next hud-sc pointer-events-auto relative flex items-center gap-2.5 px-9 tracking-[.06em] focus-visible:ring-2 focus-visible:outline-none disabled:opacity-50 max-md:gap-1.5 max-md:px-4"
+                        className={cn(
+                            'hud-frame-next hud-sc pointer-events-auto relative flex items-center gap-2.5 px-9 tracking-[.06em] focus-visible:ring-2 focus-visible:outline-none disabled:opacity-50 max-md:gap-1.5 max-md:px-4',
+                            narrow && 'gap-1.5 px-4'
+                        )}
                     >
                         {pending ? (
                             <Loader2
@@ -92,8 +106,18 @@ export function RoundBadge({ className }: { className?: string }) {
                         ) : (
                             <NextTurnIcon className="size-4" aria-hidden />
                         )}
-                        <span className="max-md:hidden">{t('nextTurn')}</span>
-                        <span className="md:hidden">{t('nextTurnShort')}</span>
+                        {narrow ? (
+                            <span>{t('nextTurnShort')}</span>
+                        ) : (
+                            <>
+                                <span className="max-md:hidden">
+                                    {t('nextTurn')}
+                                </span>
+                                <span className="md:hidden">
+                                    {t('nextTurnShort')}
+                                </span>
+                            </>
+                        )}
                     </HudButton>
                 </>
             )}

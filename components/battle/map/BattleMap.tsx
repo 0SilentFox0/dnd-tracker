@@ -22,6 +22,7 @@ import { type BattleMapFrame, useBattleMapFrame } from './useBattleMapFrame';
 
 import './battle-map.css';
 import { modeUiOf } from '@/components/battle/modes';
+import { InHudHost } from '@/components/battle/scene/layout/grid/InHudHost';
 import {
     useMapHover,
     useMapPainting,
@@ -235,28 +236,30 @@ export function BattleMap({
                 )}
                 <WeatherLayer weather={map.weather} phone={phone} />
             </div>
-            {frame && !hideCameraControls && !locked && (
-                <MapCameraControls
-                    onZoomIn={zoomIn}
-                    onZoomOut={zoomOut}
-                    onRecenter={camera.recenter}
-                    zoom={zoom}
-                    canRecenter={canRecenter}
-                    userMoved={userMoved}
-                    phone={phone}
-                />
-            )}
-            {cameraMode && frame && !locked && (
-                <MapMinimap
-                    map={map}
-                    win={win}
-                    participants={drawn}
-                    viewport={minimapViewport(camera.camera, frame)}
-                    onPick={camera.flyToMinimap}
-                    hiddenCells={hiddenCells}
-                    layout={minimapLayout}
-                />
-            )}
+            <InHudHost id="tools" phone={phone}>
+                {frame && !hideCameraControls && !locked && (
+                    <MapCameraControls
+                        onZoomIn={zoomIn}
+                        onZoomOut={zoomOut}
+                        onRecenter={camera.recenter}
+                        zoom={zoom}
+                        canRecenter={canRecenter}
+                        userMoved={userMoved}
+                        phone={phone}
+                    />
+                )}
+                {cameraMode && frame && !locked && (
+                    <MapMinimap
+                        map={map}
+                        win={win}
+                        participants={drawn}
+                        viewport={minimapViewport(camera.camera, frame)}
+                        onPick={camera.flyToMinimap}
+                        hiddenCells={hiddenCells}
+                        layout={minimapLayout}
+                    />
+                )}
+            </InHudHost>
         </div>
     );
 }

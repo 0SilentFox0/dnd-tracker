@@ -5,8 +5,12 @@ import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 
 import { DialogBoundary, MapBoundary } from '../BattleBoundaries';
-import { HudSlotTargetsContext } from './grid/hud-slot-context';
+import {
+    type HudHost,
+    HudSlotTargetsContext,
+} from './grid/hud-slot-context';
 import { HudGrid } from './grid/HudGrid';
+import { SlotHost } from './grid/SlotHost';
 import { BattleCallBlock } from './BattleCallBlock';
 import { BattleTopBar } from './BattleTopBar';
 import { HudBlock, HudRestoreButton } from './HudBlock';
@@ -96,11 +100,11 @@ function BattleColumns() {
 }
 
 function useSlotTargets() {
-    const [tools, setTools] = useState<HTMLDivElement | null>(null);
+    const [tools, setTools] = useState<HudHost | null>(null);
 
-    const [palette, setPalette] = useState<HTMLDivElement | null>(null);
+    const [palette, setPalette] = useState<HudHost | null>(null);
 
-    const [dm, setDm] = useState<HTMLDivElement | null>(null);
+    const [dm, setDm] = useState<HudHost | null>(null);
 
     const [check, setCheck] = useState<HTMLDivElement | null>(null);
 
@@ -226,9 +230,9 @@ export const DesktopBattleLayout = memo(function DesktopBattleLayout({
                 edge="top"
                 align="center"
                 name={tBlocks('initiative')}
-                className="pointer-events-none max-h-full max-w-full"
+                className="pointer-events-none max-h-full min-h-0 max-w-full"
             >
-                <div className="pointer-events-auto mx-auto max-h-full w-fit max-w-full">
+                <div className="pointer-events-auto mx-auto flex min-h-0 w-fit max-w-full flex-col">
                     <InitiativeTrack onReorder={onReorder} />
                 </div>
             </HudBlock>
@@ -270,15 +274,9 @@ export const DesktopBattleLayout = memo(function DesktopBattleLayout({
                 <AudioDock placement="corner" />
             </div>
         ),
-        tools: (
-            <div ref={setTools} className="pointer-events-none size-full" />
-        ),
-        palette: (
-            <div ref={setPalette} className="pointer-events-none size-full" />
-        ),
-        dm: dmActive && (
-            <div ref={setDm} className="pointer-events-none size-full" />
-        ),
+        tools: <SlotHost bind={setTools} />,
+        palette: <SlotHost bind={setPalette} />,
+        dm: dmActive && <SlotHost bind={setDm} />,
         call: <BattleCallBlock />,
     };
 

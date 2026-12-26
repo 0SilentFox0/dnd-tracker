@@ -14,6 +14,7 @@ import { activeItemOf } from './palette-tools';
 
 import { LookPanel } from '@/components/battle/map/look/LookPanel';
 import { modeUiOf } from '@/components/battle/modes';
+import { useHudSlot } from '@/components/battle/scene/layout/grid/hud-slot-context';
 import { HUD_GLASS, HudButton, HudToolbar } from '@/components/hud';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -172,6 +173,14 @@ export function BrushSettingsCard({
     );
 }
 
+// beside the palette, towards the middle of the screen
+const CARD_AT = {
+    left: 'top-0 left-[calc(var(--hud-palette-w)+0.5rem)] peer-data-flyout-open/palette:translate-x-[calc(var(--hud-palette-w)+0.375rem)]',
+    right: 'top-0 right-[calc(var(--hud-palette-w)+0.5rem)] peer-data-flyout-open/palette:-translate-x-[calc(var(--hud-palette-w)+0.375rem)]',
+    top: 'top-[calc(var(--hud-palette-w)+0.5rem)] left-0',
+    bottom: 'bottom-[calc(var(--hud-palette-w)+0.5rem)] left-0',
+};
+
 function CollapsibleCard({
     phone,
     children,
@@ -183,13 +192,20 @@ function CollapsibleCard({
 
     const [collapsed, setCollapsed] = useState(false);
 
+    const slot = useHudSlot();
+
     return (
         <div
             data-slot="brush-settings-card"
             className={
                 phone
                     ? 'pointer-events-auto relative z-20 flex min-h-0 w-full flex-col gap-1.5'
-                    : 'pointer-events-auto absolute top-[4.5rem] left-[calc(0.75rem+var(--hud-palette-w)+0.5rem)] z-20 flex peer-data-flyout-open/palette:translate-x-[calc(var(--hud-palette-w)+0.375rem)] max-h-[max(8rem,calc(100%-4.5rem-14rem))] max-w-[min(420px,calc(100%-var(--hud-palette-w)-2rem))] flex-col gap-1.5 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-left-2'
+                    : slot
+                      ? cn(
+                            'pointer-events-auto absolute z-20 flex max-h-[60vh] w-max max-w-[420px] flex-col gap-1.5',
+                            CARD_AT[slot.side]
+                        )
+                      : 'pointer-events-auto absolute top-[4.5rem] left-[calc(0.75rem+var(--hud-palette-w)+0.5rem)] z-20 flex peer-data-flyout-open/palette:translate-x-[calc(var(--hud-palette-w)+0.375rem)] max-h-[max(8rem,calc(100%-4.5rem-14rem))] max-w-[min(420px,calc(100%-var(--hud-palette-w)-2rem))] flex-col gap-1.5 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-left-2'
             }
         >
             <HudButton

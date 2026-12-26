@@ -7,6 +7,7 @@ import { FoldedPanels } from './FoldedPanels';
 import { HudSlot } from './HudSlot';
 
 import '@/components/battle/hud/hud-grid.css';
+import { HudButton } from '@/components/hud';
 import { HUD_BLOCKS } from '@/lib/constants/battle/hud';
 import { useHudAllHidden, type useHudGrid } from '@/lib/hooks/battle';
 import { useEscape } from '@/lib/hooks/common';
@@ -63,13 +64,12 @@ export function HudGrid({
                         overlay={panel}
                     >
                         {panel && (
-                            <button
-                                type="button"
+                            <HudButton
                                 className="hud-fold pointer-events-auto self-end px-2 text-sm"
                                 onClick={() => setPicked(null)}
                             >
                                 {t('close')}
-                            </button>
+                            </HudButton>
                         )}
                         {blocks[id]}
                         {id === 'menu' && listed.length > 0 && (

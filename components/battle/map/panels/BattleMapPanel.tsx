@@ -55,13 +55,6 @@ function BattleMapPanelContent({
         lookTool?.active
     );
 
-    const mapTools = useMemo(
-        () => ({ followTurn: scene.followTurn, fogTool }),
-        [scene.followTurn, fogTool]
-    );
-
-    usePublishMapTools(mapTools);
-
     useEffect(() => {
         onBusyChange?.(busy);
 
@@ -71,6 +64,26 @@ function BattleMapPanelContent({
     const hasDoors = Object.keys(scene.map.doors ?? {}).length > 0;
 
     const fog = useBattleMapFog(scene);
+
+    const { showRemember, mode: fogMode, memory, share } = fog;
+
+    const fogView = useMemo(
+        () => ({
+            remember: showRemember
+                ? { on: memory.remember, set: memory.set }
+                : null,
+            share:
+                fogMode === 'vision' ? { on: share.on, set: share.set } : null,
+        }),
+        [showRemember, memory.remember, memory.set, fogMode, share.on, share.set]
+    );
+
+    const mapTools = useMemo(
+        () => ({ followTurn: scene.followTurn, fogTool, fogView }),
+        [scene.followTurn, fogTool, fogView]
+    );
+
+    usePublishMapTools(mapTools);
 
     const fogControls = (
         <MapFogControls

@@ -7,6 +7,7 @@ import { ChevronsRight } from 'lucide-react';
 import { RoundDivider } from './RoundDivider';
 
 import { Portrait } from '@/components/battle/hud';
+import { useHudSlot } from '@/components/battle/scene/layout/grid/hud-slot-context';
 import { HudButton, HudIconButton } from '@/components/hud';
 import {
     useBattleSceneData,
@@ -64,8 +65,8 @@ const NextRoundToggle = memo(function NextRoundToggle({
 
 export const InitiativeTrack = memo(function InitiativeTrack({
     onReorder,
-    compact = false,
-    vertical = false,
+    compact: compactProp,
+    vertical: verticalProp,
     wrap = false,
 }: {
     onReorder?: (order: string[]) => void;
@@ -79,6 +80,13 @@ export const InitiativeTrack = memo(function InitiativeTrack({
         roster: { myParticipants },
         openParticipant: open,
     } = useBattleSceneData();
+
+    const slot = useHudSlot();
+
+    const vertical = verticalProp ?? slot?.flow === 'col';
+
+    const compact =
+        compactProp ?? (!!slot && (vertical ? slot.px.w : slot.px.h) < 84);
 
     const layout: QueueLayout = { compact, vertical, wrap };
 
@@ -137,7 +145,7 @@ export const InitiativeTrack = memo(function InitiativeTrack({
             className={cn(
                 'pointer-events-auto relative flex [scrollbar-width:none]',
                 vertical
-                    ? 'max-h-full w-fit flex-col items-center gap-1 overflow-x-hidden overflow-y-auto px-0.5 py-1'
+                    ? 'max-h-full min-h-0 w-fit flex-col items-center gap-1 overflow-x-hidden overflow-y-auto px-0.5 py-1'
                     : wrap
                       ? 'w-full flex-wrap items-center justify-center gap-1 px-2 py-1.5'
                       : 'w-full items-center overflow-x-auto overflow-y-hidden',

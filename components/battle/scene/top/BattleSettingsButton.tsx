@@ -6,6 +6,8 @@ import { EyeOff, Settings, Sparkles } from 'lucide-react';
 
 import { BattlePlayerViewToggle } from '../BattlePlayerViewToggle';
 
+import { useMapTools } from '@/components/battle/map/panels/MapToolsContext';
+import { useHudSlot } from '@/components/battle/scene/layout/grid/hud-slot-context';
 import {
     HUD_BRONZE_TILE,
     HUD_FRAME_PANEL,
@@ -14,6 +16,8 @@ import {
     HudIconButton,
 } from '@/components/hud';
 import { HudChipTabs } from '@/components/hud/page/HudChipTabs';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
 import {
     Popover,
     PopoverContent,
@@ -61,6 +65,17 @@ export function BattleSettingsButton({
     } = useBattleSceneData();
 
     const { enabled, motionAllowed, setEnabled } = useFxEnabled();
+
+    const tFog = useTranslations('battle.map.fog');
+
+    const inGrid = !!useHudSlot();
+
+    const fog = useMapTools()?.fogView;
+
+    const fogRows = [
+        { label: tFog('remember'), value: fog?.remember },
+        { label: tFog('shareAllies'), value: fog?.share },
+    ];
 
     const hasMap = !!battle.map;
 
@@ -146,6 +161,25 @@ export function BattleSettingsButton({
                         />
                     </section>
                 )}
+                {inGrid &&
+                    fogRows.map(
+                        ({ label, value }) =>
+                            value && (
+                                <Label
+                                    key={label}
+                                    variant="plain"
+                                    className="flex min-h-10 items-center gap-2 px-2 text-hud-text"
+                                >
+                                    <Checkbox
+                                        checked={value.on}
+                                        onCheckedChange={(on) =>
+                                            value.set(on === true)
+                                        }
+                                    />
+                                    {label}
+                                </Label>
+                            )
+                    )}
                 <section className="flex items-center gap-2">
                     <HudIconButton
                         size="md"

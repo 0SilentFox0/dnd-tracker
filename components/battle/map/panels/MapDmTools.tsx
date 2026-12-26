@@ -13,6 +13,7 @@ import {
     type PaletteItemId,
 } from './palette-tools';
 
+import { InHudHost } from '@/components/battle/scene/layout/grid/InHudHost';
 import { useSystemBattleUi } from '@/components/battle/use-system-battle-ui';
 import {
     type BattleMapScene,
@@ -97,7 +98,7 @@ export function MapDmTools({
                     {palette}
                 </div>
             ) : (
-                palette
+                <InHudHost id="palette">{palette}</InHudHost>
             )}
             {name && !allHidden && (
                 <BrushHud name={name} phone={phone} onDone={closeTools} />

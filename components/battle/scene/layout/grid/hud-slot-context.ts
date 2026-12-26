@@ -15,15 +15,20 @@ export const HudSlotContext = createContext<HudSlotValue | null>(null);
 /** null outside the grid */
 export const useHudSlot = () => useContext(HudSlotContext);
 
+export interface HudHost {
+    el: HTMLElement;
+    value: HudSlotValue;
+}
+
 /** Hosts for what lives elsewhere in the tree; null = no grid, an empty entry = host not mounted yet */
 export interface HudSlotTargets {
-    tools?: HTMLElement | null;
-    palette?: HTMLElement | null;
-    dm?: HTMLElement | null;
+    tools?: HudHost | null;
+    palette?: HudHost | null;
+    dm?: HudHost | null;
     check?: HTMLElement | null;
 }
 
-export type HudTargetId = keyof HudSlotTargets;
+export type HudHostId = 'tools' | 'palette' | 'dm';
 
 export const HudSlotTargetsContext = createContext<HudSlotTargets | null>(null);
 

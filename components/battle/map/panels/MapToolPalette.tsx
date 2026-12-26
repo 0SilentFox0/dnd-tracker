@@ -15,6 +15,7 @@ import { PaletteItemButton } from './palette/PaletteItemButton';
 import { LOOK_NAME_KEYS, PLACE_ICON, STATE_EDGE_IDS } from './palette-tools';
 
 import { modeUiOf } from '@/components/battle/modes';
+import { useHudSlot } from '@/components/battle/scene/layout/grid/hud-slot-context';
 import { HUD_FRAME_PANEL, HudButton } from '@/components/hud';
 import {
     type BattleMapScene,
@@ -58,6 +59,13 @@ export function MapToolPalette({
     const { collapsed, allHidden, toggle } = useHudBlock('palette');
 
     const touch = useCoarsePointer();
+
+    const slot = useHudSlot();
+
+    // in the grid the call is its own block
+    const callSlot = !phone && !slot;
+
+    const row = slot?.flow === 'row';
 
     const bindCallSlot = useBindCallToolbarSlot();
 
@@ -125,7 +133,9 @@ export function MapToolPalette({
                     'hud-tool-col pointer-events-auto z-20',
                     phone
                         ? 'hud-tool-col-phone relative'
-                        : 'absolute top-[4.5rem] left-3'
+                        : slot
+                          ? 'relative'
+                          : 'absolute top-[4.5rem] left-3'
                 )}
             >
                 <HudButton
@@ -139,7 +149,7 @@ export function MapToolPalette({
                 >
                     <Icon aria-hidden />
                 </HudButton>
-                {!phone && <span ref={bindCallSlot} className="empty:hidden" />}
+                {callSlot && <span ref={bindCallSlot} className="empty:hidden" />}
             </div>
         );
     }
@@ -185,7 +195,12 @@ export function MapToolPalette({
                 'hud-tool-col peer/palette pointer-events-auto z-30 flex items-center',
                 phone
                     ? 'hud-tool-col-phone relative w-fit max-w-full flex-row flex-wrap *:shrink-0 motion-safe:animate-[motion-reveal-from-start_var(--motion-slow)_var(--ease-out)]'
-                    : 'hud-tool-col-v absolute top-[4.5rem] left-3 flex-col motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-left-2'
+                    : slot
+                      ? cn(
+                            'relative max-h-full max-w-full flex-wrap content-start *:shrink-0',
+                            row ? 'flex-row' : 'hud-tool-col-v flex-col'
+                        )
+                      : 'hud-tool-col-v absolute top-[4.5rem] left-3 flex-col motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-left-2'
             )}
         >
             {groups.map((g) => (
@@ -205,7 +220,7 @@ export function MapToolPalette({
                 </span>
             ))}
             {phone && groups.map(flyoutOf)}
-            {!phone && <span ref={bindCallSlot} className="empty:hidden" />}
+            {callSlot && <span ref={bindCallSlot} className="empty:hidden" />}
             <HudButton
                 aria-label={t('hide')}
                 title={t('hide')}
