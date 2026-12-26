@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { ApiError } from '@/lib/api/client';
 import { BattleStatus } from '@/lib/constants/battle';
@@ -12,6 +12,10 @@ import { useNextTurn } from '@/lib/hooks/battles';
 import { useNow } from '@/lib/hooks/common';
 
 const TICK_MS = 500;
+
+const RETRY_MS = 5000;
+
+const MAX_RETRIES = 5;
 
 const silent = { onConflict: () => undefined };
 
@@ -67,6 +71,14 @@ export function useTurnTimer(): { secondsLeft: number | null } {
 
     const turnKey = `${battle.currentTurnIndex}|${battle.turnStartedAt ?? ''}`;
 
+    const [attempt, setAttempt] = useState(0);
+
+    const failures = useRef({ turnKey: '', count: 0 });
+
+    const retry = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+    useEffect(() => () => clearTimeout(retry.current), []);
+
     useEffect(() => {
         if (!expired || sentTurns.get(battleId) === turnKey) return;
 
@@ -76,12 +88,26 @@ export function useTurnTimer(): { secondsLeft: number | null } {
             { auto: true },
             {
                 onError: (error) => {
-                    if (!(error instanceof ApiError && error.status === 409))
-                        sentTurns.delete(battleId);
+                    if (error instanceof ApiError && error.status === 409)
+                        return;
+
+                    sentTurns.delete(battleId);
+
+                    const last = failures.current;
+
+                    const count = last.turnKey === turnKey ? last.count + 1 : 1;
+
+                    failures.current = { turnKey, count };
+
+                    if (count <= MAX_RETRIES)
+                        retry.current = setTimeout(
+                            () => setAttempt((n) => n + 1),
+                            RETRY_MS * count
+                        );
                 },
             }
         );
-    }, [expired, battleId, turnKey, mutate]);
+    }, [expired, battleId, turnKey, mutate, attempt]);
 
     return { secondsLeft };
 }
