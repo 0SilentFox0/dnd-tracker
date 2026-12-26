@@ -4,7 +4,11 @@ import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ConfirmContext } from '../confirm-context';
-import { useUnsavedChangesGuard } from '../useUnsavedChangesGuard';
+import {
+    useFormGuard,
+    useLeaveAfterSave,
+    useUnsavedChangesGuard,
+} from '../useUnsavedChangesGuard';
 
 const push = vi.hoisted(() => vi.fn());
 
@@ -151,5 +155,47 @@ describe('useUnsavedChangesGuard', () => {
         expect(draft).toHaveBeenCalledOnce();
         expect(idle).not.toHaveBeenCalled();
         expect(push).toHaveBeenCalledWith('/campaigns/y');
+    });
+});
+
+describe('useLeaveAfterSave', () => {
+    const page = (saved: boolean, other: boolean) =>
+        renderHook(
+            ({ saved, other }) => {
+                useFormGuard(true, saved);
+                useUnsavedChangesGuard(other);
+
+                return useLeaveAfterSave();
+            },
+            { wrapper, initialProps: { saved, other } }
+        );
+
+    it('does not ask about the saved form itself, even while its guard still stands', () => {
+        const go = vi.fn();
+
+        page(false, false).result.current(go);
+
+        expect(go).toHaveBeenCalledOnce();
+        expect(confirm).not.toHaveBeenCalled();
+    });
+
+    it('re-arms the saved form when the person stays', async () => {
+        confirm.mockResolvedValue(false);
+
+        const view = page(false, true);
+
+        const go = vi.fn();
+
+        view.result.current(go);
+        await flush();
+        view.rerender({ saved: true, other: false });
+        await flush();
+
+        expect(go).not.toHaveBeenCalled();
+
+        const warn = new Event('beforeunload', { cancelable: true });
+
+        window.dispatchEvent(warn);
+        expect(warn.defaultPrevented).toBe(true);
     });
 });

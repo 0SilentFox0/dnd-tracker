@@ -17,7 +17,8 @@ vi.mock('next-intl', () => ({ useTranslations: () => (k: string) => k }));
 vi.mock('@/lib/api/battles', () => ({ startBattle: h.start }));
 vi.mock('@/lib/hooks/common', () => ({
     useConfirm: () => vi.fn(),
-    useNavigateFresh: () => vi.fn(),
+    useNavigateFresh: () => h.push,
+    useFormGuard: vi.fn(),
     useUnsavedChangesGuard: vi.fn(),
     useNotify: () => h.notify,
 }));

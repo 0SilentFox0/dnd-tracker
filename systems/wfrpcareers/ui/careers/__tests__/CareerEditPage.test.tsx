@@ -37,6 +37,7 @@ vi.mock('@/lib/hooks/common', async (orig) => ({
     ...(await orig<object>()),
     useConfirm: () => mocks.confirm,
     useNotify: () => mocks.notify,
+    useNavigateFresh: () => mocks.push,
 }));
 
 const career = {

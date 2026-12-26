@@ -3,15 +3,20 @@
 import { useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 
-/** router.push + router.refresh: the target server page re-reads data the mutation changed. */
+import { useLeaveAfterSave } from './useUnsavedChangesGuard';
+
+/** The leave after a write: router.push + router.refresh, so the target server page re-reads the data. */
 export function useNavigateFresh(): (href: string) => void {
     const router = useRouter();
 
+    const leave = useLeaveAfterSave();
+
     return useCallback(
-        (href: string) => {
-            router.push(href);
-            router.refresh();
-        },
-        [router]
+        (href: string) =>
+            leave(() => {
+                router.push(href);
+                router.refresh();
+            }),
+        [leave, router]
     );
 }

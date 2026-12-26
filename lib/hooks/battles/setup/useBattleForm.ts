@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
 import {
@@ -13,9 +12,9 @@ import {
 import { startBattle } from '@/lib/api/battles';
 import {
     useConfirm,
+    useFormGuard,
     useNavigateFresh,
     useNotify,
-    useUnsavedChangesGuard,
 } from '@/lib/hooks/common';
 import { jsonEqual } from '@/lib/utils/common/stable-stringify';
 import type { BattlePreparationParticipant } from '@/types/battle';
@@ -125,8 +124,6 @@ export function useBattleForm({
 
     const notify = useNotify();
 
-    const router = useRouter();
-
     const navigateFresh = useNavigateFresh();
 
     const create = useCreateBattle(campaignId);
@@ -158,9 +155,7 @@ export function useBattleForm({
     // what a save of the form as it was opened would have sent
     const [opened] = useState(body);
 
-    useUnsavedChangesGuard(
-        !jsonEqual(opened, body) && !update.isSuccess && !opening
-    );
+    useFormGuard(!jsonEqual(opened, body) && !opening, update.isSuccess);
 
     const handleSubmit = useCallback(
         (e: React.FormEvent, opts?: { start?: boolean }) => {
@@ -209,7 +204,7 @@ export function useBattleForm({
                         }
                     }
 
-                    router.push(
+                    navigateFresh(
                         started
                             ? `/campaigns/${campaignId}/battles/${battle.id}`
                             : `${listHref}/${battle.id}`
@@ -231,7 +226,6 @@ export function useBattleForm({
             battleId,
             body,
             participants.length,
-            router,
             navigateFresh,
             notify,
             create,

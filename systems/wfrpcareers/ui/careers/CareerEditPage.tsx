@@ -9,7 +9,7 @@ import { CareerForm } from './CareerForm';
 import { HudFormMenu } from '@/components/hud';
 import { HudFormPage, HudSection } from '@/components/hud/form';
 import { Button } from '@/components/ui/button';
-import { useNotify } from '@/lib/hooks/common';
+import { useNavigateFresh, useNotify } from '@/lib/hooks/common';
 import { errorMessage } from '@/lib/utils/common/error-message';
 import { useCareerForm, useDeleteCareer } from '@/systems/wfrpcareers/hooks';
 import type { CareerData } from '@/systems/wfrpcareers/rules/types';
@@ -31,6 +31,8 @@ export function CareerEditPage({
     const tc = useTranslations('common');
 
     const router = useRouter();
+
+    const navigateFresh = useNavigateFresh();
 
     const notify = useNotify();
 
@@ -107,7 +109,7 @@ export function CareerEditPage({
                 formId={FORM_ID}
                 campaignId={campaignId}
                 editor={editor}
-                onDone={() => router.push(listHref)}
+                onDone={() => navigateFresh(listHref)}
             />
         </HudFormPage>
     );

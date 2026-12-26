@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { abilitySaveError, useAbilityValidity } from '@/lib/hooks/abilities';
-import { useConfirm, useUnsavedChangesGuard } from '@/lib/hooks/common';
+import { useConfirm, useFormGuard } from '@/lib/hooks/common';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import type { ArmorStats } from '@/lib/utils/artifacts/armor-stats';
 import {
@@ -61,7 +61,7 @@ export function useArtifactForm({
 
     const [error, setError] = useState<string | null>(null);
 
-    useUnsavedChangesGuard(dirty && !left);
+    useFormGuard(dirty, left);
 
     const setField = <K extends keyof ArtifactFormState>(
         key: K,

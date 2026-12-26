@@ -8,7 +8,7 @@ import { ArtifactForm } from './ArtifactForm';
 
 import { SourceNotes } from '@/components/content-import/shared/SourceNotes';
 import { useDeleteArtifact, useUpdateArtifact } from '@/lib/hooks/artifacts';
-import { useContentSave } from '@/lib/hooks/common';
+import { useContentSave, useNavigateFresh } from '@/lib/hooks/common';
 import { useHasSourceNotes } from '@/lib/hooks/compendium-import';
 import { artifactFormValues } from '@/lib/utils/artifacts/artifact-form';
 import { editPatch } from '@/lib/utils/content/edit-patch';
@@ -30,6 +30,8 @@ export function ArtifactEditForm({
     const tc = useTranslations('common.actions');
 
     const router = useRouter();
+
+    const navigateFresh = useNavigateFresh();
 
     const [stored] = useState(artifact);
 
@@ -89,8 +91,7 @@ export function ArtifactEditForm({
 
                     if (!written) return false;
 
-                    router.push(`/campaigns/${campaignId}/dm/artifacts`);
-                    router.refresh();
+                    navigateFresh(`/campaigns/${campaignId}/dm/artifacts`);
                 },
                 onDelete: async () => {
                     await remove.mutateAsync(artifact.id);

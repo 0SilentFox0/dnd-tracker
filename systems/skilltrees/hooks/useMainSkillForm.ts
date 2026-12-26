@@ -8,8 +8,8 @@ import { useDeleteMainSkill, useUpdateMainSkill } from './useMainSkills';
 
 import {
     useContentSave,
+    useFormGuard,
     useNavigateFresh,
-    useUnsavedChangesGuard,
 } from '@/lib/hooks/common';
 import { editPatch, useSpellGroups } from '@/lib/hooks/systems-kit';
 import { errorMessage } from '@/lib/utils/common/error-message';
@@ -46,8 +46,9 @@ export function useMainSkillForm(campaignId: string, mainSkill: MainSkill) {
 
     const payload = buildMainSkillPayload(formData);
 
-    useUnsavedChangesGuard(
-        !jsonEqual(seed.payload, payload) && !update.isSuccess && !del.isSuccess
+    useFormGuard(
+        !jsonEqual(seed.payload, payload) && !del.isSuccess,
+        update.isSuccess
     );
 
     const saveContent = useContentSave();

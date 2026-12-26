@@ -21,7 +21,9 @@ import { WFRP_DRAFT_GOALS_MAX } from '@/systems/wfrpcreation/rules/story';
 
 const push = vi.hoisted(() => vi.fn());
 
-vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
+vi.mock('next/navigation', () => ({
+    useRouter: () => ({ push, refresh: () => {} }),
+}));
 
 vi.mock('@/systems/wfrpcreation/api/draft', () => ({
     createWfrpDraft: vi.fn().mockResolvedValue({}),
@@ -116,8 +118,7 @@ type Form = ReturnType<typeof setup>;
 const missing = (form: Form) =>
     form.current.quiz.missing.map((m) => m.questionId);
 
-const goTo = (form: Form, id: string) =>
-    act(() => form.current.quiz.goTo(id));
+const goTo = (form: Form, id: string) => act(() => form.current.quiz.goTo(id));
 
 /** Everything answered but the story */
 const ready = (extra?: Parameters<typeof setup>[0]) => {
@@ -132,8 +133,7 @@ const ready = (extra?: Parameters<typeof setup>[0]) => {
     return form;
 };
 
-const create = (form: Form) =>
-    act(async () => form.current.submit.onCreate());
+const create = (form: Form) => act(async () => form.current.submit.onCreate());
 
 const sent = () => vi.mocked(createWfrpDraft).mock.calls.at(-1)?.[1];
 
@@ -153,7 +153,9 @@ describe('useWfrpDraftForm', () => {
     beforeEach(() => {
         vi.stubGlobal('matchMedia', () => ({ matches: true }));
         push.mockReset();
-        vi.mocked(createWfrpDraft).mockReset().mockResolvedValue({} as never);
+        vi.mocked(createWfrpDraft)
+            .mockReset()
+            .mockResolvedValue({} as never);
         vi.mocked(updateWfrpDraftIdentity).mockClear();
     });
 

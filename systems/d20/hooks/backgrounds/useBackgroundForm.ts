@@ -7,12 +7,15 @@ import { useUpdateBackground } from './index';
 
 import {
     useContentSave,
+    useFormGuard,
     useNavigateFresh,
-    useUnsavedChangesGuard,
 } from '@/lib/hooks/common';
 import { editPatch } from '@/lib/hooks/systems-kit';
 import { jsonEqual } from '@/lib/utils/common/stable-stringify';
-import type { BackgroundData, BackgroundFormData } from '@/systems/d20/types/backgrounds';
+import type {
+    BackgroundData,
+    BackgroundFormData,
+} from '@/systems/d20/types/backgrounds';
 
 export function useBackgroundForm(
     campaignId: string,
@@ -37,9 +40,7 @@ export function useBackgroundForm(
 
     const payload = { ...data, name: data.name.trim() };
 
-    useUnsavedChangesGuard(
-        !jsonEqual(seed.payload, payload) && !update.isSuccess
-    );
+    useFormGuard(!jsonEqual(seed.payload, payload), update.isSuccess);
 
     const saveContent = useContentSave();
 

@@ -9,7 +9,8 @@ import { useUnitFormFields } from './useUnitFormFields';
 import {
     useConfirm,
     useContentSave,
-    useUnsavedChangesGuard,
+    useFormGuard,
+    useNavigateFresh,
 } from '@/lib/hooks/common';
 import {
     useDeleteUnit,
@@ -33,6 +34,8 @@ export function useUnitEditForm(campaignId: string, unitId: string) {
 
     const router = useRouter();
 
+    const navigateFresh = useNavigateFresh();
+
     const query = useUnit(campaignId, unitId);
 
     const update = useUpdateUnit(campaignId);
@@ -51,9 +54,7 @@ export function useUnitEditForm(campaignId: string, unitId: string) {
         fields.form.set(buildUnitFormData(unit));
     }
 
-    useUnsavedChangesGuard(
-        fields.form.dirty && !update.isSuccess && !del.isSuccess
-    );
+    useFormGuard(fields.form.dirty && !del.isSuccess, update.isSuccess);
 
     const saveContent = useContentSave();
 
@@ -83,7 +84,7 @@ export function useUnitEditForm(campaignId: string, unitId: string) {
                 [['minTargets', 'maxTargets']]
             );
 
-            if (written) router.push(hrefs.view);
+            if (written) navigateFresh(hrefs.view);
         } catch {
             // the mutation holds the error
         }

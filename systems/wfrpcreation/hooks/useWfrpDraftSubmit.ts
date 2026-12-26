@@ -1,10 +1,10 @@
 import { useRef } from 'react';
-import { useRouter } from 'next/navigation';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { cleanIdentity, serverIssueCodes } from './draft-form-helpers';
 
 import type { CharacterTypeValue } from '@/lib/constants/characters';
+import { useNavigateFresh } from '@/lib/hooks/common';
 import { characterKeys, characterWriteKeys } from '@/lib/hooks/systems-kit';
 import type {
     WfrpDraftIdentityInput,
@@ -35,7 +35,7 @@ export function useWfrpDraftSubmit({
     dm,
     onRejected,
 }: WfrpDraftSubmitOptions) {
-    const router = useRouter();
+    const navigateFresh = useNavigateFresh();
 
     const queryClient = useQueryClient();
 
@@ -81,7 +81,7 @@ export function useWfrpDraftSubmit({
                     queryClient.invalidateQueries({ queryKey })
                 )
             );
-            router.push(
+            navigateFresh(
                 dm
                     ? `/campaigns/${campaignId}/dm/characters?type=${dm.characterType}`
                     : `/campaigns/${campaignId}/character`

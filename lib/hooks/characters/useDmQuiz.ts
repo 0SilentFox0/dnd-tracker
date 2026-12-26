@@ -1,7 +1,6 @@
 'use client';
 
 import { type FormEvent, useMemo, useState } from 'react';
-import { useRouter } from 'next/navigation';
 
 import { useCharacterForm } from './useCharacterForm';
 import { useCharacterQuiz } from './useCharacterQuiz';
@@ -12,6 +11,7 @@ import { useStartInitiative } from './useStartInitiative';
 
 import type { CharacterTypeValue } from '@/lib/constants/characters';
 import { useCampaignMembers } from '@/lib/hooks/campaigns';
+import { useNavigateFresh } from '@/lib/hooks/common';
 import { useRaces } from '@/lib/hooks/races';
 import {
     buildDefaultQuiz,
@@ -21,7 +21,7 @@ import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { SystemSelection } from '@/lib/utils/rules/systems/catalog';
 import { statColumnsOf } from '@/lib/utils/rules/systems/stats';
 import type { CharacterFormData } from '@/types/characters';
-import type { GameClassData } from '@/types/classes';
+import type { HeroClassRow } from '@/types/hero-classes';
 import type { QuizQuestion } from '@/types/quiz';
 import type { Race } from '@/types/races';
 
@@ -43,7 +43,7 @@ export interface DmQuizOptions {
     characterType: CharacterTypeValue;
     system: SystemSelection;
     caps?: SystemQuizCaps;
-    classesById?: Record<string, GameClassData>;
+    classesById?: Record<string, HeroClassRow>;
     /** Wraps the request: what the system cleans up before it and tells after it */
     create?: (data: CharacterFormData, send: SendHero) => Promise<unknown>;
 }
@@ -92,7 +92,7 @@ export function useDmQuiz({
     classesById,
     create,
 }: DmQuizOptions) {
-    const router = useRouter();
+    const navigateFresh = useNavigateFresh();
 
     const { members, isLoading: membersLoading } =
         useCampaignMembers(campaignId);
@@ -120,7 +120,7 @@ export function useDmQuiz({
         heroForm: system.heroBuild?.form,
         onSubmit: async (data) => {
             await (create ? create(data, send) : send(data));
-            router.push(
+            navigateFresh(
                 `/campaigns/${campaignId}/dm/characters?type=${data.basicInfo.type}`
             );
         },

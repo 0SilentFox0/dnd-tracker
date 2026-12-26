@@ -7,8 +7,8 @@ import { useUpdateClass } from './index';
 
 import {
     useContentSave,
+    useFormGuard,
     useNavigateFresh,
-    useUnsavedChangesGuard,
 } from '@/lib/hooks/common';
 import { editPatch, useAbilityValidity } from '@/lib/hooks/systems-kit';
 import { jsonEqual } from '@/lib/utils/common/stable-stringify';
@@ -63,9 +63,7 @@ export function useClassForm(
 
     const payload = buildClassBody(formData);
 
-    useUnsavedChangesGuard(
-        !jsonEqual(seed.payload, payload) && !update.isSuccess
-    );
+    useFormGuard(!jsonEqual(seed.payload, payload), update.isSuccess);
 
     const saveContent = useContentSave();
 

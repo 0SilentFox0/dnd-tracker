@@ -1,10 +1,8 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
-
 import { useUnitFormFields } from './useUnitFormFields';
 
-import { useUnsavedChangesGuard } from '@/lib/hooks/common';
+import { useFormGuard, useNavigateFresh } from '@/lib/hooks/common';
 import { useCreateUnit } from '@/lib/hooks/units/useUnits';
 import {
     buildUnitCreatePayload,
@@ -12,7 +10,7 @@ import {
 } from '@/lib/utils/units/unit-form';
 
 export function useUnitCreateForm(campaignId: string) {
-    const router = useRouter();
+    const navigateFresh = useNavigateFresh();
 
     const create = useCreateUnit(campaignId);
 
@@ -21,7 +19,7 @@ export function useUnitCreateForm(campaignId: string) {
     // stays busy after the answer until the list opens: a second click would create a copy
     const isSaving = create.isPending || create.isSuccess;
 
-    useUnsavedChangesGuard(fields.form.dirty && !create.isSuccess);
+    useFormGuard(fields.form.dirty, create.isSuccess);
 
     const list = `/campaigns/${campaignId}/dm/units`;
 
@@ -33,7 +31,7 @@ export function useUnitCreateForm(campaignId: string) {
         if (isSaving || !fields.abilities.valid) return;
 
         create.mutate(buildUnitCreatePayload(fields.form.data), {
-            onSuccess: () => router.push(hrefs.list),
+            onSuccess: () => navigateFresh(hrefs.list),
         });
     };
 

@@ -11,6 +11,7 @@ export const RATCHET_TESTS = [
     'lib/__tests__/classes-enabled-guard.test.ts',
     'lib/__tests__/clamp-inline-baseline.test.ts',
     'lib/__tests__/direct-guard-calls.test.ts',
+    'lib/__tests__/leave-after-save-calls.test.ts',
     'lib/__tests__/client-entry-imports.test.ts',
     'lib/__tests__/cyrillic-comments.test.ts',
     'lib/__tests__/demo-branches.test.ts',

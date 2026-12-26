@@ -12,6 +12,7 @@ const guard = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/hooks/common', async (orig) => ({
     ...(await orig<object>()),
     useUnsavedChangesGuard: guard,
+    useFormGuard: (dirty: boolean, saved: boolean) => guard(dirty && !saved),
 }));
 
 const blank = emptyDraft('en');

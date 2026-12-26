@@ -22,7 +22,8 @@ vi.mock('next/navigation', () => ({
 }));
 vi.mock('@/lib/hooks/common', () => ({
     useConfirm: () => vi.fn(),
-    useNavigateFresh: () => vi.fn(),
+    useNavigateFresh: () => push,
+    useFormGuard: vi.fn(),
     useUnsavedChangesGuard: vi.fn(),
     useNotify: () => vi.fn(),
 }));

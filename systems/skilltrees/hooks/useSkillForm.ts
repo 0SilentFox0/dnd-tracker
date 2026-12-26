@@ -9,8 +9,8 @@ import { useCreateSkill, useDeleteSkill, useUpdateSkill } from './useSkills';
 
 import {
     useContentSave,
+    useFormGuard,
     useNavigateFresh,
-    useUnsavedChangesGuard,
 } from '@/lib/hooks/common';
 import {
     abilitySaveError,
@@ -69,11 +69,10 @@ export function useSkillForm(
         stored: initialData && skillEditView(initialData),
     }));
 
-    useUnsavedChangesGuard(
+    useFormGuard(
         !jsonEqual(seed.payload, buildSkillFormPayload(values)) &&
-            !create.isSuccess &&
-            !update.isSuccess &&
-            !del.isSuccess
+            !del.isSuccess,
+        create.isSuccess || update.isSuccess
     );
 
     const saveContent = useContentSave();

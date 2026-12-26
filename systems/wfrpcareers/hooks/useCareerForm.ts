@@ -4,7 +4,7 @@ import { useState } from 'react';
 
 import { useCreateCareer, useUpdateCareer } from './useCareers';
 
-import { useContentSave, useUnsavedChangesGuard } from '@/lib/hooks/common';
+import { useContentSave, useFormGuard } from '@/lib/hooks/common';
 import { editPatch } from '@/lib/hooks/systems-kit';
 import { jsonEqual } from '@/lib/utils/common/stable-stringify';
 import type {
@@ -55,10 +55,9 @@ export function useCareerForm(campaignId: string, career?: CareerData) {
 
     const payload = trimmed(data);
 
-    useUnsavedChangesGuard(
-        !jsonEqual(seed.payload, payload) &&
-            !create.isSuccess &&
-            !update.isSuccess
+    useFormGuard(
+        !jsonEqual(seed.payload, payload),
+        create.isSuccess || update.isSuccess
     );
 
     const saveContent = useContentSave();

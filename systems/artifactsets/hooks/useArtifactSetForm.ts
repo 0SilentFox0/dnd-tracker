@@ -8,8 +8,8 @@ import { useDeleteArtifactSet, useSaveArtifactSet } from './useArtifactSets';
 import {
     useConfirm,
     useContentSave,
+    useFormGuard,
     useNavigateFresh,
-    useUnsavedChangesGuard,
 } from '@/lib/hooks/common';
 import {
     abilitySaveError,
@@ -68,6 +68,8 @@ export function useArtifactSetForm({
         stored: artifactSetEditView(initial),
     }));
 
+    type Seed = typeof seed.fields;
+
     const [fields, setFields] = useState(seed.fields);
 
     const [selectedIds, setSelectedIds] = useState(
@@ -83,10 +85,8 @@ export function useArtifactSetForm({
         [artifacts, setId]
     );
 
-    const setField = <K extends keyof typeof fields>(
-        key: K,
-        value: (typeof fields)[K]
-    ) => setFields((prev) => ({ ...prev, [key]: value }));
+    const setField = <K extends keyof typeof fields>(k: K, v: Seed[K]) =>
+        setFields((prev) => ({ ...prev, [k]: v }));
 
     const toggleArtifact = (id: string) =>
         setSelectedIds((prev) => {
@@ -100,9 +100,9 @@ export function useArtifactSetForm({
 
     const payload = buildArtifactSetPayload(fields, selectedIds);
 
-    useUnsavedChangesGuard(
-        !jsonEqual(seed.payload, payload) && !save.isSuccess && !del.isSuccess
-    );
+    const dirty = !jsonEqual(seed.payload, payload);
+
+    useFormGuard(dirty && !del.isSuccess, save.isSuccess);
 
     const saveContent = useContentSave();
 

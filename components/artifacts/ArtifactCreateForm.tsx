@@ -1,12 +1,12 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
 import { ArtifactForm } from './ArtifactForm';
 
 import { ArtifactRarity, ArtifactSlot } from '@/lib/constants/artifacts';
 import { useCreateArtifact } from '@/lib/hooks/artifacts';
+import { useNavigateFresh } from '@/lib/hooks/common';
 import type { ArtifactSetOption } from '@/types/artifacts';
 
 interface ArtifactCreateFormProps {
@@ -22,7 +22,7 @@ export function ArtifactCreateForm({
 
     const tc = useTranslations('common.actions');
 
-    const router = useRouter();
+    const navigateFresh = useNavigateFresh();
 
     const create = useCreateArtifact(campaignId);
 
@@ -56,8 +56,7 @@ export function ArtifactCreateForm({
                         description: payload.description ?? undefined,
                         setId: payload.setId ?? undefined,
                     });
-                    router.push(`/campaigns/${campaignId}/dm/artifacts`);
-                    router.refresh();
+                    navigateFresh(`/campaigns/${campaignId}/dm/artifacts`);
                 },
             }}
         />

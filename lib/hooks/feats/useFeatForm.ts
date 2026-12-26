@@ -9,8 +9,8 @@ import { useAbilityValidity } from '@/lib/hooks/abilities';
 import { useCampaignRules } from '@/lib/hooks/campaigns';
 import {
     useContentSave,
+    useFormGuard,
     useNavigateFresh,
-    useUnsavedChangesGuard,
 } from '@/lib/hooks/common';
 import { jsonEqual } from '@/lib/utils/common/stable-stringify';
 import { editPatch } from '@/lib/utils/content/edit-patch';
@@ -40,9 +40,7 @@ export function useFeatForm(
 
     const payload = buildFeatPayload(data);
 
-    useUnsavedChangesGuard(
-        !jsonEqual(seed.payload, payload) && !update.isSuccess
-    );
+    useFormGuard(!jsonEqual(seed.payload, payload), update.isSuccess);
 
     const saveContent = useContentSave();
 

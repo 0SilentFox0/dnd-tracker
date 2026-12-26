@@ -6,8 +6,8 @@ import { useRouter } from 'next/navigation';
 import { useAbilityValidity } from '@/lib/hooks/abilities';
 import {
     useContentSave,
+    useFormGuard,
     useNavigateFresh,
-    useUnsavedChangesGuard,
 } from '@/lib/hooks/common';
 import { useUpdateRace } from '@/lib/hooks/races/useRaces';
 import { jsonEqual } from '@/lib/utils/common/stable-stringify';
@@ -40,7 +40,7 @@ export function useRaceForm(campaignId: string, race: Race) {
 
     const payload = buildRacePayload(formData);
 
-    useUnsavedChangesGuard(!jsonEqual(before, payload) && !update.isSuccess);
+    useFormGuard(!jsonEqual(before, payload), update.isSuccess);
 
     const saveContent = useContentSave();
 

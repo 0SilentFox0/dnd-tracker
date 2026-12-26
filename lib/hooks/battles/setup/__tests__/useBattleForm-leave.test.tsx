@@ -13,6 +13,7 @@ vi.mock('@/lib/hooks/common', () => ({
     useNavigateFresh: () => vi.fn(),
     useNotify: () => vi.fn(),
     useUnsavedChangesGuard: h.guard,
+    useFormGuard: (dirty: boolean, saved: boolean) => h.guard(dirty && !saved),
 }));
 vi.mock('../../useBattles', () => ({
     useCreateBattle: () => ({ mutate: vi.fn(), isPending: false }),

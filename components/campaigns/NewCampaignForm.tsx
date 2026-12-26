@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
 import { TemplatePicker } from '@/components/campaigns/templates/TemplatePicker';
@@ -16,7 +15,7 @@ import {
     useImportCampaign,
     useTemplateSelection,
 } from '@/lib/hooks/campaigns';
-import { useNotify, useUnsavedChangesGuard } from '@/lib/hooks/common';
+import { useFormGuard, useNavigateFresh, useNotify } from '@/lib/hooks/common';
 import { errorMessage } from '@/lib/utils/common/error-message';
 import { moduleCatalog } from '@/lib/utils/rules/systems/catalog';
 
@@ -26,11 +25,11 @@ function useCreationOutcome() {
 
     const notify = useNotify();
 
-    const router = useRouter();
+    const navigateFresh = useNavigateFresh();
 
     return {
         onSuccess: (campaign: { id: string; warnings?: string[] }) => {
-            router.push(`/campaigns/${campaign.id}`);
+            navigateFresh(`/campaigns/${campaign.id}`);
 
             if (campaign.warnings?.length)
                 void notify(
@@ -71,10 +70,9 @@ export function NewCampaignForm() {
 
     const loading = create.isPending || importCampaign.isPending;
 
-    useUnsavedChangesGuard(
-        !!(formData.name || formData.description || selection.file) &&
-            !create.isSuccess &&
-            !importCampaign.isSuccess
+    useFormGuard(
+        !!(formData.name || formData.description || selection.file),
+        create.isSuccess || importCampaign.isSuccess
     );
 
     const handleSubmit = (e: React.FormEvent) => {

@@ -142,7 +142,11 @@ export { tabDirection, useTabDirection } from './useTabDirection';
 export { useTallSticky } from './useTallSticky';
 export { useTimeZoneSetting } from './useTimeZoneSetting';
 export { type Toast, useToasts } from './useToasts';
-export { useUnsavedChangesGuard } from './useUnsavedChangesGuard';
+export {
+    useFormGuard,
+    useLeaveAfterSave,
+    useUnsavedChangesGuard,
+} from './useUnsavedChangesGuard';
 export { type DraftStatus, useVersionedDraft } from './useVersionedDraft';
 export {
     DRAG_THRESHOLD,

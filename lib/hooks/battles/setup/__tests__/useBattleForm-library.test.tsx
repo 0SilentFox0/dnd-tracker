@@ -11,6 +11,7 @@ vi.mock('next-intl', () => ({ useTranslations: () => (k: string) => k }));
 vi.mock('@/lib/hooks/common', () => ({
     useConfirm: () => vi.fn(),
     useNavigateFresh: () => vi.fn(),
+    useFormGuard: vi.fn(),
     useUnsavedChangesGuard: vi.fn(),
     useNotify: () => vi.fn(),
 }));

@@ -9,9 +9,9 @@ import { SPELL_GROUP_FALLBACK_COLOR } from '@/lib/constants/spell-groups';
 import {
     useContentSave,
     useDraftState,
+    useFormGuard,
     useNavigateFresh,
     useNotify,
-    useUnsavedChangesGuard,
 } from '@/lib/hooks/common';
 import { errorMessage } from '@/lib/utils/common/error-message';
 import { jsonEqual } from '@/lib/utils/common/stable-stringify';
@@ -44,7 +44,7 @@ export function useSpellGroupForm(
 
     const payload = { ...draft, name: draft.name.trim() };
 
-    useUnsavedChangesGuard(!jsonEqual(seed.form, payload) && !update.isSuccess);
+    useFormGuard(!jsonEqual(seed.form, payload), update.isSuccess);
 
     const saveContent = useContentSave();
 
