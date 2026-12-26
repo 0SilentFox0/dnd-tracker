@@ -133,6 +133,7 @@ function lastCheckOf(
     return {
         id: newCheckId(),
         ...(check.scale && { scale: check.scale }),
+        ...(check.veil && { veil: check.veil }),
         sides: slots[0],
         die: rolls[0],
         bonus: check.bonus,

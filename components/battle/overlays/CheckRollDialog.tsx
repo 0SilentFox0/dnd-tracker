@@ -194,21 +194,24 @@ function CheckDice({
 
     const filled = slots.every((_, i) => values[i] !== undefined);
 
-    const winning = Array.from(
-        { length: slots[0] ?? 0 },
-        (_, i) => i + 1
-    ).filter((n) => faceWins(check, n));
+    const winning = check.veiled
+        ? []
+        : Array.from({ length: slots[0] ?? 0 }, (_, i) => i + 1).filter((n) =>
+              faceWins(check, n)
+          );
 
     return (
         <>
-            <p className="text-center text-lg">
-                {t('need', { target: check.atLeast })}
-                {check.bonus !== 0 && (
-                    <span className="ml-2 text-[var(--hud-muted)]">
-                        {t('bonus', { bonus: signed(check.bonus) })}
-                    </span>
-                )}
-            </p>
+            {!check.veiled && (
+                <p className="text-center text-lg">
+                    {t('need', { target: check.atLeast })}
+                    {check.bonus !== 0 && (
+                        <span className="ml-2 text-[var(--hud-muted)]">
+                            {t('bonus', { bonus: signed(check.bonus) })}
+                        </span>
+                    )}
+                </p>
+            )}
             {formula && (
                 <p className="text-center text-sm text-[var(--hud-muted)]">
                     {t('scaleFormula', { formula })}

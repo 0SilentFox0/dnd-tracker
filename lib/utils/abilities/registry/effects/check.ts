@@ -11,12 +11,13 @@ import {
     updateParticipant,
 } from '@/lib/utils/abilities/engine/core/participants';
 import { pushSettled } from '@/lib/utils/abilities/engine/core/scales/settled';
+import type { AbilityRunContext } from '@/lib/utils/abilities/engine/core/types';
 import { amountSegment } from '@/lib/utils/abilities/registry/labels';
 import type { CheckEffect, Effect } from '@/lib/utils/abilities/schema';
 import { seg, type Segment } from '@/lib/utils/abilities/segments';
 import { MAX_PENDING_CHECKS } from '@/lib/utils/battle/checks/queue';
 import { parseDice, rollDiceList } from '@/lib/utils/common/dice';
-import { scaleVeil } from '@/lib/utils/rules/scales/label';
+import { scaleVeil, strictestVeil } from '@/lib/utils/rules/scales/label';
 import type { BattleParticipant } from '@/types/battle';
 import type { PendingCheck } from '@/types/battle/checks';
 
@@ -28,6 +29,24 @@ export const newCheckId = () =>
     Array.from(crypto.getRandomValues(new Uint32Array(2)), (n) =>
         n.toString(36)
     ).join('');
+
+/** The numbers may come from other scales than the labelled one: the strictest of all of them holds */
+function veilOf(
+    rules: AbilityRunContext['rules'],
+    { scale, bonus, atLeast }: CheckEffect
+): Pick<PendingCheck, 'veil'> {
+    const ids = [bonus, atLeast].flatMap((value) =>
+        typeof value === 'object' && value !== null && 'formula' in value
+            ? Array.from(value.formula.matchAll(/\bscale_([a-z0-9_]+)/g), (m) =>
+                  m[1].replace(/_chance$/, '')
+              )
+            : []
+    );
+
+    const veil = strictestVeil(rules, scale ? [scale, ...ids] : ids);
+
+    return veil ? { veil } : {};
+}
 
 function newCheck(
     i: EffectApplyInput<CheckEffect>,
@@ -45,6 +64,7 @@ function newCheck(
         ...(mayVanish && { fallback: ability }),
         effectIndex: i.effectIndex,
         ...(effect.scale && { scale: effect.scale }),
+        ...veilOf(ctx.rules, effect),
         event: i.event,
         round: ctx.round,
         depth: ctx.depth ?? 0,
@@ -75,6 +95,8 @@ export function settleCheck(
 
     const { scale } = check;
 
+    const veil = check.veil ?? (scale && scaleVeil(i.ctx.rules, scale));
+
     const settled = scale
         ? updateParticipant(i.participants, roll.rollerId, (p) =>
               pushSettled(p, {
@@ -101,7 +123,7 @@ export function settleCheck(
                 total,
                 atLeast: check.atLeast,
                 auto: roll.auto ? 'yes' : '',
-                ...(scale && { veil: scaleVeil(i.ctx.rules, scale) }),
+                ...(veil && { veil }),
             }),
         ],
     };

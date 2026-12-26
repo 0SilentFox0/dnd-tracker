@@ -1,4 +1,5 @@
 import type { AttackType } from '@/lib/constants/battle';
+import type { ScaleVisibility } from '@/lib/utils/rules/scales/schema';
 import type { AbilityEvent, ResolvedAbility } from '@/types/abilities';
 
 /** A check in a participant's queue; the numbers are already counted */
@@ -15,6 +16,10 @@ export interface PendingCheck {
     effectIndex: number;
     /** The scale the check belongs to */
     scale?: string;
+    /** The strictest visibility of the scales its numbers come from, fixed when it was opened */
+    veil?: ScaleVisibility;
+    /** Set on a player's copy: the numbers were cut */
+    veiled?: true;
     event: AbilityEvent;
     round: number;
     depth: number;
@@ -60,6 +65,7 @@ export interface LastCheck {
     /** Unique per roll, unlike the id of the check */
     id: string;
     scale?: string;
+    veil?: ScaleVisibility;
     sides: number;
     die: number;
     /** Absent when the number of the scale is hidden from the viewer, as `atLeast` */

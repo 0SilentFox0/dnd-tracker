@@ -102,3 +102,50 @@ describe('hidden numbers of a participant', () => {
             expect(data.lastCheck).toEqual(base.battleData.lastCheck);
     });
 });
+
+describe('a check whose numbers come from a hidden scale without its label', () => {
+    it('is cut like a check of that scale', () => {
+        const own = of(ParticipantSide.ALLY, 'me');
+
+        const p: BattleParticipant = {
+            ...own,
+            battleData: {
+                ...own.battleData,
+                pendingChecks: [
+                    {
+                        id: 'c',
+                        ownerId: own.basicInfo.id,
+                        abilityKey: 'k',
+                        effectIndex: 0,
+                        veil: 'dm',
+                        event: { type: 'roundStart' },
+                        round: 1,
+                        depth: 0,
+                        dice: '1d20',
+                        bonus: 7,
+                        atLeast: 12,
+                    },
+                ],
+                lastCheck: {
+                    id: 'r',
+                    veil: 'dm',
+                    sides: 20,
+                    die: 3,
+                    bonus: 7,
+                    atLeast: 12,
+                    outcome: 'halt',
+                },
+            },
+        };
+
+        for (const data of views(p, rulesWith('dm'))) {
+            expect(data.pendingChecks?.[0]).toMatchObject({
+                bonus: 0,
+                atLeast: 0,
+                veiled: true,
+            });
+            expect(data.lastCheck).not.toHaveProperty('bonus');
+            expect(data.lastCheck).not.toHaveProperty('atLeast');
+        }
+    });
+});

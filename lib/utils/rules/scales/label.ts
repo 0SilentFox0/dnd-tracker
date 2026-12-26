@@ -19,6 +19,13 @@ export function scaleLabel({
     return name || !ready ? name : readyScaleNameRef(ready);
 }
 
+const VEIL_ORDER = ['dm', 'allies', 'all'] as const;
+
+export const strictestVeil = (
+    rules: Pick<Ruleset, 'scales'>,
+    ids: readonly string[]
+) => VEIL_ORDER.find((v) => ids.some((id) => scaleVeil(rules, id) === v));
+
 /** A copy of an effect tree whose scale ids read as the scales' names; for descriptions only */
 export function withScaleNames<T>(
     node: T,

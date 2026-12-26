@@ -1,6 +1,7 @@
+import { scaleVeil } from '@/lib/utils/rules/scales/label';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';
-import type { LastCheck } from '@/types/battle/checks';
+import type { LastCheck, PendingEntry } from '@/types/battle/checks';
 import type { ScaleState } from '@/types/battle/scales';
 
 type Scales = Record<string, ScaleState>;
@@ -34,10 +35,9 @@ export function visibleLastCheck(
     rules: Ruleset,
     reader: { ownSide: boolean; controls: boolean }
 ): LastCheck | undefined {
-    const visibility = check.scale
-        ? (rules.scales.list.find((s) => s.id === check.scale)?.visibleTo ??
-          'dm')
-        : 'allies';
+    const visibility =
+        check.veil ??
+        (check.scale ? scaleVeil(rules, check.scale) : 'allies');
 
     const numbers =
         visibility === 'all' || (visibility === 'allies' && reader.ownSide);
@@ -70,13 +70,11 @@ export function withShownScales<T extends WithBattleData>(
 
     const shown = scales && visibleScales(scales, rules, true);
 
-    const hidden = new Set(
-        rules.scales.list.filter((s) => s.visibleTo === 'dm').map((s) => s.id)
-    );
+    const hides = (c: PendingEntry) =>
+        c.kind !== 'strike' &&
+        (c.veil ?? (c.scale && scaleVeil(rules, c.scale))) === 'dm';
 
-    const secret = !!pendingChecks?.some(
-        (c) => c.kind !== 'strike' && !!c.scale && hidden.has(c.scale)
-    );
+    const secret = !!pendingChecks?.some(hides);
 
     // bookkeeping of the turn loop: a player never gets it, not even of the own side
     if (shown === scales && !secret && last === lastCheck && !settledChecks)
@@ -96,8 +94,8 @@ export function withShownScales<T extends WithBattleData>(
             ...(shown && { scales: shown }),
             ...(secret && {
                 pendingChecks: pendingChecks!.map((c) =>
-                    c.kind !== 'strike' && c.scale && hidden.has(c.scale)
-                        ? { ...c, bonus: 0 }
+                    c.kind !== 'strike' && hides(c)
+                        ? { ...c, bonus: 0, atLeast: 0, veiled: true as const }
                         : c
                 ),
             }),

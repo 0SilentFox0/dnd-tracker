@@ -91,3 +91,39 @@ describe('scale effects', () => {
         expect(uk.validation).toHaveProperty('scaleNeedsDuration');
     });
 });
+
+describe('the veil of a check', () => {
+    it('is the strictest of the label and the scales its formulas name', () => {
+        const rules = {
+            ...DEFAULT_RULES,
+            scales: {
+                list: [
+                    { id: 'open', visibleTo: 'all' },
+                    { id: 'doom', visibleTo: 'dm' },
+                ],
+            },
+        } as never;
+
+        const [roller] = applyEffect({
+            participants: [hero()],
+            ability: resolved({ trigger: { event: 'action' }, effects: [] }),
+            effectIndex: 0,
+            ownerId: 'p',
+            effect: {
+                kind: 'check',
+                dice: '1d20',
+                scale: 'open',
+                bonus: { formula: 'scale_doom' },
+                atLeast: 10,
+                success: [],
+            },
+            targetIds: ['p'],
+            event: { type: 'action', actorId: 'p', targetIds: ['p'] },
+            ctx: { round: 1, rng: () => 0.5, rules },
+        } as never).participants;
+
+        expect(roller?.battleData.pendingChecks?.[0]).toMatchObject({
+            veil: 'dm',
+        });
+    });
+});
