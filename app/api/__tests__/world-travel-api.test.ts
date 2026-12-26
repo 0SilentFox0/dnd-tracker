@@ -84,7 +84,10 @@ const dm = {
         id: 'c1',
         maxLevel: 20,
         members: [],
-        rules: { outOfCombat: { persistResources: false } },
+        rules: {
+            outOfCombat: { persistResources: false },
+            scales: { list: [] },
+        },
     },
 } as never;
 

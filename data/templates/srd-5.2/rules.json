@@ -1,4 +1,7 @@
 {
+  "scales": {
+    "list": []
+  },
   "morale": {
     "enabled": false,
     "cap": 3

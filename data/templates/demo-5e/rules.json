@@ -1,4 +1,7 @@
 {
+  "scales": {
+    "list": []
+  },
   "defaultAttacks": {
     "meleeName": "Unarmed Strike",
     "rangedName": "Ranged Attack",
