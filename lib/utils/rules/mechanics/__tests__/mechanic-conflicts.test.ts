@@ -164,3 +164,43 @@ describe('mechanicConflicts: strike back', () => {
         expect(mechanicConflicts(rules([limited]))).toEqual([]);
     });
 });
+
+describe('mechanicConflicts: free strike', () => {
+    const template = MECHANIC_TEMPLATES.find((t) => t.id === 'freeStrike')!;
+
+    const free = template.build('Free strike', dnd);
+
+    const withModules = (modules: string[], on = true) => {
+        const base = rules([free]);
+
+        return {
+            ...base,
+            system: { ...base.system, modules },
+            actions: { ...base.actions, opportunityAttacks: on },
+        };
+    };
+
+    it('names the module that already strikes a foe that leaves', () => {
+        expect(mechanicConflicts(withModules(['opportunity']))).toEqual([
+            {
+                code: 'freeStrikeTwice',
+                mechanicIds: [free.id],
+                module: 'opportunity',
+            },
+        ]);
+    });
+
+    it.each([
+        ['without the module', withModules([])],
+        ['with its switch off', withModules(['opportunity'], false)],
+    ])('is silent %s', (_, value) => {
+        expect(mechanicConflicts(value)).toEqual([]);
+    });
+
+    it('offers the template only to a base with free strikes', () => {
+        expect(template.offered?.(dnd)).toBe(true);
+        expect(
+            template.offered?.(parseRules({ system: { key: 'wfrp' } }))
+        ).toBe(false);
+    });
+});

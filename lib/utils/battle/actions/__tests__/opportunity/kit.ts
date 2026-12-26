@@ -26,9 +26,14 @@ export interface RulesSetup {
     actionsOff?: boolean;
 }
 
-/** How a campaign gets its free strikes: the module today, a ready mechanic later */
+/** How a campaign gets its free strikes: the module or the ready mechanic */
 export interface Way {
     name: string;
+    /** Table cases this way answers otherwise than the record, on purpose */
+    differs?: Record<
+        string,
+        { strikes: Record<string, number>; reason: string }
+    >;
     rules: (base: Base, setup?: RulesSetup) => Ruleset;
 }
 
@@ -61,6 +66,45 @@ export const MODULE_WAY: Way = {
             system: { ...rules.system, modules },
             actions: { ...rules.actions, opportunityAttacks: !setup.off },
         } as Ruleset;
+    },
+};
+
+export const MECHANIC_WAY: Way = {
+    name: 'ready mechanic',
+    differs: {
+        'a dormant creature still strikes': {
+            strikes: { d: 0 },
+            reason: 'abilities of a dormant creature do not run',
+        },
+        'provoked while switched off': {
+            strikes: { d: 0, a: 0 },
+            reason: 'the switched off mechanic is absent from the battle',
+        },
+    },
+    rules: (base, setup = {}) => {
+        const rules = presetRules(base, setup);
+
+        const ready = setup.removed
+            ? []
+            : [
+                  {
+                      ...READY_MECHANICS.opportunity.build(rules),
+                      enabled: !setup.off,
+                  },
+              ];
+
+        return {
+            ...rules,
+            system: {
+                ...rules.system,
+                modules: rules.system.modules?.filter(
+                    (m) => m !== 'opportunity'
+                ),
+            },
+            customMechanics: {
+                list: [...rules.customMechanics.list, ...ready],
+            },
+        };
     },
 };
 

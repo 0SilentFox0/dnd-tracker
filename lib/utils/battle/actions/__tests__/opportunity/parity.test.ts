@@ -1,17 +1,17 @@
-/** Every way of producing attacks of opportunity plays as the module did: `recorded.json` was written by it */
+/** Every way of producing attacks of opportunity plays as the module did, `differs` apart: `recorded.json` was written by it */
 import { writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import type { Base } from '../../../attack/__tests__/counter-blow/kit';
 import { type Case, casesOf, fightOf, struck } from './cases';
-import { MODULE_WAY, type Way } from './kit';
+import { MECHANIC_WAY, MODULE_WAY, type Way } from './kit';
 import { nothingSeen, playRandom, type Seen } from './random';
 
 import '@/lib/server/systems/registry';
 import '@/lib/test/install-systems';
 
-const WAYS: Way[] = [MODULE_WAY];
+const WAYS: Way[] = [MODULE_WAY, MECHANIC_WAY];
 
 const BASES: Base[] = ['dnd5e', 'homm'];
 
@@ -76,7 +76,11 @@ describe.each(WAYS)('attacks of opportunity by the $name', (way) => {
             for (const c of cases) {
                 const f = await fightOf(way, base, c);
 
-                for (const [id, count] of Object.entries(c.strikes))
+                const differs = way.differs?.[c.name];
+
+                for (const [id, count] of Object.entries(
+                    differs?.strikes ?? c.strikes
+                ))
                     expect.soft(struck(f, id), `${c.name}: ${id}`).toBe(count);
 
                 if (c.ends)
@@ -87,8 +91,24 @@ describe.each(WAYS)('attacks of opportunity by the $name', (way) => {
 
             expect(Object.keys(stories)).toHaveLength(cases.length);
 
-            if (RECORD) recorded[base].cases = stories;
-            else expect(stories).toEqual((await expected())[base].cases);
+            if (RECORD) {
+                if (way === MODULE_WAY) recorded[base].cases = stories;
+
+                return;
+            }
+
+            const before = (await expected())[base].cases;
+
+            // a named difference that no longer differs must leave the list
+            for (const name of Object.keys(way.differs ?? {}))
+                expect(stories[name], name).not.toEqual(before[name]);
+
+            const same = (all: Record<string, Story>) =>
+                Object.fromEntries(
+                    Object.entries(all).filter(([name]) => !way.differs?.[name])
+                );
+
+            expect(same(stories)).toEqual(same(before));
         });
 
         it(`plays ${FIGHTS} random fights as recorded`, async () => {
@@ -117,8 +137,9 @@ describe.each(WAYS)('attacks of opportunity by the $name', (way) => {
                     .soft(seen[key], key)
                     .toBeGreaterThanOrEqual(floor[key] ?? 0);
 
-            if (RECORD) recorded[base].random = hashes;
-            else {
+            if (RECORD) {
+                if (way === MODULE_WAY) recorded[base].random = hashes;
+            } else {
                 const before = (await expected())[base].random;
 
                 expect(

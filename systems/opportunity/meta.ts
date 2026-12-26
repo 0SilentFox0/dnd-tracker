@@ -6,6 +6,8 @@ export const OPPORTUNITY_META = {
     keys: [],
     requires: ['d20'],
     toggle: 'free',
+    switchedBy: 'actions.opportunityAttacks',
+    provides: ['freeStrike'],
     i18n: {},
     vocab: {
         actionTypes: [

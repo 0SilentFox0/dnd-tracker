@@ -17,6 +17,7 @@ export interface MechanicConflict {
         | 'extraTurnTwice'
         | 'strikeBackTwice'
         | 'strikeBackUnlimited'
+        | 'freeStrikeTwice'
         | 'effectOff';
     mechanicIds: string[];
     /** Module id for the label `gameTerms.module.<id>.name` */
@@ -26,6 +27,7 @@ export interface MechanicConflict {
 const TWICE: Record<MechanicTag, MechanicConflict['code']> = {
     extraTurn: 'extraTurnTwice',
     strikeBack: 'strikeBackTwice',
+    freeStrike: 'freeStrikeTwice',
 };
 
 const LIMITS = ['perRound', 'perTurn', 'perBattle', 'cooldownRounds'] as const;
@@ -105,6 +107,7 @@ export function mechanicConflicts(rules: Ruleset): MechanicConflict[] {
     const found: MechanicConflict[] = [
         ...twiceOf('extraTurn', enabled, modules),
         ...twiceOf('strikeBack', enabled, modules),
+        ...twiceOf('freeStrike', enabled, modules),
     ];
 
     const endless = enabled.filter(unlimited);

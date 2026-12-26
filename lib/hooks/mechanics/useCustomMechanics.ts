@@ -111,7 +111,9 @@ export function useCustomMechanics(form: RulesFormState) {
         issuesOf,
         nameOf,
         canAdd,
-        templates: MECHANIC_TEMPLATES.map((x) => x.id),
+        templates: MECHANIC_TEMPLATES.filter(
+            (x) => x.offered?.(form.data) ?? true
+        ).map((x) => x.id),
         actions,
     };
 }

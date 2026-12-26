@@ -87,7 +87,7 @@ export interface SystemI18n {
 export type SystemKind = 'base' | 'addon' | 'preset';
 
 /** What a module already does that a built mechanic could do twice */
-export type MechanicTag = 'extraTurn' | 'strikeBack';
+export type MechanicTag = 'extraTurn' | 'strikeBack' | 'freeStrike';
 
 /** English prompt fragments that name the game world to a generator; see `aiSettingOf` */
 export interface AiSetting {

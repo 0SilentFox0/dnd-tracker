@@ -129,4 +129,21 @@ export const READY_MECHANICS: Record<ReadyMechanicId, ReadyMechanic> = {
                 },
             }),
     },
+    opportunity: {
+        build: () =>
+            CustomMechanicSchema.parse({
+                id: 'opportunity',
+                ready: 'opportunity',
+                name: '',
+                enabled: true,
+                appliesTo: 'all',
+                ability: {
+                    id: 'opportunity',
+                    name: 'opportunity',
+                    trigger: { event: 'opportunity', on: 'any' },
+                    rolls: 'auto',
+                    effects: [{ kind: 'freeStrike', usesReaction: true }],
+                },
+            }),
+    },
 };

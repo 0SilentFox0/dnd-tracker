@@ -8,10 +8,14 @@ import type { MechanicConflict } from '@/lib/utils/rules/mechanics/mechanic-conf
 
 /** The texts that name the module doing the same */
 const MODULE_KEYS: Partial<
-    Record<MechanicConflict['code'], 'extraTurnModule' | 'strikeBackModule'>
+    Record<
+        MechanicConflict['code'],
+        'extraTurnModule' | 'strikeBackModule' | 'freeStrikeModule'
+    >
 > = {
     extraTurnTwice: 'extraTurnModule',
     strikeBackTwice: 'strikeBackModule',
+    freeStrikeTwice: 'freeStrikeModule',
 };
 
 export function useConflictText(): (conflict: MechanicConflict) => string {

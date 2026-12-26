@@ -2,10 +2,12 @@ import { variableNamesOf } from '@/lib/utils/abilities/engine/core/formula/varia
 import { EffectSchema } from '@/lib/utils/abilities/schema/effects/effects';
 import type { CustomMechanic } from '@/lib/utils/rules/mechanics/custom-mechanics';
 import type { Ruleset } from '@/lib/utils/rules/schema';
-import { composition } from '@/lib/utils/rules/systems/catalog';
+import { composition, moduleMetaOf } from '@/lib/utils/rules/systems/catalog';
 
 export interface MechanicTemplate {
-    id: 'courageCheck' | 'counterBlow' | 'blank';
+    id: 'courageCheck' | 'counterBlow' | 'freeStrike' | 'blank';
+    /** Absent: every campaign may start from it */
+    offered?: (rules: Ruleset) => boolean;
     /** `name` is the translated name of the new mechanic */
     build(name: string, rules: Ruleset): CustomMechanic;
 }
@@ -58,6 +60,30 @@ export const MECHANIC_TEMPLATES: readonly MechanicTemplate[] = [
                     // parsed, like `check`: outside the spell-compatible `Effect`
                     EffectSchema.parse({
                         kind: 'strikeBack',
+                        usesReaction: true,
+                    }),
+                ],
+            },
+        }),
+    },
+    {
+        id: 'freeStrike',
+        offered: (rules) =>
+            !!moduleMetaOf(composition(rules.system).base)?.freeStrikes,
+        build: (name) => ({
+            id: 'free-strike',
+            name,
+            enabled: true,
+            appliesTo: 'all',
+            ability: {
+                id: 'free-strike',
+                name,
+                trigger: { event: 'opportunity', on: 'any' },
+                rolls: 'auto',
+                effects: [
+                    // parsed, like `check`: outside the spell-compatible `Effect`
+                    EffectSchema.parse({
+                        kind: 'freeStrike',
                         usesReaction: true,
                     }),
                 ],

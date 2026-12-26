@@ -181,7 +181,8 @@ describe('campaign mechanics builder', () => {
     it('switches a mechanic off', () => {
         renderWithConfirm(<Harness initial={[courage('A')]} />);
 
-        fireEvent.click(switches()[1]!);
+        // two ready mechanics of d20 stand before the own one
+        fireEvent.click(switches()[2]!);
 
         expect(latest[0]?.enabled).toBe(false);
     });
