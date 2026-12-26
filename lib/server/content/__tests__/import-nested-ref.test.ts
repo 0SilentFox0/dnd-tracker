@@ -278,3 +278,34 @@ it('imports item spell names and exports portable names', async () => {
         ).join('|')
     ).toContain('"spellId":"Longstrider"');
 });
+
+it('writes spell names, not ids, wherever a column of any kind holds a spell', () => {
+    const nameOf = (kind: string, id: string) =>
+        kind === 'spells' ? spells.find((s) => s.id === id)?.name : undefined;
+
+    const held = [
+        { perform: { kind: 'spell', spellId: 'sp-druidcraft' } },
+        { effects: [{ kind: 'flag', spellIds: ['sp-longstrider'] }] },
+    ];
+
+    const columns = {
+        feats: ['abilities', 'choices'],
+        races: ['abilities'],
+        artifacts: ['abilities'],
+        'artifact-sets': ['abilities'],
+        skills: ['abilities'],
+        classes: ['features', 'subclasses'],
+    } as const;
+
+    for (const [kind, keys] of Object.entries(columns))
+        for (const key of keys) {
+            const spec = IMPORT_SPECS[kind as keyof typeof columns];
+
+            const cell = recordToCells(spec, { [key]: held }, nameOf)[
+                spec.fields.findIndex((f) => f.key === key)
+            ];
+
+            expect(cell, `${kind}.${key}`).toContain('"spellId":"Druidcraft"');
+            expect(cell, `${kind}.${key}`).toContain('["Longstrider"]');
+        }
+});

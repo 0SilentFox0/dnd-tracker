@@ -245,6 +245,16 @@ describe('formatFieldValue ↔ parseFieldValue', () => {
 describe('helpers', () => {
     it('normalizeHeader знімає BOM, регістр і зайві пробіли', () =>
         expect(normalizeHeader('﻿  Клас   Броні ')).toBe('клас броні'));
+    it('a list cell reads back as written, separators inside names included', () => {
+        for (const items of [
+            ['Lore (Reikland, Empire)'],
+            ['Rope; 10 yards'],
+            ['Rope; 10 yards', 'Torch'],
+            ['Clothing, simple', 'Torch'],
+        ])
+            expect(splitList(joinList(items))).toEqual(items);
+    });
+
     it('splitList / joinList', () => {
         expect(splitList('a|b;c')).toEqual(['a', 'b;c']);
         expect(joinList(['a', 'b'])).toBe('a, b');

@@ -19,6 +19,9 @@ export const FEATS_IMPORT = defineSpec({
         { key: 'maxRank', type: 'int' },
         textField('description'),
         abilitiesField(),
-        jsonField('choices'),
+        {
+            ...jsonField('choices'),
+            nestedRef: { kind: 'spells', key: 'spellId' },
+        },
     ],
 });
