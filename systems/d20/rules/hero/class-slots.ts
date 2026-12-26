@@ -1,5 +1,6 @@
 import { MAX_CLASS_LEVEL } from '@/lib/constants/classes';
 import { clamp } from '@/lib/utils/common/clamp';
+import type { StoredSpellSlots } from '@/lib/utils/systems-kit/spells';
 import {
     CASTER_LEVEL_DIVISOR,
     MULTICLASS_SLOTS,
@@ -62,6 +63,28 @@ export function classSpellSlots(entries: ResolvedClassEntry[]): ClassSlots {
     if (pactLevel > 0) slots[PACT_KEY] = PACT_SLOTS[pactLevel - 1];
 
     return slots;
+}
+
+/** New class tables over a stored hero: what was spent stays spent, universal slots are not in the tables */
+export function keepSpentSlots(
+    next: StoredSpellSlots,
+    stored: unknown
+): StoredSpellSlots {
+    const before = (stored ?? {}) as Partial<StoredSpellSlots>;
+
+    const slots: StoredSpellSlots = Object.fromEntries(
+        Object.entries(next).map(([key, slot]) => {
+            const old = before[key];
+
+            const spent = old ? Math.max(0, old.max - old.current) : 0;
+
+            return [key, { ...slot, current: Math.max(0, slot.max - spent) }];
+        })
+    );
+
+    return before.universal
+        ? { ...slots, universal: before.universal }
+        : slots;
 }
 
 export function maxSlotLevelFor(entry: ResolvedClassEntry): number {

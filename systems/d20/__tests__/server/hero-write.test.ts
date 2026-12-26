@@ -228,6 +228,29 @@ describe('hero write: patch', () => {
         });
     });
 
+    it('a class change keeps what was spent and the universal slots', async () => {
+        const columns = await patch(
+            {
+                ...asFighter,
+                spellSlots: {
+                    pact: { level: 1, max: 1, current: 0 },
+                    universal: { max: 2, current: 1 },
+                },
+            },
+            {
+                classes: [
+                    { classId: 'cls-fighter', level: 3 },
+                    { classId: 'cls-warlock', level: 2 },
+                ],
+            }
+        );
+
+        expect(columns.spellSlots).toEqual({
+            pact: { level: 1, max: 2, current: 1 },
+            universal: { max: 2, current: 1 },
+        });
+    });
+
     it('inside a transaction the classes are read through it, no second connection', async () => {
         const findMany = vi.fn(async () => mocks.classes);
 

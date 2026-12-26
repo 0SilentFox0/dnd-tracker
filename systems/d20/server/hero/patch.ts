@@ -17,6 +17,7 @@ import { toInputJson } from '@/lib/utils/common/json';
 import { mergeBackground } from '@/systems/d20/rules/backgrounds/selection';
 import { choicesStateOf, keepStoredPicks } from '@/systems/d20/rules/choices/state';
 import type { ClassesApplied } from '@/systems/d20/rules/classes/application';
+import { keepSpentSlots } from '@/systems/d20/rules/hero/class-slots';
 import type { SpellSlots } from '@/systems/d20/rules/hero/spell-slots';
 import type { CharacterClassEntry } from '@/types/classes';
 
@@ -47,11 +48,14 @@ async function classesOf(
     return applied.data;
 }
 
-const classColumns = (applied: ClassesApplied): HeroColumns => ({
+const classColumns = (
+    applied: ClassesApplied,
+    storedSlots: unknown
+): HeroColumns => ({
     level: applied.level,
     class: applied.class,
     subclass: applied.subclass,
-    spellSlots: toInputJson(applied.spellSlots),
+    spellSlots: toInputJson(keepSpentSlots(applied.spellSlots, storedSlots)),
     ...(applied.spellcastingAbility && {
         spellcastingAbility: applied.spellcastingAbility,
     }),
@@ -163,7 +167,7 @@ export const patchHero: SystemHeroServer['onPatch'] = async (input) => {
         current.classes.length > 0;
 
     const changed = applied
-        ? classColumns(applied)
+        ? classColumns(applied, data.spellSlots ?? current.spellSlots)
         : await flatColumns(input, leavesClasses);
 
     return {
