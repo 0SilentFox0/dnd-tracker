@@ -13,12 +13,21 @@ export type ItemFields = {
     ingredient?: string;
 };
 
+/** A field left out stays as stored; null clears; `quantityChange` counts from the stored number */
+export type ItemEdit = Partial<
+    Omit<ItemFields, 'worthGp' | 'ingredient' | 'parameter' | 'spellId'>
+> & {
+    worthGp?: number | null;
+    ingredient?: string | null;
+    quantityChange?: number;
+};
+
 export type StashAction =
     | { action: 'spend'; amount: number; coin: Coin; note: string }
     | { action: 'gain'; amount: number; coin: Coin; note?: string }
     | { action: 'setMoney'; gp?: number; sp?: number; cp?: number }
     | ({ action: 'addItem' } & ItemFields)
-    | ({ action: 'editItem'; itemId: string } & ItemFields)
+    | ({ action: 'editItem'; itemId: string } & ItemEdit)
     | { action: 'useItem'; itemId: string }
     | { action: 'removeItem'; itemId: string }
     | { action: 'stash'; slot: string }

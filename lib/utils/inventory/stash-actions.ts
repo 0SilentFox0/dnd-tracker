@@ -1,13 +1,30 @@
 import { gainCoins, spendCoins } from './money';
-import { attuneAction, equipAction, grantAction, revokeAction, stashAction, unattuneAction } from './stash-artifacts';
-import { fail, type ItemFields, type Of, ok, type StashAction, type StashCtx, StashError, type StashResult } from './stash-result';
-
 import {
-    InventoryLogKind,
-} from '@/lib/constants/inventory';
+    attuneAction,
+    equipAction,
+    grantAction,
+    revokeAction,
+    stashAction,
+    unattuneAction,
+} from './stash-artifacts';
+import {
+    fail,
+    type ItemFields,
+    type Of,
+    ok,
+    type StashAction,
+    type StashCtx,
+    StashError,
+    type StashResult,
+} from './stash-result';
+
+import { InventoryLogKind } from '@/lib/constants/inventory';
+import { clamp } from '@/lib/utils/common/clamp';
 import type { Purse, SpecialItem, StashState } from '@/types/inventory';
 
 const INT4_MAX = 2_147_483_647;
+
+const MAX_QUANTITY = 9999;
 
 const overflows = (p: Purse) =>
     p.gp > INT4_MAX || p.sp > INT4_MAX || p.cp > INT4_MAX;
@@ -102,30 +119,44 @@ function editItemAction(
     a: Of<'editItem'>,
     ctx: Pick<StashCtx, 'isDM'>
 ): StashResult {
-    if (!s.items.some((i) => i.id === a.itemId))
-        return fail(StashError.ITEM_NOT_FOUND);
+    const stored = s.items.find((i) => i.id === a.itemId);
 
-    // a player may not raise a DM-granted (mechanical) consumable: raising it unlinks the item
-    const keepLink = (i: SpecialItem) =>
-        !!i.artifactId && (ctx.isDM !== false || a.quantity <= i.quantity);
+    if (!stored) return fail(StashError.ITEM_NOT_FOUND);
+
+    const quantity =
+        a.quantityChange === undefined
+            ? (a.quantity ?? stored.quantity)
+            : clamp(stored.quantity + a.quantityChange, 1, MAX_QUANTITY);
+
+    const next: SpecialItem = {
+        id: stored.id,
+        ...itemFields({
+            name: a.name ?? stored.name,
+            description: a.description ?? stored.description,
+            quantity,
+            consumable: a.consumable ?? stored.consumable,
+            worthGp:
+                a.worthGp === undefined
+                    ? stored.worthGp
+                    : (a.worthGp ?? undefined),
+            ingredient:
+                a.ingredient === undefined
+                    ? stored.ingredient
+                    : (a.ingredient ?? undefined),
+            parameter: stored.parameter,
+            spellId: stored.spellId,
+        }),
+        // a player may not raise a DM-granted (mechanical) consumable: raising it unlinks the item
+        ...(stored.artifactId &&
+            (ctx.isDM !== false || quantity <= stored.quantity) && {
+                artifactId: stored.artifactId,
+            }),
+    };
 
     return ok(
-        {
-            ...s,
-            items: s.items.map((i) =>
-                i.id === a.itemId
-                    ? {
-                          id: i.id,
-                          ...itemFields(a),
-                          ...(keepLink(i) && { artifactId: i.artifactId }),
-                          ...(i.parameter && { parameter: i.parameter }),
-                          ...(i.spellId && { spellId: i.spellId }),
-                      }
-                    : i
-            ),
-        },
+        { ...s, items: s.items.map((i) => (i.id === next.id ? next : i)) },
         InventoryLogKind.ITEM_EDIT,
-        { item: a.name, qty: a.quantity }
+        { item: next.name, qty: next.quantity }
     );
 }
 

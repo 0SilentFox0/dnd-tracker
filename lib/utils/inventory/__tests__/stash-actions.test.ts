@@ -42,6 +42,77 @@ describe('applyStashAction with a 12/20 table', () => {
 });
 
 describe('applyStashAction', () => {
+    it('editItem keeps what it was not given and counts the quantity from the stored one', () => {
+        const state = base();
+
+        state.items = [
+            {
+                id: 'p1',
+                name: 'Potion',
+                quantity: 2,
+                consumable: true,
+                artifactId: 'a1',
+                worthGp: 5,
+            },
+        ];
+
+        const r = applyStashAction(
+            state,
+            {
+                action: 'editItem',
+                itemId: 'p1',
+                description: 'red',
+                quantityChange: -1,
+            },
+            { ...ctx, isDM: false }
+        );
+
+        expect(r.ok && r.state.items).toEqual([
+            {
+                id: 'p1',
+                name: 'Potion',
+                description: 'red',
+                quantity: 1,
+                consumable: true,
+                artifactId: 'a1',
+                worthGp: 5,
+            },
+        ]);
+        expect(r.ok && r.log.delta).toEqual({ item: 'Potion', qty: 1 });
+    });
+
+    it('editItem clears a value and unlinks a consumable a player raised', () => {
+        const state = base();
+
+        state.items = [
+            {
+                id: 'p1',
+                name: 'Potion',
+                quantity: 2,
+                consumable: true,
+                artifactId: 'a1',
+                worthGp: 5,
+                ingredient: 'salt',
+            },
+        ];
+
+        const r = applyStashAction(
+            state,
+            {
+                action: 'editItem',
+                itemId: 'p1',
+                worthGp: null,
+                ingredient: null,
+                quantityChange: 3,
+            },
+            { ...ctx, isDM: false }
+        );
+
+        expect(r.ok && r.state.items).toEqual([
+            { id: 'p1', name: 'Potion', quantity: 5, consumable: true },
+        ]);
+    });
+
     it('setMoney keeps the coins it was not given', () => {
         const r = applyStashAction(
             { ...base(), purse: { gp: 4, sp: 2, cp: 9 } },
