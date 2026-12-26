@@ -47,6 +47,23 @@ const countFloor = (floors: Record<string, string>) =>
         0
     );
 
+describe('useMapArtEditor sliders', () => {
+    it('keeps one undo step for a dragged slider, so a drag does not push the drawing out of the history', () => {
+        const { result } = setup();
+
+        act(() => result.current.start());
+
+        const before = sceneOf(result.current).ambient.darkness;
+
+        for (let i = 1; i <= 60; i++) act(() => result.current.setAmbient({ darkness: i / 100 }));
+
+        act(() => result.current.undo());
+
+        expect(sceneOf(result.current).ambient.darkness).toBe(before);
+        expect(result.current.canUndo).toBe(false);
+    });
+});
+
 describe('useMapArtEditor.replaceScene', () => {
     it('swaps the scene, marks it dirty and can be undone', () => {
         const { result } = setup();

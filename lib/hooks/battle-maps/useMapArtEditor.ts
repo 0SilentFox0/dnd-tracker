@@ -74,7 +74,10 @@ export function useMapArtEditor({
         (patch: Partial<MapArtScene['ambient']>) => {
             const base = rawRef.current;
 
-            if (base) commit({ ...base, ambient: { ...base.ambient, ...patch } });
+            // every tick of a slider drag arrives here: one undo step for them all
+            const key = 'darkness' in patch ? 'ambient:darkness' : null;
+
+            if (base) commit({ ...base, ambient: { ...base.ambient, ...patch } }, key);
         },
         [commit, rawRef]
     );
