@@ -7,11 +7,7 @@ import { useWorldEditorCards } from './useWorldEditorCards';
 import { useWorldEditorHandlers } from './useWorldEditorHandlers';
 import { useWorldEditorTools } from './useWorldEditorTools';
 import { useWorldEditorView } from './useWorldEditorView';
-import {
-    useWorldDialogs,
-    useWorldEditorData,
-    useWorldSelection,
-} from './';
+import { useWorldDialogs, useWorldEditorData, useWorldSelection } from './';
 
 import type { WorldEditorCtx } from '@/lib/hooks/world/types';
 

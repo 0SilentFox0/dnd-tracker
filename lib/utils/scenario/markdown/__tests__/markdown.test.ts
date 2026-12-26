@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { canonicalJson, isLosslessDoc } from '@/lib/utils/scenario/markdown/lossless';
+import {
+    canonicalJson,
+    isLosslessDoc,
+} from '@/lib/utils/scenario/markdown/lossless';
 import { docToMarkdown } from '@/lib/utils/scenario/markdown/markdown';
 import { markdownToDoc } from '@/lib/utils/scenario/markdown/parse';
 import type { RichDoc, RichNode } from '@/types/campaign/scenario';

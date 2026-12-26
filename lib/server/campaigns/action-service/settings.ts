@@ -7,7 +7,10 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CampaignKind } from '@/lib/constants/campaign/campaigns';
 import { prisma } from '@/lib/db';
 import { updateCampaignSchema } from '@/lib/schemas/campaign/campaigns';
-import { CAMPAIGN_INCLUDE, CAMPAIGN_OMIT } from '@/lib/server/campaigns/lifecycle/create-campaign';
+import {
+    CAMPAIGN_INCLUDE,
+    CAMPAIGN_OMIT,
+} from '@/lib/server/campaigns/lifecycle/create-campaign';
 import { deleteCampaignRows } from '@/lib/server/campaigns/lifecycle/delete-campaign-rows';
 import { assertCan } from '@/lib/server/content/access';
 import { ContentError, parseInput } from '@/lib/server/content/errors';

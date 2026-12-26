@@ -11,7 +11,10 @@ import {
     systemReads,
 } from '../test/system-reads';
 
-import { roleNamespaces, type RoleScopeRoute } from '@/lib/i18n/scopes/role-scopes';
+import {
+    roleNamespaces,
+    type RoleScopeRoute,
+} from '@/lib/i18n/scopes/role-scopes';
 import { type RouteKey, routeNamespaces } from '@/lib/i18n/scopes/route-scopes';
 
 describe('system UI reads only namespaces in its route scope', () => {

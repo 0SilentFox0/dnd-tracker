@@ -1,4 +1,7 @@
-import { AbilityTargetSchema, DurationSchema } from '@/lib/utils/abilities/schema/common';
+import {
+    AbilityTargetSchema,
+    DurationSchema,
+} from '@/lib/utils/abilities/schema/common';
 
 export const target = { target: AbilityTargetSchema.optional() };
 

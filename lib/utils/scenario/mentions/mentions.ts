@@ -1,4 +1,8 @@
-import type { RichDoc, RichNode, ScenarioContent } from '@/types/campaign/scenario';
+import type {
+    RichDoc,
+    RichNode,
+    ScenarioContent,
+} from '@/types/campaign/scenario';
 
 export type MentionField = 'story' | 'notes';
 

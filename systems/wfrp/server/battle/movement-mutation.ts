@@ -40,7 +40,10 @@ import {
 } from '@/lib/utils/battle/kit';
 import { rngOf } from '@/lib/utils/common/rng';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
-import { engagedFoes, engagementJournal } from '@/systems/wfrp/rules/combat/movement/engagement';
+import {
+    engagedFoes,
+    engagementJournal,
+} from '@/systems/wfrp/rules/combat/movement/engagement';
 import {
     chargeBand,
     sprintYards,

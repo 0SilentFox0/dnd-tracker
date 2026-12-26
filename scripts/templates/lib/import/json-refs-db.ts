@@ -3,7 +3,11 @@ import { isDeepStrictEqual } from 'node:util';
 import { withCampaignContentWrite } from '@/lib/server/content/write';
 import { markContentDirty } from '@/lib/server/content/write-context';
 import { tableOfKind } from '@/lib/server/templates/bundle';
-import { JSON_REF_COLUMNS, mapJsonRefs, slugsToIds } from '@/scripts/templates/lib/json-refs';
+import {
+    JSON_REF_COLUMNS,
+    mapJsonRefs,
+    slugsToIds,
+} from '@/scripts/templates/lib/json-refs';
 
 /** Rewrites slugs still left in the JSON columns (a reference to a row imported later) to ids; touches only rows that differ. */
 export async function settleJsonRefs(

@@ -12,7 +12,10 @@ import { useContentSave, useNavigateFresh } from '@/lib/hooks/common';
 import { useHasSourceNotes } from '@/lib/hooks/compendium-import';
 import { artifactFormValues } from '@/lib/utils/artifacts/artifact-form';
 import { editPatch } from '@/lib/utils/content/edit-patch';
-import type { ArtifactData, ArtifactSetOption } from '@/types/content/artifacts';
+import type {
+    ArtifactData,
+    ArtifactSetOption,
+} from '@/types/content/artifacts';
 
 interface ArtifactEditFormProps {
     campaignId: string;

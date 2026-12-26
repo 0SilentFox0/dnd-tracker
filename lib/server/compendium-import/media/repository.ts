@@ -26,7 +26,11 @@ import { afterContentCommit } from '@/lib/server/content/write-context';
 import { contentWrite } from '@/lib/server/scenario/content-write';
 import { snapshotIfDue } from '@/lib/server/scenario/versions';
 import type { Actor } from '@/lib/utils/api/access/actor';
-import { asRecord, fromJson, jsonContentInput } from '@/lib/utils/common/records/json';
+import {
+    asRecord,
+    fromJson,
+    jsonContentInput,
+} from '@/lib/utils/common/records/json';
 import { fillImageSources } from '@/lib/utils/scenario/fill-image-sources';
 import type { ScenarioContent } from '@/types/campaign/scenario';
 

@@ -1,9 +1,4 @@
-import {
-    escapeRe,
-    readSource,
-    sourceFiles,
-    SYSTEM_ROOTS,
-} from './files';
+import { escapeRe, readSource, sourceFiles, SYSTEM_ROOTS } from './files';
 
 import { SYSTEM_META, type SystemMeta } from '@/lib/utils/rules/systems/meta';
 import { TEMPLATE_REGISTRY } from '@/lib/utils/templates/registry';

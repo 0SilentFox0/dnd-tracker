@@ -16,7 +16,10 @@ import {
     useSourceSyncSelection,
 } from '@/lib/hooks/campaigns';
 import { campaignKeys } from '@/lib/hooks/campaigns/keys';
-import type { SourceApplyResult, SourceDiffItem } from '@/types/campaign/campaigns';
+import type {
+    SourceApplyResult,
+    SourceDiffItem,
+} from '@/types/campaign/campaigns';
 
 const refresh = vi.fn();
 

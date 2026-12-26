@@ -1,7 +1,11 @@
 import { nameKey, sameEdition } from './identity';
 import { expectedKind, refKey } from './plan';
 
-import type { AdaptedEntry, CompendiumRef, TargetKind } from '@/lib/server/compendium-import/types';
+import type {
+    AdaptedEntry,
+    CompendiumRef,
+    TargetKind,
+} from '@/lib/server/compendium-import/types';
 import { normalized } from '@/lib/utils/compendium-import/parse';
 
 export interface NamedRow {

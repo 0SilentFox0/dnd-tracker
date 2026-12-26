@@ -7,7 +7,10 @@ import { ParticipantSide } from '@/lib/constants/battle';
 import { placed, testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import { ringCells } from '@/lib/utils/battle/grid/areas/ring';
 import { reachable } from '@/lib/utils/battle/grid/movement/path';
-import { coverAcBonus, lineOfFire } from '@/lib/utils/battle/grid/reach/line-of-fire';
+import {
+    coverAcBonus,
+    lineOfFire,
+} from '@/lib/utils/battle/grid/reach/line-of-fire';
 import { spellTerrainEffects } from '@/lib/utils/battle/spell/terrain-effects';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';

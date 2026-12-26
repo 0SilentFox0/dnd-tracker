@@ -16,7 +16,10 @@ import {
     eventSpellRoll,
 } from '@/lib/utils/abilities/engine/core/run/events';
 import { isSpellAbility } from '@/lib/utils/abilities/engine/core/spell-ability';
-import type { EffectApplyInput, EffectApplyResult } from '@/lib/utils/abilities/registry/effects/types';
+import type {
+    EffectApplyInput,
+    EffectApplyResult,
+} from '@/lib/utils/abilities/registry/effects/types';
 import { amountSegment } from '@/lib/utils/abilities/registry/labels';
 import { seg, type Segment } from '@/lib/utils/abilities/segments';
 import { regenSuppressed } from '@/lib/utils/battle/damage/regen-guard';

@@ -9,7 +9,10 @@ import {
 } from './stash-result';
 
 import { InventoryLogKind } from '@/lib/constants/characters/inventory';
-import { ARTIFACT_GRID_9, ITEM_LIMITS } from '@/lib/constants/content/artifacts';
+import {
+    ARTIFACT_GRID_9,
+    ITEM_LIMITS,
+} from '@/lib/constants/content/artifacts';
 import { buildEquipped } from '@/lib/utils/artifacts/equipment';
 import { isComposedRef } from '@/lib/utils/items/ref';
 import { heldRefs, pruneAttuned } from '@/lib/utils/items/resolve';

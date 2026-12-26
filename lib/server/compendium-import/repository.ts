@@ -16,7 +16,10 @@ import type { TargetKind } from './types';
 import 'server-only';
 import { invalidateAllReference } from '@/lib/cache/tags';
 import { prisma } from '@/lib/db';
-import { loadRules, updateCampaignRules } from '@/lib/server/campaigns/rules/rules';
+import {
+    loadRules,
+    updateCampaignRules,
+} from '@/lib/server/campaigns/rules/rules';
 import { digest } from '@/lib/server/compendium-import/plan/identity';
 import type { AnyContentResource } from '@/lib/server/content/define-resource';
 import { CONTENT_RESOURCES } from '@/lib/server/content/resources';
@@ -25,7 +28,11 @@ import { afterContentCommit } from '@/lib/server/content/write-context';
 import { contentWrite } from '@/lib/server/scenario/content-write';
 import { snapshotIfDue } from '@/lib/server/scenario/versions';
 import { newContentId } from '@/lib/server/templates/ids';
-import { asRecord, fromJson, jsonContentInput } from '@/lib/utils/common/records/json';
+import {
+    asRecord,
+    fromJson,
+    jsonContentInput,
+} from '@/lib/utils/common/records/json';
 import {
     CompendiumError,
     normalized,

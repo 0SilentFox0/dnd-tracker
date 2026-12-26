@@ -11,7 +11,10 @@ import {
 } from '@/lib/utils/battle/kit';
 import type { Rng } from '@/lib/utils/common/rng';
 import { bonus } from '@/systems/wfrp/rules/characteristics/derive';
-import { sidedMarker, spotOf } from '@/systems/wfrp/rules/combat/damage/location';
+import {
+    sidedMarker,
+    spotOf,
+} from '@/systems/wfrp/rules/combat/damage/location';
 import { participantChars } from '@/systems/wfrp/rules/combat/participant';
 import { shrugsOffCritPenalties } from '@/systems/wfrp/rules/combat/talent-flags';
 import { applyWfrpConditionTo } from '@/systems/wfrp/rules/conditions/apply';

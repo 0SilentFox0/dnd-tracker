@@ -7,7 +7,10 @@ import type { useMapArtEditor } from './useMapArtEditor';
 
 import { deleteMapArt } from '@/lib/api/battle-maps';
 import type { useMapEditorDraft } from '@/lib/hooks/battle-maps/editor/useMapEditorDraft';
-import type { MapIds, MapWrites } from '@/lib/hooks/battle-maps/editor/useMapWrites';
+import type {
+    MapIds,
+    MapWrites,
+} from '@/lib/hooks/battle-maps/editor/useMapWrites';
 import { useWriteFailure } from '@/lib/hooks/battle-maps/editor/useWriteFailure';
 import { useConfirm, type useSingleFlight } from '@/lib/hooks/common';
 import type { MapArtRecord } from '@/types/maps/battle-map';

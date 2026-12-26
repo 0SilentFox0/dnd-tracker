@@ -14,7 +14,11 @@ import {
     resolveDefaultModel,
 } from '@/lib/ai/threads';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { AI_BODY_LIMITS, AI_LIMITS, isKnownModel } from '@/lib/constants/platform/ai';
+import {
+    AI_BODY_LIMITS,
+    AI_LIMITS,
+    isKnownModel,
+} from '@/lib/constants/platform/ai';
 import { createThreadSchema, patchThreadSchema } from '@/lib/schemas/ai/ai';
 import { scenarioPageInCampaign } from '@/lib/server/scenario/loaders';
 import { parseBody } from '@/lib/utils/api/request/parse-body';

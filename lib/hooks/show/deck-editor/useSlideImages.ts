@@ -6,7 +6,10 @@ import { useTranslations } from 'next-intl';
 import { SLIDE_MAX_EDGE_PX } from '@/lib/constants/media/show';
 import { useNotify } from '@/lib/hooks/common';
 import type { useSlideUpload } from '@/lib/hooks/show/slides/useSlideUpload';
-import { imageSizeOf, loadImage } from '@/lib/utils/common/browser/image-decode';
+import {
+    imageSizeOf,
+    loadImage,
+} from '@/lib/utils/common/browser/image-decode';
 import { fitWithin } from '@/lib/utils/common/browser/image-resize';
 import type { DeckDraftAction } from '@/lib/utils/show/deck-draft';
 import { isUnsupportedSlideFile } from '@/lib/utils/show/deck-files';

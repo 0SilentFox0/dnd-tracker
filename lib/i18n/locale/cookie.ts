@@ -1,6 +1,10 @@
 import type { NextResponse } from 'next/server';
 
-import { type Locale, LOCALE_COOKIE, LOCALE_COOKIE_MAX_AGE } from '@/lib/i18n/config';
+import {
+    type Locale,
+    LOCALE_COOKIE,
+    LOCALE_COOKIE_MAX_AGE,
+} from '@/lib/i18n/config';
 import { isSecureRequest } from '@/lib/utils/api/access/same-origin';
 
 export function setLocaleCookie(

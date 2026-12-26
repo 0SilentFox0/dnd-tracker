@@ -10,7 +10,10 @@ import { ownedMap } from '@/lib/server/world/map/handlers';
 import { ownedTerrainMaskPath } from '@/lib/supabase/storage/world-map-storage';
 import { withDM } from '@/lib/utils/api/access/as-dm';
 import { parseBody } from '@/lib/utils/api/request/parse-body';
-import { errorResponse, privateJson } from '@/lib/utils/api/response/api-response';
+import {
+    errorResponse,
+    privateJson,
+} from '@/lib/utils/api/response/api-response';
 
 type Ctx = { params: Promise<{ id: string; mapId: string }> };
 

@@ -12,7 +12,10 @@ import {
 } from '@/lib/server/world/map/store';
 import { ownedWorldMapPath } from '@/lib/supabase/storage/world-map-storage';
 import { subtreeMapIds } from '@/lib/utils/world/tree';
-import type { CreateWorldMapData, UpdateWorldMapData } from '@/types/campaign/world';
+import type {
+    CreateWorldMapData,
+    UpdateWorldMapData,
+} from '@/types/campaign/world';
 
 type Db = Pick<Prisma.TransactionClient, 'worldMarker' | 'worldMap'>;
 

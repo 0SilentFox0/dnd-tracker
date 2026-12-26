@@ -5,8 +5,15 @@ import { NextIntlClientProvider } from 'next-intl';
 
 import { HtmlLang } from './html-lang';
 
-import { APP_TIME_ZONE, type Locale, LOCALE_CHANGE_EVENT } from '@/lib/i18n/config';
-import { readLocaleCookie, writeLocaleCookie } from '@/lib/i18n/locale/client-cookie';
+import {
+    APP_TIME_ZONE,
+    type Locale,
+    LOCALE_CHANGE_EVENT,
+} from '@/lib/i18n/config';
+import {
+    readLocaleCookie,
+    writeLocaleCookie,
+} from '@/lib/i18n/locale/client-cookie';
 
 // client-side so the server render stays static (the server provider reads request config)
 export function FixedLocaleProvider({

@@ -1,4 +1,7 @@
-import { INK_WIDTH_FRACTION, TEXT_SIZE_FRACTION } from '@/lib/constants/media/show';
+import {
+    INK_WIDTH_FRACTION,
+    TEXT_SIZE_FRACTION,
+} from '@/lib/constants/media/show';
 import { arrowHead } from '@/lib/utils/show/layers/geometry';
 import type { DrawShape, SlideLayer } from '@/types/media/show-layers';
 

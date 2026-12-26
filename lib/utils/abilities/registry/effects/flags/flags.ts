@@ -18,7 +18,10 @@ import { EXTRA_FLAG_ROWS } from './rows';
 import { DEFAULT_AREA_TARGETS } from '@/lib/constants/abilities';
 import { AttackType } from '@/lib/constants/battle';
 import { SYSTEM_FLAG_ROWS } from '@/lib/utils/abilities/registry/effects/system-flag-rows';
-import { type FieldMeta, tempHpToggle } from '@/lib/utils/abilities/registry/fields';
+import {
+    type FieldMeta,
+    tempHpToggle,
+} from '@/lib/utils/abilities/registry/fields';
 import { onAbilityInstall } from '@/lib/utils/abilities/registry/install';
 import {
     conditionKeysAll,

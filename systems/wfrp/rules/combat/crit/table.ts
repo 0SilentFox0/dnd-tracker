@@ -3,9 +3,16 @@ import { type RolledRounds, rollRoundsFormula } from './rounds-formula';
 import { dynamicTextRef, type Ruleset } from '@/lib/utils/battle/kit';
 import { rollDie } from '@/lib/utils/common/dice';
 import type { Rng } from '@/lib/utils/common/rng';
-import type { HitLocation, HitSide } from '@/systems/wfrp/rules/combat/constants';
+import type {
+    HitLocation,
+    HitSide,
+} from '@/systems/wfrp/rules/combat/constants';
 import type { WfrpConditionKey } from '@/systems/wfrp/rules/conditions/catalog';
-import { resolveTable, rollSlot, rowText } from '@/systems/wfrp/rules/tables/resolve';
+import {
+    resolveTable,
+    rollSlot,
+    rowText,
+} from '@/systems/wfrp/rules/tables/resolve';
 import type { TableSlot } from '@/systems/wfrp/rules/tables/schema';
 import type { LogLine } from '@/types/text';
 

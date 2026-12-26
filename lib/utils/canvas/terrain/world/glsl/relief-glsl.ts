@@ -1,6 +1,9 @@
 import { atlasDefines } from '@/lib/constants/terrain/atlas-glsl';
 import { GLSL_HT } from '@/lib/utils/canvas/terrain/world/glsl/lift-glsl';
-import { GLSL_NOISE, WORLD_VS } from '@/lib/utils/canvas/terrain/world/glsl/shaders';
+import {
+    GLSL_NOISE,
+    WORLD_VS,
+} from '@/lib/utils/canvas/terrain/world/glsl/shaders';
 
 export { WORLD_VS as RELIEF_VS };
 

@@ -6,7 +6,10 @@ import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { executionModeSchema } from '@/lib/schemas/ai/assistant';
 import type { createActionCatalog } from '@/lib/server/assistant/catalog';
-import type { AssistantCaller, ExecutionMode } from '@/lib/server/assistant/types';
+import type {
+    AssistantCaller,
+    ExecutionMode,
+} from '@/lib/server/assistant/types';
 import { ContentError, parseInput } from '@/lib/server/content/errors';
 
 export type ExecutorDeps = {

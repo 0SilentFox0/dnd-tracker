@@ -4,7 +4,10 @@ import { useTranslations } from 'next-intl';
 
 import { Input } from '@/components/ui/input';
 import { SelectField } from '@/components/ui/select-field';
-import { ADMIN_USER_FILTERS, ADMIN_USER_SORTS } from '@/lib/schemas/account/admin';
+import {
+    ADMIN_USER_FILTERS,
+    ADMIN_USER_SORTS,
+} from '@/lib/schemas/account/admin';
 import type { AdminUsersQuery } from '@/types/platform/admin';
 
 export function UserFilters({

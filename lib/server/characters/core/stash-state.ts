@@ -3,7 +3,11 @@ import type { Prisma } from '@prisma/client';
 import { ensureInventory } from '@/lib/server/artifacts/inventory';
 import { normalizeItems, normalizeStash } from '@/lib/utils/inventory/items';
 import { attunedRefs } from '@/lib/utils/items/resolve';
-import type { EquippedItems, Purse, StashState } from '@/types/characters/inventory';
+import type {
+    EquippedItems,
+    Purse,
+    StashState,
+} from '@/types/characters/inventory';
 
 export async function loadStashState(
     tx: Prisma.TransactionClient,

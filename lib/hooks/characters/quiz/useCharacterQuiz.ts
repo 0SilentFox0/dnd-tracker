@@ -14,7 +14,12 @@ import {
     visibleQuestions,
     visibleSteps,
 } from '@/lib/utils/characters/quiz/steps';
-import type { QuizDef, QuizMode, QuizRole, QuizStep } from '@/types/characters/quiz';
+import type {
+    QuizDef,
+    QuizMode,
+    QuizRole,
+    QuizStep,
+} from '@/types/characters/quiz';
 
 interface UseCharacterQuizInput<V> {
     def: QuizDef<V>;

@@ -25,7 +25,10 @@ import { slotStats } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
 import { attackOf } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import { applyWfrpCrit } from '@/systems/wfrp/rules/combat/crit/effect';
-import { type CritResult, rollCrit } from '@/systems/wfrp/rules/combat/crit/table';
+import {
+    type CritResult,
+    rollCrit,
+} from '@/systems/wfrp/rules/combat/crit/table';
 import { computeWfrpDamage } from '@/systems/wfrp/rules/combat/damage/damage';
 import { hitLocation } from '@/systems/wfrp/rules/combat/damage/location';
 import { mitigateWfrpDamage } from '@/systems/wfrp/rules/combat/damage/mitigate';

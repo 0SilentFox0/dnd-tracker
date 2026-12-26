@@ -25,7 +25,10 @@ import type {
 import { ContentError } from '@/lib/utils/systems-kit/rules';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 import { fateSpendsOn } from '@/systems/wfrp/rules/combat/crit/fate';
-import { applyFortune, forcedOf } from '@/systems/wfrp/rules/percentile/fortune/fortune';
+import {
+    applyFortune,
+    forcedOf,
+} from '@/systems/wfrp/rules/percentile/fortune/fortune';
 
 export { acceptsWfrpSheetTest } from './body';
 

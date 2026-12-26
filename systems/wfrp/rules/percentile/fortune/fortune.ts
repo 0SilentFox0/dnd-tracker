@@ -1,7 +1,10 @@
 import { BLESSING_OVERCAST, type BlessingDimension } from './blessing';
 
 import { defineSlot } from '@/lib/utils/rules/systems/slot';
-import { ACCEPTED_SPOTS, type HitSpot } from '@/systems/wfrp/rules/combat/constants';
+import {
+    ACCEPTED_SPOTS,
+    type HitSpot,
+} from '@/systems/wfrp/rules/combat/constants';
 import { fateLeftOf } from '@/systems/wfrp/rules/combat/crit/fate';
 import type { ForcedResult } from '@/systems/wfrp/rules/percentile/resolve';
 import type { WfrpParticipantState } from '@/systems/wfrp/rules/slots';

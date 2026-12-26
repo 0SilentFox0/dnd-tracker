@@ -11,7 +11,9 @@ import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 
 enableRealIntl();
 
-vi.mock('@/lib/i18n/locale/request-locale', () => ({ getRequestLocale: async () => 'en' }));
+vi.mock('@/lib/i18n/locale/request-locale', () => ({
+    getRequestLocale: async () => 'en',
+}));
 
 function Probe() {
     const t = useTranslations() as unknown as {

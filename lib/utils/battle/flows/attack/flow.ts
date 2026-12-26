@@ -1,8 +1,4 @@
-import type {
-    AttackFlowAction,
-    AttackFlowState,
-    Strike,
-} from './flow-types';
+import type { AttackFlowAction, AttackFlowState, Strike } from './flow-types';
 import { isHit, nextHit, prevHit } from './strikes';
 
 export * from './flow-types';

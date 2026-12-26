@@ -8,7 +8,11 @@ import {
     type TranslationsV2,
 } from '@/lib/utils/templates/i18n/keys';
 import { profileKeyed } from '@/lib/utils/templates/i18n/profile';
-import { type Pack, readPack, TEMPLATES_DIR } from '@/scripts/templates/lib/pack';
+import {
+    type Pack,
+    readPack,
+    TEMPLATES_DIR,
+} from '@/scripts/templates/lib/pack';
 import { PACK_HOOKS } from '@/scripts/templates/systems';
 
 export const hashText = (cls: TextClass, en: string) =>

@@ -1,8 +1,15 @@
 import { z } from 'zod';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
-import { AbilityTargetSchema, AmountSchema, DurationSchema } from '@/lib/utils/abilities/schema/common';
-import { LEAVE_MAP_CONDITIONS, LEAVE_MAP_MODES } from '@/lib/utils/abilities/schema/kinds';
+import {
+    AbilityTargetSchema,
+    AmountSchema,
+    DurationSchema,
+} from '@/lib/utils/abilities/schema/common';
+import {
+    LEAVE_MAP_CONDITIONS,
+    LEAVE_MAP_MODES,
+} from '@/lib/utils/abilities/schema/kinds';
 
 export const LeaveMapSchema = z.object({
     kind: z.literal('leaveMap'),

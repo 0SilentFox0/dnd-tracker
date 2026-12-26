@@ -23,7 +23,10 @@ import {
 import { spellTargetInRange } from '@/lib/utils/battle/flows';
 import { baseMovement } from '@/lib/utils/battle/grid/movement/movement-budget';
 import { hazardUnder } from '@/lib/utils/battle/grid/obstacles/hazard';
-import { isOffMap, offMapOf } from '@/lib/utils/battle/participant/presence/off-map';
+import {
+    isOffMap,
+    offMapOf,
+} from '@/lib/utils/battle/participant/presence/off-map';
 import { resolveSpellTargets } from '@/lib/utils/battle/spell/spell-targeting';
 import { skillAllTargets } from '@/lib/utils/battle/spell/targeting/skill-widening';
 import { zonesAt } from '@/lib/utils/battle/spell/zones/triggers';

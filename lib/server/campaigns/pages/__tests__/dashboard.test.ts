@@ -19,7 +19,9 @@ vi.mock('@/lib/db', () => ({ prisma: db }));
 vi.mock('@/lib/server/characters/operations/list-baked-stats', () => ({
     bakedStatsFor,
 }));
-vi.mock('@/lib/server/templates/publish/publish', () => ({ latestPublishedVersion }));
+vi.mock('@/lib/server/templates/publish/publish', () => ({
+    latestPublishedVersion,
+}));
 
 import {
     readDmDashboard,

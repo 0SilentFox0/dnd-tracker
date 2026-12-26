@@ -5,7 +5,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { generateAvatarImage, generateSlideImage } from '../images';
 
-import { AiKeyUnreadableError, loadApiKey } from '@/lib/ai/provider/credentials';
+import {
+    AiKeyUnreadableError,
+    loadApiKey,
+} from '@/lib/ai/provider/credentials';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { ensureBucket } from '@/lib/supabase/buckets';
 

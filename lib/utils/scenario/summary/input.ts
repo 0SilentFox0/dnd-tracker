@@ -5,7 +5,11 @@ import {
 import { entityKey, relationPairKey } from '@/lib/utils/scenario/index/build';
 import { extractPageFacts } from '@/lib/utils/scenario/index/extract';
 import { docToMarkdown } from '@/lib/utils/scenario/markdown/markdown';
-import type { IndexRef, RichDoc, ScenarioContent } from '@/types/campaign/scenario';
+import type {
+    IndexRef,
+    RichDoc,
+    ScenarioContent,
+} from '@/types/campaign/scenario';
 
 export interface SummaryInputPage {
     title: string;

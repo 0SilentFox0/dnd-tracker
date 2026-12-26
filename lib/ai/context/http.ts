@@ -11,7 +11,10 @@ import { ContentError } from '@/lib/server/content/errors';
 import { isSameOriginRequest } from '@/lib/utils/api/access/same-origin';
 import { requireDM } from '@/lib/utils/api/api-auth';
 import { parseBody } from '@/lib/utils/api/request/parse-body';
-import { checkRateLimit, rateLimitResponse } from '@/lib/utils/api/request/rate-limit';
+import {
+    checkRateLimit,
+    rateLimitResponse,
+} from '@/lib/utils/api/request/rate-limit';
 import { privateJson } from '@/lib/utils/api/response/api-response';
 import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/response/cache-headers';
 import { apiErrorJson } from '@/lib/utils/api/response/translate-error';

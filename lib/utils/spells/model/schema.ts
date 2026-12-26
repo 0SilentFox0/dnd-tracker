@@ -2,7 +2,10 @@ import { z } from 'zod';
 
 import { LIST_LIMITS } from '@/lib/constants/list-limits';
 import { ZONE_MAX_ROUNDS } from '@/lib/constants/spells/spells';
-import { GRAPPLED_BY_CASTER, TARGETING_BOUNDS } from '@/lib/constants/spells/spells';
+import {
+    GRAPPLED_BY_CASTER,
+    TARGETING_BOUNDS,
+} from '@/lib/constants/spells/spells';
 import { FormulaSchema } from '@/lib/utils/abilities/schema/common';
 import {
     NonRandomEffectSchema,

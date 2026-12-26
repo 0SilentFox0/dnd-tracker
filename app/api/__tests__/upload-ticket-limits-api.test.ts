@@ -14,15 +14,21 @@ vi.mock('@/lib/server/audio/track-store', async (orig) => ({
     assertTrackRoom: vi.fn(),
 }));
 vi.mock('@/lib/supabase/storage/battle-music-storage', async (orig) => ({
-    ...(await orig<typeof import('@/lib/supabase/storage/battle-music-storage')>()),
+    ...(await orig<
+        typeof import('@/lib/supabase/storage/battle-music-storage')
+    >()),
     createTrackUploadTicket: m.ticket,
 }));
 vi.mock('@/lib/supabase/storage/scene-slide-storage', async (orig) => ({
-    ...(await orig<typeof import('@/lib/supabase/storage/scene-slide-storage')>()),
+    ...(await orig<
+        typeof import('@/lib/supabase/storage/scene-slide-storage')
+    >()),
     createSlideUploadTicket: m.ticket,
 }));
 vi.mock('@/lib/supabase/storage/world-map-storage', async (orig) => ({
-    ...(await orig<typeof import('@/lib/supabase/storage/world-map-storage')>()),
+    ...(await orig<
+        typeof import('@/lib/supabase/storage/world-map-storage')
+    >()),
     createWorldMapUploadTicket: m.ticket,
     createLocationUploadTicket: m.ticket,
     createUnitProfileUploadTicket: m.ticket,

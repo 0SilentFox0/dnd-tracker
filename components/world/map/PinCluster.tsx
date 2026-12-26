@@ -13,7 +13,10 @@ import {
 import { sealStyle } from '@/components/world/map/seal-style';
 import { MARKER_ICON } from '@/components/world/marker-icons';
 import { markerAnchor } from '@/lib/utils/world/geometry';
-import { clusterCenter, type PixelCluster } from '@/lib/utils/world/pins/cluster';
+import {
+    clusterCenter,
+    type PixelCluster,
+} from '@/lib/utils/world/pins/cluster';
 import type { MapPoint, WorldMarker } from '@/types/campaign/world';
 
 interface PinClusterProps {

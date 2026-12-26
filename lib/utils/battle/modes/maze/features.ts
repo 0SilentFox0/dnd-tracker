@@ -8,7 +8,12 @@ import {
     samePoint,
 } from '@/lib/utils/battle/grid/geometry';
 import { MAZE_TELEPORT_MIN_DISTANCE } from '@/lib/utils/battle/modes/maze/constants';
-import { pick, randInt, type Rng, shuffled } from '@/lib/utils/battle/modes/maze/generation/rng';
+import {
+    pick,
+    randInt,
+    type Rng,
+    shuffled,
+} from '@/lib/utils/battle/modes/maze/generation/rng';
 import type { GridPoint, MazeConfig } from '@/types/battle/grid';
 
 const PATCH_ATTEMPTS = 30;

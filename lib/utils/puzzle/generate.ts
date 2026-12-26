@@ -1,4 +1,7 @@
-import { PUZZLE_MAX_PIECES, PUZZLE_MIN_PIECES } from '@/lib/constants/media/show';
+import {
+    PUZZLE_MAX_PIECES,
+    PUZZLE_MIN_PIECES,
+} from '@/lib/constants/media/show';
 import { clamp } from '@/lib/utils/common/clamp';
 import { mulberry32 } from '@/lib/utils/common/rng';
 import type { PuzzleSpec } from '@/types/media/show';

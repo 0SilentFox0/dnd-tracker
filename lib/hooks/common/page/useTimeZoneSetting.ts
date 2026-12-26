@@ -6,7 +6,10 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { localeApi } from '@/lib/api/locale';
 import { localeKeys } from '@/lib/hooks/common/keys';
-import { type SaveStatus, useSaveStatus } from '@/lib/hooks/common/save/useSaveStatus';
+import {
+    type SaveStatus,
+    useSaveStatus,
+} from '@/lib/hooks/common/save/useSaveStatus';
 import { useBrowserTimeZone } from '@/lib/i18n/locale/use-time-zone-cookie';
 
 export function useTimeZoneSetting(): {

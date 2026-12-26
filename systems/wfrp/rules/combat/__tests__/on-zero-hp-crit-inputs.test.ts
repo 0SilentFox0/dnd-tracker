@@ -5,7 +5,10 @@ import '@/lib/test/install-systems';
 const seen = vi.hoisted(() => ({ calls: [] as unknown[][] }));
 
 vi.mock('@/systems/wfrp/rules/combat/crit/effect', async (importOriginal) => {
-    const actual = await importOriginal<typeof import('@/systems/wfrp/rules/combat/crit/effect')>();
+    const actual =
+        await importOriginal<
+            typeof import('@/systems/wfrp/rules/combat/crit/effect')
+        >();
 
     return {
         ...actual,

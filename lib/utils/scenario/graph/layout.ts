@@ -9,7 +9,10 @@ import {
     type SimulationNodeDatum,
 } from 'd3-force';
 
-import { GRAPH_MIN_TICKS, GRAPH_TICKS } from '@/lib/constants/campaign/scenario-graph';
+import {
+    GRAPH_MIN_TICKS,
+    GRAPH_TICKS,
+} from '@/lib/constants/campaign/scenario-graph';
 import type {
     GraphEdge,
     GraphModel,

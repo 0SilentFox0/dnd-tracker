@@ -4,7 +4,10 @@ import type { AttackMod, AttackModSource } from './types';
 
 import { lineOfFire } from '@/lib/utils/systems-kit/battle';
 import { engagedFoes } from '@/systems/wfrp/rules/combat/movement/engagement';
-import { RANGE_BAND_SL, rangeContext } from '@/systems/wfrp/rules/combat/weapons/range-band';
+import {
+    RANGE_BAND_SL,
+    rangeContext,
+} from '@/systems/wfrp/rules/combat/weapons/range-band';
 
 const CALLED_SHOT_SL = -2;
 

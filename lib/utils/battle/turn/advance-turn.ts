@@ -23,7 +23,11 @@ import {
 } from '@/lib/utils/battle/scene-state';
 import { isSpellUsageKey } from '@/lib/utils/battle/spell/source/limits';
 import type { BattleSceneState, ScenePatch } from '@/lib/utils/battle/store';
-import { endTurnOf, turnEndAction, turnLogAction } from '@/lib/utils/battle/turn/end/turn-ending';
+import {
+    endTurnOf,
+    turnEndAction,
+    turnLogAction,
+} from '@/lib/utils/battle/turn/end/turn-ending';
 import type { Ruleset } from '@/lib/utils/rules';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { BattleParticipant } from '@/types/battle';

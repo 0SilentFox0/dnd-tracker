@@ -6,7 +6,12 @@ import { negotiateLocale } from './resolve-locale';
 import 'server-only';
 import { hashToken } from '@/lib/ai/mcp/api-tokens';
 import { prisma } from '@/lib/db';
-import { DEFAULT_LOCALE, isLocale, type Locale, LOCALE_COOKIE } from '@/lib/i18n/config';
+import {
+    DEFAULT_LOCALE,
+    isLocale,
+    type Locale,
+    LOCALE_COOKIE,
+} from '@/lib/i18n/config';
 import { bearerToken } from '@/lib/utils/api/access/bearer';
 
 const tokenOwnerLocale = cache(async (token: string): Promise<Locale> => {

@@ -1,6 +1,9 @@
 import type { BattleStatus } from '@/lib/constants/battle';
 import type { CampaignRoleValue } from '@/lib/constants/campaign/campaigns';
-import type { SYNC_SCOPES, SYNC_STATUSES } from '@/lib/constants/content/source-sync';
+import type {
+    SYNC_SCOPES,
+    SYNC_STATUSES,
+} from '@/lib/constants/content/source-sync';
 import type { Ruleset } from '@/lib/utils/rules';
 import type { Composition } from '@/lib/utils/rules/systems/catalog';
 import type { TemplateContentLocale } from '@/lib/utils/templates/manifest';

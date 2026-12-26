@@ -5,13 +5,19 @@ import {
     replaceParticipant,
 } from '@/lib/utils/abilities/engine/core/participants';
 import { movedEvent } from '@/lib/utils/abilities/engine/core/run/event-builders';
-import type { EffectApplyInput, EffectApplyResult } from '@/lib/utils/abilities/registry/effects/types';
+import type {
+    EffectApplyInput,
+    EffectApplyResult,
+} from '@/lib/utils/abilities/registry/effects/types';
 import type { Effect } from '@/lib/utils/abilities/schema';
 import { seg, type Segment } from '@/lib/utils/abilities/segments';
 import { freeFromGrappler } from '@/lib/utils/battle/conditions/grapple-links';
 import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import { forceMove } from '@/lib/utils/battle/grid/movement/push';
-import { hazardHit, hazardUnder } from '@/lib/utils/battle/grid/obstacles/hazard';
+import {
+    hazardHit,
+    hazardUnder,
+} from '@/lib/utils/battle/grid/obstacles/hazard';
 import { isOnMap } from '@/lib/utils/battle/grid/occupancy';
 import { isAdjacentOnMap } from '@/lib/utils/battle/grid/reach/adjacency';
 import { teleportBlocked } from '@/lib/utils/battle/spell/zones/teleport';

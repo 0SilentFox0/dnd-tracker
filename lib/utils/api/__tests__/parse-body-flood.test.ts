@@ -4,7 +4,10 @@ import { z } from 'zod';
 
 import '@/lib/test/install-systems';
 import { BODY_LIMITS } from '@/lib/constants/platform/body-limits';
-import { castSpellSchema, createBattleSchema } from '@/lib/schemas/battle/battles';
+import {
+    castSpellSchema,
+    createBattleSchema,
+} from '@/lib/schemas/battle/battles';
 import { planUpdateBodySchema } from '@/lib/schemas/battle/plan';
 import { saveScenarioContentSchema } from '@/lib/schemas/campaign/scenario';
 import { battleMapInputSchema } from '@/lib/schemas/maps/battle-maps';

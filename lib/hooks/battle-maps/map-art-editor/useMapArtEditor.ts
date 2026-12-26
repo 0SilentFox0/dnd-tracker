@@ -2,10 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import {
-    dropUnknownStamps,
-    unknownStampsNotice,
-} from './scene-helpers';
+import { dropUnknownStamps, unknownStampsNotice } from './scene-helpers';
 import type { MapInput } from './types';
 import { useArtHistory } from './useArtHistory';
 import { useArtLights } from './useArtLights';

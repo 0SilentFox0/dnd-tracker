@@ -8,7 +8,10 @@ import { scenarioContentSchema } from '@/lib/schemas/campaign/scenario';
 import { contentWrite } from '@/lib/server/scenario/content-write';
 import { pruneVersions, snapshotIfDue } from '@/lib/server/scenario/versions';
 import { assertSeedTarget } from '@/scripts/shared/db-target/seed-target';
-import type { ScenarioPageKind, ScenarioPageStatus } from '@/types/campaign/scenario';
+import type {
+    ScenarioPageKind,
+    ScenarioPageStatus,
+} from '@/types/campaign/scenario';
 
 type Entry = {
     file: string;

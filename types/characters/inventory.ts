@@ -1,4 +1,7 @@
-import type { Coin, InventoryLogKindValue } from '@/lib/constants/characters/inventory';
+import type {
+    Coin,
+    InventoryLogKindValue,
+} from '@/lib/constants/characters/inventory';
 
 export type { Coin };
 

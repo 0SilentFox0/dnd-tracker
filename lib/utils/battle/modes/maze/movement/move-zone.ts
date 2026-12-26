@@ -2,7 +2,10 @@ import { mazeBudgetLeft, mazeReachable } from './movement';
 
 import { parseCellKey } from '@/lib/utils/battle/grid/geometry';
 import { mazeGridOf } from '@/lib/utils/battle/modes/maze/grid';
-import type { ModeEngineHooks, ModeMoveZone } from '@/lib/utils/battle/modes/types';
+import type {
+    ModeEngineHooks,
+    ModeMoveZone,
+} from '@/lib/utils/battle/modes/types';
 
 export const mazeMoveZone: NonNullable<
     ModeEngineHooks<unknown>['moveZone']

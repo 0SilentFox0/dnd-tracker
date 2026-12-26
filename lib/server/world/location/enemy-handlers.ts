@@ -3,7 +3,10 @@ import { NextResponse } from 'next/server';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { MAX_WORLD_ENEMY_PINS } from '@/lib/constants/campaign/world';
 import { prisma } from '@/lib/db';
-import { createEnemySchema, updateEnemySchema } from '@/lib/schemas/campaign/world';
+import {
+    createEnemySchema,
+    updateEnemySchema,
+} from '@/lib/schemas/campaign/world';
 import { toEnemyPin } from '@/lib/server/world/location/enemy-store';
 import { ownedMap } from '@/lib/server/world/map/handlers';
 import { withDM } from '@/lib/utils/api/access/as-dm';

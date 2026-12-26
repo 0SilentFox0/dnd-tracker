@@ -3,7 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { CompendiumBundleSchema } from '../bundle';
 
 import { canonicalKey } from '@/lib/server/compendium-import/plan/identity';
-import { buildImportPlan, type ExistingEntry } from '@/lib/server/compendium-import/plan/plan';
+import {
+    buildImportPlan,
+    type ExistingEntry,
+} from '@/lib/server/compendium-import/plan/plan';
 import { D20_COMPENDIUM } from '@/systems/d20/server/compendium';
 import { adaptCompendium } from '@/systems/d20/server/compendium/adapt';
 

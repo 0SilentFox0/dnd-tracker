@@ -65,9 +65,9 @@ describe.each(LOCALES)('authErrorMessage (%s)', (locale) => {
 
     beforeAll(async () => {
         t = await (
-            await vi.importActual<typeof import('@/lib/i18n/translate/translator')>(
-                '@/lib/i18n/translate/translator'
-            )
+            await vi.importActual<
+                typeof import('@/lib/i18n/translate/translator')
+            >('@/lib/i18n/translate/translator')
         ).getTranslator(locale, 'auth');
     });
 

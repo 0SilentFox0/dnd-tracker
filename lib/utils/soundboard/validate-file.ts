@@ -1,5 +1,8 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { MAX_SOUND_BYTES, type SoundFormat } from '@/lib/constants/media/soundboard';
+import {
+    MAX_SOUND_BYTES,
+    type SoundFormat,
+} from '@/lib/constants/media/soundboard';
 import { detectTrackFormat } from '@/lib/utils/audio/track-file';
 import type { Result } from '@/types/common';
 

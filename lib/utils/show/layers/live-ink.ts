@@ -1,6 +1,10 @@
 import { LASER_FADE_MS, MARKER_PENDING_MS } from '@/lib/constants/media/show';
 import { clamp } from '@/lib/utils/common/clamp';
-import type { InkColor, InkWidth, ShowEphemeral } from '@/types/media/show-layers';
+import type {
+    InkColor,
+    InkWidth,
+    ShowEphemeral,
+} from '@/types/media/show-layers';
 
 export interface InkChunk {
     i: number;

@@ -11,7 +11,10 @@ import {
     regionFillPath,
     regionOutlinePath,
 } from '@/lib/utils/battle/grid/areas/region-path';
-import { backgroundBox, gridForCellSize } from '@/lib/utils/battle/grid/map/background';
+import {
+    backgroundBox,
+    gridForCellSize,
+} from '@/lib/utils/battle/grid/map/background';
 import { fitMapBox, fitMapView } from '@/lib/utils/battle/grid/map/fit';
 
 const ID = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };

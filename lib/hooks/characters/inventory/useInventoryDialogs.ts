@@ -4,7 +4,11 @@ import { useState } from 'react';
 
 import type { InventoryModel } from './useInventory';
 
-import type { MoneyMode, SpecialItem, TransferTarget } from '@/types/characters/inventory';
+import type {
+    MoneyMode,
+    SpecialItem,
+    TransferTarget,
+} from '@/types/characters/inventory';
 
 /** Which dialog of the inventory tab is open and about what */
 export function useInventoryDialogs({

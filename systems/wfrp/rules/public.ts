@@ -227,7 +227,10 @@ export {
 export { LOCATIONS } from '@/systems/wfrp/rules/combat/constants';
 export { healCritWounds } from '@/systems/wfrp/rules/combat/crit/critical';
 export { applyWfrpCrit } from '@/systems/wfrp/rules/combat/crit/effect';
-export { fateLeftOf, fateSpendsOn } from '@/systems/wfrp/rules/combat/crit/fate';
+export {
+    fateLeftOf,
+    fateSpendsOn,
+} from '@/systems/wfrp/rules/combat/crit/fate';
 export { rollCrit } from '@/systems/wfrp/rules/combat/crit/table';
 export { computeWfrpDamage } from '@/systems/wfrp/rules/combat/damage/damage';
 export { loseWounds } from '@/systems/wfrp/rules/combat/damage/direct-damage';

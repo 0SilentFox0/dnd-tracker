@@ -28,7 +28,10 @@ import {
     MAP_STATE_FIELDS,
     SCENE_FIELDS,
 } from '@/lib/utils/battle/view/redaction/player-fields';
-import { playerMap, playerMapState } from '@/lib/utils/battle/view/redaction/player-map';
+import {
+    playerMap,
+    playerMapState,
+} from '@/lib/utils/battle/view/redaction/player-map';
 import {
     redactParticipantsForViewer,
     redactPatchesForViewer,

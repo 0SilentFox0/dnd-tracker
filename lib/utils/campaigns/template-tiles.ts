@@ -10,7 +10,10 @@ import {
     templateKeyOf,
     templateOf,
 } from '@/lib/utils/templates/registry';
-import type { TemplateCard, TemplateSelection } from '@/types/campaign/campaigns';
+import type {
+    TemplateCard,
+    TemplateSelection,
+} from '@/types/campaign/campaigns';
 
 export interface TileLanguage {
     code: string;

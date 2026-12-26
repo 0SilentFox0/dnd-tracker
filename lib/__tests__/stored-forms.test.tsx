@@ -37,7 +37,9 @@ vi.mock('@/lib/utils/api/access/as-dm', () => {
 vi.mock('@/lib/server/world/world-events', () => ({
     publishWorldChanged: () => {},
 }));
-vi.mock('@/lib/server/world/map/scene', () => ({ treeChange: async () => null }));
+vi.mock('@/lib/server/world/map/scene', () => ({
+    treeChange: async () => null,
+}));
 vi.mock('@/lib/utils/api/api-auth', () => ({
     requireDM: async () => ({ userId: 'dm', isDM: true, campaign: {} }),
     requireCampaignAccess: async () => ({

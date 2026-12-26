@@ -25,7 +25,10 @@ import type { Ruleset, RulesetPatch } from '@/lib/utils/rules/schema';
 import { mergeRules, parseRules } from '@/lib/utils/rules/schema';
 import { getRule } from '@/lib/utils/rules/sections';
 import { composition, storedModules } from '@/lib/utils/rules/systems/catalog';
-import type { CampaignRulesView, ConditionUsage } from '@/types/campaign/campaigns';
+import type {
+    CampaignRulesView,
+    ConditionUsage,
+} from '@/types/campaign/campaigns';
 
 async function loadStoredRules(
     campaignId: string

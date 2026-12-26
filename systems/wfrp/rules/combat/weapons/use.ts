@@ -4,7 +4,10 @@ import { AttackType } from '@/lib/constants/battle';
 import { attackKindOf } from '@/lib/utils/battle/kit';
 import { isInFighting } from '@/systems/wfrp/rules/combat/maneuvers/trade-markers';
 import { participantChars } from '@/systems/wfrp/rules/combat/participant';
-import { canonGroupUse, type GroupUse } from '@/systems/wfrp/rules/edition/group-use';
+import {
+    canonGroupUse,
+    type GroupUse,
+} from '@/systems/wfrp/rules/edition/group-use';
 import type { QualityRef } from '@/systems/wfrp/rules/equipment/qualities';
 import { REACH_RANK } from '@/systems/wfrp/rules/equipment/weapon-profile';
 import { ATTACK_SLOT } from '@/systems/wfrp/rules/slots';

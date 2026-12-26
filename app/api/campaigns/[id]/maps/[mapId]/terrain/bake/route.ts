@@ -7,7 +7,10 @@ import { ownedBattleMapBackgroundPath } from '@/lib/server/battle-maps/backgroun
 import { requireLibraryMap } from '@/lib/server/battle-maps/library-access';
 import { bakeTerrain } from '@/lib/server/terrain/art-service';
 import { parseBody } from '@/lib/utils/api/request/parse-body';
-import { errorResponse, privateJson } from '@/lib/utils/api/response/api-response';
+import {
+    errorResponse,
+    privateJson,
+} from '@/lib/utils/api/response/api-response';
 import { handleApiError } from '@/lib/utils/api/response/error-handler';
 
 type Ctx = { params: Promise<{ id: string; mapId: string }> };

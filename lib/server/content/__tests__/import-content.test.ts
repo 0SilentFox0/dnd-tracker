@@ -20,7 +20,10 @@ import {
     createSpellGroupSchema,
     createSpellSchema,
 } from '@/lib/schemas';
-import { createUnitSchema, updateUnitSchema } from '@/lib/schemas/content/units';
+import {
+    createUnitSchema,
+    updateUnitSchema,
+} from '@/lib/schemas/content/units';
 import {
     type AnyContentResource,
     defineResource,

@@ -4,7 +4,10 @@ import {
 } from '@/lib/constants/content/compendium-import';
 import type { Translator } from '@/lib/i18n/translate/translator';
 import { isRecord } from '@/lib/utils/common/records/is-record';
-import type { ImportIssue, MediaProgress } from '@/types/content/compendium-import';
+import type {
+    ImportIssue,
+    MediaProgress,
+} from '@/types/content/compendium-import';
 
 const known = (t: Translator, group: string, id: string) =>
     t.has(`${group}.${id}`) ? t(`${group}.${id}`) : undefined;

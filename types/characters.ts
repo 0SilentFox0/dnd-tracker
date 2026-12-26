@@ -9,12 +9,18 @@ import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type { SystemData } from '@/lib/utils/rules/systems/slot';
 import type { PublicUser } from '@/types/campaign/campaigns';
 import type { StoredClassEntry } from '@/types/characters/hero-classes';
-import type { EquippedItems, InventoryItem } from '@/types/characters/inventory';
+import type {
+    EquippedItems,
+    InventoryItem,
+} from '@/types/characters/inventory';
 import type { BackgroundSelection } from '@/types/characters/picks';
 import type { CharacterFeat, Picks } from '@/types/characters/picks';
 import type { HeroRole } from '@/types/characters/roster';
 import type { ShownInitiative } from '@/types/characters/sheet';
-import type { CharacterGoal, CharacterResources } from '@/types/characters/state';
+import type {
+    CharacterGoal,
+    CharacterResources,
+} from '@/types/characters/state';
 
 export type { AbilityKey };
 

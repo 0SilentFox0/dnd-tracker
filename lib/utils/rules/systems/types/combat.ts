@@ -40,7 +40,10 @@ import type { AttackRollResult } from '@/lib/utils/battle/types/attack';
 import type { Rng } from '@/lib/utils/common/rng';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
-import type { ArmourGear, SystemInputCtx } from '@/lib/utils/rules/systems/types';
+import type {
+    ArmourGear,
+    SystemInputCtx,
+} from '@/lib/utils/rules/systems/types';
 import type { SpellMagic } from '@/lib/utils/spells/model/schema';
 import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';

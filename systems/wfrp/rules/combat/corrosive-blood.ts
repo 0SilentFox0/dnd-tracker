@@ -9,7 +9,10 @@ import {
 } from '@/lib/utils/battle/kit';
 import { rollDie } from '@/lib/utils/common/dice';
 import type { DamagedHook } from '@/lib/utils/rules/systems/types';
-import { engagedFoes, engagementJournal } from '@/systems/wfrp/rules/combat/movement/engagement';
+import {
+    engagedFoes,
+    engagementJournal,
+} from '@/systems/wfrp/rules/combat/movement/engagement';
 
 const CORROSIVE_TYPE = 'corrosive-blood';
 

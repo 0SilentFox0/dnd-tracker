@@ -1,8 +1,16 @@
 import { isActive } from '@/lib/utils/abilities/engine/core/participants';
 import { seesFrightSource } from '@/lib/utils/battle/conditions/frightened';
 import { conditionSourceIds } from '@/lib/utils/battle/conditions/query';
-import { footprint, footprintDistance, gridOf } from '@/lib/utils/battle/grid/geometry';
-import { cellsOf, footprintSizeOf, isOnMap } from '@/lib/utils/battle/grid/occupancy';
+import {
+    footprint,
+    footprintDistance,
+    gridOf,
+} from '@/lib/utils/battle/grid/geometry';
+import {
+    cellsOf,
+    footprintSizeOf,
+    isOnMap,
+} from '@/lib/utils/battle/grid/occupancy';
 import { sightEnvOf } from '@/lib/utils/battle/vision/light-sources';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridPoint } from '@/types/battle/grid';

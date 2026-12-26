@@ -11,7 +11,9 @@ vi.mock('@/lib/utils/api/api-auth', () => ({
     requireCampaignAccess: vi.fn(async () => ({ isDM: true, userId: 'dm' })),
 }));
 vi.mock('@/lib/supabase/storage/world-map-storage', async (orig) => ({
-    ...(await orig<typeof import('@/lib/supabase/storage/world-map-storage')>()),
+    ...(await orig<
+        typeof import('@/lib/supabase/storage/world-map-storage')
+    >()),
     ownedUnitProfilePath: () => false,
 }));
 

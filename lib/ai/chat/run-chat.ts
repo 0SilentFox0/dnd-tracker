@@ -17,7 +17,10 @@ import { withTransientRetry } from '@/lib/ai/chat/retry-model';
 import { createRunSignal } from '@/lib/ai/chat/run-signal';
 import { buildInstructions } from '@/lib/ai/context/prompt';
 import { aiErrorMessage } from '@/lib/ai/errors';
-import { AiKeyUnreadableError, loadApiKey } from '@/lib/ai/provider/credentials';
+import {
+    AiKeyUnreadableError,
+    loadApiKey,
+} from '@/lib/ai/provider/credentials';
 import { createModel } from '@/lib/ai/provider/providers';
 import { appendMessage, loadMessages, loadThread } from '@/lib/ai/threads';
 import { toAiSdkTools } from '@/lib/ai/tools';

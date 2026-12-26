@@ -8,7 +8,10 @@ import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import type { Rng } from '@/lib/utils/common/rng';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { SystemData, SystemSlot } from '@/lib/utils/rules/systems/slot';
-import type { ApplyDamageConsequences, MitigateResult } from '@/lib/utils/rules/systems/types';
+import type {
+    ApplyDamageConsequences,
+    MitigateResult,
+} from '@/lib/utils/rules/systems/types';
 import type {
     CastTargeting,
     SpellMagic,

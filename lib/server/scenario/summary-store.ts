@@ -14,7 +14,10 @@ import { entityKey } from '@/lib/utils/scenario/index/build';
 import { sectionLead } from '@/lib/utils/scenario/search-text';
 import { summaryInputHash } from '@/lib/utils/scenario/summary/hash';
 import type { SummaryInputPage } from '@/lib/utils/scenario/summary/input';
-import type { PageFacts, ScenarioSummaryEntry } from '@/types/campaign/scenario';
+import type {
+    PageFacts,
+    ScenarioSummaryEntry,
+} from '@/types/campaign/scenario';
 
 export interface SummaryRowInput {
     pageId: string;

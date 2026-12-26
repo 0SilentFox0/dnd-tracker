@@ -37,12 +37,7 @@ import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle/grid';
 
-export type {
-    Fired,
-    FireSource,
-    TriggerKind,
-    ZoneCtx,
-} from './fire-types';
+export type { Fired, FireSource, TriggerKind, ZoneCtx } from './fire-types';
 
 export function fireZoneTrigger(
     ps: BattleParticipant[],

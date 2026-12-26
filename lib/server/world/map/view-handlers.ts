@@ -21,7 +21,11 @@ import {
     type HeroInfo,
     knownMapIds,
 } from '@/lib/utils/world/visibility/player-view';
-import type { HeroPosition, RevealShape, WorldView } from '@/types/campaign/world';
+import type {
+    HeroPosition,
+    RevealShape,
+    WorldView,
+} from '@/types/campaign/world';
 
 const viewQuery = worldViewQuerySchema.partial({ mapId: true });
 

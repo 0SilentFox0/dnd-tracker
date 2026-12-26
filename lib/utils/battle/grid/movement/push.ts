@@ -8,7 +8,11 @@ import {
 } from '@/lib/utils/battle/grid/geometry';
 import { hexAwayStep } from '@/lib/utils/battle/grid/hex';
 import { edgeBlocks } from '@/lib/utils/battle/grid/obstacles/edges';
-import { canStand, footprintSizeOf, nearestStandable } from '@/lib/utils/battle/grid/occupancy';
+import {
+    canStand,
+    footprintSizeOf,
+    nearestStandable,
+} from '@/lib/utils/battle/grid/occupancy';
 import { barrierStepper } from '@/lib/utils/battle/spell/zones/barrier';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';

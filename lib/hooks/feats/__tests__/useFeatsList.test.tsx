@@ -15,7 +15,9 @@ vi.mock('@/lib/hooks/feats/useFeats', () => ({
 vi.mock('@/lib/hooks/common/confirm/useConfirm', () => ({
     useConfirm: () => vi.fn(async () => true),
 }));
-vi.mock('@/lib/hooks/common/confirm/useNotify', () => ({ useNotify: () => vi.fn() }));
+vi.mock('@/lib/hooks/common/confirm/useNotify', () => ({
+    useNotify: () => vi.fn(),
+}));
 
 import { useFeatsList } from '@/lib/hooks/feats/useFeatsList';
 

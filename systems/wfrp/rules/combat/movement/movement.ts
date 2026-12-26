@@ -1,5 +1,8 @@
 import type { Characteristics } from '@/systems/wfrp/rules/characteristics/keys';
-import { burdenedMove, type BurdenTier } from '@/systems/wfrp/rules/equipment/encumbrance';
+import {
+    burdenedMove,
+    type BurdenTier,
+} from '@/systems/wfrp/rules/equipment/encumbrance';
 
 const FEET_PER_YARD = 3;
 

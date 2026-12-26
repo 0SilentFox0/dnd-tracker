@@ -12,7 +12,10 @@ import {
     rand,
 } from '@/components/fx/runtime/geometry';
 import { holdFilter } from '@/components/fx/runtime/motion';
-import { type Debris, stepBodies } from '@/components/fx/runtime/particles/physics';
+import {
+    type Debris,
+    stepBodies,
+} from '@/components/fx/runtime/particles/physics';
 import { perTarget } from '@/components/fx/runtime/recipes';
 import {
     drawRustPatch,

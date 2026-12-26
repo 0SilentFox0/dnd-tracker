@@ -7,7 +7,11 @@ import { guarded } from '@/lib/ai/guarded';
 import { pickDmSmartTextModel } from '@/lib/ai/provider/dm-model';
 import { aiSettingOf } from '@/lib/ai/setting';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { AI_BODY_LIMITS, AI_LIMITS, AI_RATE_LIMITS } from '@/lib/constants/platform/ai';
+import {
+    AI_BODY_LIMITS,
+    AI_LIMITS,
+    AI_RATE_LIMITS,
+} from '@/lib/constants/platform/ai';
 import { languageName } from '@/lib/i18n/locale/language-name';
 import { getRequestLocale } from '@/lib/i18n/locale/request-locale';
 import {
@@ -25,7 +29,10 @@ import {
     loadSummaryRow,
     upsertSummary,
 } from '@/lib/server/scenario/summary-store';
-import { checkRateLimit, rateLimitResponse } from '@/lib/utils/api/request/rate-limit';
+import {
+    checkRateLimit,
+    rateLimitResponse,
+} from '@/lib/utils/api/request/rate-limit';
 import { readLimitedBody } from '@/lib/utils/api/request/read-limited-body';
 import { errorResponse } from '@/lib/utils/api/response/api-response';
 import { summaryInputHash } from '@/lib/utils/scenario/summary/hash';

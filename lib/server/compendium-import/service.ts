@@ -16,7 +16,10 @@ import { type AdaptedEntry, type CompendiumServer, issue } from './types';
 
 import type { Locale } from '@/lib/i18n/config';
 import { digest } from '@/lib/server/compendium-import/plan/identity';
-import { buildImportPlan, type PlannedWrite } from '@/lib/server/compendium-import/plan/plan';
+import {
+    buildImportPlan,
+    type PlannedWrite,
+} from '@/lib/server/compendium-import/plan/plan';
 import { keepStoredKeys } from '@/lib/server/compendium-import/plan/stored-keys';
 import { remapIds } from '@/lib/server/templates/import/remap-ids';
 import type { Actor } from '@/lib/utils/api/access/actor';

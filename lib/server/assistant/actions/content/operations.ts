@@ -6,7 +6,10 @@ import { jsonContent } from './snapshot';
 import 'server-only';
 import { ALL_REFERENCE_KINDS } from '@/lib/cache/tags';
 import { getTranslator } from '@/lib/i18n/translate/translator';
-import type { AssistantActionDef, ConfirmationRule } from '@/lib/server/assistant/types';
+import type {
+    AssistantActionDef,
+    ConfirmationRule,
+} from '@/lib/server/assistant/types';
 import {
     contentOperationList,
     moduleContentOperations,

@@ -19,9 +19,15 @@ import {
 } from '@/lib/server/soundboard/library-store';
 import { createSoundUploadTicket } from '@/lib/supabase/storage/soundboard-storage';
 import { withBody, withUser } from '@/lib/utils/api/access/with-user';
-import { checkRateLimit, rateLimitResponse } from '@/lib/utils/api/request/rate-limit';
+import {
+    checkRateLimit,
+    rateLimitResponse,
+} from '@/lib/utils/api/request/rate-limit';
 import { limitUploadTicket } from '@/lib/utils/api/request/upload-limit';
-import { errorResponse, privateJson } from '@/lib/utils/api/response/api-response';
+import {
+    errorResponse,
+    privateJson,
+} from '@/lib/utils/api/response/api-response';
 import { ifNoneMatch, weakEtag } from '@/lib/utils/api/response/etag';
 import { validateSoundFile } from '@/lib/utils/soundboard/validate-file';
 

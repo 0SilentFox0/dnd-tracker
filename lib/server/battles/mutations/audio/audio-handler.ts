@@ -6,7 +6,10 @@ import { prisma } from '@/lib/db';
 import { battleRecordHttp } from '@/lib/server/battles/http';
 import { withAccess } from '@/lib/utils/api/access/as-dm';
 import { errorResponse } from '@/lib/utils/api/response/api-response';
-import type { BattleAudioResponse, BattleAudioState } from '@/types/media/audio';
+import type {
+    BattleAudioResponse,
+    BattleAudioState,
+} from '@/types/media/audio';
 
 const findAudio = (campaignId: string, battleId: string) =>
     prisma.battleScene.findFirst({

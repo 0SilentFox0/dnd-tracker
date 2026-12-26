@@ -1,10 +1,6 @@
 import { z } from 'zod';
 
-import {
-    flagBase,
-    ignoreDifficultTerrainFlag,
-    linkableFlagBase,
-} from './base';
+import { flagBase, ignoreDifficultTerrainFlag, linkableFlagBase } from './base';
 import { DAMAGE_FLAG_SCHEMAS } from './damage';
 import { SAVE_FLAG_SCHEMAS } from './save';
 import { SPELL_FLAG_SCHEMAS } from './spell';

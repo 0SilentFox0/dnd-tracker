@@ -4,7 +4,10 @@ import {
     UPLOAD_TICKET_LIMITS,
     type UploadTicketScope,
 } from '@/lib/constants/platform/upload-limits';
-import { checkRateLimit, rateLimitResponse } from '@/lib/utils/api/request/rate-limit';
+import {
+    checkRateLimit,
+    rateLimitResponse,
+} from '@/lib/utils/api/request/rate-limit';
 
 /** A signed upload URL writes to Storage without a DB row, so every function that issues one calls this first. */
 export async function limitUploadTicket(

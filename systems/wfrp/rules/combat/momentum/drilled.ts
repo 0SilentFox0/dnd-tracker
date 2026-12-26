@@ -5,7 +5,10 @@ import {
     isAdjacentOnMap,
     type Ruleset,
 } from '@/lib/utils/battle/kit';
-import { engagedFoes, engagementJournal } from '@/systems/wfrp/rules/combat/movement/engagement';
+import {
+    engagedFoes,
+    engagementJournal,
+} from '@/systems/wfrp/rules/combat/movement/engagement';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle/grid';
 

@@ -1,4 +1,8 @@
-import type { HitLocation, HitSide, HitSpot } from '@/systems/wfrp/rules/combat/constants';
+import type {
+    HitLocation,
+    HitSide,
+    HitSpot,
+} from '@/systems/wfrp/rules/combat/constants';
 import { reverseRoll } from '@/systems/wfrp/rules/percentile';
 
 // Upper bounds of the reversed roll (00 counts as 100).

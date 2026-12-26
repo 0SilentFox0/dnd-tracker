@@ -6,7 +6,10 @@ import { CombatStatus, ParticipantSide } from '@/lib/constants/battle';
 import { describeEffect } from '@/lib/utils/abilities/registry/effects';
 import { type Segment, uniqueLines } from '@/lib/utils/abilities/segments';
 import { aurasOf } from '@/lib/utils/battle/fx/aura';
-import { frameKindOf, type FxFrameKind } from '@/lib/utils/battle/fx/frame-kind';
+import {
+    frameKindOf,
+    type FxFrameKind,
+} from '@/lib/utils/battle/fx/frame-kind';
 import { impactFor } from '@/lib/utils/battle/fx/impact';
 import { mapAction } from '@/lib/utils/battle/fx/map-action';
 import type { SpellFx } from '@/lib/utils/battle/fx/spells';

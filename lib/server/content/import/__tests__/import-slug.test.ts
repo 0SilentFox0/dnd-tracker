@@ -4,7 +4,10 @@ vi.mock('@/lib/db', () => ({ prisma: {} }));
 vi.mock('@/lib/cache/tags', () => ({ invalidateReference: vi.fn() }));
 vi.mock('@/lib/server/content/resources', () => ({ CONTENT_RESOURCES: {} }));
 
-import { createUnitSchema, updateUnitSchema } from '@/lib/schemas/content/units';
+import {
+    createUnitSchema,
+    updateUnitSchema,
+} from '@/lib/schemas/content/units';
 import {
     type AnyContentResource,
     defineResource,

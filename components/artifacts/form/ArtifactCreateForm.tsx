@@ -4,7 +4,10 @@ import { useTranslations } from 'next-intl';
 
 import { ArtifactForm } from './ArtifactForm';
 
-import { ArtifactRarity, ArtifactSlot } from '@/lib/constants/content/artifacts';
+import {
+    ArtifactRarity,
+    ArtifactSlot,
+} from '@/lib/constants/content/artifacts';
 import { useCreateArtifact } from '@/lib/hooks/artifacts';
 import { useNavigateFresh } from '@/lib/hooks/common';
 import type { ArtifactSetOption } from '@/types/content/artifacts';

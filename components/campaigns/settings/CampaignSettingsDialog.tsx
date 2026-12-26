@@ -19,7 +19,10 @@ import {
     useCampaignExportUrl,
     useCampaignSettingsForm,
 } from '@/lib/hooks/campaigns';
-import type { CampaignSettings, CampaignSettingsMeta } from '@/types/campaign/campaigns';
+import type {
+    CampaignSettings,
+    CampaignSettingsMeta,
+} from '@/types/campaign/campaigns';
 
 interface CampaignSettingsDialogProps {
     campaignId: string;

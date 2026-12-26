@@ -1,7 +1,10 @@
 import { z } from 'zod';
 
 import { MAP_BIOMES } from '@/lib/constants/battle/map-biomes';
-import { AbilityTargetSchema, DurationSchema } from '@/lib/utils/abilities/schema/common';
+import {
+    AbilityTargetSchema,
+    DurationSchema,
+} from '@/lib/utils/abilities/schema/common';
 import { LinkedToConditionSchema } from '@/lib/utils/abilities/schema/effects/state';
 
 export const flagBase = {

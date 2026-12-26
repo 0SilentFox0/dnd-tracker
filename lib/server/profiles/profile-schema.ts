@@ -7,7 +7,10 @@ import {
     LOCATION_TAG_MAX,
     LOCATION_TAGS_MAX,
 } from '@/lib/constants/campaign/world';
-import { richDocSchemaWith, shortImageText } from '@/lib/schemas/campaign/scenario';
+import {
+    richDocSchemaWith,
+    shortImageText,
+} from '@/lib/schemas/campaign/scenario';
 import { urlField } from '@/lib/schemas/common';
 import { isHostedOnProjectStorage } from '@/lib/utils/common/image-url';
 

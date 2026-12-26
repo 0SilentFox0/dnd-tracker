@@ -1,6 +1,10 @@
 import { CONTENT_KINDS, type ContentKind } from '@/lib/constants/content/kinds';
 import { systemTemplateHooks } from '@/lib/server/systems/registry';
-import { type Bundle, type BundleTable, tableKey } from '@/lib/server/templates/bundle';
+import {
+    type Bundle,
+    type BundleTable,
+    tableKey,
+} from '@/lib/server/templates/bundle';
 import { isRecord } from '@/lib/utils/common/records/is-record';
 import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
 import { classOf, isTranslatable } from '@/lib/utils/templates/i18n/catalog';

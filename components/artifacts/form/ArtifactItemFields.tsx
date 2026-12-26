@@ -7,7 +7,10 @@ import { ItemCastingFields } from '@/components/artifacts/form/ItemCastingFields
 import { ItemChargesFields } from '@/components/artifacts/form/ItemChargesFields';
 import { HudSection } from '@/components/hud/form';
 import { SwitchField } from '@/components/ui/switch-field';
-import { ArtifactSlot, PROPERTY_SLOTS } from '@/lib/constants/content/artifacts';
+import {
+    ArtifactSlot,
+    PROPERTY_SLOTS,
+} from '@/lib/constants/content/artifacts';
 import { patchDefined } from '@/lib/utils/common/records/patch-defined';
 import type { ItemKind, ItemStats } from '@/lib/utils/items/item-stats';
 

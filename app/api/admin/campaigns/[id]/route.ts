@@ -3,7 +3,10 @@ import { NextResponse } from 'next/server';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { getAdminCampaignSummary } from '@/lib/server/admin/campaign-summary';
 import { requirePlatformAdmin } from '@/lib/utils/api/access/require-platform-admin';
-import { errorResponse, privateJson } from '@/lib/utils/api/response/api-response';
+import {
+    errorResponse,
+    privateJson,
+} from '@/lib/utils/api/response/api-response';
 import { handleApiError } from '@/lib/utils/api/response/error-handler';
 
 export const dynamic = 'force-dynamic';

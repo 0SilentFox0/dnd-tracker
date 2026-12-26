@@ -19,7 +19,10 @@ import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
 import { calculateDamageWithModifiers } from '@/lib/utils/battle/damage';
 import { attackDamageContext } from '@/lib/utils/battle/damage/attack-parts';
 import { scaleAdditionalDamage } from '@/lib/utils/battle/damage/balance-multiplier';
-import { applyObstacle, obstacleStep } from '@/lib/utils/battle/damage/obstacle';
+import {
+    applyObstacle,
+    obstacleStep,
+} from '@/lib/utils/battle/damage/obstacle';
 import { multiplierRow, ruleRow } from '@/lib/utils/battle/damage/rows';
 import { dealsNoDamage } from '@/lib/utils/battle/participant/state';
 import { applyResistance } from '@/lib/utils/battle/resistance';

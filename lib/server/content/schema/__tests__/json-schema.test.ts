@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
 import { createUnitSchema } from '@/lib/schemas';
-import { sharedSchemas, toJsonSchemas } from '@/lib/server/content/schema/json-schema';
+import {
+    sharedSchemas,
+    toJsonSchemas,
+} from '@/lib/server/content/schema/json-schema';
 
 const json = (v: unknown) => JSON.stringify(v);
 

@@ -1,4 +1,8 @@
-import { type Coin, COIN_VALUE, COINS } from '@/lib/constants/characters/inventory';
+import {
+    type Coin,
+    COIN_VALUE,
+    COINS,
+} from '@/lib/constants/characters/inventory';
 import type { Purse } from '@/types/characters/inventory';
 
 type CoinValue = Record<Coin, number>;

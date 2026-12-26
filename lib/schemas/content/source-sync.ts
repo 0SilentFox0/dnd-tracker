@@ -1,6 +1,9 @@
 import { z } from 'zod';
 
-import { SYNC_SCOPES, SYNC_STATUSES } from '@/lib/constants/content/source-sync';
+import {
+    SYNC_SCOPES,
+    SYNC_STATUSES,
+} from '@/lib/constants/content/source-sync';
 
 const ref = z.strictObject({
     scope: z.enum(SYNC_SCOPES),

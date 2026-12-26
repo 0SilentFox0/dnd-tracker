@@ -11,8 +11,15 @@ import {
     isPassiveOnlySystemEffectKind,
     isSystemEffectKind,
 } from '@/lib/utils/abilities/registry/effects/system-rows';
-import { isAreaTarget, PASSIVE_TARGETS, statFlag } from '@/lib/utils/abilities/schema/kinds';
-import { isActionScopedTrigger, type Trigger } from '@/lib/utils/abilities/schema/triggers';
+import {
+    isAreaTarget,
+    PASSIVE_TARGETS,
+    statFlag,
+} from '@/lib/utils/abilities/schema/kinds';
+import {
+    isActionScopedTrigger,
+    type Trigger,
+} from '@/lib/utils/abilities/schema/triggers';
 
 type EffectIssue = { message: string; params?: ErrorParams };
 

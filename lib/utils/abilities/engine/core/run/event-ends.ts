@@ -1,5 +1,8 @@
 import { textRef } from '@/lib/i18n/translate/text-ref';
-import { findParticipant, replaceParticipant } from '@/lib/utils/abilities/engine/core/participants';
+import {
+    findParticipant,
+    replaceParticipant,
+} from '@/lib/utils/abilities/engine/core/participants';
 import { effectName } from '@/lib/utils/battle/common/terms';
 import { removeEffects } from '@/lib/utils/battle/conditions/query';
 import type { AbilityEvent } from '@/types/abilities';

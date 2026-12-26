@@ -5,7 +5,10 @@ import {
 } from '@/lib/utils/abilities/engine/core/participants';
 import { applySpellTimedEffect } from '@/lib/utils/abilities/engine/effects/opposing-spells';
 import { effectSource } from '@/lib/utils/abilities/engine/effects/timed-effects';
-import type { EffectApplyInput, EffectApplyResult } from '@/lib/utils/abilities/registry/effects/types';
+import type {
+    EffectApplyInput,
+    EffectApplyResult,
+} from '@/lib/utils/abilities/registry/effects/types';
 import type { Effect } from '@/lib/utils/abilities/schema';
 import { effectName } from '@/lib/utils/battle/common/terms';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';

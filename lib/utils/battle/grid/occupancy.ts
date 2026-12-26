@@ -13,7 +13,10 @@ import {
     isDying,
     isEscaped,
 } from '@/lib/utils/abilities/engine/core/participants';
-import { isOffMap, offMapOf } from '@/lib/utils/battle/participant/presence/off-map';
+import {
+    isOffMap,
+    offMapOf,
+} from '@/lib/utils/battle/participant/presence/off-map';
 import { clamp } from '@/lib/utils/common/clamp';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridKind, GridPoint } from '@/types/battle/grid';

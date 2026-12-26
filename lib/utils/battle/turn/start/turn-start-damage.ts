@@ -18,7 +18,11 @@ import { resolvePendingHits } from '@/lib/utils/battle/spell/pending-hits';
 import { hasAnchors } from '@/lib/utils/battle/spell/zones/anchored-zone';
 import { zoneCasterTurnStart } from '@/lib/utils/battle/spell/zones/schedule';
 import { zoneTurnStart } from '@/lib/utils/battle/spell/zones/triggers';
-import { applyHOTEffects, armEffects, countDownAtTurnStart } from '@/lib/utils/battle/turn/effects';
+import {
+    applyHOTEffects,
+    armEffects,
+    countDownAtTurnStart,
+} from '@/lib/utils/battle/turn/effects';
 import { runTurnHooks } from '@/lib/utils/battle/turn/hooks';
 import type { Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';

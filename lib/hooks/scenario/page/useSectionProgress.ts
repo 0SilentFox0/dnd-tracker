@@ -6,7 +6,10 @@ import { useQueryClient } from '@tanstack/react-query';
 import { patchScenarioSection } from '@/lib/api/scenario';
 import { useCrudMutation } from '@/lib/hooks/common';
 import { scenarioKeys } from '@/lib/hooks/scenario/keys';
-import type { ScenarioPage, ScenarioSectionPatch } from '@/types/campaign/scenario';
+import type {
+    ScenarioPage,
+    ScenarioSectionPatch,
+} from '@/types/campaign/scenario';
 
 export function useSectionProgress(campaignId: string, pageId: string) {
     const queryClient = useQueryClient();

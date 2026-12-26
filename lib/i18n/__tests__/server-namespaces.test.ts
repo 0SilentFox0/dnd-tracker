@@ -4,7 +4,10 @@ import { describe, expect, it } from 'vitest';
 
 import { NAMESPACES, SERVER_NAMESPACES } from '../config';
 
-import { BATTLE_NAMESPACES, CAMPAIGN_NAMESPACES } from '@/lib/i18n/scopes/scopes';
+import {
+    BATTLE_NAMESPACES,
+    CAMPAIGN_NAMESPACES,
+} from '@/lib/i18n/scopes/scopes';
 
 const ROOT = process.cwd();
 

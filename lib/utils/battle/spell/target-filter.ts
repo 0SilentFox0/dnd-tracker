@@ -1,4 +1,7 @@
-import { type CreatureSize, MONSTER_SIZES } from '@/lib/constants/content/monster';
+import {
+    type CreatureSize,
+    MONSTER_SIZES,
+} from '@/lib/constants/content/monster';
 import { GRAPPLED_BY_CASTER } from '@/lib/constants/spells/spells';
 import { wornArmorCategory } from '@/lib/utils/artifacts/worn-armor';
 import { conditionSourceIds } from '@/lib/utils/battle/conditions/query';

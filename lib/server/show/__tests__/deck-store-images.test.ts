@@ -15,7 +15,9 @@ vi.mock('@/lib/utils/common/image-url', async (original) => ({
     ...(await original<object>()),
     isHostedOnProjectStorage: () => false,
 }));
-vi.mock('@/lib/supabase/storage/image-storage', () => ({ resolveImageForPersistence }));
+vi.mock('@/lib/supabase/storage/image-storage', () => ({
+    resolveImageForPersistence,
+}));
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { persistSlideImages } from '@/lib/server/show/deck-store';

@@ -10,7 +10,11 @@ import { writeSlug } from '@/lib/server/content/import/slug';
 import { withCampaignRuntimeWrite } from '@/lib/server/content/write';
 import type { PackKind } from '@/lib/utils/templates/manifest';
 import { assertSeedTarget } from '@/scripts/shared/db-target/seed-target';
-import { delegateFor, labelSelect, rowLabel } from '@/scripts/templates/lib/import/kind-delegate';
+import {
+    delegateFor,
+    labelSelect,
+    rowLabel,
+} from '@/scripts/templates/lib/import/kind-delegate';
 import type { ImportKind } from '@/types/content/import';
 
 export type SlugsFile = Record<string, Record<string, string>>;

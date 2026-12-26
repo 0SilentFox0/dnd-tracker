@@ -106,14 +106,17 @@ vi.mock('@/components/character-profile/profile-editor/PathEditTab', () => ({
 vi.mock('@/components/character-profile/profile-editor/StoryEditTab', () => ({
     StoryEditTab: () => null,
 }));
-vi.mock('@/components/character-profile/sheet/identity/SheetIdentityPanel', () => ({
-    SheetIdentityPanel: (p: { badge?: ReactNode; body?: ReactNode }) => (
-        <>
-            {p.badge}
-            {p.body}
-        </>
-    ),
-}));
+vi.mock(
+    '@/components/character-profile/sheet/identity/SheetIdentityPanel',
+    () => ({
+        SheetIdentityPanel: (p: { badge?: ReactNode; body?: ReactNode }) => (
+            <>
+                {p.badge}
+                {p.body}
+            </>
+        ),
+    })
+);
 
 const choicesTab = () =>
     screen.queryByRole('tab', { name: 'common.tabs.choices' });

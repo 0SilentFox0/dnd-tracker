@@ -8,7 +8,10 @@ import {
     LOCATION_TEMPLATE_KEYS,
     LOCATION_TEMPLATES,
 } from '@/lib/constants/campaign/world-location-templates';
-import { applyTemplate, suggestTemplate } from '@/lib/utils/world/location/template';
+import {
+    applyTemplate,
+    suggestTemplate,
+} from '@/lib/utils/world/location/template';
 import en from '@/messages/en/worldLocation.json';
 import uk from '@/messages/uk/worldLocation.json';
 import type { RichDoc } from '@/types/campaign/scenario';

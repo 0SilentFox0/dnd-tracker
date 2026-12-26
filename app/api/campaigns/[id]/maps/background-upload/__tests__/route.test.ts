@@ -18,7 +18,9 @@ vi.mock('@/lib/utils/api/access/as-dm', () => ({
     ) => handler({ userId: 'u1' }),
 }));
 vi.mock('@/lib/utils/api/request/rate-limit', async (importOriginal) => ({
-    ...(await importOriginal<typeof import('@/lib/utils/api/request/rate-limit')>()),
+    ...(await importOriginal<
+        typeof import('@/lib/utils/api/request/rate-limit')
+    >()),
     checkRateLimit: rate,
 }));
 

@@ -18,7 +18,10 @@ import {
     outlineContent,
     sectionToMarkdown,
 } from '@/lib/utils/scenario/markdown/read-chunks';
-import { findMentions, mentionPrefixes } from '@/lib/utils/scenario/mentions/mentions';
+import {
+    findMentions,
+    mentionPrefixes,
+} from '@/lib/utils/scenario/mentions/mentions';
 import type { ScenarioContent } from '@/types/campaign/scenario';
 
 export { contentToMarkdown, sectionToMarkdown };

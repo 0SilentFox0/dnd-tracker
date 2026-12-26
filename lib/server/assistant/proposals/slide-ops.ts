@@ -2,7 +2,10 @@ import type { Row } from './store';
 import type { ApplyFailure, Tx } from './types';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { DECK_TITLE_MAX, MAX_SLIDES_PER_DECK } from '@/lib/constants/media/show';
+import {
+    DECK_TITLE_MAX,
+    MAX_SLIDES_PER_DECK,
+} from '@/lib/constants/media/show';
 import { type Locale } from '@/lib/i18n/config';
 import { getTranslator } from '@/lib/i18n/translate/translator';
 import { slidesSchema } from '@/lib/schemas/campaign/show';

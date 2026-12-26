@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest';
 
 import { isRulesGroup, RULE_GROUP_IDS, RULE_GROUPS } from '../groups';
 
-import { ALL_SECTIONS, sectionsOfComposition } from '@/lib/utils/rules/section-registry';
+import {
+    ALL_SECTIONS,
+    sectionsOfComposition,
+} from '@/lib/utils/rules/section-registry';
 import { rulePaths } from '@/lib/utils/rules/sections';
 
 describe('rule groups', () => {

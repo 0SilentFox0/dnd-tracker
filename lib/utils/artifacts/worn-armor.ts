@@ -1,4 +1,7 @@
-import { ArtifactModifierType, ArtifactSlot } from '@/lib/constants/content/artifacts';
+import {
+    ArtifactModifierType,
+    ArtifactSlot,
+} from '@/lib/constants/content/artifacts';
 import type { WornArmorKind } from '@/lib/utils/abilities/schema/conditions';
 import { armorStatsFromRow } from '@/lib/utils/artifacts/armor-row';
 import type { ArmorStats } from '@/lib/utils/artifacts/armor-stats';

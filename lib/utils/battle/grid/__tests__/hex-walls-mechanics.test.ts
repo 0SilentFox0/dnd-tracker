@@ -6,7 +6,10 @@ import { floodRoom } from '@/lib/utils/battle/fog/reveal';
 import { rayCells } from '@/lib/utils/battle/grid/areas/template-shapes';
 import { reachable } from '@/lib/utils/battle/grid/movement/path';
 import { pushAway } from '@/lib/utils/battle/grid/movement/push';
-import { canonicalEdge, edgesOfCell } from '@/lib/utils/battle/grid/obstacles/edge-keys';
+import {
+    canonicalEdge,
+    edgesOfCell,
+} from '@/lib/utils/battle/grid/obstacles/edge-keys';
 import { isAdjacentOnMap } from '@/lib/utils/battle/grid/reach/adjacency';
 import { wallsAllowSight } from '@/lib/utils/battle/grid/reach/sight';
 import { visibleFrom } from '@/lib/utils/battle/vision/shadowcast';

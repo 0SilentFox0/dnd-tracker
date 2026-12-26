@@ -5,7 +5,11 @@ import { NextIntlClientProvider } from 'next-intl';
 
 import { HtmlLang } from './html-lang';
 
-import { DEFAULT_LOCALE, type Locale, LOCALE_CHANGE_EVENT } from '@/lib/i18n/config';
+import {
+    DEFAULT_LOCALE,
+    type Locale,
+    LOCALE_CHANGE_EVENT,
+} from '@/lib/i18n/config';
 import { readBrowserLocale } from '@/lib/i18n/locale/browser-locale';
 import {
     useBrowserTimeZone,

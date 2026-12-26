@@ -13,8 +13,16 @@ import {
     samePoint,
 } from '@/lib/utils/battle/grid/geometry';
 import { hexCenter } from '@/lib/utils/battle/grid/hex';
-import { ignoresDifficultTerrain, moveEdges, passesWalls } from '@/lib/utils/battle/grid/obstacles/edges';
-import { fits, footprintSizeOf, occupiedBy } from '@/lib/utils/battle/grid/occupancy';
+import {
+    ignoresDifficultTerrain,
+    moveEdges,
+    passesWalls,
+} from '@/lib/utils/battle/grid/obstacles/edges';
+import {
+    fits,
+    footprintSizeOf,
+    occupiedBy,
+} from '@/lib/utils/battle/grid/occupancy';
 import { barrierStepper } from '@/lib/utils/battle/spell/zones/barrier';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';

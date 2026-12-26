@@ -9,7 +9,10 @@ import {
 import { createFeedbackUploadTicket } from '@/lib/server/feedback/storage';
 import { parseBody } from '@/lib/utils/api/request/parse-body';
 import { limitUploadTicket } from '@/lib/utils/api/request/upload-limit';
-import { errorResponse, privateJson } from '@/lib/utils/api/response/api-response';
+import {
+    errorResponse,
+    privateJson,
+} from '@/lib/utils/api/response/api-response';
 import { handleApiError } from '@/lib/utils/api/response/error-handler';
 
 export const dynamic = 'force-dynamic';

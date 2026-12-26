@@ -20,8 +20,9 @@ beforeAll(async () => {
     route = await import(
         '@/app/api/campaigns/[id]/battles/[battleId]/system/[action]/route'
     );
-    getBattleOperation = (await import('@/lib/server/battles/operations/operations'))
-        .getBattleOperation;
+    getBattleOperation = (
+        await import('@/lib/server/battles/operations/operations')
+    ).getBattleOperation;
 }, 30_000);
 
 const post = (action: string) =>

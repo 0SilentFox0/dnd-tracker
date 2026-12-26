@@ -9,14 +9,27 @@ import { ParticipantSide } from '@/lib/constants/battle';
 import { textRef } from '@/lib/i18n/translate/text-ref';
 import { inPlay } from '@/lib/utils/abilities/engine/core/participants';
 import { mazeMoveZone } from '@/lib/utils/battle/modes/maze/movement/move-zone';
-import { mazeBudgetLeft, placeMazeParticipants } from '@/lib/utils/battle/modes/maze/movement/movement';
-import { mazePlacementError, placeInMaze } from '@/lib/utils/battle/modes/maze/movement/placement';
+import {
+    mazeBudgetLeft,
+    placeMazeParticipants,
+} from '@/lib/utils/battle/modes/maze/movement/movement';
+import {
+    mazePlacementError,
+    placeInMaze,
+} from '@/lib/utils/battle/modes/maze/movement/placement';
 import { nearestMazeCell } from '@/lib/utils/battle/modes/maze/movement/revive';
 import { startMaze } from '@/lib/utils/battle/modes/maze/movement/start';
 import { withMazeAwareness } from '@/lib/utils/battle/modes/maze/visibility/awareness';
-import { areIllusionFoes, illusionPairs, pruneIllusion } from '@/lib/utils/battle/modes/maze/visibility/illusion';
+import {
+    areIllusionFoes,
+    illusionPairs,
+    pruneIllusion,
+} from '@/lib/utils/battle/modes/maze/visibility/illusion';
 import { mazeLitCells } from '@/lib/utils/battle/modes/maze/visibility/light';
-import { mazeForPlayer, mazeGuise } from '@/lib/utils/battle/modes/maze/visibility/player';
+import {
+    mazeForPlayer,
+    mazeGuise,
+} from '@/lib/utils/battle/modes/maze/visibility/player';
 import {
     mazeAimHidden,
     mazeLineBlocked,
@@ -24,8 +37,14 @@ import {
     meleeWallBetween,
     seesTargetLit,
 } from '@/lib/utils/battle/modes/maze/visibility/sight';
-import { mazeSeesCells, mazeUnseenIds } from '@/lib/utils/battle/modes/maze/visibility/view';
-import { mazeFxVisible, mazeLogVisible } from '@/lib/utils/battle/modes/maze/visibility/view-mask';
+import {
+    mazeSeesCells,
+    mazeUnseenIds,
+} from '@/lib/utils/battle/modes/maze/visibility/view';
+import {
+    mazeFxVisible,
+    mazeLogVisible,
+} from '@/lib/utils/battle/modes/maze/visibility/view-mask';
 import { currentMapOf } from '@/lib/utils/battle/store/current-map';
 import { BattleRuleError } from '@/lib/utils/battle/store/errors';
 import { LIGHT_TEXTS } from '@/lib/utils/battle/vision/texts';

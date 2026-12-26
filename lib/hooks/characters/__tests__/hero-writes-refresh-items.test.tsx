@@ -6,7 +6,10 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { characterKeys } from '../keys';
 
-import { useEditResources, useRest } from '@/lib/hooks/characters/play/useOutOfCombat';
+import {
+    useEditResources,
+    useRest,
+} from '@/lib/hooks/characters/play/useOutOfCombat';
 
 vi.mock('@/lib/api/characters', () => ({
     patchResources: vi.fn(async () => ({})),

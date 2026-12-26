@@ -1,4 +1,7 @@
-import { CampaignRole, CampaignVisibility } from '@/lib/constants/campaign/campaigns';
+import {
+    CampaignRole,
+    CampaignVisibility,
+} from '@/lib/constants/campaign/campaigns';
 
 export const isDmMember = (
     members: ReadonlyArray<{ role: string }> | undefined

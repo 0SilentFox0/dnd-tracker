@@ -12,8 +12,14 @@ import {
 import { loadOwned } from '@/lib/utils/api/access/load-owned';
 import { requireDM } from '@/lib/utils/api/api-auth';
 import { parseBody } from '@/lib/utils/api/request/parse-body';
-import { checkRateLimit, rateLimitResponse } from '@/lib/utils/api/request/rate-limit';
-import { errorResponse, privateJson } from '@/lib/utils/api/response/api-response';
+import {
+    checkRateLimit,
+    rateLimitResponse,
+} from '@/lib/utils/api/request/rate-limit';
+import {
+    errorResponse,
+    privateJson,
+} from '@/lib/utils/api/response/api-response';
 import { handleApiError } from '@/lib/utils/api/response/error-handler';
 
 type Ctx = { params: Promise<{ id: string; mapId: string }> };

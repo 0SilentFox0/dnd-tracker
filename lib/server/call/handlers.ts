@@ -15,7 +15,10 @@ import {
 } from '@/lib/server/call/livekit';
 import { getActiveSession } from '@/lib/server/sessions/service';
 import { withAccess } from '@/lib/utils/api/access/as-dm';
-import { checkRateLimit, rateLimitResponse } from '@/lib/utils/api/request/rate-limit';
+import {
+    checkRateLimit,
+    rateLimitResponse,
+} from '@/lib/utils/api/request/rate-limit';
 import { errorResponse } from '@/lib/utils/api/response/api-response';
 import { hasFeature } from '@/lib/utils/billing/plan';
 import type { CallToken } from '@/types/media/call';

@@ -15,7 +15,10 @@ import {
 } from '@/lib/server/terrain/art-service';
 import { terrainRecordResponse } from '@/lib/server/terrain/response';
 import { parseBody } from '@/lib/utils/api/request/parse-body';
-import { errorResponse, privateJson } from '@/lib/utils/api/response/api-response';
+import {
+    errorResponse,
+    privateJson,
+} from '@/lib/utils/api/response/api-response';
 import { handleApiError } from '@/lib/utils/api/response/error-handler';
 import { gridOf } from '@/lib/utils/battle/grid';
 

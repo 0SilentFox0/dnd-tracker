@@ -6,7 +6,10 @@ import { useSearchParams } from 'next/navigation';
 import { useAccountSeed } from './useSessionUser';
 
 import { localeApi } from '@/lib/api/locale';
-import { AFTER_SIGN_IN_PATH, RESET_PASSWORD_PATH } from '@/lib/constants/platform/auth';
+import {
+    AFTER_SIGN_IN_PATH,
+    RESET_PASSWORD_PATH,
+} from '@/lib/constants/platform/auth';
 import { useTranslator } from '@/lib/i18n/react/use-translator';
 import type {
     NewPasswordValues,

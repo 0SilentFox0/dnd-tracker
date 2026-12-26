@@ -13,7 +13,10 @@ import type { CharacterFromPrisma } from '@/lib/utils/battle/types/participant';
 import { heroFigures } from '@/lib/utils/characters/hero-figures';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { withStoredColumns } from '@/lib/utils/rules/systems/columns/column-view';
-import type { DmDashboardData, PlayerDashboardData } from '@/types/campaign/campaigns';
+import type {
+    DmDashboardData,
+    PlayerDashboardData,
+} from '@/types/campaign/campaigns';
 import type { SessionHeadline } from '@/types/campaign/sessions';
 import type { RevealShape } from '@/types/campaign/world';
 

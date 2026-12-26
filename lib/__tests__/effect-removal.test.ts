@@ -23,7 +23,8 @@ const ALLOWED: Record<string, string> = {
     'lib/utils/battle/modes/maze/visibility/illusion-mask.ts': 'player view',
     'lib/utils/battle/view/redaction/redact-participants.ts': 'player view',
     'lib/utils/battle/pipeline/player-order.ts': 'player view',
-    'lib/utils/battle/view/redaction/player-fields.ts': 'field visibility table',
+    'lib/utils/battle/view/redaction/player-fields.ts':
+        'field visibility table',
 };
 
 const lossy = (text: string) => lossyEffectWrites('x.ts', text).length;

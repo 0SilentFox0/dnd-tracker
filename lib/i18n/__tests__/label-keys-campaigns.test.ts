@@ -3,7 +3,10 @@ import { describe } from 'vitest';
 import { expectLabelKeys } from '../test/label-keys';
 
 import { CampaignRole } from '@/lib/constants/campaign/campaigns';
-import { SYNC_SCOPES, SYNC_STATUSES } from '@/lib/constants/content/source-sync';
+import {
+    SYNC_SCOPES,
+    SYNC_STATUSES,
+} from '@/lib/constants/content/source-sync';
 
 describe('campaigns label registries have translations', () => {
     expectLabelKeys('campaigns', 'roles', Object.values(CampaignRole));

@@ -23,7 +23,10 @@ export { useUpdateSpellAppearance } from './useUpdateSpellAppearance';
 export { useSpellGroupActions } from '@/lib/hooks/spells/groups/useSpellGroupActions';
 export { useSpellGroupForm } from '@/lib/hooks/spells/groups/useSpellGroupForm';
 export { useSpellGroupsList } from '@/lib/hooks/spells/groups/useSpellGroupsList';
-export { ALL_SCHOOLS, useSchoolFilter } from '@/lib/hooks/spells/list/useSchoolFilter';
+export {
+    ALL_SCHOOLS,
+    useSchoolFilter,
+} from '@/lib/hooks/spells/list/useSchoolFilter';
 export { useSpellSelection } from '@/lib/hooks/spells/list/useSpellSelection';
 export { useSpellsList } from '@/lib/hooks/spells/list/useSpellsList';
 export { useComponentsLine } from '@/lib/hooks/spells/text/useComponentsLine';

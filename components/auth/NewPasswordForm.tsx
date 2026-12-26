@@ -8,7 +8,10 @@ import { Button } from '@/components/ui/button';
 import { SaveButton } from '@/components/ui/save-button';
 import { PASSWORD_MIN_LENGTH } from '@/lib/constants/platform/auth';
 import type { SaveStatus } from '@/lib/hooks/common';
-import { newPasswordSchema, type NewPasswordValues } from '@/lib/schemas/account/auth';
+import {
+    newPasswordSchema,
+    type NewPasswordValues,
+} from '@/lib/schemas/account/auth';
 
 interface NewPasswordFormProps {
     pending: boolean;

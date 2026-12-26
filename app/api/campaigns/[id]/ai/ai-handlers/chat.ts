@@ -8,13 +8,19 @@ import { guarded } from '@/lib/ai/guarded';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { AI_BODY_LIMITS, AI_RATE_LIMITS } from '@/lib/constants/platform/ai';
 import { getRequestLocale } from '@/lib/i18n/locale/request-locale';
-import { assistantRequestIdSchema, chatRequestSchema } from '@/lib/schemas/ai/ai';
+import {
+    assistantRequestIdSchema,
+    chatRequestSchema,
+} from '@/lib/schemas/ai/ai';
 import { chatCaller } from '@/lib/server/assistant/caller';
 import { cancelAssistantRun } from '@/lib/server/assistant/execution/runs';
 import { ContentError } from '@/lib/server/content/errors';
 import { requireNonDemoDM } from '@/lib/utils/api/access/require-non-demo-dm';
 import { parseBody } from '@/lib/utils/api/request/parse-body';
-import { checkRateLimit, rateLimitResponse } from '@/lib/utils/api/request/rate-limit';
+import {
+    checkRateLimit,
+    rateLimitResponse,
+} from '@/lib/utils/api/request/rate-limit';
 import { errorResponse } from '@/lib/utils/api/response/api-response';
 import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/response/cache-headers';
 

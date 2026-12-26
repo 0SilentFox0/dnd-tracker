@@ -1,10 +1,4 @@
-import {
-    apply,
-    castNum,
-    num,
-    type Of,
-    options,
-} from './row-kit';
+import { apply, castNum, num, type Of, options } from './row-kit';
 
 import { castLabel, seg, type Segment } from '@/lib/utils/battle/kit';
 import {

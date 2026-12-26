@@ -3,7 +3,10 @@ import type { DependencyChoice } from '../service';
 import type { TargetKind } from '../types';
 
 import 'server-only';
-import { CampaignKind, CampaignVisibility } from '@/lib/constants/campaign/campaigns';
+import {
+    CampaignKind,
+    CampaignVisibility,
+} from '@/lib/constants/campaign/campaigns';
 import { prisma } from '@/lib/db';
 import { matchTemplateRows } from '@/lib/server/compendium-import/plan/auto-bind';
 import { type TemplateSnapshot } from '@/lib/server/compendium-import/plan/dependencies';

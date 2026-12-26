@@ -6,7 +6,10 @@ import { json, type NamedRow, type SrdIdOf, type Tx } from './lib';
 import { rangerSpells } from './ranger';
 import { demoIdOf, resolveTokens } from './tokens';
 
-import { CampaignKind, CampaignVisibility } from '@/lib/constants/campaign/campaigns';
+import {
+    CampaignKind,
+    CampaignVisibility,
+} from '@/lib/constants/campaign/campaigns';
 import { prisma } from '@/lib/db';
 import type { DemoPack } from '@/lib/schemas/content/demo-pack';
 import { DEMO_RULES, DEMO_SOURCE, demoPack } from '@/lib/server/demo/pack';

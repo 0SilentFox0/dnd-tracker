@@ -7,7 +7,10 @@ import 'server-only';
 import { isTokenActive } from '@/lib/ai/mcp/api-tokens';
 import { isApiTokenScope } from '@/lib/constants/platform/ai';
 import { forbidden } from '@/lib/server/assistant/errors';
-import type { AssistantCaller, AssistantWriteAction } from '@/lib/server/assistant/types';
+import type {
+    AssistantCaller,
+    AssistantWriteAction,
+} from '@/lib/server/assistant/types';
 
 export type Tx = Prisma.TransactionClient;
 

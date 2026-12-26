@@ -5,7 +5,10 @@ import {
     createArtifactSchema,
     patchArtifactSchema,
 } from '@/lib/schemas/content/artifacts';
-import { createUnitSchema, updateUnitSchema } from '@/lib/schemas/content/units';
+import {
+    createUnitSchema,
+    updateUnitSchema,
+} from '@/lib/schemas/content/units';
 import { stubImportDeps } from '@/lib/server/content/__tests__/stub-import-deps';
 import type { AnyContentResource } from '@/lib/server/content/define-resource';
 import { importContent } from '@/lib/server/content/import/import-content';

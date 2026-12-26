@@ -10,7 +10,11 @@ import {
     testMap,
 } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import { reachable } from '@/lib/utils/battle/grid/movement/path';
-import { canStand, isOnMap, occupiedBy } from '@/lib/utils/battle/grid/occupancy';
+import {
+    canStand,
+    isOnMap,
+    occupiedBy,
+} from '@/lib/utils/battle/grid/occupancy';
 import { mazeMap } from '@/lib/utils/battle/modes/maze/__tests__/fixtures';
 import { clearFallenEffects } from '@/lib/utils/battle/participant/presence/fallen';
 import { displayEffects } from '@/lib/utils/battle/view/personal-effects';

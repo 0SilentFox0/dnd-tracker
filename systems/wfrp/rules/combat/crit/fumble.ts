@@ -14,16 +14,25 @@ import { rollDie } from '@/lib/utils/common/dice';
 import type { Rng } from '@/lib/utils/common/rng';
 import { emptyAmmo } from '@/lib/utils/systems-kit/battle';
 import { computeWfrpDamage } from '@/systems/wfrp/rules/combat/damage/damage';
-import { apAt, participantStats } from '@/systems/wfrp/rules/combat/participant';
+import {
+    apAt,
+    participantStats,
+} from '@/systems/wfrp/rules/combat/participant';
 import { canonWeaponUse } from '@/systems/wfrp/rules/combat/weapons/use';
-import { attackWearKey, wearWeapon } from '@/systems/wfrp/rules/combat/weapons/wear';
+import {
+    attackWearKey,
+    wearWeapon,
+} from '@/systems/wfrp/rules/combat/weapons/wear';
 import { applyWfrpConditionTo } from '@/systems/wfrp/rules/conditions/apply';
 import type { EditionProfile } from '@/systems/wfrp/rules/edition';
 import type { QualityRef } from '@/systems/wfrp/rules/equipment/qualities';
 import type { PercentileAttackDetails } from '@/systems/wfrp/rules/percentile/details';
 import { withWfrpState } from '@/systems/wfrp/rules/state';
 import { rollSlot, rowText } from '@/systems/wfrp/rules/tables/resolve';
-import type { TableEffect, TableSlot } from '@/systems/wfrp/rules/tables/schema';
+import type {
+    TableEffect,
+    TableSlot,
+} from '@/systems/wfrp/rules/tables/schema';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle/grid';
 import type { LogLine } from '@/types/text';

@@ -15,7 +15,10 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
-import { MAX_SLIDES_PER_DECK, SLIDE_FILE_ACCEPT } from '@/lib/constants/media/show';
+import {
+    MAX_SLIDES_PER_DECK,
+    SLIDE_FILE_ACCEPT,
+} from '@/lib/constants/media/show';
 import {
     type useDeckEditor,
     useGenerateSlide,

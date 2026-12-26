@@ -16,7 +16,9 @@ vi.mock('@/lib/server/billing/entitlements', () => ({
     getCampaignPlan: h.plan,
 }));
 vi.mock('@/lib/ai/provider/crypto', () => ({ isAiConfigured: h.configured }));
-vi.mock('@/lib/ai/provider/dm-model', () => ({ readDmSmartAvailability: h.available }));
+vi.mock('@/lib/ai/provider/dm-model', () => ({
+    readDmSmartAvailability: h.available,
+}));
 vi.mock('@/lib/server/scenario/summary-store', () => ({
     loadSummaries: h.load,
 }));

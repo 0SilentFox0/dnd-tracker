@@ -1,6 +1,10 @@
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import type { ActionRequest, AssistantCaller, DispatchResult } from '@/lib/server/assistant/types';
+import type {
+    ActionRequest,
+    AssistantCaller,
+    DispatchResult,
+} from '@/lib/server/assistant/types';
 import { ContentError } from '@/lib/server/content/errors';
 import { systemContent } from '@/lib/server/systems/registry';
 

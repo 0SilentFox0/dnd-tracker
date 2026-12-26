@@ -34,7 +34,9 @@ vi.mock('@/lib/db', () => ({
     },
 }));
 vi.mock('@/lib/utils/api/request/rate-limit', async (importOriginal) => ({
-    ...(await importOriginal<typeof import('@/lib/utils/api/request/rate-limit')>()),
+    ...(await importOriginal<
+        typeof import('@/lib/utils/api/request/rate-limit')
+    >()),
     checkRateLimit,
 }));
 vi.mock('@/lib/utils/api/access/actor', () => ({

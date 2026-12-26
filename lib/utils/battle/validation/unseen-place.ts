@@ -3,7 +3,10 @@ import { fogModeOf } from '@/lib/utils/battle/fog/participant-visibility';
 import { occupiesCells } from '@/lib/utils/battle/grid/occupancy';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
 import { hasMapMode } from '@/lib/utils/battle/modes/registry';
-import { canInteract, isOffMap } from '@/lib/utils/battle/participant/presence/off-map';
+import {
+    canInteract,
+    isOffMap,
+} from '@/lib/utils/battle/participant/presence/off-map';
 import { isBlindTarget } from '@/lib/utils/battle/vision/invisible';
 import { isDimmed } from '@/lib/utils/battle/vision/lit-sees';
 import { LIGHT_TEXTS } from '@/lib/utils/battle/vision/texts';

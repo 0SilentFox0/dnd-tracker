@@ -15,7 +15,10 @@ import { applyBakedAuras } from '@/lib/utils/abilities/build/bake';
 import { canStand } from '@/lib/utils/battle/grid/occupancy';
 import { modeEnter, modePlaceOne } from '@/lib/utils/battle/modes/server';
 import { heroIdsIn } from '@/lib/utils/battle/participant/presence/heroes-in-battle';
-import { reserveOf, toReserve } from '@/lib/utils/battle/participant/presence/reserve';
+import {
+    reserveOf,
+    toReserve,
+} from '@/lib/utils/battle/participant/presence/reserve';
 import type {
     BattleMutationContext,
     MutationResult,

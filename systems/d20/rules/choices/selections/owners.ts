@@ -1,9 +1,4 @@
-import {
-    type SelectionRun,
-    spellOrigin,
-    takeChoices,
-    takeFeat,
-} from './picks';
+import { type SelectionRun, spellOrigin, takeChoices, takeFeat } from './picks';
 
 import { describeFeatPicks } from '@/systems/d20/rules/choices/describe';
 import type { HeroOwnerVisit } from '@/systems/d20/rules/choices/walk';

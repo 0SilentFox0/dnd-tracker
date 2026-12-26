@@ -17,7 +17,11 @@ import {
 } from '../screen-point';
 
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
-import { fitMapBox, fitMapView, viewCellPx } from '@/lib/utils/battle/grid/map/fit';
+import {
+    fitMapBox,
+    fitMapView,
+    viewCellPx,
+} from '@/lib/utils/battle/grid/map/fit';
 
 describe('квадрати', () => {
     it('розмір карти й центр клітинки', () => {

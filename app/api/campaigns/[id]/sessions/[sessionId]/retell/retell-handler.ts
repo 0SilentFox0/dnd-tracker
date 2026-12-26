@@ -7,7 +7,10 @@ import { AI_RATE_LIMITS } from '@/lib/constants/platform/ai';
 import { getRequestLocale } from '@/lib/i18n/locale/request-locale';
 import { RetellError, retellGameSession } from '@/lib/server/sessions/retell';
 import { getSessionDetail } from '@/lib/server/sessions/service';
-import { checkRateLimit, rateLimitResponse } from '@/lib/utils/api/request/rate-limit';
+import {
+    checkRateLimit,
+    rateLimitResponse,
+} from '@/lib/utils/api/request/rate-limit';
 import { errorResponse } from '@/lib/utils/api/response/api-response';
 
 export const retellHandler = (

@@ -7,7 +7,10 @@ import { mulberry32 } from '../rng';
 import { allCells, cellKey } from '@/lib/utils/battle/grid/geometry';
 import { mazeGrid } from '@/lib/utils/battle/modes/maze/__tests__/fixtures';
 import { emptyMaze } from '@/lib/utils/battle/modes/maze/constants';
-import { placeTeleports, teleportPartner } from '@/lib/utils/battle/modes/maze/features';
+import {
+    placeTeleports,
+    teleportPartner,
+} from '@/lib/utils/battle/modes/maze/features';
 import type { MazeGrid as MazeGridLike } from '@/lib/utils/battle/modes/maze/grid';
 import { mazeNeighbors, wallSet } from '@/lib/utils/battle/modes/maze/walls';
 import type { GridPoint, MazeConfig } from '@/types/battle/grid';

@@ -22,7 +22,11 @@ fakeModule('@/lib/db', () => ({
     },
 }));
 
-import { loadRules, readCampaignRules, updateCampaignRules } from '@/lib/server/campaigns/rules/rules';
+import {
+    loadRules,
+    readCampaignRules,
+    updateCampaignRules,
+} from '@/lib/server/campaigns/rules/rules';
 import { ContentError } from '@/lib/server/content/errors';
 import type { Actor } from '@/lib/utils/api/access/actor';
 import { stripPlayerHiddenRules } from '@/lib/utils/rules/player-hidden';

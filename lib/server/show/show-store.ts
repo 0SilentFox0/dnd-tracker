@@ -20,7 +20,12 @@ import {
     withoutWorldTargets,
 } from '@/lib/utils/show/show-command';
 import type { BattleAudioState } from '@/types/media/audio';
-import type { PuzzleState, ShowEvent, ShowState, Slide } from '@/types/media/show';
+import type {
+    PuzzleState,
+    ShowEvent,
+    ShowState,
+    Slide,
+} from '@/types/media/show';
 import type { ShowLive, ShowLiveDelta } from '@/types/media/show-layers';
 
 const SHOW_SELECT = {

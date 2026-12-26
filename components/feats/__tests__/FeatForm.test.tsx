@@ -28,7 +28,9 @@ vi.mock('@/lib/hooks/common', async (importOriginal) => ({
     ...(await importOriginal<typeof import('@/lib/hooks/common')>()),
     useNavigateFresh: () => vi.fn(),
 }));
-vi.mock('@/lib/hooks/common/confirm/useNotify', () => ({ useNotify: () => vi.fn() }));
+vi.mock('@/lib/hooks/common/confirm/useNotify', () => ({
+    useNotify: () => vi.fn(),
+}));
 
 const rules = vi.hoisted(() => ({ system: 'dnd5e' }));
 

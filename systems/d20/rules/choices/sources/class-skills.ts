@@ -1,4 +1,7 @@
-import { readSkillLevels, type SkillLevel } from '@/lib/constants/characters/skill-levels';
+import {
+    readSkillLevels,
+    type SkillLevel,
+} from '@/lib/constants/characters/skill-levels';
 import {
     isSkillKey,
     SKILL_KEYS,

@@ -8,11 +8,17 @@ import sharp from 'sharp';
 
 import 'server-only';
 import { aiErrorMessage } from '@/lib/ai/errors';
-import { AiKeyUnreadableError, loadApiKey } from '@/lib/ai/provider/credentials';
+import {
+    AiKeyUnreadableError,
+    loadApiKey,
+} from '@/lib/ai/provider/credentials';
 import { createImageModel } from '@/lib/ai/provider/providers';
 import { getAiSettings } from '@/lib/ai/provider/settings';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { SCENE_SLIDES_BUCKET, SLIDE_MAX_EDGE_PX } from '@/lib/constants/media/show';
+import {
+    SCENE_SLIDES_BUCKET,
+    SLIDE_MAX_EDGE_PX,
+} from '@/lib/constants/media/show';
 import {
     AI_IMAGE_STYLE_MAX,
     AI_LIMITS,

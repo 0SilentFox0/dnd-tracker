@@ -8,7 +8,10 @@ import {
     getCompendiumRunReport,
     previewCompendium,
 } from '@/lib/api/compendium';
-import type { CompendiumTargets, ImportInput } from '@/types/content/compendium-import';
+import type {
+    CompendiumTargets,
+    ImportInput,
+} from '@/types/content/compendium-import';
 
 const NO_TARGETS: CompendiumTargets = { local: [], templates: [] };
 

@@ -2,7 +2,10 @@ import { NextResponse } from 'next/server';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { BATTLE_LOG_RECENT_EVENTS, BattleStatus } from '@/lib/constants/battle';
-import { defaultPipelineDeps, defaultReadDeps } from '@/lib/server/battles/pipeline-deps';
+import {
+    defaultPipelineDeps,
+    defaultReadDeps,
+} from '@/lib/server/battles/pipeline-deps';
 import { battleErrorResponse } from '@/lib/server/battles/run-mutation';
 import {
     type PipelineDeps,

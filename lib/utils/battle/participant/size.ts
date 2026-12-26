@@ -1,4 +1,7 @@
-import { type CreatureSize, MONSTER_SIZES } from '@/lib/constants/content/monster';
+import {
+    type CreatureSize,
+    MONSTER_SIZES,
+} from '@/lib/constants/content/monster';
 import { clamp } from '@/lib/utils/common/clamp';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';

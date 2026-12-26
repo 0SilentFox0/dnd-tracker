@@ -1,4 +1,7 @@
-import { WORLD_LAYER_COORD, WORLD_LAYER_SIZE } from '@/lib/constants/campaign/world';
+import {
+    WORLD_LAYER_COORD,
+    WORLD_LAYER_SIZE,
+} from '@/lib/constants/campaign/world';
 import { clamp } from '@/lib/utils/common/clamp';
 import type { LayerRect } from '@/types/campaign/world';
 

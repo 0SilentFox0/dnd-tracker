@@ -7,8 +7,14 @@ import { findPlayableFor } from '@/lib/server/soundboard/library-store';
 import { publishSoundPlay } from '@/lib/server/soundboard/publish-play';
 import { withDM } from '@/lib/utils/api/access/as-dm';
 import { parseBody } from '@/lib/utils/api/request/parse-body';
-import { checkRateLimit, rateLimitResponse } from '@/lib/utils/api/request/rate-limit';
-import { errorResponse, privateJson } from '@/lib/utils/api/response/api-response';
+import {
+    checkRateLimit,
+    rateLimitResponse,
+} from '@/lib/utils/api/request/rate-limit';
+import {
+    errorResponse,
+    privateJson,
+} from '@/lib/utils/api/response/api-response';
 
 export async function playSoundHandler(req: Request, campaignId: string) {
     return withDM(campaignId, 'play sound', async (access) => {

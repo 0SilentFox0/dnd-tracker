@@ -9,7 +9,10 @@ import {
 import 'server-only';
 import { prisma } from '@/lib/db';
 import { noteInclude } from '@/lib/server/world/map/note-store';
-import { assertNoteAccess, noteNotFound } from '@/lib/server/world/map/note-write';
+import {
+    assertNoteAccess,
+    noteNotFound,
+} from '@/lib/server/world/map/note-write';
 
 export async function mapsCreateState({ campaignId, input }: StateArgs) {
     const [maps, parent] = await Promise.all([

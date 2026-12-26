@@ -12,7 +12,10 @@ import {
 import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n/config';
 import { getRequestLocale } from '@/lib/i18n/locale/request-locale';
 import { translateIssue } from '@/lib/i18n/translate/translate-issue';
-import { getTranslator, type Translator } from '@/lib/i18n/translate/translator';
+import {
+    getTranslator,
+    type Translator,
+} from '@/lib/i18n/translate/translator';
 import { systemNamespaces } from '@/lib/utils/rules/systems/meta';
 
 export type ApiErrorSource = {

@@ -1,6 +1,9 @@
 import 'server-only';
 import { assistantRequestSchema } from '@/lib/schemas/ai/assistant';
-import type { ActionRequest, AssistantCaller } from '@/lib/server/assistant/types';
+import type {
+    ActionRequest,
+    AssistantCaller,
+} from '@/lib/server/assistant/types';
 import { parseInput } from '@/lib/server/content/errors';
 import { requestDigest } from '@/lib/utils/battle/store/stable-json';
 

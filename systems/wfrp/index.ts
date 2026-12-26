@@ -59,9 +59,15 @@ import { sheetScores, textRef } from '@/lib/utils/battle/kit';
 import type { SystemData } from '@/lib/utils/rules/systems/slot';
 import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
 import { noMagic } from '@/lib/utils/systems-kit/battle';
-import { isOutOfFight, wfrpOnRevived } from '@/systems/wfrp/rules/combat/crit/critical';
+import {
+    isOutOfFight,
+    wfrpOnRevived,
+} from '@/systems/wfrp/rules/combat/crit/critical';
 import { wfrpOnZeroHp } from '@/systems/wfrp/rules/combat/crit/on-zero-hp';
-import { wfrpHitModel, wfrpHitModelFor } from '@/systems/wfrp/rules/combat/damage/hit-model';
+import {
+    wfrpHitModel,
+    wfrpHitModelFor,
+} from '@/systems/wfrp/rules/combat/damage/hit-model';
 import { wfrpDamage } from '@/systems/wfrp/rules/combat/damage/mitigate';
 import { wfrpAttackBlocked } from '@/systems/wfrp/rules/combat/maneuvers/disarm';
 import { wfrpReactionStrikeAfterAttack } from '@/systems/wfrp/rules/combat/maneuvers/reaction-markers';

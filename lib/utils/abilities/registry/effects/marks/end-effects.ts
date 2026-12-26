@@ -9,7 +9,10 @@ import { saveResolvedEvent } from '@/lib/utils/abilities/engine/core/run/event-b
 import { applyRollUses } from '@/lib/utils/abilities/engine/core/run/usage';
 import { each } from '@/lib/utils/abilities/registry/effects/each';
 import { failedCureSaves } from '@/lib/utils/abilities/registry/effects/state/cure-save';
-import type { EffectApplyInput, EffectApplyResult } from '@/lib/utils/abilities/registry/effects/types';
+import type {
+    EffectApplyInput,
+    EffectApplyResult,
+} from '@/lib/utils/abilities/registry/effects/types';
 import type { Effect } from '@/lib/utils/abilities/schema';
 import { removeEffects } from '@/lib/utils/battle/conditions/query';
 import { savesOf } from '@/lib/utils/battle/saves/access';

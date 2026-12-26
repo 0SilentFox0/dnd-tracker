@@ -8,15 +8,27 @@ import { AI_BODY_LIMITS } from '@/lib/constants/platform/ai';
 import { prisma } from '@/lib/db';
 import { getRequestLocale } from '@/lib/i18n/locale/request-locale';
 import { assistantPolicySchema } from '@/lib/schemas/ai/assistant';
-import { confirmIntent, rejectIntent } from '@/lib/server/assistant/execution/execute';
-import { getIntent, listIntents } from '@/lib/server/assistant/execution/intent-store';
-import { readDeletionReceipt, readReceipt } from '@/lib/server/assistant/execution/receipts';
+import {
+    confirmIntent,
+    rejectIntent,
+} from '@/lib/server/assistant/execution/execute';
+import {
+    getIntent,
+    listIntents,
+} from '@/lib/server/assistant/execution/intent-store';
+import {
+    readDeletionReceipt,
+    readReceipt,
+} from '@/lib/server/assistant/execution/receipts';
 import { ContentError } from '@/lib/server/content/errors';
 import { requireNonDemoDM } from '@/lib/utils/api/access/require-non-demo-dm';
 import { isSameOriginRequest } from '@/lib/utils/api/access/same-origin';
 import { requireAuth } from '@/lib/utils/api/api-auth';
 import { parseBody } from '@/lib/utils/api/request/parse-body';
-import { checkRateLimit, rateLimitResponse } from '@/lib/utils/api/request/rate-limit';
+import {
+    checkRateLimit,
+    rateLimitResponse,
+} from '@/lib/utils/api/request/rate-limit';
 import { privateJson } from '@/lib/utils/api/response/api-response';
 import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/response/cache-headers';
 import { apiErrorJson } from '@/lib/utils/api/response/translate-error';

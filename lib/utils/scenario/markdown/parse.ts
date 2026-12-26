@@ -1,6 +1,9 @@
 import { isEmptyParagraph, MARK_ORDER } from './markdown';
 
-import { CALLOUT_KINDS, MENTION_TYPES } from '@/lib/constants/campaign/scenario';
+import {
+    CALLOUT_KINDS,
+    MENTION_TYPES,
+} from '@/lib/constants/campaign/scenario';
 import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
 import type {
     RichDoc,

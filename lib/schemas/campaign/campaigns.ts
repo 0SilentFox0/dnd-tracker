@@ -1,6 +1,9 @@
 import { z } from 'zod';
 
-import { CampaignStatus, CampaignVisibility } from '@/lib/constants/campaign/campaigns';
+import {
+    CampaignStatus,
+    CampaignVisibility,
+} from '@/lib/constants/campaign/campaigns';
 import { normalizeInviteCode } from '@/lib/utils/campaigns/invite-link';
 import { MODULE_ID_RE } from '@/lib/utils/rules/systems/catalog';
 import { TEMPLATE_CONTENT_LOCALES } from '@/lib/utils/templates/manifest';

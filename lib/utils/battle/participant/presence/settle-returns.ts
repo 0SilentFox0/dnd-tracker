@@ -10,7 +10,10 @@ import {
     returnCell,
     returnCellWithin,
 } from '@/lib/utils/battle/grid/placement/return-cell';
-import { isOffMap, offMapOf } from '@/lib/utils/battle/participant/presence/off-map';
+import {
+    isOffMap,
+    offMapOf,
+} from '@/lib/utils/battle/participant/presence/off-map';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridPoint } from '@/types/battle/grid';
 import type { LogLine } from '@/types/text';

@@ -16,7 +16,10 @@ import {
 } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import { hasMomentum } from '@/systems/wfrp/rules/combat/momentum';
-import { chargeBand, sprintYards } from '@/systems/wfrp/rules/combat/movement/movement';
+import {
+    chargeBand,
+    sprintYards,
+} from '@/systems/wfrp/rules/combat/movement/movement';
 import { participantChars } from '@/systems/wfrp/rules/combat/participant';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';

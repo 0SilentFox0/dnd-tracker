@@ -11,7 +11,10 @@ import { RuleGroupArt } from './RuleGroupArt';
 
 import { HudPill } from '@/components/hud/page';
 import { cn } from '@/lib/utils';
-import { type GroupView, sectionLocation } from '@/lib/utils/rules/builder/group-view';
+import {
+    type GroupView,
+    sectionLocation,
+} from '@/lib/utils/rules/builder/group-view';
 
 export function GroupCard({ view, wide }: { view: GroupView; wide?: boolean }) {
     const t = useTranslations('rulesBuilder');

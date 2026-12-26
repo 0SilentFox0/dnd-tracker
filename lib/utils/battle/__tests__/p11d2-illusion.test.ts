@@ -6,7 +6,10 @@ import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { placed, testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import type { ServerStrike } from '@/lib/utils/battle/actions/types';
 import { fogView } from '@/lib/utils/battle/fog/fog-view';
-import { sightedTargets, wallsAllowSight } from '@/lib/utils/battle/grid/reach/sight';
+import {
+    sightedTargets,
+    wallsAllowSight,
+} from '@/lib/utils/battle/grid/reach/sight';
 import { touchIllusion } from '@/lib/utils/battle/spell/zones/illusion';
 import {
     hasIllusions,

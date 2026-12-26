@@ -7,7 +7,10 @@ import type { SceneTabProps } from './types';
 
 import { MarkerPlay } from '@/components/scenario/play/RowPlayControls';
 import { ShowWorldControls } from '@/components/show/world/ShowWorldControls';
-import type { ScenarioContent, ScenarioMarkerRef } from '@/types/campaign/scenario';
+import type {
+    ScenarioContent,
+    ScenarioMarkerRef,
+} from '@/types/campaign/scenario';
 
 function sceneMarkers(content: ScenarioContent) {
     const markers = new Map<string, ScenarioMarkerRef>();

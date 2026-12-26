@@ -103,32 +103,35 @@ vi.mock('@/lib/cache/tags', () => ({
     invalidateAllReference: vi.fn(),
     ReferenceKind: { RACES: 'races' },
 }));
-vi.mock('@/lib/server/campaigns/lifecycle/create-campaign', async (importOriginal) => ({
-    ...(await importOriginal<
-        typeof import('@/lib/server/campaigns/lifecycle/create-campaign')
-    >()),
-    createCampaignFromBundle: h.create,
-    createCampaignForUser: async (
-        userId: string,
-        data: object,
-        options: {
-            source?: {
-                bundle: unknown;
-                id: string;
-                contentLocale: string | null;
-            };
-        } = {}
-    ) => ({
-        ok: true,
-        ...(await h.create({
-            userId,
-            ...data,
-            bundle: options.source?.bundle ?? null,
-            createdFromId: options.source?.id ?? null,
-            contentLocale: options.source?.contentLocale ?? null,
-        })),
-    }),
-}));
+vi.mock(
+    '@/lib/server/campaigns/lifecycle/create-campaign',
+    async (importOriginal) => ({
+        ...(await importOriginal<
+            typeof import('@/lib/server/campaigns/lifecycle/create-campaign')
+        >()),
+        createCampaignFromBundle: h.create,
+        createCampaignForUser: async (
+            userId: string,
+            data: object,
+            options: {
+                source?: {
+                    bundle: unknown;
+                    id: string;
+                    contentLocale: string | null;
+                };
+            } = {}
+        ) => ({
+            ok: true,
+            ...(await h.create({
+                userId,
+                ...data,
+                bundle: options.source?.bundle ?? null,
+                createdFromId: options.source?.id ?? null,
+                contentLocale: options.source?.contentLocale ?? null,
+            })),
+        }),
+    })
+);
 vi.mock('@/lib/server/templates/publish/export-campaign', () => ({
     exportCampaign: h.export,
 }));

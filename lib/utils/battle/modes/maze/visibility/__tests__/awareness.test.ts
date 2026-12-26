@@ -9,7 +9,10 @@ import {
     testMap,
 } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import { eventTextOf } from '@/lib/utils/battle/log/__tests__/event-text';
-import { mazeGrid, mazeMap } from '@/lib/utils/battle/modes/maze/__tests__/fixtures';
+import {
+    mazeGrid,
+    mazeMap,
+} from '@/lib/utils/battle/modes/maze/__tests__/fixtures';
 import type { BattleParticipant } from '@/types/battle';
 import type { Direction8, GridPoint, MazeConfig } from '@/types/battle/grid';
 

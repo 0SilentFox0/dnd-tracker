@@ -29,7 +29,9 @@ vi.mock('@/app/(app)/campaigns/[id]/campaign-game-shell', () => ({
         <>{children}</>
     ),
 }));
-vi.mock('@/lib/server/world/map/view-handlers', () => ({ viewHandler: vi.fn() }));
+vi.mock('@/lib/server/world/map/view-handlers', () => ({
+    viewHandler: vi.fn(),
+}));
 
 const props = {
     params: Promise.resolve({ id: 'c1' }),

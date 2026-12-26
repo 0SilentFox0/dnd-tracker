@@ -2,7 +2,11 @@ import { gridOf, inBounds } from './geometry';
 import { HEX_H, hexPointToCell } from './hex';
 import { cellCenter, UNIT } from './layout';
 
-import { edgeCellsOf, edgeSegment, edgesOfCell } from '@/lib/utils/battle/grid/obstacles/edge-keys';
+import {
+    edgeCellsOf,
+    edgeSegment,
+    edgesOfCell,
+} from '@/lib/utils/battle/grid/obstacles/edge-keys';
 import { formatEdgeKey } from '@/lib/utils/battle/grid/obstacles/walls';
 import { distToSegment } from '@/lib/utils/common/geometry/segment';
 import type { BattleMapConfig, GridKind, GridPoint } from '@/types/battle/grid';

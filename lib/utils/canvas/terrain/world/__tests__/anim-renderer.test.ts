@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest';
 
 import { WORLD_ANIM_FS } from '../anim-renderer';
 
-import { WORLD_FS, WORLD_FX_FS } from '@/lib/utils/canvas/terrain/world/glsl/shaders';
+import {
+    WORLD_FS,
+    WORLD_FX_FS,
+} from '@/lib/utils/canvas/terrain/world/glsl/shaders';
 
 describe('WORLD_ANIM_FS', () => {
     it('carries waves, glints and the FX pass', () => {

@@ -1,9 +1,5 @@
 import { needsRolls, rollsComplete } from './flow-guards';
-import type {
-    SpellFlowAction,
-    SpellFlowState,
-    SpellPick,
-} from './flow-types';
+import type { SpellFlowAction, SpellFlowState, SpellPick } from './flow-types';
 import { withInputCount } from './pick';
 import { isAimed, reaimDue, toReaim } from './reaim';
 import { aimTemplate, toggleTarget } from './targets';

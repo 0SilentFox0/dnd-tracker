@@ -18,11 +18,7 @@ import {
     type WebGLRenderer,
 } from 'three';
 
-import {
-    flagstoneTexture,
-    radialTexture,
-    stoneTextures,
-} from './textures';
+import { flagstoneTexture, radialTexture, stoneTextures } from './textures';
 
 import { roomEnvMap } from '@/components/dice/renderer';
 import { mulberry32 } from '@/lib/utils/common/rng';

@@ -14,7 +14,10 @@ import type { Rng } from '@/lib/utils/common/rng';
 import { sidedMarker } from '@/systems/wfrp/rules/combat/damage/location';
 import { weaponRefsOf } from '@/systems/wfrp/rules/combat/weapons/refs';
 import { canonWeaponUse } from '@/systems/wfrp/rules/combat/weapons/use';
-import { attackWearKey, breakWeapon } from '@/systems/wfrp/rules/combat/weapons/wear';
+import {
+    attackWearKey,
+    breakWeapon,
+} from '@/systems/wfrp/rules/combat/weapons/wear';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle/grid';
 import type { LogLine } from '@/types/text';

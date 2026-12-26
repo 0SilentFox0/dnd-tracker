@@ -1,4 +1,8 @@
-import { type Locale, LOCALE_COOKIE, LOCALE_COOKIE_MAX_AGE } from '@/lib/i18n/config';
+import {
+    type Locale,
+    LOCALE_COOKIE,
+    LOCALE_COOKIE_MAX_AGE,
+} from '@/lib/i18n/config';
 
 export function readLocaleCookie(): string | undefined {
     return document.cookie

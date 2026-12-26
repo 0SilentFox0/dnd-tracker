@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { createUnitSchema, importUnitsSchema } from '@/lib/schemas/content/units';
+import {
+    createUnitSchema,
+    importUnitsSchema,
+} from '@/lib/schemas/content/units';
 import { unitCreateData } from '@/lib/utils/units/unit-create-data';
 import { UnitCharacteristicsSchema } from '@/systems/wfrp/rules/characteristics/schema';
 

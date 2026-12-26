@@ -2,7 +2,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-import { createUnitSchema, importUnitSchema } from '@/lib/schemas/content/units';
+import {
+    createUnitSchema,
+    importUnitSchema,
+} from '@/lib/schemas/content/units';
 import { AbilitiesSchema } from '@/lib/utils/abilities/schema';
 import { UNITS_IMPORT } from '@/lib/utils/content/import/fields/units';
 import { autoMap, transformRow } from '@/lib/utils/content/import/mapping';

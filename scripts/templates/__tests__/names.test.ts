@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 import type { KeyedString } from '@/lib/utils/templates/i18n/keys';
-import { buildNameMap, fixItalicNames, namesIn } from '@/scripts/templates/lib/i18n/names';
+import {
+    buildNameMap,
+    fixItalicNames,
+    namesIn,
+} from '@/scripts/templates/lib/i18n/names';
 
 const n = (key: string, en: string): KeyedString => ({
     key,

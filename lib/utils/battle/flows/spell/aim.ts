@@ -1,7 +1,10 @@
 import type { SpellFlowState, SpellPick } from './flow-types';
 
 import { isDying } from '@/lib/utils/battle/death-saves';
-import { feetToCells, templateArea } from '@/lib/utils/battle/grid/areas/template';
+import {
+    feetToCells,
+    templateArea,
+} from '@/lib/utils/battle/grid/areas/template';
 import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import { gridOf } from '@/lib/utils/battle/grid/geometry';
 import {

@@ -164,7 +164,8 @@ export const GUARDS: Record<string, Guard> = {
     // `requireDM` whose answer is remembered for half a minute: the walk would see only the session check
     'lib/server/show/ephemeral-access.ts#requireDMForRelay': always('dm'),
     // each module route is a row of its own
-    'lib/server/content/operations/module-dispatch.ts#handlersFor': always(BY_MODULE),
+    'lib/server/content/operations/module-dispatch.ts#handlersFor':
+        always(BY_MODULE),
     'lib/server/billing/webhook.ts#verifyWebhook': always('stripe signature'),
     'lib/utils/api/access/safe-equal.ts#safeEqual': secret,
 };

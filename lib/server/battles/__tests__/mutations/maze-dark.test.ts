@@ -5,7 +5,10 @@ import { describe, expect, it, vi } from 'vitest';
 import { context, goblin, hero } from './fixtures';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { attackBodySchema, castSpellSchema } from '@/lib/schemas/battle/battles';
+import {
+    attackBodySchema,
+    castSpellSchema,
+} from '@/lib/schemas/battle/battles';
 import { moveMutation } from '@/lib/server/battles/mutations/move/move-mutation';
 import { nextTurnMutation } from '@/lib/server/battles/mutations/next-turn/next-turn-mutation';
 import { getBattleOperation } from '@/lib/server/battles/operations/operations';

@@ -44,7 +44,9 @@ describe('loadApiKey', () => {
     });
 
     it('немає рядка → null; немає секрету → AiNotConfiguredError', async () => {
-        const { AiNotConfiguredError } = await import('@/lib/ai/provider/crypto');
+        const { AiNotConfiguredError } = await import(
+            '@/lib/ai/provider/crypto'
+        );
 
         const { loadApiKey } = await import('@/lib/ai/provider/credentials');
 

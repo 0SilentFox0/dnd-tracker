@@ -5,7 +5,10 @@ import { bookExample } from './book-example';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { slotOf } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
-import { fateLeftOf, fateSpendsOn } from '@/systems/wfrp/rules/combat/crit/fate';
+import {
+    fateLeftOf,
+    fateSpendsOn,
+} from '@/systems/wfrp/rules/combat/crit/fate';
 import { assertWfrpInput } from '@/systems/wfrp/rules/combat/input';
 import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune/fortune';
 import { PARTICIPANT_STATE } from '@/systems/wfrp/rules/slots';

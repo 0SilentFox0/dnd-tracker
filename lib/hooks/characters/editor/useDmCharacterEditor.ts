@@ -8,7 +8,10 @@ import {
 } from './useCharacterEditor';
 
 import { useArtifactsList } from '@/lib/hooks/artifacts';
-import { useDeleteCharacter, useLevelUpCharacter } from '@/lib/hooks/characters/useCharacters';
+import {
+    useDeleteCharacter,
+    useLevelUpCharacter,
+} from '@/lib/hooks/characters/useCharacters';
 import { useConfirm, useNotify } from '@/lib/hooks/common';
 
 export function useDmCharacterEditor(options: CharacterEditorOptions) {

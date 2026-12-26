@@ -1,6 +1,10 @@
 import { pathTo } from './path';
 
-import { cellDistance, gridOf, samePoint } from '@/lib/utils/battle/grid/geometry';
+import {
+    cellDistance,
+    gridOf,
+    samePoint,
+} from '@/lib/utils/battle/grid/geometry';
 import { tokenBox } from '@/lib/utils/battle/grid/layout';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle/grid';

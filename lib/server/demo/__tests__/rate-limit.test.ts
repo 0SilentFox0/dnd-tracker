@@ -4,7 +4,9 @@ import { checkDemoRateLimit } from '../rate-limit';
 
 const h = vi.hoisted(() => ({ check: vi.fn() }));
 
-vi.mock('@/lib/utils/api/request/rate-limit', () => ({ checkRateLimit: h.check }));
+vi.mock('@/lib/utils/api/request/rate-limit', () => ({
+    checkRateLimit: h.check,
+}));
 
 const ok = { allowed: true, count: 1, limit: 3, retryAfterSeconds: 60 };
 

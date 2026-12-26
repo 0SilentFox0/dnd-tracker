@@ -3,7 +3,10 @@ import { type BlockKind, describeLost, lostBlocks } from './block-inventory';
 
 import type { Translator } from '@/lib/i18n/translate/translator';
 import { EMPTY_DOC } from '@/lib/utils/scenario/doc';
-import { canonicalJson, isLosslessDoc } from '@/lib/utils/scenario/markdown/lossless';
+import {
+    canonicalJson,
+    isLosslessDoc,
+} from '@/lib/utils/scenario/markdown/lossless';
 import { markdownToDoc } from '@/lib/utils/scenario/markdown/parse';
 import { wrapMentions } from '@/lib/utils/scenario/mentions/wrap-mentions';
 import { newId } from '@/lib/utils/scenario/structure';

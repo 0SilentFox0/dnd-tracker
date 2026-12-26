@@ -17,7 +17,10 @@ import {
 } from '@/lib/server/show/deck-operations';
 import { listDecks, toSlideDeck } from '@/lib/server/show/deck-store';
 import type { Actor } from '@/lib/utils/api/access/actor';
-import { BATTLE_RATE_LIMITS, checkRateLimit } from '@/lib/utils/api/request/rate-limit';
+import {
+    BATTLE_RATE_LIMITS,
+    checkRateLimit,
+} from '@/lib/utils/api/request/rate-limit';
 import { isHostedOnProjectStorage } from '@/lib/utils/common/image-url';
 import { fromJson } from '@/lib/utils/common/records/json';
 import { slideImageUrls } from '@/lib/utils/show/deck-files';

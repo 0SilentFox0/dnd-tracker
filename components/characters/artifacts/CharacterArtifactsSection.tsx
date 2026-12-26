@@ -11,7 +11,10 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { ARTIFACT_GRID_9, ArtifactSlot } from '@/lib/constants/content/artifacts';
+import {
+    ARTIFACT_GRID_9,
+    ArtifactSlot,
+} from '@/lib/constants/content/artifacts';
 import { useCampaignRules } from '@/lib/hooks/campaigns';
 import { useEquipArtifact } from '@/lib/hooks/characters';
 import { useNotify } from '@/lib/hooks/common';

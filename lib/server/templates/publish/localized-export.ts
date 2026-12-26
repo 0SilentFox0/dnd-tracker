@@ -1,6 +1,9 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import type { Locale } from '@/lib/i18n/config';
-import { getTranslator, type Translator } from '@/lib/i18n/translate/translator';
+import {
+    getTranslator,
+    type Translator,
+} from '@/lib/i18n/translate/translator';
 import { ContentError } from '@/lib/server/content/errors';
 import type { Bundle, TemplateDb } from '@/lib/server/templates/bundle';
 import {

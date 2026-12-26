@@ -4,7 +4,11 @@ import {
     ARTIFACT_GRID_9,
     type ArtifactGridSlotKey,
 } from '@/lib/constants/content/artifacts';
-import type { SpecialItem, StashArtifact, StashView } from '@/types/characters/inventory';
+import type {
+    SpecialItem,
+    StashArtifact,
+    StashView,
+} from '@/types/characters/inventory';
 
 export type BackpackCell =
     | { kind: 'artifact'; key: string; artifact: StashArtifact }

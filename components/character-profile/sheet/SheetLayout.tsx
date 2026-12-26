@@ -13,7 +13,10 @@ import { SheetHud } from './SheetHud';
 import { SheetRollProvider } from './SheetRollProvider';
 import { SheetTopBar } from './SheetTopBar';
 
-import { CompactHero, SheetIdentityPanel } from '@/components/character-profile/sheet/identity/SheetIdentityPanel';
+import {
+    CompactHero,
+    SheetIdentityPanel,
+} from '@/components/character-profile/sheet/identity/SheetIdentityPanel';
 
 interface SheetLayoutProps {
     heroRef: Ref<HTMLElement>;

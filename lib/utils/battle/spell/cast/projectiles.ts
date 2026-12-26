@@ -2,7 +2,10 @@ import {
     isPerTarget,
     readsEventDamage,
 } from '@/lib/utils/battle/spell/cast/effect-queries';
-import { applyHit, fireSpellHit } from '@/lib/utils/battle/spell/cast/hit/effects';
+import {
+    applyHit,
+    fireSpellHit,
+} from '@/lib/utils/battle/spell/cast/hit/effects';
 import { weakerOf } from '@/lib/utils/battle/spell/cast/hit/suppression-roll';
 import { resolveOutcome } from '@/lib/utils/battle/spell/cast/outcome/outcome';
 import { casterNow } from '@/lib/utils/battle/spell/cast/outcome/spell-attack-roll';

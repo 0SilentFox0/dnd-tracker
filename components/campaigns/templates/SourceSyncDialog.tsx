@@ -15,7 +15,10 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
-import { syncStatusKey, syncTitleKey } from '@/lib/constants/content/source-sync';
+import {
+    syncStatusKey,
+    syncTitleKey,
+} from '@/lib/constants/content/source-sync';
 import {
     useSourceDiff,
     useSourceSyncApply,

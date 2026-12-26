@@ -12,7 +12,10 @@ import { assertAuthAdminAvailable } from '@/lib/server/admin/auth-admin';
 import { runUserAction } from '@/lib/server/admin/run-user-action';
 import { getAdminUserDetail } from '@/lib/server/admin/user-detail';
 import { requirePlatformAdmin } from '@/lib/utils/api/access/require-platform-admin';
-import { errorResponse, privateJson } from '@/lib/utils/api/response/api-response';
+import {
+    errorResponse,
+    privateJson,
+} from '@/lib/utils/api/response/api-response';
 import { handleApiError } from '@/lib/utils/api/response/error-handler';
 import { apiErrorJson } from '@/lib/utils/api/response/translate-error';
 

@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { createFeatSchema, updateFeatSchema } from '@/lib/schemas/content/feats';
+import {
+    createFeatSchema,
+    updateFeatSchema,
+} from '@/lib/schemas/content/feats';
 import { PicksSchema } from '@/lib/utils/common/records/picks-schema';
 import {
     ChoiceSchema,

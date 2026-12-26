@@ -12,7 +12,10 @@ import { scenarioKeys } from '@/lib/hooks/scenario/keys';
 import { locationPageKeys } from '@/lib/hooks/world';
 import type { ScenarioContent, ScenarioPage } from '@/types/campaign/scenario';
 
-export type { DraftError, DraftState } from '@/lib/hooks/common/save/draft-machine';
+export type {
+    DraftError,
+    DraftState,
+} from '@/lib/hooks/common/save/draft-machine';
 
 type Values = { content: ScenarioContent };
 

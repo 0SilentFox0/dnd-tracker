@@ -7,7 +7,10 @@ import {
     listWorldMaps,
     readWorldMapDetails,
 } from '@/lib/server/world/map/store';
-import { shownMapIdOf, toHeroNames } from '@/lib/server/world/map/view-handlers';
+import {
+    shownMapIdOf,
+    toHeroNames,
+} from '@/lib/server/world/map/view-handlers';
 import { activePlayerHeroes } from '@/lib/server/world/travel/store';
 import type {
     ViewSnapshot,
@@ -15,7 +18,10 @@ import type {
     WorldScene,
 } from '@/lib/server/world/world-change';
 import { mapPath } from '@/lib/utils/world/tree';
-import { buildWorldView, knownMapIds } from '@/lib/utils/world/visibility/player-view';
+import {
+    buildWorldView,
+    knownMapIds,
+} from '@/lib/utils/world/visibility/player-view';
 import type { RevealShape } from '@/types/campaign/world';
 
 export type Player = { userId: string; heroIds: string[] };

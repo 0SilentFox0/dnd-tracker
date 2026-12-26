@@ -1,4 +1,7 @@
-import { AI_LIMITS, AI_TOOL_OUTPUT_COMPACTED } from '@/lib/constants/platform/ai';
+import {
+    AI_LIMITS,
+    AI_TOOL_OUTPUT_COMPACTED,
+} from '@/lib/constants/platform/ai';
 import type { AiChatMessage } from '@/types/ai';
 
 type Keep = { tools: readonly string[]; maxChars: number };

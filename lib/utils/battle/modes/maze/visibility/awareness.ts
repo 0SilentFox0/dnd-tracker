@@ -7,7 +7,11 @@ import {
     isDormant,
 } from '@/lib/utils/abilities/engine/core/participants';
 import { type MazeGrid, mazeGridOf } from '@/lib/utils/battle/modes/maze/grid';
-import { isMazeHero, isPlaced, type PlacedParticipant } from '@/lib/utils/battle/modes/maze/status';
+import {
+    isMazeHero,
+    isPlaced,
+    type PlacedParticipant,
+} from '@/lib/utils/battle/modes/maze/status';
 import { MAZE_TEXTS } from '@/lib/utils/battle/modes/maze/texts';
 import {
     actorEvent,

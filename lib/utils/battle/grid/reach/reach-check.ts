@@ -8,7 +8,10 @@ import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
 import { hasTrait } from '@/lib/utils/battle/common/weapon-trait';
 import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import { gridOf } from '@/lib/utils/battle/grid/geometry';
-import { isOnMap, participantDistance } from '@/lib/utils/battle/grid/occupancy';
+import {
+    isOnMap,
+    participantDistance,
+} from '@/lib/utils/battle/grid/occupancy';
 import {
     isHostile,
     modeEngages,

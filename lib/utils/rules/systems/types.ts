@@ -32,8 +32,14 @@ import type { ResolvedAbility } from '@/types/abilities';
 import type { AbilityGroup } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
 import type { HeroClassEntry } from '@/types/characters/hero-classes';
-import type { PoolValues, ResourcesStored } from '@/types/characters/operations';
-import type { SheetRollBody, SheetRollResult } from '@/types/characters/sheet-rolls';
+import type {
+    PoolValues,
+    ResourcesStored,
+} from '@/types/characters/operations';
+import type {
+    SheetRollBody,
+    SheetRollResult,
+} from '@/types/characters/sheet-rolls';
 import type { CharacterResources } from '@/types/characters/state';
 import type { FeatEntry } from '@/types/content/feats';
 import type { LogLine, TextRef } from '@/types/text';

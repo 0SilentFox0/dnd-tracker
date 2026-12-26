@@ -6,7 +6,10 @@ import {
     type DeepPartial,
 } from './compose';
 
-import { moduleMetaOf, type SystemSelection } from '@/lib/utils/rules/systems/catalog';
+import {
+    moduleMetaOf,
+    type SystemSelection,
+} from '@/lib/utils/rules/systems/catalog';
 
 export type ModuleEntry<T> = T | AddonBuilder<T>;
 

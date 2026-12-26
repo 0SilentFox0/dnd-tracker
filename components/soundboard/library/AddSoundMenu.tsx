@@ -17,7 +17,10 @@ import {
 import { HiddenFileInput } from '@/components/ui/file-button';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { TRACK_FILE_ACCEPT } from '@/lib/constants/media/music';
-import { MAX_SOUND_SECONDS, SOUND_NAME_MAX } from '@/lib/constants/media/soundboard';
+import {
+    MAX_SOUND_SECONDS,
+    SOUND_NAME_MAX,
+} from '@/lib/constants/media/soundboard';
 import { useNotify } from '@/lib/hooks/common';
 import {
     isRecorderSupported,

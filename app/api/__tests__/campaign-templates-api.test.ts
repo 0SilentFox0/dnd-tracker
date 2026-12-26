@@ -52,7 +52,9 @@ vi.mock('@/lib/cache/kv', () => ({
     kvGet: vi.fn(),
     kvSet: vi.fn(),
 }));
-vi.mock('@/lib/utils/api/access/platform-admin', () => ({ isPlatformAdmin: m.admin }));
+vi.mock('@/lib/utils/api/access/platform-admin', () => ({
+    isPlatformAdmin: m.admin,
+}));
 vi.mock('@/lib/utils/api/api-auth', async () => {
     return {
         requireAuth: vi.fn(async () => ({ userId: m.userId.current })),

@@ -5,7 +5,10 @@ import {
     type ImageModelChoice,
     pickUserImageModel,
 } from '@/lib/ai/images/model';
-import { AiKeyUnreadableError, loadApiKey } from '@/lib/ai/provider/credentials';
+import {
+    AiKeyUnreadableError,
+    loadApiKey,
+} from '@/lib/ai/provider/credentials';
 import { createModel } from '@/lib/ai/provider/providers';
 import {
     AI_IMAGE_MODELS,

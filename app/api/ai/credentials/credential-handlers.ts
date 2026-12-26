@@ -22,7 +22,10 @@ import {
 } from '@/lib/schemas/ai/ai';
 import { requireAuth } from '@/lib/utils/api/api-auth';
 import { parseBody } from '@/lib/utils/api/request/parse-body';
-import { checkRateLimit, rateLimitResponse } from '@/lib/utils/api/request/rate-limit';
+import {
+    checkRateLimit,
+    rateLimitResponse,
+} from '@/lib/utils/api/request/rate-limit';
 import { errorResponse } from '@/lib/utils/api/response/api-response';
 
 async function guardUser() {

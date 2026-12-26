@@ -6,7 +6,10 @@ import { HUD_SELECT_TRIGGER_CLASS } from '@/components/hud/form';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
-import { ITEM_LIMITS, ITEM_REST_VALUES } from '@/lib/constants/content/artifacts';
+import {
+    ITEM_LIMITS,
+    ITEM_REST_VALUES,
+} from '@/lib/constants/content/artifacts';
 import { clamp } from '@/lib/utils/common/clamp';
 import type { ItemStats } from '@/lib/utils/items/item-stats';
 

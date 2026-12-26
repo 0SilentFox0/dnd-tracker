@@ -1,6 +1,10 @@
 import { computeDamageBreakdown } from '@/lib/utils/battle/damage';
 import { obstacleStep } from '@/lib/utils/battle/damage/obstacle';
-import { canSeeExactStats, hiddenTargetSteps, type Viewer } from '@/lib/utils/battle/view/redaction/visibility';
+import {
+    canSeeExactStats,
+    hiddenTargetSteps,
+    type Viewer,
+} from '@/lib/utils/battle/view/redaction/visibility';
 import type { BattleScene } from '@/types/api';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 import type { DamageStep } from '@/types/battle/actions';

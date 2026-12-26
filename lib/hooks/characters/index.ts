@@ -68,12 +68,25 @@ export {
     useSlotToggle,
     useUtilityCast,
 } from '@/lib/hooks/characters/play/useOutOfCombat';
-export { type RollStep, useRollReveal } from '@/lib/hooks/characters/play/useRollReveal';
-export { useInstantSheetRoll, useSheetRollThrow } from '@/lib/hooks/characters/play/useSheetRollThrow';
+export {
+    type RollStep,
+    useRollReveal,
+} from '@/lib/hooks/characters/play/useRollReveal';
+export {
+    useInstantSheetRoll,
+    useSheetRollThrow,
+} from '@/lib/hooks/characters/play/useSheetRollThrow';
 export { useSpellBrowser } from '@/lib/hooks/characters/play/useSpellBrowser';
 export { useTravelDestinations } from '@/lib/hooks/characters/play/useTravelDestinations';
 export { useArchetypeOptions } from '@/lib/hooks/characters/quiz/useArchetypeOptions';
-export { type CharacterQuizView, useCharacterQuiz } from '@/lib/hooks/characters/quiz/useCharacterQuiz';
-export { type DmQuiz, type SendHero, useDmQuiz } from '@/lib/hooks/characters/quiz/useDmQuiz';
+export {
+    type CharacterQuizView,
+    useCharacterQuiz,
+} from '@/lib/hooks/characters/quiz/useCharacterQuiz';
+export {
+    type DmQuiz,
+    type SendHero,
+    useDmQuiz,
+} from '@/lib/hooks/characters/quiz/useDmQuiz';
 export { useFirstOption } from '@/lib/hooks/characters/quiz/useFirstOption';
 export { useQuizLeaveGuard } from '@/lib/hooks/characters/quiz/useQuizLeaveGuard';

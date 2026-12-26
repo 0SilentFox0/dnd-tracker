@@ -1,4 +1,7 @@
-import { hazardCells, replaceTerrain } from '@/lib/utils/battle/grid/obstacles/terrain';
+import {
+    hazardCells,
+    replaceTerrain,
+} from '@/lib/utils/battle/grid/obstacles/terrain';
 import {
     controlledByDm,
     type DmIds,

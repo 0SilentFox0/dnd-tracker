@@ -11,7 +11,10 @@ import {
     nonMetalApAt,
     participantStats,
 } from '@/systems/wfrp/rules/combat/participant';
-import { weaponDamageOf, weaponRefsOf } from '@/systems/wfrp/rules/combat/weapons/refs';
+import {
+    weaponDamageOf,
+    weaponRefsOf,
+} from '@/systems/wfrp/rules/combat/weapons/refs';
 import { canonWeaponUse } from '@/systems/wfrp/rules/combat/weapons/use';
 import { wornWeaponDamage } from '@/systems/wfrp/rules/combat/weapons/wear';
 import { editionOf } from '@/systems/wfrp/rules/edition';
@@ -22,7 +25,10 @@ import { reverseRoll } from '@/systems/wfrp/rules/percentile';
 import { ATTACK_SLOT } from '@/systems/wfrp/rules/slots';
 import { breathDamage } from '@/systems/wfrp/rules/traits/breath';
 import { grantedApAt } from '@/systems/wfrp/rules/traits/granted-armour';
-import { sizeDamageBonus, sizeMeleeDamage } from '@/systems/wfrp/rules/traits/size';
+import {
+    sizeDamageBonus,
+    sizeMeleeDamage,
+} from '@/systems/wfrp/rules/traits/size';
 
 /** Partial (p306) */
 const partialIgnored = (roll: number | undefined): boolean =>

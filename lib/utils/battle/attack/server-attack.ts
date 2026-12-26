@@ -5,8 +5,14 @@ import { dynamicTextRef, textRef } from '@/lib/i18n/translate/text-ref';
 import { isActive } from '@/lib/utils/abilities/engine/core/participants';
 import { applyRollUses } from '@/lib/utils/abilities/engine/core/run/usage';
 import type { ServerLabelType } from '@/lib/utils/battle/action-types';
-import { applyCriticalEffect, critFlavorOf } from '@/lib/utils/battle/attack/crit/critical';
-import { critDamageRolls, critDoublesDice } from '@/lib/utils/battle/attack/crit/dice';
+import {
+    applyCriticalEffect,
+    critFlavorOf,
+} from '@/lib/utils/battle/attack/crit/critical';
+import {
+    critDamageRolls,
+    critDoublesDice,
+} from '@/lib/utils/battle/attack/crit/dice';
 import { effectiveAttack } from '@/lib/utils/battle/attack/effective-attack';
 import { resolveHit } from '@/lib/utils/battle/attack/process/hit/hit';
 import { spendRidersOnMiss } from '@/lib/utils/battle/attack/process/hit/rider';

@@ -3,7 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { placed, testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import { lineOfFire } from '@/lib/utils/battle/grid/reach/line-of-fire';
-import { sightedTargets, wallsAllowSight } from '@/lib/utils/battle/grid/reach/sight';
+import {
+    sightedTargets,
+    wallsAllowSight,
+} from '@/lib/utils/battle/grid/reach/sight';
 import type { GridPoint } from '@/types/battle/grid';
 
 const at = (id: string, pos: GridPoint, side: ParticipantSide) =>

@@ -3,7 +3,10 @@ import { NextResponse } from 'next/server';
 import { verifyApiToken } from '@/lib/ai/mcp/api-tokens';
 import { refuseToken } from '@/lib/ai/mcp/token-admission';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { type ActionScope, type ApiTokenScope } from '@/lib/constants/platform/ai';
+import {
+    type ActionScope,
+    type ApiTokenScope,
+} from '@/lib/constants/platform/ai';
 import type { Locale } from '@/lib/i18n/config';
 import { bearerToken } from '@/lib/utils/api/access/bearer';
 import { needFailure } from '@/lib/utils/api/access/need';

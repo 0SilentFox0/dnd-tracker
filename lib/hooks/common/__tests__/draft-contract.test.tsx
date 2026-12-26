@@ -16,7 +16,11 @@ import { useScenarioDraft } from '@/lib/hooks/scenario';
 import { useSpellProfileDraft } from '@/lib/hooks/spells/useSpellProfileDraft';
 import { useUnitProfileDraft } from '@/lib/hooks/units/useUnitProfileDraft';
 import { useLocationPageDraft } from '@/lib/hooks/world/location-page/useLocationPageDraft';
-import type { RichDoc, ScenarioContent, ScenarioPage } from '@/types/campaign/scenario';
+import type {
+    RichDoc,
+    ScenarioContent,
+    ScenarioPage,
+} from '@/types/campaign/scenario';
 import type { LocationPageResponse } from '@/types/campaign/world-location';
 import type { SpellProfileResponse } from '@/types/content/spell-profile';
 import type { UnitProfileResponse } from '@/types/content/unit-profile';

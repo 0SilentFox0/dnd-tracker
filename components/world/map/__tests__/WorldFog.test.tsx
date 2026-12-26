@@ -5,7 +5,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { WorldFog } from '../WorldFog';
 import { WorldMapView } from '../WorldMapView';
 
-import type { RevealShape, WorldHero, WorldMapDetail } from '@/types/campaign/world';
+import type {
+    RevealShape,
+    WorldHero,
+    WorldMapDetail,
+} from '@/types/campaign/world';
 
 vi.mock('next/image', () => ({
     default: (p: { alt: string }) => <img alt={p.alt} />,

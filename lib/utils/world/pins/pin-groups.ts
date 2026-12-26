@@ -1,5 +1,8 @@
 import { markerAnchor } from '@/lib/utils/world/geometry';
-import { clusterByPixel, type PixelCluster } from '@/lib/utils/world/pins/cluster';
+import {
+    clusterByPixel,
+    type PixelCluster,
+} from '@/lib/utils/world/pins/cluster';
 import { byPinRank } from '@/lib/utils/world/pins/pin-tier';
 import type { WorldMarker } from '@/types/campaign/world';
 

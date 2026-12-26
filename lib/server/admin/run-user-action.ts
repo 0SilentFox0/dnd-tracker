@@ -10,7 +10,10 @@ import {
 import { AdminAuthUnavailableError } from '@/lib/server/admin/auth-admin';
 import { requirePlatformAdmin } from '@/lib/utils/api/access/require-platform-admin';
 import { parseBody } from '@/lib/utils/api/request/parse-body';
-import { errorResponse, privateJson } from '@/lib/utils/api/response/api-response';
+import {
+    errorResponse,
+    privateJson,
+} from '@/lib/utils/api/response/api-response';
 import { handleApiError } from '@/lib/utils/api/response/error-handler';
 
 type Target = { id: string; email: string };

@@ -17,7 +17,10 @@ import {
     runGuardedBattleRecordOperation,
 } from '@/lib/server/battles/record/operation';
 import type { RecordOperation } from '@/lib/server/battles/record/schemas';
-import { battleRecord, writeBattleRecord } from '@/lib/server/battles/record/service';
+import {
+    battleRecord,
+    writeBattleRecord,
+} from '@/lib/server/battles/record/service';
 import { ContentError } from '@/lib/server/content/errors';
 import {
     currentContentWrite,

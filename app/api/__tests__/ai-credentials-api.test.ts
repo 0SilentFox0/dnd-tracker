@@ -86,7 +86,9 @@ describe('AI credentials API', () => {
     });
 
     it('невалідний ключ — 400, нічого не збережено', async () => {
-        const { verifyProviderKey } = await import('@/lib/ai/provider/providers');
+        const { verifyProviderKey } = await import(
+            '@/lib/ai/provider/providers'
+        );
 
         vi.mocked(verifyProviderKey).mockResolvedValueOnce('invalid');
 

@@ -9,7 +9,10 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { AVATARS_BUCKET } from '@/lib/supabase/storage/avatar-storage';
 import { BATTLE_MAPS_BUCKET } from '@/lib/supabase/storage/battle-map-storage';
 import { CAMPAIGN_COVERS_BUCKET } from '@/lib/supabase/storage/campaign-cover-storage';
-import { listEntries, type StorageBucket } from '@/lib/supabase/storage/list-entries';
+import {
+    listEntries,
+    type StorageBucket,
+} from '@/lib/supabase/storage/list-entries';
 import { removeObjects } from '@/lib/supabase/storage/remove-objects';
 
 export type StoragePlan = { bucket: string; paths: string[] }[];

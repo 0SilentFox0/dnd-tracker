@@ -3,7 +3,10 @@
 import { useTranslations } from 'next-intl';
 
 import { CastingParameterFields } from '@/components/artifacts/casting/CastingParameterFields';
-import { type ItemSpell, ItemSpellFields } from '@/components/artifacts/casting/ItemSpellFields';
+import {
+    type ItemSpell,
+    ItemSpellFields,
+} from '@/components/artifacts/casting/ItemSpellFields';
 import { Button } from '@/components/ui/button';
 import { useSpellRefs } from '@/lib/hooks/spells';
 import type { ItemStats } from '@/lib/utils/items/item-stats';

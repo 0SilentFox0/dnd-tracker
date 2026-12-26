@@ -1,5 +1,12 @@
-import { DICE_IMAGE_OPACITY, DICE_PRESETS } from '@/lib/constants/media/dice-style';
-import type { DiceFaceKey, DicePresetId, DiceStyle } from '@/types/media/dice-style';
+import {
+    DICE_IMAGE_OPACITY,
+    DICE_PRESETS,
+} from '@/lib/constants/media/dice-style';
+import type {
+    DiceFaceKey,
+    DicePresetId,
+    DiceStyle,
+} from '@/types/media/dice-style';
 
 export function applyPreset(id: DicePresetId): DiceStyle {
     const { faces, ink, material } = DICE_PRESETS[id];

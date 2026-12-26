@@ -49,7 +49,9 @@ describe('ai crypto', () => {
 
         vi.stubEnv('AI_KEYS_SECRET', prev);
 
-        const old = (await import('@/lib/ai/provider/crypto')).encryptSecret('old-key');
+        const old = (await import('@/lib/ai/provider/crypto')).encryptSecret(
+            'old-key'
+        );
 
         vi.resetModules();
         vi.stubEnv('AI_KEYS_SECRET', key());

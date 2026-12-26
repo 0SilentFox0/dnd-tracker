@@ -3,8 +3,14 @@ import { describe, expect, it } from 'vitest';
 import type { ZodType } from 'zod';
 
 import { DemoPackSchema } from '@/lib/schemas/content/demo-pack';
-import { createFeatSchema, updateFeatSchema } from '@/lib/schemas/content/feats';
-import { createRaceSchema, updateRaceSchema } from '@/lib/schemas/content/races';
+import {
+    createFeatSchema,
+    updateFeatSchema,
+} from '@/lib/schemas/content/feats';
+import {
+    createRaceSchema,
+    updateRaceSchema,
+} from '@/lib/schemas/content/races';
 import { createCharacterSchema } from '@/lib/server/characters/core/input/create-character-schema';
 import { updateCharacterSchema } from '@/lib/server/characters/core/input/update-character-schema';
 import { buildOpenApi } from '@/lib/server/content/schema/openapi';

@@ -1,5 +1,8 @@
 import 'server-only';
-import { AiKeyUnreadableError, loadApiKey } from '@/lib/ai/provider/credentials';
+import {
+    AiKeyUnreadableError,
+    loadApiKey,
+} from '@/lib/ai/provider/credentials';
 import { AI_IMAGE_MODELS, type AiProvider } from '@/lib/constants/platform/ai';
 
 export type ImageModelChoice = { provider: AiProvider; model: string };

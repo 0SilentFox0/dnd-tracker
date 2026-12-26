@@ -1,4 +1,8 @@
-import type { RichDoc, RichMarkType, RichNode } from '@/types/campaign/scenario';
+import type {
+    RichDoc,
+    RichMarkType,
+    RichNode,
+} from '@/types/campaign/scenario';
 
 // a fixed opening order keeps the serialization of a mark set deterministic
 export const MARK_ORDER: RichMarkType[] = ['secret', 'bold', 'italic'];

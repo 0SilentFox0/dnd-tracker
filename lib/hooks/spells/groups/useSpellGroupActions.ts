@@ -2,7 +2,10 @@ import { useCallback, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { useConfirm } from '@/lib/hooks/common';
-import { useRemoveAllSpellsFromGroup, useRenameSpellGroup } from '@/lib/hooks/spells/useSpells';
+import {
+    useRemoveAllSpellsFromGroup,
+    useRenameSpellGroup,
+} from '@/lib/hooks/spells/useSpells';
 
 interface UseSpellGroupActionsProps {
     campaignId: string;

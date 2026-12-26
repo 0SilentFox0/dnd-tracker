@@ -1,6 +1,9 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
-import type { getTranslator, Translator } from '@/lib/i18n/translate/translator';
+import type {
+    getTranslator,
+    Translator,
+} from '@/lib/i18n/translate/translator';
 import { translateErrorBody } from '@/lib/utils/api/response/translate-error';
 import { createClassSchema } from '@/systems/d20/rules/classes/schema';
 

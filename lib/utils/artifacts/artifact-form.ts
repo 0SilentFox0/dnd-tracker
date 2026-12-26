@@ -1,4 +1,7 @@
-import { ArtifactRarity, ArtifactSlot } from '@/lib/constants/content/artifacts';
+import {
+    ArtifactRarity,
+    ArtifactSlot,
+} from '@/lib/constants/content/artifacts';
 import type { Ability } from '@/lib/utils/abilities/schema';
 import type { ArmorStats } from '@/lib/utils/artifacts/armor-stats';
 import { isWeaponSlot } from '@/lib/utils/artifacts/weapon-slot';

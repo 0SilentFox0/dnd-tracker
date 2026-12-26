@@ -5,7 +5,10 @@ import { useMemo } from 'react';
 import { useFeats, useRaces, useSpellRefs } from '@/lib/hooks/systems-kit';
 import { useBackgrounds } from '@/systems/d20/hooks/backgrounds';
 import { useClasses } from '@/systems/d20/hooks/classes';
-import { hasSpellChoice, readChoices } from '@/systems/d20/rules/choices/definitions/read';
+import {
+    hasSpellChoice,
+    readChoices,
+} from '@/systems/d20/rules/choices/definitions/read';
 import { d20Feats, featureChoices } from '@/systems/d20/rules/choices/rows';
 import { classesById } from '@/systems/d20/rules/classes/lookup';
 import type { Choice, FeatData } from '@/systems/d20/types/choices';

@@ -1,7 +1,12 @@
 import { deepMerge, isTree as isPlainObject } from './deep-merge';
 import { localSource } from './local-source';
 
-import { DEFAULT_LOCALE, type Locale, LOCALES, type Namespace } from '@/lib/i18n/config';
+import {
+    DEFAULT_LOCALE,
+    type Locale,
+    LOCALES,
+    type Namespace,
+} from '@/lib/i18n/config';
 import { WHATS_NEW_SHOWN } from '@/lib/onboarding/whats-new';
 import { MERGES } from '@/lib/utils/rules/systems/meta';
 

@@ -14,7 +14,10 @@ import { useRuleSystem } from '@/lib/hooks/systems';
 import { useText } from '@/lib/i18n/react/use-text';
 import { statColumnsOf } from '@/lib/utils/rules/systems/stats';
 import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
-import type { DashboardHero, PlayerDashboardData } from '@/types/campaign/campaigns';
+import type {
+    DashboardHero,
+    PlayerDashboardData,
+} from '@/types/campaign/campaigns';
 
 function HeroFacts({
     hero,

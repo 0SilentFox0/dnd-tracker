@@ -11,14 +11,14 @@ import {
 } from './batches';
 import { catalogOf, convertV1, i18nIssuesOf } from './convert';
 import { buildNameMap, namesIn } from './names';
-import {
-    readGlossary,
-    readTranslations,
-    writeTranslations,
-} from './store';
+import { readGlossary, readTranslations, writeTranslations } from './store';
 
 import { type KeyedString, statusOf } from '@/lib/utils/templates/i18n/keys';
-import { packPath, readPack, TEMPLATES_DIR } from '@/scripts/templates/lib/pack';
+import {
+    packPath,
+    readPack,
+    TEMPLATES_DIR,
+} from '@/scripts/templates/lib/pack';
 import { PACK_HOOKS } from '@/scripts/templates/systems';
 
 const arg = (args: string[], name: string) =>

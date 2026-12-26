@@ -17,7 +17,12 @@ import {
     rollingDistinct,
     toDay,
 } from '@/lib/utils/admin/series';
-import type { AdminOverview, AdminRange, Row, Tile } from '@/types/platform/admin';
+import type {
+    AdminOverview,
+    AdminRange,
+    Row,
+    Tile,
+} from '@/types/platform/admin';
 
 const RANGE_DAYS: Record<AdminRange, number> = {
     '7d': 7,

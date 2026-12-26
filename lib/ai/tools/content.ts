@@ -4,7 +4,10 @@ import { aliasHandler } from './alias-handler';
 import { defineTool } from './define';
 
 import { SYNC_SCOPES } from '@/lib/constants/content/source-sync';
-import { KINDS, SCHEMA_TARGETS } from '@/lib/server/content/schema/schema-targets';
+import {
+    KINDS,
+    SCHEMA_TARGETS,
+} from '@/lib/server/content/schema/schema-targets';
 import { boundedRecord } from '@/lib/utils/common/records/bounded-record';
 
 const kindSchema = z.enum(KINDS);

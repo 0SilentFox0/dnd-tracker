@@ -3,7 +3,10 @@ import { saveResolvedEvent } from './event-builders';
 import { applyRollUses } from './usage';
 
 import { textRef } from '@/lib/i18n/translate/text-ref';
-import { findParticipant, replaceParticipant } from '@/lib/utils/abilities/engine/core/participants';
+import {
+    findParticipant,
+    replaceParticipant,
+} from '@/lib/utils/abilities/engine/core/participants';
 import type { AbilityRunContext } from '@/lib/utils/abilities/engine/core/types';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
 import { savesOf } from '@/lib/utils/battle/saves/access';

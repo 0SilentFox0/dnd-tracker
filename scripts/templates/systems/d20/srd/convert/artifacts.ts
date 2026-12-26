@@ -7,7 +7,10 @@ import {
 import { bySlug } from '../lib/text';
 import type { ArtifactRow } from '../lib/types';
 
-import { WEAPON_TRAITS, type WeaponTrait } from '@/lib/constants/content/weapon-traits';
+import {
+    WEAPON_TRAITS,
+    type WeaponTrait,
+} from '@/lib/constants/content/weapon-traits';
 import type { ArmorCategory } from '@/lib/utils/artifacts/armor-stats';
 import type { WeaponStats } from '@/lib/utils/artifacts/weapon-stats';
 import { groupBy } from '@/lib/utils/common/collections';

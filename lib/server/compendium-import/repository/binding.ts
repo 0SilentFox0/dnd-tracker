@@ -10,7 +10,10 @@ import {
 
 import 'server-only';
 import { prisma } from '@/lib/db';
-import { matchCampaignRows, pendingRefs } from '@/lib/server/compendium-import/plan/auto-bind';
+import {
+    matchCampaignRows,
+    pendingRefs,
+} from '@/lib/server/compendium-import/plan/auto-bind';
 import { buildDependencyClosure } from '@/lib/server/compendium-import/plan/dependencies';
 import { digest } from '@/lib/server/compendium-import/plan/identity';
 import type { ExistingEntry } from '@/lib/server/compendium-import/plan/plan';

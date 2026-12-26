@@ -1,5 +1,8 @@
 import { gridOf } from '@/lib/utils/battle/grid/geometry';
-import { cellsConnected, wallsOf } from '@/lib/utils/battle/grid/obstacles/edges';
+import {
+    cellsConnected,
+    wallsOf,
+} from '@/lib/utils/battle/grid/obstacles/edges';
 import { cellsOf, isOnMap } from '@/lib/utils/battle/grid/occupancy';
 import { modeSightedTargets } from '@/lib/utils/battle/modes/engine';
 import { illusoryCellsFor } from '@/lib/utils/battle/vision/illusion';

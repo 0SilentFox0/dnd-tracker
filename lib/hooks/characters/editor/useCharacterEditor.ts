@@ -9,7 +9,10 @@ import {
     useCampaignMembers,
     useCampaignSystemSelection,
 } from '@/lib/hooks/campaigns';
-import { useCharacter, useUpdateCharacter } from '@/lib/hooks/characters/useCharacters';
+import {
+    useCharacter,
+    useUpdateCharacter,
+} from '@/lib/hooks/characters/useCharacters';
 import { isConflict, useContentSave } from '@/lib/hooks/common';
 import { useRaces } from '@/lib/hooks/races';
 import {

@@ -7,9 +7,19 @@ import {
     parseCellKey,
 } from '@/lib/utils/battle/grid/geometry';
 import { moveBudget } from '@/lib/utils/battle/grid/movement/movement-budget';
-import { type PathSearch, searchPaths } from '@/lib/utils/battle/grid/movement/path';
-import { hazardCells, threatCells } from '@/lib/utils/battle/grid/obstacles/terrain';
-import { cellsOf, footprintSizeOf, isOnMap } from '@/lib/utils/battle/grid/occupancy';
+import {
+    type PathSearch,
+    searchPaths,
+} from '@/lib/utils/battle/grid/movement/path';
+import {
+    hazardCells,
+    threatCells,
+} from '@/lib/utils/battle/grid/obstacles/terrain';
+import {
+    cellsOf,
+    footprintSizeOf,
+    isOnMap,
+} from '@/lib/utils/battle/grid/occupancy';
 import { pickAttack } from '@/lib/utils/battle/grid/reach/attack-reach';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
 import type { Ruleset } from '@/lib/utils/rules/schema';

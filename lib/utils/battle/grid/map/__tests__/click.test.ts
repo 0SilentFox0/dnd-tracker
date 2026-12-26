@@ -1,6 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { dispatchMapClick, mapClickHandlers, sameCell } from '@/lib/utils/battle/grid/map/click';
+import {
+    dispatchMapClick,
+    mapClickHandlers,
+    sameCell,
+} from '@/lib/utils/battle/grid/map/click';
 
 const deps = () => ({
     current: { basicInfo: { id: 'me' } } as never,

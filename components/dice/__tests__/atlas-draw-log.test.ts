@@ -2,8 +2,15 @@
 import { createHash } from 'node:crypto';
 import { describe, expect, it, vi } from 'vitest';
 
-import { type AtlasCanvases, createAtlasCanvases, drawAtlas } from '@/components/dice/atlas/atlas';
-import { CLASSIC_DICE_STYLE, DICE_PRESETS } from '@/lib/constants/media/dice-style';
+import {
+    type AtlasCanvases,
+    createAtlasCanvases,
+    drawAtlas,
+} from '@/components/dice/atlas/atlas';
+import {
+    CLASSIC_DICE_STYLE,
+    DICE_PRESETS,
+} from '@/lib/constants/media/dice-style';
 import type { DieSides } from '@/types/battle/actions';
 import type { DicePresetId, DiceStyle } from '@/types/media/dice-style';
 

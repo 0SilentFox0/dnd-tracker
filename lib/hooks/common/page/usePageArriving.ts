@@ -3,7 +3,10 @@
 import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 
-import { createExternalStore, useStore } from '@/lib/hooks/common/external-store';
+import {
+    createExternalStore,
+    useStore,
+} from '@/lib/hooks/common/external-store';
 
 const settledPath = createExternalStore<string | null>(null);
 

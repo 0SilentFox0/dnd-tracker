@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 import { sectionIcon } from '@/lib/utils/scenario/sections/section-icon';
-import type { RichDoc, RichNode, ScenarioSection } from '@/types/campaign/scenario';
+import type {
+    RichDoc,
+    RichNode,
+    ScenarioSection,
+} from '@/types/campaign/scenario';
 
 const doc = (...content: RichNode[]): RichDoc => ({ type: 'doc', content });
 

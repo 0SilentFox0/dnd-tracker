@@ -12,7 +12,10 @@ import {
 } from '@/lib/utils/abilities/engine/effects/timed-effects';
 import { immuneTo } from '@/lib/utils/abilities/registry/effects/each';
 import { linkAnchor } from '@/lib/utils/abilities/registry/effects/linked-condition';
-import type { EffectApplyInput, EffectApplyResult } from '@/lib/utils/abilities/registry/effects/types';
+import type {
+    EffectApplyInput,
+    EffectApplyResult,
+} from '@/lib/utils/abilities/registry/effects/types';
 import type { Effect } from '@/lib/utils/abilities/schema';
 import { durationOf, seg, type Segment } from '@/lib/utils/abilities/segments';
 import { durationRef } from '@/lib/utils/duration/format';

@@ -11,7 +11,10 @@ import { SoundSlotDialog } from '../SoundSlotDialog';
 import { HudButton, HudIconButton } from '@/components/hud';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { PRESET_NAME_MAX, PRESET_SLOTS } from '@/lib/constants/media/soundboard';
+import {
+    PRESET_NAME_MAX,
+    PRESET_SLOTS,
+} from '@/lib/constants/media/soundboard';
 import { usePresetMutations, useSoundLibrary } from '@/lib/hooks/soundboard';
 import type { LibrarySound, SoundPreset } from '@/types/media/soundboard';
 
