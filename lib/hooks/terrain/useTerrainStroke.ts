@@ -150,7 +150,7 @@ export function useTerrainStroke({ draft, tool, settings, scale, onPainted, onSp
 
     return {
         down: (p: TerrainPoint) => {
-            stroke.current = { last: p, tiles: createTileLog(maskSet), stampsBefore: draft.current().stamps, counter: 0, index: null };
+            stroke.current = { last: p, tiles: createTileLog(maskSet), stampsBefore: draft.current().stamps, counter: draft.current().stamps.length, index: null };
 
             if (tool === 'stamp') stampAt(p);
             else paint(p, p, true);

@@ -80,4 +80,16 @@ describe('stamps of the battle painter', () => {
 
         expect(Math.hypot(x - 100, y - 100)).toBeLessThanOrEqual(1);
     });
+
+    it('one click is not the copy of the previous one', () => {
+        const { click, scene } = open('battle', 'boulder', { size: 1, density: 0.5 });
+
+        for (let i = 0; i < 6; i++) click(20 + i * 48, 40);
+
+        const looks = scene().stamps.map(({ x: _x, y: _y, ...look }) => JSON.stringify(look));
+
+        expect(looks).toHaveLength(6);
+        expect(new Set(looks).size).toBeGreaterThan(1);
+    });
 });
+
