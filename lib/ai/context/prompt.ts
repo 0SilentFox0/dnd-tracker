@@ -177,7 +177,7 @@ export async function buildInstructions({
         partySummary(campaignId, 20, rules),
         mode === 'live' ? showSummary(campaignId) : Promise.resolve(null),
         effectiveFocus
-            ? loadFocus(campaignId, effectiveFocus)
+            ? loadFocus(campaignId, effectiveFocus, rules)
             : Promise.resolve(null),
         sourceNoteSelection
             ? readCompendiumSummary(actor, 'notes', {
