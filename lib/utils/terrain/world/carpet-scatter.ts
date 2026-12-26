@@ -123,24 +123,63 @@ function carpetSpecs(carpet: CarpetTable, n: number, own: OwnField, hills: Float
     ];
 }
 
+interface CarpetOptions {
+    worldScale: number;
+    catalog?: Parameters<typeof pickCarpetCategory>[1];
+    tone?: AtlasTone;
+    blurred?: BlurredChannel;
+}
+
+const withDefaults = (set: MaskSet, style: TerrainStyle, options: CarpetOptions) => ({
+    ...options,
+    catalog: options.catalog ?? STAMP_CATALOG[style],
+    tone: options.tone ?? 'inkarnate',
+    blurred: options.blurred ?? createBlurMemo(set),
+});
+
+interface ActiveSpec {
+    s: ReturnType<typeof carpetSpecs>[number];
+    i: number;
+    field: Float32Array;
+}
+
+function carpetLayers(
+    active: ActiveSpec[],
+    of: { set: MaskSet; style: TerrainStyle; carpet: ReturnType<typeof atlasTable<'carpet'>>; scale: number },
+): CarpetLayer[] {
+    const { set, style, carpet } = of;
+
+    const dims = (ref: string) => paintedRefSize(style, ref) ?? paintedRefSize(style, 'tree') ?? { w: 28, h: 31 };
+
+    return active.map(({ s, i, field }) => {
+        const d = dims(s.ref);
+
+        const k = carpet.scale / of.scale / Math.sqrt(carpet.sets[s.kind].density);
+
+        return {
+            field,
+            w: set.w,
+            h: set.h,
+            cell: { x: d.w * k * (1 - carpet.overlapX), y: d.h * k * (1 - carpet.overlapY) },
+            lo: s.lo,
+            hi: s.hi,
+            size: s.size,
+            clusterK: s.cluster,
+            salt: i + 1,
+        };
+    });
+}
+
 // Painted worlds shrink carpet stamps by sqrt(worldScale) only, so a bigger world gets more but not tiny stamps.
 export function scatterCarpets(
     set: MaskSet,
     size: { w: number; h: number },
     seed: number,
     style: TerrainStyle,
-    {
-        worldScale,
-        catalog = STAMP_CATALOG[style],
-        tone = 'inkarnate',
-        blurred = createBlurMemo(set),
-    }: {
-        worldScale: number;
-        catalog?: Parameters<typeof pickCarpetCategory>[1];
-        tone?: AtlasTone;
-        blurred?: BlurredChannel;
-    },
+    options: CarpetOptions,
 ): AutoStamp[] {
+    const { worldScale, catalog, tone, blurred } = withDefaults(set, style, options);
+
     const carpet = atlasTable(tone, 'carpet');
 
     const { w, h } = set;
@@ -163,8 +202,6 @@ export function scatterCarpets(
 
     const shrink = Math.sqrt(worldScale);
 
-    const dims = (ref: string) => paintedRefSize(style, ref) ?? paintedRefSize(style, 'tree') ?? { w: 28, h: 31 };
-
     // Salt stays the spec index, so layers dropping out do not reshuffle the others.
     const active = specs.flatMap((s, i) => {
         const field = carpet.sets[s.kind].density > 0 ? s.field() : null;
@@ -172,25 +209,7 @@ export function scatterCarpets(
         return field ? [{ s, i, field }] : [];
     });
 
-    const layers: CarpetLayer[] = active.map(({ s, i, field }) => {
-        const d = dims(s.ref);
-
-        const dens = carpet.sets[s.kind].density;
-
-        const k = (carpet.scale / rs1 / shrink) / Math.sqrt(dens);
-
-        return {
-            field,
-            w,
-            h,
-            cell: { x: d.w * k * (1 - carpet.overlapX), y: d.h * k * (1 - carpet.overlapY) },
-            lo: s.lo,
-            hi: s.hi,
-            size: s.size,
-            clusterK: s.cluster,
-            salt: i + 1,
-        };
-    });
+    const layers = carpetLayers(active, { set, style, carpet, scale: rs1 * shrink });
 
     const mult = carpetBudget(layers, size, carpet.maxStamps * CAP_MARGIN);
 

@@ -20,6 +20,25 @@ import { PrefetchedQuery } from '@/lib/providers/prefetched-query';
 import type { SystemSelection } from '@/lib/utils/rules/systems/catalog';
 import type { DashboardPageData } from '@/types/campaigns';
 
+function ChecklistRow({
+    campaignId,
+    data,
+}: {
+    campaignId: string;
+    data: DashboardPageData['onboarding'];
+}) {
+    return (
+        <div className="min-w-0 lg:col-span-12">
+            <PrefetchedQuery
+                queryKey={onboardingKeys.campaign(campaignId)}
+                data={data}
+            >
+                <OnboardingChecklist campaignId={campaignId} />
+            </PrefetchedQuery>
+        </div>
+    );
+}
+
 export function DashboardGrid({
     campaignId,
     data,
@@ -42,14 +61,7 @@ export function DashboardGrid({
     const dm = data.showDmBlocks ? data.dm : null;
 
     const checklist = hasMembership && (
-        <div className="min-w-0 lg:col-span-12">
-            <PrefetchedQuery
-                queryKey={onboardingKeys.campaign(campaignId)}
-                data={data.onboarding}
-            >
-                <OnboardingChecklist campaignId={campaignId} />
-            </PrefetchedQuery>
-        </div>
+        <ChecklistRow campaignId={campaignId} data={data.onboarding} />
     );
 
     return (

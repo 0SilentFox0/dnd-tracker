@@ -1,18 +1,16 @@
 'use client';
-import { type ComponentProps, useState } from 'react';
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Plus, ScrollText } from 'lucide-react';
 
-import { QuestDetails } from './QuestDetails';
+import { JournalSpread } from './JournalSpread';
 import { QuestEditor } from './QuestEditor';
-import { QuestSidebar } from './QuestSidebar';
+import { QuestTabs } from './QuestTabs';
 
 import { EmptyState, ErrorState, QueryState } from '@/components/common/states';
 import {
-    HudChipTabs,
     HudPage,
     HudPageHeader,
-    HudPanel,
 } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
 import { Presence } from '@/components/ui/presence';
@@ -26,30 +24,6 @@ const fieldsOf = (q: QuestView) => [
     q.description,
     q.marker?.name ?? '',
 ];
-
-function detailActions(
-    quest: QuestView,
-    actions: ReturnType<typeof useQuestActions>,
-    edit: () => void
-): ComponentProps<typeof QuestDetails>['actions'] {
-    return {
-        edit,
-        track: () =>
-            actions.track.mutate({ id: quest.id, tracked: !quest.tracked }),
-        setStatus: (status) =>
-            actions.setStatus.mutate({ id: quest.id, status }),
-        setObjective: (objectiveId, state) =>
-            actions.setObjectiveStatus.mutate({
-                questId: quest.id,
-                objectiveId,
-                state,
-            }),
-        pending:
-            actions.track.isPending ||
-            actions.setStatus.isPending ||
-            actions.setObjectiveStatus.isPending,
-    };
-}
 
 function JournalBook({
     items,
@@ -109,25 +83,10 @@ function JournalBook({
                     )
                 }
             />
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <HudChipTabs
-                    ariaLabel={t('status')}
-                    items={(
-                        [
-                            'all',
-                            'active',
-                            'completed',
-                            'failed',
-                            'tracked',
-                        ] as const
-                    ).map((key) => ({
-                        key,
-                        label: `${t(key)} (${items.filter((q) => matchesTab(q, key)).length})`,
-                        active: tab === key,
-                        onSelect: () => setTab(key),
-                    }))}
-                />
-            </div>
+            <QuestTabs
+                tab={{ value: tab, set: setTab }}
+                count={(key) => items.filter((q) => matchesTab(q, key)).length}
+            />
             {actionError && <ErrorState error={actionError} />}
             {!items.length ? (
                 <EmptyState
@@ -144,27 +103,17 @@ function JournalBook({
                     }
                 />
             ) : (
-                <HudPanel className="overflow-hidden !p-0">
-                    <div className="grid min-w-0 lg:grid-cols-[minmax(260px,320px)_minmax(0,1fr)]">
-                        <QuestSidebar
-                            search={search.query}
-                            quests={filtered}
-                            selection={{ id: quest?.id, set: setSelected }}
-                        />
-                        {quest ? (
-                            <QuestDetails
-                                quest={quest}
-                                campaignId={campaignId}
-                                isDM={isDM}
-                                actions={detailActions(quest, actions, () =>
-                                    setEditing(quest)
-                                )}
-                            />
-                        ) : (
-                            <p className="p-6 text-hud-muted">{t('select')}</p>
-                        )}
-                    </div>
-                </HudPanel>
+                <JournalSpread
+                    campaignId={campaignId}
+                    isDM={isDM}
+                    quests={{ items: filtered, open: quest }}
+                    search={search.query}
+                    actions={{
+                        select: setSelected,
+                        edit: setEditing,
+                        quest: actions,
+                    }}
+                />
             )}
             <p className="text-xs text-hud-muted">{t('help')}</p>
             <Presence show={!!editing}>
