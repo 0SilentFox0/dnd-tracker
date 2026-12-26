@@ -505,6 +505,7 @@ describe('a spell attack spends what lasts one attack', () => {
         const plain = withAdvantage(t.cast(slug, targets, 1, 'a'));
 
         t.cast('guiding-bolt', ['e']);
+
         const out = t.cast(slug, targets, 1, 'a');
 
         expect([plain, withAdvantage(out)]).toEqual([0, 1]);
@@ -513,6 +514,7 @@ describe('a spell attack spends what lasts one attack', () => {
 
     it('Vicious Mockery hinders one spell attack', () => {
         const t = table(mk('c'), enemy('e'));
+
         const mocked = () => t.of('e').battleData.activeEffects.length;
 
         t.cast('vicious-mockery', ['e']);
@@ -526,6 +528,7 @@ describe('a spell attack spends what lasts one attack', () => {
         const t = table(mk('c'), enemy('e'));
 
         t.cast('vicious-mockery', ['e']);
+
         const out = t.cast('scorching-ray', ['c', 'c', 'c'], 1, 'e');
 
         expect(
@@ -554,6 +557,7 @@ describe('a grapple says how to escape it', () => {
 
     it('a number written on the row needs no save DC of the one who grapples', () => {
         const snake = mk('c', ParticipantSide.ENEMY);
+
         const ability = resolved({
             trigger: { event: 'action' },
             effects: [
@@ -566,6 +570,7 @@ describe('a grapple says how to escape it', () => {
                 },
             ],
         });
+
         const out = runAbilities(
             [
                 {
@@ -591,4 +596,3 @@ describe('a grapple says how to escape it', () => {
         ).toEqual([14]);
     });
 });
-
