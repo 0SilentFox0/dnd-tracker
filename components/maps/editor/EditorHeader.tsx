@@ -90,7 +90,6 @@ export function EditorHeader({
                     min={MIN_SIDE}
                     max={maxSide}
                     onCommit={(v) => editor.actions.setSize(v, map.rows)}
-                    onValueChange={(v) => editor.actions.setSize(v, map.rows)}
                 />
             </div>
             <div className="w-20 space-y-1">
@@ -103,7 +102,6 @@ export function EditorHeader({
                     min={MIN_SIDE}
                     max={maxSide}
                     onCommit={(v) => editor.actions.setSize(map.cols, v)}
-                    onValueChange={(v) => editor.actions.setSize(map.cols, v)}
                 />
             </div>
             <SaveButton

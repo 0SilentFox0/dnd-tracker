@@ -410,6 +410,49 @@ describe('MapEditorScreen', () => {
         expect(cols.value).toBe('120');
     });
 
+    it('keeps the walls while a longer column count is being typed', () => {
+        touch.value = false;
+        query.value = {
+            isPending: false,
+            isError: false,
+            isFetchedAfterMount: true,
+            data: {
+                id: 'm1',
+                name: 'Cave',
+                cols: 30,
+                rows: 8,
+                version: 1,
+                updatedAt: '',
+                map: { cols: 30, rows: 8, background: null, opacity: 0.35 },
+                walls: ['7:1|8:1'],
+                bars: [],
+            },
+        };
+        render(
+            <QueryClientProvider client={new QueryClient()}>
+                <ConfirmContext.Provider value={vi.fn() as never}>
+                    <MapEditorScreen campaignId="c1" mapId="m1" />
+                </ConfirmContext.Provider>
+            </QueryClientProvider>
+        );
+
+        fireEvent.mouseDown(
+            screen.getByRole('tab', { name: 'maps.editor.panels.objects' })
+        );
+        expect(
+            screen.getByRole('group', { name: 'maps.editor.tiles.tools' })
+        ).toBeTruthy();
+        expect(battleMapCapture.current?.map.background).toBeNull();
+
+        const cols = document.getElementById('map-cols') as HTMLInputElement;
+
+        for (const value of ['4', '40']) fireEvent.change(cols, { target: { value } });
+
+        fireEvent.blur(cols);
+        expect(battleMapCapture.current?.map.cols).toBe(40);
+        expect(battleMapCapture.current?.map.walls).toEqual(['7:1|8:1']);
+    });
+
     it('hides the whole tile UI on a hex map', () => {
         touch.value = false;
         query.value = {
