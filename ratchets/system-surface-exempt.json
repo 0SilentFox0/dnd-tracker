@@ -30,7 +30,7 @@
     "lib/ai/tools/content.ts": 8,
     "lib/cache/artifact-reference.ts": 4,
     "lib/cache/info-reference.ts": 11,
-    "lib/cache/reference-data.ts": 3,
+    "lib/cache/reference-data.ts": 2,
     "lib/cache/tags.ts": 6,
     "lib/constants/api-errors-battle.ts": 8,
     "lib/constants/api-errors-items.ts": 2,
