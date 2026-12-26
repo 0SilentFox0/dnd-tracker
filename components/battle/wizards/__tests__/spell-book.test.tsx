@@ -214,7 +214,7 @@ describe('SpellBook', () => {
 
         render(<Harness caster={caster} />, { wrapper });
         fireEvent.click(await screen.findByText('Тривале заклинання'));
-        expect(screen.getByText(/10 раундів/)).toBeTruthy();
+        expect(screen.getByText(/накладання: 10/)).toBeTruthy();
         fireEvent.click(
             screen.getByRole('button', { name: 'Почати накладання' })
         );

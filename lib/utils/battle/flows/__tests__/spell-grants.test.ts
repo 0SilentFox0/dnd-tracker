@@ -249,8 +249,8 @@ describe('sourceOptions / castLevelOptions', () => {
 
         expect(rendered(opts)).toEqual([
             { value: 1, label: 'Коло 1', disabled: false },
-            { value: 2, label: 'Коло 2 · 2 заряди', disabled: false },
-            { value: 3, label: 'Коло 3 · 3 заряди', disabled: true },
+            { value: 2, label: 'Коло 2 · зарядів: 2', disabled: false },
+            { value: 3, label: 'Коло 3 · зарядів: 3', disabled: true },
         ]);
         expect(
             castLevelOptions(casterWith([innate]), {

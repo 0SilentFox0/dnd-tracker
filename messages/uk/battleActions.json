@@ -129,7 +129,7 @@
     },
     "castFinished": "накладання завершено",
     "extensionDropped": "{name} поза межами, які дозволив кидок «{spell}», і лишається осторонь",
-    "castProgress": "⏳ {name}: {spell} — залишилось {rounds} раундів накладання; слот і заряди ще не витрачено",
+    "castProgress": "⏳ {name}: {spell} — залишилось раундів накладання: {rounds}; слот і заряди ще не витрачено",
     "noDice": "без кубиків",
     "formula": "{count}к{sides}",
     "absorb": "💚 {target}: поглинає {healed} HP ({spell})",

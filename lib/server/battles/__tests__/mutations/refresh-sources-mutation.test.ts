@@ -87,7 +87,7 @@ describe('refresh-sources mutation', () => {
             'fresh'
         );
         expect(eventTextOf(out.events[0])).toBe(
-            'Оновлено з бібліотеки: 4 учасників'
+            'Оновлено з бібліотеки, учасників: 4'
         );
     });
 
@@ -173,7 +173,7 @@ describe('refresh-sources mutation', () => {
         );
 
         expect(eventTextOf(out.events[0])).toBe(
-            'Оновлено з бібліотеки: 1 учасників'
+            'Оновлено з бібліотеки, учасників: 1'
         );
         expect(out.participants.map((p) => p.basicInfo.id)).toEqual([
             'hero',
