@@ -1,3 +1,5 @@
+import { Prisma } from '@prisma/client';
+
 import { invalidateCampaignLists } from '@/lib/cache/campaign-list';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
@@ -167,7 +169,18 @@ export async function joinCampaignByCode(
             });
         },
         { lock: 'no-key-update' }
-    );
+    ).catch((error: unknown) => {
+        // two joins of one user both pass the check above; the loser hits the unique key
+        if (
+            error instanceof Prisma.PrismaClientKnownRequestError &&
+            error.code === 'P2002'
+        )
+            return null;
+
+        throw error;
+    });
+
+    if (!member) return failure(API_ERRORS.ALREADY_MEMBER, 400);
 
     await invalidateCampaignLists([
         userId,

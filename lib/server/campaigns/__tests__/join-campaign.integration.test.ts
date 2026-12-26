@@ -153,11 +153,9 @@ describe.skipIf(!isLocalDevDatabaseEnv())('join vs invite code rotation', () => 
             'fulfilled',
         ]);
 
-        // a loser is either late for the code or a duplicate of the winner
+        // a loser is either late for the code (404) or told it is already a member
         for (const result of [first, second])
             if (result.status === 'rejected')
-                expect([404, 'P2002']).toContain(
-                    result.reason.status ?? result.reason.code
-                );
+                expect(result.reason.status).toBe(404);
     });
 });

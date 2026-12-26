@@ -1,3 +1,4 @@
+import { Prisma } from '@prisma/client';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
@@ -102,6 +103,22 @@ describe('joinCampaignByCode rotated code', () => {
             joinCampaignByCode('u1', {} as never, 'X')
         ).rejects.toMatchObject({ status: 404 });
         expect(db.campaignMember.create).not.toHaveBeenCalled();
+    });
+});
+
+it('the losing join of a double click answers "already a member"', async () => {
+    db.campaign.findUnique.mockResolvedValue(campaign({ inviteCode: 'X' }));
+    db.campaignMember.create.mockRejectedValue(
+        new Prisma.PrismaClientKnownRequestError('unique', {
+            code: 'P2002',
+            clientVersion: 'x',
+        })
+    );
+
+    expect(await joinCampaignByCode('u1', {} as never, 'X')).toMatchObject({
+        ok: false,
+        status: 400,
+        error: API_ERRORS.ALREADY_MEMBER,
     });
 });
 
