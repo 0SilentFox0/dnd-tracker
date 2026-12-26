@@ -1,6 +1,9 @@
 import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { rollDiceBonuses } from '@/lib/utils/abilities/engine/core/dice-bonus';
-import { withSelf } from '@/lib/utils/abilities/engine/core/participants';
+import {
+    findParticipant,
+    withSelf,
+} from '@/lib/utils/abilities/engine/core/participants';
 import { applyRollUses } from '@/lib/utils/abilities/engine/core/usage';
 import type { StaticEffect } from '@/lib/utils/abilities/schema';
 import { autoCritsAdjacent } from '@/lib/utils/battle/attack/adjacent-crit';
@@ -46,8 +49,14 @@ export function buildPseudoAttack(state: SpellCastState): BattleAttack {
     };
 }
 
+/** The caster as they are at this ray: an earlier one may have used up what lasts one attack */
+export const casterNow = ({ flow, caster }: SpellCastState) =>
+    findParticipant(flow.ps, caster.basicInfo.id) ?? caster;
+
 export function rollSpellAttack({ state, target, pseudoAttack }: AttackCtx) {
-    const { flow, caster, spell } = state;
+    const { flow, spell } = state;
+
+    const caster = casterNow(state);
 
     const id = target.basicInfo.id;
 
@@ -176,7 +185,7 @@ export function judgeHit(
         !natural &&
         autoCritsAdjacent({
             participants: flow.ps,
-            attacker: caster,
+            attacker: casterNow(state),
             target,
             attack: pseudoAttack,
             map: flow.ctx.map,

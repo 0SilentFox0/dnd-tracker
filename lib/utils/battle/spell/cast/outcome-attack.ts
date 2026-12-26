@@ -3,12 +3,12 @@ import {
     type AttackCtx,
     attackRollOf,
     buildPseudoAttack,
+    casterNow,
     judgeHit,
     rollSpellAttack,
 } from './spell-attack-roll';
 
 import { dynamicTextRef, textRef } from '@/lib/i18n/text-ref';
-import { findParticipant } from '@/lib/utils/abilities/engine/core/participants';
 import {
     activeEffectIds,
     consumeAttackEffects,
@@ -234,10 +234,7 @@ export function resolveSpellAttack(
 
     const existedBefore = activeEffectIds(flow.ps);
 
-    const weakened = findEffectMarker(
-        findParticipant(flow.ps, state.caster.basicInfo.id) ?? state.caster,
-        'weakened_next_hit'
-    );
+    const weakened = findEffectMarker(casterNow(state), 'weakened_next_hit');
 
     const pre = rollSpellAttack(ctx);
 

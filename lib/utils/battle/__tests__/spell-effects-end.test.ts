@@ -16,6 +16,10 @@ import {
 import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
 import { applyRawDamage } from '@/lib/utils/abilities/engine/effects/hp';
+import {
+    helpEffect,
+    upsertLabeled,
+} from '@/lib/utils/battle/actions/effects';
 import { movementBudget } from '@/lib/utils/battle/grid/movement-budget';
 import { castSpell } from '@/lib/utils/battle/spell';
 import { matchesTargetFilter } from '@/lib/utils/battle/spell/target-filter';
@@ -88,7 +92,8 @@ function table(...ps: BattleParticipant[]) {
             targets: string[],
             save = 1,
             casterId = 'c',
-            attackRoll = 18
+            attackRoll = 18,
+            dice = 8
         ) {
             const spell = get(slug);
 
@@ -113,7 +118,8 @@ function table(...ps: BattleParticipant[]) {
                 allParticipants: list,
                 currentRound: scene.round,
                 battleId: 'b',
-                diceRolls: [3, 3, 3, 3, 3, 3, 3, 3],
+                // a projectile spell splits its dice between the shots only when they divide
+                diceRolls: Array<number>(dice).fill(3),
                 dice: { count: 3, sides: 8 },
                 attackRolls: [{ participantId: targets[0], roll: attackRoll }],
                 saveRolls: targets.map((participantId) => ({
@@ -480,9 +486,6 @@ describe('a spell attack spends what lasts one attack', () => {
     const lit = (p: BattleParticipant) =>
         flags(p).includes('advantageForAttackers');
 
-    const withAdvantage = (r: { battleAction: unknown }) =>
-        JSON.stringify(r.battleAction).split('"mode":"advantage"').length - 1;
-
     it.each([
         ['hit', 18],
         ['miss', 1],
@@ -496,21 +499,77 @@ describe('a spell attack spends what lasts one attack', () => {
         expect(lit(t.of('e'))).toBe(false);
     });
 
+    const modes = (r: { battleAction: unknown }) =>
+        (
+            r.battleAction as {
+                actionDetails: { spellAttacks?: unknown[] };
+            }
+        ).actionDetails.spellAttacks?.length;
+
+    const count = (r: { battleAction: unknown }, mode: string) =>
+        JSON.stringify(r.battleAction).split(`"mode":"${mode}"`).length - 1;
+
     it.each([
-        ['scorching-ray', ['e', 'e', 'e']],
-        ['eldritch-blast', ['e', 'e']],
-    ])('%s has the advantage on its first ray only', (slug, targets) => {
-        const t = table(mk('c'), mk('a'), enemy('e'));
+        ['scorching-ray', ['e', 'e', 'e'], 6],
+        ['eldritch-blast', ['e', 'e'], 2],
+    ])(
+        '%s has the advantage on its first ray only',
+        (slug, targets, dice) => {
+            const t = table(mk('c'), mk('a'), enemy('e'));
 
-        const plain = withAdvantage(t.cast(slug, targets, 1, 'a'));
+            const plain = t.cast(slug, targets, 1, 'a', 18, dice);
 
-        t.cast('guiding-bolt', ['e']);
+            t.cast('guiding-bolt', ['e']);
 
-        const out = t.cast(slug, targets, 1, 'a');
+            const out = t.cast(slug, targets, 1, 'a', 18, dice);
 
-        expect([plain, withAdvantage(out)]).toEqual([0, 1]);
-        expect(lit(t.of('e'))).toBe(false);
-    });
+            expect([modes(out), count(plain, 'advantage')]).toEqual([
+                targets.length,
+                0,
+            ]);
+            expect(count(out, 'advantage')).toBe(1);
+            expect(lit(t.of('e'))).toBe(false);
+        }
+    );
+
+    it.each([
+        ['scorching-ray', 6, 3],
+        ['eldritch-blast', 2, 2],
+    ])(
+        'what hinders or helps the attacker counts on the first ray of %s only',
+        (slug, dice, shots) => {
+            const targets = Array<string>(shots).fill('c');
+
+            const hindered = table(mk('c'), enemy('e'));
+
+            hindered.cast('vicious-mockery', ['e']);
+
+            const mocked = hindered.cast(slug, targets, 1, 'e', 18, dice);
+
+            const helped = table(mk('c'), enemy('e'));
+
+            helped.set(
+                helped
+                    .all()
+                    .map((p) =>
+                        p.basicInfo.id === 'e'
+                            ? upsertLabeled(p, helpEffect('x'), 1)
+                            : p
+                    )
+            );
+
+            const aided = helped.cast(slug, targets, 1, 'e', 18, dice);
+
+            expect([modes(mocked), count(mocked, 'disadvantage')]).toEqual([
+                shots,
+                1,
+            ]);
+            expect([modes(aided), count(aided, 'advantage')]).toEqual([
+                shots,
+                1,
+            ]);
+        }
+    );
 
     it('Vicious Mockery hinders one spell attack', () => {
         const t = table(mk('c'), enemy('e'));
@@ -522,19 +581,6 @@ describe('a spell attack spends what lasts one attack', () => {
         t.cast('fire-bolt', ['c'], 1, 'e');
 
         expect(mocked()).toBe(0);
-    });
-
-    it('Vicious Mockery hinders the first ray only', () => {
-        const t = table(mk('c'), enemy('e'));
-
-        t.cast('vicious-mockery', ['e']);
-
-        const out = t.cast('scorching-ray', ['c', 'c', 'c'], 1, 'e');
-
-        expect(
-            JSON.stringify(out.battleAction).split('"mode":"disadvantage"')
-                .length - 1
-        ).toBe(1);
     });
 });
 

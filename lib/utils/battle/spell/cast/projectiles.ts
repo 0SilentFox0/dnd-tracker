@@ -1,3 +1,5 @@
+import { casterNow } from './spell-attack-roll';
+
 import {
     isPerTarget,
     readsEventDamage,
@@ -47,7 +49,7 @@ export function runProjectiles(
         state.diceRolls = slice;
         state.diceCount = per;
         state.power = computeSpellPower({
-            caster,
+            caster: casterNow(state),
             rules: flow.ctx.rules,
             groupId: spell.groupId,
             rolls: slice,
