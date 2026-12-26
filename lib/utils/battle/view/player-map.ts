@@ -33,7 +33,7 @@ export interface MapViewer {
     /** What the party sees */
     sight: Pick<
         PartySight,
-        'visible' | 'mode' | 'hiddenIds' | 'seesWithoutFog'
+        'visible' | 'mode' | 'hiddenIds' | 'seesCell'
     >;
     participants: BattleParticipant[];
     dmUserIds: DmIds;
@@ -48,11 +48,7 @@ export function mapForPlayer(
 ): BattleMapConfig {
     const viewer = { userId, isDM: false, dmUserIds };
 
-    const { visible, mode, hiddenIds } = sight;
-
-    const sees = visible
-        ? (cell: string) => visible.has(cell)
-        : sight.seesWithoutFog;
+    const { visible, mode, hiddenIds, seesCell: sees } = sight;
 
     // first, while every cell still names the zone it is of
     const told = withoutZoneSecrets(map, {

@@ -35,11 +35,13 @@ import {
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
 
+type SeesCell = (cell: string) => boolean;
+
 export interface PartySight extends FogSight {
     /** Those the players see in the light of a carrier among `hiddenIds` alone */
     litUnseenIds: ReadonlySet<string>;
-    /** Without a fog, under a map mode or on a dimmed map: whether somebody of the party sees the cell; null when nothing is judged by it */
-    seesWithoutFog: ((cell: string) => boolean) | null;
+    /** Whether every rule that can hide a creature's place shows the cell: the fog, the walls of a map mode, the dark; null when none is in force */
+    seesCell: SeesCell | null;
 }
 
 const NOBODY: ReadonlySet<string> = new Set();
@@ -49,7 +51,7 @@ function darkSight(
     participants: BattleParticipant[],
     userIds: readonly string[],
     cellFeet: number
-): PartySight['seesWithoutFog'] {
+): SeesCell | null {
     if (!isDimmed(map)) return null;
 
     const sides = sidesOf(participants, userIds);
@@ -82,16 +84,17 @@ function darkSight(
     };
 }
 
-/** A zone asks of the same cell more than once, and an answer costs a line of sight per eye */
-function remembered(
-    sees: PartySight['seesWithoutFog']
-): PartySight['seesWithoutFog'] {
-    if (!sees) return null;
+/** A cell is seen only if each rule in force says so */
+function everyRule(rules: (SeesCell | null)[]): SeesCell | null {
+    const inForce = rules.filter((rule): rule is SeesCell => !!rule);
 
+    if (!inForce.length) return null;
+
+    // a zone asks of the same cell more than once, and an answer costs a line of sight per eye
     const known = new Map<string, boolean>();
 
     return (key) => {
-        const answer = known.get(key) ?? sees(key);
+        const answer = known.get(key) ?? inForce.every((rule) => rule(key));
 
         known.set(key, answer);
 
@@ -156,7 +159,7 @@ export function partySightOf(
         return {
             hiddenIds,
             litUnseenIds: NOBODY,
-            seesWithoutFog: null,
+            seesCell: null,
             visible,
             mode,
         };
@@ -200,12 +203,11 @@ export function partySightOf(
     return {
         hiddenIds,
         litUnseenIds: litByUnseen(map, participants, hiddenIds, cellFeet),
-        seesWithoutFog: visible
-            ? null
-            : remembered(
-                  modeSeesCells(map, participants, userIds, cellFeet) ??
-                      darkSight(map, participants, userIds, cellFeet)
-              ),
+        seesCell: everyRule([
+            visible && ((key) => visible.has(key)),
+            modeSeesCells(map, participants, userIds, cellFeet) ??
+                darkSight(map, participants, userIds, cellFeet),
+        ]),
         visible,
         mode,
     };

@@ -27,6 +27,7 @@ import {
     auraChange,
     withoutPlace,
 } from '@/lib/utils/battle/view/redact-participants';
+import { isDimmed } from '@/lib/utils/battle/vision/lit-sees';
 import { pickKeys } from '@/lib/utils/common/pick-keys';
 import type { BattleParticipantPatch, ClientBattleDelta } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';
@@ -77,9 +78,10 @@ export function isReadAgain(
     );
 }
 
-/** Only an eye or a zone of somebody moves what is open under a fog nobody touched */
+/** Only an eye or a zone of somebody moves what is open under a fog nobody touched; on a dimmed map so does whoever carries light or eyes */
 const isUntouched = ({ before, after }: DeltaFog) =>
     before.map === after.map &&
+    !isDimmed(after.map) &&
     before.fog === after.fog &&
     !after.map?.sensors &&
     !after.map?.spellZones;
@@ -91,13 +93,14 @@ const sameCells = (
     a === b ||
     (!!a && !!b && a.size === b.size && [...a].every((key) => b.has(key)));
 
-/** A composed map is made of the map, the open cells and whose each one is: with all three as before there is nothing to build twice */
+/** A composed map is made of the map, the open cells, whose each one is and who is unseen: with all as before there is nothing to build twice. What the dark shows cannot be compared, so a dimmed map is always built */
 const isSameComposed = (
     { before, after, beforeParticipants }: DeltaFog,
     { was, now }: Sights,
     participants: BattleParticipant[]
 ) =>
     before.map === after.map &&
+    !isDimmed(after.map) &&
     was.mode === now.mode &&
     beforeParticipants.length === participants.length &&
     beforeParticipants.every(
@@ -105,7 +108,8 @@ const isSameComposed = (
             basicInfo.id === participants[i].basicInfo.id &&
             basicInfo.controlledBy === participants[i].basicInfo.controlledBy
     ) &&
-    sameCells(was.visible, now.visible);
+    sameCells(was.visible, now.visible) &&
+    sameCells(was.hiddenIds, now.hiddenIds);
 
 /** The records of a map the browser composes itself */
 function recordChange(
