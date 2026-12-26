@@ -281,6 +281,37 @@ export const CORE_TRIGGER_ROWS: {
             return e.targetId !== id(o) && sameSide(victim, o);
         },
     },
+    checkResolved: {
+        event: 'checkResolved',
+        group: 'incoming',
+        fields: [
+            { name: 'scale', input: 'scale' },
+            RESULT,
+            {
+                name: 'whose',
+                input: 'select',
+                options: [{ value: 'self' }, { value: 'ally' }],
+            },
+        ],
+        matches: (t, e, o, ps) => {
+            if (
+                e.type !== 'checkResolved' ||
+                e.scale !== t.scale ||
+                (t.result !== 'any' && t.result !== e.result)
+            )
+                return false;
+
+            if (t.whose === 'self') return e.actorId === id(o);
+
+            return (
+                e.actorId !== id(o) &&
+                sameSide(findParticipant(ps, e.actorId), o)
+            );
+        },
+        describe: (t) => [
+            seg('summary.triggers.scale', { scale: t.scale }),
+        ],
+    },
     lethalDamage: {
         event: 'lethalDamage',
         group: 'incoming',

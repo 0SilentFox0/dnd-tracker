@@ -38,4 +38,5 @@ export interface CharacterResources {
     >;
     exhaustion?: number;
     shortRestOpen?: boolean;
+    scales?: Record<string, number>;
 }

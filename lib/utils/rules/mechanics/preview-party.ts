@@ -226,6 +226,13 @@ export function previewEvent(
                       actorId: trigger.role === 'killer' ? owner : ally,
                       targetId: foe,
                   };
+        case 'checkResolved':
+            return {
+                type: 'checkResolved',
+                actorId: subject,
+                scale: trigger.scale,
+                result: trigger.result === 'success' ? 'success' : 'fail',
+            };
         case 'lethalDamage':
             return { type: 'lethalDamage', actorId: foe, targetId: owner };
         case 'effectExpired':

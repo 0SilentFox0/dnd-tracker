@@ -85,6 +85,7 @@ describe('sectionsOf', () => {
                 'morale',
                 'outOfCombat',
                 'saves',
+                'scales',
                 'spellIngredients',
                 'system',
                 'tables',

@@ -56,7 +56,10 @@ function defaultFor(type: Condition['type']): Condition {
         case 'notMoved':
         case 'withThisItem':
         case 'critical':
+        case 'freeTurn':
             return { type };
+        case 'scaleAtLeast':
+            return { type, who: 'self', scale: 'fatigue', value: 1 };
         case 'attackRollMode':
             return { type, mode: 'advantage' };
         case 'hasMark':

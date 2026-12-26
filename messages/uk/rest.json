@@ -52,7 +52,9 @@
     "chargeSpent": "{name}: витрачено",
     "sin": "Гріх",
     "fortune": "Удача",
-    "fate": "Доля"
+    "fate": "Доля",
+    "scales": "Шкали",
+    "scalesDmOnly": "Шкали змінює лише ДМ"
   },
   "sheetRoll": {
     "roll": "Кинути",
@@ -153,7 +155,9 @@
     "careerReverted": "↩ Відкат зміни кар'єри, знову: {name}",
     "careerRevertedNoName": "↩ Відкат зміни кар'єри",
     "careerAdvance": "🧭 Новий рівень кар'єри: {tier}",
-    "advanceUndo": "↩ Відкат розвитку: {key} {to} → {from} (+{cost} досвіду)"
+    "advanceUndo": "↩ Відкат розвитку: {key} {to} → {from} (+{cost} досвіду)",
+    "scaleEdit": "ДМ змінив шкалу {scale}: {from} → {to}",
+    "scaleRecovery": "Відновлення шкали {scale}: {from} → {to}"
   },
   "clock": {
     "badge": "День {day}, {time}",

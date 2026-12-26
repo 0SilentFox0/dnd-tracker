@@ -47,6 +47,10 @@ const ROUTE_SCOPE_LITERAL_EXEMPT: {
         reason: 'a validation issue key: only the rules form and its PATCH show it, a sheet just salvages the stored list',
     },
     {
+        file: 'lib/utils/rules/scales/schema.ts',
+        reason: 'validation issue keys, shown by the rules form only; a sheet just salvages the stored list',
+    },
+    {
         file: 'lib/constants/api-errors.ts',
         reason: 'server error texts, translated on the server before the client sees them',
     },

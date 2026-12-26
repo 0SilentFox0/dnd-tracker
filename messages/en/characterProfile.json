@@ -371,5 +371,13 @@
     "detail": "Dice {dice} · bonus {flat}",
     "critLabel": "Critical hit",
     "rollCrit": "Roll critical damage: {name}"
+  },
+  "scales": {
+    "title": "SCALES",
+    "value": "{value} of {max}",
+    "start": "Every battle starts at {value}",
+    "thresholds": "Thresholds: {names}",
+    "hidden": "Hidden by the DM",
+    "rowAria": "{name}: {value} of {max}"
   }
 }

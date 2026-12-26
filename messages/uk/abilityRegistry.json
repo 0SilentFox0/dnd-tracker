@@ -249,7 +249,8 @@
         "bonus": "Бонус",
         "atLeast": "Потрібно не менше",
         "success": "Успіх",
-        "failure": "Провал"
+        "failure": "Провал",
+        "scale": "Перевірка шкали"
       }
     },
     "extraTurn": {
@@ -259,6 +260,12 @@
       "label": "Удар у відповідь",
       "fields": {
         "usesReaction": "Витрачає реакцію"
+      }
+    },
+    "changeScale": {
+      "label": "Змінити шкалу",
+      "fields": {
+        "amount": "На скільки (число, кубики, формула)"
       }
     }
   },
@@ -432,6 +439,13 @@
         }
       },
       "hint": "Спрацьовує як реакція на подію: влучання по вас чи союзнику, або отримана шкода. Приклад: Щит, Парирування."
+    },
+    "checkResolved": {
+      "label": "Перевірка шкали",
+      "hint": "Спрацьовує наприкінці ходу, в якому кинуто перевірку шкали. Приклад: бонус після провалу союзника.",
+      "fields": {
+        "whose": "Чия"
+      }
     }
   },
   "conditionTypes": {
@@ -543,6 +557,15 @@
       "fields": {
         "level": "Рівень світла"
       }
+    },
+    "scaleAtLeast": {
+      "label": "Шкала не менше",
+      "fields": {
+        "value": "Значення"
+      }
+    },
+    "freeTurn": {
+      "label": "Хід не втрачено, і учасник ходить сам"
     }
   },
   "stats": {
@@ -565,7 +588,8 @@
     "constitution": "Статура",
     "intelligence": "Інтелект",
     "wisdom": "Мудрість",
-    "charisma": "Харизма"
+    "charisma": "Харизма",
+    "scale": "шкала"
   },
   "options": {
     "attackKind": {
@@ -861,6 +885,11 @@
       "bright": "яскравому світлі",
       "dim": "тьмяному світлі",
       "darkness": "темряві"
+    },
+    "op": {
+      "add": "Додати",
+      "subtract": "Відняти",
+      "set": "Встановити"
     }
   },
   "damageFilters": {
@@ -1015,7 +1044,9 @@
       "emitLight": "світить яскраво на {bright} фт і тьмяно ще на {dim} фт",
       "check": "перевірка {dice}{hasBonus, select, yes { + {bonus}} other {}} ≥ {atLeast}{hasSuccess, select, yes {; успіх: {success}} other {}}{hasFailure, select, yes {; провал: {failure}} other {}}",
       "extraTurn": "додатковий хід",
-      "strikeBack": "удар у відповідь{usesReaction, select, yes { (реакція)} other {}}"
+      "strikeBack": "удар у відповідь{usesReaction, select, yes { (реакція)} other {}}",
+      "changeScale": "шкала {scale}: {op, select, add {+} subtract {−} other {=}}{amount}",
+      "spendReaction": "забирає реакцію"
     },
     "flags": {
       "sense": "{sense} {range} фт",
@@ -1085,7 +1116,10 @@
       "noFallDamage": "не отримує шкоди від падіння",
       "noRestBenefit": "наступний відпочинок нічого не відновлює",
       "initiativeSwap": "може обмінятися ініціативою з охочим союзником у першому раунді",
-      "dragFree": "тягнути схоплену істоту можна без додаткової витрати руху"
+      "dragFree": "тягнути схоплену істоту можна без додаткової витрати руху",
+      "scaleFloor": "шкала {scale} не нижче {value}",
+      "scaleIgnore": "шкала {scale} не діє",
+      "scaleChance": "шкала {scale}: +{percent}% шансу"
     },
     "unknownEffect": "невідомий ефект ({kind})",
     "triggers": {
@@ -1098,7 +1132,8 @@
       "minAmount": "шкода ≥ {n}",
       "rest": "{kind, select, short {короткий відпочинок} long {довгий відпочинок} other {відпочинок}}",
       "reactionAlly": "за союзника",
-      "rangeFt": "відстань ≤ {n} фт"
+      "rangeFt": "відстань ≤ {n} фт",
+      "scale": "шкала {scale}"
     },
     "conditions": {
       "hpBelow": "HP ≤ {percent}% ({who})",
@@ -1171,7 +1206,9 @@
         "bright": "яскравому світлі",
         "dim": "тьмяному світлі",
         "darkness": "темряві"
-      }
+      },
+      "scaleAtLeast": "{who}: шкала {scale} ≥ {value}",
+      "freeTurn": "хід не втрачено й учасник ходить сам"
     },
     "spellOnly": {
       "inputDice": "кубики з введення (до {max}): {label}",

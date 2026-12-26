@@ -42,6 +42,7 @@ function newCheck(
         abilityKey: ability.key,
         ...(mayVanish && { fallback: ability }),
         effectIndex: i.effectIndex,
+        ...(effect.scale && { scale: effect.scale }),
         event: i.event,
         round: ctx.round,
         depth: ctx.depth ?? 0,

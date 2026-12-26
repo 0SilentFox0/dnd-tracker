@@ -38,6 +38,7 @@ export const describeForcedAction = (e: Of<'forcedAction'>): Segment[] => [
     seg('summary.effects.forcedAction', {
         action: seg(`options.action.${e.action}`),
     }),
+    ...(e.spendReaction ? [seg('summary.effects.spendReaction')] : []),
 ];
 
 export function applyForcedAction(

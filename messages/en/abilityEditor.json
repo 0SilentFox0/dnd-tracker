@@ -160,7 +160,10 @@
       "attackBonus": "Attack bonus formula",
       "damage": "Damage formula",
       "attacks": "Attack count formula"
-    }
+    },
+    "scale": "Scale",
+    "op": "Operation",
+    "spendReaction": "Takes the reaction too"
   },
   "flags": {
     "sense": {
@@ -443,6 +446,21 @@
     },
     "dragFree": {
       "label": "Drag grappled creatures freely"
+    },
+    "scaleFloor": {
+      "label": "Scale not below a value",
+      "fields": {
+        "value": "Not below"
+      }
+    },
+    "scaleIgnore": {
+      "label": "Scale has no effect"
+    },
+    "scaleChance": {
+      "label": "Chance from a scale",
+      "fields": {
+        "percent": "+% to the chance"
+      }
     }
   },
   "optionGroups": {
@@ -628,5 +646,11 @@
     "grant": "This grant and its states",
     "condition": "Condition",
     "mark": "Mark"
+  },
+  "scalePicker": {
+    "placeholder": "Pick a scale",
+    "deleted": "Scale deleted",
+    "disabled": "{name} (disabled)",
+    "none": "The campaign has no scales yet"
   }
 }

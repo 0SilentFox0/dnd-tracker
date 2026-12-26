@@ -4,6 +4,7 @@ import { limitsSegments } from '../labels';
 import { describeTrigger } from '../triggers';
 import { CLEANSE_ROW } from './state/cleanse-row';
 import { SLOT_EFFECT_ROWS } from './state/slot-rows';
+import { applyChangeScale, describeChangeScale } from './change-scale';
 import { applyCheck, describeCheck } from './check';
 import {
     applyBreakConcentration,
@@ -55,6 +56,7 @@ import type {
     Effect,
     EffectKind,
 } from '@/lib/utils/abilities/schema';
+import { SCALE_OPS } from '@/lib/utils/abilities/schema/effects/scale';
 import {
     FORCED_ACTIONS,
     MANEUVERS,
@@ -237,6 +239,22 @@ const BASE_EFFECT_REGISTRY: {
         ],
         apply: (i) => applyWhen(i, applyEffect),
     },
+    changeScale: {
+        kind: 'changeScale',
+        static: false,
+        fields: [
+            { name: 'scale', input: 'scale' },
+            {
+                name: 'op',
+                input: 'select',
+                options: SCALE_OPS.map((value) => ({ value })),
+            },
+            { name: 'amount', input: 'amount' },
+            TARGET_FIELD,
+        ],
+        describe: describeChangeScale,
+        apply: applyChangeScale,
+    },
     check: {
         kind: 'check',
         static: false,
@@ -246,6 +264,7 @@ const BASE_EFFECT_REGISTRY: {
             { name: 'atLeast', input: 'flat' },
             { name: 'success', input: 'effects' },
             { name: 'failure', input: 'effects', optional: true },
+            { name: 'scale', input: 'scale', optional: true },
             TARGET_FIELD,
         ],
         describe: (e) => describeCheck(e, describeEffect),
@@ -281,6 +300,7 @@ const BASE_EFFECT_REGISTRY: {
                 input: 'select',
                 options: FORCED_ACTIONS.map((value) => ({ value })),
             },
+            { name: 'spendReaction', input: 'toggle', optional: true },
             TARGET_FIELD,
         ],
         describe: describeForcedAction,

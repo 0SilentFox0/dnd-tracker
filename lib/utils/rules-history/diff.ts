@@ -10,7 +10,10 @@ import type { RuleChange } from '@/types/rules-history';
 import type { LogLine } from '@/types/text';
 
 /** Stored marks the DM never edits */
-const BOOKKEEPING: ReadonlySet<string> = new Set(['customMechanics.seeded']);
+const BOOKKEEPING: ReadonlySet<string> = new Set([
+    'customMechanics.seeded',
+    'scales.seeded',
+]);
 
 interface NamedEntry {
     id: string;

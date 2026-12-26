@@ -6,6 +6,10 @@ import {
     salvageMechanics,
     salvageSeeded,
 } from '@/lib/utils/rules/mechanics/custom-mechanics';
+import {
+    salvageScales,
+    salvageSeededScales,
+} from '@/lib/utils/rules/scales/schema';
 
 const mergeEncounters: NonNullable<RulesSection['merge']> = (
     current,
@@ -41,6 +45,15 @@ const mechanicsItems = () => {
     };
 };
 
+const scaleItems = () => {
+    const items = sectionItems('scales', ['list', 'seeded']);
+
+    return {
+        list: { ...items.list, upgrade: salvageScales },
+        seeded: { ...items.seeded, upgrade: salvageSeededScales },
+    };
+};
+
 export const CORE_SECTIONS: SectionsContribution = {
     sections: {
         system: {
@@ -65,6 +78,13 @@ export const CORE_SECTIONS: SectionsContribution = {
             group: 'mechanics',
             mechanic: true,
             items: mechanicsItems(),
+        },
+        // no editor of its own: its tab lives on the mechanics page
+        scales: {
+            owner: 'core',
+            group: 'mechanics',
+            mechanic: true,
+            items: scaleItems(),
         },
         spellIngredients: {
             owner: 'core',

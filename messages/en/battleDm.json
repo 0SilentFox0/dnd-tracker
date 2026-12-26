@@ -441,5 +441,12 @@
     "brush": "Brush",
     "done": "Done",
     "esc": "Esc to exit"
+  },
+  "scales": {
+    "title": "Scales",
+    "decrease": "Decrease {name}",
+    "increase": "Increase {name}",
+    "input": "Value of {name}",
+    "apply": "Apply"
   }
 }

@@ -36,7 +36,9 @@ export const CORE_RECIPES: readonly Recipe[] = [
                 key: 'stat',
                 kind: 'stat',
                 default: 'armor',
-                options: STAT_KEYS.filter((k) => k !== 'spellSlots'),
+                options: STAT_KEYS.filter(
+                    (k) => k !== 'spellSlots' && k !== 'scale'
+                ),
             },
             num('value', 1, 1, 10),
         ],

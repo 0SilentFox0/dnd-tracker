@@ -8,6 +8,7 @@ import { SPELL_FLAG_SCHEMAS } from './spell';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { LIST_LIMITS } from '@/lib/constants/list-limits';
+import { ScaleIdSchema } from '@/lib/utils/abilities/schema/common';
 import { AnyConditionSchema } from '@/lib/utils/abilities/schema/effects/condition';
 import {
     ATTACK_KINDS,
@@ -72,6 +73,23 @@ export const FlagSchema = z.discriminatedUnion('flag', [
         consumeOn: z.literal('attackAgainst').optional(),
     }),
     z.object({ ...flagBase, flag: z.literal('guaranteedHit') }),
+    z.object({
+        ...flagBase,
+        flag: z.literal('scaleFloor'),
+        scale: ScaleIdSchema,
+        value: z.number().int().min(-100).max(100),
+    }),
+    z.object({
+        ...flagBase,
+        flag: z.literal('scaleIgnore'),
+        scale: ScaleIdSchema,
+    }),
+    z.object({
+        ...flagBase,
+        flag: z.literal('scaleChance'),
+        scale: ScaleIdSchema,
+        percent: z.number().int().min(1).max(100),
+    }),
     z.object({ ...flagBase, flag: z.literal('healMaximize') }),
     z.object({ ...flagBase, flag: z.literal('noHealing') }),
     z.object({

@@ -24,6 +24,14 @@ export function describeCondition(c: Condition): Segment[] {
                     amount: c.amount,
                 }),
             ];
+        case 'scaleAtLeast':
+            return [
+                seg('summary.conditions.scaleAtLeast', {
+                    who: who(c.who),
+                    scale: c.scale,
+                    value: c.value,
+                }),
+            ];
         case 'attackKind':
             return [
                 seg('summary.conditions.attackKind', {

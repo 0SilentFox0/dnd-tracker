@@ -254,6 +254,9 @@ export function evaluateCondition(
                 e.attackSourceId === ctx.sourceId
             );
         }
+        case 'scaleAtLeast':
+        case 'freeTurn':
+            return false;
         case 'critical':
             return ctx.event?.type === 'hit' && !!ctx.event.crit;
         case 'not':

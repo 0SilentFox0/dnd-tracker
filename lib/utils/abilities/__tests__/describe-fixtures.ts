@@ -27,7 +27,7 @@ const duration = { rounds: 2 };
 const BASE_EFFECTS: Record<
     Exclude<
         EffectKind,
-        'help' | 'push' | SystemEffect['kind'] | 'check' | 'extraTurn' | 'strikeBack'
+        'help' | 'push' | SystemEffect['kind'] | 'check' | 'extraTurn' | 'strikeBack' | 'changeScale'
     >,
     Effect
 > = {
@@ -404,6 +404,7 @@ export const EFFECT_FIXTURES: Effect[] = [
         },
         { kind: 'extraTurn' },
         { kind: 'strikeBack', usesReaction: true },
+        { kind: 'changeScale', scale: 'fatigue', op: 'add', amount: 1 },
     ] as unknown as Effect[]),
 ];
 
@@ -434,6 +435,12 @@ const TRIGGER_BASES: Record<Trigger['event'], Trigger> = {
     hit: { event: 'hit', role: 'attacker' },
     kill: { event: 'kill', role: 'killer' },
     lethalDamage: { event: 'lethalDamage' },
+    checkResolved: {
+        event: 'checkResolved',
+        scale: 'courage',
+        result: 'any',
+        whose: 'self',
+    },
     effectExpired: { event: 'effectExpired' },
     miss: { event: 'miss', role: 'attacker' },
     damageTaken: { event: 'damageTaken', role: 'target' },
@@ -526,6 +533,13 @@ const CONDITION_BASES: Record<Condition['type'], Condition> = {
     notMoved: { type: 'notMoved' },
     withThisItem: { type: 'withThisItem' },
     critical: { type: 'critical' },
+    scaleAtLeast: {
+        type: 'scaleAtLeast',
+        who: 'self',
+        scale: 'fatigue',
+        value: 3,
+    },
+    freeTurn: { type: 'freeTurn' },
     not: { type: 'not', condition: { type: 'targetDead' } },
     all: {
         type: 'all',

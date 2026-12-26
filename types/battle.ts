@@ -25,7 +25,7 @@ import type {
     SpellResolution,
 } from '@/lib/utils/spells/model/schema';
 import type { StoredSpellSlots } from '@/lib/utils/spells/slot-keys';
-import { type CheckQueueState } from '@/types/battle/checks';
+import { type CheckQueueState, type SettledCheck } from '@/types/battle/checks';
 import type { CriticalEffect } from '@/types/battle/crits';
 import type {
     AnchoredZoneState,
@@ -377,7 +377,15 @@ export interface AbilityPool {
     recharge?: 4 | 5 | 6;
 }
 
+export interface ScaleState {
+    value: number;
+    min: number;
+    max: number;
+}
+
 export interface BattleParticipantBattleData extends CheckQueueState {
+    scales?: Record<string, ScaleState>;
+    settledChecks?: SettledCheck[];
     ingredientStock?: IngredientStock;
     /** attack id → shots left; seeded at battle start from the weapon capacity, never persisted between battles */
     ammo?: Record<string, number>;

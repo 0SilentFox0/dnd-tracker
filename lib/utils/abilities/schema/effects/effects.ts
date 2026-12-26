@@ -16,6 +16,7 @@ import { ApplyConditionSchema } from './condition';
 import { LeaveMapSchema } from './leave-map';
 import { DamageBonusSchema, ModifyStatSchema } from './modifier';
 import { PushSchema } from './push';
+import { ChangeScaleSchema } from './scale';
 import {
     DrainSpellSlotSchema,
     RestoreSpellSlotLevelsSchema,
@@ -33,7 +34,13 @@ import {
 import { SummonSchema } from './summon';
 
 import { LIST_LIMITS } from '@/lib/constants/list-limits';
-import { AbilityTargetSchema, AmountSchema, DurationSchema, FlatSchema } from '@/lib/utils/abilities/schema/common';
+import {
+    AbilityTargetSchema,
+    AmountSchema,
+    DurationSchema,
+    FlatSchema,
+    ScaleIdSchema,
+} from '@/lib/utils/abilities/schema/common';
 import { ConditionSchema } from '@/lib/utils/abilities/schema/conditions';
 import { FlagSchema } from '@/lib/utils/abilities/schema/flags/flag';
 import { DICE_RE } from '@/lib/utils/abilities/schema/kinds';
@@ -165,6 +172,7 @@ export const BASE_EFFECTS = [
     EndEffectSchema,
     ForcedActionSchema,
     BreakConcentrationSchema,
+    ChangeScaleSchema,
     ...MODULE_EFFECT_SCHEMAS,
 ] as const;
 
@@ -236,6 +244,8 @@ export const CheckSchema = z
         atLeast: FlatSchema,
         success: z.array(NonRandomEffectSchema).max(4),
         failure: z.array(NonRandomEffectSchema).max(4).optional(),
+        /** Whose check it is: the label of the window and the address of `checkResolved` */
+        scale: ScaleIdSchema.optional(),
         ...target,
     })
     .refine((e) => e.success.length > 0 || !!e.failure?.length, {

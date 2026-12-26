@@ -249,7 +249,8 @@
         "bonus": "Bonus",
         "atLeast": "At least",
         "success": "Success",
-        "failure": "Failure"
+        "failure": "Failure",
+        "scale": "Check of a scale"
       }
     },
     "extraTurn": {
@@ -259,6 +260,12 @@
       "label": "Strike back",
       "fields": {
         "usesReaction": "Uses the reaction"
+      }
+    },
+    "changeScale": {
+      "label": "Change a scale",
+      "fields": {
+        "amount": "By how much (number, dice, formula)"
       }
     }
   },
@@ -432,6 +439,13 @@
         }
       },
       "hint": "Fires as a reaction to an event: a hit against you or an ally, or damage taken. Example: Shield, Parry."
+    },
+    "checkResolved": {
+      "label": "Scale check",
+      "hint": "Fires at the end of the turn in which a check of the scale was rolled. Example: a bonus after an ally fails.",
+      "fields": {
+        "whose": "Whose"
+      }
     }
   },
   "conditionTypes": {
@@ -543,6 +557,15 @@
       "fields": {
         "level": "Light level"
       }
+    },
+    "scaleAtLeast": {
+      "label": "Scale at least",
+      "fields": {
+        "value": "Value"
+      }
+    },
+    "freeTurn": {
+      "label": "The turn is not lost and the participant acts on their own"
     }
   },
   "stats": {
@@ -565,7 +588,8 @@
     "constitution": "Constitution",
     "intelligence": "Intelligence",
     "wisdom": "Wisdom",
-    "charisma": "Charisma"
+    "charisma": "Charisma",
+    "scale": "scale"
   },
   "options": {
     "attackKind": {
@@ -861,6 +885,11 @@
       "bright": "bright light",
       "dim": "dim light",
       "darkness": "darkness"
+    },
+    "op": {
+      "add": "Add",
+      "subtract": "Subtract",
+      "set": "Set"
     }
   },
   "damageFilters": {
@@ -1015,7 +1044,9 @@
       "emitLight": "sheds bright light {bright} ft and dim light {dim} ft further",
       "check": "check {dice}{hasBonus, select, yes { + {bonus}} other {}} ≥ {atLeast}{hasSuccess, select, yes {; success: {success}} other {}}{hasFailure, select, yes {; failure: {failure}} other {}}",
       "extraTurn": "extra turn",
-      "strikeBack": "strikes back{usesReaction, select, yes { (reaction)} other {}}"
+      "strikeBack": "strikes back{usesReaction, select, yes { (reaction)} other {}}",
+      "changeScale": "scale {scale}: {op, select, add {+} subtract {−} other {=}}{amount}",
+      "spendReaction": "takes the reaction"
     },
     "flags": {
       "sense": "{sense} {range} ft",
@@ -1085,7 +1116,10 @@
       "noRestBenefit": "the next rest restores nothing",
       "noFallDamage": "takes no damage from falling",
       "initiativeSwap": "can swap initiative with a willing ally during the first round",
-      "dragFree": "dragging a grappled creature costs no extra movement"
+      "dragFree": "dragging a grappled creature costs no extra movement",
+      "scaleFloor": "scale {scale} not below {value}",
+      "scaleIgnore": "scale {scale} has no effect",
+      "scaleChance": "scale {scale}: +{percent}% chance"
     },
     "unknownEffect": "unknown effect ({kind})",
     "triggers": {
@@ -1098,7 +1132,8 @@
       "fromSpell": "from a spell",
       "reactionAlly": "for an ally",
       "rest": "{kind, select, short {short rest} long {long rest} other {rest}}",
-      "rangeFt": "range ≤ {n} ft"
+      "rangeFt": "range ≤ {n} ft",
+      "scale": "scale {scale}"
     },
     "conditions": {
       "hpBelow": "HP ≤ {percent}% ({who})",
@@ -1171,7 +1206,9 @@
         "bright": "bright light",
         "dim": "dim light",
         "darkness": "darkness"
-      }
+      },
+      "scaleAtLeast": "{who}: scale {scale} ≥ {value}",
+      "freeTurn": "the turn is not lost and the participant acts on their own"
     },
     "spellOnly": {
       "inputDice": "dice from input (up to {max}): {label}",

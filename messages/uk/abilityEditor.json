@@ -160,7 +160,10 @@
       "attackBonus": "Формула бонусу атаки",
       "damage": "Формула шкоди",
       "attacks": "Формула кількості атак"
-    }
+    },
+    "scale": "Шкала",
+    "op": "Дія",
+    "spendReaction": "Забирає реакцію"
   },
   "flags": {
     "sense": {
@@ -443,6 +446,21 @@
     },
     "dragFree": {
       "label": "Тягнути схоплених без штрафу"
+    },
+    "scaleFloor": {
+      "label": "Шкала не нижче значення",
+      "fields": {
+        "value": "Не нижче"
+      }
+    },
+    "scaleIgnore": {
+      "label": "Шкала не діє"
+    },
+    "scaleChance": {
+      "label": "Шанс від шкали",
+      "fields": {
+        "percent": "+% до шансу"
+      }
     }
   },
   "optionGroups": {
@@ -628,5 +646,11 @@
     "grant": "Це надання та його стани",
     "condition": "Стан",
     "mark": "Мітка"
+  },
+  "scalePicker": {
+    "placeholder": "Оберіть шкалу",
+    "deleted": "Шкалу видалено",
+    "disabled": "{name} (вимкнена)",
+    "none": "У кампанії ще немає шкал"
   }
 }

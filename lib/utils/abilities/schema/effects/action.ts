@@ -64,6 +64,8 @@ export const CharmSchema = z.object({
 export const ForcedActionSchema = z.object({
     kind: z.literal('forcedAction'),
     action: z.enum(FORCED_ACTIONS),
+    /** The reaction is lost too */
+    spendReaction: z.literal(true).optional(),
     ...target,
 });
 

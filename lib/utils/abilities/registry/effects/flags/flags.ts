@@ -120,6 +120,31 @@ const BASE_FLAG_REGISTRY: {
     disadvantageForAttackers: forAttackers('disadvantageForAttackers'),
     advantageForAttackers: forAttackers('advantageForAttackers'),
     guaranteedHit: plain('guaranteedHit'),
+    scaleFloor: {
+        fields: [
+            { name: 'scale', input: 'scale' },
+            { name: 'value', input: 'number' },
+        ],
+        defaults: { scale: 'fatigue', value: 0 },
+        describe: (e) => [
+            flagSeg('scaleFloor', { scale: e.scale, value: e.value }),
+        ],
+    },
+    scaleIgnore: {
+        fields: [{ name: 'scale', input: 'scale' }],
+        defaults: { scale: 'fatigue' },
+        describe: (e) => [flagSeg('scaleIgnore', { scale: e.scale })],
+    },
+    scaleChance: {
+        fields: [
+            { name: 'scale', input: 'scale' },
+            { name: 'percent', input: 'number' },
+        ],
+        defaults: { scale: 'fatigue', percent: 10 },
+        describe: (e) => [
+            flagSeg('scaleChance', { scale: e.scale, percent: e.percent }),
+        ],
+    },
     healMaximize: plain('healMaximize'),
     noHealing: plain('noHealing'),
     resistance: {

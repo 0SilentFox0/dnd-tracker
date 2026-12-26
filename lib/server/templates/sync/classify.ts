@@ -281,6 +281,8 @@ function sameSourceAsBefore(
     const rules = parseRules(ctx.sourceBundle.rules);
 
     // a baseline taken before the section existed: nothing in it but the standard ready mechanics
+    if (!base && key === 'scales') return rules.scales.list.length === 0;
+
     if (!base)
         return (
             key === 'customMechanics' &&

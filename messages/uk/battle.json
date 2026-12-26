@@ -571,6 +571,21 @@
     "strikeAt": "Удар у відповідь по: {name}",
     "strikeDie": "Кидок атаки (d{sides})",
     "strikeSecond": "Другий кубик (перевага чи перешкода)",
-    "strikeDamage": "Шкода (рахується лише при влучанні)"
+    "strikeDamage": "Шкода (рахується лише при влучанні)",
+    "scaleTitle": "Перевірка: {scale}",
+    "scaleFormula": "Бонус: {formula}",
+    "lucky": "Щасливі грані: {faces}",
+    "extraTitle": "Додатковий хід",
+    "extraText": "{name} отримує додатковий хід наприкінці раунду",
+    "haltTitle": "Пропуск ходу",
+    "haltText": "{name} втрачає хід",
+    "toBattle": "До бою"
+  },
+  "scales": {
+    "title": "Шкали",
+    "badge": "{name} {value}",
+    "value": "{value} з {max}",
+    "thresholds": "Пороги: {names}",
+    "deleted": "Шкалу видалено"
   }
 }

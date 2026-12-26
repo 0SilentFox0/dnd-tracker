@@ -29,7 +29,15 @@
     "tablesEffect": "This effect type is not allowed in this table",
     "mechanicField": "This field is not available in campaign mechanics",
     "mechanicIds": "Two mechanics have the same id",
-    "mechanicLimit": "No more than 30 mechanics of your own"
+    "mechanicLimit": "No more than 30 mechanics of your own",
+    "scaleRange": "The minimum of a scale must be below its maximum",
+    "scaleLimit": "No more than 8 scales of your own",
+    "scaleIds": "Two scales have the same identifier",
+    "scaleColor": "Pick a color from the palette",
+    "scaleThresholdStat": "A threshold cannot change a stat that is counted only when a battle starts",
+    "scaleSelfChange": "A threshold cannot change its own scale",
+    "scaleThresholdDuration": "A threshold effect has no duration",
+    "scaleThresholdIds": "Two thresholds have the same identifier"
   },
   "sections": {
     "criticals": {
@@ -179,6 +187,10 @@
     "customMechanics": {
       "label": "Mechanics",
       "description": "Rules of your table: when something happens, the game does what you set. Edit the ready ones or create your own. Players can see them."
+    },
+    "scales": {
+      "label": "Scales",
+      "description": "Your own numbers for heroes and creatures (fatigue, psyche, disease, morale): thresholds give bonuses and penalties, mechanics and abilities change and read them."
     }
   },
   "customConditions": {
@@ -320,6 +332,20 @@
     "counterBlow": {
       "name": "Counter blow",
       "description": "When a creature is attacked, it strikes back, spending its reaction."
+    },
+    "courage": {
+      "name": "Courage",
+      "description": "With positive morale a d10 is rolled at the start of the turn: success grants an extra turn."
+    },
+    "panic": {
+      "name": "Panic",
+      "description": "With negative morale a d10 is rolled at the start of the turn: failure takes away the turn and the reaction."
+    }
+  },
+  "readyScales": {
+    "courage": {
+      "name": "Morale",
+      "description": "From −3 to +3, starts at zero every battle. The \"Courage\" and \"Panic\" mechanics roll a check against it at the start of a turn."
     }
   }
 }

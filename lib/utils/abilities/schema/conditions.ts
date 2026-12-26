@@ -15,6 +15,7 @@ import {
     MONSTER_SIZES,
 } from '@/lib/constants/content/monster';
 import { LIST_LIMITS } from '@/lib/constants/list-limits';
+import { ScaleIdSchema } from '@/lib/utils/abilities/schema/common';
 
 export {
     CONDITION_SUBJECTS,
@@ -65,6 +66,8 @@ export type Condition =
     | { type: 'notMoved' }
     | { type: 'withThisItem' }
     | { type: 'critical' }
+    | { type: 'scaleAtLeast'; who: ConditionSubject; scale: string; value: number }
+    | { type: 'freeTurn' }
     | { type: 'not'; condition: Condition }
     | { type: 'all'; conditions: Condition[] }
     | { type: 'any'; conditions: Condition[] };
@@ -167,6 +170,13 @@ export const ConditionSchema: z.ZodType<Condition> = z.lazy(() =>
         z.object({ type: z.literal('notMoved') }),
         z.object({ type: z.literal('withThisItem') }),
         z.object({ type: z.literal('critical') }),
+        z.object({
+            type: z.literal('scaleAtLeast'),
+            who: subject,
+            scale: ScaleIdSchema,
+            value: z.number().int().min(-100).max(100),
+        }),
+        z.object({ type: z.literal('freeTurn') }),
         z.object({ type: z.literal('not'), condition: ConditionSchema }),
         z.object({
             type: z.literal('all'),

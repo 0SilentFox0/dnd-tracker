@@ -19,7 +19,9 @@ export type FieldInput =
     | 'escapeDc'
     | 'match'
     | 'condition'
-    | 'saveAbility';
+    | 'saveAbility'
+    /** A scale of the campaign */
+    | 'scale';
 
 export interface FieldMeta {
     name: string;

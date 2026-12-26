@@ -24,7 +24,11 @@ import { ALL_SECTIONS } from '@/lib/utils/rules/section-registry';
 import type { SourceDiff } from '@/types/campaign/campaigns';
 
 // until stage 6: campaign mechanics more than double the schema a model reads
-const { customMechanics: _off, ...AI_RULE_SECTIONS } = ALL_SECTIONS;
+const {
+    customMechanics: _off,
+    scales: _noScales,
+    ...AI_RULE_SECTIONS
+} = ALL_SECTIONS;
 
 const inputOf = (id: string) =>
     id === 'rules.update'

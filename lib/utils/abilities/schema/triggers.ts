@@ -5,6 +5,7 @@ import { SYSTEM_TRIGGER_SCHEMAS } from './system-triggers';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { LIST_LIMITS } from '@/lib/constants/list-limits';
+import { ScaleIdSchema } from '@/lib/utils/abilities/schema/common';
 
 export { isActionScopedTrigger } from './kinds';
 
@@ -70,6 +71,12 @@ export const TriggerSchema = z.discriminatedUnion('event', [
         role: z.enum(['killer', 'killerSide', 'victimSide']),
     }),
     z.object({ event: z.literal('lethalDamage') }),
+    z.object({
+        event: z.literal('checkResolved'),
+        scale: ScaleIdSchema,
+        result: z.enum(['success', 'fail', 'any']),
+        whose: z.enum(['self', 'ally']),
+    }),
     z.object({ event: z.literal('effectExpired') }),
     z.object({
         event: z.literal('spellCast'),

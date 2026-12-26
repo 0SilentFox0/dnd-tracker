@@ -179,6 +179,7 @@ const BASE_DEFAULTS: {
     strikeBack: { usesReaction: true },
     forcedAction: { action: 'flee' },
     breakConcentration: {},
+    changeScale: { scale: 'fatigue', op: 'add', amount: 1 },
     randomOf: {
         options: [
             { kind: 'heal', amount: '1d4' },
@@ -283,6 +284,8 @@ export function newTrigger(event: TriggerEvent): Trigger {
             return { event, role: 'target' };
         case 'healed':
             return { event, role: 'target' };
+        case 'checkResolved':
+            return { event, scale: 'fatigue', result: 'any', whose: 'self' };
         case 'saveResolved':
             return { event, result: 'any', role: 'saver' };
         case 'moved':

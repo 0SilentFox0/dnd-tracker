@@ -46,6 +46,7 @@ const TRIGGERS: Ability['trigger'][] = [
     { event: 'roundEnd' },
     { event: 'turnStart' },
     { event: 'turnEnd' },
+    { event: 'checkResolved', scale: 'courage', result: 'any', whose: 'ally' },
     { event: 'attack', phase: 'after', role: 'attacker' },
     { event: 'attack', phase: 'before', role: 'target', attackKind: 'ranged' },
     { event: 'hit', role: 'attacker', source: 'spell' },

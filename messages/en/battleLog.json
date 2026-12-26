@@ -293,7 +293,9 @@
     "planDeclined": "Plan: declined — {label}",
     "planSkipNoMap": "there is no map on the field",
     "planSkipTerrain": "all cells are unavailable",
-    "planSkipMissing": "not found in reserve: {count}"
+    "planSkipMissing": "not found in reserve: {count}",
+    "scaleChanged": "Scale changed (DM): {name}, {scale} {old} → {new}",
+    "scaleChangedHidden": "Scale changed (DM): {name}"
   },
   "aura": {
     "inZone": "{ability}: in the zone — {who}",

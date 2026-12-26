@@ -11,6 +11,15 @@
         ]
     },
     "open": {
+        "abilityText.log.changeScaleHidden": [
+            "scale"
+        ],
+        "battleLog.dm.scaleChanged": [
+            "scale"
+        ],
+        "abilityText.log.changeScale": [
+            "scale"
+        ],
         "battleLog.damage.rows.levelDiceNotation": [
             "dice"
         ],

@@ -13,6 +13,8 @@ export interface PendingCheck {
     /** Kept only for an ability that may be gone by the time of the roll */
     fallback?: ResolvedAbility;
     effectIndex: number;
+    /** The scale the check belongs to */
+    scale?: string;
     event: AbilityEvent;
     round: number;
     depth: number;
@@ -52,6 +54,12 @@ export interface PendingStrike {
 
 /** An entry of the queue a battle waits on */
 export type PendingEntry = PendingCheck | PendingStrike;
+
+/** A check of a scale that was answered; fires `checkResolved` at the end of the turn */
+export interface SettledCheck {
+    scale: string;
+    result: 'success' | 'fail';
+}
 
 export interface CheckQueueState {
     /** Checks waiting for a person to roll them */

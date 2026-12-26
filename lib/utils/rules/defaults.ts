@@ -35,6 +35,7 @@ export const SECTION_DEFAULTS: SectionDefaults = {
     items: { enabled: false, attunementLimit: 3 },
     spellIngredients: { enabled: false, autoPay: true },
     customMechanics: { list: [] },
+    scales: { list: [] },
 };
 
 export function localizedDefaultAttacks(

@@ -76,6 +76,7 @@ describe('parseRules', () => {
             },
             initiative: { heroMin: 10, heroMax: 16, mode: 'static' },
             customMechanics: { list: [] },
+            scales: { list: [] },
             defaultAttacks: {
                 meleeName: 'Unarmed Strike',
                 rangedName: 'Ranged Attack',

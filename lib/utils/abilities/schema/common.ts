@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { ABILITY_TARGETS, DICE_RE } from './kinds';
+import { ABILITY_TARGETS, DICE_RE, SCALE_ID_RE } from './kinds';
 
 import { CLASS_COLUMN_KEY_RE } from '@/lib/constants/characters/classes';
 import { MAX_DURATION_ROUNDS } from '@/lib/constants/duration';
@@ -16,9 +16,12 @@ export {
     type DamageFilterKind,
     type DamageKind,
     DICE_RE,
+    SCALE_ID_RE,
 } from './kinds';
 
 export const AbilityTargetSchema = z.enum(ABILITY_TARGETS);
+
+export const ScaleIdSchema = z.string().regex(SCALE_ID_RE);
 
 export const FormulaSchema = z.object({
     formula: z.string().min(1).max(MAX_FORMULA_LENGTH),

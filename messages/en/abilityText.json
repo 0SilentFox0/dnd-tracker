@@ -66,7 +66,9 @@
     "checkSuccessHidden": "🎲 {ability}: {name} — success{auto, select, yes { (auto-roll)} other {}}",
     "checkFailHidden": "🎲 {ability}: {name} — failure{auto, select, yes { (auto-roll)} other {}}",
     "checkQueueFull": "{ability}: {name} has too many open checks, the new one is skipped",
-    "extraTurn": "⏩ {ability}: {target} — extra turn"
+    "extraTurn": "⏩ {ability}: {target} — extra turn",
+    "changeScale": "{target}: {scale} {from} → {to}",
+    "changeScaleHidden": "{target}: {scale}"
   },
   "derived": {
     "multiattack": "Multiattack ×{count}",

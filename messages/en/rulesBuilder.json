@@ -99,5 +99,162 @@
       "modulesInBattle": "The set of modules cannot be changed during an active battle",
       "conditionsLimit": "With the conditions that stay there would be more than 50: remove some first"
     }
+  },
+  "scales": {
+    "tabs": {
+      "mechanics": "Mechanics",
+      "scales": "Scales"
+    },
+    "empty": "Pick a scale to set it up.",
+    "ready": "Ready",
+    "yours": "Yours",
+    "noneYet": "You have no scales of your own yet.",
+    "add": "Create a scale",
+    "newName": "New scale",
+    "limit": "No more than {max} scales of your own",
+    "enabled": "Enabled",
+    "enabledAria": "Enable \"{name}\"",
+    "edit": "Edit \"{name}\"",
+    "delete": "Delete scale",
+    "deleteTitle": "Delete \"{name}\"?",
+    "deleteHint": "The numbers of the heroes are not erased: they come back if a scale with the same identifier appears again.",
+    "restore": "Restore the standard \"{name}\"",
+    "restoreTitle": "Restore the standard \"{name}\"? Your changes will be lost.",
+    "templates": {
+      "fatigue": "Fatigue",
+      "psyche": "Psyche",
+      "disease": "Disease",
+      "blank": "Blank"
+    },
+    "templateHints": {
+      "fatigue": "From 0 to 6, kept between battles, drops after a long rest",
+      "psyche": "From 0 to 10, thresholds from below: the lower, the worse",
+      "disease": "From 0 to 5, grows every day",
+      "blank": "Build from scratch"
+    },
+    "starters": {
+      "fatigue": {
+        "name": "Fatigue",
+        "description": "Builds up from blows and hard work.",
+        "thresholds": {
+          "tired": "Tired"
+        }
+      },
+      "psyche": {
+        "name": "Psyche",
+        "description": "Peace of mind: the lower, the worse.",
+        "thresholds": {
+          "shaken": "Shaken",
+          "edge": "On the edge"
+        }
+      },
+      "disease": {
+        "name": "Disease",
+        "description": "Gets worse with every day without treatment.",
+        "thresholds": {
+          "ill": "Ill",
+          "grave": "Gravely ill"
+        }
+      }
+    },
+    "editor": {
+      "name": "Name",
+      "namePlaceholder": "E.g. Fatigue",
+      "description": "Description",
+      "descriptionPlaceholder": "What this number means",
+      "color": "Color",
+      "colorOption": "Color {n}",
+      "appliesTo": "Who it applies to",
+      "appliesToOptions": {
+        "all": "Everyone",
+        "heroes": "Heroes",
+        "units": "Creatures"
+      },
+      "min": "Minimum",
+      "max": "Maximum",
+      "start": "Starting value",
+      "startHint": "For those who have no value of their own",
+      "visibleTo": "Who sees the number",
+      "visibilityOptions": {
+        "all": "Everyone",
+        "allies": "Allies",
+        "dm": "DM only"
+      },
+      "visibilityHints": {
+        "all": "Players see the number of enemies too",
+        "allies": "Players do not see the number of enemies",
+        "dm": "Players do not see the number even on their own hero"
+      },
+      "keep": "Between battles",
+      "keepOptions": {
+        "battle": "Starts over every battle",
+        "always": "Is kept"
+      },
+      "keepHints": {
+        "battle": "Every battle begins with the starting value",
+        "always": "The number carries over between battles and shows on the hero sheet"
+      },
+      "fear": "Fear",
+      "fearHint": "Negative changes do not affect those immune to fear"
+    },
+    "recovery": {
+      "title": "Recovery outside battle",
+      "add": "Add recovery",
+      "remove": "Remove",
+      "empty": "Does not recover",
+      "on": "When",
+      "onOptions": {
+        "shortRest": "Short rest",
+        "longRest": "Long rest",
+        "session": "New session",
+        "day": "New day",
+        "battleEnd": "End of battle"
+      },
+      "to": "What happens",
+      "toOptions": {
+        "start": "Returns to the starting value",
+        "add": "Changes by"
+      },
+      "amount": "By how much",
+      "restUnavailable": "These rules have no rests: turn on \"Keep resources between battles\""
+    },
+    "thresholds": {
+      "title": "Thresholds",
+      "add": "Add threshold",
+      "remove": "Remove threshold",
+      "empty": "No thresholds yet.",
+      "hint": "While the number is within a threshold, the participant has these effects. All met thresholds apply at once.",
+      "limit": "No more than {max} thresholds",
+      "name": "Threshold name",
+      "namePlaceholder": "E.g. Tired",
+      "newName": "New threshold",
+      "when": "When",
+      "whenOptions": {
+        "atLeast": "At least",
+        "atMost": "At most"
+      },
+      "value": "Value",
+      "effects": "Effects",
+      "addEffect": "Add effect",
+      "removeEffect": "Remove effect",
+      "statHint": "A threshold does not change max HP, initiative or ability scores: they are counted only when a battle starts"
+    },
+    "preview": {
+      "title": "How it works",
+      "current": "Value",
+      "barAria": "{name}: {value} of {max}",
+      "thresholdsActive": "Active thresholds: {names}",
+      "noThreshold": "No threshold is active.",
+      "check": "Check",
+      "noCheck": "This scale has no checks.",
+      "again": "Roll again"
+    },
+    "conflicts": {
+      "unknownScale": "Something refers to a scale that does not exist",
+      "disabledScale": "Something refers to the disabled scale \"{name}\": the effect will not work",
+      "nothingChanges": "Nothing changes the scale \"{name}\"",
+      "thresholdOutOfRange": "Threshold \"{threshold}\" of the scale \"{name}\" is outside the bounds",
+      "courageExtraTurn": "\"{name}\" together with another extra turn: a participant may act twice"
+    }
   }
 }

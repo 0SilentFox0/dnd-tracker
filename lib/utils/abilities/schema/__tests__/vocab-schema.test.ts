@@ -97,6 +97,7 @@ describe('ability schema with module vocab', () => {
             'actionsPerTurn',
             'savingThrow',
             'checkBonus',
+            'scale',
         ]);
         expect(TIMED_STATS).toContain('wfrpWs');
         expect(STAT_KEYS).toContain('morale');

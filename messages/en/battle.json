@@ -571,6 +571,21 @@
     "strikeAt": "Strike back at {name}",
     "strikeDie": "Attack roll (d{sides})",
     "strikeSecond": "Second die (advantage or disadvantage)",
-    "strikeDamage": "Damage (counted only on a hit)"
+    "strikeDamage": "Damage (counted only on a hit)",
+    "scaleTitle": "Check: {scale}",
+    "scaleFormula": "Bonus: {formula}",
+    "lucky": "Winning faces: {faces}",
+    "extraTitle": "Extra turn",
+    "extraText": "{name} gets an extra turn at the end of the round",
+    "haltTitle": "Turn lost",
+    "haltText": "{name} loses the turn",
+    "toBattle": "To the battle"
+  },
+  "scales": {
+    "title": "Scales",
+    "badge": "{name} {value}",
+    "value": "{value} of {max}",
+    "thresholds": "Thresholds: {names}",
+    "deleted": "Scale deleted"
   }
 }

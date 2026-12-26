@@ -14,6 +14,12 @@ import {
     ownMechanics,
 } from '@/lib/utils/rules/mechanics/custom-mechanics';
 import { READY_MECHANIC_IDS } from '@/lib/utils/rules/mechanics/ready/ids';
+import { READY_SCALE_IDS } from '@/lib/utils/rules/scales/ready/ids';
+import {
+    MAX_SCALES,
+    ownScales,
+    ScaleSchema,
+} from '@/lib/utils/rules/scales/schema';
 import { RULE_SYSTEM_KEYS } from '@/lib/utils/rules/systems/meta';
 
 export const INITIATIVE_ORDER_MESSAGE = 'rules.validation.initiativeOrder';
@@ -32,6 +38,10 @@ const hasUniqueMarks = (list: readonly { id: string; ready?: string }[]) => {
         new Set(marks).size === marks.length
     );
 };
+
+const SCALE_LIMIT_MESSAGE = 'rules.validation.scaleLimit';
+
+export const SCALE_IDS_MESSAGE = 'rules.validation.scaleIds';
 
 export const UNKNOWN_SYSTEM_MESSAGE = 'rules.validation.unknownSystem';
 
@@ -112,6 +122,21 @@ export const sectionSchemas = {
         seeded: z
             .array(z.enum(READY_MECHANIC_IDS))
             .max(READY_MECHANIC_IDS.length)
+            .optional(),
+    }),
+    scales: z.strictObject({
+        // on the item, so a stored list with a repeated id is salvaged instead of dropped
+        list: z
+            .array(ScaleSchema)
+            .max(MAX_SCALES + READY_SCALE_IDS.length)
+            .refine((list) => ownScales(list).length <= MAX_SCALES, {
+                message: SCALE_LIMIT_MESSAGE,
+            })
+            .refine(hasUniqueMarks, { message: SCALE_IDS_MESSAGE }),
+        /** Ready scales the campaign already got: a deleted one does not come back */
+        seeded: z
+            .array(z.enum(READY_SCALE_IDS))
+            .max(READY_SCALE_IDS.length)
             .optional(),
     }),
     spellIngredients: z.strictObject({

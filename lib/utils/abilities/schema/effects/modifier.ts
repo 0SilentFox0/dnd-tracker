@@ -5,7 +5,10 @@ import { LinkedToConditionSchema } from './state';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { LIST_LIMITS } from '@/lib/constants/list-limits';
-import { FlatSchema } from '@/lib/utils/abilities/schema/common';
+import {
+    FlatSchema,
+    ScaleIdSchema,
+} from '@/lib/utils/abilities/schema/common';
 import {
     ATTACK_KINDS,
     DAMAGE_FILTER_KINDS,
@@ -41,6 +44,8 @@ export const ModifyStatSchema = z
     .object({
         kind: z.literal('modifyStat'),
         stat: z.enum(STAT_KEYS),
+        /** Which scale; only for `stat: 'scale'` */
+        scale: ScaleIdSchema.optional(),
         flat: FlatSchema.optional(),
         percent: FlatSchema.optional(),
         atLeast: z.number().int().min(1).max(120).optional(),
@@ -84,6 +89,10 @@ export const ModifyStatSchema = z
             (ROLL_STATS as readonly string[]).includes(e.stat),
         { message: 'abilities.validation.rollStat', path: ['roll'] }
     )
+    .refine((e) => e.stat !== 'scale' || e.scale !== undefined, {
+        message: 'abilities.validation.scaleRequired',
+        path: ['scale'],
+    })
     .refine(
         (e) =>
             e.stat === 'checkBonus' ||

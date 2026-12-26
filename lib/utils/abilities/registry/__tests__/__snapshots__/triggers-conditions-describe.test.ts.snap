@@ -63,6 +63,14 @@ exports[`describeCondition > pins uk text 1`] = `
     "атака цим предметом",
   ],
   [
+    "scaleAtLeast",
+    "я: шкала fatigue ≥ 3",
+  ],
+  [
+    "freeTurn",
+    "хід не втрачено й учасник ходить сам",
+  ],
+  [
     "not",
     "НЕ (ціль мертва)",
   ],

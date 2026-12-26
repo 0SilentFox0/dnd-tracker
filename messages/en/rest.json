@@ -52,7 +52,9 @@
     "chargeSpent": "{name}: spent",
     "sin": "Sin",
     "fortune": "Fortune",
-    "fate": "Fate"
+    "fate": "Fate",
+    "scales": "Scales",
+    "scalesDmOnly": "Only the DM changes scales"
   },
   "sheetRoll": {
     "roll": "Roll",
@@ -153,7 +155,9 @@
     "careerReverted": "↩ Career change undone, back to: {name}",
     "careerRevertedNoName": "↩ Career change undone",
     "careerAdvance": "🧭 Career tier reached: {tier}",
-    "advanceUndo": "↩ Advance undone: {key} {to} → {from} (+{cost} XP)"
+    "advanceUndo": "↩ Advance undone: {key} {to} → {from} (+{cost} XP)",
+    "scaleEdit": "The DM changed {scale}: {from} → {to}",
+    "scaleRecovery": "Scale {scale} recovered: {from} → {to}"
   },
   "clock": {
     "badge": "Day {day}, {time}",

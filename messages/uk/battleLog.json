@@ -293,7 +293,9 @@
     "planDeclined": "План: пропущено — {label}",
     "planSkipNoMap": "на полі немає карти",
     "planSkipTerrain": "усі клітинки недоступні",
-    "planSkipMissing": "не знайдено в резерві: {count}"
+    "planSkipMissing": "не знайдено в резерві: {count}",
+    "scaleChanged": "Зміна шкали (DM): {name}, {scale} {old} → {new}",
+    "scaleChangedHidden": "Зміна шкали (DM): {name}"
   },
   "aura": {
     "inZone": "{ability}: у зоні — {who}",

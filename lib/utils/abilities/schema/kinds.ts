@@ -13,6 +13,8 @@ import {
 
 export const DICE_RE = DICE_PATTERN;
 
+export const SCALE_ID_RE = /^[a-z][a-z0-9_]{0,23}$/;
+
 export const SAVE_SOURCE_TAGS = ['breath', 'concentration'] as const;
 
 export const FORCED_ACTIONS = [
@@ -142,6 +144,7 @@ export const BAKED_STATS = [
     'minTargets',
     'maxTargets',
     'spellSlots',
+    'scale',
     ...ABILITY_KEYS,
 ] as const;
 
@@ -157,6 +160,7 @@ export const TIMED_STATS = [
     'actionsPerTurn',
     'savingThrow',
     'checkBonus',
+    'scale',
 ] as const;
 
 export const CONDITION_KEYS = [
@@ -222,13 +226,19 @@ export function isStaticEffect(e: Effect): e is StaticEffect {
     );
 }
 
+const CORE_STAT_FLAGS: Partial<Record<string, readonly string[]>> = {
+    scale: ['areaOk', 'needsDuration'],
+};
+
 export const statFlag = (
     stat: string,
     flag: Exclude<
         keyof VocabEntry<'abilityStats'>,
         'id' | 'defaultValue'
     >
-): boolean => moduleVocab('abilityStats').some((e) => e.id === stat && e[flag]);
+): boolean =>
+    !!CORE_STAT_FLAGS[stat]?.includes(flag) ||
+    moduleVocab('abilityStats').some((e) => e.id === stat && e[flag]);
 
 export function isBakedStat(stat: StatKey): boolean {
     return (BAKED_STATS as readonly string[]).includes(stat);

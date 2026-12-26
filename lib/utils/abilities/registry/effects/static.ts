@@ -203,6 +203,11 @@ export const modifyStatFields: readonly FieldMeta[] = [
         input: 'select',
         options: STAT_KEYS.map((value) => ({ value })),
     },
+    {
+        name: 'scale',
+        input: 'scale',
+        visibleWhen: (e) => e.stat === 'scale',
+    },
     ...VALUE_FIELDS,
     { name: 'linkedToCondition', input: 'toggle', optional: true },
     {
@@ -304,7 +309,7 @@ export function describeModifyStat(
             }),
         ];
 
-    const scope = [e.skill, e.checkAbility].filter(Boolean).join(', ');
+    const scope = [e.skill, e.checkAbility, e.scale].filter(Boolean).join(', ');
 
     return [
         seg('summary.effects.stat', {

@@ -21,7 +21,8 @@ export type CoreAbilitySourceType =
     | 'class'
     | 'feat'
     | 'effect'
-    | 'mechanic';
+    | 'mechanic'
+    | 'scale';
 
 export interface AbilitySource {
     type: CoreAbilitySourceType | ModuleVocabId<'abilitySources'>;
@@ -154,6 +155,12 @@ export type AbilityEvent =
           damage?: number;
       }
     | { type: 'moraleCheck'; actorId: string; result: 'success' | 'fail' }
+    | {
+          type: 'checkResolved';
+          actorId: string;
+          scale: string;
+          result: 'success' | 'fail';
+      }
     | {
           type: 'bonusAction';
           actorId: string;

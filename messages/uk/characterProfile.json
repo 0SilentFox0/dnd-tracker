@@ -371,5 +371,13 @@
     "detail": "Кубики {dice} · бонус {flat}",
     "critLabel": "Критичне влучання",
     "rollCrit": "Кинути критичну шкоду: {name}"
+  },
+  "scales": {
+    "title": "ШКАЛИ",
+    "value": "{value} з {max}",
+    "start": "Щобою починається з {value}",
+    "thresholds": "Пороги: {names}",
+    "hidden": "Приховано ДМом",
+    "rowAria": "{name}: {value} з {max}"
   }
 }

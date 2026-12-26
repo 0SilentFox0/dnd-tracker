@@ -441,5 +441,12 @@
     "brush": "Пензель",
     "done": "Готово",
     "esc": "Esc — вийти"
+  },
+  "scales": {
+    "title": "Шкали",
+    "decrease": "Зменшити: {name}",
+    "increase": "Збільшити: {name}",
+    "input": "Значення: {name}",
+    "apply": "Застосувати"
   }
 }

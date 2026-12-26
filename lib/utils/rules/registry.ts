@@ -17,6 +17,7 @@ export const MECHANIC_REGISTRY = {
     // <systems:generated>
     defaultAttacks: true,
     customMechanics: true,
+    scales: true,
     spellIngredients: true,
     outOfCombat: true,
     encounters: true,

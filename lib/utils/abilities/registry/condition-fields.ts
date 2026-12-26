@@ -136,6 +136,14 @@ export const CONDITION_REGISTRY: Record<
     notMoved: { fields: [] },
     withThisItem: { fields: [] },
     critical: { fields: [] },
+    scaleAtLeast: {
+        fields: [
+            WHO,
+            { name: 'scale', input: 'scale' },
+            { name: 'value', input: 'number' },
+        ],
+    },
+    freeTurn: { fields: [] },
     not: { fields: [{ name: 'condition', input: 'effects' }] },
     all: { fields: [{ name: 'conditions', input: 'effects' }] },
     any: { fields: [{ name: 'conditions', input: 'effects' }] },

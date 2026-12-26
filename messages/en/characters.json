@@ -80,6 +80,10 @@
       "skillChoiceAny": "Choose any {count, plural, one {# skill} other {# skills}}",
       "level": "Level",
       "fromLevelHint": "A subclass is chosen from level {level}; the field is disabled until then."
+    },
+    "scales": {
+      "title": "Scales",
+      "hint": "The starting value of the hero. Empty means the value of the scale ({start})."
     }
   },
   "stats": {

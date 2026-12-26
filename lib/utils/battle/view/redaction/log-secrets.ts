@@ -30,6 +30,14 @@ const CORE_SECRETS: readonly LogSecret[] = [
         ...own('battleLog.dm.hpChanged', 'name', 'old', 'new'),
         as: 'battleLog.dm.hpChangedHidden',
     },
+    {
+        ...own('battleLog.dm.scaleChanged', 'name', 'old', 'new'),
+        as: 'battleLog.dm.scaleChangedHidden',
+    },
+    {
+        ...own('abilityText.log.changeScale', 'target', 'from', 'to'),
+        as: 'abilityText.log.changeScaleHidden',
+    },
     own('battleLog.dm.revived', 'name', 'hp'),
     own('battleLog.summon.banish', 'name', 'hp', 'max'),
     own('battleLog.turn.hotTemp', 'name', 'heal'),
