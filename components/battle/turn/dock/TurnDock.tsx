@@ -7,7 +7,10 @@ import { HeroExtras } from './HeroExtras';
 
 import { CheckRollDialog } from '@/components/battle/overlays/CheckRollDialog';
 import { PromptBoundary } from '@/components/battle/scene/BattleBoundaries';
-import { useHudSlotTargets } from '@/components/battle/scene/layout/grid/hud-slot-context';
+import {
+    HudSlotContext,
+    useHudSlotTargets,
+} from '@/components/battle/scene/layout/grid/hud-slot-context';
 import {
     SceneSlotsContext,
     useSceneSlot,
@@ -36,7 +39,7 @@ export function TurnDock() {
     );
 
     return (
-        <>
+        <HudSlotContext value={targets?.turn ?? null}>
             <PromptBoundary>
                 <SceneSlotsContext value={rollSlots}>
                     <CheckRollDialog />
@@ -59,6 +62,6 @@ export function TurnDock() {
                 ) : (
                     current && <DockWaiting name={current.basicInfo.name} />
                 ))}
-        </>
+        </HudSlotContext>
     );
 }

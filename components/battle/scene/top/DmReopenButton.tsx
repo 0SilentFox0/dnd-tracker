@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 
+import { useHudPanels } from '@/components/battle/scene/layout/grid/hud-slot-context';
 import { HUD_TOP_TILE, HudIconButton } from '@/components/hud';
 import { actionIcon } from '@/components/hud/icons/battle';
 import {
@@ -32,9 +33,14 @@ export function DmReopenButton({
 
     const dmBlock = useHudBlock('dm');
 
+    const panels = useHudPanels();
+
+    // in the grid a panel without a place opens from here like a drawer
+    const unplaced = !!panels?.listed.includes('dm');
+
     const hidden = phone
         ? phoneDrawer.open && !covered
-        : !covered && !dmBlock.collapsed;
+        : !unplaced && !covered && !dmBlock.collapsed;
 
     if (!isDM || readOnly || (!phone && dmBlock.allHidden)) return null;
 
@@ -51,7 +57,11 @@ export function DmReopenButton({
                 if (covered) onReveal?.();
 
                 if (phone) phoneDrawer.setOpen(true);
-                else if (dmBlock.collapsed) dmBlock.toggle();
+                else {
+                    if (unplaced) panels?.open('dm');
+
+                    if (dmBlock.collapsed) dmBlock.toggle();
+                }
             }}
             className={cn(
                 HUD_TOP_TILE,

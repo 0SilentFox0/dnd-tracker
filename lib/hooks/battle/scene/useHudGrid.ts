@@ -73,6 +73,8 @@ function gridFor(
     return {
         hud,
         panels: [...hud.folded, ...off],
+        // music switched off still plays and asks for a tap when it must
+        audioOff: viewer === 'player' && blocks.audio === null,
         overlay: { x: (box.w - w) / 2, y: (box.h - h) / 2, w, h },
         check: checkSpot(hud.placed.dock?.px ?? eye, [...rects, eye], box),
         sheet: sheetInsets(fixed, box),

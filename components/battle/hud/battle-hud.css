@@ -309,11 +309,12 @@ html[data-palette="parchment"] .hud-glass {
 
 
 
-@media (max-width: 1399.98px) { .hud-ribbon-slots { display: none; } }
+/* the grid sizes the ribbon by its block instead */
+@media (max-width: 1399.98px) { .hud-ribbon-slots:not([data-hud-grid] *) { display: none; } }
 
-@media (max-width: 1339.98px) { .hud-ribbon-cards > :nth-child(n+4) { display: none; } }
+@media (max-width: 1339.98px) { .hud-ribbon-cards:not([data-hud-grid] *) > :nth-child(n+4) { display: none; } }
 
-@media (max-width: 1239.98px) { .hud-ribbon { display: none; } }
+@media (max-width: 1239.98px) { .hud-ribbon:not([data-hud-grid] *) { display: none; } }
 
 /* action dock */
 .hud-dock { position: relative; display: flex; align-items: center; justify-content: flex-end; }

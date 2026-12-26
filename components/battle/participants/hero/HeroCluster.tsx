@@ -7,6 +7,10 @@ import { RecommendedSpells } from './RecommendedSpells';
 import { SpellSlotRow } from './SpellSlotRow';
 
 import { TurnTimerBar } from '@/components/battle/hud';
+import {
+    useHudSlot,
+    useHudSlotTargets,
+} from '@/components/battle/scene/layout/grid/hud-slot-context';
 import { HUD_FRAME_PANEL } from '@/components/hud';
 import {
     useBattleSceneData,
@@ -35,14 +39,23 @@ export const HeroCluster = memo(function HeroCluster({
 
     const { collapsed } = useHudBlock('hero');
 
-    const small = phone || collapsed;
+    // the grid sizes the cluster by its block, not by the window
+    const width = useHudSlot()?.px.w;
+
+    const timerElsewhere = !!useHudSlotTargets()?.timer;
+
+    const small = phone || collapsed || (!!width && width < 160);
 
     const spells = useBattleSpellLibrary(hero, {
         isOpen: !small && !viewer.readOnly,
         free: false,
     });
 
-    const showRibbon = !small && !viewer.readOnly && spells.length > 0;
+    const showRibbon =
+        !small &&
+        !viewer.readOnly &&
+        spells.length > 0 &&
+        (!width || width >= 500);
 
     const slots = useMemo(
         () => (showRibbon ? heroSlotViews(hero) : []),
@@ -61,12 +74,17 @@ export const HeroCluster = memo(function HeroCluster({
         >
             <div className="flex flex-col">
                 <HeroMedallion hero={hero} small={small} />
-                <div className="px-3 empty:hidden">
-                    <TurnTimerBar />
-                </div>
+                {!timerElsewhere && (
+                    <div className="px-3 empty:hidden">
+                        <TurnTimerBar />
+                    </div>
+                )}
             </div>
             {showRibbon && (
-                <div className="hud-ribbon">
+                <div
+                    className="hud-ribbon"
+                    data-tight={(!!width && width < 700) || undefined}
+                >
                     <div
                         aria-hidden
                         className={`${HUD_FRAME_PANEL} hud-ribbon-frame`}
@@ -78,12 +96,16 @@ export const HeroCluster = memo(function HeroCluster({
                             actionLeft={!hero.actionFlags.hasUsedAction}
                         />
                     )}
-                    <SpellSlotRow
-                        slots={slots}
-                        selected={level}
-                        onSelect={(next) => setPicked({ heroId, level: next })}
-                        layout="column"
-                    />
+                    {(!width || width >= 700) && (
+                        <SpellSlotRow
+                            slots={slots}
+                            selected={level}
+                            onSelect={(next) =>
+                                setPicked({ heroId, level: next })
+                            }
+                            layout="column"
+                        />
+                    )}
                 </div>
             )}
         </div>

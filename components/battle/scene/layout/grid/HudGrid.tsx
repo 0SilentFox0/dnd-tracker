@@ -1,9 +1,10 @@
 'use client';
 
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { FoldedPanels } from './FoldedPanels';
+import { HudPanelsContext } from './hud-slot-context';
 import { HudSlot } from './HudSlot';
 
 import '@/components/battle/hud/hud-grid.css';
@@ -41,7 +42,13 @@ export function HudGrid({
 
     const { check, overlay } = grid;
 
+    const panels = useMemo(
+        () => ({ listed: grid.panels, open: setPicked }),
+        [grid.panels]
+    );
+
     return (
+        <HudPanelsContext value={panels}>
         <div data-hud-grid="">
             {IDS.map((id) => {
                 const at = grid.hud.placed[id];
@@ -93,5 +100,6 @@ export function HudGrid({
                 }}
             />
         </div>
+        </HudPanelsContext>
     );
 }

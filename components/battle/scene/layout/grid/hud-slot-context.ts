@@ -2,7 +2,7 @@
 
 import { createContext, useContext } from 'react';
 
-import type { HudSize } from '@/types/battle/interface';
+import type { HudBlockId, HudSize } from '@/types/battle/interface';
 
 export interface HudSlotValue {
     side: 'left' | 'right' | 'top' | 'bottom';
@@ -26,6 +26,10 @@ export interface HudSlotTargets {
     palette?: HudHost | null;
     dm?: HudHost | null;
     check?: HTMLElement | null;
+    /** the box of the turn block: its content is portaled from outside the slot */
+    turn?: HudSlotValue | null;
+    /** the timer has a block of its own */
+    timer?: boolean;
 }
 
 export type HudHostId = 'tools' | 'palette' | 'dm';
@@ -33,3 +37,13 @@ export type HudHostId = 'tools' | 'palette' | 'dm';
 export const HudSlotTargetsContext = createContext<HudSlotTargets | null>(null);
 
 export const useHudSlotTargets = () => useContext(HudSlotTargetsContext);
+
+export interface HudPanels {
+    /** blocks without a place that open from the menu */
+    listed: readonly HudBlockId[];
+    open: (id: HudBlockId) => void;
+}
+
+export const HudPanelsContext = createContext<HudPanels | null>(null);
+
+export const useHudPanels = () => useContext(HudPanelsContext);

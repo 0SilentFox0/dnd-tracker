@@ -5,12 +5,18 @@ import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 
 import { DialogBoundary, MapBoundary } from '../BattleBoundaries';
+import { AudioBlock } from './grid/AudioBlock';
 import {
     type HudHost,
     HudSlotTargetsContext,
+    type HudSlotValue,
 } from './grid/hud-slot-context';
 import { HudGrid } from './grid/HudGrid';
+import { LogBlock } from './grid/LogBlock';
+import { PartyBlock } from './grid/PartyBlock';
+import { PublishSlot } from './grid/PublishSlot';
 import { SlotHost } from './grid/SlotHost';
+import { TimerBlock } from './grid/TimerBlock';
 import { BattleCallBlock } from './BattleCallBlock';
 import { BattleTopBar } from './BattleTopBar';
 import { HudBlock, HudRestoreButton } from './HudBlock';
@@ -33,6 +39,8 @@ import { ParticipantList } from '@/components/battle/participants/ParticipantLis
 import { TurnDock } from '@/components/battle/turn/dock/TurnDock';
 import { ParticipantSide } from '@/lib/constants/battle';
 import {
+    type SceneDrawerKey,
+    toggleHudBlock,
     useBattleSceneChrome,
     useBattleSceneData,
     useBattleSceneIntents,
@@ -108,12 +116,14 @@ function useSlotTargets() {
 
     const [check, setCheck] = useState<HTMLDivElement | null>(null);
 
+    const [turn, setTurn] = useState<HudSlotValue | null>(null);
+
     const targets = useMemo(
-        () => ({ tools, palette, dm, check }),
-        [tools, palette, dm, check]
+        () => ({ tools, palette, dm, check, turn }),
+        [tools, palette, dm, check, turn]
     );
 
-    return { targets, setTools, setPalette, setDm, setCheck };
+    return { targets, setTools, setPalette, setDm, setCheck, setTurn };
 }
 
 function DesktopActionColumn({
@@ -210,7 +220,22 @@ export const DesktopBattleLayout = memo(function DesktopBattleLayout({
         onMap
     );
 
-    const { targets, setTools, setPalette, setDm, setCheck } = useSlotTargets();
+    const { targets, setTools, setPalette, setDm, setCheck, setTurn } =
+        useSlotTargets();
+
+    const gridTargets = useMemo(
+        () => grid && { ...targets, timer: !!grid.hud.placed.timer },
+        [targets, grid]
+    );
+
+    // a log that has a block of its own folds instead of opening the sheet
+    const menuDrawers = grid?.hud.placed.log
+        ? {
+              ...drawers,
+              toggle: (key: SceneDrawerKey) =>
+                  key === 'log' ? toggleHudBlock('log') : drawers.toggle(key),
+          }
+        : drawers;
 
     const tBlocks = useTranslations('battleInterface.blocks');
 
@@ -221,7 +246,7 @@ export const DesktopBattleLayout = memo(function DesktopBattleLayout({
                 ref={topButtonsRef}
                 className="pointer-events-auto flex gap-1.5"
                 settings={{ view: { mode: viewMode, set: setViewMode } }}
-                drawers={drawers}
+                drawers={menuDrawers}
             />
         ),
         initiative: (
@@ -250,6 +275,7 @@ export const DesktopBattleLayout = memo(function DesktopBattleLayout({
         ),
         dock: (
             <div className="pointer-events-none flex w-full flex-col items-end gap-2">
+                <PublishSlot bind={setTurn} />
                 <div
                     ref={setResultSlot}
                     className="pointer-events-auto w-[min(370px,100%)] empty:hidden"
@@ -269,11 +295,10 @@ export const DesktopBattleLayout = memo(function DesktopBattleLayout({
                 </HudBlock>
             </div>
         ),
-        audio: !dmActive && (
-            <div className="pointer-events-auto flex justify-end empty:hidden">
-                <AudioDock placement="corner" />
-            </div>
-        ),
+        audio: !dmActive && <AudioBlock />,
+        timer: <TimerBlock />,
+        party: <PartyBlock />,
+        log: <LogBlock />,
         tools: <SlotHost bind={setTools} />,
         palette: <SlotHost bind={setPalette} />,
         dm: dmActive && <SlotHost bind={setDm} />,
@@ -282,7 +307,7 @@ export const DesktopBattleLayout = memo(function DesktopBattleLayout({
 
     return (
         <SceneProviders slots={slots} resultSlot={resultSlot}>
-            <HudSlotTargetsContext value={grid ? targets : null}>
+            <HudSlotTargetsContext value={gridTargets}>
             <div
                 ref={rootRef}
                 style={
@@ -372,6 +397,7 @@ export const DesktopBattleLayout = memo(function DesktopBattleLayout({
                             showAudio={!dmActive}
                         />
                     )}
+                    {grid?.audioOff && <AudioDock placement="standby" />}
                     {grid && gridBlocks && (
                         <HudGrid
                             grid={grid}

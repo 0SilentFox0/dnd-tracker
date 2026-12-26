@@ -86,11 +86,22 @@ const dockCells = (
         : []),
 ];
 
+const Folded = ({ end, children }: { end: ReactNode; children: ReactNode }) =>
+    end ? (
+        <div className="flex flex-col items-end">
+            {end}
+            {children}
+        </div>
+    ) : (
+        children
+    );
+
 export function DockPlate({
     status,
     economy,
     move,
     compact,
+    keepEnd,
     on,
     panel,
 }: {
@@ -98,6 +109,8 @@ export function DockPlate({
     economy: { bonusAction: boolean; reaction: boolean };
     move?: { used: number; max: number };
     compact: boolean;
+    /** the folded dock still ends the turn */
+    keepEnd?: boolean;
     on: DockActions;
     panel?: DockPanel;
 }) {
@@ -143,6 +156,18 @@ export function DockPlate({
         actionsButton
     );
 
+    const endButton = (
+        <HudButton
+            type="button"
+            onClick={on.end}
+            data-exhausted={exhausted || undefined}
+            className={`${HUD_FRAME_NEXT} hud-dock-end hud-sc tracking-[.06em]`}
+        >
+            <Flag aria-hidden />
+            {t('endTurn')}
+        </HudButton>
+    );
+
     return (
         <div
             className="hud-dock"
@@ -150,27 +175,21 @@ export function DockPlate({
             data-compact={compact || undefined}
         >
             {compact ? (
-                <div className={`${HUD_FRAME_DOCK} hud-dock-mini`}>
-                    {cells.map((c) => (
-                        <u
-                            key={c.key}
-                            data-spent={c.spent || undefined}
-                            title={c.label}
-                        />
-                    ))}
-                    {move && <b>{left}</b>}
-                </div>
+                <Folded end={keepEnd && endButton}>
+                    <div className={`${HUD_FRAME_DOCK} hud-dock-mini`}>
+                        {cells.map((c) => (
+                            <u
+                                key={c.key}
+                                data-spent={c.spent || undefined}
+                                title={c.label}
+                            />
+                        ))}
+                        {move && <b>{left}</b>}
+                    </div>
+                </Folded>
             ) : (
                 <div className="flex flex-col items-end">
-                    <HudButton
-                        type="button"
-                        onClick={on.end}
-                        data-exhausted={exhausted || undefined}
-                        className={`${HUD_FRAME_NEXT} hud-dock-end hud-sc tracking-[.06em]`}
-                    >
-                        <Flag aria-hidden />
-                        {t('endTurn')}
-                    </HudButton>
+                    {endButton}
                     <div className={`${HUD_FRAME_DOCK} hud-dock-plate`}>
                         {cells.map(({ key, ...cell }) => (
                             <DockCell

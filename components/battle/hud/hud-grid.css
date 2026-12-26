@@ -15,3 +15,10 @@
 [data-hud-grid] [data-hud-block="initiative"] > button[aria-expanded="true"] { position: absolute; top: 0; right: 0; width: 1.75rem; height: 1.75rem; }
 
 [data-hud-check] { position: absolute; z-index: 30; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-end; pointer-events: none; }
+
+[data-hud-grid] .hud-ribbon[data-tight] .hud-ribbon-cards > :nth-child(n+4) { display: none; }
+
+[data-hud-grid] [data-slot="action-dock"][data-tight] :is(.hud-dock-label, .hud-dock-move-head > span) { display: none; }
+[data-hud-grid] [data-slot="action-dock"][data-tight] .hud-dock-cell { width: 38px; }
+
+[data-hud-grid] [data-hud-call] .call-frame { width: auto; height: auto; flex: 1 1 8rem; aspect-ratio: 16 / 9; }

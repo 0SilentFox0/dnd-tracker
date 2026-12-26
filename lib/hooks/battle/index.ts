@@ -206,6 +206,7 @@ export { useDesktopHud } from '@/lib/hooks/battle/scene/hud/useDesktopHud';
 export {
     type HudBlockKey,
     toggleHudAll,
+    toggleHudBlock,
     useHudAllHidden,
     useHudBlock,
     useHudHotkey,
