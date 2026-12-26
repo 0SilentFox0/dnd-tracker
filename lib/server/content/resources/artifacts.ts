@@ -126,7 +126,7 @@ export const artifactsResource = defineResource<
     schemas: { create: createArtifactSchema, update: patchArtifactSchema },
     errors: [422],
     maxBodyBytes: BODY_LIMITS.inlineImage,
-    access: { list: 'member', item: 'dm' },
+    access: { list: 'dm', item: 'dm' },
     invalidates: [],
     notFound: API_ERRORS.NOT_FOUND,
     list: (actor, query) =>

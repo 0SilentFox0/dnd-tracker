@@ -66,7 +66,7 @@ export const artifactSetsResource = defineResource<
     },
     errors: [422],
     maxBodyBytes: BODY_LIMITS.inlineImage,
-    access: { list: 'member', item: 'member' },
+    access: { list: 'dm', item: 'dm' },
     invalidates: [],
     notFound: API_ERRORS.NOT_FOUND,
     list: (actor) => listArtifactSets(actor.campaignId),

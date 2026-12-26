@@ -49,6 +49,8 @@ export interface SystemDrafts {
         campaignId: string;
         rules: Ruleset;
     }): Promise<(draft: { classes: unknown }) => StartingKit | null>;
+    /** Slugs a starting package may offer; a player sees the art of these and of common gear only */
+    kitArtifacts?(campaignId: string): Promise<string[]>;
     /** `initial` of the system's `DraftForm` for a pending draft; a `creation` system edits the identity only */
     editInitial?(row: DraftEditRow, rules: Ruleset): Promise<unknown>;
 }
