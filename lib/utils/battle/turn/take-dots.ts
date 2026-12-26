@@ -75,14 +75,13 @@ export function takeDots(
         round,
         map,
         crit: undefined,
-        actorId: dot.sourceId,
     });
 
     return {
         participant: taken.participant,
         participants: taken.participants,
         messages: [...dot.damageMessages, ...taken.messages],
-        events: damageEvents({ before, after }, taken, {
+        events: damageEvents({ before, after }, {
             actorId: dot.sourceId,
             damageType,
             ...(others.length > 0 && { damageTypes: dot.damageTypes }),

@@ -218,7 +218,6 @@ export function hazardHit(
         round,
         map,
         crit: undefined,
-        actorId: hazard.casterId,
     });
 
     return {
@@ -235,7 +234,7 @@ export function hazardHit(
         }),
         damage,
         consequences: c.messages,
-        events: damageEvents({ before: p, after: hurt }, c, {
+        events: damageEvents({ before: p, after: hurt }, {
             actorId: hazard.casterId ?? null,
             damageType: hazard.type,
         }),

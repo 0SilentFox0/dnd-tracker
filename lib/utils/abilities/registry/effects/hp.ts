@@ -207,7 +207,6 @@ export function applyDealDamage(
             participants: ps,
             round: ctx.round,
             map: ctx.map,
-            actorId: input.ownerId,
         });
 
         const updated = c.participant;
@@ -226,7 +225,7 @@ export function applyDealDamage(
             downed.push({ victimId: id, actorId: input.ownerId });
 
         events.push(
-            ...damageEvents({ before: t, after }, c, {
+            ...damageEvents({ before: t, after }, {
                 actorId: input.ownerId,
                 damageType,
             })

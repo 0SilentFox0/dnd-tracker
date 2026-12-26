@@ -13,10 +13,7 @@ import type {
     SummonRequest,
 } from '@/lib/utils/abilities/engine/core/types';
 import { emitAndSettle } from '@/lib/utils/battle/common/emit-events';
-import {
-    applyDamageConsequences,
-    type DamageConsequencesResult,
-} from '@/lib/utils/battle/damage/consequences';
+import { applyDamageConsequences } from '@/lib/utils/battle/damage/consequences';
 import { damageEvents } from '@/lib/utils/battle/damage/damage-events';
 import { markGuardedDamage } from '@/lib/utils/battle/damage/regen-guard';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
@@ -31,8 +28,6 @@ export interface ActionFlow {
     summons: SummonRequest[];
     ctx: AbilityRunContext;
     sceneState?: SystemSlot;
-    /** Already killed by the damage itself: `settleDowned` must not kill them again */
-    killed?: Set<string>;
 }
 
 export function getP(flow: ActionFlow, id: string): BattleParticipant {
@@ -76,9 +71,8 @@ export function applyFlowDamage(
     crit?: boolean,
     location?: string,
     damageTypes?: string | readonly string[],
-    actorId: string | null = null,
-    guardSettled = false
-): DamageConsequencesResult['guard'] {
+    actorId: string | null = null
+): void {
     if (amount <= 0) return;
 
     const types =
@@ -104,17 +98,12 @@ export function applyFlowDamage(
         round: flow.ctx.round,
         rider: flow.ctx.crit?.rider,
         map: flow.ctx.map,
-        guardSettled,
-        actorId,
     });
 
     flow.ps = r.participants;
     flow.messages.push(...r.messages);
-    flow.summons.push(...(r.summons ?? []));
 
-    if (r.guard?.killed) (flow.killed ??= new Set()).add(r.guard.id);
-
-    const events = damageEvents({ before, after }, r, {
+    const events = damageEvents({ before, after }, {
         actorId,
         damageType,
         ...(others.length > 0 && { damageTypes: types }),
@@ -140,8 +129,6 @@ export function applyFlowDamage(
             targetId: before.basicInfo.id,
             damage: dealt,
         });
-
-    return r.guard;
 }
 
 export function settleDowned(
@@ -151,7 +138,7 @@ export function settleDowned(
 ): void {
     const victim = findParticipant(flow.ps, victimId);
 
-    if (!victim || isActive(victim) || flow.killed?.has(victimId)) return;
+    if (!victim || isActive(victim)) return;
 
     const r = resolveDowned(flow.ps, { victimId, actorId }, flow.ctx);
 

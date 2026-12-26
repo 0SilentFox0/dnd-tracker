@@ -111,12 +111,11 @@ export function resolvePendingHits(
             round: ctx.round,
             map: ctx.map,
             crit: undefined,
-            actorId: casterId,
         });
 
         next = c.participants;
         events.push(
-            ...damageEvents({ before: target, after: hurt }, c, {
+            ...damageEvents({ before: target, after: hurt }, {
                 actorId: casterId,
                 damageType: hit.damageType,
             })

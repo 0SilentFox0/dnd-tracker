@@ -4,7 +4,6 @@ import {
     applyRawDamage,
     applyRawHeal,
 } from '@/lib/utils/abilities/engine/effects/hp';
-import { applyDamageToTarget } from '@/lib/utils/battle/attack/process/damage';
 import {
     applyFlowDamage,
     fireNested,
@@ -18,7 +17,6 @@ import {
     type SpellSoak,
 } from '@/lib/utils/battle/spell/cast/soak';
 import type { SpellCastState } from '@/lib/utils/battle/spell/cast/state';
-import type { Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
@@ -107,21 +105,6 @@ export function addSpellHitPart(
     put(state.flow, applyRawDamage(victim, part.damage));
 }
 
-/** A share already taken off a guardian the spell hit too is no part of the guardian's own blow */
-function countAsSettled(
-    openHits: Map<string, OpenSpellHit>,
-    { id, lost }: { id: string; lost: number },
-    rules: Ruleset
-): void {
-    const open = openHits.get(id);
-
-    if (open)
-        openHits.set(id, {
-            ...open,
-            before: applyDamageToTarget(open.before, lost, rules),
-        });
-}
-
 /** One blow per victim: downing, death saves, concentration and `damageTaken` see the total of the parts */
 export function settleSpellHits(state: SpellCastState): void {
     const { flow, openHits } = state;
@@ -139,7 +122,7 @@ export function settleSpellHits(state: SpellCastState): void {
             ),
         ];
 
-        const guard = applyFlowDamage(
+        applyFlowDamage(
             flow,
             before,
             damage,
@@ -148,8 +131,6 @@ export function settleSpellHits(state: SpellCastState): void {
             damageTypes,
             state.caster.basicInfo.id
         );
-
-        if (guard) countAsSettled(openHits, guard, flow.ctx.rules);
 
         if (parts.some((p) => p.perTurnSpent))
             put(flow, markPerTurnSpent(getP(flow, id)));

@@ -25,8 +25,6 @@ export function loseWounds(
         location?: string;
         applyDamage?: ApplyDamageConsequences;
         actorId?: string;
-        /** `amount` is already what is left after the guardian took its share */
-        guardSettled?: boolean;
     }
 ) {
     const after = dropBreakOnDamage(
@@ -45,7 +43,6 @@ export function loseWounds(
         after,
         amount,
         actorId: ctx.actorId,
-        guardSettled: ctx.guardSettled,
         rules: ctx.rules,
         rng: ctx.rng,
         participants: replaceParticipant(participants, after),

@@ -88,7 +88,6 @@ export function dealResistedDamage(
         round: opts.round,
         map: opts.map,
         crit: undefined,
-        actorId: opts.actorId,
     });
 
     return {
@@ -96,7 +95,7 @@ export function dealResistedDamage(
         dealt: finalDamage,
         downed: isActive(target) && !isActive(c.participant),
         messages: c.messages,
-        events: damageEvents({ before: target, after: hurt }, c, {
+        events: damageEvents({ before: target, after: hurt }, {
             actorId: opts.actorId ?? null,
             damageType,
         }),

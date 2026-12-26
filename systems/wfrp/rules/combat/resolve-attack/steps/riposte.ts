@@ -9,7 +9,6 @@ import {
     applyDamageConsequences,
     applyRawDamage,
     replaceParticipant,
-    splitGuardedDamage,
     textRef,
 } from '@/lib/utils/battle/kit';
 import type { ResolvedAttack } from '@/lib/utils/rules/systems/types';
@@ -57,58 +56,39 @@ export function withRiposte(
 
     const at = round ?? 0;
 
-    const wound =
-        (amount: number, afterHit: typeof hit.afterHit) =>
-        (base: BattleParticipant): BattleParticipant => {
-            if (amount <= 0) return base;
+    const wound = (base: BattleParticipant): BattleParticipant => {
+        if (hit.amount <= 0) return base;
 
-            const hurt = applyRawDamage(base, amount);
+        const hurt = applyRawDamage(base, hit.amount);
 
-            const done = applyDamageConsequences({
-                before: base,
-                after: hurt,
-                amount,
-                rules,
-                rng,
-                crit: undefined,
-                participants: replaceParticipant(participants, hurt),
-                location,
-                round: at,
-                map,
-                guardSettled: true,
-            }).participant;
+        const done = applyDamageConsequences({
+            before: base,
+            after: hurt,
+            amount: hit.amount,
+            rules,
+            rng,
+            crit: undefined,
+            participants: replaceParticipant(participants, hurt),
+            location,
+            round: at,
+            map,
+        }).participant;
 
-            return afterHit?.(done, at).participant ?? done;
-        };
+        return hit.afterHit?.(done, at).participant ?? done;
+    };
 
-    const redirected = participants.find(
+    const guardian = participants.find(
         (p) => p.basicInfo.id === hit.redirectTo
     );
 
-    const split = redirected
-        ? undefined
-        : splitGuardedDamage(participants, attacker.basicInfo.id, hit.amount);
-
-    const guardian =
-        redirected ??
-        participants.find((p) => p.basicInfo.id === split?.guardianId);
-
-    const own = redirected ? 0 : (split?.targetDamage ?? hit.amount);
-
-    const share = redirected ? hit.amount : (split?.guardianDamage ?? 0);
-
     return {
         ...r,
-        ...(!redirected && {
-            attackerUpdate: (p: BattleParticipant) =>
-                wound(own, hit.afterHit)(r.attackerUpdate?.(p) ?? p),
-        }),
-        ...(guardian && {
-            guardianUpdate: {
-                id: guardian.basicInfo.id,
-                apply: wound(share, redirected && hit.afterHit),
-            },
-        }),
+        ...(guardian
+            ? { guardianUpdate: { id: guardian.basicInfo.id, apply: wound } }
+            : {
+                  attackerUpdate: (p: BattleParticipant) =>
+                      wound(r.attackerUpdate?.(p) ?? p),
+              }),
         lines: [
             ...r.lines,
             textRef('battleWfrp.log.riposte', {
@@ -120,7 +100,7 @@ export function withRiposte(
                 ? [
                       textRef('battleLog.attack.guard', {
                           guardian: guardian.basicInfo.name,
-                          damage: share,
+                          damage: hit.amount,
                           target: attacker.basicInfo.name,
                       }),
                   ]

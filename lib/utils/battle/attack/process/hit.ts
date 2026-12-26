@@ -176,8 +176,7 @@ function damageOne(p: ResolveHitParams, id: string, damage: number): void {
         attackRoll.isCritical,
         attackRoll.location,
         p.attack.damageType,
-        p.attackerId,
-        true
+        p.attackerId
     );
 }
 

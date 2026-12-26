@@ -153,7 +153,6 @@ export {
 } from '@/lib/utils/battle/attack/bonus-math';
 export { critThresholdOf } from '@/lib/utils/battle/attack/crit-threshold';
 export { effectiveAttack } from '@/lib/utils/battle/attack/effective-attack';
-export { splitGuardedDamage } from '@/lib/utils/battle/attack/process/guard';
 export { attackSourceOf } from '@/lib/utils/battle/attack/source';
 export {
     type ExtraDpr,

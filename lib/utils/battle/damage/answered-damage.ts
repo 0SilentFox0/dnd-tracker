@@ -24,7 +24,7 @@ export function applyAnsweredDamage(
 
         const messages = [...result.messages];
 
-        const events = damageEvents(input, result, {
+        const events = damageEvents(input, {
             actorId: input.actorId ?? null,
             damageType: input.damageType,
         });

@@ -1,4 +1,4 @@
-import { splitGuardedDamage, textRef } from '@/lib/utils/battle/kit';
+import { textRef } from '@/lib/utils/battle/kit';
 import type {
     ResolveAttackCtx,
     ResolvedAttack,
@@ -8,9 +8,8 @@ import { fumbleOutcome } from '@/systems/wfrp/rules/combat/fumble';
 import { editionOf } from '@/systems/wfrp/rules/edition';
 import { ACTION_SLOT, ATTACK_SLOT } from '@/systems/wfrp/rules/slots';
 import type { BattleParticipant } from '@/types/battle';
-import type { LogLine } from '@/types/text';
 
-function woundOf(
+function woundAttacker(
     ctx: ResolveAttackCtx,
     before: BattleParticipant,
     wounds: number
@@ -20,88 +19,7 @@ function woundOf(
         rng: ctx.rng,
         round: ctx.round ?? 0,
         map: ctx.map,
-        guardSettled: true,
     });
-}
-
-type Change = (p: BattleParticipant) => BattleParticipant;
-
-/** Changes and then wounds one creature; the dry run's log lines and the applied state agree */
-function woundsAfter(
-    ctx: ResolveAttackCtx,
-    who: BattleParticipant,
-    change: Change,
-    wounds: number
-): { lines: LogLine[]; apply: Change } {
-    if (wounds <= 0) return { lines: [], apply: change };
-
-    const draws: number[] = [];
-
-    const recording = () => {
-        const v = ctx.rng();
-
-        draws.push(v);
-
-        return v;
-    };
-
-    const { messages } = woundOf(
-        { ...ctx, rng: recording },
-        change(who),
-        wounds
-    );
-
-    return {
-        lines: messages,
-        apply: (p) => {
-            let i = 0;
-
-            const replay = () => draws[i++] ?? ctx.rng();
-
-            return woundOf({ ...ctx, rng: replay }, change(p), wounds)
-                .participant;
-        },
-    };
-}
-
-/** The attacker's guardian takes its share as an update of its own; one update cannot wound two creatures */
-function guardShare(
-    ctx: ResolveAttackCtx,
-    r: ResolvedAttack,
-    wounds: number
-) {
-    const split = splitGuardedDamage(
-        ctx.participants,
-        ctx.attacker.basicInfo.id,
-        wounds
-    );
-
-    const id = split.guardianId;
-
-    const guardian = ctx.participants.find((p) => p.basicInfo.id === id);
-
-    if (!guardian || (r.guardianUpdate && r.guardianUpdate.id !== id))
-        return { own: wounds, lines: [], update: r.guardianUpdate };
-
-    const shared = woundsAfter(
-        ctx,
-        guardian,
-        r.guardianUpdate?.apply ?? ((p) => p),
-        split.guardianDamage
-    );
-
-    return {
-        own: split.targetDamage,
-        lines: [
-            textRef('battleLog.attack.guard', {
-                guardian: guardian.basicInfo.name,
-                damage: split.guardianDamage,
-                target: ctx.attacker.basicInfo.name,
-            }),
-            ...shared.lines,
-        ],
-        update: { id: guardian.basicInfo.id, apply: shared.apply },
-    };
 }
 
 export function withFumble(
@@ -139,14 +57,18 @@ export function withFumble(
 
     if (!fumble) return r;
 
-    const share = guardShare(ctx, r, fumble.wounds);
+    const applied = (p: BattleParticipant) =>
+        fumble.update(r.attackerUpdate?.(p) ?? p);
 
-    const own = woundsAfter(
-        ctx,
-        ctx.attacker,
-        (p) => fumble.update(r.attackerUpdate?.(p) ?? p),
-        share.own
-    );
+    const draws: number[] = [];
+
+    const recording = () => {
+        const v = ctx.rng();
+
+        draws.push(v);
+
+        return v;
+    };
 
     const woundLines =
         fumble.wounds > 0
@@ -155,15 +77,30 @@ export function withFumble(
                       name: ctx.attacker.basicInfo.name,
                       wounds: fumble.wounds,
                   }),
-                  ...own.lines,
-                  ...share.lines,
+                  ...woundAttacker(
+                      { ...ctx, rng: recording },
+                      applied(ctx.attacker),
+                      fumble.wounds
+                  ).messages,
               ]
             : [];
 
     return {
         ...r,
         lines: [...r.lines, ...fumble.lines, ...woundLines],
-        attackerUpdate: own.apply,
-        ...(share.update && { guardianUpdate: share.update }),
+        attackerUpdate: (p) => {
+            if (fumble.wounds <= 0) return applied(p);
+
+            let i = 0;
+
+            // Replays the dry run's draws so the log and the applied state agree
+            const replay = () => draws[i++] ?? ctx.rng();
+
+            return woundAttacker(
+                { ...ctx, rng: replay },
+                applied(p),
+                fumble.wounds
+            ).participant;
+        },
     };
 }

@@ -1,26 +1,62 @@
 import { describe, expect, it } from 'vitest';
 
+import '@/lib/test/install-systems';
+import { AttackType, ParticipantSide } from '@/lib/constants/battle';
 import {
     makeEffect,
     makeParticipant,
+    resolved,
+    seq,
 } from '@/lib/utils/abilities/__tests__/fixtures';
+import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
+import { processAttack } from '@/lib/utils/battle/attack/process';
+import { applyFlowDamage } from '@/lib/utils/battle/common/action-flow';
 import { dealResistedDamage } from '@/lib/utils/battle/damage/resisted-ability-damage';
+import { hazardHit } from '@/lib/utils/battle/grid/hazard';
+import { resolvePendingHits } from '@/lib/utils/battle/spell/pending-hits';
 import { takeDots } from '@/lib/utils/battle/turn/take-dots';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import type { BattleParticipant } from '@/types/battle';
+import type { BattleAttack, BattleParticipant } from '@/types/battle';
 
-const warded = (id: string, guardianId: string, tempHp = 0) => {
-    const p = makeParticipant({ id, hp: 30, maxHp: 30 });
+const heard = resolved(
+    {
+        id: 'heard',
+        trigger: { event: 'damageTaken', role: 'target' },
+        effects: [{ kind: 'note', text: 'x' }],
+    },
+    { id: 's1' }
+);
+
+const survive = resolved(
+    {
+        id: 'survive',
+        trigger: { event: 'lethalDamage' },
+        limits: { perBattle: 1 },
+        effects: [{ kind: 'heal', amount: 1, revive: true }],
+    },
+    { id: 's2' }
+);
+
+const guardian = (hp = 30) =>
+    makeParticipant({ id: 'g', hp, maxHp: 30, abilities: [heard, survive] });
+
+const ward = (): BattleParticipant => {
+    const p = makeParticipant({
+        id: 't',
+        side: ParticipantSide.ENEMY,
+        hp: 30,
+        maxHp: 30,
+        abilities: [heard],
+    });
 
     return {
         ...p,
-        combatStats: { ...p.combatStats, tempHp },
         battleData: {
             ...p.battleData,
             activeEffects: [
-                makeEffect('g', {
+                makeEffect('ge', {
                     abilityKey: 'guard',
-                    source: { participantId: guardianId, name: guardianId },
+                    source: { participantId: 'g', name: 'g' },
                     effects: [{ type: 'guard', value: 50 }],
                 }),
             ],
@@ -28,73 +64,202 @@ const warded = (id: string, guardianId: string, tempHp = 0) => {
     };
 };
 
-const hpOf = (ps: BattleParticipant[], id: string) =>
-    ps.find((p) => p.basicInfo.id === id)!.combatStats.currentHp;
+const ctx = { rules: DEFAULT_RULES, round: 1, map: null, rng: () => 0.5 };
 
-const guard = () => makeParticipant({ id: 'g', hp: 30, maxHp: 30 });
+const find = (ps: BattleParticipant[], id: string) =>
+    ps.find((p) => p.basicInfo.id === id)!;
 
-const opts = { rules: DEFAULT_RULES, round: 1, map: null, rng: () => 0.5 };
+const lost = (ps: BattleParticipant[], id: string) =>
+    30 - find(ps, id).combatStats.currentHp;
 
-describe('the guardian takes its share of any damage', () => {
-    it('damage that was no attack is shared', () => {
-        const r = dealResistedDamage(
-            [warded('t', 'g'), guard()],
-            't',
-            10,
-            'fire',
-            opts
-        );
+const heardBy = (ps: BattleParticipant[], id: string) =>
+    find(ps, id).battleData.abilityUsage?.[heard.key]?.battle ?? 0;
 
-        expect(hpOf(r!.participants, 't')).toBe(25);
-        expect(hpOf(r!.participants, 'g')).toBe(25);
+const sword: BattleAttack = {
+    id: 'sw',
+    name: 'sword',
+    type: AttackType.MELEE,
+    attackBonus: 5,
+    damageDice: '1d8',
+    damageType: 'slashing',
+};
+
+const swing = (g: BattleParticipant) => {
+    const a = makeParticipant({ id: 'a' });
+
+    const attacker = {
+        ...a,
+        battleData: { ...a.battleData, attacks: [sword] },
+    };
+
+    const r = processAttack({
+        rules: DEFAULT_RULES,
+        attacker,
+        target: ward(),
+        attack: sword,
+        d20Roll: 15,
+        damageRolls: [8],
+        allParticipants: [attacker, ward(), g],
+        currentRound: 1,
+        battleId: 'b1',
+        rng: seq(0),
     });
 
-    it('temporary HP go first, what is given back returns to HP', () => {
-        const r = dealResistedDamage(
-            [warded('t', 'g', 4), guard()],
-            't',
-            10,
-            'fire',
-            opts
-        );
+    return [
+        r.targetUpdated,
+        ...(r.allParticipantsUpdated ?? []).filter(
+            (p) => p.basicInfo.id !== 't'
+        ),
+    ];
+};
 
-        const target = r!.participants[0].combatStats;
+describe('the guardian takes its share of attack damage', () => {
+    it('once, and each of the two hears its own damage once', () => {
+        const ps = swing(guardian());
 
-        expect([target.tempHp, target.currentHp]).toEqual([0, 29]);
+        expect(lost(ps, 'g')).toBeGreaterThan(0);
+        expect(lost(ps, 't') - lost(ps, 'g')).toBeLessThanOrEqual(1);
+        expect(heardBy(ps, 't')).toBe(1);
+        expect(heardBy(ps, 'g')).toBe(1);
     });
 
-    it('damage over time is shared', () => {
-        const bearer = warded('t', 'g');
+    it('is saved when its share drops it', () => {
+        const g = find(swing(guardian(2)), 'g');
 
-        const poisoned = {
-            ...bearer,
-            battleData: {
-                ...bearer.battleData,
-                activeEffects: [
-                    ...bearer.battleData.activeEffects,
-                    makeEffect('p', {
-                        dotDamage: { damagePerRound: 10, damageType: 'poison' },
-                    }),
+        expect(g.combatStats.currentHp).toBe(1);
+        expect(g.battleData.abilityUsage?.[survive.key]?.battle).toBe(1);
+    });
+});
+
+const PATHS: [string, () => BattleParticipant[]][] = [
+    [
+        'a spell or a fire wave',
+        () => {
+            const before = ward();
+
+            const flow = {
+                ps: [
+                    {
+                        ...before,
+                        combatStats: { ...before.combatStats, currentHp: 20 },
+                    },
+                    guardian(),
                 ],
-            },
-        };
+                messages: [],
+                summons: [],
+                ctx,
+            };
 
-        const r = takeDots(poisoned, [poisoned, guard()], opts);
+            applyFlowDamage(flow, before, 10);
 
-        expect(r.participant.combatStats.currentHp).toBe(25);
-        expect(hpOf(r.participants, 'g')).toBe(25);
-    });
+            return flow.ps;
+        },
+    ],
+    [
+        'damage over time',
+        () => {
+            const w = ward();
 
-    it('two who guard each other share once', () => {
-        const r = dealResistedDamage(
-            [warded('t', 'g'), warded('g', 't')],
-            't',
-            10,
-            'fire',
-            opts
-        );
+            w.battleData.activeEffects.push(
+                makeEffect('p', {
+                    dotDamage: { damagePerRound: 10, damageType: 'poison' },
+                })
+            );
 
-        expect(hpOf(r!.participants, 't')).toBe(25);
-        expect(hpOf(r!.participants, 'g')).toBe(25);
+            const r = takeDots(w, [w, guardian()], ctx);
+
+            return [
+                r.participant,
+                ...r.participants.filter((p) => p.basicInfo.id !== 't'),
+            ];
+        },
+    ],
+    [
+        'a hazard',
+        () => {
+            const w = ward();
+
+            const r = hazardHit(
+                w,
+                { kind: 'hazard', damage: { amount: 10, type: 'fire' } },
+                1,
+                [w, guardian()],
+                ctx.rng,
+                DEFAULT_RULES,
+                null
+            )!;
+
+            return [
+                r.participant,
+                ...r.participants.filter((p) => p.basicInfo.id !== 't'),
+            ];
+        },
+    ],
+    [
+        'a delayed spell hit',
+        () => {
+            const caster = makeParticipant({ id: 'c' });
+
+            caster.battleData.pendingHits = [
+                {
+                    targetId: 't',
+                    amount: 10,
+                    damageType: 'fire',
+                    spellName: 's',
+                    atRound: 1,
+                },
+            ] as BattleParticipant['battleData']['pendingHits'];
+
+            return resolvePendingHits([caster, ward(), guardian()], 'c', ctx)
+                .participants;
+        },
+    ],
+    [
+        'a maneuver',
+        () =>
+            dealResistedDamage([ward(), guardian()], 't', 10, 'fire', ctx)!
+                .participants,
+    ],
+    [
+        'ability damage',
+        () => {
+            const hurting = resolved(
+                {
+                    trigger: { event: 'action' },
+                    effects: [
+                        {
+                            kind: 'dealDamage',
+                            amount: 10,
+                            target: 'eventTarget',
+                        } as never,
+                    ],
+                },
+                { id: 's3' }
+            );
+
+            return runAbilities(
+                [
+                    makeParticipant({ id: 'c', abilities: [hurting] }),
+                    ward(),
+                    guardian(),
+                ],
+                {
+                    type: 'action',
+                    actorId: 'c',
+                    abilityKey: hurting.key,
+                    targetIds: ['t'],
+                } as never,
+                ctx
+            ).participants;
+        },
+    ],
+];
+
+describe('damage that is no attack is not shared', () => {
+    it.each(PATHS)('%s', (_name, run) => {
+        const ps = run();
+
+        expect(lost(ps, 't')).toBe(10);
+        expect(lost(ps, 'g')).toBe(0);
     });
 });
