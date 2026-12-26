@@ -10,6 +10,8 @@ import {
     isFailClosedScope,
 } from '../rate-limit';
 
+import { UPLOAD_TICKET_LIMITS } from '@/lib/constants/upload-limits';
+
 const base = { userId: 'u1', limit: 5, windowSeconds: 60 };
 
 describe('fail-closed scopes without Redis in production', () => {
@@ -31,6 +33,11 @@ describe('fail-closed scopes without Redis in production', () => {
         'ai-slide-image',
         'session-retell',
         'call-token',
+        'campaign-join',
+        'billing-checkout',
+        'feedback-submit',
+        'sound-import',
+        ...Object.keys(UPLOAD_TICKET_LIMITS),
     ])('%s answers unavailable', async (scope) => {
         const r = await checkRateLimit({ ...base, scope });
 

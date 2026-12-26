@@ -113,7 +113,7 @@ function warnNoRedisInProduction() {
     );
 }
 
-/** Scopes that spend money or heavy compute: without Redis in production they answer 503 instead of failing open. */
+/** Scopes that spend money, heavy compute or storage, or guard a secret: without Redis in production they answer 503. */
 const FAIL_CLOSED_SCOPES: ReadonlySet<string> = new Set([
     'content-import-ai-map',
     'scenario-summary',
@@ -125,7 +125,10 @@ const FAIL_CLOSED_SCOPES: ReadonlySet<string> = new Set([
     'content-copy',
     'demo-reset',
     'demo-create',
-    'map-background-upload',
+    'campaign-join',
+    'billing-checkout',
+    'feedback-submit',
+    'sound-import',
 ]);
 
 const FAIL_CLOSED_PREFIXES = ['assistant-', 'ai-', 'mcp', 'draft-'] as const;
@@ -133,6 +136,8 @@ const FAIL_CLOSED_PREFIXES = ['assistant-', 'ai-', 'mcp', 'draft-'] as const;
 export function isFailClosedScope(scope: string): boolean {
     return (
         FAIL_CLOSED_SCOPES.has(scope) ||
+        // every upload ticket writes to storage
+        scope.endsWith('-upload') ||
         FAIL_CLOSED_PREFIXES.some((prefix) => scope.startsWith(prefix))
     );
 }
