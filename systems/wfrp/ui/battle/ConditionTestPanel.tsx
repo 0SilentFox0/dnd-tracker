@@ -32,7 +32,11 @@ export function ConditionTestPanel({ hero }: ConditionTestPanelProps) {
 
     const uid = useId();
 
-    const [power, setPower] = useState<string | null>(null);
+    // ticked under one condition, a power rides with the test of that one only
+    const [power, setPower] = useState<{
+        condition: string;
+        key: string;
+    } | null>(null);
 
     const [source, setSource] = useState<(typeof SOURCES)[number]>('server');
 
@@ -40,7 +44,11 @@ export function ConditionTestPanel({ hero }: ConditionTestPanelProps) {
 
     const run = (key: string, roll?: number) => {
         setOpen(null);
-        panel.attempt(key, roll, power ?? undefined);
+        panel.attempt(
+            key,
+            roll,
+            power?.condition === key ? power.key : undefined
+        );
         setPower(null);
     };
 
@@ -84,9 +92,19 @@ export function ConditionTestPanel({ hero }: ConditionTestPanelProps) {
                                 >
                                     <Checkbox
                                         id={`${uid}-${w.key}`}
-                                        checked={power === w.key}
+                                        checked={
+                                            power?.condition === key &&
+                                            power.key === w.key
+                                        }
                                         onCheckedChange={(v) =>
-                                            setPower(v === true ? w.key : null)
+                                            setPower(
+                                                v === true
+                                                    ? {
+                                                          condition: key,
+                                                          key: w.key,
+                                                      }
+                                                    : null
+                                            )
                                         }
                                     />
                                     <Label
