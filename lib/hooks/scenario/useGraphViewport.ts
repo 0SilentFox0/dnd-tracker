@@ -100,7 +100,6 @@ export function useGraphViewport(
 
     const gestures = usePanPinch<SVGSVGElement>({
         panLocked: false,
-        releaseIdleMouse: true,
         resumePanAfterPinch: true,
         containerRef: svgRef,
         onPan: panBy,

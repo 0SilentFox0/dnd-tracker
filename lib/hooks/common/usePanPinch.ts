@@ -29,8 +29,6 @@ export interface PointerBind {
 interface Options<T extends Element & GlobalEventHandlers> {
     panLocked: boolean;
     enabled?: boolean;
-    /** drop a mouse pointer whose button was released outside the element (the up event never arrived) */
-    releaseIdleMouse?: boolean;
     /** after a pinch, keep panning with the finger that stays down */
     resumePanAfterPinch?: boolean;
     containerRef?: RefObject<T | null>;
@@ -44,7 +42,6 @@ export function usePanPinch<
 >({
     panLocked,
     enabled = true,
-    releaseIdleMouse = false,
     resumePanAfterPinch = false,
     containerRef: suppliedRef,
     onPan: onPanOption,
@@ -132,11 +129,8 @@ export function usePanPinch<
 
             if (!prev) return;
 
-            if (
-                releaseIdleMouse &&
-                e.pointerType === 'mouse' &&
-                e.buttons === 0
-            ) {
+            // released outside the element before the drag captured it: the up event never arrived
+            if (e.pointerType === 'mouse' && e.buttons === 0) {
                 onPointerUp(e);
 
                 return;
@@ -195,7 +189,7 @@ export function usePanPinch<
             if (d.active)
                 callbacks.current.onPan(next.x - prev.x, next.y - prev.y, rect);
         },
-        [releaseIdleMouse, onPointerUp]
+        [onPointerUp]
     );
 
     const wasDragged = useCallback(() => dragged.current, []);

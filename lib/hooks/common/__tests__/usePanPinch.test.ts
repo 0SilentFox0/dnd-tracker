@@ -107,11 +107,11 @@ describe('usePanPinch', () => {
         expect(result.current.consumeDrag()).toBe(false);
     });
 
-    it('releaseIdleMouse drops a mouse pointer that moves with no button pressed', () => {
+    it('drops a mouse pointer that moves with no button pressed', () => {
         const onPan = vi.fn();
 
         const { result } = renderHook(() =>
-            usePanPinch({ panLocked: false, releaseIdleMouse: true, onPan, onPinch: vi.fn(), onWheel: vi.fn() })
+            usePanPinch({ panLocked: false, onPan, onPinch: vi.fn(), onWheel: vi.fn() })
         );
 
         const idle = { ...pointer(1, 130, 100), pointerType: 'mouse', buttons: 0 } as unknown as PointerEvent<HTMLElement>;
