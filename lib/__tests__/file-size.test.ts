@@ -7,6 +7,7 @@ import {
     countLines,
     fileSizeProblems,
 } from './helpers/file-size';
+import { formattedForLimit } from './helpers/formatted';
 import { listSourceFiles } from './helpers/type-escapes';
 
 const exempt: Record<string, number> = JSON.parse(
@@ -17,8 +18,17 @@ const exempt: Record<string, number> = JSON.parse(
 );
 
 describe('file-size', () => {
-    it('no file passes 500 lines unless exempt, none grows, no entry is stale', () => {
-        expect(fileSizeProblems(collectOversize(), exempt)).toEqual([]);
+    it('no file passes 500 lines unless exempt, none grows, no entry is stale', async () => {
+        expect(fileSizeProblems(await collectOversize(), exempt)).toEqual([]);
+    }, 120_000);
+
+    it('counts a wide line as the formatter breaks it', async () => {
+        const wide = `export const table = { ${Array.from({ length: 600 }, (_, i) => `k${i}: ${i}`).join(', ')} };\n`;
+
+        expect(countLines(wide)).toBe(1);
+        expect(
+            countLines(await formattedForLimit(wide, 'lib/a.ts', 500))
+        ).toBeGreaterThan(600);
     });
 
     it.each([

@@ -72,6 +72,9 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        # the growth of the lists is judged against main
+        with:
+          fetch-depth: 0
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
@@ -79,6 +82,12 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm test:ratchets
+      - if: github.event_name == 'pull_request'
+        run: pnpm ratchets:vs-main --require-base
+      - if: github.event_name == 'push'
+        run: echo "HEAD $GITHUB_SHA refs/heads/main $BEFORE" | pnpm -s ratchets:vs-main --require-base --pre-push
+        env:
+          BEFORE: ${{ github.event.before }}
 
   audit:
     runs-on: ubuntu-latest

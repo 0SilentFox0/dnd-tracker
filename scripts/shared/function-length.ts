@@ -1,9 +1,9 @@
-// pnpm ratchet:function-length [--write] [--allow-growth "<reason>"]: ratchets/function-length-exempt.json = { "<file>#<function>": lines } of functions over 120 lines (only shrinks)
+// pnpm ratchet:function-length [--write] [--allow-growth "<reason>"]: ratchets/function-length-exempt.json = { "<file>#<function>": lines } of functions over 120 lines as formatted (only shrinks)
 import fs from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
 
-import { countLines } from '@/lib/__tests__/helpers/file-size';
+import { formattedForLimit } from '@/lib/__tests__/helpers/formatted';
 import { listSourceFiles } from '@/lib/__tests__/helpers/type-escapes';
 import {
     type Counts,
@@ -128,13 +128,15 @@ export const functionLengths = (
     return out;
 };
 
-export const collectLongFunctions = (): Counts => {
+export const collectLongFunctions = async (): Promise<Counts> => {
     const found: Counts = {};
 
     for (const file of listSourceFiles(SCAN_DIRS)) {
-        const code = fs.readFileSync(path.join(ROOT, file), 'utf8');
-
-        if (countLines(code) <= FUNCTION_LENGTH_LIMIT) continue;
+        const code = await formattedForLimit(
+            fs.readFileSync(path.join(ROOT, file), 'utf8'),
+            file,
+            FUNCTION_LENGTH_LIMIT
+        );
 
         for (const [name, lines] of Object.entries(
             functionLengths(code, file, FUNCTION_LENGTH_LIMIT)
@@ -165,9 +167,9 @@ export const functionLengthProblems = (
         ),
 ];
 
-if (require.main === module && process.argv.includes('--write')) {
+const write = async () => {
     const counts = Object.fromEntries(
-        Object.entries(collectLongFunctions()).sort(([a], [b]) =>
+        Object.entries(await collectLongFunctions()).sort(([a], [b]) =>
             a.localeCompare(b)
         )
     );
@@ -190,4 +192,7 @@ if (require.main === module && process.argv.includes('--write')) {
     console.log(
         `${lengths.length} functions over ${FUNCTION_LENGTH_LIMIT} lines: ${huge} over 200, ${lengths.length - huge} of 121-200`
     );
-}
+};
+
+if (require.main === module && process.argv.includes('--write'))
+    void write();

@@ -1,4 +1,4 @@
-// pnpm ratchet:file-size [--write] [--allow-growth "<reason>"]: ratchets/file-size-exempt.json = { file: lines } of .ts/.tsx files over 500 lines (only shrinks)
+// pnpm ratchet:file-size [--write] [--allow-growth "<reason>"]: ratchets/file-size-exempt.json = { file: lines } of .ts/.tsx files over 500 lines as formatted (only shrinks)
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -10,8 +10,8 @@ import {
 
 export const FILE_SIZE_FILE = 'ratchets/file-size-exempt.json';
 
-if (process.argv.includes('--write')) {
-    const counts = collectOversize();
+const write = async () => {
+    const counts = await collectOversize();
 
     enforceNoGrowth(
         FILE_SIZE_FILE,
@@ -27,4 +27,6 @@ if (process.argv.includes('--write')) {
     console.log(
         `${Object.keys(counts).length} files, ${Object.values(counts).reduce((a, b) => a + b, 0)} lines`
     );
-}
+};
+
+if (process.argv.includes('--write')) void write();

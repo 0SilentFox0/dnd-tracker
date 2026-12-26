@@ -246,10 +246,25 @@ const filesAt = (rev: string | null): string[] =>
 
 type Check = { base: string; local: string | null };
 
-const checkOne = ({ base, local }: Check): Growth[] => {
-    const range = [`${base}..${local ?? 'HEAD'}`];
+/** Trailers of commits main already had approve nothing, unless the checked tip is main itself (CI on a push) */
+export const logRange = (
+    base: string,
+    tip: string,
+    onMain: boolean
+): string[] => [
+    `${base}..${tip}`,
+    ...(onMain ? [] : ['--not', 'origin/main']),
+];
 
-    if (hasOriginMain()) range.push('--not', 'origin/main');
+const checkOne = ({ base, local }: Check): Growth[] => {
+    const tip = local ?? 'HEAD';
+
+    const range = logRange(
+        base,
+        tip,
+        !hasOriginMain() ||
+            tryGit(['merge-base', '--is-ancestor', tip, 'origin/main']) !== null
+    );
 
     const trailers = growthTrailers(
         git(['log', '--topo-order', '--format=%H%n%B%x00', ...range])
@@ -311,6 +326,11 @@ function main() {
     }
 
     if (!list?.length) {
+        if (process.argv.includes('--require-base')) {
+            console.error('ratchets:vs-main: no history to compare');
+            process.exit(1);
+        }
+
         console.info('ratchets:vs-main: no history to compare, skipping');
 
         return;

@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { formattedForLimit } from './formatted';
 import { listSourceFiles } from './type-escapes';
 
 const ROOT = path.resolve(__dirname, '../../..');
@@ -12,11 +13,15 @@ export const countLines = (text: string): number =>
         ? 0
         : text.split('\n').length - (text.endsWith('\n') ? 1 : 0);
 
-export const collectOversize = (): Record<string, number> => {
+export const collectOversize = async (): Promise<Record<string, number>> => {
     const found: Record<string, number> = {};
 
     for (const file of listSourceFiles()) {
-        const n = countLines(fs.readFileSync(path.join(ROOT, file), 'utf8'));
+        const code = fs.readFileSync(path.join(ROOT, file), 'utf8');
+
+        const n = countLines(
+            await formattedForLimit(code, file, FILE_SIZE_LIMIT)
+        );
 
         if (n > FILE_SIZE_LIMIT) found[file] = n;
     }

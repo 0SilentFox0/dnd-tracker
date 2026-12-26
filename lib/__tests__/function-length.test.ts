@@ -11,13 +11,21 @@ import { readCountsFile } from '@/scripts/shared/ratchet-growth';
 const body = (n: number) => Array(n).fill('    x();').join('\n');
 
 describe('function-length', () => {
-    it('no function passes 120 lines unless exempt, none grows, no entry is stale', () => {
+    it('no function passes 120 lines unless exempt, none grows, no entry is stale', async () => {
         expect(
             functionLengthProblems(
-                collectLongFunctions(),
+                await collectLongFunctions(),
                 readCountsFile(FUNCTION_LENGTH_FILE) ?? {}
             )
         ).toEqual([]);
+    }, 120_000);
+
+    it('no function passes 200 lines, listed or not', () => {
+        const huge = Object.entries(
+            readCountsFile(FUNCTION_LENGTH_FILE) ?? {}
+        ).filter(([, lines]) => lines > 200);
+
+        expect(huge).toEqual([]);
     });
 
     it('reports new, grown, shrunk and stale functions', () => {
