@@ -88,6 +88,18 @@ Initiative functions (`scoreInitiative`, `calculateInitiative`, `compareInitiati
 
 **DM initiative operations** (`lib/server/battles/mutations/initiative/`, `ACTIVE` battle, not `awaiting_dm`): `initiative-roll` (`roll-initiative.ts`: d20 + DEX + `initiativeBonus` + `collectModifiers("initiative")` for every non-reserve, non-object participant, ≥1000 stays static, ties broken by an rng key; extra-turn slots dropped; works in `static` mode too) and `initiative-reorder` (`{ order: string[] }`, validated permutation; no-op without an event when unchanged). Both keep the round; the roll gives the turn to the first in the new order, the reorder leaves `turnIndex` unchanged; both return `reordered: true`. The roll event carries `actionDetails.diceRolls` (one `kind: "initiative"` group, capped by `MAX_INITIATIVE_DICE`), so every client plays the dice FX through `diceThrowsOf`. Rollback restores the order from `battle_snapshots`.
 
+## Пауза на перевірку (`check-roll`, етап 1a)
+
+Сам ефект — [abilities.md](abilities.md).
+
+- **Поки є відкрита перевірка** (`hasOpenChecks`), сервер відповідає 422 `CHECK_PENDING` на всі операції, крім позначених `allowWhileCheckPending` у `operations.ts` (`check-roll`, `add-participant`, `complete`, `plan-resolve`, `reset`, `rollback`, `participants.patch`, `reassign-controller`). Нова операція типово чекає.
+- **Хід не переходить:** `advanceTurn` і цикл ходів лишають на учаснику позначку `turnResume` (`advance` — хід треба передати, `forced` — зіграти примусову частину). `settleCheckPause` (`run-battle-mutation/check-pause.ts`) іде після кожної мутації, тож хід відпускає і кидок, і інструмент ДМ, що закрив останню перевірку. Вікно вибору крита чи реакції має перевагу.
+- **Таймер ходу** на паузі стоїть; `turnPausedAt` повертає ходу рівно час очікування. Відкат без позначки перезапускає таймер.
+- **Прибрали поточного учасника під час чужої перевірки** — починається хід наступного (порядку потрібен поточний), дії все одно заблоковані.
+- **Відповідь** — `POST .../check-roll` (учасник кампанії): гравець кидає за своїх, ДМ за будь-кого; `dice: 'auto'` або введені значення. Кубики в наслідках гілок кидає сервер.
+- **Перший учасник раунду 1** не отримує `turnStart`, тому для нього окремо запускаються лише механіки `turnStart` (`turn/first-turn.ts`); наявні уміння поводяться як раніше. Повтор у тому ж раунді відсікає `mechanicsTurnRound`. Якщо механіка збила чи зупинила першого, хід передається одразу.
+- **Гравці** про чужу (нечитану) істоту бачать лише, хто чекає й назву уміння: без кубиків, порога й гілок (`redact-participants.ts`), числа в журналі сховані (`log-secrets.ts`). Банера про істоту в тумані, якої гравець не бачить, немає: він виказав би її.
+
 ## Client cache
 
 `applyBattleDelta` (`lib/utils/battle/client`) patches the cached `BattleScene` (old version ignored, gap or patch for an unknown id → one GET). After a Pusher gap or a tab hidden > 15 s, `usePusherBattleSync` asks for the version and refetches only when it is newer. `useBattleAction` sends `expectedVersion`; 409 → refetch + battle toast. `actionIndex` in the client log is the event `seq` (rollback target).

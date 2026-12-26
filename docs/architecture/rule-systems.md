@@ -471,6 +471,16 @@ W4 (`canon5e`; тести `systems/wfrp/__tests__/canon/{second-attack,disengage
 Секції правил згруповані в сім груп (`lib/utils/rules/groups.ts`; у секції — `group`/`subgroup`/`dependsOn`, `section-groups.ts`, пошук — `search-index.ts`, модель сторінки — `group-view.ts`). UI — `components/rules/builder/`: `RulesBuilder` + `builder-context` (одна чернетка в layout `dm/rules`, спільна для дашборда й сторінок груп), `RulesDashboard`/`GroupCard`, `RuleGroupPage`/`SubgroupPanel`, `DependencyNotes`, `RulesSaveBar`, `RuleGroupArt` (арт у `public/rules/groups/<id>[-banner].webp`). Маршрути `dm/rules` і `dm/rules/[group]`; старі `?section=`/`?tab=` редіректять на групу. Тексти — лінивий namespace `rulesBuilder`. Рамка `.hud-frame` (`components/hud/hud.css`: золота лінія, внутрішній контур, кутові завитки) спільна для плиток правил, дашборда кампанії й налаштувань кубиків. Handoff фази 2b — `docs/archive/superpowers/2026-12-10-HANDOFF-rule-builder-phase2b.md`.
 
 
+## Механіки кампанії (`customMechanics`, етап 1a)
+
+- **Секція ядра** `customMechanics.list` (до 30): `id`, `name`, `description?`, `enabled`, `appliesTo` (`all`/`heroes`/`units`), `ability` (`rules/custom-mechanics.ts`). Остання підгрупа групи бою (`RulesSection.last`). Збережений список, який не парситься, читається по записах (`salvageMechanics`): лишаються правильні, перший на кожен `id`. Патч із повторним `id` чи забороненим полем відхиляється.
+- **Ефекти в композиції.** Збереження перевіряє `assertEffectsInComposition`; ліміти, тимчасові HP, рятунки й комірки тут не перевіряються.
+- **`provides`** у `meta.ts` — що модуль уже робить сам (`MechanicTag`, поки `extraTurn`; його оголошує `morale`). За ним `mechanicConflicts` попереджає про два додаткові ходи, не називаючи модулів. Ще один конфлікт — `effectOff`: ефект вимкненого модуля. Конфлікти збереження не блокують.
+- **Шаблони** (`mechanic-templates.ts`): `courageCheck` і `blank` (ядро не називає мораль), `build(name, rules)`; бонус `wis_mod` лише там, де база має цю змінну.
+- **Складність бою механік не враховує:** для підказки й масштабування старту істоти й герої будуються без них (`without-mechanics.ts`), самі бійці їх мають. Облік — етап 2.
+- **AI/MCP** не редагують `customMechanics` до етапу 6a ([ai.md](ai.md)).
+- **Бій грає за знімком правил:** зміна механік не чіпає розпочатий бій.
+
 ## Залишок: слова однієї системи в ядрі й базах
 
 Що в ядрі й базах досі названо словами однієї системи. Рахують ratchet-и (`known-5e-leaks.json`, `system-core-imports`, `system-*-exempt.json`), решту треба тримати в голові.

@@ -574,6 +574,12 @@
         "heading": "Choose modules step by step",
         "b0": "In the campaign rules, System section, first pick the base system in the select (it is locked once the campaign has heroes). Then the modules step lets you tick the modules you want, and the summary step previews the sheet sections, content and combat actions you will get, so you see the result before pressing Apply.",
         "b1": "Switching a module off keeps its data: settings and learned skills come back when you turn it on again. Setup modules (the ones that change how heroes are calculated) ask for confirmation first. Nothing is saved until you press Apply in the summary."
+      },
+      "s11": {
+        "heading": "Custom mechanics",
+        "b0": "In the campaign rules, the \"Custom mechanics\" section, you can build your own combat rule: when it fires, which roll it checks and what happens on success and failure. Start from the \"Morale\" or \"Blank\" template and choose whom it applies to: everyone, heroes or creatures. The preview shows log lines and how often the mechanic fires, and conflict warnings do not stop you from saving.",
+        "b1": "When the player rolls, the battle waits: enter the result in the window or press Auto-roll. A hero is rolled by their player, creatures by the DM, and the DM can roll for anyone. \"Auto at once\" rolls without a pause. A participant gets at most one extra turn per round.",
+        "b2": "Changes apply to battles you start after saving. Players can see these rules, but not the check thresholds of creatures. The battle difficulty hint does not count mechanics yet, and the AI assistant cannot edit them for now."
       }
     }
   },

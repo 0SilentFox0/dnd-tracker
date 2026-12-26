@@ -413,3 +413,17 @@ Cunning Strike (Rogue): `Ability.params` (`schema/params.ts`) — `sneakAttack: 
   - `LimitsSection.tsx` підписує селект `targetSide` чужими ключами (`spellEditor.power.side`, `power.sides.*`, `basic.reactionOn.any`) — перейменування цих ключів мовчки змінить підпис.
   - `freezeCasterFormulas` змінює поведінку для будь-яких таймових `modifyStat`/`damageBonus` формул заклинань: тепер вони обчислюються від кастера при касті (раніше — живі стати носія), заморожене число проходить `scaleUpcast`. У шаблонах таке мають лише 6 кличів; DM-заклинання з формулою «від носія» (`lost_hp_percent`) змінять зміст.
   - `allies_on_field` рахує за `basicInfo.side`, а не `isHostile(map, …)`; у режимах карти з іншою ворожістю лічильник може розійтися, а ще він включає героїв інших гравців і призваних.
+
+## Перевірки, додатковий хід і механіки кампанії (етап 1a)
+
+Спека: `docs/superpowers/specs/2026-12-26-campaign-rules-constructor-design.md`. Удар у відповідь (`strikeBack`) прийде в 1б.
+
+- **`check`** (`registry/effects/check.ts`): `dice`, `bonus?`, `atLeast`, `success[]`, `failure[]`; `кубики + бонус ≥ поріг` обирає гілку (`registry/effects/branch.ts`). Кидає ціль ефекту (типово власник); `bonus` рахується від того, хто кидає, `atLeast` — від власника; плоска частина `dice` (`1d10+2`) переходить у бонус.
+- **`rolls`** — поле уміння: `player` (типово) кладе перевірку в чергу `battleData.pendingChecks` того, хто кидає, `auto` кидає одразу. Черга — до `MAX_PENDING_CHECKS` (10), зайва перевірка не додається й пишеться в журнал. Відповідь людини — `resolveCheck` (`lib/utils/battle/checks/resolve.ts`); неактуальний запис або полеглий чи відсутній кидач — тиха відмова.
+- **У гілці перевірки нова перевірка не відкривається** (`ctx.inCheckBranch`) в обох режимах.
+- **Тригери** (`schema/check-triggers.ts`): лише ті, де результат не потрібен посеред дії — без `reaction`, `lethalDamage` і фази «до» в `attack`/`spellCast`. На `turnEnd`/`roundEnd` лише `rolls: 'auto'`. `summon` усередині `check` заборонено.
+- **`extraTurn`** (`registry/effects/extra-turn.ts`): хід після всіх у раунді; не більше одного на учасника за раунд (`extraTurnRound`), у додатковому ході й у повітрі не дається.
+- **`check` і `extraTurn` — лише для умінь.** Статичний тип `Effect` їх не містить (він сумісний із закляттями): `CheckEffect`, `ExtraTurnEffect`, `AnyEffect` з `schema/effects`. Схеми закляттів відхиляють обидва й у вкладених списках (`spells/model/ability-only.ts`).
+- **Механіка кампанії** — уміння з джерелом `mechanic` (`build/mechanics.ts`), яке `from-character` і `from-unit` додають учасникам; істоти, призвані без запису юніта, механік не мають. Ім'я уміння = назва механіки.
+- **Заборонені в механіці** (`lib/utils/rules/mechanic-fields.ts`): `perform`, `save`, `saveEnds`, `randomOf`, `repeatSave`, `scale`, тригер `rest`, ліміти `pool`, `perRest`, `legendaryCost`, `chance` і модульні `abilityLimitFlags`. Приховані кидки замінює `check`.
+- **Превью** (`lib/utils/rules/mechanic-preview.ts`): справжній `runAbilities` на вигаданих власнику, союзнику й ворогу (`preview-party.ts`), кидки одразу, частота за 200 прогонів. Пасивна механіка рядків не дає.
