@@ -4,6 +4,7 @@ import { CursorHint } from './CursorHint';
 import type { WorldMapViewProps } from './types';
 import { ZoomControls } from './ZoomControls';
 
+import { InHudHost } from '@/components/common/hud-grid/InHudHost';
 import type { HintPointer, WorldMapGeometry } from '@/lib/hooks/world';
 
 interface MapOverlayProps {
@@ -22,12 +23,14 @@ export function MapOverlay({ geometry, slots, pointer }: MapOverlayProps) {
             {hint && pointer ? (
                 <CursorHint pointer={pointer}>{hint}</CursorHint>
             ) : null}
-            <ZoomControls
-                zoom={{ value: viewport.zoom, min: minZoom }}
-                actions={{ zoomBy: viewport.zoomBy, reset: viewport.reset }}
-                cover={!!mode}
-                fullscreen={fullscreen}
-            />
+            <InHudHost id="zoom">
+                <ZoomControls
+                    zoom={{ value: viewport.zoom, min: minZoom }}
+                    actions={{ zoomBy: viewport.zoomBy, reset: viewport.reset }}
+                    cover={!!mode}
+                    fullscreen={fullscreen}
+                />
+            </InHudHost>
         </>
     );
 }

@@ -7,6 +7,7 @@ import { Route } from 'lucide-react';
 import { DmLocationPage } from '../DmLocationPage';
 import type { EditorPage } from './types';
 
+import { InHudHost } from '@/components/common/hud-grid/InHudHost';
 import { HudButton } from '@/components/hud';
 import {
     WorldJourneyHud,
@@ -44,43 +45,45 @@ export function EditorBuildHud({
     return (
         <>
             {(tool === 'select' || tool === 'move') && (
-                <WorldJourneyHud
-                    places={{
-                        markers: applyLayerStyle(d.markers, layers.items),
-                        maps: editor.data.maps.data ?? [],
-                        hidden: layers.visibility.hidden,
-                        selectedId: selected.id,
-                        parent: parentMapOf(d.map, editor.data.maps.data ?? []),
-                    }}
-                    sections={
-                        !isDesktop && tool === 'move' ? (
-                            <HudButton
-                                className="world-journey-icon"
-                                aria-label={travelLabel}
-                                title={travelLabel}
-                                onClick={() => travelPanel.set((open) => !open)}
-                                aria-expanded={travelPanel.open}
-                            >
-                                <Route aria-hidden className="size-4" />
-                            </HudButton>
-                        ) : null
-                    }
-                    actions={{
-                        pickMarker: (id) => {
-                            handlers.onMarkerClick(id);
-                            actions.focusMarker(id);
-                        },
-                        openMap: actions.openMap,
-                        addPicture: (id) => {
-                            selected.close();
-                            setPictureFor(id);
-                        },
-                        openTree: () => {
-                            editor.view.fullscreen.exit();
-                            editor.dialogs.tree.set(true);
-                        },
-                    }}
-                />
+                <InHudHost id="places">
+                    <WorldJourneyHud
+                        places={{
+                            markers: applyLayerStyle(d.markers, layers.items),
+                            maps: editor.data.maps.data ?? [],
+                            hidden: layers.visibility.hidden,
+                            selectedId: selected.id,
+                            parent: parentMapOf(d.map, editor.data.maps.data ?? []),
+                        }}
+                        sections={
+                            !isDesktop && tool === 'move' ? (
+                                <HudButton
+                                    className="world-journey-icon"
+                                    aria-label={travelLabel}
+                                    title={travelLabel}
+                                    onClick={() => travelPanel.set((open) => !open)}
+                                    aria-expanded={travelPanel.open}
+                                >
+                                    <Route aria-hidden className="size-4" />
+                                </HudButton>
+                            ) : null
+                        }
+                        actions={{
+                            pickMarker: (id) => {
+                                handlers.onMarkerClick(id);
+                                actions.focusMarker(id);
+                            },
+                            openMap: actions.openMap,
+                            addPicture: (id) => {
+                                selected.close();
+                                setPictureFor(id);
+                            },
+                            openTree: () => {
+                                editor.view.fullscreen.exit();
+                                editor.dialogs.tree.set(true);
+                            },
+                        }}
+                    />
+                </InHudHost>
             )}
             {pictured && (
                 <DmLocationPage
@@ -91,7 +94,9 @@ export function EditorBuildHud({
                     }}
                 />
             )}
-            <WorldMapLegend fog={false} />
+            <InHudHost id="legend">
+                <WorldMapLegend fog={false} />
+            </InHudHost>
         </>
     );
 }

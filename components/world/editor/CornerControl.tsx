@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react';
 import { ChevronLeft, ChevronRight, type LucideIcon } from 'lucide-react';
 
+import { useHudSlot } from '@/components/common/hud-grid/hud-slot-context';
 import { HudButton } from '@/components/hud';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { TOOL_BAR, TOOL_BUTTON } from '@/components/world/nav/ToolButton';
@@ -43,6 +44,8 @@ export function CornerControl({
 }) {
     const { position, Collapse, enter } = SIDES[side];
 
+    const slot = useHudSlot();
+
     const toggle = (
         <Tooltip>
             <TooltipTrigger asChild>
@@ -76,6 +79,23 @@ export function CornerControl({
             </TooltipContent>
         </Tooltip>
     );
+
+    // a slot places the strip and the layout editor switches it off, so no toggle
+    if (slot)
+        return (
+            <div
+                {...rest}
+                className={cn(
+                    TOOL_BAR,
+                    slot.flow === 'col'
+                        ? 'hud-tool-col-v flex-col'
+                        : 'hud-tool-col-h',
+                    'pointer-events-auto flex max-h-full max-w-full flex-wrap'
+                )}
+            >
+                {children}
+            </div>
+        );
 
     return (
         <div

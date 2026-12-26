@@ -7,6 +7,7 @@ import { EditorTravelPanel } from './EditorTravelPanel';
 import { EditorViewport } from './EditorViewport';
 import type { EditorFlags, EditorPage, EditorParts } from './types';
 
+import { InHudHost } from '@/components/common/hud-grid/InHudHost';
 import { Button } from '@/components/ui/button';
 import { OrnatePanel } from '@/components/world/OrnatePanel';
 import type { PickedCard } from '@/lib/utils/world/pick-card';
@@ -46,32 +47,38 @@ export function EditorBody({
                 treeShown={treeShown}
             >
                 {isDesktop && treeShown ? (
-                    <aside className="world-glass world-game-side-panel world-game-tree p-2">
-                        {parts.mapTree}
-                    </aside>
+                    <InHudHost id="places">
+                        <aside className="world-glass world-game-side-panel world-game-tree p-2">
+                            {parts.mapTree}
+                        </aside>
+                    </InHudHost>
                 ) : null}
                 {isDesktop && layersShown ? (
-                    <aside className="world-glass world-game-side-panel world-game-layers p-2">
-                        {parts.layersPanel}
-                    </aside>
+                    <InHudHost id="places">
+                        <aside className="world-glass world-game-side-panel world-game-layers p-2">
+                            {parts.layersPanel}
+                        </aside>
+                    </InHudHost>
                 ) : null}
                 {isDesktop && detailsOpen ? (
-                    <OrnatePanel
-                        as="aside"
-                        className="world-game-side-panel world-game-details"
-                    >
-                        <Button
-                            size="icon"
-                            variant="ghost"
-                            className="world-ornate-close"
-                            aria-label={t('editor.closePanel')}
-                            title={t('editor.closePanel')}
-                            onClick={editor.selected.close}
+                    <InHudHost id="work">
+                        <OrnatePanel
+                            as="aside"
+                            className="world-game-side-panel world-game-details"
                         >
-                            <X aria-hidden className="size-5" />
-                        </Button>
-                        <div className="world-ornate-scroll">{parts.panel}</div>
-                    </OrnatePanel>
+                            <Button
+                                size="icon"
+                                variant="ghost"
+                                className="world-ornate-close"
+                                aria-label={t('editor.closePanel')}
+                                title={t('editor.closePanel')}
+                                onClick={editor.selected.close}
+                            >
+                                <X aria-hidden className="size-5" />
+                            </Button>
+                            <div className="world-ornate-scroll">{parts.panel}</div>
+                        </OrnatePanel>
+                    </InHudHost>
                 ) : null}
                 {editor.tools.drawing.tool === 'move' &&
                 !editor.tools.eyes.asHeroId ? (

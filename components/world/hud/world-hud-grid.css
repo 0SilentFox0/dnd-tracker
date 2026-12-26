@@ -1,0 +1,38 @@
+/* A block sits in its slot: undo the corner positions of the screen without a layout.
+   The doubled attribute outweighs the screen rules, whatever the import order. */
+[data-hud-grid][data-hud-grid] :is(.world-journey, .world-scene-heading, .world-map-legend, .world-game-side-panel) {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  max-width: 100%;
+  min-height: 0;
+  max-height: 100%;
+  margin: 0;
+  transform: none;
+  pointer-events: auto;
+}
+
+/* panels scroll inside the slot; the ornate frame scrolls inside itself so its corners stay whole */
+[data-hud-grid][data-hud-grid] .world-game-side-panel:not(.world-ornate) { overflow: auto; }
+[data-hud-grid][data-hud-grid] .world-game-side-panel.world-ornate { overflow: visible; }
+
+[data-hud-grid][data-hud-grid] .world-scene-heading {
+  /* the screen hides the heading where it would collide with a panel; in the grid nothing collides */
+  display: block !important;
+  width: fit-content;
+}
+
+[data-hud-grid] .world-scene-heading nav {
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+@container hud-slot (max-height: 65px) {
+  [data-hud-grid] .world-tool-bar.hud-tool-col-h { --hud-cell: 40px; }
+}
+
+@container hud-slot (max-height: 205px) {
+  [data-hud-grid] .world-tool-bar.hud-tool-col-v { --hud-cell: 40px; }
+}

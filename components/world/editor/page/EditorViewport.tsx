@@ -10,6 +10,7 @@ import { EditorHeroEyesMap } from './EditorHeroEyesMap';
 import { EditorViewControls } from './EditorViewControls';
 import type { EditorPage } from './types';
 
+import { InHudHost } from '@/components/common/hud-grid/InHudHost';
 import { Button } from '@/components/ui/button';
 import { WorldToolbar } from '@/components/world/editor/WorldToolbar';
 import { WorldCrumbs } from '@/components/world/nav/WorldCrumbs';
@@ -61,37 +62,43 @@ export function EditorViewport({
             role={full ? 'region' : undefined}
             aria-label={full ? t('zoom.fullscreen') : undefined}
         >
-            <WorldSceneHeading>
-                <span data-tour="world.crumbs">
-                    <WorldCrumbs
-                        maps={crumbMaps}
-                        mapId={d.map.id}
-                        onOpen={editor.actions.openMap}
-                    />
-                </span>
-            </WorldSceneHeading>
+            <InHudHost id="crumbs">
+                <WorldSceneHeading>
+                    <span data-tour="world.crumbs">
+                        <WorldCrumbs
+                            maps={crumbMaps}
+                            mapId={d.map.id}
+                            onOpen={editor.actions.openMap}
+                        />
+                    </span>
+                </WorldSceneHeading>
+            </InHudHost>
             {eyes.asHeroId ? (
                 <EditorHeroEyesMap page={page} />
             ) : (
                 <EditorBuildMap page={page} d={d} card={card} />
             )}
-            <WorldToolbar
-                drawing={drawing}
-                mode={mode.value}
-                snap={snap}
-                readOnly={!!eyes.asHeroId}
-                filters={editorFilters(page)}
-                layout={layout.tools}
-                onSettings={() => {
-                    editor.selected.select(null);
-                    dialogs.details.set(true);
-                }}
-            />
-            <EditorViewControls
-                page={page}
-                treeShown={treeShown}
-                layout={layout.view}
-            />
+            <InHudHost id="tools">
+                <WorldToolbar
+                    drawing={drawing}
+                    mode={mode.value}
+                    snap={snap}
+                    readOnly={!!eyes.asHeroId}
+                    filters={editorFilters(page)}
+                    layout={layout.tools}
+                    onSettings={() => {
+                        editor.selected.select(null);
+                        dialogs.details.set(true);
+                    }}
+                />
+            </InHudHost>
+            <InHudHost id="view">
+                <EditorViewControls
+                    page={page}
+                    treeShown={treeShown}
+                    layout={layout.view}
+                />
+            </InHudHost>
             {!eyes.asHeroId && <EditorBuildHud page={page} d={d} />}
             {drawing.tool === 'zone' && drawing.draft.length > 0 ? (
                 <div className="absolute bottom-3 left-1/2 z-30 flex -translate-x-1/2 gap-2">

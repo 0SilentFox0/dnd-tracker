@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 
+import { InHudHost } from '@/components/common/hud-grid/InHudHost';
 import { HudButton } from '@/components/hud';
 import { TrailBubble } from '@/components/world/nav/TrailBubble';
 import { WorldNotesPanel } from '@/components/world/notes/WorldNotesPanel';
@@ -74,15 +75,17 @@ export function WorldPlayScene({
                         bubbles={{ marker: bubble, trail: trailBubble }}
                     >
                         {isDesktop && marker && play.details.open ? (
-                            <aside className="world-glass world-game-side-panel world-game-details p-3">
-                                <HudButton
-                                    className="min-h-11"
-                                    onClick={() => play.details.set(false)}
-                                >
-                                    {t('editor.closePanel')}
-                                </HudButton>
-                                {notes}
-                            </aside>
+                            <InHudHost id="work">
+                                <aside className="world-glass world-game-side-panel world-game-details p-3">
+                                    <HudButton
+                                        className="min-h-11"
+                                        onClick={() => play.details.set(false)}
+                                    >
+                                        {t('editor.closePanel')}
+                                    </HudButton>
+                                    {notes}
+                                </aside>
+                            </InHudHost>
                         ) : null}
                     </PlayMapStage>
                 </div>

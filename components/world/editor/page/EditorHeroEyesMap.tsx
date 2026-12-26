@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import type { EditorPage } from './types';
 
+import { InHudHost } from '@/components/common/hud-grid/InHudHost';
 import { QueryState } from '@/components/common/states';
 import { WorldMapView } from '@/components/world/map/WorldMapView';
 import {
@@ -32,26 +33,30 @@ export function EditorHeroEyesMap({ page }: { page: EditorPage }) {
 
                 return (
                     <>
-                        <WorldJourneyHud
-                            places={{
-                                markers: applyLayerStyle(
-                                    v.markers,
-                                    eyes.layers.items
-                                ),
-                                maps: v.maps,
-                                hidden: eyes.layers.hidden,
-                                parent: parentMapOf(v.map, v.maps),
-                            }}
-                            actions={{
-                                pickMarker: editor.actions.focusMarker,
-                                openMap: editor.actions.openMap,
-                                openTree: () => {
-                                    fullscreen.exit();
-                                    editor.dialogs.tree.set(true);
-                                },
-                            }}
-                        />
-                        <WorldMapLegend fog={v.fog} />
+                        <InHudHost id="places">
+                            <WorldJourneyHud
+                                places={{
+                                    markers: applyLayerStyle(
+                                        v.markers,
+                                        eyes.layers.items
+                                    ),
+                                    maps: v.maps,
+                                    hidden: eyes.layers.hidden,
+                                    parent: parentMapOf(v.map, v.maps),
+                                }}
+                                actions={{
+                                    pickMarker: editor.actions.focusMarker,
+                                    openMap: editor.actions.openMap,
+                                    openTree: () => {
+                                        fullscreen.exit();
+                                        editor.dialogs.tree.set(true);
+                                    },
+                                }}
+                            />
+                        </InHudHost>
+                        <InHudHost id="legend">
+                            <WorldMapLegend fog={v.fog} />
+                        </InHudHost>
                         <WorldMapView
                             key={`${v.map.id}:${eyes.asHeroId}`}
                             detail={p.detail}

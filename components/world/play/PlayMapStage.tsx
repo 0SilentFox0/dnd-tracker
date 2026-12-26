@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { BookOpen } from 'lucide-react';
 
+import { InHudHost } from '@/components/common/hud-grid/InHudHost';
 import { HudButton } from '@/components/hud';
 import { WorldMapView } from '@/components/world/map/WorldMapView';
 import { LayerLegend } from '@/components/world/nav/LayerLegend';
@@ -55,56 +56,64 @@ export function PlayMapStage({
             data-tour="world.map"
         >
             {(play.layers.items.length > 0 || trail.trails.length > 0) && (
-                <WorldFilterLegend>
-                    <LayerLegend
-                        layers={play.layers.items}
-                        hidden={play.layers.hidden}
-                        onToggle={play.layers.toggle}
-                        showUnlayered={play.layers.showUnlayered}
-                    />
-                    <TrailLegend
-                        trails={trail.trails}
-                        sessions={trail.sessions}
-                        visible={trail.visible}
-                        onToggle={trail.toggle}
-                    />
-                </WorldFilterLegend>
+                <InHudHost id="filters">
+                    <WorldFilterLegend>
+                        <LayerLegend
+                            layers={play.layers.items}
+                            hidden={play.layers.hidden}
+                            onToggle={play.layers.toggle}
+                            showUnlayered={play.layers.showUnlayered}
+                        />
+                        <TrailLegend
+                            trails={trail.trails}
+                            sessions={trail.sessions}
+                            visible={trail.visible}
+                            onToggle={trail.toggle}
+                        />
+                    </WorldFilterLegend>
+                </InHudHost>
             )}
-            <WorldSceneHeading>
-                <span data-tour="world.crumbs">
-                    <WorldCrumbs
-                        maps={view.maps}
-                        mapId={view.map.id}
-                        onOpen={play.openMap}
-                    />
-                </span>
-            </WorldSceneHeading>
-            <WorldJourneyHud
-                places={{
-                    markers: play.styledMarkers,
-                    maps: view.maps,
-                    hidden: play.layers.hidden,
-                    selectedId: marker?.id,
-                    parent: parentMapOf(view.map, view.maps),
-                }}
-                actions={{
-                    pickMarker: play.pickPlace,
-                    openMap: play.openMap,
-                    openTree: () => play.tree.set(true),
-                }}
-                sections={
-                    <HudButton
-                        data-tour="world.journal-open"
-                        className="world-journey-icon"
-                        aria-label={t('play.journal')}
-                        title={t('play.journal')}
-                        onClick={() => journal.set(true)}
-                    >
-                        <BookOpen aria-hidden className="size-4 shrink-0" />
-                    </HudButton>
-                }
-            />
-            <WorldMapLegend fog={view.fog} />
+            <InHudHost id="crumbs">
+                <WorldSceneHeading>
+                    <span data-tour="world.crumbs">
+                        <WorldCrumbs
+                            maps={view.maps}
+                            mapId={view.map.id}
+                            onOpen={play.openMap}
+                        />
+                    </span>
+                </WorldSceneHeading>
+            </InHudHost>
+            <InHudHost id="places">
+                <WorldJourneyHud
+                    places={{
+                        markers: play.styledMarkers,
+                        maps: view.maps,
+                        hidden: play.layers.hidden,
+                        selectedId: marker?.id,
+                        parent: parentMapOf(view.map, view.maps),
+                    }}
+                    actions={{
+                        pickMarker: play.pickPlace,
+                        openMap: play.openMap,
+                        openTree: () => play.tree.set(true),
+                    }}
+                    sections={
+                        <HudButton
+                            data-tour="world.journal-open"
+                            className="world-journey-icon"
+                            aria-label={t('play.journal')}
+                            title={t('play.journal')}
+                            onClick={() => journal.set(true)}
+                        >
+                            <BookOpen aria-hidden className="size-4 shrink-0" />
+                        </HudButton>
+                    }
+                />
+            </InHudHost>
+            <InHudHost id="legend">
+                <WorldMapLegend fog={view.fog} />
+            </InHudHost>
             <WorldMapView
                 key={view.map.id}
                 detail={props.detail}

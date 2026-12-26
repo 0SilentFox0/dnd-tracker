@@ -20,6 +20,7 @@ import {
 import { CornerControl } from './CornerControl';
 import { useWorldEditorContext } from './WorldEditorContext';
 
+import { useHudSlot } from '@/components/common/hud-grid/hud-slot-context';
 import { HudButton } from '@/components/hud';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import {
@@ -71,6 +72,8 @@ export function WorldToolbar({
 
     const { tool, setTool, pinned, draft, undoVertex } = drawing;
 
+    const slot = useHudSlot();
+
     const parent = detail?.map.parentMapId
         ? maps.find((m) => m.id === detail.map.parentMapId)
         : undefined;
@@ -92,7 +95,12 @@ export function WorldToolbar({
                     data-slot="world-tools"
                     role="group"
                     aria-label={t('group')}
-                    className="hud-tool-col-h flex min-w-0 flex-wrap items-center"
+                    className={cn(
+                        'flex min-w-0 flex-wrap items-center',
+                        slot?.flow === 'col'
+                            ? 'hud-tool-col-v flex-col'
+                            : 'hud-tool-col-h'
+                    )}
                 >
                     {TOOLS.filter(({ key }) =>
                         MODE_TOOLS[mode].includes(key)
@@ -133,7 +141,7 @@ export function WorldToolbar({
                             onClick={undoVertex}
                         />
                     ) : null}
-                    {parent ? (
+                    {parent && !slot ? (
                         <HudButton
                             type="button"
                             aria-label={t('toParent', {

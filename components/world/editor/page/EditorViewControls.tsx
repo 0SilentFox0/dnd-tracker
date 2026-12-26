@@ -6,6 +6,7 @@ import { Hammer, Layers2, ListTree, Play } from 'lucide-react';
 
 import type { EditorPage } from './types';
 
+import { useHudSlot } from '@/components/common/hud-grid/hud-slot-context';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { CornerControl } from '@/components/world/editor/CornerControl';
 import { ModeSwitch } from '@/components/world/editor/ModeSwitch';
@@ -17,6 +18,7 @@ import {
     VIEW_HOTKEYS,
     type ViewHotkey,
 } from '@/lib/hooks/world';
+import { cn } from '@/lib/utils';
 
 export function EditorViewControls({
     page,
@@ -70,6 +72,8 @@ export function EditorViewControls({
 
     useViewHotkeys(true, run);
 
+    const slot = useHudSlot();
+
     return (
         <TooltipProvider delayDuration={300}>
             <CornerControl
@@ -83,7 +87,14 @@ export function EditorViewControls({
                     hide: tc('hide'),
                 }}
             >
-                <div className="hud-tool-col-h flex min-w-0 flex-wrap items-center">
+                <div
+                    className={cn(
+                        'flex min-w-0 flex-wrap items-center',
+                        slot?.flow === 'col'
+                            ? 'hud-tool-col-v flex-col'
+                            : 'hud-tool-col-h'
+                    )}
+                >
                     <ToolButton
                         label={t('tree.toggle')}
                         Icon={ListTree}

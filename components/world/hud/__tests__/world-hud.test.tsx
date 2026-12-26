@@ -1,0 +1,63 @@
+// @vitest-environment happy-dom
+import { cleanup, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import {
+    type HudHost,
+    HudTargetsContext,
+} from '@/components/common/hud-grid/hud-slot-context';
+import { InHudHost } from '@/components/common/hud-grid/InHudHost';
+import { render } from '@/components/ui/__tests__/uk-intl';
+import { MapOverlay } from '@/components/world/map/view/MapOverlay';
+import type { WorldMapGeometry } from '@/lib/hooks/world';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
+
+enableRealIntl();
+
+afterEach(cleanup);
+
+const geometry = {
+    viewport: { zoom: 1, zoomBy: vi.fn(), reset: vi.fn() },
+    minZoom: 1,
+} as unknown as WorldMapGeometry;
+
+const host = (flow: 'row' | 'col'): HudHost => {
+    const el = document.body.appendChild(document.createElement('div'));
+
+    return { el, value: { side: 'right', flow, px: { w: 60, h: 300 } } };
+};
+
+const tree = (targets: Record<string, HudHost> | null) => (
+    <HudTargetsContext value={targets}>
+        <div data-testid="map">
+            <MapOverlay geometry={geometry} />
+        </div>
+        <InHudHost id="legend">
+            <span>legend</span>
+        </InHudHost>
+    </HudTargetsContext>
+);
+
+describe('world blocks in the grid', () => {
+    it('move into their slots without remounting the map', () => {
+        const view = render(tree(null));
+
+        const map = screen.getByTestId('map');
+
+        expect(map.querySelector('[data-tour="world.zoom"]')).not.toBeNull();
+
+        const zoom = host('col');
+
+        const legend = host('row');
+
+        view.rerender(tree({ zoom, legend }));
+
+        expect(screen.getByTestId('map')).toBe(map);
+        expect(legend.el.textContent).toBe('legend');
+
+        const strip = zoom.el.querySelector('[data-tour="world.zoom"]');
+
+        expect(strip?.className).toContain('flex-col');
+        expect(strip?.className).not.toContain('absolute');
+    });
+});

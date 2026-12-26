@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { Maximize, Minimize, Minus, Plus, RotateCcw } from 'lucide-react';
 
+import { useHudSlot } from '@/components/common/hud-grid/hud-slot-context';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { TOOL_BAR, ToolButton } from '@/components/world/nav/ToolButton';
 import { WORLD_MAX_ZOOM } from '@/lib/constants/campaign/world';
@@ -25,16 +26,27 @@ export function ZoomControls({
 }: ZoomControlsProps) {
     const t = useTranslations('world.zoom');
 
+    const slot = useHudSlot();
+
     return (
         <TooltipProvider delayDuration={300}>
             <div
                 data-tour="world.zoom"
                 className={cn(
                     TOOL_BAR,
-                    'hud-tool-col-v absolute right-2 z-10 flex flex-col',
-                    cover
-                        ? 'bottom-[calc(7rem+var(--map-lift,0px))] lg:bottom-[calc(0.75rem+var(--map-lift,0px))]'
-                        : 'bottom-14 max-lg:opacity-60 max-lg:focus-within:opacity-100 max-lg:active:opacity-100 lg:bottom-2'
+                    slot
+                        ? [
+                              'pointer-events-auto flex',
+                              slot.flow === 'col'
+                                  ? 'hud-tool-col-v flex-col'
+                                  : 'hud-tool-col-h',
+                          ]
+                        : [
+                              'hud-tool-col-v absolute right-2 z-10 flex flex-col',
+                              cover
+                                  ? 'bottom-[calc(7rem+var(--map-lift,0px))] lg:bottom-[calc(0.75rem+var(--map-lift,0px))]'
+                                  : 'bottom-14 max-lg:opacity-60 max-lg:focus-within:opacity-100 max-lg:active:opacity-100 lg:bottom-2',
+                          ]
                 )}
             >
                 <ToolButton
