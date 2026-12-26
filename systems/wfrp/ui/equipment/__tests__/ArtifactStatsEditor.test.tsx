@@ -193,6 +193,40 @@ describe('ArtifactStatsEditor', () => {
         );
     });
 
+    it('drops the thrown range of a weapon turned melee, which has no field for it', () => {
+        const { onChange, onValidityChange } = mount('range_weapon', {
+            type: 'weapon',
+            group: 'throwing',
+            range: 30,
+            rangeSb: 2,
+            ammoCapacity: 4,
+            damage: { flat: 3, addSb: true },
+            qualities: [],
+            flaws: [],
+            twoHanded: false,
+            weight: 1,
+            price: 1,
+        });
+
+        fireEvent.change(input('wfrp-weapon-kind'), { target: { value: 'melee' } });
+
+        expect(onValidityChange).toHaveBeenLastCalledWith(true);
+        expect(onChange.mock.lastCall?.[0]).not.toHaveProperty('rangeSb');
+        expect(onChange.mock.lastCall?.[0]).not.toHaveProperty('ammoCapacity');
+    });
+
+    it('keeps the minus of a negative damage while it is typed', () => {
+        const { onChange } = mount('weapon');
+
+        const damage = input('wfrp-weapon-damage');
+
+        fireEvent.change(damage, { target: { value: '-' } });
+        fireEvent.change(damage, { target: { value: '-3' } });
+        fireEvent.blur(damage);
+
+        expect(onChange.mock.lastCall?.[0]).toMatchObject({ damage: { flat: -3 } });
+    });
+
     it('clears stats when the slot no longer matches the stored kind', () => {
         const { onChange } = mount('weapon', {
             type: 'armour',

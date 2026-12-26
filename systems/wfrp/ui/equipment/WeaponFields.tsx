@@ -16,8 +16,11 @@ interface WeaponFieldsProps {
     onChange: (next: WfrpWeaponStats) => void;
 }
 
+// a melee weapon shows none of these fields, so nothing of them may stay behind
 const withoutRange = ({
     range: _range,
+    rangeSb: _rangeSb,
+    ammoCapacity: _ammo,
     ...rest
 }: WfrpWeaponStats): WfrpWeaponStats => rest;
 
