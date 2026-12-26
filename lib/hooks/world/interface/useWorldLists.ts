@@ -18,7 +18,8 @@ export function useWorldLists(
 
     return {
         tree: {
-            open: tree.open === true,
+            // both may be open when the grid arrives: only the layers are drawn then
+            open: tree.open === true && !(single && panel.open),
             set(open) {
                 tree.set(open);
 

@@ -33,7 +33,7 @@ export function useWorldHudGrid({
         ? Math.max(0, size.height - probe.size.height)
         : 0;
 
-    const { lists, work, filters } = open;
+    const { lists, places, work, filters } = open;
 
     const grid = useMemo(
         () =>
@@ -42,7 +42,7 @@ export function useWorldHudGrid({
                       blocks,
                       viewer,
                       { w: size.width, h: size.height },
-                      { lists, work, filters },
+                      { lists, places, work, filters },
                       dockH
                   )
                 : null,
@@ -53,6 +53,7 @@ export function useWorldHudGrid({
             size.width,
             size.height,
             lists,
+            places,
             work,
             filters,
             dockH,

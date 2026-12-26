@@ -9,7 +9,12 @@ import {
 
 const box = { w: 1368, h: 851 };
 
-const closed: WorldOpen = { lists: false, work: null, filters: false };
+const closed: WorldOpen = {
+    lists: false,
+    places: true,
+    work: null,
+    filters: false,
+};
 
 const noPanels = { ...worldHud.defaults, places: null, work: null };
 
@@ -83,5 +88,16 @@ describe('the call in the world grid', () => {
 
         expect(foot(short)).toBeLessThanOrEqual(box.h - 120);
         expect(foot(tall)).toBeGreaterThan(box.h - 120);
+    });
+});
+
+describe('an empty journey block', () => {
+    it('is not offered in the panels menu', () => {
+        const grid = worldGridFor(noPanels, 'dm', box, {
+            ...closed,
+            places: false,
+        });
+
+        expect(grid?.listed).not.toContain('places');
     });
 });

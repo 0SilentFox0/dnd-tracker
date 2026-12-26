@@ -9,6 +9,8 @@ import type {
 /** What the screen has open right now */
 export interface WorldOpen {
     lists: boolean;
+    /** the «where to next» block has something to show */
+    places: boolean;
     work: 'details' | 'travel' | null;
     filters: boolean;
 }
@@ -66,6 +68,7 @@ export function worldGridFor(
     const listed = [...hud.folded, ...off].filter(
         (id) =>
             id !== 'call' &&
+            (id !== 'places' || open.places) &&
             (id !== 'work' || !!open.work) &&
             (id !== 'filters' || open.filters)
     );

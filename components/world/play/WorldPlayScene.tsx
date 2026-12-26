@@ -9,8 +9,7 @@ import { WorldNotesPanel } from '@/components/world/notes/WorldNotesPanel';
 import { PlayDialogs } from '@/components/world/play/PlayDialogs';
 import { PlayerMarkerBubble } from '@/components/world/play/PlayerMarkerBubble';
 import { PlayMapStage } from '@/components/world/play/PlayMapStage';
-import type { WorldPlayView } from '@/lib/hooks/world';
-import { useWorldHudGrid } from '@/lib/hooks/world';
+import { useWorldHudGrid,type WorldPlayView } from '@/lib/hooks/world';
 import { applyLayerStyle } from '@/lib/utils/world/marker-style';
 import type { WorldView } from '@/types/campaign/world';
 
@@ -37,6 +36,7 @@ export function WorldPlayScene({
         active: isDesktop,
         open: {
             lists: false,
+            places: true,
             work: marker && play.details.open ? 'details' : null,
             filters: play.layers.items.length > 0 || trail.trails.length > 0,
         },

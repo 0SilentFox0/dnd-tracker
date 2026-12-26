@@ -12,6 +12,12 @@
   pointer-events: auto;
 }
 
+/* the legend stays click-through and takes only its own width */
+[data-hud-grid][data-hud-grid] .world-map-legend {
+  width: fit-content;
+  pointer-events: none;
+}
+
 /* panels scroll inside the slot; the ornate frame scrolls inside itself so its corners stay whole */
 [data-hud-grid][data-hud-grid] .world-game-side-panel:not(.world-ornate) { overflow: auto; }
 [data-hud-grid][data-hud-grid] .world-game-side-panel.world-ornate { overflow: visible; }

@@ -43,6 +43,13 @@ export function EditorBody({
         active: isDesktop,
         open: {
             lists: treeShown || layersShown,
+            // the journey list follows the tool; the hero's eyes always have it
+            places:
+                treeShown ||
+                layersShown ||
+                !!eyes.asHeroId ||
+                drawing.tool === 'select' ||
+                drawing.tool === 'move',
             work: detailsOpen ? 'details' : travelling ? 'travel' : null,
             filters: false,
         },
