@@ -457,6 +457,18 @@
           ]
         },
         "onTurnStart": {
+          "effects": [
+            {
+              "kind": "modifyStat",
+              "stat": "speed",
+              "percent": -50,
+              "duration": {
+                "rounds": 1
+              }
+            }
+          ]
+        },
+        "onTurnEnd": {
           "save": {
             "ability": "wisdom"
           },

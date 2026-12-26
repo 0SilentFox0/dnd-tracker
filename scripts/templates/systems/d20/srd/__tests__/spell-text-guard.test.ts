@@ -68,7 +68,7 @@ const NO_CONDITION: Record<string, string> = {
 const OTHER_TIME: Record<string, string> = {
     'contact-other-plane: 14400 for 10': 'the broken mind heals on a long rest',
     'dispel-evil-and-good: 14400 for 10': 'who is sent home stays there',
-    'telekinesis: 2 for 100': 'each use holds until the end of the next turn',
+    'telekinesis: 1 for 100': 'each use holds until the end of the next turn',
 };
 
 const slugOf = (s: SpellRow) => s.slug.replace('srd-2024_', '');

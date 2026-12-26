@@ -19982,7 +19982,7 @@
         "duration": {
           "rounds": 10
         },
-        "breakOnDamage": true
+        "linkedToCondition": "charmed"
       },
       {
         "kind": "grantAbility",
@@ -20732,7 +20732,8 @@
         "kind": "applyCondition",
         "condition": "charmed",
         "duration": {
-          "rounds": 1
+          "rounds": 1,
+          "ends": "casterTurnStart"
         }
       }
     ],

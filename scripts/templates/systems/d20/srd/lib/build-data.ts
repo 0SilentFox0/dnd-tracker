@@ -161,10 +161,12 @@ export function buildSrdData(source: Open5eData): SrdData {
     const out: SrdData = {
         'spell-groups': convertSpellGroups(),
         spells: [
-            ...convertSpells(data).map(withCasterTurn),
-            ...convertMonsterActions(data).map(withCasterTurn),
+            ...convertSpells(data),
+            ...convertMonsterActions(data),
             ...convertBreathSpells(data),
-        ].sort(bySlug),
+        ]
+            .map(withCasterTurn)
+            .sort(bySlug),
         races: applyRaceChoices(convertRaces(data), data),
         classes: applyStartingEquipment(
             applyClassChoices(convertClasses(data)),

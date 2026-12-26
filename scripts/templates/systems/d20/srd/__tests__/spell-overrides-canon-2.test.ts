@@ -64,6 +64,9 @@ describe('canon audit 2 spell overrides', () => {
             side: 'enemies',
             duration: { rounds: 100 },
             onTurnStart: {
+                effects: [{ kind: 'modifyStat', stat: 'speed', percent: -50 }],
+            },
+            onTurnEnd: {
                 save: { ability: 'wisdom' },
                 saveHalf: true,
                 effects: [{ kind: 'dealDamage', amount: { spellRoll: 100 } }],

@@ -2255,7 +2255,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
                 kind: 'applyCondition',
                 condition: 'incapacitated',
                 duration: rounds(MINUTE),
-                breakOnDamage: true,
+                linkedToCondition: 'charmed',
             },
             {
                 kind: 'grantAbility',

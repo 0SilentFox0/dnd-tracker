@@ -65,7 +65,8 @@ function clocked(value: unknown, ends: Ends): unknown {
 }
 
 export function withCasterTurn(row: SpellRow): SpellRow {
-    const ends = CASTER_TURN_ENDS[row.slug];
+    // the build drops apostrophes from slugs after this step
+    const ends = CASTER_TURN_ENDS[row.slug.replace(/['’]/g, '')];
 
     return ends
         ? {

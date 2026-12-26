@@ -149,14 +149,20 @@ describe('p11d group A data', () => {
     it('modify-memory incapacitates, breaks on damage and ends when targeted', () => {
         const fx = effectsOf('modify-memory');
 
-        for (const condition of ['charmed', 'incapacitated'])
-            expect(fx).toContainEqual(
-                expect.objectContaining({
-                    kind: 'applyCondition',
-                    condition,
-                    breakOnDamage: true,
-                })
-            );
+        expect(fx).toContainEqual(
+            expect.objectContaining({
+                kind: 'applyCondition',
+                condition: 'charmed',
+                breakOnDamage: true,
+            })
+        );
+        expect(fx).toContainEqual(
+            expect.objectContaining({
+                kind: 'applyCondition',
+                condition: 'incapacitated',
+                linkedToCondition: 'charmed',
+            })
+        );
 
         expect(fx).toContainEqual(
             expect.objectContaining({
