@@ -25,7 +25,7 @@ import type { Effect } from '@/lib/utils/abilities/schema';
 import { testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import { countDownRoundEffects } from '@/lib/utils/battle/turn/effects';
 import { finishTurnEffects } from '@/lib/utils/battle/turn/end-turn-cleanup';
-import { processStartOfTurn } from '@/lib/utils/battle/turn/start-end';
+import { processTurnStart as processStartOfTurn } from '@/lib/utils/battle/turn/enter-source-turn';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { withoutMarker } from '@/systems/wfrp/rules/combat/trade-markers';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';

@@ -17,7 +17,7 @@ import { withinLimits } from '@/lib/utils/abilities/engine/core/usage';
 import { grantPassive } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { cellKey, cellsOf } from '@/lib/utils/battle/grid';
 import { textsOf } from '@/lib/utils/battle/log/__tests__/event-text';
-import { processStartOfTurn } from '@/lib/utils/battle/turn/start-end';
+import { processTurnStart as processStartOfTurn } from '@/lib/utils/battle/turn/enter-source-turn';
 import { checkVictoryConditions as checkVictory } from '@/lib/utils/battle/turn/victory';
 import { assertAbilityTargets } from '@/lib/utils/battle/validation/ability-targets';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';

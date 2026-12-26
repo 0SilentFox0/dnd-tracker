@@ -16,7 +16,7 @@ import {
     joinParticipant,
     splitParticipant,
 } from '@/lib/utils/battle/store/split-participant';
-import { processStartOfRound } from '@/lib/utils/battle/turn/start-end';
+import { processStartOfRound } from '@/lib/utils/battle/turn/round-start';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { D20_ERRORS } from '@/systems/d20/constants/errors';
 import { legendaryActionSchema } from '@/systems/d20/rules/legendary/schema';

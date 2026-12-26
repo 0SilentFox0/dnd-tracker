@@ -10,11 +10,9 @@ import {
 import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
 import { markGuardedDamage } from '@/lib/utils/battle/damage/regen-guard';
 import { advanceTurn } from '@/lib/utils/battle/turn/advance-turn';
+import { processTurnStart as processStartOfTurn } from '@/lib/utils/battle/turn/enter-source-turn';
+import { processStartOfRound } from '@/lib/utils/battle/turn/round-start';
 import { runAdvanceTurnLoop } from '@/lib/utils/battle/turn/run-advance-turn-loop';
-import {
-    processStartOfRound,
-    processStartOfTurn,
-} from '@/lib/utils/battle/turn/start-end';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { moraleIn } from '@/systems/morale/__tests__/value';
 import { applyPendingMoraleCheck } from '@/systems/morale/rules/turn/apply-pending';

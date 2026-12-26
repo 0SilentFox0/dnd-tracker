@@ -8,8 +8,8 @@ import {
     joinParticipant,
     splitParticipant,
 } from '@/lib/utils/battle/store/split-participant';
+import { processTurnStart as processStartOfTurn } from '@/lib/utils/battle/turn/enter-source-turn';
 import { runAdvanceTurnLoop } from '@/lib/utils/battle/turn/run-advance-turn-loop';
-import { processStartOfTurn } from '@/lib/utils/battle/turn/start-end';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleParticipant } from '@/types/battle';
 

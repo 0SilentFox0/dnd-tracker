@@ -12,10 +12,8 @@ import { testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import { applyCriticalEffect } from '@/lib/utils/battle/attack';
 import { textsOf } from '@/lib/utils/battle/log/__tests__/event-text';
 import { endTurnCleanup } from '@/lib/utils/battle/turn/end-turn-cleanup';
-import {
-    processStartOfRound,
-    processStartOfTurn,
-} from '@/lib/utils/battle/turn/start-end';
+import { processTurnStart as processStartOfTurn } from '@/lib/utils/battle/turn/enter-source-turn';
+import { processStartOfRound } from '@/lib/utils/battle/turn/round-start';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import { wfrpAbilitiesOf } from '@/systems/wfrp/rules/combat/participant';

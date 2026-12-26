@@ -15,7 +15,7 @@ import {
     emitAtDepth0,
     healedEvent,
 } from '@/lib/utils/battle/common/emit-events';
-import { processStartOfTurn } from '@/lib/utils/battle/turn/start-end';
+import { processTurnStart as processStartOfTurn } from '@/lib/utils/battle/turn/enter-source-turn';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleAttack } from '@/types/battle';
 
