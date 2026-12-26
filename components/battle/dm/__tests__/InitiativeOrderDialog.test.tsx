@@ -63,6 +63,36 @@ describe('InitiativeOrderDialog', () => {
         expect(onSubmit).toHaveBeenCalledWith(['b', 'a', 'c']);
     });
 
+    const listed = () =>
+        screen.getAllByRole('listitem').map((li) => li.textContent);
+
+    const dialog = (participants: typeof people) => (
+        <InitiativeOrderDialog
+            participants={participants}
+            onClose={vi.fn()}
+            onSubmit={vi.fn()}
+        />
+    );
+
+    it('keeps the unsaved order when the server order changes while open', () => {
+        const { rerender } = render(dialog(people));
+
+        fireEvent.click(screen.getByRole('button', { name: 'Вище: Борис' }));
+        rerender(dialog([people[2], people[0], people[1]]));
+
+        expect(listed()).toEqual(['1Борис', '2Аня', '3Віра']);
+    });
+
+    it('follows the server order while nothing is moved', () => {
+        const { rerender } = render(dialog(people));
+
+        fireEvent.click(screen.getByRole('button', { name: 'Вище: Борис' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Нижче: Борис' }));
+        rerender(dialog([people[2], people[0], people[1]]));
+
+        expect(listed()).toEqual(['1Віра', '2Аня', '3Борис']);
+    });
+
     it('reseeds the draft when the participant set changes while open', () => {
         const { rerender } = render(
             <InitiativeOrderDialog
