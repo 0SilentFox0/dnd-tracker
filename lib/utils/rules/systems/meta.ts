@@ -1,5 +1,6 @@
 import type { AbilityKey } from '@/lib/constants/abilities';
 import type { WhatsNewEntry } from '@/lib/onboarding/types';
+import type { ReadyMechanicId } from '@/lib/utils/rules/mechanics/ready/ids';
 import { i18nNamespaces } from '@/lib/utils/rules/systems/i18n-namespaces';
 // <systems:generated>
 import { ARTIFACTSETS_META } from '@/systems/artifactsets/meta';
@@ -224,6 +225,8 @@ export interface SystemMeta {
         modules: readonly string[];
         /** Damage by the percent model instead of the canon of the base: resistances add up, damage of abilities is not resisted, cover does not help against effects */
         percentDamage?: true;
+        /** Ready mechanics a campaign of the preset starts with */
+        mechanics?: readonly ReadyMechanicId[];
     };
     requires?: readonly string[];
     conflicts?: readonly string[];

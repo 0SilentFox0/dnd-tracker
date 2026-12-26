@@ -8,17 +8,11 @@ import {
     type CustomMechanic,
     CustomMechanicSchema,
     MAX_MECHANICS,
+    ownMechanics,
+    withFreshId,
 } from '@/lib/utils/rules/mechanics/custom-mechanics';
 import { mechanicConflicts } from '@/lib/utils/rules/mechanics/mechanic-conflicts';
 import { MECHANIC_TEMPLATES } from '@/lib/utils/rules/mechanics/mechanic-templates';
-
-function withFreshId(m: CustomMechanic, taken: ReadonlySet<string>) {
-    let id = m.id;
-
-    for (let n = 2; taken.has(id); n++) id = `${m.id.slice(0, 37)}-${n}`;
-
-    return id === m.id ? m : { ...m, id, ability: { ...m.ability, id } };
-}
 
 /** Why the rules will not save the mechanic; fields show their own errors, so only issues with message keys count */
 const issuesOf = (m: CustomMechanic) =>
@@ -47,7 +41,7 @@ export function useCustomMechanics(form: RulesFormState) {
                 (x) => x.id === templateId
             );
 
-            if (!template || list.length >= MAX_MECHANICS) return;
+            if (!template || ownMechanics(list).length >= MAX_MECHANICS) return;
 
             const name =
                 template.id === 'blank'
@@ -85,7 +79,7 @@ export function useCustomMechanics(form: RulesFormState) {
         selected,
         conflicts: mechanicConflicts(form.data),
         issuesOf,
-        canAdd: list.length < MAX_MECHANICS,
+        canAdd: ownMechanics(list).length < MAX_MECHANICS,
         templates: MECHANIC_TEMPLATES.map((x) => x.id),
         actions,
     };

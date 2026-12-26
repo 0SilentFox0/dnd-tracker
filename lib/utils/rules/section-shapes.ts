@@ -11,7 +11,9 @@ import {
 import {
     CustomMechanicSchema,
     MAX_MECHANICS,
+    ownMechanics,
 } from '@/lib/utils/rules/mechanics/custom-mechanics';
+import { READY_MECHANIC_IDS } from '@/lib/utils/rules/mechanics/ready/ids';
 import { RULE_SYSTEM_KEYS } from '@/lib/utils/rules/systems/meta';
 
 export const INITIATIVE_ORDER_MESSAGE = 'rules.validation.initiativeOrder';
@@ -19,6 +21,17 @@ export const INITIATIVE_ORDER_MESSAGE = 'rules.validation.initiativeOrder';
 export const CRITICALS_ORDER_MESSAGE = 'rules.validation.criticalsOrder';
 
 export const MECHANIC_IDS_MESSAGE = 'rules.validation.mechanicIds';
+
+const MECHANIC_LIMIT_MESSAGE = 'rules.validation.mechanicLimit';
+
+const hasUniqueMarks = (list: readonly { id: string; ready?: string }[]) => {
+    const marks = list.flatMap((m) => m.ready ?? []);
+
+    return (
+        new Set(list.map((m) => m.id)).size === list.length &&
+        new Set(marks).size === marks.length
+    );
+};
 
 export const UNKNOWN_SYSTEM_MESSAGE = 'rules.validation.unknownSystem';
 
@@ -90,10 +103,12 @@ export const sectionSchemas = {
         // on the item, so a stored list with a repeated id is salvaged instead of dropped
         list: z
             .array(CustomMechanicSchema)
-            .max(MAX_MECHANICS)
-            .refine((list) => new Set(list.map((m) => m.id)).size === list.length, {
-                message: MECHANIC_IDS_MESSAGE,
-            }),
+            .refine((list) => ownMechanics(list).length <= MAX_MECHANICS, {
+                message: MECHANIC_LIMIT_MESSAGE,
+            })
+            .refine(hasUniqueMarks, { message: MECHANIC_IDS_MESSAGE }),
+        /** Ready mechanics the campaign already got: a deleted one does not come back */
+        seeded: z.array(z.enum(READY_MECHANIC_IDS)).optional(),
     }),
     spellIngredients: z.strictObject({
         enabled: z.boolean(),

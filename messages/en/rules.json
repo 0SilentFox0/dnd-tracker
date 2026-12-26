@@ -28,7 +28,8 @@
     "tablesLast": "The last row must end at 100",
     "tablesEffect": "This effect type is not allowed in this table",
     "mechanicField": "This field is not available in campaign mechanics",
-    "mechanicIds": "Two mechanics have the same id"
+    "mechanicIds": "Two mechanics have the same id",
+    "mechanicLimit": "No more than 30 mechanics of your own"
   },
   "sections": {
     "criticals": {
@@ -299,6 +300,12 @@
       "extraTurnTwice": "Several mechanics give an extra turn to the same participants",
       "extraTurnModule": "The \"{module}\" module already gives an extra turn",
       "effectOff": "One of the effects belongs to a module that is off and will not work"
+    }
+  },
+  "readyMechanics": {
+    "counterBlow": {
+      "name": "Counter blow",
+      "description": "When a creature is attacked, it strikes back, spending its reaction."
     }
   }
 }
